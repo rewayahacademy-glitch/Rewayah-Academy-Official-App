@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_observation/guardian_observation_policy.dart';
 import 'package:rewayah_academy/core/tc_observation/port_annonce_observation.dart';
@@ -23,7 +22,6 @@ import 'package:rewayah_academy/features/tc_observation_ui/routes_tc_g.dart';
 import 'package:rewayah_academy/features/tc_observation_ui/vue_observation_tuteur.dart';
 
 import '../../support/annonces.dart';
-import '../../support/harnais.dart' show FauxServicePresence;
 import '../e/faux/faux_classe.dart';
 import 'faux/faux_observation.dart';
 import 'support/hote_tc_g.dart';
@@ -46,9 +44,6 @@ Future<void> _presser(WidgetTester tester, Finder cible) async {
   await tester.pumpAndSettle();
 }
 
-/// Un nom, jamais l'identite technique : la salle ne la montre a personne.
-String _nom(String identite) => 'Nom de $identite';
-
 ParticipantSalle _personne({
   required String identite,
   required String role,
@@ -56,7 +51,7 @@ ParticipantSalle _personne({
   String? nom,
 }) => ParticipantSalle(
   identite: identite,
-  nom: nom ?? _nom(identite),
+  nom: nom ?? identite,
   role: role,
   estLocal: false,
   micro: false,
@@ -192,11 +187,11 @@ void main() {
       );
 
       expect(find.text('02:00'), findsOneWidget);
-      expect(find.text(_nom('prof-1')), findsOneWidget);
-      expect(find.text(_nom('enfant-1')), findsOneWidget);
+      expect(find.text('prof-1'), findsOneWidget);
+      expect(find.text('enfant-1'), findsOneWidget);
       // Les camarades ne sont nulle part : aucun roster, aucune fiche.
-      expect(find.text(_nom('enfant-2')), findsNothing);
-      expect(find.text(_nom('enfant-3')), findsNothing);
+      expect(find.text('enfant-2'), findsNothing);
+      expect(find.text('enfant-3'), findsNothing);
       // Aucune commande de media : ni micro, ni camera (trois commandes).
       expect(find.text(t.tc.observation.visite.quitter), findsOneWidget);
       expect(find.text(t.tc.observation.visite.agrandir), findsOneWidget);
@@ -687,8 +682,6 @@ void main() {
             politique: politique,
             moteur: moteur,
             video: video,
-              ],
-            ),
           ),
         ),
       );
@@ -700,7 +693,7 @@ void main() {
 
     testWidgets(
       'l\'enseignant et son enfant, avec leur image, et personne d\'autre',
-      Function(WidgetTester tester)  async {
+      (WidgetTester tester) async {
         final FauxMoteurClasse moteur = FauxMoteurClasse();
         moteur.videos['enfant-1'] = const Text('image de l\'enfant');
         moteur.videos['enfant-2'] = const Text('image d\'un camarade');
@@ -733,7 +726,7 @@ void main() {
 
         expect(find.text('Sayyida Amina'), findsOneWidget);
         // La salle ne donne qu'une identite technique : le prenom vient de la
-        // presence, l'identite ne se montre jamais.
+        // presence que le parent peut lire ; l'identite ne se montre jamais.
         expect(find.text('Mariam'), findsOneWidget);
         expect(find.text('enfant-1'), findsNothing);
         expect(find.text('image de l\'enfant'), findsOneWidget);
@@ -745,9 +738,9 @@ void main() {
       },
     );
 
-    testWidgets('un jeton d\'un autre role n\'ouvre aucune salle', Function(
+    testWidgets('un jeton d\'un autre role n\'ouvre aucune salle', (
       WidgetTester tester,
-    )  async {
+    ) async {
       final FauxMoteurClasse moteur = FauxMoteurClasse();
       final FauxServiceVideoClasse video = FauxServiceVideoClasse(
         // Le backend rend un jeton d'eleve : capacites de publication ouvertes.
@@ -766,9 +759,9 @@ void main() {
       expect(find.text(t.tc.observation.visite.quitter), findsOneWidget);
     });
 
-    testWidgets('un jeton refuse se dit, sans inventer une salle', Function(
+    testWidgets('un jeton refuse se dit, sans inventer une salle', (
       WidgetTester tester,
-    )  async {
+    ) async {
       final FauxMoteurClasse moteur = FauxMoteurClasse();
       final FauxServiceVideoClasse video = FauxServiceVideoClasse(
         motifARefuser: MotifRefusSalle.acces,
@@ -783,9 +776,9 @@ void main() {
       );
     });
 
-    testWidgets('le SERVEUR ferme la salle quand le budget tombe a zero', Function(
+    testWidgets('le SERVEUR ferme la salle quand le budget tombe a zero', (
       WidgetTester tester,
-    )  async {
+    ) async {
       final FauxMoteurClasse moteur = FauxMoteurClasse();
       final FauxServiceVideoClasse video = FauxServiceVideoClasse(
         acces0: accesDe('guardian_observer'),
@@ -816,7 +809,7 @@ void main() {
 
     testWidgets(
       'le budget epuise PENDANT la connexion ne laisse pas la salle jointe',
-      Function(WidgetTester tester)  async {
+      (WidgetTester tester) async {
         // **Le defaut que ce test tient fermee** : entre la demande de jeton et
         // l'entree effective, il y a deux attentes. Si le serveur epuise le
         // budget pendant ce temps, l'ecran affiche « visite terminee » alors que
@@ -861,7 +854,7 @@ void main() {
     );
   });
 
-  group('La route se monte sans toucher au routeur global', Function() Function  {
+  group('La route se monte sans toucher au routeur global', () {
     testWidgets('routesTcG ouvre la porte d\'observation d\'une seance', (
       WidgetTester tester,
     ) async {
