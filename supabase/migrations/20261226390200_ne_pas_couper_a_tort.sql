@@ -197,8 +197,8 @@ $b$     WHERE (e.commande_id = p_commande  -- S1c : et les avances des autres pa
   LOOP
     -- S1c : une avance d'un autre paiement ne revient que si de l'argent libre la couvre.
     CONTINUE WHEN r.commande_id <> p_commande AND private.rch_argent_libre(r.profile_id) <= 0;
-    -- S1c : sans les centimes d'arrondi.
-    v_n := CASE WHEN r.garde <= r.total % r.nb THEN 0
+    v_n := CASE WHEN r.garde <= 0 THEN 0
+                WHEN r.garde <= r.total % r.nb THEN 0  -- S1c : les centimes d'arrondi ne sont pas un mois
                 ELSE least(r.nb, pg_catalog.ceil((r.garde - r.total % r.nb)::numeric / greatest(r.total / r.nb, 1)))::integer END;
 $b$);
 SELECT pg_temp.remplacer('private.rch_accorder_mois_rendus(uuid)',
