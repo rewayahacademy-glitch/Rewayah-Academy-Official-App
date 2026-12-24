@@ -81,6 +81,7 @@ raisons d'en écarter : `captures-application/LIRE.md`.
 
 - **Un contrôle refuse tout personnage** : `cadres.relire` n'accepte qu'une fenêtre, un appareil ou une carte, et le même contrôle relit les pages
   construites, dans les cinq langues. Essayé avec une silhouette posée exprès : refusée.
+- **Les écrans sont ceux de l'application d'aujourd'hui** : rendus une seconde fois sur `main` du 24/12 à 13 h 25 UTC (#1082 compris), ils sont identiques.
 - **Les 120 pages** à 360, 1280 et 1440 : aucune ne déborde. 480 vues de plus (320, 360, 390, 768) : aucun texte hors de l'écran.
 - **Le premier écran**, mesuré dans quatorze fenêtres et cinq langues : rien ne se touche ; au moins 22 points d'air entre le texte et l'arche.
 - **Le contour de la porte**, 600 vues : il ne passe derrière aucun texte.
