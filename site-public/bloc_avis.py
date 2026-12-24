@@ -173,12 +173,19 @@ def _date_iso(valeur: object, chemin: str) -> date:
         raise AvisInvalides(f"{chemin} : date invalide") from erreur
 
 
+# Un avis d'essai ne part jamais en ligne (pilote, 24/12/2026 : la direction en a retire un). Un seul nom de ce genre, et la
+# reponse entiere est refusee : sans lui, le nombre et la moyenne annonces seraient faux. Le site n'affiche alors aucun avis.
+_NOM_D_ESSAI = re.compile(r"(?<![^\W\d_])(?:essais?|tests?|d[ée]mos?|d[ée]monstration|exemples?|lorem)(?![^\W\d_]|[\u0300-\u036f])", re.IGNORECASE)
+
+
 def _avis_valide(brut: object, chemin: str) -> dict:
     if not isinstance(brut, dict):
         raise AvisInvalides(f"{chemin} doit être un objet")
     if set(brut) != _CLES_AVIS:
         raise AvisInvalides(f"{chemin} : clés différentes de {sorted(_CLES_AVIS)}")
     _chaine(brut["nom"], f"{chemin}.nom", 2, 60)
+    if _NOM_D_ESSAI.search(brut["nom"]):
+        raise AvisInvalides(f"{chemin}.nom : un avis d'essai ne se publie pas")
     if brut["qualite"] not in QUALITES:
         raise AvisInvalides(f"{chemin}.qualite invalide")
     if not isinstance(brut["pays"], str) or not re.fullmatch(r"[A-Z]{2}", brut["pays"]):
@@ -404,7 +411,8 @@ def _un_avis(a: dict) -> str:
     return (f'<article class="avis-carte"><span class="avis-guillemet" aria-hidden="true">“</span>{etoiles(a["note"])}{titre}'
             f'<blockquote class="avis-texte"><p dir="auto">{texte}</p></blockquote>'
             f'<footer class="avis-auteur"><span class="avis-initiale" aria-hidden="true">{esc_avis(_initiale(a["nom"]))}</span>'
-            f'<div><strong>{esc_avis(a["nom"])}</strong>'
+            # <bdi> : sur la page arabe, le point de « Salma B. » passait devant le nom.
+            f'<div><strong><bdi>{esc_avis(a["nom"])}</bdi></strong>'
             f'<span>{esc(pays)} · {esc(_tx(a["qualite"]))}{"، " if LANGUE == "ar" else ", "}{esc(_tx("depuis", mois=fmt_mois(a["depuis"])))}</span>'
             f'<span class="avis-date">{esc(_tx("publie", date=fmt_date(a["publie_le"])))}</span></div></footer></article>')
 

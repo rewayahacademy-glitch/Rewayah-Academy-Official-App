@@ -211,9 +211,9 @@ class LectureDeLaBase(unittest.TestCase):
         # La place de chaque tuile au bureau (style calculé au build) n'entre pas dans la comparaison des mots.
         fiches = re.sub(r' style="--c: [^"]*"', "", cours[cours.index('class="fiches"'):])
         # Le montant se pose en grand dans sa propre balise ; la phrase de l'encart reste entiere une fois les balises otees.
-        self.assertIn(f'<li class="fiche__prix"><span class="fiche__montant">60{NBSP}$</span> par mois, hors{NBSP}taxes.</li>', fiches)
+        self.assertIn(f'<li class="fiche__prix"><span class="fiche__montant">60{NBSP}$</span> par mois.</li>', fiches)
         texte_fiches = re.sub(r"<[^>]+>", "", fiches)
-        self.assertIn(f"60{NBSP}$ par mois, hors{NBSP}taxes.", texte_fiches)
+        self.assertIn(f"60{NBSP}$ par mois.", texte_fiches)
         self.assertNotIn(f"55{NBSP}$ par mois", texte_fiches)
         recrutement = (sortie / "fr" / "recrutement.html").read_text(encoding="utf-8")
         # La paie des enseignants reste dans l'application (directeur, 06/11/2026) : aucun montant ni pourcentage de paie.
@@ -317,8 +317,8 @@ class PageGeneree(unittest.TestCase):
         plat = texte.replace(NBSP, " ")
         for attendu in (f"55{NBSP}$", f"65{NBSP}$", f"105,60{NBSP}$", f"152,35{NBSP}$", f"199,10{NBSP}$",
                         f"8{NBSP}%", f"15{NBSP}%", f"30{NBSP}%", f"25{NBSP}%",
-                        f"20{NBSP}$", "6 à 17 ans", "18 ans et plus", "hors taxes",
-                        "dans les 14 jours qui suivent le paiement", "moins les séances déjà suivies"):
+                        f"20{NBSP}$", "6 à 17 ans", "18 ans et plus", "aucune taxe n’est ajoutée",
+                        "dans les 14 jours qui suivent votre premier paiement", "moins les séances déjà suivies"):
             self.assertIn(attendu, texte if NBSP in attendu else plat)
         for caduc in ("Aucun montant n'est affiché", "Les deux premiers membres gardent leur tarif",
                       "momentanément indisponibles", "50 $", "60 $", "première semaine", "en entier", "intégral",
@@ -331,9 +331,9 @@ class PageGeneree(unittest.TestCase):
         # La page Annulation renvoie à la page Tarifs pour les dates exactes : elles doivent y être, et ce sont
         # celles de la décision du 18/10 (renouvellement le 1er, rappels J-7, J-3, J-1, délai de grâce du 1er au 3,
         # suspension le 4), avec la place gardée jusqu'au 15 et libérée le 16 (23/10) ; remboursement possible pendant
-        # 14 jours à compter du paiement, moins les séances suivies (décision du 02/11/2026).
+        # 14 jours à compter du premier paiement, moins les séances suivies (décisions du 02/11 et du 23/11/2026).
         plat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", self.tarifs_html).replace(NBSP, " "))
-        for attendu in ("Les dates du paiement", "14 jours Après le paiement", "Le 1er Le début du mois à payer",
+        for attendu in ("Les dates du paiement", "14 jours Après votre premier paiement", "Le 1er Le début du mois à payer",
                         "des rappels 7 jours, 3 jours et 1 jour avant", "Du 1er au 3", "À partir du 4 Sans paiement",
                         "La place est gardée jusqu’au 15", "Le 16 La place est libérée"):
             self.assertIn(attendu, plat)
@@ -380,6 +380,14 @@ class PageGeneree(unittest.TestCase):
             self.assertIn(f'<span class="prix-seance">soit 5{NBSP}$ la séance</span>', page)
             # Et sur quoi il est calcule : un mois peut compter douze ou quatorze seances (pilote, 23/12/2026).
             self.assertIn("Le prix d’une séance est calculé sur 13 séances par mois, en moyenne.", html.unescape(page).replace(NBSP, " "))
+
+    def test_les_treize_seances_du_mois_suivent_la_decision(self) -> None:
+        """Pilote, 24/12/2026 : aucun nombre écrit à la main. Les séances par semaine se lisent dans la décision des tarifs ; la phrase
+        est la même pour l'enfant et l'adulte tant que les deux formules en ont autant."""
+        formules = json.loads(TARIFS.TARIFS_FALLBACK.read_text(encoding="utf-8"))["formules"]
+        par_semaine = {formules[nom]["seances_par_semaine"] for nom in ("enfant", "adulte")}
+        self.assertEqual(len(par_semaine), 1)
+        self.assertEqual(TARIFS.seances_par_mois(), 52 * par_semaine.pop() // 12)
 
     def test_les_donnees_injectees_sont_celles_du_calcul(self) -> None:
         for page in (self.tarifs_html, self.accueil):

@@ -98,6 +98,7 @@ qui est la porte du logo, et les captures ne se retournent jamais. La page du Co
 - Un montant : « 55 $ » en français, espagnol, portugais et arabe ; « $55 » en anglais. Les centimes : une virgule, un point en anglais et en arabe. `bloc_tarifs.fmt_montant` et `styles/site.js` écrivent pareil (un test compare).
 - Les guillemets : « » avec espaces en français seulement ; «» en arabe, espagnol, portugais ; “ ” en anglais.
 - En arabe, ce qui regarde le texte se retourne : arrondi d'un portrait, d'une carte d'étape, d'un article. Écrire `border-start-start-radius` ou `border-start-end-radius`, jamais un coin « gauche » ou « droit ».
+- En arabe, un groupe qui commence par un nombre et finit en lettres latines (« 2026-12-v1 », « 71-75 Shelton Street ») s'afficherait à l'envers : `typographie_finale` l'entoure de deux signes invisibles. Rien à écrire dans les textes.
 - `tests/test_langues.py`, classe `ChaqueLangueSuitSesRegles`, vérifie tout cela sur chaque page.
 
 ## Un lien partagé (lot du 23/12/2026)

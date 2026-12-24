@@ -16,6 +16,8 @@
 
   var CLES = ['depuis', 'nom', 'note', 'pays', 'publie_le', 'qualite', 'texte', 'titre'];
   var QUALITES = ['parent', 'eleve_adulte'];
+  // Un avis d'essai ne s'affiche jamais : meme regle que bloc_avis._NOM_D_ESSAI.
+  var NOM_D_ESSAI = /(^|[^a-zà-ÿ])(essais?|tests?|d[ée]mos?|d[ée]monstration|exemples?|lorem)(?![a-zà-ÿ\u0300-\u036f])/i;
   var AVIS_MAX = 200;
   var TAILLE_MAX = 1024 * 1024;
   var DELAI_MS = 6000;
@@ -57,7 +59,7 @@
       var a = liste[i];
       if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
       if (Object.keys(a).sort().join() !== CLES.join()) return null;
-      if (!chaine(a.nom, 2, 60)) return null;
+      if (!chaine(a.nom, 2, 60) || NOM_D_ESSAI.test(a.nom)) return null;
       if (QUALITES.indexOf(a.qualite) < 0) return null;
       if (typeof a.pays !== 'string' || !/^[A-Z]{2}$/.test(a.pays)) return null;
       var depuis = dateIso(a.depuis);
@@ -195,7 +197,9 @@
     ini.setAttribute('aria-hidden', 'true');
     pied.appendChild(ini);
     var qui = el('div');
-    qui.appendChild(texteAvis(c, el('strong'), a.nom));
+    var nom = el('strong');
+    nom.appendChild(texteAvis(c, el('bdi'), a.nom));   // sur la page arabe, le point de « Salma B. » reste apres le nom
+    qui.appendChild(nom);
     qui.appendChild(el('span', '', nomPays(c, a.pays) + ' · ' + t[a.qualite] + (c.langue === 'ar' ? '، ' : ', ') + remplir(t.depuis, { mois: fmtMois(c, a.depuis) })));
     qui.appendChild(el('span', 'avis-date', remplir(t.publie, { date: fmtDate(c, a.publie_le) })));
     pied.appendChild(qui);

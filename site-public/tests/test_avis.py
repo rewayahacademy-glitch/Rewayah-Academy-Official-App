@@ -335,6 +335,51 @@ class Seuils(unittest.TestCase):
         self.assertNotIn('class="avis-carte"', corps)
 
 
+class AucunAvisInvente(unittest.TestCase):
+    """Pilote, 24/12/2026 : la note et les avis viennent des vrais avis publiés, lus à la construction ; sans avis, rien ne
+    s'affiche ; un avis d'essai ne peut pas partir en ligne."""
+
+    def tearDown(self) -> None:
+        AVIS.LANGUE = "fr"
+        shutil.rmtree(OUTPUT, ignore_errors=True)
+
+    def test_un_avis_d_essai_est_refuse_et_rien_ne_s_affiche(self) -> None:
+        for nom in ("Essai", "Essai 1", "Avis d’essai", "TEST", "test 3", "Démo", "Demo B.", "Exemple", "Lorem I."):
+            with self.assertRaises(AVIS.AvisInvalides, msg=nom):
+                AVIS.valider_avis(reponse(nom=nom))
+            with FauxServeur(corps=reponse(nom=nom)) as faux:
+                lus, origine = AVIS.charger_avis(env={"SUPABASE_URL": faux.url, "SUPABASE_PUBLISHABLE_KEY": "k"}, journal=lambda *_: None)
+            self.assertEqual((lus["nombre"], lus["avis"], origine), (0, [], "fichier"), nom)
+        for nom in ("Testard", "Attestation Bah", "Essaïd", "Essai\u0308d", "Ben Essaid", "Demory", "Démostène", "Salma B."):   # de vrais noms passent
+            AVIS.valider_avis(reponse(nom=nom))
+
+    def test_sans_avis_ni_note_ni_etoile_ni_bloc_dans_aucune_langue(self) -> None:
+        vide = {"nombre": 0, "moyenne_dixiemes": None, "avis": []}
+        for langue in AVIS.TEXTES:
+            AVIS.LANGUE = langue
+            for corps in (AVIS.rendre_note(vide, "/fr/avis"), AVIS.rendre_avis_apercu(vide, "<a>lien</a>")):
+                self.assertRegex(corps, r"^<(?:p|section)[^>]* hidden>", langue)   # le bloc entier est caché
+                self.assertNotRegex(corps, r'class="(?:etoile|avis-carte|avis-moyenne)', langue)
+                self.assertNotRegex(re.sub(r"<[^>]+>", "", corps), r"\d", langue)
+            liste = AVIS.rendre_avis_section("liste", vide)
+            self.assertNotRegex(liste, r'class="(?:etoile|avis-carte|avis-moyenne)', langue)
+            self.assertNotRegex(re.sub(r"<[^>]+>", "", liste), r"\d", langue)
+
+    def test_chaque_nom_et_la_note_affiches_viennent_de_la_reponse_de_la_base(self) -> None:
+        donnes = {**n_avis(5), "moyenne_dixiemes": 46}
+        with FauxServeur(corps=donnes) as faux:
+            BUILDER.build(OUTPUT, "https://rewayah-academy.vercel.app", False, today=date(2026, 10, 19),
+                          tarifs=BUILDER.tarifs_mod.tarifs_depuis_fichier(), env={"SUPABASE_URL": faux.url, "SUPABASE_PUBLISHABLE_KEY": "k"})
+        vus: set[str] = set()
+        for page in sorted(OUTPUT.rglob("*.html")):
+            lu = page.read_text(encoding="utf-8")
+            noms = {html.unescape(n) for n in re.findall(r'<div><strong><bdi>([^<]+)</bdi></strong><span>', "".join(re.findall(r'<article class="avis-carte">.*?</article>', lu, re.S)))}
+            self.assertLessEqual(noms, {a["nom"] for a in donnes["avis"]}, page.name)
+            vus |= noms
+            self.assertLessEqual(set(re.findall(r'avis-moyenne__chiffre">([^<]+)<', lu)), {"4,6"}, page.name)
+        self.assertEqual(vus, {a["nom"] for a in donnes["avis"]})   # et aucun ne manque
+
+
 class ApercuDansLesPages(unittest.TestCase):
     def construire(self, avis: dict) -> None:
         shutil.rmtree(OUTPUT, ignore_errors=True)
@@ -490,7 +535,8 @@ class AvisEnDirect(unittest.TestCase):
         cas = [bon, {**bon, "pirate": 1}, {**bon, "avis": [{**bon["avis"][0], "html": "<b>"}]},
                {**bon, "avis": [{**bon["avis"][0], "note": 9}]}, {**bon, "avis": [{**bon["avis"][0], "texte": "court"}]},
                {**bon, "avis": [{**bon["avis"][0], "pays": "fr"}]}, {**bon, "nombre": 1}, [], None,
-               {"nombre": 0, "moyenne_dixiemes": None, "avis": []}, n_avis(2, texte="Très bien 😀😀😀 " * 3)]
+               {"nombre": 0, "moyenne_dixiemes": None, "avis": []}, n_avis(2, texte="Très bien 😀😀😀 " * 3),
+               *(reponse(nom=nom) for nom in ("Essai 1", "TEST", "Démo", "Avis d’essai", "Exemple", "Testard", "Essaïd", "Essai\u0308d", "Démostène", "Demory"))]
         sortie = json.loads(subprocess.run(["node", str(SITE / "tests" / "avis_node.js")], input=json.dumps({"cas": cas}),
                                            capture_output=True, text=True, check=True).stdout)
         for brut, resultat in zip(cas, sortie):

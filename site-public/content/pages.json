@@ -344,7 +344,7 @@
           "id": "groupes",
           "title": "Trois séances par semaine",
           "paragraphs": [
-            "Vous choisissez la langue des explications : peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d’autres selon nos enseignants. Une classe ouvre dans votre langue quand assez d’élèves la demandent.",
+            "Vous indiquez la langue des explications : peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d’autres selon nos enseignants. Une classe ouvre dans votre langue quand assez d’élèves la demandent et qu’un enseignant est disponible.",
             "Vous choisissez aussi trois jours et une heure, à l’heure de votre ville. La classe les garde ensuite."
           ],
           "links": [
@@ -434,7 +434,7 @@
       "title": "Tarifs des cours de Coran en ligne | Rewayah Academy",
       "description": "Cours de Coran en ligne : le prix par mois pour un enfant et pour un adulte, les remises pour une famille, la bourse, et un simulateur pour calculer le vôtre.",
       "h1": "Tarifs des cours de Coran",
-      "intro": "Le prix d’une place en petite classe, par élève et par mois, hors taxes, et toutes les remises. Vous voyez le montant exact avant de payer.",
+      "intro": "Le prix d’une place en petite classe, par élève et par mois, et toutes les remises. Vous voyez le montant exact avant de payer.",
       "sections": [
         {
           "id": "remises",
@@ -461,11 +461,11 @@
           "id": "conditions",
           "title": "Avant de payer",
           "paragraphs": [
-            "Les prix sont en dollars américains, hors taxes. Les conditions de vente complètes sont dans la page Conditions.",
+            "Les prix sont en dollars américains. Si une taxe devait s’ajouter dans votre pays, elle serait affichée avant que vous payiez. Les conditions de vente complètes sont dans la page Conditions.",
             "Une question avant de payer ? Écrivez à support@rewayahacademy.com. Pour une facture : invoices@rewayahacademy.com."
           ],
           "points": [
-            "Il n’y a pas d’essai. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
+            "Il n’y a pas d’essai. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent votre premier paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
             "Chaque mois se paie à part. Rien n’est prélevé automatiquement, et vous arrêtez quand vous voulez.",
             "Une inscription en cours de mois paie seulement les séances restantes.",
             "Une séance manquée n’est pas remboursée : la place reste réservée dans une classe fixe.",
@@ -1825,7 +1825,7 @@
           "id": "absence",
           "title": "Que faire si l’élève manque une séance ?",
           "paragraphs": [
-            "Il la rattrape seul avant la suivante, avec la lecture enregistrée du programme et les documents de la Bibliothèque. Sa place reste réservée : la séance n’est pas remboursée."
+            "Il la rattrape seul avant la suivante, avec les documents de la Bibliothèque. Sa place reste réservée : la séance n’est pas remboursée."
           ]
         },
         {
@@ -2173,7 +2173,8 @@
           "id": "images",
           "title": "Les images du site",
           "paragraphs": [
-            "Les images de ce site sont des illustrations, sauf les photos des fondateurs."
+            "Les images de ce site sont des illustrations, sauf les photos des fondateurs.",
+            "Les écrans de l’application sont de vraies captures ; les prénoms, les classes et les horaires qu’on y lit servent à la démonstration."
           ]
         },
         {
@@ -2204,7 +2205,7 @@
             "Rewayah Academy propose des cours de Coran en visio. Chaque élève est placé dans une Classe : un petit nombre d'élèves, un horaire récurrent et un enseignant attitré.",
             "Il y a deux formules : la formule enfant, de 6 à 17 ans, et la formule adulte, à partir de 18 ans. Aucun mineur n'est placé dans une Classe d'adultes.",
             "Un cours individuel se donne à un seul élève, sur demande. Sa durée, son rythme et son prix sont écrits avant que vous payiez.",
-            "Une Classe ouvre quand assez d'élèves sont inscrits. Avant, vous êtes en liste d'attente et rien n'est facturé."
+            "Une Classe ouvre quand assez d'élèves sont inscrits. Vous payez le premier mois avec votre demande de créneau : il est gardé pour l'élève et ne commence qu'au premier cours."
           ]
         },
         {
@@ -2226,7 +2227,7 @@
           "title": "Les séances",
           "paragraphs": [
             "Les séances ont lieu à heure fixe, avec le même enseignant. Être présent et à l'heure fait partie de l'engagement.",
-            "Une séance écourtée reste due si l'élève a été présent assez longtemps. Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
+            "Une séance écourtée compte comme une séance entière si l'élève a été présent assez longtemps : elle n'est pas remboursée. Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
             "Un contrôleur qualité peut assister aux séances sans être vu. Les cours ne sont pas enregistrés aujourd'hui ; si cela change, nous vous le dirons avant.",
             "Le parent peut observer en silence la séance de son enfant, lorsque la classe est ouverte à l'observation : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Une visite quittée avant la fin compte. L'enfant et l'enseignant sont prévenus ; les autres élèves ne voient rien."
           ]
@@ -2235,10 +2236,10 @@
           "id": "s4",
           "title": "Prix et paiement",
           "paragraphs": [
-            "Les prix figurent sur la page Tarifs et dans l'application, au moment de choisir une formule. Ils sont en dollars américains et hors taxes.",
-            "Chaque mois est un achat à part : vous le payez vous-même dans l'application. Les remises sont calculées par le système sur la facture du foyer.",
+            "Les prix figurent sur la page Tarifs du site. Ils sont en dollars américains. Aujourd'hui, aucune taxe n'est ajoutée : le prix affiché est le prix que vous payez. Si une taxe devait s'ajouter dans votre pays, elle serait affichée avant que vous payiez.",
+            "Chaque mois est un achat à part. Rien n'est prélevé automatiquement : vous faites chaque paiement vous-même. Les remises sont calculées par le système sur la facture du foyer.",
             "Le paiement passe par un prestataire de paiement.",
-            "Il n'y a pas d'essai gratuit. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
+            "Il n'y a pas d'essai gratuit. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent votre premier paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
             "Pour arrêter, être remboursé ou payer en retard, voir le texte Annulation et remboursement."
           ],
           "links": [
@@ -2277,7 +2278,7 @@
           "title": "Droit applicable",
           "paragraphs": [
             "Droit d'Angleterre et du pays de Galles, tribunaux d'Angleterre et du pays de Galles. Si vous êtes un consommateur, vous gardez la protection des règles impératives de votre pays de résidence.",
-            "Droit de rétractation : vous pouvez annuler dans les 14 jours qui suivent le paiement, sans donner de raison. Vous êtes alors remboursé de ce que vous avez payé, moins les séances déjà suivies (voir le texte Annulation et remboursement)."
+            "Droit de rétractation : vous pouvez annuler dans les 14 jours qui suivent votre premier paiement, sans donner de raison. Vous êtes alors remboursé de ce que vous avez payé, moins les séances déjà suivies (voir le texte Annulation et remboursement)."
           ]
         }
       ],
@@ -2298,8 +2299,8 @@
           "id": "s1",
           "title": "Délai de rétractation",
           "paragraphs": [
-            "Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
-            "Il n'y a pas d'essai gratuit. Le délai de rétractation court à compter du paiement ; sa durée est celle de la politique tarifaire en vigueur (page Tarifs).",
+            "Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent votre premier paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
+            "Il n'y a pas d'essai gratuit. Le délai de rétractation commence le lendemain de votre premier paiement ; sa durée est celle de la politique tarifaire en vigueur (page Tarifs).",
             "Après ce délai, le mois commencé est dû."
           ]
         },
@@ -2316,9 +2317,9 @@
           "id": "s3",
           "title": "Absences et séances annulées",
           "paragraphs": [
-            "Une place manquée n'est pas remboursée : elle est réservée pour l'élève dans une Classe fixe.",
-            "Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
-            "Si la Classe n'ouvre pas faute d'inscrits, rien n'est facturé."
+            "Une place manquée n'est pas remboursée : elle est réservée pour l'élève dans une Classe fixe.",
+            "Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date ; passé le délai de rétractation, elle n'est pas remboursée. Si la famille arrête d'elle-même avant cette date, la séance n'est ni reportée ni remboursée.",
+            "Si la Classe n'ouvre pas, ou si vous retirez votre demande avant le premier cours, le premier mois vous est rendu en entier."
           ]
         },
         {
@@ -2345,7 +2346,7 @@
           "paragraphs": [
             "Si vous contestez un paiement auprès de votre banque, le prestataire de paiement reprend l'argent à l'académie dès le début de l'examen. L'accès des élèves concernés est alors suspendu pendant l'examen.",
             "Si la banque donne raison à l'académie, l'accès revient.",
-            "Si la banque vous donne raison, le paiement est traité comme un remboursement total. Les frais que le prestataire de paiement facture à l'académie pour la contestation sont ajoutés au solde de votre foyer.",
+            "Si la banque vous donne raison, le paiement est traité comme un remboursement total. Les frais que le prestataire de paiement facture à l'académie pour la contestation sont ajoutés à ce que votre foyer doit payer.",
             "Avant de contester, écrivez-nous : une demande de remboursement auprès de l'académie ne coûte rien."
           ]
         },
@@ -2353,7 +2354,7 @@
           "id": "s6",
           "title": "Faire une demande",
           "paragraphs": [
-            "Pour arrêter ou demander un remboursement, écrivez-nous en donnant le nom du compte et la raison.",
+            "Pour arrêter ou demander un remboursement, écrivez-nous en donnant le nom du compte et, si vous le souhaitez, la raison.",
             "Pour toute question, écrivez à support@rewayahacademy.com.",
             "Le remboursement se fait sur le moyen de paiement utilisé, dans les 14 jours qui suivent votre demande."
           ],

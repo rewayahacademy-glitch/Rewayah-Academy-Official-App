@@ -261,12 +261,15 @@ def formules_editoriales(chemin: Path = TARIFS_FALLBACK) -> dict:
             for nom in ("enfant", "adulte")}
 
 
-def seances_par_mois(par_semaine: int = 3) -> int:
-    """Trois seances par semaine sur cinquante-deux semaines : treize par mois, en moyenne (decision du 18/10)."""
+def seances_par_mois(par_semaine: int | None = None) -> int:
+    """Trois seances par semaine sur cinquante-deux semaines : treize par mois, en moyenne (decision du 18/10). Le nombre de seances
+    par semaine se lit dans la decision des tarifs, jamais ici."""
+    if par_semaine is None:
+        par_semaine = formules_editoriales()["enfant"]["seances_par_semaine"]
     return 52 * par_semaine // 12
 
 
-def prix_par_seance(mensuel_mineur: int, seances_par_semaine: int = 3) -> int:
+def prix_par_seance(mensuel_mineur: int, seances_par_semaine: int | None = None) -> int:
     """Le prix d'une seance tire du prix du mois affiche (la grille de la decision du 18/10 : 4,23 $ et 5 $). Il suit donc la
     base quand elle publie un autre prix."""
     return round(mensuel_mineur / seances_par_mois(seances_par_semaine))
@@ -322,10 +325,16 @@ def calendrier_paiement(chemin: Path = TARIFS_FALLBACK) -> dict:
 
 def encarts_publics(chemin: Path = TARIFS_FALLBACK) -> dict:
     """Les textes que la décision du 18/10 (consigne 3) fait publier tels quels sur les cours, les familles et le recrutement.
-    Changent seulement : une espace insécable avant « $ » et « % », pour qu'un montant ne se coupe pas, et le mot
-    « classe » (mot_classe)."""
+    Changent seulement : une espace insécable avant « $ » et « % », pour qu'un montant ne se coupe pas, le mot « classe »
+    (mot_classe), et deux points que le contrat des familles a précisés depuis (selon_contrat)."""
     f = json.loads(chemin.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
-    return {cle: mot_classe(re.sub(r"(\d) ([$%])", "\\1\u00a0\\2", texte)) for cle, texte in f["site_public"].items()}
+    return {cle: selon_contrat(mot_classe(re.sub(r"(\d) ([$%])", "\\1\u00a0\\2", texte))) for cle, texte in f["site_public"].items()}
+
+
+def selon_contrat(texte: str) -> str:
+    """Contrat des familles du 24/12/2026 : les 14 jours partent du premier paiement (article 7) ; aucune taxe n'est ajoutée
+    aujourd'hui, le prix affiché est le prix payé (article 5), ce que dit la note sous les prix."""
+    return texte.replace(" par mois, hors taxes.", " par mois.").replace("jours qui suivent le paiement", "jours qui suivent votre premier paiement")
 
 
 def mot_classe(texte: str) -> str:
@@ -394,15 +403,15 @@ MOIS_LANGUES = {"fr": MOIS}   # build_site y pose les mois de chaque langue, les
 # restaient en francais sur les pages Tarifs des autres langues des que la base annoncait un prix a venir.
 PHRASES_DATE = {
     "fr": {"tarifs": "Ces tarifs s’appliquent à partir du {date}.", "dates": "Ces dates s’appliquent à partir du {date}.",
-           "jusque_la": "Jusqu’à cette date : {enfant} par mois pour un enfant et {adulte} pour un adulte, hors taxes."},
+           "jusque_la": "Jusqu’à cette date : {enfant} par mois pour un enfant et {adulte} pour un adulte."},
     "ar": {"tarifs": "تسري هذه الأسعار ابتداءً من {date}.", "dates": "تسري هذه المواعيد ابتداءً من {date}.",
-           "jusque_la": "وحتى ذلك التاريخ: {enfant} شهريًا للطفل، و{adulte} شهريًا للكبير، غير شاملة الضرائب."},
+           "jusque_la": "وحتى ذلك التاريخ: {enfant} شهريًا للطفل، و{adulte} شهريًا للكبير."},
     "en": {"tarifs": "These prices apply from {date}.", "dates": "These dates apply from {date}.",
-           "jusque_la": "Until then: {enfant} a month for a child and {adulte} for an adult, before tax."},
+           "jusque_la": "Until then: {enfant} a month for a child and {adulte} for an adult."},
     "es": {"tarifs": "Estos precios se aplican a partir del {date}.", "dates": "Estas fechas se aplican a partir del {date}.",
-           "jusque_la": "Hasta esa fecha: {enfant} al mes por un niño y {adulte} por un adulto, impuestos no incluidos."},
+           "jusque_la": "Hasta esa fecha: {enfant} al mes por un niño y {adulte} por un adulto."},
     "pt": {"tarifs": "Estes preços aplicam-se a partir de {date}.", "dates": "Estas datas aplicam-se a partir de {date}.",
-           "jusque_la": "Até essa data: {enfant} por mês para uma criança e {adulte} para um adulto, sem impostos incluídos."},
+           "jusque_la": "Até essa data: {enfant} por mês para uma criança e {adulte} para um adulto."},
 }
 
 
@@ -493,9 +502,12 @@ def politique_affichee(tarifs: dict) -> dict:
 
 
 def phrase_monnaie(politique: dict) -> str:
-    """A cote des prix en grand : de quels dollars il s'agit (« 55 $ » se lit en dollars canadiens au Canada), et les taxes."""
-    return (f"Prix en {NOMS_DEVISES.get(politique['devise'], politique['devise'])}, "
-            + ("hors taxes." if politique["horsTaxes"] else "taxes comprises."))
+    """A cote des prix en grand : de quels dollars il s'agit (« 55 $ » se lit en dollars canadiens au Canada), et les taxes. La
+    phrase est celle du contrat des familles, article 5 (24/12/2026) : « hors taxes » laissait croire qu'un montant s'ajoute.
+    Le jour ou le reglage `paiement.taxe_stripe_active` s'allume, elle change ici et dans les Conditions."""
+    monnaie = NOMS_DEVISES.get(politique["devise"], politique["devise"])
+    return (f"Prix en {monnaie}. Aujourd’hui, aucune taxe n’est ajoutée : le prix affiché est le prix que vous payez."
+            if politique["horsTaxes"] else f"Prix en {monnaie}, taxes comprises.")
 
 
 def choix_de_paiement(tarifs: dict) -> bool:
@@ -586,8 +598,7 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
     p = politique_affichee(tarifs)
     devise = p["devise"]
     if nom == "grille":
-        hors_taxes = "hors taxes" if p["horsTaxes"] else "taxes comprises"
-        html_ = _tableau(f"Par élève et par mois, {hors_taxes}", ("Formule", "Prix par mois"), lignes_grille(p))
+        html_ = _tableau("Par élève et par mois", ("Formule", "Prix par mois"), lignes_grille(p))
         return html_ + "".join(f'<p class="price-note">{esc(n)}</p>' for n in notes_prix(tarifs, aujourdhui))
     if nom == "remises":
         # Chaque remise en grand chiffre, avec ce a quoi elle s'applique dessous : une liste ouverte, sans tableau ni cartes.
@@ -623,7 +634,7 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
         grace = c["grace_jours"]
         etapes = [
             (f"{c['remboursement_jours']} jours",
-             "Après le paiement, pour arrêter si le cours ne vous convient pas : nous vous remboursons ce que vous avez"
+             "Après votre premier paiement, pour arrêter si le cours ne vous convient pas : nous vous remboursons ce que vous avez"
              " payé, moins les séances déjà suivies."),
             (f"Le {jour(c['renouvellement_jour'])}",
              f"Le début du mois à payer. Si le paiement n’est pas passé, des rappels {rappels} avant."),
@@ -646,13 +657,13 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
                   for n, total in famille_enfants(p)]
         # Le tableau de la decision du 18/10, pose sans cases ni bandes : le total en grand sur chaque ligne.
         return (_tableau("Total par mois pour une famille d’enfants", ("Inscrits", "Total par mois"), lignes, "price-table--famille")
-                + '<p class="price-note">Le rang suit l’ordre d’inscription dans le foyer. Montants hors taxes.</p>')
+                + '<p class="price-note">Le rang suit l’ordre d’inscription dans le foyer.</p>')
     if nom == "fiches-eleves":
         e = encarts_suivis(p)
 
         # Les phrases de l'encart, sans en changer un mot, posees une par ligne pour se lire d'un coup d'oeil.
         # Une fourchette (« 3 à 5 ») et un nombre suivi de son unite ne se coupent pas.
-        # Le prix (« 55 $ par mois, hors taxes. ») garde ses mots ; son montant seul se pose en grand.
+        # Le prix (« 55 $ par mois. ») garde ses mots ; son montant seul se pose en grand.
         def ligne(ph: str) -> str:
             m = re.match(r"(\d+(?:,\d+)?[ \u00a0]\$) (.+)$", ph)
             if not m:

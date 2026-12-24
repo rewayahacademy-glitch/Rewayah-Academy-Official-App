@@ -281,7 +281,7 @@ function initialiserSimulateur(simulator, d) {
     // Le total d'abord, en grand : c'est la reponse. Le detail par eleve vient dessous, une ligne par eleve.
     const pour = eleves.length > 1 ? t(' pour {n} élèves', { n: eleves.length }) : '';
     const fort = el('p', (r.mois > 1 ? m(r.totalPeriode) : m(r.totalSansCredit)) + ' ', { class: 'simulator__prix simulator__total' });
-    fort.appendChild(el('small', r.mois > 1 ? t('à payer d’avance pour {mois} mois{pour}, hors taxes', { mois: r.mois, pour }) : t('par mois{pour}, hors taxes', { pour })));
+    fort.appendChild(el('small', r.mois > 1 ? t('à payer d’avance pour {mois} mois{pour}', { mois: r.mois, pour }) : t('par mois{pour}', { pour })));
     result.appendChild(fort);
     if (r.mois > 1) ligneTexte(result, t('Soit environ {montant} par mois (arrondi au centime).', { montant: m(r.parMois) }));
     if (r.credit && r.mois === 1) ligneTexte(result, t('Premier paiement, crédit de parrainage déduit : {a}. Ensuite {b} par mois.', { a: m(r.totalPeriode), b: m(r.totalSansCredit) }));
@@ -320,14 +320,14 @@ function initialiserSimulateur(simulator, d) {
       if (f.min !== f.max) ligneTexte(result, t('Les remises suivent l’ordre d’inscription dans le foyer. Selon cet ordre, le premier paiement est compris entre {min} et {max}.', { min: m(f.min), max: m(f.max) }));
     }
     if (d.bourse) ligneTexte(result, t('La bourse est accordée par la direction, sur demande écrite, et ne se cumule avec aucune autre remise.'));
-    if (!d.essaiActif && d.remboursementJours) ligneTexte(result, t('Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les {jours} jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.', { jours: d.remboursementJours }));
+    if (!d.essaiActif && d.remboursementJours) ligneTexte(result, t('Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les {jours} jours qui suivent votre premier paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.', { jours: d.remboursementJours }));
   }
 
   // Tant qu'un age manque, le prix publie s'affiche en grand, avec la consigne dessous.
   function afficherRepere(consigne) {
     result.replaceChildren();
     const prix = el('p', formaterMontant(d, d.enfant) + ' ', { class: 'simulator__prix' });
-    prix.appendChild(el('small', t('par mois et par enfant, hors taxes')));
+    prix.appendChild(el('small', t('par mois et par enfant')));
     result.appendChild(prix);
     ligneTexte(result, t('{montant} par mois pour un adulte, dès {age} ans. {consigne}', { montant: formaterMontant(d, d.adulte), age: d.ageAdulte, consigne }));
   }

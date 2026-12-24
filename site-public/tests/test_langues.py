@@ -44,7 +44,7 @@ def comme_en_ligne():
               "suivante": {**copy.deepcopy(tarifs["courante"]), "dateEffet": "2099-01-01", "tarifEnfantMineur": 6100}}
     # Le titre du premier avis est aussi un mot du site (« Accueil ») : celui de la famille ne se traduit pas.
     avis = {"nombre": 5, "moyenne_dixiemes": 46, "avis": [
-        {"nom": f"Essai {i}", "qualite": "parent" if i % 2 else "eleve_adulte", "pays": "FR", "depuis": f"2026-0{i}-01", "note": 4 + i % 2,
+        {"nom": f"Famille {chr(64 + i)}.", "qualite": "parent" if i % 2 else "eleve_adulte", "pays": "FR", "depuis": f"2026-0{i}-01", "note": 4 + i % 2,
          "titre": "Accueil" if i == 1 else None, "texte": f"Un avis d’essai, numéro {i}, écrit en français.\nIl reste tel quel.",
          "publie_le": f"2026-12-{10 + i}"} for i in range(1, 6)]}
     return tarifs, B.avis_mod.valider_avis(avis)
@@ -66,11 +66,9 @@ def site_entier() -> tuple[dict[str, set[str]], dict[str, dict[str, str]]]:
 
 
 def textes_lus(langue: str) -> dict[str, str]:
-    """Ce qu'une personne lit sur chaque page : ni balise, ni script, ni style. Sans les pages juridiques (elles sont a la
-    session Application) ni les articles, signes du directeur : on ne corrige pas ces textes d'ici (pilote, 23/12/2026). Sans
-    les avis : une famille ecrit comme elle veut, on n'y touche jamais."""
-    pages = {c: p for c, p in site_entier()[1][langue].items()
-             if not any(x in c for x in ("/legal/", "protection-des-enfants", "/articles/"))}
+    """Ce qu'une personne lit sur chaque page : ni balise, ni script, ni style. Sans les articles, signes du directeur : on ne
+    corrige pas ces textes d'ici (pilote, 23/12/2026). Sans les avis : une famille ecrit comme elle veut, on n'y touche jamais."""
+    pages = {c: p for c, p in site_entier()[1][langue].items() if "/articles/" not in c}
     sans = {c: re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->|<article class=\"avis-carte.*?</article>", " ", p, flags=re.S) for c, p in pages.items()}
     return {c: html.unescape(re.sub(r"<[^>]+>", " ", p)) for c, p in sans.items()}
 
@@ -305,6 +303,69 @@ class ChaqueLangueSuitSesRegles(unittest.TestCase):
                               ("es", r"\b(?:tú|tu|tus|vosotros|vuestr[ao]s?)\b|\bElige un"), ("pt", r"\b(?:você|vocês|celular)\b"),
                               ("en", r"\benroll?(?:ment)?s?\b(?<=ll)|\bmemoriz|\bprogram\b|\be-?\u2060?mails?\b(?<=e-mail)")):
             self._nulle_part(langue, motif, "un mot ecarte")
+
+
+    def test_une_version_ou_une_adresse_ne_s_affiche_pas_a_l_envers_en_arabe(self) -> None:
+        # Sans ces deux signes, « 2026-12-v1 » se lit « v1-12-2026 » et « 71-75 » passe apres « Shelton Street ».
+        trouves = 0
+        for chemin, texte in textes_lus("ar").items():
+            for m in re.finditer(r"\d{4}-\d{2}-v\d+|71[-–]75[ \u00a0]Shelton Street", texte):
+                trouves += 1
+                self.assertEqual(texte[m.start() - 1], "\u2066", f"{chemin} : {m[0]}")
+        self.assertGreaterEqual(trouves, 7)
+
+    def test_donner_une_raison_reste_facultatif(self) -> None:
+        # « Vous arretez quand vous voulez, sans raison » : la page qui explique comment arreter ne peut pas l'exiger.
+        for langue, facultatif in (("fr", "si vous le souhaitez"), ("en", "if you wish"), ("ar", "إن شئتم"), ("es", "si lo desea"), ("pt", "se quiser")):
+            self.assertIn(facultatif, textes_lus(langue)[f"{langue}/legal/annulation-remboursement.html"].replace("\u00a0", " "))
+
+    def test_les_quatorze_jours_et_les_taxes_suivent_le_contrat_des_familles(self) -> None:
+        """Contrat des familles, version 2026-12-24 : les 14 jours partent du premier paiement (article 7, et la decision des
+        tarifs du 23/11/2026) ; aucune taxe n'est ajoutee aujourd'hui (article 5). Le site ne dit plus autre chose."""
+        sans = {"fr": r"hors taxes|qui suivent le paiement|compter du paiement", "en": r"before tax|days of paying", "ar": r"غير شامل|من تاريخ الدفع",
+                "es": r"impuestos no incluidos|siguientes al pago", "pt": r"sem impostos|seguintes ao pagamento"}
+        avec = {"fr": ("votre premier paiement", "aucune taxe n’est ajoutée"), "en": ("your first payment", "No tax is currently added"),
+                "ar": ("أول دفعة", "ولا تُضاف إليها أي ضريبة"), "es": ("su primer pago", "no se añade ningún impuesto"),
+                "pt": ("primeiro pagamento", "não é acrescentado nenhum imposto")}
+        for langue, motif in sans.items():
+            self._nulle_part(langue, motif, "le contrat dit autre chose")
+            for page in ("tarifs", "legal/conditions"):
+                texte = textes_lus(langue)[f"{langue}/{page}.html"].replace("\u00a0", " ").replace("'", "’")
+                for dite in avec[langue]:
+                    self.assertIn(dite, texte, f"{langue}/{page}")
+
+
+    def test_un_titre_de_page_tient_sur_la_ligne_d_un_telephone(self) -> None:
+        """24/12/2026 : « Annulation et remboursement » sortait de l'ecran, coupe, comme le titre d'Accessibilite dans quatre langues."""
+        vus = 0
+        for pages in site_entier()[1].values():
+            for chemin, page in pages.items():
+                m = re.search(r'entete-page--sobre"><div class="entete-page__texte([^"]*)" data-lignes><h1>(.*?)</h1>', page)
+                if m:
+                    vus += 1
+                    largeur = B.largeur_du_titre(html.unescape(re.sub(r"<[^>]+>", "", m[2])))
+                    self.assertLessEqual(largeur, 10.3 if "tres-long" in m[1] else B.TITRE_LARGEUR_MAX, f"{chemin} : {m[2]}")
+        self.assertGreaterEqual(vus, 24)   # quatre langues en lettres latines, six pages sans image
+
+    def test_la_seance_annulee_suit_l_article_10_du_contrat(self) -> None:
+        """Contrat des familles, article 10, et page Annulation de l'application (#1108) : la séance annulée est reportée ; passé le délai
+        de rétractation, elle n'est pas remboursée ; si la famille arrête d'elle-même avant la nouvelle date, ni l'un ni l'autre."""
+        dits = {"fr": ("passé le délai de rétractation, elle n’est pas remboursée", "ni reportée ni remboursée"),
+                "en": ("once the cancellation period is over, it is not refunded", "neither moved nor refunded"),
+                "ar": ("ولا يُردّ ثمنها بعد انقضاء مهلة العدول", "فلا تُنقل الحصة ولا يُردّ ثمنها"),
+                "es": ("pasado el plazo de desistimiento, no se reembolsa", "ni se aplaza ni se reembolsa"),
+                "pt": ("passado o prazo de livre resolução, não é reembolsada", "não é remarcada nem reembolsada")}
+        for langue, faits in dits.items():
+            texte = textes_lus(langue)[f"{langue}/legal/annulation-remboursement.html"].replace("\u00a0", " ").replace("'", "’")
+            for fait in faits:
+                self.assertIn(fait, texte, langue)
+
+    def test_le_site_ne_promet_pas_un_son_que_l_application_n_a_pas(self) -> None:
+        """Pilote, 24/12/2026 : aucune lecture enregistrée n'existe dans l'application. L'élève rattrape avec la Bibliothèque."""
+        for langue, motif in (("fr", r"(?:lecture|récitation)s? enregistrée"), ("en", r"recorded (?:reading|recitation)"),
+                              ("ar", r"(?:التلاوة|القراءة|تلاوة|قراءة) (?:ال)?مسجّلة"), ("es", r"(?:recitación|lectura) grabada"),
+                              ("pt", r"(?:recitação|leitura) gravada")):
+            self._nulle_part(langue, motif, "l'application n'a aucun son")
 
 
 class LogoDroiteAGauche(unittest.TestCase):

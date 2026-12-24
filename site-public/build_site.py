@@ -572,6 +572,9 @@ PETITS_MOTS_TEXTE = re.compile(rf"(?<![\w’'])((?i:{_PETITS_TEXTE})|\d+(?:,\d+)
 _DUREE = re.compile(r"(?<!\d)(\d{1,2})[ \u00a0]h[ \u00a0](\d{2})(?!\d)")
 # « de 4 à 5 élèves » ne se coupe entre les deux nombres dans aucune langue (« class of 4 to 5 », « من 4 إلى 5 »).
 _FOURCHETTE = re.compile(r"(?<=\d) (à|to|a|aos|إلى) (?=\d)")
+# Dans une phrase arabe, une version (« 2026-12-v1 ») ou une adresse (« 71-75 Shelton Street ») s'affichait a l'envers : le
+# nombre passait apres les lettres latines. Deux signes invisibles (U+2066, U+2069) gardent le groupe de gauche a droite.
+_GROUPE_LATIN = re.compile(r"\d{4}-\d{2}-v\d+|(?<![\w-])\d+(?:[-–]\d+)?[ \u00a0][A-Z][A-Za-z]+(?:,?[ \u00a0][A-Za-z0-9]+)*")
 # Un mot court ne se coupe pas a son trait d'union (« peut-il », « rendez-vous », « vous-même », « e-mail », « é-lhe ») : un
 # caractere invisible (U+2060, « word joiner ») suit le trait. Pas une balise : dans un bouton ou une ligne en flex, elle
 # separait le mot du reste (« Inscreva-sejá »). Pose apres la traduction : le dictionnaire cherche encore la phrase telle quelle.
@@ -602,6 +605,8 @@ def typographie_finale(page_html: str) -> str:
             continue
         morceau = morceaux[i] = _FOURCHETTE.sub("\u00a0\\1\u00a0", morceau)
         if any(arabe for _, arabe in pile):
+            if pile[-1][0] not in ("title", "option"):
+                morceaux[i] = _GROUPE_LATIN.sub("\u2066\\g<0>\u2069", morceau)
             continue
         morceau = re.sub(r"(\d) %", "\\1\u00a0%", _DUREE.sub("\\1\u00a0h\u00a0\\2", morceau))
         morceaux[i] = re.sub(r"« ", "« ", re.sub(r" ([:;?!»])", " \\1", morceau))
@@ -900,10 +905,11 @@ def phrase_premier_mois() -> str:
 
 def phrase_remboursement() -> str:
     """La phrase unique du remboursement (directeur, 02/11 et 06/11/2026), le délai lu dans la décision des tarifs
-    (`remboursement_delai_jours`) : ni l’ancienne formule de la semaine, ni « intégral »."""
+    (`remboursement_delai_jours`) : ni l’ancienne formule de la semaine, ni « intégral ». Le délai part du premier paiement
+    (décision du 23/11/2026 ; contrat des familles, article 7), pas de chacun."""
     jours = tarifs_mod.calendrier_paiement()["remboursement_jours"]
     return (f"Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les {jours} jours qui suivent"
-            " le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.")
+            " votre premier paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.")
 
 
 # Ce que la famille demande en s'inscrivant (directeur, 23/12/2026 : « par défaut […] c'est les cours en groupe »). Une mere
@@ -935,6 +941,12 @@ DEMANDES_INDIVIDUEL = {
     "inscription": "Il se demande à l’inscription. Sans demande, l’élève entre dans une petite classe.",
 }
 _DEMANDE_INDIVIDUEL = {"v": "contact"}
+# En classe, le premier mois se paie avec la demande ; en cours individuel, jamais avant qu'un enseignant soit trouvé et que les
+# jours, l'heure et le prix soient écrits (contrat des familles, article 2 ; pilote, 24/12/2026). La carte et l'Aide le disent :
+# sans cela, on lui appliquerait la phrase de la classe.
+PAYER_INDIVIDUEL = ("Vous ne payez rien avec la demande. Quand un enseignant est trouvé, nous vous écrivons les jours, l’heure et le prix ;"
+                    " vous payez ensuite.")
+PAYER_INDIVIDUEL_COURT = "Pour un cours individuel, vous payez seulement quand un enseignant est trouvé."
 # Le nombre de seances en toutes lettres pour une et deux : l'arabe a un mot pour chacune.
 _SEANCES_INDIVIDUEL = {1: "Une séance par semaine, de {minutes_ind} minutes au plus",
                        2: "Deux séances par semaine, de {minutes_ind} minutes au plus chacune"}
@@ -950,10 +962,9 @@ def carte_individuel(tarifs: dict, niveau: int = 3) -> str:
     if not offre:
         return ""
     p = tarifs_mod.politique_affichee(tarifs)
-    hors_taxes = "hors taxes" if p["horsTaxes"] else "taxes comprises"
     prix = "".join(
         f'<p class="individuel__prix"><span class="individuel__montant">{esc(tarifs_mod.fmt_montant(offre[cle], p["devise"]))}</span>'
-        f'<span class="individuel__periode">par mois, {hors_taxes}</span><span>{texte_html(public)}</span></p>'
+        f'<span class="individuel__periode">par mois</span><span>{texte_html(public)}</span></p>'
         for cle, public in (("prixEnfantMineur", f"Enfants et adolescents, de {tarifs_mod.AGE_ENFANT_MIN} à {p['ageAdulte'] - 1} ans"),
                             ("prixAdulteMineur", f"Adultes, {p['ageAdulte']} ans et plus")))
     rythme = langues_mod.remplir(_SEANCES_INDIVIDUEL.get(offre["seancesParSemaine"], _SEANCES_INDIVIDUEL_N))
@@ -967,7 +978,8 @@ def carte_individuel(tarifs: dict, niveau: int = 3) -> str:
     <div class="individuel__deux">{prix}</div>
     <p class="individuel__rythme">{texte_html(rythme)}</p>
   </div>
-  <div class="individuel__demande"><p>{texte_html(DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]])}</p>{liens_individuel()}</div>
+  <div class="individuel__demande"><p>{texte_html(DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]])}</p>
+    <p>{texte_html(PAYER_INDIVIDUEL)}</p>{liens_individuel()}</div>
 </article>'''
 
 
@@ -982,15 +994,18 @@ def question_individuel() -> dict:
         liens.append({"label": "Nous contacter", "href": "/fr/contact"})
     return {"id": "cours-individuel", "title": "Peut-on demander un cours individuel ?", "links": liens,
             "paragraphs": ["Oui. L’élève est alors seul avec son enseignant et avance à son rythme.",
-                           DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]]]}
+                           DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]], PAYER_INDIVIDUEL]}
 
 
 def aide_avec_individuel(sections: list[dict]) -> list[dict]:
-    """Dans l'Aide, juste apres la question sur la classe : sa reponse dit l'exception, et la question suivante l'explique."""
+    """Dans l'Aide, juste apres la question sur la classe : sa reponse dit l'exception, et la question suivante l'explique.
+    La reponse sur le premier mois dit la sienne aussi : elle ne vaut que pour la classe."""
     rendues = []
     for s in sections:
         if s["id"] == "en-classe":
             rendues += [dict(s, paragraphs=[*s["paragraphs"], PHRASE_SAUF_INDIVIDUEL]), question_individuel()]
+        elif s["id"] == "premier-mois":
+            rendues.append(dict(s, paragraphs=[*s["paragraphs"], PAYER_INDIVIDUEL_COURT]))
         else:
             rendues.append(s)
     return rendues
@@ -1387,6 +1402,19 @@ def blocs_prix(tarifs: dict) -> str:
             ("tarifAdulteMineur", p["tarifAdulteMineur"], f"Adultes, {p['ageAdulte']} ans et plus", p["classes"]["tailleAdulte"])))
 
 
+def largeur_du_titre(h1: str) -> float:
+    """La largeur, en em, du plus long morceau d'un titre qui ne se coupe pas (« et remboursement », « Rewayah Academy ») : 0,88 pour m
+    et w, 0,34 pour les lettres étroites, 0,57 pour les autres, 0,25 pour une espace (DM Sans, mesuré à deux pour cent près)."""
+    def signe(c: str) -> float:
+        return 0.88 if c in "mwMW" else 0.34 if c in "ijltfrI’'.,:;!" else 0.25 if c == "\u00a0" else 0.57
+    return max(sum(map(signe, bloc)) for bloc in html.unescape(titre_html(h1)).split(" "))
+
+
+# Au telephone, le titre d'une page sans image fait 11,6 % de la largeur de l'ecran : un morceau de plus de 7,6 em en sortait, coupe
+# (« Annulation et remboursement », vu le 24/12/2026). Il prend alors la taille des titres tres longs, ou 10,2 em tiennent des 320 px.
+TITRE_LARGEUR_MAX = 7.6
+
+
 def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str, status: str,
                    tarifs: dict | None = None, today: date | None = None) -> str:
     intro = signature_article(page, route) + (f'<p class="hero-intro">{texte_html(page["intro"])}</p>' if page.get("intro") else "")
@@ -1443,7 +1471,8 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
     champ = reglage.get("champ", "lavande")
     cadre = " entete-page--libre" if reglage.get("cadre") == "libre" else ""
     if not image:
-        return (f'<section class="entete-page entete-page--sobre"><div class="entete-page__texte" data-lignes>'
+        serre = " entete-page__texte--tres-long" if largeur_du_titre(page["h1"]) > TITRE_LARGEUR_MAX else ""
+        return (f'<section class="entete-page entete-page--sobre"><div class="entete-page__texte{serre}" data-lignes>'
                 f'<h1>{titre_html(page["h1"])}</h1>{intro}{status}'
                 f'<div class="action-row">{cta}</div>{place}</div>'
                 f'<img class="entete-page__ornement" src="{ASSETS}/ornement-contour.svg" width="494" height="777" alt=""></section>')
@@ -2014,7 +2043,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
       <div class="simulator__cote">
       <div class="simulator__result" role="status" aria-live="polite" aria-atomic="true" id="sim-result"><p>Le simulateur demande JavaScript.</p></div>
       <script type="application/json" id="tarifs-data">{tarifs_mod.donnees_simulateur(tarifs)}</script>
-      <p class="simulator__note">Prix hors taxes, pour un mois complet.</p>
+      <p class="simulator__note">Prix pour un mois complet.</p>
       {note_place(INSCRIPTION)}
       <a class="cta" href="/connexion">Commencer mon inscription</a>
       </div>

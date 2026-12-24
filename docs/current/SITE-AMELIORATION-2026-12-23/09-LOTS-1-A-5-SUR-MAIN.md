@@ -6,9 +6,8 @@ celle-ci dit ce qui a été décidé en les fondant dans ce qui était en ligne.
 
 ## D'abord, ce qui est faux, bloqué ou pas prouvé
 
-1. **Les Conditions et l'Annulation disent encore « rien n'est facturé »** avant l'ouverture de la classe. C'est faux depuis le 22/12 : le premier
-   mois se paie avec la demande, et il est rendu en entier si la classe n'ouvre pas. La demande suivante (#1068 et #1078) le corrige, sur le site et dans
-   l'application en même temps.
+1. **L'application garde des phrases que le site ne dit plus** : « rien n'est facturé » avant l'ouverture, « hors taxes ». Les pages juridiques du site ont été corrigées
+   dans cette même demande : fiche `11`.
 2. **L'arrivée dans la bonne langue** (`rewayahacademy.com` ouvre la page dans la langue du visiteur) ne se prouve qu'une fois en ligne.
 3. **Les images envoyées avec un lien** (WhatsApp, Facebook) n'ont pas été vues dans ces applications : la page doit d'abord être en ligne.
 4. **Aucun vrai téléphone, et aucune personne arabophone** n'a encore relu l'ensemble.
@@ -48,7 +47,7 @@ L'encre des silhouettes reste l'encre pleine des publications (style du 04/11), 
 - **Les 120 pages** (24 pages, cinq langues) ouvertes à 360, 1280 et 1440 : aucune ne déborde, aucune image ni police ne manque.
 - **Regardées à l'œil** : en français, chaque page à 1280, et à 360 et 1440 toutes sauf quelques pages juridiques, qui ont le même modèle. En arabe : l'accueil,
   Cours, Familles, Tarifs et Aide. Dans les trois autres langues : quelques pages chacune, surtout l'accueil et Tarifs. Le reste est mesuré, pas regardé.
-- **286 contrôles du site**, passés deux fois dans les conditions de la mise en ligne : avec les vraies données, puis sans.
+- **Tous les contrôles du site**, passés deux fois dans les conditions de la mise en ligne : avec les vraies données, puis sans.
 - **Accessibilité** : huit pages, cinq langues, téléphone et ordinateur, aucune violation.
 - **Vitesse de l'accueil** au téléphone, même machine, trois mesures : français 93 puis 99 sur 100, l'image principale à 3,2 s puis 2,0 s, 449 Ko puis
   174 Ko ; arabe 91 puis 95, 3,4 s puis 2,9 s, 515 Ko puis 307 Ko. Téléphone et réseau simulés.
@@ -57,8 +56,8 @@ L'encre des silhouettes reste l'encre pleine des publications (style du 04/11), 
 
 - **Les phrases** : `relecture/fr.md`, `en.md`, `ar.md`, `es.md`, `pt.md`. Seulement ce qui change, page par page, mêmes numéros dans les cinq langues.
 - **Les images** : les planches ci-dessous. Origine : 44 dessins produits par le code du site (`site-public/dessins.py`), huit vraies captures de
-  l'application avec des prénoms de démonstration, les photos des trois fondateurs déjà en ligne. Ni image de synthèse, ni enfant, ni verset. Les avis « Essai »
-  sont inventés pour la capture ; le site lit les vrais.
+  l'application avec des prénoms de démonstration, les photos des trois fondateurs déjà en ligne. Ni image de synthèse, ni enfant, ni verset. Les avis des
+  images (« Avis inventé », « Famille A. ») sont inventés pour la capture ; le site lit les vrais, et refuse un avis d'essai.
 
 ![Premier écran](captures/lots-1-a-5/1-premier-ecran.jpg)
 

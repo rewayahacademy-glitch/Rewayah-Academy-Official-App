@@ -3,7 +3,6 @@ et jamais une promesse. Et une classe n'annonce que sa taille maximale."""
 from __future__ import annotations
 
 import importlib.util
-import json
 import os
 import re
 import shutil
@@ -100,18 +99,11 @@ class PagesDuSite(unittest.TestCase):
 
     def test_rien_n_est_facture_avant_l_ouverture_ne_se_dit_plus(self) -> None:
         """Depuis le 22/12/2026, le premier mois se paie avec la demande et se rend en entier si la classe n'ouvre pas : aucune
-        page ne dit encore que rien n'est facture avant l'ouverture. Les Conditions et l'Annulation le disent tant que celles de
-        l'application le disent (#1068 change les deux ensemble) ; des que l'application ne le dit plus, elles sont controlees
-        aussi. Le numero de version ne suffit pas : « 2026-12-v1 » a deja servi a la seance reportee (#1104)."""
-        juridique = json.loads((SITE.parent / "assets" / "i18n" / "fr.i18n.json").read_text(encoding="utf-8"))["juridique"]
-        textes_app = json.dumps([juridique["conditions"], juridique["annulation"]], ensure_ascii=False).replace("’", "'")
-        encore_dit = "rien n'est facturé" in textes_app
+        page ne dit que rien n'est facture avant l'ouverture, les Conditions et l'Annulation comprises (24/12/2026)."""
         interdits = {"fr": "rien n(?:'|’|&#x27;)est facturé", "ar": "أيّ فاتورة", "en": "nothing is charged", "es": "no se factura nada", "pt": "nada é cobrado"}
         for langue, motif in interdits.items():
             for page in ("legal/conditions.html", "legal/annulation-remboursement.html", "comment-ca-marche.html", "tarifs.html", "index.html"):
                 texte = (SORTIE / langue / page).read_text(encoding="utf-8").replace("\u00a0", " ")
-                if page.startswith("legal/") and encore_dit:
-                    continue
                 with self.subTest(langue=langue, page=page):
                     self.assertIsNone(re.search(motif, texte))
 
