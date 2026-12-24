@@ -14,15 +14,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/capacites/port_dette_famille.dart' show detteFamilleProvider;
 import '../../core/capacites/port_mes_finances.dart'
     show mesFinancesProvider, mesMouvementsProvider;
+import '../../core/capacites/port_recharge_foyer.dart'
+    show beneficiairesRechargeProvider;
 import '../../core/finance/montant.dart';
+import '../../core/finance/suivi_paiement.dart'
+    show EtatPaiement, SuiviPaiement;
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../compte/donnees_compte.dart'
+    show accesFoyerProvider, paiementsFoyerProvider;
 import 'finances_foyer.dart' show financesFoyerProvider;
-import 'invitation_conjoint.dart' show RechargeFoyerPage, ResultatRechargePage;
+import 'invitation_conjoint.dart'
+    show RechargeFoyerPage, ResultatRechargePage, suiviRechargeProvider;
 
 /// L'espace d'ou part une recharge.
 enum EspaceRecharge {
@@ -92,12 +100,17 @@ String sortieRecharge(EspaceRecharge espace, Map<String, String> parametres) =>
       EspaceRecharge.eleveAdulte => Routes.eleveFinances,
     };
 
-/// Ce que l'espace relit apres un paiement : jamais les soldes d'avant.
+/// Ce que l'espace relit apres un paiement : jamais les soldes d'avant, ni la
+/// liste d'avant des profils a payer. Sans ecran qui les regarde, rien n'est lu
+/// tout de suite : ils se relisent a leur prochaine ouverture.
 void _relireFinances(BuildContext context, EspaceRecharge espace) {
-  final ProviderContainer conteneur = ProviderScope.containerOf(
-    context,
-    listen: false,
-  )..invalidate(financesFoyerProvider);
+  final ProviderContainer conteneur =
+      ProviderScope.containerOf(context, listen: false)
+        ..invalidate(financesFoyerProvider)
+        ..invalidate(beneficiairesRechargeProvider)
+        ..invalidate(detteFamilleProvider)
+        ..invalidate(paiementsFoyerProvider)
+        ..invalidate(accesFoyerProvider);
   if (espace == EspaceRecharge.eleveAdulte) {
     conteneur
       ..invalidate(mesFinancesProvider)
@@ -105,8 +118,29 @@ void _relireFinances(BuildContext context, EspaceRecharge espace) {
   }
 }
 
+/// Appelle [quand] au moment ou la source confirme le paiement de la commande
+/// que porte l'adresse. Ecoute faible : c'est la page du resultat qui lit la
+/// commande ; ici, rien n'est lu, rien n'est conclu.
+void _auPaiementConfirme(
+  WidgetRef ref,
+  Map<String, String> parametres,
+  void Function(String commande) quand,
+) {
+  final String commande = parametres['commande'] ?? '';
+  if (commande.isEmpty) return;
+  ref.listen<AsyncValue<SuiviPaiement>>(suiviRechargeProvider(commande), (
+    AsyncValue<SuiviPaiement>? avant,
+    AsyncValue<SuiviPaiement> apres,
+  ) {
+    if (apres.value?.etat == EtatPaiement.termine &&
+        avant?.value?.etat != EtatPaiement.termine) {
+      quand(commande);
+    }
+  }, weak: true);
+}
+
 /// La recharge, ouverte a l'adresse de [etat], dans [espace].
-class RechargeSelonEspace extends StatelessWidget {
+class RechargeSelonEspace extends ConsumerStatefulWidget {
   /// Cree la page.
   const RechargeSelonEspace({
     required this.etat,
@@ -121,17 +155,51 @@ class RechargeSelonEspace extends StatelessWidget {
   final EspaceRecharge espace;
 
   @override
+  ConsumerState<RechargeSelonEspace> createState() =>
+      _RechargeSelonEspaceState();
+}
+
+class _RechargeSelonEspaceState extends ConsumerState<RechargeSelonEspace> {
+  /// La derniere commande confirmee par la source, et la recharge qui l'a
+  /// payee : sous son resultat se rouvre une page neuve, ou rien n'est recoche
+  /// (la famille choisit elle-meme un autre paiement).
+  String? _commandePayee;
+  String? _rechargePayee;
+
+  @override
   Widget build(BuildContext context) {
-    final Map<String, String> parametres = etat.uri.queryParameters;
+    final EspaceRecharge espace = widget.espace;
+    final Map<String, String> parametres = widget.etat.uri.queryParameters;
+    final String identite = Routes.identiteRecharge(parametres);
+    _auPaiementConfirme(
+      ref,
+      parametres,
+      (String commande) => setState(() {
+        _commandePayee = commande;
+        _rechargePayee = identite;
+      }),
+    );
+    final bool payee = _rechargePayee == identite;
+    final String commande = parametres['commande'] ?? '';
     return RechargeFoyerPage(
       // Une autre selection ouvre une recharge neuve. Sous le resultat,
-      // l'adresse garde les memes parametres (plus `commande`, ignore ici) : la
-      // page et sa commande restent, et le retour du navigateur montre « Suivre
-      // le paiement », jamais un second « Payer ».
-      key: ValueKey<String>(Routes.identiteRecharge(parametres)),
+      // l'adresse garde les memes parametres (plus `commande`) : la page et sa
+      // commande restent, et le retour du navigateur montre « Suivre le
+      // paiement », jamais un second « Payer ».
+      key: ValueKey<(String, String?)>((
+        identite,
+        payee ? _commandePayee : null,
+      )),
+      // Une recharge empilee (le Foyer, l'Accueil, une demande) est une autre
+      // page que celle qui se place sous le resultat : celle-ci lit la
+      // commande dans l'adresse.
+      commandeSuivie: commande.isEmpty || (payee && commande == _commandePayee)
+          ? null
+          : commande,
       preselection: <String>{
-        for (final String id in (parametres['profils'] ?? '').split(','))
-          if (id.isNotEmpty) id,
+        if (!payee)
+          for (final String id in (parametres['profils'] ?? '').split(','))
+            if (id.isNotEmpty) id,
       },
       montantsInitiaux: Routes.montantsDe(parametres['montants']),
       // Dans son espace, l'eleve adulte ne recharge que son profil : aucune
@@ -168,10 +236,11 @@ class RechargeSelonEspace extends StatelessWidget {
 /// la porte dans les adresses. Une recharge reprise apres un echec (`reprise=`)
 /// n'a plus son origine sous elle : elle ouvre l'origine a la place de son
 /// entree.
-extension on RechargeSelonEspace {
+extension on _RechargeSelonEspaceState {
   void _sortir(BuildContext context, Map<String, String> parametres) {
     final String cible =
-        origineRecharge(parametres) ?? sortieRecharge(espace, parametres);
+        origineRecharge(parametres) ??
+        sortieRecharge(widget.espace, parametres);
     final GoRouter routeur = GoRouter.of(context);
     if (!parametres.containsKey('reprise')) {
       if (pageEmpilee(routeur)) {
@@ -185,7 +254,7 @@ extension on RechargeSelonEspace {
 }
 
 /// Le resultat d'une recharge, dans [espace].
-class ResultatRechargeSelonEspace extends StatelessWidget {
+class ResultatRechargeSelonEspace extends ConsumerWidget {
   /// Cree la page.
   const ResultatRechargeSelonEspace({
     required this.etat,
@@ -200,8 +269,16 @@ class ResultatRechargeSelonEspace extends StatelessWidget {
   final EspaceRecharge espace;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final Map<String, String> parametres = etat.uri.queryParameters;
+    // Le paiement confirme : ce qu'il a change se relit aussitot, que la
+    // famille parte ensuite par « Retour aux soldes », par la barre du bas ou
+    // par le navigateur.
+    _auPaiementConfirme(
+      ref,
+      parametres,
+      (String _) => _relireFinances(context, espace),
+    );
     // H19-G (famille S2-08) : la page d'ou la recharge est partie ; sinon
     // les soldes de l'espace (le Foyer, Compte > Paiements, ses finances).
     final String? origine = origineRecharge(parametres);

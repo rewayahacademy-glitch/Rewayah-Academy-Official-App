@@ -1,0 +1,415 @@
+// Un serveur de paiement en memoire, au niveau de ses appels : l'adaptateur de
+// l'application (`RechargeFoyerSupabase`) est le vrai, l'ecran et le routeur
+// aussi. Il refuse comme en production : un montant qu'il ne propose plus fait
+// tomber toute la verification (22023, « montant non propose »).
+//
+// Un profil doit decembre ([ProfilServeur.du]) ; une fois decembre paye, le
+// serveur propose le mois suivant ([ProfilServeur.suivant], janvier), ou rien.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/appairage/service_appairage.dart';
+import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
+import 'package:rewayah_academy/core/capacites/port_politique_famille.dart';
+import 'package:rewayah_academy/core/capacites/port_politiques_commerciales.dart';
+import 'package:rewayah_academy/core/capacites/port_recharge_foyer.dart';
+import 'package:rewayah_academy/core/capacites/recharge_foyer_supabase.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/finance/finances_profil.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/app_router.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/bloc_asynchrone.dart'
+    show relanceBornee;
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+
+import '../../router/support_routeur.dart';
+import '../../support/demo/finance_demo.dart';
+import '../../support/harnais.dart';
+import '../../support/sens_et_echelle.dart';
+
+/// Un profil du foyer tel que le serveur le lit maintenant.
+class ProfilServeur {
+  /// Cree le profil ; [du] et [suivant] en unites mineures.
+  ProfilServeur(
+    this.id,
+    this.prenom, {
+    this.du = 0,
+    this.suivant = 0,
+    this.accesOffertJusquA,
+  });
+
+  final String id;
+  final String prenom;
+
+  /// Ce qui est du pour decembre 2026 ; zero : decembre est regle.
+  int du;
+
+  /// Le prix du mois suivant (janvier 2027) ; zero : rien n'est propose.
+  int suivant;
+
+  /// La fin d'un acces offert (`AAAA-MM-JJ`), que le serveur dit.
+  final String? accesOffertJusquA;
+
+  /// Le seul montant que le serveur propose, ou zero.
+  int get propose => du > 0 ? du : suivant;
+
+  /// La reponse de `recharge_beneficiaires` pour ce profil.
+  Map<String, Object?> json() => <String, Object?>{
+    'id': id,
+    'prenom': prenom,
+    'cleAvatar': null,
+    'solde': montantJson(0),
+    'etat': 'en_classe',
+    'rang': 1,
+    'tarif': montantJson(5500),
+    'montantSuggere': du > 0 ? montantJson(du) : null,
+    'montantsProposes': <Object?>[if (propose > 0) montantJson(propose)],
+    'formules': <Object?>[
+      if (propose > 0)
+        <String, Object?>{
+          'montant': montantJson(propose),
+          'formule': du > 0 ? 'libre' : 'avance',
+        },
+    ],
+    'limite': accesOffertJusquA == null
+        ? null
+        : <String, Object?>{
+            'code': 'acces_offert',
+            'jusquA': accesOffertJusquA,
+            'maxMois': 0,
+          },
+    'dette': <String, Object?>{
+      'total': montantJson(du),
+      'solde': montantJson(0),
+      'mois': <Object?>[
+        if (du > 0)
+          <String, Object?>{
+            'mois': '2026-12-01',
+            'montant': montantJson(du),
+            'apercu': false,
+            'lignes': <Object?>[
+              <String, Object?>{
+                'nature': 'tarif',
+                'montant': montantJson(du),
+                'rang': null,
+              },
+            ],
+            'prorata': null,
+          },
+      ],
+    },
+    'options': <Object?>[
+      if (du > 0)
+        <String, Object?>{
+          'nbMois': 0,
+          'formule': 'libre',
+          'montant': montantJson(du),
+          'dette': montantJson(du),
+          'avance': montantJson(0),
+          'moisCouverts': null,
+          'lignes': <Object?>[],
+          'nonAppliquees': <Object?>[],
+        }
+      else if (suivant > 0)
+        <String, Object?>{
+          'nbMois': 1,
+          'formule': 'avance',
+          'montant': montantJson(suivant),
+          'dette': montantJson(0),
+          'avance': montantJson(suivant),
+          'moisCouverts': janvier,
+          'lignes': <Object?>[
+            <String, Object?>{
+              'code': 'prix',
+              'montant': montantJson(suivant),
+              'nbMois': 1,
+            },
+          ],
+          'nonAppliquees': <Object?>[],
+        },
+    ],
+  };
+
+  static const Map<String, Object?> janvier = <String, Object?>{
+    'debut': '2027-01-01',
+    'fin': '2027-01-01',
+    'nbMois': 1,
+  };
+}
+
+/// Un montant en dollars, comme le serveur l'ecrit.
+Map<String, Object?> montantJson(int mineur) => <String, Object?>{
+  'mineur': mineur,
+  'devise': 'USD',
+};
+
+/// Le serveur : ses profils, ce qu'il a recu, et l'etat de la commande.
+class ServeurPaiement {
+  ServeurPaiement(this.profils, {this.formulaire = false});
+
+  final List<ProfilServeur> profils;
+
+  /// Vrai : « Payer » rend le formulaire integre de Stripe.
+  final bool formulaire;
+
+  /// Le nombre de lectures de la liste des profils.
+  int lectures = 0;
+
+  /// Chaque verification recue : le profil et le montant de chaque choix.
+  final List<List<(String, int)>> verifications = <List<(String, int)>>[];
+
+  /// Les paiements demandes, et les lectures de la commande.
+  int paiements = 0;
+  int suivis = 0;
+
+  /// L'etat de la commande, tel que le serveur l'ecrit.
+  String etat = 'awaiting_confirmation';
+
+  /// Non nul : la lecture des profils attend.
+  Completer<void>? attente;
+
+  /// Ce que leve la prochaine lecture des profils, ou la verification.
+  Object? panneLecture;
+  Object? panneVerification;
+
+  /// Ce que leve la prochaine lecture de la commande.
+  Object? panneSuivi;
+
+  /// Vrai : le serveur refuse tout, meme ce qu'il propose.
+  bool refuseTout = false;
+
+  List<(String, int)> _payes = const <(String, int)>[];
+
+  /// L'adaptateur de l'application, branche sur ce serveur.
+  late final RechargeFoyerSupabase port = RechargeFoyerSupabase.avecAppels(
+    _rpc,
+    _fonction,
+    adresseRetour: () =>
+        'https://app.test/#/tuteur/foyer/recharge/result?commande='
+        '${RechargeFoyerSupabase.marqueCommande}',
+    ouvrirPage: (Uri _) {},
+  );
+
+  /// Le prestataire a confirme : la commande est creditee, chaque profil paye
+  /// ne doit plus ce mois.
+  void crediter() {
+    etat = 'completed';
+    regler(<String>[for (final (String id, int _) in _payes) id]);
+  }
+
+  /// [ids] ne doivent plus rien pour decembre (paye ici, ou par un autre
+  /// parent sur un autre appareil).
+  void regler(Iterable<String> ids) {
+    for (final ProfilServeur p in profils) {
+      if (ids.contains(p.id)) p.du = 0;
+    }
+  }
+
+  ProfilServeur _profil(String id) =>
+      profils.firstWhere((ProfilServeur p) => p.id == id);
+
+  Future<Object?> _rpc(String fonction, Map<String, dynamic>? p) async {
+    switch (fonction) {
+      case 'recharge_beneficiaires':
+        lectures++;
+        // L'etat au moment de la reponse, comme un serveur lent.
+        await attente?.future;
+        if (panneLecture case final Object e) return Future<Object?>.error(e);
+        return <Object?>[for (final ProfilServeur b in profils) b.json()];
+      case 'recharge_verifier_montants':
+        final List<(String, int)> choix = <(String, int)>[
+          for (final Object? c in p!['p_choix'] as List<Object?>)
+            ((c! as Map)['profilId'] as String, (c as Map)['mineur'] as int),
+        ];
+        verifications.add(choix);
+        if (panneVerification case final Object e) {
+          return Future<Object?>.error(e);
+        }
+        for (final (String id, int mineur) in choix) {
+          if (refuseTout || _profil(id).propose != mineur) {
+            throw const PostgrestException(
+              message: 'montant non propose',
+              code: '22023',
+            );
+          }
+        }
+        return <String, Object?>{
+          'id': 'recap-${verifications.length}',
+          'total': montantJson(
+            choix.fold(0, (int s, (String, int) c) => s + c.$2),
+          ),
+          'lignes': <Object?>[
+            for (final (String id, int mineur) in choix)
+              <String, Object?>{
+                'beneficiaireId': id,
+                'prenom': _profil(id).prenom,
+                'cleAvatar': null,
+                'montant': montantJson(mineur),
+                'moisCouverts': _profil(id).du > 0
+                    ? null
+                    : ProfilServeur.janvier,
+                'nbMois': _profil(id).du > 0 ? 0 : 1,
+              },
+          ],
+        };
+      case 'recharge_suivre':
+        suivis++;
+        if (panneSuivi case final Object e) return Future<Object?>.error(e);
+        return <String, Object?>{
+          'commandeId': p!['p_commande'],
+          'etat': etat,
+          'motif': null,
+          'moyen': etat == 'completed' ? 'web_stripe' : null,
+          'reference': 'RWY-TEST',
+          'date': '2026-12-24T10:00:00+00:00',
+          'total': montantJson(
+            _payes.fold(0, (int s, (String, int) c) => s + c.$2),
+          ),
+          'allocations': <Object?>[
+            for (final (String id, int mineur) in _payes)
+              <String, Object?>{
+                'profilId': id,
+                'prenom': _profil(id).prenom,
+                'montant': montantJson(mineur),
+                'nouveauSolde': etat == 'completed' ? montantJson(0) : null,
+              },
+          ],
+        };
+    }
+    throw StateError('appel imprevu: $fonction');
+  }
+
+  Future<Object?> _fonction(Map<String, dynamic> corps) async {
+    if (corps.containsKey('recapitulatifId') ||
+        corps.containsKey('reprendre')) {
+      paiements++;
+      _payes = verifications.last;
+      return <String, Object?>{
+        'commandeId': 'c1',
+        if (formulaire) ...<String, Object?>{
+          'secretClient': 'cs_test_${paiements}_secret',
+          'clePublique': 'pk_test_rewayah',
+        },
+      };
+    }
+    return <String, Object?>{'chaud': true};
+  }
+}
+
+/// Les finances du foyer de demonstration, lectures comptees.
+class FinancesComptees extends PaiementsFoyerFinanceDemo {
+  FinancesComptees([super.jeu = JeuFoyerFinance.tousFinances]);
+
+  int lectures = 0;
+
+  @override
+  Future<FinancesFoyer> finances() {
+    lectures++;
+    return super.finances();
+  }
+}
+
+/// L'application montee sur son vrai routeur, devant [serveur].
+class Paiement {
+  Paiement._(this.routeur, this.conteneur, this.reseau);
+
+  final GoRouter routeur;
+  final ProviderContainer conteneur;
+
+  /// `true` : le reseau est perdu.
+  final StreamController<bool> reseau;
+
+  /// L'adresse courante.
+  Uri get lieu => routeur.state.uri;
+}
+
+/// Monte la famille sur l'application, sans ouvrir Paiement.
+Future<Paiement> monterPaiement(
+  WidgetTester tester,
+  ServeurPaiement serveur, {
+  PortPaiementsFoyer? finances,
+  Size taille = const Size(412, 3200),
+  double echelle = 1,
+  TextDirection direction = TextDirection.ltr,
+  bool horsLigne = false,
+  List<Override> surcharges = const <Override>[],
+}) async {
+  tester.view.physicalSize = taille;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final StreamController<bool> reseau = StreamController<bool>.broadcast();
+  addTearDown(reseau.close);
+  late GoRouter routeur;
+  late ProviderContainer conteneur;
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: relanceBornee,
+      overrides: <Override>[
+        ...surchargesRouteur(
+          FausseSourceSession(sessionActive(AppRole.guardian)),
+          appairage: FauxServiceAppairage()
+            ..elevesRendus = <EleveDuFoyer>[
+              for (final ProfilServeur p in serveur.profils)
+                EleveDuFoyer(
+                  id: p.id,
+                  prenom: p.prenom,
+                  identifiantImmuable: 'STUD-${p.id}',
+                  mode: InterfaceMode.standard,
+                  camera: CameraPolicy.allowed,
+                ),
+            ],
+        ),
+        horsLigneProvider.overrideWith((Ref _) async* {
+          yield horsLigne;
+          yield* reseau.stream;
+        }),
+        portPaiementsFoyerProvider.overrideWithValue(
+          finances ??
+              const PaiementsFoyerFinanceDemo(JeuFoyerFinance.tousFinances),
+        ),
+        portPolitiquesCommercialesProvider.overrideWithValue(
+          const PolitiquesCommercialesDemo(),
+        ),
+        portPolitiqueFamilleProvider.overrideWithValue(
+          const PolitiqueFamilleDemo(),
+        ),
+        portRechargeFoyerProvider.overrideWithValue(serveur.port),
+        ...surcharges,
+      ],
+      child: TranslationProvider(
+        child: Consumer(
+          builder: (BuildContext context, WidgetRef ref, Widget? _) {
+            routeur = ref.read(routeurProvider);
+            conteneur = ProviderScope.containerOf(context, listen: false);
+            return MaterialApp.router(
+              theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+              routerConfig: routeur,
+              builder: sensEtEchelle(direction: direction, echelle: echelle),
+            );
+          },
+        ),
+      ),
+    ),
+  );
+  await stabiliser(tester);
+  return Paiement._(routeur, conteneur, reseau);
+}
+
+/// Touche [f], amene a l'ecran.
+Future<void> toucher(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.tap(f);
+  await stabiliser(tester);
+}
+
+/// Un morceau de texte a l'ecran, textes riches compris.
+Finder texte(String morceau) =>
+    find.textContaining(morceau, findRichText: true);
