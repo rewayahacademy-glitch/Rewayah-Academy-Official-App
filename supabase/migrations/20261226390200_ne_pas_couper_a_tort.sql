@@ -16,7 +16,8 @@
 SET LOCAL lock_timeout = '5s';
 DO $preflight$
 BEGIN
-  IF pg_catalog.to_regprocedure('private.rch_minimum_carte()') IS NULL THEN
+  IF pg_catalog.to_regprocedure('private.rch_minimum_carte()') IS NULL
+     OR pg_catalog.to_regprocedure('private.fac_manque_jusqu_a(uuid,date)') IS NULL THEN
     RAISE EXCEPTION 'S1c : installer d''abord 20261226390100 (la bonne somme)';
   END IF;
 END
@@ -49,15 +50,6 @@ BEGIN
 END;
 $$;
 
-
--- Ce qu'il manque a un eleve pour regler ses factures jusqu'a ce mois, solde deduit.
-CREATE OR REPLACE FUNCTION private.fac_manque_jusqu_a(p_profil uuid, p_mois date) RETURNS bigint
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT greatest(coalesce((SELECT sum(f.total_mineur) FROM public.factures_mensuelles f
-                             WHERE f.profile_id = p_profil AND f.statut = 'a_financer' AND f.mois <= p_mois), 0)
-                  - private.fac_solde_profil(p_profil), 0)::bigint
-$f$;
-REVOKE ALL ON FUNCTION private.fac_manque_jusqu_a(uuid, date) FROM public, anon, authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
 -- 1. Rendre un mois ne rouvre ni ne coupe un autre mois

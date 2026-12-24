@@ -134,6 +134,26 @@ SELECT (private.fac_portefeuille(essai.foyer(n),'USD')).id, private.fac_reste_a_
 SELECT essai.vrai(NOT private.fac_deja_paye(essai.eleve(n)) AND private.fac_reste_a_payer(essai.eleve(n))=r, '5 : fixture, eleve '||n) FROM (VALUES (29,42),(30,50)) x(n,r);
 SELECT essai.vrai(private.fac_etat_paiement(essai.eleve(29))<>'en_retard' AND private.acces_paye(essai.eleve(29)), '5 : 0,42 $ ne ferme pas l''acces');
 SELECT essai.vrai(private.fac_etat_paiement(essai.eleve(30))='en_retard' AND NOT private.acces_paye(essai.eleve(30)), '5 : un vrai reste le ferme toujours');
+-- La facture du mois a venir, emise d'avance, ne change rien : ce mois n'a pas commence. Meme passee le delai.
+CREATE FUNCTION pg_temp.vieillir(n int) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  ALTER TABLE public.factures_mensuelles DISABLE TRIGGER USER;
+  UPDATE public.factures_mensuelles SET emise_le = now() - interval '10 days' WHERE profile_id = essai.eleve(n);
+  ALTER TABLE public.factures_mensuelles ENABLE TRIGGER USER;
+END $$;
+SELECT private.fac_emettre_facture(essai.eleve(n),essai.suivant(),NULL) FROM generate_series(29,30) n;
+SELECT essai.vrai(private.fac_reste_a_payer(essai.eleve(29))=5542 AND private.acces_paye(essai.eleve(29)), '5 : mois a venir facture, acces garde');
+SELECT essai.vrai(private.fac_etat_paiement(essai.eleve(29))='a_payer', '5 : il se dit a payer');
+SELECT pg_temp.vieillir(29);
+SELECT essai.vrai(private.acces_paye(essai.eleve(29)), '5 : mois a venir facture depuis dix jours, acces garde');
+SELECT essai.vrai(NOT private.acces_paye(essai.eleve(30)), '5 : un vrai reste echu, plus le mois a venir : ferme');
+-- 0,42 $ du mois passe, puis le mois en cours : l'acces suit le delai de la facture du mois en cours.
+SELECT essai.creer_foyer(31), essai.creer_eleve(31,1,'doit','ordinaire');
+INSERT INTO public.factures_mensuelles(profile_id,household_id,mois,politique_version,devise,rang_familial,lignes,total_mineur,statut,emise_le)
+SELECT essai.eleve(31),essai.foyer(31),(essai.mois()-interval '1 month')::date,(private.fac_politique_au(essai.mois())).version,'USD',1,'[]'::jsonb,42,'a_financer',now()-interval '30 days';
+SELECT essai.vrai(private.acces_paye(essai.eleve(31)), '5 : 0,42 $ ancien et facture du jour, acces garde');
+SELECT pg_temp.vieillir(31);
+SELECT essai.vrai(NOT private.acces_paye(essai.eleve(31)), '5 : le delai du mois en cours passe : ferme');
 UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'paiement.premier_avant_cours';
 
 -- 6. Le mois paye 45 $ par carte et 10 $ de solde

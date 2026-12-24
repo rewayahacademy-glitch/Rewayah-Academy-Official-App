@@ -6,8 +6,8 @@
 --   4. Un retour apres un depart compte comme une premiere entree (GESTION-ELEVES, A7) ; un transfert n'en est pas un (A3).
 --   5. La page Finances lit la meme somme que la page Paiement, et le rang attendu du mois suivant.
 --
--- Fonctions retouchees par ancre exacte sur leur derniere definition ; une ancre absente ou en double arrete tout.
--- Aucune donnee de personne ecrite, aucune facture recalculee. Mots d'effacement : aucun. Rejouable : oui.
+-- Fonctions retouchees par ancre exacte ; une ancre absente ou en double arrete tout.
+-- Aucune donnee de personne ecrite, aucune facture recalculee. Rejouable : oui.
 -- A installer apres 20261226370800 et 20261226390000. Must-pass : supabase/tests/scenarios_s1b_bonne_somme.sql.
 
 -- Une ressource occupee plus de 5 secondes : tout s'arrete, rien n'est installe, on relance.
@@ -23,7 +23,7 @@ BEGIN
 END
 $preflight$;
 
--- Outil de la migration (ne vit que le temps de la session), le meme que 20261203000000.
+-- Outil de la migration (le temps de la session), le meme que 20261203000000.
 CREATE OR REPLACE FUNCTION pg_temp.remplacer(p_fonction regprocedure, p_ancre text, p_neuf text)
 RETURNS void LANGUAGE plpgsql AS $$
 DECLARE
@@ -195,12 +195,21 @@ $b$  -- S1b : ce qui manque est ce que la page Paiement demande ; un reste qu'un
   IF v_attente > 0 THEN
     v_etat := 'en_confirmation';$b$);
 
--- L'etat lu partout suit : ce reste-la ne se dit pas « a payer », et ne ferme pas l'acces d'une premiere facture.
+-- Ce qu'il manque a un eleve pour regler ses factures jusqu'a ce mois, solde deduit.
+CREATE OR REPLACE FUNCTION private.fac_manque_jusqu_a(p_profil uuid, p_mois date) RETURNS bigint
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT greatest(coalesce((SELECT sum(f.total_mineur) FROM public.factures_mensuelles f
+                             WHERE f.profile_id = p_profil AND f.statut = 'a_financer' AND f.mois <= p_mois), 0)
+                  - private.fac_solde_profil(p_profil), 0)::bigint
+$f$;
+REVOKE ALL ON FUNCTION private.fac_manque_jusqu_a(uuid, date) FROM public, anon, authenticated, service_role;
+-- L'etat suit : ce reste-la ne se dit pas « a payer ». Premier paiement : seul un vrai reste d'un mois commence ferme l'acces.
 SELECT pg_temp.remplacer('private.fac_etat_paiement(uuid)',
-$a$         AND NOT private.fac_deja_paye(p_profil)
+$a$                        AND f.emise_le < pg_catalog.clock_timestamp()
 $a$,
-$b$         AND NOT private.fac_deja_paye(p_profil)
-         AND private.fac_reste_a_payer(p_profil) >= private.rch_minimum_carte()  -- S1b : premier paiement
+$b$                        AND f.mois <= private.fac_mois_courant()  -- S1b : premier paiement
+                        AND private.fac_manque_jusqu_a(p_profil, f.mois) >= private.rch_minimum_carte()
+                        AND f.emise_le < pg_catalog.clock_timestamp()
 $b$);
 SELECT pg_temp.remplacer('private.fac_etat_paiement(uuid)',
 $a$                  WHERE f.profile_id = p_profil AND f.statut = 'a_financer' AND f.total_mineur > 0)
@@ -214,7 +223,7 @@ DO $postflight$
 DECLARE
   v_f text;
 BEGIN
-  FOREACH v_f IN ARRAY ARRAY['private.rch_minimum_carte()', 'private.rch_detail_solde(jsonb,bigint)',
+  FOREACH v_f IN ARRAY ARRAY['private.rch_minimum_carte()', 'private.fac_manque_jusqu_a(uuid,date)', 'private.rch_detail_solde(jsonb,bigint)',
                              'private.fac_mois_entree(uuid,date)', 'private.rch_options(uuid)', 'private.rch_dette(uuid)',
                              'private.bf1_finance_profil(uuid)', 'private.rch_mois_avance_pris(date,jsonb)'] LOOP
     IF pg_catalog.has_function_privilege('anon', v_f, 'EXECUTE')
