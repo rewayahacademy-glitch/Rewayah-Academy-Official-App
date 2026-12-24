@@ -56,6 +56,8 @@ class Fichiers(unittest.TestCase):
                 self.assertEqual([b[8:12] for b in boites(donnees, ("moov", "trak", "mdia", "hdlr"))], [b"vide"], f"{f.name} : une image, aucun son")
                 # Le sommaire avant les images : la lecture part sans attendre la fin du fichier.
                 self.assertLess(donnees.index(b"moov"), donnees.index(b"mdat"), f.name)
+                # Niveau 4.2 au plus : un ancien iPhone le lit avec son propre decodeur, sans vider sa batterie.
+                self.assertLessEqual(donnees[donnees.index(b"avcC") + 7], 42, f.name)
             else:
                 self.assertTrue(donnees.startswith(b"\x1a\x45\xdf\xa3"), f.name)
                 self.assertNotIn(b"A_OPUS", donnees)

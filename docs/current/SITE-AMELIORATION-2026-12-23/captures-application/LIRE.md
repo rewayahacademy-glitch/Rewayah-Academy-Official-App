@@ -15,7 +15,7 @@ la même heure.
 | `accueil` | Accueil du parent, la salle de l'enfant est ouverte | Accueil, premier écran ; Familles, haut de page |
 | `profils` | Même écran, la rangée des profils | Accueil, « Toute la famille dans un seul compte » ; L'académie |
 | `travail` | Même écran, « Avant le prochain cours » | Accueil, même image ; L'académie |
-| `revision` | La Bibliothèque de l'élève : le Coran et les livres de classe | Cours, « Ce que l'élève apprend » |
+| `bibliotheque` | La Bibliothèque de l'élève : le Coran et les livres de classe | Cours, « Ce que l'élève apprend » |
 | `rejoindre` | Accueil du parent sur un petit téléphone, défilé jusqu'au cours | Accueil, étape 3 ; Familles, « Un profil pour chaque élève » |
 | `compte-rendu` | Compte rendu d'une séance, le cadre seul | Accueil, « Vous savez où en est votre enfant » ; Familles ; L'académie |
 | `compte-rendu-page` | Compte rendu d'une séance, l'écran entier | Familles, haut de page |
@@ -49,6 +49,7 @@ espagnol ni en portugais : ces pages montrent l'écran anglais, et la mention so
    fixe : au-dessus de 3 en moyenne, ils ne montrent plus la même chose.
 5. **Regarder le film image par image**, dans les trois langues : un texte coupé, un écran vide pendant un passage, un bouton qui n'a rien à faire là ne se voient que comme cela.
 6. Relire `site-public/content/images.json` (« captures ») : le texte de remplacement dit ce que l'image montre, dans les cinq langues.
+   Une image dont le cadre ou le sujet change prend un nouveau nom : le navigateur la garde un jour, et montrerait l'ancienne, rognée, à un visiteur de la veille.
 7. `python3 site-public/partage.py` si la salle a changé : elle est sur l'image envoyée avec un lien. Puis `python3 -m unittest test_films test_cadres` depuis `site-public/tests/`.
 
 **Savoir si un écran a changé, sans rien regarder** : la même application donne les mêmes images. Après les étapes 3 et 4, si `git status` ne montre que des `.webm`, rien n'a changé : les
@@ -70,7 +71,9 @@ Dans trois films, un fondu relie deux moments que la vie sépare : les jours ava
 - **Un livre de classe en arabe ou en anglais** : les cinq livres n'existent qu'avec des explications en français. Il ne s'ouvre que dans le film français ; dans les deux autres
   langues, la Bibliothèque passe de la grille à la liste, puis revient.
 
-## Un défaut de l'application vu en faisant ces images
+## Deux défauts de l'application vus en faisant ces images
 
-Dans la salle, en arabe, le rond d'un enseignant qui a un titre (« سيد إبراهيم ») est vide : le texte arabe `salle.seance.enseignantTitre` entoure chaque mot
-de signes invisibles, et l'application prend le premier signe pour l'initiale. Sur nos images arabes, l'enseignant n'a donc pas de titre dans la salle.
+- **« Où en est Adam aujourd'hui ? »** se lit « Where is Adam today? » en anglais et « أين آدم اليوم؟ » en arabe : « où se trouve Adam ». Vu par la relecture du 24/12, pour la session de
+  l'application. Le jour où elle le corrige, refaire l'écran `niveau` en arabe et en anglais.
+- **Le rond vide.** Dans la salle, en arabe, le rond d'un enseignant qui a un titre (« سيد إبراهيم ») est vide : le texte arabe `salle.seance.enseignantTitre` entoure chaque mot
+  de signes invisibles, et l'application prend le premier signe pour l'initiale. Sur nos images arabes, l'enseignant n'a donc pas de titre dans la salle.

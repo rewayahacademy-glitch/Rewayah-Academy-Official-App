@@ -253,13 +253,13 @@ def _accueil_rejoindre(d: Cadre) -> None:
 def _cours_revision(d: Cadre) -> None:
     """Ce que l'eleve apprend : la Bibliotheque et les livres de sa classe. Le telephone sort du sol juste avant la barre du bas."""
     d.fenetre(VIOLET)
-    d.telephone(160, 128, 480, "revision", bas=1000)
+    d.telephone(160, 128, 480, "bibliotheque", bas=1000)
 
 
 @scene("cours-revision", 800, 1224, ecran="tel")
 def _cours_revision_tel(d: Cadre) -> None:
     d.fenetre(VIOLET)
-    d.telephone(80, 62, 640, "revision", bas=1224)
+    d.telephone(80, 62, 640, "bibliotheque", bas=1224)
 
 
 @scene("cours-niveau", 800, 1000)

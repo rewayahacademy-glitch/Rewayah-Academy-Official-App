@@ -15,7 +15,7 @@ from decouper import ASSETS, ECRANS
 TENUE, FINESSE = 24, (28, 50)                  # l'image fixe se lit d'abord ; la finesse du MP4 et du WebM (plus petit : plus fin, plus lourd)
 ENTREES = {"salle": 9, "salle-telephone": 9}   # un film qui commence par autre chose que son image fixe : un fondu les relie
 TENUES = {"salle": 18, "salle-telephone": 18}
-FINESSES = {"revision": (36, 60), "compte-rendu-page": (31, 50)}   # des couvertures très ornées, une page qui défile
+FINESSES = {"bibliotheque": (36, 60), "compte-rendu-page": (31, 50)}   # des couvertures très ornées, une page qui défile
 COUPES = {"place": 55}   # un film plus court que sa prise : jusqu'à cette image
 
 
@@ -100,7 +100,8 @@ def monter(prises, nom, l):
             "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-color_primaries", "bt709", "-color_trc", "iec61966-2-1", "-colorspace", "bt709", "-g", "300"]
     brut = b"".join(i.tobytes() for i in images)
     mp4, webm = (str(f) for f in FINESSES.get(nom, FINESSE))
-    h264 = ["-c:v", "libx264", "-preset", "veryslow", "-tune", "animation", "-crf", mp4, "-profile:v", "high", "-movflags", "+faststart"]
+    # Niveau 4.0 : un ancien iPhone le lit avec son propre décodeur, sans vider sa batterie.
+    h264 = ["-c:v", "libx264", "-preset", "veryslow", "-tune", "animation", "-crf", mp4, "-profile:v", "high", "-level", "4.0", "-movflags", "+faststart"]
     # Le WebM en deux passes : la même netteté qu'en une seule, pour moitié moins à télécharger.
     vp9 = ["-c:v", "libvpx-vp9", "-crf", webm, "-b:v", "0", "-deadline", "good", "-cpu-used", "1", "-row-mt", "1", "-tune-content", "screen", "-auto-alt-ref", "6", "-lag-in-frames", "25"]
     sorties = {ext: ASSETS / f"film-{nom}-{l}.{ext}" for ext in ("mp4", "webm")}

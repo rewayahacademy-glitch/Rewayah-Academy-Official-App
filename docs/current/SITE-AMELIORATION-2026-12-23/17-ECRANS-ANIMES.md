@@ -8,6 +8,8 @@ meilleur pour les sites. »
 
 - **Aucun vrai téléphone, et pas Safari.** Un iPhone lira le MP4, qui n'a été essayé que sous sa forme de fichier : le navigateur d'essai lit le WebM.
 - **Aucune personne dont c'est la langue** n'a relu les écrans arabes et anglais. Leurs mots sont ceux de l'application.
+- **Une famille qui économise ses données peut quand même charger les films** : Safari et Firefox ne disent pas aux sites que l'économie de données est activée. Et en 3G, les films se
+  lancent ; seule la 2G les arrête.
 
 ## Ce qu'une famille voit
 
@@ -16,22 +18,22 @@ meilleur pour les sites. »
 | Page | Image | L'action, en vrai dans l'application | Durée | Poids au plus |
 | :--- | :--- | :--- | ---: | ---: |
 | Accueil | Le premier écran | Le parent touche « Rejoindre la salle avec Adam », puis « Rejoindre la salle » ; la classe est là, l'enseignant parle | 4,7 s | 143 Ko |
-| Accueil | Une petite classe | L'enseignant attend, la classe entre, il parle ; au téléphone, Yusuf répond | 5,1 s | 62 Ko |
+| Accueil | Une petite classe | L'enseignant attend, la classe entre, il parle ; au téléphone, Yusuf répond | 5,1 s | 63 Ko |
 | Accueil | Un enseignant qui écoute et corrige | L'élève ouvre son micro, on l'entend, l'enseignant répond | 4,4 s | 55 Ko |
 | Accueil | Toute la famille dans un seul compte | Le parent touche Maryam, son travail à elle arrive ; il revient à Adam | 4,0 s | 103 Ko |
-| Accueil | Vous savez où en est votre enfant | On remonte le compte rendu : il était là, à l'heure ; on redescend à ce qu'il doit préparer | 4,2 s | 121 Ko |
+| Accueil | Vous savez où en est votre enfant | On remonte le compte rendu : il était là, à l'heure ; on redescend à ce qu'il doit préparer | 4,2 s | 122 Ko |
 | Accueil | Étape 1, une place | On touche une place, elle est choisie | 3,1 s | 55 Ko |
 | Accueil | Étape 2, la demande | L'élève entre dans la classe, puis les cours ont commencé | 3,8 s | 66 Ko |
 | Accueil | Étape 3, le cours | Dans quatre minutes, trois, deux, « Cours imminent » ; on touche, « Avant la classe » s'ouvre | 3,9 s | 101 Ko |
 | Cours | Ce que l'élève apprend | La Bibliothèque passe de la grille à la liste ; en français, « Apprendre à lire » s'ouvre et la page tourne | 5,0 s | 174 Ko |
-| Cours | Apprendre avec un enseignant | À l'ordinateur : l'élève ouvre son micro, récite, l'enseignant répond | 4,4 s | 39 Ko |
+| Cours | Apprendre avec un enseignant | À l'ordinateur : l'élève ouvre son micro, récite, l'enseignant répond | 4,4 s | 40 Ko |
 | Cours | Enfants et adultes | On répond, la question suivante arrive | 3,8 s | 96 Ko |
 | Cours | Trois séances par semaine | Le mercredi ne va plus, ce sera le jeudi ; à l'ordinateur, on touche ensuite une place | 3,5 et 3,1 s | 57 et 55 Ko |
-| Familles | En haut de la page | Le parent rejoint la classe ; à l'ordinateur, il relit ensuite le compte rendu | 4,7 et 4,2 s | 143 et 177 Ko |
+| Familles | En haut de la page | Le parent rejoint la classe ; à l'ordinateur, il relit ensuite le compte rendu | 4,7 et 4,2 s | 143 et 181 Ko |
 | Comment ça marche | 1. Quelques questions | On répond, la question suivante arrive, le prénom s'écrit | 4,5 s | 65 Ko |
 | Comment ça marche | 2. La direction vous répond | La réponse arrive, le compte est ouvert | 3,6 s | 105 Ko |
 | Comment ça marche | 3. Vos jours et votre heure | On touche une place, on continue, on vérifie avant d'envoyer | 4,6 s | 145 Ko |
-| Comment ça marche | 4. Votre classe | Les jours passent, puis la salle est ouverte | 4,3 s | 72 Ko |
+| Comment ça marche | 4. Votre classe | Les jours passent, puis la salle est ouverte | 4,3 s | 73 Ko |
 | Recrutement | Votre candidature | On touche « Enseigner », la candidature s'ouvre, Praxis accueille | 4,1 s | 80 Ko |
 
 Les mêmes films servent ailleurs : L'académie (la famille, et à l'ordinateur le compte rendu), Familles (le cours, puis le compte rendu, plus bas dans la page).
@@ -60,7 +62,7 @@ des jours passent entre deux écrans.
 | Aujourd'hui | Maintenant | Pourquoi |
 | :--- | :--- | :--- |
 | Seize écrans fixes sur l'accueil, Cours, Familles, Comment ça marche, L'académie et Recrutement | Les mêmes images ; un film se pose dessus quand on les regarde, et sa première image est la même | Ordre du directeur (24/12) ; rien ne saute |
-| Cours, « Ce que l'élève apprend » : un morceau de l'accueil, où la Bibliothèque n'est qu'une carte | La Bibliothèque elle-même, sur un téléphone, avec ses couvertures | On y voit les livres de la classe ; c'est là qu'on change la grille en liste et qu'une page tourne, comme demandé |
+| Cours, « Ce que l'élève apprend » : un morceau de l'accueil, où la Bibliothèque n'est qu'une carte | La Bibliothèque elle-même, sur un téléphone, avec ses couvertures. Ses fichiers changent de nom (`bibliotheque`) : le navigateur garde une image un jour, un visiteur de la veille aurait vu l'ancienne, rognée | On y voit les livres de la classe ; c'est là qu'on change la grille en liste et qu'une page tourne, comme demandé |
 | Comment ça marche, étape 2 : la carte « Votre demande est en cours » | Le même écran, avec son titre « Votre compte » | La réponse de la direction ouvre un autre écran : il lui faut la place |
 | Les autres images fixes, prises un autre jour que les films | Refaites d'une seule prise avec leur film ; pareilles à l'œil (le choix des jours, en français, perd 4 points en bas) | Rien ne saute quand un film démarre |
 
@@ -68,13 +70,14 @@ Rien d'autre ne change de place ni d'aspect. Le petit rond qui arrête tous les 
 
 ## Les règles
 
-- **Rien ne se télécharge avant qu'on regarde** : la page est chargée, et l'écran est visible aux deux tiers depuis un instant.
+- **Un film ne se télécharge que quand on regarde son écran** : la page est chargée, et l'écran est visible aux deux tiers depuis un instant.
 - Le film s'arrête dès qu'on passe, et quand la page n'est plus à l'écran. À l'ordinateur, celui du premier écran s'arrête quand on a passé la porte ; ceux des chapitres jouent une fois
   chaque fois que leur chapitre arrive.
 - **Un seul geste à la fois** : deux écrans jouent à tour de rôle. Une seule exception, voulue : on touche le profil de Maryam, et son travail change au même instant dans la carte
   d'à côté. C'est un seul geste, vu à deux endroits.
-- **Aucun film** si les animations sont réduites, si la personne économise ses données, sur un réseau 2G, ou si l'appareil refuse de le jouer (un iPhone qui économise sa batterie) :
-  l'image reste, sans bouton.
+- **L'image reste, sans film ni bouton**, si les animations sont réduites, si l'appareil refuse de jouer (un iPhone qui économise sa batterie), sur un réseau 2G, ou si l'économie de données est
+  activée dans un navigateur qui le dit aux sites (Chrome et ses cousins sur Android).
+- **Les films se chargent quand même** en 3G, et dans Safari et Firefox même si la famille économise ses données : ces navigateurs ne le disent pas aux sites.
 - **Un livre ne s'ouvre qu'en français** : les cinq livres n'existent qu'avec des explications en français. En arabe et en anglais, la Bibliothèque passe à la liste, puis revient.
 - **Praxis reste** (pilote, 24/12) : « c'est le vrai écran, et il est le visage de l'académie ». Il se voit sur « Avant la classe », et il accueille le candidat.
 
@@ -92,16 +95,18 @@ Téléphone quatre fois plus lent, réseau lent, pages françaises.
 | Images sautées en descendant l'accueil et Cours, quatorze gestes du pouce | 0 | 0 |
 | Regarder **tous** les films de l'accueil jusqu'en bas, en plus | 311 Ko (trois films) | 582 Ko (neuf films) |
 
-- **La page Cours pèse 24 Ko de plus à l'arrivée** : c'est la nouvelle image de la Bibliothèque, dont les couvertures sont très ornées. Elle s'affiche aussi vite.
+- **La page Cours pèse environ 24 Ko de plus à l'arrivée** (Comment ça marche, 7 Ko) : c'est la nouvelle image de la Bibliothèque, dont les couvertures sont très ornées. Le temps du premier
+  affichage reste dans l'écart de la mesure, une vingtaine de millisecondes.
+- **Les MP4, ceux des iPhone, sont au niveau 4.0** : un ancien appareil les lit avec son propre décodeur.
 - **Les films sont compressés en deux passes** : la même netteté pour un tiers à la moitié de poids en moins. Les quatre films déjà en ligne en profitent (le premier passe de 175 à 143 Ko) ; ils
   montrent la même chose, image par image. Sans cela, les neuf films de l'accueil pèseraient 829 Ko.
-- Regarder toute la page Cours : 332 Ko de films ; Comment ça marche : 389 Ko ; Familles : 313 Ko. Un film déjà vu ne se télécharge pas une seconde fois.
-- Le dépôt grossit d'environ 11 Mo : 8,5 Mo pour les 120 fichiers de films, le reste pour les images fixes et les planches.
+- Regarder toute la page Cours : 332 Ko de films ; Comment ça marche : 389 Ko ; Familles : 313 Ko. Un film déjà vu ne se télécharge pas une seconde fois dans la journée.
+- Le dépôt grossit d'environ 15 Mo : 8,6 Mo pour les 120 fichiers de films, 4,5 Mo pour une première version des MP4, le reste pour les images fixes et les planches.
 
 ## Ce qui a été essayé
 
 - Dans un navigateur, à 360, 375, 390 et 1280 points, en français, arabe, anglais et portugais : chaque film joue, un seul geste à la fois, un seul bouton par image, s'arrête quand on passe ;
-  le profil de Maryam et son travail changent au même instant ; à l'ordinateur, chaque chapitre joue une fois et se rejoue si on y revient ; animations réduites, données comptées, réseau 2G et
+  le profil de Maryam et son travail changent au même instant ; à l'ordinateur, chaque chapitre joue une fois et se rejoue si on y revient ; animations réduites, économie de données (Chrome), réseau 2G et
   appareil qui refuse laissent l'image seule ; aucune erreur.
 - **L'application a changé pendant ce travail** (écrans de tablette et d'ordinateur, #1113) : les 4 532 images des prises ont été refaites sur la version de 21 h, aucune n'a changé.
 - Chaque image fixe est maintenant, au point près, la première image de son film. 48 d'entre elles viennent donc d'être refaites : à l'œil elles sont pareilles ; seules les lueurs vertes

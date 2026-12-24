@@ -23,7 +23,7 @@ ECRANS = {
     "rejoindre": ("rejoindre_{l}", 3, partout(10, 46, 380, 589), (370, 780)),
     "profils": ("famille_{l}", 3, {"fr": (4, 134, 236, 252), "en": (4, 134, 236, 252), "ar": (154, 134, 386, 252)}, (360, 696)),
     "travail": ("famille_{l}", 3, {"fr": (6, 827, 384, 1040), "en": (6, 827, 384, 1040), "ar": (6, 796, 384, 1009)}, (380, 780)),
-    "revision": ("bibliotheque_{l}", 3, partout(0, 0, 390, 746), (390, 780)),
+    "bibliotheque": ("bibliotheque_{l}", 3, partout(0, 0, 390, 746), (390, 780)),
     "compte-rendu": ("compte_rendu_{l}", 3, {"fr": (4, 232, 386, 578), "en": (4, 232, 386, 578), "ar": (4, 244, 386, 577)}, (380, 760)),
     "compte-rendu-page": ("compte_rendu_{l}", 3, None, (390, 780)),
     "classe": ("annoncee_{l}", 3, {"fr": (6, 257, 384, 770), "en": (6, 257, 384, 770), "ar": (6, 258, 384, 759)}, (380, 740)),
@@ -41,7 +41,7 @@ ECRANS = {
     "apprendre-enseigner": ("garde_{l}", 3, {"fr": (6, 282, 384, 668), "en": (6, 282, 384, 632), "ar": (6, 284, 384, 599)}, (380, 740)),
 }
 
-QUALITES = {"revision": 40}   # les couvertures sont très ornées : 45 Ko au lieu de 81, et la même netteté à l'œil
+QUALITES = {"bibliotheque": 40}   # les couvertures sont très ornées : 45 Ko au lieu de 81, et la même netteté à l'œil
 
 
 def decouper(prises: Path, noms: list[str]) -> None:

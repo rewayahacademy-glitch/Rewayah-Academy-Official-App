@@ -987,7 +987,8 @@
   /* Les films (directeur, 24/12/2026 : « ces ecrans pourraient etre animes, montrer quelque chose, quelques actions »). L'image reste ;
      un film tourne dans la vraie application, dont la premiere image est la meme, se pose dessus pendant qu'on la regarde.
      Rien ne se demande avant : la page est chargee, et l'ecran est aux deux tiers visible depuis un instant. Il s'arrete des qu'on
-     passe. Aucun film si les animations sont reduites, si les donnees sont comptees, ou si l'appareil refuse : l'image suffit.
+     passe. L'image suffit si les animations sont reduites, si l'appareil refuse, sur un reseau 2G, ou si la personne economise ses
+     donnees ; mais Safari et Firefox ne disent pas cette derniere chose aux sites, et la 3G n'arrete rien.
      Plusieurs ecrans dans une image jouent a tour de role (data-tour), un seul geste a la fois ; ceux d'un meme tour montrent le
      meme geste, le profil touche et le travail qui change, et partent ensemble. */
   var scenes = [];
