@@ -19681,6 +19681,42 @@
       "inconnu": "The request is not confirmed: it may not have reached Rewayah. Try again in a moment."
     }
   },
+  "choixCours": {
+    "titre": "Lessons for {dePrenom}",
+    "titreMoi": "Your lessons",
+    "dit": "In a class, {prenom} learns with a few students of the same age.",
+    "ditElle": "In a class, {prenom} learns with a few girls of the same age.",
+    "ditMoi": "In a class, you learn with a few other students.",
+    "enClasse": "In a class",
+    "prixMois": "{prix} a month",
+    "memeEnseignant": "The same teacher every session",
+    "individuel": "Private lessons",
+    "surDemande": "On request",
+    "seul": "A teacher just for {prenom}, no other students",
+    "seulElle": "A teacher just for {prenom}, no other students",
+    "seulMoi": "A teacher just for you, no other students",
+    "seances(param=n)": {
+      "one": "{n} session a week, {minutes} minutes",
+      "other": "{n} sessions a week, {minutes} minutes each"
+    },
+    "demander": "Request private lessons",
+    "titreIndividuel": "Private lessons for {prenom}",
+    "titreIndividuelMoi": "Private lessons for you",
+    "ditIndividuel": "Classes stay open to you: you can switch back whenever you like.",
+    "vosJours": "On the days and at the time you suggest",
+    "cherche": "We look for a teacher who is free",
+    "chercheDetail": "We cannot say how long it will take. You pay nothing when you ask, only once a teacher has been found.",
+    "rester": "Stay with a class",
+    "apres": "You are asking for private lessons. Once you are accepted, you suggest your days and time, and we look for a teacher.",
+    "vosJoursQuestion(param=n)": {"one": "Suggest {n} day", "other": "Suggest {n} days"},
+    "vosJoursRaison": "We look for a teacher who is free on these days, at the same time.",
+    "joursMax(param=n)": {"one": "{n} day at most: remove it to change.", "other": "{n} days at most: remove one to change."},
+    "recapSeances": "Sessions",
+    "recapPrix": "Price",
+    "suiteCree": "Teacher found",
+    "recapFormat": "Lessons",
+    "recapIndividuel": "Private, on request"
+  },
   "onboarding": {
     "chapitres": {
       "quiApprend": "Who is learning",

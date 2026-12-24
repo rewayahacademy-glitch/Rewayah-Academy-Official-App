@@ -128,6 +128,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$identiteProfil$ar identiteProfil = _Traductions$identiteProfil$ar._(_root);
 	@override late final _Traductions$presentationTuteur$ar presentationTuteur = _Traductions$presentationTuteur$ar._(_root);
 	@override late final _Traductions$reprisesAdmin$ar reprisesAdmin = _Traductions$reprisesAdmin$ar._(_root);
+	@override late final _Traductions$choixCours$ar choixCours = _Traductions$choixCours$ar._(_root);
 	@override late final _Traductions$onboarding$ar onboarding = _Traductions$onboarding$ar._(_root);
 	@override late final _Traductions$whatsapp$ar whatsapp = _Traductions$whatsapp$ar._(_root);
 	@override late final _Traductions$ge$ar ge = _Traductions$ge$ar._(_root);
@@ -2781,6 +2782,67 @@ class _Traductions$reprisesAdmin$ar extends Traductions$reprisesAdmin$fr {
 	@override String get sansDonnees => 'طلبات الاستلام';
 	@override String get indisponibleTitre => 'استلام الأسرة غير متاح';
 	@override String get indisponiblePhrase => 'هذه الوظيفة غير متاحة بعد.';
+}
+
+// Path: choixCours
+class _Traductions$choixCours$ar extends Traductions$choixCours$fr {
+	_Traductions$choixCours$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object dePrenom}) => 'دروس ⁨${dePrenom}⁩';
+	@override String get titreMoi => 'دروسكم';
+	@override String dit({required Object prenom}) => 'في الفصل يتعلّم ⁨${prenom}⁩ مع عدد قليل من الطلاب في مثل سنّه.';
+	@override String ditElle({required Object prenom}) => 'في الفصل تتعلّم ⁨${prenom}⁩ مع عدد قليل من الطالبات في مثل سنّها.';
+	@override String get ditMoi => 'في الفصل تتعلّمون مع عدد قليل من الطلاب.';
+	@override String get enClasse => 'في فصل';
+	@override String prixMois({required Object prix}) => '⁨${prix}⁩ في الشهر';
+	@override String get memeEnseignant => 'المعلّم نفسه في كل حصة';
+	@override String get individuel => 'الدرس الفردي';
+	@override String get surDemande => 'عند الطلب';
+	@override String seul({required Object prenom}) => 'معلّم متفرّغ لـ⁨${prenom}⁩، دون طلاب آخرين في الحصة';
+	@override String seulElle({required Object prenom}) => 'معلّمة متفرّغة لـ⁨${prenom}⁩، دون طالبات أخريات في الحصة';
+	@override String get seulMoi => 'معلّم متفرّغ لكم، دون طلاب آخرين في الحصة';
+	@override String seances({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا حصص في الأسبوع',
+		one: 'حصة واحدة في الأسبوع، مدتها ⁨${minutes}⁩ دقيقة',
+		two: 'حصتان في الأسبوع، مدة كل منهما ⁨${minutes}⁩ دقيقة',
+		few: '⁨${n}⁩ حصص في الأسبوع، مدة كل منها ⁨${minutes}⁩ دقيقة',
+		many: '⁨${n}⁩ حصة في الأسبوع، مدة كل منها ⁨${minutes}⁩ دقيقة',
+		other: '⁨${n}⁩ حصة في الأسبوع، مدة كل منها ⁨${minutes}⁩ دقيقة',
+	);
+	@override String get demander => 'طلب درس فردي';
+	@override String titreIndividuel({required Object prenom}) => 'درس فردي لـ⁨${prenom}⁩';
+	@override String get titreIndividuelMoi => 'درس فردي لكم';
+	@override String get ditIndividuel => 'يبقى الفصل متاحًا لكم، ويمكنكم العودة إليه متى شئتم.';
+	@override String get vosJours => 'في الأيام والساعة التي تقترحونها';
+	@override String get cherche => 'تبحث الإدارة عن معلّم متفرّغ';
+	@override String get chercheDetail => 'لا نعد بمدة محددة. ولا تدفعون شيئًا عند الطلب، بل بعد إيجاد المعلّم.';
+	@override String get rester => 'البقاء في الفصل';
+	@override String get apres => 'طلبتم درسًا فرديًا. بعد القبول تقترحون أيامكم وساعتكم، ثم تبحث الإدارة عن معلّم.';
+	@override String vosJoursQuestion({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'اقترحوا أيامكم',
+		one: 'اقترحوا يومًا واحدًا',
+		two: 'اقترحوا يومين',
+		few: 'اقترحوا ⁨${n}⁩ أيام',
+		many: 'اقترحوا ⁨${n}⁩ يومًا',
+		other: 'اقترحوا ⁨${n}⁩ يوم',
+	);
+	@override String get vosJoursRaison => 'تبحث الإدارة عن معلّم متفرّغ في هذه الأيام وفي الساعة نفسها.';
+	@override String joursMax({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'احذفوا يومًا لتغييره.',
+		one: 'يوم واحد على الأكثر، احذفوه لتغييره.',
+		two: 'يومان على الأكثر، احذفوا أحدهما لتغييره.',
+		few: '⁨${n}⁩ أيام على الأكثر، احذفوا أحدها لتغييره.',
+		many: '⁨${n}⁩ يومًا على الأكثر، احذفوا أحدها لتغييره.',
+		other: '⁨${n}⁩ يوم على الأكثر، احذفوا أحدها لتغييره.',
+	);
+	@override String get recapSeances => 'الحصص';
+	@override String get recapPrix => 'الرسوم';
+	@override String get suiteCree => 'وُجد المعلّم';
+	@override String get recapFormat => 'الدروس';
+	@override String get recapIndividuel => 'فردي، عند الطلب';
 }
 
 // Path: onboarding

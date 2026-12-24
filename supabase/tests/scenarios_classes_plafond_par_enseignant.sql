@@ -596,8 +596,11 @@ SELECT pg_temp.vrai(
   -- 31/10/2026 (PR 104) : reaffecter_enseignant_classe, relue le 01/11 (L1) :
   -- app_private.verifier_affectation_enseignant (dont le maximum de
   -- Classes) avant l'ecriture, par private.verifier_reaffectation.
+  -- 24/12/2026 : private.ind_creer (cours individuel), relue : app_private.verifier_affectation_enseignant avant l'ecriture ;
+  -- le maximum de classes ne s'y applique pas, ses heures si (decision du pilote du 24/12/2026).
+        'private.ind_creer(uuid,text,text,text,jsonb,text,bigint,smallint,text,text)',
         'reaffecter_enseignant_classe(uuid,uuid,text)'],
-  '(j) cinq fonctions seulement ecrivent groupes.teacher_id (affecter_enseignant_classe, sa version c11bis, creer_groupe a 8 arguments, creer_classe_creneaux_admin, reaffecter_enseignant_classe)');
+  '(j) six fonctions seulement ecrivent groupes.teacher_id (affecter_enseignant_classe, sa version c11bis, creer_groupe a 8 arguments, creer_classe_creneaux_admin, private.ind_creer, reaffecter_enseignant_classe)');
 SELECT pg_temp.vrai(
   -- reaffecter_enseignant_classe y passe par private.verifier_reaffectation,
   -- qui appelle app_private.verifier_affectation_enseignant (relu le 01/11).

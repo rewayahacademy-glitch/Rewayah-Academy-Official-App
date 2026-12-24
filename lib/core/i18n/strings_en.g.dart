@@ -128,6 +128,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$journalSorties$en journalSorties = _Traductions$journalSorties$en._(_root);
 	@override late final _Traductions$calendrier$en calendrier = _Traductions$calendrier$en._(_root);
 	@override late final _Traductions$pause$en pause = _Traductions$pause$en._(_root);
+	@override late final _Traductions$choixCours$en choixCours = _Traductions$choixCours$en._(_root);
 	@override late final _Traductions$onboarding$en onboarding = _Traductions$onboarding$en._(_root);
 	@override late final _Traductions$whatsapp$en whatsapp = _Traductions$whatsapp$en._(_root);
 	@override late final _Traductions$ge$en ge = _Traductions$ge$en._(_root);
@@ -2710,6 +2711,55 @@ class _Traductions$pause$en extends Traductions$pause$fr {
 	@override String get exceptionAccordee => 'Break granted by the management.';
 	@override String annuler({required Object mois}) => 'Cancel the break of ${mois}';
 	@override late final _Traductions$pause$refus$en refus = _Traductions$pause$refus$en._(_root);
+}
+
+// Path: choixCours
+class _Traductions$choixCours$en extends Traductions$choixCours$fr {
+	_Traductions$choixCours$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object dePrenom}) => 'Lessons for ${dePrenom}';
+	@override String get titreMoi => 'Your lessons';
+	@override String dit({required Object prenom}) => 'In a class, ${prenom} learns with a few students of the same age.';
+	@override String ditElle({required Object prenom}) => 'In a class, ${prenom} learns with a few girls of the same age.';
+	@override String get ditMoi => 'In a class, you learn with a few other students.';
+	@override String get enClasse => 'In a class';
+	@override String prixMois({required Object prix}) => '${prix} a month';
+	@override String get memeEnseignant => 'The same teacher every session';
+	@override String get individuel => 'Private lessons';
+	@override String get surDemande => 'On request';
+	@override String seul({required Object prenom}) => 'A teacher just for ${prenom}, no other students';
+	@override String seulElle({required Object prenom}) => 'A teacher just for ${prenom}, no other students';
+	@override String get seulMoi => 'A teacher just for you, no other students';
+	@override String seances({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} session a week, ${minutes} minutes',
+		other: '${n} sessions a week, ${minutes} minutes each',
+	);
+	@override String get demander => 'Request private lessons';
+	@override String titreIndividuel({required Object prenom}) => 'Private lessons for ${prenom}';
+	@override String get titreIndividuelMoi => 'Private lessons for you';
+	@override String get ditIndividuel => 'Classes stay open to you: you can switch back whenever you like.';
+	@override String get vosJours => 'On the days and at the time you suggest';
+	@override String get cherche => 'We look for a teacher who is free';
+	@override String get chercheDetail => 'We cannot say how long it will take. You pay nothing when you ask, only once a teacher has been found.';
+	@override String get rester => 'Stay with a class';
+	@override String get apres => 'You are asking for private lessons. Once you are accepted, you suggest your days and time, and we look for a teacher.';
+	@override String vosJoursQuestion({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Suggest ${n} day',
+		other: 'Suggest ${n} days',
+	);
+	@override String get vosJoursRaison => 'We look for a teacher who is free on these days, at the same time.';
+	@override String joursMax({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} day at most: remove it to change.',
+		other: '${n} days at most: remove one to change.',
+	);
+	@override String get recapSeances => 'Sessions';
+	@override String get recapPrix => 'Price';
+	@override String get suiteCree => 'Teacher found';
+	@override String get recapFormat => 'Lessons';
+	@override String get recapIndividuel => 'Private, on request';
 }
 
 // Path: onboarding

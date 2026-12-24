@@ -19669,6 +19669,42 @@
       "inconnu": "La demande n'est pas confirmée\u00a0: il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
     }
   },
+  "choixCours": {
+    "titre": "Les cours {dePrenom}",
+    "titreMoi": "Vos cours",
+    "dit": "En classe, {prenom} apprend avec quelques élèves de son âge.",
+    "ditElle": "En classe, {prenom} apprend avec quelques élèves de son âge.",
+    "ditMoi": "En classe, vous apprenez avec quelques autres élèves.",
+    "enClasse": "En classe",
+    "prixMois": "{prix} par mois",
+    "memeEnseignant": "Le même enseignant à chaque séance",
+    "individuel": "Cours individuel",
+    "surDemande": "Sur demande",
+    "seul": "Un enseignant pour {prenom}, sans autre élève",
+    "seulElle": "Une enseignante pour {prenom}, sans autre élève",
+    "seulMoi": "Un enseignant pour vous, sans autre élève",
+    "seances(param=n)": {
+      "one": "{n} séance de {minutes} minutes par semaine",
+      "other": "{n} séances de {minutes} minutes par semaine"
+    },
+    "demander": "Demander un cours individuel",
+    "titreIndividuel": "Un cours individuel pour {prenom}",
+    "titreIndividuelMoi": "Un cours individuel pour vous",
+    "ditIndividuel": "La classe reste ouverte\u00a0: vous pourrez y revenir quand vous voulez.",
+    "vosJours": "Aux jours et à l'heure que vous proposez",
+    "cherche": "La direction cherche un enseignant libre",
+    "chercheDetail": "Aucun délai n'est promis. Vous ne payez rien avec la demande\u00a0: seulement quand l'enseignant est trouvé.",
+    "rester": "Rester en classe",
+    "apres": "Vous demandez un cours individuel. Après l'acceptation, vous proposez vos jours et votre heure, puis la direction cherche un enseignant.",
+    "vosJoursQuestion(param=n)": {"one": "Proposez {n} jour", "other": "Proposez {n} jours"},
+    "vosJoursRaison": "La direction cherche un enseignant libre à ces jours et à la même heure.",
+    "joursMax(param=n)": {"one": "{n} jour au plus\u00a0: retirez-le pour en changer.", "other": "{n} jours au plus\u00a0: retirez-en un pour en changer."},
+    "recapSeances": "Séances",
+    "recapPrix": "Prix",
+    "suiteCree": "Enseignant trouvé",
+    "recapFormat": "Cours",
+    "recapIndividuel": "Individuel, sur demande"
+  },
   "onboarding": {
     "chapitres": {
       "quiApprend": "Qui apprend",

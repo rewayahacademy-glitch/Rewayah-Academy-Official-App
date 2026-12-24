@@ -38,6 +38,7 @@ BEGIN
     ('tc_notification_demande_horaire_famille()', '7bd31f386c5156fb89b67a3e5fdb6f72'),
     ('tc_notification_etape_adulte_autonome()', 'd99a5fc3e6569641bb4fbd0c305b2016'),
     ('private.suivi_attente_notifier_pret(uuid)', '6036837c5367ce34433ee512679e1fed'),
+    ('inscrire_titulaire(text,text,text,gender,text,boolean,jsonb,text,text,text)', '43d489c24d0310e5940ce84cb91481ba'),
     ('creer_cours_individuel(uuid,text,text,text,jsonb,text,bigint,smallint)', '698f3b458cf21b3d11aeb3be009ff157')
   ) AS t(f, attendu) LOOP
     SELECT pg_catalog.md5(p.prosrc) INTO v_md5 FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure(v_x.f);
@@ -46,7 +47,7 @@ BEGIN
     END IF;
   END LOOP;
   FOREACH v_md5 IN ARRAY ARRAY['public.demander_cours_individuel(uuid,text,uuid,jsonb)', 'public.choisir_format_cours(uuid,text)',
-    'public.formats_cours_foyer()', 'public.creer_cours_individuel_depuis_demande(uuid,uuid,bigint,text,text,uuid)',
+    'public.formats_cours_foyer()', 'private.apprenants_format(uuid,jsonb)', 'public.creer_cours_individuel_depuis_demande(uuid,uuid,bigint,text,text,uuid)',
     'private.ind_creer(uuid,text,text,text,jsonb,text,bigint,smallint,text,text)'] LOOP
     IF pg_catalog.to_regprocedure(v_md5) IS NOT NULL THEN
       RAISE EXCEPTION 'choix du cours : % existe deja, rien n''est refait', v_md5;
@@ -70,10 +71,16 @@ COMMENT ON COLUMN public.demandes_horaires_famille.format IS
   'classe ou individuel. Une demande individuelle n''est jamais regroupee avec une autre.';
 
 ALTER TABLE public.student_profiles
-  ADD COLUMN format_souhaite text NOT NULL DEFAULT 'classe',
-  ADD CONSTRAINT student_profiles_format_souhaite CHECK (format_souhaite IN ('classe', 'individuel'));
+  ADD COLUMN format_souhaite text,
+  ADD CONSTRAINT student_profiles_format_souhaite CHECK (format_souhaite IS NULL OR format_souhaite IN ('classe', 'individuel'));
 COMMENT ON COLUMN public.student_profiles.format_souhaite IS
-  'Le choix de la famille a l''inscription : il range l''ecran des creneaux, il ne demande rien.';
+  'Le dernier choix de la famille dans l''application ; vide : celui de son inscription, sinon la classe. Il ne demande rien.';
+
+ALTER TABLE public.candidature_apprenants
+  ADD COLUMN format_souhaite text,
+  ADD CONSTRAINT candidature_apprenants_format_souhaite CHECK (format_souhaite IS NULL OR format_souhaite IN ('classe', 'individuel'));
+COMMENT ON COLUMN public.candidature_apprenants.format_souhaite IS
+  'Le choix fait a l''inscription (classe ou cours individuel) ; vide : pas demande.';
 
 -- Les demandes qui forment une classe : jamais un cours individuel.
 CREATE OR REPLACE FUNCTION private.cy_vivantes(p_type text, p_langue text, p_genre text, p_cohorte text)
@@ -2088,7 +2095,7 @@ BEGIN
     VALUES (p_eleve_id, v_offre, v_fz, v_heures[1], v_jours, v_acteur);
   END IF;
   UPDATE public.student_profiles SET format_souhaite = 'classe'
-   WHERE profile_id = p_eleve_id AND format_souhaite <> 'classe';
+   WHERE profile_id = p_eleve_id AND format_souhaite IS DISTINCT FROM 'classe';
   UPDATE public.student_profiles SET diagnostic_statut = 'a_planifier'
    WHERE profile_id = p_eleve_id AND diagnostic_statut = 'non_requis';
 
@@ -2583,6 +2590,43 @@ BEGIN
 END;
 $function$;
 
+-- L'inscription garde le choix fait pour chaque eleve.
+CREATE OR REPLACE FUNCTION public.inscrire_titulaire(p_usage text, p_first_name text, p_last_name text, p_gender gender DEFAULT NULL::gender, p_timezone text DEFAULT 'Europe/Paris'::text, p_suit_des_cours boolean DEFAULT false, p_apprenants jsonb DEFAULT NULL::jsonb, p_source text DEFAULT NULL::text, p_langue text DEFAULT NULL::text, p_whatsapp text DEFAULT NULL::text)
+ RETURNS profiles
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_profile public.profiles;
+  v_numero text;
+  v_candidature uuid;
+BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'aucune session'; END IF;
+  -- Refuse avant toute ecriture : un numero mal forme ne cree rien.
+  v_numero := private.whatsapp_normaliser(p_whatsapp);
+  v_profile := private.inscrire_titulaire_avant_whatsapp(
+    p_usage, p_first_name, p_last_name, p_gender, p_timezone, p_suit_des_cours,
+    p_apprenants, p_source, p_langue);
+  -- V1-NOMS-DOUBLES : le nom et le lien de chaque enfant, tels que la famille les a donnes.
+  PERFORM private.apprenants_nom_lien(v_profile.id, p_apprenants);
+  -- Le choix "En classe" ou "Cours individuel", quand le questionnaire l'a demande.
+  PERFORM private.apprenants_format(v_profile.id, p_apprenants);
+  IF v_numero IS NOT NULL THEN
+    SELECT c.id INTO v_candidature
+      FROM public.candidatures c
+     WHERE c.profile_id = v_profile.id AND c.type_code IN ('famille', 'eleve_adulte');
+    IF v_candidature IS NOT NULL THEN
+      INSERT INTO public.candidature_contacts (candidature_id, telephone)
+      VALUES (v_candidature, v_numero)
+      ON CONFLICT (candidature_id) DO UPDATE
+        SET telephone = EXCLUDED.telephone, telephone_brut = NULL;
+    END IF;
+  END IF;
+  RETURN v_profile;
+END;
+$function$;
+
 -- Creer un cours individuel : le cours nait sans enseignant, devient individuel, puis recoit son enseignant. Ainsi le maximum
 -- de classes d'un enseignant ne le refuse plus, et ses heures comptent.
 CREATE FUNCTION private.ind_creer(p_enseignant uuid, p_type_public text, p_libelle text, p_fuseau text, p_creneaux jsonb,
@@ -2634,7 +2678,25 @@ BEGIN
 END;
 $function$;
 
--- Le choix fait a l'inscription. Il ne demande rien a la direction : il range l'ecran des creneaux.
+-- Le choix fait a l'inscription, apprenant par apprenant (meme ordre que la liste envoyee). Une valeur inconnue est ignoree :
+-- elle ne fait jamais echouer une inscription.
+CREATE FUNCTION private.apprenants_format(p_profil uuid, p_apprenants jsonb)
+RETURNS void
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  UPDATE public.candidature_apprenants a
+     SET format_souhaite = x.e ->> 'format'
+    FROM pg_catalog.jsonb_array_elements(CASE WHEN pg_catalog.jsonb_typeof(p_apprenants) = 'array' THEN p_apprenants
+                                              ELSE '[]'::jsonb END) WITH ORDINALITY x(e, rang),
+         public.candidatures c
+   WHERE c.profile_id = p_profil AND c.type_code IN ('famille', 'eleve_adulte')
+     AND a.candidature_id = c.id AND a.rang = x.rang AND x.e ->> 'format' IN ('classe', 'individuel');
+$function$;
+REVOKE ALL ON FUNCTION private.apprenants_format(uuid, jsonb) FROM PUBLIC, anon, authenticated;
+
+-- Changer ce choix ensuite. Il ne demande rien a la direction : il range l'ecran des creneaux.
 CREATE FUNCTION public.choisir_format_cours(p_eleve_id uuid, p_format text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -2811,7 +2873,12 @@ BEGIN
   RETURN coalesce((
     SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
              'eleve_id', p.id,
-             'format', sp.format_souhaite,
+             'format', coalesce(sp.format_souhaite,
+                (SELECT a.format_souhaite FROM public.candidature_apprenants a
+                   JOIN public.candidatures c ON c.id = a.candidature_id
+                  WHERE a.format_souhaite IS NOT NULL
+                    AND (a.profil_eleve_id = p.id OR (a.est_titulaire AND c.profile_id = p.id))
+                  ORDER BY a.cree_le DESC, a.id LIMIT 1), 'classe'),
              'demande', CASE WHEN d.id IS NULL THEN NULL ELSE pg_catalog.jsonb_build_object(
                 'id', d.id, 'duree_minutes', d.duree_minutes, 'seances_semaine', d.seances_semaine,
                 'prix_mineur', d.prix_mineur, 'envoyee_le', private.cy_iso(d.created_at)) END)
@@ -2943,3 +3010,20 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION public.creer_cours_individuel_depuis_demande(uuid, uuid, bigint, text, text, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.creer_cours_individuel_depuis_demande(uuid, uuid, bigint, text, text, uuid) TO authenticated;
+
+-- L'empreinte ecrite dans le commentaire d'une fonction (F86) suit la fonction.
+DO $emp$
+DECLARE
+  v record;
+BEGIN
+  FOR v IN SELECT p.oid::pg_catalog.regprocedure AS f, pg_catalog.obj_description(p.oid, 'pg_proc') AS c,
+                  pg_catalog.md5(pg_catalog.pg_get_functiondef(p.oid)) AS m
+             FROM pg_catalog.pg_proc p
+            WHERE p.oid = pg_catalog.to_regprocedure('public.regroupements_c11bis_admin()') LOOP
+    IF v.c ~ 'md5_functiondef=[0-9a-f]{32};' THEN
+      EXECUTE pg_catalog.format('COMMENT ON FUNCTION %s IS %L', v.f,
+        pg_catalog.regexp_replace(v.c, 'md5_functiondef=[0-9a-f]{32};', 'md5_functiondef=' || v.m || ';'));
+    END IF;
+  END LOOP;
+END
+$emp$;

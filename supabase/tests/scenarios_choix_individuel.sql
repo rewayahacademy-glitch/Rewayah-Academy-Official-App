@@ -7,7 +7,8 @@
 --   6 un prix plus haut que celui montré est refusé, un enseignant pris aussi : rien n'est écrit ;
 --   7 trois classes déjà : un cours individuel passe, une quatrième classe non ;
 --   8 le prix spécial ne vaut pas en individuel, la remise de fratrie oui ;
---   9 passer en classe remplace la demande individuelle, même aux mêmes heures.
+--   9 passer en classe remplace la demande individuelle, même aux mêmes heures ;
+--  10 l'inscription garde le choix de chaque enfant, et une valeur inconnue ne la fait pas échouer.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 
@@ -187,6 +188,22 @@ DO $cas$ DECLARE f uuid; e uuid; g uuid; r jsonb; d1 uuid; d public.demandes_hor
     '9 : et l''inverse : une seule demande vivante');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('9', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== 10
+DO $cas$ DECLARE v uuid := gen_random_uuid(); x text; BEGIN
+  PERFORM pg_temp.mk_user(v);
+  PERFORM set_config('request.jwt.claim.sub', v::text, true);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v, 'role', 'authenticated')::text, true);
+  PERFORM public.inscrire_titulaire('famille', 'Awa', 'Fixture', 'female', 'Europe/Paris', false,
+    '[{"prenom":"Bilal","age":8,"genre":"male","niveau":"debut_lettres","objectif":"apprendre_a_lire","langue":"francais","format":"individuel"},
+      {"prenom":"Aya","age":9,"genre":"female","niveau":"debut_lettres","objectif":"apprendre_a_lire","langue":"francais"},
+      {"prenom":"Zayd","age":10,"genre":"male","niveau":"debut_lettres","objectif":"apprendre_a_lire","langue":"francais","format":"autre chose"}]'::jsonb);
+  SELECT string_agg(a.prenom || '=' || coalesce(a.format_souhaite, 'vide'), ' ' ORDER BY a.rang) INTO x
+    FROM public.candidature_apprenants a JOIN public.candidatures c ON c.id = a.candidature_id WHERE c.profile_id = v;
+  PERFORM pg_temp.verifier(x = 'Bilal=individuel Aya=vide Zayd=vide', '10 : ' || coalesce(x, 'rien'));
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('10', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
 DO $$ DECLARE v text; BEGIN
