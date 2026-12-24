@@ -20,6 +20,13 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   `20261226290000_signets_moushaf.sql`. Moushaf et recherche, signets sur tous les appareils, six couvertures dessinées,
   une seule flèche de retour avant d'observer. Non prouvé : rien sur un vrai téléphone ; les noms des couvertures ne sont
   pas relus par le directeur. Captures : `docs/current/captures/E2E/MOUSHAF-2312/`.
+- **LIVRES DE CLASSE** (directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme le Moussaf actuel » ;
+  « les supports doivent être en ligne illico ») : À LIVRER, branche `claude/supports-bibliotheque`, PR en brouillon, après
+  #1093. Cinq livres (Juz 'Amma en grands mots, Apprendre à lire, Les ablutions, La prière, Les invocations quotidiennes),
+  trois tailles, la feuille « À dire » de l'enseignant. Migrations `20261226280000` (cinq livres, fermés ; après la mise en
+  ligne) puis `20261226280100` (ouverts aux inscrits ; après un regard de la direction). **Non prouvé** sur un vrai
+  téléphone. « Lire avec les voyelles » et l'anglais des livres dessinés restent fermés jusqu'à leur relecture.
+  Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
 - **LIVRAISONS DU 22/12/2026 (dernière passe avant le lancement).** Livraison 1 : LIVRÉ (#1047), migration `20261222010000` installée. Livraison 2 (liens de promotion, appareils des enfants, messages, carte de membre, cours individuel) : LIVRÉ (#1049), six migrations installées, empreintes identiques aux fichiers. Livraison 3 (Mes documents, papiers de l'académie, lecture globale LG, WhatsApp officiel) : LIVRÉ (#1050), deux migrations installées (`20261222700000`, `20261222800000`), empreintes identiques aux fichiers. **Non prouvé** : aucun reçu (il faut un premier vrai paiement), le premier cours sur la salle corrigée. **Remis à plus tard, avec sa raison** : le candidat qui lit et supprime ses données (LG-11 : étude juridique) ; le Studio des invités (maquettes à valider par le directeur).
 - **LIVRAISON 4 DU 22/12/2026** (branche `claude/livraison-4-1222`) : ménage du code (165 déclarations mortes, environ
   10 000 lignes de commentaires), premier chargement (`PREMIER-CHARGEMENT-2026-12-22.md`), l'application se surveille

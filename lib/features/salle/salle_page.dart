@@ -28,6 +28,9 @@ import '../../core/fraicheur/avis_ephemere.dart' show avisEphemereProvider;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres_classe/livre_classe.dart';
+import '../../core/livres_classe/livres_classe_providers.dart'
+    show livreLuProvider;
 import '../../core/mouvement/passage_salle.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/pause_seance/port_pause_seance.dart';
@@ -118,6 +121,9 @@ import '../fiche_groupe/fiche_eleve_enseignant.dart' show signalementDisponible;
 import '../fiche_groupe/observations_eleve.dart'
     show observationsClasseProvider;
 import '../fiche_groupe/preparation_seance.dart';
+import '../livres_classe/feuille_a_dire.dart';
+import '../livres_classe/feuilles_livre_classe.dart';
+import '../livres_classe/livres_en_salle.dart';
 import '../ma_classe_adulte/ma_classe_adulte_page.dart'
     show ParticipantClasseAdulte, maClasseAdulteProvider;
 import '../salle_enseignant/page_coran_salle.dart';
@@ -2815,11 +2821,18 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final SupportDeSalle? supportOuvert = presentee == null
         ? null
         : supportDeSalleDe(presentee, supportsConnus);
-    final int dernierePage = presentee == null
-        ? 0
+    // La page d'avant et celle d'apres : un livre de classe saute une partie
+    // pas encore ouverte.
+    final int? pageAvant = presentee == null || page == null
+        ? null
         : presentee.estCoran
-        ? pagesMushafMedine
-        : (supportOuvert?.pages ?? 0);
+        ? (page > 1 ? page - 1 : null)
+        : supportOuvert?.avant(page);
+    final int? pageApres = presentee == null || page == null
+        ? null
+        : presentee.estCoran
+        ? (page < pagesMushafMedine ? page + 1 : null)
+        : supportOuvert?.apres(page);
     final ActionsSeance actions = ActionsSeance(
       // C'est « Reduire la salle », donne seulement quand l'appel est confie au
       // controleur ; sinon quitter l'ecran couperait l'appel, et le geste n'est
@@ -2934,9 +2947,29 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // Aller a une sourate, un verset ou un signet du Coran ouvert : la page
       // choisie suit la regle de « Page suivante » (pour la classe si elle voit
       // la meme page, sinon pour l'enseignant seul).
-      onAllerA: enseignant && presentee != null && presentee.estCoran
+      onAllerA: !enseignant || presentee == null
+          ? null
+          : presentee.estCoran
           ? () => unawaited(_allerDansLeCoran(presentee, classe, supportOuvert))
+          : supportOuvert is SupportLivreClasse
+          ? () => unawaited(_allerDansLeLivre(presentee, classe, supportOuvert))
           : null,
+      gestesDocument: enseignant && supportOuvert is SupportLivreClasse
+          ? gestesDuLivre(
+              supportOuvert,
+              onTaille: () => unawaited(_ouvrirReglagesLivre(supportOuvert)),
+              onADire: page == null
+                  ? null
+                  : () => unawaited(
+                      FeuilleADire.ouvrir(
+                        context,
+                        livre: supportOuvert.livre,
+                        reglage: supportOuvert.reglage,
+                        numero: page,
+                      ),
+                    ),
+            )
+          : const <GesteDocument>[],
       onContexte: (ContexteOuvert c) => setState(() {
         _contexte = c;
         if (c != ContexteOuvert.aucun && _panneau == PanneauOuvert.commandes) {
@@ -2946,16 +2979,14 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // La page tourne pour toute la classe, par le canal de donnees. Tourner
       // la page ne sait rien du support ; un support que cet appareil ne
       // connait pas ne se tourne pas d'ici.
-      onPagePrecedente:
-          enseignant && presentee != null && page != null && page > 1
+      onPagePrecedente: enseignant && presentee != null && pageAvant != null
           ? () => unawaited(
-              _tournerLue(presentee, classe, supportOuvert, page - 1),
+              _tournerLue(presentee, classe, supportOuvert, pageAvant),
             )
           : null,
-      onPageSuivante:
-          enseignant && presentee != null && page != null && page < dernierePage
+      onPageSuivante: enseignant && presentee != null && pageApres != null
           ? () => unawaited(
-              _tournerLue(presentee, classe, supportOuvert, page + 1),
+              _tournerLue(presentee, classe, supportOuvert, pageApres),
             )
           : null,
     );
@@ -3015,14 +3046,23 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           ? <SupportBibliotheque>[
               _coranDeLaBibliotheque(
                 pageCoranClasse,
-                onAllerA: actions.onAllerA,
+                onAllerA: (presentee?.estCoran ?? false)
+                    ? actions.onAllerA
+                    : null,
               ),
               // PARTAGE-GENERIQUE : les autres supports que la salle sait
-              // partager (aucun en production le 11/11/2026).
-              for (final SupportDeSalle s in supportsConnus)
+              // partager (la demonstration), puis les livres de classe que le
+              // serveur ouvre a l'enseignant, dans la taille de cette Classe.
+              for (final SupportDeSalle s in <SupportDeSalle>[
+                ...supportsConnus.where(
+                  (SupportDeSalle s) => s is! SupportLivreClasse,
+                ),
+                ..._livresDeLaClasse(supportClasse ?? supportOuvert),
+              ])
                 _supportDeLaBibliotheque(
                   s,
                   partage: supportClasse?.id == s.id ? classe?.page : null,
+                  onAllerA: supportOuvert?.id == s.id ? actions.onAllerA : null,
                 ),
             ]
           : const <SupportBibliotheque>[],
@@ -3790,17 +3830,166 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   /// La page retenue du support [id] pour la Classe : celle de cet appareil
   /// d'abord, sinon celle du serveur.
-  int? _pageRetenueDe(SupportDeSalle support) {
+  PageRetenue? _retenueDe(String id) {
     final String? groupe = widget.groupeId;
-    final int? locale = groupe == null
+    return (groupe == null
+            ? null
+            : ref.read(memoireRepriseSupportProvider).lire(groupe, id)) ??
+        ref.read(pagesRepriseSupportsProvider(widget.seanceId)).value?[id];
+  }
+
+  /// La page ou rouvrir [support]. Un livre dont la taille a change depuis se
+  /// rouvre au meme endroit, pas au meme numero.
+  int? _pageRetenueDe(SupportDeSalle support) {
+    final PageRetenue? retenue = _retenueDe(support.id);
+    if (retenue == null) return null;
+    if (support is SupportLivreClasse && retenue.version != support.version) {
+      return ref
+              .watch(
+                pageRetenueLivreProvider((
+                  livre: support.livre,
+                  version: retenue.version,
+                  page: retenue.page,
+                  reglage: support.reglage,
+                )),
+              )
+              .value ??
+          support.borner(retenue.page);
+    }
+    return retenue.page > support.pages ? null : retenue.page;
+  }
+
+  /// La cle du reglage des livres : la Classe, sinon la seance.
+  String get _cleReglage => widget.groupeId ?? widget.seanceId;
+
+  /// Les livres de classe que le serveur ouvre a l'enseignant, chacun comme il
+  /// s'ouvre dans cette Classe ; [montre] est celui qui est ouvert.
+  List<SupportDeSalle> _livresDeLaClasse(SupportDeSalle? montre) {
+    final List<LivreClasse> livres =
+        ref.watch(livresOuvertsProvider).value ?? const <LivreClasse>[];
+    if (livres.isEmpty) return const <SupportDeSalle>[];
+    final ReglageLivre? choisi = ref
+        .watch(reglageDeClasseProvider(_cleReglage))
+        .value;
+    final ReglageLivre depart = _reglageDeDepart();
+    return <SupportDeSalle>[
+      for (final LivreClasse livre in livres)
+        SupportLivreClasse(
+          livre,
+          reglageDuLivre(
+            livre,
+            montre: montre,
+            choisi: choisi,
+            derniere: _retenueDe(livre.ressourceId)?.version,
+            depart: depart,
+          ),
+        ),
+    ];
+  }
+
+  /// Le premier reglage d'une Classe : son age et son genre, lus dans les
+  /// Classes de l'enseignant, sinon dans sa seance.
+  ReglageLivre _reglageDeDepart() {
+    for (final GroupeEnseignant g
+        in ref.watch(groupesEnseignantProvider).value ??
+            const <GroupeEnseignant>[]) {
+      if (g.id == widget.groupeId) {
+        return reglageDeLaClasse(type: g.type, genre: g.genre);
+      }
+    }
+    for (final SeanceEnseignant s
+        in ref.watch(seancesEnseignantProvider).value ??
+            const <SeanceEnseignant>[]) {
+      if (s.id == widget.seanceId) {
+        return reglageDeLaClasse(type: s.typePublic, genre: s.groupeGenre);
+      }
+    }
+    return reglageDeLaClasse();
+  }
+
+  /// « Aller a » dans le livre ouvert : sa table. La page choisie suit la regle
+  /// de « Page suivante ».
+  Future<void> _allerDansLeLivre(
+    ContenuPresente lue,
+    ContenuPresente? classe,
+    SupportLivreClasse ouvert,
+  ) => FeuilleAllerALivre.ouvrir(
+    context,
+    livre: ouvert.livre,
+    reglage: ouvert.reglage,
+    onChoisir: (int page) {
+      if (page != lue.page) unawaited(_tournerLue(lue, classe, ouvert, page));
+    },
+  );
+
+  /// La taille des mots du livre ouvert, et ses dessins. Chaque choix se voit
+  /// tout de suite derriere la feuille.
+  Future<void> _ouvrirReglagesLivre(SupportLivreClasse ouvert) =>
+      FeuilleReglagesLivre.ouvrir(
+        context,
+        livre: ouvert.livre,
+        reglage: ouvert.reglage,
+        onChange: (ReglageLivre r) => unawaited(_reglerLivre(ouvert.livre, r)),
+      );
+
+  /// Le dernier reglage touche, pas encore a l'ecran ; `null` sinon.
+  ReglageLivre? _reglageVoulu;
+
+  /// Le choix de l'enseignant vaut pour cette Classe, tout de suite et la
+  /// prochaine fois. Le livre garde le meme endroit ; si la classe voit la meme
+  /// page, elle suit. De deux choix rapproches, le dernier reste.
+  Future<void> _reglerLivre(LivreClasse livre, ReglageLivre reglage) async {
+    ref.read(reglageDeClasseProvider(_cleReglage).notifier).choisir(reglage);
+    _reglageVoulu = reglage;
+    await _unALaFois('reglage-livre', () async {
+      while (_reglageVoulu != null) {
+        final ReglageLivre vers = _reglageVoulu!;
+        _reglageVoulu = null;
+        await _appliquerReglage(livre, vers);
+        if (!mounted) return;
+      }
+    });
+  }
+
+  Future<void> _appliquerReglage(LivreClasse livre, ReglageLivre vers) async {
+    ContenuPresente? classe() => ref.read(contenuPresenteProvider).value;
+    final List<SupportDeSalle> connus = ref.read(supportsDeSalleProvider);
+    final ContenuPresente? lue = _lecture ?? classe();
+    final SupportDeSalle? ouvert = lue == null
         ? null
-        : ref.read(memoireRepriseSupportProvider).lire(groupe, support.id);
-    final int? retenue =
-        locale ??
-        ref
-            .read(pagesRepriseSupportsProvider(widget.seanceId))
-            .value?[support.id];
-    return retenue == null || retenue > support.pages ? null : retenue;
+        : supportDeSalleDe(lue, connus);
+    if (lue == null || ouvert is! SupportLivreClasse || ouvert.livre != livre) {
+      return;
+    }
+    final SupportLivreClasse nouveau = SupportLivreClasse(livre, vers);
+    if (nouveau.version == ouvert.version) return;
+    int page = nouveau.borner(lue.page);
+    try {
+      page = await pageAuMemeEndroit(
+        livre,
+        de: ouvert.reglage,
+        vers: vers,
+        page: lue.page,
+        lire: (String fichier) => ref.read(livreLuProvider(fichier).future),
+      );
+    } on Object catch (erreur) {
+      // Le livre n'est pas arrive : la page le dira, avec « Reessayer ».
+      journalDev('meme endroit introuvable : $erreur');
+    }
+    if (!mounted) return;
+    final ContenuPresente? voit = classe();
+    final bool suit =
+        voit != null &&
+        voit.support == lue.support &&
+        voit.page == lue.page &&
+        !_cachePartage;
+    final ContenuPresente la = nouveau.contenu(
+      numero: page,
+      presentePar: ref.read(sessionProvider).profileId ?? '',
+      emisLe: DateTime.now(),
+    );
+    setState(() => _lecture = la);
+    if (suit) await _partagerLue(la);
   }
 
   /// Un support de la salle sur l'etagere, avec le meme mecanisme que le Coran.
@@ -3809,6 +3998,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   SupportBibliotheque _supportDeLaBibliotheque(
     SupportDeSalle support, {
     required int? partage,
+    VoidCallback? onAllerA,
   }) {
     final int? retenue = _pageRetenueDe(support);
     final int? arret = partage ?? retenue;
@@ -3818,6 +4008,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return SupportBibliotheque(
       id: support.id,
       partage: partage != null,
+      onAllerA: onAllerA,
       titre: support.titre,
       detail: support.detail ?? t.salle.etagere.jamaisOuvert,
       note: nonRetenue ? t.salle.support.repriseNonRetenue : null,
@@ -4536,11 +4727,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // page N » sur un autre appareil.
       if (vue.role == RoleSalle.enseignant) {
         ref.watch(pageRepriseSeanceProvider(widget.seanceId));
-        // Les pages retenues des autres supports, lues seulement quand la salle
-        // en connait (aucun en production).
-        if (ref.watch(supportsDeSalleProvider).isNotEmpty) {
-          ref.watch(pagesRepriseSupportsProvider(widget.seanceId));
-        }
+        // Les pages retenues des autres supports : les livres de classe.
+        ref.watch(pagesRepriseSupportsProvider(widget.seanceId));
       }
       final String nomClasse = _nomClasse(ref, vue.role);
       final VueSeance? seance = DepuisSalle.vue(

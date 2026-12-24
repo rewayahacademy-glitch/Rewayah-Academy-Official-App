@@ -1,0 +1,21 @@
+# Les livres de classe dans l'application : images (24/12/2026)
+
+**Ces images viennent des essais, pas d'un téléphone** : les vrais écrans, les vraies polices, les vraies pages, avec des
+personnes inventées. Rien n'est prouvé en production. Ce qui change, et ce qui manque : `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
+
+| Image | Ce qu'on y voit |
+| :--- | :--- |
+| 01, 02 | La Bibliothèque de l'enseignant, téléphone et ordinateur |
+| 03 | La Bibliothèque de l'élève |
+| 04, 05 | Juz 'Amma en grands mots, ouvert d'un toucher : une page sur le téléphone, deux sur l'ordinateur |
+| 06, 07 | Apprendre à lire, et « Aller à » : la table du livre |
+| 08, 09 | La taille des mots ; pour un livre dessiné, le dessin (garçon, fille, homme, femme) aussi |
+| 10 | « À dire », la feuille de l'enseignant ; un élève n'a pas ce bouton |
+| 11 | Un livre que la direction retient : il ne s'ouvre pas, même par son adresse |
+| 12 | L'application en arabe, en sombre |
+| 13 à 18 | La salle de l'enseignant, ordinateur : l'étagère, un livre partagé, une classe d'adultes, les ablutions dans une classe de femmes, « Aller à », « À dire » |
+| 19, 20 | La salle de l'enseignant, téléphone |
+| 21 | Ce que voit l'élève pendant le cours |
+| 22 | La fiche d'un livre, côté direction : « Ouvrir le livre », et l'interrupteur |
+
+Refaire ces images : `CAPTURE_DIR=<dossier> flutter test test/features/livres_classe`.

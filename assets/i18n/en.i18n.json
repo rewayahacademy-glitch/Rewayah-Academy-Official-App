@@ -24139,5 +24139,61 @@
       "suiteTitre": "Your enrolment is still open",
       "suiteDetail": "You can still ask for your account to be deleted. The management will write to you about your enrolment."
     }
+  },
+  "livresClasse": {
+    "titres": {
+      "coran": "Juz 'Amma in large print",
+      "apprendre": "Learning to read",
+      "ablutions": "The ablutions",
+      "priere": "The prayer",
+      "invocations": "Daily invocations"
+    },
+    "parties": {
+      "lettres": "The letters",
+      "voyelles": "Reading with vowels",
+      "lecture": "Reading in the Quran"
+    },
+    "tailles": {
+      "enfants": "Ages 6 to 13",
+      "adolescents": "Ages 14 to 17",
+      "adultes": "Adults"
+    },
+    "partieNumero": "{numero}. {nom}",
+    "pasOuverte": "This part is not open yet.",
+    "dansLaPartie": "{partie} · {lieu}",
+    "lecon": "Lesson {numero}",
+    "revision": "Review {numero}",
+    "toutAlphabet": "The whole alphabet",
+    "regle": "Rule",
+    "sourate": "Surah {numero}",
+    "verset": "{sourate}, verse {numero}",
+    "versets": "{sourate}, verses {debut} to {fin}",
+    "ligne": "{partie}, line {numero}",
+    "lignes": "{partie}, lines {debut} to {fin}",
+    "illisible": "This page did not load.",
+    "illisibleDetail": "Try again in a moment.",
+    "pagesSur": "Pages {debut} and {fin} of {total}",
+    "allerA": "Go to: {partie}, page {page}",
+    "sansFichier": "The academy wrote this book: its pages are in the app. There is no file to upload.",
+    "ouvrirLivre": "Open the book",
+    "ouvertAuxInscrits": "Open to students and teachers",
+    "ouvertAuxInscritsDetail": "When closed, only the administration sees it.",
+    "ouvertFait": "The book is open to students and teachers.",
+    "fermeFait": "The book is closed. Only the administration sees it.",
+    "aDire": "What to say",
+    "aDireTitre": "For the teacher to say",
+    "aDireStatut": "For you only: the class does not see this sheet. A teacher has not reviewed it yet.",
+    "aDireRien": "Nothing in particular to say on this page.",
+    "aDireTout": "See the whole sheet",
+    "aDireEchec": "The sheet did not load.",
+    "tailleDesMots": "Word size",
+    "tailleEtDessins": "Size and drawings",
+    "lectureEtSens": "Reading and meaning",
+    "lectureEtSensDetail": "Under each invocation: how it is read, and what it means.",
+    "dessins": "The drawings",
+    "garcon": "A boy",
+    "fille": "A girl",
+    "homme": "A man",
+    "femme": "A woman"
   }
 }

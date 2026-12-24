@@ -40,11 +40,17 @@ class SommaireSourates extends ConsumerWidget {
     super.key,
     this.invitationIndisponible,
     this.pageEnCours,
+    this.pagesDeDepart,
   });
 
   /// La page ouverte : la table s'ouvre sur sa sourate, marquee « Vous etes
   /// ici ». `null` : elle part d'Al-Fatiha, sans marque.
   final int? pageEnCours;
+
+  /// La page ou chaque sourate commence dans un autre livre que le Mushaf de
+  /// Medine (le juz 'Amma en grands mots) ; seules ces sourates se montrent.
+  /// `null` : le Mushaf de l'application, ses 114 sourates.
+  final Map<int, int>? pagesDeDepart;
 
   /// Appele au toucher d'une sourate, avec la page ou elle commence.
   final void Function(Sourate sourate, int page) onChoisir;
@@ -89,7 +95,7 @@ class SommaireSourates extends ConsumerWidget {
       );
     }
 
-    final int? enCours = _sourateDe(ref, pageEnCours);
+    final int? enCours = _sourateDe(ref, pageEnCours, pagesDeDepart);
 
     // L'ordre du mushaf, quel que soit l'ordre de la lecture.
     final List<Sourate> ordonnees = <Sourate>[...liste]
@@ -99,7 +105,7 @@ class SommaireSourates extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (final Sourate sourate in ordonnees)
-          if (pageDeDepartDeLaSourate(sourate.numero) case final int page)
+          if (_page(sourate.numero) case final int page)
             if (sourate.numero == enCours)
               _AmenerDansLaVue(
                 child: _LigneSourate(
@@ -125,20 +131,33 @@ class SommaireSourates extends ConsumerWidget {
     );
   }
 
+  int? _page(int sourate) => pagesDeDepart == null
+      ? pageDeDepartDeLaSourate(sourate)
+      : pagesDeDepart![sourate];
+
   /// La sourate de la page [page] : celle de son premier verset, comme
   /// l'en-tete du lecteur ; si le texte n'est pas lu, la derniere commencee
-  /// avant elle.
-  static int? _sourateDe(WidgetRef ref, int? page) {
+  /// avant elle. Dans un autre livre ([departs]), chaque sourate commence sa
+  /// page : c'est la derniere commencee.
+  static int? _sourateDe(WidgetRef ref, int? page, Map<int, int>? departs) {
     if (page == null) return null;
-    final AsyncValue<PageCoran?> lue = ref.watch(pageCoranProvider(page));
-    if (lue.value?.versets.firstOrNull case final VersetCoran premier) {
-      return premier.sourateNumero;
+    if (departs == null) {
+      final AsyncValue<PageCoran?> lue = ref.watch(pageCoranProvider(page));
+      if (lue.value?.versets.firstOrNull case final VersetCoran premier) {
+        return premier.sourateNumero;
+      }
+      if (lue.isLoading && !lue.hasError) return null;
     }
-    if (lue.isLoading && !lue.hasError) return null;
     int? derniere;
+    int depuis = 0;
     for (int s = 1; s <= 114; s++) {
-      final int? depart = pageDeDepartDeLaSourate(s);
-      if (depart != null && depart <= page) derniere = s;
+      final int? depart = departs == null
+          ? pageDeDepartDeLaSourate(s)
+          : departs[s];
+      if (depart != null && depart <= page && depart >= depuis) {
+        derniere = s;
+        depuis = depart;
+      }
     }
     return derniere;
   }
