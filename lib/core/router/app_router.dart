@@ -389,6 +389,7 @@ import '../widgets/etat_systeme.dart';
 import '../widgets/halo_compte.dart';
 import '../widgets/nav_shell.dart';
 import '../widgets/page_shell.dart';
+import '../widgets/selection_si_visible.dart';
 import '../widgets/status_pill.dart' show TonEtat;
 import 'billet_salle.dart';
 import 'etat_routeur_sur.dart' show adresseRouteurSur;
@@ -1226,11 +1227,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       StatefulShellRoute.indexedStack(
         builder:
             (BuildContext _, GoRouterState etat, StatefulNavigationShell n) =>
-                _CoquilleNavigation(
-                  role: AppRole.student,
-                  navigationShell: n,
-                  chemin: etat.uri.path,
-                  depuis: etat.uri.queryParameters['depuis'],
+                SelectionSiVisible(
+                  child: _CoquilleNavigation(
+                    role: AppRole.student,
+                    navigationShell: n,
+                    chemin: etat.uri.path,
+                    depuis: etat.uri.queryParameters['depuis'],
+                  ),
                 ),
         branches: <StatefulShellBranch>[
           StatefulShellBranch(
@@ -1409,11 +1412,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       StatefulShellRoute.indexedStack(
         builder:
             (BuildContext _, GoRouterState etat, StatefulNavigationShell n) =>
-                _CoquilleNavigation(
-                  role: AppRole.guardian,
-                  navigationShell: n,
-                  chemin: etat.uri.path,
-                  depuis: etat.uri.queryParameters['depuis'],
+                SelectionSiVisible(
+                  child: _CoquilleNavigation(
+                    role: AppRole.guardian,
+                    navigationShell: n,
+                    chemin: etat.uri.path,
+                    depuis: etat.uri.queryParameters['depuis'],
+                  ),
                 ),
         branches: <StatefulShellBranch>[
           // Accueil : notifications, choix d'une classe, classe et ses pages.
@@ -1958,11 +1963,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       StatefulShellRoute.indexedStack(
         builder:
             (BuildContext _, GoRouterState etat, StatefulNavigationShell n) =>
-                _CoquilleNavigation(
-                  role: AppRole.teacher,
-                  navigationShell: n,
-                  chemin: etat.uri.path,
-                  depuis: etat.uri.queryParameters['depuis'],
+                SelectionSiVisible(
+                  child: _CoquilleNavigation(
+                    role: AppRole.teacher,
+                    navigationShell: n,
+                    chemin: etat.uri.path,
+                    depuis: etat.uri.queryParameters['depuis'],
+                  ),
                 ),
         branches: <StatefulShellBranch>[
           StatefulShellBranch(
@@ -2313,11 +2320,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       StatefulShellRoute.indexedStack(
         builder:
             (BuildContext _, GoRouterState etat, StatefulNavigationShell n) =>
-                _CoquilleNavigation(
-                  role: AppRole.controller,
-                  navigationShell: n,
-                  chemin: etat.uri.path,
-                  depuis: etat.uri.queryParameters['depuis'],
+                SelectionSiVisible(
+                  child: _CoquilleNavigation(
+                    role: AppRole.controller,
+                    navigationShell: n,
+                    chemin: etat.uri.path,
+                    depuis: etat.uri.queryParameters['depuis'],
+                  ),
                 ),
         branches: <StatefulShellBranch>[
           StatefulShellBranch(
@@ -3700,10 +3709,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       StatefulShellRoute.indexedStack(
         builder:
             (BuildContext _, GoRouterState etat, StatefulNavigationShell n) =>
-                _CoquilleNavigation(
-                  role: AppRole.accountant,
-                  navigationShell: n,
-                  chemin: etat.uri.path,
+                SelectionSiVisible(
+                  child: _CoquilleNavigation(
+                    role: AppRole.accountant,
+                    navigationShell: n,
+                    chemin: etat.uri.path,
+                  ),
                 ),
         branches: <StatefulShellBranch>[
           StatefulShellBranch(
@@ -3952,7 +3963,9 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       // n'est plus une impasse sur ordinateur.
       ShellRoute(
         builder: (BuildContext _, GoRouterState etat, Widget enfant) =>
-            _CoquilleSecondaire(chemin: etat.uri.path, child: enfant),
+            SelectionSiVisible(
+              child: _CoquilleSecondaire(chemin: etat.uri.path, child: enfant),
+            ),
         routes: <RouteBase>[
           ...routesTcA(role: sessionRole),
           ...routesTcB(),

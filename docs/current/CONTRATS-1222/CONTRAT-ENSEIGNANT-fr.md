@@ -1,6 +1,6 @@
 # Contrat de prestation de services d'enseignement
 
-*Version 2026-12-23, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
+*Version 2026-12-23, en vigueur depuis le 24/12/2026. Les nombres sont ceux des réglages du 24/12/2026.*
 
 ## Les points importants
 
@@ -201,7 +201,7 @@ Les familles de vos classes voient votre nom et votre photo. L'académie ne s'en
 
 Les familles sont inscrites à l'académie. Vous ne fixez pas de prix avec elles et vous ne recevez jamais d'argent d'elles.
 
-Pendant ce contrat et 6 mois après sa fin, vous ne proposez pas de cours payants, en dehors de l'académie, à un élève ou à une famille que vous avez connus par elle. Cette règle ne vise personne d'autre : vous restez libre d'enseigner à qui vous voulez, où vous voulez. La direction peut accepter une exception par écrit.
+Pendant ce contrat et 12 mois après sa fin, vous ne proposez pas de cours payants, en dehors de l'académie, à un élève ou à une famille que vous avez connus par elle. Cette règle ne vise personne d'autre : vous restez libre d'enseigner à qui vous voulez, où vous voulez. La direction peut accepter une exception par écrit.
 
 ### 22. Mettre fin au contrat
 
