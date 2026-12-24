@@ -48062,8 +48062,8 @@ class Traductions$admin$ficheEleve$paiement$fr {
 	/// fr: 'Prix spécial'
 	String get prixSpecial => 'Prix spécial';
 
-	/// fr: 'Fixer un prix réduit pour cet élève. Une raison et un mois de fin sont demandés.'
-	String get prixSpecialAide => 'Fixer un prix réduit pour cet élève. Une raison et un mois de fin sont demandés.';
+	/// fr: 'Fixer la somme que cet élève paiera chaque mois. Une raison et un mois de fin sont demandés.'
+	String get prixSpecialAide => 'Fixer la somme que cet élève paiera chaque mois. Une raison et un mois de fin sont demandés.';
 
 	/// fr: 'Exonérer'
 	String get exonerer => 'Exonérer';
@@ -50245,8 +50245,8 @@ class Traductions$admin$finance$tarifs$fr {
 	/// fr: 'Accès offerts et prix spéciaux'
 	String get titre => 'Accès offerts et prix spéciaux';
 
-	/// fr: 'Un accès offert (rien à payer) ou un prix spécial (une réduction ou un prix par mois) s'accorde à un élève jusqu'au mois que vous choisissez, avec sa raison. Ouvrez un élève dans la liste ci-dessous, puis « Accès offert ou prix spécial ». La facture du mois en tient compte.'
-	String get phrase => 'Un accès offert (rien à payer) ou un prix spécial (une réduction ou un prix par mois) s\'accorde à un élève jusqu\'au mois que vous choisissez, avec sa raison. Ouvrez un élève dans la liste ci-dessous, puis « Accès offert ou prix spécial ». La facture du mois en tient compte.';
+	/// fr: 'Un accès offert (rien à payer) ou un prix spécial (un prix par mois ou une réduction en %) s'accorde à un élève jusqu'au mois que vous choisissez, avec sa raison. Ouvrez un élève dans la liste ci-dessous, puis « Accès offert ou prix spécial ». La facture du mois en tient compte.'
+	String get phrase => 'Un accès offert (rien à payer) ou un prix spécial (un prix par mois ou une réduction en %) s\'accorde à un élève jusqu\'au mois que vous choisissez, avec sa raison. Ouvrez un élève dans la liste ci-dessous, puis « Accès offert ou prix spécial ». La facture du mois en tient compte.';
 
 	/// fr: 'Aucun accès offert ni prix spécial pour l'instant.'
 	String get vide => 'Aucun accès offert ni prix spécial pour l\'instant.';
@@ -50275,8 +50275,8 @@ class Traductions$admin$finance$tarifs$fr {
 	/// fr: 'Entrez un nombre entier de 1 à 99.'
 	String get erreurReduction => 'Entrez un nombre entier de 1 à 99.';
 
-	/// fr: 'En pourcentage'
-	String get choixPourcentage => 'En pourcentage';
+	/// fr: 'Réduction en %'
+	String get choixPourcentage => 'Réduction en %';
 
 	/// fr: 'Prix par mois'
 	String get choixMontant => 'Prix par mois';
@@ -50286,6 +50286,12 @@ class Traductions$admin$finance$tarifs$fr {
 
 	/// fr: 'Le prix que la famille paie chaque mois, hors taxes. Il doit être inférieur au prix normal de l'élève.'
 	String get montantAide => 'Le prix que la famille paie chaque mois, hors taxes. Il doit être inférieur au prix normal de l\'élève.';
+
+	/// fr: 'La devise des prix n'a pas pu être lue'
+	String get deviseTitre => 'La devise des prix n\'a pas pu être lue';
+
+	/// fr: 'Cela vient souvent de la connexion. Réessayez, ou choisissez « Réduction en % ».'
+	String get devisePhrase => 'Cela vient souvent de la connexion. Réessayez, ou choisissez « Réduction en % ».';
 
 	/// fr: 'Entrez un montant supérieur à 0, par exemple 40 ou 42,50.'
 	String get erreurMontant => 'Entrez un montant supérieur à 0, par exemple 40 ou 42,50.';

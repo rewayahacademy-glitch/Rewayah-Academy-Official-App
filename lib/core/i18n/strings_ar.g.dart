@@ -25390,7 +25390,7 @@ class _Traductions$admin$finance$tarifs$ar extends Traductions$admin$finance$tar
 
 	// Translations
 	@override String get titre => 'الوصول المجاني والأسعار الخاصة';
-	@override String get phrase => 'يُمنح الوصول المجاني (لا شيء للدفع) أو السعر الخاص (تخفيض أو سعر شهري) لطالب حتى الشهر الذي تختارونه، مع ذكر السبب. افتحوا طالبًا في القائمة أدناه، ثم «وصول مجاني أو سعر خاص». تأخذه فاتورة الشهر في الحسبان.';
+	@override String get phrase => 'يُمنح الوصول المجاني (لا شيء للدفع) أو السعر الخاص (سعر شهري أو تخفيض بنسبة مئوية) لطالب حتى الشهر الذي تختارونه، مع ذكر السبب. افتحوا طالبًا في القائمة أدناه، ثم «وصول مجاني أو سعر خاص». تأخذه فاتورة الشهر في الحسبان.';
 	@override String get vide => 'لا يوجد وصول مجاني ولا سعر خاص حاليًا.';
 	@override String get accorder => 'وصول مجاني أو سعر خاص';
 	@override String feuilleTitre({required Object prenom}) => 'وصول مجاني أو سعر خاص لـ⁨${prenom}⁩';
@@ -25400,10 +25400,12 @@ class _Traductions$admin$finance$tarifs$ar extends Traductions$admin$finance$tar
 	@override String get reduction => 'التخفيض (%)';
 	@override String get reductionAide => 'عدد صحيح من 1 إلى 99. يُدفع باقي السعر كالمعتاد.';
 	@override String get erreurReduction => 'أدخلوا عددًا صحيحًا من 1 إلى 99.';
-	@override String get choixPourcentage => 'بالنسبة المئوية';
+	@override String get choixPourcentage => 'تخفيض بنسبة مئوية';
 	@override String get choixMontant => 'سعر شهري';
 	@override String montant({required Object devise}) => 'السعر الشهري دون الضرائب (⁨${devise}⁩)';
 	@override String get montantAide => 'السعر الذي تدفعه الأسرة كل شهر، دون الضرائب. يجب أن يكون أقل من السعر العادي للطالب.';
+	@override String get deviseTitre => 'تعذّرت قراءة عملة الأسعار';
+	@override String get devisePhrase => 'غالبًا ما يكون السبب هو الاتصال. أعيدوا المحاولة، أو اختاروا «تخفيض بنسبة مئوية».';
 	@override String get erreurMontant => 'أدخلوا مبلغًا أكبر من 0، مثلًا 40 أو 42,50.';
 	@override String get moisFin => 'حتى نهاية';
 	@override String get raison => 'السبب';
@@ -26679,7 +26681,7 @@ class _Traductions$admin$ficheEleve$paiement$ar extends Traductions$admin$ficheE
 	@override String facPayee({required Object montant, required Object mois}) => '⁨${montant}⁩ عن ⁨${mois}⁩، مدفوعة';
 	@override String get remise => 'التخفيض الساري';
 	@override String get prixSpecial => 'سعر خاص';
-	@override String get prixSpecialAide => 'تحديد سعر مخفّض لهذا الطالب. يُطلب سبب وشهر نهاية.';
+	@override String get prixSpecialAide => 'حدّدوا المبلغ الذي سيدفعه هذا الطالب كل شهر، مع ذكر السبب وآخر شهر يسري فيه.';
 	@override String get exonerer => 'إعفاء';
 	@override String get exonererAide => 'منح الوصول: لا شيء يُدفع حتى الشهر المختار. ويُعاد فورًا الوصول المغلق بسبب عدم الدفع.';
 	@override String get reporter => 'تأجيل';

@@ -1,10 +1,15 @@
 // - la liste des remises actives (les bourses de la politique n'y sont pas) ;
 // - depuis la fiche de paiement d'un eleve : la fiche « Accès offert ou prix
-// spécial », reduction et raison controlees avant envoi, ce qui part au serveur
-// (nature, reduction en pour mille, mois de fin, raison) ;
+// spécial », montant (ou reduction) et raison controles avant envoi, ce qui
+// part au serveur (nature, prix du mois ou reduction, mois de fin, raison) ;
+// - un prix special est la somme que l'eleve paie (directeur, 24/12/2026) : la
+// fiche s'ouvre sur « Prix par mois », meme sans facture, dans la devise de la
+// politique de prix ;
 // - les refus rendus par le serveur (remise deja active) ;
 // - le retrait d'une remise, raison obligatoire ;
 // - l'adaptateur Supabase : lecture de `bourses_lister`, parametres et refus.
+
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,9 +20,11 @@ import 'package:rewayah_academy/core/capacites/port_tarifs_particuliers.dart';
 import 'package:rewayah_academy/core/capacites/tarifs_particuliers_supabase.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
+import 'package:rewayah_academy/core/finance/tarifs_publics.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/tarifs_particuliers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -108,6 +115,63 @@ final TarifParticulier _bourseOmar = TarifParticulier(
   motif: 'Bourse de la politique',
 );
 
+/// La politique de prix lue par l'application, dans une devise qui n'est ecrite
+/// nulle part dans le code : la fiche ne peut que l'avoir lue.
+class _Politique implements PortTarifsPublics {
+  _Politique({this.echecs = 0, this.attente});
+
+  /// Le nombre de lectures qui echouent avant la premiere reussie.
+  int echecs;
+
+  /// La reponse, quand le test la retient.
+  final Completer<void>? attente;
+
+  @override
+  Future<Object?> lire() async {
+    await attente?.future;
+    if (echecs > 0) {
+      echecs--;
+      throw StateError('coupure');
+    }
+    return <String, Object?>{
+      'courante': <String, Object?>{
+        'devise': 'GBP',
+        'tarifEnfantMineur': 5500,
+        'tarifAdulteMineur': 6500,
+      },
+    };
+  }
+}
+
+/// La fiche ouverte depuis « Prix spécial », pour un eleve sans aucune
+/// facture : personne ne donne la devise a l'ecran.
+Widget _hoteSansFacture(_Tarifs tarifs, _Politique politique) => ProviderScope(
+  overrides: <Override>[
+    serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+    horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+    sansPersonneConnectee(),
+    portTarifsParticuliersProvider.overrideWithValue(tarifs),
+    portTarifsPublicsProvider.overrideWithValue(politique),
+  ],
+  child: TranslationProvider(
+    child: MaterialApp(
+      theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+      home: const Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.all(16),
+            child: FeuilleTarifParticulier(
+              profilId: 'e9',
+              prenom: 'Mariam',
+              natureInitiale: NatureTarif.prixSpecial,
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
 Widget _hote(_Tarifs tarifs) => ProviderScope(
   overrides: <Override>[
     serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
@@ -178,8 +242,120 @@ void main() {
     expect(find.byKey(BlocTarifsParticuliers.cleVide), findsOneWidget);
   });
 
-  testWidgets('prix special : reduction et raison controlees, puis ce qui '
-      'part au serveur', (WidgetTester tester) async {
+  group('un prix special est la somme que l eleve paie (directeur, '
+      '24/12/2026)', () {
+    testWidgets('la fiche s ouvre sur « Prix par mois » meme sans facture : '
+        '« 1 » part pour 1, dans la devise de la politique de prix', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final _Tarifs tarifs = _Tarifs();
+      await tester.pumpWidget(_hoteSansFacture(tarifs, _Politique()));
+      await tester.pumpAndSettle();
+      expect(find.byKey(FeuilleTarifParticulier.cleMontant), findsOneWidget);
+      expect(find.byKey(FeuilleTarifParticulier.cleReduction), findsNothing);
+      expect(find.text(p.montant(devise: 'GBP')), findsOneWidget);
+      await tester.enterText(_champ(FeuilleTarifParticulier.cleMontant), '1');
+      await tester.enterText(_champ(FeuilleTarifParticulier.cleRaison), 'Aide');
+      await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+      expect(tarifs.envois.single['nature'], NatureTarif.prixSpecial);
+      expect(tarifs.envois.single['montant'], const Montant(100, 'GBP'));
+      expect(tarifs.envois.single['pourMille'], isNull);
+    });
+
+    testWidgets('« Prix par mois » est le premier choix, la reduction porte '
+        'son vrai nom et reste possible sans facture', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final _Tarifs tarifs = _Tarifs();
+      await tester.pumpWidget(_hoteSansFacture(tarifs, _Politique()));
+      await tester.pumpAndSettle();
+      expect(p.choixPourcentage, contains('%'));
+      expect(
+        tester.getCenter(find.text(p.choixMontant)).dx,
+        lessThan(tester.getCenter(find.text(p.choixPourcentage)).dx),
+      );
+      await _toucher(tester, find.text(p.choixPourcentage));
+      await tester.enterText(
+        _champ(FeuilleTarifParticulier.cleReduction),
+        '99',
+      );
+      await tester.enterText(_champ(FeuilleTarifParticulier.cleRaison), 'Aide');
+      await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+      expect(tarifs.envois.single['pourMille'], 990);
+      expect(tarifs.envois.single['montant'], isNull);
+    });
+
+    testWidgets('la devise se lit : rien ne part tant qu elle n est pas lue', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final Completer<void> attente = Completer<void>();
+      await tester.pumpWidget(
+        _hoteSansFacture(_Tarifs(), _Politique(attente: attente)),
+      );
+      await tester.pump();
+      expect(find.byKey(FeuilleTarifParticulier.cleMontant), findsNothing);
+      expect(find.byType(Skeleton), findsOneWidget);
+      expect(find.byKey(FeuilleTarifParticulier.cleEnvoyer), findsNothing);
+      attente.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(FeuilleTarifParticulier.cleMontant), findsOneWidget);
+      expect(find.byKey(FeuilleTarifParticulier.cleEnvoyer), findsOneWidget);
+    });
+
+    testWidgets('la devise ne se lit pas : la fiche le dit, relit, et '
+        'n invente aucune devise', (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final _Politique politique = _Politique(echecs: 1);
+      await tester.pumpWidget(_hoteSansFacture(_Tarifs(), politique));
+      await tester.pumpAndSettle();
+      expect(find.text(p.deviseTitre), findsOneWidget);
+      expect(find.byKey(FeuilleTarifParticulier.cleMontant), findsNothing);
+      expect(find.byKey(FeuilleTarifParticulier.cleEnvoyer), findsNothing);
+      await _toucher(tester, find.text(t.commun.etats.actions.reessayer));
+      expect(find.byKey(FeuilleTarifParticulier.cleMontant), findsOneWidget);
+      expect(find.text(p.deviseTitre), findsNothing);
+      expect(find.byKey(FeuilleTarifParticulier.cleEnvoyer), findsOneWidget);
+    });
+
+    for (final AppLocale langue in AppLocale.values) {
+      for (final Size taille in const <Size>[
+        Size(320, 640),
+        Size(390, 844),
+        Size(1280, 800),
+        Size(1440, 900),
+      ]) {
+        testWidgets('rien ne deborde a ${taille.width.toInt()}, '
+            '${langue.languageCode}', (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+          tester.view.physicalSize = taille;
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(_hoteSansFacture(_Tarifs(), _Politique()));
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(FeuilleTarifParticulier.cleMontant),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  });
+
+  testWidgets('prix special : montant, puis reduction, et raison controles '
+      'avant ce qui part au serveur', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -191,8 +367,13 @@ void main() {
     await _toucher(tester, find.text(p.choixPrix));
     // Rien n'est saisi : deux erreurs, rien n'est envoye.
     await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
-    expect(find.text(p.erreurReduction), findsOneWidget);
+    expect(find.text(p.erreurMontant), findsOneWidget);
     expect(find.text(p.erreurRaison), findsOneWidget);
+    expect(tarifs.envois, isEmpty);
+    // La reduction en pourcentage est un autre choix, controle pareil.
+    await _toucher(tester, find.text(p.choixPourcentage));
+    await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+    expect(find.text(p.erreurReduction), findsOneWidget);
     expect(tarifs.envois, isEmpty);
     await tester.enterText(_champ(FeuilleTarifParticulier.cleReduction), '35');
     await tester.enterText(
@@ -203,6 +384,7 @@ void main() {
     expect(tarifs.envois, hasLength(1));
     expect(tarifs.envois.single['nature'], NatureTarif.prixSpecial);
     expect(tarifs.envois.single['pourMille'], 350);
+    expect(tarifs.envois.single['montant'], isNull);
     expect(tarifs.envois.single['motif'], 'Inscrit avant novembre 2026');
     final DateTime fin = tarifs.envois.single['moisFin']! as DateTime;
     expect(fin.day, 1);
@@ -221,7 +403,6 @@ void main() {
     await tester.pumpAndSettle();
     await _ouvrirTarifBilal(tester);
     await _toucher(tester, find.text(p.choixPrix));
-    await _toucher(tester, find.text(p.choixMontant));
     expect(find.byKey(FeuilleTarifParticulier.cleReduction), findsNothing);
     await tester.enterText(_champ(FeuilleTarifParticulier.cleMontant), '0');
     await tester.enterText(_champ(FeuilleTarifParticulier.cleRaison), 'Ancien');
@@ -245,7 +426,6 @@ void main() {
     await tester.pumpAndSettle();
     await _ouvrirTarifBilal(tester);
     await _toucher(tester, find.text(p.choixPrix));
-    await _toucher(tester, find.text(p.choixMontant));
     await tester.enterText(_champ(FeuilleTarifParticulier.cleMontant), '55');
     await tester.enterText(_champ(FeuilleTarifParticulier.cleRaison), 'Ancien');
     await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));

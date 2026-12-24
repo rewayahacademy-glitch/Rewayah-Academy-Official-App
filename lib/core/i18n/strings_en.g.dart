@@ -23440,7 +23440,7 @@ class _Traductions$admin$ficheEleve$paiement$en extends Traductions$admin$ficheE
 	@override String facPayee({required Object montant, required Object mois}) => '${montant} for ${mois}, paid';
 	@override String get remise => 'Discount in force';
 	@override String get prixSpecial => 'Special price';
-	@override String get prixSpecialAide => 'Set a reduced price for this student. A reason and an end month are required.';
+	@override String get prixSpecialAide => 'Set what this student will pay each month. A reason and an end month are required.';
 	@override String get exonerer => 'Exempt';
 	@override String get exonererAide => 'Offer access: nothing to pay until the chosen month. Access closed for non-payment is restored right away.';
 	@override String get reporter => 'Postpone';
@@ -24307,7 +24307,7 @@ class _Traductions$admin$finance$tarifs$en extends Traductions$admin$finance$tar
 
 	// Translations
 	@override String get titre => 'Free access and special prices';
-	@override String get phrase => 'Free access (nothing to pay) or a special price (a discount or a price per month) is granted to a student until the month you choose, with its reason. Open a student in the list below, then "Free access or special price". The month\'s invoice takes it into account.';
+	@override String get phrase => 'Free access (nothing to pay) or a special price (a price per month or a percentage discount) is granted to a student until the month you choose, with its reason. Open a student in the list below, then "Free access or special price". The month\'s invoice takes it into account.';
 	@override String get vide => 'No free access or special price for now.';
 	@override String get accorder => 'Free access or special price';
 	@override String feuilleTitre({required Object prenom}) => 'Free access or special price for ${prenom}';
@@ -24317,10 +24317,12 @@ class _Traductions$admin$finance$tarifs$en extends Traductions$admin$finance$tar
 	@override String get reduction => 'Discount (%)';
 	@override String get reductionAide => 'A whole number from 1 to 99. The rest of the price is paid as usual.';
 	@override String get erreurReduction => 'Enter a whole number from 1 to 99.';
-	@override String get choixPourcentage => 'As a percentage';
+	@override String get choixPourcentage => 'Percentage discount';
 	@override String get choixMontant => 'Price per month';
 	@override String montant({required Object devise}) => 'Price per month, excluding taxes (${devise})';
 	@override String get montantAide => 'The price the family pays each month, excluding taxes. It must be lower than the student\'s normal price.';
+	@override String get deviseTitre => 'We could not read the currency of the prices';
+	@override String get devisePhrase => 'This is often a connection problem. Try again, or choose "Percentage discount".';
 	@override String get erreurMontant => 'Enter an amount greater than 0, for example 40 or 42.50.';
 	@override String get moisFin => 'Until the end of';
 	@override String get raison => 'Reason';

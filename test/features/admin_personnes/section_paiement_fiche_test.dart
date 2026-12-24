@@ -12,11 +12,13 @@ import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/features/admin_finance/paiements/tarifs_particuliers.dart';
 import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
 import 'package:rewayah_academy/features/admin_personnes/section_paiement_fiche.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/harnais.dart';
+import '../../support/tarifs_faux.dart';
 
 Map<String, dynamic> _json(Map<String, dynamic>? paiement) => <String, dynamic>{
   'identite': <String, dynamic>{
@@ -74,6 +76,7 @@ Future<void> _monter(
       ],
       surcharges: <Override>[
         portFicheEleveDirectionProvider.overrideWithValue(port),
+        surchargeTarifs(),
         serviceReseauProvider.overrideWithValue(
           FauxServiceReseau(horsLigneRendu: horsLigne),
         ),
@@ -304,6 +307,27 @@ void main() {
         findsWidgets,
       );
       expect(find.text(t.admin.finance.tarifs.reporterMois), findsOneWidget);
+    });
+
+    testWidgets('« Prix spécial » d un eleve sans aucune facture demande la '
+        'somme du mois, jamais un pourcentage', (WidgetTester tester) async {
+      // Aucune facture, donc aucune devise sur la fiche : la somme saisie ne
+      // devient jamais un pourcentage.
+      await _monter(
+        tester,
+        _Port(_json(<String, dynamic>{'etat': 'a_payer', 'deja_paye': false})),
+      );
+      await tester.ensureVisible(
+        find.byKey(SectionPaiementFiche.cleGeste('prix')),
+      );
+      await tester.tap(find.byKey(SectionPaiementFiche.cleGeste('prix')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(FeuilleTarifParticulier.cleMontant), findsOneWidget);
+      expect(find.byKey(FeuilleTarifParticulier.cleReduction), findsNothing);
+      expect(
+        find.text(t.admin.finance.tarifs.montant(devise: 'USD')),
+        findsOneWidget,
+      );
     });
 
     for (final Size taille in const <Size>[
