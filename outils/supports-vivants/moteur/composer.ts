@@ -13,12 +13,16 @@ import type { Age, Lecture, Sourate, Unite } from "./classe";
 export type Couts = { coran: Record<string, { l: number[][]; p: number[][] }>; phrases: Record<string, Record<string, number[]>>; paroles: Record<string, number[]> };
 type Pleine = { cout: number; blanc: number; traits: number; fort: boolean };
 
+/** Ce que coûte un mot seul sur sa ligne, au milieu d'une sourate : il se pose au centre, et la page n'est plus d'un bord à l'autre. */
+const SEUL = 130;
+/** Au-delà, deux mots n'ont plus l'air d'une ligne : il vaut mieux finir sur un petit mot qui attend la suite (pilote, 24/12/2026 : « quand c'est possible sans casser le bord à bord »). */
+const TROU = 1.1;
 /** Ce que coûte une ligne : des blancs trop larges ou trop serrés, puis les traits. `null` : elle ne tient pas. `courte` : la dernière d'une sourate ou d'un verset, qui peut rester au milieu ; `seul` : ce que coûte un mot seul. */
 const juger = (E: Parameters<typeof remplir>[0], large: number, courte?: number, seul = 60, f?: Ecriture): Pleine | null => {
   const n = E.slice(1).filter((e) => !e.pres).length; let r: ReturnType<typeof derniere>; try { r = courte === undefined ? remplir(E, large, f) : derniere(E, large, courte, f); } catch { return null; }
   if (!n) return { cout: seul + r.blanc, blanc: r.blanc, traits: r.traits, fort: true }; // un mot seul sur sa ligne ne la remplit pas : seulement s'il ne peut pas faire autrement
   if (r.milieu) return { cout: 3, blanc: r.blanc, traits: 0, fort: false }; if (r.blanc < 0.16) return null;
-  return { cout: (r.blanc > 0.34 ? 3 * (r.blanc - 0.34) ** 2 : 20 * (0.34 - r.blanc) ** 2) * n + (r.blanc > 0.8 ? 12 + 20 * (r.blanc - 0.8) : 0) + (r.fort ? 1.5 : 0) + 0.12 * r.traits + 0.6 * Math.max(0, r.traits - 6), blanc: r.blanc, traits: r.traits, fort: r.fort };
+  return { cout: (r.blanc > 0.34 ? 3 * (r.blanc - 0.34) ** 2 : 20 * (0.34 - r.blanc) ** 2) * n + (r.blanc > 0.8 ? 12 + 20 * (r.blanc - 0.8) : 0) + (r.blanc > TROU ? 40 + 60 * (r.blanc - TROU) : 0) + (r.fort ? 1.5 : 0) + 0.12 * r.traits + 0.6 * Math.max(0, r.traits - 6), blanc: r.blanc, traits: r.traits, fort: r.fort };
 };
 
 export type LigneFaible = { ou: string; blanc: number; traits?: number; mots: string };
@@ -31,7 +35,7 @@ const CHANGER = 60;
 export const composerCoran = (S: Sourate, K: Couts["coran"][string], age: Age, T = Array.from({ length: age === "enfants" ? 10 : 8 }, (_, i) => (age === "enfants" ? 0.88 : 0.92) + i / 50)) => {
   const M = S.v.flatMap((v, k) => v.split(" ").map((mot, i, X) => ({ mot, v: k + 1, i, fin: i === X.length - 1 }))), N = M.length, [petite, choisie] = CHOISIES[`${age} ${S.s}`] ?? [0], ems = T.map((k) => Math.round(CORAN[age] * k * 10) / 10), memo = T.map(() => new Map<number, Pleine | null>());
   const coupe = (i: number, j: number) => { const l: number[] = []; for (let k = i; k < j; k++) { const m = M[k]; if (!l.length || l.at(-3) !== m.v) l.push(m.v, m.i, m.i + 1); else l[l.length - 1] = m.i + 1; } return l; };
-  const ligne = (t: number, i: number, j: number) => { const cle = i * 1000 + j, large = (DR - G) / ems[t]; if (!memo[t].has(cle)) memo[t].set(cle, j === N ? juger(morceaux(S, coupe(i, j)), large, COURTE.coran, 4) : juger(morceaux(S, coupe(i, j)), large)); return memo[t].get(cle)!; };
+  const ligne = (t: number, i: number, j: number) => { const cle = i * 1000 + j, large = (DR - G) / ems[t]; if (!memo[t].has(cle)) memo[t].set(cle, j === N ? juger(morceaux(S, coupe(i, j)), large, COURTE.coran, 4) : juger(morceaux(S, coupe(i, j)), large, undefined, SEUL)); return memo[t].get(cle)!; };
   const fin = (j: number) => { const m = M[j - 1]; return j === N ? 0 : K.l[m.v - 1][m.i]; }, page = (j: number) => { const m = M[j - 1]; return j === N ? 0 : K.p[m.v - 1][m.i]; };
   // F[i][t] : la meilleure suite depuis le mot i, quand la page qui commence là est à la taille t.
   const F: (Suite | null)[][] = Array.from({ length: N + 1 }, () => T.map(() => null)); F[N] = T.map(() => ({ cout: 0, pages: [] }));

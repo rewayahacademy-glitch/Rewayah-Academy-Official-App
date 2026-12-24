@@ -136,3 +136,19 @@ l'écriture du Moushaf telle quelle, au signe près. » Cela remplace la répons
 - Le contrôle refuse un ي final sans points hors du Coran.
 - Une phrase le dit au début de « Lire dans le Coran », dans la feuille de l'enseignant, et là où « Les voyelles » montrent le premier mot du Mushaf qui finit ainsi.
 - Deux invocations sont des versets (17:24 et 20:114) : elles gardent l'écriture du Mushaf.
+
+## 8. La relecture du lot de l'application par le pilote (24/12/2026, 02 h 30 UTC)
+
+Sur la PR #1096, en brouillon : « Migrations saines […], texte du Coran identique signe pour signe (38 sourates, 2 485 mots), 0 trait dans le nom d'Allah. À corriger avant que je la rende prête ».
+
+| L'ordre | Ce qui est fait |
+|---|---|
+| 84:21, adultes : deux traits « posés entre la dernière lettre et le signe de prosternation ». « Interdire dans le composeur tout trait qui n'est pas suivi d'une lettre du même mot » ; vérifier les quinze prosternations | Un trait ne se pose plus qu'entre deux lettres. Tous les mots du Mushaf sont vérifiés (21 247 mots différents, les quinze prosternations comprises) ; l'ancien programme avait la même faute en 27:26 |
+| « La classe ne voit pas cette feuille à l'écran. » ; écrire que ce fichier et les pages des livres sont publics, sans donnée personnelle ; vérifier qu'un parent peut tout lire | La phrase est à l'écran. La feuille a été relue en entier : un parent peut tout lire. Écrit dans `DANS-L-APPLICATION.md` |
+| La réponse d'accès « ni oubliée ni liée au compte » | Elle s'oublie dès que l'écran se ferme, et se redemande quand le compte change ; essai avec deux comptes sur le même appareil |
+| « Un livre réservé à certaines classes, éteint puis rallumé, s'ouvre à tous les inscrits » | Il revient aux classes à qui il est attribué ; l'ouvrir à tous est un bouton à part, qui le dit |
+| Les contrôles « qui n'existent que sur ta branche » entrent dans les essais de l'application ; `versets.py` ne dit plus « tout passe » avec 0 verset | Un essai de plus relit les fichiers livrés avec ses propres règles. Il a trouvé deux coupes que personne n'avait vues, chez les adolescents : 86:4 et 95:8. Sans le Mushaf, les deux contrôles échouent |
+| « La capsule vidéo couvre le titre […]. Dis-moi ce que tu choisis » | Chez l'élève, la vidéo se pose dans la bande vide au-dessus de la page. Chez l'enseignant, la capsule se range seule après quelques secondes, ou d'un toucher ; la page ne bouge pas |
+| Les lignes d'enfants « qui finissent sur un petit mot en attente » : le ramener sur la ligne suivante « quand c'est possible sans casser le bord à bord » ; dire combien il en reste, et les mettre sur la page du directeur | Avec une liste de petits mots plus large : 26, 15 et 11 lignes avant ; **10, 3 et 1** maintenant. Elles sont sur la page du directeur, une par une, avec la raison |
+
+**Juz 'Amma sans accès payé** : aujourd'hui, une famille en retard de paiement, ou suspendue, ne voit aucun des cinq livres ; seul le Moushaf reste ouvert. Le directeur décide. La petite migration est écrite à part, sur sa branche, sans PR (pilote, même message).

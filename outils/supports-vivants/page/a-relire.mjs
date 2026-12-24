@@ -111,6 +111,7 @@ for (const m of morceaux) {
   let a = i, b = j; while (a > 0 && !ARRET.test(X[a - 1])) a--; while (b < X.length && !ARRET.test(X[b - 1])) b++; const A = m.porte ? a : Math.max(a, i - 7), B = m.porte ? b : Math.min(b, j + 7), n = +m.code.slice(1);
   groupes.set(id, { id, mots: m.mots, ou: [place(m)], avant: (A > a ? "… " : "") + X.slice(A, i).join(" "), apres: X.slice(j, B).join(" ") + (B < b ? " …" : ""), ref: `${S[+m.verset.split(":")[0]]}, ${m.verset}`, fin: j === X.length, porte: m.porte, lot: m.porte ? 0 : m.code[0] === "L" ? Math.ceil(n / 2) : n });
 }
+const attrOu = (ref, x) => h(`${ref}, ${{ enfants: "6 à 13 ans", adolescents: "14 à 17 ans", adultes: "adultes" }[x.age]}`).replace(/"/g, "&quot;");
 const noir = (t) => h(t).replace(/…/g, "<i>…</i>");
 const groupe = (g) => `<li><p class="ar" lang="ar">${noir(g.avant)} <b>${h(g.mots)}</b> ${noir(g.apres)}</p><button type="button" class="signal" aria-pressed="false" data-id="${g.id}" data-mots="${h(g.mots)}" data-ou="${g.ou[0]}" aria-label="À corriger : ${g.ou[0]}">${CRAYON}</button>${g.porte ? `<p class="porte-m">${fr(grand(g.porte))}.</p>` : ""}<p class="source">${grand(g.ou.join(", et "))}. ${fr(g.ref)}${g.fin ? ", fin du verset" : ""}.</p></li>`;
 /** Ce qu'il a déjà relu le 23/12/2026 : les groupes « à regarder d'abord » (lot 0), et ceux des leçons 9 et 10 et de la révision 5 (lot 5). Le reste, par paquets de vingt, dans l'ordre du livre. */
@@ -150,6 +151,14 @@ const appel = `<section id="appel"><h2>${fr("L'adhân, l'iqâma, la prosternatio
   texte({ id: "st-releve", image: "lecteur", quand: `${dit("On se relève sans rien dire")} ${attendue("On se relève sans rien dire").note.replace(/\u00a0/g, " ")}`, source: `${reponse(15006, "Réponse 15006")}.` }),
   texte({ id: "st-sunna", image: "lecteur", quand: `${dit("C'est une sunna")} Pour une femme ou une fille : c'est mieux aussi avec son voile.`, source: `Une sunna : ${reponse(4644)}. Les ablutions, la qibla : ${reponse(10609)}. Le voile : ${reponse(12420, "réponses 12420")} et ${reponse(16954, "16954")}.` }),
 ].join("\n")}${fin("relu-tilawa", "J'ai relu la prosternation")}</section>`;
+// ───────── Les lignes de Juz 'Amma qui finissent encore sur un petit mot en attente (pilote, 24/12/2026, 02 h 30) : la liste vient de grands_mots.py, la raison est écrite ici, une par une ─────────
+const AGES = { enfants: "6 à 13 ans", adolescents: "14 à 17 ans", adultes: "Adultes" }, SAUF = "« Sauf » reste avec ce qui est nié : l'élève entend que la suite vient", TROU = "Sinon, la ligne aurait un grand trou", CHOISIE = "Sur la page que vous avez choisie";
+const POURQUOI = { "78:2": CHOISIE, "78:3": CHOISIE, "86:8": "Sinon, la ligne finirait sur « sur », ce qui est pire", "88:20": TROU, "92:4": TROU, "98:4": "Un long verset, sur une seule page : partout ailleurs, la coupe serait pire" };
+const enAttente = lisLivre("attendent.json"), finitSurSauf = (x) => x.ligne.split(" ").at(-1).replace(/[^\u0621-\u063a\u0641-\u064a]/g, "") === "إلا";
+const pourquoi = (x) => (finitSurSauf(x) ? SAUF : POURQUOI[x.ou]) ?? (() => { throw new Error("une ligne de plus finit sur un petit mot : dire pourquoi, " + x.ou + " " + x.age); })();
+for (const k of Object.keys(POURQUOI)) if (!enAttente.some((x) => k === x.ou && !finitSurSauf(x))) throw new Error("cette ligne ne finit plus sur un petit mot : " + k);
+const EN_LETTRES = ["", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix", "Onze", "Douze", "Treize", "Quatorze", "Quinze"], suiteDe = (t) => { const M = t.split(" "); return M.slice(0, 4).join(" ") + (M.length > 4 ? " …" : ""); };
+const lignes = `<section id="lignes"><h2>${fr(`${EN_LETTRES[enAttente.length]} lignes de Juz 'Amma`)}</h2><p>${fr("Dans Juz 'Amma en grands mots, une ligne finissait parfois sur un petit mot qui attend la suite : « de », « comment », « certes ». C'est changé partout où la page reste belle, d'un bord à l'autre. Voici celles qui restent. En noir, la ligne ; en gris, la suite.")}</p><p>${fr("Rien à faire si elles vous vont. Une ligne vous gêne ? Touchez le crayon")} ${CRAYON}${fr(".")}</p><ul class="mots">${enAttente.map((x, i) => { const ref = `${S[+x.ou.split(":")[0]]}, ${x.ou}`; return `<li><p class="ar" lang="ar"><b>${h(x.ligne)}</b> ${noir(suiteDe(x.suite))}</p><button type="button" class="signal" aria-pressed="false" data-id="l-${x.ou.replace(":", "-")}-${x.age}-${i}" data-mots="${h(x.ligne)}" data-ou="${attrOu(ref, x)}" aria-label="À corriger : ${attrOu(ref, x)}">${CRAYON}</button><p class="porte-m">${fr(pourquoi(x))}.</p><p class="source">${fr(`${ref}. ${AGES[x.age]}, page ${x.page}.`)}</p></li>`; }).join("\n")}</ul>${fin("relu-lignes", "J'ai vu ces lignes")}</section>`;
 // ───────── Les classes en anglais : le sens de chaque parole (outils/supports-classe/anglais.py). Une même parole n'est relue qu'une fois ; une parole coupée en plusieurs pages se relit entière. ─────────
 const sensEn = new Map(), entiers = { attestation: 2, ouverture: 2, tachahhoud: 4, salat: 4 };
 for (const nom of Object.keys(R)) {
@@ -174,6 +183,6 @@ const textes = `<section id="textes"><h2>Tous les textes, avec leurs sources</h2
 ].join("\n")}</section>`;
 
 let html = readFileSync(join(ici, "a-relire.html"), "utf8"); const met = (a, b) => { if (!html.includes(a)) throw new Error(a); html = html.replaceAll(a, () => b); };
-met("<!--SECTIONS-->", [appel, lecture, ablutionsPlus, nouveau, decisions, textes].join("\n")); met("<!--RESTE-->", String(reste.length));
+met("<!--SECTIONS-->", [appel, lecture, ablutionsPlus, nouveau, lignes, decisions, textes].join("\n")); met("<!--RESTE-->", String(reste.length));
 mkdirSync(join(sortie, "polices"), { recursive: true }); for (const f of ["UthmanicHafs-v-3.0.ttf", "UthmanTahaNaskh-Regular.otf"]) copyFileSync(join(depot, "assets/fonts", f), join(sortie, "polices", f)); writeFileSync(join(sortie, "index.html"), html);
 console.log("À RELIRE", n, "textes,", VOUS.length + PILOTE.length, "décisions,", reste.length, "groupes de mots à relire sur", groupes.size + ",", sensEn.size, "sens en anglais,", Math.round(html.length / 1024), "Ko");

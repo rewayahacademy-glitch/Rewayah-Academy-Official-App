@@ -15,6 +15,8 @@ const LIENT = new Set("بتثجحخسشصضطظعغفقلمنهيئ"), DESSOUS =
 export const LONG = 0.8;
 const ALIFS = "اٱأإآ", DENTS = new Set("بتثنيئ");
 const signe = (c: string) => /\p{M}/u.test(c) || (c >= "\u06d6" && c <= "\u06ed" && c !== "\u06de" && c !== "\u06e9");
+/** Une vraie lettre. Tout le reste ne se lie à rien : le signe de prosternation (۩), celui du quart (۞), une marque de pause, un chiffre. Un trait ne se pose qu'entre deux lettres du même mot (pilote, 24/12/2026 : au verset 84:21, il allait jusqu'au signe). */
+const lettre = (c: string) => /[\u0621-\u063a\u0641-\u064a\u0671-\u06d3]/.test(c);
 const petite = (c: string) => "\u0670\u06e5\u06e6\u06e7\u06e8".includes(c);
 
 /** Une place où allonger : après quel signe du mot, ce qu'elle coûte, et ce que gagne le mot avec un trait, deux traits, etc. */
@@ -33,8 +35,8 @@ export const preparer = () => { for (const f of ["UthmanicHafs", "Taha"] as cons
 /** Où le calligraphe allonge, le plus beau d'abord : après sîn et sâd, puis avant une dernière lettre, puis vers la fin du mot ; en dernier, juste après l'article. */
 const places = (t: string, w: number, f: Ecriture): Endroit[] => {
   const L: [string, number, number][] = []; // les lettres, leur place, et la place d'après leurs signes
-  for (let i = 0; i < t.length; i++) if (!signe(t[i])) { let j = i + 1; while (j < t.length && signe(t[j])) j++; L.push([t[i], i, j]); }
-  const nu = L.map(([c]) => (ALIFS.includes(c) ? "ا" : c)).join(""); if (L.length < 3 || /لله/.test(nu) || nu.includes(TRAIT)) return [];
+  for (let i = 0; i < t.length; i++) if (lettre(t[i])) { let j = i + 1; while (j < t.length && signe(t[j])) j++; L.push([t[i], i, j]); }
+  const nu = L.map(([c]) => (ALIFS.includes(c) ? "ا" : c)).join(""); if (L.length < 3 || /لله/.test(nu) || t.includes(TRAIT)) return [];
   const article = nu.startsWith("ال") ? 1 : /^[وفبك]ال/.test(nu) ? 2 : -1, P: Endroit[] = [];
   L.forEach(([c, i, j], k) => {
     const s = L[k + 1]; if (!s || !LIENT.has(c) || s[0] === "ء" || DESSOUS.has(s[0]) || (c === "ل" && ALIFS.includes(s[0])) || TANWIN.test(t.slice(i, j)) || [...t.slice(i, j)].some((x) => petite(x) && x !== "\u0670")) return;
