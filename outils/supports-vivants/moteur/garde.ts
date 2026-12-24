@@ -7,14 +7,14 @@ import type { Langue, Livre3 } from "./illustre";
 
 type Age = "enfants" | "adolescents" | "adultes";
 /** Pour chaque livre : ce qu'il y a dedans, ce qui attend la relecture (`relire`) ou ce que le directeur a relu (`relu`), et la clé de lecture s'il en faut une (elle s'écrit sur le fond dont elle parle). */
-export const GARDES: Record<string, { titre: string; sous: string; cle?: string } & ({ relire: (a: Age) => string; relu?: undefined } | { relu: string; relire?: undefined })> = {
-  coran: { titre: "Le Coran", sous: "Al-Fatiha et la partie 'Amma", relire: (a) => (a === "enfants" ? "la fin des lignes, et quatre versets coupés" : "la fin des lignes") },
-  lettres: { titre: "Les lettres", sous: "Seize leçons et huit révisions", relire: () => "le choix et l'ordre des lignes" },
-  voyelles: { titre: "Les voyelles", sous: "Vingt-huit leçons et quatorze révisions", relire: () => "le choix des lignes et des mots", cle: "Sur ce fond : une phrase entière du Coran. Sans fond : des mots, à lire un par un." },
-  lecture: { titre: "Lire dans le Coran", sous: "Dix leçons, cinq révisions, deux règles", relire: () => "le choix des versets et des mots", cle: "Sur ce fond : une phrase entière du Coran. Sans fond : des mots, à lire un par un." },
+export const GARDES: Record<string, { titre: string; sous: string; cle?: string } & ({ relire: () => string; relu?: undefined } | { relu: string; relire?: undefined })> = {
+  coran: { titre: "Juz 'Amma en grands mots", sous: "Al-Fatiha, puis d'An-Naba' à An-Nâs", relire: () => "la fin des lignes et des pages" },
+  lettres: { titre: "Apprendre à lire", sous: "1. Les lettres : tout l'alphabet, seize leçons, huit révisions", relire: () => "le choix et l'ordre des lignes" },
+  voyelles: { titre: "Apprendre à lire", sous: "2. Lire avec les voyelles : vingt-huit leçons, quatorze révisions", relire: () => "le choix des lignes et des mots", cle: "Sur ce fond : une phrase entière du Coran. Sans fond : des mots, à lire un par un." },
+  lecture: { titre: "Apprendre à lire", sous: "3. Lire dans le Coran : dix leçons, cinq révisions, deux règles", relire: () => "le choix des versets et des mots", cle: "Sur un fond de couleur : une phrase entière du Coran. Dans un tableau : des mots, à lire un par un." },
   ablutions: { titre: "Les ablutions", sous: "Un geste par page, dans l'ordre", relire: () => "les gestes, les phrases et les paroles" },
   priere: { titre: "La prière", sous: "Du début jusqu'au salut", relu: "le 23 décembre 2026" },
-  invocations: { titre: "Les invocations", sous: "Dix-neuf paroles de tous les jours", relu: "le 23 décembre 2026, sauf les deux paroles dites à une femme" },
+  invocations: { titre: "Les invocations quotidiennes", sous: "Dix-neuf paroles, du réveil au coucher", relu: "le 23 décembre 2026, sauf les deux paroles dites à une femme" },
 };
 
 /** Les trois livres illustrés, en anglais. */
@@ -30,5 +30,5 @@ export const pageDeGarde = (livre: string, age: Age, nomAge: string, dedans: Nod
   const G = GARDES[livre], E = langue === "en" ? EN[livre as Livre3] : null, titre = E?.titre ?? G.titre, z = el("article", "garde-i"), a = el("div", "arche-i"), m = el("div", "marque-i"); z.style.setProperty("--x", `${W / 1000}px`); z.lang = langue; z.dir = "ltr";
   a.append(dedans); m.innerHTML = marque; m.append(el("span", "", "Rewayah Academy"));
   const nom = el("p", "nom-i", titre); if (titre.length > 16) nom.classList.add("long-i"); // un nom long tient sur sa ligne, un peu plus petit
-  z.append(m, nom, el("p", "sous-i", E?.sous ?? G.sous), a, el("p", "age-i", E ? AGES_EN[age] : nomAge), ...(G.cle ? [el("p", "cle-i", G.cle.replaceAll(" :", "\u00a0:"))] : []), el("p", "relire-i", E ? `Not yet checked by a teacher: ${E.relire}.` : G.relu ? `Relu par le directeur ${G.relu}.` : `Pas encore relu par un enseignant\u00a0: ${G.relire!(age)}.`)); return z;
+  z.append(m, nom, el("p", "sous-i", (E?.sous ?? G.sous).replaceAll(" :", "\u00a0:")), a, el("p", "age-i", E ? AGES_EN[age] : nomAge), ...(G.cle ? [el("p", "cle-i", G.cle.replaceAll(" :", "\u00a0:"))] : []), el("p", "relire-i", E ? `Not yet checked by a teacher: ${E.relire}.` : G.relu ? `Relu par le directeur ${G.relu}.` : `Pas encore relu par un enseignant\u00a0: ${G.relire!()}.`)); return z;
 };

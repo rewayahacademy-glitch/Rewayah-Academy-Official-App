@@ -37,9 +37,9 @@ def programme():
 def etape_4(S, taille):
     """Les sourates courtes : ce que la seance fait apprendre ; en consolidation, les sourates de la semaine ; a la derniere, les dix-sept."""
     pages, L, semaine = {}, [], []
-    for n, p in enumerate(lire(f"livres/grands-mots-{taille}.json")["donnees"], 1):
-        for s, v in re.findall(r"[;¦](\d+):(\d+):\d+:", p):
-            pages.setdefault((int(s), int(v)), n)
+    for n, (s, _, lignes) in enumerate(lire(f"livres/grands-mots-{taille}.json")["donnees"], 1):
+        for v in (v for l in lignes for v in l[::3]):
+            pages.setdefault((s, v), n)
     U, debuts = {u["code"]: u for u in lire("lecture.json")["unites"]}, lire(f"livres/lecture-{taille}.json")["debuts"]
     du_coran = lambda s, a=1: {"livre": "grands-mots", "sourate": s, **({"verset": a} if a > 1 else {}), "page": pages[s, a]}
     for seance, sorte, _, nommees, plage in S:

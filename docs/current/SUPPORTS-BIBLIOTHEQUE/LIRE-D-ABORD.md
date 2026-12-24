@@ -1,11 +1,9 @@
 # Les supports de l'académie : par où commencer
 
-Tenu par la session des supports. Mis à jour le 23/12/2026. Ce dossier remplace le plan du 18/12 (branche `claude/keen-thompson-xqu4kj`, PR 1027) : ce qui n'était que là est
-repris ici, au §5.
+Tenu par la session des supports. Mis à jour le 24/12/2026. Ce dossier remplace le plan du 18/12 (branche `claude/keen-thompson-xqu4kj`, PR 1027) : ce qui n'était que là est repris ici, au §5.
 
-**Tout ce qui est décidé, par le directeur et par le pilote, est dans `DECISIONS-2026-12-23.md`.** À lire avant toute question.
-
-**Règle la plus récente (directeur, 23/12/2026, 21 h 56 UTC) : toutes les lignes vont d'un bord à l'autre, le Coran compris**, comme dans un Moushaf imprimé (`DECISIONS-2026-12-23.md`, partie 4). Elle remplace « chaque verset commence sa ligne » et toute page dont les lignes n'ont pas la même longueur.
+**Tout ce qui est décidé, par le directeur et par le pilote, est dans `DECISIONS-2026-12-23.md`.** À lire avant toute question. Les deux règles les plus récentes : toutes les lignes vont d'un bord à l'autre, le Coran compris (partie 4) ; la forme des pages est
+choisie, les bandes et le tableau (partie 6).
 
 ## 1. Le cap du directeur (23/12/2026, mot pour mot)
 
@@ -19,21 +17,21 @@ Le même message confie le suivi et les décisions de toutes les sessions au pil
 
 ## 2. L'ordre (pilote, 23/12)
 
-| | Support de classe : des pages normales, sans jeu, sans personnage, sans son | Où on en est |
+| | Support de classe : des pages normales, sans jeu, sans personnage, sans son | Où on en est, le 24/12 |
 |---|---|---|
-| a | **Le Coran aux grands mots** : Al-Fatiha et le juz 'Amma | Les trois livres sont composés, contrôlés, et photographiés dans la vraie salle (copie à part). Le 23/12 au soir, leurs fins de ligne ont été refaites : plus aucune ne finit sur un « ne … pas » ni devant un « sauf », et Al-Fatiha est composée à la main. La taille est à choisir |
-| b | **Le livre des lettres**, étape 1 du programme | **Complet** : seize leçons et huit révisions, 400 lignes, dans l'ordre du programme ; 107, 78 et 54 pages selon la taille. Contrôlé par programme, relu par un second agent. **Un enseignant doit le relire** |
-| c | **Les ablutions et la prière illustrées**, fin de la prière comprise | **Dessinées** : 14 pages et 27 pages, un geste, un dessin, une parole ; garçon et fille, homme et femme, aux ablutions comme à la prière. Les gestes suivent le livret du cheikh Ibn Baz, point par point. Relues par un second agent : 36 remarques, corrigées. **La prière est relue par le directeur (23/12)** ; les ablutions, pas encore |
-| b2 | **Le livre des voyelles**, étape 2 du programme, jusqu'à la chadda (pilote, 23/12, 15 h 32) | **Complet** : vingt-huit leçons et quatorze révisions, 650 lignes ; 173, 129 et 87 pages selon la taille. Les 490 mots sont pris dans le Mushaf de l'application, sans changer un signe. 35 versets entiers et 30 phrases, sur fond violet ; le reste, ce sont des mots, écartés (règle du §3, point 7). Contrôlé par programme. Relu par un second agent : 39 remarques, 88 lignes changées, dont neuf versets coupés au mauvais endroit. Essayé dans la vraie salle (copie à part). **Un enseignant doit le relire** |
-| b3 | **« Lire dans le Coran »**, étape 3 du programme, la fin du livre de lecture (pilote, 23/12, 17 h 01) | **Complet** : dix leçons et cinq révisions, 225 lignes ; 109, 68 et 45 pages selon la taille, avec les deux règles de la ligne suivante. 123 versets entiers et 48 phrases, qui finissent avec leur verset ; **aucun groupe de mots pris dans un verset**. Un long verset va à la ligne là où le sens le permet. Contrôlé par programme. Relu par un second agent : 35 remarques, 65 lignes changées ou déplacées, dont trois fins de rangée où l'enfant aurait dit autre chose que le verset ; puis par un troisième, pour les lignes neuves et les 284 fins de rangée : 19 remarques, dont deux graves, toutes suivies, 9 lignes remplacées. Essayé dans la vraie salle (copie à part). Ensuite, la classe lit dans le Coran aux grands mots (séances 16 à 24). **Un enseignant doit le relire** |
-| b4 | **Deux règles**, que l'étape 4 nomme (pilote, 23/12, 19 h 51) | **Écrites**, à la fin de « Lire dans le Coran » : les allongements longs, le jour d'Al-Kâfiroûn ; le noun sans voyelle et le tanwin, le jour d'Al-Fîl. 26 lignes : les signes, puis des versets. L'endroit où la règle s'entend est coloré derrière les lettres ; rien n'est ajouté à l'écriture du Coran. Relues par un agent : 24 remarques, suivies. Essayées dans la vraie salle (copie à part). **Un enseignant doit les relire** |
-| d | **Les invocations de tous les jours** | **Dessinées** : 19 pages, une parole chacune, avec un dessin qui dit quand. **Relues par le directeur (23/12)**, ses corrections dedans ; seules les deux paroles dites à une femme, ajoutées ensuite, attendent (`INVOCATIONS-QUOTIDIENNES.md`) |
-| e | **L'adhân, l'iqâma, la prosternation de récitation** (directeur, 23/12) | **Écrits**, avec leurs sources et leurs dessins (`APPEL-ET-PROSTERNATION.md`). Dans aucun livre avant la relecture du directeur ; ils iront ensuite à la fin de « La prière » |
+| 1 | **Juz 'Amma en grands mots** : Al-Fatiha et le dernier juz | Fait : 140, 114 et 76 pages selon la taille. Chaque mot relu par programme contre le Mushaf de l'application. Les fins de ligne et quatre pages qui finissent dans un verset sont **à relire par un enseignant** |
+| 2 | **Apprendre à lire**, un seul livre, quatre parties | |
+| | 1. Les lettres, avec tout l'alphabet en première page | Fait : 407 lignes. Contrôlé par programme, relu par un second agent. **À relire par un enseignant** |
+| | 2. Lire avec les voyelles, jusqu'à la chadda | Fait : 650 lignes. **Fermé** : 160 groupes de mots attendent la relecture du directeur |
+| | 3. Lire dans le Coran, et deux règles à la fin | Fait : 251 lignes, presque toutes de vrais versets. Relu par trois agents. **À relire par un enseignant** |
+| | 4. Les sourates courtes, leçon par leçon | À écrire, après le lot de la Bibliothèque |
+| 3 | **Les ablutions** : un geste, un dessin, une parole | Fait : 14 pages, garçon et fille, homme et femme. Comparées à leurs sources. **À relire par le directeur** |
+| 4 | **La prière** | Fait : 27 pages. Relue par le directeur (23/12) |
+| 5 | **Les invocations quotidiennes** | Fait : 19 pages. Relues par le directeur (23/12), sauf les deux paroles dites à une femme |
+| | L'adhân, l'iqâma, la prosternation de récitation | Écrits, avec leurs sources et leurs dessins (`APPEL-ET-PROSTERNATION.md`). Dans aucun livre avant la relecture du directeur ; ils iront à la fin de « La prière » |
 
-Tout se feuillette sur la page privée, « Les pages pour la classe » (https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi). **Rien n'est dans l'application**, et aucun enfant n'a essayé.
-**Chaque livre a une page de garde** qui dit en une phrase ce qu'aucun enseignant n'a encore relu (pilote, 23/12).
-**Les phrases des pages illustrées sont en français et en anglais** (pilote, 23/12) : l'anglais est écrit directement en anglais, jamais traduit, et relu par un second agent ; le sens de chaque parole attend la relecture du directeur.
-Le poular attend.
+Tout se feuillette sur la page privée, « Les pages pour la classe » (https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi). **La mise dans l'application** est sur la branche `claude/supports-bibliotheque`, pas en ligne (`DANS-L-APPLICATION.md`). **Aucun enfant n'a essayé.**
+Les phrases des pages illustrées existent en français et en anglais ; seul le français s'ouvre. Le poular attend.
 
 **Ensuite seulement**, côté élève : « Réviser » et « Rattraper ce cours », à l'endroit exact où la classe s'est arrêtée, avec les jeux poussés à fond, des objectifs clairs et la voix du
 lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ici là.** Rien n'entre dans l'application sans l'accord du pilote.
@@ -44,17 +42,14 @@ lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ic
    donc un dessin, mis à l'échelle de l'écran ; elle ne se recompose jamais.
 2. **L'âge change la taille des caractères et le nombre de lignes, jamais le contenu.** Chaque livre retient sa page exacte, classe par classe : l'application sait déjà le faire (`DANS-L-APPLICATION.md`). En
    changeant de taille, on garde l'endroit : le verset, la ligne de la leçon, la page illustrée. **Dans les trois livres de lecture, l'endroit se dit « leçon 3, ligne 5 »**, jamais « page 9 » : la page change avec la taille, pas la ligne.
-   **Un écart avec le cahier des charges** (`CONTENUS-ATTENDUS.md`, partie 2) : il voulait un seul livre, des pages numérotées à la suite, et des lignes comptées page par page. Ici, chaque étape est un livre à part, dont les pages
-   repartent de 1, et les lignes se comptent par leçon : avec trois tailles, c'est la seule façon que « ligne 5 » soit la même pour tous. **Accord du pilote le 23/12** : « d'accord, c'est la bonne raison ».
-   **Depuis 22 h 21 UTC, un seul livre** : « Apprendre à lire », en quatre parties, pages numérotées à la suite dans chaque taille ; la ligne, elle, se nomme toujours « leçon 3, ligne 5 », dans sa partie (`DECISIONS-2026-12-23.md`, partie 5).
-3. **Elle s'ouvre et se tourne comme le Coran de l'application** : même papier, même cadre, même cartouche, mêmes numéros de versets.
-4. **Une page finit avec un verset.** Un verset plus long qu'une page se coupe seulement à un signe de pause du mushaf ; sans signe, il reste entier, et la page porte quelques lignes de plus. Quatre coupures en tout, chez les
-   enfants seulement ; relues le 23/12 (`outils/supports-classe/LISEZ-MOI.md`), à confirmer par un enseignant. En haut de chaque page : la sourate et ses versets. **Une ligne non plus ne finit pas n'importe où** : ce n'est pas un arrêt, mais un élève
-   y reprend son souffle ; jamais sur un « ne … pas », jamais devant un « sauf » (`outils/supports-classe/LISEZ-MOI.md`).
+   Avec trois tailles, c'est la seule façon que « ligne 5 » soit la même pour tous (accord du pilote, 23/12). Les pages d'« Apprendre à lire », elles, se comptent du début à la fin du livre, dans chaque taille.
+3. **Toutes les lignes vont d'un bord à l'autre**, comme dans un Moushaf imprimé, sans déformer un mot. Un mot seul sur sa ligne n'est pas étiré : il se pose au milieu.
+4. **Une page finit avec un verset**, ou à un signe de pause du Mushaf : quatre pages en tout finissent dans un verset, à confirmer par un enseignant. En haut de chaque page : la sourate et ses versets. **Une ligne non plus ne finit pas n'importe où** : ce n'est
+   pas un arrêt, mais un élève y reprend son souffle ; jamais sur un « ne … pas », jamais devant un « sauf » (`outils/supports-classe/LISEZ-MOI.md`).
 5. Le texte du Coran n'est jamais retapé. Les lettres seules et les syllabes ont des points ronds (directeur, 22/12) ; dans le Coran, et dans un mot du Coran, ils gardent la forme du mushaf.
 6. **Une page illustrée : un geste, un dessin, une parole.** Des silhouettes sans yeux ni expression ; aucune parole dans le dessin ; la femme prie comme l'homme (cheikh Ibn Baz, `REFERENCES-LECONS-VIVANTES.md`) ; le
    vêtement d'un homme s'arrête au milieu du tibia ; en bleu, là où l'eau doit passer. Ce qu'on dit en changeant de position est écrit au-dessus du dessin, avec « en levant les mains » ou « sans lever les mains ».
-7. **Un morceau de verset ne dit jamais autre chose que le Coran** (pilote, 23/12, 17 h 01). C'est un verset entier, ou une phrase coupée à un signe d'arrêt du Mushaf ; sinon ce sont des « mots », écartés, sans fond, jamais présentés comme une phrase.
+7. **Un morceau de verset ne dit jamais autre chose que le Coran** (pilote, 23/12, 17 h 01). C'est un verset entier, ou une phrase coupée à un signe d'arrêt du Mushaf ; sinon ce sont des « mots », rangés dans un tableau, jamais présentés comme une phrase.
    Un « ne … pas », un « sauf » ou un « si » n'est jamais séparé de ce qu'il porte. Un programme le contrôle, et note où chaque morceau commence et finit ; tous les groupes de mots vont sur la page « À relire par le directeur ». La règle
    entière : `outils/supports-classe/LISEZ-MOI.md`. **Elle vaut dès l'écriture : l'étape 3 a été écrite avec elle**, et n'a que des versets et des phrases entières.
    Elle y a gagné un point : un verset entier peut attendre celui d'avant (« sauf… », « ceux qui… ») ; il n'est alors là que derrière lui, ou relu à la main.
@@ -70,25 +65,23 @@ pages de chaque groupe :
 | 4 | Le tachahhoud | 16 à 19 | |
 | 5 | La prière sur le Prophète ﷺ | 21 à 24 | |
 
-## 4. Les trois tailles proposées
+## 4. Les trois tailles
 
-| Âge | Lignes par page | Sur un téléphone (390) | Sur un ordinateur (1280) | Une petite lettre, sur le téléphone | Pages en tout |
-|---|---|---|---|---|---|
-| Aujourd'hui | 15 | 18 points | 23 points | 0,6 mm | 24 |
-| Adultes | 8 | 32 (presque 2 fois plus) | 43 | 1,1 mm | 94 |
-| 14 à 17 ans | 6 | 41 (plus de 2 fois) | 58 | 1,4 mm | 174 |
-| 6 à 13 ans | 4 | 54 (3 fois) | 85 | 1,8 mm | 345 |
+| Âge | Lignes par page du Coran | Dans la salle, sur un téléphone de 390 points | Une petite lettre, sur ce téléphone |
+|---|---|---|---|
+| Le Mushaf de l'application | 15 | 18 points | 0,6 mm |
+| Adultes | jusqu'à 10 | 32 points (presque 2 fois plus) | 1,1 mm |
+| 14 à 17 ans | jusqu'à 9 | 39 points (plus de 2 fois) | 1,3 mm |
+| 6 à 13 ans | jusqu'à 7 | 48 points (plus de 2 fois et demie) | 1,6 mm |
 
-Tailles relevées dans la vraie salle (copie d'essai), côté élève. Une petite lettre : le corps d'un « sin » ou d'un « mim » au milieu d'un mot, un cinquième de la taille, sur un téléphone de 65 mm de large. Huit pages d'enfant ont cinq à sept lignes, et des mots un peu plus petits ; une page d'adulte aussi, Al-Fatiha entière. Sur l'ordinateur de l'enseignant, la page partage l'écran avec la classe : 29, 37 et 48 points, au lieu de 16 aujourd'hui.
+Dans la salle, la page prend 357 points de large sur un écran de 390 ; chez l'élève, hors de la salle, un peu plus. La taille du Mushaf a été relevée dans la vraie salle. Une petite lettre : le corps d'un « sin » ou d'un « mim » au milieu d'un mot, un cinquième de la taille, sur un téléphone de
+65 mm de large.
 
-**Pourquoi celles-là.** Des chercheurs de la lecture ont mesuré qu'on lit sans effort à partir d'une petite lettre d'environ 1,4 mm à 40 cm, soit 1,1 mm à la distance d'un téléphone, et que
-les plus jeunes ont besoin de plus grand (`REFERENCES-LECONS-VIVANTES.md`). La page d'aujourd'hui est à la moitié ; les adultes arrivent au seuil, les
-adolescents le passent, les enfants sont bien au-dessus. **Limite** : ces études portent sur l'alphabet latin ; le report à l'arabe est de moi. Le vrai test reste un enfant devant son téléphone.
+**Pourquoi celles-là.** Des chercheurs de la lecture ont mesuré qu'on lit sans effort à partir d'une petite lettre d'environ 1,4 mm à 40 cm, soit 1,1 mm à la distance d'un téléphone, et que les plus jeunes ont besoin de plus grand
+(`REFERENCES-LECONS-VIVANTES.md`). Le Mushaf de quinze lignes est à la moitié ; les adultes arrivent au seuil, les adolescents et les enfants le passent. **Limite** : ces études portent sur l'alphabet latin ; le report à l'arabe est de moi. Le
+vrai test reste un enfant devant son téléphone.
 
-**Pour les enfants et les adolescents, chaque verset commence sa ligne.** Chez les adolescents, six versets sur dix tiennent sur une seule ligne (351 sur 571). Pour les adultes, le texte se suit, comme dans le mushaf.
-
-Images : `images/tailles-telephone.webp`, `images/tailles-ordinateur.webp`. À feuilleter pour de vrai, à la bonne taille : la page privée, « Les pages pour la classe »
-(https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi). Fabrication et contrôles : `outils/supports-classe/LISEZ-MOI.md`.
+Fabrication et contrôles : `outils/supports-classe/LISEZ-MOI.md`.
 
 ## 5. Ce qui n'était que dans le plan du 18/12, et qu'on garde
 

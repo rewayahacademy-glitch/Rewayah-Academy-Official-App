@@ -81,7 +81,12 @@ export const tete = (titre: string, droite: string[], arabe?: string) => {
   const l = arabe ? largeur(arabe, 50, ARABE) : 0; return rect(0, 0, LARGE, 160, c.fort) + t(titre, G, 100, 52, c.surFort, { a: "start", f: TITRE, g: 700 }) + (arabe ? t(arabe, DR - l, 76, 50, c.douxFort, { f: ARABE, a: "end" }) + t(droite[0], DR, 128, 27, c.douxFort, { a: "end" }) : droite.length > 1 ? t(droite[0], DR, 78, 30, c.surFort, { a: "end", g: 700 }) + t(droite[1], DR, 120, 25, c.douxFort, { a: "end" }) : t(droite[0], DR, 98, 28, c.douxFort, { a: "end" }));
 };
 /** Le même, sur les pages qui suivent. */
-export const teteFine = (gauche: string, droite: string, arabe = false) => rect(0, 0, LARGE, 84, c.fort) + (arabe ? t(droite, DR, 58, 34, c.douxFort, { f: ARABE, a: "start" }) + t(gauche, G, 58, 34, c.douxFort, { f: ARABE, a: "end" }) : t(gauche, G, 53, 32, c.surFort, { a: "start", f: TITRE, g: 700 }) + t(droite, DR, 52, 25, c.douxFort, { a: "end" }));
+export const teteFine = (gauche: string, droite: string) => rect(0, 0, LARGE, 84, c.fort) + t(gauche, G, 53, 32, c.surFort, { a: "start", f: TITRE, g: 700 }) + t(droite, DR, 52, 25, c.douxFort, { a: "end" });
+/** « Sourate An-Naba', 1 - 5 », en arabe, depuis le bord droit. Le petit trait se dessine : la police du Moushaf n'en a pas, et l'application n'irait pas en chercher un ailleurs. */
+export const versetsDe = (nom: string, v1: number, v2: number, x: number, y: number, taille: number, coul: string) => {
+  const d = `${nom} ${enArabe(v1)}`, m = y - taille * 0.2, a = x - largeur(d, taille, ARABE) - taille * 0.24, b = a - taille * 0.3, o: Options = { f: ARABE, a: "start" };
+  return t(d, x, y, taille, coul, o) + (v1 === v2 ? "" : trait(a, m, b, m, coul, r2(taille * 0.07)) + t(enArabe(v2), b - taille * 0.24, y, taille, coul, o));
+};
 
 // ───────── Des lettres et des syllabes, une par une ─────────
 const encre = (x: string) => { toile.font = `400 200px ${ARABE}`; toile.direction = "rtl"; toile.textAlign = "center"; const m = toile.measureText(x); return { g: m.actualBoundingBoxLeft / 200, d: m.actualBoundingBoxRight / 200, h: m.actualBoundingBoxAscent / 200, b: m.actualBoundingBoxDescent / 200 }; };

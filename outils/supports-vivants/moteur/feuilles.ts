@@ -8,7 +8,7 @@
  * Ici, on dessine. Où finissent les lignes et les pages se décide avant, une fois pour toutes (`composer.ts`), et se relit (outils/supports-classe). Aucun texte n'est écrit ici : ceux du Coran viennent du
  * Moushaf de l'application, les autres des livres.
  */
-import { BAS, BD, BG, boite, c, cadre, coins, DR, enArabe, fenetre, G, haute, large, largeur, LARGE, lettre, lignesDe, Marque, milieu, numero, ornement, parole, phrase, pied, pleine, posee, rect, reperes, rond, rosace, t, taillePour, TITRE, ARABE, tete, teteFine, trait } from "./dessin";
+import { BAS, BD, BG, boite, c, cadre, coins, DR, fenetre, G, haute, large, largeur, LARGE, lettre, lignesDe, Marque, milieu, numero, ornement, parole, phrase, pied, pleine, posee, rect, reperes, rond, rosace, t, taillePour, TITRE, ARABE, tete, teteFine, trait, versetsDe } from "./dessin";
 import { allonger, mesurer, Place } from "./ligne";
 import type { Age, Classe, Lecture, Sourate, Unite } from "./classe";
 import { dessin, Langue, Livre3, livreEn, NOMS } from "./illustre";
@@ -28,11 +28,11 @@ const fondsVersets = (P: (Place & Marque)[], y: number, h: number, em: number, r
   let x = BD, s = ""; P.forEach((p, k) => { const q = P[k + 1]; if (q && q.v === p.v) return; const fin = q ? G + ((p.x - p.large + q.x) / 2) * em : BG, a = x === BD ? r : 0, b = q ? 0 : r; s += coins(fin, y, x - fin, h, [b, a, a, b], p.v! % 2 ? c.bande : c.autre); x = fin; }); return s;
 };
 export const pageCoran = (S: Sourate, L: number[][], { em, debut, n, traits = 4 }: { em: number; debut: boolean; n: number; traits?: number }) => {
-  const nom = `سُورَةُ ${S.titre}`, v1 = L[0][0], v2 = L[L.length - 1].at(-3)!, droite = `${nom} ${v1 === v2 ? enArabe(v1) : `${enArabe(v1)} - ${enArabe(v2)}`}`, gauche = S.s === 1 ? "الجزء ١" : "الجزء ٣٠", y0 = debut ? (S.basmala ? HAUTS.basmala : HAUTS.nom) : HAUTS.suite, pas = Math.min(PAS[1] * em, (BAS + blanc - y0) / L.length), h = pas - blanc;
+  const nom = `سُورَةُ ${S.titre}`, v1 = L[0][0], v2 = L[L.length - 1].at(-3)!, haut = (h: number, y: number) => rect(0, 0, LARGE, h, c.fort) + versetsDe(nom, v1, v2, DR, y, 34, c.douxFort) + t(S.s === 1 ? "الجزء ١" : "الجزء ٣٠", G, y, 34, c.douxFort, { f: ARABE, a: "end" }), y0 = debut ? (S.basmala ? HAUTS.basmala : HAUTS.nom) : HAUTS.suite, pas = Math.min(PAS[1] * em, (BAS + blanc - y0) / L.length), h = pas - blanc;
   let s = ""; if (debut) {
-    s += rect(0, 0, LARGE, 190, c.fort) + t(droite, DR, 60, 34, c.douxFort, { f: ARABE, a: "start" }) + t(gauche, G, 60, 34, c.douxFort, { f: ARABE, a: "end" }) + t(nom, 500, 146, 84, c.surFort, { f: ARABE }) + ornement(G + 28, 124, 70, c.douxFort) + ornement(DR - 28, 124, 70, c.douxFort);
+    s += haut(190, 60) + t(nom, 500, 146, 84, c.surFort, { f: ARABE }) + ornement(G + 28, 124, 70, c.douxFort) + ornement(DR - 28, 124, 70, c.douxFort);
     if (S.basmala) s += parole(S.basmala, G, DR, 328, 114, 6);
-  } else s += teteFine(gauche, droite, true);
+  } else s += haut(84, 58);
   L.forEach((l, i) => { const y = y0 + i * pas, P = pleine(morceaux(S, l), G, DR, em, traits); s += fondsVersets(P, y, h, em, 30) + posee(P, G, y + h / 2 + 0.21 * em, em); });
   return s + pied(n, n === 1 ? "fr" : undefined);
 };
@@ -127,7 +127,7 @@ const pageTable = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste
   s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" }); return s + pied(o.n);
 };
 
-/** Une page de « Lire dans le Coran ». Une syllabe est dans une case ; un mot du Coran a sa bande à lui ; un verset entier est d'un trait, sur une seule bande. */
+/** Une page de « Lire dans le Coran ». Une syllabe est dans une case ; un mot du Coran a sa bande à lui ; un verset entier est d'un trait, versetsDe, sur une seule bande. */
 const pageBandes = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste) => {
   const R = rangs(livre, age, u, a, b, o.rangees, o.tailles), P = placePour(livre, u, a), H = etirer(R, P.bas - P.y, P.e), h = (r: Rang) => H.get(r)!, m = MESURES[livre][age], nom = u.regle && u.code[0] === "N" ? "Règle" : nomUnite(u), lignes = a === b ? `ligne ${a}` : `lignes ${a} à ${b}`, ou = u.passages ? o.versets! : NOM[livre], B = 874, N = 916;
   let s = a > 1 ? teteFine(u.court ?? nom, `${ou} · ${lignes}`) : tete(nom, u.regle ? [`${u.titre} · ${lignes}`] : [u.titre!, `${ou} · ${lignes}`], u.regle), y = P.y;

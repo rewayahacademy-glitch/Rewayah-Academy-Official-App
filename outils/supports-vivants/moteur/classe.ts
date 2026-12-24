@@ -111,7 +111,8 @@ const tourner = (hote: HTMLElement, livre: Livre, apres: () => void) => {
 };
 const bouton = (classe: string, i: Parameters<typeof icone>[0] | null, t: string, a: () => void, avant = true) => { const b = el("button", classe); b.type = "button"; const s = el("span", "", t); if (i) b.innerHTML = icone(i); if (avant) b.append(s); else b.prepend(s); b.addEventListener("click", a); return b; };
 
-const LIVRES: [string, string][] = [["coran", "Le Coran"], ["lettres", "Les lettres"], ["voyelles", "Les voyelles"], ["lecture", "Lire dans le Coran"], ["ablutions", "Les ablutions"], ["priere", "La prière"], ["invocations", "Les invocations"]];
+/** Les noms approuvés par le directeur (23/12/2026, 23 h 19). « Apprendre à lire » est un seul livre ; ici, on ouvre chacune de ses parties. */
+const LIVRES: [string, string][] = [["coran", "Juz 'Amma en grands mots"], ["lettres", "1. Les lettres"], ["voyelles", "2. Les voyelles"], ["lecture", "3. Lire dans le Coran"], ["ablutions", "Les ablutions"], ["priere", "La prière"], ["invocations", "Les invocations quotidiennes"]];
 /** Ce qu'on ajoute quand les phrases sont en anglais. */
 const EN_ANGLAIS = " Les phrases sont écrites en anglais, pas traduites du français. La parole et sa lecture ne changent pas.";
 const DIT: Record<Livre3, string> = {
@@ -141,7 +142,7 @@ export const poserClasse = (el_: HTMLElement, C: Classe, coran: Sourate[]) => {
   };
 
   // ───────── Les photos de la vraie salle ─────────
-  const photo = (f: string, l: number, h: number, t: string) => { const z = el("figure", l > h ? "ordi" : "tel"), b = el("button"), i = el("img"), alt = `${t}. ${L.genre === "coran" ? "Le Coran, sourate An-Naba'" : LIVRES.find(([g]) => g === L.genre)![1]}.`; b.type = "button"; b.setAttribute("aria-label", `Agrandir : ${alt}`); i.src = `classe/${f}.webp`; i.width = l; i.height = h; i.alt = alt; i.loading = "lazy"; b.append(i); b.addEventListener("click", () => ouvrir(i.src, alt)); z.append(b, el("figcaption", "", t)); return z; };
+  const photo = (f: string, l: number, h: number, t: string) => { const z = el("figure", l > h ? "ordi" : "tel"), b = el("button"), i = el("img"), alt = `${t}. ${LIVRES.find(([g]) => g === L.genre)![1]}${L.genre === "coran" ? ", sourate An-Naba'" : ""}.`; b.type = "button"; b.setAttribute("aria-label", `Agrandir : ${alt}`); i.src = `classe/${f}.webp`; i.width = l; i.height = h; i.alt = alt; i.loading = "lazy"; b.append(i); b.addEventListener("click", () => ouvrir(i.src, alt)); z.append(b, el("figcaption", "", t)); return z; };
   let montre = "";
   /** Toutes les pages d'un livre illustré, en petit : on en touche une, elle s'ouvre. */
   const toutes = () => {
@@ -154,8 +155,8 @@ export const poserClasse = (el_: HTMLElement, C: Classe, coran: Sourate[]) => {
     const [, , fois] = AGES.find((a) => a[0] === L.age)!; dit.textContent = L.illustre ? DIT[L.illustre] + (L.langue === "en" ? EN_ANGLAIS : "") : L.genre === "coran" ? `Les versets se suivent, comme dans le Moushaf, et chaque ligne va d'un bord à l'autre. La couleur change avec le verset. Les mots sont ${fois} plus grands que dans le Coran d'aujourd'hui.` : L.genre === "voyelles" ? `Vingt-huit leçons et quatorze révisions, de la première voyelle à la lettre doublée. Chaque mot est pris dans le Coran de l'application, sans changer un signe.` : L.genre === "lecture" ? `Dix leçons et cinq révisions, puis l'élève passe au Coran aux grands mots. Une bande, c'est un verset entier ; des mots séparés ont chacun la leur ; une syllabe est dans une case. À la fin du livre, deux règles à ouvrir le jour d'Al-Kâfiroûn et le jour d'Al-Fîl : l'endroit où la règle s'entend est surligné.` : `Les vingt-huit lettres ensemble, puis seize leçons et huit révisions, dans l'ordre du programme. Les mêmes lignes pour tous les âges, avec le même numéro : « ligne 3 » est la même pour toute la classe.`;
     const cle = `${L.genre}-${L.age}`, montree = L.illustre ? `${cle}-${L.femme}-${L.lecture[L.age]}-${L.langue}` : cle; if (montree !== montre) {
       montre = montree; photos.textContent = ""; tout.textContent = ""; tout.hidden = !L.illustre;
-      if (L.illustre) { toutes(); if (L.langue === "fr") photos.append(photo(`${L.genre}-tel`, 390, 844, "Le téléphone de l'élève"), photo(`${L.genre}-tel-prof`, 390, 844, "Le téléphone de l'enseignant"), photo(`${L.genre}-prof`, 1280, 800, "L'ordinateur de l'enseignant")); }
-      else photos.append(photo(`${cle}-tel`, 390, 844, "Le téléphone de l'élève"), L.genre === "coran" ? photo("aujourdhui-tel", 390, 844, "La page d'aujourd'hui, pour comparer") : photo(`${cle}-tel-prof`, 390, 844, "Le téléphone de l'enseignant"), photo(`${cle}-ordi`, 1280, 800, "L'ordinateur de l'élève"), photo(`${cle}-prof`, 1280, 800, "L'ordinateur de l'enseignant"));
+      // Pas de photo du livre des voyelles : il est fermé dans l'application, tant que ses mots ne sont pas relus. Ni de l'anglais.
+      const f = L.illustre ?? cle; if (L.illustre) toutes(); if (L.genre !== "voyelles" && L.langue === "fr") photos.append(photo(`${f}-tel`, 390, 844, "Le téléphone de l'élève"), ...(L.genre === "coran" ? [photo("aujourdhui-tel", 390, 844, "La page du Mushaf entier, pour comparer")] : []), photo(`${f}-prof`, 1280, 800, "L'ordinateur de l'enseignant"));
     }
     tout.querySelectorAll("button").forEach((b, k) => (k - 1 === L.i ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
     retenir("classe", { genre: L.genre, age: L.age, i: L.i, femme: L.femme, langue: L.langue });

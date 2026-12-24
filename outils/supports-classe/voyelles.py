@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Lire avec les voyelles : l'etape 2 du programme, seance par seance (28 lecons, 14 revisions). Des pages normales, a partager en classe.
 
-Les lignes sont dans `voyelles.json`, qui fait foi ; on les corrige la, a la main. Une fois le livre en service, une ligne ne change plus jamais de numero.
+Les lignes sont dans `voyelles.json`, qui fait foi ; on les corrige la, a la main. Ou finissent les pages : moteur/composer.ts. Une fois le livre en service, une ligne ne change plus jamais de numero.
 
     python3 voyelles.py controler voyelles.json points.json        relit les regles ci-dessous, sans rien savoir de la facon dont le livre a ete ecrit
-    python3 voyelles.py livres voyelles.json livres                ecrit les pages des trois tailles
 
 « =mot » : un mot copie du Mushaf de l'application, au signe pres. Le reste : nos syllabes (une lettre et sa voyelle, une syllabe fermee, un mot coupe en morceaux).
 L'ordre est celui de docs/current/pedagogie/PROGRAMME-SEANCE-PAR-SEANCE.md. Rien n'est copie d'un livre. Les regles :
@@ -19,7 +18,7 @@ Ce qu'aucun programme ne voit : le sens d'un verset coupe. « Bikulli chay' », 
 import json, sys, unicodedata
 from collections import Counter
 
-from lettres import GENANTES, livres
+from lettres import GENANTES
 from versets import Versets
 
 A, I, U, S, C = "\u064e", "\u0650", "\u064f", "\u06e1", "\u0651"  # fatha, kasra, damma, soukoun, chadda
@@ -219,6 +218,4 @@ def controler(fichier, points):
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "controler":
-        sys.exit(0 if controler(*sys.argv[2:4]) else 1)
-    livres(sys.argv[2], sys.argv[3], "voyelles", "Lire avec les voyelles")
+    sys.exit(0 if controler(*sys.argv[2:4]) else 1)

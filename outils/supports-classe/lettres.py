@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Le livre des lettres : l'etape 1 du programme, seance par seance (16 lecons, 8 revisions). Des pages normales, a partager en classe.
 
-Ce programme a PROPOSE les lignes ; elles sont ecrites dans `lettres.json`, qui fait foi. Une fois le livre en service, une ligne ne change plus jamais de
+Ce programme a PROPOSE les lignes ; elles sont ecrites dans `lettres.json`, qui fait foi. Ou finissent les pages : moteur/composer.ts. Une fois le livre en service, une ligne ne change plus jamais de
 numero : on ne relance donc pas la composition, seulement le controle.
 
     python3 lettres.py controler lettres.json [mots23.json]                     relit les regles ci-dessous
-    python3 lettres.py livres lettres.json livres                               ecrit les pages des trois tailles
     python3 lettres.py composer lettres.json mots23.json                        (premiere fois seulement) propose les lignes
 
 L'ordre est celui de docs/current/pedagogie/PROGRAMME-SEANCE-PAR-SEANCE.md. Rien n'est copie d'un livre. Les regles, dans une lecon de lettres :
@@ -279,34 +278,8 @@ def controler(fichier, liste=None):
     return not F
 
 
-TAILLES = {"enfants": ("6 à 13 ans", 4), "adolescents": ("14 à 17 ans", 6), "adultes": ("adultes", 8)}
-
-
-def livres(fichier, dossier, nom="lettres", titre="Les lettres"):
-    """Les pages des trois tailles : [seance, premiere ligne, derniere ligne]. La premiere page d'une seance porte aussi son titre, qui prend une ligne."""
-    U = json.load(open(fichier, encoding="utf8"))["unites"]
-    for age, (dit, n) in TAILLES.items():
-        P, debuts = [], {}
-        for u in U:
-            debuts[u["seance"]] = len(P) + 1
-            # Une page de colonnes (« au debut, au milieu, a la fin ») ne porte pas de mots : on tourne la page entre les deux, en gardant des pages pleines.
-            i, total, fin = 1, len(u["lignes"]), (u.get("colonnes") or [1, 0])[1]
-            for de, a in ((1, fin), (fin + 1, total)):
-                reste = a - de + 1
-                while reste > 0:
-                    place = n - (1 if i == 1 else 0); pages = -(-(reste - place) // n) + 1 if reste > place else 1
-                    k = place if i == 1 or pages == 1 else -(-reste // pages); k = min(k, reste)
-                    P.append([u["seance"], i, i + k - 1]); i += k; reste -= k
-            assert i == total + 1
-        json.dump(dict(livre=f"{nom}-{age}", titre=f"{titre}, {dit}", lignes=n, debuts=debuts, pages=[1, len(P)], donnees=P),
-                  open(f"{dossier}/{nom}-{age}.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
-        print(age, len(P), "pages")
-
-
 if __name__ == "__main__":
     if sys.argv[1] == "composer":
         composer(sys.argv[2], sys.argv[3])
     elif sys.argv[1] == "controler":
         sys.exit(0 if controler(*sys.argv[2:4]) else 1)
-    elif sys.argv[1] == "livres":
-        livres(sys.argv[2], sys.argv[3])

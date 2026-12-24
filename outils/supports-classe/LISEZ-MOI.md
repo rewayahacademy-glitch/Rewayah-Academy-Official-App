@@ -1,73 +1,84 @@
 # Les pages de classe : comment elles sont faites
 
-Des pages normales, que l'enseignant partage comme le Coran de l'application : sept livres, sans jeu et sans son. Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`.
-**Ce qui est décidé** (le directeur et le pilote, 23/12/2026) : `docs/current/SUPPORTS-BIBLIOTHEQUE/DECISIONS-2026-12-23.md`. **La mise dans l'application** se fait sur la branche `claude/supports-bibliotheque` : `livres-application.js` y écrit les livres (plus bas).
+Des pages normales, que l'enseignant partage comme le Coran de l'application : sans jeu et sans son. Cinq livres : Juz 'Amma en grands mots, Apprendre à lire, Les ablutions, La prière, Les invocations quotidiennes.
+Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce qui est décidé** (le directeur et le pilote, 23/12/2026) : `docs/current/SUPPORTS-BIBLIOTHEQUE/DECISIONS-2026-12-23.md`.
+**La mise dans l'application** se fait sur la branche `claude/supports-bibliotheque`.
 
-## Ce qu'il y a ici
+## Qui fait quoi
 
 | Fichier | Ce que c'est |
 | :--- | :--- |
-| `grands_mots.py` | Compose les trois livres du Coran aux grands mots. Il choisit seulement où finissent les lignes et les pages |
-| `largeurs.json` | La largeur de chacun des 1 493 mots, mesurée par l'application elle-même |
-| `livres/grands-mots-*.json` | Le résultat : 345 pages pour les enfants, 174 pour les adolescents, 94 pour les adultes. Même format que `web/livres/madina15-*`, plus `largeurLigne`, `lignes` et `debuts` (la première page de chaque sourate) |
-| `lettres.json` | **Le livre des lettres**, étape 1 du programme : seize leçons, huit révisions, 400 lignes. Les mêmes lignes pour tous les âges, avec le même numéro. **À relire par un enseignant** |
-| `lettres.py`, `livres/lettres-*.json` | Contrôle le livre, et dit où finissent ses pages : 107 pour les enfants, 78 pour les adolescents, 54 pour les adultes |
-| `voyelles.json` | **Le livre des voyelles**, étape 2 du programme : vingt-huit leçons, quatorze révisions, 650 lignes, de la première voyelle à la lettre doublée. **À relire par un enseignant** |
-| `voyelles.py`, `livres/voyelles-*.json` | Contrôle le livre, et dit où finissent ses pages : 173 pour les enfants, 129 pour les adolescents, 87 pour les adultes |
-| `lecture.json` | **« Lire dans le Coran »**, étape 3 du programme : dix leçons, cinq révisions, 225 lignes, presque toutes de vrais versets ; puis deux règles que l'étape 4 nomme, 26 lignes. **À relire par un enseignant** |
-| `lecture.py`, `livres/lecture-*.json` | Contrôle le livre, dit où finissent ses pages et où un long verset va à la ligne : 109 pour les enfants, 68 pour les adolescents, 45 pour les adultes |
-| `regles.py` | **Où s'entendent les deux dernières règles** (le noun sans voyelle et le tanwin, les allongements longs), trouvé deux fois : par les lettres, puis par les signes du Mushaf. Si les deux ne sont pas d'accord, il s'arrête. Il dit aussi quoi surligner |
-| `versets.py`, `livres/morceaux.json` | **La règle des morceaux de versets, et son contrôle.** Il écrit, pour chaque morceau : le verset, le premier et le dernier mot, ce qui vient avant et après |
-| `plages.py`, `livres/plages.json` | **Quelles lignes de quel livre, à chaque séance**, pour les quatre étapes et les quatre tranches d'âge, 312 séances : la colonne « Plage » du programme, qui disait « à fixer par le livre » |
-| `points.py`, `points.json` | La place des points ronds de chaque lettre et de chaque syllabe, et la largeur de chaque mot, mesurées sur une image. La police n'est ni ouverte ni modifiée |
-| `illustres.py`, `illustres.json` | **Les trois livres illustrés** : 14 pages pour les ablutions, 27 pour la prière, 19 pour les invocations. La prière et les invocations sont relues par le directeur (23/12/2026) ; les ablutions, pas encore. À part, sous `attente` : 19 pages pour l'adhân, l'iqâma et la prosternation de récitation, dans aucun livre avant sa relecture |
-| `anglais.py` | **Leurs phrases en anglais**, écrites directement en anglais, et le sens de chaque parole avec sa source. **À relire par le directeur** |
-| `exporter.js` | Un livre en images, une par page : ce que la salle sait déjà partager |
-| `livres-application.js`, `decrire.js` | **Les livres pour l'application** : chaque page, telle qu'elle est dessinée ici, en quelques milliers d'ordres simples (un mot, un trait, un fond), sans image. `redessiner.js` la redessine et la compare à l'original |
-| `essai-application/` | L'essai fait sur une copie de l'application, pour photographier la vraie salle. En `.txt` exprès : ce n'est pas du code à livrer |
+| `lettres.json`, `voyelles.json`, `lecture.json` | **Les lignes du livre « Apprendre à lire »**, écrites à la main : 400, 650 et 251. Les mêmes pour tous les âges, avec le même numéro. **À relire par un enseignant** |
+| `illustres.json` (`illustres.py`, `anglais.py`) | **Les trois livres illustrés** : 14 pages pour les ablutions, 27 pour la prière, 19 pour les invocations. La prière et les invocations sont relues par le directeur (23/12/2026) ; les ablutions, pas encore. À part, sous `attente` : 19 pages pour l'adhân, l'iqâma et la prosternation de récitation, dans aucun livre avant sa relecture |
+| `couts.py`, `couts.json` | **La part du sens** : ce que coûte une ligne, ou une page, qui finit sur chaque mot ; -1, jamais |
+| `../supports-vivants/moteur/` | **Le dessin** : `feuilles.ts` (les bandes, le tableau, les pages illustrées), `dessin.ts` (les couleurs, les lettres, les cadres), `ligne.ts` (une ligne pleine d'un bord à l'autre), `composer.ts` (où finissent les lignes et les pages) |
+| `livres/*.json` | **Le résultat** : pour chaque page, seulement des rangs de lignes et de mots, et une taille. Jamais un texte du Coran recopié. `longs-traits.json` : les lignes aux plus longs traits, à regarder |
+| `grands_mots.py`, `lettres.py`, `voyelles.py`, `lecture.py`, `versets.py`, `regles.py` | **Les contrôles.** Chacun relit un livre et s'arrête s'il manque à une règle |
+| `plages.py`, `livres/plages.json` | Quelles lignes de quel livre, à chaque séance, pour les quatre étapes et les quatre tranches d'âge, 312 séances |
+| `points.py`, `points.json` | La place des points ronds de chaque lettre et de chaque syllabe, mesurée sur une image. La police n'est ni ouverte ni modifiée |
+| `livres-application.js`, `decrire.js`, `redessiner.js` | **Les livres pour l'application** : chaque page en quelques milliers d'ordres simples (un mot, un trait, un fond), sans image. Le dernier la redessine et la compare à l'original |
+| `a-dire.py` | La feuille « À dire » de l'enseignant, pour l'application |
+| `exporter.js` | Des pages en images, pour une vidéo ou un document |
+
+| Pages | 6 à 13 ans | 14 à 17 ans | Adultes |
+| :--- | ---: | ---: | ---: |
+| Juz 'Amma en grands mots | 140 | 114 | 76 |
+| Les lettres (tout l'alphabet, puis 24 séances) | 55 | 55 | 30 |
+| Lire avec les voyelles (fermé) | 129 | 127 | 86 |
+| Lire dans le Coran | 69 | 52 | 41 |
 
 ## Refaire les livres
 
+Dans cet ordre, après toute correction d'une ligne, d'une parole ou d'une règle :
+
 ```
-cd outils/supports-classe && python3 grands_mots.py ../.. largeurs.json livres
+cd outils/supports-classe
+python3 couts.py ../.. couts.json
+python3 lecture.py marques livres/marques.json
+cd ../supports-vivants && node page/composer.mjs                  # npm ci d'abord ; écrit ../supports-classe/livres
+cd ../supports-classe
+python3 grands_mots.py ../.. livres && python3 lettres.py controler lettres.json && python3 voyelles.py controler voyelles.json points.json
+python3 lecture.py controler lecture.json points.json && python3 versets.py controler && python3 plages.py
+cd ../supports-vivants && node page/construire.mjs …              # la page d'essai (LISEZ-MOI.md de ce dossier)
+node essais/classe.js <adresse de la page>                        # relit chaque page telle qu'elle est dessinée
+cd ../supports-classe
+node livres-application.js <adresse de la page> <application>/web/livres --fermees voyelles --catalogue <application>/lib/core/livres_classe/catalogue_classe.g.dart
+python3 -I a-dire.py ../../docs/current/SUPPORTS-BIBLIOTHEQUE/A-DIRE-PAR-L-ENSEIGNANT.md <application> --fermees voyelles
 ```
 
-Le texte vient de `web/livres/madina15-*` et n'est jamais retapé. À la fin, le programme relit chaque mot, dans l'ordre, contre ce livre : s'il en manque un, il s'arrête.
+`livres-application.js … --verifier <dossier> --pas 17` redessine une page sur dix-sept avec les seuls ordres de l'application, et compte les points qui changent : 0,04 % au plus pour le Coran, 0,56 % ailleurs (la forme d'un titre).
 
-**Changer une taille** : `TAILLES`, en haut du programme. `largeur` est la largeur d'une ligne (en nombre de fois la taille du caractère) : plus elle est petite, plus les mots sont grands.
+## La forme des pages (directeur, 23/12/2026, 23 h 30, sur trois images)
+
+- **Les bandes**, pour tout texte du Coran, la prière, les invocations, les ablutions : un bandeau violet, puis une bande arrondie par ligne. Dans le Coran, la couleur change avec le verset (lilas, crème) ; le numéro du verset est dans un cercle.
+- **Le tableau**, pour les lettres, les syllabes et les mots seuls : un cadre violet, le titre, une ligne par rangée, son numéro au bord.
+- **Trois tailles**, une par âge. Le Coran : 133, 110 et 90 pour une page large de 1000, à quelques centièmes près d'une sourate à l'autre, pour que ses lignes se remplissent. Une sourate garde la même taille du début à la fin.
+- **Clair et sombre** : les couleurs sont des rôles (`COULEURS`, dans `dessin.ts`), avec une valeur pour chaque thème.
+- **La page d'An-Naba' que le directeur a choisie est gardée telle quelle** (`CHOISIES`, dans `composer.ts`).
+
+## Des lignes pleines, sans déformer un mot
+
+Le directeur, 23/12/2026, 21 h 49 et 21 h 56 : « toutes lignes aient la même longueur partout tout le temps mais sans déformer les mots » ; « Voici l'alignement que j'attends pour tous, y compris le coran ».
+
+1. **Deux moyens seulement** : l'espace entre les mots, et le trait entre deux lettres qui se lient. Les traits se posent au dessin ; le texte gardé n'en a aucun, et il est comparé au Mushaf, signe pour signe.
+2. **Jamais** après une lettre qui ne se lie pas, dans le nom d'Allah, entre lâm et alif, dans un mot de deux lettres, près d'une petite lettre, après kâf, ni devant jîm, hâ et khâ (elles se dessinent sous la lettre d'avant).
+3. **Un mot seul n'est pas étiré** d'un bord à l'autre : il se pose au milieu, avec trois traits au plus. C'est la seule ligne qui n'est pas pleine.
+4. **Quinze lignes du Coran portent de longs traits** (douze chez les enfants, trois chez les adolescents) : deux mots courts seuls sur leur ligne, parce que le sens ne permet pas de couper ailleurs. Elles sont relues à l'œil :
+   `docs/current/SUPPORTS-BIBLIOTHEQUE/images/lignes-aux-longs-traits.webp`.
+5. **« Un trait plus long ne change pas la lecture »** : écrit une fois, au bas de la première page du livre, et dans la feuille de l'enseignant.
 
 ## Où l'on coupe
 
-1. Une sourate commence en haut d'une page.
-2. Pour les enfants et les adolescents, chaque verset commence sa ligne.
-3. **Une page finit avec un verset.** Seul un verset plus long qu'une page peut se couper, et seulement à un signe de pause imprimé dans le mushaf (« jim » ۚ : on s'arrête ou on continue ; « sala » ۖ : on
-   peut s'arrêter, continuer est mieux ; « qala » ۗ : s'arrêter est mieux).
-4. **S'il n'a pas de signe, il reste entier** : la page porte une à trois lignes de plus. Une fin de ligne n'est pas un arrêt ; une fin de page, si.
-5. **Une ligne ne finit pas n'importe où non plus** (23/12, après la relecture de l'étape 3) : jamais sur un « ne … pas », jamais devant un « sauf » ; le moins possible sur un « si », un « sauf », ou un petit mot qui attend la suite (`coupes`,
-   dans `versets.py`). Une fin de ligne n'est pas un arrêt, mais un élève y reprend son souffle : « donc tu n'oublieras / pas » (87:6) disait l'inverse à qui repartait de la ligne suivante. Il y en avait 95 chez les enfants, 46 chez les
-   adolescents, 94 chez les adultes ; il en reste 15, 6 et 1, dans des versets trop longs pour faire mieux. La plupart finissent
-   sur le « sauf » lui-même : l'élève entend que la suite vient. Un seul verset garde une ligne coupée entre son « ne … pas » et son « sauf », chez les enfants et les adolescents : 98:4, où elle finit sur « ceux qui ».
-   **Une ligne ne dit pas non plus, lue seule, le contraire du verset** : « un égal, quelqu'un » (112:4), son « ne … pas » resté au-dessus. Les 164 lignes qui suivent une négation de la même phrase ont été lues une à une ;
-   quatre pages ont changé (112:4, 89:8, 78:35), et le programme refuse ces débuts de ligne (`RENVERSE`, dans `versets.py`). Il en reste une, chez les enfants : 80:23, « mâ amarah », dans les notes de l'enseignant. **Al-Fatiha est composée à la main** pour les trois âges (`LIGNES`).
-6. Aucune page ne finit sur « Malheur à ceux qui prient » (107:4) sans la suite. Quand c'est possible, aucune ne finit juste avant « sauf… » ou « ceux qui… ».
+1. Une sourate commence en haut d'une page. Les versets se suivent sur la ligne, comme dans le Mushaf.
+2. **Une page finit avec un verset**, ou à un signe de pause imprimé dans le Mushaf (« jim » ۚ : on s'arrête ou on continue ; « sala » ۖ : on peut s'arrêter, continuer est mieux ; « qala » ۗ : s'arrêter est mieux). Quatre pages en
+   tout finissent dans un verset : 78:38, 85:9 et 98:8 chez les enfants, 85:11 chez les adultes. **À faire relire par un enseignant.**
+3. **Une ligne ne finit pas n'importe où non plus** : une fin de ligne n'est pas un arrêt, mais un élève y reprend son souffle. Jamais sur un « ne … pas », jamais devant un « sauf », jamais là où la ligne suivante, lue seule, dirait le
+   contraire du verset (« un égal, quelqu'un », 112:4) : `coupes`, `separe` et `RENVERSE`, dans `versets.py`. Le moins possible sur un petit mot qui attend la suite : il en reste 32 chez les enfants, 23 chez les adolescents, 6 chez les
+   adultes, comme dans tout Mushaf. 98:4 tient sur une page (décision du directeur), sa négation et son « sauf » sur deux lignes, chez les enfants et les adolescents.
+4. Aucune page ne finit sur « Malheur à ceux qui prient » (107:4) sans la suite. Quand c'est possible, aucune ne finit juste avant « sauf… » ou « ceux qui… ».
+5. Là où le cheikh al-Minshâwî reprend son souffle dans un long verset, une fin de ligne est un peu meilleure.
 
-Le programme refuse d'écrire un livre qui manque aux règles 3, 5 et 6 ; `essais/classe.js` les contrôle encore sur la page.
-
-### Les onze coupures relues le 23/12/2026
-
-La première version en avait onze, dont cinq choisies à la main. **Ces cinq étaient mauvaises** : le cheikh al-Minshâwî lit trois de ces versets d'un seul souffle (89:15, 98:1, 105:1), et s'arrête ailleurs dans les deux
-autres (78:40 après « yadâh », 85:10 après « jahannam »). Il en reste quatre, chez les enfants seulement :
-
-| Verset | La page finit sur | Le signe | Le cheikh s'y arrête-t-il ? |
-| :--- | :--- | :--- | :--- |
-| 85:11 | « al-anhâr » | jim | Oui |
-| 98:5 | « az-zakâh » | jim | Oui |
-| 98:6 | « fîhâ » | jim | Oui |
-| 98:8 | « abadâ » | sala | Oui |
-
-Huit pages d'enfant sont plus longues, pour garder le verset entier : 1:7, 105:1, 89:15 et 78:38 (cinq lignes), 78:40, 85:10 et 98:5 (six), 98:1 (sept, avec le nom de la sourate et la basmala). Les mots y sont un peu plus petits. Une page d'adulte aussi : Al-Fatiha, entière.
-
-**Encore à faire relire par un enseignant** : ces quatre coupures, et les pages qui finissent juste avant « sauf » ou « ceux qui » (dix-neuf, dont 103:2 et 95:5 chez les enfants). Ce sont toutes des fins de versets.
+`grands_mots.py` et `essais/classe.js` refusent une page qui manque à ces règles : le premier relit les rangs, le second relit la page dessinée.
 
 ## La règle des morceaux de versets (pilote, 23/12/2026)
 
@@ -77,8 +88,8 @@ Huit pages d'enfant sont plus longues, pour garder le verset entier : 1:7, 105:1
 python3 versets.py controler                              # après toute correction d'un livre de lecture
 ```
 
-1. **Un verset entier, ou une phrase coupée à un signe d'arrêt du Mushaf** (du début du verset ou d'un signe d'arrêt, jusqu'à la fin du verset ou à un signe d'arrêt). La page l'écrit d'un trait, sur un fond violet.
-2. **Tout le reste, ce sont des mots**, jamais une phrase : la page les écarte, sans fond, pour qu'on les lise un par un.
+1. **Un verset entier, ou une phrase coupée à un signe d'arrêt du Mushaf** (du début du verset ou d'un signe d'arrêt, jusqu'à la fin du verset ou à un signe d'arrêt). La page l'écrit d'un trait, sur un fond de couleur.
+2. **Tout le reste, ce sont des mots**, jamais une phrase : la page les range dans un tableau, une case par mot, pour qu'on les lise un par un.
 3. **Des mots ne séparent jamais un « ne … pas », un « sauf », un « si » ou une question de ce qu'ils portent.** Le programme refuse ces petits mots dans le morceau ou juste avant lui. S'il en trouve un plus haut dans la même
    phrase, il demande une relecture à la main, et la raison s'écrit dans `versets.py` (`PORTE`, `LOIN`).
 4. **Un verset entier peut, lui aussi, attendre celui d'avant** (« sauf… », « ceux qui… »), ou rapporter une parole sans dire de qui. Le programme le demande alors juste derrière le verset qu'il attend, ou relu à la main, avec la
@@ -96,9 +107,10 @@ a trouvé ce que deux relectures avaient laissé : « yakûnu lî », dont le ve
 
 ```
 python3 lettres.py controler lettres.json                 # à lancer après toute correction
-python3 lettres.py livres lettres.json livres             # refait les pages des trois tailles
 <python avec Pillow, numpy et scipy> points.py ../../assets/fonts/UthmanicHafs-v-3.0.ttf points.json lettres.json voyelles.json lecture.json
 ```
+
+**La première page montre tout l'alphabet** : les 28 lettres, chacune avec ses trois formes (le directeur, 23/12, 21 h 52 et 23 h 30). Elle ne compte pas comme une leçon.
 
 **Il se corrige à la main dans `lettres.json`, il ne se recompose plus** : l'enseignant dira « ligne 3 », et ce numéro doit rester. `composer` a servi une seule fois, pour la première version.
 
@@ -114,7 +126,6 @@ Ce que l'enseignant dit, sans rien changer aux pages, pour ce livre et les deux 
 
 ```
 python3 voyelles.py controler voyelles.json points.json    # à lancer après toute correction
-python3 voyelles.py livres voyelles.json livres            # refait les pages des trois tailles
 ```
 
 **Il se corrige à la main dans `voyelles.json`.** Un mot ou une syllabe jamais écrits avant demandent d'abord une mesure (`points.py`, plus haut) ; le contrôle le dit.
@@ -123,7 +134,7 @@ python3 voyelles.py livres voyelles.json livres            # refait les pages de
 - **Deux sortes de points.** Nos syllabes ont des points ronds (directeur, 22/12) ; un mot du Mushaf garde ses losanges, parce qu'on ne touche pas à son écriture. L'élève passe ainsi, sans rupture, du livre au Mushaf.
 - **Quinze lignes par séance**, toujours : d'abord ce qui est neuf, seul ; puis à côté de ce qu'on confond ; puis dans des mots ; à la fin, une ou deux lignes d'avant. La leçon 28 prend une ligne à chaque leçon :
   **sa ligne 14 vient de la leçon 14**, on sait donc où revenir. La révision 14, celle du petit bilan, n'a que des lignes jamais lues, rangées comme les objectifs de l'étape (2.1 à 2.5).
-- **Dès qu'il sait lire assez, l'élève lit de vraies phrases du Coran**, sur fond violet : « lam yalid wa lam yûlad », « a lam nashrah laka sadrak », « iyyâka na'budu wa iyyâka nasta'în ». Le reste, ce sont des mots, à lire un par un.
+- **Dès qu'il sait lire assez, l'élève lit de vraies phrases du Coran**, sur fond lilas : « lam yalid wa lam yûlad », « a lam nashrah laka sadrak », « iyyâka na'budu wa iyyâka nasta'în ». Le reste, ce sont des mots, à lire un par un.
 - **Ce qu'on n'y trouve pas** : le nom d'Allah (son lam s'apprend à l'étape 3), un nom de prophète, l'alif de liaison, le ta marbouta, les petites lettres du Mushaf, une fusion entre deux lettres. Une seule exception, voulue par le
   programme : « mâliki », avec son petit alif, à la leçon 14.
 - **Le ya.** Seul avec sa voyelle, il garde ses deux points, comme dans le livre des lettres ; à la fin d'un mot, il n'en a pas, comme dans le Mushaf. La leçon 9 montre les deux côte à côte. **À confirmer par le directeur.**
@@ -144,14 +155,12 @@ leçon 28 et la révision 14 sont ce qu'elles disent.
 - **Des trous** : « aw » et « ay » à côté de « oû » et « î » (leçon 15) ; la lettre simple à côté de la lettre doublée, « nazala, nazzala » (21) ; « ba, bâ, ban » (18) ; les lettres qui ne rebondissent pas, à côté de celles
   qui rebondissent (17) ; « lâ », lettre par lettre (11).
 
-**Un enseignant doit encore le relire**, et une oreille wolof, poular et hassanophone.
-
-**La page de garde explique le fond violet**, sur ce même fond : « une phrase entière du Coran ; sans fond, des mots, à lire un par un ».
+**Un enseignant doit encore le relire**, et une oreille wolof, poular et hassanophone. **Il reste fermé dans l'application** tant que le directeur n'a pas relu ses 160 groupes de mots.
 
 ## Le livre « Lire dans le Coran »
 
 ```
-<python avec Pillow> lecture.py livres lecture.json livres    # refait les pages, et où un long verset va à la ligne ; puis points.py, plus haut
+python3 lecture.py marques livres/marques.json                # ce que les deux règles surlignent
 python3 lecture.py controler lecture.json points.json         # à lancer après toute correction, en dernier
 ```
 
@@ -160,11 +169,13 @@ La fin du livre de lecture : les séances 1 à 15 de l'étape 3. Ensuite, la cla
 - **Presque tout est un vrai verset** : 123 versets entiers et 48 phrases, qui finissent toutes avec leur verset. Les 54 autres lignes sont des mots seuls ou des syllabes, dans les premières leçons. Aucun groupe de mots n'est pris dans un verset.
 - **Rien avant sa leçon** : l'article (1), l'alif de liaison (2), les petites lettres (3), les signes (4), l'arrêt (5 et 6), le nom d'Allah (7 et 8). Une fusion entre deux lettres attend l'étape 4 : aucun de ces versets n'en a. Avant la
   leçon 5, aucun ne finit par un tanwin : l'élève ne sait pas encore s'y arrêter.
-- **Un long verset prend deux à quatre rangées, et garde un seul numéro de ligne.** Une fin de rangée n'est pas un arrêt, mais un enfant y reprend son souffle : ce qu'il vient de lire, et ce qu'il va lire, ne doivent pas dire autre chose que le
+- **Un long verset prend deux à cinq rangées, et garde un seul numéro de ligne.** Une fin de rangée n'est pas un arrêt, mais un enfant y reprend son souffle : ce qu'il vient de lire, et ce qu'il va lire, ne doivent pas dire autre chose que le
   Coran. Les endroits sont choisis à la main (`COUPES`), et le programme refuse les mauvais (`mal_coupe`) : sur un « ne … pas », un « si », un petit mot qui attend ; devant un « sauf » ; devant « mâ » (« ce que », ou « ne … pas » ?) ; devant le
   nom d'Allah (son lam changerait) ; devant un verbe en ٱ (l'élève ne sait pas le commencer) ; devant un « la » qui affirme (« la-fî », « la-houwa » : allongé, il dirait « pas »). Une rangée n'est jamais faite du seul « wa-llâhou » : arrêtée là,
   elle dit le serment.
-- **Le moins de rangées possible** : un verset descend jusqu'à un huitième plus petit s'il en gagne une. Un verset lu d'un trait vaut mieux qu'un mot un peu plus grand.
+- **Le moins de rangées possible** : une leçon descend jusqu'à un huitième plus petit si ses versets y gagnent des rangées. Un verset lu d'un trait vaut mieux qu'un mot un peu plus grand. **Un verset très court** s'écrit un peu plus
+  grand (jusqu'à un quart) : il remplit sa bande avec de plus petits traits.
+- **Six endroits ajoutés le 24/12**, après lecture, pour que les rangées soient pleines : 54:49 après trois mots, 71:19 après deux, 19:96 après quatre et après six, 55:6 après un, 26:79 après deux, 16:98 après quatre.
 - **Le numéro du verset** apparaît à la leçon 4, avec les chiffres arabes. **Leçon 10 et révision 5 : des passages**, trois à six versets qui se suivent. Un passage ouvre toujours sa page, et la page dit sa sourate, en haut : sans cela, le verset 4
   d'une sourate était suivi du verset 5 d'une autre.
 - **Trois colonnes de comparaison** : « seul, dans la suite » (leçon 2), « le mot, à l'arrêt » (5, 6, révision 3), « épais, fin » (7). Le programme vérifie que l'une est bien l'autre.
@@ -207,7 +218,7 @@ exemple devant ي, devant ر, ni de « ou » long ; un surlignage qui débordait
   les morceaux mis bout à bout doivent refaire la parole entière, sinon le programme s'arrête.
 - **La virgule arabe ne s'affiche jamais** : dans la police du Mushaf, elle se dessine comme un autre signe. En fin de ligne on l'enlève ; au milieu, on laisse un blanc.
 - Chaque page de la prière porte, dans le programme, le numéro du point du livret du cheikh Ibn Baz qu'elle suit.
-- Une page est un dessin de 1000 sur 1700, le même partout. Les dessins sont dans `outils/supports-vivants/supports/classe/`, la mise en page dans `moteur/illustre.ts`.
+- Les dessins sont dans `outils/supports-vivants/supports/classe/`, la mise en page dans `moteur/feuilles.ts`.
 - **Deux versions partout, ablutions comprises** (pilote, 23/12) : une fille ne voit jamais une tête d'homme. Elle garde son voile ; à la page de la tête, elle l'a baissé, et ses cheveux ne sont pas dessinés : on voit la
   place à mouiller, en bleu.
 - **Selon l'âge** : la parole est plus ou moins grande, l'homme devient un garçon (sans barbe), la femme une fille ; la lecture en lettres latines et le sens sont cachés aux enfants et aux adolescents, visibles pour les adultes. Le reste est le même.
@@ -225,6 +236,8 @@ exemple devant ي, devant ر, ni de « ou » long ; un surlignage qui débordait
 python3 plages.py                                          # après toute correction d'un livre de lecture, ou du programme
 ```
 
+Une page se compte ici depuis le début de sa partie (les lettres, les voyelles, « Lire dans le Coran »). Dans l'application, les pages d'« Apprendre à lire » se comptent du début à la fin du livre.
+
 Les livres suivent les séances des 6 à 9 ans : une leçon du programme, une leçon du livre. Les plus grands vont plus vite, une séance prend une à trois leçons. Le programme les dit dans les mêmes mots : tout se relie donc sans rien décider.
 Une révision du livre va à la première consolidation où toutes ses leçons ont été faites. Le jour où le programme donne son nom à une règle, la classe ouvre bien la page qui la nomme, à tout âge.
 
@@ -233,32 +246,19 @@ l'y attendaient déjà, la liste des pages n'a donc pas changé. La colonne « P
 
 **À l'étape 4**, la classe ouvre le Coran aux grands mots, à la page de la sourate ; et, le jour où une règle reçoit son nom, sa page, à la fin de « Lire dans le Coran ».
 
-## En images, pour la salle
+## Des pages en images
 
 ```
-NODE_PATH=/opt/node22/lib/node_modules node exporter.js <adresse de la page> <dossier> priere enfants [--femme] [--lecture] [--anglais]
+NODE_PATH=/opt/node22/lib/node_modules node exporter.js <adresse de la page> <dossier> coran:enfants:3 lettres:enfants:1 invocations:enfants:9:lire
 ```
 
-Des images de 1200 sur 2040, et `livre.json`. **`000.png` est la page de garde** : elle n'a pas de numéro, et dit en une phrase ce qui est relu, ou ce qu'aucun enseignant n'a encore relu (pilote, 23/12). Quand c'est relu, la phrase se change
-dans `outils/supports-vivants/moteur/garde.ts`, et nulle part ailleurs. Pour les livres de lecture et les livres illustrés, **l'application n'a pas une page à dessiner** : la salle montre déjà des images, et retient la page exacte de chaque classe.
-**Essayé le 23/12 dans la salle, sans changer une ligne de l'application** (`essai-application/salle_images_test.dart.txt`) : l'enseignant ouvre le livre, la classe suit, on tourne la page, le livre se rouvre à la bonne page, la page du Coran n'est pas touchée.
+1200 sur 2040, en webp : pour une vidéo, un document, une relecture. L'application, elle, ne reçoit pas d'image.
 
-## Mesurer, photographier
-
-Dans une **copie à part** de l'application (`git worktree add --detach <dossier> origin/main`), jamais ici : appliquer `essai-application/lecteur-et-salle.diff.txt`, puis poser les fichiers Dart (sans leur `.txt`) dans
-`test/zz/`. `salle_livre_support_test` prouve que la salle partage déjà le livre comme un document ordinaire, et qu'il se rouvre à la page exacte.
-
-```
-SORTIE=<dossier>/largeurs.json flutter test test/zz/largeurs_test.dart
-LIVRES=<dossier>/livres CAPTURE_DIR=<dossier>/images TAILLES=aujourdhui,enfants,adolescents,adultes flutter test test/zz/salle_grands_mots_test.dart
-LIVRES=… CAPTURE_DIR=… flutter test test/zz/salle_livre_support_test.dart
-LIVRES_IMAGES=<dossier>/priere:9,<dossier>/ablutions:4 CAPTURE_DIR=… flutter test test/zz/salle_images_test.dart      # sans le diff : l'application telle quelle
-```
-
-Tailles relevées ainsi le 23/12/2026, en points : élève au téléphone (390) 18 aujourd'hui, puis 32, 41 et 54 ; élève à l'ordinateur (1280) 23, puis 43, 58 et 85 ; enseignant à l'ordinateur 16, puis 29, 37 et 48.
+**La page de garde**, sur la page d'essai seulement, dit en une phrase ce qui est relu, ou ce qu'aucun enseignant n'a encore relu (pilote, 23/12). Quand c'est relu, la phrase se change dans `outils/supports-vivants/moteur/garde.ts`, et nulle part ailleurs.
 
 ## Contrôler
 
-`node outils/supports-vivants/essais/classe.js <adresse de la page>` ouvre les sept livres sur sept écrans : 1 463 pages de texte, 1 440 pages illustrées et 60 pages de garde (toutes les versions, dans les deux langues). Aucun mot coupé, rien qui se touche, le texte entier et dans l'ordre, aucune page qui finit là où l'on ne s'arrête pas ; pour les pages illustrées, un dessin assez grand et des lignes qui finissent au même endroit partout.
+`node outils/supports-vivants/essais/classe.js <adresse de la page>` relit chaque page telle qu'elle est dessinée : chaque mot du Coran, dans l'ordre et au signe près ; chaque verset fermé par son numéro ; des lignes d'un bord à l'autre ; rien qui se
+touche ; les 1 440 pages illustrées, dans les deux langues, avec un dessin assez grand.
 
 **Ce que cela ne prouve pas** : qu'un enfant de six ans lit bien à cette taille, sur son téléphone ; qu'il comprend un dessin du premier coup ; que les lignes et les gestes sont justes. Cela, c'est un enfant et un enseignant qui le diront.

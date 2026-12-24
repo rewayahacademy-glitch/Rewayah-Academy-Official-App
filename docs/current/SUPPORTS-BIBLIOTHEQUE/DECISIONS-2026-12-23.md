@@ -80,7 +80,7 @@ Ses trois messages, mot pour mot, lus dans la session du pilote :
 - Aujourd'hui, chaque verset commence sa ligne : les lignes ne sont remplies qu'aux deux tiers (65 % pour les enfants), et rien ne comble cela joliment. Les versets se suivent donc sur la ligne, comme dans le Moushaf.
 - Calcul sur tout le livre : 787 lignes sur 799 se remplissent bien pour les enfants, 591 sur 592 pour les adolescents, toutes pour les adultes. Les 13 autres se règlent à la main. Les mots des enfants sont d'un dixième plus petits qu'avant.
 
-**En attente du directeur** : la page « Les pages intérieures, trois propositions » (privée), https://claude.ai/artifact/Kjx7R3NUQG3JK3ME37zjFd. Il y choisit une proposition : le cahier, le tableau ou les bandes. Son choix est gardé sur la page (`choix/pages`, `choix/remarque`). **Les livres ne se refont pas avant.** Le lot de la Bibliothèque se construit pour que la forme des pages change sans toucher au code.
+**Le directeur a choisi le soir même** : partie 6.
 
 ## 5. Les décisions du pilote du 23/12/2026, 22 h 19 et 22 h 21 UTC
 
@@ -91,9 +91,27 @@ Ses trois messages, mot pour mot, lus dans la session du pilote :
 | « Un trait plus long ne change pas la lecture » | Écrit une fois au début du livre, et dans la feuille de l'enseignant |
 | « al-lâ » ou « an lâ » | Rien ne change sans le directeur. La question est sur sa page, pour les ablutions, la prière et l'adhân |
 | Les ablutions | S'ouvrent en français : les trois ajouts et la question sont sur sa page |
-| Les 12 lignes à régler à la main (les enfants) | À montrer au pilote avant de les figer |
+| Les 12 lignes à régler à la main (les enfants) | À montrer au pilote avant de les figer : elles sont quinze (douze chez les enfants, trois chez les adolescents), `images/lignes-aux-longs-traits.webp` |
 | La feuille de l'enseignant | Entre dans l'application, pour les enseignants seulement, dans le lot de la Bibliothèque |
 | Les livres qui manquent, dans cet ordre | 1. Les sourates courtes, leçon par leçon (la quatrième partie du livre) ; 2. l'adhân, l'iqâma et la prosternation de récitation ; 3. après la prière ; 4. l'adab ; 5. les invocations du matin et du soir ; 6. les neuf règles |
 | Écrire à la main, le sens des 17 sourates, réviser chez soi, le reste du Coran en grands mots, le tajwid avancé, les versets qui se ressemblent | Le pilote pose la question au directeur |
 
 **L'adhân, l'iqâma et la prosternation de récitation** sont écrits, avec leurs sources (`APPEL-ET-PROSTERNATION.md`), et sur la page du directeur depuis le 23/12 à 22 h 38 UTC. Relus, ils iront à la fin du livre « La prière » : les pages déjà ouvertes garderont leur numéro.
+
+## 6. La forme des pages : le choix du directeur (23/12/2026, 23 h 30 UTC)
+
+> « Pages internes, voici mon choix, ça vient des 3 catégories. Maintenant tu travailles. N'oublie pas de recadrer tous les chantiers car on s'est éparpillé. Tout ce qui est confirmé comme choix doit être rendu. » (avec trois images de la page de propositions)
+
+| Ce qu'on lit | La forme |
+|---|---|
+| Le Coran | **Les bandes** : un bandeau violet, la basmala, une bande arrondie par ligne dont la couleur change avec le verset (lilas, crème), le numéro du verset dans un cercle |
+| Les lettres, tout l'alphabet | **Le tableau** : quatre colonnes, un cadre violet, chaque lettre en grand et ses trois formes en violet dessous |
+| Les invocations | **Les bandes** : le titre dans un bandeau violet, le dessin dans un cadre lilas, une bande par ligne d'arabe, puis l'encadré crème avec la lecture et le sens |
+| La prière, les ablutions (pilote, 23 h 31) | Comme les invocations |
+| Les voyelles, « Lire dans le Coran » (pilote, 23 h 31) | Le tableau pour des lettres, des syllabes ou des mots seuls ; les bandes dès que c'est un texte du Coran |
+
+« C'est fermé : plus de maquettes sur ce sujet » (pilote, 23 h 31). Fait le 24/12 : `outils/supports-classe/LISEZ-MOI.md`.
+
+**L'ordre de travail** (pilote, 23 h 31) : 1. les livres dans ces formes ; 2. le lot de la Bibliothèque, en brouillon ; 3. seulement ensuite, les sourates courtes, après la prière, l'adab, le matin et le soir.
+
+**Les noms des livres** sont approuvés par le directeur, un par un (23 h 19 UTC, `outils/couvertures/POUR-L-APPLICATION.md`, branche `claude/peaceful-babbage-kw51qm`) : Le Coran ; Juz 'Amma en grands mots ; Apprendre à lire ; Les ablutions ; La prière ; Les invocations quotidiennes.
