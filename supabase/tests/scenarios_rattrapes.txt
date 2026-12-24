@@ -229,6 +229,7 @@ isole scenarios_x2_15_incidents.sql
 # H28 (19/12) : absence_fuseau et whatsapp_modeles_eleve ne lisent plus pg_timezone_names (300 ms par lecture).
 isole scenarios_fuseaux_connus.sql
 scenarios_visiteur_audit_vitrine.sql
+scenarios_vitrine_rapide.sql
 # LOT APPAREILS (22/12) : retirer un appareil d'enfant ferme sa session (migration 20261222043000). Non rejoué localement.
 scenarios_appareils_retirer_deconnecte.sql
 # LG-1 et LG-8 (22/12) : la personne prevenue d'un message ; les alertes d'une seance fermees avec elle.
