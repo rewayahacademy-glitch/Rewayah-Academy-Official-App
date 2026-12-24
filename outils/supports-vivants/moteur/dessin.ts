@@ -89,9 +89,9 @@ export const cadre = () => {
 export const reperes = (gauche: string, droite: string) => t(gauche, G, 82, 27, c.doux, { a: "start" }) + t(droite, DR, 82, 27, c.doux, { a: "end" });
 /** L'en-tête des bandes : un aplat, d'un bord à l'autre de la page. `droite` : une ou deux lignes ; `arabe` : le nom arabe d'une règle, à la place de la première. */
 export const tete = (titre: string, droite: string[], arabe?: string) => {
-  const l = arabe ? largeur(arabe, 50, COURANTE) : 0, place = DR - G - largeur(titre, 52, TITRE, 700) - 44, longue = !arabe && droite.length > 1 && largeur(droite[0], 30, TEXTE, 700) > place;
+  const l = arabe ? largeur(arabe, 50, COURANTE) : 0, place = DR - G - largeur(titre, 52, TITRE, 700) - 44, longue = !arabe && droite.length > 1 && largeur(droite[0], 30, TEXTE, 700) > place, L = longue ? lignesDe(droite[0], place, 28, { g: 700 }) : [], seule = L.length === 1; // un peu plus petit, le titre tient parfois sur une ligne : il se pose alors comme les autres
   return rect(0, 0, LARGE, 160, c.fort) + t(titre, G, 100, 52, c.surFort, { a: "start", f: TITRE, g: 700 }) + (arabe ? t(arabe, DR - l, 76, 50, c.douxFort, { f: COURANTE, a: "end" }) + t(droite[0], DR, 128, 27, c.douxFort, { a: "end" })
-    : longue ? phrase(lignesDe(droite[0], place, 28, { g: 700 }), DR, 54, 28, c.surFort, { a: "end", g: 700 }, 1.25) + t(droite[1], DR, 130, 25, c.douxFort, { a: "end" }) : droite.length > 1 ? t(droite[0], DR, 78, 30, c.surFort, { a: "end", g: 700 }) + t(droite[1], DR, 120, 25, c.douxFort, { a: "end" }) : t(droite[0], DR, 98, 28, c.douxFort, { a: "end" }));
+    : longue ? phrase(L, DR, seule ? 78 : 54, 28, c.surFort, { a: "end", g: 700 }, 1.25) + t(droite[1], DR, seule ? 120 : 130, 25, c.douxFort, { a: "end" }) : droite.length > 1 ? t(droite[0], DR, 78, 30, c.surFort, { a: "end", g: 700 }) + t(droite[1], DR, 120, 25, c.douxFort, { a: "end" }) : t(droite[0], DR, 98, 28, c.douxFort, { a: "end" }));
 };
 /** Le même, sur les pages qui suivent. */
 export const teteFine = (gauche: string, droite: string) => rect(0, 0, LARGE, 84, c.fort) + t(gauche, G, 53, 32, c.surFort, { a: "start", f: TITRE, g: 700 }) + t(droite, DR, 52, 25, c.douxFort, { a: "end" });

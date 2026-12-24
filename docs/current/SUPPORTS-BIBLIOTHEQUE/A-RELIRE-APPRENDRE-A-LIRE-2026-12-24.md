@@ -450,7 +450,7 @@ Ils sont écrits en arabe, pas traduits. Ils attendent votre oreille.
 - Révision 8, ligne 13 (page 133) : verset 37 : 182, entier.
 - Leçon 44, ligne 3 (page 136) : verset 3 : 163, entier.
 - Leçon 44, ligne 4 (page 137) : verset 10 : 65, entier.
-- Révision 10, ligne 8 (page 150) : verset 19 : 96, entier.
+- Révision 10, ligne 8 (page 149) : verset 19 : 96, entier.
 
 **Plus aucun morceau de verset.** Les 160 groupes de mots qui attendaient votre relecture ne sont plus dans le livre. Dans ces sept chapitres, une ligne du Coran est un mot seul, ou un verset entier. Deux lignes seulement s'arrêtent à un signe d'arrêt du Mushaf ; elles étaient déjà dans l'ancien livre : révision 7, ligne 8 (la fin du verset 12 : 76), et révision 10, ligne 9 (la fin du verset 33 : 56).
 

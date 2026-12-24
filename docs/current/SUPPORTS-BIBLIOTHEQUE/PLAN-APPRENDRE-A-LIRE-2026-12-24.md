@@ -24,7 +24,7 @@ Chaque chapitre a sa page d'annonce.
 
 En tout : 47 leçons, 11 révisions, 10 petits textes. Puis « Les sourates courtes », qui ne changent pas.
 
-Le livre des enfants passe de 275 à 194 pages, celui des adolescents de 263 à 175, celui des adultes de 182 à 156. Toutes
+Le livre des enfants passe de 275 à 193 pages, celui des adolescents de 263 à 175, celui des adultes de 182 à 156. Toutes
 ses parties sont ouvertes.
 
 ## Les quatre parties, dans les trois langues
