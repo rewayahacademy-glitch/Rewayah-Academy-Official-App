@@ -62,7 +62,13 @@ class SceneClasse extends StatelessWidget {
     this.pause,
     this.attente,
     this.attenteEnLecture = false,
+    this.enseignantParti = false,
   });
+
+  /// Vrai quand cet eleve a deja vu l'enseignant dans la salle et qu'il n'y est
+  /// plus : la scene le dit, comme l'annonce de tete, jamais « en classe » ni «
+  /// pas encore arrive ».
+  final bool enseignantParti;
 
   /// Vrai tant que le serveur n'a pas encore dit qui est la (premiere lecture) :
   /// la scene n'affirme alors rien sur l'enseignant.
@@ -282,6 +288,7 @@ class SceneClasse extends StatelessWidget {
           role: vue.role,
           attente: attente,
           attenteEnLecture: attenteEnLecture,
+          enseignantParti: enseignantParti,
           eleveInterrompu: eleveInterrompu,
           apresLaFin: apresLaFin,
           attendu: attendu,
@@ -627,6 +634,7 @@ class _Seul extends StatelessWidget {
     required this.role,
     this.attente,
     this.attenteEnLecture = false,
+    this.enseignantParti = false,
     this.eleveInterrompu = false,
     this.apresLaFin = false,
     this.attendu,
@@ -655,6 +663,9 @@ class _Seul extends StatelessWidget {
 
   /// Voir [SceneClasse.attenteEnLecture].
   final bool attenteEnLecture;
+
+  /// Voir [SceneClasse.enseignantParti].
+  final bool enseignantParti;
 
   /// L'etat d'attente servi ([SceneClasse.attente]).
   final EtatAttenteSalle? attente;
@@ -922,9 +933,16 @@ class _Seul extends StatelessWidget {
     final String? present = lue?.enseignantPresent ?? false
         ? phraseEnseignantEnClasse(lue, tutoie: tutoie, entreePossible: true)
         : null;
+    final bool parti =
+        role == RoleSalle.eleve &&
+        !apresLaFin &&
+        (enseignantParti ||
+            ((lue?.enseignantVenu ?? false) &&
+                lue?.enseignantPresent == false));
     final bool arrivee =
         role == RoleSalle.eleve &&
         !apresLaFin &&
+        !parti &&
         (present != null || (lue == null && attenteEnLecture));
 
     // Qui manque depend de qui attend. Apres la fin prevue, plus personne n'est
@@ -945,6 +963,12 @@ class _Seul extends StatelessWidget {
           }
         : _phraseServie(lue) ??
               switch (role) {
+                RoleSalle.eleve when parti => (
+                  t.salle.situations.enseignantPartiTitre,
+                  tutoie
+                      ? t.salle.situations.enseignantPartiTutoie
+                      : t.salle.situations.enseignantParti,
+                ),
                 RoleSalle.eleve when arrivee => (
                   present ??
                       (tutoie
@@ -1011,6 +1035,8 @@ class _Seul extends StatelessWidget {
         ? null
         : _pancarteServie(lue, premier: premier) ??
               switch (role) {
+                // Le titre de la scene le dit deja.
+                RoleSalle.eleve when parti => null,
                 RoleSalle.eleve when premier => (
                   tutoie
                       ? t.salle.pancarte.premierArriveTutoie

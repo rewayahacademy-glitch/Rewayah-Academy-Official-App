@@ -207,62 +207,54 @@ void main() {
       );
     });
 
-    for (final (String cas, String titulaire, String attendu)
-        in <(String, String, String)>[
-          (
-            'l enseignant de la classe : Sayyid',
-            _enseignantId,
-            'Sayyid Aminata',
-          ),
-          ('un remplacant : son titre n est pas connu', 'autre', 'Aminata'),
-        ]) {
-      testWidgets('« Avec » $cas', (WidgetTester tester) async {
-        final DateTime debut = _maintenant.add(const Duration(minutes: 25));
-        final GroupSummaryVM modele = DonneesClasseDemo.groupe(
-          EtatDemoClasse.fenetreOuverte,
-        );
-        await tester.pumpWidget(
-          hote(
-            _ecran(),
-            surcharges: <Override>[
-              ..._surcharges(
-                planning: FauxServicePlanning()
-                  ..seancesRendues = <Seance>[
-                    _cours(
-                      debut: debut,
-                      fin: debut.add(const Duration(minutes: 60)),
-                      groupeId: 'g1',
-                    ),
-                  ],
-              ),
-              groupeProvider('g1').overrideWith(
-                (_) async => GroupSummaryVM(
-                  groupeId: 'g1',
-                  libelle: modele.libelle,
-                  couleurJeton: modele.couleurJeton,
-                  enseignant: EnseignantVM(
-                    enseignantId: titulaire,
-                    titre: TitreEnseignant.sayyid,
-                    nomAffichage: 'Aminata',
+    testWidgets('« Avec Sayyid Aminata » : le titre vient de la classe', (
+      WidgetTester tester,
+    ) async {
+      final DateTime debut = _maintenant.add(const Duration(minutes: 25));
+      final GroupSummaryVM modele = DonneesClasseDemo.groupe(
+        EtatDemoClasse.fenetreOuverte,
+      );
+      await tester.pumpWidget(
+        hote(
+          _ecran(),
+          surcharges: <Override>[
+            ..._surcharges(
+              planning: FauxServicePlanning()
+                ..seancesRendues = <Seance>[
+                  _cours(
+                    debut: debut,
+                    fin: debut.add(const Duration(minutes: 60)),
+                    groupeId: 'g1',
                   ),
-                  nomCours: modele.nomCours,
-                  niveauHumain: modele.niveauHumain,
-                  nombreMembres: modele.nombreMembres,
-                  seuilMax: modele.seuilMax,
-                  typePublic: modele.typePublic,
-                  actif: true,
+                ],
+            ),
+            groupeProvider('g1').overrideWith(
+              (_) async => GroupSummaryVM(
+                groupeId: 'g1',
+                libelle: modele.libelle,
+                couleurJeton: modele.couleurJeton,
+                enseignant: const EnseignantVM(
+                  enseignantId: _enseignantId,
+                  titre: TitreEnseignant.sayyid,
+                  nomAffichage: 'Aminata',
                 ),
+                nomCours: modele.nomCours,
+                niveauHumain: modele.niveauHumain,
+                nombreMembres: modele.nombreMembres,
+                seuilMax: modele.seuilMax,
+                typePublic: modele.typePublic,
+                actif: true,
               ),
-            ],
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(
-          find.text(t.eleve.accueil.avec(prenom: attendu)),
-          findsOneWidget,
-        );
-      });
-    }
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(t.eleve.accueil.avec(prenom: 'Sayyid Aminata')),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('a moins de cinq minutes, le bloc devient violet et pulse', (
       WidgetTester tester,

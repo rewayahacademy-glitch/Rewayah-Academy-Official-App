@@ -567,8 +567,9 @@ void _entrerEnSalle(BuildContext context, Seance seance) {
 }
 
 /// « Avec Sayyid Idris » : le titre vient de la classe de la seance, le prenom
-/// de la seance, jamais le nom de famille. Un remplacant, ou une classe pas
-/// encore lue : le prenom seul.
+/// de la seance, jamais le nom de famille. Une classe pas encore lue : le prenom
+/// seul. Le titre n'est pose que sur la personne a qui il appartient. Le serveur
+/// rend toujours le titulaire de la seance, meme quand un remplacant la donne.
 class _AvecEnseignant extends ConsumerWidget {
   const _AvecEnseignant({required this.seance, required this.paire});
 

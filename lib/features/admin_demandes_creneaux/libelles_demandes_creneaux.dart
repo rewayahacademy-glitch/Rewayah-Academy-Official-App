@@ -98,7 +98,7 @@ String attenteEnMots(int? minutes) {
   return LibellesGroupe.insecable(t.cy.ligne.jours(n: minutes ~/ (24 * 60)));
 }
 
-/// Une date courte, au jour de la personne (le fuseau de son profil) : « mardi 1 decembre ».
+/// Une date courte, au jour que l'ecran montre ([chezMoi]) : « mardi 1 decembre ».
 String dateCourte(DateTime d) {
   final DateTime l = chezMoi(d);
   return enTeteArabe(

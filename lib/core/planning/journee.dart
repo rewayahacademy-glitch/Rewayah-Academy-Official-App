@@ -176,7 +176,7 @@ Seance? prochainCours(List<Seance> seances, DateTime maintenant) {
 /// ecran qui ne dit rien.
 ///
 /// Ne sont retenues que les seances du jour civil courant **de la personne**
-/// ([jourChezMoi], le fuseau de son profil) qui ne sont pas encore passees : une
+/// ([jourChezMoi], l'heure que l'ecran montre) qui ne sont pas encore passees : une
 /// annulation d'hier n'a plus rien a annoncer.
 Seance? seanceAnnuleeDuJour(List<Seance> seances, DateTime maintenant) {
   final DateTime aujourdhui = jourChezMoi(maintenant);

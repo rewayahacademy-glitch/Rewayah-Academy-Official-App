@@ -220,23 +220,29 @@ void main() {
       expect(_restant(sansFenetre, const Duration(minutes: -30)), isNull);
     });
 
-    test('apres l heure de fin, une fenetre illisible ne demande plus de '
-        'verifier l ouverture de la salle', () {
-      final Duration apres = seanceFictive(debutUtc: _t0).dureePrevue;
+    test('apres l heure de fin, sans fenetre lisible : la meme regle S08, avec '
+        'le depassement de la classe', () {
+      final Duration fin = seanceFictive(debutUtc: _t0).dureePrevue;
+      EtatSeanceFamille etat(StatutSeance? statut, Duration apres) =>
+          etatSeanceFamille(
+            seanceFictive(debutUtc: _t0, avecHorloge: false, statut: statut),
+            maintenantServeurUtc: _t0.add(fin + apres),
+            grace: const Duration(minutes: 10),
+          );
+      const Duration dedans = Duration(minutes: 5);
+      const Duration passe = Duration(minutes: 10);
+      // Dans le depassement, rien ne dit que la seance est finie.
       expect(
-        _etat(seanceFictive(debutUtc: _t0, avecHorloge: false), apres),
-        EtatSeanceFamille.terminee,
+        etat(StatutSeance.planifiee, dedans),
+        EtatSeanceFamille.horaireIncertain,
       );
+      expect(etat(StatutSeance.enCours, dedans), EtatSeanceFamille.prolongee);
+      // Passe le depassement : terminee, quoi que dise le statut.
+      expect(etat(StatutSeance.planifiee, passe), EtatSeanceFamille.terminee);
+      expect(etat(StatutSeance.enCours, passe), EtatSeanceFamille.terminee);
       expect(
-        _etat(
-          seanceFictive(
-            debutUtc: _t0,
-            avecHorloge: false,
-            statut: StatutSeance.enCours,
-          ),
-          apres,
-        ),
-        EtatSeanceFamille.prolongee,
+        etat(StatutSeance.enCours, const Duration(days: 3)),
+        EtatSeanceFamille.terminee,
       );
     });
 

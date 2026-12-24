@@ -836,8 +836,21 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final AsyncValue<EtatAttenteSalle> lecture = ref.watch(
       etatAttenteSalleProvider(widget.seanceId),
     );
-    return !lecture.hasValue && !lecture.hasError;
+    if (lecture.hasValue || lecture.hasError) {
+      _delaiLecture?.cancel();
+      _delaiLecture = null;
+      return false;
+    }
+    // Un serveur qui ne repond pas ne retient pas la scene : passe le delai,
+    // elle redevient celle d'avant.
+    _delaiLecture ??= Timer(AppDelais.requeteMax, () {
+      if (mounted) setState(() => _lectureTropLongue = true);
+    });
+    return !_lectureTropLongue;
   }
+
+  Timer? _delaiLecture;
+  bool _lectureTropLongue = false;
 
   void _arreterRelectureAttente() {
     _relireAttente?.cancel();
@@ -1275,6 +1288,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   @override
   void dispose() {
     _verifierAbsence?.cancel();
+    _delaiLecture?.cancel();
     // La page se desabonne ; la seance de l'appel continue (salle reduite),
     // seule celle de la page seule meurt avec elle.
     _seanceSuivie?.removeListener(_seanceChange);
@@ -2446,52 +2460,65 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// enseignant n'est pas dans la salle : pas encore arrive, ou parti. Avant,
   /// la phrase d'attente ne s'affichait que si personne d'autre n'etait
   /// visible.
-  void _veillerEnseignant(List<ParticipantSalle> liste) {
+  ///
+  /// [absenceConfirmee] : le serveur vient de dire que l'enseignant n'est pas
+  /// en classe ; [dejaVenu] : qu'il y est deja venu.
+  void _veillerEnseignant(
+    List<ParticipantSalle> liste, {
+    bool absenceConfirmee = false,
+    bool dejaVenu = false,
+  }) {
     if (_acces?.role != AccesSalle.roleEleve) return;
     if (!liste.any((ParticipantSalle p) => p.estLocal)) return;
     // La seance est finie, plus personne n'est attendu.
     if (_apresLaFin) return;
+    final bool present = enseignantDansLaSalle(liste);
+    final bool seul = !liste.any((ParticipantSalle p) => !p.estLocal);
     final AnnonceGeste? annonce = _veille.observer(
-      enseignantPresent: enseignantDansLaSalle(liste),
+      enseignantPresent: present,
       // Seul dans la salle, la scene d'attente dit deja « Votre professeur
       // n'est pas encore arrive » : l'annonce de tete ne le redit pas.
-      seul: !liste.any((ParticipantSalle p) => !p.estLocal),
-      absenceConfirmee: _absenceConfirmee,
+      seul: seul,
+      absenceConfirmee: absenceConfirmee,
+      dejaVenu: dejaVenu,
       tutoie: _tutoieSalle,
     );
     if (annonce != null) _annoncer(annonce);
-    if (enseignantDansLaSalle(liste)) {
+    if (present || seul || _veille.dit) {
       _verifierAbsence?.cancel();
       _verifierAbsence = null;
-    } else if (!_absenceConfirmee && _verifierAbsence == null) {
-      _verifierAbsence = Timer(Duration.zero, _confirmerAbsence);
+    } else {
+      _verifierAbsence ??= Timer(Duration.zero, _confirmerAbsence);
     }
   }
 
-  /// Le serveur a dit que l'enseignant n'est pas en classe. Un camarade peut
-  /// apparaitre avant l'enseignant dans la liste de la salle : sans cette
-  /// reponse, « pas encore arrive » serait une supposition.
-  bool _absenceConfirmee = false;
+  /// Un camarade peut apparaitre avant l'enseignant dans la liste de la salle :
+  /// « pas encore arrive » serait une supposition. La question est posee au
+  /// serveur juste avant chaque annonce ; sa reponse ne sert qu'une fois.
   Timer? _verifierAbsence;
 
   Future<void> _confirmerAbsence() async {
+    final Timer? demande = _verifierAbsence;
     bool present = false;
+    bool venu = false;
     try {
       final EtatAttenteSalle etat = await ref
           .read(portSalleAttenteProvider)
-          .lire(widget.seanceId);
+          .lire(widget.seanceId)
+          .timeout(AppDelais.requeteMax);
       present = etat.enseignantPresent ?? false;
+      venu = etat.enseignantVenu;
     } on Object {
       // Le serveur ne le dit pas : la liste de la salle decide, comme avant.
     }
-    if (!mounted || _verifierAbsence == null) return;
+    // La question ne se pose plus, ou s'est posee a nouveau depuis.
+    if (!mounted || demande == null || _verifierAbsence != demande) return;
     if (present) {
       _verifierAbsence = Timer(rythmeAttente, _confirmerAbsence);
       return;
     }
-    _absenceConfirmee = true;
     _verifierAbsence = null;
-    _veillerEnseignant(_participants);
+    _veillerEnseignant(_participants, absenceConfirmee: true, dejaVenu: venu);
   }
 
   /// Pourquoi le serveur a retire cet observateur. LiveKit ne dit que «
@@ -3158,6 +3185,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // reportee ou annulee), lu au serveur pour l'eleve.
         attente: _attenteServie(vue),
         attenteEnLecture: _attenteEnLecture(vue),
+        enseignantParti: _veille.vu,
         attendu: enseignant ? null : seance.nomEnseignant,
         // La meme reponse que le panneau des eleves.
         eleveInterrompu:
@@ -4814,6 +4842,12 @@ class VeilleEnseignant {
   bool _vu = false;
   bool _dit = false;
 
+  /// L'enseignant est deja venu dans la salle.
+  bool get vu => _vu;
+
+  /// Son absence est deja dite.
+  bool get dit => _dit;
+
   /// L'annonce a poser pour cette observation, ou `null`.
   ///
   /// [seul] : personne d'autre n'est dans la salle. Tant que l'enseignant
@@ -4823,6 +4857,7 @@ class VeilleEnseignant {
     required bool enseignantPresent,
     bool seul = false,
     bool absenceConfirmee = true,
+    bool dejaVenu = false,
     bool tutoie = false,
   }) {
     if (enseignantPresent) {
@@ -4831,6 +4866,7 @@ class VeilleEnseignant {
       return null;
     }
     if (_dit) return null;
+    if (dejaVenu) _vu = true;
     if (!_vu && (seul || !absenceConfirmee)) return null;
     _dit = true;
     return _vu

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/controle/service_controle.dart' show graceApresFin;
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
@@ -99,10 +100,17 @@ class AffichageSeance {
     final EtatSeanceFamille brut = etatSeanceFamille(
       seance,
       maintenantServeurUtc: maintenantServeurUtc,
+      grace: horlogeClasse?.graceApresFin ?? graceApresFin,
     );
+    // Sans fenetre lisible pour la seance, l'horloge de la classe tranche avant
+    // tout calcul, « terminee » comprise ; seul un statut clos passe devant.
+    final bool sansFenetre =
+        brut == EtatSeanceFamille.horaireIncertain ||
+        seance.fenetre == null &&
+            etatSeanceFamille(seance, maintenantServeurUtc: null) ==
+                EtatSeanceFamille.horaireIncertain;
     final SessionClockVM? porte =
-        brut == EtatSeanceFamille.horaireIncertain &&
-            horlogeConfirmeLaPorte(horlogeClasse, seance)
+        sansFenetre && horlogeConfirmeLaPorte(horlogeClasse, seance)
         ? horlogeClasse
         : null;
     final HorlogeAffichee? foyer = seance.heureFoyer;

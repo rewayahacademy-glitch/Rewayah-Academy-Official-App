@@ -28,6 +28,7 @@ import 'package:rewayah_academy/core/vivant/entree/praxis_pancarte.dart';
 import 'package:rewayah_academy/features/admin_planning/feuille_nouvelle_date.dart'
     show quandSeanceReportee;
 import 'package:rewayah_academy/features/salle/salle_page.dart';
+import 'package:rewayah_academy/features/salle/scene_classe.dart';
 
 import '../../capture/outil_capture.dart'
     show chargerPolicesDuDepot, fixerVueCapture, hoteCapture;
@@ -142,6 +143,17 @@ const ParticipantSalle _camarade = ParticipantSalle(
   role: 'student',
   estLocal: false,
   micro: false,
+  camera: false,
+  parle: false,
+  qualite: QualiteLien.bonne,
+);
+
+const ParticipantSalle _enseignant = ParticipantSalle(
+  identite: 'p1',
+  nom: 'Idris',
+  role: 'teacher',
+  estLocal: false,
+  micro: true,
   camera: false,
   parle: false,
   qualite: QualiteLien.bonne,
@@ -310,6 +322,61 @@ void main() {
       await tester.pump(const Duration(seconds: 21));
       await tester.pump(const Duration(seconds: 1));
       expect(find.text(t.salle.seulEnseignant), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('le serveur ne repond jamais : 20 s, puis la scene d avant', (
+      WidgetTester tester,
+    ) async {
+      await _seul(tester, port: _PortLent());
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.text(t.salle.arrivee.titre), findsOneWidget);
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(t.salle.arrivee.titre), findsNothing);
+      expect(find.text(t.salle.pancarte.enseignantPasEncore), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('l enseignant sort : la scene et l annonce disent la meme '
+        'chose', (WidgetTester tester) async {
+      // Le serveur ne sait pas encore qu'il est sorti.
+      final FausseSalleAttente port = FausseSalleAttente(_enClasse);
+      final FauxMoteurSalle moteur = await _seul(tester, port: port);
+      moteur.publier(<ParticipantSalle>[_local('student'), _enseignant]);
+      await tester.pump(const Duration(seconds: 1));
+      moteur.publier(<ParticipantSalle>[_local('student')]);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(t.classe.enseignantEnClasse.present), findsNothing);
+      expect(find.text(t.salle.arrivee.imageArrive), findsNothing);
+      expect(find.text(t.salle.pancarte.enseignantPasEncore), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(SceneClasse),
+          matching: find.text(t.salle.situations.enseignantPartiTitre),
+        ),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('le serveur est interroge juste avant chaque annonce : une '
+        'vieille reponse ne sert pas', (WidgetTester tester) async {
+      final FausseSalleAttente port = FausseSalleAttente(
+        const EtatAttenteSalle(
+          situation: SituationAttente.attenteTitulaire,
+          enseignantPresent: false,
+        ),
+      );
+      final FauxMoteurSalle moteur = await _seul(tester, port: port);
+      await tester.pump(const Duration(seconds: 1));
+      // Il entre en classe ; un camarade parait ici avant lui.
+      port.etat = _enClasse;
+      moteur.publier(<ParticipantSalle>[_local('student'), _camarade]);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(t.salle.seulEnseignant), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
     });
   });
