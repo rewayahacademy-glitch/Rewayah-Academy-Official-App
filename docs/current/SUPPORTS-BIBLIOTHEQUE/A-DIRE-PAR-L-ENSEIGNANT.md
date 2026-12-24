@@ -202,4 +202,4 @@ Ces pages attendent la relecture du directeur. La source de chaque ligne est dan
 - « Wa-tabb » (verset 1) : à l'arrêt, le « b » reste doublé, puis il rebondit.
 
 **Sourate 112, Al-Ikhlâs.**
-- Dans le livre des enfants, « ahad » (verset 4) est seul sur la dernière ligne. L'élève lit « koufouwan ahad » d'un seul souffle.
+- Verset 4 : l'élève le lit d'un seul souffle, jusqu'à « ahad ». Sans ce mot, la phrase n'est pas finie.
