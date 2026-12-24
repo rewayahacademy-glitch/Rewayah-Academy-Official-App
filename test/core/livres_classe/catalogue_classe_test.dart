@@ -8,7 +8,6 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/livres/catalogue_tanzil.g.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart';
 import 'package:rewayah_academy/core/livres_classe/feuille_enseignant.dart';
@@ -29,6 +28,20 @@ LivreLu _lire(String nom) => LivreLu.depuisJson(
     ),
   ) as Map<String, Object?>,
 );
+
+/// Les dix-sept sourates des bases, telles que le vocabulaire de l'academie les
+/// ecrit : « An-Nâs (114) 6 ».
+Map<int, String> _nomsDuVocabulaire() {
+  final String ligne = File('.claude/skills/programme-rewayah/SKILL.md')
+      .readAsLinesSync()
+      .firstWhere((String l) => l.startsWith('**Les 17 sourates des bases'));
+  return <int, String>{
+    for (final RegExpMatch m in RegExp(
+      r'(?:: |· )([^·(]+?)(?: \((\d+)\))? \d+(?= ·|\.)',
+    ).allMatches(ligne))
+      int.parse(m[2] ?? '1'): m[1]!,
+  };
+}
 
 /// Tous les reglages qui changent un fichier.
 Iterable<(LivreClasse, ReglageLivre)> _tous() sync* {
@@ -203,40 +216,30 @@ void main() {
         }
       });
 
-      // Une seule ecriture (pilote, 24/12/2026) : la page, l'en-tete du lecteur
-      // et « Aller a » lisent les noms dans la meme table.
-      test('la page d ouverture ecrit les sourates comme le Coran de '
-          'l application, ${age.name}', () {
-        final Map<String, Object?> table = jsonDecode(
-          File(_chemin(livreTanzil.sommaire)).readAsStringSync(),
-        ) as Map<String, Object?>;
-        final Map<int, String> noms = <int, String>{
-          for (final Object? s in table['sourates']! as List<Object?>)
-            (s! as List<Object?>)[0]! as int:
-                (s as List<Object?>)[2]! as String,
-        };
+      // Une seule ecriture (pilote, 24/12/2026) : celle du vocabulaire de
+      // l'academie, « Al-Fatiha », « An-Nâs », jamais « Al-Faatiha ».
+      test('la page d ouverture ecrit les sourates comme le vocabulaire de '
+          'l academie, ${age.name}', () {
+        final Map<int, String> noms = _nomsDuVocabulaire();
+        expect(noms, hasLength(17));
         final LivreLu lu = _lire('coran-${age.name}');
         final String dit = <String>[
           for (final OrdreDessin o in lu.pages('').first.ordres)
             if (o is OrdreTexte) o.texte,
         ].join('\n');
-        final Set<String> ecrits = <String>{
-          for (final RegExpMatch m in RegExp(
-            r"(?:\bA[a-z]{1,2}-[A-Z][A-Za-z']*|\bAbasa\b|\bQuraish\b)",
-          ).allMatches(dit))
+        // Des dix-sept, elle nomme la premiere, celle que la derniere part
+        // coupe, et la derniere ; les autres noms sont ceux des livres.
+        for (final int s in <int>[1, 100, 114]) {
+          expect(dit, contains(noms[s]), reason: 'sourate $s');
+        }
+        final List<String> ecrits = <String>[
+          for (final RegExpMatch m in RegExp(r'A[a-z]{1,2}-\S+').allMatches(dit))
             m[0]!,
-        };
-        // Al-Faatiha, les six premieres parts sourate par sourate, puis la ou
-        // commencent et finissent les deux dernieres.
-        expect(ecrits, <String>{
-          for (final int s in <int>[
-            1,
-            for (int n = 78; n <= 94; n++) n,
-            100,
-            114,
-          ])
-            noms[s]!,
-        });
+        ];
+        expect(ecrits.length, greaterThan(17));
+        for (final String nom in ecrits) {
+          expect(nom, isNot(matches(RegExp('aa|ee|oo'))));
+        }
       });
 
       test('les versets se suivent sans trou, ${age.name}', () {

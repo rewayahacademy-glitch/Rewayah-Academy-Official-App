@@ -4,7 +4,7 @@
 
 ## Ce qui change
 
-1. **Une page ouvre le livre.** Al-Fatiha, puis les huit parts du juz (celles du Mushaf : 78:1, 80:1, 82:1, 84:1, 87:1, 90:1, 94:1, 100:9), avec leur page ; trois consignes à l'élève, trois à l'enseignant. Les mêmes consignes que dans la feuille « À dire ». Ses mots : `outils/supports-classe/ouvertures.json`. Le livre n'existe qu'en français : cette page aussi. Les noms des sourates s'y écrivent comme dans le Coran de l'application (« Al-Faatiha »), donc comme dans l'en-tête du lecteur (pilote, 24/12) : ils viennent de la même table, un essai le vérifie.
+1. **Une page ouvre le livre.** Al-Fatiha, puis les huit parts du juz (celles du Mushaf : 78:1, 80:1, 82:1, 84:1, 87:1, 90:1, 94:1, 100:9), avec leur page ; trois consignes à l'élève, trois à l'enseignant. Les mêmes consignes que dans la feuille « À dire ». Ses mots : `outils/supports-classe/ouvertures.json`. Le livre n'existe qu'en français : cette page aussi. Les noms des sourates s'y écrivent comme dans le vocabulaire de l'académie : « Al-Fatiha », « Al-Burûj », « An-Nâs » (pilote, 24/12). Ils se lisent dans la table des livres, et rien ne se compose si elle s'écarte du vocabulaire. L'en-tête du lecteur écrit encore « Al-Faatiha » : la table du Coran de l'application, écrite à l'anglaise, sera corrigée dans un lot à part, par la session des supports.
 2. **Aucune page ne finit plus entre un serment, une condition ou une question, et ce qui vient après.** 29 fins de page étaient fautives, aux trois tailles : les coupes d'At-Takwîr et d'Ash-Shams, et 24 autres.
 3. **Les ornements du Moushaf** (PR #1107, qui s'éteint) sont dans ces pages : le nom de la sourate dans un médaillon, le numéro du verset dans une rosace, Al-Ikhlâs un verset par ligne chez les enfants.
 
