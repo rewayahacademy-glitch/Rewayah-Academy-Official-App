@@ -1003,6 +1003,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
             choisie: choisie?.jeton,
             tranche: widget.tranche,
             adulte: c.sujet.typePublic == 'adulte',
+            accorde: _accorde,
             onChoisir: (CarteVitrine k) =>
                 _changer((BrouillonVitrine b) => b.copie(choisie: k)),
             ouvrirEnseignants: _ouvrirEnseignants,

@@ -25,11 +25,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
-import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
 import '../../core/finance/tarifs_publics.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/offres/format_cours.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/service_offres.dart';
 import '../../core/offres/vitrine.dart';
@@ -40,6 +40,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/status_pill.dart';
+import '../cours_individuel/cartes_choix_cours.dart' show phrasesPrix;
 import 'libelles_vitrine.dart';
 
 /// Les lignes de detail d'une carte, dans l'ordre de la maquette : langue,
@@ -53,6 +54,7 @@ List<(AppIcon, String, String)> lignesCarteVitrine({
   required Montant? prix,
   ReglesAcademie? regles,
   bool adulte = false,
+  PrixAccorde? accorde,
 }) {
   final String? langue = nomLangueVitrine(carte.langue, langues);
   final bool feminin =
@@ -87,13 +89,20 @@ List<(AppIcon, String, String)> lignesCarteVitrine({
         'duree',
         LibellesGroupe.insecable(t.vitrine.duree(duree: duree)),
       ),
-    if (prix != null)
-      (
-        AppIcons.paiements,
-        'prix',
-        t.vitrine.prixMois(prix: formaterMontant(prix)),
-      ),
+    if (prix != null) (AppIcons.paiements, 'prix', _texteDuPrix(prix, accorde)),
   ];
+}
+
+/// Le prix du mois ; pour une famille a qui la direction a accorde un prix, le
+/// sien, jusqu'a quand, puis le prix public (les memes mots que la page du
+/// choix).
+String _texteDuPrix(Montant public, PrixAccorde? accorde) {
+  final ({String prix, String? ensuite}) p = phrasesPrix(
+    public,
+    accorde: accorde,
+    format: FormatCours.classe,
+  );
+  return <String>[p.prix, ?p.ensuite].join('\n');
 }
 
 /// L'etat d'une carte, dit : « Classe ouverte, avec son enseignant » pour une
@@ -114,6 +123,7 @@ class CarteVitrineVue extends ConsumerWidget {
     required this.onChoisir,
     this.tranche,
     this.adulte = false,
+    this.accorde,
     this.action,
     this.ouvrirEnseignants,
     super.key,
@@ -140,6 +150,9 @@ class CarteVitrineVue extends ConsumerWidget {
   /// Vrai pour un public adulte : le prix lu est celui d'un adulte.
   final bool adulte;
 
+  /// Le prix accorde a l'eleve ; `null` chez la direction, ou sans accord.
+  final PrixAccorde? accorde;
+
   /// Une petite action de la direction, en bas de la carte (retirer un
   /// creneau publie a la main) ; `null` chez la famille.
   final Widget? action;
@@ -155,6 +168,7 @@ class CarteVitrineVue extends ConsumerWidget {
       prix: ref.watch(prixPublicsProvider).value?.pour(adulte: adulte),
       regles: ref.watch(reglesAcademieProvider).value,
       adulte: adulte,
+      accorde: accorde,
     );
     final int heure = carte.creneaux.firstOrNull?.heure ?? 12;
     final IconThemeData encreDouce = palette.inkMuted.asIconTheme(
@@ -316,6 +330,7 @@ class GrilleVitrine extends StatelessWidget {
     required this.onChoisir,
     this.tranche,
     this.adulte = false,
+    this.accorde,
     this.actionDe,
     this.ouvrirEnseignants,
     super.key,
@@ -338,6 +353,9 @@ class GrilleVitrine extends StatelessWidget {
 
   /// Vrai pour un public adulte (le prix lu).
   final bool adulte;
+
+  /// Le prix accorde a l'eleve ; `null` chez la direction, ou sans accord.
+  final PrixAccorde? accorde;
 
   /// La petite action de la direction sur une carte, ou `null`.
   final Widget? Function(CarteVitrine carte)? actionDe;
@@ -364,6 +382,7 @@ class GrilleVitrine extends StatelessWidget {
                 choisie: choisie == carte.jeton,
                 tranche: tranche,
                 adulte: adulte,
+                accorde: accorde,
                 action: actionDe?.call(carte),
                 ouvrirEnseignants: ouvrirEnseignants == null
                     ? null
