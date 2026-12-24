@@ -271,8 +271,8 @@ class FeuilleAllerALivre extends ConsumerWidget {
           for (final ChapitreLivre c in lu.chapitres(version))
             c.numero!: c.page,
         },
-        libelleSemantique: (Sourate sourate, int page) => t.tc.coran.sommaire
-            .allerA(sourate: sourate.nomTranslittere, page: page),
+        libelleSemantique: (Sourate sourate, int page) =>
+            t.tc.coran.sommaire.allerA(sourate: sourate.nom, page: page),
         onChoisir: (Sourate _, int page) => _aller(context, page),
       );
     }

@@ -345,10 +345,7 @@ class _FeuilleNavigationCoranEtat
               invitationIndisponible: widget.souratesIndisponibles,
               libelleSemantique: (Sourate sourate, int page) =>
                   widget.libelleSourate?.call(sourate) ??
-                  t.tc.coran.sommaire.allerA(
-                    sourate: sourate.nomTranslittere,
-                    page: page,
-                  ),
+                  t.tc.coran.sommaire.allerA(sourate: sourate.nom, page: page),
               onChoisir: (Sourate s, int page) =>
                   _choisir(page, sourate: s.numero, verset: 1),
             ),
@@ -447,11 +444,13 @@ class _FeuilleNavigationCoranEtat
             key: FeuilleNavigationCoran.prochesKey,
           ),
         _LigneResultat(
-          key: FeuilleNavigationCoran.cleResultat(
-            resultat.ayah == null
-                ? '${resultat.sourate ?? resultat.page}'
-                : '${resultat.sourate}:${resultat.ayah}',
-          ),
+          // « 18 » rend la sourate 18 et la page 18 : deux cles.
+          key: FeuilleNavigationCoran.cleResultat(switch (resultat) {
+            ResultatRechercheCoran(:final int sourate, :final int ayah) =>
+              '$sourate:$ayah',
+            ResultatRechercheCoran(:final int sourate) => '$sourate',
+            _ => '${resultat.type.name} ${resultat.page}',
+          }),
           resultat: resultat,
           sourate: sourates[resultat.sourate],
           onPress: () => _choisir(
@@ -494,8 +493,7 @@ class _LigneResultat extends StatelessWidget {
   static const double _interligneVerset = 1.8;
 
   /// « Juz 18 » et « Page 18 » viennent du corpus en francais ; l'ecran les
-  /// ecrit dans la langue choisie (le nom d'une sourate, lui, est celui de
-  /// l'edition).
+  /// ecrit dans la langue choisie, comme le nom d'une sourate.
   String get _libelle => switch (resultat.type) {
     TypeResultatRecherche.juz => t.eleve.coran.juz(juz: '${resultat.juz}'),
     TypeResultatRecherche.page => t.tc.coran.navigation.pageNumero(
@@ -504,7 +502,7 @@ class _LigneResultat extends StatelessWidget {
     TypeResultatRecherche.reference || TypeResultatRecherche.texte =>
       sourate == null
           ? resultat.libelle
-          : '${sourate!.nomTranslittere} · ${isolerSens(resultat.libelle)}',
+          : '${sourate!.nom} · ${isolerSens(resultat.libelle)}',
     TypeResultatRecherche.sourate => resultat.libelle,
   };
 
@@ -514,7 +512,7 @@ class _LigneResultat extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final String page = t.tc.coran.navigation.pageNumero(page: resultat.page);
     final String? nomArabe = resultat.type == TypeResultatRecherche.sourate
-        ? sourate?.nomArabe
+        ? sourate?.titreArabe
         : null;
     final String? verset = resultat.texte;
 

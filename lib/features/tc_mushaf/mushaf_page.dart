@@ -278,7 +278,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     final String sourate =
         vue?.sections
             .where((SectionSourate s) => s.sourateNumero == numeroSourate)
-            .map<String?>((SectionSourate s) => s.sourate?.nomTranslittere)
+            .map<String?>((SectionSourate s) => s.sourate?.nom)
             .whereType<String>()
             .firstOrNull ??
         t.eleve.coran.titre;
@@ -975,7 +975,7 @@ class _Entete extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          sourate?.nomTranslittere ?? t.eleve.coran.titre,
+          sourate?.nom ?? t.eleve.coran.titre,
           style: palette.inkStrong.applyTo(
             textes.titleMedium ?? const TextStyle(),
           ),
@@ -1180,7 +1180,7 @@ class _EnteteCompactEtat extends State<_EnteteCompact> {
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        sourate?.nomTranslittere ?? t.eleve.coran.titre,
+                        sourate?.nom ?? t.eleve.coran.titre,
                         maxLines: 1,
                         softWrap: false,
                         style: palette.inkStrong.applyTo(
