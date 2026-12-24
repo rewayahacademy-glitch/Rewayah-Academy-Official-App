@@ -38930,14 +38930,14 @@ class Traductions$livresClasse$parties$fr {
 
 	// Translations
 
-	/// fr: 'Les lettres'
-	String get lettres => 'Les lettres';
+	/// fr: 'Les lettres et les voyelles brèves'
+	String get lettres => 'Les lettres et les voyelles brèves';
 
-	/// fr: 'Lire avec les voyelles'
-	String get voyelles => 'Lire avec les voyelles';
+	/// fr: 'De l'allongement à la chadda'
+	String get voyelles => 'De l\'allongement à la chadda';
 
-	/// fr: 'Lire dans le Coran'
-	String get lecture => 'Lire dans le Coran';
+	/// fr: 'Les règles de récitation et l'écriture du Mushaf'
+	String get lecture => 'Les règles de récitation et l\'écriture du Mushaf';
 
 	/// fr: 'Les sourates courtes'
 	String get sourates => 'Les sourates courtes';

@@ -24244,9 +24244,9 @@
       "invocations": "Daily invocations"
     },
     "parties": {
-      "lettres": "The letters",
-      "voyelles": "Reading with vowels",
-      "lecture": "Reading in the Quran",
+      "lettres": "Letters and short vowels",
+      "voyelles": "From long vowels to doubled letters",
+      "lecture": "Recitation rules and Mushaf script",
       "sourates": "The short surahs"
     },
     "tailles": {
