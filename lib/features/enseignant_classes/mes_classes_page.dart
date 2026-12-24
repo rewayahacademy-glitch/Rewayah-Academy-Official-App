@@ -31,6 +31,7 @@ import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
     show depassementClasseProvider;
 import '../../core/theme/app_color_pair.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -43,6 +44,7 @@ import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
+import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/point_rappel.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/section_header.dart';
@@ -351,8 +353,8 @@ class MesClassesPage extends ConsumerWidget {
                             ),
                         ],
                       )
-                    : _GrilleClasses(
-                        cartes: <Widget>[
+                    : GrilleCartes(
+                        children: <Widget>[
                           // La Classe a la une : la meme carte, en premier.
                           if (une != null)
                             ClasseALaUne(
@@ -426,13 +428,22 @@ class MesClassesPage extends ConsumerWidget {
             MediaQuery.textScalerOf(contexte).scale(1),
           );
           if (contraintes.maxWidth / facteur >= seuilColonnes) {
+            // La colonne « Commun » cede quelques points quand ils suffisent a
+            // ranger deux Classes cote a cote (1280).
+            final double pourDeux =
+                (2 * AppGabarit.largeurMinCarte + AppSpacing.lg) * facteur;
+            final double reste =
+                contraintes.maxWidth - AppSpacing.xxl - pourDeux;
+            final double commun = reste >= largeurCommunMin * facteur
+                ? math.min(reste, largeurCommun * facteur)
+                : largeurCommun * facteur;
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Expanded(child: corps),
                 Ecart.hXxl,
                 SizedBox(
-                  width: largeurCommun * facteur,
+                  width: commun,
                   child: Column(
                     key: const ValueKey<String>('classes-commun'),
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -478,57 +489,9 @@ class MesClassesPage extends ConsumerWidget {
 
   /// La largeur de la colonne « Commun » sur ordinateur (maquette : 360).
   static const double largeurCommun = 360;
-}
 
-/// Les Classes en cartes : deux colonnes quand la place le permet (320 de
-/// large au moins par carte, texte agrandi compris), une seule sinon. Aucune
-/// hauteur fixe : chaque rangee prend la hauteur de ses cartes.
-class _GrilleClasses extends StatelessWidget {
-  const _GrilleClasses({required this.cartes});
-
-  final List<Widget> cartes;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext contexte, BoxConstraints contraintes) {
-      final double facteur = math.max(
-        1,
-        MediaQuery.textScalerOf(contexte).scale(1),
-      );
-      final int colonnes =
-          contraintes.maxWidth / facteur >= 2 * 320 + AppSpacing.lg ? 2 : 1;
-      final List<Widget> rangees = <Widget>[];
-      for (int i = 0; i < cartes.length; i += colonnes) {
-        rangees.add(
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                for (int j = 0; j < colonnes; j++) ...<Widget>[
-                  if (j > 0) Ecart.hLg,
-                  Expanded(
-                    child: i + j < cartes.length
-                        ? cartes[i + j]
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          for (final (int i, Widget r) in rangees.indexed) ...<Widget>[
-            if (i > 0) Ecart.vLg,
-            r,
-          ],
-        ],
-      );
-    },
-  );
+  /// Ce que la colonne « Commun » garde au moins : son titre sur une ligne.
+  static const double largeurCommunMin = 320;
 }
 
 /// L'etat du bouton d'une Classe a [maintenant] : le seuil d'ouverture est
