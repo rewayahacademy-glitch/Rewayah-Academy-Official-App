@@ -19,12 +19,12 @@ Le même message confie le suivi et les décisions de toutes les sessions au pil
 
 | | Support de classe : des pages normales, sans jeu, sans personnage, sans son | Où on en est, le 24/12 |
 |---|---|---|
-| 1 | **Juz 'Amma en grands mots** : Al-Fatiha et le dernier juz | Fait : 146, 114 et 74 pages selon la taille. Chaque mot relu par programme contre le Mushaf de l'application. Les fins de ligne et trois pages qui finissent dans un verset sont **à relire par un enseignant** |
+| 1 | **Juz 'Amma en grands mots** : Al-Fatiha et le dernier juz | Fait : 145, 114 et 74 pages selon la taille. Chaque mot relu par programme contre le Mushaf de l'application. Les fins de ligne et trois pages qui finissent dans un verset sont **à relire par un enseignant** |
 | 2 | **Apprendre à lire**, un seul livre, quatre parties | |
 | | 1. Les lettres, avec tout l'alphabet en première page | Fait : 407 lignes. Contrôlé par programme, relu par un second agent. **À relire par un enseignant** |
 | | 2. Lire avec les voyelles, jusqu'à la chadda | Fait : 650 lignes. **Fermé** : 160 groupes de mots attendent la relecture du directeur |
-| | 3. Lire dans le Coran, et deux règles à la fin | Fait : 251 lignes, presque toutes de vrais versets. Relu par trois agents. **À relire par un enseignant** |
-| | 4. Les sourates courtes, leçon par leçon | À écrire, après le lot de la Bibliothèque |
+| | 3. Lire dans le Coran | Fait : 225 lignes, presque toutes de vrais versets. Relu par trois agents. **À relire par un enseignant** |
+| | 4. Les sourates courtes, d'Al-Masad à Az-Zalzalah, leçon par leçon ; et les deux dernières règles, chacune le jour où elle reçoit son nom | Fait : quatorze leçons, sept révisions, 43, 36 et 29 pages. Chaque page de sourate est celle de Juz 'Amma, ligne pour ligne. **À relire par un enseignant.** Pas encore dans l'application : une PR à part, après celle des cinq livres |
 | 3 | **Les ablutions** : un geste, un dessin, une parole | Fait : 14 pages, garçon et fille, homme et femme. Comparées à leurs sources. **À relire par le directeur** |
 | 4 | **La prière** | Fait : 27 pages. Relue par le directeur (23/12) |
 | 5 | **Les invocations quotidiennes** | Fait : 19 pages. Relues par le directeur (23/12), sauf les deux paroles dites à une femme |
@@ -41,7 +41,7 @@ lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ic
 1. **La même page pour toute la classe.** Mêmes lignes, sur un téléphone comme sur un ordinateur : quand l'enseignant dit « la troisième ligne », c'est la même pour chacun. La page est
    donc un dessin, mis à l'échelle de l'écran ; elle ne se recompose jamais.
 2. **L'âge change la taille des caractères et le nombre de lignes, jamais le contenu.** Chaque livre retient sa page exacte, classe par classe : l'application sait déjà le faire (`DANS-L-APPLICATION.md`). En
-   changeant de taille, on garde l'endroit : le verset, la ligne de la leçon, la page illustrée. **Dans les trois livres de lecture, l'endroit se dit « leçon 3, ligne 5 »**, jamais « page 9 » : la page change avec la taille, pas la ligne.
+   changeant de taille, on garde l'endroit : le verset, la ligne de la leçon, la page illustrée. **Dans « Apprendre à lire », l'endroit se dit « leçon 3, ligne 5 »**, jamais « page 9 » : la page change avec la taille, pas la ligne.
    Avec trois tailles, c'est la seule façon que « ligne 5 » soit la même pour tous (accord du pilote, 23/12). Les pages d'« Apprendre à lire », elles, se comptent du début à la fin du livre, dans chaque taille.
 3. **Toutes les lignes vont d'un bord à l'autre**, comme dans un Moushaf imprimé, sans déformer un mot, et sans un trait plus long que deux lettres. Un mot seul sur sa ligne n'est pas étiré : il se pose au milieu, comme la dernière ligne d'une sourate quand elle est courte.
 4. **Une page finit avec un verset**, ou à un signe de pause du Mushaf : trois pages en tout finissent dans un verset, à confirmer par un enseignant. En haut de chaque page : la sourate et ses versets. **Une ligne non plus ne finit pas n'importe où** : ce n'est
@@ -111,7 +111,7 @@ La seule question de ce plan (« le Coran de l'enfant muet, ou une récitation p
 | Fichier | Ce qu'il dit |
 |---|---|
 | **La page « À relire par le directeur »** (https://claude.ai/artifact/CgdA4fsFnvGkPJSuzvDGUB) | En tête, ce qui attend : les 160 groupes de mots du livre des voyelles pas encore relus, chacun avec le verset autour, par paquets de vingt ; et les deux paroles dites à une femme. Puis ce qui est décidé, avec un crayon pour y revenir. Puis, repliés, tous les textes des trois livres illustrés, avec leur dessin et leur source, et l'anglais. Ses réponses se lisent dans la base de la page, collection `relecture` (un paquet : `paquet-<n>` ; un groupe de mots : `v-<sourate>-<verset>-<premier mot>-<dernier mot>` ; une décision : `d-<nom>`). Elle se refait avec `node page/a-relire.mjs <dossier>`, depuis `outils/supports-vivants` |
-| `A-DIRE-PAR-L-ENSEIGNANT.md` | Ce que l'enseignant dit, sans que la page le porte : les trois livres de lecture, leçon par leçon, et le Coran aux grands mots. À relire par un enseignant |
+| `A-DIRE-PAR-L-ENSEIGNANT.md` | Ce que l'enseignant dit, sans que la page le porte : les quatre parties d'« Apprendre à lire », leçon par leçon, et le Coran aux grands mots. À relire par un enseignant |
 | **`DECISIONS-2026-12-23.md`** | Les réponses du directeur mot pour mot, les décisions du pilote, et ce qui s'ouvre, livre par livre |
 | `PRIERE-CINQ-POINTS.md` | Ce que le livret du cheikh Ibn Baz répond aux cinq points « à vérifier par le directeur » |
 | `ORDRE-SUPPORTS-VIVANTS-2026-12-22.md` | Toutes les demandes du directeur, mot pour mot, dans l'ordre |

@@ -32,14 +32,14 @@ const bloc = (debut) => { const l = contenu.split("\n").find((x) => x.startsWith
 const entier = (...noms) => noms.map((n) => R[n].ar).join("، ");
 
 // ───────── Ce qui est décidé : ses mots à lui, puis les décisions du pilote ─────────
-const dc = join(depot, "outils/supports-classe"), U = ["lettres", "voyelles", "lecture"].flatMap((l) => JSON.parse(readFileSync(join(dc, `${l}.json`), "utf8")).unites), regles = U.filter((u) => u.regle), finYa = U.find((u) => u.titre?.startsWith("Le ya")).lignes.find((l) => l.startsWith("=")).split(" ").map((x) => x.slice(1));
+const dc = join(depot, "outils/supports-classe"), lisUnites = (l) => JSON.parse(readFileSync(join(dc, `${l}.json`), "utf8")).unites, U = ["lettres", "voyelles", "lecture", "sourates"].flatMap(lisUnites), regles = U.filter((u) => u.regle), finYa = U.find((u) => u.titre?.startsWith("Le ya")).lignes.find((l) => l.startsWith("=")).split(" ").map((x) => x.slice(1));
 const allonges = U.find((u) => u.code === "N9").lignes.find((l) => l.startsWith("=")).split(" ").map((x) => x.slice(1)), alifs = [R["tachahhoud-4"].ar.split(" ").find((m) => /^إِلَ\u0670ه/.test(m)), R.basmala.ar.split(" ")[2]], six = contenu.split("\n").find((l) => l.startsWith("> " + R.pardon.ar + "،"))?.slice(2);
 if (regles.length !== 9 || finYa.some((m) => !/ي$/.test(m)) || allonges?.length !== 2 || alifs.some((m) => !m?.includes("\u0670")) || six?.split("،").length !== 6 || R["inv-2"].ar.split(" ").length !== 5 || ["inv-18", "inv-19"].some((x) => R[x].ar[1] !== "\u064e" || R[x].ar[2] === "\u0651")) throw new Error("une réponse du directeur n'est plus dans les textes");
 // Ce que les enfants ont sous les yeux : les pages qui finissent dans un verset, et les deux versets de « Lire dans le Coran » dont une fin de rangée est nouvelle (pilote, 24/12/2026).
 const lisLivre = (n) => JSON.parse(readFileSync(join(dc, "livres", n), "utf8")), V0 = (s, v) => mushaf()[`${s}:${v}`].split(" ").filter((m) => m !== "\u06de");
 const finsDePage = lisLivre("grands-mots-enfants.json").donnees.flatMap(([s, , L]) => { const [v, , b] = L.at(-1).slice(-3), W = V0(s, v); return b < W.length ? [`${s}:${v} ${W.slice(Math.max(0, b - 3), b).join(" ")}`] : []; });
 if (finsDePage.map((x) => x.split(" ")[0]).join() !== "78:38,85:9,98:8" || ["adolescents", "adultes"].some((a) => lisLivre(`grands-mots-${a}.json`).donnees.some(([s, , L]) => { const [v, , b] = L.at(-1).slice(-3); return b < V0(s, v).length; }))) throw new Error("les pages qui finissent dans un verset ont changé : revoir la phrase"); finsDePage.forEach((x, i) => (finsDePage[i] = x.replace(/^\S+ /, "")));
-const finsDeRangee = [["L9", 7], ["R4", 15]].flatMap(([code, l]) => { const u = U.filter((x) => x.code === code).at(-1), X = u.lignes[l - 1].split(" ").map((x) => x.slice(1)), c = [0, ...lisLivre("lecture-enfants.json").rangees[`${u.seance}:${l}`], X.length]; return c.slice(1).map((b, i) => X.slice(c[i], b).join(" ")); });
+const finsDeRangee = [["L9", 7], ["R4", 15]].flatMap(([code, l]) => { const u = lisUnites("lecture").find((x) => x.code === code), X = u.lignes[l - 1].split(" ").map((x) => x.slice(1)), c = [0, ...lisLivre("lecture-enfants.json").rangees[`${u.seance}:${l}`], X.length]; return c.slice(1).map((b, i) => X.slice(c[i], b).join(" ")); });
 /** [le nom, le sujet, la réponse, ce qui est fait, l'arabe] */
 const VOUS = [
   ["tawwabin", "Après l'attestation, l'autre parole", "Oui, dès le début", "C'est une page de plus aux ablutions.", R.tawwabin.ar],
@@ -100,7 +100,7 @@ const sources = Object.fromEntries([...liste.matchAll(/^\| (\d+) \| (.+) \|$/gm)
 const court = (s) => s.replace(/\*\*/g, "").replace(/\. À une femme : .*$/, "").replace(/ : «[^»]*»/, "").replace(/ : Allah est satisfait.*$/, "").replace(/\.$/, "");
 const invocations = livres.invocations.pages.map((p) => { const k = p.parole.slice(4), s = sources[k]; if (!s) throw new Error("source absente : " + k); return texte({ id: p.parole, quand: p.geste.replace(/\u00a0/g, " ").replace(/, on dit :$/, "").replace(/ :$/, ""), ar: R[p.parole].ar, sens: R[p.parole].fr.replace(/\u00a0/g, " ") + ".", source: fr(court(s)) + "." }); });
 // ───────── Les mots pris dans un verset : ni un verset entier, ni une phrase coupée à un signe d'arrêt (outils/supports-classe/versets.py) ─────────
-const M = mushaf(), S = nomsLatins(), ARRET = /[\u06d6\u06d7\u06d8\u06da]/, { morceaux } = JSON.parse(readFileSync(join(dc, "livres/morceaux.json"), "utf8")), groupes = new Map(), compte = { voyelles: { verset: 0, phrase: 0 }, lecture: { verset: 0, phrase: 0 } };
+const M = mushaf(), S = nomsLatins(), ARRET = /[\u06d6\u06d7\u06d8\u06da]/, { morceaux } = JSON.parse(readFileSync(join(dc, "livres/morceaux.json"), "utf8")), groupes = new Map(), compte = { voyelles: { verset: 0, phrase: 0 }, lecture: { verset: 0, phrase: 0 }, sourates: { verset: 0, phrase: 0 } };
 const place = (m) => `${m.code[0] === "L" ? "leçon" : "révision"} ${m.code.slice(1)}, ligne ${m.ligne}`, grand = (t) => t[0].toUpperCase() + t.slice(1);
 for (const m of morceaux) {
   if (m.sorte !== "mots") { compte[m.livre][m.sorte]++; continue; }
