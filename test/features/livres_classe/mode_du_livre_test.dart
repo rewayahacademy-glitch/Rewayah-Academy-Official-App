@@ -18,9 +18,11 @@ import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/livres_classe/livres_classe_providers.dart';
+import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
-import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
@@ -30,6 +32,7 @@ import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/signe_age.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/faux_ma_lecture.dart';
 import '../../support/livres_du_site.dart';
 
 const Size _telephone = Size(390, 844);
@@ -80,6 +83,7 @@ Future<void> _ouvrir(
         accesLivreClasseProvider.overrideWith(
           (Ref _, LivreClasse _) async => true,
         ),
+        ...lecteurConnecte(appareil: _appareil),
         ...surcharges,
       ],
     ),
@@ -94,16 +98,35 @@ Future<void> _arrete(
   ReglageLivre reglage = const ReglageLivre(),
 }) async {
   final VoletLivre volet = reglage.plan(livre).voletDe(page);
-  await _memoire.garderReglage(reglage);
-  await _memoire.garderPlace(
-    livre,
-    PlaceLivre(
-      partie: volet.partie,
-      pages: PlaceLivre.pagesDe(livre, volet),
-      page: page,
-      lieu: const LieuLivre(1),
+  await carnetSurAppareil(
+    _appareil,
+    LectureDe(
+      mode: reglage.garde,
+      places: placesDe(<PlaceLecture>[
+        PlaceLecture(
+          ressource: livre.ressourceId,
+          le: DateTime.now().toUtc(),
+          endroit: PlaceLivre(
+            partie: volet.partie,
+            pages: PlaceLivre.pagesDe(livre, volet),
+            page: page,
+            lieu: const LieuLivre(1),
+          ).garde,
+        ),
+      ]),
     ),
   );
+}
+
+/// Ce que l'appareil garde de la place dans [livre].
+Future<PlaceLivre> _retenue(LivreClasse livre) async {
+  final Map<String, Object?> carnet = jsonDecode(
+    (await _appareil.lire('lecture.carnet.moi'))!,
+  ) as Map<String, Object?>;
+  final Map<String, PlaceLecture> places = LectureDe.enPlaces(
+    (carnet['moi']! as Map<String, Object?>)['places'],
+  );
+  return PlaceLivre.depuis(places[livre.ressourceId]!.endroit)!;
 }
 
 final Finder _bouton = find.byKey(LecteurLivrePage.reglagesKey);
@@ -200,7 +223,10 @@ void main() {
     WidgetTester tester,
   ) async {
     // On ouvre a la page 1, puis on lit jusqu'a la 9.
-    await _memoire.garderReglage(const ReglageLivre());
+    await carnetSurAppareil(
+      _appareil,
+      LectureDe(mode: const ReglageLivre().garde),
+    );
     await _ouvrir(tester, LivreClasse.priere);
     final Finder suivante = find.byKey(const ValueKey<String>('nav-suivant'));
     for (int p = 2; p <= 9; p++) {
@@ -227,9 +253,9 @@ void main() {
     await _toucher(tester, _bouton);
     await _toucher(tester, _age(AgeLivre.adultes));
     final int adulte = _page(tester).numero;
-    await tester.pump(AppMouvement.preparationPagesVoisines);
+    await tester.pump(AppDelais.pageLue);
     await tester.pumpAndSettle();
-    final PlaceLivre retenue = (await _memoire.place(LivreClasse.coran))!;
+    final PlaceLivre retenue = await _retenue(LivreClasse.coran);
     expect(retenue.page, adulte);
     // La page 9 des enfants commence plus loin que cette page d'adulte.
     final LivreLu enfants = _lire('coran-enfants');

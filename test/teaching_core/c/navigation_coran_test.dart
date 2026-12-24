@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_range.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart';
 import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
@@ -53,20 +54,27 @@ void main() {
   late CorpusReference reference;
   late FauxServiceCoranGolden service;
   late FauxCorpusCoran corpus;
+  late List<PlaceLecture> gardees;
+  PlaceLecture? place;
 
   setUpAll(() => reference = CorpusReference.charger());
   setUp(() {
     service = FauxServiceCoranGolden(reference);
     corpus = FauxCorpusCoran(reference);
+    gardees = <PlaceLecture>[];
+    place = null;
   });
 
   NavigationCoran navigation({
     PortEtatPartage? partage,
-    String? profil = 'profil-eleve',
+    bool connecte = true,
   }) => NavigationCoran(
     corpus: corpus,
-    service: service,
-    profilCourant: () => profil,
+    lirePlace: () async => place,
+    garderPlace: (PlaceLecture nouvelle) {
+      if (connecte) gardees.add(nouvelle);
+      return connecte;
+    },
     etatPartage: partage,
   );
 
@@ -107,25 +115,42 @@ void main() {
   });
 
   group('position personnelle', () {
-    test('elle est lue depuis le service existant', () async {
-      service.positionEnregistree = const PositionLecture(
-        page: 3,
+    test('elle est lue dans le carnet de la personne', () async {
+      place = PlaceLecture(
+        ressource: ressourceCoran,
+        le: DateTime.utc(2026, 12, 24, 18),
         sourate: 2,
         verset: 6,
+        page: 3,
+        zoom: 1.5,
       );
 
       final PositionLecture? lue = await navigation()
           .dernierePositionPersonnelle();
 
       expect(lue?.page, 3);
+      expect(lue?.zoom, 1.5);
+      expect(lue?.misAJourLe, DateTime.utc(2026, 12, 24, 18));
     });
 
-    test('sans session, il n y a pas de position personnelle', () async {
-      expect(
-        await navigation(profil: null).dernierePositionPersonnelle(),
-        isNull,
+    test('un verset sans page retrouve sa page dans le corpus', () async {
+      // Un compte qui n'est pas celui d'un eleve garde le verset seul.
+      place = PlaceLecture(
+        ressource: ressourceCoran,
+        le: DateTime.utc(2026, 12, 24, 18),
+        sourate: 2,
+        verset: 17,
       );
+
+      expect((await navigation().dernierePositionPersonnelle())?.page, 4);
     });
+
+    test(
+      'rien de lu : pas de position personnelle, jamais la page 1',
+      () async {
+        expect(await navigation().dernierePositionPersonnelle(), isNull);
+      },
+    );
 
     test('une navigation personnelle s ecrit', () async {
       final bool ecrit = await navigation().memoriserPositionPersonnelle(
@@ -134,7 +159,22 @@ void main() {
       );
 
       expect(ecrit, isTrue);
-      expect(service.ecritures.single.page, 3);
+      expect(gardees.single.ressource, ressourceCoran);
+      expect(
+        (gardees.single.page, gardees.single.sourate, gardees.single.verset),
+        (3, 2, 6),
+      );
+    });
+
+    test('sans personne connectee, elle dit qu elle n a rien garde', () async {
+      expect(
+        await navigation(connecte: false).memoriserPositionPersonnelle(
+          const PositionLecture(page: 3, sourate: 2, verset: 6),
+          origine: OrigineNavigation.personnelle,
+        ),
+        isFalse,
+      );
+      expect(gardees, isEmpty);
     });
   });
 
@@ -146,7 +186,7 @@ void main() {
       );
 
       expect(ecrit, isFalse);
-      expect(service.ecritures, isEmpty);
+      expect(gardees, isEmpty);
     });
 
     test('l ouverture de l ecran n ecrit rien non plus', () async {
@@ -156,7 +196,7 @@ void main() {
       );
 
       expect(ecrit, isFalse);
-      expect(service.ecritures, isEmpty);
+      expect(gardees, isEmpty);
     });
   });
 

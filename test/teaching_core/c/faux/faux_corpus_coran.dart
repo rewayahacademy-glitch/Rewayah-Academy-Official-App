@@ -77,8 +77,7 @@ class FauxCorpusCoran implements PortCorpusCoran {
 
 /// Un `ServiceCoran` en memoire, pose sur le golden.
 ///
-/// Sert a tester l'adaptateur reel `CorpusDepuisServiceCoran` et la barriere
-/// d'ecriture de la position personnelle, sans Supabase.
+/// Sert a tester l'adaptateur reel `CorpusDepuisServiceCoran`, sans Supabase.
 class FauxServiceCoranGolden implements ServiceCoran {
   /// Cree le faux service.
   FauxServiceCoranGolden(this.reference);
@@ -88,15 +87,6 @@ class FauxServiceCoranGolden implements ServiceCoran {
 
   /// Mis a vrai pour que toutes les lectures rendent `null`.
   bool echoue = false;
-
-  /// Les positions ecrites, pour verifier ce qui a ete persiste.
-  final List<PositionLecture> ecritures = <PositionLecture>[];
-
-  /// La position deja enregistree, quand le test en pose une.
-  PositionLecture? positionEnregistree;
-
-  @override
-  Future<String?> editionCourante() async => echoue ? null : 'edition-de-test';
 
   @override
   Future<List<Sourate>?> sourates() async {
@@ -154,20 +144,6 @@ class FauxServiceCoranGolden implements ServiceCoran {
       }
     }
     return null;
-  }
-
-  @override
-  Future<PositionLecture?> position(String profilId) async =>
-      positionEnregistree;
-
-  @override
-  Future<bool> enregistrerPosition(
-    String profilId,
-    PositionLecture position,
-  ) async {
-    ecritures.add(position);
-    positionEnregistree = position;
-    return true;
   }
 
   @override

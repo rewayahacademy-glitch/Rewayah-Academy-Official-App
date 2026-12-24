@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/port_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/vue_catalogue.dart';
@@ -14,7 +13,6 @@ VueCatalogue vue({
   List<LibraryResource> pourGroupe = const <LibraryResource>[],
   Map<String, EtatOffline> etats = const <String, EtatOffline>{},
   bool horsLigne = false,
-  ReprisLecture? reprise,
   String requete = '',
   FiltreCatalogue? filtre,
   bool chargement = false,
@@ -26,7 +24,6 @@ VueCatalogue vue({
   pourGroupe: pourGroupe,
   etatsOffline: etats,
   horsLigne: horsLigne,
-  reprise: reprise,
   requete: requete,
   filtre: filtre,
   chargement: chargement,
@@ -70,17 +67,19 @@ void main() {
       ressource(id: 'r2'),
       ressource(id: 'r3'),
     ];
+    final List<LibraryResource> onze = <LibraryResource>[
+      for (int i = 1; i <= 11; i++) ressource(id: 'r$i'),
+    ];
 
-    test('hors classe : ce groupe, recents, tous les supports', () {
+    test('hors classe : ce groupe, puis tous les supports', () {
       final VueCatalogue v = vue(
-        tous: trois,
+        tous: onze,
         recents: <LibraryResource>[trois[1]],
         pourGroupe: <LibraryResource>[trois[0]],
       );
 
       expect(v.sections.map((SectionCatalogue s) => s.id), <IdSectionCatalogue>[
         IdSectionCatalogue.pourCeGroupe,
-        IdSectionCatalogue.recents,
         IdSectionCatalogue.tousLesSupports,
       ]);
     });
@@ -88,7 +87,7 @@ void main() {
     test('en classe : recents d abord (spec section 6.2)', () {
       final VueCatalogue v = vue(
         contexte: ContexteDecouverte.enClasse,
-        tous: trois,
+        tous: onze,
         recents: <LibraryResource>[trois[1]],
         pourGroupe: <LibraryResource>[trois[0]],
       );
@@ -119,34 +118,42 @@ void main() {
     });
   });
 
-  group('Continuer : contextuel, jamais permanent', () {
-    final LibraryResource r = ressource(id: 'r1');
-    final ReprisLecture reprise = ReprisLecture(
-      ressource: r,
-      position: const ContentPosition.page(resourceId: 'r1', page: 12),
-      vueLeUtc: DateTime.utc(2026, 9, 19, 18),
+  group('Recents : en classe seulement, et quand la liste est longue', () {
+    List<LibraryResource> liste(int n) => <LibraryResource>[
+      for (int i = 1; i <= n; i++) ressource(id: 'r$i'),
+    ];
+
+    List<String>? montres(int n, ContexteDecouverte contexte) {
+      final List<LibraryResource> tous = liste(n);
+      return vue(
+            contexte: contexte,
+            tous: tous,
+            recents: tous.reversed.toList(),
+          ).sections
+          .where((SectionCatalogue s) => s.id == IdSectionCatalogue.recents)
+          .firstOrNull
+          ?.ressources
+          .map((LibraryResource r) => r.id)
+          .toList();
+    }
+
+    test(
+      'dix documents se lisent d un regard : rien n est montre deux fois',
+      () {
+        expect(montres(10, ContexteDecouverte.enClasse), isNull);
+      },
     );
 
-    test('sans reprise, aucune section Continuer', () {
-      expect(vue(tous: <LibraryResource>[r]).reprise, isNull);
+    test('au dela, les trois derniers ouverts viennent devant', () {
+      expect(montres(11, ContexteDecouverte.enClasse), <String>[
+        'r11',
+        'r10',
+        'r9',
+      ]);
     });
 
-    test('une reprise seule suffit a sortir du vide', () {
-      final VueCatalogue v = vue(reprise: reprise);
-
-      expect(v.etat, EtatCatalogue.contenu);
-      expect(v.reprise?.position.page, 12);
-    });
-
-    test('la reprise disparait pendant une recherche', () {
-      final VueCatalogue v = vue(
-        tous: <LibraryResource>[r],
-        reprise: reprise,
-        requete: 'Support',
-      );
-
-      expect(v.reprise, isNull);
-      expect(v.rechercheActive, isTrue);
+    test('hors classe, la carte « Reprendre » en tient lieu', () {
+      expect(montres(11, ContexteDecouverte.horsClasse), isNull);
     });
   });
 
