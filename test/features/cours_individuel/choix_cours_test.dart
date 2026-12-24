@@ -128,11 +128,17 @@ class _Formats implements PortFormatCours {
   Object? echec;
   DemandeIndividuelle? demande;
   PrixAccorde? accorde;
+  Set<String> fermees = <String>{};
   String eleve = 'e1';
 
   @override
   Future<Map<String, FormatEleve>> lire() async => <String, FormatEleve>{
-    eleve: (format: format, demande: demande, accorde: accorde),
+    eleve: (
+      format: format,
+      demande: demande,
+      accorde: accorde,
+      fermees: fermees,
+    ),
   };
 
   @override
@@ -331,17 +337,18 @@ void main() {
             'seances_semaine': 3,
             'prix_mineur': 7900,
           },
+          'demandes_fermees': <Object?>['d0', 3],
         },
         <String, Object?>{'eleve_id': 'e2', 'format': 'autre', 'demande': null},
         'illisible',
       ]);
       expect(f['e1']!.format, FormatCours.individuel);
       expect(f['e1']!.demande!.prixMineur, 7900);
-      expect(f['e2'], (
-        format: FormatCours.classe,
-        demande: null,
-        accorde: null,
-      ));
+      expect(f['e1']!.fermees, <String>{'d0'});
+      expect(f['e2']!.format, FormatCours.classe);
+      expect(f['e2']!.demande, isNull);
+      expect(f['e2']!.accorde, isNull);
+      expect(f['e2']!.fermees, isEmpty);
       expect(f, hasLength(2));
     });
   });
@@ -411,6 +418,43 @@ void main() {
       );
       expect(find.byKey(CarteEnClasse.cleCarte), findsOneWidget);
       expect(lu().apprenants.single.format, FormatCours.classe);
+    });
+
+    testWidgets('deux eleves : le cours individuel demande pour le premier ne '
+        'se choisit jamais pour le second', (WidgetTester tester) async {
+      ApprenantQuestionnaire eleve(String prenom, Genre genre) =>
+          ApprenantQuestionnaire(
+            prenom: prenom,
+            age: 8,
+            genre: genre,
+            niveau: NiveauDeclare.debutLettres,
+            objectif: ObjectifOnboarding.lire,
+          );
+      final QuestionnaireInscription deux = QuestionnaireInscription(
+        commence: true,
+        apprendre: true,
+        pourQui: PourQui.plusieurs,
+        apprenants: <ApprenantQuestionnaire>[
+          eleve('Bilal', Genre.homme),
+          eleve('Aya', Genre.femme),
+        ],
+      );
+      final GoRouter r = await _questionnaire(tester, reponses: deux);
+      expect(_etape(r), 'format-0');
+      await _toucher(tester, find.byKey(CarteSurDemande.cleLien));
+      expect(find.byKey(FaitsCoursIndividuel.cleCarte), findsOneWidget);
+      await _toucher(tester, find.byKey(const Key('questionnaire-continuer')));
+      expect(_etape(r), 'format-1');
+      // Le second commence par « En classe », et « Continuer » la garde.
+      expect(find.byKey(CarteEnClasse.cleCarte), findsOneWidget);
+      expect(find.byKey(FaitsCoursIndividuel.cleCarte), findsNothing);
+      await _toucher(tester, find.byKey(const Key('questionnaire-continuer')));
+      expect(
+        QuestionnaireInscription.depuisTexte(
+          lireMemoireAppareil(clefQuestionnaire),
+        ).apprenants.map((ApprenantQuestionnaire x) => x.format),
+        <FormatCours>[FormatCours.individuel, FormatCours.classe],
+      );
     });
 
     testWidgets('l offre pas lue : la classe seule, aucun nombre invente', (
@@ -623,6 +667,8 @@ void main() {
       await _toucher(tester, find.text(t.vitrine.envoyer));
       expect(f.lues.single.prixMineur, 7900);
       expect(f.lues.single.dureeMinutes, 45);
+      // Aucun prix accorde : lu, et dit au serveur.
+      expect(f.lues.single.accorde, (mineur: null));
       expect(
         find.text(
           t.choixCours.prixChange(
@@ -712,6 +758,31 @@ void main() {
         isTrue,
       );
     });
+
+    test(
+      'fermee avant qu un enseignant soit trouve : elle garde ses mots',
+      () async {
+        final SuiviAttente un = suiviDeTest();
+        final ProviderContainer c = ProviderContainer(
+          overrides: <Override>[
+            portSuiviAttenteProvider.overrideWithValue(
+              PortSuiviAttenteFaux(<SuiviAttente>[un]),
+            ),
+            portFormatCoursProvider.overrideWithValue(
+              _Formats()
+                ..fermees = <String>{un.demandeId}
+                ..eleve = un.eleveId,
+            ),
+          ],
+        );
+        addTearDown(c.dispose);
+        c.listen(suivisAttenteProvider, (_, _) {});
+        expect(
+          (await c.read(suivisAttenteProvider.future)).single.individuel,
+          isTrue,
+        );
+      },
+    );
   });
 
   test('un prenom arabe reste a sa place dans une phrase francaise', () {

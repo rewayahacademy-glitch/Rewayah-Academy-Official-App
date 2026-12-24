@@ -44,6 +44,8 @@ class FormatCoursSupabase implements PortFormatCours {
           'duree_minutes': lue.dureeMinutes,
           'seances_semaine': lue.seancesSemaine,
           'prix_mineur': lue.prixMineur,
+          if (lue.accorde case final ({int? mineur}) a)
+            'prix_accorde_mineur': a.mineur,
         },
       },
     );

@@ -22,7 +22,7 @@ import {
   type Vapid,
   versBase64Url,
 } from './web_push.ts'
-import { GENERIQUE, MOTIFS_ANNULATION, nombreAr, quandDuPush, TEXTES, texteDuPush } from './textes.ts'
+import { GENERIQUE, MOTIFS_ANNULATION, nombreAr, quandDuPush, TEXTES, TEXTES_INDIVIDUEL, texteDuPush } from './textes.ts'
 import { chargeUtile, creerTravailleur, type LignePush, traiterLigne } from './travailleur.ts'
 import { repondreCle } from './cle.ts'
 
@@ -1077,6 +1077,21 @@ Deno.test('H28 : le jour et l\'heure en espagnol et en portugais, La Mecque comp
       }
     }
   }
+})
+
+Deno.test('les avis d\'un cours individuel : jamais « classe », cinq langues, 120 caracteres au plus ; l\'heure d\'ete garde sa phrase', () => {
+  for (const evenement of Object.keys(TEXTES_INDIVIDUEL)) {
+    for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {
+      for (const portee of ['soi', 'foyer', 'classe']) {
+        const seul = texteDuPush(evenement, portee, l, 1, null, null, false, null, 'individuel').texte
+        assertNotEquals(seul, texteDuPush(evenement, portee, l, 1).texte, `${evenement} ${l} ${portee}`)
+        assert(!/classe|\bclass\b|فصل|turma/i.test(seul), seul)
+        assert(seul.length <= 120, seul)
+      }
+    }
+  }
+  assertEquals(texteDuPush('creneau_change', 'heure_ete', 'fr', 1, null, null, false, null, 'individuel').texte,
+    texteDuPush('creneau_change', 'heure_ete', 'fr', 1).texte)
 })
 
 Deno.test('un cours individuel pret se dit comme tel sur le telephone ; sans format, le texte d\'avant', () => {

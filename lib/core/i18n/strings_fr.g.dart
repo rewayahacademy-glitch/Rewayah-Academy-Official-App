@@ -21263,6 +21263,8 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Un enseignant est trouvé : votre cours individuel est prêt.'
 	String get coursIndividuelPret => 'Un enseignant est trouvé : votre cours individuel est prêt.';
 
+	late final Traductions$notifications$evenements$individuel$fr individuel = Traductions$notifications$evenements$individuel$fr.internal(_root);
+
 	/// fr: 'La classe est prête.'
 	String get classeValidee => 'La classe est prête.';
 
@@ -52358,6 +52360,63 @@ class Traductions$compte$tuteur$pageLegal$fr {
 
 	/// fr: 'Conditions et confidentialité'
 	String get textes => 'Conditions et confidentialité';
+}
+
+// Path: notifications.evenements.individuel
+class Traductions$notifications$evenements$individuel$fr {
+	Traductions$notifications$evenements$individuel$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un cours individuel vous est confié.'
+	String get confie => 'Un cours individuel vous est confié.';
+
+	/// fr: '{prenom} · {creneau}'
+	String confieAvec({required Object prenom, required Object creneau}) => '${prenom} · ${creneau}';
+
+	/// fr: 'Un enseignant est affecté à votre cours individuel.'
+	String get affecteSoi => 'Un enseignant est affecté à votre cours individuel.';
+
+	/// fr: 'Un enseignant est affecté au cours individuel d'un élève de votre foyer.'
+	String get affecteFoyer => 'Un enseignant est affecté au cours individuel d\'un élève de votre foyer.';
+
+	/// fr: 'L'enseignant du cours individuel a changé.'
+	String get enseignantChange => 'L\'enseignant du cours individuel a changé.';
+
+	/// fr: 'L'enseignant d'un de vos cours individuels a changé.'
+	String get enseignantChangeEnseignant => 'L\'enseignant d\'un de vos cours individuels a changé.';
+
+	/// fr: 'Vous êtes inscrit à un cours individuel.'
+	String get inscritSoi => 'Vous êtes inscrit à un cours individuel.';
+
+	/// fr: 'Un élève de votre foyer est inscrit à un cours individuel.'
+	String get inscritFoyer => 'Un élève de votre foyer est inscrit à un cours individuel.';
+
+	/// fr: 'Un élève est inscrit à un de vos cours individuels.'
+	String get inscritEnseignant => 'Un élève est inscrit à un de vos cours individuels.';
+
+	/// fr: 'Vous ne suivez plus ce cours individuel.'
+	String get retireSoi => 'Vous ne suivez plus ce cours individuel.';
+
+	/// fr: 'Un élève de votre foyer ne suit plus son cours individuel.'
+	String get retireFoyer => 'Un élève de votre foyer ne suit plus son cours individuel.';
+
+	/// fr: 'Un élève ne suit plus un de vos cours individuels.'
+	String get retireEnseignant => 'Un élève ne suit plus un de vos cours individuels.';
+
+	/// fr: 'L'horaire du cours individuel a changé.'
+	String get creneauChange => 'L\'horaire du cours individuel a changé.';
+
+	/// fr: 'Votre cours individuel est arrêté.'
+	String get arreteSoi => 'Votre cours individuel est arrêté.';
+
+	/// fr: 'Le cours individuel d'un élève de votre foyer est arrêté.'
+	String get arreteFoyer => 'Le cours individuel d\'un élève de votre foyer est arrêté.';
+
+	/// fr: 'Un de vos cours individuels est arrêté.'
+	String get arreteEnseignant => 'Un de vos cours individuels est arrêté.';
 }
 
 // Path: tuteur.accueil.autreAppareilFeuille
