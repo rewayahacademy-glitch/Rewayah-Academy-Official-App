@@ -122,7 +122,7 @@
           "id": "tarifs",
           "title": "Le prix, par élève et par mois.",
           "paragraphs": [
-            "Le prix dépend de l'âge de l'élève. Le paiement d'avance, le parrainage et la bourse sont détaillés sur la page des tarifs. Le montant final est indiqué avant paiement."
+            "Le prix dépend de l'âge de l'élève. Vous payez mois par mois. Le parrainage et la bourse sont détaillés sur la page des tarifs. Le montant final est indiqué avant paiement."
           ],
           "links": [
             {
@@ -310,6 +310,7 @@
           "title": "Apprendre avec un enseignant",
           "paragraphs": [
             "L’élève écoute, lit ou récite à son tour, et l’enseignant le corrige. Avant le prochain cours, il a son travail à préparer.",
+            "Avec le Coran, chaque classe a cinq livres préparés par l’académie : « Juz\u00a0’Amma en grands mots », « Apprendre à lire », « Les ablutions », « La prière » et « Les invocations quotidiennes ». L’enseignant les ouvre à l’écran, et l’élève les retrouve dans l’application. Le premier est en arabe ; les explications des quatre autres sont en français. Le cours, lui, se donne dans la langue choisie à l’inscription.",
             "Après les bases, l’élève peut mémoriser le Coran ou le lire en entier. Chaque étape a une durée prévue et une date limite : le programme avance, il ne s’étire pas sans fin.",
             "Nos enseignants et nos enseignantes se comptent par centaines, dans plusieurs langues. Chaque classe a le sien, qui la suit d’une séance à l’autre."
           ]
@@ -406,9 +407,9 @@
     },
     "/fr/tarifs": {
       "title": "Tarifs des cours de Coran en ligne | Rewayah Academy",
-      "description": "Les prix par mois, les remises du foyer, le paiement d'avance et un simulateur pour calculer le tarif de votre famille, hors taxes.",
+      "description": "Les prix par mois, les remises du foyer et un simulateur pour calculer le tarif de votre famille, hors taxes.",
       "h1": "Tarifs des cours de Coran",
-      "intro": "Le prix par élève et par mois, hors taxes, et toutes les remises. Le montant final vous est indiqué avant le paiement.",
+      "intro": "Le prix d’une place en petite classe, par élève et par mois, hors taxes, et toutes les remises. Le montant final vous est indiqué avant le paiement.",
       "sections": [
         {
           "id": "remises",
@@ -439,7 +440,7 @@
             "Chaque mois se paie à part. Rien n’est prélevé automatiquement, et vous arrêtez quand vous voulez.",
             "Une inscription en cours de mois paie seulement les séances restantes.",
             "Une séance manquée n’est pas remboursée : la place reste réservée dans une classe fixe.",
-            "Une séance annulée par l’académie est remplacée."
+            "Une séance annulée par l’académie est reportée à une autre date."
           ],
           "paragraphs": [
             "Les prix sont en dollars américains. Les conditions de vente complètes sont dans la page Conditions.",
@@ -1746,6 +1747,13 @@
           ]
         },
         {
+          "id": "en-classe",
+          "title": "L’élève est-il seul avec l’enseignant ?",
+          "paragraphs": [
+            "Non. Il apprend en classe : {enfants} élèves au plus pour les enfants, {adultes} au plus pour les adultes. Chacun lit ou récite à son tour, et l’enseignant le corrige."
+          ]
+        },
+        {
           "id": "mineur",
           "title": "Un enfant peut-il s'inscrire seul ?",
           "paragraphs": [
@@ -2105,7 +2113,7 @@
       "title": "Conditions d'utilisation et de vente | Rewayah Academy",
       "description": "Les règles d'utilisation du service et de vente des cours de Rewayah Academy.",
       "h1": "Conditions d'utilisation et de vente",
-      "intro": "Version 2026-12-v1, texte du 23 décembre 2026. Ces conditions s'appliquent dès que vous créez un compte ou que vous inscrivez un élève. Lisez-les en entier, elles sont courtes.",
+      "intro": "Version 2026-12-v1, texte du 24 décembre 2026. Ces conditions s'appliquent dès que vous créez un compte ou que vous inscrivez un élève. Lisez-les en entier, elles sont courtes.",
       "sections": [
         {
           "id": "s1",
@@ -2113,6 +2121,7 @@
           "paragraphs": [
             "Rewayah Academy propose des cours de Coran en visio. Chaque élève est placé dans une Classe : un petit nombre d'élèves, un horaire récurrent et un enseignant attitré.",
             "Il y a deux formules : la formule enfant, de 6 à 17 ans, et la formule adulte, à partir de 18 ans. Aucun mineur n'est placé dans une Classe d'adultes.",
+            "Un cours individuel se donne à un seul élève, sur demande. Sa durée, son rythme et son prix sont écrits avant que vous payiez.",
             "Une Classe ouvre quand assez d'élèves sont inscrits. Vous payez le premier mois avec votre demande de créneau : il est gardé pour l'élève et ne commence qu'au premier cours."
           ]
         },
@@ -2135,7 +2144,7 @@
           "title": "Les séances",
           "paragraphs": [
             "Les séances ont lieu à heure fixe, avec le même enseignant. Être présent et à l'heure fait partie de l'engagement.",
-            "Une séance écourtée reste due si l'élève a été présent assez longtemps. Une séance annulée par l'académie ou par l'enseignant est remplacée.",
+            "Une séance écourtée reste due si l'élève a été présent assez longtemps. Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
             "Un contrôleur qualité peut assister aux séances sans être vu. Les cours ne sont pas enregistrés aujourd'hui ; si cela change, nous vous le dirons avant.",
             "Le parent peut observer en silence la séance de son enfant, lorsque la classe est ouverte à l'observation : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Une visite quittée avant la fin compte. L'enfant et l'enseignant sont prévenus ; les autres élèves ne voient rien."
           ]
@@ -2201,7 +2210,7 @@
       "title": "Annulation et remboursement | Rewayah Academy",
       "description": "Arrêter, être remboursé, et ce qui se passe si un paiement n'arrive pas.",
       "h1": "Annulation et remboursement",
-      "intro": "Version 2026-12-v1, texte du 23 décembre 2026. Vous pouvez arrêter quand vous voulez. Voici ce qui est remboursé, ce qui ne l'est pas, et ce qui se passe si un paiement n'arrive pas.",
+      "intro": "Version 2026-12-v1, texte du 24 décembre 2026. Vous pouvez arrêter quand vous voulez. Voici ce qui est remboursé, ce qui ne l'est pas, et ce qui se passe si un paiement n'arrive pas.",
       "sections": [
         {
           "id": "s1",
@@ -2226,7 +2235,7 @@
           "title": "Absences et séances annulées",
           "paragraphs": [
             "Une place manquée n'est pas remboursée : elle est réservée pour l'élève dans une Classe fixe.",
-            "Une séance annulée par l'académie ou par l'enseignant est remplacée.",
+            "Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
             "Si la Classe n'ouvre pas, ou si vous retirez votre demande avant le premier cours, le premier mois vous est rendu en entier."
           ]
         },

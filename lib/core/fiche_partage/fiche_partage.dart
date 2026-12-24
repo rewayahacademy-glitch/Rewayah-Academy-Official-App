@@ -25,6 +25,7 @@ import 'package:flutter/foundation.dart';
 
 import '../admin/fiche_eleve_direction.dart';
 import '../gestion_eleves/modeles_personnes.dart';
+import '../presence/service_presence.dart' show CorrigePar, PresenceTemps;
 
 /// La situation de l'eleve, dite sur la fiche : les quatre scenarios de
 /// l'inventaire (ligne 60).
@@ -61,6 +62,9 @@ enum PresenceFiche {
 
   /// En retard.
   enRetard,
+
+  /// Presente une partie de la seance.
+  partielle,
 
   /// Absente.
   absente,
@@ -110,7 +114,22 @@ class HoraireFiche {
 @immutable
 class SeanceFichePartage {
   /// Cree la seance.
-  const SeanceFichePartage({required this.debut, required this.presence});
+  const SeanceFichePartage({
+    required this.debut,
+    required this.presence,
+    this.retardMinutes,
+    this.minutesConnectees,
+    this.corrigePar,
+  });
+
+  /// Les minutes de retard a l'entree, quand le serveur les rend.
+  final int? retardMinutes;
+
+  /// Les minutes de connexion mesurees.
+  final int? minutesConnectees;
+
+  /// Qui a corrige la presence a la main.
+  final CorrigePar? corrigePar;
 
   /// Le debut de la seance.
   final DateTime debut;
@@ -164,7 +183,7 @@ class FichePartage {
   /// Les seances tenues ou manquees.
   final int seancesTotal;
 
-  /// Les seances suivies (presente ou en retard).
+  /// Les seances suivies (presente, en retard ou en partie).
   final int seancesSuivies;
 
   /// Les dernieres seances, la plus recente d'abord ([seancesListees] au plus).
@@ -235,11 +254,21 @@ class FichePartage {
       ],
       niveau: fiche.progression?.etape,
       seancesTotal: p.total,
-      seancesSuivies: p.presents + p.retards,
+      seancesSuivies: p.presents + p.retards + (p.partiels ?? 0),
       dernieresSeances: <SeanceFichePartage>[
-        for (final SeanceFiche s in p.dernieres.take(seancesListees))
-          if (presenceDepuis(s.etat) case final PresenceFiche presence)
-            SeanceFichePartage(debut: s.debut, presence: presence),
+        // Une seance qui n'a pas eu lieu ne dit rien de l'eleve.
+        for (final SeanceFiche s
+            in p.dernieres
+                .where((SeanceFiche s) => !s.nonTenue)
+                .take(seancesListees))
+          if (presenceDe(s) case final PresenceFiche presence)
+            SeanceFichePartage(
+              debut: s.debut,
+              presence: presence,
+              retardMinutes: s.retardMinutes,
+              minutesConnectees: s.minutesConnectees,
+              corrigePar: s.corrigePar,
+            ),
       ],
       paiement: switch (fiche.paiement?.etat) {
         EtatPaiementEleve.paye => PaiementFichePartage.regle,
@@ -256,6 +285,18 @@ class FichePartage {
       personneId: fiche.id.isEmpty ? null : fiche.id,
     );
   }
+
+  /// La presence mesuree d'une seance, celle que lit la famille ; l'etat de la
+  /// salle avec un serveur plus ancien.
+  static PresenceFiche? presenceDe(SeanceFiche s) => switch (s.mesure) {
+    PresenceTemps.presente =>
+      s.retardMinutes == null ? PresenceFiche.presente : PresenceFiche.enRetard,
+    PresenceTemps.partielle => PresenceFiche.partielle,
+    PresenceTemps.absente => PresenceFiche.absente,
+    PresenceTemps.excusee => PresenceFiche.excusee,
+    PresenceTemps.inconnue => null,
+    null => presenceDepuis(s.etat),
+  };
 
   /// La presence d'un etat rendu par le serveur ; `null` pour un etat que la
   /// fiche ne sait pas dire (jamais une absence inventee).

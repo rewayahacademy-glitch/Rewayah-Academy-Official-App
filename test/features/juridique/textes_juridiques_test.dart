@@ -227,7 +227,7 @@ void main() {
         expect(
           ligneVersionJuridique(x),
           vente
-              ? 'Version 2026-12-v1, texte du 23 décembre 2026'
+              ? 'Version 2026-12-v1, texte du 24 décembre 2026'
               : 'Version 2026-11-v2, texte du 20 novembre 2026',
         );
       }

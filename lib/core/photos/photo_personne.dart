@@ -6,8 +6,8 @@
 // identifiant de profil, et recoit son seau et sa cle seulement s'il a le droit
 // de la voir. Sinon, rien : `AvatarTile` montre les initiales.
 //
-// L'URL signee vit 600 s au serveur. Le fournisseur se relit seul avant
-// (`dureeVieUrl`), et il est `autoDispose` : une URL n'est jamais gardee
+// L'URL signee vit 600 s au serveur. Le fournisseur la garde `dureeVieUrl`, puis
+// la relit si un ecran la montre, ou l'oublie : une URL n'est jamais gardee
 // au-dela de sa validite. Apres un envoi, `photoPersonneProvider(id)` est
 // invalide : toutes les vues de cette personne se relisent ensemble.
 
@@ -113,31 +113,41 @@ const Duration dureeVieUrl = Duration(minutes: 9);
 /// L'URL signee de la photo d'une personne, ou `null` (pas de photo, ou pas
 /// le droit de la voir). Relue seule avant expiration ; liberee quand plus
 /// aucun ecran ne la lit.
-final FutureProviderFamily<String?, String> photoPersonneProvider =
-    FutureProvider.autoDispose.family<String?, String>((
-      Ref ref,
-      String profileId,
-    ) async {
-      final PortPhotos port = ref.watch(portPhotosProvider);
-      final SourcePhoto? source = (await port.sources(<String>[
-        profileId,
-      ]))[profileId];
-      final String? cle = source?.cle;
-      if (source == null || cle == null) return null;
-      final String url = await port.urlSignee(source.seau, cle);
-      // Lue une seule fois, sans ecran qui l'ecoute (un papier a imprimer), la
-      // photo est deja liberee ici : son adresse sert quand meme.
-      if (!ref.mounted) return url;
-      // PHOTOS-2b : la relecture n'est armee que pour une URL qui expire ;
-      // sans photo, rien ne se perime (et aucune minuterie ne reste en
-      // attente). Une photo posee ensuite invalide ce fournisseur.
-      // PERF-C (29/11/2026) : seulement si l'application est vue ; cachee,
-      // la nouvelle URL est demandee a son retour (en production, le 29/11,
-      // un onglet du bureau laisse ouvert redemandait ses photos toutes les
-      // 9 minutes, toute la nuit). L'image deja affichee reste en memoire.
-      relireApresSiVue(ref, dureeVieUrl);
-      return url;
-    });
+final FutureProviderFamily<String?, String>
+photoPersonneProvider = FutureProvider.autoDispose.family<String?, String>((
+  Ref ref,
+  String profileId,
+) async {
+  final PortPhotos port = ref.watch(portPhotosProvider);
+  // Une photo vue par un compte ne sert jamais au suivant.
+  try {
+    ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+  } on Object {
+    // Aucune session lisible (ecran monte seul) : rien a surveiller.
+  }
+  final SourcePhoto? source = (await port.sources(<String>[
+    profileId,
+  ]))[profileId];
+  final String? cle = source?.cle;
+  if (source == null || cle == null) return null;
+  final String url = await port.urlSignee(source.seau, cle);
+  // Lue une seule fois, sans ecran qui l'ecoute (un papier a imprimer), la
+  // photo est deja liberee ici : son adresse sert quand meme.
+  if (!ref.mounted) return url;
+  // Gardee le temps de sa validite, meme quand aucun ecran ne la montre : en
+  // passant d'une page a l'autre, l'avatar retombait sur les initiales
+  // avant de retrouver la photo. Elle part avec le compte.
+  ref.keepAlive();
+  // PHOTOS-2b : la relecture n'est armee que pour une URL qui expire ;
+  // sans photo, rien ne se perime (et aucune minuterie ne reste en
+  // attente). Une photo posee ensuite invalide ce fournisseur.
+  // PERF-C (29/11/2026) : seulement si l'application est vue ; cachee,
+  // la nouvelle URL est demandee a son retour (en production, le 29/11,
+  // un onglet du bureau laisse ouvert redemandait ses photos toutes les
+  // 9 minutes, toute la nuit). L'image deja affichee reste en memoire.
+  relireApresSiVue(ref, dureeVieUrl);
+  return url;
+});
 
 /// La personne connectee peut-elle poser sa photo ? Relue quand la personne
 /// change. Une lecture refusee ou impossible n'est jamais un oui : le lien «

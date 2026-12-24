@@ -586,6 +586,7 @@ class VueSeance {
     this.pause,
     this.echecPause,
     this.apresLaFin = false,
+    this.avantLeDebut = false,
     this.connexion = ConnexionSeance.enLigne,
     this.videoSuspendue = false,
     this.reseauDansIle = false,
@@ -722,6 +723,10 @@ class VueSeance {
   /// La fin prevue est passee ; plus de « Reduire ». Le micro, la camera et
   /// Quitter restent jusqu'a la coupure ([commandesDock]).
   final bool apresLaFin;
+
+  /// L'heure du debut n'est pas arrivee : sortir est une simple sortie, aucun
+  /// point de fin de seance n'est du.
+  final bool avantLeDebut;
 
   final ConnexionSeance connexion;
 
@@ -1419,7 +1424,7 @@ class VueSeance {
   bool voitRail(Gabarit gabarit) => _enseignant && gabarit == Gabarit.desktop;
 
   /// Quitter mene l'enseignant au cahier de transmission (S l.861-863).
-  bool get quitterOuvreCahier => _enseignant;
+  bool get quitterOuvreCahier => _enseignant && !avantLeDebut;
 
   /// Guidee : la vignette est plus grande.
   bool get vignetteAgrandie => _guidee;
@@ -1713,6 +1718,7 @@ class VueSeance {
     bool sansPause = false,
     String? echecPause,
     bool? apresLaFin,
+    bool? avantLeDebut,
     ConnexionSeance? connexion,
     bool? videoSuspendue,
     bool? reseauDansIle,
@@ -1763,6 +1769,7 @@ class VueSeance {
     pause: sansPause ? null : pause ?? this.pause,
     echecPause: echecPause ?? this.echecPause,
     apresLaFin: apresLaFin ?? this.apresLaFin,
+    avantLeDebut: avantLeDebut ?? this.avantLeDebut,
     connexion: connexion ?? this.connexion,
     videoSuspendue: videoSuspendue ?? this.videoSuspendue,
     reseauDansIle: reseauDansIle ?? this.reseauDansIle,

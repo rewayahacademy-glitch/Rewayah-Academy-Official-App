@@ -12,6 +12,9 @@ import 'package:rewayah_academy/core/livres/catalogue_tanzil.g.dart';
 import 'package:rewayah_academy/core/livres/livre_tranches.dart';
 import 'package:rewayah_academy/core/livres/moteur_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
+import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart';
+import 'package:rewayah_academy/core/livres_classe/feuille_enseignant_donnees.g.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 
 import '../../../tool/corpus_tanzil_sql.dart';
 
@@ -77,8 +80,11 @@ void main() {
   test('aucun fichier de web/livres/ hors catalogue', () {
     final Set<String> catalogues = <String>{
       for (final LivreTranches l in livresDuCoran())
-        for (final RessourceLivre r in l.ressources)
-          'web/${(r.source as SourceWeb).chemin}',
+        for (final RessourceLivre r in l.ressources) _fichier(r).path,
+      // Les livres de classe, et la feuille de l'enseignant.
+      for (final FichierLivre f in fichiersLivresClasse.values)
+        if (f.ressource case final RessourceLivre r) _fichier(r).path,
+      _fichier(feuilleEnseignantClasse).path,
     };
     final Set<String> presents = <String>{
       for (final File f in Directory('web/livres').listSync().whereType<File>())

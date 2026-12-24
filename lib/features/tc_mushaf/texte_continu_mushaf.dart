@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../../core/tc_coran/metrique_texte_coran.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -98,17 +99,18 @@ class ColonneContinueMushaf extends StatelessWidget {
                 const TextSpan(text: '\u00A0'),
                 WidgetSpan(
                   alignment: PlaceholderAlignment.middle,
-                  child: Semantics(
-                    label: verset.reference,
-                    excludeSemantics: true,
-                    // `UnconstrainedBox` : la rosace centre son chiffre par un
-                    // `Container` a `alignment`, qui prendrait toute la
-                    // largeur de la ligne et passerait seul sur la sienne.
-                    child: UnconstrainedBox(
-                      child: RosaceVerset(
-                        numero: verset.numero,
-                        echelle: metrique.echelleRosace,
-                        encre: palette.inkAccent,
+                  child: MarqueEnOrdre(
+                    child: Semantics(
+                      label: verset.reference,
+                      excludeSemantics: true,
+                      // `UnconstrainedBox` : la rosace centre son chiffre par
+                      // un `Container` a `alignment`, qui prendrait toute la
+                      // largeur de la ligne et passerait seul sur la sienne.
+                      child: UnconstrainedBox(
+                        child: RosaceVerset(
+                          numero: verset.numero,
+                          echelle: metrique.echelleRosace,
+                        ),
                       ),
                     ),
                   ),
@@ -196,5 +198,70 @@ class _Papier extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Une marque de verset peinte a la place de SON verset.
+///
+/// Dans un paragraphe de droite a gauche, le moteur de texte rend les places des
+/// marques d'une ligne de gauche a droite, et Flutter les donne aux enfants dans
+/// l'ordre du texte : avec deux fins de verset sur une ligne, le numero 2 se
+/// lisait avant le numero 1 (vu le 24/12/2026). Les marques ont toutes la meme
+/// taille : chacune reprend, a la peinture, la place qui suit son verset.
+class MarqueEnOrdre extends SingleChildRenderObjectWidget {
+  /// Cree la marque.
+  const MarqueEnOrdre({required Widget super.child, super.key});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMarqueEnOrdre();
+}
+
+class _RenderMarqueEnOrdre extends RenderProxyBox {
+  /// L'ecart entre la place recue et celle qui suit le verset.
+  Offset get _ecart {
+    RenderObject enfant = this;
+    while (enfant.parentData is! TextParentData) {
+      final RenderObject? parent = enfant.parent;
+      if (parent == null) return Offset.zero;
+      enfant = parent;
+    }
+    final RenderObject? paragraphe = enfant.parent;
+    if (paragraphe is! RenderParagraph ||
+        paragraphe.textDirection != TextDirection.rtl) {
+      return Offset.zero;
+    }
+    final List<Offset> places = <Offset>[];
+    int rang = -1;
+    RenderBox? e = paragraphe.firstChild;
+    while (e != null) {
+      final TextParentData donnees = e.parentData! as TextParentData;
+      final Offset? place = donnees.offset;
+      // Une marque coupee n'a pas de place : rien a remettre en ordre.
+      if (place == null) return Offset.zero;
+      if (identical(e, enfant)) rang = places.length;
+      places.add(place);
+      e = donnees.nextSibling;
+    }
+    final Offset recue = places[rang];
+    final double hauteur = (enfant as RenderBox).size.height;
+    places.sort(
+      (Offset a, Offset b) => (a.dy - b.dy).abs() < hauteur / 2
+          ? b.dx.compareTo(a.dx)
+          : a.dy.compareTo(b.dy),
+    );
+    // Le paragraphe grossit ses marques avec le texte : revenir a son echelle.
+    final double echelle = size.width == 0 ? 1 : enfant.size.width / size.width;
+    return (places[rang] - recue) / (echelle == 0 ? 1 : echelle);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      super.paint(context, offset + _ecart);
+
+  @override
+  void applyPaintTransform(RenderObject child, Matrix4 transform) {
+    final Offset e = _ecart;
+    transform.translateByDouble(e.dx, e.dy, 0, 1);
   }
 }

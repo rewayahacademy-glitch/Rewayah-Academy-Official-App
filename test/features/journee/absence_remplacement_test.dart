@@ -45,10 +45,16 @@ final Finder _absenceSecondaire = find.byKey(
 );
 final Finder _offre = find.text('Assurer ce remplacement\u00A0?');
 final Finder _urgentFatiha = find.text(
-  titreRemplacementUrgent(DonneesEnseignantDemo.offreRemplacement().debut),
+  titreRemplacementUrgent(
+    DonneesEnseignantDemo.offreRemplacement().debut,
+    maintenant: DonneesEnseignantDemo.maintenant,
+  ),
 );
 final Finder _urgentNour = find.text(
-  titreRemplacementUrgent(DateTime(2026, 9, 30, 19)),
+  titreRemplacementUrgent(
+    DateTime(2026, 9, 30, 19),
+    maintenant: DonneesEnseignantDemo.maintenant,
+  ),
 );
 final Finder _carteRemplacement = find.byKey(
   const ValueKey<String>(

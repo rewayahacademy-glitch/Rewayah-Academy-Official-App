@@ -114,7 +114,7 @@ abstract final class VersionsJuridiques {
   static const String versionVente = '2026-12-v1';
 
   /// La date des conditions et de l'annulation.
-  static final DateTime dateVente = DateTime(2026, 12, 23);
+  static final DateTime dateVente = DateTime(2026, 12, 24);
 
   /// La version et la date de [texte].
   static ({String version, DateTime date}) de(TexteJuridique texte) =>

@@ -52,6 +52,8 @@ import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/mouvement.dart';
+import '../../core/presence/presence_finie.dart';
+import '../../core/presence/service_presence.dart' show PresenceTemps;
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
@@ -1018,7 +1020,7 @@ class _SectionSeance extends StatelessWidget {
                   'revenus-eleve-${seance.seanceId}-${e.eleveId}',
                 ),
                 libelle: e.prenom,
-                detail: _motifEleve(e),
+                detail: _phraseEleve(e),
                 montant: e.montant!,
               )
             else
@@ -1027,7 +1029,7 @@ class _SectionSeance extends StatelessWidget {
                   'revenus-eleve-${seance.seanceId}-${e.eleveId}',
                 ),
                 cle: e.prenom,
-                valeur: _motifEleve(e),
+                valeur: _phraseEleve(e),
                 valeurEnFin: true,
               )
           // Une part seulement quand la seance a un montant : un absent, ou
@@ -1040,7 +1042,7 @@ class _SectionSeance extends StatelessWidget {
                 'revenus-eleve-${seance.seanceId}-${e.eleveId}',
               ),
               libelle: e.prenom,
-              detail: _presence(e.presence),
+              detail: _phraseEleve(e),
               montant: e.montant!,
             )
           else
@@ -1049,7 +1051,7 @@ class _SectionSeance extends StatelessWidget {
                 'revenus-eleve-${seance.seanceId}-${e.eleveId}',
               ),
               cle: e.prenom,
-              valeur: _presence(e.presence),
+              valeur: _phraseEleve(e),
               valeurEnFin: true,
             ),
         if (total != null)
@@ -1128,25 +1130,55 @@ class _SectionSeance extends StatelessWidget {
   }
 }
 
-/// Le motif de la paie d'un eleve, ecrit par le serveur, avec ses minutes quand
-/// elles sont rendues.
-String _motifEleve(RevenusEleveSeance e) {
+/// La presence d'un eleve, dans les mots que lit sa famille, puis le motif de sa
+/// paie quand le serveur en a ecrit un (« Absence · mois payé : moitié »).
+String _phraseEleve(RevenusEleveSeance e) {
   final r = t.enseignant.revenus;
-  final int? minutes = e.minutesConnecte;
-  return switch (e.motif!) {
-    MotifPaieEleve.present =>
-      minutes == null
-          ? r.present
-          : LibellesGroupe.insecable(r.motifPresent(minutes: minutes)),
-    MotifPaieEleve.absentMoitie => r.motifAbsentMoitie,
-    MotifPaieEleve.absentRien => r.motifAbsentRien,
-    MotifPaieEleve.partielleMoitie => LibellesGroupe.insecable(
-      r.motifPartielleMoitie(minutes: minutes ?? 0),
-    ),
-    MotifPaieEleve.partielleRien => LibellesGroupe.insecable(
-      r.motifPartielleRien(minutes: minutes ?? 0),
-    ),
-  };
+  final PresenceTemps mesure =
+      e.mesure ??
+      switch (e.presence) {
+        PresenceRevenus.presente => PresenceTemps.presente,
+        PresenceRevenus.partielle => PresenceTemps.partielle,
+        PresenceRevenus.absente => PresenceTemps.absente,
+      };
+  final bool tropCourte =
+      e.motif == MotifPaieEleve.partielleMoitie ||
+      e.motif == MotifPaieEleve.partielleRien;
+  final String presence =
+      phrasePresenceFinie(
+        // Payee comme une absence : ses minutes disent pourquoi.
+        tropCourte ? PresenceTemps.partielle : mesure,
+        retardMinutes: e.retardMinutes,
+        minutesConnectees: e.minutesConnecte,
+      ) ??
+      t.presence.inconnu;
+  // Paye a la minute de presence : ses minutes se lisent toujours (la presence
+  // partielle les porte deja).
+  final int minutes = e.minutesConnecte ?? 0;
+  final bool entiere =
+      !tropCourte && mesure == PresenceTemps.presente && minutes > 0;
+  final String duree = LibellesGroupe.insecable(
+    t.historique.duree.minutes(m: minutes),
+  );
+  return <String>[
+    presence,
+    if (entiere)
+      e.retardMinutes == null
+          ? duree
+          : LibellesGroupe.insecable(
+              t.historique.etat.avecDuree(
+                etat: t.historique.etat.presence,
+                duree: duree,
+              ),
+            ),
+    ?switch (e.motif) {
+      MotifPaieEleve.absentMoitie ||
+      MotifPaieEleve.partielleMoitie => r.motifMoitie,
+      MotifPaieEleve.absentRien || MotifPaieEleve.partielleRien => r.motifRien,
+      MotifPaieEleve.present || null => null,
+    },
+    ?phraseCorrection(e.corrigePar),
+  ].join(' · ');
 }
 
 /// La phrase du motif d'une seance, quand le serveur en a ecrit un qui merite
@@ -1215,13 +1247,6 @@ String? _phraseDuree(RevenusSeance s) {
     ),
   };
 }
-
-/// Le mot de la presence d'un eleve.
-String _presence(PresenceRevenus p) => switch (p) {
-  PresenceRevenus.presente => t.enseignant.revenus.present,
-  PresenceRevenus.partielle => t.enseignant.revenus.presentPartiel,
-  PresenceRevenus.absente => t.enseignant.revenus.absent,
-};
 
 /// Le nom du type d'une Classe.
 String _type(TypeClasseRevenus type) => switch (type) {

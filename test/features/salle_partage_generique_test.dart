@@ -119,15 +119,19 @@ class _CoranEspion extends PositionRepriseAbsente {
 /// La reprise des supports, espionnee. [retient] : le serveur sait retenir
 /// (migration installee) ou non.
 class _RepriseEspion implements PortRepriseSupport {
-  _RepriseEspion({required this.retient, this.connues = const <String, int>{}});
+  _RepriseEspion({
+    required this.retient,
+    this.connues = const <String, PageRetenue>{},
+  });
 
   final bool retient;
-  final Map<String, int> connues;
+  final Map<String, PageRetenue> connues;
   final List<({String support, String version, int page, int pages})> ecrites =
       <({String support, String version, int page, int pages})>[];
 
   @override
-  Future<Map<String, int>> pagesDeLaSeance(String sessionId) async => connues;
+  Future<Map<String, PageRetenue>> pagesDeLaSeance(String sessionId) async =>
+      connues;
 
   @override
   Future<bool> enregistrer({
@@ -700,7 +704,9 @@ void main() {
         supports: <SupportDeSalle>[demo],
         reprise: _RepriseEspion(
           retient: true,
-          connues: <String, int>{demo.id: 3},
+          connues: <String, PageRetenue>{
+            demo.id: (page: 3, version: demo.version),
+          },
         ),
       );
       expect(find.text(t.salle.etagere.reprise(page: 3)), findsWidgets);
@@ -734,8 +740,8 @@ void main() {
       ecrire('lettres', 11);
       ecrire('lettres', 0);
       await pumpEventQueue();
-      expect(memoire.lire('g1', 'lettres'), 2);
-      expect(memoire.lire('g1', 'voyelles'), 5);
+      expect(memoire.lire('g1', 'lettres'), (page: 2, version: '1'));
+      expect(memoire.lire('g1', 'voyelles'), (page: 5, version: '1'));
       expect(memoire.lire('g2', 'lettres'), isNull);
       expect(port.ecrites.map((e) => (e.support, e.page)), <(String, int)>[
         ('lettres', 2),
@@ -751,13 +757,18 @@ void main() {
       expect(fonctionAbsente(null), isFalse);
       expect(
         pagesDepuisReponse(<Object?>[
-          <String, Object?>{'support': 'lettres', 'page': 4, 'pages': 40},
+          <String, Object?>{
+            'support': 'lettres',
+            'version': 'adultes',
+            'page': 4,
+            'pages': 40,
+          },
           <String, Object?>{'support': 'voyelles', 'page': 50, 'pages': 40},
           <String, Object?>{'support': '', 'page': 2, 'pages': 40},
           <String, Object?>{'support': 'priere', 'page': 0, 'pages': 4},
           'bruit',
         ]),
-        <String, int>{'lettres': 4},
+        <String, PageRetenue>{'lettres': (page: 4, version: 'adultes')},
       );
       expect(pagesDepuisReponse(null), isEmpty);
     });

@@ -3,10 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/capacites/capacite_indisponible.dart';
 import '../../../core/domain/enums.dart';
+import '../../../core/i18n/strings.g.dart';
+import '../../../core/icons/app_icons.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/action_principale.dart';
 import '../../../core/widgets/bascule_theme.dart';
 import '../../../core/widgets/bloc_asynchrone.dart';
 import '../../../core/widgets/entete_page.dart';
+import '../../../core/widgets/etat_de_page.dart';
 import '../../../core/widgets/etat_systeme.dart';
 import '../../../core/widgets/selecteur_profils.dart';
 import '../../../core/widgets/skeleton.dart';
@@ -49,6 +53,34 @@ List<EntreeGalerie> entreesEtatsTuteur() => <EntreeGalerie>[
           nature: NatureEtat.sessionExpiree,
           portee: PorteeEtat.page,
           onAction: _rien,
+        ),
+      ),
+    ],
+  ),
+  EntreeGalerie(
+    nom: 'EtatDePage',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie(
+        'a la place d une page, avec son geste',
+        (BuildContext _) => EtatDePage(
+          icone: AppIcons.attente,
+          titre: t.livresClasse.illisible,
+          detail: t.livresClasse.illisibleDetail,
+          action: ActionPrincipale(
+            libelle: t.commun.reessayer,
+            onPress: _rien,
+            pleineLargeur: false,
+            niveau: NiveauAction.secondaire,
+          ),
+        ),
+      ),
+      EtatGalerie(
+        'a la place d une page, sans geste',
+        (BuildContext _) => EtatDePage(
+          icone: AppIcons.livreOuvert,
+          titre: t.salle.support.inconnuTitre,
+          detail: t.salle.support.inconnuDetail,
         ),
       ),
     ],

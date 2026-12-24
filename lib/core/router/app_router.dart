@@ -405,6 +405,7 @@ import 'routes_gestion_eleves.dart';
 /// Tous les morceaux differes de l'application.
 List<MorceauDiffere> get morceauxDifferesApplication => <MorceauDiffere>[
   ...morceauxDifferesRouteur,
+  ...morceauxDifferesTcB,
   ...morceauxDifferesTcC,
   ...morceauxDifferesTcG,
   ...morceauxDifferesCandidatsFlux,

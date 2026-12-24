@@ -199,7 +199,9 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
       GoRouteSure(
         path: 'prix',
         builder: (BuildContext contexte, GoRouterState _) => NosPrixPage(
-          onRetour: () => GoRouter.of(contexte).go(Routes.eleveFinances),
+          // Ouverte depuis « Mes paiements » ou depuis le Compte : la fleche
+          // ramene la d'ou l'on vient.
+          onRetour: () => retourBureau(contexte, repli: Routes.eleveFinances),
         ),
       ),
       // H19-F (S1-02) : la recharge et son resultat, dans son espace (la

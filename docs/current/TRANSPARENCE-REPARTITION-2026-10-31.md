@@ -1,5 +1,8 @@
 # Répartition du paiement d'un élève, en pourcentages (TRANSPARENCE, 31/10/2026)
 
+> **24/12/2026** : la part de l'enseignant suit désormais la règle de paie (45 % enfant, 47 % adulte, 46 % en moyenne) ;
+> chaîne complète, liens et points non prouvés : `PAGE-DES-PRIX-2026-12-24.md`. Le calcul ci-dessous est celui d'octobre.
+
 Statut : **estimation**, calculée par Claude pour la page « Nos prix, en toute transparence »,
 sur la base décidée par le pilote le 30/10. Elle vaut pour la version des prix `v2.0.0`
 (55 $ enfant, 65 $ adulte, en vigueur au 1er novembre 2026). Elle doit être revue à chaque

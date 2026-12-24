@@ -22,6 +22,7 @@ import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_radius.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/commande_salle.dart';
 import 'package:rewayah_academy/features/salle/scene_pause.dart';
 import 'package:rewayah_academy/features/salle_seance/dock_seance.dart';
@@ -29,6 +30,7 @@ import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
 import 'package:rewayah_academy/features/salle_seance/relais_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart';
 import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart';
+import 'package:rewayah_academy/features/tc_mushaf/navigation_coran_feuille.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/harnais.dart';
@@ -478,6 +480,19 @@ void main() {
       reason: 'la loupe $loupe sur la ligne de tete $tete',
     );
     // Ouvrir l'etagere ne change rien chez les eleves.
+    expect(moteur.contenusPresentesDemandes.length, avant);
+    // MOUSHAF-2312 : « Aller a » est sur la carte du Coran en cours ; ouvrir la
+    // feuille, puis la fermer, n'envoie rien non plus.
+    await tester.tap(
+      find.byKey(const ValueKey<String>('bibliotheque-aller-a')),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(find.byType(FeuilleNavigationCoran), findsOneWidget);
+    await tester.tap(find.byKey(AppBottomSheet.cleFermer));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(find.byType(FeuilleNavigationCoran), findsNothing);
     expect(moteur.contenusPresentesDemandes.length, avant);
   });
 

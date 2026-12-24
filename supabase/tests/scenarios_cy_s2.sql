@@ -201,8 +201,11 @@ DO $cas$ DECLARE adm uuid; e uuid; e2 uuid; g uuid; d uuid; d2 uuid; r jsonb; l 
   PERFORM pg_temp.verifier((SELECT minutes_locales = ARRAY[30, 30, 30]::smallint[] AND heures_locales = ARRAY[18, 18, 18]::smallint[]
                               FROM public.demandes_horaires_famille WHERE id = d), 'la minute est gardee');
   SELECT x INTO s FROM pg_temp.suivi(e) x WHERE x ->> 'demande_id' = d::text;
-  PERFORM pg_temp.verifier(s -> 'contre_proposition' = 'null'::jsonb AND s -> 'occurrences' -> 0 ->> 'minute' = '30',
-    'apres reponse : plus d''autre creneau, occurrences a la minute : ' || s::text);
+  -- 20261226270000 : repondue, la proposition reste avec la reponse, sa date et qui a repondu ; plus d'echeance a tenir.
+  PERFORM pg_temp.verifier(s -> 'contre_proposition' ->> 'reponse' = 'acceptee' AND s -> 'contre_proposition' ->> 'repondu_le' IS NOT NULL
+    AND s -> 'contre_proposition' ->> 'repondu_par' IS NOT NULL AND s ->> 'contre_proposition_echeance' IS NULL
+    AND NOT (s -> 'contre_proposition' ->> 'echeance_depassee')::boolean AND s -> 'occurrences' -> 0 ->> 'minute' = '30',
+    'apres reponse : la reponse se lit, occurrences a la minute : ' || s::text);
   -- La direction lit la minute. HORAIRES-MINUTES classes (20261210216000) : la demande a la minute a une cle, faite des
   -- instants de 18:30 ; seule de son creneau, elle n'ouvre pas « Creer la classe » (une seule famille).
   PERFORM pg_temp.redevenir_admin(adm);
@@ -417,6 +420,13 @@ DO $cas$ DECLARE adm uuid; e uuid; g uuid; d uuid; m uuid; q uuid := gen_random_
   PERFORM pg_temp.verifier(r -> 'gestes' = '["contre_proposer", "fermer_demande"]'::jsonb
     AND r -> 'historique' -> 3 ->> 'geste' = 'repondre_contre_proposition' AND r -> 'historique' -> 3 ->> 'reponse' = 'refusee',
     'apres la reponse : ' || r::text);
+  -- 20261226270000 : la famille lit son refus sur sa demande, avec qui a repondu et quand.
+  PERFORM pg_temp.etre_tuteur(g, pg_temp.foyer(e));
+  SELECT x INTO r FROM pg_temp.suivi(e) x WHERE x ->> 'demande_id' = d::text;
+  PERFORM pg_temp.verifier(r -> 'contre_proposition' ->> 'reponse' = 'refusee' AND r -> 'contre_proposition' ->> 'repondu_par' = 'Tuteur'
+    AND r -> 'contre_proposition' ->> 'repondu_le' IS NOT NULL AND r ->> 'contre_proposition_echeance' IS NULL,
+    'le refus se lit : ' || r::text);
+  PERFORM pg_temp.redevenir_admin(adm);
   -- Avant la vitrine (matching_requests et file du quota) : « Inviter a choisir dans la vitrine », jamais « Creer la classe ».
   m := pg_temp.avant(pg_temp.fam());
   r := pg_temp.detail(m);

@@ -232,6 +232,7 @@ class ReglesAcademie {
     required this.dureeMinutesAdulte,
     required this.pauseMinutesEnfant,
     required this.pauseMinutesAdulte,
+    this.capacitesLues = false,
   });
 
   /// Lit le jsonb rendu par `regles_academie()`.
@@ -248,8 +249,14 @@ class ReglesAcademie {
       dureeMinutesAdulte: entier('duree_minutes_adulte', 90),
       pauseMinutesEnfant: entier('pause_minutes_enfant', 6),
       pauseMinutesAdulte: entier('pause_minutes_adulte', 0),
+      capacitesLues:
+          json['capacite_enfant'] is num && json['capacite_adulte'] is num,
     );
   }
+
+  /// Vrai quand le serveur a rendu les deux capacites : une valeur de repli ne
+  /// s'ecrit jamais a une famille.
+  final bool capacitesLues;
 
   /// Nombre maximal d'enfants par groupe.
   final int capaciteEnfant;

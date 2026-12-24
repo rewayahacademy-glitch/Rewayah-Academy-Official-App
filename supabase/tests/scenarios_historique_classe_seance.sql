@@ -160,6 +160,8 @@ SELECT pg_temp.vrai((SELECT pg_catalog.string_agg(a.attname, ',' ORDER BY a.attn
                                 AND a.attname NOT IN ('groupe_type_public', 'groupe_genre')
                                 -- ELV-2-BIS (20261220400000) ajoute le motif d'une seance annulee.
                                 AND a.attname NOT IN ('motif_annulation', 'motif_annulation_code')
+                                -- 20261226340000 ajoute ensuite le remplacant qui donne la seance.
+                                AND a.attname NOT LIKE 'remplacant\_%'
                               ORDER BY a.attnum DESC LIMIT 2) a) = 'groupe_id,groupe_libelle',
   'mes_seances_v : groupe_id puis groupe_libelle en dernieres colonnes');
 SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM pg_catalog.pg_class c

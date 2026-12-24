@@ -258,12 +258,17 @@ class _CoucheAnnonceGesteState extends State<CoucheAnnonceGeste> {
                             liveRegion: true,
                             child: KeyedSubtree(
                               key: CoucheAnnonceGeste.cle,
-                              child: BandeauAttention(
-                                key: a.cle,
-                                titre: a.titre,
-                                message: a.message,
-                                ton: a.ton,
-                                action: a.action,
+                              // Sans lien a toucher, elle ne prend aucun geste
+                              // : la croix d'un panneau, dessous, repond.
+                              child: IgnorePointer(
+                                ignoring: a.action == null,
+                                child: BandeauAttention(
+                                  key: a.cle,
+                                  titre: a.titre,
+                                  message: a.message,
+                                  ton: a.ton,
+                                  action: a.action,
+                                ),
                               ),
                             ),
                           ),

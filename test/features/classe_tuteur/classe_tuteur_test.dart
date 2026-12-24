@@ -403,7 +403,7 @@ void main() {
       );
       await _ouvrirLaClasse(tester);
 
-      expect(find.text(t.tuteur.accueil.seanceEnDirect), findsOneWidget);
+      expect(find.text(t.classe.entree.heureDuCours), findsOneWidget);
       expect(
         find.text(
           t.classe.observation.resume(
@@ -1023,7 +1023,7 @@ void main() {
         direct,
         presence: 'presence fictive',
       );
-      expect(b2.gauche, t.tuteur.accueil.seanceEnDirect);
+      expect(b2.gauche, t.classe.entree.heureDuCours);
       expect(b2.droite, 'presence fictive');
     });
 

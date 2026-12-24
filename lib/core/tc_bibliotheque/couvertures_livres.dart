@@ -1,0 +1,82 @@
+// Les couvertures dessinees de l'academie, « Le jardin », choisies par le
+// directeur le 23/12/2026 : six livres, une image chacun, la meme dans toutes
+// les langues et dans les deux themes. L'image porte le titre arabe orne et une
+// bande vide ; l'application y ecrit le nom du livre dans la langue de la
+// personne. Consigne : `outils/couvertures/POUR-L-APPLICATION.md`.
+//
+// Les images sont des fichiers du site (`web/livres/couvertures/`), comme le
+// texte du Coran. Leur nom porte leur empreinte : une image refaite change de
+// nom. Un nom se corrige dans les textes, sans refaire l'image.
+
+import '../i18n/strings.g.dart';
+import '../livres/plateforme_livres_autre.dart'
+    if (dart.library.js_interop) '../livres/plateforme_livres_web.dart'
+    as plateforme;
+import 'library_resource.dart';
+
+/// Un livre qui a sa couverture dessinee.
+enum CouvertureLivre {
+  /// Le Coran, le mushaf entier.
+  moushaf('moushaf-3d88a922.webp'),
+
+  /// Juz 'Amma en grands mots.
+  amma('amma-e2b6e8ee.webp', numero: 1),
+
+  /// Apprendre a lire.
+  apprendre('apprendre-31dbdb83.webp', numero: 2),
+
+  /// Les ablutions.
+  ablutions('ablutions-f0f461c1.webp', numero: 3),
+
+  /// La priere.
+  priere('priere-f0fb8e40.webp', numero: 4),
+
+  /// Les invocations quotidiennes.
+  invocations('invocations-abeee9ac.webp', numero: 5);
+
+  const CouvertureLivre(this.fichier, {this.numero});
+
+  /// Le fichier de l'image, sous `web/livres/couvertures/`.
+  final String fichier;
+
+  /// Le rang du livre de classe dans ses identifiants (`c1a55e00-...`) ; `null`
+  /// pour le Coran, qui se reconnait a son type.
+  final int? numero;
+
+  static const String _racine = 'c1a55e00-0000-4000-8000-';
+
+  /// La couverture du document [id], ou `null` s'il n'est pas l'un des six.
+  static CouvertureLivre? de({
+    required String id,
+    required TypeRessource type,
+  }) {
+    if (type == TypeRessource.quran) return moushaf;
+    for (final CouvertureLivre c in values) {
+      final int? n = c.numero;
+      if (n != null && id == '$_racine${'$n'.padLeft(12, '0')}') return c;
+    }
+    return null;
+  }
+
+  /// L'adresse de l'image, ou `null` quand l'application ne connait pas son
+  /// site.
+  Uri? get adresse =>
+      plateforme.adresseFichierWeb('livres/couvertures/$fichier');
+
+  /// Vrai quand la bande est claire : le nom s'y ecrit en violet.
+  bool get bandeClaire => this == amma;
+
+  /// Le nom dans la langue de la personne ; en arabe, une courte precision (le
+  /// titre arabe est deja dans l'image).
+  String get nom {
+    final c = t.tc.bibliotheque.couvertures;
+    return switch (this) {
+      moushaf => c.moushaf,
+      amma => c.amma,
+      apprendre => c.apprendre,
+      ablutions => c.ablutions,
+      priere => c.priere,
+      invocations => c.invocations,
+    };
+  }
+}

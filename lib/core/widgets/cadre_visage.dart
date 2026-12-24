@@ -181,6 +181,12 @@ class CadreVisage extends StatelessWidget {
         final double diametre = cote >= seuilMarque
             ? AppAvatar.grand
             : AppAvatar.moyen;
+        final bool enRangee =
+            avecNom &&
+            !staff &&
+            nom.trim().isNotEmpty &&
+            c.hasBoundedHeight &&
+            c.maxHeight <= AppTouchTarget.standard;
         final Widget contenu = ClipRRect(
           borderRadius: coins,
           child: Stack(
@@ -196,7 +202,35 @@ class CadreVisage extends StatelessWidget {
                   fit: StackFit.expand,
                   children: <Widget>[...anciens, ?courant],
                 ),
-                child: image != null
+                child: image == null && enRangee
+                    // Un cadre plus bas qu'une carte (sa propre image, camera
+                    // eteinte) : le visage et le nom cote a cote, lisibles ;
+                    // empiles, ils se reduisaient a rien.
+                    ? Center(
+                        key: const ValueKey<String>('cadre-visage-rangee'),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            // La tuile porte sa marge autour du cercle.
+                            SizedBox.square(
+                              dimension: AppAvatar.petit + 2 * AppSpacing.sm,
+                              child: TuileSansImage(
+                                prenom: prenom,
+                                nom: '',
+                                personneId: personneId,
+                                couleurPersonne: true,
+                                diametre: AppAvatar.petit,
+                              ),
+                            ),
+                            _Etiquette(
+                              nom: nom,
+                              microCoupe: microCoupe,
+                              style: textes.labelMedium ?? const TextStyle(),
+                            ),
+                          ],
+                        ),
+                      )
+                    : image != null
                     ? KeyedSubtree(
                         key: const ValueKey<String>('cadre-visage-image'),
                         // L'image remplit le cadre : le moteur la rend

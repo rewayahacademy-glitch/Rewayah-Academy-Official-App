@@ -4,6 +4,7 @@ import '../config/env.dart';
 import '../domain/enums.dart';
 import '../gestion_eleves/capacites_direction.dart';
 import '../gestion_eleves/porte_bureau.dart';
+import '../livres_classe/livre_classe.dart';
 import '../magasin/portes_magasin.dart';
 import '../magasin/version_magasin.dart';
 import '../session/session_state.dart';
@@ -669,6 +670,11 @@ bool _teachingCoreAutorise(String chemin, AppRole role) {
   // l'enseignant y arrive depuis la salle (aucun onglet principal), et ce que
   // chacun voit reste decide par le serveur, ressource par ressource.
   if (_dansLeSousArbre(chemin, Routes.tcBibliotheque)) {
+    // La direction ouvre un livre de classe depuis sa fiche, meme quand elle le
+    // retient encore ; elle garde sa propre page pour la Bibliotheque.
+    if (role == AppRole.admin) {
+      return LivreClasse.deRessource(chemin.split('/').last) != null;
+    }
     return role == AppRole.student ||
         role == AppRole.guardian ||
         role == AppRole.teacher;

@@ -11,6 +11,8 @@ import 'package:flutter_riverpod/misc.dart'
     show ProviderFamily, ProviderOrFamily;
 
 import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
+import '../../core/salle_attente/port_salle_attente.dart'
+    show enseignantEnClasseProvider, estEnClasse;
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/port_groupes.dart' show groupeProvider;
@@ -81,10 +83,20 @@ final ProviderFamily<EntreeCarte?, CleEntreeGroupe> entreeGroupeProvider =
         final ({bool ferme, bool enLecture}) acces = rejoindreSelonAcces(
           ref.watch(accesAppelantProvider),
         );
+        final GroupHomeVM espace = GroupHomeVM.pourRole(
+          identite: groupe,
+          role: cle.role,
+        );
+        final String? suivie = CarteSession.seanceASuivre(espace);
         return EntreeCarte(
           groupe: groupe,
           emplacement: CarteSession.emplacementPour(
-            espace: GroupHomeVM.pourRole(identite: groupe, role: cle.role),
+            espace: espace,
+            enseignantEnClasse:
+                suivie != null &&
+                ref.watch(
+                  enseignantEnClasseProvider(suivie).select(estEnClasse),
+                ),
             horsLigne: ref.watch(horsLigneProvider).value ?? false,
             annulee: ref.watch(seanceAnnuleeProvider(cle.groupeId)),
             lectureEchouee: flux.hasError && tic == null,
@@ -101,6 +113,7 @@ final ProviderFamily<EntreeCarte?, CleEntreeGroupe> entreeGroupeProvider =
         groupeProvider,
         horlogeGroupeProvider,
         horsLigneProvider,
+        enseignantEnClasseProvider,
         seanceAnnuleeProvider,
         accesAppelantProvider,
       ],

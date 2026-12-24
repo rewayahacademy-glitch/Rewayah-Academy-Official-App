@@ -443,6 +443,22 @@ LigneRubrique ligneInformationsLegales(BuildContext context) => LigneRubrique(
   onPress: () => unawaited(context.push(Routes.juridique)),
 );
 
+/// La cle de la ligne « Voir nos prix ».
+const ValueKey<String> cleLigneNosPrix = ValueKey<String>('compte-nos-prix');
+
+/// « Voir nos prix, en toute transparence » : la meme page que depuis le Foyer
+/// et « Mes paiements ». `null` dans la version des magasins, qui ne montre
+/// aucune page de prix (`portes_magasin.dart`).
+LigneRubrique? ligneNosPrix({required VoidCallback onPress}) =>
+    VersionMagasin.active
+    ? null
+    : LigneRubrique(
+        cle: cleLigneNosPrix,
+        icone: AppIcons.finance,
+        libelle: t.argent.transparence.lien,
+        onPress: onPress,
+      );
+
 /// La cle de la ligne « Informations personnelles ».
 const ValueKey<String> cleLigneInformationsCompte = ValueKey<String>(
   'compte-informations',

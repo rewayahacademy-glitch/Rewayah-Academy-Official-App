@@ -203,12 +203,14 @@ Future<void> _presser(WidgetTester tester, Finder cible) async {
 }
 
 /// L'enseignant et l'enfant, et deux camarades qui ne doivent jamais sortir.
-void _publierParticipants(FauxMoteurClasse moteur) =>
-    moteur.publier(<ParticipantSalle>[
-      participantDe(identite: 'prof-1', role: 'teacher', nom: 'Amina'),
-      participantDe(identite: 'enfant-1', role: 'student', nom: 'Mariam'),
-      participantDe(identite: 'enfant-2', role: 'student', nom: 'Camarade'),
-    ]);
+void _publierParticipants(
+  FauxMoteurClasse moteur, {
+  String enseignant = 'prof-1',
+}) => moteur.publier(<ParticipantSalle>[
+  participantDe(identite: enseignant, role: 'teacher', nom: 'Amina'),
+  participantDe(identite: 'enfant-1', role: 'student', nom: 'Mariam'),
+  participantDe(identite: 'enfant-2', role: 'student', nom: 'Camarade'),
+]);
 
 final v = t.tc.observation.visite;
 
@@ -267,6 +269,42 @@ void main() {
       // « Quitter »).
       expect(find.byType(DisqueRetour), findsNothing);
     });
+
+    for (final (String identite, bool titulaire) in <(String, bool)>[
+      ('enseignant-x', true),
+      ('remplacant-1', false),
+    ]) {
+      testWidgets('$identite sans nom dans la salle : le nom de la classe '
+          'seulement pour son enseignant', (WidgetTester tester) async {
+        final _Salle salle = await _entrerEnSalle(
+          tester,
+          classes: FauxClassesFoyer(
+            classes: <ClasseFoyer>[
+              ClasseFoyer(
+                eleveId: 'enfant-1',
+                classe: classeFictive(groupeId: 'c1'),
+              ),
+            ],
+          ),
+        );
+        salle.moteur.publier(<ParticipantSalle>[
+          participantDe(identite: identite, role: 'teacher'),
+          participantDe(identite: 'enfant-1', role: 'student', nom: 'Mariam'),
+        ]);
+        await tester.pumpAndSettle();
+        final String titre = t.tc.classe.entete.titreEnseignant.sayyid;
+        final String nom = '$titre Enseignant X';
+        expect(
+          find.textContaining(nom),
+          titulaire ? findsWidgets : findsNothing,
+        );
+        expect(
+          find.text('Mariam · ${titulaire ? nom : v.enseignant}'),
+          findsOneWidget,
+        );
+        expect(find.text(identite), findsNothing);
+      });
+    }
 
     testWidgets('le decompte descend seconde par seconde, et une horloge qui '
         'recule ne rend pas de temps', (WidgetTester tester) async {
@@ -438,7 +476,7 @@ void main() {
           ],
         ),
       );
-      _publierParticipants(salle.moteur);
+      _publierParticipants(salle.moteur, enseignant: 'enseignant-x');
       await tester.pumpAndSettle();
 
       expect(find.text('Classe fictive A'), findsOneWidget);
