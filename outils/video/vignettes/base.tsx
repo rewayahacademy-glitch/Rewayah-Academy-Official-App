@@ -7,6 +7,7 @@ import React from "react";
 import { EXPRESSIONS, Presentateur } from "../studio/src/composants/Presentateur";
 import type { Visage } from "../studio/src/composants/Ustadh";
 import type { Bouche, Etat, NomGeste, Qui } from "../studio/src/pubs/serie2/types";
+import { ICONES } from "../studio/src/pubs/serie2/icones";
 
 export const K = { violet: "#8652E6", vif: "#6538E4", lilas: "#DCCAFD", lavande: "#C9AEFF", profond: "#4E2983", nuit: "#25113F", encre: "#110E20", blanc: "#FFFFFF" };
 export const L = 1080, H = 1920;
@@ -15,7 +16,8 @@ const REPOS: Bouche = { ouvre: 0, large: 1, ferme: 0 };
 /** Un visage de la bibliothèque, puis ce qu'on pousse plus loin pour qu'il se lise à la taille d'un timbre. */
 export const visage = (nom: string, plus: Partial<Visage> = {}): Visage => ({ ...EXPRESSIONS[nom], ...plus });
 
-/** Le personnage. `yeux` : l'endroit exact où tombent ses yeux ; `large` : la largeur de son visage, en points de l'image. */
+/** Le personnage. `yeux` : l'endroit exact où tombent ses yeux ; `large` : la largeur de son visage, en points de l'image.
+ *  `regard` : x vers la droite, **y vers le haut** (à l'inverse de l'image). */
 export const Tete: React.FC<{ qui: Qui; yeux: [number, number]; large: number; v: Visage; bouche?: Partial<Bouche>; lacet?: number; tangage?: number; roulis?: number; regard?: { x: number; y: number }; geste?: NomGeste; paupieres?: number; t?: number }> =
   ({ qui, yeux, large, v, bouche, lacet = 0, tangage = 0, roulis = 0, regard = { x: 0, y: 0 }, geste, paupieres, t = 0.2 }) => {
     const taille = (large / 224) * 760, k = taille / 760;
@@ -30,14 +32,14 @@ export const Arche: React.FC<{ x: number; haut: number; large: number; couleur: 
 
 /** Les mots, toujours au même endroit : à gauche, sous le logo. Le mot qui compte est dans un cadre penché, comme le mot allumé de nos sous-titres. */
 export const Ligne: React.FC<{ y: number; taille: number; encre: string; children: React.ReactNode }> = ({ y, taille, encre, children }) => (
-  <div style={{ position: "absolute", left: 62, top: y, color: encre, ...lettres(taille) }}>{children}</div>
+  <div data-mots="" style={{ position: "absolute", left: 62, top: y, color: encre, ...lettres(taille) }}>{children}</div>
 );
 /** Le trait d'union, court : à cette taille, celui de la police ressemble à un tiret long. */
 export const Union: React.FC = () => <span style={{ display: "inline-block", transform: "scaleX(.6)", margin: "0 -0.085em" }}>-</span>;
 const lettres = (taille: number): React.CSSProperties => ({ font: `800 ${taille}px/0.98 'DM Sans'`, letterSpacing: "-0.045em", whiteSpace: "nowrap" });
 /** Le cadre. `queue` en fait une bulle : `cote`, sa pointe sort de l'image, vers celui qui parle et qu'on ne voit pas ; `bas`, elle descend vers l'objet qui parle. */
 export const Cadre: React.FC<{ y: number; taille: number; fond: string; encre: string; queue?: "cote" | "bas"; children: React.ReactNode }> = ({ y, taille, fond, encre, queue, children }) => (
-  <div style={{ position: "absolute", left: 56, top: y, transform: "rotate(-2deg)", transformOrigin: "0 50%", background: fond, color: encre, borderRadius: taille * 0.17, padding: `${taille * 0.02}px ${taille * 0.17}px ${taille * 0.17}px ${taille * 0.14}px`, ...lettres(taille) }}>
+  <div data-mots="" style={{ position: "absolute", left: 56, top: y, transform: "rotate(-2deg)", transformOrigin: "0 50%", background: fond, color: encre, borderRadius: taille * 0.17, padding: `${taille * 0.02}px ${taille * 0.17}px ${taille * 0.17}px ${taille * 0.14}px`, ...lettres(taille) }}>
     {queue === "bas" && <svg width={230} height={190} viewBox="0 0 230 190" style={{ position: "absolute", right: -40, bottom: -164 }}><path d="M10 0 L 150 0 C 152 74, 176 128, 222 184 C 122 160, 44 96, 10 0 Z" fill={fond} /></svg>}
     {queue === "cote" && <svg width={420} height={300} viewBox="-30 -170 420 300" style={{ position: "absolute", left: "calc(100% - 30px)", bottom: -130 }}><path d="M-30 -168 L 0 -150 C 96 -138, 214 -74, 352 74 C 214 40, 104 4, 0 -26 L -30 -20 Z" fill={fond} /></svg>}
     <span style={{ position: "relative" }}>{children}</span>
@@ -92,3 +94,52 @@ export const PoingJoue: React.FC<{ x: number; y: number; k?: number; sens?: 1 | 
     </g>
   </svg>
 );
+/** Une carte blanche posée de travers : une lettre, un mot arabe, une petite image. `x`, `y` : son milieu. */
+export const Carte: React.FC<{ x: number; y: number; large: number; haut: number; tourne?: number; children: React.ReactNode }> = ({ x, y, large, haut, tourne = 6, children }) => (
+  <div style={{ position: "absolute", left: x - large / 2, top: y - haut / 2, width: large, height: haut, borderRadius: 60, background: K.blanc, transform: `rotate(${tourne}deg)`, boxShadow: `${tourne > 0 ? -12 : 12}px 18px 0 ${K.encre}` }}>{children}</div>
+);
+/** De l'arabe dans une carte. `haut` : la hauteur de la ligne. Toujours recopié du film, voyelles comprises. */
+export const Arabe: React.FC<{ taille: number; haut: number; top?: number; children: string }> = ({ taille, haut, top = 0, children }) => (
+  <div dir="rtl" lang="ar" style={{ position: "absolute", left: 0, right: 0, top, textAlign: "center", font: `${taille}px/${haut}px 'Uthman Taha Naskh'`, color: K.encre }}>{children}</div>
+);
+/** Une petite image de la bibliothèque des films (`icones.ts`). */
+export const Icone: React.FC<{ nom: string; x: number; y: number; taille: number; couleur: string }> = ({ nom, x, y, taille, couleur }) => (
+  <svg width={taille} height={taille} viewBox="0 0 256 256" style={{ position: "absolute", left: x, top: y }}>{ICONES[nom].map((d) => <path key={d} d={d} fill={couleur} />)}</svg>
+);
+/** Un téléphone tenu couché à deux mains : elle filme. On voit son dos et ses objectifs, jamais l'écran. */
+export const Filme: React.FC<{ x: number; y: number; k?: number; tourne?: number }> = ({ x, y, k = 1, tourne = 0 }) => (
+  <svg width={L} height={H} viewBox={`0 0 ${L} ${H}`} style={{ position: "absolute", inset: 0 }}>
+    <g transform={`translate(${x} ${y}) rotate(${tourne}) scale(${k})`}>
+      {[1, -1].map((c) => <g key={c} transform={`scale(${c} 1)`}><path d="M330 40 L 700 330 L 640 620 L 250 190 Z" fill={MANCHE} /><path d="M330 26 L 246 186 L 296 240 L 386 74 Z" fill={BORD} /><path d="M196 -30 C 260 -70, 340 -50, 356 20 C 366 90, 320 170, 262 186 C 214 180, 190 90, 196 -30 Z" fill={PEAU} stroke={OMBRE} strokeWidth={7} /></g>)}
+      <rect x={-300} y={-150} width={600} height={300} rx={48} fill={K.encre} /><rect x={-288} y={-138} width={576} height={276} rx={38} fill="#2C2740" />
+      <rect x={-262} y={-112} width={150} height={150} rx={38} fill={K.encre} />{[[-222, -72], [-154, -72], [-222, -4]].map(([a, c]) => <g key={`${a}${c}`}><circle cx={a} cy={c} r={27} fill="#3B3458" /><circle cx={a} cy={c} r={14} fill="#0A0813" /><circle cx={a - 6} cy={c - 6} r={5} fill={K.lavande} /></g>)}<circle cx={-154} cy={-4} r={13} fill={K.lilas} />
+      {[1, -1].map((c) => <g key={`d${c}`} transform={`scale(${c} 1)`}>{[-104, -44, 16, 74].map((a, n) => <g key={a}><path d={`M330 ${a + 18} C 300 ${a}, 262 ${a - 2}, ${222 + (n === 3 ? 14 : 0)} ${a}`} stroke={OMBRE} strokeWidth={62} strokeLinecap="round" fill="none" /><path d={`M330 ${a + 18} C 300 ${a}, 262 ${a - 2}, ${222 + (n === 3 ? 14 : 0)} ${a}`} stroke={n % 2 ? PEAU : "#8F5F43"} strokeWidth={49} strokeLinecap="round" fill="none" /><path d={`M${216 + (n === 3 ? 14 : 0)} ${a} l 18 0`} stroke={ONGLE} strokeWidth={24} strokeLinecap="round" /></g>)}</g>)}
+    </g>
+  </svg>
+);
+/** Un cadre au mur, avec trois points à la place du mot : on ne le montre pas. */
+export const CadreMur: React.FC<{ x: number; y: number; k?: number; tourne?: number }> = ({ x, y, k = 1, tourne = 0 }) => (
+  <svg width={L} height={H} viewBox={`0 0 ${L} ${H}`} style={{ position: "absolute", inset: 0 }}>
+    <g transform={`translate(${x} ${y}) rotate(${tourne}) scale(${k})`}>
+      <path d="M-60 -250 L 0 -330 L 60 -250" fill="none" stroke={K.encre} strokeWidth={9} strokeLinejoin="round" /><circle cy={-332} r={13} fill={K.encre} />
+      <rect x={-214} y={-250} width={428} height={500} rx={30} fill={K.encre} transform="translate(-12 16)" /><rect x={-214} y={-250} width={428} height={500} rx={30} fill={K.profond} /><rect x={-176} y={-212} width={352} height={424} rx={12} fill={K.lavande} /><rect x={-154} y={-190} width={308} height={380} rx={6} fill={K.blanc} />
+      {[-76, 0, 76].map((a) => <circle key={a} cx={a} r={23} fill={K.violet} />)}
+    </g>
+  </svg>
+);
+/** Un flacon de musc à bouchon, et ce qui s'en échappe. */
+export const Flacon: React.FC<{ x: number; y: number; k?: number; tourne?: number }> = ({ x, y, k = 1, tourne = 0 }) => {
+  const corps = "M-34 -96 C -40 -60, -150 -46, -160 64 C -168 158, -108 206, -70 214 L 70 214 C 108 206, 168 158, 160 64 C 150 -46, 40 -60, 34 -96 Z";
+  const etoile = (a: number, c: number, r: number) => <path key={`${a}`} d={`M${a} ${c - r} Q ${a + r * 0.16} ${c - r * 0.16}, ${a + r} ${c} Q ${a + r * 0.16} ${c + r * 0.16}, ${a} ${c + r} Q ${a - r * 0.16} ${c + r * 0.16}, ${a - r} ${c} Q ${a - r * 0.16} ${c - r * 0.16}, ${a} ${c - r} Z`} fill={K.blanc} />;
+  return (
+    <svg width={L} height={H} viewBox={`0 0 ${L} ${H}`} style={{ position: "absolute", inset: 0 }}>
+      <g transform={`translate(${x} ${y}) rotate(${tourne}) scale(${k})`}>
+        <path d={corps} fill={K.encre} transform="translate(-12 16)" /><path d={corps} fill={K.blanc} />
+        <path d="M-134 60 C -70 34, 60 88, 134 58 C 140 134, 98 180, 62 188 L -62 188 C -98 180, -140 134, -134 60 Z" fill={K.vif} /><path d="M-118 26 C -108 -14, -78 -32, -54 -42" stroke={K.lavande} strokeWidth={15} strokeLinecap="round" fill="none" />
+        <rect x={-52} y={-132} width={104} height={42} rx={13} fill={K.profond} />
+        <path d="M0 -330 C 12 -286, 66 -262, 66 -200 C 66 -160, 38 -138, 0 -138 C -38 -138, -66 -160, -66 -200 C -66 -262, -12 -286, 0 -330 Z" fill={K.encre} transform="translate(-8 10)" /><path d="M0 -330 C 12 -286, 66 -262, 66 -200 C 66 -160, 38 -138, 0 -138 C -38 -138, -66 -160, -66 -200 C -66 -262, -12 -286, 0 -330 Z" fill={K.lilas} /><path d="M-34 -196 C -34 -222, -20 -240, -8 -254" stroke={K.blanc} strokeWidth={12} strokeLinecap="round" fill="none" />
+        {[etoile(-150, -190, 44), etoile(132, -270, 34), etoile(150, -110, 24)]}
+      </g>
+    </svg>
+  );
+};

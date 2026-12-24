@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vos vignettes, avant et après</title>
-<meta name="claude:search" content="Vignettes de vidéos courtes d'une académie de Coran, avant et après. Pour trois vidéos déjà en ligne, l'image d'aujourd'hui et celle proposée, côte à côte puis en tout petit comme sur la page du compte. Des boutons pour garder ou faire revoir chaque image, et la liste des réseaux où l'on peut encore la changer. Fond lavande, visages dessinés en grand.">
+<meta name="claude:search" content="Vignettes de vidéos courtes d'une académie de Coran, à garder ou à faire revoir. En tête, les six vidéos qui partent dans les prochains jours, puis treize autres, puis trois images avant et après. Un bouton télécharge l'image gardée, et une liste dit sur quels réseaux on peut encore la changer. Fond lavande, visages dessinés en grand.">
 <style>
 @font-face{font-family:DM;src:url(polices/dm.woff2);font-weight:100 1000;font-display:swap}
 @font-face{font-family:PJ;src:url(polices/pj.woff2);font-weight:200 800;font-display:swap}
@@ -22,7 +22,7 @@ article{background:var(--carte);border-radius:24px;padding:14px 14px 16px;displa
 .paire{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 figcaption{font:650 15px/20px PJ,sans-serif;margin-bottom:6px}.paire figure:first-child figcaption{color:var(--doux);font-weight:500}
 button.v{display:block;width:100%;padding:0;border:0;background:none;border-radius:16px;cursor:zoom-in}
-button.v img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:16px}
+button.v img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:light-dark(#E4D6FF,#2C1C4A)}
 article h3{margin-top:14px}article p{margin-top:4px;color:var(--doux);flex:1}
 .six{display:grid;gap:14px;margin-top:20px}@media(min-width:700px){.six{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1080px){.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .six article{display:grid;grid-template-columns:44% minmax(0,1fr);gap:0 14px;background:light-dark(#F4EEFF,#1B1430);align-items:start}.six .choix{grid-template-columns:1fr}.six h3{margin-top:2px}.six .quand{font-weight:650;color:var(--ink);font-size:15px;line-height:20px;margin-top:4px}.six .mot,.six .etat{grid-column:1/-1}.six .choix button{border-color:light-dark(#A98AE8,#6A54A0)}
@@ -30,7 +30,7 @@ article h3{margin-top:14px}article p{margin-top:4px;color:var(--doux);flex:1}
 .choix button,.envoi{min-height:48px;border-radius:14px;border:1.5px solid var(--trait);background:none;color:var(--ink);font:650 16px/20px PJ,sans-serif;cursor:pointer}
 .choix button[aria-pressed=true],.envoi{background:var(--violet);border-color:var(--violet);color:#fff}
 .mot{margin-top:12px}.mot label{display:block;font-weight:600}.mot textarea{display:block;width:100%;margin:6px 0 10px;border-radius:14px;border:1.5px solid var(--trait);background:var(--bg);color:var(--ink);font:16px/1.5 PJ,sans-serif;padding:12px;min-height:92px;resize:vertical}.envoi{width:100%}
-.etat{font-size:15px;margin-top:10px!important;flex:none!important}.etat:empty{display:none}
+.prendre{margin-top:12px;min-height:48px;width:100%;border:0;border-radius:14px;background:light-dark(#E4D6FF,#3A2766);color:var(--ink);font:650 16px/20px PJ,sans-serif;cursor:pointer}.six .prendre{grid-column:1/-1}a{color:var(--lien)}.etat{font-size:15px;margin-top:10px!important;flex:none!important}.etat:empty{display:none}
 :focus-visible{outline:3px solid var(--violet);outline-offset:3px}
 section{padding:44px 0 4px}
 .grilles{display:grid;gap:24px;margin-top:20px}@media(min-width:760px){.grilles{grid-template-columns:1fr 1fr;gap:40px}}
@@ -45,18 +45,21 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 #fermer{position:fixed;right:14px;top:14px;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:#fff;color:#110E20;font:650 16px/20px PJ,sans-serif;cursor:pointer}
 </style></head><body>
 <div class="haut"><div class="l">
-<h1>Vos vignettes, avant et après</h1>
-<p class="intro">Trois vidéos déjà en ligne. À gauche, l'image qu'on voit aujourd'hui ; à droite, celle que je propose. Rien n'a été changé en ligne. Touchez une image pour la voir en grand.</p>
-<div class="trio" id="trio"></div>
+<h1>Vos vignettes</h1>
+<p class="intro">Vous avez gardé les trois premières. Voici les six vidéos qui partent d'ici dimanche matin, à l'heure de Guinée. Touchez « Je garde » sous celles qui vous plaisent : je pose l'image sur Facebook avant le départ. Rien ne change en ligne sans vous.</p>
+<div class="six" id="six"></div>
 </div></div>
-<div class="l"><section style="padding-bottom:0"><h2>Les six qui partent d'ici dimanche matin</h2>
-<p class="intro">Sous chaque image, l'heure de Guinée où la vidéo part. Touchez « Je garde » sous celles qui vous plaisent : je pose l'image sur Facebook avant le départ.</p>
-<div class="six" id="six"></div></section></div>
 <div class="l">
+<section><h2>Les douze vidéos gardées hier, et la 2</h2>
+<p class="intro">La 2 part ce matin à 9 h : son image se changera à la main, après. Les douze autres sortent en janvier et en février, et leur vignette partira avec elles.</p>
+<div class="six" id="suite"></div></section>
+<section><h2>Vos trois premières, avant et après</h2>
+<p class="intro">Ces vidéos sont déjà en ligne : l'image se change à la main. Téléchargez-la, puis suivez <a href="#changer">la marche, plus bas</a>.</p>
+<div class="trio" id="trio"></div></section>
 <section><h2>En tout petit, comme sur la page du compte</h2>
 <p class="intro">Sur un téléphone, une vignette fait deux centimètres de large. La même règle pour toutes : un visage en grand, quelques mots de la vidéo, le mot qui compte dans son cadre, le logo toujours au même endroit.</p>
-<div class="grilles"><div><b>Aujourd'hui</b><div class="compte" id="av"></div></div><div><b>Proposition</b><div class="compte" id="ap"></div><p class="pour" style="margin-top:10px;max-width:372px">En dessous, les trois propositions pour le film des parents : elles suivent la même règle.</p></div></div></section>
-<section><h2>Peut-on encore changer l'image d'une vidéo déjà publiée ?</h2>
+<div class="grilles"><div><b>Aujourd'hui</b><div class="compte" id="av"></div></div><div><b>Avec les vignettes</b><div class="compte" id="ap"></div><p class="pour" style="margin-top:10px;max-width:372px">La dernière ligne : les trois propositions pour le film des parents. Elles suivent la même règle.</p></div></div></section>
+<section id="changer"><h2>Peut-on encore changer l'image d'une vidéo déjà publiée ?</h2>
 <dl>
 <div><dt>YouTube <span>Oui, quand on veut</span></dt><dd>Avec notre image, au téléphone ou sur ordinateur. Dans YouTube Studio : la vidéo, le crayon, la vignette. Le compte doit avoir été vérifié par téléphone ; d'ici, je ne peux pas le voir.</dd><dd class="pour">Vidéos 36 et 69. La 75 y sort le 30 décembre.</dd></div>
 <div><dt>Facebook <span>Oui, sur un ordinateur</span></dt><dd>Avec notre image. Sur la page : la vidéo, « Modifier la publication », « Options de la vidéo », « Changer la miniature ». Ce n'est pas possible depuis un téléphone.</dd><dd class="pour">Vidéos 36, 69 et 75.</dd></div>
@@ -64,7 +67,7 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 </dl></section>
 <section><h2>Et pour les vidéos qui arrivent</h2>
 <ul>
-<li>Pour les six ci-dessus, je pose l'image sur Facebook avant leur départ, seulement si vous la gardez.</li>
+<li>Pour les six du haut, je pose l'image sur Facebook avant leur départ, seulement si vous la gardez.</li>
 <li>Ensuite, c'est l'autre outil, qui ne l'accepte pas pour Facebook : elle se changera à la main, sur un ordinateur, après la publication.</li>
 <li>Sur YouTube, elle se pose à la main, une fois la vidéo en ligne.</li>
 <li>Sur TikTok, l'image est toujours un moment du film. Les vidéos déjà programmées ne changent pas ; les prochaines commenceront par leur vignette, le temps d'un clin d'œil.</li>
@@ -80,31 +83,54 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 <script>
 {
 const V=[["36","Votre premier mot","On montre le mot, sans dire comment il se lit : on a envie d'essayer.","Bilal sourit à côté du mot arabe à lire : Vous allez lire ça."],
-["69","Apprends-moi","Le « Ouais » que tous les parents connaissent, et le regard de Bilal.","Bilal, l'air de ne pas y croire, sous une bulle : C'était bien ? Ouais."],
+["69","Apprends-moi","Le « Ouais » que tous les parents connaissent, et le regard de Bilal.","Bilal, l'air de ne pas y croire, sous une bulle : C’était bien ? Ouais."],
 ["75","C'est pour qui ?","La maman qui attend que tout le monde dorme pour essayer de lire.","La nuit, Khadija regarde de côté derrière un livre ouvert : Tout le monde dort."]];
 const P=[["40","Encore un écran ?","Jeudi 24, 18 h 30","Khadija regarde le téléphone de travers : la phrase de tous les parents.","Khadija regarde un téléphone de travers : Il en a déjà trop !"],
 ["66","La chaîne","Vendredi 25, 9 h","Une place vide, en pointillés : on se demande qui.","Bilal regarde une place vide en pointillés : Il manque quelqu’un."],
-["71","Au bout du fil","Vendredi 25, 18 h 30","La grand-mère appelle : la phrase sort du téléphone.","Bilal tend un téléphone où Mamie appelle : Passe-moi le petit."],
+["71","Au bout du fil","Vendredi 25, 18 h 30","La grand-mère appelle : la phrase sort du téléphone.","Bilal regarde un téléphone où Mamie appelle : Passe-moi le petit."],
 ["65","Ne dites rien","Samedi 26, 9 h","Elle se retient de le corriger. L'enfant est hors de l'image.","Khadija, une main sur la bouche : Il se trompe."],
 ["50","On tremblera ensemble","Samedi 26, 18 h 30","Le sourcil levé de Bilal répond à la peur d'être moqué.","Bilal lève un sourcil : Qui va se moquer ?"],
 ["24","J'arrête","Dimanche 27, 9 h","Elle n'y croit plus ; une voix la retient.","Khadija, la joue sur le poing : J’arrête. Attends !"]];
-const $=i=>document.getElementById(i),img=(n,q,alt)=>`<button class="v" data-g="${q==="avant"?`images/avant-${n}.jpg`:`grandes/${n}.png`}" aria-label="Voir en grand : ${alt}"><img src="images/${q}-${n}.jpg" alt="${alt}" width="${q==="avant"?540:720}" height="${q==="avant"?960:1280}"></button>`;
-$("trio").innerHTML=V.map(([n,t,d,a])=>`<article id="v${n}"><div class="paire"><figure><figcaption>Aujourd'hui</figcaption>${img(n,"avant",`image actuelle de la vidéo ${n}`)}</figure><figure><figcaption>Proposition</figcaption>${img(n,"apres",a)}</figure></div><h3>${t} <small style="font-weight:500;color:var(--doux)">(${n})</small></h3><p>${d}</p><div class="choix"><button data-c="garder" aria-pressed="false">Je garde</button><button data-c="revoir" aria-pressed="false">À revoir</button></div><form class="mot" hidden><label for="mot${n}">Ce qu'il faut changer</label><textarea id="mot${n}"></textarea><button class="envoi">Envoyer</button></form><p class="etat" role="status"></p></article>`).join("");
-const boutons=n=>`<div class="choix"><button data-c="garder" aria-pressed="false">Je garde</button><button data-c="revoir" aria-pressed="false">À revoir</button></div>`,mot=n=>`<form class="mot" hidden><label for="mot${n}">Ce qu'il faut changer</label><textarea id="mot${n}"></textarea><button class="envoi">Envoyer</button></form><p class="etat" role="status"></p>`;
-$("six").innerHTML=P.map(([n,t,q,d,a])=>`<article id="v${n}">${img(n,"apres",a)}<div><h3>${t}</h3><p class="quand">${q}</p><p>${d}</p>${boutons(n)}</div>${mot(n)}</article>`).join("");
-for(const [z,q] of [["av","avant"],["ap","apres"]])$(z).innerHTML=V.map(v=>`<img src="images/${q}-${v[0]}.jpg" alt="Vidéo ${v[0]}">`).join("");
-$("ap").innerHTML+=[1,2,3].map(n=>`<img src="images/film-${n}.jpg" alt="Film des parents, proposition ${n}">`).join("");
+const T=[["02","Cœur ou chien ?","Jeudi 24, 9 h","Le cœur et le chien sont dessinés ; les mots posent la question.","Khadija stupéfaite entre deux cartes, un cœur et un chien : Une seule lettre ?"],
+["86","Dis, ou mange ?","Le 10 janvier","Le sourcil de Bilal, et un mot qu'on voudrait savoir lire.","Bilal lève un sourcil à côté d'un mot arabe : Vous dites « mange »."],
+["97","Tu ne prononceras jamais bien","Le 13 janvier","Elle baisse les yeux. On veut savoir ce qu'on lui a dit.","Khadija baisse les yeux, la nuit : Tout bas. Vingt ans."],
+["91","Dix fois par jour","Le 20 janvier","Un mot que tout le monde dit, et que peu savent lire.","Khadija sourit à côté du mot arabe : Dix fois par jour ?"],
+["34","Le parfum","Le 21 janvier","Un flacon, un sourcil levé : quel rapport avec ses amis ?","Bilal regarde un flacon de parfum : Ce qu’il sent ?"],
+["99","J'ai crié","Le 22 janvier","Un aveu, les yeux dans les nôtres.","Khadija, la nuit, l'air désolé : J’ai crié sur mon fils."],
+["100","Je n'ai plus envie","Le 25 janvier","Bilal, pour une fois, ne sourit pas.","Bilal détourne les yeux : J’ai honte de le dire."],
+["112","Dix-huit versets reçus","Le 30 janvier","Le téléphone compte, son sourire avoue.","Bilal gêné à côté d'un téléphone, dix-huit messages : J’en ai lu… zéro."],
+["92","Le mot que vous dites le plus","Le 1er février","Le mot est dans un cadre, au mur ; on ne le montre pas.","Bilal regarde un cadre où trois points remplacent le mot : Plus souvent que votre prénom."],
+["98","Deux cent douze cœurs","Le 2 février","Prise sur le fait, derrière son téléphone.","Khadija filme, l'air coupable : Combien de cœurs ?"],
+["107","Il y a une réponse","Le 3 février","Elle lève les yeux. Rien d'autre : le sujet est grave.","Khadija lève les yeux : Et si on vous répondait ?"],
+["90","Guider, ou se perdre ?","Le 6 février","Elle a reconnu la coupable : la lettre qu'on n'arrive jamais à dire.","Khadija regarde une lettre arabe de travers : C’est elle !"],
+["07","Sept versets","Le 7 février","Tout le monde dit oui ; elle a pourtant l'air d'en savoir plus.","Khadija lève un sourcil en souriant : Tu connais la Fatiha ?"]];
+const TOUT=[...V,...P,...T],$=i=>document.getElementById(i);
+const img=(n,q,alt)=>`<button class="v" data-g="${q==="avant"?`images/avant-${n}.jpg`:`grandes/${n}.png`}" aria-label="Voir en grand : ${alt}"><img src="images/${q}-${n}.jpg" alt="${alt}" width="${q==="avant"?540:720}" height="${q==="avant"?960:1280}" ${q==="apres"?'loading="lazy"':""}></button>`;
+const choix=`<div class="choix"><button data-c="garder" aria-pressed="false">Je garde</button><button data-c="revoir" aria-pressed="false">À revoir</button></div>`;
+const suite=n=>`<form class="mot" hidden><label for="mot${n}">Ce qu'il faut changer</label><textarea id="mot${n}"></textarea><button class="envoi">Envoyer</button></form><button class="prendre" hidden>Télécharger l'image</button><p class="etat" role="status"></p>`;
+const carte=([n,t,q,d,a])=>`<article id="v${n}" data-n="${n}">${img(n,"apres",a)}<div><h3>${t}</h3><p class="quand">${q}</p><p>${d}</p>${choix}</div>${suite(n)}</article>`;
+$("six").innerHTML=P.map(carte).join("");$("suite").innerHTML=T.map(carte).join("");
+$("trio").innerHTML=V.map(([n,t,d,a])=>`<article id="v${n}" data-n="${n}"><div class="paire"><figure><figcaption>Avant</figcaption>${img(n,"avant",`ancienne image de la vidéo ${n}`)}</figure><figure><figcaption>Après</figcaption>${img(n,"apres",a)}</figure></div><h3>${t}</h3><p>${d}</p>${choix}${suite(n)}</article>`).join("");
+const petite=(f,a)=>`<img src="images/${f}.jpg" alt="${a}" loading="lazy">`;
+$("av").innerHTML=["75","69","36"].map(n=>petite("avant-"+n,"Vidéo "+n)).join("");
+$("ap").innerHTML=["24","50","65","71","66","40","02","75","69"].map(n=>petite("apres-"+n,"Vidéo "+n)).join("")+[1,2,3].map(n=>petite("film-"+n,"Film des parents, proposition "+n)).join("");
+
+/* voir en grand */
 const D=$("grand"),I=D.querySelector("img");
 document.addEventListener("click",e=>{const b=e.target.closest("button.v");if(!b)return;I.src=b.dataset.g;I.alt=b.querySelector("img").alt;D.showModal()});
 $("fermer").onclick=()=>D.close();I.onclick=()=>D.close();
-const base=(async()=>{try{return window.claude?await claude.use("db"):null}catch(e){return null}})();
-const montre=(a,d)=>{for(const b of a.querySelectorAll("[data-c]"))b.setAttribute("aria-pressed",String(d?.choix===b.dataset.c));const f=a.querySelector("form"),t=f.querySelector("textarea");f.hidden=d?.choix!=="revoir";if(document.activeElement!==t&&d&&typeof d.note==="string")t.value=d.note};
-const garde=async(a,d)=>{const e=a.querySelector(".etat");e.textContent="J'enregistre…";const b=await base;if(!b){e.textContent="Votre réponse n'est pas enregistrée : ouvrez la page dans Claude, connecté.";return}try{await b.doc("avis/"+a.id).set({...d,quand:new Date().toISOString()});e.textContent=d.choix==="garder"?"C'est noté : on la garde.":d.note?"C'est noté, je la reprends.":"C'est noté. Dites-moi ce qu'il faut changer."}catch(x){e.textContent="Pas enregistré. Touchez encore une fois."}};
+
+/* les réponses : un document par vidéo, gardé sur la page */
+const prend=async n=>{try{return window.claude?await claude.use(n):null}catch(e){return null}},base=prend("db"),sauve=prend("downloads");
+const partent=new Set(P.map(p=>"v"+p[0]));
+const montre=(a,d)=>{for(const b of a.querySelectorAll("[data-c]"))b.setAttribute("aria-pressed",String(d?.choix===b.dataset.c));const f=a.querySelector("form"),t=f.querySelector("textarea");f.hidden=d?.choix!=="revoir";if(document.activeElement!==t&&d&&typeof d.note==="string"&&d.note)t.value=d.note;sauve.then(s=>{a.querySelector(".prendre").hidden=!(s&&d?.choix==="garder")})};
+const garde=async(a,d)=>{const e=a.querySelector(".etat");e.textContent="J'enregistre…";const b=await base;if(!b){e.textContent="Votre réponse n'est pas enregistrée : ouvrez la page dans Claude, connecté.";return}try{await b.doc("avis/"+a.id).set({...d,quand:new Date().toISOString()});e.textContent=d.choix==="garder"?(partent.has(a.id)?"C'est noté : je la pose sur Facebook avant le départ.":"C'est noté : on la garde."):d.note?"C'est noté, je la reprends.":"C'est noté. Dites-moi ce qu'il faut changer."}catch(x){e.textContent="Pas enregistré. Touchez encore une fois."}};
 for(const a of document.querySelectorAll("article")){
  for(const b of a.querySelectorAll("[data-c]"))b.onclick=()=>{const d={choix:b.dataset.c,note:a.querySelector("textarea").value.trim()};montre(a,d);garde(a,d)};
  a.querySelector("form").onsubmit=e=>{e.preventDefault();garde(a,{choix:"revoir",note:a.querySelector("textarea").value.trim()})};
+ a.querySelector(".prendre").onclick=async()=>{const e=a.querySelector(".etat"),s=await sauve;try{e.textContent="Je prépare l'image…";const r=await fetch(`grandes/${a.dataset.n}.png`);await s.save({filename:`vignette-${a.dataset.n}.png`,data:await r.blob()});e.textContent="Image téléchargée."}catch(x){e.textContent=x?.code==="declined"?"":"Le téléchargement n'a pas marché. Touchez encore une fois."}};
 }
 base.then(b=>b&&b.collection("avis").onSnapshot(s=>{for(const d of s.docs){const a=$(d.id);if(a)montre(a,d.data())}},()=>{}));
-const h=window.claude?.hot,brouillon=()=>({m:[...V,...P].map(v=>$("mot"+v[0]).value)});h?.snapshot?.(brouillon);h?.ready?.(d=>{d?.m?.forEach((x,i)=>{const t=$("mot"+[...V,...P][i]?.[0]);if(t&&x&&!t.value)t.value=x})});
+const h=window.claude?.hot;h?.snapshot?.(()=>({m:Object.fromEntries(TOUT.map(v=>[v[0],$("mot"+v[0]).value]).filter(x=>x[1]))}));h?.ready?.(d=>{if(d?.m&&!Array.isArray(d.m))for(const n in d.m){const t=$("mot"+n);if(t&&!t.value)t.value=d.m[n]}});
 }
 </script></body></html>
