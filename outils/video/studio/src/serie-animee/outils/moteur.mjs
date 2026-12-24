@@ -24,9 +24,9 @@ const imageDe = async (f, t) => { const { d, ips, total } = await sortir(f), k =
 const fichiers = (d = "") => readdirSync(path.join(studio, "public", d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? fichiers(path.join(d, e.name)) : [path.join(d, e.name)]));
 /**
  * Démarre tout. Rend `{ page(), fin() }` ; chaque `page()` est un navigateur à elle seule : elles travaillent vraiment en même temps.
- * `contents` : le petit programme de la page ; `alias` : un module mis à la place d'un autre ; `taille` : la fenêtre ; `echelle` : 1/3 pour un brouillon trois fois plus petit.
+ * `contents` : le petit programme de la page ; `alias` : un module mis à la place d'un autre (par défaut, le nôtre à la place de « remotion » : un film peut ainsi employer les personnages des vidéos courtes) ; `taille` : la fenêtre ; `echelle` : 1/3 pour un brouillon trois fois plus petit.
  */
-export const demarrer = async ({ contents = serieEntiere(), alias = {}, taille = { width: 1080, height: 1920 }, echelle = 1 } = {}) => {
+export const demarrer = async ({ contents = serieEntiere(), alias = { remotion: path.join(serie, "compatible.tsx") }, taille = { width: 1080, height: 1920 }, echelle = 1 } = {}) => {
   const r = await build({ stdin: { contents, resolveDir: serie, loader: "tsx" }, alias, bundle: true, write: false, format: "iife", jsx: "automatic", target: "chrome120", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "error" }), js = Buffer.from(r.outputFiles[0].contents);
   const html = '<!DOCTYPE html><meta charset="utf-8"><style>*{box-sizing:border-box}html,body{margin:0;background:#000}#image{position:relative;width:100vw;height:100vh;overflow:hidden}</style><div id="image"></div><script>window.__fichiers=' + JSON.stringify(fichiers()) + '</script><script src="/page.js"></script>';
   const serveur = http.createServer((q, s) => {
