@@ -504,9 +504,16 @@ export const TEXTES: Record<string, Ligne> = {
     en: 'Your payout details are validated: check them in the app.',
   },
   remboursement_demande: {
-    fr: 'Un remboursement est demandé : traitez la demande dans l\'application.',
-    ar: 'طُلب استرداد مبلغ: عالجوا الطلب في التطبيق.',
-    en: 'A refund is requested: handle the request in the app.',
+    // S2b : la famille lit la reponse a sa demande (la decision exacte : MOTIFS_ARGENT).
+    fr: (p) => p === 'foyer'
+      ? 'Votre demande de remboursement a une réponse : lisez-la dans l\'application.'
+      : 'Un remboursement est demandé : traitez la demande dans l\'application.',
+    ar: (p) => p === 'foyer'
+      ? 'وصل الرد على طلب الاسترداد: اقرؤوه في التطبيق.'
+      : 'طُلب استرداد مبلغ: عالجوا الطلب في التطبيق.',
+    en: (p) => p === 'foyer'
+      ? 'Your refund request has an answer: read it in the app.'
+      : 'A refund is requested: handle the request in the app.',
   },
   remboursement_echec: {
     fr: 'Un remboursement n\'a pas abouti : consultez le détail dans l\'application.',
@@ -987,6 +994,29 @@ export const MOTIFS_ANNULATION: Record<string, Record<Langue, string>> = {
   },
 }
 
+/// S2b : l'argent rendu se dit tel quel, jamais « faute de paiement ». Le code vient de la file (motif_code).
+export const MOTIFS_ARGENT: Record<string, Record<string, Record<LangueBase, string>>> = {
+  acces_suspendu_paiement: {
+    remboursement: {
+      fr: 'Votre mois est remboursé : l\'accès à la classe est suspendu.',
+      ar: 'أُعيد إليكم مبلغ الشهر، فتوقّف الدخول إلى الفصل.',
+      en: 'Your month has been refunded: access to the class is suspended.',
+    },
+  },
+  remboursement_demande: {
+    acceptee: {
+      fr: 'Votre remboursement est accepté : voyez la suite dans l\'application.',
+      ar: 'وافقت الإدارة على طلب الاسترداد: التفاصيل في التطبيق.',
+      en: 'Your refund has been approved: see what happens next in the app.',
+    },
+    refusee: {
+      fr: 'Votre remboursement n\'est pas accepté : lisez le motif dans l\'application.',
+      ar: 'لم توافق الإدارة على طلب الاسترداد: السبب في التطبيق.',
+      en: 'Your refund was not approved: read the reason in the app.',
+    },
+  },
+}
+
 /// Les memes evenements quand ce qui est pret est un cours individuel (`format` de la notification) : jamais « classe ».
 export const TEXTES_INDIVIDUEL: Record<string, Ligne> = {
   classe_validee: {
@@ -1107,6 +1137,10 @@ export function texteDuPush(
     ? MOTIFS_ANNULATION[motifCode]
     : undefined
   if (motif) return { titre: TITRE, texte: motif[l] }
+  const argent = motifCode && Object.hasOwn(MOTIFS_ARGENT, evenement) && Object.hasOwn(MOTIFS_ARGENT[evenement], motifCode)
+    ? MOTIFS_ARGENT[evenement][motifCode]
+    : undefined
+  if (argent) return { titre: TITRE, texte: argent[base(l)] }
   const quand = quandDuPush(debutLocal, l, heureMecque === true)
   const avecDate = quand ? texteDate(evenement, portee, l, quand) : null
   if (avecDate) return { titre: TITRE, texte: avecDate }

@@ -553,7 +553,10 @@ export const MODELES: Record<string, Fabrique> = {
       `Le paiement du mois arrive à échéance ${quand}. Il se règle dans l’application, rubrique Paiements, pour que les cours continuent sans interruption.`,
       'Régler le paiement', '/tuteur/foyer/recharge')
   },
-  acces_suspendu_paiement: (d) => avis(d, 'Un accès est suspendu', 'Un accès est suspendu',
+  // S2b : un mois rembourse n'est pas un paiement oublie.
+  acces_suspendu_paiement: (d) => d.cause === 'remboursement' ? avis(d, 'Votre mois est remboursé', 'Votre mois est remboursé',
+    'Votre mois est remboursé : l’accès à la classe est suspendu. Pour reprendre les cours, réglez un nouveau mois.',
+    'Ouvrir Paiements', '/tuteur/compte/paiements') : avis(d, 'Un accès est suspendu', 'Un accès est suspendu',
     'Le paiement du mois n’est pas reçu : l’accès à la classe est suspendu. Il revient dès que le paiement est reçu.',
     'Régler le paiement', '/tuteur/foyer/recharge'),
   acces_retabli_paiement: (d) => avis(d, 'L’accès est rétabli', 'L’accès est rétabli',

@@ -1079,6 +1079,19 @@ Deno.test('H28 : le jour et l\'heure en espagnol et en portugais, La Mecque comp
   }
 })
 
+Deno.test('S2b : le push dit le mois rembourse et la reponse a la demande, sans somme', () => {
+  const t = (e: string, p: string, l: string, m: string | null) => texteDuPush(e, p, l, 1, null, null, false, m).texte
+  for (const l of ['fr', 'ar', 'en']) {
+    const textes = [t('acces_suspendu_paiement', 'foyer', l, 'remboursement'), t('acces_suspendu_paiement', 'foyer', l, null),
+      t('remboursement_demande', 'foyer', l, 'acceptee'), t('remboursement_demande', 'foyer', l, 'refusee'),
+      t('remboursement_demande', 'foyer', l, null), t('remboursement_demande', 'direction', l, null)]
+    assertEquals(new Set(textes).size, 6, l)
+    for (const x of textes) assert(x.length <= 120 && !/[—–\d]/.test(x), x)
+  }
+  assert(t('acces_suspendu_paiement', 'foyer', 'fr', 'remboursement').startsWith('Votre mois est remboursé'))
+  assertEquals(t('acces_suspendu_paiement', 'foyer', 'fr', 'litige'), t('acces_suspendu_paiement', 'foyer', 'fr', null))
+})
+
 Deno.test('les avis d\'un cours individuel : jamais « classe », cinq langues, 120 caracteres au plus ; l\'heure d\'ete garde sa phrase', () => {
   for (const evenement of Object.keys(TEXTES_INDIVIDUEL)) {
     for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {

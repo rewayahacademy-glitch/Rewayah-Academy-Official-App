@@ -381,7 +381,10 @@ const MODELES: Record<string, Fabrique> = {
       `O pagamento do mês vence ${quand}. Efetua-se na aplicação, na secção Pagamentos, para que as aulas continuem sem interrupção.`,
       'Efetuar o pagamento', '/tuteur/foyer/recharge')
   },
-  acces_suspendu_paiement: (d) => avis(d, 'Um acesso está suspenso', 'Um acesso está suspenso',
+  // S2b : un mois rembourse n'est pas un paiement oublie.
+  acces_suspendu_paiement: (d) => d.cause === 'remboursement' ? avis(d, 'O seu mês foi reembolsado', 'O seu mês foi reembolsado',
+    'O seu mês foi reembolsado: o acesso à turma fica suspenso. Para retomar as aulas, pague um novo mês.',
+    'Abrir Pagamentos', '/tuteur/compte/paiements') : avis(d, 'Um acesso está suspenso', 'Um acesso está suspenso',
     'O pagamento do mês não foi recebido: o acesso à turma está suspenso. Volta assim que o pagamento for recebido.',
     'Efetuar o pagamento', '/tuteur/foyer/recharge'),
   acces_retabli_paiement: (d) => avis(d, 'O acesso foi restabelecido', 'O acesso foi restabelecido',

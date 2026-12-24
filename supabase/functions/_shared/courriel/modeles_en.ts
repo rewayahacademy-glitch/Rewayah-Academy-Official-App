@@ -379,7 +379,10 @@ const MODELES: Record<string, Fabrique> = {
       `This month’s payment is due ${quand}. It is made in the app, under Payments, so that classes continue without interruption.`,
       'Make the payment', '/tuteur/foyer/recharge')
   },
-  acces_suspendu_paiement: (d) => avis(d, 'Access is suspended', 'Access is suspended',
+  // S2b : un mois rembourse n'est pas un paiement oublie.
+  acces_suspendu_paiement: (d) => d.cause === 'remboursement' ? avis(d, 'Your month has been refunded', 'Your month has been refunded',
+    'Your month has been refunded, so access to the class is suspended. To start lessons again, pay for a new month.',
+    'Open Payments', '/tuteur/compte/paiements') : avis(d, 'Access is suspended', 'Access is suspended',
     'This month’s payment has not been received: access to the class is suspended. It returns as soon as the payment is received.',
     'Make the payment', '/tuteur/foyer/recharge'),
   acces_retabli_paiement: (d) => avis(d, 'Access has been restored', 'Access has been restored',

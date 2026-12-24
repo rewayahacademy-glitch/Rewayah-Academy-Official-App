@@ -491,7 +491,10 @@ const MODELES: Record<string, Fabrique> = {
       `يحين موعد دفعة هذا الشهر ${quand}. تُسدَّد في التطبيق، في قسم المدفوعات، حتى تستمر الحصص دون انقطاع.`,
       'تسديد الدفعة', '/tuteur/foyer/recharge')
   },
-  acces_suspendu_paiement: (d) => avis(d, 'الوصول موقوف', 'الوصول موقوف',
+  // S2b : un mois rembourse n'est pas un paiement oublie.
+  acces_suspendu_paiement: (d) => d.cause === 'remboursement' ? avis(d, 'أُعيد إليكم مبلغ الشهر', 'أُعيد إليكم مبلغ الشهر',
+    'أعدنا إليكم مبلغ الشهر، ولذلك توقّف الدخول إلى الفصل. إن رغبتم في متابعة الدروس، فادفعوا شهرًا جديدًا.',
+    'فتح المدفوعات', '/tuteur/compte/paiements') : avis(d, 'الوصول موقوف', 'الوصول موقوف',
     'لم تصل دفعة الشهر، لذلك أُوقف الوصول إلى الفصل. يعود فور وصول الدفعة.',
     'تسديد الدفعة', '/tuteur/foyer/recharge'),
   acces_retabli_paiement: (d) => avis(d, 'أُعيد الوصول', 'أُعيد الوصول',
