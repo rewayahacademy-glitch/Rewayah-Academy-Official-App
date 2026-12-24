@@ -10,6 +10,8 @@ Yusuf, Ilyes, Idris), la classe An-Nour, les dates et les horaires sont des donn
 Le même cours est à 18:00, le lundi, le mercredi et le samedi, sur tous les écrans et dans les trois langues : une famille qui compare deux images lit
 la même heure.
 
+Les sourates s'écrivent comme dans l'application, langue par langue (`tc.coran.nomsSourates`, `assets/i18n/`) : « An-Nâs » en français, « An-Nas » en anglais.
+
 | Nom sur le site | Écran de l'application | Où sur le site |
 | :-- | :-- | :-- |
 | `accueil` | Accueil du parent, la salle de l'enfant est ouverte | Accueil, premier écran ; Familles, haut de page |
