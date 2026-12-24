@@ -1275,6 +1275,12 @@
       "microFermeTutoie": "Ton micro est fermé pendant {quePrenom} récite.",
       "microFermeGuidee": "{prenom} récite. Ton micro attend."
     },
+    "arrivee": {
+      "titre": "Vous êtes dans la salle",
+      "titreTutoie": "Tu es dans la salle",
+      "enLecture": "Un instant, la classe s'affiche.",
+      "imageArrive": "L'image et le son arrivent dans un instant."
+    },
     "seulEnseignant": "Votre professeur n'est pas encore arrivé",
     "seulEnseignantDetail": "Restez sur cet écran\u00a0: la séance commence dès que votre enseignant entre.",
     "seulEnseignantTutoie": "Ton enseignant n'est pas encore arrivé",
@@ -11508,6 +11514,7 @@
         "other": "Le bouton pour rejoindre apparaîtra {n}\u00a0minutes avant le début."
       },
       "horaireIncertainPendant": "Nous n'arrivons pas à vérifier l'ouverture de la salle. Rechargez la page.",
+      "horaireIncertainApres": "L'heure de fin est passée.",
       "pastilleAnnulee": "Annulée",
       "pastilleNonTenue": "Non tenue",
       "pastilleTerminee": "Terminée",

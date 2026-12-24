@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/enums.dart';
 import '../priere/horaires_priere.dart';
 import '../priere/pause_prevue.dart';
+import '../tc_horloge/mon_horloge.dart' show jourChezMoi;
 import 'service_planning.dart';
 
 /// Ce qu'une entree de journee peut etre.
@@ -174,29 +175,18 @@ Seance? prochainCours(List<Seance> seances, DateTime maintenant) {
 /// de son cours doit apprendre qu'il n'aura pas lieu, sinon il attend devant un
 /// ecran qui ne dit rien.
 ///
-/// Ne sont retenues que les seances du jour civil courant qui ne sont pas
-/// encore passees : une annulation d'hier n'a plus rien a annoncer. Bornes du
-/// jour calculees en composantes de date, jamais par addition de vingt-quatre
-/// heures.
+/// Ne sont retenues que les seances du jour civil courant **de la personne**
+/// ([jourChezMoi], l'heure que l'ecran montre) qui ne sont pas encore passees : une
+/// annulation d'hier n'a plus rien a annoncer.
 Seance? seanceAnnuleeDuJour(List<Seance> seances, DateTime maintenant) {
-  final DateTime debutJour = DateTime(
-    maintenant.year,
-    maintenant.month,
-    maintenant.day,
-  );
-  final DateTime finJour = DateTime(
-    maintenant.year,
-    maintenant.month,
-    maintenant.day + 1,
-  );
+  final DateTime aujourdhui = jourChezMoi(maintenant);
 
   final List<Seance> retenues =
       seances
           .where(
             (Seance seance) =>
                 (seance.statut?.estAnnulee ?? false) &&
-                seance.debut.isBefore(finJour) &&
-                !seance.debut.isBefore(debutJour) &&
+                jourChezMoi(seance.debut) == aujourdhui &&
                 maintenant.isBefore(seance.fin),
           )
           .toList()

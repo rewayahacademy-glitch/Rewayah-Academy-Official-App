@@ -24,7 +24,9 @@ import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
+import '../../core/tc_groupe/group_summary_vm.dart' show EnseignantVM;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../../core/tc_groupe/port_groupes.dart' show groupeProvider;
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -49,6 +51,7 @@ import '../../core/widgets/skeleton.dart';
 import '../acces_finance/acces_finance.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
+import '../salle/annuaire_seance.dart' show AnnuaireSeance;
 
 /// Les six etats sont ceux que la fiche produit tabule, dans son ordre : cours
 /// dans plus d'une heure, cours dans moins de cinq minutes, cours en direct,
@@ -502,10 +505,7 @@ class _CoursAVenir extends StatelessWidget {
         ),
         Ecart.vSm,
         // Le prenom de l'enseignant, jamais son nom de famille.
-        Text(
-          t.eleve.accueil.avec(prenom: seance.enseignantPrenom),
-          style: paire.applyTo(textes.titleMedium ?? const TextStyle()),
-        ),
+        _AvecEnseignant(seance: seance, paire: paire),
         if (salleOuverte && !accesFerme)
           LigneEnseignantEnClasse(
             seanceId: seance.aCreer ? null : seance.id,
@@ -566,6 +566,38 @@ void _entrerEnSalle(BuildContext context, Seance seance) {
   );
 }
 
+/// « Avec Sayyid Idris » : le titre vient de la classe de la seance, le prenom
+/// de la seance, jamais le nom de famille. Une classe pas encore lue : le prenom
+/// seul. Le titre n'est pose que sur la personne a qui il appartient. Le serveur
+/// rend toujours le titulaire de la seance, meme quand un remplacant la donne.
+class _AvecEnseignant extends ConsumerWidget {
+  const _AvecEnseignant({required this.seance, required this.paire});
+
+  final Seance seance;
+  final AppColorPair paire;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String? groupe = seance.groupeId;
+    final EnseignantVM? titulaire = groupe == null
+        ? null
+        : ref.watch(groupeProvider(groupe)).value?.enseignant;
+    return Text(
+      t.eleve.accueil.avec(
+        prenom: AnnuaireSeance.nomEnseignant(
+          seance.enseignantPrenom,
+          titulaire?.enseignantId == seance.enseignantId
+              ? titulaire?.titre
+              : null,
+        ),
+      ),
+      style: paire.applyTo(
+        Theme.of(context).textTheme.titleMedium ?? const TextStyle(),
+      ),
+    );
+  }
+}
+
 /// Le cours commence, avec ou sans reseau pour y entrer.
 class _CoursEnDirect extends ConsumerWidget {
   const _CoursEnDirect({
@@ -616,10 +648,7 @@ class _CoursEnDirect extends ConsumerWidget {
         Ecart.vSm,
         AudioLabel(cle: ClesAudio.eleveAccueilCoursEnDirect, surface: paire),
         Ecart.vSm,
-        Text(
-          t.eleve.accueil.avec(prenom: seance.enseignantPrenom),
-          style: paire.applyTo(textes.titleMedium ?? const TextStyle()),
-        ),
+        _AvecEnseignant(seance: seance, paire: paire),
         LigneEnseignantEnClasse(
           seanceId: suivie,
           entreePossible: true,

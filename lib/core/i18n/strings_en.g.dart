@@ -339,6 +339,7 @@ class _Traductions$salle$en extends Traductions$salle$fr {
 	@override late final _Traductions$salle$fermeture$en fermeture = _Traductions$salle$fermeture$en._(_root);
 	@override late final _Traductions$salle$finSeance$en finSeance = _Traductions$salle$finSeance$en._(_root);
 	@override late final _Traductions$salle$gestes$en gestes = _Traductions$salle$gestes$en._(_root);
+	@override late final _Traductions$salle$arrivee$en arrivee = _Traductions$salle$arrivee$en._(_root);
 	@override String get seulEnseignant => 'Your teacher has not arrived yet';
 	@override String get seulEnseignantDetail => 'Stay on this screen: the session starts as soon as your teacher enters.';
 	@override String get seulEnseignantTutoie => 'Your teacher has not arrived yet';
@@ -4813,6 +4814,19 @@ class _Traductions$salle$gestes$en extends Traductions$salle$gestes$fr {
 	@override String microFerme({required Object quePrenom}) => 'Your microphone is off while ${quePrenom} is reciting.';
 	@override String microFermeTutoie({required Object quePrenom}) => 'Your microphone is off while ${quePrenom} is reciting.';
 	@override String microFermeGuidee({required Object prenom}) => '${prenom} is reciting. Your microphone is waiting.';
+}
+
+// Path: salle.arrivee
+class _Traductions$salle$arrivee$en extends Traductions$salle$arrivee$fr {
+	_Traductions$salle$arrivee$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'You\'re in the room';
+	@override String get titreTutoie => 'You\'re in the room';
+	@override String get enLecture => 'One moment, your class is loading.';
+	@override String get imageArrive => 'Picture and sound will be here in a moment.';
 }
 
 // Path: salle.visiteControle
@@ -10398,6 +10412,7 @@ class _Traductions$tuteur$accueil$en extends Traductions$tuteur$accueil$fr {
 		other: 'The join button will appear ${n} minutes before the start.',
 	);
 	@override String get horaireIncertainPendant => 'We cannot verify whether the room is open. Reload the page.';
+	@override String get horaireIncertainApres => 'The class time is over.';
 	@override String get pastilleAnnulee => 'Cancelled';
 	@override String get pastilleNonTenue => 'Not held';
 	@override String get pastilleTerminee => 'Ended';

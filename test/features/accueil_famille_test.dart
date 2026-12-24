@@ -1104,13 +1104,15 @@ void main() {
       );
       expect(find.text(LibellesGroupe.salleOuverteCourt), findsNothing);
       // Ouverture non verifiee : avant l'heure, quand le bouton parait ; a
-      // l'heure, quoi faire. L'horloge de l'appareil choisit.
+      // l'heure, quoi faire ; apres la fin, que l'heure est passee. L'horloge de
+      // l'appareil choisit.
       expect(
         find.byWidgetPredicate(
           (Widget w) =>
               w is Text &&
               (w.data == t.tuteur.accueil.horaireIncertainAvant(n: 20) ||
-                  w.data == t.tuteur.accueil.horaireIncertainPendant),
+                  w.data == t.tuteur.accueil.horaireIncertainPendant ||
+                  w.data == t.tuteur.accueil.horaireIncertainApres),
         ),
         findsOneWidget,
       );

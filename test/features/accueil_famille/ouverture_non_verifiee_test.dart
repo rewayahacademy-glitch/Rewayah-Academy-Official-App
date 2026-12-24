@@ -78,4 +78,17 @@ void main() {
     expect(find.text(t.tuteur.accueil.horaireIncertain), findsNothing);
     expect(recharges, 1);
   });
+
+  testWidgets('apres la fin : l heure est passee, aucun « Recharger »', (
+    WidgetTester tester,
+  ) async {
+    final int recharges = await monter(
+      tester,
+      sansFenetre.finPrevueUtc.add(const Duration(minutes: 1)),
+    );
+    expect(find.text(t.tuteur.accueil.horaireIncertainApres), findsOneWidget);
+    expect(find.text(t.tuteur.accueil.horaireIncertainPendant), findsNothing);
+    expect(find.byKey(BlocSeance.rechargerKey), findsNothing);
+    expect(recharges, 0);
+  });
 }

@@ -2054,6 +2054,12 @@
       "microFermeTutoie": "ميكروفونك مغلق أثناء تلاوة \u2068{quePrenom}\u2069.",
       "microFermeGuidee": "التلاوة: \u2068{prenom}\u2069. ميكروفونك ينتظر."
     },
+    "arrivee": {
+      "titre": "أنت الآن في القاعة",
+      "titreTutoie": "أنت الآن في القاعة",
+      "enLecture": "لحظات وتظهر الحصة.",
+      "imageArrive": "لحظات وتصل الصورة والصوت."
+    },
     "seulEnseignant": "لم يصل معلمك بعد",
     "seulEnseignantDetail": "ابقَ على هذه الشاشة: تبدأ الحصة فور دخول معلمك.",
     "seulEnseignantTutoie": "لم يصل معلمك بعد",
@@ -3465,6 +3471,7 @@
         "other": "سيظهر زر الانضمام قبل بدء الحصة بـ\u2068{n}\u2069 دقيقة."
       },
       "horaireIncertainPendant": "لا نستطيع التحقق من فتح القاعة. أعد تحميل الصفحة.",
+      "horaireIncertainApres": "انتهى وقت الحصة.",
       "pastilleAnnulee": "ملغاة",
       "pastilleNonTenue": "لم تُعقد",
       "pastilleTerminee": "منتهية",

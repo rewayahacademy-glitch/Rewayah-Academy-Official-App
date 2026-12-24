@@ -1275,6 +1275,12 @@
       "microFermeTutoie": "Your microphone is off while {quePrenom} is reciting.",
       "microFermeGuidee": "{prenom} is reciting. Your microphone is waiting."
     },
+    "arrivee": {
+      "titre": "You're in the room",
+      "titreTutoie": "You're in the room",
+      "enLecture": "One moment, your class is loading.",
+      "imageArrive": "Picture and sound will be here in a moment."
+    },
     "seulEnseignant": "Your teacher has not arrived yet",
     "seulEnseignantDetail": "Stay on this screen: the session starts as soon as your teacher enters.",
     "seulEnseignantTutoie": "Your teacher has not arrived yet",
@@ -11514,6 +11520,7 @@
         "other": "The join button will appear {n} minutes before the start."
       },
       "horaireIncertainPendant": "We cannot verify whether the room is open. Reload the page.",
+      "horaireIncertainApres": "The class time is over.",
       "pastilleAnnulee": "Cancelled",
       "pastilleNonTenue": "Not held",
       "pastilleTerminee": "Ended",

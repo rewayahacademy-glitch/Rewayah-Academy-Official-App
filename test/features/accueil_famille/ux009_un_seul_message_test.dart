@@ -105,6 +105,37 @@ void main() {
     expect(a.ligneEtat, isNot(t.tuteur.accueil.horaireIncertainPendant));
   });
 
+  test('classe prolongee, 5 min apres la fin : l horloge de la classe tranche '
+      'avant « terminée »', () {
+    final DateTime apres = sansFenetre.finPrevueUtc.add(
+      const Duration(minutes: 5),
+    );
+    for (final StatutSeance statut in <StatutSeance>[
+      StatutSeance.planifiee,
+      StatutSeance.enCours,
+    ]) {
+      final AffichageSeance a = AffichageSeance.depuis(
+        seanceFictive(debutUtc: debut, avecHorloge: false, statut: statut),
+        maintenantServeurUtc: apres,
+        horlogeClasse: horloge(apres),
+      );
+      expect(a.etat, EtatSeanceFamille.prolongee);
+      expect(a.ligneEtat, isNot(t.tuteur.accueil.seanceTerminee));
+    }
+  });
+
+  test('trois jours apres, « en cours » au serveur : terminée', () {
+    final AffichageSeance a = AffichageSeance.depuis(
+      seanceFictive(
+        debutUtc: debut,
+        avecHorloge: false,
+        statut: StatutSeance.enCours,
+      ),
+      maintenantServeurUtc: debut.add(const Duration(days: 3)),
+    );
+    expect(a.etat, EtatSeanceFamille.terminee);
+  });
+
   test('meme debut sans identifiant de seance : la porte vaut aussi', () {
     expect(
       horlogeConfirmeLaPorte(horloge(debut, sessionId: null), sansFenetre),

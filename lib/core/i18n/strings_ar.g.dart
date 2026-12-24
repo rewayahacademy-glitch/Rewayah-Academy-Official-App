@@ -516,6 +516,7 @@ class _Traductions$salle$ar extends Traductions$salle$fr {
 	@override late final _Traductions$salle$fermeture$ar fermeture = _Traductions$salle$fermeture$ar._(_root);
 	@override late final _Traductions$salle$finSeance$ar finSeance = _Traductions$salle$finSeance$ar._(_root);
 	@override late final _Traductions$salle$gestes$ar gestes = _Traductions$salle$gestes$ar._(_root);
+	@override late final _Traductions$salle$arrivee$ar arrivee = _Traductions$salle$arrivee$ar._(_root);
 	@override String get seulEnseignant => 'لم يصل معلمك بعد';
 	@override String get seulEnseignantDetail => 'ابقَ على هذه الشاشة: تبدأ الحصة فور دخول معلمك.';
 	@override String get seulEnseignantTutoie => 'لم يصل معلمك بعد';
@@ -5703,6 +5704,19 @@ class _Traductions$salle$gestes$ar extends Traductions$salle$gestes$fr {
 	@override String microFermeGuidee({required Object prenom}) => 'التلاوة: ⁨${prenom}⁩. ميكروفونك ينتظر.';
 }
 
+// Path: salle.arrivee
+class _Traductions$salle$arrivee$ar extends Traductions$salle$arrivee$fr {
+	_Traductions$salle$arrivee$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'أنت الآن في القاعة';
+	@override String get titreTutoie => 'أنت الآن في القاعة';
+	@override String get enLecture => 'لحظات وتظهر الحصة.';
+	@override String get imageArrive => 'لحظات وتصل الصورة والصوت.';
+}
+
 // Path: salle.visiteControle
 class _Traductions$salle$visiteControle$ar extends Traductions$salle$visiteControle$fr {
 	_Traductions$salle$visiteControle$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -6890,6 +6904,7 @@ class _Traductions$tuteur$accueil$ar extends Traductions$tuteur$accueil$fr {
 		other: 'سيظهر زر الانضمام قبل بدء الحصة بـ⁨${n}⁩ دقيقة.',
 	);
 	@override String get horaireIncertainPendant => 'لا نستطيع التحقق من فتح القاعة. أعد تحميل الصفحة.';
+	@override String get horaireIncertainApres => 'انتهى وقت الحصة.';
 	@override String get pastilleAnnulee => 'ملغاة';
 	@override String get pastilleNonTenue => 'لم تُعقد';
 	@override String get pastilleTerminee => 'منتهية';
