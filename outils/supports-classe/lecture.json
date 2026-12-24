@@ -27,6 +27,7 @@
    "seance": 2,
    "code": "L37",
    "titre": "L'allongement de deux temps",
+   "regle": "الْمَدُّ الطَّبِيعِيُّ",
    "groupes": [
     {
      "de": 4,
@@ -47,6 +48,7 @@
    "seance": 3,
    "code": "L38",
    "titre": "Les allongements longs, et l'arrêt en fin de verset",
+   "regle": "الْمَدُّ الْفَرْعِيُّ",
    "colonnes": [
     1,
     3
@@ -66,7 +68,8 @@
     },
     {
      "de": 6,
-     "titre": "À la fin du verset : le mot, puis sa fin quand on s'arrête"
+     "titre": "À la fin du verset : le mot, puis sa fin quand on s'arrête",
+     "regle": "الْوَقْفُ"
     },
     {
      "de": 10,
@@ -97,6 +100,7 @@
    "seance": 4,
    "code": "L39",
    "titre": "Le noun sans voyelle et le tanwin : clair, ou fondu",
+   "regle": "النُّونُ السَّاكِنَةُ وَالتَّنْوِينُ",
    "colonnes": [
     1,
     2
@@ -158,7 +162,8 @@
    "groupes": [
     {
      "de": 1,
-     "titre": "Un noun ou un mim doublé : le son dure, par le nez"
+     "titre": "Un noun ou un mim doublé : le son dure, par le nez",
+     "regle": "الشَّدَّةُ وَالْغُنَّةُ"
     },
     {
      "de": 3,
@@ -228,15 +233,18 @@
    "groupes": [
     {
      "de": 1,
-     "titre": "La qalqala : la lettre rebondit"
+     "titre": "La qalqala : la lettre rebondit",
+     "regle": "الْقَلْقَلَةُ"
     },
     {
      "de": 5,
-     "titre": "Le ra : épais, puis fin"
+     "titre": "Le ra : épais, puis fin",
+     "regle": "التَّفْخِيمُ وَالتَّرْقِيقُ"
     },
     {
      "de": 8,
-     "titre": "Le lam du nom d'Allah : épais, puis fin"
+     "titre": "Le lam du nom d'Allah : épais, puis fin",
+     "regle": "لَامُ لَفْظِ الْجَلَالَةِ"
     }
    ],
    "lignes": [

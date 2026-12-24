@@ -41,7 +41,7 @@ Et le 23/12 : « normalement on clique sur une couverture et c'est ouvert ».
 1. **La Bibliothèque de tous** (#1112) : même présentation pour chaque rôle, le bouton grille / liste, le Coran ouvert au parent, la couverture qui ouvre pour la direction. **En ligne depuis le 24/12, 17 h 38.**
 2. **La tablette et l'ordinateur** (#1121) : cinq corrections du Coran et des livres, et le titre de la Bibliothèque qui défile. Ne dépend d'aucun autre lot.
 3. **Le jeu « Les points »** (#1101) : il entre avec le nouvel « Apprendre à lire » (#1115), après la relecture du directeur ; puis son film, avant le mercredi 30.
-4. **Les noms des sourates** en français, écrits comme dans les livres : un petit lot.
+4. **Les noms des sourates** (#1123), écrits comme dans les livres, dans les trois langues : derrière #1121. Puis **une vraie couverture pour chaque document** sans image (idée M).
 5. **Le moteur, premier morceau** : le mode visible en haut et le changement qui se voit ; la carte « Reprendre » ; la place retenue partout ; et ce que dit `MOTEUR.md`, partie 5.
 6. **Le moteur, second morceau** : le travail à préparer et la place de la classe, avec sa migration.
 7. **Le reste des douze points**, et les idées acceptées.

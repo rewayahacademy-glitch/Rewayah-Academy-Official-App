@@ -78,24 +78,28 @@ La troisième s'allège : l'article, la petite lettre et le soukoun du Mushaf s'
 
 **Ce qui bouge aussi**
 - **Le moment où une règle reçoit son nom** (le tableau suivant). La méthode n'a pas de page pour les deux premières : le livre
-  n'en a plus, et l'enseignant les nomme à la leçon 4.
+  n'en a plus. Les neuf noms arabes validés par le directeur le 23 décembre sont sur la page, à côté du titre français, et dans
+  la feuille « À dire » de l'enseignant.
 - **Al-Fatiha des 6 à 9 ans.** Pour eux, rien ne s'apprend par cœur avant la fin de la chadda. Elle finirait à la séance 72 :
   Al-Fatiha y commencerait, au lieu de la séance 63. C'est trois semaines plus tard. Pour l'éviter, on peut permettre Al-Fatiha
   dès la première semaine de la chadda, à la séance 66 ; cela change une règle, donc le directeur en décide. Dès 10 ans, rien
   ne bouge : Al-Fatiha reste à la première semaine.
 - **Les dates.** La durée prévue et la date limite de chaque partie suivent ces nombres ; leurs totaux ne changent pas.
 
-| Règle | Dans l'ancien livre | Dans le nouveau |
-| :--- | :--- | :--- |
-| 1. Le point de sortie des lettres | Une page, à la fin des lettres | Leçon 4, dite par l'enseignant |
-| 2. Lettres épaisses et lettres fines | Une page, au milieu des lettres | Leçon 4, dite par l'enseignant |
-| 3. Brève ou longue | Une leçon des voyelles | Révision 2, qui porte son nom |
-| 4. La chadda et la nasalisation | Une leçon des voyelles | Leçon 32 (la chadda), leçon 41 (la nasalisation) |
-| 5. La qalqala | Une leçon des voyelles | Leçon 43 |
-| 6. S'arrêter en fin de verset | « Lire dans le Coran » | Leçon 38 |
-| 7. Le lam du nom d'Allah | « Lire dans le Coran » | Leçon 43 |
-| 8. Le noun sans voyelle et le tanwin | Les sourates courtes | Leçons 39 et 40, puis les sourates courtes |
-| 9. Les allongements longs | Les sourates courtes | Leçon 38, puis les sourates courtes |
+| Règle | Dans l'ancien livre | Dans le nouveau | Son nom arabe |
+| :--- | :--- | :--- | :--- |
+| 1. Le point de sortie des lettres | Une page, à la fin des lettres | Leçon 4 | Leçon 4, au-dessus de la ligne 8 |
+| 2. Lettres épaisses et lettres fines | Une page, au milieu des lettres | Leçon 4, dite par l'enseignant ; puis leçon 43 | Leçon 43, au-dessus de la ligne 5 |
+| 3. Brève ou longue | Une leçon des voyelles | Révision 2, puis leçon 37 | Leçon 37, en haut de la page |
+| 4. La chadda et la nasalisation | Une leçon des voyelles | Leçon 32 (la chadda), leçon 41 (la nasalisation) | Leçon 41, au-dessus de la ligne 1 |
+| 5. La qalqala | Une leçon des voyelles | Leçon 43 | Leçon 43, au-dessus de la ligne 1 |
+| 6. S'arrêter en fin de verset | « Lire dans le Coran » | Leçon 38 | Leçon 38, au-dessus de la ligne 6 |
+| 7. Le lam du nom d'Allah | « Lire dans le Coran » | Leçon 43 | Leçon 43, au-dessus de la ligne 8 |
+| 8. Le noun sans voyelle et le tanwin | Les sourates courtes | Leçons 39 et 40, puis les sourates courtes | Leçon 39, en haut de la page ; et les sourates courtes |
+| 9. Les allongements longs | Les sourates courtes | Leçon 38, puis les sourates courtes | Leçon 38, en haut de la page ; et les sourates courtes |
+
+Un nom arabe n'est écrit que lorsque l'élève sait lire tous ses signes. Une seule exception : celui de la leçon 4 porte trois
+signes qu'il n'a pas encore appris. C'est un titre pour l'enseignant, pas une lecture.
 
 **Pour une classe déjà commencée**
 - Les séances déjà faites restent faites. On ne recommence pas à zéro, et la date de fin ne bouge pas.

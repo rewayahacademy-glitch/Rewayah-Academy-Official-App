@@ -4,7 +4,7 @@ Une ligne par demande du directeur sur la Bibliothèque, les livres, le Moushaf 
 
 **Les états** : pas commencé · en travail · écrit · en ligne · essayé par le directeur. **« En ligne » veut dire : fusionné, et la mise en ligne a réussi** (le pilote la confirme ; aucun compte d'essai ne circule entre les sessions, pilote, 24/12). « Essayé par le directeur » ne s'écrit que quand il le dit. Les images sur des données inventées sont la preuve d'avant la fusion, jamais celle d'après.
 
-Dernière ronde : 24/12/2026, 17 h 50 UTC. Les mises en ligne se lisent sur GitHub : #1096, #1097 et #1098 y sont depuis le matin, #1112 depuis 17 h 38 (version 0.2.0, numéro 2917).
+Dernière ronde : 24/12/2026, 18 h 30 UTC. Les mises en ligne se lisent sur GitHub : #1096, #1097 et #1098 y sont depuis le matin, #1112 depuis 17 h 38 (version 0.2.0, numéro 2917).
 
 ## Ouvrir, se repérer, reprendre
 
@@ -28,7 +28,7 @@ Dernière ronde : 24/12/2026, 17 h 50 UTC. Les mises en ligne se lisent sur GitH
 | 11 | 22/12 : « le mushaf du petit […] des mots hyper grands » | en ligne | « Juz 'Amma en grands mots », fusionné (#1096), ouvert aux inscrits le 24/12 à 5 h 52. Aucun enfant ne l'a essayé devant nous |
 | 12 | 23/12 : des pages normales, partagées en classe comme le Moushaf, « des caractères adaptés aux différents âges » | en ligne | Fusionné (#1096). Essayé dans une copie de la vraie salle ; jamais dans une vraie classe |
 | 13 | 23/12 : « Pourquoi l'alphabet n'est pas dans un seul livre ? » | en ligne | Un seul livre, quatre parties (#1096, #1098) |
-| 14 | 24/12 : « Apprendre à lire » **refusé sur le fond** ; la structure de « نور البيان », moins d'exemples, une ouverture avec consignes, une annonce et une révision par chapitre, des paragraphes | écrit, à relire par le directeur | Refait par un autre agent (#1115, en brouillon) : sept chapitres, 47 leçons, dix petits textes, toutes les parties ouvertes ; les 160 groupes de mots ne sont plus dans le livre. **En tête de sa page de relecture depuis 16 h 40 : 42 choses, « Je garde » ou « À changer »**. Il entre avec le jeu, après sa relecture (pilote, 17 h 10) |
+| 14 | 24/12 : « Apprendre à lire » **refusé sur le fond** ; la structure de « نور البيان », moins d'exemples, une ouverture avec consignes, une annonce et une révision par chapitre, des paragraphes | écrit, à relire par le directeur | Refait par un autre agent (#1115, en brouillon) : sept chapitres, 47 leçons, dix petits textes, toutes les parties ouvertes ; les 160 groupes de mots ne sont plus dans le livre. Les neuf noms arabes des règles, qu'il a validés le 23/12, y sont depuis 18 h. **En tête de sa page de relecture depuis 16 h 40 : 43 choses, « Je garde » ou « À changer »**. Il entre avec le jeu, après sa relecture (pilote, 17 h 10) |
 | 15 | 22/12 : les ablutions illustrées, selon le cheikh Ibn Baz, les habits au milieu du tibia | en ligne | Fusionné (#1096). Trois ajouts attendent sa relecture |
 | 16 | 22/12 : la prière illustrée | essayé par le directeur | Relue le 23/12 ; ouverte par lui dans la vraie version le 24/12. Ses remarques : lignes 4 à 6 |
 | 17 | 22/12 : les invocations quotidiennes, simples pour un débutant | en ligne | Relues le 23/12, fusionnées (#1096). Deux paroles dites à une femme attendent sa relecture |
@@ -39,9 +39,8 @@ Dernière ronde : 24/12/2026, 17 h 50 UTC. Les mises en ligne se lisent sur GitH
 | 22 | 24/12 : « Al-Adab » ; puis les invocations du matin et du soir, les neuf règles | pas commencé | Après le jeu et le premier morceau du moteur (pilote, 24/12) |
 | 23 | 23/12 : les couvertures, le nom traduit, une couleur par livre | en ligne | Fusionné (#1096) |
 | 24 | 24/12 : « Juz 'Amma reste ouvert comme le Coran complet » | en ligne | Fusionné (#1096) ; règle installée en base |
-
 | 30 | 24/12 (pilote) : un passage ne se coupe pas entre un serment, une condition ou une question, et sa suite | écrit, à relire par le directeur | #1120, d'un autre agent. Sur sa page de relecture depuis 17 h 47 : une question (garder ou non le verset en gris), trois endroits à confirmer |
-| 31 | 24/12 (pilote) : dans la table du Coran, les noms des sourates sont écrits à l'anglaise (« Al-Faatiha »), autrement que dans les livres | pas commencé | Un petit lot à part, ce soir |
+| 31 | 24/12 (pilote) : dans la table du Coran, les noms des sourates sont écrits à l'anglaise (« Al-Faatiha »), autrement que dans les livres | écrit | #1123, en brouillon, derrière #1121 : une seule liste des 114 noms, en français, en anglais et en arabe, pour toute l'application. Trouvé en plus et corrigé : quatre noms arabes sans leur hamza dans la table, et une recherche « 18 » qui mêlait la sourate et la page. Reste l'essai complet |
 
 ## Les sons et les jeux
 
@@ -69,6 +68,6 @@ Dernière ronde : 24/12/2026, 17 h 50 UTC. Les mises en ligne se lisent sur GitH
 | J | **Envoyer cette ligne** : un lien qui ouvre le livre à la ligne exacte | Le parent l'envoie à l'autre parent, ou à l'enfant sur son téléphone. Il ne s'ouvre qu'à qui a déjà le livre | Un bouton dans le menu de la page | petit | |
 | K | **Le jeu recommence par ce qui est « À renforcer »** | On travaille ce qu'on ne sait pas encore, sans qu'un nombre le dise | Aucun | petit | |
 | L | **« La phrase continue à la page suivante »**, au bas des deux ou trois pages où un serment attend sa réponse, hors du cadre du Coran | L'élève tourne la page au lieu de s'arrêter | Aucun | très petit | **Oui** (17 h 10) : dans #1120 |
-| M | **Une vraie couverture pour chaque document** : un document déposé sans image reçoit aujourd'hui un carré de couleur vive avec une lettre ; il porterait le même cadre que les livres, avec son titre écrit dedans | Le rayon a un seul visage. Rien à saisir pour la direction | Aucun | petit | |
+| M | **Une vraie couverture pour chaque document** : un document déposé sans image reçoit aujourd'hui un carré de couleur vive avec une lettre ; il porterait le même cadre que les livres, avec son titre écrit dedans | Le rayon a un seul visage. Rien à saisir pour la direction | Aucun | petit | **Oui**, juste avant le moteur : un titre long se coupe sur trois lignes au plus, puis s'abrège ; il se lit dans les trois langues, de droite à gauche en arabe ; une couleur par type de document, jamais au hasard |
 
-Décisions du pilote : 24/12/2026, 12 h 42 UTC (A à E), 14 h 40 UTC (F à H), 17 h 10 UTC (L). « Continue d'en proposer à chaque lot. » I, J, K et M attendent sa réponse.
+Décisions du pilote : 24/12/2026, 12 h 42 UTC (A à E), 14 h 40 UTC (F à H), 17 h 10 UTC (L), 17 h 41 UTC (M). « Continue d'en proposer à chaque lot. » I, J et K attendent sa réponse.

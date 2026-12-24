@@ -34,9 +34,9 @@ const bloc = (debut) => { const l = contenu.split("\n").find((x) => x.startsWith
 const entier = (...noms) => noms.map((n) => R[n].ar).join("، ");
 
 // ───────── Ce qui est décidé : ses mots à lui, puis les décisions du pilote ─────────
-const dc = join(depot, "outils/supports-classe"), lisUnites = (l) => JSON.parse(readFileSync(join(dc, `${l}.json`), "utf8")).unites, U = ["lettres", "voyelles", "lecture", "sourates"].flatMap(lisUnites), regles = U.filter((u) => u.regle), finYa = lisUnites("voyelles").find((u) => u.code === "L17").lignes[3].split(" ").map((x) => x.slice(1));
+const dc = join(depot, "outils/supports-classe"), lisUnites = (l) => JSON.parse(readFileSync(join(dc, `${l}.json`), "utf8")).unites, U = ["lettres", "voyelles", "lecture", "sourates"].flatMap(lisUnites), finYa = lisUnites("voyelles").find((u) => u.code === "L17").lignes[3].split(" ").map((x) => x.slice(1));
 const allonges = U.find((u) => u.code === "N9").lignes.find((l) => l.startsWith("=")).split(" ").map((x) => x.slice(1)), alifs = [R["tachahhoud-4"].ar.split(" ").find((m) => /^إِلَ\u0670ه/.test(m)), R.basmala.ar.split(" ")[2]], six = contenu.split("\n").find((l) => l.startsWith("> " + R.pardon.ar + "،"))?.slice(2);
-if (regles.map((u) => u.code).join() !== "N9,N8" || finYa.some((m) => !/ي$/.test(m)) || allonges?.length !== 2 || alifs.some((m) => !m?.includes("\u0670")) || six?.split("،").length !== 6 || R["inv-2"].ar.split(" ").length !== 5 || ["inv-18", "inv-19"].some((x) => R[x].ar[1] !== "\u064e" || R[x].ar[2] === "\u0651")) throw new Error("une réponse du directeur n'est plus dans les textes");
+if (finYa.some((m) => !/ي$/.test(m)) || allonges?.length !== 2 || alifs.some((m) => !m?.includes("\u0670")) || six?.split("،").length !== 6 || R["inv-2"].ar.split(" ").length !== 5 || ["inv-18", "inv-19"].some((x) => R[x].ar[1] !== "\u064e" || R[x].ar[2] === "\u0651")) throw new Error("une réponse du directeur n'est plus dans les textes");
 // Ce que les enfants ont sous les yeux : les pages qui finissent dans un verset, et les versets posés sur trois rangées (pilote, 24/12/2026).
 const lisLivre = (n) => JSON.parse(readFileSync(join(dc, "livres", n), "utf8")), V0 = (s, v) => mushaf()[`${s}:${v}`].split(" ").filter((m) => m !== "\u06de");
 const pagesDuCoran = (a) => lisLivre(`grands-mots-${a}.json`).donnees.filter(([s]) => s); // sans la page d'ouverture, qui n'est dans aucune sourate
@@ -56,7 +56,6 @@ const VOUS = [
   ["salut", "Le salut, pour les plus petits", "Le salut entier, pour tous", "La page le disait déjà.", R["inv-4"].ar],
   ["khubuth", "Avant d'entrer aux toilettes", "« khubuth », comme sur la page", "La page ne change pas.", R["inv-11"].ar.split(" ").slice(-3).join(" ")],
   ["prie", "« Prie sur Muhammad »", "Garder « prie sur »", "La phrase ne change pas."],
-  ["noms", "Les noms arabes des neuf règles", "Oui, tous", "Dans le nouveau livre, chaque nom arabe sera écrit à côté du titre français, dans la leçon où la règle se dit, et dans la feuille de l'enseignant. Deux y sont déjà ; les sept autres arrivent."],
 ], PILOTE = [
   ["programme", "Le programme, séance par séance", "Pas encore changé", "« Apprendre à lire » suit un nouvel ordre. La nouvelle répartition des 312 séances est écrite, pas appliquée : c'est au pilote de la trancher."],
   ["precisions", "Deux précisions sur la prière", "Écrites", "« Allâhu akbar » avant de s'asseoir pour le tachahhoud ; et, à la dernière assise, le tachahhoud d'abord."],
@@ -107,6 +106,9 @@ const court = (s) => s.replace(/\*\*/g, "").replace(/\. À une femme : .*$/, "")
 const invocations = livres.invocations.pages.map((p) => { const k = p.parole.slice(4), s = sources[k]; if (!s) throw new Error("source absente : " + k); return texte({ id: p.parole, quand: p.geste.replace(/\u00a0/g, " ").replace(/, on dit :$/, "").replace(/ :$/, ""), ar: R[p.parole].ar, sens: R[p.parole].fr.replace(/\u00a0/g, " ") + ".", source: fr(court(s)) + "." }); });
 // ───────── « Apprendre à lire » : ce qui est nouveau, en tête ─────────
 const M = mushaf(), S = nomsLatins(), clef = clefs(), lire = relireLecture({ depot, M, S, fr, h, crayon: CRAYON, clef });
+/** « Oui, tous » (23/12/2026) : les neuf noms, copiés de la liste fermée, et les leçons où l'élève les voit. */
+const leconsDe = [...new Set(lire.regles.flatMap((r) => r.places.map(([c]) => +c.slice(1))))].sort((a, b) => a - b);
+VOUS.push(["noms", "Les noms arabes des neuf règles", "Oui, tous", `Dans le nouveau livre, chacun est écrit à côté du titre français, quand la règle reçoit son nom : leçons ${leconsDe.slice(0, -1).join(", ")} et ${leconsDe.at(-1)}. La feuille de l'enseignant les dit aussi.`, lire.regles.map((r) => r.nom)]);
 const attrOu = (ref, x) => h(`${ref}, ${{ enfants: "6 à 13 ans", adolescents: "14 à 17 ans", adultes: "adultes" }[x.age]}`).replace(/"/g, "&quot;"), noir = (t) => h(t).replace(/…/g, "<i>…</i>");
 // ───────── Ce qui est nouveau depuis sa relecture ─────────
 const COMITE = liste.match(/\[fatwa 15503\]\((\S+)\)/)[1], dite = (k) => livres.invocations.pages.find((p) => p.parole === `inv-${k}`).noteAr;

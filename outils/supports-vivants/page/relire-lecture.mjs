@@ -1,6 +1,7 @@
 /**
  * « Apprendre à lire », à relire par le directeur (pilote, 24/12/2026, 16 h : « en tête : les quatre titres arabes, les dix petits textes, puis les lignes où figure le Nom d'Allah et les mots seuls dont Allah est
  * le sujet, chaque ligne avec sa page, l'arabe et le sens en français, et pour chacune « Je garde » ou « À changer ». Courte en haut, le détail se déplie »).
+ * Le soir même, les neuf noms arabes des règles sont revenus dans le livre : un cinquième titre, le seul que l'élève ne sait pas encore lire.
  *
  * La liste est A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md, écrite par `outils/supports-classe/a_relire.py`. Aucun mot arabe n'est écrit ici : chaque ligne de la liste est cherchée dans le livre, à sa page, et dans le
  * Mushaf quand c'est un verset. Une ligne qui n'y est plus arrête la construction.
@@ -45,6 +46,15 @@ export function relireLecture({ depot, M, S, fr, h, crayon, clef }) {
   // 1. Les quatre titres
   const titres = partie("## 1.").map((l) => l.match(/^\| (\d) \| (.+?) \| (.+?) \|$/)).filter(Boolean).map(([, n, ar, f]) => choix({ id: clef("al-titre", ar, f), dit: f, lieu: `${["Première", "Deuxième", "Troisième", "Quatrième"][n - 1]} partie, à partir de la page ${DEBUT[PARTIES[n - 1]]}`, corps: mot([ar], f, false) }));
 
+  /**
+   * Les neuf noms arabes des règles, qu'il a validés le 23/12/2026 : chacun à sa place dans le livre, signe pour signe. Un seul arrive avant que l'élève sache le lire (progression.py, `TITRE_SEUL`) : la liste le
+   * dit, et il le tranche avec les titres.
+   */
+  const REGLES = lis("noms-des-regles.json").noms.map(({ nom, francais, ici }) => ({ nom, francais, places: ici.filter(([p]) => p !== "sourates").map(([, c, i]) => { const { u } = unite(c); if ((i ? u.groupes.find((g) => g.de === i) : u)?.regle !== nom) refuse(`« ${francais} » n'est plus à ${c}, ligne ${i}`); return [c, i]; }) }));
+  const [, nL, nI, nP, nA, nF] = partie("## 3.").join("\n").match(/^\*\*Un nom de règle, avant que l'élève sache le lire\.\*\* Leçon (\d+), au-dessus de la ligne (\d+) \(page (\d+)\) : ([^,]+), « (.+?) »\. Ce nom porte trois signes que l'élève n'a pas encore appris/m) ?? refuse("le nom que l'élève ne sait pas encore lire n'est plus dans la liste");
+  if (REGLES.length !== 9 || !REGLES.some((r) => r.nom === nA && r.francais === nF && r.places.join() === `L${nL},${nI}`) || pageDe(`L${nL}`, +nI) !== +nP) refuse("le nom de la leçon 4 a changé");
+  titres.push(choix({ id: clef("al-regle", nA, nF), dit: `Le nom d'une règle : ${nF}`, lieu: `Leçon ${nL}, au-dessus de la ligne ${nI}, page ${nP}`, corps: mot([nA], `Le nom d'une règle : « ${nF} ». Vous l'avez validé. Mais l'élève ne sait pas encore lire trois de ses signes : ici, c'est un titre pour l'enseignant.`, false) }));
+
   // 2. Les dix petits textes, entiers, phrase par phrase
   const suite = partie("## 2."), textes = [];
   suite.forEach((l, i) => {
@@ -67,7 +77,7 @@ export function relireLecture({ depot, M, S, fr, h, crayon, clef }) {
     const c = code(q, n), A = x.match(/[\u0620-\u06ed]+/g) ?? refuse(`aucun mot à ${c}, ligne ${i}`);
     return A.map((ar) => { if (!mots(c, +i).includes(ar)) refuse(`${ar} n'est plus à ${c}, ligne ${i}`); const f = SENS.get(nu(ar)) ?? DEJA[`${c}:${i}`] ?? refuse(`${ar} n'a pas son sens`); return choix({ id: clef("al-mot", ar, f), dit: f, lieu: ou(c, +i), corps: mot([ar], f) }); });
   });
-  if (titres.length !== 4 || textes.length !== 10 || nom.length !== 9 || seuls.length !== 19) refuse(`${titres.length} titres, ${textes.length} textes, ${nom.length} lignes, ${seuls.length} mots`);
+  if (titres.length !== 5 || textes.length !== 10 || nom.length !== 9 || seuls.length !== 19) refuse(`${titres.length} titres, ${textes.length} textes, ${nom.length} lignes, ${seuls.length} mots`);
 
   // ───────── Tout ce que le livre ajoute, chapitre par chapitre : replié ─────────
   const lignes = (c, i, sorte, A, f, d = "") => `<li>${arabe(A, sorte !== "n")}<button type="button" class="signal" aria-pressed="false" data-id="${clef("al-" + sorte, A, f || d)}" data-mots="${h(f || d).replace(/"/g, "&quot;")}" data-ou="${ou(c, i)}" aria-label="À corriger : ${ou(c, i)}">${crayon}</button>${f ? `<p class="porte-m">${fr(f)}</p>` : ""}<p class="source">${fr(`${d ? `${d}. ` : ""}${ou(c, i)}.`)}</p></li>`;
@@ -91,9 +101,9 @@ export function relireLecture({ depot, M, S, fr, h, crayon, clef }) {
 
   const groupe = (id, titre, phrase1, L) => `<details class="lot" id="${id}"${id === "lire-titres" ? " open" : ""}><summary><b>${fr(titre)}</b><span><em></em></span></summary><p>${fr(phrase1)}</p><ul class="choisir${{ "lire-titres": " deux-c", "lire-textes": " deux-c", "lire-mots": " mots-c" }[id] ?? ""}">${L.join("\n")}</ul><button type="button" class="suite">Je garde tout</button></details>`;
   return {
-    nombre: titres.length + textes.length + nom.length + seuls.length, total,
+    regles: REGLES, nombre: titres.length + textes.length + nom.length + seuls.length, total,
     html: `<section id="lire"><h2>Apprendre à lire</h2><p>${fr("Le livre est refait, dans l'ordre de Nour\u00a0al-Bayân : une page ne montre jamais un signe que l'élève n'a pas encore appris. Aujourd'hui, 24 décembre, les élèves ont encore l'ancien livre. Touchez « Je garde » ou « À changer ». Les pages sont celles du livre des enfants.")}</p>${[
-      groupe("lire-titres", "Les quatre titres arabes", "Ils sont écrits en arabe, pas traduits du français. Sont-ils justes et naturels ?", titres),
+      groupe("lire-titres", "Cinq titres en arabe", "Les quatre premiers ouvrent les parties du livre. Ils sont écrits en arabe, pas traduits du français : sont-ils justes et naturels ? Le cinquième est le nom d'une règle : peut-il rester à cet endroit ?", titres),
       groupe("lire-textes", "Les dix petits textes", "Ils sont écrits par nous. Chaque page dit que ce n'est pas du Coran. L'arabe est-il juste et naturel ? Une phrase peut-elle être prise pour du Coran ?", textes),
       groupe("lire-nom", "Les neuf lignes où paraît le Nom d'Allah", `Il ne paraît pas avant la leçon 43, qui apprend à le lire. Rien n'est ajouté par nous : ce sont des versets entiers, copiés du Mushaf, ou le Nom seul. Le sens des versets est celui de la traduction de ${VERSETS.traduction}.`, nom),
       groupe("lire-mots", "Dix-neuf mots seuls, dont Allah est le sujet dans le Coran", "La page montre le mot seul, à lire, sans dire qui. Aucun n'est un nom d'Allah. Trois reviennent dans une révision. Peut-on les laisser seuls ?", seuls),

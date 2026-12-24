@@ -7,6 +7,7 @@ la relecture du directeur (arabe, sens en francais), courte et groupee par chapi
 Rien n'y est retape : l'arabe vient des lignes du livre, les titres des parties de l'application, les pages des fichiers que l'application sert. Le sens vient de `sens.json`, ecrit a la main.
 Un mot, une phrase ou un texte nouveau sans son sens arrete le programme ; un sens qui ne sert plus, aussi. `deja` : les mots du Mushaf qui etaient deja dans l'ancien livre.
 Un verset entier n'est jamais traduit ici : la liste dit seulement lequel, et ou.
+Le directeur a deja valide les neuf noms arabes des regles (noms-des-regles.json). Un seul est ecrit avant que l'eleve sache le lire (progression.py, `TITRE_SEUL`) : la liste le dit, en une ligne.
 """
 import glob, json, os, sys, unicodedata
 
@@ -57,6 +58,7 @@ def ecrire(application, sortie):
     T += ["", "## 2. Chapitre par chapitre"]
 
     premier, entiers, nombre, phrases, textes, avec_le_nom = 0, [], 0, 0, 0, []
+    seul = next(x for x in lire(ICI, "noms-des-regles.json")["noms"] if x["ici"][0][0] == "lettres")  # le seul nom de regle du premier chapitre
     for part in PARTIES:
         pages = lire(glob.glob(os.path.join(application, "web", "livres", f"classe-{part}-enfants-*.json"))[0])["versions"][""]["pages"]
         unites = sorted(lire(ICI, part + ".json")["unites"], key=lambda u: u["seance"])
@@ -79,6 +81,8 @@ def ecrire(application, sortie):
                 continue
             if u["code"][0] in "OA":
                 continue
+            if [part, u["code"]] == seul["ici"][0][:2]:
+                seul["page"] = page(seul["ici"][0][2])
             if u["code"][0] == "T":
                 textes += 1
                 titre = u["page"]["arabe"][1:].replace("_", " ")
@@ -121,6 +125,9 @@ def ecrire(application, sortie):
     T += ["", "## 3. À regarder de près", "",
           "**Les lignes où paraît le Nom d'Allah.** Il ne paraît pas avant la leçon 43, qui apprend à le lire. Rien n'est ajouté par nous : ce sont ces mots ou ces versets, copiés du Mushaf.", "",
           *(f"- {a}, ligne {i} (page {p}) : " + (f"verset {r.replace(':', ' : ')}, entier." if r else "le Nom, seul ou avec une petite lettre devant.") for a, i, p, r in avec_le_nom), "",
+          f"**Un nom de règle, avant que l'élève sache le lire.** Leçon {seul['ici'][0][1][1:]}, au-dessus de la ligne {seul['ici'][0][2]} (page {seul['page']}) : {seul['nom']}, « {seul['francais']} ». Ce nom porte trois signes "
+          "que l'élève n'a pas encore appris ; c'est un titre pour l'enseignant, pas une lecture. Les huit autres noms arabes des règles viennent quand l'élève sait les lire (leçons 37, 38, 39, 41 et 43). "
+          "Tous les neuf sont ceux que vous avez validés le 23 décembre, sans un signe changé.", "",
           *S["regarder"], "", "## 4. Laissé hors du livre", "", *S["dehors"], ""]
     open(sortie, "w", encoding="utf8").write("\n".join(T))
     print(f"PASS : {nombre} mots du Coran, {phrases} mots et phrases à nous, {textes} textes, {len(entiers)} versets entiers nouveaux ; {len(avec_le_nom)} lignes où paraît le Nom")

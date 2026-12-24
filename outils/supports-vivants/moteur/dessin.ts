@@ -87,9 +87,14 @@ export const cadre = () => {
 };
 /** En haut d'un tableau : le livre à gauche, l'endroit à droite. */
 export const reperes = (gauche: string, droite: string) => t(gauche, G, 82, 27, c.doux, { a: "start" }) + t(droite, DR, 82, 27, c.doux, { a: "end" });
-/** L'en-tête des bandes : un aplat, d'un bord à l'autre de la page. `droite` : une ou deux lignes ; `arabe` : le nom arabe d'une règle, à la place de la première. */
+/** Le titre français d'une leçon dont la règle reçoit son nom : il garde sa taille, et le nom arabe se pose juste au-dessus. */
+const sousLeNom = (titre: string, francais: string) => lignesDe(francais, DR - G - largeur(titre, 52, TITRE, 700) - 44, 28, { g: 700 });
+/** La hauteur de l'en-tête : la même partout, sauf quand il porte un nom arabe et un titre français de deux lignes. */
+export const hautTete = (titre: string, francais?: string, arabe?: string) => (arabe && francais && sousLeNom(titre, francais).length > 1 ? 212 : 160);
+/** L'en-tête des bandes : un aplat, d'un bord à l'autre de la page. `droite` : une ou deux lignes ; `arabe` : le nom arabe d'une règle, à la place de la première, ou au-dessus des deux. */
 export const tete = (titre: string, droite: string[], arabe?: string) => {
   const l = arabe ? largeur(arabe, 50, COURANTE) : 0, place = DR - G - largeur(titre, 52, TITRE, 700) - 44, longue = !arabe && droite.length > 1 && largeur(droite[0], 30, TEXTE, 700) > place, L = longue ? lignesDe(droite[0], place, 28, { g: 700 }) : [], seule = L.length === 1; // un peu plus petit, le titre tient parfois sur une ligne : il se pose alors comme les autres
+  if (arabe && droite.length > 1) { const N = sousLeNom(titre, droite[0]), h = hautTete(titre, droite[0], arabe), y = N.length > 1 ? 112 : 102; return rect(0, 0, LARGE, h, c.fort) + t(titre, G, h / 2 + 20, 52, c.surFort, { a: "start", f: TITRE, g: 700 }) + t(arabe, DR, y - 46, 44, c.surFort, { f: COURANTE, a: "start" }) + phrase(N, DR, y, 28, c.surFort, { a: "end", g: 700 }, 1.25) + t(droite[1], DR, y + 3 + N.length * 35, 25, c.douxFort, { a: "end" }); }
   return rect(0, 0, LARGE, 160, c.fort) + t(titre, G, 100, 52, c.surFort, { a: "start", f: TITRE, g: 700 }) + (arabe ? t(arabe, DR - l, 76, 50, c.douxFort, { f: COURANTE, a: "end" }) + t(droite[0], DR, 128, 27, c.douxFort, { a: "end" })
     : longue ? phrase(L, DR, seule ? 78 : 54, 28, c.surFort, { a: "end", g: 700 }, 1.25) + t(droite[1], DR, seule ? 120 : 130, 25, c.douxFort, { a: "end" }) : droite.length > 1 ? t(droite[0], DR, 78, 30, c.surFort, { a: "end", g: 700 }) + t(droite[1], DR, 120, 25, c.douxFort, { a: "end" }) : t(droite[0], DR, 98, 28, c.douxFort, { a: "end" }));
 };
