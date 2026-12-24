@@ -81,11 +81,11 @@ void main() {
       LocaleSettings.setLocaleSync(AppLocale.fr);
       expect(
         _texte(TexteJuridique.annulation, delaiJours: 14),
-        contains('14 jours à compter du paiement'),
+        contains('14 jours à compter de votre premier paiement'),
       );
       expect(
         _texte(TexteJuridique.annulation, delaiJours: 7),
-        contains('7 jours à compter du paiement'),
+        contains('7 jours à compter de votre premier paiement'),
       );
       LocaleSettings.setLocaleSync(AppLocale.ar);
       expect(_texte(TexteJuridique.annulation, delaiJours: 14), contains('14'));
@@ -187,7 +187,7 @@ void main() {
       // La section 1 et le droit de retractation de la derniere section
       // disent le meme delai, lu a la politique (FINITION 22 b).
       expect(
-        find.textContaining('14 jours à compter du paiement'),
+        find.textContaining('14 jours à compter de votre premier paiement'),
         findsNWidgets(2),
       );
       expect(find.textContaining('suivent votre inscription'), findsNothing);

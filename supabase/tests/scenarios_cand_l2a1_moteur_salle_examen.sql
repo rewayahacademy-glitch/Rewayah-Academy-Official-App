@@ -546,9 +546,9 @@ SELECT pg_temp.vrai(NOT (SELECT c ? 'max' FROM jsonb_array_elements(pg_temp.lu('
                           WHERE c ->> 'code' = 'languesExplication')
   AND (SELECT c ->> 'requis' = 'true' AND c ->> 'min' = '1' FROM jsonb_array_elements(pg_temp.lu('q') -> 'champs') c
         WHERE c ->> 'code' = 'languesExplication')
-  AND jsonb_array_length(pg_temp.lu('opt_exp')) = 27
-  AND jsonb_array_length(pg_temp.lu('opt_mat')) = 28,
-  'langues d''explication : aucun plafond (pas de max, 27 options), au moins une ; langue maternelle : 28 options');
+  AND jsonb_array_length(pg_temp.lu('opt_exp')) = 28
+  AND jsonb_array_length(pg_temp.lu('opt_mat')) = 29,
+  'langues d''explication : aucun plafond (pas de max, 28 options), au moins une ; langue maternelle : 29 options (l''espagnol depuis le 24/12)');
 -- CANDIDATS-FLUX (06/11/2026, salle-examen-2) : l'arabe est une langue de cours
 -- (langues d'explication comprises) ; mnk n'est plus propose a l'explication.
 SELECT pg_temp.vrai(pg_temp.lu('opt_exp') ? 'ar' AND pg_temp.lu('opt_mat') ? 'ar'
@@ -558,8 +558,8 @@ SELECT pg_temp.vrai(pg_temp.lu('opt_exp') ? 'ar' AND pg_temp.lu('opt_mat') ? 'ar
   'l''arabe est une langue de cours (salle-examen-2) et une langue maternelle ; mnk n''est plus propose ; plus de ff : poular, peul et fulfulde ne font qu''une entree');
 SELECT pg_temp.vrai(pg_temp.lu('opt_exp') @> '["poular", "francais", "english", "man", "ar", "pt", "sus", "sw", "ha", "wo", "bm", "snk", "autre"]'::jsonb
   AND pg_temp.lu('opt_mat') @> '["poular", "francais", "english", "man", "sus", "sw", "ha", "wo", "bm", "snk", "mnk", "autre"]'::jsonb
-  AND pg_temp.lu('opt_exp') ->> 0 = 'poular' AND pg_temp.lu('opt_exp') ->> 26 = 'autre'
-  AND pg_temp.lu('opt_mat') ->> 27 = 'autre'
+  AND pg_temp.lu('opt_exp') ->> 0 = 'poular' AND pg_temp.lu('opt_exp') ->> 27 = 'autre' AND pg_temp.lu('opt_exp') ->> 26 = 'es'
+  AND pg_temp.lu('opt_mat') ->> 28 = 'autre'
   AND (SELECT count(*) FROM jsonb_array_elements_text(pg_temp.lu('opt_exp')) x WHERE x = 'poular') = 1
   AND (SELECT count(*) FROM jsonb_array_elements_text(pg_temp.lu('opt_exp')) x WHERE x = 'autre') = 1,
   'langues du public vise : poular (referentiel), francais, english, malinke (man), soussou (sus), swahili, haoussa, wolof, bambara, soninke, mandinka ; poular en tete, "autre langue" a la fin, une seule fois');
@@ -875,9 +875,9 @@ BEGIN
     'classes souhaitees, langues d''explication (au moins une) et publics (au moins une tranche) restent obligatoires');
   -- Aucun plafond : toutes les options en une fois.
   v_tout := pg_temp.lu('opt_exp');
-  PERFORM pg_temp.vrai(jsonb_array_length(v_tout) = 27
+  PERFORM pg_temp.vrai(jsonb_array_length(v_tout) = 28
     AND pg_temp.examen(pg_temp.lu('complet_sa') || jsonb_build_object('languesExplication', v_tout)) = v_rien,
-    'langues d''explication : les 27 options choisies ensemble sont valides (aucun plafond)');
+    'langues d''explication : les 28 options choisies ensemble sont valides (aucun plafond)');
   FOR v_code IN SELECT jsonb_array_elements_text(pg_temp.lu('opt_mat')) LOOP
     PERFORM pg_temp.vrai(pg_temp.examen(pg_temp.lu('complet_sa') || jsonb_build_object('langueMaternelle', v_code)) = v_rien,
       'langue maternelle valide : ' || v_code);
@@ -2430,8 +2430,8 @@ SELECT pg_temp.vrai(pg_temp.lu('cond3') = '{"disponible": false}'::jsonb
 
 DO $fin$
 BEGIN
-  IF current_setting('test.n')::int <> 476 THEN
-    RAISE EXCEPTION 'CAND-L2A1 ROUGE : % controles executes, 476 attendus (1 de reprendre, PE-A6, 20/11 : la regle refusee en pause + 418 + com_ma_candidature + 2 PHOTO-FIGEE, 08/11 + 6 de debloquer_versement, 16/11 + 6 de dispenser_entretien, 16/11 + 6 de refaire_entretien, 16/11 + 18 de COMPLEMENT-SALLE-EXAMEN, 17/11 : 3 variantes a motif x 6 + 12 d''APRES-CONFIRMEE, 17/11 : 2 variantes a motif x 6 + 6 de deplacer_entretien, 17/11)', current_setting('test.n');
+  IF current_setting('test.n')::int <> 477 THEN
+    RAISE EXCEPTION 'CAND-L2A1 ROUGE : % controles executes, 477 attendus (1 de l''espagnol, langue maternelle de plus, 24/12 + 1 de reprendre, PE-A6, 20/11 : la regle refusee en pause + 418 + com_ma_candidature + 2 PHOTO-FIGEE, 08/11 + 6 de debloquer_versement, 16/11 + 6 de dispenser_entretien, 16/11 + 6 de refaire_entretien, 16/11 + 18 de COMPLEMENT-SALLE-EXAMEN, 17/11 : 3 variantes a motif x 6 + 12 d''APRES-CONFIRMEE, 17/11 : 2 variantes a motif x 6 + 6 de deplacer_entretien, 17/11)', current_setting('test.n');
   END IF;
   RAISE NOTICE 'CAND-L2A1 : % controles verts', current_setting('test.n');
 END $fin$;

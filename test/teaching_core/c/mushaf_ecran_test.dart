@@ -121,9 +121,7 @@ void main() {
     });
 
     testWidgets('le mode mushaf ne propose pas le zoom, il offre la '
-        'lecture agrandie', (
-      WidgetTester tester,
-    ) async {
+        'lecture agrandie', (WidgetTester tester) async {
       await poserFenetre(tester, _telephone);
       await tester.pumpWidget(ecran());
       await poser(tester);

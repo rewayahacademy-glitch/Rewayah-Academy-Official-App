@@ -5,7 +5,7 @@
 //
 // Les tests ECHOUENT sur la salle d'avant : seul dans la salle apres la fin
 // prevue, la scene disait encore « Votre eleve n'est pas encore arrive » (ou «
-// Votre professeur... »), et rien ne menait au cahier.
+// Votre enseignant... »), et rien ne menait au cahier.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';

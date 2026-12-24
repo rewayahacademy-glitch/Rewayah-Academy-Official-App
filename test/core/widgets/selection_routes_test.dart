@@ -9,7 +9,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/router/go_route_sure.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/core/widgets/selection_racine.dart';
 import 'package:rewayah_academy/core/widgets/selection_si_visible.dart';
 
@@ -171,4 +174,80 @@ void main() {
     expect(copie, contains('contenu-accueil'));
     expect(copie, isNot(contains('contenu-foyer')));
   });
+
+  // Defaut du 24/12/2026 (contrat ouvert par-dessus « Mon contrat ») : l'appui
+  // long choisissait un mot de la page cachee dessous.
+  for (final bool coquille in <bool>[false, true]) {
+    testWidgets(
+      'une feuille par-dessus une page${coquille ? ' a onglets' : ''} '
+      ': seul le texte de la feuille se choisit, puis la page se choisit '
+      'a nouveau',
+      (WidgetTester tester) async {
+        final GlobalKey<NavigatorState> racine = GlobalKey<NavigatorState>();
+        const String texteDessous = 'cache cache cache cache cache cache cache';
+        final RouteBase page = GoRouteSure(
+          path: '/',
+          builder: (BuildContext _, GoRouterState _) => Scaffold(
+            body: Column(
+              children: <Widget>[
+                for (int i = 0; i < 30; i++) const Text(texteDessous),
+              ],
+            ),
+          ),
+        );
+        final GoRouter routeur = GoRouter(
+          navigatorKey: racine,
+          routes: <RouteBase>[
+            if (coquille)
+              ShellRoute(
+                builder: (BuildContext _, GoRouterState _, Widget enfant) =>
+                    SelectionSiVisible(child: enfant),
+                routes: <RouteBase>[page],
+              )
+            else
+              page,
+          ],
+        );
+        addTearDown(routeur.dispose);
+        await tester.pumpWidget(
+          MaterialApp.router(
+            routerConfig: routeur,
+            theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+            builder: (BuildContext _, Widget? app) =>
+                SelectionRacine(child: app!),
+          ),
+        );
+        await tester.pump();
+        unawaited(
+          AppBottomSheet.ouvrirLecture<void>(
+            racine.currentContext!,
+            titre: 'titre',
+            libelleFermer: 'fermer',
+            constructeur: (BuildContext _) =>
+                const Text('visible visible visible visible visible visible'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.longPress(find.textContaining('visible'));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .state<SelectableRegionState>(find.byType(SelectableRegion))
+              .contextMenuButtonItems
+              .any(
+                (ContextMenuButtonItem b) =>
+                    b.type == ContextMenuButtonType.copy,
+              ),
+          isTrue,
+        );
+        final String copie = await toutCopier(tester);
+        expect(copie, contains('visible'));
+        expect(copie, isNot(contains('cache')));
+        racine.currentState!.pop();
+        await tester.pumpAndSettle();
+        expect(await toutCopier(tester), contains('cache'));
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 }

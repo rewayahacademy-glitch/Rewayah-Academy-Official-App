@@ -1,6 +1,6 @@
 # Annexe 4 : visites, mesures et enregistrement
 
-*Version 2026-12-23, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
+*Version 2026-12-23, en vigueur depuis le 24/12/2026. Les nombres sont ceux des réglages du 24/12/2026.*
 
 Cette information dit ce que l'académie voit, mesure et garde pendant vos séances, et quels sont vos droits. Elle est l'annexe 4 de votre contrat.
 

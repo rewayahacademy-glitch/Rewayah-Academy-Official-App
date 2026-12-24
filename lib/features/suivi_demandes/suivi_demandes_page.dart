@@ -1,7 +1,7 @@
 /// Le suivi des demandes de creneau, cote famille.
 ///
 ///
-/// 1. Demande envoyee : « Votre demande est arrivee a l'administration »,
+/// 1. Demande envoyee : « Votre demande est arrivee a la direction »,
 /// prochaine etape : constitution de la classe ;
 /// 2. Classe validee : « Votre classe a ete validee », prochaine etape :
 /// affectation de l'enseignant ;

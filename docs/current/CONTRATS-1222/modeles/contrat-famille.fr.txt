@@ -6,7 +6,7 @@ Vous : {nom}, matricule {matricule}. Les élèves que vous inscrivez sont écrit
 
 2. Ce que l'académie fournit
 Des cours de Coran en ligne et en direct, dans l'application de l'académie : lire, réciter, mémoriser, avec les règles simples du tajwid.
-Une classe d'enfants (6 à 17 ans) a {seances_semaine} par semaine, de {duree_enfant}, et {capacite_enfant} élèves au plus. Une classe d'adultes (18 ans et plus) a {seances_semaine} par semaine, de {duree_adulte}, et {capacite_adulte} élèves au plus. La pause est comprise. Un cours individuel se donne à un seul élève ; sa durée, son rythme et son prix sont écrits avant que vous payiez.
+Une classe d'enfants (6 à 17 ans) a {seances_semaine} par semaine, de {duree_enfant}, et {capacite_enfant} élèves au plus. Une classe d'adultes (18 ans et plus) a {seances_semaine} par semaine, de {duree_adulte}, et {capacite_adulte} élèves au plus. La pause est comprise. Un cours individuel se donne à un seul élève, sur demande : {individuel_seances} par semaine au plus, de {individuel_duree} chacune. Ses jours, son heure et son prix sont écrits avant que vous payiez.
 Une classe garde les mêmes jours, la même heure et le même enseignant. Si l'enseignant est absent ou en retard, un remplaçant vérifié par l'académie donne la séance.
 L'académie suit un programme par étapes. Elle ne promet pas un niveau à une date : cela dépend aussi du travail de l'élève.
 
@@ -19,7 +19,7 @@ Vous choisissez les jours et l'heure, puis vous payez le premier mois sous {prem
 Si aucune classe ne commence, ou si vous retirez votre demande avant le premier cours, le premier mois vous est rendu en entier.
 
 5. Le prix
-Enfant : {prix_enfant} par mois. Adulte : {prix_adulte} par mois. La monnaie est : {devise}. Aujourd'hui, aucune taxe n'est ajoutée : le prix affiché est le prix que vous payez. Si une taxe devait s'ajouter dans votre pays, elle serait affichée avant que vous payiez. Votre banque peut appliquer son taux de change et ses frais.
+En classe : {prix_enfant} par mois pour un enfant, {prix_adulte} pour un adulte. En cours individuel : {individuel_prix_enfant} par mois pour un enfant, {individuel_prix_adulte} pour un adulte. La monnaie est : {devise}. Aujourd'hui, aucune taxe n'est ajoutée : le prix affiché est le prix que vous payez. Si une taxe devait s'ajouter dans votre pays, elle serait affichée avant que vous payiez. Votre banque peut appliquer son taux de change et ses frais.
 Dans une même famille, le deuxième inscrit a une remise de {remise_2}, et chaque inscrit suivant une remise de {remise_3}. La direction peut accorder un prix réduit ; il est alors écrit dans votre espace.
 Si l'élève commence en cours de mois, vous payez seulement les séances qui restent.
 
@@ -42,7 +42,7 @@ Une pause dure un mois civil entier. Demandez-la à la direction au moins {pause
 
 10. Absences, séances annulées et fermetures
 Une séance que l'élève a manquée n'est pas remboursée : sa place est tenue dans une classe fixe. Il rattrape seul, avec ce que la classe a vu.
-Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date. Si elle ne peut pas l'être, l'académie vous rend le prix de cette séance.
+Une séance annulée par l'académie ou par l'enseignant reste due à l'élève : elle est reportée à une autre date, tant qu'il est inscrit. Passé les {retractation} de l'article 7, son prix n'est pas rendu. Si vous arrêtez de vous-même avant la nouvelle date, la séance n'est ni reportée ni remboursée.
 L'académie ferme {fermeture_ramadan} au plus à la fin du Ramadan et pour l'Aïd al-Fitr, et {fermeture_aid} au plus autour de l'Aïd al-Adha. Elle annonce les dates à l'avance.
 
 11. Ce que l'élève et sa famille respectent

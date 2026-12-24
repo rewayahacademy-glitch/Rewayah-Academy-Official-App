@@ -2,9 +2,15 @@
 
 Tous les textes sont prêts, en français, en anglais et en arabe. **Le 23/12, l'arabe et l'anglais ont été réécrits en
 entier, chacun dans sa langue, au lieu d'être traduits du français** (version 2026-12-23) : mêmes chiffres, mêmes délais,
-mêmes trente articles, mais la rédaction d'un contrat arabe et celle d'un contrat anglais. **Rien n'est encore demandé à personne.** Vous lisez, vous
+mêmes trente articles, mais la rédaction d'un contrat arabe et celle d'un contrat anglais. Vous lisez, vous
 corrigez, puis vous signez pour l'académie dans l'application (Configuration, puis Contrats) : c'est ce geste qui les met
 en vigueur, un contrat à la fois. Chaque personne concernée reçoit alors une demande et signe à son tour.
+
+**Le 24/12 au matin, vous avez mis en vigueur les deux contrats (version 2026-12-23)** : 15 familles et 5 enseignants ont
+reçu une demande de signature, à signer avant le 07/01/2027.
+
+**Le même jour, le contrat de la famille a une nouvelle version (2026-12-24)** : la séance annulée est reportée, jamais
+remboursée passé les 14 jours, et le cours individuel y figure. Celui de l'enseignant ne change pas.
 
 ## Ce qui change
 
@@ -33,13 +39,13 @@ Sans réponse de votre part, c'est la proposition écrite ici qui est dans le te
 1. **Partir** : 14 jours pour prévenir, des deux côtés ; arrêt immédiat pour une faute grave.
 2. **Changer la paie** : prévenir 30 jours avant, et seulement au premier jour d'un mois.
 3. **Le jour de la paie** : au plus tard le 5, comme dans votre guide. Le réglage de l'application dit encore 10 : je le corrige.
-4. **Les familles de l'académie** : pendant 6 mois après son départ, l'enseignant ne leur propose pas de cours payants ailleurs.
+4. **Les familles de l'académie** (décidé le 23/12 : douze mois) : pendant 12 mois après son départ, l'enseignant ne leur propose pas de cours payants ailleurs.
 5. **Dire non** : l'enseignant peut refuser une classe ou un horaire, sans conséquence. C'est ce qui montre qu'il est indépendant.
 6. **La facture** : le relevé du mois, fait par l'académie, sert de facture à l'enseignant.
 7. **Une déclaration nouvelle** : l'enseignant dit qu'il n'a jamais été condamné pour des faits contre un enfant.
 8. **En cas de dommage** : ce que l'un peut devoir à l'autre ne dépasse pas ce qui a été versé en un an, sauf fraude ou enfant en danger.
 9. **La langue** : pour l'enseignant, le français l'emporte en cas de contradiction ; pour la famille, c'est la version qu'elle a signée.
-10. **La famille** : un mois ni payé ni suivi n'est pas dû ; une séance annulée et jamais reportée est rendue.
+10. **La famille** : un mois ni payé ni suivi n'est pas dû. Une séance que nous annulons reste due et se reporte ; passé les 14 jours, son prix n'est pas rendu (vous, le 24/12).
 11. **Contestation à la banque** : aujourd'hui, une famille à qui la banque donne raison paie quand même les frais. Je propose de retirer cette règle.
 12. **Le prix pendant les fermetures** : aucune règle n'est écrite pour le mois de Ramadan et celui de l'Aïd. Il faut la décider avant février.
 13. **Le délai pour signer** : 14 jours pour les enseignants actifs. Personne n'est bloqué après ; vous voyez la liste et vous décidez.

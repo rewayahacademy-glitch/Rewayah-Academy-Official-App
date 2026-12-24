@@ -33,8 +33,10 @@ import '../../core/video/pre_vol.dart' show seuilOuvertureSalle;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
+import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 
 String libelleEtatAbsence(EtatAbsence etat) => switch (etat) {
@@ -98,6 +100,7 @@ Future<EtatAbsence?> ouvrirFeuilleAbsence(
   required DateTime debut,
   required DateTime fin,
   required String date,
+  Widget? suite,
 }) => AppBottomSheet.ouvrir<EtatAbsence>(
   context,
   titre: t.enseignant.journee.absence.titre,
@@ -120,6 +123,7 @@ Future<EtatAbsence?> ouvrirFeuilleAbsence(
       ),
     ],
     notice: t.enseignant.journee.absence.notice,
+    suite: suite,
   ),
   actions: (BuildContext feuille) => _ActionsEnvoi<EtatAbsence>(
     cle: 'absence',
@@ -409,10 +413,17 @@ class CarteRemplacement extends ConsumerWidget {
 
 /// Le resume d'une feuille : les lignes, puis la notice eventuelle.
 class _Resume extends StatelessWidget {
-  const _Resume({this.lignes = const <LigneCleValeur>[], this.notice});
+  const _Resume({
+    this.lignes = const <LigneCleValeur>[],
+    this.notice,
+    this.suite,
+  });
 
   final List<LigneCleValeur> lignes;
   final String? notice;
+
+  /// Ce qui va se passer ensuite, avant la notice.
+  final Widget? suite;
 
   @override
   Widget build(BuildContext context) {
@@ -427,6 +438,7 @@ class _Resume extends StatelessWidget {
           if (i > 0) Ecart.vSm,
           lignes[i],
         ],
+        if (suite case final Widget w) ...<Widget>[Ecart.vLg, w],
         if (texte != null) ...<Widget>[
           Ecart.vLg,
           Text(
@@ -556,3 +568,107 @@ class _ActionsEnvoiEtat<T> extends State<_ActionsEnvoi<T>> {
 /// L'heure d'un instant, a l'heure du profil : `quand.hour` donnait l'heure de
 /// l'appareil.
 String hhmmAbsence(DateTime quand) => heureChezMoi(quand);
+
+/// Ce qui se dit sous « Signaler mon absence ».
+///
+/// [texte] nul : la lecture est en cours, l'attente se voit ([Skeleton]).
+/// [echec] : la lecture n'a pas abouti ; la phrase le dit, vraie dans les deux
+/// cas, et « Reessayer » relance la lecture ([enCours] pendant la relance).
+@immutable
+class _ContexteAbsence {
+  const _ContexteAbsence({
+    required this.cle,
+    this.texte,
+    this.echec = false,
+    this.enCours = false,
+  });
+
+  final String? texte;
+  final String cle;
+  final bool echec;
+  final bool enCours;
+}
+
+/// La phrase sous « Signaler mon absence ». Aucun eleve ne peut entrer :
+/// l'absence sera ecrite, personne ne sera recherche, la seance sera annulee a
+/// son heure (H18-BIS). Un eleve peut entrer : un remplacant sera recherche.
+/// Pendant la premiere lecture, l'attente ; une lecture en erreur, ou sans
+/// reponse (`null`), ne dit plus « un remplacant sera recherche », qui serait
+/// faux pour une seance sans eleve : une phrase vraie et « Reessayer ».
+_ContexteAbsence _contexteAbsence(AsyncValue<bool?> sansEleve) {
+  if (sansEleve.isLoading && !sansEleve.hasValue && !sansEleve.hasError) {
+    return const _ContexteAbsence(cle: 'journee-absence-contexte-lecture');
+  }
+  final bool? valeur = sansEleve.hasError ? null : sansEleve.value;
+  return switch (valeur) {
+    true => _ContexteAbsence(
+      texte: t.enseignant.journee.absence.ouvrirContexteSansEleve,
+      cle: 'journee-absence-contexte-sans-eleve',
+    ),
+    false => _ContexteAbsence(
+      texte: t.enseignant.journee.absence.ouvrirContexte,
+      cle: 'journee-absence-contexte',
+    ),
+    null => _ContexteAbsence(
+      texte: t.enseignant.journee.absence.ouvrirContexteEchec,
+      cle: 'journee-absence-contexte-echec',
+      echec: true,
+      enCours: sansEleve.isLoading,
+    ),
+  };
+}
+
+/// La suite de l'absence, dite dans la feuille avant de la declarer. L'attente
+/// pendant la lecture ; si elle echoue, une phrase vraie et « Reessayer »,
+/// jamais une suite peut-etre fausse. Sans port (demonstration), la phrase
+/// d'avant.
+class SuiteAbsence extends ConsumerWidget {
+  /// Cree la phrase de [seanceId].
+  const SuiteAbsence({required this.seanceId, super.key});
+
+  /// La seance.
+  final String seanceId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final _ContexteAbsence contexte = _contexteAbsence(
+      ref.watch(lectureSansEleveProvider) == null
+          ? const AsyncData<bool?>(false)
+          : ref.watch(seanceSansEleveProvider(seanceId)),
+    );
+    final String? texte = contexte.texte;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (texte != null)
+          Text(
+            texte,
+            key: ValueKey<String>(contexte.cle),
+            style: AppPalette.of(context).inkMuted.applyTo(
+              Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+            ),
+          )
+        else
+          Semantics(
+            label: t.commun.chargement,
+            child: Skeleton.texte(
+              key: ValueKey<String>(contexte.cle),
+              lignes: 1,
+            ),
+          ),
+        if (contexte.echec)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              key: const ValueKey<String>('journee-absence-contexte-reessayer'),
+              libelle: t.commun.reessayer,
+              alignerEnDebut: true,
+              enCours: contexte.enCours,
+              onPress: () => ref.invalidate(seanceSansEleveProvider(seanceId)),
+            ),
+          ),
+      ],
+    );
+  }
+}

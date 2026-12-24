@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -21,6 +22,7 @@ import 'package:rewayah_academy/core/widgets/pastille_etat_seance.dart';
 import 'package:rewayah_academy/core/widgets/stat_tile.dart';
 import 'package:rewayah_academy/core/widgets/status_pill.dart';
 import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
+import 'package:rewayah_academy/features/revue_groupe/anomalies_revue.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/carte_session.dart';
 import 'package:rewayah_academy/features/tc_mes_groupes/photo_enseignant.dart';
 
@@ -30,7 +32,11 @@ import '../../support/demo/demo_classe_page.dart';
 import '../../teaching_core/a/support/hote_tc_a.dart';
 
 /// Pose la fiche, sans `onPreparer` : le chemin reel vers la preparation.
-Future<void> _poser(WidgetTester tester, EtatDemoClasse etat) async {
+Future<void> _poser(
+  WidgetTester tester,
+  EtatDemoClasse etat, {
+  bool revue = false,
+}) async {
   final GoRouter routeur = GoRouter(
     initialLocation: Routes.groupePour(DonneesClasseDemo.groupeId),
     routes: <RouteBase>[
@@ -49,7 +55,19 @@ Future<void> _poser(WidgetTester tester, EtatDemoClasse etat) async {
   addTearDown(routeur.dispose);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: surchargesEnseignantDemo(etat),
+      overrides: <Override>[
+        ...surchargesEnseignantDemo(etat),
+        if (revue)
+          anomaliesGroupeProvider.overrideWith(
+            (Ref _, String _) async => <AnomalieRevue>[
+              AnomalieRevue(
+                type: TypeAnomalieRevue.gateAVenir,
+                studentId: 'demo-eleve-0',
+                eleve: DonneesClasseDemo.eleves.first.prenom,
+              ),
+            ],
+          ),
+      ],
       child: TranslationProvider(
         child: MaterialApp.router(
           theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
@@ -231,7 +249,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await avecLargeur(tester, largeurMobile, () async {
-      await _poser(tester, EtatDemoClasse.aVenir);
+      await _poser(tester, EtatDemoClasse.aVenir, revue: true);
       // CL-4.4b : une seule carte groupee, une ligne par eleve.
       // (« Supports recents » a le sien : on prend celui des eleves, et tous
       // les prenoms doivent y etre.)

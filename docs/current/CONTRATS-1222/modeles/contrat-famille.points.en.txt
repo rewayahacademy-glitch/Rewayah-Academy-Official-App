@@ -1,5 +1,8 @@
 You pay month by month
-{prix_enfant} a month for a child, {prix_adulte} for an adult. Nothing is taken automatically.
+{prix_enfant} a month for a child, {prix_adulte} for an adult, in a class. Nothing is taken automatically.
+
+Private lessons, on request
+One student with the teacher, for up to {individuel_seances} of {individuel_duree} a week. {individuel_prix_enfant} a month for a child, {individuel_prix_adulte} for an adult.
 
 {retractation} to change your mind
 After your first payment, you can cancel without giving a reason. We refund what you have paid, less any sessions already attended.
@@ -8,7 +11,7 @@ Stop whenever you like
 No cost and no reason needed. Lessons continue until the end of the month you have paid for.
 
 Sessions the student misses are not refunded
-Their place in the class has been kept for them. If we cancel a session, we move it or refund it.
+Their place in the class has been kept for them. If we cancel a session, we still owe it to you and move it to another date.
 
 Children are protected
 We check teachers' identities, sit in on sessions and allow no private contact. Sessions are not currently recorded.

@@ -12,14 +12,20 @@ import 'package:flutter/widgets.dart';
 /// constatée sur le détail d'un dossier de la direction), et « Tout
 /// sélectionner » copierait l'écran caché avec l'écran visible.
 ///
-/// Cette enveloppe donne à la page un registre de sélection muet tant que son
-/// entrée est hors écran. Sa structure ne change jamais (même
-/// `SelectionRegistrarScope`) : l'état de la page est conservé quand elle
-/// redevient visible, et son texte se réinscrit.
+/// Une page **recouverte** par une feuille ou une fenêtre se tait aussi : elle
+/// reste mise en page dessous, et un appui long sur le texte de la feuille
+/// choisissait un mot de la page cachée. Le texte n'était pas surligné, les
+/// poignées tombaient à côté, et « Copier » ne rendait rien de ce qu'on lisait
+/// (contrat, 24/12/2026).
+///
+/// Cette enveloppe tient les textes de la page et ne les inscrit à la sélection
+/// que lorsqu'elle est à l'écran et au-dessus. Le registre reste le même objet :
+/// ouvrir une feuille ne reconstruit aucun texte de la page.
 ///
 /// À poser sur le contenu de **chaque route** : `routeSure` et les coquilles
-/// du routeur (`app_router.dart`), `pageGlissee` (`transitions.dart`).
-class SelectionSiVisible extends StatelessWidget {
+/// du routeur (`app_router.dart`), `pageGlissee` (`transitions.dart`), les
+/// feuilles et fenêtres (`app_bottom_sheet.dart`).
+class SelectionSiVisible extends StatefulWidget {
   /// Enveloppe [child], le contenu d'une route.
   const SelectionSiVisible({required this.child, super.key});
 
@@ -27,25 +33,50 @@ class SelectionSiVisible extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final bool visible = TickerMode.valuesOf(context).enabled;
-    final SelectionRegistrar? parent = SelectionContainer.maybeOf(context);
-    return SelectionRegistrarScope(
-      registrar: visible && parent != null ? parent : _RegistreMuet.instance,
-      child: child,
-    );
-  }
+  State<SelectionSiVisible> createState() => _SelectionSiVisibleState();
 }
 
-/// Un registre qui n'inscrit rien.
-class _RegistreMuet implements SelectionRegistrar {
-  const _RegistreMuet();
-
-  static const _RegistreMuet instance = _RegistreMuet();
+class _SelectionSiVisibleState extends State<SelectionSiVisible> {
+  final _RegistreDeRoute _registre = _RegistreDeRoute();
 
   @override
-  void add(Selectable selectable) {}
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bool visible =
+        TickerMode.valuesOf(context).enabled &&
+        (ModalRoute.isCurrentOf(context) ?? true);
+    final SelectionRegistrar? parent = SelectionContainer.maybeOf(context);
+    _registre.parent = visible ? parent : null;
+  }
 
   @override
-  void remove(Selectable selectable) {}
+  Widget build(BuildContext context) =>
+      SelectionRegistrarScope(registrar: _registre, child: widget.child);
+}
+
+/// Les textes d'une page, inscrits auprès de [parent] tant qu'il existe.
+class _RegistreDeRoute implements SelectionRegistrar {
+  final Set<Selectable> _textes = <Selectable>{};
+
+  SelectionRegistrar? _parent;
+
+  /// Où les textes s'inscrivent ; nul quand la page se tait.
+  set parent(SelectionRegistrar? valeur) {
+    if (identical(valeur, _parent)) return;
+    final SelectionRegistrar? ancien = _parent;
+    if (ancien != null) _textes.forEach(ancien.remove);
+    _parent = valeur;
+    if (valeur != null) _textes.forEach(valeur.add);
+  }
+
+  @override
+  void add(Selectable selectable) {
+    _textes.add(selectable);
+    _parent?.add(selectable);
+  }
+
+  @override
+  void remove(Selectable selectable) {
+    if (_textes.remove(selectable)) _parent?.remove(selectable);
+  }
 }

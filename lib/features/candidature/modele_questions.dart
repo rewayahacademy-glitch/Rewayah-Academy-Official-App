@@ -96,7 +96,9 @@ int dureeDeclareeDe(Object? publics) =>
 /// l'academie ; les autres se trouvent par la recherche. Poular, peul et
 /// fulfulde sont une seule langue (`poular`). Malinke et mandinka sont une
 /// seule langue (`man`, « Malinke (mandinka) ») et `mnk` n'est plus propose ;
-/// l'arabe et le portugais sont des langues de cours.
+/// l'arabe et le portugais sont des langues de cours ; l'espagnol ne l'est pas
+/// (pilote, 24/12/2026), et ne parait qu'une fois rendu par le serveur
+/// (20261226350000).
 const List<String> languesDuPublic = <String>[
   'poular',
   'man',
@@ -110,6 +112,7 @@ const List<String> languesDuPublic = <String>[
   'english',
   'ar',
   'pt',
+  'es',
   'autre',
 ];
 

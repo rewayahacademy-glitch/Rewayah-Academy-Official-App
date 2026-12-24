@@ -3,6 +3,7 @@
 // qu'une fois nommee.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +32,7 @@ import '../../support/carte_membre.dart' show FauxEnregistrement;
 import '../../support/contrats.dart';
 import '../../support/documents_attestes.dart';
 import '../../support/harnais.dart';
+import '../../support/hote_selection.dart' show toutCopier;
 
 Future<void> _attendre(WidgetTester tester) async {
   for (int i = 0; i < 6; i++) {
@@ -184,6 +186,93 @@ void main() {
       expect(port.signatures.single.debutImmediat, isNull);
       expect(find.byKey(ClesContratSigne.carte), findsOneWidget);
       expect(find.text(t.contrats.fait), findsOneWidget);
+    });
+
+    testWidgets('copier : le contrat et ses annexes entiers, un avis en haut, '
+        'et rien ne compte comme lu', (WidgetTester tester) async {
+      String? copie;
+      bool refuse = false;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall appel) async {
+          if (appel.method == 'Clipboard.setData') {
+            if (refuse) throw PlatformException(code: 'refus');
+            copie =
+                (appel.arguments as Map<Object?, Object?>)['text']! as String;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      final Map<String, Object?> json = contratALireJson();
+      await _contrat(tester, FauxPortContrats(lu: (LangueCarte _) => json));
+      await _toucher(tester, find.byKey(CopierContrat.cle));
+      for (final PieceLue p in EtatContrat.depuis(json).aLire!.pieces) {
+        expect(copie, contains(p.texte.trim()));
+      }
+      expect(find.text(t.contrats.copie), findsOneWidget);
+      expect(
+        find.textContaining(t.contrats.version(version: '')),
+        findsWidgets,
+      );
+      expect(find.textContaining('Texte ouvert'), findsNothing);
+      refuse = true;
+      await _toucher(tester, find.byKey(CopierContrat.cle));
+      attendreAvisEchec(tester, t.contrats.copieEchec);
+    });
+
+    testWidgets('le texte ouvert se choisit d un bout a l autre', (
+      WidgetTester tester,
+    ) async {
+      await _contrat(
+        tester,
+        FauxPortContrats(lu: (LangueCarte _) => contratALireJson()),
+      );
+      await _toucher(
+        tester,
+        find.byKey(ClesContrat.piece(PieceContrat.contrat)),
+      );
+      final String copie = await toutCopier(tester);
+      expect(copie, startsWith('Ce contrat lie'));
+      // Chaque paragraphe garde sa ligne, une puce celle de son texte.
+      expect(copie, contains('indépendant.\n1. Votre mission\nVous enseignez'));
+      expect(copie, contains('\n• remplir le point de fin de séance.\n2. '));
+      expect(copie, endsWith('prestataire de services.'));
+      expect(find.byKey(CopierContrat.cle), findsNWidgets(2));
+    });
+
+    testWidgets('en arabe, le texte ouvert se choisit d un bout a l autre', (
+      WidgetTester tester,
+    ) async {
+      await _contrat(
+        tester,
+        FauxPortContrats(
+          lu: (LangueCarte l) => contratALireJson(
+            langue: l.name,
+            texte:
+                'اتفق الطرفان على ما يلي.\n\n'
+                '1. عملك\n- تبدأ الحصة في موعدها.\n- تملأ خلاصة الحصة.\n\n'
+                '2. صفتك\nأنت معلّم مستقل.',
+          ),
+        ),
+      );
+      await _toucher(tester, find.text('العربية'));
+      await _toucher(
+        tester,
+        find.byKey(ClesContrat.piece(PieceContrat.contrat)),
+      );
+      // Chaque puce ouvre la ligne de son texte, comme a l'ecran.
+      expect(
+        await toutCopier(tester),
+        'اتفق الطرفان على ما يلي.\n'
+        '1. عملك\n• تبدأ الحصة في موعدها.\n• تملأ خلاصة الحصة.\n'
+        '2. صفتك\nأنت معلّم مستقل.',
+      );
     });
 
     testWidgets('changer de langue redemande de lire', (

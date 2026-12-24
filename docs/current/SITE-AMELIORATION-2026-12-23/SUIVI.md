@@ -1,69 +1,60 @@
 # Le site public : où en est chaque lot
 
-Relevé du 24/12/2026, sur `main` à 82cdb3430. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit (`00-AUDIT.md`)
-et les fiches des lots 1 à 5 sont encore sur les branches ; ici, il n'y a que les fiches des lots en ligne (`06`, `07`).
+Relevé du 24/12/2026, 14 h UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
 
-## D'abord, ce qui est encore faux ou difficile à lire en ligne
+## D'abord, ce qui est encore faux ou pas prouvé
 
-Cinq lots sont écrits et contrôlés, mais aucune famille ne les voit. En attendant, il reste en ligne :
-
-- **Des enseignants qui « se comptent par centaines »** (Cours, et presque les mêmes mots sur Académie) : le lot 1 porte une formule
-  plus juste.
-- **Des mots qui se touchent** dans tout le texte courant, sauf en arabe. C'est la première cause des textes difficiles à lire. Corrigé
-  dans le lot 1.
+- **Tant que la demande #1110 n'est pas fusionnée**, il reste en ligne : « rien n'est facturé » dans les Conditions et l'Annulation, « hors taxes » sous des prix où aucune
+  taxe n'est ajoutée, des mots qui se touchent dans tout le texte courant (sauf en arabe), des enseignants qui « se comptent par centaines », et une barre violette sur les
+  versets et les hadiths des articles, interdite par le directeur.
+- **L'application garde ses anciennes phrases** sous le même numéro de version 2026-12-v1 (session de l'enseignant, #1108) : voir la fiche `11`.
+- **L'image des lettres aux organisations** (`courriel-prospection-*.png`) montre encore des silhouettes : elle part par courriel, elle n'est sur aucune page. Le pilote décide.
+- **Personne d'arabophone n'a relu l'ensemble**, et rien n'a été vu sur un vrai téléphone.
 
 ## Les lots
 
 | Lot | Demande et branche | Ce que la famille y gagne | État |
 | :--- | :--- | :--- | :--- |
-| En classe, et le cours individuel | #1088, `claude/site-classe` | Elle sait qu'elle demande une place en classe ; le cours individuel vient après, avec son prix | **En ligne** depuis le 23/12 (fiche `06`) |
-| La suite, et les cinq livres | #1092, `claude/site-individuel-suite` | Contact nomme la demande d'un cours individuel ; « Autres chemins » dit que Rewayah en propose ; Cours nomme les cinq livres | **En ligne** depuis le 24/12, 6 h 48 UTC, lu en ligne par le pilote (fiche `07`) |
-| Deux phrases fausses | #1099, `claude/site-registre` | L'accueil et Google n'annoncent plus « le paiement d'avance » : on paie mois par mois (H22, 18/12). L'accueil ne laisse plus croire au parent qu'il n'arrive plus à suivre, en anglais et en français | Livré avec cette page |
-| 1. Lire sans effort, ne rien promettre de faux | #1062, `claude/site-lecture` | Des textes lisibles, plus aucune promesse fausse | Écrit, en brouillon. Attend l'ordre du pilote |
-| 2. Les images | #1069, `claude/site-images` | Des images qui disent ce que dit la page, et de vrais écrans de l'application | Écrit, en brouillon. Attend **l'accord du directeur** sur les images |
-| 3. Convaincre | #1073, `claude/site-textes` | Combien de temps, qui enseigne, comment suivre son enfant, ce que coûte une séance | Écrit, en brouillon. Attend l'ordre du pilote |
-| 4. Chaque langue dans sa langue | #1077, `claude/site-dans-sa-langue` | Un arabe et un anglais qui ne sentent plus la traduction | Écrit, en brouillon. Attend l'ordre du pilote |
-| 5. Être trouvé, bien partagé | #1081, `claude/site-trouver` | Elle arrive dans sa langue, plus vite ; un lien partagé montre une image dans sa langue | Écrit, en brouillon. Attend l'ordre du pilote |
-| Pages juridiques | #1078, `claude/site-juridique` | Rien : ce n'est qu'un relevé de défauts | **Ne pas fusionner** (pilote, 23/12). Ces pages attendent #1068, et ne sont pas de mon ressort |
+| En classe, et le cours individuel | #1088 | Elle sait qu'elle demande une place en classe ; le cours individuel vient après, avec son prix | **En ligne** depuis le 23/12 (fiche `06`) |
+| La suite, et les cinq livres | #1092 | Contact nomme la demande d'un cours individuel ; Cours nomme les cinq livres | **En ligne** depuis le 24/12 (fiche `07`) |
+| Deux phrases fausses | #1099 | L'accueil et Google n'annoncent plus « le paiement d'avance » | **En ligne** depuis le 24/12 |
+| Séance reportée | #1104 | Une séance annulée par l'académie est « reportée à une autre date » ; les Conditions nomment le cours individuel | **En ligne** depuis le 24/12 (fiche `08`) |
+| 1 à 5 : lire, convaincre, langues, être trouvé (les images : ligne suivante) | #1110, `claude/site-lots-1-a-5`, qui remplace #1062, #1069, #1073, #1077 et #1081 | Des textes lisibles, des réponses avant de s'inscrire, un arabe et un anglais écrits dans leur langue, des pages deux fois plus légères | **Accepté par le pilote** le 24/12 (« plus rien n'attend son goût »). À relire, puis à fusionner (fiche `09`) |
+| Plus aucun personnage sur le site | Dans #1110 aussi | Elle voit la vraie application partout où une image aide à comprendre, et rien ailleurs | **Ordre du directeur et du pilote**, 24/12. À montrer au directeur, puis à fusionner (fiche `12`) |
+| Pages juridiques, et huit retouches | Dans #1110 aussi ; remplace #1068 et #1078 pour le site | Des Conditions vraies et claires, version 2026-12-v1 du 24/12, écrites dans chaque langue d'après le contrat des familles | **Accepté par le pilote** le 24/12. À relire, puis à fusionner (fiche `11`) |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
-| 7. Présence extérieure | Aucune | Le site est connu ailleurs | Pas commencé, sur ordre seulement. Une liste d'actions, que le pilote décide |
+| 7. Présence extérieure | Fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun. Rien n'est envoyé, le pilote décide |
 
-## Le jour de l'ordre
+## Arbitré par le pilote, le 24/12
 
-- **Les lots 1 à 5 sont empilés** : chaque branche contient la précédente. Ils se fusionnent dans l'ordre. Si le directeur refuse les
-  images, les lots 3, 4 et 5 sont à reprendre sans le lot 2.
-- **Tous sont en conflit avec `main`** depuis #1088 : 9 fichiers pour le lot 1, 14 pour le lot 5. On fusionne `main` dans la branche du
-  lot 1, puis chaque branche dans la suivante. Jamais d'envoi forcé.
-- **Les phrases de #1088 et de #1092 gagnent** partout où un lot touche au même texte : la classe près des prix, la carte du cours
-  individuel, Contact, « Autres chemins », les cinq livres, les trois phrases arabes sur les taxes.
-- **Les deux phrases de #1099 peuvent céder** à celles des lots 1 à 5, justes elles aussi. Garder leurs deux tests.
-- **Les images de partage du lot 5 reprennent le titre de l'accueil** : les refaire avec `site-public/partage.py`.
-- **Les tests se passent tous ensemble**, avec la vraie base puis sans, comme à la mise en ligne : depuis `site-public/`,
-  `python3 -m unittest discover -s tests -p 'test_*.py'`.
+Les textes des lots 1 à 5 ; les phrases des Conditions (#1068). Les dessins du lot 2 avaient été acceptés aussi ; le directeur les a refusés le même jour (fiche `12`).
 
-## Ce que le directeur doit trancher (le pilote lui pose les questions)
+## Réglé par le contrat des familles, version 2026-12-24
 
-| Question | Ce qu'elle retient |
+Les 14 jours partent du premier paiement (article 7) ; aucune taxe n'est ajoutée aujourd'hui (article 5) ; une séance annulée est reportée, jamais rendue après les 14 jours
+(article 10). Le site le dit dans les cinq langues, et un contrôle refuse l'ancienne formule.
+
+## Ce qui reste à décider
+
+| Question | Ce que le site fait en attendant |
 | :--- | :--- |
-| Les images et les dessins du lot 2, et l'encre des silhouettes | Les lots 2 à 5 |
-| « Hors taxes », ou « le prix affiché est le prix que vous payez » ? Le site et l'application ne disent pas la même chose (fiche `07`) | Une phrase sous chaque prix |
-| Un bouton WhatsApp près des prix ? Il craint les messages indésirables (M-36) | Rien : WhatsApp reste sur Contact seulement |
-| Les 14 jours pour changer d'avis : à partir du premier paiement, ou de chacun ? | Les pages juridiques |
-| Les phrases des Conditions sur le premier mois payé avec la demande | #1068 |
-| Un détail de son article « Apprendre seul » (« an'amti ») : fiche du lot 4 | Rien : l'article reste mot pour mot |
+| Un bouton WhatsApp près des prix ? Le directeur craint les messages indésirables (M-36) | WhatsApp reste sur Contact seulement |
+| Un détail de l'article du directeur « Apprendre seul » (« an'amti ») : fiche du lot 4 | L'article reste mot pour mot |
 
-## À reprendre plus tard, hors lot
+## À reprendre plus tard
 
-- **Les adresses e-mail se coupent au milieu sur les petits téléphones** (« .co / m »). Vu par le pilote le 24/12, sur Contact en arabe, à
-  360 de large. Mesuré ensuite : dans les cinq langues, sur Contact, Aide, Recrutement et « Comment ça marche », et encore un peu à 412.
-  Les lots 1 à 5 le corrigent sur Contact et Recrutement à partir de 360 ; il reste Aide (360) et « Comment ça marche » (360 et 375).
-  Cause : `styles/site.css` permet de couper un mot trop long n'importe où. Piste : permettre la coupure juste après l'arobase.
-- **À 320 de large, la page déborde** de 5 points en anglais et de 11 en portugais. Les lots 1 à 5 le corrigent.
-- **`tests/test_langues.py` lancé seul échoue**, sur `main` aussi. Dans la suite entière, il passe : la mise en ligne n'est pas touchée.
+- **Le jour où la taxe s'allume** (réglage `paiement.taxe_stripe_active`) : la phrase sous les prix (`phrase_monnaie`), les Conditions, partie 4, et le contrat changent ensemble.
+- **Les visites des parents** : une clé de plus dans la fonction publique des tarifs permettrait au site de lire le réglage au lieu de le recopier. Le site doit accepter cette clé
+  **avant** que la base la donne : une clé inconnue lui fait garder les prix du dépôt.
 - **Le jour où l'application permet de demander un cours individuel à l'inscription** : passer `demande_individuel` à `inscription` dans
   `content/direction.json`, et changer dans le même lot la phrase près des boutons.
-- **Le jour où la direction ouvre plusieurs mois** (réglage « Mois payables en une fois ») : la page Tarifs affiche les remises
-  d'elle-même, et les tests passent (essayé le 24/12 avec une base simulée). « Vous payez mois par mois », sur l'accueil, reste vrai ; la
-  phrase de Tarifs que Google affiche peut de nouveau nommer le paiement d'avance.
-- **Le jour où les cinq livres existent en anglais** : corriger la phrase sur leur langue dans les cinq fichiers et dans
-  `tests/test_livres_de_classe.py`.
+- **Le jour où la direction ouvre plusieurs mois** (réglage « Mois payables en une fois ») : la page Tarifs affiche les remises d'elle-même, et les tests passent
+  (essayé le 24/12 avec une base simulée).
+- **Le jour où les cinq livres existent en anglais** : corriger la phrase sur leur langue dans les cinq fichiers et dans `tests/test_livres_de_classe.py`.
+
+## Pour le prochain agent
+
+- Les tests se passent tous ensemble, avec la vraie base puis sans, comme à la mise en ligne : depuis `site-public/`,
+  `python3 -m unittest discover -s tests -p 'test_*.py'`.
+- Une image de partage par langue porte le titre de l'accueil et la salle de classe : si l'un ou l'autre change, `python3 site-public/partage.py`.
+- **Aucun personnage ni objet dessiné sur le site** (décision M-37). Une image = un vrai écran de l'application (`cadres.py`, `captures-application/LIRE.md`).

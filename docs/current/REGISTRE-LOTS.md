@@ -14,6 +14,13 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
+- **LE CONTRAT DE LA FAMILLE, VERSION 2026-12-24** (directeur, 24/12/2026 : « tu promets de rembourser un cours manqué du
+  côté de l'académie alors que normalement on le reprogramme » ; « la séance reste due, pas d'argent rendu ») : À LIVRER,
+  branche `claude/contrat-famille-report`, **trois migrations** `20261226370100` à `370300`. Une séance annulée reste due et
+  se reporte ; passé les 14 jours, son prix n'est pas rendu. Le cours individuel y figure, avec les réglages `individuel.*`.
+  La version du 23/12, qui portait la phrase fausse, est en vigueur depuis le 24/12 à 10 h 29 : installer ne la remplace pas,
+  c'est la direction qui signe la nouvelle (Configuration, Contrats). Le contrat de l'enseignant ne bouge pas. **Reste** : le
+  site dit encore « remplacée » (`site-public/content/pages.json`, `tarifs.json` et traductions) ; le copier du contrat.
 - **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : À LIVRER, branche
   `claude/enseignant-effectif-eleve`, **une migration** : `20261226340000_enseignant_effectif_eleve.sql`. Quand un
   remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de
@@ -125,7 +132,8 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 - **SITE PUBLIC** (directeur, 23/12/2026 : « Il doit regarder tous les domaines du site : SEO, performance, backlinks, rapidité,
   conformité avec l'application, tout ») : **LIVRÉ** : « en classe » et le cours individuel (#1088, 23/12) ; Contact, « Autres
   chemins », le titre lu par Google et les cinq livres de classe (#1092, 24/12) ; le paiement d'avance et l'accueil anglais
-  corrigés (#1099, avec cette ligne). **À LIVRER, sur l'ordre du pilote seulement**, cinq lots écrits et empilés, dans cet
+  corrigés (#1099, 24/12). **À LIVRER** : la séance annulée « reportée à une autre date » et le cours individuel dans les
+  Conditions (`claude/site-seance-reportee`, en brouillon). **À LIVRER, sur l'ordre du pilote seulement**, cinq lots écrits et empilés, dans cet
   ordre : #1062 `claude/site-lecture`, #1069 `claude/site-images` (attend l'accord du directeur sur les images), #1073
   `claude/site-textes`, #1077 `claude/site-dans-sa-langue`, #1081 `claude/site-trouver`. Tous en conflit avec `main` depuis
   #1088. **Ne pas fusionner** : #1078 `claude/site-juridique`, un simple relevé de défauts.
@@ -1687,3 +1695,4 @@ date	branche	PR	statut	commits hors main
 | 23/12 | CLASSE-DITE-CLAIREMENT (demande d'une famille qui croyait à un cours individuel ; directeur, 23/12/2026 ; constat PR 1084 ; branche `claude/classe-dite-clairement` ; aucune migration ; captures `docs/current/captures/E2E/CLASSE-DITE-CLAIREMENT/`) : le courriel « Vos classes sont prêtes » (cinq langues, à remettre en ligne avec `courriels-envoi`) et quatre phrases disent « en classe, avec d'autres élèves » (premier écran, votre chemin, fin de l'inscription, pourquoi payer) ; la carte d'un créneau et « Vérifiez avant d'envoyer » écrivent le nombre d'élèves au plus, lu dans le réglage ; une classe déjà ouverte n'écrit pas de nombre, sa taille peut différer du réglage | **En PR brouillon ; non prouvé par le directeur en production** |
 | 23/12 | AUTRE-CRENEAU, LA FAMILLE PEUT RÉPONDRE (défaut trouvé par le constat PR 1084 ; feu vert du pilote le 23/12 ; branche `claude/repondre-autre-creneau` ; migration `20261226270000_autre_creneau_reponse_lisible.sql`, md5 `0698a428a78f34180d7a7e8df6725051`, 0 DELETE, 0 DROP, 0 TRUNCATE, non installée ; captures `docs/current/captures/E2E/AUTRE-CRENEAU/`) : le message « Répondez dans l'application » ne menait à aucun écran de réponse ; la famille accepte ou refuse dans le suivi de sa demande et dans la liste, l'accueil dit qu'une réponse est attendue et avant quand ; l'enfant ne répond pas ; la réponse reste écrite sur la demande : qui, quand, quel créneau (avec la migration ; sans elle, un avis seulement) | **En PR brouillon ; non prouvé par le directeur en production** |
 | 24/12 | PAGE-DES-PRIX (directeur, 23 et 24/12/2026 : « Cette page, elle doit être accessible aux familles » ; page `docs/current/PAGE-DES-PRIX-2026-12-24.md` ; branche `claude/page-des-prix-2412` ; migration `20261226310000_repartition_part_par_public.sql`, md5 `a972c0fa05c645ed5d40ccbea2c7f115`, 0 DELETE, 0 DROP, 0 TRUNCATE ; captures `docs/current/captures/E2E/PAGE-DES-PRIX/`) : lien au Foyer sur téléphone et dans le Compte ; chaque dépense nommée, sans montant ; part de l'enseignant 45 % enfant, 47 % adulte ; phrase « pas encore rentable » | **PR brouillon ; migration non installée ; non prouvé par le directeur en production** |
+| 24/12 | CONTRAT-DOUZE-MOIS (directeur, 23/12 : « Oui, ajoute la clause avec douze mois » ; branche `claude/contrat-douze-mois`, PR brouillon, migration `20261226370400_contrat_douze_mois.sql` à installer) : le contrat de l'enseignant dit 12 mois au lieu de 6 pour les cours payants proposés aux familles connues par l'académie. Seul le réglage change ; il se lit à l'ouverture et se fige à la signature. |

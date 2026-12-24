@@ -1,0 +1,125 @@
+// Captures pour le site public : l'arrivée avec Praxis, le chemin, le choix
+// d'horaire et la demande envoyée. Données de démonstration.
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/appairage/service_appairage.dart';
+import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';
+import 'package:rewayah_academy/core/auth/service_auth.dart' show serviceAuthProvider;
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/offres/offre_horaire.dart';
+import 'package:rewayah_academy/core/offres/port_vitrine.dart';
+import 'package:rewayah_academy/core/offres/vitrine.dart';
+import 'package:rewayah_academy/core/photos/photo_personne.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart' show sourceSessionProvider;
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/widgets/champ_heure.dart';
+import 'package:rewayah_academy/features/demo/vitrine_demo.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/memoire_appareil.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/onboarding_donnees.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/questionnaire_inscription.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/questionnaire_page.dart';
+import 'package:rewayah_academy/features/parcours_offres/choisir_classe_page.dart';
+import 'package:rewayah_academy/features/parcours_offres/libelles_vitrine.dart';
+import '../support/harnais.dart';
+import 'outil_capture.dart';
+
+/// La vitrine de démonstration de l'application, au prénom et à la langue de la capture.
+class _VitrineSite extends VitrineDemo {
+  _VitrineSite(this.prenom, this.langue);
+  final String prenom;
+  final String langue;
+  @override
+  Future<PageVitrine> lire({required String eleveId, String? fuseau, VoeuVitrine? voeu, String? curseur}) async {
+    final PageVitrine p = await super.lire(eleveId: eleveId, fuseau: fuseau, voeu: voeu, curseur: curseur);
+    return PageVitrine(
+      sujet: SujetVitrine(prenom: prenom, typePublic: p.sujet.typePublic, fuseau: p.sujet.fuseau, modeVoeu: p.sujet.modeVoeu, voeu: p.sujet.voeu, prerequis: p.sujet.prerequis),
+      suite: p.suite, curseurSuivant: p.curseurSuivant,
+      cartes: <CarteVitrine>[for (final CarteVitrine c in p.cartes) CarteVitrine(jeton: c.jeton, sorte: c.sorte, etat: c.etat, langue: langue, cote: c.cote, nbEnseignants: 3, ouvrePlusVite: c.ouvrePlusVite, creneaux: c.creneaux)]);
+  }
+}
+
+const EdgeInsets _zone = EdgeInsets.only(top: 47, bottom: 34);
+
+void main() {
+  group('Capture : site, inscription', skip: sautSansCapture, () {
+    final AppLocale langue = AppLocale.values.byName(Platform.environment['SITE_LANGUE'] ?? 'fr');
+    final String l = langue.languageCode;
+    final bool ar = l == 'ar';
+    final String prenom = ar ? 'آدم' : 'Adam';
+    final String fuseau = ar ? 'Asia/Riyadh' : l == 'en' ? 'Europe/London' : 'Europe/Paris';
+    final String cours = ar ? 'arabe' : l == 'en' ? 'anglais' : 'francais';
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+
+    for (final (String nom, String code, bool repondu) in <(String, String, bool)>[
+      ('arrivee', 'accueil', false), ('pour_qui', 'pourQui', false), ('chemin', 'chemin', true),
+    ]) {
+      testWidgets('${nom}_$l', (WidgetTester tester) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        final QuestionnaireInscription famille = QuestionnaireInscription(
+          commence: true, apprendre: true, pourQui: PourQui.unEnfant,
+          apprenants: <ApprenantQuestionnaire>[ApprenantQuestionnaire(prenom: prenom, age: 9, genre: Genre.homme, niveau: NiveauDeclare.debutLettres, objectif: ObjectifOnboarding.priere)],
+          langue: cours, fuseau: fuseau, langueSecours: 'anglais', source: SourceConnaissance.mosquee);
+        effacerMemoireAppareil(clefQuestionnaire);
+        ecrireMemoireAppareil(clefQuestionnaire, (repondu ? famille : const QuestionnaireInscription(commence: true, apprendre: true)).versTexte());
+        addTearDown(() => effacerMemoireAppareil(clefQuestionnaire));
+        fixerVueCapture(tester, const Size(390, 844), 3, zoneSure: _zone);
+        await tester.pumpWidget(RepaintBoundary(key: cadreCapture, child: hoteRoutant(
+          depart: '${Routes.commencer}?etape=$code',
+          direction: ar ? TextDirection.rtl : TextDirection.ltr,
+          surcharges: <Override>[sourceSessionProvider.overrideWithValue(FausseSourceSession()), serviceAuthProvider.overrideWithValue(FauxServiceAuth())],
+          routes: <RouteBase>[GoRoute(path: Routes.commencer, builder: (BuildContext _, GoRouterState etat) => QuestionnairePage(code: etat.uri.queryParameters['etape']))],
+        )));
+        await tester.pumpAndSettle();
+        debugPrint('PNG ${await capturer(tester, 'inscription_${nom}_$l')}');
+      });
+    }
+
+    testWidgets('horaire_$l', (WidgetTester tester) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      fixerVueCapture(tester, const Size(390, 844), 3, zoneSure: _zone);
+      final List<EleveDuFoyer> eleves = <EleveDuFoyer>[EleveDuFoyer(id: 'e1', prenom: prenom, identifiantImmuable: 'RA-26-4817', mode: InterfaceMode.standard, camera: CameraPolicy.allowed, cleAvatar: 'photo-1')];
+      await tester.pumpWidget(hoteCapture(
+        Directionality(textDirection: ar ? TextDirection.rtl : TextDirection.ltr, child: ChoisirClassePage(
+          eleveId: 'e1', fuseau: fuseau, prenom: prenom, langue: cours, tranche: libelleTranche('enfant_6_9'), onQuitter: () {})),
+        surcharges: <Override>[
+          portVitrineProvider.overrideWithValue(_VitrineSite(prenom, cours)),
+          horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+          suivisAttenteProvider.overrideWith((Ref _) => Stream<List<SuiviAttente>>.value(const <SuiviAttente>[])),
+          elevesDuFoyerProvider.overrideWith((Ref _) async => eleves),
+          photoPersonneProvider.overrideWith((Ref _, String _) async => null),
+        ]));
+      await tester.pumpAndSettle();
+      Future<void> toucher(Finder f) async { await tester.ensureVisible(f); await tester.pumpAndSettle(); await tester.tap(f); await tester.pumpAndSettle(); }
+      await toucher(find.byKey(const ValueKey<String>('vitrine-jour-1')));
+      await toucher(find.byKey(const ValueKey<String>('vitrine-jour-3')));
+      await toucher(find.byKey(const ValueKey<String>('vitrine-jour-6')));
+      debugPrint('PNG ${await capturer(tester, 'inscription_jours_$l')}');
+      await toucher(find.text(t.commun.continuer));
+      await tester.enterText(find.descendant(of: find.byKey(ChampHeure.champKey), matching: find.byType(TextField)), '18');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.vitrine.chercher));
+      await tester.pump();
+      await tester.pump(AppMouvement.vitrineEtape * 2);
+      await tester.pump(AppMouvement.vitrineRechercheMin);
+      await tester.pump();
+      await tester.pumpAndSettle();
+      debugPrint('PNG ${await capturer(tester, 'inscription_places_$l')}');
+      await toucher(find.byKey(const ValueKey<String>('carte-demo-a')));
+      debugPrint('PNG ${await capturer(tester, 'inscription_choisie_$l')}');
+      await toucher(find.text(t.vitrine.choisir));
+      debugPrint('PNG ${await capturer(tester, 'inscription_verifier_$l')}');
+      await toucher(find.text(t.vitrine.envoyer));
+      debugPrint('PNG ${await capturer(tester, 'inscription_envoyee_$l')}');
+    });
+  });
+}
