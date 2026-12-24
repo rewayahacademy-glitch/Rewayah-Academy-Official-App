@@ -6,6 +6,8 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/age_eleve.dart';
+import '../../core/accessibilite/texte_sans_coupure.dart'
+    show largeurMotLePlusLong;
 import '../../core/coran/service_coran.dart';
 import '../../core/coran/vue_lecteur.dart' show SectionSourate;
 import '../../core/domain/enums.dart' show InterfaceMode;
@@ -553,10 +555,6 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
           _planifierEnregistrement();
         }
 
-        final Widget reglage = _ReglageTaille(
-          zoom: etat.zoomLocal,
-          onZoom: zoomer,
-        );
         final Widget commandes = _Commandes(
           key: MushafPage.commandesKey,
           compact: compact,
@@ -581,8 +579,9 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
                     vue: vue,
                     mode: mode,
                     deuxPages: deuxOffertes,
-                    reglage: madina15 && mode != ModeRenduCoran.mushaf
-                        ? reglage
+                    zoom: etat.zoomLocal,
+                    onZoom: madina15 && mode != ModeRenduCoran.mushaf
+                        ? zoomer
                         : null,
                     onMenu: madina15 ? ouvrirNavigation : null,
                     onReprise: retrouverReprise,
@@ -917,7 +916,8 @@ class _Entete extends ConsumerWidget {
     required this.vue,
     required this.mode,
     required this.deuxPages,
-    this.reglage,
+    this.zoom = 1,
+    this.onZoom,
     this.onMenu,
     this.onReprise,
     this.marquee = false,
@@ -941,9 +941,12 @@ class _Entete extends ConsumerWidget {
   final PageMushafVM? vue;
   final ModeRenduCoran mode;
 
+  /// Le grossissement courant, ecrit entre les deux boutons de taille.
+  final double zoom;
+
   /// Le reglage de taille, dans l'en-tete quand la zone de lecture prend tout
-  /// le bas de l'ecran ; `null` sinon.
-  final Widget? reglage;
+  /// le bas de l'ecran ; `null` : pas de reglage.
+  final void Function(double delta)? onZoom;
 
   /// Le menu du lecteur (aller a, a propos) ; `null` sans mise en page de
   /// Medine, ou les commandes du bas le portent.
@@ -984,38 +987,72 @@ class _Entete extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        if (reglage == null &&
+        if (onZoom == null &&
             onMenu == null &&
             onReprise == null &&
             onMarquePage == null)
           _ChoixMode(mode: mode, deuxPages: deuxPages)
         else
-          Row(
-            children: <Widget>[
-              Flexible(
-                child: _ChoixMode(mode: mode, deuxPages: deuxPages),
-              ),
-              const Spacer(),
-              if (onReprise != null)
-                BoutonIcone(
-                  key: MushafPage.signetRepriseKey,
-                  icone: AppIcons.historique,
-                  libelle: t.salle.coranEleve.retrouverReprise,
-                  onPress: onReprise!,
-                ),
-              if (onMarquePage != null)
-                _BoutonMarquePage(marquee: marquee, onPress: onMarquePage!),
-              ?reglage,
-              if (onMenu != null) ...<Widget>[
-                const SizedBox(width: AppSpacing.sm),
-                BoutonIcone(
-                  key: MushafPage.menuKey,
-                  icone: AppIcons.menu,
-                  libelle: t.tc.coran.navigation.ouvrir,
-                  onPress: onMenu!,
-                ),
-              ],
-            ],
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints contraintes) =>
+                _rangee(context, contraintes.maxWidth),
+          ),
+      ],
+    );
+  }
+
+  /// Le choix du rendu, puis les boutons, dans [largeur].
+  ///
+  /// Le choix passe d'abord : il recoit la place de ses sections, chacune sur
+  /// une ligne. Le reglage de taille ne garde ses mots que s'il la leur laisse ;
+  /// sinon il prend la forme de l'en-tete serre, deux icones autour de la valeur
+  /// (a 768, les mots ne laissaient que 78 points au choix : « Lecture agrandie »
+  /// s'y brisait sur six lignes).
+  Widget _rangee(BuildContext context, double largeur) {
+    final double sections = SelecteurSection.largeurEnLigne(
+      context,
+      _ChoixMode.sections(deuxPages: deuxPages),
+    );
+    // Trois disques (la reprise, le marque-page, le menu) et les ecarts de la
+    // rangee. Le signet de la reprise parait et s'efface : sa place compte
+    // toujours, pour que le reglage ne change pas de forme quand il passe.
+    final double boutons =
+        3 * AppMetriques.of(context).cibleTactile + 4 * AppSpacing.sm;
+    return Row(
+      spacing: AppSpacing.sm,
+      children: <Widget>[
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: sections),
+              child: _ChoixMode(mode: mode, deuxPages: deuxPages),
+            ),
+          ),
+        ),
+        if (onReprise != null)
+          BoutonIcone(
+            key: MushafPage.signetRepriseKey,
+            icone: AppIcons.historique,
+            libelle: t.salle.coranEleve.retrouverReprise,
+            onPress: onReprise!,
+          ),
+        if (onMarquePage != null)
+          _BoutonMarquePage(marquee: marquee, onPress: onMarquePage!),
+        if (onZoom != null)
+          _ReglageTaille(
+            zoom: zoom,
+            onZoom: onZoom!,
+            enMots:
+                sections + boutons + _ReglageTaille.largeurEnMots(context) <=
+                largeur,
+          ),
+        if (onMenu != null)
+          BoutonIcone(
+            key: MushafPage.menuKey,
+            icone: AppIcons.menu,
+            libelle: t.tc.coran.navigation.ouvrir,
+            onPress: onMenu!,
           ),
       ],
     );
@@ -1283,6 +1320,25 @@ class _ChoixMode extends ConsumerWidget {
 
   final ModeRenduCoran mode;
 
+  /// Les choix offerts, dans l'ordre.
+  static List<Segment<ChoixAffichageMushaf>> sections({
+    required bool deuxPages,
+  }) => <Segment<ChoixAffichageMushaf>>[
+    Segment<ChoixAffichageMushaf>(
+      valeur: ChoixAffichageMushaf.unePage,
+      libelle: t.tc.coran.modes.unePage,
+    ),
+    if (deuxPages)
+      Segment<ChoixAffichageMushaf>(
+        valeur: ChoixAffichageMushaf.deuxPages,
+        libelle: t.tc.coran.modes.deuxPages,
+      ),
+    Segment<ChoixAffichageMushaf>(
+      valeur: ChoixAffichageMushaf.lectureAgrandie,
+      libelle: t.tc.coran.modes.verset,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Les rendus offerts : un controle segmente (ou un menu quand les libelles
@@ -1301,21 +1357,7 @@ class _ChoixMode extends ConsumerWidget {
       key: MushafPage.choixModeKey,
       libelle: t.tc.coran.modes.choisir,
       valeur: valeur,
-      sections: <Segment<ChoixAffichageMushaf>>[
-        Segment<ChoixAffichageMushaf>(
-          valeur: ChoixAffichageMushaf.unePage,
-          libelle: t.tc.coran.modes.unePage,
-        ),
-        if (deuxPages)
-          Segment<ChoixAffichageMushaf>(
-            valeur: ChoixAffichageMushaf.deuxPages,
-            libelle: t.tc.coran.modes.deuxPages,
-          ),
-        Segment<ChoixAffichageMushaf>(
-          valeur: ChoixAffichageMushaf.lectureAgrandie,
-          libelle: t.tc.coran.modes.verset,
-        ),
-      ],
+      sections: sections(deuxPages: deuxPages),
       onChange: (ChoixAffichageMushaf choix) {
         final ControleurLectureCoran lecture = ref.read(
           lectureCoranProvider.notifier,
@@ -1617,15 +1659,82 @@ class _Commandes extends StatelessWidget {
 /// Un seul composant pour ses deux places : sous les versets a texte de base,
 /// dans le panneau « Mode de lecture » a texte agrandi.
 class _ReglageTaille extends StatelessWidget {
-  const _ReglageTaille({required this.zoom, required this.onZoom});
+  const _ReglageTaille({
+    required this.zoom,
+    required this.onZoom,
+    this.enMots = true,
+  });
 
   final double zoom;
   final void Function(double delta) onZoom;
+
+  /// Vrai : « Réduire le texte », « Agrandir le texte ». Faux : les deux icones
+  /// de l'en-tete serre, quand les mots prendraient la place du choix du rendu.
+  final bool enMots;
+
+  static const double _pas = 0.2;
+
+  /// Isolee : sans lettre, « 100 % » se lisait « % 100 » en arabe.
+  static String _valeur(double zoom) =>
+      isolerSens(t.tc.coran.zoom.valeur(pourcent: (zoom * 100).round()));
+
+  /// La largeur du reglage en toutes lettres, au texte de l'usager. La valeur
+  /// compte pour la plus longue : grossir le texte ne change pas la forme du
+  /// reglage.
+  static double largeurEnMots(BuildContext context) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    final TextScaler echelle = MediaQuery.textScalerOf(context);
+    // Sans espace secable, la mesure du plus long mot est celle de la ligne.
+    double ligne(String texte, TextStyle? style) => largeurMotLePlusLong(
+      context,
+      texte.replaceAll(' ', '\u00A0'),
+      style,
+      echelle,
+    );
+    final TextStyle action = AppTypography.graisse(
+      textes.labelLarge ?? const TextStyle(),
+      FontWeight.w600,
+    );
+    return ligne(t.eleve.coran.reduire, action) +
+        ligne(_valeur(PositionLecture.zoomMax), textes.labelMedium) +
+        ligne(t.eleve.coran.agrandir, action) +
+        // Les marges des deux boutons, et les deux ecarts du `Wrap`.
+        4 * AppSpacing.xl +
+        2 * AppSpacing.sm;
+  }
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
+    final Widget valeur = Text(
+      _valeur(zoom),
+      style: palette.inkMuted.applyTo(
+        AppTypography.tabulaire(textes.labelMedium ?? const TextStyle()),
+      ),
+    );
+
+    if (!enMots) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.xs,
+        children: <Widget>[
+          BoutonIcone(
+            key: MushafPage.reduireKey,
+            icone: AppIcons.zoomMoins,
+            libelle: t.eleve.coran.reduire,
+            onPress: () => onZoom(-_pas),
+          ),
+          valeur,
+          BoutonIcone(
+            key: MushafPage.agrandirKey,
+            icone: AppIcons.zoomPlus,
+            libelle: t.eleve.coran.agrandir,
+            onPress: () => onZoom(_pas),
+          ),
+        ],
+      );
+    }
 
     // `Wrap` et non `Row` : les trois libelles de la commande de taille ne
     // tiennent pas sur une ligne de 320 points, et un `Row` y deborderait au
@@ -1642,20 +1751,14 @@ class _ReglageTaille extends StatelessWidget {
           libelle: t.eleve.coran.reduire,
           niveau: NiveauAction.tertiaire,
           pleineLargeur: false,
-          onPress: () => onZoom(-0.2),
+          onPress: () => onZoom(-_pas),
         ),
-        // Isolee : sans lettre, « 100 % » se lisait « % 100 » en arabe.
-        Text(
-          isolerSens(t.tc.coran.zoom.valeur(pourcent: (zoom * 100).round())),
-          style: palette.inkMuted.applyTo(
-            AppTypography.tabulaire(textes.labelMedium ?? const TextStyle()),
-          ),
-        ),
+        valeur,
         ActionPrincipale(
           libelle: t.eleve.coran.agrandir,
           niveau: NiveauAction.tertiaire,
           pleineLargeur: false,
-          onPress: () => onZoom(0.2),
+          onPress: () => onZoom(_pas),
         ),
       ],
     );
