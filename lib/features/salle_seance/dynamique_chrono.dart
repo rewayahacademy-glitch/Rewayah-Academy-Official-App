@@ -993,7 +993,16 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
               ),
             ),
       child: ligneGardee == null
-          ? barre
+          // Des la tablette, l'ile garde la largeur de ce qu'elle dit, comme
+          // devant sa ligne d'etat : sans elle, elle recevait la largeur de
+          // toute sa zone et couvrait le haut de la page pour « Reste 37:58 ».
+          ? enPlace || !AppGabarit.de(context).estLarge
+                ? barre
+                : Align(
+                    alignment: AlignmentDirectional.topStart,
+                    heightFactor: 1,
+                    child: barre,
+                  )
           : ligneSousFin
           ? SizedBox(
               height: hauteurRangee,
