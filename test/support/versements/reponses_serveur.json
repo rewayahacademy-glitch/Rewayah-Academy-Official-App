@@ -1,0 +1,1126 @@
+{
+ "a valider": [
+  {
+   "actions": [
+    "approuver"
+   ],
+   "blocages": {},
+   "date": "2026-12-24T16:41:31.941974+00:00",
+   "dateDecision": null,
+   "decideur": null,
+   "demandeur": "Karima Essai",
+   "etat": "en_attente",
+   "id": "00c36bb2-bb91-40ee-a656-57fd972f1535",
+   "montant": {
+    "devise": "USD",
+    "mineur": 12000
+   },
+   "motif": null,
+   "nature": "versement",
+   "objet": "Fatou Essai (VO-B1)",
+   "objetId": "5e100000-0000-4000-8000-0000000000b1",
+   "raison": "validation_requise",
+   "reference": "Rewayah paie 2026-10 (verto)",
+   "versement": {
+    "annuleLe": null,
+    "annulePar": null,
+    "commenceLe": null,
+    "commencePar": null,
+    "commenceParMoi": false,
+    "compte": {
+     "lienTitulaire": null,
+     "numeroMasque": "••••1234",
+     "pays": "SN",
+     "titulaire": "Fatou Essai"
+    },
+    "decideLe": null,
+    "decidePar": null,
+    "enCours": true,
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+    "etat": "a_valider",
+    "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+    "id": "b8a8486b-ef01-437e-98ae-714f2463495b",
+    "matricule": "VO-B1",
+    "mois": "2026-10-01",
+    "montant": {
+     "devise": "USD",
+     "mineur": 12000
+    },
+    "motifAnnulation": null,
+    "motifAutreVoie": "À sa demande",
+    "motifRefus": null,
+    "motifRetour": null,
+    "nom": "Fatou Essai",
+    "noteLe": null,
+    "notePar": null,
+    "precedent": null,
+    "prepareLe": "2026-12-24T16:41:31.94286+00:00",
+    "preparePar": "Karima Essai",
+    "reference": null,
+    "retourLe": null,
+    "retourPar": null,
+    "validationId": "00c36bb2-bb91-40ee-a656-57fd972f1535",
+    "verseLe": null,
+    "voie": "verto"
+   }
+  }
+ ],
+ "annule": {
+  "annuleLe": "2026-12-24T16:41:32.100871+00:00",
+  "annulePar": "Karima Essai",
+  "commenceLe": null,
+  "commencePar": null,
+  "commenceParMoi": false,
+  "compte": {
+   "lienTitulaire": null,
+   "numeroMasque": "••••0001",
+   "pays": "SN",
+   "titulaire": null
+  },
+  "decideLe": null,
+  "decidePar": null,
+  "enCours": false,
+  "enseignantId": "5e100000-0000-4000-8000-0000000000b6",
+  "etat": "annule",
+  "fichierWiseLe": null,
+  "id": "40a601d2-4d38-4770-850b-d8d65d399af4",
+  "matricule": "VO-B6",
+  "mois": "2026-10-01",
+  "montant": {
+   "devise": "USD",
+   "mineur": 15000
+  },
+  "motifAnnulation": "Doublon",
+  "motifAutreVoie": null,
+  "motifRefus": null,
+  "motifRetour": null,
+  "nom": "Rokia Essai",
+  "noteLe": null,
+  "notePar": null,
+  "precedent": null,
+  "prepareLe": "2026-12-24T16:41:32.097531+00:00",
+  "preparePar": "Karima Essai",
+  "reference": null,
+  "retourLe": null,
+  "retourPar": null,
+  "validationId": "fe622f22-da74-4c09-92fb-c06573be3484",
+  "verseLe": null,
+  "voie": "stripe"
+ },
+ "commence": {
+  "compte": {
+   "adresse": "Plateau",
+   "codePostal": null,
+   "courriel": "vo-b1@test.invalid",
+   "iban": null,
+   "libelle": "Rewayah paie 2026-10",
+   "numeroCompte": "0000911234",
+   "pays": "SN",
+   "quatreDerniers": null,
+   "referenceCompte": null,
+   "region": null,
+   "swift": "ABCDSNDA",
+   "titulaire": "Fatou Essai",
+   "ville": "Dakar"
+  },
+  "ordre": {
+   "annuleLe": null,
+   "annulePar": null,
+   "commenceLe": "2026-12-24T16:41:31.986248+00:00",
+   "commencePar": "Karima Essai",
+   "commenceParMoi": true,
+   "compte": {
+    "lienTitulaire": null,
+    "numeroMasque": "••••1234",
+    "pays": "SN",
+    "titulaire": "Fatou Essai"
+   },
+   "decideLe": "2026-12-24T16:41:31.954958+00:00",
+   "decidePar": "Aicha Essai",
+   "enCours": true,
+   "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+   "etat": "a_confirmer",
+   "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+   "id": "b8a8486b-ef01-437e-98ae-714f2463495b",
+   "matricule": "VO-B1",
+   "mois": "2026-10-01",
+   "montant": {
+    "devise": "USD",
+    "mineur": 12000
+   },
+   "motifAnnulation": null,
+   "motifAutreVoie": "À sa demande",
+   "motifRefus": null,
+   "motifRetour": null,
+   "nom": "Fatou Essai",
+   "noteLe": null,
+   "notePar": null,
+   "precedent": null,
+   "prepareLe": "2026-12-24T16:41:31.94286+00:00",
+   "preparePar": "Karima Essai",
+   "reference": null,
+   "retourLe": null,
+   "retourPar": null,
+   "validationId": "00c36bb2-bb91-40ee-a656-57fd972f1535",
+   "verseLe": null,
+   "voie": "verto"
+  }
+ },
+ "export": {
+  "colonnes": [
+   "name",
+   "recipientEmail",
+   "paymentReference",
+   "referenceNumber",
+   "receiverType",
+   "amountCurrency",
+   "amount",
+   "sourceCurrency",
+   "targetCurrency",
+   "type",
+   "accountNumber",
+   "BIC",
+   "addressCountryCode",
+   "addressCity",
+   "addressFirstLine",
+   "addressState",
+   "addressPostCode"
+  ],
+  "devise": "USD",
+  "exportId": "d12302bd-0a69-4b8d-b7ae-9b01121d0de5",
+  "lignes": [
+   [
+    "Leila Essai",
+    "vo-b7@test.invalid",
+    "Rewayah paie 2026-10",
+    "VO-B7",
+    "PERSON",
+    "target",
+    "70.00",
+    "USD",
+    "USD",
+    "SwiftCode",
+    "0000971234",
+    "ABCDSNDA",
+    "SN",
+    "Dakar",
+    "Plateau",
+    "",
+    ""
+   ],
+   [
+    "Mariam Essai",
+    "vo-b2@test.invalid",
+    "Rewayah paie 2026-10",
+    "VO-B2",
+    "PERSON",
+    "target",
+    "90.00",
+    "USD",
+    "USD",
+    "SwiftCode",
+    "0000921234",
+    "ABCDSNDA",
+    "SN",
+    "Dakar",
+    "Plateau",
+    "",
+    ""
+   ]
+  ],
+  "manquants": [
+   {
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+    "matricule": "VO-B1",
+    "montant": {
+     "devise": "USD",
+     "mineur": 12000
+    },
+    "nom": "Fatou Essai",
+    "raison": "ordre_en_cours"
+   },
+   {
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b3",
+    "matricule": "VO-B3",
+    "montant": {
+     "devise": "USD",
+     "mineur": 30000
+    },
+    "nom": "Hawa Essai",
+    "raison": "aucune"
+   },
+   {
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b6",
+    "matricule": "VO-B6",
+    "montant": {
+     "devise": "USD",
+     "mineur": 15000
+    },
+    "nom": "Rokia Essai",
+    "raison": "aucune"
+   },
+   {
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b5",
+    "matricule": "VO-B5",
+    "montant": {
+     "devise": "USD",
+     "mineur": 4000
+    },
+    "nom": "Zahra Essai",
+    "raison": "aucune"
+   }
+  ],
+  "mois": "2026-10-01",
+  "total": {
+   "devise": "USD",
+   "mineur": 16000
+  }
+ },
+ "parti": {
+  "annuleLe": null,
+  "annulePar": null,
+  "commenceLe": "2026-12-24T16:41:31.986248+00:00",
+  "commencePar": "Karima Essai",
+  "commenceParMoi": true,
+  "compte": {
+   "lienTitulaire": null,
+   "numeroMasque": "••••1234",
+   "pays": "SN",
+   "titulaire": "Fatou Essai"
+  },
+  "decideLe": "2026-12-24T16:41:31.954958+00:00",
+  "decidePar": "Aicha Essai",
+  "enCours": false,
+  "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+  "etat": "parti",
+  "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+  "id": "b8a8486b-ef01-437e-98ae-714f2463495b",
+  "matricule": "VO-B1",
+  "mois": "2026-10-01",
+  "montant": {
+   "devise": "USD",
+   "mineur": 12000
+  },
+  "motifAnnulation": null,
+  "motifAutreVoie": "À sa demande",
+  "motifRefus": null,
+  "motifRetour": null,
+  "nom": "Fatou Essai",
+  "noteLe": "2026-12-24T16:41:31.860301+00:00",
+  "notePar": "Karima Essai",
+  "precedent": null,
+  "prepareLe": "2026-12-24T16:41:31.94286+00:00",
+  "preparePar": "Karima Essai",
+  "reference": "VRT-2026-001",
+  "retourLe": null,
+  "retourPar": null,
+  "validationId": "00c36bb2-bb91-40ee-a656-57fd972f1535",
+  "verseLe": "2026-12-24",
+  "voie": "verto"
+ },
+ "prepare": {
+  "annuleLe": null,
+  "annulePar": null,
+  "commenceLe": null,
+  "commencePar": null,
+  "commenceParMoi": false,
+  "compte": {
+   "lienTitulaire": null,
+   "numeroMasque": "••••1234",
+   "pays": "SN",
+   "titulaire": "Fatou Essai"
+  },
+  "decideLe": null,
+  "decidePar": null,
+  "enCours": true,
+  "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+  "etat": "a_valider",
+  "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+  "id": "b8a8486b-ef01-437e-98ae-714f2463495b",
+  "matricule": "VO-B1",
+  "mois": "2026-10-01",
+  "montant": {
+   "devise": "USD",
+   "mineur": 12000
+  },
+  "motifAnnulation": null,
+  "motifAutreVoie": "À sa demande",
+  "motifRefus": null,
+  "motifRetour": null,
+  "nom": "Fatou Essai",
+  "noteLe": null,
+  "notePar": null,
+  "precedent": null,
+  "prepareLe": "2026-12-24T16:41:31.94286+00:00",
+  "preparePar": "Karima Essai",
+  "reference": null,
+  "retourLe": null,
+  "retourPar": null,
+  "validationId": "00c36bb2-bb91-40ee-a656-57fd972f1535",
+  "verseLe": null,
+  "voie": "verto"
+ },
+ "refuse": {
+  "annuleLe": null,
+  "annulePar": null,
+  "commenceLe": null,
+  "commencePar": null,
+  "commenceParMoi": false,
+  "compte": {
+   "lienTitulaire": null,
+   "numeroMasque": "••••0001",
+   "pays": "SN",
+   "titulaire": null
+  },
+  "decideLe": "2026-12-24T16:41:32.065433+00:00",
+  "decidePar": "Aicha Essai",
+  "enCours": false,
+  "enseignantId": "5e100000-0000-4000-8000-0000000000b2",
+  "etat": "refuse",
+  "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+  "id": "2d9c75ba-2269-4118-8391-f63724ee7680",
+  "matricule": "VO-B2",
+  "mois": "2026-10-01",
+  "montant": {
+   "devise": "USD",
+   "mineur": 9000
+  },
+  "motifAnnulation": null,
+  "motifAutreVoie": "À sa demande",
+  "motifRefus": "Mauvais mois",
+  "motifRetour": null,
+  "nom": "Mariam Essai",
+  "noteLe": null,
+  "notePar": null,
+  "precedent": null,
+  "prepareLe": "2026-12-24T16:41:32.058248+00:00",
+  "preparePar": "Karima Essai",
+  "reference": null,
+  "retourLe": null,
+  "retourPar": null,
+  "validationId": "9ffb1f60-83ca-4fac-a526-05bb8901f9b6",
+  "verseLe": null,
+  "voie": "stripe"
+ },
+ "retourne": {
+  "annuleLe": null,
+  "annulePar": null,
+  "commenceLe": "2026-12-24T16:41:31.986248+00:00",
+  "commencePar": "Karima Essai",
+  "commenceParMoi": false,
+  "compte": {
+   "lienTitulaire": null,
+   "numeroMasque": "••••1234",
+   "pays": "SN",
+   "titulaire": "Fatou Essai"
+  },
+  "decideLe": "2026-12-24T16:41:31.954958+00:00",
+  "decidePar": "Aicha Essai",
+  "enCours": false,
+  "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+  "etat": "retourne",
+  "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+  "id": "b8a8486b-ef01-437e-98ae-714f2463495b",
+  "matricule": "VO-B1",
+  "mois": "2026-10-01",
+  "montant": {
+   "devise": "USD",
+   "mineur": 12000
+  },
+  "motifAnnulation": null,
+  "motifAutreVoie": "À sa demande",
+  "motifRefus": null,
+  "motifRetour": "Compte fermé",
+  "nom": "Fatou Essai",
+  "noteLe": "2026-12-24T16:41:31.860301+00:00",
+  "notePar": "Karima Essai",
+  "precedent": null,
+  "prepareLe": "2026-12-24T16:41:31.94286+00:00",
+  "preparePar": "Karima Essai",
+  "reference": "VRT-2026-001",
+  "retourLe": "2026-12-24T16:41:31.860301+00:00",
+  "retourPar": "Khadija Essai",
+  "validationId": "00c36bb2-bb91-40ee-a656-57fd972f1535",
+  "verseLe": "2026-12-24",
+  "voie": "verto"
+ },
+ "second ordre": {
+  "annuleLe": null,
+  "annulePar": null,
+  "commenceLe": null,
+  "commencePar": null,
+  "commenceParMoi": false,
+  "compte": {
+   "lienTitulaire": null,
+   "numeroMasque": "••••0001",
+   "pays": "SN",
+   "titulaire": null
+  },
+  "decideLe": null,
+  "decidePar": null,
+  "enCours": true,
+  "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+  "etat": "a_valider",
+  "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+  "id": "a7eac97a-8e0d-4f62-9fd7-3bd5d24553b4",
+  "matricule": "VO-B1",
+  "mois": "2026-10-01",
+  "montant": {
+   "devise": "USD",
+   "mineur": 12000
+  },
+  "motifAnnulation": null,
+  "motifAutreVoie": "Retour de Verto",
+  "motifRefus": null,
+  "motifRetour": null,
+  "nom": "Fatou Essai",
+  "noteLe": null,
+  "notePar": null,
+  "precedent": {
+   "etat": "retourne",
+   "le": "2026-12-24T16:41:31.860301+00:00",
+   "montant": {
+    "devise": "USD",
+    "mineur": 12000
+   },
+   "motif": "Compte fermé",
+   "par": "Khadija Essai",
+   "voie": "verto"
+  },
+  "prepareLe": "2026-12-24T16:41:32.035633+00:00",
+  "preparePar": "Karima Essai",
+  "reference": null,
+  "retourLe": null,
+  "retourPar": null,
+  "validationId": "320c732e-2492-42a5-8640-6420ed875d95",
+  "verseLe": null,
+  "voie": "payoneer"
+ },
+ "tableau du mois": {
+  "devise": "USD",
+  "enseignants": [
+   {
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+    "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+    "matricule": "VO-B1",
+    "nom": "Fatou Essai",
+    "refus": {
+     "payoneer": "versement_ordre_en_cours",
+     "stripe": "versement_ordre_en_cours",
+     "verto": "versement_ordre_en_cours",
+     "wise": "versement_ordre_en_cours"
+    },
+    "reste": {
+     "devise": "USD",
+     "mineur": 12000
+    }
+   },
+   {
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b3",
+    "fichierWiseLe": null,
+    "matricule": "VO-B3",
+    "nom": "Hawa Essai",
+    "refus": {
+     "payoneer": "versement_beneficiaire_absent",
+     "stripe": "versement_plafond_unitaire",
+     "verto": "versement_beneficiaire_absent",
+     "wise": "versement_beneficiaire_absent"
+    },
+    "reste": {
+     "devise": "USD",
+     "mineur": 30000
+    }
+   },
+   {
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b7",
+    "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+    "matricule": "VO-B7",
+    "nom": "Leila Essai",
+    "refus": {
+     "payoneer": "versement_deja_exporte_wise",
+     "stripe": "versement_deja_exporte_wise",
+     "verto": "versement_deja_exporte_wise",
+     "wise": null
+    },
+    "reste": {
+     "devise": "USD",
+     "mineur": 7000
+    }
+   },
+   {
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b2",
+    "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+    "matricule": "VO-B2",
+    "nom": "Mariam Essai",
+    "refus": {
+     "payoneer": "versement_deja_exporte_wise",
+     "stripe": "versement_deja_exporte_wise",
+     "verto": "versement_deja_exporte_wise",
+     "wise": null
+    },
+    "reste": {
+     "devise": "USD",
+     "mineur": 9000
+    }
+   },
+   {
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b6",
+    "fichierWiseLe": null,
+    "matricule": "VO-B6",
+    "nom": "Rokia Essai",
+    "refus": {
+     "payoneer": "versement_beneficiaire_absent",
+     "stripe": null,
+     "verto": "versement_beneficiaire_absent",
+     "wise": "versement_beneficiaire_absent"
+    },
+    "reste": {
+     "devise": "USD",
+     "mineur": 15000
+    }
+   },
+   {
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b5",
+    "fichierWiseLe": null,
+    "matricule": "VO-B5",
+    "nom": "Zahra Essai",
+    "refus": {
+     "payoneer": "versement_beneficiaire_absent",
+     "stripe": "versement_beneficiaire_absent",
+     "verto": "versement_beneficiaire_absent",
+     "wise": "versement_beneficiaire_absent"
+    },
+    "reste": {
+     "devise": "USD",
+     "mineur": 4000
+    }
+   }
+  ],
+  "mois": "2026-10-01",
+  "ordres": [
+   {
+    "annuleLe": "2026-12-24T16:41:32.100871+00:00",
+    "annulePar": "Karima Essai",
+    "commenceLe": null,
+    "commencePar": null,
+    "commenceParMoi": false,
+    "compte": {
+     "lienTitulaire": null,
+     "numeroMasque": "••••0001",
+     "pays": "SN",
+     "titulaire": null
+    },
+    "decideLe": null,
+    "decidePar": null,
+    "enCours": false,
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b6",
+    "etat": "annule",
+    "fichierWiseLe": null,
+    "id": "40a601d2-4d38-4770-850b-d8d65d399af4",
+    "matricule": "VO-B6",
+    "mois": "2026-10-01",
+    "montant": {
+     "devise": "USD",
+     "mineur": 15000
+    },
+    "motifAnnulation": "Doublon",
+    "motifAutreVoie": null,
+    "motifRefus": null,
+    "motifRetour": null,
+    "nom": "Rokia Essai",
+    "noteLe": null,
+    "notePar": null,
+    "precedent": null,
+    "prepareLe": "2026-12-24T16:41:32.097531+00:00",
+    "preparePar": "Karima Essai",
+    "reference": null,
+    "retourLe": null,
+    "retourPar": null,
+    "validationId": "fe622f22-da74-4c09-92fb-c06573be3484",
+    "verseLe": null,
+    "voie": "stripe"
+   },
+   {
+    "annuleLe": null,
+    "annulePar": null,
+    "commenceLe": null,
+    "commencePar": null,
+    "commenceParMoi": false,
+    "compte": {
+     "lienTitulaire": null,
+     "numeroMasque": "••••0001",
+     "pays": "SN",
+     "titulaire": null
+    },
+    "decideLe": "2026-12-24T16:41:32.065433+00:00",
+    "decidePar": "Aicha Essai",
+    "enCours": false,
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b2",
+    "etat": "refuse",
+    "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+    "id": "2d9c75ba-2269-4118-8391-f63724ee7680",
+    "matricule": "VO-B2",
+    "mois": "2026-10-01",
+    "montant": {
+     "devise": "USD",
+     "mineur": 9000
+    },
+    "motifAnnulation": null,
+    "motifAutreVoie": "À sa demande",
+    "motifRefus": "Mauvais mois",
+    "motifRetour": null,
+    "nom": "Mariam Essai",
+    "noteLe": null,
+    "notePar": null,
+    "precedent": null,
+    "prepareLe": "2026-12-24T16:41:32.058248+00:00",
+    "preparePar": "Karima Essai",
+    "reference": null,
+    "retourLe": null,
+    "retourPar": null,
+    "validationId": "9ffb1f60-83ca-4fac-a526-05bb8901f9b6",
+    "verseLe": null,
+    "voie": "stripe"
+   },
+   {
+    "annuleLe": null,
+    "annulePar": null,
+    "commenceLe": null,
+    "commencePar": null,
+    "commenceParMoi": false,
+    "compte": {
+     "lienTitulaire": null,
+     "numeroMasque": "••••0001",
+     "pays": "SN",
+     "titulaire": null
+    },
+    "decideLe": null,
+    "decidePar": null,
+    "enCours": true,
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+    "etat": "a_valider",
+    "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+    "id": "a7eac97a-8e0d-4f62-9fd7-3bd5d24553b4",
+    "matricule": "VO-B1",
+    "mois": "2026-10-01",
+    "montant": {
+     "devise": "USD",
+     "mineur": 12000
+    },
+    "motifAnnulation": null,
+    "motifAutreVoie": "Retour de Verto",
+    "motifRefus": null,
+    "motifRetour": null,
+    "nom": "Fatou Essai",
+    "noteLe": null,
+    "notePar": null,
+    "precedent": {
+     "etat": "retourne",
+     "le": "2026-12-24T16:41:31.860301+00:00",
+     "montant": {
+      "devise": "USD",
+      "mineur": 12000
+     },
+     "motif": "Compte fermé",
+     "par": "Khadija Essai",
+     "voie": "verto"
+    },
+    "prepareLe": "2026-12-24T16:41:32.035633+00:00",
+    "preparePar": "Karima Essai",
+    "reference": null,
+    "retourLe": null,
+    "retourPar": null,
+    "validationId": "320c732e-2492-42a5-8640-6420ed875d95",
+    "verseLe": null,
+    "voie": "payoneer"
+   },
+   {
+    "annuleLe": null,
+    "annulePar": null,
+    "commenceLe": "2026-12-24T16:41:31.986248+00:00",
+    "commencePar": "Karima Essai",
+    "commenceParMoi": true,
+    "compte": {
+     "lienTitulaire": null,
+     "numeroMasque": "••••1234",
+     "pays": "SN",
+     "titulaire": "Fatou Essai"
+    },
+    "decideLe": "2026-12-24T16:41:31.954958+00:00",
+    "decidePar": "Aicha Essai",
+    "enCours": false,
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+    "etat": "retourne",
+    "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+    "id": "b8a8486b-ef01-437e-98ae-714f2463495b",
+    "matricule": "VO-B1",
+    "mois": "2026-10-01",
+    "montant": {
+     "devise": "USD",
+     "mineur": 12000
+    },
+    "motifAnnulation": null,
+    "motifAutreVoie": "À sa demande",
+    "motifRefus": null,
+    "motifRetour": "Compte fermé",
+    "nom": "Fatou Essai",
+    "noteLe": "2026-12-24T16:41:31.860301+00:00",
+    "notePar": "Karima Essai",
+    "precedent": null,
+    "prepareLe": "2026-12-24T16:41:31.94286+00:00",
+    "preparePar": "Karima Essai",
+    "reference": "VRT-2026-001",
+    "retourLe": "2026-12-24T16:41:31.860301+00:00",
+    "retourPar": "Khadija Essai",
+    "validationId": "00c36bb2-bb91-40ee-a656-57fd972f1535",
+    "verseLe": "2026-12-24",
+    "voie": "verto"
+   }
+  ],
+  "plafondJour": {
+   "devise": "USD",
+   "mineur": 25000
+  },
+  "plafondUnitaire": {
+   "devise": "USD",
+   "mineur": 20000
+  },
+  "refus": null,
+  "voies": [
+   "wise",
+   "stripe",
+   "verto",
+   "payoneer"
+  ]
+ },
+ "tableau en cours": {
+  "ordres": [
+   {
+    "annuleLe": null,
+    "annulePar": null,
+    "commenceLe": null,
+    "commencePar": null,
+    "commenceParMoi": false,
+    "compte": {
+     "lienTitulaire": null,
+     "numeroMasque": "••••0001",
+     "pays": "SN",
+     "titulaire": null
+    },
+    "decideLe": null,
+    "decidePar": null,
+    "enCours": true,
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+    "etat": "a_valider",
+    "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+    "id": "a7eac97a-8e0d-4f62-9fd7-3bd5d24553b4",
+    "matricule": "VO-B1",
+    "mois": "2026-10-01",
+    "montant": {
+     "devise": "USD",
+     "mineur": 12000
+    },
+    "motifAnnulation": null,
+    "motifAutreVoie": "Retour de Verto",
+    "motifRefus": null,
+    "motifRetour": null,
+    "nom": "Fatou Essai",
+    "noteLe": null,
+    "notePar": null,
+    "precedent": {
+     "etat": "retourne",
+     "le": "2026-12-24T16:41:31.860301+00:00",
+     "montant": {
+      "devise": "USD",
+      "mineur": 12000
+     },
+     "motif": "Compte fermé",
+     "par": "Khadija Essai",
+     "voie": "verto"
+    },
+    "prepareLe": "2026-12-24T16:41:32.035633+00:00",
+    "preparePar": "Karima Essai",
+    "reference": null,
+    "retourLe": null,
+    "retourPar": null,
+    "validationId": "320c732e-2492-42a5-8640-6420ed875d95",
+    "verseLe": null,
+    "voie": "payoneer"
+   }
+  ],
+  "refus": null,
+  "voies": [
+   "wise",
+   "stripe",
+   "verto",
+   "payoneer"
+  ]
+ },
+ "tableau eteint": {
+  "ordres": [],
+  "refus": "versement_voie_eteinte",
+  "voies": []
+ },
+ "toutes les demandes": [
+  {
+   "actions": [
+    "approuver"
+   ],
+   "blocages": {},
+   "date": "2026-12-24T16:41:32.03514+00:00",
+   "dateDecision": null,
+   "decideur": null,
+   "demandeur": "Karima Essai",
+   "etat": "en_attente",
+   "id": "320c732e-2492-42a5-8640-6420ed875d95",
+   "montant": {
+    "devise": "USD",
+    "mineur": 12000
+   },
+   "motif": null,
+   "nature": "versement",
+   "objet": "Fatou Essai (VO-B1)",
+   "objetId": "5e100000-0000-4000-8000-0000000000b1",
+   "raison": "validation_requise",
+   "reference": "Rewayah paie 2026-10 (payoneer)",
+   "versement": {
+    "annuleLe": null,
+    "annulePar": null,
+    "commenceLe": null,
+    "commencePar": null,
+    "commenceParMoi": false,
+    "compte": {
+     "lienTitulaire": null,
+     "numeroMasque": "••••0001",
+     "pays": "SN",
+     "titulaire": null
+    },
+    "decideLe": null,
+    "decidePar": null,
+    "enCours": true,
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+    "etat": "a_valider",
+    "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+    "id": "a7eac97a-8e0d-4f62-9fd7-3bd5d24553b4",
+    "matricule": "VO-B1",
+    "mois": "2026-10-01",
+    "montant": {
+     "devise": "USD",
+     "mineur": 12000
+    },
+    "motifAnnulation": null,
+    "motifAutreVoie": "Retour de Verto",
+    "motifRefus": null,
+    "motifRetour": null,
+    "nom": "Fatou Essai",
+    "noteLe": null,
+    "notePar": null,
+    "precedent": {
+     "etat": "retourne",
+     "le": "2026-12-24T16:41:31.860301+00:00",
+     "montant": {
+      "devise": "USD",
+      "mineur": 12000
+     },
+     "motif": "Compte fermé",
+     "par": "Khadija Essai",
+     "voie": "verto"
+    },
+    "prepareLe": "2026-12-24T16:41:32.035633+00:00",
+    "preparePar": "Karima Essai",
+    "reference": null,
+    "retourLe": null,
+    "retourPar": null,
+    "validationId": "320c732e-2492-42a5-8640-6420ed875d95",
+    "verseLe": null,
+    "voie": "payoneer"
+   }
+  },
+  {
+   "actions": [],
+   "blocages": {},
+   "date": "2026-12-24T16:41:32.097237+00:00",
+   "dateDecision": "2026-12-24T16:41:32.100699+00:00",
+   "decideur": null,
+   "demandeur": "Karima Essai",
+   "etat": "annulee",
+   "id": "fe622f22-da74-4c09-92fb-c06573be3484",
+   "montant": {
+    "devise": "USD",
+    "mineur": 15000
+   },
+   "motif": "Doublon",
+   "nature": "versement",
+   "objet": "Rokia Essai (VO-B6)",
+   "objetId": "5e100000-0000-4000-8000-0000000000b6",
+   "raison": "validation_requise",
+   "reference": "Rewayah paie 2026-10 (stripe)",
+   "versement": {
+    "annuleLe": "2026-12-24T16:41:32.100871+00:00",
+    "annulePar": "Karima Essai",
+    "commenceLe": null,
+    "commencePar": null,
+    "commenceParMoi": false,
+    "compte": {
+     "lienTitulaire": null,
+     "numeroMasque": "••••0001",
+     "pays": "SN",
+     "titulaire": null
+    },
+    "decideLe": null,
+    "decidePar": null,
+    "enCours": false,
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b6",
+    "etat": "annule",
+    "fichierWiseLe": null,
+    "id": "40a601d2-4d38-4770-850b-d8d65d399af4",
+    "matricule": "VO-B6",
+    "mois": "2026-10-01",
+    "montant": {
+     "devise": "USD",
+     "mineur": 15000
+    },
+    "motifAnnulation": "Doublon",
+    "motifAutreVoie": null,
+    "motifRefus": null,
+    "motifRetour": null,
+    "nom": "Rokia Essai",
+    "noteLe": null,
+    "notePar": null,
+    "precedent": null,
+    "prepareLe": "2026-12-24T16:41:32.097531+00:00",
+    "preparePar": "Karima Essai",
+    "reference": null,
+    "retourLe": null,
+    "retourPar": null,
+    "validationId": "fe622f22-da74-4c09-92fb-c06573be3484",
+    "verseLe": null,
+    "voie": "stripe"
+   }
+  },
+  {
+   "actions": [],
+   "blocages": {},
+   "date": "2026-12-24T16:41:32.057884+00:00",
+   "dateDecision": "2026-12-24T16:41:32.065433+00:00",
+   "decideur": "Aicha Essai",
+   "demandeur": "Karima Essai",
+   "etat": "refusee",
+   "id": "9ffb1f60-83ca-4fac-a526-05bb8901f9b6",
+   "montant": {
+    "devise": "USD",
+    "mineur": 9000
+   },
+   "motif": "Mauvais mois",
+   "nature": "versement",
+   "objet": "Mariam Essai (VO-B2)",
+   "objetId": "5e100000-0000-4000-8000-0000000000b2",
+   "raison": "validation_requise",
+   "reference": "Rewayah paie 2026-10 (stripe)",
+   "versement": {
+    "annuleLe": null,
+    "annulePar": null,
+    "commenceLe": null,
+    "commencePar": null,
+    "commenceParMoi": false,
+    "compte": {
+     "lienTitulaire": null,
+     "numeroMasque": "••••0001",
+     "pays": "SN",
+     "titulaire": null
+    },
+    "decideLe": "2026-12-24T16:41:32.065433+00:00",
+    "decidePar": "Aicha Essai",
+    "enCours": false,
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b2",
+    "etat": "refuse",
+    "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+    "id": "2d9c75ba-2269-4118-8391-f63724ee7680",
+    "matricule": "VO-B2",
+    "mois": "2026-10-01",
+    "montant": {
+     "devise": "USD",
+     "mineur": 9000
+    },
+    "motifAnnulation": null,
+    "motifAutreVoie": "À sa demande",
+    "motifRefus": "Mauvais mois",
+    "motifRetour": null,
+    "nom": "Mariam Essai",
+    "noteLe": null,
+    "notePar": null,
+    "precedent": null,
+    "prepareLe": "2026-12-24T16:41:32.058248+00:00",
+    "preparePar": "Karima Essai",
+    "reference": null,
+    "retourLe": null,
+    "retourPar": null,
+    "validationId": "9ffb1f60-83ca-4fac-a526-05bb8901f9b6",
+    "verseLe": null,
+    "voie": "stripe"
+   }
+  },
+  {
+   "actions": [],
+   "blocages": {},
+   "date": "2026-12-24T16:41:31.941974+00:00",
+   "dateDecision": "2026-12-24T16:41:31.954958+00:00",
+   "decideur": "Aicha Essai",
+   "demandeur": "Karima Essai",
+   "etat": "validee",
+   "id": "00c36bb2-bb91-40ee-a656-57fd972f1535",
+   "montant": {
+    "devise": "USD",
+    "mineur": 12000
+   },
+   "motif": null,
+   "nature": "versement",
+   "objet": "Fatou Essai (VO-B1)",
+   "objetId": "5e100000-0000-4000-8000-0000000000b1",
+   "raison": "validation_requise",
+   "reference": "Rewayah paie 2026-10 (verto)",
+   "versement": {
+    "annuleLe": null,
+    "annulePar": null,
+    "commenceLe": "2026-12-24T16:41:31.986248+00:00",
+    "commencePar": "Karima Essai",
+    "commenceParMoi": false,
+    "compte": {
+     "lienTitulaire": null,
+     "numeroMasque": "••••1234",
+     "pays": "SN",
+     "titulaire": "Fatou Essai"
+    },
+    "decideLe": "2026-12-24T16:41:31.954958+00:00",
+    "decidePar": "Aicha Essai",
+    "enCours": false,
+    "enseignantId": "5e100000-0000-4000-8000-0000000000b1",
+    "etat": "retourne",
+    "fichierWiseLe": "2026-12-24T16:41:31.860301+00:00",
+    "id": "b8a8486b-ef01-437e-98ae-714f2463495b",
+    "matricule": "VO-B1",
+    "mois": "2026-10-01",
+    "montant": {
+     "devise": "USD",
+     "mineur": 12000
+    },
+    "motifAnnulation": null,
+    "motifAutreVoie": "À sa demande",
+    "motifRefus": null,
+    "motifRetour": "Compte fermé",
+    "nom": "Fatou Essai",
+    "noteLe": "2026-12-24T16:41:31.860301+00:00",
+    "notePar": "Karima Essai",
+    "precedent": null,
+    "prepareLe": "2026-12-24T16:41:31.94286+00:00",
+    "preparePar": "Karima Essai",
+    "reference": "VRT-2026-001",
+    "retourLe": "2026-12-24T16:41:31.860301+00:00",
+    "retourPar": "Khadija Essai",
+    "validationId": "00c36bb2-bb91-40ee-a656-57fd972f1535",
+    "verseLe": "2026-12-24",
+    "voie": "verto"
+   }
+  }
+ ]
+}

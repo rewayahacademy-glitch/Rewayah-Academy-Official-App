@@ -2,14 +2,16 @@
 //
 // **Aucun calcul** : montants en unites mineures + ISO 4217, ecrits tels que
 // la direction les a saisis ; la tresorerie est ecrite par le serveur. Un refus
-// de droits (42501) ou de valeurs (22023, P0002) remonte tel quel : rien n'a ete
-// enregistre. Une fonction absente du serveur devient [CapaciteIndisponible].
+// du serveur a la note devient [RefusVersement] : rien n'a ete enregistre. Une
+// fonction absente du serveur devient [CapaciteIndisponible].
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../finance/montant.dart';
+import 'port_versement_ordres.dart' show RefusVersement;
 import 'port_versements_paie.dart';
 import 'rpc_finance_supabase.dart';
+import 'versement_ordres_supabase.dart' show refusVersementDe;
 
 const String _dependance = 'VERSEMENTS-PAIE';
 
@@ -96,6 +98,8 @@ class VersementsPaieSupabase implements PortVersementsPaie {
       if (e.message.contains('versement_attente_point')) {
         throw const VersementAttentePoint();
       }
+      final RefusVersement? refus = refusVersementDe(e);
+      if (refus != null) throw refus;
       rethrow;
     }
   }

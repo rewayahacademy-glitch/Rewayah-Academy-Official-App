@@ -2124,6 +2124,8 @@ class _Traductions$sansDonnees$en extends Traductions$sansDonnees$fr {
 	@override String get vueGlobale => 'The overview of finances could not be loaded';
 	@override String get beneficiaires => 'The beneficiaries could not be loaded';
 	@override String get profilPaiement => 'This payment profile could not be loaded';
+	@override String get validations => 'The requests to validate could not be loaded';
+	@override String get versements => 'The payments could not be loaded';
 }
 
 // Path: juridique
@@ -8337,6 +8339,7 @@ class _Traductions$admin$regles$en extends Traductions$admin$regles$fr {
 	@override String get fondateursBornes => 'From 1 to 99.';
 	@override late final _Traductions$admin$regles$pause$en pause = _Traductions$admin$regles$pause$en._(_root);
 	@override late final _Traductions$admin$regles$paie$en paie = _Traductions$admin$regles$paie$en._(_root);
+	@override late final _Traductions$admin$regles$versements$en versements = _Traductions$admin$regles$versements$en._(_root);
 }
 
 // Path: admin.fonctionnalites
@@ -9166,6 +9169,7 @@ class _Traductions$admin$finance$en extends Traductions$admin$finance$fr {
 	@override late final _Traductions$admin$finance$reglagesPaie$en reglagesPaie = _Traductions$admin$finance$reglagesPaie$en._(_root);
 	@override String get paieEnseignants => 'Teachers\' pay';
 	@override late final _Traductions$admin$finance$paieWise$en paieWise = _Traductions$admin$finance$paieWise$en._(_root);
+	@override late final _Traductions$admin$finance$versements$en versements = _Traductions$admin$finance$versements$en._(_root);
 	@override late final _Traductions$admin$finance$pai$en pai = _Traductions$admin$finance$pai$en._(_root);
 	@override late final _Traductions$admin$finance$tarifs$en tarifs = _Traductions$admin$finance$tarifs$en._(_root);
 	@override late final _Traductions$admin$finance$fac$en fac = _Traductions$admin$finance$fac$en._(_root);
@@ -9870,12 +9874,15 @@ class _Traductions$compte$doubleVerification$en extends Traductions$compte$doubl
 	@override String get saisirCode => 'Enter my verification code';
 	@override String get titre => 'Security';
 	@override String get sousTitre => 'Double verification protects every management sign-in: a stolen password is not enough to open this account.';
+	@override String get sousTitreVersements => 'Double verification protects payments: a stolen password is not enough to prepare one.';
 	@override String get titreEnrolement => 'Turn on double verification';
 	@override String get introEnrolement => 'A stolen password must not be enough to open this account. Add a second step with an authentication app on your phone. The code will then be asked for at every sign-in.';
+	@override String get introVersements => 'A stolen password must not be enough to prepare or note a payment. Add a second step with an authentication app on your phone. The code will then be asked for before you do either.';
 	@override String get videPhrase => 'Install one on your phone, for example Google Authenticator, Microsoft Authenticator or Aegis, then come back here.';
 	@override String get activeeTitre => 'Double verification is on';
 	@override late final _Traductions$compte$doubleVerification$appareil$en appareil = _Traductions$compte$doubleVerification$appareil$en._(_root);
 	@override String get activeePhrase => 'The code from your authentication app is asked for at every sign-in.';
+	@override String get activeePhraseVersements => 'The code from your authentication app is asked for before you prepare or note a payment.';
 	@override late final _Traductions$compte$doubleVerification$feuille$en feuille = _Traductions$compte$doubleVerification$feuille$en._(_root);
 }
 
@@ -13882,11 +13889,11 @@ class _Traductions$comptable$validation$en extends Traductions$comptable$validat
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get sousTitre => 'Accountant requests awaiting the decision of another authorized person. Whoever asks never validates their own request.';
+	@override String get sousTitre => 'Requests awaiting the decision of another authorized person. Whoever asks never validates their own request.';
 	@override String get aDecider => 'To decide';
 	@override String get decidees => 'Recently decided';
 	@override String get videTitre => 'Nothing to validate';
-	@override String get videPhrase => 'The Accountant\'s next requests will appear here.';
+	@override String get videPhrase => 'The next requests will appear here.';
 	@override late final _Traductions$comptable$validation$natures$en natures = _Traductions$comptable$validation$natures$en._(_root);
 	@override String demandePar({required Object demandeur, required Object date}) => 'Requested by ${demandeur} on ${date}';
 	@override String valideePar({required Object decideur, required Object date}) => 'Validated by ${decideur} on ${date}';
@@ -13902,12 +13909,13 @@ class _Traductions$comptable$validation$en extends Traductions$comptable$validat
 	@override String get fermer => 'Close';
 	@override String get confirmerRefus => 'Confirm the refusal';
 	@override String get motifTitre => 'Reason for refusal';
-	@override String get motifPhrase => 'The Accountant will read this reason with the decision. Choose one, or give your own.';
+	@override String get motifPhrase => 'The person who made the request will read this reason with the decision. Choose one, or give your own.';
 	@override late final _Traductions$comptable$validation$motifs$en motifs = _Traductions$comptable$validation$motifs$en._(_root);
 	@override String get motifAutreChamp => 'Give the reason';
 	@override String get erreurMotif => 'Choose a reason to decline.';
 	@override String get erreurMotifAutre => 'Give the reason to decline.';
 	@override String get decisionValidee => 'Your decision is saved: the request is validated.';
+	@override String get decisionVersement => 'Your decision is saved. The transfer still has to be made, from "Prepare and follow a payment".';
 	@override String get decisionRefusee => 'Your decision is saved: the request is declined, with its reason.';
 	@override String get refusTitre => 'Decision not saved';
 	@override String get refusDemandeur => 'You made this request: another authorized person must decide it. Nothing has changed.';
@@ -23291,6 +23299,26 @@ class _Traductions$admin$regles$paie$en extends Traductions$admin$regles$paie$fr
 	@override String refusJours({required Object min, required Object max}) => 'This time was not accepted: it runs from ${min} to ${max} days. Nothing changed: choose another number.';
 }
 
+// Path: admin.regles.versements
+class _Traductions$admin$regles$versements$en extends Traductions$admin$regles$versements$fr {
+	_Traductions$admin$regles$versements$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get section => 'Payments to teachers';
+	@override String get intro => 'The app does not send money: these settings say through which providers a payment can be prepared, and up to what amount.';
+	@override String get wise => 'One payment at a time. The month\'s Wise file does not depend on this setting.';
+	@override String virement({required Object prestataire}) => 'A transfer to the teacher\'s account, made by hand from the ${prestataire} website.';
+	@override String pawapay({required Object prestataire}) => 'A payment to a phone. The app does not ask teachers for this number yet: nothing can be prepared through ${prestataire} for now.';
+	@override String get plafondUnitaire => 'Ceiling per payment';
+	@override String get plafondUnitaireDetail => 'A higher payment is refused.';
+	@override String get plafondJour => 'Ceiling per day';
+	@override String get plafondJourDetail => 'The total of a day\'s payments does not go above this amount.';
+	@override String get aPoser => 'To be set';
+	@override String get sansPlafond => 'As long as a ceiling is missing, no payment can be prepared.';
+}
+
 // Path: admin.programmes.contenu
 class _Traductions$admin$programmes$contenu$en extends Traductions$admin$programmes$contenu$fr {
 	_Traductions$admin$programmes$contenu$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -24307,7 +24335,7 @@ class _Traductions$admin$finance$paieWise$en extends Traductions$admin$finance$p
 	@override String get erreurValider => 'The validation is not confirmed: the details may have changed in the meantime. Close, reopen the list, then try again.';
 	@override String get manquantAValider => 'Waiting for validation';
 	@override late final _Traductions$admin$finance$paieWise$lien$en lien = _Traductions$admin$finance$paieWise$lien$en._(_root);
-	@override String get titre => 'Teachers\' pay through Wise';
+	@override String get titre => 'Payments to teachers';
 	@override String get phrase => 'Prepare the month\'s pay file, import it into Wise (batch payments), then note each payment made.';
 	@override String get exporter => 'Prepare the month\'s Wise file';
 	@override String get noter => 'Note a payment made';
@@ -24347,6 +24375,43 @@ class _Traductions$admin$finance$paieWise$en extends Traductions$admin$finance$p
 	@override String get erreurNoter => 'The payment is not confirmed: check the amount, the date and the reference, then try again.';
 	@override String get erreurChamp => 'This field is empty or badly written: correct it, then note the payment.';
 	@override String get aucunEnseignant => 'No teacher to pay is registered yet.';
+	@override String get suivisTitre => 'Payments followed separately';
+	@override String get suivisPhrase => 'These teachers are not in the file: their payment is followed in "Prepare and follow a payment".';
+	@override String get suiviEnCours => 'Payment in progress';
+	@override String get suiviAutrePrestataire => 'Part has already gone out through another provider';
+}
+
+// Path: admin.finance.versements
+class _Traductions$admin$finance$versements$en extends Traductions$admin$finance$versements$fr {
+	_Traductions$admin$finance$versements$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ligne => 'Prepare and follow a payment';
+	@override String get ligneDetail => 'One teacher at a time, through Wise or another provider.';
+	@override String enCoursNombre({required Object n}) => '${n} in progress';
+	@override String get intro => 'The app does not send money: one person prepares, another validates in "To validate", then you make the transfer on the provider\'s website and note it here.';
+	@override String get enCours => 'In progress';
+	@override String get aVerser => 'Still to pay';
+	@override String get traites => 'Already handled';
+	@override String vide({required Object mois}) => 'Nothing is left to pay for ${mois}.';
+	@override String get reste => 'Left to pay';
+	@override String parPour({required Object prestataire, required Object mois}) => 'Through ${prestataire}, for ${mois}';
+	@override String get autrePrestataire => 'another provider';
+	@override String get quelquun => 'a member of the team';
+	@override String dansFichierWise({required Object date}) => 'Already in the Wise file of ${date}';
+	@override String get aucunPossible => 'No provider is possible for now: open to read why.';
+	@override String get explication => 'Why another provider';
+	@override late final _Traductions$admin$finance$versements$etat$en etat = _Traductions$admin$finance$versements$etat$en._(_root);
+	@override late final _Traductions$admin$finance$versements$preparer$en preparer = _Traductions$admin$finance$versements$preparer$en._(_root);
+	@override late final _Traductions$admin$finance$versements$virement$en virement = _Traductions$admin$finance$versements$virement$en._(_root);
+	@override late final _Traductions$admin$finance$versements$retour$en retour = _Traductions$admin$finance$versements$retour$en._(_root);
+	@override late final _Traductions$admin$finance$versements$annulation$en annulation = _Traductions$admin$finance$versements$annulation$en._(_root);
+	@override String get motifAide => 'From 3 to 500 characters. The team will read it on this payment.';
+	@override late final _Traductions$admin$finance$versements$precedent$en precedent = _Traductions$admin$finance$versements$precedent$en._(_root);
+	@override late final _Traductions$admin$finance$versements$inconnu$en inconnu = _Traductions$admin$finance$versements$inconnu$en._(_root);
+	@override late final _Traductions$admin$finance$versements$refus$en refus = _Traductions$admin$finance$versements$refus$en._(_root);
 }
 
 // Path: admin.finance.pai
@@ -28994,6 +29059,7 @@ class _Traductions$comptable$validation$natures$en extends Traductions$comptable
 	@override String get payoutDuComptable => 'Accountant\'s pay';
 	@override String get sortieCoffreProtege => 'Outflow from a protected vault';
 	@override String get paiementRecu => 'Payment received from a family';
+	@override String get versement => 'Payment to a teacher';
 }
 
 // Path: comptable.validation.detail
@@ -35382,6 +35448,169 @@ class _Traductions$admin$finance$paieWise$lien$en extends Traductions$admin$fina
 	@override String get conjoint => 'spouse';
 	@override String get frereSoeur => 'brother or sister';
 	@override String get autre => 'another person';
+}
+
+// Path: admin.finance.versements.etat
+class _Traductions$admin$finance$versements$etat$en extends Traductions$admin$finance$versements$etat$fr {
+	_Traductions$admin$finance$versements$etat$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String aValider({required Object par, required Object date}) => 'Prepared by ${par} on ${date}. Waiting for another person to validate it.';
+	@override String valide({required Object par, required Object date}) => 'Validated by ${par} on ${date}. The transfer still has to be made.';
+	@override String aConfirmer({required Object par, required Object date}) => 'Transfer started by ${par} on ${date}. Nothing is noted yet.';
+	@override String aConfirmerMoi({required Object date}) => 'You started this transfer on ${date}. Nothing is noted yet.';
+	@override String parti({required Object date, required Object par}) => 'Sent on ${date}, noted by ${par}.';
+	@override String retourne({required Object par, required Object date}) => 'The money came back. Noted by ${par} on ${date}.';
+	@override String refuse({required Object par, required Object date}) => 'Declined by ${par} on ${date}.';
+	@override String annule({required Object par, required Object date}) => 'Cancelled by ${par} on ${date}.';
+	@override String get inconnu => 'This version of the app cannot read this payment. Reload the app.';
+}
+
+// Path: admin.finance.versements.preparer
+class _Traductions$admin$finance$versements$preparer$en extends Traductions$admin$finance$versements$preparer$fr {
+	_Traductions$admin$finance$versements$preparer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get payerPar => 'Pay through';
+	@override String get payerParPhrase => 'The transfer is made by hand, on that provider\'s website.';
+	@override String get pourquoi => 'Why not go through Wise?';
+	@override String get pourquoiAide => 'This month is already in a Wise file. The person who validates will read your explanation.';
+	@override String get verifierWiseTitre => 'To check in Wise';
+	@override String verifierWise({required Object date}) => 'This month is already in the Wise file of ${date}. Check in Wise that this transfer has not gone out: otherwise the teacher would be paid twice.';
+	@override String get action => 'Prepare the payment';
+	@override String get fait => 'Payment prepared. Another person validates it in "To validate".';
+}
+
+// Path: admin.finance.versements.virement
+class _Traductions$admin$finance$versements$virement$en extends Traductions$admin$finance$versements$virement$fr {
+	_Traductions$admin$finance$versements$virement$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get faire => 'Make this transfer';
+	@override String get fairePhrase => 'Your name will be written on this payment and the account to pay will appear.';
+	@override String get reprendre => 'Take over this transfer';
+	@override String get reprendrePhrase => 'Talk to each other before taking it over: only one transfer must go out.';
+	@override String get compte => 'Account to pay';
+	@override String get compteVoir => 'Show the account to pay';
+	@override String get compteEchec => 'The account to pay could not be loaded. Try again in a moment.';
+	@override String comptePhrase({required Object prestataire}) => 'Make this transfer on the ${prestataire} website with these details, then note it below.';
+	@override String compteChez({required Object prestataire}) => '${prestataire} account';
+	@override String get libelle => 'Transfer description';
+	@override String copier({required Object champ}) => 'Copy: ${champ}';
+	@override String get copieEchec => 'Copying did not work. Write it out by hand.';
+	@override String get dateAide => 'From the day of validation to today.';
+	@override String referenceAide({required Object prestataire}) => 'The transaction number given by ${prestataire}, without spaces. Never an account number.';
+	@override String get envoye => 'I have sent the money';
+	@override String get fait => 'Payment noted. The teacher sees it in "Payments received".';
+	@override String refuse({required Object cause}) => 'Nothing is noted. ${cause}';
+	@override String get refuseTitre => 'Nothing is noted';
+	@override String get refuseSuite => 'If the money has already gone out, do not make the transfer again. Settle what is blocking, then note it here; if that is not possible, cancel this payment and note it with "Note a payment made".';
+}
+
+// Path: admin.finance.versements.retour
+class _Traductions$admin$finance$versements$retour$en extends Traductions$admin$finance$versements$retour$fr {
+	_Traductions$admin$finance$versements$retour$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'The money came back';
+	@override String get phrase => 'The noted payment will be cancelled in the pay and this month will be owed again. The teacher will see this payment as cancelled.';
+	@override String get confirmer => 'Confirm the return';
+	@override String get fait => 'Return noted. This month is owed again.';
+}
+
+// Path: admin.finance.versements.annulation
+class _Traductions$admin$finance$versements$annulation$en extends Traductions$admin$finance$versements$annulation$fr {
+	_Traductions$admin$finance$versements$annulation$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'Cancel this payment';
+	@override String get phrase => 'This month will be owed again.';
+	@override String get phraseCommence => 'If the transfer has already gone out, note it right afterwards with "Note a payment made": otherwise the teacher would be paid twice.';
+	@override String get confirmer => 'Confirm the cancellation';
+	@override String get garder => 'Keep this payment';
+	@override String get fait => 'Payment cancelled. This month is owed again.';
+}
+
+// Path: admin.finance.versements.precedent
+class _Traductions$admin$finance$versements$precedent$en extends Traductions$admin$finance$versements$precedent$fr {
+	_Traductions$admin$finance$versements$precedent$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get revenuTitre => 'A first transfer came back';
+	@override String revenu({required Object montant, required Object prestataire, required Object par, required Object date}) => '${montant} through ${prestataire}, noted as returned by ${par} on ${date}.';
+	@override String get revenuVerifier => 'Check with that provider that the money really came back.';
+	@override String get annuleTitre => 'A first transfer was started, then cancelled';
+	@override String annule({required Object montant, required Object prestataire, required Object par, required Object date}) => '${montant} through ${prestataire}, cancelled by ${par} on ${date}.';
+	@override String get annuleVerifier => 'Check with that provider that nothing went out.';
+}
+
+// Path: admin.finance.versements.inconnu
+class _Traductions$admin$finance$versements$inconnu$en extends Traductions$admin$finance$versements$inconnu$fr {
+	_Traductions$admin$finance$versements$inconnu$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Unknown result';
+	@override String get phrase => 'We do not know whether this was saved. Check before trying again.';
+	@override String get verifier => 'Check';
+	@override String get rien => 'Nothing was saved: you can try again.';
+	@override String get encore => 'We could not check. Try again in a moment.';
+}
+
+// Path: admin.finance.versements.refus
+class _Traductions$admin$finance$versements$refus$en extends Traductions$admin$finance$versements$refus$fr {
+	_Traductions$admin$finance$versements$refus$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String voieEteinte({required Object prestataire}) => '${prestataire} is not switched on. The management switches it on in Settings, Rules.';
+	@override String get aucuneVoie => 'No provider is switched on. The management switches one on in Settings, Rules.';
+	@override String get plafondAbsent => 'The ceilings are not set yet. The management sets them in Settings, Rules.';
+	@override String get plafondUnitaire => 'This amount is above the ceiling per payment. The management can change it in Settings, Rules.';
+	@override String get plafondJour => 'This payment would go over the day\'s ceiling. Wait until tomorrow; if this amount alone is above it, the management changes it in Settings, Rules.';
+	@override String get moisNonClos => 'This month is not over: its amount can still change. Come back at the start of the next month.';
+	@override String get ordreEnCours => 'A payment is already in progress for this teacher and this month: follow it in "Prepare and follow a payment".';
+	@override String get autreVoie => 'Part of this month has already gone out through another provider: the rest goes through the same one.';
+	@override String get dejaDansWise => 'This month is already in a Wise file: write why you are using another provider.';
+	@override String get autreDevise => 'A payment for this month is noted in another currency: the app cannot work out what is left.';
+	@override String get rienAVerser => 'Nothing is left to pay this teacher for this month.';
+	@override String get deviseInattendue => 'This month\'s pay is not in the currency of the ceilings: the app cannot check it.';
+	@override String get attentePoint => 'An end-of-session check is missing: this month\'s pay waits for the teacher to write it.';
+	@override String get compteAbsent => 'This teacher has not given an account yet. Remind them to fill in "Receive my payments".';
+	@override String compteAbsentPawapay({required Object prestataire}) => 'The app does not yet ask teachers for the phone to pay them on: nothing can be prepared through ${prestataire}.';
+	@override String get compteIncomplet => 'This teacher\'s details are incomplete. Remind them to finish them in "Receive my payments".';
+	@override String get compteAValider => 'This teacher\'s details are waiting for validation: open "Details to validate".';
+	@override String get montantChange => 'Less is owed than when this was prepared.';
+	@override String get compteChange => 'The teacher\'s account has changed since this was prepared.';
+	@override String get preparerAutre => 'Cancel this payment and prepare another one.';
+	@override String get dejaPris => 'Someone else is already making this transfer. Talk to them before taking it over.';
+	@override String get dejaParti => 'This payment is already noted: its date and reference are shown here.';
+	@override String get sansValidation => 'Another person has not validated this payment yet.';
+	@override String get etatChange => 'This payment has moved on in the meantime: here is where it stands.';
+	@override String get reference => 'Copy the transaction number, without spaces or accents. Never an account number.';
+	@override String get date => 'The transfer date runs from the day of validation to today.';
+	@override String get pasParti => 'This payment is not noted as sent.';
+	@override String get motif => 'Write a reason of 3 to 500 characters.';
+	@override String get nonAnnulable => 'This payment can no longer be cancelled: the money has gone out. If it comes back, note it with "The money came back".';
+	@override String get depasseReste => 'A payment is already noted for this month, and less than this amount is left to pay. Do not note the same one twice.';
+	@override String get doubleVerification => 'This needs double verification. Try again, then follow the window that opens.';
+	@override String get nonAutorise => 'Your account does not allow this: it is reserved for the management and accounting.';
+	@override String get introuvable => 'This payment or this teacher no longer exists. Close, then open the list again.';
+	@override String get general => 'This was refused: nothing has changed. Open the list again, then try again.';
 }
 
 // Path: admin.planning.remplacement.reaffecter

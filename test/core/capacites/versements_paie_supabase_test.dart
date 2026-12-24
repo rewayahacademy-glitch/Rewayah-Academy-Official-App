@@ -2,6 +2,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
+import 'package:rewayah_academy/core/capacites/port_versement_ordres.dart';
 import 'package:rewayah_academy/core/capacites/port_versements_paie.dart';
 import 'package:rewayah_academy/core/capacites/versements_paie_supabase.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
@@ -87,6 +88,56 @@ void main() {
       port.versementsDirection(),
       throwsA(isA<CapaciteIndisponible>()),
     );
+  });
+
+  group('noter, refuse par le serveur : rien n\'est enregistre', () {
+    Future<void> noter(String message, String code) =>
+        VersementsPaieSupabase.avecAppel(
+          (String f, Map<String, dynamic>? p) async =>
+              throw PostgrestException(message: message, code: code),
+        ).noter(
+          VersementANoter(
+            enseignantId: 'e1',
+            montant: const Montant(2587, 'USD'),
+            verseLe: DateTime(2026, 11, 3),
+            mois: DateTime(2026, 10),
+            moyen: MoyenVersement.virementBancaire,
+            cle: 'c1',
+          ),
+        );
+
+    test('chaque refus garde sa cle', () async {
+      for (final String cle in <String>[
+        'versement_ordre_en_cours',
+        'versement_depasse_reste',
+        'versement_autre_devise',
+      ]) {
+        await expectLater(
+          noter(cle, '22023'),
+          throwsA(
+            isA<RefusVersement>().having(
+              (RefusVersement r) => r.cle,
+              'cle',
+              cle,
+            ),
+          ),
+        );
+      }
+    });
+
+    test('le point de fin de seance garde son motif a part', () async {
+      await expectLater(
+        noter('versement_attente_point', '22023'),
+        throwsA(isA<VersementAttentePoint>()),
+      );
+    });
+
+    test('une passerelle en panne : on ne sait pas', () async {
+      await expectLater(
+        noter('Bad Gateway', '502'),
+        throwsA(isA<PostgrestException>()),
+      );
+    });
   });
 
   test('refus du serveur : remonte tel quel', () async {

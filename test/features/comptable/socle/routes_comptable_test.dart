@@ -14,6 +14,7 @@ import 'package:rewayah_academy/core/capacites/port_paiements_saisis.dart';
 import 'package:rewayah_academy/core/comptable/navigation_comptable.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/magasin/version_magasin.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/admin_shell.dart';
 import 'package:rewayah_academy/core/widgets/bascule_montants.dart';
@@ -36,6 +37,8 @@ import 'package:rewayah_academy/features/comptable/paiements/detail_paiement_pag
 import 'package:rewayah_academy/features/comptable/paiements/paiements_page.dart';
 import 'package:rewayah_academy/features/comptable/paiements_familles/paiements_familles_page.dart';
 import 'package:rewayah_academy/features/comptable/tresorerie/tresorerie_page.dart';
+import 'package:rewayah_academy/features/compte/double_verification_page.dart';
+import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
 import 'package:rewayah_academy/features/paiements_recus/recevoir_paiements_page.dart';
 
 import '../../../router/support_routeur.dart';
@@ -57,6 +60,27 @@ Future<GoRouter> _comptable(
   taille: taille,
   surcharges: surcharges,
 );
+
+class _Mfa implements PortMfa {
+  const _Mfa(this._situation);
+  final SituationMfa _situation;
+
+  @override
+  Future<SituationMfa> situation() async => _situation;
+
+  @override
+  Future<EnrolementTotp> enroler() async => const EnrolementTotp(
+    facteurId: 'f1',
+    uri: 'otpauth://totp/x',
+    secret: 'x',
+  );
+
+  @override
+  Future<void> verifier({
+    required String facteurId,
+    required String code,
+  }) async {}
+}
 
 NavShell _coquille(WidgetTester tester) =>
     tester.widget<NavShell>(find.byType(NavShell));
@@ -319,6 +343,76 @@ void main() {
       expect(_chemin(routeur), Routes.comptePaiementsRecus);
       expect(find.byType(RecevoirPaiementsPage), findsOneWidget);
       expect(_coquille(tester).indexActif, 3);
+    });
+
+    testWidgets('/compte/securite : la feuille du code y mene la '
+        'comptabilite, qui y lit quand son code est demande', (
+      WidgetTester tester,
+    ) async {
+      for (final SituationMfa situation in const <SituationMfa>[
+        MfaAEnroler(),
+        MfaAVerifier('f1'),
+      ]) {
+        final GoRouter routeur = await _comptable(
+          tester,
+          Routes.compteSecurite,
+          surcharges: <Override>[
+            portMfaProvider.overrideWithValue(_Mfa(situation)),
+          ],
+        );
+        expect(_chemin(routeur), Routes.compteSecurite);
+        expect(_coquille(tester).indexActif, 3);
+        final d = t.compte.doubleVerification;
+        expect(find.text(d.sousTitreVersements), findsOneWidget);
+        expect(
+          find.text(
+            situation is MfaAEnroler
+                ? d.introVersements
+                : d.activeePhraseVersements,
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(DoubleVerificationPage.appareilKey), findsNothing);
+      }
+    });
+
+    testWidgets('/compte/securite : un autre compte, et la comptabilite dans '
+        'la version des magasins, ne lisent aucun mot sur les versements', (
+      WidgetTester tester,
+    ) async {
+      addTearDown(VersionMagasin.poserPourEssai);
+      for (final (AppRole role, bool magasin) in const <(AppRole, bool)>[
+        (AppRole.student, false),
+        (AppRole.teacher, false),
+        (AppRole.controller, false),
+        (AppRole.accountant, true),
+      ]) {
+        VersionMagasin.poserPourEssai(active: magasin);
+        for (final SituationMfa situation in const <SituationMfa>[
+          MfaAEnroler(),
+          MfaAVerifier('f1'),
+        ]) {
+          final GoRouter routeur = await monterRouteur(
+            tester,
+            Routes.compteSecurite,
+            source: FausseSourceSession(sessionActive(role)),
+            surcharges: <Override>[
+              portMfaProvider.overrideWithValue(_Mfa(situation)),
+            ],
+          );
+          final String cas = '${role.name} $magasin $situation';
+          expect(_chemin(routeur), Routes.compteSecurite, reason: cas);
+          final d = t.compte.doubleVerification;
+          expect(find.text(d.sousTitre), findsOneWidget, reason: cas);
+          for (final String mots in <String>[
+            d.sousTitreVersements,
+            d.introVersements,
+            d.activeePhraseVersements,
+          ]) {
+            expect(find.text(mots), findsNothing, reason: cas);
+          }
+        }
+      }
     });
 
     testWidgets('un enseignant ouvre aussi /compte/paiements-recus, dans SA '

@@ -435,10 +435,14 @@ class ConfigLigneBooleenne extends ConsumerStatefulWidget {
 }
 
 class _ConfigLigneBooleenneEtat extends ConsumerState<ConfigLigneBooleenne> {
+  bool _envoi = false;
   String? _erreur;
 
   Future<void> _basculer(bool v) async {
-    setState(() => _erreur = null);
+    setState(() {
+      _envoi = true;
+      _erreur = null;
+    });
     try {
       await ref.read(serviceConfigurationProvider).ecrire(widget.cle, v);
       widget.onEcrit();
@@ -446,6 +450,8 @@ class _ConfigLigneBooleenneEtat extends ConsumerState<ConfigLigneBooleenne> {
       if (mounted) {
         setState(() => _erreur = widget.erreurEcriture(messageServeur(erreur)));
       }
+    } finally {
+      if (mounted) setState(() => _envoi = false);
     }
   }
 
@@ -458,7 +464,11 @@ class _ConfigLigneBooleenneEtat extends ConsumerState<ConfigLigneBooleenne> {
           title: widget.titre,
           description: widget.description,
           icon: widget.icone,
-          controle: Switch.adaptive(value: widget.valeur, onChanged: _basculer),
+          enCours: _envoi,
+          controle: Switch.adaptive(
+            value: widget.valeur,
+            onChanged: _envoi ? null : _basculer,
+          ),
         ),
         if (_erreur != null) ...<Widget>[
           Padding(

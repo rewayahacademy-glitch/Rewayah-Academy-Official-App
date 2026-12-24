@@ -11,7 +11,9 @@ import '../comptable/modeles_comptable.dart';
 import '../comptable/statuts_comptable.dart';
 import '../i18n/strings.g.dart';
 import 'port_validations_finance.dart';
+import 'port_versement_ordres.dart' show RefusVersement;
 import 'rpc_finance_supabase.dart';
+import 'versement_ordres_supabase.dart';
 
 const String _dependance = 'CPT-BR-09';
 
@@ -62,9 +64,14 @@ class ValidationsFinanceSupabase implements PortValidationsFinance {
       'demandes',
     ))
       // Une nature que cette version de l'application ne connait pas encore
-      // reste a la source : elle se decide depuis une version a jour.
-      if (natureValidationJson(objetJson(d, 'demande')['nature'])
-          case final NatureDemandeValidation _)
+      // reste a la source : elle se decide depuis une version a jour. Une
+      // demande annulee par ses auteurs n'attend plus personne.
+      if (objetJson(d, 'demande')
+          case <String, dynamic>{
+            'nature': final Object? n,
+            'etat': != 'annulee',
+          }
+          when natureValidationJson(n) != null)
         demandeValidationJson(d),
   ];
 
@@ -98,7 +105,7 @@ class ValidationsFinanceSupabase implements PortValidationsFinance {
         ),
         'RV002' => const RefusDecision(MotifRefusDecision.motifObligatoire),
         'RV003' => const RefusDecision(MotifRefusDecision.dejaDecidee),
-        _ => e,
+        _ => _refusDuVersement(e) ?? e,
       };
     }
     return demandeValidationJson(brut);
@@ -120,6 +127,15 @@ class ValidationsFinanceSupabase implements PortValidationsFinance {
       ];
 }
 
+/// Le refus propre a un versement ; nul pour tout autre refus.
+RefusVersement? _refusDuVersement(PostgrestException e) {
+  final RefusVersement? refus = refusVersementDe(e);
+  return e.message.startsWith('versement_') ||
+          refus?.cle == RefusVersement.doubleVerification
+      ? refus
+      : null;
+}
+
 /// L'etat tel que la base l'ecrit.
 String etatValidationSql(EtatDemandeValidation e) => switch (e) {
   EtatDemandeValidation.enAttente => 'en_attente',
@@ -131,12 +147,14 @@ String etatValidationSql(EtatDemandeValidation e) => switch (e) {
 /// ne porte pas encore.
 String? natureValidationSql(NatureDemandeValidation n) => switch (n) {
   NatureDemandeValidation.paiementRecu => 'paiement_recu',
+  NatureDemandeValidation.versement => 'versement',
   _ => null,
 };
 
 /// La nature rendue, ou `null` si cette version ne la connait pas.
 NatureDemandeValidation? natureValidationJson(Object? v) => switch (v) {
   'paiement_recu' => NatureDemandeValidation.paiementRecu,
+  'versement' => NatureDemandeValidation.versement,
   _ => null,
 };
 
@@ -150,6 +168,7 @@ EtatDemandeValidation _etatJson(Object? v) => switch (v) {
 RaisonBlocage _raisonJson(Object? v) => switch (v) {
   'paiement_hors_application' => RaisonBlocage.paiementHorsApplication,
   'auto_paiement' => RaisonBlocage.autoPaiement,
+  'validation_requise' => RaisonBlocage.validationRequise,
   _ => throw FormatException('raison inconnue: $v'),
 };
 
@@ -166,6 +185,7 @@ DemandeValidation demandeValidationJson(Object? brut) {
     for (final Object? a in listeJson(j['actions'], 'actions'))
       if (a == 'approuver') ActionFinance.approuver,
   };
+  final Object? versement = j['versement'];
   final Map<String, dynamic> blocages = objetJson(j['blocages'], 'blocages');
   final Object? blocage = blocages['approuver'];
   return DemandeValidation(
@@ -177,9 +197,12 @@ DemandeValidation demandeValidationJson(Object? brut) {
     objetId: texteNullableJson(j, 'objetId'),
     montant: montantJson(j['montant'], 'montant'),
     raison: _raisonJson(j['raison']),
+    // L'ordre dit deja le mois et la voie.
     precision: switch (texteNullableJson(j, 'reference')) {
-      null => null,
-      final String r => t.comptable.validation.reference(reference: r),
+      final String r when versement == null => t.comptable.validation.reference(
+        reference: r,
+      ),
+      _ => null,
     },
     etat: _etatJson(j['etat']),
     decideur: texteNullableJson(j, 'decideur'),
@@ -193,6 +216,7 @@ DemandeValidation demandeValidationJson(Object? brut) {
         if (blocage != null) ActionFinance.approuver: _raisonJson(blocage),
       },
     ),
+    versement: versement == null ? null : ordreVersementJson(versement),
   );
 }
 

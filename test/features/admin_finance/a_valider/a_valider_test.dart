@@ -20,6 +20,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/port_validations_finance.dart';
+import 'package:rewayah_academy/core/capacites/port_versement_ordres.dart';
 import 'package:rewayah_academy/core/comptable/modeles_comptable.dart';
 import 'package:rewayah_academy/core/comptable/statuts_comptable.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -27,11 +28,14 @@ import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/admin_shell.dart';
+import 'package:rewayah_academy/core/widgets/comptable/ligne_activite.dart'
+    show LigneActivite;
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_finance/a_valider/a_valider_page.dart';
 import 'package:rewayah_academy/features/admin_finance/a_valider/decision_validation.dart';
 import 'package:rewayah_academy/features/admin_finance/finance_page.dart';
+import 'package:rewayah_academy/features/admin_finance/paiements/versements/lignes_versement.dart';
 import 'package:rewayah_academy/features/comptable/paiements/confirmation/confirmation_payout.dart';
 import 'package:rewayah_academy/features/comptable/paiements/detail_paiement_page.dart';
 import 'package:rewayah_academy/features/comptable/validation/suivi_validation.dart';
@@ -40,6 +44,7 @@ import '../../../support/demo/comptable/paiements_demo.dart';
 import '../../../support/demo/comptable/socle_comptable_demo.dart';
 import '../../../support/demo/comptable/validations_demo.dart';
 import '../../../support/demo/demo_finance_page.dart';
+import '../../../support/versements/faux_ordres.dart';
 import '../../comptable/paiements/support_paiements.dart';
 import '../reserve_delegation/support_direction.dart';
 
@@ -226,6 +231,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(find.text(t.sansDonnees.validations), findsOneWidget);
     });
 
     testWidgets('hors ligne avec la liste chargee : aucune decision ne part, '
@@ -699,6 +705,91 @@ void main() {
         taille: telephone,
       );
       expect(find.byKey(SuiviValidation.cle), findsNothing);
+    });
+  });
+
+  group('un versement a un enseignant', () {
+    final x = t.admin.finance.versements;
+    final List<String> attendus = <String>[
+      'Fatou Essai (RA-26-4817)',
+      x.parPour(prestataire: 'Verto', mois: 'novembre 2026'),
+      x.etat.aValider(par: 'Karima Essai', date: '22 décembre 2026'),
+      formaterMontant(usd(12000)),
+    ];
+
+    testWidgets('la liste dit enseignant, mois, montant, prestataire et qui '
+        'l a prepare ; validee, elle dit de faire le virement', (tester) async {
+      final ServeurVersements s = ServeurVersements(
+        ordres: <OrdreVersement>[
+          ordre(
+            motifAutreVoie: 'À sa demande',
+            fichierWiseLe: DateTime(2026, 12, 3),
+          ),
+        ],
+      );
+      final FauxValidations port = FauxValidations(s);
+      await monter(tester, port);
+      final Finder carte = find.byKey(AValiderBloc.cleDemande('o1'));
+      for (final String attendu in attendus.take(3)) {
+        expect(
+          find.descendant(of: carte, matching: find.text(attendu)),
+          findsOneWidget,
+          reason: attendu,
+        );
+      }
+      await ouvrir(tester, 'o1');
+      // Le montant exact, le compte masque, et ce qu'il faut verifier.
+      expect(find.text(attendus[3]), findsWidgets);
+      expect(find.textContaining('1234'), findsOneWidget);
+      expect(find.text('À sa demande'), findsOneWidget);
+      expect(find.byKey(AVerifierVersement.cleFichier), findsOneWidget);
+      // L'historique, sans le code du prestataire que porte sa reference.
+      final Finder historique = find.byType(LigneActivite);
+      expect(historique, findsOneWidget);
+      expect(find.textContaining('(verto)'), findsNothing);
+      await appuyer(tester, find.byKey(FeuilleDecisionValidation.cleValider));
+      expect(port.decisions, <String>['valider:o1']);
+      expect(find.text(v.decisionVersement), findsOneWidget);
+      // La decision s'y ajoute sans rouvrir la feuille.
+      expect(historique, findsNWidgets(2));
+      expect(s.ordres.single.etat, EtatOrdreVersement.valide);
+      // La liste derriere la feuille suit.
+      expect(find.byKey(AValiderBloc.cleVide), findsOneWidget);
+    });
+
+    testWidgets('prepare par moi : aucun « Valider », la raison', (
+      tester,
+    ) async {
+      await monter(
+        tester,
+        FauxValidations(
+          ServeurVersements(ordres: <OrdreVersement>[ordre()]),
+          moi: 'Karima Essai',
+        ),
+      );
+      expect(find.text(v.votreDemandeTitre), findsOneWidget);
+      await ouvrir(tester, 'o1');
+      expect(find.byKey(FeuilleDecisionValidation.cleValider), findsNothing);
+      expect(find.byKey(FeuilleDecisionValidation.cleRefuser), findsNothing);
+      expect(find.text(v.votreDemandePhrase), findsOneWidget);
+    });
+
+    testWidgets('le serveur refuse : la cause, et rien n est valide', (
+      tester,
+    ) async {
+      final ServeurVersements s = ServeurVersements(
+        ordres: <OrdreVersement>[ordre()],
+      );
+      await monter(
+        tester,
+        FauxValidations(s)
+          ..erreur = const RefusVersement('versement_plafond_jour'),
+      );
+      await ouvrir(tester, 'o1');
+      await appuyer(tester, find.byKey(FeuilleDecisionValidation.cleValider));
+      expect(find.text(x.refus.plafondJour), findsOneWidget);
+      expect(find.text(v.decisionVersement), findsNothing);
+      expect(s.ordres.single.etat, EtatOrdreVersement.aValider);
     });
   });
 

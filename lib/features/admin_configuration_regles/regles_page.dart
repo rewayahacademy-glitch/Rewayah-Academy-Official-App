@@ -32,6 +32,7 @@ import '../admin_admissions/ligne_whatsapp_direction.dart'
 import '../admin_personnes/dossier/feuille_confirmation.dart'
     show messageDeRefus;
 import '../priere_serveur/regles_priere.dart';
+import 'regles_versements.dart';
 
 /// **Le defaut de plateforme, jamais l'exception d'un profil.** Quatre de ces
 /// dix cles (`session_duration_minutes`, `session_paid_minimum_minutes`,
@@ -358,6 +359,16 @@ class _Corps extends StatelessWidget {
       onEcrit: onEcrit,
       erreurEcriture: erreurEcriture,
     );
+    // Les versements aux enseignants, en fin de page (rien d'existant ne se
+    // deplace). La version des magasins ne montre aucun montant.
+    final List<Widget> versements = VersionMagasin.active
+        ? const <Widget>[]
+        : sectionReglesVersements(
+            valeurs: valeurs,
+            textes: textes,
+            onEcrit: onEcrit,
+            erreurEcriture: erreurEcriture,
+          );
     // Un serveur d'avant la regle ne rend pas ces cles ; alors la section n'est
     // pas montree, plutot qu'un « 0 min » que rien n'ecrirait.
     if (clesRemplacement.any(absentes.contains)) {
@@ -373,6 +384,7 @@ class _Corps extends StatelessWidget {
           ...priere,
           ...classes,
           ...paiementFamilles,
+          ...versements,
         ],
       );
     }
@@ -517,6 +529,7 @@ class _Corps extends StatelessWidget {
         ...priere,
         ...classes,
         ...paiementFamilles,
+        ...versements,
       ],
     );
   }

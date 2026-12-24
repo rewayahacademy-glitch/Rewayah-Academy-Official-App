@@ -108,7 +108,10 @@ class ChampEtiquete extends StatelessWidget {
     // qu'il faut.
     if (maxLines > 1) {
       final Widget zone = ZoneSaisie(
+        cleChamp: cleChamp,
         controleur: controller,
+        erreur: erreur,
+        lectureSeule: lectureSeule,
         libelle: obligatoire
             ? t.formulaire.champObligatoire(champ: libelle)
             : libelle,

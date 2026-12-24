@@ -80,13 +80,21 @@ class ServiceConfigurationSupabase implements ServiceConfiguration {
   }
 
   @override
-  Future<void> ecrire(String cle, Object valeur) => _client
-      .from('app_config')
-      .update(<String, dynamic>{
-        'value': valeur,
-        'updated_by': _client.auth.currentUser?.id,
-      })
-      .eq('key', cle);
+  Future<void> ecrire(String cle, Object valeur) {
+    final Map<String, dynamic> ligne = <String, dynamic>{
+      'value': valeur,
+      'updated_by': _client.auth.currentUser?.id,
+    };
+    // Un plafond de versement n'a aucune ligne tant que la direction ne l'a pas
+    // pose : c'est ce geste-ci qui la cree.
+    if (clesPlafondsVersement.contains(cle)) {
+      return _client.from('app_config').upsert(<String, dynamic>{
+        'key': cle,
+        ...ligne,
+      });
+    }
+    return _client.from('app_config').update(ligne).eq('key', cle);
+  }
 }
 
 /// Le service de configuration employe par l'application.
@@ -245,6 +253,36 @@ const List<String> clesRegles = <String>[
   clePaiementMoisMax,
   // L'offre du cours individuel. Un serveur d'avant ne rend pas tout.
   ...clesIndividuel,
+  // Les versements aux enseignants. Un serveur d'avant le lot ne rend aucun
+  // interrupteur ; les plafonds manquent tant qu'ils ne sont pas poses.
+  ...clesVersementsActifs,
+  ...clesPlafondsVersement,
+];
+
+/// Les prestataires par lesquels un versement peut se preparer, chacun son
+/// interrupteur, eteint au depart (migration 20261226390500). Le fichier Wise du
+/// mois n'en depend pas.
+const List<String> clesVersementsActifs = <String>[
+  'versement.wise_actif',
+  'versement.stripe_actif',
+  'versement.verto_actif',
+  'versement.payoneer_actif',
+  'versement.pawapay_actif',
+];
+
+/// Le plafond d'un versement et celui d'une journee, en unite mineure de la
+/// devise de reference (de 100 a 10000000, verifie par le declencheur
+/// `app_config_versements`). Aucune valeur de depart : sans les deux, aucun
+/// versement ne se prepare.
+const String clePlafondVersement = 'versement.plafond_unitaire_mineur';
+
+/// Le plafond d'une journee.
+const String clePlafondVersementsJour = 'versement.plafond_jour_mineur';
+
+/// Les deux plafonds.
+const List<String> clesPlafondsVersement = <String>[
+  clePlafondVersement,
+  clePlafondVersementsJour,
 ];
 
 /// Les reglages de la priere, `app_config` (cles `priere.*`).

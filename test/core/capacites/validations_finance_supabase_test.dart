@@ -12,12 +12,15 @@ import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/paiements_saisis_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_saisis.dart';
 import 'package:rewayah_academy/core/capacites/port_validations_finance.dart';
+import 'package:rewayah_academy/core/capacites/port_versement_ordres.dart';
 import 'package:rewayah_academy/core/capacites/validations_finance_supabase.dart';
 import 'package:rewayah_academy/core/comptable/modeles_comptable.dart';
 import 'package:rewayah_academy/core/comptable/statuts_comptable.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../support/versements/reponses_serveur.dart';
 
 /// Une demande en attente, lue par la comptable qui l'a faite.
 const String _enAttenteServeur =
@@ -192,6 +195,76 @@ void main() {
     ).demandes(FiltreDemandesValidation.tout);
     expect(liste, isEmpty);
   });
+
+  test('un versement a valider arrive avec son ordre', () async {
+    Map<String, dynamic>? envoye;
+    final ValidationsFinanceSupabase port =
+        ValidationsFinanceSupabase.avecAppel((
+          String _,
+          Map<String, dynamic>? p,
+        ) async {
+          envoye = p;
+          return reponsesVersements['a valider'];
+        });
+    final DemandeValidation d = (await port.demandes(
+      const FiltreDemandesValidation(nature: NatureDemandeValidation.versement),
+    )).single;
+    expect(envoye?['p_nature'], 'versement');
+    expect(d.nature, NatureDemandeValidation.versement);
+    expect(d.raison, RaisonBlocage.validationRequise);
+    expect(d.demandeur, 'Karima Essai');
+    expect(d.permissions.permet(ActionFinance.approuver), isTrue);
+    // L'ordre dit deja le mois et la voie : la reference ferait doublon.
+    expect(d.precision, isNull);
+    final OrdreVersement? o = d.versement;
+    expect(o?.nom, 'Fatou Essai');
+    expect(o?.mois, DateTime(2026, 10));
+    expect(o?.voie, VoieVersement.verto);
+    expect(o?.montant, const Montant(12000, 'USD'));
+    expect(o?.numeroMasque, '••••1234');
+  });
+
+  test('un versement annule ne se valide plus : il sort de la liste', () async {
+    final List<DemandeValidation> liste = await _port(
+      reponsesVersements['toutes les demandes'],
+    ).demandes(FiltreDemandesValidation.tout);
+    expect(
+      liste.map((DemandeValidation d) => d.etat),
+      <EtatDemandeValidation>[
+        EtatDemandeValidation.enAttente,
+        EtatDemandeValidation.refusee,
+        EtatDemandeValidation.validee,
+      ],
+    );
+  });
+
+  for (final (String message, String code, String cle)
+      in <(String, String, String)>[
+        ('versement_plafond_jour', '22023', 'versement_plafond_jour'),
+        (
+          'validation reservee a une session en double verification',
+          '42501',
+          RefusVersement.doubleVerification,
+        ),
+      ]) {
+    test('valider un versement, refuse par le serveur : $cle', () async {
+      final ValidationsFinanceSupabase port =
+          ValidationsFinanceSupabase.avecAppel(
+            (String _, Map<String, dynamic>? _) async =>
+                throw PostgrestException(message: message, code: code),
+          );
+      await expectLater(
+        port.decider(
+          demandeId: 'd',
+          decision: DecisionValidation.valider,
+          cleIdempotence: 'c',
+        ),
+        throwsA(
+          isA<RefusVersement>().having((RefusVersement r) => r.cle, 'cle', cle),
+        ),
+      );
+    });
+  }
 
   test('decider : les parametres exacts, la demande rendue', () async {
     Map<String, dynamic>? envoye;

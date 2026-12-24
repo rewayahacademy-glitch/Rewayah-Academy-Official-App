@@ -2,7 +2,8 @@
 // du Comptable : paiement sensible (coordonnees changees recemment,
 // beneficiaire lie a l'operateur, premier paiement), retrait de la Reserve
 // strategique ou sortie d'un coffre protege, obligation ponctuelle, sa propre
-// paie.
+// paie ; et les versements aux enseignants, dits ici avec la meme phrase que
+// dans leur feuille (`paiements/versements/`).
 //
 // Rendu DANS le `PageShell` de `FinancePage`, jamais une seconde page. Lit
 // `PortValidationsFinance` : en production le port rend `CapaciteIndisponible`
@@ -22,6 +23,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import '../../../core/capacites/port_validations_finance.dart';
+import '../../../core/capacites/port_versement_ordres.dart' show OrdreVersement;
 import '../../../core/comptable/statuts_comptable.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/theme/app_palette.dart';
@@ -33,6 +35,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/montant_sensible.dart';
 import '../../../core/widgets/pastilles_comptable.dart';
 import '../../../core/widgets/section_header.dart';
+import '../paiements/versements/phrases_versement.dart';
 import '../reserve_delegation/composants_politique.dart' show BlocPolitique;
 import 'decision_validation.dart';
 
@@ -58,6 +61,7 @@ String libelleNatureValidation(NatureDemandeValidation nature) {
     NatureDemandeValidation.payoutDuComptable => n.payoutDuComptable,
     NatureDemandeValidation.sortieCoffreProtege => n.sortieCoffreProtege,
     NatureDemandeValidation.paiementRecu => n.paiementRecu,
+    NatureDemandeValidation.versement => n.versement,
   };
 }
 
@@ -101,6 +105,7 @@ class AValiderBloc extends ConsumerWidget {
         Ecart.vXl,
         BlocPolitique<List<DemandeValidation>>(
           fournisseur: demandesValidationProvider,
+          quoi: t.sansDonnees.validations,
           construire: (List<DemandeValidation> demandes) =>
               _Liste(demandes: demandes),
         ),
@@ -109,22 +114,13 @@ class AValiderBloc extends ConsumerWidget {
   }
 }
 
-class _Liste extends ConsumerWidget {
+class _Liste extends StatelessWidget {
   const _Liste({required this.demandes});
 
   final List<DemandeValidation> demandes;
 
-  Future<void> _ouvrir(
-    BuildContext context,
-    WidgetRef ref,
-    DemandeValidation d,
-  ) async {
-    final bool change = await ouvrirDecisionValidation(context, d);
-    if (change) ref.invalidate(demandesValidationProvider);
-  }
-
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final v = t.comptable.validation;
     final List<DemandeValidation> enAttente = <DemandeValidation>[
       for (final DemandeValidation d in demandes)
@@ -143,7 +139,7 @@ class _Liste extends ConsumerWidget {
           CarteDemandeValidation(
             key: AValiderBloc.cleDemande(liste[i].id),
             demande: liste[i],
-            onOuvrir: () => _ouvrir(context, ref, liste[i]),
+            onOuvrir: () => ouvrirDecisionValidation(context, liste[i]),
           ),
         ],
       ],
@@ -199,12 +195,24 @@ class CarteDemandeValidation extends StatelessWidget {
     );
     final String? decideur = d.decideur;
     final DateTime? quand = d.dateDecision;
-    final String? decision = decideur == null || quand == null
-        ? null
-        : d.etat == EtatDemandeValidation.validee
-        ? v.valideePar(decideur: decideur, date: dateComptable(quand))
-        : v.refuseePar(decideur: decideur, date: dateComptable(quand));
-    final String? motif = d.motifDecision;
+    // Un versement se dit comme dans sa feuille : le prestataire, le mois, et
+    // ou il en est maintenant.
+    final OrdreVersement? ordre = d.versement;
+    final List<String> lignes = ordre != null
+        ? <String>[prestataireEtMois(ordre), phraseEtatVersement(ordre)]
+        : <String>[
+            v.demandePar(demandeur: d.demandeur, date: dateComptable(d.date)),
+            if (decideur != null && quand != null)
+              d.etat == EtatDemandeValidation.validee
+                  ? v.valideePar(decideur: decideur, date: dateComptable(quand))
+                  : v.refuseePar(
+                      decideur: decideur,
+                      date: dateComptable(quand),
+                    ),
+          ];
+    final String? motif = ordre == null
+        ? d.motifDecision
+        : motifEtatVersement(ordre);
     return AppCard(
       onPress: onOuvrir,
       libelleSemantique: v.ouvrir(objet: d.objet),
@@ -233,14 +241,9 @@ class CarteDemandeValidation extends StatelessWidget {
               textes.bodyLarge ?? const TextStyle(),
             ),
           ),
-          Ecart.vXs,
-          Text(
-            v.demandePar(demandeur: d.demandeur, date: dateComptable(d.date)),
-            style: attenue,
-          ),
-          if (decision != null) ...<Widget>[
+          for (final String ligne in lignes) ...<Widget>[
             Ecart.vXs,
-            Text(decision, style: attenue),
+            Text(ligne, style: attenue),
           ],
           if (motif != null) ...<Widget>[
             Ecart.vXs,

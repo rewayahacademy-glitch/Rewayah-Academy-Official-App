@@ -181,7 +181,7 @@ class EntreeJournalCoordonnees {
   final bool validee;
 }
 
-/// Un enseignant a part dans l'export : coordonnees absentes ou incompletes.
+/// Un enseignant a part dans l'export, et pourquoi.
 @immutable
 class EnseignantSansCoordonnees {
   /// Cree la ligne.
@@ -193,6 +193,8 @@ class EnseignantSansCoordonnees {
     this.matricule,
     this.aValider = false,
     this.attentePoint = false,
+    this.ordreEnCours = false,
+    this.autreVoie = false,
   });
 
   /// L'enseignant.
@@ -207,8 +209,8 @@ class EnseignantSansCoordonnees {
   /// Ce qui reste a lui verser.
   final Montant montant;
 
-  /// Vrai s'il n'a aucune coordonnee ; faux si elles sont incompletes ou a
-  /// valider.
+  /// Vrai s'il n'a aucune coordonnee. Si aucune raison n'est vraie, elles sont
+  /// incompletes.
   final bool aucune;
 
   /// Vrai si ses coordonnees sont completes mais pas encore validees.
@@ -217,6 +219,14 @@ class EnseignantSansCoordonnees {
   /// Vrai si le versement du mois attend son point de fin de seance : aucune
   /// ligne n'est ecrite pour lui.
   final bool attentePoint;
+
+  /// Vrai si un versement est deja en cours pour ce mois : l'ecrire dans le
+  /// fichier le paierait deux fois.
+  final bool ordreEnCours;
+
+  /// Vrai si une part du mois est deja partie par une autre voie : le reste
+  /// passe par la meme.
+  final bool autreVoie;
 }
 
 /// Le fichier de paie Wise d'un mois, rendu par le serveur.

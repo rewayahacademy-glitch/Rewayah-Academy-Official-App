@@ -7563,6 +7563,19 @@
         "contestationDetail": "Un enseignant peut contester la paie d'une séance jusqu'à ce nombre de jours après la fin du mois de cette séance. La direction relit alors ses heures mesurées et décide.",
         "bornesJours": "Entre {min} et {max} jours.",
         "refusJours": "Ce délai n'a pas été accepté\u00a0: il va de {min} à {max} jours. Rien n'a changé\u00a0: choisissez un autre nombre."
+      },
+      "versements": {
+        "section": "Versements aux enseignants",
+        "intro": "L'application n'envoie pas d'argent\u00a0: ces réglages disent chez quels prestataires un versement peut être préparé, et jusqu'à quel montant.",
+        "wise": "Un versement à la fois. Le fichier Wise du mois ne dépend pas de ce réglage.",
+        "virement": "Un virement sur le compte de l'enseignant, fait à la main depuis le site de {prestataire}.",
+        "pawapay": "Un versement sur un téléphone. L'application ne demande pas encore ce numéro aux enseignants\u00a0: rien ne peut être préparé par {prestataire} pour l'instant.",
+        "plafondUnitaire": "Plafond par versement",
+        "plafondUnitaireDetail": "Un versement plus élevé est refusé.",
+        "plafondJour": "Plafond du jour",
+        "plafondJourDetail": "Le total des versements d'une journée ne dépasse pas ce montant.",
+        "aPoser": "À poser",
+        "sansPlafond": "Tant qu'un plafond manque, aucun versement ne se prépare."
       }
     },
     "fonctionnalites": {
@@ -9234,7 +9247,7 @@
           "frereSoeur": "frère ou sœur",
           "autre": "autre personne"
         },
-        "titre": "Paie des enseignants par Wise",
+        "titre": "Versements aux enseignants",
         "phrase": "Préparez le fichier de paie du mois, importez-le dans Wise (paiements groupés), puis notez chaque versement fait.",
         "exporter": "Préparer le fichier Wise du mois",
         "noter": "Noter un versement fait",
@@ -9273,7 +9286,136 @@
         "versementNote": "Versement noté.",
         "erreurNoter": "Le versement n'est pas confirmé : vérifiez le montant, la date et la référence, puis réessayez.",
         "erreurChamp": "Ce champ est vide ou mal écrit : corrigez-le, puis notez le versement.",
-        "aucunEnseignant": "Aucun enseignant à payer n'est encore enregistré."
+        "aucunEnseignant": "Aucun enseignant à payer n'est encore enregistré.",
+        "suivisTitre": "Versements suivis à part",
+        "suivisPhrase": "Ces enseignants ne sont pas dans le fichier\u00a0: leur versement se suit dans «\u00a0Préparer et suivre un versement\u00a0».",
+        "suiviEnCours": "Versement en cours",
+        "suiviAutrePrestataire": "Une partie est déjà partie par un autre prestataire"
+      },
+      "versements": {
+        "ligne": "Préparer et suivre un versement",
+        "ligneDetail": "Un enseignant à la fois, par Wise ou un autre prestataire.",
+        "enCoursNombre": "{n} en cours",
+        "intro": "L'application n'envoie pas d'argent\u00a0: une personne prépare, une autre valide dans «\u00a0À valider\u00a0», puis vous faites le virement sur le site du prestataire et le notez ici.",
+        "enCours": "En cours",
+        "aVerser": "Il reste à verser",
+        "traites": "Déjà traités",
+        "vide": "Il ne reste rien à verser pour {mois}.",
+        "reste": "Reste à verser",
+        "parPour": "Par {prestataire}, pour {mois}",
+        "autrePrestataire": "un autre prestataire",
+        "quelquun": "une personne de l'équipe",
+        "dansFichierWise": "Déjà dans le fichier Wise du {date}",
+        "aucunPossible": "Aucun prestataire possible pour l'instant\u00a0: ouvrez pour lire pourquoi.",
+        "explication": "Pourquoi un autre prestataire",
+        "etat": {
+          "aValider": "Préparé par {par} le {date}. Attend la validation d'une autre personne.",
+          "valide": "Validé par {par} le {date}. Le virement reste à faire.",
+          "aConfirmer": "Virement commencé par {par} le {date}. Rien n'est encore noté.",
+          "aConfirmerMoi": "Vous avez commencé ce virement le {date}. Rien n'est encore noté.",
+          "parti": "Envoyé le {date}, noté par {par}.",
+          "retourne": "L'argent est revenu. Noté par {par} le {date}.",
+          "refuse": "Refusé par {par} le {date}.",
+          "annule": "Annulé par {par} le {date}.",
+          "inconnu": "Cette version de l'application ne sait pas lire ce versement. Rechargez l'application."
+        },
+        "preparer": {
+          "payerPar": "Payer par",
+          "payerParPhrase": "Le virement se fait à la main, sur le site de ce prestataire.",
+          "pourquoi": "Pourquoi ne pas passer par Wise\u00a0?",
+          "pourquoiAide": "Ce mois est déjà dans un fichier Wise. La personne qui valide lira votre explication.",
+          "verifierWiseTitre": "À vérifier dans Wise",
+          "verifierWise": "Ce mois est déjà dans le fichier Wise du {date}. Vérifiez dans Wise que ce virement n'est pas parti\u00a0: sinon l'enseignant serait payé deux fois.",
+          "action": "Préparer le versement",
+          "fait": "Versement préparé. Une autre personne le valide dans «\u00a0À valider\u00a0»."
+        },
+        "virement": {
+          "faire": "Faire ce virement",
+          "fairePhrase": "Votre nom s'inscrira sur ce versement et le compte à payer s'affichera.",
+          "reprendre": "Reprendre ce virement",
+          "reprendrePhrase": "Voyez ensemble avant de le reprendre\u00a0: un seul virement doit partir.",
+          "compte": "Compte à payer",
+          "compteVoir": "Voir le compte à payer",
+          "compteEchec": "Le compte à payer n'a pas pu être lu. Réessayez dans un instant.",
+          "comptePhrase": "Faites ce virement sur le site de {prestataire} avec ces coordonnées, puis notez-le ci-dessous.",
+          "compteChez": "Compte {prestataire}",
+          "libelle": "Libellé du virement",
+          "copier": "Copier\u00a0: {champ}",
+          "copieEchec": "La copie n'a pas marché. Recopiez-le à la main.",
+          "dateAide": "Du jour de la validation à aujourd'hui.",
+          "referenceAide": "Le numéro de l'opération donné par {prestataire}, sans espace. Jamais un numéro de compte.",
+          "envoye": "J'ai envoyé l'argent",
+          "fait": "Versement noté. L'enseignant le voit dans «\u00a0Versements reçus\u00a0».",
+          "refuse": "Rien n'est noté. {cause}",
+          "refuseTitre": "Rien n'est noté",
+          "refuseSuite": "Si l'argent est déjà parti, ne refaites pas le virement. Réglez ce qui bloque, puis notez-le ici\u00a0; si c'est impossible, annulez ce versement et notez-le avec «\u00a0Noter un versement fait\u00a0»."
+        },
+        "retour": {
+          "action": "L'argent est revenu",
+          "phrase": "Le versement noté sera annulé dans la paie et ce mois redeviendra à verser. L'enseignant verra ce versement annulé.",
+          "confirmer": "Confirmer le retour",
+          "fait": "Retour noté. Ce mois est de nouveau à verser."
+        },
+        "annulation": {
+          "action": "Annuler ce versement",
+          "phrase": "Ce mois redeviendra à verser.",
+          "phraseCommence": "Si le virement est déjà parti, notez-le juste après avec «\u00a0Noter un versement fait\u00a0»\u00a0: sinon l'enseignant serait payé deux fois.",
+          "confirmer": "Confirmer l'annulation",
+          "garder": "Garder ce versement",
+          "fait": "Versement annulé. Ce mois est de nouveau à verser."
+        },
+        "motifAide": "De 3 à 500 caractères. L'équipe le lira sur ce versement.",
+        "precedent": {
+          "revenuTitre": "Un premier virement est revenu",
+          "revenu": "{montant} par {prestataire}, noté revenu par {par} le {date}.",
+          "revenuVerifier": "Vérifiez chez ce prestataire que l'argent est bien revenu.",
+          "annuleTitre": "Un premier virement a été commencé, puis annulé",
+          "annule": "{montant} par {prestataire}, annulé par {par} le {date}.",
+          "annuleVerifier": "Vérifiez chez ce prestataire que rien n'est parti."
+        },
+        "inconnu": {
+          "titre": "Résultat inconnu",
+          "phrase": "Nous ne savons pas si ce geste est enregistré. Vérifiez avant de recommencer.",
+          "verifier": "Vérifier",
+          "rien": "Rien n'était enregistré\u00a0: vous pouvez recommencer.",
+          "encore": "Nous n'avons pas pu vérifier. Réessayez dans un instant."
+        },
+        "refus": {
+          "voieEteinte": "{prestataire} n'est pas activé. La direction l'active dans Configuration, Règles.",
+          "aucuneVoie": "Aucun prestataire n'est activé. La direction en active un dans Configuration, Règles.",
+          "plafondAbsent": "Les plafonds ne sont pas encore posés. La direction les pose dans Configuration, Règles.",
+          "plafondUnitaire": "Ce montant dépasse le plafond par versement. La direction peut le changer dans Configuration, Règles.",
+          "plafondJour": "Avec ce versement, le plafond du jour serait dépassé. Attendez demain\u00a0; si ce montant le dépasse à lui seul, la direction le change dans Configuration, Règles.",
+          "moisNonClos": "Ce mois n'est pas terminé\u00a0: son montant peut encore changer. Revenez au début du mois suivant.",
+          "ordreEnCours": "Un versement est déjà en cours pour cet enseignant et ce mois\u00a0: suivez-le dans «\u00a0Préparer et suivre un versement\u00a0».",
+          "autreVoie": "Une partie de ce mois est déjà partie par un autre prestataire\u00a0: le reste passe par le même.",
+          "dejaDansWise": "Ce mois est déjà dans un fichier Wise\u00a0: écrivez pourquoi vous passez par un autre prestataire.",
+          "autreDevise": "Un versement de ce mois est noté dans une autre monnaie\u00a0: l'application ne peut pas calculer le reste.",
+          "rienAVerser": "Il ne reste rien à verser à cet enseignant pour ce mois.",
+          "deviseInattendue": "La paie de ce mois n'est pas dans la monnaie des plafonds\u00a0: l'application ne peut pas la contrôler.",
+          "attentePoint": "Un point de fin de séance manque\u00a0: la paie de ce mois attend que l'enseignant l'écrive.",
+          "compteAbsent": "Cet enseignant n'a pas encore donné de compte. Rappelez-lui de remplir «\u00a0Recevoir mes paiements\u00a0».",
+          "compteAbsentPawapay": "L'application ne demande pas encore aux enseignants le téléphone sur lequel les payer\u00a0: rien ne peut être préparé par {prestataire}.",
+          "compteIncomplet": "Les coordonnées de cet enseignant sont incomplètes. Rappelez-lui de les terminer dans «\u00a0Recevoir mes paiements\u00a0».",
+          "compteAValider": "Les coordonnées de cet enseignant attendent une validation\u00a0: ouvrez «\u00a0Coordonnées à valider\u00a0».",
+          "montantChange": "Il reste moins à verser qu'à la préparation.",
+          "compteChange": "Le compte de l'enseignant a changé depuis la préparation.",
+          "preparerAutre": "Annulez ce versement et préparez-en un autre.",
+          "dejaPris": "Une autre personne fait déjà ce virement. Voyez avec elle avant de le reprendre.",
+          "dejaParti": "Ce versement est déjà noté\u00a0: sa date et sa référence sont affichées ici.",
+          "sansValidation": "Ce versement n'est pas encore validé par une autre personne.",
+          "etatChange": "L'état de ce versement a changé entre-temps\u00a0: voici où il en est.",
+          "reference": "Recopiez le numéro de l'opération, sans espace ni accent. Jamais un numéro de compte.",
+          "date": "La date du virement va du jour de la validation à aujourd'hui.",
+          "pasParti": "Ce versement n'est pas noté comme envoyé.",
+          "motif": "Écrivez un motif de 3 à 500 caractères.",
+          "nonAnnulable": "Ce versement ne s'annule plus\u00a0: l'argent est parti. S'il revient, notez-le avec «\u00a0L'argent est revenu\u00a0».",
+          "depasseReste": "Un versement est déjà noté pour ce mois, et il reste moins que ce montant à verser. Ne notez pas deux fois le même.",
+          "doubleVerification": "Ce geste demande la double vérification. Recommencez, puis suivez la fenêtre qui s'ouvre.",
+          "nonAutorise": "Votre compte ne permet pas ce geste\u00a0: il est réservé à la direction et à la comptabilité.",
+          "introuvable": "Ce versement ou cet enseignant n'existe plus. Fermez, puis rouvrez la liste.",
+          "general": "Ce geste a été refusé\u00a0: rien n'a changé. Rouvrez la liste, puis recommencez."
+        }
       },
       "pai": {
         "sousTitre": "Un paiement reçu hors de l'application (virement, espèces) s'enregistre ici, pour un élève. Son mois est alors facturé, puis réglé si le paiement le couvre. Saisi par la comptabilité, il est crédité après la validation de la direction.",
@@ -10815,8 +10957,10 @@
       "saisirCode": "Saisir mon code de vérification",
       "titre": "Sécurité",
       "sousTitre": "La double vérification protège chaque connexion de la direction\u00a0: un mot de passe volé ne suffit pas pour ouvrir ce compte.",
+      "sousTitreVersements": "La double vérification protège les versements\u00a0: un mot de passe volé ne suffit pas pour en préparer un.",
       "titreEnrolement": "Activez la double vérification",
       "introEnrolement": "Un mot de passe volé ne doit pas suffire pour ouvrir ce compte. Ajoutez une seconde étape avec une application d'authentification sur votre téléphone. Le code vous sera ensuite demandé à chaque connexion.",
+      "introVersements": "Un mot de passe volé ne doit pas suffire pour préparer ou noter un versement. Ajoutez une seconde étape avec une application d'authentification sur votre téléphone. Le code vous sera ensuite demandé avant ces gestes.",
       "videPhrase": "Installez-en une sur votre téléphone, par exemple Google Authenticator, Microsoft Authenticator ou Aegis, puis revenez ici.",
       "activeeTitre": "La double vérification est activée",
       "appareil": {
@@ -10827,6 +10971,7 @@
         "illisible": "Ce que cet appareil retient n'a pas pu être lu."
       },
       "activeePhrase": "Le code de votre application d'authentification vous est demandé à chaque connexion.",
+      "activeePhraseVersements": "Le code de votre application d'authentification vous est demandé avant de préparer ou de noter un versement.",
       "feuille": {
         "titre": "Code de vérification",
         "intro": "Ce geste demande la double vérification. Ouvrez votre application d'authentification et saisissez le code à six chiffres affiché pour ce compte.",
@@ -16879,18 +17024,19 @@
       "detailTitre": "Obligation"
     },
     "validation": {
-      "sousTitre": "Les demandes du Comptable qui attendent la décision d'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.",
+      "sousTitre": "Les demandes qui attendent la décision d'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.",
       "aDecider": "À décider",
       "decidees": "Décidées récemment",
       "videTitre": "Rien à valider",
-      "videPhrase": "Les prochaines demandes du Comptable apparaîtront ici.",
+      "videPhrase": "Les prochaines demandes apparaîtront ici.",
       "natures": {
         "payoutSensible": "Paiement sensible",
         "retraitReserve": "Retrait de la Réserve stratégique",
         "obligationAApprouver": "Obligation ponctuelle",
         "payoutDuComptable": "Paie du Comptable",
         "sortieCoffreProtege": "Sortie d'un coffre protégé",
-        "paiementRecu": "Paiement reçu d'une famille"
+        "paiementRecu": "Paiement reçu d'une famille",
+        "versement": "Versement à un enseignant"
       },
       "demandePar": "Demandée par {demandeur} le {date}",
       "valideePar": "Validée par {decideur} le {date}",
@@ -16919,7 +17065,7 @@
       "fermer": "Fermer",
       "confirmerRefus": "Confirmer le refus",
       "motifTitre": "Motif du refus",
-      "motifPhrase": "Le Comptable lira ce motif avec la décision. Choisissez-en un, ou précisez le vôtre.",
+      "motifPhrase": "La personne qui a fait la demande lira ce motif avec la décision. Choisissez-en un, ou précisez le vôtre.",
       "motifs": {
         "coordonnees": "Coordonnées du bénéficiaire à vérifier",
         "montant": "Montant à vérifier à la source",
@@ -16932,6 +17078,7 @@
       "erreurMotif": "Choisissez un motif pour refuser.",
       "erreurMotifAutre": "Précisez le motif pour refuser.",
       "decisionValidee": "Votre décision est enregistrée\u00a0: la demande est validée.",
+      "decisionVersement": "Votre décision est enregistrée. Le virement reste à faire, depuis «\u00a0Préparer et suivre un versement\u00a0».",
       "decisionRefusee": "Votre décision est enregistrée\u00a0: la demande est refusée, avec son motif.",
       "refusTitre": "Décision non enregistrée",
       "refusDemandeur": "Vous avez fait cette demande\u00a0: une autre personne habilitée doit la décider. Rien n'a changé.",
@@ -17330,7 +17477,9 @@
     "reserve": "La politique de réserve n'a pas pu être chargée",
     "vueGlobale": "La vue d'ensemble des finances n'a pas pu être chargée",
     "beneficiaires": "Les bénéficiaires n'ont pas pu être chargés",
-    "profilPaiement": "Ce profil de paiement n'a pas pu être chargé"
+    "profilPaiement": "Ce profil de paiement n'a pas pu être chargé",
+    "validations": "Les demandes à valider n'ont pas pu être chargées",
+    "versements": "Les versements n'ont pas pu être chargés"
   },
   "juridique": {
     "titre": "Informations légales",

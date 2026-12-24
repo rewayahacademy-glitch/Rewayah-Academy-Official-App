@@ -1,5 +1,6 @@
-// Lot FINANCE-ENSEIGNANT (06/11/2026) : « Paie des enseignants par Wise »
-// dans l'onglet Paiements de la direction.
+// Lot FINANCE-ENSEIGNANT (06/11/2026) : « Versements aux enseignants », dans
+// l'onglet Paiements de la direction. « Preparer et suivre un versement » a son
+// essai (`versements_test.dart`).
 //   * le CSV : en-tetes puis lignes, exactement ce que rend le serveur, dans
 //     l'ordre du modele ; separateur virgule, CRLF, UTF-8 ; colonnes publiques
 //     de Wise (Name, sourceCurrency, targetCurrency, Amount, amountCurrency,
@@ -17,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/port_coordonnees_versement.dart';
+import 'package:rewayah_academy/core/capacites/port_versement_ordres.dart';
 import 'package:rewayah_academy/core/capacites/port_versements_paie.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -44,6 +46,14 @@ class _FauxFichier implements PortEnregistrementFichier {
     recus.add((octets, nomFichierPropose, typeMime));
     return 'blob:test';
   }
+}
+
+class _VersementsRefuses extends FauxVersements {
+  _VersementsRefuses(this.refus);
+  final RefusVersement refus;
+
+  @override
+  Future<VersementPaie> noter(VersementANoter v) async => throw refus;
 }
 
 const List<String> enTetesWise = <String>[
@@ -244,6 +254,83 @@ void main() {
         expect(find.text(a.fichierEnregistre), findsOneWidget);
       },
     );
+
+    testWidgets('un mois suivi a part (en cours, ou parti par un autre '
+        'prestataire) : dit pour ce qu il est, jamais « coordonnees '
+        'manquantes »', (WidgetTester tester) async {
+      EnseignantSansCoordonnees suivi(String id, {bool enCours = false}) =>
+          EnseignantSansCoordonnees(
+            enseignantId: id,
+            nom: 'Personne $id',
+            montant: const Montant(1000, 'USD'),
+            aucune: false,
+            ordreEnCours: enCours,
+            autreVoie: !enCours,
+          );
+      await _monter(
+        tester,
+        port: FauxCoordonnees(
+          export: ExportWise(
+            exportId: 'x2',
+            mois: DateTime(2026, 10),
+            colonnes: enTetesWise,
+            lignes: const <List<String>>[ligneMamadou],
+            manquants: <EnseignantSansCoordonnees>[
+              suivi('e1', enCours: true),
+              suivi('e2'),
+            ],
+            total: const Montant(3174, 'USD'),
+          ),
+        ),
+      );
+      await _toucher(tester, find.byKey(BlocPaieWise.cleExporter));
+      await _toucher(tester, find.byKey(FeuilleExportWise.cleAction));
+      expect(find.text(a.suivisTitre), findsOneWidget);
+      expect(find.text(a.suiviEnCours), findsOneWidget);
+      expect(find.text(a.suiviAutrePrestataire), findsOneWidget);
+      expect(find.text(a.manquantsTitre), findsNothing);
+      expect(find.text(a.manquantIncompletes), findsNothing);
+    });
+
+    testWidgets('noter, refuse par le serveur : la cause, et rien n est dit '
+        'note', (WidgetTester tester) async {
+      for (final (String cle, String phrase) in <(String, String)>[
+        (
+          RefusVersement.ordreEnCours,
+          t.admin.finance.versements.refus.ordreEnCours,
+        ),
+        (
+          'versement_depasse_reste',
+          t.admin.finance.versements.refus.depasseReste,
+        ),
+        (RefusVersement.general, a.erreurNoter),
+      ]) {
+        await _monter(
+          tester,
+          port: FauxCoordonnees(),
+          versements: _VersementsRefuses(RefusVersement(cle)),
+        );
+        await _toucher(tester, find.byKey(BlocPaieWise.cleNoter));
+        await _toucher(
+          tester,
+          find.byKey(FeuilleNoterVersement.cleEnseignant('e1')),
+        );
+        for (final (Key champ, String saisie) in <(Key, String)>[
+          (FeuilleNoterVersement.cleMontant, '25,87'),
+          (FeuilleNoterVersement.cleReference, 'TX-1'),
+        ]) {
+          final Finder f = find.descendant(
+            of: find.byKey(champ),
+            matching: find.byType(EditableText),
+          );
+          await tester.ensureVisible(f);
+          await tester.enterText(f, saisie);
+        }
+        await _toucher(tester, find.byKey(FeuilleNoterVersement.cleAction));
+        expect(find.text(phrase), findsOneWidget, reason: cle);
+        expect(find.byKey(FeuilleNoterVersement.cleFait), findsNothing);
+      }
+    });
 
     testWidgets('valider : seules les coordonnees a valider ; detail du compte '
         'd un tiers ; validation de la ligne lue', (WidgetTester tester) async {

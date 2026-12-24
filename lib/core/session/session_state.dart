@@ -171,6 +171,12 @@ class SessionState {
   bool get peutActiverDoubleVerification =>
       role == AppRole.admin && observation == null;
 
+  /// Capacite « le code pour les versements » : la comptabilite, a qui le code
+  /// n'est demande que pour preparer ou noter un versement. Compte > Securite
+  /// lui dit ces gestes-la, pas ceux de la direction. Un widget lit cette
+  /// capacite, jamais le role.
+  bool get codePourVersements => role == AppRole.accountant;
+
   /// Vrai quand une session existe.
   bool get connecte => profileId != null;
 

@@ -22,8 +22,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/magasin/version_magasin.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/session/session_controleur.dart' show sessionProvider;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -72,19 +74,33 @@ class _DoubleVerificationPageState
   /// Le premier code vient d'etre accepte, dans cette page.
   bool _activeeIci = false;
 
+  /// Vrai pour la comptabilite, que la feuille du code amene ici : elle ne
+  /// donne le code que pour un versement. Tout autre compte garde les mots de
+  /// la direction, comme une page montee sans session (demonstration, test). La
+  /// version des magasins aussi : elle n'a aucune page de paiement.
+  bool get _pourVersements {
+    if (VersionMagasin.active) return false;
+    try {
+      return ref.watch(sessionProvider.select((s) => s.codePourVersements));
+    } on Object {
+      return false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = t.compte.doubleVerification;
+    final bool pourVersements = _pourVersements;
     return PageShell(
       titre: d.titre,
-      sousTitre: d.sousTitre,
+      sousTitre: pourVersements ? d.sousTitreVersements : d.sousTitre,
       onRetour: () => retourBureau(context, repli: Routes.compte),
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
           child: _activeeIci
-              ? const _ActiveeEtAppareil()
+              ? _ActiveeEtAppareil(pourVersements: pourVersements)
               : BlocAsynchrone<SituationMfa>(
                   valeur: ref.watch(situationMfaProvider),
                   squelette: const Skeleton.liste(lignes: 2),
@@ -97,10 +113,14 @@ class _DoubleVerificationPageState
                         onAction: reessayer,
                       ),
                   construire: (SituationMfa s) => switch (s) {
-                    MfaAVerifier() => const _ActiveeEtAppareil(),
+                    MfaAVerifier() => _ActiveeEtAppareil(
+                      pourVersements: pourVersements,
+                    ),
                     MfaAEnroler() => FluxMfa(
                       titreEnrolement: d.titreEnrolement,
-                      introEnrolement: d.introEnrolement,
+                      introEnrolement: pourVersements
+                          ? d.introVersements
+                          : d.introEnrolement,
                       videPhrase: d.videPhrase,
                       onReussi: () {
                         if (mounted) setState(() => _activeeIci = true);
@@ -115,7 +135,9 @@ class _DoubleVerificationPageState
 }
 
 class _Activee extends StatelessWidget {
-  const _Activee();
+  const _Activee({required this.pourVersements});
+
+  final bool pourVersements;
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +155,7 @@ class _Activee extends StatelessWidget {
             Text(d.activeeTitre, style: textes.titleMedium),
             Ecart.vSm,
             Text(
-              d.activeePhrase,
+              pourVersements ? d.activeePhraseVersements : d.activeePhrase,
               style: palette.inkStrong.applyTo(
                 textes.bodyMedium ?? const TextStyle(),
               ),
@@ -145,15 +167,21 @@ class _Activee extends StatelessWidget {
   }
 }
 
-/// La carte « activee », puis celle de cet appareil.
+/// La carte « activee », puis celle de cet appareil. La comptabilite n'a pas la
+/// seconde : seule la seconde etape de la connexion retient un appareil.
 class _ActiveeEtAppareil extends StatelessWidget {
-  const _ActiveeEtAppareil();
+  const _ActiveeEtAppareil({required this.pourVersements});
+
+  final bool pourVersements;
 
   @override
-  Widget build(BuildContext context) => const Column(
+  Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
-    children: <Widget>[_Activee(), Ecart.vLg, _Appareil()],
+    children: <Widget>[
+      _Activee(pourVersements: pourVersements),
+      if (!pourVersements) ...const <Widget>[Ecart.vLg, _Appareil()],
+    ],
   );
 }
 

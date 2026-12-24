@@ -142,6 +142,7 @@ import 'core/capacites/port_support.dart';
 import 'core/capacites/port_suppressions_admin.dart';
 import 'core/capacites/port_tarifs_particuliers.dart';
 import 'core/capacites/port_validations_finance.dart';
+import 'core/capacites/port_versement_ordres.dart';
 import 'core/capacites/port_versements_paie.dart';
 import 'core/capacites/profil_eleve_titulaire_supabase.dart';
 import 'core/capacites/progression_famille_supabase.dart';
@@ -157,6 +158,7 @@ import 'core/capacites/support_supabase.dart';
 import 'core/capacites/suppressions_admin_supabase.dart';
 import 'core/capacites/tarifs_particuliers_supabase.dart';
 import 'core/capacites/validations_finance_supabase.dart';
+import 'core/capacites/versement_ordres_supabase.dart';
 import 'core/capacites/versements_paie_supabase.dart';
 import 'core/communications/capacites_communication.dart';
 import 'core/communications/capacites_communication_supabase.dart';
@@ -1035,6 +1037,11 @@ List<Override> _surchargesAppReelle() => <Override>[
   // Versements recus ».
   portVersementsPaieProvider.overrideWithValue(
     VersementsPaieSupabase(Supabase.instance.client),
+  ),
+  // Un versement par n'importe quel prestataire : prepare, valide par une autre
+  // personne, fait a la main, puis note.
+  portVersementOrdresProvider.overrideWithValue(
+    VersementOrdresSupabase(Supabase.instance.client),
   ),
   // Paie des enseignants par mois (B2.5, migration 20261102200000) : lecture
   // seule, direction et comptabilite ; montants arretes par le serveur.

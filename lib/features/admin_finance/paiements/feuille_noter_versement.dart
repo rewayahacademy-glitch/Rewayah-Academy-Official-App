@@ -1,5 +1,5 @@
-// La feuille « Noter un versement fait », ouverte depuis « Paie des enseignants
-// par Wise » (`paie_wise.dart`). Le versement deja parti (Wise ou autre) est
+// La feuille « Noter un versement fait », ouverte depuis « Versements aux
+// enseignants » (`paie_wise.dart`). Le versement deja parti (Wise ou autre) est
 // note ; l'enseignant le voit dans « Versements recus ». Une cle d'idempotence
 // est tiree une fois par feuille : « Reessayer » ne note jamais deux
 // versements.
@@ -15,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/capacites/port_coordonnees_versement.dart';
+import '../../../core/capacites/port_versement_ordres.dart' show RefusVersement;
 import '../../../core/capacites/port_versements_paie.dart';
 import '../../../core/finance/montant.dart';
 import '../../../core/i18n/strings.g.dart';
@@ -30,6 +31,7 @@ import '../../paiements_recus/etat_coordonnees.dart'
     show caracteresInterditsVersement, libelleMoyenVersement;
 import 'paie_wise.dart' show ChoixMoisPaie, moisPaieParDefaut;
 import 'paiements_page.dart' show mineurDepuisSaisie;
+import 'versements/phrases_versement.dart' show phraseRefusVersement;
 
 /// La feuille « Noter un versement fait ».
 class FeuilleNoterVersement extends ConsumerStatefulWidget {
@@ -77,10 +79,9 @@ class _FeuilleNoterVersementEtat extends ConsumerState<FeuilleNoterVersement> {
   MoyenVersement _moyen = MoyenVersement.virementBancaire;
   final Set<String> _erreurs = <String>{};
   bool _enCours = false;
-  bool _echec = false;
 
-  /// Le serveur a refuse : le mois attend un point de fin de seance.
-  bool _attentePoint = false;
+  /// Pourquoi rien n'est note, ou nul.
+  String? _echec;
   bool _fait = false;
 
   // La devise source du fichier Wise ; un versement dans une autre devise se
@@ -117,8 +118,7 @@ class _FeuilleNoterVersementEtat extends ConsumerState<FeuilleNoterVersement> {
       _erreurs
         ..clear()
         ..addAll(erreurs);
-      _echec = false;
-      _attentePoint = false;
+      _echec = null;
     });
     if (erreurs.isNotEmpty) return;
     setState(() => _enCours = true);
@@ -139,14 +139,20 @@ class _FeuilleNoterVersementEtat extends ConsumerState<FeuilleNoterVersement> {
           );
       if (mounted) setState(() => _fait = true);
     } on VersementAttentePoint {
+      if (mounted) setState(() => _echec = t.pointSeance.direction.noter);
+    } on RefusVersement catch (e) {
+      // Un refus sans cause connue garde la phrase qui fait relire la saisie.
       if (mounted) {
-        setState(() {
-          _echec = true;
-          _attentePoint = true;
-        });
+        setState(
+          () => _echec = e.cle == RefusVersement.general
+              ? t.admin.finance.paieWise.erreurNoter
+              : phraseRefusVersement(e.cle),
+        );
       }
     } on Object {
-      if (mounted) setState(() => _echec = true);
+      if (mounted) {
+        setState(() => _echec = t.admin.finance.paieWise.erreurNoter);
+      }
     } finally {
       if (mounted) setState(() => _enCours = false);
     }
@@ -273,12 +279,10 @@ class _FeuilleNoterVersementEtat extends ConsumerState<FeuilleNoterVersement> {
           aide: aide('note', a.noteAide),
         ),
         Ecart.vLg,
-        if (_echec) ...<Widget>[
+        if (_echec case final String cause) ...<Widget>[
           BandeauAttention(
             titre: a.noterTitre,
-            message: _attentePoint
-                ? t.pointSeance.direction.noter
-                : a.erreurNoter,
+            message: cause,
             ton: TonEtat.alerte,
           ),
           Ecart.vLg,

@@ -25,6 +25,7 @@ import '../comptable/modeles_comptable.dart';
 import '../comptable/statuts_comptable.dart';
 import '../finance/montant.dart';
 import 'capacite_indisponible.dart';
+import 'port_versement_ordres.dart' show OrdreVersement;
 
 /// La nature d'une demande de validation.
 enum NatureDemandeValidation {
@@ -46,6 +47,9 @@ enum NatureDemandeValidation {
   /// Un paiement recu hors application, saisi par la comptabilite : il est
   /// credite a l'eleve apres la validation de la direction.
   paiementRecu,
+
+  /// Un versement a un enseignant, prepare et pas encore parti.
+  versement,
 }
 
 /// Une demande de validation.
@@ -67,6 +71,7 @@ class DemandeValidation {
     this.dateDecision,
     this.precision,
     this.permissions = PermissionsFinance.lectureSeule,
+    this.versement,
   });
 
   /// L'identifiant.
@@ -113,6 +118,9 @@ class DemandeValidation {
   /// la source : `approuver` (valider ou refuser) permise, ou bloquee avec
   /// la raison rendue (`autoPaiement` : c'est sa propre demande).
   final PermissionsFinance permissions;
+
+  /// L'ordre a valider, pour [NatureDemandeValidation.versement].
+  final OrdreVersement? versement;
 }
 
 /// La decision.
@@ -166,8 +174,9 @@ enum MotifRefusDecision {
   dejaDecidee,
 }
 
-/// Le refus explicite d'une decision par la source : rien n'a change. Toute
-/// autre erreur laisse l'issue inconnue (la reponse a pu se perdre).
+/// Le refus explicite d'une decision par la source : rien n'a change. Un
+/// versement refuse pour une regle qui lui est propre jette `RefusVersement`.
+/// Toute autre erreur laisse l'issue inconnue (la reponse a pu se perdre).
 class RefusDecision implements Exception {
   /// Cree le refus.
   const RefusDecision(this.motif);

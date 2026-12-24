@@ -7470,6 +7470,19 @@
         "contestationDetail": "A teacher can dispute the pay for a session up to this number of days after the end of that session's month. The management then reviews the measured times and decides.",
         "bornesJours": "Between {min} and {max} days.",
         "refusJours": "This time was not accepted: it runs from {min} to {max} days. Nothing changed: choose another number."
+      },
+      "versements": {
+        "section": "Payments to teachers",
+        "intro": "The app does not send money: these settings say through which providers a payment can be prepared, and up to what amount.",
+        "wise": "One payment at a time. The month's Wise file does not depend on this setting.",
+        "virement": "A transfer to the teacher's account, made by hand from the {prestataire} website.",
+        "pawapay": "A payment to a phone. The app does not ask teachers for this number yet: nothing can be prepared through {prestataire} for now.",
+        "plafondUnitaire": "Ceiling per payment",
+        "plafondUnitaireDetail": "A higher payment is refused.",
+        "plafondJour": "Ceiling per day",
+        "plafondJourDetail": "The total of a day's payments does not go above this amount.",
+        "aPoser": "To be set",
+        "sansPlafond": "As long as a ceiling is missing, no payment can be prepared."
       }
     },
     "fonctionnalites": {
@@ -9141,7 +9154,7 @@
           "frereSoeur": "brother or sister",
           "autre": "another person"
         },
-        "titre": "Teachers' pay through Wise",
+        "titre": "Payments to teachers",
         "phrase": "Prepare the month's pay file, import it into Wise (batch payments), then note each payment made.",
         "exporter": "Prepare the month's Wise file",
         "noter": "Note a payment made",
@@ -9180,7 +9193,136 @@
         "versementNote": "Payment noted.",
         "erreurNoter": "The payment is not confirmed: check the amount, the date and the reference, then try again.",
         "erreurChamp": "This field is empty or badly written: correct it, then note the payment.",
-        "aucunEnseignant": "No teacher to pay is registered yet."
+        "aucunEnseignant": "No teacher to pay is registered yet.",
+        "suivisTitre": "Payments followed separately",
+        "suivisPhrase": "These teachers are not in the file: their payment is followed in \"Prepare and follow a payment\".",
+        "suiviEnCours": "Payment in progress",
+        "suiviAutrePrestataire": "Part has already gone out through another provider"
+      },
+      "versements": {
+        "ligne": "Prepare and follow a payment",
+        "ligneDetail": "One teacher at a time, through Wise or another provider.",
+        "enCoursNombre": "{n} in progress",
+        "intro": "The app does not send money: one person prepares, another validates in \"To validate\", then you make the transfer on the provider's website and note it here.",
+        "enCours": "In progress",
+        "aVerser": "Still to pay",
+        "traites": "Already handled",
+        "vide": "Nothing is left to pay for {mois}.",
+        "reste": "Left to pay",
+        "parPour": "Through {prestataire}, for {mois}",
+        "autrePrestataire": "another provider",
+        "quelquun": "a member of the team",
+        "dansFichierWise": "Already in the Wise file of {date}",
+        "aucunPossible": "No provider is possible for now: open to read why.",
+        "explication": "Why another provider",
+        "etat": {
+          "aValider": "Prepared by {par} on {date}. Waiting for another person to validate it.",
+          "valide": "Validated by {par} on {date}. The transfer still has to be made.",
+          "aConfirmer": "Transfer started by {par} on {date}. Nothing is noted yet.",
+          "aConfirmerMoi": "You started this transfer on {date}. Nothing is noted yet.",
+          "parti": "Sent on {date}, noted by {par}.",
+          "retourne": "The money came back. Noted by {par} on {date}.",
+          "refuse": "Declined by {par} on {date}.",
+          "annule": "Cancelled by {par} on {date}.",
+          "inconnu": "This version of the app cannot read this payment. Reload the app."
+        },
+        "preparer": {
+          "payerPar": "Pay through",
+          "payerParPhrase": "The transfer is made by hand, on that provider's website.",
+          "pourquoi": "Why not go through Wise?",
+          "pourquoiAide": "This month is already in a Wise file. The person who validates will read your explanation.",
+          "verifierWiseTitre": "To check in Wise",
+          "verifierWise": "This month is already in the Wise file of {date}. Check in Wise that this transfer has not gone out: otherwise the teacher would be paid twice.",
+          "action": "Prepare the payment",
+          "fait": "Payment prepared. Another person validates it in \"To validate\"."
+        },
+        "virement": {
+          "faire": "Make this transfer",
+          "fairePhrase": "Your name will be written on this payment and the account to pay will appear.",
+          "reprendre": "Take over this transfer",
+          "reprendrePhrase": "Talk to each other before taking it over: only one transfer must go out.",
+          "compte": "Account to pay",
+          "compteVoir": "Show the account to pay",
+          "compteEchec": "The account to pay could not be loaded. Try again in a moment.",
+          "comptePhrase": "Make this transfer on the {prestataire} website with these details, then note it below.",
+          "compteChez": "{prestataire} account",
+          "libelle": "Transfer description",
+          "copier": "Copy: {champ}",
+          "copieEchec": "Copying did not work. Write it out by hand.",
+          "dateAide": "From the day of validation to today.",
+          "referenceAide": "The transaction number given by {prestataire}, without spaces. Never an account number.",
+          "envoye": "I have sent the money",
+          "fait": "Payment noted. The teacher sees it in \"Payments received\".",
+          "refuse": "Nothing is noted. {cause}",
+          "refuseTitre": "Nothing is noted",
+          "refuseSuite": "If the money has already gone out, do not make the transfer again. Settle what is blocking, then note it here; if that is not possible, cancel this payment and note it with \"Note a payment made\"."
+        },
+        "retour": {
+          "action": "The money came back",
+          "phrase": "The noted payment will be cancelled in the pay and this month will be owed again. The teacher will see this payment as cancelled.",
+          "confirmer": "Confirm the return",
+          "fait": "Return noted. This month is owed again."
+        },
+        "annulation": {
+          "action": "Cancel this payment",
+          "phrase": "This month will be owed again.",
+          "phraseCommence": "If the transfer has already gone out, note it right afterwards with \"Note a payment made\": otherwise the teacher would be paid twice.",
+          "confirmer": "Confirm the cancellation",
+          "garder": "Keep this payment",
+          "fait": "Payment cancelled. This month is owed again."
+        },
+        "motifAide": "From 3 to 500 characters. The team will read it on this payment.",
+        "precedent": {
+          "revenuTitre": "A first transfer came back",
+          "revenu": "{montant} through {prestataire}, noted as returned by {par} on {date}.",
+          "revenuVerifier": "Check with that provider that the money really came back.",
+          "annuleTitre": "A first transfer was started, then cancelled",
+          "annule": "{montant} through {prestataire}, cancelled by {par} on {date}.",
+          "annuleVerifier": "Check with that provider that nothing went out."
+        },
+        "inconnu": {
+          "titre": "Unknown result",
+          "phrase": "We do not know whether this was saved. Check before trying again.",
+          "verifier": "Check",
+          "rien": "Nothing was saved: you can try again.",
+          "encore": "We could not check. Try again in a moment."
+        },
+        "refus": {
+          "voieEteinte": "{prestataire} is not switched on. The management switches it on in Settings, Rules.",
+          "aucuneVoie": "No provider is switched on. The management switches one on in Settings, Rules.",
+          "plafondAbsent": "The ceilings are not set yet. The management sets them in Settings, Rules.",
+          "plafondUnitaire": "This amount is above the ceiling per payment. The management can change it in Settings, Rules.",
+          "plafondJour": "This payment would go over the day's ceiling. Wait until tomorrow; if this amount alone is above it, the management changes it in Settings, Rules.",
+          "moisNonClos": "This month is not over: its amount can still change. Come back at the start of the next month.",
+          "ordreEnCours": "A payment is already in progress for this teacher and this month: follow it in \"Prepare and follow a payment\".",
+          "autreVoie": "Part of this month has already gone out through another provider: the rest goes through the same one.",
+          "dejaDansWise": "This month is already in a Wise file: write why you are using another provider.",
+          "autreDevise": "A payment for this month is noted in another currency: the app cannot work out what is left.",
+          "rienAVerser": "Nothing is left to pay this teacher for this month.",
+          "deviseInattendue": "This month's pay is not in the currency of the ceilings: the app cannot check it.",
+          "attentePoint": "An end-of-session check is missing: this month's pay waits for the teacher to write it.",
+          "compteAbsent": "This teacher has not given an account yet. Remind them to fill in \"Receive my payments\".",
+          "compteAbsentPawapay": "The app does not yet ask teachers for the phone to pay them on: nothing can be prepared through {prestataire}.",
+          "compteIncomplet": "This teacher's details are incomplete. Remind them to finish them in \"Receive my payments\".",
+          "compteAValider": "This teacher's details are waiting for validation: open \"Details to validate\".",
+          "montantChange": "Less is owed than when this was prepared.",
+          "compteChange": "The teacher's account has changed since this was prepared.",
+          "preparerAutre": "Cancel this payment and prepare another one.",
+          "dejaPris": "Someone else is already making this transfer. Talk to them before taking it over.",
+          "dejaParti": "This payment is already noted: its date and reference are shown here.",
+          "sansValidation": "Another person has not validated this payment yet.",
+          "etatChange": "This payment has moved on in the meantime: here is where it stands.",
+          "reference": "Copy the transaction number, without spaces or accents. Never an account number.",
+          "date": "The transfer date runs from the day of validation to today.",
+          "pasParti": "This payment is not noted as sent.",
+          "motif": "Write a reason of 3 to 500 characters.",
+          "nonAnnulable": "This payment can no longer be cancelled: the money has gone out. If it comes back, note it with \"The money came back\".",
+          "depasseReste": "A payment is already noted for this month, and less than this amount is left to pay. Do not note the same one twice.",
+          "doubleVerification": "This needs double verification. Try again, then follow the window that opens.",
+          "nonAutorise": "Your account does not allow this: it is reserved for the management and accounting.",
+          "introuvable": "This payment or this teacher no longer exists. Close, then open the list again.",
+          "general": "This was refused: nothing has changed. Open the list again, then try again."
+        }
       },
       "pai": {
         "sousTitre": "A payment received outside the app (transfer, cash) is recorded here, for a student. Their month is then invoiced, then settled if the payment covers it. Entered by accounting, it is credited after the management's validation.",
@@ -10818,8 +10960,10 @@
       "saisirCode": "Enter my verification code",
       "titre": "Security",
       "sousTitre": "Double verification protects every management sign-in: a stolen password is not enough to open this account.",
+      "sousTitreVersements": "Double verification protects payments: a stolen password is not enough to prepare one.",
       "titreEnrolement": "Turn on double verification",
       "introEnrolement": "A stolen password must not be enough to open this account. Add a second step with an authentication app on your phone. The code will then be asked for at every sign-in.",
+      "introVersements": "A stolen password must not be enough to prepare or note a payment. Add a second step with an authentication app on your phone. The code will then be asked for before you do either.",
       "videPhrase": "Install one on your phone, for example Google Authenticator, Microsoft Authenticator or Aegis, then come back here.",
       "activeeTitre": "Double verification is on",
       "appareil": {
@@ -10830,6 +10974,7 @@
         "illisible": "What this device remembers could not be read."
       },
       "activeePhrase": "The code from your authentication app is asked for at every sign-in.",
+      "activeePhraseVersements": "The code from your authentication app is asked for before you prepare or note a payment.",
       "feuille": {
         "titre": "Verification code",
         "intro": "This action requires double verification. Open your authentication app and enter the six-digit code shown for this account.",
@@ -16891,18 +17036,19 @@
       "detailTitre": "Obligation"
     },
     "validation": {
-      "sousTitre": "Accountant requests awaiting the decision of another authorized person. Whoever asks never validates their own request.",
+      "sousTitre": "Requests awaiting the decision of another authorized person. Whoever asks never validates their own request.",
       "aDecider": "To decide",
       "decidees": "Recently decided",
       "videTitre": "Nothing to validate",
-      "videPhrase": "The Accountant's next requests will appear here.",
+      "videPhrase": "The next requests will appear here.",
       "natures": {
         "payoutSensible": "Sensitive payment",
         "retraitReserve": "Strategic reserve withdrawal",
         "obligationAApprouver": "One-off obligation",
         "payoutDuComptable": "Accountant's pay",
         "sortieCoffreProtege": "Outflow from a protected vault",
-        "paiementRecu": "Payment received from a family"
+        "paiementRecu": "Payment received from a family",
+        "versement": "Payment to a teacher"
       },
       "demandePar": "Requested by {demandeur} on {date}",
       "valideePar": "Validated by {decideur} on {date}",
@@ -16931,7 +17077,7 @@
       "fermer": "Close",
       "confirmerRefus": "Confirm the refusal",
       "motifTitre": "Reason for refusal",
-      "motifPhrase": "The Accountant will read this reason with the decision. Choose one, or give your own.",
+      "motifPhrase": "The person who made the request will read this reason with the decision. Choose one, or give your own.",
       "motifs": {
         "coordonnees": "Beneficiary's details to verify",
         "montant": "Amount to verify at the source",
@@ -16944,6 +17090,7 @@
       "erreurMotif": "Choose a reason to decline.",
       "erreurMotifAutre": "Give the reason to decline.",
       "decisionValidee": "Your decision is saved: the request is validated.",
+      "decisionVersement": "Your decision is saved. The transfer still has to be made, from \"Prepare and follow a payment\".",
       "decisionRefusee": "Your decision is saved: the request is declined, with its reason.",
       "refusTitre": "Decision not saved",
       "refusDemandeur": "You made this request: another authorized person must decide it. Nothing has changed.",
@@ -17342,7 +17489,9 @@
     "reserve": "The reserve policy could not be loaded",
     "vueGlobale": "The overview of finances could not be loaded",
     "beneficiaires": "The beneficiaries could not be loaded",
-    "profilPaiement": "This payment profile could not be loaded"
+    "profilPaiement": "This payment profile could not be loaded",
+    "validations": "The requests to validate could not be loaded",
+    "versements": "The payments could not be loaded"
   },
   "juridique": {
     "titre": "Legal information",

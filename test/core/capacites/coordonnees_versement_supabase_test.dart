@@ -8,6 +8,8 @@ import 'package:rewayah_academy/core/capacites/port_coordonnees_versement.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../support/versements/reponses_serveur.dart';
+
 void main() {
   final Map<String, Object?> lecture = <String, Object?>{
     'prestataire': 'wise',
@@ -155,6 +157,37 @@ void main() {
     expect(e.lignes.single, <String>['Mamadou Diallo', '31.74']);
     expect(e.manquants.single.aucune, isFalse);
     expect(fichierCsvWise(e), 'Name,Amount\r\nMamadou Diallo,31.74\r\n');
+  });
+
+  test('export : un versement en cours, ou parti par une autre voie, a sa '
+      'raison', () async {
+    final Map<String, dynamic> export =
+        reponsesVersements['export'] as Map<String, dynamic>;
+    final CoordonneesVersementSupabase port =
+        CoordonneesVersementSupabase.avecAppel(
+          (String f, Map<String, dynamic>? p) async => export,
+        );
+    final EnseignantSansCoordonnees fatou = (await port.exporter(
+      DateTime(2026, 10),
+    )).manquants.singleWhere((EnseignantSansCoordonnees m) => m.ordreEnCours);
+    expect(fatou.nom, 'Fatou Essai');
+    expect(fatou.aucune, isFalse);
+    expect(fatou.autreVoie, isFalse);
+    final EnseignantSansCoordonnees ailleurs =
+        (await CoordonneesVersementSupabase.avecAppel(
+          (String f, Map<String, dynamic>? p) async => <String, dynamic>{
+            ...export,
+            'manquants': <Object?>[
+              <String, dynamic>{
+                ...(export['manquants'] as List<dynamic>).first
+                    as Map<String, dynamic>,
+                'raison': 'autre_voie',
+              },
+            ],
+          },
+        ).exporter(DateTime(2026, 10))).manquants.single;
+    expect(ailleurs.autreVoie, isTrue);
+    expect(ailleurs.ordreEnCours, isFalse);
   });
 
   // Injection de formule dans le tableur.

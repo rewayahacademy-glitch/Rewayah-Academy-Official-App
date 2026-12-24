@@ -1,19 +1,23 @@
-// « Paie des enseignants par Wise », dans l'onglet Paiements de la Finance de
-// la direction (lot FINANCE-ENSEIGNANT, 06/11/2026 ; decision du directeur du
-// 06/11 : paiement groupe Wise par fichier CSV). Zone confiee par le
-// garde-cap : `lib/features/admin_finance/paiements/`.
+// « Versements aux enseignants », dans l'onglet Paiements de la Finance de la
+// direction et chez la comptabilite (lot FINANCE-ENSEIGNANT, 06/11/2026 ;
+// decision du directeur du 06/11 : paiement groupe Wise par fichier CSV). Zone
+// confiee par le garde-cap : `lib/features/admin_finance/paiements/`.
 //
-// Deux gestes, chacun dans sa feuille (feuille du bas au telephone, boite a
+// Quatre gestes, chacun dans sa feuille (feuille du bas au telephone, boite a
 // l'ordinateur, `AppBottomSheet`) :
 //   1. « Preparer le fichier Wise du mois » : le serveur rend colonnes, lignes
 //      et enseignants a part (coordonnees manquantes) ; l'app n'ecrit que le
 //      CSV et l'enregistre par le selecteur du systeme. Aucun montant calcule
 //      ici. Sans modele Wise pose, la feuille le dit et dit quoi faire.
-//   2. « Noter un versement fait » : le versement deja parti (Wise ou autre)
+//   2. « Coordonnees a valider » : `feuille_valider_coordonnees.dart`.
+//   3. « Noter un versement fait » : le versement deja parti (Wise ou autre)
 //      est note ; l'enseignant le voit dans « Versements recus ». Une cle
-//      d'idempotence est tiree une fois par feuille.
-// Un bouton plein par feuille ; dans l'onglet, deux lignes qui menent ailleurs.
-// La feuille « Noter » vit dans `feuille_noter_versement.dart`.
+//      d'idempotence est tiree une fois par feuille
+//      (`feuille_noter_versement.dart`).
+//   4. « Preparer et suivre un versement » (24/12/2026) : un enseignant a la
+//      fois, par n'importe quel prestataire, valide par une autre personne
+//      (`versements/`).
+// Un bouton plein par feuille ; dans l'onglet, des lignes qui menent ailleurs.
 
 import 'dart:async';
 import 'dart:convert';
@@ -21,7 +25,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/capacites/capacite_indisponible.dart';
 import '../../../core/capacites/port_coordonnees_versement.dart';
+import '../../../core/capacites/port_versement_ordres.dart';
 import '../../../core/finance/format_montant.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/nouveautes/nouveautes.dart';
@@ -39,6 +45,9 @@ import '../../../core/widgets/status_pill.dart' show TonEtat;
 import '../../paiements_recus/etat_coordonnees.dart' show libelleMoisPaie;
 import 'feuille_noter_versement.dart';
 import 'feuille_valider_coordonnees.dart';
+import 'versements/feuille_versements.dart';
+import 'versements/phrases_versement.dart' show nomEtMatricule;
+import 'versements/tableau_versements.dart';
 
 /// Le premier jour du mois de [d].
 DateTime premierDuMois(DateTime d) => DateTime(d.year, d.month);
@@ -65,10 +74,18 @@ class BlocPaieWise extends ConsumerWidget {
   /// La cle de la ligne « Noter un versement ».
   static const Key cleNoter = ValueKey<String>('paie-wise-noter');
 
+  /// La cle de la ligne « Preparer et suivre un versement ».
+  static const Key cleSuivre = ValueKey<String>('paie-versements');
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final a = t.admin.finance.paieWise;
+    final v = t.admin.finance.versements;
     final AppPalette palette = AppPalette.of(context);
+    final AsyncValue<TableauVersements> versements = ref.watch(
+      versementsEnCoursProvider,
+    );
+    final int enCours = versements.value?.ordres.length ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -124,13 +141,38 @@ class BlocPaieWise extends ConsumerWidget {
                 _ouvrir(context, a.noterTitre, const FeuilleNoterVersement()),
               ),
             ),
+            // Absente seulement si le serveur ne connait pas ces versements.
+            if (versements.error is! CapaciteIndisponible)
+              SettingRow(
+                key: cleSuivre,
+                title: v.ligne,
+                description: v.ligneDetail,
+                value: enCours == 0 ? null : v.enCoursNombre(n: enCours),
+                lien: true,
+                onPress: () {
+                  ref.invalidate(versementsEnCoursProvider);
+                  unawaited(
+                    _ouvrir(
+                      context,
+                      v.ligne,
+                      const FeuilleVersements(),
+                      hauteurPleine: true,
+                    ),
+                  );
+                },
+              ),
           ],
         ),
       ],
     );
   }
 
-  Future<void> _ouvrir(BuildContext context, String titre, Widget feuille) {
+  Future<void> _ouvrir(
+    BuildContext context,
+    String titre,
+    Widget feuille, {
+    bool hauteurPleine = false,
+  }) {
     final ProviderContainer portee = ProviderScope.containerOf(
       context,
       listen: false,
@@ -138,6 +180,7 @@ class BlocPaieWise extends ConsumerWidget {
     return AppBottomSheet.ouvrir<void>(
       context,
       titre: titre,
+      hauteurPleine: hauteurPleine,
       constructeur: (BuildContext _) =>
           UncontrolledProviderScope(container: portee, child: feuille),
     );
@@ -218,6 +261,14 @@ class _FeuilleExportWiseEtat extends ConsumerState<FeuilleExportWise> {
   ExportWise? _export;
   bool _enregistre = false;
   bool _enregistrement = false;
+
+  /// Le versement de ce mois se suit a part : en cours, ou parti par un autre
+  /// prestataire.
+  static bool _suivi(EnseignantSansCoordonnees m) =>
+      m.ordreEnCours || m.autreVoie;
+
+  static bool _sansCoordonnees(EnseignantSansCoordonnees m) =>
+      !m.attentePoint && !_suivi(m);
 
   Future<void> _preparer() async {
     if (_phase == _PhaseExport.envoi) return;
@@ -332,9 +383,29 @@ class _FeuilleExportWiseEtat extends ConsumerState<FeuilleExportWise> {
               ],
             ),
           ],
-          if (e.manquants.any(
-            (EnseignantSansCoordonnees m) => !m.attentePoint,
-          )) ...<Widget>[
+          if (e.manquants.any(_suivi)) ...<Widget>[
+            Ecart.vLg,
+            SectionHeader(titre: a.suivisTitre),
+            Text(a.suivisPhrase, style: attenue),
+            Ecart.vMd,
+            CarteLignes(
+              lignes: <Widget>[
+                for (final EnseignantSansCoordonnees m in e.manquants)
+                  if (_suivi(m))
+                    SettingRow(
+                      key: ValueKey<String>(
+                        'paie-wise-suivi-${m.enseignantId}',
+                      ),
+                      title: nomEtMatricule(m.nom, m.matricule),
+                      description: m.ordreEnCours
+                          ? a.suiviEnCours
+                          : a.suiviAutrePrestataire,
+                      value: formaterMontant(m.montant),
+                    ),
+              ],
+            ),
+          ],
+          if (e.manquants.any(_sansCoordonnees)) ...<Widget>[
             Ecart.vLg,
             SectionHeader(titre: a.manquantsTitre),
             Text(a.manquantsPhrase, style: attenue),
@@ -342,7 +413,7 @@ class _FeuilleExportWiseEtat extends ConsumerState<FeuilleExportWise> {
             CarteLignes(
               lignes: <Widget>[
                 for (final EnseignantSansCoordonnees m in e.manquants)
-                  if (!m.attentePoint)
+                  if (_sansCoordonnees(m))
                     SettingRow(
                       key: ValueKey<String>(
                         'paie-wise-manquant-${m.enseignantId}',

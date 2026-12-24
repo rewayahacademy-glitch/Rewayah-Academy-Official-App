@@ -65,4 +65,19 @@ void main() {
     expect(tuteur.peutActiverDoubleVerification, isFalse);
     expect(tuteur.mfaRequise, isFalse);
   });
+
+  test('le code pour les versements : la comptabilite, personne d autre', () {
+    for (final AppRole role in AppRole.values) {
+      expect(
+        SessionState(
+          resolue: true,
+          profileId: 'x',
+          role: role,
+        ).codePourVersements,
+        role == AppRole.accountant,
+        reason: role.name,
+      );
+    }
+    expect(const SessionState(resolue: true).codePourVersements, isFalse);
+  });
 }

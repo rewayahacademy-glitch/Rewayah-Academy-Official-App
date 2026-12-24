@@ -35,10 +35,15 @@ class BlocPolitique<T> extends ConsumerWidget {
     required this.fournisseur,
     required this.construire,
     super.key,
+    this.quoi,
   });
 
   /// La lecture.
   final FutureProvider<T> fournisseur;
+
+  /// Ce qui manque, hors ligne (« Les versements n'ont pas pu etre charges ») ;
+  /// nul : la reserve.
+  final String? quoi;
 
   /// Le contenu, une fois la valeur la.
   final Widget Function(T valeur) construire;
@@ -54,7 +59,7 @@ class BlocPolitique<T> extends ConsumerWidget {
         (ref.watch(horsLigneProvider).value ?? false);
     if (horsLigne) {
       return EtatSysteme.sansDonnees(
-        quoi: t.sansDonnees.reserve,
+        quoi: quoi ?? t.sansDonnees.reserve,
         onAction: relire,
       );
     }

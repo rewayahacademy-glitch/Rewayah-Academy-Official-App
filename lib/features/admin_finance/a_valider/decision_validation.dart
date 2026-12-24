@@ -13,6 +13,9 @@
 // toute autre erreur laisse l'issue inconnue et invite a relire la liste avant
 // de decider a nouveau. La cle d'idempotence est tiree une fois par feuille et
 // rejouee telle quelle.
+// - **Un versement a un enseignant** montre ce qui sera paye (mois,
+// prestataire, compte masque) et ce qu'il faut verifier avant ; le serveur
+// rejoue les plafonds et le reste du a ce moment-la, et son refus se dit ici.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +24,8 @@ import 'package:flutter_riverpod/misc.dart'
 import 'package:uuid/uuid.dart';
 
 import '../../../core/capacites/port_validations_finance.dart';
+import '../../../core/capacites/port_versement_ordres.dart'
+    show OrdreVersement, RefusVersement;
 import '../../../core/comptable/modeles_comptable.dart';
 import '../../../core/comptable/statuts_comptable.dart';
 import '../../../core/i18n/strings.g.dart';
@@ -38,6 +43,10 @@ import '../../../core/widgets/montant_argent.dart';
 import '../../../core/widgets/pastilles_comptable.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
+import '../paiements/versements/lignes_versement.dart';
+import '../paiements/versements/phrases_versement.dart';
+import '../paiements/versements/tableau_versements.dart'
+    show avecCodeSiDemande, relireVersements;
 import 'a_valider_page.dart';
 
 /// Le journal d'une demande.
@@ -151,6 +160,9 @@ class _FeuilleDecisionValidationState
   DecisionValidation? _enCours;
   DemandeValidation? _rendue;
   MotifRefusDecision? _refus;
+
+  /// Pourquoi le serveur n'a pas valide ce versement.
+  String? _refusVersement;
   bool _change = false;
 
   @override
@@ -183,20 +195,28 @@ class _FeuilleDecisionValidationState
       }
     }
     final _Phase avant = _phase;
+    final ProviderContainer portee = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
     setState(() {
       _phase = _Phase.envoi;
       _enCours = decision;
       _erreurMotif = null;
     });
     try {
-      final DemandeValidation rendue = await ref
-          .read(portValidationsFinanceProvider)
-          .decider(
-            demandeId: widget.demande.id,
-            decision: decision,
-            cleIdempotence: _cle,
-            motif: motif,
-          );
+      final PortValidationsFinance port = ref.read(
+        portValidationsFinanceProvider,
+      );
+      final DemandeValidation rendue = await avecCodeSiDemande(
+        context,
+        () => port.decider(
+          demandeId: widget.demande.id,
+          decision: decision,
+          cleIdempotence: _cle,
+          motif: motif,
+        ),
+      );
       if (!mounted) return;
       setState(() {
         _rendue = rendue;
@@ -215,12 +235,27 @@ class _FeuilleDecisionValidationState
         }
         if (refus.motif == MotifRefusDecision.dejaDecidee) _change = true;
       });
+    } on RefusVersement catch (refus) {
+      if (!mounted) return;
+      setState(() {
+        _refusVersement = phraseRefusVersement(
+          refus.cle,
+          voie: widget.demande.versement?.voie,
+        );
+        _change = true;
+        _phase = _Phase.refusee;
+      });
     } on Object {
       if (!mounted) return;
       setState(() {
         _change = true;
         _phase = _Phase.inconnue;
       });
+    } finally {
+      // La liste, la ligne de Paiements et l'historique suivent tout de suite,
+      // meme si la feuille se ferme par sa croix.
+      relireVersements(portee);
+      portee.invalidate(journalValidationProvider(widget.demande.id));
     }
   }
 
@@ -269,7 +304,7 @@ class _FeuilleDecisionValidationState
           ),
           Ecart.vLg,
         ],
-        _Historique(demandeId: d.id),
+        _Historique(demandeId: d.id, versement: d.versement != null),
         Ecart.vXl,
         _actions(context, peutDecider: peutDecider, horsLigne: horsLigne),
       ],
@@ -284,7 +319,11 @@ class _FeuilleDecisionValidationState
         return <Widget>[
           BandeauAttention(
             titre: libelleDemandeValidation(d.etat),
-            message: validee ? v.decisionValidee : v.decisionRefusee,
+            message: !validee
+                ? v.decisionRefusee
+                : d.versement == null
+                ? v.decisionValidee
+                : v.decisionVersement,
             ton: tonDemandeValidation(d.etat),
           ),
           Ecart.vLg,
@@ -293,11 +332,14 @@ class _FeuilleDecisionValidationState
         return <Widget>[
           BandeauAttention(
             titre: v.refusTitre,
-            message: switch (_refus) {
-              MotifRefusDecision.demandeurNePeutPasValider => v.refusDemandeur,
-              MotifRefusDecision.dejaDecidee => v.refusDejaDecidee,
-              _ => v.refusMotif,
-            },
+            message:
+                _refusVersement ??
+                switch (_refus) {
+                  MotifRefusDecision.demandeurNePeutPasValider =>
+                    v.refusDemandeur,
+                  MotifRefusDecision.dejaDecidee => v.refusDejaDecidee,
+                  _ => v.refusMotif,
+                },
             ton: TonEtat.alerte,
           ),
           Ecart.vLg,
@@ -438,26 +480,45 @@ class _Resume extends StatelessWidget {
     final String? motif = d.motifDecision;
     final String? decideur = d.decideur;
     final DateTime? quand = d.dateDecision;
+    final Widget nature = LigneCleValeur(
+      cle: v.detail.nature,
+      valeur: libelleNatureValidation(d.nature),
+    );
+    final List<Widget> tete = <Widget>[
+      Semantics(
+        header: true,
+        child: Text(
+          d.objet,
+          style: palette.inkStrong.applyTo(
+            textes.titleMedium ?? const TextStyle(),
+          ),
+        ),
+      ),
+      Ecart.vSm,
+      MontantArgent(d.montant, taille: TailleMontant.grand),
+    ];
+    if (d.versement case final OrdreVersement ordre) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          ...tete,
+          Ecart.vSm,
+          EtatVersement(ordre),
+          Ecart.vMd,
+          nature,
+          LignesVersement(ordre),
+          AVerifierVersement.ordre(ordre),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(
-            d.objet,
-            style: palette.inkStrong.applyTo(
-              textes.titleMedium ?? const TextStyle(),
-            ),
-          ),
-        ),
-        Ecart.vSm,
-        MontantArgent(d.montant, taille: TailleMontant.grand),
+        ...tete,
         Ecart.vLg,
-        LigneCleValeur(
-          cle: v.detail.nature,
-          valeur: libelleNatureValidation(d.nature),
-        ),
+        nature,
         LigneCleValeur(
           cle: v.detail.raison,
           valeur: precision == null
@@ -572,9 +633,13 @@ class _SaisieMotif extends StatelessWidget {
 
 /// L'historique de la demande.
 class _Historique extends ConsumerWidget {
-  const _Historique({required this.demandeId});
+  const _Historique({required this.demandeId, required this.versement});
 
   final String demandeId;
+
+  /// La demande est un versement : la feuille dit deja le mois et le
+  /// prestataire, que sa reference interne repeterait en code.
+  final bool versement;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -625,8 +690,17 @@ class _Historique extends ConsumerWidget {
             ),
           )
         else
-          for (final EntreeJournal e in entrees) LigneActivite(e),
+          for (final EntreeJournal e in entrees)
+            LigneActivite(versement ? _sansReference(e) : e),
       ],
     );
   }
 }
+
+EntreeJournal _sansReference(EntreeJournal e) => EntreeJournal(
+  id: e.id,
+  date: e.date,
+  initiateur: e.initiateur,
+  objet: e.objet,
+  montant: e.montant,
+);

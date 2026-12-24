@@ -4025,6 +4025,12 @@ class Traductions$sansDonnees$fr {
 
 	/// fr: 'Ce profil de paiement n'a pas pu être chargé'
 	String get profilPaiement => 'Ce profil de paiement n\'a pas pu être chargé';
+
+	/// fr: 'Les demandes à valider n'ont pas pu être chargées'
+	String get validations => 'Les demandes à valider n\'ont pas pu être chargées';
+
+	/// fr: 'Les versements n'ont pas pu être chargés'
+	String get versements => 'Les versements n\'ont pas pu être chargés';
 }
 
 // Path: juridique
@@ -17046,6 +17052,7 @@ class Traductions$admin$regles$fr {
 
 	late final Traductions$admin$regles$pause$fr pause = Traductions$admin$regles$pause$fr.internal(_root);
 	late final Traductions$admin$regles$paie$fr paie = Traductions$admin$regles$paie$fr.internal(_root);
+	late final Traductions$admin$regles$versements$fr versements = Traductions$admin$regles$versements$fr.internal(_root);
 }
 
 // Path: admin.fonctionnalites
@@ -19083,6 +19090,7 @@ class Traductions$admin$finance$fr {
 	String get paieEnseignants => 'Paie des enseignants';
 
 	late final Traductions$admin$finance$paieWise$fr paieWise = Traductions$admin$finance$paieWise$fr.internal(_root);
+	late final Traductions$admin$finance$versements$fr versements = Traductions$admin$finance$versements$fr.internal(_root);
 	late final Traductions$admin$finance$pai$fr pai = Traductions$admin$finance$pai$fr.internal(_root);
 	late final Traductions$admin$finance$tarifs$fr tarifs = Traductions$admin$finance$tarifs$fr.internal(_root);
 	late final Traductions$admin$finance$fac$fr fac = Traductions$admin$finance$fac$fr.internal(_root);
@@ -20515,11 +20523,17 @@ class Traductions$compte$doubleVerification$fr {
 	/// fr: 'La double vérification protège chaque connexion de la direction : un mot de passe volé ne suffit pas pour ouvrir ce compte.'
 	String get sousTitre => 'La double vérification protège chaque connexion de la direction : un mot de passe volé ne suffit pas pour ouvrir ce compte.';
 
+	/// fr: 'La double vérification protège les versements : un mot de passe volé ne suffit pas pour en préparer un.'
+	String get sousTitreVersements => 'La double vérification protège les versements : un mot de passe volé ne suffit pas pour en préparer un.';
+
 	/// fr: 'Activez la double vérification'
 	String get titreEnrolement => 'Activez la double vérification';
 
 	/// fr: 'Un mot de passe volé ne doit pas suffire pour ouvrir ce compte. Ajoutez une seconde étape avec une application d'authentification sur votre téléphone. Le code vous sera ensuite demandé à chaque connexion.'
 	String get introEnrolement => 'Un mot de passe volé ne doit pas suffire pour ouvrir ce compte. Ajoutez une seconde étape avec une application d\'authentification sur votre téléphone. Le code vous sera ensuite demandé à chaque connexion.';
+
+	/// fr: 'Un mot de passe volé ne doit pas suffire pour préparer ou noter un versement. Ajoutez une seconde étape avec une application d'authentification sur votre téléphone. Le code vous sera ensuite demandé avant ces gestes.'
+	String get introVersements => 'Un mot de passe volé ne doit pas suffire pour préparer ou noter un versement. Ajoutez une seconde étape avec une application d\'authentification sur votre téléphone. Le code vous sera ensuite demandé avant ces gestes.';
 
 	/// fr: 'Installez-en une sur votre téléphone, par exemple Google Authenticator, Microsoft Authenticator ou Aegis, puis revenez ici.'
 	String get videPhrase => 'Installez-en une sur votre téléphone, par exemple Google Authenticator, Microsoft Authenticator ou Aegis, puis revenez ici.';
@@ -20531,6 +20545,9 @@ class Traductions$compte$doubleVerification$fr {
 
 	/// fr: 'Le code de votre application d'authentification vous est demandé à chaque connexion.'
 	String get activeePhrase => 'Le code de votre application d\'authentification vous est demandé à chaque connexion.';
+
+	/// fr: 'Le code de votre application d'authentification vous est demandé avant de préparer ou de noter un versement.'
+	String get activeePhraseVersements => 'Le code de votre application d\'authentification vous est demandé avant de préparer ou de noter un versement.';
 
 	late final Traductions$compte$doubleVerification$feuille$fr feuille = Traductions$compte$doubleVerification$feuille$fr.internal(_root);
 }
@@ -29326,8 +29343,8 @@ class Traductions$comptable$validation$fr {
 
 	// Translations
 
-	/// fr: 'Les demandes du Comptable qui attendent la décision d'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.'
-	String get sousTitre => 'Les demandes du Comptable qui attendent la décision d\'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.';
+	/// fr: 'Les demandes qui attendent la décision d'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.'
+	String get sousTitre => 'Les demandes qui attendent la décision d\'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.';
 
 	/// fr: 'À décider'
 	String get aDecider => 'À décider';
@@ -29338,8 +29355,8 @@ class Traductions$comptable$validation$fr {
 	/// fr: 'Rien à valider'
 	String get videTitre => 'Rien à valider';
 
-	/// fr: 'Les prochaines demandes du Comptable apparaîtront ici.'
-	String get videPhrase => 'Les prochaines demandes du Comptable apparaîtront ici.';
+	/// fr: 'Les prochaines demandes apparaîtront ici.'
+	String get videPhrase => 'Les prochaines demandes apparaîtront ici.';
 
 	late final Traductions$comptable$validation$natures$fr natures = Traductions$comptable$validation$natures$fr.internal(_root);
 
@@ -29384,8 +29401,8 @@ class Traductions$comptable$validation$fr {
 	/// fr: 'Motif du refus'
 	String get motifTitre => 'Motif du refus';
 
-	/// fr: 'Le Comptable lira ce motif avec la décision. Choisissez-en un, ou précisez le vôtre.'
-	String get motifPhrase => 'Le Comptable lira ce motif avec la décision. Choisissez-en un, ou précisez le vôtre.';
+	/// fr: 'La personne qui a fait la demande lira ce motif avec la décision. Choisissez-en un, ou précisez le vôtre.'
+	String get motifPhrase => 'La personne qui a fait la demande lira ce motif avec la décision. Choisissez-en un, ou précisez le vôtre.';
 
 	late final Traductions$comptable$validation$motifs$fr motifs = Traductions$comptable$validation$motifs$fr.internal(_root);
 
@@ -29400,6 +29417,9 @@ class Traductions$comptable$validation$fr {
 
 	/// fr: 'Votre décision est enregistrée : la demande est validée.'
 	String get decisionValidee => 'Votre décision est enregistrée : la demande est validée.';
+
+	/// fr: 'Votre décision est enregistrée. Le virement reste à faire, depuis « Préparer et suivre un versement ».'
+	String get decisionVersement => 'Votre décision est enregistrée. Le virement reste à faire, depuis « Préparer et suivre un versement ».';
 
 	/// fr: 'Votre décision est enregistrée : la demande est refusée, avec son motif.'
 	String get decisionRefusee => 'Votre décision est enregistrée : la demande est refusée, avec son motif.';
@@ -47747,6 +47767,48 @@ class Traductions$admin$regles$paie$fr {
 	String refusJours({required Object min, required Object max}) => 'Ce délai n\'a pas été accepté : il va de ${min} à ${max} jours. Rien n\'a changé : choisissez un autre nombre.';
 }
 
+// Path: admin.regles.versements
+class Traductions$admin$regles$versements$fr {
+	Traductions$admin$regles$versements$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Versements aux enseignants'
+	String get section => 'Versements aux enseignants';
+
+	/// fr: 'L'application n'envoie pas d'argent : ces réglages disent chez quels prestataires un versement peut être préparé, et jusqu'à quel montant.'
+	String get intro => 'L\'application n\'envoie pas d\'argent : ces réglages disent chez quels prestataires un versement peut être préparé, et jusqu\'à quel montant.';
+
+	/// fr: 'Un versement à la fois. Le fichier Wise du mois ne dépend pas de ce réglage.'
+	String get wise => 'Un versement à la fois. Le fichier Wise du mois ne dépend pas de ce réglage.';
+
+	/// fr: 'Un virement sur le compte de l'enseignant, fait à la main depuis le site de {prestataire}.'
+	String virement({required Object prestataire}) => 'Un virement sur le compte de l\'enseignant, fait à la main depuis le site de ${prestataire}.';
+
+	/// fr: 'Un versement sur un téléphone. L'application ne demande pas encore ce numéro aux enseignants : rien ne peut être préparé par {prestataire} pour l'instant.'
+	String pawapay({required Object prestataire}) => 'Un versement sur un téléphone. L\'application ne demande pas encore ce numéro aux enseignants : rien ne peut être préparé par ${prestataire} pour l\'instant.';
+
+	/// fr: 'Plafond par versement'
+	String get plafondUnitaire => 'Plafond par versement';
+
+	/// fr: 'Un versement plus élevé est refusé.'
+	String get plafondUnitaireDetail => 'Un versement plus élevé est refusé.';
+
+	/// fr: 'Plafond du jour'
+	String get plafondJour => 'Plafond du jour';
+
+	/// fr: 'Le total des versements d'une journée ne dépasse pas ce montant.'
+	String get plafondJourDetail => 'Le total des versements d\'une journée ne dépasse pas ce montant.';
+
+	/// fr: 'À poser'
+	String get aPoser => 'À poser';
+
+	/// fr: 'Tant qu'un plafond manque, aucun versement ne se prépare.'
+	String get sansPlafond => 'Tant qu\'un plafond manque, aucun versement ne se prépare.';
+}
+
 // Path: admin.programmes.contenu
 class Traductions$admin$programmes$contenu$fr {
 	Traductions$admin$programmes$contenu$fr.internal(this._root);
@@ -50179,8 +50241,8 @@ class Traductions$admin$finance$paieWise$fr {
 
 	late final Traductions$admin$finance$paieWise$lien$fr lien = Traductions$admin$finance$paieWise$lien$fr.internal(_root);
 
-	/// fr: 'Paie des enseignants par Wise'
-	String get titre => 'Paie des enseignants par Wise';
+	/// fr: 'Versements aux enseignants'
+	String get titre => 'Versements aux enseignants';
 
 	/// fr: 'Préparez le fichier de paie du mois, importez-le dans Wise (paiements groupés), puis notez chaque versement fait.'
 	String get phrase => 'Préparez le fichier de paie du mois, importez-le dans Wise (paiements groupés), puis notez chaque versement fait.';
@@ -50298,6 +50360,85 @@ class Traductions$admin$finance$paieWise$fr {
 
 	/// fr: 'Aucun enseignant à payer n'est encore enregistré.'
 	String get aucunEnseignant => 'Aucun enseignant à payer n\'est encore enregistré.';
+
+	/// fr: 'Versements suivis à part'
+	String get suivisTitre => 'Versements suivis à part';
+
+	/// fr: 'Ces enseignants ne sont pas dans le fichier : leur versement se suit dans « Préparer et suivre un versement ».'
+	String get suivisPhrase => 'Ces enseignants ne sont pas dans le fichier : leur versement se suit dans « Préparer et suivre un versement ».';
+
+	/// fr: 'Versement en cours'
+	String get suiviEnCours => 'Versement en cours';
+
+	/// fr: 'Une partie est déjà partie par un autre prestataire'
+	String get suiviAutrePrestataire => 'Une partie est déjà partie par un autre prestataire';
+}
+
+// Path: admin.finance.versements
+class Traductions$admin$finance$versements$fr {
+	Traductions$admin$finance$versements$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Préparer et suivre un versement'
+	String get ligne => 'Préparer et suivre un versement';
+
+	/// fr: 'Un enseignant à la fois, par Wise ou un autre prestataire.'
+	String get ligneDetail => 'Un enseignant à la fois, par Wise ou un autre prestataire.';
+
+	/// fr: '{n} en cours'
+	String enCoursNombre({required Object n}) => '${n} en cours';
+
+	/// fr: 'L'application n'envoie pas d'argent : une personne prépare, une autre valide dans « À valider », puis vous faites le virement sur le site du prestataire et le notez ici.'
+	String get intro => 'L\'application n\'envoie pas d\'argent : une personne prépare, une autre valide dans « À valider », puis vous faites le virement sur le site du prestataire et le notez ici.';
+
+	/// fr: 'En cours'
+	String get enCours => 'En cours';
+
+	/// fr: 'Il reste à verser'
+	String get aVerser => 'Il reste à verser';
+
+	/// fr: 'Déjà traités'
+	String get traites => 'Déjà traités';
+
+	/// fr: 'Il ne reste rien à verser pour {mois}.'
+	String vide({required Object mois}) => 'Il ne reste rien à verser pour ${mois}.';
+
+	/// fr: 'Reste à verser'
+	String get reste => 'Reste à verser';
+
+	/// fr: 'Par {prestataire}, pour {mois}'
+	String parPour({required Object prestataire, required Object mois}) => 'Par ${prestataire}, pour ${mois}';
+
+	/// fr: 'un autre prestataire'
+	String get autrePrestataire => 'un autre prestataire';
+
+	/// fr: 'une personne de l'équipe'
+	String get quelquun => 'une personne de l\'équipe';
+
+	/// fr: 'Déjà dans le fichier Wise du {date}'
+	String dansFichierWise({required Object date}) => 'Déjà dans le fichier Wise du ${date}';
+
+	/// fr: 'Aucun prestataire possible pour l'instant : ouvrez pour lire pourquoi.'
+	String get aucunPossible => 'Aucun prestataire possible pour l\'instant : ouvrez pour lire pourquoi.';
+
+	/// fr: 'Pourquoi un autre prestataire'
+	String get explication => 'Pourquoi un autre prestataire';
+
+	late final Traductions$admin$finance$versements$etat$fr etat = Traductions$admin$finance$versements$etat$fr.internal(_root);
+	late final Traductions$admin$finance$versements$preparer$fr preparer = Traductions$admin$finance$versements$preparer$fr.internal(_root);
+	late final Traductions$admin$finance$versements$virement$fr virement = Traductions$admin$finance$versements$virement$fr.internal(_root);
+	late final Traductions$admin$finance$versements$retour$fr retour = Traductions$admin$finance$versements$retour$fr.internal(_root);
+	late final Traductions$admin$finance$versements$annulation$fr annulation = Traductions$admin$finance$versements$annulation$fr.internal(_root);
+
+	/// fr: 'De 3 à 500 caractères. L'équipe le lira sur ce versement.'
+	String get motifAide => 'De 3 à 500 caractères. L\'équipe le lira sur ce versement.';
+
+	late final Traductions$admin$finance$versements$precedent$fr precedent = Traductions$admin$finance$versements$precedent$fr.internal(_root);
+	late final Traductions$admin$finance$versements$inconnu$fr inconnu = Traductions$admin$finance$versements$inconnu$fr.internal(_root);
+	late final Traductions$admin$finance$versements$refus$fr refus = Traductions$admin$finance$versements$refus$fr.internal(_root);
 }
 
 // Path: admin.finance.pai
@@ -59522,6 +59663,9 @@ class Traductions$comptable$validation$natures$fr {
 
 	/// fr: 'Paiement reçu d'une famille'
 	String get paiementRecu => 'Paiement reçu d\'une famille';
+
+	/// fr: 'Versement à un enseignant'
+	String get versement => 'Versement à un enseignant';
 }
 
 // Path: comptable.validation.detail
@@ -71051,6 +71195,351 @@ class Traductions$admin$finance$paieWise$lien$fr {
 
 	/// fr: 'autre personne'
 	String get autre => 'autre personne';
+}
+
+// Path: admin.finance.versements.etat
+class Traductions$admin$finance$versements$etat$fr {
+	Traductions$admin$finance$versements$etat$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Préparé par {par} le {date}. Attend la validation d'une autre personne.'
+	String aValider({required Object par, required Object date}) => 'Préparé par ${par} le ${date}. Attend la validation d\'une autre personne.';
+
+	/// fr: 'Validé par {par} le {date}. Le virement reste à faire.'
+	String valide({required Object par, required Object date}) => 'Validé par ${par} le ${date}. Le virement reste à faire.';
+
+	/// fr: 'Virement commencé par {par} le {date}. Rien n'est encore noté.'
+	String aConfirmer({required Object par, required Object date}) => 'Virement commencé par ${par} le ${date}. Rien n\'est encore noté.';
+
+	/// fr: 'Vous avez commencé ce virement le {date}. Rien n'est encore noté.'
+	String aConfirmerMoi({required Object date}) => 'Vous avez commencé ce virement le ${date}. Rien n\'est encore noté.';
+
+	/// fr: 'Envoyé le {date}, noté par {par}.'
+	String parti({required Object date, required Object par}) => 'Envoyé le ${date}, noté par ${par}.';
+
+	/// fr: 'L'argent est revenu. Noté par {par} le {date}.'
+	String retourne({required Object par, required Object date}) => 'L\'argent est revenu. Noté par ${par} le ${date}.';
+
+	/// fr: 'Refusé par {par} le {date}.'
+	String refuse({required Object par, required Object date}) => 'Refusé par ${par} le ${date}.';
+
+	/// fr: 'Annulé par {par} le {date}.'
+	String annule({required Object par, required Object date}) => 'Annulé par ${par} le ${date}.';
+
+	/// fr: 'Cette version de l'application ne sait pas lire ce versement. Rechargez l'application.'
+	String get inconnu => 'Cette version de l\'application ne sait pas lire ce versement. Rechargez l\'application.';
+}
+
+// Path: admin.finance.versements.preparer
+class Traductions$admin$finance$versements$preparer$fr {
+	Traductions$admin$finance$versements$preparer$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Payer par'
+	String get payerPar => 'Payer par';
+
+	/// fr: 'Le virement se fait à la main, sur le site de ce prestataire.'
+	String get payerParPhrase => 'Le virement se fait à la main, sur le site de ce prestataire.';
+
+	/// fr: 'Pourquoi ne pas passer par Wise ?'
+	String get pourquoi => 'Pourquoi ne pas passer par Wise ?';
+
+	/// fr: 'Ce mois est déjà dans un fichier Wise. La personne qui valide lira votre explication.'
+	String get pourquoiAide => 'Ce mois est déjà dans un fichier Wise. La personne qui valide lira votre explication.';
+
+	/// fr: 'À vérifier dans Wise'
+	String get verifierWiseTitre => 'À vérifier dans Wise';
+
+	/// fr: 'Ce mois est déjà dans le fichier Wise du {date}. Vérifiez dans Wise que ce virement n'est pas parti : sinon l'enseignant serait payé deux fois.'
+	String verifierWise({required Object date}) => 'Ce mois est déjà dans le fichier Wise du ${date}. Vérifiez dans Wise que ce virement n\'est pas parti : sinon l\'enseignant serait payé deux fois.';
+
+	/// fr: 'Préparer le versement'
+	String get action => 'Préparer le versement';
+
+	/// fr: 'Versement préparé. Une autre personne le valide dans « À valider ».'
+	String get fait => 'Versement préparé. Une autre personne le valide dans « À valider ».';
+}
+
+// Path: admin.finance.versements.virement
+class Traductions$admin$finance$versements$virement$fr {
+	Traductions$admin$finance$versements$virement$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Faire ce virement'
+	String get faire => 'Faire ce virement';
+
+	/// fr: 'Votre nom s'inscrira sur ce versement et le compte à payer s'affichera.'
+	String get fairePhrase => 'Votre nom s\'inscrira sur ce versement et le compte à payer s\'affichera.';
+
+	/// fr: 'Reprendre ce virement'
+	String get reprendre => 'Reprendre ce virement';
+
+	/// fr: 'Voyez ensemble avant de le reprendre : un seul virement doit partir.'
+	String get reprendrePhrase => 'Voyez ensemble avant de le reprendre : un seul virement doit partir.';
+
+	/// fr: 'Compte à payer'
+	String get compte => 'Compte à payer';
+
+	/// fr: 'Voir le compte à payer'
+	String get compteVoir => 'Voir le compte à payer';
+
+	/// fr: 'Le compte à payer n'a pas pu être lu. Réessayez dans un instant.'
+	String get compteEchec => 'Le compte à payer n\'a pas pu être lu. Réessayez dans un instant.';
+
+	/// fr: 'Faites ce virement sur le site de {prestataire} avec ces coordonnées, puis notez-le ci-dessous.'
+	String comptePhrase({required Object prestataire}) => 'Faites ce virement sur le site de ${prestataire} avec ces coordonnées, puis notez-le ci-dessous.';
+
+	/// fr: 'Compte {prestataire}'
+	String compteChez({required Object prestataire}) => 'Compte ${prestataire}';
+
+	/// fr: 'Libellé du virement'
+	String get libelle => 'Libellé du virement';
+
+	/// fr: 'Copier : {champ}'
+	String copier({required Object champ}) => 'Copier : ${champ}';
+
+	/// fr: 'La copie n'a pas marché. Recopiez-le à la main.'
+	String get copieEchec => 'La copie n\'a pas marché. Recopiez-le à la main.';
+
+	/// fr: 'Du jour de la validation à aujourd'hui.'
+	String get dateAide => 'Du jour de la validation à aujourd\'hui.';
+
+	/// fr: 'Le numéro de l'opération donné par {prestataire}, sans espace. Jamais un numéro de compte.'
+	String referenceAide({required Object prestataire}) => 'Le numéro de l\'opération donné par ${prestataire}, sans espace. Jamais un numéro de compte.';
+
+	/// fr: 'J'ai envoyé l'argent'
+	String get envoye => 'J\'ai envoyé l\'argent';
+
+	/// fr: 'Versement noté. L'enseignant le voit dans « Versements reçus ».'
+	String get fait => 'Versement noté. L\'enseignant le voit dans « Versements reçus ».';
+
+	/// fr: 'Rien n'est noté. {cause}'
+	String refuse({required Object cause}) => 'Rien n\'est noté. ${cause}';
+
+	/// fr: 'Rien n'est noté'
+	String get refuseTitre => 'Rien n\'est noté';
+
+	/// fr: 'Si l'argent est déjà parti, ne refaites pas le virement. Réglez ce qui bloque, puis notez-le ici ; si c'est impossible, annulez ce versement et notez-le avec « Noter un versement fait ».'
+	String get refuseSuite => 'Si l\'argent est déjà parti, ne refaites pas le virement. Réglez ce qui bloque, puis notez-le ici ; si c\'est impossible, annulez ce versement et notez-le avec « Noter un versement fait ».';
+}
+
+// Path: admin.finance.versements.retour
+class Traductions$admin$finance$versements$retour$fr {
+	Traductions$admin$finance$versements$retour$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'L'argent est revenu'
+	String get action => 'L\'argent est revenu';
+
+	/// fr: 'Le versement noté sera annulé dans la paie et ce mois redeviendra à verser. L'enseignant verra ce versement annulé.'
+	String get phrase => 'Le versement noté sera annulé dans la paie et ce mois redeviendra à verser. L\'enseignant verra ce versement annulé.';
+
+	/// fr: 'Confirmer le retour'
+	String get confirmer => 'Confirmer le retour';
+
+	/// fr: 'Retour noté. Ce mois est de nouveau à verser.'
+	String get fait => 'Retour noté. Ce mois est de nouveau à verser.';
+}
+
+// Path: admin.finance.versements.annulation
+class Traductions$admin$finance$versements$annulation$fr {
+	Traductions$admin$finance$versements$annulation$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Annuler ce versement'
+	String get action => 'Annuler ce versement';
+
+	/// fr: 'Ce mois redeviendra à verser.'
+	String get phrase => 'Ce mois redeviendra à verser.';
+
+	/// fr: 'Si le virement est déjà parti, notez-le juste après avec « Noter un versement fait » : sinon l'enseignant serait payé deux fois.'
+	String get phraseCommence => 'Si le virement est déjà parti, notez-le juste après avec « Noter un versement fait » : sinon l\'enseignant serait payé deux fois.';
+
+	/// fr: 'Confirmer l'annulation'
+	String get confirmer => 'Confirmer l\'annulation';
+
+	/// fr: 'Garder ce versement'
+	String get garder => 'Garder ce versement';
+
+	/// fr: 'Versement annulé. Ce mois est de nouveau à verser.'
+	String get fait => 'Versement annulé. Ce mois est de nouveau à verser.';
+}
+
+// Path: admin.finance.versements.precedent
+class Traductions$admin$finance$versements$precedent$fr {
+	Traductions$admin$finance$versements$precedent$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un premier virement est revenu'
+	String get revenuTitre => 'Un premier virement est revenu';
+
+	/// fr: '{montant} par {prestataire}, noté revenu par {par} le {date}.'
+	String revenu({required Object montant, required Object prestataire, required Object par, required Object date}) => '${montant} par ${prestataire}, noté revenu par ${par} le ${date}.';
+
+	/// fr: 'Vérifiez chez ce prestataire que l'argent est bien revenu.'
+	String get revenuVerifier => 'Vérifiez chez ce prestataire que l\'argent est bien revenu.';
+
+	/// fr: 'Un premier virement a été commencé, puis annulé'
+	String get annuleTitre => 'Un premier virement a été commencé, puis annulé';
+
+	/// fr: '{montant} par {prestataire}, annulé par {par} le {date}.'
+	String annule({required Object montant, required Object prestataire, required Object par, required Object date}) => '${montant} par ${prestataire}, annulé par ${par} le ${date}.';
+
+	/// fr: 'Vérifiez chez ce prestataire que rien n'est parti.'
+	String get annuleVerifier => 'Vérifiez chez ce prestataire que rien n\'est parti.';
+}
+
+// Path: admin.finance.versements.inconnu
+class Traductions$admin$finance$versements$inconnu$fr {
+	Traductions$admin$finance$versements$inconnu$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Résultat inconnu'
+	String get titre => 'Résultat inconnu';
+
+	/// fr: 'Nous ne savons pas si ce geste est enregistré. Vérifiez avant de recommencer.'
+	String get phrase => 'Nous ne savons pas si ce geste est enregistré. Vérifiez avant de recommencer.';
+
+	/// fr: 'Vérifier'
+	String get verifier => 'Vérifier';
+
+	/// fr: 'Rien n'était enregistré : vous pouvez recommencer.'
+	String get rien => 'Rien n\'était enregistré : vous pouvez recommencer.';
+
+	/// fr: 'Nous n'avons pas pu vérifier. Réessayez dans un instant.'
+	String get encore => 'Nous n\'avons pas pu vérifier. Réessayez dans un instant.';
+}
+
+// Path: admin.finance.versements.refus
+class Traductions$admin$finance$versements$refus$fr {
+	Traductions$admin$finance$versements$refus$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '{prestataire} n'est pas activé. La direction l'active dans Configuration, Règles.'
+	String voieEteinte({required Object prestataire}) => '${prestataire} n\'est pas activé. La direction l\'active dans Configuration, Règles.';
+
+	/// fr: 'Aucun prestataire n'est activé. La direction en active un dans Configuration, Règles.'
+	String get aucuneVoie => 'Aucun prestataire n\'est activé. La direction en active un dans Configuration, Règles.';
+
+	/// fr: 'Les plafonds ne sont pas encore posés. La direction les pose dans Configuration, Règles.'
+	String get plafondAbsent => 'Les plafonds ne sont pas encore posés. La direction les pose dans Configuration, Règles.';
+
+	/// fr: 'Ce montant dépasse le plafond par versement. La direction peut le changer dans Configuration, Règles.'
+	String get plafondUnitaire => 'Ce montant dépasse le plafond par versement. La direction peut le changer dans Configuration, Règles.';
+
+	/// fr: 'Avec ce versement, le plafond du jour serait dépassé. Attendez demain ; si ce montant le dépasse à lui seul, la direction le change dans Configuration, Règles.'
+	String get plafondJour => 'Avec ce versement, le plafond du jour serait dépassé. Attendez demain ; si ce montant le dépasse à lui seul, la direction le change dans Configuration, Règles.';
+
+	/// fr: 'Ce mois n'est pas terminé : son montant peut encore changer. Revenez au début du mois suivant.'
+	String get moisNonClos => 'Ce mois n\'est pas terminé : son montant peut encore changer. Revenez au début du mois suivant.';
+
+	/// fr: 'Un versement est déjà en cours pour cet enseignant et ce mois : suivez-le dans « Préparer et suivre un versement ».'
+	String get ordreEnCours => 'Un versement est déjà en cours pour cet enseignant et ce mois : suivez-le dans « Préparer et suivre un versement ».';
+
+	/// fr: 'Une partie de ce mois est déjà partie par un autre prestataire : le reste passe par le même.'
+	String get autreVoie => 'Une partie de ce mois est déjà partie par un autre prestataire : le reste passe par le même.';
+
+	/// fr: 'Ce mois est déjà dans un fichier Wise : écrivez pourquoi vous passez par un autre prestataire.'
+	String get dejaDansWise => 'Ce mois est déjà dans un fichier Wise : écrivez pourquoi vous passez par un autre prestataire.';
+
+	/// fr: 'Un versement de ce mois est noté dans une autre monnaie : l'application ne peut pas calculer le reste.'
+	String get autreDevise => 'Un versement de ce mois est noté dans une autre monnaie : l\'application ne peut pas calculer le reste.';
+
+	/// fr: 'Il ne reste rien à verser à cet enseignant pour ce mois.'
+	String get rienAVerser => 'Il ne reste rien à verser à cet enseignant pour ce mois.';
+
+	/// fr: 'La paie de ce mois n'est pas dans la monnaie des plafonds : l'application ne peut pas la contrôler.'
+	String get deviseInattendue => 'La paie de ce mois n\'est pas dans la monnaie des plafonds : l\'application ne peut pas la contrôler.';
+
+	/// fr: 'Un point de fin de séance manque : la paie de ce mois attend que l'enseignant l'écrive.'
+	String get attentePoint => 'Un point de fin de séance manque : la paie de ce mois attend que l\'enseignant l\'écrive.';
+
+	/// fr: 'Cet enseignant n'a pas encore donné de compte. Rappelez-lui de remplir « Recevoir mes paiements ».'
+	String get compteAbsent => 'Cet enseignant n\'a pas encore donné de compte. Rappelez-lui de remplir « Recevoir mes paiements ».';
+
+	/// fr: 'L'application ne demande pas encore aux enseignants le téléphone sur lequel les payer : rien ne peut être préparé par {prestataire}.'
+	String compteAbsentPawapay({required Object prestataire}) => 'L\'application ne demande pas encore aux enseignants le téléphone sur lequel les payer : rien ne peut être préparé par ${prestataire}.';
+
+	/// fr: 'Les coordonnées de cet enseignant sont incomplètes. Rappelez-lui de les terminer dans « Recevoir mes paiements ».'
+	String get compteIncomplet => 'Les coordonnées de cet enseignant sont incomplètes. Rappelez-lui de les terminer dans « Recevoir mes paiements ».';
+
+	/// fr: 'Les coordonnées de cet enseignant attendent une validation : ouvrez « Coordonnées à valider ».'
+	String get compteAValider => 'Les coordonnées de cet enseignant attendent une validation : ouvrez « Coordonnées à valider ».';
+
+	/// fr: 'Il reste moins à verser qu'à la préparation.'
+	String get montantChange => 'Il reste moins à verser qu\'à la préparation.';
+
+	/// fr: 'Le compte de l'enseignant a changé depuis la préparation.'
+	String get compteChange => 'Le compte de l\'enseignant a changé depuis la préparation.';
+
+	/// fr: 'Annulez ce versement et préparez-en un autre.'
+	String get preparerAutre => 'Annulez ce versement et préparez-en un autre.';
+
+	/// fr: 'Une autre personne fait déjà ce virement. Voyez avec elle avant de le reprendre.'
+	String get dejaPris => 'Une autre personne fait déjà ce virement. Voyez avec elle avant de le reprendre.';
+
+	/// fr: 'Ce versement est déjà noté : sa date et sa référence sont affichées ici.'
+	String get dejaParti => 'Ce versement est déjà noté : sa date et sa référence sont affichées ici.';
+
+	/// fr: 'Ce versement n'est pas encore validé par une autre personne.'
+	String get sansValidation => 'Ce versement n\'est pas encore validé par une autre personne.';
+
+	/// fr: 'L'état de ce versement a changé entre-temps : voici où il en est.'
+	String get etatChange => 'L\'état de ce versement a changé entre-temps : voici où il en est.';
+
+	/// fr: 'Recopiez le numéro de l'opération, sans espace ni accent. Jamais un numéro de compte.'
+	String get reference => 'Recopiez le numéro de l\'opération, sans espace ni accent. Jamais un numéro de compte.';
+
+	/// fr: 'La date du virement va du jour de la validation à aujourd'hui.'
+	String get date => 'La date du virement va du jour de la validation à aujourd\'hui.';
+
+	/// fr: 'Ce versement n'est pas noté comme envoyé.'
+	String get pasParti => 'Ce versement n\'est pas noté comme envoyé.';
+
+	/// fr: 'Écrivez un motif de 3 à 500 caractères.'
+	String get motif => 'Écrivez un motif de 3 à 500 caractères.';
+
+	/// fr: 'Ce versement ne s'annule plus : l'argent est parti. S'il revient, notez-le avec « L'argent est revenu ».'
+	String get nonAnnulable => 'Ce versement ne s\'annule plus : l\'argent est parti. S\'il revient, notez-le avec « L\'argent est revenu ».';
+
+	/// fr: 'Un versement est déjà noté pour ce mois, et il reste moins que ce montant à verser. Ne notez pas deux fois le même.'
+	String get depasseReste => 'Un versement est déjà noté pour ce mois, et il reste moins que ce montant à verser. Ne notez pas deux fois le même.';
+
+	/// fr: 'Ce geste demande la double vérification. Recommencez, puis suivez la fenêtre qui s'ouvre.'
+	String get doubleVerification => 'Ce geste demande la double vérification. Recommencez, puis suivez la fenêtre qui s\'ouvre.';
+
+	/// fr: 'Votre compte ne permet pas ce geste : il est réservé à la direction et à la comptabilité.'
+	String get nonAutorise => 'Votre compte ne permet pas ce geste : il est réservé à la direction et à la comptabilité.';
+
+	/// fr: 'Ce versement ou cet enseignant n'existe plus. Fermez, puis rouvrez la liste.'
+	String get introuvable => 'Ce versement ou cet enseignant n\'existe plus. Fermez, puis rouvrez la liste.';
+
+	/// fr: 'Ce geste a été refusé : rien n'a changé. Rouvrez la liste, puis recommencez.'
+	String get general => 'Ce geste a été refusé : rien n\'a changé. Rouvrez la liste, puis recommencez.';
 }
 
 // Path: admin.planning.remplacement.reaffecter

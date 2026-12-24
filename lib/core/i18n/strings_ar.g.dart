@@ -2033,6 +2033,8 @@ class _Traductions$sansDonnees$ar extends Traductions$sansDonnees$fr {
 	@override String get vueGlobale => 'تعذّر تحميل النظرة العامة على المالية';
 	@override String get beneficiaires => 'تعذّر تحميل المستفيدين';
 	@override String get profilPaiement => 'تعذّر تحميل ملف الدفع هذا';
+	@override String get validations => 'تعذّر تحميل الطلبات التي تنتظر المصادقة';
+	@override String get versements => 'تعذّر تحميل التحويلات';
 }
 
 // Path: argent
@@ -6915,12 +6917,15 @@ class _Traductions$compte$doubleVerification$ar extends Traductions$compte$doubl
 	@override String get saisirCode => 'إدخال رمز التحقق الخاص بي';
 	@override String get titre => 'الأمان';
 	@override String get sousTitre => 'يحمي التحقق المزدوج كل تسجيل دخول للإدارة: لا تكفي كلمة مرور مسروقة لفتح هذا الحساب.';
+	@override String get sousTitreVersements => 'يحمي التحقق المزدوج التحويلات: لا تكفي كلمة مرور مسروقة لتحضير تحويل.';
 	@override String get titreEnrolement => 'فعّل التحقق المزدوج';
 	@override String get introEnrolement => 'لا ينبغي أن تكفي كلمة مرور مسروقة لفتح هذا الحساب. أضف خطوة ثانية بتطبيق مصادقة على هاتفك. سيُطلب منك الرمز بعد ذلك عند كل تسجيل دخول.';
+	@override String get introVersements => 'لا ينبغي أن تكفي كلمة مرور مسروقة لتحضير تحويل أو تسجيله. أضف خطوة ثانية بتطبيق مصادقة على هاتفك. سيُطلب منك الرمز بعد ذلك قبل تحضير أي تحويل أو تسجيله.';
 	@override String get videPhrase => 'ثبّت تطبيق مصادقة على هاتفك، ثم عد إلى هنا.';
 	@override String get activeeTitre => 'التحقق المزدوج مفعّل';
 	@override late final _Traductions$compte$doubleVerification$appareil$ar appareil = _Traductions$compte$doubleVerification$appareil$ar._(_root);
 	@override String get activeePhrase => 'يُطلب منك رمز تطبيق المصادقة عند كل تسجيل دخول.';
+	@override String get activeePhraseVersements => 'يُطلب منك رمز تطبيق المصادقة قبل تحضير تحويل أو تسجيله.';
 	@override late final _Traductions$compte$doubleVerification$feuille$ar feuille = _Traductions$compte$doubleVerification$feuille$ar._(_root);
 }
 
@@ -7871,6 +7876,7 @@ class _Traductions$admin$finance$ar extends Traductions$admin$finance$fr {
 	@override String get paieEnseignants => 'أجور المعلمين';
 	@override late final _Traductions$admin$finance$pol$ar pol = _Traductions$admin$finance$pol$ar._(_root);
 	@override late final _Traductions$admin$finance$paieWise$ar paieWise = _Traductions$admin$finance$paieWise$ar._(_root);
+	@override late final _Traductions$admin$finance$versements$ar versements = _Traductions$admin$finance$versements$ar._(_root);
 	@override late final _Traductions$admin$finance$pai$ar pai = _Traductions$admin$finance$pai$ar._(_root);
 	@override late final _Traductions$admin$finance$tarifs$ar tarifs = _Traductions$admin$finance$tarifs$ar._(_root);
 	@override late final _Traductions$admin$finance$fac$ar fac = _Traductions$admin$finance$fac$ar._(_root);
@@ -8311,6 +8317,7 @@ class _Traductions$admin$regles$ar extends Traductions$admin$regles$fr {
 	@override String get fondateursBornes => 'من 1 إلى 99.';
 	@override late final _Traductions$admin$regles$pause$ar pause = _Traductions$admin$regles$pause$ar._(_root);
 	@override late final _Traductions$admin$regles$paie$ar paie = _Traductions$admin$regles$paie$ar._(_root);
+	@override late final _Traductions$admin$regles$versements$ar versements = _Traductions$admin$regles$versements$ar._(_root);
 }
 
 // Path: admin.fonctionnalites
@@ -10055,7 +10062,7 @@ class _Traductions$comptable$commun$ar extends Traductions$comptable$commun$fr {
 	@override String get destinationAucune => 'لا توجد وسيلة دفع';
 	@override String paysDevise({required Object pays, required Object devise}) => '${pays} · ${devise}';
 	@override String get verification => 'التحقق';
-	@override String activiteInitiateurDate({required Object initiateur, required Object date}) => '${initiateur} · ${date}';
+	@override String activiteInitiateurDate({required Object initiateur, required Object date}) => '⁨${initiateur}⁩ · ⁨${date}⁩';
 	@override String activiteTransition({required Object avant, required Object apres}) => '${avant} ← ${apres}';
 	@override String activiteReference({required Object reference}) => 'المرجع ${reference}';
 	@override String get relancePreparee => 'تذكير جاهز (عرض توضيحي)';
@@ -10438,11 +10445,11 @@ class _Traductions$comptable$validation$ar extends Traductions$comptable$validat
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get sousTitre => 'طلبات المحاسب التي تنتظر قرار شخص مخوَّل آخر. صاحب الطلب لا يصادق أبدًا على طلبه.';
+	@override String get sousTitre => 'طلبات تنتظر قرار شخص مخوَّل آخر. صاحب الطلب لا يصادق أبدًا على طلبه.';
 	@override String get aDecider => 'للبتّ';
 	@override String get decidees => 'بُتّ فيها مؤخرًا';
 	@override String get videTitre => 'لا شيء للمصادقة';
-	@override String get videPhrase => 'ستظهر هنا طلبات المحاسب القادمة.';
+	@override String get videPhrase => 'ستظهر هنا الطلبات القادمة.';
 	@override late final _Traductions$comptable$validation$natures$ar natures = _Traductions$comptable$validation$natures$ar._(_root);
 	@override String demandePar({required Object demandeur, required Object date}) => 'طلبه ${demandeur} في ${date}';
 	@override String valideePar({required Object decideur, required Object date}) => 'صادق عليه ${decideur} في ${date}';
@@ -10458,12 +10465,13 @@ class _Traductions$comptable$validation$ar extends Traductions$comptable$validat
 	@override String get fermer => 'إغلاق';
 	@override String get confirmerRefus => 'تأكيد الرفض';
 	@override String get motifTitre => 'سبب الرفض';
-	@override String get motifPhrase => 'سيقرأ المحاسب هذا السبب مع القرار. اختر واحدًا، أو حدّد سببك.';
+	@override String get motifPhrase => 'سيقرأ صاحب الطلب هذا السبب مع القرار. اختر واحدًا، أو حدّد سببك.';
 	@override late final _Traductions$comptable$validation$motifs$ar motifs = _Traductions$comptable$validation$motifs$ar._(_root);
 	@override String get motifAutreChamp => 'حدّد السبب';
 	@override String get erreurMotif => 'اختر سببًا للرفض.';
 	@override String get erreurMotifAutre => 'حدّد السبب للرفض.';
 	@override String get decisionValidee => 'سُجّل قرارك: تمت المصادقة على الطلب.';
+	@override String get decisionVersement => 'سُجّل قرارك. بقي تنفيذ التحويل، من «تحضير تحويل ومتابعته».';
 	@override String get decisionRefusee => 'سُجّل قرارك: رُفض الطلب، مع سببه.';
 	@override String get refusTitre => 'لم يُسجَّل القرار';
 	@override String get refusDemandeur => 'أنت من قدّم هذا الطلب: يجب أن يبتّ فيه شخص مخوَّل آخر. لم يتغير شيء.';
@@ -25427,7 +25435,7 @@ class _Traductions$admin$finance$paieWise$ar extends Traductions$admin$finance$p
 	@override String get erreurValider => 'لم يُؤكَّد الاعتماد: ربما تغيّرت البيانات في الأثناء. أغلق القائمة وأعد فتحها ثم أعد المحاولة.';
 	@override String get manquantAValider => 'في انتظار الاعتماد';
 	@override late final _Traductions$admin$finance$paieWise$lien$ar lien = _Traductions$admin$finance$paieWise$lien$ar._(_root);
-	@override String get titre => 'أجور المعلمين عبر وايز';
+	@override String get titre => 'التحويلات إلى المعلمين';
 	@override String get phrase => 'حضّر ملف أجور الشهر، وارفعه في وايز (المدفوعات المجمّعة)، ثم سجّل كل تحويل تمّ.';
 	@override String get exporter => 'تحضير ملف وايز للشهر';
 	@override String get noter => 'تسجيل تحويل تمّ';
@@ -25467,6 +25475,43 @@ class _Traductions$admin$finance$paieWise$ar extends Traductions$admin$finance$p
 	@override String get erreurNoter => 'لم يُؤكَّد التحويل: راجع المبلغ والتاريخ والمرجع ثم أعد المحاولة.';
 	@override String get erreurChamp => 'هذه الخانة فارغة أو مكتوبة خطأ: صحّحها ثم سجّل التحويل.';
 	@override String get aucunEnseignant => 'لا يوجد بعد أي معلم مسجّل للدفع.';
+	@override String get suivisTitre => 'تحويلات تُتابَع على حدة';
+	@override String get suivisPhrase => 'هؤلاء المعلمون ليسوا في الملف: يُتابَع تحويلهم في «تحضير تحويل ومتابعته».';
+	@override String get suiviEnCours => 'تحويل جارٍ';
+	@override String get suiviAutrePrestataire => 'خرج جزء منه عبر مزوّد آخر';
+}
+
+// Path: admin.finance.versements
+class _Traductions$admin$finance$versements$ar extends Traductions$admin$finance$versements$fr {
+	_Traductions$admin$finance$versements$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ligne => 'تحضير تحويل ومتابعته';
+	@override String get ligneDetail => 'معلم واحد في كل مرة، عبر وايز أو مزوّد دفع آخر.';
+	@override String enCoursNombre({required Object n}) => 'الجاري: ⁨${n}⁩';
+	@override String get intro => 'التطبيق لا يرسل المال: يحضّر شخصٌ التحويل، ويصادق عليه شخص آخر في «للمصادقة»، ثم تنفّذه أنت في موقع مزوّد الدفع وتسجّله هنا.';
+	@override String get enCours => 'تحويلات جارية';
+	@override String get aVerser => 'لم يُحوَّل بعد';
+	@override String get traites => 'تحويلات منتهية';
+	@override String vide({required Object mois}) => 'لم يبقَ شيء للتحويل عن شهر ⁨${mois}⁩.';
+	@override String get reste => 'المتبقي للتحويل';
+	@override String parPour({required Object prestataire, required Object mois}) => 'عبر ⁨${prestataire}⁩، عن شهر ⁨${mois}⁩';
+	@override String get autrePrestataire => 'مزوّد دفع آخر';
+	@override String get quelquun => 'شخص من الفريق';
+	@override String dansFichierWise({required Object date}) => 'موجود في ملف وايز بتاريخ ⁨${date}⁩';
+	@override String get aucunPossible => 'لا يناسبه أي مزوّد دفع الآن: افتحه لتعرف السبب.';
+	@override String get explication => 'سبب استعمال مزوّد آخر';
+	@override late final _Traductions$admin$finance$versements$etat$ar etat = _Traductions$admin$finance$versements$etat$ar._(_root);
+	@override late final _Traductions$admin$finance$versements$preparer$ar preparer = _Traductions$admin$finance$versements$preparer$ar._(_root);
+	@override late final _Traductions$admin$finance$versements$virement$ar virement = _Traductions$admin$finance$versements$virement$ar._(_root);
+	@override late final _Traductions$admin$finance$versements$retour$ar retour = _Traductions$admin$finance$versements$retour$ar._(_root);
+	@override late final _Traductions$admin$finance$versements$annulation$ar annulation = _Traductions$admin$finance$versements$annulation$ar._(_root);
+	@override String get motifAide => 'من 3 إلى 500 حرف. سيقرؤه الفريق على هذا التحويل.';
+	@override late final _Traductions$admin$finance$versements$precedent$ar precedent = _Traductions$admin$finance$versements$precedent$ar._(_root);
+	@override late final _Traductions$admin$finance$versements$inconnu$ar inconnu = _Traductions$admin$finance$versements$inconnu$ar._(_root);
+	@override late final _Traductions$admin$finance$versements$refus$ar refus = _Traductions$admin$finance$versements$refus$ar._(_root);
 }
 
 // Path: admin.finance.pai
@@ -26565,6 +26610,26 @@ class _Traductions$admin$regles$paie$ar extends Traductions$admin$regles$paie$fr
 	@override String get contestationDetail => 'يمكن للمعلّم أن يعترض على احتساب حصة في الراتب خلال هذا العدد من الأيام بعد نهاية شهر تلك الحصة. تراجع الإدارة حينها أوقاته المقيسة وتقرّر.';
 	@override String bornesJours({required Object min, required Object max}) => 'عدد الأيام بين ⁨${min}⁩ و⁨${max}⁩.';
 	@override String refusJours({required Object min, required Object max}) => 'لم تُقبل هذه المهلة: عدد أيامها من ⁨${min}⁩ إلى ⁨${max}⁩. لم يتغيّر شيء: اختر عددًا آخر.';
+}
+
+// Path: admin.regles.versements
+class _Traductions$admin$regles$versements$ar extends Traductions$admin$regles$versements$fr {
+	_Traductions$admin$regles$versements$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get section => 'التحويلات إلى المعلّمين';
+	@override String get intro => 'التطبيق لا يرسل المال: تحدّد هذه الإعدادات مزوّدي الدفع الذين يمكن تحضير التحويل عبرهم، والمبلغ الأقصى.';
+	@override String get wise => 'تحويل واحد في كل مرة. ملف وايز الشهري لا يتأثر بهذا الإعداد.';
+	@override String virement({required Object prestataire}) => 'تحويل إلى حساب المعلّم، يُنفَّذ يدويًّا من موقع ⁨${prestataire}⁩.';
+	@override String pawapay({required Object prestataire}) => 'تحويل إلى هاتف. لا يطلب التطبيق بعد هذا الرقم من المعلّمين: لا يمكن الآن تحضير شيء عبر ⁨${prestataire}⁩.';
+	@override String get plafondUnitaire => 'الحدّ الأقصى للتحويل الواحد';
+	@override String get plafondUnitaireDetail => 'يُرفض أي تحويل أعلى منه.';
+	@override String get plafondJour => 'الحدّ الأقصى لليوم';
+	@override String get plafondJourDetail => 'لا يتجاوز مجموع تحويلات اليوم هذا المبلغ.';
+	@override String get aPoser => 'لم يُحدَّد';
+	@override String get sansPlafond => 'ما دام أحد الحدّين ناقصًا، فلا يُحضَّر أي تحويل.';
 }
 
 // Path: admin.programmes.contenu
@@ -28235,6 +28300,7 @@ class _Traductions$comptable$validation$natures$ar extends Traductions$comptable
 	@override String get payoutDuComptable => 'راتب المحاسب';
 	@override String get sortieCoffreProtege => 'الخروج من صندوق محمي';
 	@override String get paiementRecu => 'دفعة وصلت من أسرة';
+	@override String get versement => 'تحويل إلى معلم';
 }
 
 // Path: comptable.validation.detail
@@ -36364,6 +36430,169 @@ class _Traductions$admin$finance$paieWise$lien$ar extends Traductions$admin$fina
 	@override String get conjoint => 'زوج أو زوجة';
 	@override String get frereSoeur => 'أخ أو أخت';
 	@override String get autre => 'شخص آخر';
+}
+
+// Path: admin.finance.versements.etat
+class _Traductions$admin$finance$versements$etat$ar extends Traductions$admin$finance$versements$etat$fr {
+	_Traductions$admin$finance$versements$etat$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String aValider({required Object par, required Object date}) => 'حضّره ⁨${par}⁩ في ⁨${date}⁩. ينتظر مصادقة شخص آخر.';
+	@override String valide({required Object par, required Object date}) => 'صادق عليه ⁨${par}⁩ في ⁨${date}⁩. بقي تنفيذ التحويل.';
+	@override String aConfirmer({required Object par, required Object date}) => 'بدأ ⁨${par}⁩ تنفيذه في ⁨${date}⁩. لم يُسجَّل شيء بعد.';
+	@override String aConfirmerMoi({required Object date}) => 'بدأتَ تنفيذه في ⁨${date}⁩. لم يُسجَّل شيء بعد.';
+	@override String parti({required Object date, required Object par}) => 'أُرسل المال في ⁨${date}⁩، وسجّله ⁨${par}⁩.';
+	@override String retourne({required Object par, required Object date}) => 'عاد المال. سجّل ذلك ⁨${par}⁩ في ⁨${date}⁩.';
+	@override String refuse({required Object par, required Object date}) => 'رفضه ⁨${par}⁩ في ⁨${date}⁩.';
+	@override String annule({required Object par, required Object date}) => 'ألغاه ⁨${par}⁩ في ⁨${date}⁩.';
+	@override String get inconnu => 'هذه النسخة من التطبيق لا تستطيع قراءة هذا التحويل. أعد تحميل التطبيق.';
+}
+
+// Path: admin.finance.versements.preparer
+class _Traductions$admin$finance$versements$preparer$ar extends Traductions$admin$finance$versements$preparer$fr {
+	_Traductions$admin$finance$versements$preparer$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get payerPar => 'الدفع عبر';
+	@override String get payerParPhrase => 'يُنفَّذ التحويل يدويًّا في موقع هذا المزوّد.';
+	@override String get pourquoi => 'لماذا لا يُدفع عبر وايز؟';
+	@override String get pourquoiAide => 'هذا الشهر موجود في ملف وايز. سيقرأ من يصادق توضيحك.';
+	@override String get verifierWiseTitre => 'تحقّق أولًا في وايز';
+	@override String verifierWise({required Object date}) => 'هذا الشهر موجود في ملف وايز بتاريخ ⁨${date}⁩. تأكّد في وايز من أن التحويل لم يخرج: وإلا دُفع للمعلم مرتين.';
+	@override String get action => 'تحضير التحويل';
+	@override String get fait => 'حُضّر التحويل. يصادق عليه شخص آخر في «للمصادقة».';
+}
+
+// Path: admin.finance.versements.virement
+class _Traductions$admin$finance$versements$virement$ar extends Traductions$admin$finance$versements$virement$fr {
+	_Traductions$admin$finance$versements$virement$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get faire => 'تنفيذ هذا التحويل';
+	@override String get fairePhrase => 'سيُكتب اسمك على هذا التحويل، ويظهر الحساب الذي ترسل إليه المال.';
+	@override String get reprendre => 'تولّي هذا التحويل';
+	@override String get reprendrePhrase => 'اتفقا على ذلك أولًا: لا يخرج إلا تحويل واحد.';
+	@override String get compte => 'الحساب المحوَّل إليه';
+	@override String get compteVoir => 'عرض الحساب المحوَّل إليه';
+	@override String get compteEchec => 'تعذّر عرض الحساب المحوَّل إليه. أعد المحاولة بعد لحظة.';
+	@override String comptePhrase({required Object prestataire}) => 'نفّذ التحويل في موقع ⁨${prestataire}⁩ بهذه البيانات، ثم سجّله أدناه.';
+	@override String compteChez({required Object prestataire}) => 'حساب ⁨${prestataire}⁩';
+	@override String get libelle => 'وصف التحويل';
+	@override String copier({required Object champ}) => 'نسخ: ⁨${champ}⁩';
+	@override String get copieEchec => 'تعذّر النسخ. انقله يدويًّا.';
+	@override String get dateAide => 'من يوم المصادقة إلى اليوم.';
+	@override String referenceAide({required Object prestataire}) => 'رقم العملية الذي يعطيه ⁨${prestataire}⁩، بلا فراغات. ليس رقم حساب أبدًا.';
+	@override String get envoye => 'أرسلتُ المال';
+	@override String get fait => 'سُجّل التحويل. يراه المعلم في «التحويلات المستلمة».';
+	@override String refuse({required Object cause}) => 'لم يُسجَّل شيء. ⁨${cause}⁩';
+	@override String get refuseTitre => 'لم يُسجَّل شيء';
+	@override String get refuseSuite => 'إن كان المال قد خرج فلا تُعِد التحويل. أزل السبب ثم سجّله هنا؛ فإن تعذّر ذلك فألغِ هذا التحويل وسجّله عبر «تسجيل تحويل تمّ».';
+}
+
+// Path: admin.finance.versements.retour
+class _Traductions$admin$finance$versements$retour$ar extends Traductions$admin$finance$versements$retour$fr {
+	_Traductions$admin$finance$versements$retour$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'عاد المال';
+	@override String get phrase => 'سيُلغى التحويل المسجَّل في الراتب، ويعود راتب هذا الشهر مستحقًّا. سيرى المعلم أن التحويل أُلغي.';
+	@override String get confirmer => 'تأكيد عودة المال';
+	@override String get fait => 'سُجّلت عودة المال. عاد راتب هذا الشهر مستحقًّا.';
+}
+
+// Path: admin.finance.versements.annulation
+class _Traductions$admin$finance$versements$annulation$ar extends Traductions$admin$finance$versements$annulation$fr {
+	_Traductions$admin$finance$versements$annulation$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get action => 'إلغاء هذا التحويل';
+	@override String get phrase => 'سيعود راتب هذا الشهر مستحقًّا.';
+	@override String get phraseCommence => 'إن كان التحويل قد خرج، فسجّله بعد الإلغاء مباشرة عبر «تسجيل تحويل تمّ»: وإلا دُفع للمعلم مرتين.';
+	@override String get confirmer => 'تأكيد الإلغاء';
+	@override String get garder => 'الإبقاء على هذا التحويل';
+	@override String get fait => 'أُلغي التحويل. عاد راتب هذا الشهر مستحقًّا.';
+}
+
+// Path: admin.finance.versements.precedent
+class _Traductions$admin$finance$versements$precedent$ar extends Traductions$admin$finance$versements$precedent$fr {
+	_Traductions$admin$finance$versements$precedent$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get revenuTitre => 'عاد تحويل سابق';
+	@override String revenu({required Object montant, required Object prestataire, required Object par, required Object date}) => '⁨${montant}⁩ عبر ⁨${prestataire}⁩، سجّل ⁨${par}⁩ عودته في ⁨${date}⁩.';
+	@override String get revenuVerifier => 'تأكّد لدى هذا المزوّد من أن المال عاد فعلًا.';
+	@override String get annuleTitre => 'بدأ تحويل سابق ثم أُلغي';
+	@override String annule({required Object montant, required Object prestataire, required Object par, required Object date}) => '⁨${montant}⁩ عبر ⁨${prestataire}⁩، ألغاه ⁨${par}⁩ في ⁨${date}⁩.';
+	@override String get annuleVerifier => 'تأكّد لدى هذا المزوّد من أنه لم يخرج شيء.';
+}
+
+// Path: admin.finance.versements.inconnu
+class _Traductions$admin$finance$versements$inconnu$ar extends Traductions$admin$finance$versements$inconnu$fr {
+	_Traductions$admin$finance$versements$inconnu$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'النتيجة غير معروفة';
+	@override String get phrase => 'لا نعلم هل سُجّل ما فعلته. تحقّق قبل أن تعيد المحاولة.';
+	@override String get verifier => 'تحقّق';
+	@override String get rien => 'لم يُسجَّل شيء: يمكنك إعادة المحاولة.';
+	@override String get encore => 'لم نتمكّن من التحقّق. أعد المحاولة بعد لحظة.';
+}
+
+// Path: admin.finance.versements.refus
+class _Traductions$admin$finance$versements$refus$ar extends Traductions$admin$finance$versements$refus$fr {
+	_Traductions$admin$finance$versements$refus$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String voieEteinte({required Object prestataire}) => '⁨${prestataire}⁩ غير مفعّل. تفعّله الإدارة في الإعدادات العامة، القواعد.';
+	@override String get aucuneVoie => 'لم يُفعَّل أي مزوّد دفع. تفعّل الإدارة واحدًا في الإعدادات العامة، القواعد.';
+	@override String get plafondAbsent => 'لم يُحدَّد الحدّ الأقصى بعد. تحدّده الإدارة في الإعدادات العامة، القواعد.';
+	@override String get plafondUnitaire => 'يتجاوز هذا المبلغ الحدّ الأقصى للتحويل الواحد. يمكن للإدارة تغييره في الإعدادات العامة، القواعد.';
+	@override String get plafondJour => 'يتجاوز هذا التحويل الحدّ الأقصى لليوم. انتظر إلى الغد؛ وإن كان المبلغ وحده يتجاوزه، فالإدارة تغيّره في الإعدادات العامة، القواعد.';
+	@override String get moisNonClos => 'لم ينتهِ هذا الشهر: قد يتغيّر مبلغه. عد في أول الشهر التالي.';
+	@override String get ordreEnCours => 'يوجد تحويل جارٍ لهذا المعلم عن هذا الشهر: تابعه في «تحضير تحويل ومتابعته».';
+	@override String get autreVoie => 'خرج جزء من هذا الشهر عبر مزوّد آخر: يمرّ الباقي عبر المزوّد نفسه.';
+	@override String get dejaDansWise => 'هذا الشهر موجود في ملف وايز: اكتب لماذا تستعمل مزوّدًا آخر.';
+	@override String get autreDevise => 'سُجّل تحويل لهذا الشهر بعملة أخرى: لا يستطيع التطبيق حساب الباقي.';
+	@override String get rienAVerser => 'لم يبقَ شيء لهذا المعلم عن هذا الشهر.';
+	@override String get deviseInattendue => 'راتب هذا الشهر ليس بعملة الحدّ الأقصى: لا يستطيع التطبيق مراجعته.';
+	@override String get attentePoint => 'ينقص ملخّص نهاية حصة: ينتظر راتب هذا الشهر أن يكتبه المعلم.';
+	@override String get compteAbsent => 'لم يُعطِ هذا المعلم حسابًا بعد. ذكّره بملء «استلام مدفوعاتي».';
+	@override String compteAbsentPawapay({required Object prestataire}) => 'لا يطلب التطبيق بعد من المعلمين رقم الهاتف الذي يُدفع لهم عليه: لا يمكن تحضير شيء عبر ⁨${prestataire}⁩.';
+	@override String get compteIncomplet => 'بيانات هذا المعلم ناقصة. ذكّره بإكمالها في «استلام مدفوعاتي».';
+	@override String get compteAValider => 'بيانات هذا المعلم تنتظر الاعتماد: افتح «بيانات تنتظر الاعتماد».';
+	@override String get montantChange => 'المبلغ المتبقي أقل مما كان عند التحضير.';
+	@override String get compteChange => 'تغيّر حساب المعلم بعد التحضير.';
+	@override String get preparerAutre => 'ألغِ هذا التحويل وحضّر غيره.';
+	@override String get dejaPris => 'شخص آخر ينفّذ هذا التحويل. اتفق معه قبل أن تتولّاه.';
+	@override String get dejaParti => 'هذا التحويل مسجَّل: تاريخه ومرجعه ظاهران هنا.';
+	@override String get sansValidation => 'لم يصادق شخص آخر على هذا التحويل بعد.';
+	@override String get etatChange => 'تغيّرت حالة هذا التحويل في هذه الأثناء: هذه حالته الآن.';
+	@override String get reference => 'انقل رقم العملية كما هو، بلا فراغات. ليس رقم حساب أبدًا.';
+	@override String get date => 'تاريخ التحويل بين يوم المصادقة واليوم.';
+	@override String get pasParti => 'لم يُسجَّل خروج هذا التحويل.';
+	@override String get motif => 'اكتب سببًا من 3 إلى 500 حرف.';
+	@override String get nonAnnulable => 'لا يمكن إلغاء هذا التحويل: فقد خرج المال. إن عاد، فسجّل ذلك عبر «عاد المال».';
+	@override String get depasseReste => 'سُجّل تحويل لهذا الشهر، والباقي أقل من هذا المبلغ. لا تسجّل التحويل نفسه مرتين.';
+	@override String get doubleVerification => 'يتطلب هذا التحقق المزدوج. أعد المحاولة، ثم اتبع النافذة التي تظهر.';
+	@override String get nonAutorise => 'حسابك لا يسمح بهذا: إنه للإدارة والمحاسبة فقط.';
+	@override String get introuvable => 'لم يعد هذا التحويل أو هذا المعلم موجودًا. أغلق القائمة ثم افتحها من جديد.';
+	@override String get general => 'رُفض هذا الإجراء: لم يتغيّر شيء. افتح القائمة من جديد ثم أعد المحاولة.';
 }
 
 // Path: admin.finance.vue.alerte
