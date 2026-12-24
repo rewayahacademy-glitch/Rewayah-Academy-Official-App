@@ -659,7 +659,117 @@ void main() {
     });
   });
 
+  group('Bibliotheque : le defilement ne refait rien', () {
+    testWidgets('cent documents, dix pas : les memes rangees ; une autre vue, '
+        'une autre largeur ou d autres documents les refont', (
+      WidgetTester tester,
+    ) async {
+      fenetreTelephone(tester);
+      // Seule la place change (le rail se replie) : la page, elle, ne se refait
+      // pas.
+      final ValueNotifier<double> place = ValueNotifier<double>(360);
+      addTearDown(place.dispose);
+      await tester.pumpWidget(
+        hoteB(
+          ValueListenableBuilder<double>(
+            valueListenable: place,
+            builder: (BuildContext _, double l, Widget? page) => Align(
+              alignment: AlignmentDirectional.topStart,
+              child: SizedBox(width: l, child: page),
+            ),
+            child: surface(),
+          ),
+          surcharges: surchargesCatalogue(
+            ressources: List<LibraryResource>.generate(
+              100,
+              (int i) => ressource(id: 'r$i', titre: 'Support $i'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Widget rangees() => tester.widget(find.byType(SliverList));
+      final Finder page = find.byType(CustomScrollView);
+      for (final Key vue in <Key>[ClesDocuments.grille, ClesDocuments.liste]) {
+        final Widget precedentes = rangees();
+        await tester.tap(find.byKey(vue));
+        await tester.pumpAndSettle();
+        if (vue == ClesDocuments.liste) {
+          expect(rangees(), isNot(same(precedentes)));
+        }
+        final Widget avant = rangees();
+        final Set<String> vues = <String>{};
+        for (int pas = 0; pas < 10; pas++) {
+          await tester.drag(page, const Offset(0, -300));
+          await tester.pump();
+          expect(rangees(), same(avant), reason: '$vue, pas $pas');
+          vues.addAll(
+            _documents().evaluate().map((Element e) => '${e.widget.key}'),
+          );
+        }
+        // La page a bien defile.
+        expect(vues.length, greaterThan(8), reason: '$vue');
+        await tester.fling(page, const Offset(0, 6000), 12000);
+        await tester.pumpAndSettle();
+      }
+      final Widget etroites = rangees();
+      place.value = 330;
+      await tester.pumpAndSettle();
+      final Widget larges = rangees();
+      expect(larges, isNot(same(etroites)));
+      await tester.enterText(find.byType(TextField), 'Support 42');
+      await tester.pumpAndSettle();
+      expect(rangees(), isNot(same(larges)));
+      expect(_documents(), findsOneWidget);
+    });
+  });
+
   group('Fiche : ce qui est possible, et ce qui ne l est pas', () {
+    testWidgets('en arabe, le Coran s y nomme dans la langue de la personne', (
+      WidgetTester tester,
+    ) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      fenetreHaute(tester);
+      await tester.pumpWidget(
+        hoteB(
+          const Directionality(
+            textDirection: TextDirection.rtl,
+            child: DetailRessourcePage(resourceId: 'coran'),
+          ),
+          surcharges: surchargesCatalogue(
+            ressources: <LibraryResource>[
+              ressource(
+                id: 'coran',
+                titre: 'Le Coran',
+                description: 'Le texte entier.',
+                type: TypeRessource.quran,
+              ),
+            ],
+            versions: <String, List<ResourceVersion>>{
+              'coran': <ResourceVersion>[version(id: 'v', resourceId: 'coran')],
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final String nom = t.apprendre.bibliotheque.coran.titre;
+      expect(contientArabe(nom), isTrue);
+      // Une fois sur la couverture, dans la police du Coran ; une fois a cote,
+      // dans celle de l'application.
+      expect(
+        tester
+            .widgetList<Text>(find.text(nom))
+            .where(
+              (Text x) => x.style?.fontFamily != AppFontFamily.arabeMushaf,
+            ),
+        hasLength(1),
+      );
+      expect(find.text(t.apprendre.bibliotheque.coran.edition), findsOneWidget);
+      expect(find.text('Le Coran'), findsNothing);
+      expect(find.text('Le texte entier.'), findsNothing);
+    });
+
     testWidgets('une ressource invisible pour l appelant est expliquee', (
       WidgetTester tester,
     ) async {

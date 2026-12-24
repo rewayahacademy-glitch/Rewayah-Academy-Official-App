@@ -224,6 +224,12 @@ class _Corps extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final LibraryResource r = detail.ressource;
+    final MotsDocument mots = motsDuDocument(
+      id: r.id,
+      type: r.resourceType,
+      titre: r.title,
+      description: r.description,
+    );
     // Un code interne (« F1 », « E_LETTRES ») ne s'affiche jamais.
     final List<String> niveaux = <String>[
       for (final String n in r.levelScope)
@@ -257,7 +263,8 @@ class _Corps extends StatelessWidget {
                     // Le titre de la ressource : un cran sous le titre d'ecran
                     // de la page, jamais a la meme taille.
                     TexteContenu(
-                      r.title,
+                      mots.titre,
+                      deLApplication: mots.deLApplication,
                       style: palette.surfaceRaised.applyTo(
                         textes.titleLarge ?? const TextStyle(),
                       ),
@@ -271,10 +278,12 @@ class _Corps extends StatelessWidget {
                         ),
                       ),
                     ],
-                    if ((r.description ?? '').trim().isNotEmpty) ...<Widget>[
+                    if (mots.description?.trim() case final String description
+                        when description.isNotEmpty) ...<Widget>[
                       Ecart.vSm,
                       TexteContenu(
-                        r.description!.trim(),
+                        description,
+                        deLApplication: mots.deLApplication,
                         style: textes.bodyMedium ?? const TextStyle(),
                       ),
                     ],

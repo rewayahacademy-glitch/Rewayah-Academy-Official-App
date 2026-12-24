@@ -659,9 +659,11 @@ bool _dansLeSousArbre(String chemin, String racine) =>
 ///
 /// **Chaque sous-arbre porte ses propres roles**, contrairement au prefixe
 /// unique de [Routes.prefixePour] : `/tc/groupes` s'ouvre a l'eleve et au
-/// tuteur, `/tc/mushaf` au seul
-/// eleve, `/tc/observation/...` au tuteur, a l'admin et au controleur. La
-/// table vient du plan d'integration Teaching Core, section 8.2.
+/// tuteur ; `/tc/bibliotheque` a l'eleve, au tuteur et a l'enseignant, et la
+/// direction y ouvre un livre ; `/tc/mushaf` a l'enseignant, au tuteur et a la
+/// direction (l'eleve lit par `/eleve/coran`) ; `/tc/observation/...` au tuteur,
+/// a l'admin et au controleur. La table vient du plan d'integration Teaching
+/// Core, section 8.2.
 bool _teachingCoreAutorise(String chemin, AppRole role) {
   if (_dansLeSousArbre(chemin, Routes.tcGroupes)) {
     return role == AppRole.student || role == AppRole.guardian;

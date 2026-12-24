@@ -11,7 +11,7 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/image_livre.dart';
-import '../../../core/widgets/pressable.dart';
+import '../../../core/widgets/raccourci_tactile.dart';
 import '../../tc_catalogue/vignette_ressource.dart';
 
 /// La petite couverture d'un document, dans la liste de la direction : la meme
@@ -20,7 +20,8 @@ import '../../tc_catalogue/vignette_ressource.dart';
 ///
 /// Toucher la couverture ouvre le livre (directeur, 23/12/2026 : « on clique sur
 /// une couverture et c'est ouvert ») ; toucher la ligne ouvre toujours sa fiche.
-/// Muette pour un lecteur d'ecran : la fiche a le meme geste, avec son nom.
+/// Un raccourci du doigt et de la souris : le clavier et le lecteur d'ecran, eux,
+/// ouvrent la fiche, qui a le meme geste avec son nom.
 class PetiteCouverture extends StatelessWidget {
   /// Cree la couverture de [support].
   const PetiteCouverture({required this.support, super.key});
@@ -65,23 +66,19 @@ class PetiteCouverture extends StatelessWidget {
     if (livre == null || (coran && !support.publie)) {
       return ExcludeSemantics(child: image);
     }
-    return ExcludeSemantics(
-      child: Tooltip(
-        message: coran
-            ? t.tc.bibliotheque.rendu.ouvrirMushaf
-            : t.livresClasse.ouvrirLivre,
-        child: Pressable(
-          key: cle(support.id),
-          arrondiFocus: AppRadius.arrondiXs,
-          onPress: () => unawaited(
-            GoRouter.of(context).push<void>(
-              coran
-                  ? Routes.tcMushaf
-                  : '${Routes.tcBibliotheque}/${support.id}',
-            ),
+    return Tooltip(
+      message: coran
+          ? t.tc.bibliotheque.rendu.ouvrirMushaf
+          : t.livresClasse.ouvrirLivre,
+      excludeFromSemantics: true,
+      child: RaccourciTactile(
+        key: cle(support.id),
+        onPress: () => unawaited(
+          GoRouter.of(context).push<void>(
+            coran ? Routes.tcMushaf : '${Routes.tcBibliotheque}/${support.id}',
           ),
-          child: image,
         ),
+        child: image,
       ),
     );
   }

@@ -27,6 +27,8 @@ import '../../../core/accessibilite/texte_sans_coupure.dart';
 import '../../../core/admin/admin_domaine.dart';
 import '../../../core/admin/modeles_bibliotheque_admin.dart';
 import '../../../core/admin/port_bibliotheque_admin.dart';
+import '../../../core/apprendre/document_planche.dart' show TypeDocumentPlanche;
+import '../../../core/apprendre/documents_apprendre.dart' show typeDocumentDe;
 import '../../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
 import '../../../core/i18n/dates_appareil.dart';
 import '../../../core/i18n/strings.g.dart';
@@ -399,10 +401,13 @@ class _CatalogueEtat extends ConsumerState<_Catalogue> with RelitAuTirage {
                   ),
                 ),
               ),
-              TexteSansCoupure(
-                libelleType(s.type),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              // « Leçon » ne dit rien, ici non plus (directeur, 24/12/2026) ; un
+              // audio, une video ou un lien, si.
+              if (typeDocumentDe(s.type) != TypeDocumentPlanche.document)
+                TexteSansCoupure(
+                  libelleType(s.type),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
             ],
           );
           if (!enTableau) return titre;

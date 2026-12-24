@@ -250,8 +250,9 @@ class CorpsDocuments extends ConsumerWidget {
     this.premierRang = 0,
   }) : enSliver = false;
 
-  /// Le meme corps dans une page en `slivers` : seules les rangees visibles se
-  /// construisent (un catalogue peut compter des centaines de documents).
+  /// Le meme corps dans une page en `slivers` : seules les rangees qui se voient
+  /// montent a l'ecran, et le defilement n'en recalcule aucune (un catalogue peut
+  /// compter des centaines de documents).
   const CorpsDocuments.sliver({
     required this.documents,
     required this.rayon,
@@ -286,26 +287,14 @@ class CorpsDocuments extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AffichagePlanche affichage = ref.watch(affichagePlancheProvider);
-    if (enSliver) {
-      return SliverLayoutBuilder(
-        builder: (BuildContext contexte, SliverConstraints c) {
-          final List<_Rangee> rangees = _rangees(
-            contexte,
-            affichage,
-            c.crossAxisExtent,
-          );
-          return SliverList.separated(
-            itemCount: rangees.length,
-            separatorBuilder: (BuildContext _, int i) =>
-                SizedBox(height: rangees[i].ensuite),
-            itemBuilder: (BuildContext _, int i) => rangees[i].cartes,
-          );
-        },
-      );
-    }
+    final TextScaler texte = MediaQuery.textScalerOf(context);
+    final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
+    List<_Rangee> pour(double largeur) =>
+        _rangees(affichage, largeur, texte: texte, telephone: telephone);
+    if (enSliver) return _RangeesEnSliver(pour);
     return LayoutBuilder(
-      builder: (BuildContext contexte, BoxConstraints c) {
-        final List<_Rangee> rangees = _rangees(contexte, affichage, c.maxWidth);
+      builder: (BuildContext _, BoxConstraints c) {
+        final List<_Rangee> rangees = pour(c.maxWidth);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -321,11 +310,11 @@ class CorpsDocuments extends ConsumerWidget {
   }
 
   List<_Rangee> _rangees(
-    BuildContext context,
     AffichagePlanche affichage,
-    double largeur,
-  ) {
-    final TextScaler texte = MediaQuery.textScalerOf(context);
+    double largeur, {
+    required TextScaler texte,
+    required bool telephone,
+  }) {
     int rang = premierRang;
     // Autant de cartes par rangee qu'il en tient (`AppGabarit.colonnes`).
     List<_Rangee> rangees(
@@ -369,7 +358,6 @@ class CorpsDocuments extends ConsumerWidget {
       // Deux au plus : a trois, les descriptions se coupent.
       return rangees(documents, maximum: 2, ensuite: AppSpacing.lg);
     }
-    final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
     final List<DocumentPlanche> tuiles = <DocumentPlanche>[];
     final List<DocumentPlanche> liens = <DocumentPlanche>[];
     final List<DocumentPlanche> aVenir = <DocumentPlanche>[];
@@ -408,6 +396,46 @@ class CorpsDocuments extends ConsumerWidget {
       ),
     ];
   }
+}
+
+/// Les rangees d'une page en `slivers`. Le defilement change les contraintes a
+/// chaque image : elles ne se recalculent que si la largeur change, ou si le
+/// corps se refait (d'autres documents, l'autre affichage).
+class _RangeesEnSliver extends StatefulWidget {
+  const _RangeesEnSliver(this.pour);
+
+  /// Les rangees d'une largeur.
+  final List<_Rangee> Function(double largeur) pour;
+
+  @override
+  State<_RangeesEnSliver> createState() => _RangeesEnSliverEtat();
+}
+
+class _RangeesEnSliverEtat extends State<_RangeesEnSliver> {
+  double? _largeur;
+  Widget? _liste;
+
+  @override
+  void didUpdateWidget(_RangeesEnSliver ancien) {
+    super.didUpdateWidget(ancien);
+    _liste = null;
+  }
+
+  Widget _listeDe(BuildContext _, SliverConstraints c) {
+    final Widget? faite = _liste;
+    if (faite != null && _largeur == c.crossAxisExtent) return faite;
+    _largeur = c.crossAxisExtent;
+    final List<_Rangee> rangees = widget.pour(c.crossAxisExtent);
+    return _liste = SliverList.separated(
+      itemCount: rangees.length,
+      separatorBuilder: (BuildContext _, int i) =>
+          SizedBox(height: rangees[i].ensuite),
+      itemBuilder: (BuildContext _, int i) => rangees[i].cartes,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => SliverLayoutBuilder(builder: _listeDe);
 }
 
 /// Une rangee de cartes, et l'espace avant la suivante.

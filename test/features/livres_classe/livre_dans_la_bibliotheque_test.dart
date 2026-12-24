@@ -7,6 +7,7 @@
 // Captures seulement avec CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -30,6 +31,8 @@ import 'package:rewayah_academy/core/tc_bibliotheque/ouvreur_onglet.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
 import 'package:rewayah_academy/core/widgets/image_livre.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_bibliotheque/catalogue/petite_couverture.dart';
+import 'package:rewayah_academy/features/admin_pedagogie_bibliotheque/libelles_bibliotheque.dart'
+    show libelleType;
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
@@ -145,7 +148,8 @@ class _Direction extends BibliothequeAdminDemo {
         modifieLeUtc: DateTime.utc(2026, 12, 24),
       );
 
-  /// La liste de la direction : le Coran, un livre, un autre document.
+  /// La liste de la direction : le Coran, un livre, un autre document, une
+  /// ecoute.
   @override
   Future<PageSupports> lister({
     FiltreCatalogue filtre = const FiltreCatalogue(),
@@ -156,6 +160,7 @@ class _Direction extends BibliothequeAdminDemo {
       _support('coran', 'Le Coran', TypeRessource.quran),
       _support(_livre.ressourceId, 'Apprendre à lire', TypeRessource.lecon),
       _support('pdf', 'Un autre document', TypeRessource.pdf),
+      _support('ecoute', 'Une écoute', TypeRessource.audio),
     ],
   );
 
@@ -395,10 +400,41 @@ void main() {
           taille: taille,
         );
         // Une image sur chaque ligne ; seules celles d'un livre s'ouvrent.
-        expect(find.byType(PetiteCouverture), findsNWidgets(3));
+        expect(find.byType(PetiteCouverture), findsNWidgets(4));
         expect(couverture(_livre.ressourceId), findsOneWidget);
         expect(couverture('coran'), findsOneWidget);
         expect(couverture('pdf'), findsNothing);
+        // « Leçon », « PDF », « Coran » ne disent rien sous un titre (directeur,
+        // 24/12/2026) ; « Audio », si.
+        for (final TypeRessource muet in <TypeRessource>[
+          TypeRessource.lecon,
+          TypeRessource.pdf,
+          TypeRessource.quran,
+        ]) {
+          expect(find.text(libelleType(muet)), findsNothing, reason: muet.name);
+        }
+        expect(find.text(libelleType(TypeRessource.audio)), findsOneWidget);
+        // La couverture n'arrete pas le clavier : elle n'a pas de nom a dire. La
+        // ligne, elle, s'atteint.
+        final Set<String> atteints = <String>{};
+        for (int i = 0; i < 60; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          final BuildContext? ici = primaryFocus?.context;
+          if (ici == null) continue;
+          expect(ici.findAncestorWidgetOfExactType<PetiteCouverture>(), isNull);
+          atteints.addAll(
+            tester
+                .widgetList<Text>(
+                  find.descendant(
+                    of: find.byElementPredicate((Element e) => e == ici),
+                    matching: find.byType(Text),
+                  ),
+                )
+                .map((Text x) => x.data ?? ''),
+          );
+        }
+        expect(atteints, contains('Apprendre à lire'));
 
         await tester.tap(couverture(_livre.ressourceId));
         await direction.stabiliser(tester);
@@ -425,6 +461,52 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets(
+      'le Coran ou un livre ouvert par son adresse : le retour mene a '
+      'la liste de la direction, pas a son accueil',
+      (WidgetTester tester) async {
+        await direction.monterAdminDemo(
+          tester,
+          route: Routes.tcMushaf,
+          bibliotheque: _Direction(),
+          plus: _bibliotheque(),
+          taille: const Size(1440, 1800),
+        );
+        tester.widget<MushafPage>(find.byType(MushafPage)).onRetour!();
+        await direction.stabiliser(tester, fois: 20);
+        expect(find.byType(MushafPage), findsNothing);
+        expect(find.byType(PetiteCouverture), findsNWidgets(4));
+
+        GoRouter.of(tester.element(find.byType(PetiteCouverture).first))
+            .go('${Routes.tcBibliotheque}/${_livre.ressourceId}');
+        await direction.stabiliser(tester, fois: 20);
+        tester
+            .widget<LecteurLivrePage>(find.byType(LecteurLivrePage))
+            .onRetour!();
+        await direction.stabiliser(tester, fois: 20);
+        expect(find.byType(LecteurLivrePage), findsNothing);
+        expect(find.byType(PetiteCouverture), findsNWidgets(4));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('l enseignant et le parent reviennent a leur Bibliotheque', (
+      WidgetTester tester,
+    ) async {
+      for (final AppRole role in <AppRole>[AppRole.teacher, AppRole.guardian]) {
+        final GoRouter routeur = await _monter(
+          tester,
+          role,
+          Routes.tcMushaf,
+          _bibliotheque(),
+        );
+        tester.widget<MushafPage>(find.byType(MushafPage)).onRetour!();
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(_chemin(routeur), Routes.tcBibliotheque, reason: role.name);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
 
     testWidgets('la fiche du Coran : pas de fichier a deposer, un bouton qui '
         'l ouvre', (WidgetTester tester) async {

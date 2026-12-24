@@ -34,3 +34,19 @@ final Provider<String> cheminLectureCoranProvider = Provider<String>((Ref ref) {
     return Routes.eleveCoran;
   }
 });
+
+/// La Bibliotheque de chacun : la liste de la direction, ou la Bibliotheque de
+/// l'application. Le retour d'un livre ou du Coran ouverts par leur adresse y
+/// mene : la direction n'a pas l'autre, il la renvoyait a son accueil.
+final Provider<String> cheminBibliothequeProvider = Provider<String>((Ref ref) {
+  try {
+    final bool direction = ref.watch(
+      sessionProvider.select((SessionState s) => s.role == AppRole.admin),
+    );
+    return direction
+        ? Routes.adminPedagogieBibliotheque
+        : Routes.tcBibliotheque;
+  } on Object {
+    return Routes.tcBibliotheque;
+  }
+});
