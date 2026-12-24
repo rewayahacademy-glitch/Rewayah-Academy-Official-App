@@ -25,6 +25,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/planning/service_planning.dart'
+    show remplacantDeSeanceProvider;
 import '../../core/reseau/service_reseau.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
@@ -345,18 +347,26 @@ class ApresSeanceAccessibilite extends StatelessWidget {
             const SizedBox(height: AppSpacing.section),
             SectionHeader(titre: t.accessibilite.accueil.prochaineSeance),
             Ecart.vMd,
-            GroupeReglages(
-              lignes: <LigneRubrique>[
-                LigneRubrique(
-                  libelle: libelleProchaine(suivante),
-                  legende: t.accessibilite.accueil.avec(
-                    nomme: LibellesGroupe.enseignantNomme(
-                      lu.identite.enseignant,
-                    ),
+            Consumer(
+              builder: (BuildContext _, WidgetRef ref, Widget? _) =>
+                  GroupeReglages(
+                    lignes: <LigneRubrique>[
+                      LigneRubrique(
+                        libelle: libelleProchaine(suivante),
+                        legende: t.accessibilite.accueil.avec(
+                          nomme: LibellesGroupe.enseignantNomme(
+                            ref.watch(
+                                  remplacantDeSeanceProvider(
+                                    lu.identite.prochaineSeance?.sessionId,
+                                  ),
+                                ) ??
+                                lu.identite.enseignant,
+                          ),
+                        ),
+                        icone: AppIcons.journee,
+                      ),
+                    ],
                   ),
-                  icone: AppIcons.journee,
-                ),
-              ],
             ),
           ] else if (montreInconnue) ...<Widget>[
             const SizedBox(height: AppSpacing.section),

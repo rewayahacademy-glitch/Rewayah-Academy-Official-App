@@ -267,3 +267,5 @@ scenarios_retard_apres_seance.sql
 scenarios_livres_classe.sql
 # Juz 'Amma en grands mots ouvert comme le Moushaf, même sans accès payé (directeur, 24/12) : et rien d'autre ne s'ouvre.
 scenarios_juz_amma_ouvert.sql
+# L'enseignant qui donne la séance, lu par l'élève et sa famille ; pas de message d'absence pour un cours non tenu (24/12).
+scenarios_enseignant_effectif_eleve.sql

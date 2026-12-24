@@ -4773,6 +4773,7 @@ class _Traductions$classe$enseignantEnClasse$ar extends Traductions$classe$ensei
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String seanceRemplacee({required Object nomme}) => 'هذه الحصة مع ⁨${nomme}⁩.';
 	@override String get present => 'معلمك حاضر في الحصة.';
 	@override String get presentTutoie => 'معلمك حاضر في الحصة.';
 	@override String get remplacant => 'معلم بديل حاضر في الحصة.';

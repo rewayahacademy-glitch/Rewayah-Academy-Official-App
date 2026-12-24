@@ -16,6 +16,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart'
     show parcoursFoyerProvider;
+import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/reseau/etat_sans_donnees.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -101,6 +102,7 @@ void main() {
     String depart, {
     double echelle = 1,
     TextDirection? direction,
+    List<Override> surcharges = const <Override>[],
   }) async {
     final GoRouter routeur = GoRouter(
       initialLocation: depart,
@@ -108,6 +110,7 @@ void main() {
     );
     await tester.pumpWidget(
       ProviderScope(
+        overrides: surcharges,
         child: TranslationProvider(
           child: MaterialApp.router(
             theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
@@ -194,6 +197,47 @@ void main() {
     );
     expect(find.text(t.adulte.accueil.ressources), findsOneWidget);
   });
+
+  for (final bool remplacee in <bool>[true, false]) {
+    for (final EcranDemoAdulte ecran in <EcranDemoAdulte>[
+      EcranDemoAdulte.accueil,
+      EcranDemoAdulte.maClasse,
+    ]) {
+      testWidgets('${ecran.name} : le remplacant du jour, dit sur la seance '
+          '($remplacee)', (WidgetTester tester) async {
+        taille(tester, const Size(390, 2400));
+        await monterCoquille(
+          tester,
+          adresseDemoAdulte(ecran),
+          surcharges: <Override>[
+            seancesProvider.overrideWith(
+              (Ref _) async => <Seance>[
+                Seance.depuisJson(<String, dynamic>{
+                  'session_id': 'demo-seance-an-nour',
+                  'started_at': '2026-09-28T18:00:00+00:00',
+                  'ended_at': '2026-09-28T19:30:00+00:00',
+                  'status': 'planned',
+                  'teacher_id': 'p1',
+                  'teacher_first_name': 'Idris',
+                  if (remplacee) ...<String, dynamic>{
+                    'remplacant_id': 'p2',
+                    'remplacant_first_name': 'Salim',
+                    'remplacant_titre': 'sayyid',
+                  },
+                }),
+              ],
+            ),
+          ],
+        );
+        expect(
+          find.text(
+            t.classe.enseignantEnClasse.seanceRemplacee(nomme: 'Sayyid Salim'),
+          ),
+          remplacee ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+  }
 
   // Mesure avec les vraies polices du depot : la police de test par defaut
   // donne a chaque glyphe la largeur d'un carre.
@@ -935,13 +979,7 @@ void main() {
       expect(d.top, greaterThan(p.bottom));
       // Les ressources sont la seule carte de la colonne de droite, en haut.
       expect(b.left, greaterThanOrEqualTo(d.right));
-      expect(
-        b.top,
-        moreOrLessEquals(
-          rect(tester, seance).top,
-          epsilon: 1,
-        ),
-      );
+      expect(b.top, moreOrLessEquals(rect(tester, seance).top, epsilon: 1));
     });
 
     testWidgets('seance et ressources seules : les deux colonnes, rien '

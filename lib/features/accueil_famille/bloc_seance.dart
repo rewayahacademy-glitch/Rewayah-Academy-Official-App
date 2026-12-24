@@ -10,6 +10,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
+import '../../core/salle_attente/ligne_remplacant_seance.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -569,6 +570,7 @@ class BlocSeance extends StatelessWidget {
           ),
         ),
       ],
+      LigneRemplacantSeance(seanceId: affichage.seanceId),
       Ecart.vMd,
       heures,
       // FUSEAUX : l'heure de chaque interlocuteur (l'enseignant chez lui) ;

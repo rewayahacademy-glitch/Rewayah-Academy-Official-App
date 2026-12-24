@@ -123,7 +123,7 @@ void main() {
               debut: DateTime.now().subtract(
                 Duration(minutes: finie ? 60 : 10),
               ),
-              statut: StatutSeance.enCours,
+              statut: finie ? StatutSeance.terminee : StatutSeance.enCours,
             );
           await tester.pumpWidget(
             hote(
