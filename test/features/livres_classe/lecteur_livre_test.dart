@@ -30,6 +30,7 @@ import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/captures_livres.dart';
+import '../../support/livre_partie_fermee.dart';
 import '../../support/livres_du_site.dart';
 
 const Size _telephone = Size(390, 844);
@@ -166,12 +167,17 @@ void main() {
     await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
     expect(find.byKey(FeuilleAllerALivre.aDireKey), findsNothing);
 
-    // La premiere page montre tout l'alphabet ; la lecon 1 vient apres.
+    // La premiere page ouvre le livre, la deuxieme annonce le chapitre 1 ; la
+    // lecon 1 vient apres.
     _enseigne = true;
     await _ouvrir(tester, LivreClasse.apprendre);
-    expect(_entete(tester), contains(t.livresClasse.toutAlphabet));
+    expect(_entete(tester), contains('Avant de commencer'));
     await tester.tap(_suivante);
     await tester.pumpAndSettle();
+    expect(_entete(tester), contains('Chapitre 1'));
+    await tester.tap(_suivante);
+    await tester.pumpAndSettle();
+    expect(_entete(tester), contains(t.livresClasse.lecon(numero: 1)));
     await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
     await _toucher(tester, find.byKey(FeuilleAllerALivre.aDireKey));
     expect(find.byType(FeuilleADire), findsOneWidget);
@@ -240,37 +246,100 @@ void main() {
     expect(_pages(tester), <int>[2]);
   });
 
-  testWidgets('« Aller a » : les parties, la partie pas encore ouverte, puis '
-      'une lecon ; la page d avant saute la partie fermee', (
-    WidgetTester tester,
-  ) async {
-    await _ouvrir(tester, LivreClasse.apprendre);
-    final PlanLivre plan = const ReglageLivre().plan(LivreClasse.apprendre);
-    final VoletLivre lecture = _volet(plan, PartieLivre.lecture);
-    await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
-    expect(
-      find.byKey(FeuilleAllerALivre.clePartie(PartieLivre.lettres)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(FeuilleAllerALivre.clePartie(PartieLivre.voyelles)),
-        matching: find.text(t.livresClasse.pasOuverte),
-      ),
-      findsOneWidget,
-    );
-    await capturerLivre(tester, 'lecteur_390_aller_a_light');
-    await _toucher(
-      tester,
-      find.byKey(FeuilleAllerALivre.cleEntree(lecture.etat.premier)),
-    );
-    expect(_pages(tester), <int>[lecture.etat.premier]);
-    expect(_entete(tester), contains(t.livresClasse.parties.lecture));
-    await tester.tap(_precedente);
-    await tester.pumpAndSettle();
-    expect(_pages(tester), <int>[plan.volets.first.etat.dernier]);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    '« Aller a » : les quatre parties ouvertes, puis un chapitre ; la '
+    'page d avant est la derniere de la partie d avant',
+    (WidgetTester tester) async {
+      await _ouvrir(tester, LivreClasse.apprendre);
+      final PlanLivre plan = const ReglageLivre().plan(LivreClasse.apprendre);
+      final VoletLivre lecture = _volet(plan, PartieLivre.lecture);
+      await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+      for (final PartieLivre p in LivreClasse.apprendre.parties) {
+        expect(
+          find.byKey(FeuilleAllerALivre.clePartie(p)),
+          findsOneWidget,
+          reason: p.name,
+        );
+      }
+      expect(find.text(t.livresClasse.pasOuverte), findsNothing);
+      // L'ouverture, l'annonce d'un chapitre, un petit texte, sa fin : chacun a sa
+      // ligne, dite par son nom.
+      for (final String nom in <String>[
+        'Avant de commencer',
+        'Chapitre 1 : Les lettres et les voyelles brèves',
+        'Texte à lire : Notre maison',
+        'Fin du chapitre 7',
+      ]) {
+        expect(find.text(nom), findsOneWidget, reason: nom);
+      }
+      await capturerLivre(tester, 'lecteur_390_aller_a_light');
+      await _toucher(
+        tester,
+        find.byKey(FeuilleAllerALivre.cleEntree(lecture.etat.premier)),
+      );
+      expect(_pages(tester), <int>[lecture.etat.premier]);
+      expect(_entete(tester), contains(t.livresClasse.parties.lecture));
+      await tester.tap(_precedente);
+      await tester.pumpAndSettle();
+      expect(_pages(tester), <int>[
+        _volet(plan, PartieLivre.voyelles).etat.dernier,
+      ]);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    '« Aller a » : une partie pas encore ouverte se voit, et n a rien '
+    'a toucher',
+    (WidgetTester tester) async {
+      const ReglageLivre reglage = ReglageAvecPartieFermee(
+        PartieLivre.voyelles,
+      );
+      fixerVueCapture(tester, _telephone, 1);
+      await tester.pumpWidget(
+        hoteCapture(
+          Material(
+            child: SingleChildScrollView(
+              child: FeuilleAllerALivre(
+                livre: LivreClasse.apprendre,
+                reglage: reglage,
+                pageEnCours: 1,
+                onChoisir: (int _) {},
+              ),
+            ),
+          ),
+          surcharges: _surcharges(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final PlanLivre plan = reglage.plan(LivreClasse.apprendre);
+      expect(
+        find.descendant(
+          of: find.byKey(FeuilleAllerALivre.clePartie(PartieLivre.voyelles)),
+          matching: find.text(t.livresClasse.pasOuverte),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(t.livresClasse.pasOuverte), findsOneWidget);
+      expect(
+        find.byKey(
+          FeuilleAllerALivre.cleEntree(
+            _volet(plan, PartieLivre.voyelles).etat.premier,
+          ),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.byKey(
+          FeuilleAllerALivre.cleEntree(
+            _volet(plan, PartieLivre.lecture).etat.premier,
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('« Les sourates courtes » : les dix-sept sourates d abord, puis '
       'une lecon, dite comme dans le Coran ; la taille garde le verset', (
@@ -352,17 +421,17 @@ void main() {
       const ReglageLivre().plan(LivreClasse.apprendre),
       PartieLivre.lecture,
     );
-    // La lecon 3 de « Lire dans le Coran ».
+    // La lecon 39, au milieu de la troisieme partie.
     await _toucher(
       tester,
       find.byKey(
         FeuilleAllerALivre.cleEntree(
-          lecture.etat.premier + _pageDuChapitre(lecture, 'L3') - 1,
+          lecture.etat.premier + _pageDuChapitre(lecture, 'L39') - 1,
         ),
       ),
     );
     final String avant = _entete(tester);
-    expect(avant, contains(t.livresClasse.lecon(numero: 3)));
+    expect(avant, contains(t.livresClasse.lecon(numero: 39)));
 
     await _toucher(tester, find.byKey(LecteurLivrePage.reglagesKey));
     await tester.tap(find.text(t.livresClasse.tailles.adultes));
@@ -370,7 +439,7 @@ void main() {
     await capturerLivre(tester, 'lecteur_390_tailles_light');
     Navigator.of(tester.element(find.byType(FeuilleReglagesLivre))).pop();
     await tester.pumpAndSettle();
-    expect(_entete(tester), contains(t.livresClasse.lecon(numero: 3)));
+    expect(_entete(tester), contains(t.livresClasse.lecon(numero: 39)));
     final int page = _pages(tester).single;
     expect(page, lessThan(lecture.etat.premier));
     expect(

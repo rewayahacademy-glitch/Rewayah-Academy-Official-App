@@ -82,14 +82,66 @@ void main() {
       );
     });
 
-    test('« Lire avec les voyelles » attend sa relecture : aucun fichier', () {
+    // Le livre sautait des lettres nues aux versets : sa deuxieme partie etait
+    // ecrite, et fermee (directeur, 24/12/2026).
+    test('« Apprendre a lire » : ses quatre parties sont ouvertes, dans chaque '
+        'taille, sans un trou dans les pages', () {
       for (final AgeLivre a in AgeLivre.values) {
-        expect(fichiersLivresClasse['voyelles-${a.name}']!.ressource, isNull);
+        final PlanLivre plan = ReglageLivre(age: a).plan(LivreClasse.apprendre);
+        expect(plan.ouverts.map((VoletLivre v) => v.partie), <PartieLivre>[
+          PartieLivre.lettres,
+          PartieLivre.voyelles,
+          PartieLivre.lecture,
+          PartieLivre.sourates,
+        ]);
+        expect(plan.pages, plan.dernier);
       }
+    });
+
+    // Une place gardee avant le 24/12/2026 dit un rang de l'ancien plan. La
+    // table la mene a la lecon qui enseigne la meme chose ; sans elle, le
+    // lecteur rouvrirait une autre lecon, celle du meme rang.
+    test('une place gardee dans l ancien plan a sa lecon dans le nouveau', () {
+      List<String?> codes(PartieLivre avant) => <String?>[
+        for (final (PartieLivre p, int rang)
+            in placesDuPlanDAvant[avant]!.values)
+          _lire('${p.name}-enfants').chapitres('')[rang - 1].code,
+      ];
+
+      expect(placesDuPlanDAvant.keys, <PartieLivre>[
+        PartieLivre.lettres,
+        PartieLivre.lecture,
+      ]);
+      // Tous les rangs que l'ancien livre pouvait garder, sans un oubli.
+      expect(placesDuPlanDAvant[PartieLivre.lettres]!.keys, <int>[
+        for (int n = 1; n <= 25; n++) n,
+      ]);
+      expect(placesDuPlanDAvant[PartieLivre.lecture]!.keys, <int>[
+        for (int n = 1; n <= 15; n++) n,
+      ]);
+      // Tout l'alphabet ; les lettres par leur nom ; la fatha.
+      expect(codes(PartieLivre.lettres), <String>[
+        'A',
+        for (int n = 2; n <= 22; n++) 'L1',
+        for (int n = 23; n <= 25; n++) 'L2',
+      ]);
+      // L'article ; les petites lettres ; les signes ; l'arret ; le lam du nom
+      // d'Allah ; les phrases ; les passages.
+      expect(codes(PartieLivre.lecture), <String>[
+        for (int n = 1; n <= 3; n++) 'L26',
+        'L15',
+        for (int n = 5; n <= 6; n++) 'L45',
+        for (int n = 7; n <= 9; n++) 'L38',
+        for (int n = 10; n <= 12; n++) 'L43',
+        'R10',
+        for (int n = 14; n <= 15; n++) 'R8',
+      ]);
+      // Une place gardee par le livre d'aujourd'hui n'est jamais deplacee.
       expect(
-        Directory('web/livres')
-            .listSync(recursive: true)
-            .where((FileSystemEntity f) => f.path.contains('voyelles')),
+        empreintesDuPlanDAvant.intersection(<String>{
+          for (final FichierLivre f in fichiersLivresClasse.values)
+            if (f.ressource != null) f.ressource!.empreinte.substring(0, 8),
+        }),
         isEmpty,
       );
     });
@@ -140,17 +192,17 @@ void main() {
           expect(r.notes.every((String n) => n.trim().length > 8), isTrue);
         }
       }
-      expect(feuille.de(PartieLivre.lecture), isNotEmpty);
-      expect(feuille.de(PartieLivre.sourates), isNotEmpty);
-      expect(feuille.de(PartieLivre.voyelles), isEmpty);
+      for (final PartieLivre p in LivreClasse.apprendre.parties) {
+        expect(feuille.de(p), isNotEmpty, reason: p.name);
+      }
     });
 
     test('les remarques de la page, puis celles de tout le livre', () {
       expect(
-        feuille.ici(PartieLivre.lecture, 'L3').single.titre,
-        startsWith('Leçon 3'),
+        feuille.ici(PartieLivre.lecture, 'L39').single.titre,
+        startsWith('Leçon 39'),
       );
-      expect(feuille.ici(PartieLivre.lecture, 'R1'), hasLength(2));
+      expect(feuille.ici(PartieLivre.lecture, 'R8'), hasLength(2));
       expect(feuille.ici(PartieLivre.lecture, null), isEmpty);
       expect(feuille.ici(PartieLivre.coran, '109'), hasLength(1));
       expect(feuille.partout(PartieLivre.lecture), hasLength(3));

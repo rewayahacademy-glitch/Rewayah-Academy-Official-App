@@ -337,12 +337,32 @@ void main() {
         final LivreLu lu = LivreLu.depuisJson(brut);
         final List<String> fautes = <String>[];
         int traits = 0;
+        // Une lettre etiree ressemble a une autre forme : dans « Apprendre a
+        // lire », aucune dans une lecon ni une revision ; dans un petit texte,
+        // un seul trait court par mot, au plus (pilote, 24/12/2026). « Les
+        // sourates courtes » gardent les lignes du Mushaf.
+        final bool lecons = f.key.contains(
+          RegExp('^(lettres|voyelles|lecture)-'),
+        );
         for (final String version
             in (brut['versions']! as Map<String, Object?>).keys) {
           final List<PageLue> pages = lu.pages(version);
           for (int i = 0; i < pages.length; i++) {
+            final bool petitTexte =
+                lecons &&
+                lu
+                    .chapitres(version)[pages[i].lieu.chapitre - 1]
+                    .titre
+                    .startsWith('Texte à lire');
             for (final OrdreTexte o in _textes(pages[i].ordres)) {
               if (o.traits.isEmpty) continue;
+              if (lecons &&
+                  !(petitTexte &&
+                      !_duMushaf(lu, o) &&
+                      o.traits.length == 1 &&
+                      o.traits.single.nombre == 1)) {
+                fautes.add('page ${i + 1}, ${o.texte} : une lettre etiree');
+              }
               expect(o.dessine.replaceAll('\u0640', ''), o.texte);
               for (final TraitAllonge x in o.traits) {
                 traits++;
@@ -359,7 +379,10 @@ void main() {
           }
         }
         expect(fautes, isEmpty);
-        expect(traits, f.key.startsWith('lettres') ? 0 : greaterThan(0));
+        expect(
+          traits,
+          f.key.contains(RegExp('^(lettres|lecture)-')) ? 0 : greaterThan(0),
+        );
       });
     }
   });
@@ -533,11 +556,23 @@ void main() {
       return mieux;
     }
 
+    /// Combien de suites de versets au moins, dans chaque partie.
+    const Map<String, int> suites = <String, int>{
+      'lettres': -1,
+      'voyelles': 6,
+      'lecture': 45,
+      'sourates': 60,
+    };
+
     for (final (String partie, AgeLivre age, int attendus)
         in <(String, AgeLivre, int)>[
           for (final AgeLivre a
               in AgeLivre.values) ...<(String, AgeLivre, int)>[
-            ('lecture', a, 150),
+            // Aucun verset au chapitre 1 ; quinze entiers des que l'eleve peut
+            // les lire, aux revisions 3, 5 et 6 ; le reste aux chapitres 6 et 7.
+            ('lettres', a, -1),
+            ('voyelles', a, 14),
+            ('lecture', a, 78),
             ('sourates', a, 130),
           ],
         ]) {
@@ -622,7 +657,7 @@ void main() {
             relus++;
           }
         }
-        expect(relus, greaterThan(60));
+        expect(relus, greaterThan(suites[partie]!));
       });
     }
 
