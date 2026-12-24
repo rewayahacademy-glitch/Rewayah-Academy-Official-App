@@ -87,7 +87,7 @@ export class Livre {
 
   /** Le dessin de la page ouverte : 1000 sur 1700. */
   dessin(): string {
-    if (this.illustre) return pageIllustree(this.C.illustres, this.illustre, this.langue, this.i, this.age, { femme: this.femme, enfant: this.age !== "adultes" }, this.lecture[this.age]);
+    if (this.illustre) return pageIllustree(this.C.illustres, this.illustre, this.langue, this.i, this.age, { femme: this.femme, enfant: this.age !== "adultes", ado: this.age === "adolescents" }, this.lecture[this.age]);
     if (this.genre === "coran") { const [s, em, L] = this.T.P[this.i]; return pageCoran(this.coran.find((x) => x.s === s)!, L, { em, debut: this.T.debuts[s] === this.i + 1, n: this.i + 1 }); }
     const [q, a, b] = this.PL.P[this.i], u = this.unite(q); if (u.sourate) { const [em, L] = this.PL.coran![`${q}:${a}`]; return pageCoran(this.coran.find((x) => x.s === u.sourate)!, L, { em, debut: L[0][0] === 1, n: this.premier + this.i, lecon: `${nomUnite(u)} · ${this.C.noms[u.sourate]}`, marques: this.lecteur.duCoran }); }
     return pageLue(this.genre as Lu, this.age, u, a, b, { n: this.premier + this.i, rangees: this.PL.rangees, tailles: this.PL.tailles, marques: this.lecteur.marques, sansPoints: this.lecteur.sansPoints, versets: this.versets() });
@@ -103,7 +103,7 @@ export class Livre {
 
   /** La page de garde : dans l'arche, le nom des deux parties du Coran, quatre lettres, quatre syllabes, le premier mot révélé (« lis »), ou un dessin du livre. */
   private garde(W: number) {
-    const d = el("div", `image-g g-${this.genre}`), qui = { femme: this.femme, enfant: this.age !== "adultes" };
+    const d = el("div", `image-g g-${this.genre}`), qui = { femme: this.femme, enfant: this.age !== "adultes", ado: this.age === "adolescents" };
     if (this.genre === "coran") { d.lang = "ar"; d.dir = "rtl"; d.append(el("p", "", this.coran.find((s) => s.s === 1)!.titre), el("p", "", "جُزْءُ عَمَّ")); }
     else if (this.genre === "lettres") ["ا", "ب", "ت", "ث"].forEach((l) => d.append(lettreRonde(l)));
     else if (this.genre === "voyelles") ["بَ", "بِ", "بُ", "بًا"].forEach((x) => d.append(ecrit(x, this.C.formes.boites[x], 82, 44)));

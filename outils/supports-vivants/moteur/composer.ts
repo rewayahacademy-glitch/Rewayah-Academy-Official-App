@@ -6,7 +6,7 @@
  */
 import { motsDuTexte, TEXTES } from "./annonces";
 import { ARABE, BAS, COURANTE, DR, G } from "./dessin";
-import { auMilieu, CORAN, COURTE, enTable, finVerset, HAUTS, Lu, morceaux, notre, nouvelles, PAROLE, PAS, PHRASE, placePour, rangee, rangs, seule, traitsDe } from "./feuilles";
+import { auMilieu, bordsParole, CORAN, COURTE, enTable, finVerset, HAUTS, Lu, MISE, morceaux, notre, nouvelles, PAROLE, PAS, PHRASE, placePour, rangee, rangs, seule, traitsDe } from "./feuilles";
 import { derniere, Ecriture, ramasser, remplir, Traits } from "./ligne";
 import type { Age, Lecture, Sourate, Unite } from "./classe";
 
@@ -131,16 +131,20 @@ export const composerLu = (livre: Lu, age: Age, unites: Unite[], K: Record<strin
   }
   return { P, debuts, rangees, tailles, faibles, ...(Object.keys(coran).length ? { coran } : {}) };
 };
-/** Où une parole va à la ligne, et sa taille, un peu plus grande quand ses lignes sont courtes : les lignes les plus pleines, aux pauses de la parole quand c'est possible. `K` : ce que coûte une ligne qui finit sur chaque mot (`-1` : jamais ; négatif ailleurs qu'à -1 : une pause). */
+/** Où une parole va à la ligne, et sa taille, un peu plus grande quand ses lignes sont courtes : les lignes les plus pleines, aux pauses de la parole quand c'est possible. `K` : ce que coûte une ligne qui finit sur chaque mot (`-1` : jamais ; négatif ailleurs qu'à -1 : une pause). Une parole est courte : un mot qui attend sa suite, ou un mot seul sur sa ligne sans pause devant lui, y coûtent plus cher que des mots un peu plus petits. */
 export const composerParole = (mots: string[], K: number[], age: Age, f: Ecriture) => {
+  // Une longue parole d'une seule ligne deviendrait trop petite pour cet âge : sa ligne s'allonge alors, jusqu'aux bords de la page.
+  for (let part = MISE[age].large; ; part = Math.min(1, part + 0.02)) { const m = composerLarge(mots, K, age, f, part); if (m.em >= MISE[age].plancher || part === 1) return { ...m, part: Math.round(part * 100) / 100 }; }
+};
+const composerLarge = (mots: string[], K: number[], age: Age, f: Ecriture, part: number) => {
   const N = mots.length, max = N < 3 ? PAROLE[age] * 1.5 : PAROLE[age], haut = N < 3 ? max * 1.2 : max * 1.3; let mieux: { cout: number; em: number; L: string[]; blancs: number[] } | null = null;
-  for (let em = haut; em >= max * 0.76; em -= 1) {
-    const large = (DR - G) / em, memo = new Map<string, { cout: number; c: number[]; blancs: number[] } | null>();
+  for (let em = haut; em >= max * 0.7; em -= 1) {
+    const [g0, d0] = bordsParole(part), large = (d0 - g0) / em, memo = new Map<string, { cout: number; c: number[]; blancs: number[] } | null>();
     const suite = (a: number, n: number): { cout: number; c: number[]; blancs: number[] } | null => {
       if (a === N) return { cout: 0, c: [], blancs: [] }; if (n === 4) return null; const cle = `${a} ${n}`; if (memo.has(cle)) return memo.get(cle)!; let m: { cout: number; c: number[]; blancs: number[] } | null = null;
-      for (let b = a + 1; b <= N; b++) { const E = mots.slice(a, b).map((mot) => ({ mot })); let l = juger(E, large, undefined, 60, f); if (l && l.blanc > 1 && b === N && E.length > 1) { const r = ramasser(E, large, f), v = r.P[0].x - (r.P[r.P.length - 1].x - r.P[r.P.length - 1].large); l = { cout: 3 + 14 * (1 - v / large), blanc: r.blanc, traits: r.traits, fort: false }; } if (!l) { if (b > a + 1) break; continue; } if (b < N && K[b - 1] === -1) continue; const q = suite(b, n + 1), cout = (N === 1 ? 0 : l.cout) + (b < N ? K[b - 1] : 0) + 0.7; if (q && (!m || cout + q.cout < m.cout)) m = { cout: cout + q.cout, c: [b, ...q.c], blancs: [l.blanc, ...q.blancs] }; }
+      for (let b = a + 1; b <= N; b++) { const E = mots.slice(a, b).map((mot) => ({ mot })); let l = juger(E, large, undefined, 60, f); if (l && l.blanc > 1 && b === N && E.length > 1) { const r = ramasser(E, large, f), v = r.P[0].x - (r.P[r.P.length - 1].x - r.P[r.P.length - 1].large); l = { cout: 3 + 14 * (1 - v / large), blanc: r.blanc, traits: r.traits, fort: false }; } if (!l) { if (b > a + 1) break; continue; } if (b < N && K[b - 1] === -1) continue; const q = suite(b, n + 1), cout = (N === 1 ? 0 : l.cout) + (b < N ? K[b - 1] * (K[b - 1] > 0 ? 3 : 1) : 0) + (N > 2 && b === a + 1 && (!a || (b === N && K[a - 1] >= 0)) ? 8 : 0) + 0.7; if (q && (!m || cout + q.cout < m.cout)) m = { cout: cout + q.cout, c: [b, ...q.c], blancs: [l.blanc, ...q.blancs] }; }
       memo.set(cle, m); return m;
-    }; const r = suite(0, 0); if (!r || (em > PAROLE.enfants && r.c.length > 1)) continue; const cout = r.cout + (em < max ? 18 : 3) * Math.abs(1 - em / max); // sur deux lignes, plus grand prendrait la place du dessin
+    }; const r = suite(0, 0); if (!r || (em > PAROLE[age] && r.c.length > 1)) continue; const cout = r.cout + (em < max ? 18 : 3) * Math.abs(1 - em / max); // sur deux lignes, plus grand prendrait la place du dessin
     if (!mieux || cout < mieux.cout) { let a = 0; mieux = { cout, em: Math.round(em), L: r.c.map((b) => { const l = mots.slice(a, b).join(" "); a = b; return l; }), blancs: r.blancs }; }
   }
   if (!mieux) throw new Error(`cette parole ne tient pas : ${mots.join(" ")}`); return mieux;

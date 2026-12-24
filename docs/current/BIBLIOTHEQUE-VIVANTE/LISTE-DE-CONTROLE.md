@@ -40,7 +40,7 @@ Dernière ronde : 24/12/2026, 18 h 30 UTC. Les mises en ligne se lisent sur GitH
 | 23 | 23/12 : les couvertures, le nom traduit, une couleur par livre | en ligne | Fusionné (#1096) |
 | 24 | 24/12 : « Juz 'Amma reste ouvert comme le Coran complet » | en ligne | Fusionné (#1096) ; règle installée en base |
 | 30 | 24/12 (pilote) : un passage ne se coupe pas entre un serment, une condition ou une question, et sa suite | écrit, à relire par le directeur | #1120, d'un autre agent. Sur sa page de relecture depuis 17 h 47 : une question (garder ou non le verset en gris), trois endroits à confirmer |
-| 31 | 24/12 (pilote) : dans la table du Coran, les noms des sourates sont écrits à l'anglaise (« Al-Faatiha »), autrement que dans les livres | écrit | #1123, en brouillon, derrière #1121 : une seule liste des 114 noms, en français, en anglais et en arabe, pour toute l'application. Trouvé en plus et corrigé : quatre noms arabes sans leur hamza dans la table, et une recherche « 18 » qui mêlait la sourate et la page. Reste l'essai complet |
+| 31 | 24/12 (pilote) : dans la table du Coran, les noms des sourates sont écrits à l'anglaise (« Al-Faatiha »), autrement que dans les livres | écrit | #1123, en brouillon, derrière #1121 : une seule liste des 114 noms, en français, en anglais et en arabe, pour toute l'application. Trouvé en plus et corrigé : quatre noms arabes où la hamza manquait ou était de trop, et une recherche « 18 » qui mêlait la sourate et la page. Reste l'essai complet |
 
 ## Les sons et les jeux
 
@@ -48,7 +48,7 @@ Dernière ronde : 24/12/2026, 18 h 30 UTC. Les mises en ligne se lisent sur GitH
 |---|---|---|---|
 | 25 | 22/12 : « les paroles d'un vrai lecteur », les vrais sons des lettres | pas commencé | La voix du directeur n'est pas enregistrée. Sa place est prévue dans chaque leçon |
 | 26 | 24/12 : chaque support « en texte et en version jouée » | en travail | « Les points » (#1101). Les ablutions, la prière, le Coran aux grands mots et la leçon ب ت ث : des maquettes sur sa page privée |
-| 27 | 24/12 : filmer le jeu avant le mercredi 30 | écrit | #1101, en brouillon : neuf retouches faites, lettres du nouveau livre, aucune parole religieuse. La branche réunit la Bibliothèque, le livre et le jeu ; essai complet en cours. Entre avec #1115, après la relecture du directeur |
+| 27 | 24/12 : filmer le jeu avant le mercredi 30 | écrit | #1101, en brouillon : neuf retouches faites, lettres du nouveau livre, aucune parole religieuse. La branche réunit la Bibliothèque, le livre et le jeu ; essai complet le 24/12 à 18 h 31 : 28 780 passent, aucun échec. Entre avec #1115, après la relecture du directeur |
 | 28 | 22/12 : « pousser à fond cette gamification » ; dessiner la bouche, la langue, les dents | pas commencé | Dans l'application, rien encore. Commencé sur sa page privée |
 | 29 | 22/12 : des chansons pour enfants et adolescents | pas commencé | La règle écrite dit « pas de musique ». La question est au directeur |
 
