@@ -146,7 +146,7 @@ BEGIN
   RETURN v;
 END $$;
 CREATE FUNCTION pg_temp.vieillir(p_c uuid, p_minutes integer) RETURNS void LANGUAGE sql AS
-$$ UPDATE public.commandes_recharge SET cree_le = clock_timestamp() - make_interval(mins => p_minutes) WHERE id = p_c $$;
+$$ UPDATE public.commandes_recharge SET cree_le = clock_timestamp() - make_interval(mins => p_minutes), session_ouverte_le = CASE WHEN session_ouverte_le IS NULL THEN NULL ELSE clock_timestamp() - make_interval(mins => p_minutes) END WHERE id = p_c $$;
 CREATE FUNCTION pg_temp.etat(p_c uuid) RETURNS text LANGUAGE sql AS
 $$ SELECT etat || coalesce(':' || motif, '') FROM public.commandes_recharge WHERE id = p_c $$;
 CREATE FUNCTION pg_temp.credits(p_c uuid) RETURNS bigint LANGUAGE sql AS
@@ -156,6 +156,9 @@ $$ SELECT coalesce(sum(amount_minor), 0)::bigint FROM public.wallet_entries
 -- ------------------------------------------------------------------
 -- 1. FAM-2 : aucune commande sans etat final
 -- ------------------------------------------------------------------
+-- S1a (24/12/2026) : un foyer n'a qu'un paiement ouvert. La section 1 compare trois ages d'un coup : le verrou est leve
+-- pour ce montage seulement (tout est annule a la fin).
+DROP INDEX public.commandes_recharge_un_paiement_ouvert;
 SELECT pg_temp.vrai(private.recharge_clore_abandonnees() = 0, '1 : rien a clore, la tache sort a zero');
 SELECT set_config('test.p1', pg_temp.commande('00b001', 'pi_h1_p1', false)::text, true);   -- jamais partie, 10 min
 SELECT set_config('test.p2', pg_temp.commande('00b002', 'pi_h1_p2', false)::text, true);   -- jamais partie, 31 min

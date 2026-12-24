@@ -126,8 +126,16 @@ DECLARE v_total bigint; v_r text;
 BEGIN
   SELECT total_mineur INTO v_total FROM public.commandes_recharge WHERE id = p_commande;
   EXECUTE 'SET LOCAL ROLE service_role';
-  PERFORM public.recharge_attacher_session(p_commande, pg_temp.id(p_titulaire), 'cs_' || p_pi,
-    'https://checkout.stripe.com/c/cs_' || p_pi, 'test');
+  BEGIN
+    PERFORM public.recharge_attacher_session(p_commande, pg_temp.id(p_titulaire), 'cs_' || p_pi,
+      'https://checkout.stripe.com/c/cs_' || p_pi, 'test');
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    -- S1a (24/12/2026) : l'ouverture relit la commande ; le montage note ici la session directement.
+    EXECUTE 'RESET ROLE';
+    UPDATE public.commandes_recharge SET etat = 'stale', motif = 'session_expiree', session_prestataire = 'cs_' || p_pi,
+           url_paiement = 'https://checkout.stripe.com/c/cs_' || p_pi, environnement = 'test' WHERE id = p_commande;
+    EXECUTE 'SET LOCAL ROLE service_role';
+  END;
   v_r := public.recharge_evenement_stripe('evt_pay_' || p_pi, 'checkout.session.completed', 'test', p_commande,
        'cs_' || p_pi, p_pi, 'paid', v_total, 'usd');
   EXECUTE 'RESET ROLE';
