@@ -94,8 +94,9 @@ class Cadre:
         he = le * self.proportion(nom)
         x, y = cx - le / 2, sol - socle - b - he
         r, c = 18 * k, 13 * k
-        self.pose("appareil", f'<path d="M{_n(x - b)} {_n(sol - socle)} V{_n(y - b + r)} A{_n(r)} {_n(r)} 0 0 1 {_n(x - b + r)} {_n(y - b)} H{_n(x + le + b - r)} '
-                              f'A{_n(r)} {_n(r)} 0 0 1 {_n(x + le + b)} {_n(y - b + r)} V{_n(sol - socle)} Z" fill="{ENCRE}"/>'
+        joint = sol - socle + 2 * k   # l'ecran entre dans le socle : bord a bord, un trait clair se verrait entre les deux
+        self.pose("appareil", f'<path d="M{_n(x - b)} {_n(joint)} V{_n(y - b + r)} A{_n(r)} {_n(r)} 0 0 1 {_n(x - b + r)} {_n(y - b)} H{_n(x + le + b - r)} '
+                              f'A{_n(r)} {_n(r)} 0 0 1 {_n(x + le + b)} {_n(y - b + r)} V{_n(joint)} Z" fill="{ENCRE}"/>'
                               f'<path d="M{_n(cx - l / 2)} {_n(sol - socle)} H{_n(cx + l / 2)} A{_n(c)} {_n(c)} 0 0 1 {_n(cx + l / 2 - c)} {_n(sol)} '
                               f'H{_n(cx - l / 2 + c)} A{_n(c)} {_n(c)} 0 0 1 {_n(cx - l / 2)} {_n(sol - socle)} Z" fill="{ENCRE}"/>')
         self.captures.append({"nom": nom, "x": x, "y": y, "l": le, "h": he, "rayon": 6 * k, "ile": False, "coupe": False})
