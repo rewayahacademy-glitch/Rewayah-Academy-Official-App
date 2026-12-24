@@ -205,16 +205,16 @@ class FoyerPage extends ConsumerWidget {
     // qui reste en tete (planche 3.1, decision E6). Une seule action, un seul
     // endroit. CTA dominant « libelle + fleche » (03, section 3 point 3).
     //
-    // Avec les finances rendues, « Recharger plusieurs profils » est le seul
-    // bouton plein et l'ajout passe en secondaire, a sa place. Sans source de
-    // paiement (production), en chargement ou en erreur, « Ajouter un profil
-    // eleve » est le bouton plein.
+    // Avec de quoi payer, « Recharger plusieurs profils » est le seul bouton
+    // plein et l'ajout passe en secondaire, a sa place. Sans rien a payer, sans
+    // source de paiement (production), en chargement ou en erreur, « Ajouter un
+    // profil eleve » est le bouton plein.
     final AsyncValue<FinancesFoyer> finances = ref.watch(financesFoyerProvider);
     final bool avecFinances = financesDisponibles(finances);
     final Widget ajouter = ActionPrincipale(
       key: ajouterKey,
       libelle: t.foyer.ajouterProfil,
-      niveau: rechargePosee(finances)
+      niveau: rechargePosee(ref, finances)
           ? NiveauAction.secondaire
           : NiveauAction.principale,
       fleche: true,
@@ -793,12 +793,13 @@ class _ListeMembres extends ConsumerWidget {
       );
       // Une action sous la carte, jamais dedans (aucun bouton dans un bouton :
       // toute la carte ouvre la fiche). « Recharger » quand le profil en a
-      // besoin, le meme flux que la recharge de plusieurs profils, l'enfant
-      // coche ; sinon « Voir le détail », sa fiche Finances. Le prenom est dans
-      // le nom lu, pas dans le libelle visible (R1-10).
+      // besoin et qu'il a de quoi payer, le meme flux que la recharge de
+      // plusieurs profils, l'enfant coche ; sinon « Voir le détail », sa fiche
+      // Finances. Le prenom est dans le nom lu, pas dans le libelle visible
+      // (R1-10).
       final LienFleche? action = finance == null
           ? null
-          : aRecharger(finance)
+          : aRecharger(finance) && (aPayer(ref, finance) ?? false)
           ? LienFleche(
               key: FoyerPage.rechargerPourKey(profil.eleveId),
               libelle: t.foyer.finances.recharger,

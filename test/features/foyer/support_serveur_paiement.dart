@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/capacites/port_recharge_foyer.dart';
 import 'package:rewayah_academy/core/capacites/recharge_foyer_supabase.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -33,6 +34,90 @@ import '../../router/support_routeur.dart';
 import '../../support/demo/finance_demo.dart';
 import '../../support/harnais.dart';
 import '../../support/sens_et_echelle.dart';
+
+/// Un foyer d'un enfant dont l'acces est offert : ses finances telles que le
+/// serveur les rend, facture d'octobre a 0 $ ; sans [facture], un acces expire
+/// sans aucune somme due. [profils] : le nombre d'eleves du foyer, dont ceux que
+/// le serveur rend sans finances.
+class FinancesAccesOffert extends PaiementsFoyerFinanceDemo {
+  /// Cree les finances.
+  const FinancesAccesOffert({this.profils = 1, this.facture = true})
+    : super(JeuFoyerFinance.unProfil);
+
+  final int profils;
+  final bool facture;
+
+  @override
+  Future<FinancesFoyer> finances() async {
+    final FinancesFoyer foyer = DonneesFinanceDemo.finances(jeu);
+    final FinancesProfil p = foyer.profils.single;
+    final Montant rien = Montant(0, p.mensualite.devise);
+    return FinancesFoyer(
+      synthese: SyntheseFoyer(
+        totalSoldes: rien,
+        aPayerCeMois: rien,
+        profilsFinances: 1,
+        profils: profils,
+        paiementsDuMois: 0,
+      ),
+      profils: <FinancesProfil>[
+        FinancesProfil(
+          profilId: p.profilId,
+          prenom: p.prenom,
+          cleAccent: p.cleAccent,
+          estAdulte: false,
+          classe: p.classe,
+          age: p.age,
+          etat: facture ? EtatFinancier.finance : EtatFinancier.expire,
+          solde: rien,
+          periode: facture ? p.periode : null,
+          mensualite: rien,
+          lignesMensualite: <LigneMensualite>[
+            if (facture) ...<LigneMensualite>[
+              LigneMensualite(
+                nature: NatureLigneMensualite.tarif,
+                montant: p.mensualite,
+              ),
+              LigneMensualite(
+                nature: NatureLigneMensualite.accesOffert,
+                montant: Montant(-p.mensualite.mineur, p.mensualite.devise),
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// La liste des profils a payer, rendue par [lecture].
+class ListeAPayer extends RechargeFoyerFinanceDemo {
+  /// Cree la liste.
+  ListeAPayer(this.lecture);
+
+  /// Un seul eleve, a qui le serveur propose [montants] ; vide : rien a payer.
+  ListeAPayer.propose(String profilId, List<Montant> montants)
+    : this(
+        () async => <BeneficiaireRecharge>[
+          BeneficiaireRecharge(
+            id: profilId,
+            prenom: 'Mariam',
+            montantsProposes: montants,
+          ),
+        ],
+      );
+
+  final Future<List<BeneficiaireRecharge>> Function() lecture;
+
+  /// Combien de fois l'application l'a demandee.
+  int lectures = 0;
+
+  @override
+  Future<List<BeneficiaireRecharge>> beneficiaires() {
+    lectures++;
+    return lecture();
+  }
+}
 
 /// Un profil du foyer tel que le serveur le lit maintenant.
 class ProfilServeur {

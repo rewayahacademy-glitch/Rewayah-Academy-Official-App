@@ -11790,6 +11790,9 @@ class Traductions$foyer$finances$fr {
 	/// fr: 'Payer pour {prenom}'
 	String rechargerPour({required Object prenom}) => 'Payer pour ${prenom}';
 
+	/// fr: 'Payer {mois} pour {prenom}'
+	String rechargerMoisPour({required Object mois, required Object prenom}) => 'Payer ${mois} pour ${prenom}';
+
 	/// fr: 'Payer'
 	String get recharger => 'Payer';
 
@@ -12375,6 +12378,12 @@ class Traductions$ficheEleve$finances$fr {
 	/// fr: 'Détail de la mensualité'
 	String get detailTitre => 'Détail de la mensualité';
 
+	/// fr: 'Mois {deMois} : payé'
+	String moisPaye({required Object deMois}) => 'Mois ${deMois} : payé';
+
+	/// fr: 'Mois {deMois} : rien à payer'
+	String moisRien({required Object deMois}) => 'Mois ${deMois} : rien à payer';
+
 	/// fr: 'Tarif enfant'
 	String get tarifEnfant => 'Tarif enfant';
 
@@ -12410,6 +12419,9 @@ class Traductions$ficheEleve$finances$fr {
 
 	/// fr: 'Total à financer'
 	String get total => 'Total à financer';
+
+	/// fr: 'Payé'
+	String get totalPaye => 'Payé';
 
 	/// fr: 'Accès à régulariser'
 	String get regulariserTitre => 'Accès à régulariser';
@@ -25830,6 +25842,9 @@ class Traductions$adulte$paiements$fr {
 
 	/// fr: 'Payer'
 	String get recharger => 'Payer';
+
+	/// fr: 'Payer {mois}'
+	String rechargerMois({required Object mois}) => 'Payer ${mois}';
 
 	/// fr: 'Récapitulatif du foyer : {valeur}. Chaque solde reste celui de son bénéficiaire.'
 	String recapitulatif({required Object valeur}) => 'Récapitulatif du foyer : ${valeur}. Chaque solde reste celui de son bénéficiaire.';

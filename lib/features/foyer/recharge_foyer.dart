@@ -353,13 +353,8 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   /// seul mois avant le debut des cours.
   bool _unSeulChoix(BeneficiaireRecharge b) => b.montantsProposes.length == 1;
 
-  /// Vrai quand le serveur propose un paiement a [b]. Sinon (acces offert, mois
-  /// deja payes, aucun creneau), sa ligne dit pourquoi : ni case, ni montant.
-  static bool _payable(BeneficiaireRecharge b) => b.montantsProposes.isNotEmpty;
-
   /// Vrai quand [b] est coche, et qu'il a encore quelque chose a payer.
-  bool _coche(BeneficiaireRecharge b) =>
-      _payable(b) && _selection.contains(b.id);
+  bool _coche(BeneficiaireRecharge b) => b.payable && _selection.contains(b.id);
 
   /// Les frais dus par la famille tels que le serveur les lit, ou `null`.
   Montant? get _fraisDus {
@@ -653,7 +648,8 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         // phrase au singulier. Aucun profil n'a rien a payer : rien a choisir.
         sousTitre: switch (ref.watch(beneficiairesRechargeProvider).value) {
           final List<BeneficiaireRecharge> l
-              when l.isNotEmpty && !l.any(_payable) =>
+              when l.isNotEmpty &&
+                  !l.any((BeneficiaireRecharge b) => b.payable) =>
             null,
           final List<BeneficiaireRecharge>? l when _unSeul(l) =>
             t.adulte.recharge.phraseUnique,
@@ -760,7 +756,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     // et la famille ne doit rien : chaque ligne dit pourquoi, sans total, sans
     // moyen de paiement ni « Payer ».
     final bool rienAPayer =
-        !_engage && fraisDus == null && !liste.any(_payable);
+        !_engage &&
+        fraisDus == null &&
+        !liste.any((BeneficiaireRecharge b) => b.payable);
     // Sur bureau, l'explication passe dans la colonne d'aide du milieu.
     final Widget? paiement = rienAPayer
         ? null
@@ -986,7 +984,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
                   b,
                   enLigne: enLigne,
                   large: large,
-                  cases: liste.any(_payable),
+                  cases: liste.any((BeneficiaireRecharge b) => b.payable),
                 ),
             ],
           ),
@@ -1027,7 +1025,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
             ),
             // Un lien qui ne peut plus rien (profil deja coche ou sans rien a
             // payer, paiement parti) disparait au lieu d'etre grise (K-56).
-            action: _coche(b) || !_payable(b) || _engage
+            action: _coche(b) || !b.payable || _engage
                 ? null
                 : LienFleche(
                     key: RechargeFoyerPage.ajouterDe(b.id),
@@ -1052,7 +1050,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     required bool large,
     required bool cases,
   }) {
-    final bool payable = _payable(b);
+    final bool payable = b.payable;
     final bool coche = _coche(b);
     final String? solde = switch (b.solde) {
       final Montant m => t.adulte.recharge.soldeActuel(

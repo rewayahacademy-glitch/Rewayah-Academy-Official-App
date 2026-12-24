@@ -10683,6 +10683,8 @@ class _Traductions$ficheEleve$finances$ar extends Traductions$ficheEleve$finance
 	@override String get mensualite => 'القسط الشهري';
 	@override String mensualiteValeur({required Object montant}) => '⁨${montant}⁩ في الشهر';
 	@override String get detailTitre => 'تفاصيل القسط الشهري';
+	@override String moisPaye({required Object deMois}) => 'شهر ⁨${deMois}⁩: مدفوع';
+	@override String moisRien({required Object deMois}) => 'شهر ⁨${deMois}⁩: لا يوجد مبلغ مستحق';
 	@override String get tarifEnfant => 'سعر الطفل';
 	@override String get tarifAdulte => 'سعر البالغ';
 	@override String get remiseRang => 'الخصم العائلي';
@@ -10695,6 +10697,7 @@ class _Traductions$ficheEleve$finances$ar extends Traductions$ficheEleve$finance
 	@override String get avoir => 'رصيد دائن';
 	@override String get taxe => 'الضريبة المطبقة';
 	@override String get total => 'المجموع المطلوب تمويله';
+	@override String get totalPaye => 'المبلغ المدفوع';
 	@override String get regulariserTitre => 'وصول يجب تسويته';
 	@override String get aFinancerTitre => 'الفترة القادمة المطلوب تمويلها';
 	@override String get expireTitre => 'انتهى الوصول';
@@ -12054,6 +12057,7 @@ class _Traductions$foyer$finances$ar extends Traductions$foyer$finances$fr {
 	@override String get titre => 'الأرصدة والمدفوعات';
 	@override String get rechargerPlusieurs => 'الدفع عن عدة ملفات';
 	@override String rechargerPour({required Object prenom}) => 'الدفع عن ⁨${prenom}⁩';
+	@override String rechargerMoisPour({required Object mois, required Object prenom}) => 'دفع قسط ⁨${mois}⁩ عن ⁨${prenom}⁩';
 	@override String get recharger => 'ادفع';
 	@override String get voirDetail => 'عرض التفاصيل';
 	@override String voirDetailSemantique({required Object dePrenom}) => 'عرض التفاصيل المالية ⁨${dePrenom}⁩';
@@ -12253,6 +12257,7 @@ class _Traductions$adulte$paiements$ar extends Traductions$adulte$paiements$fr {
 	// Translations
 	@override String get beneficiaires => 'المستفيدون';
 	@override String get recharger => 'ادفع';
+	@override String rechargerMois({required Object mois}) => 'ادفع قسط ⁨${mois}⁩';
 	@override String recapitulatif({required Object valeur}) => 'ملخص الأسرة: ⁨${valeur}⁩. يبقى كل رصيد خاصًا بمستفيده.';
 	@override String get bientotEpuise => 'على وشك النفاد';
 	@override String get inactif => 'غير نشط';

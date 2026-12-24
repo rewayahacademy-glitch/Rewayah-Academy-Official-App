@@ -6040,6 +6040,7 @@ class _Traductions$foyer$finances$en extends Traductions$foyer$finances$fr {
 	@override String get titre => 'Balances and payments';
 	@override String get rechargerPlusieurs => 'Pay for several profiles';
 	@override String rechargerPour({required Object prenom}) => 'Pay for ${prenom}';
+	@override String rechargerMoisPour({required Object prenom, required Object mois}) => 'Pay ${prenom}\'s ${mois} fee';
 	@override String get recharger => 'Pay';
 	@override String get voirDetail => 'See the details';
 	@override String voirDetailSemantique({required Object dePrenom}) => 'See the details of ${dePrenom}\'s finances';
@@ -6313,6 +6314,8 @@ class _Traductions$ficheEleve$finances$en extends Traductions$ficheEleve$finance
 	@override String get mensualite => 'Monthly fee';
 	@override String mensualiteValeur({required Object montant}) => '${montant} / month';
 	@override String get detailTitre => 'Monthly fee details';
+	@override String moisPaye({required Object deMois}) => '${deMois}: paid';
+	@override String moisRien({required Object deMois}) => '${deMois}: nothing to pay';
 	@override String get tarifEnfant => 'Child rate';
 	@override String get tarifAdulte => 'Adult rate';
 	@override String get remiseRang => 'Family discount';
@@ -6325,6 +6328,7 @@ class _Traductions$ficheEleve$finances$en extends Traductions$ficheEleve$finance
 	@override String get avoir => 'Credit note';
 	@override String get taxe => 'Applicable tax';
 	@override String get total => 'Total to fund';
+	@override String get totalPaye => 'Paid';
 	@override String get regulariserTitre => 'Access to settle';
 	@override String get aFinancerTitre => 'Next period to fund';
 	@override String get expireTitre => 'Access expired';
@@ -12198,6 +12202,7 @@ class _Traductions$adulte$paiements$en extends Traductions$adulte$paiements$fr {
 	// Translations
 	@override String get beneficiaires => 'Beneficiaries';
 	@override String get recharger => 'Pay';
+	@override String rechargerMois({required Object mois}) => 'Pay the ${mois} fee';
 	@override String recapitulatif({required Object valeur}) => 'Household summary: ${valeur}. Each balance stays that of its beneficiary.';
 	@override String get bientotEpuise => 'Almost used up';
 	@override String get inactif => 'Inactive';
