@@ -7,6 +7,7 @@ Regles de construction gardees ici :
 - aucune promesse que l'application ne tient pas : prix en dollars sans phrase sur les taxes calculees a l'achat ni sur la
   conversion par la banque, aucun delai chiffre promis aux candidats.
 """
+import html
 import importlib.util
 import json
 import os
@@ -77,6 +78,34 @@ class VeriteDesTextes(unittest.TestCase):
             for phrase in self.PHRASES:
                 self.assertNotIn(phrase.lower(), texte, f"{page.relative_to(sortie())} : « {phrase} »")
 
+    @staticmethod
+    def visible(page: Path) -> str:
+        """Ce qu'une famille lit, et ce que Google affiche (description) ; ni les scripts, ni leurs donnees."""
+        brut = page.read_text(encoding="utf-8")
+        description = re.search(r'<meta name="description" content="([^"]*)"', brut)
+        return html.unescape((description.group(1) if description else "") + "\n"
+                             + re.sub(r"<script\b.*?</script>|<[^>]+>", " ", brut, flags=re.S)).lower().replace("’", "'")
+
+    def test_un_seul_mois_a_la_fois_aucun_paiement_d_avance_annonce(self) -> None:
+        # H22 (directeur, 18/12/2026) : « par defaut, il ne peut payer qu'un seul mois ». L'accueil et la description de Tarifs
+        # annoncaient encore le paiement d'avance (23/12/2026). Les pages juridiques gardent la regle de remboursement.
+        if B.tarifs_mod.choix_de_paiement(B.tarifs_mod.tarifs_depuis_fichier()):
+            self.skipTest("la politique permet de payer plusieurs mois")
+        for page in pages():
+            if "legal" in page.parts:
+                continue
+            texte = self.visible(page)
+            for phrase in ("paiement d'avance", "paying in advance", "pago por adelantado", "pagamento antecipado", "الدفع المسبق",
+                           "ما قد يترتّب عليه من ضرائب"):
+                self.assertNotIn(phrase, texte, f"{page.relative_to(sortie())} : « {phrase} »")
+
+    def test_les_centaines_sont_des_candidatures_pas_des_enseignants(self) -> None:
+        # Des centaines de personnes ont postule ; elles n'enseignent pas toutes ici (23/12/2026).
+        interdits = re.compile(r"(centaines d'enseignant|enseignantes se comptent par centaines|hundreds of teachers|centenares de profesores|"
+                               r"cientos de profesores|centenas de professores|contam-se às centenas|مئات\w* المعلّمين|معلّماتنا بالمئات)")
+        for page in pages():
+            self.assertIsNone(interdits.search(self.visible(page)), str(page.relative_to(sortie())))
+
     def test_aucun_delai_chiffre_promis_aux_candidats(self) -> None:
         interdits = re.compile(r"(sous|within|dans les|en moins de|less than|dentro de|em menos de|en menos de)\s*\d+\s*"
                                r"(h\b|heures?|hours?|horas?|jours?|days?|dias|días)|خلال\s*\d+\s*(ساعة|ساعات|يوم|أيام)", re.I)
@@ -90,8 +119,8 @@ class VeriteDesTextes(unittest.TestCase):
     # H22 (directeur, 18/12/2026) : « par défaut, il ne peut payer qu'un seul mois ». L'accueil et la description de Tarifs, celle
     # que Google affiche, annonçaient encore le paiement d'avance (24/12/2026).
     AVANCE = {"": "paiement d'avance", ".en": "paying in advance", ".ar": "الدفع المسبق", ".es": "pago por adelantado", ".pt": "pagamento antecipado"}
-    MOIS_PAR_MOIS = {"": "Vous payez mois par mois.", ".en": "You pay month by month.", ".ar": "وتدفعون شهرًا بشهر.",
-                     ".es": "Usted paga mes a mes.", ".pt": "Paga mês a mês."}
+    MOIS_PAR_MOIS = {"fr": "Vous payez mois par mois,", "en": "You pay one month at a time,", "ar": "تدفعون شهرًا بشهر،",
+                     "es": "Se paga mes a mes,", "pt": "Paga-se mês a mês,"}
 
     def test_aucun_paiement_d_avance_annonce(self) -> None:
         """On lit les phrases écrites à la main, pas les pages construites : la page Tarifs renomme d'elle-même les remises d'avance
@@ -103,8 +132,10 @@ class VeriteDesTextes(unittest.TestCase):
                 if not route.startswith("/fr/legal/"):
                     self.assertNotIn(avance, json.dumps(page, ensure_ascii=False).replace("’", "'").lower().replace("للدفع", "الدفع"),
                                      f"{langue or '.fr'} {route}")
-            prix = next(s for s in pages_ecrites["/fr/"]["sections"] if s["id"] == "tarifs")
-            self.assertIn(self.MOIS_PAR_MOIS[langue], prix["paragraphs"][0], langue or ".fr")
+        # L'accueil le dit une fois, dans la liste sous les prix.
+        for langue, dite in self.MOIS_PAR_MOIS.items():
+            texte = re.sub(r"<[^>]+>", "", (sortie() / langue / "index.html").read_text(encoding="utf-8")).replace("\u00a0", " ").replace("\u2060", "")
+            self.assertEqual(texte.count(dite), 1, langue)
 
     # Directeur, 24/12/2026 (relayé par le pilote) : une séance annulée par l'académie ou par l'enseignant « reste due : elle est
     # reportée à une autre date » ; son prix n'est jamais rendu passé les 14 jours. Le site disait « est remplacée » ; l'arabe

@@ -44,22 +44,18 @@
       "title": "Cours de Coran en ligne en petite classe | Rewayah Academy",
       "description": "Trois séances de Coran par semaine en visio, toujours avec le même enseignant, dans une petite classe. Pour les enfants dès 6 ans et pour les adultes.",
       "h1": "Le Coran en ligne, en petite classe.",
-      "intro": "Chez Rewayah Academy, chaque élève suit trois séances par semaine avec le même enseignant. Pour les enfants dès 6 ans et pour les adultes.",
+      "intro": "Loin des écoles coraniques ? Avec Rewayah Academy, la classe vient chez vous : trois séances par semaine, toujours avec le même enseignant. Dès 6 ans, et pour les adultes.",
       "sections": [
         {
           "id": "foyer",
-          "title": "Un espace pour toute la famille.",
+          "title": "Toute la famille dans un seul compte.",
           "paragraphs": [
-            "Retrouvez les profils, les classes et le suivi de vos enfants au même endroit. Chacun garde son parcours.",
-            "Vous pouvez aussi apprendre pour vous-même."
-          ],
-          "points": [
-            "Un profil par élève",
-            "Un espace familial pour suivre les parcours"
+            "Chaque enfant a son profil, sa classe et son enseignant. Vous suivez tout depuis votre téléphone : la prochaine séance, le travail à préparer, l’étape où il en est.",
+            "Et vous ? Vous pouvez apprendre aussi, dans une classe d’adultes."
           ],
           "links": [
             {
-              "label": "Découvrir l'espace familial",
+              "label": "Découvrir l’espace familial",
               "href": "/fr/familles"
             }
           ]
@@ -68,12 +64,7 @@
           "id": "cours",
           "title": "Un enseignant qui écoute et corrige.",
           "paragraphs": [
-            "Écouter, lire ou réciter à son tour, puis recevoir une correction. Avant le prochain cours, chacun a son travail à préparer."
-          ],
-          "points": [
-            "Enfants et adultes",
-            "Lecture, récitation et mémorisation",
-            "Apprentissage guidé par un enseignant"
+            "En petite classe, chacun lit ou récite à son tour, et l’enseignant corrige tout de suite. Avant la séance suivante, chacun sait ce qu’il doit préparer."
           ],
           "links": [
             {
@@ -84,15 +75,15 @@
         },
         {
           "id": "suivi",
-          "title": "Suivre son parcours, même à distance.",
+          "title": "Vous savez où en est votre enfant.",
           "paragraphs": [
-            "Retrouvez les séances et le travail à préparer dans votre espace familial, et après chaque séance le compte rendu de l’enseignant.",
-            "Lorsque la classe est ouverte à l’observation, vous pouvez écouter une séance de votre enfant : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Une visite quittée avant la fin compte. Votre micro et votre caméra restent coupés ; votre enfant et l’enseignant sont prévenus, les autres élèves ne voient rien."
+            "Après chaque séance, vous recevez le compte rendu de l’enseignant : ce qui a été travaillé, ce qu’il faut renforcer, ce qu’il faut préparer.",
+            "Et quand la classe est ouverte à l’observation, vous pouvez écouter quelques minutes de la séance, en silence."
           ],
           "links": [
             {
-              "label": "Comprendre l’espace familial",
-              "href": "/fr/familles"
+              "label": "Comment écouter une séance",
+              "href": "/fr/familles#observer"
             }
           ]
         },
@@ -100,12 +91,7 @@
           "id": "fonctionnement",
           "title": "Un horaire fixe, une classe stable.",
           "paragraphs": [
-            "Choisissez un horaire parmi ceux que nous publions, pour votre enfant ou pour vous-même. La direction compose ensuite la classe, qui garde cet horaire."
-          ],
-          "points": [
-            "Ouvrir l'inscription dans l'application",
-            "Consulter les propositions publiées",
-            "Être prévenu à chaque étape, jusqu’au premier cours"
+            "L’application vous montre les places, à l’heure de votre ville. Ensuite, la classe garde ses jours, son heure et son enseignant."
           ],
           "links": [
             {
@@ -113,7 +99,7 @@
               "href": "/connexion"
             },
             {
-              "label": "Comprendre l’inscription",
+              "label": "L’inscription, étape par étape",
               "href": "/fr/comment-ca-marche"
             }
           ]
@@ -122,7 +108,7 @@
           "id": "tarifs",
           "title": "Le prix, par élève et par mois.",
           "paragraphs": [
-            "Le prix dépend de l'âge de l'élève. Vous payez mois par mois. Le parrainage et la bourse sont détaillés sur la page des tarifs. Le montant final est indiqué avant paiement."
+            "Un parrainage et une bourse existent aussi. Vous voyez le montant exact avant de payer."
           ],
           "links": [
             {
@@ -133,9 +119,9 @@
         },
         {
           "id": "confiance",
-          "title": "Accompagné à chaque étape.",
+          "title": "Vous savez à qui vous confiez votre enfant.",
           "paragraphs": [
-            "Chaque enfant est inscrit par un tuteur adulte autorisé, qui gère son accès aux cours."
+            "C’est vous qui inscrivez votre enfant et qui gérez son accès. On entre en séance par son compte, jamais par un lien public."
           ],
           "links": [
             {
@@ -152,11 +138,11 @@
           "id": "faq-articles",
           "title": "Questions des familles.",
           "paragraphs": [
-            "Avant la première séance, trouvez les repères dont vous avez besoin."
+            "Les réponses à lire avant de vous inscrire. Une autre question ? Écrivez-nous."
           ],
           "links": [
             {
-              "label": "Consulter l'aide",
+              "label": "Consulter l’aide",
               "href": "/fr/aide"
             },
             {
@@ -206,45 +192,76 @@
       "title": "Cours de Coran en ligne pour enfants, dès 6 ans | Rewayah",
       "description": "Votre enfant suit trois séances par semaine avec le même enseignant, dans une classe de {ouverture} à {enfants} élèves. Vous suivez son parcours dans votre espace familial.",
       "h1": "Le Coran pour votre enfant",
-      "intro": "Dès 6 ans, en petite classe. Dans votre espace familial, vous retrouvez chaque élève inscrit dans votre foyer, ses séances et son travail à préparer.",
+      "intro": "Dès 6 ans, en petite classe, toujours avec le même enseignant. Et vous suivez tout depuis votre téléphone, où que vous soyez.",
       "sections": [
         {
           "id": "profils",
           "title": "Un profil pour chaque élève",
           "paragraphs": [
-            "Chaque enfant a son profil et suit son propre parcours. Vous voyez ce qui concerne ce profil, selon les accès autorisés.",
-            "Chaque enfant est inscrit par un tuteur adulte autorisé : c’est vous qui l’inscrivez et qui gérez son accès aux cours."
+            "Chaque enfant entre en séance depuis son appareil. Une seule tablette suffit aussi, à tour de rôle.",
+            "C’est vous qui l’inscrivez et qui gérez son accès aux cours."
           ],
           "points": [
-            "Un parcours par élève",
-            "Des informations propres à chaque profil"
+            "Sa classe et son enseignant",
+            "Son étape et sa date limite",
+            "Son travail à préparer"
           ],
           "links": [
             {
-              "label": "Lire les informations sur la protection des enfants",
+              "label": "La protection des enfants",
               "href": "/fr/protection-des-enfants"
             }
           ]
         },
         {
           "id": "suivi",
-          "title": "Suivre le parcours de votre enfant",
+          "title": "Un compte rendu après chaque séance",
           "paragraphs": [
-            "Après chaque séance, vous recevez dans l’application le compte rendu de l’enseignant. Les informations des autres élèves de la classe ne vous sont jamais montrées."
+            "L’enseignant vous dit ce qui a été travaillé, ce qu’il faut renforcer et ce qu’il faut préparer pour la suite. Vous le lisez dans l’application.",
+            "Les informations des autres élèves de la classe ne vous sont jamais montrées."
           ]
         },
         {
           "id": "organisation",
-          "title": "Vous choisissez parmi nos horaires",
+          "title": "Vous choisissez vos jours et votre heure",
           "paragraphs": [
-            "Vous choisissez un horaire parmi ceux que nous publions : les jours et l’heure des trois séances de la semaine. La direction crée ensuite la classe et vous écrit à chaque étape.",
-            "Votre choix n’est pas encore une réservation : quand la classe est créée, votre enfant y est inscrit, et l’application vous annonce son enseignant puis la date du premier cours."
+            "Trois jours par semaine, à la même heure, et toujours à l’heure de votre ville. L’application vous montre les places disponibles pour votre enfant.",
+            "Votre choix n’est pas encore une réservation : la direction confirme la classe, nomme l’enseignant et vous écrit à chaque étape."
           ],
           "links": [
             {
-              "label": "Comprendre le parcours d'inscription",
+              "label": "L’inscription, étape par étape",
               "href": "/fr/comment-ca-marche"
             }
+          ]
+        },
+        {
+          "id": "enseignants",
+          "title": "Des enseignants et des enseignantes",
+          "paragraphs": [
+            "Nous les choisissons parmi des centaines de candidatures, et ils enseignent en plusieurs langues. De 6 à 13 ans, une classe peut réunir filles et garçons."
+          ],
+          "links": [
+            {
+              "label": "Découvrir l’académie",
+              "href": "/fr/academie"
+            }
+          ]
+        },
+        {
+          "id": "observer",
+          "title": "Écouter une séance",
+          "paragraphs": [
+            "Quand la classe est ouverte à l’observation, vous pouvez y entrer en silence : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Une visite quittée avant la fin compte.",
+            "Votre micro et votre caméra restent coupés. Votre enfant et l’enseignant sont prévenus ; les autres élèves ne voient rien."
+          ]
+        },
+        {
+          "id": "appareils",
+          "title": "Ce qu’il faut à la maison",
+          "paragraphs": [
+            "Une tablette ou un ordinateur, de préférence : la page du Coran s’y lit mieux. Un téléphone convient aussi.",
+            "Prévoyez aussi une connexion à Internet et un endroit calme : votre enfant va lire à voix haute."
           ]
         },
         {
@@ -254,7 +271,7 @@
         },
         {
           "id": "aide",
-          "title": "Besoin d'aide pour votre foyer ?",
+          "title": "Une question sur votre famille ?",
           "paragraphs": [
             "Pour une question sur l'accès ou un profil, écrivez à support@rewayahacademy.com."
           ],
@@ -287,7 +304,7 @@
           "id": "objectifs",
           "title": "Ce que l’élève apprend",
           "paragraphs": [
-            "Lire l’arabe avec les voyelles, puis lire le Coran et réciter les sourates courtes, d’Al-Fatiha à Az-Zalzalah.",
+            "À la fin des bases, l’élève lit dans le Coran et récite Al-Fatiha et les sourates courtes, d’An-Nas à Az-Zalzalah. Un examen le confirme ; il choisit ensuite de mémoriser le Coran ou de le lire en entier.",
             "Les paroles de la prière et les invocations s’apprennent en matière secondaire, au fil des étapes."
           ],
           "points": [
@@ -302,32 +319,41 @@
           "title": "Enfants et adultes",
           "paragraphs": [
             "Un débutant et un élève qui lit déjà ne commencent pas au même endroit : le parcours part de ce que l’élève sait.",
-            "À l’inscription, vous voyez les horaires ouverts, avec leur langue et leur public, enfant ou adulte."
+            "Quelques questions à l’inscription donnent un point de départ ; l’enseignant le confirme à la première séance. Un enfant n’est jamais placé dans une classe d’adultes."
           ]
+        },
+        {
+          "id": "duree",
+          "title": "Combien de temps pour les bases ?",
+          "paragraphs": [
+            "Une durée prévue, une date limite, et la régularité de chacun. Voici ce que nous prévoyons selon l’âge, avec trois séances par semaine."
+          ],
+          "generated": "durees"
         },
         {
           "id": "methode",
           "title": "Apprendre avec un enseignant",
           "paragraphs": [
-            "L’élève écoute, lit ou récite à son tour, et l’enseignant le corrige. Avant le prochain cours, il a son travail à préparer.",
-            "Avec le Coran, chaque classe a cinq livres préparés par l’académie : « Juz\u00a0’Amma en grands mots », « Apprendre à lire », « Les ablutions », « La prière » et « Les invocations quotidiennes ». L’enseignant les ouvre à l’écran, et l’élève les retrouve dans l’application. Le premier est en arabe ; les explications des quatre autres sont en français. Le cours, lui, se donne dans la langue choisie à l’inscription.",
-            "Après les bases, l’élève peut mémoriser le Coran ou le lire en entier. Chaque étape a une durée prévue et une date limite : le programme avance, il ne s’étire pas sans fin.",
-            "Nos enseignants et nos enseignantes se comptent par centaines, dans plusieurs langues. Chaque classe a le sien, qui la suit d’une séance à l’autre."
+            "L’élève écoute, lit ou récite à son tour, et l’enseignant le corrige. Avant la séance suivante, il a son travail à préparer.",
+            "Avec le Coran, chaque classe a cinq livres préparés par l’académie : « Juz ’Amma en grands mots », « Apprendre à lire », « Les ablutions », « La prière » et « Les invocations quotidiennes ». L’enseignant les ouvre à l’écran, et l’élève les retrouve dans l’application. Le premier est en arabe ; les explications des quatre autres sont en français. Le cours, lui, se donne dans la langue choisie à l’inscription.",
+            "La rigueur vaut dans les deux sens : l’élève qui manque une séance la rattrape avant la suivante ; une séance annulée par l’académie est reportée à une autre date.",
+            "Nos enseignants et nos enseignantes, choisis parmi des centaines de candidatures, donnent cours en plusieurs langues. Chaque classe a le sien, qui la suit d’une séance à l’autre."
           ]
         },
         {
           "id": "groupes",
           "title": "Trois séances par semaine",
           "paragraphs": [
-            "Vous choisissez la langue et l’horaire à l’inscription, parmi ceux que nous publions : peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d’autres langues selon nos enseignants. Ensuite, la classe garde le même horaire."
+            "Vous indiquez la langue des explications : peul (poular), malinké (mandinka), français, anglais, arabe, portugais, et d’autres selon nos enseignants. Une classe ouvre dans votre langue quand assez d’élèves la demandent et qu’un enseignant est disponible.",
+            "Vous choisissez aussi trois jours et une heure, à l’heure de votre ville. La classe les garde ensuite."
           ],
           "links": [
             {
-              "label": "Voir le fonctionnement de l'inscription",
+              "label": "L’inscription, étape par étape",
               "href": "/fr/comment-ca-marche"
             },
             {
-              "label": "Lire les informations tarifaires",
+              "label": "Voir les tarifs",
               "href": "/fr/tarifs"
             }
           ]
@@ -347,52 +373,51 @@
     },
     "/fr/comment-ca-marche": {
       "title": "Comment se passe l’inscription aux cours de Coran | Rewayah",
-      "description": "Vous choisissez un horaire publié, la direction compose la classe et nomme l’enseignant. Le premier mois vous est rendu en entier si la classe n’ouvre pas.",
+      "description": "Quelques questions, la réponse de la direction, vos trois jours et votre heure, puis votre classe. Le premier mois vous est rendu en entier si elle n’ouvre pas.",
       "h1": "De l’inscription au premier cours",
       "intro": "Vous vous inscrivez et suivez votre demande dans l’application Rewayah, en quatre étapes.",
       "sections": [
         {
           "id": "connexion",
-          "title": "1. Ouvrir l’application",
+          "title": "1. Répondez à quelques questions",
           "paragraphs": [
-            "Le bouton « Commencer mon inscription » ouvre l’application. Si vous n’avez pas encore de compte, elle vous guide pour en créer un.",
-            "Tout se passe dans l’application Rewayah : le site ne vous demande aucun compte."
+            "Le bouton « Commencer mon inscription » ouvre l’application. Environ deux minutes suffisent pour dire qui va apprendre, son âge, son niveau et la langue des explications.",
+            "Vous voyez tout de suite un point de départ et le nombre de semaines prévues. Vous donnez votre adresse e-mail à la fin."
           ]
         },
         {
-          "id": "propositions",
-          "title": "2. Choisir un horaire publié",
+          "id": "reponse",
+          "title": "2. La direction vous répond",
           "paragraphs": [
-            "Vous choisissez un horaire parmi ceux que la direction publie : les jours et l’heure de vos trois séances de la semaine.",
-            "Votre choix n’est pas encore une réservation : la direction compose ensuite la classe et nomme son enseignant."
+            "La direction lit chaque demande. Dès qu’elle est acceptée, vous recevez un e-mail et votre compte s’ouvre, sans rien ressaisir."
           ]
         },
         {
-          "id": "traitement",
-          "title": "3. La direction compose la classe",
+          "id": "horaire",
+          "title": "3. Choisissez vos trois jours et votre heure",
           "paragraphs": [
-            "La direction réunit les demandes qui ont les mêmes jours, la même heure, le même public et la même langue, puis crée la classe.",
-            "Vous êtes prévenu dans l’application à chaque étape."
+            "L’application vous montre les places disponibles, à l’heure de votre ville. Vous en choisissez une et vous envoyez votre demande.",
+            "Vous payez alors le premier mois. Il est gardé pour l’élève et ne commence qu’au premier cours."
           ]
         },
         {
           "id": "classe",
-          "title": "4. Recevoir votre classe",
+          "title": "4. Rejoignez votre classe",
           "paragraphs": [
-            "Quand la classe est créée, votre élève y est inscrit. L’application vous annonce ensuite son enseignant, puis la date et l’heure du premier cours.",
-            "Le prix est en dollars américains."
+            "La direction confirme la classe et nomme l’enseignant. L’application vous annonce ensuite la date et l’heure du premier cours.",
+            "Vous suivez votre demande dans l’application, et vous êtes prévenu à chaque étape."
           ]
         },
         {
           "id": "mineur",
           "title": "Pour inscrire un enfant",
           "paragraphs": [
-            "Vous inscrivez votre enfant en tant que tuteur adulte autorisé : vous gérez son accès aux cours et vous en restez responsable.",
+            "Un adulte autorisé inscrit l’enfant, gère son accès aux cours et en reste responsable. Un seul compte suffit pour plusieurs enfants.",
             "Pour une question sur l’accès, écrivez à support@rewayahacademy.com."
           ],
           "links": [
             {
-              "label": "Protection des enfants",
+              "label": "La protection des enfants",
               "href": "/fr/protection-des-enfants"
             }
           ]
@@ -407,9 +432,9 @@
     },
     "/fr/tarifs": {
       "title": "Tarifs des cours de Coran en ligne | Rewayah Academy",
-      "description": "Les prix par mois, les remises du foyer et un simulateur pour calculer le tarif de votre famille, hors taxes.",
+      "description": "Cours de Coran en ligne : le prix par mois pour un enfant et pour un adulte, les remises pour une famille, la bourse, et un simulateur pour calculer le vôtre.",
       "h1": "Tarifs des cours de Coran",
-      "intro": "Le prix d’une place en petite classe, par élève et par mois, hors taxes, et toutes les remises. Le montant final vous est indiqué avant le paiement.",
+      "intro": "Le prix d’une place en petite classe, par élève et par mois, et toutes les remises. Vous voyez le montant exact avant de payer.",
       "sections": [
         {
           "id": "remises",
@@ -434,17 +459,17 @@
         },
         {
           "id": "conditions",
-          "title": "À savoir avant de commander",
+          "title": "Avant de payer",
+          "paragraphs": [
+            "Les prix sont en dollars américains. Si une taxe devait s’ajouter dans votre pays, elle serait affichée avant que vous payiez. Les conditions de vente complètes sont dans la page Conditions.",
+            "Une question avant de payer ? Écrivez à support@rewayahacademy.com. Pour une facture : invoices@rewayahacademy.com."
+          ],
           "points": [
-            "Il n’y a pas d’essai. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
+            "Il n’y a pas d’essai. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent votre premier paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
             "Chaque mois se paie à part. Rien n’est prélevé automatiquement, et vous arrêtez quand vous voulez.",
             "Une inscription en cours de mois paie seulement les séances restantes.",
             "Une séance manquée n’est pas remboursée : la place reste réservée dans une classe fixe.",
             "Une séance annulée par l’académie est reportée à une autre date."
-          ],
-          "paragraphs": [
-            "Les prix sont en dollars américains. Les conditions de vente complètes sont dans la page Conditions.",
-            "Pour une question liée à une facture ou à la facturation, écrivez à invoices@rewayahacademy.com."
           ],
           "links": [
             {
@@ -452,8 +477,8 @@
               "href": "/fr/legal/annulation-remboursement"
             },
             {
-              "label": "Écrire au service de facturation",
-              "href": "mailto:invoices@rewayahacademy.com"
+              "label": "Conditions de vente",
+              "href": "/fr/legal/conditions"
             }
           ]
         }
@@ -466,8 +491,8 @@
       "status": "ready"
     },
     "/fr/academie": {
-      "title": "À propos de Rewayah Academy",
-      "description": "Découvrez le projet pédagogique de Rewayah Academy et son approche des cours de Coran en ligne.",
+      "title": "Rewayah Academy : qui nous sommes et ce que nous enseignons",
+      "description": "Qui a fondé Rewayah Academy, ce que nous enseignons et comment : des cours de Coran en ligne, en petite classe, toujours avec le même enseignant, depuis le 1er mai 2024.",
       "h1": "Une académie du Coran",
       "intro": "Rewayah Academy enseigne le Coran en ligne depuis le 1er mai 2024. Chaque élève y apprend en petite classe, avec un enseignant attitré.",
       "sections": [
@@ -498,7 +523,7 @@
           "title": "Trois spécialistes du Coran",
           "paragraphs": [
             "Rewayah Academy a été fondée le 1er mai 2024 par trois spécialistes du Coran et des sciences islamiques : Abdoulaye Mouhidine Sow, son directeur, Mamadou Alimou Diallo et Ahmad Diallo.",
-            "Ils ne sont pas seuls à enseigner : à leurs côtés, des centaines d’enseignants et d’enseignantes, dans plusieurs langues, sont prêts à accompagner nos élèves.",
+            "Ils ne sont pas seuls à enseigner : à leurs côtés, des enseignants et des enseignantes, choisis parmi des centaines de candidatures, donnent cours en plusieurs langues.",
             "L’idée a été discutée pour la première fois à La Mecque, à la Mosquée sacrée.",
             "Notre logo raconte la transmission du Coran : un cercle, comme celui que forment les élèves autour de leur enseignant ; un livre, le Coran, dessiné en arche ; et dans ce livre, une porte ouverte, parce que cet enseignement est ouvert à chacun."
           ],
@@ -534,16 +559,15 @@
           "id": "famille",
           "title": "La famille fait partie du parcours",
           "paragraphs": [
-            "Dans votre espace familial, vous retrouvez le profil de chaque élève, son étape, sa date limite, son travail à préparer et, après chaque séance, le compte rendu de l’enseignant.",
+            "Dans votre espace familial, vous retrouvez le profil de chaque élève : son étape, sa date limite, son travail à préparer et, après chaque séance, le compte rendu de l’enseignant.",
             "Un enfant est toujours inscrit par un adulte autorisé, qui en reste responsable."
           ]
         },
         {
           "id": "societe",
-          "title": "La société exploitante",
+          "title": "Une institution immatriculée",
           "paragraphs": [
-            "Depuis le 1er mai 2024, Rewayah Academy accompagne l’apprentissage du Coran. REWAYAH ACADEMY LTD porte l’activité, sous le numéro 16624644.",
-            "Les mentions légales sont publiées sur leur page."
+            "REWAYAH ACADEMY LTD est immatriculée au Royaume-Uni, sous le numéro 16624644."
           ],
           "links": [
             {
@@ -574,7 +598,7 @@
       "status": "ready"
     },
     "/fr/articles": {
-      "title": "Conseils et articles | Rewayah Academy",
+      "title": "Apprendre le Coran : conseils et articles | Rewayah Academy",
       "description": "Articles pour les familles et les adultes qui apprennent le Coran : transmettre à ses enfants, tenir dans la durée, apprendre avec un maître et en groupe.",
       "h1": "Articles et repères pour apprendre",
       "intro": "Un article ne paraît ici qu’après sa relecture par l’académie.",
@@ -1721,29 +1745,28 @@
     },
     "/fr/aide": {
       "title": "Aide et questions fréquentes | Rewayah Academy",
-      "description": "Réponses aux questions sur les cours, l'inscription, les familles et l'assistance Rewayah Academy.",
+      "description": "Les réponses à vos questions sur nos cours de Coran en ligne : l’inscription, le paiement, les séances, les absences, et comment nous joindre.",
       "h1": "Aide et questions fréquentes",
-      "intro": "Des réponses pratiques sur l'apprentissage, le foyer et les prochaines étapes.",
+      "intro": "Les réponses aux questions des familles et des adultes, de l’inscription aux séances.",
       "sections": [
         {
           "id": "inscription",
           "title": "Comment commencer une inscription ?",
           "paragraphs": [
-            "Ouvrez l'application Rewayah. Si vous n'avez pas encore de compte, l'application vous guidera vers l'inscription.",
-            "Voir les étapes détaillées dans la page Comment ça marche."
+            "Dans l’application Rewayah : quelques questions sur l’élève, environ deux minutes, puis votre adresse e-mail. La direction lit chaque demande et vous répond."
           ],
           "links": [
             {
-              "label": "Comment ça marche",
+              "label": "L’inscription, étape par étape",
               "href": "/fr/comment-ca-marche"
             }
           ]
         },
         {
           "id": "horaire",
-          "title": "Le choix d'un horaire confirme-t-il une place ?",
+          "title": "Le choix d’un horaire confirme-t-il une place ?",
           "paragraphs": [
-            "Non. Choisir un horaire indique votre préférence, sans réserver de place. La direction compose ensuite la classe, nomme son enseignant et vous écrit à chaque étape."
+            "Pas encore. La direction confirme la classe, nomme son enseignant et vous écrit à chaque étape."
           ]
         },
         {
@@ -1754,54 +1777,113 @@
           ]
         },
         {
-          "id": "mineur",
-          "title": "Un enfant peut-il s'inscrire seul ?",
+          "id": "premier-mois",
+          "title": "Quand paie-t-on le premier mois ?",
           "paragraphs": [
-            "Non. Un mineur ne rejoint pas les cours sans tuteur adulte autorisé. Le tuteur porte les décisions d'inscription."
+            "Avec votre demande d’horaire. Il est gardé pour l’élève et ne commence qu’au premier cours. Si la classe n’ouvre pas, ou si vous retirez votre demande avant ce cours, il vous est rendu en entier."
+          ]
+        },
+        {
+          "id": "mineur",
+          "title": "Un enfant peut-il s’inscrire seul ?",
+          "paragraphs": [
+            "Non. Un adulte autorisé l’inscrit, gère son accès aux cours et en reste responsable."
           ],
           "links": [
             {
-              "label": "Protection des enfants",
+              "label": "La protection des enfants",
               "href": "/fr/protection-des-enfants"
             }
           ]
         },
         {
-          "id": "tarif",
-          "title": "Où vérifier le prix ?",
+          "id": "duree",
+          "title": "Combien de temps durent les bases ?",
+          "links": [
+            {
+              "label": "Voir les durées et les dates limites",
+              "href": "/fr/cours#duree"
+            }
+          ],
+          "generated": "phrase-durees"
+        },
+        {
+          "id": "heure",
+          "title": "À quelle heure sont les séances ?",
           "paragraphs": [
-            "Les prix sont sur la page Tarifs, hors taxes. Le montant exact est indiqué avant le paiement."
+            "L’application les affiche toujours à l’heure de votre ville. La classe suit l’heure de La Mecque, qui ne change jamais : si votre pays passe à l’heure d’été, l’heure du cours change chez vous."
+          ]
+        },
+        {
+          "id": "appareil",
+          "title": "Que faut-il pour suivre les séances ?",
+          "paragraphs": [
+            "Une tablette ou un ordinateur, de préférence : la page du Coran s’y lit mieux. Un téléphone convient aussi. Prévoyez une connexion à Internet et un endroit calme."
+          ]
+        },
+        {
+          "id": "absence",
+          "title": "Que faire si l’élève manque une séance ?",
+          "paragraphs": [
+            "Il la rattrape seul avant la suivante, avec les documents de la Bibliothèque. Sa place reste réservée : la séance n’est pas remboursée."
+          ]
+        },
+        {
+          "id": "remplacement",
+          "title": "Et si l’enseignant est absent ?",
+          "paragraphs": [
+            "L’académie cherche un remplaçant parmi ses enseignants. Si la séance est annulée, elle est reportée à une autre date."
+          ]
+        },
+        {
+          "id": "observation",
+          "title": "Puis-je écouter une séance de mon enfant ?",
+          "paragraphs": [
+            "Oui, quelques minutes et en silence, quand la classe est ouverte à l’observation."
           ],
           "links": [
             {
-              "label": "Informations tarifaires",
+              "label": "Comment écouter une séance",
+              "href": "/fr/familles#observer"
+            }
+          ]
+        },
+        {
+          "id": "tarif",
+          "title": "Où voir le prix ?",
+          "paragraphs": [
+            "Sur la page Tarifs, avec les remises pour une famille et un simulateur. Le montant exact s’affiche avant le paiement."
+          ],
+          "links": [
+            {
+              "label": "Voir les tarifs",
               "href": "/fr/tarifs"
             }
           ]
         },
         {
-          "id": "support",
-          "title": "Comment contacter l'assistance ?",
+          "id": "arreter",
+          "title": "Comment arrêter les cours ?",
           "paragraphs": [
-            "Pour un problème d'accès ou une question sur votre espace, écrivez à support@rewayahacademy.com."
+            "Vous arrêtez quand vous voulez, sans raison et sans frais. Les cours continuent jusqu’à la fin du mois déjà payé."
           ],
           "links": [
             {
-              "label": "Écrire à l'assistance",
-              "href": "mailto:support@rewayahacademy.com"
+              "label": "Annulation et remboursement",
+              "href": "/fr/legal/annulation-remboursement"
             }
           ]
         },
         {
-          "id": "facturation",
-          "title": "À qui adresser une question de facture ?",
+          "id": "support",
+          "title": "Comment nous joindre ?",
           "paragraphs": [
-            "Pour une question de facturation, écrivez à invoices@rewayahacademy.com."
+            "Écrivez à support@rewayahacademy.com. Pour une facture : invoices@rewayahacademy.com."
           ],
           "links": [
             {
-              "label": "Contacter la facturation",
-              "href": "mailto:invoices@rewayahacademy.com"
+              "label": "Écrire à l’assistance",
+              "href": "mailto:support@rewayahacademy.com"
             }
           ]
         }
@@ -1815,7 +1897,7 @@
     },
     "/fr/avis": {
       "title": "Avis des familles et des élèves | Rewayah Academy",
-      "description": "Les avis des parents et des élèves adultes de Rewayah Academy, lus par la direction avant leur publication.",
+      "description": "Ce que les parents et les élèves adultes disent de Rewayah Academy. La direction lit chaque avis avant de le publier, et n’y change rien.",
       "h1": "Avis des familles et des élèves",
       "intro": "Les mots de celles et ceux qui apprennent avec nous, publiés tels qu’ils ont été écrits.",
       "sections": [
@@ -1849,10 +1931,10 @@
       "status": "ready"
     },
     "/fr/recrutement": {
-      "title": "Recrutement | Rewayah Academy",
-      "description": "Enseigner le Coran avec Rewayah Academy, et comment présenter votre candidature.",
+      "title": "Enseigner le Coran en ligne | Rewayah Academy",
+      "description": "Enseigner le Coran en ligne, en petite classe : comment on travaille avec Rewayah Academy, et comment présenter votre candidature.",
       "h1": "Travailler avec Rewayah Academy",
-      "intro": "Rewayah Academy recrute des enseignants de Coran. Voici comment enseigner avec nous, et comment nous écrire.",
+      "intro": "Rewayah Academy recrute des enseignants et des enseignantes de Coran. Voici comment enseigner avec nous, et comment nous écrire.",
       "sections": [
         {
           "id": "postes",
@@ -1862,10 +1944,10 @@
         },
         {
           "id": "enseignants",
-          "title": "Enseignement",
+          "title": "Votre candidature",
           "paragraphs": [
-            "Votre candidature doit nous permettre d’évaluer vos compétences et les langues dans lesquelles vous enseignez.",
-            "Nous lisons toutes les candidatures."
+            "Elle se dépose dans l’application : à la première question, choisissez « Enseigner ». Dites-nous ce que vous avez mémorisé et étudié, et dans quelles langues vous enseignez.",
+            "Nous lisons toutes les candidatures. Nous contactons une personne quand nous avons besoin d’elle, selon les inscriptions des élèves et la langue des classes."
           ]
         },
         {
@@ -1878,80 +1960,80 @@
         },
         {
           "id": "candidature",
-          "title": "Information ou candidature",
+          "title": "Une question ?",
           "paragraphs": [
-            "Pour une question sur le recrutement ou une candidature spontanée, écrivez à recrutement@rewayahacademy.com. N’envoyez pas de pièce d’identité par e-mail : elle vous sera demandée plus tard, dans l’application."
+            "Écrivez à recrutement@rewayahacademy.com. N’envoyez pas de pièce d’identité par e-mail : elle vous sera demandée plus tard, dans l’application."
           ],
           "links": [
             {
-              "label": "Écrire au recrutement pour une demande d’information",
+              "label": "Écrire au recrutement",
               "href": "mailto:recrutement@rewayahacademy.com"
             }
           ]
         }
       ],
       "cta": {
-        "label": "Demander une information sur le recrutement",
-        "href": "mailto:recrutement@rewayahacademy.com"
+        "label": "Déposer ma candidature",
+        "href": "/connexion"
       },
       "indexable": true,
       "status": "ready"
     },
     "/fr/contact": {
-      "title": "Contacter Rewayah Academy",
-      "description": "Les coordonnées de Rewayah Academy pour les questions générales, l'assistance, le recrutement et la facturation.",
+      "title": "Contacter Rewayah Academy : WhatsApp et e-mail",
+      "description": "Écrivez à Rewayah Academy par WhatsApp ou par e-mail : une question avant de vous inscrire, de l’aide pour votre compte, une facture, ou enseigner avec nous.",
       "h1": "Contacter Rewayah Academy",
       "intro": "Choisissez l'adresse correspondant à votre demande.",
       "sections": [
         {
-          "id": "general",
-          "title": "Question générale ou institutionnelle",
-          "paragraphs": [
-            "Pour une question générale ou institutionnelle : contact@rewayahacademy.com."
-          ],
-          "links": [
-            {
-              "label": "Écrire à contact@rewayahacademy.com",
-              "href": "mailto:contact@rewayahacademy.com"
-            }
-          ]
-        },
-        {
           "id": "support",
-          "title": "Accès et assistance aux familles",
+          "title": "Votre compte ou votre espace",
           "paragraphs": [
-            "Pour une difficulté d'accès ou une question sur votre espace : support@rewayahacademy.com."
+            "Une difficulté pour entrer, une question sur un profil ou une séance."
           ],
           "links": [
             {
-              "label": "Écrire à support@rewayahacademy.com",
+              "label": "support@rewayahacademy.com",
               "href": "mailto:support@rewayahacademy.com"
             }
           ]
         },
         {
-          "id": "recrutement",
-          "title": "Candidatures",
+          "id": "facturation",
+          "title": "Une facture ou un paiement",
           "paragraphs": [
-            "Pour le recrutement : recrutement@rewayahacademy.com."
+            "Une facture à recevoir, un paiement à comprendre."
           ],
           "links": [
             {
-              "label": "Écrire à recrutement@rewayahacademy.com",
-              "href": "mailto:recrutement@rewayahacademy.com"
+              "label": "invoices@rewayahacademy.com",
+              "href": "mailto:invoices@rewayahacademy.com"
             }
           ]
         },
         {
-          "id": "facturation",
-          "title": "Facturation",
+          "id": "general",
+          "title": "Toute autre question",
           "paragraphs": [
-            "Pour les factures et questions de facturation : invoices@rewayahacademy.com."
+            "Mosquées, associations, presse, partenaires."
           ],
           "links": [
             {
-              "label": "Écrire à invoices@rewayahacademy.com",
-              "href": "mailto:invoices@rewayahacademy.com"
+              "label": "contact@rewayahacademy.com",
+              "href": "mailto:contact@rewayahacademy.com"
+            }
+          ]
+        },
+        {
+          "id": "recrutement",
+          "title": "Enseigner avec nous",
+          "paragraphs": [
+            "Une question sur le recrutement. Les candidatures se déposent dans l’application."
+          ],
+          "links": [
+            {
+              "label": "recrutement@rewayahacademy.com",
+              "href": "mailto:recrutement@rewayahacademy.com"
             }
           ]
         },
@@ -2091,7 +2173,8 @@
           "id": "images",
           "title": "Les images du site",
           "paragraphs": [
-            "Les images de ce site sont des illustrations, sauf les photos des fondateurs."
+            "Les images de ce site sont des illustrations, sauf les photos des fondateurs.",
+            "Les écrans de l’application sont de vraies captures ; les prénoms, les classes et les horaires qu’on y lit servent à la démonstration."
           ]
         },
         {
@@ -2122,7 +2205,7 @@
             "Rewayah Academy propose des cours de Coran en visio. Chaque élève est placé dans une Classe : un petit nombre d'élèves, un horaire récurrent et un enseignant attitré.",
             "Il y a deux formules : la formule enfant, de 6 à 17 ans, et la formule adulte, à partir de 18 ans. Aucun mineur n'est placé dans une Classe d'adultes.",
             "Un cours individuel se donne à un seul élève, sur demande. Sa durée, son rythme et son prix sont écrits avant que vous payiez.",
-            "Une Classe ouvre quand assez d'élèves sont inscrits. Avant, vous êtes en liste d'attente et rien n'est facturé."
+            "Une Classe ouvre quand assez d'élèves sont inscrits. Vous payez le premier mois avec votre demande de créneau : il est gardé pour l'élève et ne commence qu'au premier cours."
           ]
         },
         {
@@ -2144,7 +2227,7 @@
           "title": "Les séances",
           "paragraphs": [
             "Les séances ont lieu à heure fixe, avec le même enseignant. Être présent et à l'heure fait partie de l'engagement.",
-            "Une séance écourtée reste due si l'élève a été présent assez longtemps. Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
+            "Une séance écourtée compte comme une séance entière si l'élève a été présent assez longtemps : elle n'est pas remboursée. Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
             "Un contrôleur qualité peut assister aux séances sans être vu. Les cours ne sont pas enregistrés aujourd'hui ; si cela change, nous vous le dirons avant.",
             "Le parent peut observer en silence la séance de son enfant, lorsque la classe est ouverte à l'observation : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Une visite quittée avant la fin compte. L'enfant et l'enseignant sont prévenus ; les autres élèves ne voient rien."
           ]
@@ -2153,10 +2236,10 @@
           "id": "s4",
           "title": "Prix et paiement",
           "paragraphs": [
-            "Les prix figurent sur la page Tarifs et dans l'application, au moment de choisir une formule. Ils sont en dollars américains et hors taxes.",
-            "Chaque mois est un achat à part : vous le payez vous-même dans l'application. Les remises sont calculées par le système sur la facture du foyer.",
+            "Les prix figurent sur la page Tarifs du site. Ils sont en dollars américains. Aujourd'hui, aucune taxe n'est ajoutée : le prix affiché est le prix que vous payez. Si une taxe devait s'ajouter dans votre pays, elle serait affichée avant que vous payiez.",
+            "Chaque mois est un achat à part. Rien n'est prélevé automatiquement : vous faites chaque paiement vous-même. Les remises sont calculées par le système sur la facture du foyer.",
             "Le paiement passe par un prestataire de paiement.",
-            "Il n'y a pas d'essai gratuit. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
+            "Il n'y a pas d'essai gratuit. Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent votre premier paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
             "Pour arrêter, être remboursé ou payer en retard, voir le texte Annulation et remboursement."
           ],
           "links": [
@@ -2195,7 +2278,7 @@
           "title": "Droit applicable",
           "paragraphs": [
             "Droit d'Angleterre et du pays de Galles, tribunaux d'Angleterre et du pays de Galles. Si vous êtes un consommateur, vous gardez la protection des règles impératives de votre pays de résidence.",
-            "Droit de rétractation : vous pouvez annuler dans les 14 jours qui suivent le paiement, sans donner de raison. Vous êtes alors remboursé de ce que vous avez payé, moins les séances déjà suivies (voir le texte Annulation et remboursement)."
+            "Droit de rétractation : vous pouvez annuler dans les 14 jours qui suivent votre premier paiement, sans donner de raison. Vous êtes alors remboursé de ce que vous avez payé, moins les séances déjà suivies (voir le texte Annulation et remboursement)."
           ]
         }
       ],
@@ -2216,8 +2299,8 @@
           "id": "s1",
           "title": "Délai de rétractation",
           "paragraphs": [
-            "Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
-            "Il n'y a pas d'essai gratuit. Le délai de rétractation court à compter du paiement ; sa durée est celle de la politique tarifaire en vigueur (page Tarifs).",
+            "Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les 14 jours qui suivent votre premier paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.",
+            "Il n'y a pas d'essai gratuit. Le délai de rétractation commence le lendemain de votre premier paiement ; sa durée est celle de la politique tarifaire en vigueur (page Tarifs).",
             "Après ce délai, le mois commencé est dû."
           ]
         },
@@ -2234,9 +2317,9 @@
           "id": "s3",
           "title": "Absences et séances annulées",
           "paragraphs": [
-            "Une place manquée n'est pas remboursée : elle est réservée pour l'élève dans une Classe fixe.",
-            "Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
-            "Si la Classe n'ouvre pas faute d'inscrits, rien n'est facturé."
+            "Une place manquée n'est pas remboursée : elle est réservée pour l'élève dans une Classe fixe.",
+            "Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date ; passé le délai de rétractation, elle n'est pas remboursée. Si la famille arrête d'elle-même avant cette date, la séance n'est ni reportée ni remboursée.",
+            "Si la Classe n'ouvre pas, ou si vous retirez votre demande avant le premier cours, le premier mois vous est rendu en entier."
           ]
         },
         {
@@ -2263,7 +2346,7 @@
           "paragraphs": [
             "Si vous contestez un paiement auprès de votre banque, le prestataire de paiement reprend l'argent à l'académie dès le début de l'examen. L'accès des élèves concernés est alors suspendu pendant l'examen.",
             "Si la banque donne raison à l'académie, l'accès revient.",
-            "Si la banque vous donne raison, le paiement est traité comme un remboursement total. Les frais que le prestataire de paiement facture à l'académie pour la contestation sont ajoutés au solde de votre foyer.",
+            "Si la banque vous donne raison, le paiement est traité comme un remboursement total. Les frais que le prestataire de paiement facture à l'académie pour la contestation sont ajoutés à ce que votre foyer doit payer.",
             "Avant de contester, écrivez-nous : une demande de remboursement auprès de l'académie ne coûte rien."
           ]
         },
@@ -2271,7 +2354,7 @@
           "id": "s6",
           "title": "Faire une demande",
           "paragraphs": [
-            "Pour arrêter ou demander un remboursement, écrivez-nous en donnant le nom du compte et la raison.",
+            "Pour arrêter ou demander un remboursement, écrivez-nous en donnant le nom du compte et, si vous le souhaitez, la raison.",
             "Pour toute question, écrivez à support@rewayahacademy.com.",
             "Le remboursement se fait sur le moyen de paiement utilisé, dans les 14 jours qui suivent votre demande."
           ],
