@@ -523,6 +523,9 @@ class _OuvertureMadina15 extends StatelessWidget {
                     : t.tc.coran.mushaf.coteGauche,
                 child: PageMadina15(
                   vue: page,
+                  enFace: page == planche.droite
+                      ? planche.gauche
+                      : planche.droite,
                   largeur: largeurPage,
                   hauteur: hauteur,
                   papier: papier,

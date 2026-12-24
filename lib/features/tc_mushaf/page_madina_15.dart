@@ -268,6 +268,25 @@ abstract final class MesuresMadina15 {
   }
 }
 
+/// La largeur logique d'une page : celle de sa ligne la plus large. Les lignes
+/// plus courtes sont justifiees jusqu'a elle, la plus large n'a que l'ecart
+/// minimal entre ses mots.
+double _largeurDeReference(List<LigneMesureeMadina15> mesures) {
+  double plusLarge(Iterable<LigneMesureeMadina15> lignes) => lignes.fold(
+    0,
+    (double a, LigneMesureeMadina15 m) => math.max(a, m.largeurNaturelle),
+  );
+  final double pleines = plusLarge(
+    mesures.where(
+      (LigneMesureeMadina15 m) => !m.ligne.centree && !m.ligne.termineLaSourate,
+    ),
+  );
+  // 2 de plus au corps de base (0,1 %) : la marge qui garde la ligne la plus
+  // large de deborder d'un demi-pixel quand le moteur de texte arrondit
+  // autrement que la mesure.
+  return (pleines > 0 ? pleines : plusLarge(mesures)) + 2;
+}
+
 /// La hauteur de l'en-tete de page, en fraction du corps.
 const double _hauteurEntete = 0.8;
 
@@ -344,8 +363,13 @@ class PageMadina15 extends StatefulWidget {
     this.bornesEnMarge = false,
     this.onVerset,
     this.signet = false,
+    this.enFace,
     super.key,
   });
+
+  /// La page d'en face, quand deux pages s'ouvrent cote a cote : les deux cadres
+  /// ont la meme largeur et le texte le meme corps, comme dans un livre ouvert.
+  final PageMushafVM? enFace;
 
   /// Un ruban en haut de la page : la personne y a pose un signet.
   final bool signet;
@@ -442,30 +466,15 @@ class _EtatPageMadina15 extends State<PageMadina15> {
     final PageMushafVM vue = widget.vue;
     final List<LigneMesureeMadina15> mesures = _lignesMesurees();
 
-    // La largeur logique de la page : celle de la ligne la plus large. Les
-    // lignes plus courtes sont justifiees jusqu'a elle, la plus large n'a que
-    // l'ecart minimal entre ses mots.
-    final double largeurLogique = mesures
-        .where(
-          (LigneMesureeMadina15 m) =>
-              !m.ligne.centree && !m.ligne.termineLaSourate,
-        )
-        .fold<double>(
-          0,
-          (double a, LigneMesureeMadina15 m) => math.max(a, m.largeurNaturelle),
-        );
-    // 2 de plus au corps de base (0,1 %) : la marge qui garde la ligne la plus
-    // large de deborder d'un demi-pixel quand le moteur de texte arrondit
-    // autrement que la mesure.
-    final double reference =
-        (largeurLogique > 0
-            ? largeurLogique
-            : mesures.fold<double>(
-                0,
-                (double a, LigneMesureeMadina15 m) =>
-                    math.max(a, m.largeurNaturelle),
-              )) +
-        2;
+    final double reference = _largeurDeReference(mesures);
+    // Deux pages cote a cote : le cadre de la plus large et le meme corps pour
+    // les deux. Le texte garde sa propre largeur, au milieu de son cadre :
+    // etire jusqu'a celle d'en face, une quarantaine de lignes du Coran
+    // auraient leurs mots trop ecartes.
+    final PageMushafVM? enFace = widget.enFace;
+    final double referenceCadre = enFace == null
+        ? reference
+        : math.max(reference, _largeurDeReference(MesuresMadina15.de(enFace)));
 
     // Le cadre vit dans la marge : sa bande du haut et du bas fait 2 % de la
     // hauteur de la page chacune.
@@ -489,7 +498,8 @@ class _EtatPageMadina15 extends State<PageMadina15> {
     // texte demande la hauteur de ses lignes (huit seulement pour les pages 1
     // et 2) ; le cadre, lui, est toujours celui de quinze lignes.
     final int lignes = vue.nombreLignes;
-    final double largeurLogiquePage = reference + 2 * _tailleBase * _margeTexte;
+    final double largeurLogiquePage =
+        referenceCadre + 2 * _tailleBase * _margeTexte;
     // Reservee sur toute page du lecteur large, avec ou sans borne : deux pages
     // en vis-a-vis gardent le meme corps.
     final double margeBorne = widget.bornesEnMarge

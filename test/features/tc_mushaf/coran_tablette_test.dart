@@ -16,6 +16,7 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
 import 'package:rewayah_academy/core/widgets/bouton_icone.dart';
+import 'package:rewayah_academy/features/tc_mushaf/cadre_ornement.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
 
@@ -33,6 +34,7 @@ Future<void> _ouvrir(
   WidgetTester tester,
   Size taille, {
   ModeRenduCoran? mode,
+  int page = 293,
 }) async {
   final SessionState session = sessionActive(AppRole.student);
   await monterRouteur(
@@ -43,8 +45,8 @@ Future<void> _ouvrir(
     planFil: planFilPour(session),
     surcharges: <Override>[
       ...mode == null
-          ? surchargesMadina15(page: 293)
-          : surchargesMadina15(page: 293, mode: mode),
+          ? surchargesMadina15(page: page)
+          : surchargesMadina15(page: page, mode: mode),
       portNavigationCoranProvider.overrideWithValue(FauxNavigationCoran()),
     ],
   );
@@ -81,6 +83,49 @@ void main() {
       expect(_pages(tester), deux ? <int>[293, 294] : <int>[293]);
       expect(tester.takeException(), isNull);
     });
+  }
+
+  // Les lignes du mushaf n'ont pas la meme longueur naturelle d'une page a
+  // l'autre : 93 et 94 different de 37 %, et l'ouverture montrait deux cadres
+  // inegaux. Le texte, lui, ne s'etire pas : il garde sa largeur, au milieu.
+  for (final Size taille in const <Size>[
+    tabletteCouchee,
+    ordinateur,
+    grandOrdinateur,
+  ]) {
+    for (final int page in const <int>[1, 93, 293, 603]) {
+      testWidgets('$taille, pages $page et ${page + 1} : deux cadres egaux, le '
+          'texte au milieu du sien', (WidgetTester tester) async {
+        await _ouvrir(tester, taille, page: page);
+        expect(_pages(tester), <int>[page, page + 1]);
+        final List<Rect> cadres = <Rect>[
+          for (final Element e in find.byType(CadreMushaf).evaluate())
+            tester.getRect(find.byWidget(e.widget)),
+        ];
+        expect(cadres, hasLength(2));
+        expect(
+          cadres.first.width,
+          moreOrLessEquals(cadres.last.width, epsilon: 0.01),
+        );
+        expect(
+          cadres.first.height,
+          moreOrLessEquals(cadres.last.height, epsilon: 0.01),
+        );
+        for (final Element ligne
+            in find.byKey(cleLigneMadina15(4)).evaluate()) {
+          final Rect texte = tester.getRect(find.byWidget(ligne.widget));
+          final Rect cadre = cadres.singleWhere(
+            (Rect c) => c.contains(texte.center),
+          );
+          expect(
+            texte.center.dx,
+            moreOrLessEquals(cadre.center.dx, epsilon: 0.01),
+          );
+          expect(texte.width, lessThan(cadre.width));
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
 
   for (final (Size taille, bool enMots) in const <(Size, bool)>[
