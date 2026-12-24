@@ -40,7 +40,7 @@ const DIX_SEPT = [1, 114, 113, 112, 111, 110, 109, 108, 107, 106, 105, 104, 103,
 export const donnees = ({ pages: avecPages = true } = {}) => {
   const V = mushaf(), noms = sourates(), verset = (s, v) => { const t = V[`${s}:${v}`]; if (!t) throw new Error(`verset ${s}:${v} introuvable`); return t; }, basmala = verset(1, 1);
   const voix = lis(join(racine, "lecons/lecteur-mesures.json")) ?? { paroles: null, coran: {} };
-  const imprimes = lis(join(depot, "web/livres", readdirSync(join(depot, "web/livres")).find((x) => x.startsWith("madina15-sommaire")))).sourates; const coran = noms.filter(([n]) => n === 1 || n >= 78).map(([n, nom, , , nb]) => ({ s: n, nom, titre: imprimes[n - 1], basmala: n === 1 ? "" : basmala, v: Array.from({ length: nb }, (_, i) => verset(n, i + 1)), ...(voix.coran[n]?.p ? { pauses: voix.coran[n].p } : {}) }));
+  const imprimes = lis(join(depot, "web/livres", readdirSync(join(depot, "web/livres")).find((x) => x.startsWith("madina15-sommaire")))).sourates; const coran = noms.filter(([n]) => n === 1 || n >= 78).map(([n, nom, latin, , nb]) => ({ s: n, nom, latin, titre: imprimes[n - 1], basmala: n === 1 ? "" : basmala, v: Array.from({ length: nb }, (_, i) => verset(n, i + 1)), ...(voix.coran[n]?.p ? { pauses: voix.coran[n].p } : {}) }));
   if (coran.length !== 38 || coran.reduce((a, s) => a + s.v.length, 0) !== 571) throw new Error("le Coran aux grands mots n'est pas entier");
   const fatiha = coran[0].v, mot = verset(14, 27).split(" ")[0]; if ([...fatiha.join("")].includes("ث")) throw new Error("la Fatiha contient ث ?");
   // Chaque parole de la prière et des ablutions doit se trouver, au signe près, dans le document validé.

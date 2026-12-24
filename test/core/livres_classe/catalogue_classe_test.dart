@@ -8,6 +8,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/livres/catalogue_tanzil.g.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart';
 import 'package:rewayah_academy/core/livres_classe/feuille_enseignant.dart';
@@ -200,6 +201,42 @@ void main() {
             ...mushaf[s]!,
           ], reason: 'sourate $s');
         }
+      });
+
+      // Une seule ecriture (pilote, 24/12/2026) : la page, l'en-tete du lecteur
+      // et « Aller a » lisent les noms dans la meme table.
+      test('la page d ouverture ecrit les sourates comme le Coran de '
+          'l application, ${age.name}', () {
+        final Map<String, Object?> table = jsonDecode(
+          File(_chemin(livreTanzil.sommaire)).readAsStringSync(),
+        ) as Map<String, Object?>;
+        final Map<int, String> noms = <int, String>{
+          for (final Object? s in table['sourates']! as List<Object?>)
+            (s! as List<Object?>)[0]! as int:
+                (s as List<Object?>)[2]! as String,
+        };
+        final LivreLu lu = _lire('coran-${age.name}');
+        final String dit = <String>[
+          for (final OrdreDessin o in lu.pages('').first.ordres)
+            if (o is OrdreTexte) o.texte,
+        ].join('\n');
+        final Set<String> ecrits = <String>{
+          for (final RegExpMatch m in RegExp(
+            r"(?:\bA[a-z]{1,2}-[A-Z][A-Za-z']*|\bAbasa\b|\bQuraish\b)",
+          ).allMatches(dit))
+            m[0]!,
+        };
+        // Al-Faatiha, les six premieres parts sourate par sourate, puis la ou
+        // commencent et finissent les deux dernieres.
+        expect(ecrits, <String>{
+          for (final int s in <int>[
+            1,
+            for (int n = 78; n <= 94; n++) n,
+            100,
+            114,
+          ])
+            noms[s]!,
+        });
       });
 
       test('les versets se suivent sans trou, ${age.name}', () {
