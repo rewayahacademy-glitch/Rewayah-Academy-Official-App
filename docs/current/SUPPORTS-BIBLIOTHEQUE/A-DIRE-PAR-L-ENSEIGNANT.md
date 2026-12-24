@@ -2,86 +2,173 @@
 
 Les pages ne portent que ce qu'on lit. Ce qui suit se dit, ou se montre ; cela ne s'écrit jamais sur la page. Une ligne se nomme « leçon 3, ligne 5 » : elle est la même pour tous les âges.
 
-**À relire par un enseignant** : ces remarques viennent des relectures du 23/12/2026, pas encore d'une personne qui enseigne.
+**À relire par un enseignant** : ces remarques viennent des relectures du 23/12/2026 et, pour les trois premières parties d'« Apprendre à lire », du nouveau plan du 24/12/2026 ; pas encore d'une personne qui enseigne.
 
 **Cette page est la source de l'application** (pilote, 23/12/2026, 22 h 19) : `outils/supports-classe/a-dire.py` en fait la feuille « À dire », que l'enseignant et la direction sont seuls à voir. Un titre en gras dit où la remarque se lit : une leçon,
 une révision, une règle, une sourate, ou « Dans tout le livre ». Après un changement ici, relancer le programme.
 
-## Les lettres
+## Les lettres et les voyelles brèves
 
-**Leçon 1.**
+**Dans tout le livre.**
+- On lit la ligne, l'élève la répète, puis il la lit seul.
+- On épelle seulement ce qui est nouveau. Ce que l'élève sait déjà se lit directement.
+- Une faute : on coupe le mot en syllabes, puis on le relit entier. Une faute à la fois.
+- La dernière voyelle d'un mot se lit toujours, même au bout d'une phrase. L'arrêt s'apprend à la leçon 38.
+
+**Leçon 1 : les lettres par leur nom.**
+- Une ou deux lignes par séance suffisent. L'élève dit le nom de la lettre, pas un son.
 - L'alif seul n'a pas de son : on dit son nom.
+- Ligne 8 : la hamza se pose sur l'alif, dessous, ou reste seule. C'est toujours la hamza.
 
-**Leçon 8.**
-- Le ḍâd n'est pas un « d » épais : il a son propre point de sortie.
+**Leçon 2 : la fatha.**
+- « a » se dit bref. Tenu trop longtemps, il devient une autre voyelle, apprise à la leçon 12.
+- ض n'est pas un « d » épais : il a son propre point de sortie (ligne 6).
 
-**Révision 7.**
-- Une ligne n'est pas toujours un seul point de sortie. Qâf et kâf sont voisins, pas ensemble.
+**Leçon 3 : la lettre dans le mot.**
+- La lettre garde son nom et ses points. Seul son bout disparaît, pour s'attacher.
+- ة se dit « t » jusqu'à la leçon 38, qui apprend à s'arrêter (ligne 18).
 
-## Les voyelles
+**Leçon 4 : les lettres qui se ressemblent.**
+- À l'œil, on compte les points et on dit où ils sont. À l'oreille, l'élève répète la ligne sans la regarder.
+- Une ligne n'est pas toujours un seul point de sortie. ق et ك sont voisins, pas ensemble (ligne 11).
 
-- Dans le Mushaf, le ي en fin de mot s'écrit sans points ; dans nos syllabes, il en a deux. C'est la même lettre (leçon 9, ligne 2 ; leçon 12, ligne 9).
-- « Iyyâka » a un y doublé. « Î-yâ-ka » change la parole.
-- « Sabab-nâ », de la sourate 80, se dit avec un ṣâd. Avec un sîn, c'est « nous avons insulté ».
+**Leçon 6 et révision 1 : de petites phrases.**
+- Ce ne sont pas des versets : le fond blanc et l'autre écriture le disent. On peut demander ce que la phrase raconte.
 
-## Lire dans le Coran
+**Leçon 8 : des mots avec la kasra.**
+- Dans le Mushaf, le ي en fin de mot s'écrit sans points (lignes 2, 8, 9 et 10). Ailleurs, il en a deux. C'est la même lettre.
 
-**Dans tout le livre.** On lit un verset d'un trait, et on s'arrête à sa fin. Si l'élève reprend son souffle au bout d'une rangée, il repart quelques mots plus haut. Le râ, épais ou fin, est partout : on l'imite, on ne l'exige pas. Dans le Mushaf, le ي en fin de mot s'écrit sans points ; dans nos syllabes et dans l'écriture de tous les jours, il en a deux. C'est la même lettre.
+**Leçon 11 et révision 1 : une voyelle change le mot.**
+- « Kataba », il a écrit ; « koutiba », il a été écrit (révision 1, ligne 1). Rien d'autre ne bouge.
 
-**Leçon 1 et révision 1 : l'article « al ».**
-- On lit chaque mot seul, sans lier. Le ٱ se dit alors « a ».
-- Le lam qui ne se lit pas n'a aucun signe. C'est la lettre doublée, juste après, qui le dit.
-- ٱللَّطِيفُ s'écrit avec deux lams. ٱلَّيۡلِ et ٱلَّذِي, avec un seul (révision 1, lignes 5 et 12).
+## De l'allongement à la chadda
 
-**Leçon 2 et révision 1 : le ٱ dans la suite.**
-- Il ne se lit pas, et une voyelle longue juste avant lui devient courte : « dhoul-'arch » (ligne 13), « idhat-tasaqa » (révision 1, ligne 6).
-- Ligne 3, un verbe : seul, il commence par « i », « isbir » ; dans la suite, « fasbir ». Pareil pour « ihdinâ » (révision 2, ligne 15), puis « iqra' » dans Al-'Alaq. L'élève n'a appris que « a » : l'enseignant dit toujours ces mots le premier. « Ahdinâ » voudrait dire « offre-nous », et changerait le sens d'Al-Fatiha.
-- L'arrêt s'apprend à la leçon 5. D'ici là, l'élève imite la fin des versets.
+**Dans tout le livre.**
+- Une longue dure deux temps, une brève un seul. On ne coupe pas la voix au milieu.
+- La dernière voyelle d'un mot se lit toujours, même au bout d'une phrase. L'arrêt s'apprend à la leçon 38.
+- Un petit texte se lit d'abord mot à mot, puis chaque phrase d'un trait. Ce n'est pas du Coran : on peut demander ce qu'il raconte.
+- Dans le Mushaf, le ي en fin de mot s'écrit sans points ; dans l'écriture de tous les jours, il en a deux. C'est la même lettre.
 
-**Leçon 3 : les petites lettres.**
-- Elles se lisent comme les grandes, deux temps. Le petit waw et le petit ya, seulement quand on continue.
-- ىٰ se lit « â », au milieu d'un mot aussi (ligne 12).
+**Leçon 12 et leçon 14 : l'alif.**
+- ءَا se lit « â » (leçon 12, ligne 3). Tous les jours, on l'écrit آ (leçon 14, ligne 1).
+- ى, sans points, se lit « â » aussi : « ramâ », « 'alâ » (leçon 14, lignes 3 et 4).
 
-**Leçon 4 et révision 2 : les signes.**
-- ٓ : on tient plus longtemps ; la même longueur devant chaque hamza.
-- أُوْلَٰٓئِكَ : le premier « ou » est court, son waw ne se lit pas. كُلُواْ : l'alif à la fin ne se lit pas.
-- Ligne 6 : la hamza se pose sur un waw, sur un ya ou sur un trait ; elle se dit toujours pareil.
-- Révision 2 : لَهُۥ est long (ligne 11), لَهُ est court devant un ٱ (ligne 10). Ligne 14 : « anal-ghafoûr ».
+**Leçon 15 : le petit alif.**
+- Il se lit comme le grand, deux temps. ىٰ se lit « â », au milieu d'un mot aussi (ligne 10).
 
-**Leçons 5 et 6, révision 3 : s'arrêter.**
-- Dans les colonnes, on dit le mot entier, puis sa fin.
-- ة se dit « t » quand on continue, « h » quand on s'arrête : « al-'âqibatou », ligne 8 de la leçon 6.
-- « An » devient « â ». Mais ةࣰ devient « h » : c'est la seule exception (révision 3, lignes 1 et 2).
-- Les deux petits traits en escalier (ࣰ ࣱ ࣲ) se lisent à l'arrêt comme les autres.
+**Leçons 19 et 23 : le petit ya, le petit waw.**
+- Ils se lisent comme les grands, deux temps, mais seulement quand on continue.
+
+**Révision 2 : brève ou longue.**
+- « Lima », pourquoi ; « limâ », pour ce qui (ligne 4). « Yadaka », ta main ; « yadâka », tes deux mains (ligne 6).
+
+**Leçon 24 : le soukoun.**
+- On ne dit jamais la lettre seule : on la dit avec celle d'avant.
+- أَوۡ se dit « aw », أَيۡ se dit « ay » : ni « ô », ni « é » (lignes 7 et 8).
+
+**Leçon 26 : l'alif de liaison.**
+- On lit d'abord le mot seul : le ٱ se dit alors « a ». Dans la suite, il ne se lit pas : « wal-qamara ».
+- Lignes 5 et 9, des verbes : seuls, ils commencent par « i », « isbir », « idhhab », « iqra' ». L'élève n'a appris que « a » : l'enseignant dit toujours ces mots le premier.
+
+**Leçon 27 : des mots longs.**
+- Ligne 10, « fa-asqaynâkoumoûhou » : un seul mot. On le monte syllabe par syllabe, puis on le relit d'un trait.
+
+**Leçon 28 : le soukoun de tous les jours.**
+- Dans le Mushaf, le soukoun est une petite tête ; tous les jours, un petit rond. C'est le même signe.
+
+**Leçon 29 : « an ».**
+- L'alif écrit après les deux fathas ne se lit pas quand on continue : « an », pas « ân ».
+- ة et ى prennent les deux fathas sans alif : « qaryatan », « houdan » (lignes 10 et 11).
+
+**Leçon 32 : la chadda.**
+- « Inna », « thoumma » (lignes 2 et 3) : le noun et le mim doublés durent un peu, par le nez. On le fait imiter ; la règle vient à la leçon 41.
+- ٱلَّذِي, ٱلَّتِي et ٱلَّيۡلِ s'écrivent avec un seul lam, doublé (lignes 9 et 10).
+
+**Leçon 33 : le lam qu'on n'entend pas.**
+- Ce lam n'a aucun signe. C'est la lettre doublée, juste après, qui le dit.
+
+**Révision 6 : des versets entiers.**
+- Ligne 3, « sabbihi-sma » : le ٱ ne se lit pas.
+- Lignes 3 et 10 : le Coran s'adresse au Prophète ﷺ.
+
+## Les règles de récitation et l'écriture du Mushaf
+
+**Dans tout le livre.**
+- On récite la ligne, l'élève l'imite. On n'interroge pas sur le nom des règles.
+- On lit un verset d'un trait, et on s'arrête à sa fin. Si l'élève reprend son souffle au bout d'une rangée, il repart quelques mots plus haut.
+- Une voyelle longue juste avant un ٱ devient courte : « ila-s-samâ' », « ja'alna-llayla » (révision 7, ligne 2 ; révision 8, ligne 5).
+- Dans le Mushaf, le ي en fin de mot s'écrit sans points ; dans nos syllabes et dans l'écriture de tous les jours, il en a deux. C'est la même lettre.
+
+**Leçon 37 : l'allongement de deux temps.**
+- Les petites lettres durent autant que les grandes (ligne 3).
+- Lignes 4 à 6, « c'est Lui » : Allah, nommé juste avant dans la sourate.
+
+**Leçon 38 : les allongements longs, et l'arrêt.**
+- ٓ : on tient plus longtemps, quatre temps devant une hamza, la même longueur à chaque hamza. Devant une lettre doublée, six temps (ligne 5).
+- Lignes 6 à 9 : on dit le mot entier, puis sa fin.
+- ة se dit « t » quand on continue, « h » quand on s'arrête. « An » devient « â ». Mais ةࣰ devient « h » : c'est la seule exception.
 - Une longue juste avant l'arrêt (« 'âlamîn ») tient deux, quatre ou six temps : en choisir une, et la garder.
-- Deux consonnes à la fin, « fajr », « yasr » : on dit les deux, sans voyelle entre elles.
-- ق ط ب ج د rebondissent plus fort à l'arrêt.
-- Révision 3, ligne 15 : « wadhkouri-sma », deux ٱ de suite.
+- Deux consonnes à la fin, « fajr », « qadr » : on dit les deux, sans voyelle entre elles.
+- Lignes 10 et 11 : le signe de la fin d'un verset ne se lit pas. Il porte son numéro.
 
-**Leçons 7 et 8, révision 4 : le lam du nom d'Allah.**
-- Il est épais après « a » et après « ou », fin après « i ». C'est la voyelle d'avant qui compte, pas celle du Nom : « soubhâna-llâhi », épais (leçon 7, ligne 10) ; « yajzi-llâhou », fin (révision 4, ligne 3). Après « ou » : « fattaqou-llâha » (leçon 7, ligne 9), dont le « ou » devient court.
-- Seul ce lam est épais. Celui de ٱللَّطِيفُ ne l'est pas (révision 4, ligne 1).
-- « 'Ala-llâhi » (leçon 7, ligne 7) : le « â » devient court, le lam reste épais.
+**Leçon 39 : clair, ou fondu.**
+- Les deux traits du tanwin sont l'un sur l'autre : clair. En escalier : il change (ligne 2).
+- Fondu devant ل ou ر, la chadda le dit, et rien ne passe par le nez (ligne 6). Fondu devant و ou ي, au mot suivant, sans chadda : le son passe par le nez, deux temps (lignes 7 et 8).
+
+**Leçon 40 : changé, ou caché.**
+- Un petit mim : on dit « m », par le nez, deux temps (lignes 2 et 4).
+- Caché : on ne dit pas « n ». Le son passe par le nez, deux temps, puis la lettre d'après (lignes 5 à 8).
+
+**Leçon 41 : le mim, et la nasalisation.**
+- Ligne 3 : le mim reste clair, on ne le tient pas.
+- Ligne 5, « wa-lahoum-mâ » : deux mims se suivent. On n'en dit qu'un, par le nez, deux temps.
+
+**Révision 7 : des versets entiers.**
+- Lignes 1 à 4, à lire à la suite : une seule question, en quatre versets.
+- Ligne 5, « rabbi-chrah » : le ٱ ne se lit pas.
+
+**Leçon 42 : deux lettres pareilles, ou proches.**
+- Lignes 4 et 5 : le dal ne se dit pas, il se fond dans le ta ; la chadda le montre. Il ne rebondit donc pas.
+
+**Leçon 43 et révision 8 : la qalqala, le ra, le lam du nom d'Allah.**
+- ق ط ب ج د rebondissent, et plus fort à l'arrêt.
+- Le ra, épais ou fin : on l'imite, on ne l'exige pas.
+- Le lam du Nom est épais après « a » et après « ou », fin après « i ». C'est la voyelle d'avant qui compte, pas celle du Nom. Seul ce lam est épais.
 - Si l'élève s'arrête et repart sur le Nom, il le dit épais.
-- Révision 4, ligne 15 : faire lire ٱلرَّجِيمِ seul, avant le verset. Un seul point le sépare de ٱلرَّحِيمِ (leçon 7, ligne 4), et le sens serait contraire.
+- Leçon 43, ligne 11 : faire lire ٱلرَّحِيمِ seul, avant le verset. Un seul point le sépare de ٱلرَّجِيمِ, et le sens serait contraire.
 
-**Leçon 9 : des phrases.**
-- ٱلصَّلَوٰةَ « as-salâta », ٱلزَّكَوٰةَ « az-zakâta » : le waw ne se lit pas (ligne 4 ; déjà vu en révision 3, ligne 3).
-- Ligne 10, « priez sur lui » : c'est le Prophète ﷺ, nommé juste avant dans le verset.
-- Lignes 13 et 14, à lire ensemble : « les alliés d'Allah », ce sont « ceux qui croient et craignent Allah ».
-- Ligne 7 : l'élève qui reprend son souffle repart à « sa-yaj'alou ».
-
-**Leçon 10 et révision 5 : des passages.**
+**Révisions 8 et 9 : des passages.**
 - La page dit la sourate et ses versets, en haut. On s'arrête à chaque verset.
-- Révision 5, ligne 1, « et ceux qui… » : c'est la suite du passage de la leçon 10. Redire d'abord « les croyants ont réussi ».
 
-**Dans tout le livre : un « la » court.** Dans « la-houwa », « la-hâfizoûn », « la-'alâ », le « la » affirme : il se dit très court. Allongé, « lâ » voudrait dire « pas » (révision 1, ligne 11 ; leçon 6, ligne 11 ; révision 3, ligne 6 ; leçon 9, ligne 6).
+**Leçon 44 : les signes d'arrêt.**
+- Ligne 4 : on s'arrête au petit mim. Sans l'arrêt, « la puissance est toute à Allah » semblerait être leur parole ; c'est celle d'Allah.
+- Ligne 5 : on s'arrête à un seul des deux endroits, jamais aux deux.
 
-**Dans tout le livre : qui parle ?** Quelques versets sont la parole de quelqu'un. On le dit si l'élève le demande.
-- Ibrâhîm : révision 1, ligne 12 ; révision 2, lignes 7 et 9 ; leçon 9, ligne 11 ; révision 5, lignes 5 à 8.
-- Moûssâ : révision 1, ligne 13 ; leçon 4, ligne 12.
-- Noûh : leçon 8, ligne 5. Chou'ayb : leçon 5, ligne 15.
-- Les anges : révision 1, ligne 15, « ils glorifient, nuit et jour ».
+**Leçon 45 : les lettres qu'on dit sans les écrire.**
+- ٱلصَّلَوٰةَ « as-salâta », ٱلزَّكَوٰةَ « az-zakâta », ٱلۡحَيَوٰةِ « al-hayâti » : le waw ne se lit pas (lignes 1 à 3).
+- كَانُواْ : l'alif à la fin ne se lit pas (ligne 8). أَنَا۠ : le dernier « a » est court quand on continue (ligne 9).
+
+**Leçons 46 et 47 : la hamza.**
+- Sur un alif, un waw, un ya, ou seule : elle se dit toujours pareil. Ce qui la porte ne se lit pas.
+- أُوْلَٰٓئِكَ : le premier « ou » est court, son waw ne se lit pas (leçon 46, ligne 8).
+- يَبۡدَؤُاْ « yabda'ou », ٱمۡرُؤٌاْ « imrou'oun » : ni le waw ni l'alif ne se lisent (leçon 47, lignes 7 et 8).
+- ٱقۡرَأۡ et ٱمۡرُؤٌاْ commencent par « i » : l'enseignant les dit le premier (leçon 47, lignes 6 et 8).
+
+**Révision 10 : des versets et des phrases.**
+- Ligne 1, « et ceux qui… » : c'est la suite du passage de la révision 9. Redire d'abord « les croyants ont réussi ».
+- Ligne 6, « rabbana-ghfir lî » : le « â » devient court.
+- Ligne 8 : l'élève qui reprend son souffle repart à « sa-yaj'alou ».
+- Ligne 9, « priez sur lui » : c'est le Prophète ﷺ, nommé juste avant dans le verset.
+
+**Révision 11 : l'écriture de tous les jours.**
+- Ce ne sont pas des versets. À la virgule, une petite pause ; au point, on s'arrête.
+
+**Dans tout le livre : un « la » court.** Dans « la-'alâ », « la-fî », « la-hâfizoûn », le « la » affirme : il se dit très court. Allongé, « lâ » voudrait dire « pas » (leçon 39, ligne 4 ; leçon 41, ligne 2 ; révision 10, ligne 7).
+
+**Dans tout le livre : qui parle ?** Quelques versets sont la parole de quelqu'un, ou s'adressent à quelqu'un. On le dit si l'élève le demande.
+- Ibrâhîm : révision 8, lignes 7 à 10 ; révision 10, ligne 6.
+- Moûssâ : révision 7, ligne 5 ; leçon 42, ligne 7.
+- Au Prophète ﷺ : leçon 38, ligne 13 ; leçon 39, ligne 4 ; leçon 40, lignes 4 à 6 ; leçon 41, ligne 3 ; leçon 44, ligne 4 ; révision 9, lignes 10 à 13.
 
 ## Les sourates courtes
 

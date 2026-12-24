@@ -2,9 +2,10 @@
 
 La source est `docs/current/SUPPORTS-BIBLIOTHEQUE/A-DIRE-PAR-L-ENSEIGNANT.md` : un titre `##` par partie d'un livre, un
 titre en gras par endroit (« Lecon 3 », « Lecon 1 et revision 1 », « Regle 9 », « Sourate 109 », « Dans tout le livre »),
-puis les remarques. Une partie pas encore ouverte n'est pas ecrite dans l'application.
+puis les remarques. Les codes viennent des fichiers du contenu : une remarque sur une lecon qui n'existe pas arrete tout.
+Une partie pas encore ouverte n'est pas ecrite dans l'application (`--fermees`, aucune aujourd'hui).
 
-    python3 -I a-dire.py <document> <copie de l'application> [--fermees voyelles]
+    python3 -I a-dire.py <document> <copie de l'application> [--fermees voyelles,lecture]
 """
 import hashlib
 import json
@@ -13,9 +14,9 @@ import re
 import sys
 
 PARTIES = {
-    "Les lettres": "lettres",
-    "Les voyelles": "voyelles",
-    "Lire dans le Coran": "lecture",
+    "Les lettres et les voyelles brèves": "lettres",
+    "De l'allongement à la chadda": "voyelles",
+    "Les règles de récitation et l'écriture du Mushaf": "lecture",
     "Les sourates courtes": "sourates",
     "Juz 'Amma en grands mots": "coran",
 }
