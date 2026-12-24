@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/candidature/fuseau_appareil.dart';
 import '../../../core/domain/enums.dart';
+import '../../../core/finance/tarifs_publics.dart' show offreDesCoursProvider;
 import '../../../core/i18n/elision.dart';
 import '../../../core/i18n/isolat_bidi.dart';
 import '../../../core/i18n/strings.g.dart';
@@ -1045,8 +1046,14 @@ class _EcranQuestionState extends ConsumerState<_EcranQuestion> {
       feminin: elle,
       adulte: moi,
     );
-    void retenir(FormatCours f) =>
-        _c.modifier(_i, (ApprenantQuestionnaire x) => x.copier(format: f));
+    // Sans l'offre individuelle a l'ecran, rien n'a ete choisi.
+    void retenir(FormatCours f) => _c.modifier(
+      _i,
+      (ApprenantQuestionnaire x) => x.copier(
+        format: f,
+        formatChoisi: ref.read(offreDesCoursProvider).value?.individuel != null,
+      ),
+    );
     if (_voitIndividuel ?? a?.format == FormatCours.individuel) {
       return _ecran(
         phrase: c.ditIndividuel,

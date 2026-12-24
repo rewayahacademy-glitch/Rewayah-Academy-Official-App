@@ -183,6 +183,17 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
               ref.read(formatsFoyerProvider).value?[widget.eleveId]?.format) ==
           FormatCours.individuel;
 
+  /// Vrai quand personne n'a encore choisi entre la classe et le cours
+  /// individuel : la question se pose avant les jours, sans rien retenir
+  /// d'avance (pilote, 24/12/2026).
+  bool _aDemander(BrouillonVitrine b) =>
+      _offre != null &&
+      b.format == null &&
+      ref.read(formatsFoyerProvider).value?[widget.eleveId]?.aChoisi == false;
+
+  /// Ce qui est touche sur cette question, avant « Continuer ».
+  FormatCours? _touche;
+
   /// Les jours a choisir : trois pour une classe, ceux du reglage sinon.
   int _nbJours(BrouillonVitrine b) =>
       _individuel(b) ? _offre!.seancesParSemaine : 3;
@@ -548,7 +559,13 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         ?.where((SuiviAttente s) => s.eleveId == widget.eleveId && !s.close)
         .firstOrNull;
 
-    if (!base.hasValue) {
+    // Les choix du foyer d'abord : sinon la page des jours paraitrait, puis
+    // ferait place a la question.
+    final bool choixALire =
+        ref.read(portFormatCoursProvider) != null &&
+        ref.read(formatsFoyerProvider).isLoading &&
+        !ref.read(formatsFoyerProvider).hasValue;
+    if (!base.hasValue || choixALire) {
       return _pageEtat(
         base.hasError && !base.isLoading
             ? _etatErreur(base.error!, horsLigne, _cleBase)
@@ -633,6 +650,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       child: switch (courante) {
         EtapeVitrine.genre => _pageGenre(ctx),
         EtapeVitrine.format => _pageFormat(ctx),
+        EtapeVitrine.jours when _aDemander(b) => _pageChoix(ctx),
         EtapeVitrine.jours => _pageJours(ctx),
         EtapeVitrine.heure => _pageHeure(ctx),
         EtapeVitrine.recherche => _pageRecherche(ctx),
@@ -749,6 +767,59 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
   /// Le prix que la direction a accorde a l'eleve, s'il en a un.
   PrixAccorde? get _accorde =>
       ref.read(formatsFoyerProvider).value?[widget.eleveId]?.accorde;
+
+  /// Pas encore choisi : les deux cours, la classe en premier, aucun retenu.
+  Widget _pageChoix(_Contexte c) {
+    final x = t.choixCours;
+    void toucher(FormatCours f) => setState(() => _touche = f);
+    final Widget classe = CarteEnClasse(
+      sujet: _sujetCours(c),
+      retenue: _touche == FormatCours.classe,
+      onChoisir: () => toucher(FormatCours.classe),
+    );
+    final Widget individuel = CarteSurDemande(
+      sujet: _sujetCours(c),
+      aChoisir: true,
+      retenue: _touche == FormatCours.individuel,
+      onDemander: () => toucher(FormatCours.individuel),
+    );
+    return PageParcours(
+      numero: c.numero,
+      actionFixe: true,
+      total: c.total,
+      question: c.soi
+          ? x.titreMoi
+          : x.titre(dePrenom: isolerSens(deDevant(c.prenom))),
+      libelleAction: t.commun.continuer,
+      onAction: switch (_touche) {
+        null => null,
+        FormatCours.classe => () => _choisirFormat(FormatCours.classe),
+        // Ce qu'il faut savoir avant de demander, puis « Demander ».
+        FormatCours.individuel => () => _aller(EtapeVitrine.format),
+      },
+      pourquoiInactif: x.aChoisir,
+      onRetour: _retour,
+      onQuitter: _quitter,
+      enfant: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints place) =>
+            place.maxWidth < 560 * MediaQuery.textScalerOf(context).scale(1)
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[classe, Ecart.vMd, individuel],
+              )
+            : IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Expanded(child: classe),
+                    Ecart.hMd,
+                    Expanded(child: individuel),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
 
   /// « Changer » : la classe, ou le cours individuel sur demande.
   Widget _pageFormat(_Contexte c) {

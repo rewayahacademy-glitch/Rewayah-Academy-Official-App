@@ -6,10 +6,13 @@ import '../../core/gestion_eleves/port_arrivees.dart';
 import '../../core/gestion_eleves/port_conseils.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
+import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/textes_par_code.g.dart';
+import '../../core/offres/format_cours.dart' show ChoixCours;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/widgets/status_pill.dart';
+import '../admin_eleves/libelles_eleves.dart' show phraseChoixCours;
 
 /// Le mot d'une file.
 String libelleVue(VueArrivees v) {
@@ -62,6 +65,23 @@ String ligneApprenantArrivee(ApprenantArrivee a) => a.detail.titulaire
 /// Les apprenants d'une demande, sur une ligne.
 String apprenantsEnUneLigne(LigneArrivee l) =>
     l.apprenants.map(ligneApprenantArrivee).join(' · ');
+
+/// Le choix du cours d'une demande : une phrase quand il est le meme pour tous,
+/// sinon une par prenom ; vide quand le serveur ne le dit pas.
+String choixDeLaDemande(LigneArrivee l) {
+  final List<(String, String)> lus = <(String, String)>[
+    for (final ApprenantArrivee a in l.apprenants)
+      if (a.detail.choixCours case final ChoixCours c)
+        (a.detail.prenom, phraseChoixCours(c)),
+  ];
+  if (lus.isEmpty) return '';
+  if (lus.map(((String, String) x) => x.$2).toSet().length == 1) {
+    return lus.first.$2;
+  }
+  return lus
+      .map(((String, String) x) => '${isolerSens(x.$1)} · ${x.$2}')
+      .join('\n');
+}
 
 /// Une date en mots : « mardi 24 novembre ».
 String dateEnMots(DateTime d) => enTeteArabe(

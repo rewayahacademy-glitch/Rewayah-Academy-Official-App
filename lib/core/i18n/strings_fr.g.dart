@@ -5117,6 +5117,11 @@ class Traductions$choixCours$fr {
 
 	// Translations
 
+	/// fr: 'Choisissez l'un des deux pour continuer.'
+	String get aChoisir => 'Choisissez l\'un des deux pour continuer.';
+
+	late final Traductions$choixCours$direction$fr direction = Traductions$choixCours$direction$fr.internal(_root);
+
 	/// fr: 'Les cours {dePrenom}'
 	String titre({required Object dePrenom}) => 'Les cours ${dePrenom}';
 
@@ -32630,6 +32635,24 @@ class Traductions$pause$refus$fr {
 
 	/// fr: 'La demande n'est pas confirmée : il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
 	String get inconnu => 'La demande n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
+}
+
+// Path: choixCours.direction
+class Traductions$choixCours$direction$fr {
+	Traductions$choixCours$direction$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'A choisi : en classe'
+	String get classe => 'A choisi : en classe';
+
+	/// fr: 'A choisi : un cours individuel'
+	String get individuel => 'A choisi : un cours individuel';
+
+	/// fr: 'N'a pas encore choisi : classe ou cours individuel'
+	String get aucun => 'N\'a pas encore choisi : classe ou cours individuel';
 }
 
 // Path: choixCours.suivi

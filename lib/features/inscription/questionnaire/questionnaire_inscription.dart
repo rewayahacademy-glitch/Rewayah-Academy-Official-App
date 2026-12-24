@@ -51,6 +51,7 @@ class ApprenantQuestionnaire {
     this.sourates = const <String>[],
     this.objectif,
     this.format = FormatCours.classe,
+    this.formatChoisi = false,
     this.titulaire = false,
     this.nom = '',
     this.lien,
@@ -91,6 +92,10 @@ class ApprenantQuestionnaire {
 
   /// « En classe », ou un cours individuel sur demande.
   final FormatCours format;
+
+  /// Vrai quand les deux facons de suivre les cours ont ete montrees et que la
+  /// personne a choisi.
+  final bool formatChoisi;
 
   /// Vrai pour le titulaire du compte : ni age, ni prenom redemande apres la
   /// connexion.
@@ -166,6 +171,7 @@ class ApprenantQuestionnaire {
     List<String>? sourates,
     ObjectifOnboarding? objectif,
     FormatCours? format,
+    bool? formatChoisi,
     bool? titulaire,
     String? nom,
     LienTitulaire? lien,
@@ -182,6 +188,7 @@ class ApprenantQuestionnaire {
     sourates: sourates ?? this.sourates,
     objectif: objectif ?? this.objectif,
     format: format ?? this.format,
+    formatChoisi: formatChoisi ?? this.formatChoisi,
     titulaire: titulaire ?? this.titulaire,
     nom: nom ?? this.nom,
     lien: lien ?? this.lien,
@@ -208,7 +215,9 @@ class ApprenantQuestionnaire {
     'niveau': niveau?.valeurSql,
     'objectif': objectifSql,
     'moments': const <String>[],
-    if (format != FormatCours.classe) 'format': format.name,
+    // « En classe » se dit aussi : un vide veut dire que la question n'a pas
+    // ete posee.
+    if (formatChoisi || format != FormatCours.classe) 'format': format.name,
     'langue': langue,
     'langue_secours': ?langueSecours,
     if (langueAutre.trim().isNotEmpty) 'langue_autre': langueAutre.trim(),
@@ -235,6 +244,7 @@ class ApprenantQuestionnaire {
     'sourates': sourates,
     'objectif': objectif?.name,
     'format': format.name,
+    'formatChoisi': formatChoisi,
     'titulaire': titulaire,
     'nom': nom,
     'lien': lien?.valeurSql,
@@ -272,6 +282,7 @@ class ApprenantQuestionnaire {
           .where((ObjectifOnboarding o) => o.name == json['objectif'])
           .firstOrNull,
       format: FormatCours.depuisSql(json['format']),
+      formatChoisi: json['formatChoisi'] == true,
       titulaire: json['titulaire'] == true,
       nom: json['nom'] is String ? json['nom']! as String : '',
       lien: LienTitulaire.depuisSql(json['lien']),
