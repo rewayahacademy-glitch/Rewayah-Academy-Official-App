@@ -4,7 +4,7 @@
     1024,
     1600
   ],
-  "note": "Trois sortes d’images, et aucune autre. « images » : les photos des fondateurs, fournies par le directeur (portraits seulement). « dessins » : le texte de remplacement de chaque dessin ; le dessin lui-même est produit à la construction par dessins.py avec les pièces du style Silhouette (validé par le directeur le 04/11/2026), sans fichier image. « captures » : de vraies captures de l’application, prises sur ses propres écrans de test avec les prénoms de sa démonstration, en français, en arabe et en anglais (les trois langues de l’application ; les pages espagnoles et portugaises montrent l’écran anglais et le disent) ; elles se posent dans le cadre que le dessin leur trace. Marche à suivre pour les refaire : docs/current/SITE-AMELIORATION-2026-12-23/captures-application/LIRE.md.",
+  "note": "Deux sortes d’images, et aucune autre. « images » : les photos des fondateurs, fournies par le directeur (portraits seulement). « captures » : de vrais écrans de l’application, rendus par ses propres outils avec les prénoms de sa démonstration, en français, en arabe et en anglais (les trois langues de l’application ; les pages espagnoles et portugaises montrent l’écran anglais et le disent) ; cadres.py les pose sur l’arche de la marque. Aucun personnage ni objet dessiné (directeur, 24/12/2026). « tailles » : la taille du plus grand fichier, par langue. Marche à suivre pour les refaire : docs/current/SITE-AMELIORATION-2026-12-23/captures-application/LIRE.md.",
   "images": {
     "portrait-directeur": {
       "source": "photo fournie par le directeur le 21/10/2026, recadrée en 4:5 (buste), désaturée vers le noir et blanc : ombres à l’encre de l’app (#110E20), clairs au lavande des cadres (#EEE6FA), 8 % de gris neutre ; une marque du mur (un clou) retirée, le visage n’est pas retouché ; sans métadonnées",
@@ -43,125 +43,426 @@
       }
     }
   },
-  "dessins": {
-    "accueil-porte": "Une mère et son enfant regardent l’application sur un téléphone.",
-    "accueil-classe": "Un enseignant et ses cinq élèves, chacun devant le Coran.",
-    "foyer": "Une famille réunie sous les profils de ses deux enfants, dans l’application.",
-    "ecoute": "Un élève récite, le doigt sur la ligne ; son enseignant l’écoute, penché vers le livre.",
-    "suivi": "Une mère reçoit le compte rendu de la séance.",
-    "horaire": "Une horloge : il est dix-huit heures.",
-    "composer": "Un enseignant, deux élèves, et un troisième qui arrive à la place restée libre.",
-    "commence": "Un ordinateur ouvert : l’enseignant et la classe sont à l’écran, un élève lève la main.",
-    "bienvenue": "Un parent et ses enfants vont vers une porte ouverte, d’où sort la lumière.",
-    "cours-livre": "Le Coran ouvert sur son pupitre ; un élève lève la main.",
-    "cours-ages": "Un enfant et une adulte, chacun devant son pupitre.",
-    "cours-seance": "Un élève lève la main devant un ordinateur où sa classe est réunie.",
-    "cours-semaine": "Les sept jours de la semaine ; trois sont des jours de classe.",
-    "familles-maison": "À la maison, un enfant suit sa classe sur l’ordinateur ; sa mère est à côté de lui.",
-    "familles-profils": "Deux élèves, chacun dans le rond de son profil.",
-    "familles-suivi": "Un père lit sur son téléphone le compte rendu de la séance.",
-    "familles-enseignante": "Une enseignante accueille trois élèves.",
-    "familles-inscrire": "Un parent et son enfant devant une porte qui s’entrouvre.",
-    "etape-application": "Une mère ouvre l’application pour la première fois.",
-    "etape-horaire": "Un téléphone montre les places disponibles ; à côté, une horloge.",
-    "etape-reponse": "Une enveloppe arrive ; une mère lève la main pour la recevoir, ses enfants près d’elle.",
-    "etape-recevoir": "Un père découvre la classe de son enfant : l’enseignant, le jour et l’heure.",
-    "tarifs-famille": "Un calendrier, le premier du mois marqué ; dessous, une famille : le père, la mère et leurs trois enfants.",
-    "academie-transmission": "Six personnes sous une rangée d’arches, de la plus âgée à la plus jeune : le Coran passe de main en main.",
-    "academie-programme": "Un escalier : un élève saute d’une marche à la suivante, et le Coran est ouvert tout en haut.",
-    "academie-famille": "Dans une maison, une mère et ses enfants autour du Coran.",
-    "articles": "Une pile de livres, et le Coran ouvert au sommet.",
-    "article-enfant": "Un père, la main sur l’épaule de son enfant, devant le Coran ouvert.",
-    "article-fatigue": "La nuit, un enfant dort près du livre fermé ; sa mère veille.",
-    "article-seul": "Un élève lit seul : en face de lui, la place de l’enseignant est vide.",
-    "article-groupe": "Quatre femmes, les bras levés, portent un élève vers le haut.",
-    "aide": "Un élève lève la main sous une bulle de dialogue.",
-    "avis": "Une mère prend la parole ; un enfant applaudit.",
-    "avis-lien": "Un enfant lève les bras vers une grande enveloppe.",
-    "avis-halqa": "La halqa vue du ciel : huit personnes assises autour du Coran.",
-    "contact": "Une enveloppe file, un enfant court derrière elle.",
-    "recrutement": "Une enseignante et, à côté d’elle, une place libre.",
-    "recrutement-enseigner": "Un enseignant devant ses élèves, sur l’écran d’un ordinateur.",
-    "recrutement-langues": "Deux enseignants et une enseignante, chacun avec sa bulle de parole ; un élève écoute.",
-    "recrutement-candidature": "Un candidat envoie sa lettre.",
-    "protection": "Une enseignante étend le bras au-dessus de trois enfants.",
-    "autres-chemins": "Un père et ses enfants en chemin vers la mosquée.",
-    "introuvable": "Un enfant tend l’oreille à une porte fermée.",
-    "desinscription": "Un enfant dort sous une enveloppe fermée.",
-    "articles-reponse": "Une question, une réponse : deux bulles de dialogue."
-  },
   "captures": {
     "accueil": {
-      "alt": "L’accueil du parent dans l’application : Adam, classe An-Nour, cours dans 4 minutes, bouton « Rejoindre la salle avec Adam ».",
-      "largeur": 780,
-      "hauteur": 1688,
+      "alt": "L’accueil du parent dans l’application : Adam, classe An-Nour, enseignant Sayyid Ibrahim, lundi 11 janvier à 18:00, cours dans 4 minutes, bouton « Rejoindre la salle avec Adam ».",
       "largeurs": [
         390,
         780
-      ]
+      ],
+      "tailles": {
+        "fr": [
+          780,
+          1688
+        ],
+        "ar": [
+          780,
+          1688
+        ],
+        "en": [
+          780,
+          1688
+        ]
+      }
+    },
+    "rejoindre": {
+      "alt": "La prochaine séance d’Adam : classe An-Nour, enseignant Sayyid Ibrahim, lundi 11 janvier à 18:00, une heure, et le bouton « Rejoindre la salle avec Adam ».",
+      "largeurs": [
+        370,
+        780
+      ],
+      "tailles": {
+        "fr": [
+          780,
+          1145
+        ],
+        "ar": [
+          780,
+          1145
+        ],
+        "en": [
+          780,
+          1145
+        ]
+      }
     },
     "profils": {
       "alt": "Les profils d’une famille : Adam, dont la salle est ouverte, Maryam, et le bouton « Ajouter ».",
-      "largeur": 696,
-      "hauteur": 354,
       "largeurs": [
         360,
         696
-      ]
+      ],
+      "tailles": {
+        "fr": [
+          696,
+          354
+        ],
+        "ar": [
+          696,
+          354
+        ],
+        "en": [
+          696,
+          354
+        ]
+      }
+    },
+    "travail": {
+      "alt": "Avant le prochain cours : revoir Al-Fatiha, versets 1 à 4, et préparer les versets 5 à 7.",
+      "largeurs": [
+        380,
+        780
+      ],
+      "tailles": {
+        "fr": [
+          780,
+          440
+        ],
+        "ar": [
+          780,
+          440
+        ],
+        "en": [
+          780,
+          440
+        ]
+      }
+    },
+    "revision": {
+      "alt": "La Bibliothèque de l’élève et son travail avant le prochain cours : revoir Al-Fatiha, versets 1 à 4, et préparer les versets 5 à 7.",
+      "largeurs": [
+        380,
+        780
+      ],
+      "tailles": {
+        "fr": [
+          780,
+          662
+        ],
+        "ar": [
+          780,
+          623
+        ],
+        "en": [
+          780,
+          662
+        ]
+      }
     },
     "compte-rendu": {
       "alt": "Le compte rendu d’une séance : ce qui a été travaillé, l’appréciation, ce qu’il faut renforcer et ce qu’il faut préparer.",
-      "largeur": 760,
-      "hauteur": 688,
       "largeurs": [
         380,
         760
-      ]
+      ],
+      "tailles": {
+        "fr": [
+          760,
+          688
+        ],
+        "ar": [
+          760,
+          663
+        ],
+        "en": [
+          760,
+          688
+        ]
+      }
     },
     "compte-rendu-page": {
       "alt": "La page d’une séance : la présence d’Adam, puis le compte rendu de son enseignant.",
-      "largeur": 780,
-      "hauteur": 1688,
       "largeurs": [
         390,
         780
-      ]
-    },
-    "salle": {
-      "alt": "La salle de classe : l’enseignant et trois élèves, le temps qui reste, le micro et la caméra.",
-      "largeur": 1440,
-      "hauteur": 900,
-      "largeurs": [
-        720,
-        1440
-      ]
-    },
-    "arrivee": {
-      "alt": "Le premier écran de l’application : Praxis souhaite la bienvenue, bouton « Commencer ».",
-      "largeur": 780,
-      "hauteur": 1688,
-      "largeurs": [
-        390,
-        780
-      ]
-    },
-    "places": {
-      "alt": "Le choix d’un horaire : le lundi, le mercredi et le samedi, à 18:00 ou à 19:00.",
-      "largeur": 780,
-      "hauteur": 1688,
-      "largeurs": [
-        390,
-        780
-      ]
+      ],
+      "tailles": {
+        "fr": [
+          780,
+          1688
+        ],
+        "ar": [
+          780,
+          1688
+        ],
+        "en": [
+          780,
+          1688
+        ]
+      }
     },
     "classe": {
       "alt": "La classe d’Adam est annoncée : classe An-Nour, l’enseignant Ibrahim, lundi 11 janvier.",
-      "largeur": 740,
-      "hauteur": 1008,
       "largeurs": [
-        370,
+        380,
         740
-      ]
+      ],
+      "tailles": {
+        "fr": [
+          740,
+          1004
+        ],
+        "ar": [
+          740,
+          981
+        ],
+        "en": [
+          740,
+          1004
+        ]
+      }
+    },
+    "salle": {
+      "alt": "La salle de classe sur un ordinateur : l’enseignant et trois élèves, le temps qui reste, le micro et la caméra.",
+      "largeurs": [
+        720,
+        1440
+      ],
+      "tailles": {
+        "fr": [
+          1440,
+          900
+        ],
+        "ar": [
+          1440,
+          900
+        ],
+        "en": [
+          1440,
+          900
+        ]
+      }
+    },
+    "salle-parole": {
+      "alt": "La salle de classe sur un ordinateur : l’enseignant donne la parole à l’élève, « C’est à vous de réciter ».",
+      "largeurs": [
+        720,
+        1440
+      ],
+      "tailles": {
+        "fr": [
+          1440,
+          900
+        ],
+        "ar": [
+          1440,
+          900
+        ],
+        "en": [
+          1440,
+          900
+        ]
+      }
+    },
+    "salle-telephone": {
+      "alt": "La salle de classe sur un téléphone : l’enseignant et trois élèves, Yusuf, Ilyes et Idris.",
+      "largeurs": [
+        380,
+        740
+      ],
+      "tailles": {
+        "fr": [
+          740,
+          740
+        ],
+        "ar": [
+          740,
+          740
+        ],
+        "en": [
+          740,
+          740
+        ]
+      }
+    },
+    "recitation": {
+      "alt": "Dans la salle, l’enseignant donne la parole à l’élève : « C’est à vous de réciter », bouton « Ouvrir mon micro ».",
+      "largeurs": [
+        380,
+        780
+      ],
+      "tailles": {
+        "fr": [
+          780,
+          772
+        ],
+        "ar": [
+          780,
+          772
+        ],
+        "en": [
+          780,
+          772
+        ]
+      }
+    },
+    "place": {
+      "alt": "Une place disponible : le lundi, le mercredi et le samedi à 18:00, une heure par séance.",
+      "largeurs": [
+        380,
+        740
+      ],
+      "tailles": {
+        "fr": [
+          740,
+          760
+        ],
+        "ar": [
+          740,
+          636
+        ],
+        "en": [
+          740,
+          666
+        ]
+      }
+    },
+    "places": {
+      "alt": "Les places disponibles pour Adam : le lundi, le mercredi et le samedi à 18:00.",
+      "largeurs": [
+        390,
+        780
+      ],
+      "tailles": {
+        "fr": [
+          780,
+          1688
+        ],
+        "ar": [
+          780,
+          1688
+        ],
+        "en": [
+          780,
+          1688
+        ]
+      }
+    },
+    "jours": {
+      "alt": "Le choix des trois jours : le lundi, le mercredi et le samedi.",
+      "largeurs": [
+        380,
+        780
+      ],
+      "tailles": {
+        "fr": [
+          780,
+          813
+        ],
+        "ar": [
+          780,
+          757
+        ],
+        "en": [
+          780,
+          801
+        ]
+      }
+    },
+    "demande": {
+      "alt": "Le suivi d’une demande : envoyée, classe validée, enseignant nommé, puis l’entrée dans la classe et le début des cours.",
+      "largeurs": [
+        360,
+        760
+      ],
+      "tailles": {
+        "fr": [
+          760,
+          721
+        ],
+        "ar": [
+          760,
+          726
+        ],
+        "en": [
+          760,
+          721
+        ]
+      }
+    },
+    "attente": {
+      "alt": "L’application pendant que la direction lit la demande : « Votre demande est en cours », rien à envoyer, la demande porte sur Adam, 9 ans.",
+      "largeurs": [
+        360,
+        760
+      ],
+      "tailles": {
+        "fr": [
+          760,
+          472
+        ],
+        "ar": [
+          760,
+          371
+        ],
+        "en": [
+          760,
+          472
+        ]
+      }
+    },
+    "pour-qui": {
+      "alt": "Une question de l’inscription, « Qui va suivre les cours ? » : pour moi, pour mon enfant, ou pour plusieurs enfants.",
+      "largeurs": [
+        380,
+        740
+      ],
+      "tailles": {
+        "fr": [
+          740,
+          662
+        ],
+        "ar": [
+          740,
+          626
+        ],
+        "en": [
+          740,
+          693
+        ]
+      }
+    },
+    "niveau": {
+      "alt": "Une question de l’inscription, « Où en est Adam aujourd’hui ? » : il débute avec les lettres, il les reconnaît, il lit lentement, ou il lit déjà le Coran.",
+      "largeurs": [
+        380,
+        740
+      ],
+      "tailles": {
+        "fr": [
+          740,
+          873
+        ],
+        "ar": [
+          740,
+          807
+        ],
+        "en": [
+          740,
+          801
+        ]
+      }
+    },
+    "apprendre-enseigner": {
+      "alt": "La première question de l’application : « Vous venez pour apprendre, ou pour enseigner ? »",
+      "largeurs": [
+        380,
+        740
+      ],
+      "tailles": {
+        "fr": [
+          740,
+          756
+        ],
+        "ar": [
+          740,
+          617
+        ],
+        "en": [
+          740,
+          685
+        ]
+      }
     }
   }
 }

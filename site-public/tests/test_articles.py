@@ -179,9 +179,10 @@ class Page(unittest.TestCase):
         hub = (OUTPUT / "fr" / "articles.html").read_text(encoding="utf-8")
         self.assertEqual(hub.count('<li class="article-carte'), len(ROUTES))  # la liste du hub est generee, un article par carte
 
-    def test_les_cartes_du_hub_sont_illustrees_et_disent_ou_cliquer(self) -> None:
+    def test_les_cartes_du_hub_disent_ou_cliquer_et_n_ont_aucun_dessin(self) -> None:
         # Directeur, 03/11/2026 : « je ne vois pas ou cliquer » ; « couleurs et formes uniformes ». Le plus recent a la une ;
-        # chaque carte a son illustration, un seul lien (le titre, etire sur la carte) et le bouton « Lire l'article ».
+        # chaque carte a un seul lien (le titre, etire sur la carte) et le bouton « Lire l'article ». Aucun dessin : les
+        # personnages sont retires du site (directeur, 24/12/2026), et aucun ecran de l'application ne dit un article.
         self.construire(True)
         hub = (OUTPUT / "fr" / "articles.html").read_text(encoding="utf-8")
         cartes = re.findall(r'<li class="article-carte[^"]*">.*?</li>', hub, re.S)
@@ -189,7 +190,7 @@ class Page(unittest.TestCase):
         self.assertIn("article-carte--une", cartes[0])
         self.assertTrue(all("article-carte--une" not in c for c in cartes[1:]))
         for carte in cartes:
-            self.assertIn('class="article-carte__visuel" aria-hidden="true"', carte)
+            self.assertNotIn("<figure", carte)
             self.assertIn("Lire l’article", carte)
             self.assertEqual(len(re.findall(r"<a ", carte)), 1)
         self.assertIn('href="#catalogue"', hub)  # le bouton du haut de la page mene a la liste

@@ -56,7 +56,7 @@ Rien d'autre ne change de place. Les prix, les remises et les délais sont toujo
   l'accord de publication donné au dépôt, tous relus par la direction. Sous cinq avis, la note ne s'affiche pas.
 - **Écouter une séance, deux visites de deux minutes au plus** : directeur, 31/10 (`08_DECISIONS_ET_FEUILLE_DE_ROUTE_2026-09-23.md`, § 5 bis), réglages en service.
 
-## Le dessin nouveau, à regarder avant la fusion
+## Le dessin nouveau (retiré le 24/12, avec tous les personnages : fiche `12`)
 
 `captures/lot-3/8-dessin-nouveau.jpg` : une mère et son enfant reçoivent la réponse. Fait pour ce lot, avec les pièces et les règles du style Silhouette
 (du trait produit par le code du site, aucune photo, aucun visage). Il illustre l'étape 2 de « Comment ça marche ». Les autres images sont celles du lot 2.

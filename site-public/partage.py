@@ -2,8 +2,8 @@
 
 Une image par langue (assets/partage-<langue>.jpg, 1200 x 630, moins de 300 Ko : WhatsApp en annonce 600, mais des sites voient
 leur image disparaitre des 300), la meme pour toutes les pages de la langue (directeur, 06/11/2026). Elle dit le titre de l'accueil, dans la langue de la page, sur l'aplat violet du
-haut de l'accueil, avec une petite classe dessinee par les memes pieces que les images du site (silhouettes.py) : ni photo, ni
-image fabriquee par une machine. Tout est centre, parce que certaines messageries n'en gardent que le carre du milieu.
+haut de l'accueil et, dessous, la vraie salle de classe de l'application sur un ordinateur (cadres.py) : ni personnage dessine, ni
+photo, ni image fabriquee par une machine. Tout est centre, parce que certaines messageries n'en gardent que le carre du milieu.
 
 La construction du site n'appelle pas ce fichier : elle publie les images deja faites. A relancer quand le titre de l'accueil
 change (le titre est ecrit dans chaque image, un test le compare a celui de la page) :
@@ -23,12 +23,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-import silhouettes
-from silhouettes import VIOLET, Dessin
+from cadres import VIOLET, Cadre, relire
 
 ROOT = Path(__file__).resolve().parent
 LARGEUR, HAUTEUR = 1200, 630
-SOL = 592
+SOL = 612
+LANGUES_APPLICATION = ("fr", "ar", "en")   # l'ecran anglais sert aussi aux pages espagnoles et portugaises
 # Le titre tient sur deux lignes, coupe a sa virgule ; sa taille suit la ligne la plus longue de chaque langue.
 TAILLES = {"fr": 74, "ar": 86, "en": 72, "es": 68, "pt": 74}
 NAVIGATEURS = ("chromium", "chromium-browser", "google-chrome", "/opt/pw-browsers/chromium")
@@ -45,20 +45,10 @@ def nom(langue: str) -> str:
     return f"partage-{langue}.jpg"
 
 
-def dessin(miroir: bool = False) -> Dessin:
-    """Une petite classe : l'enseignant au milieu, un eleve de chaque cote de lui et Bab, chacun devant son Coran."""
-    d = Dessin(LARGEUR, HAUTEUR, miroir=miroir)
-    d.aplat(VIOLET)
-    d.arche(160, SOL, 76, 152, rot=3)
-    d.pupitre(256, SOL, .52)
-    d.arche(362, SOL, 84, 186, rot=3)
-    d.pupitre(458, SOL, .56)
-    d.arche(606, SOL, 118, 256, rot=-3, bras=("M-52 -156 Q-98 -166 -114 -210",))
-    d.pupitre(742, SOL, .56, rot=6)
-    d.bab(838, SOL, 64, "bras-leve", sens=-1)
-    d.pupitre(950, SOL, .54, rot=6)
-    d.arche(1052, SOL, 82, 172, rot=-3)
-    return d
+def cadre(langue: str) -> Cadre:
+    """Une petite classe : la salle de l'application, l'enseignant et trois eleves, a l'ecran d'un ordinateur."""
+    d = Cadre(LARGEUR, HAUTEUR, langue=langue if langue in LANGUES_APPLICATION else "en")
+    return d.sur(VIOLET).portable(LARGEUR / 2, SOL, 460 if langue == "ar" else 480, "salle")
 
 
 def _donnees(fichier: Path, genre: str) -> str:
@@ -72,16 +62,20 @@ def page(langue: str) -> str:
     virgule = "، " if arabe else ", "
     lignes = [l + (virgule.strip() if i == 0 else "") for i, l in enumerate(titre(langue).split(virgule, 1))]
     taille = TAILLES[langue]
+    d = cadre(langue)
+    c = d.captures[0]
+    ecran = _donnees(ROOT / "assets" / f"app-{c['nom']}-{d.langue}-1440.webp", "image/webp")
     return f"""<!doctype html><html lang="{langue}" dir="{'rtl' if arabe else 'ltr'}"><meta charset="utf-8"><style>
 @font-face {{ font-family: Titre; src: url({_donnees(police, 'font/otf' if arabe else 'font/woff2')}); font-weight: 400 700; }}
 * {{ margin: 0; padding: 0; }}
 body {{ position: relative; width: {LARGEUR}px; height: {HAUTEUR}px; overflow: hidden; background: {VIOLET}; }}
 svg {{ position: absolute; inset: 0; }}
 img {{ position: absolute; top: {30 if arabe else 38}px; left: 50%; height: {58 if arabe else 60}px; transform: translateX(-50%); }}
+.ecran {{ top: {c["y"]:.1f}px; left: {c["x"]:.1f}px; width: {c["l"]:.1f}px; height: {c["h"]:.1f}px; border-radius: {c["rayon"]:.1f}px; transform: none; }}
 h1 {{ position: absolute; top: {108 if arabe else 134}px; left: 0; right: 0; text-align: center; color: #FFFFFF; font: {'400' if arabe else '600'} {taille}px/{1.15 if arabe else 1.02} Titre;
   letter-spacing: {'0' if arabe else '-.02em'}; font-synthesis: none; font-optical-sizing: auto; }}
 h1 span {{ display: block; white-space: nowrap; }}
-</style><body>{dessin(arabe).svg()}<img src="{_donnees(logo, 'image/svg+xml')}" alt=""><h1>{''.join(f'<span>{html.escape(l)}</span>' for l in lignes)}</h1></body></html>"""
+</style><body>{d.svg()}<img class="ecran" src="{ecran}" alt=""><img src="{_donnees(logo, 'image/svg+xml')}" alt=""><h1>{''.join(f'<span>{html.escape(l)}</span>' for l in lignes)}</h1></body></html>"""
 
 
 def navigateur() -> str:
@@ -112,7 +106,7 @@ def fabriquer(dossier: Path, langues: tuple[str, ...] = tuple(TAILLES)) -> None:
 
 
 if __name__ == "__main__":
-    fautes = silhouettes.relire(dessin())
+    fautes = [faute for l in TAILLES for faute in relire(cadre(l))]
     if fautes:
-        raise SystemExit("Le dessin ne respecte pas le style : " + " ; ".join(fautes))
+        raise SystemExit("L'image ne respecte pas la regle du site : " + " ; ".join(fautes))
     fabriquer(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "assets")

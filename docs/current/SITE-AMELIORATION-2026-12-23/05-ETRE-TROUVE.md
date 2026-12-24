@@ -107,6 +107,8 @@ Deux propositions, pour décision, rien n'est fait :
 
 ## Origine des cinq images
 
+**Refaites le 24/12, sans personnage** (fiche `12`) : le titre, et la vraie salle de classe de l'application sur un ordinateur. Ce qui suit décrit la première version.
+
 Aucune photo, aucune image fabriquée par une machine. Le dessin vient des pièces du style Silhouette déjà employées par le site (`silhouettes.py`) : un enseignant et
 quatre élèves dont Bab, chacun devant son Coran posé sur un pupitre. Le contrôle du style le relit (un seul Bab, le plus petit ; de l'air entre les personnes ; les
 couleurs de la marque). Le logo est le fichier officiel. Les polices sont DM Sans et, pour l'arabe, la police du Complexe du Roi Fahd, telle quelle. En arabe, le

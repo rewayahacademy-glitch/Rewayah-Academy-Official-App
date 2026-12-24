@@ -26,7 +26,7 @@ Les phrases relues par le pilote (#1088, #1092, #1099, #1104) ont gagné partout
 | Partout | Une séance annulée par l'académie est « reportée à une autre date », jamais « remplacée » : Tarifs, accueil, et maintenant Cours et Aide |
 | Quatre pages | La carte du cours individuel, après les prix des classes |
 
-L'encre des silhouettes reste l'encre pleine des publications (style du 04/11), comme dans le lot 2 : arbitré par le pilote.
+**Les images du lot 2 ne sont plus sur le site** : le directeur a refusé les personnages le 24/12, après cette fiche. Voir `12-SANS-PERSONNAGE.md`.
 
 ## Trouvé et corrigé en regardant les pages fondues
 
@@ -55,20 +55,16 @@ L'encre des silhouettes reste l'encre pleine des publications (style du 04/11), 
 ## Pour relire
 
 - **Les phrases** : `relecture/fr.md`, `en.md`, `ar.md`, `es.md`, `pt.md`. Seulement ce qui change, page par page, mêmes numéros dans les cinq langues.
-- **Les images** : les planches ci-dessous. Origine : 44 dessins produits par le code du site (`site-public/dessins.py`), huit vraies captures de
-  l'application avec des prénoms de démonstration, les photos des trois fondateurs déjà en ligne. Ni image de synthèse, ni enfant, ni verset. Les avis des
-  images (« Avis inventé », « Famille A. ») sont inventés pour la capture ; le site lit les vrais, et refuse un avis d'essai.
+- **Les images** : les planches ci-dessous, refaites sans aucun personnage. Origine : vingt vrais écrans de l'application avec des prénoms de démonstration
+  (fiche `12`), et les photos des trois fondateurs déjà en ligne. Les avis des images (« Avis inventé », « Famille A. ») sont inventés pour la capture ; le site
+  lit les vrais, et refuse un avis d'essai.
 
-![Premier écran](captures/lots-1-a-5/1-premier-ecran.jpg)
+![Le premier écran, avant et maintenant](captures/sans-personnage/1-avant-apres.jpg)
 
-![Accueil](captures/lots-1-a-5/2-accueil.jpg)
+![L'accueil](captures/sans-personnage/2-accueil.jpg)
 
-![Cours et Familles](captures/lots-1-a-5/3-cours-et-familles.jpg)
+![Comment ça marche, Familles, Cours, L'académie](captures/sans-personnage/3-pages.jpg)
 
-![Tarifs](captures/lots-1-a-5/4-tarifs.jpg)
+![Tarifs, Articles, un article, Recrutement, Aide, Contact](captures/sans-personnage/4-sans-image.jpg)
 
-![Comment ça marche, Aide, Recrutement, Contact, L'académie](captures/lots-1-a-5/5-autres-pages.jpg)
-
-![Avis, Articles, Autres chemins, Protection, un article](captures/lots-1-a-5/6-pages-de-lecture.jpg)
-
-![Au téléphone](captures/lots-1-a-5/7-telephone.jpg)
+![Au téléphone](captures/sans-personnage/5-telephone.jpg)

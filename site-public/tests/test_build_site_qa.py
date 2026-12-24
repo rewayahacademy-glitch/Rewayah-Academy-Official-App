@@ -137,7 +137,7 @@ class GeneratedSiteQA(unittest.TestCase):
     def test_only_approved_public_assets_are_copied(self) -> None:
         copied = {path.name for path in (self.output / "fr" / "assets").iterdir() if path.is_file()}
         # Les images approuvees sont celles du manifeste (content/images.json) : les photos des fondateurs et les captures de
-        # l'application, a chaque largeur exportee. Les dessins sont produits dans la page : ils n'ont aucun fichier.
+        # l'application, a chaque largeur exportee ; leurs cadres sont produits dans la page et n'ont aucun fichier.
         images = json.loads((SITE / "content" / "images.json").read_text(encoding="utf-8"))
         scenes = {fichier for ident in images["images"] for fichier in BUILDER_MODULE.fichiers_photo(images, ident)
                   if "portrait-" in ident}
@@ -350,14 +350,14 @@ class GeneratedSiteQA(unittest.TestCase):
         # (fin.forme) portent un bouton.
         direction = json.loads((SITE / "content" / "direction.json").read_text(encoding="utf-8"))["pages"]
         accueil = {s["id"]: s for s in self.pages["/fr/"]["sections"]}["footer"]
-        fins = {"/fr/": {"titre": accueil["paragraphs"][0], "label": self.pages["/fr/"]["cta"]["label"], "forme": "porte"}}
+        fins = {"/fr/": {"titre": accueil["paragraphs"][0], "label": self.pages["/fr/"]["cta"]["label"], "forme": "centre"}}
         fins.update({route: reglage["fin"] for route, reglage in direction.items() if (reglage.get("fin") or {}).get("seuil")})
         self.assertGreaterEqual(len(fins), 6)
         for route, fin in fins.items():
             source = self.page_file(route).read_text(encoding="utf-8")
             with self.subTest(route=route):
-                if fin.get("forme") in ("centre", "prix", "image", "note", "porte"):
-                    # Bandeau centre, fin sur les prix, sur une arche ou sur une note : le titre, sa phrase, puis un bouton
+                if fin.get("forme") in ("centre", "prix", "image", "note"):
+                    # Bandeau centre, fin sur les prix, sur une image ou sur une note : le titre, sa phrase, puis un bouton
                     # qui porte le libelle de l'action.
                     fin_page = re.split(rf'class="appel [^"]*appel--{fin["forme"]}[^"]*"', source, maxsplit=1)[1].split("</section>", 1)[0]
                     titre = re.search(r'<h2 id="appel-titre" class="appel__titre"[^>]*>(.*?)</h2>', fin_page, re.S).group(1)
@@ -433,7 +433,11 @@ class GeneratedSiteQA(unittest.TestCase):
                 self.assertLess(carte.stat().st_size, 300 * 1024)  # WhatsApp refuse au-dela
                 # L'image dit le titre de l'accueil : s'il change, refaire les images (python3 site-public/partage.py).
                 self.assertEqual(commentaire.decode("utf-8"), BUILDER_MODULE.partage_mod.titre(langue))
-        self.assertEqual(BUILDER_MODULE.silhouettes_mod.relire(BUILDER_MODULE.partage_mod.dessin()), [])
+        # Sous le titre, la vraie salle de classe de l'application, et rien d'autre (cadres.relire).
+        for langue in ("fr", "ar", "en", "es", "pt"):
+            cadre = BUILDER_MODULE.partage_mod.cadre(langue)
+            self.assertEqual(BUILDER_MODULE.cadres_mod.relire(cadre), [])
+            self.assertEqual([c["nom"] for c in cadre.captures], ["salle"])
         self.assertEqual((SITE / "assets" / "apple-touch-icon.png").read_bytes(), (SITE.parent / "web" / "icons" / "Icon-192.png").read_bytes())
         for route in ("/fr/", "/fr/tarifs", "/fr/articles/apprendre-le-coran-a-son-enfant"):
             html = (self.output / "fr" / ("index.html" if route == "/fr/" else route[4:] + ".html")).read_text(encoding="utf-8")
@@ -531,16 +535,12 @@ class GeneratedSiteQA(unittest.TestCase):
         self.assertIn("/fr/", parser.links)
         self.assertIn("/fr/aide", parser.links)
 
-    def test_404_un_dessin_en_ligne_sans_nouvelle_image(self) -> None:
+    def test_404_la_porte_du_logo_sans_dessin_ni_capture(self) -> None:
         source = (self.output / "404.html").read_text(encoding="utf-8")
-        svg = re.search(r'<figure class="scene dessin dessin--introuvable.*?(<svg.*?</svg>)', source, re.S)
-        self.assertIsNotNone(svg)
-        self.assertLess(len(svg.group(1).encode("utf-8")), 6000)
-        self.assertNotIn('<img src="/fr/assets/scene-', source)
-        self.assertNotIn("/fr/assets/app-", source)
-        self.assertRegex(svg.group(1), r'^<svg role="img" aria-label="[^"]{15,}"')
-        # Seules les couleurs du style Silhouette ; rien ne bouge en mouvement reduit (la regle generale de la feuille).
-        self.assertTrue(set(re.findall(r"#[0-9A-Fa-f]{6}", svg.group(1))) <= BUILDER_MODULE.silhouettes_mod.COULEURS)
+        self.assertEqual(re.findall(r'<img [^>]*src="([^"]+)"', source), ["/fr/assets/logo-horizontal.svg", "/fr/assets/ornement-contour.svg"])
+        self.assertNotIn("<figure", source)
+        self.assertNotIn("<svg", source)
+        # Rien ne bouge en mouvement reduit (la regle generale de la feuille).
         css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
         self.assertRegex(css, r"@media \(prefers-reduced-motion: reduce\) \{\s*html \{ scroll-behavior: auto; \}\s*\*, \*::before, \*::after \{ animation: none !important")
 

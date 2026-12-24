@@ -1,12 +1,12 @@
 {
-  "description": "Direction artistique par page. Un seul motif : l'arche du symbole (arche en forme de livre, porte ouverte ; décision M-21). Chaque nom d'image est celui d'un dessin de dessins.py (style Silhouette, lot du 23/12/2026) ; content/images.json dit ce qu'il montre. image = dessin du haut de page, cote = côté de l'image (on alterne pour ne pas tout poser à droite), champ = couleur du fond du haut de page, cadre = libre pour un dessin sur toute la largeur, sous le titre (l'arcade de l'Académie), gabarit = composition du corps, figures = une illustration sous le titre d'une section (clé = id de la section), bande = grande image posée entre deux sections, fin = fin de page ; avec « seuil », la page se referme sur un titre de la taille de son titre d'ouverture, posé sur le fond, et ce titre est le lien (pages principales, recette 18 : seul l'accueil garde la bande blanche et son grand mot), avec « forme » (centre : bandeau lavande centré et son bouton ; sombre : sur une bande sombre), pour que les pages ne finissent pas toutes pareil (recette 21), sinon une bande sobre et son bouton. Les textes de fin ne disent que des faits publiés (premier mois payé avec la demande et rendu en entier si aucune classe n'ouvre, délai de remboursement de 14 jours après le paiement : content/tarifs.json et pages Tarifs et Annulation). haut = le haut de page ouvre sur le sujet de la page (texte : les étapes suivent tout de suite ; parcours : les arches du parcours ; prix : les deux prix en grand, avec un détail). duos = deux sections côte à côte, chacune avec son détail. ambiance = clair (fond blanc et lavande) ou violet (fond violet en dégradé léger, demande du directeur du 21/10/2026). pleine = sections posées en bande pleine (titre, grande illustration au centre, texte en deux colonnes dessous), une par page pour casser l'alternance image et texte. parcours = la liste des étapes posée en arches qui montent. fonds = sections posées sur un autre champ, sur toute la largeur (lavande ou prune), une ou deux par page, pour que la page ne soit pas un seul violet. Une bande sans image est une phrase seule, en grand, sur son fond. Un dessin n'est montré qu'à un endroit du site, sauf celui d'un article (sa carte, puis sa page) ; le cercle est réservé à la halqa vue du ciel. dessins = l'ancien schéma animé « la classe se forme » (planche de style du 21/10, des points et des formes), sans rapport avec les dessins de dessins.py : false tant que le directeur ne les a pas validés ; à false, aucun schéma n'est posé et la bande garde sa phrase seule. portraits = vraies photos de personnes (section id -> image de images.json marquée photo ; pour les fondateurs, nom -> image, traités avec la photo du directeur : même fond, même cadrage tête et épaules, même étalonnage ; le directeur n'a pas de second portrait, son parcours est sous son mot) : désaturées vers le noir et blanc dans les teintes de l'ambiance, calées au bord gauche de l'écran quand la photo y est coupée (directeur, 21/10/2026). teinte = violet (fond violet de l'ambiance violette) ou jour (directeur, 04/11/2026 : « le thème violet ne permet pas la lecture facile » ; la mise en page de l'ambiance violette ne change pas, seules les couleurs passent au mode clair de l'application, et le violet devient rare : les boutons principaux et ce qui compte le plus) ; jour ne s'applique qu'à l'ambiance violette. demande_individuel = comment une famille demande un cours individuel : contact (elle nous écrit) tant que l'application ne permet pas de le choisir, inscription quand elle le permet ; le site n'en parle que si la base en donne l'offre.",
+  "description": "Direction artistique par page. Un seul motif : l'arche du symbole (arche en forme de livre, porte ouverte ; décision M-21). Chaque nom d'image est celui d'une composition de cadres.py : un vrai écran de l'application sur l'arche de la marque, et rien d'autre (directeur, 24/12/2026 : aucun personnage dessiné) ; content/images.json dit ce que chaque écran montre. Une page ou une section sans image n'a pas d'écran qui dise la même chose que son texte : on n'en pose pas pour remplir. image = image du haut de page, cote = côté de l'image (on alterne pour ne pas tout poser à droite), champ = couleur du fond du haut de page, gabarit = composition du corps, figures = une illustration sous le titre d'une section (clé = id de la section), bande = grande image posée entre deux sections, fin = fin de page ; avec « seuil », la page se referme sur un titre de la taille de son titre d'ouverture, posé sur le fond, et ce titre est le lien (pages principales, recette 18 : seul l'accueil garde la bande blanche et son grand mot), avec « forme » (centre : bandeau lavande centré et son bouton ; sombre : sur une bande sombre), pour que les pages ne finissent pas toutes pareil (recette 21), sinon une bande sobre et son bouton. Les textes de fin ne disent que des faits publiés (premier mois payé avec la demande et rendu en entier si aucune classe n'ouvre, délai de remboursement de 14 jours après le paiement : content/tarifs.json et pages Tarifs et Annulation). haut = le haut de page ouvre sur le sujet de la page (texte : les étapes suivent tout de suite ; parcours : les arches du parcours ; prix : les deux prix en grand, sans image). duos = deux sections côte à côte, chacune avec son détail. ambiance = clair (fond blanc et lavande) ou violet (fond violet en dégradé léger, demande du directeur du 21/10/2026). pleine = sections posées en bande pleine (titre, grande illustration au centre, texte en deux colonnes dessous), une par page pour casser l'alternance image et texte. parcours = la liste des étapes posée en arches qui montent. fonds = sections posées sur un autre champ, sur toute la largeur (lavande ou prune), une ou deux par page, pour que la page ne soit pas un seul violet. Une bande sans image est une phrase seule, en grand, sur son fond. Une composition n'est montrée qu'à un endroit du site. dessins = l'ancien schéma animé « la classe se forme » (planche de style du 21/10, des points et des formes), false tant que le directeur ne les a pas validés ; à false, aucun schéma n'est posé et la bande garde sa phrase seule. portraits = vraies photos de personnes (section id -> image de images.json marquée photo ; pour les fondateurs, nom -> image, traités avec la photo du directeur : même fond, même cadrage tête et épaules, même étalonnage ; le directeur n'a pas de second portrait, son parcours est sous son mot) : désaturées vers le noir et blanc dans les teintes de l'ambiance, calées au bord gauche de l'écran quand la photo y est coupée (directeur, 21/10/2026). teinte = violet (fond violet de l'ambiance violette) ou jour (directeur, 04/11/2026 : « le thème violet ne permet pas la lecture facile » ; la mise en page de l'ambiance violette ne change pas, seules les couleurs passent au mode clair de l'application, et le violet devient rare : les boutons principaux et ce qui compte le plus) ; jour ne s'applique qu'à l'ambiance violette. demande_individuel = comment une famille demande un cours individuel : contact (elle nous écrit) tant que l'application ne permet pas de le choisir, inscription quand elle le permet ; le site n'en parle que si la base en donne l'offre.",
   "ambiance": "violet",
   "teinte": "jour",
   "dessins": false,
   "demande_individuel": "contact",
   "pages": {
     "/fr/familles": {
-      "image": "familles-maison",
+      "image": "familles-telephones",
       "cote": "droite",
       "champ": "lavande",
       "fin": {
@@ -15,13 +15,11 @@
         "label": "Commencer mon inscription",
         "href": "/connexion",
         "seuil": true,
-        "forme": "image",
-        "image": "familles-inscrire"
+        "forme": "centre"
       },
       "figures": {
-        "profils": "familles-profils",
-        "suivi": "familles-suivi",
-        "enseignants": "familles-enseignante"
+        "profils": "familles-seance",
+        "suivi": "familles-suivi"
       },
       "pleine": [],
       "fonds": {
@@ -52,9 +50,9 @@
         "seuil": true
       },
       "figures": {
-        "objectifs": "cours-livre",
-        "adultes-enfants": "cours-ages",
-        "methode": "cours-seance",
+        "objectifs": "cours-revision",
+        "adultes-enfants": "cours-niveau",
+        "methode": "cours-salle",
         "groupes": "cours-semaine"
       },
       "pleine": [
@@ -124,15 +122,14 @@
         "note": "mineur"
       },
       "figures": {
-        "connexion": "etape-application",
+        "connexion": "etape-qui",
         "reponse": "etape-reponse",
-        "horaire": "etape-horaire",
-        "classe": "etape-recevoir"
+        "horaire": "etape-places",
+        "classe": "etape-classe"
       },
       "haut": "chiffres"
     },
     "/fr/tarifs": {
-      "image": "tarifs-famille",
       "cote": "droite",
       "champ": "lavande",
       "fin": {
@@ -152,7 +149,6 @@
       "haut": "prix"
     },
     "/fr/academie": {
-      "image": "academie-transmission",
       "cote": "gauche",
       "champ": "lavande",
       "bande": {
@@ -170,17 +166,14 @@
         "forme": "centre"
       },
       "figures": {
-        "projet": "academie-programme",
         "famille": "academie-famille"
       },
       "pleine": [
-        "projet",
         "famille"
       ],
       "fonds": {
         "famille": "lavande"
       },
-      "cadre": "libre",
       "portraits": {
         "mot": "portrait-directeur",
         "fondateurs": {
@@ -190,15 +183,10 @@
       }
     },
     "/fr/articles": {
-      "image": "articles",
       "cote": "droite",
-      "champ": "blanc",
-      "figures": {
-        "orientation": "articles-reponse"
-      }
+      "champ": "blanc"
     },
     "/fr/aide": {
-      "image": "aide",
       "cote": "gauche",
       "champ": "blanc",
       "gabarit": "question",
@@ -210,7 +198,6 @@
       }
     },
     "/fr/avis": {
-      "image": "avis",
       "cote": "droite",
       "champ": "lavande",
       "fin": {
@@ -220,19 +207,14 @@
         "href": "/fr/cours",
         "seuil": true
       },
-      "figures": {
-        "transparence": "avis-lien"
-      },
       "bande": {
-        "image": "avis-halqa",
         "apres": "avis",
-        "forme": "cercle",
         "phrase": "Chaque avis est lu par la direction avant d’être publié.",
-        "sous": "Le texte n’est jamais modifié : il est publié tel quel, ou il ne l’est pas."
+        "sous": "Le texte n’est jamais modifié : il est publié tel quel, ou il ne l’est pas.",
+        "fond": "lavande"
       }
     },
     "/fr/recrutement": {
-      "image": "recrutement",
       "cote": "gauche",
       "champ": "blanc",
       "fin": {
@@ -242,22 +224,15 @@
         "href": "/connexion"
       },
       "figures": {
-        "postes": "recrutement-enseigner",
-        "enseignants": "recrutement-langues",
-        "candidature": "recrutement-candidature"
-      },
-      "pleine": [
-        "enseignants"
-      ]
+        "enseignants": "recrutement-question"
+      }
     },
     "/fr/contact": {
-      "image": "contact",
       "cote": "droite",
       "champ": "lavande",
       "gabarit": "contact"
     },
     "/fr/protection-des-enfants": {
-      "image": "protection",
       "cote": "droite",
       "champ": "blanc",
       "gabarit": "lecture"
@@ -294,31 +269,26 @@
     },
     "/fr/autres-chemins": {
       "gabarit": "lecture",
-      "image": "autres-chemins",
       "cote": "droite",
       "champ": "blanc"
     },
     "/fr/articles/apprendre-le-coran-a-son-enfant": {
       "gabarit": "lecture",
-      "image": "article-enfant",
       "cote": "droite",
       "champ": "blanc"
     },
     "/fr/articles/enfant-fatigue-assiduite": {
       "gabarit": "lecture",
-      "image": "article-fatigue",
       "cote": "gauche",
       "champ": "blanc"
     },
     "/fr/articles/apprendre-le-coran-seul-sans-enseignant": {
       "gabarit": "lecture",
-      "image": "article-seul",
       "cote": "droite",
       "champ": "blanc"
     },
     "/fr/articles/apprendre-le-coran-en-groupe": {
       "gabarit": "lecture",
-      "image": "article-groupe",
       "cote": "gauche",
       "champ": "blanc"
     }

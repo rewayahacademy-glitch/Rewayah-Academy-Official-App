@@ -25,25 +25,24 @@ cinquièmes de son encre. Une nouvelle section n'a rien à déclarer : elle pren
 
 Un seul motif : l'arche du symbole (M-21 : l'arche est le livre, la porte ouverte est l'accès, le cercle est la halqa). Aucune autre forme décorative ; aucun dégradé dans la version claire.
 
-## Les images (lot du 23/12/2026)
+## Les images (directeur, 24/12/2026 : « Les personnages abstraits ici ne sont pas adaptés. »)
 
-Trois sortes d'images, et aucune autre (`content/images.json`) :
+Deux sortes d'images, et aucune autre (`content/images.json`) :
 
-- **Les dessins**, au style Silhouette validé par le directeur le 04/11/2026 pour les publications (compétence `style-silhouette-rewayah`,
-  chapitre « Publications » du design system). Une image = une fonction dans `dessins.py`, faite avec les pièces de `silhouettes.py` ; le tracé est
-  posé dans la page, sans fichier. Un aplat par image (violet, lavande ou violet profond), des personnes en arches à l'encre, sans visage, deux
-  bracelets au bras des femmes, le Coran toujours sur un pupitre ou tenu, et Bab : une seule fois par image, toujours la plus petite arche, un
-  geste différent d'une image à la suivante, celui qui apprend et jamais l'enseignant. Aucun drapeau, aucun texte dans le dessin.
-  `silhouettes.controler` refuse ce que le style interdit (`tests/test_silhouettes.py`).
-- **Les captures de l'application**, toujours vraies, dans la langue de la page (français, arabe, anglais ; les pages espagnoles et portugaises
-  montrent l'écran anglais et le disent), avec des données de démonstration. Elles se posent dans le téléphone, l'ordinateur ou la carte que le
-  dessin leur trace ; rien ne passe devant. Une mention par page, sous la première. Comment les refaire :
+- **Les écrans de l'application**, toujours vrais, dans la langue de la page (français, arabe, anglais ; les pages espagnoles et portugaises
+  montrent l'écran anglais et le disent), avec des données de démonstration. Ils se posent sur l'arche de la marque : dans un téléphone, dans un
+  ordinateur, ou en morceau agrandi sur sa carte. Une mention par page, sous la première image. Comment les refaire :
   `docs/current/SITE-AMELIORATION-2026-12-23/captures-application/LIRE.md`.
 - **Les photos des fondateurs**, fournies par le directeur, désaturées.
 
-Ajouter une image : écrire sa fonction (`@scene("nom", 800, 1000)`), son texte de remplacement dans `images.json` (« dessins ») et ses quatre
-traductions dans `ui.*.json`, puis la nommer dans `direction.json`. En arabe, le dessin se retourne (on avance vers la gauche) ; la fente de Bab,
-qui est la porte du logo, et les captures ne se retournent jamais. La page du Coran ne se montre que dans la vraie salle, entière, sur la page Cours.
+Aucun personnage ni objet dessiné, nulle part : `cadres.relire` refuse tout tracé qui n'est ni une fenêtre, ni un appareil, ni une carte
+(`tests/test_cadres.py`), et le même contrôle relit les pages construites. **Une image dit la même chose que son texte ; quand aucun écran ne le
+dit, il n'y a pas d'image.** Jamais un prix dans une image (il change), jamais une page du Coran.
+
+Ajouter une image : rendre l'écran (`LIRE.md`), l'ajouter à `decouper.py`, écrire sa composition dans `cadres.py` (`@scene("nom", 800, 1000)`),
+son texte de remplacement dans `images.json` (« captures ») et ses quatre traductions dans `ui.*.json`, puis la nommer dans `direction.json`. Si la
+composition d'un ordinateur devient illisible au téléphone, en écrire une seconde (`ecran="tel"`) : la feuille de style n'en montre qu'une. En
+arabe, la composition se retourne, l'écran jamais : il est déjà en arabe.
 
 ## Valeurs
 
@@ -58,20 +57,18 @@ qui est la porte du logo, et les captures ne se retournent jamais. La page du Co
 
 ## Composition
 
-- La direction de chaque page tient dans `content/direction.json` : image du haut et son côté, champ, cadre (`libre` pour le panorama), gabarit, images de section, bande d'image, bande d'appel finale.
+- La direction de chaque page tient dans `content/direction.json` : image du haut et son côté, champ, gabarit, images de section, bande d'image, bande d'appel finale.
 - Le haut des pages alterne droite et gauche d'une page à l'autre ; dans une page, les images de section alternent d'une section à l'autre (`alternance()` dans `build_site.py`).
 - Hauts de page (`haut` dans `direction.json`) :
-  - **scène**, le texte sur 6 colonnes et l'illustration en grand sur 6 ;
-  - **gros plan** (Familles), une grande arche qui déborde du bord de l'écran ;
+  - **sobre**, sans image : le titre, sa phrase, son bouton, et la porte du logo en contour ;
+  - **gros plan** (Familles), une grande arche qui déborde du bord de l'écran, et les téléphones qui en sortent ;
   - **parcours** (Cours), les quatre arches qui montent ; dans chacune, ce que l'élève lit à cette étape, en arabe (`parcours_arabe`, décoratif) ;
-  - **prix** (Tarifs), les deux prix en grand ; au téléphone, ils passent avant l'image ;
+  - **prix** (Tarifs), la question à gauche, les deux prix en grand à droite, sans image ;
   - **texte** (Comment ça marche), le titre à gauche, la phrase et le bouton à droite, les étapes juste dessous ;
-  - **panorama** (L'académie), le titre et sa phrase sur une ligne, puis une arcade sur toute la largeur ;
-  - **document**, pour les pages légales : le titre traverse la page.
 - Une section sans image garde son titre collé pendant la lecture ; deux sections sans image qui se suivent sont posées côte à côte, en deux champs ; une section avec image pose le texte et la scène côte à côte, dès la tablette.
-- Un dessin n'appartient qu'à un endroit du site, sauf celui d'un article, qu'on reconnaît de sa carte à sa page.
+- Une composition n'appartient qu'à un endroit du site.
 - Fonds (`fonds` dans `direction.json`) : une section par page passe sur la lavande de la salle, une autre sur le prune profond, sur toute la largeur. Une bande sans image est une phrase seule, en grand, sur son fond.
-- Aucune ombre floue sous un dessin : la seule ombre est celle, plate, d'un saut ou d'une carte.
+- Aucune ombre floue sous une image : la seule ombre est celle, plate, d'une carte.
 - La bande d'appel finale porte un mot géant sur l'accueil seulement ; les pages intérieures ferment sur une bande sobre.
 - Téléphone : le texte d'abord, l'image ensuite. Le titre de la page fait 1,6 à 1,8 fois un titre de section (24 px) et tient en deux lignes dès 360 px.
 - Tablette (600 à 839 px) : ce n'est pas un téléphone étiré. Le haut de page, les étapes et les paires de sections tiennent en deux colonnes ; une arche ne prend jamais tout l'écran.
@@ -103,8 +100,8 @@ qui est la porte du logo, et les captures ne se retournent jamais. La page du Co
 
 ## Un lien partagé (lot du 23/12/2026)
 
-- Une image par langue, la même pour toutes les pages de la langue : `assets/partage-<langue>.jpg`, 1200 × 630, moins de 300 Ko. Aplat violet, logo blanc, le titre de l'accueil, une petite classe.
-- Tout est centré : des messageries n'en gardent que le carré du milieu, où le titre français, le titre arabe et Bab tiennent en entier.
+- Une image par langue, la même pour toutes les pages de la langue : `assets/partage-<langue>.jpg`, 1200 × 630, moins de 300 Ko. Aplat violet, logo blanc, le titre de l'accueil, la vraie salle de classe sur un ordinateur.
+- Tout est centré : des messageries n'en gardent que le carré du milieu.
 - `python3 site-public/partage.py` les refait (Chromium et Pillow ; la construction du site n'en a pas besoin). Le titre est écrit dans chaque fichier : un test le compare à celui de la page.
 - WhatsApp et Facebook n'annoncent aucune langue : pour `rewayahacademy.com`, ils lisent `/langue`, qui porte l'image française.
 
@@ -119,10 +116,10 @@ qui est la porte du logo, et les captures ne se retournent jamais. La page du Co
 
 `styles/motion.js`, sans bibliothèque. Le défilement reste natif ; les scènes lisent la position de la page et posent des variables CSS.
 
-- Accueil : la porte. L'arche grandit au défilement, puis la classe s'ouvre dans sa lumière. La pièce finit par un bas arrondi, en miroir de la bande d'appel.
-- Accueil : les chapitres. La fenêtre reste, les dessins changent, un seul à la fois. En mouvement réduit ou sans script, rien n'est épinglé : chaque chapitre porte son dessin.
+- Accueil : la porte. L'arche et son téléphone grandissent au défilement, puis la classe s'ouvre dans sa lumière. La pièce finit par un bas arrondi, en miroir de la bande d'appel.
+- Accueil : les chapitres. La fenêtre reste, les écrans changent, un seul à la fois. En mouvement réduit ou sans script, rien n'est épinglé : chaque chapitre porte le sien.
 - Entrées des sections : 220 ms, échelon de 35 ms, au plus 400 ms. Les titres de haut de page montent ligne par ligne.
-- Dessins : les silhouettes se lèvent l'une après l'autre, en 395 ms au plus ; au survol, Bab fait signe une fois. Les captures ne bougent pas.
+- Un écran de l'application ne bouge jamais seul : il entre avec sa section.
 - En-tête : il s'efface en descendant et revient en remontant.
 - Pied de page : en rideau (version claire seulement).
 

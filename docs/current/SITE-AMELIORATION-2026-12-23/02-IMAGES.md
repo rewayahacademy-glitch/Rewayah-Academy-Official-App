@@ -1,5 +1,9 @@
 # Lot 2 : des images qui disent ce que la page dit
 
+> **Remplacée le 24/12/2026.** Le directeur a refusé les personnages dessinés : « Les personnages abstraits ici ne sont pas adaptés. » Les 45 dessins sont
+> retirés du site et de son code ; seuls les vrais écrans de l'application restent. La fiche `12-SANS-PERSONNAGE.md` dit ce qui est montré maintenant. Celle-ci
+> n'est gardée que pour l'histoire.
+
 Suite de l'audit (`00-AUDIT.md`), partie « images ». Directeur, 23/12/2026 : « actuellement, les images sont pas bonnes ».
 
 Le même rendu en trois dimensions, une porte violette et des personnages de synthèse, revenait sur toutes les pages : il ne montrait ni une classe

@@ -92,6 +92,7 @@ List<Override> _surchargesSite(
   AccesSalle? acces,
   String enseignant = 'Ibrahim',
   String eleve = 'Yusuf',
+  String? titre = 'sayyid',
   int pageCoran = 1,
 }) {
   final DateTime t0 = (maintenant ?? DateTime.now().toUtc()).subtract(
@@ -134,7 +135,7 @@ List<Override> _surchargesSite(
           ? ProfilEnseignant(
               prenom: enseignant,
               identifiant: 'RA-26-t1',
-              titre: 'sayyid',
+              titre: titre,
             )
           : null,
     ),
@@ -186,6 +187,7 @@ Future<FauxMoteurSalle> monterSalleSite(
   AccesSalle? acces,
   String enseignant = 'Ibrahim',
   String eleve = 'Yusuf',
+  String? titre = 'sayyid',
   int pageCoran = 1,
 }) async {
   fixerVueCapture(tester, taille, densite, zoneSure: zoneSure);
@@ -212,6 +214,7 @@ Future<FauxMoteurSalle> monterSalleSite(
         acces: acces,
         enseignant: enseignant,
         eleve: eleve,
+        titre: titre,
         pageCoran: pageCoran,
       ),
       themeMode: theme,

@@ -52,7 +52,7 @@ class ArabeDeDroiteAGauche(unittest.TestCase):
         for classe in ("article-carte__texte", "article-carte__meta", "articles__tete"):
             self.assertRegex(liste, rf'<(?:div|p) lang="ar" dir="rtl" class="{classe}"', classe)
         article = lire("ar/articles/enfant-fatigue-assiduite.html")
-        for classe in ("entete-page__texte", "entete-page__suite", "article-signature"):
+        for classe in ("entete-page__texte", "article-signature"):
             self.assertRegex(article, rf'<(?:div|p) lang="ar" dir="rtl" class="{classe}', classe)
 
     def test_les_langues_de_gauche_a_droite_ne_changent_pas(self) -> None:
@@ -231,7 +231,7 @@ class RacineChoisitLaLangue(unittest.TestCase):
         self.assertEqual(set(textes), {"ar", "en", "es", "pt"})
         self.assertEqual(textes["ar"]["s"], "rtl")
         for langue, t in textes.items():
-            self.assertTrue(all(t["t"]) and len(t["t"]) == 6, langue)
+            self.assertTrue(all(t["t"]) and len(t["t"]) == 5, langue)   # titre, grand titre, phrase, les deux gestes
         # Sa langue change une fois ouverte : elle garde la feuille entiere, polices arabes comprises.
         self.assertIn('<link rel="stylesheet" href="/fr/assets/site.css">', h)
 
