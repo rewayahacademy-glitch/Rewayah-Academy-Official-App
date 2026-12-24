@@ -99,7 +99,7 @@
      "id": "tarifs",
      "title": "El precio, por alumno y por mes.",
      "paragraphs": [
-      "El precio depende de la edad del alumno. El pago por adelantado, el padrinazgo y la beca se detallan en la página de precios. El importe final se indica antes del pago."
+      "El precio depende de la edad del alumno. Usted paga mes a mes. El padrinazgo y la beca se detallan en la página de precios. El importe final se indica antes del pago."
      ],
      "links": [
       {
@@ -384,7 +384,7 @@
   },
   "/fr/tarifs": {
    "title": "Precios de las clases de Corán en línea | Rewayah Academy",
-   "description": "Los precios por mes, los descuentos del hogar, el pago por adelantado y un simulador para calcular la tarifa de su familia, sin impuestos.",
+   "description": "Los precios por mes, los descuentos del hogar y un simulador para calcular la tarifa de su familia, sin impuestos.",
    "h1": "Precios de los cursos de Corán",
    "intro": "El precio de una plaza en una clase reducida, por alumno y por mes, sin impuestos, y todos los descuentos. El importe final se le indica antes del pago.",
    "sections": [

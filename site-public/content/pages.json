@@ -122,7 +122,7 @@
           "id": "tarifs",
           "title": "Le prix, par élève et par mois.",
           "paragraphs": [
-            "Le prix dépend de l'âge de l'élève. Le paiement d'avance, le parrainage et la bourse sont détaillés sur la page des tarifs. Le montant final est indiqué avant paiement."
+            "Le prix dépend de l'âge de l'élève. Vous payez mois par mois. Le parrainage et la bourse sont détaillés sur la page des tarifs. Le montant final est indiqué avant paiement."
           ],
           "links": [
             {
@@ -407,7 +407,7 @@
     },
     "/fr/tarifs": {
       "title": "Tarifs des cours de Coran en ligne | Rewayah Academy",
-      "description": "Les prix par mois, les remises du foyer, le paiement d'avance et un simulateur pour calculer le tarif de votre famille, hors taxes.",
+      "description": "Les prix par mois, les remises du foyer et un simulateur pour calculer le tarif de votre famille, hors taxes.",
       "h1": "Tarifs des cours de Coran",
       "intro": "Le prix d’une place en petite classe, par élève et par mois, hors taxes, et toutes les remises. Le montant final vous est indiqué avant le paiement.",
       "sections": [
