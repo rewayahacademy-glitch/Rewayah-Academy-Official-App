@@ -24283,5 +24283,56 @@
     "fille": "Une fille",
     "homme": "Un homme",
     "femme": "Une femme"
+  },
+  "programmeBases": {
+    "niveau": "Les bases",
+    "bases1": {
+      "nom": "Les lettres",
+      "description": "Les lettres de l'alphabet, seules et dans le mot.",
+      "objectifs": [
+        "Reconnaît chaque lettre dans le désordre",
+        "Prononce chaque lettre depuis son point de sortie",
+        "Distingue les lettres qui se ressemblent",
+        "Reconnaît une lettre au début, au milieu et à la fin d'un mot"
+      ],
+      "matierePrincipale": "Le livre de lecture de Rewayah\u00a0: les lettres"
+    },
+    "bases2": {
+      "nom": "Lire avec les voyelles",
+      "description": "Jusqu'à la chadda.",
+      "objectifs": [
+        "Lit une lettre avec chacune des trois voyelles",
+        "Lit les voyelles longues et le soukoun",
+        "Lit le tanwin",
+        "Lit la chadda",
+        "Lit un mot de plusieurs syllabes sans épeler"
+      ],
+      "matierePrincipale": "Le livre de lecture de Rewayah\u00a0: les voyelles, jusqu'à la chadda"
+    },
+    "bases3": {
+      "nom": "Lire dans le Coran",
+      "description": "La fin du livre, puis le Mushaf.",
+      "objectifs": [
+        "Lit les dernières pages du livre sans épeler",
+        "Lit une page du Mushaf en suivant ses signes",
+        "Lit d'un rythme régulier, sans revenir en arrière"
+      ],
+      "matierePrincipale": "La fin du livre de lecture, puis le Mushaf",
+      "matiereSecondaireEnfant": "Al-Fatiha, puis An-Nâs, Al-Falaq et Al-Ikhlâs, puis les paroles de la prière et les ablutions, puis les autres invocations",
+      "matiereSecondaire": "Al-Fatiha dès la première semaine, puis An-Nâs, Al-Falaq et Al-Ikhlâs, puis les paroles de la prière et les ablutions, puis les autres invocations"
+    },
+    "bases4": {
+      "nom": "Les sourates courtes, d'Al-Masad à Az-Zalzalah",
+      "description": "Les 13 sourates, d'Al-Masad (111) à Az-Zalzalah (99)\u00a0; les 17 sourates des bases comptent à toute étape.",
+      "objectifs": [
+        "Récite chaque sourate de l'étape de mémoire, sans erreur de mot",
+        "Récite en respectant les voyelles et les lettres longues",
+        "S'arrête aux fins de versets",
+        "Garde les sourates déjà apprises"
+      ],
+      "matierePrincipale": "Le Coran\u00a0: les sourates courtes, d'Al-Masad à Az-Zalzalah",
+      "matiereSecondaireEnfant": "La suite des sourates commencées (An-Nâs, Al-Falaq, Al-Ikhlâs), puis les paroles de la prière et les ablutions, puis les invocations\u00a0; avec la révision de la lecture et l'adab",
+      "matiereSecondaire": "Les paroles de la prière et les ablutions tant qu'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l'adab"
+    }
   }
 }

@@ -58,6 +58,7 @@ import '../com_messages/entree_messages_contexte.dart';
 import '../journee/journee_page.dart'
     show entrerEnSalle, maintenantJourneeProvider, sansPointAEcrire;
 import '../suivi_eleve/entree_bibliotheque.dart';
+import '../../core/suivi/texte_programme.dart';
 
 /// Ce que `mes_groupes_v` ne porte pas encore d'une Classe : son niveau, sa
 /// langue, et le fait que l'enseignant l'assure en remplacement.
@@ -562,7 +563,7 @@ String? _etape(ClasseListee l) {
   final int? ordre = l.detail.etapeOrdre;
   final String? nom = l.detail.etapeNom;
   if (ordre == null || nom == null || nom.trim().isEmpty) return null;
-  return isolerSens(t.enseignant.classes.etape(n: ordre, nom: nom));
+  return isolerSens(t.enseignant.classes.etape(n: ordre, nom: texteProgramme(nom)));
 }
 
 /// La teinte d'identite d'une Classe : stable, prise parmi les teintes

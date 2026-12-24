@@ -4,6 +4,7 @@
 library;
 
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
+import '../../core/i18n/dates_appareil.dart' show dateDansLaPhrase;
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/offre_horaire.dart' show LangueCours;
@@ -113,11 +114,7 @@ String dateCourte(DateTime d) {
 /// La meme date au milieu d'une phrase (« Zakaria, le dimanche 29 novembre », «
 /// avant le mardi 1 decembre ») : en francais, le jour prend une minuscule ;
 /// l'anglais garde sa majuscule, l'arabe n'en a pas.
-String dateDansPhrase(DateTime d) {
-  final String s = dateCourte(d);
-  if (LocaleSettings.currentLocale != AppLocale.fr || s.isEmpty) return s;
-  return s[0].toLowerCase() + s.substring(1);
-}
+String dateDansPhrase(DateTime d) => dateDansLaPhrase(dateCourte(d));
 
 /// L'etat du cycle, en mots.
 String etatEnMots(EtatCycle e) => switch (e) {

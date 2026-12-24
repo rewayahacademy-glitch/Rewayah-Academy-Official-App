@@ -1,0 +1,57 @@
+/// Les textes du programme publie, dans la langue de l'application.
+///
+/// La base ne porte que le francais (`programme_niveaux`). L'anglais et l'arabe
+/// vivent dans `programmeBases`, a cote du francais qui a servi de source. Un
+/// texte de la base se rend dans la langue lue **seulement s'il est encore ce
+/// francais-la** : des que la direction le modifie, c'est son nouveau francais
+/// qui s'affiche, jamais une traduction perimee.
+library;
+
+import '../i18n/strings.g.dart';
+
+/// Tous les textes du programme portes par [textes], toujours dans le meme
+/// ordre.
+List<String> _textes(Translations textes) {
+  final p = textes.programmeBases;
+  return <String>[
+    p.niveau,
+    p.bases1.nom,
+    p.bases1.description,
+    ...p.bases1.objectifs,
+    p.bases1.matierePrincipale,
+    p.bases2.nom,
+    p.bases2.description,
+    ...p.bases2.objectifs,
+    p.bases2.matierePrincipale,
+    p.bases3.nom,
+    p.bases3.description,
+    ...p.bases3.objectifs,
+    p.bases3.matierePrincipale,
+    p.bases3.matiereSecondaireEnfant,
+    p.bases3.matiereSecondaire,
+    p.bases4.nom,
+    p.bases4.description,
+    ...p.bases4.objectifs,
+    p.bases4.matierePrincipale,
+    p.bases4.matiereSecondaireEnfant,
+    p.bases4.matiereSecondaire,
+  ];
+}
+
+/// Le texte sans ce que la mise en page y ajoute : l'espace insecable et
+/// l'apostrophe courbe.
+String _nu(String texte) =>
+    texte.trim().replaceAll('\u00a0', ' ').replaceAll('\u2019', "'");
+
+final List<String> _sources = <String>[
+  for (final String s in _textes(AppLocale.fr.buildSync())) _nu(s),
+];
+
+/// [francais], un texte du programme tel que la base le donne, dans la langue
+/// de l'application ; [francais] lui-meme si la langue est le francais ou si
+/// ce texte n'est pas celui qui a servi de source.
+String texteProgramme(String francais) {
+  if (LocaleSettings.currentLocale == AppLocale.fr) return francais;
+  final int i = _sources.indexOf(_nu(francais));
+  return i < 0 ? francais : _textes(t)[i];
+}

@@ -41,6 +41,7 @@ import '../protection_enfants/notice_securite_enfant.dart';
 import 'etape_eleve.dart';
 import 'observations_eleve.dart';
 import 'preparation_seance.dart';
+import '../../core/suivi/texte_programme.dart';
 
 /// Ce que la fiche montre d'un eleve : sa projection pedagogique, et la Classe
 /// d'ou elle est ouverte (preremplie dans le signalement, W-337).
@@ -415,13 +416,13 @@ class BlocEtapeEleve extends ConsumerWidget {
         LigneRubrique(
           icone: AppIcons.coran,
           libelle: t.enseignant.eleve.etape,
-          legende: etape.nom,
+          legende: texteProgramme(etape.nom),
         ),
         if (etape.objectifs.isNotEmpty)
           LigneRubrique(
             icone: AppIcons.marqueur,
             libelle: t.enseignant.eleve.objectifsEtape,
-            legende: etape.objectifs.join('\n'),
+            legende: etape.objectifs.map(texteProgramme).join('\n'),
           ),
         if (aFinir != null)
           LigneRubrique(

@@ -28,6 +28,7 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/champ_etiquete.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/choix_nombre.dart';
+import '../../core/suivi/texte_programme.dart';
 
 /// La duree prevue proposee pour une tranche sans valeur : une semaine,
 /// le minimum du serveur ; la direction l'ajuste au pas a pas.
@@ -231,7 +232,7 @@ class _FeuilleContenuNiveauEtat extends State<FeuilleContenuNiveau> {
           for (final String objectif in widget.niveau.objectifs)
             Padding(
               padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
-              child: Text(objectif, style: textes.bodyMedium),
+              child: Text(texteProgramme(objectif), style: textes.bodyMedium),
             ),
         Ecart.vXl,
         Text(t.admin.programmes.contenu.livreTitre, style: textes.titleSmall),

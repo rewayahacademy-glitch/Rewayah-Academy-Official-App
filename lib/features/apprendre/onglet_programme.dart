@@ -35,6 +35,7 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../suivi_foyer/carte_suivi_pedagogique.dart';
+import '../../core/suivi/texte_programme.dart';
 
 /// Les cles des tests.
 abstract final class ClesProgramme {
@@ -257,7 +258,7 @@ class _ProgrammeSansEtape extends ConsumerWidget {
           for (final CycleProgramme cycle in programme.cycles)
             if (cycle.etapes.isNotEmpty) ...<Widget>[
               Ecart.vXl,
-              SectionHeader(titre: cycle.nom),
+              SectionHeader(titre: texteProgramme(cycle.nom)),
               Ecart.vMd,
               GroupeReglages(
                 lignes: <LigneRubrique>[
@@ -265,16 +266,16 @@ class _ProgrammeSansEtape extends ConsumerWidget {
                     LigneRubrique(
                       cle: ValueKey<String>('programme-etape-${e.code}'),
                       icone: AppIcons.coran,
-                      libelle: e.nom,
+                      libelle: texteProgramme(e.nom),
                       legende: <String>[
-                        ...e.objectifs,
+                        ...e.objectifs.map(texteProgramme),
                         if (e.matierePrincipale case final String m)
                           LibellesGroupe.insecable(
-                            '${s.matierePrincipale}\u00a0: $m',
+                            '${s.matierePrincipale}\u00a0: ${texteProgramme(m)}',
                           ),
                         if (e.matiereSecondaire case final String m)
                           LibellesGroupe.insecable(
-                            '${s.matiereSecondaire}\u00a0: $m',
+                            '${s.matiereSecondaire}\u00a0: ${texteProgramme(m)}',
                           ),
                         if (e.dureePrevueSemaines != null &&
                             e.dateLimiteSemaines != null)

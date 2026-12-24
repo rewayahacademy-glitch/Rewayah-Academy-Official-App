@@ -26,6 +26,7 @@ import '../../core/widgets/selecteur_niveau_programme.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
+import '../../core/suivi/texte_programme.dart';
 
 /// **Vue par groupe et par cycle, avec exceptions et blocages** (mission).
 class ProgressionPage extends ConsumerStatefulWidget {
@@ -168,7 +169,7 @@ class _Corps extends StatelessWidget {
               ColonneDonnees<EleveProgression>(
                 titre: t.admin.progression.colonneNiveau,
                 texte: (EleveProgression e) =>
-                    e.niveauNomHumain ?? t.admin.progression.sansNiveau,
+                    switch (e.niveauNomHumain) {final String nom => texteProgramme(nom), null => t.admin.progression.sansNiveau},
               ),
               ColonneDonnees<EleveProgression>(
                 titre: t.admin.progression.colonneDepuis,

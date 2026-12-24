@@ -29,6 +29,7 @@ import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/zone_saisie.dart';
 import 'feuille_contenu_niveau.dart';
 import 'section_revision_etape.dart';
+import '../../core/suivi/texte_programme.dart';
 
 /// **Fondation du domaine Pedagogie** : les quatre autres ecrans (Diagnostics,
 /// Progression, Evaluations, Qualite) referencent un niveau
@@ -505,13 +506,13 @@ class _Niveaux extends ConsumerWidget {
               titre: t.admin.programmes.titre,
               role: RoleColonne.identifiante,
               flex: 2,
-              texte: (NiveauProgramme n) => n.nomHumain,
+              texte: (NiveauProgramme n) => texteProgramme(n.nomHumain),
               rendu: (BuildContext context, NiveauProgramme n) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    n.nomHumain,
+                    texteProgramme(n.nomHumain),
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   Text(
