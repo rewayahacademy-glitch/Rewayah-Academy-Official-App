@@ -1,0 +1,146 @@
+{
+  "quoi": "La structure du livre « Les invocations quotidiennes » (directeur, 24/12/2026) : l'ouverture, quatre parties avec leur annonce et leur révision, puis la pratique complète. Les dessins et les paroles sont ceux d'illustres.json : `de`, `a`, `dessin`, `dessins` disent le rang de leur page (depuis 1), `paroles` leur nom. Aucune invocation de plus que celles de ces pages. Les deux paroles qui sont des versets (18 et 19) ne sont écrites que sur leur page. L'anglais est écrit en anglais, pas traduit.",
+  "avant": { "pages": 19, "empreintes": ["5a841b1a", "5e8b5d77", "e3112c4f", "08b928cf", "a5f51b26", "9d00fdfb"] },
+  "parties": [
+    { "de": 1, "a": 3, "dessin": 1, "revision": [{ "dessins": [3, 1, 2], "colonnes": 3, "mini": 195, "maxi": 330 }, { "paroles": ["inv-1", "inv-2", "inv-3"] }] },
+    { "de": 4, "a": 8, "dessin": 4, "revision": [{ "paroles": ["inv-5", null, "inv-7"] }, { "dessins": [8, 4], "colonnes": 2, "mini": 195, "maxi": 330 }] },
+    { "de": 9, "a": 14, "dessin": 13, "revision": [{ "dessins": [13, 10, 12, 9, 14, 11], "colonnes": 3, "mini": 195, "maxi": 330 }] },
+    { "de": 15, "a": 19, "dessin": 15, "revision": [{ "dessins": [17, 16, 19, 15, 18], "colonnes": 3, "mini": 195, "maxi": 330 }] }
+  ],
+  "ensemble": { "dessin": 9 },
+  "pratique": { "dessins": [9, 11, 12, 1, 2, 3, 13, 4, 15, 16, 5, 6, 7, 8, 19, 17, 14, 18, 10], "colonnes": 5, "mini": 210, "maxi": 250, "dessous": "page" },
+  "fr": {
+    "avant": "Avant de commencer",
+    "partie": "Partie",
+    "revision": "Révision",
+    "sous": "Les paroles de tous les jours",
+    "eleve": {
+      "tu": ["Regarde le dessin : il dit à quel moment.", "Dis la parole avec ton enseignant, puis sans lui.", "Dans la journée, dis-la à son moment : c'est là qu'on la retient."],
+      "vous": ["Regardez le dessin : il dit à quel moment.", "Dites la parole avec l'enseignant, puis sans lui.", "Dans la journée, dites-la à son moment : c'est là qu'on la retient."]
+    },
+    "enseignant": ["Dites le moment, puis la parole : l'élève retient les deux.", "Faites d'abord redire celles qu'il sait déjà.", "Tournez la page quand la parole vient sans lire."],
+    "parties": [
+      {
+        "nom": "À table",
+        "dit": "Avant, après, et quand on a oublié",
+        "resume": "Trois paroles pour les repas : avant de manger ou de boire, après, et quand on a oublié au début.",
+        "apprend": ["Avant de manger ou de boire", "Quand on a oublié au début", "Après avoir mangé ou bu"],
+        "eleve": { "tu": "Dis-les à chaque repas, même sans ton livre.", "vous": "Dites-les à chaque repas, même sans votre livre." },
+        "enseignant": "Demandez à l'élève ce qu'il a dit à son dernier repas.",
+        "revision": {
+          "consignes": [{ "tu": "À chaque dessin, sa parole : dis la lettre, puis le numéro.", "vous": "À chaque dessin, sa parole : dites la lettre, puis le numéro." }, null],
+          "questions": ["Que dit-on avant de boire ?", "Au milieu du repas, on se souvient qu'on n'a rien dit : que dit-on ?"]
+        }
+      },
+      {
+        "nom": "Avec les autres",
+        "dit": "Saluer, éternuer, remercier",
+        "resume": "Des paroles pour saluer, pour répondre à celui qui éternue, et pour remercier.",
+        "apprend": ["Saluer quelqu'un qu'on rencontre", "Quand on éternue, et ce qu'on se répond", "Remercier"],
+        "eleve": { "tu": "Entraîne-toi à deux : l'un commence, l'autre répond.", "vous": "Entraînez-vous à deux : l'un commence, l'autre répond." },
+        "enseignant": "Prenez un rôle, l'élève prend l'autre ; puis échangez.",
+        "revision": {
+          "consignes": [{ "tu": "Quelqu'un éternue. Une réponse est cachée : dis les trois paroles.", "vous": "Quelqu'un éternue. Une réponse est cachée : dites les trois paroles." }, "Et ici, que dit-on ?"],
+          "questions": ["Qui dit la première parole ? Et la deuxième ?"]
+        }
+      },
+      {
+        "nom": "À la maison",
+        "dit": "Se lever, sortir, rentrer, dormir",
+        "resume": "La journée commence et finit par une parole. Entre les deux, il y en a une à chaque porte.",
+        "apprend": ["Au réveil, et avant de dormir", "Avant d'entrer aux toilettes, et en sortant", "En sortant de la maison, et en rentrant"],
+        "eleve": { "tu": "Apprends-les deux par deux : entrer et sortir, se lever et dormir.", "vous": "Apprenez-les deux par deux : entrer et sortir, se lever et dormir." },
+        "enseignant": "Celle du réveil et celle de la sortie sont longues : donnez-leur plus de temps.",
+        "revision": {
+          "consignes": [{ "tu": "Que dit-on à chaque moment ? Dis la lettre, puis la parole.", "vous": "Que dit-on à chaque moment ? Dites la lettre, puis la parole." }],
+          "questions": ["Quels dessins vont deux par deux ?", "Laquelle de ces paroles dit-on aussi avant de manger ?"]
+        }
+      },
+      {
+        "nom": "À la mosquée et dans le cœur",
+        "dit": "La mosquée, la colère, le savoir",
+        "resume": "Deux paroles pour la mosquée. Puis trois pour ce qu'on a dans le cœur : la colère, ses parents, le savoir.",
+        "apprend": ["Entrer à la mosquée, et en sortir", "Quand la colère monte", "Pour ses parents, et pour demander le savoir"],
+        "eleve": { "tu": "Demande à ton enseignant ce que veut dire chaque parole.", "vous": "Demandez à l'enseignant ce que veut dire chaque parole." },
+        "enseignant": "Le sens de chaque parole s'affiche avec « Lecture et sens ».",
+        "revision": {
+          "consignes": [{ "tu": "Que dit-on à chaque moment ? Dis la lettre, puis la parole.", "vous": "Que dit-on à chaque moment ? Dites la lettre, puis la parole." }],
+          "questions": ["Que demande-t-on en entrant à la mosquée ? Et en sortant ?", "Quelles paroles commencent par le même mot ?"]
+        }
+      }
+    ],
+    "ensemble": { "nom": "Toutes les invocations", "dit": "Une journée, du réveil au coucher" },
+    "pratique": {
+      "nom": "La pratique complète",
+      "consigne": { "tu": "Une journée entière, du réveil au coucher. À chaque dessin, dis la parole.", "vous": "Une journée entière, du réveil au coucher. À chaque dessin, dites la parole." },
+      "etapes": {
+        "tu": ["Avec cette page. Un doute ? Va à la page écrite dessous.", "Le livre fermé : ton enseignant dit le moment.", "Chez toi, chaque parole à son moment."],
+        "vous": ["Avec cette page. Un doute ? Allez à la page écrite dessous.", "Le livre fermé : l'enseignant dit le moment.", "Chez vous, chaque parole à son moment."]
+      }
+    }
+  },
+  "en": {
+    "avant": "Before you start",
+    "partie": "Part",
+    "revision": "Review",
+    "sous": "Words for every day",
+    "eleve": ["Look at the picture. It shows you when to say the words.", "Say them with your teacher, then on your own.", "During the day, say them when the moment comes. That is how they stay with you."],
+    "enseignant": ["Name the moment, then say the words, so the student learns both.", "First, go over the ones already learned.", "Turn the page when the words come without reading."],
+    "parties": [
+      {
+        "nom": "At the table",
+        "dit": "Before, after, and when you forget",
+        "resume": "Three things to say at meals: before you eat or drink, afterwards, and when you forgot at the start.",
+        "apprend": ["Before eating or drinking", "When you forgot at the start", "After eating or drinking"],
+        "eleve": "Say them at every meal, even without your book.",
+        "enseignant": "Ask the student what was said at the last meal.",
+        "revision": {
+          "consignes": ["Match each picture to its words. Say the letter, then the number.", null],
+          "questions": ["What do you say before you drink?", "Halfway through the meal, you remember that you said nothing. What do you say?"]
+        }
+      },
+      {
+        "nom": "With others",
+        "dit": "Greeting, sneezing, thanking",
+        "resume": "Words to greet people, to answer someone who sneezes, and to say thank you.",
+        "apprend": ["Greeting someone you meet", "When someone sneezes, and the replies", "Saying thank you"],
+        "eleve": "Practise in pairs: one starts, the other answers.",
+        "enseignant": "Take one role and give the student the other, then swap.",
+        "revision": {
+          "consignes": ["Someone sneezes. One reply is hidden. Say all three.", "And here, what do you say?"],
+          "questions": ["Who says the first words? And the second?"]
+        }
+      },
+      {
+        "nom": "At home",
+        "dit": "Waking, going out, coming in, sleeping",
+        "resume": "The day begins and ends with words to say. In between, there are some for every door.",
+        "apprend": ["When you wake up, and before you sleep", "Before you go into the bathroom, and when you come out", "When you leave the house, and when you come home"],
+        "eleve": "Learn them two by two: going in and coming out, waking and sleeping.",
+        "enseignant": "The ones for waking up and for leaving the house are long. Give them more time.",
+        "revision": {
+          "consignes": ["What do you say each time? Say the letter, then the words."],
+          "questions": ["Which pictures go together, two by two?", "Which of these do you also say before eating?"]
+        }
+      },
+      {
+        "nom": "At the mosque and in the heart",
+        "dit": "The mosque, anger, knowledge",
+        "resume": "Two for the mosque. Then three for what is in your heart: anger, your parents, knowledge.",
+        "apprend": ["Going into the mosque, and coming out", "When you feel anger rising", "For your parents, and to ask for knowledge"],
+        "eleve": "Ask your teacher what each one means.",
+        "enseignant": "The meaning of each one can be shown under the words.",
+        "revision": {
+          "consignes": ["What do you say each time? Say the letter, then the words."],
+          "questions": ["What do you ask for when you enter the mosque? And when you leave?", "Which ones begin with the same word?"]
+        }
+      }
+    ],
+    "ensemble": { "nom": "All the supplications", "dit": "A whole day, from morning to night" },
+    "pratique": {
+      "nom": "Full practice",
+      "consigne": "A whole day, from waking up to going to sleep. Say the words for each picture.",
+      "etapes": ["With this page. Not sure? Go to the page written below.", "Book closed: your teacher names the moment.", "At home, each one at its moment."]
+    }
+  }
+}
