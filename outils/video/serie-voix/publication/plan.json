@@ -219,7 +219,7 @@
   "quand": "2027-01-12T09:00",
   "etat": "prévue",
   "youtube": "2027-02-02T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v45": {
   "quand": "2027-01-12T18:30",
@@ -255,7 +255,7 @@
   "quand": "2027-01-15T09:00",
   "etat": "prévue",
   "youtube": "2027-02-09T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v01": {
   "quand": "2027-01-15T18:30",
@@ -339,7 +339,7 @@
   "quand": "2027-01-22T09:00",
   "etat": "prévue",
   "youtube": "2027-02-23T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v61": {
   "quand": "2027-01-22T18:30",
@@ -351,7 +351,7 @@
   "quand": "2027-01-23T09:00",
   "etat": "prévue",
   "youtube": "2027-02-25T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v54": {
   "quand": "2027-01-23T18:30",
@@ -363,7 +363,7 @@
   "quand": "2027-01-24T09:00",
   "etat": "prévue",
   "youtube": "2027-02-26T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v51": {
   "quand": "2027-01-24T18:30",
@@ -399,7 +399,7 @@
   "quand": "2027-01-27T09:00",
   "etat": "prévue",
   "youtube": "2027-03-04T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v41": {
   "quand": "2027-01-27T18:30",
@@ -459,7 +459,7 @@
   "quand": "2027-02-01T09:00",
   "etat": "prévue",
   "youtube": "2027-03-14T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v53": {
   "quand": "2027-02-01T18:30",
@@ -483,7 +483,7 @@
   "quand": "2027-02-03T09:00",
   "etat": "prévue",
   "youtube": "2027-03-18T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v48": {
   "quand": "2027-02-03T18:30",
@@ -495,7 +495,7 @@
   "quand": "2027-02-04T09:00",
   "etat": "prévue",
   "youtube": "2027-03-20T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v58": {
   "quand": "2027-02-04T18:30",
@@ -507,7 +507,7 @@
   "quand": "2027-02-05T09:00",
   "etat": "prévue",
   "youtube": "2027-03-22T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v77": {
   "quand": "2027-02-05T18:30",
@@ -555,7 +555,7 @@
   "quand": "2027-02-09T09:00",
   "etat": "prévue",
   "youtube": "2027-03-29T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v22": {
   "quand": "2027-02-09T18:30",
@@ -567,7 +567,7 @@
   "quand": "2027-02-10T09:00",
   "etat": "prévue",
   "youtube": "2027-03-31T18:30",
-  "attend": "garder"
+  "attend": ""
  },
  "v23": {
   "quand": "2027-02-10T18:30",

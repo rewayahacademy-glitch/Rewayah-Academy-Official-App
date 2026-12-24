@@ -1,5 +1,5 @@
 {
- "etat": "24/12/2026, 11 h 10 : feu vert du pilote (« Applique ton plan pour les quatre petits films (25, 26, 27 et 28 décembre à 18 h Guinée), avec les textes corrigés […], et les déplacements que tu as décrits »), après les cinq « Je garde » du directeur (collection avis, 10 h 49 à 10 h 50). Les quinze déplacements sont faits et relus (11 h 13 à 11 h 14). Les quatre petits films se programment dès que la fabrique a déposé leurs fichiers dans le dépôt privé (serie-2026-12/courts-parents/). Le grand film ne se programme qu'après son « Je garde » sur la version finie, avec la scène du jeu.",
+ "etat": "24/12/2026, 11 h 34. Feu vert du pilote à 11 h 10, après les cinq « Je garde » du directeur (page « Sortir le film des parents », collection avis, 10 h 49 à 10 h 50). Les quinze déplacements sont faits et relus. Les quatre petits films sont programmés et relus : copies identiques aux films gardés (la fabrique a comparé montage et son). Il reste à ajouter sur YouTube « S'il tombe malade ? » (24/12 après 18 h 30) et « Et le lien ? » (25/12 après 18 h 30) : Buffer ne garde que dix publications d'avance. « C'était bien. » se pose sur Facebook de la main du directeur, le 25 à 18 h. Le grand film ne se programme qu'après son NOUVEAU « Je garde » sur la version finie, avec la scène du jeu.",
  "heures": "Heure de Guinée (UTC).",
  "films": [
   {
@@ -15,6 +15,13 @@
     "facebook": "Vous demandez : « C'était comment ? » Il répond : « C'était bien. » Et ce soir, que savez-vous vraiment de son cours ?\n\nChez nous, vous savez s'il était là, s'il est arrivé en retard, et ce qu'il doit renforcer.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465",
     "tiktok": "« C'était bien. » D'accord… mais qu'a-t-il appris ? Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com #coran #coursdecoran #parentsmusulmans #apprendrelecoran #islam",
     "titre_youtube": "« C'était bien » : comment savoir ce que votre enfant a vraiment appris"
+   },
+   "programme": {
+    "film_buffer": "6b2d01592549fc126c0d7a79",
+    "couverture_tiktok_ms": 23400,
+    "tiktok": "metricool 484050881",
+    "youtube": "buffer 6b2d01f7cf4001168b72e58d",
+    "facebook": "de sa main"
    }
   },
   {
@@ -30,6 +37,14 @@
     "facebook": "Vous payez un cours de Coran. Savez-vous où va chaque part ?\n\nChez nous, c'est écrit, ligne par ligne. Regardez, puis vérifiez vous-même.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465",
     "tiktok": "Où va l'argent d'un cours de Coran ? On vous le montre, ligne par ligne. Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com #coran #coursdecoran #parentsmusulmans #apprendrelecoran #islam",
     "titre_youtube": "Prix d'un cours de Coran en ligne : où va l'argent, ligne par ligne"
+   },
+   "programme": {
+    "film_buffer": "6b2d015aa058d7495b46a6c2",
+    "image_buffer": "6b2d01722b17905d139e0d82",
+    "couverture_tiktok_ms": 5300,
+    "tiktok": "metricool 484051243",
+    "facebook": "metricool 484051530",
+    "youtube": "buffer 6b2d01f72880381f1951c7e4"
    }
   },
   {
@@ -39,13 +54,21 @@
    "facebook": "18:00 metricool, avec l'image",
    "tiktok": "18:00 metricool",
    "youtube": "18:30 buffer",
-   "avant": "relire le matin même les deux nombres montrés (candidats, pays)",
+   "avant": "relire le matin même les deux nombres : le film dit « plus de 700 enseignants candidats » et « plus de 30 pays », au 24 décembre 2026. Exacts le 24/12. S'ils passent sous 700 ou 30 : retirer les trois publications, le dire au pilote et à la fabrique",
    "fichier": "tele-enseignants.mp4",
    "vignette": "vignette-malade.jpg",
    "textes": {
     "facebook": "L'enseignant est malade. D'habitude, le cours saute, et la nouvelle date, c'est « on verra ».\n\nVoici ce qui se passe chez nous.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465",
     "tiktok": "Et si l'enseignant est malade ce soir ? Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com #coran #coursdecoran #parentsmusulmans #apprendrelecoran #islam",
     "titre_youtube": "Cours de Coran en ligne : et si l'enseignant est absent ?"
+   },
+   "programme": {
+    "film_buffer": "6b2d015aa2e584b19b5569d1",
+    "image_buffer": "6b2d01722b17905d139e0d85",
+    "couverture_tiktok_ms": 2000,
+    "tiktok": "metricool 484051765",
+    "facebook": "metricool 484052029",
+    "youtube": "à créer le 24/12 après 18 h 30"
    }
   },
   {
@@ -61,6 +84,14 @@
     "facebook": "« Le cours de ce soir : nouveau lien. » Vous avez déjà cherché le bon, à l'heure du cours ?\n\nEt ce n'est que le début de la visite.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465",
     "tiktok": "Trois liens dans le groupe. Lequel est le bon ? Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com #coran #coursdecoran #parentsmusulmans #apprendrelecoran #islam",
     "titre_youtube": "Cours de Coran en ligne : et si on arrêtait de chercher le lien ?"
+   },
+   "programme": {
+    "film_buffer": "6b2d015b2b17905d139e0d65",
+    "image_buffer": "6b2d01722549fc126c0d7a9c",
+    "couverture_tiktok_ms": 19300,
+    "tiktok": "metricool 484052256",
+    "facebook": "metricool 484052450",
+    "youtube": "à créer le 25/12 après 18 h 30"
    }
   },
   {
