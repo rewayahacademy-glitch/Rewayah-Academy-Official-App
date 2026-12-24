@@ -134,9 +134,17 @@ class TexteContrat extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      ExcludeSemantics(child: Text('•', style: corps)),
+                      ExcludeSemantics(
+                        child: SelectionContainer.disabled(
+                          child: Text('•', style: corps),
+                        ),
+                      ),
                       Ecart.hSm,
-                      Expanded(child: TexteSansCoupure(l.texte, style: corps)),
+                      Expanded(
+                        child: ElementDeListeCopiable(
+                          child: TexteSansCoupure(l.texte, style: corps),
+                        ),
+                      ),
                     ],
                   )
                 else

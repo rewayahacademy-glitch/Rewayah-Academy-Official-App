@@ -10934,7 +10934,7 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String get journeeTermineeUn => '1 class given today.';
 	@override String get voirCreneaux => 'See my slots';
 	@override String get erreur => 'The day could not be loaded in full. Try again in a moment.';
-	@override String get coursIndividuel => 'Individual class';
+	@override String get coursIndividuel => 'Private lesson';
 	@override String get effectifUn => '1 student';
 	@override String get preflightOk => 'Microphone ready';
 	@override String get preflightBloque => 'The microphone is blocked by your browser. Allow it to start the class.';
@@ -22715,15 +22715,15 @@ class _Traductions$admin$groupes$individuel$en extends Traductions$admin$groupes
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String creneauxContexte({required Object n}) => 'An individual course starts at ${n} sessions per week. Add or remove a line as agreed with the student.';
+	@override String creneauxContexte({required Object n}) => 'Private lessons start at ${n} sessions per week. Add or remove a line as agreed with the student.';
 	@override String get formatTitre => 'Format';
 	@override String get groupe => 'Class';
 	@override String get groupeDetail => 'Several students share the same time slots with the same teacher.';
-	@override String get nom => 'Individual course';
+	@override String get nom => 'Private lessons';
 	@override String get detail => 'A single student with their teacher, at a price you set here.';
 	@override String get prixTitre => 'Price per month';
 	@override String get prixDetail => 'Before tax, for the student of this course. You can change it on the class page.';
-	@override String get creer => 'Create the individual course';
+	@override String get creer => 'Create the private lessons';
 	@override String horsTaxes({required Object prix}) => '${prix} before tax';
 	@override String prixSuivant({required Object mois}) => 'Price from ${mois}';
 	@override String get partEnseignant => 'The teacher receives';
@@ -23010,15 +23010,15 @@ class _Traductions$admin$regles$paiementFamilles$en extends Traductions$admin$re
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get individuel => 'Price of an individual course';
-	@override String get individuelDetail => 'Per month, before tax. Suggested for each new individual course; the price of an existing course is changed on its class page.';
-	@override String get individuelEnfant => 'Individual course price, child';
-	@override String get individuelAdulte => 'Individual course price, adult';
-	@override String get individuelAdulteDetail => 'Per month, before tax. Suggested for each new individual course for an adult.';
-	@override String get individuelSeances => 'Individual course sessions';
-	@override String get individuelSeancesDetail => 'How many sessions per week are suggested for a new individual course.';
+	@override String get individuel => 'Price of private lessons';
+	@override String get individuelDetail => 'Per month, before tax. Suggested for each new set of private lessons; an existing price is changed on the class page.';
+	@override String get individuelEnfant => 'Private lessons price, child';
+	@override String get individuelAdulte => 'Private lessons price, adult';
+	@override String get individuelAdulteDetail => 'Per month, before tax. Suggested for each adult starting private lessons.';
+	@override String get individuelSeances => 'Private lessons: sessions';
+	@override String get individuelSeancesDetail => 'How many sessions per week are suggested for new private lessons.';
 	@override String get individuelDuree => 'Length of an individual session';
-	@override String get individuelDureeDetail => 'Suggested for a new individual course, 45 minutes at most.';
+	@override String get individuelDureeDetail => 'Suggested for new private lessons, 45 minutes at most.';
 	@override String seancesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} per week',
 		other: '${n} per week',
@@ -29110,7 +29110,7 @@ class _Traductions$juridique$conditions$s1$en extends Traductions$juridique$cond
 	@override List<String> get blocs => [
 		'Rewayah Academy offers Quran classes by video. Each student is placed in a Class: a small number of students, a recurring timetable and an assigned Teacher.',
 		'There are two plans: the child plan, from 6 to 17 years, and the adult plan, from 18 years. No minor shall be placed in an adults\' Class.',
-		'One-to-one lessons are for one student only, on request. Their length, frequency and price are confirmed in writing before you pay.',
+		'Private lessons are for one student only, on request. Their length, frequency and price are confirmed in writing before you pay.',
 		'A Class opens when enough students are registered. Until then, you are on the waiting list and nothing is invoiced.',
 	];
 }
@@ -29139,7 +29139,7 @@ class _Traductions$juridique$conditions$s3$en extends Traductions$juridique$cond
 	@override String get titre => '3. Sessions';
 	@override List<String> get blocs => [
 		'Sessions take place at a fixed time, with the same Teacher. Being present and on time is part of the commitment.',
-		'A shortened session remains due if the student was present long enough. A session cancelled by the Academy or by the Teacher is moved to another date.',
+		'A shortened session counts as a full one if the student was present long enough: it is not refunded. A session cancelled by the Academy or by the Teacher is moved to another date.',
 		'A quality reviewer may attend sessions without being seen, and a class may be recorded. If recording becomes real, we shall tell you beforehand.',
 		'The parent may silently observe their child\'s session.',
 	];
@@ -29247,7 +29247,7 @@ class _Traductions$juridique$annulation$s3$en extends Traductions$juridique$annu
 	@override String get titre => '3. Absences and cancelled sessions';
 	@override List<String> get blocs => [
 		'A missed place is not refunded: it is reserved for the student in a fixed Class.',
-		'A session cancelled by the Academy or by the Teacher is moved to another date.',
+		'If the Academy or the Teacher cancels a session, it is moved to another date; once the withdrawal period is over, it is not refunded. If the family chooses to stop before that date, the session is neither moved nor refunded.',
 		'If the Class does not open for lack of registrations, nothing is invoiced.',
 	];
 }

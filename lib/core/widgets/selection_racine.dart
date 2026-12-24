@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +26,7 @@ class TexteSelectionnable extends StatelessWidget {
 /// Un texte en plusieurs paragraphes : copié, chacun garde sa ligne.
 ///
 /// Flutter colle bout à bout les textes d'une sélection (« la signature.1. Les
-/// deux parties »). Une puce reste sur la ligne de son texte.
+/// deux parties »).
 class ParagraphesCopiables extends StatefulWidget {
   /// Enveloppe [child], un paragraphe par `Text`.
   const ParagraphesCopiables({required this.child, super.key});
@@ -51,20 +53,62 @@ class _ParagraphesCopiablesState extends State<ParagraphesCopiables> {
 }
 
 class _SelectionEnLignes extends StaticSelectionContainerDelegate {
-  static const String _puce = '•';
-
   @override
   SelectedContent? getSelectedContent() {
-    final StringBuffer texte = StringBuffer();
-    String? precedent;
-    for (final Selectable s in selectables) {
-      final String morceau = s.getSelectedContent()?.plainText ?? '';
-      if (morceau.isEmpty) continue;
-      if (precedent != null) texte.write(precedent == _puce ? ' ' : '\n');
-      texte.write(morceau);
-      precedent = morceau;
+    final List<String> lignes = <String>[
+      for (final Selectable s in selectables)
+        if (s.getSelectedContent()?.plainText case final String morceau
+            when morceau.isNotEmpty)
+          morceau,
+    ];
+    return lignes.isEmpty
+        ? null
+        : SelectedContent(plainText: lignes.join('\n'));
+  }
+}
+
+/// Le texte d'un élément de liste, dans [ParagraphesCopiables] : copié depuis
+/// son début, il emporte sa puce.
+///
+/// La puce dessinée à côté ne se choisit pas : Flutter range les textes d'une
+/// même ligne de gauche à droite, et la puce d'une liste arabe, à droite,
+/// passait après son texte puis se collait à la ligne suivante.
+class ElementDeListeCopiable extends StatefulWidget {
+  /// Enveloppe [child], le texte de l'élément, sans sa puce.
+  const ElementDeListeCopiable({required this.child, super.key});
+
+  /// Le texte.
+  final Widget child;
+
+  @override
+  State<ElementDeListeCopiable> createState() => _ElementDeListeCopiableState();
+}
+
+class _ElementDeListeCopiableState extends State<ElementDeListeCopiable> {
+  final _SelectionAvecPuce _delegue = _SelectionAvecPuce();
+
+  @override
+  void dispose() {
+    _delegue.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      SelectionContainer(delegate: _delegue, child: widget.child);
+}
+
+class _SelectionAvecPuce extends StaticSelectionContainerDelegate {
+  @override
+  SelectedContent? getSelectedContent() {
+    final SelectedContent? contenu = super.getSelectedContent();
+    final SelectedContentRange? plage = getSelection();
+    if (contenu == null || contenu.plainText.isEmpty || plage == null) {
+      return contenu;
     }
-    return precedent == null ? null : SelectedContent(plainText: '$texte');
+    return math.min(plage.startOffset, plage.endOffset) == 0
+        ? SelectedContent(plainText: '• ${contenu.plainText}')
+        : contenu;
   }
 }
 

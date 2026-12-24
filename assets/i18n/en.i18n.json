@@ -6833,15 +6833,15 @@
         "fermer": "Close"
       },
       "individuel": {
-        "creneauxContexte": "An individual course starts at {n} sessions per week. Add or remove a line as agreed with the student.",
+        "creneauxContexte": "Private lessons start at {n} sessions per week. Add or remove a line as agreed with the student.",
         "formatTitre": "Format",
         "groupe": "Class",
         "groupeDetail": "Several students share the same time slots with the same teacher.",
-        "nom": "Individual course",
+        "nom": "Private lessons",
         "detail": "A single student with their teacher, at a price you set here.",
         "prixTitre": "Price per month",
         "prixDetail": "Before tax, for the student of this course. You can change it on the class page.",
-        "creer": "Create the individual course",
+        "creer": "Create the private lessons",
         "horsTaxes": "{prix} before tax",
         "prixSuivant": "Price from {mois}",
         "partEnseignant": "The teacher receives",
@@ -7355,15 +7355,15 @@
         "refusValeur": "The number of students must be a whole number from 1 to {max}. Choose another value."
       },
       "paiementFamilles": {
-        "individuel": "Price of an individual course",
-        "individuelDetail": "Per month, before tax. Suggested for each new individual course; the price of an existing course is changed on its class page.",
-        "individuelEnfant": "Individual course price, child",
-        "individuelAdulte": "Individual course price, adult",
-        "individuelAdulteDetail": "Per month, before tax. Suggested for each new individual course for an adult.",
-        "individuelSeances": "Individual course sessions",
-        "individuelSeancesDetail": "How many sessions per week are suggested for a new individual course.",
+        "individuel": "Price of private lessons",
+        "individuelDetail": "Per month, before tax. Suggested for each new set of private lessons; an existing price is changed on the class page.",
+        "individuelEnfant": "Private lessons price, child",
+        "individuelAdulte": "Private lessons price, adult",
+        "individuelAdulteDetail": "Per month, before tax. Suggested for each adult starting private lessons.",
+        "individuelSeances": "Private lessons: sessions",
+        "individuelSeancesDetail": "How many sessions per week are suggested for new private lessons.",
         "individuelDuree": "Length of an individual session",
-        "individuelDureeDetail": "Suggested for a new individual course, 45 minutes at most.",
+        "individuelDureeDetail": "Suggested for new private lessons, 45 minutes at most.",
         "seancesUnite": {
           "one": "{n} per week",
           "other": "{n} per week"
@@ -12067,7 +12067,7 @@
       "journeeTermineeUn": "1 class given today.",
       "voirCreneaux": "See my slots",
       "erreur": "The day could not be loaded in full. Try again in a moment.",
-      "coursIndividuel": "Individual class",
+      "coursIndividuel": "Private lesson",
       "effectifUn": "1 student",
       "preflightOk": "Microphone ready",
       "preflightBloque": "The microphone is blocked by your browser. Allow it to start the class.",
@@ -17323,7 +17323,7 @@
         "blocs": [
           "Rewayah Academy offers Quran classes by video. Each student is placed in a Class: a small number of students, a recurring timetable and an assigned Teacher.",
           "There are two plans: the child plan, from 6 to 17 years, and the adult plan, from 18 years. No minor shall be placed in an adults' Class.",
-          "One-to-one lessons are for one student only, on request. Their length, frequency and price are confirmed in writing before you pay.",
+          "Private lessons are for one student only, on request. Their length, frequency and price are confirmed in writing before you pay.",
           "A Class opens when enough students are registered. Until then, you are on the waiting list and nothing is invoiced."
         ]
       },
@@ -17338,7 +17338,7 @@
         "titre": "3. Sessions",
         "blocs": [
           "Sessions take place at a fixed time, with the same Teacher. Being present and on time is part of the commitment.",
-          "A shortened session remains due if the student was present long enough. A session cancelled by the Academy or by the Teacher is moved to another date.",
+          "A shortened session counts as a full one if the student was present long enough: it is not refunded. A session cancelled by the Academy or by the Teacher is moved to another date.",
           "A quality reviewer may attend sessions without being seen, and a class may be recorded. If recording becomes real, we shall tell you beforehand.",
           "The parent may silently observe their child's session."
         ]
@@ -17402,7 +17402,7 @@
         "titre": "3. Absences and cancelled sessions",
         "blocs": [
           "A missed place is not refunded: it is reserved for the student in a fixed Class.",
-          "A session cancelled by the Academy or by the Teacher is moved to another date.",
+          "If the Academy or the Teacher cancels a session, it is moved to another date; once the withdrawal period is over, it is not refunded. If the family chooses to stop before that date, the session is neither moved nor refunded.",
           "If the Class does not open for lack of registrations, nothing is invoiced."
         ]
       },

@@ -246,6 +246,35 @@ void main() {
       expect(find.byKey(CopierContrat.cle), findsNWidgets(2));
     });
 
+    testWidgets('en arabe, le texte ouvert se choisit d un bout a l autre', (
+      WidgetTester tester,
+    ) async {
+      await _contrat(
+        tester,
+        FauxPortContrats(
+          lu: (LangueCarte l) => contratALireJson(
+            langue: l.name,
+            texte:
+                'اتفق الطرفان على ما يلي.\n\n'
+                '1. عملك\n- تبدأ الحصة في موعدها.\n- تملأ خلاصة الحصة.\n\n'
+                '2. صفتك\nأنت معلّم مستقل.',
+          ),
+        ),
+      );
+      await _toucher(tester, find.text('العربية'));
+      await _toucher(
+        tester,
+        find.byKey(ClesContrat.piece(PieceContrat.contrat)),
+      );
+      // Chaque puce ouvre la ligne de son texte, comme a l'ecran.
+      expect(
+        await toutCopier(tester),
+        'اتفق الطرفان على ما يلي.\n'
+        '1. عملك\n• تبدأ الحصة في موعدها.\n• تملأ خلاصة الحصة.\n'
+        '2. صفتك\nأنت معلّم مستقل.',
+      );
+    });
+
     testWidgets('changer de langue redemande de lire', (
       WidgetTester tester,
     ) async {

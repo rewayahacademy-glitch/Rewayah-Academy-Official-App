@@ -59793,7 +59793,7 @@ class Traductions$juridique$conditions$s3$fr {
 
 	List<String> get blocs => [
 		'Les séances ont lieu à heure fixe, avec le même enseignant. Être présent et à l\'heure fait partie de l\'engagement.',
-		'Une séance écourtée reste due si l\'élève a été présent assez longtemps. Une séance annulée par l\'académie ou par l\'enseignant est reportée à une autre date.',
+		'Une séance écourtée compte comme une séance entière si l\'élève a été présent assez longtemps : elle n\'est pas remboursée. Une séance annulée par l\'académie ou par l\'enseignant est reportée à une autre date.',
 		'Un contrôleur qualité peut assister aux séances sans être vu, et un cours peut être enregistré. Si l\'enregistrement devient réel, nous vous le disons avant.',
 		'Le parent peut observer en silence la séance de son enfant.',
 	];
@@ -59926,7 +59926,7 @@ class Traductions$juridique$annulation$s3$fr {
 
 	List<String> get blocs => [
 		'Une place manquée n\'est pas remboursée : elle est réservée pour l\'élève dans une Classe fixe.',
-		'Une séance annulée par l\'académie ou par l\'enseignant est reportée à une autre date.',
+		'Une séance annulée par l\'académie ou par l\'enseignant est reportée à une autre date ; passé le délai de rétractation, elle n\'est pas remboursée. Si la famille arrête d\'elle-même avant cette date, la séance n\'est ni reportée ni remboursée.',
 		'Si la Classe n\'ouvre pas faute d\'inscrits, rien n\'est facturé.',
 	];
 }
