@@ -105,7 +105,7 @@ for vieux in sortie.glob("a-dire-*.json"):
     vieux.unlink()
 fichier = f"livres/a-dire-{empreinte[:8]}.json"
 (application / "web" / fichier).write_bytes(octets)
-(application / "lib/core/livres_classe/feuille_enseignant.g.dart").write_text(
+(application / "lib/core/livres_classe/feuille_enseignant_donnees.g.dart").write_text(
     f"""// Fichier ecrit par outils/supports-classe/a-dire.py (branche
 // claude/supports-vivants), depuis
 // docs/current/SUPPORTS-BIBLIOTHEQUE/A-DIRE-PAR-L-ENSEIGNANT.md. Ne pas le

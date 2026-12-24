@@ -115,7 +115,7 @@ La seule question de ce plan (« le Coran de l'enfant muet, ou une récitation p
 | **`DECISIONS-2026-12-23.md`** | Les réponses du directeur mot pour mot, les décisions du pilote, et ce qui s'ouvre, livre par livre |
 | `PRIERE-CINQ-POINTS.md` | Ce que le livret du cheikh Ibn Baz répond aux cinq points « à vérifier par le directeur » |
 | `ORDRE-SUPPORTS-VIVANTS-2026-12-22.md` | Toutes les demandes du directeur, mot pour mot, dans l'ordre |
-| `DANS-L-APPLICATION.md` | Ce que l'application a déjà, ce qui manque, ce qui bouge. À lire avant tout code |
+| `DANS-L-APPLICATION.md` | Les livres dans l'application : ce que chacun voit, ce qui est réutilisé, les deux migrations, ce qui bouge, ce qui n'est pas prouvé. À lire avant tout code |
 | `INVOCATIONS-QUOTIDIENNES.md` | La liste, relue par le directeur, avec la source de chacune |
 | `DU-COURS-A-LA-MAISON.md`, `INTERACTIONS-SUPPORTS.md`, `SCENARIO-LETTRES.md` | Côté élève, pour la suite |
 | `LECONS-VIVANTES-ETAT.md` | L'état des leçons jouées, et ce qui manque |
