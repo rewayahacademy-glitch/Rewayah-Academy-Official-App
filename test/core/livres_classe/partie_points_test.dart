@@ -142,34 +142,50 @@ void main() {
   });
 
   test('chaque lecon du livre a son jeu, avec des lettres deja montrees', () {
+    Iterable<String> ecrits(List<OrdreDessin> ordres) sync* {
+      for (final OrdreDessin o in ordres) {
+        if (o is OrdreTexte) yield o.texte;
+        if (o is OrdreGroupe) yield* ecrits(o.suite);
+      }
+    }
+
     for (final AgeLivre age in AgeLivre.values) {
-      final List<ChapitreLivre> table = _lettres(age).chapitres('');
+      final LivreLu livre = _lettres(age);
+      // L'ouverture, l'annonce et la fin d'un chapitre n'ont pas de jeu.
+      final List<ChapitreLivre> toutes = livre.chapitres('');
       expect(
-        table.map((ChapitreLivre c) => c.code).toSet(),
+        toutes.map((ChapitreLivre c) => c.code).nonNulls.toSet(),
         lettresDuJeu.keys.toSet(),
         reason: age.name,
       );
       final Set<String> vues = <String>{};
-      for (final ChapitreLivre c in table) {
-        vues.addAll(c.arabe.split(' ').where((String s) => s.isNotEmpty));
-        final List<String> jeu = lettresDeLaLecon(c.code);
-        expect(jeu, hasLength(3));
-        expect(jeu.toSet(), hasLength(3), reason: c.code);
-        // Il y a au moins un point a remettre.
-        expect(PartiePoints(jeu).total, greaterThan(0), reason: c.code);
-        if (c.code == 'A') continue;
-        expect(vues, containsAll(jeu), reason: '${c.code} : pas encore vue');
-        // Une lecon montre ses lettres nouvelles : l'une d'elles est du jeu.
-        final Set<String> neuves = c.arabe.split(' ').toSet()..remove('');
-        if (neuves.isNotEmpty) {
-          expect(jeu.toSet().intersection(neuves), isNotEmpty);
+      String? faite;
+      for (final PageLue page in livre.pages('')) {
+        final String? code = toutes[page.lieu.chapitre - 1].code;
+        if (code == null) continue;
+        if (code != faite) {
+          // Le jeu d'une lecon ne montre que des lettres de ses pages, ou
+          // d'avant : on le relit quand toutes ses pages sont passees.
+          if (faite != null) {
+            expect(vues, containsAll(lettresDeLaLecon(faite)), reason: faite);
+          }
+          faite = code;
         }
+        for (final String s in ecrits(page.ordres)) {
+          vues.addAll(s.split('').where(formesDesLettres.containsKey));
+        }
+        final List<String> jeu = lettresDeLaLecon(code);
+        expect(jeu, hasLength(3));
+        expect(jeu.toSet(), hasLength(3), reason: code);
+        // Il y a au moins un point a remettre.
+        expect(PartiePoints(jeu).total, greaterThan(0), reason: code);
       }
+      expect(vues, containsAll(lettresDeLaLecon(faite)), reason: faite);
       expect(vues, formesDesLettres.keys.toSet());
     }
     // Une adresse tapee a la main ouvre le premier jeu.
-    expect(lettresDeLaLecon('Z9'), lettresDeLaLecon('A'));
-    expect(lettresDeLaLecon(null), lettresDeLaLecon('A'));
+    expect(lettresDeLaLecon('Z9'), lettresDeLaLecon('L1'));
+    expect(lettresDeLaLecon(null), lettresDeLaLecon('L1'));
   });
 
   test('« toutes pareilles » : seulement quand c\'est vrai', () {

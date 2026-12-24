@@ -7,6 +7,7 @@
 // Captures seulement avec CAPTURE_DIR.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -316,13 +317,19 @@ void main() {
     ) async {
       await _monter(tester, role, adresse, _bibliotheque());
       final Finder jouer = find.byKey(LecteurLivrePage.jouerKey);
+      // La page d'ouverture et l'annonce du chapitre 1 n'ont pas de jeu.
+      for (int i = 0; i < 2; i++) {
+        expect(jouer, findsNothing);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.pumpAndSettle();
+      }
       expect(jouer, findsOneWidget);
       await tester.tap(jouer);
       await attendreLeJeu(tester);
       final JeuPointsPage jeu = tester.widget<JeuPointsPage>(
         find.byType(JeuPointsPage),
       );
-      expect((jeu.lecon, jeu.age), ('A', AgeLivre.enfants));
+      expect((jeu.lecon, jeu.age), ('L1', AgeLivre.enfants));
       expect(find.byType(ScenePoints), findsOneWidget);
       await tester.tap(find.byKey(JeuPointsPage.retourKey));
       await tester.pumpAndSettle();

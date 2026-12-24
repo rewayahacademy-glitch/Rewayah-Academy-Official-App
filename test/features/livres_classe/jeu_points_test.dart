@@ -26,6 +26,8 @@ import 'package:rewayah_academy/core/livres_classe/partie_points.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/theme/app_palette.dart';
+import 'package:rewayah_academy/core/widgets/entete_page.dart'
+    show DisqueRetour;
 import 'package:rewayah_academy/core/widgets/pressable.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/histoire_points.dart';
@@ -76,7 +78,7 @@ Future<void> _ouvrir(
   WidgetTester tester, {
   AgeLivre age = AgeLivre.enfants,
   String ecran = 'telephone',
-  String lecon = 'L2',
+  String lecon = 'L1',
   double echelleTexte = 1,
   bool calme = false,
   InterfaceMode interfaceMode = InterfaceMode.standard,
@@ -690,7 +692,7 @@ void main() {
   testWidgets('une lettre sans point : on le dit, et on n\'en met pas', (
     WidgetTester tester,
   ) async {
-    await _ouvrir(tester, lecon: 'L4');
+    await _ouvrir(tester, lecon: 'L2');
     expect(_moteur(tester).partie.lettres, <String>['ج', 'ح', 'خ']);
     await tester.tap(find.byKey(JeuPointsPage.vuKey));
     await _passer(tester, 2700);
@@ -791,11 +793,11 @@ void main() {
       });
       for (final (String ecran, String lecon, double texte)
           in <(String, String, double)>[
-            ('tout-petit', 'L1', 1),
-            ('tout-petit', 'L1', 2),
-            ('petit', 'L1', 1),
-            ('tablette-768', 'L1', 1),
-            ('telephone', 'L2', 1),
+            ('tout-petit', 'A', 1),
+            ('tout-petit', 'A', 2),
+            ('tout-petit', 'L3', 1),
+            ('tablette-768', 'A', 1),
+            ('telephone', 'L1', 1),
           ]) {
         await _ouvrir(tester, ecran: ecran, lecon: lecon, echelleTexte: texte);
         await tester.tap(find.byKey(JeuPointsPage.vuKey));
@@ -972,7 +974,7 @@ void main() {
         in <(AgeLivre, String, String, List<String>)>[
           (
             AgeLivre.adolescents,
-            'L2',
+            'L1',
             'bâ, un point dessous. tâ, deux points dessus. '
                 'thâ, trois points dessus',
             <String>[
@@ -983,7 +985,7 @@ void main() {
           ),
           (
             AgeLivre.adultes,
-            'L4',
+            'L2',
             'jîm, un point dans son ventre. ḥâ, sans point. '
                 'khâ, un point dessus',
             <String>[
@@ -1052,6 +1054,60 @@ void main() {
     },
   );
 
+  testWidgets('la nuit, aucune etoile pres du titre : elle se lirait comme un '
+      'point ou une virgule', (WidgetTester tester) async {
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      for (final String ecran in _ecrans.keys) {
+        await _ouvrir(tester, ecran: ecran);
+        await _jusquaSeul(tester);
+        for (int i = 0; i < 3; i++) {
+          await _remplir(tester, i);
+        }
+        await _passer(tester, 2600);
+        final Finder phare = find.byType(PharePoints);
+        expect(phare, findsOneWidget);
+        final Rect titre = tester
+            .getRect(
+              find.descendant(
+                of: find.byType(DisqueRetour),
+                matching: find.byType(Pressable),
+              ),
+            )
+            .expandToInclude(
+              find.byType(FittedBox).evaluate().isEmpty
+                  ? Rect.zero
+                  : tester.getRect(
+                      find.descendant(
+                        of: find.byType(FittedBox).first,
+                        matching: find.byType(Column),
+                      ),
+                    ),
+            );
+        final Offset origine = tester.getTopLeft(phare);
+        final Rect interdit = find.byType(FittedBox).evaluate().isEmpty
+            ? tester.getRect(find.byType(DisqueRetour))
+            : titre;
+        int etoiles = 0;
+        expect(
+          find.descendant(of: phare, matching: find.byType(CustomPaint)),
+          paints..everything((Symbol methode, List<dynamic> args) {
+            if (methode != #drawCircle) return true;
+            final double r = args[1] as double;
+            if (r > 2.6) return true;
+            etoiles++;
+            final Offset ou = origine + (args[0] as Offset);
+            return !interdit.inflate(3).contains(ou);
+          }),
+          reason: '${langue.name}, $ecran',
+        );
+        expect(etoiles, greaterThan(3), reason: '${langue.name}, $ecran');
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
   testWidgets('en arabe, « الدرس 2 » tient sur une ligne, sur chaque ecran', (
     WidgetTester tester,
   ) async {
@@ -1060,7 +1116,7 @@ void main() {
     for (final String ecran in _ecrans.keys) {
       if (ecran.contains('couche') && !ecran.startsWith('tablette')) continue;
       for (final double texte in <double>[1, 2]) {
-        await _ouvrir(tester, ecran: ecran, echelleTexte: texte);
+        await _ouvrir(tester, ecran: ecran, lecon: 'L2', echelleTexte: texte);
         final RenderParagraph p = tester.renderObject<RenderParagraph>(
           find.descendant(
             of: find.textContaining('الدرس'),
@@ -1374,14 +1430,7 @@ void main() {
   });
 
   group('images des autres lecons', skip: sautSansCapture, () {
-    for (final String lecon in <String>[
-      'L1',
-      'L6',
-      'L8',
-      'L10',
-      'L12',
-      'L14',
-    ]) {
+    for (final String lecon in <String>['A', 'L6', 'L8', 'L10', 'L4', 'L11']) {
       for (final String ecran in <String>[
         'telephone',
         'couche',

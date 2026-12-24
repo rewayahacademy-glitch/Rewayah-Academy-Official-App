@@ -20,6 +20,7 @@ class PharePoints extends StatefulWidget {
     required this.resultat,
     required this.nom,
     required this.aRenforcer,
+    required this.titreADroite,
     super.key,
     this.polices = 0,
   });
@@ -41,6 +42,9 @@ class PharePoints extends StatefulWidget {
 
   /// « A renforcer ».
   final String aRenforcer;
+
+  /// Vrai en arabe : le titre est a droite, aucune etoile ne s'y pose.
+  final bool titreADroite;
 
   @override
   State<PharePoints> createState() => _PharePointsEtat();
@@ -98,6 +102,7 @@ class _PharePointsEtat extends State<PharePoints>
           resultat: widget.resultat,
           nom: widget.nom,
           aRenforcer: widget.aRenforcer,
+          titreADroite: widget.titreADroite,
           ecritures: _ecritures,
           lumieres: _lumieres,
           polices: widget.polices,
@@ -114,6 +119,7 @@ class _PeintrePhare extends CustomPainter {
     required this.resultat,
     required this.nom,
     required this.aRenforcer,
+    required this.titreADroite,
     required this.ecritures,
     required this.lumieres,
     required this.polices,
@@ -126,6 +132,7 @@ class _PeintrePhare extends CustomPainter {
   final List<ResultatLettre> resultat;
   final String Function(String lettre) nom;
   final String aRenforcer;
+  final bool titreADroite;
   final EcrituresPoints ecritures;
   final Animation<double> lumieres;
 
@@ -143,6 +150,7 @@ class _PeintrePhare extends CustomPainter {
       !identical(ancien.plan, plan) ||
       !identical(ancien.resultat, resultat) ||
       ancien.polices != polices ||
+      ancien.titreADroite != titreADroite ||
       ancien.marges != marges;
 
   @override
@@ -188,8 +196,14 @@ class _PeintrePhare extends CustomPainter {
   /// lirait comme le sien.
   void _etoiles(Canvas canvas, Rect tout, double base, double x, double u) {
     final Paint blanc = Paint()..color = _c[4].withValues(alpha: 0.75);
+    const double titre = 300;
     final List<Rect> mots = <Rect>[
-      Rect.fromLTRB(tout.left, tout.top, 300, plan.barre + 12),
+      Rect.fromLTRB(
+        titreADroite ? plan.taille.width - titre : tout.left,
+        tout.top,
+        titreADroite ? tout.right : titre,
+        plan.barre + 12,
+      ),
       // Sur un telephone couche, ce qu'ils disent se lit dans le ciel.
       if (plan.bulleBilal == null) plan.texte.inflate(4),
       Rect.fromLTRB(

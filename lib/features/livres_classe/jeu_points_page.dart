@@ -337,6 +337,7 @@ class _JeuEtat extends State<_Jeu> {
                   resultat: h.resultat,
                   nom: nomDe,
                   aRenforcer: _aRenforcer,
+                  titreADroite: Directionality.of(context) == TextDirection.rtl,
                   polices: _polices,
                 )
               : RepaintBoundary(

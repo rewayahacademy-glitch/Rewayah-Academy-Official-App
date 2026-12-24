@@ -8,7 +8,7 @@ Directeur, 24/12/2026 : chaque support « en texte et en version jouée » ; « 
 
 ## Où il est
 
-Dans « Apprendre à lire », partie « Les lettres », la barre du bas porte **« Jouer »**. Un toucher ouvre le jeu de la leçon qu'on lit ; « Revenir au livre » ramène à la même page. Ailleurs (les trois autres parties, les autres livres), il n'y a pas de jeu, et la barre du bas ne change pas. Qui peut ouvrir le livre peut jouer ; un livre fermé ferme aussi son jeu.
+Dans « Apprendre à lire », partie « Les lettres », la barre du bas porte **« Jouer »**. Un toucher ouvre le jeu de la leçon qu'on lit ; « Revenir au livre » ramène à la même page. L'ouverture du livre, l'annonce et la fin d'un chapitre n'ont pas de jeu : le bouton n'y est pas. Ailleurs (les trois autres parties, les autres livres), il n'y a pas de jeu, et la barre du bas ne change pas. Qui peut ouvrir le livre peut jouer ; un livre fermé ferme aussi son jeu.
 
 Il ne se joue pas dans la salle : l'enseignant y partage les pages du livre.
 
@@ -32,7 +32,7 @@ Trois lettres de la leçon, avec leurs points. Les points s'en vont. On les reme
 
 ## Quelles lettres
 
-Vingt-cinq jeux : la page de l'alphabet, les seize leçons, les huit révisions. `lib/core/livres_classe/lettres_du_jeu.dart` les écrit une par une : celles de la leçon, avec leurs sœurs déjà vues (« jîm, ḥâ, khâ »). **Jamais une lettre que le livre n'a pas encore montrée** : un essai le relit sur la table du livre.
+Treize jeux, sur le nouveau plan d'« Apprendre à lire » (#1115, qui entre avec ce jeu) : les onze leçons des lettres, la page de l'alphabet, la révision. `lib/core/livres_classe/lettres_du_jeu.dart` les écrit une par une : des lettres qui se ressemblent (« jîm, ḥâ, khâ »). **Jamais une lettre que le livre n'a pas encore montrée** : un essai lit les lettres sur les pages du livre, dans l'ordre.
 
 Le dessin d'une lettre vient de la police du Coran, qui n'est ni modifiée ni redessinée : on cache ses points par-dessus, et on pose les nôtres, ronds. Un essai compare, lettre par lettre, l'image sans points à l'image de la police : pas un reste de point, pas un trait mangé.
 
@@ -60,7 +60,7 @@ Le dessin d'une lettre vient de la police du Coran, qui n'est ni modifiée ni re
 - Sur un téléphone couché, la consigne se lit dans le ciel : ni le soleil ni une étoile ne passent derrière elle.
 - **En arabe** : le nom d'une lettre ou son numéro, dans une phrase, est isolé pour rester à sa place ; « الدرس 2 » tient sur une ligne, partout. Le piège à connaître ailleurs : un texte arabe mesuré sans largeur finie (dans un `FittedBox`) peut tomber sur deux lignes, parce que sa largeur est arrondie un dixième de point trop bas ; une largeur finie suffit.
 
-`test/features/livres_classe/plan_points_test.dart` relit les vingt-cinq jeux sur trente-cinq écrans, du plus petit téléphone (320 de large, même dans un navigateur) au grand écran : rien ne se touche, rien ne sort.
+`test/features/livres_classe/plan_points_test.dart` relit les treize jeux sur trente-six écrans, du plus petit téléphone (320 de large, même dans un navigateur) au grand écran : rien ne se touche, rien ne sort.
 
 ## Les fichiers
 

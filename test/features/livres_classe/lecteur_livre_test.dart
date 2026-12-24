@@ -194,8 +194,8 @@ void main() {
             LivreClasse.apprendre,
             _volet(plan, PartieLivre.lettres),
           ),
-          page: 4,
-          lieu: const LieuLivre(3, 1, 4),
+          page: 6,
+          lieu: const LieuLivre(4, 1, 5),
         ),
       );
       await _ouvrir(

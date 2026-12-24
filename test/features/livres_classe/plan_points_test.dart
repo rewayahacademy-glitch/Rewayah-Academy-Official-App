@@ -491,7 +491,7 @@ void main() {
       (412, 891),
       (430, 839),
     ]) {
-      for (final String lecon in <String>['A', 'L2', 'L7', 'L8']) {
+      for (final String lecon in <String>['L1', 'L7', 'L8']) {
         final PlanPoints plan = de(l, h, lecon);
         final String quoi = '$lecon, $l x $h';
         expect(plan.rangs, 2, reason: quoi);
@@ -522,7 +522,7 @@ void main() {
       (1024, 744),
       (1440, 900),
     ]) {
-      expect(de(l, h, 'A').rangs, 1, reason: '$l x $h');
+      expect(de(l, h, 'L1').rangs, 1, reason: '$l x $h');
     }
   });
 

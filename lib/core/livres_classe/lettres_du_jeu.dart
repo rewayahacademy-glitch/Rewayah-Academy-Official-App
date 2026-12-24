@@ -9,37 +9,25 @@
 /// une lettre que le livre n'a pas encore montree : l'essai le relit sur la
 /// table du livre.
 const Map<String, String> lettresDuJeu = <String, String>{
-  'A': 'بتث',
-  'L1': 'اءب',
-  'L2': 'بتث',
-  'R1': 'ثبت',
-  'L3': 'جحب',
-  'L4': 'جحخ',
-  'R2': 'خجت',
+  'L1': 'بتث',
+  'L2': 'جحخ',
+  'A': 'نيب',
+  'L3': 'بني',
+  'L4': 'فقغ',
   'L5': 'دذخ',
   'L6': 'رزذ',
-  'R3': 'ذزث',
   'L7': 'سشث',
   'L8': 'صضش',
-  'R4': 'ضشخ',
   'L9': 'طظت',
   'L10': 'عغخ',
-  'R5': 'ظغج',
-  'L11': 'فقغ',
-  'L12': 'كلق',
-  'R6': 'قفش',
-  'L13': 'منت',
-  'L14': 'هوي',
-  'R7': 'نيب',
-  'L15': 'بني',
-  'L16': 'خحج',
-  'R8': 'قثي',
+  'L11': 'منت',
+  'R1': 'قثي',
 };
 
 /// Les lettres d'un jeu, une par une ; celles de la premiere page pour un code
 /// inconnu (une adresse tapee a la main).
 List<String> lettresDeLaLecon(String? code) =>
-    (lettresDuJeu[code] ?? lettresDuJeu['A']!).split('');
+    (lettresDuJeu[code] ?? lettresDuJeu['L1']!).split('');
 
 /// Vrai quand les lettres sont toutes le meme dessin sans leurs points : on
 /// peut alors les poser l'une sur l'autre pour le montrer.
