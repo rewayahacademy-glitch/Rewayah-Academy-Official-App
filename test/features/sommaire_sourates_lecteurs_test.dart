@@ -105,8 +105,10 @@ void main() {
 
     // Arbitrage du pilote (04/12/2026, #821) : une feuille du bas est sa
     // propre page ; au-dessus de son defilement, seuls le titre et UNE ligne
-    // (le champ). Revue adverse finale (point 3c) : l'aide reste dans le
-    // champ (helperText), comme sur `main`. Aussi a 1280 (boite du bureau).
+    // (le champ). MOUSHAF-2312 (23/12/2026) : la table s'ouvre sur la sourate en
+    // cours ; les onglets, restes dans le defilement, seraient partis au-dessus.
+    // Ils prennent la place des deux lignes d'aide, retirees. Aussi a 1280 (boite
+    // du bureau).
     for (final (String l, Size taille) in <(String, Size)>[
       ('412', const Size(412, 915)),
       ('1280', const Size(1280, 800)),
@@ -116,10 +118,8 @@ void main() {
         ThemeMode.dark,
       ]) {
         final String nom = theme == ThemeMode.light ? 'clair' : 'sombre';
-        testWidgets('$l $nom : au-dessus du defilement, le titre et le champ '
-            'seulement, l aide dans le champ comme sur main', (
-          WidgetTester tester,
-        ) async {
+        testWidgets('$l $nom : au-dessus du defilement, le titre, le champ et '
+            'les onglets, aucun bloc de texte', (WidgetTester tester) async {
           fixerVueCapture(tester, taille, 1);
           await tester.pumpWidget(
             hoteCapture(
@@ -155,24 +155,24 @@ void main() {
           expect(fixes, <String>{
             t.tc.coran.navigation.titre,
             t.tc.coran.navigation.champ,
-            t.tc.coran.navigation.indice,
+            t.tc.coran.navigation.onglets.sourates,
+            t.tc.coran.navigation.onglets.juz,
+            t.tc.coran.navigation.onglets.marquePages,
           });
           final Finder champ = find.byType(TextField);
           expect(
             find.descendant(of: defilement, matching: champ),
             findsNothing,
           );
-          // L'aide est celle du champ (helperText), comme sur `main`.
-          expect(
-            tester.widget<TextField>(champ).decoration?.helperText,
-            t.tc.coran.navigation.indice,
-          );
-          // On fait defiler : le champ et son aide restent.
+          // On fait defiler : le champ et les onglets restent.
           final double hautChamp = tester.getTopLeft(champ).dy;
           await tester.drag(defilement, const Offset(0, -300));
           await stabiliser(tester);
           expect(tester.getTopLeft(champ).dy, hautChamp);
-          expect(find.text(t.tc.coran.navigation.indice), findsOneWidget);
+          expect(
+            find.byKey(FeuilleNavigationCoran.ongletsKey).hitTestable(),
+            findsOneWidget,
+          );
           expect(tester.takeException(), isNull);
         });
       }

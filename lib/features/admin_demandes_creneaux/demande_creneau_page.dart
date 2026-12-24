@@ -61,6 +61,7 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
+import '../../core/tc_horloge/mon_horloge.dart' show chezMoi;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -385,7 +386,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
           if (l.creeLe case final DateTime le)
             LigneCleValeur(
               cle: t.cy.detail.recueCle,
-              valeur: '${dateCourte(le)} · ${heureMinute(le.toLocal())}',
+              valeur: '${dateCourte(le)} · ${heureMinute(chezMoi(le))}',
             ),
           if (l.attenteMinutes != null)
             LigneCleValeur(
@@ -657,7 +658,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
                   Text(
                     <String>[
                       if (e.le case final DateTime le)
-                        '${dateCourte(le)} · ${heureMinute(le.toLocal())}',
+                        '${dateCourte(le)} · ${heureMinute(chezMoi(le))}',
                       if (e.parAgent)
                         k.histAgent
                       else if (e.par case final String par)

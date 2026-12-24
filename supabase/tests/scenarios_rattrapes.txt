@@ -254,6 +254,10 @@ scenarios_supports_payants.sql
 isole scenarios_effacement_pieces.sql
 # Un compte supprimé l'est en entier (23/12) : candidature, contrats, versement, courriels ; la personne d'à côté ne bouge pas.
 scenarios_compte_efface_en_entier.sql
+# Les signets du Moushaf suivent la personne (23/12) : deux appareils, dernier geste gagnant, personne d'autre ne les voit.
+scenarios_signets_moushaf.sql
 # Le nombre d'élèves d'une classe vu par une famille (23/12) : chaque élève compte une fois.
 scenarios_famille_compte_eleves.sql
 scenarios_push_pendant_seance.sql
+# Le remplaçant lit les prénoms de la séance qu'il a prise (24/12).
+scenarios_presence_remplacant.sql

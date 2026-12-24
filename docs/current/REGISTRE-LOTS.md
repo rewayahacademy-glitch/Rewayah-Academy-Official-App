@@ -14,6 +14,22 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
+- **SIX DÉFAUTS VUS DANS LA VRAIE APPLICATION, DEUX SCÉNARIOS** (pilote, 24/12/2026) : À LIVRER après la
+  PR #1093, branche `claude/fuseau-et-scenarios`. L'élève qui entre ne lit plus « pas encore arrivé » quand l'enseignant
+  est là ; prénom de l'enfant observé ; après l'heure de fin, plus « Rechargez la page » ; le remplaçant lit les prénoms
+  de la séance qu'il a prise (migration `20261226320000`, à installer) ; « Avec Sayyid Idris » sur l'accueil de l'élève,
+  pour l'enseignant de la classe ; le parent qui observe ne lit plus le remplaçant sous le nom du titulaire ; « votre
+  cours d'aujourd'hui est annulé » et les dates des demandes suivent la même heure que le reste de l'écran. **Sans effet
+  annoncé sur le jour** : le serveur dit d'un élève qu'il n'a pas choisi de ville, son jour reste celui de son appareil.
+  **À FAIRE, lot serveur** : quand un remplaçant donne le cours, l'élève lit encore « Avec » suivi du nom du titulaire,
+  parce que le serveur (`mes_seances_v`) rend toujours l'enseignant prévu ; lire l'enseignant effectif côté serveur. Le sixième, « pas encore ouverte »
+  au-dessus de « ouverte », était déjà corrigé par #1090. Rien n'est prouvé en production.
+- **MOUSHAF ET OUVERTURE DES SUPPORTS** (directeur, 23/12/2026 : « le Moushaf toujours, améliorer ses fonctionnalités […]
+  on clique sur une couverture et c'est ouvert ») : À LIVRER, **une seule PR, #1093** (branche `claude/signets-partout` ;
+  elle contient #1091, qui se ferme sans fusion), **une migration** à installer après la fusion :
+  `20261226290000_signets_moushaf.sql`. Moushaf et recherche, signets sur tous les appareils, six couvertures dessinées,
+  une seule flèche de retour avant d'observer. Non prouvé : rien sur un vrai téléphone ; les noms des couvertures ne sont
+  pas relus par le directeur. Captures : `docs/current/captures/E2E/MOUSHAF-2312/`.
 - **LIVRAISONS DU 22/12/2026 (dernière passe avant le lancement).** Livraison 1 : LIVRÉ (#1047), migration `20261222010000` installée. Livraison 2 (liens de promotion, appareils des enfants, messages, carte de membre, cours individuel) : LIVRÉ (#1049), six migrations installées, empreintes identiques aux fichiers. Livraison 3 (Mes documents, papiers de l'académie, lecture globale LG, WhatsApp officiel) : LIVRÉ (#1050), deux migrations installées (`20261222700000`, `20261222800000`), empreintes identiques aux fichiers. **Non prouvé** : aucun reçu (il faut un premier vrai paiement), le premier cours sur la salle corrigée. **Remis à plus tard, avec sa raison** : le candidat qui lit et supprime ses données (LG-11 : étude juridique) ; le Studio des invités (maquettes à valider par le directeur).
 - **LIVRAISON 4 DU 22/12/2026** (branche `claude/livraison-4-1222`) : ménage du code (165 déclarations mortes, environ
   10 000 lignes de commentaires), premier chargement (`PREMIER-CHARGEMENT-2026-12-22.md`), l'application se surveille

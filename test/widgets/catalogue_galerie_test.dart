@@ -85,6 +85,8 @@ const List<String> composantsDuCatalogue = <String>[
   'OrnementMarque',
   // La couverture d'un support.
   'CouvertureSupport',
+  // La couverture dessinee d'un livre, et son nom dans la bande.
+  'ImageLivre',
   // La languette d'une vignette rangee au bord de l'ecran.
   'LanguetteBord',
   // Page introuvable : la porte du logo et sa lumiere.

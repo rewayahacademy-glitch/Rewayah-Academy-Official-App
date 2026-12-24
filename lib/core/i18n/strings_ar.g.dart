@@ -515,6 +515,7 @@ class _Traductions$salle$ar extends Traductions$salle$fr {
 	@override late final _Traductions$salle$fermeture$ar fermeture = _Traductions$salle$fermeture$ar._(_root);
 	@override late final _Traductions$salle$finSeance$ar finSeance = _Traductions$salle$finSeance$ar._(_root);
 	@override late final _Traductions$salle$gestes$ar gestes = _Traductions$salle$gestes$ar._(_root);
+	@override late final _Traductions$salle$arrivee$ar arrivee = _Traductions$salle$arrivee$ar._(_root);
 	@override String get seulEnseignant => 'لم يصل معلمك بعد';
 	@override String get seulEnseignantDetail => 'ابقَ على هذه الشاشة: تبدأ الحصة فور دخول معلمك.';
 	@override String get seulEnseignantTutoie => 'لم يصل معلمك بعد';
@@ -5650,6 +5651,19 @@ class _Traductions$salle$gestes$ar extends Traductions$salle$gestes$fr {
 	@override String microFermeGuidee({required Object prenom}) => 'التلاوة: ⁨${prenom}⁩. ميكروفونك ينتظر.';
 }
 
+// Path: salle.arrivee
+class _Traductions$salle$arrivee$ar extends Traductions$salle$arrivee$fr {
+	_Traductions$salle$arrivee$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'أنت الآن في القاعة';
+	@override String get titreTutoie => 'أنت الآن في القاعة';
+	@override String get enLecture => 'لحظات وتظهر الحصة.';
+	@override String get imageArrive => 'لحظات وتصل الصورة والصوت.';
+}
+
 // Path: salle.visiteControle
 class _Traductions$salle$visiteControle$ar extends Traductions$salle$visiteControle$fr {
 	_Traductions$salle$visiteControle$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -6837,6 +6851,7 @@ class _Traductions$tuteur$accueil$ar extends Traductions$tuteur$accueil$fr {
 		other: 'سيظهر زر الانضمام قبل بدء الحصة بـ⁨${n}⁩ دقيقة.',
 	);
 	@override String get horaireIncertainPendant => 'لا نستطيع التحقق من فتح القاعة. أعد تحميل الصفحة.';
+	@override String get horaireIncertainApres => 'انتهى وقت الحصة.';
 	@override String get pastilleAnnulee => 'ملغاة';
 	@override String get pastilleNonTenue => 'لم تُعقد';
 	@override String get pastilleTerminee => 'منتهية';
@@ -7117,6 +7132,7 @@ class _Traductions$tc$bibliotheque$ar extends Traductions$tc$bibliotheque$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$tc$bibliotheque$couvertures$ar couvertures = _Traductions$tc$bibliotheque$couvertures$ar._(_root);
 	@override late final _Traductions$tc$bibliotheque$sections$ar sections = _Traductions$tc$bibliotheque$sections$ar._(_root);
 	@override String get titre => 'المكتبة';
 	@override String get rechercheIndication => 'العنوان أو المستوى أو السورة أو الصفحة';
@@ -21163,6 +21179,21 @@ class _Traductions$tc$groupe$emplacement$ar extends Traductions$tc$groupe$emplac
 	@override String get nonBrancheDetail => 'سيُربط هذا المحتوى بهذه المساحة قريبًا.';
 }
 
+// Path: tc.bibliotheque.couvertures
+class _Traductions$tc$bibliotheque$couvertures$ar extends Traductions$tc$bibliotheque$couvertures$fr {
+	_Traductions$tc$bibliotheque$couvertures$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get moushaf => 'مصحف المدينة';
+	@override String get amma => 'بخطّ كبير، مع سورة الفاتحة';
+	@override String get apprendre => 'من الحروف إلى السور القصيرة';
+	@override String get ablutions => 'خطوة بخطوة';
+	@override String get priere => 'خطوة بخطوة';
+	@override String get invocations => 'من الاستيقاظ إلى النوم';
+}
+
 // Path: tc.bibliotheque.sections
 class _Traductions$tc$bibliotheque$sections$ar extends Traductions$tc$bibliotheque$sections$fr {
 	_Traductions$tc$bibliotheque$sections$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -21275,7 +21306,6 @@ class _Traductions$tc$bibliotheque$detail$ar extends Traductions$tc$bibliotheque
 	@override String get titre => 'الوثيقة';
 	@override String get lecture => 'الرواية';
 	@override String get ecole => 'المذهب الفقهي المتّبع';
-	@override String get capacites => 'ما تتيحه هذه الوثيقة';
 	@override String get niveaux => 'المستويات';
 	@override String get sansVersion => 'لا نسخة منشورة: لا شيء للفتح الآن.';
 	@override String get apercuIndisponible => 'معاينة هذا التنسيق غير متاحة بعد في التطبيق. يمكنك حفظ نسخة منه.';
@@ -21292,6 +21322,8 @@ class _Traductions$tc$bibliotheque$action$ar extends Traductions$tc$bibliotheque
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String details({required Object titre}) => 'حول ⁨${titre}⁩';
+	@override String get detailsCourt => 'تفاصيل';
 	@override String get telecharger => 'إتاحتها دون اتصال';
 	@override String get liberer => 'تحرير المساحة';
 	@override String get enregistrerCopie => 'حفظ نسخة';
@@ -21494,11 +21526,19 @@ class _Traductions$tc$coran$navigation$ar extends Traductions$tc$coran$navigatio
 	// Translations
 	@override String get titre => 'الانتقال إلى';
 	@override String get ouvrir => 'الانتقال إلى صفحة';
-	@override String get champ => 'صفحة أو سورة أو جزء أو مرجع';
-	@override String get indice => 'مثلًا 18، الكهف، الجزء 15، 2:255';
-	@override String get limite => 'يشمل البحث أرقام الصفحات والأجزاء والمراجع وأسماء السور.';
-	@override String get aucunResultat => 'لم يُعثر على مرجع';
-	@override String get aucunResultatDetail => 'جرّب رقم صفحة، أو اسم سورة، أو مرجعًا مثل 2:255.';
+	@override String get champ => 'كلمة أو آية أو سورة أو صفحة';
+	@override String get aucunResultat => 'لا توجد نتائج';
+	@override String get aucunResultatDetail => 'جرّب كلمة أخرى من الآية، أو اسم سورة، أو رقمًا مثل 2:255.';
+	@override String get echec => 'تعذّر البحث';
+	@override String get echecDetail => 'لم نتمكّن من قراءة نص القرآن على هذا الجهاز. أعد المحاولة بعد قليل.';
+	@override String get sourateHorsBornes => 'عدد سور القرآن 114 سورة.';
+	@override String get versetsProches => 'آيات قريبة';
+	@override String get prochesMot => 'لا توجد آية فيها هذه الكلمة. أقرب الآيات إليها:';
+	@override String get prochesMots => 'لا توجد آية فيها هذه الكلمات. أقرب الآيات إليها:';
+	@override String get endroitIllisible => 'تعذّر فتح هذا الموضع من المصحف. أعد المحاولة بعد قليل.';
+	@override String get versetTrouve => 'آية واحدة';
+	@override String versetsTrouves({required Object n}) => 'عدد الآيات: ⁨${n}⁩';
+	@override String get voirSuite => 'عرض المزيد';
 	@override String pageNumero({required Object page}) => 'الصفحة ⁨${page}⁩';
 	@override late final _Traductions$tc$coran$navigation$onglets$ar onglets = _Traductions$tc$coran$navigation$onglets$ar._(_root);
 }
@@ -21511,6 +21551,7 @@ class _Traductions$tc$coran$sommaire$ar extends Traductions$tc$coran$sommaire$fr
 
 	// Translations
 	@override String get titre => 'السور';
+	@override String ici({required Object page}) => 'أنت هنا، الصفحة ⁨${page}⁩';
 	@override String detail({required Object versets, required Object page}) => 'عدد آياتها ⁨${versets}⁩ · الصفحة ⁨${page}⁩';
 	@override String allerA({required Object sourate, required Object page}) => 'الانتقال إلى سورة ⁨${sourate}⁩، الصفحة ⁨${page}⁩';
 	@override String get indisponible => 'تعذّرت قراءة قائمة السور';
@@ -21528,11 +21569,11 @@ class _Traductions$tc$coran$marquePages$ar extends Traductions$tc$coran$marquePa
 	// Translations
 	@override String get poser => 'ضع علامة على هذه الصفحة';
 	@override String get retirer => 'أزل العلامة من هذه الصفحة';
-	@override String get pose => 'وُضعت العلامة';
-	@override String get retire => 'أُزيلت العلامة';
 	@override String get vide => 'لا توجد علامات';
 	@override String get videDetail => 'المس العلامة في أعلى الشاشة، أو آية، لتضع علامة.';
-	@override String get surAppareil => 'تبقى على هذا الجهاز فقط.';
+	@override String get plusAncienRetire => 'أُزيلت أقدم علامة لأن القائمة ممتلئة.';
+	@override String get dansLeCompte => 'علاماتك في حسابك، تجدها على كل أجهزتك.';
+	@override String get surAppareil => 'علاماتك على هذا الجهاز وحده، ولم تصل إلى حسابك بعد.';
 	@override String reprise({required Object page}) => 'متابعة القراءة، الصفحة ⁨${page}⁩';
 	@override String retirerUn({required Object lieu}) => 'أزل العلامة، ⁨${lieu}⁩';
 }

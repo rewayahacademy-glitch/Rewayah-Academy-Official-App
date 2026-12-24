@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
+import '../../core/tc_bibliotheque/couvertures_livres.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -46,7 +47,12 @@ class SupportBibliotheque {
     this.repere,
     this.note,
     this.partage = false,
+    this.onAllerA,
   });
+
+  /// Aller a un autre endroit du document ouvert (sourate, verset, signet), sans
+  /// tourner les pages une a une ; `null` : aucun bouton.
+  final VoidCallback? onAllerA;
 
   /// La classe voit ce support en ce moment.
   final bool partage;
@@ -541,6 +547,7 @@ class _Livre extends StatelessWidget {
       key: ValueKey<String>('bibliotheque-support-${support.id}'),
       titre: support.titre,
       couverture: support.couverture,
+      livre: CouvertureLivre.de(id: support.id, type: support.couverture.type),
       mention: support.aValider ? t.salle.etagere.aValider : null,
       repere: support.repere,
     );
@@ -625,6 +632,9 @@ class _Dernier extends StatelessWidget {
   /// La cle du dernier document.
   static const Key cle = ValueKey<String>('bibliotheque-dernier');
 
+  /// La cle de « Aller a » (tiroir du telephone).
+  static const Key cleAllerA = ValueKey<String>('bibliotheque-aller-a');
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
@@ -642,7 +652,24 @@ class _Dernier extends StatelessWidget {
       arrondiFocus: AppRadius.arrondiXs,
       child: ExcludeSemantics(child: _corps(context, palette, textes, page)),
     );
-    if (!actif) return document;
+    if (!actif) {
+      final VoidCallback? allerA = support.onAllerA;
+      if (allerA == null) return document;
+      return Row(
+        spacing: AppSpacing.sm,
+        children: <Widget>[
+          Expanded(child: document),
+          BoutonIcone(
+            key: cleAllerA,
+            icone: AppIcons.menu,
+            libelle: t.tc.coran.navigation.ouvrir,
+            infobulle: t.tc.coran.navigation.titre,
+            forme: FormeBoutonIcone.disque,
+            onPress: allerA,
+          ),
+        ],
+      );
+    }
     // Le document ouvert est un aplat doux (pas une barre sur un cote) ; ses
     // actions, deux par rangee, occupent la largeur de la colonne du nom, du
     // bord de la couverture au bord de la ligne.
@@ -700,6 +727,10 @@ class _Dernier extends StatelessWidget {
               key: ValueKey<String>('bibliotheque-support-${support.id}'),
               titre: support.titre,
               couverture: support.couverture,
+              livre: CouvertureLivre.de(
+                id: support.id,
+                type: support.couverture.type,
+              ),
               mention: support.aValider ? t.salle.etagere.aValider : null,
               repere: support.repere,
             ),

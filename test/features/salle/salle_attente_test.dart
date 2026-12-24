@@ -5,6 +5,8 @@
 // delai, jamais « rattrapage » ; l'enfant est tutoye. Sans source, la salle
 // garde sa phrase d'avant.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +28,7 @@ import 'package:rewayah_academy/core/vivant/entree/praxis_pancarte.dart';
 import 'package:rewayah_academy/features/admin_planning/feuille_nouvelle_date.dart'
     show quandSeanceReportee;
 import 'package:rewayah_academy/features/salle/salle_page.dart';
+import 'package:rewayah_academy/features/salle/scene_classe.dart';
 
 import '../../capture/outil_capture.dart'
     show chargerPolicesDuDepot, fixerVueCapture, hoteCapture;
@@ -126,6 +129,41 @@ Future<FauxMoteurSalle> _seul(
   return moteur;
 }
 
+/// Un serveur qui n'a pas encore repondu.
+class _PortLent implements PortSalleAttente {
+  final Completer<EtatAttenteSalle> reponse = Completer<EtatAttenteSalle>();
+
+  @override
+  Future<EtatAttenteSalle> lire(String seanceId) => reponse.future;
+}
+
+const ParticipantSalle _camarade = ParticipantSalle(
+  identite: 'e1',
+  nom: 'Ilyes',
+  role: 'student',
+  estLocal: false,
+  micro: false,
+  camera: false,
+  parle: false,
+  qualite: QualiteLien.bonne,
+);
+
+const ParticipantSalle _enseignant = ParticipantSalle(
+  identite: 'p1',
+  nom: 'Idris',
+  role: 'teacher',
+  estLocal: false,
+  micro: true,
+  camera: false,
+  parle: false,
+  qualite: QualiteLien.bonne,
+);
+
+const EtatAttenteSalle _enClasse = EtatAttenteSalle(
+  situation: SituationAttente.attenteTitulaire,
+  enseignantPresent: true,
+  enseignantVenu: true,
+);
 const EtatAttenteSalle _cherche = EtatAttenteSalle(
   situation: SituationAttente.remplacantCherche,
 );
@@ -234,6 +272,112 @@ void main() {
             .phrase(pour: LecteurMotif.enseignant),
         isolerSens('Changement de jour'),
       );
+    });
+  });
+
+  group('l eleve entre : jamais « pas encore arrive » a tort', () {
+    testWidgets('le serveur n a pas encore repondu : rien n est affirme', (
+      WidgetTester tester,
+    ) async {
+      final _PortLent port = _PortLent();
+      await _seul(tester, port: port);
+      expect(find.text(t.salle.arrivee.titre), findsOneWidget);
+      expect(find.text(t.salle.seulEnseignant), findsNothing);
+      expect(find.text(t.salle.pancarte.enseignantPasEncore), findsNothing);
+      port.reponse.complete(
+        const EtatAttenteSalle(
+          situation: SituationAttente.attenteTitulaire,
+          enseignantPresent: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(t.salle.arrivee.titre), findsNothing);
+      expect(find.text(t.salle.pancarte.enseignantPasEncore), findsOneWidget);
+    });
+
+    testWidgets('l enseignant est en classe, son image arrive : c est dit', (
+      WidgetTester tester,
+    ) async {
+      await _seul(tester, port: FausseSalleAttente(_enClasse));
+      expect(find.text(t.classe.enseignantEnClasse.present), findsOneWidget);
+      expect(find.text(t.salle.arrivee.imageArrive), findsOneWidget);
+      expect(find.text(t.salle.seulEnseignant), findsNothing);
+      expect(find.byType(PraxisPancarte), findsNothing);
+    });
+
+    testWidgets('un camarade parait avant l enseignant : aucune annonce '
+        'd absence tant que le serveur le dit en classe', (
+      WidgetTester tester,
+    ) async {
+      final FausseSalleAttente port = FausseSalleAttente(_enClasse);
+      final FauxMoteurSalle moteur = await _seul(tester, port: port);
+      moteur.publier(<ParticipantSalle>[_local('student'), _camarade]);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(t.salle.seulEnseignant), findsNothing);
+      // Il n'y est plus : l'annonce vient a la relecture.
+      port.etat = const EtatAttenteSalle(
+        situation: SituationAttente.attenteTitulaire,
+        enseignantPresent: false,
+      );
+      await tester.pump(const Duration(seconds: 21));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(t.salle.seulEnseignant), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('le serveur ne repond jamais : 20 s, puis la scene d avant', (
+      WidgetTester tester,
+    ) async {
+      await _seul(tester, port: _PortLent());
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.text(t.salle.arrivee.titre), findsOneWidget);
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(t.salle.arrivee.titre), findsNothing);
+      expect(find.text(t.salle.pancarte.enseignantPasEncore), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('l enseignant sort : la scene et l annonce disent la meme '
+        'chose', (WidgetTester tester) async {
+      // Le serveur ne sait pas encore qu'il est sorti.
+      final FausseSalleAttente port = FausseSalleAttente(_enClasse);
+      final FauxMoteurSalle moteur = await _seul(tester, port: port);
+      moteur.publier(<ParticipantSalle>[_local('student'), _enseignant]);
+      await tester.pump(const Duration(seconds: 1));
+      moteur.publier(<ParticipantSalle>[_local('student')]);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(t.classe.enseignantEnClasse.present), findsNothing);
+      expect(find.text(t.salle.arrivee.imageArrive), findsNothing);
+      expect(find.text(t.salle.seulEnseignant), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(SceneClasse),
+          matching: find.text(t.salle.situations.enseignantPartiTitre),
+        ),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+
+    testWidgets('le serveur est interroge juste avant chaque annonce : une '
+        'vieille reponse ne sert pas', (WidgetTester tester) async {
+      final FausseSalleAttente port = FausseSalleAttente(
+        const EtatAttenteSalle(
+          situation: SituationAttente.attenteTitulaire,
+          enseignantPresent: false,
+        ),
+      );
+      final FauxMoteurSalle moteur = await _seul(tester, port: port);
+      await tester.pump(const Duration(seconds: 1));
+      // Il entre en classe ; un camarade parait ici avant lui.
+      port.etat = _enClasse;
+      moteur.publier(<ParticipantSalle>[_local('student'), _camarade]);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(t.salle.seulEnseignant), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
     });
   });
 

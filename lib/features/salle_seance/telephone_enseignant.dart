@@ -632,6 +632,9 @@ class TiroirCommandesTelephone extends ConsumerStatefulWidget {
   /// La ligne « Changer de camera ».
   static const Key cleChangerCamera = LigneChangerCamera.cle;
 
+  /// La cle de « Aller a » (le Coran ouvert).
+  static const Key cleAllerA = ValueKey<String>('tiroir-aller-a');
+
   /// La cle de « Ranger le support » (fiche 1, ligne 9).
   static const Key cleRanger = ValueKey<String>('salle-ranger-support');
 

@@ -24,6 +24,7 @@ import '../../core/enseignant/modeles_enseignant.dart'
     show GroupeEnseignant, SeanceEnseignant;
 import '../../core/enseignant/service_enseignant.dart'
     show groupesEnseignantProvider, seancesEnseignantProvider;
+import '../../core/fraicheur/avis_ephemere.dart' show avisEphemereProvider;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -823,6 +824,34 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return lecture.value;
   }
 
+  /// Vrai pendant la premiere lecture de l'attente : le serveur n'a pas encore
+  /// dit si l'enseignant est la, l'ecran ne le suppose pas absent.
+  bool _attenteEnLecture(VueSalle vue) {
+    if (vue.role != RoleSalle.eleve ||
+        _apresLaFin ||
+        vue.dominant != null ||
+        vue.autres.isNotEmpty) {
+      return false;
+    }
+    final AsyncValue<EtatAttenteSalle> lecture = ref.watch(
+      etatAttenteSalleProvider(widget.seanceId),
+    );
+    if (lecture.hasValue || lecture.hasError) {
+      _delaiLecture?.cancel();
+      _delaiLecture = null;
+      return false;
+    }
+    // Un serveur qui ne repond pas ne retient pas la scene : passe le delai,
+    // elle redevient celle d'avant.
+    _delaiLecture ??= Timer(AppDelais.requeteMax, () {
+      if (mounted) setState(() => _lectureTropLongue = true);
+    });
+    return !_lectureTropLongue;
+  }
+
+  Timer? _delaiLecture;
+  bool _lectureTropLongue = false;
+
   void _arreterRelectureAttente() {
     _relireAttente?.cancel();
     _relireAttente = null;
@@ -1258,6 +1287,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   @override
   void dispose() {
+    _verifierAbsence?.cancel();
+    _delaiLecture?.cancel();
     // La page se desabonne ; la seance de l'appel continue (salle reduite),
     // seule celle de la page seule meurt avec elle.
     _seanceSuivie?.removeListener(_seanceChange);
@@ -2429,19 +2460,65 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// enseignant n'est pas dans la salle : pas encore arrive, ou parti. Avant,
   /// la phrase d'attente ne s'affichait que si personne d'autre n'etait
   /// visible.
-  void _veillerEnseignant(List<ParticipantSalle> liste) {
+  ///
+  /// [absenceConfirmee] : le serveur vient de dire que l'enseignant n'est pas
+  /// en classe ; [dejaVenu] : qu'il y est deja venu.
+  void _veillerEnseignant(
+    List<ParticipantSalle> liste, {
+    bool absenceConfirmee = false,
+    bool dejaVenu = false,
+  }) {
     if (_acces?.role != AccesSalle.roleEleve) return;
     if (!liste.any((ParticipantSalle p) => p.estLocal)) return;
     // La seance est finie, plus personne n'est attendu.
     if (_apresLaFin) return;
+    final bool present = enseignantDansLaSalle(liste);
+    final bool seul = !liste.any((ParticipantSalle p) => !p.estLocal);
     final AnnonceGeste? annonce = _veille.observer(
-      enseignantPresent: enseignantDansLaSalle(liste),
+      enseignantPresent: present,
       // Seul dans la salle, la scene d'attente dit deja « Votre professeur
       // n'est pas encore arrive » : l'annonce de tete ne le redit pas.
-      seul: !liste.any((ParticipantSalle p) => !p.estLocal),
+      seul: seul,
+      absenceConfirmee: absenceConfirmee,
+      dejaVenu: dejaVenu,
       tutoie: _tutoieSalle,
     );
     if (annonce != null) _annoncer(annonce);
+    if (present || seul || _veille.dit) {
+      _verifierAbsence?.cancel();
+      _verifierAbsence = null;
+    } else {
+      _verifierAbsence ??= Timer(Duration.zero, _confirmerAbsence);
+    }
+  }
+
+  /// Un camarade peut apparaitre avant l'enseignant dans la liste de la salle :
+  /// « pas encore arrive » serait une supposition. La question est posee au
+  /// serveur juste avant chaque annonce ; sa reponse ne sert qu'une fois.
+  Timer? _verifierAbsence;
+
+  Future<void> _confirmerAbsence() async {
+    final Timer? demande = _verifierAbsence;
+    bool present = false;
+    bool venu = false;
+    try {
+      final EtatAttenteSalle etat = await ref
+          .read(portSalleAttenteProvider)
+          .lire(widget.seanceId)
+          .timeout(AppDelais.requeteMax);
+      present = etat.enseignantPresent ?? false;
+      venu = etat.enseignantVenu;
+    } on Object {
+      // Le serveur ne le dit pas : la liste de la salle decide, comme avant.
+    }
+    // La question ne se pose plus, ou s'est posee a nouveau depuis.
+    if (!mounted || demande == null || _verifierAbsence != demande) return;
+    if (present) {
+      _verifierAbsence = Timer(rythmeAttente, _confirmerAbsence);
+      return;
+    }
+    _verifierAbsence = null;
+    _veillerEnseignant(_participants, absenceConfirmee: true, dejaVenu: venu);
   }
 
   /// Pourquoi le serveur a retire cet observateur. LiveKit ne dit que «
@@ -2930,6 +3007,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       onRanger: enseignant && presentee != null
           ? () => unawaited(_fermerDocument(presentee, classe))
           : null,
+      // Aller a une sourate, un verset ou un signet du Coran ouvert : la page
+      // choisie suit la regle de « Page suivante » (pour la classe si elle voit
+      // la meme page, sinon pour l'enseignant seul).
+      onAllerA: enseignant && presentee != null && presentee.estCoran
+          ? () => unawaited(_allerDansLeCoran(presentee, classe, supportOuvert))
+          : null,
       onContexte: (ContexteOuvert c) => setState(() {
         _contexte = c;
         if (c != ContexteOuvert.aucun && _panneau == PanneauOuvert.commandes) {
@@ -3006,7 +3089,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       pleinCadre: true,
       supports: enseignant && vue.peutPresenter
           ? <SupportBibliotheque>[
-              _coranDeLaBibliotheque(pageCoranClasse),
+              _coranDeLaBibliotheque(
+                pageCoranClasse,
+                onAllerA: actions.onAllerA,
+              ),
               // PARTAGE-GENERIQUE : les autres supports que la salle sait
               // partager (aucun en production le 11/11/2026).
               for (final SupportDeSalle s in supportsConnus)
@@ -3098,6 +3184,8 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // Ce qui se passe vraiment (remplacant recherche ou qui arrive, seance
         // reportee ou annulee), lu au serveur pour l'eleve.
         attente: _attenteServie(vue),
+        attenteEnLecture: _attenteEnLecture(vue),
+        enseignantParti: _veille.vu,
         attendu: enseignant ? null : seance.nomEnseignant,
         // La meme reponse que le panneau des eleves.
         eleveInterrompu:
@@ -3464,13 +3552,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// la page que la classe voit, sinon a la page ou elle s'est arretee, sinon
   /// au choix de la sourate et du verset. [pageClasse] : la page du Coran que
   /// la classe voit, ou `null`.
-  SupportBibliotheque _coranDeLaBibliotheque(int? pageClasse) {
+  SupportBibliotheque _coranDeLaBibliotheque(
+    int? pageClasse, {
+    VoidCallback? onAllerA,
+  }) {
     final int? retenue = _pageRetenue(ecoute: true);
     final int? arret = pageClasse ?? retenue;
     return SupportBibliotheque(
       id: 'coran',
       // Partage veut dire que la classe voit une page du Coran.
       partage: pageClasse != null,
+      onAllerA: onAllerA,
       titre: t.salle.supports.coran,
       detail: retenue == null
           ? t.salle.etagere.jamaisOuvert
@@ -3534,16 +3626,44 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       context,
     );
     if (choix == null || !mounted) return;
-    final int? page = await ref.read(
-      pageDuVersetProvider((sourate: choix.sourate, verset: choix.verset))
-          .future,
-    );
+    final int? page = await _pageDuChoix(choix);
     if (page == null || !mounted) return;
     if (partager) {
       _ouvrirEtPartager(_contenuCoran(page));
       return;
     }
     _ouvrirPourSoi(_contenuCoran(page));
+  }
+
+  /// La page de l'endroit choisi ; illisible, un avis le dit et rien ne bouge.
+  Future<int?> _pageDuChoix(({int sourate, int verset}) choix) async {
+    int? page;
+    try {
+      page = await ref.read(pageDuVersetProvider(choix).future);
+    } on Object {
+      page = null;
+    }
+    if (page == null && mounted) {
+      ref
+          .read(avisEphemereProvider.notifier)
+          .echec(t.tc.coran.navigation.endroitIllisible);
+    }
+    return page;
+  }
+
+  Future<void> _allerDansLeCoran(
+    ContenuPresente lue,
+    ContenuPresente? classe,
+    SupportDeSalle? support,
+  ) async {
+    final ({int sourate, int verset})? choix = await choisirVersetCoran(
+      context,
+      pageEnCours: lue.page,
+    );
+    if (choix == null || !mounted) return;
+    final int? page = await _pageDuChoix(choix);
+    if (page == null || page == lue.page || !mounted) return;
+    await _tournerLue(lue, classe, support, page);
   }
 
   /// L'etat du partage du document [lue] que l'enseignant regarde, face a ce
@@ -4722,6 +4842,12 @@ class VeilleEnseignant {
   bool _vu = false;
   bool _dit = false;
 
+  /// L'enseignant est deja venu dans la salle.
+  bool get vu => _vu;
+
+  /// Son absence est deja dite.
+  bool get dit => _dit;
+
   /// L'annonce a poser pour cette observation, ou `null`.
   ///
   /// [seul] : personne d'autre n'est dans la salle. Tant que l'enseignant
@@ -4730,6 +4856,8 @@ class VeilleEnseignant {
   AnnonceGeste? observer({
     required bool enseignantPresent,
     bool seul = false,
+    bool absenceConfirmee = true,
+    bool dejaVenu = false,
     bool tutoie = false,
   }) {
     if (enseignantPresent) {
@@ -4738,7 +4866,8 @@ class VeilleEnseignant {
       return null;
     }
     if (_dit) return null;
-    if (!_vu && seul) return null;
+    if (dejaVenu) _vu = true;
+    if (!_vu && (seul || !absenceConfirmee)) return null;
     _dit = true;
     return _vu
         ? AnnonceGeste(

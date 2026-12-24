@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 
 import '../i18n/strings.g.dart';
 import '../tc_bibliotheque/couverture_ressource.dart';
+import '../tc_bibliotheque/couvertures_livres.dart';
 import '../tc_bibliotheque/library_resource.dart';
 import '../theme/app_color_pair.dart';
 import '../theme/app_palette.dart';
@@ -26,6 +27,7 @@ import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import 'brand_logo.dart' show FondLogo;
+import 'image_livre.dart';
 import 'ornement_marque.dart';
 
 /// La couverture d'un support : un livre de la collection de l'academie, ou
@@ -43,6 +45,7 @@ class CouvertureSupport extends StatelessWidget {
     required this.couverture,
     this.mention,
     this.repere,
+    this.livre,
     super.key,
   });
 
@@ -60,6 +63,11 @@ class CouvertureSupport extends StatelessWidget {
 
   /// Le repere du support dans le parcours (« Etape 1 »), ou `null`.
   final String? repere;
+
+  /// La couverture dessinee du livre, quand il en a une : elle se pose sur la
+  /// couverture ci-dessous des que son image est la. Un support a valider garde
+  /// la couverture qui porte sa mention.
+  final CouvertureLivre? livre;
 
   /// Le rapport largeur sur hauteur : celui d'un livre, jamais un carre.
   static const double rapport = 3 / 4;
@@ -89,16 +97,26 @@ class CouvertureSupport extends StatelessWidget {
       excludeSemantics: true,
       child: AspectRatio(
         aspectRatio: rapport,
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints c) => coran
-              ? _CouvertureCoran(largeur: c.maxWidth)
-              : _CouvertureAcademie(
-                  largeur: c.maxWidth,
-                  titre: titre,
-                  repere: repere,
-                  mention: mention,
-                  nuance: nuanceAcademie(couverture),
-                ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) => coran
+                  ? _CouvertureCoran(largeur: c.maxWidth)
+                  : _CouvertureAcademie(
+                      largeur: c.maxWidth,
+                      titre: titre,
+                      repere: repere,
+                      mention: mention,
+                      nuance: nuanceAcademie(couverture),
+                    ),
+            ),
+            if (livre case final CouvertureLivre l when mention == null)
+              ClipRRect(
+                borderRadius: AppRadius.arrondiXs,
+                child: ImageLivre(livre: l),
+              ),
+          ],
         ),
       ),
     );

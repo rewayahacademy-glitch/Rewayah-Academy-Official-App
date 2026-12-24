@@ -78,6 +78,7 @@ import 'package:rewayah_academy/features/salle/avant_salle.dart';
 import 'package:rewayah_academy/features/salle/essai_materiel.dart';
 import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
+import 'package:rewayah_academy/features/salle/scene_classe.dart';
 import 'package:rewayah_academy/features/salle/synchro_salle.dart'
     show typeParoleSalle;
 import 'package:rewayah_academy/features/salle_enseignant/page_coran_salle.dart';
@@ -3815,6 +3816,14 @@ void main() {
       moteur.accorder(acces);
       await tester.pump();
 
+      // La scene, au centre, dit aussi que l'enseignant n'est plus la : ici,
+      // l'annonce de tete seule.
+      Finder enTete(String texte) => find.byElementPredicate(
+        (Element e) =>
+            e.widget is Text &&
+            (e.widget as Text).data == texte &&
+            e.findAncestorWidgetOfExactType<SceneClasse>() == null,
+      );
       // L'enseignant sort : l'eleve le sait tout de suite, sans rien sur son
       // micro, que le serveur n'a pas encore ferme.
       moteur.publier(<ParticipantSalle>[
@@ -3822,24 +3831,21 @@ void main() {
       ]);
       await tester.pump();
       await tester.pump();
-      expect(
-        find.text(t.salle.situations.enseignantPartiTitre),
-        findsOneWidget,
-      );
-      expect(find.text(t.salle.situations.enseignantParti), findsOneWidget);
-      expect(find.text(t.salle.fermeture.microFerme), findsNothing);
+      expect(enTete(t.salle.situations.enseignantPartiTitre), findsOneWidget);
+      expect(enTete(t.salle.situations.enseignantParti), findsOneWidget);
+      expect(enTete(t.salle.fermeture.microFerme), findsNothing);
       // Apres le delai, le serveur ferme le droit : la meme place le dit,
       // une seule annonce a la fois.
       moteur.accorder(ferme);
       await tester.pump();
       await tester.pump();
-      expect(find.text(t.salle.fermeture.sansEnseignantTitre), findsOneWidget);
-      expect(find.text(t.salle.fermeture.microFerme), findsOneWidget);
-      expect(find.text(t.salle.situations.enseignantParti), findsNothing);
+      expect(enTete(t.salle.fermeture.sansEnseignantTitre), findsOneWidget);
+      expect(enTete(t.salle.fermeture.microFerme), findsOneWidget);
+      expect(enTete(t.salle.situations.enseignantParti), findsNothing);
       // L'annonce s'efface seule.
       await tester.pump(AppMouvement.annonceGesteMaintien);
       await tester.pumpAndSettle();
-      expect(find.text(t.salle.fermeture.sansEnseignantTitre), findsNothing);
+      expect(enTete(t.salle.fermeture.sansEnseignantTitre), findsNothing);
     });
 
     testWidgets('rappel discret recu : l eleve lit « Le professeur vous '

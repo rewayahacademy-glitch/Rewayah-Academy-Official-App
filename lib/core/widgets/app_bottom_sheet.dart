@@ -868,6 +868,11 @@ class _AppBottomSheetEtat extends State<AppBottomSheet> {
       },
       child: SingleChildScrollView(
         controller: _defilement,
+        // Faire defiler les resultats d'une recherche ferme le clavier : il
+        // cachait la liste.
+        keyboardDismissBehavior: widget.rechercheFixe == null
+            ? ScrollViewKeyboardDismissBehavior.manual
+            : ScrollViewKeyboardDismissBehavior.onDrag,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
