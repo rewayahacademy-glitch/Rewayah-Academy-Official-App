@@ -139,45 +139,114 @@ export function parametresEchecRemboursement(
   }
 }
 
-/// FN-115c : les identifiants des remboursements d'une charge, le plus
-/// recent d'abord, quand l'evenement les porte (`refunds.data`). Sinon, le
-/// webhook les demande a Stripe.
-export function remboursementsDeLaCharge(evenement: Stripe.Event | Record<string, unknown>): string[] {
-  const objet = ((evenement as Record<string, unknown>).data as { object?: Record<string, unknown> } | undefined)
-    ?.object
-  const liste = (objet?.refunds as { data?: unknown } | undefined)?.data
-  if (!Array.isArray(liste)) return []
-  return liste
-    .map((r) => r as { id?: unknown; created?: unknown })
-    .filter((r) => typeof r.id === 'string')
-    .sort((a, b) => Number(b.created ?? 0) - Number(a.created ?? 0))
-    .map((r) => r.id as string)
+/// S2a (24/12/2026) : ce qu'on lit d'un remboursement de Stripe.
+export interface RemboursementLu {
+  id: string
+  montant: number | null
+  statut: string | null
+  demande: string | null
+  cree: number
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/// Les remboursements d'une liste Stripe, le plus recent d'abord ; celui dont
+/// la somme est exactement l'ecart annonce par l'evenement passe en premier.
+export function lireRemboursements(liste: unknown, ecart: number | null = null): RemboursementLu[] {
+  if (!Array.isArray(liste)) return []
+  const exact = (r: RemboursementLu) => (ecart !== null && r.montant === ecart ? 0 : 1)
+  return liste
+    .map((r) => r as Record<string, unknown>)
+    .filter((r) => typeof r.id === 'string')
+    .map((r) => {
+      const demande = (r.metadata as Record<string, unknown> | null | undefined)?.demande
+      return {
+        id: r.id as string,
+        montant: typeof r.amount === 'number' ? r.amount : null,
+        statut: typeof r.status === 'string' ? r.status : null,
+        demande: typeof demande === 'string' && UUID.test(demande) ? demande : null,
+        cree: Number(r.created ?? 0),
+      }
+    })
+    .sort((a, b) => exact(a) - exact(b) || b.cree - a.cree)
+}
+
+/// Ce que l'evenement ajoute au cumul rembourse ; nul quand il ne le dit pas.
+export function ecartAnnonce(evenement: Stripe.Event | Record<string, unknown>): number | null {
+  const data = (evenement as Record<string, unknown>).data as
+    | { object?: { amount_refunded?: unknown }; previous_attributes?: { amount_refunded?: unknown } }
+    | undefined
+  const apres = data?.object?.amount_refunded
+  const avant = data?.previous_attributes?.amount_refunded
+  return typeof apres === 'number' && typeof avant === 'number' ? apres - avant : null
+}
+
+/// Le cumul rembourse, sans les remboursements refuses ou annules. La base
+/// retire deja ces derniers : le cumul de Stripe n'est corrige que s'il y en a,
+/// et seulement avec une liste entiere.
+export function cumulSansEchecs(cumul: unknown, lus: RemboursementLu[], complete: boolean): unknown {
+  const refuse = (r: RemboursementLu) => r.statut === 'failed' || r.statut === 'canceled'
+  if (!complete || !lus.some(refuse) || lus.some((r) => r.montant === null)) return cumul
+  return lus.filter((r) => !refuse(r)).reduce((somme, r) => somme + (r.montant ?? 0), 0)
+}
+
+/// Un appel a la base : `client.rpc` en production, une doublure dans les essais.
+export type AppelBase = (
+  fonction: string,
+  parametres: Record<string, unknown>,
+) => PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>
+
+/// La base ne connait pas la fonction (elle date d'avant ce lot) : ce n'est
+/// pas une panne.
+const fonctionAbsente = (e: { code?: string }) => e.code === 'PGRST202'
+
 /// FN-115c : le profil vise par un remboursement decide dans l'application,
-/// retrouve par l'identifiant du remboursement Stripe (`remboursements_demandes`),
-/// jamais par une metadonnee modifiable chez le prestataire. Nul : un
-/// remboursement fait hors de l'application, rendu au prorata (FN-115b).
-async function profilVise(
-  stripe: Stripe,
-  evenement: Stripe.Event,
-  paiement: string,
-): Promise<{ profil: string; remboursement: string } | null> {
-  let ids = remboursementsDeLaCharge(evenement)
-  if (ids.length === 0) {
-    try {
-      const liste = await stripe.refunds.list({ payment_intent: paiement, limit: 10 })
-      ids = liste.data.sort((a, b) => b.created - a.created).map((r) => r.id)
-    } catch (e) {
-      console.error('remboursements illisibles', { paiement, erreur: (e as Error).message })
-      return null
+/// retrouve par l'identifiant du remboursement Stripe. S2a : si Stripe repond
+/// avant que l'application ait note cet identifiant, la demande nommee par la
+/// metadonnee n'est crue que si la base la connait, pour ce paiement et ce
+/// montant (`remboursement_reconnaitre_stripe`). Nul : un remboursement fait
+/// hors de l'application, rendu au prorata (FN-115b).
+///
+/// Une panne n'est pas une reponse « aucune demande » : si Stripe ou la base ne
+/// repond pas, l'erreur remonte, rien n'est ecrit, et Stripe renvoie l'avis.
+export async function lireRemboursementDeLaCharge(
+  stripe: { refunds: { list: (p: { payment_intent: string; limit: number }) => PromiseLike<{ data: unknown; has_more?: boolean }> } },
+  base: AppelBase,
+  evenement: Stripe.Event | Record<string, unknown>,
+  r: Record<string, unknown>,
+): Promise<{ vise: { profil: string; remboursement: string } | null; cumul: unknown }> {
+  const paiement = String(r.p_paiement)
+  const ecart = ecartAnnonce(evenement)
+  const objet = (evenement as { data: { object: { refunds?: { data?: unknown; has_more?: unknown } } } }).data.object
+  let lus = lireRemboursements(objet.refunds?.data, ecart)
+  let complete = objet.refunds?.has_more !== true
+  if (lus.length === 0) {
+    const liste = await stripe.refunds.list({ payment_intent: paiement, limit: 100 })
+    lus = lireRemboursements(liste.data, ecart)
+    complete = liste.has_more !== true
+    // L'avis dit qu'une somme est rendue : une liste vide est une lecture ratee.
+    if (lus.length === 0) throw new Error('liste des remboursements vide')
+  }
+  const cumul = cumulSansEchecs(r.p_montant, lus, complete)
+  const exacts = lus.filter((lu) => ecart !== null && lu.montant === ecart)
+  for (const lu of exacts.length > 0 ? exacts : lus) {
+    if (lu.statut === 'failed' || lu.statut === 'canceled') continue
+    let reponse = await base('remboursement_reconnaitre_stripe', {
+      p_remboursement: lu.id,
+      p_demande: lu.demande,
+      p_paiement: paiement,
+      p_montant: lu.montant,
+      p_environnement: r.p_environnement,
+    })
+    if (reponse.error && fonctionAbsente(reponse.error)) {
+      reponse = await base('remboursement_profil_stripe', { p_remboursement: lu.id })
+    }
+    if (reponse.error) throw new Error(`base illisible : ${reponse.error.message ?? reponse.error.code ?? '?'}`)
+    if (typeof reponse.data === 'string' && reponse.data) {
+      return { vise: { profil: reponse.data, remboursement: lu.id }, cumul }
     }
   }
-  for (const id of ids) {
-    const { data } = await clientService().rpc('remboursement_profil_stripe', { p_remboursement: id })
-    if (typeof data === 'string' && data) return { profil: data, remboursement: id }
-  }
-  return null
+  return { vise: null, cumul }
 }
 
 /// CANAL-SUPPORTS (23/12/2026) : les parametres de `support_evenement_stripe`,
@@ -260,7 +329,17 @@ if (import.meta.main) {
     const parametresAppel = (p ?? r ?? x) as Record<string, unknown>
     let vise: { profil: string; remboursement: string } | null = null
     if (r && r.p_type === 'charge.refunded') {
-      vise = await profilVise(clientStripe(cle), evenement, String(r.p_paiement))
+      try {
+        const lu = await lireRemboursementDeLaCharge(
+          clientStripe(cle), (fn, args) => clientService().rpc(fn, args), evenement, r,
+        )
+        vise = lu.vise
+        parametresAppel.p_montant = lu.cumul
+      } catch (e) {
+        // Rien n'est ecrit, pas meme l'avis : Stripe le renverra.
+        console.error('remboursement illisible', { evenement: r.p_evenement, erreur: (e as Error).message })
+        return new Response('reessayer', { status: 500 })
+      }
       if (vise) parametresAppel.p_profil = vise.profil
     }
 
@@ -271,8 +350,14 @@ if (import.meta.main) {
       console.error('evenement stripe non traite', { evenement: parametresAppel.p_evenement, erreur: error.message })
       return new Response('reessayer', { status: 500 })
     }
-    if (vise && (data === 'rembourse' || data === 'rembourse_plafonne' || data === 'deja_rembourse')) {
-      await clientService().rpc('remboursement_solder_stripe', { p_remboursement: vise.remboursement })
+    // « doublon » : l'avis revient parce que la ligne d'apres avait echoue.
+    if (vise && (data === 'rembourse' || data === 'rembourse_plafonne' || data === 'deja_rembourse' || data === 'doublon')) {
+      const solde = await clientService().rpc('remboursement_solder_stripe', { p_remboursement: vise.remboursement })
+      if (solde.error) {
+        // Non soldee, la demande resterait « envoyee » et bloquerait ce paiement : Stripe renvoie l'avis.
+        console.error('remboursement non solde', { evenement: parametresAppel.p_evenement, erreur: solde.error.message })
+        return new Response('reessayer', { status: 500 })
+      }
     }
     console.log('evenement stripe', { evenement: parametresAppel.p_evenement, type: parametresAppel.p_type, issue: data })
     return new Response('ok', { status: 200 })

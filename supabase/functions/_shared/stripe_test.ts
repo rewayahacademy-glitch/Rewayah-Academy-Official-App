@@ -20,10 +20,13 @@ import {
   parametresRemboursementDirection,
 } from './stripe.ts'
 import {
+  cumulSansEchecs,
+  ecartAnnonce,
+  lireRemboursementDeLaCharge,
+  lireRemboursements,
   parametres,
   parametresEchecRemboursement,
   parametresRemboursement,
-  remboursementsDeLaCharge,
 } from '../stripe-webhook/index.ts'
 
 const SECRET = 'whsec_test_rewayah'
@@ -225,13 +228,95 @@ Deno.test('faux Stripe de banc : cle de test et adresse locale seulement', () =>
 })
 
 Deno.test('charge.refunded : les remboursements portes, le plus recent d abord', () => {
-  const charge = (objet: Record<string, unknown>) =>
-    ({ type: 'charge.refunded', data: { object: objet } }) as unknown as Record<string, unknown>
-  assertEquals(
-    remboursementsDeLaCharge(charge({ refunds: { data: [{ id: 're_a', created: 1 }, { id: 're_b', created: 5 }] } })),
-    ['re_b', 're_a'],
+  const liste = [{ id: 're_a', created: 1, amount: 100 }, { id: 're_b', created: 5, amount: 300 }]
+  assertEquals(lireRemboursements(liste).map((r) => r.id), ['re_b', 're_a'])
+  assertEquals(lireRemboursements(undefined), [])
+  // S2a : la somme annoncee par l'evenement designe le bon remboursement.
+  assertEquals(lireRemboursements(liste, 100).map((r) => r.id), ['re_a', 're_b'])
+})
+
+Deno.test('S2a : la demande nommee est lue si c est un identifiant, sinon ignoree', () => {
+  const d = '11111111-1111-4111-8111-111111111111'
+  assertEquals(lireRemboursements([{ id: 're_a', metadata: { demande: d } }])[0].demande, d)
+  assertEquals(lireRemboursements([{ id: 're_a', metadata: { demande: 'autre' } }])[0].demande, null)
+  assertEquals(lireRemboursements([{ id: 're_a', metadata: null }])[0].demande, null)
+})
+
+Deno.test('S2a : l ecart et le cumul, sans les remboursements refuses', () => {
+  const evt = (o: unknown, p?: unknown) => ({ data: { object: o, previous_attributes: p } }) as Record<string, unknown>
+  assertEquals(ecartAnnonce(evt({ amount_refunded: 500 }, { amount_refunded: 200 })), 300)
+  assertEquals(ecartAnnonce(evt({ amount_refunded: 500 })), null)
+  const lus = lireRemboursements([
+    { id: 're_a', amount: 300, status: 'failed' }, { id: 're_b', amount: 400, status: 'succeeded' },
+  ])
+  assertEquals(cumulSansEchecs(700, lus, true), 400)
+  assertEquals(cumulSansEchecs(700, lus, false), 700)
+  assertEquals(cumulSansEchecs(400, lireRemboursements([{ id: 're_b', amount: 400, status: 'succeeded' }]), true), 400)
+})
+
+// S2a : une panne n'est pas une reponse « aucune demande ».
+type Reponse = { data: unknown; error: { code?: string; message?: string } | null }
+const lireCharge = async (
+  repondre: (fn: string) => Reponse,
+  liste: unknown[] | Error = [{ id: 're_1', amount: 300, status: 'succeeded' }],
+  avant = 0,
+) => {
+  const appels: string[] = []
+  const lu = await lireRemboursementDeLaCharge(
+    { refunds: { list: () => (liste instanceof Error ? Promise.reject(liste) : Promise.resolve({ data: liste, has_more: false })) } },
+    (fn) => {
+      appels.push(fn)
+      return Promise.resolve(repondre(fn))
+    },
+    { data: { object: { amount_refunded: avant + 300 }, previous_attributes: { amount_refunded: avant } } },
+    { p_paiement: 'pi_1', p_montant: avant + 300, p_environnement: 'live' },
   )
-  assertEquals(remboursementsDeLaCharge(charge({})), [])
+  return { ...lu, appels }
+}
+
+Deno.test('S2a : base en panne, l erreur remonte, sans repli', async () => {
+  const appels: string[] = []
+  await assertRejects(() => lireCharge((fn) => {
+    appels.push(fn)
+    return { data: null, error: { code: '57014', message: 'delai depasse' } }
+  }), Error, 'base illisible')
+  assertEquals(appels, ['remboursement_reconnaitre_stripe'])
+  await assertRejects(() => lireCharge((fn) =>
+    fn === 'remboursement_reconnaitre_stripe'
+      ? { data: null, error: { code: 'PGRST202' } }
+      : { data: null, error: { message: 'coupure' } }), Error, 'base illisible')
+})
+
+Deno.test('S2a : Stripe en panne ou liste vide, l erreur remonte avant toute question a la base', async () => {
+  const jamais = () => { throw new Error('la base ne doit pas etre appelee') }
+  await assertRejects(() => lireCharge(jamais, new Error('stripe injoignable')), Error, 'stripe injoignable')
+  await assertRejects(() => lireCharge(jamais, []), Error, 'vide')
+})
+
+Deno.test('S2a : fonction absente, la base d avant ce lot repond par l ancienne lecture', async () => {
+  const lu = await lireCharge((fn) =>
+    fn === 'remboursement_profil_stripe' ? { data: 'p-1', error: null } : { data: null, error: { code: 'PGRST202' } })
+  assertEquals(lu.vise, { profil: 'p-1', remboursement: 're_1' })
+  assertEquals(lu.appels, ['remboursement_reconnaitre_stripe', 'remboursement_profil_stripe'])
+})
+
+Deno.test('S2a : aucune demande, fait dans le tableau de bord : aucun eleve vise, le cumul inchange', async () => {
+  const lu = await lireCharge(() => ({ data: null, error: null }))
+  assertEquals(lu.vise, null)
+  assertEquals(lu.cumul, 300)
+  // Une autre demande encore en route sur le meme paiement n'est pas prise pour celle-ci.
+  const demandes: string[] = []
+  const deux = await lireRemboursementDeLaCharge(
+    { refunds: { list: () => Promise.resolve({ data: [{ id: 're_2', amount: 500, created: 9 }, { id: 're_1', amount: 300, created: 1 }] }) } },
+    (_fn, a) => {
+      demandes.push(String(a.p_remboursement))
+      return Promise.resolve({ data: a.p_remboursement === 're_2' ? 'p-2' : null, error: null })
+    },
+    { data: { object: { amount_refunded: 300 }, previous_attributes: { amount_refunded: 0 } } },
+    { p_paiement: 'pi_1', p_montant: 300, p_environnement: 'live' },
+  )
+  assertEquals(deux.vise, null)
+  assertEquals(demandes, ['re_1'])
 })
 
 // PAY-UX (02/11/2026) : nom des lignes, fond du formulaire, nouveau depart.
