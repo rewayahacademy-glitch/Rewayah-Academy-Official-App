@@ -45,8 +45,12 @@ void main() {
             (Ref _) async => <Seance>[
               Seance(
                 id: 's1',
-                debut: DateTime.now().add(const Duration(hours: 3)),
-                fin: DateTime.now().add(const Duration(hours: 4)),
+                // Ce soir : l'accueil ne montre que la seance du jour, quelle
+                // que soit l'heure ou l'essai tourne.
+                debut: DateUtils.dateOnly(DateTime.now())
+                    .add(const Duration(hours: 23, minutes: 59)),
+                fin: DateUtils.dateOnly(DateTime.now())
+                    .add(const Duration(hours: 24, minutes: 44)),
                 statut: StatutSeance.planifiee,
                 eleveId: 'e1',
                 elevePrenom: 'Eleve A1',

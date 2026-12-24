@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/accessibilite/port_accueil_accessibilite.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -25,6 +26,7 @@ import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
 import 'package:rewayah_academy/features/acces_finance/acces_finance.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
+import 'package:rewayah_academy/features/accueil_eleve/accueil_accessibilite.dart';
 import 'package:rewayah_academy/features/cartes_eleve/carte_chemin.dart';
 import 'package:rewayah_academy/features/cartes_eleve/carte_rendez_vous.dart';
 
@@ -218,6 +220,42 @@ void main() {
       });
     }
   });
+
+  for (final bool tu in <bool>[true, false]) {
+    testWidgets('l Accueil de l Interface guidee : ${tu ? 'tu' : 'vous'} '
+        'jusque sur le chemin', (WidgetTester tester) async {
+      fixerVueCapture(tester, const Size(390, 1600), 1);
+      await tester.pumpWidget(
+        hoteCapture(
+          AccueilAccessibilite.lu(
+            onVoirClasse: () {},
+            onCoran: () {},
+            onAide: () {},
+          ),
+          surcharges: <Override>[
+            sessionProvider.overrideWith(_Session.new),
+            horsLigneProvider.overrideWith(
+              (Ref _) => Stream<bool>.value(false),
+            ),
+            maProgressionProvider(_soi)
+                .overrideWith((Ref _) async => progressionFactice(validees: 5)),
+            donneesAccueilAccessibiliteProvider.overrideWith(
+              (Ref _) async => DonneesAccueilAccessibilite(
+                prenom: 'Karim',
+                tutoiement: tu,
+                espace: null,
+              ),
+            ),
+          ],
+        ),
+      );
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text(c.tuAsValide(n: 5)), tu ? findsOneWidget : findsNothing);
+      expect(find.text(c.validees(n: 5)), tu ? findsNothing : findsOneWidget);
+    });
+  }
 
   group('le chemin', () {
     testWidgets('l enfant : ses sourates a « tu », et la prochaine a ouvrir', (

@@ -21,7 +21,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/accessibilite/age_eleve.dart';
 import '../../core/accessibilite/port_accueil_accessibilite.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/capacites/capacite_indisponible.dart';
@@ -190,14 +189,23 @@ class AccueilAccessibilite extends ConsumerWidget {
   Widget _composer(WidgetRef ref, {required bool deuxColonnes}) {
     final String? prenomDonne = prenom;
     final GroupHomeVM? espaceDonne = espace;
+    // « Tu » ou « vous », de la meme source que la salutation ; pas encore lu,
+    // le chemin attend plutot que de se tromper.
+    final AsyncValue<DonneesAccueilAccessibilite>? lues = tutoiement == null
+        ? ref.watch(donneesAccueilAccessibiliteProvider)
+        : null;
+    final bool? tu =
+        tutoiement ??
+        lues?.value?.tutoiement ??
+        (lues != null && lues.hasError ? false : null);
     final Widget coranEtAide = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (enfantAvecChemin(ref) case final String eleve) ...<Widget>[
+        if (enfantAvecChemin(ref) case final String eleve
+            when tu != null) ...<Widget>[
           // Un adulte est vouvoye, ici aussi.
-          if (tutoiement ??
-              ref.read(portAgeEleveProvider).ageDeLEleve().tutoiement)
+          if (tu)
             CheminDeLEnfant(eleveId: eleve)
           else
             CarteChemin(eleveId: eleve, grille: true),
