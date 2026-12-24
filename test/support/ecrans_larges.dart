@@ -1,13 +1,17 @@
 // Les ecrans de l'ordre du directeur (24/12/2026 : « pour chaque appareil, les
 // elements doivent etre dessines pour cet appareil, pas adaptes ») : deux
-// tablettes, deux ordinateurs, et le telephone, qui ne change pas.
+// tablettes, deux ordinateurs, et le telephone, qui ne change pas debout.
 
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Le telephone.
+/// Le telephone, debout.
 const Size telephone = Size(390, 844);
+
+/// Le telephone, couche : plus de 600 points de large, donc range comme une
+/// tablette.
+const Size telephoneCouche = Size(844, 390);
 
 /// La tablette debout.
 const Size tabletteDebout = Size(768, 1024);

@@ -26,15 +26,18 @@ import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
+import 'package:rewayah_academy/core/theme/app_gabarit.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/bento_tile.dart';
 import 'package:rewayah_academy/core/widgets/brand_logo.dart';
 import 'package:rewayah_academy/core/widgets/groupe_reglages.dart';
+import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_classe_seance.dart';
 import 'package:rewayah_academy/features/accueil_famille/ligne_bibliotheque_classe.dart';
 import 'package:rewayah_academy/features/accueil_famille/liste_preparation.dart';
+import 'package:rewayah_academy/features/enseignant_classes/mes_classes_page.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/emplacements_groupe.dart';
 
 import '../capture/outil_capture.dart'
@@ -163,36 +166,106 @@ void main() {
   setUpAll(chargerPolicesDuDepot);
 
   group('les Classes de l enseignant', () {
-    for (final (Size taille, int parRangee) in const <(Size, int)>[
-      (telephone, 1),
-      (tabletteDebout, 2),
-      // La colonne « Commun a toutes vos classes » prend l'autre moitie.
-      (tabletteCouchee, 1),
-      (ordinateur, 2),
-      (grandOrdinateur, 2),
+    Future<void> monter(WidgetTester tester, Size taille) async {
+      fixerVueCapture(tester, taille, 1);
+      await tester.pumpWidget(
+        hoteCapture(
+          const CoquilleEnseignantDemo(ecran: EcranDemoEnseignant.classes),
+        ),
+      );
+      await stabiliser(tester);
+    }
+
+    // La carte entiere de chaque Classe, pas son titre.
+    List<Rect> cartes(WidgetTester tester) => <Rect>[
+      for (final String nom in const <String>[
+        'An-Nour',
+        'Al-Badr',
+        'Al-Ikhlas',
+      ])
+        tester.getRect(
+          find
+              .ancestor(
+                of: find.textContaining(nom).first,
+                matching: find.byType(AppCard),
+              )
+              .first,
+        ),
+    ];
+
+    testWidgets('$telephone : une par rangee', (WidgetTester tester) async {
+      await monter(tester, telephone);
+      expect(cartesParRangee(cartes(tester)), 1);
+    });
+
+    // Revue de la PR 1113 : le nombre de colonnes sautait (768 : 2, 1024 : 1,
+    // 1120 : 2, 1200 a 1279 : 1, 1280 : 2, juste au minimum).
+    for (final double largeur in <double>[
+      768,
+      1024,
+      1120,
+      1200,
+      1279,
+      1280,
+      1440,
     ]) {
-      testWidgets('$taille : $parRangee classe(s) par rangee', (
+      testWidgets('${largeur.toInt()} : deux par rangee, avec de la marge', (
         WidgetTester tester,
       ) async {
-        fixerVueCapture(tester, taille, 1);
-        await tester.pumpWidget(
-          hoteCapture(
-            const CoquilleEnseignantDemo(ecran: EcranDemoEnseignant.classes),
-          ),
+        await monter(tester, Size(largeur, 900));
+        final List<Rect> places = cartes(tester);
+        expect(cartesParRangee(places), 2);
+        verifierMemeLargeur(places);
+        // Ce que la grille recoit, moins ce qu'il lui faut pour deux.
+        final Finder commun = find.byKey(
+          const ValueKey<String>('classes-commun'),
         );
-        await stabiliser(tester);
-        final List<Rect> classes = <Rect>[
-          for (final String nom in const <String>[
-            'An-Nour',
-            'Al-Badr',
-            'Al-Ikhlas',
-          ])
-            tester.getRect(find.textContaining(nom).first),
-        ];
-        expect(cartesParRangee(classes), parRangee);
-        verifierAucunMotCoupe(tester, find.textContaining('An-Nour'));
+        final bool aCote = commun.evaluate().isNotEmpty;
+        final double minimum = aCote
+            ? MesClassesPage.largeurMinACote
+            : AppGabarit.largeurMinCarte;
+        expect(
+          places[1].right - places[0].left - (2 * minimum + AppSpacing.lg),
+          greaterThanOrEqualTo(AppSpacing.sm),
+        );
+        if (aCote) {
+          expect(
+            tester.getSize(commun).width,
+            greaterThanOrEqualTo(MesClassesPage.largeurCommunMin),
+          );
+          // « Commun » reste a cote des Classes, jamais dessus.
+          expect(tester.getRect(commun).left, greaterThan(places[1].right));
+        }
+        verifierEcranSansMotCoupe(tester);
         expect(tester.takeException(), isNull);
       });
+    }
+
+    testWidgets('de 744 a 1700 points, deux par rangee a toutes les largeurs', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester, const Size(744, 900));
+      for (double largeur = 744; largeur <= 1700; largeur += 12) {
+        tester.view.physicalSize = Size(largeur, 900);
+        await tester.pump();
+        expect(cartesParRangee(cartes(tester)), 2, reason: '$largeur');
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final AppLocale langue in <AppLocale>[AppLocale.en, AppLocale.ar]) {
+      testWidgets(
+        '${langue.languageCode}, 1200, les cartes les plus etroites : '
+        'aucun mot coupe',
+        (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          await monter(tester, const Size(1200, 800));
+          expect(cartesParRangee(cartes(tester)), 2);
+          verifierEcranSansMotCoupe(tester);
+          expect(tester.takeException(), isNull);
+        },
+      );
     }
   });
 
@@ -272,6 +345,61 @@ void main() {
   });
 
   group('l accueil de la famille', () {
+    // Revue de la PR 1113 : a 1024 la fleche de « Voir tout » disparaissait,
+    // alors qu'elle est la au telephone et a 1280. Rien ne disparait a une
+    // seule largeur.
+    Finder fleche() => find.descendant(
+      of: find.descendant(
+        of: find.byWidgetPredicate(
+          (Widget w) =>
+              w is EnteteSection &&
+              w.titre == t.tuteur.accueil.avantProchainCours,
+        ),
+        matching: find.byType(LienFleche),
+      ),
+      matching: find.byType(Icon),
+    );
+
+    for (final AppLocale langue in AppLocale.values) {
+      testWidgets(
+        '${langue.languageCode}, de 390 a 1440 points : « Voir tout » '
+        'garde sa fleche',
+        (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          await _famille(tester, Routes.tuteurAccueil, telephone);
+          for (final double largeur in <double>[
+            390,
+            for (double l = 600; l <= 1440; l += 12) l,
+          ]) {
+            tester.view.physicalSize =
+                Size(largeur, 1400) * tester.view.devicePixelRatio;
+            await tester.pump();
+            await tester.pump(const Duration(seconds: 1));
+            expect(fleche(), findsOneWidget, reason: '$largeur');
+          }
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+
+    for (final Size taille in <Size>[
+      tabletteDebout,
+      ordinateur,
+      grandOrdinateur,
+    ]) {
+      testWidgets('$taille : le titre garde sa taille des grands ecrans', (
+        WidgetTester tester,
+      ) async {
+        await _famille(tester, Routes.tuteurAccueil, taille);
+        final Finder titre = find.text(t.tuteur.accueil.avantProchainCours);
+        expect(
+          tester.widget<Text>(titre).style?.fontSize,
+          Theme.of(tester.element(titre)).textTheme.titleMedium?.fontSize,
+        );
+      });
+    }
+
     for (final Size taille in _larges) {
       testWidgets('$taille : titre et lien sur une ligne, le lien au bord de '
           'sa carte', (WidgetTester tester) async {

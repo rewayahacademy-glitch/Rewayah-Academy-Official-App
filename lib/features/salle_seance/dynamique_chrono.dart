@@ -743,10 +743,11 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     // rien ne descend, la ligne n'est jamais cachee.
     bool ligneSousFin = false;
     double? hauteurRangee;
-    if (fin && !enPlace && telephone && largeur.isFinite) {
+    if (fin && !enPlace && largeur.isFinite) {
       final Size? repliee = _tailleRepliee;
       final Size? ligne = _tailleLigne;
       ligneSousFin =
+          telephone &&
           ligneEtat != null &&
           repliee != null &&
           ligne != null &&
@@ -754,6 +755,9 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
       if (ligneSousFin) {
         hauteurRangee = math.max(repliee.height, ligne.height);
       }
+      // Toute la largeur utile, a tous les ecrans : la meme pour qui etait la
+      // et pour qui entre, ou recharge, apres l'heure (sans barre au repos a
+      // mesurer, elle ne gardait que la largeur de sa phrase).
       largeurFin = math.max(0, largeur - 2 * AppSpacing.md);
     }
     // Au telephone, la hauteur est celle de la barre au repos, mesuree avant

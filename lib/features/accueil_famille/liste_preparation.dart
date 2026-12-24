@@ -73,43 +73,45 @@ class EnteteSection extends StatelessWidget {
   }
 
   /// Des 600 points, la section peut vivre dans la colonne etroite de la page
-  /// (302 points sur une tablette couchee) : titre et lien restent sur une
-  /// ligne, a la taille du telephone quand la place manque, puis sans la
-  /// fleche, qui est decorative. Quand rien ne tient (texte agrandi), le lien
-  /// passe sous le titre, au meme bord que lui.
+  /// (302 points sur une tablette couchee) : titre, lien et fleche restent sur
+  /// une ligne, sans que rien ne disparaisse a une largeur. Quand la place
+  /// manque, les ecarts se resserrent d'abord, le titre et son icone prennent
+  /// la taille du telephone ensuite. Quand rien ne tient (texte agrandi), le
+  /// lien passe sous le titre, au meme bord que lui.
   Widget _selonPlace(BuildContext context, String libelle, double largeur) {
-    for (final (:bool compact, :bool fleche)
-        in const <({bool compact, bool fleche})>[
-          (compact: false, fleche: true),
-          (compact: true, fleche: true),
-          (compact: true, fleche: false),
+    for (final (:bool compact, :double ecartIcone, :double ecartLien)
+        in const <({bool compact, double ecartIcone, double ecartLien})>[
+          (compact: false, ecartIcone: AppSpacing.md, ecartLien: AppSpacing.sm),
+          (compact: false, ecartIcone: AppSpacing.sm, ecartLien: AppSpacing.xs),
+          (compact: true, ecartIcone: AppSpacing.sm, ecartLien: AppSpacing.sm),
+          (compact: true, ecartIcone: AppSpacing.xs, ecartLien: AppSpacing.xs),
         ]) {
       final double place =
-          (compact
-              ? AppSpacing.xl + AppSpacing.sm
-              : AppSpacing.xxl + AppSpacing.md) +
+          _tailleIcone(compact) +
+          ecartIcone +
           _largeurTexte(context, titre, _styleTitre(context, compact)) +
-          // L'ecart du titre au lien, puis le retrait de debut du lien.
-          AppSpacing.sm +
+          ecartLien +
+          // Le lien : son retrait de debut, son mot, puis sa fleche.
           AppSpacing.xs +
           _largeurTexte(
             context,
             libelle,
             Theme.of(context).textTheme.labelLarge,
           ) +
-          (fleche ? AppSpacing.xs + AppSpacing.lg : 0);
+          AppSpacing.xs +
+          AppSpacing.lg;
       if (place <= largeur) {
         return TitreEtLien(
+          ecart: ecartLien,
           titre: Row(
             children: <Widget>[
               _icone(context, compact: compact),
-              if (compact) Ecart.hSm else Ecart.hMd,
+              SizedBox(width: ecartIcone),
               Expanded(child: _titre(context, compact: compact)),
             ],
           ),
           lien: LienFleche(
             libelle: libelle,
-            fleche: fleche,
             alignerEnFin: true,
             onPress: onLien,
           ),
@@ -139,6 +141,9 @@ class EnteteSection extends StatelessWidget {
     );
   }
 
+  static double _tailleIcone(bool compact) =>
+      compact ? AppSpacing.xl : AppSpacing.xxl;
+
   static TextStyle? _styleTitre(BuildContext context, bool compact) {
     final TextTheme textes = Theme.of(context).textTheme;
     return compact ? textes.titleSmall : textes.titleMedium;
@@ -164,7 +169,7 @@ class EnteteSection extends StatelessWidget {
       ExcludeSemantics(
         child: IconTheme(
           data: AppPalette.of(context).inkAccent
-              .asIconTheme(size: compact ? AppSpacing.xl : AppSpacing.xxl),
+              .asIconTheme(size: _tailleIcone(compact)),
           child: Icon(icone.repos),
         ),
       );
