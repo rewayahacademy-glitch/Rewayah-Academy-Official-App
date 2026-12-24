@@ -81,7 +81,7 @@ class _LigneEtape extends StatelessWidget {
     );
     final bool enCours = etape.etat == EtatEtapeAttente.enCours;
     final bool aVenir = etape.etat == EtatEtapeAttente.aVenir;
-    final String nom = nomEtape(etape.numero);
+    final String nom = nomEtape(etape.numero, individuel: suivi.individuel);
     final String? dit = phraseEtape(suivi, etape);
     final String? date = dateEtape(suivi, etape);
     final String? depuis = depuisEtape(suivi, etape);

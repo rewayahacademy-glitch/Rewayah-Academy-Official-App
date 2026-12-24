@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../communications/visibilite_onglet.dart';
+import '../finance/montant.dart';
 import '../fluidite/premier_contenu.dart';
 import 'demandes_creneaux_supabase.dart';
 import 'reponse_geste.dart';
@@ -66,6 +67,9 @@ enum FiltreEtatDemandes {
   /// Toutes les demandes en cours.
   vivantes('vivantes'),
 
+  /// Les cours individuels demandes, en cours.
+  individuelles('individuelles'),
+
   /// Placees.
   placee('placee'),
 
@@ -106,6 +110,102 @@ class JourHeure {
             minute: x['minute'] is num ? (x['minute'] as num).toInt() : 0,
           ),
   ];
+}
+
+/// Ce que la famille a lu en demandant un cours individuel.
+@immutable
+class CoursIndividuelDemande {
+  /// Cree le cours demande.
+  const CoursIndividuelDemande({
+    required this.dureeMinutes,
+    required this.seancesSemaine,
+    required this.prix,
+  });
+
+  /// La duree d'une seance.
+  final int dureeMinutes;
+
+  /// Les seances par semaine.
+  final int seancesSemaine;
+
+  /// Le prix du mois montre a la famille : le cours ne coutera jamais plus.
+  final Montant prix;
+
+  static CoursIndividuelDemande? _lire(Object? j) =>
+      j is Map &&
+          j['duree_minutes'] is int &&
+          j['seances_semaine'] is int &&
+          j['prix_mineur'] is int &&
+          j['devise'] is String
+      ? CoursIndividuelDemande(
+          dureeMinutes: j['duree_minutes'] as int,
+          seancesSemaine: j['seances_semaine'] as int,
+          prix: Montant(j['prix_mineur'] as int, j['devise'] as String),
+        )
+      : null;
+}
+
+/// Ce qu'un enseignant a a l'horaire demande.
+enum EtatEnseignantCours {
+  /// Libre, dans les heures qu'il a declarees.
+  libre,
+
+  /// Rien de pris, mais il n'a pas declare ces heures.
+  horsDisponibilites,
+
+  /// Un autre cours au meme moment.
+  pris,
+
+  /// Ses heures de la semaine sont pleines.
+  heuresPleines;
+
+  static EtatEnseignantCours _lire(Object? code) => switch (code) {
+    'libre' => libre,
+    'pris' => pris,
+    'heures_pleines' => heuresPleines,
+    _ => horsDisponibilites,
+  };
+}
+
+/// Un enseignant propose pour un cours individuel.
+@immutable
+class EnseignantDuCours {
+  /// Cree l'enseignant.
+  const EnseignantDuCours({
+    required this.id,
+    required this.nom,
+    required this.identifiant,
+    required this.etat,
+  });
+
+  /// L'identifiant technique, celui que le geste attend.
+  final String id;
+
+  /// Son nom.
+  final String nom;
+
+  /// Son matricule, qui departage deux homonymes.
+  final String identifiant;
+
+  /// Ce qu'il a a l'horaire demande.
+  final EtatEnseignantCours etat;
+
+  /// Lit la liste du serveur, dans son ordre. Leve si la forme est fausse.
+  static List<EnseignantDuCours> depuisJson(Object? brut) {
+    if (brut is! List) {
+      throw const FormatException('enseignants du cours : reponse invalide');
+    }
+    return <EnseignantDuCours>[
+      for (final Object? x in brut)
+        if (x is Map && x['id'] is String && x['nom'] is String)
+          EnseignantDuCours(
+            id: x['id'] as String,
+            nom: x['nom'] as String,
+            identifiant: '${x['identifiant'] ?? ''}',
+            etat: EtatEnseignantCours._lire(x['etat']),
+          ),
+    ];
+  }
 }
 
 /// Le public d'une demande ou d'un creneau.
@@ -167,6 +267,7 @@ class LigneDemandeCreneau {
     this.contreReponse,
     this.contreEcheance,
     this.raison,
+    this.individuel,
     this.gestes = const <String>{},
   });
 
@@ -223,6 +324,7 @@ class LigneDemandeCreneau {
       contreReponse: contre['reponse'] as String?,
       contreEcheance: _date(contre['echeance']),
       raison: j['raison'] as String?,
+      individuel: CoursIndividuelDemande._lire(j['individuel']),
       gestes: <String>{
         if (j['gestes'] is List)
           for (final Object? g in j['gestes'] as List) '$g',
@@ -295,6 +397,9 @@ class LigneDemandeCreneau {
 
   /// Ce que la famille a dit (avant la vitrine).
   final String? raison;
+
+  /// Le cours individuel demande ; `null` pour une demande de classe.
+  final CoursIndividuelDemande? individuel;
 
   /// Les gestes que le serveur permet sur la ligne.
   final Set<String> gestes;
@@ -608,6 +713,19 @@ abstract interface class PortDemandesCreneaux {
     required String motif,
     required String cle,
   });
+
+  /// Les enseignants que le cours de cette demande peut recevoir, et ce que
+  /// chacun a a l'horaire demande ; les libres d'abord.
+  Future<List<EnseignantDuCours>> enseignantsCoursIndividuel(String demande);
+
+  /// Creer le cours individuel d'une demande, au prix montre a la famille : le
+  /// cours, l'eleve place, la demande fermee, en un seul geste.
+  Future<ReponseGeste> creerCoursIndividuel(
+    String demande, {
+    required String enseignant,
+    required String motif,
+    required String cle,
+  });
 }
 
 /// Le port employe par l'application.
@@ -623,6 +741,31 @@ demandesCreneauxProvider = FutureProvider.autoDispose
       (Ref ref, String etat) =>
           ref.watch(portDemandesCreneauxProvider).uneParUne(etat: etat),
     );
+
+/// Les enseignants proposes pour le cours d'une demande.
+final FutureProviderFamily<List<EnseignantDuCours>, String>
+enseignantsCoursIndividuelProvider = FutureProvider.autoDispose
+    .family<List<EnseignantDuCours>, String>(
+      (Ref ref, String demande) => ref
+          .watch(portDemandesCreneauxProvider)
+          .enseignantsCoursIndividuel(demande),
+      // L'echec se dit tout de suite, avec « Reessayer ».
+      retry: (int _, Object _) => null,
+    );
+
+/// Combien de cours individuels attendent, ou `null` si la lecture echoue : la
+/// vue par creneau, qui ne les montre pas, y mene.
+final FutureProvider<int?> nombreCoursIndividuelsDemandesProvider =
+    FutureProvider.autoDispose<int?>((Ref ref) async {
+      try {
+        final PageDemandesCreneaux p = await ref
+            .watch(portDemandesCreneauxProvider)
+            .uneParUne(etat: FiltreEtatDemandes.individuelles.sql, taille: 1);
+        return p.compteurs['individuelles'];
+      } on Object {
+        return null;
+      }
+    });
 
 /// La premiere page des creneaux.
 final FutureProvider<PageGroupesCreneaux> groupesCreneauxProvider =

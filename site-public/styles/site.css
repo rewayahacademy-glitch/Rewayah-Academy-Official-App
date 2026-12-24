@@ -1088,7 +1088,9 @@ html[lang="ar"] .pied-societe address span:not(:last-child)::after { content: '�
 /* Le contenu laisse voir la lumiere ; le rideau du pied de page est retire (il demande un contenu opaque). */
 [data-ambiance="violet"] .site-main { background: transparent; position: static; }
 [data-ambiance="violet"] .site-footer { position: relative; }
-[data-ambiance="violet"] .site-header[data-flotte] { background: var(--degrade); background-attachment: fixed; }
+/* Sans « background-attachment: fixed » : le dessin est le meme au point pres, mais l'en-tete se repeignait a chaque image du
+   defilement (281 fois en huit gestes du pouce, 24/12/2026). */
+[data-ambiance="violet"] .site-header[data-flotte] { background: var(--degrade); }
 [data-ambiance="violet"] .porte,
 [data-ambiance="violet"] .entete-page--lavande,
 [data-ambiance="violet"] .entete-page--blanc,
@@ -1239,7 +1241,7 @@ html[lang="ar"] .pied-societe address span:not(:last-child)::after { content: '�
 
 /* --- Impression : tout le contenu, immobile ------------------------------------- */
 @media print {
-  [data-revele], [data-revele-enfants] > *, .ligne__in, .entete-page__arche, .porte__texte, .porte__scene, .entete-page__image { opacity: 1 !important; transform: none !important; clip-path: none !important; animation: none !important; transition: none !important; }
+  [data-revele], [data-revele-enfants] > *, [data-geste], .ligne__in, .entete-page__arche, .porte__texte, .porte__scene, .entete-page__image { opacity: 1 !important; transform: none !important; clip-path: none !important; animation: none !important; transition: none !important; }
   .halo, .mobile-menu, .skip-link, .porte__phrase, .porte__cercle { display: none !important; }
   
   .site-header, .site-footer, .porte__collant, .lecture__sommaire, .section__titre { position: static !important; }
@@ -3020,6 +3022,18 @@ html.auto .choix-langue { visibility: hidden; }
 /* L'ilot du haut d'un telephone (affiches validees le 29/11/2026) : dans la marge vide de l'ecran, jamais sur un texte. */
 .ecran__capture--ile::after { content: ''; position: absolute; top: 2%; top: 3.6cqw; left: 50%; width: 30%; aspect-ratio: 3.7; translate: -50% 0; border-radius: 99px; background: #110E20; }
 .ecran__capture--ile { container-type: inline-size; }
+/* Le film d'un ecran : pose sur l'image, dont il a la premiere vue ; il ne se montre qu'une fois peint (motion.js, « Les films »). */
+.ecran .ecran__film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0; }
+.ecran .ecran__film[data-peint] { opacity: 1; }
+/* Un petit rond au coin de l'image arrete les films, et les relance : 36 points dessines, 48 sous le doigt. */
+.ecran__pause { position: absolute; z-index: 2; inset-inline-end: 10px; bottom: 10px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 99px; background: #110E20; box-shadow: 0 0 0 2px #fff; cursor: pointer; }
+.ecran__pause::before { content: ''; position: absolute; inset: -6px; border-radius: 99px; }
+.ecran__pause::after { content: ''; position: absolute; inset: 11px 12px; border-inline: 4px solid #fff; }
+.ecran__pause[data-arrete]::after { inset: 10px 10px 10px 13px; border: 0; background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.ecran__pause:focus-visible { outline: 3px solid var(--encre-accent); outline-offset: 4px; }
+/* Sous l'ordinateur portable, a cote de son socle. */
+.ecran--accueil-classe .scene__cadre--large .ecran__pause { inset-inline-end: calc(14.1% - 56px); }
+@media print { .ecran__film, .ecran__pause { display: none; } }
 /* La mention, une seule fois par page, sous la premiere image. */
 .ecran__mention { margin-top: var(--e-3); font-size: 15px; line-height: 1.4; color: var(--encre-douce); }
 .ecran > .scene__cadre--tel { display: none; }
@@ -3248,3 +3262,51 @@ html[lang="ar"] .duree__prevues { font-family: var(--police-titre-arabe); letter
   .individuel__offre { grid-column: 2; grid-row: 1 / span 2; }
   .individuel__demande { grid-column: 1; grid-row: 2; align-self: end; }
 }
+
+/* === Au telephone (directeur, 24/12/2026) =================================================================================
+   « Sur le telephone, il n'y a pas d'effet, alors que, disons, 90 % vont utiliser sur telephone » ; « le scroll cree un peu de
+   glitch ». Deux choses ici, sous 840 px seulement ; l'ordinateur, qu'il trouve tres bien, ne change pas.
+   1. Les entrees : les gestes du premier ecran, un bloc a la fois, quand il est sous les yeux (motion.js, preparerGestes).
+   2. Le decor : le navigateur le fait suivre au pouce lui-meme, sans script a chaque image (motion.js, voyageAuPouce). */
+
+/* 1. Les entrees. Sans script, en mouvement reduit ou a l'impression, rien de ceci ne joue : tout est a sa place. */
+@media (max-width: 839px) and (prefers-reduced-motion: no-preference) {
+  .gestes [data-revele], .gestes [data-revele-enfants] > * { opacity: 1; transform: none; transition: none; }
+  .gestes [data-geste][data-vu] { transition: opacity var(--mv-plafond) var(--mv-entree), transform var(--mv-plafond) var(--mv-entree), clip-path var(--mv-plafond) cubic-bezier(.45, .1, .45, 1); transition-delay: calc(var(--rang, 0) * var(--mv-echelon)); }
+  .gestes [data-geste]:not([data-vu], [data-coupe], [data-geste="porte"]) { opacity: 0; transform: translateY(36px); }
+  /* La porte : un dome qui monte. Il part du bas de ce qu'on voit de l'image (--ouvre, pose par le script), pas de son vrai bas,
+     encore sous l'ecran : sinon la moitie du geste se jouerait sans temoin. */
+  .gestes [data-geste="porte"] { clip-path: inset(-25% -6% 0 -6% round 50% 50% 0 0 / 24% 24% 0 0); }
+  .gestes [data-geste="porte"]:not([data-vu]) { clip-path: inset(var(--ouvre, 100%) -6% 0 -6% round 50% 50% 0 0 / 24% 24% 0 0); }
+  .gestes [data-geste="lignes"] .ligne__in { transition-duration: 330ms; }
+  .gestes [data-geste="lignes"][data-vu] .ligne__in { transform: none; }
+}
+
+/* 2. Le decor. */
+.repere-haut { position: absolute; top: 0; left: 0; width: 1px; pointer-events: none; visibility: hidden; }
+.fil, .fil__defile { display: contents; }
+.fil__pointe { display: none; }
+@keyframes fil-defile { to { transform: translateY(-100000px); } }
+@keyframes arche-plane { from { --courbe: min(260px, 18vw); } to { --courbe: 0px; } }
+@keyframes titre-eclaire { 0% { filter: opacity(var(--eclat-min, 1)); } 32%, 52% { filter: opacity(1); } 92%, 100% { filter: opacity(var(--eclat-min, 1)); } }
+@media (max-width: 839px) {
+  .voyage-actif .voyage { transition: background-color var(--mv-plafond) linear; }
+  .voyage-actif [data-attenue] { filter: none; }
+  /* Le halo de la souris n'a pas de souris a suivre : sa lumiere, immobile, passe sur le calque du grain, qui n'est peint
+     qu'une fois. Le grain lui-meme, a cette densite de points, ne se voit pas. */
+  .voyage-actif .halo { display: none; }
+  .voyage-actif .voyage__grain { opacity: 1; mix-blend-mode: normal; background-image: radial-gradient(circle 480px at 72vw 28vh, rgb(255 255 255 / .7), rgb(255 255 255 / .28) 55%, rgb(255 255 255 / 0)); }
+  /* Le fil : dessine une fois, decouvert par une fenetre fixe jusqu'a la ligne de lecture (58 % de l'ecran). */
+  .voyage-actif .chemin-fil { opacity: 0; }
+  .fil-pret .chemin-fil { opacity: 1; }
+  .voyage-natif .fil { display: block; position: fixed; z-index: -1; inset: 0 0 auto; height: 58%; overflow: clip; pointer-events: none; }
+  .voyage-natif .fil__defile { display: block; position: absolute; inset: 0 0 auto; height: 0; animation: fil-defile linear both; animation-timeline: scroll(root block); animation-range: 0px 100000px; }
+  .voyage-natif .fil__pointe { display: block; position: fixed; z-index: -1; top: calc(58% - 4px); left: -4px; width: 8px; height: 8px; border-radius: 50%; background: #8652E6; pointer-events: none;
+    animation: fil-pointe linear both; animation-timeline: scroll(root block); animation-range: calc(0px - 58dvh) calc(100000px - 58dvh); }
+  .voyage-natif .voyage__eclat { top: 58%; animation: fil-lumiere linear both; animation-timeline: scroll(root block); animation-range: calc(0px - 58dvh) calc(100000px - 58dvh); }
+  .voyage-natif .voyage__lumiere { animation: lumiere-1 linear both; animation-timeline: scroll(root block); animation-range: 0px 100000px; }
+  /* Les arches s'aplanissent en montant du bas de l'ecran a son tiers. */
+  .voyage-natif .site-main > :is(.panneau, .appel--porte, .appel--centre) { animation: arche-plane linear both; animation-timeline: view(block); animation-range: cover 0% cover 67dvh; }
+  .voyage-natif [data-attenue] { animation: titre-eclaire linear both; animation-timeline: view(block); }
+}
+@media print, (forced-colors: active) { .fil, .fil__pointe { display: none !important; } }

@@ -137,7 +137,11 @@ const MODELES: Record<string, Fabrique> = {
   demande_presentation: (d) => avis(d, 'Foi recebido um pedido de apresentação', 'Pedido de apresentação recebido',
     'Foi recebido um pedido de apresentação. Está à sua espera na aplicação.',
     'Abrir o pedido', '/tuteur/demandes'),
-  classe_validee: (d) => avis(d, 'A sua turma está pronta', 'A sua turma está pronta',
+  classe_validee: (d) => d.format === 'individuel'
+    ? avis(d, 'As suas aulas individuais estão prontas', 'As suas aulas individuais estão prontas',
+      'Já há docente: as suas aulas individuais estão prontas. O nome e o horário estão na aplicação.',
+      'Ver as aulas', '/tuteur/demandes')
+    : avis(d, 'A sua turma está pronta', 'A sua turma está pronta',
     'A turma correspondente ao seu pedido está pronta. Será avisado a cada nova etapa.',
     'Ver a turma', '/tuteur/demandes'),
   // SUIVI-ATTENTE (12/11/2026) : courriel de l'enseignant a l'affectation.
@@ -175,14 +179,21 @@ const MODELES: Record<string, Fabrique> = {
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_PT
+    // Un cours individuel n'a pas de nom de classe a dire.
+    const seul = d.format === 'individuel'
+    const dit = precisions(seul ? { ...d, classe: undefined } : d, P, { premiere: true })
     if (d.portee === 'soi') {
       return avis(d, 'Tudo pronto para a sua primeira aula', 'Tudo pronto',
-        avec('Tudo pronto: a sua turma, o seu docente e o seu horário estão confirmados.', precisions(d, P, { premiere: true }))
+        avec(seul
+          ? 'Tudo pronto: as suas aulas individuais, o seu docente e o seu horário estão confirmados.'
+          : 'Tudo pronto: a sua turma, o seu docente e o seu horário estão confirmados.', dit)
           + ' Pode acompanhar na aplicação.',
         'Ver o acompanhamento', '/eleve')
     }
     return avis(d, 'Tudo pronto para a primeira aula', 'Tudo pronto',
-      avec('Tudo pronto: a turma, o docente e o horário estão confirmados.', precisions(d, P, { premiere: true }))
+      avec(seul
+          ? 'Tudo pronto: as aulas individuais, o docente e o horário estão confirmados.'
+          : 'Tudo pronto: a turma, o docente e o horário estão confirmados.', dit)
         + ' Pode acompanhar na aplicação.',
       'Ver o acompanhamento', '/tuteur/demandes')
   },
