@@ -5,6 +5,8 @@ par ses propres outils de capture (`test/capture/`), avec les vraies polices, à
 ordinateur (1280 x 800, deux pixels par point). Rien n'est dessiné ni retouché : on découpe, on réduit, on compresse. Les prénoms (Adam, Maryam, Ibrahim,
 Yusuf, Ilyes, Idris), la classe An-Nour, les dates et les horaires sont des données de démonstration : aucune vraie personne.
 
+**Chaque écran a son film, et l'image fixe est la première image de ce film** : une seule prise donne les deux, ils ne peuvent plus se contredire (fiche `17`).
+
 Le même cours est à 18:00, le lundi, le mercredi et le samedi, sur tous les écrans et dans les trois langues : une famille qui compare deux images lit
 la même heure.
 
@@ -13,7 +15,7 @@ la même heure.
 | `accueil` | Accueil du parent, la salle de l'enfant est ouverte | Accueil, premier écran ; Familles, haut de page |
 | `profils` | Même écran, la rangée des profils | Accueil, « Toute la famille dans un seul compte » ; L'académie |
 | `travail` | Même écran, « Avant le prochain cours » | Accueil, même image ; L'académie |
-| `revision` | Même écran, la Bibliothèque et « Avant le prochain cours » | Cours, « Ce que l'élève apprend » |
+| `bibliotheque` | La Bibliothèque de l'élève : le Coran et les livres de classe | Cours, « Ce que l'élève apprend » |
 | `rejoindre` | Accueil du parent sur un petit téléphone, défilé jusqu'au cours | Accueil, étape 3 ; Familles, « Un profil pour chaque élève » |
 | `compte-rendu` | Compte rendu d'une séance, le cadre seul | Accueil, « Vous savez où en est votre enfant » ; Familles ; L'académie |
 | `compte-rendu-page` | Compte rendu d'une séance, l'écran entier | Familles, haut de page |
@@ -26,7 +28,7 @@ la même heure.
 | `places` | Le choix d'une place, l'écran entier | Comment ça marche, étape 3 |
 | `jours` | Le choix des trois jours | Cours, « Trois séances par semaine » |
 | `demande` | Le suivi d'une demande | Accueil, étape 2 |
-| `attente` | « Votre demande est en cours » | Comment ça marche, étape 2 |
+| `attente` | « Votre demande est en cours », l'écran avec son titre | Comment ça marche, étape 2 |
 | `pour-qui` | Une question de l'inscription | Comment ça marche, étape 1 |
 | `niveau` | Une question de l'inscription | Cours, « Enfants et adultes » |
 | `apprendre-enseigner` | La première question de l'application | Recrutement, « Votre candidature » |
@@ -34,28 +36,28 @@ la même heure.
 Chaque écran existe en français (heure de Paris), en arabe (heure de Riyad) et en anglais (heure de Londres). L'application n'existe pas en
 espagnol ni en portugais : ces pages montrent l'écran anglais, et la mention sous l'image le dit.
 
-## Refaire les captures (quand un de ces écrans change dans l'application)
+## Refaire un écran, quand il change dans l'application
 
-1. Copier les six fichiers `.dart.txt` de ce dossier à leur place, sans le `.txt` : les cinq `site_*_test.dart` dans `test/capture/`, `salle_site.dart`
-   dans `test/support/`. Ils ne restent pas dans `test/` : ils ne servent qu'ici.
-2. Lancer, une fois par langue (`fr` et `Europe/Paris`, `ar` et `Asia/Riyadh`, `en` et `Europe/London`) :
-   `SITE_LANGUE=fr TZ=Europe/Paris CAPTURE_DIR=/chemin/rendus flutter test --no-pub test/capture/site_famille_test.dart test/capture/site_inscription_test.dart test/capture/site_suite_test.dart`,
-   puis une seule fois, pour les trois langues :
-   `CAPTURE_DIR=/chemin/rendus flutter test --no-pub test/capture/site_classe_test.dart test/capture/site_attente_test.dart`.
-3. `python3 decouper.py /chemin/rendus` : découpe, réduit, écrit les fichiers dans `site-public/assets/` et reporte leurs tailles dans
+1. Copier à leur place, sans le `.txt` : les trois `site_film_*_test.dart` dans `test/capture/` ; `pellicule`, `foyer_site`, `bibliotheque_site` et `salle_site` dans `test/support/`.
+   Ils ne restent pas dans `test/` : ils ne servent qu'ici.
+2. Tourner, une fois par langue (`fr` et `Europe/Paris`, `ar` et `Asia/Riyadh`, `en` et `Europe/London`), environ deux minutes :
+   `SITE_LANGUE=fr TZ=Europe/Paris CAPTURE_DIR=/chemin/prises flutter test --no-pub test/capture/site_film_famille_test.dart test/capture/site_film_inscription_test.dart test/capture/site_film_salle_test.dart`.
+   Une prise est un dossier : ses images, et `repere.txt`, qui dit où est le doigt.
+3. Les images fixes : `python3 decouper.py /chemin/prises [écrans...]`. Découpe, réduit, écrit dans `site-public/assets/` et reporte les tailles dans
    `site-public/content/images.json`. Un écran qui a bougé demande de revoir son cadre dans `ECRANS`, langue par langue.
-4. Relire `site-public/content/images.json` (« captures ») : le texte de remplacement doit dire ce que l'écran montre, dans les cinq langues.
-5. `python3 site-public/partage.py` si la salle a changé : elle est sur l'image envoyée avec un lien.
+4. Les films : `python3 monter.py /chemin/prises fr [écrans...]`, puis `ar` et `en`. Même découpe ; pose le doigt, ferme la boucle, écrit les deux formats, et dit l'écart avec l'image
+   fixe : au-dessus de 3 en moyenne, ils ne montrent plus la même chose.
+5. **Regarder le film image par image**, dans les trois langues : un texte coupé, un écran vide pendant un passage, un bouton qui n'a rien à faire là ne se voient que comme cela.
+6. Relire `site-public/content/images.json` (« captures ») : le texte de remplacement dit ce que l'image montre, dans les cinq langues.
+   Une image dont le cadre ou le sujet change prend un nouveau nom : le navigateur la garde un jour, et montrerait l'ancienne, rognée, à un visiteur de la veille.
+7. `python3 site-public/partage.py` si la salle a changé : elle est sur l'image envoyée avec un lien. Puis `python3 -m unittest test_films test_cadres` depuis `site-public/tests/`.
 
-## Refaire les films (fiche `17`)
+**Savoir si un écran a changé, sans rien regarder** : la même application donne les mêmes images. Après les étapes 3 et 4, si `git status` ne montre que des `.webm`, rien n'a changé : les
+images fixes et les `.mp4` se refont à l'octet près, un `.webm` porte un numéro tiré au hasard ; ne pas l'enregistrer. Seule la Bibliothèque peut bouger d'une nuance invisible (vérifié le 24/12
+après #1113 et #1121 : 4 532 images, aucune différence qu'on puisse voir).
 
-1. Refaire d'abord les images fixes, ci-dessus : la première image d'un film est l'image fixe.
-2. Copier à leur place, sans le `.txt` : `site_film_test.dart` et `site_film_accueil_test.dart` dans `test/capture/`, `pellicule.dart` et `salle_site.dart` dans `test/support/`.
-3. Tourner, une fois par langue (mêmes fuseaux que ci-dessus), environ 45 secondes :
-   `SITE_LANGUE=fr TZ=Europe/Paris CAPTURE_DIR=/chemin/prises flutter test --no-pub test/capture/site_film_test.dart test/capture/site_film_accueil_test.dart`.
-4. Monter : `python3 monter.py /chemin/prises fr`. Il découpe comme `decouper.py`, pose le doigt, ferme la boucle, écrit les deux formats dans `site-public/assets/`, et dit
-   l'écart avec l'image fixe : au-dessus de 2 en moyenne, l'image et le film ne montrent plus la même chose.
-5. `python3 -m unittest test_films` depuis `site-public/tests/`.
+Dans trois films, un fondu relie deux moments que la vie sépare : les jours avant l'ouverture (`classe`), la réponse de la direction (`attente`), la demande qui avance (`demande`). Dans
+`rejoindre`, les minutes passent plus vite qu'en vrai. Chaque écran, lui, est le vrai.
 
 ## Ce qu'on ne montre pas, et pourquoi
 
@@ -64,9 +66,14 @@ espagnol ni en portugais : ces pages montrent l'écran anglais, et la mention so
 - **« Programme »** : les noms des étapes y restent en français, même en arabe et en anglais.
 - **« Nos enseignants »** : des drapeaux, que le directeur ne veut pas.
 - **Tout écran avec un prix** : il change, et le site le lit dans la base. **Toute page du Coran** : aucun verset sur une image du site.
-- **Praxis** : les écrans de l'inscription sont découpés sous lui. Dans le film du premier écran, il se voit une seconde sur « Avant la classe » : le pilote le garde (24/12).
+- **Praxis** : les images fixes de l'inscription sont découpées sous lui. Dans les films, il se voit en entier quand l'écran où il est s'ouvre (« Avant la classe », la candidature) :
+  « c'est le vrai écran, et il est le visage de l'académie » (pilote, 24/12).
+- **Un livre de classe en arabe ou en anglais** : les cinq livres n'existent qu'avec des explications en français. Il ne s'ouvre que dans le film français ; dans les deux autres
+  langues, la Bibliothèque passe de la grille à la liste, puis revient.
 
-## Un défaut de l'application vu en faisant ces images
+## Deux défauts de l'application vus en faisant ces images
 
-Dans la salle, en arabe, le rond d'un enseignant qui a un titre (« سيد إبراهيم ») est vide : le texte arabe `salle.seance.enseignantTitre` entoure chaque mot
-de signes invisibles, et l'application prend le premier signe pour l'initiale. Sur nos images arabes, l'enseignant n'a donc pas de titre dans la salle.
+- **« Où en est Adam aujourd'hui ? »** se lit « Where is Adam today? » en anglais et « أين آدم اليوم؟ » en arabe : « où se trouve Adam ». Vu par la relecture du 24/12, pour la session de
+  l'application. Le jour où elle le corrige, refaire l'écran `niveau` en arabe et en anglais.
+- **Le rond vide.** Dans la salle, en arabe, le rond d'un enseignant qui a un titre (« سيد إبراهيم ») est vide : le texte arabe `salle.seance.enseignantTitre` entoure chaque mot
+  de signes invisibles, et l'application prend le premier signe pour l'initiale. Sur nos images arabes, l'enseignant n'a donc pas de titre dans la salle.

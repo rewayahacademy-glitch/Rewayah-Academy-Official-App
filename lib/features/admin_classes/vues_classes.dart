@@ -1,6 +1,6 @@
 // CL-E2 : les morceaux de la page Classes qui se montrent plusieurs fois
 // (liste, grille, projection) : la jauge des places, les pastilles de signaux,
-// la carte d'une classe, la grille adaptative.
+// la carte d'une classe.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,7 +15,6 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar_nom.dart';
-import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/status_pill.dart';
 import 'libelles_classes.dart';
 
@@ -203,19 +202,21 @@ class CarteClasse extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.sm,
         children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          // La phase au bord de fin ; dessous quand le nom n'a plus sa place a
+          // cote d'elle (« Souleymane », « Pas encore commencee »).
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
             spacing: AppSpacing.md,
+            runSpacing: AppSpacing.xs,
             children: <Widget>[
-              Expanded(
-                child: AvatarNom.enLigne(
-                  prenom: classe.libelle,
-                  nom: nom,
-                  diametre: AppAvatar.petit,
-                  roleWidget: Text(
-                    libellePublicClasse(classe),
-                    style: palette.inkMuted.applyTo(textes.bodySmall!),
-                  ),
+              AvatarNom.enLigne(
+                prenom: classe.libelle,
+                nom: nom,
+                diametre: AppAvatar.petit,
+                ajuste: true,
+                roleWidget: Text(
+                  libellePublicClasse(classe),
+                  style: palette.inkMuted.applyTo(textes.bodySmall!),
                 ),
               ),
               PastillePhase(phase: classe.phase),
@@ -261,57 +262,6 @@ class CarteClasse extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Des cartes en grille a hauteur libre : une colonne au telephone, deux vers
-/// 1000, trois, puis quatre quand la place le permet. La page defile, la grille
-/// n'a aucune hauteur fixe.
-class GrilleAdaptative extends StatelessWidget {
-  /// Cree la grille.
-  const GrilleAdaptative({
-    required this.cartes,
-    this.largeurCarte = 360,
-    this.colonnesMax = 4,
-    super.key,
-  });
-
-  /// Les cartes.
-  final List<Widget> cartes;
-
-  /// La largeur minimale d'une carte.
-  final double largeurCarte;
-
-  /// Le nombre maximal de colonnes.
-  final int colonnesMax;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext context, BoxConstraints c) {
-      final int colonnes = c.maxWidth.isFinite
-          ? ((c.maxWidth + AppSpacing.lg) / (largeurCarte + AppSpacing.lg))
-                .floor()
-                .clamp(1, colonnesMax)
-          : 1;
-      final List<Widget> rangees = <Widget>[];
-      for (int i = 0; i < cartes.length; i += colonnes) {
-        rangees.add(
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.lg,
-            children: <Widget>[
-              for (int j = i; j < i + colonnes; j++)
-                Expanded(
-                  child: j < cartes.length
-                      ? cartes[j]
-                      : const SizedBox.shrink(),
-                ),
-            ],
-          ),
-        );
-      }
-      return PileCartes(children: rangees);
-    },
-  );
 }
 
 /// « Heures chez vous, puis heure de La Mecque » : ce que dit l'horaire d'une

@@ -1,0 +1,157 @@
+// Le foyer de démonstration du site public, sur le vrai routeur : un parent, Adam et Maryam, la classe An-Nour, leur enseignant.
+// Aucune vraie personne. Les images fixes et les films de l'accueil du parent partent d'ici.
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/appairage/service_appairage.dart';
+import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
+import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/offres/offre_horaire.dart';
+import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/presence/service_presence.dart';
+import 'package:rewayah_academy/core/router/app_router.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
+import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
+import 'package:rewayah_academy/core/session/source_session.dart';
+import 'package:rewayah_academy/core/suivi/service_suivi.dart';
+import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
+import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
+import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
+import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/features/suivi_foyer/donnees_historique.dart';
+import '../capture/outil_capture.dart';
+import '../fixtures/ped_apres/faux_partage_pedagogique.dart';
+import '../fixtures/tuteur/faux_classes_foyer.dart';
+import '../fixtures/tuteur/faux_seances_famille.dart' hide seanceFictive;
+import '../parcours/faux_service_offres.dart';
+import '../router/support_routeur.dart' hide stabiliser;
+import 'harnais.dart';
+
+class MotsFoyer {
+  const MotsFoyer(this.adam, this.maryam, this.ibrahim, this.classe, this.ville, this.fuseau, this.jour, this.jourPasse, this.jourMaryam,
+    this.travaille, this.appreciation, this.renforcer, this.preparer, this.actions, this.actionsMaryam);
+  final String adam, maryam, ibrahim, classe, ville, fuseau, jour, jourPasse, jourMaryam, travaille, appreciation;
+  final List<String> renforcer, preparer, actions, actionsMaryam;
+}
+
+const Map<String, MotsFoyer> motsFoyer = <String, MotsFoyer>{
+  'fr': MotsFoyer('Adam', 'Maryam', 'Ibrahim', 'Classe An-Nour', 'Paris', 'Europe/Paris', 'Lundi 11 janvier', 'Samedi 9 janvier', 'Mardi 12 janvier',
+    'Al-Fatiha, versets 1 à 4', 'Lecture plus sûre : il prend le temps de chaque lettre.', <String>['La lettre ح dans « ar-Rahman »'],
+    <String>['Réciter les versets 1 à 4 chaque jour', 'Relire la page des lettres'],
+    <String>['À revoir : Al-Fatiha, versets 1 à 4', 'À préparer : Al-Fatiha, versets 5 à 7'],
+    <String>['À revoir : An-Nas, versets 1 à 3', 'À préparer : An-Nas, versets 4 à 6']),
+  'en': MotsFoyer('Adam', 'Maryam', 'Ibrahim', 'An-Nour class', 'London', 'Europe/London', 'Monday 11 January', 'Saturday 9 January', 'Tuesday 12 January',
+    'Al-Fatihah, verses 1 to 4', 'Reading with more confidence. He takes his time over every letter.', <String>['The letter ح in “ar-Rahman”'],
+    <String>['Recite verses 1 to 4 every day', 'Go over the letters page again'],
+    <String>['Review: Al-Fatihah, verses 1 to 4', 'Prepare: Al-Fatihah, verses 5 to 7'],
+    <String>['Review: An-Nas, verses 1 to 3', 'Prepare: An-Nas, verses 4 to 6']),
+  'ar': MotsFoyer('آدم', 'مريم', 'إبراهيم', 'فصل النور', 'الرياض', 'Asia/Riyadh', 'الاثنين 11 يناير', 'السبت 9 يناير', 'الثلاثاء 12 يناير',
+    'سورة الفاتحة، من الآية 1 إلى 4', 'صارت قراءته أثبت، ويعطي كل حرف حقه.', <String>['نطق الحاء في «الرحمن»'],
+    <String>['تلاوة الآيات من 1 إلى 4 كل يوم', 'مراجعة صفحة الحروف'],
+    <String>['مراجعة: الفاتحة، من الآية 1 إلى 4', 'تحضير: الفاتحة، من الآية 5 إلى 7'],
+    <String>['مراجعة: الناس، من الآية 1 إلى 3', 'تحضير: الناس، من الآية 4 إلى 6']),
+};
+
+final String langueSite = Platform.environment['SITE_LANGUE'] ?? 'fr';
+final MotsFoyer motsSite = motsFoyer[langueSite]!;
+
+/// Le même cours, à 18:00 dans la ville de la page (Paris, Riyad, Londres) : le même horaire que sur les écrans de l'inscription.
+final DateTime coursUtc = DateTime.utc(2027, 1, 11, <String, int>{'fr': 17, 'ar': 15, 'en': 18}[langueSite]!);
+final DateTime quatreMinutesAvant = coursUtc.subtract(const Duration(minutes: 4));
+
+class _Travail implements PortTravailAVenir {
+  const _Travail();
+  @override
+  Future<List<SlotAction>> avantProchainCours({required String groupeId, String? studentId}) async => <SlotAction>[
+    for (final (int i, String a) in (studentId == 'e2' ? motsSite.actionsMaryam : motsSite.actions).indexed) SlotAction(id: 'a$i', libelle: a)];
+}
+
+SeanceFamille _seance(String id, String eleve, DateTime debut, String jour, StatutSeance statut) => SeanceFamille(
+  seanceId: id, eleveId: eleve, groupeId: 'g1', debutUtc: debut, finPrevueUtc: debut.add(const Duration(minutes: 60)), statutServeur: statut,
+  fenetre: FenetreSeance(debutUtc: debut, finPrevueUtc: debut.add(const Duration(minutes: 60)), fenetreAcces: const Duration(minutes: 15), graceApresFin: const Duration(minutes: 15)),
+  heureFoyer: HorlogeAffichee(fuseauIana: motsSite.fuseau, libelleVille: motsSite.ville, heureLocaleRendue: '18:00', dateLocaleRendue: jour),
+  enseignant: EnseignantSeance(prenom: motsSite.ibrahim, titre: TitreEnseignant.sayyid));
+
+/// Le lundi d'Adam, son samedi passé, le mardi de Maryam ; l'heure du serveur se change ensuite (`maintenant`).
+FauxSeancesFamille seancesDuFoyer({DateTime? maintenant}) => FauxSeancesFamille(maintenant: maintenant ?? quatreMinutesAvant, seances: <SeanceFamille>[
+  _seance('s1', 'e1', coursUtc, motsSite.jour, StatutSeance.planifiee),
+  _seance('s0', 'e1', coursUtc.subtract(const Duration(days: 2)), motsSite.jourPasse, StatutSeance.terminee),
+  _seance('s2', 'e2', coursUtc.add(const Duration(days: 1)), motsSite.jourMaryam, StatutSeance.planifiee),
+]);
+
+/// `surchargesRouteur` donne un faux par service, à une place fixe ; un film qui apporte le sien retire celui-là.
+const int rangDossier = 10, rangPresence = 11, rangVideo = 12, rangOffres = 14;
+List<Override> _sans(List<Override> tous, Set<int> rangs) => <Override>[for (final (int i, Override o) in tous.indexed) if (!rangs.contains(i)) o];
+
+/// Ouvre l'application chez ce parent, à [depart]. [plus] : ce que le film apporte ; [sans] : les places de ce qu'il remplace.
+/// [enClasse] faux : la famille vient d'être acceptée, aucun enfant n'a encore de classe ni de séance.
+Future<GoRouter> monterFoyer(WidgetTester tester, {required Size vue, EdgeInsets zone = const EdgeInsets.only(top: 47, bottom: 34), double densite = 3,
+  String depart = Routes.tuteurAccueil, SourceSession? source, FauxSeancesFamille? seances, bool enClasse = true,
+  Set<int> sans = const <int>{}, List<Override> plus = const <Override>[]}) async {
+  final MotsFoyer m = motsSite;
+  fixerVueCapture(tester, vue, densite, zoneSure: zone);
+  await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.values.byName(langueSite)));
+  late GoRouter routeur;
+  final List<EleveDuFoyer> foyer = <EleveDuFoyer>[
+    EleveDuFoyer(id: 'e1', prenom: m.adam, identifiantImmuable: 'RA-26-4817', mode: InterfaceMode.standard, camera: CameraPolicy.allowed),
+    if (enClasse) EleveDuFoyer(id: 'e2', prenom: m.maryam, identifiantImmuable: 'RA-26-2093', mode: InterfaceMode.standard, camera: CameraPolicy.allowed),
+  ];
+  final GroupSummaryVM classe = GroupSummaryVM(
+    groupeId: 'g1', libelle: m.classe, couleurJeton: const JetonCouleurGroupe(index: 0, codeStable: 'g0'),
+    enseignant: EnseignantVM(enseignantId: 't1', titre: TitreEnseignant.sayyid, nomAffichage: m.ibrahim),
+    nombreMembres: 4, seuilMax: 5, typePublic: TypePublicGroupeVM.enfant, actif: true);
+  final DateTime passe = coursUtc.subtract(const Duration(days: 2));
+  final List<Override> routeurs = surchargesRouteur(source ?? FausseSourceSession(sessionActive(AppRole.guardian)),
+    offres: enClasse ? null : FauxServiceOffres(parcoursRendu: <ParcoursApprenant>[ParcoursApprenant(eleveId: 'e1', prenom: m.adam,
+      diagnostic: StatutDiagnostic.nonRequis, cohorteCode: 'enfant_8_10', langueCode: 'francais', onboardingFaitLe: DateTime.utc(2027, 1, 4), fuseauFoyer: m.fuseau)]),
+    appairage: FauxServiceAppairage()
+    ..elevesRendus = foyer
+    ..appareilsRendus = <AppareilAppaire>[for (final EleveDuFoyer e in foyer) AppareilAppaire(id: 'd${e.id}', profilId: e.id, prenom: e.prenom, plateforme: 'web', appaireA: DateTime.utc(2027, 1, 4), derniereUtilisation: DateTime.utc(2027, 1, 9))]);
+  await tester.pumpWidget(ProviderScope(
+    overrides: <Override>[
+      ..._sans(routeurs, sans),
+      portSeancesFamilleProvider.overrideWithValue(seances ?? (enClasse ? seancesDuFoyer() : FauxSeancesFamille(maintenant: quatreMinutesAvant))),
+      portClassesFoyerProvider.overrideWithValue(FauxClassesFoyer(classes: <ClasseFoyer>[
+        if (enClasse) for (final String e in <String>['e1', 'e2']) ClasseFoyer(eleveId: e, classe: classe)])),
+      nomsClassesDesSeancesProvider.overrideWithValue(<String, String>{'s0': m.classe}),
+      classesCourantesProvider.overrideWithValue(<String, GroupSummaryVM>{'g1': classe}),
+      classeDesSeancesProvider.overrideWithValue(const <String, String>{'s0': 'g1'}),
+      portTravailAVenirProvider.overrideWithValue(const _Travail()),
+      portPartagePedagogiqueProvider.overrideWithValue(FauxPartagePedagogique()
+        ..rapports[('s0', 'e1')] = RapportSim(contenu: CompteRenduFamille(etat: EtatCompteRendu.partage, travaille: m.travaille,
+          appreciation: m.appreciation, aRenforcer: m.renforcer, aPreparer: m.preparer))),
+      ...plus,
+    ],
+    child: TranslationProvider(child: RepaintBoundary(key: cadreCapture, child: Consumer(
+      builder: (BuildContext context, WidgetRef ref, Widget? _) {
+        routeur = ref.read(routeurProvider);
+        return MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          locale: TranslationProvider.of(context).flutterLocale,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          routerConfig: routeur);
+      }))),
+  ));
+  await stabiliser(tester);
+  final FauxServiceSuivi suivi = ProviderScope.containerOf(tester.element(find.byType(Navigator).first)).read(serviceSuiviProvider) as FauxServiceSuivi;
+  suivi
+    ..seancesRendues = <Seance>[Seance(id: 's0', debut: passe, fin: passe.add(const Duration(minutes: 60)), statut: StatutSeance.terminee, eleveId: 'e1',
+      elevePrenom: m.adam, eleveIdentifiant: 'RA-26-4817', enseignantId: 't1', enseignantPrenom: m.ibrahim, enseignantIdentifiant: 'RA-26-1001', minutesInterruption: 0)]
+    ..presencesRendues = <PresenceParticipant>[PresenceParticipant(seanceId: 's0', profilId: 'e1', role: 'student', prenom: m.adam,
+      identifiantImmuable: 'RA-26-4817', etat: EtatPresence.presente, consolide: true, entreLe: passe, debutSeance: passe)];
+  routeur.go(depart);
+  await stabiliser(tester);
+  await stabiliser(tester);
+  return routeur;
+}

@@ -10,12 +10,14 @@ import 'package:flutter/material.dart';
 import '../../core/admission/port_admissions_direction.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe, isolerSens;
 import '../../core/i18n/strings.g.dart';
+import '../../core/offres/format_cours.dart' show ChoixCours;
 import '../../core/offres/offre_horaire.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
+import '../admin_eleves/libelles_eleves.dart' show phraseChoixCours;
 import '../inscription/questionnaire/interludes_onboarding.dart'
     show libelleQuantite, nomLangue, nomSourate;
 import '../inscription/questionnaire/onboarding_donnees.dart'
@@ -271,6 +273,11 @@ class _CarteApprenant extends StatelessWidget {
         ),
         if (moments.isNotEmpty)
           ReponsesAdmission._ligne(r.moments, moments.join(', ')),
+        if (ap.choixCours case final ChoixCours choix)
+          ReponsesAdmission._ligne(
+            t.choixCours.recapFormat,
+            phraseChoixCours(choix),
+          ),
         ReponsesAdmission._ligne(r.langue, libelleLangueDemandee(ap.langue)),
         if (ap.langueSecours case final String ls when ls.isNotEmpty)
           ReponsesAdmission._ligne(r.langueSecours, libelleLangueDemandee(ls)),

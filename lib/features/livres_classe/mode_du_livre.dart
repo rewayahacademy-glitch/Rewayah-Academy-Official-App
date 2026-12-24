@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/strings.g.dart';
-import '../../core/icons/app_icons.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/theme/app_contour.dart';
 import '../../core/theme/app_gabarit.dart';
-import '../../core/theme/app_metriques.dart';
-import '../../core/theme/app_palette.dart';
-import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/bouton_deplier.dart';
 import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/filter_pill.dart';
-import '../../core/widgets/pressable.dart';
 import 'libelles_livre_classe.dart';
 import 'signe_age.dart';
 
@@ -47,8 +43,6 @@ class BoutonDuMode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
     // A cote du signe quand l'ecran est large, dessous sur un telephone. En tres
     // grand texte, le titre du livre garde la place : le signe reste, et le nom
     // est lu.
@@ -56,80 +50,22 @@ class BoutonDuMode extends StatelessWidget {
     final bool nomme =
         MediaQuery.textScalerOf(context).scale(1) <=
         AppContour.seuilTexteAgrandi;
-    final TextStyle style = palette.inkStrong.applyTo(
-      (large ? textes.labelLarge : textes.labelSmall) ?? const TextStyle(),
-    );
-    final Widget signe = SigneDeLAge(
-      age: reglage.age,
-      femme: reglage.femme,
-      diametre: large ? AppSpacing.xxxl : _signeSousUnNom,
-    );
-    // Le bouton dit deja son nom entier : ce mot-ci ne se lit pas deux fois.
-    final Widget nom = ExcludeSemantics(
-      child: Text(
-        nomDeLaTaille(reglage.age),
-        maxLines: 1,
-        softWrap: false,
-        style: style,
+    return BoutonDeplier(
+      signe: SigneDeLAge(
+        age: reglage.age,
+        femme: reglage.femme,
+        diametre: large ? AppSpacing.xxxl : _signeSousUnNom,
       ),
-    );
-    return Semantics(
-      expanded: ouvert,
-      child: Pressable.selon(
-        onPress: onPress,
-        libelleSemantique: t.livresClasse.modeActuel(
-          quoi: livre.dessine
-              ? t.livresClasse.tailleEtDessins
-              : t.livresClasse.tailleDesMots,
-          choix: nomDuMode(livre, reglage),
-        ),
-        arrondiFocus: AppRadius.arrondiMd,
-        constructeur: (BuildContext _, EtatPression etat) => ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: AppMetriques.of(context).cibleTactile,
-            minHeight: AppMetriques.of(context).cibleTactile,
-          ),
-          child: DecoratedBox(
-            decoration: ouvert
-                ? palette.washAccent.decoration(
-                    borderRadius: AppRadius.arrondiMd,
-                    side: palette.inkAccent.asBorderSide(),
-                  )
-                : BoxDecoration(
-                    borderRadius: AppRadius.arrondiMd,
-                    color: etat.survole || etat.presse
-                        ? palette.calqueInteraction(presse: etat.presse)
-                        : null,
-                  ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: large
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        signe,
-                        if (nomme) ...<Widget>[Ecart.hSm, nom],
-                        Ecart.hXs,
-                        IconTheme.merge(
-                          data: palette.inkMuted.asIconTheme(
-                            size: AppSpacing.lg,
-                          ),
-                          child: Icon(
-                            (ouvert ? AppIcons.replierHaut : AppIcons.deplier)
-                                .repos,
-                          ),
-                        ),
-                      ],
-                    )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[signe, if (nomme) nom],
-                    ),
-            ),
-          ),
-        ),
+      nom: nomme ? nomDeLaTaille(reglage.age) : null,
+      libelle: t.livresClasse.modeActuel(
+        quoi: livre.dessine
+            ? t.livresClasse.tailleEtDessins
+            : t.livresClasse.tailleDesMots,
+        choix: nomDuMode(livre, reglage),
       ),
+      ouvert: ouvert,
+      empile: !large,
+      onPress: onPress,
     );
   }
 }
@@ -179,6 +115,7 @@ class BandeDuMode extends StatelessWidget {
       end: AppGabarit.de(context).gouttiere,
       bottom: AppSpacing.md,
     ),
+    // Choix de formulaire, pas un filtre : trois reglages du livre ouvert.
     child: Wrap(
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
