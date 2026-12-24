@@ -142,6 +142,15 @@ jeu, donc pas de bouton « Jouer ». Les trois lettres de chaque page :
 | L3 | ب ن ي | L7 | س ش ث | R1 | ق ث ي |
 | | | L8 | ص ض ش | | |
 
+Essayé le 24/12 avec les trois lots réunis (le livre, les ornements de #1107, le jeu de #1101). Sans adaptation, six essais du
+jeu tombent. Ce qu'il lui faut :
+- la nouvelle liste ci-dessus ; une adresse inconnue ouvre le jeu de la leçon 1 (l'alphabet n'est plus la première page) ;
+- lire les lettres déjà vues **sur les pages** du livre, plus dans sa table : la leçon 1 apprend les 28 lettres, la table n'en
+  montre que trois ;
+- dans ses essais, `L2` devient `L1` (ب ت ث) et `L4` devient `L2` (ج ح خ) ; le livre s'ouvre sur deux pages sans jeu.
+
+Le correctif complet est en commentaire de la PR #1115. Avec lui, les essais des livres et du jeu passent tous ensemble.
+
 **Les noms des étapes du programme** (« Les lettres », « Les voyelles », « Lire dans le Coran », « Les sourates
 courtes ») sont écrits à d'autres endroits de l'application : le tableau d'une classe, l'étape d'un élève. Ce sont les étapes
 du programme, pas les parties du livre. Ce lot n'y touche pas.
