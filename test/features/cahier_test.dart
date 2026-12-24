@@ -9,6 +9,7 @@ import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/presence/presence_finie.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
@@ -42,14 +43,16 @@ ParticipantBrouillon _participant({
 BrouillonCahier _brouillon({
   List<ParticipantBrouillon>? participants,
   bool dejaDepose = false,
+  DateTime? debut,
+  StatutSeance statut = StatutSeance.terminee,
   int dureeMinutes = 45,
   int minutesInterruption = 0,
   List<EvenementSeance> evenements = const <EvenementSeance>[],
 }) => BrouillonCahier(
   seanceId: _seance,
-  debut: _debut,
-  fin: _debut.add(const Duration(minutes: 45)),
-  statut: StatutSeance.terminee,
+  debut: debut ?? _debut,
+  fin: (debut ?? _debut).add(const Duration(minutes: 45)),
+  statut: statut,
   dureeMinutes: dureeMinutes,
   minutesInterruption: minutesInterruption,
   dejaDepose: dejaDepose,
@@ -105,6 +108,59 @@ Map<String, Map<String, dynamic>> _decisionsEnvoyees(
 }
 
 void main() {
+  group('la presence mesuree dans le cahier', () {
+    // L'eleve est encore la ; la mesure, prise trop tot, le dirait absent.
+    for (final bool finie in <bool>[false, true]) {
+      testWidgets(
+        finie
+            ? 'seance finie : la mesure'
+            : 'avant la fin : l etat '
+                  'de la salle',
+        (WidgetTester tester) async {
+          _telephone(tester);
+          final FauxServiceEnseignant service = FauxServiceEnseignant()
+            ..brouillonRendu = _brouillon(
+              debut: DateTime.now().subtract(
+                Duration(minutes: finie ? 60 : 10),
+              ),
+              statut: StatutSeance.enCours,
+            );
+          await tester.pumpWidget(
+            hote(
+              const CahierPage(seanceId: _seance),
+              surcharges: <Override>[
+                ..._surcharges(service: service, depot: FauxDepotRapports()),
+                presencesFiniesProvider(_seance).overrideWith(
+                  (Ref _) async => const <String, PresenceParticipant>{
+                    'e1': PresenceParticipant(
+                      profilId: 'e1',
+                      role: 'student',
+                      prenom: 'Khadija',
+                      identifiantImmuable: 'RA-e1',
+                      etat: EtatPresence.presente,
+                      consolide: false,
+                      presenceTemps: PresenceTemps.partielle,
+                      minutesConnectees: 9,
+                    ),
+                  },
+                ),
+              ],
+            ),
+          );
+          await tester.pumpAndSettle();
+          final Finder partielle = find.textContaining(
+            t.historique.seance.presencePartielle,
+          );
+          expect(partielle, finie ? findsOneWidget : findsNothing);
+          expect(
+            find.text(t.enseignant.cahier.exceptions),
+            finie ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+  });
+
   group('ENS-04 : le chemin des 45 secondes', () {
     testWidgets('tout est nominal : un seul geste depose le cahier', (
       WidgetTester tester,

@@ -298,10 +298,10 @@ class _FeuilleNavigationCoranEtat
     setState(() {
       _derniere = texte;
       _montres = _parPage;
-      if (!_cherche) {
-        _resultats = null;
-        _echec = false;
-      }
+      // Les resultats de la saisie d'avant ne sont pas ceux de celle-ci :
+      // l'attente se montre, rien d'ancien ne se touche.
+      _resultats = null;
+      _echec = false;
     });
     // La recherche part quand la frappe se pose, pas a chaque lettre.
     if (_cherche) {

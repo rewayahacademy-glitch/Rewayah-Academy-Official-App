@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/coran/service_coran.dart' show PositionLecture;
+import '../../core/domain/enums.dart' show StatutSeance;
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/presence/etat_eleve_en_salle.dart';
 import '../../core/presence/service_presence.dart';
@@ -68,9 +69,13 @@ class VueCahier {
   /// [seanceConnue] : la seance figure dans la journee, dans les cahiers en
   /// retard ou dans la file d'envoi. Un brouillon nul d'une seance inconnue
   /// est une seance introuvable ; d'une seance connue, un constat vide.
+  ///
+  /// [mesures] : la presence mesuree d'une seance finie ([seanceFinie]).
   factory VueCahier.depuis({
     required AsyncValue<BrouillonCahier?> lecture,
     bool seanceConnue = true,
+    Map<String, PresenceParticipant> mesures =
+        const <String, PresenceParticipant>{},
   }) {
     if (!lecture.hasValue) {
       return VueCahier._(
@@ -98,10 +103,18 @@ class VueCahier {
       );
     }
 
-    final List<ParticipantBrouillon> exceptions = _parNom(brouillon.exceptions);
+    final List<ParticipantBrouillon> exceptions = _parNom(
+      <ParticipantBrouillon>[
+        for (final ParticipantBrouillon p in brouillon.participants)
+          if (aRegarder(p, mesures[p.membre.studentId])) p,
+      ],
+    );
     final List<ParticipantBrouillon> nominaux = _parNom(
       brouillon.participants
-          .where((ParticipantBrouillon p) => !p.estUneException)
+          .where(
+            (ParticipantBrouillon p) =>
+                !aRegarder(p, mesures[p.membre.studentId]),
+          )
           .toList(growable: false),
     );
 
@@ -139,7 +152,31 @@ class VueCahier {
 
   /// Vrai quand rien ne demande l'attention de l'enseignant : un seul geste
   /// suffit, et c'est le chemin des 45 secondes.
-  bool get toutEstNominal => brouillon?.toutEstNominal ?? false;
+  bool get toutEstNominal => exceptions.isEmpty && nominaux.isNotEmpty;
+
+  /// Cet eleve demande-t-il un regard ? La presence mesuree decide quand elle
+  /// existe : apres un cours normal, l'eleve sorti a l'heure n'en demande
+  /// aucun. Une presence deja corrigee ou excusee est deja tranchee.
+  static bool aRegarder(ParticipantBrouillon p, PresenceParticipant? mesure) {
+    if (mesure == null || mesure.presenceTemps == PresenceTemps.inconnue) {
+      return p.estUneException;
+    }
+    if (mesure.corrigePar != null) return false;
+    return switch (mesure.presenceTemps) {
+      PresenceTemps.presente => mesure.retardMinutes != null,
+      PresenceTemps.excusee => false,
+      PresenceTemps.partielle ||
+      PresenceTemps.absente ||
+      PresenceTemps.inconnue => true,
+    };
+  }
+
+  /// La seance est-elle finie ? Avant, une presence encore en train de se
+  /// compter dirait « partielle » ou « absente » d'un eleve qui est la.
+  static bool seanceFinie(BrouillonCahier? brouillon, DateTime maintenant) =>
+      brouillon != null &&
+      (brouillon.statut == StatutSeance.terminee ||
+          !maintenant.isBefore(brouillon.fin));
 
   /// Tous les eleves de la seance, les exceptions en tete.
   ///
@@ -215,13 +252,32 @@ class StatutsCahier {
     required this.aConfirmer,
   });
 
-  /// Compte les statuts des participants.
-  factory StatutsCahier.depuis(List<ParticipantBrouillon> participants) {
+  /// Compte les statuts des participants. [mesures] : la presence mesuree de
+  /// chacun, qui passe avant l'etat du brouillon.
+  factory StatutsCahier.depuis(
+    List<ParticipantBrouillon> participants, {
+    Map<String, PresenceParticipant> mesures =
+        const <String, PresenceParticipant>{},
+  }) {
     int presents = 0;
     int absents = 0;
     int enRetard = 0;
     int aConfirmer = 0;
     for (final ParticipantBrouillon p in participants) {
+      final PresenceParticipant? mesure = mesures[p.membre.studentId];
+      switch (mesure?.presenceTemps) {
+        case PresenceTemps.presente:
+          mesure!.retardMinutes == null ? presents++ : enRetard++;
+          continue;
+        case PresenceTemps.partielle:
+          presents++;
+          continue;
+        case PresenceTemps.absente || PresenceTemps.excusee:
+          absents++;
+          continue;
+        case PresenceTemps.inconnue || null:
+          break;
+      }
       switch (etatPresenceApresSeance(p.presence, entreLe: p.entreLe)) {
         case EtatPresence.presente ||
             EtatPresence.reconnectee ||

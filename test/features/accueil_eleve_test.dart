@@ -57,7 +57,6 @@ Seance _cours({
   String id = 's1',
   StatutSeance statut = StatutSeance.planifiee,
   MotifAnnulation? motif,
-  String? groupeId,
 }) => Seance(
   id: id,
   debut: debut,
@@ -70,7 +69,6 @@ Seance _cours({
   enseignantPrenom: 'Aminata',
   enseignantIdentifiant: 'TEACH-AD-000001',
   motifAnnulation: motif,
-  groupeId: groupeId,
 );
 
 /// Le planning qui compte ses lectures.
@@ -221,11 +219,21 @@ void main() {
             ..._surcharges(
               planning: FauxServicePlanning()
                 ..seancesRendues = <Seance>[
-                  _cours(
-                    debut: debut,
-                    fin: debut.add(const Duration(minutes: 60)),
-                    groupeId: 'g1',
-                  ),
+                  // Une ligne de `mes_seances_v`, comme le serveur la rend.
+                  Seance.depuisJson(<String, dynamic>{
+                    'session_id': 's1',
+                    'started_at': debut.toUtc().toIso8601String(),
+                    'ended_at': debut
+                        .add(const Duration(minutes: 60))
+                        .toUtc()
+                        .toIso8601String(),
+                    'status': 'planned',
+                    'student_id': 'e1',
+                    'student_first_name': 'Yasmine',
+                    'teacher_id': _enseignantId,
+                    'teacher_first_name': 'Aminata',
+                    'groupe_id': 'g1',
+                  }),
                 ],
             ),
             groupeProvider('g1').overrideWith(

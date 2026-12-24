@@ -147,15 +147,16 @@ void main() {
       expect(presenceMesuree(_ligne(null)), isFalse);
     });
 
-    test('une correction manuelle reste « Correction manuelle », une absence '
-        'excusee reste excusee', () {
+    test('une correction se lit par l\'etat corrige, une absence excusee reste '
+        'excusee', () {
       final LigneSuivi corrige = _ligne(
         EtatPresence.corrigeeManuel,
-        mesure: PresenceTemps.partielle,
+        // Le serveur rend « presente » pour une correction du cahier.
+        mesure: PresenceTemps.presente,
         minutes: 23,
       );
-      expect(statutDe(corrige), StatutHistorique.corrigee);
-      expect(libelleStatut(corrige), t.presence.corrigeeManuel);
+      expect(statutDe(corrige), StatutHistorique.presence);
+      expect(libelleStatut(corrige), t.historique.etat.presence);
       expect(presenceMesuree(corrige), isFalse);
       expect(
         statutDe(_ligne(EtatPresence.excusee, mesure: PresenceTemps.absente)),

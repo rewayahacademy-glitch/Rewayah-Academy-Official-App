@@ -18,7 +18,7 @@
  "_comment": "Pages in English (SITE-LANGUES). Same routes as French as keys. Draft of 06/11/2026, to be reviewed before going live.",
  "pages": {
   "/fr/": {
-   "title": "Online Quran classes in small groups | Rewayah Academy",
+   "title": "Small online Quran classes | Rewayah Academy",
    "description": "Three online Quran sessions a week by video, always with the same teacher, in a small class. For children from age 6 and for adults.",
    "h1": "The Quran online, in a small class.",
    "intro": "At Rewayah Academy, every student attends three sessions a week with the same teacher. For children from age 6 and for adults.",
@@ -99,7 +99,7 @@
      "id": "tarifs",
      "title": "The price, per student and per month.",
      "paragraphs": [
-      "The price depends on the student’s age. Paying in advance, referrals and the bursary are explained on the pricing page. The final amount is shown before you pay."
+      "The price depends on the student’s age. You pay month by month. Referrals and the bursary are explained on the pricing page. The final amount is shown before you pay."
      ],
      "links": [
       {
@@ -287,6 +287,7 @@
      "title": "Learning with a teacher",
      "paragraphs": [
       "The student listens, reads or recites in turn, and the teacher corrects them. Before the next class, they have their work to prepare.",
+      "Alongside the Quran, every class has five books prepared by the academy: “Juz\u00a0’Amma in large print”, “Learning to read”, “The ablutions”, “The prayer” and “Daily invocations”. The teacher opens them on screen, and students can go back to them in the app. The first is in Arabic; the explanations in the other four are in French. Classes are taught in the language you choose when you enrol.",
       "After the basics, the student can memorise the Quran or read it in full. Each step has a planned length and a deadline: the programme moves forward, it does not drag on endlessly.",
       "We have hundreds of teachers, men and women, in several languages. Each class has its own teacher, who follows it from one session to the next."
      ]
@@ -383,7 +384,7 @@
   },
   "/fr/tarifs": {
    "title": "Prices for online Quran classes | Rewayah Academy",
-   "description": "Monthly prices, household discounts, paying in advance and a simulator to work out your family’s price, before tax.",
+   "description": "Monthly prices, household discounts and a simulator to work out your family’s price, before tax.",
    "h1": "Quran class prices",
    "intro": "The price of a place in a small class, per student, per month and before tax, with every discount. You see the final amount before you pay.",
    "sections": [

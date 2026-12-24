@@ -99,7 +99,7 @@
      "id": "tarifs",
      "title": "O preço, por aluno e por mês.",
      "paragraphs": [
-      "O preço depende da idade do aluno. O pagamento antecipado, a recomendação e a bolsa estão explicados na página de preços. O montante final é indicado antes do pagamento."
+      "O preço depende da idade do aluno. Paga mês a mês. A recomendação e a bolsa estão explicadas na página de preços. O montante final é indicado antes do pagamento."
      ],
      "links": [
       {
@@ -287,6 +287,7 @@
      "title": "Aprender com um professor",
      "paragraphs": [
       "O aluno ouve, lê ou recita na sua vez, e o professor corrige-o. Antes da próxima aula, tem o seu trabalho a preparar.",
+      "A par do Alcorão, cada turma tem cinco livros preparados pela academia: «Juz\u00a0’Amma em letra grande», «Aprender a ler», «As abluções», «A oração» e «As invocações diárias». O professor abre-os no ecrã e o aluno volta a encontrá-los na aplicação. O primeiro está em árabe; as explicações dos outros quatro estão em francês. A aula é dada na língua que escolhe na inscrição.",
       "Depois das bases, o aluno pode memorizar o Alcorão ou lê-lo por inteiro. Cada etapa tem uma duração prevista e uma data-limite: o programa avança, não se arrasta sem fim.",
       "Os nossos professores e professoras contam-se às centenas, em várias línguas. Cada turma tem o seu, que a acompanha de uma sessão para a outra."
      ]
@@ -383,7 +384,7 @@
   },
   "/fr/tarifs": {
    "title": "Preços das aulas de Alcorão online | Rewayah Academy",
-   "description": "Os preços por mês, os descontos de família, o pagamento antecipado e um simulador para calcular o preço da sua família, sem impostos.",
+   "description": "Os preços por mês, os descontos de família e um simulador para calcular o preço da sua família, sem impostos.",
    "h1": "Preços das aulas de Alcorão",
    "intro": "O preço de um lugar numa turma pequena, por aluno e por mês, sem impostos, e todos os descontos. O montante final é-lhe indicado antes do pagamento.",
    "sections": [

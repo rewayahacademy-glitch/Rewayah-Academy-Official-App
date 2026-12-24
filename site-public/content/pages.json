@@ -122,7 +122,7 @@
           "id": "tarifs",
           "title": "Le prix, par élève et par mois.",
           "paragraphs": [
-            "Le prix dépend de l'âge de l'élève. Le paiement d'avance, le parrainage et la bourse sont détaillés sur la page des tarifs. Le montant final est indiqué avant paiement."
+            "Le prix dépend de l'âge de l'élève. Vous payez mois par mois. Le parrainage et la bourse sont détaillés sur la page des tarifs. Le montant final est indiqué avant paiement."
           ],
           "links": [
             {
@@ -310,6 +310,7 @@
           "title": "Apprendre avec un enseignant",
           "paragraphs": [
             "L’élève écoute, lit ou récite à son tour, et l’enseignant le corrige. Avant le prochain cours, il a son travail à préparer.",
+            "Avec le Coran, chaque classe a cinq livres préparés par l’académie : « Juz\u00a0’Amma en grands mots », « Apprendre à lire », « Les ablutions », « La prière » et « Les invocations quotidiennes ». L’enseignant les ouvre à l’écran, et l’élève les retrouve dans l’application. Le premier est en arabe ; les explications des quatre autres sont en français. Le cours, lui, se donne dans la langue choisie à l’inscription.",
             "Après les bases, l’élève peut mémoriser le Coran ou le lire en entier. Chaque étape a une durée prévue et une date limite : le programme avance, il ne s’étire pas sans fin.",
             "Nos enseignants et nos enseignantes se comptent par centaines, dans plusieurs langues. Chaque classe a le sien, qui la suit d’une séance à l’autre."
           ]
@@ -406,7 +407,7 @@
     },
     "/fr/tarifs": {
       "title": "Tarifs des cours de Coran en ligne | Rewayah Academy",
-      "description": "Les prix par mois, les remises du foyer, le paiement d'avance et un simulateur pour calculer le tarif de votre famille, hors taxes.",
+      "description": "Les prix par mois, les remises du foyer et un simulateur pour calculer le tarif de votre famille, hors taxes.",
       "h1": "Tarifs des cours de Coran",
       "intro": "Le prix d’une place en petite classe, par élève et par mois, hors taxes, et toutes les remises. Le montant final vous est indiqué avant le paiement.",
       "sections": [

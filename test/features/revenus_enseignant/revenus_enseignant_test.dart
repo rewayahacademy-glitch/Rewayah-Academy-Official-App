@@ -23,6 +23,9 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/presence/presence_finie.dart';
+import 'package:rewayah_academy/core/presence/service_presence.dart'
+    show CorrigePar, PresenceTemps;
 import 'package:rewayah_academy/core/priere/service_priere.dart';
 import 'package:rewayah_academy/core/profil/service_profil_enseignant.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
@@ -449,10 +452,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await monterDemo(tester, etat: EtatDemoEnseignant.horsLigne);
-      expect(
-        find.text(t.reseau.horsLigne),
-        findsNothing,
-      );
+      expect(find.text(t.reseau.horsLigne), findsNothing);
       expect(find.text(t.enseignant.revenus.estimation), findsOneWidget);
     });
 
@@ -1076,9 +1076,7 @@ void main() {
           find.descendant(
             of: ligne,
             matching: find.text(
-              e.present
-                  ? t.enseignant.revenus.present
-                  : t.enseignant.revenus.absent,
+              e.present ? t.historique.etat.presence : t.presence.absente,
             ),
           ),
           findsOneWidget,
@@ -1159,11 +1157,15 @@ void main() {
             present: true,
             montant: part,
             presence: PresenceRevenus.partielle,
+            mesure: PresenceTemps.partielle,
+            minutesConnecte: 23,
           ),
           RevenusEleveSeance(
             eleveId: 'e2',
             prenom: 'Omar',
             present: false,
+            mesure: PresenceTemps.excusee,
+            corrigePar: CorrigePar.direction,
             montant: Montant(0, 'USD'),
             presence: PresenceRevenus.absente,
           ),
@@ -1178,12 +1180,21 @@ void main() {
       expect(
         find.descendant(
           of: lina,
-          matching: find.text(t.enseignant.revenus.presentPartiel),
+          matching: find.text(
+            phrasePresenceFinie(
+              PresenceTemps.partielle,
+              minutesConnectees: 23,
+            )!,
+          ),
         ),
         findsOneWidget,
       );
       expect(
         find.descendant(of: lina, matching: find.text(formaterMontant(part))),
+        findsOneWidget,
+      );
+      expect(
+        find.text('${t.presence.excusee} · ${t.presence.corrigeParDirection}'),
         findsOneWidget,
       );
       expect(find.text(t.enseignant.revenus.partielleNote), findsOneWidget);
