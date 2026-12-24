@@ -376,7 +376,14 @@ final StreamProvider<List<SuiviAttente>> suivisAttenteProvider =
         final Map<String, FormatEleve> lus = await formats;
         return <SuiviAttente>[
           for (final SuiviAttente s in suivis)
-            lus[s.eleveId]?.demande?.id == s.demandeId ? s.enIndividuel() : s,
+            switch (lus[s.eleveId]) {
+              // En cours ou fermee, une demande individuelle garde ses mots.
+              final FormatEleve f
+                  when f.demande?.id == s.demandeId ||
+                      f.fermees.contains(s.demandeId) =>
+                s.enIndividuel(),
+              _ => s,
+            },
         ];
       });
     });

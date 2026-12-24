@@ -15,7 +15,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import 'app_card.dart';
 import 'case_a_cocher.dart';
-import 'page_shell.dart' show RelaisTetePage, TetePageConfiee;
+import 'page_shell.dart' show PreneuseDeTete;
 import 'pressable.dart';
 
 /// Ce qu'une colonne devient quand le tableau se replie en cartes.
@@ -46,11 +46,13 @@ class ColonneDonnees<T> {
     required this.texte,
     this.role = RoleColonne.secondaire,
     this.flex = 1,
+    this.largeurMin,
     this.tabulaire = false,
     this.rendu,
     this.rendreMemeSiTexteVide = false,
     this.tri,
     this.ligneDense = true,
+    this.partTablette,
     this.action = false,
     this.portrait,
   });
@@ -78,6 +80,19 @@ class ColonneDonnees<T> {
   /// · classe · tuteur »).
   final bool ligneDense;
 
+  /// Sa part de largeur dans une **ligne dense de tablette** : la colonne a
+  /// rendu riche (une pastille, un etat) y prend une zone, a la meme place sur
+  /// toutes les lignes, au lieu de s'empiler sous le nom. Sur la colonne
+  /// identifiante, la part du nom et de sa legende.
+  ///
+  /// Une ligne de tablette n'est pas une ligne de telephone elargie (TABLETTE-2,
+  /// 24/12/2026) : elle a la place de lire l'etat a cote du nom. Une zone trop
+  /// etroite pour une pastille n'est pas posee : son contenu reste sous le nom,
+  /// la premiere colonne d'abord. Au telephone, au texte agrandi (au-dela de
+  /// 130 %) et en Interface guidee, la ligne empilee ne change pas. `null` (par
+  /// defaut) : aucune zone, les autres listes ne changent pas.
+  final int? partTablette;
+
   /// L'en-tete de colonne, en rendu tableau. Il sert aussi de libelle parle en
   /// rendu carte, ou aucun en-tete n'est visible.
   final String titre;
@@ -90,8 +105,21 @@ class ColonneDonnees<T> {
   /// Ce que la colonne devient en rendu carte.
   final RoleColonne role;
 
-  /// Sa part de largeur, en rendu tableau.
+  /// Sa part de largeur, en rendu tableau. Une page qui regle ses colonnes au
+  /// plus juste ([largeurMin]) y ecrit la largeur, en points, que la colonne a
+  /// sur un ecran de 1440 : les parts se lisent alors comme des mesures.
   final int flex;
+
+  /// La largeur sous laquelle sa part ne descend pas, en rendu tableau, marge
+  /// de fin comprise, a la taille de texte normale : ce que demande sa plus
+  /// longue pastille, sa date entiere. Les autres colonnes se partagent le
+  /// reste, selon leur [flex].
+  ///
+  /// Sans elle, une pastille plus large que sa colonne serrait le nom jusqu'a
+  /// l'ecrire lettre par lettre (« Pas encore commencee », 1280 et 1440,
+  /// TABLETTE-2). `null` (par defaut) : le [flex] seul, les autres listes ne
+  /// changent pas.
+  final double? largeurMin;
 
   /// Vrai pour les chiffres et les horodatages : sans les chiffres tabulaires,
   /// une colonne de dates fait danser celle d'a cote a chaque ligne.
@@ -123,6 +151,82 @@ class ColonneDonnees<T> {
   /// collection ne trie jamais elle-meme : elle ne connait pas l'ordre voulu
   /// (serveur, ordre metier), et n'en invente aucun.
   final TriColonne? tri;
+
+  /// La meme colonne, avec [part] pour [flex].
+  ColonneDonnees<T> _avecPart(int part) => ColonneDonnees<T>(
+    titre: titre,
+    texte: texte,
+    role: role,
+    flex: part,
+    largeurMin: largeurMin,
+    tabulaire: tabulaire,
+    rendu: rendu,
+    rendreMemeSiTexteVide: rendreMemeSiTexteVide,
+    tri: tri,
+    ligneDense: ligneDense,
+    partTablette: partTablette,
+    action: action,
+    portrait: portrait,
+  );
+}
+
+/// Vrai quand une colonne au moins dit la largeur qu'il lui faut
+/// ([ColonneDonnees.largeurMin]).
+bool _auPlusJuste<T>(List<ColonneDonnees<T>> colonnes) =>
+    colonnes.any((ColonneDonnees<T> c) => c.largeurMin != null);
+
+/// [colonnes], leurs parts reglees pour que chacune garde sa
+/// [ColonneDonnees.largeurMin] dans un tableau dont les cellules se partagent
+/// [utile], et chaque mot de son titre entier (« Students », « Audience »).
+/// Telles quelles quand aucune n'en demande ; quand elles demandent plus que la
+/// place, chacune cede dans la meme proportion.
+List<ColonneDonnees<T>> _colonnesTenues<T>(
+  BuildContext context,
+  List<ColonneDonnees<T>> colonnes,
+  double utile,
+) {
+  if (!_auPlusJuste(colonnes)) return colonnes;
+  final TextScaler echelle = MediaQuery.textScalerOf(context);
+  final TextStyle? styleTitre = Theme.of(context).textTheme.labelMedium;
+  final List<double> besoins = <double>[
+    for (final ColonneDonnees<T> c in colonnes)
+      math.max(
+        (c.largeurMin ?? 0) * echelle.scale(1),
+        // La marge de fin d'une cellule, et un point : l'arrondi des parts ne
+        // doit pas couper un mot mesure au plus juste.
+        AppSpacing.md +
+            1 +
+            largeurMotLePlusLong(context, c.titre, styleTitre, echelle),
+      ),
+  ];
+  final Map<int, double> tenues = <int, double>{};
+  double reste = utile;
+  double unite = 0;
+  bool reglees = false;
+  while (!reglees) {
+    int parts = 0;
+    for (int i = 0; i < colonnes.length; i++) {
+      if (!tenues.containsKey(i)) parts += colonnes[i].flex;
+    }
+    if (parts == 0) break;
+    unite = reste / parts;
+    reglees = true;
+    for (int i = 0; i < colonnes.length; i++) {
+      if (tenues.containsKey(i) || colonnes[i].flex * unite >= besoins[i]) {
+        continue;
+      }
+      tenues[i] = besoins[i];
+      reste -= besoins[i];
+      reglees = false;
+    }
+  }
+  return <ColonneDonnees<T>>[
+    for (int i = 0; i < colonnes.length; i++)
+      // Des dixiemes de point : une part est un entier.
+      colonnes[i]._avecPart(
+        ((tenues[i] ?? colonnes[i].flex * unite) * 10).round(),
+      ),
+  ];
 }
 
 /// Le sens d'un tri de colonne.
@@ -589,21 +693,33 @@ class DataCollection<T> extends StatelessWidget {
           avecSelection: selection != null,
           avecActions: actionsLigne != null,
           largeurActions: largeurActions,
+          auPlusJuste: _auPlusJuste(colonnes),
+        );
+        final double reserve = mise.reserveDebut + mise.reserveFinTableau;
+        final List<ColonneDonnees<T>> tenues = _colonnesTenues<T>(
+          contexte,
+          colonnes,
+          contraintes.maxWidth - reserve,
         );
         return tientEnTableau<T>(
               contexte,
-              colonnes: colonnes,
+              colonnes: tenues,
               lignes: lignes,
               largeur: contraintes.maxWidth,
-              reserve: mise.reserveDebut + mise.reserveFin,
+              reserve: reserve,
             )
-            ? _tableau(contexte, enBloc, mise)
+            ? _tableau(contexte, enBloc, mise, tenues)
             : cartes();
       },
     );
   }
 
-  Widget _tableau(BuildContext context, bool enBloc, _MiseEnPage mise) {
+  Widget _tableau(
+    BuildContext context,
+    bool enBloc,
+    _MiseEnPage mise,
+    List<ColonneDonnees<T>> colonnes,
+  ) {
     final AppPalette palette = AppPalette.of(context);
     final AppMetriques metriques = AppMetriques.of(context);
     final Widget corps = _Defilement<T>(
@@ -691,12 +807,14 @@ class _MiseEnPage {
     required this.avecSelection,
     required this.avecActions,
     required this.largeurActions,
+    required this.auPlusJuste,
   });
 
   factory _MiseEnPage.de(
     BuildContext context, {
     required bool avecSelection,
     required bool avecActions,
+    required bool auPlusJuste,
     double? largeurActions,
   }) {
     final double cible = AppMetriques.of(context).cibleTactile;
@@ -705,6 +823,7 @@ class _MiseEnPage {
       avecSelection: avecSelection,
       avecActions: avecActions,
       largeurActions: largeurActions ?? cible,
+      auPlusJuste: auPlusJuste,
     );
   }
 
@@ -720,6 +839,10 @@ class _MiseEnPage {
   /// La largeur de la colonne d'actions.
   final double largeurActions;
 
+  /// Les colonnes disent la largeur qu'il leur faut
+  /// ([ColonneDonnees.largeurMin]) : chaque point leur compte.
+  final bool auPlusJuste;
+
   /// Vrai quand la ligne porte une cible qui n'est pas la ligne (case, menu).
   bool get commandes => avecSelection || avecActions;
 
@@ -732,6 +855,13 @@ class _MiseEnPage {
   /// la ligne.
   double get reserveFin =>
       avecActions ? AppSpacing.sm + largeurActions : AppSpacing.lg;
+
+  /// [reserveFin] d'une ligne de tableau. La derniere cellule porte deja sa
+  /// marge de fin : quand les colonnes sont comptees au plus juste, cette marge
+  /// se pose sur le blanc qui entoure les points du menu, au lieu de s'ajouter a
+  /// lui. Le contenu s'arrete toujours avant la cible du menu.
+  double get reserveFinTableau =>
+      avecActions && auPlusJuste ? reserveFin - AppSpacing.md : reserveFin;
 
   /// La hauteur mini d'une ligne : une cible tactile du mode, plus 8 quand une
   /// case ou un menu y pose sa cible (4 de chaque cote : la place de l'anneau
@@ -868,7 +998,7 @@ class _EnTeteTableau<T> extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsetsDirectional.only(
                   start: mise.reserveDebut,
-                  end: mise.reserveFin,
+                  end: mise.reserveFinTableau,
                   top: AppSpacing.sm,
                   bottom: AppSpacing.sm,
                 ),
@@ -1053,7 +1183,7 @@ class _LigneTableau<T> extends StatelessWidget {
           child: Padding(
             padding: EdgeInsetsDirectional.only(
               start: mise.reserveDebut,
-              end: mise.reserveFin,
+              end: mise.reserveFinTableau,
               top: AppSpacing.sm,
               bottom: AppSpacing.sm,
             ),
@@ -1653,32 +1783,10 @@ class _CollectionParTranches<T> extends StatefulWidget {
       _CollectionParTranchesEtat<T>();
 }
 
-class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
-  /// Le relais de la page ou la collection s'est declaree preneuse.
-  RelaisTetePage? _relais;
-  Widget? _tetePage;
-
+class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>>
+    with PreneuseDeTete<_CollectionParTranches<T>> {
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final TetePageConfiee? page = widget.collection.prendTeteDePage
-        ? TetePageConfiee.de(context)
-        : null;
-    final RelaisTetePage? relais = page?.relais;
-    if (!identical(relais, _relais)) {
-      _relais?.rendre(this);
-      _relais = relais?..prendre(this);
-    }
-    _tetePage = page != null && identical(page.titulaire, this)
-        ? page.tete
-        : null;
-  }
-
-  @override
-  void dispose() {
-    _relais?.rendre(this);
-    super.dispose();
-  }
+  bool get prendLaTete => widget.collection.prendTeteDePage;
 
   @override
   Widget build(BuildContext context) {
@@ -1690,15 +1798,26 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
           avecSelection: c.selection != null,
           avecActions: c.actionsLigne != null,
           largeurActions: c.largeurActions,
+          auPlusJuste: _auPlusJuste(c.colonnes),
         );
+        final double reserve = mise.reserveDebut + mise.reserveFinTableau;
+        final bool bureau = DataCollection.enTableau(contexte);
+        // Une ligne de telephone ou de tablette n'a pas de colonnes a tenir.
+        final List<ColonneDonnees<T>> tenues = bureau
+            ? _colonnesTenues<T>(
+                contexte,
+                c.colonnes,
+                contraintes.maxWidth - reserve,
+              )
+            : c.colonnes;
         final bool tableau =
-            DataCollection.enTableau(contexte) &&
+            bureau &&
             DataCollection.tientEnTableau<T>(
               contexte,
-              colonnes: c.colonnes,
+              colonnes: tenues,
               lignes: c.lignes,
               largeur: contraintes.maxWidth,
-              reserve: mise.reserveDebut + mise.reserveFin,
+              reserve: reserve,
             );
         final AppPalette palette = AppPalette.of(contexte);
         final AppMetriques metriques = AppMetriques.of(contexte);
@@ -1707,13 +1826,13 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
           side: palette.borderHairline.asBorderSide(),
         );
         final List<Widget> tranches = <Widget>[
-          if (_tetePage != null) SliverToBoxAdapter(child: _tetePage),
+          if (tetePage != null) SliverToBoxAdapter(child: tetePage),
           if (c.tete != null) SliverToBoxAdapter(child: c.tete),
         ];
         Widget ligneDeTable(BuildContext ctx, int i) => KeyedSubtree(
           key: c.cle?.call(c.lignes[i]),
           child: _LigneTableau<T>(
-            colonnes: c.colonnes,
+            colonnes: tenues,
             ligne: c.lignes[i],
             onSelectionner: c.onSelectionner,
             selectionnee: c.estSelectionnee?.call(c.lignes[i]),
@@ -1729,7 +1848,7 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
           tranches.addAll(<Widget>[
             PinnedHeaderSliver(
               child: _EnTeteTableau<T>(
-                colonnes: c.colonnes,
+                colonnes: tenues,
                 selection: c.selection,
                 lignes: c.lignes,
                 mise: mise,
@@ -1749,7 +1868,7 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
                   child: ClipRRect(
                     borderRadius: AppRadius.arrondiXs,
                     child: _LigneTableau<T>(
-                      colonnes: c.colonnes,
+                      colonnes: tenues,
                       ligne: c.lignes[i],
                       onSelectionner: c.onSelectionner,
                       selectionnee: c.estSelectionnee?.call(c.lignes[i]),
@@ -1786,7 +1905,7 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
                         topRight: metriques.arrondi.topRight,
                       ),
                       child: _EnTeteTableau<T>(
-                        colonnes: c.colonnes,
+                        colonnes: tenues,
                         selection: c.selection,
                         lignes: c.lignes,
                         mise: mise,
@@ -1806,6 +1925,16 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
             ),
           );
         } else if (c.densiteTelephone) {
+          // Choisies une fois pour toutes les lignes : les etats se lisent en
+          // colonne, au meme endroit d'une ligne a l'autre.
+          final List<ColonneDonnees<T>> zones = _zonesTablette<T>(
+            contexte,
+            colonnes: c.colonnes,
+            largeur:
+                contraintes.maxWidth -
+                mise.reserveDebut -
+                (c.actionsLigne != null ? mise.reserveFin : AppSpacing.lg),
+          );
           tranches
             ..add(
               DecoratedSliver(
@@ -1816,6 +1945,7 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
                     key: c.cle?.call(c.lignes[i]),
                     child: _LigneDense<T>(
                       colonnes: c.colonnes,
+                      zones: zones,
                       ligne: c.lignes[i],
                       premiere: i == 0,
                       legendeSousLeNom: c.legendeSousLeNom,
@@ -1891,10 +2021,75 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
   }
 }
 
-/// Une ligne dense de telephone ([DataCollection.densiteTelephone]).
+/// La colonne identifiante de [colonnes], ou `null`.
+ColonneDonnees<T>? _identifiante<T>(List<ColonneDonnees<T>> colonnes) {
+  for (final ColonneDonnees<T> c in colonnes) {
+    if (c.role == RoleColonne.identifiante) return c;
+  }
+  return null;
+}
+
+/// Sous cette largeur, un nom et sa legende ne se lisent plus a cote d'un etat.
+const double _nomMinTablette = 232;
+
+/// Sous cette largeur, une pastille (« Sous le minimum ») passe a la ligne dans
+/// sa propre zone.
+const double _zoneMinTablette = 136;
+
+/// Les colonnes qui prennent une zone dans les lignes denses d'une tablette
+/// ([ColonneDonnees.partTablette]), dans l'ordre de la ligne : celles qui se
+/// lisaient sous le nom, puis celles qui se posaient deja au bout. [largeur] :
+/// la place d'une ligne, hors de sa case et de son menu.
+///
+/// Vide au telephone, au texte agrandi, en Interface guidee, et quand rien ne
+/// tient : la ligne empilee reste alors telle quelle.
+List<ColonneDonnees<T>> _zonesTablette<T>(
+  BuildContext context, {
+  required List<ColonneDonnees<T>> colonnes,
+  required double largeur,
+}) {
+  final ColonneDonnees<T>? nom = _identifiante<T>(colonnes);
+  final int? partNom = nom?.partTablette;
+  final double echelle = MediaQuery.textScalerOf(context).scale(1);
+  if (partNom == null ||
+      AppGabarit.de(context) == Gabarit.mobile ||
+      AppMetriques.of(context).estEnfant ||
+      echelle > seuilTexteEmpile) {
+    return <ColonneDonnees<T>>[];
+  }
+  Iterable<ColonneDonnees<T>> de(RoleColonne role) => colonnes.where(
+    (ColonneDonnees<T> c) =>
+        c.role == role && c.rendu != null && c.partTablette != null,
+  );
+  final List<ColonneDonnees<T>> zones = <ColonneDonnees<T>>[
+    ...de(RoleColonne.aPart),
+    ...de(RoleColonne.secondaire),
+  ];
+  bool tiennent() {
+    final double place = largeur - zones.length * AppSpacing.lg;
+    final int total = zones.fold<int>(
+      partNom,
+      (int somme, ColonneDonnees<T> c) => somme + c.partTablette!,
+    );
+    return place * partNom / total >= _nomMinTablette * echelle &&
+        zones.every(
+          (ColonneDonnees<T> c) =>
+              place * c.partTablette! / total >= _zoneMinTablette * echelle,
+        );
+  }
+
+  while (zones.isNotEmpty && !tiennent()) {
+    zones.removeAt(0);
+  }
+  return zones;
+}
+
+/// Une ligne dense de telephone ([DataCollection.densiteTelephone]) ; sur une
+/// tablette, ses [zones] se lisent a cote du nom.
 class _LigneDense<T> extends StatelessWidget {
   const _LigneDense({
     required this.colonnes,
+    required this.zones,
     required this.ligne,
     required this.premiere,
     required this.mise,
@@ -1907,6 +2102,10 @@ class _LigneDense<T> extends StatelessWidget {
   });
 
   final List<ColonneDonnees<T>> colonnes;
+
+  /// Les colonnes qui ont leur zone a cote du nom ([_zonesTablette]) ; vide :
+  /// la ligne empilee du telephone.
+  final List<ColonneDonnees<T>> zones;
   final T ligne;
   final bool premiere;
 
@@ -1934,17 +2133,12 @@ class _LigneDense<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    ColonneDonnees<T>? titre;
-    for (final ColonneDonnees<T> colonne in colonnes) {
-      if (colonne.role == RoleColonne.identifiante) {
-        titre = colonne;
-        break;
-      }
-    }
+    final ColonneDonnees<T>? titre = _identifiante<T>(colonnes);
     // Une pastille ne dit que l'exception : vide, elle n'est pas posee.
     final List<ColonneDonnees<T>> pastilles = <ColonneDonnees<T>>[
       for (final ColonneDonnees<T> c in colonnes)
         if (c != titre &&
+            !zones.contains(c) &&
             c.role == RoleColonne.secondaire &&
             c.rendu != null &&
             c.texte(ligne).isNotEmpty)
@@ -1955,6 +2149,7 @@ class _LigneDense<T> extends StatelessWidget {
     final List<ColonneDonnees<T>> riches = <ColonneDonnees<T>>[
       for (final ColonneDonnees<T> c in colonnes)
         if (c != titre &&
+            !zones.contains(c) &&
             c.ligneDense &&
             c.role == RoleColonne.aPart &&
             c.rendu != null &&
@@ -1970,11 +2165,17 @@ class _LigneDense<T> extends StatelessWidget {
             (ColonneDonnees<T> c) =>
                 c != titre &&
                 c.ligneDense &&
+                !zones.contains(c) &&
                 !riches.contains(c) &&
                 !(c.role == RoleColonne.secondaire && c.rendu != null),
           )
           .map(_avecTitreDuNombre<T>)
-          .map((ColonneDonnees<T> c) => c.texte(ligne))
+          .map(
+            (ColonneDonnees<T> c) => zones.isEmpty
+                ? c.texte(ligne)
+                // Un effectif (« 1 / 5 ») reste sur une ligne.
+                : c.texte(ligne).replaceAll(' / ', '\u00A0/\u00A0'),
+          )
           .where(
             (String v) =>
                 v.trim().isNotEmpty &&
@@ -1997,7 +2198,9 @@ class _LigneDense<T> extends StatelessWidget {
     // porte lui-meme le libelle (un bouton sans libelle sinon : AD-11, cibles
     // et libelles, 320 px).
     final bool texteAPart = selection != null || menu != null;
-    final Widget? portraitLigne = legendeSousLeNom
+    // Avec des zones, la legende se lit sous le nom, comme dans une table, et
+    // non sous le portrait : la ligne garde ses deux lignes de texte.
+    final Widget? portraitLigne = legendeSousLeNom || zones.isNotEmpty
         ? titre?.portrait?.call(context, ligne)
         : null;
     final Widget? legende = riches.isNotEmpty || resume.isNotEmpty
@@ -2008,7 +2211,7 @@ class _LigneDense<T> extends StatelessWidget {
               for (final ColonneDonnees<T> c in riches)
                 c.rendu!(context, ligne),
               if (resume.isNotEmpty)
-                portraitLigne != null
+                legendeSousLeNom && portraitLigne != null
                     ? Text(
                         resume,
                         maxLines: 1,
@@ -2090,9 +2293,41 @@ class _LigneDense<T> extends StatelessWidget {
                 ],
             ],
           );
+    // Les zones qui se lisaient sous le nom restent dans le meme libelle que
+    // lui ; celles qui se posaient au bout de la ligne restent hors de lui.
+    final int partNom = titre?.partTablette ?? 1;
+    int partTexte = partNom;
+    final List<Widget> zonesTexte = <Widget>[];
+    final List<Widget> zonesFin = <Widget>[];
+    for (final ColonneDonnees<T> z in zones) {
+      final bool aPart = z.role == RoleColonne.aPart;
+      if (aPart) partTexte += z.partTablette!;
+      (aPart ? zonesTexte : zonesFin)
+        ..add(Ecart.hLg)
+        ..add(
+          Expanded(
+            flex: z.partTablette!,
+            // Une zone vide garde sa place : les etats se lisent en colonne.
+            child: z.texte(ligne).isEmpty
+                ? const SizedBox.shrink()
+                : Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: z.rendu!(context, ligne),
+                  ),
+          ),
+        );
+    }
+    final Widget blocTexte = zonesTexte.isEmpty
+        ? colonneTexte
+        : Row(
+            children: <Widget>[
+              Expanded(flex: partNom, child: colonneTexte),
+              ...zonesTexte,
+            ],
+          );
     final Widget texte = texteAPart
-        ? MergeSemantics(child: colonneTexte)
-        : colonneTexte;
+        ? MergeSemantics(child: blocTexte)
+        : blocTexte;
 
     Widget contenu(Color? fond) {
       final Widget rangee = ConstrainedBox(
@@ -2106,7 +2341,8 @@ class _LigneDense<T> extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              Expanded(child: texte),
+              Expanded(flex: zones.isEmpty ? 1 : partTexte, child: texte),
+              ...zonesFin,
               if (!pastillesDessous)
                 for (final ColonneDonnees<T> c in pastilles) ...<Widget>[
                   Ecart.hSm,

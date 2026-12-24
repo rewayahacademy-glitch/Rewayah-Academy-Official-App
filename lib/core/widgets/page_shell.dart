@@ -221,9 +221,12 @@ class PageShell extends StatelessWidget {
     final AppMetriques metriques = AppMetriques.of(context);
     final Gabarit gabarit = AppGabarit.de(context);
     final TextTheme textes = Theme.of(context).textTheme;
+    final List<Widget> deLaCoquille = <Widget>[
+      if (actionsCoquille) ...ActionsEnteteCoquille.de(context),
+    ];
     final List<Widget> actionsTete = <Widget>[
       ...actionsEntete,
-      if (actionsCoquille) ...ActionsEnteteCoquille.de(context),
+      ...deLaCoquille,
     ];
     // Une liste de la coquille n'a pas de retour ; la barre laterale (au
     // telephone, le tiroir) est la navigation.
@@ -332,8 +335,12 @@ class PageShell extends StatelessWidget {
                 DisqueRetour(onPress: retour),
                 Ecart.hMd,
               ],
-              Expanded(child: entete!),
-              for (final Widget action in actionsTete) ...<Widget>[
+              Expanded(
+                child: actionsEntete.isEmpty
+                    ? entete!
+                    : _EnteteEtActions(entete: entete!, actions: actionsEntete),
+              ),
+              for (final Widget action in deLaCoquille) ...<Widget>[
                 Ecart.hXs,
                 action,
               ],
@@ -575,6 +582,38 @@ class PageShell extends StatelessWidget {
     // propre limite (`AppDefilement.plafonner`).
     return AppDefilement.plafonner(context, child: page);
   }
+}
+
+/// L'[entete] d'une page de liste et les actions de la page, dans la place que
+/// les actions de la coquille leur laissent.
+///
+/// Une action ne depasse jamais cette place : une `RangeeFiltres` posee la range
+/// donc sous « Plus » ce qui ne tient pas. Sans cette borne, les cinq menus des
+/// eleves poussaient la bascule du theme, les messages et la cloche hors de
+/// l'ecran (55 points a 1200, 89 a 1280 avec « Absences repetees » retenu).
+class _EnteteEtActions extends StatelessWidget {
+  const _EnteteEtActions({required this.entete, required this.actions});
+
+  final Widget entete;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext _, BoxConstraints place) => Row(
+      children: <Widget>[
+        Expanded(child: entete),
+        for (final Widget action in actions) ...<Widget>[
+          Ecart.hXs,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.max(0, place.maxWidth - AppSpacing.xs),
+            ),
+            child: action,
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 /// R3 puis PE-D12 : le geste « tirer pour actualiser » de toute page qui
@@ -2087,6 +2126,47 @@ class TetePageConfiee extends InheritedWidget {
       relais != ancien.relais ||
       !identical(titulaire, ancien.titulaire) ||
       tete != ancien.tete;
+}
+
+/// Pour la liste d'une page qui porte son propre defilement : prendre la tete de
+/// la page ([PageShell.teteAvecLaListe]) et la poser en premier element
+/// ([tetePage]), pour qu'elle defile avec elle. Une seule liste la recoit : elle
+/// porte une cle globale et ne se monte jamais a deux endroits ; une seconde
+/// attend que la premiere la rende.
+mixin PreneuseDeTete<T extends StatefulWidget> on State<T> {
+  /// Le relais de la page ou la liste s'est declaree preneuse.
+  RelaisTetePage? _relaisDeTete;
+  Widget? _tetePage;
+
+  /// Faux : la liste laisse la tete a la page.
+  @protected
+  bool get prendLaTete => true;
+
+  /// La tete confiee, ou nul : la page la rend elle-meme.
+  @protected
+  Widget? get tetePage => _tetePage;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final TetePageConfiee? page = prendLaTete
+        ? TetePageConfiee.de(context)
+        : null;
+    final RelaisTetePage? relais = page?.relais;
+    if (!identical(relais, _relaisDeTete)) {
+      _relaisDeTete?.rendre(this);
+      _relaisDeTete = relais?..prendre(this);
+    }
+    _tetePage = page != null && identical(page.titulaire, this)
+        ? page.tete
+        : null;
+  }
+
+  @override
+  void dispose() {
+    _relaisDeTete?.rendre(this);
+    super.dispose();
+  }
 }
 
 /// La colonne de contenu : gouttiere du gabarit, largeur bornee, centree.

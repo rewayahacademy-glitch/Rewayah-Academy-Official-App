@@ -2724,6 +2724,8 @@ class _Traductions$choixCours$en extends Traductions$choixCours$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get aChoisir => 'Pick one of the two to continue.';
+	@override late final _Traductions$choixCours$direction$en direction = _Traductions$choixCours$direction$en._(_root);
 	@override String titre({required Object dePrenom}) => 'Lessons for ${dePrenom}';
 	@override String get titreMoi => 'Your lessons';
 	@override String dit({required Object prenom}) => 'In a class, ${prenom} learns with a few students of the same age.';
@@ -2793,7 +2795,6 @@ class _Traductions$onboarding$en extends Traductions$onboarding$fr {
 	@override late final _Traductions$onboarding$lecture$en lecture = _Traductions$onboarding$lecture$en._(_root);
 	@override late final _Traductions$onboarding$memorise$en memorise = _Traductions$onboarding$memorise$en._(_root);
 	@override late final _Traductions$onboarding$detail$en detail = _Traductions$onboarding$detail$en._(_root);
-	@override late final _Traductions$onboarding$sourates$en sourates = _Traductions$onboarding$sourates$en._(_root);
 	@override late final _Traductions$onboarding$objectif$en objectif = _Traductions$onboarding$objectif$en._(_root);
 	@override late final _Traductions$onboarding$depart$en depart = _Traductions$onboarding$depart$en._(_root);
 	@override late final _Traductions$onboarding$langue$en langue = _Traductions$onboarding$langue$en._(_root);
@@ -10223,6 +10224,7 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get demandeRecue => 'A new time slot request has been received.';
 	@override String get demandePresentation => 'A standard display request has been received.';
 	@override String get coursIndividuelPret => 'We have found a teacher: your private lessons are ready.';
+	@override late final _Traductions$notifications$evenements$individuel$en individuel = _Traductions$notifications$evenements$individuel$en._(_root);
 	@override String get classeValidee => 'The class is ready.';
 	@override String get enseignantAffecte => 'A teacher has been assigned to the class.';
 	@override String get demandeClose => 'A time slot request has been closed.';
@@ -12008,6 +12010,122 @@ class _Traductions$tc$coran$en extends Traductions$tc$coran$fr {
 	@override late final _Traductions$tc$coran$fidelite$en fidelite = _Traductions$tc$coran$fidelite$en._(_root);
 	@override late final _Traductions$tc$coran$zoom$en zoom = _Traductions$tc$coran$zoom$en._(_root);
 	@override late final _Traductions$tc$coran$navigation$en navigation = _Traductions$tc$coran$navigation$en._(_root);
+	@override List<String> get nomsSourates => [
+		'Al-Fatiha',
+		'Al-Baqara',
+		'Al \'Imran',
+		'An-Nisa\'',
+		'Al-Ma\'ida',
+		'Al-An\'am',
+		'Al-A\'raf',
+		'Al-Anfal',
+		'At-Tawba',
+		'Yunus',
+		'Hud',
+		'Yusuf',
+		'Ar-Ra\'d',
+		'Ibrahim',
+		'Al-Hijr',
+		'An-Nahl',
+		'Al-Isra\'',
+		'Al-Kahf',
+		'Maryam',
+		'Ta-Ha',
+		'Al-Anbiya\'',
+		'Al-Hajj',
+		'Al-Mu\'minun',
+		'An-Nur',
+		'Al-Furqan',
+		'Ash-Shu\'ara\'',
+		'An-Naml',
+		'Al-Qasas',
+		'Al-\'Ankabut',
+		'Ar-Rum',
+		'Luqman',
+		'As-Sajda',
+		'Al-Ahzab',
+		'Saba\'',
+		'Fatir',
+		'Ya-Sin',
+		'As-Saffat',
+		'Sad',
+		'Az-Zumar',
+		'Ghafir',
+		'Fussilat',
+		'Ash-Shura',
+		'Az-Zukhruf',
+		'Ad-Dukhan',
+		'Al-Jathiya',
+		'Al-Ahqaf',
+		'Muhammad',
+		'Al-Fath',
+		'Al-Hujurat',
+		'Qaf',
+		'Adh-Dhariyat',
+		'At-Tur',
+		'An-Najm',
+		'Al-Qamar',
+		'Ar-Rahman',
+		'Al-Waqi\'a',
+		'Al-Hadid',
+		'Al-Mujadila',
+		'Al-Hashr',
+		'Al-Mumtahana',
+		'As-Saff',
+		'Al-Jumu\'a',
+		'Al-Munafiqun',
+		'At-Taghabun',
+		'At-Talaq',
+		'At-Tahrim',
+		'Al-Mulk',
+		'Al-Qalam',
+		'Al-Haqqa',
+		'Al-Ma\'arij',
+		'Nuh',
+		'Al-Jinn',
+		'Al-Muzzammil',
+		'Al-Muddaththir',
+		'Al-Qiyama',
+		'Al-Insan',
+		'Al-Mursalat',
+		'An-Naba\'',
+		'An-Nazi\'at',
+		'\'Abasa',
+		'At-Takwir',
+		'Al-Infitar',
+		'Al-Mutaffifin',
+		'Al-Inshiqaq',
+		'Al-Buruj',
+		'At-Tariq',
+		'Al-A\'la',
+		'Al-Ghashiya',
+		'Al-Fajr',
+		'Al-Balad',
+		'Ash-Shams',
+		'Al-Layl',
+		'Ad-Duha',
+		'Ash-Sharh',
+		'At-Tin',
+		'Al-\'Alaq',
+		'Al-Qadr',
+		'Al-Bayyina',
+		'Az-Zalzalah',
+		'Al-\'Adiyat',
+		'Al-Qari\'a',
+		'At-Takathur',
+		'Al-\'Asr',
+		'Al-Humaza',
+		'Al-Fil',
+		'Quraysh',
+		'Al-Ma\'un',
+		'Al-Kawthar',
+		'Al-Kafirun',
+		'An-Nasr',
+		'Al-Masad',
+		'Al-Ikhlas',
+		'Al-Falaq',
+		'An-Nas',
+	];
 	@override late final _Traductions$tc$coran$sommaire$en sommaire = _Traductions$tc$coran$sommaire$en._(_root);
 	@override late final _Traductions$tc$coran$marquePages$en marquePages = _Traductions$tc$coran$marquePages$en._(_root);
 	@override late final _Traductions$tc$coran$menuVerset$en menuVerset = _Traductions$tc$coran$menuVerset$en._(_root);
@@ -15646,6 +15764,18 @@ class _Traductions$pause$refus$en extends Traductions$pause$refus$fr {
 	@override String get inconnu => 'The request is not confirmed: it may not have reached Rewayah. Try again in a moment.';
 }
 
+// Path: choixCours.direction
+class _Traductions$choixCours$direction$en extends Traductions$choixCours$direction$fr {
+	_Traductions$choixCours$direction$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get classe => 'Chose a class';
+	@override String get individuel => 'Chose private lessons';
+	@override String get aucun => 'Has not chosen yet: class or private lessons';
+}
+
 // Path: choixCours.suivi
 class _Traductions$choixCours$suivi$en extends Traductions$choixCours$suivi$fr {
 	_Traductions$choixCours$suivi$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -15896,32 +16026,6 @@ class _Traductions$onboarding$detail$en extends Traductions$onboarding$detail$fr
 	@override String get un => '1 selected.';
 	@override String plusieurs({required Object n}) => '${n} selected.';
 	@override String juz({required Object n}) => 'Juz ${n}';
-}
-
-// Path: onboarding.sourates
-class _Traductions$onboarding$sourates$en extends Traductions$onboarding$sourates$fr {
-	_Traductions$onboarding$sourates$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get fatiha => 'Al-Fatiha';
-	@override String get nas => 'An-Nas';
-	@override String get falaq => 'Al-Falaq';
-	@override String get ikhlas => 'Al-Ikhlas';
-	@override String get masad => 'Al-Masad';
-	@override String get nasr => 'An-Nasr';
-	@override String get kafirun => 'Al-Kafirun';
-	@override String get kawthar => 'Al-Kawthar';
-	@override String get maun => 'Al-Ma\'un';
-	@override String get quraysh => 'Quraysh';
-	@override String get fil => 'Al-Fil';
-	@override String get humaza => 'Al-Humaza';
-	@override String get asr => 'Al-\'Asr';
-	@override String get takathur => 'At-Takathur';
-	@override String get qaria => 'Al-Qari\'a';
-	@override String get adiyat => 'Al-\'Adiyat';
-	@override String get zalzala => 'Az-Zalzalah';
 }
 
 // Path: onboarding.objectif
@@ -25357,6 +25461,31 @@ class _Traductions$compte$tuteur$pageLegal$en extends Traductions$compte$tuteur$
 	@override String get contratEnseignant => 'Teacher contract';
 	@override String get accuseEnregistrement => 'Class recording acknowledgement';
 	@override String get textes => 'Terms and privacy';
+}
+
+// Path: notifications.evenements.individuel
+class _Traductions$notifications$evenements$individuel$en extends Traductions$notifications$evenements$individuel$fr {
+	_Traductions$notifications$evenements$individuel$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get confie => 'You have a new private student.';
+	@override String confieAvec({required Object prenom, required Object creneau}) => '${prenom} · ${creneau}';
+	@override String get affecteSoi => 'You have a teacher for your private lessons.';
+	@override String get affecteFoyer => 'A student in your household has a teacher for their private lessons.';
+	@override String get enseignantChange => 'The teacher for the private lessons has changed.';
+	@override String get enseignantChangeEnseignant => 'One of your private students now has another teacher.';
+	@override String get inscritSoi => 'You are registered for private lessons.';
+	@override String get inscritFoyer => 'A student in your household is registered for private lessons.';
+	@override String get inscritEnseignant => 'A student has joined your private lessons.';
+	@override String get retireSoi => 'You are no longer taking these private lessons.';
+	@override String get retireFoyer => 'A student in your household is no longer taking private lessons.';
+	@override String get retireEnseignant => 'One of your private students has left.';
+	@override String get creneauChange => 'The time of the private lessons has changed.';
+	@override String get arreteSoi => 'Your private lessons have ended.';
+	@override String get arreteFoyer => 'The private lessons of a student in your household have ended.';
+	@override String get arreteEnseignant => 'Private lessons with one of your students have ended.';
 }
 
 // Path: tuteur.accueil.autreAppareilFeuille

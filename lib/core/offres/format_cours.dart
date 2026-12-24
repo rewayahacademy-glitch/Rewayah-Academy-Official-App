@@ -21,6 +21,23 @@ enum FormatCours {
       code == individuel.name ? individuel : classe;
 }
 
+/// Le choix du cours tel que la direction le lit. Le nom est le code du
+/// serveur ; un eleve deja dans une classe n'en a pas (`null` : rien a dire).
+enum ChoixCours {
+  /// A choisi la classe.
+  classe,
+
+  /// A choisi le cours individuel.
+  individuel,
+
+  /// N'a pas encore choisi.
+  aucun;
+
+  /// Lit un code ; inconnu, absent ou sans objet, c'est `null`.
+  static ChoixCours? depuisSql(Object? code) =>
+      values.where((ChoixCours c) => c.name == code).firstOrNull;
+}
+
 /// Une demande individuelle envoyee, telle que la famille l'a lue.
 @immutable
 class DemandeIndividuelle {
@@ -109,12 +126,17 @@ class PrixAccorde {
   }
 }
 
-/// Le choix d'un eleve, sa demande individuelle en cours et le prix que la
-/// direction lui a accorde.
+/// Le choix d'un eleve, sa demande individuelle en cours, celles qui sont
+/// fermees et le prix que la direction lui a accorde.
 typedef FormatEleve = ({
   FormatCours format,
   DemandeIndividuelle? demande,
   PrixAccorde? accorde,
+  Set<String> fermees,
+
+  /// Faux : ni la famille ni l'eleve n'a encore choisi entre la classe et le
+  /// cours individuel.
+  bool aChoisi,
 });
 
 /// Les choix lus dans la reponse de `formats_cours_foyer()`, par eleve.
@@ -127,13 +149,26 @@ Map<String, FormatEleve> formatsDepuisJson(Object? reponse) =>
               format: FormatCours.depuisSql(l['format']),
               demande: DemandeIndividuelle.depuisJson(l['demande']),
               accorde: PrixAccorde.depuisJson(l['prix_accorde']),
+              fermees: <String>{
+                if (l['demandes_fermees'] case final List<Object?> ids)
+                  ...ids.whereType<String>(),
+              },
+              aChoisi: l['a_choisi'] != false,
             ),
     };
 
 /// L'offre que la famille a sous les yeux quand elle envoie : le serveur refuse
 /// si elle n'est plus celle d'aujourd'hui. `prixMineur` est le prix public ;
 /// `null` quand l'ecran n'en montre aucun (version des magasins).
-typedef OffreLue = ({int dureeMinutes, int seancesSemaine, int? prixMineur});
+typedef OffreLue = ({
+  int dureeMinutes,
+  int seancesSemaine,
+  int? prixMineur,
+
+  /// Le prix accorde a l'eleve (`mineur` nul : aucun) ; `null` quand l'ecran ne
+  /// l'a pas lu ou n'en montre pas : le serveur ne compare alors rien.
+  ({int? mineur})? accorde,
+});
 
 /// Le choix de la famille : le lire, le changer, demander un cours individuel.
 abstract interface class PortFormatCours {

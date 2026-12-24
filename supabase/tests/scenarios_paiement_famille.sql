@@ -579,6 +579,9 @@ SELECT set_config('test.m11', pg_temp.montant('11', 2)::text, true);
 SELECT set_config('test.cm11', public.recharge_payer((current_setting('test.r11')::jsonb ->> 'id')::uuid,
   'fa000000-0000-4000-8000-00000000a111') ->> 'commandeId', true);
 RESET ROLE;
+SET LOCAL ROLE service_role;
+SELECT public.recharge_attacher_session(current_setting('test.cm11')::uuid, pg_temp.id('d1'), 'cs_fa_m11', 'https://x/cs_fa_m11', 'test');
+RESET ROLE;
 -- La verification date du mois d'avant : ses mois figes commencent ce mois-ci, et le mois a change depuis.
 UPDATE public.commandes_recharge_allocations SET mois_debut = pg_temp.mois()
  WHERE commande_id = current_setting('test.cm11')::uuid;
@@ -587,7 +590,6 @@ INSERT INTO public.factures_mensuelles(profile_id, household_id, mois, politique
 VALUES (pg_temp.id('11'), pg_temp.id('f1'), (pg_temp.mois() - interval '1 month')::date,
         (private.fac_politique_au(pg_temp.mois())).version, 'USD', 1, '[]'::jsonb, 700);
 SET LOCAL ROLE service_role;
-SELECT public.recharge_attacher_session(current_setting('test.cm11')::uuid, pg_temp.id('d1'), 'cs_fa_m11', 'https://x/cs_fa_m11', 'test');
 SELECT pg_temp.vrai(public.recharge_evenement_stripe('evt_fa_m11', 'checkout.session.completed', 'test',
   current_setting('test.cm11')::uuid, 'cs_fa_m11', 'pi_fa_m11', 'paid', current_setting('test.m11')::bigint, 'usd') = 'credite',
   '8 quater : le prestataire a debite : credite');
@@ -602,10 +604,14 @@ SELECT pg_temp.vrai((SELECT amount_minor FROM public.wallet_entries WHERE refere
   '8 quater : tout ce que le prestataire a debite est credite, au profil, exactement');
 
 -- Un profil a acces offert : rien a payer, aucune offre ; son frere paye au rang 2.
+-- S1a : le reglage (12) borne le total paye d'avance ; ses mois a venir deja payes s'en retirent, exactement.
+SELECT set_config('test.o23', (SELECT 12 - count(*) FROM public.engagements_prepaiement e
+  CROSS JOIN LATERAL generate_series(e.mois_debut, e.mois_debut + make_interval(months => e.nb_mois - 1), interval '1 month') m
+  WHERE e.profile_id = pg_temp.id('23') AND m > pg_temp.mois())::text, true);
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.qui(pg_temp.id('d2'), 'guardian', pg_temp.id('f2'));
 SELECT pg_temp.vrai(jsonb_array_length(pg_temp.profil('22') -> 'options') = 0
-  AND jsonb_array_length(pg_temp.profil('23') -> 'options') >= 12
+  AND jsonb_array_length(pg_temp.profil('23') -> 'options') = current_setting('test.o23')::int
   AND (pg_temp.profil('23') ->> 'rang')::int = 2,
   '8 bis : acces offert : aucune offre pour k22 ; k23 est le 2e payant');
 RESET ROLE;

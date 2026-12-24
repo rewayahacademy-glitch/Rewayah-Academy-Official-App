@@ -22,6 +22,7 @@ import '../../core/gestion_eleves/port_noms.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/routes_gestion_eleves.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
@@ -35,6 +36,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/rangee_commandes.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
@@ -308,9 +310,12 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
   }
 
   Widget _commandes() {
+    final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
     final Widget vues = SelecteurSection<VueFamilles>(
       key: const ValueKey<String>('familles-vues'),
       libelle: t.ge.familles.vues,
+      menuAuContenu: !telephone,
+      epouseSegments: !telephone,
       valeur: _vue,
       onChange: (VueFamilles v) => setState(() => _vue = v),
       sections: <Segment<VueFamilles>>[
@@ -336,38 +341,50 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
         },
       ),
     );
-    final Widget accesEchus = Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: FilterPill(
-        key: FamillesPage.cleAccesEchus,
-        libelle: t.ge.familles.filtreAccesEchu,
-        retenue: _accesEchus,
-        onPress: () => setState(() => _accesEchus = !_accesEchus),
-      ),
+    final Widget accesEchus = FilterPill(
+      key: FamillesPage.cleAccesEchus,
+      libelle: t.ge.familles.filtreAccesEchu,
+      retenue: _accesEchus,
+      onPress: () => setState(() => _accesEchus = !_accesEchus),
     );
-    final Widget noms = Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: _filtreNoms(),
-    );
+    if (!telephone) {
+      return Padding(
+        padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.md),
+        child: RangeeCommandes(
+          vues: vues,
+          recherche: recherche,
+          largeurMinRecherche: ChampRecherche.largeurMinimale(
+            context,
+            t.ge.familles.recherche,
+            aide: t.ge.familles.rechercheAide,
+          ),
+          largeurMaxRecherche: DataCollection.enTableau(context)
+              ? AppPage.largeurVolet
+              : AppPage.largeurFormulaire,
+          filtres: RangeeFiltres(filtres: <Widget>[accesEchus, _filtreNoms()]),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         vues,
         Ecart.vMd,
-        if (DataCollection.enTableau(context))
-          Row(
-            spacing: AppSpacing.md,
-            children: <Widget>[
-              SizedBox(width: AppPage.largeurVolet, child: recherche),
-              accesEchus,
-              noms,
-            ],
-          )
-        else ...<Widget>[
-          recherche,
-          Ecart.vMd,
-          RangeeFiltres(replier: false, filtres: <Widget>[accesEchus, noms]),
-        ],
+        recherche,
+        Ecart.vMd,
+        RangeeFiltres(
+          replier: false,
+          filtres: <Widget>[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: accesEchus,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _filtreNoms(),
+            ),
+          ],
+        ),
         Ecart.vMd,
       ],
     );
@@ -506,7 +523,8 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
         ColonneDonnees<LigneFamille>(
           titre: t.ge.familles.col.famille,
           role: RoleColonne.identifiante,
-          flex: 3,
+          flex: 6,
+          partTablette: 6,
           texte: (LigneFamille f) => f.nom,
           rendu: DataCollection.enTableau(context)
               ? (BuildContext _, LigneFamille f) => AvatarNom.enLigne(
@@ -534,13 +552,15 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
         ),
         ColonneDonnees<LigneFamille>(
           titre: t.ge.familles.col.titulaire,
-          flex: 3,
+          flex: 4,
           texte: (LigneFamille f) =>
               nomComplet(f.titulairePrenom, f.titulaireNom),
         ),
         ColonneDonnees<LigneFamille>(
           titre: t.ge.familles.col.eleves,
-          flex: 2,
+          flex: 3,
+          // « 4 eleves, aucun en classe » sur une ligne.
+          largeurMin: 158,
           // En classe : le compte du serveur (elevesEnClasse), jamais les
           // eleves actifs, qui comptent aussi ceux qui attendent une classe.
           // Sans le compte (serveur pas encore a jour), la ligne se tait.
@@ -557,7 +577,10 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
         ColonneDonnees<LigneFamille>(
           titre: t.ge.familles.col.etat,
           role: RoleColonne.aPart,
-          flex: 3,
+          flex: 8,
+          // « Active avec un signal » sur une ligne.
+          largeurMin: 174,
+          partTablette: 5,
           texte: (LigneFamille f) => <String>[
             libelleEtatFamille(f.etat),
             ...f.signaux.map(libelleSignal),
@@ -584,7 +607,9 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
         ),
         ColonneDonnees<LigneFamille>(
           titre: t.ge.familles.col.responsable,
-          flex: 2,
+          flex: 3,
+          // « Aucun responsable » sur une ligne.
+          largeurMin: 124,
           ligneDense: false,
           texte: (LigneFamille f) =>
               f.responsable ?? t.ge.familles.sansResponsable,

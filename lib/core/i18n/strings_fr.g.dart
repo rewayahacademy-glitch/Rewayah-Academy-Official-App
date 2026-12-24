@@ -5117,6 +5117,11 @@ class Traductions$choixCours$fr {
 
 	// Translations
 
+	/// fr: 'Choisissez l'un des deux pour continuer.'
+	String get aChoisir => 'Choisissez l\'un des deux pour continuer.';
+
+	late final Traductions$choixCours$direction$fr direction = Traductions$choixCours$direction$fr.internal(_root);
+
 	/// fr: 'Les cours {dePrenom}'
 	String titre({required Object dePrenom}) => 'Les cours ${dePrenom}';
 
@@ -5261,7 +5266,6 @@ class Traductions$onboarding$fr {
 	late final Traductions$onboarding$lecture$fr lecture = Traductions$onboarding$lecture$fr.internal(_root);
 	late final Traductions$onboarding$memorise$fr memorise = Traductions$onboarding$memorise$fr.internal(_root);
 	late final Traductions$onboarding$detail$fr detail = Traductions$onboarding$detail$fr.internal(_root);
-	late final Traductions$onboarding$sourates$fr sourates = Traductions$onboarding$sourates$fr.internal(_root);
 	late final Traductions$onboarding$objectif$fr objectif = Traductions$onboarding$objectif$fr.internal(_root);
 	late final Traductions$onboarding$depart$fr depart = Traductions$onboarding$depart$fr.internal(_root);
 	late final Traductions$onboarding$langue$fr langue = Traductions$onboarding$langue$fr.internal(_root);
@@ -21227,6 +21231,8 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Un enseignant est trouvé : votre cours individuel est prêt.'
 	String get coursIndividuelPret => 'Un enseignant est trouvé : votre cours individuel est prêt.';
 
+	late final Traductions$notifications$evenements$individuel$fr individuel = Traductions$notifications$evenements$individuel$fr.internal(_root);
+
 	/// fr: 'La classe est prête.'
 	String get classeValidee => 'La classe est prête.';
 
@@ -25546,6 +25552,122 @@ class Traductions$tc$coran$fr {
 	late final Traductions$tc$coran$fidelite$fr fidelite = Traductions$tc$coran$fidelite$fr.internal(_root);
 	late final Traductions$tc$coran$zoom$fr zoom = Traductions$tc$coran$zoom$fr.internal(_root);
 	late final Traductions$tc$coran$navigation$fr navigation = Traductions$tc$coran$navigation$fr.internal(_root);
+	List<String> get nomsSourates => [
+		'Al-Fatiha',
+		'Al-Baqara',
+		'Âl \'Imrân',
+		'An-Nisâ\'',
+		'Al-Mâ\'ida',
+		'Al-An\'âm',
+		'Al-A\'râf',
+		'Al-Anfâl',
+		'At-Tawba',
+		'Yûnus',
+		'Hûd',
+		'Yûsuf',
+		'Ar-Ra\'d',
+		'Ibrâhîm',
+		'Al-Hijr',
+		'An-Nahl',
+		'Al-Isrâ\'',
+		'Al-Kahf',
+		'Maryam',
+		'Tâ-Hâ',
+		'Al-Anbiyâ\'',
+		'Al-Hajj',
+		'Al-Mu\'minûn',
+		'An-Nûr',
+		'Al-Furqân',
+		'Ash-Shu\'arâ\'',
+		'An-Naml',
+		'Al-Qasas',
+		'Al-\'Ankabût',
+		'Ar-Rûm',
+		'Luqmân',
+		'As-Sajda',
+		'Al-Ahzâb',
+		'Saba\'',
+		'Fâtir',
+		'Yâ-Sîn',
+		'As-Sâffât',
+		'Sâd',
+		'Az-Zumar',
+		'Ghâfir',
+		'Fussilat',
+		'Ash-Shûrâ',
+		'Az-Zukhruf',
+		'Ad-Dukhân',
+		'Al-Jâthiya',
+		'Al-Ahqâf',
+		'Muhammad',
+		'Al-Fath',
+		'Al-Hujurât',
+		'Qâf',
+		'Adh-Dhâriyât',
+		'At-Tûr',
+		'An-Najm',
+		'Al-Qamar',
+		'Ar-Rahmân',
+		'Al-Wâqi\'a',
+		'Al-Hadîd',
+		'Al-Mujâdila',
+		'Al-Hashr',
+		'Al-Mumtahana',
+		'As-Saff',
+		'Al-Jumu\'a',
+		'Al-Munâfiqûn',
+		'At-Taghâbun',
+		'At-Talâq',
+		'At-Tahrîm',
+		'Al-Mulk',
+		'Al-Qalam',
+		'Al-Hâqqa',
+		'Al-Ma\'ârij',
+		'Nûh',
+		'Al-Jinn',
+		'Al-Muzzammil',
+		'Al-Muddaththir',
+		'Al-Qiyâma',
+		'Al-Insân',
+		'Al-Mursalât',
+		'An-Naba\'',
+		'An-Nâzi\'ât',
+		'\'Abasa',
+		'At-Takwîr',
+		'Al-Infitâr',
+		'Al-Mutaffifîn',
+		'Al-Inshiqâq',
+		'Al-Burûj',
+		'At-Târiq',
+		'Al-A\'lâ',
+		'Al-Ghâshiya',
+		'Al-Fajr',
+		'Al-Balad',
+		'Ash-Shams',
+		'Al-Layl',
+		'Ad-Duhâ',
+		'Ash-Sharh',
+		'At-Tîn',
+		'Al-\'Alaq',
+		'Al-Qadr',
+		'Al-Bayyina',
+		'Az-Zalzalah',
+		'Al-\'Âdiyât',
+		'Al-Qâri\'a',
+		'At-Takâthur',
+		'Al-\'Asr',
+		'Al-Humaza',
+		'Al-Fîl',
+		'Quraysh',
+		'Al-Mâ\'ûn',
+		'Al-Kawthar',
+		'Al-Kâfirûn',
+		'An-Nasr',
+		'Al-Masad',
+		'Al-Ikhlâs',
+		'Al-Falaq',
+		'An-Nâs',
+	];
 	late final Traductions$tc$coran$sommaire$fr sommaire = Traductions$tc$coran$sommaire$fr.internal(_root);
 	late final Traductions$tc$coran$marquePages$fr marquePages = Traductions$tc$coran$marquePages$fr.internal(_root);
 	late final Traductions$tc$coran$menuVerset$fr menuVerset = Traductions$tc$coran$menuVerset$fr.internal(_root);
@@ -32630,6 +32752,24 @@ class Traductions$pause$refus$fr {
 	String get inconnu => 'La demande n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
 }
 
+// Path: choixCours.direction
+class Traductions$choixCours$direction$fr {
+	Traductions$choixCours$direction$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'A choisi : en classe'
+	String get classe => 'A choisi : en classe';
+
+	/// fr: 'A choisi : un cours individuel'
+	String get individuel => 'A choisi : un cours individuel';
+
+	/// fr: 'N'a pas encore choisi : classe ou cours individuel'
+	String get aucun => 'N\'a pas encore choisi : classe ou cours individuel';
+}
+
 // Path: choixCours.suivi
 class Traductions$choixCours$suivi$fr {
 	Traductions$choixCours$suivi$fr.internal(this._root);
@@ -33125,66 +33265,6 @@ class Traductions$onboarding$detail$fr {
 
 	/// fr: 'Juz {n}'
 	String juz({required Object n}) => 'Juz ${n}';
-}
-
-// Path: onboarding.sourates
-class Traductions$onboarding$sourates$fr {
-	Traductions$onboarding$sourates$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Al-Fatiha'
-	String get fatiha => 'Al-Fatiha';
-
-	/// fr: 'An-Nâs'
-	String get nas => 'An-Nâs';
-
-	/// fr: 'Al-Falaq'
-	String get falaq => 'Al-Falaq';
-
-	/// fr: 'Al-Ikhlâs'
-	String get ikhlas => 'Al-Ikhlâs';
-
-	/// fr: 'Al-Masad'
-	String get masad => 'Al-Masad';
-
-	/// fr: 'An-Nasr'
-	String get nasr => 'An-Nasr';
-
-	/// fr: 'Al-Kâfirûn'
-	String get kafirun => 'Al-Kâfirûn';
-
-	/// fr: 'Al-Kawthar'
-	String get kawthar => 'Al-Kawthar';
-
-	/// fr: 'Al-Mâ'ûn'
-	String get maun => 'Al-Mâ\'ûn';
-
-	/// fr: 'Quraysh'
-	String get quraysh => 'Quraysh';
-
-	/// fr: 'Al-Fîl'
-	String get fil => 'Al-Fîl';
-
-	/// fr: 'Al-Humaza'
-	String get humaza => 'Al-Humaza';
-
-	/// fr: 'Al-'Asr'
-	String get asr => 'Al-\'Asr';
-
-	/// fr: 'At-Takâthur'
-	String get takathur => 'At-Takâthur';
-
-	/// fr: 'Al-Qâri'a'
-	String get qaria => 'Al-Qâri\'a';
-
-	/// fr: 'Al-'Âdiyât'
-	String get adiyat => 'Al-\'Âdiyât';
-
-	/// fr: 'Az-Zalzalah'
-	String get zalzala => 'Az-Zalzalah';
 }
 
 // Path: onboarding.objectif
@@ -52266,6 +52346,63 @@ class Traductions$compte$tuteur$pageLegal$fr {
 
 	/// fr: 'Conditions et confidentialité'
 	String get textes => 'Conditions et confidentialité';
+}
+
+// Path: notifications.evenements.individuel
+class Traductions$notifications$evenements$individuel$fr {
+	Traductions$notifications$evenements$individuel$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un cours individuel vous est confié.'
+	String get confie => 'Un cours individuel vous est confié.';
+
+	/// fr: '{prenom} · {creneau}'
+	String confieAvec({required Object prenom, required Object creneau}) => '${prenom} · ${creneau}';
+
+	/// fr: 'Un enseignant est affecté à votre cours individuel.'
+	String get affecteSoi => 'Un enseignant est affecté à votre cours individuel.';
+
+	/// fr: 'Un enseignant est affecté au cours individuel d'un élève de votre foyer.'
+	String get affecteFoyer => 'Un enseignant est affecté au cours individuel d\'un élève de votre foyer.';
+
+	/// fr: 'L'enseignant du cours individuel a changé.'
+	String get enseignantChange => 'L\'enseignant du cours individuel a changé.';
+
+	/// fr: 'L'enseignant d'un de vos cours individuels a changé.'
+	String get enseignantChangeEnseignant => 'L\'enseignant d\'un de vos cours individuels a changé.';
+
+	/// fr: 'Vous êtes inscrit à un cours individuel.'
+	String get inscritSoi => 'Vous êtes inscrit à un cours individuel.';
+
+	/// fr: 'Un élève de votre foyer est inscrit à un cours individuel.'
+	String get inscritFoyer => 'Un élève de votre foyer est inscrit à un cours individuel.';
+
+	/// fr: 'Un élève est inscrit à un de vos cours individuels.'
+	String get inscritEnseignant => 'Un élève est inscrit à un de vos cours individuels.';
+
+	/// fr: 'Vous ne suivez plus ce cours individuel.'
+	String get retireSoi => 'Vous ne suivez plus ce cours individuel.';
+
+	/// fr: 'Un élève de votre foyer ne suit plus son cours individuel.'
+	String get retireFoyer => 'Un élève de votre foyer ne suit plus son cours individuel.';
+
+	/// fr: 'Un élève ne suit plus un de vos cours individuels.'
+	String get retireEnseignant => 'Un élève ne suit plus un de vos cours individuels.';
+
+	/// fr: 'L'horaire du cours individuel a changé.'
+	String get creneauChange => 'L\'horaire du cours individuel a changé.';
+
+	/// fr: 'Votre cours individuel est arrêté.'
+	String get arreteSoi => 'Votre cours individuel est arrêté.';
+
+	/// fr: 'Le cours individuel d'un élève de votre foyer est arrêté.'
+	String get arreteFoyer => 'Le cours individuel d\'un élève de votre foyer est arrêté.';
+
+	/// fr: 'Un de vos cours individuels est arrêté.'
+	String get arreteEnseignant => 'Un de vos cours individuels est arrêté.';
 }
 
 // Path: tuteur.accueil.autreAppareilFeuille

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/port_enseignants_classe.dart' show GenreClasse;
+import '../../core/coran/service_coran.dart' show Sourate, souratesProvider;
 import '../../core/enseignant/eleves_a_savoir.dart';
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/service_enseignant.dart';
@@ -323,11 +324,7 @@ class _SesElevesState extends ConsumerState<SesEleves> {
       );
     }
     if (page == null) return null;
-    final String? sourate =
-        (LocaleSettings.currentLocale == AppLocale.ar
-                ? memePage?.sourateArabe
-                : memePage?.sourate)
-            ?.trim();
+    final String? sourate = _sourate(memePage)?.trim();
     final DateTime? le = memePage?.vueLe;
     return _Panneau(
       cle: t.enseignant.journee.sesEleves.onReprend,
@@ -339,6 +336,23 @@ class _SesElevesState extends ConsumerState<SesEleves> {
             ),
       fin: le == null ? null : _vu(le),
     );
+  }
+
+  /// Le nom de la sourate, ecrit comme partout : le serveur rend celui du
+  /// corpus. Tant que la liste des sourates n'est pas lue, le sien.
+  String? _sourate(RepriseClasse? reprise) {
+    final String? corpus = reprise?.sourate;
+    if (corpus == null) return null;
+    final Iterable<Sourate> connue =
+        ref
+            .watch(souratesProvider)
+            .value
+            ?.where((Sourate s) => s.nomTranslittere == corpus) ??
+        const <Sourate>[];
+    if (connue.firstOrNull case final Sourate s) return s.nom;
+    return LocaleSettings.currentLocale == AppLocale.ar
+        ? reprise!.sourateArabe
+        : corpus;
   }
 
   String _vu(DateTime le) {

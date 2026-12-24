@@ -135,7 +135,12 @@ class _Prix extends StatelessWidget {
 /// Ce que donne une classe : le choix deja fait.
 class CarteEnClasse extends ConsumerWidget {
   /// Cree la carte.
-  const CarteEnClasse({required this.sujet, super.key, this.retenue = true});
+  const CarteEnClasse({
+    required this.sujet,
+    super.key,
+    this.retenue = true,
+    this.onChoisir,
+  });
 
   /// La carte (tests).
   static const Key cleCarte = ValueKey<String>('choix-en-classe');
@@ -145,6 +150,9 @@ class CarteEnClasse extends ConsumerWidget {
 
   /// Vrai quand la classe est le choix en cours.
   final bool retenue;
+
+  /// Retenir la classe d'un appui ; nul : la carte se lit seulement.
+  final VoidCallback? onChoisir;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -156,6 +164,7 @@ class CarteEnClasse extends ConsumerWidget {
     return AppCard(
       key: cleCarte,
       selectionnee: retenue,
+      onPress: onChoisir,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -202,18 +211,30 @@ class CarteSurDemande extends ConsumerWidget {
   /// Cree la carte.
   const CarteSurDemande({
     required this.sujet,
-    required this.onDemander,
+    this.onDemander,
     super.key,
+    this.retenue = false,
+    this.onChoisir,
   });
 
   /// Le lien (tests).
   static const Key cleLien = ValueKey<String>('choix-demander-individuel');
 
+  /// La carte a choisir (tests).
+  static const Key cleCarte = ValueKey<String>('choix-individuel');
+
   /// L'eleve.
   final SujetCours sujet;
 
-  /// Ouvrir la page du cours individuel.
-  final VoidCallback onDemander;
+  /// Ouvrir la page du cours individuel ; nul : le lien ne se montre pas.
+  final VoidCallback? onDemander;
+
+  /// Vrai quand le cours individuel est le choix en cours.
+  final bool retenue;
+
+  /// Retenir le cours individuel d'un appui sur la carte, a cote de la classe ;
+  /// nul : la carte se lit seulement.
+  final VoidCallback? onChoisir;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -227,6 +248,9 @@ class CarteSurDemande extends ConsumerWidget {
     final TextStyle discret = AppPalette.of(context).inkMuted
         .applyTo(textes.bodyMedium ?? const TextStyle());
     return AppCard(
+      key: cleCarte,
+      selectionnee: retenue,
+      onPress: onChoisir,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -245,8 +269,10 @@ class CarteSurDemande extends ConsumerWidget {
             accorde: sujet.accorde,
             format: FormatCours.individuel,
           ),
-          Ecart.vSm,
-          LienFleche(key: cleLien, libelle: c.demander, onPress: onDemander),
+          if (onDemander case final VoidCallback demander) ...<Widget>[
+            Ecart.vSm,
+            LienFleche(key: cleLien, libelle: c.demander, onPress: demander),
+          ],
         ],
       ),
     );

@@ -1748,9 +1748,7 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
     SourateBases s,
     Future<void> Function(int, String?) onRetirer,
   ) async {
-    final String nom = s.nomPour(
-      arabe: LocaleSettings.currentLocale == AppLocale.ar,
-    );
+    final String nom = s.nom;
     final bool fait = await confirmerRetraitSourate(
       context,
       nom: nom,
@@ -1761,13 +1759,7 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
       _vues = <SourateBases>[
         for (final SourateBases v in _vues)
           if (v.numero == s.numero)
-            SourateBases(
-              ordre: v.ordre,
-              numero: v.numero,
-              nom: v.nom,
-              nomArabe: v.nomArabe,
-              validee: false,
-            )
+            SourateBases(ordre: v.ordre, numero: v.numero, validee: false)
           else
             v,
       ];
@@ -1791,7 +1783,6 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
         for (final SourateBases s in _vues)
           if (s.validee && _retirables.containsKey(s.numero)) s,
     ];
-    final bool arabe = LocaleSettings.currentLocale == AppLocale.ar;
     return <Widget>[
       Ecart.vLg,
       Text(t.cahierSourates.titre, style: textes.titleSmall),
@@ -1824,13 +1815,11 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
           Row(
             key: ValueKey<String>('cahier-retirable-${s.numero}'),
             children: <Widget>[
-              Expanded(child: Text(s.nomPour(arabe: arabe))),
+              Expanded(child: Text(s.nom)),
               ActionPrincipale(
                 key: ValueKey<String>('cahier-retirer-${s.numero}'),
                 libelle: t.cahierSourates.retirer,
-                libelleSemantique: t.cahierSourates.retirerLibelle(
-                  nom: s.nomPour(arabe: arabe),
-                ),
+                libelleSemantique: t.cahierSourates.retirerLibelle(nom: s.nom),
                 niveau: NiveauAction.destructive,
                 compacte: true,
                 pleineLargeur: false,
@@ -1863,7 +1852,7 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
               for (final SourateBases s in aValider.skip(i).take(2))
                 OptionChoix(
                   valeur: '${s.numero}',
-                  libelle: s.nomPour(arabe: arabe),
+                  libelle: s.nom,
                   cle: ValueKey<String>('cahier-sourate-${s.numero}'),
                 ),
             ],
