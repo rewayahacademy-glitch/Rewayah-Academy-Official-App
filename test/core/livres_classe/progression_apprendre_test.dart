@@ -118,8 +118,9 @@ Map<String, int> _demandes(String mot, {required bool jours}) {
     voir('un mot de plusieurs syllabes');
   }
   final String nues = l.map((_Lettre x) => x.lettre).join();
-  if (nues.contains(RegExp('^[وف]?[بت]?[اٱ]?لله(م)?\$')))
+  if (nues.contains(RegExp('^[وف]?[بت]?[اٱ]?لله(م)?\$'))) {
     voir('le nom d Allah');
+  }
   // « Ana », moi : son dernier alif ne se dit pas.
   if (mot.contains(RegExp('^([وف]\u064E)?أَنَا\u06E0?\$'))) {
     voir('une lettre ecrite qui ne se dit pas');
