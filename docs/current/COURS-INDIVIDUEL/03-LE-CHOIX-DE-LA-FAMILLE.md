@@ -111,9 +111,17 @@ nombre manquant : aucun nombre. Les prix et les droits ne changent pas ; l'appli
   séance à venir), « votre cours individuel est prêt ».
 - Tous les avis d'un cours individuel le disent : enseignant, horaire, élève inscrit ou parti, arrêt. Les classes gardent leurs mots.
 - Une demande individuelle fermée garde ses mots dans le suivi de la famille.
+- La demande part aussi avec le prix accordé que la famille a lu : s'il a changé, elle relit et confirme.
+- La liste des enseignants compare une séance ponctuelle à la minute : une séance finie à la demie ne rend plus l'enseignant « déjà en cours ».
 
 La règle : un avis se vérifie après la validation de l'opération, quand il part vraiment (`scenarios_avis_cours_individuel.sql`). Le premier lot ne
 regardait pas jusque-là, et disait à tort que l'enseignant ne recevait rien.
 
-Migration en deux morceaux qui se vérifient, après toutes les précédentes : `20261226371000_avis_cours_individuel_01.sql` (md5 `ce09826f38d5ceacb481b1efbcccac25`), puis `20261226371005_avis_cours_individuel_02.sql` (md5 `2bfa60ddef7c7ad84dbcefecf9050696`). 0 DELETE, 0 DROP, 0 TRUNCATE ;
-cinq fonctions réécrites, chacune comparée à celle attendue. Remettre en ligne ensuite les fonctions `push` et `courriel`.
+Migration en trois morceaux qui se vérifient, après toutes les précédentes. 0 DELETE, 0 DROP, 0 TRUNCATE ; sept fonctions réécrites, chacune
+comparée à celle attendue. Les fonctions `push` et `courriel` se remettent en ligne seules à la fusion.
+
+| Fichier | md5 du fichier |
+| :-- | :-- |
+| `20261226371000_avis_cours_individuel_01.sql` | `0a667ea0e5d5094b4a8bb15aa8c68edd` |
+| `20261226371005_avis_cours_individuel_02.sql` | `459d4a8a688e5b705822b741439adbd9` |
+| `20261226371010_avis_cours_individuel_03.sql` | `91e77b91931192644b5d9ab22179d486` |

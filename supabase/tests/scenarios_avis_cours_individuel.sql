@@ -2,7 +2,8 @@
 --   1 cree depuis la demande d'une famille : l'enseignant recoit un seul avis, avec l'eleve, les jours et l'heure chez lui,
 --     sans courriel ; tous les avis portent « individuel » ; la famille n'en recoit qu'un, « tout est pret » ;
 --   2 une classe : ses avis ne changent pas, et ne portent jamais le mot ;
---   3 une demande individuelle fermee reste connue de la famille comme individuelle.
+--   3 une demande individuelle fermee reste connue de la famille comme individuelle ;
+--   4 le prix accorde que la famille a lu, et une seance ponctuelle comparee a la minute.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 
@@ -98,8 +99,46 @@ DO $cas$ DECLARE f uuid; e uuid; g uuid; d public.demandes_horaires_famille; r j
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('3', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
+DO $cas$ DECLARE f uuid; e uuid; g uuid; ens uuid; d public.demandes_horaires_famille; r jsonb; v_s timestamptz; v_lu jsonb := pg_temp.lu(); BEGIN
+  PERFORM pg_temp.admin();
+  f := pg_temp.mk_foyer(); e := pg_temp.fillette(f); g := pg_temp.mk_tuteur(f);
+  UPDATE public.households SET primary_guardian_id = g WHERE id = f;
+  PERFORM set_config('session_replication_role', 'replica', true);
+  INSERT INTO public.bourses_eleves (profile_id, nature, montant_mineur, devise, mois_debut, mois_fin, motif, accordee_par)
+  VALUES (e, 'prix_special', 500, 'USD', private.fac_mois_courant(), private.fac_mois_courant(), 'essai', g);
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM pg_temp.etre_tuteur(g, f);
+  -- Le prix accorde lu n'est pas celui d'aujourd'hui, dans les deux sens ; ou le prix public n'est pas dit.
+  r := pg_temp.demander(e, pg_temp.voeu3(), gen_random_uuid(), v_lu || '{"prix_accorde_mineur": 700}');
+  PERFORM pg_temp.verifier(r ->> 'code' = 'offre_changee', 'accord change : ' || r::text);
+  r := pg_temp.demander(e, pg_temp.voeu3(), gen_random_uuid(), v_lu || '{"prix_accorde_mineur": null}');
+  PERFORM pg_temp.verifier(r ->> 'code' = 'offre_changee', 'accord apparu : ' || r::text);
+  r := pg_temp.demander(e, pg_temp.voeu3(), gen_random_uuid(), v_lu - 'prix_mineur');
+  PERFORM pg_temp.verifier(r ->> 'code' = 'offre_changee' AND NOT EXISTS (SELECT 1 FROM public.demandes_horaires_famille WHERE eleve_id = e), 'prix pas dit : ' || r::text);
+  r := pg_temp.demander(e, '{"creneaux":[{"jour":1,"heure":18,"minute":30},{"jour":3,"heure":18,"minute":30},{"jour":5,"heure":18,"minute":30}]}',
+         gen_random_uuid(), v_lu || '{"prix_accorde_mineur": 500}');
+  PERFORM pg_temp.verifier(r ->> 'code' = 'demande_envoyee', 'le bon accord : ' || r::text);
+  -- Une seance ponctuelle de 18:00 a 18:30 : l'enseignante est libre a 18:30 ; jusqu'a 18:45, elle ne l'est plus.
+  PERFORM pg_temp.admin();
+  ens := pg_temp.ens_dispo('female');
+  d := pg_temp.dem(e);
+  v_s := private.hmc_instant(1, 18, 0, 'Europe/Paris', 1, now());
+  PERFORM set_config('session_replication_role', 'replica', true);
+  INSERT INTO public.sessions (teacher_id, started_at, ended_at, status) VALUES (ens, v_s, v_s + interval '30 minutes', 'planned');
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM pg_temp.verifier((SELECT x ->> 'etat' FROM jsonb_array_elements(public.enseignants_cours_individuel(d.id)) x WHERE x ->> 'id' = ens::text)
+    IN ('libre', 'hors_disponibilites'), 'seance finie a la demie : pas prise');
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE public.sessions SET ended_at = v_s + interval '45 minutes' WHERE teacher_id = ens;
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM pg_temp.verifier((SELECT x ->> 'etat' FROM jsonb_array_elements(public.enseignants_cours_individuel(d.id)) x WHERE x ->> 'id' = ens::text)
+    = 'pris', 'seance qui deborde : prise');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('4', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
 DO $$ DECLARE v text; BEGIN
   SELECT string_agg(cas || ' : ' || coalesce(detail, ''), E'\n') INTO v FROM pg_temp.resultats WHERE NOT ok;
   IF v IS NOT NULL THEN RAISE EXCEPTION 'AVIS COURS INDIVIDUEL ROUGE : %', v; END IF;
-  IF (SELECT count(*) FROM pg_temp.resultats) <> 3 THEN RAISE EXCEPTION 'AVIS COURS INDIVIDUEL ROUGE : un cas manque'; END IF;
+  IF (SELECT count(*) FROM pg_temp.resultats) <> 4 THEN RAISE EXCEPTION 'AVIS COURS INDIVIDUEL ROUGE : un cas manque'; END IF;
 END $$;

@@ -667,6 +667,8 @@ void main() {
       await _toucher(tester, find.text(t.vitrine.envoyer));
       expect(f.lues.single.prixMineur, 7900);
       expect(f.lues.single.dureeMinutes, 45);
+      // Aucun prix accorde : lu, et dit au serveur.
+      expect(f.lues.single.accorde, (mineur: null));
       expect(
         find.text(
           t.choixCours.prixChange(

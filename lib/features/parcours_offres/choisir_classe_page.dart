@@ -401,6 +401,10 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           prixMineur: VersionMagasin.active
               ? null
               : offre.prix.pour(adulte: _adulte).mineur,
+          accorde:
+              VersionMagasin.active || !ref.read(formatsFoyerProvider).hasValue
+              ? null
+              : (mineur: _accorde?.individuel.mineur),
         ),
       ),
       prenom,

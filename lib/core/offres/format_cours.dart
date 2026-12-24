@@ -138,7 +138,15 @@ Map<String, FormatEleve> formatsDepuisJson(Object? reponse) =>
 /// L'offre que la famille a sous les yeux quand elle envoie : le serveur refuse
 /// si elle n'est plus celle d'aujourd'hui. `prixMineur` est le prix public ;
 /// `null` quand l'ecran n'en montre aucun (version des magasins).
-typedef OffreLue = ({int dureeMinutes, int seancesSemaine, int? prixMineur});
+typedef OffreLue = ({
+  int dureeMinutes,
+  int seancesSemaine,
+  int? prixMineur,
+
+  /// Le prix accorde a l'eleve (`mineur` nul : aucun) ; `null` quand l'ecran ne
+  /// l'a pas lu ou n'en montre pas : le serveur ne compare alors rien.
+  ({int? mineur})? accorde,
+});
 
 /// Le choix de la famille : le lire, le changer, demander un cours individuel.
 abstract interface class PortFormatCours {

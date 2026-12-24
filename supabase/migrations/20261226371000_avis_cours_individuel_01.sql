@@ -3,6 +3,8 @@ DO $m$ DECLARE t text := $charge$-- Les avis d'un cours individuel disent « cou
 --   * l'enseignant : un seul avis au lieu de deux, avec l'eleve, les jours et l'heure chez lui, sans courriel ;
 --   * la famille et l'eleve : le mot juste, et un seul avis quand le cours est cree, au lieu de trois ;
 --   * une demande individuelle fermee garde ses mots dans le suivi de la famille ;
+--   * la liste des enseignants compare une seance ponctuelle a la minute, comme la creation du cours ;
+--   * une demande part avec le prix accorde que la famille a lu : change depuis, elle relit et confirme ;
 --   * une classe : rien ne change.
 -- S'installe apres 20261226370800. Aucune table, aucune ligne, aucun droit ne change.
 
@@ -19,7 +21,9 @@ BEGIN
     ('private.suivi_attente_notifier_enseignant()', 'a4503cd51bd5f9a149e9d21665bf2dd6'),
     ('public.courriel_depuis_notification()', '50fcc127e5d1a1962228cca7ab0dbf13'),
     ('public.creer_cours_individuel_depuis_demande(uuid,uuid,bigint,text,text,uuid)', '538f9736ee5d82ac08deda593d8ef028'),
-    ('public.formats_cours_foyer()', '64e7f0c82050de6cb48ea663da7b5112')
+    ('public.formats_cours_foyer()', '64e7f0c82050de6cb48ea663da7b5112'),
+    ('public.enseignants_cours_individuel(uuid)', 'e0b797ede58259f0ff73820fc2d2ee83'),
+    ('public.demander_cours_individuel(uuid,text,uuid,jsonb,jsonb)', '10c881f2934e78660ed884c9dbc2b51a')
   ) AS t(f, attendu) LOOP
     SELECT pg_catalog.md5(p.prosrc) INTO v_md5 FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure(v_x.f);
     IF v_md5 IS DISTINCT FROM v_x.attendu THEN
@@ -285,60 +289,4 @@ BEGIN
   RETURN NULL;
 END;
 $function$;
-
-CREATE OR REPLACE FUNCTION public.courriel_depuis_notification()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-BEGIN
-  -- Pilote, 24/12/2026 : un nouveau cours individuel se dit a l'enseignant dans l'application et sur son telephone.
-  IF NEW.evenement = 'enseignant_affecte' AND NEW.params ->> 'portee' = 'classe'
-     AND NEW.params ->> 'format' = 'individuel' THEN
-    RETURN NULL;
-  END IF;
-  -- COURRIELS-COMPLETS (11/12/2026) : jamais par courriel, quelle que soit la ligne de l'interrupteur.
-  IF NEW.evenement IN ('signalement_eleve_recu', 'signalement_depose', 'contact_masque', 'fuite_signalee',
-                       'message_academie_eleve', 'annonce_direction') THEN
-    RETURN NULL;
-  END IF;
-  -- DECISION-NOTIFICATIONS-COURRIEL (01/11/2026) : application seulement.
-  -- H15 (18/12/2026) : sauf le repli d'une personne dont le push ne marche pas ; la porte des courriels decide.
-  -- H17 (18/12/2026) : ou le repli d'une seule portee (« modele:portee » dans le reglage), le remplacant retenu.
-  IF NOT private.notification_avec_courriel(NEW.evenement, NEW.params ->> 'portee')
-     AND NOT private.courriel_repli_sans_push(NEW.evenement, NEW.destinataire)
-     AND NOT (nullif(NEW.params ->> 'portee', '') IS NOT NULL
-              AND private.courriel_repli_sans_push(NEW.evenement || ':' || (NEW.params ->> 'portee'),
-                                                   NEW.destinataire)) THEN
-    RETURN NULL;
-  END IF;
-  PERFORM public.courriel_enfiler(
-    CASE
-      WHEN NEW.evenement IN ('paiement_relance', 'acces_suspendu_paiement', 'acces_retabli_paiement',
-                             'paiement_recu', 'remboursement_effectue', 'litige_ouvert', 'litige_clos',
-                             'paiement_echoue', 'remboursement_demande', 'remboursement_echec')
-        THEN 'facturation'
-      WHEN NEW.evenement IN ('demande_recue', 'classe_validee', 'demande_close', 'demande_presentation',
-                             'demande_horaire_recue', 'demande_prise_en_charge', 'creneau_contre_propose',
-                             'creneau_personnalise_demande', 'places_disponibles', 'creneaux_nouvelles_demandes',
-                             'creneaux_classe_peut_ouvrir', 'creneaux_demande_attend', 'creneaux_resume_matin',
-                             'creneaux_reponse_famille', 'creneaux_demande_annulee')
-        THEN 'inscription'
-      WHEN NEW.evenement IN ('message_candidat_recu', 'candidature_enseignant_a_examiner', 'entretien_annule',
-                             'bienvenue_equipe', 'piece_identite_deposee')
-        THEN 'recrutement'
-      WHEN NEW.evenement IN ('compte_corrige', 'enfant_ajoute', 'eleve_depart_enregistre', 'capacites_changees',
-                             'dossier_attribue', 'suppression_compte_demandee', 'versement_coordonnees_a_valider',
-                             'versement_coordonnees_validees')
-        THEN 'compte'
-      ELSE 'classes' END,
-    NEW.evenement,
-    public.courriel_adresse_profil(NEW.destinataire),
-    NEW.destinataire,
-    NEW.params || pg_catalog.jsonb_build_object('destination', NEW.destination),
-    'notification:' || NEW.id::text);
-  RETURN NULL;
-END;
-$function$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '58c8bd5872d4b3f07fd01eec14c1f451' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF; EXECUTE t; END $m$;
+$charge$; BEGIN IF pg_catalog.md5(t) <> 'b088d75e0b9dae6b64f969fd59cc8ae3' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF; EXECUTE t; END $m$;
