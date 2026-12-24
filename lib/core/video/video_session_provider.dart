@@ -412,6 +412,7 @@ class ParticipantSalle {
     required this.parle,
     required this.qualite,
     this.clePhotoEnseignant,
+    this.prenom,
   });
 
   /// L'identifiant de profil. C'est le backend qui l'a inscrit dans le jeton.
@@ -422,24 +423,35 @@ class ParticipantSalle {
   /// puis celui de l'annuaire de la seance (`AnnuaireSeance`).
   final String nom;
 
+  /// Le prenom seul, sans titre (« Amina » pour « Sayyida Amina ») : la source
+  /// de l'initiale. `null` : [nom] n'est pas compose.
+  final String? prenom;
+
+  /// Le prenom dont l'initiale se lit.
+  String get prenomSeul => prenom ?? nom;
+
   /// La cle de la photo publique de l'enseignant (seau `photos_enseignants`),
   /// quand l'annuaire la connait ; `null` : le cercle sans image (les eleves,
   /// dont aucune cle n'est lisible en salle).
   final String? clePhotoEnseignant;
 
   /// Le meme participant, nomme par l'annuaire de la seance.
-  ParticipantSalle nomme({required String nom, String? clePhotoEnseignant}) =>
-      ParticipantSalle(
-        identite: identite,
-        nom: nom,
-        role: role,
-        estLocal: estLocal,
-        micro: micro,
-        camera: camera,
-        parle: parle,
-        qualite: qualite,
-        clePhotoEnseignant: clePhotoEnseignant,
-      );
+  ParticipantSalle nomme({
+    required String nom,
+    String? prenom,
+    String? clePhotoEnseignant,
+  }) => ParticipantSalle(
+    identite: identite,
+    nom: nom,
+    prenom: prenom,
+    role: role,
+    estLocal: estLocal,
+    micro: micro,
+    camera: camera,
+    parle: parle,
+    qualite: qualite,
+    clePhotoEnseignant: clePhotoEnseignant,
+  );
 
   /// Le role porte dans la seance.
   final String role;

@@ -604,7 +604,7 @@ class _CadreParticipantEtat extends ConsumerState<_CadreParticipant> {
         : null;
     return CadreVisage(
       nom: widget.moi ? t.salle.vousMeme : p.nom,
-      prenom: p.nom,
+      prenom: p.prenomSeul,
       image: image,
       // La photo de chaque personne se lit par son id a la source unique ; le
       // serveur dit si l'appelant peut la voir.

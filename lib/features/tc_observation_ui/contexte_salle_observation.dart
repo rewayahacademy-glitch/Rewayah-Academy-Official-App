@@ -16,6 +16,7 @@ class ContexteSalleObservation {
   const ContexteSalleObservation({
     required this.nomClasse,
     required this.enseignant,
+    required this.prenomEnseignant,
     required this.enseignantId,
   });
 
@@ -24,6 +25,9 @@ class ContexteSalleObservation {
 
   /// « Sayyida Amina », l'enseignant de la classe.
   final String enseignant;
+
+  /// Son prenom seul : l'initiale de son rond se calcule dessus.
+  final String prenomEnseignant;
 
   /// Son identifiant : un remplacant ne porte jamais son nom.
   final String enseignantId;
@@ -67,6 +71,7 @@ contexteSalleObservationProvider =
         return ContexteSalleObservation(
           nomClasse: classe.classe.libelle,
           enseignant: enseignantAvecTitre(classe.classe.enseignant),
+          prenomEnseignant: classe.classe.enseignant.nomAffichage,
           enseignantId: classe.classe.enseignant.enseignantId,
         );
       } on Object catch (erreur) {

@@ -16,6 +16,7 @@ import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart'
 import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
 import 'package:rewayah_academy/core/tc_outils/annotation_layer.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_etat_offline.dart';
+import 'package:rewayah_academy/core/widgets/avatar_tile.dart' show initialesDe;
 import 'package:rewayah_academy/features/salle_seance/depuis_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/resultat_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
@@ -144,7 +145,6 @@ enum SituationTb {
 
   /// Quitter ou terminer la seance.
   end01('END-01'),
-
 
   supportArrive('§12'),
 
@@ -805,7 +805,7 @@ abstract final class DonneesSeanceDemo {
       role: role,
       nomClasse: classe,
       nomEnseignant: nom,
-      initialesEnseignant: DepuisSalle.initiales(nom),
+      initialesEnseignant: initialesDe(nom),
       prenomEleve: enseignant ? null : prenomEleve,
       horloge:
           (etat == EtatDemoSalle.visite && enseignant) ||
