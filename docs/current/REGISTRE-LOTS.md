@@ -58,7 +58,9 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   courtes ») : À LIVRER, branche `claude/sourates-courtes`, PR #1098, avec l'accord du pilote (24/12/2026, 5 h 29 UTC).
   Quatorze leçons, sept révisions, deux règles (déplacées de « Lire dans le Coran ») ; « Aller à » s'ouvre à la leçon en
   cours ; un livre corrigé se rouvre au même verset ; dans Juz 'Amma en grands mots, « quand… » garde sa réponse, sauf dans
-  81:1 à 14 et 91:1 à 9, trop longs pour une page. Aucune migration. **Non prouvé** : aucun enseignant ne l'a relue, rien sur
+  81:1 à 14 et 91:1 à 9, trop longs pour une page. Aucun exercice ne lit une sourate à rebours, « Lire dans le Coran » compris
+  (pilote, 24/12/2026, 07 h 06). Les documents du programme portent les réponses du directeur du 23/12 (prière, ablutions) et la
+  révision des 28 lettres à la fin de l'étape 1. Aucune migration. **Non prouvé** : aucun enseignant ne l'a relue, rien sur
   un vrai téléphone. Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
 - **LIVRAISONS DU 22/12/2026 (dernière passe avant le lancement).** Livraison 1 : LIVRÉ (#1047), migration `20261222010000` installée. Livraison 2 (liens de promotion, appareils des enfants, messages, carte de membre, cours individuel) : LIVRÉ (#1049), six migrations installées, empreintes identiques aux fichiers. Livraison 3 (Mes documents, papiers de l'académie, lecture globale LG, WhatsApp officiel) : LIVRÉ (#1050), deux migrations installées (`20261222700000`, `20261222800000`), empreintes identiques aux fichiers. **Non prouvé** : aucun reçu (il faut un premier vrai paiement), le premier cours sur la salle corrigée. **Remis à plus tard, avec sa raison** : le candidat qui lit et supprime ses données (LG-11 : étude juridique) ; le Studio des invités (maquettes à valider par le directeur).
 - **LIVRAISON 4 DU 22/12/2026** (branche `claude/livraison-4-1222`) : ménage du code (165 déclarations mortes, environ

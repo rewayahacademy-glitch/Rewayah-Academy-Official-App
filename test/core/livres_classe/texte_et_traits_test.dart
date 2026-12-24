@@ -1,7 +1,8 @@
 // Ce qu'une page de livre de classe ne fait jamais au Coran : un trait qui
 // n'est pas entre deux lettres du meme mot, un trait dans le nom d'Allah, une
 // ligne qui finit sur une negation ou juste devant un « sauf », une page qui
-// finit ailleurs qu'a un arret, un verset qui n'est pas celui du Mushaf.
+// finit ailleurs qu'a un arret, un verset qui n'est pas celui du Mushaf, une
+// sourate lue a rebours.
 //
 // Les pages sont ecrites par un autre programme (`outils/supports-classe`,
 // branche `claude/supports-vivants`), qui a ses controles. Ceux-ci relisent les
@@ -593,6 +594,36 @@ void main() {
           expect(versets, greaterThan(attendus));
         },
       );
+
+      // « Aucun exercice ne fait lire une sourate a rebours » (pilote,
+      // 24/12/2026 ; Ibn Baz, reponse 13851). Une lecon peut tenir sur
+      // plusieurs pages : on la relit d'un bout a l'autre.
+      test('$partie, ${age.name} : dans une lecon, les versets d une meme '
+          'sourate gardent l ordre du Mushaf', () {
+        final List<Object?> pages =
+            ((_brut('$partie-${age.name}')['versions']!
+                        as Map<String, Object?>)['']!
+                    as Map<String, Object?>)['pages']!
+                as List<Object?>;
+        final Map<(int, int), int> plusBas = <(int, int), int>{};
+        int relus = 0;
+        for (final Object? page in pages) {
+          final Map<String, Object?> p = page! as Map<String, Object?>;
+          final int lecon = (p['l']! as List<Object?>).first! as int;
+          for (final Object? r
+              in p['v'] as List<Object?>? ?? const <Object?>[]) {
+            final List<int> refs = (r! as List<Object?>).cast<int>();
+            expect(
+              refs[1],
+              greaterThanOrEqualTo(plusBas[(lecon, refs[0])] ?? 0),
+              reason: 'lecon $lecon : ${refs[0]}:${refs[1]}',
+            );
+            plusBas[(lecon, refs[0])] = refs[2];
+            relus++;
+          }
+        }
+        expect(relus, greaterThan(60));
+      });
     }
 
     // En 17:24, la chadda du premier « rabbi » vient du mot d'avant (« wa qul »).
