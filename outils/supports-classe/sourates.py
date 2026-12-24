@@ -12,9 +12,9 @@ les endroits des regles 8 et 9 ». Les regles :
  2. Un fond derriere les lettres montre ou s'entendent la regle 8 (le noun sans voyelle et le tanwin) et la regle 9 (les allongements longs), chacune sa couleur, dite au bas de la page. Les 42 et 18 endroits de
     EVALUATIONS.md, 4.1 bis, ni plus ni moins. Rien d'autre n'est en couleur.
  3. Chaque regle recoit son nom le jour dit par le programme : la page de la regle 9 suit Al-Kafirun, celle de la regle 8 suit Al-Fil.
- 4. Une revision par semaine : des versets entiers, dans le desordre ; on lit le verset, puis on recite la suite. Le verset est compris seul, il n'est pas le dernier de sa sourate, il ne se lit qu'a un endroit des
+ 4. Une revision par semaine : des versets entiers, les sourates melangees ; on lit le verset, puis on recite la suite. Le verset est compris seul, il n'est pas le dernier de sa sourate, il ne se lit qu'a un endroit des
     dix-sept sourates, et **la suite n'est ecrite nulle part sur la page**. Seulement des sourates deja apprises. La derniere revision a une ligne par sourate, des dix-sept.
- 5. Un verset ne porte jamais le numero juste apres celui de la ligne d'avant : on croirait une suite.
+ 5. Un verset ne porte jamais le numero juste apres celui de la ligne d'avant : on croirait une suite. Deux versets d'une meme sourate, eux, gardent l'ordre du Mushaf (versets.py, regle 6).
 """
 import json, os, re, sys
 
@@ -32,20 +32,21 @@ LECONS = [("L1", 111, 1, 5), ("L2", 110, 1, 3), ("L3", 109, 1, 6), ("L4", 108, 1
 SEANCES = "L1 L2 R1 L3 N9 L4 R2 L5 L6 R3 L7 N8 L8 R4 L9 L10 R5 L11 L12 R6 L13 L14 R7".split()
 REGLES = {"N9": (9, ["meme mot", "mot suivant", "doublee"]), "N8": (8, ["clair", "fondu", "mim", "cache"])}  # la regle, et ses cas, dans l'ordre de la page
 # Chaque revision : les versets qu'on lit, avant de reciter la suite. Leur ordre a ete choisi deux par deux (24/12/2026, apres la seconde relecture) : lues a la suite, deux lignes ne font pas une phrase
-# fausse (« Allah, le Seul implore », puis « il sera jete dans la Houtama »), et la ligne d'apres ne ressemble pas a la vraie suite du verset.
+# fausse (« Allah, le Seul implore », puis « il sera jete dans la Houtama »), et la ligne d'apres ne ressemble pas a la vraie suite du verset. R1, R3, R4 et R6, remises le meme jour dans l'ordre du Mushaf
+# (pilote, 07 h 06), ont ete relues de nouveau deux par deux.
 REVISIONS = {
-    "R1": "111:3 114:1 112:1 1:5 111:1 110:1",
+    "R1": "111:1 112:1 1:5 111:3 114:1 110:1",
     "R2": "109:1 113:1 112:3 110:2 109:4 108:1",
-    "R3": "107:2 109:2 112:1 106:3 1:6 106:1",
-    "R4": "111:2 108:2 105:1 104:5 105:3 104:1",
+    "R3": "107:2 109:2 1:6 106:1 112:1 106:3",
+    "R4": "104:1 105:1 104:5 105:3 111:2 108:2",
     "R5": "102:1 107:1 102:5 104:3 102:7 103:1",
-    "R6": "101:10 105:2 100:1 101:4 104:6 102:6",
+    "R6": "105:2 100:1 101:4 104:6 102:6 101:10",
     "R7": "99:6 1:2 107:1 105:4 100:8 114:1 102:6 108:1 103:1 101:5 109:4 104:4 106:3 112:2 113:1 111:1 110:1",
 }
 CONSIGNE = {"R7": "Une ligne par sourate. On lit le verset, puis on récite la suite."}
 # Ou un verset d'une page de regle ou de revision peut aller a la ligne, choisi a la main, comme dans lecture.py. Un verset absent d'ici tient d'un trait : le couper lui ferait dire autre chose (« la a'budu », « je n'adore pas »).
 COUPES = {k: set(map(int, v.split(","))) for k, v in (x.split("=") for x in """1:2=2 1:5=2 1:6=2 114:1=2 113:1=2 112:1=1 112:3=2 111:1=2 111:2=3 111:3=1,2 110:1=4 110:2=2,3 109:1=1,2 108:1=2 108:2=2 107:1=1 107:2=1 106:3=1
-105:1=2,5 105:2=3 105:3=2 105:4=1 105:5=1 104:3=1 104:4=1,2 104:6=2 102:5=1,3 102:7=2 101:4=3 101:5=2 100:8=1 99:6=3 111:5=2 112:4=4 101:7=1 97:1=2 95:4=3 11:90=2 22:75=2 38:30=2 98:3=1""".split())}
+105:1=2,5 105:2=3 105:3=2 105:4=1 104:3=1 104:4=1,2 104:6=2 102:5=1,3 102:7=2 101:4=3 101:5=2 100:8=1 99:6=3 111:5=2 112:4=4 101:7=1 97:1=2 95:4=3 11:90=2 22:75=2 38:30=2 98:3=1""".split())}
 
 
 def ecrire():

@@ -17,7 +17,7 @@ Deux précisions sont ajoutées, au point 15 et au point 17 : « Allâhu akbar �
 
 Il a aussi répondu « Oui, l'ajouter » pour **le petit alif** de « إِلَٰهَ » et de « الرَّحْمَٰنِ » : il est dans tout ce fichier.
 
-**L'adhân, l'iqâma et la prosternation de récitation**, demandés par le directeur le 23/12/2026, sont dans `docs/current/SUPPORTS-BIBLIOTHEQUE/APPEL-ET-PROSTERNATION.md`. Ils attendent sa relecture ; l'examen de fin des bases ne les vérifie pas.
+**L'adhân, l'iqâma et la prosternation de récitation**, demandés par le directeur le 23/12/2026, sont dans `docs/current/SUPPORTS-BIBLIOTHEQUE/APPEL-ET-PROSTERNATION.md` (branche `claude/supports-vivants`). Ils attendent sa relecture ; l'examen de fin des bases ne les vérifie pas.
 
 **Comment lire ce fichier.** Chaque parole a trois lignes : l'arabe vocalisé, la translittération (â, î, û pour les voyelles longues ; ' pour la lettre ع), le sens en français. Le sens aide à comprendre ; il ne remplace jamais l'arabe, et on ne prie qu'en arabe.
 
@@ -42,7 +42,7 @@ Il a aussi répondu « Oui, l'ajouter » pour **le petit alif** de « إِلَٰ
 - Laver une fois chaque partie suffit, **si l'eau a touché toute la partie** ; trois fois est la manière la plus complète. On garde cet ordre et on enchaîne sans longue pause.
 - Les gestes se montrent en pratique et par les illustrations validées par le directeur (`CONTENUS-ATTENDUS.md`, n° 3).
 
-**Comparé mot à mot à ses sources le 23/12/2026, par un second agent.** L'arabe, les gestes, l'ordre et les nombres sont ceux du cheikh Ibn Baz (réponse 4021). Trois choses qu'il rend obligatoires manquaient, et sont ajoutées ci-dessus : ce qui empêche l'eau (« Les leçons importantes pour tous », p. 19 ; réponses 3611 et 8638) ; toute la partie, talon compris (réponse 4021, leçon 318) ; toute la tête, sans le cou (réponses 16721 et 7033). Les adresses entières sont dans `docs/current/SUPPORTS-BIBLIOTHEQUE/REFERENCES-LECONS-VIVANTES.md`.
+**Comparé mot à mot à ses sources le 23/12/2026, par un second agent.** L'arabe, les gestes, l'ordre et les nombres sont ceux du cheikh Ibn Baz (réponse 4021). Trois choses qu'il rend obligatoires manquaient, et sont ajoutées ci-dessus : ce qui empêche l'eau (« Les leçons importantes pour tous », p. 19 ; réponses 3611 et 8638) ; toute la partie, talon compris (réponse 4021, leçon 318) ; toute la tête, sans le cou (réponses 16721 et 7033). Les adresses entières sont dans `docs/current/SUPPORTS-BIBLIOTHEQUE/REFERENCES-LECONS-VIVANTES.md` (branche `claude/supports-vivants`).
 
 **À trancher par le directeur** : au début de l'attestation, le « n » se fond dans le « l » quand on parle, « al-lâ ilâha » (Ibn Baz, réponses 2557 et 2329). Nos lettres latines écrivent « an lâ », ici et dans le tachahhoud, qu'il a relu. L'arabe, lui, ne change pas. Rien ne change avant sa réponse, sur sa page de relecture.
 

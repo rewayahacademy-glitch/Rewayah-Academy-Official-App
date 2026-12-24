@@ -207,4 +207,19 @@ Il part de la tête de #1098, une fois ses retouches faites (§13).
 4. **Les deux règles** (les allongements longs, le noun et le tanwin) passent de « Lire dans le Coran » aux « Sourates courtes » : écrit dans `DANS-L-APPLICATION.md`, et le pilote le dit au directeur.
 5. « Vous êtes ici » se voit mieux au téléphone. Les pages d'Al-Mâ'ûn restent ainsi : les versets 1 à 3 ne tiennent pas sur la première page des enfants, et une page ne peut pas finir sur le verset 4.
 
-**Les onze points de tajwîd et de sens** sont sur la page de relecture du directeur, chacun avec sa source (`REFERENCES-LECONS-VIVANTES.md`), et une question : des versets d'une même sourate, pas dans l'ordre, dans la page du noun et dans quatre révisions. Rien ne change avant sa réponse.
+**Les onze points de tajwîd et de sens** sont sur la page de relecture du directeur, chacun avec sa source (`REFERENCES-LECONS-VIVANTES.md`), et une question : des versets d'une même sourate, pas dans l'ordre, dans la page du noun et dans quatre révisions. Tranchée depuis par le pilote : partie 14.
+
+## 14. Aucun exercice ne lit une sourate à rebours (pilote, 24/12/2026, 07 h 06 UTC)
+
+« Versets hors de leur ordre : je tranche pour le choix prudent. Remets dans l'ordre du Moushaf la page du noun (Al-Fîl 3, 4, 5) et les quatre révisions où un verset plus haut suit un plus bas. Aucun exercice ne fait lire une sourate à rebours. Le point sort
+des questions au directeur et devient une ligne « décidé par le pilote, à confirmer » sur sa page. »
+
+| Où | Ce qui est fait |
+|---|---|
+| « Les sourates courtes », révisions 1, 3, 4 et 6 | Les mêmes versets, dans un autre ordre, relus deux par deux : à la suite, deux lignes ne disent rien de faux |
+| La page du noun | Al-Fîl 3, puis 4. Les quatre cas gardent leur ordre d'enseignement (clair, fondu, changé en mim, caché) : Al-Fîl 5 laisse donc sa ligne à Al-Kâfirûn 4, déjà appris, qui montre la même chose |
+| « Lire dans le Coran », déjà en ligne : leçons 6 à 9, révisions 1, 2 et 4 ; « Les voyelles » : leçon 24 | La même faute s'y trouvait, seize fois et une fois. Les mêmes lignes, dans un autre ordre ; les leçons 7 et 8 échangent leur dernière ligne. Aucune classe n'avait encore partagé ce livre (lu en base vers 08 h 25 UTC) |
+| Le contrôle | `versets.py`, règle 6 : il refuse deux versets, ou deux phrases, d'une même sourate qui ne gardent pas l'ordre du Mushaf sur une page. Des mots seuls ne sont pas une lecture de la sourate |
+
+**Les documents du programme** entrent dans la même PR (#1098) : les réponses du directeur du 23/12 sur la prière et les ablutions, et la révision des 28 lettres à la fin de l'étape 1.
+**Les deux suites trop longues** (81:1 à 14, 91:1 à 9) restent sur la page de relecture. **Les lettres nommées bâ, tâ, thâ** : d'accord.

@@ -13,6 +13,8 @@ attend le suivant.
     la main, avec la raison (ENTIERS). Une phrase entiere aussi.
  5. Une ligne de mots pris a des endroits differents n'est pas un morceau de verset, et ne doit pas en avoir l'air : jamais un verset dont un mot a change, ni un verset dont un mot a saute. Le programme
     refuse les deux ; il ne voit pas une phrase nee par hasard (« ils aiment, notre Seigneur ») : ces lignes se relisent a la main.
+ 6. Aucun exercice ne fait lire une sourate a rebours (pilote, 24/12/2026, 07 h 06 ; Ibn Baz, reponse 13851) : sur une page, deux versets ou deux phrases d'une meme sourate gardent l'ordre du Mushaf. Des
+    « mots », eux, ne sont pas une lecture de la sourate.
 Le programme note de chaque morceau ou il commence et ou il finit. Tous les « mots » vont sur la page « A relire par le directeur » : lui seul dit si le sens tient.
 """
 import glob, json, os, sys, unicodedata
@@ -305,7 +307,8 @@ def morceaux(livre, M):
 def controler():
     M, F, sortie, compte = Versets(), [], [], {}
     for livre in LIVRES:
-        C = compte[livre] = {"verset": 0, "phrase": 0, "mots": 0, "liste": 0}
+        C, plus_bas = {"verset": 0, "phrase": 0, "mots": 0, "liste": 0}, {}
+        compte[livre] = C
         for u, n, W, lieu, avant in morceaux(livre, M):
             if lieu is None:
                 C["liste"] += 1  # des mots qui ne se suivent nulle part dans le Mushaf : ce n'est pas un morceau de verset
@@ -314,6 +317,11 @@ def controler():
             sorte, k, i, j = lieu
             C[sorte] += 1
             F += [f"{livre}, {u['code']} ligne {n}, « {' '.join(W)} » ({k[0]}:{k[1]}) : {f}" for f in M.fautes(W, lieu, avant)]
+            if sorte != "mots":
+                (v, _), m = plus_bas.setdefault((u["seance"], k[0]), ((k[1], i), n))
+                if (k[1], i) < plus_bas[u["seance"], k[0]][0]:
+                    F.append(f"{livre}, {u['code']} ligne {n} : {k[0]}:{k[1]} se lit apres {k[0]}:{v} (ligne {m}) ; une sourate ne se lit jamais a rebours")
+                plus_bas[u["seance"], k[0]] = max(plus_bas[u["seance"], k[0]], ((k[1], i), n))
             X = M.V[k]
             sortie.append({"livre": livre, "seance": u["seance"], "code": u["code"], "ligne": n, "mots": " ".join(W), "sorte": sorte, "verset": f"{k[0]}:{k[1]}", "de": i, "a": j, "sur": len(X),
                            "avant": " ".join(X[max(0, i - 4):i - 1]), "apres": " ".join(X[j:j + 3]), **({"porte": (PORTE | LOIN)[tuple(map(nu, W))]} if sorte == "mots" and tuple(map(nu, W)) in PORTE | LOIN else {"porte": ENTIERS[f"{k[0]}:{k[1]}"]} if sorte != "mots" and f"{k[0]}:{k[1]}" in ENTIERS else {})})

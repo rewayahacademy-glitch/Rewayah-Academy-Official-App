@@ -237,7 +237,7 @@ La quatrième et dernière partie d'« Apprendre à lire » : l'étape 4 du prog
 - **La première page montre les dix-sept sourates** des bases, dans l'ordre où on les apprend : l'enseignant en montre une, l'élève la récite. On y revient à la dernière séance.
 - **Un fond de couleur, derrière les lettres, montre où s'entendent les deux dernières règles** : le noun sans voyelle et le tanwin, l'allongement long. Une couleur chacune, dite au bas de la page. Les 42 et 18 endroits que relève `regles.py`,
   ni plus ni moins. Rien d'autre n'est en couleur.
-- **Une révision par semaine** : des versets entiers, dans le désordre. L'élève lit le verset, puis récite la suite. Le programme refuse un verset qui se lirait à deux endroits des dix-sept sourates, un verset qui finit sa sourate, une sourate pas
+- **Une révision par semaine** : des versets entiers, les sourates mélangées. L'élève lit le verset, puis récite la suite. Deux versets d'une même sourate gardent l'ordre du Mushaf (`versets.py`, règle 6). Le programme refuse un verset qui se lirait à deux endroits des dix-sept sourates, un verset qui finit sa sourate, une sourate pas
   encore apprise, et une page où la suite serait écrite. Un verset ne porte jamais le numéro juste après celui de la ligne d'avant : on croirait une suite. La dernière révision a une ligne par sourate.
 - **« Malheur à ceux qui prient » (107:4)** : c'est la fin d'un verset, on peut s'y arrêter ; mais on continue toujours, parce que le verset 5 dit de qui l'on parle ([le cheikh Ibn 'Uthaymîn](https://al-fatawa.com/fatwa/41082) ; les avis des savants
   sur l'arrêt à cet endroit : [islamweb, 114662](https://islamweb.net/ar/fatwa/114662)). Aucune page ne finit là, et la feuille de l'enseignant le dit.
