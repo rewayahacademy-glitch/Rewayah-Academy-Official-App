@@ -9,8 +9,8 @@ import '../livres/ressource_livre.dart';
 const RessourceLivre feuilleEnseignantClasse = RessourceLivre(
   id: 'classe/a-dire',
   nature: NatureRessource.donnees,
-  source: SourceWeb('livres/a-dire-440e9cfa.json'),
+  source: SourceWeb('livres/a-dire-b4605b11.json'),
   empreinte:
-      '440e9cfa917e612444758c8f785513d774864ebaeec57882e7d154927a3009cb',
-  taille: 18730,
+      'b4605b11a97f3112044b8da71a51594ec9369eaab2f7f26bfdc4cecdf8280bde',
+  taille: 18701,
 );

@@ -63,6 +63,12 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   `20261226290000` installée. Moushaf et recherche, signets sur tous les appareils, six couvertures dessinées, une seule
   flèche de retour avant d'observer. Non prouvé : rien sur un vrai téléphone ; les noms des couvertures ne sont pas relus
   par le directeur. Captures : `docs/current/captures/E2E/MOUSHAF-2312/`.
+- **LIVRES DE CLASSE, LES ORNEMENTS DU MOUSHAF** (directeur, 24/12/2026 : « le conteneur du nom doit avoir la même largeur
+  pour toutes les sourates avec n'importe quel nom » ; pilote, 05 h 53 puis 09 h 15) : À LIVRER, branche
+  `claude/livres-ornements`, après #1098. L'en-tête et la rosace du Moushaf dans Juz 'Amma en grands mots et « Les sourates
+  courtes » ; Al-Ikhlâs, un verset par ligne chez les enfants ; une menace ne touche plus une louange, d'une ligne à la
+  suivante. Aucune migration. **Non prouvé** : aucun enseignant ne l'a relu, rien sur un vrai téléphone. Voir
+  `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
 - **LIVRES DE CLASSE** (directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme le Moussaf actuel » ;
   « les supports doivent être en ligne illico ») : LIVRÉ (#1096, fusionnée le 24/12/2026 à 5 h 18 UTC, `7e5a13251`), **ouverts
   aux inscrits depuis 5 h 52 UTC** (directeur, 24/12/2026 : « Ouvre les cinq livres aux inscrits maintenant »). Cinq livres

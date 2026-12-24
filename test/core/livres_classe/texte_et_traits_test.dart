@@ -2,7 +2,7 @@
 // n'est pas entre deux lettres du meme mot, un trait dans le nom d'Allah, une
 // ligne qui finit sur une negation ou juste devant un « sauf », une page qui
 // finit ailleurs qu'a un arret, un verset qui n'est pas celui du Mushaf, une
-// sourate lue a rebours.
+// sourate lue a rebours, une menace juste a cote d'une louange.
 //
 // Les pages sont ecrites par un autre programme (`outils/supports-classe`,
 // branche `claude/supports-vivants`), qui a ses controles. Ceux-ci relisent les
@@ -13,6 +13,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart';
@@ -21,7 +22,8 @@ import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 
-import '../../support/mushaf_15l.dart' show layoutMadina15DesTests;
+import '../../support/mushaf_15l.dart'
+    show chargerPoliceMadina15, layoutMadina15DesTests;
 
 // ───────── Les regles ─────────
 
@@ -119,6 +121,44 @@ String? _coupeTrompeuse(String avant, String apres, String mot) {
     return 'devant le nom d Allah';
   }
   return null;
+}
+
+/// Les mots d'une menace : le Feu, la perte, « vous saurez bientot ».
+final Set<String> _motsDeMenace = _mots(
+  'نار نارا ٱلنار ٱلجحيم جحيم ٱلحطمة هاوية ويل فويل تبت مسد سجيل عذاب عذابا '
+  'ٱلعذاب سعيرا سقر سيعلمون',
+);
+
+/// Un verset qui menace.
+bool menace(List<String> verset) {
+  final List<String> mots = verset.map(_os).toList();
+  return mots.any(_motsDeMenace.contains) ||
+      ' ${mots.join(' ')} '.contains(' سوف تعلمون ');
+}
+
+/// Les mots d'un verset qui loue Allah, L'adore, Lui demande, ou dit ce qu'Il a
+/// donne.
+final Set<String> _motsVersAllah = _mots(
+  'ٱلله لله بٱلله إياك وإياك رب ربي ربك ربه ربنا ربهم لربك بربك برب ٱلرحمن '
+  'أعطينك أنزلنه',
+);
+
+/// Ceux-la nomment Allah dans un recit : « quand vient le secours d'Allah »,
+/// « tu vois les gens entrer dans la religion d'Allah », que le Mushaf place
+/// lui-meme juste avant Al-Masad ; « comment ton Seigneur a agi envers les gens
+/// de l'elephant ».
+const Set<(int, int)> _recits = <(int, int)>{(110, 1), (110, 2), (105, 1)};
+
+/// Vrai quand deux lignes voisines, prises a deux sourates, mettent une menace
+/// contre une louange, une adoration, un don ou une demande (pilote,
+/// 24/12/2026).
+bool seTouchentMal(((int, int), List<String>) a, ((int, int), List<String>) b) {
+  if (a.$1.$1 == b.$1.$1) return false;
+  bool versAllah(((int, int), List<String>) v) =>
+      !_recits.contains(v.$1) &&
+      !menace(v.$2) &&
+      v.$2.map(_os).any(_motsVersAllah.contains);
+  return menace(a.$2) && versAllah(b) || versAllah(a) && menace(b.$2);
 }
 
 /// Vrai quand la ligne finit, dans [verset], entre un « ne… pas » et le « sauf »
@@ -325,6 +365,23 @@ void main() {
       expect(enAttente('بَعۡدُ'), isFalse);
       expect(enAttente('نُصِبَتۡ'), isFalse);
     });
+
+    test(
+      '« tu verras l Enfer », puis « c est Toi que nous adorons » : refuse',
+      () {
+        ((int, int), List<String>) v(int s, int n) => ((s, n), mushaf[(s, n)]!);
+        expect(seTouchentMal(v(1, 5), v(111, 3)), isTrue);
+        expect(seTouchentMal(v(97, 1), v(105, 4)), isTrue);
+        expect(seTouchentMal(v(102, 6), v(108, 1)), isTrue);
+        expect(seTouchentMal(v(104, 4), v(106, 3)), isTrue);
+        expect(seTouchentMal(v(102, 4), v(114, 1)), isTrue);
+        expect(seTouchentMal(v(112, 1), v(114, 1)), isFalse);
+        expect(seTouchentMal(v(109, 4), v(102, 6)), isFalse);
+        // Le Mushaf les met lui-meme cote a cote.
+        expect(seTouchentMal(v(110, 2), v(111, 1)), isFalse);
+        expect(seTouchentMal(v(104, 5), v(104, 6)), isFalse);
+      },
+    );
   });
 
   group('les traits', () {
@@ -388,13 +445,6 @@ void main() {
         '98:4 إِلَّا',
       ],
       AgeLivre.adultes: <String>['98:4 إِلَّا'],
-    };
-
-    /// La seule coupe gardee malgre les regles : chez les enfants, le dernier
-    /// mot d'Al-Ikhlas est seul sur la derniere ligne. L'enseignant le lit dans
-    /// « A dire ».
-    const Map<AgeLivre, List<String>> gardees = <AgeLivre, List<String>>{
-      AgeLivre.enfants: <String>['112:4 كُفُوًا : devant « personne »'],
     };
 
     /// Les pages qui finissent avant la reponse, parce que la suite est trop
@@ -500,7 +550,7 @@ void main() {
             }
           }
         }
-        expect(fautes, gardees[age] ?? const <String>[]);
+        expect(fautes, isEmpty);
         expect(attendent, relues[age]);
         expect(suspens, tropLongues[age]);
         expect(lignes, greaterThan(500));
@@ -626,6 +676,49 @@ void main() {
       });
     }
 
+    test('une menace ne touche jamais une louange, d une ligne a la '
+        'suivante', () {
+      final List<String> fautes = <String>[];
+      int voisines = 0;
+      for (final String partie in <String>['lecture', 'sourates']) {
+        for (final AgeLivre age in AgeLivre.values) {
+          final List<Object?> pages =
+              ((_brut('$partie-${age.name}')['versions']!
+                          as Map<String, Object?>)['']!
+                      as Map<String, Object?>)['pages']!
+                  as List<Object?>;
+          // Une revision tient sur plusieurs pages : on la relit a la suite.
+          (int, ((int, int), List<String>))? avant;
+          for (final Object? page in pages) {
+            final Map<String, Object?> p = page! as Map<String, Object?>;
+            final int lecon = (p['l']! as List<Object?>).first! as int;
+            for (final Object? r
+                in p['v'] as List<Object?>? ?? const <Object?>[]) {
+              final List<int> refs = (r! as List<Object?>).cast<int>();
+              for (int v = refs[1]; v <= refs[2]; v++) {
+                final ((int, int), List<String>) ici = (
+                  (refs[0], v),
+                  mushaf[(refs[0], v)]!,
+                );
+                if (avant != null && avant.$1 == lecon) {
+                  voisines++;
+                  if (seTouchentMal(avant.$2, ici)) {
+                    fautes.add(
+                      '$partie, ${age.name}, lecon $lecon : '
+                      '${avant.$2.$1} puis ${ici.$1}',
+                    );
+                  }
+                }
+                avant = (lecon, ici);
+              }
+            }
+          }
+        }
+      }
+      expect(fautes, isEmpty);
+      expect(voisines, greaterThan(500));
+    });
+
     // En 17:24, la chadda du premier « rabbi » vient du mot d'avant (« wa qul »).
     // L'invocation commence a « rabbi » : elle ne la porte pas.
     String sansLiaisonAuDebut(String m) =>
@@ -657,6 +750,77 @@ void main() {
             reason: mots.join(' '),
           );
         }
+      });
+    }
+  });
+
+  // Le dessin retenu pour le Moushaf (directeur, 24/12/2026 : « le conteneur du
+  // nom doit avoir la meme largeur pour toutes les sourates avec n'importe quel
+  // nom ») : un medaillon, et une rosace par numero de verset.
+  group('les ornements', () {
+    setUpAll(chargerPoliceMadina15);
+
+    for (final AgeLivre age in AgeLivre.values) {
+      test('${age.name} : le nom de chaque sourate dans le meme medaillon', () {
+        for (final (String partie, int attendus) in <(String, int)>[
+          ('coran', 38),
+          ('sourates', 13),
+        ]) {
+          final LivreLu lu = LivreLu.depuisJson(_brut('$partie-${age.name}'));
+          final Set<String> boites = <String>{};
+          int noms = 0;
+          for (final PageLue page in lu.pages('')) {
+            for (final (int i, OrdreDessin o) in page.ordres.indexed) {
+              if (o is! OrdreTexte ||
+                  !o.texte.startsWith('سُورَةُ ') ||
+                  lu.styles[o.style].taille < 60) {
+                continue;
+              }
+              noms++;
+              final Rect boite = lu
+                  .trace((page.ordres[i - 1] as OrdreTrace).trace)
+                  .getBounds();
+              boites.add('$boite');
+              final TextPainter nom = TextPainter(
+                text: TextSpan(
+                  text: o.texte,
+                  style: TextStyle(
+                    fontFamily: lu.polices[lu.styles[o.style].police],
+                    fontSize: lu.styles[o.style].taille,
+                  ),
+                ),
+                textDirection: TextDirection.rtl,
+              )..layout();
+              expect(o.ancre.dx, closeTo(lu.largeur / 2, 0.1));
+              expect(boite.center.dx, closeTo(lu.largeur / 2, 0.1));
+              // Le plus long des noms y tient, avec de l'air.
+              expect(nom.width, lessThan(boite.width - 40), reason: o.texte);
+              expect(nom.width, greaterThan(100));
+              nom.dispose();
+            }
+          }
+          expect(noms, attendus, reason: partie);
+          expect(boites, hasLength(1), reason: partie);
+        }
+      });
+
+      test('${age.name} : une rosace autour de chaque numero de verset', () {
+        final LivreLu lu = LivreLu.depuisJson(_brut('coran-${age.name}'));
+        expect(lu.formes, hasLength(1));
+        int rosaces = 0;
+        for (final PageLue page in lu.pages('')) {
+          for (final (int i, OrdreDessin o) in page.ordres.indexed) {
+            if (o is! OrdreForme) continue;
+            rosaces++;
+            final OrdreTexte n = page.ordres[i + 1] as OrdreTexte;
+            expect(n.texte, matches('^[\u0660-\u0669]+\$'));
+            expect((n.ancre.dx - o.place.dx).abs(), lessThan(6));
+          }
+        }
+        expect(
+          rosaces,
+          mushaf.keys.where(((int, int) v) => v.$1 == 1 || v.$1 >= 78).length,
+        );
       });
     }
   });
