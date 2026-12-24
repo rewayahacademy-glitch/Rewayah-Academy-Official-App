@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/livres_classe/catalogue_classe.g.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/preferences/preferences_locales.dart'
@@ -10,14 +11,16 @@ import '../../core/session/session_state.dart';
 import '../../core/tc_bibliotheque/library_resource.dart' show PolitiqueAcces;
 import '../tc_mushaf/preferences_mushaf.dart' show stockageMushafProvider;
 
-/// L'endroit ou la personne s'est arretee dans un livre : la page, pour la
-/// taille ou elle lisait, et le lieu, pour la retrouver dans une autre taille.
+/// L'endroit ou la personne s'est arretee dans un livre : la page, tant que le
+/// livre garde les memes pages, et le lieu (la lecon et la ligne, la sourate et
+/// le verset), pour la retrouver quand elles ont change : une autre taille, ou
+/// un livre remis en page depuis.
 @immutable
 class PlaceLivre {
   /// Cree une place.
   const PlaceLivre({
     required this.partie,
-    required this.fichier,
+    required this.pages,
     required this.page,
     required this.lieu,
   });
@@ -33,19 +36,47 @@ class PlaceLivre {
       for (final String x in p.skip(2)) int.tryParse(x),
     ];
     if (partie == null || n.contains(null) || n.first! < 1) return null;
+    // Les deux regles, a la fin de « Lire dans le Coran » jusqu'au 24/12/2026,
+    // se lisent depuis dans « Les sourates courtes » : une place d'avant ne dit
+    // pas encore l'empreinte de ses pages.
+    final int? regle = partie == PartieLivre.lecture && !p[1].contains('@')
+        ? _reglesDeplacees[n[1]]
+        : null;
     return PlaceLivre(
-      partie: partie,
-      fichier: p[1],
+      partie: regle == null ? partie : PartieLivre.sourates,
+      pages: p[1],
       page: n[0]!,
-      lieu: LieuLivre(n[1]!, n[2]!, n[3]!),
+      lieu: LieuLivre(regle ?? n[1]!, n[2]!, n[3]!),
     );
   }
+
+  /// Le rang des deux regles dans l'ancienne table de « Lire dans le Coran »,
+  /// et leur rang dans celle des « Sourates courtes » : les allongements longs,
+  /// puis le noun sans voyelle et le tanwin.
+  static const Map<int, int> _reglesDeplacees = <int, int>{16: 6, 17: 13};
+
+  /// Ce qui dit que [page] vaut encore : le nom du fichier lu et le debut de
+  /// son empreinte. Un livre dessine a les memes pages a tout age et pour
+  /// chacun : un seul de ses fichiers repond pour tous.
+  static String pagesDe(LivreClasse livre, VoletLivre volet) {
+    final String nom = livre.dessine
+        ? const ReglageLivre().fichier(livre, volet.partie)
+        : volet.fichier;
+    final String? empreinte = fichiersLivresClasse[nom]?.ressource?.empreinte;
+    return empreinte == null ? nom : '$nom@${empreinte.substring(0, 8)}';
+  }
+
+  /// Vrai quand le numero de la page vaut encore dans [volet]. Une place gardee
+  /// avant que l'empreinte soit retenue n'est sure que pour un livre dessine :
+  /// aucun n'a change de pages depuis.
+  bool memesPages(LivreClasse livre, VoletLivre volet) =>
+      pages == pagesDe(livre, volet) || (livre.dessine && !pages.contains('@'));
 
   /// La partie du livre.
   final PartieLivre partie;
 
-  /// Le fichier lu (`ReglageLivre.fichier`).
-  final String fichier;
+  /// Les pages ou l'on lisait ([pagesDe]).
+  final String pages;
 
   /// Le numero de la page dans le livre.
   final int page;
@@ -55,7 +86,7 @@ class PlaceLivre {
 
   /// La forme gardee.
   String get garde =>
-      '${partie.name}|$fichier|$page'
+      '${partie.name}|$pages|$page'
       '|${lieu.chapitre}|${lieu.debut}|${lieu.fin}';
 }
 

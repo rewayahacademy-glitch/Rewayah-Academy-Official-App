@@ -24148,7 +24148,8 @@
     "parties": {
       "lettres": "Les lettres",
       "voyelles": "Lire avec les voyelles",
-      "lecture": "Lire dans le Coran"
+      "lecture": "Lire dans le Coran",
+      "sourates": "Les sourates courtes"
     },
     "tailles": {
       "enfants": "6 à 13 ans",
@@ -24161,6 +24162,7 @@
     "lecon": "Leçon {numero}",
     "revision": "Révision {numero}",
     "toutAlphabet": "Tout l'alphabet",
+    "toutesSourates": "Les dix-sept sourates",
     "regle": "Règle",
     "sourate": "Sourate {numero}",
     "verset": "{sourate}, verset {numero}",

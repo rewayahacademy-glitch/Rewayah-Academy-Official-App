@@ -107,7 +107,7 @@ class SommaireSourates extends ConsumerWidget {
         for (final Sourate sourate in ordonnees)
           if (_page(sourate.numero) case final int page)
             if (sourate.numero == enCours)
-              _AmenerDansLaVue(
+              AmenerDansLaVue(
                 child: _LigneSourate(
                   key: cleLigne(sourate.numero),
                   sourate: sourate,
@@ -163,25 +163,41 @@ class SommaireSourates extends ConsumerWidget {
   }
 }
 
-/// Amene son contenu dans la vue, une fois, quand il apparait.
-class _AmenerDansLaVue extends StatefulWidget {
-  const _AmenerDansLaVue({required this.child});
+/// Amene son contenu dans la vue quand il apparait : la ligne « Vous etes ici »
+/// d'une table s'ouvre sous les yeux, sans defiler.
+///
+/// Une fois par surface qui defile : sur ordinateur, une boite trop haute
+/// devient la fenetre entiere juste apres son ouverture, et repartait en haut.
+/// Une autre [key] le refait aussi : une table dont le debut se charge encore
+/// pousse la ligne plus bas quand il arrive.
+class AmenerDansLaVue extends StatefulWidget {
+  /// Cree l'enveloppe.
+  const AmenerDansLaVue({required this.child, super.key});
 
+  /// La ligne a montrer.
   final Widget child;
 
   @override
-  State<_AmenerDansLaVue> createState() => _AmenerDansLaVueEtat();
+  State<AmenerDansLaVue> createState() => _AmenerDansLaVueEtat();
 }
 
-class _AmenerDansLaVueEtat extends State<_AmenerDansLaVue> {
+class _AmenerDansLaVueEtat extends State<AmenerDansLaVue> {
+  /// La surface ou la ligne a deja ete amenee.
+  ScrollableState? _surface;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ScrollableState? surface = Scrollable.maybeOf(context);
+    if (surface == null || identical(surface, _surface)) return;
+    _surface = surface;
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-      if (!mounted) return;
-      // Un tiers de la hauteur au-dessus : la sourate d'avant reste visible.
-      Scrollable.maybeOf(context)?.position
-          .ensureVisible(context.findRenderObject()!, alignment: 0.3);
+      if (!mounted || !identical(surface, _surface)) return;
+      // Un tiers de la hauteur au-dessus : la ligne d'avant reste visible.
+      surface.position.ensureVisible(
+        context.findRenderObject()!,
+        alignment: 0.3,
+      );
     });
   }
 

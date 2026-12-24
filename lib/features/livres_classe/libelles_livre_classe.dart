@@ -22,6 +22,7 @@ String? nomDuVolet(PartieLivre partie) => switch (partie) {
   PartieLivre.lettres => t.livresClasse.parties.lettres,
   PartieLivre.voyelles => t.livresClasse.parties.voyelles,
   PartieLivre.lecture => t.livresClasse.parties.lecture,
+  PartieLivre.sourates => t.livresClasse.parties.sourates,
   PartieLivre.coran ||
   PartieLivre.ablutions ||
   PartieLivre.priere ||
@@ -39,14 +40,20 @@ String nomDeLaTaille(AgeLivre age) => switch (age) {
 /// tableau, sans lignes numerotees.
 const String codeAlphabet = 'A';
 
+/// La page des dix-sept sourates ensemble, qui ouvre « Les sourates courtes » :
+/// un tableau, elle aussi.
+const String codeSourates = 'S';
+
 /// Le nom d'une seance d'un livre de lecture : « Lecon 3 », « Revision 2 »,
-/// « Regle », et « Tout l'alphabet » pour la premiere page.
+/// « Regle », et les deux pages d'ouverture : « Tout l'alphabet », « Les
+/// dix-sept sourates ».
 String nomDeLaSeance(String code) {
   final String numero = code.substring(1);
   return switch (code[0]) {
     'L' => t.livresClasse.lecon(numero: numero),
     'R' => t.livresClasse.revision(numero: numero),
     'A' => t.livresClasse.toutAlphabet,
+    'S' => t.livresClasse.toutesSourates,
     _ => t.livresClasse.regle,
   };
 }
@@ -79,14 +86,26 @@ String lieuDeLaPage(
       : t.livresClasse.dansLaPartie(partie: volet, lieu: lieu);
 }
 
+/// Ce qu'une lecon contient, dans la table du livre. Une sourate apprise en deux
+/// lecons (Al-'Adiyat) dit ses versets : sans eux, les deux lignes auraient le
+/// meme nom.
+String detailDansLaTable(ChapitreLivre c, List<ChapitreLivre> table) {
+  if (c.versets case (:final int premier, :final int dernier)
+      when table.where((ChapitreLivre x) => x.titre == c.titre).length > 1) {
+    return _versets(c.titre, premier, dernier);
+  }
+  return c.titre;
+}
+
+String _versets(String sourate, int debut, int fin) => debut == fin
+    ? t.livresClasse.verset(sourate: sourate, numero: debut)
+    : t.livresClasse.versets(sourate: sourate, debut: debut, fin: fin);
+
 String _lieu(WidgetRef ref, LivreLu livre, String version, PageLue page) {
   final LieuLivre l = page.lieu;
   final List<ChapitreLivre> table = livre.chapitres(version);
   if (livre.coran) {
-    final String sourate = nomDeLaSourate(ref, l.chapitre);
-    return l.debut == l.fin
-        ? t.livresClasse.verset(sourate: sourate, numero: l.debut)
-        : t.livresClasse.versets(sourate: sourate, debut: l.debut, fin: l.fin);
+    return _versets(nomDeLaSourate(ref, l.chapitre), l.debut, l.fin);
   }
   if (table.isEmpty) return '';
   final ChapitreLivre? ici = l.debut > 0
@@ -94,8 +113,13 @@ String _lieu(WidgetRef ref, LivreLu livre, String version, PageLue page) {
       : table.elementAtOrNull(l.chapitre);
   final String? code = ici?.code;
   if (code == null) return ici?.titre ?? '';
+  // Une lecon qui apprend une sourate se dit comme dans le Coran : la sourate,
+  // avec le nom que la page ecrit, et ses versets.
+  if (ici?.versets case (:final int premier, dernier: _)) {
+    return _versets(ici!.titre, premier + l.debut - 1, premier + l.fin - 1);
+  }
   final String nom = nomDeLaSeance(code);
-  if (code == codeAlphabet) return nom;
+  if (code == codeAlphabet || code == codeSourates) return nom;
   return l.debut == l.fin
       ? t.livresClasse.ligne(partie: nom, numero: l.debut)
       : t.livresClasse.lignes(partie: nom, debut: l.debut, fin: l.fin);

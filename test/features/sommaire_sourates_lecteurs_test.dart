@@ -103,6 +103,40 @@ void main() {
       });
     }
 
+    // Sur ordinateur, la boite devient la fenetre entiere juste apres son
+    // ouverture : la sourate en cours doit rester sous les yeux.
+    for (final (String l, Size taille) in <(String, Size)>[
+      ('390', const Size(390, 844)),
+      ('1440', const Size(1440, 900)),
+    ]) {
+      testWidgets('$l : la table s ouvre sur la sourate en cours', (
+        WidgetTester tester,
+      ) async {
+        fixerVueCapture(tester, taille, 1);
+        await tester.pumpWidget(
+          hoteCapture(
+            _hote(
+              (BuildContext c) => FeuilleNavigationCoran.ouvrir(
+                c,
+                pageEnCours: 400,
+                onAller: (int _) {},
+              ),
+            ),
+            surcharges: _surcharges,
+          ),
+        );
+        await tester.tap(find.byKey(_ouvrir));
+        await stabiliser(tester);
+        expect(_ligne(29).hitTestable(), findsOneWidget);
+        expect(
+          find.text(t.tc.coran.sommaire.ici(page: '400')).hitTestable(),
+          findsOneWidget,
+        );
+        expect(_ligne(1).hitTestable(), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     // Arbitrage du pilote (04/12/2026, #821) : une feuille du bas est sa
     // propre page ; au-dessus de son defilement, seuls le titre et UNE ligne
     // (le champ). MOUSHAF-2312 (23/12/2026) : la table s'ouvre sur la sourate en

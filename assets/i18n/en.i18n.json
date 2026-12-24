@@ -24160,7 +24160,8 @@
     "parties": {
       "lettres": "The letters",
       "voyelles": "Reading with vowels",
-      "lecture": "Reading in the Quran"
+      "lecture": "Reading in the Quran",
+      "sourates": "The short surahs"
     },
     "tailles": {
       "enfants": "Ages 6 to 13",
@@ -24173,6 +24174,7 @@
     "lecon": "Lesson {numero}",
     "revision": "Review {numero}",
     "toutAlphabet": "The whole alphabet",
+    "toutesSourates": "The seventeen surahs",
     "regle": "Rule",
     "sourate": "Surah {numero}",
     "verset": "{sourate}, verse {numero}",
