@@ -1,5 +1,5 @@
 {
- "etat": "24/12/2026, 20 h 30. Le directeur a validé les cinq films. LE GRAND FILM SORT SAMEDI 26 à 18 h (pilote, 19 h 50), « Où va l'argent ? » a pris sa place le mardi 29 : déplacé en entier et relu à 20 h 26 (Facebook et TikTok à 18 h, YouTube à 18 h 30), copies identiques. Les trois autres petits films gardent leur jour. Tous portent les versions refaites le 24 au soir (voix qui ne s'accélèrent plus) ; un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. Grand film : RIEN ne se programme avant que le pilote passe les fichiers finals qu'il aura regardés. Ensuite : TikTok par Metricool samedi à 18 h (cette session) ; YouTube à 18 h 30 déposé par la session des réseaux du directeur dans YouTube Studio, avec l'image, les sous-titres et l'écran de fin (décision du directeur, 20 h 20) : ne pas le créer dans Buffer, et ne donner la place YouTube de samedi à rien d'autre ; Facebook de la main du directeur. Il reste à créer « Et le lien ? » sur YouTube (25/12 après 18 h 30). « C'était bien. » se pose sur Facebook de la main du directeur, le 25 à 18 h.",
+ "etat": "24/12/2026, 21 h 25. Le directeur a validé les cinq films. LE GRAND FILM SORT SAMEDI 26 à 18 h (pilote, 19 h 50), « Où va l'argent ? » a pris sa place le mardi 29 : déplacé en entier et relu à 20 h 26 (Facebook et TikTok à 18 h, YouTube à 18 h 30), copies identiques. Les trois autres petits films gardent leur jour. Tous portent les versions refaites le 24 au soir (voix qui ne s'accélèrent plus) ; un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. Grand film : fichiers finals acceptés par le pilote (20 h 45 et 20 h 48), empreintes vérifiées ; TIKTOK EST PROGRAMMÉ samedi à 18 h (Metricool 484819835, copie identique) ; YouTube à 18 h 30 déposé par la session des réseaux du directeur dans YouTube Studio, avec l'image, les sous-titres et l'écran de fin (décision du directeur, 20 h 20) : ne pas le créer dans Buffer, et ne donner la place YouTube de samedi à rien d'autre ; Facebook de la main du directeur. Il reste à créer « Et le lien ? » sur YouTube (25/12 après 18 h 30). « C'était bien. » se pose sur Facebook de la main du directeur, le 25 à 18 h.",
  "heures": "Heure de Guinée (UTC).",
  "films": [
   {
@@ -121,18 +121,17 @@
    "titre": "Le grand film",
    "jour": "2026-12-26",
    "facebook": "18:00, de sa main",
-   "tiktok": "18:00 metricool, après le mot du pilote sur les fichiers (vingtième et dernière sortie de décembre)",
+   "tiktok": "18:00 metricool",
    "youtube": "18:30, déposé par la session des réseaux du directeur dans YouTube Studio (couché, vidéo normale). Fiche complète sur la page « Sortir le film des parents », bouton « Pour YouTube Studio ». Pas de Buffer",
-   "avant": "FAIT : le directeur l'a validé le 24/12 au soir, dit au pilote (« c'est bon, je pense qu'elle est prête »), ce qui vaut « Je garde ». Rien ne se programme avant que le pilote ait passé les fichiers finals qu'il aura regardés. Relire aussi, le matin de la sortie, les deux nombres : plus de 700 candidats, plus de 30 pays",
+   "avant": "FAIT : le directeur l'a validé (24/12 au soir, dit au pilote). Relire samedi matin les deux nombres : plus de 700 candidats, plus de 30 pays",
    "decision": "Le pilote, 24/12 à 19 h 25 : la version de 3 min 28 est celle de la sortie, sans la scène du jeu (elle ira dans une version suivante). Dernière retouche acceptée au même moment : deux bandeaux restent plus longtemps à l'écran, mêmes voix, mêmes phrases ; le fichier définitif dure donc 3 min 30",
    "fichier": "grand-debout.mp4",
    "fichier_youtube": "grand-couche.mp4",
    "vignette": "vignette-grand-debout.jpg",
    "vignette_youtube": "vignette-grand-couche.jpg",
    "youtube_type": "regularVideo",
-   "attendus": "les quatre fichiers, dans le dépôt privé, le 25/12 à 10 h au plus tard, avec durées, tailles et empreintes ; ne jamais envoyer le fichier de 57 350 636 octets (3 min 28), que le directeur a téléchargé",
    "voix": "Kyutai TTS (CC BY 4.0), Qwen3-TTS (Apache 2.0)",
-   "couverture_tiktok": "à choisir sur le fichier définitif : vers 1 min 58, « On ne lui dit pas. » écrit en entier, les deux visages les yeux ouverts (120,1 s dans la version de 3 min 28) ; ou vers 16,6 s, « Il n'y a pas de lien. »",
+   "couverture_tiktok": "121,2 s : « On ne lui dit pas. » écrit en entier, les deux visages les yeux ouverts",
    "textes": {
     "facebook": "Avant de confier son enfant, un parent devrait pouvoir tout voir. Alors je vous ouvre la porte.\n\nLa classe, l'enseignant, les livres, le jour où quelqu'un manque, et où va chaque paiement : Khadija et Bilal vous font visiter, en trois minutes et demie.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\n\nIl vous reste une question ? Écrivez-la ici, je vous réponds.\n\n[votre nom]",
     "tiktok": "Un parent devrait pouvoir tout voir avant de dire oui. La visite complète, avec Khadija et Bilal. Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com #coran #coursdecoran #parentsmusulmans #apprendrelecoran #islam",
@@ -197,7 +196,34 @@
     }
    ],
    "sous_titres": "grand-film.fr.srt, à côté de ce fichier ; refait par chapitres_film.py si la fiche de la fabrique change (finale : film-soir2.json, 209,67 s)",
-   "vignette_mots": "« On ne lui dit pas. » (oui du pilote, 24/12 à 19 h 46)"
+   "vignette_mots": "« On ne lui dit pas. » (oui du pilote, 24/12 à 19 h 46)",
+   "programme": {
+    "film_buffer": "6b2d8addb82bb738b65ed570",
+    "couverture_tiktok_ms": 121200,
+    "tiktok": "metricool 484819835",
+    "facebook": "de sa main",
+    "youtube": "session des réseaux, YouTube Studio"
+   },
+   "fichiers_finals": {
+    "grand-debout.mp4": {
+     "octets": 94911726,
+     "secondes": 209.685,
+     "empreinte": "19e592a9d46eab0d"
+    },
+    "grand-couche.mp4": {
+     "octets": 94907565,
+     "secondes": 209.685,
+     "empreinte": "0ed1c9d07b698ecc"
+    },
+    "vignette-grand-debout.jpg": {
+     "octets": 132889,
+     "empreinte": "a3356c36e5aaaf05"
+    },
+    "vignette-grand-couche.jpg": {
+     "octets": 135856,
+     "empreinte": "04f93b144e62b447"
+    }
+   }
   }
  ],
  "deplacer": [

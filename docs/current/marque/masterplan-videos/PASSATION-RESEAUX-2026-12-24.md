@@ -1,4 +1,4 @@
-# Passation à la session des réseaux (écrite le 24/12/2026, à jour à 20 h 30, valable jusqu'au 5 janvier ; heures de Guinée)
+# Passation à la session des réseaux (écrite le 24/12/2026, à jour à 21 h 25, valable jusqu'au 5 janvier ; heures de Guinée)
 
 1. **Qui fait quoi.** Le directeur décide, le pilote arbitre, tu conduis les réseaux dans le navigateur du directeur. La session « Vidéos Rewayah » programme, déplace et relit dans les outils : demande-lui, avec l'accord du pilote.
 2. **Comptes.** Facebook : page RewayahAcademy. TikTok : @rewayah.academy. YouTube : Rewayah Academy. Instagram : @rewayahacademy. X : @rewayahA48452, relié à aucun outil. WhatsApp officiel : +44 20 4620 6465.
@@ -6,7 +6,7 @@
 4. **Metricool, gratuit** (Facebook, TikTok, Instagram) : vingt sorties par mois, un réseau compte pour une ; décembre est plein avec le grand film. Il prend notre image pour Facebook, qui la montre telle quelle (prouvé le 24).
 5. **Programmé à 9 h, Facebook et TikTok.** 25 : « La chaîne ». 26 : « Il a déjà arrêté ». 27 : « Je dors ». 28 : « Une seule erreur ». 29 : « Le berger ». 30 : « Dix ans sans un ouf ». 31 : « En lettres françaises ». 1er : « Pas une punition ». 2 : « Ne dites rien ». 3 : « J'arrête ».
 6. **Programmé à 18 h, Facebook et TikTok, puis YouTube à 18 h 30 : les petits films du film des parents.** 25 : « C'était bien. » (Facebook à la main). 27 : « S'il tombe malade ? ». 28 : « Et le lien ? » (YouTube à créer le 25 au soir). 29 : « Où va l'argent ? ».
-7. **Samedi 26, le grand film (3 min 30).** YouTube à 18 h 30 : **c'est toi qui le déposes** dans YouTube Studio, couché, avec son image, ses sous-titres et l'écran de fin ; tout est sur la page « Sortir le film des parents », bouton « Pour YouTube Studio ». TikTok à 18 h : la session « Vidéos ». Facebook à 18 h : le directeur. Le fichier final vient du pilote.
+7. **Samedi 26, le grand film (3 min 30).** YouTube à 18 h 30 : **c'est toi qui le déposes** dans YouTube Studio, couché, avec son image, ses sous-titres et l'écran de fin ; tout est sur la page « Sortir le film des parents », bouton « Pour YouTube Studio ». Le film couché et son image y sont, prêts à télécharger. TikTok à 18 h : programmé. Facebook à 18 h : le directeur.
 8. **Programmé à 18 h 30, Facebook et TikTok.** 30 : « Dix-huit heures ». 31 : « Moi, je ne sais pas lire ». 1er : « Au bout du fil ». 2 : « On tremblera ensemble ». 3 : « Il a quinze ans ». Ensuite, rien.
 9. **Programmé à 18 h 30, YouTube.** 30 : « C'est pour qui ? ». 31 : « On tremblera ensemble ». 1er : « La chaîne ». 2 : « Au bout du fil ». 3 : « J'arrête ». 4 : « Encore un écran ? ». 5 : « Ne dites rien ». Ensuite, rien.
 10. **À la main.** « C'était bien. » sur Facebook vendredi 25 à 18 h, puis le grand film samedi ; l'image de chaque vidéo YouTube, une fois sortie ; l'épingle en haut des pages ; les réponses aux commentaires, surtout la première heure ; les messages privés, un par un, signés.
