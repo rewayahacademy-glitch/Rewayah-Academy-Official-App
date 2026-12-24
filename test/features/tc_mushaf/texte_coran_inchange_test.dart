@@ -9,6 +9,13 @@
 // pixel de mesure ou un seul widget de difference fait echouer le test.
 //
 // Regenerer (seulement sur l'ancien code) : EMPREINTE_CORAN=ecrire.
+//
+// Regeneree le 24/12/2026 (en-tete de sourate et rosace des versets, #1097) :
+// les numeros de verset ont change de dessin, rien d'autre. Les 95 blocs ont ete
+// compares un a un, puis relus de facon independante : les paragraphes de
+// versets gardent leur texte, leur police, leur taille et leurs coupures de
+// ligne. Seuls changent les paragraphes des chiffres (corps, graisse, hauteur),
+// la hauteur des marques et les widgets qui les portent.
 
 import 'dart:io';
 

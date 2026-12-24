@@ -18,6 +18,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../finance/montant.dart';
+import '../presence/service_presence.dart' show CorrigePar, PresenceTemps;
 import 'capacite_indisponible.dart';
 import 'port_autres_revenus.dart';
 import 'port_examens_paie.dart' show ExamenSeanceEnseignant;
@@ -279,7 +280,20 @@ class RevenusEleveSeance {
     this._presence,
     this.motif,
     this.minutesConnecte,
+    this.mesure,
+    this.retardMinutes,
+    this.corrigePar,
   });
+
+  /// La presence mesuree, celle que lit la famille ; nulle avec un serveur plus
+  /// ancien ([presence] sert alors).
+  final PresenceTemps? mesure;
+
+  /// Les minutes de retard a l'entree ; nulles sans retard.
+  final int? retardMinutes;
+
+  /// Qui a corrige la presence a la main ; nul quand elle est mesuree.
+  final CorrigePar? corrigePar;
 
   /// L'identifiant de l'eleve.
   final String eleveId;

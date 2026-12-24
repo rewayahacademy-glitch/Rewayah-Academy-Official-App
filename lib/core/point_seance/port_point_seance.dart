@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart';
 
 import '../enseignant/service_enseignant.dart'
     show cahiersEnRetardProvider, seancesEnseignantProvider;
+import '../presence/service_presence.dart' show CorrigePar;
 
 /// La reponse de l'enseignant pour un eleve present.
 enum ReponsePoint {
@@ -49,6 +50,9 @@ enum PresencePoint {
   /// Aucune connexion.
   absente,
 
+  /// Absence excusee par la direction.
+  excusee,
+
   /// Pas encore connue : jamais une absence.
   inconnue;
 
@@ -57,6 +61,7 @@ enum PresencePoint {
     'presente' => presente,
     'partielle' => partielle,
     'absente' => absente,
+    'excusee' => excusee,
     _ => inconnue,
   };
 }
@@ -382,7 +387,19 @@ class SeancePassee {
     this.tire = false,
     this.note,
     this.pageArret,
+    this.retardMinutes,
+    this.minutesConnectees,
+    this.corrigePar,
   });
+
+  /// Qui a corrige la presence a la main ; nul quand elle est mesuree.
+  final CorrigePar? corrigePar;
+
+  /// Les minutes de retard a l'entree (calcul serveur), nulles sans retard.
+  final int? retardMinutes;
+
+  /// Les minutes de connexion mesurees.
+  final int? minutesConnectees;
 
   /// La seance.
   final String seanceId;
@@ -475,6 +492,9 @@ class HistoriqueSeances {
               tire: e['tire'] == true,
               note: e['note'] as String?,
               pageArret: (e['page_arret'] as num?)?.toInt(),
+              retardMinutes: (e['retard_minutes'] as num?)?.toInt(),
+              minutesConnectees: (e['minutes_connectees'] as num?)?.toInt(),
+              corrigePar: CorrigePar.depuis(e['corrige_par']),
             ),
       ],
     );

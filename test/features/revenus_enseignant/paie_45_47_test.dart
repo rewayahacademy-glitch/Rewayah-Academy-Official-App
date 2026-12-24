@@ -16,6 +16,9 @@ import 'package:rewayah_academy/core/capacites/revenus_enseignant_supabase.dart'
 import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/presence/presence_finie.dart';
+import 'package:rewayah_academy/core/presence/service_presence.dart'
+    show PresenceTemps;
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/widgets/ligne_cle_valeur.dart';
@@ -208,9 +211,7 @@ void main() {
       expect(
         find.descendant(
           of: _ligne('p-1', 'e1'),
-          matching: find.text(
-            LibellesGroupe.insecable(r_.motifPresent(minutes: 60)),
-          ),
+          matching: find.text('${t.historique.etat.presence} · 60\u00A0min'),
         ),
         findsOneWidget,
       );
@@ -226,7 +227,7 @@ void main() {
       expect(
         find.descendant(
           of: _ligne('p-1', 'e2'),
-          matching: find.text(r_.motifAbsentMoitie),
+          matching: find.text('${t.presence.absente} · ${r_.motifMoitie}'),
         ),
         findsOneWidget,
       );
@@ -242,7 +243,7 @@ void main() {
       expect(
         find.descendant(
           of: _ligne('p-1', 'e3'),
-          matching: find.text(r_.motifAbsentRien),
+          matching: find.text('${t.presence.absente} · ${r_.motifRien}'),
         ),
         findsOneWidget,
       );
@@ -251,7 +252,8 @@ void main() {
         find.descendant(
           of: _ligne('p-1', 'e4'),
           matching: find.text(
-            LibellesGroupe.insecable(r_.motifPartielleRien(minutes: 9)),
+            '${phrasePresenceFinie(PresenceTemps.partielle, minutesConnectees: 9)}'
+            ' · ${r_.motifRien}',
           ),
         ),
         findsOneWidget,

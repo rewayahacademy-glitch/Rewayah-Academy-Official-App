@@ -28,6 +28,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/rosace_verset.dart';
 import '../../core/widgets/skeleton.dart';
+import 'cadre_ornement.dart';
 import 'page_madina_15.dart';
 import 'page_non_arrivee.dart';
 import 'police_mushaf.dart';
@@ -909,12 +910,30 @@ class EnteteSourate extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Column(
         children: <Widget>[
-          Text(
-            sourate?.nomArabe ?? '',
-            textAlign: TextAlign.center,
-            style: palette.inkStrong.applyTo(
-              AppTypography.document(taille: 24, interligne: 1.6),
-            ),
+          // Sans la mise en page de l'edition, rien n'impose la taille du nom :
+          // elle suit le reglage du texte.
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints c) {
+              final double taille = EnteteSourateOrnee.tailleReglee(
+                MediaQuery.textScalerOf(context).scale(24),
+                largeur: c.maxWidth,
+                nomLePlusLong: EnteteSourateOrnee.nomLePlusLongDocument,
+              );
+              return SizedBox(
+                height: EnteteSourateOrnee.hauteurPour(taille),
+                child: EnteteSourateOrnee(
+                  titre: sourate?.nomArabe ?? '',
+                  couleur: palette.surfacePrimary.background,
+                  fond: palette.washAccent.background,
+                  nomLePlusLong: EnteteSourateOrnee.nomLePlusLongDocument,
+                  taille: taille,
+                  style: AppTypography.document(
+                    taille: taille,
+                    interligne: 1.2,
+                  ).copyWith(color: palette.washAccent.onBackground),
+                ),
+              );
+            },
           ),
           if (sourate != null) ...<Widget>[
             const SizedBox(height: AppSpacing.xs),

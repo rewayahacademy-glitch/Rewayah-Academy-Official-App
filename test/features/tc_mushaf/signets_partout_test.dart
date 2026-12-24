@@ -24,6 +24,9 @@ class _Compte implements PortSignets {
   /// Le reglage du serveur (`mushaf.signets_max`).
   int maximum = 50;
 
+  /// L'avance de l'horloge du serveur sur celle de l'appareil.
+  Duration avance = Duration.zero;
+
   @override
   Future<List<GesteSignet>?> echanger(List<GesteSignet> gestes) async {
     if (enPanne) throw StateError('hors ligne');
@@ -42,7 +45,7 @@ class _Compte implements PortSignets {
         page: g.page,
         verset: g.verset,
         pose: false,
-        le: DateTime.now().toUtc(),
+        le: DateTime.now().toUtc().add(avance),
       );
     }
     return _gestes.values.toList();
@@ -67,6 +70,11 @@ SessionState _session(String profil) => SessionState(
   accountStatus: AccountStatus.active,
   lectureProfil: LectureProfil.presente,
 );
+
+/// Le geste que le compte garde pour la page [page], fait [dans] cette duree
+/// selon l'horloge du compte.
+GesteSignet _garde(int page, {required bool pose, required Duration dans}) =>
+    GesteSignet(page: page, pose: pose, le: DateTime.now().toUtc().add(dans));
 
 /// Ouvre le Moushaf sur [appareil], pour [profil] ; le ferme a la fin.
 Future<T> _ouvrir<T>(
@@ -229,6 +237,52 @@ void main() {
     expect(await _lus(ordinateur, compte), <String>['42|2:255']);
   });
 
+  // L'horloge de cet appareil retarde de dix minutes ; un autre appareil a
+  // change le signet depuis l'ouverture.
+  for (final bool pose in <bool>[true, false]) {
+    test('horloge en retard : ${pose ? 'poser' : 'retirer'} a l instant '
+        'n est pas efface en silence', () async {
+      if (!pose) {
+        await _ouvrir(telephone, compte, (
+          ControleurPreferencesMushaf s,
+          _,
+        ) async {
+          s.basculer(page50);
+        });
+      }
+      await _ouvrir(telephone, compte, (
+        ControleurPreferencesMushaf s,
+        PreferencesMushaf Function() etat,
+      ) async {
+        compte._gestes['50|'] = _garde(
+          50,
+          pose: !pose,
+          dans: const Duration(minutes: 10),
+        );
+        s.basculer(page50);
+        await pumpEventQueue();
+        expect(etat().marquePages, pose ? <Object>[page50] : isEmpty);
+      });
+      expect(await _lus(ordinateur, compte), pose ? <String>['50'] : isEmpty);
+    });
+  }
+
+  test('un geste d avant une coupure, plus vieux que celui du compte, ne '
+      'l emporte pas', () async {
+    compte.enPanne = true;
+    await _ouvrir(telephone, compte, (ControleurPreferencesMushaf s, _) async {
+      s.basculer(page50);
+    });
+    compte
+      ..enPanne = false
+      .._gestes['50|'] = _garde(
+        50,
+        pose: false,
+        dans: const Duration(minutes: 10),
+      );
+    expect(await _lus(telephone, compte), isEmpty);
+  });
+
   test('un autre compte sur le meme appareil ne voit ni n envoie rien '
       'd ici', () async {
     compte.enPanne = true;
@@ -287,6 +341,26 @@ void main() {
         }),
         t.tc.coran.marquePages.plusAncienRetire,
       );
+    });
+
+    // L'horloge de l'appareil retarde : la premiere pose n'est pas retenue, elle
+    // repart, et c'est le second envoi qui fait sortir le plus ancien.
+    test('la liste est pleine au second envoi : le meme avis', () async {
+      compte
+        ..maximum = 3
+        ..avance = const Duration(minutes: 11);
+      expect(
+        await avisApres((ControleurPreferencesMushaf s) async {
+          compte._gestes['50|'] = _garde(
+            50,
+            pose: false,
+            dans: const Duration(minutes: 10),
+          );
+          s.basculer(page50);
+        }),
+        t.tc.coran.marquePages.plusAncienRetire,
+      );
+      expect(await _lus(ordinateur, compte), <String>['50', '3', '2']);
     });
 
     test('il reste de la place : aucun avis', () async {

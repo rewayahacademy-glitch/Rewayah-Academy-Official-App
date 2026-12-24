@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/admin/fiche_eleve_direction.dart';
+import '../../core/fiche_partage/fiche_partage.dart';
 import '../../core/gestion_eleves/corrections_dossier.dart'
     show faitsCorrectionsProvider;
 import '../../core/i18n/elision.dart';
@@ -34,6 +35,8 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/magasin/version_magasin.dart';
 import '../../core/offres/offre_horaire.dart'
     show NiveauDeclare, ObjectifApprentissage;
+import '../../core/presence/presence_finie.dart';
+import '../../core/presence/service_presence.dart' show PresenceTemps;
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/retour_bureau.dart';
@@ -724,28 +727,36 @@ class _SectionPresences extends StatelessWidget {
 
   final FicheEleveDirection fiche;
 
-  String _etat(String etat) {
-    final k = t.admin.ficheEleve.presences;
-    return switch (etat) {
-      'presente' ||
-      'reconnectee' ||
-      'sortie' ||
-      'finalisee' ||
-      'corrigee_manuel' ||
-      'deconnectee' ||
-      'en_reconnexion' => k.presente,
-      'en_retard' => k.enRetard,
-      'absente' => k.absente,
-      'excusee' => k.excusee,
-      _ => k.inconnue,
-    };
+  /// La meme phrase que l'Historique de la famille.
+  static String _phrase(SeanceFiche s) {
+    if (s.nonTenue) return t.historique.etat.nonTenu;
+    return <String>[
+      phrasePresenceFinie(
+            s.mesure ?? _depuisEtat(s.etat),
+            retardMinutes: s.retardMinutes,
+            minutesConnectees: s.minutesConnectees,
+          ) ??
+          t.presence.inconnu,
+      ?phraseCorrection(s.corrigePar),
+    ].join(' · ');
   }
+
+  /// Un serveur plus ancien ne rend que l'etat de la salle.
+  static PresenceTemps _depuisEtat(String etat) =>
+      switch (FichePartage.presenceDepuis(etat)) {
+        PresenceFiche.presente ||
+        PresenceFiche.enRetard => PresenceTemps.presente,
+        PresenceFiche.partielle => PresenceTemps.partielle,
+        PresenceFiche.absente => PresenceTemps.absente,
+        PresenceFiche.excusee => PresenceTemps.excusee,
+        null => PresenceTemps.inconnue,
+      };
 
   @override
   Widget build(BuildContext context) {
     final PresencesFiche p = fiche.presences;
     final k = t.admin.ficheEleve.presences;
-    if (p.total == 0) {
+    if (p.total == 0 && p.dernieres.isEmpty) {
       return _Section(
         nom: 'presences',
         titre: k.titre,
@@ -760,10 +771,12 @@ class _SectionPresences extends StatelessWidget {
         _ligne(k.seances, '${p.total}', chiffres: true),
         _ligne(k.presents, '${p.presents}', chiffres: true),
         _ligne(k.retards, '${p.retards}', chiffres: true),
+        if (p.partiels case final int n)
+          _ligne(t.historique.seance.presencePartielle, '$n', chiffres: true),
         _ligne(k.absents, '${p.absents}', chiffres: true),
         _ligne(k.excuses, '${p.excuses}', chiffres: true),
         for (final SeanceFiche s in p.dernieres)
-          _ligne(_date(s.debut), _etat(s.etat)),
+          _ligne(_date(s.debut), _phrase(s)),
       ],
     );
   }

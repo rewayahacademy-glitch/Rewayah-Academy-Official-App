@@ -696,8 +696,11 @@ class Traductions$presence$fr {
 	/// fr: 'À confirmer'
 	String get confirmationEnAttente => 'À confirmer';
 
-	/// fr: 'Correction manuelle'
-	String get corrigeeManuel => 'Correction manuelle';
+	/// fr: 'corrigé par la direction'
+	String get corrigeParDirection => 'corrigé par la direction';
+
+	/// fr: 'corrigé par l'enseignant'
+	String get corrigeParEnseignant => 'corrigé par l\'enseignant';
 
 	/// fr: 'Définitif'
 	String get finalisee => 'Définitif';
@@ -6475,15 +6478,6 @@ class Traductions$historiqueSeances$fr {
 
 	/// fr: '{jour} {numero} {mois}'
 	String date({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}';
-
-	/// fr: 'Présent'
-	String get present => 'Présent';
-
-	/// fr: 'Présent en partie'
-	String get partiel => 'Présent en partie';
-
-	/// fr: 'Absent'
-	String get absent => 'Absent';
 
 	/// fr: 'Présence pas encore connue'
 	String get inconnu => 'Présence pas encore connue';
@@ -24341,15 +24335,6 @@ class Traductions$enseignant$revenus$fr {
 	/// fr: 'Connecté pendant la fenêtre de paie'
 	String get seanceConnecte => 'Connecté pendant la fenêtre de paie';
 
-	/// fr: 'Présent'
-	String get present => 'Présent';
-
-	/// fr: 'Absent'
-	String get absent => 'Absent';
-
-	/// fr: 'Présent en partie'
-	String get presentPartiel => 'Présent en partie';
-
 	/// fr: 'Une présence en partie est payée comme une présence.'
 	String get partielleNote => 'Une présence en partie est payée comme une présence.';
 
@@ -24374,20 +24359,11 @@ class Traductions$enseignant$revenus$fr {
 	/// fr: 'Un élève connecté {minutes} minutes ou plus compte présent ; absent, il compte pour moitié si son mois est payé, pour rien sinon.'
 	String regleUnePhrase({required Object minutes}) => 'Un élève connecté ${minutes} minutes ou plus compte présent ; absent, il compte pour moitié si son mois est payé, pour rien sinon.';
 
-	/// fr: 'Présent, {minutes} min'
-	String motifPresent({required Object minutes}) => 'Présent, ${minutes} min';
+	/// fr: 'mois payé : moitié'
+	String get motifMoitie => 'mois payé : moitié';
 
-	/// fr: 'Absent, mois payé : moitié'
-	String get motifAbsentMoitie => 'Absent, mois payé : moitié';
-
-	/// fr: 'Absent, mois non payé : rien'
-	String get motifAbsentRien => 'Absent, mois non payé : rien';
-
-	/// fr: 'Présence partielle, {minutes} min, mois payé : moitié'
-	String motifPartielleMoitie({required Object minutes}) => 'Présence partielle, ${minutes} min, mois payé : moitié';
-
-	/// fr: 'Présence partielle, {minutes} min, mois non payé : rien'
-	String motifPartielleRien({required Object minutes}) => 'Présence partielle, ${minutes} min, mois non payé : rien';
+	/// fr: 'mois non payé : rien'
+	String get motifRien => 'mois non payé : rien';
 
 	/// fr: 'Aucun élève n'est venu. Séance comptée : vous étiez dans la salle {minutes} minutes.'
 	String seanceClasseComptee({required Object minutes}) => 'Aucun élève n\'est venu. Séance comptée : vous étiez dans la salle ${minutes} minutes.';
@@ -47925,21 +47901,6 @@ class Traductions$admin$ficheEleve$presences$fr {
 
 	/// fr: 'Dernières séances'
 	String get dernieres => 'Dernières séances';
-
-	/// fr: 'Présent'
-	String get presente => 'Présent';
-
-	/// fr: 'En retard'
-	String get enRetard => 'En retard';
-
-	/// fr: 'Absent'
-	String get absente => 'Absent';
-
-	/// fr: 'Excusé'
-	String get excusee => 'Excusé';
-
-	/// fr: 'Présence pas encore connue'
-	String get inconnue => 'Présence pas encore connue';
 }
 
 // Path: admin.ficheEleve.progression

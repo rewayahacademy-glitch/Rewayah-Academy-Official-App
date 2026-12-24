@@ -329,7 +329,7 @@ class FeuilleFiche extends StatelessWidget {
                     in fiche.dernieresSeances.take(n))
                   <String>[
                     dateSeance(seance.debut),
-                    libellePresence(seance.presence, feminin: fiche.feminin),
+                    libelleSeance(seance, feminin: fiche.feminin),
                   ],
               ],
             ),

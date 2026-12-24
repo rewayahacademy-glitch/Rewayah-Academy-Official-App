@@ -49,6 +49,8 @@ PresenceParticipant _presence({
   required String seanceId,
   EtatPresence etat = EtatPresence.absente,
   bool consolide = false,
+  PresenceTemps temps = PresenceTemps.inconnue,
+  CorrigePar? par,
 }) => PresenceParticipant(
   seanceId: seanceId,
   profilId: 'eleve-1',
@@ -57,6 +59,8 @@ PresenceParticipant _presence({
   identifiantImmuable: 'STUD-000001',
   etat: etat,
   consolide: consolide,
+  presenceTemps: temps,
+  corrigePar: par,
 );
 
 Future<void> _monter(WidgetTester tester, FauxServiceSuivi suivi) async {
@@ -100,6 +104,32 @@ void main() {
       );
       expect(find.text('Sofia'), findsNothing);
       expect(find.text('STUD-000001'), findsNothing);
+    });
+
+    testWidgets('dit qui a corrigé sa présence, comme à son parent', (
+      WidgetTester tester,
+    ) async {
+      _fenetre(tester);
+      await _monter(
+        tester,
+        FauxServiceSuivi(
+          seancesRendues: <Seance>[_seance(id: 's1', ilYAMinutes: 90)],
+          presencesRendues: <PresenceParticipant>[
+            _presence(
+              seanceId: 's1',
+              etat: EtatPresence.excusee,
+              consolide: true,
+              temps: PresenceTemps.excusee,
+              par: CorrigePar.direction,
+            ),
+          ],
+        ),
+      );
+      expect(
+        find.widgetWithText(StatusPill, t.presence.excusee),
+        findsOneWidget,
+      );
+      expect(find.text(t.presence.corrigeParDirection), findsOneWidget);
     });
 
     testWidgets('ne montre pas la décision de correction', (

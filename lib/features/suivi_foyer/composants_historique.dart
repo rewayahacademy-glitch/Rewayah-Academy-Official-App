@@ -302,6 +302,7 @@ class LigneHistorique extends StatelessWidget {
     this.annulee = false,
     this.enTable = false,
     this.raison,
+    this.correction,
   });
 
   /// Vrai : la ligne est une ligne de table, en colonnes alignees sur
@@ -313,6 +314,10 @@ class LigneHistorique extends StatelessWidget {
   /// [lignesRaison] lignes : la ligne entiere ouvre le detail, ou elle se lit
   /// en entier (jamais un lien dans la ligne).
   final String? raison;
+
+  /// Qui a corrige la presence (« corrigé par la direction »), en petit sous la
+  /// pastille, ou `null`.
+  final String? correction;
 
   /// Les lignes de [raison] au plus, dans la ligne : celles d'une portion de
   /// la regle 7 (`TexteToutLire.lignesPortion`), pour qu'une raison connue
@@ -396,7 +401,11 @@ class LigneHistorique extends StatelessWidget {
     );
     final Widget pastilleSeule = annulee
         ? PastilleEtatSeance(etat: EtatPastilleSeance.annulee, libelle: statut)
-        : StatusPill(libelle: statut, ton: ton);
+        : PastillePresenceFinie(
+            libelle: statut,
+            ton: ton,
+            correction: correction,
+          );
     // La raison d'une seance annulee, sous sa pastille, la ou elle est.
     final String? motif = raison;
     final Widget pastille = motif == null
@@ -592,9 +601,13 @@ class EntreeHistorique {
     required this.ton,
     required this.semantique,
     required this.onPress,
+    this.correction,
     this.annulee = false,
     this.raison,
   });
+
+  /// Voir [LigneHistorique.correction].
+  final String? correction;
 
   /// Voir [LigneHistorique.raison].
   final String? raison;
@@ -643,6 +656,7 @@ class EntreeHistorique {
     annulee: annulee,
     enTable: enTable,
     raison: raison,
+    correction: correction,
   );
 }
 
@@ -805,6 +819,47 @@ class SuiteHistorique extends ConsumerWidget {
         enCours: lues.isLoading,
         onPress: ref.read(pagesSuiviProvider.notifier).suite,
       ),
+    );
+  }
+}
+
+/// La pastille de presence d'une seance finie et, dessous en petit, qui l'a
+/// corrigee.
+class PastillePresenceFinie extends StatelessWidget {
+  /// Cree la pastille.
+  const PastillePresenceFinie({
+    required this.libelle,
+    required this.ton,
+    super.key,
+    this.correction,
+  });
+
+  /// L'etat.
+  final String libelle;
+
+  /// Son ton.
+  final TonEtat ton;
+
+  /// « corrigé par la direction », ou nul.
+  final String? correction;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget pastille = StatusPill(libelle: libelle, ton: ton);
+    if (correction == null) return pastille;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        pastille,
+        Ecart.vXs,
+        Text(
+          correction!,
+          style: AppPalette.of(context).inkMuted.applyTo(
+            Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -419,7 +419,8 @@ class _Traductions$presence$en extends Traductions$presence$fr {
 	@override String get absente => 'Absence';
 	@override String get excusee => 'Excused absence';
 	@override String get confirmationEnAttente => 'To confirm';
-	@override String get corrigeeManuel => 'Manual correction';
+	@override String get corrigeParDirection => 'corrected by the academy';
+	@override String get corrigeParEnseignant => 'corrected by the teacher';
 	@override String get finalisee => 'Final';
 	@override String get inconnu => 'Attendance not known yet';
 	@override String get entreeInstant => 'in the room just now';
@@ -3330,9 +3331,6 @@ class _Traductions$historiqueSeances$en extends Traductions$historiqueSeances$fr
 	@override String get travailRelire => 'Before the next class: reread what was studied.';
 	@override String get deuxDeSuite => '“Needs reinforcing” at two end-of-session checks in a row.';
 	@override String date({required Object jour, required Object mois, required Object numero}) => '${jour} ${mois} ${numero}';
-	@override String get present => 'Present';
-	@override String get partiel => 'Present for part of it';
-	@override String get absent => 'Absent';
 	@override String get inconnu => 'Attendance not known yet';
 	@override String get sansPoint => 'End-of-session check not done yet';
 	@override String arret({required Object page}) => 'The class stopped at page ${page}';
@@ -11482,9 +11480,6 @@ class _Traductions$enseignant$revenus$en extends Traductions$enseignant$revenus$
 	@override String get seanceDuree => 'Paid length';
 	@override String get seanceDureeNonPrecisee => 'See the academy statement';
 	@override String get seanceConnecte => 'Connected during the pay window';
-	@override String get present => 'Present';
-	@override String get absent => 'Absent';
-	@override String get presentPartiel => 'Partly present';
 	@override String get partielleNote => 'A partial attendance is paid as an attendance.';
 	@override String sansDureePayee({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} session is counted at connection time: its paid length is not specified. The academy statement is authoritative.',
@@ -11495,11 +11490,8 @@ class _Traductions$enseignant$revenus$en extends Traductions$enseignant$revenus$
 	@override String get absentAvant => '2. An absent student does not count';
 	@override String get absentAvantDetail => 'For an absent student, nothing is paid for this session.';
 	@override String regleUnePhrase({required Object minutes}) => 'A student connected for ${minutes} minutes or more counts as present; an absent student counts for half if their month is paid, for nothing otherwise.';
-	@override String motifPresent({required Object minutes}) => 'Present, ${minutes} min';
-	@override String get motifAbsentMoitie => 'Absent, month paid: half';
-	@override String get motifAbsentRien => 'Absent, month not paid: nothing';
-	@override String motifPartielleMoitie({required Object minutes}) => 'Partial attendance, ${minutes} min, month paid: half';
-	@override String motifPartielleRien({required Object minutes}) => 'Partial attendance, ${minutes} min, month not paid: nothing';
+	@override String get motifMoitie => 'month paid: half';
+	@override String get motifRien => 'month not paid: nothing';
 	@override String seanceClasseComptee({required Object minutes}) => 'No student came. Session counted: you were in the room for ${minutes} minutes.';
 	@override String seanceClasseSansPreuve({required Object minutes}) => 'No student came. Nothing is due: the room does not show you there on time for ${minutes} minutes.';
 	@override String get seanceClasseAucunEleve => 'No student came. Nothing is due: no student has a paid month.';
@@ -23380,11 +23372,6 @@ class _Traductions$admin$ficheEleve$presences$en extends Traductions$admin$fiche
 	@override String get absents => 'Absent';
 	@override String get excuses => 'Excused';
 	@override String get dernieres => 'Latest sessions';
-	@override String get presente => 'Present';
-	@override String get enRetard => 'Late';
-	@override String get absente => 'Absent';
-	@override String get excusee => 'Excused';
-	@override String get inconnue => 'Attendance not known yet';
 }
 
 // Path: admin.ficheEleve.progression

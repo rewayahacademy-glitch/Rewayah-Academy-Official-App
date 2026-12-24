@@ -72,6 +72,8 @@ SET LOCAL session_replication_role = 'origin';
 SELECT pg_temp.vrai(pg_temp.lit('remplacant', 's1') = '' AND pg_temp.lit('autre', 's1') <> '',
                     '5 la seance passee a un autre, le premier remplacant ne lit plus rien');
 
-\ir ../migrations/20261226320000_presence_pour_le_remplacant.sql
-SELECT pg_temp.vrai(true, '6 la migration se rejoue');
+-- La vue a depuis une colonne de plus (20261226330000) : c'est la derniere definition qui se rejoue.
+\ir ../migrations/20261226330000_retard_apres_la_seance.sql
+SELECT pg_temp.vrai(pg_temp.lit('autre', 's1') <> '' AND pg_temp.lit('remplacant', 's1') = '',
+                    '6 la migration se rejoue, les droits restent');
 ROLLBACK;

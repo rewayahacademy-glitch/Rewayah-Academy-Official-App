@@ -28,13 +28,14 @@ import '../../core/widgets/nav_shell.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/status_pill.dart';
 import '../pause_famille/entree_pause.dart';
 import '../point_seance/historique_seances.dart';
 import '../suivi_foyer/carte_messages_academie.dart';
 import '../suivi_foyer/carte_suivi_pedagogique.dart';
-import '../suivi_foyer/composants_historique.dart' show SuiteHistorique;
-import '../suivi_foyer/filtres_historique.dart' show libelleStatut, statutDe;
+import '../suivi_foyer/composants_historique.dart'
+    show PastillePresenceFinie, SuiteHistorique;
+import '../suivi_foyer/filtres_historique.dart'
+    show correctionDe, libelleStatut, statutDe;
 import '../suivi_foyer/vue_suivi_foyer.dart';
 import 'entree_bibliotheque.dart';
 
@@ -317,8 +318,10 @@ List<ColonneDonnees<LigneSuivi>> _colonnesSuiviEleve({
     texte: (LigneSuivi l) => _libelleEtat(l, maintenant),
     rendu: (BuildContext context, LigneSuivi ligne) {
       final Widget etat = Semantics(
-        label:
-            '${t.eleve.suivi.colonneEtat} : ${_libelleEtat(ligne, maintenant)}',
+        label: <String>[
+          '${t.eleve.suivi.colonneEtat} : ${_libelleEtat(ligne, maintenant)}',
+          if (!_enCours(ligne, maintenant)) ?correctionDe(ligne),
+        ].join(', '),
         excludeSemantics: true,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
@@ -334,9 +337,10 @@ List<ColonneDonnees<LigneSuivi>> _colonnesSuiviEleve({
                   vue: ligne.presence,
                   afficherConsolide: false,
                 )
-              : StatusPill(
+              : PastillePresenceFinie(
                   libelle: libelleStatut(ligne),
                   ton: statutDe(ligne).ton,
+                  correction: correctionDe(ligne),
                 ),
         ),
       );
