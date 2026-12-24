@@ -170,7 +170,7 @@ void main() {
       expect(lecture.lus, <String>['e1']);
       // Vu sur le banc le 11/11 au soir : seul avant son enseignant, l'enfant
       // lisait « Restez sur cet ecran... votre enseignant » au-dessus de
-      // « Ton micro s'ouvrira ». La scene d'attente le tutoie aussi.
+      // « Tu pourras ouvrir ton micro ». La scene d'attente le tutoie aussi.
       expect(find.text(t.salle.seulEnseignantDetailTutoie), findsOneWidget);
       expect(find.text(t.salle.seulEnseignantDetail), findsNothing);
       expect(find.text(t.salle.seulEnseignant), findsNothing);

@@ -28,6 +28,7 @@ import '../reseau/service_reseau.dart';
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import '../theme/app_delais.dart';
+import '../video/garde_fermeture.dart';
 import 'visibilite_onglet.dart';
 
 /// Ce qu'a fait la personne signalee : recevoir un message, ou lire un fil
@@ -304,6 +305,8 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
   // Un changement arrive (ou peut-etre manque) pendant que l'application etait
   // cachee ; le retour relit une fois.
   bool aRelireAuRetour = false;
+  // Un message est arrive pendant une seance.
+  bool avisApresSeance = false;
 
   // Un seul minuteur de repli a la fois, rearme apres son tic.
   void armerRepli() {
@@ -361,6 +364,16 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
     }
   }
 
+  void direNouveau() => ref
+      .read(avisEphemereProvider.notifier)
+      .dire(t.com.messages.direct.nouveau);
+
+  void auChangementDAppel() {
+    if (GardeFermeture.armee || !avisApresSeance) return;
+    avisApresSeance = false;
+    direNouveau();
+  }
+
   void auSignal(SignalMessages signal) {
     switch (signal) {
       case CanalMessagesRejoint():
@@ -374,9 +387,13 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
         }
         if (f.nature == NatureSignalMessages.message &&
             ref.read(filAfficheProvider) != f.filId) {
-          ref
-              .read(avisEphemereProvider.notifier)
-              .dire(t.com.messages.direct.nouveau);
+          // Pendant une seance, rien qui ne la concerne pas (directeur,
+          // 23/12/2026) : l'avis attend la sortie, et ne se dit qu'une fois.
+          if (GardeFermeture.armee) {
+            avisApresSeance = true;
+          } else {
+            direNouveau();
+          }
         }
     }
   }
@@ -421,6 +438,7 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
   };
 
   ouvrir();
+  GardeFermeture.suivi.addListener(auChangementDAppel);
   vue = visibilite.changements().listen((bool v) {
     if (v == visible) return;
     visible = v;
@@ -449,6 +467,7 @@ final Provider<void> veilleMessagesProvider = Provider<void>((Ref ref) {
     ouvrir();
   });
   ref.onDispose(() {
+    GardeFermeture.suivi.removeListener(auChangementDAppel);
     repli?.cancel();
     fenetreRejointe?.cancel();
     reouverture?.cancel();

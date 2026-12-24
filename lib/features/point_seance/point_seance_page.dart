@@ -5,20 +5,26 @@
 // et envoie. Guide de l'enseignant, partie 5 : tant que ce point manque, la
 // paie du mois attend ; la page le dit avant l'envoi.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/fraicheur/avis_ephemere.dart'
+    show AvisEphemereControleur, avisEphemereProvider;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/point_seance/brouillon_point.dart';
+import '../../core/point_seance/phrase_point_envoye.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/tc_horloge/mon_horloge.dart' show chezMoi, heureChezMoi;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -121,6 +127,7 @@ class PointSeancePage extends ConsumerWidget {
         key: ValueKey<String>('point-${point.seanceId}-${point.envoye}'),
         point: point,
         onRelire: relire,
+        onFermer: () => _retour(context),
       );
     }
 
@@ -147,10 +154,18 @@ class PointSeancePage extends ConsumerWidget {
 }
 
 class _Formulaire extends ConsumerStatefulWidget {
-  const _Formulaire({required this.point, required this.onRelire, super.key});
+  const _Formulaire({
+    required this.point,
+    required this.onRelire,
+    required this.onFermer,
+    super.key,
+  });
 
   final PointSeance point;
   final VoidCallback onRelire;
+
+  /// Le point est recu : la page se ferme, la seance porte « Point envoyé ».
+  final VoidCallback onFermer;
 
   @override
   ConsumerState<_Formulaire> createState() => _FormulaireState();
@@ -220,19 +235,36 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
 
   void _noteChangee() {
     if (!_noteTouchee && _note.text == _noteDe(widget.point)) return;
-    _noteTouchee = true;
+    setState(() => _noteTouchee = true);
     _garder();
   }
 
   void _pageChangee() {
     if (!_pageTouchee && _page.text == _pageDe(widget.point)) return;
-    _pageTouchee = true;
+    setState(() => _pageTouchee = true);
     _garder();
   }
 
   void _toucher(String eleveId, ReponsePoint reponse) {
     setState(() => _touchees[eleveId] = reponse);
     _garder();
+  }
+
+  /// Un toucher qui repond pour l'eleve tire et envoie le point.
+  Future<void> _repondreEtEnvoyer(String eleveId, ReponsePoint reponse) {
+    _toucher(eleveId, reponse);
+    return _envoyer();
+  }
+
+  /// Quelque chose differe de ce que le serveur a deja : sans changement, une
+  /// correction n'est pas proposee, et le meme point ne repart pas.
+  bool get _change {
+    final Map<String, ReponsePoint> reponses = _reponses;
+    return _note.text.trim() != _noteDe(widget.point).trim() ||
+        _page.text.trim() != _pageDe(widget.point) ||
+        widget.point.eleves.any(
+          (ElevePoint e) => reponses[e.eleveId] != e.reponse,
+        );
   }
 
   /// Garde la saisie : quitter la page, ou la voir se relire, ne perd rien.
@@ -291,7 +323,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     RefusPoint.reseau => t.pointSeance.refusReseau,
   };
 
-  Future<void> _envoyer([Map<String, ReponsePoint>? reponses]) async {
+  Future<void> _envoyer() async {
     final PortPointSeance? port = ref.read(portPointSeanceProvider);
     // Lu avant l'attente : le point recu ne doit plus etre reclame, meme si la
     // personne a deja quitte la page.
@@ -300,7 +332,8 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
       listen: false,
     );
     final String seanceId = widget.point.seanceId;
-    if (port == null || _envoi) return;
+    final bool correction = widget.point.envoye;
+    if (port == null || _envoi || (correction && !_change)) return;
     final int? page = _pageSaisie;
     if (page == -1) {
       setState(() => _pageInvalide = true);
@@ -313,9 +346,9 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     });
     try {
       final String note = _note.text.trim();
-      await port.envoyer(
+      final PointSeance? recu = await port.envoyer(
         seanceId,
-        reponses ?? _reponses,
+        _reponses,
         note: note.isEmpty ? null : note,
         pageArret: page,
       );
@@ -323,6 +356,20 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
       portee.read(brouillonsPointProvider.notifier).effacer(seanceId);
       portee.invalidate(pointSeanceProvider(seanceId));
       relireApresPoint(portee.invalidate);
+      final AvisEphemereControleur avis = portee.read(
+        avisEphemereProvider.notifier,
+      );
+      avis.reussite(
+        correction
+            ? t.pointSeance.corrige
+            : phrasePointEnvoye(recu?.envoyeLe, maintenant: DateTime.now()),
+      );
+      // La page se ferme, sauf si la personne est deja ailleurs.
+      if (mounted &&
+          cheminAffiche(GoRouter.of(context)) ==
+              Routes.pointSeancePour(seanceId)) {
+        widget.onFermer();
+      }
     } on EchecPointSeance catch (e) {
       if (!mounted) return;
       setState(() => _echec = _phraseRefus(e.refus));
@@ -350,6 +397,9 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
       for (final ElevePoint e in point.eleves)
         if (!e.tire) e,
     ];
+    // Un seul present : le toucher de sa reponse envoie le point.
+    final bool unToucher =
+        tire != null && !point.envoye && point.eleves.length == 1;
     final DateTime? jusqua = point.modifiableJusqua;
     final TextStyle corps = Theme.of(context).textTheme.bodyLarge!;
     final TextStyle doux = AppPalette.of(context).inkMuted.applyTo(corps);
@@ -362,20 +412,25 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
           BandeauAttention(
             key: const ValueKey<String>('point-seance-envoye'),
             ton: TonEtat.succes,
-            titre: t.pointSeance.envoyeTitre,
+            titre: phrasePointEnvoye(
+              point.envoyeLe,
+              maintenant: DateTime.now(),
+            ),
             message: modifiable && jusqua != null
                 ? t.pointSeance.envoyeCorrigible(
-                    numero: '${jusqua.day}',
-                    mois: t.commun.dates.mois[jusqua.month - 1],
-                    heure:
-                        '${jusqua.hour.toString().padLeft(2, '0')}:'
-                        '${jusqua.minute.toString().padLeft(2, '0')}',
+                    numero: '${chezMoi(jusqua).day}',
+                    mois: t.commun.dates.mois[chezMoi(jusqua).month - 1],
+                    heure: heureChezMoi(jusqua),
                   )
                 : t.pointSeance.envoyeFige,
           ),
           Ecart.vXl,
         ] else if (modifiable) ...<Widget>[
-          Text(t.pointSeance.intro, style: doux),
+          Text(
+            unToucher ? t.pointSeance.introUn : t.pointSeance.intro,
+            key: const ValueKey<String>('point-seance-intro'),
+            style: doux,
+          ),
           Ecart.vSm,
           // Guide de l'enseignant, partie 5 (P7) : dit avant l'envoi.
           Text(
@@ -425,7 +480,9 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
                           ? null
                           : reponses[tire.eleveId],
                       modifiable: modifiable,
-                      onChoix: (ReponsePoint r) => _toucher(tire.eleveId, r),
+                      onChoix: (ReponsePoint r) => unToucher
+                          ? unawaited(_repondreEtEnvoyer(tire.eleveId, r))
+                          : _toucher(tire.eleveId, r),
                     ),
                     if (reponses[tire.eleveId] == ReponsePoint.pasEcoute) ...[
                       Ecart.vMd,
@@ -444,10 +501,10 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
                         ),
                         libelle: t.pointSeance.pasEcoute,
                         alignerEnDebut: true,
-                        onPress: () => _envoyer(<String, ReponsePoint>{
-                          ...reponses,
-                          tire.eleveId: ReponsePoint.pasEcoute,
-                        }),
+                        onPress: () => _repondreEtEnvoyer(
+                          tire.eleveId,
+                          ReponsePoint.pasEcoute,
+                        ),
                       ),
                     ],
                   ],
@@ -519,7 +576,9 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
           nature: NatureAvis.echec,
           persistant: true,
         ),
-        if (modifiable) ...<Widget>[
+        // Un point deja recu ne se renvoie pas tel quel : le bouton vient avec
+        // le premier changement.
+        if (modifiable && (!point.envoye || _change)) ...<Widget>[
           Ecart.vLg,
           if (tireRepondu)
             Align(
@@ -533,9 +592,9 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
                 onPress: _envoyer,
               ),
             )
-          else
+          else if (!unToucher)
             // Un bouton qui ne peut pas aboutir n'est pas rendu : la phrase
-            // dit ce qui manque.
+            // dit ce qui manque (seul present : le texte du haut le dit deja).
             Text(
               t.pointSeance.manqueTire(prenom: tire.prenom),
               key: const ValueKey<String>('point-seance-manque-tire'),

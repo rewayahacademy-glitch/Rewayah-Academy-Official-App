@@ -22,7 +22,6 @@ import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/status_pill.dart';
 import '../compte/carte_rubriques.dart';
 import '../journal_sorties/section_sorties_seance.dart';
 import 'bloc_compte_rendu.dart';
@@ -260,7 +259,11 @@ class _Contenu extends ConsumerWidget {
                     etat: EtatPastilleSeance.annulee,
                     libelle: libelleStatut(ligne),
                   )
-                : StatusPill(libelle: libelleStatut(ligne), ton: statut.ton),
+                : PastillePresenceFinie(
+                    libelle: libelleStatut(ligne),
+                    ton: statut.ton,
+                    correction: correctionDe(ligne),
+                  ),
           ),
           if (arrivee != null)
             LigneCleValeur(

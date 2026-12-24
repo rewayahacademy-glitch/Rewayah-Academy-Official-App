@@ -15,6 +15,7 @@ Map<String, Object?> pointAFaireBrut({bool envoye = false, int? page = 14}) =>
       'tenue': true,
       'envoye': envoye,
       'peut_envoyer': true,
+      'envoye_le': envoye ? '2026-11-12T18:05:00Z' : null,
       'modifiable_jusqua': envoye ? '2026-11-13T18:05:00Z' : null,
       'eleve_tire': 'e1',
       'note': envoye ? 'Bilal confond ba et ta.' : null,
@@ -52,6 +53,15 @@ Map<String, Object?> pointAFaireBrut({bool envoye = false, int? page = 14}) =>
         },
       ],
     };
+
+/// Le meme point avec Aicha pour seule presente.
+Map<String, Object?> pointUnSeulPresent({bool envoye = false}) {
+  final Map<String, Object?> brut = pointAFaireBrut(envoye: envoye);
+  return <String, Object?>{
+    ...brut,
+    'eleves': <Object?>[(brut['eleves']! as List<Object?>).first],
+  };
+}
 
 /// L'historique d'un eleve « A renforcer » ; [academie] : avec la note, le
 /// tirage et « deux de suite » (enseignant, direction).

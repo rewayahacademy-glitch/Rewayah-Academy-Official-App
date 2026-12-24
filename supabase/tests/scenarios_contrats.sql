@@ -83,11 +83,11 @@ SELECT pg_temp.qui(pg_temp.u('ass'));
 SELECT pg_temp.vrai(pg_temp.refus('SELECT public.contrats_direction()') = '42501', '3. pas un collaborateur');
 SELECT pg_temp.qui(pg_temp.u('adm'));
 SELECT pg_temp.vrai(x #>> '{versions,0,etat}' = 'prete' AND (SELECT string_agg((v ->> 'version') || ' ' || (v ->> 'etat'), ',' ORDER BY v ->> 'version', v ->> 'sorte')
-       FROM jsonb_array_elements(x -> 'versions') v) = '2026-12-22 remplacee,2026-12-22 remplacee,2026-12-23 prete,2026-12-23 prete'
+       FROM jsonb_array_elements(x -> 'versions') v) = '2026-12-22 remplacee,2026-12-22 remplacee,2026-12-23 prete,2026-12-23 prete,2026-12-24 prete'
   AND (SELECT count(*) FROM jsonb_array_elements(x -> 'personnes') p WHERE p ->> 'profil_id' IN (pg_temp.u('prof')::text, pg_temp.u('arabe')::text)) = 2
   AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(x -> 'personnes') p WHERE p ->> 'profil_id' IN (pg_temp.u('cand')::text, pg_temp.u('solo')::text))
   AND (SELECT p ->> 'ancien_version' FROM jsonb_array_elements(x -> 'personnes') p WHERE p ->> 'profil_id' = pg_temp.u('prof')::text) = '2026-10-jur',
-  '3. deux versions prêtes, les précédentes remplacées sans avoir servi ; les personnes concernées seulement') FROM (SELECT public.contrats_direction() AS x) r;
+  '3. les versions prêtes, les précédentes remplacées sans avoir servi ; les personnes concernées seulement') FROM (SELECT public.contrats_direction() AS x) r;
 SELECT pg_temp.vrai(pg_temp.piece(x -> 'pieces', 'contrat') LIKE '%[nom de la personne qui signe pour l''académie]%'
   AND jsonb_array_length(x -> 'pieces') = 5, '3. l''aperçu dit ce qui viendra')
   FROM (SELECT public.contrat_apercu('teacher_service_contract', '2026-12-23', 'fr') AS x) r;
@@ -245,6 +245,39 @@ SELECT pg_temp.vrai(public.contrat_signer('2026-12-23', 'en', 'Amina Exemple', c
   '{"religion": true, "debut_immediat": false}') ->> 'etat' = 'en_cours', '8. la famille signe');
 SELECT pg_temp.vrai((SELECT s.accords FROM private.contrats_signatures s WHERE s.profile_id = pg_temp.u('mere'))
   = '{"religion": true, "debut_immediat": false}'::jsonb, '8. la réponse est gardée, dans les deux sens');
+-- La version du 24/12 : une séance annulée reste due et se reporte ; le cours individuel y figure, avec ses nombres.
+SELECT set_config('t.enseignant', (SELECT jsonb_agg(to_jsonb(v) ORDER BY v.version)::text FROM private.contrats_versions v WHERE v.sorte = 'teacher_service_contract'), true);
+SELECT pg_temp.vrai(public.contrat_lire('fr') ->> 'a_signer' = 'false', '8. posée, la nouvelle version ne demande rien');
+SELECT pg_temp.qui(pg_temp.u('adm'));
+SELECT pg_temp.vrai(public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-24', 'Nom Essai', 'directeur') ? 'prevenus'
+  AND pg_temp.refus($$SELECT public.contrat_mettre_en_vigueur('family_service_contract', '2026-12-22', 'Nom Essai', 'directeur')$$) = '22023',
+  '8. la nouvelle version entre en vigueur, une plus ancienne ne revient pas');
+SELECT pg_temp.vrai((SELECT jsonb_agg(to_jsonb(v) ORDER BY v.version)::text FROM private.contrats_versions v WHERE v.sorte = 'teacher_service_contract')
+  = current_setting('t.enseignant'), '8. le contrat de l''enseignant ne bouge pas');
+SELECT pg_temp.qui(pg_temp.u('mere'));
+SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.contrat_signer(%L, %L, %L, %L, %L)', '2026-12-23', 'en', 'Amina Exemple',
+  current_setting('t.f')::jsonb ->> 'empreinte', '{"religion": true, "debut_immediat": false}')) = 'PT409', '8. l''ancien texte ne se signe plus');
+UPDATE public.app_config SET value = '9100' WHERE key = 'individuel.prix_mensuel_mineur';
+UPDATE public.app_config SET value = '9900' WHERE key = 'individuel.prix_mensuel_adulte_mineur';
+UPDATE public.app_config SET value = '40' WHERE key = 'individuel.duree_minutes';
+UPDATE public.app_config SET value = '2' WHERE key = 'individuel.seances_par_semaine';
+SELECT pg_temp.vrai(bool_and(x ->> 'a_signer' = 'true' AND x ->> 'version' = '2026-12-24' AND x #>> '{signature,etat}' = 'en_cours'
+    AND jsonb_array_length(x -> 'points') = 7 AND (x -> 'points')::text !~ '\{[a-z_0-9]+\}'
+    AND pg_temp.piece(x -> 'pieces', 'contrat') !~ '\{[a-z_0-9]+\}'
+    AND pg_temp.piece(x -> 'pieces', 'contrat') ~ '91' AND pg_temp.piece(x -> 'pieces', 'contrat') ~ '99' AND pg_temp.piece(x -> 'pieces', 'contrat') ~ '40'
+    AND (x #>> '{points,1,texte}') ~ '91' AND (x #>> '{points,1,texte}') ~ '99' AND (x #>> '{points,1,texte}') ~ '40'),
+  '8. les trois langues disent le cours individuel avec les réglages du jour') FROM unnest(ARRAY['fr', 'en', 'ar']) l,
+  LATERAL (SELECT public.contrat_lire(l) AS x) r;
+SELECT pg_temp.vrai(t LIKE '%En cours individuel : 91_$ par mois pour un enfant, 99_$ pour un adulte.%'
+    AND t LIKE '%2 séances par semaine au plus, de 40 minutes chacune%'
+    AND t LIKE '%reste due à l''élève : elle est reportée à une autre date, tant qu''il est inscrit. Passé les 14 jours de l''article 7, son prix n''est pas rendu.%'
+    AND t LIKE '%Si vous arrêtez de vous-même avant la nouvelle date, la séance n''est ni reportée ni remboursée.%'
+    AND t NOT LIKE '%rend le prix de cette séance%', '8. une séance annulée est reportée, son prix n''est pas rendu')
+  FROM (SELECT pg_temp.piece(public.contrat_lire('fr') -> 'pieces', 'contrat') AS t) r;
+SELECT pg_temp.vrai(public.contrat_signer('2026-12-24', 'fr', 'Amina Exemple', public.contrat_lire('fr') ->> 'empreinte',
+    '{"religion": true, "debut_immediat": false}') ->> 'etat' = 'en_cours', '8. elle signe la nouvelle');
+SELECT pg_temp.vrai((SELECT string_agg(s.version || CASE WHEN s.remplacee_le IS NULL THEN '' ELSE ' remplacee' END, ',' ORDER BY s.version)
+  FROM private.contrats_signatures s WHERE s.profile_id = pg_temp.u('mere')) = '2026-12-23 remplacee,2026-12-24', '8. l''ancienne signature est gardée');
 SELECT pg_temp.qui(pg_temp.u('adm'));
 SELECT pg_temp.vrai((SELECT p ->> 'attendre_delai' FROM jsonb_array_elements(public.contrats_direction() -> 'personnes') p
   WHERE p ->> 'profil_id' = pg_temp.u('mere')::text) = 'true', '8. la direction voit qu''il faut attendre la fin du délai');

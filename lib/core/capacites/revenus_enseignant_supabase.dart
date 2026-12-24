@@ -11,6 +11,7 @@
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../presence/service_presence.dart' show CorrigePar, PresenceTemps;
 import 'autres_revenus_supabase.dart';
 import 'capacite_indisponible.dart';
 import 'examens_paie_supabase.dart';
@@ -359,7 +360,13 @@ class RevenusEnseignantSupabase implements PortRevenusEnseignant {
           : montantJson(part, 'part'),
       presence: PresenceRevenus.depuisJson(e['presence']),
       motif: MotifPaieEleve.depuisJson(m?['motif']),
-      minutesConnecte: _minutesOuNul(m, 'minutes'),
+      minutesConnecte:
+          _minutesOuNul(m, 'minutes') ?? _minutesOuNul(e, 'minutesConnecte'),
+      mesure: e['mesure'] == null
+          ? null
+          : PresenceTemps.depuisSql(e['mesure'] as String?),
+      retardMinutes: _minutesOuNul(e, 'retardMinutes'),
+      corrigePar: CorrigePar.depuis(e['corrigePar']),
     );
   }
 

@@ -149,71 +149,228 @@ class _PeintreCadre extends CustomPainter {
       ancien.ferme != ferme;
 }
 
-/// Le cartouche d'un nom de sourate : deux filets, et l'ornement plein de la
-/// marge a chaque extremite. Meme couleur et meme regle que le cadre de la
-/// page : un dessin dans son propre `RepaintBoundary`.
-class FiletsCartoucheMushaf extends StatelessWidget {
-  /// Cree le dessin du cartouche.
-  const FiletsCartoucheMushaf({required this.couleur, super.key});
+/// L'en-tete d'une sourate : le nom dans un medaillon au centre, deux filets, et
+/// l'ornement de la marque a chaque bord (directeur, 24/12/2026 : « L'entête de
+/// la 3 mais le conteneur du nom doit avoir la même largeur pour toutes les
+/// sourates avec n'importe quel nom »).
+///
+/// Tout se mesure sur la largeur de la ligne, jamais sur le nom ni sur le corps
+/// de la page (il change un peu d'une page a l'autre) : le medaillon a **une
+/// seule largeur**, celle qu'il faut au nom le plus long, et les filets la meme
+/// longueur partout. Un nom ne se reduit jamais. Meme couleur
+/// et meme regle que le cadre de la page : un dessin dans son propre
+/// `RepaintBoundary`.
+class EnteteSourateOrnee extends StatelessWidget {
+  /// Cree l'en-tete du nom [titre], ecrit en [style].
+  const EnteteSourateOrnee({
+    required this.titre,
+    required this.style,
+    required this.couleur,
+    required this.fond,
+    this.nomLePlusLong = nomLePlusLongMushaf,
+    this.taille,
+    super.key,
+  });
 
-  /// L'unique couleur du dessin.
+  /// Le nom, tel que la page l'ecrit.
+  final String titre;
+
+  /// Son style ; la taille vient de la ligne ([tailleDuNom]).
+  final TextStyle style;
+
+  /// La couleur du trait.
   final Color couleur;
 
-  static const double _partOrnement = 0.6;
+  /// Le fond du medaillon.
+  final Color fond;
 
-  /// La largeur que prennent les ornements d'une extremite, pour une hauteur de
-  /// cartouche [hauteur] : le texte doit rester en dehors.
-  static double reserve(double hauteur) =>
-      hauteur * _partOrnement * ornementPlein.proportion * 1.2 + hauteur * 0.2;
+  /// La largeur du plus long des 114 noms, en tailles de texte.
+  final double nomLePlusLong;
+
+  /// La taille du nom, quand la page la choisit ([tailleReglee]) ; sinon elle
+  /// vient de la ligne ([tailleDuNom]).
+  final double? taille;
+
+  /// Dans la police du mushaf : « سُورَةُ المُرسَلات ». Un test mesure les 114 noms.
+  static const double nomLePlusLongMushaf = 4.76;
+
+  /// Dans la police arabe de l'application (page sans la composition de
+  /// l'edition).
+  static const double nomLePlusLongDocument = 4.88;
+
+  /// Le medaillon (tests).
+  static const Key medaillonKey = ValueKey<String>('mushaf-medaillon-sourate');
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
-      painter: _PeintreCartouche(couleur: couleur),
-      size: Size.infinite,
-    ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints c) {
+      final double taille = this.taille ?? tailleDuNom(c.biggest);
+      final double unite = taille * _uniteParTaille;
+      final double largeur = taille * nomLePlusLong + unite;
+      final double hauteur = math.min(c.maxHeight, taille * _hauteurParTaille);
+      return Stack(
+        alignment: Alignment.center,
+        children: <Widget>[
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: _PeintreEntete(
+                  couleur: couleur,
+                  fond: fond,
+                  unite: unite,
+                  medaillon: Size(largeur, hauteur),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            key: medaillonKey,
+            width: largeur,
+            height: hauteur,
+            child: Center(
+              child: Text(
+                titre,
+                softWrap: false,
+                maxLines: 1,
+                textScaler: TextScaler.noScaling,
+                style: style.copyWith(fontSize: taille),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
   );
+
+  /// La taille du nom sur une ligne [ligne] : une part de sa largeur, et jamais
+  /// plus que sa hauteur ne permet.
+  static double tailleDuNom(Size ligne) => math.min(
+    ligne.width * _tailleParLargeur,
+    ligne.height / _hauteurMinimale,
+  );
+
+  /// La taille [voulue] (celle du reglage du texte), au plus celle ou le plus
+  /// long des noms remplit une ligne de [largeur].
+  static double tailleReglee(
+    double voulue, {
+    required double largeur,
+    required double nomLePlusLong,
+  }) => math.min(voulue, largeur / (nomLePlusLong + _uniteParTaille));
+
+  /// La hauteur d'un en-tete dont le nom a la taille [taille].
+  static double hauteurPour(double taille) => taille * _hauteurParTaille;
+
+  static const double _tailleParLargeur = 0.062;
+  static const double _hauteurMinimale = 1.3;
+
+  /// La hauteur du medaillon, meme sur les lignes tres hautes des deux premieres
+  /// pages.
+  static const double _hauteurParTaille = 1.85;
+
+  /// L'unite des portes, des filets et des marges du medaillon.
+  static const double _uniteParTaille = 1.6;
 }
 
-class _PeintreCartouche extends CustomPainter {
-  _PeintreCartouche({required this.couleur});
+class _PeintreEntete extends CustomPainter {
+  _PeintreEntete({
+    required this.couleur,
+    required this.fond,
+    required this.unite,
+    required this.medaillon,
+  });
 
   final Color couleur;
+  final Color fond;
+  final double unite;
+  final Size medaillon;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final double h = size.height;
+    final double u = unite;
+    final Offset centre = size.center(Offset.zero);
     final Paint plein = Paint()
       ..color = couleur
       ..isAntiAlias = true;
-    final Paint filet = Paint()
+    Paint trait(double epaisseur) => Paint()
       ..color = couleur
       ..isAntiAlias = true
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(0.75, h * 0.03);
-    final double oh = h * FiletsCartoucheMushaf._partOrnement;
-    final double ow = oh * ornementPlein.proportion;
-    final double reserve = FiletsCartoucheMushaf.reserve(h);
-    final double marge = h * 0.12;
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = epaisseur;
+
+    final Path tour = _tour(
+      Rect.fromCenter(
+        center: centre,
+        width: medaillon.width,
+        height: medaillon.height - u * 0.06,
+      ),
+    );
     canvas
-      ..drawLine(
-        Offset(reserve, marge),
-        Offset(size.width - reserve, marge),
-        filet,
+      ..drawPath(
+        tour,
+        Paint()
+          ..color = fond
+          ..isAntiAlias = true,
       )
-      ..drawLine(
-        Offset(reserve, h - marge),
-        Offset(size.width - reserve, h - marge),
-        filet,
+      ..drawPath(tour, trait(math.max(1, u * 0.032)));
+
+    final Paint filet = trait(math.max(0.6, u * 0.016));
+    // Un nom agrandi par le reglage du texte garde la ligne pour lui.
+    if ((size.width - medaillon.width) / 2 < u * 0.7) return;
+    for (final int sens in <int>[-1, 1]) {
+      final double porte = centre.dx + sens * (size.width / 2 - u * 0.3);
+      // Dans leur sens d'origine, jamais retournees.
+      peindreOrnement(
+        canvas,
+        ornementPlein,
+        Offset(porte, centre.dy),
+        u * 0.62,
+        plein,
       );
-    for (final double x in <double>[
-      h * 0.1 + ow * 0.6,
-      size.width - h * 0.1 - ow * 0.6,
-    ]) {
-      peindreOrnement(canvas, ornementPlein, Offset(x, h / 2), oh, plein);
+      final double debut = centre.dx + sens * (medaillon.width / 2 + u * 0.16);
+      final double fin = porte - sens * u * 0.34;
+      if ((fin - debut) * sens <= 0) continue;
+      for (final double dy in <double>[-u * 0.045, u * 0.045]) {
+        canvas.drawLine(
+          Offset(debut, centre.dy + dy),
+          Offset(fin, centre.dy + dy),
+          filet,
+        );
+      }
     }
   }
 
+  /// Un panneau dont chaque bout est une arche couchee entre deux epaules.
+  static Path _tour(Rect r) {
+    final double arche = r.height * 0.23;
+    final double epaule = r.height / 2 - arche;
+    final Radius rond = Radius.circular(arche);
+    final Radius creux = Radius.circular(epaule);
+    final double g = r.left + arche;
+    final double d = r.right - arche;
+    final double y = r.center.dy;
+    return Path()
+      ..moveTo(g + epaule, r.top)
+      ..lineTo(d - epaule, r.top)
+      ..arcToPoint(Offset(d, y - arche), radius: creux, clockwise: false)
+      ..arcToPoint(Offset(d, y + arche), radius: rond)
+      ..arcToPoint(
+        Offset(d - epaule, r.bottom),
+        radius: creux,
+        clockwise: false,
+      )
+      ..lineTo(g + epaule, r.bottom)
+      ..arcToPoint(Offset(g, y + arche), radius: creux, clockwise: false)
+      ..arcToPoint(Offset(g, y - arche), radius: rond)
+      ..arcToPoint(Offset(g + epaule, r.top), radius: creux, clockwise: false)
+      ..close();
+  }
+
   @override
-  bool shouldRepaint(_PeintreCartouche ancien) => ancien.couleur != couleur;
+  bool shouldRepaint(_PeintreEntete ancien) =>
+      ancien.couleur != couleur ||
+      ancien.fond != fond ||
+      ancien.unite != unite ||
+      ancien.medaillon != medaillon;
 }

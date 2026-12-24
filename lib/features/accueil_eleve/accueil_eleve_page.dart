@@ -22,8 +22,11 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
+import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
+import '../../core/tc_groupe/group_summary_vm.dart' show EnseignantVM;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../../core/tc_groupe/port_groupes.dart' show groupeProvider;
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -32,7 +35,8 @@ import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/video/pre_vol.dart' show seuilOuvertureSalle;
+import '../../core/video/pre_vol.dart'
+    show seuilOuvertureSalle, seuleAvantSalleOuverte;
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/audio_label.dart';
 import '../../core/widgets/bento_tile.dart';
@@ -47,6 +51,7 @@ import '../../core/widgets/skeleton.dart';
 import '../acces_finance/acces_finance.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
+import '../salle/annuaire_seance.dart' show AnnuaireSeance;
 
 /// Les six etats sont ceux que la fiche produit tabule, dans son ordre : cours
 /// dans plus d'une heure, cours dans moins de cinq minutes, cours en direct,
@@ -500,10 +505,14 @@ class _CoursAVenir extends StatelessWidget {
         ),
         Ecart.vSm,
         // Le prenom de l'enseignant, jamais son nom de famille.
-        Text(
-          t.eleve.accueil.avec(prenom: seance.enseignantPrenom),
-          style: paire.applyTo(textes.titleMedium ?? const TextStyle()),
-        ),
+        _AvecEnseignant(seance: seance, paire: paire),
+        if (salleOuverte && !accesFerme)
+          LigneEnseignantEnClasse(
+            seanceId: seance.aCreer ? null : seance.id,
+            entreePossible: !seuleAvantSalleOuverte(reste),
+            tutoie: true,
+            encre: AppInkColor(paire.onBackground),
+          ),
         _Interruptions(interruptions: interruptions, paire: paire),
         if (salleOuverte && !accesFerme) ...<Widget>[
           Ecart.vLg,
@@ -557,8 +566,41 @@ void _entrerEnSalle(BuildContext context, Seance seance) {
   );
 }
 
+/// « Avec Sayyid Idris » : le titre vient de la classe de la seance, le prenom
+/// de la seance, jamais le nom de famille. Une classe pas encore lue : le prenom
+/// seul. Le titre n'est pose que sur la personne a qui il appartient. Quand un
+/// remplacant donne la seance, c'est lui, avec son titre.
+class _AvecEnseignant extends ConsumerWidget {
+  const _AvecEnseignant({required this.seance, required this.paire});
+
+  final Seance seance;
+  final AppColorPair paire;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final String? groupe = seance.groupeId;
+    final EnseignantVM? titulaire = groupe == null
+        ? null
+        : ref.watch(groupeProvider(groupe)).value?.enseignant;
+    return Text(
+      t.eleve.accueil.avec(
+        prenom: AnnuaireSeance.nomEnseignant(
+          seance.enseignantPrenom,
+          seance.enseignantTitre ??
+              (titulaire?.enseignantId == seance.enseignantId
+                  ? titulaire?.titre
+                  : null),
+        ),
+      ),
+      style: paire.applyTo(
+        Theme.of(context).textTheme.titleMedium ?? const TextStyle(),
+      ),
+    );
+  }
+}
+
 /// Le cours commence, avec ou sans reseau pour y entrer.
-class _CoursEnDirect extends StatelessWidget {
+class _CoursEnDirect extends ConsumerWidget {
   const _CoursEnDirect({
     required this.seance,
     required this.paire,
@@ -584,8 +626,10 @@ class _CoursEnDirect extends StatelessWidget {
   final bool accesEnLecture;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final TextTheme textes = Theme.of(context).textTheme;
+
+    final String? suivie = seance.aCreer || accesFerme ? null : seance.id;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -593,16 +637,23 @@ class _CoursEnDirect extends StatelessWidget {
         // La pastille verte de la fiche produit, portee par le composant d'etat
         // : une pastille pleine `surfaceSuccess` et son mot, jamais la couleur
         // seule.
-        const Align(
+        Align(
           alignment: AlignmentDirectional.centerStart,
-          child: PastilleEtatSeance(etat: EtatPastilleSeance.enDirect),
+          child: PastilleEtatSeance(
+            etat: EtatPastilleSeance.enDirect,
+            libelle: enseignantLuEnClasse(ref, suivie)
+                ? null
+                : t.etat.cestLHeure,
+          ),
         ),
         Ecart.vSm,
         AudioLabel(cle: ClesAudio.eleveAccueilCoursEnDirect, surface: paire),
         Ecart.vSm,
-        Text(
-          t.eleve.accueil.avec(prenom: seance.enseignantPrenom),
-          style: paire.applyTo(textes.titleMedium ?? const TextStyle()),
+        _AvecEnseignant(seance: seance, paire: paire),
+        LigneEnseignantEnClasse(
+          seanceId: suivie,
+          entreePossible: true,
+          tutoie: true,
         ),
         _Interruptions(interruptions: interruptions, paire: paire),
         if (!accesFerme) ...<Widget>[

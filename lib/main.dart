@@ -285,6 +285,7 @@ import 'core/tc_bibliotheque/etapes_programme_supabase.dart';
 import 'core/tc_bibliotheque/versions_supabase.dart';
 import 'core/tc_bibliotheque/vignettes_ressource.dart';
 import 'core/tc_bibliotheque/vignettes_supabase.dart';
+import 'core/tc_coran/signets_mushaf.dart';
 import 'core/tc_etat_partage/etat_partage_supabase.dart';
 import 'core/tc_etat_partage/providers_tc_etat_partage.dart';
 import 'core/tc_observation/historique_observations_admin_supabase.dart';
@@ -678,6 +679,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   // est au serveur (`photos_personnes`, 20261107300000).
   portPhotosProvider.overrideWithValue(
     PhotosSupabase(Supabase.instance.client),
+  ),
+  // Les signets du Moushaf suivent la personne sur tous ses appareils.
+  portSignetsProvider.overrideWithValue(
+    SignetsSupabase(Supabase.instance.client),
   ),
   // L'enseignant envoie sa photo publique, qui remplace l'envoi non branche de
   // photo_publique.dart.

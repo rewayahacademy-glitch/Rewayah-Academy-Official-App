@@ -70,7 +70,8 @@ def langues_construites(allow_indexing: bool) -> list[str]:
 # ecrit a la main dans une phrase continuerait de dire l'ancien reglage (directeur, 23/12/2026 : « Fais lire le reglage
 # partout »).
 VALEURS: dict[str, str] = {}
-_JETON = re.compile(r"\{(ouverture|enfants|adultes)\}")
+# {seances_ind} et {minutes_ind} viennent de l'offre du cours individuel, quand la base la donne.
+_JETON = re.compile(r"\{(ouverture|enfants|adultes|seances_ind|minutes_ind)\}")
 
 
 def remplir(x):
@@ -84,8 +85,11 @@ def remplir(x):
     return x
 
 
-def poser_valeurs(ouverture: int, enfants: int, adultes: int) -> None:
+def poser_valeurs(ouverture: int, enfants: int, adultes: int, individuel: dict | None = None) -> None:
+    VALEURS.clear()
     VALEURS.update(ouverture=str(ouverture), enfants=str(enfants), adultes=str(adultes))
+    if individuel:
+        VALEURS.update(seances_ind=str(individuel["seancesParSemaine"]), minutes_ind=str(individuel["dureeMinutes"]))
     _CONNUS.clear()
 
 

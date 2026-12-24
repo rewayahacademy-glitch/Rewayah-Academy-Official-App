@@ -403,7 +403,7 @@ void main() {
       );
       await _ouvrirLaClasse(tester);
 
-      expect(find.text(t.tuteur.accueil.seanceEnDirect), findsOneWidget);
+      expect(find.text(t.classe.entree.heureDuCours), findsOneWidget);
       expect(
         find.text(
           t.classe.observation.resume(
@@ -753,10 +753,7 @@ void main() {
         depart: Routes.classePour(_classe, eleveId: _a1),
         horsLigne: true,
       );
-      expect(
-        find.text(t.reseau.horsLigne),
-        findsNothing,
-      );
+      expect(find.text(t.reseau.horsLigne), findsNothing);
       expect(find.byType(CarteSeanceClasse), findsOneWidget);
       expect(find.byType(DisqueRetour), findsOneWidget);
     });
@@ -1023,7 +1020,7 @@ void main() {
         direct,
         presence: 'presence fictive',
       );
-      expect(b2.gauche, t.tuteur.accueil.seanceEnDirect);
+      expect(b2.gauche, t.classe.entree.heureDuCours);
       expect(b2.droite, 'presence fictive');
     });
 

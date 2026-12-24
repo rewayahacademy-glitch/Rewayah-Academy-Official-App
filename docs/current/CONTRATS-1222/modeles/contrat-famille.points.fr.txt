@@ -1,5 +1,8 @@
 Vous payez mois par mois
-{prix_enfant} par mois pour un enfant, {prix_adulte} pour un adulte. Rien n'est prélevé automatiquement.
+{prix_enfant} par mois pour un enfant, {prix_adulte} pour un adulte, en classe. Rien n'est prélevé automatiquement.
+
+Le cours individuel, sur demande
+Un seul élève avec l'enseignant : {individuel_seances} de {individuel_duree} au plus par semaine. {individuel_prix_enfant} par mois pour un enfant, {individuel_prix_adulte} pour un adulte.
 
 {retractation} pour changer d'avis
 Après votre premier paiement, vous pouvez annuler sans raison. Nous vous rendons ce que vous avez payé, moins les séances déjà suivies.
@@ -8,7 +11,7 @@ Vous arrêtez quand vous voulez
 Sans frais et sans raison. Les cours continuent jusqu'à la fin du mois payé.
 
 Une séance manquée par l'élève n'est pas remboursée
-Sa place est tenue dans une classe fixe. Une séance que nous annulons est reportée, ou son prix vous est rendu.
+Sa place est tenue dans une classe fixe. Une séance que nous annulons reste due : elle est reportée à une autre date.
 
 Les enfants sont protégés
 L'identité des enseignants est vérifiée, des séances sont visitées, aucun contact privé n'est permis. Aujourd'hui, les séances ne sont pas enregistrées.

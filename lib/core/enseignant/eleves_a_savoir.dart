@@ -1,6 +1,6 @@
 // Ce que l'enseignant a besoin de savoir de ses eleves avant d'entrer : un
 // fait d'enseignement au plus par eleve, et la page ou la Classe reprend. Tout
-// vient du serveur (`seance_eleves_a_savoir`, migration 20261226240000) ; rien
+// vient du serveur (`seance_eleves_a_savoir`, migration 20261226370500) ; rien
 // n'est deduit ici. Un remplacant recoit les prenoms, sans aucun fait.
 
 import 'package:flutter/foundation.dart';

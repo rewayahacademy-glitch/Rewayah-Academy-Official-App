@@ -50,7 +50,8 @@ EtatPastilleSeance? etatPastilleDe(EtatSeanceFamille etat) => switch (etat) {
 /// **Jamais la couleur seule** : le mot, plus un point ou une icone.
 class PastilleEtatSeance extends StatelessWidget {
   /// Cree la pastille. [libelle] remplace le mot par defaut quand l'ecran
-  /// dit plus (« Seance en direct »), jamais pour dire autre chose.
+  /// dit plus (« Seance en direct »), ou quand il sait moins : l'eleve et la
+  /// famille lisent « C'est l'heure », rien ne leur dit si l'enseignant est la.
   const PastilleEtatSeance({
     required this.etat,
     super.key,

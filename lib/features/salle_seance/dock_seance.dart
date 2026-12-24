@@ -947,7 +947,7 @@ class BoutonPlusAppel extends StatelessWidget {
   );
 }
 
-/// « Votre micro s'ouvrira quand votre enseignant sera là. », rendue au-dessus
+/// « Vous pourrez ouvrir votre micro quand votre enseignant sera là. », rendue au-dessus
 /// de la pilule a la place du bouton du micro que le serveur refuserait
 /// ([VueSeance.texteMicroEnAttente]). Un texte d'etat non interactif, lu avant
 /// le dock ; annonce par le lecteur d'ecran quand il apparait, et centre parce

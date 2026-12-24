@@ -8,9 +8,11 @@ Trois familles de controles :
 
 from __future__ import annotations
 
+import contextlib
 import copy
 import http.server
 import importlib.util
+import io
 import itertools
 import json
 import re
@@ -18,6 +20,7 @@ import shutil
 import subprocess
 import threading
 import unittest
+import unittest.mock
 from datetime import date
 from pathlib import Path
 import os as _os
@@ -107,6 +110,23 @@ class ValidationStricte(unittest.TestCase):
         brut = {"courante": politique_valide(), "suivante": None}
         self.assertEqual(TARIFS.valider_tarifs(brut)["courante"]["tarifEnfantMineur"], 5500)
 
+    def test_l_offre_individuelle_de_la_base_est_lue_et_ne_fait_jamais_refuser_le_reste(self) -> None:
+        """La base joint l'offre du cours individuel à la même réponse. Absente ou illisible, elle ne se dit pas ; dans tous
+        les cas le site continue de suivre les réglages de la direction (origine « base »)."""
+        politiques = {"courante": politique_valide(), "suivante": None}
+        offre = {"prixEnfantMineur": 7900, "prixAdulteMineur": 8500, "dureeMinutes": 45, "seancesParSemaine": 3}
+        cas = [(offre, offre), (None, None), ({}, None), ({**offre, "autre": 1}, None), ({**offre, "dureeMinutes": "45"}, None),
+               ({**offre, "prixAdulteMineur": None}, None), ({**offre, "seancesParSemaine": 0}, None), ([offre], None)]
+        for envoyee, attendue in cas:
+            with FauxServeur(corps={**politiques, "individuel": envoyee}) as serveur:
+                lus, origine = TARIFS.charger_tarifs({"SUPABASE_URL": serveur.url, "SUPABASE_ANON_KEY": "cle-publiable"}, journal=lambda *_: None)
+            self.assertEqual(origine, "base", envoyee)
+            self.assertEqual(TARIFS.offre_individuelle(lus), attendue, envoyee)
+            self.assertEqual(lus["courante"], politiques["courante"], envoyee)
+
+    def test_le_depot_ne_porte_aucun_prix_individuel(self) -> None:
+        self.assertIsNone(TARIFS.offre_individuelle(TARIFS.tarifs_depuis_fichier()))
+
     def test_cle_inconnue_refusee(self) -> None:
         p = politique_valide()
         p["margeEnseignant"] = 1
@@ -164,6 +184,19 @@ class LectureDeLaBase(unittest.TestCase):
         self.assertEqual(faux.requetes[0]["corps"], b"{}")
         self.assertEqual(TARIFS.politique_affichee(tarifs)["tarifEnfantMineur"], 6000)
 
+    def test_une_politique_qui_ne_change_rien_pour_les_familles_ne_s_annonce_pas(self) -> None:
+        """Celle du 1er janvier 2027 change la paie des enseignants : la page Tarifs disait que les prix valent à partir du
+        1er janvier, puis redonnait les mêmes « jusqu'à cette date », en français même dans les autres langues."""
+        jour = date(2026, 12, 23)
+        courante = {**politique_valide(), "dateEffet": "2026-12-01", "version": "v1"}
+        meme = {**courante, "dateEffet": "2027-01-01", "version": "v2"}
+        autre = {**meme, "tarifAdulteMineur": courante["tarifAdulteMineur"] + 500}
+        self.assertEqual(TARIFS.note_date_effet({"courante": courante, "suivante": meme}, jour), "")
+        self.assertNotIn("price-note", TARIFS.rendre_tarifs_section("echeances", {"courante": courante, "suivante": meme}, jour))
+        self.assertIn("1er janvier 2027", TARIFS.note_date_effet({"courante": courante, "suivante": autre}, jour))
+        # Une première politique pas encore en vigueur, elle, se dit toujours.
+        self.assertIn("1er janvier 2027", TARIFS.note_date_effet({"courante": meme, "suivante": None}, jour))
+
     def test_les_prix_du_html_suivent_la_base_et_ni_url_ni_cle_ne_sortent(self) -> None:
         with FauxServeur(corps=self.reponse_v2()) as faux:
             env = {"SUPABASE_URL": faux.url, "SUPABASE_PUBLISHABLE_KEY": "cle-secrete-de-test"}
@@ -196,6 +229,9 @@ class LectureDeLaBase(unittest.TestCase):
             "http 500": FauxServeur(statut=500, corps={"message": "boum"}),
             "json invalide": FauxServeur(corps=b"pas du json"),
             "schema invalide": FauxServeur(corps={"courante": {"prix": 1}, "suivante": None}),
+            "schema invalide, offre individuelle presente": FauxServeur(corps={
+                "courante": {"prix": 1}, "suivante": None,
+                "individuel": {"prixEnfantMineur": 7900, "prixAdulteMineur": 8500, "dureeMinutes": 45, "seancesParSemaine": 3}}),
             "redirection": FauxServeur(redirige=True),
         }
         for nom, faux in cas.items():
@@ -205,11 +241,32 @@ class LectureDeLaBase(unittest.TestCase):
                     env={"SUPABASE_URL": faux.url, "SUPABASE_PUBLISHABLE_KEY": "k"}, journal=messages.append)
                 self.assertEqual(origine, "fichier")
                 self.assertTrue(any("repli" in m for m in messages))
+                self.assertIsNone(TARIFS.offre_individuelle(tarifs))
                 self.assertEqual(tarifs["courante"]["tarifEnfantMineur"], 5500)
         messages = []
         _, origine = TARIFS.charger_tarifs(env={}, journal=messages.append)
         self.assertEqual(origine, "fichier")
         self.assertIn("absentes", messages[0])
+
+    def test_la_construction_finit_par_dire_que_le_cours_individuel_n_est_plus_affiche(self) -> None:
+        """Le cours individuel ne vient que de la base. Si une construction ne peut pas la lire, il quitte le site : la dernière
+        ligne du journal le dit en clair, une fois. Quand la base répond, cette alerte n'existe pas."""
+        offre = {"prixEnfantMineur": 7900, "prixAdulteMineur": 8500, "dureeMinutes": 45, "seancesParSemaine": 3}
+        cas = (({"courante": {"prix": 1}, "suivante": None, "individuel": offre}, True),
+               ({"courante": politique_valide(), "suivante": None, "individuel": offre}, False),
+               ({"courante": politique_valide(), "suivante": None}, False))
+        for corps, alerte in cas:
+            with self.subTest(alerte=alerte), FauxServeur(corps=corps) as faux, \
+                    unittest.mock.patch.dict("os.environ", {"SUPABASE_URL": faux.url, "SUPABASE_ANON_KEY": "k"}), \
+                    unittest.mock.patch.object(BUILDER, "build") as construire, \
+                    unittest.mock.patch("sys.argv", ["build_site.py", "--output", "sortie"]), \
+                    contextlib.redirect_stdout(io.StringIO()) as journal:
+                BUILDER.main()
+            lignes = journal.getvalue().strip().splitlines()
+            self.assertEqual(sum("NON AFFICHÉ" in l for l in lignes), int(alerte), lignes)
+            self.assertEqual(lignes[-1].startswith("Cours individuel : NON AFFICHÉ"), alerte, lignes)
+            construire.assert_called_once()
+            self.assertEqual(construire.call_args.kwargs["tarifs"]["courante"]["tarifEnfantMineur"], 5500)
 
     def test_adresse_non_https_distante_refusee(self) -> None:
         with self.assertRaises(ValueError):
@@ -333,7 +390,7 @@ class PageGeneree(unittest.TestCase):
         self.assertIn("Le simulateur demande JavaScript", self.tarifs_html)
         for identifiant in ("sim-total", "sim-paiement", "sim-parrainage", "sim-students", "sim-result"):
             self.assertIn(f'id="{identifiant}"', self.tarifs_html)
-        for libelle in ('<label for="sim-total">Nombre d’élèves', "<label>Paiement", "<label>Parrainage"):
+        for libelle in ('<label for="sim-total">Combien de personnes de votre foyer inscrivez-vous', "<label>Paiement", "<label>Parrainage"):
             self.assertIn(libelle, self.tarifs_html)
 
     def test_le_simulateur_n_a_aucun_nombre_de_tarif_en_dur(self) -> None:

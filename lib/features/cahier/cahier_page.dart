@@ -18,7 +18,9 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/journal_sorties/libelles_sorties.dart';
 import '../../core/journal_sorties/port_journal_sorties.dart';
-import '../../core/presence/service_presence.dart' show EtatPresence;
+import '../../core/presence/presence_finie.dart';
+import '../../core/presence/service_presence.dart'
+    show EtatPresence, PresenceParticipant, PresenceTemps;
 import '../../core/presence/vue_presence.dart';
 import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
@@ -60,6 +62,8 @@ import '../presence_correction/presence_correction.dart';
 import '../presence_correction/presence_correction_page.dart';
 import '../salle/page_classe.dart';
 import '../salle/position_reprise.dart';
+import '../suivi_foyer/filtres_historique.dart'
+    show StatutHistorique, libellePresenceFinie, statutPresenceFinie;
 import 'emplacement_evaluation.dart';
 import 'makharij.dart';
 import 'selecteur_reprise.dart';
@@ -133,6 +137,13 @@ class CahierPage extends ConsumerWidget {
             ).etat ==
             EtatCtaSeance.rejoindre;
 
+    final Map<String, PresenceParticipant> mesures =
+        // Lue seulement apres la fin : rien de garde d'une lecture trop tot.
+        VueCahier.seanceFinie(lecture.value, DateTime.now())
+        ? ref.watch(presencesFiniesProvider(seanceId)).value ??
+              const <String, PresenceParticipant>{}
+        : const <String, PresenceParticipant>{};
+
     return _Cahier(
       retourSalle: salleOuverte
           ? () => GoRouter.of(context).go(
@@ -146,8 +157,10 @@ class CahierPage extends ConsumerWidget {
             )
           : null,
       seanceId: seanceId,
+      mesures: mesures,
       vue: VueCahier.depuis(
         lecture: lecture,
+        mesures: mesures,
         seanceConnue: seance != null || enRetard != null || enFile,
       ),
       enFile: enFile,
@@ -170,6 +183,7 @@ class _Cahier extends ConsumerStatefulWidget {
   const _Cahier({
     required this.seanceId,
     required this.vue,
+    required this.mesures,
     this.enFile = false,
     this.classe,
     this.debut,
@@ -177,6 +191,9 @@ class _Cahier extends ConsumerStatefulWidget {
   });
 
   final String seanceId;
+
+  /// La presence mesuree de chacun, une fois la seance finie.
+  final Map<String, PresenceParticipant> mesures;
 
   /// Retourner dans la salle, tant qu'elle est ouverte ; `null` sinon.
   final VoidCallback? retourSalle;
@@ -386,6 +403,7 @@ class _CahierState extends ConsumerState<_Cahier> {
               vue: vue,
               decisions: _decisions,
               projections: _projections(vue),
+              mesures: widget.mesures,
               // Les sorties de l'application de chaque eleve, lues (rien a
               // saisir) ; vide sans accord ni journal allume.
               sorties: ResumeSorties.parEleve(
@@ -799,6 +817,7 @@ class _Constat extends StatelessWidget {
     required this.decisions,
     required this.projections,
     required this.lectureSeule,
+    this.mesures = const <String, PresenceParticipant>{},
     this.sorties = const <String, ResumeSorties>{},
     required this.consigne,
     required this.onAjuster,
@@ -810,6 +829,9 @@ class _Constat extends StatelessWidget {
   final VueCahier vue;
   final Map<String, DecisionEleve> decisions;
   final Map<String, ProjectionEleve> projections;
+
+  /// La presence mesuree de chacun, la meme que lit la famille.
+  final Map<String, PresenceParticipant> mesures;
 
   /// Le resume des sorties de l'application, par eleve.
   final Map<String, ResumeSorties> sorties;
@@ -842,6 +864,7 @@ class _Constat extends StatelessWidget {
           brouillon: brouillon,
           vue: vue,
           consigne: consigne,
+          mesures: mesures,
         );
         final Widget? aRegarder = vue.exceptions.isEmpty
             ? null
@@ -921,6 +944,15 @@ class _Constat extends StatelessWidget {
       ligne: ligneDePresence(participant: p, brouillon: brouillon),
       maintenant: brouillon.fin,
     );
+    final PresenceParticipant? mesure = mesures[p.membre.studentId];
+    final StatutHistorique? fini =
+        mesure == null || mesure.presenceTemps == PresenceTemps.inconnue
+        ? null
+        : statutPresenceFinie(
+            mesure,
+            etat: mesure.etat,
+            premieresHeures: false,
+          );
     final DecisionEleve? d = decisions[p.membre.studentId];
     final String? devoir = d?.travailMaison;
     final NiveauPerformance? niveau = d?.performance;
@@ -956,15 +988,21 @@ class _Constat extends StatelessWidget {
         diametre: AppAvatar.petit,
       ),
       libelle: p.membre.libelle,
-      legende: switch ((legende, resumeSorties)) {
-        (final String l, final String s) => '$l\n$s',
-        (final String l, null) => l,
-        (null, final String s) => s,
-        (null, null) => null,
+      legende: switch (<String>[
+        ?phraseCorrection(mesure?.corrigePar),
+        ?legende,
+        ?resumeSorties,
+      ]) {
+        [] => null,
+        final List<String> l => l.join('\n'),
       },
       marque: StatusPill(
-        libelle: _motApresSeance(presence.etat),
-        ton: tonCahier(presence.ton),
+        // La meme phrase que l'Historique de la famille des que la presence est
+        // mesuree ; sinon, l'etat du brouillon.
+        libelle: fini == null
+            ? _motApresSeance(presence.etat)
+            : libellePresenceFinie(fini, mesure),
+        ton: tonCahier(fini?.ton ?? presence.ton),
       ),
       onPress: lectureSeule ? null : () => unawaited(onAjuster(p)),
       // Le lecteur d'ecran entend l'action, pas seulement le prenom (W-243).
@@ -994,7 +1032,11 @@ class _Resume extends StatelessWidget {
     required this.brouillon,
     required this.vue,
     required this.consigne,
+    required this.mesures,
   });
+
+  /// Voir [_Constat.mesures].
+  final Map<String, PresenceParticipant> mesures;
 
   final BrouillonCahier brouillon;
   final VueCahier vue;
@@ -1006,7 +1048,10 @@ class _Resume extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final StatutsCahier statuts = StatutsCahier.depuis(brouillon.participants);
+    final StatutsCahier statuts = StatutsCahier.depuis(
+      brouillon.participants,
+      mesures: mesures,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -18,6 +18,7 @@ import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart'
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/widgets/rosace_verset.dart';
+import 'package:rewayah_academy/features/tc_mushaf/cadre_ornement.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 import 'package:rewayah_academy/features/tc_mushaf/navigation_coran_feuille.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
@@ -99,7 +100,7 @@ void main() {
               find
                   .descendant(
                     of: _ligne(1),
-                    matching: find.byType(DecoratedBox),
+                    matching: find.byKey(EnteteSourateOrnee.medaillonKey),
                   )
                   .first,
             )

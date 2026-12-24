@@ -220,8 +220,8 @@ abstract final class DonneesFinanceDemo {
   );
 
   /// Ce que la famille lit de [politiqueLancement] (TRANSPARENCE) : sans
-  /// paie, marge ni budget, avec la repartition publiee pour la v2.0.0 par la
-  /// migration 20261031100000 (memes pour mille, somme 1000).
+  /// paie, marge ni budget, avec la repartition publiee pour la v2.3.0 par la
+  /// migration 20261211143000 (memes pour mille, somme 1000).
   static final PolitiqueFamille politiqueFamille = PolitiqueFamille(
     version: politiqueLancement.version,
     dateEffet: politiqueLancement.dateEffet,
@@ -233,12 +233,14 @@ abstract final class DonneesFinanceDemo {
     railsActifs: politiqueLancement.railsActifs,
     repartition: RepartitionPaiement(
       politiqueVersion: politiqueLancement.version,
-      // La date d'effet de la v2.0.0 en base (1er novembre 2026).
-      dateEffet: DateTime(2026, 11),
+      // La repartition de la paie en vigueur depuis le 1er decembre 2026.
+      dateEffet: DateTime(2026, 12),
+      partEnseignantEnfant: 450,
+      partEnseignantAdulte: 470,
       baseElevesEnfants: 50,
       baseElevesAdultes: 50,
       postes: const <PartPoste>[
-        (poste: PosteRepartition.enseignant, pourMille: 470),
+        (poste: PosteRepartition.enseignant, pourMille: 460),
         (poste: PosteRepartition.fraisCarteChange, pourMille: 50),
         (poste: PosteRepartition.fraisEnvoiPaie, pourMille: 11),
         (poste: PosteRepartition.visioconference, pourMille: 25),
@@ -249,7 +251,7 @@ abstract final class DonneesFinanceDemo {
         (poste: PosteRepartition.developpement, pourMille: 100),
         (poste: PosteRepartition.administration, pourMille: 83),
         (poste: PosteRepartition.impotSocietes, pourMille: 35),
-        (poste: PosteRepartition.benefice, pourMille: 149),
+        (poste: PosteRepartition.benefice, pourMille: 159),
       ],
     ),
   );

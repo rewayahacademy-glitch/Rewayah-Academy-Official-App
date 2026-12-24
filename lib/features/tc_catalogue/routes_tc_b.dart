@@ -4,8 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/apprendre/documents_apprendre.dart';
 import '../../core/domain/enums.dart';
+import '../../core/livres_classe/livre_classe.dart' show LivreClasse;
+import '../../core/router/chemin_retour.dart';
+import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/go_route_sure.dart';
+import '../../core/router/page_differee.dart';
+import '../../core/router/retour_bureau.dart';
+import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
+import '../livres_classe/lecteur_livre_page.dart' deferred as d_lecteur_livre;
 import 'bibliotheque_page.dart';
 import 'detail_ressource_page.dart';
 
@@ -88,14 +95,47 @@ List<RouteBase> routesTcB() => <RouteBase>[
     routes: <RouteBase>[
       GoRouteSure(
         path: ':${RoutesTcB.parametreRessource}',
-        builder: (BuildContext context, GoRouterState state) =>
-            DetailRessourcePage(
-              resourceId:
-                  state.pathParameters[RoutesTcB.parametreRessource] ?? '',
-            ),
+        builder: (BuildContext context, GoRouterState state) => _ressource(
+          context,
+          state.pathParameters[RoutesTcB.parametreRessource] ?? '',
+        ),
       ),
     ],
   ),
+];
+
+/// La page d'un document. Un livre de classe s'ouvre aussitot, a la derniere
+/// page lue, sans fiche entre sa couverture et son texte (directeur,
+/// 23/12/2026 : « normalement on clique sur une couverture et c'est ouvert ») ;
+/// tout autre document garde sa fiche.
+Widget _ressource(BuildContext context, String resourceId) {
+  final LivreClasse? livre = LivreClasse.deRessource(resourceId);
+  if (livre == null) return DetailRessourcePage(resourceId: resourceId);
+  return PageDifferee(
+    cle: 'routes_tc_b.d_lecteur_livre',
+    charger: d_lecteur_livre.loadLibrary,
+    construire: () => d_lecteur_livre.LecteurLivrePage(
+      key: ValueKey<LivreClasse>(livre),
+      livre: livre,
+      onRetour: () => _retourDuLivre(context),
+    ),
+  );
+}
+
+/// Le retour d'un livre, comme celui d'une fiche : l'ecran que l'adresse
+/// demande (`?retour=`, la bibliotheque d'une classe), sinon l'ecran d'en
+/// dessous, sinon la Bibliotheque.
+void _retourDuLivre(BuildContext context) {
+  final String? retour = cheminRetourValide(
+    adresseRouteurSur(context)?.queryParameters['retour'],
+  );
+  if (retour != null) return GoRouter.of(context).go(retour);
+  retourBureau(context, repli: Routes.tcBibliotheque);
+}
+
+/// Le lecteur des livres, charge a la demande.
+final List<MorceauDiffere> morceauxDifferesTcB = <MorceauDiffere>[
+  ('routes_tc_b.d_lecteur_livre', d_lecteur_livre.loadLibrary),
 ];
 
 /// Le groupe porte par l'adresse, ou `null` quand elle n'en porte pas.

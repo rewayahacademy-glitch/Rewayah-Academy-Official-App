@@ -450,7 +450,11 @@ class _LecteurCoranAccessibiliteEtat
               icone: AppIcons.menu,
               libelle: t.tc.coran.navigation.ouvrir,
               onPress: () => unawaited(
-                FeuilleNavigationCoran.ouvrir(context, onAller: _allerA),
+                FeuilleNavigationCoran.ouvrir(
+                  context,
+                  onAller: _allerA,
+                  pageEnCours: etat.page,
+                ),
               ),
             ),
             if (agrandi) ...<Widget>[

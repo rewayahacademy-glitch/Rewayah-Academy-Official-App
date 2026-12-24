@@ -66,6 +66,7 @@ import '../../core/livres/moteur_livres.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/planning/journee.dart';
 import '../../core/planning/service_planning.dart';
+import '../../core/point_seance/phrase_point_envoye.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/presence/retard_en_direct.dart';
 import '../../core/presence/service_presence.dart';
@@ -527,6 +528,13 @@ class _Corps extends ConsumerWidget {
         prochain: dominant,
         maintenant: maintenant,
         salleOuverte: carte?.cta.etat == EtatCtaSeance.rejoindre,
+        absentes: <String>{
+          for (final SeanceEnseignant s in toutes)
+            if (_enseignantAbsent(
+              ref.watch(etatsAbsenceProvider)[s.id] ?? s.absence,
+            ))
+              s.id,
+        },
       ),
       aTerminer: aTerminer.isEmpty && points.isEmpty
           ? null
@@ -872,7 +880,7 @@ EmplacementEntree emplacementJournee(
 }) {
   // Une absence declaree (hors « Demande annulee », ou l'enseignant assure de
   // nouveau la seance) ne laisse que « Voir la Classe ».
-  final bool absent = absence != null && absence != EtatAbsence.demandeAnnulee;
+  final bool absent = _enseignantAbsent(absence);
   if (base.reessayer || base.etat == EtatEntree.preparation) {
     return base;
   }
@@ -1328,6 +1336,14 @@ class _CarteProchaineSeance extends ConsumerWidget {
                         !emplacement.reessayer &&
                         absence == null) ...<Widget>[
                       Ecart.vSm,
+                      // Ce que la seance porte : l'envoi et son heure.
+                      if (cta.etat == EtatCtaSeance.voirPoint) ...<Widget>[
+                        Text(
+                          pointEnvoyeDe(ref, cours.id, maintenant: maintenant),
+                          key: const ValueKey<String>('journee-point-envoye'),
+                        ),
+                        Ecart.vSm,
+                      ],
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: cta.etat == EtatCtaSeance.voirPoint
@@ -1595,23 +1611,29 @@ class _PanneauHoraire extends StatelessWidget {
 }
 
 /// « Ma journee » : cours, pauses et prieres, du haut vers le bas.
-class _MaJournee extends StatelessWidget {
+class _MaJournee extends ConsumerWidget {
   const _MaJournee({
     required this.journee,
     required this.prochain,
     required this.maintenant,
     this.salleOuverte = false,
+    this.absentes = const <String>{},
   });
 
   /// Une salle est encore ouverte : la journee n'est pas « donnee ».
   final bool salleOuverte;
+
+  /// Les seances ou l'enseignant est absent : il ne les a pas donnees.
+  final Set<String> absentes;
 
   final List<EntreeJournee> journee;
   final SeanceEnseignant? prochain;
   final DateTime maintenant;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final EtatsPoints etats =
+        ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible;
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     final List<EntreeJournee> cours = journee
@@ -1621,6 +1643,9 @@ class _MaJournee extends StatelessWidget {
         !salleOuverte &&
         cours.isNotEmpty &&
         cours.every((EntreeJournee entree) => !maintenant.isBefore(entree.fin));
+    final int donnes = cours
+        .where((EntreeJournee e) => !absentes.contains(e.seance?.id))
+        .length;
 
     return Column(
       key: const ValueKey<String>('journee-ma-journee'),
@@ -1642,15 +1667,50 @@ class _MaJournee extends StatelessWidget {
                 for (int i = 0; i < journee.length; i++) ...<Widget>[
                   if (i > 0) Ecart.vMd,
                   TimelineRow(entree: journee[i]),
+                  // La seance finie porte son point ; le lien l'ouvre, pour le
+                  // relire ou le corriger.
+                  if (journee[i].seance case final Seance seance
+                      when etats.seances[seance.id] == EtatPoint.envoye)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: AppSpacing.xl + AppSpacing.md,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: LienFleche(
+                          key: ValueKey<String>(
+                            'ma-journee-point-${seance.id}',
+                          ),
+                          libelle: pointEnvoyeDe(
+                            ref,
+                            seance.id,
+                            maintenant: maintenant,
+                          ),
+                          libelleSemantique: <String>[
+                            pointEnvoyeDe(
+                              ref,
+                              seance.id,
+                              maintenant: maintenant,
+                            ),
+                            t.pointSeance.voirLecteur(
+                              classe: _nomClasse(seance.elevePrenom),
+                            ),
+                          ].join('. '),
+                          alignerEnDebut: true,
+                          onPress: () => unawaited(
+                            GoRouter.of(context)
+                                .push<void>(Routes.pointSeancePour(seance.id)),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
-              if (finie) ...<Widget>[
+              if (finie && donnes > 0) ...<Widget>[
                 Ecart.vMd,
                 Text(
-                  cours.length == 1
+                  donnes == 1
                       ? t.enseignant.journee.journeeTermineeUn
-                      : t.enseignant.journee.journeeTerminee(
-                          nombre: '${cours.length}',
-                        ),
+                      : t.enseignant.journee.journeeTerminee(nombre: '$donnes'),
                   style: palette.inkMuted.applyTo(
                     textes.bodySmall ?? const TextStyle(),
                   ),
@@ -2538,6 +2598,10 @@ Seance _versSeance(SeanceEnseignant seance) => Seance(
   enseignantIdentifiant: '',
   minutesInterruption: seance.minutesInterruption,
 );
+
+/// L'enseignant ne donne pas cette seance (« Demande annulee » : il la donne).
+bool _enseignantAbsent(EtatAbsence? absence) =>
+    absence != null && absence != EtatAbsence.demandeAnnulee;
 
 /// Le nom d'une Classe, « Classe » quand la base n'en donne pas.
 String _nomClasse(String? libelle) =>

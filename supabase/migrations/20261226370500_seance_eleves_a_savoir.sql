@@ -9,9 +9,28 @@
 -- Avec la page ou la classe reprend (celle que la salle retient deja), sa sourate et le jour ou elle a ete vue : l'enseignant
 -- et son remplacant la lisent deja aujourd'hui.
 -- Qui lit : l'enseignant de la séance. Un remplaçant lit les prénoms, sans aucun fait. Toute autre personne, et une séance
--- inconnue, reçoivent la même erreur 42501. Lecture seule. Rejouable.
+-- inconnue, reçoivent la même erreur 42501. Lecture seule.
+-- Deux fonctions nouvelles, aucune n'est remplacée : si l'une existe déjà, ou si une fonction lue manque, rien n'est installé.
 
-CREATE OR REPLACE FUNCTION public.seance_eleves_a_savoir(p_session_id uuid)
+DO $garde$
+DECLARE
+  v_f text;
+BEGIN
+  FOREACH v_f IN ARRAY ARRAY['public.seance_eleves_a_savoir(uuid)', 'public.seance_je_suis_en_salle(uuid)'] LOOP
+    IF pg_catalog.to_regprocedure(v_f) IS NOT NULL THEN
+      RAISE EXCEPTION 'ses eleves : % existe deja, rien n''est refait', v_f;
+    END IF;
+  END LOOP;
+  FOREACH v_f IN ARRAY ARRAY['private.point_seance_enseignant(uuid)', 'private.point_seance_tenue(uuid)',
+    'private.presence_temps_reel(uuid,uuid)', 'private.enseignant_connexion(uuid,uuid,timestamptz)'] LOOP
+    IF pg_catalog.to_regprocedure(v_f) IS NULL THEN
+      RAISE EXCEPTION 'ses eleves : % manque, rien n''est installe', v_f;
+    END IF;
+  END LOOP;
+END
+$garde$;
+
+CREATE FUNCTION public.seance_eleves_a_savoir(p_session_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
 STABLE
@@ -98,7 +117,7 @@ GRANT EXECUTE ON FUNCTION public.seance_eleves_a_savoir(uuid) TO authenticated;
 -- « En direct » se dit à l'enseignant seulement quand il est dans la salle, sur cet appareil ou un autre. La lecture de
 -- présence de la séance ne porte que les élèves : l'enseignant n'y a pas de ligne. Même compte de connexions que
 -- le remplacement (private.enseignant_connexion). Chacun ne lit que sa propre présence. Lecture seule.
-CREATE OR REPLACE FUNCTION public.seance_je_suis_en_salle(p_session_id uuid)
+CREATE FUNCTION public.seance_je_suis_en_salle(p_session_id uuid)
 RETURNS boolean
 LANGUAGE sql
 STABLE

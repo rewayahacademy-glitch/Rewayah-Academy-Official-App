@@ -22,6 +22,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/offres/port_frise_demande.dart';
+import '../../core/offres/port_suivi_demandes.dart' show SuiviDemande;
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/retour_bureau.dart';
@@ -38,6 +39,8 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../suivi_demandes/autre_creneau_propose.dart';
+import '../suivi_demandes/carte_contre_proposition.dart';
 import '../suivi_demandes/libelles_suivi_demandes.dart';
 import '../suivi_demandes/suivi_demandes_page.dart';
 import 'libelles_suivi_famille.dart';
@@ -190,14 +193,15 @@ class SuiviFamillePage extends ConsumerWidget {
   }
 }
 
-class _CarteFrise extends StatelessWidget {
+class _CarteFrise extends ConsumerWidget {
   const _CarteFrise({required this.frise, required this.chemins});
 
   final FriseDemande frise;
   final CheminsSuivi chemins;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final SuiviDemande? autre = demandeAvecAutreCreneau(ref, frise.demandeId);
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final TypeEtapeFrise? courante = frise.courante;
@@ -222,10 +226,26 @@ class _CarteFrise extends StatelessWidget {
         onPress: () =>
             GoRouter.maybeOf(context)?.go(chemins.detail(frise.demandeId)),
       ),
-      child: Text(
-        phrase,
-        key: ValueKey<String>('frise-courante-${frise.demandeId}'),
-        style: palette.inkStrong.applyTo(textes.bodyLarge ?? const TextStyle()),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            phrase,
+            key: ValueKey<String>('frise-courante-${frise.demandeId}'),
+            style: palette.inkStrong.applyTo(
+              textes.bodyLarge ?? const TextStyle(),
+            ),
+          ),
+          // Un autre creneau propose attend la reponse de la famille.
+          if (autre != null) ...<Widget>[
+            Ecart.vLg,
+            BlocContreProposition(demande: autre),
+          ] else ...<Widget>[
+            Ecart.vMd,
+            AutreCreneauRepondu(demandeId: frise.demandeId),
+          ],
+        ],
       ),
     );
   }

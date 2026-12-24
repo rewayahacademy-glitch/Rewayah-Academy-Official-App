@@ -1,6 +1,7 @@
-# L'accueil de l'enseignant : ce qui bougerait (proposition, 23/12/2026)
+# L'accueil de l'enseignant : ce qui bougerait (23/12/2026, validé le 24/12)
 
-**Pas encore validé.** Rien de cette page ne se met en ligne sans le oui du directeur. Les images « Après » sont de vraies
+**B, C et D validés le 24/12/2026** : le directeur a demandé au pilote d'arbitrer (« Rends ces corrections… arbitre pour
+rendre le travail fini à 100 % »), et le pilote a dit oui aux trois. Les images « Après » sont de vraies
 images de l'application, sur la copie locale, avec des comptes d'essai ; caméra et micro factices.
 
 Rien n'est dessiné de neuf : mêmes cartes, mêmes couleurs, mêmes boutons, même barre. Des blocs existants changent de place.

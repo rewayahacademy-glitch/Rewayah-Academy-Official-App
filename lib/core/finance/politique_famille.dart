@@ -63,6 +63,8 @@ class RepartitionPaiement {
     required this.baseElevesEnfants,
     required this.baseElevesAdultes,
     required this.postes,
+    this.partEnseignantEnfant,
+    this.partEnseignantAdulte,
   });
 
   /// La version des prix qu'elle estime.
@@ -79,6 +81,13 @@ class RepartitionPaiement {
 
   /// Les postes, dans l'ordre du serveur ; la somme fait 1000.
   final List<PartPoste> postes;
+
+  /// La part de l'enseignant pour un eleve enfant, en pour mille, selon la
+  /// regle de paie en vigueur ; `null` : le serveur ne la rend pas encore.
+  final int? partEnseignantEnfant;
+
+  /// La meme part pour un eleve adulte.
+  final int? partEnseignantAdulte;
 }
 
 /// La politique commerciale en vigueur, telle qu'une famille la lit.

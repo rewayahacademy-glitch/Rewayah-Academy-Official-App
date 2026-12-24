@@ -1,7 +1,7 @@
 # « Ses élèves » : la grande carte de l'enseignant (23/12/2026)
 
-Demande du directeur (23/12) : « rendre les cartes plus intéressantes ». Carte 3 des trois propositions, retenue par le pilote. **Le
-directeur la voit avant toute mise en ligne.**
+Demande du directeur (23/12) : « rendre les cartes plus intéressantes ». Carte 3 des trois propositions, retenue par le pilote, **validée
+le 24/12/2026** (le directeur a demandé au pilote d'arbitrer).
 
 ## 0. Ce qui n'est pas prouvé, d'abord
 
@@ -65,7 +65,7 @@ Qui lit : l'enseignant qui assure la séance, et lui seul. Un titulaire remplac�
 
 ## 5. La migration
 
-`20261226240000_seance_eleves_a_savoir.sql` : deux fonctions de lecture nouvelles, rien n'est remplacé : les élèves à savoir, et
+`20261226370500_seance_eleves_a_savoir.sql` : deux fonctions de lecture nouvelles, rien n'est remplacé : les élèves à savoir, et
 « suis-je dans la salle ? » (la présence de la séance ne porte que les élèves ; sans cette réponse, « En direct » ne s'afficherait jamais). DELETE 0, DROP 0, TRUNCATE 0, INSERT 0,
 UPDATE 0. Scénario : `supabase/tests/scenarios_seance_eleves_a_savoir.sql`, 17 cas.
 Avant l'installation, « En direct » ne s'affiche pas et le titre dit « Séance commencée » : rien de faux.

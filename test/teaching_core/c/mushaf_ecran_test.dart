@@ -120,18 +120,20 @@ void main() {
       expect(find.byType(LigneComposee), findsOneWidget);
     });
 
-    testWidgets('le mode mushaf ne propose pas le zoom, il renvoie', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('le mode mushaf ne propose pas le zoom, il offre la '
+        'lecture agrandie', (WidgetTester tester) async {
       await poserFenetre(tester, _telephone);
       await tester.pumpWidget(ecran());
       await poser(tester);
 
-      // Le telephone a l'habillage serre a toute echelle ; la mention est dans
-      // le panneau « Mode de lecture ».
+      // Le telephone a l'habillage serre a toute echelle ; le choix est dans le
+      // panneau « Mode de lecture ». MOUSHAF-2312 : la mention, qui retrecissait
+      // la page, est partie ; le choix la dit deja.
+      expect(find.byKey(MushafPage.agrandirKey), findsNothing);
       await tester.tap(find.byKey(MushafPage.optionsKey));
       await poser(tester);
-      expect(find.text(t.tc.coran.zoom.renvoiLectureAgrandie), findsOneWidget);
+      expect(find.text(t.tc.coran.modes.verset), findsOneWidget);
+      expect(find.text(t.tc.coran.zoom.renvoiLectureAgrandie), findsNothing);
     });
   });
 

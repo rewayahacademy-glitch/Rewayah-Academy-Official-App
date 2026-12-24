@@ -21,6 +21,7 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
+import '../../core/tc_bibliotheque/couvertures_livres.dart';
 import '../../core/tc_bibliotheque/library_resource.dart'
     show LibraryResource, RayonBibliotheque, TypeRessource;
 import '../../core/tc_telechargement/port_etat_offline.dart' show EtatOffline;
@@ -243,6 +244,7 @@ DocumentPlanche _habiller(DocumentPlanche d, Map<String, EtatOffline> etats) {
         ? null
         : VignetteRessource(
             couverture: couverture,
+            livre: CouvertureLivre.de(id: d.id, type: couverture.type),
             image: d.aVignetteDeposee
                 ? ImageVignetteDeposee(resourceId: d.id)
                 : null,

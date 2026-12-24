@@ -1,4 +1,4 @@
--- SES-ELEVES (23/12/2026), migration 20261226240000_seance_eleves_a_savoir.sql : un fait au plus par eleve, dans l'ordre
+-- SES-ELEVES (23/12/2026), migration 20261226370500_seance_eleves_a_savoir.sql : un fait au plus par eleve, dans l'ordre
 -- nouveau, absent la derniere fois, a renforcer ; presence inconnue jamais dite « absent » ; remplacant sans fait ; les
 -- autres refuses. Tout est annule a la fin.
 \o /dev/null

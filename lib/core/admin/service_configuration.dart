@@ -230,8 +230,8 @@ const List<String> clesRegles = <String>[
   // Les mois qu'une famille peut payer en une fois, pour chaque profil
   // (migration 20261220200000). Un serveur d'avant H22 ne le rend pas.
   clePaiementMoisMax,
-  // Le prix propose pour un nouveau cours. Un serveur d'avant ne le rend pas.
-  cleIndividuelPrix,
+  // L'offre du cours individuel. Un serveur d'avant ne rend pas tout.
+  ...clesIndividuel,
 ];
 
 /// Les reglages de la priere, `app_config` (cles `priere.*`).
@@ -343,10 +343,34 @@ const ({int min, int max}) bornesPaieContestationJours = (min: 1, max: 365);
 /// Le serveur le lit au moment de proposer et d'accepter un paiement.
 const String clePaiementMoisMax = 'paiement.mois_max';
 
-/// Le prix par mois, hors taxes, propose pour un nouveau cours individuel, en
+/// Le prix par mois, hors taxes, propose pour le cours individuel d'un enfant, en
 /// unite mineure (de 1000 a 100000, verifie par le declencheur
 /// `app_config_individuel`).
 const String cleIndividuelPrix = 'individuel.prix_mensuel_mineur';
+
+/// Le meme prix pour un adulte (migration 20261226260000).
+const String cleIndividuelPrixAdulte = 'individuel.prix_mensuel_adulte_mineur';
+
+/// Les seances par semaine d'un nouveau cours individuel.
+const String cleIndividuelSeances = 'individuel.seances_par_semaine';
+
+/// La duree d'une seance d'un nouveau cours individuel, en minutes.
+const String cleIndividuelDuree = 'individuel.duree_minutes';
+
+/// Les reglages du cours individuel, `app_config`.
+const List<String> clesIndividuel = <String>[
+  cleIndividuelPrix,
+  cleIndividuelPrixAdulte,
+  cleIndividuelSeances,
+  cleIndividuelDuree,
+];
+
+/// Les bornes des seances par semaine (declencheur serveur).
+const ({int min, int max}) bornesIndividuelSeances = (min: 1, max: 7);
+
+/// Les bornes de la duree : 45 minutes au plus (directeur, 23/12/2026 : « C'est
+/// 3 séances de 45 minutes max »), gardees par le declencheur serveur.
+const ({int min, int max}) bornesIndividuelDuree = (min: 15, max: 45);
 
 /// Les bornes du reglage des mois payables en une fois (declencheur serveur).
 const ({int min, int max}) bornesPaiementMoisMax = (min: 1, max: 12);

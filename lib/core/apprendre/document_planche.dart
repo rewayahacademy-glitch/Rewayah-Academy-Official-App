@@ -55,7 +55,11 @@ sealed class OuvertureDocument {
 @immutable
 class OuvrirDansLApplication extends OuvertureDocument {
   /// Cree l'ouverture.
-  const OuvrirDansLApplication(this.chemin);
+  const OuvrirDansLApplication(this.chemin, {this.version});
+
+  /// La version lue d'un seul toucher ; `null` quand le document s'ouvre par
+  /// [chemin] (le Coran, une image, un lien qui quitte l'application).
+  final String? version;
 
   /// L'adresse du routeur.
   final String chemin;
