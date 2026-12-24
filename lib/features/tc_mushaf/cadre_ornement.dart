@@ -157,8 +157,9 @@ class _PeintreCadre extends CustomPainter {
 /// Tout se mesure sur la largeur de la ligne, jamais sur le nom ni sur le corps
 /// de la page (il change un peu d'une page a l'autre) : le medaillon a **une
 /// seule largeur**, celle qu'il faut au nom le plus long, et les filets la meme
-/// longueur partout. Un nom ne se reduit jamais. Meme couleur et meme regle que le cadre de la page : un dessin
-/// dans son propre `RepaintBoundary`.
+/// longueur partout. Un nom ne se reduit jamais. Meme couleur
+/// et meme regle que le cadre de la page : un dessin dans son propre
+/// `RepaintBoundary`.
 class EnteteSourateOrnee extends StatelessWidget {
   /// Cree l'en-tete du nom [titre], ecrit en [style].
   const EnteteSourateOrnee({
@@ -167,6 +168,7 @@ class EnteteSourateOrnee extends StatelessWidget {
     required this.couleur,
     required this.fond,
     this.nomLePlusLong = nomLePlusLongMushaf,
+    this.taille,
     super.key,
   });
 
@@ -185,6 +187,10 @@ class EnteteSourateOrnee extends StatelessWidget {
   /// La largeur du plus long des 114 noms, en tailles de texte.
   final double nomLePlusLong;
 
+  /// La taille du nom, quand la page la choisit ([tailleReglee]) ; sinon elle
+  /// vient de la ligne ([tailleDuNom]).
+  final double? taille;
+
   /// Dans la police du mushaf : « سُورَةُ المُرسَلات ». Un test mesure les 114 noms.
   static const double nomLePlusLongMushaf = 4.76;
 
@@ -198,7 +204,7 @@ class EnteteSourateOrnee extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints c) {
-      final double taille = tailleDuNom(c.biggest);
+      final double taille = this.taille ?? tailleDuNom(c.biggest);
       final double unite = taille * _uniteParTaille;
       final double largeur = taille * nomLePlusLong + unite;
       final double hauteur = math.min(c.maxHeight, taille * _hauteurParTaille);
@@ -242,6 +248,17 @@ class EnteteSourateOrnee extends StatelessWidget {
     ligne.width * _tailleParLargeur,
     ligne.height / _hauteurMinimale,
   );
+
+  /// La taille [voulue] (celle du reglage du texte), au plus celle ou le plus
+  /// long des noms remplit une ligne de [largeur].
+  static double tailleReglee(
+    double voulue, {
+    required double largeur,
+    required double nomLePlusLong,
+  }) => math.min(voulue, largeur / (nomLePlusLong + _uniteParTaille));
+
+  /// La hauteur d'un en-tete dont le nom a la taille [taille].
+  static double hauteurPour(double taille) => taille * _hauteurParTaille;
 
   static const double _tailleParLargeur = 0.062;
   static const double _hauteurMinimale = 1.3;
@@ -299,6 +316,8 @@ class _PeintreEntete extends CustomPainter {
       ..drawPath(tour, trait(math.max(1, u * 0.032)));
 
     final Paint filet = trait(math.max(0.6, u * 0.016));
+    // Un nom agrandi par le reglage du texte garde la ligne pour lui.
+    if ((size.width - medaillon.width) / 2 < u * 0.7) return;
     for (final int sens in <int>[-1, 1]) {
       final double porte = centre.dx + sens * (size.width / 2 - u * 0.3);
       // Dans leur sens d'origine, jamais retournees.

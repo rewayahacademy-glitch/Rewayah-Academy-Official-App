@@ -290,6 +290,10 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
   /// Les gestes faits a l'instant, jamais encore envoyes.
   final Set<GesteSignet> _aLInstant = Set<GesteSignet>.identity();
 
+  /// Les gestes de l'instant renvoyes une fois, parce que l'horloge de cet
+  /// appareil retarde ([_depasses]) : le meme avis leur est du.
+  final Set<GesteSignet> _renvoyes = Set<GesteSignet>.identity();
+
   List<GesteSignet> get _enAttente => <GesteSignet>[
     for (final GesteSignet g in _gestes.values)
       if (g.aEnvoyer) g,
@@ -327,7 +331,11 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
     if (!envoyes.any((GesteSignet g) => g.pose)) return false;
     // Un geste rejoue apres une coupure n'en dit rien : la liste a pu changer
     // ailleurs entre-temps.
-    if (!envoyes.every(_aLInstant.contains)) return false;
+    if (!envoyes.every(
+      (GesteSignet g) => _aLInstant.contains(g) || _renvoyes.contains(g),
+    )) {
+      return false;
+    }
     int nombre(Iterable<GesteSignet> gestes) =>
         gestes.where((GesteSignet g) => g.pose).length;
     if (nombre(compte) > nombre(_gestes.values) - nombre(envoyes)) return false;
@@ -412,6 +420,7 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
       final bool sorti = _plusAncienSorti(envoyes.values, compte);
       final List<GesteSignet> depasses = _depasses(envoyes.values, compte);
       _aLInstant.removeAll(envoyes.values);
+      _renvoyes.removeAll(envoyes.values);
       for (final GesteSignet g in compte) {
         final GesteSignet? ici = _gestes[g.cle];
         // Un geste fait ici pendant l'echange attend son tour.
@@ -419,6 +428,7 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
       }
       for (final GesteSignet g in depasses) {
         _gestes[g.cle] = g;
+        _renvoyes.add(g);
         _aRefaire = true;
       }
       _montrer();
@@ -434,6 +444,7 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
       if (ref.mounted) state = state.avec(dansLeCompte: _enAttente.isEmpty);
       _aRefaire = false;
       _aLInstant.clear();
+      _renvoyes.clear();
     } finally {
       _echange = false;
     }

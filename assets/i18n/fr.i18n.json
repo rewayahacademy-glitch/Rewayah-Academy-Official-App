@@ -8093,12 +8093,7 @@
         "retards": "En retard",
         "absents": "Absent",
         "excuses": "Excusé",
-        "dernieres": "Dernières séances",
-        "presente": "Présent",
-        "enRetard": "En retard",
-        "absente": "Absent",
-        "excusee": "Excusé",
-        "inconnue": "Présence pas encore connue"
+        "dernieres": "Dernières séances"
       },
       "progression": {
         "titre": "Progression",

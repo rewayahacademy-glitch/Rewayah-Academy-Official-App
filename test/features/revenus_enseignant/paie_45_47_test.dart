@@ -211,7 +211,7 @@ void main() {
       expect(
         find.descendant(
           of: _ligne('p-1', 'e1'),
-          matching: find.text(t.historique.etat.presence),
+          matching: find.text('${t.historique.etat.presence} · 60\u00A0min'),
         ),
         findsOneWidget,
       );

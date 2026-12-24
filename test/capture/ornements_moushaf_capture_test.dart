@@ -27,7 +27,7 @@ void main() {
             double zoom,
           )
           in <(String, int, Size, ModeRenduCoran, double)>[
-            for (final int p in <int>[1, 604, 603, 49])
+            for (final int p in <int>[1, 604, 603, 580, 49])
               ('p$p', p, const Size(390, 844), ModeRenduCoran.mushaf, 1),
             ('etroit', 603, const Size(320, 700), ModeRenduCoran.mushaf, 1),
             ('grand', 603, const Size(390, 844), ModeRenduCoran.mushaf, 1.6),

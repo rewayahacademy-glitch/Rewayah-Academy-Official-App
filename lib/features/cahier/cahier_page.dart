@@ -137,6 +137,13 @@ class CahierPage extends ConsumerWidget {
             ).etat ==
             EtatCtaSeance.rejoindre;
 
+    final Map<String, PresenceParticipant> mesures =
+        // Lue seulement apres la fin : rien de garde d'une lecture trop tot.
+        VueCahier.seanceFinie(lecture.value, DateTime.now())
+        ? ref.watch(presencesFiniesProvider(seanceId)).value ??
+              const <String, PresenceParticipant>{}
+        : const <String, PresenceParticipant>{};
+
     return _Cahier(
       retourSalle: salleOuverte
           ? () => GoRouter.of(context).go(
@@ -150,8 +157,10 @@ class CahierPage extends ConsumerWidget {
             )
           : null,
       seanceId: seanceId,
+      mesures: mesures,
       vue: VueCahier.depuis(
         lecture: lecture,
+        mesures: mesures,
         seanceConnue: seance != null || enRetard != null || enFile,
       ),
       enFile: enFile,
@@ -174,6 +183,7 @@ class _Cahier extends ConsumerStatefulWidget {
   const _Cahier({
     required this.seanceId,
     required this.vue,
+    required this.mesures,
     this.enFile = false,
     this.classe,
     this.debut,
@@ -181,6 +191,9 @@ class _Cahier extends ConsumerStatefulWidget {
   });
 
   final String seanceId;
+
+  /// La presence mesuree de chacun, une fois la seance finie.
+  final Map<String, PresenceParticipant> mesures;
 
   /// Retourner dans la salle, tant qu'elle est ouverte ; `null` sinon.
   final VoidCallback? retourSalle;
@@ -390,9 +403,7 @@ class _CahierState extends ConsumerState<_Cahier> {
               vue: vue,
               decisions: _decisions,
               projections: _projections(vue),
-              mesures:
-                  ref.watch(presencesFiniesProvider(widget.seanceId)).value ??
-                  const <String, PresenceParticipant>{},
+              mesures: widget.mesures,
               // Les sorties de l'application de chaque eleve, lues (rien a
               // saisir) ; vide sans accord ni journal allume.
               sorties: ResumeSorties.parEleve(

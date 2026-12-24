@@ -5,12 +5,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/coran/service_coran.dart';
+import 'package:rewayah_academy/core/coran/vue_lecteur.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
 import 'package:rewayah_academy/core/theme/app_typography.dart';
 import 'package:rewayah_academy/core/widgets/rosace_verset.dart';
 import 'package:rewayah_academy/features/tc_mushaf/cadre_ornement.dart';
 import 'package:rewayah_academy/features/tc_mushaf/texte_continu_mushaf.dart';
+import 'package:rewayah_academy/features/tc_mushaf/vue_page_mushaf.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/mushaf_15l.dart';
@@ -252,4 +255,61 @@ void main() {
       },
     );
   }
+
+  // Sans la mise en page de l'edition : 24 points au moins, puis le reglage du
+  // texte, jusqu'a remplir la ligne.
+  testWidgets('affichage de secours : le nom suit le reglage du texte', (
+    WidgetTester tester,
+  ) async {
+    final Map<double, double> tailles = <double, double>{};
+    for (final double echelle in <double>[1, 1.3, 2]) {
+      final Set<Size> medaillons = <Size>{};
+      for (final String nom in noms) {
+        await tester.pumpWidget(
+          hoteCapture(
+            MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(echelle)),
+              child: Center(
+                child: SizedBox(
+                  width: 288,
+                  child: SingleChildScrollView(
+                    child: EnteteSourate(
+                      section: SectionSourate(
+                        sourateNumero: 1,
+                        versets: const <VersetCoran>[],
+                        commenceLaSourate: true,
+                        sourate: Sourate(
+                          numero: 1,
+                          nomArabe: ReperesMadina15.sourate(nom),
+                          nomTranslittere: 'Al-Fatiha',
+                          lieuRevelation: 'mecquoise',
+                          nombreVersets: 7,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        final Finder texte = find.descendant(
+          of: find.byKey(EnteteSourateOrnee.medaillonKey),
+          matching: find.byType(Text),
+        );
+        final Rect m = tester.getRect(
+          find.byKey(EnteteSourateOrnee.medaillonKey),
+        );
+        medaillons.add(m.size);
+        expect(tester.getSize(texte).width, lessThan(m.width), reason: nom);
+        expect(m.width, lessThanOrEqualTo(288.01));
+        tailles[echelle] = tester.widget<Text>(texte).style!.fontSize!;
+      }
+      expect(medaillons, hasLength(1));
+    }
+    expect(tailles[1], 24);
+    expect(tailles[1.3], closeTo(31.2, 0.01));
+    expect(tailles[2], greaterThan(40));
+  });
 }

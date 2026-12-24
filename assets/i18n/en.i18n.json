@@ -8000,12 +8000,7 @@
         "retards": "Late",
         "absents": "Absent",
         "excuses": "Excused",
-        "dernieres": "Latest sessions",
-        "presente": "Present",
-        "enRetard": "Late",
-        "absente": "Absent",
-        "excusee": "Excused",
-        "inconnue": "Attendance not known yet"
+        "dernieres": "Latest sessions"
       },
       "progression": {
         "titre": "Progress",

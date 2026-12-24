@@ -47808,21 +47808,6 @@ class Traductions$admin$ficheEleve$presences$fr {
 
 	/// fr: 'Dernières séances'
 	String get dernieres => 'Dernières séances';
-
-	/// fr: 'Présent'
-	String get presente => 'Présent';
-
-	/// fr: 'En retard'
-	String get enRetard => 'En retard';
-
-	/// fr: 'Absent'
-	String get absente => 'Absent';
-
-	/// fr: 'Excusé'
-	String get excusee => 'Excusé';
-
-	/// fr: 'Présence pas encore connue'
-	String get inconnue => 'Présence pas encore connue';
 }
 
 // Path: admin.ficheEleve.progression

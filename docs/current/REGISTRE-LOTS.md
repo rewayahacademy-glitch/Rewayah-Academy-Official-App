@@ -23,7 +23,7 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   en ligne) : À LIVRER avec #1097, **une migration** à installer : `20261226330000_retard_apres_la_seance.sql`. « Avec
   Sayyid Idris » sur l'accueil de l'élève ; « Dernière séance » du parent dit la présence, plus l'état du lien ; le retard
   reste écrit une fois l'élève sorti (seuil : `presence.seuil_retard_secondes`). Lecture unique :
-  `lib/core/presence/presence_finie.dart` (accueil, historique, suivi, enseignant, direction, cahier). « Revenus » de
+  `lib/core/presence/presence_finie.dart` (accueil, historique, suivi, enseignant, cahier, et la fiche de l'élève lue par la direction ou partagée). « Revenus » de
   l'enseignant emploie les mêmes mots. Une présence corrigée se lit par l'état corrigé, suivi de « corrigé par la
   direction » ou « corrigé par l'enseignant » (l'exception du cahier est écrite par l'enseignant). Rien n'est prouvé en production.
 - **MOUSHAF, RETOUCHES DE RELECTURE** (pilote, 24/12/2026) : À LIVRER, branche `claude/moushaf-retouches` (#1097).

@@ -9,7 +9,8 @@
 --   * corrige_par (vue, historique, revenus) : « direction » ou « enseignant » quand une présence a été décidée à la main
 --     (session_presence_override, écrit aussi par l'exception du cahier de l'enseignant), pour lire l'état corrigé et qui ;
 --   * public.mes_revenus_enseignant : la mesure, les minutes, le retard et corrige_par de chaque élève, en plus de ce
---     qu'elle rendait : l'enseignant y lit les mêmes mots que la famille. Aucun montant ne change.
+--     qu'elle rendait : l'enseignant y lit les mêmes mots que la famille. Aucun montant ne change ;
+--   * public.fiche_eleve_direction : les mêmes mesures, dans les comptes et les dernières séances.
 -- Aucune règle de présence ni de paie ne change ; aucune donnée écrite ; aucun droit élargi. Les corps repartent de ceux
 -- de la production (empreintes ci-dessous). Rejouable.
 
@@ -186,3 +187,63 @@ BEGIN
   EXECUTE v_def;
 END
 $revenus$;
+
+-- La fiche de l'élève lue par la direction (et la fiche partagée qui en vient) : la présence réelle, plus l'état du lien.
+-- Une séance que l'élève n'a pas manquée (enseignant absent, incident technique) n'est plus comptée : la famille y lit
+-- « Cours non tenu ».
+DO $fiche$
+DECLARE
+  v_f constant pg_catalog.regprocedure := 'public.fiche_eleve_direction(uuid)'::pg_catalog.regprocedure;
+  v_def text := pg_catalog.pg_get_functiondef(v_f);
+  v_lecture constant text := $a$           public.etat_presence(s.id, p_eleve_id)::text AS etat
+      FROM public.session_participants sp
+      JOIN public.sessions s ON s.id = sp.session_id
+$a$;
+  v_comptes constant text := $a$    SELECT pg_catalog.count(*)::int AS total,
+           pg_catalog.count(*) FILTER (WHERE etat IN ('presente', 'reconnectee', 'sortie', 'finalisee',
+                                                      'corrigee_manuel', 'deconnectee',
+                                                      'en_reconnexion'))::int AS presents,
+           pg_catalog.count(*) FILTER (WHERE etat = 'en_retard')::int AS retards,
+           pg_catalog.count(*) FILTER (WHERE etat = 'absente')::int AS absents,
+           pg_catalog.count(*) FILTER (WHERE etat = 'excusee')::int AS excuses
+      FROM seances
+$a$;
+  v_rendu constant text := $a$'absents', c.absents, 'excuses', c.excuses,$a$;
+  v_ligne constant text := $a$'statut', d.statut_seance, 'etat', d.etat)$a$;
+  v_ancre text;
+BEGIN
+  IF pg_catalog.strpos(v_def, 'private.presence_corrigee_par') > 0 THEN
+    RETURN;
+  END IF;
+  IF pg_catalog.md5(v_def) <> 'a1ddabe4bf3f632547992f4d10eadf9c' THEN
+    RAISE EXCEPTION 'fiche_eleve_direction a changé (md5 %), rien n''est changé', pg_catalog.md5(v_def);
+  END IF;
+  FOREACH v_ancre IN ARRAY ARRAY[v_lecture, v_comptes, v_rendu, v_ligne] LOOP
+    IF pg_catalog.array_length(pg_catalog.string_to_array(v_def, v_ancre), 1) <> 2 THEN
+      RAISE EXCEPTION 'fiche_eleve_direction : ancre inattendue (%)', v_ancre;
+    END IF;
+  END LOOP;
+  v_def := pg_catalog.replace(v_def, v_lecture, $a$           public.etat_presence(s.id, p_eleve_id)::text AS etat,
+           CASE WHEN s.status IN ('ended', 'student_absent') THEN t.statut END AS mesure,
+           t.minutes AS minutes_connectees,
+           private.retard_reel(s.id, p_eleve_id) AS retard_minutes,
+           private.presence_corrigee_par(s.id, p_eleve_id) AS corrige_par
+      FROM public.session_participants sp
+      JOIN public.sessions s ON s.id = sp.session_id
+      LEFT JOIN LATERAL private.presence_temps_reel(s.id, p_eleve_id) t ON true
+$a$);
+  v_def := pg_catalog.replace(v_def, v_comptes, $a$    SELECT pg_catalog.count(mesure)::int AS total,
+           pg_catalog.count(*) FILTER (WHERE mesure = 'presente' AND retard_minutes IS NULL)::int AS presents,
+           pg_catalog.count(*) FILTER (WHERE mesure = 'presente' AND retard_minutes IS NOT NULL)::int AS retards,
+           pg_catalog.count(*) FILTER (WHERE mesure = 'partielle')::int AS partiels,
+           pg_catalog.count(*) FILTER (WHERE mesure = 'absente')::int AS absents,
+           pg_catalog.count(*) FILTER (WHERE mesure = 'excusee')::int AS excuses
+      FROM seances
+$a$);
+  v_def := pg_catalog.replace(v_def, v_rendu, v_rendu || $a$ 'partiels', c.partiels,$a$);
+  v_def := pg_catalog.replace(v_def, v_ligne, $a$'statut', d.statut_seance, 'etat', d.etat,
+                      'mesure', d.mesure, 'minutes_connectees', d.minutes_connectees,
+                      'retard_minutes', d.retard_minutes, 'corrige_par', d.corrige_par)$a$);
+  EXECUTE v_def;
+END
+$fiche$;

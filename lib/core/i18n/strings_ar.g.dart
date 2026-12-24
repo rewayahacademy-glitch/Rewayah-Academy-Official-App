@@ -26468,11 +26468,6 @@ class _Traductions$admin$ficheEleve$presences$ar extends Traductions$admin$fiche
 	@override String get absents => 'غائب';
 	@override String get excuses => 'معذور';
 	@override String get dernieres => 'آخر الحصص';
-	@override String get presente => 'حاضر';
-	@override String get enRetard => 'متأخر';
-	@override String get absente => 'غائب';
-	@override String get excusee => 'معذور';
-	@override String get inconnue => 'الحضور غير معروف بعد';
 }
 
 // Path: admin.ficheEleve.progression

@@ -9592,12 +9592,7 @@
         "retards": "متأخر",
         "absents": "غائب",
         "excuses": "معذور",
-        "dernieres": "آخر الحصص",
-        "presente": "حاضر",
-        "enRetard": "متأخر",
-        "absente": "غائب",
-        "excusee": "معذور",
-        "inconnue": "الحضور غير معروف بعد"
+        "dernieres": "آخر الحصص"
       },
       "progression": {
         "titre": "التقدّم",

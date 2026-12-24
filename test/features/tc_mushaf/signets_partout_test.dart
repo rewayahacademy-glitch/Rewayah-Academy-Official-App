@@ -24,6 +24,9 @@ class _Compte implements PortSignets {
   /// Le reglage du serveur (`mushaf.signets_max`).
   int maximum = 50;
 
+  /// L'avance de l'horloge du serveur sur celle de l'appareil.
+  Duration avance = Duration.zero;
+
   @override
   Future<List<GesteSignet>?> echanger(List<GesteSignet> gestes) async {
     if (enPanne) throw StateError('hors ligne');
@@ -42,7 +45,7 @@ class _Compte implements PortSignets {
         page: g.page,
         verset: g.verset,
         pose: false,
-        le: DateTime.now().toUtc(),
+        le: DateTime.now().toUtc().add(avance),
       );
     }
     return _gestes.values.toList();
@@ -338,6 +341,26 @@ void main() {
         }),
         t.tc.coran.marquePages.plusAncienRetire,
       );
+    });
+
+    // L'horloge de l'appareil retarde : la premiere pose n'est pas retenue, elle
+    // repart, et c'est le second envoi qui fait sortir le plus ancien.
+    test('la liste est pleine au second envoi : le meme avis', () async {
+      compte
+        ..maximum = 3
+        ..avance = const Duration(minutes: 11);
+      expect(
+        await avisApres((ControleurPreferencesMushaf s) async {
+          compte._gestes['50|'] = _garde(
+            50,
+            pose: false,
+            dans: const Duration(minutes: 10),
+          );
+          s.basculer(page50);
+        }),
+        t.tc.coran.marquePages.plusAncienRetire,
+      );
+      expect(await _lus(ordinateur, compte), <String>['50', '3', '2']);
     });
 
     test('il reste de la place : aucun avis', () async {

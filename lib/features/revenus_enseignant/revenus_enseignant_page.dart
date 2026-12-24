@@ -1152,8 +1152,25 @@ String _phraseEleve(RevenusEleveSeance e) {
         minutesConnectees: e.minutesConnecte,
       ) ??
       t.presence.inconnu;
+  // Paye a la minute de presence : ses minutes se lisent toujours (la presence
+  // partielle les porte deja).
+  final int minutes = e.minutesConnecte ?? 0;
+  final bool entiere =
+      !tropCourte && mesure == PresenceTemps.presente && minutes > 0;
+  final String duree = LibellesGroupe.insecable(
+    t.historique.duree.minutes(m: minutes),
+  );
   return <String>[
     presence,
+    if (entiere)
+      e.retardMinutes == null
+          ? duree
+          : LibellesGroupe.insecable(
+              t.historique.etat.avecDuree(
+                etat: t.historique.etat.presence,
+                duree: duree,
+              ),
+            ),
     ?switch (e.motif) {
       MotifPaieEleve.absentMoitie ||
       MotifPaieEleve.partielleMoitie => r.motifMoitie,

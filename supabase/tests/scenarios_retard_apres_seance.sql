@@ -7,7 +7,9 @@
 --  4. l'historique rend la même mesure à la direction, à l'enseignant et au tuteur ;
 --  5. la migration se rejoue ;
 --  6. une présence corrigée se lit par l'état corrigé et par qui l'a corrigée : la direction (e3), l'enseignant (e4) ;
---  7. les revenus de l'enseignant rendent la même mesure que l'historique, et les montants ne changent pas.
+--  7. les revenus de l'enseignant rendent la même mesure que l'historique, et les montants ne changent pas ;
+--  8. la fiche lue par la direction dit la même chose que la famille : retard, présence partielle, correction ;
+--     une séance où l'enseignant était absent (s2) n'est ni comptée ni mesurée.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 BEGIN;
@@ -140,6 +142,38 @@ SELECT pg_temp.egal((SELECT string_agg(concat_ws(':', e ->> 'prenom', e ->> 'pre
                        FROM rev, jsonb_array_elements(j -> 'eleves') e),
   'Eleve1:presente:presente:52:6:- Eleve2:presente:presente:54:-:- Eleve3:absente:excusee:38:-:direction '
   || 'Eleve4:presente:presente:0:-:enseignant Eleve5:presente:presente:52:6:-', '7 les revenus lisent la meme mesure');
+
+-- 8 : e2 ne reste que 20 minutes dans une séance d'hier ; dans une autre, l'enseignant n'est pas venu.
+INSERT INTO ids VALUES ('s2', gen_random_uuid()), ('s3', gen_random_uuid());
+SET LOCAL session_replication_role = 'replica';
+INSERT INTO public.sessions (id, teacher_id, groupe_id, started_at, ended_at, finance_ended_at, status) VALUES
+  (pg_temp.i('s2'), pg_temp.i('prof'), pg_temp.i('c1'), now() - interval '53 hours', now() - interval '52 hours',
+   now() - interval '52 hours', 'teacher_absent'),
+  (pg_temp.i('s3'), pg_temp.i('prof'), pg_temp.i('c1'), now() - interval '29 hours', now() - interval '28 hours',
+   now() - interval '28 hours', 'ended');
+INSERT INTO public.session_participants (session_id, profile_id, role)
+  SELECT pg_temp.i(s), pg_temp.i('e2'), 'student' FROM unnest(ARRAY['s2', 's3']) s;
+INSERT INTO public.session_events (session_id, profile_id, event_type, server_ts, source)
+SELECT s.id, pg_temp.i('e2'), x.t::public.session_event_type, s.started_at + x.m * interval '1 minute', 'user_action'
+  FROM (VALUES ('joined', 0), ('left', 20)) AS x(t, m), public.sessions s WHERE s.id = pg_temp.i('s3');
+SET LOCAL session_replication_role = 'origin';
+CREATE FUNCTION pg_temp.fiche(p_eleve text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v jsonb;
+BEGIN
+  SET LOCAL ROLE authenticated;
+  v := public.fiche_eleve_direction(pg_temp.i(p_eleve)) -> 'presences';
+  RESET ROLE;
+  RETURN concat_ws('/', v ->> 'total', v ->> 'presents', v ->> 'retards', v ->> 'partiels', v ->> 'absents', v ->> 'excuses')
+    || ' ' || (SELECT string_agg(concat_ws(':', coalesce(d ->> 'mesure', 'non tenue'), coalesce(d ->> 'retard_minutes', '-'),
+                                           coalesce(d ->> 'corrige_par', '-')), ' ' ORDER BY d ->> 'debut' DESC)
+                 FROM jsonb_array_elements(v -> 'dernieres') d);
+END $$;
+SELECT pg_temp.qui('direction', 'admin');
+SELECT pg_temp.egal(pg_temp.fiche('e1'), '1/0/1/0/0/0 presente:6:-', '8 la fiche dit le retard de la famille');
+SELECT pg_temp.egal(pg_temp.fiche('e2'), '2/1/0/1/0/0 presente:-:- partielle:-:- non tenue:-:-',
+                    '8 la presence partielle se compte a part, la seance non tenue ne se compte pas');
+SELECT pg_temp.egal(pg_temp.fiche('e3'), '1/0/0/0/0/1 excusee:-:direction', '8 l excuse et qui l a ecrite');
+SELECT pg_temp.egal(pg_temp.fiche('e4'), '1/1/0/0/0/0 presente:-:enseignant', '8 la correction du cahier');
 
 \ir ../migrations/20261226330000_retard_apres_la_seance.sql
 SELECT pg_temp.qui('direction', 'admin');
