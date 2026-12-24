@@ -18,7 +18,7 @@
  "_comment": "Pages in English (SITE-LANGUES). Same routes as French as keys. Draft of 06/11/2026, to be reviewed before going live.",
  "pages": {
   "/fr/": {
-   "title": "Online Quran classes in small groups | Rewayah Academy",
+   "title": "Small online Quran classes | Rewayah Academy",
    "description": "Three online Quran sessions a week by video, always with the same teacher, in a small class. For children from age 6 and for adults.",
    "h1": "The Quran online, in a small class.",
    "intro": "At Rewayah Academy, every student attends three sessions a week with the same teacher. For children from age 6 and for adults.",
@@ -99,7 +99,7 @@
      "id": "tarifs",
      "title": "The price, per student and per month.",
      "paragraphs": [
-      "The price depends on the student’s age. Paying in advance, referrals and the bursary are explained on the pricing page. The final amount is shown before you pay."
+      "The price depends on the student’s age. You pay month by month. Referrals and the bursary are explained on the pricing page. The final amount is shown before you pay."
      ],
      "links": [
       {
@@ -287,6 +287,7 @@
      "title": "Learning with a teacher",
      "paragraphs": [
       "The student listens, reads or recites in turn, and the teacher corrects them. Before the next class, they have their work to prepare.",
+      "Alongside the Quran, every class has five books prepared by the academy: “Juz\u00a0’Amma in large print”, “Learning to read”, “The ablutions”, “The prayer” and “Daily invocations”. The teacher opens them on screen, and students can go back to them in the app. The first is in Arabic; the explanations in the other four are in French. Classes are taught in the language you choose when you enrol.",
       "After the basics, the student can memorise the Quran or read it in full. Each step has a planned length and a deadline: the programme moves forward, it does not drag on endlessly.",
       "We have hundreds of teachers, men and women, in several languages. Each class has its own teacher, who follows it from one session to the next."
      ]
@@ -383,9 +384,9 @@
   },
   "/fr/tarifs": {
    "title": "Prices for online Quran classes | Rewayah Academy",
-   "description": "Monthly prices, household discounts, paying in advance and a simulator to work out your family’s price, before tax.",
+   "description": "Monthly prices, household discounts and a simulator to work out your family’s price, before tax.",
    "h1": "Quran class prices",
-   "intro": "The price per student and per month, before tax, and every discount. The final amount is shown to you before you pay.",
+   "intro": "The price of a place in a small class, per student, per month and before tax, with every discount. You see the final amount before you pay.",
    "sections": [
     {
      "id": "remises",
@@ -416,7 +417,7 @@
       "Each month is paid separately. Nothing is charged automatically, and you can stop whenever you want.",
       "If you enrol partway through the month, you pay only for the remaining sessions.",
       "A missed session is not refunded: your place stays reserved in a fixed class.",
-      "A session cancelled by the academy is replaced."
+      "A session cancelled by the academy is moved to another date."
      ],
      "paragraphs": [
       "Prices are in US dollars. The full terms of sale are on the Terms page.",
@@ -1723,6 +1724,13 @@
      ]
     },
     {
+     "id": "en-classe",
+     "title": "Does each student have the teacher to themselves?",
+     "paragraphs": [
+      "No. Children’s classes have up to {enfants} students, adult classes up to {adultes}. Each student reads or recites in turn, and the teacher corrects them."
+     ]
+    },
+    {
      "id": "mineur",
      "title": "Can a child enrol on their own?",
      "paragraphs": [
@@ -2082,7 +2090,7 @@
    "title": "Terms of use and sale | Rewayah Academy",
    "description": "The rules for using the service and for the sale of Rewayah Academy courses.",
    "h1": "Terms of use and sale",
-   "intro": "Version 2026-11-v2, text of 6 November 2026. These terms apply as soon as you create an account or enrol a student. Read them in full; they are short.",
+   "intro": "Version 2026-12-v1, text of 24 December 2026. These terms apply as soon as you create an account or enrol a student. Read them in full; they are short.",
    "sections": [
     {
      "id": "s1",
@@ -2090,6 +2098,7 @@
      "paragraphs": [
       "Rewayah Academy offers Quran classes by video. Each student is placed in a Class: a small number of students, a recurring schedule and an appointed teacher.",
       "There are two plans: the child plan, from 6 to 17 years old, and the adult plan, from 18 years old. No minor is placed in an adult Class.",
+      "One-to-one lessons are for one student only, on request. Their length, frequency and price are confirmed in writing before you pay.",
       "A Class opens when enough students are enrolled. Until then, you are on the waiting list and nothing is charged."
      ]
     },
@@ -2112,7 +2121,7 @@
      "title": "Sessions",
      "paragraphs": [
       "Sessions take place at a fixed time, with the same teacher. Being present and on time is part of the commitment.",
-      "A shortened session is still due if the student was present long enough. A session cancelled by the academy or by the teacher is replaced.",
+      "A shortened session is still due if the student was present long enough. A session cancelled by the academy or by the teacher is moved to another date.",
       "A quality reviewer may attend sessions without being seen. Classes are not recorded at present; if this changes, we will tell you beforehand.",
       "The parent can silently observe their child’s session when the class is open to observers: two visits of at most two minutes per session, so four minutes at most. A visit you leave early still counts. The child and the teacher are told; the other students see nothing."
      ]
@@ -2178,7 +2187,7 @@
    "title": "Cancellation and refund | Rewayah Academy",
    "description": "Stopping, getting a refund, and what happens if a payment does not arrive.",
    "h1": "Cancellation and refund",
-   "intro": "Version 2026-11-v2, text of 6 November 2026. You can stop whenever you want. Here is what is refunded, what is not, and what happens if a payment does not arrive.",
+   "intro": "Version 2026-12-v1, text of 24 December 2026. You can stop whenever you want. Here is what is refunded, what is not, and what happens if a payment does not arrive.",
    "sections": [
     {
      "id": "s1",
@@ -2203,7 +2212,7 @@
      "title": "Absences and cancelled sessions",
      "paragraphs": [
       "A missed place is not refunded: it is reserved for the student in a fixed Class.",
-      "A session cancelled by the academy or by the teacher is replaced.",
+      "A session cancelled by the academy or by the teacher is moved to another date.",
       "If the Class does not open because not enough students have enrolled, nothing is charged."
      ]
     },

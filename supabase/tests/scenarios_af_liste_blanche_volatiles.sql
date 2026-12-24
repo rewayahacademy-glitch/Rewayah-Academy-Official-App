@@ -1094,7 +1094,10 @@ declare
     'emettre_attestation_collaboration(uuid,text,text[])',
     'emettre_releve_activite(uuid,date,date,text,text[])',
     'emettre_releve_versements(uuid,date,date,text,text[])',
-    'contrat_mettre_en_vigueur(text,text,text,text)'
+    'contrat_mettre_en_vigueur(text,text,text,text)',
+    -- SIGNETS DU MOUSHAF (20261226290000, 23/12) : chacun n'ecrit que ses propres signets (app_user_id(), compte valide,
+    -- aucun identifiant recu), pages et versets qui existent, 200 gestes au plus par appel. Aucun effacement.
+    'signets_mushaf(jsonb)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

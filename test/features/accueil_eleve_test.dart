@@ -16,8 +16,11 @@ import 'package:rewayah_academy/core/priere/pause_prevue.dart';
 import 'package:rewayah_academy/core/priere/service_priere.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/seance_annulee/motif_annulation.dart';
+import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
+import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_metriques.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
@@ -34,6 +37,8 @@ import 'package:rewayah_academy/features/accueil_eleve/accueil_eleve_page.dart';
 import '../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../support/annonces.dart';
 import '../support/aucun_mot_coupe.dart';
+import '../support/demo/classe_demo.dart';
+import '../support/fausse_presence_enseignant.dart';
 import '../support/harnais.dart';
 import '../support/hors_ligne_une_fois.dart';
 
@@ -200,6 +205,127 @@ void main() {
       );
     });
 
+    testWidgets('« Avec Sayyid Aminata » : le titre vient de la classe', (
+      WidgetTester tester,
+    ) async {
+      final DateTime debut = _maintenant.add(const Duration(minutes: 25));
+      final GroupSummaryVM modele = DonneesClasseDemo.groupe(
+        EtatDemoClasse.fenetreOuverte,
+      );
+      await tester.pumpWidget(
+        hote(
+          _ecran(),
+          surcharges: <Override>[
+            ..._surcharges(
+              planning: FauxServicePlanning()
+                ..seancesRendues = <Seance>[
+                  // Une ligne de `mes_seances_v`, comme le serveur la rend.
+                  Seance.depuisJson(<String, dynamic>{
+                    'session_id': 's1',
+                    'started_at': debut.toUtc().toIso8601String(),
+                    'ended_at': debut
+                        .add(const Duration(minutes: 60))
+                        .toUtc()
+                        .toIso8601String(),
+                    'status': 'planned',
+                    'student_id': 'e1',
+                    'student_first_name': 'Yasmine',
+                    'teacher_id': _enseignantId,
+                    'teacher_first_name': 'Aminata',
+                    'groupe_id': 'g1',
+                  }),
+                ],
+            ),
+            groupeProvider('g1').overrideWith(
+              (_) async => GroupSummaryVM(
+                groupeId: 'g1',
+                libelle: modele.libelle,
+                couleurJeton: modele.couleurJeton,
+                enseignant: const EnseignantVM(
+                  enseignantId: _enseignantId,
+                  titre: TitreEnseignant.sayyid,
+                  nomAffichage: 'Aminata',
+                ),
+                nomCours: modele.nomCours,
+                niveauHumain: modele.niveauHumain,
+                nombreMembres: modele.nombreMembres,
+                seuilMax: modele.seuilMax,
+                typePublic: modele.typePublic,
+                actif: true,
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(t.eleve.accueil.avec(prenom: 'Sayyid Aminata')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('un remplaçant donne le cours : « Avec Sayyida Salma »', (
+      WidgetTester tester,
+    ) async {
+      final DateTime debut = _maintenant.add(const Duration(minutes: 25));
+      final GroupSummaryVM modele = DonneesClasseDemo.groupe(
+        EtatDemoClasse.fenetreOuverte,
+      );
+      await tester.pumpWidget(
+        hote(
+          _ecran(),
+          surcharges: <Override>[
+            ..._surcharges(
+              planning: FauxServicePlanning()
+                ..seancesRendues = <Seance>[
+                  // Une ligne de `mes_seances_v`, comme le serveur la rend.
+                  Seance.depuisJson(<String, dynamic>{
+                    'session_id': 's1',
+                    'started_at': debut.toUtc().toIso8601String(),
+                    'ended_at': debut
+                        .add(const Duration(minutes: 60))
+                        .toUtc()
+                        .toIso8601String(),
+                    'status': 'planned',
+                    'student_id': 'e1',
+                    'student_first_name': 'Yasmine',
+                    'teacher_id': _enseignantId,
+                    'teacher_first_name': 'Aminata',
+                    'groupe_id': 'g1',
+                    'remplacant_id': 'p2',
+                    'remplacant_first_name': 'Salma',
+                    'remplacant_titre': 'sayyida',
+                  }),
+                ],
+            ),
+            groupeProvider('g1').overrideWith(
+              (_) async => GroupSummaryVM(
+                groupeId: 'g1',
+                libelle: modele.libelle,
+                couleurJeton: modele.couleurJeton,
+                enseignant: const EnseignantVM(
+                  enseignantId: _enseignantId,
+                  titre: TitreEnseignant.sayyid,
+                  nomAffichage: 'Aminata',
+                ),
+                nomCours: modele.nomCours,
+                niveauHumain: modele.niveauHumain,
+                nombreMembres: modele.nombreMembres,
+                seuilMax: modele.seuilMax,
+                typePublic: modele.typePublic,
+                actif: true,
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(t.eleve.accueil.avec(prenom: 'Sayyida Salma')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a moins de cinq minutes, le bloc devient violet et pulse', (
       WidgetTester tester,
     ) async {
@@ -281,6 +407,40 @@ void main() {
       expect(principal.contourFort, isFalse);
       expect(find.byKey(clePulsationImminente), findsNothing);
     });
+
+    for (final bool present in <bool>[true, false]) {
+      testWidgets('l enfant lit, a « tu », si son enseignant est en classe : '
+          '$present', (WidgetTester tester) async {
+        final FauxServicePlanning planning = FauxServicePlanning()
+          ..seancesRendues = <Seance>[
+            _cours(
+              debut: _maintenant.subtract(const Duration(minutes: 10)),
+              fin: _maintenant.add(const Duration(minutes: 50)),
+            ),
+          ];
+        await tester.pumpWidget(
+          hote(
+            _ecran(),
+            surcharges: <Override>[
+              ..._surcharges(planning: planning),
+              portSalleAttenteProvider.overrideWithValue(
+                FaussePresenceEnseignant(present: present),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        final p = t.classe.enseignantEnClasse;
+        expect(
+          find.text(present ? p.presentTutoie : p.pasEncoreTutoie),
+          findsOneWidget,
+        );
+        expect(
+          find.text(present ? t.etat.enDirect : t.etat.cestLHeure),
+          findsOneWidget,
+        );
+      });
+    }
 
     testWidgets('un cours commence porte Rejoindre et la pastille verte', (
       WidgetTester tester,

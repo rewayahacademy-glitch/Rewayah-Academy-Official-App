@@ -242,7 +242,10 @@ class LectureGroupe {
   /// L'emplacement et l'acces viennent de [entree] : seances fermees, Rejoindre
   /// est retire ; acces qui se lit encore, Rejoindre reste present, jamais
   /// grise : l'appui dit d'attendre un instant.
-  Widget carte({void Function(GroupSummaryVM groupe)? onRejoindre}) {
+  Widget carte({
+    void Function(GroupSummaryVM groupe)? onRejoindre,
+    bool boutonEpingle = false,
+  }) {
     final GroupSummaryVM identite = espace.identite;
     final bool accesFerme = entree?.retiree ?? false;
     final bool accesEnLecture = entree?.enLecture ?? false;
@@ -261,15 +264,17 @@ class LectureGroupe {
                 : t.tc.groupe.carte.entreeSePrepare)
           : null,
       refusEntree: refusEntree,
+      boutonEpingle: boutonEpingle,
       onRejoindre: onRejoindre == null ? null : () => onRejoindre(identite),
     );
   }
 
   /// L'identite du groupe puis la carte de seance, dans cet ordre. [enPile] :
-  /// l'identite en pile.
+  /// l'identite en pile. [boutonEpingle] : voir [CarteSession.boutonEpingle].
   List<Widget> identiteEtCarte({
     void Function(GroupSummaryVM groupe)? onRejoindre,
     bool enPile = false,
+    bool boutonEpingle = false,
   }) => <Widget>[
     IdentiteGroupe(
       groupe: espace.identite,
@@ -282,7 +287,7 @@ class LectureGroupe {
       afficherCapacite: !(enPile && espace.role == RoleEspaceGroupe.eleve),
     ),
     Ecart.vXl,
-    carte(onRejoindre: onRejoindre),
+    carte(onRejoindre: onRejoindre, boutonEpingle: boutonEpingle),
   ];
 }
 

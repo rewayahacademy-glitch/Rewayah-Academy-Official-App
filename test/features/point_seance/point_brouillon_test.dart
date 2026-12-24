@@ -170,8 +170,10 @@ void main() {
     await stabiliser(tester);
     expect(port.envois.single['e1'], ReponsePoint.aRenforcer);
 
+    // La page s'est fermee ; le brouillon est oublie.
+    expect(find.byType(PointSeancePage), findsNothing);
     final ProviderContainer portee = ProviderScope.containerOf(
-      tester.element(find.byType(PointSeancePage)),
+      tester.element(find.byType(Navigator).first),
     );
     expect(portee.read(brouillonsPointProvider), isEmpty);
   });

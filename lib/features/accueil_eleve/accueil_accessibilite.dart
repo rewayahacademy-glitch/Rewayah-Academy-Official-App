@@ -27,7 +27,10 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/fraicheur/relectures_accueil.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/planning/service_planning.dart'
+    show remplacantDeSeanceProvider;
 import '../../core/reseau/service_reseau.dart';
+import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -411,29 +414,46 @@ class _Haut extends StatelessWidget {
     final List<Widget> seance = <Widget>[
       SectionHeader(titre: t.accessibilite.accueil.prochaineSeance),
       Ecart.vMd,
-      CarteSession(
-        espace: espace,
-        emplacement: CarteSession.emplacementPour(
+      Consumer(
+        builder: (BuildContext _, WidgetRef ref, Widget? _) => CarteSession(
           espace: espace,
-          horsLigne: horsLigne,
+          emplacement: CarteSession.emplacementPour(
+            espace: espace,
+            horsLigne: horsLigne,
+            tutoiement: tutoiement,
+            enseignantEnClasse: enseignantLuEnClasse(
+              ref,
+              CarteSession.seanceASuivre(espace),
+            ),
+          ),
+          entreeRetiree: accesFerme,
+          // Seances fermees : `entreeRetiree` retire le bouton, jamais grise.
+          onRejoindre: onRejoindre,
           tutoiement: tutoiement,
+          // Hors ligne, l'emplacement devient une ligne d'etat avec
+          // « Reessayer » (D9), jamais un bouton grise ; le bandeau de
+          // `PageShell` dit pourquoi.
+          horsLigne: horsLigne,
+          onReessayer: onReessayer,
+          identite: _IdentiteClasse(
+            identite: espace.identite,
+            // La carte dit la prochaine seance : l'enseignant qui la donne.
+            enseignant:
+                ref.watch(
+                  remplacantDeSeanceProvider(
+                    espace.identite.prochaineSeance?.sessionId ??
+                        espace.identite.horloge?.sessionId,
+                  ),
+                ) ??
+                espace.identite.enseignant,
+          ),
+          actionHorsEntree: mobile
+              ? voirClasse
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: <Widget>[voirClasse],
+                ),
         ),
-        entreeRetiree: accesFerme,
-        // Seances fermees : `entreeRetiree` retire le bouton, jamais grise.
-        onRejoindre: onRejoindre,
-        tutoiement: tutoiement,
-        // Hors ligne, l'emplacement devient une ligne d'etat avec
-        // « Reessayer » (D9), jamais un bouton grise ; le bandeau de
-        // `PageShell` dit pourquoi.
-        horsLigne: horsLigne,
-        onReessayer: onReessayer,
-        identite: _IdentiteClasse(identite: espace.identite),
-        actionHorsEntree: mobile
-            ? voirClasse
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: <Widget>[voirClasse],
-              ),
       ),
     ];
 
@@ -459,11 +479,7 @@ class _Haut extends StatelessWidget {
             gauche: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                ...seance,
-                Ecart.vSection,
-                lireEtAide,
-              ],
+              children: <Widget>[...seance, Ecart.vSection, lireEtAide],
             ),
             droite: _Taches(espace: espace, onTache: onTache),
           )
@@ -586,9 +602,10 @@ class _CoranEtAide extends StatelessWidget {
 
 /// La Classe, son enseignant et sa photo, au-dessus des heures.
 class _IdentiteClasse extends StatelessWidget {
-  const _IdentiteClasse({required this.identite});
+  const _IdentiteClasse({required this.identite, required this.enseignant});
 
   final GroupSummaryVM identite;
+  final EnseignantVM enseignant;
 
   @override
   Widget build(BuildContext context) {
@@ -609,16 +626,16 @@ class _IdentiteClasse extends StatelessWidget {
           ),
           Ecart.vSm,
           AvatarNom.enLigne(
-            prenom: identite.enseignant.nomAffichage,
+            prenom: enseignant.nomAffichage,
             nom: t.accessibilite.accueil.avec(
-              nomme: LibellesGroupe.enseignantNomme(identite.enseignant),
+              nomme: LibellesGroupe.enseignantNomme(enseignant),
             ),
             ecart: AppSpacing.lg,
             styleNom: palette.inkMuted.applyTo(
               textes.bodyMedium ?? const TextStyle(),
             ),
             avatar: PhotoEnseignant(
-              enseignant: identite.enseignant,
+              enseignant: enseignant,
               diametre: AppAvatar.moyen,
               // Un eleve ne voit jamais d'avertissement pour une photo
               // manquante : les initiales en repli.

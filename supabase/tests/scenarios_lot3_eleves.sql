@@ -21,6 +21,15 @@ CREATE FUNCTION pg_temp.marquer_test(p_objet uuid, p_par uuid) RETURNS void LANG
 BEGIN
   INSERT INTO private.marques_test (sorte, objet_id, pose_par, motif) VALUES ('compte', p_objet, p_par, 'scenario');
 END $$;
+-- Le decor tire au hasard l'identifiant et l'adresse (un uuid) d'une personne, et la recherche de l'effectif lit les deux :
+-- un tirage qui contenait « 876 » faisait mentir P4. Ici, une etiquette sans aucun chiffre.
+CREATE FUNCTION pg_temp.sans_chiffre(p_profil uuid, p_etiquette text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE public.profiles SET immutable_id = p_etiquette WHERE id = p_profil;
+  UPDATE auth.users SET email = pg_catalog.lower(p_etiquette) || '@example.test' WHERE id = p_profil;
+  PERFORM set_config('session_replication_role', 'origin', true);
+END $$;
 CREATE FUNCTION pg_temp.telephone(p_profil uuid, p_type text, p_numero text) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE v uuid := gen_random_uuid();
 BEGIN
@@ -111,6 +120,8 @@ DO $cas$ DECLARE f uuid; t uuid; e uuid; ad uuid; BEGIN
   UPDATE public.households SET primary_guardian_id = t WHERE id = f;
   e := pg_temp.mk_eleve('Phone', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente', f);
   ad := pg_temp.mk_eleve('Adulte', 'male', 'autonomous', 'adulte', 'francais', 'lecture_lente');
+  PERFORM pg_temp.sans_chiffre(t, 'FXG-SANS-CHIFFRE');
+  PERFORM pg_temp.sans_chiffre(e, 'FXE-SANS-CHIFFRE');
   PERFORM pg_temp.telephone(t, 'famille', '+999987654321');
   PERFORM pg_temp.telephone(ad, 'eleve_adulte', '+999111223344');
   PERFORM pg_temp.verifier(pg_temp.dans('tous', e, '87 65 43'), 'P4 : numero du titulaire introuvable');

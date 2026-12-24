@@ -20,7 +20,7 @@ class RepriseSupportSupabase implements PortRepriseSupport {
   final SupabaseClient _client;
 
   @override
-  Future<Map<String, int>> pagesDeLaSeance(String sessionId) async {
+  Future<Map<String, PageRetenue>> pagesDeLaSeance(String sessionId) async {
     try {
       final Object? brut = await _client.rpc<Object?>(
         'positions_reprise_supports_seance',
@@ -28,7 +28,7 @@ class RepriseSupportSupabase implements PortRepriseSupport {
       );
       return pagesDepuisReponse(brut);
     } on PostgrestException catch (erreur) {
-      if (fonctionAbsente(erreur.code)) return const <String, int>{};
+      if (fonctionAbsente(erreur.code)) return const <String, PageRetenue>{};
       rethrow;
     }
   }
@@ -67,19 +67,20 @@ bool fonctionAbsente(String? code) => code == 'PGRST202' || code == '42883';
 
 /// Les pages lues dans la reponse de `positions_reprise_supports_seance`
 /// (une ligne par support). Une ligne inattendue est ignoree.
-Map<String, int> pagesDepuisReponse(Object? brut) {
-  final Map<String, int> pages = <String, int>{};
+Map<String, PageRetenue> pagesDepuisReponse(Object? brut) {
+  final Map<String, PageRetenue> pages = <String, PageRetenue>{};
   if (brut is! List) return pages;
   for (final Object? ligne in brut) {
     if (ligne is! Map) continue;
     final Object? support = ligne['support'];
     final Object? page = ligne['page'];
     final Object? total = ligne['pages'];
+    final Object? version = ligne['version'];
     final int? numero = page is num ? page.toInt() : null;
     final int? nombre = total is num ? total.toInt() : null;
     if (support is! String || support.isEmpty || numero == null) continue;
     if (numero < 1 || (nombre != null && numero > nombre)) continue;
-    pages[support] = numero;
+    pages[support] = (page: numero, version: version is String ? version : '');
   }
   return pages;
 }

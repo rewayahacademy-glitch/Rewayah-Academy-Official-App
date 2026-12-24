@@ -303,7 +303,22 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
         ? partage.onRevenirClasse
         : null;
     final VoidCallback? ranger = vue.voitRanger ? actions.onRanger : null;
+    final VoidCallback? allerA = actions.onAllerA;
     return <ActionDocument>[
+      if (allerA != null)
+        ActionDocument(
+          cle: TiroirCommandesTelephone.cleAllerA,
+          icone: AppIcons.menu,
+          libelle: t.tc.coran.navigation.titre,
+          onPress: allerA,
+        ),
+      for (final GesteDocument g in actions.gestesDocument)
+        ActionDocument(
+          cle: g.cle,
+          icone: g.icone,
+          libelle: g.libelle,
+          onPress: g.onPress,
+        ),
       if (geste != null)
         ActionDocument(
           cle: const ValueKey<String>('tiroir-geste-partage'),

@@ -24,6 +24,7 @@ import '../../../core/presence/vue_presence.dart';
 import '../../../core/priere/horaires_priere.dart';
 import '../../../core/session/session_state.dart';
 import '../../../core/tc_bibliotheque/couverture_ressource.dart';
+import '../../../core/tc_bibliotheque/couvertures_livres.dart';
 import '../../../core/tc_bibliotheque/library_resource.dart';
 import '../../../core/tc_horloge/chrono_seance.dart';
 import '../../../core/theme/accent_profil.dart';
@@ -89,6 +90,7 @@ import '../../../core/widgets/halo_compte.dart';
 import '../../../core/widgets/halo_lumiere.dart';
 import '../../../core/widgets/identite_profil.dart';
 import '../../../core/widgets/ile_liquide.dart';
+import '../../../core/widgets/image_livre.dart';
 import '../../../core/widgets/indicateur_liquide.dart';
 import '../../../core/widgets/languette_bord.dart';
 import '../../../core/widgets/lien_fleche.dart';
@@ -2790,6 +2792,25 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
           ),
         ),
       ),
+    ],
+  ),
+
+  // La couverture dessinee d'un livre, et son nom dans la bande.
+  EntreeGalerie(
+    nom: 'ImageLivre',
+    famille: FamilleComposant.structure,
+    etats: <EtatGalerie>[
+      for (final CouvertureLivre livre in CouvertureLivre.values)
+        EtatGalerie(
+          livre.name,
+          (BuildContext _) => SizedBox(
+            width: AppSpacing.respiration * 2,
+            child: AspectRatio(
+              aspectRatio: CouvertureSupport.rapport,
+              child: ImageLivre(livre: livre),
+            ),
+          ),
+        ),
     ],
   ),
 

@@ -206,7 +206,12 @@ void main() {
     final String heure = heureDeLaBarre(_t0);
     expect(find.byKey(ChronoSalle.cleAvantDebut), findsOneWidget);
     expect(
-      find.text(t.salle.seance.chrono.debutA(heure: heure)),
+      // Sans isolat bidi : sur le web, il faisait perdre l'heure en arabe.
+      find.text(
+        t.salle.seance.chrono
+            .debutA(heure: heure)
+            .replaceAll(RegExp('[\u2066-\u2069]'), ''),
+      ),
       findsOneWidget,
     );
     // La meme capsule que le decompte, sans chiffres.

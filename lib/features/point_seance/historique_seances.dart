@@ -18,6 +18,8 @@ import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/point_seance/port_point_seance.dart';
+import '../../core/presence/presence_finie.dart';
+import '../../core/presence/service_presence.dart' show PresenceTemps;
 import '../../core/session/session_controleur.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -75,12 +77,20 @@ class BlocHistoriqueSeances extends ConsumerWidget {
     mois: t.commun.dates.mois[d.month - 1],
   );
 
-  String _presence(PresencePoint p) => switch (p) {
-    PresencePoint.presente => t.historiqueSeances.present,
-    PresencePoint.partielle => t.historiqueSeances.partiel,
-    PresencePoint.absente => t.historiqueSeances.absent,
-    PresencePoint.inconnue => t.historiqueSeances.inconnu,
-  };
+  /// La meme phrase que l'Historique de la famille.
+  String _presence(SeancePassee s) =>
+      phrasePresenceFinie(
+        switch (s.presence) {
+          PresencePoint.presente => PresenceTemps.presente,
+          PresencePoint.partielle => PresenceTemps.partielle,
+          PresencePoint.absente => PresenceTemps.absente,
+          PresencePoint.excusee => PresenceTemps.excusee,
+          PresencePoint.inconnue => PresenceTemps.inconnue,
+        },
+        retardMinutes: s.retardMinutes,
+        minutesConnectees: s.minutesConnectees,
+      ) ??
+      t.historiqueSeances.inconnu;
 
   /// Sans phrase, la ligne se lit seulement, comme avant.
   VoidCallback? _ouvrirPhrases(BuildContext context, List<String> phrases) {
@@ -184,7 +194,10 @@ class BlocHistoriqueSeances extends ConsumerWidget {
                   ? null
                   : libelleReponsePoint(s.reponse!),
               legende: _jointes(<String>[
-                if (!seulementPoints) _presence(s.presence),
+                if (!seulementPoints) ...<String>[
+                  _presence(s),
+                  ?phraseCorrection(s.corrigePar),
+                ],
                 if (s.reponse == null && s.presence == PresencePoint.presente)
                   h.sansPoint,
                 if (s.pageArret case final int page) h.arret(page: '$page'),

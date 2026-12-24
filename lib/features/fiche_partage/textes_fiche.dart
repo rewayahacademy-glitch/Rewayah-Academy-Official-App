@@ -6,6 +6,8 @@ library;
 import '../../core/fiche_partage/fiche_partage.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/presence/presence_finie.dart';
+import '../../core/presence/service_presence.dart' show PresenceTemps;
 import '../../core/tc_horloge/creneau_chez_moi.dart' show nomFuseauClasse;
 
 /// Le mot avec sa premiere lettre en capitale (l'arabe n'en a pas).
@@ -68,6 +70,22 @@ String noteFuseau(String fuseau) => t.fichePartage.feuille.horaire.fuseau(
   deVille: deDevant(nomFuseauClasse(fuseau)),
 );
 
+/// La presence d'une seance : le mot accorde, ou la phrase de la famille quand
+/// elle porte des minutes ; puis qui l'a corrigee.
+String libelleSeance(SeanceFichePartage s, {bool? feminin}) => <String>[
+  switch (s.presence) {
+    PresenceFiche.enRetard when s.retardMinutes != null => phraseRetard(
+      s.retardMinutes,
+    ),
+    PresenceFiche.partielle => phrasePresenceFinie(
+      PresenceTemps.partielle,
+      minutesConnectees: s.minutesConnectees,
+    )!,
+    _ => libellePresence(s.presence, feminin: feminin),
+  },
+  ?phraseCorrection(s.corrigePar),
+].join(' · ');
+
 /// Le mot d'une presence, accorde au genre de l'eleve ([feminin]) ; genre
 /// inconnu : la seance « Suivie » ou « Non suivie ».
 String libellePresence(PresenceFiche p, {bool? feminin}) {
@@ -83,6 +101,7 @@ String libellePresence(PresenceFiche p, {bool? feminin}) {
       false => k.enRetardMasculin,
       null => k.enRetardNeutre,
     },
+    PresenceFiche.partielle => t.historique.seance.presencePartielle,
     PresenceFiche.absente => switch (feminin) {
       true => k.absentFeminin,
       false => k.absentMasculin,

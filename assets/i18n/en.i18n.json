@@ -321,6 +321,7 @@
   },
   "etat": {
     "enDirect": "Live",
+    "cestLHeure": "It's time",
     "imminent": "Soon",
     "annule": "Cancelled",
     "enAttente": "Pending",
@@ -378,11 +379,18 @@
         "nombreBornes": "From 1 to 200."
       }
     },
+    "entreeAppareils": {
+      "deuxOuverts": "Your microphone and camera are on",
+      "microSeul": "Your microphone is on, your camera is off",
+      "cameraSeule": "Your camera is on, your microphone is off",
+      "deuxFermes": "Your microphone and camera are off",
+      "ouvrirMicro": "Tap “Microphone” so the class can hear you."
+    },
     "pancarte": {
       "premierArrive": "You are the first to arrive.",
       "premierArriveTutoie": "You are the first to arrive.",
-      "enseignantBientot": "Your teacher will be here soon.",
-      "enseignantBientotTutoie": "Your teacher will be here soon.",
+      "enseignantPasEncore": "Waiting for your teacher.",
+      "enseignantPasEncoreTutoie": "Waiting for your teacher.",
       "elevesPasEncore": "Your students are not in class yet",
       "observation": "You are observing the session.",
       "observationDetail": "Your microphone and camera stay off.",
@@ -564,8 +572,8 @@
     },
     "retourner": "Return to the room",
     "microAttente": {
-      "phrase": "Your microphone will open when your teacher is here.",
-      "phraseTutoie": "Your microphone will open when your teacher is here.",
+      "phrase": "You can turn on your microphone once your teacher is here.",
+      "phraseTutoie": "You can turn on your microphone once your teacher is here.",
       "guidee": "Your microphone is waiting for your teacher.",
       "pause": "Break: your microphone comes back when the class resumes.",
       "pauseTutoie": "Break: your microphone comes back when the class resumes.",
@@ -1152,6 +1160,7 @@
       "enseignant": {
         "terminee": "Ended",
         "phrase": "The end-of-session check is waiting for you. As long as it is missing, the month's pay waits.",
+        "phraseSansEleve": "No student came, so there is nothing to write.",
         "recapitulatif": "Session summary",
         "fin": "End",
         "connectes": {
@@ -1298,15 +1307,21 @@
       "microFermeTutoie": "Your microphone is off while {quePrenom} is reciting.",
       "microFermeGuidee": "{prenom} is reciting. Your microphone is waiting."
     },
+    "arrivee": {
+      "titre": "You're in the room",
+      "titreTutoie": "You're in the room",
+      "enLecture": "One moment, your class is loading.",
+      "imageArrive": "Picture and sound will be here in a moment."
+    },
     "seulEnseignant": "Your teacher has not arrived yet",
     "seulEnseignantDetail": "Stay on this screen: the session starts as soon as your teacher enters.",
     "seulEnseignantTutoie": "Your teacher has not arrived yet",
     "seulEnseignantDetailTutoie": "Stay on this screen: the session starts as soon as your teacher enters.",
     "attenteDe": "Waiting for {deNom}",
-    "seulEleve": "Your student has not arrived yet",
+    "seulEleve": "No one is here yet",
     "voirVideoEnGrand": "See the video larger",
     "revenirALaPage": "Back to the page",
-    "seulEleveDetail": "Stay on this screen. You will see them appear.",
+    "seulEleveDetail": "Stay on this screen: your students will appear here.",
     "seulEleveInterrompu": "Your student's connection is lost",
     "seulEleveInterrompuDetail": "They may come back on their own. Stay on this screen.",
     "seulObservation": "No one has entered this room yet",
@@ -1378,7 +1393,8 @@
     "absente": "Absence",
     "excusee": "Excused absence",
     "confirmationEnAttente": "To confirm",
-    "corrigeeManuel": "Manual correction",
+    "corrigeParDirection": "corrected by the academy",
+    "corrigeParEnseignant": "corrected by the teacher",
     "finalisee": "Final",
     "inconnu": "Attendance not known yet",
     "entreeInstant": "in the room just now",
@@ -7369,6 +7385,21 @@
       "paiementFamilles": {
         "individuel": "Price of an individual course",
         "individuelDetail": "Per month, before tax. Suggested for each new individual course; the price of an existing course is changed on its class page.",
+        "individuelEnfant": "Individual course price, child",
+        "individuelAdulte": "Individual course price, adult",
+        "individuelAdulteDetail": "Per month, before tax. Suggested for each new individual course for an adult.",
+        "individuelSeances": "Individual course sessions",
+        "individuelSeancesDetail": "How many sessions per week are suggested for a new individual course.",
+        "individuelDuree": "Length of an individual session",
+        "individuelDureeDetail": "Suggested for a new individual course, 45 minutes at most.",
+        "seancesUnite": {
+          "one": "{n} per week",
+          "other": "{n} per week"
+        },
+        "minutesUnite": {
+          "one": "{n} minute",
+          "other": "{n} minutes"
+        },
         "bornesIndividuel": "From {min} to {max} per month.",
         "refusIndividuel": "This price was not accepted: it ranges from {min} to {max} per month. Nothing has changed.",
         "section": "Family payments",
@@ -8001,12 +8032,7 @@
         "retards": "Late",
         "absents": "Absent",
         "excuses": "Excused",
-        "dernieres": "Latest sessions",
-        "presente": "Present",
-        "enRetard": "Late",
-        "absente": "Absent",
-        "excusee": "Excused",
-        "inconnue": "Attendance not known yet"
+        "dernieres": "Latest sessions"
       },
       "progression": {
         "titre": "Progress",
@@ -11434,7 +11460,7 @@
       "coranDetail": "To read whenever you want",
       "coranEcouter": "Listen: The Quran",
       "prochainCours": "Next class",
-      "coursEnDirect": "Your class has started",
+      "coursEnDirect": "It's time for your class",
       "avec": "With {prenom}",
       "dansMinutes": "In {minutes} min",
       "dansHeures": "In {heures} h {minutes}",
@@ -11513,7 +11539,6 @@
       "heureAppareil": "This device's time",
       "dateEtFuseau": "{date} · {fuseau}",
       "heureClasse": "Class time: {heure} {ville}",
-      "seanceEnDirect": "Live session",
       "seanceTerminee": "Session ended",
       "seanceAnnulee": "This session will not take place.",
       "seanceNonTenue": "This session could not be held.",
@@ -11523,6 +11548,7 @@
         "other": "The join button will appear {n} minutes before the start."
       },
       "horaireIncertainPendant": "We cannot verify whether the room is open. Reload the page.",
+      "horaireIncertainApres": "The class time is over.",
       "pastilleAnnulee": "Cancelled",
       "pastilleNonTenue": "Not held",
       "pastilleTerminee": "Ended",
@@ -11551,8 +11577,8 @@
       "autreAppareil": "Use another device",
       "ajouterProfil": "Add a student profile",
       "profilsIllisibles": "The household profiles could not be loaded.",
-      "blocageAppareilTitre": "No device ready for {prenom}",
-      "blocageAppareilPhrase": "Without a connected device, {prenom} will not be able to join class.",
+      "blocageAppareilTitre": "No device connected for {prenom}",
+      "blocageAppareilPhrase": "When class starts, {prenom} can join from this device, with you. To use another device, connect it here.",
       "connecterAppareil": "Connect a device",
       "avantProchainCours": "Before the next class",
       "voirTout": "See all",
@@ -11566,7 +11592,6 @@
       "derniereIllisible": "The last session could not be loaded.",
       "dateEtDuree": "{date} · {duree}",
       "etatCourt": {
-        "enDirect": "Live",
         "salleOuverte": "Room open",
         "dansMinutes": "In {minutes} min",
         "dansHeures": "In {heures} h {minutes}",
@@ -11641,6 +11666,17 @@
     }
   },
   "classe": {
+    "enseignantEnClasse": {
+      "seanceRemplacee": "{nomme} is teaching this session.",
+      "present": "Your teacher is in class.",
+      "presentTutoie": "Your teacher is in class.",
+      "remplacant": "A replacement teacher is in class.",
+      "pasEncore": "Your teacher is not in class yet.",
+      "pasEncoreTutoie": "Your teacher is not in class yet.",
+      "sorti": "Your teacher is not in class right now.",
+      "sortiTutoie": "Your teacher is not in class right now.",
+      "remplacantCherche": "The teacher is not in class right now: a replacement is being sought."
+    },
     "entree": {
       "coursDans": "Class in {duree}",
       "coursImminent": "Class in less than a minute",
@@ -11658,6 +11694,7 @@
       "attente": "You are in the room. The session starts in {duree}.",
       "attenteImminent": "You are in the room. The session starts in less than a minute.",
       "enDirect": "Live session",
+      "heureDuCours": "It's class time",
       "tempsEcoule": "Scheduled time elapsed",
       "terminee": "Session ended",
       "annulee": "Session cancelled",
@@ -12106,6 +12143,7 @@
       "preparerSeanceLecteur": "Prepare the session {classe}",
       "derniereSeance": "Last session",
       "rejoindreSalle": "Join the room",
+      "commenceDepuis": "Your session started {duree} ago.",
       "rejoindreSalleLecteur": "Join the room of class {classe}",
       "remplirCahier": "Fill in the handover notebook",
       "remplirCahierLecteur": "Fill in the handover notebook of class {classe}",
@@ -12161,6 +12199,8 @@
       "secondes": "{n} s",
       "contexte": "Priority goes to a teacher of the same gender as the class, then one who speaks its language; otherwise, the first available, because a replacement is temporary.",
       "urgentTitre": "Urgent replacement: {jour} {heure}",
+      "urgentAujourdhui": "Urgent replacement: today at {heure}",
+      "urgentDemain": "Urgent replacement: tomorrow at {heure}",
       "urgentPhrase": "A teacher is absent. Take this session in their place: you will be paid for it after approval at the end of the month.",
       "vosRemplacements": "Your replacements",
       "prisTitre": "Already taken by a colleague",
@@ -12483,7 +12523,6 @@
       "horsLigneFeuille": "This slot cannot be saved now. Your choices stay displayed: come back to save it when sending is possible again."
     },
     "ficheGroupe": {
-      "pointEnvoye": "Sent",
       "pointAttendu": "To write",
       "pointTitre": "Last end-of-session check",
       "reglagesClasse": "Class settings",
@@ -12605,9 +12644,6 @@
       "seanceDuree": "Paid length",
       "seanceDureeNonPrecisee": "See the academy statement",
       "seanceConnecte": "Connected during the pay window",
-      "present": "Present",
-      "absent": "Absent",
-      "presentPartiel": "Partly present",
       "partielleNote": "A partial attendance is paid as an attendance.",
       "sansDureePayee(param=n)": {
         "one": "{n} session is counted at connection time: its paid length is not specified. The academy statement is authoritative.",
@@ -12618,11 +12654,8 @@
       "absentAvant": "2. An absent student does not count",
       "absentAvantDetail": "For an absent student, nothing is paid for this session.",
       "regleUnePhrase": "A student connected for {minutes} minutes or more counts as present; an absent student counts for half if their month is paid, for nothing otherwise.",
-      "motifPresent": "Present, {minutes} min",
-      "motifAbsentMoitie": "Absent, month paid: half",
-      "motifAbsentRien": "Absent, month not paid: nothing",
-      "motifPartielleMoitie": "Partial attendance, {minutes} min, month paid: half",
-      "motifPartielleRien": "Partial attendance, {minutes} min, month not paid: nothing",
+      "motifMoitie": "month paid: half",
+      "motifRien": "month not paid: nothing",
       "seanceClasseComptee": "No student came. Session counted: you were in the room for {minutes} minutes.",
       "seanceClasseSansPreuve": "No student came. Nothing is due: the room does not show you there on time for {minutes} minutes.",
       "seanceClasseAucunEleve": "No student came. Nothing is due: no student has a paid month.",
@@ -12997,7 +13030,7 @@
         "enSalle": "In the room",
         "resteMinutes": "{minutes} min left",
         "resteHeures": "{heures} h {minutes} left",
-        "enCours": "Live session · {reste}",
+        "enCours": "It's class time · {reste}",
         "enDirect": "Live",
         "prolongee": "Session still live",
         "depassement": "Running over",
@@ -13056,6 +13089,7 @@
       }
     },
     "bibliotheque": {
+      "couvertures": {"moushaf": "The Quran", "amma": "Juz 'Amma in large print", "apprendre": "Learning to read", "ablutions": "The ablutions", "priere": "The prayer", "invocations": "Daily invocations"},
       "titre": "Library",
       "rechercheIndication": "Title, level, surah or page",
       "rechercheLibelle": "Search for a document",
@@ -13110,7 +13144,6 @@
         "titre": "Document",
         "lecture": "Quran recitation style",
         "ecole": "Legal school followed",
-        "capacites": "What this document allows",
         "niveaux": "Levels",
         "sansVersion": "No version published: nothing to open for now.",
         "apercuIndisponible": "The preview of this format is not yet available in the app. You can save a copy.",
@@ -13120,6 +13153,8 @@
         "entreeLigne": "Open the library"
       },
       "action": {
+        "details": "About “{titre}”",
+        "detailsCourt": "About",
         "telecharger": "Make available offline",
         "liberer": "Free up the space",
         "enregistrerCopie": "Save a copy"
@@ -13261,11 +13296,19 @@
       "navigation": {
         "titre": "Go to",
         "ouvrir": "Go to a page",
-        "champ": "Page, surah, juz or reference",
-        "indice": "For example 18, Al-Kahf, juz 15, 2:255",
-        "limite": "The search covers page numbers, juz, references and surah names.",
-        "aucunResultat": "No reference found",
-        "aucunResultatDetail": "Try a page number, a surah name, or a reference like 2:255.",
+        "champ": "Word, verse, surah or page",
+        "aucunResultat": "No results",
+        "aucunResultatDetail": "Try another word from the verse, a surah name, or a reference such as 2:255.",
+        "echec": "We could not run the search",
+        "echecDetail": "The text of the Quran could not be read on this device. Try again in a moment.",
+        "sourateHorsBornes": "The Quran has 114 surahs.",
+        "versetsProches": "Close matches",
+        "prochesMot": "No verse contains this word. Closest matches:",
+        "prochesMots": "No verse contains these words. Closest matches:",
+        "endroitIllisible": "That place in the Quran couldn't be opened. Please try again in a moment.",
+        "versetTrouve": "1 verse found",
+        "versetsTrouves": "{n} verses found",
+        "voirSuite": "Show more",
         "pageNumero": "Page {page}",
         "onglets": {
           "choisir": "Browse",
@@ -13276,6 +13319,7 @@
       },
       "sommaire": {
         "titre": "Surahs",
+        "ici": "You are here, page {page}",
         "detail": "{versets} verses · page {page}",
         "allerA": "Go to surah {sourate}, page {page}",
         "indisponible": "The list of surahs could not be read",
@@ -13286,11 +13330,11 @@
       "marquePages": {
         "poser": "Bookmark this page",
         "retirer": "Remove the bookmark from this page",
-        "pose": "Bookmark added",
-        "retire": "Bookmark removed",
         "vide": "No bookmarks",
         "videDetail": "Tap the bookmark at the top of the screen, or a verse, to add one.",
-        "surAppareil": "Kept on this device only.",
+        "plusAncienRetire": "Your oldest bookmark was removed: the list is full.",
+        "dansLeCompte": "Saved to the account, on every device.",
+        "surAppareil": "Saved on this device. Not in the account yet.",
         "reprise": "Resume, page {page}",
         "retirerUn": "Remove the bookmark, {lieu}"
       },
@@ -13783,6 +13827,7 @@
     "accueil": {
       "salutation": "Hello {prenom}",
       "prochaineSeance": "Next session",
+      "annuleeA": "Today at {heure}",
       "parcours": "My journey",
       "dernieresSeances": "Latest sessions",
       "ressources": "Class resources",
@@ -13963,7 +14008,7 @@
       "payerSeul": "Pay",
       "conditionsRemboursement": "Refund and dispute: read the terms",
       "fraisContestation": "If you dispute a payment with your bank, the dispute fees are added to your household balance.",
-      "pourquoiPayer": "We receive a lot of fake accounts, spam and scams. We cannot hire a teacher for an account that came out of curiosity. Paying before the first lesson shows us that you are serious.",
+      "pourquoiPayer": "We receive a lot of fake accounts, spam and scams. We cannot hold a place in a class for an account that came out of curiosity. Paying before the first lesson shows us that you are serious.",
       "annulerDansDelai(param=jours)": {
         "one": "You can cancel within {jours} day of your first payment: we refund what was not attended.",
         "other": "You can cancel within {jours} days of your first payment: we refund what was not attended."
@@ -14786,7 +14831,8 @@
   "argent": {
     "transparence": {
       "titre": "Our prices, in full transparency",
-      "lien": "Our prices, in full transparency",
+      "lien": "See our prices, in full transparency",
+      "base": "These percentages are based on {total} students. We are not there yet: today, the academy is not profitable.",
       "intro": "Here is what becomes of each student payment, item by item, in percentages.",
       "repartitionTitre": "Where each payment goes",
       "version": "Estimate for the prices in force from {date}.",
@@ -14807,8 +14853,21 @@
         "impotSocietes": "Corporate tax",
         "benefice": "Academy profit"
       },
+      "enseignantParPublic": "{enfant}% for a child, {adulte}% for an adult; {moyenne}% on average",
+      "details": {
+        "fraisCarteChange": "Stripe, which takes card payments",
+        "fraisEnvoiPaie": "Wise, which pays our teachers",
+        "visioconference": "The video classroom (LiveKit)",
+        "applicationHebergement": "Database, accounts and messages (Supabase); paid hosting for the app and the website (Vercel); the AI assistant (Claude, by Anthropic); the website's name; bank fees",
+        "emails": "Emails from the app (Resend) and from the academy (Google Workspace)",
+        "stockage": "The app's files (Cloudflare)",
+        "comptabilite": "Keeping the academy's books",
+        "developpement": "Building the app and keeping it running",
+        "administration": "Running the academy; the London company, with its address and annual filing; the phone number (Telnyx)"
+      },
       "posteSemantique": "{poste}: {part} of the student's payment",
-      "estimation": "These percentages are an estimate, calculated for {enfants} children and {adultes} adults, each at full price and present at every session. They are reviewed with each new version of the prices.",
+      "rangement": "These shares are an estimate. The London company, the phone number and the academy's emails are counted under the closest item.",
+      "estimation": "We counted {enfants} children and {adultes} adults, each paying full price and attending every session. We go over the figures again whenever our prices change.",
       "magasinsTitre": "Why the app is not on the App Store or Google Play",
       "magasinsPhrase": "Those stores take 15 to 30% of every payment. The academy cannot bear these fees without raising its prices. Payment is therefore made on the web.",
       "taxesTitre": "Taxes",
@@ -14816,7 +14875,7 @@
       "hausseTitre": "Prices may rise",
       "haussePhrase": "Our prices depend on the cost of the services we use and on inflation. If these costs rise, the academy will have to adjust its prices. It will warn you before the next payment, and you may stop if the new price does not suit you.",
       "montantsTitre": "The exact amounts",
-      "montantsPhrase": "This page gives percentages only: amounts change every month with the number of students. Anyone who wants the exact amounts can ask the administration.",
+      "montantsPhrase": "This page gives percentages only: amounts change every month with the number of students. Anyone who wants the exact amounts can ask the management.",
       "indisponibleTitre": "The price breakdown cannot be read",
       "indisponiblePhrase": "It will be shown here as soon as it is available.",
       "erreurTitre": "The price breakdown could not be read",
@@ -17307,7 +17366,7 @@
         "titre": "3. Sessions",
         "blocs": [
           "Sessions take place at a fixed time, with the same Teacher. Being present and on time is part of the commitment.",
-          "A shortened session remains due if the student was present long enough. A session cancelled by the Academy or by the Teacher is replaced.",
+          "A shortened session remains due if the student was present long enough. A session cancelled by the Academy or by the Teacher is moved to another date.",
           "A quality reviewer may attend sessions without being seen, and a class may be recorded. If recording becomes real, we shall tell you beforehand.",
           "The parent may silently observe their child's session."
         ]
@@ -17371,7 +17430,7 @@
         "titre": "3. Absences and cancelled sessions",
         "blocs": [
           "A missed place is not refunded: it is reserved for the student in a fixed Class.",
-          "A session cancelled by the Academy or by the Teacher is replaced.",
+          "A session cancelled by the Academy or by the Teacher is moved to another date.",
           "If the Class does not open for lack of registrations, nothing is invoiced."
         ]
       },
@@ -19668,7 +19727,7 @@
     "accueil": {
       "dit": "Hello, I am Praxis, the administration's assistant. A few questions, about two minutes, to prepare your arrival.",
       "titre": "Welcome to Rewayah Academy",
-      "sous": "Live Quran classes, in a stable class, with the same teacher.",
+      "sous": "Live Quran lessons in a small class, with the same teacher.",
       "commencer": "Start",
       "dejaCompte": "I already have an account"
     },
@@ -19957,7 +20016,7 @@
       "trois": "Planned length with 3 sessions a week. The deadline is firm.",
       "rigueurTitre": "Rigour is part of the class.",
       "rigueur": "Three sessions a week, always with the same teacher. An absence is caught up alone, before the next session, with the tools the academy provides: the recorded reading of the programme and the documents in the Library.",
-      "horaires": "Your days and times will be chosen together after acceptance."
+      "horaires": "Lessons are held in a class, with other students. Once you are accepted, you choose from the slots that are open."
     },
     "recap": {
       "dit": "Here is what I understood. Nothing is committed: the administration reads every request.",
@@ -20052,7 +20111,7 @@
       "deux": "2. If it is accepted, the profile is created without retyping anything.",
       "deuxPlusieurs": "2. If it is accepted, the students' profiles are created without retyping anything.",
       "trois": "3. Only your days and times remain. Everything else is already noted.",
-      "fratrie": "Each child will have their own class and their own teacher: if a teacher is absent, the others continue, and one tablet is enough, taking turns.",
+      "fratrie": "Each child will be in a class with other students, each with a different teacher: if a teacher is absent, the others continue, and one tablet is enough, taking turns.",
       "suivre": "Follow my request"
     }
   },
@@ -22159,6 +22218,8 @@
     }
   },
   "vitrine": {
+    "elevesAuPlus": "{n} students at most",
+    "avecAutres": "In a class, with other students",
     "titre": "Choose a slot",
     "publicGarcons": "Boys",
     "publicFilles": "Girls",
@@ -22269,15 +22330,15 @@
     "autresAucune": "No other place for now. Go back to choose among the first ones.",
     "creneauTexte": "{jours} at {heure}",
     "nbEnseignants(param=n)": {
-      "one": "{n} teacher available for this slot",
-      "other": "{n} teachers available for this slot"
+      "one": "{n} teacher can take this class",
+      "other": "{n} teachers can take this class"
     },
     "nbEnseignantes(param=n)": {
-      "one": "{n} teacher available for this slot",
-      "other": "{n} teachers available for this slot"
+      "one": "{n} teacher can take this class",
+      "other": "{n} teachers can take this class"
     },
-    "plusDe20Enseignants": "More than 20 teachers available for this slot",
-    "plusDe20Enseignantes": "More than 20 teachers available for this slot",
+    "plusDe20Enseignants": "More than 20 teachers can take this class",
+    "plusDe20Enseignantes": "More than 20 teachers can take this class",
     "photoEtape": "Before sending",
     "photoQuestion": "Add the photo of {dePrenom}",
     "photoQuestionSoi": "Add your photo",
@@ -22677,6 +22738,10 @@
       "echeance": "Answer before {date}.",
       "accepter": "Accept this slot",
       "refuser": "Decline this slot",
+      "accepteePar": "Other slot accepted: {creneau}. {par} answered on {date}.",
+      "refuseePar": "Other slot declined: {creneau}. {par} answered on {date}.",
+      "accepteeCreneau": "Other slot accepted: {creneau}.",
+      "refuseeCreneau": "Other slot declined: {creneau}.",
       "accepterPour": "Accept the slot proposed for {prenom}",
       "refuserPour": "Decline the slot proposed for {prenom}",
       "acceptee": "Slot accepted. The request goes on with this slot.",
@@ -22712,6 +22777,12 @@
     "relire": "Read the guide again"
   },
   "avantSalle": {
+    "entrerez": {
+      "deuxOuverts": "You will join with your microphone and camera on.",
+      "microSeul": "You will join with your microphone on and your camera off.",
+      "cameraSeule": "You will join with your camera on and your microphone off.",
+      "deuxFermes": "You will join with your microphone and camera off."
+    },
     "titre": "Before class",
     "heureInconnue": "The exact time cannot be read right now. You can ask to enter: the room lets you in if it is open.",
     "demanderEntree": "Ask to enter",
@@ -22725,6 +22796,7 @@
     },
     "cameraCoupee": "Your camera is off. No one can see you.",
     "microCoupe": "Your microphone is muted. No one can hear you.",
+    "microEleve": "Your microphone stays off when you join. You can turn it on once your teacher is here.",
     "microEntendu": "We can hear you.",
     "ecouterSon": "Play a sound",
     "sonJoue": "Do you hear a sound? If not, turn up the volume or check the audio output in the device settings.",
@@ -22733,6 +22805,7 @@
     "tu": {
       "cameraCoupee": "Your camera is off. No one can see you.",
       "microCoupe": "Your microphone is muted. No one can hear you.",
+      "microEleve": "Your microphone stays off when you join. You can turn it on once your teacher is here.",
       "microEntendu": "We can hear you.",
       "sonJoue": "Do you hear a sound? If not, turn up the volume or check the audio output in the device settings.",
       "sonEchec": "The sound does not play on this device. Check the volume, then try again.",
@@ -23080,6 +23153,10 @@
     "corriger": "Save the correction",
     "manqueTire": "To send the check, tap “Acquired” or “Needs reinforcing” for {prenom}.",
     "envoyeTitre": "Check sent",
+    "envoyeA": "Check sent at {heure}",
+    "envoyeLe": "Check sent on {mois} {numero} at {heure}",
+    "corrige": "Correction saved",
+    "introUn": "Only one student was present. Tap “Acquired” or “Needs reinforcing” and the check is sent right away. If you want to add a note, write it first.",
     "envoyeCorrigible": "You can correct it until {mois} {numero} at {heure}.",
     "envoyeFige": "The correction period is over. To change an answer, write to the management.",
     "pasEncoreEnvoye": "The teacher has not sent the check for this session yet.",
@@ -23128,9 +23205,6 @@
     "travailRelire": "Before the next class: reread what was studied.",
     "deuxDeSuite": "“Needs reinforcing” at two end-of-session checks in a row.",
     "date": "{jour} {mois} {numero}",
-    "present": "Present",
-    "partiel": "Present for part of it",
-    "absent": "Absent",
     "inconnu": "Attendance not known yet",
     "sansPoint": "End-of-session check not done yet",
     "arret": "The class stopped at page {page}",
@@ -24111,5 +24185,66 @@
       "suiteTitre": "Your enrolment is still open",
       "suiteDetail": "You can still ask for your account to be deleted. The management will write to you about your enrolment."
     }
+  },
+  "livresClasse": {
+    "titres": {
+      "coran": "Juz 'Amma in large print",
+      "apprendre": "Learning to read",
+      "ablutions": "The ablutions",
+      "priere": "The prayer",
+      "invocations": "Daily invocations"
+    },
+    "parties": {
+      "lettres": "The letters",
+      "voyelles": "Reading with vowels",
+      "lecture": "Reading in the Quran",
+      "sourates": "The short surahs"
+    },
+    "tailles": {
+      "enfants": "Ages 6 to 13",
+      "adolescents": "Ages 14 to 17",
+      "adultes": "Adults"
+    },
+    "partieNumero": "{numero}. {nom}",
+    "pasOuverte": "This part is not open yet.",
+    "dansLaPartie": "{partie} · {lieu}",
+    "lecon": "Lesson {numero}",
+    "revision": "Review {numero}",
+    "toutAlphabet": "The whole alphabet",
+    "toutesSourates": "The seventeen surahs",
+    "regle": "Rule",
+    "sourate": "Surah {numero}",
+    "verset": "{sourate}, verse {numero}",
+    "versets": "{sourate}, verses {debut} to {fin}",
+    "ligne": "{partie}, line {numero}",
+    "lignes": "{partie}, lines {debut} to {fin}",
+    "illisible": "This page did not load.",
+    "illisibleDetail": "Try again in a moment.",
+    "pagesSur": "Pages {debut} and {fin} of {total}",
+    "allerA": "Go to: {partie}, page {page}",
+    "sansFichier": "The academy wrote this book: its pages are in the app. There is no file to upload.",
+    "ouvrirLivre": "Open the book",
+    "ouvertAuxInscrits": "Open to students and teachers",
+    "ouvertAuxInscritsDetail": "When closed, only the administration sees it.",
+    "ouvertFait": "The book is open to students and teachers.",
+    "fermeFait": "The book is closed. Only the administration sees it.",
+    "ouvertAuxClasses": "Open only to the classes it is assigned to.",
+    "ouvrirATous": "Open it to everyone",
+    "ouvertAuxClassesFait": "The book is open to the classes it is assigned to.",
+    "aDire": "What to say",
+    "aDireTitre": "For the teacher to say",
+    "aDireStatut": "The class does not see this sheet on screen. A teacher still has to review it.",
+    "aDireRien": "Nothing in particular to say on this page.",
+    "aDireTout": "See the whole sheet",
+    "aDireEchec": "The sheet did not load.",
+    "tailleDesMots": "Word size",
+    "tailleEtDessins": "Size and drawings",
+    "lectureEtSens": "Reading and meaning",
+    "lectureEtSensDetail": "Under each invocation: how it is read, and what it means.",
+    "dessins": "The drawings",
+    "garcon": "A boy",
+    "fille": "A girl",
+    "homme": "A man",
+    "femme": "A woman"
   }
 }

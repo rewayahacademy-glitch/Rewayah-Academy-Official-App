@@ -85,6 +85,8 @@ const List<String> composantsDuCatalogue = <String>[
   'OrnementMarque',
   // La couverture d'un support.
   'CouvertureSupport',
+  // La couverture dessinee d'un livre, et son nom dans la bande.
+  'ImageLivre',
   // La languette d'une vignette rangee au bord de l'ecran.
   'LanguetteBord',
   // Page introuvable : la porte du logo et sa lumiere.
@@ -178,6 +180,9 @@ const List<String> composantsDuCatalogue = <String>[
   'ControleSegmente',
   // Les cinq qui lisent des cles `commun.*` (meme phase).
   'EtatSysteme',
+  // Un etat qui tient la place d'une page de document, dans la salle et dans un
+  // livre de classe.
+  'EtatDePage',
   'BlocAsynchrone',
   'SelecteurProfils',
   'EntetePage',

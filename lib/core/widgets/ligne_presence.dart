@@ -70,7 +70,8 @@ class LignePresence extends StatelessWidget {
     EtatPresence.absente => t.presence.absente,
     EtatPresence.excusee => t.presence.excusee,
     EtatPresence.confirmationEnAttente => t.presence.confirmationEnAttente,
-    EtatPresence.corrigeeManuel => t.presence.corrigeeManuel,
+    // L'etat corrige, comme apres la seance.
+    EtatPresence.corrigeeManuel => t.historique.etat.presence,
     EtatPresence.finalisee => t.presence.finalisee,
     EtatPresence.inconnu => t.presence.inconnu,
   };

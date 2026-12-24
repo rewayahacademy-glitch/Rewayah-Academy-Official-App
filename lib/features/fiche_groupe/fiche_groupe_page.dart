@@ -16,6 +16,7 @@ import '../../core/fraicheur/classe_disparue.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/point_seance/phrase_point_envoye.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/billet_salle.dart';
@@ -725,7 +726,7 @@ class _Preparation extends ConsumerWidget {
         : point == EtatPoint.aEcrire
         ? t.enseignant.ficheGroupe.pointAttendu
         : point == EtatPoint.envoye
-        ? t.enseignant.ficheGroupe.pointEnvoye
+        ? pointEnvoyeDe(ref, derniere.id, maintenant: DateTime.now())
         : derniere.attendSonCahier
         ? t.enseignant.ficheGroupe.cahierAttendu
         : t.enseignant.ficheGroupe.cahierEnvoye;
@@ -759,6 +760,13 @@ class _Preparation extends ConsumerWidget {
             transmission,
           ),
         ];
+    // Le point envoye se relit, et se corrige dans son delai.
+    final Map<AppIcon, VoidCallback> ouvertures = <AppIcon, VoidCallback>{
+      if (derniere != null && point == EtatPoint.envoye)
+        AppIcons.suivi: () => unawaited(
+          GoRouter.of(context).push<void>(Routes.pointSeancePour(derniere.id)),
+        ),
+    };
     final List<(AppIcon, String, String)> lignes = <(AppIcon, String, String)>[
       for (final (AppIcon icone, String libelle, String? valeur) in candidates)
         if (valeur != null && valeur.trim().isNotEmpty)
@@ -796,6 +804,7 @@ class _Preparation extends ConsumerWidget {
                           icon: ligne.$1,
                           title: ligne.$2,
                           description: ligne.$3,
+                          onPress: ouvertures[ligne.$1],
                         ),
                       ),
                     ],

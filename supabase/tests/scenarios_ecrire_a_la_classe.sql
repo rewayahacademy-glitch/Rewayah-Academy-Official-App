@@ -1,4 +1,4 @@
--- ECRIRE-A-LA-CLASSE (23/12/2026), migration 20261226250000_ecrire_a_la_classe.sql : l'enseignant effectif ecrit pendant sa
+-- ECRIRE-A-LA-CLASSE (23/12/2026), migration 20261226370600_ecrire_a_la_classe.sql : l'enseignant effectif ecrit pendant sa
 -- seance ; les inscrits lisent ; retirer ou remplacer garde tout dans l'historique ; personne d'autre. Tout est annule.
 \o /dev/null
 BEGIN;

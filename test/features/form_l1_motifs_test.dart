@@ -458,12 +458,13 @@ void main() {
   });
 
   group('L13 : valeurs proposees des reglages entiers', () {
-    test('les vingt cles ont une proposition coherente', () {
+    test('les vingt-deux cles ont une proposition coherente', () {
       // La quatorzieme : le delai de reflexion de la suppression de compte. La
       // quinzieme : le nombre maximal de Classes par enseignant. Les quatre
       // suivantes : le minimum et les trois maximums d'une classe. La vingtieme
-      // : les mois payables en une fois.
-      expect(reglagesEntiersProposes, hasLength(20));
+      // : les mois payables en une fois. Les deux dernieres : les seances et la
+      // duree du cours individuel, plafonds du declencheur (20261226260000).
+      expect(reglagesEntiersProposes, hasLength(22));
       for (final MapEntry<String, ReglageEntierPropose> e
           in reglagesEntiersProposes.entries) {
         // Aucune borne inventee (08/10) : seuls les plafonds a source ecrite
@@ -473,6 +474,8 @@ void main() {
           'max_devices_per_student' => 2,
           'enseignant.classes_max' => 80,
           'paiement.mois_max' => 12,
+          'individuel.seances_par_semaine' => 7,
+          'individuel.duree_minutes' => 45,
           _ => isNull,
         }, reason: e.key);
         for (final int v in e.value.proposees) {

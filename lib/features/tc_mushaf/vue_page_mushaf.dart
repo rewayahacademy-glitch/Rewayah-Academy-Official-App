@@ -28,6 +28,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/rosace_verset.dart';
 import '../../core/widgets/skeleton.dart';
+import 'cadre_ornement.dart';
 import 'page_madina_15.dart';
 import 'page_non_arrivee.dart';
 import 'police_mushaf.dart';
@@ -316,6 +317,18 @@ class OuvertureMushaf extends ConsumerWidget {
         ? null
         : ref.watch(versetChoisiMushafProvider);
     final Set<String> surlignes = <String>{?choisi};
+    // Les signets de la personne : dans son lecteur seulement, jamais sur la
+    // page que la classe regarde.
+    final Set<int> signets = !papier
+        ? const <int>{}
+        : <int>{
+            for (final MarquePageMushaf m in ref.watch(
+              preferencesMushafProvider.select(
+                (PreferencesMushaf p) => p.marquePages,
+              ),
+            ))
+              m.page,
+          };
     final PlancheMushafVM? planche = _composer(
       droite: vueDroite,
       gauche: vueGauche,
@@ -340,6 +353,7 @@ class OuvertureMushaf extends ConsumerWidget {
             bornesEnMarge: bornesEnMarge,
             onVerset: onVerset,
             versetsSurlignes: surlignes,
+            signets: signets,
           );
         }
         final double utile = math.max(0, contraintes.maxWidth - gouttiere * 2);
@@ -415,7 +429,11 @@ class _OuvertureMadina15 extends StatelessWidget {
     this.bornesEnMarge = false,
     this.onVerset,
     this.versetsSurlignes = const <String>{},
+    this.signets = const <int>{},
   });
+
+  /// Les pages ou la personne a pose un signet.
+  final Set<int> signets;
 
   final PlancheMushafVM planche;
   final BoxConstraints contraintes;
@@ -451,6 +469,7 @@ class _OuvertureMadina15 extends StatelessWidget {
               vue: page,
               largeur: largeur,
               papier: papier,
+              signet: signets.contains(page.numero),
               onVerset: onVerset,
               versetsSurlignes: versetsSurlignes,
             ),
@@ -488,6 +507,7 @@ class _OuvertureMadina15 extends StatelessWidget {
                   largeur: largeurPage,
                   hauteur: hauteur,
                   papier: papier,
+                  signet: signets.contains(page.numero),
                   bornesEnMarge: bornesEnMarge,
                   onVerset: onVerset,
                   versetsSurlignes: versetsSurlignes,
@@ -890,12 +910,30 @@ class EnteteSourate extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       child: Column(
         children: <Widget>[
-          Text(
-            sourate?.nomArabe ?? '',
-            textAlign: TextAlign.center,
-            style: palette.inkStrong.applyTo(
-              AppTypography.document(taille: 24, interligne: 1.6),
-            ),
+          // Sans la mise en page de l'edition, rien n'impose la taille du nom :
+          // elle suit le reglage du texte.
+          LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints c) {
+              final double taille = EnteteSourateOrnee.tailleReglee(
+                MediaQuery.textScalerOf(context).scale(24),
+                largeur: c.maxWidth,
+                nomLePlusLong: EnteteSourateOrnee.nomLePlusLongDocument,
+              );
+              return SizedBox(
+                height: EnteteSourateOrnee.hauteurPour(taille),
+                child: EnteteSourateOrnee(
+                  titre: sourate?.nomArabe ?? '',
+                  couleur: palette.surfacePrimary.background,
+                  fond: palette.washAccent.background,
+                  nomLePlusLong: EnteteSourateOrnee.nomLePlusLongDocument,
+                  taille: taille,
+                  style: AppTypography.document(
+                    taille: taille,
+                    interligne: 1.2,
+                  ).copyWith(color: palette.washAccent.onBackground),
+                ),
+              );
+            },
           ),
           if (sourate != null) ...<Widget>[
             const SizedBox(height: AppSpacing.xs),

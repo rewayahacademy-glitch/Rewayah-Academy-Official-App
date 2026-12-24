@@ -1,7 +1,8 @@
 # « Écrire à la classe » (23/12/2026)
 
 Directeur, 23/12 : « le fait que le prof ne peut pas écrire aux élèves pendant la séance ». Principe accepté par le pilote le même jour ;
-la chaîne écrite avant le code est dans la PR 1071. **Le directeur voit le résultat avant toute mise en ligne.**
+la chaîne écrite avant le code est dans la PR 1071. **Validée le 24/12/2026** : le directeur a demandé
+au pilote d'arbitrer.
 
 ## 0. Ce qui n'est pas prouvé, d'abord
 
@@ -11,8 +12,7 @@ la chaîne écrite avant le code est dans la PR 1071. **Le directeur voit le ré
   vus à l'écran.
 - Salle réduite : la phrase ne s'y voit pas ; on la lit en rouvrant la salle.
 - Les phrases prêtes sont dans la langue de l'application de l'enseignant, pas dans celle de la classe. Il peut les réécrire avant d'envoyer.
-- Durée de garde : 24 mois, comme les messages. **Décision du pilote (23/12), à confirmer par le directeur.** Pas encore appliquée : aujourd'hui,
-  rien ne s'efface.
+- Durée de garde : comme l'historique des séances, rien ne s'efface (pilote, 24/12, à la place des 24 mois du 23/12).
 
 ## 1. Ce que chacun voit
 
@@ -61,7 +61,7 @@ Le canal de la salle porte seulement un signal « à relire », jamais le texte.
 
 ## 5. La migration
 
-`20261226250000_ecrire_a_la_classe.sql` : une table fermée, trois fonctions, deux réglages, et l'historique des séances qui rend aussi les
+`20261226370600_ecrire_a_la_classe.sql` : une table fermée, trois fonctions, deux réglages, et l'historique des séances qui rend aussi les
 phrases (son empreinte est vérifiée avant ; c'est celle de la production au 23/12). DELETE 0, DROP 0, TRUNCATE 0, INSERT 2 (les réglages, une
 phrase), UPDATE 3 (retirer une phrase de l'écran). Scénario : `supabase/tests/scenarios_ecrire_a_la_classe.sql`, 31 cas.
 

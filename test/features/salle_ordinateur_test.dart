@@ -34,9 +34,12 @@ import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
 import 'package:rewayah_academy/features/salle_seance/panneau_bibliotheque_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/panneau_eleves.dart';
 import 'package:rewayah_academy/features/salle_seance/salle_ordinateur.dart';
+import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart'
+    show TiroirCommandesTelephone;
 import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart'
     show TelephonePleinEcran, margeFlechePage;
 import 'package:rewayah_academy/features/salle_seance/vignette_video.dart';
+import 'package:rewayah_academy/features/tc_mushaf/navigation_coran_feuille.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart'
     show cleLigneMadina15, ratioHauteurPageMadina15;
 
@@ -154,13 +157,17 @@ Future<void> _monter(
   ThemeMode theme = ThemeMode.light,
   bool pageLisible = true,
   bool cameraEnseignant = false,
+  List<Override> plus = const <Override>[],
 }) async {
   fixerVueCapture(tester, taille, 1);
   final FauxMoteurSalle moteur = FauxMoteurSalle();
   await tester.pumpWidget(
     hoteCapture(
       const SallePage(seanceId: 's1'),
-      surcharges: _surcharges(role, moteur, pageLisible: pageLisible),
+      surcharges: <Override>[
+        ..._surcharges(role, moteur, pageLisible: pageLisible),
+        ...plus,
+      ],
       echelleTexte: texte,
       themeMode: theme,
     ),
@@ -350,6 +357,39 @@ void main() {
     if (dossierCapture != null) {
       await capturerVue(tester, 'salle-1440-barre-outils');
     }
+  });
+
+  // MOUSHAF-2312 (directeur, 23/12/2026 : « pour la bibliothèque générale et pour
+  // ce que le prof partage ») : le Coran ouvert, l'enseignant va a un autre
+  // endroit sans tourner les pages une a une.
+  testWidgets('« Aller a » dans la salle : la feuille s ouvre, le juz choisi '
+      'mene la page', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      taille: const Size(1280, 800),
+      plus: <Override>[
+        pageDuVersetProvider.overrideWith(
+          (Ref _, ({int sourate, int verset}) _) async => 282,
+        ),
+      ],
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('bibliotheque-ouvrir-coran')),
+    );
+    await tester.pumpAndSettle();
+    final Finder aller = find.byKey(TiroirCommandesTelephone.cleAllerA);
+    expect(aller, findsOneWidget);
+    await tester.ensureVisible(aller);
+    await tester.tap(aller);
+    await stabiliser(tester);
+    expect(find.byType(FeuilleNavigationCoran), findsOneWidget);
+    await tester.tap(find.text(t.tc.coran.navigation.onglets.juz).last);
+    await stabiliser(tester);
+    await tester.tap(find.text('15').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(FeuilleNavigationCoran), findsNothing);
+    expect(find.textContaining('282'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
   group('SALF-01 : la pilule du partage quitte la page', () {

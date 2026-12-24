@@ -108,6 +108,7 @@ SeanceFamille seanceFamilleDepuis(Seance seance) => SeanceFamille(
   statutServeur: seance.statut,
   enseignant: EnseignantSeance(
     prenom: seance.enseignantPrenom,
+    titre: seance.enseignantTitre,
     pays: seance.enseignantPays,
   ),
   minutesInterruption: seance.minutesInterruption,

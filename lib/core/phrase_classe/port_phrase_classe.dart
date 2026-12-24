@@ -1,6 +1,6 @@
 // « Ecrire a la classe » : une phrase courte de l'enseignant a toute la classe,
 // dans un seul sens. Le serveur garde tout et decide qui ecrit et qui lit
-// (`20261226250000_ecrire_a_la_classe.sql`) ; le canal de la salle ne porte
+// (`20261226370600_ecrire_a_la_classe.sql`) ; le canal de la salle ne porte
 // qu'un signal « a relire », jamais le texte : ce que la classe voit est
 // toujours ce qui est garde.
 

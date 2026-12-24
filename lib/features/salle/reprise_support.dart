@@ -20,11 +20,15 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../../core/observabilite/journal_dev.dart';
 
+/// La page retenue d'un support, et la version qui portait ce numero : dans un
+/// livre de classe, la page change avec la taille des mots.
+typedef PageRetenue = ({int page, String version});
+
 /// La page de reprise des supports d'une Classe, cote serveur.
 abstract interface class PortRepriseSupport {
   /// Les pages retenues pour la Classe de la seance [sessionId], par
   /// identifiant de support. Vide quand rien n'est retenu.
-  Future<Map<String, int>> pagesDeLaSeance(String sessionId);
+  Future<Map<String, PageRetenue>> pagesDeLaSeance(String sessionId);
 
   /// Retient la page [page] du support [support] pour la Classe de la seance
   /// [sessionId]. Rend `false` quand le serveur ne sait pas encore la retenir
@@ -44,8 +48,8 @@ class RepriseSupportAbsente implements PortRepriseSupport {
   const RepriseSupportAbsente();
 
   @override
-  Future<Map<String, int>> pagesDeLaSeance(String sessionId) async =>
-      const <String, int>{};
+  Future<Map<String, PageRetenue>> pagesDeLaSeance(String sessionId) async =>
+      const <String, PageRetenue>{};
 
   @override
   Future<bool> enregistrer({
@@ -64,20 +68,21 @@ final Provider<PortRepriseSupport> portRepriseSupportProvider =
 
 /// Les pages de reprise des supports de la Classe d'une seance. Vide en
 /// lecture, en echec ou sans page : rien n'est affiche plutot que suppose.
-final FutureProviderFamily<Map<String, int>, String>
-pagesRepriseSupportsProvider = FutureProvider.family<Map<String, int>, String>((
-  Ref ref,
-  String sessionId,
-) async {
-  try {
-    return await ref
-        .watch(portRepriseSupportProvider)
-        .pagesDeLaSeance(sessionId);
-  } on Object catch (erreur) {
-    journalDev('pages de reprise des supports illisibles : $erreur');
-    return const <String, int>{};
-  }
-}, retry: (int _, Object _) => null);
+final FutureProviderFamily<Map<String, PageRetenue>, String>
+pagesRepriseSupportsProvider =
+    FutureProvider.family<Map<String, PageRetenue>, String>((
+      Ref ref,
+      String sessionId,
+    ) async {
+      try {
+        return await ref
+            .watch(portRepriseSupportProvider)
+            .pagesDeLaSeance(sessionId);
+      } on Object catch (erreur) {
+        journalDev('pages de reprise des supports illisibles : $erreur');
+        return const <String, PageRetenue>{};
+      }
+    }, retry: (int _, Object _) => null);
 
 /// Vrai des que le serveur a repondu qu'il ne sait pas encore retenir la page
 /// d'un support : la Bibliotheque le dit a l'enseignant par une phrase.
@@ -110,13 +115,17 @@ class MemoireRepriseSupport {
   /// Appele apres chaque reponse du serveur : `true` quand il ne retient pas.
   final void Function(bool nonRetenue)? surNonRetenue;
 
-  final Map<(String, String), int> _pages = <(String, String), int>{};
-  final Map<(String, String), int> _envoyees = <(String, String), int>{};
-  final Map<(String, String), int> _enCours = <(String, String), int>{};
+  final Map<(String, String), PageRetenue> _pages =
+      <(String, String), PageRetenue>{};
+  final Map<(String, String), PageRetenue> _envoyees =
+      <(String, String), PageRetenue>{};
+  final Map<(String, String), PageRetenue> _enCours =
+      <(String, String), PageRetenue>{};
 
   /// La derniere page du support [support] presentee dans la Classe
   /// [groupeId] sur cet appareil, ou `null`.
-  int? lire(String groupeId, String support) => _pages[(groupeId, support)];
+  PageRetenue? lire(String groupeId, String support) =>
+      _pages[(groupeId, support)];
 
   /// Retient [page] du support [support] pour la Classe [groupeId]. Avec
   /// [sessionId], la page part aussi au serveur si elle a change.
@@ -129,37 +138,37 @@ class MemoireRepriseSupport {
     String? sessionId,
   }) {
     if (page < 1 || page > pages) return;
-    if (groupeId != null) _pages[(groupeId, support)] = page;
+    final PageRetenue la = (page: page, version: version);
+    if (groupeId != null) _pages[(groupeId, support)] = la;
     if (sessionId == null) return;
     final (String, String) cle = (sessionId, support);
-    if (_envoyees[cle] == page || _enCours[cle] == page) return;
-    _enCours[cle] = page;
-    unawaited(_envoyer(cle, version: version, page: page, pages: pages));
+    if (_envoyees[cle] == la || _enCours[cle] == la) return;
+    _enCours[cle] = la;
+    unawaited(_envoyer(cle, la, pages: pages));
   }
 
   Future<void> _envoyer(
-    (String, String) cle, {
-    required String version,
-    required int page,
+    (String, String) cle,
+    PageRetenue la, {
     required int pages,
   }) async {
     try {
       final bool retenue = await _port.enregistrer(
         sessionId: cle.$1,
         support: cle.$2,
-        version: version,
-        page: page,
+        version: la.version,
+        page: la.page,
         pages: pages,
       );
       // Retenue ou non, on ne renvoie pas la meme page a chaque
       // reconstruction ; la suivante repartira.
-      _envoyees[cle] = page;
+      _envoyees[cle] = la;
       surNonRetenue?.call(!retenue);
     } on Object catch (erreur) {
       // La salle continue ; la page repartira au prochain changement.
       journalDev('page du support non enregistree : $erreur');
     } finally {
-      if (_enCours[cle] == page) _enCours.remove(cle);
+      if (_enCours[cle] == la) _enCours.remove(cle);
     }
   }
 }

@@ -72,13 +72,17 @@ BEGIN
   PERFORM pg_temp.personne();
   RETURN false;
 END $$;
+-- L'attente du titulaire quand personne n'est encore entre (les trois champs de 20261226230000).
+CREATE FUNCTION pg_temp.attente_seule() RETURNS jsonb
+LANGUAGE sql AS $$ SELECT '{"etat": "attente_titulaire", "enseignant_present": false, "enseignant_venu": false,
+                            "par_remplacant": false}'::jsonb $$;
 CREATE FUNCTION pg_temp.ecritures() RETURNS bigint
 LANGUAGE sql AS $$ SELECT (SELECT count(*) FROM public.notifications)
                         + (SELECT count(*) FROM public.remplacements_seance)
                         + (SELECT count(*) FROM public.remplacements_preparation)
                         + (SELECT count(*) FROM public.seances_reportees)
                         + (SELECT count(*) FROM public.seances_sans_eleve) $$;
-GRANT EXECUTE ON FUNCTION pg_temp.vrai(boolean, text), pg_temp.u(text) TO authenticated;
+GRANT EXECUTE ON FUNCTION pg_temp.vrai(boolean, text), pg_temp.u(text), pg_temp.attente_seule() TO authenticated;
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- A. Les droits de la fonction.
@@ -230,21 +234,21 @@ SELECT pg_temp.vrai(pg_temp.refus('22', 'student', '999'),
 SELECT pg_temp.qui('22', 'student');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(
-  public.salle_etat_attente(pg_temp.u('201')) = '{"etat": "attente_titulaire"}'::jsonb
+  public.salle_etat_attente(pg_temp.u('201')) = pg_temp.attente_seule()
   AND public.salle_etat_attente(pg_temp.u('202')) ->> 'etat' = 'remplacant_cherche',
   'B. l''eleve lit, sous authenticated : attente du titulaire, puis remplacant recherche');
 RESET ROLE;
 SELECT pg_temp.personne();
 
-SELECT pg_temp.vrai(pg_temp.etat('22', 'student', '201') = '{"etat": "attente_titulaire"}'::jsonb
-                    AND pg_temp.etat('21', 'guardian', '201') = '{"etat": "attente_titulaire"}'::jsonb,
+SELECT pg_temp.vrai(pg_temp.etat('22', 'student', '201') = pg_temp.attente_seule()
+                    AND pg_temp.etat('21', 'guardian', '201') = pg_temp.attente_seule(),
   'B. rien d''ecrit sur la seance : attente du titulaire (eleve et tuteur)');
 SELECT pg_temp.vrai(
   pg_temp.etat('22', 'student', '202') ->> 'etat' = 'remplacant_cherche'
   AND (pg_temp.etat('22', 'student', '202') ->> 'depuis')::timestamptz = now() - interval '2 minutes'
   AND pg_temp.etat('21', 'guardian', '202') = pg_temp.etat('22', 'student', '202'),
   'B. pre-alerte ouverte : un remplacant est recherche, depuis la pre-alerte');
-SELECT pg_temp.vrai(pg_temp.etat('22', 'student', '203') = '{"etat": "attente_titulaire"}'::jsonb,
+SELECT pg_temp.vrai(pg_temp.etat('22', 'student', '203') = pg_temp.attente_seule(),
   'B. pre-alerte fermee par un vrai retour du titulaire : de nouveau l''attente du titulaire');
 SELECT pg_temp.vrai(
   pg_temp.etat('22', 'student', '204') ->> 'etat' = 'remplacant_cherche'
@@ -297,7 +301,9 @@ SELECT pg_temp.vrai(pg_temp.etat('21', 'guardian', '214') = '{"etat": "terminee"
 SELECT pg_temp.vrai(
   (SELECT pg_catalog.array_agg(a.attname::text ORDER BY a.attnum DESC)
      FROM pg_catalog.pg_attribute a
-    WHERE a.attrelid = 'public.mes_seances_v'::pg_catalog.regclass AND a.attnum > 0 AND NOT a.attisdropped)[1:2]
+    WHERE a.attrelid = 'public.mes_seances_v'::pg_catalog.regclass AND a.attnum > 0 AND NOT a.attisdropped
+      -- 20261226340000 ajoute ensuite le remplacant qui donne la seance.
+      AND a.attname NOT LIKE 'remplacant\_%')[1:2]
     = ARRAY['motif_annulation_code', 'motif_annulation']
   AND (SELECT pg_catalog.array_agg(a.attname::text ORDER BY a.attnum DESC)
          FROM pg_catalog.pg_attribute a
@@ -360,6 +366,49 @@ SELECT pg_temp.vrai(
     WHERE e.motif_annulation IS NOT DISTINCT FROM (pg_temp.etat('22', 'student', x) ->> 'motif')
       AND e.motif_annulation_code IS NOT DISTINCT FROM (pg_temp.etat('22', 'student', x) ->> 'motif_code')) = 4,
   'C. la salle et la vue de l''enseignant disent le meme motif pour chaque seance annulee');
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- E. L'enseignant est en classe (20261226230000) : la presence de la regle du remplacement, jamais une autre.
+-- ---------------------------------------------------------------------------------------------------------------------
+UPDATE public.app_config SET value = '60'::jsonb WHERE key = 'salle.sorties.delai_secondes';
+CREATE FUNCTION pg_temp.salle(p_seance text, p_qui text, p_type text, p_il_y_a interval) RETURNS void
+LANGUAGE sql AS $$
+  INSERT INTO public.session_events (session_id, profile_id, event_type, server_ts, source)
+  VALUES (pg_temp.u(p_seance), pg_temp.u(p_qui), p_type::public.session_event_type,
+          pg_catalog.clock_timestamp() - p_il_y_a, 'livekit_webhook') $$;
+-- « present venu remplacant », lus par l'eleve ; le tuteur lit la meme chose.
+CREATE FUNCTION pg_temp.vu(p_seance text) RETURNS text
+LANGUAGE sql AS $$
+  SELECT CASE WHEN e = pg_temp.etat('21', 'guardian', p_seance)
+              THEN pg_catalog.concat_ws(' ', e ->> 'enseignant_present', e ->> 'enseignant_venu', e ->> 'par_remplacant')
+              ELSE 'eleve et tuteur ne lisent pas la meme chose' END
+    FROM (SELECT pg_temp.etat('22', 'student', p_seance) AS e) x $$;
+
+SELECT pg_temp.salle('201', '22', 'joined', '6 minutes');
+SELECT pg_temp.vrai(pg_temp.vu('201') = 'false false false', 'E. l''eleve seul dans la salle : l''enseignant n''est pas la');
+SELECT pg_temp.salle('201', '1', 'joined', '5 minutes');
+SELECT pg_temp.vrai(pg_temp.vu('201') = 'true true false', 'E. le titulaire est entre : il est en classe');
+SELECT pg_temp.salle('201', '1', 'left', '30 seconds');
+SELECT pg_temp.vrai(pg_temp.vu('201') = 'true true false', 'E. sorti depuis moins du delai regle : toujours en classe');
+SELECT pg_temp.salle('203', '1', 'joined', '5 minutes');
+SELECT pg_temp.salle('203', '1', 'left', '2 minutes');
+SELECT pg_temp.vrai(pg_temp.vu('203') = 'false true false', 'E. sorti depuis plus que le delai : absent, mais deja venu');
+SELECT pg_temp.salle('202', '1', 'joined', '1 minute');
+SELECT pg_temp.vrai(pg_temp.vu('202') = 'true true false',
+  'E. il arrive pendant la recherche d''un remplacant : il est en classe');
+SELECT pg_temp.salle('207', '1', 'joined', '1 minute');
+SELECT pg_temp.vrai(pg_temp.vu('207') = 'false false true',
+  'E. remplacant designe : l''entree du titulaire ne compte plus');
+SELECT pg_temp.salle('206', '2', 'joined', '1 minute');
+SELECT pg_temp.vrai(pg_temp.vu('206') = 'true true true', 'E. le remplacant est entre : il est en classe');
+SELECT pg_temp.vrai(
+  NOT EXISTS (SELECT 1 FROM pg_catalog.unnest(ARRAY['208','210','214']) x
+               WHERE pg_temp.etat('22', 'student', x) ? 'enseignant_present'),
+  'E. reportee, annulee, terminee : aucune presence a dire');
+SELECT pg_temp.vrai(
+  NOT pg_catalog.has_function_privilege('authenticated', 'private.salle_enseignant_vu(uuid)', 'EXECUTE')
+  AND NOT pg_catalog.has_function_privilege('anon', 'private.salle_enseignant_vu(uuid)', 'EXECUTE'),
+  'E. aucun client n''appelle la lecture interne');
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- D. Regarder n'ecrit rien.

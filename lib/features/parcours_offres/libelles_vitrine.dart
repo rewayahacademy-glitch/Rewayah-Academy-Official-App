@@ -175,6 +175,29 @@ String? phraseEnseignants(int? n, {required bool feminin}) {
       : t.vitrine.nbEnseignants(n: n);
 }
 
+/// « Garçons de 6 à 9 ans · 5 élèves au plus » : la famille lit, a l'endroit ou
+/// elle choisit, que le cours se donne a plusieurs.
+///
+/// Le nombre vient du reglage de la direction ([regles]) ; pas lu, il ne s'ecrit
+/// pas. Une classe deja ouverte ([ouverte]) peut avoir une autre taille que le
+/// reglage : elle dit seulement qu'on y apprend avec d'autres eleves.
+String classeEtTaille(
+  String? public, {
+  required ReglesAcademie? regles,
+  required bool adulte,
+  required bool ouverte,
+}) => <String>[
+  ?public,
+  if (!ouverte && (regles?.capacitesLues ?? false))
+    LibellesGroupe.insecable(
+      t.vitrine.elevesAuPlus(
+        n: adulte ? regles!.capaciteAdulte : regles!.capaciteEnfant,
+      ),
+    )
+  else
+    t.vitrine.avecAutres,
+].join(' · ');
+
 /// Le nom d'une langue de cours, dans la langue de l'application, en
 /// minuscule dans une phrase (jamais un code a l'ecran). `null` quand la
 /// langue est inconnue.

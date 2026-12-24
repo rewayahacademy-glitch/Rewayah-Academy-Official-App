@@ -436,6 +436,7 @@ void main() {
       EtatAbsence? absenceServeur,
       LectureSansEleve? lecture,
       bool attendre = true,
+      DateTime? maintenant,
     }) async {
       _fenetre(tester, const Size(390, 2400));
       await tester.pumpWidget(
@@ -444,6 +445,7 @@ void main() {
           echelleTexte: 1,
           surcharges: <Override>[
             ..._surcharges(
+              maintenant: maintenant,
               enseignant: FauxServiceEnseignant()
                 ..groupesRendus = DonneesEnseignantDemo.groupes()
                 ..seancesRendues = <SeanceEnseignant>[
@@ -479,6 +481,27 @@ void main() {
     final Finder reessayer = find.byKey(
       const ValueKey<String>('journee-absence-contexte-reessayer'),
     );
+
+    for (final (EtatAbsence? etat, bool donne) in <(EtatAbsence?, bool)>[
+      (null, true),
+      (EtatAbsence.demandeAnnulee, true),
+      (EtatAbsence.remplacantConfirme, false),
+    ]) {
+      testWidgets('la journee finie ($etat) : cours donne, $donne', (
+        WidgetTester tester,
+      ) async {
+        await monter(
+          tester,
+          absenceServeur: etat,
+          maintenant: _anNour().fin.add(const Duration(minutes: 30)),
+        );
+        expect(
+          find.text(t.enseignant.journee.journeeTermineeUn),
+          donne ? findsOneWidget : findsNothing,
+        );
+        expect(find.textContaining('donnés aujourd'), findsNothing);
+      });
+    }
 
     testWidgets('apres un rechargement, la carte garde « sans remplacement »', (
       WidgetTester tester,

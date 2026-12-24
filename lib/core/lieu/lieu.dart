@@ -14,8 +14,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../config/env.dart';
 import '../domain/enums.dart';
+import '../enseignant/modeles_enseignant.dart' show SeanceEnseignant;
+import '../enseignant/service_enseignant.dart' show seancesEnseignantProvider;
+import '../planning/service_planning.dart' show Seance, seancesProvider;
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
+import '../video/pre_vol.dart' show seuilOuvertureSalle;
 import 'lieu_supabase.dart';
 
 /// Une ville de la liste.
@@ -261,9 +265,54 @@ final FutureProvider<EtatLieu?> etatLieuProvider = FutureProvider<EtatLieu?>((
 /// routeur la mene alors a `/ville`. Faux pendant la lecture, en cas d'echec
 /// et hors ligne : jamais bloque hors ligne, la question se repose a la lecture
 /// suivante.
+///
+/// Jamais entre une personne et son cours (directeur, 23/12/2026, revue de
+/// l'accueil de l'enseignant) : une salle deja ouverte passe d'abord, la
+/// question se repose a l'ouverture suivante. Pendant la lecture des seances,
+/// faux aussi : la page de la ville ne doit pas paraitre puis disparaitre. Les
+/// seances ne se lisent ici que pour qui doit encore sa ville.
 final Provider<bool> villeAFournirProvider = Provider<bool>((Ref ref) {
   final EtatLieu? etat = ref.watch(etatLieuProvider).value;
-  return etat != null && etat.requis && !ref.watch(villeReporteeProvider);
+  if (etat == null || !etat.requis || ref.watch(villeReporteeProvider)) {
+    return false;
+  }
+  return ref.watch(_salleOuverteProvider) == false;
+});
+
+/// Vrai quand une salle de cette personne est ouverte maintenant (du seuil
+/// d'ouverture a la fin prevue), `null` pendant la lecture. Une lecture en
+/// echec ne retient pas la question.
+final Provider<bool?> _salleOuverteProvider = Provider<bool?>((Ref ref) {
+  final bool enseignant = ref.watch(
+    sessionProvider.select((SessionState s) => s.role == AppRole.teacher),
+  );
+  final AsyncValue<List<(DateTime, DateTime, StatutSeance?)>> lecture =
+      enseignant
+      ? ref
+            .watch(seancesEnseignantProvider)
+            .whenData(
+              (
+                List<SeanceEnseignant> l,
+              ) => <(DateTime, DateTime, StatutSeance?)>[
+                for (final SeanceEnseignant s in l) (s.debut, s.fin, s.statut),
+              ],
+            )
+      : ref
+            .watch(seancesProvider)
+            .whenData(
+              (List<Seance> l) => <(DateTime, DateTime, StatutSeance?)>[
+                for (final Seance s in l) (s.debut, s.fin, s.statut),
+              ],
+            );
+  if (!lecture.hasValue && !lecture.hasError) return null;
+  final DateTime maintenant = DateTime.now();
+  return (lecture.value ?? const <(DateTime, DateTime, StatutSeance?)>[]).any(
+    ((DateTime, DateTime, StatutSeance?) s) =>
+        !(s.$3?.estAnnulee ?? false) &&
+        s.$3 != StatutSeance.terminee &&
+        !maintenant.isBefore(s.$1.subtract(seuilOuvertureSalle)) &&
+        maintenant.isBefore(s.$2),
+  );
 });
 
 /// Vrai quand la personne a reporte l'etape pendant cette ouverture : le
