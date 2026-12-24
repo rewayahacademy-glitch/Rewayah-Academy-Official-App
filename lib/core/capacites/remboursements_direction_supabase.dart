@@ -147,5 +147,9 @@ PaiementRemboursable paiementRemboursableJson(Object? v) {
     moisCommences: d['mois_commences'] is int ? d['mois_commences'] as int : 0,
     prixMensuel: montant(d['prix_mensuel_mineur']),
     delaiJours: d['delai_jours'] is int ? d['delai_jours'] as int : null,
+    pourUneDemande: d['pour_une_demande'] is bool
+        ? d['pour_une_demande'] as bool
+        : null,
+    inutilise: montant(d['inutilise_mineur']),
   );
 }

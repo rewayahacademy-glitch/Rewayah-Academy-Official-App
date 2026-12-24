@@ -23,9 +23,10 @@ enum RegleRemboursement {
   /// Un mois paye, apres le delai : rien a rendre.
   horsDelai,
 
-  /// VT-PAIEMENT : le premier mois paye pour une demande de creneau, jamais
-  /// utilise (pas de Classe commencee, demande retiree ou fermee) : rendu en
-  /// entier.
+  /// L'argent n'a pas encore servi : tout peut se rendre. Deux cas, que
+  /// [PaiementRemboursable.pourUneDemande] distingue : le premier mois paye
+  /// pour une demande de creneau (VT-PAIEMENT), ou un paiement qui n'a encore
+  /// regle aucun mois.
   garantie,
 
   /// Rien a rembourser (paiement non abouti, deja rendu).
@@ -48,6 +49,8 @@ class PaiementRemboursable {
     this.moisCommences = 0,
     this.prixMensuel,
     this.delaiJours,
+    this.pourUneDemande,
+    this.inutilise,
   });
 
   /// La commande payee.
@@ -85,6 +88,15 @@ class PaiementRemboursable {
 
   /// Le delai de remboursement de la politique, en jours.
   final int? delaiJours;
+
+  /// Regle « garantie » : vrai si ce paiement repondait a une demande de
+  /// creneau, faux s'il n'a encore regle aucun mois ; nul tant que le serveur
+  /// ne le dit pas, et l'ecran ne le devine pas.
+  final bool? pourUneDemande;
+
+  /// La part qui n'a encore paye aucun mois commence, quand le serveur la
+  /// donne.
+  final Montant? inutilise;
 
   /// Vrai si le serveur propose de rendre quelque chose.
   bool get remboursable => propose.mineur > 0;

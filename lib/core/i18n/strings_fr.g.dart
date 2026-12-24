@@ -50345,8 +50345,14 @@ class Traductions$admin$finance$pai$fr {
 	/// fr: 'Rien à rendre sur ce paiement.'
 	String get rembRien => 'Rien à rendre sur ce paiement.';
 
-	/// fr: 'Premier mois payé pour une demande de créneau, jamais utilisé : il est rendu en entier.'
-	String get rembRegleGarantie => 'Premier mois payé pour une demande de créneau, jamais utilisé : il est rendu en entier.';
+	/// fr: 'Premier mois payé pour une demande de créneau, jamais utilisé : vous pouvez le rendre en entier.'
+	String get rembRegleGarantie => 'Premier mois payé pour une demande de créneau, jamais utilisé : vous pouvez le rendre en entier.';
+
+	/// fr: 'Cet argent n'a encore payé aucun mois commencé. S'il était prévu pour un mois à venir, ce mois redeviendra à payer.'
+	String get rembRegleInutilise => 'Cet argent n\'a encore payé aucun mois commencé. S\'il était prévu pour un mois à venir, ce mois redeviendra à payer.';
+
+	/// fr: 'Cet argent n'a pas encore servi : vous pouvez le rendre en entier.'
+	String get rembReglePasServi => 'Cet argent n\'a pas encore servi : vous pouvez le rendre en entier.';
 
 	/// fr: 'Formule payée d'avance : les mois commencés sont dus au prix mensuel normal, sans remise ; le reste est rendu.'
 	String get rembReglePrepaiement => 'Formule payée d\'avance : les mois commencés sont dus au prix mensuel normal, sans remise ; le reste est rendu.';

@@ -67,8 +67,10 @@ class _Remboursements implements PortRemboursementsDirection {
   _Remboursements({
     this.issues = const <Object>[IssueRemboursement.envoye],
     this.attente,
-  });
+    PaiementRemboursable? paiement,
+  }) : paiement = paiement ?? _paiement;
 
+  final PaiementRemboursable paiement;
   final Set<String> remboursables = const <String>{'e2'};
   final List<Object> issues;
   final Completer<String>? attente;
@@ -80,7 +82,7 @@ class _Remboursements implements PortRemboursementsDirection {
 
   @override
   Future<List<PaiementRemboursable>> paiements(String profilId) async =>
-      <PaiementRemboursable>[_paiement];
+      <PaiementRemboursable>[paiement];
 
   @override
   Future<String> confirmer({
@@ -349,6 +351,86 @@ void main() {
     expect(port.cles, isEmpty);
     expect(port.envois, isEmpty);
   });
+
+  // Ce que l'argent a deja paye : la phrase suit ce que rend le serveur,
+  // jamais une supposition de l'ecran.
+  for (final (String cas, Map<String, dynamic> detail, String Function() dit)
+      in <(String, Map<String, dynamic>, String Function())>[
+        (
+          'paye pour une demande de creneau',
+          <String, dynamic>{'regle': 'garantie', 'pour_une_demande': true},
+          () => t.admin.finance.pai.rembRegleGarantie,
+        ),
+        (
+          'aucun mois encore paye',
+          <String, dynamic>{'regle': 'garantie', 'pour_une_demande': false},
+          () => t.admin.finance.pai.rembRegleInutilise,
+        ),
+        (
+          'le serveur ne dit pas encore lequel des deux',
+          <String, dynamic>{'regle': 'garantie'},
+          () => t.admin.finance.pai.rembReglePasServi,
+        ),
+        (
+          'apres le delai, argent pas encore utilise',
+          <String, dynamic>{
+            'regle': 'prepaiement',
+            'mois_commences': 0,
+            'inutilise_mineur': 5500,
+          },
+          () => t.admin.finance.pai.rembRegleInutilise,
+        ),
+        (
+          'formule payee d avance, un mois commence',
+          <String, dynamic>{
+            'regle': 'prepaiement',
+            'mois_commences': 1,
+            'inutilise_mineur': 5500,
+          },
+          () => t.admin.finance.pai.rembReglePrepaiement,
+        ),
+        (
+          'formule payee d avance, rien d autre',
+          <String, dynamic>{'regle': 'prepaiement', 'mois_commences': 1},
+          () => t.admin.finance.pai.rembReglePrepaiement,
+        ),
+      ]) {
+    testWidgets('la regle dit vrai : $cas', (WidgetTester tester) async {
+      final PaiementRemboursable x = paiementRemboursableJson(<String, dynamic>{
+        'commande_id': 'c1',
+        'reference': 'RA-REC-1',
+        'paye_le': '2026-11-01T09:00:00Z',
+        'devise': 'USD',
+        'paye_mineur': 11000,
+        'montant_propose_mineur': 5500,
+        'detail': <String, dynamic>{'prix_mensuel_mineur': 5500, ...detail},
+      });
+      await _monter(
+        tester,
+        _hote(_Port(), remboursements: _Remboursements(paiement: x)),
+      );
+      await _ouvrirFeuille(tester);
+      final p = t.admin.finance.pai;
+      expect(find.text(dit()), findsOneWidget);
+      // Une seule phrase de regle a la fois.
+      final List<String> regles = <String>[
+        p.rembRegleGarantie,
+        p.rembRegleInutilise,
+        p.rembReglePasServi,
+        p.rembReglePrepaiement,
+      ];
+      expect(
+        regles.where((String r) => find.text(r).evaluate().isNotEmpty),
+        hasLength(1),
+      );
+      // « Mois commences : 0 x 55 $ » ne dit rien d'un argent pas encore
+      // utilise ; la ligne reste pour une vraie formule.
+      expect(
+        find.text(p.rembMois),
+        detail['mois_commences'] == 1 ? findsOneWidget : findsNothing,
+      );
+    });
+  }
 
   test('adaptateur : decode le paiement et le detail du serveur ; envoie la '
       'demande', () async {

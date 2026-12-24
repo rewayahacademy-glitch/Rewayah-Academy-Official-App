@@ -81,6 +81,11 @@ Future<bool> ouvrirRemboursement(
   return change ?? false;
 }
 
+/// Vrai si [x] n'est pas une formule payee d'avance : de l'argent qui n'a
+/// encore paye aucun mois commence.
+bool _inutilise(PaiementRemboursable x) =>
+    x.moisCommences == 0 && (x.inutilise?.mineur ?? 0) > 0;
+
 enum _Phase { choix, envoi, envoye, refuse, inconnue }
 
 /// Le contenu de la feuille « Rembourser ».
@@ -276,7 +281,9 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
           ),
           chiffres: true,
         ),
-      if (x.regle == RegleRemboursement.prepaiement && x.prixMensuel != null)
+      if (x.regle == RegleRemboursement.prepaiement &&
+          x.prixMensuel != null &&
+          !_inutilise(x))
         LigneCleValeur(
           cle: p.rembMois,
           valeur: p.rembFois(
@@ -304,8 +311,15 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
           RegleRemboursement.delai => LibellesGroupe.insecable(
             p.rembRegleDelai(jours: x.delaiJours ?? 0),
           ),
-          RegleRemboursement.prepaiement => p.rembReglePrepaiement,
-          RegleRemboursement.garantie => p.rembRegleGarantie,
+          RegleRemboursement.prepaiement =>
+            _inutilise(x) ? p.rembRegleInutilise : p.rembReglePrepaiement,
+          // Le serveur dit lequel des deux cas c'est ; sans sa reponse, la
+          // phrase vaut pour les deux.
+          RegleRemboursement.garantie => switch (x.pourUneDemande) {
+            true => p.rembRegleGarantie,
+            false => p.rembRegleInutilise,
+            null => p.rembReglePasServi,
+          },
           _ => p.rembRien,
         },
         style: AppPalette.of(context).inkMuted.applyTo(

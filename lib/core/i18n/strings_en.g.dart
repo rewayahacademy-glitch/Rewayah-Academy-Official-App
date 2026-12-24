@@ -24372,7 +24372,9 @@ class _Traductions$admin$finance$pai$en extends Traductions$admin$finance$pai$fr
 	@override String get rembSansRetour => 'The money goes to the payment provider, and this refund cannot be cancelled.';
 	@override String rembQuestion({required Object montant, required Object prenom}) => 'Refund ${montant} to ${prenom}?';
 	@override String get rembRien => 'Nothing to give back on this payment.';
-	@override String get rembRegleGarantie => 'First month paid for a slot request, never used: it is refunded in full.';
+	@override String get rembRegleGarantie => 'First month paid for a slot request, never used: you can refund it in full.';
+	@override String get rembRegleInutilise => 'This money has not paid for any month that has started. If it was meant for a later month, that month will be due again.';
+	@override String get rembReglePasServi => 'This money has not been used yet: you can refund it in full.';
 	@override String get rembReglePrepaiement => 'Plan paid in advance: months begun are due at the normal monthly price, with no discount; the rest is returned.';
 	@override String rembRegleDelai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
 		one: 'Paid less than a day ago: what was paid is returned, minus the sessions attended.',
