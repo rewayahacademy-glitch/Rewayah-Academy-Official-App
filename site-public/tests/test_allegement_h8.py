@@ -124,6 +124,19 @@ class VeriteDesTextes(unittest.TestCase):
                 texte = re.sub(r"<[^>]+>", "", page.read_text(encoding="utf-8")).replace("\u00a0", " ")
                 self.assertNotRegex(texte, self.PAS_REPORTEE[langue], str(page.relative_to(sortie())))
 
+    def test_un_texte_juridique_porte_la_meme_version_dans_les_cinq_langues(self) -> None:
+        # Le site promet une nouvelle version et une nouvelle date a chaque changement (Mentions). Un texte change dans une
+        # langue sans les autres se verrait ici ; ni le numero ni la date ne sont recopies, ils peuvent donc changer librement.
+        for route in ("conditions", "annulation-remboursement", "confidentialite"):
+            entetes = {}
+            for suffixe in self.AVANCE:
+                pages_ecrites = json.loads((SITE / "content" / f"pages{suffixe}.json").read_text(encoding="utf-8"))["pages"]
+                intro = pages_ecrites[f"/fr/legal/{route}"]["intro"]
+                version = re.search(r"\b\d{4}-\d{2}-v\d+\b", intro)
+                jour, annee = re.search(r"(?<!\d)(\d{1,2})(?!\d)\D+(\d{4})", intro[version.end():]).groups()
+                entetes[suffixe or ".fr"] = (version.group(0), jour, annee)
+            self.assertEqual(len(set(entetes.values())), 1, f"{route} : {entetes}")
+
     def test_l_accueil_ne_dit_pas_au_parent_qu_il_n_y_arrive_plus(self) -> None:
         # « You can no longer keep up the pace on your own » et « Vous ne tenez plus le rythme seul » (24/12/2026) : l'anglais disait
         # le contraire de ce qu'on voulait dire, le français se lisait des deux façons.

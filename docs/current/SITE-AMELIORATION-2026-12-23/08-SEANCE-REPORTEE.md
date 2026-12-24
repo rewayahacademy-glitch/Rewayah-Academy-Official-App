@@ -4,16 +4,14 @@ Ordre du pilote, 24/12/2026, 10 h 37 UTC. La règle est celle du directeur, donn
 par l'académie ou par l'enseignant « reste due : elle est reportée à une autre date » ; son prix n'est jamais rendu passé les 14 jours.
 Le site disait « est remplacée ». En arabe, il disait « تُعوَّض », qui se lit aussi « est dédommagée ».
 
-## D'abord, ce qui reste à trancher ou à faire ailleurs
+## D'abord, ce qui reste à faire ailleurs
 
-1. **La version et la date des Conditions et d'Annulation.** Leur texte change, mais l'en-tête dit encore « Version 2026-11-v2, texte du
-   6 novembre 2026 ». Le site promet pourtant une nouvelle version et une nouvelle date à chaque changement (Mentions légales). Je ne
-   l'ai pas changée : l'application porte le même numéro, et #1068 en prépare un autre, « 2026-12-v1 ». Au pilote de choisir.
-2. **L'application dit encore « est remplacée »**, en français, en anglais et en arabe : `assets/i18n/`, `juridique.conditions.s3.blocs`
-   et `juridique.annulation.s3.blocs`, le deuxième bloc.
-3. **Le contrat des familles, article 10, promet encore de rendre le prix** d'une séance qui ne peut pas être reportée, en trois langues
+1. **L'application dit encore « est remplacée »**, en français, en anglais et en arabe : `assets/i18n/`, `juridique.conditions.s3.blocs`
+   et `juridique.annulation.s3.blocs`, le deuxième bloc. Elle doit aussi prendre la version `2026-12-v1` : le pilote l'a demandé à sa
+   session, et #1068 s'alignera.
+2. **Le contrat des familles, article 10, promet encore de rendre le prix** d'une séance qui ne peut pas être reportée, en trois langues
    (`CONTRATS-1222/CONTRAT-FAMILLE-*.md`, `modeles/contrat-famille.*.txt`, et les migrations des textes du contrat).
-4. **La décision n'est pas encore écrite** dans `DECISION-TARIFS-2026-10-18.md`. Je n'écris pas une règle du directeur à sa place.
+3. **La décision n'est pas encore écrite** dans `DECISION-TARIFS-2026-10-18.md`. Je n'écris pas une règle du directeur à sa place.
 
 ## Ce qui bouge par rapport au site actuel
 
@@ -25,6 +23,7 @@ Le site disait « est remplacée ». En arabe, il disait « تُعوَّض », q
 | Conditions, 3. Les séances | « … est remplacée » | « … est reportée à une autre date » |
 | Conditions, 1. Le service | Deux formules, rien sur le cours individuel | La phrase du contrat des familles, avec « sur demande » comme sur la carte |
 | Annulation, 3. Absences et séances annulées | « … est remplacée » | « … est reportée à une autre date » |
+| Conditions et Annulation, en haut de page | Version 2026-11-v2, texte du 6 novembre 2026 | Version 2026-12-v1, texte du 24 décembre 2026 (pilote, 24/12, 10 h 50 UTC). Confidentialité garde la sienne : un candidat l'accepte, et le serveur la contrôle |
 | `tarifs.json` et son original | « … est remplacée », et la valeur `remplacee` | « … est reportée à une autre date », et `reportee`. Cette phrase ne s'affiche nulle part sur le site |
 
 La phrase des Conditions ne porte aucun chiffre et ne dépend pas de la base : un texte juridique ne change pas quand un réglage change.
@@ -72,7 +71,8 @@ séance annulée est rendue ou remboursée.
 
 ## Preuves
 
-- 229 tests, verts avec la vraie base et sans. Deux sont nouveaux, et ils échouent sur les anciennes phrases.
+- 230 tests, verts avec la vraie base et sans. Trois sont nouveaux : deux échouent sur les anciennes phrases, le troisième dès qu'une
+  langue porte une autre version ou une autre date que les autres.
 - Comparé page par page avec le site en ligne : l'accueil, Tarifs, Conditions et Annulation changent, dans les cinq langues. Rien d'autre.
 - 120 vues de ces quatre pages (cinq langues, six largeurs) : aucun débordement ajouté.
 - Captures : `captures/seance-reportee/`.

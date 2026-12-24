@@ -51,7 +51,6 @@ Cinq lots sont écrits et contrôlés, mais aucune famille ne les voit. En atten
 | Un bouton WhatsApp près des prix ? Il craint les messages indésirables (M-36) | Rien : WhatsApp reste sur Contact seulement |
 | Les 14 jours pour changer d'avis : à partir du premier paiement, ou de chacun ? | Les pages juridiques |
 | Les phrases des Conditions sur le premier mois payé avec la demande | #1068 |
-| La version et la date des Conditions et d'Annulation, dont le texte change (fiche `08`) | L'en-tête de ces deux pages |
 | Un détail de son article « Apprendre seul » (« an'amti ») : fiche du lot 4 | Rien : l'article reste mot pour mot |
 
 ## À reprendre plus tard, hors lot
