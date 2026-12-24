@@ -36,6 +36,7 @@ import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/offres/format_cours.dart' show ChoixCours;
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
@@ -48,7 +49,7 @@ import 'package:rewayah_academy/core/widgets/sous_navigation_domaine.dart';
 import 'package:rewayah_academy/features/admin_inscriptions/dossier_inscription_page.dart';
 import 'package:rewayah_academy/features/admin_inscriptions/inscriptions_page.dart';
 import 'package:rewayah_academy/features/admin_inscriptions/libelles_inscriptions.dart'
-    show libelleVue, phraseCode, phraseRefusAdmission;
+    show choixDeLaDemande, libelleVue, phraseCode, phraseRefusAdmission;
 import 'package:rewayah_academy/features/admin_inscriptions/panneau_ecrire_groupe.dart';
 
 import '../../capture/outil_capture.dart'
@@ -409,6 +410,114 @@ void main() {
       expect(find.textContaining('CAND-00001'), findsWidgets);
       expect(find.textContaining('Yasmine'), findsWidgets);
       expect(find.text(i.etats.aDecider), findsWidgets);
+    });
+
+    group('le choix du cours, dans la liste et au dossier', () {
+      LigneArrivee ligne(List<ChoixCours?> choix) => ligneArriveeDeTest(
+        apprenants: <ApprenantArrivee>[
+          for (final (int n, ChoixCours? c) in choix.indexed)
+            ApprenantArrivee(
+              id: 'a$n',
+              detail: ApprenantAdmission(
+                prenom: const <String>['Yasmine', 'Bilal'][n],
+                titulaire: false,
+                age: 9,
+                choixCours: c,
+              ),
+            ),
+        ],
+      );
+      final d = t.choixCours.direction;
+
+      test('une phrase si tous ont le meme, sinon une par prenom', () {
+        expect(
+          choixDeLaDemande(ligne(<ChoixCours?>[ChoixCours.aucun])),
+          d.aucun,
+        );
+        expect(
+          choixDeLaDemande(
+            ligne(<ChoixCours?>[ChoixCours.classe, ChoixCours.classe]),
+          ),
+          d.classe,
+        );
+        final String deux = choixDeLaDemande(
+          ligne(<ChoixCours?>[ChoixCours.classe, ChoixCours.individuel]),
+        );
+        expect(deux, contains('Yasmine'));
+        expect(deux, contains(d.classe));
+        expect(deux, contains(d.individuel));
+        expect(choixDeLaDemande(ligne(<ChoixCours?>[null])), isEmpty);
+      });
+
+      test('rien quand l eleve est en classe ou parti, ni sur une demande '
+          'refusee ou retiree', () {
+        LigneArrivee cas(
+          ChoixCours choix, {
+          PhaseEleve? phase,
+          String? issue,
+        }) => ligneArriveeDeTest(
+          issue: issue ?? 'en_cours',
+          apprenants: <ApprenantArrivee>[
+            ApprenantArrivee(
+              id: 'a0',
+              phase: phase,
+              detail: ApprenantAdmission(
+                prenom: 'Yasmine',
+                titulaire: false,
+                age: 9,
+                choixCours: choix,
+              ),
+            ),
+          ],
+        );
+        void dit(LigneArrivee l, String? phrase) {
+          expect(choixDeLaDemande(l), phrase ?? '');
+          expect(
+            l.aDemande().apprenants.single.choixCours == null,
+            phrase == null,
+          );
+        }
+
+        for (final ChoixCours c in ChoixCours.values) {
+          dit(cas(c, phase: PhaseEleve.enClasse), null);
+          dit(cas(c, phase: PhaseEleve.parti), null);
+          dit(cas(c, issue: 'refusee'), null);
+          dit(cas(c, issue: 'retiree'), null);
+        }
+        dit(
+          cas(ChoixCours.aucun, phase: PhaseEleve.accepteSansClasse),
+          d.aucun,
+        );
+        dit(cas(ChoixCours.classe), d.classe);
+      });
+
+      for (final double largeur in <double>[390, 1440]) {
+        testWidgets('${largeur.toInt()} : la liste', (tester) async {
+          await _monterListe(
+            tester,
+            _Banc(
+              lignes: <LigneArrivee>[
+                ligne(<ChoixCours?>[ChoixCours.aucun]),
+              ],
+            ),
+            largeur: largeur,
+          );
+          expect(tester.takeException(), isNull);
+          expect(find.textContaining(d.aucun), findsOneWidget);
+        });
+      }
+
+      testWidgets('le dossier de la demande', (tester) async {
+        await _monterDossier(
+          tester,
+          _Banc(
+            lignes: <LigneArrivee>[
+              ligne(<ChoixCours?>[ChoixCours.individuel]),
+            ],
+          ),
+        );
+        expect(find.textContaining(d.individuel), findsOneWidget);
+      });
     });
 
     testWidgets('le nombre d une file n est jamais « (n) » dans le texte', (

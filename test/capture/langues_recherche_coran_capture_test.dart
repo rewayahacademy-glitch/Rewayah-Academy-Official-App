@@ -1,6 +1,7 @@
 // La recherche « Aller a » du Coran ecrit « Juz 18 » et « Page 18 » dans la
 // langue choisie, plus dans celle du corpus. Resultats fictifs rendus par un
-// port de test ; 390 et 1440, clair et sombre, francais et arabe.
+// port de test ; 390 et 1440, clair et sombre, francais et arabe. Et la table
+// des sourates, dans les trois langues, du debut a la sourate qu'on lit.
 //
 // Saute sans CAPTURE_DIR.
 
@@ -104,6 +105,55 @@ void main() {
           findsWidgets,
         );
         debugPrint('PNG ${await capturer(tester, nom)}');
+      });
+    }
+
+    for (final (AppLocale langue, int page) in const <(AppLocale, int)>[
+      (AppLocale.fr, 1),
+      (AppLocale.fr, 590),
+      (AppLocale.en, 590),
+      (AppLocale.ar, 590),
+    ]) {
+      testWidgets('la table, ${langue.languageCode}, page $page', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+        fixerVueCapture(tester, const Size(390, 844), 2);
+        await tester.pumpWidget(
+          hoteCapture(
+            Scaffold(
+              body: Builder(
+                builder: (BuildContext c) => Center(
+                  child: TextButton(
+                    key: _ouvrir,
+                    onPressed: () => FeuilleNavigationCoran.ouvrir(
+                      c,
+                      pageEnCours: page,
+                      onAller: (int _) {},
+                    ),
+                    child: const Text('Ouvrir'),
+                  ),
+                ),
+              ),
+            ),
+            surcharges: <Override>[
+              souratesProvider.overrideWith(
+                (Ref _) async => souratesDuCorpus(),
+              ),
+              pageCoranProvider(page).overrideWith((Ref _) async => null),
+              portNavigationCoranProvider.overrideWithValue(
+                FauxNavigationCoran(),
+              ),
+            ],
+          ),
+        );
+        await tester.tap(find.byKey(_ouvrir));
+        await stabiliser(tester);
+        expect(tester.takeException(), isNull);
+        debugPrint(
+          'PNG ${await capturer(tester, 'table-${langue.languageCode}-$page')}',
+        );
       });
     }
   });

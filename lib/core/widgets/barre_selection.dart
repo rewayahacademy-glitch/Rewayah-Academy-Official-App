@@ -232,7 +232,12 @@ class BarreSelection extends StatelessWidget {
                       textes.bodySmall ?? const TextStyle(),
                     ),
                   );
-                  if (c.maxWidth >= largeurCoteACote) {
+                  // Le seuil est celui de la barre, ses marges comprises : a
+                  // 768 de large, la liste en fait 640 et tout tient sur une
+                  // ligne. La barre « une ligne » tient deja la sienne.
+                  final double largeur =
+                      c.maxWidth + (uneLigne ? 0 : 2 * AppSpacing.lg);
+                  if (largeur >= largeurCoteACote) {
                     // **Une seule ligne** (relecture visuelle C-17) : le compte, les
                     // operations, la limite dite sans prendre une seconde ligne, puis
                     // « Deselectionner » au bout, loin des operations.

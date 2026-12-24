@@ -41,6 +41,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
@@ -63,6 +64,7 @@ import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/pressable.dart';
+import '../../core/widgets/rangee_commandes.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/setting_row.dart';
@@ -554,7 +556,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     }
     final Widget barre = BarreRechargement(actif: _lecture.recharge);
     final bool bureau = DataCollection.enTableau(context);
-    final Widget menus = _menus();
+    final List<Widget> menus = _menus();
     final Widget bloc = BlocAsynchrone<PageCurseur<LigneEleve>>(
       valeur: premiere,
       squelette: LayoutBuilder(
@@ -570,7 +572,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       titreEchec: t.ge.eleves.erreur,
       onReessayer: () => ref.invalidate(elevesPremierePageProvider(requete)),
       construire: (PageCurseur<LigneEleve> page) =>
-          _corps(page, requete, bureau, menus),
+          _corps(page, requete, bureau, bureau ? const <Widget>[] : menus),
     );
     return PageShell(
       entete: const SousNavigationDuDomaine(
@@ -581,9 +583,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       titre: t.ge.eleves.titre,
       teteAvecLaListe: true,
       listeBureau: true,
-      // Les filtres sont sur la ligne du titre.
+      // Les menus sont sur la ligne du titre ; ceux qui n'y tiennent pas
+      // (une valeur longue retenue, un texte agrandi) sont sous « Plus ».
       actionsEntete: <Widget>[
-        if (bureau) ...<Widget>[menus],
+        if (bureau) RangeeFiltres(visiblesMax: menus.length, filtres: menus),
       ],
       // Le tableau porte son propre defilement (la tete de la page avec lui) ;
       // le regroupement par famille, lui, defile avec la page : une seule
@@ -631,12 +634,12 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   );
 
   /// Les menus : classe, paiement, suivi, famille, « Qui s'en occupe ».
-  Widget _menus() {
+  List<Widget> _menus() {
     final List<GroupeAdmin> classes =
         ref.watch(groupesProvider).value ?? const <GroupeAdmin>[];
     final List<FamilleChoix> familles =
         ref.watch(famillesChoixProvider).value ?? const <FamilleChoix>[];
-    final List<Widget> menus = <Widget>[
+    return <Widget>[
       if (classes.isNotEmpty || _classe != null)
         MenuFiltre<String>(
           key: const ValueKey<String>('eleves-filtre-classe'),
@@ -655,7 +658,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       MenuFiltre<String>(
         key: const ValueKey<String>('eleves-filtre-paiement'),
         libelle: t.ge.eleves.filtre.paiement,
-        valeur: _signal,
+        // Un suivi retenu n'allume pas le paiement.
+        valeur: _signal == 'paiement_retard' ? _signal : null,
         onChoix: (String? v) => setState(() => _signal = v),
         entrees: <EntreeFiltre<String>>[
           EntreeFiltre<String>(
@@ -705,12 +709,6 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         ),
       _filtreResponsable(),
     ];
-    return Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: menus,
-    );
   }
 
   /// « Qui s'en occupe ».
@@ -790,15 +788,19 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         ),
   );
 
+  /// [menus] : ceux que la ligne du titre ne porte pas ; ils suivent les puces.
   Widget _commandes(
     RequeteEleves requete,
     bool bureau,
-    Widget menus,
+    List<Widget> menus,
     PageCurseur<LigneEleve> page,
   ) {
+    final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
     final Widget vues = SelecteurSection<VueEleves>(
       key: const ValueKey<String>('eleves-vues'),
       libelle: t.ge.eleves.vues,
+      menuAuContenu: !telephone,
+      epouseSegments: !telephone,
       valeur: _vue,
       onChange: (VueEleves v) => setState(() => _vue = v),
       sections: <Segment<VueEleves>>[
@@ -842,35 +844,30 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     final Widget imprimer = page.lignes.isEmpty
         ? const SizedBox.shrink()
         : LienImprimerListe(source: () => _sourceImprimee(requete, page));
-    if (bureau) {
-      // La ligne du titre ne garde que les menus (avec la recherche, la coque
-      // ecrasait le titre a 1280 et debordait a 1440) ; la recherche et
-      // « Par famille » partagent la rangee des vues.
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          // Les sept situations ont leur rangee, leurs nombres visibles (a cote
-          // de la recherche, elles se repliaient en menu).
-          vues,
-          Ecart.vMd,
-          Row(
-            children: <Widget>[
-              SizedBox(width: _largeurRecherche, child: recherche),
-              Ecart.hMd,
-              Expanded(
-                child: RangeeFiltres(
-                  replier: false,
-                  filtres: <Widget>[parFamille, ...pastilles],
-                ),
-              ),
-              Ecart.hMd,
-              imprimer,
-              Ecart.hMd,
-              _boutonVues(requete),
-            ],
+    if (!telephone) {
+      // Au bureau, la ligne du titre garde les menus (avec la recherche, la
+      // coque ecrasait le titre a 1280 et debordait a 1440) ; sur une tablette,
+      // ils suivent les quatre puces, sous « Plus ».
+      return Padding(
+        padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.md),
+        child: RangeeCommandes(
+          vues: vues,
+          recherche: recherche,
+          largeurMinRecherche: ChampRecherche.largeurMinimale(
+            context,
+            t.ge.eleves.recherche,
+            aide: t.ge.eleves.rechercheAide,
           ),
-          Ecart.vMd,
-        ],
+          filtres: RangeeFiltres(
+            visiblesMax: bureau
+                ? 1 + pastilles.length
+                : RenduRangeeFiltres.puces,
+            filtres: <Widget>[parFamille, ...pastilles, ...menus],
+          ),
+          actions: bureau
+              ? <Widget>[imprimer, _boutonVues(requete)]
+              : <Widget>[_boutonVues(requete), imprimer],
+        ),
       );
     }
     return Column(
@@ -891,9 +888,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         // Verificateur de #951 : au telephone, le mode liste (trois puces puis
         // « Plus ») ; la rangee ne defile plus en largeur et aucune puce n'est
         // coupee.
-        RangeeFiltres(
-          filtres: <Widget>[parFamille, ...pastilles, ..._puces(menus)],
-        ),
+        RangeeFiltres(filtres: <Widget>[parFamille, ...pastilles, ...menus]),
         Ecart.vMd,
       ],
     );
@@ -921,16 +916,11 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     };
   }
 
-  /// Sur telephone, les menus passent dans la rangee de filtres : on reprend
-  /// les enfants du `Wrap`.
-  List<Widget> _puces(Widget menus) =>
-      menus is Wrap ? menus.children : <Widget>[menus];
-
   Widget _corps(
     PageCurseur<LigneEleve> page,
     RequeteEleves requete,
     bool bureau,
-    Widget menus,
+    List<Widget> menus,
   ) {
     // Pendant le rechargement, la page affichee est celle d'avant : son curseur
     // n'est pas celui de la nouvelle requete.
@@ -1130,16 +1120,16 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     );
   }
 
-  /// La largeur de la recherche quand elle partage la rangee des vues.
-  static const double _largeurRecherche = 280;
-
   List<ColonneDonnees<LigneEleve>> _colonnes(
     Map<String, LigneNomAVerifier> noms,
   ) => <ColonneDonnees<LigneEleve>>[
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.eleve,
       role: RoleColonne.identifiante,
-      flex: 3,
+      flex: 238,
+      // Le cercle et « Amine Exemple » sur une ligne.
+      largeurMin: 176,
+      partTablette: 4,
       texte: (LigneEleve e) => nomComplet(e.prenom, e.nom),
       // Au bureau : le cercle (la photo de la personne) puis le nom.
       rendu: DataCollection.enTableau(context)
@@ -1168,7 +1158,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.famille,
       role: RoleColonne.aPart,
-      flex: 3,
+      flex: 212,
+      largeurMin: 182,
+      partTablette: 3,
       texte: (LigneEleve e) => e.famille == null
           ? ''
           : t.ge.eleves.marque(nom: e.famille!.nom, n: '${e.famille!.membres}'),
@@ -1186,7 +1178,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     ),
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.classe,
-      flex: 2,
+      flex: 100,
+      // Un nom de classe (« Souleymane ») entier.
+      largeurMin: 86,
       // Sans classe : la phrase d'etat de la colonne Situation le dit deja.
       // Au telephone, la phrase d'etat dit deja la classe : pas de redite.
       texte: (LigneEleve e) => DataCollection.enTableau(context)
@@ -1197,7 +1191,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.situation,
       role: RoleColonne.aPart,
-      flex: 4,
+      flex: 340,
+      // « Sans classe depuis le 6 sept. 2026 » sur une ligne.
+      largeurMin: 208,
+      partTablette: 4,
       texte: (LigneEleve e) => <String>[
         libelleSituation(situationDe(e)),
         phraseEtat(e.etat, phase: e.phase, classe: e.classe?.libelle),
@@ -1209,6 +1206,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     ),
     ColonneDonnees<LigneEleve>(
       titre: t.ge.eleves.col.entree,
+      flex: 98,
+      // Une date entiere, a la taille des autres (« 20 sept. 2026 »).
+      largeurMin: 94,
       tabulaire: true,
       ligneDense: false,
       texte: (LigneEleve e) =>
@@ -1364,6 +1364,11 @@ class _EtatLigne extends StatelessWidget {
         if (phrase != null) ...<Widget>[
           Ecart.vXs,
           Text(phrase, style: Theme.of(context).textTheme.bodySmall),
+        ],
+        if (choixAMontrer(eleve.choixCours, eleve.phase)
+            case final String choix) ...<Widget>[
+          Ecart.vXs,
+          Text(choix, style: Theme.of(context).textTheme.bodySmall),
         ],
         // La relance, ecrite sur la ligne.
         if (eleve.relanceLe case final DateTime d

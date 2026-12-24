@@ -4,11 +4,8 @@ Les demandes du pilote du 24/12/2026, après la fusion de #1110. Une alerte du c
 
 ## D'abord, ce qui est faux, bloqué ou pas prouvé
 
-1. **La base ne donne pas encore la règle des visites.** Le site sait la lire ; en attendant, il garde la décision du directeur du 31/10 (deux visites de deux
-   minutes, quatre minutes en tout), écrite à un seul endroit.
-2. **La clé peut maintenant s'installer.** Cette version du site est en ligne depuis le 24/12 à 15 h 24 UTC (#1111), vérifiée : 302 fichiers sur 302 identiques. L'ancienne refusait
-   toute clé inconnue et aurait repris son fichier de prix de secours. Dans la même demande, ajouter `observation`, `visitesParSeance`, `secondesParVisite` et `secondesParSeance` à la
-   liste blanche de `supabase/tests/scenarios_pub_tarifs_publics.sql` (partie 4), sinon le contrôle de la base tombe.
+1. **Réglé.** La base donne la règle des visites depuis le 24/12 à 19 h 43 UTC. Le journal de la mise en ligne de 22 h 09 dit « règle lue dans la base ».
+2. Si la base ne répond pas à une mise en ligne, le site garde la décision du directeur du 31/10 (deux visites de deux minutes, quatre minutes en tout), écrite à un seul endroit.
 3. **La nouvelle image des lettres attend l'accord du directeur.** Aucune lettre ne la montre, aucun envoi n'est préparé.
 4. **Aucune personne dont c'est la langue n'a relu** l'arabe, l'anglais, l'espagnol ni le portugais.
 

@@ -956,7 +956,7 @@ class EnteteSourate extends StatelessWidget {
               return SizedBox(
                 height: EnteteSourateOrnee.hauteurPour(taille),
                 child: EnteteSourateOrnee(
-                  titre: sourate?.nomArabe ?? '',
+                  titre: sourate?.titreArabe ?? '',
                   couleur: palette.surfacePrimary.background,
                   fond: palette.washAccent.background,
                   nomLePlusLong: EnteteSourateOrnee.nomLePlusLongDocument,
@@ -972,8 +972,13 @@ class EnteteSourate extends StatelessWidget {
           if (sourate != null) ...<Widget>[
             const SizedBox(height: AppSpacing.xs),
             Text(
-              '${sourate.nomTranslittere} - '
-              '${sourate.mecquoise ? t.eleve.coran.mecquoise : t.eleve.coran.medinoise}',
+              // En arabe, le nom est deja au-dessus.
+              <String>[
+                if (sourate.nom != sourate.titreArabe) sourate.nom,
+                sourate.mecquoise
+                    ? t.eleve.coran.mecquoise
+                    : t.eleve.coran.medinoise,
+              ].join(' - '),
               textAlign: TextAlign.center,
               style: palette.inkMuted.applyTo(
                 textes.bodySmall ?? const TextStyle(),
