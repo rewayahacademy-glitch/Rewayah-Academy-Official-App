@@ -4,7 +4,7 @@
  *
  * Tout texte est posé par son milieu : le navigateur et l'application n'ont pas tout à fait les mêmes largeurs, un milieu ne bouge pas.
  */
-import { derniere, Ecriture, Element, mesurer, Place, preparer as preparerLignes } from "./ligne";
+import { derniere, Ecriture, Element, mesurer, Place, preparer as preparerLignes, ramasser } from "./ligne";
 import { arabeRond } from "./scene";
 
 /** Les couleurs de l'application (`app_palette.dart`) : sur une page claire, sur une page sombre. `filet` : assez visible pour guider l'œil, assez pâle pour ne pas gêner la lecture. */
@@ -114,8 +114,8 @@ export type Marque = Element & { v?: number; i?: number };
 export const posee = (P: Place[], x0: number, y: number, em: number, f: Ecriture = ARABE) => P.map((p) => (p.mot ? texte(p.texte!, x0 + (p.x - p.large / 2) * em, y, em, c.encre, f, 400, ` data-mot="${p.mot}"${p.T.length ? ` data-traits="${p.T.map((x) => x.join(" ")).join(",")}"` : ""}`) : rosace(x0 + (p.x - p.large / 2) * em, y - em * 0.28, em, (p as Marque).v!))).join("");
 /** Une ligne pleine, entre deux bords. Un mot seul ne va pas d'un bord à l'autre sans se déformer : il est au milieu, à peine allongé. `courte` : pour une dernière ligne, le plus grand blanc avant de la poser au milieu. */
 export const pleine = (E: Marque[], x0: number, x1: number, em: number, courte = Infinity, f: Ecriture = ARABE) => { const seul = !E.slice(1).some((e) => !e.pres), r = derniere(E, (x1 - x0) / em, courte, f); if (seul) r.P.forEach((p) => { p.x -= r.blanc / 2; }); return r.P as (Place & Marque)[]; };
-/** Une parole qui n'est pas du Coran : les mêmes règles. */
-export const parole = (s: string, x0: number, x1: number, y: number, em: number, f: Ecriture = COURANTE) => posee(pleine(s.split(" ").map((mot) => ({ mot })), x0, x1, em, Infinity, f), x0, y, em, f);
+/** Une ligne d'une parole : pleine, ou au milieu quand ses deux ou trois mots sont trop courts pour elle. */
+export const parole = (s: string, x0: number, x1: number, y: number, em: number, f: Ecriture = COURANTE) => { const E = s.split(" ").map((mot) => ({ mot })); return posee(E.length > 1 ? ramasser(E, (x1 - x0) / em, f).P : pleine(E, x0, x1, em, Infinity, f), x0, y, em, f); };
 /** La plus grande taille pour laquelle ces lignes tiennent entre deux bords. */
 export const taillePour = (L: string[], place: number, max: number, f: Ecriture = COURANTE) => Math.min(max, ...L.map((l) => { const M = l.split(" ").map((x) => mesurer(x, f)); return place / (M.reduce((a, m) => a + m.w, 0) + (M.length - 1) * 0.24 - M[0].avant - M[M.length - 1].apres); }));
 

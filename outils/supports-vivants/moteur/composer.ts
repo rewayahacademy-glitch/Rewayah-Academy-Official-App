@@ -6,7 +6,7 @@
  */
 import { BAS, DR, G } from "./dessin";
 import { CORAN, COURTE, finVerset, HAUTS, Lu, morceaux, nouvelles, PAROLE, PAS, PHRASE, placePour, rangee, rangs } from "./feuilles";
-import { derniere, Ecriture, remplir } from "./ligne";
+import { derniere, Ecriture, ramasser, remplir } from "./ligne";
 import type { Age, Lecture, Sourate, Unite } from "./classe";
 
 /** Ce que coûte une ligne qui finit sur chaque mot, verset par verset ; et une page. -1 : jamais. */
@@ -91,12 +91,12 @@ export const composerLu = (livre: Lu, age: Age, unites: Unite[], K: Record<strin
 };
 /** Où une parole va à la ligne, et sa taille, un peu plus grande quand ses lignes sont courtes : les lignes les plus pleines, aux pauses de la parole quand c'est possible. `K` : ce que coûte une ligne qui finit sur chaque mot (`-1` : jamais ; négatif ailleurs qu'à -1 : une pause). */
 export const composerParole = (mots: string[], K: number[], age: Age, f: Ecriture) => {
-  const N = mots.length, max = N < 3 ? PAROLE[age] * 1.5 : PAROLE[age], haut = N < 3 ? max : max * 1.3; let mieux: { cout: number; em: number; L: string[]; blancs: number[] } | null = null;
+  const N = mots.length, max = N < 3 ? PAROLE[age] * 1.5 : PAROLE[age], haut = N < 3 ? max * 1.2 : max * 1.3; let mieux: { cout: number; em: number; L: string[]; blancs: number[] } | null = null;
   for (let em = haut; em >= max * 0.76; em -= 1) {
     const large = (DR - G) / em, memo = new Map<string, { cout: number; c: number[]; blancs: number[] } | null>();
     const suite = (a: number, n: number): { cout: number; c: number[]; blancs: number[] } | null => {
       if (a === N) return { cout: 0, c: [], blancs: [] }; if (n === 4) return null; const cle = `${a} ${n}`; if (memo.has(cle)) return memo.get(cle)!; let m: { cout: number; c: number[]; blancs: number[] } | null = null;
-      for (let b = a + 1; b <= N; b++) { const l = juger(mots.slice(a, b).map((mot) => ({ mot })), large, undefined, 60, f); if (!l) { if (b > a + 1) break; continue; } if (b < N && K[b - 1] === -1) continue; const q = suite(b, n + 1), cout = (N === 1 ? 0 : l.cout) + (b < N ? K[b - 1] : 0) + 0.7; if (q && (!m || cout + q.cout < m.cout)) m = { cout: cout + q.cout, c: [b, ...q.c], blancs: [l.blanc, ...q.blancs] }; }
+      for (let b = a + 1; b <= N; b++) { const E = mots.slice(a, b).map((mot) => ({ mot })); let l = juger(E, large, undefined, 60, f); if (l && l.blanc > 1 && b === N && E.length > 1) { const r = ramasser(E, large, f), v = r.P[0].x - (r.P[r.P.length - 1].x - r.P[r.P.length - 1].large); l = { cout: 3 + 14 * (1 - v / large), blanc: r.blanc, traits: r.traits, fort: false }; } if (!l) { if (b > a + 1) break; continue; } if (b < N && K[b - 1] === -1) continue; const q = suite(b, n + 1), cout = (N === 1 ? 0 : l.cout) + (b < N ? K[b - 1] : 0) + 0.7; if (q && (!m || cout + q.cout < m.cout)) m = { cout: cout + q.cout, c: [b, ...q.c], blancs: [l.blanc, ...q.blancs] }; }
       memo.set(cle, m); return m;
     }; const r = suite(0, 0); if (!r || (em > PAROLE.enfants && r.c.length > 1)) continue; const cout = r.cout + (em < max ? 18 : 3) * Math.abs(1 - em / max); // sur deux lignes, plus grand prendrait la place du dessin
     if (!mieux || cout < mieux.cout) { let a = 0; mieux = { cout, em: Math.round(em), L: r.c.map((b) => { const l = mots.slice(a, b).join(" "); a = b; return l; }), blancs: r.blancs }; }

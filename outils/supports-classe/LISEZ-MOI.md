@@ -67,7 +67,8 @@ Le directeur, 23/12/2026, 21 h 49 et 21 h 56 : « toutes lignes aient la même l
 3. **Jamais** après une lettre qui ne se lie pas, dans le nom d'Allah, entre lâm et alif, **entre une lettre qui porte un tanwîn et son alif**, dans un mot de deux lettres, près d'une petite lettre, après kâf, ni devant jîm, hâ et khâ
    (elles se dessinent sous la lettre d'avant).
 4. **D'abord, on coupe ailleurs** : un mot monte ou descend, pour que chaque ligne ait trois mots. Il reste une seule ligne où l'espace se voit (« Allâhou-s-samad », chez les enfants : le nom d'Allah ne s'allonge pas).
-5. **La dernière ligne d'une sourate peut rester au milieu**, sans aucun trait, comme dans un Mushaf imprimé ; dans un livre de lecture, la dernière rangée d'un verset aussi. Ce sont les seules lignes qui ne sont pas pleines.
+5. **La dernière ligne d'une sourate peut rester au milieu**, sans aucun trait, comme dans un Mushaf imprimé ; dans un livre de lecture, la dernière rangée d'un verset aussi. Une parole de deux ou trois
+   mots courts aussi (« Bismillâh ») : écrite plus grande, ses mots à une distance de lecture. Ce sont les seules lignes qui ne sont pas pleines.
 6. **Rien ne sort de sa bande** : quand un signe est très haut (une voyelle sur une hamza, un signe d'arrêt), toutes les lignes de la page descendent un peu (`assiette`, dans `dessin.ts`).
 7. Les quinze lignes que le pilote a renvoyées le 24/12, avant et après : `docs/current/SUPPORTS-BIBLIOTHEQUE/images/lignes-aux-longs-traits.webp` et `lignes-aux-longs-traits-apres.webp`.
 8. **« Un trait plus long ne change pas la lecture »** : écrit une fois, au bas de la première page du livre, et dans la feuille de l'enseignant.

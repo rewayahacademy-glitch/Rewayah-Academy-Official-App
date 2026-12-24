@@ -95,3 +95,8 @@ export const derniere = (E: Element[], large: number, courte: number, f: Ecritur
   const M = E.map((e) => (e.mot ? mesurer(e.mot, f) : null)), W = E.map((e, i) => M[i]?.w ?? e.w!), a0 = M[0]?.avant ?? 0, a1 = M[E.length - 1]?.apres ?? 0, ecarts = E.map((e, i): number => (!i ? 0 : e.pres ? ROSACE : BEAU)), l = W.reduce((a, b) => a + b, 0) + ecarts.reduce((a, b) => a + b, 0) - a0 - a1;
   let x = (large + l) / 2 + a0; const P: Place[] = E.map((e, i) => { x -= ecarts[i]; const p: Place = { ...e, x, T: [], large: W[i], texte: e.mot }; x -= W[i]; return p; }); return { P, blanc: BEAU, traits: 0, fort: false, milieu: true };
 };
+/** Une parole de deux ou trois mots courts, seule dans sa bande : allongée autant que permis, puis posée au milieu, ses mots à une distance de lecture ; jamais perdus aux deux bouts. Ailleurs, une ligne pleine. */
+export const ramasser = (E: Element[], large: number, f: Ecriture, trop = 1, ecart = 0.6): Remplie & { milieu?: boolean } => {
+  const r = remplir(E, large, f), n = E.slice(1).filter((e) => !e.pres).length; if (!n || r.blanc <= trop) return r;
+  const vide = (n * (r.blanc - ecart)) / 2; let k = 0; const P = r.P.map((p, i) => { if (i && !p.pres) k++; return { ...p, x: p.x - vide + k * (r.blanc - ecart) }; }); return { ...r, P, blanc: ecart, milieu: true };
+};
