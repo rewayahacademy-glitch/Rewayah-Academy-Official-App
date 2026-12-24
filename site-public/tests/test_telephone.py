@@ -124,7 +124,7 @@ class Entrees(unittest.TestCase):
         # Couche au-dela de 840 px, la page prend les entrees de l'ordinateur ; redressee, elle reprend les siennes, sauf pour ce
         # qui est a l'ecran ou au-dessus, deja vu (relecture de #1119).
         for ecran in ("large", "reduit"):
-            self.assertIn(f"if ({ecran}.matches) quitterGestes(); else preparerGestes(true);", JS)
+            self.assertRegex(JS, rf"if \({ecran}\.matches\) (\{{ )?quitterGestes\(\);[^\n]* else (\{{ )?preparerGestes\(true\);")
         self.assertIn("if (retour && el.getBoundingClientRect().top < h) return;", fonction("preparerGestes", "retour"))
 
     def test_ce_qui_n_avait_aucune_entree_en_a_une(self) -> None:

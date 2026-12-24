@@ -220,6 +220,18 @@ class GesteTest(unittest.TestCase):
         for langue, t in verifier.TEXTES.items():
             self.assertEqual(len(set(t["scan"]["attente"])), len(delais), langue)
 
+    def test_sans_acces_a_la_camera_on_ne_propose_pas_de_scanner(self):
+        # Le navigateur d'une messagerie, ouvert par le QR code du papier : « Scanner » y levait une erreur, sans message, et le bouton
+        # tournait sans fin (relecture de #1122). La camera se cherche donc a chaque arrivee, meme avec un code, et un appel qui leve
+        # tout de suite mene au meme message qu'un appel refuse.
+        s = verifier.SCRIPT
+        self.assertIn("if(q.length!==12)montrer('invite');\n", s)
+        self.assertIn("\nvar m=navigator.mediaDevices;(m&&m.getUserMedia?m.enumerateDevices():Promise.resolve([]))", s)
+        self.assertIn("Promise.resolve().then(function(){return navigator.mediaDevices.getUserMedia(", s)
+        self.assertEqual(s.count("getUserMedia("), 1)
+        # Vrai aussi pour un telephone qui a une camera, dans un navigateur qui ne l'ouvre pas.
+        self.assertEqual(verifier.TEXTES["fr"]["scan"]["sans"][0], "La caméra n’est pas disponible ici")
+
     def test_ce_qui_manque_se_retente_seul(self):
         s = verifier.SCRIPT
         self.assertIn("addEventListener('online',function(){if(vue===Z&&/^(hors|panne)$/.test(H.dataset.etat)&&dernier)verifier(dernier)})", s)

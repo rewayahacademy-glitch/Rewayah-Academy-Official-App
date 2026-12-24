@@ -5,7 +5,7 @@ que, disons, 90 % vont utiliser sur téléphone » ; « Le scroll crée un peu d
 vérification : « Les boutons en haut, la caméra en bas, c'est mélangé, c'est une page très ancienne ».
 
 Les points 1 et 2 sont **en ligne depuis le 24/12, 17 h 54 UTC** (#1119, qui contient aussi #1114) ; le site servi est identique à `main`, 302 fichiers sur 302. Le point 4 est dans la
-branche `claude/site-verifier` (fiche `16`), le point 3 y suit.
+branche `claude/site-verifier` (#1122, fiche `16`), le point 3 dans `claude/site-ecrans-animes` (fiche `17`).
 
 ## D'abord, ce qui n'est pas prouvé
 

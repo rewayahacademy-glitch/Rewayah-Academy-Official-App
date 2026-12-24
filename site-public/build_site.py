@@ -496,9 +496,20 @@ def lien_fleche(label: str, href: str) -> str:
 # La premiere image de la page porte la mention, et elle seule ; remis a zero par render_page.
 _PAGE = {"mention": ""}
 MENTION_CAPTURES = "L’application, avec des données de démonstration."
+# Les ecrans qui jouent une courte action (directeur, 24/12/2026 : « ces ecrans pourraient etre animes ») : l'accueil d'abord. Un film
+# tourne dans la vraie application, une langue par film ; sans fichier pour un ecran, l'image reste (motion.js, « Les films »).
+SCENES_ANIMEES = {"accueil-telephone", "accueil-classe", "accueil-recitation"}
 
 
-def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool) -> str:
+def film(nom: str, langue: str) -> str:
+    """Le film d'un ecran, s'il existe : son adresse sans extension, et les mots de son bouton."""
+    if not all((ROOT / "assets" / f"film-{nom}-{langue}.{ext}").is_file() for ext in ("webm", "mp4")):
+        return ""
+    return (f' data-film="{ASSETS}/film-{nom}-{langue}" data-arreter="{esc(_t("Arrêter l’animation"))}" '
+            f'data-relancer="{esc(_t("Relancer l’animation"))}"')
+
+
+def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool, anime: bool = False) -> str:
     """Un vrai ecran de l'application, dans le cadre trace pour lui : jamais un ecran invente."""
     # Premier ecran : charge sans attendre, mais jamais avant les polices (au telephone, c'est le texte qui se lit d'abord).
     app = images["captures"][c["nom"]]
@@ -513,7 +524,8 @@ def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool) ->
     if c["rayon"]:
         x, y = f"{100 * c['rayon'] / c['l']:.2f}%", f"{100 * c['rayon'] / c['h']:.2f}%"
         place += f";border-radius:{x} {x} 0 0 / {y} {y} 0 0" if c["coupe"] else f";border-radius:{x} / {y}"
-    return (f'<span class="ecran__capture{" ecran__capture--ile" if c["ile"] else ""}" style="{place}">'
+    joue = film(c["nom"], cadre.langue) if anime else ""
+    return (f'<span class="ecran__capture{" ecran__capture--ile" if c["ile"] else ""}" style="{place}"{joue}>'
             f'<img src="{ASSETS}/{fichiers[-1]}" srcset="{srcset}" sizes="{tailles}" width="{largeur}" height="{hauteur}" '
             f'alt="{esc(app["alt"])}" decoding="async" {'fetchpriority="auto"' if prioritaire else 'loading="lazy"'}></span>')
 
@@ -528,7 +540,7 @@ def scene(images: dict, ident: str, css: str = "", prioritaire: bool = False, at
     for ecran in compositions:
         cadre = cadres_mod.dessiner(ident, langue, miroir, ecran)
         telephone = ecran == "tel"
-        captures = "".join(capture(images, c, cadre, prioritaire and not telephone, telephone) for c in cadre.captures)
+        captures = "".join(capture(images, c, cadre, prioritaire and not telephone, telephone, ident in SCENES_ANIMEES) for c in cadre.captures)
         classe = " scene__cadre--tel" if telephone else " scene__cadre--large" if "tel" in compositions else ""
         cadres += f'<span class="scene__cadre{classe}">{cadre.svg()}{captures}</span>'
     mention = ""
@@ -2149,7 +2161,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
 ''')
 
 
-COPIED_ASSETS = {".svg", ".png", ".webp", ".jpg", ".woff2", ".txt"}
+COPIED_ASSETS = {".svg", ".png", ".webp", ".jpg", ".woff2", ".txt", ".webm", ".mp4"}
 # Les polices des citations arabes des articles : les fichiers du Complexe du Roi Fahd (KFGQPC) que l'application emploie
 # deja (assets/fonts du depot), copies octet pour octet avec leur licence. Celle-ci permet d'utiliser, de copier et de
 # distribuer, jamais de modifier : ni sous-ensemble, ni conversion en woff2.
@@ -2581,7 +2593,7 @@ def entetes_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
     return [
         {"source": "/(.*)", "has": _hote(DOMAINE_APP), "headers": noindex},
         {"source": "/(.*)", "has": _hote(ALIAS_VERCEL), "headers": noindex},
-        {"source": rf"{ASSETS}/(.*)\.(woff2|otf|ttf|webp|jpg|png|svg)", "headers": garder},
+        {"source": rf"{ASSETS}/(.*)\.(woff2|otf|ttf|webp|jpg|png|svg|webm|mp4)", "headers": garder},
         *[x for l in langues for x in ({"source": f"/{l}", "headers": securite}, {"source": f"/{l}/((?!verifier(?:\\.html)?$).*)", "headers": securite},
                                          {"source": f"/{l}/verifier(\\.html)?", "headers": verifier})],
     ]
