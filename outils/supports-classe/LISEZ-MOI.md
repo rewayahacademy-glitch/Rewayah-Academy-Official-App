@@ -14,6 +14,7 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 | `../supports-vivants/moteur/` | **Le dessin** : `feuilles.ts` (les bandes, le tableau, les pages illustrées), `dessin.ts` (les couleurs, les lettres, les cadres), `ligne.ts` (une ligne pleine d'un bord à l'autre), `composer.ts` (où finissent les lignes et les pages) |
 | `livres/*.json` | **Le résultat** : pour chaque page, seulement des rangs de lignes et de mots, et une taille. Jamais un texte du Coran recopié. `longs-traits.json` : les lignes aux plus longs traits, à regarder. `attendent.json` : les lignes du Coran qui finissent encore sur un petit mot en attente, pour la page que relit le directeur |
 | `progression.py` | **La règle de fer d'« Apprendre à lire »** : aucune page ne montre un signe avant la leçon qui l'apprend. À lancer en premier |
+| `noms-des-regles.json`, `noms_regles.py` | **Les neuf noms arabes des règles**, validés par le directeur le 23/12/2026 : une liste fermée, copiée par programme. `noms_regles.py source` la compare à sa source, signe pour signe, puis vérifie que chaque nom est à sa place, dans les livres et dans la feuille « À dire », et nulle part ailleurs |
 | `echos.py` | Nos phrases et nos petits textes, mot à mot contre le Mushaf : aucune ne reprend une tournure du Coran |
 | `grands_mots.py`, `lettres.py`, `voyelles.py`, `lecture.py`, `sourates.py`, `versets.py`, `regles.py` | **Les autres contrôles.** Chacun relit un livre et s'arrête s'il manque à une règle |
 | `places.json` | Où retrouver, dans le nouveau plan, une place gardée dans l'ancien. Écrit dans l'application avec le catalogue |
@@ -29,7 +30,7 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 | Juz 'Amma en grands mots | 139 | 113 | 75 |
 | Les lettres et les voyelles brèves (chapitre 1) | 32 | 28 | 27 |
 | De l'allongement à la chadda (chapitres 2 à 5) | 79 | 73 | 67 |
-| Les règles de récitation et l'écriture du Mushaf (chapitres 6 et 7) | 43 | 38 | 33 |
+| Les règles de récitation et l'écriture du Mushaf (chapitres 6 et 7) | 42 | 38 | 33 |
 | Les sourates courtes | 40 | 36 | 29 |
 
 ## Refaire les livres
@@ -38,7 +39,7 @@ Dans cet ordre, après toute correction d'une ligne, d'une parole ou d'une règl
 
 ```
 cd outils/supports-classe
-python3 progression.py && python3 echos.py && python3 versets.py controler      # d'abord le contenu
+python3 progression.py && python3 noms_regles.py source && python3 echos.py && python3 versets.py controler      # d'abord le contenu
 python3 sourates.py ecrire
 python3 couts.py ../.. couts.json
 python3 sourates.py marques livres/marques.json
@@ -176,8 +177,9 @@ Une unité, dans le fichier : `seance` (son rang, unique dans la partie), `code`
 - **Un petit texte** : trois à sept phrases, écrites par nous, en arabe simple ; sa page dit « ce n'est pas du Coran ». Aucune tournure du Coran (`echos.py`), aucune invocation, aucun nom d'Allah, aucun prophète, ange ni compagnon.
 - **Avant la leçon 39, un tanwin est toujours lu clair** : les deux signes empilés. Avant la leçon 43, le nom d'Allah n'est pas dans le livre : son lam s'y apprend.
 - **Aucune suite ne sonne mal**, à l'œil ou à l'oreille, en arabe, en français, en anglais ou en wolof, dans une ligne ou d'une ligne à la suivante (`voyelles.py`). Un francophone dit le ghayn comme un « r ».
-- **Les neuf règles du tajwid des bases** (`EVALUATIONS.md`, 4.1 bis) n'ont plus de page à elles dans ces trois fichiers : la méthode n'en a pas. Sept se lisent dans le titre d'une leçon ou d'une révision (R2, L32, L38 à L41, L43) ; les deux premières, à la leçon 4, sont dites
-  par l'enseignant (feuille « À dire »). Leur nom arabe porte des signes : il ne pourrait pas s'écrire avant le chapitre 6. « Les sourates courtes » gardent leurs deux pages de règle.
+- **Les neuf règles du tajwid des bases** (`EVALUATIONS.md`, 4.1 bis) n'ont plus de page à elles dans ces trois fichiers : la méthode n'en a pas. Elles se lisent dans le titre ou le petit titre d'une leçon ; « Les sourates courtes » gardent leurs deux pages de règle.
+- **Leurs neuf noms arabes** (directeur, 23/12/2026 : « Oui, tous ») ont leur champ, `regle`, dans une leçon ou dans un petit titre (`groupes`) : au-dessus du titre de la leçon (37, 38 et 39, et les deux pages de règle), ou à côté d'un petit titre (4, 38, 41 et 43). Toujours dans l'écriture de tous les jours, jamais dans une ligne
+  numérotée, une révision ni un petit texte. Un nom est un titre, pas une lecture ; il suit pourtant la règle de fer, comme tous les titres. **Une seule exception, nommée dans `progression.py` et dans l'essai de l'application** : « makhârij al-hurûf », à la leçon 4, porte trois signes que l'élève n'a pas encore appris. Il y est pour l'enseignant.
 - **Un long verset prend plusieurs rangées, et garde un seul numéro de ligne.** Une fin de rangée n'est pas un arrêt, mais un enfant y reprend son souffle : ce qu'il vient de lire, et ce qu'il va lire, ne disent pas autre chose que le Coran. Les endroits sont choisis à la main
   (`COUPES`, dans `lecture.py`), et le programme refuse les mauvais (`mal_coupe`) : sur un « ne … pas », un « si », un petit mot qui attend ; devant un « sauf » ; devant « mâ » ; devant le nom d'Allah (son lam changerait) ; devant un verbe en ٱ ; devant un « la » qui affirme.
 - **Un passage** a trois versets au moins, dans l'ordre ; il ouvre toujours sa page, et la page dit sa sourate.

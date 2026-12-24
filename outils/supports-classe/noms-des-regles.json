@@ -1,0 +1,15 @@
+{
+ "quoi": "Les neuf noms arabes des règles, tels que le directeur les a validés le 23/12/2026 (« Neuf règles portent leur nom arabe : ces noms sont-ils justes ? » « Oui, tous »). Copiés par programme du champ « regle » des sources d'alors (4960b6270), jamais retapés : `noms_regles.py source` les y compare, signe pour signe. `francais` : le titre qu'ils avaient alors ; `avant` : la leçon qui les portait ; `ici` : leur place dans le livre (la partie, la leçon, la ligne de leur petit titre ; 0 : à côté du titre de la leçon). La liste est fermée : un nom de plus demande l'accord du directeur.",
+ "empreinte": "2ed49e66a1a4cf5b985ef9c2ccfe05ab66bf57dfe0c77dc9f42be228ff4d23e1",
+ "noms": [
+  {"nom": "مَخَارِجُ الْحُرُوفِ", "francais": "Le point de sortie des lettres", "avant": ["lettres", "R7"], "ici": [["lettres", "L4", 8]]},
+  {"nom": "الْمَدُّ الطَّبِيعِيُّ", "francais": "Brève ou longue", "avant": ["voyelles", "L14"], "ici": [["lecture", "L37", 0]]},
+  {"nom": "الْمَدُّ الْفَرْعِيُّ", "francais": "Les allongements longs", "avant": ["sourates", "N9"], "ici": [["lecture", "L38", 0], ["sourates", "N9", 0]]},
+  {"nom": "الْوَقْفُ", "francais": "S'arrêter en fin de verset", "avant": ["lecture", "L6"], "ici": [["lecture", "L38", 6]]},
+  {"nom": "النُّونُ السَّاكِنَةُ وَالتَّنْوِينُ", "francais": "Le noun sans voyelle et le tanwin", "avant": ["sourates", "N8"], "ici": [["lecture", "L39", 0], ["sourates", "N8", 0]]},
+  {"nom": "الشَّدَّةُ وَالْغُنَّةُ", "francais": "La chadda et la nasalisation", "avant": ["voyelles", "L24"], "ici": [["lecture", "L41", 1]]},
+  {"nom": "الْقَلْقَلَةُ", "francais": "La qalqala", "avant": ["voyelles", "L17"], "ici": [["lecture", "L43", 1]]},
+  {"nom": "التَّفْخِيمُ وَالتَّرْقِيقُ", "francais": "Lettres épaisses et lettres fines", "avant": ["lettres", "R4"], "ici": [["lecture", "L43", 5]]},
+  {"nom": "لَامُ لَفْظِ الْجَلَالَةِ", "francais": "Le lam du nom d'Allah", "avant": ["lecture", "L8"], "ici": [["lecture", "L43", 8]]}
+ ]
+}
