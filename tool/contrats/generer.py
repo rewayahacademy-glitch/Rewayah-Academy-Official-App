@@ -32,6 +32,8 @@ SIGNES = {"\u2068": "<", "\u2069": ">", "\u00a0": "\u00a4", "\u202f": "\u00a6"}
 VERSION = "2026-12-24"
 VERSIONS = {"contrat-famille": VERSION}
 VERSION_ENSEIGNANT = "2026-12-23"
+# Ce que la direction a signe, par version : le jour ou elle est entree en vigueur.
+EN_VIGUEUR = {VERSION_ENSEIGNANT: "24/12/2026"}
 LANGUES = ("fr", "en", "ar")
 JETON = re.compile(r"\{([a-z_0-9]+)\}")
 
@@ -72,7 +74,8 @@ UNITES = {
            "avertissement": ("إنذار واحد", "إنذارين", "إنذارات", "إنذارًا", "إنذار")},
 }
 
-# Les valeurs lues en base le 22/12/2026, et les quatre delais proposes. Elles ne servent qu'aux versions lisibles.
+# Les valeurs lues en base le jour RELEVE, et les quatre delais proposes. Elles ne servent qu'aux versions lisibles.
+RELEVE = "24/12/2026"
 JOUR = {
     "part_enfant": 450, "part_adulte": 470, "part_absent": 500, "taux_enfant": 190, "taux_adulte": 157,
     "prix_enfant": 5500, "prix_adulte": 6500, "remise_2": 80, "remise_3": 150, "seances_mois": 13, "jour_paie": 5,
@@ -89,7 +92,7 @@ DUREES = {
     "premier_paiement": (3, "jour"), "retractation": (14, "jour"), "mois_max": (1, "mois"), "pause_preavis": (7, "jour"),
     "pause_max": (2, "mois"), "pause_fenetre": (12, "mois"),
     # Propositions, « a valider »
-    "preavis_fin": (14, "jour"), "preavis_taux": (30, "jour"), "preavis_prix": (30, "jour"), "non_sollicitation": (6, "mois"),
+    "preavis_fin": (14, "jour"), "preavis_taux": (30, "jour"), "preavis_prix": (30, "jour"), "non_sollicitation": (12, "mois"),
     "reponse": (30, "jour"),
     "individuel_duree": (45, "minute"), "individuel_seances": (3, "seance"),
 }
@@ -363,9 +366,13 @@ def lisible(nom: str, langue: str) -> str:
     v = valeurs(langue)
     version = VERSIONS.get(nom, VERSION_ENSEIGNANT)
     sens = ("<div dir=\"rtl\">\n\n", "\n\n</div>\n") if langue == "ar" else ("", "\n")
-    note = {"fr": f"Version {version}, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.",
-            "en": f"Version {version}, ready but not yet in force. Figures as set on 22/12/2026.",
-            "ar": f"الإصدار {version}، جاهز ولم يدخل حيّز النفاذ بعد. والأرقام مأخوذة من إعدادات يوم 22/12/2026."}[langue]
+    en_vigueur = EN_VIGUEUR.get(version)
+    etat = {"fr": f"en vigueur depuis le {en_vigueur}", "en": f"in force since {en_vigueur}",
+            "ar": f"ساري المفعول منذ {en_vigueur}"} if en_vigueur else {
+            "fr": "prête mais pas encore en vigueur", "en": "ready but not yet in force", "ar": "جاهز ولم يدخل حيّز النفاذ بعد"}
+    note = {"fr": f"Version {version}, {etat['fr']}. Les nombres sont ceux des réglages du {RELEVE}.",
+            "en": f"Version {version}, {etat['en']}. Figures as set on {RELEVE}.",
+            "ar": f"الإصدار {version}، {etat['ar']}. والأرقام مأخوذة من إعدادات يوم {RELEVE}."}[langue]
     sortie = [f"# {TITRES[nom][LANGUES.index(langue)]}", f"*{note}*"]
     pts = points(nom, langue)
     if pts:
