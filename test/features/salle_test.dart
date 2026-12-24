@@ -3848,7 +3848,7 @@ void main() {
       expect(enTete(t.salle.fermeture.sansEnseignantTitre), findsNothing);
     });
 
-    testWidgets('rappel discret recu : l eleve lit « Le professeur vous '
+    testWidgets('rappel discret recu : l eleve lit « L enseignant vous '
         'appelle », son appareil est sollicite, puis le message s efface', (
       WidgetTester tester,
     ) async {
