@@ -12,12 +12,16 @@
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 
-CREATE FUNCTION pg_temp.demander(p_eleve uuid, p_voeu jsonb, p_cle uuid DEFAULT gen_random_uuid()) RETURNS jsonb
+-- Ce que la famille lit aujourd'hui : l'offre du site et de l'application.
+CREATE FUNCTION pg_temp.lu() RETURNS jsonb LANGUAGE sql AS
+  $$ SELECT jsonb_build_object('duree_minutes', o -> 'dureeMinutes', 'seances_semaine', o -> 'seancesParSemaine', 'prix_mineur', o -> 'prixEnfantMineur')
+       FROM (SELECT public.tarifs_publics() -> 'individuel' AS o) x $$;
+CREATE FUNCTION pg_temp.demander(p_eleve uuid, p_voeu jsonb, p_cle uuid DEFAULT gen_random_uuid(), p_lu jsonb DEFAULT pg_temp.lu()) RETURNS jsonb
 LANGUAGE plpgsql AS $$
 DECLARE r jsonb;
 BEGIN
   SET LOCAL ROLE authenticated;
-  r := public.demander_cours_individuel(p_eleve, 'Europe/Paris', p_cle, p_voeu);
+  r := public.demander_cours_individuel(p_eleve, 'Europe/Paris', p_cle, p_voeu, p_lu);
   RESET ROLE;
   RETURN r;
 EXCEPTION WHEN OTHERS THEN
@@ -67,7 +71,24 @@ DO $cas$ DECLARE f uuid; e uuid; g uuid; f2 uuid; g2 uuid; r jsonb; k uuid := ge
   PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM public.notifications n WHERE n.evenement = 'demande_recue'
     AND n.params ->> 'demande_id' = d.id::text AND n.params ->> 'format' = 'individuel'),
     'l''avis recu porte le format');
-  -- 2 : les refus
+  -- Un eleve mineur, sur son propre compte : son choix, jamais un prix.
+  PERFORM pg_temp.etre_adulte(e);
+  PERFORM pg_temp.verifier(public.formats_cours_foyer() -> 0 -> 'demande' ->> 'id' = d.id::text
+    AND public.formats_cours_foyer() -> 0 -> 'demande' -> 'prix_mineur' = 'null'::jsonb
+    AND public.formats_cours_foyer() -> 0 -> 'prix_accorde' = 'null'::jsonb, 'un mineur ne recoit aucun prix : ' || (public.formats_cours_foyer() -> 0)::text);
+  PERFORM pg_temp.etre_tuteur(g, f);
+  PERFORM pg_temp.verifier((public.formats_cours_foyer() -> 0 -> 'demande' ->> 'prix_mineur')::bigint = d.prix_mineur, 'son parent, si');
+  -- 2 : les refus. Le reglage a change depuis la lecture : rien n'est ecrit, et la meme cle resert ensuite.
+  k := gen_random_uuid();
+  FOR r IN SELECT x FROM jsonb_array_elements(jsonb_build_array(pg_temp.lu() || '{"prix_mineur": 100}', pg_temp.lu() || '{"duree_minutes": 30}',
+             pg_temp.lu() || '{"seances_semaine": 2}', '{}'::jsonb)) x LOOP
+    PERFORM pg_temp.verifier(pg_temp.demander(e, '{"creneaux":[{"jour":2,"heure":17},{"jour":4,"heure":17},{"jour":6,"heure":17}]}', k, r) ->> 'code' = 'offre_changee'
+      AND (pg_temp.dem(e)).id = d.id, 'offre changee : ' || r::text);
+  END LOOP;
+  r := pg_temp.demander(e, '{"creneaux":[{"jour":2,"heure":17},{"jour":4,"heure":17},{"jour":6,"heure":17}]}', k, pg_temp.lu() || '{"prix_mineur": null}');
+  PERFORM pg_temp.verifier(r ->> 'code' = 'demande_envoyee', 'aucun prix a l''ecran (version des magasins) : la demande passe : ' || r::text);
+  r := pg_temp.demander(e, pg_temp.voeu3());
+  d := pg_temp.dem(e);
   r := pg_temp.demander(e, '{"creneaux":[{"jour":1,"heure":18}]}'::jsonb);
   PERFORM pg_temp.verifier(r ->> 'code' = 'nombre_de_jours', 'un seul jour : refuse : ' || r::text);
   r := pg_temp.demander(e, NULL);
@@ -76,7 +97,7 @@ DO $cas$ DECLARE f uuid; e uuid; g uuid; f2 uuid; g2 uuid; r jsonb; k uuid := ge
   PERFORM pg_temp.verifier(pg_temp.erreur_de(format('SELECT pg_temp.demander(%L, pg_temp.voeu3())', e)) = '42501', 'un autre foyer : 42501');
   PERFORM pg_temp.verifier(pg_temp.erreur_de(format('SELECT public.choisir_format_cours(%L, ''classe'')', e)) = '42501', 'un autre foyer ne change pas le choix');
   PERFORM pg_temp.verifier(public.formats_cours_foyer() = '[]'::jsonb, 'un autre foyer ne lit rien');
-  PERFORM pg_temp.verifier(NOT has_function_privilege('anon', 'public.demander_cours_individuel(uuid,text,uuid,jsonb)', 'EXECUTE')
+  PERFORM pg_temp.verifier(NOT has_function_privilege('anon', 'public.demander_cours_individuel(uuid,text,uuid,jsonb,jsonb)', 'EXECUTE')
     AND NOT has_function_privilege('anon', 'public.formats_cours_foyer()', 'EXECUTE')
     AND NOT has_function_privilege('authenticated', 'private.fac_prix_accorde(uuid,date,text,bigint)', 'EXECUTE')
     AND NOT has_function_privilege('anon', 'public.choisir_format_cours(uuid,text)', 'EXECUTE')
@@ -137,11 +158,22 @@ DO $cas$ DECLARE f uuid; e uuid; aine uuid; g uuid; ens uuid; pris uuid; r jsonb
   PERFORM pg_temp.demander(e, pg_temp.voeu3());
   d := pg_temp.dem(e);
   PERFORM pg_temp.admin();
+  -- 5 : la direction lit qui est libre a cet horaire, les libres d'abord ; et le compteur « a ouvrir » ne compte pas cette demande
+  r := public.enseignants_cours_individuel(d.id);
+  PERFORM pg_temp.verifier((SELECT x ->> 'etat' FROM jsonb_array_elements(r) x WHERE x ->> 'id' = ens::text) = 'libre'
+    AND (SELECT x ->> 'etat' FROM jsonb_array_elements(r) x WHERE x ->> 'id' = pris::text) = 'pris'
+    AND r -> 0 ->> 'etat' = 'libre', '5 : libre et pris : ' || r::text);
+  PERFORM pg_temp.verifier(pg_temp.erreur_de('SELECT public.enseignants_cours_individuel(gen_random_uuid())') = 'P0002'
+    AND NOT has_function_privilege('anon', 'public.enseignants_cours_individuel(uuid)', 'EXECUTE'), '5 : une demande inconnue, un visiteur : rien');
+  PERFORM pg_temp.verifier((public.compteurs_gestion_eleves() -> 'classes' ->> 'aOuvrir')::int
+    = (SELECT count(DISTINCT x.eleve_id) FROM public.demandes_horaires_famille x WHERE x.etat = 'envoyee' AND x.format = 'classe' AND NOT private.est_compte_test(x.eleve_id)
+         AND NOT EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.student_id = x.eleve_id AND m.left_at IS NULL)), '5 : « a ouvrir » : les classes seulement');
   -- 6 : les refus n'ecrivent rien
   r := public.creer_cours_individuel_depuis_demande(d.id, ens, d.prix_mineur + 100, NULL, 'prix plus haut', gen_random_uuid());
   PERFORM pg_temp.verifier(r ->> 'code' = 'prix_plus_haut', '6 : jamais plus cher que le prix montre : ' || r::text);
   r := public.creer_cours_individuel_depuis_demande(d.id, pris, NULL, NULL, 'enseignant pris', gen_random_uuid());
-  PERFORM pg_temp.verifier(NOT (r ->> 'ok')::boolean AND NOT EXISTS (SELECT 1 FROM public.groupes WHERE format = 'individuel')
+  PERFORM pg_temp.verifier(r ->> 'code' = 'enseignant_occupe' AND r -> 'params' ->> 'classe' LIKE 'Meme heure%' AND (r -> 'params' ->> 'heure')::int = 18
+    AND NOT EXISTS (SELECT 1 FROM public.groupes WHERE format = 'individuel')
     AND (pg_temp.dem(e)).etat = 'envoyee', '6 : enseignant deja pris : refuse, rien n''est ecrit : ' || r::text);
   -- 7 : trois classes deja, et pourtant
   PERFORM pg_temp.verifier(app_private.classes_actives_enseignant(ens) = 3, '7 : trois classes');
@@ -158,6 +190,16 @@ DO $cas$ DECLARE f uuid; e uuid; aine uuid; g uuid; ens uuid; pris uuid; r jsonb
     AND private.ind_prix(c, date_trunc('month', now())::date) = d.prix_mineur
     AND EXISTS (SELECT 1 FROM public.sessions s WHERE s.groupe_id = c AND s.teacher_id = ens),
     '5 : cours, enseignante, eleve, duree, prix et seances');
+  -- L'alerte du telephone porte le mot : le texte peut dire « cours individuel »
+  PERFORM set_config('session_replication_role', 'replica', true);
+  INSERT INTO public.abonnements_push (profile_id, endpoint, p256dh, auth)
+  VALUES (g, 'https://fcm.googleapis.com/fcm/send/choix', repeat('A', 87), repeat('A', 22));
+  INSERT INTO public.push_sortants (notification_id, destinataire, evenement, destination)
+  SELECT n.id, g, n.evenement, coalesce(n.destination, '/tuteur') FROM public.notifications n
+   WHERE n.destinataire = g AND n.evenement = 'classe_validee' ON CONFLICT DO NOTHING;
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM pg_temp.verifier((SELECT bool_and(x ->> 'format' = 'individuel') FROM jsonb_array_elements(public.push_reserver(100)) x
+    WHERE x ->> 'evenement' = 'classe_validee'), '5 : l''alerte du telephone porte le format');
   PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM public.notifications n WHERE n.destinataire = g AND n.evenement = 'classe_validee'
     AND n.params ->> 'format' = 'individuel'), '5 : la famille est prevenue, avec le mot juste');
   r := public.creer_cours_individuel_depuis_demande(d.id, ens, NULL, NULL, 'enseignante trouvee', k);
@@ -230,8 +272,22 @@ DO $cas$ DECLARE f uuid; e uuid; g uuid; r jsonb; d1 uuid; d public.demandes_hor
   r := pg_temp.demander(e, pg_temp.voeu3());
   PERFORM pg_temp.verifier(r ->> 'code' = 'demande_envoyee' AND (SELECT count(*) = 1 FROM public.demandes_horaires_famille x WHERE x.eleve_id = e AND x.etat = 'envoyee'),
     '9 : et l''inverse : une seule demande vivante');
+  -- La direction propose une classe a la place ; la famille accepte : la demande et le choix retenu disent « classe »
+  PERFORM pg_temp.admin();
+  SELECT x.* INTO d FROM public.demandes_horaires_famille x WHERE x.eleve_id = e AND x.etat = 'envoyee';
+  d1 := pg_temp.mk_classe('Proposee', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[2], ARRAY[10], 'Europe/Paris', 5, pg_temp.ens_dispo('female'));
+  r := public.contre_proposer(d.id, jsonb_build_object('classe', d1), 'une classe plutot', gen_random_uuid());
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean, '9 : une classe proposee : ' || r::text);
+  PERFORM pg_temp.etre_tuteur(g, f);
+  r := public.repondre_contre_proposition(d.id, true, gen_random_uuid());
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND (SELECT x.format = 'classe' FROM public.demandes_horaires_famille x WHERE x.id = d.id)
+    AND (SELECT sp.format_souhaite = 'classe' FROM public.student_profiles sp WHERE sp.profile_id = e), '9 : acceptee, le choix devient « classe » : ' || r::text);
+  -- L'application demande d'abord si ce serveur sait recevoir un cours individuel, avant meme un compte
+  SET LOCAL ROLE anon;
+  PERFORM pg_temp.verifier(public.cours_individuel_ouvert(), 'un visiteur lit que le cours individuel est ouvert');
+  RESET ROLE;
   RAISE EXCEPTION 'CAS_OK';
-EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('9', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+EXCEPTION WHEN OTHERS THEN RESET ROLE; INSERT INTO pg_temp.resultats VALUES ('9', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
 -- ===== 10

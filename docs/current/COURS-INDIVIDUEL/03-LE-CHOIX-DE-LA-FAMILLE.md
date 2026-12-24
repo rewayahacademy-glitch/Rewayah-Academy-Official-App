@@ -5,7 +5,11 @@ chaîne : PR #1084. Décisions du pilote du 24/12/2026.
 
 ## 0. Ce qui manque ou n'est pas prouvé, d'abord
 
-- La migration n'est pas installée ; rien n'a été essayé en production. Sans elle, l'application ne propose que la classe, comme avant.
+- La migration n'est pas installée ; rien n'a été essayé en production. Tant qu'elle ne l'est
+  pas, l'application demande au serveur s'il reçoit les cours individuels, lit que non, et ne propose que la classe, même si le prix est déjà public.
+- Les messages hors de l'application (courriel, notification du téléphone) ne parlent d'un cours individuel qu'après la mise en ligne des
+  fonctions `push` et `courriel`. L'ordre avec la migration est sans importance : à défaut, l'ancien texte part.
+- **L'enseignant ne reçoit aucun avis quand un cours individuel est créé.** Constaté, pas corrigé ici.
 - **La paie de l'enseignant en individuel attend la réponse du directeur.** Rien ici ne la fixe, ne la change ni ne la montre.
 - **Aucun avis automatique si la recherche d'un enseignant dure.** La direction voit depuis combien de temps chaque demande attend ; la famille
   lit « Recherche d'un enseignant », sans délai promis. L'avis demande un délai, donc un réglage à décider.
@@ -29,7 +33,9 @@ Tous les nombres viennent des réglages. Un nombre qui n'a pas pu être lu ne s'
 - « Demandes de créneaux » dit combien de cours individuels attendent, et y mène ; un filtre « Cours individuels » dans la liste.
 - La page d'une demande montre les séances, la durée et le prix lus par la famille, et combien d'enseignants sont libres.
 - « Créer le cours individuel » : on choisit l'enseignant, et tout se fait d'un coup : le cours, l'élève placé, la demande fermée, la famille
-  prévenue. Si l'enseignant est déjà pris, rien n'est écrit et la raison se lit. Deux touchers ne font qu'un cours.
+  prévenue. Deux touchers ne font qu'un cours.
+- Pour chaque enseignant, la liste dit s'il est libre à cet horaire, les libres d'abord. Un enseignant déjà pris se voit et ne se choisit
+  pas ; s'il vient d'être pris, rien n'est écrit et la phrase nomme son autre cours, le jour et l'heure.
 - Un autre créneau peut être proposé, comme pour une classe ; le cours ne se crée qu'après la réponse de la famille.
 
 ## 3. Les règles
@@ -41,6 +47,10 @@ Tous les nombres viennent des réglages. Un nombre qui n'a pas pu être lu ne s'
 | Un prix spécial accordé reste le prix payé, en individuel comme en classe ; la remise de fratrie aussi. Cette PR n'y change rien | Comme aujourd'hui |
 | Une famille qui a un prix accordé lit le sien sur la page du choix, jusqu'à quand il vaut, puis le prix public. Le serveur le calcule comme la mensualité ; un élève mineur ne le reçoit pas | Base et écran |
 | Un cours individuel ne compte pas comme une classe pour l'enseignant ; ses heures comptent dans ses heures de la semaine | Base |
+| La demande part avec le prix, la durée et les séances lus. Si l'un a changé, le serveur refuse ; l'écran relit, dit le nouveau prix, et la famille confirme | Base et écran |
+| Un élève mineur ne reçoit aucun prix, ni le sien ni celui de sa demande | Base |
+| Une demande individuelle ne compte pas parmi les classes à ouvrir ; accepter un créneau de classe proposé ramène le choix à « En classe » | Base |
+| Les messages à la famille disent « votre cours individuel », jamais « votre classe » | Base et écran |
 | Il n'est jamais signalé « sous le minimum d'élèves » | Base |
 | Un premier mois déjà payé pour une classe suit la demande individuelle, au solde de la famille | Comme aujourd'hui |
 
@@ -57,10 +67,10 @@ Rien d'autre ne bouge.
 
 ## 5. La migration
 
-`20261226370800_choix_individuel.sql`, md5 `2f4aea2ca7bc742595b781693f8a6375`. 0 DELETE, 0 DROP, 0 TRUNCATE. Des colonnes nouvelles, aucune ligne existante changée. Chaque
+`20261226370800_choix_individuel.sql`, md5 `99f0120a39d471d1c91686b8a04e405a`. 0 DELETE, 0 DROP, 0 TRUNCATE. Des colonnes nouvelles, aucune ligne existante changée. Chaque
 fonction remplacée est comparée à celle attendue ; si une seule diffère, rien n'est installé.
 
-Contrôles : `scenarios_choix_individuel.sql` (dix cas), `test/features/cours_individuel/choix_cours_test.dart`,
+Contrôles : `scenarios_choix_individuel.sql`, `test/features/cours_individuel/choix_cours_test.dart`,
 `demande_creneau_page_test.dart`. Images : `docs/current/captures/E2E/CHOIX-DU-COURS/`.
 
 ## 6. Jointe à cette PR : la règle des visites d'un parent, pour le site

@@ -987,12 +987,24 @@ export const MOTIFS_ANNULATION: Record<string, Record<Langue, string>> = {
   },
 }
 
+/// Les memes evenements quand ce qui est pret est un cours individuel (`format` de la notification) : jamais « classe ».
+export const TEXTES_INDIVIDUEL: Record<string, Ligne> = {
+  classe_validee: {
+    fr: 'Votre cours individuel est prêt : consultez-le dans l\'application.',
+    ar: 'دروسكم الفردية جاهزة: اطّلعوا عليها في التطبيق.',
+    en: 'Your private lessons are ready: see them in the app.',
+    es: 'Sus clases individuales están listas: consúltelas en la aplicación.',
+    pt: 'As suas aulas individuais estão prontas: consulte-as na aplicação.',
+  },
+}
+
 /// Le titre et le texte d'un push, en francais, en arabe ou en anglais (H25), et (H28) en espagnol ou en portugais pour
 /// le remplacement et l'annulation ; toute autre langue, et toute ligne sans la langue, tombe en francais.
 /// `nombre` > 1 avec une etiquette : texte au pluriel avec le nombre.
 /// `debutLocal` (H23) : le jour et l'heure de la seance chez la personne, dits par les textes du remplacement ;
 /// `heureMecque` (H25) : cette heure est celle de La Mecque, faute de fuseau enregistre.
 /// `motifCode` (H27) : pourquoi une seance annulee (MOTIFS_ANNULATION).
+/// `format` : « individuel » quand il s'agit d'un cours individuel (TEXTES_INDIVIDUEL).
 export function texteDuPush(
   evenement: string,
   portee: string | null,
@@ -1002,6 +1014,7 @@ export function texteDuPush(
   debutLocal: string | null = null,
   heureMecque = false,
   motifCode: string | null = null,
+  format: string | null = null,
 ): TextePush {
   const l: Langue = langue === 'ar' || langue === 'en' || langue === 'es' || langue === 'pt' ? langue : 'fr'
   const n = Number.isFinite(nombre) ? Math.floor(nombre) : 1
@@ -1018,6 +1031,6 @@ export function texteDuPush(
   const quand = quandDuPush(debutLocal, l, heureMecque === true)
   const avecDate = quand ? texteDate(evenement, portee, l, quand) : null
   if (avecDate) return { titre: TITRE, texte: avecDate }
-  const ligne = TEXTES[evenement]
+  const ligne = (format === 'individuel' ? TEXTES_INDIVIDUEL[evenement] : undefined) ?? TEXTES[evenement]
   return { titre: TITRE, texte: ligne ? lireChoix(ligne[l] ?? ligne.fr, portee) : GENERIQUE[base(l)] }
 }

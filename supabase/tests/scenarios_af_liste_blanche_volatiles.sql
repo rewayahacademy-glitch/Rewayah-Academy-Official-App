@@ -344,7 +344,7 @@ declare
     'choisir_format_cours(uuid,text)',
     'creer_cours_individuel(uuid,text,text,text,jsonb,text,bigint,smallint)',
     'creer_cours_individuel_depuis_demande(uuid,uuid,bigint,text,text,uuid)',
-    'demander_cours_individuel(uuid,text,uuid,jsonb)',
+    'demander_cours_individuel(uuid,text,uuid,jsonb,jsonb)',
     'cours_individuel_fixer_prix(uuid,bigint)',
     'modifier_creneau_classe_admin(uuid,integer,integer,integer,integer,integer,text)',
     'ajouter_creneau_classe_admin(uuid,integer,integer,integer)',

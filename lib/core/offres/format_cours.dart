@@ -41,8 +41,9 @@ class DemandeIndividuelle {
   /// Les seances par semaine.
   final int seancesSemaine;
 
-  /// Le prix du mois montre ce jour-la.
-  final int prixMineur;
+  /// Le prix du mois montre ce jour-la ; `null` pour un eleve mineur, a qui le
+  /// serveur ne dit aucun prix.
+  final int? prixMineur;
 
   /// Lit la demande, ou `null` si la reponse n'a pas la forme attendue.
   static DemandeIndividuelle? depuisJson(Object? json) {
@@ -51,14 +52,14 @@ class DemandeIndividuelle {
     final Object? duree = json['duree_minutes'];
     final Object? seances = json['seances_semaine'];
     final Object? prix = json['prix_mineur'];
-    if (id is! String || duree is! int || seances is! int || prix is! int) {
+    if (id is! String || duree is! int || seances is! int) {
       return null;
     }
     return DemandeIndividuelle(
       id: id,
       dureeMinutes: duree,
       seancesSemaine: seances,
-      prixMineur: prix,
+      prixMineur: prix is int ? prix : null,
     );
   }
 }
@@ -129,6 +130,11 @@ Map<String, FormatEleve> formatsDepuisJson(Object? reponse) =>
             ),
     };
 
+/// L'offre que la famille a sous les yeux quand elle envoie : le serveur refuse
+/// si elle n'est plus celle d'aujourd'hui. `prixMineur` est le prix public ;
+/// `null` quand l'ecran n'en montre aucun (version des magasins).
+typedef OffreLue = ({int dureeMinutes, int seancesSemaine, int? prixMineur});
+
 /// Le choix de la famille : le lire, le changer, demander un cours individuel.
 abstract interface class PortFormatCours {
   /// Le choix de chaque eleve du foyer.
@@ -137,13 +143,14 @@ abstract interface class PortFormatCours {
   /// Retient un choix. Ne demande rien a la direction.
   Future<void> choisir({required String eleveId, required FormatCours format});
 
-  /// Envoie la demande : les jours et l'heure de la famille. [cle] rend
-  /// l'envoi idempotent.
+  /// Envoie la demande : les jours et l'heure de la famille, et l'offre [lue].
+  /// [cle] rend l'envoi idempotent.
   Future<ChoixVitrine> demander({
     required String eleveId,
     required String fuseau,
     required String cle,
     required VoeuVitrine voeu,
+    required OffreLue lue,
   });
 }
 

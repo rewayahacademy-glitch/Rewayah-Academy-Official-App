@@ -2803,7 +2803,9 @@ class _Traductions$choixCours$ar extends Traductions$choixCours$fr {
 	@override String get enClasse => 'في فصل';
 	@override String prixMois({required Object prix}) => '⁨${prix}⁩ في الشهر';
 	@override String prixAccordePuis({required Object mois, required Object prix}) => 'سعركم حتى نهاية ⁨${mois}⁩. وبعد ذلك السعر المعتاد: ⁨${prix}⁩ في الشهر.';
-	@override String prixOffertPuis({required Object mois, required Object prix}) => 'الدروس مجانية لكم حتى نهاية ⁨${mois}⁩. وبعد ذلك السعر المعتاد: ⁨${prix}⁩ في الشهر.';
+	@override String prixOffertPuis({required Object mois, required Object prix}) => 'لا تدفعون شيئًا حتى نهاية ⁨${mois}⁩. وبعد ذلك السعر المعتاد: ⁨${prix}⁩ في الشهر.';
+	@override String prixChange({required Object prix}) => 'تغيّر السعر: ⁨${prix}⁩ في الشهر. تحقّقوا منه ثم أرسلوا الطلب من جديد.';
+	@override String get offreChangee => 'تغيّرت الدروس الفردية منذ أن اطّلعتم عليها. راجعوها ثم أرسلوا الطلب من جديد.';
 	@override String get memeEnseignant => 'المعلّم نفسه في كل حصة';
 	@override String get individuel => 'الدرس الفردي';
 	@override String get surDemande => 'عند الطلب';
@@ -3918,6 +3920,7 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String get enseignantAffecteSoi => 'تم تعيين معلم لفصلك.';
 	@override String get toutEstPret => 'كل شيء جاهز: اطّلعوا على متابعة الطلب.';
 	@override String get toutEstPretSoi => 'كل شيء جاهز: فصلك ومعلمك وحصتك الأولى مؤكَّدة.';
+	@override String get toutEstPretSoiIndividuel => 'كل شيء جاهز: دروسك الفردية ومعلمك وحصتك الأولى مؤكَّدة.';
 	@override String toutEstPretPour({required Object prenom}) => 'كل شيء جاهز لـ⁨${prenom}⁩: اطّلعوا على متابعة الطلب.';
 	@override String get enseignantAffecteClasse => 'أُسند إليك فصل.';
 	@override String remplacementPrisQuand({required Object quand}) => 'سيتولى معلم بديل حصة ⁨${quand}⁩.';
@@ -16944,6 +16947,8 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get trop_de_demandes => 'يجمع الفصل 6 طلبات على الأكثر: احذف بعضها.';
 	@override String sous_minimum({required Object minimum, required Object nb}) => 'يُفتح الفصل حين يبلغ عدد الطلاب ⁨${minimum}⁩ (إعداد الإدارة)؛ عدد الطلبات المختارة: ⁨${nb}⁩.';
 	@override String get creation_impossible => 'لم يُنشأ الفصل: رفضه الخادم. أعد تحميل القائمة وتحقق من الطلبات.';
+	@override String get cours_impossible => 'لم يُنشأ الدرس: رفضه الخادم. افتحوا الطلب من جديد وتحقّقوا منه.';
+	@override String get enseignant_occupe => 'لهذا المعلّم درس في هذا الموعد. اختاروا معلّمًا آخر.';
 	@override String get aucune_contre_proposition => 'لم يُقترح موعد آخر لهذا الطلب.';
 	@override String get deja_repondu => 'سبق أن أجبتم عن هذا الموعد.';
 	@override String get echeance_depassee => 'انقضت مهلة الرد. أُبلغت الإدارة.';
@@ -17504,7 +17509,11 @@ class _Traductions$cy$individuel$ar extends Traductions$cy$individuel$fr {
 	@override String get fait => 'أُنشئ الدرس الفردي';
 	@override String get prixCours => 'سعر الدروس';
 	@override String get contexte => 'يُنشأ الدرس في الأيام والساعة المطلوبة، ويُسجَّل فيه الطالب، وتُخطَر الأسرة.';
-	@override String get choisir => 'اختاروا المعلّم.';
+	@override String get aideEnseignant => 'من جنس الطالب ويتكلّمون لغة الدروس. يظهر أولًا من هو متاح في هذا الموعد.';
+	@override String get videTitre => 'لا يوجد معلّم لهذه الدروس';
+	@override String get videDetail => 'لا يوجد معلّم نشط من جنس الطالب ويتكلّم لغة الدروس. أضيفوا معلّمًا مناسبًا أو تحدّثوا مع العائلة.';
+	@override String occupe({required Object classe, required Object jour, required Object heure, required Object ville}) => 'لهذا المعلّم «⁨${classe}⁩» يوم ⁨${jour}⁩ الساعة ⁨${heure}⁩ (⁨${ville}⁩). اختاروا معلّمًا آخر.';
+	@override late final _Traductions$cy$individuel$etats$ar etats = _Traductions$cy$individuel$etats$ar._(_root);
 	@override String get motif => 'درس فردي أُنشئ من طلب الأسرة';
 	@override String get succes => 'أُنشئ الدرس الفردي وأُخطرت الأسرة.';
 }
@@ -34236,6 +34245,19 @@ class _Traductions$nomsDoubles$verif$lien$ar extends Traductions$nomsDoubles$ver
 	@override String get grandParent => 'جد أو جدة';
 	@override String get oncleTante => 'عم أو عمة أو خال أو خالة';
 	@override String get frereSoeur => 'أخ أو أخت';
+}
+
+// Path: cy.individuel.etats
+class _Traductions$cy$individuel$etats$ar extends Traductions$cy$individuel$etats$fr {
+	_Traductions$cy$individuel$etats$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get libre => 'متاح في هذا الموعد';
+	@override String get horsDisponibilites => 'لم يُدرج هذه الساعات: اسألوه قبل إنشاء الدرس';
+	@override String get pris => 'لديه درس في هذا الموعد';
+	@override String get heuresPleines => 'اكتملت ساعاته الأسبوعية';
 }
 
 // Path: cy.detail.genres

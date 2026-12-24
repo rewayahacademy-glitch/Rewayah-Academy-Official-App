@@ -145,6 +145,69 @@ class CoursIndividuelDemande {
       : null;
 }
 
+/// Ce qu'un enseignant a a l'horaire demande.
+enum EtatEnseignantCours {
+  /// Libre, dans les heures qu'il a declarees.
+  libre,
+
+  /// Rien de pris, mais il n'a pas declare ces heures.
+  horsDisponibilites,
+
+  /// Un autre cours au meme moment.
+  pris,
+
+  /// Ses heures de la semaine sont pleines.
+  heuresPleines;
+
+  static EtatEnseignantCours _lire(Object? code) => switch (code) {
+    'libre' => libre,
+    'pris' => pris,
+    'heures_pleines' => heuresPleines,
+    _ => horsDisponibilites,
+  };
+}
+
+/// Un enseignant propose pour un cours individuel.
+@immutable
+class EnseignantDuCours {
+  /// Cree l'enseignant.
+  const EnseignantDuCours({
+    required this.id,
+    required this.nom,
+    required this.identifiant,
+    required this.etat,
+  });
+
+  /// L'identifiant technique, celui que le geste attend.
+  final String id;
+
+  /// Son nom.
+  final String nom;
+
+  /// Son matricule, qui departage deux homonymes.
+  final String identifiant;
+
+  /// Ce qu'il a a l'horaire demande.
+  final EtatEnseignantCours etat;
+
+  /// Lit la liste du serveur, dans son ordre. Leve si la forme est fausse.
+  static List<EnseignantDuCours> depuisJson(Object? brut) {
+    if (brut is! List) {
+      throw const FormatException('enseignants du cours : reponse invalide');
+    }
+    return <EnseignantDuCours>[
+      for (final Object? x in brut)
+        if (x is Map && x['id'] is String && x['nom'] is String)
+          EnseignantDuCours(
+            id: x['id'] as String,
+            nom: x['nom'] as String,
+            identifiant: '${x['identifiant'] ?? ''}',
+            etat: EtatEnseignantCours._lire(x['etat']),
+          ),
+    ];
+  }
+}
+
 /// Le public d'une demande ou d'un creneau.
 @immutable
 class PublicDemande {
@@ -651,6 +714,10 @@ abstract interface class PortDemandesCreneaux {
     required String cle,
   });
 
+  /// Les enseignants que le cours de cette demande peut recevoir, et ce que
+  /// chacun a a l'horaire demande ; les libres d'abord.
+  Future<List<EnseignantDuCours>> enseignantsCoursIndividuel(String demande);
+
   /// Creer le cours individuel d'une demande, au prix montre a la famille : le
   /// cours, l'eleve place, la demande fermee, en un seul geste.
   Future<ReponseGeste> creerCoursIndividuel(
@@ -673,6 +740,17 @@ demandesCreneauxProvider = FutureProvider.autoDispose
     .family<PageDemandesCreneaux, String>(
       (Ref ref, String etat) =>
           ref.watch(portDemandesCreneauxProvider).uneParUne(etat: etat),
+    );
+
+/// Les enseignants proposes pour le cours d'une demande.
+final FutureProviderFamily<List<EnseignantDuCours>, String>
+enseignantsCoursIndividuelProvider = FutureProvider.autoDispose
+    .family<List<EnseignantDuCours>, String>(
+      (Ref ref, String demande) => ref
+          .watch(portDemandesCreneauxProvider)
+          .enseignantsCoursIndividuel(demande),
+      // L'echec se dit tout de suite, avec « Reessayer ».
+      retry: (int _, Object _) => null,
     );
 
 /// Combien de cours individuels attendent, ou `null` si la lecture echoue : la
