@@ -1,13 +1,13 @@
 # Le site public : où en est chaque lot
 
-Relevé du 24/12/2026, 14 h 20 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
+Relevé du 24/12/2026, 14 h 50 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
 
 ## D'abord, ce qui est encore faux ou pas prouvé
 
-- **L'application garde ses anciennes phrases** sous le même numéro de version 2026-12-v1 (session de l'enseignant, #1108) : voir la fiche `11`.
 - **La nouvelle image des lettres aux organisations attend l'accord du directeur** (fiche `13`) : aucune lettre ne la montre encore.
 - **La base ne donne pas encore la règle des visites d'un parent** : le site la lira dès qu'elle y sera, et garde en attendant la décision du 31/10 (fiche `13`).
-- **Personne d'arabophone n'a relu l'ensemble**, et rien n'a été vu sur un vrai téléphone.
+- **Aucune personne dont c'est la langue n'a relu** l'arabe, l'anglais, l'espagnol ni le portugais, et rien n'a été vu sur un vrai téléphone. Pour le directeur : la fiche `14`, vingt
+  pages à ouvrir.
 
 ## Les lots
 
@@ -17,10 +17,10 @@ Relevé du 24/12/2026, 14 h 20 UTC. Il se met à jour à chaque fusion et à cha
 | La suite, et les cinq livres | #1092 | Contact nomme la demande d'un cours individuel ; Cours nomme les cinq livres | **En ligne** depuis le 24/12 (fiche `07`) |
 | Deux phrases fausses | #1099 | L'accueil et Google n'annoncent plus « le paiement d'avance » | **En ligne** depuis le 24/12 |
 | Séance reportée | #1104 | Une séance annulée par l'académie est « reportée à une autre date » ; les Conditions nomment le cours individuel | **En ligne** depuis le 24/12 (fiche `08`) |
-| 1 à 5 : lire, convaincre, langues, être trouvé (les images : ligne suivante) | #1110, `claude/site-lots-1-a-5`, qui remplace #1062, #1069, #1073, #1077 et #1081 | Des textes lisibles, des réponses avant de s'inscrire, un arabe et un anglais écrits dans leur langue, des pages deux fois plus légères | **Fusionné** le 24/12 à 14 h 06 UTC (fiche `09`) |
-| Plus aucun personnage sur le site | Dans #1110 aussi | Elle voit la vraie application partout où une image aide à comprendre, et rien ailleurs | **Fusionné** le 24/12, sur ordre du directeur et du pilote (fiche `12`) |
-| Pages juridiques, et huit retouches | Dans #1110 aussi ; remplace #1068 et #1078 pour le site | Des Conditions vraies et claires, version 2026-12-v1 du 24/12, écrites dans chaque langue d'après le contrat des familles | **Fusionné** le 24/12 (fiche `11`) |
-| Les visites lues dans les réglages, l'image des lettres | `claude/site-visites-et-lettres` | Le site dira toujours la vraie règle des visites, même si la direction la change ; les lettres aux organisations montrent la vraie classe | **En brouillon** : à relire, et l'image à montrer au directeur (fiche `13`) |
+| 1 à 5 : lire, convaincre, langues, être trouvé (les images : ligne suivante) | #1110, `claude/site-lots-1-a-5`, qui remplace #1062, #1069, #1073, #1077 et #1081 | Des textes lisibles, des réponses avant de s'inscrire, un arabe et un anglais écrits dans leur langue, des pages deux fois plus légères | **En ligne** depuis le 24/12 à 14 h 16 UTC, vérifié fichier par fichier (fiches `09` et `13`) |
+| Plus aucun personnage sur le site | Dans #1110 aussi | Elle voit la vraie application partout où une image aide à comprendre, et rien ailleurs | **En ligne** depuis le 24/12, sur ordre du directeur et du pilote (fiche `12`) |
+| Pages juridiques, et huit retouches | Dans #1110 aussi ; remplace #1068 et #1078 pour le site | Des Conditions vraies et claires, version 2026-12-v1 du 24/12, écrites dans chaque langue d'après le contrat des familles | **En ligne** depuis le 24/12 (fiche `11`) |
+| Les visites lues dans les réglages, l'image des lettres, les autres langues relues | #1111, `claude/site-visites-et-lettres` | Le site dira toujours la vraie règle des visites, même si la direction la change ; l'anglais, l'espagnol et le portugais se lisent comme écrits sur place ; les lettres aux organisations montrent la vraie classe | **En brouillon** : le pilote la passe prête ; l'image attend l'accord du directeur (fiche `13`) |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
 | 7. Présence extérieure | Fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun. Rien n'est envoyé, le pilote décide |
 
@@ -60,5 +60,5 @@ Les 14 jours partent du premier paiement (article 7) ; aucune taxe n'est ajouté
 - L'image des lettres aux organisations : `python3 site-public/image_lettre.py`. Un nombre que la direction règle s'écrit par un jeton (`{ouverture}`, `{enfants}`, `{adultes}`,
   `{visites}`), jamais à la main.
 - Le site en ligne se compare à une construction faite comme en production, fichier par fichier : les pages doivent être identiques, octet pour octet. Une requête à la fois :
-  l'hébergeur refuse les rafales (403).
+  l'hébergeur refuse les rafales (403). Et pas de navigateur automatique en boucle sur le vrai site : il finit par être refusé pour de bon. On ouvre la construction, qui est identique.
 - **Aucun personnage ni objet dessiné sur le site** (décision M-37). Une image = un vrai écran de l'application (`cadres.py`, `captures-application/LIRE.md`).

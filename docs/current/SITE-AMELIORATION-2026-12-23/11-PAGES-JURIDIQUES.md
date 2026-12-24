@@ -5,9 +5,10 @@ seul contrôle complet ». Cette fiche remplace #1068 et #1078 **pour le site** 
 
 ## D'abord, ce qui est faux, bloqué ou pas prouvé
 
-1. **L'application dit encore autre chose que le site**, sous le même numéro de version. Dans #1108, relu le 24/12 à midi : « rien n'est facturé » avant l'ouverture,
-   « hors taxes », « à compter du paiement », et l'arrêt qui exige « la raison ». Les phrases du site sont dans `relecture/`, prêtes à reprendre.
-2. **L'application promet un son qui n'existe pas** : « la lecture enregistrée du programme » (premiers pas, français, anglais, arabe). Le site ne le dit plus.
+1. **L'application dit les mêmes faits que le site depuis #1108**, fusionnée le 24/12 à 14 h 35 UTC : le premier mois rendu, aucune taxe ajoutée, les 14 jours à partir du premier
+   paiement, aucune raison à donner pour arrêter. Un écart de mots reste, sans conséquence : l'application dit « Une place manquée n'est pas remboursée », le site « Une séance
+   manquée ».
+2. **La promesse d'un son qui n'existe pas** (« la lecture enregistrée du programme ») a quitté l'application avec #1108. Le site ne la faisait plus.
 3. **Les visites des parents (deux de deux minutes) sont écrites à la main** sur le site. C'est le réglage lu en production le 24/12, mais aucune fonction ouverte au
    public ne le donne : si la direction le change, le site ne suivra pas. **Réglé du côté du site par la fiche `13`** ; il reste la clé à ajouter à la base.
 4. **Personne de langue maternelle n'a relu, aucun juriste non plus.** Rien n'est prouvé en ligne avant la fusion.
