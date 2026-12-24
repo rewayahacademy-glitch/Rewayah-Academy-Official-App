@@ -24,6 +24,7 @@ import '../../core/enseignant/modeles_enseignant.dart'
     show GroupeEnseignant, SeanceEnseignant;
 import '../../core/enseignant/service_enseignant.dart'
     show groupesEnseignantProvider, seancesEnseignantProvider;
+import '../../core/fraicheur/avis_ephemere.dart' show avisEphemereProvider;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -2979,6 +2980,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       onRanger: enseignant && presentee != null
           ? () => unawaited(_fermerDocument(presentee, classe))
           : null,
+      // Aller a une sourate, un verset ou un signet du Coran ouvert : la page
+      // choisie suit la regle de « Page suivante » (pour la classe si elle voit
+      // la meme page, sinon pour l'enseignant seul).
+      onAllerA: enseignant && presentee != null && presentee.estCoran
+          ? () => unawaited(_allerDansLeCoran(presentee, classe, supportOuvert))
+          : null,
       onContexte: (ContexteOuvert c) => setState(() {
         _contexte = c;
         if (c != ContexteOuvert.aucun && _panneau == PanneauOuvert.commandes) {
@@ -3055,7 +3062,10 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       pleinCadre: true,
       supports: enseignant && vue.peutPresenter
           ? <SupportBibliotheque>[
-              _coranDeLaBibliotheque(pageCoranClasse),
+              _coranDeLaBibliotheque(
+                pageCoranClasse,
+                onAllerA: actions.onAllerA,
+              ),
               // PARTAGE-GENERIQUE : les autres supports que la salle sait
               // partager (aucun en production le 11/11/2026).
               for (final SupportDeSalle s in supportsConnus)
@@ -3514,13 +3524,17 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// la page que la classe voit, sinon a la page ou elle s'est arretee, sinon
   /// au choix de la sourate et du verset. [pageClasse] : la page du Coran que
   /// la classe voit, ou `null`.
-  SupportBibliotheque _coranDeLaBibliotheque(int? pageClasse) {
+  SupportBibliotheque _coranDeLaBibliotheque(
+    int? pageClasse, {
+    VoidCallback? onAllerA,
+  }) {
     final int? retenue = _pageRetenue(ecoute: true);
     final int? arret = pageClasse ?? retenue;
     return SupportBibliotheque(
       id: 'coran',
       // Partage veut dire que la classe voit une page du Coran.
       partage: pageClasse != null,
+      onAllerA: onAllerA,
       titre: t.salle.supports.coran,
       detail: retenue == null
           ? t.salle.etagere.jamaisOuvert
@@ -3584,16 +3598,44 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       context,
     );
     if (choix == null || !mounted) return;
-    final int? page = await ref.read(
-      pageDuVersetProvider((sourate: choix.sourate, verset: choix.verset))
-          .future,
-    );
+    final int? page = await _pageDuChoix(choix);
     if (page == null || !mounted) return;
     if (partager) {
       _ouvrirEtPartager(_contenuCoran(page));
       return;
     }
     _ouvrirPourSoi(_contenuCoran(page));
+  }
+
+  /// La page de l'endroit choisi ; illisible, un avis le dit et rien ne bouge.
+  Future<int?> _pageDuChoix(({int sourate, int verset}) choix) async {
+    int? page;
+    try {
+      page = await ref.read(pageDuVersetProvider(choix).future);
+    } on Object {
+      page = null;
+    }
+    if (page == null && mounted) {
+      ref
+          .read(avisEphemereProvider.notifier)
+          .echec(t.tc.coran.navigation.endroitIllisible);
+    }
+    return page;
+  }
+
+  Future<void> _allerDansLeCoran(
+    ContenuPresente lue,
+    ContenuPresente? classe,
+    SupportDeSalle? support,
+  ) async {
+    final ({int sourate, int verset})? choix = await choisirVersetCoran(
+      context,
+      pageEnCours: lue.page,
+    );
+    if (choix == null || !mounted) return;
+    final int? page = await _pageDuChoix(choix);
+    if (page == null || page == lue.page || !mounted) return;
+    await _tournerLue(lue, classe, support, page);
   }
 
   /// L'etat du partage du document [lue] que l'enseignant regarde, face a ce

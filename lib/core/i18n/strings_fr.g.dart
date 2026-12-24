@@ -25169,6 +25169,7 @@ class Traductions$tc$bibliotheque$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$tc$bibliotheque$couvertures$fr couvertures = Traductions$tc$bibliotheque$couvertures$fr.internal(_root);
 
 	/// fr: 'Bibliothèque'
 	String get titre => 'Bibliothèque';
@@ -52701,6 +52702,33 @@ class Traductions$tc$groupe$emplacement$fr {
 	String get nonBrancheDetail => 'Ce contenu sera rattaché à cet espace prochainement.';
 }
 
+// Path: tc.bibliotheque.couvertures
+class Traductions$tc$bibliotheque$couvertures$fr {
+	Traductions$tc$bibliotheque$couvertures$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le Coran'
+	String get moushaf => 'Le Coran';
+
+	/// fr: 'Juz 'Amma en grands mots'
+	String get amma => 'Juz \'Amma en grands mots';
+
+	/// fr: 'Apprendre à lire'
+	String get apprendre => 'Apprendre à lire';
+
+	/// fr: 'Les ablutions'
+	String get ablutions => 'Les ablutions';
+
+	/// fr: 'La prière'
+	String get priere => 'La prière';
+
+	/// fr: 'Les invocations quotidiennes'
+	String get invocations => 'Les invocations quotidiennes';
+}
+
 // Path: tc.bibliotheque.filtre
 class Traductions$tc$bibliotheque$filtre$fr {
 	Traductions$tc$bibliotheque$filtre$fr.internal(this._root);
@@ -52880,9 +52908,6 @@ class Traductions$tc$bibliotheque$detail$fr {
 	/// fr: 'École juridique suivie'
 	String get ecole => 'École juridique suivie';
 
-	/// fr: 'Ce que ce document permet'
-	String get capacites => 'Ce que ce document permet';
-
 	/// fr: 'Niveaux'
 	String get niveaux => 'Niveaux';
 
@@ -52912,6 +52937,12 @@ class Traductions$tc$bibliotheque$action$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'À propos de « {titre} »'
+	String details({required Object titre}) => 'À propos de « ${titre} »';
+
+	/// fr: 'À propos'
+	String get detailsCourt => 'À propos';
 
 	/// fr: 'Rendre disponible hors ligne'
 	String get telecharger => 'Rendre disponible hors ligne';
@@ -53338,20 +53369,38 @@ class Traductions$tc$coran$navigation$fr {
 	/// fr: 'Aller à une page'
 	String get ouvrir => 'Aller à une page';
 
-	/// fr: 'Page, sourate, juz ou référence'
-	String get champ => 'Page, sourate, juz ou référence';
+	/// fr: 'Mot, verset, sourate ou page'
+	String get champ => 'Mot, verset, sourate ou page';
 
-	/// fr: 'Par exemple 18, Al-Kahf, juz 15, 2:255'
-	String get indice => 'Par exemple 18, Al-Kahf, juz 15, 2:255';
+	/// fr: 'Aucun résultat'
+	String get aucunResultat => 'Aucun résultat';
 
-	/// fr: 'La recherche porte sur les numéros de page, les juz, les références et les noms de sourate.'
-	String get limite => 'La recherche porte sur les numéros de page, les juz, les références et les noms de sourate.';
+	/// fr: 'Essayez un autre mot du verset, un nom de sourate, ou une référence comme 2:255.'
+	String get aucunResultatDetail => 'Essayez un autre mot du verset, un nom de sourate, ou une référence comme 2:255.';
 
-	/// fr: 'Aucune référence trouvée'
-	String get aucunResultat => 'Aucune référence trouvée';
+	/// fr: 'La recherche n'a pas abouti'
+	String get echec => 'La recherche n\'a pas abouti';
 
-	/// fr: 'Essayez un numéro de page, un nom de sourate, ou une référence comme 2:255.'
-	String get aucunResultatDetail => 'Essayez un numéro de page, un nom de sourate, ou une référence comme 2:255.';
+	/// fr: 'Le texte du Coran n'a pas pu être lu sur cet appareil. Réessayez dans un instant.'
+	String get echecDetail => 'Le texte du Coran n\'a pas pu être lu sur cet appareil. Réessayez dans un instant.';
+
+	/// fr: 'Le Coran compte 114 sourates.'
+	String get sourateHorsBornes => 'Le Coran compte 114 sourates.';
+
+	/// fr: 'Aucun verset ne contient ce mot. Les plus proches :'
+	String get prochesMot => 'Aucun verset ne contient ce mot. Les plus proches :';
+
+	/// fr: 'Aucun verset ne contient ces mots. Les plus proches :'
+	String get prochesMots => 'Aucun verset ne contient ces mots. Les plus proches :';
+
+	/// fr: 'Cet endroit du Coran n'a pas pu s'ouvrir. Réessayez dans un instant.'
+	String get endroitIllisible => 'Cet endroit du Coran n\'a pas pu s\'ouvrir. Réessayez dans un instant.';
+
+	/// fr: '{n} versets trouvés'
+	String versetsTrouves({required Object n}) => '${n} versets trouvés';
+
+	/// fr: 'Voir la suite'
+	String get voirSuite => 'Voir la suite';
 
 	/// fr: 'Page {page}'
 	String pageNumero({required Object page}) => 'Page ${page}';
@@ -53369,6 +53418,9 @@ class Traductions$tc$coran$sommaire$fr {
 
 	/// fr: 'Sourates'
 	String get titre => 'Sourates';
+
+	/// fr: 'Vous êtes ici, page {page}'
+	String ici({required Object page}) => 'Vous êtes ici, page ${page}';
 
 	/// fr: '{versets} versets · page {page}'
 	String detail({required Object versets, required Object page}) => '${versets} versets · page ${page}';
@@ -53397,32 +53449,29 @@ class Traductions$tc$coran$marquePages$fr {
 
 	// Translations
 
-	/// fr: 'Poser un marque-page sur cette page'
-	String get poser => 'Poser un marque-page sur cette page';
+	/// fr: 'Poser un signet sur cette page'
+	String get poser => 'Poser un signet sur cette page';
 
-	/// fr: 'Retirer le marque-page de cette page'
-	String get retirer => 'Retirer le marque-page de cette page';
+	/// fr: 'Retirer le signet de cette page'
+	String get retirer => 'Retirer le signet de cette page';
 
-	/// fr: 'Marque-page posé'
-	String get pose => 'Marque-page posé';
+	/// fr: 'Aucun signet'
+	String get vide => 'Aucun signet';
 
-	/// fr: 'Marque-page retiré'
-	String get retire => 'Marque-page retiré';
+	/// fr: 'Touchez le signet en haut de l'écran, ou un verset, pour en poser un.'
+	String get videDetail => 'Touchez le signet en haut de l\'écran, ou un verset, pour en poser un.';
 
-	/// fr: 'Aucun marque-page'
-	String get vide => 'Aucun marque-page';
+	/// fr: 'Gardés dans le compte : ils se retrouvent sur tous les appareils.'
+	String get dansLeCompte => 'Gardés dans le compte : ils se retrouvent sur tous les appareils.';
 
-	/// fr: 'Touchez le marque-page en haut de l'écran, ou un verset, pour en poser un.'
-	String get videDetail => 'Touchez le marque-page en haut de l\'écran, ou un verset, pour en poser un.';
-
-	/// fr: 'Gardés sur cet appareil seulement.'
-	String get surAppareil => 'Gardés sur cet appareil seulement.';
+	/// fr: 'Gardés sur cet appareil. Ils ne sont pas encore dans le compte.'
+	String get surAppareil => 'Gardés sur cet appareil. Ils ne sont pas encore dans le compte.';
 
 	/// fr: 'Reprise, page {page}'
 	String reprise({required Object page}) => 'Reprise, page ${page}';
 
-	/// fr: 'Retirer le marque-page, {lieu}'
-	String retirerUn({required Object lieu}) => 'Retirer le marque-page, ${lieu}';
+	/// fr: 'Retirer le signet, {lieu}'
+	String retirerUn({required Object lieu}) => 'Retirer le signet, ${lieu}';
 }
 
 // Path: tc.coran.menuVerset
@@ -53436,11 +53485,11 @@ class Traductions$tc$coran$menuVerset$fr {
 	/// fr: '{sourate}, verset {verset}'
 	String titre({required Object sourate, required Object verset}) => '${sourate}, verset ${verset}';
 
-	/// fr: 'Poser un marque-page ici'
-	String get marquer => 'Poser un marque-page ici';
+	/// fr: 'Poser un signet ici'
+	String get marquer => 'Poser un signet ici';
 
-	/// fr: 'Retirer ce marque-page'
-	String get demarquer => 'Retirer ce marque-page';
+	/// fr: 'Retirer ce signet'
+	String get demarquer => 'Retirer ce signet';
 
 	/// fr: 'Lire ce verset en grand'
 	String get agrandir => 'Lire ce verset en grand';

@@ -64,6 +64,7 @@ lib/core/widgets/halo_compte.dart
 lib/core/widgets/halo_lumiere.dart
 lib/core/widgets/identite_profil.dart
 lib/core/widgets/ile_liquide.dart
+lib/core/widgets/image_livre.dart
 lib/core/widgets/indicateur_liquide.dart
 lib/core/widgets/languette_bord.dart
 lib/core/widgets/lien_fleche.dart

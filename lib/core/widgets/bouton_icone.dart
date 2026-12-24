@@ -93,6 +93,7 @@ class BoutonIcone extends StatelessWidget {
     this.selectionne,
     this.actif = true,
     this.enCours = false,
+    this.rempliSiSelectionne = false,
   });
 
   /// [FormeBoutonIcone.appel] : l'appareil repond (micro, camera) ; l'anneau
@@ -117,6 +118,10 @@ class BoutonIcone extends StatelessWidget {
   /// Annonce l'etat d'une bascule (micro, camera, tableau) au lecteur
   /// d'ecran.
   final bool? selectionne;
+
+  /// Hors [FormeBoutonIcone.appel] : [selectionne] se voit aussi, par l'icone
+  /// pleine et un fond doux (le marque-page de la page lue).
+  final bool rempliSiSelectionne;
 
   /// Le noeud du bouton, ou `null` : un hote y rend le focus (fermeture
   /// d'un panneau ouvert par ce bouton).
@@ -218,6 +223,7 @@ class BoutonIcone extends StatelessWidget {
   Widget build(BuildContext context) {
     if (forme == FormeBoutonIcone.appel) return _appel(context);
     final AppPalette palette = AppPalette.of(context);
+    final bool rempli = rempliSiSelectionne && (selectionne ?? false);
     final bool commande =
         forme == FormeBoutonIcone.disque || forme == FormeBoutonIcone.nue;
     final BorderRadius arrondi = forme == FormeBoutonIcone.carre
@@ -241,6 +247,9 @@ class BoutonIcone extends StatelessWidget {
     final Decoration decoration = switch (forme) {
       FormeBoutonIcone.cercle => BoxDecoration(
         shape: BoxShape.circle,
+        // Selectionne : l'icone pleine sur un fond d'accent doux, deux signes
+        // et non une couleur seule.
+        color: rempli ? palette.washAccent.background : null,
         border: Border.fromBorderSide(palette.contourCarte.asBorderSide()),
       ),
       FormeBoutonIcone.carre => AppElevation.avecFilet(
@@ -265,6 +274,7 @@ class BoutonIcone extends StatelessWidget {
         libelleSemantique: libelle,
         arrondiFocus: arrondi,
         focusNode: focusNode,
+        selectionne: rempliSiSelectionne ? selectionne : null,
         child: ExcludeSemantics(
           child: SizedBox.square(
             dimension: cible,
@@ -273,7 +283,15 @@ class BoutonIcone extends StatelessWidget {
               child: Center(
                 child: IconTheme(
                   data: encre.asIconTheme(size: tailleIcone),
-                  child: Icon(icone.repos),
+                  child: enCours
+                      ? SizedBox.square(
+                          dimension: tailleIcone,
+                          child: AttenteVivante(
+                            encre: encre.asIconTheme().color!,
+                            taille: tailleIcone,
+                          ),
+                        )
+                      : Icon(icone.resoudre(selectionne: rempli)),
                 ),
               ),
             ),

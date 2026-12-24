@@ -3,9 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../coran/service_coran.dart';
 import '../livres/chargeur_livres.dart' show EchecLivre;
 import 'port_corpus_coran.dart';
+import 'recherche_au_son.dart';
+import 'recherche_texte_coran.dart';
 
 /// Le nombre de juz du mushaf.
 const int nombreDeJuz = 30;
+
+/// Le nombre de sourates du Coran.
+const int nombreDeSourates = 114;
 
 /// L'adaptateur LECTURE SEULE au-dessus de `ServiceCoran`.
 ///
@@ -109,14 +114,15 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
 
   @override
   Future<List<ResultatRechercheCoran>> rechercher(String requete) async {
-    final String propre = requete.trim();
+    final String propre = _chiffresLatins(requete.trim());
     if (propre.isEmpty) {
       return const <ResultatRechercheCoran>[];
     }
 
     final List<ResultatRechercheCoran> resultats = <ResultatRechercheCoran>[];
 
-    final ({int sourate, int ayah})? reference = lireReference(propre);
+    final ({int sourate, int ayah})? reference =
+        lireReference(propre) ?? await _referenceParNom(propre);
     if (reference != null) {
       final int? page = await _service.pageDe(
         reference.sourate,
@@ -136,7 +142,10 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
       return resultats;
     }
 
-    final int? juz = lireNombreApresMot(propre, 'juz');
+    final int? juz =
+        lireNombreApresMot(propre, 'juz') ??
+        _nombreAvecMot(propre, _motJuz) ??
+        _juzParSonNom(propre);
     if (juz != null && juz >= 1 && juz <= nombreDeJuz) {
       final int? page = await pageDeDebutDeJuz(juz);
       if (page != null) {
@@ -152,7 +161,8 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
       return resultats;
     }
 
-    final int? pageDemandee = lireNombreApresMot(propre, 'page');
+    final int? pageDemandee =
+        lireNombreApresMot(propre, 'page') ?? _nombreAvecMot(propre, _motPage);
     if (pageDemandee != null) {
       if (pageDemandee >= 1 && pageDemandee <= pagesMushafMedine) {
         resultats.add(
@@ -166,7 +176,9 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
       return resultats;
     }
 
-    final int? nombre = int.tryParse(propre);
+    // « sourate 18 » ne laisse aucun doute : la sourate, et pas la page 18.
+    final RegExpMatch? titre = _titrePuisNombre.firstMatch(propre);
+    final int? nombre = int.tryParse(titre?.group(1) ?? propre);
     if (nombre != null) {
       // Un nombre nu est ambigu : « 18 » peut vouloir dire la sourate 18 ou la
       // page 18. On propose les deux plutot que de choisir a la place du
@@ -186,7 +198,7 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
           );
         }
       }
-      if (nombre >= 1 && nombre <= pagesMushafMedine) {
+      if (titre == null && nombre >= 1 && nombre <= pagesMushafMedine) {
         resultats.add(
           ResultatRechercheCoran(
             type: TypeResultatRecherche.page,
@@ -198,18 +210,9 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
       return resultats;
     }
 
-    // Reste le nom d'une sourate. Au dela, il faudrait interroger l'index
-    // texte. Il existe en base, mais rien ici ne l'interroge : aucune RPC,
-    // aucun appel Dart. L'ecran le dit, il ne rend pas une liste vide muette.
-    final String cle = normaliser(propre);
-    if (cle.isEmpty) {
-      return const <ResultatRechercheCoran>[];
-    }
-    final List<SourateVM> toutes = await sourates();
-    for (final SourateVM s in toutes) {
-      if (!normaliser(s.nomTranslittere).contains(cle)) {
-        continue;
-      }
+    // Le nom d'une sourate, puis le texte : en lettres arabes, les deux.
+    final List<SourateVM> nommees = await _souratesNommees(propre);
+    for (final SourateVM s in nommees.take(_maxResultats)) {
       final int? page = await pageDeDebutDeSourate(s.numero);
       if (page == null) {
         continue;
@@ -222,12 +225,193 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
           sourate: s.numero,
         ),
       );
-      if (resultats.length >= _maxResultats) {
-        break;
+    }
+    if (!_titreSourate.hasMatch(propre)) {
+      final bool arabe = _lettreArabe.hasMatch(propre);
+      if (_ayatAlKursi.contains(CleArabe.proche(propre)) ||
+          _ayatAlKursiLatin.hasMatch(propre)) {
+        final int? page = await _service.pageDe(2, 255);
+        if (page != null) {
+          resultats.add(
+            ResultatRechercheCoran(
+              type: TypeResultatRecherche.reference,
+              page: page,
+              libelle: '2:255',
+              sourate: 2,
+              ayah: 255,
+            ),
+          );
+        }
+        return resultats;
+      }
+      final RechercheTexteCoran index = await _indexTexte();
+      final VersetsTrouves trouves = await (arabe
+          ? index.chercher(propre)
+          : index.chercherAuSon(propre));
+      final bool approchant = trouves.exacts.isEmpty;
+      for (final VersetCorpus v
+          in approchant ? trouves.proches : trouves.exacts) {
+        resultats.add(
+          ResultatRechercheCoran(
+            type: TypeResultatRecherche.texte,
+            page: v.pageNumero,
+            libelle: v.reference,
+            sourate: v.sourate,
+            ayah: v.numero,
+            texte: v.texte,
+            approchant: approchant,
+          ),
+        );
       }
     }
     return resultats;
   }
+
+  /// L'index du texte, construit a la premiere recherche dans le texte. Un
+  /// echec n'est pas garde : la recherche suivante relit.
+  Future<RechercheTexteCoran>? _index;
+
+  Future<RechercheTexteCoran> _indexTexte() => _index ??=
+      RechercheTexteCoran.depuis(
+        (int premiere, int derniere) => Future.wait(<Future<PageCorpus?>>[
+          for (int p = premiere; p <= derniere; p++) page(p),
+        ]),
+        nombrePages: pagesMushafMedine,
+      ).onError<Object>((Object erreur, StackTrace trace) {
+        _index = null;
+        Error.throwWithStackTrace(erreur, trace);
+      });
+
+  /// Les sourates que [requete] nomme, en arabe ou en lettres latines ; celle
+  /// dont le nom est exactement celui-la d'abord.
+  Future<List<SourateVM>> _souratesNommees(String requete) async {
+    final List<SourateVM> toutes = await sourates();
+    if (_lettreArabe.hasMatch(requete)) {
+      final String cle = CleArabe.proche(
+        requete.replaceFirst(_titreSourate, ''),
+      );
+      final List<SourateVM> proches = _parNom(
+        toutes,
+        cle,
+        (SourateVM s) => CleArabe.proche(s.nomArabe),
+        3,
+      );
+      return proches.isNotEmpty
+          ? proches
+          : _parNom(
+              toutes,
+              CleArabe.large(cle),
+              (SourateVM s) => CleArabe.large(CleArabe.proche(s.nomArabe)),
+              3,
+            );
+    }
+    return (_noms ??= NomsDesSourates(toutes)).chercher(requete);
+  }
+
+  NomsDesSourates? _noms;
+
+  /// Le nom entier d'abord, puis ceux qui contiennent [cle] ; un bout de moins
+  /// de [lettres] lettres designerait trop de sourates.
+  static List<SourateVM> _parNom(
+    List<SourateVM> toutes,
+    String cle,
+    String Function(SourateVM) nom,
+    int lettres,
+  ) => cle.isEmpty
+      ? const <SourateVM>[]
+      : <SourateVM>[
+          for (final SourateVM s in toutes)
+            if (nom(s) == cle) s,
+          if (cle.length >= lettres)
+            for (final SourateVM s in toutes)
+              if (nom(s) != cle && nom(s).contains(cle)) s,
+        ];
+
+  /// « Al-Baqara 255 » : un seul nom de sourate, puis un verset.
+  Future<({int sourate, int ayah})?> _referenceParNom(String requete) async {
+    final RegExpMatch? m = _nomPuisNombre.firstMatch(requete);
+    if (m == null || _nombreAvecMot(requete, _motJuz) != null) return null;
+    final String nom = m.group(1)!.trim();
+    if (_motsDeNavigation.contains(normaliser(nom)) ||
+        _motPage.hasMatch(nom) ||
+        _seulTitre.hasMatch(nom)) {
+      return null;
+    }
+    final List<SourateVM> nommees = await _souratesNommees(nom);
+    if (nommees.isEmpty) return null;
+    return (sourate: nommees.first.numero, ayah: int.parse(m.group(2)!));
+  }
+
+  /// « juz amma », « juz tabarak » : les deux juz qu'on appelle par leur nom.
+  static int? _juzParSonNom(String requete) {
+    final RegExpMatch? m = _juzNomme.firstMatch(requete);
+    if (m == null) return null;
+    final String nom = m.group(1)!;
+    if (RegExp(r'^(3amma|amma|عم)$', caseSensitive: false).hasMatch(nom)) {
+      return 30;
+    }
+    return RegExp(r'^(tabarak|تبارك)$', caseSensitive: false).hasMatch(nom)
+        ? 29
+        : null;
+  }
+
+  static final RegExp _juzNomme = RegExp(
+    r"^(?:d?jo?uz|جز[ءؤئ])\W*\s+['’‘`]?(\S+)$",
+    caseSensitive: false,
+  );
+
+  /// Vrai pour « sourate 200 » : un numero de sourate qui n'existe pas.
+  static bool sourateHorsBornes(String requete) {
+    final RegExpMatch? m = _titrePuisNombre.firstMatch(
+      _chiffresLatins(requete.trim()),
+    );
+    final int? numero = int.tryParse(m?.group(1) ?? '');
+    return numero != null && (numero < 1 || numero > nombreDeSourates);
+  }
+
+  static int? _nombreAvecMot(String requete, RegExp mot) {
+    if (!mot.hasMatch(requete)) return null;
+    final RegExpMatch? m = _premierNombre.firstMatch(requete);
+    return m == null ? null : int.tryParse(m.group(1)!);
+  }
+
+  /// Les chiffres arabes deviennent « 2:255 » comme les autres.
+  static String _chiffresLatins(String valeur) => valeur.replaceAllMapped(
+    RegExp('[\u0660-\u0669]'),
+    (Match m) => '${m[0]!.codeUnitAt(0) - 0x0660}',
+  );
+
+  static final RegExp _lettreArabe = RegExp('[\u0621-\u064A\u0671]');
+  static final RegExp _titreSourate = RegExp(
+    r'^\s*(سور[ةه]|sourate|surate|surah|surat|sourat|sura)\s+',
+    caseSensitive: false,
+  );
+  static final RegExp _seulTitre = RegExp(
+    r'^(سور[ةه]|sourate|surate|surah|sourat|sura)$',
+    caseSensitive: false,
+  );
+  static final RegExp _titrePuisNombre = RegExp(
+    r'^(?:سور[ةه]|sourate|surate|surah|sourat|sura)\s*(\d{1,3})$',
+    caseSensitive: false,
+  );
+  static final RegExp _motPage = RegExp('صفح[ةه]');
+  static final RegExp _motJuz = RegExp('جز[ءؤئ]');
+  static final RegExp _nomPuisNombre = RegExp(r'^(\D+?)\s*[:،,]?\s*(\d{1,3})$');
+  static const Set<String> _motsDeNavigation = <String>{
+    'page', 'p', 'juz', 'hizb', 'verset', 'verse', 'ayah', 'aya', //
+  };
+
+  static final RegExp _ayatAlKursiLatin = RegExp(
+    r'^(ayat?|ayatu|ayatoul|verset)\W*(al|ul|el|du|oul)?\W*k(ou|u)rs[iy]y?$',
+    caseSensitive: false,
+  );
+
+  /// « آية الكرسي » se cherche par son nom, qui n'est pas dans le texte.
+  static const Set<String> _ayatAlKursi = <String>{
+    'ءايه الكرسي',
+    'ايه الكرسي',
+    'الكرسي',
+  };
 
   /// Au dela, la liste cesse d'aider et devient une seconde navigation.
   static const int _maxResultats = 12;

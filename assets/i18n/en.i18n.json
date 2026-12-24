@@ -13066,6 +13066,7 @@
       }
     },
     "bibliotheque": {
+      "couvertures": {"moushaf": "The Quran", "amma": "Juz 'Amma in large print", "apprendre": "Learning to read", "ablutions": "The ablutions", "priere": "The prayer", "invocations": "Daily invocations"},
       "titre": "Library",
       "rechercheIndication": "Title, level, surah or page",
       "rechercheLibelle": "Search for a document",
@@ -13120,7 +13121,6 @@
         "titre": "Document",
         "lecture": "Quran recitation style",
         "ecole": "Legal school followed",
-        "capacites": "What this document allows",
         "niveaux": "Levels",
         "sansVersion": "No version published: nothing to open for now.",
         "apercuIndisponible": "The preview of this format is not yet available in the app. You can save a copy.",
@@ -13130,6 +13130,8 @@
         "entreeLigne": "Open the library"
       },
       "action": {
+        "details": "About “{titre}”",
+        "detailsCourt": "About",
         "telecharger": "Make available offline",
         "liberer": "Free up the space",
         "enregistrerCopie": "Save a copy"
@@ -13271,11 +13273,17 @@
       "navigation": {
         "titre": "Go to",
         "ouvrir": "Go to a page",
-        "champ": "Page, surah, juz or reference",
-        "indice": "For example 18, Al-Kahf, juz 15, 2:255",
-        "limite": "The search covers page numbers, juz, references and surah names.",
-        "aucunResultat": "No reference found",
-        "aucunResultatDetail": "Try a page number, a surah name, or a reference like 2:255.",
+        "champ": "Word, verse, surah or page",
+        "aucunResultat": "No results",
+        "aucunResultatDetail": "Try another word from the verse, a surah name, or a reference such as 2:255.",
+        "echec": "We could not run the search",
+        "echecDetail": "The text of the Quran could not be read on this device. Try again in a moment.",
+        "sourateHorsBornes": "The Quran has 114 surahs.",
+        "prochesMot": "No verse contains this word. Closest matches:",
+        "prochesMots": "No verse contains these words. Closest matches:",
+        "endroitIllisible": "That place in the Quran couldn't be opened. Please try again in a moment.",
+        "versetsTrouves": "{n} verses found",
+        "voirSuite": "Show more",
         "pageNumero": "Page {page}",
         "onglets": {
           "choisir": "Browse",
@@ -13286,6 +13294,7 @@
       },
       "sommaire": {
         "titre": "Surahs",
+        "ici": "You are here, page {page}",
         "detail": "{versets} verses · page {page}",
         "allerA": "Go to surah {sourate}, page {page}",
         "indisponible": "The list of surahs could not be read",
@@ -13296,11 +13305,10 @@
       "marquePages": {
         "poser": "Bookmark this page",
         "retirer": "Remove the bookmark from this page",
-        "pose": "Bookmark added",
-        "retire": "Bookmark removed",
         "vide": "No bookmarks",
         "videDetail": "Tap the bookmark at the top of the screen, or a verse, to add one.",
-        "surAppareil": "Kept on this device only.",
+        "dansLeCompte": "Saved to the account, on every device.",
+        "surAppareil": "Saved on this device. Not in the account yet.",
         "reprise": "Resume, page {page}",
         "retirerUn": "Remove the bookmark, {lieu}"
       },

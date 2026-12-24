@@ -53,6 +53,7 @@ class ActionsSeance {
     this.onContexte,
     this.onPresenter,
     this.onRanger,
+    this.onAllerA,
     this.onEffacerNotes,
     this.onAutoriserEcrire,
     this.onPause,
@@ -84,6 +85,10 @@ class ActionsSeance {
   /// effacer ; le tableau libre revient. Aucune confirmation (action
   /// reversible). `null` : l'entree n'est pas rendue (Classe Live avant TB-BR).
   final VoidCallback? onRanger;
+
+  /// Aller ailleurs dans le Coran ouvert (sourate, verset, recherche, signet) ;
+  /// `null` quand le document ouvert n'est pas le Coran.
+  final VoidCallback? onAllerA;
 
   /// Efface les notes de la surface montree (la page du support, ou le tableau
   /// libre), APRES la confirmation de la salle. `null` : l'entree n'est pas
@@ -215,6 +220,7 @@ class ActionsSeance {
     onPause: onPause,
     onPresenter: onPresenter,
     onRanger: onRanger,
+    onAllerA: onAllerA,
     onEffacerNotes: onEffacerNotes,
     onAutoriserEcrire: onAutoriserEcrire,
     onTableau: onTableau,

@@ -79,6 +79,40 @@ void main() {
     );
   });
 
+  // MOUSHAF-2312 (directeur, 23/12/2026) : l'avatar repassait par les initiales
+  // a chaque page.
+  testWidgets('d une page a l autre, la photo est deja la ; elle s oublie a '
+      'la fin de sa validite', (WidgetTester tester) async {
+    final _FauxPort port = _FauxPort(<String, SourcePhoto>{
+      'hakim': const SourcePhoto(seau: 'avatars', cle: 'hakim/1.jpg'),
+    });
+    final ProviderContainer c = ProviderContainer(
+      overrides: <Override>[portPhotosProvider.overrideWithValue(port)],
+    );
+    ProviderSubscription<AsyncValue<String?>> page() =>
+        c.listen(photoPersonneProvider('hakim'), (_, _) {});
+
+    final ProviderSubscription<AsyncValue<String?>> premiere = page();
+    await tester.pump();
+    await tester.pump();
+    expect(premiere.read().value, isNotNull);
+    premiere.close();
+    // Entre deux pages, aucun ecran ne la montre.
+    await tester.pump(const Duration(seconds: 1));
+    final ProviderSubscription<AsyncValue<String?>> seconde = page();
+    expect(seconde.read().value, isNotNull);
+    expect(port.lectures, 1);
+    seconde.close();
+    // Au-dela de sa validite, elle n'est plus gardee.
+    await tester.pump(dureeVieUrl + const Duration(seconds: 1));
+    final ProviderSubscription<AsyncValue<String?>> tard = page();
+    await tester.pump();
+    await tester.pump();
+    expect(port.lectures, 2);
+    tard.close();
+    c.dispose();
+  });
+
   test(
     'sans photo, ou sans le droit de la voir : rien (les initiales)',
     () async {

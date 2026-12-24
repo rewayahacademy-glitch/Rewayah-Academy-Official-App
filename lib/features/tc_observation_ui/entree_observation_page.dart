@@ -442,6 +442,7 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
         },
         child: PageShell(
           defilante: false,
+          actionsCoquille: false,
           child: _panneau(
             valeur!,
             onQuitter: () => unawaited(_demanderSortie()),
@@ -460,6 +461,7 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
         },
         child: PageShell(
           defilante: false,
+          actionsCoquille: false,
           // Telephone : le resultat commence en haut, comme M5. Des la
           // tablette : centre dans la hauteur, jamais colle en haut d'un grand
           // ecran vide. Toujours defilant (texte agrandi, paysage).
@@ -509,6 +511,10 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
     required bool retourPossible,
     required Widget child,
   }) => PageShell(
+    // Au telephone, la page posait sa propre fleche de retour au-dessus de celle
+    // de l'en-tete : deux fleches l'une sous l'autre. Pendant la visite, elle
+    // aurait laisse partir sans passer par « Quitter ».
+    actionsCoquille: false,
     child: Align(
       alignment: AlignmentDirectional.topCenter,
       child: ConstrainedBox(

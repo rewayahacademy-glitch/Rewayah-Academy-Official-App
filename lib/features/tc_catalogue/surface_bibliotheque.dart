@@ -8,6 +8,7 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/tc_bibliotheque/content_position.dart';
 import '../../core/tc_bibliotheque/donnees_catalogue.dart';
 import '../../core/tc_bibliotheque/library_resource.dart';
+import '../../core/tc_bibliotheque/ouvrir_ressource.dart';
 import '../../core/tc_bibliotheque/port_catalogue.dart';
 import '../../core/tc_bibliotheque/recherche_catalogue.dart';
 import '../../core/tc_bibliotheque/vue_catalogue.dart';
@@ -82,7 +83,16 @@ class SurfaceBibliotheque extends ConsumerStatefulWidget {
     this.enTete,
     this.reprises = const <RepriseEnSeance>[],
     this.titreReprises,
+    this.onDetails,
+    this.enOuverture,
   });
+
+  /// Ouvre la page d'un document que la carte, elle, ouvre directement ;
+  /// `null` : aucune carte n'a ce second geste (la salle).
+  final void Function(LibraryResource ressource)? onDetails;
+
+  /// L'identifiant du document en train de s'ouvrir, ou `null`.
+  final String? enOuverture;
 
   /// Les supports ranges pendant la seance. Leur section vient en tete (titre
   /// [titreReprises]) ; chacune de leurs cartes, dans toutes les sections,
@@ -244,7 +254,8 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
     switch (vue.etat) {
       case EtatCatalogue.chargement:
         return const <Widget>[
-          SliverToBoxAdapter(child: Skeleton.liste(lignes: 4)),
+          // Tout de suite : un ecran vide, meme bref, se lit comme une panne.
+          SliverToBoxAdapter(child: Skeleton.liste(lignes: 4, differe: false)),
         ];
       case EtatCatalogue.indisponible:
         return <Widget>[
@@ -401,6 +412,15 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
       ressource: r,
       etatOffline: vue.etatOffline(r.id),
       pointDeReprise: reprise?.libelle,
+      enCours: widget.enOuverture == r.id,
+      onDetails:
+          widget.onDetails == null ||
+              !ouvrable ||
+              ref.watch(aSonLecteurProvider)(r.id) ||
+              !(r.resourceType == TypeRessource.quran ||
+                  lisibleParLien(r.resourceType))
+          ? null
+          : () => widget.onDetails!(r),
       onPress: ouvrable ? () => widget.onChoisir(r, position) : null,
       raisonIndisponible: ouvrable
           ? null

@@ -11828,6 +11828,7 @@ class _Traductions$tc$bibliotheque$en extends Traductions$tc$bibliotheque$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$tc$bibliotheque$couvertures$en couvertures = _Traductions$tc$bibliotheque$couvertures$en._(_root);
 	@override String get titre => 'Library';
 	@override String get rechercheIndication => 'Title, level, surah or page';
 	@override String get rechercheLibelle => 'Search for a document';
@@ -25622,6 +25623,21 @@ class _Traductions$tc$groupe$emplacement$en extends Traductions$tc$groupe$emplac
 	@override String get nonBrancheDetail => 'This content will be attached to this space soon.';
 }
 
+// Path: tc.bibliotheque.couvertures
+class _Traductions$tc$bibliotheque$couvertures$en extends Traductions$tc$bibliotheque$couvertures$fr {
+	_Traductions$tc$bibliotheque$couvertures$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get moushaf => 'The Quran';
+	@override String get amma => 'Juz \'Amma in large print';
+	@override String get apprendre => 'Learning to read';
+	@override String get ablutions => 'The ablutions';
+	@override String get priere => 'The prayer';
+	@override String get invocations => 'Daily invocations';
+}
+
 // Path: tc.bibliotheque.filtre
 class _Traductions$tc$bibliotheque$filtre$en extends Traductions$tc$bibliotheque$filtre$fr {
 	_Traductions$tc$bibliotheque$filtre$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -25734,7 +25750,6 @@ class _Traductions$tc$bibliotheque$detail$en extends Traductions$tc$bibliotheque
 	@override String get titre => 'Document';
 	@override String get lecture => 'Quran recitation style';
 	@override String get ecole => 'Legal school followed';
-	@override String get capacites => 'What this document allows';
 	@override String get niveaux => 'Levels';
 	@override String get sansVersion => 'No version published: nothing to open for now.';
 	@override String get apercuIndisponible => 'The preview of this format is not yet available in the app. You can save a copy.';
@@ -25751,6 +25766,8 @@ class _Traductions$tc$bibliotheque$action$en extends Traductions$tc$bibliotheque
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String details({required Object titre}) => 'About “${titre}”';
+	@override String get detailsCourt => 'About';
 	@override String get telecharger => 'Make available offline';
 	@override String get liberer => 'Free up the space';
 	@override String get enregistrerCopie => 'Save a copy';
@@ -25953,11 +25970,17 @@ class _Traductions$tc$coran$navigation$en extends Traductions$tc$coran$navigatio
 	// Translations
 	@override String get titre => 'Go to';
 	@override String get ouvrir => 'Go to a page';
-	@override String get champ => 'Page, surah, juz or reference';
-	@override String get indice => 'For example 18, Al-Kahf, juz 15, 2:255';
-	@override String get limite => 'The search covers page numbers, juz, references and surah names.';
-	@override String get aucunResultat => 'No reference found';
-	@override String get aucunResultatDetail => 'Try a page number, a surah name, or a reference like 2:255.';
+	@override String get champ => 'Word, verse, surah or page';
+	@override String get aucunResultat => 'No results';
+	@override String get aucunResultatDetail => 'Try another word from the verse, a surah name, or a reference such as 2:255.';
+	@override String get echec => 'We could not run the search';
+	@override String get echecDetail => 'The text of the Quran could not be read on this device. Try again in a moment.';
+	@override String get sourateHorsBornes => 'The Quran has 114 surahs.';
+	@override String get prochesMot => 'No verse contains this word. Closest matches:';
+	@override String get prochesMots => 'No verse contains these words. Closest matches:';
+	@override String get endroitIllisible => 'That place in the Quran couldn\'t be opened. Please try again in a moment.';
+	@override String versetsTrouves({required Object n}) => '${n} verses found';
+	@override String get voirSuite => 'Show more';
 	@override String pageNumero({required Object page}) => 'Page ${page}';
 	@override late final _Traductions$tc$coran$navigation$onglets$en onglets = _Traductions$tc$coran$navigation$onglets$en._(_root);
 }
@@ -25970,6 +25993,7 @@ class _Traductions$tc$coran$sommaire$en extends Traductions$tc$coran$sommaire$fr
 
 	// Translations
 	@override String get titre => 'Surahs';
+	@override String ici({required Object page}) => 'You are here, page ${page}';
 	@override String detail({required Object versets, required Object page}) => '${versets} verses · page ${page}';
 	@override String allerA({required Object sourate, required Object page}) => 'Go to surah ${sourate}, page ${page}';
 	@override String get indisponible => 'The list of surahs could not be read';
@@ -25987,11 +26011,10 @@ class _Traductions$tc$coran$marquePages$en extends Traductions$tc$coran$marquePa
 	// Translations
 	@override String get poser => 'Bookmark this page';
 	@override String get retirer => 'Remove the bookmark from this page';
-	@override String get pose => 'Bookmark added';
-	@override String get retire => 'Bookmark removed';
 	@override String get vide => 'No bookmarks';
 	@override String get videDetail => 'Tap the bookmark at the top of the screen, or a verse, to add one.';
-	@override String get surAppareil => 'Kept on this device only.';
+	@override String get dansLeCompte => 'Saved to the account, on every device.';
+	@override String get surAppareil => 'Saved on this device. Not in the account yet.';
 	@override String reprise({required Object page}) => 'Resume, page ${page}';
 	@override String retirerUn({required Object lieu}) => 'Remove the bookmark, ${lieu}';
 }

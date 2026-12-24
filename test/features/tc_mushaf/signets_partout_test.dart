@@ -1,0 +1,222 @@
+// Les signets suivent la personne d'un appareil a l'autre. Un compte en memoire
+// applique la regle du serveur (`signets_mushaf` : le geste le plus recent
+// gagne) ; chaque appareil a son propre stockage.
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/tc_coran/signets_mushaf.dart';
+import 'package:rewayah_academy/features/tc_mushaf/preferences_mushaf.dart';
+
+import '../../support/harnais.dart';
+
+class _Compte implements PortSignets {
+  final Map<String, GesteSignet> _gestes = <String, GesteSignet>{};
+  final List<int> envois = <int>[];
+  bool enPanne = false;
+
+  @override
+  Future<List<GesteSignet>?> echanger(List<GesteSignet> gestes) async {
+    if (enPanne) throw StateError('hors ligne');
+    envois.add(gestes.length);
+    for (final GesteSignet g in gestes) {
+      final GesteSignet? ici = _gestes[g.cle];
+      if (ici == null || g.le.isAfter(ici.le)) {
+        _gestes[g.cle] = g.marque(aEnvoyer: false);
+      }
+    }
+    return _gestes.values.toList();
+  }
+}
+
+class _Appareil implements StockagePreferences {
+  final Map<String, String> valeurs = <String, String>{};
+
+  @override
+  Future<String?> lire(String clef) async => valeurs[clef];
+
+  @override
+  Future<void> ecrire(String clef, String valeur) async =>
+      valeurs[clef] = valeur;
+}
+
+SessionState _session(String profil) => SessionState(
+  resolue: true,
+  role: AppRole.teacher,
+  profileId: profil,
+  accountStatus: AccountStatus.active,
+  lectureProfil: LectureProfil.presente,
+);
+
+/// Ouvre le Moushaf sur [appareil], pour [profil] ; le ferme a la fin.
+Future<T> _ouvrir<T>(
+  _Appareil appareil,
+  _Compte compte,
+  Future<T> Function(
+    ControleurPreferencesMushaf signets,
+    PreferencesMushaf Function() etat,
+  )
+  geste, {
+  String profil = 'p1',
+}) async {
+  final ProviderContainer c = ProviderContainer(
+    overrides: <Override>[
+      sourceSessionProvider.overrideWithValue(
+        FausseSourceSession(_session(profil)),
+      ),
+      stockageMushafProvider.overrideWithValue(appareil),
+      portSignetsProvider.overrideWithValue(compte),
+    ],
+  );
+  c.listen(sessionProvider, (_, _) {});
+  await pumpEventQueue();
+  c.listen(preferencesMushafProvider, (_, _) {});
+  await pumpEventQueue();
+  final T rendu = await geste(
+    c.read(preferencesMushafProvider.notifier),
+    () => c.read(preferencesMushafProvider),
+  );
+  await pumpEventQueue();
+  c.dispose();
+  return rendu;
+}
+
+Future<List<String>> _lus(
+  _Appareil appareil,
+  _Compte compte, {
+  String profil = 'p1',
+}) => _ouvrir(
+  appareil,
+  compte,
+  (_, PreferencesMushaf Function() etat) async => <String>[
+    for (final MarquePageMushaf m in etat().marquePages) m.cle,
+  ],
+  profil: profil,
+);
+
+void main() {
+  const MarquePageMushaf page50 = MarquePageMushaf(page: 50);
+  const MarquePageMushaf kursi = MarquePageMushaf(page: 42, verset: '2:255');
+  late _Compte compte;
+  late _Appareil telephone;
+  late _Appareil ordinateur;
+  setUp(() {
+    compte = _Compte();
+    telephone = _Appareil();
+    ordinateur = _Appareil();
+  });
+
+  test('pose sur le telephone, vu sur l ordinateur ; retire la, il ne revient '
+      'pas', () async {
+    await _ouvrir(telephone, compte, (ControleurPreferencesMushaf s, _) async {
+      s
+        ..basculer(page50)
+        ..basculer(kursi);
+    });
+    expect(
+      await _lus(ordinateur, compte),
+      unorderedEquals(<String>['50', '42|2:255']),
+    );
+    await _ouvrir(ordinateur, compte, (ControleurPreferencesMushaf s, _) async {
+      s.retirerPage(50);
+    });
+    expect(await _lus(telephone, compte), <String>['42|2:255']);
+    expect(await _lus(ordinateur, compte), <String>['42|2:255']);
+  });
+
+  test('ouvrir ne fait que lire', () async {
+    await _lus(telephone, compte);
+    await _lus(telephone, compte);
+    expect(compte.envois, <int>[0, 0]);
+  });
+
+  test('hors ligne : garde ici et dit vrai, envoye a la prochaine '
+      'ouverture', () async {
+    compte.enPanne = true;
+    await _ouvrir(telephone, compte, (
+      ControleurPreferencesMushaf s,
+      PreferencesMushaf Function() etat,
+    ) async {
+      s.basculer(page50);
+      await pumpEventQueue();
+      expect(etat().pageMarquee(50), isTrue);
+      expect(etat().dansLeCompte, isFalse);
+    });
+    expect(await _lus(telephone, compte), <String>['50']);
+    compte.enPanne = false;
+    await _ouvrir(
+      telephone,
+      compte,
+      (_, PreferencesMushaf Function() etat) async =>
+          expect(etat().dansLeCompte, isTrue),
+    );
+    expect(await _lus(ordinateur, compte), <String>['50']);
+  });
+
+  test('les signets d avant ce lot entrent dans le compte, dans leur '
+      'ordre', () async {
+    telephone.valeurs['mushaf.marquePages.p1'] = '293,42|2:255,7';
+    expect(await _lus(telephone, compte), <String>['293', '42|2:255', '7']);
+    expect(await _lus(ordinateur, compte), <String>['293', '42|2:255', '7']);
+  });
+
+  test(
+    'un vieux signet ne fait pas revenir ce qui a ete retire depuis',
+    () async {
+      await _ouvrir(ordinateur, compte, (
+        ControleurPreferencesMushaf s,
+        _,
+      ) async {
+        s
+          ..basculer(page50)
+          ..basculer(page50);
+      });
+      telephone.valeurs['mushaf.marquePages.p1'] = '50';
+      expect(await _lus(telephone, compte), isEmpty);
+    },
+  );
+
+  test('un geste fait pendant l echange n est pas perdu', () async {
+    await _ouvrir(telephone, compte, (ControleurPreferencesMushaf s, _) async {
+      s.basculer(page50);
+      await Future<void>.value();
+      s.basculer(page50);
+      await Future<void>.value();
+      s.basculer(kursi);
+    });
+    expect(await _lus(ordinateur, compte), <String>['42|2:255']);
+  });
+
+  test('un autre compte sur le meme appareil ne voit ni n envoie rien '
+      'd ici', () async {
+    compte.enPanne = true;
+    await _ouvrir(telephone, compte, (ControleurPreferencesMushaf s, _) async {
+      s.basculer(page50);
+    });
+    final _Compte autre = _Compte();
+    expect(await _lus(telephone, autre, profil: 'p2'), isEmpty);
+    expect(autre.envois, <int>[0]);
+  });
+
+  test('au dela de cinquante, le plus ancien sort partout', () async {
+    await _ouvrir(telephone, compte, (ControleurPreferencesMushaf s, _) async {
+      for (int p = 1; p <= 51; p++) {
+        s.basculer(MarquePageMushaf(page: p));
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+    });
+    final List<String> lus = await _lus(ordinateur, compte);
+    expect(lus, hasLength(marquePagesMaximum));
+    expect(lus, isNot(contains('1')));
+  });
+
+  test('un texte illisible garde ne casse rien', () async {
+    telephone.valeurs['mushaf.signets.p1'] = '{casse';
+    expect(await _lus(telephone, compte), isEmpty);
+    expect(GesteSignet.depuis(<String, Object?>{'page': 605}), isNull);
+  });
+}
