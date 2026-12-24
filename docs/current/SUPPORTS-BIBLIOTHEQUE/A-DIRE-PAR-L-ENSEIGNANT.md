@@ -30,7 +30,8 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 
 **Leçon 4 : les lettres qui se ressemblent.**
 - À l'œil, on compte les points et on dit où ils sont. À l'oreille, l'élève répète la ligne sans la regarder.
-- Une ligne n'est pas toujours un seul point de sortie. ق et ك sont voisins, pas ensemble (ligne 11).
+- Deux lettres voisines ici ne sortent pas du même endroit : أ et ه viennent du fond de la gorge, ع et ح du milieu (lignes 12 et 13).
+- Deux règles reçoivent leur nom : « Le point de sortie des lettres » et « Lettres épaisses et lettres fines ». Sept lettres sont épaisses : خ ص ض غ ط ق ظ. On n'interroge pas sur un nom de règle, on l'entend dans la lecture.
 
 **Leçon 6 et révision 1 : de petites phrases.**
 - Ce ne sont pas des versets : le fond blanc et l'autre écriture le disent. On peut demander ce que la phrase raconte.

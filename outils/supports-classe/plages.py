@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Quelles lignes de quel livre, a chaque seance : la colonne « Plage » du programme, qui disait « a fixer par le livre », pour les quatre etapes et les quatre tranches d'age.
+"""HORS DE LA CHAINE depuis le 24/12/2026 : il suit l'ancien plan d'« Apprendre a lire », et s'arrete donc sur le nouveau. A reprendre quand le programme sera reecrit
+(docs/current/SUPPORTS-BIBLIOTHEQUE/PLAN-APPRENDRE-A-LIRE-2026-12-24.md, « Les 312 seances ») : il sait deja lire PROGRAMME-SEANCE-PAR-SEANCE.md.
+
+Quelles lignes de quel livre, a chaque seance : la colonne « Plage » du programme, qui disait « a fixer par le livre », pour les quatre etapes et les quatre tranches d'age.
 
     python3 plages.py            ecrit livres/plages.json, et s'arrete si le programme et les livres ne se suivent plus
 
