@@ -1,4 +1,4 @@
-// « Sayyid Salim remplace l'enseignant pour cette séance. », dans la zone de la
+// « Sayyid Salim assure cette séance. », dans la zone de la
 // seance, chez le parent (24/12/2026) : la carte nomme au-dessus l'enseignant de
 // la classe, qui ne change pas ; la verite du jour s'ecrit sur la seance.
 

@@ -11635,7 +11635,7 @@
   },
   "classe": {
     "enseignantEnClasse": {
-      "seanceRemplacee": "{nomme} is teaching this session in place of the class teacher.",
+      "seanceRemplacee": "{nomme} is teaching this session.",
       "present": "Your teacher is in class.",
       "presentTutoie": "Your teacher is in class.",
       "remplacant": "A replacement teacher is in class.",

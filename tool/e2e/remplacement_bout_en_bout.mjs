@@ -168,7 +168,7 @@ async function A() {
   await lit(eleve, 'Avec Sayyid Salim', 'A : l\'eleve lit « avec Sayyid Salim » avant le cours');
   await p.capture(eleve, 'a8_accueil');
   const parent = await acteur('parent', PARENT, TEL);
-  await lit(parent, 'Sayyid Salim remplace', 'A : le parent lit qui remplace l\'enseignant');
+  await lit(parent, 'Sayyid Salim assure', 'A : le parent lit qui remplace l\'enseignant');
   await p.capture(parent, 'a9_accueil');
   await Promise.all([prof, salim, eleve, parent].map((a) => a.ctx.close()));
 }
@@ -207,7 +207,7 @@ async function B() {
   await lit(eleve, 'Avec Sayyid Salim', 'B : l\'eleve lit « Avec Sayyid Salim »');
   await p.capture(eleve, 'b5_nouvel_enseignant');
   const parent = await acteur('parent', PARENT, TEL);
-  await lit(parent, 'Sayyid Salim remplace', 'B : le parent lit qui remplace l\'enseignant');
+  await lit(parent, 'Sayyid Salim assure', 'B : le parent lit qui remplace l\'enseignant');
   await p.capture(parent, 'b6_accueil');
   await relire(direction);
   await p.capture(direction, 'b7_accueil');

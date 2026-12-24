@@ -11629,7 +11629,7 @@
   },
   "classe": {
     "enseignantEnClasse": {
-      "seanceRemplacee": "{nomme} remplace l'enseignant pour cette séance.",
+      "seanceRemplacee": "{nomme} assure cette séance.",
       "present": "Votre enseignant est en classe.",
       "presentTutoie": "Ton enseignant est en classe.",
       "remplacant": "Un remplaçant est en classe.",

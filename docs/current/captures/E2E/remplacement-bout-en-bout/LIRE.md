@@ -14,7 +14,7 @@ Rejouer : `tool/e2e/pile.sh demarrer`, `construire`, `servir`, puis `tool/e2e/re
 | Enseignant | « Signaler mon absence », puis « Déclarer mon absence » |
 | Collègue | Accueil : « Remplacement urgent », « Assurer ce remplacement », puis « C'est confirmé » |
 | Élève | « avec Sayyid Salim » |
-| Parent | « Sayyid Salim remplace l'enseignant pour cette séance. » |
+| Parent | « Sayyid Salim assure cette séance. » |
 
 ## B. L'enseignant ne vient pas, sans prévenir
 
@@ -37,4 +37,9 @@ juste de la séance est 43 minutes, 1,13 $. « Retard 16 min » vient du temps a
 - Aucun bouton ne s'appelle « J'accepte » : ce sont « Assurer ce remplacement » (absence annoncée) et « Je suis prêt »
   (absence non annoncée).
 - Absence non annoncée : l'accueil du collègue ne montre rien, seules la cloche et la page Remplacements le font.
-- L'enseignant absent lit encore « 1 cours donné aujourd'hui » pour la séance qu'un autre a donnée.
+
+## Corrigé après l'essai (les captures et le journal montrent l'état d'avant)
+
+- La phrase du parent était « Sayyid Salim remplace l'enseignant pour cette séance. » ; elle est devenue « Sayyid Salim
+  assure cette séance. », juste pour une enseignante aussi. L'élève adulte la lit maintenant.
+- L'enseignant absent lisait « 1 cours donné aujourd'hui » pour la séance qu'un autre a donnée.

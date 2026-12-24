@@ -503,6 +503,13 @@ class _Corps extends ConsumerWidget {
         prochain: dominant,
         maintenant: maintenant,
         salleOuverte: carte?.cta.etat == EtatCtaSeance.rejoindre,
+        absentes: <String>{
+          for (final SeanceEnseignant s in toutes)
+            if (_enseignantAbsent(
+              ref.watch(etatsAbsenceProvider)[s.id] ?? s.absence,
+            ))
+              s.id,
+        },
       ),
       aTerminer: aTerminer.isEmpty && points.isEmpty
           ? null
@@ -832,7 +839,7 @@ EmplacementEntree emplacementJournee(
 }) {
   // Une absence declaree (hors « Demande annulee », ou l'enseignant assure de
   // nouveau la seance) ne laisse que « Voir la Classe ».
-  final bool absent = absence != null && absence != EtatAbsence.demandeAnnulee;
+  final bool absent = _enseignantAbsent(absence);
   if (base.reessayer || base.etat == EtatEntree.preparation) {
     return base;
   }
@@ -1565,10 +1572,14 @@ class _MaJournee extends ConsumerWidget {
     required this.prochain,
     required this.maintenant,
     this.salleOuverte = false,
+    this.absentes = const <String>{},
   });
 
   /// Une salle est encore ouverte : la journee n'est pas « donnee ».
   final bool salleOuverte;
+
+  /// Les seances ou l'enseignant est absent : il ne les a pas donnees.
+  final Set<String> absentes;
 
   final List<EntreeJournee> journee;
   final SeanceEnseignant? prochain;
@@ -1587,6 +1598,9 @@ class _MaJournee extends ConsumerWidget {
         !salleOuverte &&
         cours.isNotEmpty &&
         cours.every((EntreeJournee entree) => !maintenant.isBefore(entree.fin));
+    final int donnes = cours
+        .where((EntreeJournee e) => !absentes.contains(e.seance?.id))
+        .length;
 
     return Column(
       key: const ValueKey<String>('journee-ma-journee'),
@@ -1646,14 +1660,12 @@ class _MaJournee extends ConsumerWidget {
                       ),
                     ),
                 ],
-              if (finie) ...<Widget>[
+              if (finie && donnes > 0) ...<Widget>[
                 Ecart.vMd,
                 Text(
-                  cours.length == 1
+                  donnes == 1
                       ? t.enseignant.journee.journeeTermineeUn
-                      : t.enseignant.journee.journeeTerminee(
-                          nombre: '${cours.length}',
-                        ),
+                      : t.enseignant.journee.journeeTerminee(nombre: '$donnes'),
                   style: palette.inkMuted.applyTo(
                     textes.bodySmall ?? const TextStyle(),
                   ),
@@ -2529,6 +2541,10 @@ Seance _versSeance(SeanceEnseignant seance) => Seance(
   enseignantIdentifiant: '',
   minutesInterruption: seance.minutesInterruption,
 );
+
+/// L'enseignant ne donne pas cette seance (« Demande annulee » : il la donne).
+bool _enseignantAbsent(EtatAbsence? absence) =>
+    absence != null && absence != EtatAbsence.demandeAnnulee;
 
 /// Le nom d'une Classe, « Classe » quand la base n'en donne pas.
 String _nomClasse(String? libelle) =>

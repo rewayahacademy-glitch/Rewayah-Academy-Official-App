@@ -859,7 +859,7 @@
   },
   "classe": {
     "enseignantEnClasse": {
-      "seanceRemplacee": "هذه الحصة مع ⁨{nomme}⁩ نيابةً عن المعلم.",
+      "seanceRemplacee": "هذه الحصة مع ⁨{nomme}⁩.",
       "present": "معلمك حاضر في الحصة.",
       "presentTutoie": "معلمك حاضر في الحصة.",
       "remplacant": "معلم بديل حاضر في الحصة.",

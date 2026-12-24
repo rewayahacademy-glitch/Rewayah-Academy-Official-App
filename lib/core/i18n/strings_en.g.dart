@@ -10516,7 +10516,7 @@ class _Traductions$classe$enseignantEnClasse$en extends Traductions$classe$ensei
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String seanceRemplacee({required Object nomme}) => '${nomme} is teaching this session in place of the class teacher.';
+	@override String seanceRemplacee({required Object nomme}) => '${nomme} is teaching this session.';
 	@override String get present => 'Your teacher is in class.';
 	@override String get presentTutoie => 'Your teacher is in class.';
 	@override String get remplacant => 'A replacement teacher is in class.';
