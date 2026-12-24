@@ -52,12 +52,15 @@ Aucun code de la salle n'a dû changer pour cela. Deux choses vues, laissées te
 
 Rien en double : même table de documents, mêmes droits, même moteur de pages que le Coran, même partage en salle. Le tableau « Ce qui bouge », avec la phrase qui demande chaque changement : `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
 
-## Deux migrations, dans cet ordre
+## Trois migrations, dans cet ordre
 
-**0 DELETE, 0 DROP, 0 TRUNCATE** dans les deux. Rejouables (chacune jouée deux fois, et la première encore après la seconde).
+**0 DELETE, 0 DROP, 0 TRUNCATE** dans les trois. Rejouables (chacune jouée deux fois).
 
 1. `20261226280000_livres_de_classe.sql`, md5 `7689393000efdebb7c88a95527d6a70b` : cinq documents de plus, **fermés**. À installer **après** la mise en ligne ; avant, la direction verrait cinq fiches sans page à ouvrir.
 2. `20261226280100_livres_de_classe_ouverts.sql`, md5 `05b94364f3b30024fd08d26ec235eaba` : elle les ouvre d'un coup aux inscrits. À installer une fois les livres regardés ; la direction peut aussi les ouvrir un par un, sans elle.
+3. `20261226280200_juz_amma_ouvert.sql`, md5 `5d68b764f2492b3060411d5b0ccd419d` : Juz 'Amma en grands mots se lit comme le Coran complet, même sans accès payé. **Décision du directeur, 24/12/2026 : « Oui, Juz 'Amma reste ouvert comme le Coran complet. »** À installer après la première ; elle ne dépend pas de la deuxième. Un livre fermé par la direction reste fermé à tous. Son en-tête dit encore « en attente de la décision » : le fichier est livré tel qu'il a été relu.
+
+Les deux premières ne changent rien de ce qui existe :
 
 | Objet | Avant | Après |
 | :--- | :--- | :--- |
@@ -67,7 +70,16 @@ Rien en double : même table de documents, mêmes droits, même moteur de pages 
 | Les droits des 378 tables et vues | `8f3bd62a8e5e269c20246b19f2d2188f` | la même |
 | Les livres | 0 | 5 fermés (`admin`), puis 5 ouverts (`inscrits`) |
 
-Mesuré sur une base neuve, avec toutes les autres migrations de `main` d'abord (`20261226320000` comprise), puis ces deux-là : c'est l'ordre de la production. En production (lecture seule, 24/12, 1 h 28 UTC) : la fonction est absente, aucun livre, un compte de direction actif (la première migration en a besoin), et les sept fonctions voisines de la Bibliothèque ont la même empreinte que sur la base d'essai.
+La troisième change **un seul passage** dans une fonction et dans une politique, celui de l'exception du Coran. Si l'un des deux a été réécrit entre-temps, elle s'arrête sans rien changer :
+
+| Objet | Avant | Après |
+| :--- | :--- | :--- |
+| `private.n4_ressource_lisible(uuid)` | `06c5c11b51780b9150022a613c3728a9` | `bcacdfcf63ed512a286d99a668439f9f` |
+| politique `library_resource_lecture` | `392b9dd106a305ce524a2c032c3d9f21` | `fc5286eb9a188b61cf2b2441c0879c38` |
+| Les 2 549 autres fonctions déjà là | `09238f233ac2d617fb5e68849cd59db4` | la même |
+| Les 214 autres politiques | `c8296e760e8bb9ecfd5b7d41ac223226` | la même |
+
+Mesuré sur une base neuve, avec toutes les autres migrations de `main` d'abord (`20261226320000` comprise), puis ces trois-là : c'est l'ordre de la production. En production (lecture seule, 24/12, 1 h 28 UTC) : la fonction est absente, aucun livre, un compte de direction actif (la première migration en a besoin), et les sept fonctions voisines de la Bibliothèque ont la même empreinte que sur la base d'essai. Relu à 4 h 43 UTC, après les deux dernières migrations installées : la fonction et la politique que change la troisième ont bien les empreintes d'avant.
 
 ## À essayer sur un vrai téléphone
 
@@ -81,18 +93,18 @@ Mesuré sur une base neuve, avec toutes les autres migrations de `main` d'abord 
 8. **Couper le réseau** : un livre déjà ouvert se rouvre.
 9. **Un iPhone** : les lettres arabes sont celles des images.
 10. **La direction** attribue un livre à une classe, l'éteint, le rallume : seule cette classe le voit.
+11. **Une famille en retard de paiement**, une fois les livres ouverts : dans sa Bibliothèque, il reste le Coran et Juz 'Amma en grands mots, et rien d'autre. Juz 'Amma s'ouvre d'un toucher.
 
 ## Contrôles
 
 - Analyse et vérificateurs verts ; textes et code généré refaits sans écart.
-- **Essais des dossiers touchés** (la salle, les livres, la Bibliothèque, l'accès, les textes, les outils), sur `main` `84e83518b` : 393 fichiers, 6 948 essais passent, 0 échec ; 844 sautés d'office, ce sont ceux qui prennent des images. Ceux des livres, de la Bibliothèque et des outils, rejoués sur la dernière tête `157edf198` : 1 404 passent, 0 échec.
-- **Le reste de la suite** (1 700 fichiers), lancé juste avant la correction des pages : encore en cours à 4 h 30 UTC, 672 fichiers joués, 0 échec. Le résultat complet s'écrira ici.
-- **Base, comme le contrôle automatique** : 826 migrations sur une base neuve, puis les 290 scénarios nommés et les 229 de la liste, tous verts, celui des livres compris. `scenarios_livres_classe.sql` est ajouté à la liste que le contrôle automatique rejoue (`supabase/tests/scenarios_rattrapes.txt`).
+- **Essais des dossiers touchés** (la salle, les livres, la Bibliothèque, l'accès, les textes, les outils), sur `main` `84e83518b` : 393 fichiers, 6 948 essais passent, 0 échec ; 844 sautés d'office, ce sont ceux qui prennent des images. Ceux des livres, de la Bibliothèque et des outils, rejoués sur `157edf198` : 1 404 passent, 0 échec. La dernière tête, `1d5879061`, n'ajoute que la migration de Juz 'Amma, son essai et les écrits.
+- **Le reste de la suite** (1 700 fichiers), lancé juste avant la correction des pages : encore en cours à 4 h 56 UTC, 1 160 fichiers joués, 0 échec. Le résultat complet s'écrira ici.
+- **Base, comme le contrôle automatique** : 827 migrations sur une base neuve, puis les 290 scénarios nommés et les 230 de la liste, tous verts, ceux des livres et de Juz 'Amma compris. `scenarios_livres_classe.sql` et `scenarios_juz_amma_ouvert.sql` sont ajoutés à la liste que le contrôle automatique rejoue (`supabase/tests/scenarios_rattrapes.txt`).
 - Pages : une page sur dix-sept, peinte par l'application, est comparée à l'original (0,56 % de points différents au plus) ; chaque caractère de chaque page existe dans sa police.
 
-## Deux points pour le pilote
+## Un point pour le pilote
 
-- Aujourd'hui, une famille en retard de paiement, ou suspendue, ne voit aucun des cinq livres ; seul le Coran complet reste ouvert. L'exception pour Juz 'Amma attend le directeur : la petite migration est prête sur la branche `claude/juz-amma-ouvert`, sans PR.
 - Les titres des cartes viennent de la base, en français dans toutes les langues ; les couvertures s'écrivent dans la langue de la personne.
 
 Images : `docs/current/captures/E2E/LIVRES-DE-CLASSE/`.

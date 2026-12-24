@@ -151,7 +151,7 @@ Sur la PR #1096, en brouillon : « Migrations saines […], texte du Coran ident
 | « La capsule vidéo couvre le titre […]. Dis-moi ce que tu choisis » | Chez l'élève, la vidéo se pose dans la bande vide au-dessus de la page. Chez l'enseignant, la capsule se range seule après quelques secondes, ou d'un toucher ; la page ne bouge pas |
 | Les lignes d'enfants « qui finissent sur un petit mot en attente » : le ramener sur la ligne suivante « quand c'est possible sans casser le bord à bord » ; dire combien il en reste, et les mettre sur la page du directeur | Avec une liste de petits mots plus large : 26, 15 et 11 lignes avant ; **10, 3 et 1** maintenant. Elles sont sur la page du directeur, une par une, avec la raison |
 
-**Juz 'Amma sans accès payé** : aujourd'hui, une famille en retard de paiement, ou suspendue, ne voit aucun des cinq livres ; seul le Moushaf reste ouvert. Le directeur décide. La petite migration est écrite à part, sur sa branche, sans PR (pilote, même message).
+**Juz 'Amma sans accès payé** : la question posée au directeur a sa réponse, au point 10.
 
 ## 9. Des fins de ligne qui trompaient, dans Juz 'Amma (24/12/2026, 04 h UTC)
 
@@ -169,3 +169,11 @@ Trouvées par la seconde relecture, en relisant la quatrième partie du livre de
 - **Trois sourates s'écrivent un peu plus petit chez les enfants** (95, 109, 111), à peu près comme chez les adolescents : c'est le prix d'un verset par ligne et d'une sourate par page. Les autres ne changent pas.
 - Une seule coupe est gardée : chez les enfants, « ahad » reste seul sur la dernière ligne d'Al-Ikhlâs (112:4). La feuille « À dire » le dit à l'enseignant.
 - Juz 'Amma fait 142, 114 et 74 pages. L'essai de l'application a ces règles, écrites à part.
+
+## 10. Juz 'Amma reste ouvert, comme le Coran complet (directeur, 24/12/2026)
+
+« Oui, Juz 'Amma reste ouvert comme le Coran complet. » (réponse reçue par le pilote, transmise à 03 h 49 UTC)
+
+- Une famille en retard de paiement, ou suspendue, garde le Coran et Juz 'Amma en grands mots. Les quatre autres livres suivent la règle de tout document des cours : ils demandent un accès payé.
+- Un livre fermé par la direction reste fermé à tous, Juz 'Amma compris ; l'âge compte toujours.
+- La migration `20261226280200_juz_amma_ouvert.sql` est dans la PR #1096, telle qu'elle avait été préparée, avec son essai. Le pilote l'installe après `20261226280000`.
