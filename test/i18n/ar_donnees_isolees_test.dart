@@ -59,6 +59,8 @@ Map<String, String> _aplatir(Map<String, dynamic> carte, String prefixe) {
   carte.forEach((String cle, dynamic valeur) {
     if (valeur is Map<String, dynamic>) {
       sortie.addAll(_aplatir(valeur, '$prefixe$cle.'));
+    } else if (valeur is List<dynamic>) {
+      // Une liste (les noms des sourates) : aucune donnee n'y entre.
     } else {
       sortie['$prefixe$cle'] = valeur as String;
     }

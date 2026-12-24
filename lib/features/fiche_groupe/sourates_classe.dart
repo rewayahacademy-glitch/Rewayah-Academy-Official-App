@@ -10,6 +10,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
+import '../../core/coran/noms_sourates.dart';
+
 /// Une sourate des bases pour un eleve.
 @immutable
 class SourateBases {
@@ -17,9 +19,7 @@ class SourateBases {
   const SourateBases({
     required this.ordre,
     required this.numero,
-    required this.nom,
     required this.validee,
-    this.nomArabe,
   });
 
   /// Son rang dans l'ordre d'etude (1 a 17).
@@ -28,15 +28,8 @@ class SourateBases {
   /// Son numero dans le Coran.
   final int numero;
 
-  /// Son nom translittere (« Al-Fatiha »).
-  final String nom;
-
-  /// Son nom en arabe, quand le serveur le rend.
-  final String? nomArabe;
-
-  /// Le nom a montrer : en arabe dans l'interface arabe, sinon translittere.
-  String nomPour({required bool arabe}) =>
-      arabe && (nomArabe?.trim().isNotEmpty ?? false) ? nomArabe!.trim() : nom;
+  /// Son nom, dans la langue de l'application.
+  String get nom => nomDeSourate(numero);
 
   /// Vrai quand elle est deja validee : elle ne se coche plus.
   final bool validee;
@@ -123,20 +116,13 @@ Map<String, List<SourateBases>> souratesDepuisReponse(Object? brut) {
     final Object? id = ligne['student_id'];
     final Object? ordre = ligne['ordre'];
     final Object? numero = ligne['numero'];
-    final Object? nom = ligne['nom'];
-    if (id is! String || ordre is! num || numero is! num || nom is! String) {
-      continue;
-    }
+    if (id is! String || ordre is! num || numero is! num) continue;
     parEleve
         .putIfAbsent(id, () => <SourateBases>[])
         .add(
           SourateBases(
             ordre: ordre.toInt(),
             numero: numero.toInt(),
-            nom: nom.trim(),
-            nomArabe: ligne['nom_arabe'] is String
-                ? (ligne['nom_arabe'] as String).trim()
-                : null,
             validee: ligne['validee'] == true,
           ),
         );

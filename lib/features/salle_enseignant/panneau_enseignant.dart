@@ -137,9 +137,8 @@ Future<({int sourate, int verset})?> choisirVersetCoran(
     pageEnCours: pageEnCours,
     souratesIndisponibles: t.enseignant.salle.souratesIndisponiblesDetail,
     // Le libelle parle dit l'ACTE : ici, presenter le debut de cette sourate.
-    libelleSourate: (Sourate sourate) => t.enseignant.salle.presenterSourate(
-      deSourate: deDevant(sourate.nomTranslittere),
-    ),
+    libelleSourate: (Sourate sourate) =>
+        t.enseignant.salle.presenterSourate(deSourate: deDevant(sourate.nom)),
     onVerset: (int s, int v, int _) => verset = (sourate: s, verset: v),
     onAller: (int p) => page = p,
   );

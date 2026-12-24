@@ -987,17 +987,21 @@
   /* Les films (directeur, 24/12/2026 : « ces ecrans pourraient etre animes, montrer quelque chose, quelques actions »). L'image reste ;
      un film tourne dans la vraie application, dont la premiere image est la meme, se pose dessus pendant qu'on la regarde.
      Rien ne se demande avant : la page est chargee, et l'ecran est aux deux tiers visible depuis un instant. Il s'arrete des qu'on
-     passe. Aucun film si les animations sont reduites, si les donnees sont comptees, ou si l'appareil refuse : l'image suffit. */
-  var films = [];
+     passe. L'image suffit si les animations sont reduites, si l'appareil refuse, sur un reseau 2G, ou si la personne economise ses
+     donnees ; mais Safari et Firefox ne disent pas cette derniere chose aux sites, et la 3G n'arrete rien.
+     Plusieurs ecrans dans une image jouent a tour de role (data-tour), un seul geste a la fois ; ceux d'un meme tour montrent le
+     meme geste, le profil touche et le travail qui change, et partent ensemble. */
+  var scenes = [];
   var deciderFilms = function () {};
   function preparerFilms() {
     var places = document.querySelectorAll('[data-film]');
     var reseau = navigator.connection || {};
-    if (!places.length || films.length || reduit.matches || reseau.saveData || /2g/.test(reseau.effectiveType || '') || !('IntersectionObserver' in window)) return;
+    if (!places.length || scenes.length || reduit.matches || reseau.saveData || /2g/.test(reseau.effectiveType || '') || !('IntersectionObserver' in window)) return;
     var arretes = false;
     try { arretes = sessionStorage.getItem('films') === 'non'; } catch (e) { /* navigation privee */ }
 
-    var creer = function (f) {
+    var duTour = function (s) { return s.films.filter(function (f) { return f.tour === s.tour; }); };
+    var creer = function (s, f) {
       var v = f.video = document.createElement('video');
       v.className = 'ecran__film';
       v.muted = true;   // la propriete, et l'attribut : un iPhone lit l'un, les autres lisent l'autre
@@ -1006,22 +1010,47 @@
       v.setAttribute('aria-hidden', 'true');   // l'image dessous garde sa description
       v.disablePictureInPicture = v.disableRemotePlayback = true;
       v.tabIndex = -1;
-      v.loop = !f.chapitre;
+      v.loop = s.films.length === 1 && !s.chapitre;
       (/Apple/.test(navigator.vendor) ? ['mp4', 'webm'] : ['webm', 'mp4']).forEach(function (type) {
-        var s = document.createElement('source');
-        s.src = f.place.getAttribute('data-film') + '.' + type;
-        s.type = 'video/' + type;
-        v.appendChild(s);
+        var source = document.createElement('source');
+        source.src = f.place.getAttribute('data-film') + '.' + type;
+        source.type = 'video/' + type;
+        v.appendChild(source);
       });
       // Il ne se montre qu'une fois sa premiere image peinte : jamais un cadre noir ni un saut.
-      var peint = function () { v.setAttribute('data-peint', ''); if (f.bouton) f.bouton.hidden = false; };
-      v.addEventListener('playing', function () { if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(peint); else requestAnimationFrame(peint); }, { once: true });
-      v.lastChild.addEventListener('error', function () { retirer(f); });
+      var peint = function () { v.setAttribute('data-peint', ''); if (s.bouton) s.bouton.hidden = false; };
+      v.addEventListener('playing', function () {
+        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(peint); else requestAnimationFrame(peint);
+        // Le dernier arrive donne le depart : les autres montraient encore l'image fixe, les remettre a l'heure ne se voit pas.
+        f.parti = true;
+        var ensemble = duTour(s);
+        if (ensemble.length > 1 && ensemble.every(function (x) { return x.parti; })) ensemble.forEach(function (x) { x.video.currentTime = v.currentTime; });
+      }, { once: true });
+      v.addEventListener('ended', function () { f.fini = true; if (duTour(s).every(function (x) { return x.fini; })) suivant(s); });
+      v.lastChild.addEventListener('error', function () { retirer(s); });
       f.place.querySelector('img').after(v);
     };
-    var poserBouton = function (f) {
-      if (f.chapitre || f.bouton) return;   // dans l'arche epinglee, il joue une fois par chapitre : rien a arreter
-      var b = f.bouton = document.createElement('button');
+    var jouer = function (s) {
+      duTour(s).forEach(function (f) {
+        if (f.fini) return;
+        if (!f.video) creer(s, f);
+        // Refuse (economie d'energie d'un iPhone) : l'image reste, sans bouton.
+        var essai = f.video.play();
+        if (essai) essai.catch(function (e) { if (e.name === 'NotAllowedError' || e.name === 'NotSupportedError') retirer(s); });
+      });
+    };
+    var remettre = function (s, tour) {
+      s.tour = tour;
+      s.films.forEach(function (f) { f.fini = false; if (f.video) f.video.currentTime = 0; });
+    };
+    var suivant = function (s) {
+      remettre(s, (s.tour + 1) % s.tours);
+      if (s.chapitre && !s.tour) s.vue = true;   // dans l'arche epinglee, chaque ecran joue une fois par chapitre
+      else if (s.joue) jouer(s);
+    };
+    var poserBouton = function (s) {
+      if (s.chapitre || s.bouton) return;   // dans l'arche epinglee, rien ne dure : rien a arreter
+      var b = s.bouton = document.createElement('button');
       b.type = 'button';
       b.className = 'ecran__pause';
       b.hidden = !arretes;   // il vient avec le film ; arrete, il est la pour le relancer
@@ -1030,50 +1059,51 @@
         try { sessionStorage.setItem('films', arretes ? 'non' : 'oui'); } catch (e) { /* navigation privee */ }
         deciderFilms();
       });
-      f.place.after(b);
+      s.films[s.films.length - 1].place.after(b);
     };
-    var retirer = function (f) {
-      f.refuse = true;
-      if (f.video) f.video.remove();
-      if (f.bouton) f.bouton.remove();
-      f.video = f.bouton = null;
+    var retirer = function (s) {
+      s.refuse = true;
+      s.films.forEach(function (f) { if (f.video) f.video.remove(); f.video = null; });
+      if (s.bouton) s.bouton.remove();
+      s.bouton = null;
     };
     deciderFilms = function () {
-      films.forEach(function (f) {
+      scenes.forEach(function (s) {
         // Dans l'arche epinglee, le chapitre montre ; sur la porte, tant qu'on ne l'a pas passee (la classe la couvre ensuite).
-        var montre = f.vu && !document.hidden && !f.refuse && (!f.chapitre || imagesChapitres[chapitreMontre] === f.chapitre)
-          && !(f.porte && large.matches && porte.hasAttribute('data-passee'));
-        if (montre) poserBouton(f);
-        if (f.bouton) {
-          f.bouton.setAttribute('aria-label', f.place.getAttribute(arretes ? 'data-relancer' : 'data-arreter'));
-          f.bouton.toggleAttribute('data-arrete', arretes);
+        var montre = !document.hidden && !s.refuse && s.films.every(function (f) { return f.vu; })
+          && (!s.chapitre || imagesChapitres[chapitreMontre] === s.chapitre) && !(s.porte && large.matches && porte.hasAttribute('data-passee'));
+        if (montre) poserBouton(s);
+        if (s.bouton) {
+          s.bouton.setAttribute('aria-label', s.films[0].place.getAttribute(arretes ? 'data-relancer' : 'data-arreter'));
+          s.bouton.toggleAttribute('data-arrete', arretes);
         }
-        if (!montre) f.joue = false;
+        if (!montre && s.chapitre && (s.vue || s.joue)) { s.vue = false; remettre(s, 0); }   // rouvert, un chapitre se rejoue du debut
         if (montre && !arretes) {
-          if (!f.video) { creer(f); deciderFilms(); return; }
-          if (f.joue) return;
-          f.joue = true;
-          if (f.chapitre) f.video.currentTime = 0;
-          // Refuse (economie d'energie d'un iPhone) : l'image reste, sans bouton.
-          var essai = f.video.play();
-          if (essai) essai.catch(function (e) { if (e.name === 'NotAllowedError' || e.name === 'NotSupportedError') retirer(f); });
-        } else if (f.video) { f.joue = false; f.video.pause(); }
+          if (s.joue || s.vue) return;
+          s.joue = true;
+          jouer(s);
+        } else if (s.joue) { s.joue = false; s.films.forEach(function (f) { if (f.video) f.video.pause(); }); }
       });
     };
     var vue = new IntersectionObserver(function (entrees) {
       entrees.forEach(function (e) {
-        var f = films.find(function (x) { return x.place === e.target; });
+        var f = e.target.film;
         clearTimeout(f.attente);
         if (e.intersectionRatio >= 0.6) f.attente = setTimeout(function () { f.vu = true; deciderFilms(); }, 300);
         else if (e.intersectionRatio < 0.3) { f.vu = false; deciderFilms(); }
       });
     }, { threshold: [0, 0.3, 0.6] });
     places.forEach(function (place) {
-      films.push({ place: place, chapitre: place.closest('[data-chapitre-image]'), porte: porte && place.closest('.porte__scene') });
+      var cadre = place.parentNode;
+      var s = scenes.find(function (x) { return x.cadre === cadre; });
+      if (!s) scenes.push(s = { cadre: cadre, films: [], tour: 0, tours: 1, chapitre: place.closest('[data-chapitre-image]'), porte: porte && place.closest('.porte__scene') });
+      var f = place.film = { place: place, tour: +place.getAttribute('data-tour') || 0 };
+      s.films.push(f);
+      s.tours = Math.max(s.tours, f.tour + 1);
       vue.observe(place);
     });
     document.addEventListener('visibilitychange', deciderFilms);
-    quitterFilms = function () { vue.disconnect(); document.removeEventListener('visibilitychange', deciderFilms); films.forEach(retirer); films = []; deciderFilms = quitterFilms = function () {}; };
+    quitterFilms = function () { vue.disconnect(); document.removeEventListener('visibilitychange', deciderFilms); scenes.forEach(retirer); scenes = []; deciderFilms = quitterFilms = function () {}; };
   }
   var quitterFilms = function () {};
 

@@ -1,7 +1,9 @@
 // Une pellicule : la vraie application, image par image, 30 images par seconde, avec les vraies ombres et une horloge qui avance avec elle.
+// `repere.txt` dit au montage (monter.py) où est le doigt, image par image, et ce qui doit bouger avec elles.
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import '../capture/outil_capture.dart';
@@ -29,15 +31,49 @@ class Pellicule {
   Future<void> tourner(int ms) async {
     for (int t = 0; t < ms; t += 33) { ecoule += pas; await tester.pump(pas); await image(); }
   }
-  /// Un doigt se pose, appuie [tenue] ms, se leve ; sa place et ses images sont notees pour le montage.
+  /// Du temps qui passe sans être filmé ; le montage fond l'image d'avant dans celle d'après.
+  Future<void> passer(int ms) async {
+    for (int t = 0; t < ms; t += 33) { ecoule += pas; await tester.pump(pas); }
+    repere.add('fondu $n');
+  }
+  void _doigt(ui.Offset p) => repere.add('doigt $n ${p.dx.toStringAsFixed(1)} ${p.dy.toStringAsFixed(1)}');
+
+  /// Un doigt se pose, appuie [tenue] ms, se lève.
   Future<void> toucher(Finder cible, {int tenue = 132}) async {
     final ui.Offset p = tester.getCenter(cible);
-    repere.add('doigt $n ${p.dx} ${p.dy} ${tenue ~/ 33}');
     final TestGesture d = await tester.startGesture(p);
-    await tourner(tenue);
+    for (int t = 0; t < tenue; t += 33) { _doigt(p); await tourner(33); }
     await d.up();
   }
-  Future<void> finir() async {
-    File('$dossierCapture/$nom/repere.txt').writeAsStringSync(repere.join('\n'));
+  /// Un doigt glisse, la page le suit ; il ralentit avant de se lever, la page ne file pas.
+  Future<void> glisser(ui.Offset de, ui.Offset a, {int ms = 495}) async {
+    final TestGesture d = await tester.startGesture(de);
+    final int etapes = ms ~/ 33;
+    for (int i = 0; i <= etapes; i++) {
+      final ui.Offset p = ui.Offset.lerp(de, a, Curves.easeInOut.transform(i / etapes))!;
+      await d.moveTo(p); _doigt(p); await tourner(33);
+    }
+    await d.up();
   }
+  /// Ce que le disque rend (couvertures, pages d'un livre) arrive hors du temps simulé : on alterne les deux, sans filmer.
+  Future<void> charger() async {
+    for (int i = 0; i < 10; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump(const Duration(milliseconds: 1));
+    }
+  }
+  void finir() => File('$dossierCapture/$nom/repere.txt').writeAsStringSync(repere.join('\n'));
+}
+
+/// Tourne [nom] : la première image est l'image fixe du site, puis [geste]. Les ombres sont celles de l'application.
+Future<void> filmer(WidgetTester tester, String nom, Future<void> Function(Pellicule f) geste, {Pellicule? film}) async {
+  final Pellicule f = film ?? Pellicule(tester, nom);
+  debugDisableShadows = false;
+  try {
+    await tester.pump(); await f.image();
+    await geste(f);
+    f.finir();
+    debugPrint('FILM $nom : ${f.n} images');
+  } finally { debugDisableShadows = true; }
+  await tester.pump(const Duration(seconds: 3));
 }

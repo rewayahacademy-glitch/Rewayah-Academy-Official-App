@@ -1,6 +1,8 @@
 // « En classe » ou « Cours individuel » : le choix a l'inscription, puis sur
 // « Choisir un creneau ». Aucun nombre n'est ecrit sans avoir ete lu ; la
 // demande individuelle part avec les jours et l'heure, sans aucune place.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -14,6 +16,8 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/tarifs_publics.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart'
+    show PhaseEleve;
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/format_cours.dart';
@@ -26,7 +30,11 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart'
     show sourceSessionProvider;
+import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/champ_heure.dart';
+import 'package:rewayah_academy/core/widgets/page_parcours.dart';
+import 'package:rewayah_academy/features/admin_eleves/libelles_eleves.dart'
+    show choixAMontrer;
 import 'package:rewayah_academy/features/attente_classe/libelles_attente.dart';
 import 'package:rewayah_academy/features/cours_individuel/cartes_choix_cours.dart';
 import 'package:rewayah_academy/features/inscription/questionnaire/memoire_appareil.dart';
@@ -44,7 +52,15 @@ import '../../support/harnais.dart';
 
 /// `tarifs_publics()`, avec l'offre individuelle quand [offre] est vrai.
 class _Tarifs implements PortTarifsPublics {
-  const _Tarifs({this.offre = true, this.ouvert = true, this.prix});
+  const _Tarifs({
+    this.offre = true,
+    this.ouvert = true,
+    this.prix,
+    this.attente,
+  });
+
+  /// Ce que la lecture attend avant de repondre ; nul : rien.
+  final Future<void>? attente;
 
   final bool offre;
 
@@ -55,7 +71,10 @@ class _Tarifs implements PortTarifsPublics {
   final (int, int) Function()? prix;
 
   @override
-  Future<bool> coursIndividuelOuvert() async => ouvert;
+  Future<bool> coursIndividuelOuvert() async {
+    await attente;
+    return ouvert;
+  }
 
   @override
   Future<Object?> lire() async => <String, Object?>{
@@ -129,15 +148,25 @@ class _Formats implements PortFormatCours {
   DemandeIndividuelle? demande;
   PrixAccorde? accorde;
   Set<String> fermees = <String>{};
+  bool aChoisi = true;
   String eleve = 'e1';
 
+  /// Ce que la lecture attend avant de repondre ; nul : rien.
+  Future<void> Function()? attente;
+
   @override
-  Future<Map<String, FormatEleve>> lire() async => <String, FormatEleve>{
+  Future<Map<String, FormatEleve>> lire() async {
+    await attente?.call();
+    return _lus();
+  }
+
+  Map<String, FormatEleve> _lus() => <String, FormatEleve>{
     eleve: (
       format: format,
       demande: demande,
       accorde: accorde,
       fermees: fermees,
+      aChoisi: aChoisi,
     ),
   };
 
@@ -148,6 +177,7 @@ class _Formats implements PortFormatCours {
   }) async {
     choisis.add(format);
     this.format = format;
+    aChoisi = true;
   }
 
   @override
@@ -244,6 +274,7 @@ Future<void> _creneaux(
   Size taille = const Size(390, 1100),
   bool offre = true,
   _Tarifs? tarifs,
+  bool attendre = true,
 }) async {
   _vue(tester, taille);
   await tester.pumpWidget(
@@ -284,7 +315,7 @@ Future<void> _creneaux(
       ],
     ),
   );
-  await tester.pumpAndSettle();
+  if (attendre) await tester.pumpAndSettle();
 }
 
 Future<void> _joursEtHeure(WidgetTester tester) async {
@@ -308,6 +339,142 @@ void main() {
     LocaleSettings.setLocaleSync(AppLocale.fr);
     effacerMemoireAppareil(clefQuestionnaire);
     if (dossierCapture != null) masquerRubanDebug();
+  });
+
+  group('pas encore choisi (directeur, 24/12/2026)', () {
+    final Finder classe = find.byKey(CarteEnClasse.cleCarte);
+    final Finder individuel = find.byKey(CarteSurDemande.cleCarte);
+    PageParcours page(WidgetTester tester) =>
+        tester.widget<PageParcours>(find.byType(PageParcours));
+    bool retenue(WidgetTester tester, Finder carte) =>
+        tester.widget<AppCard>(carte).selectionnee;
+
+    for (final double largeur in <double>[390, 1280]) {
+      testWidgets('${largeur.toInt()} : les deux cours, la classe en premier, '
+          'rien de retenu ; on choisit avant de continuer', (
+        WidgetTester tester,
+      ) async {
+        final _Formats f = _Formats()..aChoisi = false;
+        await _creneaux(tester, f, taille: Size(largeur, 1100));
+        expect(tester.takeException(), isNull);
+        expect(classe, findsOneWidget);
+        expect(individuel, findsOneWidget);
+        expect(retenue(tester, classe), isFalse);
+        expect(retenue(tester, individuel), isFalse);
+        expect(page(tester).onAction, isNull);
+        final Offset a = tester.getTopLeft(classe);
+        final Offset b = tester.getTopLeft(individuel);
+        expect(largeur < 600 ? a.dy < b.dy : a.dx < b.dx, isTrue);
+        if (dossierCapture != null) {
+          await capturerVue(tester, 'pas-encore-choisi-${largeur.toInt()}');
+        }
+
+        await _toucher(tester, classe);
+        expect(retenue(tester, classe), isTrue);
+        // Toucher n'ecrit rien : « Continuer » le fait.
+        expect(f.choisis, isEmpty);
+        await _toucher(tester, find.text(t.commun.continuer));
+        expect(f.choisis, <FormatCours>[FormatCours.classe]);
+        expect(
+          find.byKey(const ValueKey<String>('vitrine-jour-1')),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('l offre lue en dernier : la page attend, la question vient '
+        'avant les jours', (WidgetTester tester) async {
+      final Completer<void> lue = Completer<void>();
+      await _creneaux(
+        tester,
+        _Formats()..aChoisi = false,
+        tarifs: _Tarifs(attente: lue.future),
+        attendre: false,
+      );
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      // Ni les jours ni la question : aucun appui a perdre.
+      expect(
+        find.byKey(const ValueKey<String>('vitrine-jour-1')),
+        findsNothing,
+      );
+      expect(classe, findsNothing);
+      lue.complete();
+      await tester.pumpAndSettle();
+      expect(classe, findsOneWidget);
+      expect(individuel, findsOneWidget);
+    });
+
+    testWidgets('le cours individuel : ce qu il faut savoir, puis la demande', (
+      WidgetTester tester,
+    ) async {
+      final _Formats f = _Formats()..aChoisi = false;
+      await _creneaux(tester, f);
+      await _toucher(tester, individuel);
+      await _toucher(tester, find.text(t.commun.continuer));
+      expect(find.byType(FaitsCoursIndividuel), findsOneWidget);
+      expect(f.choisis, isEmpty);
+      await _toucher(tester, find.text(t.choixCours.demander));
+      expect(f.choisis, <FormatCours>[FormatCours.individuel]);
+      expect(
+        find.byKey(const ValueKey<String>('vitrine-jour-1')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('deja choisi, ou cours individuel pas ouvert : les jours tout '
+        'de suite', (WidgetTester tester) async {
+      await _creneaux(tester, _Formats());
+      expect(individuel, findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('vitrine-jour-1')),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
+      await _creneaux(tester, _Formats()..aChoisi = false, offre: false);
+      expect(individuel, findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('vitrine-jour-1')),
+        findsOneWidget,
+      );
+    });
+
+    test('un serveur qui ne le dit pas : rien ne change', () {
+      bool lu(Map<String, Object?> l) => formatsDepuisJson(<Object?>[
+        <String, Object?>{'eleve_id': 'e1', ...l},
+      ])['e1']!.aChoisi;
+      expect(lu(<String, Object?>{}), isTrue);
+      expect(lu(<String, Object?>{'a_choisi': false}), isFalse);
+      expect(ChoixCours.depuisSql('place'), isNull);
+      expect(ChoixCours.depuisSql(null), isNull);
+    });
+
+    test('l inscription envoie « classe » quand elle est choisie, rien quand '
+        'la question n a pas ete posee', () {
+      Map<String, Object?> envoi(ApprenantQuestionnaire a) => a.versServeur(
+        langue: 'francais',
+        langueSecours: null,
+        langueAutre: '',
+      );
+      final ApprenantQuestionnaire a = _famille.apprenants.single;
+      expect(envoi(a).containsKey('format'), isFalse);
+      expect(envoi(a.copier(formatChoisi: true))['format'], 'classe');
+      expect(
+        envoi(a.copier(format: FormatCours.individuel))['format'],
+        'individuel',
+      );
+    });
+
+    test('la phrase de la direction : tue en classe et apres un depart', () {
+      expect(
+        choixAMontrer(ChoixCours.aucun, PhaseEleve.accepteSansClasse),
+        t.choixCours.direction.aucun,
+      );
+      expect(choixAMontrer(ChoixCours.classe, PhaseEleve.enClasse), isNull);
+      expect(choixAMontrer(ChoixCours.classe, PhaseEleve.parti), isNull);
+      expect(choixAMontrer(null, PhaseEleve.accepteSansClasse), isNull);
+    });
   });
 
   group('ce que le serveur rend', () {
@@ -685,6 +852,50 @@ void main() {
       expect(f.cles.first, isNot(f.cles.last));
       expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
     });
+
+    PrixAccorde accord(int individuel) => PrixAccorde(
+      classe: const Montant(4000, 'USD'),
+      individuel: Montant(individuel, 'USD'),
+      offert: false,
+      dernierMois: DateTime(2027, 3),
+    );
+    for (final (String cas, PrixAccorde? avant, PrixAccorde? apres)
+        in <(String, PrixAccorde?, PrixAccorde?)>[
+          ('apparait', null, accord(6000)),
+          ('change', accord(6000), accord(7000)),
+          ('prend fin', accord(6000), null),
+        ]) {
+      testWidgets('un prix accorde $cas : relisez, jamais « le prix a change » '
+          'sur le prix public', (WidgetTester tester) async {
+        final _Formats f = _Formats(FormatCours.individuel)
+          ..accorde = avant
+          ..refus = RefusChoixVitrine.offreChangee;
+        await _creneaux(tester, f);
+        await _joursEtHeure(tester);
+        await _toucher(tester, find.text(t.commun.continuer));
+        // L'accord revient apres l'offre : l'ecran l'attend.
+        f
+          ..accorde = apres
+          ..attente = () =>
+              Future<void>.delayed(const Duration(milliseconds: 300));
+        await _toucher(tester, find.text(t.vitrine.envoyer));
+        expect(f.lues.single.accorde, (mineur: avant?.individuel.mineur));
+        expect(find.text(t.choixCours.offreChangee), findsOneWidget);
+        expect(
+          find.text(
+            t.choixCours.prixChange(
+              prix: formaterMontant(const Montant(7900, 'USD')),
+            ),
+          ),
+          findsNothing,
+        );
+        f
+          ..attente = null
+          ..refus = null;
+        await _toucher(tester, find.text(t.vitrine.envoyer));
+        expect(f.lues.last.accorde, (mineur: apres?.individuel.mineur));
+      });
+    }
 
     testWidgets('le nombre de seances change : retour aux jours, avec la '
         'phrase', (WidgetTester tester) async {
