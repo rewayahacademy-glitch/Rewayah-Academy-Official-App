@@ -497,6 +497,9 @@ DO $cas$ DECLARE adm uuid; e uuid; i integer; r jsonb; t0 timestamptz; ms_v nume
   END LOOP;
   PERFORM pg_temp.avant(pg_temp.fam());
   e := pg_temp.fam();
+  -- Six cents personnes viennent d'etre ecrites dans cette transaction : sans statistiques, la base les croit absentes et
+  -- compile chaque lecture (30 fois plus lent). En service, la base les tient elle-meme a jour.
+  ANALYZE;
   PERFORM pg_temp.etre_tuteur(pg_temp.tuteur_de(e), pg_temp.foyer(e));
   PERFORM pg_temp.vitrine(e, NULL, NULL, 24);
   FOR i IN 1 .. 5 LOOP

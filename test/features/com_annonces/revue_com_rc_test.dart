@@ -291,10 +291,11 @@ void main() {
   group('R-09 : Aujourd hui du Studio, texte agrandi', () {});
 
   group('R-24 : annonces de Classe et Administration', () {
-    testWidgets('chargement : la section et un squelette', (
+    testWidgets('chargement : aucun titre qui parait puis s en va', (
       WidgetTester tester,
     ) async {
-      // Contre-preuve : avant R-24, l'emplacement ne rendait rien.
+      // Directeur, 24/12/2026 : un titre ne se montre qu'avec son contenu, et
+      // presque aucune Classe n'a d'annonce a elle.
       await tester.pumpWidget(
         hote(
           const Scaffold(body: AnnoncesDeClasse(classeId: 'c1')),
@@ -304,8 +305,8 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.byKey(AnnoncesDeClasse.cleChargement), findsOneWidget);
-      expect(find.text(t.com.annonces.section), findsOneWidget);
+      expect(find.byKey(AnnoncesDeClasse.cleSection), findsNothing);
+      expect(find.text(t.com.annonces.section), findsNothing);
     });
 
     testWidgets('echec hors ligne : l etat hors ligne, pas l erreur', (

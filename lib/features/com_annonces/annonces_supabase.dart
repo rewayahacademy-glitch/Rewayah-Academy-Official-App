@@ -9,11 +9,9 @@
 // migrations ne sont pas appliquees et que les libelles des publics ne sont pas
 // valides.
 //
-// Les annonces « toute l'academie » et « public » destinees a la personne
-// (`com_annonces_academie`, migration
-// 20261016102300) rejoignent la liste de chaque Classe qu'elle lit, rendues
-// dans le contexte de cette Classe. Tant que la RPC n'est pas deployee, la
-// liste garde les seules annonces de la Classe.
+// La page d'une Classe ne lit que les annonces publiees POUR ELLE (directeur,
+// 24/12/2026 : « dis-moi pourquoi les annonces ici ? »). Celles de toute
+// l'academie ont une seule place, la cloche (decision du 21/11/2026).
 
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/communications/communications_supabase.dart';
@@ -48,49 +46,16 @@ class AnnoncesSupabase implements PortAnnonces {
         'p_groupe_id': classeId,
       }),
     );
-    final List<AnnonceClasse> deLaClasse = <AnnonceClasse>[
+    final List<AnnonceClasse> annonces = <AnnonceClasse>[
       for (final Map<String, dynamic> a in listeJson(v['annonces']))
         annonceClasseJson(a, libelles),
-    ];
-    // Fusion des deux lectures, puis dedoublonnage par identifiant : une
-    // annonce generale ne figure qu'une fois, la premiere occurrence gagne.
-    final List<AnnonceClasse> fusionnees = <AnnonceClasse>[
-      ...deLaClasse,
-      ...await _annoncesAcademie(classeId),
-    ];
-    final Map<String, AnnonceClasse> parId = <String, AnnonceClasse>{};
-    for (final AnnonceClasse a in fusionnees) {
-      parId.putIfAbsent(a.id, () => a);
-    }
-    final List<AnnonceClasse> annonces = parId.values.toList()
-      ..sort(_plusRecenteDabord);
+    ]..sort(_plusRecenteDabord);
     return AnnoncesDeLaClasse(
       annonces: List<AnnonceClasse>.unmodifiable(annonces),
       capacites: <CapaciteAnnonces>{
         if (v['peut_publier'] == true) CapaciteAnnonces.publier,
       },
     );
-  }
-
-  /// Les annonces generales destinees a la personne, dans le contexte de la
-  /// Classe [classeId]. Une RPC absente ou refusee n'emporte pas la liste de
-  /// la Classe : elle rend une liste vide.
-  Future<List<AnnonceClasse>> _annoncesAcademie(String classeId) async {
-    final Object? brut;
-    try {
-      brut = await _appel('com_annonces_academie', <String, dynamic>{
-        'p_groupe_id': classeId,
-      });
-    } on Object catch (e) {
-      if (estRefusOuAbsence(e)) return const <AnnonceClasse>[];
-      rethrow;
-    }
-    return <AnnonceClasse>[
-      for (final Map<String, dynamic> a in listeJson(
-        objetJson(brut)['annonces'],
-      ))
-        if (a['classe'] is Map) annonceClasseJson(a, libelles),
-    ];
   }
 
   static int _plusRecenteDabord(AnnonceClasse a, AnnonceClasse b) {
@@ -236,7 +201,7 @@ AnnonceClasse annonceClasseJson(
 ) {
   final Map<String, dynamic> classe = objetJson(a['classe']);
   final bool lue = a['lue'] == true;
-  // Seule une annonce generale porte `portee` (com_annonces_academie).
+  // Seule une annonce generale porte `portee`.
   final bool generale = a['portee'] is String;
   final Object? auteur = a['auteur'];
   return AnnonceClasse(

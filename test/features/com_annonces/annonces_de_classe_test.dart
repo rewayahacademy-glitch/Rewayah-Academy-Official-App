@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/badge_non_lu.dart';
 import 'package:rewayah_academy/core/widgets/pile_cartes.dart';
+import 'package:rewayah_academy/core/widgets/section_header.dart';
 import 'package:rewayah_academy/features/classe_tuteur/carte_seance_classe.dart';
 import 'package:rewayah_academy/features/classe_tuteur/classe_tuteur_page.dart';
 import 'package:rewayah_academy/features/com_annonces/annonces_de_classe.dart';
@@ -134,8 +135,8 @@ void main() {
       expect(find.byKey(AnnoncesDeClasse.cleSection), findsNothing);
     });
 
-    testWidgets('aucune annonce, capacite de publier : la section, le vide '
-        'et « Publier une annonce », qui mene a la publication', (
+    testWidgets('aucune annonce, capacite de publier : « Publier une annonce » '
+        'seul, sans titre ni compteur, qui mene a la publication', (
       WidgetTester tester,
     ) async {
       final GoRouter routeur = await _monter(
@@ -146,7 +147,8 @@ void main() {
       );
       expect(find.byKey(AnnoncesDeClasse.cleSection), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('ecart-avant')), findsOneWidget);
-      expect(find.text(t.com.annonces.videPublier), findsOneWidget);
+      expect(find.text(t.com.annonces.section), findsNothing);
+      expect(find.byType(SectionHeader), findsNothing);
       await tester.tap(find.byKey(AnnoncesDeClasse.clePublier));
       await stabiliser(tester);
       expect(

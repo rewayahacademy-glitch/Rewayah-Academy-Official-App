@@ -99,6 +99,7 @@ List<Override> _surcharges(
   _Etat etat, {
   _Etat? etatOffres,
   List<CahierEnRetard>? cahiers,
+  bool preparation = false,
 }) {
   Future<T> lire<T>(T valeur) {
     if (etat == _Etat.chargement) return Completer<T>().future;
@@ -177,6 +178,11 @@ List<Override> _surcharges(
                   offre: _remplacement('Al-Muzzammil', 6),
                   etat: EtatOffreCommune.ouverte,
                 ),
+                if (preparation)
+                  OffreCommune(
+                    offre: _remplacement('Al-Mulk', 7),
+                    etat: EtatOffreCommune.preparation,
+                  ),
               ],
       ),
     ),
@@ -205,13 +211,19 @@ Future<void> _monter(
   InterfaceMode interface = InterfaceMode.standard,
   _Etat? etatOffres,
   List<CahierEnRetard>? cahiers,
+  bool preparation = false,
 }) async {
   tester.view.physicalSize = Size(largeur, 3000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: _surcharges(etat, etatOffres: etatOffres, cahiers: cahiers),
+      overrides: _surcharges(
+        etat,
+        etatOffres: etatOffres,
+        cahiers: cahiers,
+        preparation: preparation,
+      ),
       child: TranslationProvider(
         child: MaterialApp(
           theme: AppTheme.pour(interface, Brightness.light),
@@ -287,6 +299,27 @@ void main() {
         expect(find.text(titre), findsOneWidget);
         expect(find.text('Al-Muzzammil'), findsOneWidget);
         expect(find.text(illisible), findsNothing);
+      });
+
+      testWidgets('contenu : le remplacement qui se prepare, sous l offre', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          const ListeAlertesPage(),
+          _Etat.contenu,
+          preparation: true,
+          direction: TextDirection.ltr,
+        );
+        final Finder preparation = find.text(
+          titreRemplacementPreparation(DateTime(2026, 10, 7, 18)),
+        );
+        expect(preparation, findsOneWidget);
+        expect(find.text('Al-Mulk'), findsOneWidget);
+        expect(
+          tester.getTopLeft(preparation).dy,
+          greaterThan(tester.getTopLeft(find.text(titre)).dy),
+        );
       });
 
       for (final _Etat etat in <_Etat>[_Etat.vide, _Etat.chargement]) {

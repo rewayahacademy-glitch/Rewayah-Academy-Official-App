@@ -13281,7 +13281,6 @@ class _Traductions$com$annonces$en extends Traductions$com$annonces$fr {
 	@override String get section => 'Class announcements';
 	@override String get annonce => 'Announcement';
 	@override String get publier => 'Publish an announcement';
-	@override String get videPublier => 'No announcement for this class. Publish the first one for the whole class.';
 	@override String auteurDate({required Object auteur, required Object date, required Object heure}) => '${auteur}, on ${date} at ${heure}';
 	@override String date({required Object date, required Object heure}) => 'On ${date} at ${heure}';
 	@override String get lire => 'Read the whole announcement';
@@ -20526,6 +20525,7 @@ class _Traductions$recrutement$parcours$langues$en extends Traductions$recruteme
 	@override String get tr => 'Turkish';
 	@override String get de => 'German';
 	@override String get pt => 'Portuguese';
+	@override String get es => 'Spanish';
 	@override String get ru => 'Russian';
 	@override String get autre => 'Another language';
 	@override String get autreDescription => 'A language that is not in the list. The management will see it.';
