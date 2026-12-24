@@ -205,7 +205,7 @@ const Map<String, int> _domaines = <String, int>{
   // SUPPORTS-BIBLIOTHEQUE : les livres de classe, arabe des l'origine.
   'livresClasse': 40,
   // Les cartes « Le rendez-vous » et « Le chemin », arabe des l'origine.
-  'cartesEleve': 60,
+  'cartesEleve': 40,
   // Le programme des bases, ecrit par le pilote le 24/12/2026.
   'programmeBases': 20,
 };
