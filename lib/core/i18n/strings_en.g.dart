@@ -3329,9 +3329,6 @@ class _Traductions$historiqueSeances$en extends Traductions$historiqueSeances$fr
 	@override String get travailRelire => 'Before the next class: reread what was studied.';
 	@override String get deuxDeSuite => '“Needs reinforcing” at two end-of-session checks in a row.';
 	@override String date({required Object jour, required Object mois, required Object numero}) => '${jour} ${mois} ${numero}';
-	@override String get present => 'Present';
-	@override String get partiel => 'Present for part of it';
-	@override String get absent => 'Absent';
 	@override String get inconnu => 'Attendance not known yet';
 	@override String get sansPoint => 'End-of-session check not done yet';
 	@override String arret({required Object page}) => 'The class stopped at page ${page}';

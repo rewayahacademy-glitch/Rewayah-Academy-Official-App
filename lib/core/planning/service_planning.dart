@@ -158,6 +158,7 @@ class Seance {
     minutesInterruption: (json['prayer_pause_minutes'] as num?)?.toInt() ?? 0,
     // Lu des que `mes_seances_v` l'expose, nul avant.
     enseignantPays: json['teacher_country'] as String?,
+    groupeId: json['groupe_id'] as String?,
     numero: numeroDeSeance(json['seance_numero']),
     classePublic: json['groupe_type_public'] as String?,
     classeGenre: json['groupe_genre'] as String?,

@@ -3416,9 +3416,6 @@ class _Traductions$historiqueSeances$ar extends Traductions$historiqueSeances$fr
 	@override String get travailRelire => 'قبل الدرس القادم: إعادة قراءة ما دُرس.';
 	@override String get deuxDeSuite => '«يحتاج إلى تقوية» في ملخّصين متتاليين.';
 	@override String date({required Object jour, required Object numero, required Object mois}) => '⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩';
-	@override String get present => 'حاضر';
-	@override String get partiel => 'حضر جزءًا من الحصة';
-	@override String get absent => 'غائب';
 	@override String get inconnu => 'الحضور غير معروف بعد';
 	@override String get sansPoint => 'ملخّص نهاية الحصة لم يُعَدّ بعد';
 	@override String arret({required Object page}) => 'توقّف الفصل عند الصفحة ⁨${page}⁩';

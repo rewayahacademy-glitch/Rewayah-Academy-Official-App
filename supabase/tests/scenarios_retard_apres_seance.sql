@@ -1,0 +1,113 @@
+-- « Retard » se lit encore une fois la séance finie (migration 20261226330000).
+--  e1 : entré à +6 min, sorti lui-même ; e2 : +4 min ; e3 : +20 min, excusé par la direction ; e4 : jamais entré ;
+--  e5 : entré à +6 min, coupé (jamais « sorti »).
+--  1. e1 et e5 : 6 minutes, avec l'état en direct inchangé (« sortie », « deconnectee ») ; e2, e3, e4 : rien ;
+--  2. le seuil est le réglage : à 10 minutes, plus de retard ;
+--  3. le tuteur lit son enfant, pas celui d'un autre ; anon n'exécute rien ; personne n'appelle le calcul ;
+--  4. l'historique rend la même mesure à la direction, à l'enseignant et au tuteur ;
+--  5. la migration se rejoue.
+\set ON_ERROR_STOP on
+\ir _vitrine_fixtures.sql
+BEGIN;
+CREATE TEMP TABLE ids (cle text PRIMARY KEY, id uuid NOT NULL);
+GRANT SELECT ON ids TO authenticated, anon;
+CREATE FUNCTION pg_temp.i(p text) RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT id FROM ids WHERE cle = p $$;
+INSERT INTO ids SELECT 'prof', pg_temp.mk_ens('female', ARRAY['francais'], 'Titulaire');
+INSERT INTO ids SELECT 'e' || n, pg_temp.mk_eleve('Eleve' || n, 'female', 'minor', 'enfant_10_13', 'francais', 'lecture_lente')
+  FROM generate_series(1, 5) n;
+INSERT INTO ids SELECT 't1', pg_temp.mk_tuteur(pg_temp.foyer_de(pg_temp.i('e1')));
+INSERT INTO ids SELECT 't2', pg_temp.mk_tuteur(pg_temp.foyer_de(pg_temp.i('e2')));
+INSERT INTO ids VALUES ('s1', gen_random_uuid()), ('c1', gen_random_uuid()), ('direction', gen_random_uuid());
+
+SET LOCAL session_replication_role = 'replica';
+SELECT pg_temp.mk_user(pg_temp.i('direction'));
+INSERT INTO public.profiles (id, immutable_id, role, first_name, last_name, account_status)
+VALUES (pg_temp.i('direction'), 'FXD' || pg_temp.alea(13), 'admin', 'Direction', 'Fixture', 'active');
+INSERT INTO public.groupes (id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana)
+VALUES (pg_temp.i('c1'), pg_temp.i('prof'), 'enfant', 6, 'Classe du retard', 1, 18, 'Europe/Paris');
+INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
+  SELECT pg_temp.i('c1'), id, now() - interval '90 days' FROM ids WHERE cle LIKE 'e_';
+INSERT INTO public.sessions (id, teacher_id, groupe_id, started_at, ended_at, finance_ended_at, status)
+VALUES (pg_temp.i('s1'), pg_temp.i('prof'), pg_temp.i('c1'), now() - interval '5 hours', now() - interval '4 hours',
+        now() - interval '4 hours', 'ended');
+INSERT INTO public.session_participants (session_id, profile_id, role)
+  SELECT pg_temp.i('s1'), id, 'student' FROM ids WHERE cle LIKE 'e_';
+INSERT INTO public.session_events (session_id, profile_id, event_type, server_ts, source)
+SELECT s.id, pg_temp.i(x.e), x.t::public.session_event_type, s.started_at + x.m * interval '1 minute', x.src
+  FROM (VALUES ('e1', 'joined', 6, 'livekit_webhook'), ('e1', 'left', 58, 'user_action'),
+               ('e2', 'joined', 4, 'livekit_webhook'), ('e2', 'left', 58, 'user_action'),
+               ('e3', 'joined', 20, 'livekit_webhook'), ('e3', 'left', 58, 'user_action'),
+               ('e5', 'joined', 6, 'livekit_webhook'), ('e5', 'left', 58, 'livekit_webhook')) AS x(e, t, m, src),
+       public.sessions s WHERE s.id = pg_temp.i('s1');
+INSERT INTO public.session_presence_override (session_id, profile_id, etat, motif, decide_par)
+VALUES (pg_temp.i('s1'), pg_temp.i('e3'), 'excusee', 'fixture', pg_temp.i('direction'));
+SET LOCAL session_replication_role = 'origin';
+
+CREATE FUNCTION pg_temp.qui(p_qui text, p_role text, p_foyer uuid DEFAULT NULL) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE v text := json_build_object('sub', pg_temp.i(p_qui), 'aal', 'aal2', 'app_metadata',
+                    json_build_object('role', p_role, 'household_id', p_foyer))::text;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub', pg_temp.i(p_qui)::text, true);
+  PERFORM set_config('test.uid', pg_temp.i(p_qui)::text, true);
+  PERFORM set_config('request.jwt.claims', v, true);
+  PERFORM set_config('test.jwt', v, true);
+END $$;
+-- « prénom:état:mesure:retard » de chaque ligne lue.
+CREATE FUNCTION pg_temp.lit() RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v text;
+BEGIN
+  SET LOCAL ROLE authenticated;
+  SELECT string_agg(prenom || ':' || etat || ':' || presence_temps || ':' || coalesce(retard_minutes::text, '-'), ' '
+                    ORDER BY prenom) INTO v
+    FROM public.presence_seance_v WHERE session_id = pg_temp.i('s1');
+  RESET ROLE;
+  RETURN coalesce(v, '');
+END $$;
+CREATE FUNCTION pg_temp.histo(p_eleve text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v jsonb;
+BEGIN
+  SET LOCAL ROLE authenticated;
+  v := public.historique_seances_eleve(pg_temp.i(p_eleve)) -> 'seances' -> 0;
+  RESET ROLE;
+  RETURN concat_ws(':', v ->> 'presence', coalesce(v ->> 'retard_minutes', '-'), v ->> 'minutes_connectees');
+END $$;
+CREATE FUNCTION pg_temp.vrai(p boolean, p_label text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  IF p IS NOT TRUE THEN RAISE EXCEPTION 'ROUGE : %', p_label; END IF;
+  RAISE NOTICE 'OK %', p_label;
+END $$;
+CREATE FUNCTION pg_temp.egal(p text, p_attendu text, p_label text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  IF p IS DISTINCT FROM p_attendu THEN RAISE EXCEPTION 'ROUGE : % (lu « % »)', p_label, p; END IF;
+  RAISE NOTICE 'OK %', p_label;
+END $$;
+
+SELECT pg_temp.qui('direction', 'admin');
+SELECT pg_temp.egal(pg_temp.lit(), 'Eleve1:sortie:presente:6 Eleve2:sortie:presente:- Eleve3:excusee:excusee:- '
+  || 'Eleve4:absente:absente:- Eleve5:deconnectee:presente:6', '1 le retard reste, l etat en direct ne change pas');
+SELECT pg_temp.egal(pg_temp.histo('e1'), 'presente:6:52', '4 l historique de la direction');
+SELECT pg_temp.egal(pg_temp.histo('e2'), 'presente:-:54', '4 l historique sans retard');
+
+SAVEPOINT reglage;
+SET LOCAL session_replication_role = 'replica';
+INSERT INTO public.app_config (key, value) VALUES ('presence.seuil_retard_secondes', '600'::jsonb)
+  ON CONFLICT (key) DO UPDATE SET value = excluded.value;
+SET LOCAL session_replication_role = 'origin';
+SELECT pg_temp.vrai(pg_temp.lit() !~ ':6( |$)', '2 le seuil est le reglage');
+ROLLBACK TO SAVEPOINT reglage;
+
+SELECT pg_temp.qui('prof', 'teacher');
+SELECT pg_temp.vrai(pg_temp.lit() LIKE 'Eleve1:sortie:presente:6 %', '3 l enseignant lit la meme mesure');
+SELECT pg_temp.egal(pg_temp.histo('e1'), 'presente:6:52', '4 l historique de l enseignant');
+SELECT pg_temp.qui('t1', 'guardian', pg_temp.foyer_de(pg_temp.i('e1')));
+SELECT pg_temp.egal(pg_temp.lit(), 'Eleve1:sortie:presente:6', '3 le tuteur lit son enfant');
+SELECT pg_temp.egal(pg_temp.histo('e1'), 'presente:6:52', '4 l historique du tuteur');
+SELECT pg_temp.vrai(public.retard_seance(pg_temp.i('s1'), pg_temp.i('e5')) IS NULL, '3 rien sur l enfant d un autre');
+SELECT pg_temp.vrai(NOT has_function_privilege('anon', 'public.retard_seance(uuid,uuid)', 'EXECUTE')
+                    AND NOT has_function_privilege('authenticated', 'private.retard_reel(uuid,uuid)', 'EXECUTE'),
+                    '3 anon n execute rien, personne n appelle le calcul');
+
+\ir ../migrations/20261226330000_retard_apres_la_seance.sql
+SELECT pg_temp.qui('direction', 'admin');
+SELECT pg_temp.vrai(pg_temp.lit() LIKE 'Eleve1:sortie:presente:6 %', '5 la migration se rejoue');
+ROLLBACK;

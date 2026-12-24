@@ -19,6 +19,13 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   cours, parce que `mes_seances_v` rend toujours l'enseignant prévu (`sessions.teacher_id`). À rendre par le serveur :
   l'enseignant qui donne vraiment la séance, avec son titre ; l'écran le lit ensuite (`_AvecEnseignant`,
   `lib/features/accueil_eleve/accueil_eleve_page.dart`), et tout écran qui lit la même vue est à relire.
+- **UNE SÉANCE FINIE SE LIT PAR SA PRÉSENCE, LA MÊME PHRASE PARTOUT** (pilote, 24/12/2026, trois défauts vus sur la version
+  en ligne) : À LIVRER avec #1097, **une migration** à installer : `20261226330000_retard_apres_la_seance.sql`. « Avec
+  Sayyid Idris » sur l'accueil de l'élève ; « Dernière séance » du parent dit la présence, plus l'état du lien ; le retard
+  reste écrit une fois l'élève sorti (seuil : `presence.seuil_retard_secondes`). Lecture unique :
+  `lib/core/presence/presence_finie.dart` (accueil, historique, suivi, enseignant, direction, cahier). Restent à part : les
+  mots de la page « Revenus » de l'enseignant, et une correction de la direction, dite « Correction manuelle » à la famille
+  et « Présence » à l'enseignant et à la direction. Rien n'est prouvé en production.
 - **MOUSHAF, RETOUCHES DE RELECTURE** (pilote, 24/12/2026) : À LIVRER, branche `claude/moushaf-retouches`, sans migration.
   Une autre recherche ne laisse plus les anciens versets touchables ; un signet posé ou retiré à l'instant n'est plus
   perdu quand l'horloge de l'appareil retarde.

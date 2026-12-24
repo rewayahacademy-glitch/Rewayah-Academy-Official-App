@@ -173,6 +173,7 @@ class PresenceParticipant {
     this.sortieLe,
     this.minutesConnectees,
     this.minutesPrevues,
+    this.retardMinutes,
     this.presenceTemps = PresenceTemps.inconnue,
   });
 
@@ -197,6 +198,7 @@ class PresenceParticipant {
             ?.toLocal(),
         minutesConnectees: (json['minutes_connectees'] as num?)?.toInt(),
         minutesPrevues: (json['minutes_prevues'] as num?)?.toInt(),
+        retardMinutes: (json['retard_minutes'] as num?)?.toInt(),
         presenceTemps: PresenceTemps.depuisSql(
           json['presence_temps'] as String?,
         ),
@@ -253,6 +255,11 @@ class PresenceParticipant {
 
   /// Duree prevue de la seance, en minutes.
   final int? minutesPrevues;
+
+  /// Les minutes de retard a l'entree, au-dela du seuil regle par la direction
+  /// (calcul serveur) ; nul sans retard, ou quand elle a decide elle-meme. Il
+  /// reste apres la seance, quand [etat] ne dit plus « en retard ».
+  final int? retardMinutes;
 
   /// Present, presence partielle ou absent, au temps reel.
   final PresenceTemps presenceTemps;

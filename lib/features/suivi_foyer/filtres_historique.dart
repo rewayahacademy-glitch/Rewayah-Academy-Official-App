@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/planning/service_planning.dart';
+import '../../core/presence/presence_finie.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_observation/guardian_session_visit.dart';
@@ -10,6 +11,8 @@ import '../../core/tc_observation/port_historique_observations.dart';
 import '../../core/widgets/ligne_presence.dart';
 import '../../core/widgets/status_pill.dart';
 import 'vue_suivi_foyer.dart';
+
+export '../../core/presence/presence_finie.dart' show dureeLisible;
 
 // L'Historique du tuteur : filtres, statuts et mises en forme, en fonctions
 // pures. Les deux segments (Seances, Observations) et les deux details les
@@ -179,7 +182,20 @@ StatutHistorique statutDe(LigneSuivi ligne) {
     case SortDuCours.tenu:
       break;
   }
-  final EtatPresence etat = ligne.presence.etat;
+  return statutPresenceFinie(
+    ligne.mesure,
+    etat: ligne.presence.etat,
+    premieresHeures: ligne.premieresHeures,
+  );
+}
+
+/// Le statut de l'eleve a une seance finie et tenue. L'Accueil et l'Historique
+/// le lisent ici, jamais par l'etat du lien.
+StatutHistorique statutPresenceFinie(
+  PresenceParticipant? mesure, {
+  required EtatPresence etat,
+  required bool premieresHeures,
+}) {
   // Une decision de la direction prime sur la mesure.
   if (etat == EtatPresence.corrigeeManuel) {
     return StatutHistorique.corrigee;
@@ -187,10 +203,11 @@ StatutHistorique statutDe(LigneSuivi ligne) {
   if (etat == EtatPresence.excusee) {
     return StatutHistorique.excusee;
   }
-  // Sinon, la mesure du serveur (`presence_temps`), quand elle existe.
-  return switch (ligne.mesure?.presenceTemps ?? PresenceTemps.inconnue) {
+  // Sinon, la mesure du serveur (`presence_temps`), quand elle existe. Le retard
+  // vient de `retard_minutes` : l'etat en direct l'oublie des que l'eleve sort.
+  return switch (mesure?.presenceTemps ?? PresenceTemps.inconnue) {
     PresenceTemps.presente =>
-      etat == EtatPresence.enRetard
+      mesure?.retardMinutes != null || etat == EtatPresence.enRetard
           ? StatutHistorique.retard
           : StatutHistorique.presence,
     PresenceTemps.partielle => StatutHistorique.partielle,
@@ -198,7 +215,7 @@ StatutHistorique statutDe(LigneSuivi ligne) {
     PresenceTemps.excusee => StatutHistorique.excusee,
     PresenceTemps.inconnue => _depuisEtat(
       etat,
-      premieresHeures: ligne.premieresHeures,
+      premieresHeures: premieresHeures,
     ),
   };
 }
@@ -220,27 +237,31 @@ bool presenceMesuree(LigneSuivi ligne) =>
 /// Le libelle de la pastille d'une ligne : le retard porte ses minutes de
 /// retard quand elles sont connues, la presence partielle ses minutes de
 /// connexion.
-String libelleStatut(LigneSuivi ligne) {
-  final StatutHistorique statut = statutDe(ligne);
-  if (statut == StatutHistorique.retard) {
-    final Duration? retard = ligne.presence.ecoule;
-    if (retard != null && retard.inMinutes > 0) {
-      return LibellesGroupe.insecable(
-        t.historique.etat.retard(minutes: retard.inMinutes),
-      );
-    }
-  }
-  final int? minutes = ligne.mesure?.minutesConnectees;
-  if (statut == StatutHistorique.partielle && minutes != null && minutes > 0) {
-    return LibellesGroupe.insecable(
-      t.historique.etat.avecDuree(
-        etat: statut.libelle,
-        duree: dureeLisible(Duration(minutes: minutes)),
-      ),
-    );
-  }
-  return statut.libelle;
-}
+String libelleStatut(LigneSuivi ligne) => libellePresenceFinie(
+  statutDe(ligne),
+  ligne.mesure,
+  retardMinutes: ligne.presence.ecoule?.inMinutes,
+);
+
+/// La phrase d'un statut avec sa mesure, la meme sur l'Accueil et dans
+/// l'Historique. [retardMinutes] ne sert que si le serveur ne rend pas encore
+/// le retard.
+String libellePresenceFinie(
+  StatutHistorique statut,
+  PresenceParticipant? mesure, {
+  int? retardMinutes,
+}) => switch (statut) {
+  StatutHistorique.retard => phraseRetard(
+    mesure?.retardMinutes ?? retardMinutes,
+  ),
+  StatutHistorique.partielle =>
+    phrasePresenceFinie(
+          PresenceTemps.partielle,
+          minutesConnectees: mesure?.minutesConnectees,
+        ) ??
+        statut.libelle,
+  _ => statut.libelle,
+};
 
 /// Le statut d'un groupe de visites : tant qu'une visite n'a pas de sortie,
 /// le groupe dit « Sortie non enregistree », jamais « Terminee ».
@@ -431,39 +452,11 @@ String dateMoyenne(DateTime instant) =>
 String plageHoraire(DateTime debut, DateTime fin) =>
     t.historique.plage(debut: heureMinute(debut), fin: heureMinute(fin));
 
-/// Une duree lisible : « 48 s », « 2 min », « 1 min 42 s », « 1 h », « 1 h 05
-/// ». Insecable : jamais scindee sur deux lignes.
-String dureeLisible(Duration duree) =>
-    LibellesGroupe.insecable(_dureeSecable(duree));
-
 /// La meme duree affichee seule, comme valeur (« Duree prevue / 45 min ») :
 /// ancree pour garder son ordre en interface de droite a gauche. Dans une
 /// phrase, [dureeLisible] suffit.
 String dureeSeule(Duration duree) =>
     LibellesGroupe.ancreSens(dureeLisible(duree));
-
-String _dureeSecable(Duration duree) {
-  final int secondes = duree.inSeconds < 0 ? 0 : duree.inSeconds;
-  if (secondes < 60) {
-    return LibellesGroupe.insecable(t.historique.duree.secondes(s: secondes));
-  }
-  if (secondes < 3600) {
-    final int m = secondes ~/ 60;
-    final int s = secondes % 60;
-    return s == 0
-        ? LibellesGroupe.insecable(t.historique.duree.minutes(m: m))
-        : LibellesGroupe.insecable(
-            t.historique.duree.minutesSecondes(m: m, s: s),
-          );
-  }
-  final int h = secondes ~/ 3600;
-  final int m = (secondes % 3600) ~/ 60;
-  return m == 0
-      ? LibellesGroupe.insecable(t.historique.duree.heures(h: h))
-      : LibellesGroupe.insecable(
-          t.historique.duree.heuresMinutes(h: h, m: _deux(m)),
-        );
-}
 
 /// Le decalage de l'heure affichee sur UTC : « +02:00 », « -05:30 ».
 String decalageUtc(DateTime instantLocal) {

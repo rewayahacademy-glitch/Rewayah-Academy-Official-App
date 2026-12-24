@@ -215,13 +215,32 @@ class StatutsCahier {
     required this.aConfirmer,
   });
 
-  /// Compte les statuts des participants.
-  factory StatutsCahier.depuis(List<ParticipantBrouillon> participants) {
+  /// Compte les statuts des participants. [mesures] : la presence mesuree de
+  /// chacun, qui passe avant l'etat du brouillon.
+  factory StatutsCahier.depuis(
+    List<ParticipantBrouillon> participants, {
+    Map<String, PresenceParticipant> mesures =
+        const <String, PresenceParticipant>{},
+  }) {
     int presents = 0;
     int absents = 0;
     int enRetard = 0;
     int aConfirmer = 0;
     for (final ParticipantBrouillon p in participants) {
+      final PresenceParticipant? mesure = mesures[p.membre.studentId];
+      switch (mesure?.presenceTemps) {
+        case PresenceTemps.presente:
+          mesure!.retardMinutes == null ? presents++ : enRetard++;
+          continue;
+        case PresenceTemps.partielle:
+          presents++;
+          continue;
+        case PresenceTemps.absente || PresenceTemps.excusee:
+          absents++;
+          continue;
+        case PresenceTemps.inconnue || null:
+          break;
+      }
       switch (etatPresenceApresSeance(p.presence, entreLe: p.entreLe)) {
         case EtatPresence.presente ||
             EtatPresence.reconnectee ||

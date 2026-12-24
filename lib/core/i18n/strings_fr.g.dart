@@ -6475,15 +6475,6 @@ class Traductions$historiqueSeances$fr {
 	/// fr: '{jour} {numero} {mois}'
 	String date({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}';
 
-	/// fr: 'Présent'
-	String get present => 'Présent';
-
-	/// fr: 'Présent en partie'
-	String get partiel => 'Présent en partie';
-
-	/// fr: 'Absent'
-	String get absent => 'Absent';
-
 	/// fr: 'Présence pas encore connue'
 	String get inconnu => 'Présence pas encore connue';
 

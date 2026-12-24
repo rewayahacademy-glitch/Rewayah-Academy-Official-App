@@ -15,6 +15,9 @@ import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../suivi_foyer/filtres_historique.dart'
+    show StatutHistorique, libellePresenceFinie, statutPresenceFinie;
+import '../suivi_foyer/vue_suivi_foyer.dart' show delaiVerificationPresence;
 import 'bloc_seance.dart';
 import 'liste_preparation.dart';
 
@@ -149,11 +152,30 @@ class LigneDerniereSeance extends StatelessWidget {
     if (lue == null || lue.isLoading && !lue.hasValue) {
       return null;
     }
-    final VuePresence vue = VuePresence.depuis(
-      ligne: lue.value,
-      maintenant: (maintenantServeurUtc ?? seance.finPrevueUtc).toLocal(),
+    final PresenceParticipant? ligne = lue.value;
+    final DateTime maintenant = maintenantServeurUtc ?? seance.finPrevueUtc;
+    // La classe continue au-dela de l'heure : l'etat en direct a encore un sens.
+    if (affichage.etat == EtatSeanceFamille.enDirect ||
+        affichage.etat == EtatSeanceFamille.prolongee) {
+      final VuePresence vue = VuePresence.depuis(
+        ligne: ligne,
+        maintenant: maintenant.toLocal(),
+      );
+      return StatusPill(libelle: LignePresence.libelle(vue.etat), ton: vue.ton);
+    }
+    // Finie : la presence consolidee, la meme phrase que l'Historique, jamais
+    // l'etat du lien (« A quitté le cours », « Lien coupé »).
+    final StatutHistorique fini = statutPresenceFinie(
+      ligne,
+      etat: ligne?.etat ?? EtatPresence.inconnu,
+      premieresHeures: maintenant.isBefore(
+        seance.finPrevueUtc.add(delaiVerificationPresence),
+      ),
     );
-    return StatusPill(libelle: LignePresence.libelle(vue.etat), ton: vue.ton);
+    return StatusPill(
+      libelle: libellePresenceFinie(fini, ligne),
+      ton: fini.ton,
+    );
   }
 }
 

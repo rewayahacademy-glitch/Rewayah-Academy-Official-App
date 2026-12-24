@@ -261,3 +261,5 @@ scenarios_famille_compte_eleves.sql
 scenarios_push_pendant_seance.sql
 # Le remplaçant lit les prénoms de la séance qu'il a prise (24/12).
 scenarios_presence_remplacant.sql
+# « Retard » se lit encore après la séance (24/12).
+scenarios_retard_apres_seance.sql
