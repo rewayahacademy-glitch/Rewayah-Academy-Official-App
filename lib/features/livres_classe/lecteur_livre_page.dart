@@ -646,8 +646,14 @@ class _OuverturesAuDoigtEtat extends State<_OuverturesAuDoigt> {
   /// L'ouverture ou le feuilletage est, ou va.
   late int _but;
 
-  /// Vrai pendant que [_suivre] prend la main : le tour qu'il interrompt finit
-  /// alors, et cette fin n'est pas un geste du doigt.
+  /// Le tour qu'une fleche a lance ; `null` une fois fini.
+  Future<void>? _tour;
+
+  /// La largeur d'une ouverture a l'ecran.
+  double? _largeur;
+
+  /// Vrai pendant que [_rejoindre] prend la main : le tour qu'il interrompt
+  /// finit alors, et cette fin n'est pas un geste du doigt.
   bool _prendLaMain = false;
 
   int get _rang => widget.debuts.indexOf(widget.debut);
@@ -680,19 +686,38 @@ class _OuverturesAuDoigtEtat extends State<_OuverturesAuDoigt> {
     if (!mounted || !_feuillets.hasClients || _but == _rang) return;
     _but = _rang;
     final Duration duree = AppMouvement.duree(context, AppMouvement.navigation);
+    _rejoindre((_but - _feuillets.page!).abs() > 1 ? Duration.zero : duree);
+  }
+
+  /// Va a l'ouverture [_but], en [duree].
+  void _rejoindre(Duration duree) {
     _prendLaMain = true;
-    if ((_rang - _feuillets.page!).abs() > 1 || duree == Duration.zero) {
-      _feuillets.jumpToPage(_rang);
+    if (duree == Duration.zero) {
+      _feuillets.jumpToPage(_but);
     } else {
+      final Future<void> tour = _tour = _feuillets.animateToPage(
+        _but,
+        duration: duree,
+        curve: AppMouvement.entree,
+      );
       unawaited(
-        _feuillets.animateToPage(
-          _rang,
-          duration: duree,
-          curve: AppMouvement.entree,
-        ),
+        tour.whenComplete(() {
+          if (_tour == tour) _tour = null;
+        }),
       );
     }
     _prendLaMain = false;
+  }
+
+  /// La tablette pivote ou la fenetre change pendant un tour : il visait un
+  /// endroit de l'ancienne largeur. L'ouverture demandee se montre tout de
+  /// suite.
+  bool _mesurer(ScrollMetricsNotification n) {
+    final double largeur = n.metrics.viewportDimension;
+    if (largeur == _largeur) return false;
+    _largeur = largeur;
+    if (_tour != null) _rejoindre(Duration.zero);
+    return false;
   }
 
   /// Le doigt a change d'ouverture : le numero et les fleches le disent.
@@ -713,16 +738,19 @@ class _OuverturesAuDoigtEtat extends State<_OuverturesAuDoigt> {
           _dire(_feuillets.page!.round());
           return false;
         },
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: PageView.builder(
-            controller: _feuillets,
-            allowImplicitScrolling: true,
-            itemCount: widget.debuts.length,
-            onPageChanged: _dire,
-            itemBuilder: (BuildContext context, int rang) => Directionality(
-              textDirection: sens,
-              child: widget.ouverture(widget.debuts[rang]),
+        child: NotificationListener<ScrollMetricsNotification>(
+          onNotification: _mesurer,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: PageView.builder(
+              controller: _feuillets,
+              allowImplicitScrolling: true,
+              itemCount: widget.debuts.length,
+              onPageChanged: _dire,
+              itemBuilder: (BuildContext context, int rang) => Directionality(
+                textDirection: sens,
+                child: widget.ouverture(widget.debuts[rang]),
+              ),
             ),
           ),
         ),
