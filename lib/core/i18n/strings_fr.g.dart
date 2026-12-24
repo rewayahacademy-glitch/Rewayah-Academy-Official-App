@@ -41916,6 +41916,9 @@ class Traductions$recrutement$parcours$langues$fr {
 	/// fr: 'Portugais'
 	String get pt => 'Portugais';
 
+	/// fr: 'Espagnol'
+	String get es => 'Espagnol';
+
 	/// fr: 'Russe'
 	String get ru => 'Russe';
 
