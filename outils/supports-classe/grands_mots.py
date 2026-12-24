@@ -14,7 +14,8 @@ from versets import coupes, os_de, separe
 # Ou une page peut finir au milieu d'un verset, et ce que cela coute : « qala », « jim », « sala » (continuer est mieux). Le signe est celui du mushaf, jamais un choix d'ici.
 FIN_DE_PAGE = {"ۗ": 3, "ۚ": 4, "ۖ": 9}
 # Une page ne finit jamais sur « malheur a ceux qui prient » (107:4), sur « l'homme est certes en perdition » (103:2) ni sur « Nous l'avons ramene au plus bas des bas » (95:5) sans la suite, « sauf ceux qui croient » pour les
-# deux dernieres ; et, quand c'est possible, pas juste avant un verset qui commence par « sauf », « ceux qui » ou « celui qui » : la suite est sous les yeux.
+# deux dernieres ; ni sur « quant a celui qui… » sans son « alors… » (`sans_reponse` : 79:37, 80:5, 84:7, 92:5, 101:6…) ; et, quand c'est possible, pas juste avant un verset qui commence par « sauf », « ceux qui »
+# ou « celui qui » : la suite est sous les yeux.
 JAMAIS = {(95, 5), (103, 2), (107, 4)}
 SUITE = ("إلا", "الذين", "الذي", "التي")
 
@@ -41,12 +42,12 @@ def lire(depot):
 
 def liee(s, b, V):
     """Ce que coute une page qui finit apres le verset b, quand la suite en depend."""
-    if (s, b) in JAMAIS:
+    if (s, b) in JAMAIS or sans_reponse(b, V):
         return 1e6
     if b >= len(V):
         return 0
     mot = "".join(c for c in V[b][0].replace("ٱ", "ا") if "\u0621" <= c <= "\u064a")
-    return 5 if mot in SUITE or sans_reponse(b, V) else 0
+    return 5 if mot in SUITE else 0
 
 
 def sans_reponse(b, V):
