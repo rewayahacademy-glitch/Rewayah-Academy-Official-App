@@ -136,9 +136,6 @@ class GesteRemboursement extends ChangeNotifier {
   /// Celle d'une relance, gardee tant que son issue est inconnue.
   String? _cleRelance;
 
-  /// Le paiement que la direction rend d'elle-meme.
-  String? _paiementId;
-
   /// Le dernier geste envoye, pour « Verifier ».
   Future<DemandeValidation> Function()? _dernier;
 
@@ -181,6 +178,15 @@ class GesteRemboursement extends ChangeNotifier {
   /// la meme decision.
   bool get verrouille => enCours || inconnue;
 
+  /// Vrai aussi pendant la seconde confirmation : la somme qu'elle annonce ne
+  /// bouge pas sous elle.
+  @protected
+  bool get engage => verrouille || _question;
+
+  /// Vrai quand la feuille est fermee.
+  @protected
+  bool get libere => _libere;
+
   /// Ou en est la demande.
   EtapeRemboursement? get etape => _etapeSue ?? _demande?.remboursement?.etape;
 
@@ -195,11 +201,20 @@ class GesteRemboursement extends ChangeNotifier {
 
   /// La direction rend d'elle-meme : voici ce que le serveur dit de la raison
   /// choisie, ou `null` tant qu'elle n'a pas choisi.
+  @protected
   void preparer(RegleSaisie? regle) {
     _ouvrirSaisie(regle);
-    message = null;
     notifyListeners();
   }
+
+  /// La direction rend d'elle-meme, et ce que la feuille montrait a change :
+  /// relit le paiement.
+  @protected
+  Future<void> relirePaiement() async {}
+
+  /// Plus rien n'attend : ce qui s'est relu pendant le geste peut se poser.
+  @protected
+  void auRepos() {}
 
   void _poser(DemandeValidation d) {
     _demande = d;
@@ -229,59 +244,61 @@ class GesteRemboursement extends ChangeNotifier {
   /// la feuille.
   Future<void> accepter(BuildContext context) async {
     final DemandeValidation? d = _demande;
-    final SaisieRemboursement? s = saisie;
-    if (d == null || s == null) return;
+    if (d == null) return;
     await _confirmer(
       context,
       eleve: d.objet,
-      geste: (Montant montant) => _port.decider(
+      geste: (_Decision x) => _port.decider(
         demandeId: d.id,
         accepter: true,
         cle: _cle,
-        montant: montant,
-        resteEnClasse: s.resteEnClasse,
-        motif: s.motifEcrit,
-        reference: s.referenceEcrite,
+        montant: x.montant,
+        resteEnClasse: x.resteEnClasse,
+        motif: x.mots,
+        reference: x.reference,
       ),
     );
   }
 
   /// Rend d'elle-meme le paiement [paiementId] de [eleve].
+  @protected
   Future<void> rendre(
     BuildContext context, {
     required String paiementId,
     required RaisonRemboursement raison,
     required String eleve,
-  }) async {
-    final SaisieRemboursement? s = saisie;
-    if (s == null) return;
-    _paiementId = paiementId;
-    await _confirmer(
-      context,
-      eleve: eleve,
-      geste: (Montant montant) => _port.rendre(
-        paiementId: paiementId,
-        raison: raison,
-        cle: _cle,
-        montant: montant,
-        mot: s.motifEcrit,
-        resteEnClasse: s.resteEnClasse,
-        reference: s.referenceEcrite,
-      ),
-    );
-  }
+  }) => _confirmer(
+    context,
+    eleve: eleve,
+    geste: (_Decision x) => _port.rendre(
+      paiementId: paiementId,
+      raison: raison,
+      cle: _cle,
+      montant: x.montant,
+      mot: x.mots,
+      resteEnClasse: x.resteEnClasse,
+      reference: x.reference,
+    ),
+  );
 
   /// La seconde confirmation : elle redit la somme et ce qui suivra. « Annuler »
   /// a le focus ; un double appui n'en ouvre pas une deuxieme.
   Future<void> _confirmer(
     BuildContext context, {
     required String eleve,
-    required Future<DemandeValidation> Function(Montant montant) geste,
+    required Future<DemandeValidation> Function(_Decision decision) geste,
   }) async {
     final SaisieRemboursement? s = saisie;
-    if (s == null || verrouille || _question || !s.verifier(context)) return;
+    if (s == null || engage || !s.verifier(context)) return;
     final Montant? montant = s.montant;
     if (montant == null) return;
+    // Lue une fois : « Verifier » rejoue exactement cette decision.
+    final _Decision decision = (
+      montant: montant,
+      resteEnClasse: s.resteEnClasse,
+      mots: s.motifEcrit,
+      reference: s.referenceEcrite,
+    );
     final p = t.admin.finance.pai;
     final b = t.remboursement.direction.boutons;
     final String somme = formaterMontant(montant);
@@ -297,8 +314,9 @@ class GesteRemboursement extends ChangeNotifier {
       annulerParDefaut: true,
     );
     _question = false;
-    if (!oui || _libere) return;
-    await _agir(() => geste(montant));
+    if (_libere) return;
+    if (!oui) return auRepos();
+    await _agir(() => geste(decision));
   }
 
   /// La direction refuse : elle ecrit d'abord pourquoi.
@@ -394,6 +412,8 @@ class GesteRemboursement extends ChangeNotifier {
     } on Object {
       message = m.inconnu;
       inconnue = true;
+      // Peut-etre enregistree : les listes disent ce que le serveur en sait.
+      relireRemboursements(_portee);
     } finally {
       _finir();
     }
@@ -402,6 +422,7 @@ class GesteRemboursement extends ChangeNotifier {
   void _finir() {
     enCours = false;
     if (!_libere) {
+      if (!inconnue) auRepos();
       notifyListeners();
       return;
     }
@@ -423,6 +444,7 @@ class GesteRemboursement extends ChangeNotifier {
   /// Le serveur a rendu la demande : la feuille la montre, les listes et les
   /// compteurs se relisent.
   void _recevoir(DemandeValidation d) {
+    final bool dejaParti = _depart(_demande?.remboursement);
     if (!_libere) {
       _poser(d);
     } else {
@@ -431,22 +453,22 @@ class GesteRemboursement extends ChangeNotifier {
     }
     change = true;
     final RemboursementAValider? r = d.remboursement;
-    _portee
-      ..invalidate(demandesValidationProvider)
-      ..invalidate(remboursementsAValiderProvider)
-      ..invalidate(elevesPourPaiementProvider)
-      ..invalidate(elevesRemboursablesProvider);
+    relireRemboursements(_portee);
     if (d.objetId case final String eleve) {
       _portee.invalidate(paiementsRemboursablesProvider(eleve));
     }
     if (r == null) return;
     _portee.invalidate(previsionRemboursementProvider(r.paiementId));
-    // L'eleve quitte sa classe, ou son depart est enregistre : sa fiche et les
-    // effectifs changent partout.
-    if (r.sortiLe != null || (r.etape.estAcceptee && r.finLe != null)) {
+    // Sa fiche et les effectifs changent partout, une seule fois.
+    if (_depart(r) && !dejaParti) {
       _portee.read(personnesModifieesProvider.notifier).signaler();
     }
   }
+
+  /// Vrai quand l'eleve a quitte sa classe, ou que son depart est enregistre.
+  static bool _depart(RemboursementAValider? r) =>
+      r != null &&
+      (r.sortiLe != null || (r.etape.estAcceptee && r.finLe != null));
 
   /// Envoie, puis relit la demande : l'etape affichee est celle du serveur. Un
   /// envoi refuse par la banque et un envoi parti sans reponse ne se
@@ -520,16 +542,16 @@ class GesteRemboursement extends ChangeNotifier {
     final bool relire =
         somme ||
         switch (motif) {
+          MotifRefusRemboursement.raisonNonApplicable ||
           MotifRefusRemboursement.enCours ||
           MotifRefusRemboursement.refusInterdit ||
+          MotifRefusRemboursement.demandeEnAttente ||
           MotifRefusRemboursement.choixClasseContraire ||
           MotifRefusRemboursement.dejaDecidee => true,
           _ => false,
         };
     if (_demande == null) {
-      if (_paiementId case final String id) {
-        _portee.invalidate(previsionRemboursementProvider(id));
-      }
+      if (relire) await relirePaiement();
     } else if (relire && await _relire() == _Relecture.absente) {
       message = d.manque.fermee;
       fermee = true;
@@ -612,7 +634,8 @@ class GesteRemboursement extends ChangeNotifier {
       MotifRefusRemboursement.motifRequis => refuse ? m.motifRefus : m.motif,
       MotifRefusRemboursement.dejaDecidee => m.dejaDecidee,
       MotifRefusRemboursement.saisie => m.tropLong(n: motifRemboursementMax),
-      MotifRefusRemboursement.introuvable => m.fermee,
+      MotifRefusRemboursement.introuvable =>
+        _demande == null ? m.paiementIntrouvable : m.fermee,
       MotifRefusRemboursement.acces => m.acces,
       MotifRefusRemboursement.sommeTropBasse ||
       MotifRefusRemboursement.autre => m.panne,
@@ -630,6 +653,22 @@ class GesteRemboursement extends ChangeNotifier {
 }
 
 enum _Relecture { lue, absente, ratee }
+
+/// Ce que la direction a decide, tel qu'elle l'a confirme.
+typedef _Decision = ({
+  Montant montant,
+  bool? resteEnClasse,
+  String? mots,
+  String? reference,
+});
+
+/// Relit ce que les listes disent des remboursements : a decider, a envoyer,
+/// eleves qui ont encore une somme a recevoir, reste a payer.
+void relireRemboursements(ProviderContainer portee) => portee
+  ..invalidate(demandesValidationProvider)
+  ..invalidate(remboursementsAValiderProvider)
+  ..invalidate(elevesPourPaiementProvider)
+  ..invalidate(elevesRemboursablesProvider);
 
 /// Ce qui suivra l'accord, redit dans la seconde confirmation.
 String _consequence(SaisieRemboursement s) {
@@ -857,7 +896,6 @@ class DemandeDecidee extends StatefulWidget {
 }
 
 class _EtatDemandeDecidee extends State<DemandeDecidee> {
-  final GlobalKey _haut = GlobalKey();
   final GlobalKey _refus = GlobalKey();
   late EtapeRemboursement? _etape = widget.geste.etape;
   late bool _refuse = widget.geste.refuse;
@@ -866,6 +904,9 @@ class _EtatDemandeDecidee extends State<DemandeDecidee> {
   void initState() {
     super.initState();
     widget.geste.addListener(_suivre);
+    // La demande prend la place de ce que la direction vient de remplir : elle
+    // se lit depuis le haut.
+    _remonter();
   }
 
   @override
@@ -882,14 +923,30 @@ class _EtatDemandeDecidee extends State<DemandeDecidee> {
     final bool refus = g.refuse && !_refuse;
     _etape = g.etape;
     _refuse = g.refuse;
-    if (!etape && !refus) return;
-    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-      final BuildContext? cible = (etape ? _haut : _refus).currentContext;
-      if (cible == null || !cible.mounted) return;
-      unawaited(Scrollable.ensureVisible(cible));
-      if (refus) g.noeudRefus.requestFocus();
-    });
+    if (etape) {
+      _remonter();
+    } else if (refus) {
+      _ecrireLeRefus();
+    }
   }
+
+  /// Revient en haut de la feuille, titre compris.
+  void _remonter() =>
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        if (!mounted) return;
+        final ScrollPosition? feuille = Scrollable.maybeOf(context)?.position;
+        if (feuille == null || !feuille.hasContentDimensions) return;
+        feuille.jumpTo(feuille.minScrollExtent);
+      });
+
+  /// Amene le motif a l'ecran : la direction l'ecrit tout de suite.
+  void _ecrireLeRefus() =>
+      WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+        final BuildContext? cible = _refus.currentContext;
+        if (cible == null || !cible.mounted) return;
+        unawaited(Scrollable.ensureVisible(cible));
+        widget.geste.noeudRefus.requestFocus();
+      });
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -922,7 +979,6 @@ class _EtatDemandeDecidee extends State<DemandeDecidee> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Semantics(
-          key: _haut,
           header: true,
           child: Text(
             d.objet,
@@ -1153,13 +1209,21 @@ typedef _Agir = ({String libelle, VoidCallback geste});
 /// les boutons. Il reste au-dessus du clavier.
 class PiedRemboursement extends ConsumerWidget {
   /// Cree le pied. [rendre] : la direction rend d'elle-meme.
-  const PiedRemboursement({required this.geste, super.key, this.rendre});
+  const PiedRemboursement({
+    required this.geste,
+    super.key,
+    this.rendre,
+    this.invite,
+  });
 
   /// Le geste de la direction.
   final GesteRemboursement geste;
 
   /// Rend le paiement choisi, quand il n'y a pas de demande.
   final Future<void> Function(BuildContext context)? rendre;
+
+  /// Ce qu'il faut faire avant que le bouton n'apparaisse.
+  final String? invite;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1193,12 +1257,18 @@ class PiedRemboursement extends ConsumerWidget {
     final String? message = g.message;
     final String? phrase =
         message ??
-        (horsLigne && (decide || g.attendEnvoi) ? v.horsLigne : null);
+        (horsLigne && (decide || g.attendEnvoi)
+            ? v.horsLigne
+            : g.demande == null && agir == null && !bloque
+            ? invite
+            : null);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (phrase != null) ...<Widget>[
+          // En pleine fenetre, le corps s'arrete au ras du pied.
+          Ecart.vMd,
           Semantics(
             liveRegion: message != null,
             child: Text(
@@ -1228,9 +1298,7 @@ class PiedRemboursement extends ConsumerWidget {
               )
             else if (!g.verrouille)
               ActionPrincipale(
-                libelle: agir != null && g.demande == null
-                    ? v.annuler
-                    : v.fermer,
+                libelle: g.demande == null && !bloque ? v.annuler : v.fermer,
                 niveau: NiveauAction.tertiaire,
                 onPress: () => Navigator.of(context).pop(),
               ),

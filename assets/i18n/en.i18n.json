@@ -9204,7 +9204,6 @@
         "enregistrer": "Record {dePrenom}'s payment",
         "annuler": "Cancel",
         "fermer": "Close",
-        "rembChargement": "Reading the payments…",
         "rembAucun": "No payment to refund for this student.",
         "rembErreur": "The refund could not be confirmed. Try again: it will go out only once.",
         "rembRefusePhrase": "The payment provider refused it: nothing went out. You can try again.",
@@ -15095,11 +15094,11 @@
         "unSeulPaiement": "Only one payment is on record.",
         "paieUnMois": "This payment covers a month of lessons, so it is not an extra one.",
         "sommeConforme": "The amount charged is the agreed price.",
-        "moisCommence": "The month you paid for has started, so it is not refunded. Lessons continue until {date}.",
-        "moisCommenceSansDate": "The month you paid for has started, so it is not refunded.",
+        "moisCommence": "The month that was paid for has started, so it is not refunded. Lessons continue until {date}.",
+        "moisCommenceSansDate": "The month that was paid for has started, so it is not refunded.",
         "dejaRendu": "This payment has already been refunded.",
         "enRoute": "A refund of this payment is already on its way.",
-        "rienARendre": "The sessions attended are already worth what you paid.",
+        "rienARendre": "The sessions attended are already worth what was paid.",
         "inconnue": "This reason does not apply to this payment."
       },
       "jamais": {
@@ -15149,8 +15148,8 @@
         "libre": "The agreement sets no amount in this case: it is up to you."
       },
       "classe": {
-        "sort": "The student leaves the class as soon as you accept.",
-        "sortSansClasse": "Any class request still open is closed as soon as you accept.",
+        "sort": "The student leaves the class as soon as you confirm.",
+        "sortSansClasse": "Any class request still open is closed as soon as you confirm.",
         "fin": "Lessons continue until {date}, then the student leaves the class.",
         "finDuMois": "Lessons continue until the end of the paid month, then the student leaves the class.",
         "parti": "The student has already left: nothing changes for the class."
@@ -15228,6 +15227,19 @@
       "sommeAChoisir": "Amount to be set",
       "aTraiter": "Refunds waiting for you",
       "listeIllisible": "The refund requests could not be loaded",
+      "rendre": {
+        "question": "What is the reason?",
+        "conseillee": "Suggested amount: {montant}.",
+        "choisirClasse": "You decide whether the student keeps the class.",
+        "choisirSansClasse": "You decide whether the student stays enrolled.",
+        "reste": "{paye} paid, of which {reste} can still be refunded.",
+        "aLaMain": "Recorded by hand",
+        "plusAnciens": "See older payments",
+        "demandeOuverte": "A request for this payment is already waiting for your decision.",
+        "voirDemande": "See the request",
+        "demandeDecidee": "This request has just been decided. Here is what can still be refunded.",
+        "demandeIllisible": "The request could not be opened. Try again."
+      },
       "manque": {
         "raison": "Choose a reason first.",
         "raisonNonApplicable": "This reason no longer applies to this payment. Choose another one.",
@@ -15241,10 +15253,11 @@
         "reference": "Enter the reference of the refund you made.",
         "demandeEnAttente": "A request for this payment is already waiting for your decision. Open it to decide.",
         "sortie": "The student could not be taken out of the class, so nothing was saved. Sort out the class first, then try again.",
-        "classeContraire": "This reason already settles what happens to the class. Close the request, open it again, then retry.",
+        "classeContraire": "This reason already settles what happens to the class. Close this, open it again, then try again.",
         "motif": "Write why you are refunding more than the suggested amount.",
         "motifRefus": "Write why you are declining.",
         "dejaDecidee": "This request has already been decided: here is where it stands.",
+        "paiementIntrouvable": "This payment is no longer on record. Close this, then open the list again.",
         "fermee": "This request no longer needs a decision. Close it, then open the list again.",
         "tropLong": "This text is too long: {n} characters at most.",
         "acces": "Your account does not allow this: it is reserved for the management.",

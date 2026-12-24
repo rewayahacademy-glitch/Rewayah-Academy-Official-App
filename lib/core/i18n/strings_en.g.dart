@@ -13337,6 +13337,7 @@ class _Traductions$remboursement$direction$en extends Traductions$remboursement$
 	@override String get sommeAChoisir => 'Amount to be set';
 	@override String get aTraiter => 'Refunds waiting for you';
 	@override String get listeIllisible => 'The refund requests could not be loaded';
+	@override late final _Traductions$remboursement$direction$rendre$en rendre = _Traductions$remboursement$direction$rendre$en._(_root);
 	@override late final _Traductions$remboursement$direction$manque$en manque = _Traductions$remboursement$direction$manque$en._(_root);
 }
 
@@ -24396,7 +24397,6 @@ class _Traductions$admin$finance$pai$en extends Traductions$admin$finance$pai$fr
 	@override String enregistrer({required Object dePrenom}) => 'Record ${dePrenom}\'s payment';
 	@override String get annuler => 'Cancel';
 	@override String get fermer => 'Close';
-	@override String get rembChargement => 'Reading the payments…';
 	@override String get rembAucun => 'No payment to refund for this student.';
 	@override String get rembErreur => 'The refund could not be confirmed. Try again: it will go out only once.';
 	@override String get rembRefusePhrase => 'The payment provider refused it: nothing went out. You can try again.';
@@ -27579,11 +27579,11 @@ class _Traductions$remboursement$demande$causes$en extends Traductions$rembourse
 	@override String get unSeulPaiement => 'Only one payment is on record.';
 	@override String get paieUnMois => 'This payment covers a month of lessons, so it is not an extra one.';
 	@override String get sommeConforme => 'The amount charged is the agreed price.';
-	@override String moisCommence({required Object date}) => 'The month you paid for has started, so it is not refunded. Lessons continue until ${date}.';
-	@override String get moisCommenceSansDate => 'The month you paid for has started, so it is not refunded.';
+	@override String moisCommence({required Object date}) => 'The month that was paid for has started, so it is not refunded. Lessons continue until ${date}.';
+	@override String get moisCommenceSansDate => 'The month that was paid for has started, so it is not refunded.';
 	@override String get dejaRendu => 'This payment has already been refunded.';
 	@override String get enRoute => 'A refund of this payment is already on its way.';
-	@override String get rienARendre => 'The sessions attended are already worth what you paid.';
+	@override String get rienARendre => 'The sessions attended are already worth what was paid.';
 	@override String get inconnue => 'This reason does not apply to this payment.';
 }
 
@@ -27665,8 +27665,8 @@ class _Traductions$remboursement$direction$classe$en extends Traductions$rembour
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get sort => 'The student leaves the class as soon as you accept.';
-	@override String get sortSansClasse => 'Any class request still open is closed as soon as you accept.';
+	@override String get sort => 'The student leaves the class as soon as you confirm.';
+	@override String get sortSansClasse => 'Any class request still open is closed as soon as you confirm.';
 	@override String fin({required Object date}) => 'Lessons continue until ${date}, then the student leaves the class.';
 	@override String get finDuMois => 'Lessons continue until the end of the paid month, then the student leaves the class.';
 	@override String get parti => 'The student has already left: nothing changes for the class.';
@@ -27804,6 +27804,26 @@ class _Traductions$remboursement$direction$pastilles$en extends Traductions$remb
 	@override String get pasArrive => 'Not received';
 }
 
+// Path: remboursement.direction.rendre
+class _Traductions$remboursement$direction$rendre$en extends Traductions$remboursement$direction$rendre$fr {
+	_Traductions$remboursement$direction$rendre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get question => 'What is the reason?';
+	@override String conseillee({required Object montant}) => 'Suggested amount: ${montant}.';
+	@override String get choisirClasse => 'You decide whether the student keeps the class.';
+	@override String get choisirSansClasse => 'You decide whether the student stays enrolled.';
+	@override String reste({required Object paye, required Object reste}) => '${paye} paid, of which ${reste} can still be refunded.';
+	@override String get aLaMain => 'Recorded by hand';
+	@override String get plusAnciens => 'See older payments';
+	@override String get demandeOuverte => 'A request for this payment is already waiting for your decision.';
+	@override String get voirDemande => 'See the request';
+	@override String get demandeDecidee => 'This request has just been decided. Here is what can still be refunded.';
+	@override String get demandeIllisible => 'The request could not be opened. Try again.';
+}
+
 // Path: remboursement.direction.manque
 class _Traductions$remboursement$direction$manque$en extends Traductions$remboursement$direction$manque$fr {
 	_Traductions$remboursement$direction$manque$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -27823,10 +27843,11 @@ class _Traductions$remboursement$direction$manque$en extends Traductions$rembour
 	@override String get reference => 'Enter the reference of the refund you made.';
 	@override String get demandeEnAttente => 'A request for this payment is already waiting for your decision. Open it to decide.';
 	@override String get sortie => 'The student could not be taken out of the class, so nothing was saved. Sort out the class first, then try again.';
-	@override String get classeContraire => 'This reason already settles what happens to the class. Close the request, open it again, then retry.';
+	@override String get classeContraire => 'This reason already settles what happens to the class. Close this, open it again, then try again.';
 	@override String get motif => 'Write why you are refunding more than the suggested amount.';
 	@override String get motifRefus => 'Write why you are declining.';
 	@override String get dejaDecidee => 'This request has already been decided: here is where it stands.';
+	@override String get paiementIntrouvable => 'This payment is no longer on record. Close this, then open the list again.';
 	@override String get fermee => 'This request no longer needs a decision. Close it, then open the list again.';
 	@override String tropLong({required Object n}) => 'This text is too long: ${n} characters at most.';
 	@override String get acces => 'Your account does not allow this: it is reserved for the management.';

@@ -342,6 +342,50 @@ class SuiviIllisible extends ConsumerWidget {
   }
 }
 
+/// Ce qui peut etre rendu n'a pas pu etre lu : dit, avec de quoi relire. Hors
+/// ligne, le bandeau de la page dit deja pourquoi.
+class RemboursementIllisible extends ConsumerWidget {
+  /// Cree la phrase.
+  const RemboursementIllisible({
+    required this.onRelire,
+    super.key,
+    this.enCours = false,
+  });
+
+  /// Relit.
+  final VoidCallback onRelire;
+
+  /// Vrai pendant la relecture.
+  final bool enCours;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final r = t.remboursement;
+    if (ref.watch(horsLigneProvider).value ?? false) {
+      return EtatSansDonnees(quoi: r.sansDonnees, onAction: onRelire);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(
+          r.erreur,
+          style: AppPalette.of(context).inkAlert.applyTo(
+            Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+          ),
+        ),
+        LienFleche(
+          libelle: t.commun.reessayer,
+          fleche: false,
+          alignerEnDebut: true,
+          enCours: enCours,
+          onPress: onRelire,
+        ),
+      ],
+    );
+  }
+}
+
 /// Ce qui ouvre le detail du paiement [p] : son recu quand le serveur en a un,
 /// et son remboursement dessous. `null` : rien a ouvrir, la ligne se lit.
 VoidCallback? ouvertureDuPaiement(
@@ -463,20 +507,7 @@ class BlocRemboursement extends ConsumerWidget {
       ];
     } else if (erreur != null) {
       corps = <Widget>[
-        if (ref.watch(horsLigneProvider).value ?? false)
-          EtatSansDonnees(quoi: r.sansDonnees, onAction: relire)
-        else ...<Widget>[
-          Text(r.erreur, style: palette.inkAlert.applyTo(corpsDeTexte)),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: LienFleche(
-              libelle: t.commun.reessayer,
-              fleche: false,
-              alignerEnDebut: true,
-              onPress: relire,
-            ),
-          ),
-        ],
+        RemboursementIllisible(enCours: lecture.isLoading, onRelire: relire),
       ];
     } else if (!lecture.hasValue) {
       corps = const <Widget>[Skeleton.texte(lignes: 2)];

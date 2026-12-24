@@ -28078,6 +28078,7 @@ class Traductions$remboursement$direction$fr {
 	/// fr: 'Les demandes de remboursement n'ont pas pu être chargées'
 	String get listeIllisible => 'Les demandes de remboursement n\'ont pas pu être chargées';
 
+	late final Traductions$remboursement$direction$rendre$fr rendre = Traductions$remboursement$direction$rendre$fr.internal(_root);
 	late final Traductions$remboursement$direction$manque$fr manque = Traductions$remboursement$direction$manque$fr.internal(_root);
 }
 
@@ -50372,9 +50373,6 @@ class Traductions$admin$finance$pai$fr {
 	/// fr: 'Fermer'
 	String get fermer => 'Fermer';
 
-	/// fr: 'Lecture des paiements…'
-	String get rembChargement => 'Lecture des paiements…';
-
 	/// fr: 'Aucun paiement à rembourser pour cet élève.'
 	String get rembAucun => 'Aucun paiement à rembourser pour cet élève.';
 
@@ -56461,8 +56459,8 @@ class Traductions$remboursement$demande$causes$fr {
 	/// fr: 'Un remboursement de ce paiement est déjà en route.'
 	String get enRoute => 'Un remboursement de ce paiement est déjà en route.';
 
-	/// fr: 'Les séances suivies valent déjà ce que vous avez payé.'
-	String get rienARendre => 'Les séances suivies valent déjà ce que vous avez payé.';
+	/// fr: 'Les séances suivies valent déjà ce qui a été payé.'
+	String get rienARendre => 'Les séances suivies valent déjà ce qui a été payé.';
 
 	/// fr: 'Cette raison ne vaut pas pour ce paiement.'
 	String get inconnue => 'Cette raison ne vaut pas pour ce paiement.';
@@ -56599,11 +56597,11 @@ class Traductions$remboursement$direction$classe$fr {
 
 	// Translations
 
-	/// fr: 'L'élève quitte sa classe dès que vous acceptez.'
-	String get sort => 'L\'élève quitte sa classe dès que vous acceptez.';
+	/// fr: 'L'élève quitte sa classe dès que vous confirmez.'
+	String get sort => 'L\'élève quitte sa classe dès que vous confirmez.';
 
-	/// fr: 'Une demande de classe encore ouverte se ferme dès que vous acceptez.'
-	String get sortSansClasse => 'Une demande de classe encore ouverte se ferme dès que vous acceptez.';
+	/// fr: 'Une demande de classe encore ouverte se ferme dès que vous confirmez.'
+	String get sortSansClasse => 'Une demande de classe encore ouverte se ferme dès que vous confirmez.';
 
 	/// fr: 'Les cours continuent jusqu'au {date}, puis l'élève quitte sa classe.'
 	String fin({required Object date}) => 'Les cours continuent jusqu\'au ${date}, puis l\'élève quitte sa classe.';
@@ -56849,6 +56847,48 @@ class Traductions$remboursement$direction$pastilles$fr {
 	String get pasArrive => 'Pas arrivé';
 }
 
+// Path: remboursement.direction.rendre
+class Traductions$remboursement$direction$rendre$fr {
+	Traductions$remboursement$direction$rendre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Quelle est la raison ?'
+	String get question => 'Quelle est la raison ?';
+
+	/// fr: 'Somme conseillée : {montant}.'
+	String conseillee({required Object montant}) => 'Somme conseillée : ${montant}.';
+
+	/// fr: 'Vous décidez si l'élève garde sa classe.'
+	String get choisirClasse => 'Vous décidez si l\'élève garde sa classe.';
+
+	/// fr: 'Vous décidez si l'élève reste inscrit.'
+	String get choisirSansClasse => 'Vous décidez si l\'élève reste inscrit.';
+
+	/// fr: '{paye} payés, dont {reste} peuvent encore être rendus.'
+	String reste({required Object paye, required Object reste}) => '${paye} payés, dont ${reste} peuvent encore être rendus.';
+
+	/// fr: 'Noté à la main'
+	String get aLaMain => 'Noté à la main';
+
+	/// fr: 'Voir les paiements plus anciens'
+	String get plusAnciens => 'Voir les paiements plus anciens';
+
+	/// fr: 'Une demande attend déjà votre décision pour ce paiement.'
+	String get demandeOuverte => 'Une demande attend déjà votre décision pour ce paiement.';
+
+	/// fr: 'Voir la demande'
+	String get voirDemande => 'Voir la demande';
+
+	/// fr: 'Cette demande vient d'être décidée. Voici ce qui peut encore être rendu.'
+	String get demandeDecidee => 'Cette demande vient d\'être décidée. Voici ce qui peut encore être rendu.';
+
+	/// fr: 'La demande n'a pas pu être ouverte. Réessayez.'
+	String get demandeIllisible => 'La demande n\'a pas pu être ouverte. Réessayez.';
+}
+
 // Path: remboursement.direction.manque
 class Traductions$remboursement$direction$manque$fr {
 	Traductions$remboursement$direction$manque$fr.internal(this._root);
@@ -56893,8 +56933,8 @@ class Traductions$remboursement$direction$manque$fr {
 	/// fr: 'L'élève n'a pas pu quitter sa classe : rien n'est enregistré. Réglez d'abord sa classe, puis recommencez.'
 	String get sortie => 'L\'élève n\'a pas pu quitter sa classe : rien n\'est enregistré. Réglez d\'abord sa classe, puis recommencez.';
 
-	/// fr: 'Cette raison décide déjà de la classe. Fermez, rouvrez la demande, puis recommencez.'
-	String get classeContraire => 'Cette raison décide déjà de la classe. Fermez, rouvrez la demande, puis recommencez.';
+	/// fr: 'Cette raison décide déjà de la classe. Fermez, rouvrez, puis recommencez.'
+	String get classeContraire => 'Cette raison décide déjà de la classe. Fermez, rouvrez, puis recommencez.';
 
 	/// fr: 'Écrivez pourquoi vous rendez plus que la somme conseillée.'
 	String get motif => 'Écrivez pourquoi vous rendez plus que la somme conseillée.';
@@ -56904,6 +56944,9 @@ class Traductions$remboursement$direction$manque$fr {
 
 	/// fr: 'Cette demande a déjà été décidée : voici où elle en est.'
 	String get dejaDecidee => 'Cette demande a déjà été décidée : voici où elle en est.';
+
+	/// fr: 'Ce paiement n'est plus enregistré. Fermez, puis rouvrez la liste.'
+	String get paiementIntrouvable => 'Ce paiement n\'est plus enregistré. Fermez, puis rouvrez la liste.';
 
 	/// fr: 'Cette demande n'attend plus de décision. Fermez, puis rouvrez la liste.'
 	String get fermee => 'Cette demande n\'attend plus de décision. Fermez, puis rouvrez la liste.';

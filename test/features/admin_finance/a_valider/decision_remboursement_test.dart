@@ -35,26 +35,9 @@ final Finder _reference = find.byKey(ClesFormulaireRemboursement.reference);
 final Finder _quitte = find.byKey(ClesFormulaireRemboursement.quitte);
 final Finder _garde = find.byKey(ClesFormulaireRemboursement.garde);
 
-/// Les textes lus sous [parent], colles.
-String _lu(WidgetTester tester, Finder parent) => simple(
-  tester
-      .widgetList<RichText>(
-        find.descendant(of: parent, matching: find.byType(RichText)),
-      )
-      .map((RichText r) => r.text.toPlainText())
-      .join('\n'),
-);
-
 /// Tout ce que dit la feuille.
 String _feuille(WidgetTester tester) =>
-    _lu(tester, find.byType(DemandeDecidee));
-
-/// La phrase au-dessus des boutons.
-String _dite(WidgetTester tester) => simple(tester.widget<Text>(_phrase).data!);
-
-/// Le libelle du bouton plein.
-String _libelle(WidgetTester tester) =>
-    simple(tester.widget<ActionPrincipale>(_agir).libelle);
+    luSous(tester, find.byType(DemandeDecidee));
 
 void main() {
   final d = t.remboursement.direction;
@@ -129,7 +112,7 @@ void main() {
       (WidgetTester tester) async {
         final ServeurDirection serveur = ServeurDirection();
         await monter(tester, serveur, fenetre: const Size(390, 4200));
-        String carte(int i) => _lu(
+        String carte(int i) => luSous(
           tester,
           find.byKey(
             AValiderBloc.cleDemande(serveur.demandes[i]['id'] as String),
@@ -376,7 +359,7 @@ void main() {
     expect(_somme, findsNothing);
     expect(_refuser, findsNothing);
     expect(_feuille(tester), contains(simple(d.refus.interdit)));
-    expect(_libelle(tester), 'Rembourser 55 \$');
+    expect(libelleDuPied(tester), 'Rembourser 55 \$');
 
     await toucher(tester, _agir);
     // La seconde confirmation redit la somme et ce qui suit.
@@ -395,7 +378,7 @@ void main() {
       'p_reference': null,
     });
     expect(serveur.envois, <String>['envoi-1']);
-    expect(_lu(tester, _etape), contains(d.etapes.envoyee));
+    expect(luSous(tester, _etape), contains(d.etapes.envoyee));
     expect(_feuille(tester), isNot(contains(d.etapes.remboursee)));
     expect(_feuille(tester), contains('Classe quittée le'));
     expect(_agir, findsNothing);
@@ -405,7 +388,7 @@ void main() {
     // La liste a suivi : la demande n'attend plus.
     expect(find.byKey(AValiderBloc.cleVide), findsOneWidget);
     expect(
-      _lu(
+      luSous(
         tester,
         find.byKey(
           AValiderBloc.cleDemande(serveur.demandes.single['id'] as String),
@@ -435,7 +418,7 @@ void main() {
     );
     final int avant = portee.read(personnesModifieesProvider);
     await accepter(tester);
-    expect(_lu(tester, _etape), contains(d.etapes.envoyee));
+    expect(luSous(tester, _etape), contains(d.etapes.envoyee));
     expect(portee.read(personnesModifieesProvider), avant);
   });
 
@@ -454,12 +437,12 @@ void main() {
             .valeurInitiale,
         isNull,
       );
-      expect(_lu(tester, _quitte), contains('Vous rendez 105,77 \$.'));
-      final String garde = _lu(tester, _garde);
+      expect(luSous(tester, _quitte), contains('Vous rendez 105,77 \$.'));
+      final String garde = luSous(tester, _garde);
       expect(garde, contains('Vous rendez 105,77 \$.'));
       expect(garde, contains(simple(d.choix.offert(montant: '50,77 \$'))));
       expect(garde, contains(simple(d.choix.aVenir(montant: '55 \$'))));
-      expect(_libelle(tester), 'Noter le remboursement de 105,77 \$');
+      expect(libelleDuPied(tester), 'Noter le remboursement de 105,77 \$');
 
       // Sans choix ni reference, rien ne part.
       await toucher(tester, _agir);
@@ -483,7 +466,7 @@ void main() {
       expect(recue['p_montant'], 10577);
       expect(serveur.envois, isEmpty);
       expect(
-        _lu(tester, _etape),
+        luSous(tester, _etape),
         contains(simple(d.etapes.rembourseeMain(reference: 'VIR-9'))),
       );
       // La part offerte est celle que le serveur a arretee.
@@ -496,25 +479,25 @@ void main() {
       await ouvrir(tester, demandeDirection(autreALaMain));
       await tester.enterText(_somme, '107');
       await tester.pumpAndSettle();
-      final String garde = _lu(tester, _garde);
+      final String garde = luSous(tester, _garde);
       expect(garde, contains('Vous rendez 107 \$.'));
       expect(garde, isNot(contains('50,77')));
       expect(garde, isNot(contains('55 \$')));
       expect(garde, contains(simple(d.choix.aVenirDAbord)));
-      expect(_lu(tester, _quitte), contains('Vous rendez 107 \$.'));
-      expect(_libelle(tester), 'Noter le remboursement de 107 \$');
+      expect(luSous(tester, _quitte), contains('Vous rendez 107 \$.'));
+      expect(libelleDuPied(tester), 'Noter le remboursement de 107 \$');
 
       // La somme conseillee revient : ses chiffres aussi.
       await tester.enterText(_somme, '105,77');
       await tester.pumpAndSettle();
-      expect(_lu(tester, _garde), contains('50,77 \$'));
+      expect(luSous(tester, _garde), contains('50,77 \$'));
 
       // Une somme illisible n'annonce rien.
       await tester.enterText(_somme, 'cent');
       await tester.pumpAndSettle();
-      expect(_lu(tester, _garde), isNot(contains('Vous rendez')));
-      expect(_lu(tester, _garde), isNot(contains('\$')));
-      expect(_libelle(tester), p.rembourser);
+      expect(luSous(tester, _garde), isNot(contains('Vous rendez')));
+      expect(luSous(tester, _garde), isNot(contains('\$')));
+      expect(libelleDuPied(tester), p.rembourser);
     });
 
     testWidgets('sans mois a venir, la phrase dit que l’academie prend tout a '
@@ -529,8 +512,8 @@ void main() {
       );
       await tester.enterText(_somme, '20');
       await tester.pumpAndSettle();
-      expect(_lu(tester, _garde), contains(simple(d.choix.offertSomme)));
-      expect(_lu(tester, _garde), isNot(contains('46,54')));
+      expect(luSous(tester, _garde), contains(simple(d.choix.offertSomme)));
+      expect(luSous(tester, _garde), isNot(contains('46,54')));
     });
 
     testWidgets('sans classe : reste-t-il inscrit ?', (
@@ -546,8 +529,8 @@ void main() {
         ),
       );
       expect(find.text(d.choix.questionSansClasse), findsOneWidget);
-      expect(_lu(tester, _quitte), contains(d.choix.quitteSansClasse));
-      expect(_lu(tester, _garde), contains(d.choix.gardeSansClasse));
+      expect(luSous(tester, _quitte), contains(d.choix.quitteSansClasse));
+      expect(luSous(tester, _garde), contains(d.choix.gardeSansClasse));
       expect(_feuille(tester), isNot(contains('sa classe')));
     });
   });
@@ -610,7 +593,7 @@ void main() {
       );
       expect(find.text(d.motif.champLibre), findsOneWidget);
       expect(_feuille(tester), isNot(contains(d.conseille)));
-      expect(_libelle(tester), p.rembourser);
+      expect(libelleDuPied(tester), p.rembourser);
       await tester.enterText(_somme, '12,50');
       await toucher(tester, _quitte);
       await toucher(tester, _agir);
@@ -659,14 +642,14 @@ void main() {
 
       await toucher(tester, _refuser);
       await tester.enterText(_motifRefus, 'Le mois est commencé.');
-      expect(_libelle(tester), v.confirmerRefus);
+      expect(libelleDuPied(tester), v.confirmerRefus);
       await toucher(tester, _agir);
       final Map<String, dynamic> recue = serveur.decisions.single;
       expect(recue['p_decision'], 'refuser');
       expect(recue['p_motif'], 'Le mois est commencé.');
       expect(recue['p_montant'], isNull);
-      expect(_lu(tester, _etape), contains(d.etapes.refusee));
-      expect(_lu(tester, _etape), contains('Le mois est commencé.'));
+      expect(luSous(tester, _etape), contains(d.etapes.refusee));
+      expect(luSous(tester, _etape), contains('Le mois est commencé.'));
       expect(serveur.envois, isEmpty);
       expect(_agir, findsNothing);
     });
@@ -773,8 +756,8 @@ void main() {
       await toucher(tester, _quitte);
       await tester.enterText(_reference, 'VIR-9');
       await accepter(tester, aLaMain: true);
-      expect(_dite(tester), simple(d.manque.inconnu));
-      expect(_libelle(tester), t.remboursement.demande.boutons.verifier);
+      expect(phraseDuPied(tester), simple(d.manque.inconnu));
+      expect(libelleDuPied(tester), t.remboursement.demande.boutons.verifier);
       expect(_etape, findsNothing);
       // Rien ne change tant que l'issue est inconnue.
       await tester.tap(_garde, warnIfMissed: false);
@@ -784,7 +767,7 @@ void main() {
       await toucher(tester, _agir);
       expect(serveur.decisions, hasLength(2));
       expect(serveur.decisions.last, serveur.decisions.first);
-      expect(_lu(tester, _etape), contains(d.etapes.remboursee));
+      expect(luSous(tester, _etape), contains(d.etapes.remboursee));
     });
 
     testWidgets('la feuille fermee pendant l’attente : l’avis dit l’etape', (
@@ -824,9 +807,9 @@ void main() {
             s.suites = <EnvoiServeur>[EnvoiServeur.refuse, EnvoiServeur.envoye],
       );
       await accepter(tester);
-      expect(_lu(tester, _etape), contains(d.etapes.echec));
+      expect(luSous(tester, _etape), contains(d.etapes.echec));
       expect(_feuille(tester), isNot(contains(d.etapes.remboursee)));
-      expect(_libelle(tester), d.boutons.relancer);
+      expect(libelleDuPied(tester), d.boutons.relancer);
 
       await toucher(tester, _agir);
       final Map<String, dynamic> relance = serveur.decisions.last;
@@ -841,7 +824,7 @@ void main() {
         'p_reference': null,
       });
       expect(serveur.envois, <String>['envoi-1', 'envoi-2']);
-      expect(_lu(tester, _etape), contains(d.etapes.envoyee));
+      expect(luSous(tester, _etape), contains(d.etapes.envoyee));
     });
 
     testWidgets('sans reponse sure : la demande reste a envoyer, la meme, '
@@ -856,15 +839,15 @@ void main() {
         ],
       );
       await accepter(tester);
-      expect(_lu(tester, _etape), contains(simple(d.etapes.acceptee)));
-      expect(_libelle(tester), d.boutons.envoyer);
-      expect(_dite(tester), simple(p.rembErreur));
+      expect(luSous(tester, _etape), contains(simple(d.etapes.acceptee)));
+      expect(libelleDuPied(tester), d.boutons.envoyer);
+      expect(phraseDuPied(tester), simple(p.rembErreur));
       await toucher(tester, _agir);
-      expect(_lu(tester, _etape), contains(simple(d.etapes.acceptee)));
+      expect(luSous(tester, _etape), contains(simple(d.etapes.acceptee)));
       await toucher(tester, _agir);
       expect(serveur.decisions, hasLength(1));
       expect(serveur.envois, <String>['envoi-1', 'envoi-1', 'envoi-1']);
-      expect(_lu(tester, _etape), contains(d.etapes.remboursee));
+      expect(luSous(tester, _etape), contains(d.etapes.remboursee));
       expect(_agir, findsNothing);
     });
 
@@ -886,11 +869,11 @@ void main() {
         ),
       );
       expect(_feuille(tester), contains(d.raisons.nonPrecisee));
-      expect(_lu(tester, _etape), contains(simple(d.etapes.acceptee)));
+      expect(luSous(tester, _etape), contains(simple(d.etapes.acceptee)));
       await toucher(tester, _agir);
       expect(serveur.decisions, isEmpty);
       expect(serveur.envois, hasLength(1));
-      expect(_lu(tester, _etape), contains(d.etapes.envoyee));
+      expect(luSous(tester, _etape), contains(d.etapes.envoyee));
     });
 
     testWidgets('refuse par la banque et deja rendu autrement : rien a '
@@ -902,7 +885,7 @@ void main() {
           remboursement: <String, dynamic>{'reste': somme(0)},
         ),
       );
-      expect(_lu(tester, _etape), contains(d.etapes.echecSansReste));
+      expect(luSous(tester, _etape), contains(d.etapes.echecSansReste));
       expect(_agir, findsNothing);
     });
 
@@ -921,7 +904,7 @@ void main() {
       serveur.echecListe = refusBase('XX000');
       envoi.complete();
       await tester.pumpAndSettle();
-      expect(_lu(tester, _etape), contains(d.etapes.envoyee));
+      expect(luSous(tester, _etape), contains(d.etapes.envoyee));
       expect(_agir, findsNothing);
     });
   });
@@ -1013,8 +996,8 @@ void main() {
             ),
           ];
           await accepter(tester);
-          expect(_dite(tester), simple(d.manque.sommeChangee));
-          expect(_libelle(tester), 'Rembourser 42,31 \$');
+          expect(phraseDuPied(tester), simple(d.manque.sommeChangee));
+          expect(libelleDuPied(tester), 'Rembourser 42,31 \$');
           expect(_motif, findsNothing);
           expect(serveur.envois, isEmpty);
 
@@ -1050,7 +1033,7 @@ void main() {
         await toucher(tester, _quitte);
         await tester.enterText(_somme, '45');
         await accepter(tester);
-        expect(_libelle(tester), 'Rembourser 45 \$');
+        expect(libelleDuPied(tester), 'Rembourser 45 \$');
         expect(find.text(d.manque.motif), findsOneWidget);
       },
     );
@@ -1066,7 +1049,7 @@ void main() {
       await toucher(tester, _refuser);
       await tester.enterText(_motifRefus, 'Non.');
       await toucher(tester, _agir);
-      expect(_dite(tester), simple(d.refus.interdit));
+      expect(phraseDuPied(tester), simple(d.refus.interdit));
       expect(_motifRefus, findsNothing);
       expect(_somme, findsOneWidget);
       expect(serveur.envois, isEmpty);
@@ -1092,8 +1075,8 @@ void main() {
         ),
       ];
       await accepter(tester);
-      expect(_dite(tester), simple(d.manque.dejaDecidee));
-      expect(_lu(tester, _etape), contains(d.etapes.envoyee));
+      expect(phraseDuPied(tester), simple(d.manque.dejaDecidee));
+      expect(luSous(tester, _etape), contains(d.etapes.envoyee));
       expect(_agir, findsNothing);
     });
 
@@ -1107,7 +1090,7 @@ void main() {
       );
       serveur.demandes = <Map<String, dynamic>>[];
       await accepter(tester);
-      expect(_dite(tester), simple(d.manque.fermee));
+      expect(phraseDuPied(tester), simple(d.manque.fermee));
       expect(_agir, findsNothing);
     });
   });
@@ -1117,9 +1100,26 @@ void main() {
   ) async {
     await ouvrir(tester, demandeDirection(autreSansSomme), horsLigne: true);
     expect(_feuille(tester), contains(d.raisons.autre));
-    expect(_dite(tester), simple(v.horsLigne));
+    expect(phraseDuPied(tester), simple(v.horsLigne));
     expect(_agir, findsNothing);
     expect(_refuser, findsNothing);
+  });
+
+  testWidgets('telephone : la feuille s’ouvre sur son titre, et l’étape se lit '
+      'en haut après la décision', (WidgetTester tester) async {
+    final Finder corps = find.byType(DemandeDecidee);
+    await ouvrir(
+      tester,
+      demandeOuverte('autre', 'choisir', conseille: 5500),
+      fenetre: telephone,
+    );
+    expect(descenteDe(tester, corps), 0);
+    await toucher(tester, _quitte);
+    await toucher(tester, _somme);
+    expect(descenteDe(tester, corps), greaterThan(0));
+    await accepter(tester);
+    expect(find.byKey(ClesDecisionRemboursement.etape), findsOneWidget);
+    expect(descenteDe(tester, corps), 0);
   });
 
   testWidgets('telephone, clavier ouvert : le champ et le bouton restent '

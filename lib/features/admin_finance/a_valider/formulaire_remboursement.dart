@@ -61,6 +61,7 @@ abstract final class ClesFormulaireRemboursement {
 class RegleSaisie {
   /// Cree la regle.
   const RegleSaisie({
+    required this.paiementId,
     required this.raison,
     required this.classe,
     required this.conseille,
@@ -76,6 +77,7 @@ class RegleSaisie {
   /// Une demande qui attend la direction.
   RegleSaisie.deLaDemande(RemboursementAValider r)
     : this(
+        paiementId: r.paiementId,
         raison: r.raison,
         classe: r.classe,
         conseille: r.conseille,
@@ -91,6 +93,7 @@ class RegleSaisie {
   /// conseille une somme, il n'impose aucun minimum.
   RegleSaisie.duCas(CasRemboursement c, PrevisionRemboursement p)
     : this(
+        paiementId: p.paiementId,
         raison: c.raison,
         classe: c.classe,
         conseille: c.montant ?? Montant(0, p.reste.devise),
@@ -102,6 +105,9 @@ class RegleSaisie {
         issues: c.issues,
         motRequis: c.motRequis,
       );
+
+  /// Le paiement dont une somme est rendue.
+  final String paiementId;
 
   /// La raison ; `null` pour un code que cette version ne connait pas.
   final RaisonRemboursement? raison;
@@ -227,12 +233,17 @@ class SaisieRemboursement extends ChangeNotifier {
 
   /// Le serveur a relu ce remboursement : une somme que personne n'a touchee
   /// suit la nouvelle somme conseillee. Une autre raison repart de la sienne, et
-  /// la classe se choisit de nouveau.
+  /// la classe se choisit de nouveau. Un autre paiement n'herite de rien.
   void poser(RegleSaisie regle) {
-    final bool autreRaison = regle.raison != _regle.raison;
+    final bool autrePaiement = regle.paiementId != _regle.paiementId;
+    final bool autreRaison = autrePaiement || regle.raison != _regle.raison;
     final bool touchee =
         somme.text.trim() != saisieDepuisMontant(_regle.conseille);
     _regle = regle;
+    if (autrePaiement) {
+      motif.clear();
+      reference.clear();
+    }
     if (autreRaison) _resteEnClasse = null;
     if (autreRaison || !touchee) {
       somme.text = saisieDepuisMontant(regle.conseille);

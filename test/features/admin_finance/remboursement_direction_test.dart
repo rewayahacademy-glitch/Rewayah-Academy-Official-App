@@ -528,7 +528,7 @@ void main() {
     test('tous les paiements sont demandes, notes a la main compris', () async {
       final ServeurDirection serveur = ServeurDirection();
       final RemboursementsDirectionSupabase a = source(serveur);
-      expect(await a.elevesRemboursables(), <String>{'e2'});
+      expect(await a.elevesRemboursables(), <String>{eleveRembourse});
       final List<PaiementRemboursable> lus = await a.paiements('e2');
       expect(serveur.recus('remboursement_eleves_remboursables'), <Object>[
         <String, dynamic>{'p_tout': true},
@@ -553,7 +553,7 @@ void main() {
     test('la base d’avant : la lecture d’avant, une seule fois', () async {
       final ServeurDirection serveur = ServeurDirection()..baseDAvant = true;
       final RemboursementsDirectionSupabase a = source(serveur);
-      expect(await a.elevesRemboursables(), <String>{'e2'});
+      expect(await a.elevesRemboursables(), <String>{eleveRembourse});
       final List<PaiementRemboursable> lus = await a.paiements('e2');
       expect(serveur.recus('remboursement_paiements_eleve'), <Object>[
         <String, dynamic>{'p_profil': 'e2', 'p_tout': true},

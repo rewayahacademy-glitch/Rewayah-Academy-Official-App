@@ -20,17 +20,25 @@ import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
 import 'package:rewayah_academy/core/documents/documents_attestes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/features/admin_finance/a_valider/a_valider_page.dart';
+import 'package:rewayah_academy/features/admin_finance/a_valider/decision_remboursement.dart';
+import 'package:rewayah_academy/features/admin_finance/a_valider/formulaire_remboursement.dart';
+import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
+import 'package:rewayah_academy/features/admin_finance/paiements/remboursement_direction.dart';
 import 'package:rewayah_academy/features/foyer/demande_remboursement.dart';
 import 'package:rewayah_academy/features/foyer/remboursement_paiement.dart';
 
+import '../features/admin_finance/a_valider/support_remboursement_direction.dart';
 import '../features/compte/support_compte.dart' show surchargesCompte;
 import '../features/foyer/support_remboursement.dart';
 import '../fixtures/tuteur/faux_capacites.dart';
 import '../router/support_routeur.dart' hide stabiliser;
+import '../support/demo/mode_demonstration.dart';
 import '../support/documents_attestes.dart';
 import '../support/harnais.dart';
 import 'outil_capture.dart';
@@ -96,6 +104,125 @@ Future<void> _famille(
   bool recu = false,
   bool horsLigne = false,
   Future<void> Function()? gestes,
+}) => _application(
+  tester,
+  nom,
+  taille: taille,
+  depart: Routes.compteTuteurSousPage('paiements'),
+  gestes: gestes,
+  surcharges: <Override>[
+    ...surchargesRouteur(
+      FausseSourceSession(sessionActive(AppRole.guardian)),
+      appairage: FauxServiceAppairage(),
+    ),
+    ...surchargesCompte(),
+    portPaiementsFoyerProvider.overrideWithValue(
+      FauxPaiementsFoyer(
+        paiements:
+            paiements ??
+            <PaiementFoyer>[
+              // Le paiement que le serveur prevoit de rendre.
+              _paiement(
+                '200',
+                DateTime.parse(serveur.prevision['payeLe'] as String),
+                recu: recu,
+              ),
+              ..._paiements.skip(1),
+            ],
+      ),
+    ),
+    portDocumentsAttestesProvider.overrideWithValue(
+      FauxPortAttestes(const DocumentsPersonne()),
+    ),
+    ...surchargesRemboursement(serveur, horsLigne: horsLigne),
+  ],
+);
+
+/// Monte la direction devant [serveur], dans la vraie application, ouvre
+/// [depart], joue [gestes], capture.
+Future<void> _direction(
+  WidgetTester tester,
+  String nom, {
+  required Size taille,
+  required ServeurDirection serveur,
+  String depart = Routes.adminFinanceAValider,
+  bool horsLigne = false,
+  Future<void> Function()? gestes,
+}) => _application(
+  tester,
+  nom,
+  taille: taille,
+  depart: depart,
+  gestes: gestes,
+  surcharges: <Override>[
+    ...surchargesDemoAdmin(environnement: 'staging'),
+    horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(horsLigne)),
+    ...(serveur..presente = _presentee).surcharges(
+      paiementsSaisis: ElevesSansPaiement(
+        prenom: _prenom(LocaleSettings.currentLocale),
+        nom: _enArabe ? 'بن علي' : 'Benali',
+        matricule: 'RA-00-0002',
+      ),
+    ),
+  ],
+);
+
+bool get _enArabe => LocaleSettings.currentLocale == AppLocale.ar;
+
+/// Les mots des foyers d'essai, ecrits comme une personne les ecrirait.
+Map<String, String> get _mots => _enArabe
+    ? const <String, String>{
+        'Encore': 'سننتقل إلى مدينة أخرى، ولم تعد مواعيد الحصص تناسبنا.',
+        'Un mot privé.': 'بدأت المدرسة، ولم يعد لدينا وقت كافٍ.',
+        'Un empêchement.': 'طرأ علينا ظرف عائلي.',
+        'Classe fermee.': 'عدد الطلاب في هذا الفصل قليل.',
+        'Le mois est commencé.': 'بدأ الشهر، وحضر الطالب حصصه.',
+        'essai': 'VIR-0412',
+      }
+    : const <String, String>{
+        'Encore': 'Nous déménageons, et les horaires ne nous conviennent plus.',
+        'Un mot privé.': 'L’école a repris, et nous n’avons plus le temps.',
+        'Un empêchement.': 'Nous avons eu un empêchement familial.',
+        'Classe fermee.': 'Trop peu d’élèves dans cette classe.',
+        'Le mois est commencé.':
+            'Le mois a commencé et l’élève a suivi ses séances.',
+        'essai': 'VIR-0412',
+      };
+
+/// La demande [d], avec des personnes inventees et des mots lisibles.
+Map<String, dynamic> _presentee(Map<String, dynamic> d) {
+  final Map<String, dynamic> r = objet(d['remboursement']);
+  Object? dit(Object? mot) => _mots[mot] ?? mot;
+  String? qui(Object? nom) => switch (nom) {
+    null => null,
+    'Direction ES' => _enArabe ? 'سلمى حداد' : 'Salma Haddad',
+    _ => _enArabe ? 'كريم بن علي' : 'Karim Benali',
+  };
+  final String matricule = '${d['objet']}'.split('ES-ELV-').last;
+  return <String, dynamic>{
+    ...d,
+    'objet':
+        '${_prenom(LocaleSettings.currentLocale)} '
+        '${_enArabe ? 'بن علي' : 'Benali'} (RA-00-$matricule',
+    'demandeur': qui(d['demandeur']),
+    'decideur': qui(d['decideur']),
+    'motif': dit(d['motif']),
+    'remboursement': <String, dynamic>{
+      ...r,
+      'mot': dit(r['mot']),
+      'paiementReference': dit(r['paiementReference']),
+    },
+  };
+}
+
+/// Monte la vraie application, ouvre [depart], joue [gestes], capture.
+Future<void> _application(
+  WidgetTester tester,
+  String nom, {
+  required Size taille,
+  required String depart,
+  required List<Override> surcharges,
+  Future<void> Function()? gestes,
 }) async {
   final bool tel = taille.width < 600;
   fixerVueCapture(
@@ -109,32 +236,7 @@ Future<void> _famille(
   late GoRouter routeur;
   await tester.pumpWidget(
     ProviderScope(
-      overrides: <Override>[
-        ...surchargesRouteur(
-          FausseSourceSession(sessionActive(AppRole.guardian)),
-          appairage: FauxServiceAppairage(),
-        ),
-        ...surchargesCompte(),
-        portPaiementsFoyerProvider.overrideWithValue(
-          FauxPaiementsFoyer(
-            paiements:
-                paiements ??
-                <PaiementFoyer>[
-                  // Le paiement que le serveur prevoit de rendre.
-                  _paiement(
-                    '200',
-                    DateTime.parse(serveur.prevision['payeLe'] as String),
-                    recu: recu,
-                  ),
-                  ..._paiements.skip(1),
-                ],
-          ),
-        ),
-        portDocumentsAttestesProvider.overrideWithValue(
-          FauxPortAttestes(const DocumentsPersonne()),
-        ),
-        ...surchargesRemboursement(serveur, horsLigne: horsLigne),
-      ],
+      overrides: surcharges,
       child: TranslationProvider(
         child: RepaintBoundary(
           key: cadreCapture,
@@ -156,7 +258,7 @@ Future<void> _famille(
     ),
   );
   await stabiliser(tester);
-  routeur.go(Routes.compteTuteurSousPage('paiements'));
+  routeur.go(depart);
   await stabiliser(tester);
   await gestes?.call();
   await capturer(tester, nom);
@@ -183,6 +285,31 @@ Future<void> _demander(WidgetTester tester) async {
 
 Future<void> _choisir(WidgetTester tester, RaisonRemboursement r) =>
     _toucher(tester, find.byKey(ClesDemandeRemboursement.raison(r)));
+
+/// Ouvre la demande de la direction [i].
+Future<void> _decision(
+  WidgetTester tester,
+  ServeurDirection serveur, [
+  int i = 0,
+]) => _toucher(
+  tester,
+  find.byKey(AValiderBloc.cleDemande(serveur.demandes[i]['id'] as String)),
+);
+
+/// Ouvre « Rembourser » depuis la ligne de l'eleve, puis choisit [raison].
+Future<void> _rembourser(
+  WidgetTester tester, [
+  RaisonRemboursement? raison,
+]) async {
+  await _toucher(
+    tester,
+    find.byKey(PaiementsBloc.cleMenuEleve(eleveRembourse)),
+  );
+  await tester.tap(find.text(t.admin.finance.pai.rembourser).last);
+  await stabiliser(tester);
+  if (raison == null) return;
+  await _toucher(tester, find.byKey(FeuilleRemboursement.cleRaison(raison)));
+}
 
 /// L'eleve invente, dans la langue de la personne.
 String _prenom(AppLocale langue) => langue == AppLocale.ar ? 'نور' : 'Nour';
@@ -442,6 +569,291 @@ void main() {
           },
         ),
       );
+    });
+  }
+
+  for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+    final String l = langue.languageCode;
+    ServeurDirection rembourser() =>
+        ServeurDirection(demandes: <Map<String, dynamic>>[])
+          ..paiements = <Object?>[
+            paiementDansLeDelai(),
+            paiementListe(parCarte: false),
+          ];
+    group('REMBOURSEMENT direction $l', skip: sautSansCapture, () {
+      setUp(() => LocaleSettings.setLocale(langue));
+      for (final (String ou, Size taille) in const <(String, Size)>[
+        ('390', _tel),
+        ('1280', _bureau),
+        ('1440', _large),
+      ]) {
+        final bool tel = taille.width < 600;
+
+        /// Une decision, dans « A valider ».
+        void decision(
+          String nom,
+          Map<String, dynamic> demande, {
+          Size? fenetre,
+          bool horsLigne = false,
+          void Function(ServeurDirection s)? avant,
+          Future<void> Function(WidgetTester tester)? gestes,
+        }) => testWidgets('$nom, $ou', (WidgetTester tester) async {
+          final ServeurDirection serveur = ServeurDirection(
+            demandes: <Map<String, dynamic>>[demande],
+          );
+          avant?.call(serveur);
+          await _direction(
+            tester,
+            '${nom}_${l}_$ou',
+            taille: fenetre ?? taille,
+            serveur: serveur,
+            horsLigne: horsLigne,
+            gestes: () async {
+              await _decision(tester, serveur);
+              await gestes?.call(tester);
+            },
+          );
+        });
+
+        /// Une page de la direction, telle qu'elle s'ouvre.
+        void page(
+          String nom,
+          ServeurDirection Function() serveur, {
+          Size? fenetre,
+          String depart = Routes.adminFinanceAValider,
+          bool horsLigne = false,
+          Future<void> Function(WidgetTester tester)? gestes,
+        }) => testWidgets(
+          '$nom, $ou',
+          (WidgetTester tester) => _direction(
+            tester,
+            '${nom}_${l}_$ou',
+            taille: fenetre ?? taille,
+            depart: depart,
+            horsLigne: horsLigne,
+            serveur: serveur(),
+            gestes: gestes == null ? null : () => gestes(tester),
+          ),
+        );
+
+        /// « Rembourser », depuis Finances > Paiements.
+        void rendre(
+          String nom, {
+          RaisonRemboursement? raison,
+          bool horsLigne = false,
+          void Function(ServeurDirection s)? avant,
+          Future<void> Function(WidgetTester tester)? gestes,
+        }) => page(
+          nom,
+          () {
+            final ServeurDirection s = rembourser();
+            avant?.call(s);
+            return s;
+          },
+          depart: Routes.adminFinancePaiements,
+          horsLigne: horsLigne,
+          gestes: (WidgetTester tester) async {
+            await _rembourser(tester, raison);
+            await gestes?.call(tester);
+          },
+        );
+
+        page(
+          '20_a_valider',
+          () => ServeurDirection(
+            demandes: demandesDirection(prenom: _prenom(langue)),
+          ),
+          fenetre: Size(taille.width, tel ? 2700 : 2000),
+        );
+        decision('21_annulation', demandeDirection(annulation));
+        decision(
+          '22_autre_garde',
+          demandeDirection(autreALaMain),
+          fenetre: Size(taille.width, tel ? 1240 : 1100),
+          gestes: (WidgetTester tester) =>
+              _toucher(tester, find.byKey(ClesFormulaireRemboursement.garde)),
+        );
+        decision(
+          '23_autre_sans_somme',
+          demandeDirection(autreSansSomme),
+          fenetre: Size(taille.width, tel ? 1240 : 1000),
+        );
+        decision(
+          '24_arret',
+          demandeOuverte(
+            'arret',
+            'fin_du_mois',
+            conseille: 5500,
+            plancher: 5500,
+            refusPossible: false,
+            finLe: '2026-12-31',
+          ),
+        );
+        decision(
+          '25_deux_fois',
+          demandeOuverte('double', 'reste', conseille: 5500, plancher: 5500),
+        );
+        decision(
+          '26_mauvaise_somme',
+          demandeOuverte(
+            'mauvaise_somme',
+            'reste',
+            conseille: 1650,
+            plancher: 1650,
+          ),
+        );
+        decision(
+          '27_refuser',
+          demandeDirection(autreSansSomme),
+          gestes: (WidgetTester tester) async {
+            await _toucher(
+              tester,
+              find.byKey(ClesDecisionRemboursement.refuser),
+            );
+            await tester.enterText(
+              find.byKey(ClesDecisionRemboursement.motifRefus),
+              langue == AppLocale.ar
+                  ? 'بدأ الشهر وحضر الطالب جميع حصصه.'
+                  : 'Le mois a commencé et l’élève a suivi ses séances.',
+            );
+            await stabiliser(tester);
+          },
+        );
+        decision(
+          '28_confirmer',
+          demandeDirection(annulation),
+          gestes: (WidgetTester tester) =>
+              _toucher(tester, find.byKey(ClesDecisionRemboursement.agir)),
+        );
+        decision('29_a_envoyer', demandeDirection(arretAEnvoyer));
+        decision('30_envoi_refuse', demandeDirection(echecBanque));
+        decision('31_rembourse', demandeDirection(departRembourse));
+        decision('32_refusee', demandeDirection(refusee));
+        decision(
+          '33_attente',
+          demandeDirection(annulation),
+          avant: (ServeurDirection s) => s.attente = Completer<void>(),
+          gestes: (WidgetTester tester) async {
+            await _toucher(tester, find.byKey(ClesDecisionRemboursement.agir));
+            await _toucher(tester, find.text(t.admin.finance.pai.rembOui));
+          },
+        );
+        page(
+          '34_a_traiter',
+          () => ServeurDirection(
+            demandes: <Map<String, dynamic>>[
+              demandeDirection(autreSansSomme),
+              demandeDirection(arretAEnvoyer),
+              demandeDirection(echecBanque),
+            ],
+          ),
+          depart: Routes.adminFinancePaiements,
+          fenetre: Size(taille.width, tel ? 2000 : 1500),
+        );
+        rendre('40_raisons');
+        rendre(
+          '41_academie_arrete',
+          raison: RaisonRemboursement.academieArrete,
+          gestes: (WidgetTester tester) =>
+              _toucher(tester, find.byKey(ClesFormulaireRemboursement.garde)),
+        );
+        rendre(
+          '42_a_la_main',
+          avant: (ServeurDirection s) => s
+            ..paiements = <Object?>[paiementListe(parCarte: false)]
+            ..prevision = previsionDirection(
+              'direction',
+              champs: <String, dynamic>{
+                'moyen': 'autrement',
+                'paye': somme(11000),
+                'dejaRendu': somme(2000),
+                'reste': somme(9000),
+              },
+            ),
+          raison: RaisonRemboursement.retractation,
+        );
+        rendre(
+          '43_demande_ouverte',
+          avant: (ServeurDirection s) => s
+            ..paiements = <Object?>[paiementDansLeDelai()]
+            ..prevision = previsionDirection(
+              'direction',
+              champs: <String, dynamic>{
+                'demande': demandeDirection(annulation),
+              },
+            ),
+        );
+        rendre(
+          '44_sans_reponse',
+          raison: RaisonRemboursement.retractation,
+          avant: (ServeurDirection s) => s
+            ..paiements = <Object?>[paiementDansLeDelai()]
+            ..reponsePerdue = true,
+          gestes: (WidgetTester tester) async {
+            await _toucher(tester, find.byKey(ClesDecisionRemboursement.agir));
+            await _toucher(tester, find.text(t.admin.finance.pai.rembOui));
+          },
+        );
+        rendre(
+          '45_envoye',
+          raison: RaisonRemboursement.retractation,
+          avant: (ServeurDirection s) =>
+              s.paiements = <Object?>[paiementDansLeDelai()],
+          gestes: (WidgetTester tester) async {
+            await _toucher(tester, find.byKey(ClesDecisionRemboursement.agir));
+            await _toucher(tester, find.text(t.admin.finance.pai.rembOui));
+          },
+        );
+        rendre(
+          '46_chargement',
+          avant: (ServeurDirection s) => s.attenteLecture = Completer<void>(),
+        );
+        rendre(
+          '47_illisible',
+          avant: (ServeurDirection s) => s
+            ..paiements = <Object?>[paiementDansLeDelai()]
+            ..echecPrevision = Exception('coupe'),
+        );
+        rendre(
+          '48_aucun_paiement',
+          avant: (ServeurDirection s) => s.paiements = <Object?>[],
+        );
+        rendre('49_hors_ligne', horsLigne: true);
+        page(
+          '50_a_valider_vide',
+          () => ServeurDirection(demandes: <Map<String, dynamic>>[]),
+        );
+        page(
+          '51_a_valider_illisible',
+          () => ServeurDirection()..echecListe = Exception('coupe'),
+        );
+      }
+      testWidgets('52 telephone, clavier ouvert', (WidgetTester tester) async {
+        final ServeurDirection serveur = ServeurDirection(
+          demandes: <Map<String, dynamic>>[demandeDirection(autreSansSomme)],
+        );
+        await _direction(
+          tester,
+          '52_clavier_${l}_390',
+          taille: _tel,
+          serveur: serveur,
+          gestes: () async {
+            await _decision(tester, serveur);
+            await _toucher(
+              tester,
+              find.byKey(ClesFormulaireRemboursement.quitte),
+            );
+            await _toucher(
+              tester,
+              find.byKey(ClesFormulaireRemboursement.motif),
+            );
+            tester.view.viewInsets = FakeViewPadding(
+              bottom: _clavier * tester.view.devicePixelRatio,
+            );
+            await stabiliser(tester);
+          },
+        );
+      });
     });
   }
 }

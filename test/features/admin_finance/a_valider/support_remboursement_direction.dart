@@ -8,6 +8,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/demandes_remboursement_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_demandes_remboursement.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_saisis.dart';
@@ -16,10 +17,12 @@ import 'package:rewayah_academy/core/capacites/port_validations_finance.dart';
 import 'package:rewayah_academy/core/capacites/remboursements_direction_supabase.dart';
 import 'package:rewayah_academy/core/capacites/validations_finance_supabase.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
+import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/features/admin_finance/a_valider/decision_remboursement.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../foyer/support_remboursement.dart'
-    show AppelRecu, copie, objet, objets, prevoir, reponsesServeur;
+    show AppelRecu, copie, objet, objets, prevoir, reponsesServeur, simple;
 
 /// Les vraies demandes lues par la direction, dans l'ordre de la base.
 List<Map<String, dynamic>> demandesDirection({String prenom = 'Nour'}) =>
@@ -117,6 +120,95 @@ Map<String, dynamic> issues(int conseille, {int? geste, int? aVenir}) =>
       },
     };
 
+/// Ce que le contrat prevoit pour un paiement, vu par la direction : la vraie
+/// reponse [cas] de la base, changee par [champs] (premier niveau) et [raisons]
+/// (raison par raison, par son code).
+Map<String, dynamic> previsionDirection(
+  String cas, {
+  Map<String, dynamic> champs = const <String, dynamic>{},
+  Map<String, Map<String, dynamic>> raisons =
+      const <String, Map<String, dynamic>>{},
+}) => <String, dynamic>{
+  ...copie(prevoir(cas)),
+  ...champs,
+  'raisons': <Map<String, dynamic>>[
+    for (final Map<String, dynamic> r in objets(prevoir(cas)['raisons']))
+      <String, dynamic>{...r, ...?raisons[r['code']]},
+  ],
+};
+
+/// Un vrai paiement de la liste, change par [champs] (premier niveau) et
+/// [detail]. [parCarte] : faux pour un paiement note a la main.
+Map<String, dynamic> paiementListe({
+  bool parCarte = true,
+  Map<String, dynamic> champs = const <String, dynamic>{},
+  Map<String, dynamic> detail = const <String, dynamic>{},
+}) {
+  final Map<String, dynamic> p = copie(
+    objets(reponsesServeur()['paiements'])[parCarte ? 0 : 1],
+  );
+  return <String, dynamic>{
+    ...p,
+    ...champs,
+    'detail': <String, dynamic>{...objet(p['detail']), ...detail},
+  };
+}
+
+/// Le paiement de `prevoir('direction')` : par carte, dans le delai, deux
+/// seances suivies.
+Map<String, dynamic> paiementDansLeDelai() => paiementListe(
+  champs: <String, dynamic>{
+    'paye_le': prevoir('direction')['payeLe'],
+    'montant_propose_mineur': 4654,
+  },
+  detail: <String, dynamic>{
+    'paiement_id': '166',
+    'regle': 'delai',
+    'montant_mineur': 4654,
+    'seances_suivies': 2,
+    'prix_seance_mineur': 423,
+    'seances_deduites_mineur': 846,
+    'jours_depuis_paiement': 0,
+  },
+);
+
+/// Les textes lus sous [parent], colles.
+String luSous(WidgetTester tester, Finder parent) => simple(
+  tester
+      .widgetList<RichText>(
+        find.descendant(of: parent, matching: find.byType(RichText)),
+      )
+      .map((RichText r) => r.text.toPlainText())
+      .join('\n'),
+);
+
+/// De combien la feuille qui porte [corps] est descendue : 0 quand son titre se
+/// lit.
+double descenteDe(WidgetTester tester, Finder corps) => tester
+    .state<ScrollableState>(
+      find.ancestor(of: corps, matching: find.byType(Scrollable)).first,
+    )
+    .position
+    .pixels;
+
+/// La phrase au-dessus des boutons d'une feuille de remboursement.
+String phraseDuPied(WidgetTester tester) => simple(
+  tester.widget<Text>(find.byKey(ClesDecisionRemboursement.phrase)).data!,
+);
+
+/// Le libelle de son bouton plein.
+String libelleDuPied(WidgetTester tester) => simple(
+  tester
+      .widget<ActionPrincipale>(find.byKey(ClesDecisionRemboursement.agir))
+      .libelle,
+);
+
+/// L'eleve dont la direction rend un paiement.
+const String eleveRembourse = 'e0000001-0000-4000-8000-000000000001';
+
+/// La demande que le serveur ecrit quand la direction rend d'elle-meme.
+const String demandeDeLaDirection = 'd0000000-0000-4000-8000-000000000009';
+
 /// Ce que repond la fonction d'envoi, et ce que la demande devient.
 enum EnvoiServeur {
   /// Parti ; le prestataire confirmera.
@@ -148,20 +240,40 @@ class ServeurDirection {
   /// Ce que rend `remboursement_prevoir`.
   Map<String, dynamic> prevision = prevoir('direction');
 
+  /// Ce qu'il rend pour un paiement precis, par son identifiant.
+  Map<String, Map<String, dynamic>> previsions =
+      <String, Map<String, dynamic>>{};
+
   /// Les paiements d'un eleve, `p_tout` compris.
   List<Object?> paiements = reponsesServeur()['paiements'] as List<Object?>;
 
   /// Les eleves dont il reste une somme a rendre.
-  List<String> eleves = <String>['e2'];
+  List<String> eleves = <String>[eleveRembourse];
 
   /// La base d'avant : ni demandes, ni `p_tout`.
   bool baseDAvant = false;
 
+  /// Les paiements que rend cette base d'avant.
+  List<Object?> paiementsDAvant =
+      reponsesServeur()['paiements_avant'] as List<Object?>;
+
   /// Ce que lance la prochaine lecture des demandes, ou `null`.
   Exception? echecListe;
 
+  /// Ce que lance la lecture des paiements d'un eleve, ou `null`.
+  Exception? echecPaiements;
+
+  /// Ce que lance `remboursement_prevoir`, ou `null`.
+  Exception? echecPrevision;
+
   /// Ce que lance la prochaine decision, ou `null`.
   Exception? echecDecision;
+
+  /// La prochaine decision est enregistree, mais sa reponse se perd.
+  bool reponsePerdue = false;
+
+  /// Ce qu'attendent les lectures d'un paiement avant de repondre.
+  Completer<void>? attenteLecture;
 
   /// Ce qu'attend une decision avant de repondre.
   Completer<void>? attente;
@@ -178,7 +290,18 @@ class ServeurDirection {
   /// Tout ce qui a ete appele.
   final List<AppelRecu> appels = <AppelRecu>[];
 
+  /// Ce que devient une demande juste avant de partir vers l'application : les
+  /// captures y mettent des noms et des mots inventes, dans leur langue.
+  Map<String, dynamic> Function(Map<String, dynamic> d) presente = (
+    Map<String, dynamic> d,
+  ) => d;
+
   int _remboursements = 0;
+
+  /// Ce que la direction a rendu d'elle-meme, par cle : une cle rejouee rend la
+  /// meme demande.
+  final Map<String, Map<String, dynamic>> _rendus =
+      <String, Map<String, dynamic>>{};
 
   /// Les appels a [fonction].
   List<Map<String, dynamic>> recus(String fonction) => <Map<String, dynamic>>[
@@ -226,7 +349,7 @@ class ServeurDirection {
               for (final Map<String, dynamic> d in demandes)
                 if ((p['p_nature'] == null || p['p_nature'] == d['nature']) &&
                     (p['p_objet'] == null || p['p_objet'] == d['objetId']))
-                  d,
+                  presente(copie(d)),
           ]),
         );
       case 'remboursement_eleves_remboursables':
@@ -234,39 +357,48 @@ class ServeurDirection {
         return eleves;
       case 'remboursement_paiements_eleve':
         if (baseDAvant && p.containsKey('p_tout')) throw absente;
-        return jsonDecode(
-          jsonEncode(
-            baseDAvant ? reponsesServeur()['paiements_avant'] : paiements,
-          ),
-        );
+        await attenteLecture?.future;
+        if (echecPaiements case final Exception e) throw e;
+        return jsonDecode(jsonEncode(baseDAvant ? paiementsDAvant : paiements));
       case 'remboursement_confirmer':
         return 'r-avant';
     }
     if (baseDAvant) throw absente;
     switch (fonction) {
       case 'remboursement_prevoir':
-        return copie(<String, Object?>{
-          ...prevision,
-          'paiementId': '${p['p_paiement']}',
-        });
+        await attenteLecture?.future;
+        if (echecPrevision case final Exception e) throw e;
+        final String id = '${p['p_paiement']}';
+        return copie(<String, Object?>{..._prevue(id), 'paiementId': id});
       case 'remboursement_demande_decider':
         await attente?.future;
         if (echecDecision case final Exception e) throw e;
-        return copie(
-          _decider(
-            demandes.firstWhere(
-              (Map<String, dynamic> d) => d['id'] == p['p_demande'],
+        return presente(
+          copie(
+            _decider(
+              demandes.firstWhere(
+                (Map<String, dynamic> d) => d['id'] == p['p_demande'],
+              ),
+              p,
             ),
-            p,
           ),
         );
       case 'remboursement_rendre':
         await attente?.future;
         if (echecDecision case final Exception e) throw e;
-        return copie(_rendre(p));
+        final Map<String, dynamic> rendu = _rendus[p['p_cle'] as String] ??=
+            _rendre(p);
+        if (reponsePerdue) {
+          reponsePerdue = false;
+          throw TimeoutException('sans reponse');
+        }
+        return presente(copie(rendu));
     }
     throw UnimplementedError(fonction);
   }
+
+  Map<String, dynamic> _prevue(String paiement) =>
+      previsions[paiement] ?? prevision;
 
   /// La fonction d'envoi existante.
   Future<Object?> envoyer(Map<String, dynamic> corps) async {
@@ -349,15 +481,20 @@ class ServeurDirection {
   }
 
   Map<String, dynamic> _rendre(Map<String, dynamic> p) {
+    final Map<String, dynamic> prevision = _prevue('${p['p_paiement']}');
     final Map<String, dynamic> raison = objets(prevision['raisons'])
         .firstWhere((Map<String, dynamic> r) => r['code'] == p['p_raison']);
+    final int montant = p['p_montant'] as int;
+    int mineur(String cle) => objet(prevision[cle])['mineur'] as int;
     final Map<String, dynamic> d = demandeDirection(
       annulation,
       champs: <String, dynamic>{
-        'id': 'd0000000-0000-4000-8000-000000000009',
+        'id': demandeDeLaDirection,
         'demandeur': 'Direction ES',
+        'objetId': eleves.first,
+        'objet': 'Nour ES (ES-ELV-0002)',
         'raison': p['p_raison'],
-        'montant': somme(p['p_montant'] as int),
+        'montant': somme(montant),
       },
       remboursement: <String, dynamic>{
         'paiementId': '${p['p_paiement']}',
@@ -367,6 +504,11 @@ class ServeurDirection {
         'classe': raison['classe'],
         'finLe': raison['finLe'],
         'issues': raison['issues'],
+        'enClasse': prevision['enClasse'],
+        'paye': prevision['paye'],
+        'dejaRendu': prevision['dejaRendu'],
+        'reste': somme(mineur('reste') - montant),
+        'conseille': raison['montant'],
         'plancher': somme(0),
       },
     );
@@ -378,16 +520,29 @@ class ServeurDirection {
 /// Un eleve qui n'a rien a payer.
 class ElevesSansPaiement implements PortPaiementsSaisis {
   /// Cree la source.
-  const ElevesSansPaiement();
+  const ElevesSansPaiement({
+    this.prenom = 'Nour',
+    this.nom = 'ES',
+    this.matricule = 'ES-ELV-0002',
+  });
+
+  /// Qui est l'eleve.
+  final String prenom;
+
+  /// Son nom.
+  final String nom;
+
+  /// Son matricule.
+  final String matricule;
 
   @override
-  Future<List<ElevePourPaiement>> eleves() async => const <ElevePourPaiement>[
+  Future<List<ElevePourPaiement>> eleves() async => <ElevePourPaiement>[
     ElevePourPaiement(
-      profilId: 'e2',
-      prenom: 'Nour',
-      nom: 'ES',
-      matricule: 'ES-ELV-0002',
-      resteAPayer: Montant(0, 'USD'),
+      profilId: eleveRembourse,
+      prenom: prenom,
+      nom: nom,
+      matricule: matricule,
+      resteAPayer: const Montant(0, 'USD'),
     ),
   ];
 

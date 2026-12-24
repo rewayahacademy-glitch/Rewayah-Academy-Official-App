@@ -9297,7 +9297,6 @@
         "enregistrer": "Enregistrer le paiement {dePrenom}",
         "annuler": "Annuler",
         "fermer": "Fermer",
-        "rembChargement": "Lecture des paiements…",
         "rembAucun": "Aucun paiement à rembourser pour cet élève.",
         "rembErreur": "Le remboursement n'a pas pu être confirmé. Réessayez\u00a0: il ne partira qu'une fois.",
         "rembRefusePhrase": "Le prestataire de paiement l'a refusé\u00a0: rien n'est parti. Vous pouvez réessayer.",
@@ -15087,7 +15086,7 @@
         "moisCommenceSansDate": "Le mois payé a commencé\u00a0: il n'est pas rendu.",
         "dejaRendu": "Ce paiement est déjà rendu.",
         "enRoute": "Un remboursement de ce paiement est déjà en route.",
-        "rienARendre": "Les séances suivies valent déjà ce que vous avez payé.",
+        "rienARendre": "Les séances suivies valent déjà ce qui a été payé.",
         "inconnue": "Cette raison ne vaut pas pour ce paiement."
       },
       "jamais": {
@@ -15137,8 +15136,8 @@
         "libre": "Le contrat ne prévoit aucune somme ici\u00a0: c'est vous qui choisissez."
       },
       "classe": {
-        "sort": "L'élève quitte sa classe dès que vous acceptez.",
-        "sortSansClasse": "Une demande de classe encore ouverte se ferme dès que vous acceptez.",
+        "sort": "L'élève quitte sa classe dès que vous confirmez.",
+        "sortSansClasse": "Une demande de classe encore ouverte se ferme dès que vous confirmez.",
         "fin": "Les cours continuent jusqu'au {date}, puis l'élève quitte sa classe.",
         "finDuMois": "Les cours continuent jusqu'à la fin du mois payé, puis l'élève quitte sa classe.",
         "parti": "L'élève est déjà parti\u00a0: rien ne change pour sa classe."
@@ -15216,6 +15215,19 @@
       "sommeAChoisir": "Somme à choisir",
       "aTraiter": "Remboursements à traiter",
       "listeIllisible": "Les demandes de remboursement n'ont pas pu être chargées",
+      "rendre": {
+        "question": "Quelle est la raison\u00a0?",
+        "conseillee": "Somme conseillée\u00a0: {montant}.",
+        "choisirClasse": "Vous décidez si l'élève garde sa classe.",
+        "choisirSansClasse": "Vous décidez si l'élève reste inscrit.",
+        "reste": "{paye} payés, dont {reste} peuvent encore être rendus.",
+        "aLaMain": "Noté à la main",
+        "plusAnciens": "Voir les paiements plus anciens",
+        "demandeOuverte": "Une demande attend déjà votre décision pour ce paiement.",
+        "voirDemande": "Voir la demande",
+        "demandeDecidee": "Cette demande vient d'être décidée. Voici ce qui peut encore être rendu.",
+        "demandeIllisible": "La demande n'a pas pu être ouverte. Réessayez."
+      },
       "manque": {
         "raison": "Choisissez d'abord une raison.",
         "raisonNonApplicable": "Cette raison ne vaut plus pour ce paiement. Choisissez-en une autre.",
@@ -15229,10 +15241,11 @@
         "reference": "Écrivez la référence du remboursement que vous avez fait.",
         "demandeEnAttente": "Une demande attend déjà votre décision pour ce paiement. Ouvrez-la pour décider.",
         "sortie": "L'élève n'a pas pu quitter sa classe\u00a0: rien n'est enregistré. Réglez d'abord sa classe, puis recommencez.",
-        "classeContraire": "Cette raison décide déjà de la classe. Fermez, rouvrez la demande, puis recommencez.",
+        "classeContraire": "Cette raison décide déjà de la classe. Fermez, rouvrez, puis recommencez.",
         "motif": "Écrivez pourquoi vous rendez plus que la somme conseillée.",
         "motifRefus": "Écrivez pourquoi vous refusez.",
         "dejaDecidee": "Cette demande a déjà été décidée\u00a0: voici où elle en est.",
+        "paiementIntrouvable": "Ce paiement n'est plus enregistré. Fermez, puis rouvrez la liste.",
         "fermee": "Cette demande n'attend plus de décision. Fermez, puis rouvrez la liste.",
         "tropLong": "Ce texte est trop long\u00a0: {n} caractères au plus.",
         "acces": "Votre compte ne permet pas ce geste\u00a0: il est réservé à la direction.",
