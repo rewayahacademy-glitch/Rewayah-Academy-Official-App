@@ -15,12 +15,12 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/carte_lignes.dart';
-import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import 'libelles_livre_classe.dart';
+import 'mode_du_livre.dart';
 
 /// Les reglages d'un livre : la taille des mots, et pour un livre dessine les
 /// dessins, la lecture et le sens. Chaque choix se voit tout de suite, derriere
@@ -92,14 +92,10 @@ class _FeuilleReglagesLivreEtat extends State<FeuilleReglagesLivre> {
           ),
         ),
         Ecart.vSm,
-        ControleSegmente<AgeLivre>(
+        ChoixDeLAge(
           key: FeuilleReglagesLivre.taillesKey,
-          segments: <Segment<AgeLivre>>[
-            for (final AgeLivre a in AgeLivre.values)
-              Segment<AgeLivre>(valeur: a, libelle: nomDeLaTaille(a)),
-          ],
-          valeur: _reglage.age,
-          onChange: (AgeLivre a) => _changer(_reglage.avec(age: a)),
+          reglage: _reglage,
+          onChange: _changer,
         ),
         if (widget.livre.dessine) ...<Widget>[
           Ecart.vLg,
@@ -133,19 +129,22 @@ class ChoixDessins extends StatelessWidget {
     required this.reglage,
     required this.onChange,
     super.key,
+    this.aChoisir = false,
   });
+
+  /// Vrai a la premiere ouverture : rien n'est coche d'avance.
+  final bool aChoisir;
 
   /// Le reglage courant.
   final ReglageLivre reglage;
 
-  /// Appele au choix, meme quand on confirme le dessin montre.
+  /// Appele au choix.
   final ValueChanged<ReglageLivre> onChange;
 
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final bool adulte = reglage.age == AgeLivre.adultes;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -157,19 +156,10 @@ class ChoixDessins extends StatelessWidget {
           ),
         ),
         Ecart.vSm,
-        ControleSegmente<bool>(
-          segments: <Segment<bool>>[
-            Segment<bool>(
-              valeur: false,
-              libelle: adulte ? t.livresClasse.homme : t.livresClasse.garcon,
-            ),
-            Segment<bool>(
-              valeur: true,
-              libelle: adulte ? t.livresClasse.femme : t.livresClasse.fille,
-            ),
-          ],
-          valeur: reglage.femme,
-          onChange: (bool femme) => onChange(reglage.avec(femme: femme)),
+        ChoixDeLaPersonne(
+          reglage: reglage,
+          onChange: onChange,
+          aChoisir: aChoisir,
         ),
       ],
     );

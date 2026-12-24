@@ -121,10 +121,10 @@ class ControleSegmente<T> extends StatelessWidget {
   static TextStyle styleMotCourt(BuildContext context) =>
       Theme.of(context).textTheme.labelMedium ?? const TextStyle();
 
-  /// Quand les mots ne tiennent pas, un segment **qui porte une icone** la
-  /// montre seule ; son nom reste dit au lecteur d'ecran et en infobulle. Un
-  /// segment sans icone garde son mot. Faux par defaut : rien ne change
-  /// ailleurs.
+  /// Quand les mots ne tiennent pas, un segment **qui porte une icone ou un
+  /// apercu** le montre seul ; son nom reste dit au lecteur d'ecran et en
+  /// infobulle. Un segment sans image garde son mot. Faux par defaut : rien ne
+  /// change ailleurs.
   final bool iconesSeules;
 
   /// Vrai : un petit rectangle a coins arrondis au lieu de la pilule, pour les
@@ -177,7 +177,9 @@ class ControleSegmente<T> extends StatelessWidget {
                     ? AppRadius.arrondiSm
                     : AppRadius.arrondiFull,
                 dense: dense,
-                iconeSeule: iconesSeules && segment.icone != null,
+                iconeSeule:
+                    iconesSeules &&
+                    (segment.icone != null || segment.apercu != null),
                 motCourt: iconesSeules && motsCourts && segment.icone != null
                     ? segment.libelleCourt
                     : null,
@@ -287,7 +289,7 @@ class _Segment<T> extends StatelessWidget {
                   children: <Widget>[
                     if (segment.apercu case final Widget apercu) ...<Widget>[
                       ExcludeSemantics(child: apercu),
-                      Ecart.vXs,
+                      if (!iconeSeule) Ecart.vXs,
                     ] else if (segment.icone != null) ...<Widget>[
                       ExcludeSemantics(
                         child: Row(

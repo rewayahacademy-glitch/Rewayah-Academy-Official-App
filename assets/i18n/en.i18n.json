@@ -24403,6 +24403,8 @@
     "aDireEchec": "The sheet did not load.",
     "tailleDesMots": "Word size",
     "tailleEtDessins": "Size and drawings",
+    "modeActuel": "{quoi}: {choix}",
+    "ageEtPersonne": "{age} · {personne}",
     "lectureEtSens": "Reading and meaning",
     "lectureEtSensDetail": "Under each invocation: how it is read, and what it means.",
     "dessins": "The drawings",

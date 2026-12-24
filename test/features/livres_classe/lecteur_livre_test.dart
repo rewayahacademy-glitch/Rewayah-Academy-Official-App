@@ -331,8 +331,8 @@ void main() {
     await _toucher(tester, find.byKey(LecteurLivrePage.reglagesKey));
     await tester.tap(find.text(t.livresClasse.tailles.adultes));
     await tester.pumpAndSettle();
-    Navigator.of(tester.element(find.byType(FeuilleReglagesLivre))).pop();
-    await tester.pumpAndSettle();
+    await _toucher(tester, find.byKey(LecteurLivrePage.reglagesKey));
+    expect(find.byKey(LecteurLivrePage.modeKey), findsNothing);
     expect(_entete(tester), contains(versets));
     expect(
       const ReglageLivre(age: AgeLivre.adultes)
@@ -368,8 +368,8 @@ void main() {
     await tester.tap(find.text(t.livresClasse.tailles.adultes));
     await tester.pumpAndSettle();
     await capturerLivre(tester, 'lecteur_390_tailles_light');
-    Navigator.of(tester.element(find.byType(FeuilleReglagesLivre))).pop();
-    await tester.pumpAndSettle();
+    await _toucher(tester, find.byKey(LecteurLivrePage.reglagesKey));
+    expect(find.byKey(LecteurLivrePage.modeKey), findsNothing);
     expect(_entete(tester), contains(t.livresClasse.lecon(numero: 3)));
     final int page = _pages(tester).single;
     expect(page, lessThan(lecture.etat.premier));

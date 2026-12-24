@@ -7029,6 +7029,12 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Taille et dessins'
 	String get tailleEtDessins => 'Taille et dessins';
 
+	/// fr: '{quoi} : {choix}'
+	String modeActuel({required Object quoi, required Object choix}) => '${quoi} : ${choix}';
+
+	/// fr: '{age} · {personne}'
+	String ageEtPersonne({required Object age, required Object personne}) => '${age} · ${personne}';
+
 	/// fr: 'Lecture et sens'
 	String get lectureEtSens => 'Lecture et sens';
 

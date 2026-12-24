@@ -3751,6 +3751,8 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get aDireEchec => 'لم تصل الورقة.';
 	@override String get tailleDesMots => 'حجم الكلمات';
 	@override String get tailleEtDessins => 'الحجم والرسوم';
+	@override String modeActuel({required Object quoi, required Object choix}) => '⁨${quoi}⁩: ⁨${choix}⁩';
+	@override String ageEtPersonne({required Object age, required Object personne}) => '⁨${age}⁩ · ⁨${personne}⁩';
 	@override String get lectureEtSens => 'القراءة والمعنى';
 	@override String get lectureEtSensDetail => 'تحت كلّ ذكر: كيف يُقرأ، وما معناه.';
 	@override String get dessins => 'الرسوم';
