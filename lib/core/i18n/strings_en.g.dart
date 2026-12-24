@@ -147,6 +147,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$historiqueSeances$en historiqueSeances = _Traductions$historiqueSeances$en._(_root);
 	@override late final _Traductions$alertesServeur$en alertesServeur = _Traductions$alertesServeur$en._(_root);
 	@override late final _Traductions$fichePartage$en fichePartage = _Traductions$fichePartage$en._(_root);
+	@override late final _Traductions$cartesEleve$en cartesEleve = _Traductions$cartesEleve$en._(_root);
 	@override late final _Traductions$carteMembre$en carteMembre = _Traductions$carteMembre$en._(_root);
 	@override late final _Traductions$paieExamen$en paieExamen = _Traductions$paieExamen$en._(_root);
 	@override late final _Traductions$h18$en h18 = _Traductions$h18$en._(_root);
@@ -157,6 +158,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$studio$en studio = _Traductions$studio$en._(_root);
 	@override late final _Traductions$magasin$en magasin = _Traductions$magasin$en._(_root);
 	@override late final _Traductions$livresClasse$en livresClasse = _Traductions$livresClasse$en._(_root);
+	@override late final _Traductions$programmeBases$en programmeBases = _Traductions$programmeBases$en._(_root);
 }
 
 // Path: commun
@@ -3381,6 +3383,67 @@ class _Traductions$fichePartage$en extends Traductions$fichePartage$fr {
 	@override String get ligneDetail => 'Timetable, level, attendance and payment, to print, download or send.';
 }
 
+// Path: cartesEleve
+class _Traductions$cartesEleve$en extends Traductions$cartesEleve$fr {
+	_Traductions$cartesEleve$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String dansMinutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'in ${n} min',
+		other: 'in ${n} min',
+	);
+	@override String dansHeures({required Object heures, required Object minutes}) => 'in ${heures} h ${minutes}';
+	@override String dansJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'in ${n} day',
+		other: 'in ${n} days',
+	);
+	@override String depuis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'started ${n} min ago',
+		other: 'started ${n} min ago',
+	);
+	@override String get maintenant => 'now';
+	@override String demainA({required Object heure}) => 'Tomorrow at ${heure}';
+	@override String jourA({required Object jour, required Object heure}) => '${jour} at ${heure}';
+	@override String aLaMecque({required Object heure}) => '${heure} in Makkah';
+	@override String get onReprend => 'Picking up at';
+	@override String page({required Object page}) => 'Page ${page}';
+	@override String get ouvrirPage => 'Open the page';
+	@override String ouvrirPageLecteur({required Object page}) => 'Open the Quran at page ${page}';
+	@override String avantLeCours({required Object intention}) => '${intention} before class';
+	@override String ensemble({required Object intention}) => '${intention} together before class';
+	@override String get reviser => 'Review';
+	@override String derniereFois({required Object jour}) => 'Last time, ${jour}';
+	@override String aSuivi({required Object prenom}) => '${prenom} followed the lesson';
+	@override String get revoirVu => 'Go over what was covered';
+	@override String get voir => 'View';
+	@override String get voirLecteur => 'View the last session';
+	@override String get premierCours => 'Your first class';
+	@override String premiereEtape({required Object etape}) => 'You start with the step “${etape}”.';
+	@override String get prochainCours => 'Next class';
+	@override String get votreChemin => 'Your journey';
+	@override String cheminDe({required Object dePrenom}) => '${dePrenom}\'s journey';
+	@override String get tonChemin => 'Your journey';
+	@override String get sourates => 'The short surahs';
+	@override String sur({required Object total}) => 'of ${total}';
+	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} surah completed',
+		other: '${n} surahs completed',
+	);
+	@override String prochaine({required Object sourate}) => 'Next: ${sourate}';
+	@override String etapeSur({required Object n, required Object total}) => 'Step ${n} of ${total}';
+	@override String ensuite({required Object etape}) => 'Then: ${etape}';
+	@override String get tesSourates => 'Your surahs';
+	@override String tuAsValide({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'You have completed ${n} surah',
+		other: 'You have completed ${n} surahs',
+	);
+	@override String get laProchaine => 'Up next';
+	@override String get ouvrir => 'Open';
+	@override String ouvrirSourate({required Object sourate}) => 'Open the Quran at surah ${sourate}';
+}
+
 // Path: carteMembre
 class _Traductions$carteMembre$en extends Traductions$carteMembre$fr {
 	_Traductions$carteMembre$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -3648,6 +3711,20 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get fille => 'A girl';
 	@override String get homme => 'A man';
 	@override String get femme => 'A woman';
+}
+
+// Path: programmeBases
+class _Traductions$programmeBases$en extends Traductions$programmeBases$fr {
+	_Traductions$programmeBases$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get niveau => 'The basics';
+	@override late final _Traductions$programmeBases$bases1$en bases1 = _Traductions$programmeBases$bases1$en._(_root);
+	@override late final _Traductions$programmeBases$bases2$en bases2 = _Traductions$programmeBases$bases2$en._(_root);
+	@override late final _Traductions$programmeBases$bases3$en bases3 = _Traductions$programmeBases$bases3$en._(_root);
+	@override late final _Traductions$programmeBases$bases4$en bases4 = _Traductions$programmeBases$bases4$en._(_root);
 }
 
 // Path: commun.langue
@@ -18849,6 +18926,82 @@ class _Traductions$livresClasse$tailles$en extends Traductions$livresClasse$tail
 	@override String get adultes => 'Adults';
 }
 
+// Path: programmeBases.bases1
+class _Traductions$programmeBases$bases1$en extends Traductions$programmeBases$bases1$fr {
+	_Traductions$programmeBases$bases1$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get nom => 'The letters';
+	@override String get description => 'The letters of the alphabet, alone and within a word.';
+	@override List<String> get objectifs => [
+		'Recognises every letter in any order',
+		'Pronounces each letter from its point of articulation',
+		'Tells apart letters that look alike',
+		'Recognises a letter at the start, in the middle and at the end of a word',
+	];
+	@override String get matierePrincipale => 'The Rewayah reading book: the letters';
+}
+
+// Path: programmeBases.bases2
+class _Traductions$programmeBases$bases2$en extends Traductions$programmeBases$bases2$fr {
+	_Traductions$programmeBases$bases2$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get nom => 'Reading with vowels';
+	@override String get description => 'Up to the shadda.';
+	@override List<String> get objectifs => [
+		'Reads a letter with each of the three short vowels',
+		'Reads long vowels and the sukun',
+		'Reads the tanwin',
+		'Reads the shadda',
+		'Reads a word of several syllables without spelling it out',
+	];
+	@override String get matierePrincipale => 'The Rewayah reading book: the vowels, up to the shadda';
+}
+
+// Path: programmeBases.bases3
+class _Traductions$programmeBases$bases3$en extends Traductions$programmeBases$bases3$fr {
+	_Traductions$programmeBases$bases3$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get nom => 'Reading in the Quran';
+	@override String get description => 'The end of the book, then the Mushaf.';
+	@override List<String> get objectifs => [
+		'Reads the last pages of the book without spelling out',
+		'Reads a page of the Mushaf, following its signs',
+		'Reads at a steady pace, without going back',
+	];
+	@override String get matierePrincipale => 'The end of the reading book, then the Mushaf';
+	@override String get matiereSecondaireEnfant => 'Al-Fatiha, then An-Nas, Al-Falaq and Al-Ikhlas, then the words of the prayer and the ablutions, then the other supplications';
+	@override String get matiereSecondaire => 'Al-Fatiha from the first week, then An-Nas, Al-Falaq and Al-Ikhlas, then the words of the prayer and the ablutions, then the other supplications';
+}
+
+// Path: programmeBases.bases4
+class _Traductions$programmeBases$bases4$en extends Traductions$programmeBases$bases4$fr {
+	_Traductions$programmeBases$bases4$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get nom => 'The short surahs, from Al-Masad to Az-Zalzalah';
+	@override String get description => 'The 13 surahs, from Al-Masad (111) to Az-Zalzalah (99); the 17 surahs of the basics count at every stage.';
+	@override List<String> get objectifs => [
+		'Recites each surah of this stage from memory, without a wrong word',
+		'Recites with the right vowels and long letters',
+		'Stops at the end of each verse',
+		'Keeps the surahs already learned',
+	];
+	@override String get matierePrincipale => 'The Quran: the short surahs, from Al-Masad to Az-Zalzalah';
+	@override String get matiereSecondaireEnfant => 'The surahs already started (An-Nas, Al-Falaq, Al-Ikhlas), then the words of the prayer and the ablutions, then supplications; with reading revision and adab';
+	@override String get matiereSecondaire => 'The words of the prayer and the ablutions until they are confirmed, then reading revision, supplications and adab';
+}
+
 // Path: commun.etats.recharge1
 class _Traductions$commun$etats$recharge1$en extends Traductions$commun$etats$recharge1$fr {
 	_Traductions$commun$etats$recharge1$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -19078,7 +19231,7 @@ class _Traductions$salle$etagere$demo$en extends Traductions$salle$etagere$demo$
 	// Translations
 	@override String get lettres => 'The letters';
 	@override String get lettresDetail => 'Foundation stage 1. Pages to be defined.';
-	@override String get voyelles => 'Reading with vowel marks';
+	@override String get voyelles => 'Reading with vowels';
 	@override String get voyellesDetail => 'Foundation stage 2, up to the shadda. Pages to be defined.';
 	@override String get priere => 'The words of the prayer';
 	@override String get priereDetail => 'Secondary subject. Illustrations to be validated.';

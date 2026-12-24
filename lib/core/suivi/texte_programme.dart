@@ -11,7 +11,7 @@ import '../i18n/strings.g.dart';
 
 /// Tous les textes du programme portes par [textes], toujours dans le meme
 /// ordre.
-List<String> _textes(Translations textes) {
+List<String> _textes(Traductions textes) {
   final p = textes.programmeBases;
   return <String>[
     p.niveau,

@@ -22,6 +22,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/suivi/port_suivi_pedagogique.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_outils/fonction_indisponible.dart';
 import '../../core/tc_parcours/port_signalement.dart';
@@ -41,7 +42,6 @@ import '../protection_enfants/notice_securite_enfant.dart';
 import 'etape_eleve.dart';
 import 'observations_eleve.dart';
 import 'preparation_seance.dart';
-import '../../core/suivi/texte_programme.dart';
 
 /// Ce que la fiche montre d'un eleve : sa projection pedagogique, et la Classe
 /// d'ou elle est ouverte (preremplie dans le signalement, W-337).

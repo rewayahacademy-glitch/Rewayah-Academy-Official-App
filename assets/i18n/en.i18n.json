@@ -23390,6 +23390,60 @@
     "ligne": "Student sheet",
     "ligneDetail": "Timetable, level, attendance and payment, to print, download or send."
   },
+  "cartesEleve": {
+    "dansMinutes(param=n)": {
+      "one": "in {n} min",
+      "other": "in {n} min"
+    },
+    "dansHeures": "in {heures} h {minutes}",
+    "dansJours(param=n)": {
+      "one": "in {n} day",
+      "other": "in {n} days"
+    },
+    "depuis(param=n)": {
+      "one": "started {n} min ago",
+      "other": "started {n} min ago"
+    },
+    "maintenant": "now",
+    "demainA": "Tomorrow at {heure}",
+    "jourA": "{jour} at {heure}",
+    "aLaMecque": "{heure} in Makkah",
+    "onReprend": "Picking up at",
+    "page": "Page {page}",
+    "ouvrirPage": "Open the page",
+    "ouvrirPageLecteur": "Open the Quran at page {page}",
+    "avantLeCours": "{intention} before class",
+    "ensemble": "{intention} together before class",
+    "reviser": "Review",
+    "derniereFois": "Last time, {jour}",
+    "aSuivi": "{prenom} followed the lesson",
+    "revoirVu": "Go over what was covered",
+    "voir": "View",
+    "voirLecteur": "View the last session",
+    "premierCours": "Your first class",
+    "premiereEtape": "You start with the step “{etape}”.",
+    "prochainCours": "Next class",
+    "votreChemin": "Your journey",
+    "cheminDe": "{dePrenom}'s journey",
+    "tonChemin": "Your journey",
+    "sourates": "The short surahs",
+    "sur": "of {total}",
+    "validees(param=n)": {
+      "one": "{n} surah completed",
+      "other": "{n} surahs completed"
+    },
+    "prochaine": "Next: {sourate}",
+    "etapeSur": "Step {n} of {total}",
+    "ensuite": "Then: {etape}",
+    "tesSourates": "Your surahs",
+    "tuAsValide(param=n)": {
+      "one": "You have completed {n} surah",
+      "other": "You have completed {n} surahs"
+    },
+    "laProchaine": "Up next",
+    "ouvrir": "Open",
+    "ouvrirSourate": "Open the Quran at surah {sourate}"
+  },
   "carteMembre": {
     "ligne": "My documents",
     "ligneDetail": "Membership card and other documents to download",

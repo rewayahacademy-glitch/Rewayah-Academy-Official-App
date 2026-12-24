@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../core/controle/service_controle.dart' show graceApresFin;
@@ -9,23 +7,17 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
-import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
-import '../../core/salle_attente/ligne_remplacant_seance.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart' show nomFuseauClasse;
-import '../../core/tc_horloge/heure_double.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/session_clock_vm.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
-import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_typography.dart';
 import '../../core/video/pre_vol.dart'
     show seuilOuvertureSalle, seuleAvantSalleOuverte;
-import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/selecteur_profils.dart';
 import '../../core/widgets/status_pill.dart';
@@ -480,166 +472,19 @@ EtatSeanceFamille etatDePhase(PhaseSeance phase) => switch (phase) {
   PhaseSeance.terminee => EtatSeanceFamille.terminee,
 };
 
-/// Le bloc seance de la carte classe : date et etat, heure et duree, ligne
-/// d'etat, conseil d'appareil.
-///
-/// Une seule composition, au telephone comme sur grand ecran : zone imbriquee
-/// `surfaceSunken` sans bordure, la seule imbrication admise ; la date en tete
-/// avec la pastille d'etat a la fin, « Votre heure » et « Duree » en deux
-/// colonnes quand leurs libelles y tiennent sans couper de mot, sinon la duree
-/// sous l'heure (320 px, texte double).
-class BlocSeance extends StatelessWidget {
-  /// Cree le bloc.
-  const BlocSeance({required this.affichage, super.key, this.onRecharger});
+/// Les cles des lignes de seance, communes a l'Accueil et a la classe (tests).
+abstract final class ClesSeance {
+  /// Le lien « Recharger ».
+  static const Key recharger = ValueKey<String>('bloc-seance-recharger');
 
-  /// Le lien « Recharger » sous la ligne d'etat, quand l'heure du cours est
-  /// la et que l'ouverture ne se verifie pas ; rien sans rappel.
-  final VoidCallback? onRecharger;
+  /// Pour qui est la classe.
+  static const Key public = ValueKey<String>('bloc-seance-public');
 
-  /// Le lien « Recharger » (tests).
-  static const Key rechargerKey = ValueKey<String>('bloc-seance-recharger');
+  /// Le rang « Seance 14 ».
+  static const Key numero = ValueKey<String>('bloc-seance-numero');
 
-  /// Pour qui est la classe (tests).
-  static const Key publicKey = ValueKey<String>('bloc-seance-public');
-
-  /// Le rang « Seance 14 » (tests).
-  static const Key numeroKey = ValueKey<String>('bloc-seance-numero');
-
-  /// La ligne qui dit pourquoi la seance est annulee.
-  static const Key motifKey = ValueKey<String>('bloc-seance-motif');
-
-  /// Ce qu'il faut afficher.
-  final AffichageSeance affichage;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
-    final ({String libelle, TonEtat ton})? pastille = affichage.pastille;
-
-    final Widget tete = Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.xs,
-      children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(
-            affichage.date,
-            style: palette.inkStrong.applyTo(
-              textes.titleMedium ?? const TextStyle(),
-            ),
-          ),
-        ),
-        if (pastille != null)
-          StatusPill(libelle: pastille.libelle, ton: pastille.ton),
-      ],
-    );
-
-    final Widget heures = _HeuresCompactes(affichage: affichage);
-
-    final Widget ligneEtat = _LigneIcone(
-      icone: AppIcons.horloge,
-      texte: affichage.ligneEtat,
-      style: AppTypography.tabulaire(
-        palette.inkStrong.applyTo(textes.titleMedium ?? const TextStyle()),
-      ),
-      encreIcone: palette.inkMuted,
-    );
-
-    final List<Widget> contenu = <Widget>[
-      tete,
-      if (affichage.publicClasse case final String publicClasse) ...<Widget>[
-        Ecart.vXs,
-        Text(
-          isolerSens(publicClasse),
-          key: publicKey,
-          style: palette.inkMuted.applyTo(
-            textes.bodyMedium ?? const TextStyle(),
-          ),
-        ),
-      ],
-      if (affichage.numero != null && affichage.numero! > 0) ...<Widget>[
-        Ecart.vXs,
-        Text(
-          t.tc.groupe.carte.seanceRang(n: affichage.numero!),
-          key: numeroKey,
-          style: palette.inkMuted.applyTo(
-            textes.bodyMedium ?? const TextStyle(),
-          ),
-        ),
-      ],
-      LigneRemplacantSeance(seanceId: affichage.seanceId),
-      Ecart.vMd,
-      heures,
-      // FUSEAUX : l'heure de chaque interlocuteur (l'enseignant chez lui) ;
-      // tant qu'elle n'est pas lue, celle de la classe. L'heure du foyer peut
-      // manquer (« Heure de cet appareil ») : la ligne de l'enseignant reste,
-      // lue par la classe.
-      if (affichage.groupeId != null && affichage.debutUtc != null) ...<Widget>[
-        Ecart.vSm,
-        HeureDouble(
-          groupeId: affichage.groupeId!,
-          instantUtc: affichage.debutUtc!,
-          moi: affichage.horlogeFoyer,
-          classe: affichage.horlogeClasse,
-          avecLaSienne: false,
-        ),
-      ] else if (affichage.heureClasse != null) ...<Widget>[
-        Ecart.vSm,
-        Text(
-          affichage.heureClasse!,
-          style: palette.inkMuted.applyTo(
-            textes.bodyMedium ?? const TextStyle(),
-          ),
-        ),
-      ],
-      Ecart.vLg,
-      ligneEtat,
-      LigneEnseignantEnClasse(
-        seanceId: affichage.seanceASuivre,
-        entreePossible: !affichage.essaiSeulement,
-      ),
-      // Le motif ecrit sur la seance annulee, resume puis « Lire la suite »
-      // quand il est long (regle 7).
-      if (affichage.raisonAnnulation case final String raison) ...<Widget>[
-        Ecart.vSm,
-        LigneRaisonSeance(key: motifKey, raison: raison, repliable: true),
-      ],
-      if (affichage.aRecharger && onRecharger != null) ...<Widget>[
-        Ecart.vSm,
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: LienFleche(
-            key: rechargerKey,
-            libelle: t.miseAJour.recharger,
-            onPress: onRecharger!,
-          ),
-        ),
-      ],
-      Ecart.vMd,
-      const ConseilAppareil(),
-    ];
-
-    final Widget colonne = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: contenu,
-    );
-
-    return DecoratedBox(
-      // Le fond de page, plus bas que la carte : `surfaceSunken` ne s'en
-      // distinguait pas en sombre (272734 contre 262534).
-      decoration: palette.surfaceCanvas.decoration(
-        borderRadius: AppRadius.arrondiSm,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: colonne,
-      ),
-    );
-  }
+  /// Pourquoi la seance est annulee.
+  static const Key motif = ValueKey<String>('bloc-seance-motif');
 }
 
 /// Le filet horizontal qui separe deux sujets dans une meme carte : une ligne
@@ -711,140 +556,4 @@ class _LigneIcone extends StatelessWidget {
       ),
     ],
   );
-}
-
-/// Telephone : « Votre heure / 13:45 Paris » et « Duree / 1 h 30 », separes
-/// par un filet vertical ; la duree passe sous l'heure, sans filet, quand
-/// un libelle ne tiendrait pas entier dans sa colonne.
-class _HeuresCompactes extends StatelessWidget {
-  const _HeuresCompactes({required this.affichage});
-
-  final AffichageSeance affichage;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
-    final TextStyle libelle = palette.inkMuted.applyTo(
-      textes.bodyMedium ?? const TextStyle(),
-    );
-    final TextStyle valeur = AppTypography.tabulaire(
-      palette.inkStrong.applyTo(textes.titleMedium ?? const TextStyle()),
-    );
-    final String libelleHeure = affichage.ville == null
-        ? affichage.fuseau
-        : LibellesGroupe.votreHeure;
-    final String valeurHeure = affichage.ville == null
-        ? affichage.heure
-        : LibellesGroupe.heureEtVille(
-            heure: affichage.heure,
-            ville: affichage.ville!,
-          );
-    final Widget heure = MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(libelleHeure, style: libelle),
-          Text(valeurHeure, style: valeur),
-        ],
-      ),
-    );
-    final Widget duree = MergeSemantics(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(LibellesGroupe.dureeLibelle, style: libelle),
-          Text(affichage.duree, style: valeur),
-        ],
-      ),
-    );
-    final double retrait = _ColonneFiletee.retrait(palette);
-    return LayoutBuilder(
-      builder: (BuildContext _, BoxConstraints c) {
-        // Deux colonnes seulement si chaque libelle y tient sans couper de mot,
-        // mesure sur la largeur REELLE de chaque colonne (la duree perd le
-        // filet et ses deux marges) ; sinon la duree passe sous l'heure, sans
-        // filet (320 px, texte double).
-        final double colonne = c.maxWidth / 2;
-        final bool deuxColonnes =
-            _motLePlusLong(context, libelleHeure, libelle) <= colonne &&
-            _motLePlusLong(context, valeurHeure, valeur) <= colonne &&
-            _surUneLigne(context, LibellesGroupe.dureeLibelle, libelle) <=
-                colonne - retrait &&
-            _surUneLigne(context, affichage.duree, valeur) <= colonne - retrait;
-        if (!deuxColonnes) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[heure, Ecart.vSm, duree],
-          );
-        }
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Expanded(child: heure),
-              Expanded(child: _ColonneFiletee(child: duree)),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// La largeur de [texte] sur une seule ligne, au style que `Text` lui
-/// donnerait ici (style par defaut, echelle du texte, sens de lecture).
-double _surUneLigne(BuildContext context, String texte, TextStyle style) {
-  final TextPainter peintre = TextPainter(
-    text: TextSpan(
-      text: texte,
-      style: DefaultTextStyle.of(context).style.merge(style),
-    ),
-    textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
-    locale: Localizations.maybeLocaleOf(context),
-    maxLines: 1,
-  )..layout();
-  final double largeur = peintre.width;
-  peintre.dispose();
-  return largeur;
-}
-
-/// La largeur du mot le plus long de [texte] : la ligne peut passer a la
-/// ligne entre deux mots, jamais au milieu d'un mot.
-double _motLePlusLong(BuildContext context, String texte, TextStyle style) =>
-    texte
-        .split(RegExp(r'\s+'))
-        .where((String mot) => mot.isNotEmpty)
-        .map((String mot) => _surUneLigne(context, mot, style))
-        .fold(0, math.max);
-
-/// La colonne de droite des heures : un filet vertical a son debut, comme
-/// les autres separateurs (`contourCarte`), jamais plus fonce (manifeste,
-/// bloc seance).
-class _ColonneFiletee extends StatelessWidget {
-  const _ColonneFiletee({required this.child});
-
-  final Widget child;
-
-  /// Ce que la colonne prend a son contenu : deux marges et le filet.
-  static double retrait(AppPalette palette) =>
-      AppSpacing.lg * 2 + palette.contourCarte.asBorderSide().width;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: BorderDirectional(start: palette.contourCarte.asBorderSide()),
-        ),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg),
-          child: child,
-        ),
-      ),
-    );
-  }
 }

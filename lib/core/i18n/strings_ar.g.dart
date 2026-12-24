@@ -147,6 +147,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$historiqueSeances$ar historiqueSeances = _Traductions$historiqueSeances$ar._(_root);
 	@override late final _Traductions$alertesServeur$ar alertesServeur = _Traductions$alertesServeur$ar._(_root);
 	@override late final _Traductions$fichePartage$ar fichePartage = _Traductions$fichePartage$ar._(_root);
+	@override late final _Traductions$cartesEleve$ar cartesEleve = _Traductions$cartesEleve$ar._(_root);
 	@override late final _Traductions$carteMembre$ar carteMembre = _Traductions$carteMembre$ar._(_root);
 	@override late final _Traductions$paieExamen$ar paieExamen = _Traductions$paieExamen$ar._(_root);
 	@override late final _Traductions$h18$ar h18 = _Traductions$h18$ar._(_root);
@@ -157,6 +158,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$studio$ar studio = _Traductions$studio$ar._(_root);
 	@override late final _Traductions$magasin$ar magasin = _Traductions$magasin$ar._(_root);
 	@override late final _Traductions$livresClasse$ar livresClasse = _Traductions$livresClasse$ar._(_root);
+	@override late final _Traductions$programmeBases$ar programmeBases = _Traductions$programmeBases$ar._(_root);
 }
 
 // Path: notifications
@@ -3472,6 +3474,87 @@ class _Traductions$fichePartage$ar extends Traductions$fichePartage$fr {
 	@override String get ligneDetail => 'الموعد والمستوى والحضور والدفع: للطباعة أو التنزيل أو الإرسال.';
 }
 
+// Path: cartesEleve
+class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
+	_Traductions$cartesEleve$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String dansMinutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'الآن',
+		one: 'بعد دقيقة',
+		two: 'بعد دقيقتين',
+		few: 'بعد ⁨${n}⁩ دقائق',
+		many: 'بعد ⁨${n}⁩ دقيقة',
+		other: 'بعد ⁨${n}⁩ دقيقة',
+	);
+	@override String dansHeures({required Object heures, required Object minutes}) => 'بعد ⁨${heures}⁩ س و⁨${minutes}⁩ د';
+	@override String dansJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'اليوم',
+		one: 'غدًا',
+		two: 'بعد يومين',
+		few: 'بعد ⁨${n}⁩ أيام',
+		many: 'بعد ⁨${n}⁩ يومًا',
+		other: 'بعد ⁨${n}⁩ يوم',
+	);
+	@override String depuis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'بدأت الآن',
+		one: 'بدأت منذ دقيقة',
+		two: 'بدأت منذ دقيقتين',
+		few: 'بدأت منذ ⁨${n}⁩ دقائق',
+		many: 'بدأت منذ ⁨${n}⁩ دقيقة',
+		other: 'بدأت منذ ⁨${n}⁩ دقيقة',
+	);
+	@override String get maintenant => 'الآن';
+	@override String demainA({required Object heure}) => 'غدًا الساعة ⁨${heure}⁩';
+	@override String jourA({required Object jour, required Object heure}) => '⁨${jour}⁩ الساعة ⁨${heure}⁩';
+	@override String aLaMecque({required Object heure}) => '⁨${heure}⁩ بتوقيت مكة المكرمة';
+	@override String get onReprend => 'نتابع من';
+	@override String page({required Object page}) => 'الصفحة ⁨${page}⁩';
+	@override String get ouvrirPage => 'فتح الصفحة';
+	@override String ouvrirPageLecteur({required Object page}) => 'فتح المصحف على الصفحة ⁨${page}⁩';
+	@override String avantLeCours({required Object intention}) => '⁨${intention}⁩ قبل الحصة';
+	@override String ensemble({required Object intention}) => '⁨${intention}⁩ معًا قبل الحصة';
+	@override String get reviser => 'مراجعة';
+	@override String derniereFois({required Object jour}) => 'آخر حصة، ⁨${jour}⁩';
+	@override String aSuivi({required Object prenom}) => 'تابَع ⁨${prenom}⁩ الدرس';
+	@override String get revoirVu => 'إعادة قراءة ما دُرس';
+	@override String get voir => 'عرض';
+	@override String get voirLecteur => 'عرض آخر حصة';
+	@override String get premierCours => 'حصتكم الأولى';
+	@override String premiereEtape({required Object etape}) => 'تبدؤون بمرحلة «⁨${etape}⁩».';
+	@override String get prochainCours => 'الحصة القادمة';
+	@override String get votreChemin => 'مسيرتكم';
+	@override String cheminDe({required Object dePrenom}) => 'مسيرة ⁨${dePrenom}⁩';
+	@override String get tonChemin => 'مسيرتك';
+	@override String get sourates => 'قصار السور';
+	@override String sur({required Object total}) => 'من ⁨${total}⁩';
+	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لم تُعتمد أي سورة بعد',
+		one: 'سورة واحدة معتمدة',
+		two: 'سورتان معتمدتان',
+		few: '⁨${n}⁩ سور معتمدة',
+		many: '⁨${n}⁩ سورة معتمدة',
+		other: '⁨${n}⁩ سورة معتمدة',
+	);
+	@override String prochaine({required Object sourate}) => 'التالية: ⁨${sourate}⁩';
+	@override String etapeSur({required Object n, required Object total}) => 'المرحلة ⁨${n}⁩ من ⁨${total}⁩';
+	@override String ensuite({required Object etape}) => 'ثم: ⁨${etape}⁩';
+	@override String get tesSourates => 'سورك';
+	@override String tuAsValide({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'ابدأ سورتك الأولى',
+		one: 'أتممت سورة واحدة',
+		two: 'أتممت سورتين',
+		few: 'أتممت ⁨${n}⁩ سور',
+		many: 'أتممت ⁨${n}⁩ سورة',
+		other: 'أتممت ⁨${n}⁩ سورة',
+	);
+	@override String get laProchaine => 'السورة التالية';
+	@override String get ouvrir => 'فتح';
+	@override String ouvrirSourate({required Object sourate}) => 'فتح المصحف على سورة ⁨${sourate}⁩';
+}
+
 // Path: carteMembre
 class _Traductions$carteMembre$ar extends Traductions$carteMembre$fr {
 	_Traductions$carteMembre$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -3755,6 +3838,20 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get fille => 'بنت';
 	@override String get homme => 'رجل';
 	@override String get femme => 'امرأة';
+}
+
+// Path: programmeBases
+class _Traductions$programmeBases$ar extends Traductions$programmeBases$fr {
+	_Traductions$programmeBases$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get niveau => 'الأساسيات';
+	@override late final _Traductions$programmeBases$bases1$ar bases1 = _Traductions$programmeBases$bases1$ar._(_root);
+	@override late final _Traductions$programmeBases$bases2$ar bases2 = _Traductions$programmeBases$bases2$ar._(_root);
+	@override late final _Traductions$programmeBases$bases3$ar bases3 = _Traductions$programmeBases$bases3$ar._(_root);
+	@override late final _Traductions$programmeBases$bases4$ar bases4 = _Traductions$programmeBases$bases4$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -19635,6 +19732,82 @@ class _Traductions$livresClasse$tailles$ar extends Traductions$livresClasse$tail
 	@override String get enfants => 'من 6 إلى 13 سنة';
 	@override String get adolescents => 'من 14 إلى 17 سنة';
 	@override String get adultes => 'الكبار';
+}
+
+// Path: programmeBases.bases1
+class _Traductions$programmeBases$bases1$ar extends Traductions$programmeBases$bases1$fr {
+	_Traductions$programmeBases$bases1$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get nom => 'الحروف';
+	@override String get description => 'حروف الهجاء، مفردةً وفي الكلمة.';
+	@override List<String> get objectifs => [
+		'يتعرّف على كل حرف مهما كان ترتيبه',
+		'ينطق كل حرف من مخرجه',
+		'يميّز بين الحروف المتشابهة',
+		'يتعرّف على الحرف في أول الكلمة ووسطها وآخرها',
+	];
+	@override String get matierePrincipale => 'كتاب القراءة من أكاديمية الرواية: الحروف';
+}
+
+// Path: programmeBases.bases2
+class _Traductions$programmeBases$bases2$ar extends Traductions$programmeBases$bases2$fr {
+	_Traductions$programmeBases$bases2$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get nom => 'القراءة بالحركات';
+	@override String get description => 'حتى الشدّة.';
+	@override List<String> get objectifs => [
+		'يقرأ الحرف بالحركات الثلاث',
+		'يقرأ حروف المدّ والسكون',
+		'يقرأ التنوين',
+		'يقرأ الشدّة',
+		'يقرأ الكلمة الطويلة دون تهجئة',
+	];
+	@override String get matierePrincipale => 'كتاب القراءة من أكاديمية الرواية: الحركات، حتى الشدّة';
+}
+
+// Path: programmeBases.bases3
+class _Traductions$programmeBases$bases3$ar extends Traductions$programmeBases$bases3$fr {
+	_Traductions$programmeBases$bases3$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get nom => 'القراءة في المصحف';
+	@override String get description => 'نهاية الكتاب، ثم المصحف.';
+	@override List<String> get objectifs => [
+		'يقرأ الصفحات الأخيرة من الكتاب دون تهجئة',
+		'يقرأ صفحة من المصحف متّبعًا علاماته',
+		'يقرأ بإيقاع منتظم دون رجوع',
+	];
+	@override String get matierePrincipale => 'نهاية كتاب القراءة، ثم المصحف';
+	@override String get matiereSecondaireEnfant => 'الفاتحة، ثم الناس والفلق والإخلاص، ثم أذكار الصلاة والوضوء، ثم سائر الأذكار';
+	@override String get matiereSecondaire => 'الفاتحة من الأسبوع الأول، ثم الناس والفلق والإخلاص، ثم أذكار الصلاة والوضوء، ثم سائر الأذكار';
+}
+
+// Path: programmeBases.bases4
+class _Traductions$programmeBases$bases4$ar extends Traductions$programmeBases$bases4$fr {
+	_Traductions$programmeBases$bases4$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get nom => 'السور القصيرة، من المسد إلى الزلزلة';
+	@override String get description => 'السور الثلاث عشرة، من المسد (111) إلى الزلزلة (99)؛ وسور الأساسيات السبع عشرة تُحتسب في كل مرحلة.';
+	@override List<String> get objectifs => [
+		'يتلو كل سورة من سور المرحلة عن ظهر قلب دون خطأ في كلمة',
+		'يتلو مراعيًا الحركات وحروف المدّ',
+		'يقف على رؤوس الآيات',
+		'يحافظ على ما حفظه من السور',
+	];
+	@override String get matierePrincipale => 'القرآن: السور القصيرة، من المسد إلى الزلزلة';
+	@override String get matiereSecondaireEnfant => 'إتمام السور التي بدأها (الناس، الفلق، الإخلاص)، ثم أذكار الصلاة والوضوء، ثم الأذكار؛ مع مراجعة القراءة والآداب';
+	@override String get matiereSecondaire => 'أذكار الصلاة والوضوء إلى أن تُتقَن، ثم مراجعة القراءة والأذكار والآداب';
 }
 
 // Path: commun.etats.recharge1

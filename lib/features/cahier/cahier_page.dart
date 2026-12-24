@@ -27,6 +27,7 @@ import '../../core/router/billet_salle.dart';
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_coran/moteur_mushaf.dart' show souratesCoranProvider;
 import '../../core/tc_coran/port_corpus_coran.dart' show SourateVM;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -69,7 +70,6 @@ import 'emplacement_evaluation.dart';
 import 'makharij.dart';
 import 'selecteur_reprise.dart';
 import 'vue_cahier.dart';
-import '../../core/suivi/texte_programme.dart';
 
 /// **L'ecran de sortie de seance, et le seul.** On y arrive en quittant la
 /// salle, jamais depuis la barre de navigation (planche 4, R5).
@@ -971,7 +971,10 @@ class _Constat extends StatelessWidget {
         ? libelleNiveau(niveau)
         : devoir != null
         ? '${t.enseignant.cahier.travailMaison(deEleve: deDevant(p.membre.libelle))} : $devoir'
-        : switch (p.unite) {final u? => texteProgramme(u.nomHumain), null => null};
+        : switch (p.unite) {
+            final u? => texteProgramme(u.nomHumain),
+            null => null,
+          };
     // « 3 sorties, 4 min », une ligne lue, jamais une corvee ; seulement quand
     // le journal en a.
     final ResumeSorties? sortiesEleve = sorties[p.membre.studentId];
@@ -1432,7 +1435,10 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
             valeurInitiale: ReponseChoix(valeurs: _aRenforcer),
             options: <OptionChoix>[
               for (final String objectif in widget.objectifsEtape)
-                OptionChoix(valeur: objectif, libelle: texteProgramme(objectif)),
+                OptionChoix(
+                  valeur: objectif,
+                  libelle: texteProgramme(objectif),
+                ),
             ],
             onChange: (ReponseChoix r) =>
                 setState(() => _aRenforcer = r.valeurs.toSet()),

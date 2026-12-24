@@ -21,6 +21,7 @@ import '../../core/admin/service_programme.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/tranche_age.dart';
 import '../../core/reseau/message_serveur.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -28,7 +29,6 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/champ_etiquete.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/choix_nombre.dart';
-import '../../core/suivi/texte_programme.dart';
 
 /// La duree prevue proposee pour une tranche sans valeur : une semaine,
 /// le minimum du serveur ; la direction l'ajuste au pas a pas.

@@ -28,6 +28,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/suivi/ma_progression.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state.dart';
@@ -35,7 +36,6 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../suivi_foyer/carte_suivi_pedagogique.dart';
-import '../../core/suivi/texte_programme.dart';
 
 /// Les cles des tests.
 abstract final class ClesProgramme {

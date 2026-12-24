@@ -13,6 +13,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/message_serveur.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -32,7 +33,6 @@ import '../../core/widgets/selecteur_personne.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
-import '../../core/suivi/texte_programme.dart';
 
 /// **Une certification est une evaluation** de type `certification` reussie,
 /// jamais un objet separe -- le filtre « Certifications » de cet ecran est une
@@ -183,7 +183,8 @@ class _Corps extends StatelessWidget {
                 ),
                 ColonneDonnees<EvaluationAdmin>(
                   titre: t.admin.evaluations.colonneNiveau,
-                  texte: (EvaluationAdmin e) => texteProgramme(e.niveauNomHumain),
+                  texte: (EvaluationAdmin e) =>
+                      texteProgramme(e.niveauNomHumain),
                 ),
                 ColonneDonnees<EvaluationAdmin>(
                   titre: t.admin.evaluations.colonneType,

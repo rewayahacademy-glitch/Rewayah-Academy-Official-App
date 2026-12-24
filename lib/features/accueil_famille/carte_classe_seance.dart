@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_classes_foyer.dart';
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
-import '../../core/icons/app_icons.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
+import '../../core/salle_attente/ligne_remplacant_seance.dart';
 import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -17,25 +16,19 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/avatar_nom.dart';
-import '../../core/widgets/selecteur_profils.dart';
+import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/skeleton.dart';
+import '../cartes_eleve/carte_rendez_vous.dart';
 import '../classe_tuteur/rejoindre_avec_eleve.dart';
-import '../tc_mes_groupes/photo_enseignant.dart';
 import 'bloc_seance.dart';
 
-/// La carte classe de l'Accueil : l'eleve, sa classe et son enseignant, la
-/// prochaine seance ; **la carte entiere est le lien** vers la classe : plus de
-/// bouton plein « Voir la classe », pour qu'un blocage puisse porter le seul
-/// bouton primaire de l'ecran.
+/// La carte de la prochaine seance, sur l'Accueil du parent : l'enfant, sa
+/// classe et son enseignant en une ligne, l'heure en grand, puis ce qui se
+/// prepare (« Le rendez-vous », pilote, 24/12/2026, images de la PR 1072).
 ///
-/// Maquettes V1 (telephone) et V2 (tablette, bureau) ; manifeste, composants «
-/// Carte classe » et « Bloc seance ». Aucune action concurrente : le lien «
-/// fournir une photo » de la maquette V1 n'est pas repris (defaut C3, un seul
-/// blocage, et aucune regle de photo en base, point P6).
-///
-/// **La carte n'est un lien que si la classe est connue** : sans identifiant de
-/// classe, elle ne pourrait mener nulle part.
+/// Chaque chose a son lien ; la carte entiere n'en est pas un. « Voir la
+/// classe » ferme la carte, quand la classe est connue.
 class CarteClasseSeance extends StatelessWidget {
   /// Cree la carte.
   const CarteClasseSeance({
@@ -48,19 +41,19 @@ class CarteClasseSeance extends StatelessWidget {
     required this.onReessayerClasse,
     required this.onReessayerSeance,
     super.key,
-    this.urlPhotoEleve,
     this.horlogeClasse,
     this.onRecharger,
+    this.lignes = const <LigneRendezVous>[],
   });
 
   /// L'heure d'ouverture de la salle, avant la porte (tests).
   static const Key salleOuvreKey = ValueKey<String>('carte-classe-salle-ouvre');
 
+  /// Le lien « Voir la classe » (tests).
+  static const Key voirClasseKey = ValueKey<String>('carte-classe-voir');
+
   /// L'eleve selectionne.
   final ProfilEleveFoyer profil;
-
-  /// Sa photo (URL signee courte), sinon l'initiale.
-  final String? urlPhotoEleve;
 
   /// Sa classe courante (K6), `null` s'il n'en a pas.
   final AsyncValue<ClasseFoyer?> classe;
@@ -92,43 +85,31 @@ class CarteClasseSeance extends StatelessWidget {
   /// Relit la seance.
   final VoidCallback onReessayerSeance;
 
+  /// Ce qui se prepare et ce qui s'est passe la derniere fois.
+  final List<LigneRendezVous> lignes;
+
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
     final ClasseFoyer? laClasse = classe.value;
-    // La carte n'est un lien que sans bouton « Reessayer » dedans : jamais un
-    // bouton dans un bouton.
-    final bool lien = laClasse != null && !classe.hasError && !seance.hasError;
-    // Sans classe lisible, la carte n'est pas un bouton grise : elle n'est
-    // simplement pas un lien.
-    VoidCallback? ouvrir;
-    if (lien) {
-      ouvrir = () => onVoirClasse(laClasse.classe.groupeId);
-    }
-
+    final GroupSummaryVM? c = laClasse?.classe;
     return AppCard(
-      onPress: ouvrir,
-      libelleSemantique: lien ? t.tuteur.accueil.voirLaClasse : null,
-      // Elle mene a la classe, elle n'engage rien : un lien, pas un bouton.
-      lien: lien,
-      // Maquettes V1 et V2 : la surface elevee, avec la seance en zone
-      // imbriquee, au telephone comme sur grand ecran.
-      surface: palette.surfaceRaised,
+      surface: AppPalette.of(context).surfaceRaised,
       marge: compact ? AppSpacing.lg : AppSpacing.xxl,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _Identite(
-            profil: profil,
-            urlPhotoEleve: urlPhotoEleve,
-            classe: classe,
-            compact: compact,
-            onReessayer: onReessayerClasse,
-          ),
-          Ecart.vLg,
           _Seance(
-            groupeId: laClasse?.classe.groupeId,
+            surtitre: LibellesGroupe.joindre(
+              profil.prenom,
+              c == null
+                  ? null
+                  : LibellesGroupe.joindre(
+                      c.libelle,
+                      LibellesGroupe.enseignantNomme(c.enseignant),
+                    ),
+            ),
+            groupeId: c?.groupeId,
             profil: profil,
             seance: seance,
             maintenantServeurUtc: maintenantServeurUtc,
@@ -136,30 +117,18 @@ class CarteClasseSeance extends StatelessWidget {
             onReessayer: onReessayerSeance,
             onRecharger: onRecharger,
           ),
-          // L'indice du lien, pas un bouton : la carte entiere s'ouvre. Il
-          // ferme la carte, sous le conseil appareil du bureau.
-          if (lien) ...<Widget>[
-            Ecart.vXl,
-            ExcludeSemantics(
-              child: Row(
-                key: const ValueKey<String>('carte-classe-indice-lien'),
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: <Widget>[
-                  Flexible(
-                    child: TexteSansCoupure(
-                      t.tuteur.accueil.voirLaClasse,
-                      style: palette.inkAccent.applyTo(
-                        Theme.of(context).textTheme.labelLarge ??
-                            const TextStyle(),
-                      ),
-                    ),
-                  ),
-                  Ecart.hXs,
-                  IconTheme(
-                    data: palette.inkAccent.asIconTheme(size: AppSpacing.lg),
-                    child: Icon(AppIcons.flecheAction.repos),
-                  ),
-                ],
+          if (classe.hasError) ..._classeIllisible(context),
+          LignesRendezVous(lignes: lignes),
+          if (c != null) ...<Widget>[
+            Ecart.vLg,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                key: voirClasseKey,
+                libelle: t.tuteur.accueil.voirLaClasse,
+                alignerEnDebut: true,
+                annonceLien: true,
+                onPress: () => onVoirClasse(c.groupeId),
               ),
             ),
           ],
@@ -167,133 +136,29 @@ class CarteClasseSeance extends StatelessWidget {
       ),
     );
   }
-}
 
-/// L'en-tete d'identite : l'eleve (portrait ou initiale), sa classe, son
-/// enseignant (photo publique ou initiale, titre Sayyid / Sayyida) et le
-/// parcours lisible. Le portrait de l'eleve et celui de l'enseignant sont
-/// deux avatars distincts (defaut C4 des maquettes).
-class _Identite extends StatelessWidget {
-  const _Identite({
-    required this.profil,
-    required this.urlPhotoEleve,
-    required this.classe,
-    required this.compact,
-    required this.onReessayer,
-  });
-
-  final ProfilEleveFoyer profil;
-  final String? urlPhotoEleve;
-  final AsyncValue<ClasseFoyer?> classe;
-  final bool compact;
-  final VoidCallback onReessayer;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
-
-    // L'eleve est un couple avatar + prenom du composant partage (prenom centre
-    // sur le cercle) ; la classe et l'enseignant se lisent dessous, ils ne sont
-    // pas le texte de l'avatar.
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Semantics(
-          header: true,
-          child: AvatarNom.enLigne(
-            prenom: profil.prenom,
-            urlSignee: urlPhotoEleve,
-            diametre: compact
-                ? SelecteurProfils.diametreMobile
-                : SelecteurProfils.diametreLarge,
-            styleNom: palette.inkStrong.applyTo(
-              textes.titleLarge ?? const TextStyle(),
-            ),
-          ),
+  List<Widget> _classeIllisible(BuildContext context) {
+    final bool indisponible = classe.error is CapaciteIndisponible;
+    return <Widget>[
+      Ecart.vMd,
+      Text(
+        indisponible
+            ? t.tuteur.accueil.classeIndisponible
+            : t.tuteur.accueil.classeIllisible,
+        style: AppPalette.of(context).inkMuted.applyTo(
+          Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
         ),
-        Ecart.vSm,
-        ..._classe(context, palette, textes),
-      ],
-    );
-  }
-
-  List<Widget> _classe(
-    BuildContext context,
-    AppPalette palette,
-    TextTheme textes,
-  ) {
-    final TextStyle discret = palette.inkMuted.applyTo(
-      textes.bodyMedium ?? const TextStyle(),
-    );
-    if (classe.hasError) {
-      final bool indisponible = classe.error is CapaciteIndisponible;
-      return <Widget>[
-        Text(
-          indisponible
-              ? t.tuteur.accueil.classeIndisponible
-              : t.tuteur.accueil.classeIllisible,
-          style: discret,
-        ),
-        if (!indisponible)
-          ActionPrincipale(
+      ),
+      if (!indisponible)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: ActionPrincipale(
             libelle: t.commun.reessayer,
-            onPress: onReessayer,
+            onPress: onReessayerClasse,
             niveau: NiveauAction.tertiaire,
             pleineLargeur: false,
           ),
-      ];
-    }
-    if (!classe.hasValue) {
-      return const <Widget>[Skeleton.texte(lignes: 2)];
-    }
-    final ClasseFoyer? laClasse = classe.value;
-    if (laClasse == null) {
-      return const <Widget>[];
-    }
-    final GroupSummaryVM c = laClasse.classe;
-    final String parcours = LibellesGroupe.coursEtNiveau(
-      cours: c.nomCours,
-      niveau: c.niveauHumain,
-    );
-    return <Widget>[
-      Text(
-        traitsDUnionInsecables(c.libelle),
-        style: palette.inkStrong.applyTo(
-          textes.titleMedium ?? const TextStyle(),
         ),
-      ),
-      Ecart.vSm,
-      // Photo publique de l'enseignant quand l'hote sait la resoudre, sinon son
-      // initiale : jamais le portrait de l'eleve a sa place.
-      MergeSemantics(
-        child: AvatarNom.enLigne(
-          prenom: c.enseignant.nomAffichage,
-          nom: LibellesGroupe.enseignantNomme(c.enseignant),
-          diametre: AppAvatar.petit,
-          // PHOTOS-2b : la photo par le fournisseur unique, les initiales
-          // en repli (jamais d'avertissement cote famille).
-          avatar: PhotoEnseignant(
-            enseignant: c.enseignant,
-            diametre: AppAvatar.petit,
-            repliInitiales: true,
-          ),
-          ecart: AppSpacing.sm,
-          styleNom: palette.inkMuted.applyTo(
-            textes.bodyLarge ?? const TextStyle(),
-          ),
-        ),
-      ),
-      if (parcours.isNotEmpty) ...<Widget>[
-        Ecart.vXs,
-        Text(
-          parcours,
-          style: palette.inkMuted.applyTo(
-            textes.bodySmall ?? const TextStyle(),
-          ),
-        ),
-      ],
     ];
   }
 }
@@ -302,6 +167,7 @@ class _Identite extends StatelessWidget {
 /// remplace (chargement, echec, capacite absente, aucune seance).
 class _Seance extends ConsumerWidget {
   const _Seance({
+    required this.surtitre,
     required this.groupeId,
     required this.profil,
     required this.seance,
@@ -311,8 +177,10 @@ class _Seance extends ConsumerWidget {
     this.onRecharger,
   });
 
-  /// La classe, pour lire l'heure de l'enseignant (FUSEAUX) ; `null` tant
-  /// qu'elle n'est pas lue.
+  /// « Yasmine · An-Nour · Sayyid Idris ».
+  final String surtitre;
+
+  /// La classe, pour lire son horloge ; `null` tant qu'elle n'est pas lue.
   final String? groupeId;
   final ProfilEleveFoyer profil;
   final AsyncValue<SeanceFamille?> seance;
@@ -335,6 +203,8 @@ class _Seance extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          Text(surtitre, style: discret),
+          Ecart.vXs,
           Text(t.tuteur.accueil.seanceIllisible, style: discret),
           if (!indisponible)
             ActionPrincipale(
@@ -355,6 +225,8 @@ class _Seance extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
+          Text(surtitre, style: discret),
+          Ecart.vXs,
           Text(
             t.tuteur.accueil.aucuneSeance,
             style: palette.inkStrong.applyTo(
@@ -382,31 +254,148 @@ class _Seance extends ConsumerWidget {
     final AffichageSeance affichage = lire(
       enseignantEnClasse: enseignantLuEnClasse(ref, lire().seanceASuivre),
     );
-    final Widget bloc = BlocSeance(
-      affichage: affichage,
-      onRecharger: onRecharger,
-    );
     // Avant la porte du serveur, l'heure d'ouverture de la salle ; le bouton
-    // pour y entrer vit hors de la carte, qui est un lien.
-    final String? ouvre = heureOuvertureSalle(laSeance);
-    if (affichage.etat != EtatSeanceFamille.aVenir || ouvre == null) {
-      return bloc;
-    }
+    // pour y entrer vit hors de la carte.
+    final bool aVenir = affichage.etat == EtatSeanceFamille.aVenir;
+    final String? ouvre = aVenir ? heureOuvertureSalle(laSeance) : null;
+    final DateTime? maintenant = maintenantServeurUtc;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        bloc,
-        Ecart.vSm,
-        Text(
-          // L'avant-salle d'abord, la classe 5 minutes avant.
-          t.avantSalle.carteOuvre(
-            heure: ouvre,
-            classe: heureOuvertureClasse(laSeance) ?? ouvre,
-          ),
-          key: CarteClasseSeance.salleOuvreKey,
-          style: discret,
+        RendezVousFamille(
+          surtitre: surtitre,
+          affichage: affichage,
+          maintenantUtc: maintenant,
+          onRecharger: onRecharger,
         ),
+        if (ouvre != null) ...<Widget>[
+          Ecart.vSm,
+          Text(
+            // L'avant-salle d'abord, la classe 5 minutes avant.
+            t.avantSalle.carteOuvre(
+              heure: ouvre,
+              classe: heureOuvertureClasse(laSeance) ?? ouvre,
+            ),
+            key: CarteClasseSeance.salleOuvreKey,
+            style: discret,
+          ),
+        ],
+        // Le conseil d'appareil ne sert plus le jour du cours.
+        if (aVenir &&
+            maintenant != null &&
+            laSeance.debutUtc.difference(maintenant) >
+                const Duration(days: 1)) ...<Widget>[
+          Ecart.vMd,
+          const ConseilAppareil(),
+        ],
+      ],
+    );
+  }
+}
+
+/// L'heure en grand, l'enseignant en classe, et ce que l'heure ne sait pas
+/// dire (annulee, finie, ouverture non verifiee).
+class RendezVousFamille extends StatelessWidget {
+  /// Cree le bloc.
+  const RendezVousFamille({
+    required this.surtitre,
+    required this.affichage,
+    required this.maintenantUtc,
+    super.key,
+    this.onRecharger,
+  });
+
+  /// « Yasmine · An-Nour · Sayyid Idris ».
+  final String surtitre;
+
+  /// Ce qu'il faut afficher.
+  final AffichageSeance affichage;
+
+  /// L'instant serveur, `null` sans horloge serveur.
+  final DateTime? maintenantUtc;
+
+  /// Relit l'ouverture de la salle.
+  final VoidCallback? onRecharger;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final TextTheme textes = Theme.of(context).textTheme;
+    final TextStyle discret = palette.inkMuted.applyTo(
+      textes.bodyMedium ?? const TextStyle(),
+    );
+    final EtatSeanceFamille etat = affichage.etat;
+    final bool annulee =
+        etat == EtatSeanceFamille.annulee ||
+        etat == EtatSeanceFamille.annuleeTardive;
+    // L'heure en grand dit deja quand ; la ligne d'etat ne reste que pour ce
+    // qu'elle ne sait pas dire.
+    final bool quandDit = switch (etat) {
+      EtatSeanceFamille.aVenir => affichage.restant != null,
+      EtatSeanceFamille.salleOuverte || EtatSeanceFamille.enDirect => true,
+      _ => false,
+    };
+    final Widget? pastille = switch (etat) {
+      EtatSeanceFamille.aVenir ||
+      EtatSeanceFamille.salleOuverte ||
+      EtatSeanceFamille.enDirect => null,
+      _ => affichage.widgetPastille,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (pastille != null) ...<Widget>[
+          Align(alignment: AlignmentDirectional.centerStart, child: pastille),
+          Ecart.vMd,
+        ],
+        EnTeteRendezVous(
+          surtitre: surtitre,
+          debutUtc: affichage.debutUtc!,
+          heure: affichage.heure,
+          maintenantUtc: quandDit || annulee ? maintenantUtc : null,
+          annulee: annulee,
+          finie: !quandDit,
+        ),
+        // Le fuseau du foyer n'est pas lu : l'heure est celle de l'appareil,
+        // et la carte le dit.
+        if (affichage.ville == null) Text(affichage.fuseau, style: discret),
+        if (!annulee) LigneRemplacantSeance(seanceId: affichage.seanceId),
+        if (!quandDit) ...<Widget>[
+          Ecart.vMd,
+          Text(
+            affichage.ligneEtat,
+            style: palette.inkStrong.applyTo(
+              textes.bodyLarge ?? const TextStyle(),
+            ),
+          ),
+        ],
+        LigneEnseignantEnClasse(
+          seanceId: affichage.seanceASuivre,
+          entreePossible: !affichage.essaiSeulement,
+        ),
+        // Le motif ecrit sur la seance annulee, resume puis « Lire la suite »
+        // quand il est long (regle 7).
+        if (affichage.raisonAnnulation case final String raison) ...<Widget>[
+          Ecart.vSm,
+          LigneRaisonSeance(
+            key: ClesSeance.motif,
+            raison: raison,
+            repliable: true,
+          ),
+        ],
+        if (affichage.aRecharger && onRecharger != null) ...<Widget>[
+          Ecart.vSm,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              key: ClesSeance.recharger,
+              libelle: t.miseAJour.recharger,
+              onPress: onRecharger!,
+            ),
+          ),
+        ],
       ],
     );
   }

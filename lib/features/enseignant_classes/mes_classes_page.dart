@@ -25,6 +25,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/router/routes.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -58,7 +59,6 @@ import '../com_messages/entree_messages_contexte.dart';
 import '../journee/journee_page.dart'
     show entrerEnSalle, maintenantJourneeProvider, sansPointAEcrire;
 import '../suivi_eleve/entree_bibliotheque.dart';
-import '../../core/suivi/texte_programme.dart';
 
 /// Ce que `mes_groupes_v` ne porte pas encore d'une Classe : son niveau, sa
 /// langue, et le fait que l'enseignant l'assure en remplacement.
@@ -563,7 +563,9 @@ String? _etape(ClasseListee l) {
   final int? ordre = l.detail.etapeOrdre;
   final String? nom = l.detail.etapeNom;
   if (ordre == null || nom == null || nom.trim().isEmpty) return null;
-  return isolerSens(t.enseignant.classes.etape(n: ordre, nom: texteProgramme(nom)));
+  return isolerSens(
+    t.enseignant.classes.etape(n: ordre, nom: texteProgramme(nom)),
+  );
 }
 
 /// La teinte d'identite d'une Classe : stable, prise parmi les teintes

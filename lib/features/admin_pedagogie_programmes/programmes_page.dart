@@ -9,6 +9,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/message_serveur.dart';
 import '../../core/suivi/ma_progression.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -29,7 +30,6 @@ import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/zone_saisie.dart';
 import 'feuille_contenu_niveau.dart';
 import 'section_revision_etape.dart';
-import '../../core/suivi/texte_programme.dart';
 
 /// **Fondation du domaine Pedagogie** : les quatre autres ecrans (Diagnostics,
 /// Progression, Evaluations, Qualite) referencent un niveau

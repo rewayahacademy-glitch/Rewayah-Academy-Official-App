@@ -149,6 +149,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$historiqueSeances$fr historiqueSeances = Traductions$historiqueSeances$fr.internal(_root);
 	late final Traductions$alertesServeur$fr alertesServeur = Traductions$alertesServeur$fr.internal(_root);
 	late final Traductions$fichePartage$fr fichePartage = Traductions$fichePartage$fr.internal(_root);
+	late final Traductions$cartesEleve$fr cartesEleve = Traductions$cartesEleve$fr.internal(_root);
 	late final Traductions$carteMembre$fr carteMembre = Traductions$carteMembre$fr.internal(_root);
 	late final Traductions$paieExamen$fr paieExamen = Traductions$paieExamen$fr.internal(_root);
 	late final Traductions$h18$fr h18 = Traductions$h18$fr.internal(_root);
@@ -159,6 +160,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$studio$fr studio = Traductions$studio$fr.internal(_root);
 	late final Traductions$magasin$fr magasin = Traductions$magasin$fr.internal(_root);
 	late final Traductions$livresClasse$fr livresClasse = Traductions$livresClasse$fr.internal(_root);
+	late final Traductions$programmeBases$fr programmeBases = Traductions$programmeBases$fr.internal(_root);
 }
 
 // Path: commun
@@ -6567,6 +6569,141 @@ class Traductions$fichePartage$fr {
 	String get ligneDetail => 'Horaire, niveau, présence, paiement : à imprimer, à télécharger ou à envoyer.';
 }
 
+// Path: cartesEleve
+class Traductions$cartesEleve$fr {
+	Traductions$cartesEleve$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '(one) {dans {n} min} (other) {dans {n} min}'
+	String dansMinutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'dans ${n} min',
+		other: 'dans ${n} min',
+	);
+
+	/// fr: 'dans {heures} h {minutes}'
+	String dansHeures({required Object heures, required Object minutes}) => 'dans ${heures} h ${minutes}';
+
+	/// fr: '(one) {dans {n} jour} (other) {dans {n} jours}'
+	String dansJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'dans ${n} jour',
+		other: 'dans ${n} jours',
+	);
+
+	/// fr: '(one) {depuis {n} min} (other) {depuis {n} min}'
+	String depuis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'depuis ${n} min',
+		other: 'depuis ${n} min',
+	);
+
+	/// fr: 'maintenant'
+	String get maintenant => 'maintenant';
+
+	/// fr: 'Demain à {heure}'
+	String demainA({required Object heure}) => 'Demain à ${heure}';
+
+	/// fr: '{jour} à {heure}'
+	String jourA({required Object jour, required Object heure}) => '${jour} à ${heure}';
+
+	/// fr: '{heure} à La Mecque'
+	String aLaMecque({required Object heure}) => '${heure} à La Mecque';
+
+	/// fr: 'On reprend'
+	String get onReprend => 'On reprend';
+
+	/// fr: 'Page {page}'
+	String page({required Object page}) => 'Page ${page}';
+
+	/// fr: 'Ouvrir la page'
+	String get ouvrirPage => 'Ouvrir la page';
+
+	/// fr: 'Ouvrir le Coran à la page {page}'
+	String ouvrirPageLecteur({required Object page}) => 'Ouvrir le Coran à la page ${page}';
+
+	/// fr: '{intention} avant le cours'
+	String avantLeCours({required Object intention}) => '${intention} avant le cours';
+
+	/// fr: '{intention} ensemble avant le cours'
+	String ensemble({required Object intention}) => '${intention} ensemble avant le cours';
+
+	/// fr: 'Réviser'
+	String get reviser => 'Réviser';
+
+	/// fr: 'La dernière fois, {jour}'
+	String derniereFois({required Object jour}) => 'La dernière fois, ${jour}';
+
+	/// fr: '{prenom} a suivi'
+	String aSuivi({required Object prenom}) => '${prenom} a suivi';
+
+	/// fr: 'Relire ce qui a été vu'
+	String get revoirVu => 'Relire ce qui a été vu';
+
+	/// fr: 'Voir'
+	String get voir => 'Voir';
+
+	/// fr: 'Voir la dernière séance'
+	String get voirLecteur => 'Voir la dernière séance';
+
+	/// fr: 'Votre premier cours'
+	String get premierCours => 'Votre premier cours';
+
+	/// fr: 'Vous commencez par l'étape « {etape} ».'
+	String premiereEtape({required Object etape}) => 'Vous commencez par l\'étape « ${etape} ».';
+
+	/// fr: 'Prochain cours'
+	String get prochainCours => 'Prochain cours';
+
+	/// fr: 'Votre chemin'
+	String get votreChemin => 'Votre chemin';
+
+	/// fr: 'Le chemin {dePrenom}'
+	String cheminDe({required Object dePrenom}) => 'Le chemin ${dePrenom}';
+
+	/// fr: 'Ton chemin'
+	String get tonChemin => 'Ton chemin';
+
+	/// fr: 'Les sourates courtes'
+	String get sourates => 'Les sourates courtes';
+
+	/// fr: 'sur {total}'
+	String sur({required Object total}) => 'sur ${total}';
+
+	/// fr: '(one) {{n} sourate validée} (other) {{n} sourates validées}'
+	String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} sourate validée',
+		other: '${n} sourates validées',
+	);
+
+	/// fr: 'Prochaine : {sourate}'
+	String prochaine({required Object sourate}) => 'Prochaine : ${sourate}';
+
+	/// fr: 'Étape {n} sur {total}'
+	String etapeSur({required Object n, required Object total}) => 'Étape ${n} sur ${total}';
+
+	/// fr: 'Ensuite : {etape}'
+	String ensuite({required Object etape}) => 'Ensuite : ${etape}';
+
+	/// fr: 'Tes sourates'
+	String get tesSourates => 'Tes sourates';
+
+	/// fr: '(one) {Tu as validé {n} sourate} (other) {Tu as validé {n} sourates}'
+	String tuAsValide({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Tu as validé ${n} sourate',
+		other: 'Tu as validé ${n} sourates',
+	);
+
+	/// fr: 'La prochaine'
+	String get laProchaine => 'La prochaine';
+
+	/// fr: 'Ouvrir'
+	String get ouvrir => 'Ouvrir';
+
+	/// fr: 'Ouvrir le Coran à la sourate {sourate}'
+	String ouvrirSourate({required Object sourate}) => 'Ouvrir le Coran à la sourate ${sourate}';
+}
+
 // Path: carteMembre
 class Traductions$carteMembre$fr {
 	Traductions$carteMembre$fr.internal(this._root);
@@ -7040,6 +7177,23 @@ class Traductions$livresClasse$fr {
 
 	/// fr: 'Une femme'
 	String get femme => 'Une femme';
+}
+
+// Path: programmeBases
+class Traductions$programmeBases$fr {
+	Traductions$programmeBases$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les bases'
+	String get niveau => 'Les bases';
+
+	late final Traductions$programmeBases$bases1$fr bases1 = Traductions$programmeBases$bases1$fr.internal(_root);
+	late final Traductions$programmeBases$bases2$fr bases2 = Traductions$programmeBases$bases2$fr.internal(_root);
+	late final Traductions$programmeBases$bases3$fr bases3 = Traductions$programmeBases$bases3$fr.internal(_root);
+	late final Traductions$programmeBases$bases4$fr bases4 = Traductions$programmeBases$bases4$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -38959,6 +39113,118 @@ class Traductions$livresClasse$tailles$fr {
 
 	/// fr: 'Adultes'
 	String get adultes => 'Adultes';
+}
+
+// Path: programmeBases.bases1
+class Traductions$programmeBases$bases1$fr {
+	Traductions$programmeBases$bases1$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les lettres'
+	String get nom => 'Les lettres';
+
+	/// fr: 'Les lettres de l'alphabet, seules et dans le mot.'
+	String get description => 'Les lettres de l\'alphabet, seules et dans le mot.';
+
+	List<String> get objectifs => [
+		'Reconnaît chaque lettre dans le désordre',
+		'Prononce chaque lettre depuis son point de sortie',
+		'Distingue les lettres qui se ressemblent',
+		'Reconnaît une lettre au début, au milieu et à la fin d\'un mot',
+	];
+
+	/// fr: 'Le livre de lecture de Rewayah : les lettres'
+	String get matierePrincipale => 'Le livre de lecture de Rewayah : les lettres';
+}
+
+// Path: programmeBases.bases2
+class Traductions$programmeBases$bases2$fr {
+	Traductions$programmeBases$bases2$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lire avec les voyelles'
+	String get nom => 'Lire avec les voyelles';
+
+	/// fr: 'Jusqu'à la chadda.'
+	String get description => 'Jusqu\'à la chadda.';
+
+	List<String> get objectifs => [
+		'Lit une lettre avec chacune des trois voyelles',
+		'Lit les voyelles longues et le soukoun',
+		'Lit le tanwin',
+		'Lit la chadda',
+		'Lit un mot de plusieurs syllabes sans épeler',
+	];
+
+	/// fr: 'Le livre de lecture de Rewayah : les voyelles, jusqu'à la chadda'
+	String get matierePrincipale => 'Le livre de lecture de Rewayah : les voyelles, jusqu\'à la chadda';
+}
+
+// Path: programmeBases.bases3
+class Traductions$programmeBases$bases3$fr {
+	Traductions$programmeBases$bases3$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lire dans le Coran'
+	String get nom => 'Lire dans le Coran';
+
+	/// fr: 'La fin du livre, puis le Mushaf.'
+	String get description => 'La fin du livre, puis le Mushaf.';
+
+	List<String> get objectifs => [
+		'Lit les dernières pages du livre sans épeler',
+		'Lit une page du Mushaf en suivant ses signes',
+		'Lit d\'un rythme régulier, sans revenir en arrière',
+	];
+
+	/// fr: 'La fin du livre de lecture, puis le Mushaf'
+	String get matierePrincipale => 'La fin du livre de lecture, puis le Mushaf';
+
+	/// fr: 'Al-Fatiha, puis An-Nâs, Al-Falaq et Al-Ikhlâs, puis les paroles de la prière et les ablutions, puis les autres invocations'
+	String get matiereSecondaireEnfant => 'Al-Fatiha, puis An-Nâs, Al-Falaq et Al-Ikhlâs, puis les paroles de la prière et les ablutions, puis les autres invocations';
+
+	/// fr: 'Al-Fatiha dès la première semaine, puis An-Nâs, Al-Falaq et Al-Ikhlâs, puis les paroles de la prière et les ablutions, puis les autres invocations'
+	String get matiereSecondaire => 'Al-Fatiha dès la première semaine, puis An-Nâs, Al-Falaq et Al-Ikhlâs, puis les paroles de la prière et les ablutions, puis les autres invocations';
+}
+
+// Path: programmeBases.bases4
+class Traductions$programmeBases$bases4$fr {
+	Traductions$programmeBases$bases4$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les sourates courtes, d'Al-Masad à Az-Zalzalah'
+	String get nom => 'Les sourates courtes, d\'Al-Masad à Az-Zalzalah';
+
+	/// fr: 'Les 13 sourates, d'Al-Masad (111) à Az-Zalzalah (99) ; les 17 sourates des bases comptent à toute étape.'
+	String get description => 'Les 13 sourates, d\'Al-Masad (111) à Az-Zalzalah (99) ; les 17 sourates des bases comptent à toute étape.';
+
+	List<String> get objectifs => [
+		'Récite chaque sourate de l\'étape de mémoire, sans erreur de mot',
+		'Récite en respectant les voyelles et les lettres longues',
+		'S\'arrête aux fins de versets',
+		'Garde les sourates déjà apprises',
+	];
+
+	/// fr: 'Le Coran : les sourates courtes, d'Al-Masad à Az-Zalzalah'
+	String get matierePrincipale => 'Le Coran : les sourates courtes, d\'Al-Masad à Az-Zalzalah';
+
+	/// fr: 'La suite des sourates commencées (An-Nâs, Al-Falaq, Al-Ikhlâs), puis les paroles de la prière et les ablutions, puis les invocations ; avec la révision de la lecture et l'adab'
+	String get matiereSecondaireEnfant => 'La suite des sourates commencées (An-Nâs, Al-Falaq, Al-Ikhlâs), puis les paroles de la prière et les ablutions, puis les invocations ; avec la révision de la lecture et l\'adab';
+
+	/// fr: 'Les paroles de la prière et les ablutions tant qu'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l'adab'
+	String get matiereSecondaire => 'Les paroles de la prière et les ablutions tant qu\'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l\'adab';
 }
 
 // Path: commun.etats.recharge1

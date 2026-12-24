@@ -33,6 +33,7 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/suivi/ma_progression.dart';
 import '../../core/suivi/port_suivi_pedagogique.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_spacing.dart';
@@ -40,7 +41,6 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/suivi/texte_programme.dart';
 
 /// Le bloc, ou rien.
 class CarteSuiviPedagogique extends ConsumerWidget {
@@ -179,7 +179,9 @@ class CarteSuiviPedagogique extends ConsumerWidget {
                 LigneRubrique(
                   icone: AppIcons.coran,
                   libelle: s.etape,
-                  legende: attente ? phraseAttente : texteProgramme(suivi.etapeNom),
+                  legende: attente
+                      ? phraseAttente
+                      : texteProgramme(suivi.etapeNom),
                 ),
               if (sourates != null)
                 LigneRubrique(

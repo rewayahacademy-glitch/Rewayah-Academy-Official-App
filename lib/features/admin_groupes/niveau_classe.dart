@@ -7,6 +7,7 @@ import '../../core/admin/service_plan_classe.dart';
 import '../../core/admin/service_programme.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/message_serveur.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -19,7 +20,6 @@ import '../../core/widgets/pressable.dart';
 import '../../core/widgets/selecteur_motif.dart';
 import '../../core/widgets/selecteur_niveau_programme.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/suivi/texte_programme.dart';
 
 /// La ligne « Etape » de la fiche d'une classe, cote direction. Le serveur dit
 /// l'etape de la classe et combien de ses membres n'en ont pas encore ; l'ecran
@@ -46,7 +46,10 @@ class LigneEtapeClasse extends ConsumerWidget {
           children: <Widget>[
             LigneCleValeur(
               cle: t.admin.planClasse.etapeCle,
-              valeur: switch (e.etapeNom) {final String nom => texteProgramme(nom), null => t.admin.planClasse.aucuneEtape},
+              valeur: switch (e.etapeNom) {
+                final String nom => texteProgramme(nom),
+                null => t.admin.planClasse.aucuneEtape,
+              },
             ),
             if (e.membresSansEtape > 0) ...<Widget>[
               Ecart.vSm,
