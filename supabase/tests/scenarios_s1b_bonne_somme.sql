@@ -98,6 +98,44 @@ SELECT essai.vrai(pg_temp.manque(n)=0 AND pg_temp.du(n)=0, '5 : a jour ou exoner
 SELECT essai.vrai(private.fac_etat_paiement(essai.eleve(5))='paye', '5 : 0,30 $ ne se dit pas « a payer »');
 SELECT essai.vrai(private.fac_etat_paiement(essai.eleve(15))='a_payer', '5 : un vrai reste se dit « a payer »');
 
+-- Un reste de 0,30 $ : aucun montant suggere a la famille, et la limite de l'acces accorde compte le meme nombre de mois.
+SELECT essai.creer_eleve(25,1,'doit','ordinaire'), essai.creer_eleve(26,1,'doit','ordinaire');
+SELECT pg_temp.crediter(n, private.fac_reste_a_payer(essai.eleve(n)) - r) FROM (VALUES (25,30),(26,50)) x(n,r);
+CREATE FUNCTION pg_temp.suggere(n int) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v jsonb;
+BEGIN
+  PERFORM essai.qui(essai.titulaire(n),'guardian',essai.foyer(n));
+  EXECUTE 'SET LOCAL ROLE authenticated'; v := public.recharge_beneficiaires(); EXECUTE 'RESET ROLE';
+  RETURN coalesce(v->0->'montantSuggere'->>'mineur','aucun');
+END $$;
+SELECT essai.vrai(pg_temp.suggere(25)='aucun' AND pg_temp.suggere(26)='50', '5 : 0,30 $ ne se suggere pas, 0,50 $ si');
+UPDATE public.app_config SET value = '2'::jsonb WHERE key = 'paiement.mois_max';
+SELECT essai.creer_eleve(27,1,'doit','ordinaire');
+INSERT INTO public.bourses_eleves(profile_id,montant_mineur,devise,mois_debut,mois_fin,motif,accordee_par,nature)
+VALUES (essai.eleve(27),500,'USD',essai.suivant(),essai.suivant(),'essai','a0000000-0000-4000-8000-000000000001','prix_special');
+SELECT pg_temp.crediter(27, private.fac_reste_a_payer(essai.eleve(27)) - 30);
+SELECT essai.vrai((SELECT max(nb_mois)=1 FROM private.rch_options(essai.eleve(27))) AND private.rch_limite(essai.eleve(27))->>'code'='bourse_fin',
+  '5 : un seul mois propose sur deux, et la famille lit pourquoi');
+UPDATE public.app_config SET value = '1'::jsonb WHERE key = 'paiement.mois_max';
+-- Le prochain mois annonce par Finances prend le rang du mois qui vient (deuxieme enfant), comme l'offre.
+SELECT essai.creer_eleve(28,1,'a_jour','ordinaire'), essai.creer_eleve(28,2,'a_jour','ordinaire');
+SELECT pg_temp.crediter(28,1);
+SELECT essai.vrai(o.montant < 5500 AND (private.bf1_finance_profil(essai.eleve(28,2))#>>'{prochainDebit,montant,mineur}')::bigint = o.montant,
+  '5 : deuxieme enfant, Finances annonce la somme de l''offre') FROM private.rch_options(essai.eleve(28,2)) o WHERE o.nb_mois=1;
+-- Premier paiement avant les cours (reglage de la direction), facture de plus de trois jours, aucun paiement encore.
+UPDATE public.app_config SET value = 'true'::jsonb WHERE key = 'paiement.premier_avant_cours';
+SELECT essai.creer_eleve(n,1,'doit','ordinaire') FROM generate_series(29,30) n;
+ALTER TABLE public.factures_mensuelles DISABLE TRIGGER USER;
+UPDATE public.factures_mensuelles SET emise_le = now() - interval '10 days' WHERE profile_id IN (essai.eleve(29),essai.eleve(30));
+ALTER TABLE public.factures_mensuelles ENABLE TRIGGER USER;
+INSERT INTO public.wallet_entries(wallet_id, amount_minor, currency, reference_type, reference_id, beneficiaire_id)
+SELECT (private.fac_portefeuille(essai.foyer(n),'USD')).id, private.fac_reste_a_payer(essai.eleve(n))-r, 'USD', 'adjustment', gen_random_uuid(), essai.eleve(n)
+  FROM (VALUES (29,42),(30,50)) x(n,r);
+SELECT essai.vrai(NOT private.fac_deja_paye(essai.eleve(n)) AND private.fac_reste_a_payer(essai.eleve(n))=r, '5 : fixture, eleve '||n) FROM (VALUES (29,42),(30,50)) x(n,r);
+SELECT essai.vrai(private.fac_etat_paiement(essai.eleve(29))<>'en_retard' AND private.acces_paye(essai.eleve(29)), '5 : 0,42 $ ne ferme pas l''acces');
+SELECT essai.vrai(private.fac_etat_paiement(essai.eleve(30))='en_retard' AND NOT private.acces_paye(essai.eleve(30)), '5 : un vrai reste le ferme toujours');
+UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'paiement.premier_avant_cours';
+
 -- 6. Le mois paye 45 $ par carte et 10 $ de solde
 SELECT essai.creer_eleve(n,1,'a_jour','ordinaire') FROM generate_series(18,21) n;
 SELECT pg_temp.crediter(n,1000) FROM (VALUES (18),(19),(21)) x(n);

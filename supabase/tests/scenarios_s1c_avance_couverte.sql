@@ -85,6 +85,18 @@ SELECT pg_temp.rendre(6,'du',2000);
 SELECT essai.vrai(pg_temp.payes(6)=1 AND pg_temp.offre(6) IS NULL, '4 : en partie, l''avance reste payee');
 SELECT private.fac_emettre_facture(essai.eleve(6),essai.suivant(),NULL), private.fac_financer_profil(essai.eleve(6));
 SELECT essai.vrai(pg_temp.du(6)=2000, '4 : il manque exactement 20 $');
+-- Un mois du plus petit que l'avance (27,50 $, premier mois entame) : l'avance reste payee, la facture demande 27,50 $.
+SELECT essai.creer_eleve(9,1,'doit','ordinaire');
+ALTER TABLE public.factures_mensuelles DISABLE TRIGGER USER;
+UPDATE public.factures_mensuelles SET total_mineur=2750 WHERE profile_id=essai.eleve(9) AND statut='a_financer';
+ALTER TABLE public.factures_mensuelles ENABLE TRIGGER USER;
+SELECT pg_temp.payer(9,'du');
+SELECT pg_temp.payer(9,'avance');
+SELECT essai.vrai((SELECT m FROM p WHERE n=9 AND quoi='du')=2750 AND essai.solde(9)=5500, '4 : 27,50 $ puis 55 $ payes');
+SELECT pg_temp.rendre(9,'du',2750);
+SELECT essai.vrai(pg_temp.payes(9)=1 AND pg_temp.offre(9) IS NULL AND pg_temp.du(9)=0 AND essai.solde(9)=2750, '4 : rien a payer tout de suite');
+SELECT private.fac_emettre_facture(essai.eleve(9),essai.suivant(),NULL), private.fac_financer_profil(essai.eleve(9));
+SELECT essai.vrai(pg_temp.du(9)=2750 AND pg_temp.offre(9) IS NULL, '4 : la facture suivante demande les 27,50 $');
 -- L'avance payee moins cher que le mois du : 55 $ rendus, 25 $ dus et 30 $ d'avance.
 SELECT pg_temp.payer(7,'du');
 INSERT INTO public.bourses_eleves(profile_id,montant_mineur,devise,mois_debut,mois_fin,motif,accordee_par,nature)

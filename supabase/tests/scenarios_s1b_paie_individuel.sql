@@ -35,10 +35,9 @@ SELECT essai.vrai(private.ind_prix(essai.classe(2),essai.mois()) = 6000, 'fixtur
 SELECT 'individuel' AS cas, essai.paie(1,1) AS present, essai.paie(1,2) AS absent, essai.paie(1,3) AS mois_d_apres,
        essai.paie(2,1) AS deja_verse, essai.relancer(2,1) AS relance;
 \o /dev/null
-SELECT essai.vrai(essai.paie(1,1) = private.ind_taux_heure(essai.classe(1),'v2.3.0',7900), 'mois paye 79 $ : la part de 79 $');
-SELECT essai.vrai(essai.paie(1,2) = round(private.ind_taux_heure(essai.classe(1),'v2.3.0',7900)/2.0), 'mois paye 79 $, absent : la moitie');
-SELECT essai.vrai(essai.paie(1,3) = private.ind_taux_heure(essai.classe(1),'v2.3.0',6000), 'mois d''apres : la part de 60 $');
-SELECT essai.vrai(essai.paie(1,1) > essai.paie(1,3), 'le prix du mois paye n''est pas le nouveau');
+SELECT essai.vrai(essai.paie(1,1) = 820, 'mois paye 79 $ : 8,20 $');
+SELECT essai.vrai(essai.paie(1,2) = 410, 'mois paye 79 $, absent : 4,10 $');
+SELECT essai.vrai(essai.paie(1,3) = 623, 'mois d''apres, 60 $ : 6,23 $');
 SELECT essai.vrai(essai.paie(2,1) = verse AND essai.empreinte(2) = e, 'paie versee : rien ne bouge, meme relancee') FROM v;
 \o
 SELECT 'S1B PAIE INDIVIDUEL : scenarios verts' AS resultat;

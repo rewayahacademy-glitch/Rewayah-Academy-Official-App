@@ -50,9 +50,7 @@ BEGIN
 END;
 $$;
 
--- ---------------------------------------------------------------------------
 -- 1. Une seule formule du prix accorde
--- ---------------------------------------------------------------------------
 SELECT pg_temp.remplacer('private.fac_mensualite(uuid,date,public.politiques_commerciales,integer,boolean)',
 $a$    IF v_bourse.montant_mineur IS NOT NULL THEN
       -- Lot A, 02/11/2026 : prix special en montant mensuel hors taxes.
@@ -71,9 +69,7 @@ $a$    v_unite := CASE WHEN b.montant_mineur IS NOT NULL
 $b$    -- S1b : la meme formule que la facture.
     v_unite := private.fac_prix_accorde(p_profil, p_debut, p.devise, v_tarif);$b$);
 
--- ---------------------------------------------------------------------------
 -- 2 et 3. Le mois propose : solde deduit, jamais une somme qu'une carte refuse
--- ---------------------------------------------------------------------------
 -- La plus petite somme qu'une carte accepte (Stripe : 0,50 $ US). Une limite du prestataire, pas un reglage.
 CREATE OR REPLACE FUNCTION private.rch_minimum_carte() RETURNS bigint
 LANGUAGE sql IMMUTABLE SET search_path = '' AS $f$ SELECT 50::bigint $f$;
@@ -147,9 +143,7 @@ $a$total_mineur = CASE WHEN v_n = r.nb THEN r.total$a$,
 $b$total_mineur = CASE WHEN r.nb = 1 THEN total_mineur  -- S1b
                                    WHEN v_n = r.nb THEN r.total$b$);
 
--- ---------------------------------------------------------------------------
 -- 4. Un retour apres un depart : une premiere entree. Un transfert : rien ne change.
--- ---------------------------------------------------------------------------
 -- Le mois ou commence la presence sans interruption de l'eleve : passer d'une classe a l'autre ne l'interrompt pas.
 CREATE OR REPLACE FUNCTION private.fac_mois_entree(p_profil uuid, p_mois date) RETURNS date
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
@@ -179,9 +173,7 @@ $b$      -- S1b : depuis l'entree, comme la facture.
       NOT EXISTS (SELECT 1 FROM public.factures_mensuelles x WHERE x.profile_id = p_profil AND x.statut <> 'annulee'
                      AND x.mois >= private.fac_mois_entree(p_profil, v_m0)));$b$);
 
--- ---------------------------------------------------------------------------
 -- 5. Finances lit la somme de Paiement
--- ---------------------------------------------------------------------------
 SELECT pg_temp.remplacer('private.bf1_finance_profil(uuid)',
 $a$          coalesce(private.fac_politique_au(v_suivant), v_pol), v_cur.rang_familial, false);$a$,
 $b$          coalesce(private.fac_politique_au(v_suivant), v_pol), private.fac_rang_attendu(p_profil, v_suivant), false);$b$);
@@ -203,7 +195,13 @@ $b$  -- S1b : ce qui manque est ce que la page Paiement demande ; un reste qu'un
   IF v_attente > 0 THEN
     v_etat := 'en_confirmation';$b$);
 
--- L'etat lu partout suit : ce reste-la ne se dit pas « a payer ».
+-- L'etat lu partout suit : ce reste-la ne se dit pas « a payer », et ne ferme pas l'acces d'une premiere facture.
+SELECT pg_temp.remplacer('private.fac_etat_paiement(uuid)',
+$a$         AND NOT private.fac_deja_paye(p_profil)
+$a$,
+$b$         AND NOT private.fac_deja_paye(p_profil)
+         AND private.fac_reste_a_payer(p_profil) >= private.rch_minimum_carte()  -- S1b : premier paiement
+$b$);
 SELECT pg_temp.remplacer('private.fac_etat_paiement(uuid)',
 $a$                  WHERE f.profile_id = p_profil AND f.statut = 'a_financer' AND f.total_mineur > 0)
       THEN 'a_payer'$a$,
@@ -211,9 +209,7 @@ $b$                  WHERE f.profile_id = p_profil AND f.statut = 'a_financer' A
          AND private.fac_reste_a_payer(p_profil) >= private.rch_minimum_carte()  -- S1b
       THEN 'a_payer'$b$);
 
--- ---------------------------------------------------------------------------
 -- 6. Controle de fin
--- ---------------------------------------------------------------------------
 DO $postflight$
 DECLARE
   v_f text;

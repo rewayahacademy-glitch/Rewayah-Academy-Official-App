@@ -35,6 +35,13 @@ SELECT private.fac_emettre_facture(essai.eleve(3),pg_temp.dans(1),NULL), private
 SELECT essai.vrai(s3=7900 AND essai.solde(3)=0, 'le mois paye garde son prix') FROM avant;
 -- Le prix change une seconde fois avant son effet : le mois reste le meme, le dernier prix gagne.
 SELECT essai.vrai((pg_temp.fixer(2,6500)->>'prix_suivant_mineur')='6500' AND pg_temp.prix(2,pg_temp.dans(2))=6500, 'le dernier prix pose vaut');
+-- Le meme prix pose pour le mois suivant, puis un vrai changement pour le mois d'apres : la direction lit le vrai changement.
+SELECT essai.creer_foyer(6), essai.creer_eleve(6,1,'a_jour','ordinaire');
+UPDATE public.groupes SET format='individuel', seuil_max=1 WHERE id=essai.classe(6);
+SELECT pg_temp.fixer(6,7900);
+SELECT private.fac_emettre_facture(essai.eleve(6),pg_temp.dans(1),NULL);
+SELECT essai.vrai(j->>'prix_mineur'='7900' AND j->>'prix_suivant_mineur'='6000' AND (j->>'prix_suivant_le')::date=pg_temp.dans(2),
+  'un prix identique ne cache pas le changement qui suit') FROM (SELECT pg_temp.fixer(6,6000) AS j) x;
 -- Un prix accorde (40 $) sur un cours individuel : la meme somme dans l'offre, la facture et la formule unique.
 SELECT essai.creer_foyer(5), essai.creer_eleve(5,1,'a_jour','ordinaire');
 UPDATE public.groupes SET format='individuel', seuil_max=1 WHERE id=essai.classe(5);
