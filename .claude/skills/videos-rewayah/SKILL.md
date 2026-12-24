@@ -288,13 +288,14 @@ L'image qu'on voit avant de lancer la vidéo. Elle se dessine **en même temps q
 « Étudier mes réseaux pour savoir quand et comment la publier. » La méthode, sans ses chiffres : **ce dépôt est public, ses chiffres n'y entrent jamais.**
 
 - **Sa page** : « Sortir le film des parents », https://claude.ai/artifact/6L22oiGqr77m6HYKzTE8BT (privée) : le plan jour par jour, les textes de chaque réseau à copier, les messages privés à envoyer, les réponses de la première heure. Sa réponse :
-  collection `reponse`, document `date` (`2027-01-09`, conseillé, ou `2027-01-02`). Page, essais et relevés : dépôt Hugging Face privé, `serie-2026-12/etude-reseaux/`.
+  collection `reponse`, document `date` (`2027-01-02`, conseillé, ou `2027-01-09`). Ce qui bouge selon sa réponse est prêt dans `publication/sortie-film-parents.json` ; rien ne s'applique avant elle. Page, essais et relevés : dépôt Hugging Face privé, `serie-2026-12/etude-reseaux/`.
 - **Ce que ses comptes apprennent** : ses publications voyagent quand ses proches reconnaissent quelqu'un (les récitations du Ramadan) ; ni l'heure, ni le jour, ni la durée ne l'expliquent. YouTube montre les vidéos dessinées à des inconnus ; Facebook
   les montre très peu, et on ne sait pas pourquoi. Donc un film dessiné part **de sa main** sur Facebook, signé de son nom, et il l'envoie en privé à ceux qui partagent. C'est toujours lui qui envoie.
 - **L'heure** : 18 h en Guinée, 19 h à Paris, 13 h à Montréal, 21 h à La Mecque. Regarder l'heure du Maghrib à Conakry avant de choisir une heure du soir (vers 18 h 45 au début de janvier). Les « meilleures heures » de Metricool sont générales : elles
   dépassent de loin le nombre de ses abonnés, ne jamais les présenter comme les siennes.
 - **Durées officielles, lues le 24/12/2026** (à relire avant une sortie) : court YouTube, 3 minutes ; Facebook, aucun maximum à la main, 90 secondes par un outil ; Instagram, 20 minutes, mais plus proposé aux inconnus au-delà de 3 ; TikTok, 60 minutes pour
-  un fichier ; statut WhatsApp, 90 secondes. Un film de plus de trois minutes sort donc couché sur YouTube, et à la main sur Facebook.
+  un fichier ; statut WhatsApp, 90 secondes. Un film de plus de trois minutes sort donc couché sur YouTube (Buffer l'accepte : `regularVideo`, quinze minutes au plus, sans image ;
+  pas encore essayé), et à la main sur Facebook. Buffer gratuit : dix publications en attente par réseau, et un court YouTube toutes les 24 heures au plus, à la minute près.
 - **Jamais « Partagez » ni « Identifiez quelqu'un » sous une vidéo** : Facebook montre moins ces publications. Une question à la place ; la demande de partage se fait en privé, précise : une famille, une seule.
 - **Refaire le relevé** : Buffer `list_posts` pour Facebook (textes, heures, affichages, partages), Metricool pour TikTok, les abonnés et leurs pays, le flux public de YouTube pour ses vues. Regarder les images une par une : c'est ainsi qu'on voit ce que
   deux publications ont vraiment en commun, pas dans leurs textes. Dire à chaque fois sur combien de publications un chiffre repose, et ne jamais promettre « viral ».

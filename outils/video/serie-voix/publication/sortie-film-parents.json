@@ -1,0 +1,163 @@
+{
+ "a_lire": "Heure de Guinée. RIEN n'est appliqué tant que le directeur n'a pas choisi sa date sur la page « Sortir le film des parents » (collection reponse, document date). Avant d'appliquer : relire chaque publication dans Buffer (même vidéo, même date de départ), puis edit_post avec mode customScheduled et dueAt, rien d'autre ; relire après.",
+ "regles": [
+  "Buffer gratuit : dix publications en attente par réseau (TikTok et Facebook sont à dix le 24/12)",
+  "YouTube par Buffer : un court toutes les 24 heures au plus, d'où 18 h 30 pour les trois premiers et la 50 déplacée aussi",
+  "Metricool est à sa limite pour décembre : ni image sur Facebook, ni Instagram avant le 1er janvier",
+  "Le grand film sur YouTube : regularVideo (15 minutes au plus), couché, madeForKids non ; son image se change à la main après la sortie",
+  "Sur Facebook, un outil ne prend pas un réel de plus de 90 secondes : le grand film se pose à la main"
+ ],
+ "2027-01-02": {
+  "deplacer": [
+   {
+    "video": "v43",
+    "reseau": "facebook",
+    "post": "6b2a93db2a13061f472deb10",
+    "de": "2026-12-28T18:30",
+    "a": "2027-01-04T18:30"
+   },
+   {
+    "video": "v43",
+    "reseau": "tiktok",
+    "post": "6b2a93d5d65edebd8139cad4",
+    "de": "2026-12-28T18:30",
+    "a": "2027-01-04T18:30"
+   },
+   {
+    "video": "v55",
+    "reseau": "facebook",
+    "post": "6b2a94012e1b306d3e2c9699",
+    "de": "2026-12-29T18:30",
+    "a": "2027-01-05T18:30"
+   },
+   {
+    "video": "v55",
+    "reseau": "tiktok",
+    "post": "6b2a93fdd65edebd8139e1b0",
+    "de": "2026-12-29T18:30",
+    "a": "2027-01-05T18:30"
+   },
+   {
+    "video": "v46",
+    "reseau": "facebook",
+    "post": "6b2a94109a04942bf8a407b5",
+    "de": "2026-12-30T18:30",
+    "a": "2027-01-06T18:30"
+   },
+   {
+    "video": "v46",
+    "reseau": "tiktok",
+    "post": "6b2a940d73c50221fe6bb437",
+    "de": "2026-12-30T18:30",
+    "a": "2027-01-06T18:30"
+   },
+   {
+    "video": "v40",
+    "reseau": "youtube",
+    "post": "6b2a93502a13061f472dabed",
+    "de": "2026-12-28T18:30",
+    "a": "2027-01-04T18:30"
+   },
+   {
+    "video": "v65",
+    "reseau": "youtube",
+    "post": "6b2a93529a04942bf8a3ad63",
+    "de": "2026-12-29T18:30",
+    "a": "2027-01-05T18:30"
+   },
+   {
+    "video": "v75",
+    "reseau": "youtube",
+    "post": "6b2a93ba2e1b306d3e2c7785",
+    "de": "2026-12-30T18:30",
+    "a": "2027-01-06T18:30"
+   },
+   {
+    "video": "v50",
+    "reseau": "youtube",
+    "post": "6b2a93beb3666b0b01a25bb2",
+    "de": "2026-12-31T18:30",
+    "a": "2027-01-07T18:30"
+   }
+  ],
+  "ne_bougent_pas": "les matins (18, 26, 15, 28, 14), la 42 le 31 décembre au soir : aucun petit film ce jour-là",
+  "films": [
+   {
+    "film": "bien",
+    "tiktok": "2026-12-28T18:00",
+    "youtube": "2026-12-28T18:30",
+    "facebook": "de sa main",
+    "creer_sur_tiktok_apres": "2026-12-27T18:35"
+   },
+   {
+    "film": "argent",
+    "tiktok": "2026-12-29T18:00",
+    "youtube": "2026-12-29T18:30",
+    "facebook": "2026-12-29T18:00",
+    "creer_sur_tiktok_apres": "2026-12-28T09:05"
+   },
+   {
+    "film": "malade",
+    "tiktok": "2026-12-30T18:00",
+    "youtube": "2026-12-30T18:30",
+    "facebook": "2026-12-30T18:00",
+    "creer_sur_tiktok_apres": "2026-12-28T18:05"
+   },
+   {
+    "film": "lien",
+    "tiktok": "2027-01-01T18:00",
+    "youtube": "2027-01-01T17:45",
+    "facebook": "2027-01-01T18:00",
+    "creer_sur_tiktok_apres": "2026-12-29T09:05"
+   },
+   {
+    "film": "film",
+    "tiktok": "2027-01-02T18:00",
+    "youtube": "2027-01-02T18:00",
+    "facebook": "de sa main",
+    "creer_sur_tiktok_apres": "2026-12-29T18:05"
+   }
+  ]
+ },
+ "2027-01-09": {
+  "deplacer": [],
+  "ne_bougent_pas": "rien n'est programmé après le 1er janvier 9 h (TikTok, Facebook) ni après le 31 décembre (YouTube) : la suite du plan reprend après le film",
+  "films": [
+   {
+    "film": "bien",
+    "tiktok": "2027-01-04T18:00",
+    "youtube": "2027-01-04T18:00",
+    "facebook": "de sa main",
+    "creer_sur_tiktok_apres": "2027-01-01T09:05"
+   },
+   {
+    "film": "argent",
+    "tiktok": "2027-01-05T18:00",
+    "youtube": "2027-01-05T18:00",
+    "facebook": "2027-01-05T18:00",
+    "creer_sur_tiktok_apres": "2027-01-01T09:05"
+   },
+   {
+    "film": "malade",
+    "tiktok": "2027-01-06T18:00",
+    "youtube": "2027-01-06T18:00",
+    "facebook": "2027-01-06T18:00",
+    "creer_sur_tiktok_apres": "2027-01-01T09:05"
+   },
+   {
+    "film": "lien",
+    "tiktok": "2027-01-08T18:00",
+    "youtube": "2027-01-08T17:45",
+    "facebook": "2027-01-08T18:00",
+    "creer_sur_tiktok_apres": "2027-01-01T09:05"
+   },
+   {
+    "film": "film",
+    "tiktok": "2027-01-09T18:00",
+    "youtube": "2027-01-09T18:00",
+    "facebook": "de sa main",
+    "creer_sur_tiktok_apres": "2027-01-01T09:05"
+   }
+  ]
+ }
+}
