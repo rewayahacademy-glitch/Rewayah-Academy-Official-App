@@ -302,13 +302,12 @@ void main() {
   });
 
   group('Bibliotheque : chaque ecran a sa mise en page', () {
-    testWidgets('la liste : une colonne, puis deux quand chacune garde 360 ; '
-        'les livres a venir, jamais un seul a la ligne', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('la liste : une colonne, deux des la tablette ; les '
+        'couvertures : quatre a 1024 ; les livres a venir, jamais un seul a la '
+        'ligne', (WidgetTester tester) async {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      for (final double largeur in <double>[390, 600, 768, 820, 1180, 1440]) {
+      for (final double largeur in <double>[390, 600, 768, 1024, 1180, 1440]) {
         tester.view.physicalSize = Size(largeur, 4000);
         await tester.pumpWidget(const SizedBox());
         await tester.pumpWidget(
@@ -349,9 +348,18 @@ void main() {
           largeur < 600 ? <int>[2, 2] : <int>[4],
           reason: 'grille, $largeur',
         );
+        expect(
+          rangees(_documents()).values.first,
+          largeur < 768
+              ? 2
+              : largeur < 1024
+              ? 3
+              : 4,
+          reason: 'grille, $largeur',
+        );
         await tester.tap(find.byKey(ClesDocuments.liste));
         await tester.pumpAndSettle();
-        final int colonnes = largeur < 736 ? 1 : 2;
+        final int colonnes = largeur < 768 ? 1 : 2;
         expect(rangees(_documents()).values.toSet(), <int>{
           colonnes,
         }, reason: 'liste, $largeur');

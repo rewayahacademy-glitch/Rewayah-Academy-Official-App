@@ -38,6 +38,7 @@ import '../widgets/app_card.dart';
 import '../widgets/bouton_icone.dart';
 import '../widgets/controle_segmente.dart';
 import '../widgets/filter_pill.dart';
+import '../widgets/pile_cartes.dart';
 import '../widgets/pressable.dart';
 import '../widgets/rangee_filtres.dart';
 import '../widgets/status_pill.dart';
@@ -275,13 +276,12 @@ class CorpsDocuments extends ConsumerWidget {
   /// Vrai dans une page en `slivers`.
   final bool enSliver;
 
-  /// La largeur minimale d'une tuile : a 320, deux colonnes tiennent.
+  /// La largeur minimale d'une couverture au telephone : a 320, deux tiennent.
   static const double largeurMiniTuile = 128;
 
-  /// La largeur minimale d'une ligne. Une colonne au telephone et sur une
-  /// tablette debout, deux au-dela : une ligne de telephone ne s'etire pas sur
-  /// un ordinateur (directeur, 21/11/2026).
-  static const double largeurMiniLigne = 360;
+  /// Des la tablette, une couverture reste une couverture : elle ne remplit pas
+  /// l'ecran.
+  static const double largeurMiniTuileLarge = 200;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -298,7 +298,7 @@ class CorpsDocuments extends ConsumerWidget {
             itemCount: rangees.length,
             separatorBuilder: (BuildContext _, int i) =>
                 SizedBox(height: rangees[i].ensuite),
-            itemBuilder: (BuildContext _, int i) => rangees[i].widget(),
+            itemBuilder: (BuildContext _, int i) => rangees[i].cartes,
           );
         },
       );
@@ -311,7 +311,7 @@ class CorpsDocuments extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             for (final (int i, _Rangee r) in rangees.indexed) ...<Widget>[
-              r.widget(),
+              r.cartes,
               if (i < rangees.length - 1) SizedBox(height: r.ensuite),
             ],
           ],
@@ -325,32 +325,51 @@ class CorpsDocuments extends ConsumerWidget {
     AffichagePlanche affichage,
     double largeur,
   ) {
-    Widget element(DocumentPlanche d, int rang) => _Element(
-      key: ClesDocuments.document(d.id),
-      document: d,
-      rayon: rayon,
-      gestes: gestes,
-      affichage: affichage,
-      rang: premierRang + rang,
-    );
-    // Le nombre de colonnes voulu, tant que chacune garde sa largeur minimale.
-    int colonnes(int voulues, double mini) =>
-        ((largeur + AppSpacing.lg) / (mini + AppSpacing.lg)).floor().clamp(
-          1,
-          voulues,
-        );
-    if (affichage == AffichagePlanche.liste) {
-      return _enRangees(
-        <Widget>[
-          for (final (int i, DocumentPlanche d) in documents.indexed)
-            element(d, i),
-        ],
-        colonnes(2, largeurMiniLigne),
-        AppSpacing.lg,
+    final TextScaler texte = MediaQuery.textScalerOf(context);
+    int rang = premierRang;
+    // Autant de cartes par rangee qu'il en tient (`AppGabarit.colonnes`).
+    List<_Rangee> rangees(
+      List<DocumentPlanche> groupe, {
+      double minimum = AppGabarit.largeurMinCarte,
+      int maximum = AppGabarit.colonnesMaxCartes,
+      double ensuite = AppSpacing.xl,
+      bool suitTexte = true,
+    }) {
+      final int colonnes = AppGabarit.colonnes(
+        largeur,
+        suitTexte ? texte : TextScaler.noScaling,
+        minimum: minimum,
+        maximum: maximum,
       );
+      return <_Rangee>[
+        for (int i = 0; i < groupe.length; i += colonnes)
+          _Rangee(
+            GrilleCartes(
+              largeurMinimale: minimum,
+              colonnesMax: maximum,
+              suitTexte: suitTexte,
+              children: <Widget>[
+                for (final DocumentPlanche d in groupe.skip(i).take(colonnes))
+                  _Element(
+                    key: ClesDocuments.document(d.id),
+                    document: d,
+                    rayon: rayon,
+                    gestes: gestes,
+                    affichage: affichage,
+                    rang: rang++,
+                  ),
+              ],
+            ),
+            ensuite,
+          ),
+      ];
     }
-    final Gabarit gabarit = AppGabarit.de(context);
-    final bool telephone = gabarit == Gabarit.mobile;
+
+    if (affichage == AffichagePlanche.liste) {
+      // Deux au plus : a trois, les descriptions se coupent.
+      return rangees(documents, maximum: 2, ensuite: AppSpacing.lg);
+    }
+    final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
     final List<DocumentPlanche> tuiles = <DocumentPlanche>[];
     final List<DocumentPlanche> liens = <DocumentPlanche>[];
     final List<DocumentPlanche> aVenir = <DocumentPlanche>[];
@@ -362,80 +381,41 @@ class CorpsDocuments extends ConsumerWidget {
               : tuiles)
           .add(d);
     }
-    int rang = 0;
-    List<_Rangee> rangees(List<DocumentPlanche> groupe, int colonnes) =>
-        _enRangees(
-          <Widget>[for (final DocumentPlanche d in groupe) element(d, rang++)],
-          colonnes,
-          AppSpacing.xl,
-        );
+    // Les livres a venir finissent le rayon, sur leurs propres rangees : les
+    // quatre ensemble, ou deux et deux ; jamais un seul a la ligne.
+    final bool lesQuatre =
+        !telephone &&
+        AppGabarit.colonnes(
+              largeur,
+              TextScaler.noScaling,
+              minimum: largeurMiniTuile,
+              maximum: 4,
+            ) ==
+            4;
     return <_Rangee>[
       ...rangees(
         tuiles,
-        colonnes(
-          telephone
-              ? 2
-              : gabarit == Gabarit.tablette
-              ? 3
-              : 4,
-          largeurMiniTuile,
-        ),
+        minimum: telephone ? largeurMiniTuile : largeurMiniTuileLarge,
+        maximum: telephone ? 2 : 4,
+        suitTexte: false,
       ),
-      ...rangees(
-        liens,
-        telephone
-            ? 1
-            : gabarit == Gabarit.tablette
-            ? 2
-            : 3,
-      ),
-      // Les livres a venir finissent le rayon, sur leurs propres rangees : les
-      // quatre ensemble, ou deux et deux ; jamais un seul a la ligne.
+      ...rangees(liens),
       ...rangees(
         aVenir,
-        !telephone && colonnes(4, largeurMiniTuile) == 4 ? 4 : 2,
+        minimum: largeurMiniTuile,
+        maximum: lesQuatre ? 4 : 2,
+        suitTexte: false,
       ),
     ];
   }
-
-  static List<_Rangee> _enRangees(
-    List<Widget> cellules,
-    int colonnes,
-    double ensuite,
-  ) => <_Rangee>[
-    for (int i = 0; i < cellules.length; i += colonnes)
-      _Rangee(cellules.skip(i).take(colonnes).toList(), colonnes, ensuite),
-  ];
 }
 
-/// Une rangee de [colonnes] cellules egales, completee.
-///
-/// Une `Row` d'`Expanded`, pas un `GridView` : chaque cellule prend la hauteur
-/// de son contenu, a 200 % de texte comme a 100 %, sans debordement et sans
-/// second defilement.
+/// Une rangee de cartes, et l'espace avant la suivante.
 class _Rangee {
-  const _Rangee(this.cellules, this.colonnes, this.ensuite);
+  const _Rangee(this.cartes, this.ensuite);
 
-  final List<Widget> cellules;
-  final int colonnes;
-
-  /// L'espace avant la rangee suivante.
+  final Widget cartes;
   final double ensuite;
-
-  Widget widget() => colonnes == 1
-      ? cellules.single
-      : Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSpacing.lg,
-          children: <Widget>[
-            for (int i = 0; i < colonnes; i++)
-              Expanded(
-                child: i < cellules.length
-                    ? cellules[i]
-                    : const SizedBox.shrink(),
-              ),
-          ],
-        );
 }
 
 /// Un document, dans sa forme : une tuile, une ligne, ou la carte d'un lien.
@@ -476,9 +456,14 @@ class _Element extends ConsumerWidget {
         document: d,
         gestes: gestes,
         surCouverture: enGrille,
-        child: enGrille
+        carte: (bool placeDuBouton) => enGrille
             ? _TuileDocument(d, couverture: couverture, ouvrir: ouvrir)
-            : _LigneDocument(d, couverture: couverture, ouvrir: ouvrir),
+            : _LigneDocument(
+                d,
+                couverture: couverture,
+                ouvrir: ouvrir,
+                placeDuBouton: placeDuBouton,
+              ),
       );
     }
     return FonduDePlace(
@@ -503,20 +488,24 @@ String _semantiqueDocument(DocumentPlanche d) {
 }
 
 /// Un document qui s'ouvre d'un toucher garde sa page (son niveau, sa copie,
-/// hors ligne) derriere un petit bouton : pose sur la couverture d'une tuile, a
-/// cote d'une ligne. Les autres documents n'en ont pas : leur carte y mene deja.
+/// hors ligne) derriere un petit bouton : pose sur la couverture d'une tuile, au
+/// bout d'une ligne, dans sa carte. Les autres documents n'en ont pas : leur
+/// carte y mene deja.
 class _AvecDetails extends ConsumerWidget {
   const _AvecDetails({
     required this.document,
     required this.gestes,
     required this.surCouverture,
-    required this.child,
+    required this.carte,
   });
 
   final DocumentPlanche document;
   final GestesDocuments gestes;
   final bool surCouverture;
-  final Widget child;
+
+  /// La carte ; vrai quand le bouton se pose dessus : son texte lui garde la
+  /// place.
+  final Widget Function(bool placeDuBouton) carte;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -527,7 +516,7 @@ class _AvecDetails extends ConsumerWidget {
     if (!direct ||
         document.raisonIndisponible != null ||
         ref.watch(aSonLecteurProvider)(document.id)) {
-      return child;
+      return carte(false);
     }
     final Widget bouton = BoutonIcone(
       icone: AppIcons.info,
@@ -537,22 +526,23 @@ class _AvecDetails extends ConsumerWidget {
       infobulle: t.tc.bibliotheque.action.detailsCourt,
       onPress: () => gestes.details(document),
     );
-    if (surCouverture) {
-      return Stack(
-        children: <Widget>[
-          child,
+    return Stack(
+      fit: StackFit.passthrough,
+      children: <Widget>[
+        carte(true),
+        if (surCouverture)
           PositionedDirectional(
             top: AppSpacing.xs,
             end: AppSpacing.xs,
             child: bouton,
+          )
+        else
+          PositionedDirectional(
+            top: 0,
+            bottom: 0,
+            end: AppSpacing.xs,
+            child: Center(child: bouton),
           ),
-        ],
-      );
-    }
-    return Row(
-      children: <Widget>[
-        Expanded(child: child),
-        bouton,
       ],
     );
   }
@@ -617,7 +607,11 @@ class _LigneDocument extends StatelessWidget {
     this.document, {
     required this.couverture,
     required this.ouvrir,
+    required this.placeDuBouton,
   });
+
+  /// Garde, a la fin de la ligne, la place du bouton pose sur la carte.
+  final bool placeDuBouton;
 
   final DocumentPlanche document;
   final Widget couverture;
@@ -671,6 +665,11 @@ class _LigneDocument extends StatelessWidget {
                 ],
               ),
             ),
+            if (placeDuBouton)
+              // Sa cible, moins la marge de la carte qu'il recouvre deja.
+              SizedBox(
+                width: AppMetriques.of(context).cibleTactile - AppSpacing.xl,
+              ),
           ],
         ),
       ),
