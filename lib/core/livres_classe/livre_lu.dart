@@ -619,15 +619,19 @@ class LivreLu {
   List<ChapitreLivre> chapitres(String version) =>
       _chapitres[version] ?? _chapitres.values.first;
 
-  /// La page (depuis 1) qui montre le lieu [lieu] : en changeant de taille, on
-  /// garde l'endroit, pas le numero de la page.
+  /// La page (depuis 1) qui montre le lieu [lieu] : en changeant de taille, ou
+  /// quand le livre a ete remis en page, on garde l'endroit, pas le numero de
+  /// la page. Un verset ou une ligne qui n'y est plus : la fin de sa lecon.
   int pageDe(LieuLivre lieu, String version) {
     final List<PageLue> P = pages(version);
+    int fin = 0;
     for (int i = 0; i < P.length; i++) {
       final LieuLivre l = P[i].lieu;
-      if (l.chapitre == lieu.chapitre && l.fin >= lieu.debut) return i + 1;
+      if (l.chapitre != lieu.chapitre) continue;
+      fin = i + 1;
+      if (l.fin >= lieu.debut) return fin;
     }
-    return 1;
+    return fin == 0 ? 1 : fin;
   }
 
   /// Ce que la page dit, dans l'ordre : pour un lecteur d'ecran.

@@ -132,7 +132,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
           .where((VoletLivre v) => v.partie == place.partie)
           .firstOrNull;
       if (volet == null) return;
-      if (_livre.dessine || volet.fichier == place.fichier) {
+      if (place.memesPages(_livre, volet)) {
         _page = plan.borner(place.page);
       } else {
         _page = volet.etat.premier;
@@ -248,7 +248,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
               _livre,
               PlaceLivre(
                 partie: volet.partie,
-                fichier: volet.fichier,
+                pages: PlaceLivre.pagesDe(_livre, volet),
                 page: _page,
                 lieu: lieu,
               ),

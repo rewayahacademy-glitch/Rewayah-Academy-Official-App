@@ -559,13 +559,18 @@ void main() {
       expect(tester.takeException(), isNull);
       await capturerLivre(tester, 'salle_1440_enseignant_adultes_light');
 
-      // La page est retenue avec la taille qui la portait, et le choix de
-      // l'enseignant pour cette Classe est garde sur l'appareil.
-      expect(reprise.ecrites.last, (
-        support: LivreClasse.apprendre.ressourceId,
-        version: grands.version,
-        page: grands.page,
-      ));
+      // La page est retenue avec la taille qui la portait et la lecon qu'elle
+      // montre, et le choix de l'enseignant pour cette Classe est garde sur
+      // l'appareil.
+      final ({int page, String support, String version}) retenue =
+          reprise.ecrites.last;
+      expect(retenue.support, LivreClasse.apprendre.ressourceId);
+      expect(retenue.page, grands.page);
+      expect(retenue.version, startsWith('${grands.version}@'));
+      expect(
+        SupportLivreClasse.endroitDe(retenue.version)?.partie,
+        PartieLivre.lecture,
+      );
       expect(
         await MemoireLivresClasse(appareil, 't1').reglageDeClasse('g1'),
         const ReglageLivre(age: AgeLivre.adultes),
@@ -781,6 +786,67 @@ void main() {
         startsWith('enfants-'),
       );
       expect(moteur.contenusPresentesDemandes.last.page, attendue);
+    });
+
+    testWidgets('un livre corrige depuis la derniere seance se rouvre au meme '
+        'verset', (WidgetTester tester) async {
+      final SupportLivreClasse livre = SupportLivreClasse(
+        LivreClasse.coran,
+        const ReglageLivre(),
+      );
+      // La page 137 d'un livre qui en avait d'autres montrait Al-Ikhlas.
+      const String avant = 'enfants-0000@coran.112.1.4';
+      final int attendue = await pageDuLieu(LivreClasse.coran, livre.reglage, (
+        partie: PartieLivre.coran,
+        lieu: const LieuLivre(112, 1, 4),
+      ), _lire);
+      expect(attendue, isNot(137));
+      final _Reprise reprise = _Reprise(<String, PageRetenue>{
+        livre.id: (page: 137, version: avant),
+      });
+      final FauxMoteurSalle moteur = await _monter(
+        tester,
+        role: 'teacher',
+        taille: _ordinateur,
+        reprise: reprise,
+      );
+      expect(find.text(t.salle.etagere.reprise(page: attendue)), findsWidgets);
+      await _toucher(tester, _reprendre(LivreClasse.coran));
+      expect(moteur.contenusPresentesDemandes.last.version, livre.version);
+      expect(moteur.contenusPresentesDemandes.last.page, attendue);
+      expect(reprise.ecrites.last.version, '${livre.version}@coran.112.1.4');
+    });
+
+    test('ce qui est retenu d une page : l endroit d un livre a lire, la page '
+        'seule d un livre dessine ou pas encore lu', () async {
+      final SupportLivreClasse coran = SupportLivreClasse(
+        LivreClasse.coran,
+        const ReglageLivre(),
+      );
+      final String garde = await coran.versionRetenue(1, _lire);
+      expect(garde, '${coran.version}@coran.1.1.4');
+      expect(coran.memesPages(garde), isTrue);
+      expect(coran.memesPages(coran.version), isTrue);
+      expect(coran.memesPages('enfants-0000@coran.1.1.4'), isFalse);
+      expect(
+        SupportLivreClasse.reglageDe(garde, sinon: const ReglageLivre()),
+        const ReglageLivre(),
+      );
+      expect(SupportLivreClasse.endroitDe(coran.version), isNull);
+      expect(SupportLivreClasse.endroitDe('enfants-0000@coran.1.x'), isNull);
+      expect(
+        await coran.versionRetenue(
+          1,
+          (String _) => Future<LivreLu>.error(StateError('sans reseau')),
+        ),
+        coran.version,
+      );
+      final SupportLivreClasse priere = SupportLivreClasse(
+        LivreClasse.priere,
+        const ReglageLivre(femme: true, lecture: true),
+      );
+      expect(await priere.versionRetenue(9, _lire), priere.version);
+      expect(priere.memesPages(priere.version), isTrue);
     });
 
     testWidgets('au telephone, le tiroir porte les livres et « Taille des '

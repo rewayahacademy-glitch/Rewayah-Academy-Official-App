@@ -8,6 +8,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
+import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -418,6 +419,16 @@ class _Entree extends StatelessWidget {
     final String? marque = ici == null
         ? null
         : t.tc.coran.sommaire.ici(page: '$ici');
+    // La lecon ouverte prend le lavande de la barre du bas, et son encre : il
+    // se detache de la feuille du telephone (grise) comme de la fenetre de
+    // l'ordinateur (blanche). Le fond enfonce de la table du Coran s'y
+    // confondait au telephone.
+    final AppColorPair fond = marque == null
+        ? palette.surfaceRaised
+        : palette.surfaceMatiere;
+    TextStyle discret(TextStyle? style) => marque == null
+        ? palette.inkMuted.applyTo(style ?? const TextStyle())
+        : fond.applyTo(style ?? const TextStyle());
     final Widget ligne = Pressable(
       libelleSemantique: marque == null ? aller : '$aller. $marque',
       onPress: onPress,
@@ -435,20 +446,13 @@ class _Entree extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     nom,
-                    style: palette.surfaceRaised.applyTo(
-                      textes.titleSmall ?? const TextStyle(),
-                    ),
+                    style: fond.applyTo(textes.titleSmall ?? const TextStyle()),
                   ),
                   if (detail.isNotEmpty)
-                    Text(
-                      detail,
-                      style: palette.inkMuted.applyTo(
-                        textes.bodyMedium ?? const TextStyle(),
-                      ),
-                    ),
+                    Text(detail, style: discret(textes.bodyMedium)),
                   Text(
                     t.tc.coran.navigation.pageNumero(page: page),
-                    style: palette.inkMuted.applyTo(
+                    style: discret(
                       AppTypography.tabulaire(
                         textes.bodySmall ?? const TextStyle(),
                       ),
@@ -469,23 +473,24 @@ class _Entree extends StatelessWidget {
               Text(
                 chapitre.arabe,
                 textDirection: TextDirection.rtl,
-                style: palette.surfaceRaised.applyTo(
+                style: fond.applyTo(
                   AppTypography.document(taille: 28, interligne: 1.5),
                 ),
               ),
             ],
             Ecart.hSm,
-            Icon(AppIcons.chevron.repos, size: AppSpacing.lg),
+            Icon(
+              AppIcons.chevron.repos,
+              size: AppSpacing.lg,
+              color: marque == null ? null : fond.onBackground,
+            ),
           ],
         ),
       ),
     );
     if (marque == null) return ligne;
-    // Le meme fond doux que la sourate ouverte, dans la table du Coran.
     return DecoratedBox(
-      decoration: palette.surfaceSunken.decoration(
-        borderRadius: AppRadius.arrondiMd,
-      ),
+      decoration: fond.decoration(borderRadius: AppRadius.arrondiMd),
       child: ligne,
     );
   }
