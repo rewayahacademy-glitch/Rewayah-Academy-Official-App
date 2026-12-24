@@ -1341,8 +1341,8 @@ class _Traductions$parcours$en extends Traductions$parcours$fr {
 	@override String get lieuQuestion => 'Where are you?';
 	@override String get lieuRaison => 'We only use it to show you schedules in your local time. We never ask for your exact location, and this answer does not leave your file.';
 	@override String get lieuSuggere => 'Suggested from your device\'s time';
-	@override String niveauQuestion({required Object prenom}) => 'Where is ${prenom} today?';
-	@override String get niveauQuestionSoi => 'Where are you today?';
+	@override String niveauQuestion({required Object prenom}) => 'What level is ${prenom} at today?';
+	@override String get niveauQuestionSoi => 'What level are you at today?';
 	@override String get niveauRaison => 'Your answer guides the first suggestions. It does not set the official level: the academy assigns it after a conversation with a teacher.';
 	@override String get niveauDebutLettres => 'We start with the letters';
 	@override String get niveauLettresAvecAide => 'Letters are recognised, reading needs help';
@@ -5388,7 +5388,7 @@ class _Traductions$inscription$questionnaire$en extends Traductions$inscription$
 	@override String get garcon => 'A boy';
 	@override String get fille => 'A girl';
 	@override String get genreRaison => 'The academy takes this into account when forming classes.';
-	@override String get niveauQuestionMoi => 'Where are you today?';
+	@override String get niveauQuestionMoi => 'What level are you at today?';
 	@override String etapeCourte({required Object n, required Object total}) => '${n} of ${total}';
 	@override String get recapTitre => 'Here is what we understood';
 	@override String get recapApprenants => 'Who is learning';
@@ -15956,8 +15956,8 @@ class _Traductions$onboarding$niveau$en extends Traductions$onboarding$niveau$fr
 
 	// Translations
 	@override String get dit => 'Answer as accurately as you can: a teacher will check during the first session.';
-	@override String get titreMoi => 'Where are you today?';
-	@override String titre({required Object prenom}) => 'Where is ${prenom} today?';
+	@override String get titreMoi => 'What level are you at today?';
+	@override String titre({required Object prenom}) => 'What level is ${prenom} at today?';
 	@override late final _Traductions$onboarding$niveau$moi$en moi = _Traductions$onboarding$niveau$moi$en._(_root);
 	@override late final _Traductions$onboarding$niveau$il$en il = _Traductions$onboarding$niveau$il$en._(_root);
 	@override late final _Traductions$onboarding$niveau$elle$en elle = _Traductions$onboarding$niveau$elle$en._(_root);
