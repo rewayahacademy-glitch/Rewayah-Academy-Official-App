@@ -10,6 +10,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/widgets/data_collection.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
@@ -100,6 +101,26 @@ Future<void> _molette(WidgetTester tester, Offset ou, double combien) async {
   await tester.pump(const Duration(milliseconds: 400));
 }
 
+/// Le geste est-il rendu au navigateur ? Deux doigts de cote sur un pave tactile
+/// y reviennent en arriere : une page qui garde le geste retire ce retour.
+Future<bool> _renduAuNavigateur(
+  WidgetTester tester,
+  Offset ou,
+  Offset geste,
+) async {
+  bool rendu = false;
+  final TestPointer souris = TestPointer(1, PointerDeviceKind.mouse)..hover(ou);
+  await tester.sendEventToBinding(
+    souris.scroll(
+      geste,
+      onRespond: ({required bool allowPlatformDefault}) =>
+          rendu |= allowPlatformDefault,
+    ),
+  );
+  await tester.pump();
+  return rendu;
+}
+
 Future<void> _monter(
   WidgetTester tester,
   Widget page,
@@ -161,6 +182,46 @@ void main() {
           await _molette(tester, Offset(x, 500), 60);
           expect(_position(tester), avant + 60, reason: 'a $x');
         }
+      }, variant: ordinateurs);
+
+      testWidgets('1920 : un geste qui ne fait pas defiler la page reste au '
+          'navigateur', (WidgetTester tester) async {
+        await _monter(tester, cas.value, const Size(1920, 900));
+        for (final double x in <double>[20, 960, 1900]) {
+          final Offset ou = Offset(x, 500);
+          for (final Offset geste in const <Offset>[
+            Offset(60, 0),
+            Offset(-60, 0),
+            // Deja en haut.
+            Offset(0, -60),
+          ]) {
+            expect(
+              await _renduAuNavigateur(tester, ou, geste),
+              isTrue,
+              reason: '$geste a $x',
+            );
+          }
+          expect(_position(tester), 0, reason: 'a $x');
+          expect(
+            await _renduAuNavigateur(tester, ou, const Offset(0, 60)),
+            isFalse,
+            reason: 'a $x',
+          );
+          expect(_position(tester), 60, reason: 'a $x');
+          await _molette(tester, ou, -60);
+        }
+      }, variant: ordinateurs);
+
+      testWidgets('1920 : la molette avec Maj reste aux rangees', (
+        WidgetTester tester,
+      ) async {
+        await _monter(tester, cas.value, const Size(1920, 900));
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+        for (final double x in <double>[20, 960, 1900]) {
+          await _molette(tester, Offset(x, 500), 60);
+          expect(_position(tester), 0, reason: 'a $x');
+        }
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
       }, variant: ordinateurs);
 
       testWidgets('la souris au bord la montre avant tout defilement', (

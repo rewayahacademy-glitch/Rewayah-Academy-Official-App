@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show clampDouble, listEquals;
 import 'package:flutter/gestures.dart'
     show
         GestureBinding,
@@ -10,6 +10,7 @@ import 'package:flutter/gestures.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
+import 'package:flutter/services.dart' show HardwareKeyboard;
 
 import '../accessibilite/mode_accessibilite.dart' show EffetsReduits;
 import '../accessibilite/texte_sans_coupure.dart';
@@ -2244,16 +2245,32 @@ class _BarreDePageState extends State<_BarreDePage> {
     if (ancien.largeurMin != widget.largeurMin) revoir();
   }
 
-  /// La liste sous la souris s'inscrit avant la page.
+  /// La molette la ou la liste n'est pas : sous la souris, la liste s'inscrit
+  /// avant la page. Comme `Scrollable`, la page ne prend que ce qui la fait
+  /// defiler : un glissement de cote reste au navigateur (revenir en arriere),
+  /// la molette avec Maj aux rangees.
   void _defilerDepuisLaMarge(PointerSignalEvent signal) {
     final ScrollController? defileur = _defileur;
-    if (signal is! PointerScrollEvent || !(defileur?.hasClients ?? false)) {
+    if (signal is! PointerScrollEvent ||
+        !(defileur?.hasClients ?? false) ||
+        HardwareKeyboard.instance.isShiftPressed) {
+      return;
+    }
+    final ScrollPosition position = defileur!.position;
+    final double pas = signal.scrollDelta.dy;
+    final double arrivee = clampDouble(
+      position.pixels + pas,
+      position.minScrollExtent,
+      position.maxScrollExtent,
+    );
+    if (pas == 0 ||
+        arrivee == position.pixels ||
+        !position.physics.shouldAcceptUserOffset(position)) {
       return;
     }
     GestureBinding.instance.pointerSignalResolver.register(
       signal,
-      (PointerSignalEvent _) =>
-          defileur!.position.pointerScroll(signal.scrollDelta.dy),
+      (PointerSignalEvent _) => position.pointerScroll(pas),
     );
   }
 
