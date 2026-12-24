@@ -1,4 +1,4 @@
-# Tablette et ordinateur, lot 3 : Messages, sur une tablette tenue debout (24/12/2026)
+# Tablette et ordinateur, lot 3 : Messages, sur une tablette tenue debout et un petit téléphone couché (24/12/2026)
 
 Le directeur : « pour chaque appareil, les éléments doivent être dessinés pour cet appareil, pas adaptés… surtout pour les
 tablettes » (24/12/2026).
@@ -8,19 +8,20 @@ tablettes » (24/12/2026).
 - **Aujourd'hui, en ligne, une conversation est presque illisible sur une tablette tenue debout**, pour les familles, les
   enseignants et la direction. La liste des conversations prend plus de place que la conversation, qui reçoit un tiers de
   l'écran environ, moins que sur un téléphone. Sur une petite tablette, « Pièce indisponible » s'écrit une lettre par ligne,
-  les phrases qui accompagnent un document sont coupées au milieu des mots, et la case où l'on écrit paraît vide.
-- **Rien n'est prouvé en production, et personne n'a encore tenu une vraie tablette avec ce lot.** Les images viennent des
-  tests de l'application : les vraies polices, mais des personnes et des messages inventés.
+  les phrases qui accompagnent un document sont coupées au milieu des mots, et la case où l'on écrit paraît vide. Même défaut
+  sur un petit téléphone tenu couché.
+- **Rien n'est prouvé en production, et personne n'a encore tenu une vraie tablette ni un vrai téléphone avec ce lot.** Les
+  images viennent des tests de l'application : les vraies polices, mais des personnes et des messages inventés.
 - **Ce que l'on perd.** Sur une tablette de 768 points (l'iPad de 9,7 pouces), « Non lus » et « Nouveaux » passent sous
   « Plus » : un appui de plus. Sur une tablette plus large (820), seulement « Nouveaux ». En arabe, les deux, sur toutes les
   tablettes debout. Dans la liste, un nom long est coupé un peu plus tôt.
-- **Un petit téléphone tenu couché garde une conversation serrée**, comme aujourd'hui : rien ne devait changer sur un
-  téléphone, je n'y ai donc pas touché.
+- **Sur un petit téléphone tenu couché, la liste et la conversation ne se voient plus ensemble** : l'une, puis l'autre, comme
+  quand il est debout.
 
 ## Ce qui bouge par rapport à l'application actuelle
 
-Rien ne change de place : la liste reste au début de la ligne, la conversation à côté, la case où l'on écrit en bas. Aucun
-mot n'est nouveau.
+La liste reste au début de la ligne, la conversation à côté, la case où l'on écrit en bas ; seuls les n° 4 et 5 montrent
+l'une après l'autre. Aucun mot n'est nouveau.
 
 | N° | Où | Avant → après | Phrase du directeur |
 | :-- | :-- | :-- | :-- |
@@ -28,11 +29,17 @@ mot n'est nouveau.
 | 2 | Même page, les filtres de la liste | « Tous », « Non lus », « Nouveaux » côte à côte. → Ce qui ne tient plus passe sous « Plus » ; quand un filtre caché est choisi, « Plus » le compte | 24/12, même phrase : c'est la place rendue à la conversation |
 | 3 | Même page, tablettes les plus étroites (744, 768) | « Rechercher une conversation » était écrit dans la case. → Au-dessus de la case, qui dit alors « Nom, classe ou dossier » | 24/12, même phrase |
 | 4 | Même page, tablette debout, quand le texte de l'appareil est agrandi | La liste et la conversation restaient côte à côte, écrasées. → L'une, puis l'autre, comme sur un téléphone : on choisit une conversation, elle prend toute la page ; la flèche rend la liste. Un message commencé n'est pas perdu | 24/12, même phrase ; dossier maître du 14/10, « ne jamais maintenir deux colonnes écrasées » |
+| 5 | Même page, téléphone tenu couché, quand la conversation n'a pas la place d'être lue à côté de la liste (un iPhone mini par exemple, ou un téléphone plus grand au texte agrandi) | La conversation était écrasée à côté de la liste. → L'une, puis l'autre, comme téléphone debout ; la flèche rend la liste | 24/12, « pour chaque appareil, les éléments doivent être dessinés pour cet appareil » |
 
 ## Et le téléphone ?
 
-**Rien n'a bougé** : les images avant et après sont identiques, au texte normal comme au texte agrandi, téléphone debout et
-téléphone couché, pour les trois rôles. Même chose pour la tablette couchée et les ordinateurs.
+**Debout, rien n'a bougé** : les images avant et après sont identiques, au texte normal comme au texte agrandi, pour les trois
+rôles.
+
+**Couché**, un téléphone de 832 points de large ou plus (la plupart des iPhone récents) ne change pas non plus. Plus petit,
+ou avec un texte agrandi qui prend la place de la conversation, il montre la liste, puis la conversation (n° 5).
+
+La tablette couchée et les ordinateurs ne changent pas.
 
 ## À essayer, une fois le lot en ligne
 
@@ -41,13 +48,14 @@ téléphone couché, pour les trois rôles. Même chose pour la tablette couché
 2. Dans la liste, toucher « Plus » : « Nouveaux » (et « Non lus » sur une petite tablette) s'y trouvent.
 3. Agrandir le texte dans les réglages de la tablette, rouvrir « Messages » : la liste seule ; toucher une conversation, elle
    prend toute la page ; la flèche rend la liste.
-4. Un téléphone : rien n'a bougé.
+4. Un petit téléphone couché, « Messages », ouvrir une conversation : elle prend toute la page ; la flèche rend la liste.
+5. Le même téléphone debout : rien n'a bougé.
 
 ## Les images
 
 `avant/` montre l'application telle qu'elle est aujourd'hui, `apres/` montre ce lot. Le nombre du nom est la largeur : 390
-(téléphone debout), 844 (téléphone couché), 768 et 820 (tablettes debout). `famille`, `enseignant` et `direction` disent qui
-regarde.
+(téléphone debout), 740 et 844 (téléphones couchés), 768 et 820 (tablettes debout). `famille`, `enseignant` et `direction`
+disent qui regarde.
 
 | Image | Ce qu'il faut regarder | N° |
 | :-- | :-- | :-- |
@@ -55,6 +63,7 @@ regarde.
 | `liste-*-768` | la liste seule, avant d'ouvrir une conversation ; les filtres | 2, 3 |
 | `messages-*-768-ar`, `messages-*-768-sombre` | la même chose en arabe, et la nuit | 1, 2 |
 | `messages-*-768-texte-130`, `messages-famille-768-texte-200` | le texte agrandi de 30 %, puis doublé : la conversation seule | 4 |
+| `messages-*-740` | un petit téléphone couché : la conversation prend toute la page | 5 |
 | `messages-*-390`, `messages-*-844` | rien : avant et après sont identiques | |
 
 ## Pour les agents
@@ -66,8 +75,12 @@ regarde.
   texte agrandi. La Communauté des enseignants et la file de modération passent par la même règle : avec un texte agrandi,
   une publication (ou un signalement) prend la page, la flèche rend la liste. Aucune des deux n'est ouverte en production
   aujourd'hui (leur serveur n'est pas fini) : vues en démonstration seulement.
+- Un téléphone couché (paysage, moins de 512 de haut) ne resserre pas sa liste : elle garde 360 si la conversation a 320
+  points au texte de l'usager, sinon une surface à la fois. Décision du pilote, 24/12/2026 : les 228 points de 740 × 360
+  étaient un défaut.
 - Largeurs, liste puis conversation : 744, 360/232 → 272/320 ; 768, 360/256 → 288/328 ; 810, 360/298 → 307/351 ; 820,
-  360/308 → 311/357 ; 834, 360/322 → 318/364. À partir de 1024 : 360, comme aujourd'hui.
+  360/308 → 311/357 ; 834, 360/322 → 318/364. Téléphone couché : 740, 360/228 → une surface à la fois ; 844,
+  360/332, comme aujourd'hui. À partir de 1024 : 360, comme aujourd'hui.
 - Critères : `test/features/com_messages/messages_tablette_test.dart`,
   `test/core/communications/espace_travail_adaptatif_test.dart`.
 - Matrice des conversations : `docs/current/MESSAGERIE-MATRICE.md` a maintenant une colonne « 768 », et son garde

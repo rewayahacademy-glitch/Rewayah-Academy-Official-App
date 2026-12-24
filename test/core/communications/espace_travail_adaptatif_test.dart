@@ -160,15 +160,36 @@ void main() {
       });
     }
 
-    testWidgets('un telephone couche ne change pas, texte agrandi compris', (
-      WidgetTester tester,
-    ) async {
-      for (final double echelle in <double>[1, 1.3]) {
-        await monter(tester, const Size(716, 390), echelle: echelle);
-        expect(_panneaux(), 2);
-        expect(liste(tester), voulue);
-      }
-    });
+    // Un telephone couche n'a pas la hauteur de deux colonnes resserrees : 844
+    // de large (716 recus) tient la liste et le contenu, 740 (612 recus) non.
+    for (final (double largeur, double echelle, int panneaux)
+        in const <(double, double, int)>[
+          (716, 1, 2),
+          (704, 1, 2),
+          (703, 1, 1),
+          (612, 1, 1),
+          (716, 1.3, 1),
+          (804, 1.3, 2),
+        ]) {
+      testWidgets('telephone couche, $largeur recus, texte x $echelle : '
+          '$panneaux colonnes, la liste jamais resserree', (
+        WidgetTester tester,
+      ) async {
+        await monter(tester, Size(largeur, 390), echelle: echelle);
+        expect(_panneaux(), panneaux);
+        if (panneaux == 2) {
+          expect(liste(tester), voulue);
+          expect(
+            contenu(tester),
+            greaterThanOrEqualTo(
+              EspaceTravailAdaptatif.largeurContenuMin * echelle,
+            ),
+          );
+        } else {
+          expect(contenu(tester), largeur);
+        }
+      });
+    }
 
     testWidgets('le texte s agrandit : une surface, et le brouillon reste', (
       WidgetTester tester,

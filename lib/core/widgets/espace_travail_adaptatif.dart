@@ -20,7 +20,8 @@
 //
 // - Une colonne : une surface a la fois (liste OU contenu) ; le contexte
 // s'ouvre en feuille temporaire (`AppBottomSheet`). C'est aussi une tablette
-// debout quand le texte est agrandi : deux colonnes y seraient ecrasees.
+// debout au texte agrandi, et un petit telephone couche : deux colonnes y
+// seraient ecrasees.
 // - Deux colonnes : liste et contenu (maitre-detail) ; sans liste, contenu et
 // contexte ; le contexte qui n'a pas de place s'ouvre en feuille.
 // - Trois colonnes : liste, contenu, contexte.
@@ -176,13 +177,28 @@ class EspaceTravailAdaptatif extends StatefulWidget {
       (largeur * partListe).clamp(largeurListe, largeurListeLarge);
 
   /// Le nombre de colonnes de l'ecran de [context] quand l'espace recoit
-  /// [largeur], au texte de l'usager. Un telephone couche ne change pas.
-  static int colonnesDe(BuildContext context, double largeur) => colonnesPour(
-    largeur,
-    PageImmersive.telephonePaysage(context)
-        ? 1
-        : MediaQuery.textScalerOf(context).scale(16) / 16,
-  );
+  /// [largeur], au texte de l'usager.
+  ///
+  /// Un telephone couche n'a pas la hauteur de deux colonnes resserrees : sa
+  /// liste garde la largeur voulue ([listeVoulue]) si le contenu a sa place a
+  /// cote ; sinon une surface a la fois, comme debout.
+  static int colonnesDe(
+    BuildContext context,
+    double largeur, {
+    double? listeVoulue,
+  }) {
+    final double echelle = math.max(
+      1,
+      MediaQuery.textScalerOf(context).scale(16) / 16,
+    );
+    final int colonnes = colonnesPour(largeur, echelle);
+    final bool tropEtroit =
+        colonnes == 2 &&
+        listeVoulue != null &&
+        PageImmersive.telephonePaysage(context) &&
+        largeur - ecartColonnes - listeVoulue < largeurContenuMin * echelle;
+    return tropEtroit ? 1 : colonnes;
+  }
 
   /// La largeur de la colonne de contexte (256).
   static const double largeurContexte = AppGabarit.largeurBarreLaterale;
@@ -271,7 +287,11 @@ class _EspaceTravailAdaptatifState extends State<EspaceTravailAdaptatif> {
       final double largeur = contraintes.maxWidth;
       return _disposer(
         context,
-        EspaceTravailAdaptatif.colonnesDe(context, largeur),
+        EspaceTravailAdaptatif.colonnesDe(
+          context,
+          largeur,
+          listeVoulue: widget.largeurListeVoulue,
+        ),
         largeur,
       );
     },
@@ -280,7 +300,7 @@ class _EspaceTravailAdaptatifState extends State<EspaceTravailAdaptatif> {
   double _largeurListe(BuildContext context, double largeur) {
     final double? voulue = widget.largeurListeVoulue;
     if (voulue == null) return EspaceTravailAdaptatif.largeurListePour(largeur);
-    // Un telephone couche garde la sienne.
+    // Un telephone couche ne la resserre pas (`colonnesDe`).
     if (PageImmersive.telephonePaysage(context)) return voulue;
     final double auPlus = math.min(
       largeur * EspaceTravailAdaptatif.partListeMax,

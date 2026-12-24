@@ -4,7 +4,8 @@
 //
 // Sur une tablette debout de 768, la liste prenait 360 points et n'en laissait
 // que 256 a la conversation : le nom sur quatre lignes, l'etat d'un document
-// absent une lettre par ligne, « Ecrire un message » sans son texte.
+// absent une lettre par ligne, « Ecrire un message » sans son texte. Un petit
+// telephone couche avait le meme defaut (228 points a 740).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,43 +76,49 @@ void main() {
         }
       }
 
-      for (final Size taille in const <Size>[tabletteDebout, Size(820, 1180)]) {
-        for (final double echelle in <double>[1.3, 2]) {
-          testWidgets('${taille.width.toInt()} debout, texte x $echelle : une '
-              'surface a la fois, et la fleche rend la liste', (
-            WidgetTester tester,
-          ) async {
-            await monterMessagesPour(
-              tester,
-              role,
-              taille: taille,
-              echelle: echelle,
-            );
-            expect(_liste, findsNothing);
-            verifierAucunMotCoupe(tester, _conversation);
-            expect(
-              find.text(t.com.socle.composants.composer.aide),
-              findsOneWidget,
-            );
+      // Le texte agrandi sur une tablette debout, et un telephone couche ou la
+      // liste ne laisse pas sa place a la conversation (pilote, 24/12/2026).
+      for (final (String cas, Size taille, double echelle)
+          in const <(String, Size, double)>[
+            ('768 debout', tabletteDebout, 1.3),
+            ('768 debout', tabletteDebout, 2),
+            ('820 debout', Size(820, 1180), 1.3),
+            ('820 debout', Size(820, 1180), 2),
+            ('740 couche', Size(740, 360), 1),
+            ('740 couche', Size(740, 360), 1.3),
+            ('812 couche', Size(812, 375), 1),
+            ('844 couche', telephoneCouche, 1.3),
+          ]) {
+        testWidgets('$cas, texte x $echelle : une surface a la fois, et la '
+            'fleche rend la liste', (WidgetTester tester) async {
+          await monterMessagesPour(
+            tester,
+            role,
+            taille: taille,
+            echelle: echelle,
+          );
+          expect(_liste, findsNothing);
+          verifierAucunMotCoupe(tester, _conversation);
+          expect(
+            find.text(t.com.socle.composants.composer.aide),
+            findsOneWidget,
+          );
 
-            await tester.tap(find.byType(DisqueRetour));
-            await stabiliser(tester);
-            expect(_liste, findsOneWidget);
-            expect(_conversation, findsNothing);
+          await tester.tap(find.byType(DisqueRetour));
+          await stabiliser(tester);
+          expect(_liste, findsOneWidget);
+          expect(_conversation, findsNothing);
 
-            await tester.tap(
-              find.byKey(ListeFils.cleLigne(filMessagesParRole)),
-            );
-            await stabiliser(tester);
-            expect(_liste, findsNothing);
-            expect(_conversation, findsOneWidget);
-            expect(tester.takeException(), isNull);
-          });
-        }
+          await tester.tap(find.byKey(ListeFils.cleLigne(filMessagesParRole)));
+          await stabiliser(tester);
+          expect(_liste, findsNothing);
+          expect(_conversation, findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
       }
 
-      // Rien ne bouge ailleurs : le telephone, debout et couche, la tablette
-      // couchee et l'ordinateur.
+      // Rien ne bouge ailleurs : le telephone debout, un telephone couche ou les
+      // deux tiennent, la tablette couchee et l'ordinateur.
       testWidgets('telephone debout : la conversation seule', (
         WidgetTester tester,
       ) async {
@@ -121,7 +128,6 @@ void main() {
       });
 
       for (final Size taille in const <Size>[
-        Size(740, 360),
         telephoneCouche,
         tabletteCouchee,
         ordinateur,

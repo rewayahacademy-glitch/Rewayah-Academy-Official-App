@@ -795,6 +795,7 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
                   EspaceTravailAdaptatif.colonnesDe(
                     context,
                     contraintes.maxWidth,
+                    listeVoulue: largeurListeConversations,
                   ),
                   horsLigne,
                   recherche,
