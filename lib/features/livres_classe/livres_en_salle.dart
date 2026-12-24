@@ -214,9 +214,10 @@ List<GesteDocument> gestesDuLivre(
 ];
 
 /// Les livres que le serveur ouvre a la personne connectee, dans l'ordre. Sans
-/// reponse du serveur, ceux qu'il lui avait deja ouverts sur cet appareil.
+/// reponse du serveur, ceux qu'il lui avait deja ouverts sur cet appareil. Un
+/// autre compte, ou une autre salle, les redemande.
 final FutureProvider<List<LivreClasse>> livresOuvertsProvider =
-    FutureProvider<List<LivreClasse>>((Ref ref) async {
+    FutureProvider.autoDispose<List<LivreClasse>>((Ref ref) async {
       final MemoireLivresClasse memoire = ref.watch(
         memoireLivresClasseProvider,
       );

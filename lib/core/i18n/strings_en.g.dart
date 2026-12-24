@@ -3622,9 +3622,12 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get ouvertAuxInscritsDetail => 'When closed, only the administration sees it.';
 	@override String get ouvertFait => 'The book is open to students and teachers.';
 	@override String get fermeFait => 'The book is closed. Only the administration sees it.';
+	@override String get ouvertAuxClasses => 'Open only to the classes it is assigned to.';
+	@override String get ouvrirATous => 'Open it to everyone';
+	@override String get ouvertAuxClassesFait => 'The book is open to the classes it is assigned to.';
 	@override String get aDire => 'What to say';
 	@override String get aDireTitre => 'For the teacher to say';
-	@override String get aDireStatut => 'For you only: the class does not see this sheet. A teacher has not reviewed it yet.';
+	@override String get aDireStatut => 'The class does not see this sheet on screen. A teacher still has to review it.';
 	@override String get aDireRien => 'Nothing in particular to say on this page.';
 	@override String get aDireTout => 'See the whole sheet';
 	@override String get aDireEchec => 'The sheet did not load.';

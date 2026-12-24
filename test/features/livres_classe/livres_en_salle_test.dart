@@ -537,6 +537,15 @@ void main() {
       // Ni « A dire », ni « Taille des mots » chez l'eleve.
       expect(find.byKey(cleADireLivre), findsNothing);
       expect(find.byKey(cleTailleLivre), findsNothing);
+      // La video de l'enseignant se pose dans la place vide au-dessus de la
+      // page : elle ne couvre aucune ligne.
+      expect(find.byKey(VignetteAimantee.cle).hitTestable(), findsOneWidget);
+      expect(
+        tester
+            .getRect(find.byKey(VignetteAimantee.cle))
+            .overlaps(tester.getRect(find.byKey(PageLivreClasse.contenuKey))),
+        isFalse,
+      );
       await capturerLivre(tester, 'salle_390_eleve_livre_light');
       expect(tester.takeException(), isNull);
     });
@@ -666,6 +675,16 @@ void main() {
         LivreClasse.priere.ressourceId,
       );
       await capturerLivre(tester, 'salle_390_enseignant_priere_light');
+      // La capsule passe par-dessus la page : un toucher sur la page la range,
+      // avec toute la barre, et la page ne bouge pas.
+      final Finder capsule = find.byKey(CapsuleVideoTelephone.cle);
+      final Rect page = tester.getRect(find.byKey(PageLivreClasse.contenuKey));
+      expect(capsule.hitTestable(), findsOneWidget);
+      await tester.tapAt(page.center);
+      await tester.pumpAndSettle();
+      expect(capsule.hitTestable(), findsNothing);
+      expect(tester.getRect(find.byKey(PageLivreClasse.contenuKey)), page);
+      await capturerLivre(tester, 'salle_390_enseignant_priere_seule_light');
       await tiroir();
       await _toucher(tester, find.byKey(cleTailleLivre));
       expect(find.byType(FeuilleReglagesLivre), findsOneWidget);

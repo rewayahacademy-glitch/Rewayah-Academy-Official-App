@@ -6972,14 +6972,23 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Le livre est fermé. La direction seule le voit.'
 	String get fermeFait => 'Le livre est fermé. La direction seule le voit.';
 
+	/// fr: 'Ouvert seulement aux classes à qui il est attribué.'
+	String get ouvertAuxClasses => 'Ouvert seulement aux classes à qui il est attribué.';
+
+	/// fr: 'L'ouvrir à tous'
+	String get ouvrirATous => 'L\'ouvrir à tous';
+
+	/// fr: 'Le livre est ouvert aux classes à qui il est attribué.'
+	String get ouvertAuxClassesFait => 'Le livre est ouvert aux classes à qui il est attribué.';
+
 	/// fr: 'À dire'
 	String get aDire => 'À dire';
 
 	/// fr: 'À dire par l'enseignant'
 	String get aDireTitre => 'À dire par l\'enseignant';
 
-	/// fr: 'Pour vous seul : la classe ne voit pas cette feuille. Elle attend encore la relecture d'un enseignant.'
-	String get aDireStatut => 'Pour vous seul : la classe ne voit pas cette feuille. Elle attend encore la relecture d\'un enseignant.';
+	/// fr: 'La classe ne voit pas cette feuille à l'écran. Un enseignant doit encore la relire.'
+	String get aDireStatut => 'La classe ne voit pas cette feuille à l\'écran. Un enseignant doit encore la relire.';
 
 	/// fr: 'Rien de particulier à dire sur cette page.'
 	String get aDireRien => 'Rien de particulier à dire sur cette page.';

@@ -14,8 +14,9 @@ personnes inventées. Rien n'est prouvé en production. Ce qui change, et ce qui
 | 11 | Un livre que la direction retient : il ne s'ouvre pas, même par son adresse |
 | 12 | L'application en arabe, en sombre |
 | 13 à 18 | La salle de l'enseignant, ordinateur : l'étagère, un livre partagé, une classe d'adultes, les ablutions dans une classe de femmes, « Aller à », « À dire » |
-| 19, 20 | La salle de l'enseignant, téléphone |
-| 21 | Ce que voit l'élève pendant le cours |
+| 19, 20 | La salle de l'enseignant, téléphone : la capsule vidéo et la barre passent sur le haut de la page quelques secondes |
+| 23 | La même page après un toucher (ou après quelques secondes) : la capsule et la barre se rangent, la page ne bouge pas, rien ne la couvre |
+| 21 | Ce que voit l'élève pendant le cours : la vidéo de l'enseignant se pose au-dessus de la page, jamais sur une ligne |
 | 22 | La fiche d'un livre, côté direction : « Ouvrir le livre », et l'interrupteur |
 
 Refaire ces images : `CAPTURE_DIR=<dossier> flutter test test/features/livres_classe`.

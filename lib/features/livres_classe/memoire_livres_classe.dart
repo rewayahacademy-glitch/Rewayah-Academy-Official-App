@@ -6,6 +6,8 @@ import '../../core/livres_classe/livre_lu.dart';
 import '../../core/preferences/preferences_locales.dart'
     show StockagePreferences;
 import '../../core/session/session_controleur.dart';
+import '../../core/session/session_state.dart';
+import '../../core/tc_bibliotheque/library_resource.dart' show PolitiqueAcces;
 import '../tc_mushaf/preferences_mushaf.dart' show stockageMushafProvider;
 
 /// L'endroit ou la personne s'est arretee dans un livre : la page, pour la
@@ -126,16 +128,39 @@ class MemoireLivresClasse {
   /// Retient la derniere reponse du serveur pour [livre].
   Future<void> garderOuvert(LivreClasse livre, {required bool ouvert}) =>
       _ecrire(_cleOuvert(livre), ouvert ? '1' : '0');
+
+  /// Qui voyait [livre] avant que la direction le ferme, sur cet appareil ;
+  /// `null` s'il n'y a rien de retenu. C'est l'etat du livre, pas celui d'une
+  /// personne : il vaut pour tout compte de la direction.
+  Future<PolitiqueAcces?> accesAvantFermeture(LivreClasse livre) async =>
+      PolitiqueAcces.depuisSql(await _lire(_cleAvant(livre)));
+
+  /// Retient qui voit [livre], juste avant de le fermer.
+  Future<void> garderAccesAvantFermeture(
+    LivreClasse livre,
+    PolitiqueAcces acces,
+  ) => _ecrire(_cleAvant(livre), acces.valeurSql);
+
+  String _cleAvant(LivreClasse l) => 'livresClasse.avant.${l.name}';
 }
+
+/// Le compte connecte ; `null` sans session. Tout ce que l'application retient
+/// d'un livre lui appartient : un autre compte sur le meme appareil repart de
+/// zero.
+final Provider<String?> profilDesLivresProvider = Provider<String?>((Ref ref) {
+  try {
+    return ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+  } on Object {
+    // Aucune session lisible (harnais, demarrage).
+    return null;
+  }
+});
 
 /// La memoire des livres de classe de la personne connectee.
 final Provider<MemoireLivresClasse> memoireLivresClasseProvider =
-    Provider<MemoireLivresClasse>((Ref ref) {
-      String profil = 'anonyme';
-      try {
-        profil = ref.watch(sessionProvider).profileId ?? profil;
-      } on Object {
-        // Aucune session lisible (harnais, demarrage).
-      }
-      return MemoireLivresClasse(ref.watch(stockageMushafProvider), profil);
-    });
+    Provider<MemoireLivresClasse>(
+      (Ref ref) => MemoireLivresClasse(
+        ref.watch(stockageMushafProvider),
+        ref.watch(profilDesLivresProvider) ?? 'anonyme',
+      ),
+    );

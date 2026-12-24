@@ -16,6 +16,8 @@ import 'package:rewayah_academy/core/admin/port_bibliotheque_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
+import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
+    show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/reseau/service_reseau.dart'
     show horsLigneProvider;
 import 'package:rewayah_academy/core/router/redirection.dart';
@@ -28,6 +30,7 @@ import 'package:rewayah_academy/core/tc_bibliotheque/ouvreur_onglet.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
 import 'package:rewayah_academy/core/widgets/image_livre.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
+import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import 'package:rewayah_academy/features/tc_catalogue/detail_ressource_page.dart';
 
@@ -111,7 +114,12 @@ String _chemin(GoRouter r) => r.routerDelegate.currentConfiguration.uri.path;
 /// La bibliotheque de la direction, avec un livre de classe que l'on ouvre et
 /// que l'on ferme.
 class _Direction extends BibliothequeAdminDemo {
-  PolitiqueAcces visibilite = PolitiqueAcces.admin;
+  _Direction({this.visibilite = PolitiqueAcces.admin, this.attribue = 0});
+
+  PolitiqueAcces visibilite;
+
+  /// Le nombre de classes a qui le livre est attribue.
+  final int attribue;
   int _revision = 1;
 
   @override
@@ -138,6 +146,7 @@ class _Direction extends BibliothequeAdminDemo {
       droits: f.droits,
       historique: f.historique,
       capacites: f.capacites,
+      classesServies: attribue,
     );
   }
 
@@ -354,6 +363,48 @@ void main() {
       expect(find.text(t.livresClasse.fermeFait), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'un livre reserve a des classes : ferme puis rouvert, il revient '
+      'a elles seules ; « L ouvrir a tous » est un geste a part',
+      (WidgetTester tester) async {
+        final _Direction port = _Direction(
+          visibilite: PolitiqueAcces.groupeAssigne,
+          attribue: 2,
+        );
+        final StockagePreferencesMemoire appareil =
+            StockagePreferencesMemoire();
+        final List<Override> memoire = <Override>[
+          memoireLivresClasseProvider.overrideWithValue(
+            MemoireLivresClasse(appareil, 'direction'),
+          ),
+        ];
+        await monter(tester, port, plus: memoire);
+        expect(interrupteur(tester).value, isTrue);
+        expect(find.text(t.livresClasse.ouvertAuxClasses), findsOneWidget);
+        expect(find.text(t.livresClasse.ouvertAuxInscritsDetail), findsNothing);
+
+        await toucher(tester, 'fiche-livre-ouvert');
+        expect(port.visibilite, PolitiqueAcces.admin);
+        expect(find.text(t.livresClasse.fermeFait), findsOneWidget);
+        expect(_cle('fiche-livre-a-tous'), findsNothing);
+
+        await toucher(tester, 'fiche-livre-ouvert');
+        expect(port.visibilite, PolitiqueAcces.groupeAssigne);
+        expect(find.text(t.livresClasse.ouvertAuxClassesFait), findsOneWidget);
+
+        await toucher(tester, 'fiche-livre-a-tous');
+        expect(port.visibilite, PolitiqueAcces.inscrits);
+        expect(find.text(t.livresClasse.ouvertFait), findsOneWidget);
+        expect(_cle('fiche-livre-a-tous'), findsNothing);
+
+        // Ouvert a tous, ferme, rouvert : a tous, meme s'il a des classes.
+        await toucher(tester, 'fiche-livre-ouvert');
+        await toucher(tester, 'fiche-livre-ouvert');
+        expect(port.visibilite, PolitiqueAcces.inscrits);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('sans reponse du serveur, l interrupteur ne ment pas', (
       WidgetTester tester,

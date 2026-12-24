@@ -3725,9 +3725,12 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get ouvertAuxInscritsDetail => 'عند إغلاقه لا يراه إلا الإدارة.';
 	@override String get ouvertFait => 'الكتاب مفتوح للطلاب والمعلمين.';
 	@override String get fermeFait => 'الكتاب مغلق. لا يراه إلا الإدارة.';
+	@override String get ouvertAuxClasses => 'مفتوح فقط للفصول المخصّص لها.';
+	@override String get ouvrirATous => 'افتحه للجميع';
+	@override String get ouvertAuxClassesFait => 'الكتاب مفتوح للفصول المخصّص لها.';
 	@override String get aDire => 'ما يُقال';
 	@override String get aDireTitre => 'ما يقوله المعلم';
-	@override String get aDireStatut => 'لك وحدك: لا يرى الصف هذه الورقة. وهي لم يراجعها معلم بعد.';
+	@override String get aDireStatut => 'لا يرى الصف هذه الورقة على الشاشة. وما زال على معلم أن يراجعها.';
 	@override String get aDireRien => 'لا شيء خاص يقال في هذه الصفحة.';
 	@override String get aDireTout => 'عرض الورقة كاملة';
 	@override String get aDireEchec => 'لم تصل الورقة.';
