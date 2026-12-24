@@ -68,19 +68,9 @@ class PlaceLivre {
 
   /// Vrai quand le numero de la page vaut encore dans [volet]. Une place gardee
   /// avant que l'empreinte soit retenue n'est sure que pour un livre dessine :
-  /// aucun geste n'y a change de page depuis.
+  /// aucun n'a change de pages depuis.
   bool memesPages(LivreClasse livre, VoletLivre volet) =>
-      pages == pagesDe(livre, volet) ||
-      (livre.dessine && (!pages.contains('@') || _memesGestes.contains(pages)));
-
-  /// Les livres dessines ont ete refaits le 24/12/2026, pour que chaque age ait
-  /// ses propres pages : chaque geste est reste a la sienne. Une place gardee
-  /// sur les pages d'avant vaut donc encore.
-  static const Set<String> _memesGestes = <String>{
-    'ablutions-enfants-h@e358d53f',
-    'priere-enfants-h@a589b5a6',
-    'invocations-enfants-h@5a841b1a',
-  };
+      pages == pagesDe(livre, volet) || (livre.dessine && !pages.contains('@'));
 
   /// La partie du livre.
   final PartieLivre partie;

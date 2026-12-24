@@ -314,27 +314,6 @@ void main() {
     },
   );
 
-  testWidgets(
-    'une place gardee avant les nouvelles pages ouvre le meme geste',
-    (WidgetTester tester) async {
-      await _memoire.garderReglage(const ReglageLivre(age: AgeLivre.adultes));
-      for (final (LivreClasse livre, String garde, int page)
-          in <(LivreClasse, String, int)>[
-            (LivreClasse.ablutions, 'ablutions-enfants-h@e358d53f', 6),
-            (LivreClasse.priere, 'priere-enfants-h@a589b5a6', 9),
-            (LivreClasse.invocations, 'invocations-enfants-h@5a841b1a', 14),
-            (LivreClasse.priere, 'priere-adultes-f', 11),
-          ]) {
-        await _appareil.ecrire(
-          'livresClasse.place.${livre.name}.moi',
-          '${livre.name}|$garde|$page|1|0|0',
-        );
-        await _ouvrir(tester, livre);
-        expect(_page(tester).numero, page, reason: garde);
-      }
-    },
-  );
-
   testWidgets('le lecteur d ecran dit le mode, et si le choix est ouvert', (
     WidgetTester tester,
   ) async {
