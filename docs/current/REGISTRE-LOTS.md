@@ -79,6 +79,13 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   installée : `claude/application-installee-liens`, à réessayer. Rien envoyé à un magasin.
   Reste : signaler et bloquer (Google le demande aussi), supprimer un compte en attente, notifications du téléphone, iPhone.
   Voir `MAGASINS/00-LIRE-D-ABORD.md`.
+- **SITE PUBLIC** (directeur, 23/12/2026 : « Il doit regarder tous les domaines du site : SEO, performance, backlinks, rapidité,
+  conformité avec l'application, tout ») : **LIVRÉ** : « en classe » et le cours individuel (#1088, 23/12) ; Contact, « Autres
+  chemins », le titre lu par Google et les cinq livres de classe (#1092, 24/12). **À LIVRER, sur l'ordre du pilote seulement**,
+  cinq lots écrits et empilés, dans cet ordre : #1062 `claude/site-lecture`, #1069 `claude/site-images` (attend l'accord du
+  directeur sur les images), #1073 `claude/site-textes`, #1077 `claude/site-dans-sa-langue`, #1081 `claude/site-trouver`. Tous
+  en conflit avec `main` depuis #1088. **Ne pas fusionner** : #1078 `claude/site-juridique`, un simple relevé de défauts.
+  Détail, questions ouvertes et restes : `docs/current/SITE-AMELIORATION-2026-12-23/SUIVI.md`.
 - **LIVRAISONS 4, 5 ET 6 DU 22/12/2026 : LIVRÉ** (#1051, #1052, #1053), dix-huit migrations installées, empreintes identiques aux
   fichiers. Non prouvé : première signature d'un contrat, première mission du Studio, premier paiement abouti.
 - **SENTRY-1222** (directeur, 22/12/2026, deux alertes reçues ; livraison 6) : `Pressable` retiré sous le doigt
