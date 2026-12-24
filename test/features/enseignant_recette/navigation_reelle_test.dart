@@ -44,6 +44,7 @@ import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
 import 'package:rewayah_academy/features/profil_enseignant/photo_publique.dart';
 import 'package:rewayah_academy/features/profil_enseignant/profil_enseignant_page.dart';
+import 'package:rewayah_academy/features/revue_groupe/anomalies_revue.dart';
 import 'package:rewayah_academy/features/revue_groupe/revue_groupe_page.dart';
 
 import '../../support/demo/enseignant_demo.dart';
@@ -115,11 +116,15 @@ void main() {
   /// Monte l'application sur son **vrai** routeur, a l'adresse demandee --
   /// identique a `parcours_enseignant_test.dart` (meme lecon : brancher
   /// l'entree, pas seulement la route).
-  Future<GoRouter> monter(WidgetTester tester, String depart) async {
+  Future<GoRouter> monter(
+    WidgetTester tester,
+    String depart, {
+    List<Override> plus = const <Override>[],
+  }) async {
     late GoRouter routeur;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: surcharges(),
+        overrides: <Override>[...surcharges(), ...plus],
         child: TranslationProvider(
           child: Consumer(
             builder: (BuildContext _, WidgetRef ref, Widget? _) {
@@ -168,6 +173,17 @@ void main() {
       final GoRouter routeur = await monter(
         tester,
         Routes.groupePour(_groupeId),
+        plus: <Override>[
+          anomaliesGroupeProvider.overrideWith(
+            (Ref _, String _) async => const <AnomalieRevue>[
+              AnomalieRevue(
+                type: TypeAnomalieRevue.gateAVenir,
+                studentId: 'demo-eleve-yusuf',
+                eleve: 'Khadija',
+              ),
+            ],
+          ),
+        ],
       );
       final Finder revue = find.text(t.enseignant.ficheGroupe.revue);
       await tester.ensureVisible(revue);
