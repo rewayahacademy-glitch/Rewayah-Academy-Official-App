@@ -157,6 +157,13 @@ class ConstructionTest(unittest.TestCase):
             page = (self.sortie / langue / "verifier.html").read_text(encoding="utf-8")
             self.assertEqual(_reglages(page)["url"], "https://base-de-test.supabase.co/rest/v1/rpc/verifier_document")
 
+    def test_l_exemple_de_code_ne_se_coupe_jamais_en_fin_de_ligne(self):
+        for langue in ("fr", "ar", "en", "es", "pt"):
+            page = (self.sortie / langue / "verifier.html").read_text(encoding="utf-8")
+            aide = re.search(r'<p class="aide" id="aide">(.*?)</p>', page, re.S).group(1)
+            self.assertIn(f"<span>{verifier.EXEMPLE}</span>", aide, langue)
+            self.assertIn(".aide span{white-space:nowrap}", page, langue)
+
     def test_le_lien_se_voit_dans_le_menu_le_pied_de_page_et_la_page_contact(self):
         for langue, mot in (("fr", "Vérifier un document"), ("en", "Verify a document"), ("ar", "التحقق من وثيقة"),
                             ("es", "Verificar un documento"), ("pt", "Verificar um documento")):

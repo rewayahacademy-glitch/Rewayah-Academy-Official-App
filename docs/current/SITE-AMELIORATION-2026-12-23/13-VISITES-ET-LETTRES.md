@@ -105,6 +105,7 @@ vise mon robot, pas les visiteurs. Ce n'est pas prouvé sur un vrai téléphone.
 | Accueil et Cours, cinq langues | Le trait gris de l'ordinateur disparaît | Un défaut |
 | Vingt-trois pages en anglais, en espagnol et en portugais | Des phrases, jamais leur place | Elles suivaient l'ordre du français |
 | Vérifier un document, en français, en espagnol et en portugais | « Code carré » devient « QR code » (« código QR ») | Le mot de l'application, et le seul que l'on emploie |
+| Vérifier un document, cinq langues | L'exemple de code ne se coupe plus en fin de ligne sur un téléphone | Un code se recopie d'un bloc |
 | Mentions légales, cinq langues | Une phrase et la date de version | Elle était devenue fausse |
 | Annulation et remboursement, en français | « Une place manquée » devient « une séance manquée » | On manque une séance ; les autres langues le disaient |
 | Tout le reste, dont le français et l'arabe | Rien | |

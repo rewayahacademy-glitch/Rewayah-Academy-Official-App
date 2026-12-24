@@ -495,7 +495,7 @@ h2{font-size:24px;line-height:1.25}
 p{margin:12px 0 0}
 form{margin-top:24px}
 label{display:block;font-weight:600}
-.aide{margin:4px 0 0;color:var(--douce);font-size:14px}
+.aide{margin:4px 0 0;color:var(--douce);font-size:14px}.aide span{white-space:nowrap}
 .saisie{display:flex;gap:12px;margin-top:12px}
 input{flex:1;min-width:0;height:56px;padding:0 16px;border:1px solid var(--bord);border-radius:12px;background:var(--carte);color:var(--encre);
 font:600 20px/1 var(--corps);font-variant-numeric:tabular-nums;text-transform:uppercase}
@@ -652,6 +652,9 @@ if(q){I.value=grouper(lire(q).slice(0,12));
 """
 
 
+EXEMPLE = "7K2M-9QXR-4TBD"   # le code montre sous le champ, dans les cinq langues
+
+
 def source_verification(source_avis: dict | None) -> dict | None:
     """La meme base et la meme cle publique que les avis lus par la page Avis, a la porte de la verification."""
     if not source_avis:
@@ -667,6 +670,7 @@ def page(langue: str, disponibles: list[str], source: dict | None, assets: str) 
     """La page dans une langue. Sans [source] (construction locale), elle s'ouvre et dit qu'elle n'a pas pu verifier."""
     t = TEXTES[langue]
     e = lambda s: html.escape(s, quote=True)  # noqa: E731
+    aide = e(t["aide"]).replace(EXEMPLE, f"<span>{EXEMPLE}</span>")   # un code se lit d'un bloc : jamais coupe en fin de ligne
     sens = DIRECTION.get(langue, "ltr")
     # Sans source publiable, la page ne nomme ni adresse, ni cle, ni en-tete : elle dit que la verification n'a pas abouti.
     entetes = {"apikey": source["cle"], "Content-Type": "application/json", "Accept": "application/json"} if source else {}
@@ -692,7 +696,7 @@ def page(langue: str, disponibles: list[str], source: dict | None, assets: str) 
         f'<header><a href="/{langue}/" aria-label="{e(t["accueil"])}"><img src="{assets}/{logo}" width="1027" height="287" alt=""></a></header>'
         f'<main id="contenu"><h1>{e(t["titre"])}</h1><p>{e(t["intro"])}</p>'
         f'<noscript><p><strong>{e(t["sans_js"])}</strong> <a href="/{langue}/contact">{e(t["contact"])}</a></p></noscript>'
-        f'<form hidden novalidate><label for="code">{e(t["champ"])}</label><p class="aide" id="aide">{e(t["aide"])}</p>'
+        f'<form hidden novalidate><label for="code">{e(t["champ"])}</label><p class="aide" id="aide">{aide}</p>'
         '<div class="saisie"><input id="code" name="c" dir="ltr" maxlength="24" autocomplete="off" autocapitalize="characters" '
         'autocorrect="off" spellcheck="false" aria-describedby="aide manque" required>'
         f'<button type="submit">{e(t["bouton"])}</button></div>'
