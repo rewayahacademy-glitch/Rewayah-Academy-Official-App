@@ -399,12 +399,17 @@ class _Corps extends ConsumerWidget {
       carteSeanceEnseignantProvider(maintenant),
     );
     // La grande carte dit deja, eleve par eleve, qui n'est pas arrive : l'alerte
-    // ne le repete pas. Un eleve que la carte ne nomme pas garde son alerte.
+    // ne le repete pas. Un eleve que la carte ne nomme pas, ou dont elle ne dit
+    // pas la presence, garde son alerte.
     final Set<String> surLaCarte = <String>{
       if (enDirect && carte != null && carte.seance.id == dominant.id)
         for (final EleveASavoir e
             in elevesDeLaCarte(ref, carte.seance) ?? const <EleveASavoir>[])
-          e.id,
+          if (presence.any(
+            (PresenceParticipant p) =>
+                p.profilId == e.id && estEnSalle(p) != null,
+          ))
+            e.id,
     };
     final List<String> alertes = <String>[
       ...alertesPasEntres(pasEntres, presence, sauf: surLaCarte),

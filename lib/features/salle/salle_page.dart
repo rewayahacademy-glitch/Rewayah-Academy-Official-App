@@ -2491,7 +2491,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     final bool seul = !liste.any((ParticipantSalle p) => !p.estLocal);
     final AnnonceGeste? annonce = _veille.observer(
       enseignantPresent: present,
-      // Seul dans la salle, la scene d'attente dit deja « Votre professeur
+      // Seul dans la salle, la scene d'attente dit deja « Votre enseignant
       // n'est pas encore arrive » : l'annonce de tete ne le redit pas.
       seul: seul,
       absenceConfirmee: absenceConfirmee,

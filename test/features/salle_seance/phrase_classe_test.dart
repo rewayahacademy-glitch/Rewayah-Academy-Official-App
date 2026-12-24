@@ -17,7 +17,7 @@ class _Port implements PortPhraseClasse {
 
   PhraseClasse? phrase;
   final bool peutEcrire;
-  Error? echec;
+  Object? echec;
   final List<({String texte, String cle})> envois =
       <({String texte, String cle})>[];
   int lectures = 0;
@@ -44,14 +44,20 @@ class _Port implements PortPhraseClasse {
     required String cle,
   }) async {
     envois.add((texte: texte, cle: cle));
-    if (echec case final Error e) throw e;
+    if (echec case final Object e) {
+      // ignore: only_throw_errors, l'essai choisit l'echec.
+      throw e;
+    }
     poser(texte);
     return _etat;
   }
 
   @override
   Future<EtatPhraseClasse> retirer(String seanceId, String phraseId) async {
-    if (echec case final Error e) throw e;
+    if (echec case final Object e) {
+      // ignore: only_throw_errors, l'essai choisit l'echec.
+      throw e;
+    }
     if (phrase?.id == phraseId) phrase = null;
     return _etat;
   }
@@ -144,6 +150,43 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
+
+  testWidgets('la seance finit, feuille ouverte : on le dit, on ne propose pas '
+      'de reessayer', (WidgetTester tester) async {
+    final _Port port = _Port(peutEcrire: true)..echec = const SeanceFermee();
+    await _salle(tester, port);
+    await _ouvrirFeuille(tester);
+    await tester.enterText(
+      find.byKey(FeuilleEcrireALaClasse.cleChamp),
+      'Bonjour à tous',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(FeuilleEcrireALaClasse.cleEnvoyer));
+    await tester.pumpAndSettle();
+    expect(find.text(t.salle.phraseClasse.seanceFinie), findsOneWidget);
+    expect(find.text(t.salle.phraseClasse.echec), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('arabe vocalise : la longueur est celle du serveur', (
+    WidgetTester tester,
+  ) async {
+    // 121 lettres portant chacune sa voyelle : 242 caracteres pour le serveur.
+    final String vocalise = 'بَ' * 121;
+    expect(vocalise.characters.length, 121);
+    expect(longueurServeur(vocalise), 242);
+    final _Port port = _Port(peutEcrire: true);
+    await _salle(tester, port);
+    await _ouvrirFeuille(tester);
+    await tester.enterText(
+      find.byKey(FeuilleEcrireALaClasse.cleChamp),
+      vocalise,
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(FeuilleEcrireALaClasse.cleEnvoyer));
+    await tester.pump();
+    expect(port.envois, isEmpty);
+    expect(find.text(t.salle.phraseClasse.tropLongue(max: 200)), findsWidgets);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('trop longue ou vide : rien ne part', (
     WidgetTester tester,

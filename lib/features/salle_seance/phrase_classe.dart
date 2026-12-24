@@ -26,6 +26,10 @@ import '../../core/widgets/lien_fleche.dart' show EncreLienSurFond;
 import '../../core/widgets/texte_tout_lire.dart';
 import '../../core/widgets/zone_saisie.dart';
 
+/// La longueur telle que la base la compte (`char_length`) : chaque voyelle
+/// arabe y compte pour un signe, alors qu'elle s'affiche sur sa lettre.
+int longueurServeur(String texte) => texte.runes.length;
+
 /// La salle, la phrase de l'enseignant au-dessus quand il y en a une.
 class AvecPhraseClasse extends ConsumerWidget {
   /// Cree l'ensemble.
@@ -281,6 +285,8 @@ class _EtatFeuille extends ConsumerState<FeuilleEcrireALaClasse> {
       return null;
     } on TropDePhrases {
       return t.salle.phraseClasse.tropDePhrases;
+    } on SeanceFermee {
+      return t.salle.phraseClasse.seanceFinie;
     } on Object {
       return t.salle.phraseClasse.echec;
     }
@@ -290,7 +296,7 @@ class _EtatFeuille extends ConsumerState<FeuilleEcrireALaClasse> {
     final PortPhraseClasse? port = ref.read(portPhraseClasseProvider);
     final String texte = _texte.text.trim();
     if (port == null || _enCours) return;
-    if (texte.isEmpty || texte.characters.length > max) {
+    if (texte.isEmpty || longueurServeur(texte) > max) {
       setState(
         () => _erreur = texte.isEmpty
             ? t.salle.phraseClasse.vide
@@ -325,7 +331,7 @@ class _EtatFeuille extends ConsumerState<FeuilleEcrireALaClasse> {
     final int max =
         ref.watch(phraseClasseProvider(widget.seanceId)).value?.maxCaracteres ??
         200;
-    final int reste = max - _texte.text.trim().characters.length;
+    final int reste = max - longueurServeur(_texte.text.trim());
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,

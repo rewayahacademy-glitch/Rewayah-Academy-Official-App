@@ -349,7 +349,7 @@
   "salle": {
     "phraseClasse": {
       "titre": "Écrire à la classe",
-      "quiLit": "Toute la classe lit votre phrase en haut de la salle. Les familles et la direction la relisent dans l'historique.",
+      "quiLit": "Toute la classe lit votre phrase en haut de la salle. Les familles et la direction la relisent dans l'historique, même si vous la retirez de l'écran.",
       "champ": "Votre phrase",
       "reste(param=n)": {
         "one": "Encore {n} caractère",
@@ -360,7 +360,8 @@
       "tropLongue": "Phrase trop longue : {max} caractères au plus.",
       "tropDePhrases": "Vous avez déjà envoyé toutes les phrases permises pour cette séance.",
       "echec": "La phrase n'est pas partie. Réessayez.",
-      "vueDepuis": "Vue par toute la classe depuis {heure}",
+      "seanceFinie": "La séance est terminée\u00a0: la phrase n'est pas partie.",
+      "vueDepuis": "Affichée à toute la classe depuis {heure}",
       "retirer": "Retirer",
       "retirerEchec": "La phrase n'a pas pu être retirée. Réessayez.",
       "pretes": {
@@ -1313,7 +1314,7 @@
       "enLecture": "Un instant, la classe s'affiche.",
       "imageArrive": "L'image et le son arrivent dans un instant."
     },
-    "seulEnseignant": "Votre professeur n'est pas encore arrivé",
+    "seulEnseignant": "Votre enseignant n'est pas encore arrivé",
     "seulEnseignantDetail": "Restez sur cet écran\u00a0: la séance commence dès que votre enseignant entre.",
     "seulEnseignantTutoie": "Ton enseignant n'est pas encore arrivé",
     "seulEnseignantDetailTutoie": "Reste sur cet écran\u00a0: la séance commence dès que ton enseignant entre.",
@@ -11350,8 +11351,8 @@
       },
       "remplacementPreAlerte": "Un remplacement se prépare\u00a0: un enseignant n'est pas encore dans sa salle. Déclarez-vous prêt dans Remplacements.",
       "remplacementInutile": "Le remplacement n'est plus nécessaire\u00a0: l'enseignant de la classe est arrivé. Merci d'avoir été prêt.",
-      "titulaireEnRetard": "Le professeur titulaire n'est pas dans la salle. L'académie cherche un remplaçant\u00a0: restez dans la salle.",
-      "titulaireEnRetardDirection": "Un professeur titulaire n'est pas dans sa salle. Un remplaçant est recherché\u00a0: voir le planning.",
+      "titulaireEnRetard": "L'enseignant titulaire n'est pas dans la salle. L'académie cherche un remplaçant\u00a0: restez dans la salle.",
+      "titulaireEnRetardDirection": "Un enseignant titulaire n'est pas dans sa salle. Un remplaçant est recherché\u00a0: voir le planning.",
       "remplacantArrive": "Un remplaçant arrive\u00a0: restez dans la salle.",
       "classeSupprimee": "La classe est fermée.",
       "classeSupprimeeSoi": "Votre classe est fermée.",
@@ -12192,6 +12193,18 @@
         "vuDate": "Vu le {jour} {mois}",
         "commence": "Votre cours a commencé.",
         "depuis": "Depuis {duree}",
+        "attendentElles(param=n)": {
+          "one": "{prenoms} vous attend.",
+          "other": "{prenoms} vous attendent."
+        },
+        "attendentNombreElles(param=n)": {
+          "one": "{n} élève vous attend.",
+          "other": "{n} élèves vous attendent."
+        },
+        "suiteElles(param=n)": {
+          "one": "Lire la suite : {n} autre élève",
+          "other": "Lire la suite : {n} autres élèves"
+        },
         "attendent(param=n)": {
           "one": "{prenoms} vous attend.",
           "other": "{prenoms} vous attendent."
