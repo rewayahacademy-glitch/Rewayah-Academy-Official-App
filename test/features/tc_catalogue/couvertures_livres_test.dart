@@ -150,9 +150,13 @@ void main() {
           expect(mots.titre == 'Titre du serveur', francais, reason: raison);
           expect(
             mots.description == 'Texte du serveur.',
-            francais,
+            francais && c != CouvertureLivre.moushaf,
             reason: raison,
           );
+          // Le Coran dit son edition, a chacun comme a l'eleve.
+          if (c == CouvertureLivre.moushaf) {
+            expect(mots.description, t.apprendre.bibliotheque.coran.edition);
+          }
           for (final String texte in <String>[mots.titre, mots.description!]) {
             expect(
               commenceParArabe(texte),

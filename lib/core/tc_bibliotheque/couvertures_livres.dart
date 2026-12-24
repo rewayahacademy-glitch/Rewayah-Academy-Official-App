@@ -84,7 +84,8 @@ enum CouvertureLivre {
 /// Les mots d'un document, dans la langue de la personne. Le serveur ne les
 /// porte qu'en francais, ou la direction les ecrit : ils y priment. En anglais
 /// et en arabe, les six livres de l'academie ont les leurs ; tout autre document
-/// garde les siens.
+/// garde les siens. Le Coran se dit partout comme dans l'espace de l'eleve (son
+/// edition).
 typedef MotsDocument = ({
   String titre,
   String? description,
@@ -100,9 +101,16 @@ MotsDocument motsDuDocument({
   required String titre,
   String? description,
 }) {
-  final CouvertureLivre? livre = LocaleSettings.currentLocale == AppLocale.fr
-      ? null
-      : CouvertureLivre.de(id: id, type: type);
+  final CouvertureLivre? livre = CouvertureLivre.de(id: id, type: type);
+  if (LocaleSettings.currentLocale == AppLocale.fr) {
+    return (
+      titre: titre,
+      description: livre == CouvertureLivre.moushaf
+          ? t.apprendre.bibliotheque.coran.edition
+          : description,
+      deLApplication: false,
+    );
+  }
   final noms = t.livresClasse.titres;
   final textes = t.livresClasse.descriptions;
   final coran = t.apprendre.bibliotheque.coran;

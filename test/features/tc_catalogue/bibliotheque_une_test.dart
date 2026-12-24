@@ -216,8 +216,9 @@ void main() {
       expect(find.textContaining('Audio'), findsWidgets);
       expect(find.textContaining('Vidéo'), findsWidgets);
       expect(find.textContaining('Lien externe'), findsWidgets);
-      // Le Coran est un document comme les autres : une carte du catalogue.
-      expect(find.text('Le Coran en entier, page par page.'), findsOne);
+      // Le Coran est un document comme les autres, dit comme chez l'eleve.
+      expect(find.text(t.apprendre.bibliotheque.coran.edition), findsOne);
+      expect(find.text('Le Coran en entier, page par page.'), findsNothing);
       final List<String> fautes = _textes(tester)
           .where(_motSupport.hasMatch)
           .toList();

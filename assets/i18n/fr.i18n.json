@@ -24241,9 +24241,9 @@
     "descriptions": {
       "coran": "Al-Fatiha et le dernier juz du Coran, en grands mots, avec peu de lignes par page.",
       "apprendre": "Des lettres jusqu'à la lecture dans le Coran, leçon par leçon. Chaque ligne a son numéro.",
-      "ablutions": "Les gestes des ablutions, dans l'ordre : un dessin et une phrase par page.",
-      "priere": "Les gestes de la prière, dans l'ordre : un dessin, et ce qu'on dit.",
-      "invocations": "Les paroles de tous les jours, du réveil au coucher : une par page."
+      "ablutions": "Les gestes des ablutions, dans l'ordre\u00a0: un dessin et une phrase par page.",
+      "priere": "Les gestes de la prière, dans l'ordre\u00a0: un dessin, et ce qu'on dit.",
+      "invocations": "Les paroles de tous les jours, du réveil au coucher\u00a0: une par page."
     },
     "parties": {
       "lettres": "Les lettres",

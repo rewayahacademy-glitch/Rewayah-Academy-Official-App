@@ -38935,13 +38935,13 @@ class Traductions$livresClasse$descriptions$fr {
 	String get apprendre => 'Des lettres jusqu\'à la lecture dans le Coran, leçon par leçon. Chaque ligne a son numéro.';
 
 	/// fr: 'Les gestes des ablutions, dans l'ordre : un dessin et une phrase par page.'
-	String get ablutions => 'Les gestes des ablutions, dans l\'ordre : un dessin et une phrase par page.';
+	String get ablutions => 'Les gestes des ablutions, dans l\'ordre : un dessin et une phrase par page.';
 
 	/// fr: 'Les gestes de la prière, dans l'ordre : un dessin, et ce qu'on dit.'
-	String get priere => 'Les gestes de la prière, dans l\'ordre : un dessin, et ce qu\'on dit.';
+	String get priere => 'Les gestes de la prière, dans l\'ordre : un dessin, et ce qu\'on dit.';
 
 	/// fr: 'Les paroles de tous les jours, du réveil au coucher : une par page.'
-	String get invocations => 'Les paroles de tous les jours, du réveil au coucher : une par page.';
+	String get invocations => 'Les paroles de tous les jours, du réveil au coucher : une par page.';
 }
 
 // Path: livresClasse.parties
