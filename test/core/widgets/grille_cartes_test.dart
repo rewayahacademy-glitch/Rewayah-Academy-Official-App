@@ -182,4 +182,33 @@ void main() {
       expect(touchees, <int>[0, 1, 2, 3]);
     });
   });
+
+  testWidgets('SliverGrilleCartes : les memes colonnes, et une longue liste ne '
+      'construit que ses rangees visibles', (WidgetTester tester) async {
+    final Set<int> construites = <int>{};
+    await _monter(
+      tester,
+      CustomScrollView(
+        slivers: <Widget>[
+          SliverGrilleCartes(
+            nombre: 301,
+            constructeur: (BuildContext _, int i) {
+              construites.add(i);
+              return SizedBox(key: _cle(i), height: 100);
+            },
+          ),
+        ],
+      ),
+      largeur: 640,
+    );
+    expect(_place(tester, 1).left, (640 + AppSpacing.lg) / 2);
+    expect(_place(tester, 2).top, 100 + AppSpacing.lg);
+    expect(construites.length, lessThan(30));
+    await tester.scrollUntilVisible(
+      find.byKey(_cle(300)),
+      2000,
+      scrollable: find.byType(Scrollable),
+    );
+    expect(_place(tester, 300).width, (640 - AppSpacing.lg) / 2);
+  });
 }

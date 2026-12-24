@@ -138,15 +138,22 @@ Finder _carte(String titre) =>
     find.descendant(of: _catalogue, matching: find.text(titre)).first;
 
 /// Le catalogue defile en slivers (cartes construites a la demande) :
-/// descend jusqu'a la carte avant de la toucher ou de la compter.
+/// descend jusqu'a la carte avant de la toucher ou de la compter. Sur grand
+/// ecran, les cartes sont en colonnes : un support recent se voit en meme temps
+/// dans sa section et dans « Tous les documents », la premiere suffit.
 Future<Finder> _versCarte(WidgetTester tester, String titre) async {
-  await tester.scrollUntilVisible(
-    find.descendant(of: _catalogue, matching: find.text(titre)),
-    120,
-    scrollable: find
-        .descendant(of: _catalogue, matching: find.byType(Scrollable))
-        .first,
+  final Finder titres = find.descendant(
+    of: _catalogue,
+    matching: find.text(titre),
   );
+  final Finder liste = find
+      .descendant(of: _catalogue, matching: find.byType(Scrollable))
+      .first;
+  for (int i = 0; i < 50 && titres.evaluate().isEmpty; i++) {
+    await tester.drag(liste, const Offset(0, -120));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await tester.ensureVisible(titres.first);
   await tester.pumpAndSettle();
   return _carte(titre);
 }

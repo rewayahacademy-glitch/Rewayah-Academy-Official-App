@@ -148,6 +148,9 @@ class CarteRessource extends StatelessWidget {
     final VoidCallback? details = onDetails;
     if (details == null) return carte;
     return Stack(
+      // La carte recoit la hauteur de sa rangee (`GrilleCartes`), avec ou sans
+      // ce bouton.
+      fit: StackFit.passthrough,
       children: <Widget>[
         carte,
         PositionedDirectional(

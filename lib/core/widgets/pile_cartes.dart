@@ -63,7 +63,8 @@ class PileCartes extends StatelessWidget {
 /// comprise : une carte seule ne s'etire pas. Sur une rangee, toutes ont la
 /// hauteur de la plus haute. L'ordre de lecture est celui des rangees.
 ///
-/// Aucune hauteur fixe, aucun defilement a elle : la page defile.
+/// Aucune hauteur fixe, aucun defilement a elle : la page defile. Une longue
+/// liste prend [SliverGrilleCartes], qui construit ses rangees a la demande.
 class GrilleCartes extends MultiChildRenderObjectWidget {
   /// Cree une grille.
   const GrilleCartes({
@@ -112,6 +113,61 @@ class GrilleCartes extends MultiChildRenderObjectWidget {
       ..ecartRangees = ecartRangees
       ..texte = _texte(context)
       ..sens = Directionality.of(context);
+  }
+}
+
+/// La [GrilleCartes] d'une longue liste, dans un `CustomScrollView` : ses
+/// rangees se construisent quand l'ecran les montre.
+class SliverGrilleCartes extends StatelessWidget {
+  /// Cree la grille de [nombre] cartes.
+  const SliverGrilleCartes({
+    required this.nombre,
+    required this.constructeur,
+    super.key,
+    this.largeurMinimale = AppGabarit.largeurMinCarte,
+    this.colonnesMax = AppGabarit.colonnesMaxCartes,
+  });
+
+  /// Le nombre de cartes.
+  final int nombre;
+
+  /// La carte de rang [index].
+  final Widget Function(BuildContext context, int index) constructeur;
+
+  /// Voir [GrilleCartes.largeurMinimale].
+  final double largeurMinimale;
+
+  /// Voir [GrilleCartes.colonnesMax].
+  final int colonnesMax;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextScaler texte = MediaQuery.textScalerOf(context);
+    return SliverLayoutBuilder(
+      builder: (BuildContext _, SliverConstraints contraintes) {
+        final int colonnes = AppGabarit.colonnes(
+          contraintes.crossAxisExtent,
+          texte,
+          minimum: largeurMinimale,
+          maximum: colonnesMax,
+        );
+        return SliverList.separated(
+          itemCount: (nombre / colonnes).ceil(),
+          separatorBuilder: (BuildContext _, int _) => Ecart.vLg,
+          itemBuilder: (BuildContext contexte, int rangee) {
+            final int debut = rangee * colonnes;
+            return GrilleCartes(
+              largeurMinimale: largeurMinimale,
+              colonnesMax: colonnesMax,
+              children: <Widget>[
+                for (int i = debut; i < math.min(debut + colonnes, nombre); i++)
+                  constructeur(contexte, i),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 }
 

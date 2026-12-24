@@ -17,6 +17,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/menu_filtre.dart';
+import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
@@ -73,6 +74,10 @@ class RepriseEnSeance {
 /// La surface est un `CustomScrollView` : les cartes se construisent a la
 /// demande. Un catalogue de plusieurs centaines de supports ne construit donc
 /// que ce que l'ecran montre.
+///
+/// Les cartes se rangent en colonnes selon la place recue (`GrilleCartes`) : une
+/// au telephone et dans un panneau etroit de la salle, deux ou trois sur une
+/// tablette et un ordinateur.
 class SurfaceBibliotheque extends ConsumerStatefulWidget {
   /// Cree la surface.
   const SurfaceBibliotheque({
@@ -320,7 +325,13 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
       SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.section),
-          child: _carte(context, vue, reprise.ressource, reprise.position),
+          // A la largeur des cartes d'en dessous : seule sur sa rangee, elle ne
+          // s'etire pas.
+          child: GrilleCartes(
+            children: <Widget>[
+              _carte(context, vue, reprise.ressource, reprise.position),
+            ],
+          ),
         ),
       ),
     ];
@@ -349,10 +360,9 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
           child: SectionHeader(titre: titre, compteur: ranges.length),
         ),
       ),
-      SliverList.separated(
-        itemCount: ranges.length,
-        separatorBuilder: (BuildContext _, int _) => Ecart.vLg,
-        itemBuilder: (BuildContext contexte, int index) =>
+      SliverGrilleCartes(
+        nombre: ranges.length,
+        constructeur: (BuildContext contexte, int index) =>
             _carte(contexte, vue, ranges[index], null),
       ),
       const SliverToBoxAdapter(child: Ecart.vSection),
@@ -381,10 +391,9 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
         ),
       ),
     ),
-    SliverList.separated(
-      itemCount: section.ressources.length,
-      separatorBuilder: (BuildContext _, int _) => Ecart.vLg,
-      itemBuilder: (BuildContext contexte, int index) {
+    SliverGrilleCartes(
+      nombre: section.ressources.length,
+      constructeur: (BuildContext contexte, int index) {
         final LibraryResource r = section.ressources[index];
         return _carte(
           contexte,
