@@ -8,6 +8,7 @@ Regles de construction gardees ici :
   conversion par la banque, aucun delai chiffre promis aux candidats.
 """
 import importlib.util
+import json
 import os
 import re
 import sys
@@ -85,6 +86,34 @@ class VeriteDesTextes(unittest.TestCase):
             self.assertIsNone(interdits.search(page.read_text(encoding="utf-8")), str(page.relative_to(sortie())))
         for fichier in sorted((SITE / "content").glob("*.json")):
             self.assertNotRegex(fichier.read_text(encoding="utf-8"), r"48\s*(h\b|heures|hours|horas|ساعة)", fichier.name)
+
+    # H22 (directeur, 18/12/2026) : « par défaut, il ne peut payer qu'un seul mois ». L'accueil et la description de Tarifs, celle
+    # que Google affiche, annonçaient encore le paiement d'avance (24/12/2026).
+    AVANCE = {"": "paiement d'avance", ".en": "paying in advance", ".ar": "الدفع المسبق", ".es": "pago por adelantado", ".pt": "pagamento antecipado"}
+    MOIS_PAR_MOIS = {"": "Vous payez mois par mois.", ".en": "You pay month by month.", ".ar": "وتدفعون شهرًا بشهر.",
+                     ".es": "Usted paga mes a mes.", ".pt": "Paga mês a mês."}
+
+    def test_aucun_paiement_d_avance_annonce(self) -> None:
+        """On lit les phrases écrites à la main, pas les pages construites : la page Tarifs renomme d'elle-même les remises d'avance
+        le jour où la direction ouvre plusieurs mois, et ce jour-là ce test ne doit pas arrêter la mise en ligne. Les pages
+        juridiques gardent la règle de remboursement de ceux qui ont payé plusieurs mois."""
+        for langue, avance in self.AVANCE.items():
+            pages_ecrites = json.loads((SITE / "content" / f"pages{langue}.json").read_text(encoding="utf-8"))["pages"]
+            for route, page in pages_ecrites.items():
+                if not route.startswith("/fr/legal/"):
+                    self.assertNotIn(avance, json.dumps(page, ensure_ascii=False).replace("’", "'").lower().replace("للدفع", "الدفع"),
+                                     f"{langue or '.fr'} {route}")
+            prix = next(s for s in pages_ecrites["/fr/"]["sections"] if s["id"] == "tarifs")
+            self.assertIn(self.MOIS_PAR_MOIS[langue], prix["paragraphs"][0], langue or ".fr")
+
+    def test_l_accueil_ne_dit_pas_au_parent_qu_il_n_y_arrive_plus(self) -> None:
+        # « You can no longer keep up the pace on your own » et « Vous ne tenez plus le rythme seul » (24/12/2026) : l'anglais disait
+        # le contraire de ce qu'on voulait dire, le français se lisait des deux façons.
+        enonce = {langue: re.sub(r"<[^>]+>", "", re.search(r'<p class="enonce__texte".*?</p>', (sortie() / langue / "index.html")
+                  .read_text(encoding="utf-8"), re.S).group(0)).replace("\u00a0", " ") for langue in ("fr", "en")}
+        self.assertIn("Le rythme ne repose plus sur vous.", enonce["fr"])
+        self.assertNotRegex(enonce["fr"], r"ne tenez plus")
+        self.assertNotRegex(enonce["en"], r"(?i)\bcan(?:not|'t|’t| no longer)\b")
 
 
 if __name__ == "__main__":

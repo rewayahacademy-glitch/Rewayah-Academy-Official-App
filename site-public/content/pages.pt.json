@@ -99,7 +99,7 @@
      "id": "tarifs",
      "title": "O preço, por aluno e por mês.",
      "paragraphs": [
-      "O preço depende da idade do aluno. O pagamento antecipado, a recomendação e a bolsa estão explicados na página de preços. O montante final é indicado antes do pagamento."
+      "O preço depende da idade do aluno. Paga mês a mês. A recomendação e a bolsa estão explicadas na página de preços. O montante final é indicado antes do pagamento."
      ],
      "links": [
       {
@@ -384,7 +384,7 @@
   },
   "/fr/tarifs": {
    "title": "Preços das aulas de Alcorão online | Rewayah Academy",
-   "description": "Os preços por mês, os descontos de família, o pagamento antecipado e um simulador para calcular o preço da sua família, sem impostos.",
+   "description": "Os preços por mês, os descontos de família e um simulador para calcular o preço da sua família, sem impostos.",
    "h1": "Preços das aulas de Alcorão",
    "intro": "O preço de um lugar numa turma pequena, por aluno e por mês, sem impostos, e todos os descontos. O montante final é-lhe indicado antes do pagamento.",
    "sections": [

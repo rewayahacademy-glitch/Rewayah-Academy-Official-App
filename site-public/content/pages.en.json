@@ -99,7 +99,7 @@
      "id": "tarifs",
      "title": "The price, per student and per month.",
      "paragraphs": [
-      "The price depends on the student’s age. Paying in advance, referrals and the bursary are explained on the pricing page. The final amount is shown before you pay."
+      "The price depends on the student’s age. You pay month by month. Referrals and the bursary are explained on the pricing page. The final amount is shown before you pay."
      ],
      "links": [
       {
@@ -384,7 +384,7 @@
   },
   "/fr/tarifs": {
    "title": "Prices for online Quran classes | Rewayah Academy",
-   "description": "Monthly prices, household discounts, paying in advance and a simulator to work out your family’s price, before tax.",
+   "description": "Monthly prices, household discounts and a simulator to work out your family’s price, before tax.",
    "h1": "Quran class prices",
    "intro": "The price of a place in a small class, per student, per month and before tax, with every discount. You see the final amount before you pay.",
    "sections": [
