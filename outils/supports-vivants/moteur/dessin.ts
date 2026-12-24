@@ -40,9 +40,11 @@ export const polices = () => (pretes ??= Promise.all(POLICES.map(([f, x]) => doc
 
 type Ancre = "start" | "middle" | "end";
 type Options = { a?: Ancre; f?: string; g?: number };
-/** La largeur d'un texte. DM Sans change de forme avec sa taille ; l'application n'emploie que sa forme de base, celle de 14 points (`font-optical-sizing: none`, sur la page) : on la mesure à cette taille. */
-export const largeur = (s: string, taille: number, f = TEXTE, g = 600) => { const k = f === TITRE ? 14 : 200; toile.font = `${enArabique(f) ? 400 : g} ${k}px ${f}`; toile.direction = enArabique(f) ? "rtl" : "ltr"; toile.textAlign = "left"; return (toile.measureText(s).width / k) * taille; };
-const texte = (s: string, x: number, y: number, taille: number, couleur: string, f: string, g: number, plus = "") => `<text x="${r2(x)}" y="${r2(y)}" font-family="${f}" font-size="${r2(taille)}" font-weight="${enArabique(f) ? 400 : g}" text-anchor="middle" fill="${couleur}"${enArabique(f) ? ' direction="rtl"' : ""}${plus}>${s}</text>`;
+/** DM Sans change de forme avec sa taille, de 9 à 40 points. L'application dessine un titre dans la forme de sa taille (`opszPour`, lib/core/theme/app_typography.dart) : la page fait de même, et le mesure ainsi. Sinon, un titre posé à gauche se décalait dans l'application. */
+const forme = (taille: number) => r2(Math.max(9, Math.min(40, taille)));
+/** La largeur d'un texte. */
+export const largeur = (s: string, taille: number, f = TEXTE, g = 600) => { const k = f === TITRE ? forme(taille) : 200; toile.font = `${enArabique(f) ? 400 : g} ${k}px ${f}`; toile.direction = enArabique(f) ? "rtl" : "ltr"; toile.textAlign = "left"; return (toile.measureText(s).width / k) * taille; };
+const texte = (s: string, x: number, y: number, taille: number, couleur: string, f: string, g: number, plus = "") => `<text x="${r2(x)}" y="${r2(y)}" font-family="${f}" font-size="${r2(taille)}" font-weight="${enArabique(f) ? 400 : g}" text-anchor="middle" fill="${couleur}"${enArabique(f) ? ' direction="rtl"' : ""}${f === TITRE ? ` style="font-variation-settings:'opsz' ${forme(taille)}"` : ""}${plus}>${s}</text>`;
 /** Un texte sur une ligne. `a` : ce que `x` désigne, dans le sens de lecture : le début, le milieu ou la fin. La formule ﷺ est un seul signe, dans une autre police, comme une lettre arabe dans une phrase en français : le texte se pose alors en morceaux. */
 export const t = (s: string, x: number, y: number, taille: number, couleur: string, { a = "middle", f = TEXTE, g = 600 }: Options = {}) => {
   const X = s.split(enArabique(f) ? /(\uFDFA)/ : /([\uFDFA\u0621-\u064a])/).filter(Boolean).map((m): [string, string, number, number] => { const [p, k] = m === "\uFDFA" || (!enArabique(f) && /[\u0621-\u064a]/.test(m)) ? [COURANTE, taille * SALLA] : [f, taille], x = m.replace(/^ | $/g, "\u00a0"); return [x, p, k, largeur(x, k, p, g)]; }), l = X.reduce((n, x) => n + x[3], 0), sens = enArabique(f) ? -1 : 1;
