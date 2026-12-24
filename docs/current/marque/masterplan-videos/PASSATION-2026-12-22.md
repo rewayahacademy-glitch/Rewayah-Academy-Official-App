@@ -107,7 +107,8 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
   **Les trente-deux sont gardées** (24/12, 5 h 51). Le pilote, 24/12 à 5 h 27 : poser l'image sur Facebook avant le départ, seulement pour une vignette « Je garde » ; TikTok, aucun film déjà programmé n'est touché ; les prochains films commencent par leur vignette,
   un clin d'œil. Marche exacte : compétence `videos-rewayah`, section 11.
   **Où on en est le 24/12 à 9 h 30** : l'image est jointe aux six publications 40, 66, 71, 65, 50 et 24 (relues, images identiques aux nôtres). La 2 est sortie à 9 h 06 **sans** la sienne (approbation jamais donnée, session arrêtée).
-  À changer à la main par le directeur, en tête de sa page : 36, 69, 75 et 2 sur Facebook ; sur YouTube, chaque vidéo une fois sortie. Le pilote, 6 h : la 74 oui (Facebook seulement) ; la 14 « pas maintenant ; elle attend la preuve
+  À changer à la main par le directeur, en tête de sa page : 36, 69, 75 et 2 sur Facebook ; sur YouTube, chaque vidéo une fois sortie. Le pilote, 6 h : la 74 oui (Facebook seulement ; **fait et relu à 9 h 21** : même texte,
+  même heure, fichier identique au nôtre, TikTok inchangé) ; la 14 « pas maintenant ; elle attend la preuve
   de la 2 et de la 74 […] je ne veux aucune publication retirée sans cette preuve ».
 - **Les dix du 27/12 au soir au 1er janvier (74, 18, 43, 26, 55, 15, 46, 28, 42, 14) partent par Buffer, qui n'accepte pas d'image pour Facebook.** Les faire passer par Metricool ne marche pas en décembre : son offre
   gratuite ne **publie** que vingt fois par mois (un réseau, une fois ; compteur remis à zéro le 1er), et ses vingt de décembre sont prises par nos dix premières vidéos ; une vingt et unième ne partirait pas. Seule la 14
