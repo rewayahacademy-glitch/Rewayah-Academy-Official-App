@@ -29,6 +29,10 @@ import 'package:rewayah_academy/core/widgets/bouton_icone.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 import 'package:rewayah_academy/features/tc_mushaf/navigation_coran_feuille.dart';
 
+import '../../capture/outil_capture.dart'
+    show chargerPolicesDuDepot, fixerVueCapture, hoteCapture, stabiliser;
+import '../../support/livres_du_site.dart';
+import '../../support/mushaf_15l.dart';
 import 'faux/faux_corpus_coran.dart';
 import 'goldens/corpus_reference.dart';
 import 'support/hote_tc_c.dart';
@@ -37,7 +41,12 @@ void main() {
   late CorpusReference reference;
   late FauxNavigationCoran navigation;
 
-  setUpAll(() => reference = CorpusReference.charger());
+  servirLeTexteDuCoran();
+  setUpAll(() async {
+    await chargerPolicesDuDepot();
+    await chargerPoliceMadina15();
+    reference = CorpusReference.charger();
+  });
   setUp(() {
     navigation = FauxNavigationCoran(
       personnelle: const PositionLecture(page: 3, sourate: 2, verset: 6),
@@ -87,6 +96,52 @@ void main() {
     await poserFenetre(tester, const Size(390, 844));
     await tester.pumpWidget(ecran());
     await poser(tester);
+    await tester.pump(const Duration(seconds: 10));
+    expect(navigation.ecritures, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  // Trouve le 24/12/2026 : sur un telephone, tourner les pages au doigt ne
+  // gardait jamais la place ; seules les fleches et « Aller a » le faisaient.
+  testWidgets('une page tournee au doigt se garde ; celles qu on ne fait que '
+      'passer, non', (WidgetTester tester) async {
+    navigation.personnelle = null;
+    fixerVueCapture(tester, const Size(390, 844), 1);
+    await tester.pumpWidget(
+      hoteCapture(
+        const MushafPage(),
+        surcharges: <Override>[
+          ...surchargesMadina15(page: 293),
+          portNavigationCoranProvider.overrideWithValue(navigation),
+        ],
+      ),
+    );
+    await stabiliser(tester);
+    // Un mushaf : la suite vient de la gauche, sous le doigt.
+    for (int i = 0; i < 2; i++) {
+      await tester.fling(find.byType(PageView), const Offset(300, 0), 1200);
+      await tester.pumpAndSettle();
+    }
+    expect(lecture(tester).page, 295);
+    expect(lecture(tester).origine, OrigineNavigation.personnelle);
+    expect(navigation.ecritures, isEmpty);
+    await tester.pump(const Duration(seconds: 3));
+    expect(navigation.ecritures.single.position.page, 295);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('une page posee par la classe n est pas une page lue', (
+    WidgetTester tester,
+  ) async {
+    await poserFenetre(tester, const Size(390, 844));
+    await tester.pumpWidget(ecran(seance: 'seance-1'));
+    await poser(tester);
+    ProviderScope.containerOf(tester.element(find.byType(MushafPage)))
+        .read(lectureCoranProvider.notifier)
+        .allerA(4, origine: OrigineNavigation.groupe);
+    await tester.pumpAndSettle();
+    expect(lecture(tester).page, 4);
+    expect(lecture(tester).origine, OrigineNavigation.groupe);
     await tester.pump(const Duration(seconds: 10));
     expect(navigation.ecritures, isEmpty);
     await tester.pumpWidget(const SizedBox.shrink());

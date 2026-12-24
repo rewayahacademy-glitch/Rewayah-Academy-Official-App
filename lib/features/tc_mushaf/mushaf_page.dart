@@ -409,10 +409,8 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     _allerA(page, origine: OrigineNavigation.personnelle);
   }
 
-  void _allerA(int page, {required OrigineNavigation origine}) {
-    ref.read(lectureCoranProvider.notifier).allerA(page, origine: origine);
-    _planifierEnregistrement();
-  }
+  void _allerA(int page, {required OrigineNavigation origine}) =>
+      ref.read(lectureCoranProvider.notifier).allerA(page, origine: origine);
 
   /// Le temps ou un verset trouve par la recherche reste surligne.
   static const Duration _dureeVersetTrouve = Duration(seconds: 4);
@@ -511,6 +509,16 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   }
 
   Widget _ecran(BuildContext context) {
+    // Une page tournee, au doigt, a la fleche ou par « Aller a », est lue : sa
+    // place se garde.
+    ref.listen<EtatLectureCoran>(lectureCoranProvider, (
+      EtatLectureCoran? avant,
+      EtatLectureCoran apres,
+    ) {
+      if (avant?.page != apres.page || avant?.origine != apres.origine) {
+        _planifierEnregistrement();
+      }
+    });
     final EtatLectureCoran etat = ref.watch(lectureCoranProvider);
     final ModeRenduCoran mode = modeRenduOffert(etat.mode);
     final AsyncValue<PageMushafVM> page = ref.watch(
@@ -917,7 +925,10 @@ class _FeuilletageDesModesEtat extends State<FeuilletageDesModes> {
         controller: _controleur,
         allowImplicitScrolling: true,
         itemCount: widget.nombrePages,
-        onPageChanged: (int feuillet) => widget.onAller(feuillet + 1),
+        onPageChanged: (int feuillet) {
+          // Une page demandee d'ailleurs : personne ne l'a tournee.
+          if (feuillet + 1 != widget.page) widget.onAller(feuillet + 1);
+        },
         itemBuilder: (BuildContext context, int feuillet) => Directionality(
           textDirection: sens,
           child: switch (widget.mode) {
