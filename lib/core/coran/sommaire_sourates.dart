@@ -4,9 +4,9 @@
 //
 // LA table des sourates, une seule pour toute l'application : de 1, Al-Fatiha,
 // a 114, An-Nas, dans l'ordre du mushaf. Chaque ligne porte le nom ARABE en
-// premier et en grand (lu du corpus, jamais recopie) ; en dessous le numero
-// d'ordre, le nom translittere du corpus, le nombre de versets et la page ou
-// la sourate commence dans le Mushaf de Medine.
+// premier et en grand ; en dessous le numero d'ordre, le nom dans la langue de
+// l'application (`noms_sourates.dart`), le nombre de versets et la page ou la
+// sourate commence dans le Mushaf de Medine.
 //
 // Deux lecteurs l'emploient : la feuille « Aller a » du lecteur de l'eleve
 // (`navigation_coran_feuille.dart`) et la bibliotheque de la salle
@@ -205,8 +205,8 @@ class _AmenerDansLaVueEtat extends State<AmenerDansLaVue> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Une sourate de la table : nom arabe, puis numero, nom translittere,
-/// nombre de versets et page.
+/// Une sourate de la table : nom arabe, puis numero, nom dans la langue de
+/// l'application, nombre de versets et page.
 class _LigneSourate extends StatelessWidget {
   const _LigneSourate({
     required this.sourate,
@@ -257,7 +257,7 @@ class _LigneSourate extends StatelessWidget {
                   // police arabe des documents coraniques, de droite a
                   // gauche, quelle que soit la langue de l'ecran.
                   Text(
-                    sourate.nomArabe,
+                    sourate.titreArabe,
                     textDirection: TextDirection.rtl,
                     style: palette.surfaceRaised.applyTo(
                       AppTypography.document(
@@ -266,8 +266,8 @@ class _LigneSourate extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // En dessous : le numero d'ordre et le nom translittere du
-                  // corpus, tel quel.
+                  // En dessous : le numero d'ordre et le nom, dans la langue
+                  // de l'application ; en arabe, il est deja au-dessus.
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
@@ -279,15 +279,17 @@ class _LigneSourate extends StatelessWidget {
                           ),
                         ),
                       ),
-                      Ecart.hSm,
-                      Flexible(
-                        child: Text(
-                          sourate.nomTranslittere,
-                          style: palette.surfaceRaised.applyTo(
-                            textes.labelLarge ?? const TextStyle(),
+                      if (sourate.nom != sourate.titreArabe) ...<Widget>[
+                        Ecart.hSm,
+                        Flexible(
+                          child: Text(
+                            sourate.nom,
+                            style: palette.surfaceRaised.applyTo(
+                              textes.labelLarge ?? const TextStyle(),
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                   // Puis le nombre de versets et la page ou elle commence.
@@ -325,7 +327,7 @@ class _LigneSourate extends StatelessWidget {
     );
   }
 
-  /// Le nom arabe se lit d'abord : un cran au-dessus du nom translittere.
+  /// Le nom arabe se lit d'abord : un cran au-dessus de l'autre.
   static const double _tailleNomArabe = 28;
   static const double _interligneNomArabe = 1.5;
 }

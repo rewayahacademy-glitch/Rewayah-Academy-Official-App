@@ -8,6 +8,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admission/port_admissions_direction.dart';
+import 'package:rewayah_academy/core/coran/noms_sourates.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/features/admin_admissions/reponses_admission.dart';
@@ -247,7 +248,7 @@ void main() {
     for (final String texte in <String>[
       t.onboarding.lecture.warsh,
       t.onboarding.memorise.quelques,
-      '${t.onboarding.sourates.fatiha}, ${t.onboarding.sourates.nas}',
+      '${nomDeSourate(1)}, ${nomDeSourate(114)}',
       r.sourates,
     ]) {
       expect(

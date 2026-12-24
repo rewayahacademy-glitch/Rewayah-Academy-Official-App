@@ -5135,7 +5135,6 @@ class Traductions$onboarding$fr {
 	late final Traductions$onboarding$lecture$fr lecture = Traductions$onboarding$lecture$fr.internal(_root);
 	late final Traductions$onboarding$memorise$fr memorise = Traductions$onboarding$memorise$fr.internal(_root);
 	late final Traductions$onboarding$detail$fr detail = Traductions$onboarding$detail$fr.internal(_root);
-	late final Traductions$onboarding$sourates$fr sourates = Traductions$onboarding$sourates$fr.internal(_root);
 	late final Traductions$onboarding$objectif$fr objectif = Traductions$onboarding$objectif$fr.internal(_root);
 	late final Traductions$onboarding$depart$fr depart = Traductions$onboarding$depart$fr.internal(_root);
 	late final Traductions$onboarding$langue$fr langue = Traductions$onboarding$langue$fr.internal(_root);
@@ -25413,6 +25412,122 @@ class Traductions$tc$coran$fr {
 	late final Traductions$tc$coran$fidelite$fr fidelite = Traductions$tc$coran$fidelite$fr.internal(_root);
 	late final Traductions$tc$coran$zoom$fr zoom = Traductions$tc$coran$zoom$fr.internal(_root);
 	late final Traductions$tc$coran$navigation$fr navigation = Traductions$tc$coran$navigation$fr.internal(_root);
+	List<String> get nomsSourates => [
+		'Al-Fatiha',
+		'Al-Baqara',
+		'Âl \'Imrân',
+		'An-Nisâ\'',
+		'Al-Mâ\'ida',
+		'Al-An\'âm',
+		'Al-A\'râf',
+		'Al-Anfâl',
+		'At-Tawba',
+		'Yûnus',
+		'Hûd',
+		'Yûsuf',
+		'Ar-Ra\'d',
+		'Ibrâhîm',
+		'Al-Hijr',
+		'An-Nahl',
+		'Al-Isrâ\'',
+		'Al-Kahf',
+		'Maryam',
+		'Tâ-Hâ',
+		'Al-Anbiyâ\'',
+		'Al-Hajj',
+		'Al-Mu\'minûn',
+		'An-Nûr',
+		'Al-Furqân',
+		'Ash-Shu\'arâ\'',
+		'An-Naml',
+		'Al-Qasas',
+		'Al-\'Ankabût',
+		'Ar-Rûm',
+		'Luqmân',
+		'As-Sajda',
+		'Al-Ahzâb',
+		'Saba\'',
+		'Fâtir',
+		'Yâ-Sîn',
+		'As-Sâffât',
+		'Sâd',
+		'Az-Zumar',
+		'Ghâfir',
+		'Fussilat',
+		'Ash-Shûrâ',
+		'Az-Zukhruf',
+		'Ad-Dukhân',
+		'Al-Jâthiya',
+		'Al-Ahqâf',
+		'Muhammad',
+		'Al-Fath',
+		'Al-Hujurât',
+		'Qâf',
+		'Adh-Dhâriyât',
+		'At-Tûr',
+		'An-Najm',
+		'Al-Qamar',
+		'Ar-Rahmân',
+		'Al-Wâqi\'a',
+		'Al-Hadîd',
+		'Al-Mujâdila',
+		'Al-Hashr',
+		'Al-Mumtahana',
+		'As-Saff',
+		'Al-Jumu\'a',
+		'Al-Munâfiqûn',
+		'At-Taghâbun',
+		'At-Talâq',
+		'At-Tahrîm',
+		'Al-Mulk',
+		'Al-Qalam',
+		'Al-Hâqqa',
+		'Al-Ma\'ârij',
+		'Nûh',
+		'Al-Jinn',
+		'Al-Muzzammil',
+		'Al-Muddaththir',
+		'Al-Qiyâma',
+		'Al-Insân',
+		'Al-Mursalât',
+		'An-Naba\'',
+		'An-Nâzi\'ât',
+		'\'Abasa',
+		'At-Takwîr',
+		'Al-Infitâr',
+		'Al-Mutaffifîn',
+		'Al-Inshiqâq',
+		'Al-Burûj',
+		'At-Târiq',
+		'Al-A\'lâ',
+		'Al-Ghâshiya',
+		'Al-Fajr',
+		'Al-Balad',
+		'Ash-Shams',
+		'Al-Layl',
+		'Ad-Duhâ',
+		'Ash-Sharh',
+		'At-Tîn',
+		'Al-\'Alaq',
+		'Al-Qadr',
+		'Al-Bayyina',
+		'Az-Zalzalah',
+		'Al-\'Âdiyât',
+		'Al-Qâri\'a',
+		'At-Takâthur',
+		'Al-\'Asr',
+		'Al-Humaza',
+		'Al-Fîl',
+		'Quraysh',
+		'Al-Mâ\'ûn',
+		'Al-Kawthar',
+		'Al-Kâfirûn',
+		'An-Nasr',
+		'Al-Masad',
+		'Al-Ikhlâs',
+		'Al-Falaq',
+		'An-Nâs',
+	];
 	late final Traductions$tc$coran$sommaire$fr sommaire = Traductions$tc$coran$sommaire$fr.internal(_root);
 	late final Traductions$tc$coran$marquePages$fr marquePages = Traductions$tc$coran$marquePages$fr.internal(_root);
 	late final Traductions$tc$coran$menuVerset$fr menuVerset = Traductions$tc$coran$menuVerset$fr.internal(_root);
@@ -32953,66 +33068,6 @@ class Traductions$onboarding$detail$fr {
 
 	/// fr: 'Juz {n}'
 	String juz({required Object n}) => 'Juz ${n}';
-}
-
-// Path: onboarding.sourates
-class Traductions$onboarding$sourates$fr {
-	Traductions$onboarding$sourates$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Al-Fatiha'
-	String get fatiha => 'Al-Fatiha';
-
-	/// fr: 'An-Nâs'
-	String get nas => 'An-Nâs';
-
-	/// fr: 'Al-Falaq'
-	String get falaq => 'Al-Falaq';
-
-	/// fr: 'Al-Ikhlâs'
-	String get ikhlas => 'Al-Ikhlâs';
-
-	/// fr: 'Al-Masad'
-	String get masad => 'Al-Masad';
-
-	/// fr: 'An-Nasr'
-	String get nasr => 'An-Nasr';
-
-	/// fr: 'Al-Kâfirûn'
-	String get kafirun => 'Al-Kâfirûn';
-
-	/// fr: 'Al-Kawthar'
-	String get kawthar => 'Al-Kawthar';
-
-	/// fr: 'Al-Mâ'ûn'
-	String get maun => 'Al-Mâ\'ûn';
-
-	/// fr: 'Quraysh'
-	String get quraysh => 'Quraysh';
-
-	/// fr: 'Al-Fîl'
-	String get fil => 'Al-Fîl';
-
-	/// fr: 'Al-Humaza'
-	String get humaza => 'Al-Humaza';
-
-	/// fr: 'Al-'Asr'
-	String get asr => 'Al-\'Asr';
-
-	/// fr: 'At-Takâthur'
-	String get takathur => 'At-Takâthur';
-
-	/// fr: 'Al-Qâri'a'
-	String get qaria => 'Al-Qâri\'a';
-
-	/// fr: 'Al-'Âdiyât'
-	String get adiyat => 'Al-\'Âdiyât';
-
-	/// fr: 'Az-Zalzalah'
-	String get zalzala => 'Az-Zalzalah';
 }
 
 // Path: onboarding.objectif

@@ -2738,7 +2738,6 @@ class _Traductions$onboarding$en extends Traductions$onboarding$fr {
 	@override late final _Traductions$onboarding$lecture$en lecture = _Traductions$onboarding$lecture$en._(_root);
 	@override late final _Traductions$onboarding$memorise$en memorise = _Traductions$onboarding$memorise$en._(_root);
 	@override late final _Traductions$onboarding$detail$en detail = _Traductions$onboarding$detail$en._(_root);
-	@override late final _Traductions$onboarding$sourates$en sourates = _Traductions$onboarding$sourates$en._(_root);
 	@override late final _Traductions$onboarding$objectif$en objectif = _Traductions$onboarding$objectif$en._(_root);
 	@override late final _Traductions$onboarding$depart$en depart = _Traductions$onboarding$depart$en._(_root);
 	@override late final _Traductions$onboarding$langue$en langue = _Traductions$onboarding$langue$en._(_root);
@@ -11950,6 +11949,122 @@ class _Traductions$tc$coran$en extends Traductions$tc$coran$fr {
 	@override late final _Traductions$tc$coran$fidelite$en fidelite = _Traductions$tc$coran$fidelite$en._(_root);
 	@override late final _Traductions$tc$coran$zoom$en zoom = _Traductions$tc$coran$zoom$en._(_root);
 	@override late final _Traductions$tc$coran$navigation$en navigation = _Traductions$tc$coran$navigation$en._(_root);
+	@override List<String> get nomsSourates => [
+		'Al-Fatiha',
+		'Al-Baqara',
+		'Al \'Imran',
+		'An-Nisa\'',
+		'Al-Ma\'ida',
+		'Al-An\'am',
+		'Al-A\'raf',
+		'Al-Anfal',
+		'At-Tawba',
+		'Yunus',
+		'Hud',
+		'Yusuf',
+		'Ar-Ra\'d',
+		'Ibrahim',
+		'Al-Hijr',
+		'An-Nahl',
+		'Al-Isra\'',
+		'Al-Kahf',
+		'Maryam',
+		'Ta-Ha',
+		'Al-Anbiya\'',
+		'Al-Hajj',
+		'Al-Mu\'minun',
+		'An-Nur',
+		'Al-Furqan',
+		'Ash-Shu\'ara\'',
+		'An-Naml',
+		'Al-Qasas',
+		'Al-\'Ankabut',
+		'Ar-Rum',
+		'Luqman',
+		'As-Sajda',
+		'Al-Ahzab',
+		'Saba\'',
+		'Fatir',
+		'Ya-Sin',
+		'As-Saffat',
+		'Sad',
+		'Az-Zumar',
+		'Ghafir',
+		'Fussilat',
+		'Ash-Shura',
+		'Az-Zukhruf',
+		'Ad-Dukhan',
+		'Al-Jathiya',
+		'Al-Ahqaf',
+		'Muhammad',
+		'Al-Fath',
+		'Al-Hujurat',
+		'Qaf',
+		'Adh-Dhariyat',
+		'At-Tur',
+		'An-Najm',
+		'Al-Qamar',
+		'Ar-Rahman',
+		'Al-Waqi\'a',
+		'Al-Hadid',
+		'Al-Mujadila',
+		'Al-Hashr',
+		'Al-Mumtahana',
+		'As-Saff',
+		'Al-Jumu\'a',
+		'Al-Munafiqun',
+		'At-Taghabun',
+		'At-Talaq',
+		'At-Tahrim',
+		'Al-Mulk',
+		'Al-Qalam',
+		'Al-Haqqa',
+		'Al-Ma\'arij',
+		'Nuh',
+		'Al-Jinn',
+		'Al-Muzzammil',
+		'Al-Muddaththir',
+		'Al-Qiyama',
+		'Al-Insan',
+		'Al-Mursalat',
+		'An-Naba\'',
+		'An-Nazi\'at',
+		'\'Abasa',
+		'At-Takwir',
+		'Al-Infitar',
+		'Al-Mutaffifin',
+		'Al-Inshiqaq',
+		'Al-Buruj',
+		'At-Tariq',
+		'Al-A\'la',
+		'Al-Ghashiya',
+		'Al-Fajr',
+		'Al-Balad',
+		'Ash-Shams',
+		'Al-Layl',
+		'Ad-Duha',
+		'Ash-Sharh',
+		'At-Tin',
+		'Al-\'Alaq',
+		'Al-Qadr',
+		'Al-Bayyina',
+		'Az-Zalzalah',
+		'Al-\'Adiyat',
+		'Al-Qari\'a',
+		'At-Takathur',
+		'Al-\'Asr',
+		'Al-Humaza',
+		'Al-Fil',
+		'Quraysh',
+		'Al-Ma\'un',
+		'Al-Kawthar',
+		'Al-Kafirun',
+		'An-Nasr',
+		'Al-Masad',
+		'Al-Ikhlas',
+		'Al-Falaq',
+		'An-Nas',
+	];
 	@override late final _Traductions$tc$coran$sommaire$en sommaire = _Traductions$tc$coran$sommaire$en._(_root);
 	@override late final _Traductions$tc$coran$marquePages$en marquePages = _Traductions$tc$coran$marquePages$en._(_root);
 	@override late final _Traductions$tc$coran$menuVerset$en menuVerset = _Traductions$tc$coran$menuVerset$en._(_root);
@@ -15819,32 +15934,6 @@ class _Traductions$onboarding$detail$en extends Traductions$onboarding$detail$fr
 	@override String get un => '1 selected.';
 	@override String plusieurs({required Object n}) => '${n} selected.';
 	@override String juz({required Object n}) => 'Juz ${n}';
-}
-
-// Path: onboarding.sourates
-class _Traductions$onboarding$sourates$en extends Traductions$onboarding$sourates$fr {
-	_Traductions$onboarding$sourates$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get fatiha => 'Al-Fatiha';
-	@override String get nas => 'An-Nas';
-	@override String get falaq => 'Al-Falaq';
-	@override String get ikhlas => 'Al-Ikhlas';
-	@override String get masad => 'Al-Masad';
-	@override String get nasr => 'An-Nasr';
-	@override String get kafirun => 'Al-Kafirun';
-	@override String get kawthar => 'Al-Kawthar';
-	@override String get maun => 'Al-Ma\'un';
-	@override String get quraysh => 'Quraysh';
-	@override String get fil => 'Al-Fil';
-	@override String get humaza => 'Al-Humaza';
-	@override String get asr => 'Al-\'Asr';
-	@override String get takathur => 'At-Takathur';
-	@override String get qaria => 'Al-Qari\'a';
-	@override String get adiyat => 'Al-\'Adiyat';
-	@override String get zalzala => 'Az-Zalzalah';
 }
 
 // Path: onboarding.objectif

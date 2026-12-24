@@ -151,7 +151,7 @@ void main() {
     await _monter(tester);
     await _ouvrir(tester);
     await _taper(tester, 'الله الصمد');
-    expect(find.text('Al-Ikhlaas · \u2068112:2\u2069'), findsOne);
+    expect(find.text('Al-Ikhlâs · \u2068112:2\u2069'), findsOne);
     await tester.tap(find.byKey(FeuilleNavigationCoran.cleResultat('112:2')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
