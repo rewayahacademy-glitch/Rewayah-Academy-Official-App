@@ -264,6 +264,9 @@ class ServeurPaiement {
   Object? panneLecture;
   Object? panneVerification;
 
+  /// Non nul : la lecture de la commande attend.
+  Completer<void>? attenteSuivi;
+
   /// Ce que leve la prochaine lecture de la commande.
   Object? panneSuivi;
 
@@ -346,6 +349,7 @@ class ServeurPaiement {
         };
       case 'recharge_suivre':
         suivis++;
+        await attenteSuivi?.future;
         if (panneSuivi case final Object e) return Future<Object?>.error(e);
         return <String, Object?>{
           'commandeId': p!['p_commande'],
@@ -415,6 +419,39 @@ class Paiement {
   Uri get lieu => routeur.state.uri;
 }
 
+/// Les surcharges de l'application d'une famille devant [serveur] : sa session,
+/// ses enfants, ses finances et la vraie recharge ; [horsLigne] dit les coupures
+/// du reseau.
+List<Override> surchargesPaiement(
+  ServeurPaiement serveur, {
+  required Stream<bool> Function() horsLigne,
+  PortPaiementsFoyer? finances,
+}) => <Override>[
+  ...surchargesRouteur(
+    FausseSourceSession(sessionActive(AppRole.guardian)),
+    appairage: FauxServiceAppairage()
+      ..elevesRendus = <EleveDuFoyer>[
+        for (final ProfilServeur p in serveur.profils)
+          EleveDuFoyer(
+            id: p.id,
+            prenom: p.prenom,
+            identifiantImmuable: 'STUD-${p.id}',
+            mode: InterfaceMode.standard,
+            camera: CameraPolicy.allowed,
+          ),
+      ],
+  ),
+  horsLigneProvider.overrideWith((Ref _) => horsLigne()),
+  portPaiementsFoyerProvider.overrideWithValue(
+    finances ?? const PaiementsFoyerFinanceDemo(JeuFoyerFinance.tousFinances),
+  ),
+  portPolitiquesCommercialesProvider.overrideWithValue(
+    const PolitiquesCommercialesDemo(),
+  ),
+  portPolitiqueFamilleProvider.overrideWithValue(const PolitiqueFamilleDemo()),
+  portRechargeFoyerProvider.overrideWithValue(serveur.port),
+];
+
 /// Monte la famille sur l'application, sans ouvrir Paiement.
 Future<Paiement> monterPaiement(
   WidgetTester tester,
@@ -437,35 +474,14 @@ Future<Paiement> monterPaiement(
     ProviderScope(
       retry: relanceBornee,
       overrides: <Override>[
-        ...surchargesRouteur(
-          FausseSourceSession(sessionActive(AppRole.guardian)),
-          appairage: FauxServiceAppairage()
-            ..elevesRendus = <EleveDuFoyer>[
-              for (final ProfilServeur p in serveur.profils)
-                EleveDuFoyer(
-                  id: p.id,
-                  prenom: p.prenom,
-                  identifiantImmuable: 'STUD-${p.id}',
-                  mode: InterfaceMode.standard,
-                  camera: CameraPolicy.allowed,
-                ),
-            ],
+        ...surchargesPaiement(
+          serveur,
+          finances: finances,
+          horsLigne: () async* {
+            yield horsLigne;
+            yield* reseau.stream;
+          },
         ),
-        horsLigneProvider.overrideWith((Ref _) async* {
-          yield horsLigne;
-          yield* reseau.stream;
-        }),
-        portPaiementsFoyerProvider.overrideWithValue(
-          finances ??
-              const PaiementsFoyerFinanceDemo(JeuFoyerFinance.tousFinances),
-        ),
-        portPolitiquesCommercialesProvider.overrideWithValue(
-          const PolitiquesCommercialesDemo(),
-        ),
-        portPolitiqueFamilleProvider.overrideWithValue(
-          const PolitiqueFamilleDemo(),
-        ),
-        portRechargeFoyerProvider.overrideWithValue(serveur.port),
         ...surcharges,
       ],
       child: TranslationProvider(

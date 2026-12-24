@@ -1,0 +1,786 @@
+// PAIEMENT-ECRANS (directeur, 24/12/2026) : les ecrans du paiement, cote
+// direction et cote famille, a 390, 1280 et 1440, en francais et en arabe.
+//
+// Donnees : fixtures synthetiques. Cote famille, le vrai routeur et le vrai
+// adaptateur de la recharge, devant un serveur en memoire.
+//
+// Saute sans CAPTURE_DIR.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/fiche_eleve_direction.dart';
+import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
+import 'package:rewayah_academy/core/capacites/port_tarifs_particuliers.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/finance/finances_profil.dart';
+import 'package:rewayah_academy/core/finance/formulaire_stripe.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
+import 'package:rewayah_academy/core/finance/tarifs_publics.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/app_router.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/bloc_asynchrone.dart'
+    show relanceBornee;
+import 'package:rewayah_academy/features/admin_finance/paiements/tarifs_particuliers.dart';
+import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
+import 'package:rewayah_academy/features/admin_personnes/section_paiement_fiche.dart';
+import 'package:rewayah_academy/features/foyer/fiche/finances_page.dart';
+import 'package:rewayah_academy/features/foyer/foyer_page.dart'
+    show horlogeFoyerProvider;
+import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart';
+
+import '../features/foyer/support_serveur_paiement.dart';
+import '../support/demo/finance_demo.dart';
+import '../support/harnais.dart' show FauxServiceReseau;
+import '../support/tarifs_faux.dart';
+import 'outil_capture.dart';
+
+const Size _tel = Size(390, 844);
+const Size _bureau = Size(1280, 800);
+const Size _large = Size(1440, 900);
+const EdgeInsets _zone = EdgeInsets.only(top: 47, bottom: 34);
+
+class _PortFiche implements PortFicheEleveDirection {
+  _PortFiche(this._fiche);
+
+  final FicheEleveDirection _fiche;
+
+  @override
+  Future<FicheEleveDirection?> lire(String eleveId) async => _fiche;
+
+  @override
+  Future<ResultatDemandePaiement> demanderPaiement(String eleveId) async =>
+      ResultatDemandePaiement.demandee;
+}
+
+FicheEleveDirection _fiche(Map<String, dynamic> paiement) =>
+    FicheEleveDirection.depuisJson(<String, dynamic>{
+      'identite': <String, dynamic>{
+        'id': 'e1',
+        'matricule': 'RA-26-4817',
+        'prenom': 'Yasmine',
+        'nom': 'Benali',
+        'genre': 'female',
+        'tranche': 'adulte',
+        'langue_cours': 'francais',
+        'etat_compte': 'active',
+        'inscrit_le': '2026-12-20T09:00:00Z',
+        'foyer_id': 'f1',
+      },
+      'classes': <Object>[],
+      'presences': <String, dynamic>{'total': 0, 'dernieres': <Object>[]},
+      'paiement': paiement,
+    })!;
+
+class _Tarifs implements PortTarifsParticuliers {
+  const _Tarifs([this.remises = const <TarifParticulier>[]]);
+
+  final List<TarifParticulier> remises;
+
+  @override
+  Future<List<TarifParticulier>> liste() async => remises;
+
+  @override
+  Future<TarifParticulier?> accorder({
+    required String profilId,
+    required NatureTarif nature,
+    required DateTime moisFin,
+    required String motif,
+    int? pourMille,
+    Montant? montant,
+  }) async => null;
+
+  @override
+  Future<void> retirer({
+    required String profilId,
+    required String motif,
+  }) async {}
+}
+
+/// La politique de prix, rendue par [lecture].
+class _Prix implements PortTarifsPublics {
+  const _Prix(this.lecture);
+
+  final Future<Object?> Function() lecture;
+
+  @override
+  Future<Object?> lire() => lecture();
+}
+
+/// Un eleve inscrit depuis peu : aucune facture, donc aucune devise.
+final FicheEleveDirection _sansFacture = _fiche(<String, dynamic>{
+  'etat': 'a_payer',
+  'deja_paye': false,
+});
+
+/// Un prix special en cours : la fiche dit lequel et n'ouvre que son retrait.
+final FicheEleveDirection _prixEnCours = _fiche(<String, dynamic>{
+  'etat': 'paye',
+  'deja_paye': true,
+  'facture': <String, dynamic>{
+    'mois': '2026-12-01',
+    'total_mineur': 500,
+    'devise': 'USD',
+    'statut': 'financee',
+    'emise_le': '2026-12-20T10:00:00Z',
+  },
+  'remise': <String, dynamic>{
+    'nature': 'prix_special',
+    'montant_mineur': 500,
+    'devise': 'USD',
+    'mois_fin': '2027-02-01',
+  },
+});
+
+/// Une remise finie, jamais retiree : la fiche de l'eleve ne la montre plus,
+/// le serveur refuserait la suivante.
+final TarifParticulier _remiseFinie = TarifParticulier(
+  profilId: 'e1',
+  prenom: 'Yasmine',
+  nature: NatureTarif.prixSpecial,
+  montantMensuel: const Montant(500, 'USD'),
+  moisFin: DateTime(2026, 11),
+  motif: 'Aide',
+);
+
+Widget _app(GoRouter routeur, List<Override> surcharges) => ProviderScope(
+  overrides: surcharges,
+  child: TranslationProvider(
+    child: RepaintBoundary(
+      key: cadreCapture,
+      child: Builder(
+        builder: (BuildContext context) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          locale: TranslationProvider.of(context).flutterLocale,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          routerConfig: routeur,
+        ),
+      ),
+    ),
+  ),
+);
+
+Future<void> _direction(
+  WidgetTester tester,
+  FicheEleveDirection fiche,
+  String nom, {
+  required Size taille,
+  String? geste,
+  List<(Key, String)> saisies = const <(Key, String)>[],
+  bool envoyer = false,
+  PortTarifsParticuliers tarifs = const _Tarifs(),
+  PortTarifsPublics prix = const TarifsFaux(),
+  bool horsLigne = false,
+}) async {
+  final bool tel = taille.width < 600;
+  fixerVueCapture(
+    tester,
+    taille,
+    tel ? 2 : 1,
+    zoneSure: tel ? _zone : EdgeInsets.zero,
+  );
+  final GoRouter routeur = GoRouter(
+    initialLocation: Routes.adminPersonnesElevePour(fiche.id),
+    routes: <RouteBase>[
+      GoRoute(
+        path: Routes.adminPersonnesEleve,
+        builder: (BuildContext _, GoRouterState e) =>
+            FicheEleveDirectionPage(eleveId: e.pathParameters['eleveId'] ?? ''),
+      ),
+    ],
+  );
+  addTearDown(routeur.dispose);
+  await tester.pumpWidget(
+    _app(routeur, <Override>[
+      portFicheEleveDirectionProvider.overrideWithValue(_PortFiche(fiche)),
+      serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+      horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(horsLigne)),
+      surchargeTarifs(prix),
+      portTarifsParticuliersProvider.overrideWithValue(tarifs),
+    ]),
+  );
+  await stabiliser(tester);
+  if (geste != null) {
+    final Finder bouton = find.byKey(SectionPaiementFiche.cleGeste(geste));
+    await tester.ensureVisible(bouton);
+    await tester.tap(bouton);
+    await stabiliser(tester);
+  } else {
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(SectionPaiementFiche.cle)),
+    );
+    await stabiliser(tester);
+  }
+  for (final (Key cle, String texte) in saisies) {
+    await tester.enterText(
+      find.descendant(of: find.byKey(cle), matching: find.byType(EditableText)),
+      texte,
+    );
+    await stabiliser(tester);
+  }
+  if (envoyer) {
+    final Finder bouton = find.byKey(FeuilleTarifParticulier.cleEnvoyer);
+    await tester.ensureVisible(bouton);
+    await tester.tap(bouton);
+    await stabiliser(tester);
+  }
+  await capturer(tester, nom);
+  expect(tester.takeException(), isNull);
+}
+
+const String _mariam = DonneesFinanceDemo.mariamId;
+const String _ibrahim = DonneesFinanceDemo.ibrahimId;
+
+/// Mariam doit decembre (18,75 $), Ibrahim peut payer janvier (55 $), l'acces
+/// d'Aicha est offert, Youssouf a deja paye.
+ServeurPaiement _serveur({bool formulaire = false}) =>
+    ServeurPaiement(<ProfilServeur>[
+      ProfilServeur(_mariam, 'Mariam', du: 1875, suivant: 5500),
+      ProfilServeur(_ibrahim, 'Ibrahim', suivant: 5500),
+      ProfilServeur('p-aicha', 'Aïcha', accesOffertJusquA: '2027-02-28'),
+      ProfilServeur('p-youssouf', 'Youssouf'),
+    ], formulaire: formulaire);
+
+/// Les finances de la famille, rendues par [lecture].
+class _Finances extends PaiementsFoyerFinanceDemo {
+  const _Finances(this.lecture) : super(JeuFoyerFinance.tousFinances);
+
+  final Future<FinancesFoyer> Function() lecture;
+
+  @override
+  Future<FinancesFoyer> finances() => lecture();
+}
+
+/// Les finances de decembre de [profils], telles que le serveur les rend.
+_Finances _decembre(List<FinancesProfil> profils) => _Finances(
+  () async => FinancesFoyer(
+    synthese: SyntheseFoyer(
+      totalSoldes: const Montant(0, 'USD'),
+      aPayerCeMois: const Montant(0, 'USD'),
+      profilsFinances: profils.length,
+      profils: profils.length,
+      paiementsDuMois: 1,
+    ),
+    profils: profils,
+  ),
+);
+
+/// Un profil dont decembre est regle, au prix [paye] apres [reduction].
+FinancesProfil _decembreRegle(
+  String id,
+  String prenom, {
+  required NatureLigneMensualite reduction,
+  required int paye,
+  required int suivant,
+}) => FinancesProfil(
+  profilId: id,
+  prenom: prenom,
+  cleAccent: 'accent-$id',
+  estAdulte: false,
+  etat: EtatFinancier.finance,
+  solde: const Montant(0, 'USD'),
+  periode: PeriodeFinancee(
+    debut: DateTime(2026, 12),
+    fin: DateTime(2026, 12, 31),
+  ),
+  prochainDebit: ProchainDebit(
+    date: DateTime(2027),
+    montant: Montant(suivant, 'USD'),
+  ),
+  mensualite: Montant(paye, 'USD'),
+  lignesMensualite: <LigneMensualite>[
+    const LigneMensualite(
+      nature: NatureLigneMensualite.tarif,
+      montant: Montant(5500, 'USD'),
+    ),
+    LigneMensualite(nature: reduction, montant: Montant(paye - 5500, 'USD')),
+  ],
+);
+
+final FinancesProfil _mariamPaye = _decembreRegle(
+  _mariam,
+  'Mariam',
+  reduction: NatureLigneMensualite.prorata,
+  paye: 1875,
+  suivant: 5500,
+);
+
+final FinancesProfil _ibrahimOffert = _decembreRegle(
+  _ibrahim,
+  'Ibrahim',
+  reduction: NatureLigneMensualite.accesOffert,
+  paye: 0,
+  suivant: 0,
+);
+
+/// Monte la famille devant [serveur], ouvre [depart], joue [gestes], capture.
+Future<void> _famille(
+  WidgetTester tester,
+  String nom, {
+  required Size taille,
+  required ServeurPaiement serveur,
+  required String depart,
+  PortPaiementsFoyer? finances,
+  bool horsLigne = false,
+  Future<void> Function()? gestes,
+  Finder? montrer,
+}) async {
+  final bool tel = taille.width < 600;
+  fixerVueCapture(
+    tester,
+    taille,
+    tel ? 2 : 1,
+    zoneSure: tel ? _zone : EdgeInsets.zero,
+  );
+  late GoRouter routeur;
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: relanceBornee,
+      overrides: <Override>[
+        ...surchargesPaiement(
+          serveur,
+          finances: finances,
+          horsLigne: () => Stream<bool>.value(horsLigne),
+        ),
+        horlogeFoyerProvider.overrideWithValue(() => DateTime(2026, 12, 24)),
+      ],
+      child: TranslationProvider(
+        child: RepaintBoundary(
+          key: cadreCapture,
+          child: Consumer(
+            builder: (BuildContext context, WidgetRef ref, Widget? _) {
+              routeur = ref.read(routeurProvider);
+              return MaterialApp.router(
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+                locale: TranslationProvider.of(context).flutterLocale,
+                supportedLocales: AppLocaleUtils.supportedLocales,
+                localizationsDelegates: GlobalMaterialLocalizations.delegates,
+                routerConfig: routeur,
+              );
+            },
+          ),
+        ),
+      ),
+    ),
+  );
+  await stabiliser(tester);
+  routeur.go(Routes.tuteurFoyer);
+  await stabiliser(tester);
+  if (depart != Routes.tuteurFoyer) {
+    unawaited(routeur.push(depart));
+    await stabiliser(tester);
+  }
+  await gestes?.call();
+  if (montrer != null) {
+    await Scrollable.ensureVisible(tester.element(montrer), alignment: 0.5);
+    await stabiliser(tester);
+  }
+  await capturer(tester, nom);
+  expect(tester.takeException(), isNull);
+}
+
+/// Touche [f], amene a l'ecran.
+Future<void> _toucher(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await stabiliser(tester);
+  await tester.tap(f);
+  await stabiliser(tester);
+}
+
+void main() {
+  setUpAll(chargerPolicesDuDepot);
+
+  for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+    final String l = langue.languageCode;
+    group('PAIEMENT-ECRANS $l', skip: sautSansCapture, () {
+      setUp(() => LocaleSettings.setLocale(langue));
+      for (final (String nom, Size taille) in const <(String, Size)>[
+        ('390', _tel),
+        ('1280', _bureau),
+        ('1440', _large),
+      ]) {
+        testWidgets('1 prix special sans facture, $nom', (
+          WidgetTester tester,
+        ) async {
+          await _direction(
+            tester,
+            _sansFacture,
+            '1_prix_special_${l}_$nom',
+            taille: taille,
+            geste: 'prix',
+          );
+        });
+
+        for (final (String etat, PortTarifsPublics prix, bool horsLigne)
+            in <(String, PortTarifsPublics, bool)>[
+              ('chargement', _Prix(() => Completer<Object?>().future), false),
+              ('erreur', _Prix(() async => throw StateError('panne')), false),
+              (
+                'hors_ligne',
+                _Prix(() async => throw TimeoutException('coupure')),
+                true,
+              ),
+            ]) {
+          testWidgets('1 prix special, $etat, $nom', (
+            WidgetTester tester,
+          ) async {
+            await _direction(
+              tester,
+              _sansFacture,
+              '1_etat_${etat}_${l}_$nom',
+              taille: taille,
+              geste: 'prix',
+              prix: prix,
+              horsLigne: horsLigne,
+            );
+          });
+        }
+
+        testWidgets('2 apercu avant d accorder, $nom', (
+          WidgetTester tester,
+        ) async {
+          await _direction(
+            tester,
+            _sansFacture,
+            '2_apercu_${l}_$nom',
+            taille: taille,
+            geste: 'prix',
+            saisies: const <(Key, String)>[
+              (FeuilleTarifParticulier.cleMontant, '5'),
+            ],
+          );
+        });
+
+        testWidgets('2 c est accorde, $nom', (WidgetTester tester) async {
+          await _direction(
+            tester,
+            _sansFacture,
+            '2_accorde_${l}_$nom',
+            taille: taille,
+            geste: 'prix',
+            saisies: const <(Key, String)>[
+              (FeuilleTarifParticulier.cleMontant, '5'),
+              (FeuilleTarifParticulier.cleRaison, 'Aide'),
+            ],
+            envoyer: true,
+          );
+        });
+
+        testWidgets('3 une remise en cours, $nom', (WidgetTester tester) async {
+          await _direction(
+            tester,
+            _prixEnCours,
+            '3_remise_en_cours_${l}_$nom',
+            taille: taille,
+          );
+        });
+
+        testWidgets('3 deja active, $nom', (WidgetTester tester) async {
+          await _direction(
+            tester,
+            _sansFacture,
+            '3_deja_active_${l}_$nom',
+            taille: taille,
+            geste: 'prix',
+            tarifs: _Tarifs(<TarifParticulier>[_remiseFinie]),
+          );
+        });
+
+        final String paiement = Routes.rechargePour(const <String>[]);
+        final String paiementMariam = Routes.rechargePour(const <String>[
+          _mariam,
+        ]);
+
+        testWidgets('4 la liste, avant de payer, $nom', (
+          WidgetTester tester,
+        ) async {
+          await _famille(
+            tester,
+            '4_liste_${l}_$nom',
+            taille: taille,
+            serveur: _serveur(),
+            depart: paiementMariam,
+          );
+        });
+
+        testWidgets('4 apres le paiement de decembre, $nom', (
+          WidgetTester tester,
+        ) async {
+          await _famille(
+            tester,
+            '4_apres_paiement_${l}_$nom',
+            taille: taille,
+            serveur: _serveur()..regler(const <String>[_mariam]),
+            depart: paiementMariam,
+          );
+        });
+
+        testWidgets('4 chargement, $nom', (WidgetTester tester) async {
+          final ServeurPaiement serveur = _serveur()
+            ..attente = Completer<void>();
+          await _famille(
+            tester,
+            '4_etat_chargement_${l}_$nom',
+            taille: taille,
+            serveur: serveur,
+            depart: paiement,
+          );
+          serveur.attente!.complete();
+          await stabiliser(tester);
+        });
+
+        testWidgets('4 vide, $nom', (WidgetTester tester) async {
+          await _famille(
+            tester,
+            '4_etat_vide_${l}_$nom',
+            taille: taille,
+            serveur: ServeurPaiement(<ProfilServeur>[]),
+            depart: paiement,
+          );
+        });
+
+        testWidgets('4 erreur, $nom', (WidgetTester tester) async {
+          await _famille(
+            tester,
+            '4_etat_erreur_${l}_$nom',
+            taille: taille,
+            serveur: _serveur()..panneLecture = StateError('panne'),
+            depart: paiement,
+          );
+        });
+
+        testWidgets('4 hors ligne, $nom', (WidgetTester tester) async {
+          await _famille(
+            tester,
+            '4_etat_hors_ligne_${l}_$nom',
+            taille: taille,
+            serveur: _serveur()..panneLecture = TimeoutException('coupure'),
+            depart: paiement,
+            horsLigne: true,
+          );
+        });
+
+        testWidgets('5 le montant a change, $nom', (WidgetTester tester) async {
+          final ServeurPaiement serveur = _serveur();
+          await _famille(
+            tester,
+            '5_montant_change_${l}_$nom',
+            taille: taille,
+            serveur: serveur,
+            depart: paiement,
+            gestes: () async {
+              serveur.regler(const <String>[_mariam]);
+              await _toucher(
+                tester,
+                find.byKey(RechargeFoyerPage.caseDe(_mariam)),
+              );
+            },
+            montrer: find.text(t.adulte.recharge.montantChangeTitre),
+          );
+        });
+
+        testWidgets('5 refuse, $nom', (WidgetTester tester) async {
+          await _famille(
+            tester,
+            '5_refus_${l}_$nom',
+            taille: taille,
+            serveur: _serveur()..refuseTout = true,
+            depart: paiement,
+            gestes: () =>
+                _toucher(tester, find.byKey(RechargeFoyerPage.caseDe(_mariam))),
+            montrer: find.text(t.adulte.recharge.refusTitre),
+          );
+        });
+
+        testWidgets('5 coupure, $nom', (WidgetTester tester) async {
+          await _famille(
+            tester,
+            '5_coupure_${l}_$nom',
+            taille: taille,
+            serveur: _serveur()
+              ..panneVerification = TimeoutException('coupure'),
+            depart: paiement,
+            gestes: () =>
+                _toucher(tester, find.byKey(RechargeFoyerPage.caseDe(_mariam))),
+            montrer: find.text(t.adulte.recharge.verificationEchecTitre),
+          );
+        });
+
+        /// Paie decembre de Mariam dans le formulaire de la page.
+        Future<void> payer(WidgetTester tester) async {
+          await _toucher(tester, find.byKey(RechargeFoyerPage.payerKey));
+          tester
+              .widget<FormulaireStripe>(find.byType(FormulaireStripe))
+              .onTermine();
+          await stabiliser(tester);
+        }
+
+        testWidgets('6 paiement envoye, $nom', (WidgetTester tester) async {
+          await _famille(
+            tester,
+            '6_envoye_${l}_$nom',
+            taille: taille,
+            serveur: _serveur(formulaire: true),
+            depart: paiementMariam,
+            gestes: () => payer(tester),
+          );
+        });
+
+        testWidgets('6 confirme sans geste, $nom', (WidgetTester tester) async {
+          final ServeurPaiement serveur = _serveur(formulaire: true);
+          await _famille(
+            tester,
+            '6_confirme_${l}_$nom',
+            taille: taille,
+            serveur: serveur,
+            depart: paiementMariam,
+            gestes: () async {
+              await payer(tester);
+              serveur.crediter();
+              await tester.pump(AppDelais.confirmationPaiement.first);
+              await stabiliser(tester);
+            },
+          );
+        });
+
+        testWidgets('6 la confirmation tarde, $nom', (
+          WidgetTester tester,
+        ) async {
+          await _famille(
+            tester,
+            '6_attente_longue_${l}_$nom',
+            taille: taille,
+            serveur: _serveur(formulaire: true),
+            depart: paiementMariam,
+            gestes: () async {
+              await payer(tester);
+              for (final Duration d in AppDelais.confirmationPaiement) {
+                await tester.pump(d);
+                await stabiliser(tester);
+              }
+            },
+          );
+        });
+
+        testWidgets('6 chargement, $nom', (WidgetTester tester) async {
+          final ServeurPaiement serveur = _serveur(formulaire: true)
+            ..attenteSuivi = Completer<void>();
+          await _famille(
+            tester,
+            '6_etat_chargement_${l}_$nom',
+            taille: taille,
+            serveur: serveur,
+            depart: paiementMariam,
+            gestes: () => payer(tester),
+          );
+          serveur.attenteSuivi!.complete();
+          await stabiliser(tester);
+        });
+
+        for (final (String etat, Object panne, bool horsLigne)
+            in <(String, Object, bool)>[
+              ('erreur', StateError('panne'), false),
+              ('hors_ligne', TimeoutException('coupure'), true),
+            ]) {
+          testWidgets('6 $etat, $nom', (WidgetTester tester) async {
+            await _famille(
+              tester,
+              '6_etat_${etat}_${l}_$nom',
+              taille: taille,
+              serveur: _serveur()..panneSuivi = panne,
+              depart: Routes.resultatRechargePour('c1'),
+              horsLigne: horsLigne,
+            );
+          });
+        }
+
+        testWidgets('7 mois paye, $nom', (WidgetTester tester) async {
+          await _famille(
+            tester,
+            '7_mois_paye_${l}_$nom',
+            taille: taille,
+            serveur: _serveur(),
+            finances: _decembre(<FinancesProfil>[_mariamPaye, _ibrahimOffert]),
+            depart: Routes.ficheEleveSousPage(_mariam, 'finances'),
+            montrer: find.byKey(FinancesElevePage.detailKey),
+          );
+        });
+
+        for (final (String etat, _Finances finances, bool horsLigne)
+            in <(String, _Finances, bool)>[
+              (
+                'chargement',
+                _Finances(() => Completer<FinancesFoyer>().future),
+                false,
+              ),
+              ('vide', _decembre(const <FinancesProfil>[]), false),
+              (
+                'erreur',
+                _Finances(() async => throw StateError('panne')),
+                false,
+              ),
+              (
+                'hors_ligne',
+                _Finances(() async => throw TimeoutException('coupure')),
+                true,
+              ),
+            ]) {
+          testWidgets('7 $etat, $nom', (WidgetTester tester) async {
+            await _famille(
+              tester,
+              '7_etat_${etat}_${l}_$nom',
+              taille: taille,
+              serveur: _serveur(),
+              finances: finances,
+              depart: Routes.ficheEleveSousPage(_mariam, 'finances'),
+              horsLigne: horsLigne,
+            );
+          });
+        }
+
+        testWidgets('7 acces offert, $nom', (WidgetTester tester) async {
+          await _famille(
+            tester,
+            '7_acces_offert_${l}_$nom',
+            taille: taille,
+            serveur: _serveur(),
+            finances: _decembre(<FinancesProfil>[_mariamPaye, _ibrahimOffert]),
+            depart: Routes.ficheEleveSousPage(_ibrahim, 'finances'),
+            montrer: find.byKey(FinancesElevePage.detailKey),
+          );
+        });
+
+        testWidgets('7 famille sans rien a payer, $nom', (
+          WidgetTester tester,
+        ) async {
+          await _famille(
+            tester,
+            '7_foyer_rien_a_payer_${l}_$nom',
+            taille: taille,
+            serveur: ServeurPaiement(<ProfilServeur>[
+              ProfilServeur(
+                _ibrahim,
+                'Ibrahim',
+                accesOffertJusquA: '2027-02-28',
+              ),
+            ]),
+            finances: _decembre(<FinancesProfil>[_ibrahimOffert]),
+            depart: Routes.tuteurFoyer,
+          );
+        });
+      }
+    });
+  }
+}
