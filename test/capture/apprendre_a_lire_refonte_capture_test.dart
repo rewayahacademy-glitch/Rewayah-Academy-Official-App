@@ -18,6 +18,7 @@ import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
+import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
@@ -62,8 +63,9 @@ void main() {
   });
 
   /// La place, dans le livre, ou commence cette ligne de la table : la meme que
-  /// le lecteur garde quand on lit.
-  PlaceLivre placeDe(PartieLivre partie, String ligne) {
+  /// le lecteur garde quand on lit. [numero] : la page de la lecon qui porte
+  /// cette ligne numerotee.
+  PlaceLivre placeDe(PartieLivre partie, String ligne, {int? numero}) {
     final VoletLivre volet = const ReglageLivre()
         .plan(LivreClasse.apprendre)
         .volets
@@ -73,13 +75,16 @@ void main() {
       jsonDecode(utf8.decode(fichiersDuSite[source.chemin]!))
           as Map<String, Object?>,
     );
-    final int page = lu
+    int page = lu
         .chapitres('')
         .firstWhere(
           (ChapitreLivre c) =>
               c.code == ligne || c.code == null && c.titre == ligne,
         )
         .page;
+    while (numero != null && lu.page('', page).lieu.fin < numero) {
+      page++;
+    }
     return PlaceLivre(
       partie: partie,
       pages: PlaceLivre.pagesDe(LivreClasse.apprendre, volet),
@@ -156,6 +161,35 @@ void main() {
         );
         await capturerLivre(tester, '$nom-390-sombre');
       }
+    });
+
+    // Les noms arabes des regles, a cote de leur titre francais ; et les memes
+    // dans la feuille de l'enseignant.
+    testWidgets('les noms arabes des regles', (WidgetTester tester) async {
+      for (final (String nom, PartieLivre partie, String lecon, int ligne)
+          in const <(String, PartieLivre, String, int)>[
+            ('15-lecon-4-le-premier-nom', PartieLivre.lettres, 'L4', 8),
+            ('16-lecon-43-deux-noms', PartieLivre.lecture, 'L43', 8),
+          ]) {
+        await ouvrirA(
+          tester,
+          placeDe(partie, lecon, numero: ligne),
+          _largeurs['390']!,
+          ThemeMode.light,
+        );
+        await capturerLivre(tester, '$nom-390');
+      }
+      await ouvrirA(
+        tester,
+        placeDe(PartieLivre.lecture, 'L38'),
+        _largeurs['390']!,
+        ThemeMode.light,
+      );
+      await tester.tap(find.byKey(LecteurLivrePage.allerAKey));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(FeuilleAllerALivre.aDireKey));
+      await tester.pumpAndSettle();
+      await capturerLivre(tester, '17-a-dire-les-noms-de-la-lecon-38-390');
     });
 
     testWidgets('la table du livre', (WidgetTester tester) async {

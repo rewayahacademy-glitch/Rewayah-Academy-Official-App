@@ -12,12 +12,15 @@
 | `06-lecon-des-phrases` | Leçon 6 : de petites phrases |
 | `07-lecon-ecriture-de-tous-les-jours` | Leçon 14 : l'écriture de tous les jours, à côté de celle du Mushaf |
 | `08-lecon-la-chadda` | Leçon 32 : un signe nouveau au chapitre 5 |
-| `09-lecon-une-regle` | Leçon 39 : une règle de récitation |
+| `09-lecon-une-regle` | Leçon 39 : une règle de récitation, avec son nom arabe au-dessus du titre |
 | `10-lecon-les-signes-d-arret` | Leçon 44 : les signes d'arrêt, dans des versets entiers |
 | `11-revision` | Une révision de fin de chapitre |
 | `12-petit-texte` | Un paragraphe entier, écrit pour la lecture |
 | `13-fin-du-chapitre-1` | La fin d'un chapitre, qui annonce le suivant |
 | `14-la-table-du-livre` | La table, ouverte à la leçon 5 |
+| `15-lecon-4-le-premier-nom` | Leçon 4, ligne 8 : le premier nom arabe d'une règle, à côté du petit titre. Le seul que l'élève ne sait pas encore lire : il est là pour l'enseignant |
+| `16-lecon-43-deux-noms` | Leçon 43, lignes 5 à 8 : deux noms de règles, chacun à côté de son petit titre |
+| `17-a-dire-les-noms-de-la-lecon-38` | La feuille « À dire » de l'enseignant : les mêmes noms, leur « ya » final avec ses deux points |
 
 Ce que ces images ne prouvent pas : qu'un enfant lit bien ces pages. Il faut une vraie séance, et l'œil d'un enseignant.
 
