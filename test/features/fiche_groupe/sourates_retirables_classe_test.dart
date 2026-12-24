@@ -23,20 +23,8 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 }
 
 const List<SourateBases> _bases = <SourateBases>[
-  SourateBases(
-    ordre: 1,
-    numero: 1,
-    nom: 'Al-Fatiha',
-    nomArabe: 'الفاتحة',
-    validee: true,
-  ),
-  SourateBases(
-    ordre: 2,
-    numero: 114,
-    nom: 'An-Nas',
-    nomArabe: 'الناس',
-    validee: true,
-  ),
+  SourateBases(ordre: 1, numero: 1, validee: true),
+  SourateBases(ordre: 2, numero: 114, validee: true),
 ];
 
 /// Le serveur des sourates : ce qui se retire, et les retraits demandes.
@@ -131,7 +119,7 @@ void main() {
     );
     expect(
       find.text(
-        t.souratesRetirables.ligne(eleve: 'Yasmine', sourate: 'An-Nas'),
+        t.souratesRetirables.ligne(eleve: 'Yasmine', sourate: 'An-Nâs'),
       ),
       findsOneWidget,
     );

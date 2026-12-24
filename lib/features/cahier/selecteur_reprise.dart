@@ -194,6 +194,8 @@ class _FeuilleRepriseEtat extends ConsumerState<FeuilleReprise> {
         .where(
           (SourateVM s) =>
               s.numero == numero ||
+              // Tape comme a l'ecran, ou comme le corpus l'ecrit.
+              RechercheCatalogue.normaliser(s.nom).contains(cle) ||
               RechercheCatalogue.normaliser(s.nomTranslittere).contains(cle),
         )
         .toList(growable: false);
@@ -291,10 +293,7 @@ class _FeuilleRepriseEtat extends ConsumerState<FeuilleReprise> {
               OptionChoix(
                 cle: FeuilleReprise.sourateKey(v.numero),
                 valeur: '${v.numero}',
-                libelle: s.repriseSourate(
-                  numero: '${v.numero}',
-                  nom: v.nomTranslittere,
-                ),
+                libelle: s.repriseSourate(numero: '${v.numero}', nom: v.nom),
                 description: s.repriseVersets(n: v.nombreVersets),
               ),
           ],

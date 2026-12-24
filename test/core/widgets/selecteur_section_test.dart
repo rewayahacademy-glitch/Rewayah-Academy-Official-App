@@ -47,6 +47,7 @@ Future<List<int>> _monter(
   Brightness luminosite = Brightness.light,
   TextDirection direction = TextDirection.ltr,
   bool menuAuContenu = false,
+  bool epouseSegments = false,
 }) async {
   fixerVue(tester, Size(largeur, 800));
   final List<int> choix = <int>[];
@@ -69,6 +70,7 @@ Future<List<int>> _monter(
                   ],
                   onChange: choix.add,
                   menuAuContenu: menuAuContenu,
+                  epouseSegments: epouseSegments,
                 ),
               ),
             ),
@@ -326,6 +328,28 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets(
+      'avec epouseSegments, le selecteur ne prend que la place de son '
+      'menu : une commande peut se poser a cote',
+      (WidgetTester tester) async {
+        await _monter(tester, _huit, largeur: 1440, menuAuContenu: true);
+        final Size menu = tester.getSize(find.byType(MenuFiltre<int>));
+        expect(tester.getSize(find.byType(SelecteurSection<int>)).width, 1408);
+        await _monter(
+          tester,
+          _huit,
+          largeur: 1440,
+          menuAuContenu: true,
+          epouseSegments: true,
+        );
+        expect(tester.getSize(find.byType(MenuFiltre<int>)), menu);
+        expect(
+          tester.getSize(find.byType(SelecteurSection<int>)).width,
+          menu.width,
+        );
+      },
+    );
   });
 
   group('texte agrandi : jamais de debordement, jamais de defilement', () {

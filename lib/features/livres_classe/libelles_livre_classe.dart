@@ -66,7 +66,7 @@ String nomDeLaSourate(WidgetRef ref, int numero) =>
         .value
         ?.where((Sourate s) => s.numero == numero)
         .firstOrNull
-        ?.nomTranslittere ??
+        ?.nom ??
     t.livresClasse.sourate(numero: numero);
 
 /// Ou l'on est, en mots : la sourate et ses versets, la lecon et ses lignes,

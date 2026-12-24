@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/accessibilite/mode_accessibilite.dart';
+import '../../../core/coran/noms_sourates.dart';
 import '../../../core/domain/enums.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/i18n/villes_fuseau.dart';
@@ -96,26 +97,26 @@ String libelleQuantite(QuantiteMemorisee m) => switch (m) {
   QuantiteMemorisee.coranEntier => t.onboarding.memorise.tout,
 };
 
-/// Le nom d'une sourate des bases.
-String nomSourate(String code) => switch (code) {
-  'fatiha' => t.onboarding.sourates.fatiha,
-  'nas' => t.onboarding.sourates.nas,
-  'falaq' => t.onboarding.sourates.falaq,
-  'ikhlas' => t.onboarding.sourates.ikhlas,
-  'masad' => t.onboarding.sourates.masad,
-  'nasr' => t.onboarding.sourates.nasr,
-  'kafirun' => t.onboarding.sourates.kafirun,
-  'kawthar' => t.onboarding.sourates.kawthar,
-  'maun' => t.onboarding.sourates.maun,
-  'quraysh' => t.onboarding.sourates.quraysh,
-  'fil' => t.onboarding.sourates.fil,
-  'humaza' => t.onboarding.sourates.humaza,
-  'asr' => t.onboarding.sourates.asr,
-  'takathur' => t.onboarding.sourates.takathur,
-  'qaria' => t.onboarding.sourates.qaria,
-  'adiyat' => t.onboarding.sourates.adiyat,
-  _ => t.onboarding.sourates.zalzala,
-};
+/// Le nom d'une sourate des bases, par son code d'inscription.
+String nomSourate(String code) => nomDeSourate(switch (code) {
+  'fatiha' => 1,
+  'nas' => 114,
+  'falaq' => 113,
+  'ikhlas' => 112,
+  'masad' => 111,
+  'nasr' => 110,
+  'kafirun' => 109,
+  'kawthar' => 108,
+  'maun' => 107,
+  'quraysh' => 106,
+  'fil' => 105,
+  'humaza' => 104,
+  'asr' => 103,
+  'takathur' => 102,
+  'qaria' => 101,
+  'adiyat' => 100,
+  _ => 99,
+});
 
 /// Le titre d'un groupe de langues.
 String nomGroupeLangues(GroupeLangues g) => switch (g) {

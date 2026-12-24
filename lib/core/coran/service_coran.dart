@@ -10,6 +10,7 @@ import '../livres/chargeur_livres.dart' show EchecLivre, MotifEchecLivre;
 import '../livres/moteur_livres.dart' show chargeurLivresProvider;
 import '../observabilite/journal_dev.dart';
 import 'corpus_tanzil.dart';
+import 'noms_sourates.dart';
 
 /// Le code de l'edition de reference, pose par la migration `0007`.
 ///
@@ -49,11 +50,18 @@ class Sourate {
   /// Son rang, de 1 a 114.
   final int numero;
 
-  /// Son nom en arabe.
+  /// Son nom en arabe, tel que le corpus l'ecrit : pour chercher.
   final String nomArabe;
 
-  /// Son nom translittere, pour un lecteur qui ne lit pas encore l'arabe.
+  /// Son nom en lettres latines, tel que le corpus l'ecrit (« An-Naas ») : pour
+  /// chercher, jamais a l'ecran.
   final String nomTranslittere;
+
+  /// Son nom a l'ecran, dans la langue de l'application.
+  String get nom => nomDeSourate(numero);
+
+  /// Son nom en arabe a l'ecran, quelle que soit la langue.
+  String get titreArabe => nomArabeDeSourate(numero, nomArabe);
 
   /// `mecque` ou `medine`.
   final String lieuRevelation;
