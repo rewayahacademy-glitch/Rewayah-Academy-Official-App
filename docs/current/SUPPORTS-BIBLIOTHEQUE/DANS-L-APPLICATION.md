@@ -62,7 +62,11 @@ Le texte, la mise en page et leurs contrôles sont sur la branche `claude/suppor
 1. `20261226280000_livres_de_classe.sql` : cinq documents de plus, **fermés**. À installer après la mise en ligne de l'application : avant, la direction verrait cinq fiches sans page à ouvrir.
 2. `20261226280100_livres_de_classe_ouverts.sql` : elle les ouvre d'un coup aux inscrits. À installer une fois les livres regardés. La direction peut aussi les ouvrir un par un, sans elle.
 
-Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 DROP, 0 TRUNCATE. Rejouables.
+Aucune fonction, aucune politique, aucun droit existant ne change par ces deux fichiers. 0 DELETE, 0 DROP, 0 TRUNCATE. Rejouables.
+
+### Une troisième, en attente du directeur
+
+`20261226280200_juz_amma_ouvert.sql` : Juz 'Amma en grands mots se lit comme le Moushaf, même sans accès payé. **Ne pas l'installer sans la décision du directeur.** Un seul passage change dans la fonction de la liste (`private.n4_ressource_lisible`) et dans la politique `library_resource_lecture` ; ni `private.coran_id()`, ni les quatre autres livres, ni l'âge, ni ce que la direction ferme. Si l'un des deux passages a été réécrit entre-temps, elle s'arrête sans rien changer. Essai : `supabase/tests/scenarios_juz_amma_ouvert.sql`. Empreintes, avant puis après : fonction `06c5c11b…` puis `bcacdfcf…`, politique `392b9dd1…` puis `fc5286eb…` ; celles d'avant sont celles de la production, lues le 24/12/2026.
 
 ## Ce qui bouge par rapport à l'application actuelle
 
