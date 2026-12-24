@@ -19191,11 +19191,18 @@
         "invitation": "Touchez Réessayer dans un instant."
       },
       "rayonPlusLoin": "Pour aller plus loin",
+      "aVenir": {
+        "enfants": "Enfants",
+        "jeunes": "Jeunes",
+        "adultes": "Adultes",
+        "familles": "Familles",
+        "bientot": "Bientôt",
+        "phrase": "Bientôt. Ces livres sont en préparation."
+      },
       "rayonCoursVide": {
         "message": "Les documents des cours arriveront ici",
         "invitation": "Ils apparaissent dès que l'académie les publie."
       },
-      "rayonPlusLoinVide": "D'autres documents arriveront ici",
       "affichage": {
         "libelle": "Affichage des documents",
         "grille": "Grille",
@@ -24288,6 +24295,13 @@
       "ablutions": "Les ablutions",
       "priere": "La prière",
       "invocations": "Les invocations quotidiennes"
+    },
+    "descriptions": {
+      "coran": "Al-Fatiha et le dernier juz du Coran, en grands mots, avec peu de lignes par page.",
+      "apprendre": "Des lettres jusqu'à la lecture dans le Coran, leçon par leçon. Chaque ligne a son numéro.",
+      "ablutions": "Les gestes des ablutions, dans l'ordre\u00a0: un dessin et une phrase par page.",
+      "priere": "Les gestes de la prière, dans l'ordre\u00a0: un dessin, et ce qu'on dit.",
+      "invocations": "Les paroles de tous les jours, du réveil au coucher\u00a0: une par page."
     },
     "parties": {
       "lettres": "Les lettres",

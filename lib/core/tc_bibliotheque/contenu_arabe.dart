@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../accessibilite/texte_sans_coupure.dart';
 import '../theme/app_typography.dart';
 
 /// Vrai quand [texte] contient au moins une lettre ou un signe de l'écriture
@@ -43,3 +44,53 @@ Widget dirigerContenuArabe(String texte, Widget enfant) =>
     commenceParArabe(texte)
     ? Directionality(textDirection: TextDirection.rtl, child: enfant)
     : enfant;
+
+/// Le titre ou la description d'un document.
+///
+/// - Un contenu arabe a la police du Coran et se lit de droite a gauche, meme
+///   dans une interface francaise ; un contenu francais se lit de gauche a
+///   droite, meme dans une interface arabe (son point final reste a sa fin), et
+///   s'aligne avec le reste de la page.
+/// - Des mots ecrits par l'application ([deLApplication]) gardent la police et
+///   le sens de l'interface.
+class TexteContenu extends StatelessWidget {
+  /// Cree le texte.
+  const TexteContenu(
+    this.texte, {
+    required this.style,
+    super.key,
+    this.deLApplication = false,
+    this.lignes,
+  });
+
+  /// Le texte.
+  final String texte;
+
+  /// Son style, hors police.
+  final TextStyle style;
+
+  /// Vrai quand ces mots viennent des textes de l'application.
+  final bool deLApplication;
+
+  /// Le nombre de lignes montrees, en mots entiers ; `null` : toutes.
+  final int? lignes;
+
+  @override
+  Widget build(BuildContext context) {
+    if (deLApplication) {
+      return TexteSansCoupure(texte, lignesAbrege: lignes, style: style);
+    }
+    final bool latinEnArabe =
+        Directionality.of(context) == TextDirection.rtl &&
+        !commenceParArabe(texte);
+    final Widget rendu = TexteSansCoupure(
+      texte,
+      lignesAbrege: lignes,
+      style: styleContenuArabe(texte, style),
+      textAlign: latinEnArabe ? TextAlign.end : null,
+    );
+    return latinEnArabe
+        ? Directionality(textDirection: TextDirection.ltr, child: rendu)
+        : dirigerContenuArabe(texte, rendu);
+  }
+}

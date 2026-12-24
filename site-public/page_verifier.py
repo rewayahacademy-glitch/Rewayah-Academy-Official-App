@@ -25,7 +25,7 @@ TEXTES: dict[str, dict] = {
     "fr": {
         "titre": "Vérifier un document",
         "intro": "Certificat, reçu, contrat ou carte de membre : saisissez le code écrit sur le document, "
-                 "ou scannez son code carré.",
+                 "ou scannez son QR code.",
         "champ": "Code du document", "aide": "12 lettres et chiffres, par exemple 7K2M-9QXR-4TBD",
         "bouton": "Vérifier", "attente": "Vérification", "incomplet": "Un code a 12 lettres et chiffres. Recopiez-le en entier.",
         "sans_js": "Cette page a besoin de JavaScript pour lire le code. Sans lui, écrivez-nous depuis la page Contact.",
@@ -127,7 +127,7 @@ TEXTES: dict[str, dict] = {
     "es": {
         "titre": "Verificar un documento",
         "intro": "Certificado, recibo, contrato o carné de miembro: escriba el código que figura en el documento, o escanee su código "
-                 "cuadrado.",
+                 "QR.",
         "champ": "Código del documento", "aide": "12 letras y cifras, por ejemplo 7K2M-9QXR-4TBD",
         "bouton": "Verificar", "attente": "Verificando", "incomplet": "Un código tiene 12 letras y cifras. Cópielo entero.",
         "sans_js": "Esta página necesita JavaScript para leer el código. Sin él, escríbanos desde la página de contacto.",
@@ -149,7 +149,7 @@ TEXTES: dict[str, dict] = {
                       "compruebe su conexión e inténtelo de nuevo."],
         },
         "lignes": {"type": "Documento", "nom": "Persona", "role": "Función", "matricule": "Matrícula", "emis_le": "Emitido el",
-                   "valable": "Válido hasta", "empreinte": "Huella", "annule": "Anulado el", "remplace": "Reemplazado el"},
+                   "valable": "Válido hasta", "empreinte": "Huella digital", "annule": "Anulado el", "remplace": "Reemplazado el"},
         "types": {"carte_membre": "Carné de miembro", "certificat_inscription": "Certificado de inscripción",
                   "attestation_activite": "Constancia de actividad", "attestation_niveau": "Constancia de nivel",
                   "releve_seances": "Registro de sesiones", "engagement_signe": "Compromiso firmado",
@@ -161,7 +161,7 @@ TEXTES: dict[str, dict] = {
     },
     "pt": {
         "titre": "Verificar um documento",
-        "intro": "Certificado, recibo, contrato ou cartão de membro: escreva o código que está no documento, ou leia o seu código quadrado.",
+        "intro": "Certificado, recibo, contrato ou cartão de membro: escreva o código que está no documento, ou leia o seu código QR.",
         "champ": "Código do documento", "aide": "12 letras e algarismos, por exemplo 7K2M-9QXR-4TBD",
         "bouton": "Verificar", "attente": "A verificar", "incomplet": "Um código tem 12 letras e algarismos. Copie-o por inteiro.",
         "sans_js": "Esta página precisa de JavaScript para ler o código. Sem ele, escreva-nos a partir da página de contacto.",
@@ -200,13 +200,13 @@ TEXTES: dict[str, dict] = {
 PLUS: dict[str, dict] = {
     "fr": {
         "scan": {
-            "bouton": 'Scanner le code carré',
-            "consigne": 'Placez le code carré du document dans le cadre.',
+            "bouton": 'Scanner le QR code',
+            "consigne": 'Placez le QR code du document dans le cadre.',
             "photo": 'Choisir une photo',
             "fermer": 'Fermer la caméra',
-            "refus": 'La caméra n’a pas pu s’ouvrir. Autorisez-la pour ce site, ou choisissez une photo du code carré.',
-            "rien": 'Aucun code carré lisible sur cette photo. Prenez-la de plus près, bien droite.',
-            "autre": 'Ce code carré ne mène pas à Rewayah Academy : ce document ne vient pas de nous. Au moindre doute, écrivez-nous.',
+            "refus": 'La caméra n’a pas pu s’ouvrir. Autorisez-la pour ce site, ou choisissez une photo du QR code.',
+            "rien": 'Aucun QR code lisible sur cette photo. Prenez-la de plus près, bien droite.',
+            "autre": 'Ce QR code ne mène pas à Rewayah Academy : ce document ne vient pas de nous. Au moindre doute, écrivez-nous.',
         },
         "lignes": {
             "academie": 'Signé pour l’académie par',
@@ -359,13 +359,13 @@ PLUS: dict[str, dict] = {
     },
     "es": {
         "scan": {
-            "bouton": 'Escanear el código cuadrado',
-            "consigne": 'Coloque el código cuadrado del documento dentro del marco.',
+            "bouton": 'Escanear el código QR',
+            "consigne": 'Coloque el código QR del documento dentro del marco.',
             "photo": 'Elegir una foto',
             "fermer": 'Cerrar la cámara',
-            "refus": 'No se pudo abrir la cámara. Autorícela para este sitio, o elija una foto del código cuadrado.',
-            "rien": 'No hay ningún código cuadrado legible en esta foto. Tómela de más cerca y bien recta.',
-            "autre": 'Este código cuadrado no lleva a Rewayah Academy: este documento no viene de nosotros. Ante la duda, escríbanos.',
+            "refus": 'No se pudo abrir la cámara. Autorícela para este sitio, o elija una foto del código QR.',
+            "rien": 'No hay ningún código QR legible en esta foto. Tómela de más cerca y bien recta.',
+            "autre": 'Este código QR no lleva a Rewayah Academy: este documento no viene de nosotros. Ante la duda, escríbanos.',
         },
         "lignes": {
             "academie": 'Firmado en nombre de la academia por',
@@ -389,7 +389,7 @@ PLUS: dict[str, dict] = {
             "paye_le": 'Pagado el',
             "sans_fin": 'Sin fecha de fin',
             "verifie_le": 'Verificado el',
-            "empreinte": 'Huella del texto',
+            "empreinte": 'Huella digital',
         },
         "rythme": '{n} × {minutes} minutos por semana',
         "sortes": {
@@ -412,13 +412,13 @@ PLUS: dict[str, dict] = {
     },
     "pt": {
         "scan": {
-            "bouton": 'Ler o código quadrado',
-            "consigne": 'Coloque o código quadrado do documento dentro da moldura.',
+            "bouton": 'Ler o código QR',
+            "consigne": 'Coloque o código QR do documento dentro da moldura.',
             "photo": 'Escolher uma fotografia',
             "fermer": 'Fechar a câmara',
-            "refus": 'Não foi possível abrir a câmara. Autorize-a para este site, ou escolha uma fotografia do código quadrado.',
-            "rien": 'Nenhum código quadrado legível nesta fotografia. Tire-a de mais perto e bem direita.',
-            "autre": 'Este código quadrado não leva à Rewayah Academy: este documento não vem de nós. Em caso de dúvida, escreva-nos.',
+            "refus": 'Não foi possível abrir a câmara. Autorize-a para este site, ou escolha uma fotografia do código QR.',
+            "rien": 'Nenhum código QR legível nesta fotografia. Tire-a de mais perto e bem direita.',
+            "autre": 'Este código QR não leva à Rewayah Academy: este documento não vem de nós. Em caso de dúvida, escreva-nos.',
         },
         "lignes": {
             "academie": 'Assinado pela academia por',
@@ -442,7 +442,7 @@ PLUS: dict[str, dict] = {
             "paye_le": 'Pago em',
             "sans_fin": 'Sem data de fim',
             "verifie_le": 'Verificado em',
-            "empreinte": 'Impressão digital do texto',
+            "empreinte": 'Impressão digital',
         },
         "rythme": '{n} × {minutes} minutos por semana',
         "sortes": {
@@ -495,7 +495,7 @@ h2{font-size:24px;line-height:1.25}
 p{margin:12px 0 0}
 form{margin-top:24px}
 label{display:block;font-weight:600}
-.aide{margin:4px 0 0;color:var(--douce);font-size:14px}
+.aide{margin:4px 0 0;color:var(--douce);font-size:14px}.aide span{white-space:nowrap}
 .saisie{display:flex;gap:12px;margin-top:12px}
 input{flex:1;min-width:0;height:56px;padding:0 16px;border:1px solid var(--bord);border-radius:12px;background:var(--carte);color:var(--encre);
 font:600 20px/1 var(--corps);font-variant-numeric:tabular-nums;text-transform:uppercase}
@@ -652,6 +652,9 @@ if(q){I.value=grouper(lire(q).slice(0,12));
 """
 
 
+EXEMPLE = "7K2M-9QXR-4TBD"   # le code montre sous le champ, dans les cinq langues
+
+
 def source_verification(source_avis: dict | None) -> dict | None:
     """La meme base et la meme cle publique que les avis lus par la page Avis, a la porte de la verification."""
     if not source_avis:
@@ -667,6 +670,7 @@ def page(langue: str, disponibles: list[str], source: dict | None, assets: str) 
     """La page dans une langue. Sans [source] (construction locale), elle s'ouvre et dit qu'elle n'a pas pu verifier."""
     t = TEXTES[langue]
     e = lambda s: html.escape(s, quote=True)  # noqa: E731
+    aide = e(t["aide"]).replace(EXEMPLE, f"<span>{EXEMPLE}</span>")   # un code se lit d'un bloc : jamais coupe en fin de ligne
     sens = DIRECTION.get(langue, "ltr")
     # Sans source publiable, la page ne nomme ni adresse, ni cle, ni en-tete : elle dit que la verification n'a pas abouti.
     entetes = {"apikey": source["cle"], "Content-Type": "application/json", "Accept": "application/json"} if source else {}
@@ -692,7 +696,7 @@ def page(langue: str, disponibles: list[str], source: dict | None, assets: str) 
         f'<header><a href="/{langue}/" aria-label="{e(t["accueil"])}"><img src="{assets}/{logo}" width="1027" height="287" alt=""></a></header>'
         f'<main id="contenu"><h1>{e(t["titre"])}</h1><p>{e(t["intro"])}</p>'
         f'<noscript><p><strong>{e(t["sans_js"])}</strong> <a href="/{langue}/contact">{e(t["contact"])}</a></p></noscript>'
-        f'<form hidden novalidate><label for="code">{e(t["champ"])}</label><p class="aide" id="aide">{e(t["aide"])}</p>'
+        f'<form hidden novalidate><label for="code">{e(t["champ"])}</label><p class="aide" id="aide">{aide}</p>'
         '<div class="saisie"><input id="code" name="c" dir="ltr" maxlength="24" autocomplete="off" autocapitalize="characters" '
         'autocorrect="off" spellcheck="false" aria-describedby="aide manque" required>'
         f'<button type="submit">{e(t["bouton"])}</button></div>'

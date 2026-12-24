@@ -7060,6 +7060,7 @@ class Traductions$livresClasse$fr {
 
 	// Translations
 	late final Traductions$livresClasse$titres$fr titres = Traductions$livresClasse$titres$fr.internal(_root);
+	late final Traductions$livresClasse$descriptions$fr descriptions = Traductions$livresClasse$descriptions$fr.internal(_root);
 	late final Traductions$livresClasse$parties$fr parties = Traductions$livresClasse$parties$fr.internal(_root);
 	late final Traductions$livresClasse$tailles$fr tailles = Traductions$livresClasse$tailles$fr.internal(_root);
 
@@ -31607,11 +31608,8 @@ class Traductions$apprendre$bibliotheque$fr {
 	/// fr: 'Pour aller plus loin'
 	String get rayonPlusLoin => 'Pour aller plus loin';
 
+	late final Traductions$apprendre$bibliotheque$aVenir$fr aVenir = Traductions$apprendre$bibliotheque$aVenir$fr.internal(_root);
 	late final Traductions$apprendre$bibliotheque$rayonCoursVide$fr rayonCoursVide = Traductions$apprendre$bibliotheque$rayonCoursVide$fr.internal(_root);
-
-	/// fr: 'D'autres documents arriveront ici'
-	String get rayonPlusLoinVide => 'D\'autres documents arriveront ici';
-
 	late final Traductions$apprendre$bibliotheque$affichage$fr affichage = Traductions$apprendre$bibliotheque$affichage$fr.internal(_root);
 	late final Traductions$apprendre$bibliotheque$filtres$fr filtres = Traductions$apprendre$bibliotheque$filtres$fr.internal(_root);
 	late final Traductions$apprendre$bibliotheque$type$fr type = Traductions$apprendre$bibliotheque$type$fr.internal(_root);
@@ -39065,6 +39063,30 @@ class Traductions$livresClasse$titres$fr {
 
 	/// fr: 'Les invocations quotidiennes'
 	String get invocations => 'Les invocations quotidiennes';
+}
+
+// Path: livresClasse.descriptions
+class Traductions$livresClasse$descriptions$fr {
+	Traductions$livresClasse$descriptions$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Al-Fatiha et le dernier juz du Coran, en grands mots, avec peu de lignes par page.'
+	String get coran => 'Al-Fatiha et le dernier juz du Coran, en grands mots, avec peu de lignes par page.';
+
+	/// fr: 'Des lettres jusqu'à la lecture dans le Coran, leçon par leçon. Chaque ligne a son numéro.'
+	String get apprendre => 'Des lettres jusqu\'à la lecture dans le Coran, leçon par leçon. Chaque ligne a son numéro.';
+
+	/// fr: 'Les gestes des ablutions, dans l'ordre : un dessin et une phrase par page.'
+	String get ablutions => 'Les gestes des ablutions, dans l\'ordre : un dessin et une phrase par page.';
+
+	/// fr: 'Les gestes de la prière, dans l'ordre : un dessin, et ce qu'on dit.'
+	String get priere => 'Les gestes de la prière, dans l\'ordre : un dessin, et ce qu\'on dit.';
+
+	/// fr: 'Les paroles de tous les jours, du réveil au coucher : une par page.'
+	String get invocations => 'Les paroles de tous les jours, du réveil au coucher : une par page.';
 }
 
 // Path: livresClasse.parties
@@ -62654,6 +62676,33 @@ class Traductions$apprendre$bibliotheque$classeErreur$fr {
 
 	/// fr: 'Touchez Réessayer dans un instant.'
 	String get invitation => 'Touchez Réessayer dans un instant.';
+}
+
+// Path: apprendre.bibliotheque.aVenir
+class Traductions$apprendre$bibliotheque$aVenir$fr {
+	Traductions$apprendre$bibliotheque$aVenir$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Enfants'
+	String get enfants => 'Enfants';
+
+	/// fr: 'Jeunes'
+	String get jeunes => 'Jeunes';
+
+	/// fr: 'Adultes'
+	String get adultes => 'Adultes';
+
+	/// fr: 'Familles'
+	String get familles => 'Familles';
+
+	/// fr: 'Bientôt'
+	String get bientot => 'Bientôt';
+
+	/// fr: 'Bientôt. Ces livres sont en préparation.'
+	String get phrase => 'Bientôt. Ces livres sont en préparation.';
 }
 
 // Path: apprendre.bibliotheque.rayonCoursVide

@@ -12,6 +12,8 @@ import unittest.mock
 from datetime import date
 from pathlib import Path
 
+import balises
+
 SITE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SITE))
 
@@ -33,7 +35,7 @@ ENV = {"SUPABASE_URL": "https://base-de-test.supabase.co", "SUPABASE_PUBLISHABLE
 
 
 def _reglages(page: str) -> dict:
-    return json.loads(re.search(r'id="reglages">(.*?)</script>', page, re.S).group(1))
+    return json.loads(balises.contenus(page, "script", id="reglages")[0])
 
 
 class TextesTest(unittest.TestCase):
@@ -90,7 +92,7 @@ class PageTest(unittest.TestCase):
             self.assertLess(len(page.encode()), 24_000, langue)
             self.assertEqual(_reglages(page)["lecteur"], "/fr/assets/lecteur-qr.js")
             self.assertNotIn('rel="stylesheet"', page)
-            self.assertNotRegex(page, r"<script[^>]+src=")
+            self.assertEqual([a["src"] for a, _ in balises.elements(page, "script") if "src" in a], [])
             self.assertEqual(len(re.findall(r"<img", page)), 1, "le logo seul")
             self.assertIn('content="noindex,follow"', page)
             # Le code ne part pas a un autre site par l'adresse de provenance.
@@ -154,6 +156,13 @@ class ConstructionTest(unittest.TestCase):
         for langue in langues:
             page = (self.sortie / langue / "verifier.html").read_text(encoding="utf-8")
             self.assertEqual(_reglages(page)["url"], "https://base-de-test.supabase.co/rest/v1/rpc/verifier_document")
+
+    def test_l_exemple_de_code_ne_se_coupe_jamais_en_fin_de_ligne(self):
+        for langue in ("fr", "ar", "en", "es", "pt"):
+            page = (self.sortie / langue / "verifier.html").read_text(encoding="utf-8")
+            aide = re.search(r'<p class="aide" id="aide">(.*?)</p>', page, re.S).group(1)
+            self.assertIn(f"<span>{verifier.EXEMPLE}</span>", aide, langue)
+            self.assertIn(".aide span{white-space:nowrap}", page, langue)
 
     def test_le_lien_se_voit_dans_le_menu_le_pied_de_page_et_la_page_contact(self):
         for langue, mot in (("fr", "Vérifier un document"), ("en", "Verify a document"), ("ar", "التحقق من وثيقة"),
