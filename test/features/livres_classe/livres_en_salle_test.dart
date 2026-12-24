@@ -62,6 +62,7 @@ import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart
 import '../../capture/outil_capture.dart';
 import '../../support/captures_livres.dart';
 import '../../support/harnais.dart';
+import '../../support/livre_partie_fermee.dart';
 import '../../support/livres_du_site.dart';
 import '../../support/mushaf_15l.dart'
     show chargerPoliceMadina15, surchargesMadina15;
@@ -327,7 +328,7 @@ void main() {
     test('une page d une partie fermee ne se montre jamais', () {
       final SupportLivreClasse livre = SupportLivreClasse(
         LivreClasse.apprendre,
-        const ReglageLivre(),
+        const ReglageAvecPartieFermee(PartieLivre.voyelles),
       );
       final VoletLivre fermee = livre.plan.volets[1];
       expect(fermee.etat.ressource, isNull);
@@ -467,53 +468,54 @@ void main() {
       await tester.pumpAndSettle();
       expect(envoye().page, 2);
 
-      // « Aller a » : la premiere lecon de « Lire dans le Coran ».
-      final VoletLivre lecture = const ReglageLivre()
-          .plan(LivreClasse.apprendre)
-          .volets[2];
+      // « Aller a » : la lecon 37, la premiere de la troisieme partie, juste
+      // apres l'annonce de son chapitre.
+      int lecon37(AgeLivre age) =>
+          ReglageLivre(age: age)
+              .plan(LivreClasse.apprendre)
+              .volets[2]
+              .etat
+              .premier +
+          1;
+      final int page37 = lecon37(AgeLivre.enfants);
       await _toucher(tester, find.byKey(TiroirCommandesTelephone.cleAllerA));
       await capturerLivre(tester, 'salle_1440_enseignant_aller_a_light');
-      await _toucher(
-        tester,
-        find.byKey(FeuilleAllerALivre.cleEntree(lecture.etat.premier)),
-      );
-      expect(envoye().page, lecture.etat.premier);
+      await _toucher(tester, find.byKey(FeuilleAllerALivre.cleEntree(page37)));
+      expect(envoye().page, page37);
 
       // La table se rouvre a cette lecon, marquee, comme celle du Coran.
       await _toucher(tester, find.byKey(TiroirCommandesTelephone.cleAllerA));
-      final Finder ici = find.byKey(
-        FeuilleAllerALivre.cleEntree(lecture.etat.premier),
-      );
+      final Finder ici = find.byKey(FeuilleAllerALivre.cleEntree(page37));
       expect(ici.hitTestable(), findsOneWidget);
       await capturerLivre(tester, 'salle_1440_enseignant_aller_a_ici_light');
       expect(
         find.descendant(
           of: ici,
-          matching: find.text(
-            t.tc.coran.sommaire.ici(page: '${lecture.etat.premier}'),
-          ),
+          matching: find.text(t.tc.coran.sommaire.ici(page: '$page37')),
         ),
         findsOneWidget,
       );
       Navigator.of(tester.element(find.byType(FeuilleAllerALivre))).pop();
       await tester.pumpAndSettle();
-      // La page d'avant saute la partie pas encore ouverte.
-      await tester.tap(
-        find.bySemanticsLabel(t.salle.seance.pagePrecedente).last,
-      );
-      await tester.pumpAndSettle();
+      // Deux pages plus tot, la fin de la partie d'avant ; puis on revient.
+      for (int pas = 1; pas <= 2; pas++) {
+        await tester.tap(
+          find.bySemanticsLabel(t.salle.seance.pagePrecedente).last,
+        );
+        await tester.pumpAndSettle();
+        expect(envoye().page, page37 - pas);
+      }
       expect(
         envoye().page,
-        const ReglageLivre()
-            .plan(LivreClasse.apprendre)
-            .volets
-            .first
-            .etat
-            .dernier,
+        const ReglageLivre().plan(LivreClasse.apprendre).volets[1].etat.dernier,
       );
-      await tester.tap(find.bySemanticsLabel(t.salle.seance.pageSuivante).last);
-      await tester.pumpAndSettle();
-      expect(envoye().page, lecture.etat.premier);
+      for (int pas = 1; pas <= 2; pas++) {
+        await tester.tap(
+          find.bySemanticsLabel(t.salle.seance.pageSuivante).last,
+        );
+        await tester.pumpAndSettle();
+      }
+      expect(envoye().page, page37);
 
       // « A dire » : les remarques de cette lecon, pour l'enseignant seul ; rien
       // ne part a la classe.
@@ -522,14 +524,14 @@ void main() {
       expect(find.byType(FeuilleADire), findsOneWidget);
       expect(find.text(t.livresClasse.aDireStatut), findsOneWidget);
       expect(
-        find.textContaining('Leçon 1 et révision 1', findRichText: true),
+        find.textContaining('Leçon 37', findRichText: true),
         findsOneWidget,
       );
-      expect(find.textContaining('Leçon 9', findRichText: true), findsNothing);
+      expect(find.textContaining('Leçon 45', findRichText: true), findsNothing);
       await capturerLivre(tester, 'salle_1440_enseignant_a_dire_light');
       await _toucher(tester, find.byKey(FeuilleADire.toutKey));
       expect(
-        find.textContaining('Leçon 9', findRichText: true),
+        find.textContaining('Leçon 45', findRichText: true),
         findsOneWidget,
       );
       expect(moteur.contenusPresentesDemandes, hasLength(envois));
@@ -544,14 +546,7 @@ void main() {
       await tester.pumpAndSettle();
       final ContenuPresente grands = envoye();
       expect(grands.version, startsWith('adultes-'));
-      expect(
-        grands.page,
-        const ReglageLivre(age: AgeLivre.adultes)
-            .plan(LivreClasse.apprendre)
-            .volets[2]
-            .etat
-            .premier,
-      );
+      expect(grands.page, lecon37(AgeLivre.adultes));
       Navigator.of(tester.element(find.byType(FeuilleReglagesLivre))).pop();
       await tester.pumpAndSettle();
       expect(_page(tester).reglage.age, AgeLivre.adultes);

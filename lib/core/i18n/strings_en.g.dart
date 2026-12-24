@@ -18837,9 +18837,9 @@ class _Traductions$livresClasse$parties$en extends Traductions$livresClasse$part
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get lettres => 'The letters';
-	@override String get voyelles => 'Reading with vowels';
-	@override String get lecture => 'Reading in the Quran';
+	@override String get lettres => 'Letters and short vowels';
+	@override String get voyelles => 'From long vowels to doubled letters';
+	@override String get lecture => 'Recitation rules and Mushaf script';
 	@override String get sourates => 'The short surahs';
 }
 

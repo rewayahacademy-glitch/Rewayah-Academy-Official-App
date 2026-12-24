@@ -1,0 +1,24 @@
+# « Apprendre à lire », le nouveau livre : les images
+
+24 décembre 2026. Le vrai lecteur de l'application, avec les pages servies et les vraies polices. Pages du livre des enfants, vues par une personne qui enseigne. Trois largeurs : 390 (téléphone), 768 (tablette), 1280 (ordinateur, deux pages à la fois) ; deux pages aussi en sombre.
+
+| Image | Ce qu'elle montre |
+| :--- | :--- |
+| `01-ouverture-du-livre` | La première page : les sept chapitres, puis les consignes à l'élève et à l'enseignant |
+| `02-annonce-du-chapitre-2` | L'annonce d'un chapitre |
+| `03-lecon-les-lettres` | Leçon 1 : les lettres, sans aucune voyelle |
+| `04-lecon-une-voyelle` | Leçon 2 : une seule voyelle |
+| `05-lecon-des-mots` | Leçon 5 : les premiers mots, avec cette seule voyelle |
+| `06-lecon-des-phrases` | Leçon 6 : de petites phrases |
+| `07-lecon-ecriture-de-tous-les-jours` | Leçon 14 : l'écriture de tous les jours, à côté de celle du Mushaf |
+| `08-lecon-la-chadda` | Leçon 32 : un signe nouveau au chapitre 5 |
+| `09-lecon-une-regle` | Leçon 39 : une règle de récitation |
+| `10-lecon-les-signes-d-arret` | Leçon 44 : les signes d'arrêt, dans des versets entiers |
+| `11-revision` | Une révision de fin de chapitre |
+| `12-petit-texte` | Un paragraphe entier, écrit pour la lecture |
+| `13-fin-du-chapitre-1` | La fin d'un chapitre, qui annonce le suivant |
+| `14-la-table-du-livre` | La table, ouverte à la leçon 5 |
+
+Ce que ces images ne prouvent pas : qu'un enfant lit bien ces pages. Il faut une vraie séance, et l'œil d'un enseignant.
+
+Les refaire : `CAPTURE_DIR=<dossier> flutter test --no-pub test/capture/apprendre_a_lire_refonte_capture_test.dart`. Les images gardées ici ont été allégées (256 couleurs).

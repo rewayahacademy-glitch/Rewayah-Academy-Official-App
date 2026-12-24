@@ -19625,9 +19625,9 @@ class _Traductions$livresClasse$parties$ar extends Traductions$livresClasse$part
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get lettres => 'الحروف';
-	@override String get voyelles => 'القراءة بالحركات';
-	@override String get lecture => 'القراءة في المصحف';
+	@override String get lettres => 'الحروف والحركات';
+	@override String get voyelles => 'من المدّ إلى الشدّة';
+	@override String get lecture => 'أحكام التلاوة ورسم المصحف';
 	@override String get sourates => 'السور القصيرة';
 }
 

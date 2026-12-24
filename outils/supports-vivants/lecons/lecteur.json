@@ -1,0 +1,26 @@
+{
+  "nettoyage": "Pour chaque parole : « net », de combien de décibels au plus le souffle et l'écho sont baissés (voix/nettoyer.py) ; « aigus », de combien les aigus sont relevés, pour qu'on entende mieux les consonnes. Aucun son n'est ajouté, aucun mot n'est changé.",
+  "note": "Les vraies voix trouvées, reprises avec le droit de le faire. Aucun son n'est dans ce dépôt, qui est public : seulement d'où il vient, et où il commence. IslamHouse, foire aux questions (https://d1.islamhouse.com/html/faq.htm, lue le 22/12/2026) : le visiteur peut utiliser les contenus et les publier par tous les moyens, sans changer le contenu scientifique, à condition de citer la source. Voix d'essai : à faire écouter à un enseignant avant tout usage par un élève.",
+  "sources": {
+    "hisn": { "qui": "Hamad ad-Durayhim", "quoi": "Hisn al-Muslim, lu invocation par invocation", "ou": "archive.org", "url": "https://archive.org/details/mp3-smart-muzakir", "droits": "Domaine public (Public Domain Mark 1.0) : on peut la copier et la publier. La même lecture est sur IslamHouse.com (audios/263352)" },
+    "livret": { "qui": "La bibliothèque des livres lus", "quoi": "« La description de la prière du Prophète ﷺ », livret du cheikh Ibn Baz, lu à voix haute", "ou": "IslamHouse.com", "url": "https://islamhouse.com/ar/audios/213201/" },
+    "bitar": { "qui": "Rima Bitar, professeure d'arabe", "quoi": "« The Arabic Alphabet », les vingt-huit lettres, une par une", "ou": "archive.org", "url": "https://archive.org/details/TheArabicAlphabet2", "droits": "CC0 1.0 (domaine public) : on peut la copier et la publier sans rien demander" },
+    "minshawi": { "qui": "Cheikh Muhammad Siddîq al-Minshâwî", "quoi": "Le mushaf enseignant : il lit, des enfants répètent", "ou": "IslamHouse.com", "url": "https://api3.islamhouse.com/v3/paV29H2gm56kvLPy/quran/get-recitation/422812/ar/json" }
+  },
+  "extraits": {
+    "p-bismillah": ["hisn", "muzakir/12.mp3", 5.5, 6.75, { "net": 24, "aigus": 0 }],
+    "p-attestation": ["hisn", "muzakir/13.mp3", 7.32, 16.98, { "net": 14, "aigus": 2 }],
+    "p-takbir": ["hisn", "muzakir/206.mp3", 30.98, 32.2, { "net": 14, "aigus": 9 }],
+    "p-ruku": ["hisn", "muzakir/33.mp3", 5.34, 7.72, { "net": 18, "aigus": 3 }],
+    "p-leve": ["hisn", "muzakir/38.mp3", 5.44, 7.65, { "net": 14, "aigus": 4 }],
+    "p-louange": ["hisn", "muzakir/39.mp3", 0.3, 2.5, { "net": 16, "aigus": 4 }],
+    "p-sujud": ["hisn", "muzakir/41.mp3", 4.9, 7.25, { "net": 16, "aigus": 3 }],
+    "p-pardon": ["hisn", "muzakir/48.mp3", 7.06, 8.45, { "net": 18, "aigus": 4 }],
+    "p-salut": ["livret", "ibnbaz.mp3", 720.72, 722.58, { "net": 20, "aigus": 3 }],
+    "l-ba": ["bitar", "lettres/alphabet2.mp3", 31.115, 31.8],
+    "l-ta": ["bitar", "lettres/alphabet2.mp3", 35.285, 35.8],
+    "l-tha": ["bitar", "lettres/alphabet2.mp3", 39.205, 39.9],
+    "v-14-27": ["minshawi", "verset/014.mp3", 1211.37, 1222.44]
+  },
+  "coran": { "source": "minshawi", "ailleurs": { "14:27": "mp3quran.net (https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/014.mp3), le premier souffle du cheikh, avant que les enfants répètent ; mêmes droits que la sourate 86", "86": "mp3quran.net (https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/086.mp3), la même lecture : le fichier « sourate 86 » d'IslamHouse contient la sourate 85. Droits, page https://www.mp3quran.net/ar/privacy, lue le 22/12/2026 : « All rights are available to everyone, and we allow any visitor or developer to copy any material »" } }
+}

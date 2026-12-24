@@ -3,7 +3,7 @@
 // relus sur les fichiers par test/core/livres_classe/catalogue_classe_test.dart.
 
 import '../livres/ressource_livre.dart';
-import 'livre_classe.dart' show FichierLivre;
+import 'livre_classe.dart' show FichierLivre, PartieLivre;
 
 /// Les fichiers des livres de classe : un par partie et par taille ; pour un
 /// livre dessine, un par taille et par personne.
@@ -46,113 +46,146 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
   ),
   'lettres-enfants': FichierLivre(
     premier: 1,
-    pages: 55,
+    pages: 32,
     ressource: RessourceLivre(
       id: 'classe/lettres-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lettres-enfants-2dbb948e.json'),
+      source: SourceWeb('livres/classe-lettres-enfants-953b4bdf.json'),
       empreinte:
-          '2dbb948e4398ac7df3cc5ccfba49a6a1c2bd7e0c5931322ddcc83c86d0bcd00b',
-      taille: 217072,
+          '953b4bdf3a4db392ac7c29a1207d1c545f60722077224be476c7ec648a561e81',
+      taille: 104743,
     ),
   ),
   'lettres-adolescents': FichierLivre(
     premier: 1,
-    pages: 55,
+    pages: 28,
     ressource: RessourceLivre(
       id: 'classe/lettres-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lettres-adolescents-2651ae4a.json'),
+      source: SourceWeb('livres/classe-lettres-adolescents-4476e7cd.json'),
       empreinte:
-          '2651ae4a58d9564a70a0780a922ff266e738eb3c5cacc7695af7d7795ec7c03e',
-      taille: 209458,
+          '4476e7cdaad1aa7bf9a14682376cac40264c765f1894c57e60fb58afd5d984d9',
+      taille: 102189,
     ),
   ),
   'lettres-adultes': FichierLivre(
     premier: 1,
-    pages: 30,
+    pages: 27,
     ressource: RessourceLivre(
       id: 'classe/lettres-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lettres-adultes-61e05cb8.json'),
+      source: SourceWeb('livres/classe-lettres-adultes-98faa798.json'),
       empreinte:
-          '61e05cb8db040bc92a20056eaa3c0403ddfab8fdda8539aeb8527b739da5cf96',
-      taille: 195194,
+          '98faa7982af0789c5b9e597bf93cf3e7d62c43117a438a0ed53865cc575cbf78',
+      taille: 97645,
     ),
   ),
-  'voyelles-enfants': FichierLivre(premier: 56, pages: 129),
-  'voyelles-adolescents': FichierLivre(premier: 56, pages: 126),
-  'voyelles-adultes': FichierLivre(premier: 31, pages: 86),
+  'voyelles-enfants': FichierLivre(
+    premier: 33,
+    pages: 79,
+    ressource: RessourceLivre(
+      id: 'classe/voyelles-enfants',
+      nature: NatureRessource.donnees,
+      source: SourceWeb('livres/classe-voyelles-enfants-f3e0eec2.json'),
+      empreinte:
+          'f3e0eec290d3cc1c7d9a38becb4d49d00d58906342d860b003fcedde3ac43e02',
+      taille: 170566,
+    ),
+  ),
+  'voyelles-adolescents': FichierLivre(
+    premier: 29,
+    pages: 73,
+    ressource: RessourceLivre(
+      id: 'classe/voyelles-adolescents',
+      nature: NatureRessource.donnees,
+      source: SourceWeb('livres/classe-voyelles-adolescents-0ed7b414.json'),
+      empreinte:
+          '0ed7b414fe78c35c7e85b52bfcfaf4959ff3f96487e21a63159b6a2ac111e949',
+      taille: 164050,
+    ),
+  ),
+  'voyelles-adultes': FichierLivre(
+    premier: 28,
+    pages: 67,
+    ressource: RessourceLivre(
+      id: 'classe/voyelles-adultes',
+      nature: NatureRessource.donnees,
+      source: SourceWeb('livres/classe-voyelles-adultes-1b656e29.json'),
+      empreinte:
+          '1b656e2966f4289169695c64f99a493ad57452d039cb9b8d804b7e760d41e100',
+      taille: 158884,
+    ),
+  ),
   'lecture-enfants': FichierLivre(
-    premier: 185,
-    pages: 51,
+    premier: 112,
+    pages: 42,
     ressource: RessourceLivre(
       id: 'classe/lecture-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lecture-enfants-488909af.json'),
+      source: SourceWeb('livres/classe-lecture-enfants-22df1359.json'),
       empreinte:
-          '488909aff7136fb8ca780cee012e229f39fcc42c3edbdaee2b38545990742d68',
-      taille: 90020,
+          '22df135922c9b6b32a636eda8dad3c28f6cfc639beaaaeb820efed6eecc5928a',
+      taille: 77486,
     ),
   ),
   'lecture-adolescents': FichierLivre(
-    premier: 182,
-    pages: 46,
+    premier: 102,
+    pages: 38,
     ressource: RessourceLivre(
       id: 'classe/lecture-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lecture-adolescents-807b0730.json'),
+      source: SourceWeb('livres/classe-lecture-adolescents-f8389567.json'),
       empreinte:
-          '807b07306ad709a261f8375eef06812464b1ee453be33fdfe6cea4d2bc856917',
-      taille: 88171,
+          'f8389567055d223f5d29c05a501d54e83e151e3022cb5f7b7ef7a24ed695cf4a',
+      taille: 77053,
     ),
   ),
   'lecture-adultes': FichierLivre(
-    premier: 117,
-    pages: 36,
+    premier: 95,
+    pages: 33,
     ressource: RessourceLivre(
       id: 'classe/lecture-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lecture-adultes-159356b1.json'),
+      source: SourceWeb('livres/classe-lecture-adultes-65a75005.json'),
       empreinte:
-          '159356b15b2e1418459cf7fac925455e6292983bee697e1f25b223a73f3278cb',
-      taille: 85990,
+          '65a75005c29e3158f3a68936cf8a0ca7a0f0125b8bef8b84c47a37988ad09a39',
+      taille: 75544,
     ),
   ),
   'sourates-enfants': FichierLivre(
-    premier: 236,
+    premier: 154,
     pages: 40,
     ressource: RessourceLivre(
       id: 'classe/sourates-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-sourates-enfants-01c58a68.json'),
+      source: SourceWeb('livres/classe-sourates-enfants-f218659e.json'),
       empreinte:
-          '01c58a6820c1b472f56390906dc670851adcaa19258694bd83a15859649e996d',
-      taille: 81359,
+          'f218659ed9f3aa5e575bf9b4d02c8e9854389b78dd8c771b224ded7ba54ab51b',
+      taille: 82394,
     ),
   ),
   'sourates-adolescents': FichierLivre(
-    premier: 228,
+    premier: 140,
     pages: 36,
     ressource: RessourceLivre(
       id: 'classe/sourates-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-sourates-adolescents-a7d16647.json'),
+      source: SourceWeb('livres/classe-sourates-adolescents-383cf841.json'),
       empreinte:
-          'a7d1664765ef865ed2928fb5f47351069e4e46695596c029f100acfe0171c6ae',
-      taille: 78661,
+          '383cf8413959607abb7be155e6dfd71efe11acbab3153d789d40cdbe1d89f96d',
+      taille: 79673,
     ),
   ),
   'sourates-adultes': FichierLivre(
-    premier: 153,
+    premier: 128,
     pages: 29,
     ressource: RessourceLivre(
       id: 'classe/sourates-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-sourates-adultes-528bc951.json'),
+      source: SourceWeb('livres/classe-sourates-adultes-9741c7cf.json'),
       empreinte:
-          '528bc951483164d1b4b53702b153f94e998b50d2c42e8d96ec4e213dbdeb9544',
-      taille: 76195,
+          '9741c7cf2151a6042e53bf9d18959de65deb41f4613b923b8be17c8afa2df2eb',
+      taille: 77196,
     ),
   ),
   'ablutions-enfants-h': FichierLivre(
@@ -375,4 +408,71 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
       taille: 57912,
     ),
   ),
+};
+
+/// Une place gardee dans « Apprendre a lire » avant le plan du 24/12/2026 : la
+/// partie et le rang de son ancienne lecon dans la table, puis ceux de la
+/// nouvelle. On ouvre la premiere page de la nouvelle : le meme sujet, jamais
+/// plus loin que ce que l'eleve a deja lu. Une partie absente n'a pas change de
+/// rangs, ou n'avait aucune page ouverte.
+const Map<PartieLivre, Map<int, (PartieLivre, int)>> placesDuPlanDAvant =
+    <PartieLivre, Map<int, (PartieLivre, int)>>{
+      PartieLivre.lettres: <int, (PartieLivre, int)>{
+        1: (PartieLivre.lettres, 5),
+        2: (PartieLivre.lettres, 3),
+        3: (PartieLivre.lettres, 3),
+        4: (PartieLivre.lettres, 3),
+        5: (PartieLivre.lettres, 3),
+        6: (PartieLivre.lettres, 3),
+        7: (PartieLivre.lettres, 3),
+        8: (PartieLivre.lettres, 3),
+        9: (PartieLivre.lettres, 3),
+        10: (PartieLivre.lettres, 3),
+        11: (PartieLivre.lettres, 3),
+        12: (PartieLivre.lettres, 3),
+        13: (PartieLivre.lettres, 3),
+        14: (PartieLivre.lettres, 3),
+        15: (PartieLivre.lettres, 3),
+        16: (PartieLivre.lettres, 3),
+        17: (PartieLivre.lettres, 3),
+        18: (PartieLivre.lettres, 3),
+        19: (PartieLivre.lettres, 3),
+        20: (PartieLivre.lettres, 3),
+        21: (PartieLivre.lettres, 3),
+        22: (PartieLivre.lettres, 3),
+        23: (PartieLivre.lettres, 4),
+        24: (PartieLivre.lettres, 4),
+        25: (PartieLivre.lettres, 4),
+      },
+      PartieLivre.lecture: <int, (PartieLivre, int)>{
+        1: (PartieLivre.voyelles, 21),
+        2: (PartieLivre.voyelles, 21),
+        3: (PartieLivre.voyelles, 21),
+        4: (PartieLivre.voyelles, 5),
+        5: (PartieLivre.lecture, 14),
+        6: (PartieLivre.lecture, 14),
+        7: (PartieLivre.lecture, 3),
+        8: (PartieLivre.lecture, 3),
+        9: (PartieLivre.lecture, 3),
+        10: (PartieLivre.lecture, 9),
+        11: (PartieLivre.lecture, 9),
+        12: (PartieLivre.lecture, 9),
+        13: (PartieLivre.lecture, 18),
+        14: (PartieLivre.lecture, 10),
+        15: (PartieLivre.lecture, 10),
+      },
+    };
+
+/// Le debut de l'empreinte des fichiers de ce plan-la, comme une place la
+/// retient (« lettres-enfants@2dbb948e »).
+const Set<String> empreintesDuPlanDAvant = <String>{
+  '2dbb948e',
+  '2651ae4a',
+  '61e05cb8',
+  '488909af',
+  '807b0730',
+  '159356b1',
+  'f3f32609',
+  'a19199c5',
+  '3a08cffa',
 };
