@@ -38,7 +38,7 @@ if (regles.length !== 9 || finYa.some((m) => !/ي$/.test(m)) || allonges?.length
 // Ce que les enfants ont sous les yeux : les pages qui finissent dans un verset, et les deux versets de « Lire dans le Coran » dont une fin de rangée est nouvelle (pilote, 24/12/2026).
 const lisLivre = (n) => JSON.parse(readFileSync(join(dc, "livres", n), "utf8")), V0 = (s, v) => mushaf()[`${s}:${v}`].split(" ").filter((m) => m !== "\u06de");
 const finsDePage = lisLivre("grands-mots-enfants.json").donnees.flatMap(([s, , L]) => { const [v, , b] = L.at(-1).slice(-3), W = V0(s, v); return b < W.length ? [`${s}:${v} ${W.slice(Math.max(0, b - 3), b).join(" ")}`] : []; });
-if (finsDePage.map((x) => x.split(" ")[0]).join() !== "78:38,85:9,98:8" || ["adolescents", "adultes"].some((a) => lisLivre(`grands-mots-${a}.json`).donnees.some(([s, , L]) => { const [v, , b] = L.at(-1).slice(-3); return b < V0(s, v).length; }))) throw new Error("les pages qui finissent dans un verset ont changé : revoir la phrase"); finsDePage.forEach((x, i) => (finsDePage[i] = x.replace(/^\S+ /, "")));
+if (finsDePage.map((x) => x.split(" ")[0]).join() !== "78:38,85:9,89:23,98:8" || ["adolescents", "adultes"].some((a) => lisLivre(`grands-mots-${a}.json`).donnees.some(([s, , L]) => { const [v, , b] = L.at(-1).slice(-3); return b < V0(s, v).length; }))) throw new Error("les pages qui finissent dans un verset ont changé : revoir la phrase"); finsDePage.forEach((x, i) => (finsDePage[i] = x.replace(/^\S+ /, "")));
 const finsDeRangee = [["L9", 7], ["R4", 15]].flatMap(([code, l]) => { const u = U.filter((x) => x.code === code).at(-1), X = u.lignes[l - 1].split(" ").map((x) => x.slice(1)), c = [0, ...lisLivre("lecture-enfants.json").rangees[`${u.seance}:${l}`], X.length]; return c.slice(1).map((b, i) => X.slice(c[i], b).join(" ")); });
 /** [le nom, le sujet, la réponse, ce qui est fait, l'arabe] */
 const VOUS = [
@@ -60,7 +60,7 @@ const VOUS = [
   ["signes", "Trois ajouts dans « Lire dans le Coran »", "Gardés", "Commencer par un verbe, les dix chiffres arabes, la hamza posée sur une lettre."],
   ["hamza", "Devant une hamza, combien de temps ?", "Quatre", `Cinq est juste aussi ; quatre est la plus connue (<a href="https://turath.io/book/22869?page=241">Hidâyat al-qârî, tome 1, pages 281 et 284</a>).`, allonges.join("، ")],
   ["bayyina", "Al-Bayyina, verset 4", "Laissé entier", "Il tient sur une seule page, en deux ou trois lignes. Une fin de ligne n'est pas un arrêt.", mushaf()["98:4"]],
-  ["pauses", "Trois pages qui finissent dans un verset", "À un signe d'arrêt du Mushaf", "Juz 'Amma en grands mots, chez les enfants : An-Naba' 38, Al-Burûj 9, Al-Bayyina 8. Partout ailleurs, une page finit avec un verset.", finsDePage.join("، ")],
+  ["pauses", "Quatre pages qui finissent dans un verset", "À un signe d'arrêt du Mushaf", "Juz 'Amma en grands mots, chez les enfants : An-Naba' 38, Al-Burûj 9, Al-Fajr 23, Al-Bayyina 8. Partout ailleurs, une page finit avec un verset.", finsDePage.join("، ")],
   ["rangees", "Deux longs versets, sur deux ou trois rangées", "Aux endroits montrés ici", "Dans « Lire dans le Coran » : Maryam 96 et An-Nahl 98. Une fin de rangée n'est pas un arrêt.", finsDeRangee.join("، ")],
   ["maoun", "Al-Mâ'ûn, verset 7, dans la liste des règles", "Enlevé", "Le mot porte un mim, pas un noun : il était compté par erreur."],
   ["anglais", "Les classes en anglais", "Fermées pour l'instant", "Seul le français s'ouvre. L'anglais attend une relecture."],

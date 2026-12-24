@@ -13,8 +13,9 @@ from versets import coupes, os_de, separe
 
 # Ou une page peut finir au milieu d'un verset, et ce que cela coute : « qala », « jim », « sala » (continuer est mieux). Le signe est celui du mushaf, jamais un choix d'ici.
 FIN_DE_PAGE = {"ۗ": 3, "ۚ": 4, "ۖ": 9}
-# Une page ne finit jamais sur « malheur a ceux qui prient » (107:4) sans la suite ; et, quand c'est possible, pas juste avant un verset qui commence par « sauf », « ceux qui » ou « celui qui » : la suite est sous les yeux.
-JAMAIS = {(107, 4)}
+# Une page ne finit jamais sur « malheur a ceux qui prient » (107:4), sur « l'homme est certes en perdition » (103:2) ni sur « Nous l'avons ramene au plus bas des bas » (95:5) sans la suite, « sauf ceux qui croient » pour les
+# deux dernieres ; et, quand c'est possible, pas juste avant un verset qui commence par « sauf », « ceux qui » ou « celui qui » : la suite est sous les yeux.
+JAMAIS = {(95, 5), (103, 2), (107, 4)}
 SUITE = ("إلا", "الذين", "الذي", "التي")
 
 

@@ -104,7 +104,7 @@ La première s'ouvre le jour d'Al-Kâfiroûn, la seconde le jour d'Al-Fîl (éta
 - Fondu, changé en mim ou caché : le son passe par le nez, deux temps. Sauf devant ل et ر : fondu, sans le nez (lignes 7 et 8).
 - Un verset montre parfois deux cas ; un seul est surligné. Ligne 7, « koufouwan ahad » est clair. Ligne 14, « bi-hijâratim-min » est fondu.
 - Ligne 14, « tarmîhim bi- » : ce mim aussi passe par le nez, deux temps. On le fait imiter, sans le nommer.
-- En fin de verset, ni l'escalier ni le petit mim ne se lit : on s'arrête. Le Mushaf les écrit pour qui continue.
+- En fin de verset, on s'arrête : « oun » et « in » ne se disent pas, « an » devient « â ». L'escalier et le petit mim ne servent qu'à celui qui continue.
 - Trois versets d'Al-Fîl sont ici dans le désordre : 3, 5, puis 4 (lignes 3, 6 et 14). La sourate, elle, s'apprend dans le Coran aux grands mots.
 - Ligne 8, « alors il sera… » : c'est la suite du verset 6 d'Al-Qâri'a, « celui dont la balance sera lourde ».
 
@@ -138,5 +138,7 @@ Ces pages attendent la relecture du directeur. La source de chaque ligne est dan
 - « La-fî khousr » (verset 2) : le « la » affirme, on le dit très court. Allongé, « lâ » voudrait dire « pas ».
 
 **Sourate 109, Al-Kâfiroûn.**
-- Dans le livre des enfants (versets 3 et 5), la rangée finit sur « vous n'êtes pas adorateurs ». La suivante, « mâ a'boud », lue seule, pourrait dire « je n'adore pas ». On ne s'arrête jamais là ;
-  l'élève reprend le verset entier.
+- « 'Abattoum » (verset 4) : le dâl ne se dit pas, il se fond dans le tâ ; la chadda le montre. Il ne rebondit donc pas.
+
+**Sourate 112, Al-Ikhlâs.**
+- Dans le livre des enfants, « ahad » (verset 4) est seul sur la dernière ligne. L'élève lit « koufouwan ahad » d'un seul souffle.

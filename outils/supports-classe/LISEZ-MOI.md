@@ -22,7 +22,7 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 
 | Pages | 6 à 13 ans | 14 à 17 ans | Adultes |
 | :--- | ---: | ---: | ---: |
-| Juz 'Amma en grands mots | 146 | 114 | 74 |
+| Juz 'Amma en grands mots | 142 | 114 | 74 |
 | Les lettres (tout l'alphabet, puis 24 séances) | 55 | 55 | 30 |
 | Lire avec les voyelles (fermé) | 129 | 126 | 86 |
 | Lire dans le Coran | 57 | 51 | 42 |
@@ -87,14 +87,17 @@ Le directeur, 23/12/2026, 21 h 49 et 21 h 56 : « toutes lignes aient la même l
 ## Où l'on coupe
 
 1. Une sourate commence en haut d'une page. Les versets se suivent sur la ligne, comme dans le Mushaf.
-2. **Une page finit avec un verset**, ou à un signe de pause imprimé dans le Mushaf (« jim » ۚ : on s'arrête ou on continue ; « sala » ۖ : on peut s'arrêter, continuer est mieux ; « qala » ۗ : s'arrêter est mieux) ; jamais sur les deux premiers mots d'un verset (« Non ! », 89:21). Trois pages en
-   tout finissent dans un verset, chez les enfants : 78:38, 85:9 et 98:8. **À faire relire par un enseignant.**
+2. **Une page finit avec un verset**, ou à un signe de pause imprimé dans le Mushaf (« jim » ۚ : on s'arrête ou on continue ; « sala » ۖ : on peut s'arrêter, continuer est mieux ; « qala » ۗ : s'arrêter est mieux) ; jamais sur les deux premiers mots d'un verset (« Non ! », 89:21). Quatre pages en
+   tout finissent dans un verset, chez les enfants : 78:38, 85:9, 89:23 et 98:8. **À faire relire par un enseignant.**
 3. **Une ligne ne finit pas n'importe où non plus** : une fin de ligne n'est pas un arrêt, mais un élève y reprend son souffle. Jamais sur un « ne … pas », sur un « n'est-ce pas… ? » (95:8), jamais devant un « sauf » (ni devant le « lammâ » de 86:4, qui veut dire « sauf que »), jamais là où la ligne suivante, lue seule, dirait le
    contraire du verset (« un égal, quelqu'un », 112:4) : `pas`, `coupes`, `separe` et `RENVERSE`, dans `versets.py`.
+   Ajoutés le 24/12/2026, après la relecture de la quatrième partie : « Abî Lahab » ne se coupe jamais (« que périssent les deux mains de mon père », 111:1) ; « wa lâ ana » et « wa lâ antoum » restent avec « adorateur » (109:3 à 5) ;
+   « personne », quand il est le sujet, reste avec son verbe (89:25, 89:26, 90:5, 90:7) ; 92:19 va à la ligne après « auprès de lui » ; et une ligne ne commence pas par le nom d'Allah quand son lam est fin dans le verset (110:2).
    **Un petit mot qui attend la suite va sur la ligne d'après** (« de », « que », « comment », « dans », « certes, il »), sauf si la ligne y perd son bord à bord, garde un trou, ou se réduit à un mot (`ATTENTE` dans `couts.py`, `TROU` et `SEUL`
    dans `composer.ts` ; pilote, 24/12/2026). Il en reste 10 chez les enfants, 3 chez les adolescents, 1 chez les adultes ; avec la même liste de mots, il y en avait 26, 15 et 11. Ils sont sur la page que relit le directeur, un par un, avec la raison.
    Quand un verset nié est trop long, la ligne finit sur le « sauf » lui-même : l'élève entend que la suite vient. Les paroles de la prière et des invocations, déjà relues, n'ont pas bougé. 98:4 tient sur une page (décision du directeur), sa négation et son « sauf » sur deux lignes, chez les enfants et les adolescents.
-4. Aucune page ne finit sur « Malheur à ceux qui prient » (107:4) sans la suite. Quand c'est possible, aucune ne finit juste avant « sauf… » ou « ceux qui… ».
+4. Aucune page ne finit sur « Malheur à ceux qui prient » (107:4), sur « l'homme est certes en perdition » (103:2) ni sur « au plus bas des bas » (95:5) sans la suite. Quand c'est possible, aucune ne finit juste avant « sauf… » ou « ceux qui… ».
+   Pour cela, trois sourates s'écrivent un peu plus petit chez les enfants (`PETITES`, dans `composer.ts`) : Al-Kâfirûn tient sur une page, un verset par ligne ; Al-Masad sur une page ; At-Tîn ne laisse aucun « sauf » au bout d'une ligne. Al-'Asr tient sur une page à une taille ordinaire.
 5. Là où le cheikh al-Minshâwî reprend son souffle dans un long verset, une fin de ligne est un peu meilleure.
 
 `grands_mots.py` et `essais/classe.js` refusent une page qui manque à ces règles : le premier relit les rangs, le second relit la page dessinée. **L'application relit à son tour les fichiers qu'elle sert**, avec ses propres règles

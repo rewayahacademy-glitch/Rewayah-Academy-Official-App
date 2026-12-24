@@ -152,3 +152,20 @@ Sur la PR #1096, en brouillon : « Migrations saines […], texte du Coran ident
 | Les lignes d'enfants « qui finissent sur un petit mot en attente » : le ramener sur la ligne suivante « quand c'est possible sans casser le bord à bord » ; dire combien il en reste, et les mettre sur la page du directeur | Avec une liste de petits mots plus large : 26, 15 et 11 lignes avant ; **10, 3 et 1** maintenant. Elles sont sur la page du directeur, une par une, avec la raison |
 
 **Juz 'Amma sans accès payé** : aujourd'hui, une famille en retard de paiement, ou suspendue, ne voit aucun des cinq livres ; seul le Moushaf reste ouvert. Le directeur décide. La petite migration est écrite à part, sur sa branche, sans PR (pilote, même message).
+
+## 9. Des fins de ligne qui trompaient, dans Juz 'Amma (24/12/2026, 04 h UTC)
+
+Trouvées par la seconde relecture, en relisant la quatrième partie du livre de lecture. Le texte était juste ; la coupe des lignes ne l'était pas. **Choix de l'agent**, dits au pilote le jour même.
+
+| Ce qui trompait | Ce qui est fait |
+|---|---|
+| 111:1, enfants : la ligne finissait sur « tabbat yadâ abî » (« que périssent les deux mains de mon père »), « lahabin » passait dessous | Ce nom ne se coupe plus jamais. Al-Masad tient sur une page |
+| 109:3 à 5, enfants : « wa lâ ana » sur une ligne, « 'âbidoun » sur la suivante | Al-Kâfirûn tient sur une page, un verset par ligne |
+| 103:2 et 95:5, enfants et adolescents : la page finissait sur « l'homme est en perdition », ou sur « au plus bas des bas » ; « sauf ceux qui croient » était sur la page d'après | Une page ne finit plus là. Al-'Asr tient sur une page |
+| 89:25, 89:26, 90:5, 90:7 : « personne », le sujet, commençait la ligne d'après | Il reste avec son verbe |
+| 92:19 : « nul n'a » / « auprès de lui un bienfait à rendre » | La ligne finit après « auprès de lui » |
+| 110:2, adultes : une ligne commençait par le nom d'Allah, dont le lam fin serait devenu épais | Interdit partout, après une lettre qui porte une kasra |
+
+- **Trois sourates s'écrivent un peu plus petit chez les enfants** (95, 109, 111), à peu près comme chez les adolescents : c'est le prix d'un verset par ligne et d'une sourate par page. Les autres ne changent pas.
+- Une seule coupe est gardée : chez les enfants, « ahad » reste seul sur la dernière ligne d'Al-Ikhlâs (112:4). La feuille « À dire » le dit à l'enseignant.
+- Juz 'Amma fait 142, 114 et 74 pages. L'essai de l'application a ces règles, écrites à part.

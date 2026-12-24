@@ -29,10 +29,13 @@ export type LigneFaible = { ou: string; blanc: number; traits?: number; mots: st
 type Suite = { cout: number; pages: { em: number; L: [number, number][] }[] };
 /** La page que le directeur a choisie (23/12/2026, 23 h 30) : An-Naba', cinq lignes, jusqu'au verset 5, à la taille de son image. [la plus petite taille permise, le verset qui ferme la première page] */
 const CHOISIES: Record<string, [number, number]> = { "enfants 78": [0.98, 5] };
+/** Trois sourates, chez les enfants, s'écrivent un peu plus petit que les autres (à peu près comme chez les adolescents) : Al-Kâfirûn y tient sur une page, un verset par ligne ; Al-Masad sur une page, et « Abî Lahab » n'y est pas coupé ; At-Tîn, sans finir une page sur « au plus bas des bas », ni une ligne sur « sauf ». [sa taille, en part de celle de l'âge] */
+const PETITES: Record<string, number> = { "enfants 95": 0.82, "enfants 109": 0.8, "enfants 111": 0.84 };
 /** Ce que coûte un changement de taille d'une page à la suivante. Sur une page, toutes les lignes ont la même taille ; d'une page à l'autre, elle peut changer de quelques centièmes, à peine visibles, pour que les lignes se remplissent. */
 const CHANGER = 60;
 /** Une sourate, page par page : pour toute la sourate à la fois, le partage le plus calme. `T` : les tailles permises, en parts de la taille de l'âge. */
 export const composerCoran = (S: Sourate, K: Couts["coran"][string], age: Age, T = Array.from({ length: age === "enfants" ? 10 : 8 }, (_, i) => (age === "enfants" ? 0.88 : 0.92) + i / 50)) => {
+  const seule = PETITES[`${age} ${S.s}`]; if (seule) T = [seule];
   const M = S.v.flatMap((v, k) => v.split(" ").map((mot, i, X) => ({ mot, v: k + 1, i, fin: i === X.length - 1 }))), N = M.length, [petite, choisie] = CHOISIES[`${age} ${S.s}`] ?? [0], ems = T.map((k) => Math.round(CORAN[age] * k * 10) / 10), memo = T.map(() => new Map<number, Pleine | null>());
   const coupe = (i: number, j: number) => { const l: number[] = []; for (let k = i; k < j; k++) { const m = M[k]; if (!l.length || l.at(-3) !== m.v) l.push(m.v, m.i, m.i + 1); else l[l.length - 1] = m.i + 1; } return l; };
   const ligne = (t: number, i: number, j: number) => { const cle = i * 1000 + j, large = (DR - G) / ems[t]; if (!memo[t].has(cle)) memo[t].set(cle, j === N ? juger(morceaux(S, coupe(i, j)), large, COURTE.coran, 4) : juger(morceaux(S, coupe(i, j)), large, undefined, SEUL)); return memo[t].get(cle)!; };

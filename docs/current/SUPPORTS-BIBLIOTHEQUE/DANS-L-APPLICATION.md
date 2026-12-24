@@ -1,6 +1,6 @@
 # Les livres de classe dans l'application
 
-État au 24/12/2026. **Codé et contrôlé, pas en ligne** : branche `claude/supports-bibliotheque`, une PR en brouillon, qui passe après celle du Moushaf et des signets (#1093). Personne ne l'a encore essayé sur un vrai téléphone.
+État au 24/12/2026. **Codé et contrôlé, pas en ligne** : branche `claude/supports-bibliotheque`, PR #1096, en brouillon, alignée sur `main` du 24/12 (3 h 34 UTC : le Moushaf, ses signets et les corrections de la salle y sont déjà). Personne ne l'a encore essayé sur un vrai téléphone.
 
 Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme le Moussaf actuel » ; « normalement on clique sur une couverture et c'est ouvert ».
 
@@ -18,6 +18,7 @@ Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme 
 - **Sans réseau**, un livre déjà ouvert sur l'appareil se relit.
 - L'anglais des livres dessinés est fermé tant qu'il n'est pas relu.
 - **La petite vidéo de l'enseignant ne cache pas la page.** Chez l'élève, au téléphone, elle se pose dans la bande vide, au-dessus de la page d'un livre ; devant le Coran, qui remplit l'écran, elle reste en bas, comme avant. Chez l'enseignant, sa capsule se range seule après quelques secondes, ou d'un toucher sur la page, qui ne bouge pas (captures 20, 21 et 23). Réserver une marge fixe à la capsule aurait rendu tous les mots plus petits, d'un dixième environ.
+- **L'enseignant sort de la salle pendant un livre** : la page reste à l'écran, à la même place. L'annonce « Votre enseignant n'est plus dans la salle » se pose dans la bande vide et ne cache aucun mot (capture 24) ; sur un petit écran, elle passe quelques secondes sur le haut de la page, comme devant le Coran. Il revient : sa vidéo reprend sa place. Un élève qui attend encore la réponse du serveur voit la page dès que l'enseignant ouvre le livre, sans attendre les vingt secondes.
 
 ## Des fichiers publics, sans donnée personnelle
 
@@ -44,6 +45,7 @@ Le code neuf : `lib/core/livres_classe/`, `lib/features/livres_classe/`. Les ess
 - **les traits** : chaque trait est entre deux lettres du même mot, jamais après une lettre qui ne se lie pas, jamais devant un signe, jamais dans le nom d'Allah, jamais entre un tanwîn et son alif, jamais trop long ;
 - **le texte** : les 38 sourates, mot pour mot, signe pour signe ; chaque verset annoncé dans « Lire dans le Coran » ; ce qui est écrit comme le Coran dans les livres dessinés ;
 - **les coupes** : une ligne ne finit jamais sur une négation, ni devant un « sauf » ; une page finit avec un verset, ou à un signe d'arrêt ;
+- **les coupes qui trompent sans en avoir l'air** (relecture du 24/12) : « Abî Lahab » jamais coupé, « adorateur » jamais loin de « je ne suis pas » (109:3 à 5), « personne » avec son verbe (89:25, 90:5…), le nom d'Allah jamais en tête de ligne après une lettre qui rend son lam fin (110:2), une page jamais finie juste avant « sauf ceux qui croient » (95:5, 103:2). Une seule est gardée, chez les enfants : « ahad », seul sur la dernière ligne d'Al-Ikhlâs ; la feuille « À dire » le dit ;
 - **les petits mots en attente** (« de », « que », « comment », « certes, il ») : 10 lignes d'enfants, 3 d'adolescents et 1 d'adultes finissent encore sur l'un d'eux. Elles sont nommées une par une dans l'essai : une de plus le fait échouer.
 
 Sans le Mushaf, l'essai échoue ; il ne dit jamais « tout passe » sans avoir rien lu.
@@ -62,7 +64,7 @@ Le texte, la mise en page et leurs contrôles sont sur la branche `claude/suppor
 1. `20261226280000_livres_de_classe.sql` : cinq documents de plus, **fermés**. À installer après la mise en ligne de l'application : avant, la direction verrait cinq fiches sans page à ouvrir.
 2. `20261226280100_livres_de_classe_ouverts.sql` : elle les ouvre d'un coup aux inscrits. À installer une fois les livres regardés. La direction peut aussi les ouvrir un par un, sans elle.
 
-Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 DROP, 0 TRUNCATE. Rejouables.
+Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 DROP, 0 TRUNCATE. Rejouables. Leur essai, `scenarios_livres_classe.sql`, est dans la liste que le contrôle automatique rejoue (`supabase/tests/scenarios_rattrapes.txt`).
 
 ## Ce qui bouge par rapport à l'application actuelle
 
@@ -83,7 +85,6 @@ Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 D
 - Les titres des cartes viennent de la base, en français dans toutes les langues ; les couvertures, elles, s'écrivent dans la langue de la personne.
 - Un livre retenu dans l'application reste lisible à son adresse exacte (voir « Des fichiers publics »). C'est pour cela que « Lire avec les voyelles » n'a aucun fichier.
 - Un livre demande un accès payé, comme tout document des cours ; seul le Coran complet reste ouvert sans paiement (règle du 04/11/2026). Aujourd'hui, donc, une famille en retard de paiement, ou suspendue, ne voit plus aucun des cinq livres. Juz 'Amma est du Coran : faut-il la même exception ? La question est chez le directeur. Rien n'a été changé ; la petite migration est prête à part, sans être proposée.
-- `scenarios_livres_classe.sql` n'est pas dans la liste de l'intégration continue (`.github/` est fermé aux agents).
 
 ## Ensuite, dans la base (un lot à part)
 

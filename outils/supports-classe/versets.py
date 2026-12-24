@@ -97,6 +97,14 @@ RENVERSE = {tuple(map(rang, k.split(" "))): v for k, v in {
     "لَمَّا يَقۡضِ": "« il accomplit ce qu'Il lui a commandé » (80:23)",
     "يَسۡمَعُونَ فِيهَا": "« là, des paroles vaines » (78:35)",
     "نَفۡسࣲ لَّمَّا": "« pas encore : elle a un gardien » ; ici « lammâ » veut dire « sauf que », comme « illâ » (86:4)",
+    "أَنَا۠ عَابِدࣱ": "« un adorateur de ce que vous avez adoré » ; son « wa lâ ana » est resté sur la ligne d'avant (109:4)",
+    "أَنتُمۡ عَٰبِدُونَ": "« des adorateurs de ce que j'adore » ; leur « wa lâ antoum » est resté sur la ligne d'avant (109:3 et 5)",
+    "لِأَحَدٍ عِندَهُۥ": "« chez lui, un bienfait à rendre » ; le verset dit que personne n'en a (92:19)",
+    "عَذَابَهُۥٓ أَحَدࣱ": "« quelqu'un » ; et la ligne d'avant dirait « il ne châtie pas de son châtiment » (89:25)",
+    "وَثَاقَهُۥٓ أَحَدࣱ": "« quelqu'un » ; et la ligne d'avant dirait « il n'attache pas de ses liens » (89:26)",
+    "عَلَيۡهِ أَحَدࣱ": "« quelqu'un » ; et la ligne d'avant dirait « qu'il ne pourra rien contre lui » (90:5)",
+    "يَرَهُۥٓ أَحَدٌ": "« quelqu'un » ; et la ligne d'avant dirait « qu'il ne l'a pas vu » (90:7)",
+    "أَبِي لَهَبࣲ": "« Lahab, et qu'il périsse » ; et la ligne d'avant dirait « que périssent les deux mains de mon père » (111:1)",
 }.items()}
 
 
@@ -118,6 +126,8 @@ def separe(a, b):
         return 20, f"la ligne finit juste devant « {b} »"
     if (a, b) in RENVERSE:
         return 16, f"la ligne qui commence par « {b} » dirait, lue seule : {RENVERSE[a, b]}"
+    if os_de(b) == "الله" and a[-1] == "\u0650":
+        return 16, f"la ligne commence par « {b} » : son lam, fin apres « {a} », y deviendrait epais"  # « fi dini | llahi » (110:2)
     if arret or simple(a) == "كَلَّا":
         return 0, None  # un signe d'arret du Mushaf ; « Non ! », qui se tient seul
     if pas(a):
