@@ -1,0 +1,146 @@
+{
+  "quoi": "La structure du livre « La prière » (directeur, 24/12/2026) : l'ouverture, quatre parties avec leur annonce et leur révision, puis la pratique complète. Les gestes, les dessins et les paroles sont ceux d'illustres.json : `de`, `a`, `dessin`, `dessins` disent le rang de leur page (depuis 1), `paroles` leur nom. Aucune règle de plus que celles de ces pages. L'anglais est écrit en anglais, pas traduit.",
+  "avant": { "pages": 27, "empreintes": ["a589b5a6", "3ea68cd2", "b1ed29be", "4f44808c", "b6330c60", "fbb08590"] },
+  "parties": [
+    { "de": 1, "a": 8, "dessin": 2, "revision": [{ "paroles": ["ouverture-1", null, "refuge", null] }] },
+    { "de": 9, "a": 15, "dessin": 9, "revision": [{ "dessins": [14, 9, 13], "colonnes": 3, "mini": 195, "maxi": 330 }, { "paroles": ["ruku", "sujud", "pardon"] }] },
+    { "de": 16, "a": 20, "dessin": 16, "revision": [{ "paroles": ["tachahhoud-1", null, "tachahhoud-3", null] }] },
+    { "de": 21, "a": 26, "dessin": 25, "revision": [{ "paroles": ["salat-1", null, "salat-3", null] }] }
+  ],
+  "ensemble": { "de": 27, "a": 27, "dessin": 3 },
+  "pratique": { "dessins": [2, 3, 9, 10, 14, 13, 14, 3, 9, 10, 14, 13, 14, 16, 25, 26], "colonnes": 4, "mini": 215, "maxi": 260, "dessous": "rang" },
+  "fr": {
+    "avant": "Avant de commencer",
+    "partie": "Partie",
+    "revision": "Révision",
+    "sous": "Un geste, un dessin, une parole",
+    "eleve": {
+      "tu": ["Regarde le dessin, et mets-toi dans la même position.", "Dis la parole avec ton enseignant, puis sans lui.", "Relie-la à celle d'avant."],
+      "vous": ["Regardez le dessin, et mettez-vous dans la même position.", "Dites la parole avec l'enseignant, puis sans lui.", "Reliez-la à celle d'avant."]
+    },
+    "enseignant": ["Montrez le geste : il se montre, il ne s'explique pas.", "Donnez d'abord les paroles courtes, sans suivre les pages.", "Tournez la page quand elle se dit sans lire."],
+    "parties": [
+      {
+        "nom": "Debout",
+        "dit": "De « Allâhu akbar » à la sourate",
+        "resume": "On se tient debout, face à la Kaaba. On lève les mains, on dit « Allâhu akbar », puis on récite.",
+        "apprend": ["« Allâhu akbar », en levant les mains", "Ce qu'on dit tout bas, avant Al-Fatiha", "Al-Fatiha, « Âmîn », puis une autre sourate"],
+        "eleve": { "tu": "Commence par « Allâhu akbar » et « Âmîn » : ce sont les plus courtes.", "vous": "Commencez par « Allâhu akbar » et « Âmîn » : ce sont les plus courtes." },
+        "enseignant": "Al-Fatiha n'est pas écrite ici : faites-la réciter à sa place.",
+        "revision": {
+          "consignes": [{ "tu": "Deux paroles sont cachées : dis les quatre, dans l'ordre.", "vous": "Deux paroles sont cachées : dites les quatre, dans l'ordre." }],
+          "questions": ["Avant ces paroles, que dit-on en levant les mains ?", "Après ces paroles, que récite-t-on ?", "Et quand on a fini Al-Fatiha, que dit-on ?"]
+        }
+      },
+      {
+        "nom": "S'incliner, se prosterner",
+        "dit": "De l'inclinaison à la deuxième unité",
+        "resume": "Après la sourate, on s'incline, on se redresse, puis on se prosterne deux fois. La deuxième unité reprend les mêmes gestes.",
+        "apprend": ["L'inclinaison, et sa parole", "Le redressement, et ses deux paroles", "Les deux prosternations, et l'assise entre elles"],
+        "eleve": { "tu": "Suis la page de haut en bas : la petite parole, la position, puis la grande.", "vous": "Suivez la page de haut en bas : la petite parole, la position, puis la grande." },
+        "enseignant": "Regardez le dos, les mains et les genoux : comparez avec le dessin.",
+        "revision": {
+          "consignes": [{ "tu": "À chaque geste, sa parole : dis la lettre, puis le numéro.", "vous": "À chaque geste, sa parole : dites la lettre, puis le numéro." }, null],
+          "questions": ["Combien de fois dit-on les paroles 1 et 2 ?", "En se relevant de l'inclinaison, que dit l'imam ? Et une fois debout, que dit tout le monde ?"]
+        }
+      },
+      {
+        "nom": "Le tachahhoud",
+        "dit": "Assis, après la deuxième unité",
+        "resume": "Après la deuxième unité, on s'assoit et on dit le tachahhoud. La parole est longue : on l'apprend en quatre temps.",
+        "apprend": ["La place des mains, et l'index", "Le tachahhoud, en quatre temps", "Ce qu'on fait s'il reste des unités"],
+        "eleve": { "tu": "Apprends un temps, puis relie-le à celui d'avant.", "vous": "Apprenez un temps, puis reliez-le à celui d'avant." },
+        "enseignant": "Le temps suivant attend que les autres se disent d'une traite.",
+        "revision": {
+          "consignes": [{ "tu": "Deux temps sont cachés : dis les quatre, dans l'ordre.", "vous": "Deux temps sont cachés : dites les quatre, dans l'ordre." }],
+          "questions": ["Pendant le tachahhoud, que montre l'index ?", "Dans une prière de quatre unités, que fait-on ensuite ?"]
+        }
+      },
+      {
+        "nom": "La fin de la prière",
+        "dit": "La dernière assise, puis le salut",
+        "resume": "À la dernière assise, on dit le tachahhoud, on prie sur le Prophète ﷺ, puis on tourne la tête à droite et à gauche.",
+        "apprend": ["La prière sur le Prophète ﷺ, en quatre temps", "Le salut, à droite puis à gauche"],
+        "eleve": { "tu": "Le troisième temps ressemble au premier, le quatrième au deuxième : trouve ce qui change.", "vous": "Le troisième temps ressemble au premier, le quatrième au deuxième : trouvez ce qui change." },
+        "enseignant": "Faites dire les deux moitiés l'une après l'autre : l'élève entend ce qui change.",
+        "revision": {
+          "consignes": [{ "tu": "Deux temps sont cachés : dis les quatre, dans l'ordre.", "vous": "Deux temps sont cachés : dites les quatre, dans l'ordre." }],
+          "questions": ["Dans la dernière assise, que dit-on avant ces paroles ?", "De quel côté tourne-t-on la tête en premier ? Que dit-on ?"]
+        }
+      }
+    ],
+    "ensemble": { "nom": "Toute la prière", "dit": "Les cinq prières, puis la pratique" },
+    "pratique": {
+      "nom": "La pratique complète",
+      "consigne": { "tu": "Une prière de deux unités, comme à l'aube. Fais chaque geste, et dis sa parole.", "vous": "Une prière de deux unités, comme à l'aube. Faites chaque geste, et dites sa parole." },
+      "etapes": {
+        "tu": ["Avec cette page : suis les dessins.", "Le livre fermé, à voix haute, devant ton enseignant.", "Chez toi, avec un de tes parents."],
+        "vous": ["Avec cette page : suivez les dessins.", "Le livre fermé, à voix haute, devant l'enseignant.", "Chez vous, sans aide."]
+      }
+    }
+  },
+  "en": {
+    "avant": "Before you start",
+    "partie": "Part",
+    "revision": "Review",
+    "sous": "One movement, one picture, one phrase",
+    "eleve": ["Look at the picture, and take the same position.", "Say the words with your teacher, then on your own.", "Join them to the words that come before."],
+    "enseignant": ["Show the movement. It is shown, not explained.", "Teach the short phrases first, not page by page.", "Turn the page when the student says the words without reading."],
+    "parties": [
+      {
+        "nom": "Standing",
+        "dit": "From “Allâhu akbar” to the surah",
+        "resume": "Stand facing the Kaaba. Raise your hands, say “Allâhu akbar”, then recite.",
+        "apprend": ["“Allâhu akbar”, with raised hands", "What you say quietly, before Al-Fatiha", "Al-Fatiha, “Âmîn”, then another surah"],
+        "eleve": "Start with “Allâhu akbar” and “Âmîn”. They are the shortest.",
+        "enseignant": "Al-Fatiha is not written here. Have it recited in its place.",
+        "revision": {
+          "consignes": ["Two of the four phrases are hidden. Say them all, in order."],
+          "questions": ["Before these, what do you say as you raise your hands?", "After these, what do you recite?", "And when you finish Al-Fatiha, what do you say?"]
+        }
+      },
+      {
+        "nom": "Bowing and prostrating",
+        "dit": "From bowing to the second unit",
+        "resume": "After the surah, bow, stand up again, then prostrate twice. The second unit repeats the same movements.",
+        "apprend": ["Bowing, and what you say", "Rising, and its two phrases", "The two prostrations, and the sitting between them"],
+        "eleve": "Follow the page from top to bottom: the short phrase, the position, then the long one.",
+        "enseignant": "Look at the back, the hands and the knees, and compare them with the picture.",
+        "revision": {
+          "consignes": ["Match each movement to its words. Say the letter, then the number.", null],
+          "questions": ["How many times do you say numbers 1 and 2?", "What does the imam say as he rises from bowing? And once standing, what does everyone say?"]
+        }
+      },
+      {
+        "nom": "The tashahhud",
+        "dit": "Sitting, after the second unit",
+        "resume": "After the second unit, sit and say the tashahhud. It is long, so you learn it in four steps.",
+        "apprend": ["Where the hands go, and the index finger", "The tashahhud, in four steps", "What to do if there are more units"],
+        "eleve": "Learn one step, then join it to the one before.",
+        "enseignant": "Wait for the first steps to flow in one go before you add the next.",
+        "revision": {
+          "consignes": ["Two of the four steps are hidden. Say them all, in order."],
+          "questions": ["During the tashahhud, what does the index finger show?", "In a prayer of four units, what comes next?"]
+        }
+      },
+      {
+        "nom": "The end of the prayer",
+        "dit": "The last sitting, then the salam",
+        "resume": "In the last sitting, say the tashahhud, send blessings upon the Prophet ﷺ, then turn your head to the right and to the left.",
+        "apprend": ["Blessings upon the Prophet ﷺ, in four steps", "The salam, to the right, then to the left"],
+        "eleve": "Step three sounds like step one, and step four like step two. Find what changes.",
+        "enseignant": "Have the two halves said one after the other, so the student hears what changes.",
+        "revision": {
+          "consignes": ["Two of the four steps are hidden. Say them all, in order."],
+          "questions": ["In the last sitting, what do you say before these words?", "Which side do you turn your head to first? What do you say?"]
+        }
+      }
+    ],
+    "ensemble": { "nom": "The whole prayer", "dit": "The five prayers, then practice" },
+    "pratique": {
+      "nom": "Full practice",
+      "consigne": "A prayer of two units, as at dawn. Do each movement and say its words.",
+      "etapes": ["With this page: follow the pictures.", "Book closed, aloud, in front of your teacher.", "At home, on your own."]
+    }
+  }
+}
