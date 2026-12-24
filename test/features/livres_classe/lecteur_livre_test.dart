@@ -77,6 +77,9 @@ List<int> _pages(WidgetTester tester) => <int>[
     p.numero,
 ];
 
+VoletLivre _volet(PlanLivre plan, PartieLivre partie) =>
+    plan.volets.firstWhere((VoletLivre v) => v.partie == partie);
+
 /// La page (depuis 1) ou commence un chapitre, lue dans le fichier du livre :
 /// elle change avec la mise en page, pas le chapitre.
 int _pageDuChapitre(VoletLivre volet, String code) {
@@ -186,7 +189,7 @@ void main() {
   ) async {
     await _ouvrir(tester, LivreClasse.apprendre);
     final PlanLivre plan = const ReglageLivre().plan(LivreClasse.apprendre);
-    final VoletLivre lecture = plan.volets.last;
+    final VoletLivre lecture = _volet(plan, PartieLivre.lecture);
     await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
     expect(
       find.byKey(FeuilleAllerALivre.clePartie(PartieLivre.lettres)),
@@ -212,15 +215,59 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('« Les sourates courtes » : les dix-sept sourates d abord, puis '
+      'une lecon, dite comme dans le Coran ; la taille garde le verset', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(tester, LivreClasse.apprendre);
+    final VoletLivre sourates = _volet(
+      const ReglageLivre().plan(LivreClasse.apprendre),
+      PartieLivre.sourates,
+    );
+    Future<void> aller(int page) async {
+      await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+      await _toucher(tester, find.byKey(FeuilleAllerALivre.cleEntree(page)));
+    }
+
+    await aller(sourates.etat.premier);
+    expect(_entete(tester), contains(t.livresClasse.parties.sourates));
+    expect(_entete(tester), contains(t.livresClasse.toutesSourates));
+
+    // La lecon 13 : Al-'Adiyat, a partir du verset 7.
+    await aller(sourates.etat.premier + _pageDuChapitre(sourates, 'L13') - 1);
+    final String versets = t.livresClasse.versets(
+      sourate: "Al-'Âdiyât",
+      debut: 7,
+      fin: 11,
+    );
+    expect(_entete(tester), contains(versets));
+    await capturerLivre(tester, 'lecteur_390_sourates_light');
+
+    await _toucher(tester, find.byKey(LecteurLivrePage.reglagesKey));
+    await tester.tap(find.text(t.livresClasse.tailles.adultes));
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(FeuilleReglagesLivre))).pop();
+    await tester.pumpAndSettle();
+    expect(_entete(tester), contains(versets));
+    expect(
+      const ReglageLivre(age: AgeLivre.adultes)
+          .plan(LivreClasse.apprendre)
+          .voletDe(_pages(tester).single)
+          .partie,
+      PartieLivre.sourates,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('changer de taille garde la lecon et la ligne, et le choix vaut '
       'pour tous les livres', (WidgetTester tester) async {
     await _ouvrir(tester, LivreClasse.apprendre);
     await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
-    final VoletLivre lecture = const ReglageLivre()
-        .plan(LivreClasse.apprendre)
-        .volets
-        .last;
-    // La lecon 3 de la derniere partie.
+    final VoletLivre lecture = _volet(
+      const ReglageLivre().plan(LivreClasse.apprendre),
+      PartieLivre.lecture,
+    );
+    // La lecon 3 de « Lire dans le Coran ».
     await _toucher(
       tester,
       find.byKey(

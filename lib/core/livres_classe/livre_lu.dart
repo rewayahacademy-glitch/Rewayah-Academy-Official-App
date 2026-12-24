@@ -356,6 +356,7 @@ class ChapitreLivre {
     this.code,
     this.titre = '',
     this.arabe = '',
+    this.versets,
   });
 
   /// La page ou il commence.
@@ -363,6 +364,10 @@ class ChapitreLivre {
 
   /// Le numero de la sourate (le Coran seulement).
   final int? numero;
+
+  /// Le premier et le dernier verset d'une lecon qui apprend une sourate ; sa
+  /// ligne 1 est le premier. `null` ailleurs.
+  final ({int premier, int dernier})? versets;
 
   /// Le code de la lecon : `L3`, `R2`, `N8` (un livre de lecture seulement).
   final String? code;
@@ -471,6 +476,21 @@ class LivreLu {
           final int page,
         ] =>
           ChapitreLivre(page: page, code: code, titre: titre, arabe: lettres),
+        <Object?>[
+          final String code,
+          final String nom,
+          final String arabe,
+          final int page,
+          final int premier,
+          final int dernier,
+        ] =>
+          ChapitreLivre(
+            page: page,
+            code: code,
+            titre: nom,
+            arabe: arabe,
+            versets: (premier: premier, dernier: dernier),
+          ),
         <Object?>[final String moment, final int page] => ChapitreLivre(
           page: page,
           titre: moment,

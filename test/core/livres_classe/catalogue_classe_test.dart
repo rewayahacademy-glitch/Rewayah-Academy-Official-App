@@ -141,6 +141,7 @@ void main() {
         }
       }
       expect(feuille.de(PartieLivre.lecture), isNotEmpty);
+      expect(feuille.de(PartieLivre.sourates), isNotEmpty);
       expect(feuille.de(PartieLivre.voyelles), isEmpty);
     });
 

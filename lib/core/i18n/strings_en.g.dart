@@ -3606,6 +3606,7 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String lecon({required Object numero}) => 'Lesson ${numero}';
 	@override String revision({required Object numero}) => 'Review ${numero}';
 	@override String get toutAlphabet => 'The whole alphabet';
+	@override String get toutesSourates => 'The seventeen surahs';
 	@override String get regle => 'Rule';
 	@override String sourate({required Object numero}) => 'Surah ${numero}';
 	@override String verset({required Object sourate, required Object numero}) => '${sourate}, verse ${numero}';
@@ -18785,6 +18786,7 @@ class _Traductions$livresClasse$parties$en extends Traductions$livresClasse$part
 	@override String get lettres => 'The letters';
 	@override String get voyelles => 'Reading with vowels';
 	@override String get lecture => 'Reading in the Quran';
+	@override String get sourates => 'The short surahs';
 }
 
 // Path: livresClasse.tailles

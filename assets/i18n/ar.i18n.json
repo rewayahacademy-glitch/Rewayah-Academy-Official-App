@@ -25480,7 +25480,8 @@
     "parties": {
       "lettres": "الحروف",
       "voyelles": "القراءة بالحركات",
-      "lecture": "القراءة في المصحف"
+      "lecture": "القراءة في المصحف",
+      "sourates": "السور القصيرة"
     },
     "tailles": {
       "enfants": "من 6 إلى 13 سنة",
@@ -25493,6 +25494,7 @@
     "lecon": "الدرس \u2068{numero}\u2069",
     "revision": "المراجعة \u2068{numero}\u2069",
     "toutAlphabet": "الحروف كلّها",
+    "toutesSourates": "السور السبع عشرة",
     "regle": "قاعدة",
     "sourate": "السورة \u2068{numero}\u2069",
     "verset": "\u2068{sourate}\u2069، الآية \u2068{numero}\u2069",

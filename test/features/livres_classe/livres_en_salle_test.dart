@@ -297,7 +297,7 @@ void main() {
       );
       final VoletLivre fermee = livre.plan.volets[1];
       expect(fermee.etat.ressource, isNull);
-      final int premiere = livre.plan.volets.last.etat.premier;
+      final int premiere = livre.plan.volets[2].etat.premier;
       expect(livre.apres(fermee.etat.premier - 1), premiere);
       expect(livre.avant(premiere), fermee.etat.premier - 1);
       expect(livre.borner(fermee.etat.premier + 2), premiere);
@@ -433,11 +433,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(envoye().page, 2);
 
-      // « Aller a » : la premiere lecon de la derniere partie.
+      // « Aller a » : la premiere lecon de « Lire dans le Coran ».
       final VoletLivre lecture = const ReglageLivre()
           .plan(LivreClasse.apprendre)
-          .volets
-          .last;
+          .volets[2];
       await _toucher(tester, find.byKey(TiroirCommandesTelephone.cleAllerA));
       await capturerLivre(tester, 'salle_1440_enseignant_aller_a_light');
       await _toucher(
@@ -496,8 +495,7 @@ void main() {
         grands.page,
         const ReglageLivre(age: AgeLivre.adultes)
             .plan(LivreClasse.apprendre)
-            .volets
-            .last
+            .volets[2]
             .etat
             .premier,
       );

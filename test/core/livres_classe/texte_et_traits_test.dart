@@ -375,12 +375,19 @@ void main() {
       return mieux;
     }
 
-    for (final AgeLivre age in AgeLivre.values) {
+    for (final (String partie, AgeLivre age, int attendus)
+        in <(String, AgeLivre, int)>[
+          for (final AgeLivre a
+              in AgeLivre.values) ...<(String, AgeLivre, int)>[
+            ('lecture', a, 150),
+            ('sourates', a, 130),
+          ],
+        ]) {
       test(
-        'Lire dans le Coran, ${age.name} : chaque verset annonce est la, au '
+        '$partie, ${age.name} : chaque verset annonce est la, au '
         'signe pres ; aucun autre mot de quatre lettres ne vient d ailleurs',
         () {
-          final Map<String, Object?> brut = _brut('lecture-${age.name}');
+          final Map<String, Object?> brut = _brut('$partie-${age.name}');
           final LivreLu lu = LivreLu.depuisJson(brut);
           final Set<String> connus = <String>{
             for (final List<String> v in mushaf.values) ...v,
@@ -391,6 +398,8 @@ void main() {
                   as List<Object?>;
           int versets = 0;
           for (int p = 0; p < pages.length; p++) {
+            // La page des dix-sept sourates porte leurs noms, pas un verset.
+            if (partie == 'sourates' && p == 0) continue;
             final List<String> mots = <String>[
               for (final OrdreTexte o in _textes(lu.pages('')[p].ordres))
                 if (_mot(lu, o)) o.texte,
@@ -424,7 +433,7 @@ void main() {
               }
             }
           }
-          expect(versets, greaterThan(150));
+          expect(versets, greaterThan(attendus));
         },
       );
     }
@@ -460,6 +469,94 @@ void main() {
             reason: mots.join(' '),
           );
         }
+      });
+    }
+  });
+
+  group('Les sourates courtes', () {
+    /// Les lignes de chaque sourate : les mots, et ou chacun est sur la ligne.
+    /// La hauteur, elle, depend de l'en-tete de la page.
+    Map<int, List<String>> lignes(LivreLu lu, Iterable<(int, PageLue)> pages) {
+      final Map<int, List<String>> lues = <int, List<String>>{};
+      for (final (int sourate, PageLue page) in pages) {
+        final Map<double, List<OrdreTexte>> parLigne =
+            <double, List<OrdreTexte>>{};
+        for (final OrdreTexte o in _textes(page.ordres)) {
+          if (_mot(lu, o)) {
+            parLigne.putIfAbsent(o.ancre.dy, () => <OrdreTexte>[]).add(o);
+          }
+        }
+        for (final double y in parLigne.keys.toList()..sort()) {
+          lues
+              .putIfAbsent(sourate, () => <String>[])
+              .add(
+                <String>[
+                  for (final OrdreTexte o in parLigne[y]!)
+                    '${o.dessine} ${o.ancre.dx.round()} '
+                        '${lu.styles[o.style].taille.round()}',
+                ].join(' | '),
+              );
+        }
+      }
+      return lues;
+    }
+
+    for (final AgeLivre age in AgeLivre.values) {
+      test('${age.name} : la page d une sourate est celle de Juz Amma, ligne '
+          'pour ligne', () {
+        final LivreLu coran = LivreLu.depuisJson(_brut('coran-${age.name}'));
+        final LivreLu lu = LivreLu.depuisJson(_brut('sourates-${age.name}'));
+        final List<ChapitreLivre> table = lu.chapitres('');
+        final Map<String, int> sourates = <String, int>{
+          for (final ChapitreLivre c in coran.chapitres('')) c.arabe: c.numero!,
+        };
+        final Map<int, List<String>> dansJuzAmma = lignes(
+          coran,
+          <(int, PageLue)>[
+            for (final PageLue p in coran.pages('')) (p.lieu.chapitre, p),
+          ],
+        );
+        final Map<int, List<String>> ici = lignes(lu, <(int, PageLue)>[
+          for (final PageLue p in lu.pages(''))
+            if (table[p.lieu.chapitre - 1] case ChapitreLivre(
+              versets: _?,
+              arabe: final String nom,
+            ))
+              (sourates[nom]!, p),
+        ]);
+        expect(ici.keys, <int>[for (int s = 111; s >= 99; s--) s]);
+        for (final int s in ici.keys) {
+          expect(ici[s], dansJuzAmma[s], reason: 'sourate $s');
+        }
+      });
+
+      test('${age.name} : une revision ne montre jamais la suite du verset a '
+          'reciter', () {
+        final LivreLu lu = LivreLu.depuisJson(_brut('sourates-${age.name}'));
+        final List<Object?> pages =
+            ((_brut('sourates-${age.name}')['versions']!
+                        as Map<String, Object?>)['']!
+                    as Map<String, Object?>)['pages']!
+                as List<Object?>;
+        int revisions = 0;
+        for (final (int i, PageLue p) in lu.pages('').indexed) {
+          if (!lu.chapitres('')[p.lieu.chapitre - 1].code!.startsWith('R')) {
+            continue;
+          }
+          revisions++;
+          final Set<(int, int)> versets = <(int, int)>{
+            for (final Object? v
+                in (pages[i]! as Map<String, Object?>)['v']! as List<Object?>)
+              if (v case <Object?>[final int s, final int a, final int b])
+                for (int n = a; n <= b; n++) (s, n),
+          };
+          expect(versets, isNotEmpty);
+          for (final (int s, int n) in versets) {
+            expect(mushaf.containsKey((s, n + 1)), isTrue, reason: '$s:$n');
+            expect(versets, isNot(contains((s, n + 1))), reason: '$s:$n');
+          }
+        }
+        expect(revisions, greaterThanOrEqualTo(7));
       });
     }
   });
