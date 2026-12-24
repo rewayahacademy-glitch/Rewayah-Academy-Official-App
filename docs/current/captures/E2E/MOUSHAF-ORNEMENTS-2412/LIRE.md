@@ -26,7 +26,8 @@ n'importe quel nom. »
 - **Numéro de page** : il garde son rond.
 - Le texte du Coran, ses lignes et ses espaces ne bougent pas.
 
-Images : `retenu-clair.png`, `retenu-sombre.png` (rendu du code, pas encore la vraie application).
+Images : `retenu-clair.png`, `retenu-sombre.png` (rendu du code, pas encore la vraie application) ; le nom le plus long des
+114 est Al-Mursalât (page 580).
 
 **Défaut trouvé en faisant ces images, plus ancien que le dessin** : en « Lecture agrandie », quand deux versets
 finissaient sur la même ligne, leurs numéros étaient intervertis (le 2 avant le 1). Corrigé dans le même lot ; la page
