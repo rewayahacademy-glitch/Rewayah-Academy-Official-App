@@ -940,6 +940,33 @@ def aide_avec_individuel(sections: list[dict]) -> list[dict]:
     return rendues
 
 
+# Deux autres pages, quand l'offre existe (23/12/2026). Contact nomme la demande : une famille envoyee par la carte y trouvait
+# quatre adresses, et aucune pour elle. « Autres chemins » envoyait vers deux autres sites pour un cours individuel sans dire que
+# Rewayah en propose un ; les sites cites restent, et la page ne donne toujours aucun prix (SITE-REFONTE-2026-11-03).
+CONTACT_INDIVIDUEL = {
+    "title": "Question générale ou demande d’un cours individuel",
+    "paragraphs": ["Pour une question générale ou institutionnelle, ou pour demander un cours individuel : contact@rewayahacademy.com."],
+}
+CHEMINS_INDIVIDUEL = ("Un enseignant pour un élève : le rythme s’adapte à l’élève. Rewayah propose aussi des cours individuels, sur demande."
+                      " Les deux sites suivants sont en arabe d’abord, avec des versions dans d’autres langues.")
+CHEMINS_MANIERE = ("Cette manière convient à beaucoup de familles, pas à toutes. Un cours individuel, chez nous ou ailleurs, un institut"
+                   " ou un outil à utiliser seul peut mieux répondre à votre situation. Posez vos questions avant de choisir.")
+CHEMINS_LIEN = {"label": "Le cours individuel de Rewayah", "href": "/fr/tarifs#cours-individuel"}
+
+
+def avec_individuel(route: str, sections: list[dict]) -> list[dict]:
+    """Ce que trois pages disent en plus quand la base donne l'offre du cours individuel."""
+    if route == "/fr/aide":
+        return aide_avec_individuel(sections)
+    if route == "/fr/contact" and _DEMANDE_INDIVIDUEL["v"] == "contact":
+        return [dict(s, **CONTACT_INDIVIDUEL) if s["id"] == "general" else s for s in sections]
+    if route == "/fr/autres-chemins":
+        dits = {"individuel": lambda s: dict(s, paragraphs=[CHEMINS_INDIVIDUEL], links=[CHEMINS_LIEN, *s["links"]]),
+                "notre-maniere": lambda s: dict(s, paragraphs=[s["paragraphs"][0], CHEMINS_MANIERE])}
+        return [dits.get(s["id"], dict)(s) for s in sections]
+    return sections
+
+
 def accueil_porte(page: dict, images: dict, cta: str) -> str:
     """Le premier ecran, et la scene signature : on passe la porte, on entre dans le cercle."""
     return f'''<section class="porte" id="haut" data-porte>
@@ -1533,8 +1560,8 @@ def render_inner(route: str, page: dict, reglage: dict, images: dict, tarifs: di
     # Une section que la fin de page reprend (fin.note) n'est dite qu'une fois : dans la fin.
     note = (reglage.get("fin") or {}).get("note")
     sections = [s for s in page["sections"] if s["id"] != note]
-    if route == "/fr/aide" and tarifs_mod.offre_individuelle(tarifs):
-        sections = aide_avec_individuel(sections)
+    if tarifs_mod.offre_individuelle(tarifs):
+        sections = avec_individuel(route, sections)
     apres = reglage.get("bande", {}).get("apres") if reglage.get("bande") else None
     morceaux = []
     if gabarit == "question":
