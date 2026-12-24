@@ -27,7 +27,7 @@
      "id": "foyer",
      "title": "The whole family in one account.",
      "paragraphs": [
-      "Each child has their own profile, their own class and their own teacher. You keep track of it all from your phone: the next session, what to prepare, the stage they have reached.",
+      "Each child has their own profile, their own class and their own teacher. You keep track of it all from your phone: the next session, what to prepare and the stage they have reached.",
       "What about you? You can learn too, in a class for adults."
      ],
      "links": [
@@ -68,7 +68,7 @@
      "id": "fonctionnement",
      "title": "Fixed times, the same class.",
      "paragraphs": [
-      "The app shows you the places available, in your local time. From then on, the class keeps its days, its time and its teacher."
+      "The app shows you the places available, in your local time. Once the class has started, its days, its time and its teacher stay the same."
      ],
      "links": [
       {
@@ -175,7 +175,7 @@
      "id": "profils",
      "title": "Each child has their own profile",
      "paragraphs": [
-      "Each child joins from their own device. One tablet is enough too, if they take turns.",
+      "Each child joins from their own device. If they take turns, one tablet is enough.",
       "You enrol them, and you manage their access to classes."
      ],
      "points": [
@@ -203,7 +203,7 @@
      "title": "You choose the days and the time",
      "paragraphs": [
       "Three days a week, at the same time, always shown in your local time. The app shows you the places available for your child.",
-      "Choosing a time does not book it yet: we confirm the class, appoint the teacher and write to you at every step."
+      "Choosing a time does not book it yet: we confirm the class, appoint the teacher and keep you informed at every step."
      ],
      "links": [
       {
@@ -229,7 +229,7 @@
      "id": "observer",
      "title": "Sitting in on a session",
      "paragraphs": [
-      "When the class is open to observers, you can sit in silently: no more than two visits per session, of no more than two minutes each, so four minutes at most. A visit counts even if you leave early.",
+      "When the class is open to observers, you can sit in silently: {visites}. A visit counts even if you leave early.",
       "Your microphone and camera stay off. Your child and the teacher are told you are there; the other students see nothing."
      ]
     },
@@ -491,7 +491,7 @@
      "id": "projet",
      "title": "What we teach",
      "paragraphs": [
-      "We teach online: reading Arabic, reading and reciting the Quran, memorising it, and the essentials for prayer.",
+      "Online, we teach Arabic reading, Quran reading and recitation, memorisation, and the essentials of prayer.",
       "Each stage has a goal and a deadline, so the programme keeps moving instead of dragging on."
      ]
     },
@@ -500,7 +500,7 @@
      "title": "Three Quran specialists",
      "paragraphs": [
       "Rewayah Academy was founded on 1 May 2024 by three specialists in the Quran and the Islamic sciences: Abdoulaye Mouhidine Sow, its director, Mamadou Alimou Diallo and Ahmad Diallo.",
-      "They do not teach alone. With them are teachers, men and women, chosen from hundreds of applications, who teach in several languages.",
+      "They do not teach alone. Alongside them are teachers, men and women, chosen from hundreds of applications, who teach in several languages.",
       "The idea was first discussed in Makkah, in the Sacred Mosque.",
       "Our logo tells the story of how the Quran is passed on: a circle, like the one students form around their teacher; a book, the Quran, drawn as an arch; and in the book, an open door, because this teaching is open to everyone."
      ],
@@ -1516,7 +1516,7 @@
      "paragraphs": [
       "Rewayah Academy built its classes on this principle. Every student joins a stable class, with the same teacher and the same schedule every week. The class progresses together, step by step, and each step has a planned length and a deadline: the programme moves forward, it does not drag on endlessly.",
       "For children and teenagers aged 6 to 17: three one-hour sessions a week, including a five-minute break, in a class of {ouverture} to {enfants} students. For adults: three sessions of an hour and a half a week, including a ten-minute break, in a class of {ouverture} to {adultes} students. A class opens as soon as {ouverture} students are enrolled.",
-      "For a child, the parent can join the session as a silent observer when the class is open to observers: two visits of at most two minutes per session, so four minutes at most. After each session, the parent receives the teacher’s report. A beginner starts with the basics: the letters, reading with vowel marks, reading in the Quran, then the short surahs, from Al-Fatiha to Az-Zalzalah.",
+      "For a child, the parent can join the session as a silent observer when the class is open to observers: {visites_article}. After each session, the parent receives the teacher’s report. A beginner starts with the basics: the letters, reading with vowel marks, reading in the Quran, then the short surahs, from Al-Fatiha to Az-Zalzalah.",
       "If this way does not suit you, others exist, run by other people."
      ],
      "links": [
@@ -1730,7 +1730,7 @@
      "id": "inscription",
      "title": "How do I enrol?",
      "paragraphs": [
-      "In the Rewayah app: a few questions about the student, about two minutes, then your email address. We read every request and reply to you."
+      "In the Rewayah app: you answer a few questions about the student, which takes about two minutes, then give your email address. We read every request and reply to you."
      ],
      "links": [
       {
@@ -1743,7 +1743,7 @@
      "id": "horaire",
      "title": "Is my place booked once I choose a time?",
      "paragraphs": [
-      "Not yet. We confirm the class, appoint its teacher and write to you at every step."
+      "Not yet. We confirm the class, appoint its teacher and keep you informed at every step."
      ]
     },
     {
@@ -1778,7 +1778,7 @@
      "title": "How long do the basics take?",
      "links": [
       {
-       "label": "See the planned lengths and deadlines",
+       "label": "See the timings for each age group",
        "href": "/fr/cours#duree"
       }
      ],
@@ -1924,14 +1924,14 @@
      "title": "Your application",
      "paragraphs": [
       "Apply in the app: at the first question, choose “Teach”. Tell us what you have memorised and studied, and which languages you teach in.",
-      "We read every application. We get in touch with someone when we need them, depending on student enrolments and the languages of the classes."
+      "We read every application. We get in touch when we need someone, which depends on how many students enrol and on the languages of the classes."
      ]
     },
     {
      "id": "autres-competences",
      "title": "Other skills",
      "paragraphs": [
-      "From time to time we also need other skills: communication, administration, teaching methods, technical work. You can mention yours in your application.",
+      "From time to time we also need other skills: communication, administration, teaching methods or technical work. You can mention yours in your application.",
       "This is optional. It does not affect your application to teach, and it is not a promise of work. Other needs may come up."
      ]
     },
@@ -2018,7 +2018,7 @@
      "id": "verification",
      "title": "Verify a document",
      "paragraphs": [
-      "Holding a certificate, a receipt, a contract or a card from the academy? Check here that it really came from us."
+      "Do you have a certificate, a receipt, a contract or a card from the academy? Check here that it really came from us."
      ],
      "links": [
       {
@@ -2117,7 +2117,7 @@
    "title": "Legal notice | Rewayah Academy",
    "description": "Who runs Rewayah Academy, and how to reach us.",
    "h1": "Legal notice",
-   "intro": "Version 2026-10-v1, dated 18 October 2026. Who runs Rewayah Academy, and how to reach us.",
+   "intro": "Version 2026-12-v1, dated 24 December 2026. Who runs Rewayah Academy, and how to reach us.",
    "sections": [
     {
      "id": "s1",
@@ -2150,7 +2150,7 @@
      "id": "images",
      "title": "Images on this website",
      "paragraphs": [
-      "The images on this website are illustrations, except for the photos of the founders.",
+      "The photos on this website are of the academy’s founders.",
       "The app screens are real screenshots; the names, classes and times in them are for demonstration only."
      ]
     },
@@ -2206,7 +2206,7 @@
       "Sessions take place at a fixed time, with the same teacher. Attending, and being on time, is part of the commitment.",
       "A session that is cut short counts as a full session if the student was present for long enough, so it is not refunded. A session cancelled by the academy or by the teacher is moved to another date.",
       "A quality reviewer may attend sessions without being seen. Classes are not currently recorded; if that changes, we will tell you beforehand.",
-      "When the class is open to observers, parents can silently sit in on their child’s session: no more than two visits per session, of no more than two minutes each, so four minutes at most. A visit counts even if you leave early. The child and the teacher are told; the other students see nothing."
+      "When the class is open to observers, parents can silently sit in on their child’s session: {visites}. A visit counts even if you leave early. The child and the teacher are told; the other students see nothing."
      ]
     },
     {

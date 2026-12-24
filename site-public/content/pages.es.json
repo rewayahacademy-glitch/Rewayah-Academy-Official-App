@@ -68,7 +68,7 @@
      "id": "fonctionnement",
      "title": "Un horario fijo, siempre la misma clase.",
      "paragraphs": [
-      "La aplicación le muestra las plazas libres, con la hora de su ciudad. A partir de ahí, la clase mantiene sus días, su hora y su profesor."
+      "La aplicación le muestra las plazas libres, con la hora de su ciudad. Una vez que empieza, la clase mantiene sus días, su hora y su profesor."
      ],
      "links": [
       {
@@ -202,7 +202,7 @@
      "id": "organisation",
      "title": "Usted elige los días y la hora",
      "paragraphs": [
-      "Tres días a la semana, a la misma hora y siempre con la hora de su ciudad. La aplicación le muestra las plazas libres para su hijo.",
+      "Tres días a la semana, a la misma hora, siempre según la hora de su ciudad. La aplicación le muestra las plazas libres para su hijo.",
       "Elegir un horario todavía no es una reserva: confirmamos la clase, asignamos al profesor y le escribimos a usted en cada paso."
      ],
      "links": [
@@ -229,7 +229,7 @@
      "id": "observer",
      "title": "Asistir a una sesión como oyente",
      "paragraphs": [
-      "Si la clase admite oyentes, puede entrar en silencio: dos visitas por sesión como máximo, de hasta dos minutos cada una, es decir, cuatro minutos en total como máximo. La visita cuenta aunque se vaya antes.",
+      "Si la clase admite oyentes, puede entrar en silencio: {visites}. La visita cuenta aunque se vaya antes.",
       "Su micrófono y su cámara permanecen apagados. Avisamos a su hijo y al profesor; los demás alumnos no ven nada."
      ]
     },
@@ -311,7 +311,7 @@
      "id": "methode",
      "title": "Aprender con un profesor",
      "paragraphs": [
-      "El alumno escucha, y después lee o recita cuando le toca, y el profesor lo corrige. Se marcha sabiendo qué tiene que preparar para la sesión siguiente.",
+      "El alumno escucha, y después lee o recita cuando le toca, y el profesor lo corrige. Al terminar, sabe qué tiene que preparar para la sesión siguiente.",
       "Junto con el Corán, cada clase tiene cinco libros preparados por la academia: «Juz ’Amma en letra grande», «Aprender a leer», «Las abluciones», «La oración» y «Las invocaciones diarias». El profesor los abre en la pantalla y el alumno los vuelve a encontrar en la aplicación. El primero está en árabe; las explicaciones de los otros cuatro están en francés. La clase se da en el idioma que usted elige al inscribirse.",
       "El compromiso es de las dos partes: el alumno que falta a una sesión se pone al día antes de la siguiente, y la sesión que cancela la academia se aplaza a otra fecha.",
       "Elegimos a nuestros profesores y profesoras entre cientos de candidaturas, y dan clase en varios idiomas. Cada clase tiene su profesor o su profesora, que la acompaña de una sesión a otra."
@@ -350,7 +350,7 @@
   },
   "/fr/comment-ca-marche": {
    "title": "Cómo inscribirse en las clases de Corán en línea | Rewayah",
-   "description": "Responda a unas preguntas, reciba nuestra respuesta, elija tres días y una hora y únase a su clase. Si la clase no llega a abrirse, le devolvemos íntegro el primer mes.",
+   "description": "Responda a unas preguntas, reciba nuestra respuesta, elija tres días y una hora y entre en su clase. Si la clase no llega a abrirse, le devolvemos íntegro el primer mes.",
    "h1": "De la inscripción a la primera sesión",
    "intro": "Se inscribe en la aplicación Rewayah, y ahí mismo sigue su solicitud, en cuatro pasos.",
    "sections": [
@@ -379,7 +379,7 @@
     },
     {
      "id": "classe",
-     "title": "4. Únase a su clase",
+     "title": "4. Entre en su clase",
      "paragraphs": [
       "Confirmamos la clase y asignamos al profesor. Después, la aplicación le indica a usted la fecha y la hora de la primera sesión.",
       "Puede seguir su solicitud en la aplicación, y le avisamos en cada paso."
@@ -501,7 +501,7 @@
      "paragraphs": [
       "Rewayah Academy fue fundada el 1 de mayo de 2024 por tres especialistas en el Corán y en las ciencias islámicas: Abdoulaye Mouhidine Sow, su director, Mamadou Alimou Diallo y Ahmad Diallo.",
       "No son los únicos que enseñan: junto a ellos hay profesores y profesoras elegidos entre cientos de candidaturas, que dan clase en varios idiomas.",
-      "De la idea se habló por primera vez en La Meca, en la Mezquita Sagrada.",
+      "La idea se planteó por primera vez en La Meca, en la Mezquita Sagrada.",
       "Nuestro logotipo cuenta esa transmisión del Corán: un círculo, como el que forman los alumnos alrededor de su profesor; un libro, el Corán, dibujado en forma de arco; y, en el libro, una puerta abierta, porque esta enseñanza está abierta a todos."
      ],
      "profils": [
@@ -1516,7 +1516,7 @@
      "paragraphs": [
       "Sobre este principio construyó Rewayah Academy sus clases. Cada alumno se une a una clase estable, con el mismo profesor y el mismo horario cada semana. La clase avanza unida, etapa por etapa, y cada etapa tiene una duración prevista y una fecha límite: el programa avanza, no se alarga sin fin.",
       "Para niños y adolescentes, de 6 a 17 años: tres sesiones de una hora por semana, con cinco minutos de pausa, en una clase de {ouverture} a {enfants} alumnos. Para adultos: tres sesiones de una hora y media por semana, con diez minutos de pausa, en una clase de {ouverture} a {adultes} alumnos. Una clase se abre a partir de {ouverture} inscritos.",
-      "El principiante empieza por las bases: las letras, la lectura con las vocales, la lectura en el Corán y, después, las suras cortas, de Al-Fatiha a Az-Zalzalah. En el caso de un niño, el padre o la madre puede entrar en la sesión como observador silencioso, cuando la clase está abierta a la observación: dos visitas de dos minutos como máximo por sesión, es decir, cuatro minutos como máximo. Después de cada sesión, recibe el informe del profesor.",
+      "El principiante empieza por las bases: las letras, la lectura con las vocales, la lectura en el Corán y, después, las suras cortas, de Al-Fatiha a Az-Zalzalah. En el caso de un niño, el padre o la madre puede entrar en la sesión como observador silencioso, cuando la clase está abierta a la observación: {visites_article}. Después de cada sesión, recibe el informe del profesor.",
       "Si esta manera no le conviene, existen otras, a cargo de otras personas."
      ],
      "links": [
@@ -1730,7 +1730,7 @@
      "id": "inscription",
      "title": "¿Cómo me inscribo?",
      "paragraphs": [
-      "En la aplicación Rewayah: unas preguntas sobre el alumno, unos dos minutos, y después su correo electrónico. Leemos todas las solicitudes y le respondemos."
+      "En la aplicación Rewayah: responde a unas preguntas sobre el alumno, en unos dos minutos, y deja su correo electrónico. Leemos todas las solicitudes y le respondemos."
      ],
      "links": [
       {
@@ -1748,9 +1748,9 @@
     },
     {
      "id": "en-classe",
-     "title": "¿El alumno está solo con el profesor?",
+     "title": "¿Las clases son individuales?",
      "paragraphs": [
-      "No. Aprende en una clase: {enfants} alumnos como máximo para los niños y {adultes} como máximo para los adultos. Cada uno lee o recita cuando le toca, y el profesor lo corrige."
+      "No. Se aprende en clases reducidas: {enfants} alumnos como máximo en las de niños y {adultes} en las de adultos. Cada uno lee o recita cuando le toca, y el profesor lo corrige."
      ]
     },
     {
@@ -1840,7 +1840,7 @@
     },
     {
      "id": "arreter",
-     "title": "¿Cómo dejamos las clases?",
+     "title": "¿Cómo puedo dejar las clases?",
      "paragraphs": [
       "Puede dejarlas cuando quiera, sin dar motivos y sin gastos. Continúan hasta el final del mes ya pagado."
      ],
@@ -1853,7 +1853,7 @@
     },
     {
      "id": "support",
-     "title": "¿Cómo contactamos con ustedes?",
+     "title": "¿Cómo puedo contactar con ustedes?",
      "paragraphs": [
       "Escriba a support@rewayahacademy.com. Para una factura: invoices@rewayahacademy.com."
      ],
@@ -1924,7 +1924,7 @@
      "title": "Su candidatura",
      "paragraphs": [
       "Se presenta en la aplicación: en la primera pregunta, elija la opción de enseñar. Cuéntenos qué ha memorizado y estudiado, y en qué idiomas enseña.",
-      "Leemos todas las candidaturas. Nos ponemos en contacto con una persona cuando la necesitamos, según los alumnos inscritos y los idiomas de las clases."
+      "Leemos todas las candidaturas. Nos ponemos en contacto cuando necesitamos a alguien, según los alumnos inscritos y los idiomas de las clases."
      ]
     },
     {
@@ -2117,7 +2117,7 @@
    "title": "Aviso legal | Rewayah Academy",
    "description": "Quién gestiona Rewayah Academy y cómo contactar con ella.",
    "h1": "Aviso legal",
-   "intro": "Versión 2026-10-v1, del 18 de octubre de 2026. Quién gestiona Rewayah Academy y cómo contactar con ella.",
+   "intro": "Versión 2026-12-v1, del 24 de diciembre de 2026. Quién gestiona Rewayah Academy y cómo contactar con ella.",
    "sections": [
     {
      "id": "s1",
@@ -2150,7 +2150,7 @@
      "id": "images",
      "title": "Las imágenes del sitio",
      "paragraphs": [
-      "Las imágenes de este sitio son ilustraciones, salvo las fotos de los fundadores.",
+      "Las fotos de este sitio son las de los fundadores de la academia.",
       "Las pantallas de la aplicación son capturas reales; los nombres, las clases y los horarios que aparecen en ellas son de demostración."
      ]
     },
@@ -2206,7 +2206,7 @@
       "Las sesiones se celebran a una hora fija, con el mismo profesor. Asistir y llegar puntual forma parte del compromiso.",
       "Una sesión que termina antes de lo previsto cuenta como una sesión completa si el alumno estuvo presente el tiempo suficiente: no se reembolsa. Una sesión cancelada por la academia o por el profesor se aplaza a otra fecha.",
       "Un supervisor de calidad puede asistir a las sesiones sin ser visto. Por ahora, las clases no se graban; si eso cambia, se lo diremos antes.",
-      "El padre, la madre o el tutor legal puede asistir en silencio a la sesión del niño si la clase admite oyentes: dos visitas por sesión como máximo, de hasta dos minutos cada una, es decir, cuatro minutos en total como máximo. La visita cuenta aunque se vaya antes. Se avisa al niño y al profesor; los demás alumnos no ven nada."
+      "El padre, la madre o el tutor legal puede asistir en silencio a la sesión del niño si la clase admite oyentes: {visites}. La visita cuenta aunque se vaya antes. Se avisa al niño y al profesor; los demás alumnos no ven nada."
      ]
     },
     {
