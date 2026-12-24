@@ -7,6 +7,7 @@ import {
   fermerAutrePaiement,
   gerer,
   identiteVerifiee,
+  noterSessionTerminee,
   parametresFermeture,
   parametresRattrapage,
   signalementLisible,
@@ -164,4 +165,31 @@ Deno.test('S1a : la fermeture notee ne credite rien et porte le mode de la sessi
     null,
   ])
   assertEquals(parametresFermeture({ commandeId: 'c1', session: 'cs_test_a' }).p_environnement, 'test')
+})
+
+Deno.test('S1a : un autre paiement paye dont l avis s est perdu est credite, une seule porte', async () => {
+  const notes: Record<string, unknown>[] = []
+  const noter = (p: Record<string, unknown>) => {
+    notes.push(p)
+    return Promise.resolve({ data: 'credite', error: null })
+  }
+  const s = (payment_status: string, pi: string | { id: string; status: string }) => () =>
+    Promise.resolve({
+      id: 'cs_live_a', status: 'complete', payment_status, amount_total: 5500, currency: 'usd', payment_intent: pi, livemode: true,
+    })
+  assertEquals(await noterSessionTerminee(s('paid', { id: 'pi_1', status: 'succeeded' }), noter, C1), 'payee')
+  assertEquals([notes[0].p_evenement, notes[0].p_type, notes[0].p_paiement, notes[0].p_montant], [
+    'rattrapage-cs_live_a', 'checkout.session.completed', 'pi_1', 5500,
+  ])
+  // La banque n'a pas repondu : rien n'est note.
+  assertEquals(await noterSessionTerminee(s('unpaid', { id: 'pi_1', status: 'processing' }), noter, C1), 'en_cours')
+  assertEquals(await noterSessionTerminee(s('unpaid', 'pi_1'), noter, C1), 'en_cours')
+  assertEquals(notes.length, 1)
+  // Elle a refuse, et l'avis s'est perdu : note, sans aucun montant.
+  assertEquals(await noterSessionTerminee(s('unpaid', { id: 'pi_1', status: 'requires_payment_method' }), noter, C1), 'refusee')
+  assertEquals([notes[1].p_type, notes[1].p_montant], ['checkout.session.async_payment_failed', null])
+  // Une panne de la base n'est jamais lue comme un paiement note.
+  await assertRejects(() =>
+    noterSessionTerminee(s('paid', 'pi_1'), () => Promise.resolve({ data: null, error: { message: 'panne' } }), C1)
+  )
 })
