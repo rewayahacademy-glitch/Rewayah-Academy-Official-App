@@ -6,10 +6,11 @@
    "code": "C2",
    "titre": "Les allongements",
    "page": {
+    "court": "Les allongements",
     "signe": "بَا",
     "resume": "Une voyelle brève se dit vite. Suivie de sa lettre, elle s'allonge : on la tient deux temps, sans couper la voix.",
     "apprend": [
-     "L'alif, le yâ et le wâw qui allongent",
+     "L'alif, le ya et le waw qui allongent",
      "Leurs petites formes, dans le Mushaf",
      "Les mêmes sons dans l'écriture de tous les jours"
     ],
@@ -93,7 +94,7 @@
   {
    "seance": 6,
    "code": "L16",
-   "titre": "Le yâ : i long",
+   "titre": "Le ya : i long",
    "lignes": [
     "بِ بِي",
     "فِ فِي",
@@ -109,7 +110,7 @@
   {
    "seance": 7,
    "code": "L17",
-   "titre": "Le yâ dans les mots du Coran",
+   "titre": "Le ya dans les mots du Coran",
    "lignes": [
     "=فِي =لِي =بِي",
     "=فِيهَا =فِيهِ",
@@ -126,7 +127,7 @@
   {
    "seance": 8,
    "code": "L18",
-   "titre": "Le yâ dans l'écriture de tous les jours",
+   "titre": "Le ya dans l'écriture de tous les jours",
    "lignes": [
     "=فِي ~فِي",
     "~كِتَابِي ~قَلَمِي",
@@ -142,7 +143,7 @@
   {
    "seance": 9,
    "code": "L19",
-   "titre": "Le petit yâ",
+   "titre": "Le petit ya",
    "lignes": [
     "هِ هِي هِۦ",
     "=بِهِ =بِهِۦ",
@@ -156,7 +157,7 @@
   {
    "seance": 10,
    "code": "L20",
-   "titre": "Le wâw : ou long",
+   "titre": "Le waw : ou long",
    "lignes": [
     "بُ بُو",
     "ذُ ذُو",
@@ -172,7 +173,7 @@
   {
    "seance": 11,
    "code": "L21",
-   "titre": "Le wâw dans les mots du Coran",
+   "titre": "Le waw dans les mots du Coran",
    "lignes": [
     "=ذُو =دُونِ",
     "=يَقُولُ =تَقُولُ",
@@ -188,7 +189,7 @@
   {
    "seance": 12,
    "code": "L22",
-   "titre": "Le wâw dans l'écriture de tous les jours",
+   "titre": "Le waw dans l'écriture de tous les jours",
    "lignes": [
     "~يَزُورُ ~يَعُودُ",
     "~أَبُوكَ ~أَخُوكَ",
@@ -202,7 +203,7 @@
   {
    "seance": 13,
    "code": "L23",
-   "titre": "Le petit wâw",
+   "titre": "Le petit waw",
    "lignes": [
     "هُ هُو هُۥ",
     "=لَهُ =لَهُۥ",
@@ -225,10 +226,16 @@
     "=بِمَ =بِمَا",
     "=يَدَكَ =يَدَاكَ",
     "=دِينِ =دِينِي",
-    "=أَمِنَ =ءَامَنَ",
+    "=أَتَىٰكَ =ءَاتَىٰكَ",
     "=يَقُولُ =قَالَ =قِيلَ",
     "=يَقُومُ =قَامَ",
     "=أُوتِيَ =أُوحِيَ"
+   ],
+   "groupes": [
+    {
+     "de": 9,
+     "titre": "Les trois allongements"
+    }
    ]
   },
   {
@@ -292,6 +299,7 @@
    "code": "C3",
    "titre": "Le soukoun",
    "page": {
+    "court": "Le soukoun",
     "signe": "بَلۡ",
     "resume": "Une lettre qui porte un soukoun n'a pas de voyelle : elle ferme la syllabe. On lit alors l'article « al », puis des mots plus longs.",
     "apprend": [
@@ -479,6 +487,7 @@
    "code": "C4",
    "titre": "Le tanwin",
    "page": {
+    "court": "Le tanwin",
     "signe": "بًا",
     "resume": "Le tanwin, ce sont deux voyelles à la fin d'un mot. On les lit « an », « in », « oun » : le « n » s'entend, il ne s'écrit pas.",
     "apprend": [
@@ -566,7 +575,7 @@
     "=أَجۡرًا =أَجۡرٍ =أَجۡرٌ",
     "=قَرۡيَةً =قَرۡيَةٍ =قَرۡيَةٌ",
     "=قَوۡمًا =قَوۡمٍ =قَوۡمٌ",
-    "~هَٰذَا_كِتَابٌ_جَدِيدٌ",
+    "~هَٰذَا_قَمِيصٌ_جَدِيدٌ",
     "~عِنْدِي_قَلَمٌ_أَزْرَقُ",
     "~هَٰذِهِ_مَدِينَةٌ_كَبِيرَةٌ",
     "~رَكِبْنَا_سَفِينَةً_سَرِيعَةً",
@@ -635,6 +644,7 @@
    "code": "C5",
    "titre": "La chadda",
    "page": {
+    "court": "La chadda",
     "signe": "بَّ",
     "resume": "Une lettre qui porte une chadda est double : la première ferme la syllabe, la seconde porte la voyelle.",
     "apprend": [

@@ -66,6 +66,7 @@
    "code": "C1",
    "titre": "Les lettres et les voyelles brèves",
    "page": {
+    "court": "Les lettres",
     "signe": "ا ب ت",
     "resume": "Chaque lettre a un nom. Avec une voyelle, elle a un son : a, i, ou. Au bout du chapitre, on lit des mots entiers.",
     "apprend": [
@@ -78,7 +79,7 @@
      "tu": "Regarde bien les points : ils changent la lettre.",
      "vous": "Regardez bien les points : ils changent la lettre."
     },
-    "enseignant": "La leçon 1 peut prendre plusieurs séances. On avance quand les lettres viennent sans hésiter."
+    "enseignant": "La leçon 1 prend plusieurs séances. On avance quand les lettres viennent sans hésiter."
    },
    "lignes": []
   },
@@ -113,6 +114,10 @@
     "ض ب ي ث",
     "خ ظ ف ز",
     "ح ت ص ا"
+   ],
+   "passages": [
+    1,
+    8
    ]
   },
   {
@@ -170,7 +175,7 @@
      "titre": "Elles ne s'attachent jamais à la suivante"
     },
     {
-     "de": 15,
+     "de": 16,
      "titre": "Seulement à la fin d'un mot"
     }
    ],
@@ -188,7 +193,8 @@
     "ه‍ ‍ه‍ ‍ه",
     "ي‍ ‍ي‍ ‍ي",
     "ا ‍ا د ‍د",
-    "ر ‍ر و ‍و",
+    "ذ ‍ذ ر ‍ر",
+    "ز ‍ز و ‍و",
     "‍ة ة"
    ]
   },
@@ -359,7 +365,7 @@
    "groupes": [
     {
      "de": 1,
-     "titre": "Un seul signe change, et le mot change"
+     "titre": "Les mêmes lettres, d'autres voyelles"
     },
     {
      "de": 4,
@@ -369,7 +375,7 @@
    "lignes": [
     "=كَتَبَ =كُتِبَ",
     "=خَلَقَ =خُلِقَ",
-    "=جَمَعَ =وَجُمِعَ",
+    "جَمَعَ جُمِعَ",
     "~قَلَمُكَ_مَعَكَ",
     "~غَسَلَ_يَدَهُ_وَأَكَلَ",
     "~رَكِبَ_جَمَلَهُ_وَذَهَبَ",
@@ -396,7 +402,7 @@
       "Vous lisez un mot de trois lettres sans le couper."
      ]
     },
-    "avant": "La révision 1 se lit seul, sans aide. Une ligne hésite ? On reprend sa leçon.",
+    "avant": "L'élève lit la révision 1 sans aide. Une hésitation ? On reprend la leçon avant d'avancer.",
     "suite": [
      "Chapitre 2",
      "Les allongements",

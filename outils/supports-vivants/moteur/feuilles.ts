@@ -2,15 +2,16 @@
  * Les pages des livres de classe, dans les formes que le directeur a choisies (23/12/2026, 23 h 30 : « Pages internes, voici mon choix, ça vient des 3 catégories ») :
  *   - le Coran aux grands mots, la prière, les ablutions, les invocations : des bandes ;
  *   - les lettres et les syllabes : un tableau ;
- *   - « Lire dans le Coran » : un tableau pour les syllabes, des bandes dès que c'est du texte du Coran ;
+ *   - les chapitres 6 et 7 d'« Apprendre à lire » : un tableau pour les syllabes, des bandes dès que c'est du texte du Coran ;
  *   - « Les sourates courtes » : la page même du Coran aux grands mots, avec un fond derrière les lettres où deux règles s'entendent.
  * Partout, une ligne va du bord droit au bord gauche (`ligne.ts`), et ce qui est en arabe est sur un fond lilas, ce qui est en français sur un fond crème.
  *
  * Ici, on dessine. Où finissent les lignes et les pages se décide avant, une fois pour toutes (`composer.ts`), et se relit (outils/supports-classe). Aucun texte n'est écrit ici : ceux du Coran viennent du
  * Moushaf de l'application, les autres des livres.
  */
+import { annonce, fin, ouverture, texte } from "./annonces";
 import { assiette, BAS, BD, BG, boite, c, cadre, coins, DR, enTete, fenetre, G, haute, large, largeur, LARGE, lettre, lignesDe, Marque, milieu, numero, parole, phrase, pied, pleine, posee, rect, reperes, rond, rosace, t, taillePour, TITRE, ARABE, COURANTE, tete, teteFine, trait, versetsDe } from "./dessin";
-import { allonger, mesurer, Place } from "./ligne";
+import { allonger, Ecriture, mesurer, Place, ramasser, Traits } from "./ligne";
 import type { Age, Classe, Lecture, Sourate, Unite } from "./classe";
 import { dessin, Langue, Livre3, livreEn, NOMS } from "./illustre";
 import type { Qui } from "../supports/classe/figures";
@@ -54,18 +55,26 @@ const legende = (vues: Set<number>) => ([[8, c.regle, "noun ou tanwin"], [9, c.l
 // ───────── Les livres de lecture ─────────
 export type Lu = "lettres" | "voyelles" | "lecture" | "sourates";
 /** Le nom de chaque partie d'« Apprendre à lire », tel que la page le porte. */
-export const NOM: Record<Lu, string> = { lettres: "Les lettres", voyelles: "Les voyelles", lecture: "Lire dans le Coran", sourates: "Les sourates courtes" };
-export const nomUnite = (u: Unite) => u.court ?? ("AS".includes(u.code) ? u.titre! : `${u.code[0] === "L" ? "Leçon" : "Révision"} ${u.code.slice(1)}`);
+export const NOM: Record<Lu, string> = { lettres: "Les lettres et les voyelles brèves", voyelles: "De l'allongement à la chadda", lecture: "Les règles de récitation et l'écriture du Mushaf", sourates: "Les sourates courtes" };
+/** Une page faite d'un seul tenant, sans rien à couper : tout l'alphabet, les dix-sept sourates ; dans « Apprendre à lire », l'ouverture du livre (`O`), l'annonce d'un chapitre (`C2`), sa fin (`F2`), un petit texte (`T3`). */
+export const seule = (u: Unite) => /^(A|S|O|[CFT]\d+)$/.test(u.code);
+export const nomUnite = (u: Unite) => u.court ?? (u.code[0] === "T" ? `Texte ${u.code.slice(1)}` : u.code[0] === "C" ? `Chapitre ${u.code.slice(1)}` : seule(u) ? u.titre! : `${u.code[0] === "L" ? "Leçon" : "Révision"} ${u.code.slice(1)}`);
+/** L'endroit du livre, en haut de la page : son chapitre, quand la partie en a. */
+const endroit = (livre: Lu, u: Unite) => (u.chapitre ? `Chapitre ${u.chapitre[0]} · ${u.chapitre[1]}` : NOM[livre]);
+/** Une phrase écrite par nous, dans l'écriture de tous les jours : « ~mot_mot_mot », seule sur sa ligne. Ses mots, ou rien. */
+export const notre = (l: string) => (/^~[^ ]*_[^ ]*$/.test(l) ? l.slice(1).split("_") : null);
 /** La taille des lettres, des syllabes et des mots à lire un par un, et la plus petite hauteur de leur ligne ; puis la hauteur des lettres nouvelles, côte à côte. */
 const MESURES: Record<Lu, Record<Age, { em: number; h: number; neuves: number }>> = {
-  lettres: { enfants: { em: 183, h: 176, neuves: 292 }, adolescents: { em: 158, h: 152, neuves: 260 }, adultes: { em: 100, h: 88, neuves: 190 } },
+  lettres: { enfants: { em: 183, h: 176, neuves: 292 }, adolescents: { em: 158, h: 152, neuves: 260 }, adultes: { em: 112, h: 144, neuves: 190 } },
   voyelles: { enfants: { em: 176, h: 226, neuves: 0 }, adolescents: { em: 140, h: 180, neuves: 0 }, adultes: { em: 112, h: 144, neuves: 0 } },
   lecture: { enfants: { em: 156, h: 214, neuves: 0 }, adolescents: { em: 128, h: 176, neuves: 0 }, adultes: { em: 104, h: 144, neuves: 0 } },
   sourates: { enfants: { em: 156, h: 214, neuves: 0 }, adolescents: { em: 128, h: 176, neuves: 0 }, adultes: { em: 104, h: 144, neuves: 0 } },
 };
-/** Un rang de la page. `n` : le numéro de la ligne. Des cases : un tableau. Des mots : chacun sur sa bande. Une phrase : un verset entier, ou une phrase entière du Coran, sur une seule bande, en une rangée ou plus. */
+/** Dans la première partie, dès qu'il y a une voyelle ou un mot, les lignes sont hautes : les signes sont au-dessus et au-dessous des lettres. */
+const mesure = (livre: Lu, age: Age, u: Unite) => MESURES[livre === "lettres" && u.lignes.some((l) => /[=~]|\p{M}/u.test(l)) ? "voyelles" : livre][age];
+/** Un rang de la page. `n` : le numéro de la ligne. Des cases : un tableau. Des mots : chacun sur sa bande. Une phrase : un verset entier, ou une phrase entière du Coran, sur une seule bande, en une rangée ou plus ; `f` : une phrase à nous, dans l'écriture de tous les jours, jamais sur le fond du Coran. */
 type Cases = { h: number; s: "cases" | "mots"; n: number; X: string[]; vue?: boolean };
-type Rang = Cases | ({ h: number } & ({ s: "neuves"; n: number; X: string[] } | { s: "phrase"; n: number; v: string; em: number; R: [number, number][]; X: string[] } | { s: "entete"; X: string[] } | { s: "groupe"; t: string }));
+type Rang = Cases | ({ h: number } & ({ s: "neuves"; n: number; X: string[] } | { s: "phrase"; n: number; v: string; f?: Ecriture; em: number; R: [number, number][]; X: string[] } | { s: "entete"; X: string[] } | { s: "groupe"; t: string }));
 const ENTETE = 50, GROUPE = 56;
 /** Les lettres et les syllabes : un tableau. Du texte du Coran : des bandes. */
 export const enTable = (l: Lu) => l === "lettres" || l === "voyelles";
@@ -75,13 +84,13 @@ export const PHRASE: Record<"table" | "bande", [number, number]> = { table: [G +
 export const nouvelles = (livre: Lu, u: Unite) => (livre === "lettres" && u.code[0] === "L" ? u.lignes.findIndex((l) => l.includes(" ") || l.replace(/\u200d/g, "").length > 1) : 0);
 /** Les rangs d'une page : les lignes `a` à `b` d'une leçon. `rangees` : où un long verset va à la ligne ; `tailles` : celle de chaque verset. */
 export const rangs = (livre: Lu, age: Age, u: Unite, a: number, b: number, rangees: Record<string, number[]>, tailles: Record<string, number>): Rang[] => {
-  const m = MESURES[livre][age], R: Rang[] = [], neuves = nouvelles(livre, u); let i = a;
+  const m = mesure(livre, age, u), R: Rang[] = [], neuves = nouvelles(livre, u); let i = a;
   if (u.consigne) R.push({ s: "groupe", t: u.consigne, h: GROUPE });
-  if (u.colonnes && a <= u.colonnes[1]) R.push({ s: "entete", X: u.entete ?? ["au début", "au milieu", "à la fin"], h: ENTETE });
   if (neuves > 1 && a === 1) { R.push({ s: "neuves", n: 1, X: u.lignes.slice(0, neuves), h: m.neuves }); i = neuves + 1; }
   for (; i <= b; i++) {
+    if (u.colonnes && i === Math.max(a, u.colonnes[0]) && i <= u.colonnes[1]) R.push({ s: "entete", X: u.entete ?? ["au début", "au milieu", "à la fin"], h: ENTETE });
     const X = u.lignes[i - 1].split(" "), g = u.groupes?.filter(([d]) => d <= i).at(-1); if (g && (g[0] === i || i === a)) R.push({ s: "groupe", t: g[1], h: GROUPE });
-    const v = u.phrases?.[i]; if (v) { const k = rangees[`${u.s}:${i}`] ?? [], corps = tailles[`${u.s}:${i}`] ?? CORAN[age]; R.push({ s: "phrase", n: i, v, em: corps, X: X.map((x) => x.slice(1)), R: [0, ...k].map((d, j) => [d, k[j] ?? X.length]), h: (k.length + 1) * 1.6 * corps + 6 }); continue; }
+    const v = u.phrases?.[i], N = notre(u.lignes[i - 1]); if (v || N) { const M = N ?? X.map((x) => x.slice(1)), k = rangees[`${u.s}:${i}`] ?? [], corps = tailles[`${u.s}:${i}`] ?? CORAN[age]; R.push({ s: "phrase", n: i, v: v ?? "", ...(N ? { f: COURANTE as Ecriture } : {}), em: corps, X: M, R: [0, ...k].map((d, j) => [d, k[j] ?? M.length]), h: (k.length + 1) * 1.6 * corps + 6 }); continue; }
     const mots = !enTable(livre) && X.every((x) => x[0] === "=") && !(u.colonnes && i >= u.colonnes[0] && i <= u.colonnes[1]); R.push({ s: mots ? "mots" : "cases", n: i, X, h: m.h, vue: neuves > 0 && X.some((x) => !u.lignes.slice(0, neuves).includes(x)) });
   }
   return R;
@@ -90,10 +99,15 @@ export const rangs = (livre: Lu, age: Age, u: Unite, a: number, b: number, range
 const titreTable = (u: Unite, a: number) => (a > 1 ? 58 : u.titre || u.regle ? 136 : 104);
 /** La place que les rangs se partagent, et le blanc entre deux. */
 export const placePour = (livre: Lu, u: Unite, a: number) => (enTable(livre) ? { y: 108 + titreTable(u, a), bas: BAS, e: 0 } : { y: a > 1 ? 104 : 180, bas: BAS, e: 12 });
-/** La marque de fin de verset ferme une phrase dès que ce signe s'apprend (étape 3, leçon 4). */
-export const finVerset = (livre: Lu, u: Unite, v: string) => (livre === "sourates" || (livre === "lecture" && u.s >= 5) ? Number(v.split(":")[1]) : 0);
+/** La marque de fin de verset ferme un verset dès que ce signe s'apprend (leçon 38, la troisième page à tourner du chapitre 6). Jamais une phrase à nous. */
+export const finVerset = (livre: Lu, u: Unite, v: string) => (v && (livre === "sourates" || (livre === "lecture" && u.s >= 3)) ? Number(v.split(":")[1]) : 0);
 /** Une rangée d'un verset, prête à remplir. */
 export const rangee = (X: string[], [a, b]: [number, number], fin: number): Marque[] => [...X.slice(a, b).map((mot, i): Marque => ({ mot, i: a + i })), ...(fin && b === X.length ? [{ w: 0.9, pres: true, v: fin }] : [])];
+
+/** Une rangée posée d'un bord à l'autre. Dans une leçon ou une révision, deux ou trois mots courts se ramassent au milieu : ils ne se perdent pas aux deux bouts. */
+const poser = (r: { X: string[]; em: number; f?: Ecriture }, q: [number, number], fin: number, x0: number, x1: number, T: Traits) => (!T && q[1] - q[0] > 1 ? (ramasser(rangee(r.X, q, fin), (x1 - x0) / r.em, r.f ?? ARABE, T).P as (Place & Marque)[]) : pleine(rangee(r.X, q, fin), x0, x1, r.em, q[1] === r.X.length ? COURTE.phrase : undefined, r.f, T));
+/** Une leçon et une révision n'étirent aucune lettre : l'élève y apprend sa forme. Les sourates, qu'il lit quand il connaît toutes les lettres, gardent les lignes du Mushaf. */
+export const traitsDe = (livre: Lu): Traits => (livre === "sourates" ? 3 : 0);
 
 /** Les lettres qui finissent un mot par une longue queue : un trait posé juste avant elles n'est pas dessiné devant, il allonge leur queue. Relevé dans la police, lettre par lettre (24/12/2026). */
 const QUEUES = new Set("بتثسشصضفقكلنيى"), SOUS = new Set("جحخ"), SEULES = new Set("اأإآٱدذرزوؤءةى");
@@ -115,26 +129,28 @@ const surligner = (E: Endroit[], P: (Place & Marque)[], x0: number, y: number, e
 
 /** Ce qui se lit dans des cases : tout à la même taille sur la page, chaque lettre au milieu de sa case. */
 const cases = (R: Cases, x0: number, x1: number, y: number, h: number, em: number, E: Endroit[] = []) => {
-  const l = (x1 - x0) / R.X.length, nu = R.X.filter((x) => x[0] !== "۝").map((x) => x.replace(/^=/, "")), base = nu.length ? milieu(y, h, em, nu) : 0; let s = ""; for (let k = 1; k < R.X.length; k++) s += trait(x0 + k * l, y, x0 + k * l, y + h, c.filet, 2.4);
+  const l = (x1 - x0) / R.X.length, nu = R.X.filter((x) => x[0] !== "۝"), base = nu.length ? milieu(y, h, em, nu) : 0; let s = ""; for (let k = 1; k < R.X.length; k++) s += trait(x0 + k * l, y, x0 + k * l, y + h, c.filet, 2.4);
   R.X.forEach((x, i) => { const cx = x1 - (i + 0.5) * l; if (x[0] === "۝") { s += rosace(cx, y + h / 2, Math.min(h * 0.72, l * 0.8), Number(x.slice(1).replace(/./g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))))); return; } if (x[0] === "=") s += surMot(x.slice(1), i, E, cx, base, em); s += lettre(x, cx, base, em); }); return s;
 };
 /** Ce qui est surligné dans un mot seul. */
 const surMot = (mot: string, i: number, E: Endroit[], cx: number, y: number, em: number, coul: string = c.regle) => { const M = E.filter(([a]) => a === i); if (!M.length) return ""; const w = mesurer(mot).w, b = boite(mot), m = cx / em + (b.g - b.d) / 2; return surligner(M, [{ mot, i, x: m + w / 2, T: [], large: w }], 0, y, em, coul); };
 /** La plus grande taille pour ces rangs : dans la hauteur de la ligne, et chaque mot dans sa case. */
-const tailleCases = (R: Cases[], max: number, l: number, h: (r: Rang) => number, part = 0.86) => Math.min(max, ...R.flatMap((r) => { const X = r.X.filter((x) => x[0] !== "۝").map((x) => x.replace(/^=/, "")); return X.length ? [(h(r) * 0.92) / haute(X), ...X.map((x) => ((l / r.X.length) * part) / large(x))] : []; }));
+const tailleCases = (R: Cases[], max: number, l: number, h: (r: Rang) => number, part = 0.86) => Math.min(max, ...R.flatMap((r) => { const X = r.X.filter((x) => x[0] !== "۝"); return X.length ? [(h(r) * 0.92) / haute(X), ...X.map((x) => ((l / r.X.length) * part) / large(x))] : []; }));
 
 /** Les hauteurs vraies des rangs d'une page : la place qui reste se partage. Un verset sur plusieurs rangées reste serré : on voit que c'est le même. */
 const AERE: Record<Rang["s"], number> = { neuves: 1.16, cases: 1.32, mots: 1.26, phrase: 1.18, entete: 1, groupe: 1 };
-const etirer = (R: Rang[], place: number, e: number) => {
-  const peu = R.length < 5 ? 1.35 : 1, h = (r: Rang, k: number) => r.h * Math.min(k, AERE[r.s] * (r.s === "cases" ? peu : 1)), tout = (k: number) => R.reduce((n, r) => n + h(r, k), 0) + e * (R.length - 1); let a = 0.5, b = 1.9; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (tout(m) <= place) a = m; else b = m; } return new Map(R.map((r) => [r, h(r, a)]));
+/** `aere` : dans les sept chapitres, une page de peu de lignes les espace davantage, pour ne pas laisser son bas vide. */
+const etirer = (R: Rang[], place: number, e: number, aere = false) => {
+  const peu = (aere ? R.filter((r) => "n" in r) : R).length < 5 ? 1.35 : 1, h = (r: Rang, k: number) => r.h * Math.min(k, aere && "n" in r ? AERE.cases * peu : AERE[r.s] * (r.s === "cases" ? peu : 1)), tout = (k: number) => R.reduce((n, r) => n + h(r, k), 0) + e * (R.length - 1); let a = 0.5, b = 1.9; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (tout(m) <= place) a = m; else b = m; } return new Map(R.map((r) => [r, h(r, a)]));
 };
 
 type Reste = { n: number; rangees: Record<string, number[]>; tailles: Record<string, number>; marques?: Record<string, Endroit[]>; sansPoints?: [number, number]; versets?: string };
-const dire = (o: Reste, u: Unite, a: number, b: number) => o.sansPoints?.[0] === u.s && o.sansPoints[1] >= a && o.sansPoints[1] <= b;
+/** Ce qui se dit une fois, au bas de la page où on le voit la première fois : [leçon, ligne]. */
+const dire = (ou: [number, number] | undefined, u: Unite, a: number, b: number) => ou?.[0] === u.s && ou[1] >= a && ou[1] <= b;
 /** Une page des lettres ou des voyelles : un seul tableau, le numéro de chaque ligne dans sa colonne, à droite. */
 const pageTable = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste) => {
-  const M = 866, y0 = 108, T = titreTable(u, a), nom = nomUnite(u), R = rangs(livre, age, u, a, b, o.rangees, o.tailles), P = placePour(livre, u, a), H = etirer(R, P.bas - P.y, 0), h = (r: Rang) => H.get(r)!, bas = P.y + R.reduce((n, r) => n + h(r), 0), m = MESURES[livre][age], lignes = `${nom} · ${a === b ? `ligne ${a}` : `lignes ${a} à ${b}`}`;
-  let s = cadre() + reperes(NOM[livre], lignes) + coins(G, y0, DR - G, bas - y0, [16, 16, 16, 16], c.fond) + coins(G, y0, DR - G, T, [16, 16, 0, 0], c.lavis) + coins(M, P.y, DR - M, bas - P.y, [0, 0, 16, 0], c.lavis), y = P.y, vues = false;
+  const M = 866, y0 = 108, T = titreTable(u, a), nom = nomUnite(u), R = rangs(livre, age, u, a, b, o.rangees, o.tailles), P = placePour(livre, u, a), H = etirer(R, P.bas - P.y, 0, true), h = (r: Rang) => H.get(r)!, bas = P.y + R.reduce((n, r) => n + h(r), 0), m = mesure(livre, age, u), lignes = `${nom} · ${a === b ? `ligne ${a}` : `lignes ${a} à ${b}`}`;
+  let s = cadre() + reperes(endroit(livre, u), lignes) + coins(G, y0, DR - G, bas - y0, [16, 16, 16, 16], c.fond) + coins(G, y0, DR - G, T, [16, 16, 0, 0], c.lavis) + coins(M, P.y, DR - M, bas - P.y, [0, 0, 16, 0], c.lavis), y = P.y, vues = false;
   if (a > 1) s += t(`${nom}, la suite`, 500, y0 + 39, 28, c.surLavis, { f: TITRE, g: 700 }); else if (u.regle) s += t(u.regle, 500, y0 + 56, 50, c.surLavis, { f: COURANTE }) + t(`${nom}${u.titre ? ` · ${u.titre}` : ""}`, 500, y0 + 118, 28, c.surLavis, { g: 700 }); else s += t(nom, 500, y0 + (u.titre ? 60 : 69), 50, c.surLavis, { f: TITRE, g: 700 }) + (u.titre ? t(u.titre, 500, y0 + 108, 29, c.surLavis) : "");
   const C = R.filter((r): r is Cases => r.s === "cases"), lettres = C.filter((r) => r.X.every((x) => x.replace(/[\u200d]|\p{M}/gu, "").length === 1)), em1 = tailleCases(lettres, m.em, M - G, h), em2 = tailleCases(C.filter((r) => !lettres.includes(r)), Math.min(m.em, em1), M - G, h);
   R.forEach((r, k) => {
@@ -143,18 +159,18 @@ const pageTable = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste
     else if (r.s === "groupe") s += rect(G, y, DR - G, H1, c.lavis) + ligne + t(r.t, 500, y + 38, 27, c.surLavis, { g: 700 });
     else if (r.s === "neuves") { const l = (M - G) / r.X.length, em = Math.min((H1 * 0.86) / haute(r.X), ...r.X.map((x) => (l * 0.72) / large(x)), m.em * 2.1); r.X.forEach((x, i) => { const d = M - i * l; s += lettre(x, d - l / 2, milieu(y, H1, em, r.X), em) + (i ? trait(d, y, d, y + H1, c.filet, 2.4) + coins(d - 47, y, 46, 44, [0, 0, 0, 14], c.lavis) + t(String(i + 1), d - 24, y + 32, 25, c.surLavis, { g: 700 }) : ""); }); s += t("1", (M + DR) / 2, y + H1 / 2 + 11, 31, c.surLavis, { g: 700 }); }
     else {
-      if (r.s === "phrase") { const [x0, x1] = PHRASE.table; s += rect(G, y, M - G, H1, c.bande) + ligne; r.R.forEach((q, j) => { const p = H1 / r.R.length, em = r.em, X = pleine(rangee(r.X, q, 0), x0, x1, em, q[1] === r.X.length ? COURTE.phrase : undefined), base = y + (j + 0.5) * p + assiette(r.X, p, em); s += surligner(o.marques?.[`${u.s}:${r.n}`] ?? [], X, x0, base, em) + posee(X, x0, base, em); }); }
+      if (r.s === "phrase") { const [x0, x1] = PHRASE.table; s += (r.f ? "" : rect(G, y, M - G, H1, c.bande)) + ligne; r.R.forEach((q, j) => { const p = H1 / r.R.length, em = r.em, X = poser(r, q, 0, x0, x1, traitsDe(livre)), base = y + (j + 0.5) * p + assiette(r.X, p, em, r.f ?? ARABE); s += surligner(o.marques?.[`${u.s}:${r.n}`] ?? [], X, x0, base, em) + posee(X, x0, base, em, r.f); }); }
       else { if (r.vue) { s += rect(G, y, M - G, H1, c.autre); vues = true; } s += ligne + cases(r, G, M, y, H1, lettres.includes(r) ? em1 : em2, o.marques?.[`${u.s}:${r.n}`]); }
       s += t(String(r.n), (M + DR) / 2, y + H1 / 2 + 11, 31, c.surLavis, { g: 700 });
     }
     y += H1;
   });
-  s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" }); return s + pied(o.n, undefined, dire(o, u, a, b));
+  s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" }); return s + pied(o.n, undefined, dire(o.sansPoints, u, a, b));
 };
 
-/** Une page de « Lire dans le Coran ». Une syllabe est dans une case ; un mot du Coran a sa bande à lui ; un verset entier est d'un trait, versetsDe, sur une seule bande. */
+/** Une page des chapitres 6 et 7. Une syllabe est dans une case ; un mot du Coran a sa bande à lui ; un verset entier est d'un trait, sur une seule bande ; une phrase à nous est sur un fond blanc. */
 const pageBandes = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste) => {
-  const R = rangs(livre, age, u, a, b, o.rangees, o.tailles), P = placePour(livre, u, a), H = etirer(R, P.bas - P.y, P.e), h = (r: Rang) => H.get(r)!, m = MESURES[livre][age], fondR = u.code === "N9" ? c.long : c.regle, nom = u.regle && u.code[0] === "N" ? "Règle" : nomUnite(u), lignes = a === b ? `ligne ${a}` : `lignes ${a} à ${b}`, ou = u.passages ? o.versets! : NOM[livre], B = 874, N = 916;
+  const R = rangs(livre, age, u, a, b, o.rangees, o.tailles), P = placePour(livre, u, a), H = etirer(R, P.bas - P.y, P.e, livre === "lecture"), h = (r: Rang) => H.get(r)!, m = mesure(livre, age, u), fondR = u.code === "N9" ? c.long : c.regle, nom = u.regle && u.code[0] === "N" ? "Règle" : nomUnite(u), lignes = a === b ? `ligne ${a}` : `lignes ${a} à ${b}`, ou = u.passages ? o.versets! : endroit(livre, u), B = 874, N = 916;
   let s = a > 1 ? teteFine(u.court ?? nom, `${ou} · ${lignes}`) : tete(nom, u.regle ? [`${u.titre} · ${lignes}`] : [u.titre!, `${ou} · ${lignes}`], u.regle), y = P.y;
   const C = R.filter((r): r is Cases => r.s === "cases" || r.s === "mots"), libre = (r: { X: string[] }) => B - BG - (r.X.length - 1) * P.e, em1 = Math.min(...C.filter((r) => r.s === "cases").map((r) => tailleCases([r], m.em, B - BG, h)), m.em), em2 = Math.min(...C.filter((r) => r.s === "mots").map((r) => Math.min((h(r) * 0.92) / haute(r.X.map((x) => x.slice(1))), (libre(r) - r.X.length * 40) / r.X.reduce((n, x) => n + large(x.slice(1)), 0))), m.em);
   for (const r of R) {
@@ -166,18 +182,18 @@ const pageBandes = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Rest
       // Chaque mot sur sa bande, d'autant plus large que le mot est long ; la première porte aussi le numéro de la ligne.
       const W = r.X.map((x) => large(x.slice(1)) * em2), reste = (libre(r) - W.reduce((n, w) => n + w, 0)) / W.length, base = milieu(y, H1, em2, r.X.map((x) => x.slice(1))); let x1 = B; r.X.forEach((x, i) => { const l = W[i] + reste, d = i ? x1 : BD; s += coins(x1 - l, y, d - x1 + l, H1, [26, 26, 26, 26], coul) + surMot(x.slice(1), i, E, x1 - l / 2, base, em2, fondR) + lettre(x, x1 - l / 2, base, em2); x1 -= l + P.e; }); s += numero(r.n, N, y + H1 / 2, sur);
     } else if (r.s === "phrase") {
-      const [x0, x1] = PHRASE.bande, em = r.em, p = H1 / r.R.length; s += rect(BG, y, BD - BG, H1, coul, 30) + numero(r.n, N, y + H1 / 2, sur);
-      r.R.forEach((q, j) => { const X = pleine(rangee(r.X, q, finVerset(livre, u, r.v)), x0, x1, em, q[1] === r.X.length ? COURTE.phrase : undefined), base = y + (j + 0.5) * p + assiette(r.X, p, em); s += surligner(E, X, x0, base, em, fondR) + posee(X, x0, base, em); });
+      const [x0, x1] = PHRASE.bande, em = r.em, p = H1 / r.R.length; s += (r.f ? rect(BG, y, BD - BG, H1, c.fond, 30, `stroke="${c.filet}" stroke-width="2.4"`) : rect(BG, y, BD - BG, H1, coul, 30)) + numero(r.n, N, y + H1 / 2, r.f ? c.surLavis : sur);
+      r.R.forEach((q, j) => { const X = poser(r, q, finVerset(livre, u, r.v), x0, x1, traitsDe(livre)), base = y + (j + 0.5) * p + assiette(r.X, p, em, r.f ?? ARABE); s += surligner(E, X, x0, base, em, fondR) + posee(X, x0, base, em, r.f); });
     }
     y += H1 + P.e;
   }
-  return s + pied(o.n, u.s === 1 && a === 1 ? "fr" : undefined, dire(o, u, a, b));
+  return s + pied(o.n, undefined, dire(o.sansPoints, u, a, b));
 };
 
-/** La première page d'« Apprendre à lire » : les vingt-huit lettres ensemble, chacune avec ses trois formes. */
+/** Les vingt-huit lettres ensemble, chacune avec ses trois formes. */
 const pageAlphabet = (u: Unite, n: number) => {
   const y0 = 108, T = 62, h = 203, l = (DR - G) / 4, Z = "\u200d", R = u.lignes.map((x) => x.split(" ")), em = Math.min(118, ...R.map((X) => (142 * 0.9) / haute(X))), formes = (x: string) => ("ادذرزو".includes(x) ? [x, Z + x, Z + x] : [x + Z, Z + x + Z, Z + x]);
-  let s = cadre() + reperes(NOM.lettres, u.titre!) + coins(G, y0, DR - G, T + 7 * h, [16, 16, 16, 16], c.fond) + coins(G, y0, DR - G, T, [16, 16, 0, 0], c.lavis) + t("La lettre, puis au début, au milieu et à la fin d'un mot", 500, y0 + 41, 28, c.surLavis, { g: 700 });
+  let s = cadre() + reperes(endroit("lettres", u), u.titre!) + coins(G, y0, DR - G, T + 7 * h, [16, 16, 16, 16], c.fond) + coins(G, y0, DR - G, T, [16, 16, 0, 0], c.lavis) + t("La lettre, puis au début, au milieu et à la fin d'un mot", 500, y0 + 41, 28, c.surLavis, { g: 700 });
   for (let i = 0; i < 7; i++) s += trait(G, y0 + T + i * h, DR, y0 + T + i * h, c.filet); for (let i = 1; i < 4; i++) s += trait(G + i * l, y0 + T, G + i * l, y0 + T + 7 * h, c.filet);
   R.forEach((X, r) => X.forEach((x, k) => { const cx = DR - (k + 0.5) * l, y = y0 + T + r * h; s += lettre(x, cx, milieu(y + 2, 142, em, X), em) + trait(cx - 82, y + 144, cx + 82, y + 144, c.filet, 1.6) + formes(x).map((f, j) => lettre(f, cx + 64 - j * 64, y + 174, 50, c.accent)).join(""); }));
   return s + rect(G, y0, DR - G, T + 7 * h, "none", 16, `stroke="${c.violet}" stroke-width="3"`) + pied(n);
@@ -190,7 +206,17 @@ const pageNoms = (u: Unite, n: number) => {
   N.forEach(([k, ar, nom, v], i) => { const cx = DR - ((i % 3) + 0.5) * l, y = y0 + T + Math.floor(i / 3) * h; s += t(ar, cx, milieu(y + 6, 128, em, N.map((x) => x[1])), em, c.encre, { f: ARABE }) + t(nom, cx, y + 168, 31, c.surLavis, { g: 700 }) + t(`${k} · ${v} versets`, cx, y + 204, 25, c.doux); });
   return s + rect(G, y0, DR - G, T + 6 * h, "none", 16, `stroke="${c.violet}" stroke-width="3"`) + pied(n);
 };
-export const pageLue = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste) => (u.code === "A" ? pageAlphabet(u, o.n) : u.code === "S" ? pageNoms(u, o.n) : enTable(livre) ? pageTable(livre, age, u, a, b, o) : pageBandes(livre, age, u, a, b, o));
+export const pageLue = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste) => {
+  switch (seule(u) ? u.code[0] : "") {
+    case "A": return pageAlphabet(u, o.n);
+    case "S": return pageNoms(u, o.n);
+    case "O": return ouverture(u, age, o.n);
+    case "C": return annonce(u, age, o.n);
+    case "F": return fin(u, age, o.n);
+    case "T": return texte(u, endroit(livre, u), nomUnite(u), o.rangees[`${u.s}:0`], o.tailles[`${u.s}:0`], o.n);
+    default: return enTable(livre) ? pageTable(livre, age, u, a, b, o) : pageBandes(livre, age, u, a, b, o);
+  }
+};
 
 // ───────── Les livres illustrés ─────────
 /** La plus grande taille d'une parole, par âge ; une parole d'un ou deux mots peut la dépasser, pour aller elle aussi d'un bord à l'autre (`composer.ts`). */

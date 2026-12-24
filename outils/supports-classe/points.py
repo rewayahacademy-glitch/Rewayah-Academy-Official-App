@@ -20,7 +20,7 @@ E = 500  # la taille du dessin, en pixels pour un cadratin
 Z = "\u200d"
 SEULES = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي"  # les 28 lettres
 SANS_SUITE = set("ادذرزو")  # elles ne s'attachent jamais a la suivante
-NOMBRE = dict(zip("بتثجخذزشضظغفقني", (1, 2, 3, 1, 1, 1, 1, 3, 1, 1, 1, 1, 2, 1, 2)))
+NOMBRE = dict(zip("بتثجخذزشضظغفقنية", (1, 2, 3, 1, 1, 1, 1, 3, 1, 1, 1, 1, 2, 1, 2, 2)))
 SIGNES = {chr(c) for c in range(0x64B, 0x654)} | {"\u06e1", "\u06e2", "\u0670", "\u06e5", "\u06e6", "\u08f0", "\u08f1", "\u08f2"}
 
 
@@ -56,15 +56,18 @@ def losanges(a, x0, y0):
 def main(police, sortie, *livres):
     f = ImageFont.truetype(police, E, layout_engine=ImageFont.Layout.RAQM)
     M, lignes = Versets(), [x.split(" ") for l in livres for u in json.load(open(l, encoding="utf8"))["unites"] for x in u["lignes"]]
-    tous = [m for x in lignes for m in x if m[0] != "۝"] + ["=" + p for p in map(M.phrase, lignes) if p]
+    lignes += [u["page"]["signe"].split(" ") for l in livres for u in json.load(open(l, encoding="utf8"))["unites"] if u.get("page", {}).get("signe")]  # le signe d'un chapitre, sur sa page d'annonce
+    tous = [m for x in lignes for m in x if m[0] not in "۝~"] + ["=" + p for p in map(M.phrase, lignes) if p]  # « ~mot » : l'ecriture de tous les jours a sa police, avec ses points a elle
     for l in livres:  # les longs versets de l'etape 3 : chaque rangee, dans chaque taille
         U = {u["seance"]: u["lignes"] for u in json.load(open(l, encoding="utf8"))["unites"]}
         for f_ in glob.glob(os.path.join(os.path.dirname(os.path.abspath(l)), "livres", os.path.basename(l).replace(".json", "-*.json"))):
             for cle, c in json.load(open(f_, encoding="utf8")).get("rangees", {}).items():
                 s, i = map(int, cle.split(":"))
+                if not i or U[s][i - 1][0] == "~":
+                    continue  # une phrase ou un texte a nous
                 X = [x[1:] for x in U[s][i - 1].split(" ")]
                 tous += ["=" + " ".join(X[a:b]) for a, b in zip([0] + c, c + [len(X)])]
-    notres = ["ء"] + [x for c in SEULES for x in formes(c)] + sorted({m for m in tous if m[0] != "=" and len(m.replace(Z, "")) > 1})
+    notres = ["ء", "ة", Z + "ة"] + [x for c in SEULES for x in formes(c)] + sorted({m for m in tous if m[0] != "=" and len(m.replace(Z, "")) > 1})
     R, B, D, ecarts = {}, {}, {}, []
     for t in dict.fromkeys(notres + sorted({m for m in tous if m[0] == "="})):
         mot, t = t[0] == "=", t.lstrip("=")

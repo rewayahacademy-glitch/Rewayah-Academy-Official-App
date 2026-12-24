@@ -4,7 +4,7 @@
  *
  * Tout texte est posé par son milieu : le navigateur et l'application n'ont pas tout à fait les mêmes largeurs, un milieu ne bouge pas.
  */
-import { derniere, Ecriture, Element, mesurer, Place, preparer as preparerLignes, ramasser } from "./ligne";
+import { derniere, Ecriture, Element, mesurer, Place, preparer as preparerLignes, ramasser, Traits } from "./ligne";
 import { arabeRond } from "./scene";
 
 /** Les couleurs de l'application (`app_palette.dart`) : sur une page claire, sur une page sombre. `filet` : assez visible pour guider l'œil, assez pâle pour ne pas gêner la lecture. */
@@ -30,7 +30,8 @@ export const enArabe = (n: number | string) => String(n).replace(/\d/g, (x) => "
 
 /** ﷺ est un mot entier dans un seul signe : il se grossit pour se lire à côté du français. */
 const SALLA = 1.4;
-const toile = document.createElement("canvas").getContext("2d")!, r2 = (v: number) => Math.round(v * 100) / 100;
+const toile = document.createElement("canvas").getContext("2d")!;
+export const r2 = (v: number) => Math.round(v * 100) / 100;
 /** Les polices dont une page a besoin : elle se mesure avant de se dessiner. */
 const POLICES: [string, string][] = [["400 40px UthmanicHafs", "ب"], ["400 40px Taha", "ب"], ["700 40px 'DM Sans'", "a"], ["500 40px 'Plus Jakarta Sans'", "a"], ["600 40px 'Plus Jakarta Sans'", "a"], ["700 40px 'Plus Jakarta Sans'", "a"]];
 let pretes: Promise<void> | null = null;
@@ -86,7 +87,9 @@ export const cadre = () => {
 export const reperes = (gauche: string, droite: string) => t(gauche, G, 82, 27, c.doux, { a: "start" }) + t(droite, DR, 82, 27, c.doux, { a: "end" });
 /** L'en-tête des bandes : un aplat, d'un bord à l'autre de la page. `droite` : une ou deux lignes ; `arabe` : le nom arabe d'une règle, à la place de la première. */
 export const tete = (titre: string, droite: string[], arabe?: string) => {
-  const l = arabe ? largeur(arabe, 50, COURANTE) : 0; return rect(0, 0, LARGE, 160, c.fort) + t(titre, G, 100, 52, c.surFort, { a: "start", f: TITRE, g: 700 }) + (arabe ? t(arabe, DR - l, 76, 50, c.douxFort, { f: COURANTE, a: "end" }) + t(droite[0], DR, 128, 27, c.douxFort, { a: "end" }) : droite.length > 1 ? t(droite[0], DR, 78, 30, c.surFort, { a: "end", g: 700 }) + t(droite[1], DR, 120, 25, c.douxFort, { a: "end" }) : t(droite[0], DR, 98, 28, c.douxFort, { a: "end" }));
+  const l = arabe ? largeur(arabe, 50, COURANTE) : 0, place = DR - G - largeur(titre, 52, TITRE, 700) - 44, longue = !arabe && droite.length > 1 && largeur(droite[0], 30, TEXTE, 700) > place;
+  return rect(0, 0, LARGE, 160, c.fort) + t(titre, G, 100, 52, c.surFort, { a: "start", f: TITRE, g: 700 }) + (arabe ? t(arabe, DR - l, 76, 50, c.douxFort, { f: COURANTE, a: "end" }) + t(droite[0], DR, 128, 27, c.douxFort, { a: "end" })
+    : longue ? phrase(lignesDe(droite[0], place, 28, { g: 700 }), DR, 54, 28, c.surFort, { a: "end", g: 700 }, 1.25) + t(droite[1], DR, 130, 25, c.douxFort, { a: "end" }) : droite.length > 1 ? t(droite[0], DR, 78, 30, c.surFort, { a: "end", g: 700 }) + t(droite[1], DR, 120, 25, c.douxFort, { a: "end" }) : t(droite[0], DR, 98, 28, c.douxFort, { a: "end" }));
 };
 /** Le même, sur les pages qui suivent. */
 export const teteFine = (gauche: string, droite: string) => rect(0, 0, LARGE, 84, c.fort) + t(gauche, G, 53, 32, c.surFort, { a: "start", f: TITRE, g: 700 }) + t(droite, DR, 52, 25, c.douxFort, { a: "end" });
@@ -113,22 +116,27 @@ const encre = (x: string, f: Ecriture) => { toile.font = `400 200px ${f}`; toile
 const boites = new Map<string, ReturnType<typeof encre>>();
 /** L'encre d'une lettre ou d'un mot, de part et d'autre de son milieu et de sa ligne, en cadratins. */
 export const boite = (x: string, f: Ecriture = ARABE) => { const cle = f + x; let b = boites.get(cle); if (!b) boites.set(cle, (b = encre(x, f))); return b; };
-const sommet = (X: string[], f: Ecriture = ARABE) => Math.max(...X.map((x) => boite(x, f).h)), fond = (X: string[], f: Ecriture = ARABE) => Math.max(...X.map((x) => boite(x, f).b));
+/** Ce qu'une case écrit, et son écriture : « =mot », un mot du Moushaf ; « ~mot », l'écriture de tous les jours (« _ » : une espace dans la même case) ; tout le reste, nos lettres et nos syllabes. */
+export const ecrite = (x: string): [string, Ecriture] => (x[0] === "~" ? [x.slice(1).replace(/_/g, " "), COURANTE] : [x[0] === "=" ? x.slice(1) : x, ARABE]);
+/** Dans une case, l'écriture de tous les jours est plus petite d'un huitième : à la même taille, ses lettres paraissent plus grandes que celles du Moushaf. */
+const CORPS = 0.88;
+const encreDe = (x: string, f?: Ecriture) => { if (f) return boite(x, f); const b = boite(...ecrite(x)), k = x[0] === "~" ? CORPS : 1; return { h: b.h * k, b: b.b * k, g: b.g * k, d: b.d * k }; };
+const sommet = (X: string[], f?: Ecriture) => Math.max(...X.map((x) => encreDe(x, f).h)), fond = (X: string[], f?: Ecriture) => Math.max(...X.map((x) => encreDe(x, f).b));
 export const haute = (X: string[]) => sommet(X) + fond(X);
-export const large = (x: string) => boite(x).g + boite(x).d;
+export const large = (x: string) => encreDe(x).g + encreDe(x).d;
 /** La ligne d'écriture qui met ces lettres au milieu de leur ligne, pas plus haut ni plus bas. */
-export const milieu = (haut: number, h: number, em: number, X: string[], f: Ecriture = ARABE) => haut + h / 2 + ((sommet(X, f) - fond(X, f)) / 2) * em;
+export const milieu = (haut: number, h: number, em: number, X: string[], f?: Ecriture) => haut + h / 2 + ((sommet(X, f) - fond(X, f)) / 2) * em;
 /** La ligne d'écriture d'une bande de texte du Moushaf, haute de `h`, depuis son milieu : au même endroit partout ; un peu plus bas, pour toute la page, quand un signe haut (une voyelle sur une hamza, un signe d'arrêt) sortirait de sa bande. */
-export const assiette = (X: string[], h: number, em: number) => Math.max(0.21, Math.min(sommet(X) - h / 2 / em, (sommet(X) - fond(X)) / 2)) * em;
-/** Une lettre, l'encre au milieu de sa case. Un mot du Mushaf garde ses points à lui ; les nôtres sont ronds. */
-export const lettre = (x: string, cx: number, y: number, em: number, coul: string = c.encre) => { const mot = x[0] === "=", s = mot ? x.slice(1) : x, b = boite(s), m = cx + ((b.g - b.d) / 2) * em; return mot ? texte(s, m, y, em, coul, ARABE, 400, " data-coran") : arabeRond(s, em, r2(m), r2(y), coul); };
+export const assiette = (X: string[], h: number, em: number, f?: Ecriture) => Math.max(0.21, Math.min(sommet(X, f) - h / 2 / em, (sommet(X, f) - fond(X, f)) / 2)) * em;
+/** Une lettre, l'encre au milieu de sa case. Un mot du Mushaf, et un mot de tous les jours, gardent leurs points à eux ; ceux de nos lettres sont ronds. */
+export const lettre = (x: string, cx: number, y: number, em: number, coul: string = c.encre) => { const mot = "=~".includes(x[0]), [s, f] = ecrite(x), b = encreDe(x), m = cx + ((b.g - b.d) / 2) * em; return mot ? texte(s, m, y, x[0] === "~" ? em * CORPS : em, coul, f, 400, x[0] === "=" ? " data-coran" : "") : arabeRond(s, em, r2(m), r2(y), coul); };
 
 // ───────── Une ligne pleine ─────────
 export type Marque = Element & { v?: number; i?: number };
 /** Le texte d'une ligne posée : les mots, avec leurs traits, et les marques de fin de verset. `x0` : le bord gauche. */
 export const posee = (P: Place[], x0: number, y: number, em: number, f: Ecriture = ARABE) => P.map((p) => (p.mot ? texte(p.texte!, x0 + (p.x - p.large / 2) * em, y, em, c.encre, f, 400, ` data-mot="${p.mot}"${p.T.length ? ` data-traits="${p.T.map((x) => x.join(" ")).join(",")}"` : ""}`) : rosace(x0 + (p.x - p.large / 2) * em, y - em * 0.28, em, (p as Marque).v!))).join("");
 /** Une ligne pleine, entre deux bords. Un mot seul ne va pas d'un bord à l'autre sans se déformer : il est au milieu, à peine allongé. `courte` : pour une dernière ligne, le plus grand blanc avant de la poser au milieu. */
-export const pleine = (E: Marque[], x0: number, x1: number, em: number, courte = Infinity, f: Ecriture = ARABE) => { const seul = !E.slice(1).some((e) => !e.pres), r = derniere(E, (x1 - x0) / em, courte, f); if (seul) r.P.forEach((p) => { p.x -= r.blanc / 2; }); return r.P as (Place & Marque)[]; };
+export const pleine = (E: Marque[], x0: number, x1: number, em: number, courte = Infinity, f: Ecriture = ARABE, traits: Traits = 3) => { const seul = !E.slice(1).some((e) => !e.pres), r = derniere(E, (x1 - x0) / em, courte, f, traits); if (seul) r.P.forEach((p) => { p.x -= r.blanc / 2; }); return r.P as (Place & Marque)[]; };
 /** Une ligne d'une parole : pleine, ou au milieu quand ses deux ou trois mots sont trop courts pour elle. */
 export const parole = (s: string, x0: number, x1: number, y: number, em: number, f: Ecriture = COURANTE) => { const E = s.split(" ").map((mot) => ({ mot })); return posee(E.length > 1 ? ramasser(E, (x1 - x0) / em, f).P : pleine(E, x0, x1, em, Infinity, f), x0, y, em, f); };
 /** La plus grande taille pour laquelle ces lignes tiennent entre deux bords. */

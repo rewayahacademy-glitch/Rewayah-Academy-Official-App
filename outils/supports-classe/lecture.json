@@ -6,12 +6,13 @@
    "code": "C6",
    "titre": "Les règles de la récitation",
    "page": {
+    "court": "Les règles",
     "signe": "بَا بِي بُو",
     "resume": "On récite le Coran comme on l'a entendu. On allonge plus ou moins, on s'arrête à la fin du verset, et quelques lettres changent de son devant d'autres.",
     "apprend": [
      "Les allongements, et l'arrêt en fin de verset",
-     "Le noun sans voyelle, le tanwin et le mîm",
-     "La nasalisation, la qalqala, le râ, le lam du nom d'Allah"
+     "Le noun sans voyelle, le tanwin et le mim",
+     "La nasalisation, la qalqala, le ra, le lam du nom d'Allah"
     ],
     "contient": "7 leçons, 2 révisions",
     "eleve": {
@@ -132,7 +133,7 @@
    "groupes": [
     {
      "de": 2,
-     "titre": "Changé en mîm : un petit mîm le dit"
+     "titre": "Changé en mim : un petit mim le dit"
     },
     {
      "de": 5,
@@ -153,15 +154,15 @@
   {
    "seance": 6,
    "code": "L41",
-   "titre": "Le mîm sans voyelle, et la nasalisation",
+   "titre": "Le mim sans voyelle, et la nasalisation",
    "groupes": [
     {
      "de": 1,
-     "titre": "Un noun ou un mîm doublé : le son dure, par le nez"
+     "titre": "Un noun ou un mim doublé : le son dure, par le nez"
     },
     {
      "de": 3,
-     "titre": "Le mîm sans voyelle, clair"
+     "titre": "Le mim sans voyelle, clair"
     },
     {
      "de": 4,
@@ -169,7 +170,7 @@
     },
     {
      "de": 5,
-     "titre": "Fondu dans un autre mîm"
+     "titre": "Fondu dans un autre mim"
     }
    ],
    "lignes": [
@@ -223,7 +224,7 @@
   {
    "seance": 9,
    "code": "L43",
-   "titre": "La qalqala, le râ, le lam du nom d'Allah",
+   "titre": "La qalqala, le ra, le lam du nom d'Allah",
    "groupes": [
     {
      "de": 1,
@@ -231,7 +232,7 @@
     },
     {
      "de": 5,
-     "titre": "Le râ : épais, puis fin"
+     "titre": "Le ra : épais, puis fin"
     },
     {
      "de": 8,
@@ -286,12 +287,12 @@
     "sais": {
      "tu": [
       "Tu allonges au bon endroit, et tu t'arrêtes à la fin du verset.",
-      "Tu entends quand le noun, le tanwin et le mîm changent.",
+      "Tu entends quand le noun, le tanwin et le mim changent.",
       "Tu lis des passages entiers."
      ],
      "vous": [
       "Vous allongez au bon endroit, et vous vous arrêtez à la fin du verset.",
-      "Vous entendez quand le noun, le tanwin et le mîm changent.",
+      "Vous entendez quand le noun, le tanwin et le mim changent.",
       "Vous lisez des passages entiers."
      ]
     },
@@ -309,6 +310,7 @@
    "code": "C7",
    "titre": "L'écriture du Mushaf et l'écriture de tous les jours",
    "page": {
+    "court": "L'écriture",
     "signe": "۝",
     "resume": "Le Mushaf garde sa propre écriture. On apprend ses derniers signes, puis comment le même mot s'écrit dans un livre de tous les jours.",
     "apprend": [
@@ -332,7 +334,7 @@
    "groupes": [
     {
      "de": 1,
-     "titre": "Un petit jîm : on s'arrête, ou on continue"
+     "titre": "Un petit jim : on s'arrête, ou on continue"
     },
     {
      "de": 2,
@@ -344,7 +346,7 @@
     },
     {
      "de": 4,
-     "titre": "Un petit mîm : on doit s'arrêter"
+     "titre": "Un petit mim : on doit s'arrêter"
     },
     {
      "de": 5,
@@ -359,7 +361,7 @@
     "=وَلَهُمۡ =فِيهَا =مَنَٰفِعُ =وَمَشَارِبُۚ =أَفَلَا =يَشۡكُرُونَ",
     "=ٱدۡخُلُوهَا =بِسَلَٰمࣲۖ =ذَٰلِكَ =يَوۡمُ =ٱلۡخُلُودِ",
     "=هُمۡ =دَرَجَٰتٌ =عِندَ =ٱللَّهِۗ =وَٱللَّهُ =بَصِيرُۢ =بِمَا =يَعۡمَلُونَ",
-    "=فَلَا =يَحۡزُنكَ =قَوۡلُهُمۡۘ =إِنَّا =نَعۡلَمُ =مَا =يُسِرُّونَ =وَمَا =يُعۡلِنُونَ",
+    "=وَلَا =يَحۡزُنكَ =قَوۡلُهُمۡۘ =إِنَّ =ٱلۡعِزَّةَ =لِلَّهِ =جَمِيعًاۚ =هُوَ =ٱلسَّمِيعُ =ٱلۡعَلِيمُ",
     "=ذَٰلِكَ =ٱلۡكِتَٰبُ =لَا =رَيۡبَۛ =فِيهِۛ =هُدࣰى =لِّلۡمُتَّقِينَ",
     "۩"
    ]
@@ -413,11 +415,11 @@
     },
     {
      "de": 4,
-     "titre": "Posée sur un wâw"
+     "titre": "Posée sur un waw"
     },
     {
      "de": 6,
-     "titre": "Posée sur un yâ"
+     "titre": "Posée sur un ya"
     },
     {
      "de": 9,
@@ -460,11 +462,11 @@
     },
     {
      "de": 7,
-     "titre": "Posée sur un wâw"
+     "titre": "Posée sur un waw"
     },
     {
      "de": 9,
-     "titre": "Posée sur un yâ"
+     "titre": "Posée sur un ya"
     }
    ],
    "lignes": [

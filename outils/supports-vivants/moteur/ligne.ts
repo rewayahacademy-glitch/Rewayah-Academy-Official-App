@@ -58,25 +58,30 @@ export const allonger = (mot: string, T: [number, number][]) => { let s = "", i 
 
 const MINI = 0.2, BEAU = 0.34, ROSACE = 0.16, LARGE = 0.8;
 /**
+ * Jusqu'où une ligne allonge ses mots (pilote, 24/12/2026 : « pour un enfant qui apprend, une lettre étirée ressemble à une autre forme »). `3` : comme le calligraphe, pour les sourates et les paroles, qu'on sait déjà lire.
+ * `1` : un seul petit trait dans un mot, et seulement quand les espaces deviendraient trop larges, pour un petit texte. `0` : aucun, dans une leçon ou une révision ; l'espace entre les mots fait seule la ligne pleine.
+ */
+export type Traits = 0 | 1 | 3;
+/**
  * Remplit une ligne large de `large` cadratins. On cherche le partage le plus calme : peu de mots allongés, des traits courts, des espaces réguliers. Si les blancs restent trop larges (deux mots courts sur une ligne), les traits se partagent entre plusieurs liaisons, et un mot peut en porter deux : `fort`. Rend aussi l'espace entre deux mots.
  */
-export const remplir = (E: Element[], large: number, f: Ecriture = "UthmanicHafs"): { P: Place[]; blanc: number; traits: number; fort: boolean } => {
+export const remplir = (E: Element[], large: number, f: Ecriture = "UthmanicHafs", traits: Traits = 3): { P: Place[]; blanc: number; traits: number; fort: boolean } => {
   const M = E.map((e) => (e.mot ? mesurer(e.mot, f) : null)), W = E.map((e, i) => M[i]?.w ?? e.w!), N = E.length, premier = M[0]?.avant ?? 0, dernier = M[N - 1]?.apres ?? 0;
   const joints = E.slice(1).map((e) => (e.pres ? 0 : 1)), n = joints.reduce((a: number, b) => a + b, 0), fixe = (N - 1 - n) * ROSACE;
   const reste = large - W.reduce((a, b) => a + b, 0) + premier + dernier - fixe; // ce que se partagent les espaces et les traits
   if (reste < n * MINI * 0.7 - 1e-6) throw new Error(`une ligne est trop longue : ${E.map((e) => e.mot ?? "·").join(" ")}`);
-  const S = M.map((m, i) => ({ i, p: m && !E[i].libre ? m.places[0] : undefined })).filter((s): s is { i: number; p: Endroit } => Boolean(s.p)).sort((a, b) => a.p.prix - b.p.prix).slice(0, 5), gagne = (p: Endroit, t: number) => (t ? p.gain[t - 1] : 0);
+  const S = M.map((m, i) => ({ i, p: m && traits && !E[i].libre ? m.places[0] : undefined })).filter((s): s is { i: number; p: Endroit } => Boolean(s.p)).sort((a, b) => a.p.prix - b.p.prix).slice(0, 5), gagne = (p: Endroit, t: number) => (t ? p.gain[t - 1] : 0);
   let mieux = { cout: 1e18, T: [] as number[] };
   // `pris` : la place que prennent les traits.
   const chercher = (k: number, T: number[], pris: number, cout: number) => {
     if (cout >= mieux.cout) return;
     if (k === S.length) { const b = n ? (reste - pris) / n : 0; if (n && b < MINI && pris) return; const c = cout + (n ? n * (b > BEAU ? 26 * (b - BEAU) ** 2 : 60 * (b - BEAU) ** 2) : 40 * Math.abs(reste - pris)); if (c < mieux.cout) mieux = { cout: c, T: [...T] }; return; }
-    for (let t = 0; t <= S[k].p.gain.length; t++) chercher(k + 1, [...T, t], pris + gagne(S[k].p, t), cout + (t ? 0.35 + 0.3 * S[k].p.prix + 0.16 * t * t : 0));
+    for (let t = 0; t <= Math.min(traits, S[k].p.gain.length); t++) chercher(k + 1, [...T, t], pris + gagne(S[k].p, t), cout + (t ? (0.35 + 0.3 * S[k].p.prix + 0.16 * t * t) * (traits === 1 ? 4 : 1) : 0));
   };
   chercher(0, [], 0, 0); const T: [number, number][][] = E.map(() => []); S.forEach((s, k) => { if (mieux.T[k]) T[s.i] = [[s.p.j, mieux.T[k]]]; }); let pris = S.reduce((a, s, k) => a + gagne(s.p, mieux.T[k] ?? 0), 0), fort = false;
   const vide = () => (n ? (reste - pris) / n : reste - pris);
-  if (!n) { const p = S[0]?.p; if (p) { let t = 0; while (t < p.gain.length && gagne(p, t + 1) <= reste) t++; T[S[0].i] = t ? [[p.j, t]] : []; pris = gagne(p, t); } } // un mot seul : à peine allongé, jamais jusqu'au bord
-  if (n && vide() > LARGE) {
+  if (!n) { const p = S[0]?.p; if (p) { let t = 0; while (t < Math.min(traits, p.gain.length) && gagne(p, t + 1) <= reste) t++; T[S[0].i] = t ? [[p.j, t]] : []; pris = gagne(p, t); } } // un mot seul : à peine allongé, jamais jusqu'au bord
+  if (n && traits === 3 && vide() > LARGE) {
     // Un trait après l'autre, là où il se voit le moins : jamais plus de deux places dans un mot.
     fort = true; const Q = M.flatMap((m, i) => (m && !E[i].libre ? m.places.slice(0, 2).map((p) => ({ i, p, t: T[i].find(([j]) => j === p.j)?.[1] ?? 0 })) : [])), but = 0.7;
     for (;;) { const X = Q.filter((q) => q.t < q.p.gain.length && vide() > but).map((q) => ({ q, c: q.p.prix * 0.5 + 0.32 * (2 * q.t + 1) * 0.5 + (q.t ? 0 : 0.6) })).sort((a, b) => a.c - b.c); if (!X.length) break; const { q } = X[0]; pris += gagne(q.p, q.t + 1) - gagne(q.p, q.t); q.t++; }
@@ -92,13 +97,13 @@ export type Remplie = ReturnType<typeof remplir>;
  * La dernière ligne d'une sourate, ou d'un verset dans un livre de lecture : pleine, si elle peut l'être ; sinon (`courte` : le plus grand blanc permis), au milieu, comme dans un Moushaf imprimé : ses mots à leur
  * distance habituelle, sans aucun trait. Une seule ligne d'un seul mot reste aussi au milieu (`pleine`, dans dessin.ts).
  */
-export const derniere = (E: Element[], large: number, courte: number, f: Ecriture = "UthmanicHafs"): Remplie & { milieu?: boolean } => {
-  const r = remplir(E, large, f); if (!E.slice(1).some((e) => !e.pres) || r.blanc <= courte) return r;
+export const derniere = (E: Element[], large: number, courte: number, f: Ecriture = "UthmanicHafs", traits: Traits = 3): Remplie & { milieu?: boolean } => {
+  const r = remplir(E, large, f, traits); if (!E.slice(1).some((e) => !e.pres) || r.blanc <= courte) return r;
   const M = E.map((e) => (e.mot ? mesurer(e.mot, f) : null)), W = E.map((e, i) => M[i]?.w ?? e.w!), a0 = M[0]?.avant ?? 0, a1 = M[E.length - 1]?.apres ?? 0, ecarts = E.map((e, i): number => (!i ? 0 : e.pres ? ROSACE : BEAU)), l = W.reduce((a, b) => a + b, 0) + ecarts.reduce((a, b) => a + b, 0) - a0 - a1;
   let x = (large + l) / 2 + a0; const P: Place[] = E.map((e, i) => { x -= ecarts[i]; const p: Place = { ...e, x, T: [], large: W[i], texte: e.mot }; x -= W[i]; return p; }); return { P, blanc: BEAU, traits: 0, fort: false, milieu: true };
 };
 /** Une parole de deux ou trois mots courts, seule dans sa bande : allongée autant que permis, puis posée au milieu, ses mots à une distance de lecture ; jamais perdus aux deux bouts. Ailleurs, une ligne pleine. */
-export const ramasser = (E: Element[], large: number, f: Ecriture, trop = 1, ecart = 0.6): Remplie & { milieu?: boolean } => {
-  const r = remplir(E, large, f), n = E.slice(1).filter((e) => !e.pres).length; if (!n || r.blanc <= trop) return r;
+export const ramasser = (E: Element[], large: number, f: Ecriture, traits: Traits = 3, trop = 1, ecart = 0.6): Remplie & { milieu?: boolean } => {
+  const r = remplir(E, large, f, traits), n = E.slice(1).filter((e) => !e.pres).length; if (!n || r.blanc <= trop) return r;
   const vide = (n * (r.blanc - ecart)) / 2; let k = 0; const P = r.P.map((p, i) => { if (i && !p.pres) k++; return { ...p, x: p.x - vide + k * (r.blanc - ecart) }; }); return { ...r, P, blanc: ecart, milieu: true };
 };
