@@ -354,7 +354,7 @@ const MODELES: Record<string, Fabrique> = {
     if (d.premier === true) {
       const jours = typeof d.remboursement_jours === 'number' && d.remboursement_jours > 0 ? `${d.remboursement_jours} days` : 'days'
       return avis(d, 'Last step: pay to reserve the place', 'Last step: pay',
-        `Your classes are ready. We receive many fake accounts, spam and scams, and we cannot hire a teacher for an account that came out of curiosity. Paying before the first lesson shows us that you are serious. You can cancel within ${jours} of your first payment: we refund what was not attended.`,
+        `Your classes are ready. We receive many fake accounts, spam and scams, and we cannot hold a place in a class for an account that came out of curiosity. Paying before the first lesson shows us that you are serious. You can cancel within ${jours} of your first payment: we refund what was not attended.`,
         'Pay', '/tuteur/foyer/recharge')
     }
     const j = typeof d.jours_avant === 'number' ? d.jours_avant : null

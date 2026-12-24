@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../controle/service_controle.dart' show graceApresFin;
 import '../domain/enums.dart';
 import '../seance_annulee/motif_annulation.dart';
 import '../tc_groupe/group_summary_vm.dart' show TitreEnseignant;
@@ -179,10 +180,15 @@ class SeanceFamille {
 /// [seanceOuverteServeur] est l'ouverture declaree par le serveur quand il la
 /// rend ; a defaut, un statut `in_progress` vaut ouverture, et sinon la grace
 /// rendue par la fenetre tranche.
+///
+/// [grace] ne sert que sans fenetre lisible : le depassement regle par la
+/// direction pour la classe (`depassementClasseProvider`), sinon le repli de
+/// core.
 EtatSeanceFamille etatSeanceFamille(
   SeanceFamille seance, {
   required DateTime? maintenantServeurUtc,
   bool? seanceOuverteServeur,
+  Duration grace = graceApresFin,
 }) {
   final StatutSeance? statut = seance.statutServeur;
   switch (statut) {
@@ -206,6 +212,15 @@ EtatSeanceFamille etatSeanceFamille(
   final FenetreSeance? fenetre = seance.fenetre;
   final DateTime? maintenant = maintenantServeurUtc?.toUtc();
   if (fenetre == null || maintenant == null) {
+    // Sans fenetre, la meme regle (S08) : passe la fin et le depassement, la
+    // seance est terminee, quoi que dise le statut. Avant, elle n'est prolongee
+    // que si le serveur la dit en cours ; sinon rien n'est affirme.
+    if (maintenant != null && !maintenant.isBefore(seance.finPrevueUtc)) {
+      if (!maintenant.isBefore(seance.finPrevueUtc.add(grace))) {
+        return EtatSeanceFamille.terminee;
+      }
+      if (statut == StatutSeance.enCours) return EtatSeanceFamille.prolongee;
+    }
     return EtatSeanceFamille.horaireIncertain;
   }
 

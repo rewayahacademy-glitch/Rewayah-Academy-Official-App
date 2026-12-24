@@ -9,6 +9,7 @@ Regles de construction gardees ici :
 """
 import html
 import importlib.util
+import json
 import os
 import re
 import sys
@@ -66,7 +67,10 @@ class Allegement(unittest.TestCase):
 class VeriteDesTextes(unittest.TestCase):
     PHRASES = ("taxes éventuelles", "banque convertit", "any taxes are calculated", "your bank converts",
                "impuestos eventuales", "su banco convierte", "impostos eventuais", "seu banco converte", "o seu banco converte",
-               "الضرائب المحتملة", "مصرفكم المبلغ", "taxes éventuelles sont indiquées")
+               "الضرائب المحتملة", "مصرفكم المبلغ", "taxes éventuelles sont indiquées",
+               # Restees en arabe seulement jusqu'au 23/12/2026 : « taxes comprises » (Aide), « les taxes qui pourraient s'y
+               # ajouter » (accueil), « quant au montant final et aux taxes » (Tarifs). Aucune taxe ne s'ajoute aujourd'hui.
+               "شاملًا الضرائب", "من ضرائب", "المبلغ النهائي والضرائب")
 
     def test_aucune_phrase_sur_les_taxes_calculees_a_l_achat_ni_sur_la_conversion_par_la_banque(self) -> None:
         for page in pages():
@@ -111,6 +115,67 @@ class VeriteDesTextes(unittest.TestCase):
             self.assertIsNone(interdits.search(page.read_text(encoding="utf-8")), str(page.relative_to(sortie())))
         for fichier in sorted((SITE / "content").glob("*.json")):
             self.assertNotRegex(fichier.read_text(encoding="utf-8"), r"48\s*(h\b|heures|hours|horas|ساعة)", fichier.name)
+
+    # H22 (directeur, 18/12/2026) : « par défaut, il ne peut payer qu'un seul mois ». L'accueil et la description de Tarifs, celle
+    # que Google affiche, annonçaient encore le paiement d'avance (24/12/2026).
+    AVANCE = {"": "paiement d'avance", ".en": "paying in advance", ".ar": "الدفع المسبق", ".es": "pago por adelantado", ".pt": "pagamento antecipado"}
+    MOIS_PAR_MOIS = {"fr": "Vous payez mois par mois,", "en": "You pay one month at a time,", "ar": "تدفعون شهرًا بشهر،",
+                     "es": "Se paga mes a mes,", "pt": "Paga-se mês a mês,"}
+
+    def test_aucun_paiement_d_avance_annonce(self) -> None:
+        """On lit les phrases écrites à la main, pas les pages construites : la page Tarifs renomme d'elle-même les remises d'avance
+        le jour où la direction ouvre plusieurs mois, et ce jour-là ce test ne doit pas arrêter la mise en ligne. Les pages
+        juridiques gardent la règle de remboursement de ceux qui ont payé plusieurs mois."""
+        for langue, avance in self.AVANCE.items():
+            pages_ecrites = json.loads((SITE / "content" / f"pages{langue}.json").read_text(encoding="utf-8"))["pages"]
+            for route, page in pages_ecrites.items():
+                if not route.startswith("/fr/legal/"):
+                    self.assertNotIn(avance, json.dumps(page, ensure_ascii=False).replace("’", "'").lower().replace("للدفع", "الدفع"),
+                                     f"{langue or '.fr'} {route}")
+        # L'accueil le dit une fois, dans la liste sous les prix.
+        for langue, dite in self.MOIS_PAR_MOIS.items():
+            texte = re.sub(r"<[^>]+>", "", (sortie() / langue / "index.html").read_text(encoding="utf-8")).replace("\u00a0", " ").replace("\u2060", "")
+            self.assertEqual(texte.count(dite), 1, langue)
+
+    # Directeur, 24/12/2026 (relayé par le pilote) : une séance annulée par l'académie ou par l'enseignant « reste due : elle est
+    # reportée à une autre date » ; son prix n'est jamais rendu passé les 14 jours. Le site disait « est remplacée » ; l'arabe
+    # disait « تُعوَّض », qui se lit aussi « est dédommagée ».
+    REPORTEE = {"fr": "est reportée à une autre date", "en": "is moved to another date", "ar": "إلى موعد آخر",
+                "es": "se aplaza a otra fecha", "pt": "é remarcada para outra data"}
+    PAS_REPORTEE = {"fr": r"annulée par[^.]{0,60}(?:remplacée|remboursée|rendue?)", "en": r"cancelled by[^.]{0,60}(?:replaced|refunded)",
+                    "ar": r"(?:تلغيها|ألغت)[^.]{0,60}(?:تُعوَّض|عوّضتها|تُردّ|رُدّت)", "es": r"cancelada por[^.]{0,60}(?:sustituye|reembolsa|devuelve)",
+                    "pt": r"cancelada pel[^.]{0,60}(?:substituída|reembolsada|devolvida)"}
+
+    def test_une_seance_annulee_est_reportee_a_une_autre_date(self) -> None:
+        for langue, dite in self.REPORTEE.items():
+            for nom in ("index", "tarifs", "legal/conditions", "legal/annulation-remboursement"):
+                texte = re.sub(r"<[^>]+>", "", (sortie() / langue / f"{nom}.html").read_text(encoding="utf-8")).replace("\u00a0", " ")
+                self.assertEqual(texte.count(dite), 1, f"{langue}/{nom}")
+            for page in sorted((sortie() / langue).rglob("*.html")):
+                texte = re.sub(r"<[^>]+>", "", page.read_text(encoding="utf-8")).replace("\u00a0", " ")
+                self.assertNotRegex(texte, self.PAS_REPORTEE[langue], str(page.relative_to(sortie())))
+
+    def test_un_texte_juridique_porte_la_meme_version_dans_les_cinq_langues(self) -> None:
+        # Le site promet une nouvelle version et une nouvelle date a chaque changement (Mentions). Un texte change dans une
+        # langue sans les autres se verrait ici ; ni le numero ni la date ne sont recopies, ils peuvent donc changer librement.
+        for route in ("conditions", "annulation-remboursement", "confidentialite"):
+            entetes = {}
+            for suffixe in self.AVANCE:
+                pages_ecrites = json.loads((SITE / "content" / f"pages{suffixe}.json").read_text(encoding="utf-8"))["pages"]
+                intro = pages_ecrites[f"/fr/legal/{route}"]["intro"]
+                version = re.search(r"\b\d{4}-\d{2}-v\d+\b", intro)
+                jour, annee = re.search(r"(?<!\d)(\d{1,2})(?!\d)\D+(\d{4})", intro[version.end():]).groups()
+                entetes[suffixe or ".fr"] = (version.group(0), jour, annee)
+            self.assertEqual(len(set(entetes.values())), 1, f"{route} : {entetes}")
+
+    def test_l_accueil_ne_dit_pas_au_parent_qu_il_n_y_arrive_plus(self) -> None:
+        # « You can no longer keep up the pace on your own » et « Vous ne tenez plus le rythme seul » (24/12/2026) : l'anglais disait
+        # le contraire de ce qu'on voulait dire, le français se lisait des deux façons.
+        enonce = {langue: re.sub(r"<[^>]+>", "", re.search(r'<p class="enonce__texte".*?</p>', (sortie() / langue / "index.html")
+                  .read_text(encoding="utf-8"), re.S).group(0)).replace("\u00a0", " ") for langue in ("fr", "en")}
+        self.assertIn("Le rythme ne repose plus sur vous.", enonce["fr"])
+        self.assertNotRegex(enonce["fr"], r"ne tenez plus")
+        self.assertNotRegex(enonce["en"], r"(?i)\bcan(?:not|'t|’t| no longer)\b")
 
 
 if __name__ == "__main__":

@@ -412,6 +412,8 @@ RepartitionPaiement _repartitionJson(Map<String, dynamic> r) {
     dateEffet: dateJson(r['dateEffet'], 'dateEffet'),
     baseElevesEnfants: entierJson(r, 'baseElevesEnfants'),
     baseElevesAdultes: entierJson(r, 'baseElevesAdultes'),
+    partEnseignantEnfant: _entierFacultatif(r, 'partEnseignantEnfant'),
+    partEnseignantAdulte: _entierFacultatif(r, 'partEnseignantAdulte'),
     postes: postes,
   );
 }

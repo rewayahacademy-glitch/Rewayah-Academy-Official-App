@@ -4,7 +4,9 @@
 --      leur reste refusee ;
 --   2. aucune cle de paie, de marge ni de budget n'en sort ; seules les cles
 --      prevues ;
---   3. la repartition : somme 1000, enseignant 470, version et date dites ;
+--   3. la repartition : somme 1000, celle de la version qui paie l'enseignant
+--      ce jour-la (migration 20261226310000), version et date dites, part de
+--      l'enseignant par public (45 % enfant, 47 % adulte des le 01/12/2026) ;
 --      avant le 1er novembre, celle de la prochaine version ;
 --   4. anon refuse ; table illisible et non modifiable par un client ; une
 --      repartition dont la somme n'est pas 1000 est refusee.
@@ -72,7 +74,7 @@ SELECT pg_temp.refus('SELECT public.politique_commerciale_active()', '42501',
 CREATE TEMP TABLE lue AS SELECT public.politique_commerciale_famille() AS j;
 -- FAC-C-DATE (30/11/2026) : v2.2.0 (migration 20261203000000, en vigueur le 1er decembre 2026) est une version
 -- connue ; une base construite avant cette date la porte et la rend a partir du 1er decembre (heure de Paris).
-SELECT pg_temp.vrai((SELECT j ->> 'version' FROM lue) IN ('v1.0.0', 'v2.0.0', 'v2.1.0', 'v2.2.0'),
+SELECT pg_temp.vrai((SELECT j ->> 'version' FROM lue) IN ('v1.0.0', 'v2.0.0', 'v2.1.0', 'v2.2.0', 'v2.3.0'),
   'tuteur : la version en vigueur est rendue');
 SELECT pg_temp.vrai((SELECT j -> 'tarifEnfant' ? 'mineur' AND j -> 'tarifAdulte' ? 'mineur' FROM lue),
   'tuteur : tarifs enfant et adulte rendus');
@@ -95,10 +97,33 @@ SELECT pg_temp.vrai(NOT EXISTS (
 SELECT pg_temp.vrai((SELECT sum((p ->> 'pourMille')::integer) = 1000
                        FROM lue, pg_catalog.jsonb_array_elements(j -> 'repartition' -> 'postes') AS p),
   'repartition : la somme fait 1000 pour mille');
-SELECT pg_temp.vrai((SELECT (p ->> 'pourMille')::integer = 470
-                       FROM lue, pg_catalog.jsonb_array_elements(j -> 'repartition' -> 'postes') AS p
-                      WHERE p ->> 'poste' = 'enseignant'),
-  'repartition : enseignant 47 %');
+-- NOS PRIX (24/12/2026) : la part de l'enseignant suit la regle de paie du jour. 46 % est la moyenne servie pour 50
+-- enfants (45 %) et 50 adultes (47 %) ; la page dit les trois.
+RESET ROLE;
+CREATE TEMP TABLE attendue AS
+  SELECT v.version, v.date_effet, x.part_enfant_pour_mille AS enfant, x.part_adulte_pour_mille AS adulte
+    FROM private.pai_politique_au(private.fac_aujourdhui()) v
+    JOIN public.politique_part_enseignant x ON x.politique_version = v.version;
+SELECT pg_temp.vrai((SELECT (j -> 'repartition' ->> 'partEnseignantEnfant')::integer = a.enfant
+                        AND (j -> 'repartition' ->> 'partEnseignantAdulte')::integer = a.adulte
+                       FROM lue, attendue a),
+  'repartition : la part de l enseignant par public est celle de la regle de paie en vigueur');
+SELECT pg_temp.vrai((SELECT (r ->> 'partEnseignantEnfant')::integer = 450
+                        AND (r ->> 'partEnseignantAdulte')::integer = 470
+                        AND r ->> 'politiqueVersion' = 'v2.3.0' AND r ->> 'dateEffet' = d.effet
+                        AND (SELECT (e ->> 'pourMille')::integer FROM pg_catalog.jsonb_array_elements(r -> 'postes') AS e
+                              WHERE e ->> 'poste' = 'enseignant') = 460
+                        AND (SELECT sum((e ->> 'pourMille')::integer) FROM pg_catalog.jsonb_array_elements(r -> 'postes') AS e) = 1000
+                       FROM private.rp_repartition_json(d.jour) AS r),
+  'repartition au ' || d.jour || ' : 45 % enfant, 47 % adulte, 46 % en moyenne, somme 1000')
+  FROM (VALUES (DATE '2026-12-01', '2026-12-01'), (DATE '2026-12-24', '2026-12-01'),
+               (DATE '2027-01-01', '2027-01-01')) AS d(jour, effet);
+SELECT pg_temp.vrai((SELECT (r ->> 'partEnseignantEnfant')::integer = 470
+                        AND (r ->> 'partEnseignantAdulte')::integer = 470
+                        AND r ->> 'politiqueVersion' = 'v2.1.0' AND r ->> 'dateEffet' = '2026-11-03'
+                       FROM private.rp_repartition_json(DATE '2026-11-30') AS r),
+  'repartition au 30/11 : l ancienne regle, 47 % pour tous');
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai((SELECT p ->> 'poste' = 'benefice'
                        FROM lue, pg_catalog.jsonb_array_elements(j -> 'repartition' -> 'postes')
                             WITH ORDINALITY AS x(p, o)
@@ -106,12 +131,18 @@ SELECT pg_temp.vrai((SELECT p ->> 'poste' = 'benefice'
   'repartition : le benefice en dernier');
 -- REMB-14 (migration 20261106100000) : la version en vigueur est v2.1.0
 -- (copie de la v2, delai de 14 jours), avec sa propre repartition.
-SELECT pg_temp.vrai((SELECT j -> 'repartition' ->> 'politiqueVersion' = j ->> 'version'
-                        AND j ->> 'version' IN ('v2.0.0', 'v2.1.0', 'v2.2.0')
-                        AND j -> 'repartition' ->> 'dateEffet' = j ->> 'dateEffet'
+-- NOS PRIX : des le 01/12/2026, la repartition est celle de la version de la
+-- paie (v2.3.0, date de paie), memes prix publics que la version commerciale.
+RESET ROLE;
+SELECT pg_temp.vrai((SELECT j -> 'repartition' ->> 'politiqueVersion' = a.version
+                        AND j -> 'repartition' ->> 'dateEffet' = pg_catalog.to_char(a.date_effet, 'YYYY-MM-DD')
+                       FROM lue, attendue a),
+  'repartition : version et date de la politique qui paie l enseignant');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai((SELECT j ->> 'version' IN ('v2.0.0', 'v2.1.0', 'v2.2.0', 'v2.3.0')
                         AND (j -> 'repartition' ->> 'baseElevesEnfants')::integer = 50
                         AND (j -> 'repartition' ->> 'baseElevesAdultes')::integer = 50 FROM lue),
-  'repartition : version des prix, date d effet et base de calcul dites');
+  'repartition : version des prix connue et base de calcul dite');
 
 SELECT pg_temp.qui('fb000000-0000-4000-8000-0000000000e1', 'student');
 SELECT pg_temp.vrai(public.politique_commerciale_famille() -> 'repartition' IS NOT NULL,
@@ -135,11 +166,11 @@ RESET ROLE;
 
 SELECT pg_temp.vrai(private.rp_repartition_json(DATE '2026-10-30') ->> 'politiqueVersion' = 'v2.0.0',
   'repartition : avant le 1er novembre, celle de la prochaine version (v2.0.0)');
--- REMB-14 : la version en vigueur le 15/12 (v2.1.0 depuis la migration
--- 20261106100000) a sa propre repartition.
+-- NOS PRIX : le 15/12, la version qui paie l'enseignant (v2.3.0, paie
+-- anticipee au 01/12), et non la version commerciale (v2.2.0).
 SELECT pg_temp.vrai(private.rp_repartition_json(DATE '2026-12-15') ->> 'politiqueVersion'
-                    = (private.fac_politique_au(DATE '2026-12-15')).version,
-  'repartition : apres le 1er novembre, celle de la version en vigueur');
+                    = (private.pai_politique_au(DATE '2026-12-15')).version,
+  'repartition : apres le 1er novembre, celle de la version qui paie l enseignant');
 SELECT pg_temp.refus($q$INSERT INTO public.repartitions_paiement VALUES ('v1.0.0', 50, 50,
   '[{"poste":"enseignant","pour_mille":470},{"poste":"benefice","pour_mille":529}]')$q$, '23514',
   'forme : une somme de 999 est refusee');

@@ -58,6 +58,7 @@ const Map<String, String> _fluxLaisses = <String, String>{
   'vusProvider': 'les marques deja vues',
   'interactionsGuideProvider': 'la lecture du guide sur cet appareil',
   'fileDossiersProvider': 'une file par pages, avec sa propre relecture',
+  'reglageDeClasseProvider': 'la taille des mots choisie, sur cet appareil',
 };
 
 /// Les pages a anneau qui chargent elles-memes sans se relire au geste.

@@ -31,6 +31,7 @@ import 'package:rewayah_academy/core/profil/service_acceptations.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
@@ -74,6 +75,7 @@ import '../parcours/faux_service_offres.dart';
 import '../router/support_routeur.dart';
 import '../support/attente_donnees.dart';
 import '../support/aucun_mot_coupe.dart';
+import '../support/fausse_presence_enseignant.dart';
 import '../support/garde_lumiere.dart';
 import '../support/harnais.dart';
 import '../support/port_horloge_simule.dart';
@@ -1066,6 +1068,30 @@ void main() {
       expect(find.text(t.tuteur.accueil.rienAPreparer), findsNothing);
     });
 
+    for (final bool present in <bool>[true, false]) {
+      testWidgets('l enseignant en classe : $present ; la carte et le '
+          'selecteur disent la meme chose', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          depart: Routes.tuteurAccueil,
+          seances: <SeanceFamille>[
+            _prochaine(avant: const Duration(minutes: -10)),
+          ],
+          autres: <Override>[
+            portSalleAttenteProvider.overrideWithValue(
+              FaussePresenceEnseignant(present: present),
+            ),
+          ],
+        );
+        final p = t.classe.enseignantEnClasse;
+        expect(find.text(present ? p.present : p.pasEncore), findsOneWidget);
+        expect(
+          find.text(present ? t.tc.groupe.temps.enDirect : t.etat.cestLHeure),
+          findsNWidgets(2),
+        );
+      });
+    }
+
     testWidgets('sans horloge serveur : aucune salle ouverte ni compte a '
         'rebours, l heure est dite « de cet appareil »', (
       WidgetTester tester,
@@ -1078,13 +1104,15 @@ void main() {
       );
       expect(find.text(LibellesGroupe.salleOuverteCourt), findsNothing);
       // Ouverture non verifiee : avant l'heure, quand le bouton parait ; a
-      // l'heure, quoi faire. L'horloge de l'appareil choisit.
+      // l'heure, quoi faire ; apres la fin, que l'heure est passee. L'horloge de
+      // l'appareil choisit.
       expect(
         find.byWidgetPredicate(
           (Widget w) =>
               w is Text &&
               (w.data == t.tuteur.accueil.horaireIncertainAvant(n: 20) ||
-                  w.data == t.tuteur.accueil.horaireIncertainPendant),
+                  w.data == t.tuteur.accueil.horaireIncertainPendant ||
+                  w.data == t.tuteur.accueil.horaireIncertainApres),
         ),
         findsOneWidget,
       );
@@ -1108,10 +1136,7 @@ void main() {
         );
         expect(find.text(LibellesGroupe.prolongee), findsOneWidget);
         // Le selecteur et la pastille de la carte disent la meme chose.
-        expect(
-          find.text(t.tuteur.accueil.etatCourt.enDirect),
-          findsNWidgets(2),
-        );
+        expect(find.text(t.tc.groupe.temps.enDirect), findsNWidgets(2));
         expect(find.textContaining('-'), findsNothing);
       },
     );
@@ -1547,36 +1572,60 @@ void main() {
   });
 
   group('Derniere seance : presence par la table unique', () {
-    testWidgets('presence lue : la pastille de LignePresence', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(
-        hote(
-          LigneDerniereSeance(
-            derniere: AsyncValue<SeanceFamille?>.data(_passee()),
-            presence: const AsyncValue<PresenceParticipant?>.data(
-              PresenceParticipant(
-                profilId: _a1,
-                role: 'student',
-                prenom: 'Élève A1',
-                identifiantImmuable: 'STUD-FA-000001',
-                etat: EtatPresence.finalisee,
-                consolide: true,
+    // Ce que `presence_seance_v` rend une fois l'eleve sorti.
+    for (final (String cas, String etat, int? retard, String phrase)
+        in <(String, String, int?, String)>[
+          ('« Quitter » touche', 'sortie', null, 'Présence'),
+          ('salle fermee sur lui', 'deconnectee', null, 'Présence'),
+          ('arrive a 6 minutes', 'sortie', 6, 'Retard 6 min'),
+        ]) {
+      testWidgets('$cas : « $phrase », jamais l etat du lien', (
+        WidgetTester tester,
+      ) async {
+        await tester.pumpWidget(
+          hote(
+            LigneDerniereSeance(
+              derniere: AsyncValue<SeanceFamille?>.data(_passee()),
+              presence: AsyncValue<PresenceParticipant?>.data(
+                PresenceParticipant.depuisJson(<String, Object?>{
+                  'session_id': 's1',
+                  'profile_id': _a1,
+                  'role': 'student',
+                  'prenom': 'Élève A1',
+                  'identifiant_immuable': 'STUD-FA-000001',
+                  'etat': etat,
+                  'consolide': false,
+                  'minutes_connectees': 52,
+                  'minutes_prevues': 60,
+                  'presence_temps': 'presente',
+                  'retard_minutes': retard,
+                }),
               ),
+              maintenantServeurUtc: instantServeurFige,
+              onVoirHistorique: () {},
+              onDetails: (String _) {},
+              onReessayer: () {},
             ),
-            maintenantServeurUtc: instantServeurFige,
-            onVoirHistorique: () {},
-            onDetails: (String _) {},
-            onReessayer: () {},
           ),
-        ),
-      );
-      await tester.pump();
-      expect(
-        find.text(LignePresence.libelle(EtatPresence.finalisee)),
-        findsOneWidget,
-      );
-    });
+        );
+        await tester.pump();
+        expect(
+          find.byWidgetPredicate(
+            (Widget w) =>
+                w is Text && w.data?.replaceAll('\u00a0', ' ') == phrase,
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text(LignePresence.libelle(EtatPresence.sortie)),
+          findsNothing,
+        );
+        expect(
+          find.text(LignePresence.libelle(EtatPresence.deconnectee)),
+          findsNothing,
+        );
+      });
+    }
 
     testWidgets('presence illisible : jamais « Absence »', (
       WidgetTester tester,

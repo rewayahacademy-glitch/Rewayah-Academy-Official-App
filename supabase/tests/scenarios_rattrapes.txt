@@ -254,3 +254,18 @@ scenarios_supports_payants.sql
 isole scenarios_effacement_pieces.sql
 # Un compte supprimé l'est en entier (23/12) : candidature, contrats, versement, courriels ; la personne d'à côté ne bouge pas.
 scenarios_compte_efface_en_entier.sql
+# Les signets du Moushaf suivent la personne (23/12) : deux appareils, dernier geste gagnant, personne d'autre ne les voit.
+scenarios_signets_moushaf.sql
+# Le nombre d'élèves d'une classe vu par une famille (23/12) : chaque élève compte une fois.
+scenarios_famille_compte_eleves.sql
+scenarios_push_pendant_seance.sql
+# Le remplaçant lit les prénoms de la séance qu'il a prise (24/12).
+scenarios_presence_remplacant.sql
+# « Retard » se lit encore après la séance (24/12).
+scenarios_retard_apres_seance.sql
+# Les livres de classe (24/12) : fermés d'abord, ouverts un par un ou d'un coup, jamais vus d'un anonyme.
+scenarios_livres_classe.sql
+# Juz 'Amma en grands mots ouvert comme le Moushaf, même sans accès payé (directeur, 24/12) : et rien d'autre ne s'ouvre.
+scenarios_juz_amma_ouvert.sql
+# L'enseignant qui donne la séance, lu par l'élève et sa famille ; pas de message d'absence pour un cours non tenu (24/12).
+scenarios_enseignant_effectif_eleve.sql

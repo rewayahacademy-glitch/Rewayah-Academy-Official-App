@@ -568,7 +568,7 @@
     v.attenues.forEach(function (a) { a.el.removeAttribute('data-attenue'); a.el.style.removeProperty('--eclat'); });
     v.attenues = [];
     contenu.querySelectorAll('h2').forEach(function (el) {
-      if (premier.el.contains(el) || el.closest('a, .article-carte, .avis-carte, .fiche, summary, figure figure')) return;
+      if (premier.el.contains(el) || el.closest('a, .article-carte, .avis-carte, .fiche, .individuel, summary, figure figure')) return;
       if (el.tagName.toLowerCase() === 'figure' && el.parentElement.closest('figure, .bande-image')) return;
       // Une illustration ne s'attenue que si elle ne porte aucun texte (legende, citation) : le texte ne s'attenue jamais.
       if (el.tagName.toLowerCase() !== 'h2' && el.textContent.trim()) return;

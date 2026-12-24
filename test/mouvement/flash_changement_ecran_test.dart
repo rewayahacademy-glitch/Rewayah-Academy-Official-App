@@ -186,7 +186,12 @@ void main() {
       await stabiliser(tester);
     }
 
-    await tester.tap(find.textContaining('Voir le suivi des demandes'));
+    // La carte de la seance dit un peu plus : le lien est plus bas que l'ecran,
+    // la page defile jusqu'a lui.
+    final Finder lien = find.textContaining('Voir le suivi des demandes');
+    await tester.ensureVisible(lien);
+    await stabiliser(tester);
+    await tester.tap(lien);
     await suivre('aller');
     expect(nouvelle, findsOneWidget);
     // Le retour par la destination active : il reprend la branche a sa

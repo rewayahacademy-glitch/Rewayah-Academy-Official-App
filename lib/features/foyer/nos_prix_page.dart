@@ -4,8 +4,11 @@
 // La repartition de chaque paiement d'un eleve, **en pourcentages seulement** :
 // aucun montant de charge, aucune paie horaire. Les parts viennent du serveur
 // (`politique_commerciale_famille`, table versionnee `repartitions_paiement`) ;
-// aucune n'est ecrite ici. Puis quatre paragraphes fixes : pourquoi pas les
-// magasins d'applications, les taxes, les prix peuvent augmenter, pourquoi des
+// aucune n'est ecrite ici. En tete, la base du calcul et le fait que l'academie
+// n'est pas encore rentable ; sous chaque depense, le nom de ce qui est paye,
+// sans montant ; sous l'enseignant, sa part pour un enfant et pour un adulte
+// (directeur, 23 et 24/12/2026). Puis quatre paragraphes fixes : pourquoi pas
+// les magasins d'applications, les taxes, les prix peuvent augmenter, pourquoi des
 // pourcentages et non des montants.
 //
 // Etats : chargement, contenu, vide (aucune repartition publiee), erreur, hors
@@ -26,17 +29,21 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
+import '../../core/widgets/texte_tout_lire.dart';
 import 'finances_foyer.dart';
 import 'ligne_membre.dart' show dateEcheance;
 
 /// Une part en pour mille, dite en pourcentage au dixieme : 470 -> « 47 % »,
 /// 11 -> « 1,1 % » (« 1٫1 ٪ » en arabe). Fonction pure.
-String partEnPourcent(int pourMille) {
+String partEnPourcent(int pourMille) =>
+    t.argent.transparence.part(valeur: _dixiemes(pourMille));
+
+/// Le nombre seul, sans son signe : 459 -> « 45,9 ».
+String _dixiemes(int pourMille) {
   final int dixieme = pourMille % 10;
-  final String valeur = dixieme == 0
+  return dixieme == 0
       ? '${pourMille ~/ 10}'
       : '${pourMille ~/ 10}${t.argent.transparence.virgule}$dixieme';
-  return t.argent.transparence.part(valeur: valeur);
 }
 
 /// Le libelle d'un poste de la repartition.
@@ -61,6 +68,40 @@ String libellePoste(PosteRepartition poste) {
     PosteRepartition.impotSocietes =>
       t.argent.transparence.postes.impotSocietes,
     PosteRepartition.benefice => t.argent.transparence.postes.benefice,
+  };
+}
+
+/// Ce qui est paye sous un poste, sans montant ; `null` : rien a ajouter (le
+/// benefice et l'impot n'ont que leur ligne ; l'enseignant sans part par public
+/// rendue, ou avec une seule part pour tous).
+String? detailPoste(PartPoste part, RepartitionPaiement repartition) {
+  final int? enfant = repartition.partEnseignantEnfant;
+  final int? adulte = repartition.partEnseignantAdulte;
+  return switch (part.poste) {
+    PosteRepartition.enseignant =>
+      enfant == null || adulte == null || enfant == adulte
+          ? null
+          : t.argent.transparence.enseignantParPublic(
+              enfant: _dixiemes(enfant),
+              adulte: _dixiemes(adulte),
+              moyenne: _dixiemes(part.pourMille),
+            ),
+    PosteRepartition.fraisCarteChange =>
+      t.argent.transparence.details.fraisCarteChange,
+    PosteRepartition.fraisEnvoiPaie =>
+      t.argent.transparence.details.fraisEnvoiPaie,
+    PosteRepartition.visioconference =>
+      t.argent.transparence.details.visioconference,
+    PosteRepartition.applicationHebergement =>
+      t.argent.transparence.details.applicationHebergement,
+    PosteRepartition.emails => t.argent.transparence.details.emails,
+    PosteRepartition.stockage => t.argent.transparence.details.stockage,
+    PosteRepartition.comptabilite => t.argent.transparence.details.comptabilite,
+    PosteRepartition.developpement =>
+      t.argent.transparence.details.developpement,
+    PosteRepartition.administration =>
+      t.argent.transparence.details.administration,
+    PosteRepartition.impotSocietes || PosteRepartition.benefice => null,
   };
 }
 
@@ -168,6 +209,14 @@ class _Contenu extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        Text(
+          t.argent.transparence.base(
+            total:
+                repartition.baseElevesEnfants + repartition.baseElevesAdultes,
+          ),
+          style: corps,
+        ),
+        Ecart.vSm,
         Text(t.argent.transparence.intro, style: corps),
         Ecart.vXl,
         titre(t.argent.transparence.repartitionTitre),
@@ -185,21 +234,7 @@ class _Contenu extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               for (final PartPoste p in repartition.postes)
-                MergeSemantics(
-                  child: Semantics(
-                    label: t.argent.transparence.posteSemantique(
-                      poste: libellePoste(p.poste),
-                      part: partEnPourcent(p.pourMille),
-                    ),
-                    excludeSemantics: true,
-                    child: LigneCleValeur(
-                      cle: libellePoste(p.poste),
-                      valeur: partEnPourcent(p.pourMille),
-                      chiffres: true,
-                      valeurEnFin: true,
-                    ),
-                  ),
-                ),
+                _LignePoste(part: p, detail: detailPoste(p, repartition)),
               const Divider(),
               LigneCleValeur(
                 cle: t.argent.transparence.total,
@@ -212,7 +247,9 @@ class _Contenu extends StatelessWidget {
           ),
         ),
         Ecart.vSm,
-        Text(
+        Text(t.argent.transparence.rangement, style: note),
+        Ecart.vXs,
+        TexteToutLire.portion(
           t.argent.transparence.estimation(
             enfants: repartition.baseElevesEnfants,
             adultes: repartition.baseElevesAdultes,
@@ -222,20 +259,73 @@ class _Contenu extends StatelessWidget {
         Ecart.vXxl,
         titre(t.argent.transparence.magasinsTitre),
         Ecart.vXs,
-        Text(t.argent.transparence.magasinsPhrase, style: corps),
+        TexteToutLire.portion(
+          t.argent.transparence.magasinsPhrase,
+          style: corps,
+        ),
         Ecart.vXxl,
         titre(t.argent.transparence.taxesTitre),
         Ecart.vXs,
-        Text(t.argent.transparence.taxesPhrase, style: corps),
+        TexteToutLire.portion(t.argent.transparence.taxesPhrase, style: corps),
         Ecart.vXxl,
         titre(t.argent.transparence.hausseTitre),
         Ecart.vXs,
-        Text(t.argent.transparence.haussePhrase, style: corps),
+        TexteToutLire.portion(t.argent.transparence.haussePhrase, style: corps),
         Ecart.vXxl,
         titre(t.argent.transparence.montantsTitre),
         Ecart.vXs,
-        Text(t.argent.transparence.montantsPhrase, style: corps),
+        TexteToutLire.portion(
+          t.argent.transparence.montantsPhrase,
+          style: corps,
+        ),
       ],
+    );
+  }
+}
+
+/// Un poste : son nom, sa part au bord de fin, puis ce qui est paye, sur toute
+/// la largeur de la carte.
+class _LignePoste extends StatelessWidget {
+  const _LignePoste({required this.part, required this.detail});
+
+  final PartPoste part;
+
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final String poste = libellePoste(part.poste);
+    final String pourcent = partEnPourcent(part.pourMille);
+    final String lu = t.argent.transparence.posteSemantique(
+      poste: poste,
+      part: pourcent,
+    );
+    final String? precision = detail;
+    return Semantics(
+      label: precision == null ? lu : '$lu. $precision',
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          LigneCleValeur(
+            cle: poste,
+            valeur: pourcent,
+            chiffres: true,
+            valeurEnFin: true,
+          ),
+          if (precision != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: Text(
+                precision,
+                style: AppPalette.of(context).inkMuted.applyTo(
+                  Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

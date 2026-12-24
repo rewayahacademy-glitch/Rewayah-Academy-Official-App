@@ -321,6 +321,7 @@
   },
   "etat": {
     "enDirect": "En direct",
+    "cestLHeure": "C'est l'heure",
     "imminent": "C'est bientôt",
     "annule": "Annulé",
     "enAttente": "En attente",
@@ -346,11 +347,18 @@
     "saisieVide": "Écrivez le prénom {prenom} pour confirmer"
   },
   "salle": {
+    "entreeAppareils": {
+      "deuxOuverts": "Votre micro et votre caméra sont ouverts",
+      "microSeul": "Votre micro est ouvert, votre caméra est fermée",
+      "cameraSeule": "Votre caméra est ouverte, votre micro est fermé",
+      "deuxFermes": "Votre micro et votre caméra sont fermés",
+      "ouvrirMicro": "Touchez «\u00a0Micro\u00a0» pour que la classe vous entende."
+    },
     "pancarte": {
       "premierArrive": "Vous êtes le premier arrivé.",
       "premierArriveTutoie": "Tu es le premier arrivé.",
-      "enseignantBientot": "Votre enseignant arrive bientôt.",
-      "enseignantBientotTutoie": "Ton enseignant arrive bientôt.",
+      "enseignantPasEncore": "On attend votre enseignant.",
+      "enseignantPasEncoreTutoie": "On attend ton enseignant.",
       "elevesPasEncore": "Vos élèves ne sont pas encore en classe",
       "observation": "Vous observez la séance.",
       "observationDetail": "Votre micro et votre caméra restent fermés.",
@@ -532,8 +540,8 @@
     },
     "retourner": "Retourner dans la salle",
     "microAttente": {
-      "phrase": "Votre micro s'ouvrira quand votre enseignant sera là.",
-      "phraseTutoie": "Ton micro s'ouvrira quand ton enseignant sera là.",
+      "phrase": "Vous pourrez ouvrir votre micro quand votre enseignant sera là.",
+      "phraseTutoie": "Tu pourras ouvrir ton micro quand ton enseignant sera là.",
       "guidee": "Ton micro attend ton enseignant.",
       "pause": "Pause : votre micro revient à la reprise.",
       "pauseTutoie": "Pause : ton micro revient à la reprise.",
@@ -1120,6 +1128,7 @@
       "enseignant": {
         "terminee": "Terminée",
         "phrase": "Le point de fin de séance vous attend. Tant qu'il manque, la paie du mois attend.",
+        "phraseSansEleve": "Aucun élève n'est venu\u00a0: vous n'avez rien à écrire.",
         "recapitulatif": "Récapitulatif de la séance",
         "fin": "Fin",
         "connectes": {
@@ -1266,15 +1275,21 @@
       "microFermeTutoie": "Ton micro est fermé pendant {quePrenom} récite.",
       "microFermeGuidee": "{prenom} récite. Ton micro attend."
     },
+    "arrivee": {
+      "titre": "Vous êtes dans la salle",
+      "titreTutoie": "Tu es dans la salle",
+      "enLecture": "Un instant, la classe s'affiche.",
+      "imageArrive": "L'image et le son arrivent dans un instant."
+    },
     "seulEnseignant": "Votre professeur n'est pas encore arrivé",
     "seulEnseignantDetail": "Restez sur cet écran\u00a0: la séance commence dès que votre enseignant entre.",
     "seulEnseignantTutoie": "Ton enseignant n'est pas encore arrivé",
     "seulEnseignantDetailTutoie": "Reste sur cet écran\u00a0: la séance commence dès que ton enseignant entre.",
     "attenteDe": "En attente {deNom}",
-    "seulEleve": "Votre élève n'est pas encore arrivé",
+    "seulEleve": "Personne n'est encore arrivé",
     "voirVideoEnGrand": "Voir la vidéo en grand",
     "revenirALaPage": "Revenir à la page",
-    "seulEleveDetail": "Restez sur cet écran. Vous le verrez apparaître.",
+    "seulEleveDetail": "Restez sur cet écran\u00a0: vos élèves y apparaîtront.",
     "seulEleveInterrompu": "La connexion de votre élève est perdue",
     "seulEleveInterrompuDetail": "Il peut revenir de lui-même. Restez sur cet écran.",
     "seulObservation": "Personne n'est encore entré dans cette salle",
@@ -1346,7 +1361,8 @@
     "absente": "Absence",
     "excusee": "Absence excusée",
     "confirmationEnAttente": "À confirmer",
-    "corrigeeManuel": "Correction manuelle",
+    "corrigeParDirection": "corrigé par la direction",
+    "corrigeParEnseignant": "corrigé par l'enseignant",
     "finalisee": "Définitif",
     "inconnu": "Présence pas encore connue",
     "entreeInstant": "en salle à l'instant",
@@ -7430,6 +7446,21 @@
       "paiementFamilles": {
         "individuel": "Prix d'un cours individuel",
         "individuelDetail": "Par mois, hors taxes. Proposé pour chaque nouveau cours individuel\u00a0; le prix d'un cours déjà créé se change sur la page de sa classe.",
+        "individuelEnfant": "Prix du cours individuel, enfant",
+        "individuelAdulte": "Prix du cours individuel, adulte",
+        "individuelAdulteDetail": "Par mois, hors taxes. Proposé pour chaque nouveau cours individuel d'un adulte.",
+        "individuelSeances": "Séances du cours individuel",
+        "individuelSeancesDetail": "Le nombre de séances par semaine proposé pour un nouveau cours individuel.",
+        "individuelDuree": "Durée d'une séance individuelle",
+        "individuelDureeDetail": "Proposée pour un nouveau cours individuel, 45\u00a0minutes au plus.",
+        "seancesUnite": {
+          "one": "{n}\u00a0par semaine",
+          "other": "{n}\u00a0par semaine"
+        },
+        "minutesUnite": {
+          "one": "{n}\u00a0minute",
+          "other": "{n}\u00a0minutes"
+        },
         "bornesIndividuel": "De {min} à {max} par mois.",
         "refusIndividuel": "Ce prix n'a pas été accepté\u00a0: il va de {min} à {max} par mois. Rien n'a changé.",
         "section": "Paiement des familles",
@@ -8062,12 +8093,7 @@
         "retards": "En retard",
         "absents": "Absent",
         "excuses": "Excusé",
-        "dernieres": "Dernières séances",
-        "presente": "Présent",
-        "enRetard": "En retard",
-        "absente": "Absent",
-        "excusee": "Excusé",
-        "inconnue": "Présence pas encore connue"
+        "dernieres": "Dernières séances"
       },
       "progression": {
         "titre": "Progression",
@@ -11396,7 +11422,7 @@
       "coranDetail": "À lire quand tu veux",
       "coranEcouter": "Écouter\u00a0: Le Coran",
       "prochainCours": "Prochain cours",
-      "coursEnDirect": "Ton cours a commencé",
+      "coursEnDirect": "C'est l'heure de ton cours",
       "avec": "Avec {prenom}",
       "dansMinutes": "Dans {minutes} min",
       "dansHeures": "Dans {heures} h {minutes}",
@@ -11475,7 +11501,6 @@
       "heureAppareil": "Heure de cet appareil",
       "dateEtFuseau": "{date} · {fuseau}",
       "heureClasse": "Heure de la classe\u00a0: {heure} {ville}",
-      "seanceEnDirect": "Séance en direct",
       "seanceTerminee": "Séance terminée",
       "seanceAnnulee": "Cette séance n'aura pas lieu.",
       "seanceNonTenue": "Cette séance n'a pas pu se tenir.",
@@ -11485,6 +11510,7 @@
         "other": "Le bouton pour rejoindre apparaîtra {n}\u00a0minutes avant le début."
       },
       "horaireIncertainPendant": "Nous n'arrivons pas à vérifier l'ouverture de la salle. Rechargez la page.",
+      "horaireIncertainApres": "L'heure de fin est passée.",
       "pastilleAnnulee": "Annulée",
       "pastilleNonTenue": "Non tenue",
       "pastilleTerminee": "Terminée",
@@ -11513,8 +11539,8 @@
       "autreAppareil": "Utiliser un autre appareil",
       "ajouterProfil": "Ajouter un profil élève",
       "profilsIllisibles": "Les profils du foyer n'ont pas pu être lus.",
-      "blocageAppareilTitre": "Aucun appareil prêt pour {prenom}",
-      "blocageAppareilPhrase": "Sans appareil connecté, {prenom} ne pourra pas entrer en classe.",
+      "blocageAppareilTitre": "Aucun appareil connecté pour {prenom}",
+      "blocageAppareilPhrase": "À l'heure du cours, {prenom} peut entrer depuis cet appareil, avec vous. Pour utiliser un autre appareil, connectez-le ici.",
       "connecterAppareil": "Connecter un appareil",
       "avantProchainCours": "Avant le prochain cours",
       "voirTout": "Voir tout",
@@ -11528,7 +11554,6 @@
       "derniereIllisible": "La dernière séance n'a pas pu être lue.",
       "dateEtDuree": "{date} · {duree}",
       "etatCourt": {
-        "enDirect": "En direct",
         "salleOuverte": "Salle ouverte",
         "dansMinutes": "Dans {minutes} min",
         "dansHeures": "Dans {heures} h {minutes}",
@@ -11603,6 +11628,17 @@
     }
   },
   "classe": {
+    "enseignantEnClasse": {
+      "seanceRemplacee": "{nomme} assure cette séance.",
+      "present": "Votre enseignant est en classe.",
+      "presentTutoie": "Ton enseignant est en classe.",
+      "remplacant": "Un remplaçant est en classe.",
+      "pasEncore": "Votre enseignant n'est pas encore en classe.",
+      "pasEncoreTutoie": "Ton enseignant n'est pas encore en classe.",
+      "sorti": "Votre enseignant n'est pas en classe en ce moment.",
+      "sortiTutoie": "Ton enseignant n'est pas en classe en ce moment.",
+      "remplacantCherche": "L'enseignant n'est pas en classe en ce moment\u00a0: un remplaçant est recherché."
+    },
     "entree": {
       "coursDans": "Cours dans {duree}",
       "coursImminent": "Cours dans moins d'une minute",
@@ -11617,6 +11653,7 @@
       "attente": "Vous êtes dans la salle. La séance commence dans {duree}.",
       "attenteImminent": "Vous êtes dans la salle. La séance commence dans moins d'une minute.",
       "enDirect": "Séance en direct",
+      "heureDuCours": "C'est l'heure du cours",
       "tempsEcoule": "Temps prévu écoulé",
       "terminee": "Séance terminée",
       "annulee": "Séance annulée",
@@ -12062,6 +12099,7 @@
       "preparerSeanceLecteur": "Préparer la séance {classe}",
       "derniereSeance": "Dernière séance",
       "rejoindreSalle": "Rejoindre la salle",
+      "commenceDepuis": "Votre cours a commencé il y a {duree}.",
       "rejoindreSalleLecteur": "Rejoindre la salle de la classe {classe}",
       "remplirCahier": "Remplir le cahier de transmission",
       "remplirCahierLecteur": "Remplir le cahier de transmission de la classe {classe}",
@@ -12117,6 +12155,8 @@
         "secondes": "{n}\u00a0s",
       "contexte": "Priorité à un enseignant du même genre que la classe, puis qui parle sa langue\u00a0; sinon, le premier disponible, car un remplacement est temporaire.",
       "urgentTitre": "Remplacement urgent\u00a0: {jour} {heure}",
+      "urgentAujourdhui": "Remplacement urgent\u00a0: aujourd'hui à {heure}",
+      "urgentDemain": "Remplacement urgent\u00a0: demain à {heure}",
       "urgentPhrase": "Un enseignant est absent. Assurez cette séance à sa place\u00a0: elle vous sera payée après validation en fin de mois.",
       "vosRemplacements": "Vos remplacements",
       "prisTitre": "Déjà pris par un collègue",
@@ -12439,7 +12479,6 @@
       "horsLigneFeuille": "Cette plage ne peut pas être enregistrée maintenant. Vos choix restent affichés\u00a0: revenez l'enregistrer quand l'envoi sera de nouveau possible."
     },
     "ficheGroupe": {
-      "pointEnvoye": "Envoyé",
       "pointAttendu": "À écrire",
       "pointTitre": "Dernier point de fin de séance",
       "reglagesClasse": "Réglages de la classe",
@@ -12561,9 +12600,6 @@
       "seanceDuree": "Durée rémunérée",
       "seanceDureeNonPrecisee": "Voir le relevé de l'académie",
       "seanceConnecte": "Connecté pendant la fenêtre de paie",
-      "present": "Présent",
-      "absent": "Absent",
-      "presentPartiel": "Présent en partie",
       "partielleNote": "Une présence en partie est payée comme une présence.",
       "sansDureePayee(param=n)": {
         "one": "{n}\u00a0séance est comptée au temps de connexion : sa durée rémunérée n'est pas précisée. Le relevé de l'académie fait foi.",
@@ -12574,11 +12610,8 @@
       "absentAvant": "2. Un élève absent ne compte pas",
       "absentAvantDetail": "Pour un élève absent, rien n'est versé pour cette séance.",
       "regleUnePhrase": "Un élève connecté {minutes} minutes ou plus compte présent\u00a0; absent, il compte pour moitié si son mois est payé, pour rien sinon.",
-      "motifPresent": "Présent, {minutes} min",
-      "motifAbsentMoitie": "Absent, mois payé\u00a0: moitié",
-      "motifAbsentRien": "Absent, mois non payé\u00a0: rien",
-      "motifPartielleMoitie": "Présence partielle, {minutes} min, mois payé\u00a0: moitié",
-      "motifPartielleRien": "Présence partielle, {minutes} min, mois non payé\u00a0: rien",
+      "motifMoitie": "mois payé\u00a0: moitié",
+      "motifRien": "mois non payé\u00a0: rien",
       "seanceClasseComptee": "Aucun élève n'est venu. Séance comptée\u00a0: vous étiez dans la salle {minutes} minutes.",
       "seanceClasseSansPreuve": "Aucun élève n'est venu. Rien n'est dû\u00a0: la salle ne montre pas votre présence à l'heure pendant {minutes} minutes.",
       "seanceClasseAucunEleve": "Aucun élève n'est venu. Rien n'est dû\u00a0: aucun élève n'est à jour de son mois.",
@@ -12953,7 +12986,7 @@
         "enSalle": "En salle",
         "resteMinutes": "Reste {minutes} min",
         "resteHeures": "Reste {heures} h {minutes}",
-        "enCours": "Séance en direct · {reste}",
+        "enCours": "C'est l'heure du cours · {reste}",
         "enDirect": "En direct",
         "prolongee": "Séance toujours en direct",
         "depassement": "En dépassement",
@@ -13012,6 +13045,7 @@
       }
     },
     "bibliotheque": {
+      "couvertures": {"moushaf": "Le Coran", "amma": "Juz 'Amma en grands mots", "apprendre": "Apprendre à lire", "ablutions": "Les ablutions", "priere": "La prière", "invocations": "Les invocations quotidiennes"},
       "titre": "Bibliothèque",
       "rechercheIndication": "Titre, niveau, sourate ou page",
       "rechercheLibelle": "Rechercher un document",
@@ -13066,7 +13100,6 @@
         "titre": "Document",
         "lecture": "Lecture du Coran",
         "ecole": "École juridique suivie",
-        "capacites": "Ce que ce document permet",
         "niveaux": "Niveaux",
         "sansVersion": "Aucune version publiée\u00a0: rien à ouvrir pour le moment.",
         "apercuIndisponible": "L’aperçu de ce format n’est pas encore disponible dans l’application. Vous pouvez en enregistrer une copie.",
@@ -13076,6 +13109,8 @@
         "entreeLigne": "Ouvrir la bibliothèque"
       },
       "action": {
+        "details": "À propos de «\u00a0{titre}\u00a0»",
+        "detailsCourt": "À propos",
         "telecharger": "Rendre disponible hors ligne",
         "liberer": "Libérer la place",
         "enregistrerCopie": "Enregistrer une copie"
@@ -13217,11 +13252,19 @@
       "navigation": {
         "titre": "Aller à",
         "ouvrir": "Aller à une page",
-        "champ": "Page, sourate, juz ou référence",
-        "indice": "Par exemple 18, Al-Kahf, juz 15, 2:255",
-        "limite": "La recherche porte sur les numéros de page, les juz, les références et les noms de sourate.",
-        "aucunResultat": "Aucune référence trouvée",
-        "aucunResultatDetail": "Essayez un numéro de page, un nom de sourate, ou une référence comme 2:255.",
+        "champ": "Mot, verset, sourate ou page",
+        "aucunResultat": "Aucun résultat",
+        "aucunResultatDetail": "Essayez un autre mot du verset, un nom de sourate, ou une référence comme 2:255.",
+        "echec": "La recherche n'a pas abouti",
+        "echecDetail": "Le texte du Coran n'a pas pu être lu sur cet appareil. Réessayez dans un instant.",
+        "sourateHorsBornes": "Le Coran compte 114 sourates.",
+        "versetsProches": "Versets proches",
+        "prochesMot": "Aucun verset ne contient ce mot. Les plus proches\u00a0:",
+        "prochesMots": "Aucun verset ne contient ces mots. Les plus proches\u00a0:",
+        "endroitIllisible": "Cet endroit du Coran n'a pas pu s'ouvrir. Réessayez dans un instant.",
+        "versetTrouve": "1 verset trouvé",
+        "versetsTrouves": "{n} versets trouvés",
+        "voirSuite": "Voir la suite",
         "pageNumero": "Page {page}",
         "onglets": {
           "choisir": "Parcourir",
@@ -13232,6 +13275,7 @@
       },
       "sommaire": {
         "titre": "Sourates",
+        "ici": "Vous êtes ici, page {page}",
         "detail": "{versets} versets · page {page}",
         "allerA": "Aller à la sourate {sourate}, page {page}",
         "indisponible": "La liste des sourates n'a pas pu être lue",
@@ -13240,20 +13284,20 @@
         "absentDetail": "Il n'y a rien à afficher."
       },
       "marquePages": {
-        "poser": "Poser un marque-page sur cette page",
-        "retirer": "Retirer le marque-page de cette page",
-        "pose": "Marque-page posé",
-        "retire": "Marque-page retiré",
-        "vide": "Aucun marque-page",
-        "videDetail": "Touchez le marque-page en haut de l'écran, ou un verset, pour en poser un.",
-        "surAppareil": "Gardés sur cet appareil seulement.",
+        "poser": "Poser un signet sur cette page",
+        "retirer": "Retirer le signet de cette page",
+        "vide": "Aucun signet",
+        "videDetail": "Touchez le signet en haut de l'écran, ou un verset, pour en poser un.",
+        "plusAncienRetire": "Le plus ancien signet a été retiré\u00a0: la liste est pleine.",
+        "dansLeCompte": "Gardés dans le compte\u00a0: ils se retrouvent sur tous les appareils.",
+        "surAppareil": "Gardés sur cet appareil. Ils ne sont pas encore dans le compte.",
         "reprise": "Reprise, page {page}",
-        "retirerUn": "Retirer le marque-page, {lieu}"
+        "retirerUn": "Retirer le signet, {lieu}"
       },
       "menuVerset": {
         "titre": "{sourate}, verset {verset}",
-        "marquer": "Poser un marque-page ici",
-        "demarquer": "Retirer ce marque-page",
+        "marquer": "Poser un signet ici",
+        "demarquer": "Retirer ce signet",
         "agrandir": "Lire ce verset en grand",
         "copier": "Copier la référence {reference}",
         "copie": "Référence {reference} copiée"
@@ -13739,6 +13783,7 @@
     "accueil": {
       "salutation": "Bonjour {prenom}",
       "prochaineSeance": "Prochaine séance",
+      "annuleeA": "Aujourd'hui à {heure}",
       "parcours": "Mon parcours",
       "dernieresSeances": "Dernières séances",
       "ressources": "Ressources de la classe",
@@ -13919,7 +13964,7 @@
       "payerSeul": "Payer",
       "conditionsRemboursement": "Remboursement et contestation\u00a0: lire les conditions",
       "fraisContestation": "Si vous contestez un paiement auprès de votre banque, les frais de la contestation sont ajoutés au solde de votre foyer.",
-      "pourquoiPayer": "Nous recevons beaucoup de faux comptes, de spam et d'arnaques. Nous ne pouvons pas engager un enseignant pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux.",
+      "pourquoiPayer": "Nous recevons beaucoup de faux comptes, de spam et d'arnaques. Nous ne pouvons pas garder une place en classe pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux.",
       "annulerDansDelai(param=jours)": {
         "one": "Vous pouvez annuler dans le {jours}\u00a0jour qui suit votre premier paiement\u00a0: nous remboursons ce qui n'a pas été suivi.",
         "other": "Vous pouvez annuler dans les {jours}\u00a0jours qui suivent votre premier paiement\u00a0: nous remboursons ce qui n'a pas été suivi."
@@ -14742,7 +14787,8 @@
   "argent": {
     "transparence": {
       "titre": "Nos prix, en toute transparence",
-      "lien": "Nos prix, en toute transparence",
+      "lien": "Voir nos prix, en toute transparence",
+      "base": "Ces pourcentages sont calculés pour {total} élèves. Nous n'y sommes pas encore\u00a0: aujourd'hui, l'académie n'est pas rentable.",
       "intro": "Voici ce que devient chaque paiement d'un élève, poste par poste, en pourcentages.",
       "repartitionTitre": "Où va chaque paiement",
       "version": "Estimation pour les prix en vigueur à partir du {date}.",
@@ -14763,8 +14809,21 @@
         "impotSocietes": "Impôt sur les sociétés",
         "benefice": "Bénéfice de l'académie"
       },
+      "enseignantParPublic": "{enfant}\u00a0% pour un élève enfant, {adulte}\u00a0% pour un élève adulte\u00a0; {moyenne}\u00a0% en moyenne",
+      "details": {
+        "fraisCarteChange": "Stripe, qui reçoit les paiements par carte",
+        "fraisEnvoiPaie": "Wise, qui verse la paie des enseignants",
+        "visioconference": "La salle vidéo des cours (LiveKit)",
+        "applicationHebergement": "Base de données, comptes et messages (Supabase)\u00a0; hébergement de l'application et du site, offre payante (Vercel)\u00a0; assistant IA (Claude, d'Anthropic)\u00a0; nom du site\u00a0; frais de banque",
+        "emails": "Courriels de l'application (Resend) et courriels de l'académie (Google Workspace)",
+        "stockage": "Les fichiers de l'application (Cloudflare)",
+        "comptabilite": "La tenue des comptes de l'académie",
+        "developpement": "La construction et l'entretien de l'application",
+        "administration": "La gestion de l'académie\u00a0; la société à Londres, son adresse et sa déclaration annuelle\u00a0; le numéro de téléphone (Telnyx)"
+      },
       "posteSemantique": "{poste}\u00a0: {part} du paiement de l'élève",
-      "estimation": "Ces pourcentages sont une estimation, calculée pour {enfants} enfants et {adultes} adultes, chacun au plein tarif et présent à chaque séance. Ils sont revus à chaque nouvelle version des prix.",
+      "rangement": "Ces parts sont une estimation. La société à Londres, le numéro de téléphone et les courriels de l'académie sont rangés dans la ligne la plus proche.",
+      "estimation": "Le calcul compte {enfants} enfants et {adultes} adultes, chacun au plein tarif et présent à chaque séance. Il est revu à chaque nouvelle version des prix.",
       "magasinsTitre": "Pourquoi l'application n'est pas sur l'App Store ni sur Google Play",
       "magasinsPhrase": "Ces magasins prennent de 15 à 30\u00a0% de chaque paiement. L'académie ne peut pas supporter ces frais sans augmenter ses prix. Le paiement se fait donc sur le web.",
       "taxesTitre": "Les taxes",
@@ -14772,7 +14831,7 @@
       "hausseTitre": "Les prix peuvent augmenter",
       "haussePhrase": "Nos prix dépendent du coût des services que nous utilisons et de l'inflation. Si ces coûts augmentent, l'académie devra ajuster ses prix. Elle vous préviendra avant le paiement suivant, et vous pourrez arrêter si le nouveau prix ne vous convient pas.",
       "montantsTitre": "Les montants exacts",
-      "montantsPhrase": "Cette page ne donne que des pourcentages\u00a0: les montants changent chaque mois avec le nombre d'élèves. Qui veut les montants exacts les demande à l'administration.",
+      "montantsPhrase": "Cette page ne donne que des pourcentages\u00a0: les montants changent chaque mois avec le nombre d'élèves. Qui veut les montants exacts les demande à la direction.",
       "indisponibleTitre": "La répartition des prix ne peut pas être lue",
       "indisponiblePhrase": "Elle sera affichée ici dès qu'elle sera disponible.",
       "erreurTitre": "La répartition des prix n'a pas pu être lue",
@@ -19624,7 +19683,7 @@
     "accueil": {
       "dit": "Bonjour, je suis Praxis, l'assistant de la direction. Quelques questions, environ deux minutes, pour préparer votre arrivée.",
       "titre": "Bienvenue chez Rewayah Academy",
-      "sous": "Cours de Coran en direct, en classe stable, avec le même enseignant.",
+      "sous": "Cours de Coran en direct, en petite classe, avec le même enseignant.",
       "commencer": "Commencer",
       "dejaCompte": "J'ai déjà un compte"
     },
@@ -19913,7 +19972,7 @@
       "trois": "Durée prévue avec 3 séances par semaine. La date limite est ferme.",
       "rigueurTitre": "La rigueur fait partie du cours.",
       "rigueur": "Trois séances par semaine, toujours avec le même enseignant. Une absence se rattrape seul, avant la séance suivante, avec les outils que l'académie met à disposition\u00a0: la lecture enregistrée du programme et les documents de la Bibliothèque.",
-      "horaires": "Vos jours et vos horaires, nous les choisirons ensemble après l'acceptation."
+      "horaires": "Les cours se donnent en classe, avec d'autres élèves. Après l'acceptation, vous choisissez un créneau parmi ceux qui sont ouverts."
     },
     "recap": {
       "dit": "Voici ce que j'ai compris. Rien n'est engagé\u00a0: la direction lit chaque demande.",
@@ -20008,7 +20067,7 @@
       "deux": "2. Si elle est acceptée, le profil est créé sans rien ressaisir.",
       "deuxPlusieurs": "2. Si elle est acceptée, les profils des élèves sont créés sans rien ressaisir.",
       "trois": "3. Il ne reste que vos jours et vos horaires. Tout le reste est déjà noté.",
-      "fratrie": "Chaque enfant aura sa propre classe et son propre enseignant\u00a0: si un enseignant est absent, les autres continuent, et une seule tablette suffit à tour de rôle.",
+      "fratrie": "Chaque enfant aura sa classe, avec d'autres élèves et un enseignant différent\u00a0: si un enseignant est absent, les autres continuent, et une seule tablette suffit à tour de rôle.",
       "suivre": "Suivre ma demande"
     }
   },
@@ -22115,6 +22174,8 @@
     }
   },
   "vitrine": {
+    "elevesAuPlus": "{n} élèves au plus",
+    "avecAutres": "En classe, avec d'autres élèves",
     "titre": "Choisir un créneau",
     "publicGarcons": "Garçons",
     "publicFilles": "Filles",
@@ -22225,15 +22286,15 @@
     "autresAucune": "Aucune autre place pour l'instant. Revenez en arrière pour choisir parmi les premières.",
     "creneauTexte": "{jours} à {heure}",
     "nbEnseignants(param=n)": {
-      "one": "{n} enseignant disponible pour ce créneau",
-      "other": "{n} enseignants disponibles pour ce créneau"
+      "one": "{n} enseignant peut prendre cette classe",
+      "other": "{n} enseignants peuvent prendre cette classe"
     },
     "nbEnseignantes(param=n)": {
-      "one": "{n} enseignante disponible pour ce créneau",
-      "other": "{n} enseignantes disponibles pour ce créneau"
+      "one": "{n} enseignante peut prendre cette classe",
+      "other": "{n} enseignantes peuvent prendre cette classe"
     },
-    "plusDe20Enseignants": "Plus de 20 enseignants disponibles pour ce créneau",
-    "plusDe20Enseignantes": "Plus de 20 enseignantes disponibles pour ce créneau",
+    "plusDe20Enseignants": "Plus de 20 enseignants peuvent prendre cette classe",
+    "plusDe20Enseignantes": "Plus de 20 enseignantes peuvent prendre cette classe",
     "photoEtape": "Avant l'envoi",
     "photoQuestion": "Ajoutez la photo {dePrenom}",
     "photoQuestionSoi": "Ajoutez votre photo",
@@ -22633,6 +22694,10 @@
       "echeance": "Répondez avant le {date}.",
       "accepter": "Accepter ce créneau",
       "refuser": "Refuser ce créneau",
+      "accepteePar": "Autre créneau accepté par {par} le {date}\u00a0: {creneau}.",
+      "refuseePar": "Autre créneau refusé par {par} le {date}\u00a0: {creneau}.",
+      "accepteeCreneau": "Autre créneau accepté\u00a0: {creneau}.",
+      "refuseeCreneau": "Autre créneau refusé\u00a0: {creneau}.",
       "accepterPour": "Accepter le créneau proposé pour {prenom}",
       "refuserPour": "Refuser le créneau proposé pour {prenom}",
       "acceptee": "Créneau accepté. La demande suit son cours avec ce créneau.",
@@ -22668,6 +22733,12 @@
     "relire": "Relire le guide"
   },
   "avantSalle": {
+    "entrerez": {
+      "deuxOuverts": "Vous entrerez micro et caméra ouverts.",
+      "microSeul": "Vous entrerez micro ouvert, caméra fermée.",
+      "cameraSeule": "Vous entrerez micro fermé, caméra ouverte.",
+      "deuxFermes": "Vous entrerez micro et caméra fermés."
+    },
     "titre": "Avant la classe",
     "heureInconnue": "L'heure exacte ne se lit pas pour le moment. Vous pouvez demander à entrer\u00a0: la salle vous laisse passer si elle est ouverte.",
     "demanderEntree": "Demander à entrer",
@@ -22681,6 +22752,7 @@
     },
     "cameraCoupee": "Votre caméra est fermée. Personne ne vous voit.",
     "microCoupe": "Votre micro est coupé. Personne ne vous entend.",
+    "microEleve": "Votre micro reste fermé à l'entrée. Vous pourrez l'ouvrir quand votre enseignant sera là.",
     "microEntendu": "On vous entend.",
     "ecouterSon": "Écouter un son",
     "sonJoue": "Vous entendez un son\u00a0? Sinon, montez le volume de l'appareil ou vérifiez sa sortie audio dans ses réglages.",
@@ -22689,6 +22761,7 @@
     "tu": {
       "cameraCoupee": "Ta caméra est fermée. Personne ne te voit.",
       "microCoupe": "Ton micro est coupé. Personne ne t'entend.",
+      "microEleve": "Ton micro reste fermé à l'entrée. Tu pourras l'ouvrir quand ton enseignant sera là.",
       "microEntendu": "On t'entend.",
       "sonJoue": "Tu entends un son\u00a0? Sinon, monte le volume de l'appareil ou vérifie sa sortie audio dans ses réglages.",
       "sonEchec": "Le son ne se lance pas sur cet appareil. Vérifie le volume, puis réessaie.",
@@ -23036,6 +23109,10 @@
     "corriger": "Enregistrer la correction",
     "manqueTire": "Pour envoyer le point, touchez «\u00a0Acquis\u00a0» ou «\u00a0À renforcer\u00a0» pour {prenom}.",
     "envoyeTitre": "Point envoyé",
+    "envoyeA": "Point envoyé à {heure}",
+    "envoyeLe": "Point envoyé le {numero} {mois} à {heure}",
+    "corrige": "Correction enregistrée",
+    "introUn": "Un seul élève était présent. Touchez «\u00a0Acquis\u00a0» ou «\u00a0À renforcer\u00a0»\u00a0: le point part aussitôt. Pour ajouter une note, écrivez-la avant.",
     "envoyeCorrigible": "Vous pouvez le corriger jusqu'au {numero} {mois} à {heure}.",
     "envoyeFige": "Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.",
     "pasEncoreEnvoye": "L'enseignant n'a pas encore envoyé le point de cette séance.",
@@ -23079,9 +23156,6 @@
     "travailRelire": "Avant le prochain cours\u00a0: relire ce qui a été vu.",
     "deuxDeSuite": "«\u00a0À renforcer\u00a0» à deux points de fin de séance de suite.",
     "date": "{jour} {numero} {mois}",
-    "present": "Présent",
-    "partiel": "Présent en partie",
-    "absent": "Absent",
     "inconnu": "Présence pas encore connue",
     "sansPoint": "Point de fin de séance pas encore fait",
     "arret": "La classe s'est arrêtée page {page}",
@@ -24062,5 +24136,66 @@
       "suiteTitre": "Votre inscription n'est pas close",
       "suiteDetail": "Vous pouvez demander la suppression. La direction vous écrira au sujet de votre inscription."
     }
+  },
+  "livresClasse": {
+    "titres": {
+      "coran": "Juz 'Amma en grands mots",
+      "apprendre": "Apprendre à lire",
+      "ablutions": "Les ablutions",
+      "priere": "La prière",
+      "invocations": "Les invocations quotidiennes"
+    },
+    "parties": {
+      "lettres": "Les lettres",
+      "voyelles": "Lire avec les voyelles",
+      "lecture": "Lire dans le Coran",
+      "sourates": "Les sourates courtes"
+    },
+    "tailles": {
+      "enfants": "6 à 13 ans",
+      "adolescents": "14 à 17 ans",
+      "adultes": "Adultes"
+    },
+    "partieNumero": "{numero}. {nom}",
+    "pasOuverte": "Cette partie n'est pas encore ouverte.",
+    "dansLaPartie": "{partie} · {lieu}",
+    "lecon": "Leçon {numero}",
+    "revision": "Révision {numero}",
+    "toutAlphabet": "Tout l'alphabet",
+    "toutesSourates": "Les dix-sept sourates",
+    "regle": "Règle",
+    "sourate": "Sourate {numero}",
+    "verset": "{sourate}, verset {numero}",
+    "versets": "{sourate}, versets {debut} à {fin}",
+    "ligne": "{partie}, ligne {numero}",
+    "lignes": "{partie}, lignes {debut} à {fin}",
+    "illisible": "Cette page n'est pas arrivée.",
+    "illisibleDetail": "Réessayez dans un instant.",
+    "pagesSur": "Pages {debut} et {fin} sur {total}",
+    "allerA": "Aller à\u00a0: {partie}, page {page}",
+    "sansFichier": "L'académie a écrit ce livre\u00a0: ses pages sont dans l'application. Il n'y a aucun fichier à déposer.",
+    "ouvrirLivre": "Ouvrir le livre",
+    "ouvertAuxInscrits": "Ouvert aux élèves et aux enseignants",
+    "ouvertAuxInscritsDetail": "Fermé, la direction seule le voit.",
+    "ouvertFait": "Le livre est ouvert aux élèves et aux enseignants.",
+    "fermeFait": "Le livre est fermé. La direction seule le voit.",
+    "ouvertAuxClasses": "Ouvert seulement aux classes à qui il est attribué.",
+    "ouvrirATous": "L'ouvrir à tous",
+    "ouvertAuxClassesFait": "Le livre est ouvert aux classes à qui il est attribué.",
+    "aDire": "À dire",
+    "aDireTitre": "À dire par l'enseignant",
+    "aDireStatut": "La classe ne voit pas cette feuille à l'écran. Un enseignant doit encore la relire.",
+    "aDireRien": "Rien de particulier à dire sur cette page.",
+    "aDireTout": "Voir toute la feuille",
+    "aDireEchec": "La feuille n'est pas arrivée.",
+    "tailleDesMots": "Taille des mots",
+    "tailleEtDessins": "Taille et dessins",
+    "lectureEtSens": "Lecture et sens",
+    "lectureEtSensDetail": "Sous chaque parole\u00a0: comment elle se lit, et ce qu'elle veut dire.",
+    "dessins": "Les dessins",
+    "garcon": "Un garçon",
+    "fille": "Une fille",
+    "homme": "Un homme",
+    "femme": "Une femme"
   }
 }

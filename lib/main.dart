@@ -65,6 +65,7 @@ import 'core/candidature/entretien_candidat.dart';
 import 'core/candidature/entretiens_a_faire.dart';
 import 'core/candidature/entretiens_direction_supabase.dart';
 import 'core/candidature/entretiens_temps_reel.dart';
+import 'core/candidature/fuseau_appareil.dart';
 import 'core/candidature/import_candidatures_supabase.dart';
 import 'core/candidature/inscription_candidat_supabase.dart';
 import 'core/candidature/interactions_guide_supabase.dart';
@@ -283,6 +284,7 @@ import 'core/tc_bibliotheque/etapes_programme_supabase.dart';
 import 'core/tc_bibliotheque/versions_supabase.dart';
 import 'core/tc_bibliotheque/vignettes_ressource.dart';
 import 'core/tc_bibliotheque/vignettes_supabase.dart';
+import 'core/tc_coran/signets_mushaf.dart';
 import 'core/tc_etat_partage/etat_partage_supabase.dart';
 import 'core/tc_etat_partage/providers_tc_etat_partage.dart';
 import 'core/tc_observation/historique_observations_admin_supabase.dart';
@@ -676,6 +678,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   // est au serveur (`photos_personnes`, 20261107300000).
   portPhotosProvider.overrideWithValue(
     PhotosSupabase(Supabase.instance.client),
+  ),
+  // Les signets du Moushaf suivent la personne sur tous ses appareils.
+  portSignetsProvider.overrideWithValue(
+    SignetsSupabase(Supabase.instance.client),
   ),
   // L'enseignant envoie sa photo publique, qui remplace l'envoi non branche de
   // photo_publique.dart.
@@ -1360,6 +1366,10 @@ Future<void> main() async {
   // Le `ref` du lien d'une organisation est garde avant tout redirigement du
   // routeur.
   capturerSourceInscription();
+
+  // Application installee sur Android : le fuseau du telephone, lu d'avance pour
+  // les ecrans qui le proposent. Rien ne l'attend.
+  unawaited(chargerFuseauAppareil());
 
   // Une erreur d'affichage donne une carte « Reessayer », jamais un rectangle
   // gris. La supervision s'enchaine a ces gestionnaires ; elle demarre tout de

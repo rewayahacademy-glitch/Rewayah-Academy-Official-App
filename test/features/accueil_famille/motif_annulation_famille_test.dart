@@ -3,6 +3,7 @@
 // connu se traduit, un texte libre se montre tel quel.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
@@ -39,11 +40,13 @@ AffichageSeance _affichage(SeanceFamille s) =>
 
 Future<void> _monter(WidgetTester tester, Widget enfant) async {
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: Padding(padding: const EdgeInsets.all(16), child: enfant),
+    ProviderScope(
+      child: MaterialApp(
+        theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Padding(padding: const EdgeInsets.all(16), child: enfant),
+          ),
         ),
       ),
     ),

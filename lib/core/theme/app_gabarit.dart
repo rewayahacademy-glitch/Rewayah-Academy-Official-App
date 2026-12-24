@@ -67,6 +67,11 @@ abstract final class AppGabarit {
   static const double seuilLarge = seuilDesktop;
   static const double seuilChoixDouble = 560;
   static const double seuilTexteColonne = 1.5;
+
+  /// La hauteur d'ecran sous laquelle « Rejoindre » n'est plus epingle en bas
+  /// d'un accueil (telephone couche) : il resterait trop peu de place pour la
+  /// page.
+  static const double hauteurMinEpingle = 560;
   static ClasseLargeur classe(double largeur) {
     if (largeur < seuilTablette) return ClasseLargeur.compacte;
     if (largeur < seuilEtendu) return ClasseLargeur.moyenne;

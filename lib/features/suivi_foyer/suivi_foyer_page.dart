@@ -316,6 +316,7 @@ class _Liste extends ConsumerWidget {
   ) {
     final String nom = nomLu ?? t.historique.classeInconnue;
     final String statut = libelleStatut(l);
+    final String? correction = correctionDe(l);
     final bool annulee = statutDe(l) == StatutHistorique.annule;
     // La raison d'une annulation se lit aussi dans la liste, la meme phrase que
     // le detail, coupee a quatre lignes ; sans raison connue, rien de plus,
@@ -333,12 +334,17 @@ class _Liste extends ConsumerWidget {
       ton: statutDe(l).ton,
       annulee: annulee,
       raison: raison,
+      correction: correction,
       semantique: t.historique.seances.ouvrir(
         date: dateLongueHistorique(l.seance.debut),
         classe: nom,
-        etat: raison == null
-            ? statut
-            : t.historique.seances.etatAvecMotif(etat: statut, motif: raison),
+        etat: switch (raison ?? correction) {
+          null => statut,
+          final String suite => t.historique.seances.etatAvecMotif(
+            etat: statut,
+            motif: suite,
+          ),
+        },
       ),
       // Empile (la liste, ses filtres et sa position restent dessous) ;
       // l'adresse du detail reste la vraie.

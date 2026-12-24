@@ -368,6 +368,61 @@ void main() {
       );
     });
 
+    test('les dernieres seances disent ce que lit la famille', () {
+      final Map<String, dynamic> json = jsonFiche();
+      Map<String, dynamic> seance(
+        int jour,
+        String? mesure, {
+        String statut = 'ended',
+        int? retard,
+        int? minutes,
+        String? par,
+      }) => <String, dynamic>{
+        'id': 's$jour',
+        'debut': '2026-12-${jour}T17:00:00Z',
+        'statut': statut,
+        // L'etat de la salle, le meme pour tous : il ne compte plus.
+        'etat': 'sortie',
+        'mesure': mesure,
+        'retard_minutes': retard,
+        'minutes_connectees': minutes,
+        'corrige_par': par,
+      };
+      json['presences'] = <String, dynamic>{
+        'total': 4,
+        'presents': 1,
+        'retards': 1,
+        'partiels': 1,
+        'absents': 0,
+        'excuses': 1,
+        'dernieres': <Map<String, dynamic>>[
+          seance(20, 'presente', minutes: 60),
+          seance(19, 'presente', retard: 6, minutes: 54),
+          seance(18, 'partielle', minutes: 23),
+          seance(17, null, statut: 'teacher_absent'),
+          seance(16, 'excusee', par: 'direction'),
+        ],
+      };
+      final FichePartage f = FichePartage.depuis(
+        fiche: FicheEleveDirection.depuisJson(json)!,
+        phase: PhaseEleve.enClasse,
+        maintenant: maintenant,
+      )!;
+      expect(f.seancesSuivies, 3);
+      expect(
+        <String>[
+          for (final SeanceFichePartage s in f.dernieresSeances)
+            libelleSeance(s, feminin: true).replaceAll('\u00A0', ' '),
+        ],
+        <String>[
+          'Présente',
+          'Retard 6 min',
+          'Présence partielle · 23 min',
+          'Absence excusée · corrigé par la direction',
+        ],
+      );
+    });
+
     test('un etat de presence inconnu n\'est jamais une absence', () {
       expect(FichePartage.presenceDepuis('quelque_chose'), isNull);
       expect(FichePartage.presenceDepuis('excusee'), PresenceFiche.excusee);

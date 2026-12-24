@@ -528,7 +528,7 @@ export const MODELES: Record<string, Fabrique> = {
     if (d.premier === true) {
       const jours = typeof d.remboursement_jours === 'number' && d.remboursement_jours > 0 ? `${d.remboursement_jours} jours` : 'jours'
       return avis(d, 'Dernière étape : payer pour réserver la place', 'Dernière étape : payer',
-        `Vos classes sont prêtes. Nous recevons beaucoup de faux comptes, de spam et d’arnaques, et nous ne pouvons pas engager un enseignant pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux. Vous pouvez annuler dans les ${jours} qui suivent votre premier paiement : nous remboursons ce qui n’a pas été suivi.`,
+        `Vos classes sont prêtes. Nous recevons beaucoup de faux comptes, de spam et d’arnaques, et nous ne pouvons pas garder une place en classe pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux. Vous pouvez annuler dans les ${jours} qui suivent votre premier paiement : nous remboursons ce qui n’a pas été suivi.`,
         'Payer', '/tuteur/foyer/recharge')
     }
     const j = typeof d.jours_avant === 'number' ? d.jours_avant : null

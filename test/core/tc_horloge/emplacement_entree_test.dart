@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
@@ -167,8 +166,9 @@ void main() {
       final int reste = fin.difference(t0).inMinutes - 10;
       expect(
         direct.detail,
-        'Séance en direct · ${LibellesGroupe.tempsRestant(Duration(minutes: reste))}',
+        "C'est l'heure du cours · ${LibellesGroupe.tempsRestant(Duration(minutes: reste))}",
       );
+      expect(direct.detail, isNot(contains('en direct')));
       final EmplacementEntree ecoule = a(fin.add(const Duration(minutes: 5)));
       expect(ecoule.etat, EtatEntree.enDirect);
       expect(ecoule.detail, 'Séance en direct · Temps prévu écoulé');

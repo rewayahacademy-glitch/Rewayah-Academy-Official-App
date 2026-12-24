@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
 import '../../core/tc_bibliotheque/contenu_arabe.dart';
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
+import '../../core/tc_bibliotheque/couvertures_livres.dart';
 import '../../core/tc_bibliotheque/library_resource.dart';
 import '../../core/tc_telechargement/port_etat_offline.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/status_pill.dart';
 import 'libelles_bibliotheque.dart';
 import 'vignette_ressource.dart';
@@ -38,7 +42,17 @@ class CarteRessource extends StatelessWidget {
     this.raisonIndisponible,
     this.couvertureDeposee,
     this.pointDeReprise,
+    this.onDetails,
+    this.enCours = false,
   });
+
+  /// Ouvre la page du document (son niveau, sa copie, hors ligne) ; `null`
+  /// quand la carte y mene deja. Un petit bouton, a cote de la carte : la carte,
+  /// elle, ouvre le document.
+  final VoidCallback? onDetails;
+
+  /// Le document est en train de s'ouvrir.
+  final bool enCours;
 
   /// Le point de reprise d'un support range pendant la seance (« Reprise a la
   /// page 3 sur 12 »), ou `null`. Une ligne de texte, jamais une couleur seule.
@@ -47,8 +61,9 @@ class CarteRessource extends StatelessWidget {
   /// La ressource presentee.
   final LibraryResource ressource;
 
-  /// Son etat hors ligne.
-  final EtatOffline etatOffline;
+  /// Son etat hors ligne, ou `null` : un document qui a son lecteur dans
+  /// l'application garde ses pages lui-meme, la carte n'en dit rien.
+  final EtatOffline? etatOffline;
 
   /// L'action au tap. `null` quand la ressource ne peut pas s'ouvrir.
   final VoidCallback? onPress;
@@ -77,6 +92,10 @@ class CarteRessource extends StatelessWidget {
       width: largeur,
       child: VignetteRessource(
         couverture: CouvertureRessource.pour(ressource),
+        livre: CouvertureLivre.de(
+          id: ressource.id,
+          type: ressource.resourceType,
+        ),
         image:
             couvertureDeposee ??
             (ressource.aVignette
@@ -86,7 +105,7 @@ class CarteRessource extends StatelessWidget {
       ),
     );
 
-    return AppCard(
+    final Widget carte = AppCard(
       onPress: onPress,
       libelleSemantique: libelleSemantique,
       // TB-RC (TB_RAPPORT §d n. 22) : le nom lu dit deja titre, type et
@@ -126,6 +145,25 @@ class CarteRessource extends StatelessWidget {
         ),
       ),
     );
+    final VoidCallback? details = onDetails;
+    if (details == null) return carte;
+    return Stack(
+      children: <Widget>[
+        carte,
+        PositionedDirectional(
+          top: AppSpacing.xs,
+          end: AppSpacing.xs,
+          child: BoutonIcone(
+            icone: AppIcons.info,
+            forme: FormeBoutonIcone.nue,
+            enCours: enCours,
+            libelle: t.tc.bibliotheque.action.details(titre: ressource.title),
+            infobulle: t.tc.bibliotheque.action.detailsCourt,
+            onPress: details,
+          ),
+        ),
+      ],
+    );
   }
 
   /// La description a montrer, ou `null` quand il n'y en a pas.
@@ -141,9 +179,10 @@ class CarteRessource extends StatelessWidget {
   /// jamais annonce.
   String get libelleSemantique {
     final String? description = _description;
+    final EtatOffline? etat = etatOffline;
     final String base =
-        '${ressource.title}, ${libelleTypeRessource(ressource.resourceType)}, '
-        '${libelleOffline(etatOffline)}'
+        '${ressource.title}, ${libelleTypeRessource(ressource.resourceType)}'
+        '${etat == null ? '' : ', ${libelleOffline(etat)}'}'
         '${description == null ? '' : '. $description'}';
     final String? reprise = pointDeReprise;
     final String avecReprise = reprise == null ? base : '$base. $reprise';
@@ -166,16 +205,22 @@ class CarteRessource extends StatelessWidget {
         // Le titre et le type passent a la ligne entre leurs mots, jamais
         // tronques (« Les regles du... », « Leçon · Taj... » a 320 px texte x2)
         // ; un mot trop long se reduit, borne.
-        dirigerContenuArabe(
-          ressource.title,
-          TexteSansCoupure(
+        Padding(
+          // La place du petit bouton de la page du document.
+          padding: EdgeInsetsDirectional.only(
+            end: onDetails == null ? 0 : AppSpacing.xxxl,
+          ),
+          child: dirigerContenuArabe(
             ressource.title,
-            // Un titre arabe (contenu du document) se rend dans la police du
-            // Coran ; l'arabe d'interface garde la sienne.
-            style: styleContenuArabe(
+            TexteSansCoupure(
               ressource.title,
-              palette.surfaceRaised.applyTo(
-                textes.titleMedium ?? const TextStyle(),
+              // Un titre arabe (contenu du document) se rend dans la police du
+              // Coran ; l'arabe d'interface garde la sienne.
+              style: styleContenuArabe(
+                ressource.title,
+                palette.surfaceRaised.applyTo(
+                  textes.titleMedium ?? const TextStyle(),
+                ),
               ),
             ),
           ),
@@ -213,14 +258,13 @@ class CarteRessource extends StatelessWidget {
             ),
           ),
         ],
-        Ecart.vSm,
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: StatusPill(
-            libelle: libelleOffline(etatOffline),
-            ton: tonDe(etatOffline),
+        if (etatOffline case final EtatOffline etat) ...<Widget>[
+          Ecart.vSm,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StatusPill(libelle: libelleOffline(etat), ton: tonDe(etat)),
           ),
-        ),
+        ],
         if (raisonIndisponible != null) ...<Widget>[
           Ecart.vSm,
           Text(

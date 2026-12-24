@@ -73,6 +73,17 @@
                     android:host="retour"/>
             </intent-filter>
         </activity>
+        <!-- L'image d'un partage (fiche, carte de membre, offre), pretee a
+             l'application choisie : MainActivity.partager. -->
+        <provider
+            android:name=".PartageFournisseur"
+            android:authorities="${applicationId}.partage"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/partage" />
+        </provider>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
@@ -85,6 +96,9 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- WhatsApp Business d'abord, WhatsApp sinon (MainActivity). -->
+        <package android:name="com.whatsapp.w4b"/>
+        <package android:name="com.whatsapp"/>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

@@ -18,7 +18,7 @@
  "_comment": "Páginas en español (SITE-LANGUES). Mismas rutas que el francés como claves. Borrador del 06/11/2026, a revisar antes de publicar.",
  "pages": {
   "/fr/": {
-   "title": "Clases de Corán en línea en grupo reducido | Rewayah Academy",
+   "title": "Clases de Corán en línea con pocos alumnos | Rewayah Academy",
    "description": "Tres sesiones de Corán a la semana, en directo por videollamada, siempre con el mismo profesor, en una clase reducida. Para niños desde los 6 años y para adultos.",
    "h1": "Aprenda el Corán en línea, en una clase reducida.",
    "intro": "¿No tiene cerca una escuela coránica? Con Rewayah Academy, la clase llega a su casa: tres sesiones a la semana, siempre con el mismo profesor. Para niños desde los 6 años y para adultos.",
@@ -312,7 +312,8 @@
      "title": "Aprender con un profesor",
      "paragraphs": [
       "El alumno escucha, y después lee o recita cuando le toca, y el profesor lo corrige. Se marcha sabiendo qué tiene que preparar para la sesión siguiente.",
-      "El compromiso es de las dos partes: el alumno que falta a una sesión se pone al día antes de la siguiente, y si la academia cancela una sesión, la sustituye por otra.",
+      "Junto con el Corán, cada clase tiene cinco libros preparados por la academia: «Juz ’Amma en letra grande», «Aprender a leer», «Las abluciones», «La oración» y «Las invocaciones diarias». El profesor los abre en la pantalla y el alumno los vuelve a encontrar en la aplicación. El primero está en árabe; las explicaciones de los otros cuatro están en francés. La clase se da en el idioma que usted elige al inscribirse.",
+      "El compromiso es de las dos partes: el alumno que falta a una sesión se pone al día antes de la siguiente, y la sesión que cancela la academia se aplaza a otra fecha.",
       "Elegimos a nuestros profesores y profesoras entre cientos de candidaturas, y dan clase en varios idiomas. Cada clase tiene su profesor o su profesora, que la acompaña de una sesión a otra."
      ]
     },
@@ -410,7 +411,7 @@
    "title": "Precios de las clases de Corán en línea | Rewayah Academy",
    "description": "Cuánto cuestan al mes las clases de Corán en línea para un niño y para un adulto, los descuentos para familias, la beca y una calculadora para su familia.",
    "h1": "Precios de las clases de Corán",
-   "intro": "El precio por alumno y al mes, y todos los descuentos. Verá el importe exacto antes de pagar.",
+   "intro": "El precio de una plaza en una clase reducida, por alumno y al mes, impuestos no incluidos, y todos los descuentos. Verá el importe exacto antes de pagar.",
    "sections": [
     {
      "id": "remises",
@@ -445,7 +446,7 @@
       "Se paga mes a mes. No hay cobros automáticos, y puede dejarlo cuando quiera.",
       "Si se inscribe con el mes ya empezado, solo paga las sesiones que quedan.",
       "Una sesión perdida no se reembolsa, porque su plaza en la clase sigue reservada.",
-      "Si la academia cancela una sesión, la sustituye por otra."
+      "Si la academia cancela una sesión, se aplaza a otra fecha."
      ],
      "links": [
       {
@@ -1746,6 +1747,13 @@
      ]
     },
     {
+     "id": "en-classe",
+     "title": "¿El alumno está solo con el profesor?",
+     "paragraphs": [
+      "No. Aprende en una clase: {enfants} alumnos como máximo para los niños y {adultes} como máximo para los adultos. Cada uno lee o recita cuando le toca, y el profesor lo corrige."
+     ]
+    },
+    {
      "id": "premier-mois",
      "title": "¿Cuándo pago el primer mes?",
      "paragraphs": [
@@ -1801,7 +1809,7 @@
      "id": "remplacement",
      "title": "¿Y si falta el profesor?",
      "paragraphs": [
-      "Buscamos un sustituto entre nuestros profesores. Si la sesión se cancela, se sustituye por otra."
+      "Buscamos un sustituto entre nuestros profesores. Si la sesión se cancela, se aplaza a otra fecha."
      ]
     },
     {
@@ -2164,7 +2172,7 @@
    "title": "Condiciones de uso y de venta | Rewayah Academy",
    "description": "Las reglas de uso del servicio y de venta de los cursos de Rewayah Academy.",
    "h1": "Condiciones de uso y de venta",
-   "intro": "Versión 2026-11-v2, texto del 6 de noviembre de 2026. Estas condiciones se aplican desde el momento en que usted crea una cuenta o inscribe a un alumno. Léalas completas, son breves.",
+   "intro": "Versión 2026-12-v1, texto del 24 de diciembre de 2026. Estas condiciones se aplican desde el momento en que usted crea una cuenta o inscribe a un alumno. Léalas completas, son breves.",
    "sections": [
     {
      "id": "s1",
@@ -2172,6 +2180,7 @@
      "paragraphs": [
       "Rewayah Academy ofrece cursos de Corán por videollamada. Cada alumno se coloca en una Clase: un pequeño número de alumnos, un horario recurrente y un profesor asignado.",
       "Hay dos fórmulas: la fórmula infantil, de 6 a 17 años, y la fórmula para adultos, a partir de 18 años. Ningún menor se coloca en una Clase de adultos.",
+      "La clase individual es para un solo alumno y se da a petición. Su duración, su frecuencia y su precio se indican por escrito antes de que usted pague.",
       "Una Clase se abre cuando hay suficientes alumnos inscritos. Antes, usted está en lista de espera y no se factura nada."
      ]
     },
@@ -2194,7 +2203,7 @@
      "title": "Las sesiones",
      "paragraphs": [
       "Las sesiones tienen lugar a una hora fija, con el mismo profesor. Estar presente y llegar puntual forma parte del compromiso.",
-      "Una sesión acortada sigue siendo debida si el alumno estuvo presente el tiempo suficiente. Una sesión cancelada por la academia o por el profesor se sustituye.",
+      "Una sesión acortada sigue siendo debida si el alumno estuvo presente el tiempo suficiente. Una sesión cancelada por la academia o por el profesor se aplaza a otra fecha.",
       "Un controlador de calidad puede asistir a las sesiones sin ser visto. Los cursos no se graban actualmente; si esto cambia, se lo diremos antes.",
       "El padre o la madre puede observar en silencio la sesión de su hijo, cuando la clase está abierta a la observación: dos visitas de dos minutos como máximo por sesión, es decir, cuatro minutos como máximo. Una visita abandonada antes del final cuenta. El niño y el profesor reciben un aviso; los demás alumnos no ven nada."
      ]
@@ -2260,7 +2269,7 @@
    "title": "Cancelación y reembolso | Rewayah Academy",
    "description": "Dejar el curso, obtener un reembolso y lo que ocurre si un pago no llega.",
    "h1": "Cancelación y reembolso",
-   "intro": "Versión 2026-11-v2, texto del 6 de noviembre de 2026. Puede dejarlo cuando quiera. Esto es lo que se reembolsa, lo que no, y lo que ocurre si un pago no llega.",
+   "intro": "Versión 2026-12-v1, texto del 24 de diciembre de 2026. Puede dejarlo cuando quiera. Esto es lo que se reembolsa, lo que no, y lo que ocurre si un pago no llega.",
    "sections": [
     {
      "id": "s1",
@@ -2285,7 +2294,7 @@
      "title": "Ausencias y sesiones canceladas",
      "paragraphs": [
       "Una plaza no aprovechada no se reembolsa: está reservada para el alumno en una Clase fija.",
-      "Una sesión cancelada por la academia o por el profesor se sustituye.",
+      "Una sesión cancelada por la academia o por el profesor se aplaza a otra fecha.",
       "Si la Clase no se abre por falta de inscritos, no se factura nada."
      ]
     },

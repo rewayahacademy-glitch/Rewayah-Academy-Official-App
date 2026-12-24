@@ -119,6 +119,9 @@ class GeneratedSiteQA(unittest.TestCase):
             local, domaine = adresse.split("@")
             self.assertIn(f'data-u="{local}" data-d="{domaine}"', rendered)
             self.assertIn(f'{local}<span class="arobase"></span>', rendered)
+        # Une adresse trop longue pour un telephone se coupe apres son arobase, et garde le point qui la suit.
+        self.assertEqual(rendered.count('class="arobase"'), rendered.count('class="adresse"'))
+        self.assertIsNone(re.search(r'class="arobase"></span>[^<]*(?:</bdi>)?</span>[.,;:]', rendered))
         self.assertNotIn("\u2014", " ".join(parser_text for parser in self.parsed_pages().values() for parser_text in parser.text))
         for marker in ("sb_secret_", "service_role", "SUPABASE_SERVICE_ROLE_KEY", "VERCEL_TOKEN"):
             self.assertNotIn(marker, rendered)
