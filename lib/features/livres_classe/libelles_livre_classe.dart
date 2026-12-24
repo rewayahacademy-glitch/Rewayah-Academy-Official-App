@@ -144,6 +144,9 @@ String _versets(String sourate, int debut, int fin) => debut == fin
   final LieuLivre l = page.lieu;
   final List<ChapitreLivre> table = livre.chapitres(version);
   if (livre.coran) {
+    // La page qui ouvre le livre n'est dans aucune sourate : elle n'a que son
+    // numero.
+    if (l.chapitre == 0) return ('', '');
     final String sourate = nomDeLaSourate(ref, l.chapitre);
     return (_versets(sourate, l.debut, l.fin), sourate);
   }

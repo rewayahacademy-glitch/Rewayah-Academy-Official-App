@@ -14,10 +14,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/coran-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-enfants-d5318a0a.json'),
+      source: SourceWeb('livres/classe-coran-enfants-99e29ce1.json'),
       empreinte:
-          'd5318a0ad4cccde2c70d1bcae5409a674040970124c3ff56d622cdcb7485402a',
-      taille: 239280,
+          '99e29ce173094ba94ac97418061824ff75f89ecc530b407cdadd85fa24108f04',
+      taille: 280588,
     ),
   ),
   'coran-adolescents': FichierLivre(
@@ -26,10 +26,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/coran-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-adolescents-d4b3a402.json'),
+      source: SourceWeb('livres/classe-coran-adolescents-1aeac721.json'),
       empreinte:
-          'd4b3a4024fbe323e85d46d7f563e7c59601c58b7744e671896d024bad5c80dcb',
-      taille: 226814,
+          '1aeac7219fe874be336a9d7e16d2eb13ff652f3ba79450e1d4778c02a43007c2',
+      taille: 251519,
     ),
   ),
   'coran-adultes': FichierLivre(
@@ -38,10 +38,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/coran-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-adultes-0ec47b97.json'),
+      source: SourceWeb('livres/classe-coran-adultes-56a9c4be.json'),
       empreinte:
-          '0ec47b974b854ed8b85e99f811746eca31e5e0295eff49ad8c44a64b9c4fd9f7',
-      taille: 216436,
+          '56a9c4be88e1225b5889193c926094114597f3d1ff00ab2b11bc18b5f7001039',
+      taille: 222804,
     ),
   ),
   'lettres-enfants': FichierLivre(
