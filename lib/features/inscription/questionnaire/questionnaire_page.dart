@@ -7,8 +7,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/candidature/fuseau_appareil.dart';
 import '../../../core/domain/enums.dart';
+import '../../../core/i18n/elision.dart';
+import '../../../core/i18n/isolat_bidi.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/mesure/entonnoir.dart';
+import '../../../core/offres/format_cours.dart';
 import '../../../core/offres/offre_horaire.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/session/session_controleur.dart';
@@ -27,6 +30,7 @@ import '../../connexion/connexion_page.dart' show parametreModeCreation;
 import '../../connexion/feuille_appareil_eleve.dart'
     show entrerParAppareilEleve;
 import '../../connexion/ordre_entree.dart' show adresseConnexionDemandee;
+import '../../cours_individuel/cartes_choix_cours.dart';
 import '../invitation_en_cours.dart';
 import 'acces_questionnaire.dart';
 import 'coquille_onboarding.dart';
@@ -923,6 +927,8 @@ class _EcranQuestionState extends ConsumerState<_EcranQuestion> {
         );
       case SorteEtape.depart:
         return interludeDepart(context, _q, _ecran, _avancer);
+      case SorteEtape.format:
+        return _choixFormat(a, moi: moi, prenom: prenom, elle: elle);
       case SorteEtape.langue:
         return _ecran(
           phrase: o.langue.dit,
@@ -1022,6 +1028,76 @@ class _EcranQuestionState extends ConsumerState<_EcranQuestion> {
     }
   }
 
+  /// La page du cours individuel, sous le choix de la classe ; `null` : celle
+  /// qui suit la reponse deja donnee.
+  bool? _voitIndividuel;
+
+  /// « En classe » par defaut, le cours individuel dessous, sur sa propre page.
+  CoquilleOnboarding _choixFormat(
+    ApprenantQuestionnaire? a, {
+    required bool moi,
+    required String prenom,
+    required bool elle,
+  }) {
+    final c = t.choixCours;
+    final SujetCours sujet = SujetCours(
+      prenom: moi ? null : prenom,
+      feminin: elle,
+      adulte: moi,
+    );
+    void retenir(FormatCours f) =>
+        _c.modifier(_i, (ApprenantQuestionnaire x) => x.copier(format: f));
+    if (_voitIndividuel ?? a?.format == FormatCours.individuel) {
+      return _ecran(
+        phrase: c.ditIndividuel,
+        titre: moi
+            ? c.titreIndividuelMoi
+            : c.titreIndividuel(prenom: isolerSens(prenom)),
+        corps: <Widget>[FaitsCoursIndividuel(sujet: sujet)],
+        action: _bouton(c.demander, () {
+          retenir(FormatCours.individuel);
+          _avancer();
+        }),
+        liens: <Widget>[
+          LienFleche(
+            key: const Key('questionnaire-rester-en-classe'),
+            libelle: c.rester,
+            fleche: false,
+            onPress: () {
+              retenir(FormatCours.classe);
+              setState(() => _voitIndividuel = false);
+            },
+          ),
+        ],
+      );
+    }
+    return _ecran(
+      expression: ExpressionPraxis.sourire,
+      phrase: moi
+          ? c.ditMoi
+          : elle
+          ? c.ditElle(prenom: isolerSens(prenom))
+          : c.dit(prenom: isolerSens(prenom)),
+      titre: moi ? c.titreMoi : c.titre(dePrenom: isolerSens(deDevant(prenom))),
+      corps: <Widget>[CarteEnClasse(sujet: sujet)],
+      action: _bouton(t.commun.continuer, () {
+        retenir(FormatCours.classe);
+        _avancer();
+      }),
+      liens: <Widget>[
+        // De la largeur de la classe, au-dessus.
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: CarteSurDemande(
+            sujet: sujet,
+            onDemander: () => setState(() => _voitIndividuel = true),
+          ),
+        ),
+      ],
+    );
+  }
+
   /// Vrai des que « Aucune autre » a ete touche (sinon rien n'est retenu).
   bool _secoursTouche = false;
 
@@ -1097,5 +1173,6 @@ Geste gesteDeLEcran(SorteEtape sorte) => switch (sorte) {
   SorteEtape.lecture ||
   SorteEtape.memorise ||
   SorteEtape.detail ||
+  SorteEtape.format ||
   SorteEtape.langueSecours => Geste.aucun,
 };

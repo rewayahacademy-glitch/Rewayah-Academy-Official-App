@@ -9557,6 +9557,7 @@
         "qDetail": "Juz or surahs",
         "qObjectif": "Learner's goal",
         "qDepart": "Starting point",
+        "qFormat": "Class or private lessons",
         "qLangue": "Language of explanations",
         "qLangueSecours": "Fallback language",
         "qChemin": "Your path",
@@ -11283,6 +11284,7 @@
       "pauseRepondueRefuseeAdulte": "Your one-month pause for {mois} is not accepted. The reason is in the app.",
       "demandeRecue": "A new time slot request has been received.",
       "demandePresentation": "A standard display request has been received.",
+      "coursIndividuelPret": "We have found a teacher: your private lessons are ready.",
       "classeValidee": "The class is ready.",
       "enseignantAffecte": "A teacher has been assigned to the class.",
       "demandeClose": "A time slot request has been closed.",
@@ -11309,6 +11311,7 @@
       "enseignantAffecteSoi": "A teacher has been assigned to your class.",
       "toutEstPret": "All set: see the tracking of your request.",
       "toutEstPretSoi": "All set: your class, your teacher and your first class are confirmed.",
+      "toutEstPretSoiIndividuel": "All set: your private lessons, your teacher and your first lesson are confirmed.",
       "toutEstPretPour": "All set for {prenom}: see the tracking of the request.",
       "enseignantAffecteClasse": "A class is entrusted to you.",
       "remplacementPrisQuand": "The session of {quand} will be taken by a replacement teacher.",
@@ -19767,6 +19770,58 @@
       "inconnu": "The request is not confirmed: it may not have reached Rewayah. Try again in a moment."
     }
   },
+  "choixCours": {
+    "titre": "Lessons for {dePrenom}",
+    "titreMoi": "Your lessons",
+    "dit": "In a class, {prenom} learns with a few students of the same age.",
+    "ditElle": "In a class, {prenom} learns with a few girls of the same age.",
+    "ditMoi": "In a class, you learn with a few other students.",
+    "enClasse": "In a class",
+    "prixMois": "{prix} a month",
+    "prixAccordePuis": "Your price until the end of {mois}. After that, the standard price: {prix} a month.",
+    "prixOffertPuis": "Nothing to pay until the end of {mois}. After that, the standard price: {prix} a month.",
+    "prixChange": "The price has changed: {prix} a month. Check it, then resend.",
+    "offreChangee": "The private lessons have changed since you read them. Check them again, then resend.",
+    "memeEnseignant": "The same teacher every session",
+    "individuel": "Private lessons",
+    "surDemande": "On request",
+    "seul": "A teacher just for {prenom}, no other students",
+    "seulElle": "A teacher just for {prenom}, no other students",
+    "seulMoi": "A teacher just for you, no other students",
+    "seances(param=n)": {
+      "one": "{n} session a week, {minutes} minutes",
+      "other": "{n} sessions a week, {minutes} minutes each"
+    },
+    "demander": "Request private lessons",
+    "titreIndividuel": "Private lessons for {prenom}",
+    "titreIndividuelMoi": "Private lessons for you",
+    "ditIndividuel": "Classes stay open to you: you can switch back whenever you like.",
+    "vosJours": "On the days and at the time you suggest",
+    "cherche": "We look for a teacher who is free",
+    "chercheDetail": "We cannot say how long it will take. You pay nothing when you ask, only once a teacher has been found.",
+    "rester": "Stay with a class",
+    "apres": "You are asking for private lessons. Once you are accepted, you suggest your days and time, and we look for a teacher.",
+    "vosJoursQuestion(param=n)": {"one": "Suggest {n} day", "other": "Suggest {n} days"},
+    "vosJoursRaison": "We look for a teacher who is free on these days, at the same time.",
+    "joursMax(param=n)": {"one": "{n} day at most: remove it to change.", "other": "{n} days at most: remove one to change."},
+    "recapSeances": "Sessions",
+    "recapPrix": "Price",
+    "suiteCree": "Teacher found",
+    "suivi": {
+      "recherche": "Looking for a teacher",
+      "confirme": "Lessons confirmed",
+      "cherche": "We are looking for a teacher who is free on your days, at your time. There is nothing to pay for now.",
+      "chercheTu": "We are looking for a teacher who is free on your days, at your time.",
+      "trouve": "A teacher has been found.",
+      "confirmeFait": "Your private lessons are confirmed.",
+      "confirmeFaitTu": "Your private lessons are confirmed.",
+      "confirmeAVenir": "Lessons are confirmed once a teacher has been found.",
+      "enseignantAVenir": "The teacher's name appears here as soon as lessons are confirmed.",
+      "pretFait": "The teacher and the first lesson are known."
+    },
+    "recapFormat": "Lessons",
+    "recapIndividuel": "Private, on request"
+  },
   "onboarding": {
     "chapitres": {
       "quiApprend": "Who is learning",
@@ -20963,6 +21018,8 @@
       "trop_de_demandes": "A class brings together 6 requests at most: remove some.",
       "sous_minimum": "A class opens from {minimum} students (direction setting); requests selected: {nb}.",
       "creation_impossible": "The class is not created: the server refused it. Reload the list and check the requests.",
+      "cours_impossible": "The lessons were not set up: the server refused. Open the request again and check it.",
+      "enseignant_occupe": "This teacher is already teaching at this time. Choose another one.",
       "aucune_contre_proposition": "No other slot is proposed for this request.",
       "deja_repondu": "You already answered this slot.",
       "echeance_depassee": "The time to answer has passed. The administration is told.",
@@ -22452,6 +22509,26 @@
     }
   },
   "cy": {
+    "individuel": {
+      "filtre": "Private lessons",
+      "attendent(param=n)": {"one": "{n} request for private lessons", "other": "{n} requests for private lessons"},
+      "creer": "Set up private lessons",
+      "fait": "Private lessons set up",
+      "prixCours": "Price of the lessons",
+      "contexte": "Lessons are set up on the days and at the time requested. The student is placed and the family is told.",
+      "aideEnseignant": "Same gender as the student, and speaking the language of the lessons. Those free at this time come first.",
+      "videTitre": "No teacher for these lessons",
+      "videDetail": "No active teacher is of the student's gender and speaks the language of the lessons. Bring one on board, or talk to the family.",
+      "occupe": "This teacher already has “{classe}” on {jour} at {heure} ({ville}). Choose another one.",
+      "etats": {
+        "libre": "Free at this time",
+        "horsDisponibilites": "Has not declared these hours: ask them before setting up the lessons",
+        "pris": "Already teaching at this time",
+        "heuresPleines": "Their weekly hours are full"
+      },
+      "motif": "Private lessons set up from the family's request",
+      "succes": "Private lessons set up. The family has been told."
+    },
     "sources": {
       "personnalisee": "A place in the showcase",
       "offre": "A published slot",
