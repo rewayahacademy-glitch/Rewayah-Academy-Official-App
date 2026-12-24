@@ -65,7 +65,10 @@ class Allegement(unittest.TestCase):
 class VeriteDesTextes(unittest.TestCase):
     PHRASES = ("taxes éventuelles", "banque convertit", "any taxes are calculated", "your bank converts",
                "impuestos eventuales", "su banco convierte", "impostos eventuais", "seu banco converte", "o seu banco converte",
-               "الضرائب المحتملة", "مصرفكم المبلغ", "taxes éventuelles sont indiquées")
+               "الضرائب المحتملة", "مصرفكم المبلغ", "taxes éventuelles sont indiquées",
+               # Restees en arabe seulement jusqu'au 23/12/2026 : « taxes comprises » (Aide), « les taxes qui pourraient s'y
+               # ajouter » (accueil), « quant au montant final et aux taxes » (Tarifs). Aucune taxe ne s'ajoute aujourd'hui.
+               "شاملًا الضرائب", "من ضرائب", "المبلغ النهائي والضرائب")
 
     def test_aucune_phrase_sur_les_taxes_calculees_a_l_achat_ni_sur_la_conversion_par_la_banque(self) -> None:
         for page in pages():
