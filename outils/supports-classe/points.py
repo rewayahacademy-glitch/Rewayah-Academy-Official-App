@@ -67,7 +67,7 @@ def main(police, sortie, *livres):
                     continue  # une phrase ou un texte a nous
                 X = [x[1:] for x in U[s][i - 1].split(" ")]
                 tous += ["=" + " ".join(X[a:b]) for a, b in zip([0] + c, c + [len(X)])]
-    notres = ["ء", "ة", Z + "ة"] + [x for c in SEULES for x in formes(c)] + sorted({m for m in tous if m[0] != "=" and len(m.replace(Z, "")) > 1})
+    notres = ["ء", "أ", "إ", "ة", Z + "ة"] + [x for c in SEULES for x in formes(c)] + sorted({m for m in tous if m[0] != "=" and len(m.replace(Z, "")) > 1})
     R, B, D, ecarts = {}, {}, {}, []
     for t in dict.fromkeys(notres + sorted({m for m in tous if m[0] == "="})):
         mot, t = t[0] == "=", t.lstrip("=")

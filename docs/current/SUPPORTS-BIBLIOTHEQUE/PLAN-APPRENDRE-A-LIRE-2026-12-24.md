@@ -19,7 +19,7 @@ Chaque chapitre a sa page d'annonce.
 | **3. Le soukoun** | La lettre sans voyelle, la hamza de liaison, le lam que l'on entend, des mots de plus en plus longs | 5 | Une révision et deux petits textes. On annonce le tanwin |
 | **4. Le tanwin** | « an », puis « in », puis « oun » | 3 | Une révision et deux petits textes. On annonce la chadda |
 | **5. La chadda** | La lettre doublée, avec chaque voyelle, avec les allongements, avec le tanwin ; le lam que l'on n'entend pas | 5 | Deux révisions et quatre petits textes. On annonce les règles |
-| **6. Les règles de la récitation** | Les allongements longs, le noun sans voyelle et le tanwin, le mim, la qalqala, le râ, le lam du nom d'Allah, l'arrêt en fin de verset | 7 | Deux révisions, avec des versets entiers. On annonce le dernier chapitre |
+| **6. Les règles de la récitation** | Les allongements longs, le noun sans voyelle et le tanwin, le mim, la qalqala, le ra, le lam du nom d'Allah, l'arrêt en fin de verset | 7 | Deux révisions, avec des versets entiers. On annonce le dernier chapitre |
 | **7. L'écriture du Mushaf et l'écriture de tous les jours** | Les signes du Mushaf, les lettres que l'on dit sans les écrire, la hamza au milieu et à la fin du mot | 4 | Trois révisions. On annonce les sourates courtes |
 
 En tout : 47 leçons, 11 révisions, 10 petits textes.
@@ -33,7 +33,7 @@ En tout : 47 leçons, 11 révisions, 10 petits textes.
 | 3 | **À reprendre.** Le soukoun et la hamza de liaison existent, mais dans deux parties différentes. Les textes sont à écrire |
 | 4 | **Existe et convient**, sauf les petites phrases et les textes, à écrire |
 | 5 | **À reprendre** dans l'ordre des voyelles. Les textes sont à écrire |
-| 6 | **À reprendre** : cinq règles existent, dispersées dans le livre. Le mim, le râ et les lettres voisines sont à écrire |
+| 6 | **À reprendre** : cinq règles existent, dispersées dans le livre. Le mim, le ra et les lettres voisines sont à écrire |
 | 7 | **À écrire**, sauf les signes du Mushaf, à reprendre |
 
 ## À savoir
