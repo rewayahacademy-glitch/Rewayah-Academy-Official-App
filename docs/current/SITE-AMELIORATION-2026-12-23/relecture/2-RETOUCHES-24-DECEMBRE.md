@@ -18,7 +18,7 @@ Contact, Avis, Articles (la liste), Autres chemins, Protection des enfants, Acce
 | One tablet is enough too, if they take turns. | If they take turns, one tablet is enough. | Ordre des mots français |
 | appoint the teacher and write to you at every step. | appoint the teacher and keep you informed at every step. | On n'« écrit » pas « à chaque étape » en anglais : on tient au courant |
 | appoint its teacher and write to you at every step. | appoint its teacher and keep you informed at every step. | Même raison |
-| We teach online: reading Arabic, reading and reciting the Quran, memorising it, and the essentials for prayer. | Online, we teach reading Arabic, reading, reciting and memorising the Quran, and the essentials of prayer. | Une liste française, avec deux fois « reading » |
+| We teach online: reading Arabic, reading and reciting the Quran, memorising it, and the essentials for prayer. | Online, we teach Arabic reading, Quran reading and recitation, memorisation, and the essentials of prayer. | Une liste française, avec deux fois « reading » |
 | In the Rewayah app: a few questions about the student, about two minutes, then your email address. | In the Rewayah app: you answer a few questions about the student, which takes about two minutes, then give your email address. | Des morceaux de phrase à la suite |
 | See the planned lengths and deadlines | See the timings for each age group | « Lengths » se dit d'une planche, pas d'une durée |
 | We get in touch with someone when we need them, depending on student enrolments and the languages of the classes. | We get in touch when we need someone, which depends on how many students enrol and on the languages of the classes. | Mot à mot du français |
