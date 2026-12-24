@@ -14,9 +14,9 @@ import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/status_pill.dart';
 import 'libelles_classes.dart';
-import 'vues_classes.dart';
 
 /// Les horaires d'une page, en cartes.
 class VueParHoraire extends ConsumerWidget {
@@ -32,10 +32,12 @@ class VueParHoraire extends ConsumerWidget {
       ref,
       page.lignes.map((LigneHoraire h) => h.fuseau),
     );
-    return GrilleAdaptative(
-      largeurCarte: 440,
-      colonnesMax: 3,
-      cartes: <Widget>[
+    return GrilleCartes(
+      // Deux cartes par rangee des la tablette couchee, au plus petit ordinateur
+      // aussi (une seule y prenait 848 points).
+      largeurMinimale: 400,
+      suitTexte: false,
+      children: <Widget>[
         for (final LigneHoraire h in page.lignes)
           _CarteHoraire(
             key: ValueKey<String>('horaire-${h.id}'),
