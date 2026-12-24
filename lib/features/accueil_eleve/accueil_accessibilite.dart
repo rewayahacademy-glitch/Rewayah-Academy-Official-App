@@ -27,6 +27,8 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/fraicheur/relectures_accueil.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/planning/service_planning.dart'
+    show remplacantDeSeanceProvider;
 import '../../core/reseau/service_reseau.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
@@ -433,7 +435,18 @@ class _Haut extends StatelessWidget {
           // `PageShell` dit pourquoi.
           horsLigne: horsLigne,
           onReessayer: onReessayer,
-          identite: _IdentiteClasse(identite: espace.identite),
+          identite: _IdentiteClasse(
+            identite: espace.identite,
+            // La carte dit la prochaine seance : l'enseignant qui la donne.
+            enseignant:
+                ref.watch(
+                  remplacantDeSeanceProvider(
+                    espace.identite.prochaineSeance?.sessionId ??
+                        espace.identite.horloge?.sessionId,
+                  ),
+                ) ??
+                espace.identite.enseignant,
+          ),
           actionHorsEntree: mobile
               ? voirClasse
               : Row(
@@ -589,9 +602,10 @@ class _CoranEtAide extends StatelessWidget {
 
 /// La Classe, son enseignant et sa photo, au-dessus des heures.
 class _IdentiteClasse extends StatelessWidget {
-  const _IdentiteClasse({required this.identite});
+  const _IdentiteClasse({required this.identite, required this.enseignant});
 
   final GroupSummaryVM identite;
+  final EnseignantVM enseignant;
 
   @override
   Widget build(BuildContext context) {
@@ -612,16 +626,16 @@ class _IdentiteClasse extends StatelessWidget {
           ),
           Ecart.vSm,
           AvatarNom.enLigne(
-            prenom: identite.enseignant.nomAffichage,
+            prenom: enseignant.nomAffichage,
             nom: t.accessibilite.accueil.avec(
-              nomme: LibellesGroupe.enseignantNomme(identite.enseignant),
+              nomme: LibellesGroupe.enseignantNomme(enseignant),
             ),
             ecart: AppSpacing.lg,
             styleNom: palette.inkMuted.applyTo(
               textes.bodyMedium ?? const TextStyle(),
             ),
             avatar: PhotoEnseignant(
-              enseignant: identite.enseignant,
+              enseignant: enseignant,
               diametre: AppAvatar.moyen,
               // Un eleve ne voit jamais d'avertissement pour une photo
               // manquante : les initiales en repli.

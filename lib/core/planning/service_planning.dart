@@ -8,7 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../domain/enums.dart';
 import '../seance_annulee/motif_annulation.dart';
 import '../session/session_controleur.dart';
-import '../tc_groupe/group_summary_vm.dart' show TitreEnseignant;
+import '../tc_groupe/group_summary_vm.dart' show EnseignantVM, TitreEnseignant;
 import 'fenetre_seances.dart';
 
 /// Une case de la grille hebdomadaire.
@@ -250,6 +250,16 @@ class Seance {
   /// prevu la donne (son titre vient de sa classe) ou sans titre connu.
   final TitreEnseignant? enseignantTitre;
 
+  /// Le remplacant qui donne la seance ; `null` sinon.
+  EnseignantVM? get remplacant => switch (enseignantTitre) {
+    null => null,
+    final TitreEnseignant titre => EnseignantVM(
+      enseignantId: enseignantId,
+      titre: titre,
+      nomAffichage: enseignantPrenom,
+    ),
+  };
+
   /// Minutes d'interruption consignees, prieres comprises.
   final int minutesInterruption;
 
@@ -450,3 +460,17 @@ final FutureProvider<List<Seance>> seancesProvider =
       final String? eleveId = ref.watch(profilCourantProvider);
       return ref.watch(servicePlanningProvider).seances(eleveId: eleveId);
     }, retry: (int retryCount, Object error) => null);
+
+/// Le remplacant qui donne la seance, avec son titre ; `null` quand l'enseignant
+/// de la classe la donne, quand la seance n'est pas lue, ou sans titre connu.
+/// Toute surface d'une famille qui nomme l'enseignant d'**une** seance passe par
+/// ici : le nom de la classe est celui de l'enseignant habituel.
+final remplacantDeSeanceProvider = Provider.autoDispose
+    .family<EnseignantVM?, String?>((Ref ref, String? seanceId) {
+      if (seanceId == null) return null;
+      for (final Seance s
+          in ref.watch(seancesProvider).value ?? const <Seance>[]) {
+        if (s.id == seanceId) return s.remplacant;
+      }
+      return null;
+    });

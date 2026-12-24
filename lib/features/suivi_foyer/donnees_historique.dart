@@ -85,16 +85,10 @@ String enseignantAffiche(Seance seance, GroupSummaryVM? classe) {
   if (e != null && e.enseignantId == seance.enseignantId) {
     return LibellesGroupe.enseignantNomme(e);
   }
-  final TitreEnseignant? titre = seance.enseignantTitre;
-  return titre == null
-      ? seance.enseignantPrenom
-      : LibellesGroupe.enseignantNomme(
-          EnseignantVM(
-            enseignantId: seance.enseignantId,
-            titre: titre,
-            nomAffichage: seance.enseignantPrenom,
-          ),
-        );
+  return switch (seance.remplacant) {
+    null => seance.enseignantPrenom,
+    final EnseignantVM r => LibellesGroupe.enseignantNomme(r),
+  };
 }
 
 /// Le prenom d'un profil eleve du foyer, ou « Eleve ».

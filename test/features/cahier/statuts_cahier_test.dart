@@ -94,18 +94,24 @@ void main() {
       });
 
       test('la mesure ne se lit qu apres la fin', () {
+        final BrouillonCahier prevue = _brouillon(
+          const <ParticipantBrouillon>[],
+          statut: StatutSeance.planifiee,
+        );
         final BrouillonCahier enCours = _brouillon(
           const <ParticipantBrouillon>[],
           statut: StatutSeance.enCours,
         );
-        final DateTime fin = enCours.fin;
+        final DateTime fin = prevue.fin;
         bool finie(BrouillonCahier? b, DateTime m) =>
             VueCahier.seanceFinie(b, m);
         expect(
-          finie(enCours, fin.subtract(const Duration(minutes: 1))),
+          finie(prevue, fin.subtract(const Duration(minutes: 1))),
           isFalse,
         );
-        expect(finie(enCours, fin), isTrue);
+        expect(finie(prevue, fin), isTrue);
+        // Prolongee au-dela de son heure : elle court encore.
+        expect(finie(enCours, fin.add(const Duration(minutes: 20))), isFalse);
         expect(finie(null, fin), isFalse);
         // Terminee avant l'heure : elle est finie.
         expect(

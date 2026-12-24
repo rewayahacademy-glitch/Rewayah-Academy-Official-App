@@ -104,64 +104,67 @@ import 'port_veille.dart';
 /// serveur signale un changement. **Toute nouvelle lecture des classes ou des
 /// seances s'ajoute ICI**, comme `memoiresDeSalle` pour la memoire de la
 /// salle : c'est la seule liste qui decide de ce qui se met a jour sans geste.
-final Map<FamilleLecture, List<void Function(Ref)>> lecturesVeillees =
-    <FamilleLecture, List<void Function(Ref)>>{
-      FamilleLecture.classes: <void Function(Ref)>[
-        (Ref ref) => ref.invalidate(mesGroupesProvider),
-        (Ref ref) => ref.invalidate(groupeProvider),
-        (Ref ref) => ref.invalidate(classesMembreProvider),
-        (Ref ref) => ref.invalidate(classeDeLEleveProvider),
-        (Ref ref) => ref.invalidate(contexteClasseProvider),
-        (Ref ref) => ref.invalidate(maClasseAdulteProvider),
-        // L'accueil de l'adulte porte sa classe et « Rejoindre » ; la lumiere
-        // d'appel l'ecoute sans arret, il ne se relirait jamais seul.
-        (Ref ref) => ref.invalidate(accueilAdulteProvider),
-        (Ref ref) => ref.invalidate(groupesEnseignantProvider),
-        (Ref ref) => ref.invalidate(membresGroupeEnseignantProvider),
-        (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
-        // Un profil retire par la direction quitte ses classes ; une session
-        // deja ouverte le montrait jusqu'a la reconnexion. Relus aussi au
-        // retour sur un onglet ou dans l'application, et a « tirer pour
-        // rafraichir » (relecture generale).
-        (Ref ref) => ref.invalidate(elevesDuFoyerProvider),
-        // L'accueil de l'eleve en Interface guidee (classe et prochaine
-        // seance), sur l'appareil appaire comme ailleurs : une lecture a
-        // portee, qui suit le rang de la veille.
-        (Ref ref) => ref.read(generationVeilleProvider.notifier).avancer(),
-      ],
-      FamilleLecture.seances: <void Function(Ref)>[
-        (Ref ref) => ref.invalidate(seancesDeMonSuiviProvider),
-        (Ref ref) => ref.invalidate(seancesDuSuiviProvider),
-        (Ref ref) => ref.invalidate(presenceDuSuiviProvider),
-        (Ref ref) => ref.invalidate(prochaineSeanceProvider),
-        (Ref ref) => ref.invalidate(derniereSeanceProvider),
-        (Ref ref) => ref.invalidate(planningClasseProvider),
-        (Ref ref) => ref.invalidate(seancesProvider),
-        (Ref ref) => ref.invalidate(seancesEnseignantProvider),
-        (Ref ref) => ref.invalidate(rosterSeanceProvider),
-        (Ref ref) => ref.invalidate(cahiersEnRetardProvider),
-        // Une seance qui se termine attend son point : le bouton de l'accueil
-        // et « A terminer » le disent sans geste.
-        (Ref ref) => ref.invalidate(pointsAFaireProvider),
-        (Ref ref) => ref.invalidate(etatsPointsProvider),
-        (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
-        (Ref ref) => ref.invalidate(accueilAdulteProvider),
-        (Ref ref) => ref.read(generationVeilleProvider.notifier).avancer(),
-      ],
-      // Lignes 12 et 14 : la liste du centre de notifications porte aussi le
-      // point de non-lus de la cloche (`nonLuesProvider`) ; une insertion ou
-      // une lecture sur l'autre appareil la fait relire.
-      FamilleLecture.notifications: <void Function(Ref)>[
-        (Ref ref) => ref.invalidate(notificationsTuteurProvider),
-        // Une offre proposee ou prise arrive par une notification
-        // (`remplacement_propose`, `remplacement_pris`, posee par le
-        // declencheur de remplacements_seance) ; le tableau commun se relit
-        // aussitot au lieu d'attendre sa relecture de 30 s. Le signal ne dit
-        // pas quel evenement est arrive : toute notification le relit. Sans
-        // ecran qui l'ecoute, l'invalidation ne lit rien.
-        (Ref ref) => ref.invalidate(offresCommunesProvider),
-      ],
-    };
+final Map<FamilleLecture, List<void Function(Ref)>>
+lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
+  FamilleLecture.classes: <void Function(Ref)>[
+    (Ref ref) => ref.invalidate(mesGroupesProvider),
+    (Ref ref) => ref.invalidate(groupeProvider),
+    (Ref ref) => ref.invalidate(classesMembreProvider),
+    (Ref ref) => ref.invalidate(classeDeLEleveProvider),
+    (Ref ref) => ref.invalidate(contexteClasseProvider),
+    (Ref ref) => ref.invalidate(maClasseAdulteProvider),
+    // L'accueil de l'adulte porte sa classe et « Rejoindre » ; la lumiere
+    // d'appel l'ecoute sans arret, il ne se relirait jamais seul.
+    (Ref ref) => ref.invalidate(accueilAdulteProvider),
+    (Ref ref) => ref.invalidate(groupesEnseignantProvider),
+    (Ref ref) => ref.invalidate(membresGroupeEnseignantProvider),
+    (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
+    // Un profil retire par la direction quitte ses classes ; une session
+    // deja ouverte le montrait jusqu'a la reconnexion. Relus aussi au
+    // retour sur un onglet ou dans l'application, et a « tirer pour
+    // rafraichir » (relecture generale).
+    (Ref ref) => ref.invalidate(elevesDuFoyerProvider),
+    // L'accueil de l'eleve en Interface guidee (classe et prochaine
+    // seance), sur l'appareil appaire comme ailleurs : une lecture a
+    // portee, qui suit le rang de la veille.
+    (Ref ref) => ref.read(generationVeilleProvider.notifier).avancer(),
+  ],
+  FamilleLecture.seances: <void Function(Ref)>[
+    (Ref ref) => ref.invalidate(seancesDeMonSuiviProvider),
+    (Ref ref) => ref.invalidate(seancesDuSuiviProvider),
+    (Ref ref) => ref.invalidate(presenceDuSuiviProvider),
+    (Ref ref) => ref.invalidate(prochaineSeanceProvider),
+    (Ref ref) => ref.invalidate(derniereSeanceProvider),
+    (Ref ref) => ref.invalidate(planningClasseProvider),
+    (Ref ref) => ref.invalidate(seancesProvider),
+    (Ref ref) => ref.invalidate(seancesEnseignantProvider),
+    (Ref ref) => ref.invalidate(rosterSeanceProvider),
+    (Ref ref) => ref.invalidate(cahiersEnRetardProvider),
+    // Une seance qui se termine attend son point : le bouton de l'accueil
+    // et « A terminer » le disent sans geste.
+    (Ref ref) => ref.invalidate(pointsAFaireProvider),
+    (Ref ref) => ref.invalidate(etatsPointsProvider),
+    (Ref ref) => ref.invalidate(groupesDesSeancesProvider),
+    (Ref ref) => ref.invalidate(accueilAdulteProvider),
+    (Ref ref) => ref.read(generationVeilleProvider.notifier).avancer(),
+  ],
+  // Lignes 12 et 14 : la liste du centre de notifications porte aussi le
+  // point de non-lus de la cloche (`nonLuesProvider`) ; une insertion ou
+  // une lecture sur l'autre appareil la fait relire.
+  FamilleLecture.notifications: <void Function(Ref)>[
+    (Ref ref) => ref.invalidate(notificationsTuteurProvider),
+    // Une offre proposee ou prise arrive par une notification
+    // (`remplacement_propose`, `remplacement_pris`, posee par le
+    // declencheur de remplacements_seance) ; le tableau commun se relit
+    // aussitot au lieu d'attendre sa relecture de 30 s. Le signal ne dit
+    // pas quel evenement est arrive : toute notification le relit. Sans
+    // ecran qui l'ecoute, l'invalidation ne lit rien.
+    (Ref ref) => ref.invalidate(offresCommunesProvider),
+    // La famille l'apprend de meme (`remplacement_pris`) : l'enseignant de la
+    // seance se relit.
+    (Ref ref) => ref.invalidate(seancesProvider),
+  ],
+};
 
 /// PE-D12 : ce que la relecture generale relit EN PLUS des familles veillees,
 /// quand on tire une page vers le bas (et au retour sur un onglet ou dans

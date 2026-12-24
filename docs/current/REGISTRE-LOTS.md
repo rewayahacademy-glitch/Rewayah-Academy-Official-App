@@ -18,8 +18,11 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   `claude/enseignant-effectif-eleve`, **une migration** : `20261226340000_enseignant_effectif_eleve.sql`. Quand un
   remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de
   la famille le nomment. Le message WhatsApp « absence » n'est plus proposé pour un cours que l'enseignant n'a pas tenu ou
-  arrêté par une panne. Tant que personne n'a pris le remplacement, l'écran nomme encore l'enseignant prévu. Rien n'est
-  prouvé en production.
+  arrêté par une panne. Tant que personne n'a pris le remplacement, l'écran nomme encore l'enseignant prévu. Les cartes du
+  parent écrivent « Sayyid Salim remplace l'enseignant pour cette séance. » et la salle ne donne plus à un remplaçant le
+  nom de l'enseignant de la classe. Le cahier ne lit plus la présence comptée tant qu'une séance qui se prolonge est en
+  cours. Remplacement rejoué de bout en bout sur la pile locale, avec captures :
+  `docs/current/captures/E2E/remplacement-bout-en-bout/LIRE.md`. Rien n'est prouvé en production.
 - **UNE SÉANCE FINIE SE LIT PAR SA PRÉSENCE, LA MÊME PHRASE PARTOUT** (pilote, 24/12/2026, trois défauts vus sur la version
   en ligne) : À LIVRER avec #1097, **une migration** à installer : `20261226330000_retard_apres_la_seance.sql`. « Avec
   Sayyid Idris » sur l'accueil de l'élève ; « Dernière séance » du parent dit la présence, plus l'état du lien ; le retard

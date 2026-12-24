@@ -76,7 +76,8 @@ BEGIN
             ELSE rempl.first_name
         END AS remplacant_first_name,
     rempl.immutable_id AS remplacant_immutable_id,
-    remplt.titre AS remplacant_titre
+    -- Titre non saisi : celui de son genre, jamais « Sayyid » pour une enseignante.
+    coalesce(remplt.titre, CASE rempl.gender WHEN 'female' THEN 'sayyida' WHEN 'male' THEN 'sayyid' END) AS remplacant_titre
    FROM (((((sessions s$a$);
   v_def := pg_catalog.replace(v_def, v_jointures, $a$     LEFT JOIN groupes cl ON ((cl.id = s.groupe_id)))
      LEFT JOIN public.profiles rempl ON rempl.id = public.enseignant_remplacant_seance(s.id) AND rempl.deleted_at IS NULL
