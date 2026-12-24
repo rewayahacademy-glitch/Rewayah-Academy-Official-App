@@ -503,7 +503,8 @@ class _Vignette extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final ParticipantSalle? p = personne;
-    final String nom = p?.nom ?? repli;
+    // La salle ne donne pas toujours un nom : jamais une etiquette vide.
+    final String nom = p == null || p.nom.trim().isEmpty ? repli : p.nom;
     final bool parle = p?.parle ?? false;
     final Widget? image = p == null ? null : video;
     final v = t.tc.observation.visite;
@@ -535,7 +536,7 @@ class _Vignette extends StatelessWidget {
                 // cercle, nom centre dessous ; « Camera fermee » est lu, la
                 // tuile parle dans son coin.
                 : TuileSansImage(
-                    prenom: p.nom,
+                    prenom: nom,
                     nom: nom,
                     // La photo de la personne par son id (l'identite LiveKit
                     // est son identifiant de profil).

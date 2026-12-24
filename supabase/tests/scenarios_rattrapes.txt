@@ -259,3 +259,7 @@ scenarios_signets_moushaf.sql
 # Le nombre d'élèves d'une classe vu par une famille (23/12) : chaque élève compte une fois.
 scenarios_famille_compte_eleves.sql
 scenarios_push_pendant_seance.sql
+# Le remplaçant lit les prénoms de la séance qu'il a prise (24/12).
+scenarios_presence_remplacant.sql
+# Les livres de classe (24/12) : fermés d'abord, ouverts un par un ou d'un coup, jamais vus d'un anonyme.
+scenarios_livres_classe.sql

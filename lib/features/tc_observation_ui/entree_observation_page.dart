@@ -8,6 +8,8 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/preferences/preferences_locales.dart';
+import '../../core/presence/service_presence.dart'
+    show PresenceParticipant, presenceSeanceProvider;
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/retour_bureau.dart';
@@ -944,11 +946,6 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
   /// sortent pas de la fonction -- et c'est pour cela que la liste brute du
   /// moteur peut lui etre passee telle quelle.
   Widget _panneau(EtatVisiteObservation etat, {VoidCallback? onQuitter}) {
-    final VueObservationTuteur vue = VueObservationTuteur.depuis(
-      participants: _participants,
-      enfantProfilId: etat.visite?.enfantConcerneId,
-      budget: etat.vueBudget,
-    );
     // L'en-tete : la classe et l'enseignant quand la classe du foyer se lit,
     // sinon le titre generique et les noms portes par la salle.
     final String? classe = _classeId;
@@ -963,7 +960,43 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
                 )),
               )
               .value;
-    final String? enfant = vue.monEnfant?.nom;
+    // Le jeton de la salle ne porte qu'une identite : le prenom de l'enfant
+    // vient de la presence que son parent peut lire. Le nom de l'enseignant
+    // vient de la classe, pour lui seul : un remplacant se dit « Enseignant ».
+    final String? enfantId = etat.visite?.enfantConcerneId;
+    final String? prenomLu = ref
+        .watch(presenceSeanceProvider(widget.seanceId))
+        .value
+        ?.where((PresenceParticipant l) => l.profilId == enfantId)
+        .firstOrNull
+        ?.prenom;
+    final VueObservationTuteur vue = VueObservationTuteur.depuis(
+      participants: <ParticipantSalle>[
+        for (final ParticipantSalle p in _participants)
+          if (p.nom.isNotEmpty && p.nom != p.identite)
+            p
+          else if (p.identite == enfantId)
+            p.nomme(nom: prenomLu ?? '')
+          else if (p.role == 'teacher' && p.identite == contexte?.enseignantId)
+            p.nomme(nom: contexte?.enseignant ?? '')
+          else if (p.role == 'teacher')
+            p.nomme(nom: '')
+          else
+            p,
+      ],
+      enfantProfilId: enfantId,
+      budget: etat.vueBudget,
+    );
+    final String nomEnfant = vue.monEnfant?.nom.trim() ?? '';
+    final String? enfant = nomEnfant.isEmpty ? null : nomEnfant;
+    // Celui qui donne le cours ; personne n'est encore la : celui de la classe.
+    final ParticipantSalle? enClasse = vue.enseignant;
+    final String enseignant =
+        enClasse == null || enClasse.identite == contexte?.enseignantId
+        ? contexte?.enseignant ?? ''
+        : enClasse.nom.trim().isEmpty
+        ? t.tc.observation.visite.enseignant
+        : enClasse.nom;
     // Retenus pour la fin de visite : la salle est refermee avant que l'ecran
     // de fin ne s'affiche, et ses participants avec elle.
     _prenomEnfant = enfant ?? _prenomEnfant;
@@ -974,7 +1007,7 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
       titre: contexte?.nomClasse,
       sousTitre: contexte == null
           ? null
-          : <String>[?enfant, contexte.enseignant].join(' · '),
+          : <String>[?enfant, enseignant].join(' · '),
       etatSalle: _etatSalle,
       videoEnseignant: _video(vue.enseignant),
       // L'image de l'enfant n'est demandee que si sa camera est ouverte : la

@@ -11,6 +11,7 @@
 //
 // Captures seulement avec CAPTURE_DIR.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -35,9 +36,12 @@ import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/presence/service_presence.dart';
+import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_observation/port_annonce_observation.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
@@ -50,6 +54,7 @@ import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dar
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import 'package:rewayah_academy/features/salle/reprise_support.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
+import 'package:rewayah_academy/features/salle_seance/annonce_geste.dart';
 import 'package:rewayah_academy/features/salle_seance/lecteur_support.dart';
 import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart';
 import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart';
@@ -166,6 +171,8 @@ Future<FauxMoteurSalle> _monter(
   StockagePreferencesMemoire? appareil,
   bool Function(LivreClasse livre)? ouvert,
   ThemeMode theme = ThemeMode.light,
+  bool enseignantLa = true,
+  PortSalleAttente? attente,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump();
@@ -222,18 +229,45 @@ Future<FauxMoteurSalle> _monter(
           MemoireLivresClasse(memoire, 't1'),
         ),
         portRepriseSupportProvider.overrideWithValue(reprise ?? _Reprise()),
+        if (attente != null)
+          portSalleAttenteProvider.overrideWithValue(attente),
       ],
       themeMode: theme,
     ),
   );
   await tester.pumpAndSettle();
   moteur.publier(<ParticipantSalle>[
-    _personne('t1', 'teacher', role == 'teacher'),
+    if (enseignantLa) _personne('t1', 'teacher', role == 'teacher'),
     _personne('e1', 'student', role != 'teacher'),
   ]);
   moteur.publierQualite(QualiteLien.bonne);
   await tester.pumpAndSettle();
   return moteur;
+}
+
+/// Un serveur qui ne repond pas.
+class _AttenteSansReponse implements PortSalleAttente {
+  @override
+  Future<EtatAttenteSalle> lire(String seanceId) =>
+      Completer<EtatAttenteSalle>().future;
+}
+
+/// La page 12 d'« Apprendre a lire », telle que l'enseignant la partage.
+ContenuPresente _unePageDeLivre() {
+  final SupportLivreClasse livre = SupportLivreClasse(
+    LivreClasse.apprendre,
+    const ReglageLivre(),
+  );
+  return _parLeReseau(
+    ContenuPresente.deSupport(
+      support: livre.id,
+      version: livre.version,
+      page: 12,
+      total: livre.pages,
+      presentePar: 't1',
+      emisLe: DateTime.now(),
+    ),
+  );
 }
 
 Future<void> _toucher(WidgetTester tester, Finder f) async {
@@ -546,6 +580,90 @@ void main() {
       );
       await capturerLivre(tester, 'salle_390_eleve_livre_light');
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'l enseignant sort puis revient, un livre a l ecran : la page ne '
+      'bouge pas, l annonce n en cache aucun mot, sa video reprend sa '
+      'place',
+      (WidgetTester tester) async {
+        final FauxMoteurSalle moteur = await _monter(
+          tester,
+          role: 'student',
+          taille: _telephone,
+        );
+        moteur.publierContenu(_unePageDeLivre());
+        await tester.pumpAndSettle();
+        final Finder page = find.byKey(PageLivreClasse.contenuKey);
+        final Finder video = find.byKey(VignetteAimantee.cle);
+        final Rect placePage = tester.getRect(page);
+        final Rect placeVideo = tester.getRect(video);
+
+        moteur.publier(<ParticipantSalle>[_personne('e1', 'student', true)]);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(
+          find.text(t.salle.situations.enseignantPartiTitre),
+          findsOneWidget,
+        );
+        expect(_page(tester).numero, 12);
+        expect(tester.getRect(page), placePage);
+        expect(video, findsNothing);
+        // Elle tient dans la place vide au-dessus de la page : au plus, elle
+        // touche le bord du cadre, jamais le premier mot.
+        expect(
+          tester.getRect(find.byKey(CoucheAnnonceGeste.cle)).bottom,
+          lessThan(placePage.top + placePage.width * 0.05),
+        );
+        await capturerLivre(tester, 'salle_390_eleve_enseignant_sorti_light');
+
+        moteur.publier(<ParticipantSalle>[
+          _personne('t1', 'teacher', false),
+          _personne('e1', 'student', true),
+        ]);
+        await tester.pump(AppMouvement.annonceGesteMaintien);
+        await tester.pumpAndSettle();
+        expect(find.byKey(CoucheAnnonceGeste.cle), findsNothing);
+        expect(tester.getRect(video), placeVideo);
+        expect(tester.getRect(page), placePage);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
+
+    testWidgets('l eleve attend encore la reponse du serveur quand le livre '
+        's ouvre : la page prend l ecran, et la fin des 20 s n y change '
+        'rien', (WidgetTester tester) async {
+      final FauxMoteurSalle moteur = await _monter(
+        tester,
+        role: 'student',
+        taille: _telephone,
+        enseignantLa: false,
+        attente: _AttenteSansReponse(),
+      );
+      expect(find.text(t.salle.arrivee.titre), findsOneWidget);
+      expect(find.byType(PageLivreClasse), findsNothing);
+      await tester.pump(AppDelais.requeteMax ~/ 2);
+
+      moteur
+        ..publier(<ParticipantSalle>[
+          _personne('t1', 'teacher', false),
+          _personne('e1', 'student', true),
+        ])
+        ..publierContenu(_unePageDeLivre());
+      await tester.pumpAndSettle();
+      final Rect page = tester.getRect(find.byKey(PageLivreClasse.contenuKey));
+      expect(_page(tester).numero, 12);
+      expect(find.text(t.salle.arrivee.titre), findsNothing);
+
+      await tester.pump(AppDelais.requeteMax);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byKey(PageLivreClasse.contenuKey)), page);
+      expect(_page(tester).numero, 12);
+      expect(find.text(t.salle.arrivee.titre), findsNothing);
+      expect(find.byKey(CoucheAnnonceGeste.cle), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
     });
 
     testWidgets('une classe de femmes adultes : les ablutions s ouvrent avec '

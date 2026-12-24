@@ -476,6 +476,7 @@ class Traductions$salle$fr {
 	late final Traductions$salle$fermeture$fr fermeture = Traductions$salle$fermeture$fr.internal(_root);
 	late final Traductions$salle$finSeance$fr finSeance = Traductions$salle$finSeance$fr.internal(_root);
 	late final Traductions$salle$gestes$fr gestes = Traductions$salle$gestes$fr.internal(_root);
+	late final Traductions$salle$arrivee$fr arrivee = Traductions$salle$arrivee$fr.internal(_root);
 
 	/// fr: 'Votre professeur n'est pas encore arrivé'
 	String get seulEnseignant => 'Votre professeur n\'est pas encore arrivé';
@@ -9359,6 +9360,27 @@ class Traductions$salle$gestes$fr {
 
 	/// fr: '{prenom} récite. Ton micro attend.'
 	String microFermeGuidee({required Object prenom}) => '${prenom} récite. Ton micro attend.';
+}
+
+// Path: salle.arrivee
+class Traductions$salle$arrivee$fr {
+	Traductions$salle$arrivee$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Vous êtes dans la salle'
+	String get titre => 'Vous êtes dans la salle';
+
+	/// fr: 'Tu es dans la salle'
+	String get titreTutoie => 'Tu es dans la salle';
+
+	/// fr: 'Un instant, la classe s'affiche.'
+	String get enLecture => 'Un instant, la classe s\'affiche.';
+
+	/// fr: 'L'image et le son arrivent dans un instant.'
+	String get imageArrive => 'L\'image et le son arrivent dans un instant.';
 }
 
 // Path: salle.visiteControle
@@ -21695,6 +21717,9 @@ class Traductions$tuteur$accueil$fr {
 
 	/// fr: 'Nous n'arrivons pas à vérifier l'ouverture de la salle. Rechargez la page.'
 	String get horaireIncertainPendant => 'Nous n\'arrivons pas à vérifier l\'ouverture de la salle. Rechargez la page.';
+
+	/// fr: 'L'heure de fin est passée.'
+	String get horaireIncertainApres => 'L\'heure de fin est passée.';
 
 	/// fr: 'Annulée'
 	String get pastilleAnnulee => 'Annulée';

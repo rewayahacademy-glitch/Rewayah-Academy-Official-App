@@ -1,6 +1,6 @@
 # Les livres de classe dans l'application
 
-État au 24/12/2026. **Codé et contrôlé, pas en ligne** : branche `claude/supports-bibliotheque`, une PR en brouillon, qui passe après celle du Moushaf et des signets (#1093). Personne ne l'a encore essayé sur un vrai téléphone.
+État au 24/12/2026. **Codé et contrôlé, pas en ligne** : branche `claude/supports-bibliotheque`, PR #1096, en brouillon, alignée sur `main` du 24/12 (3 h 34 UTC : le Moushaf, ses signets et les corrections de la salle y sont déjà). Personne ne l'a encore essayé sur un vrai téléphone.
 
 Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme le Moussaf actuel » ; « normalement on clique sur une couverture et c'est ouvert ».
 
@@ -18,6 +18,7 @@ Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme 
 - **Sans réseau**, un livre déjà ouvert sur l'appareil se relit.
 - L'anglais des livres dessinés est fermé tant qu'il n'est pas relu.
 - **La petite vidéo de l'enseignant ne cache pas la page.** Chez l'élève, au téléphone, elle se pose dans la bande vide, au-dessus de la page d'un livre ; devant le Coran, qui remplit l'écran, elle reste en bas, comme avant. Chez l'enseignant, sa capsule se range seule après quelques secondes, ou d'un toucher sur la page, qui ne bouge pas (captures 20, 21 et 23). Réserver une marge fixe à la capsule aurait rendu tous les mots plus petits, d'un dixième environ.
+- **L'enseignant sort de la salle pendant un livre** : la page reste à l'écran, à la même place. L'annonce « Votre enseignant n'est plus dans la salle » se pose dans la bande vide et ne cache aucun mot (capture 24) ; sur un petit écran, elle passe quelques secondes sur le haut de la page, comme devant le Coran. Il revient : sa vidéo reprend sa place. Un élève qui attend encore la réponse du serveur voit la page dès que l'enseignant ouvre le livre, sans attendre les vingt secondes.
 
 ## Des fichiers publics, sans donnée personnelle
 
