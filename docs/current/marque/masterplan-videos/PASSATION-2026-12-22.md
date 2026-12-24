@@ -102,10 +102,14 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 - **Le Moushaf, l'ouverture des livres et leurs couvertures** (le directeur, 23/12, 20 h 50 ; hors des vidéos, mais demandé ici) : sa phrase entière, la proposition et l'essai à toucher sont dans
   `docs/current/MOUSHAF-ET-COUVERTURES-2026-12-23.md`. Partage décidé par le pilote : cette session fait les échantillons et l'essai, **ne touche pas à l'application** ; le pilote fait coder et met les supports en ligne.
 - **Les vignettes** (le directeur, 24/12, dit par le pilote : « tu ne penses jamais aux thumbnails même pour les vidéos déjà publiées, et pourtant c'est important, ça doit attirer l'œil et donner
-  envie de cliquer ») : une vignette pour chaque vidéo, un seul style avec les films de la fabrique, rien changé en ligne sans lui. **Style gardé par le directeur le 24/12 à 5 h 29** (36, 69, 75). Vingt-deux sont
-  dessinées : ces trois, les six qui partent du 24 au 27/12 (40, 66, 71, 65, 50, 24), la 2 et les douze gardées le 23/12. Tout est sur sa page, https://claude.ai/artifact/RYxDQBZevKDYGCMHRuRiF8 (collection `avis`).
+  envie de cliquer ») : une vignette pour chaque vidéo, un seul style avec les films de la fabrique, rien changé en ligne sans lui. **Style gardé par le directeur le 24/12 à 5 h 29** (36, 69, 75). Trente-deux sont
+  dessinées, toutes celles qui partent jusqu'au 1er janvier, plus les douze gardées le 23/12. Elles sont sur sa page, https://claude.ai/artifact/RYxDQBZevKDYGCMHRuRiF8 (collection `avis`).
   Le pilote, 24/12 à 5 h 27 : poser l'image sur Facebook avant le départ, seulement pour une vignette « Je garde » ; TikTok, aucun film déjà programmé n'est touché ; les prochains films commencent par leur vignette,
-  un clin d'œil. Marche exacte : compétence `videos-rewayah`, section 11. Sans vignette pour l'instant : les dix qui partent du 27/12 au soir au 1er janvier (74, 18, 43, 26, 55, 15, 46, 28, 42, 14).
+  un clin d'œil. Marche exacte : compétence `videos-rewayah`, section 11.
+- **Les dix du 27/12 au soir au 1er janvier (74, 18, 43, 26, 55, 15, 46, 28, 42, 14) partent par Buffer, qui n'accepte pas d'image pour Facebook.** Les faire passer par Metricool ne marche pas en décembre : son offre
+  gratuite ne **publie** que vingt fois par mois (un réseau, une fois ; compteur remis à zéro le 1er), et ses vingt de décembre sont prises par nos dix premières vidéos ; une vingt et unième ne partirait pas. Seule la 14
+  (1er janvier) pourrait y passer. L'autre chemin : donner à Facebook, dans Buffer, le même film qui commence par sa vignette, un clin d'œil ; chaque réseau y a sa propre publication, TikTok ne bouge pas.
+  **Rien n'est déplacé sans le oui du pilote.**
 - **Plus de nouvelles sessions** (ordre du directeur, 23/12 au soir, dit par le pilote).
 
 ## 00 ter. Contrôle de la journée, demandé par le directeur (22/12/2026 au soir)

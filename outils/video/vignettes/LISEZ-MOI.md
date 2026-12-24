@@ -9,7 +9,8 @@ node faire.mjs <dossier> v36 v75    # quelques-unes ; « SOUCIS » si un mot sor
 ```
 
 Une vignette se décrit dans `vignettes.tsx` ; ce qui est commun est dans `base.tsx` : visage, arche, cadre et bulle, logo, et les objets déjà dessinés (carte
-avec un mot arabe, téléphone de face, téléphone qui filme, main sur la bouche, poing sous la joue, cadre au mur, flacon). `page.html` est la page où le directeur choisit. Le visage est
+avec un mot arabe, téléphone de face, téléphone qui filme, main sur la bouche, poing sous la joue, cadre au mur, flacon,
+mois, horloge, jeune au casque, enfant qui lit, soupir, rafale de bulles). `page.html` est la page où le directeur choisit ; `node essai-page.mjs <dossier de la page>` en essaie tous les gestes (sept « vrai »). Le visage est
 celui des vidéos (`studio/src/composants/Presentateur.tsx`), avec un peu plus de relief (`relief`) : les vidéos, elles, n'ont pas changé.
 
 ## La règle de la maison

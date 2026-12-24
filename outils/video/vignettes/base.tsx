@@ -95,12 +95,12 @@ export const PoingJoue: React.FC<{ x: number; y: number; k?: number; sens?: 1 | 
   </svg>
 );
 /** Une carte blanche posée de travers : une lettre, un mot arabe, une petite image. `x`, `y` : son milieu. */
-export const Carte: React.FC<{ x: number; y: number; large: number; haut: number; tourne?: number; children: React.ReactNode }> = ({ x, y, large, haut, tourne = 6, children }) => (
-  <div style={{ position: "absolute", left: x - large / 2, top: y - haut / 2, width: large, height: haut, borderRadius: 60, background: K.blanc, transform: `rotate(${tourne}deg)`, boxShadow: `${tourne > 0 ? -12 : 12}px 18px 0 ${K.encre}` }}>{children}</div>
+export const Carte: React.FC<{ x: number; y: number; large: number; haut: number; tourne?: number; fond?: string; children: React.ReactNode }> = ({ x, y, large, haut, tourne = 6, fond = K.blanc, children }) => (
+  <div style={{ position: "absolute", left: x - large / 2, top: y - haut / 2, width: large, height: haut, borderRadius: 60, background: fond, transform: `rotate(${tourne}deg)`, boxShadow: fond === K.blanc ? `${tourne > 0 ? -12 : 12}px 18px 0 ${K.encre}` : undefined }}>{children}</div>
 );
 /** De l'arabe dans une carte. `haut` : la hauteur de la ligne. Toujours recopié du film, voyelles comprises. */
-export const Arabe: React.FC<{ taille: number; haut: number; top?: number; children: string }> = ({ taille, haut, top = 0, children }) => (
-  <div dir="rtl" lang="ar" style={{ position: "absolute", left: 0, right: 0, top, textAlign: "center", font: `${taille}px/${haut}px 'Uthman Taha Naskh'`, color: K.encre }}>{children}</div>
+export const Arabe: React.FC<{ taille: number; haut: number; top?: number; encre?: string; children: string }> = ({ taille, haut, top = 0, encre = K.encre, children }) => (
+  <div dir="rtl" lang="ar" style={{ position: "absolute", left: 0, right: 0, top, textAlign: "center", font: `${taille}px/${haut}px 'Uthman Taha Naskh'`, color: encre }}>{children}</div>
 );
 /** Une petite image de la bibliothèque des films (`icones.ts`). */
 export const Icone: React.FC<{ nom: string; x: number; y: number; taille: number; couleur: string }> = ({ nom, x, y, taille, couleur }) => (
@@ -143,3 +143,62 @@ export const Flacon: React.FC<{ x: number; y: number; k?: number; tourne?: numbe
     </svg>
   );
 };
+/** Une petite bulle, pour une rafale de reproches. `vers` : où pointe sa queue, en degrés (0 à droite, 90 en bas). */
+export const Rafale: React.FC<{ x: number; y: number; taille: number; tourne?: number; vers: number; fond?: string; encre?: string; children: string }> = ({ x, y, taille, tourne = 0, vers, fond = K.blanc, encre = K.encre, children }) => (
+  <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%, -50%) rotate(${tourne}deg)` }}>
+    <svg width={taille * 3} height={taille * 3} viewBox="-150 -150 300 300" style={{ position: "absolute", left: "50%", top: "50%", transform: `translate(-50%, -50%) rotate(${vers - tourne}deg)` }}><path d="M20 -34 L 140 6 L 20 34 Z" fill={fond} /></svg>
+    <div style={{ position: "relative", background: fond, color: encre, borderRadius: taille * 0.34, padding: `${taille * 0.1}px ${taille * 0.3}px ${taille * 0.2}px`, font: `800 ${taille}px/1 'DM Sans'`, letterSpacing: "-0.045em", whiteSpace: "nowrap" }}>{children}</div>
+  </div>
+);
+/** Un mois : les premières semaines sont pleines, puis plus rien. */
+export const Mois: React.FC<{ x: number; y: number; k?: number; tourne?: number; pleines?: number }> = ({ x, y, k = 1, tourne = 6, pleines = 3 }) => (
+  <svg width={L} height={H} viewBox={`0 0 ${L} ${H}`} style={{ position: "absolute", inset: 0 }}>
+    <g transform={`translate(${x} ${y}) rotate(${tourne}) scale(${k})`}>
+      <rect x={-200} y={-230} width={400} height={460} rx={52} fill={K.encre} transform="translate(-12 18)" /><rect x={-200} y={-230} width={400} height={460} rx={52} fill={K.blanc} /><path d="M-200 -140 L -200 -178 A 52 52 0 0 1 -148 -230 L 148 -230 A 52 52 0 0 1 200 -178 L 200 -140 Z" fill={K.vif} />
+      {[-92, 92].map((a) => <rect key={a} x={a - 11} y={-262} width={22} height={70} rx={11} fill={K.encre} />)}
+      {[0, 1, 2, 3, 4].map((l) => [0, 1, 2, 3, 4].map((c) => <circle key={`${l}${c}`} cx={-132 + c * 66} cy={-88 + l * 66} r={22} fill={l < pleines ? K.violet : "#E6DDF6"} />))}
+    </g>
+  </svg>
+);
+/** Une horloge : dix-huit heures passées. `h`, `m` : l'heure et les minutes. */
+export const Horloge: React.FC<{ x: number; y: number; k?: number; h: number; m: number }> = ({ x, y, k = 1, h, m }) => (
+  <svg width={L} height={H} viewBox={`0 0 ${L} ${H}`} style={{ position: "absolute", inset: 0 }}>
+    <g transform={`translate(${x} ${y}) scale(${k})`}>
+      <circle cx={-10} cy={16} r={206} fill={K.encre} /><circle r={206} fill={K.encre} /><circle r={178} fill={K.blanc} />
+      <path d={`M0 0 L 0 -166 A 166 166 0 0 1 ${166 * Math.sin((m * Math.PI) / 30)} ${-166 * Math.cos((m * Math.PI) / 30)} Z`} fill={K.lavande} />
+      {Array.from({ length: 12 }, (_, n) => <rect key={n} x={-6} y={-162} width={12} height={n % 3 ? 20 : 38} rx={6} fill={K.encre} transform={`rotate(${n * 30})`} />)}
+      <rect x={-12} y={-92} width={24} height={110} rx={12} fill={K.encre} transform={`rotate(${(h % 12) * 30 + m / 2})`} /><rect x={-8} y={-140} width={16} height={160} rx={8} fill={K.vif} transform={`rotate(${m * 6})`} /><circle r={19} fill={K.encre} />
+    </g>
+  </svg>
+);
+/** Un jeune, de dos à nous, casque sur la tête : une arche, comme dans nos dessins. Jamais un visage. `haut` : le sommet de sa tête. */
+export const Ado: React.FC<{ x: number; haut: number; large: number; couleur?: string }> = ({ x, haut, large, couleur = K.encre }) => {
+  const r = large / 2, y = haut + r;
+  return (
+    <svg width={L} height={H} viewBox={`0 0 ${L} ${H}`} style={{ position: "absolute", inset: 0 }}>
+      <path d={`M${x - r} ${H + 20} L ${x - r} ${y} A ${r} ${r} 0 0 1 ${x + r} ${y} L ${x + r} ${H + 20} Z`} fill={couleur} />
+      <path d={`M${x - r - 10} ${y + r * 0.28} L ${x - r - 10} ${y} A ${r + 10} ${r + 10} 0 0 1 ${x + r + 10} ${y} L ${x + r + 10} ${y + r * 0.28}`} fill="none" stroke={K.blanc} strokeWidth={large * 0.1} strokeLinecap="round" />
+      {[-1, 1].map((c) => <rect key={c} x={x + c * (r + 6) - large * 0.13} y={y} width={large * 0.26} height={large * 0.44} rx={large * 0.12} fill={K.vif} stroke={K.blanc} strokeWidth={large * 0.045} />)}
+    </svg>
+  );
+};
+/** Un enfant derrière son livre ouvert : une arche, deux mains, des traits à la place des mots. `haut` : le sommet de sa tête. */
+export const Enfant: React.FC<{ x: number; haut: number; large: number; couleur?: string }> = ({ x, haut, large, couleur = K.lilas }) => {
+  const r = large / 2, u = large / 300;
+  return (
+    <svg width={L} height={H} viewBox={`0 0 ${L} ${H}`} style={{ position: "absolute", inset: 0 }}>
+      <path d={`M${x - r} ${H + 20} L ${x - r} ${haut + r} A ${r} ${r} 0 0 1 ${x + r} ${haut + r} L ${x + r} ${H + 20} Z`} fill={couleur} />
+      <g transform={`translate(${x} ${haut + large * 1.24}) scale(${u})`}>
+        <path d="M0 48 C -50 14, -120 4, -186 20 L -186 -138 C -120 -154, -50 -144, 0 -110 Z" fill={K.blanc} stroke={K.encre} strokeWidth={9} strokeLinejoin="round" /><path d="M0 48 C 50 14, 120 4, 186 20 L 186 -138 C 120 -154, 50 -144, 0 -110 Z" fill="#F1EAFC" stroke={K.encre} strokeWidth={9} strokeLinejoin="round" />
+        <g stroke={K.lavande} strokeWidth={11} strokeLinecap="round" fill="none">{[0, 1, 2].map((n) => <g key={n}><path d={`M-34 ${-70 + n * 36} q -56 -24 -118 -18`} /><path d={`M34 ${-70 + n * 36} q 56 -24 118 -18`} /></g>)}</g>
+        {[-1, 1].map((c) => <ellipse key={c} cx={c * 172} cy={2} rx={34} ry={42} fill={couleur} stroke={K.encre} strokeWidth={9} />)}
+      </g>
+    </svg>
+  );
+};
+/** Un long soupir, qui sort de la bouche. */
+export const Soupir: React.FC<{ x: number; y: number; k?: number; couleur?: string }> = ({ x, y, k = 1, couleur = K.lilas }) => (
+  <svg width={L} height={H} viewBox={`0 0 ${L} ${H}`} style={{ position: "absolute", inset: 0 }}>
+    <g transform={`translate(${x} ${y}) scale(${k})`} fill="none" stroke={couleur} strokeWidth={19} strokeLinecap="round"><path d="M0 -22 C 90 -50, 170 -34, 236 -66 C 286 -92, 276 -146, 230 -140 C 200 -134, 200 -100, 224 -94" /><path d="M6 14 C 110 0, 210 24, 330 -6" /><path d="M0 50 C 80 60, 150 54, 214 84 C 262 108, 250 158, 208 150 C 182 144, 184 114, 206 110" /></g>
+  </svg>
+);

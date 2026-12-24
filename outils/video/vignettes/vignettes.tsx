@@ -1,6 +1,6 @@
 /** Une vignette par vidéo : une seule idée, un seul visage, trois à cinq mots que la vidéo dit vraiment, jamais la chute. */
 import React from "react";
-import { Arabe, Arche, Cadre, CadreMur, Carte, Decoupe, Filme, Flacon, H, Icone, K, L, Ligne, Logo, MainBouche, PoingJoue, Telephone, Tete, Union, visage } from "./base";
+import { Ado, Arabe, Arche, Cadre, CadreMur, Carte, Decoupe, Enfant, Filme, Flacon, H, Horloge, Icone, K, L, Ligne, Logo, MainBouche, Mois, PoingJoue, Rafale, Soupir, Telephone, Tete, Union, visage } from "./base";
 
 type Images = { blanc: string; violet: string };
 type V = { fond: string; dessin: React.FC<Images> };
@@ -289,6 +289,127 @@ const V34: React.FC<Images> = (i) => (
   </>
 );
 
+/** « Vas-y, Bilal. Donne-moi envie de venir chez vous. » Elle attend qu'on la convainque, et nous aussi. */
+const V74: React.FC<Images> = (i) => (
+  <>
+    <Arche x={540} haut={860} large={1000} couleur={K.vif} />
+    <Decoupe><Tete qui="k" yeux={[540, 1240]} large={590} lacet={0.1} tangage={0.05} roulis={-8} paupieres={0.3} v={visage("interroge", { sourcils: 0.62, arriere: -1.25, yeux: 0.92, ouvre: 0, large: 0.72, courbe: -0.42 })} /></Decoupe>
+    <Logo image={i.blanc} />
+    <Ligne y={392} taille={200} encre={K.blanc}>Donne<Union />moi</Ligne>
+    <Cadre y={592} taille={250} fond={K.lilas} encre={K.encre}>envie.</Cadre>
+  </>
+);
+
+/** « Récite. Non ! Plus long ! Non, la bouche ! Non, recommence ! » C'est lui, l'enfant : les reproches pleuvent. */
+const V18: React.FC<Images> = (i) => (
+  <>
+    <Arche x={540} haut={900} large={1000} couleur={K.violet} />
+    <Decoupe><Tete qui="b" yeux={[540, 1290]} large={520} lacet={0} tangage={0.3} roulis={-5} v={visage("gene", { sourcils: -0.1, inquiet: 1.5, yeux: 0.42, rieurs: 0.5, ouvre: 0.25, large: 1.15, courbe: -0.9, dents: 1 })} /></Decoupe>
+    <Rafale x={170} y={1090} taille={96} tourne={-9} vers={24} fond={K.encre} encre={K.blanc}>Non !</Rafale>
+    <Rafale x={918} y={1040} taille={112} tourne={8} vers={146}>Non !</Rafale>
+    <Rafale x={934} y={1420} taille={88} tourne={-6} vers={196} fond={K.encre} encre={K.blanc}>Non !</Rafale>
+    <Rafale x={156} y={1446} taille={104} tourne={7} vers={-12}>Non !</Rafale>
+    <Logo image={i.violet} />
+    <Ligne y={392} taille={200} encre={K.encre}>Récite.</Ligne>
+    <Cadre y={600} taille={144} fond={K.vif} encre={K.blanc}>Recommence !</Cadre>
+  </>
+);
+
+/** « Au bout de trois semaines, plus rien ! » Le mois s'arrête au milieu. */
+const V43: React.FC<Images> = (i) => (
+  <>
+    <Arche x={540} haut={860} large={1000} couleur="#3B1D66" />
+    <Decoupe couleur={K.violet} trait={8}><Tete qui="k" yeux={[384, 1240]} large={540} lacet={0.16} roulis={-4} regard={{ x: 0.9, y: -0.2 }} v={visage("interroge", { sourcils: 0.35, arriere: 0, inquiet: 0.95, yeux: 1.14, ouvre: 0.12, large: 0.86, courbe: -0.65 })} /></Decoupe>
+    <Mois x={856} y={1300} k={0.92} />
+    <Logo image={i.blanc} />
+    <Ligne y={404} taille={152} encre={K.blanc}>Trois semaines,</Ligne>
+    <Cadre y={580} taille={206} fond={K.lilas} encre={K.encre}>plus rien !</Cadre>
+  </>
+);
+
+/** « Quelle est la dernière sourate que votre enfant a apprise ? » « Euh… attends. » Elle cherche. Et vous ? */
+const V26: React.FC<Images> = (i) => (
+  <>
+    <Arche x={540} haut={860} large={1000} couleur={K.vif} />
+    <Decoupe><Tete qui="k" yeux={[540, 1240]} large={585} lacet={-0.18} tangage={-0.18} roulis={9} regard={{ x: -1.1, y: 1.3 }} v={visage("gene", { sourcils: 0.85, inquiet: 0.7, yeux: 1.24, rieurs: 0.15, ouvre: 0.3, large: 1.2, courbe: -0.25, dents: 1 })} /></Decoupe>
+    <Logo image={i.blanc} />
+    <Ligne y={396} taille={186} encre={K.blanc}>Sa dernière</Ligne>
+    <Cadre y={588} taille={222} fond={K.lilas} encre={K.encre}>sourate ?</Cadre>
+  </>
+);
+
+/** « Il a quinze ans. Et il ne vous le dira pas. » Un jeune, son casque sur les oreilles ; Bilal, lui, a compris. */
+const V55: React.FC<Images> = (i) => (
+  <>
+    <Arche x={540} haut={880} large={1000} couleur={K.violet} />
+    <Decoupe><Tete qui="b" yeux={[384, 1250]} large={548} lacet={0.05} roulis={-5} v={visage("grave", { sourcils: 0.25, inquiet: 0.9, yeux: 1.14, ouvre: 0, large: 0.86, courbe: -0.3 })} /></Decoupe>
+    <Ado x={862} haut={1210} large={290} />
+    <Logo image={i.violet} />
+    <Ligne y={392} taille={204} encre={K.encre}>Il ne vous</Ligne>
+    <Cadre y={594} taille={194} fond={K.vif} encre={K.blanc}>le dira pas.</Cadre>
+  </>
+);
+
+/** « Pas un seul ouf. » Le sien est en route. */
+const V15: React.FC<Images> = (i) => (
+  <>
+    <Arche x={540} haut={860} large={1000} couleur="#3B1D66" />
+    <Decoupe couleur={K.violet} trait={8}><Tete qui="k" yeux={[440, 1240]} large={575} lacet={0.12} tangage={-0.1} roulis={-9} regard={{ x: 0.2, y: 1.3 }} paupieres={0.26} bouche={{ ouvre: 0.32, large: 0.42 }} v={visage("reflexion", { sourcils: 0.5, arriere: 0, inquiet: 0.7, yeux: 0.98, ouvre: 0.3, large: 0.42, courbe: -0.2, dents: 0 })} /></Decoupe>
+    <Soupir x={508} y={1600} k={1.28} />
+    <Logo image={i.blanc} />
+    <Ligne y={396} taille={186} encre={K.blanc}>Pas un seul</Ligne>
+    <Cadre y={588} taille={236} fond={K.lilas} encre={K.encre}>« ouf ».</Cadre>
+  </>
+);
+
+/** « Cinq minutes. Dix minutes… » « Et personne ne te dit rien ! » Dix-huit heures dix, et l'écran reste vide. */
+const V46: React.FC<Images> = (i) => (
+  <>
+    <Arche x={540} haut={880} large={1000} couleur={K.vif} />
+    <Decoupe><Tete qui="b" yeux={[384, 1250]} large={548} lacet={0.18} roulis={-5} regard={{ x: 1.2, y: 0.05 }} v={visage("reflexion", { sourcils: -0.55, arriere: 0.75, yeux: 0.98, ouvre: 0, large: 0.8, courbe: -0.7 })} /></Decoupe>
+    <Horloge x={846} y={1240} k={0.98} h={18} m={10} />
+    <Logo image={i.blanc} />
+    <Ligne y={400} taille={168} encre={K.blanc}>Dix minutes…</Ligne>
+    <Cadre y={586} taille={206} fond={K.lilas} encre={K.encre}>Personne.</Cadre>
+  </>
+);
+
+/** « Elles vous cachent quelque chose. » Derrière un seul h, deux lettres arabes. */
+const V28: React.FC<Images> = (i) => (
+  <>
+    <Arche x={540} haut={860} large={1000} couleur={K.violet} />
+    <Decoupe><Tete qui="k" yeux={[356, 1262]} large={520} lacet={0.22} roulis={5} regard={{ x: 1.25, y: 0 }} v={visage("reflexion", { sourcils: 0.1, arriere: 1.1, yeux: 0.98, ouvre: 0, large: 0.74, courbe: -0.1 })} /></Decoupe>
+    <Carte x={740} y={1034} large={262} haut={340} tourne={-13} fond={K.encre}><Arabe taille={170} haut={200} top={-14} encre={K.blanc}>ح</Arabe></Carte>
+    <Carte x={940} y={1024} large={236} haut={340} tourne={8} fond={K.profond}><Arabe taille={280} haut={200} top={0} encre={K.blanc}>ه</Arabe></Carte>
+    <Carte x={862} y={1310} large={350} haut={380} tourne={-2}><div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", font: "900 330px/1 'DM Sans'", color: K.vif, paddingBottom: 26 }}>h</div></Carte>
+    <Logo image={i.violet} />
+    <Ligne y={400} taille={170} encre={K.encre}>Elles cachent</Ligne>
+    <Cadre y={584} taille={146} fond={K.vif} encre={K.blanc}>quelque chose.</Cadre>
+  </>
+);
+
+/** « Comment l'aider ? Moi-même, je ne sais pas lire. » L'enfant a son livre ; le papa n'ose pas le dire. */
+const V42: React.FC<Images> = (i) => (
+  <>
+    <Decoupe><Tete qui="b" yeux={[376, 1240]} large={540} lacet={0.22} tangage={0.12} roulis={-7} regard={{ x: 1.1, y: -0.75 }} v={visage("gene", { sourcils: 0.35, inquiet: 1.3, yeux: 1.1, rieurs: 0, ouvre: 0, large: 0.82, courbe: -0.45, dents: 0 })} /></Decoupe>
+    <Enfant x={846} haut={1230} large={300} />
+    <Logo image={i.blanc} />
+    <Ligne y={392} taille={206} encre={K.blanc}>Comment</Ligne>
+    <Cadre y={592} taille={236} fond={K.lilas} encre={K.encre}>l’aider ?</Cadre>
+  </>
+);
+
+/** « Tu n'as pas été sage ? Va réciter ta sourate ! » « Oh non… Pas ça. » La voix vient d'à côté, elle grimace. */
+const V14: React.FC<Images> = (i) => (
+  <>
+    <Arche x={540} haut={860} large={1000} couleur={K.vif} />
+    <Decoupe><Tete qui="k" yeux={[520, 1240]} large={585} lacet={-0.12} roulis={-6} regard={{ x: 1.25, y: 0.35 }} v={visage("gene", { sourcils: 0.5, inquiet: 1.35, yeux: 1.3, rieurs: 0, ouvre: 0.42, large: 1.15, courbe: -0.95, dents: 1 })} /></Decoupe>
+    <Logo image={i.blanc} />
+    <Ligne y={392} taille={200} encre={K.blanc}>Va réciter</Ligne>
+    <Cadre y={592} taille={176} fond={K.lilas} encre={K.encre} queue="cote">ta sourate !</Cadre>
+  </>
+);
+
 export const VIGNETTES: Record<string, V> = {
   v36: { fond: K.violet, dessin: V36 },
   v69: { fond: K.violet, dessin: V69 },
@@ -312,5 +433,15 @@ export const VIGNETTES: Record<string, V> = {
   v112: { fond: K.lilas, dessin: V112 },
   v07: { fond: K.violet, dessin: V07 },
   v34: { fond: K.lilas, dessin: V34 },
+  v74: { fond: K.violet, dessin: V74 },
+  v18: { fond: K.lilas, dessin: V18 },
+  v43: { fond: K.nuit, dessin: V43 },
+  v26: { fond: K.violet, dessin: V26 },
+  v55: { fond: K.lilas, dessin: V55 },
+  v15: { fond: K.nuit, dessin: V15 },
+  v46: { fond: K.violet, dessin: V46 },
+  v28: { fond: K.lilas, dessin: V28 },
+  v42: { fond: K.nuit, dessin: V42 },
+  v14: { fond: K.violet, dessin: V14 },
 };
 export const Vignette: React.FC<{ nom: string; images: Images }> = ({ nom, images }) => { const { fond, dessin: D } = VIGNETTES[nom]; return <div style={{ position: "relative", width: L, height: H, background: fond, overflow: "hidden" }}><D {...images} /></div>; };

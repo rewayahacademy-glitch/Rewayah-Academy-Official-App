@@ -30,7 +30,7 @@ article h3{margin-top:14px}article p{margin-top:4px;color:var(--doux);flex:1}
 .choix button,.envoi{min-height:48px;border-radius:14px;border:1.5px solid var(--trait);background:none;color:var(--ink);font:650 16px/20px PJ,sans-serif;cursor:pointer}
 .choix button[aria-pressed=true],.envoi{background:var(--violet);border-color:var(--violet);color:#fff}
 .mot{margin-top:12px}.mot label{display:block;font-weight:600}.mot textarea{display:block;width:100%;margin:6px 0 10px;border-radius:14px;border:1.5px solid var(--trait);background:var(--bg);color:var(--ink);font:16px/1.5 PJ,sans-serif;padding:12px;min-height:92px;resize:vertical}.envoi{width:100%}
-.prendre{margin-top:12px;min-height:48px;width:100%;border:0;border-radius:14px;background:light-dark(#E4D6FF,#3A2766);color:var(--ink);font:650 16px/20px PJ,sans-serif;cursor:pointer}.six .prendre{grid-column:1/-1}a{color:var(--lien)}.etat{font-size:15px;margin-top:10px!important;flex:none!important}.etat:empty{display:none}
+.tout{min-height:48px;padding:0 22px;margin-top:16px;border:0;border-radius:14px;background:var(--violet);color:#fff;font:650 16px/20px PJ,sans-serif;cursor:pointer}.tout[disabled]{opacity:.6;cursor:default}.prendre{margin-top:12px;min-height:48px;width:100%;border:0;border-radius:14px;background:light-dark(#E4D6FF,#3A2766);color:var(--ink);font:650 16px/20px PJ,sans-serif;cursor:pointer}.six .prendre{grid-column:1/-1}a{color:var(--lien)}.etat{font-size:15px;margin-top:10px!important;flex:none!important}.etat:empty{display:none}
 :focus-visible{outline:3px solid var(--violet);outline-offset:3px}
 section{padding:44px 0 4px}
 .grilles{display:grid;gap:24px;margin-top:20px}@media(min-width:760px){.grilles{grid-template-columns:1fr 1fr;gap:40px}}
@@ -47,11 +47,17 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 <div class="haut"><div class="l">
 <h1>Vos vignettes</h1>
 <p class="intro">Vous avez gardé les trois premières. Voici les six vidéos qui partent d'ici dimanche matin, à l'heure de Guinée. Touchez « Je garde » sous celles qui vous plaisent : je pose l'image sur Facebook avant le départ. Rien ne change en ligne sans vous.</p>
+<button class="tout" data-z="six">Je garde les six</button>
 <div class="six" id="six"></div>
 </div></div>
 <div class="l">
+<section><h2>Les dix suivantes, jusqu'au 1er janvier</h2>
+<p class="intro">Sur Facebook, l'outil qui envoie ces dix-là n'accepte pas d'image : elle se changera après le départ, à la main.</p>
+<button class="tout" data-z="dix">Je garde les dix</button>
+<div class="six" id="dix"></div></section>
 <section><h2>Les douze vidéos gardées hier, et la 2</h2>
 <p class="intro">La 2 part ce matin à 9 h : son image se changera à la main, après. Les douze autres sortent en janvier et en février, et leur vignette partira avec elles.</p>
+<button class="tout" data-z="suite">Je garde les treize</button>
 <div class="six" id="suite"></div></section>
 <section><h2>Vos trois premières, avant et après</h2>
 <p class="intro">Ces vidéos sont déjà en ligne : l'image se change à la main. Téléchargez-la, puis suivez <a href="#changer">la marche, plus bas</a>.</p>
@@ -104,12 +110,22 @@ const T=[["02","Cœur ou chien ?","Jeudi 24, 9 h","Le cœur et le chien sont de
 ["107","Il y a une réponse","Le 3 février","Elle lève les yeux. Rien d'autre : le sujet est grave.","Khadija lève les yeux : Et si on vous répondait ?"],
 ["90","Guider, ou se perdre ?","Le 6 février","Elle a reconnu la coupable : la lettre qu'on n'arrive jamais à dire.","Khadija regarde une lettre arabe de travers : C’est elle !"],
 ["07","Sept versets","Le 7 février","Tout le monde dit oui ; elle a pourtant l'air d'en savoir plus.","Khadija lève un sourcil en souriant : Tu connais la Fatiha ?"]];
-const TOUT=[...V,...P,...T],$=i=>document.getElementById(i);
+const X=[["74","Je dors","Dimanche 27, 18 h 30","Elle attend qu'on la convainque. Nous aussi.","Khadija, pas convaincue : Donne-moi envie."],
+["18","Une seule erreur","Lundi 28, 9 h","Les reproches pleuvent : c'est ce que vit un enfant.","Bilal grimace sous quatre « Non ! » : Récite. Recommence !"],
+["43","Il a déjà arrêté","Lundi 28, 18 h 30","Le mois s'arrête au milieu.","Khadija regarde un calendrier à moitié vide : Trois semaines, plus rien !"],
+["26","Le berger","Mardi 29, 9 h","Elle cherche la réponse. Et vous, vous la connaissez ?","Khadija cherche, les yeux en l'air : Sa dernière sourate ?"],
+["55","Il a quinze ans","Mardi 29, 18 h 30","Un jeune, son casque sur les oreilles. Bilal a compris.","Bilal à côté d'un jeune au casque, de dos : Il ne vous le dira pas."],
+["15","Dix ans sans un ouf","Mercredi 30, 9 h","Le défi du soir ; son soupir à elle est déjà parti.","Khadija soupire : Pas un seul « ouf »."],
+["46","Dix-huit heures","Mercredi 30, 18 h 30","Dix minutes de retard, et personne ne prévient.","Bilal regarde l'horloge, dix-huit heures dix : Dix minutes… Personne."],
+["28","En lettres françaises","Jeudi 31, 9 h","Derrière un seul h, deux lettres arabes.","Khadija regarde de côté une carte h qui cache deux lettres arabes : Elles cachent quelque chose."],
+["42","Moi, je ne sais pas lire","Jeudi 31, 18 h 30","L'enfant a son livre ; son papa n'ose pas le dire.","Bilal regarde un enfant qui lit : Comment l’aider ?"],
+["14","Pas une punition","Vendredi 1er janvier, 9 h","La voix vient d'à côté, elle grimace.","Khadija grimace sous une bulle : Va réciter ta sourate !"]];
+const TOUT=[...V,...P,...X,...T],$=i=>document.getElementById(i);
 const img=(n,q,alt)=>`<button class="v" data-g="${q==="avant"?`images/avant-${n}.jpg`:`grandes/${n}.png`}" aria-label="Voir en grand : ${alt}"><img src="images/${q}-${n}.jpg" alt="${alt}" width="${q==="avant"?540:720}" height="${q==="avant"?960:1280}" ${q==="apres"?'loading="lazy"':""}></button>`;
 const choix=`<div class="choix"><button data-c="garder" aria-pressed="false">Je garde</button><button data-c="revoir" aria-pressed="false">À revoir</button></div>`;
 const suite=n=>`<form class="mot" hidden><label for="mot${n}">Ce qu'il faut changer</label><textarea id="mot${n}"></textarea><button class="envoi">Envoyer</button></form><button class="prendre" hidden>Télécharger l'image</button><p class="etat" role="status"></p>`;
 const carte=([n,t,q,d,a])=>`<article id="v${n}" data-n="${n}">${img(n,"apres",a)}<div><h3>${t}</h3><p class="quand">${q}</p><p>${d}</p>${choix}</div>${suite(n)}</article>`;
-$("six").innerHTML=P.map(carte).join("");$("suite").innerHTML=T.map(carte).join("");
+$("six").innerHTML=P.map(carte).join("");$("dix").innerHTML=X.map(carte).join("");$("suite").innerHTML=T.map(carte).join("");
 $("trio").innerHTML=V.map(([n,t,d,a])=>`<article id="v${n}" data-n="${n}"><div class="paire"><figure><figcaption>Avant</figcaption>${img(n,"avant",`ancienne image de la vidéo ${n}`)}</figure><figure><figcaption>Après</figcaption>${img(n,"apres",a)}</figure></div><h3>${t}</h3><p>${d}</p>${choix}${suite(n)}</article>`).join("");
 const petite=(f,a)=>`<img src="images/${f}.jpg" alt="${a}" loading="lazy">`;
 $("av").innerHTML=["75","69","36"].map(n=>petite("avant-"+n,"Vidéo "+n)).join("");
@@ -130,6 +146,7 @@ for(const a of document.querySelectorAll("article")){
  a.querySelector("form").onsubmit=e=>{e.preventDefault();garde(a,{choix:"revoir",note:a.querySelector("textarea").value.trim()})};
  a.querySelector(".prendre").onclick=async()=>{const e=a.querySelector(".etat"),s=await sauve;try{e.textContent="Je prépare l'image…";const r=await fetch(`grandes/${a.dataset.n}.png`);await s.save({filename:`vignette-${a.dataset.n}.png`,data:await r.blob()});e.textContent="Image téléchargée."}catch(x){e.textContent=x?.code==="declined"?"":"Le téléchargement n'a pas marché. Touchez encore une fois."}};
 }
+for(const t of document.querySelectorAll(".tout"))t.onclick=async()=>{t.disabled=true;for(const a of $(t.dataset.z).querySelectorAll("article"))if(!a.querySelector("[aria-pressed=true]")){const d={choix:"garder",note:""};montre(a,d);await garde(a,d)}t.disabled=false};
 base.then(b=>b&&b.collection("avis").onSnapshot(s=>{for(const d of s.docs){const a=$(d.id);if(a)montre(a,d.data())}},()=>{}));
 const h=window.claude?.hot;h?.snapshot?.(()=>({m:Object.fromEntries(TOUT.map(v=>[v[0],$("mot"+v[0]).value]).filter(x=>x[1]))}));h?.ready?.(d=>{if(d?.m&&!Array.isArray(d.m))for(const n in d.m){const t=$("mot"+n);if(t&&!t.value)t.value=d.m[n]}});
 }
