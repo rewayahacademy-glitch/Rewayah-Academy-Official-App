@@ -250,6 +250,8 @@ scenarios_studio.sql
 # Contrats : mise en vigueur, lecture, signature, exemplaire, papiers pour les démarches ; compte toute la base.
 isole scenarios_contrats.sql
 scenarios_supports_payants.sql
+# « Écrire à la classe » (23/12) : l'enseignant de la séance seul écrit ; participants, famille et direction relisent.
+scenarios_ecrire_a_la_classe.sql
 # Pièces d'identité effacées à la fin de leur durée (23/12) : essai à blanc, règle, droits ; compte toute la base.
 isole scenarios_effacement_pieces.sql
 # Un compte supprimé l'est en entier (23/12) : candidature, contrats, versement, courriels ; la personne d'à côté ne bouge pas.
@@ -269,5 +271,3 @@ scenarios_livres_classe.sql
 scenarios_juz_amma_ouvert.sql
 # L'enseignant qui donne la séance, lu par l'élève et sa famille ; pas de message d'absence pour un cours non tenu (24/12).
 scenarios_enseignant_effectif_eleve.sql
-# « Écrire à la classe » (23/12) : l'enseignant de la séance seul écrit ; participants, famille et direction relisent.
-scenarios_ecrire_a_la_classe.sql
