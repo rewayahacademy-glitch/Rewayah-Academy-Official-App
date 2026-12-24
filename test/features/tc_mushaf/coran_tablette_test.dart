@@ -119,4 +119,41 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  for (final Size taille in const <Size>[tabletteDebout, tabletteCouchee]) {
+    testWidgets('$taille, lecture agrandie : la page se tourne au doigt, la '
+        'suivante vient de la gauche', (WidgetTester tester) async {
+      await _ouvrir(tester, taille, mode: ModeRenduCoran.versetAgrandi);
+      String entete() => tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byKey(MushafPage.enteteKey),
+              matching: find.byType(Text),
+            ),
+          )
+          .map((Text x) => x.data ?? '')
+          .join(' | ');
+      expect(entete(), contains('293'));
+      await tester.fling(
+        find.byType(FeuilletageDesModes),
+        const Offset(300, 0),
+        1200,
+      );
+      await tester.pumpAndSettle();
+      expect(entete(), contains('294'));
+      await tester.tap(find.bySemanticsLabel(t.eleve.coran.pagePrecedente));
+      await tester.pumpAndSettle();
+      expect(entete(), contains('293'));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets(
+    'ordinateur, lecture agrandie : la souris garde la selection du texte',
+    (WidgetTester tester) async {
+      await _ouvrir(tester, ordinateur, mode: ModeRenduCoran.versetAgrandi);
+      expect(find.byType(FeuilletageDesModes), findsNothing);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 }
