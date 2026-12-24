@@ -18836,7 +18836,7 @@ class _Traductions$livresClasse$descriptions$en extends Traductions$livresClasse
 	@override String get apprendre => 'From the letters to reading in the Quran, lesson by lesson. Every line has its number.';
 	@override String get ablutions => 'The steps of the ablutions, in order: one drawing and one sentence per page.';
 	@override String get priere => 'The movements of the prayer, in order: a drawing, and what we say.';
-	@override String get invocations => 'The words of every day, from waking up to going to sleep: one per page.';
+	@override String get invocations => 'Daily supplications, from waking up to going to sleep: one per page.';
 }
 
 // Path: livresClasse.parties

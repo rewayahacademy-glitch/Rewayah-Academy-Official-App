@@ -19620,7 +19620,7 @@ class _Traductions$livresClasse$descriptions$ar extends Traductions$livresClasse
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get coran => 'سورة الفاتحة والجزء الأخير من القرآن الكريم، بخطّ كبير وأسطر قليلة في كلّ صفحة.';
+	@override String get coran => 'سورة الفاتحة وجزء عمّ، بخطّ كبير وأسطر قليلة في كلّ صفحة.';
 	@override String get apprendre => 'من الحروف إلى القراءة في المصحف، درسًا بعد درس. ولكلّ سطر رقمه.';
 	@override String get ablutions => 'أعمال الوضوء بالترتيب: رسم وجملة في كلّ صفحة.';
 	@override String get priere => 'أعمال الصلاة بالترتيب: رسم، وما يُقال.';
