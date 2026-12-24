@@ -8,6 +8,7 @@ import '../theme/app_mouvement.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
+import 'pile_cartes.dart';
 
 /// Un bloc de chargement, a la forme du contenu final.
 ///
@@ -43,7 +44,8 @@ class Skeleton extends StatefulWidget {
     this.differe = true,
   }) : lignes = 1,
        fractionDerniere = 1,
-       tableDense = false;
+       tableDense = false,
+       colonnesMax = 1;
 
   /// Cree la forme d'un paragraphe : [lignes] lignes, la derniere plus courte.
   ///
@@ -53,21 +55,24 @@ class Skeleton extends StatefulWidget {
     : hauteur = AppSpacing.md,
       largeur = null,
       fractionDerniere = 0.6,
-      tableDense = false;
+      tableDense = false,
+      colonnesMax = 1;
 
   /// Cree la forme d'une liste de cartes.
   const Skeleton.liste({this.lignes = 3, super.key, this.differe = true})
     : hauteur = AppSpacing.respiration,
       largeur = null,
       fractionDerniere = 1,
-      tableDense = false;
+      tableDense = false,
+      colonnesMax = 1;
 
   /// Cree la forme d'une carte d'eleve (ChildCard / Bento).
   const Skeleton.carteEleve({this.lignes = 2, super.key, this.differe = true})
     : hauteur = 112.0,
       largeur = null,
       fractionDerniere = 1,
-      tableDense = false;
+      tableDense = false,
+      colonnesMax = 1;
 
   /// Cree la forme d'une tuile Bento de taille personnalisee.
   const Skeleton.tuileBento({
@@ -76,6 +81,20 @@ class Skeleton extends StatefulWidget {
     super.key,
     this.differe = true,
   }) : lignes = 1,
+       fractionDerniere = 1,
+       tableDense = false,
+       colonnesMax = 1;
+
+  /// Cree la forme de [lignes] cartes rangees par `GrilleCartes` : cote a cote
+  /// des que la place le permet, comme les cartes qu'elles remplacent. Un seul
+  /// squelette pour toute la grille : un seul delai, un seul reflet.
+  const Skeleton.grille({
+    this.lignes = 2,
+    this.colonnesMax = 2,
+    this.hauteur = 160.0,
+    super.key,
+    this.differe = true,
+  }) : largeur = null,
        fractionDerniere = 1,
        tableDense = false;
 
@@ -90,7 +109,8 @@ class Skeleton extends StatefulWidget {
     : hauteur = AppSpacing.lg,
       largeur = null,
       fractionDerniere = 1,
-      tableDense = true;
+      tableDense = true,
+      colonnesMax = 1;
 
   /// Cree la forme d'une ligne de calendrier / timeline.
   const Skeleton.ligneTimeline({
@@ -100,7 +120,8 @@ class Skeleton extends StatefulWidget {
   }) : hauteur = AppSpacing.xxl,
        largeur = null,
        fractionDerniere = 1,
-       tableDense = false;
+       tableDense = false,
+       colonnesMax = 1;
 
   /// La hauteur d'un bloc.
   final double hauteur;
@@ -117,6 +138,9 @@ class Skeleton extends StatefulWidget {
   /// Vrai : les blocs sont poses au pas d'une ligne de table dense, pas au
   /// pas d'un paragraphe ([Skeleton.tableDense]).
   final bool tableDense;
+
+  /// Le nombre de blocs cote a cote, au plus. Un : les blocs s'empilent.
+  final int colonnesMax;
 
   /// Faux pour afficher immediatement, sans le delai de 200 ms.
   ///
@@ -196,6 +220,16 @@ class _SkeletonState extends State<Skeleton>
 
     final AppPalette palette = AppPalette.of(context);
     final AppMetriques metriques = AppMetriques.of(context);
+    if (widget.colonnesMax > 1) {
+      return ExcludeSemantics(
+        child: GrilleCartes(
+          colonnesMax: widget.colonnesMax,
+          children: <Widget>[
+            for (int i = 0; i < widget.lignes; i++) _bloc(palette, metriques),
+          ],
+        ),
+      );
+    }
     // Entre deux blocs : un paragraphe respire d'un pas moyen ; une table
     // dense se pose au pas de ses lignes (cible tactile du mode + 8), pour que
     // le contenu qui arrive ne decale rien.
