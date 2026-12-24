@@ -479,8 +479,8 @@ class Traductions$salle$fr {
 	late final Traductions$salle$gestes$fr gestes = Traductions$salle$gestes$fr.internal(_root);
 	late final Traductions$salle$arrivee$fr arrivee = Traductions$salle$arrivee$fr.internal(_root);
 
-	/// fr: 'Votre professeur n'est pas encore arrivé'
-	String get seulEnseignant => 'Votre professeur n\'est pas encore arrivé';
+	/// fr: 'Votre enseignant n'est pas encore arrivé'
+	String get seulEnseignant => 'Votre enseignant n\'est pas encore arrivé';
 
 	/// fr: 'Restez sur cet écran : la séance commence dès que votre enseignant entre.'
 	String get seulEnseignantDetail => 'Restez sur cet écran : la séance commence dès que votre enseignant entre.';
@@ -7816,8 +7816,8 @@ class Traductions$salle$phraseClasse$fr {
 	/// fr: 'Écrire à la classe'
 	String get titre => 'Écrire à la classe';
 
-	/// fr: 'Toute la classe lit votre phrase en haut de la salle. Les familles et la direction la relisent dans l'historique.'
-	String get quiLit => 'Toute la classe lit votre phrase en haut de la salle. Les familles et la direction la relisent dans l\'historique.';
+	/// fr: 'Toute la classe lit votre phrase en haut de la salle. Les familles et la direction la relisent dans l'historique, même si vous la retirez de l'écran.'
+	String get quiLit => 'Toute la classe lit votre phrase en haut de la salle. Les familles et la direction la relisent dans l\'historique, même si vous la retirez de l\'écran.';
 
 	/// fr: 'Votre phrase'
 	String get champ => 'Votre phrase';
@@ -7843,8 +7843,11 @@ class Traductions$salle$phraseClasse$fr {
 	/// fr: 'La phrase n'est pas partie. Réessayez.'
 	String get echec => 'La phrase n\'est pas partie. Réessayez.';
 
-	/// fr: 'Vue par toute la classe depuis {heure}'
-	String vueDepuis({required Object heure}) => 'Vue par toute la classe depuis ${heure}';
+	/// fr: 'La séance est terminée : la phrase n'est pas partie.'
+	String get seanceFinie => 'La séance est terminée : la phrase n\'est pas partie.';
+
+	/// fr: 'Affichée à toute la classe depuis {heure}'
+	String vueDepuis({required Object heure}) => 'Affichée à toute la classe depuis ${heure}';
 
 	/// fr: 'Retirer'
 	String get retirer => 'Retirer';
@@ -21300,11 +21303,11 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Le remplacement n'est plus nécessaire : l'enseignant de la classe est arrivé. Merci d'avoir été prêt.'
 	String get remplacementInutile => 'Le remplacement n\'est plus nécessaire : l\'enseignant de la classe est arrivé. Merci d\'avoir été prêt.';
 
-	/// fr: 'Le professeur titulaire n'est pas dans la salle. L'académie cherche un remplaçant : restez dans la salle.'
-	String get titulaireEnRetard => 'Le professeur titulaire n\'est pas dans la salle. L\'académie cherche un remplaçant : restez dans la salle.';
+	/// fr: 'L'enseignant titulaire n'est pas dans la salle. L'académie cherche un remplaçant : restez dans la salle.'
+	String get titulaireEnRetard => 'L\'enseignant titulaire n\'est pas dans la salle. L\'académie cherche un remplaçant : restez dans la salle.';
 
-	/// fr: 'Un professeur titulaire n'est pas dans sa salle. Un remplaçant est recherché : voir le planning.'
-	String get titulaireEnRetardDirection => 'Un professeur titulaire n\'est pas dans sa salle. Un remplaçant est recherché : voir le planning.';
+	/// fr: 'Un enseignant titulaire n'est pas dans sa salle. Un remplaçant est recherché : voir le planning.'
+	String get titulaireEnRetardDirection => 'Un enseignant titulaire n\'est pas dans sa salle. Un remplaçant est recherché : voir le planning.';
 
 	/// fr: 'Un remplaçant arrive : restez dans la salle.'
 	String get remplacantArrive => 'Un remplaçant arrive : restez dans la salle.';
@@ -52551,6 +52554,24 @@ class Traductions$enseignant$journee$sesEleves$fr {
 
 	/// fr: 'Depuis {duree}'
 	String depuis({required Object duree}) => 'Depuis ${duree}';
+
+	/// fr: '(one) {{prenoms} vous attend.} (other) {{prenoms} vous attendent.}'
+	String attendentElles({required num n, required Object prenoms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${prenoms} vous attend.',
+		other: '${prenoms} vous attendent.',
+	);
+
+	/// fr: '(one) {{n} élève vous attend.} (other) {{n} élèves vous attendent.}'
+	String attendentNombreElles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} élève vous attend.',
+		other: '${n} élèves vous attendent.',
+	);
+
+	/// fr: '(one) {Lire la suite : {n} autre élève} (other) {Lire la suite : {n} autres élèves}'
+	String suiteElles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Lire la suite : ${n} autre élève',
+		other: 'Lire la suite : ${n} autres élèves',
+	);
 
 	/// fr: '(one) {{prenoms} vous attend.} (other) {{prenoms} vous attendent.}'
 	String attendent({required num n, required Object prenoms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,

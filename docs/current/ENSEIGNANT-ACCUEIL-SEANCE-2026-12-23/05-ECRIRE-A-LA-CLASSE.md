@@ -68,3 +68,9 @@ phrase), UPDATE 3 (retirer une phrase de l'écran). Scénario : `supabase/tests/
 Matrice des conversations : ce n'est pas une conversation (aucune réponse, aucun fil, aucun non lu) ; elle n'y a pas de ligne.
 
 Images : `docs/current/captures/E2E/ECRIRE-A-LA-CLASSE/`.
+
+## Reste à faire, dans la prochaine migration du lot
+
+- Le serveur accepte une phrase faite de seuls retours à la ligne ou tabulations : il n'enlève que les espaces. L'application, elle,
+  refuse déjà une phrase vide. À corriger au serveur (relecture du 24/12/2026).
+- « Vu aujourd'hui » se décide au fuseau de la personne connectée : à vérifier pour un enseignant en voyage.

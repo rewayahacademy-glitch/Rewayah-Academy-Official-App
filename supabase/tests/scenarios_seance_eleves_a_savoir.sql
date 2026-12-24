@@ -38,18 +38,20 @@ BEGIN
 END $$;
 
 SET LOCAL session_replication_role = replica;
-INSERT INTO auth.users (id) SELECT pg_temp.u(x) FROM unnest(ARRAY['1','2','3','11','12','13','14','15']) x;
+INSERT INTO auth.users (id) SELECT pg_temp.u(x) FROM unnest(ARRAY['1','2','3','11','12','13','14','15','21','31']) x;
 INSERT INTO public.households (id) VALUES (pg_temp.u('901'));
 INSERT INTO public.profiles (id, immutable_id, role, first_name, last_name, account_status, gender) VALUES
   (pg_temp.u('1'), 'SE-T1', 'teacher', 'Titulaire', 'Se', 'active', 'male'),
   (pg_temp.u('2'), 'SE-T2', 'teacher', 'Remplacant', 'Se', 'active', 'male'),
-  (pg_temp.u('3'), 'SE-T3', 'teacher', 'Autre', 'Se', 'active', 'male');
+  (pg_temp.u('3'), 'SE-T3', 'teacher', 'Autre', 'Se', 'active', 'male'),
+  (pg_temp.u('31'), 'SE-A1', 'admin', 'Direction', 'Se', 'active', 'male');
 INSERT INTO public.profiles (id, immutable_id, role, first_name, last_name, account_status, gender, household_id) VALUES
   (pg_temp.u('11'), 'SE-E1', 'student', 'Aarif', 'Se', 'active', 'male', pg_temp.u('901')),
   (pg_temp.u('12'), 'SE-E2', 'student', 'Bilal', 'Se', 'active', 'male', pg_temp.u('901')),
   (pg_temp.u('13'), 'SE-E3', 'student', 'Hatim', 'Se', 'active', 'male', pg_temp.u('901')),
   (pg_temp.u('14'), 'SE-E4', 'student', 'Yanis', 'Se', 'active', 'male', pg_temp.u('901')),
-  (pg_temp.u('15'), 'SE-E5', 'student', 'Zayd', 'Se', 'active', 'male', pg_temp.u('901'));
+  (pg_temp.u('15'), 'SE-E5', 'student', 'Zayd', 'Se', 'active', 'male', pg_temp.u('901')),
+  (pg_temp.u('21'), 'SE-G1', 'guardian', 'Parent', 'Se', 'active', 'male', pg_temp.u('901'));
 INSERT INTO public.groupes (id, teacher_id, type_public, weekday, hour_local, timezone_iana, libelle, seuil_max)
 VALUES (pg_temp.u('c1'), pg_temp.u('1'), 'adulte', 3, 18, 'Asia/Riyadh', 'SE classe', 6);
 -- 201 : il y a 7 jours, aucune entree enregistree ; 202 : il y a 3 jours, tenue ; 203 : la prochaine ; 204 : remplacee ;
@@ -93,6 +95,8 @@ SELECT pg_temp.egal(pg_temp.lu('2', 'teacher', '204'), 'remplacement Aarif=- Bil
 SELECT pg_temp.egal(pg_temp.lu('1', 'teacher', '204'), 'refus', '5 : le titulaire remplace n enseigne pas cette seance');
 SELECT pg_temp.egal(pg_temp.lu('3', 'teacher', '203'), 'refus', '6 : un autre enseignant est refuse');
 SELECT pg_temp.egal(pg_temp.lu('11', 'student', '203'), 'refus', '7 : un eleve est refuse');
+SELECT pg_temp.egal(pg_temp.lu('21', 'guardian', '203'), 'refus', '7 bis : un parent est refuse');
+SELECT pg_temp.egal(pg_temp.lu('31', 'admin', '203'), 'refus', '7 ter : la direction est refusee');
 SELECT pg_temp.egal(pg_temp.lu('1', 'teacher', '999'), 'refus', '8 : une seance inconnue, la meme reponse');
 SELECT pg_temp.egal((NOT has_function_privilege('anon', 'public.seance_eleves_a_savoir(uuid)', 'EXECUTE'))::text, 'true',
   '9 : anon n appelle pas');

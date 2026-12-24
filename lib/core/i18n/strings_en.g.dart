@@ -4098,7 +4098,7 @@ class _Traductions$salle$phraseClasse$en extends Traductions$salle$phraseClasse$
 
 	// Translations
 	@override String get titre => 'Write to the class';
-	@override String get quiLit => 'The whole class reads your message at the top of the room. Families and the management can read it again in the session history.';
+	@override String get quiLit => 'The whole class reads your message at the top of the room. Families and the management can read it again in the session history, even after you remove it from the screen.';
 	@override String get champ => 'Your message';
 	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} character left',
@@ -4109,6 +4109,7 @@ class _Traductions$salle$phraseClasse$en extends Traductions$salle$phraseClasse$
 	@override String tropLongue({required Object max}) => 'Too long: ${max} characters at most.';
 	@override String get tropDePhrases => 'You have reached the number of messages allowed for this session.';
 	@override String get echec => 'Your message was not sent. Try again.';
+	@override String get seanceFinie => 'The session has ended, so your message was not sent.';
 	@override String vueDepuis({required Object heure}) => 'On everyone\'s screen since ${heure}';
 	@override String get retirer => 'Remove';
 	@override String get retirerEchec => 'We could not remove the message. Try again.';
@@ -25522,6 +25523,18 @@ class _Traductions$enseignant$journee$sesEleves$en extends Traductions$enseignan
 	@override String vuDate({required Object jour, required Object mois}) => 'Seen on ${jour} ${mois}';
 	@override String get commence => 'Your session has started.';
 	@override String depuis({required Object duree}) => 'Started ${duree} ago';
+	@override String attendentElles({required num n, required Object prenoms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${prenoms} is waiting for you.',
+		other: '${prenoms} are waiting for you.',
+	);
+	@override String attendentNombreElles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} student is waiting for you.',
+		other: '${n} students are waiting for you.',
+	);
+	@override String suiteElles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Read more: ${n} more student',
+		other: 'Read more: ${n} more students',
+	);
 	@override String attendent({required num n, required Object prenoms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${prenoms} is waiting for you.',
 		other: '${prenoms} are waiting for you.',

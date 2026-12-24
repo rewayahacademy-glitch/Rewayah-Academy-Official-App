@@ -349,7 +349,7 @@
   "salle": {
     "phraseClasse": {
       "titre": "Write to the class",
-      "quiLit": "The whole class reads your message at the top of the room. Families and the management can read it again in the session history.",
+      "quiLit": "The whole class reads your message at the top of the room. Families and the management can read it again in the session history, even after you remove it from the screen.",
       "champ": "Your message",
       "reste(param=n)": {
         "one": "{n} character left",
@@ -360,6 +360,7 @@
       "tropLongue": "Too long: {max} characters at most.",
       "tropDePhrases": "You have reached the number of messages allowed for this session.",
       "echec": "Your message was not sent. Try again.",
+      "seanceFinie": "The session has ended, so your message was not sent.",
       "vueDepuis": "On everyone's screen since {heure}",
       "retirer": "Remove",
       "retirerEchec": "We could not remove the message. Try again.",
@@ -12204,6 +12205,18 @@
         "vuDate": "Seen on {jour} {mois}",
         "commence": "Your session has started.",
         "depuis": "Started {duree} ago",
+        "attendentElles(param=n)": {
+          "one": "{prenoms} is waiting for you.",
+          "other": "{prenoms} are waiting for you."
+        },
+        "attendentNombreElles(param=n)": {
+          "one": "{n} student is waiting for you.",
+          "other": "{n} students are waiting for you."
+        },
+        "suiteElles(param=n)": {
+          "one": "Read more: {n} more student",
+          "other": "Read more: {n} more students"
+        },
         "attendent(param=n)": {
           "one": "{prenoms} is waiting for you.",
           "other": "{prenoms} are waiting for you."

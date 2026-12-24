@@ -93,6 +93,12 @@ class TropDePhrases implements Exception {
   const TropDePhrases();
 }
 
+/// La seance n'est plus ouverte : plus rien ne part.
+class SeanceFermee implements Exception {
+  /// Cree le refus.
+  const SeanceFermee();
+}
+
 /// La phrase a la classe, cote serveur.
 abstract interface class PortPhraseClasse {
   /// L'etat de [seanceId] pour la personne connectee.
@@ -143,6 +149,7 @@ class PhraseClasseSupabase implements PortPhraseClasse {
       });
     } on PostgrestException catch (e) {
       if (e.message.contains('trop de phrases')) throw const TropDePhrases();
+      if (e.message.contains('seance non ouverte')) throw const SeanceFermee();
       rethrow;
     }
   }

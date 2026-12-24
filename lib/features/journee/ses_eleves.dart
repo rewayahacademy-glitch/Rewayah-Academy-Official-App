@@ -3,6 +3,8 @@
 // pendant le cours (qui est en salle, qui n'est pas encore arrive).
 // Cahier : docs/current/ENSEIGNANT-ACCUEIL-SEANCE-2026-12-23/04-SES-ELEVES.md.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -79,16 +81,27 @@ String prenomsEnPhrase(List<String> prenoms) {
 }
 
 /// « Votre cours a commence. Yanis et Karim vous attendent. »
-String phraseVousAttendent(List<String> enSalle) => <String>[
-  t.enseignant.journee.sesEleves.commence,
-  if (enSalle.length > 3)
-    t.enseignant.journee.sesEleves.attendentNombre(n: enSalle.length)
-  else if (enSalle.isNotEmpty)
-    t.enseignant.journee.sesEleves.attendent(
-      n: enSalle.length,
-      prenoms: prenomsEnPhrase(enSalle),
-    ),
-].join(' ');
+/// [elles] : une classe de femmes.
+String phraseVousAttendent(List<String> enSalle, {bool elles = false}) =>
+    <String>[
+      t.enseignant.journee.sesEleves.commence,
+      if (enSalle.length > 3)
+        elles
+            ? t.enseignant.journee.sesEleves.attendentNombreElles(
+                n: enSalle.length,
+              )
+            : t.enseignant.journee.sesEleves.attendentNombre(n: enSalle.length)
+      else if (enSalle.isNotEmpty)
+        elles
+            ? t.enseignant.journee.sesEleves.attendentElles(
+                n: enSalle.length,
+                prenoms: prenomsEnPhrase(enSalle),
+              )
+            : t.enseignant.journee.sesEleves.attendent(
+                n: enSalle.length,
+                prenoms: prenomsEnPhrase(enSalle),
+              ),
+    ].join(' ');
 
 /// Les eleves d'une seance, dans la grande carte.
 class SesEleves extends ConsumerStatefulWidget {
@@ -127,6 +140,8 @@ class SesEleves extends ConsumerStatefulWidget {
 
 class _SesElevesState extends ConsumerState<SesEleves> {
   bool _tout = false;
+
+  bool get _elles => widget.cours.groupeGenre == GenreClasse.femmes;
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +188,7 @@ class _SesElevesState extends ConsumerState<SesEleves> {
               phraseVousAttendent(<String>[
                 for (final EleveASavoir e in eleves ?? const <EleveASavoir>[])
                   if (salle[e.id] ?? false) e.prenom,
-              ]),
+              ], elles: _elles),
               key: const ValueKey<String>('journee-vous-attendent'),
               style: palette.inkStrong.applyTo(
                 textes.bodyLarge ?? const TextStyle(),
@@ -207,12 +222,23 @@ class _SesElevesState extends ConsumerState<SesEleves> {
     );
   }
 
-  List<Widget> _lignes(List<EleveASavoir> eleves, Map<String, bool?> salle) {
-    final int caches = eleves.length - elevesVisibles;
+  List<Widget> _lignes(List<EleveASavoir> tous, Map<String, bool?> salle) {
+    // Pendant le cours, ceux qui ne sont pas arrives passent devant et ne se
+    // replient jamais : c'est cette carte qui le dit, sans autre alerte.
+    final List<EleveASavoir> absents = <EleveASavoir>[
+      for (final EleveASavoir e in tous)
+        if (salle[e.id] == false) e,
+    ];
+    final List<EleveASavoir> eleves = <EleveASavoir>[
+      ...absents,
+      for (final EleveASavoir e in tous)
+        if (salle[e.id] != false) e,
+    ];
+    final int visibles = math.max(elevesVisibles, absents.length);
+    final int caches = eleves.length - visibles;
     return <Widget>[
       for (final (int i, EleveASavoir e)
-          in (_tout ? eleves : eleves.take(elevesVisibles))
-              .indexed) ...<Widget>[
+          in (_tout ? eleves : eleves.take(visibles)).indexed) ...<Widget>[
         if (i > 0) ...<Widget>[Ecart.vMd, const FiletCarte(), Ecart.vMd],
         _ligne(e, salle[e.id]),
       ],
@@ -224,6 +250,8 @@ class _SesElevesState extends ConsumerState<SesEleves> {
             key: const ValueKey<String>('journee-eleves-suite'),
             libelle: _tout
                 ? t.commun.texteLong.reduire
+                : _elles
+                ? t.enseignant.journee.sesEleves.suiteElles(n: caches)
                 : t.enseignant.journee.sesEleves.suite(n: caches),
             niveau: NiveauAction.tertiaire,
             pleineLargeur: false,
@@ -235,7 +263,7 @@ class _SesElevesState extends ConsumerState<SesEleves> {
   }
 
   Widget _ligne(EleveASavoir e, bool? enSalle) {
-    final bool elle = widget.cours.groupeGenre == GenreClasse.femmes;
+    final bool elle = _elles;
     final mots = t.enseignant.journee.sesEleves;
     final String? fait = widget.enCours
         ? null

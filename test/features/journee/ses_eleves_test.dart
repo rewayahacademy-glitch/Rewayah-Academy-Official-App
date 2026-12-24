@@ -128,6 +128,53 @@ void main() {
     }
   });
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+  testWidgets('six eleves, le sixieme en retard : pendant le cours il passe '
+      'devant et ne se replie jamais', (WidgetTester tester) async {
+    final List<EleveASavoir> six = <EleveASavoir>[
+      for (final String p in <String>['A', 'B', 'C', 'D', 'E', 'Zayd']) _e(p),
+    ];
+    await _monter(
+      tester,
+      reponse: () => ElevesASavoir(eleves: six),
+      enCours: true,
+      presences: <PresenceParticipant>[
+        for (final EleveASavoir e in six)
+          _p(
+            e.prenom,
+            e.prenom == 'Zayd' ? EtatPresence.enAttente : EtatPresence.presente,
+          ),
+      ],
+    );
+    expect(find.text('Zayd'), findsOneWidget);
+    expect(find.text(t.presence.enAttente), findsOneWidget);
+    // Celui qui se replie est en salle.
+    expect(find.text('E'), findsNothing);
+    expect(
+      find.text(t.enseignant.journee.sesEleves.suite(n: 1)),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('une classe de femmes, en arabe : le verbe au feminin', (
+    WidgetTester tester,
+  ) async {
+    LocaleSettings.setLocaleSync(AppLocale.ar);
+    expect(
+      _sansMarques(phraseVousAttendent(<String>['Aya'], elles: true)),
+      endsWith('Aya تنتظرك.'),
+    );
+    expect(
+      _sansMarques(phraseVousAttendent(<String>['Aya', 'Lina'], elles: true)),
+      endsWith('تنتظرانك.'),
+    );
+    expect(
+      _sansMarques(
+        phraseVousAttendent(<String>['A', 'B', 'C', 'D'], elles: true),
+      ),
+      endsWith('4 طالبات ينتظرنك.'),
+    );
+  });
   tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
   test('lit la reponse du serveur ; un code inconnu ne dit rien', () {

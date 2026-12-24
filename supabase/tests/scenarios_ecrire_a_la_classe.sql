@@ -49,8 +49,8 @@ BEGIN
 END $$;
 
 SET LOCAL session_replication_role = replica;
-INSERT INTO auth.users (id) SELECT pg_temp.u(x) FROM unnest(ARRAY['1','2','11','12','21','22','23','31']) x;
-INSERT INTO public.households (id) VALUES (pg_temp.u('901')), (pg_temp.u('902'));
+INSERT INTO auth.users (id) SELECT pg_temp.u(x) FROM unnest(ARRAY['1','2','11','12','13','14','21','22','23','31']) x;
+INSERT INTO public.households (id) VALUES (pg_temp.u('901')), (pg_temp.u('902')), (pg_temp.u('903'));
 INSERT INTO public.profiles (id, immutable_id, role, first_name, last_name, account_status, gender) VALUES
   (pg_temp.u('1'), 'EC-T1', 'teacher', 'Titulaire', 'Ec', 'active', 'male'),
   (pg_temp.u('2'), 'EC-T2', 'teacher', 'Remplacant', 'Ec', 'active', 'male'),
@@ -58,18 +58,23 @@ INSERT INTO public.profiles (id, immutable_id, role, first_name, last_name, acco
 INSERT INTO public.profiles (id, immutable_id, role, first_name, last_name, account_status, gender, household_id) VALUES
   (pg_temp.u('11'), 'EC-E1', 'student', 'Present', 'Ec', 'active', 'male', pg_temp.u('901')),
   (pg_temp.u('12'), 'EC-E2', 'student', 'Absent', 'Ec', 'active', 'male', pg_temp.u('901')),
+  (pg_temp.u('13'), 'EC-E3', 'student', 'Ailleurs', 'Ec', 'active', 'male', pg_temp.u('903')),
+  (pg_temp.u('14'), 'EC-E4', 'student', 'Camarade', 'Ec', 'active', 'male', pg_temp.u('903')),
   (pg_temp.u('21'), 'EC-G1', 'guardian', 'Parent', 'Ec', 'active', 'male', pg_temp.u('901')),
   (pg_temp.u('23'), 'EC-G3', 'guardian', 'Appareil', 'Ec', 'active', 'male', pg_temp.u('901')),
   (pg_temp.u('22'), 'EC-G2', 'guardian', 'Etranger', 'Ec', 'active', 'male', pg_temp.u('902'));
 INSERT INTO public.groupes (id, teacher_id, type_public, weekday, hour_local, timezone_iana, libelle, seuil_max)
-VALUES (pg_temp.u('c1'), pg_temp.u('1'), 'adulte', 3, 18, 'Asia/Riyadh', 'EC classe', 6);
+VALUES (pg_temp.u('c1'), pg_temp.u('1'), 'adulte', 3, 18, 'Asia/Riyadh', 'EC classe', 6),
+  (pg_temp.u('c2'), pg_temp.u('2'), 'adulte', 4, 20, 'Asia/Riyadh', 'EC autre classe', 6);
 INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at)
-SELECT pg_temp.u('c1'), pg_temp.u(e), now() - interval '30 days' FROM unnest(ARRAY['11','12']) e;
+SELECT pg_temp.u('c1'), pg_temp.u(e), now() - interval '30 days' FROM unnest(ARRAY['11','12','14']) e;
+INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at) VALUES (pg_temp.u('c2'), pg_temp.u('13'), now() - interval '30 days');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id) VALUES
   (pg_temp.u('201'), pg_temp.u('1'), now() - interval '30 minutes', now() + interval '30 minutes', 'in_progress', 'standard', pg_temp.u('c1')),
   (pg_temp.u('202'), pg_temp.u('1'), now() + interval '1 day', now() + interval '25 hours', 'planned', 'standard', pg_temp.u('c1'));
 INSERT INTO public.session_participants (session_id, profile_id, role) VALUES
   (pg_temp.u('201'), pg_temp.u('11'), 'student'), (pg_temp.u('201'), pg_temp.u('12'), 'student'),
+  (pg_temp.u('201'), pg_temp.u('14'), 'student'),
   (pg_temp.u('201'), pg_temp.u('21'), 'guardian_observer');
 INSERT INTO public.session_events (session_id, profile_id, event_type, server_ts, source)
 SELECT pg_temp.u('201'), pg_temp.u(e), 'joined', now() - interval '29 minutes', 'livekit_webhook'
@@ -88,6 +93,14 @@ SELECT pg_temp.egal(pg_temp.lire('23', 'guardian'), 'Ouvrez la page 42. false',
   '6 bis : l enfant suit le cours sur le compte de son parent');
 SELECT pg_temp.egal(pg_temp.lire('22', 'guardian'), '42501', '7 : un autre foyer est refuse');
 SELECT pg_temp.egal(pg_temp.lire('2', 'teacher'), '42501', '8 : un autre enseignant est refuse');
+SELECT pg_temp.egal(pg_temp.lire('13', 'student'), '42501', '8 bis : l eleve d une autre classe est refuse');
+SELECT pg_temp.egal(pg_temp.lire('14', 'student'), 'Ouvrez la page 42. false', '8 ter : un camarade de la classe lit');
+SELECT pg_temp.egal((SELECT string_agg(f || '=' || has_function_privilege('anon', f, 'EXECUTE'), ' ' ORDER BY f)
+    FROM unnest(ARRAY['public.phrase_classe_envoyer(uuid,text,uuid)', 'public.phrase_classe_etat(uuid)',
+                      'public.phrase_classe_retirer(uuid,uuid)', 'private.phrase_classe_enseignant(uuid)']) f),
+  'private.phrase_classe_enseignant(uuid)=false public.phrase_classe_envoyer(uuid,text,uuid)=false '
+  || 'public.phrase_classe_etat(uuid)=false public.phrase_classe_retirer(uuid,uuid)=false',
+  '8 quater : sans compte, aucune fonction ne s appelle');
 -- Personne d'autre n'ecrit
 SELECT pg_temp.egal(pg_temp.comme('11', 'student', format('SELECT public.phrase_classe_envoyer(%L,%L,%L)::text',
   pg_temp.u('201'), 'Bonjour', pg_temp.u('b1'))), '42501', '9 : un eleve n ecrit pas');
@@ -125,6 +138,8 @@ SELECT pg_temp.egal(pg_temp.relire('21', 'guardian', '12'), '["Ouvrez la page 42
 SELECT pg_temp.egal(pg_temp.relire('31', 'admin', '11'), '["Ouvrez la page 42.", "Répétez après moi.", "Fin."]', '26 : la direction aussi');
 SELECT pg_temp.egal(pg_temp.relire('1', 'teacher', '11'), '["Ouvrez la page 42.", "Répétez après moi.", "Fin."]', '27 : l enseignant aussi');
 SELECT pg_temp.egal(pg_temp.relire('22', 'guardian', '11'), '42501', '28 : un autre foyer non');
+SELECT pg_temp.egal(pg_temp.relire('14', 'student', '11'), '42501', '28 bis : un camarade ne relit pas l historique d un autre');
+SELECT pg_temp.egal(pg_temp.relire('13', 'student', '11'), '42501', '28 ter : l eleve d une autre classe non plus');
 
 -- Le remplacant ecrit, le titulaire remplace n'ecrit plus
 SET LOCAL session_replication_role = replica;
