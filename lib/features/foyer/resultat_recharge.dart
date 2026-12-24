@@ -50,8 +50,8 @@ part of 'invitation_conjoint.dart';
 /// L'etat d'une commande, relu a chaque « Actualiser ». Aucune relance
 /// automatique : une capacite absente ne revient pas en insistant. Apres un
 /// paiement envoye, une lecture sans reponse compte comme manquee : la suivante
-/// part. Un paiement envoye par le formulaire n'est jamais « perime » : il
-/// attend sa confirmation.
+/// part. De meme si le serveur dit perimee une commande dont le formulaire
+/// vient d'accepter le paiement : on ne sait pas, et la page ne conclut rien.
 final suiviRechargeProvider = FutureProvider.autoDispose
     .family<SuiviPaiement, String>((Ref ref, String commandeId) async {
       final bool envoye = ref
@@ -64,8 +64,14 @@ final suiviRechargeProvider = FutureProvider.autoDispose
       final SuiviPaiement lu = await lecture.timeout(
         AppDelais.lectureConfirmationMax,
       );
-      return lu.etat == EtatPaiement.perime ? lu.enAttente() : lu;
+      if (lu.etat == EtatPaiement.perime) throw const _SuiviContredit();
+      return lu;
     }, retry: (int retryCount, Object error) => null);
+
+/// Le serveur dit perimee une commande dont le paiement vient d'etre envoye.
+class _SuiviContredit implements Exception {
+  const _SuiviContredit();
+}
 
 /// Le formulaire integre de [commandeId], tant que la source le garde.
 final formulairePaiementProvider = Provider.autoDispose

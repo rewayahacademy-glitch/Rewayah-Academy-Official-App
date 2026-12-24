@@ -295,7 +295,7 @@ class RechargeFoyerSupabase
         ? suivi
         : await _lireSuivi(suivi.commandeId);
     return lu.etat == EtatPaiement.perime && v['session'] == 'complete'
-        ? lu.enAttente()
+        ? _enAttente(lu)
         : lu;
   }
 
@@ -549,6 +549,18 @@ String? _motif(Object? v) {
     _ => throw FormatException('motif inconnu: $v'),
   };
 }
+
+/// La meme commande, en attente : Stripe dit le paiement envoye, que la base
+/// ne sait pas encore.
+SuiviPaiement _enAttente(SuiviPaiement s) => SuiviPaiement(
+  commandeId: s.commandeId,
+  etat: EtatPaiement.attenteConfirmation,
+  total: s.total,
+  allocations: s.allocations,
+  reference: s.reference,
+  date: s.date,
+  moyen: s.moyen,
+);
 
 /// Le suivi de `recharge_suivre`.
 SuiviPaiement suiviPaiementJson(Object? brut) {

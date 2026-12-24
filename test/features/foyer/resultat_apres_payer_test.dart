@@ -263,15 +263,42 @@ void main() {
     final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
       tester,
     );
+    void rienDeFaux() {
+      expect(find.text(r.perimePhrase), findsNothing);
+      expect(find.byKey(ResultatRechargePage.recommencerKey), findsNothing);
+      _aucuneReprise();
+    }
+
     serveur.etat = 'stale';
     await _payerDansLeFormulaire(tester);
+    expect(find.text(r.envoyePhrase), findsOneWidget);
+    rienDeFaux();
+
+    // Stripe dit le paiement envoye, que la base ne sait pas encore.
+    serveur.chezStripe = 'complete';
+    await _attendre(tester, AppDelais.confirmationPaiement.first);
     expect(_etat(EtatPaiement.attenteConfirmation), findsOneWidget);
+    rienDeFaux();
+
+    serveur.chezStripe = 'payee';
+    await _attendre(tester, AppDelais.confirmationPaiement[1]);
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
+
+  testWidgets('paye, et le serveur dit toujours perimee : la page finit par '
+      'dire qu elle ne sait pas, jamais que rien n est paye', (
+    WidgetTester tester,
+  ) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    serveur.etat = 'stale';
+    await _payerDansLeFormulaire(tester);
+    await _toutAttendre(tester);
+    expect(find.text(r.lectureEchecTitre), findsOneWidget);
     expect(find.text(r.perimePhrase), findsNothing);
     expect(find.byKey(ResultatRechargePage.recommencerKey), findsNothing);
     _aucuneReprise();
-    serveur.chezStripe = 'payee';
-    await _attendre(tester, AppDelais.confirmationPaiement.first);
-    expect(_etat(EtatPaiement.termine), findsOneWidget);
   });
 
   testWidgets('commande perimee, page rechargee, Stripe ne repond pas : la '

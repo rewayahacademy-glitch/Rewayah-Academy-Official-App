@@ -101,16 +101,4 @@ class SuiviPaiement {
   /// Le motif d'un echec, deja redige pour l'utilisateur par la source, ou
   /// `null`.
   final String? motif;
-
-  /// La meme commande, en attente de sa confirmation : le paiement est envoye,
-  /// quoi que dise encore la base.
-  SuiviPaiement enAttente() => SuiviPaiement(
-    commandeId: commandeId,
-    etat: EtatPaiement.attenteConfirmation,
-    total: total,
-    allocations: allocations,
-    reference: reference,
-    date: date,
-    moyen: moyen,
-  );
 }
