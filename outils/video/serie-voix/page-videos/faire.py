@@ -72,7 +72,7 @@ def paroles(v, t):
 
 def fiche(v):
     t = json.load(open(f"{S2}/textes/{v}.json", encoding="utf-8")); p = pleines.get(v); pl = PLAN[v]; desc, tags = t["legende"].rsplit("\n\n", 1); assert tags.startswith("#"), v
-    return {"id": v, "n": int("".join(c for c in v if c.isdigit())), "titre": t["titre"], "sujet": SUJET[v], "quand": pl["quand"], "yt": pl["youtube"], "etat": pl["etat"], "attend": pl["attend"], "neuve": v in NEUVES or v in REFAITES,
+    return {"id": v, "n": int("".join(c for c in v if c.isdigit())), "titre": t["titre"], "sujet": SUJET[v], "quand": pl["quand"], "fb": pl.get("facebook", ""), "yt": pl["youtube"], "etat": pl["etat"], "attend": pl["attend"], "neuve": v in NEUVES or v in REFAITES,
             "refaite": REFAITES.get(v, ""), "depuis": DEPUIS if v in NEUVES or v in REFAITES else "", "s": duree[v], "desc": desc, "tags": tags, "ty": YT[v], "drive": DRIVE.get(v, ""), "dit": " ".join(l["texte"] for l in t["lignes"]),
             "rel": paroles(v, t), "avant": AVANT.get(v, ""), "franc": FRANC.get(v, ""), "raison": RAISONS.get(v, ""), "pleine": p["id"] if p and p["md5"] == empreinte(v) else ""}
 

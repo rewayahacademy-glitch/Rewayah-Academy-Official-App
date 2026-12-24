@@ -1,5 +1,5 @@
 {
- "etat": "24/12/2026, 21 h 45. LE GRAND FILM SORT VENDREDI 25 à 18 h, et plus samedi : le directeur l'a demandé à sa session des réseaux (« doit être demain car elle est déjà en retard »), le pilote l'a confirmé à 21 h 31. Programmé et relu sur les trois réseaux, une seule sortie chacun : TikTok et Facebook par Metricool, YouTube par Buffer (posé par la session des réseaux). « C'était bien. » prend le samedi 26 : Facebook et TikTok programmés, YouTube à créer le 25 après 18 h, quand le film libère sa place. Facebook ne se pose plus à la main : le directeur ne veut plus qu'on lui délègue. Le grand film y part en « vidéo » (type POST), pas en « réel » : un réel envoyé par un outil s'arrête à 90 secondes. PAS ENCORE PROUVÉ : à regarder vendredi à 18 h 05 ; en cas d'échec, tout est prêt sur la page « Sortir le film des parents », et le pilote prévient le directeur. Les trois autres petits films gardent leur jour. Un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. DEUX SESSIONS TOUCHENT AUX MÊMES OUTILS : celle-ci et la session des réseaux du directeur (« Outil gratuit de gestion des réseaux sociaux »), que nos messages n'atteignent pas. Relire les outils par date avant chaque geste, et ne jamais refaire ce qui y est déjà.",
+ "etat": "24/12/2026, 23 h 30. LE GRAND FILM SORT VENDREDI 25 : 18 h sur Facebook et TikTok, 18 h 33 sur YouTube (demande du directeur, confirmée par le pilote). Une seule sortie par réseau, relue. « C'était bien. » samedi 26 : 18 h sur Facebook et TikTok, 18 h 40 sur YouTube (à créer le 25 après 18 h 33, quand le film libère sa place). Les trois autres gardent leur jour : Facebook à 15 h 30 (la session des réseaux les y a mises, accord du pilote du 24/12 à 23 h 20 : ne pas les remettre à 18 h), TikTok à 18 h, YouTube un peu plus tard chaque soir. Le grand film part sur Facebook en « vidéo » (type POST), pas en « réel » : un réel envoyé par un outil s'arrête à 90 secondes. PAS ENCORE PROUVÉ : à regarder vendredi à 18 h 05 ; en cas d'échec, tout est prêt sur la page « Sortir le film des parents », et le pilote prévient le directeur. Un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. DEUX SESSIONS TOUCHENT AUX MÊMES OUTILS : celle-ci et la session des réseaux du directeur, que nos messages n'atteignent pas ; le pilote lui parle. Relire les outils par date avant chaque geste, et ne jamais refaire ce qui y est déjà.",
  "heures": "Heure de Guinée (UTC).",
  "films": [
   {
@@ -8,7 +8,7 @@
    "jour": "2026-12-26",
    "facebook": "18:00 metricool, avec l'image",
    "tiktok": "18:00 metricool",
-   "youtube": "18:30 buffer",
+   "youtube": "18:40 buffer",
    "fichier": "tele-absence.mp4",
    "vignette": "vignette-bien.jpg",
    "textes": {
@@ -22,7 +22,7 @@
     "couverture_tiktok_ms": 28400,
     "tiktok": "metricool 484829783 (uuid 1636338182391875916)",
     "facebook": "metricool 484837360 (uuid -6719136704350565106)",
-    "youtube": "à créer le 25/12 après 18 h, pour le 26 à 18 h 30"
+    "youtube": "à créer le 25/12 après 18 h 33, pour le 26 à 18 h 40"
    },
    "nouveau_film": {
     "secondes": 38.25,
@@ -36,9 +36,9 @@
    "film": "argent",
    "titre": "« Où va l'argent ? »",
    "jour": "2026-12-29",
-   "facebook": "18:00 metricool, avec l'image",
+   "facebook": "15:30 metricool, avec l'image",
    "tiktok": "18:00 metricool",
-   "youtube": "18:30 buffer",
+   "youtube": "18:49 buffer",
    "fichier": "tele-prix.mp4",
    "vignette": "vignette-argent.jpg",
    "textes": {
@@ -51,7 +51,7 @@
     "image_buffer": "6b2d01722b17905d139e0d82",
     "couverture_tiktok_ms": 5700,
     "tiktok": "metricool 484760950 (uuid -3616856651757565262)",
-    "facebook": "metricool 484832880 (uuid -230175486343426544)",
+    "facebook": "metricool 484934077 (uuid -230175486343426544)",
     "youtube": "buffer 6b2d01f72880381f1951c7e4"
    },
    "nouveau_film": {
@@ -65,9 +65,9 @@
    "film": "malade",
    "titre": "« S'il tombe malade ? »",
    "jour": "2026-12-27",
-   "facebook": "18:00 metricool, avec l'image",
+   "facebook": "15:30 metricool, avec l'image",
    "tiktok": "18:00 metricool",
-   "youtube": "18:30 buffer",
+   "youtube": "18:43 buffer",
    "avant": "relire le matin même les deux nombres : le film dit « plus de 700 enseignants candidats » et « plus de 30 pays », au 24 décembre 2026. Exacts le 24/12. S'ils passent sous 700 ou 30 : retirer les trois publications, le dire au pilote et à la fabrique",
    "fichier": "tele-enseignants.mp4",
    "vignette": "vignette-malade.jpg",
@@ -81,7 +81,7 @@
     "image_buffer": "6b2d01722b17905d139e0d85",
     "couverture_tiktok_ms": 2100,
     "tiktok": "metricool 484684585 (uuid -2190575906598466800)",
-    "facebook": "metricool 484832845 (uuid -7875118815645842427)",
+    "facebook": "metricool 484934047 (uuid -7875118815645842427)",
     "youtube": "buffer 6b2d699e9b795f9a8dbab004"
    },
    "nouveau_film": {
@@ -94,9 +94,9 @@
    "film": "lien",
    "titre": "« Et le lien ? »",
    "jour": "2026-12-28",
-   "facebook": "18:00 metricool, avec l'image",
+   "facebook": "15:30 metricool, avec l'image",
    "tiktok": "18:00 metricool",
-   "youtube": "18:30 buffer",
+   "youtube": "18:46 buffer",
    "fichier": "tele-liens.mp4",
    "vignette": "vignette-lien.jpg",
    "textes": {
@@ -109,8 +109,8 @@
     "image_buffer": "6b2d01722549fc126c0d7a9c",
     "couverture_tiktok_ms": 14300,
     "tiktok": "metricool 484684861 (uuid -7863920790572874532)",
-    "facebook": "metricool 484832862 (uuid -8002890095474554348)",
-    "youtube": "à créer le 26/12 après 18 h 30, pour le 28 à 18 h 30"
+    "facebook": "metricool 484934059 (uuid -8002890095474554348)",
+    "youtube": "à créer le 26/12 après 18 h 40, pour le 28 à 18 h 46"
    },
    "nouveau_film": {
     "secondes": 28.778,
@@ -125,8 +125,8 @@
    "jour": "2026-12-25",
    "facebook": "18:00 metricool, en vidéo (POST), avec l'image",
    "tiktok": "18:00 metricool",
-   "youtube": "18:00 buffer, posé par la session des réseaux du directeur (couché, vidéo normale)",
-   "avant": "Relire vendredi matin les deux nombres : plus de 700 candidats, plus de 30 pays. Vendredi à 18 h 05 : parti ou non sur chaque réseau, écrit aussitôt au pilote",
+   "youtube": "18:33 buffer, posé par la session des réseaux du directeur (couché, vidéo normale)",
+   "avant": "Relire vendredi matin les deux nombres : plus de 700 candidats, plus de 30 pays. Vendredi à 18 h 05 : parti ou non sur Facebook et TikTok, écrit aussitôt au pilote ; à 18 h 40, YouTube",
    "decision": "Le pilote, 24/12 à 19 h 25 : la version de 3 min 28 est celle de la sortie, sans la scène du jeu (elle ira dans une version suivante). Dernière retouche acceptée au même moment : deux bandeaux restent plus longtemps à l'écran, mêmes voix, mêmes phrases ; le fichier définitif dure donc 3 min 30",
    "fichier": "grand-debout.mp4",
    "fichier_youtube": "grand-couche.mp4",
@@ -350,15 +350,17 @@
    "a": "2027-01-05T18:30"
   }
  ],
+ "deplacer_ensuite": "Liste faite et relue le 24/12 à 11 h 14 ; les heures YouTube et les soirs Facebook ont encore bougé le 24/12 à 23 h 25 : calendrier.json fait foi",
  "ne_bougent_pas": "40 (24/12 au soir), 66 (25/12, 9 h), 18, 26, 15, 28 le matin, 46 (30/12 au soir), 42 (31/12 au soir), 14 (1/1, 9 h) ; YouTube : 2 (24/12), 75 (30/12), 50 (31/12)",
  "regles": [
   "Metricool gratuit : vingt publications sorties par mois civil, un réseau compte pour une (aide officielle, relue le 24/12). Décembre : 10 sorties jusqu'au 24 + la 66 (2) + le grand film (2) + les quatre petits (8) = 22. Deux de trop : si la 66 sort le 25, les TikTok du 28 et du 29 passent par Buffer dès qu'une place s'y libère (le 26 et le 27 après 9 h, accord du pilote) ; si elle est décalée en janvier, le compte est à 20",
-  "Buffer gratuit : dix publications en attente par réseau ; un court YouTube toutes les 24 heures au plus, à la minute près",
+  "Buffer gratuit : dix publications en attente par réseau ; un court YouTube toutes les 24 heures au plus (aide de Buffer relue le 24/12 : au-delà, l'envoi échoue ; à la même heure chaque jour, il passe). Ordre du pilote : 24 heures et quelques minutes entre deux envois. D'où 18 h 33 le 25, 18 h 40 le 26, puis trois minutes de plus chaque jour, jusqu'à 19 h 10 le 5 janvier ; ensuite, la même heure",
   "Déplacer dans Buffer : edit_post avec mode customScheduled et dueAt, rien d'autre ; relire après. Dans Metricool : updateScheduledPost avec tout l'objet d'origine, la date seule change",
   "Un réel envoyé à Facebook par un outil ne dépasse pas 90 secondes ; une « vidéo » (facebookData.type POST) va d'une seconde à 240 minutes (aide de Metricool, mise à jour le 22/12/2026). Le grand film part donc en vidéo, avec son image ; à prouver le 25/12 à 18 h 05",
   "Chaque texte finit par : « Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com » (pilote, 24/12). Jamais « les classes commencent en janvier » : aucune décision ne le dit, et une classe s'ouvre quand elle a assez d'élèves. Aucun nombre de places.",
   "Remplacer un film déjà programmé : dans Buffer, edit_post avec le seul `assets` ; dans Metricool, updateScheduledPost avec tout l'objet d'origine et la nouvelle adresse (le numéro de la publication change, son uuid reste). Recaler l'instant de la couverture TikTok, puis retélécharger la copie de Metricool et comparer l'empreinte.",
   "Le numéro d'une publication Metricool change à chaque modification ; son uuid reste : c'est lui qu'il faut noter et chercher",
-  "Liens suivis (demande du directeur, 24/12) : https://rewayahacademy.com/l/<réseau>-<film> (yt-bien, fb-malade…) mène au site et compte la visite dans l'application. film.py les met tout seul pour YouTube et Facebook ; sur TikTok, un lien ne se touche pas"
+  "Liens suivis (demande du directeur, 24/12) : https://rewayahacademy.com/l/<réseau>-<film> (yt-bien, fb-malade…) mène au site et compte la visite dans l'application. film.py les met tout seul pour YouTube et Facebook ; sur TikTok, un lien ne se touche pas",
+  "Facebook, le soir : les six vidéos des 27, 28, 29, 30, 31 décembre et 3 janvier sont à 15 h 30 (demande de la session des réseaux, accord du pilote, 24/12) ; TikTok reste à 18 h ou 18 h 30. Ne pas les remettre"
  ]
 }

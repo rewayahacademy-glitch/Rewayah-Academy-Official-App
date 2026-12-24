@@ -240,7 +240,8 @@ et titre à copier, fichier dans Drive ou à télécharger) et **répondre** («
 - **Le texte** : l'accroche écrite à la main, puis la fin mise par `publication/legendes.py` (la phrase que les gens cherchent, cinq mots-dièse au plus).
   Des mots français : un mot anglais ou un nom de ville amène un public qui ne nous comprend pas.
 - **Où** : **Buffer** porte TikTok, Facebook et YouTube (« My organization », trois réseaux, 10 publications en attente par réseau, qu'on recharge autant
-  qu'on veut). **YouTube : une vidéo par vingt-quatre heures au plus** sur l'offre gratuite (relevé le 22/12/2026) : une par jour, à 18 h 30. **Metricool** (blogId
+  qu'on veut). **YouTube : une vidéo par vingt-quatre heures au plus** sur l'offre gratuite (relu le 24/12/2026 : au-delà, l'envoi échoue) : une par jour,
+  jamais moins de 24 heures et quelques minutes après la précédente (pilote, 24/12) ; `calendrier.py` le compte tout seul. Une vidéo qui sort à une autre heure sur Facebook : `facebook` dans `calendrier.json`. **Metricool** (blogId
   7521895) reste en réserve : 20 publications par mois, une par réseau, remises à zéro le 1er ; Instagram y est relié, mais le directeur ne l'a pas demandé.
 - **Ce qui a le droit de partir** : une vidéo gardée par le directeur. Pour les nouvelles et les refaites, lire la collection `avis` de la page, puis écrire leur nom
   dans `page-videos/gardees.json`. Celles du paiement (`SITE`) attendent que le site en ligne dise la vérité : l'outil va le vérifier.
@@ -293,7 +294,7 @@ L'image qu'on voit avant de lancer la vidéo. Elle se dessine **en même temps q
 - **Ce que ses comptes apprennent** : ses publications voyagent quand ses proches reconnaissent quelqu'un (les récitations du Ramadan) ; ni l'heure, ni le jour, ni la durée ne l'expliquent. YouTube montre les vidéos dessinées à des inconnus ; Facebook
   les montre très peu, et on ne sait pas pourquoi. On le programme quand même (demande du directeur, 24/12 : ne plus lui confier ce qu'un outil sait faire). Il ne lui reste qu'une chose : l'envoyer en privé à ceux qui partagent.
 - **L'heure** : 18 h en Guinée, 19 h à Paris, 13 h à Montréal, 21 h à La Mecque. Regarder l'heure du Maghrib à Conakry avant de choisir une heure du soir (vers 18 h 45 au début de janvier). Les « meilleures heures » de Metricool sont générales : elles
-  dépassent de loin le nombre de ses abonnés, ne jamais les présenter comme les siennes.
+  dépassent de loin le nombre de ses abonnés, ne jamais les présenter comme les siennes. Essai en cours : les six vidéos Facebook du soir, du 27/12 au 3/1, sortent à 15 h 30 (la session des réseaux, accord du pilote, 24/12) ; les comparer aux soirs d'avant.
 - **Durées officielles, lues le 24/12/2026** (à relire avant une sortie) : court YouTube, 3 minutes ; Facebook, aucun maximum à la main ; par un outil, 90 secondes pour un réel, 240 minutes pour une vidéo ; Instagram, 20 minutes, mais plus proposé aux inconnus au-delà de 3 ; TikTok, 60 minutes pour
   un fichier ; statut WhatsApp, 90 secondes. Un film de plus de trois minutes sort donc couché sur YouTube (Buffer l'accepte : `regularVideo`, quinze minutes au plus, sans image ;
   premier essai le 25/12), et sur Facebook par Metricool en « vidéo » (`facebookData.type` : `POST`, avec notre image ; premier essai le 25/12, résultat à noter ici). Buffer gratuit : dix publications en attente par réseau, et un court YouTube toutes les 24 heures au plus, à la minute près.

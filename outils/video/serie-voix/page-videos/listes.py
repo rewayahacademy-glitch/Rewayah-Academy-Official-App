@@ -80,11 +80,11 @@ YOUTUBE_A_DATE = {"2027-01-25": "v54", "2027-02-05": "v39"}      # YouTube va de
 
 
 def suite_youtube(candidats, apres, n):
-    """YouTube, une vidéo par jour à 18 h 30, dans l'ordre des autres réseaux : [(date, vidéo)]."""
+    """YouTube, une vidéo par jour à 18 h 30, dans l'ordre des autres réseaux : [(date, vidéo)]. Jamais moins de 24 heures après la précédente : Buffer refuserait l'envoi."""
     from datetime import timedelta
     fixes = {j: v for j, v in YOUTUBE_A_DATE.items() if v in candidats and j > apres.isoformat()[:10]}; reste = [v for v in candidats if v not in fixes.values()]; t, R = apres, []
     while len(R) < n and (reste or fixes):
-        t = (t + timedelta(days=1)).replace(hour=18, minute=30); j = t.isoformat()[:10]
+        t += timedelta(days=1); t = max(t, t.replace(hour=18, minute=30)); j = t.isoformat()[:10]
         if j in fixes: R.append((t, fixes.pop(j)))
         elif reste: R.append((t, reste.pop(0)))
     return R
