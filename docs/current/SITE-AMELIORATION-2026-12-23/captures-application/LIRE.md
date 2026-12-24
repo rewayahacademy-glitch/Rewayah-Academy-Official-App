@@ -64,7 +64,7 @@ espagnol ni en portugais : ces pages montrent l'écran anglais, et la mention so
 - **« Programme »** : les noms des étapes y restent en français, même en arabe et en anglais.
 - **« Nos enseignants »** : des drapeaux, que le directeur ne veut pas.
 - **Tout écran avec un prix** : il change, et le site le lit dans la base. **Toute page du Coran** : aucun verset sur une image du site.
-- **Praxis** : les écrans de l'inscription sont découpés sous lui. Dans le film du premier écran, il se voit une seconde sur « Avant la classe » (question posée au pilote le 24/12).
+- **Praxis** : les écrans de l'inscription sont découpés sous lui. Dans le film du premier écran, il se voit une seconde sur « Avant la classe » : le pilote le garde (24/12).
 
 ## Un défaut de l'application vu en faisant ces images
 

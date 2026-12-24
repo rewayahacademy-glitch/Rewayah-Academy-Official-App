@@ -1,14 +1,16 @@
 # Les écrans animés : trois films sur l'accueil, avant les autres
 
-**Faits et branchés le 24/12/2026 dans la branche `claude/site-ecrans-animes`, pas en ligne.** Le pilote les regarde d'abord ; les autres écrans suivent s'il dit oui. Mots du directeur :
+**Faits et branchés le 24/12/2026 (#1124).** Le pilote a regardé les trois films image par image et les accepte ; les autres écrans suivent dans une autre demande, une fois celle-ci en ligne.
+Mots du directeur :
 « Ces écrans pourraient être animés, montrer quelque chose, quelques actions, peut-être de 3 à 4 secondes ou 5, en format GIF ou bien au format que tu penses être meilleur pour les
 sites. »
 
-## D'abord, ce qui n'est pas prouvé, et une question
+## D'abord, ce qui n'est pas prouvé
 
 - **Aucun vrai téléphone, et pas Safari.** Un iPhone lira le MP4, qui n'a été essayé que sous sa forme de fichier : le navigateur d'essai lit le WebM.
-- **Praxis se voit une seconde** dans le premier film : il est sur l'écran « Avant la classe », tel que l'application le montre. Jusqu'ici, les images du site étaient découpées pour ne
-  pas le montrer. Au pilote de dire s'il reste.
+
+Décidé par le pilote le 24/12 : **Praxis reste.** Il se voit une seconde dans le premier film, sur « Avant la classe », tel que l'application le montre : « c'est le vrai écran, et il est le
+visage de l'académie ».
 
 ## Ce qu'une famille voit
 
@@ -60,9 +62,10 @@ Rien d'autre ne change de place ni d'aspect.
 données comptées, réseau 2G et appareil qui refuse laissent l'image seule ; aucune erreur. L'écart entre la première image de chaque film et l'image en ligne : moins de 1,3 sur 255 en
 moyenne. Les règles sont gardées par `site-public/tests/test_films.py`.
 
-## Ensuite, si le pilote dit oui
+## Ensuite : tous les autres écrans (accordé par le pilote le 24/12)
 
-Chaque écran du site a son action, toujours réelle, toujours de 3 à 5 secondes.
+Chaque écran du site a son action, toujours réelle, toujours de 3 à 5 secondes, aux mêmes conditions : rien ne se charge avant qu'on regarde, on peut l'arrêter, un poids comparable. Dans une
+demande suivante, une fois #1124 en ligne.
 
 | Écran | Où | L'action proposée |
 | :--- | :--- | :--- |
