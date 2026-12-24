@@ -1,0 +1,195 @@
+-- Choisir « En classe » ou « Cours individuel » (docs/current/COURS-INDIVIDUEL/03-LE-CHOIX-DE-LA-FAMILLE.md).
+--   1 la famille demande : la demande porte ses jours, la durée et le prix du réglage ; rejouée, elle ne se double pas ;
+--   2 les refus : trop peu de jours, sans voeu, un autre foyer, sans compte ;
+--   3 jamais regroupée : ni seuil, ni classe créée avec elle, ni horaire de classe compté ;
+--   4 rien à payer tant que l'enseignant n'est pas trouvé ;
+--   5 la direction crée le cours d'un seul geste, rejouable : prix écrit, élève placé, demande fermée, avis « individuel » ;
+--   6 un prix plus haut que celui montré est refusé, un enseignant pris aussi : rien n'est écrit ;
+--   7 trois classes déjà : un cours individuel passe, une quatrième classe non ;
+--   8 le prix spécial ne vaut pas en individuel, la remise de fratrie oui ;
+--   9 passer en classe remplace la demande individuelle, même aux mêmes heures.
+\set ON_ERROR_STOP on
+\ir _vitrine_fixtures.sql
+
+CREATE FUNCTION pg_temp.demander(p_eleve uuid, p_voeu jsonb, p_cle uuid DEFAULT gen_random_uuid()) RETURNS jsonb
+LANGUAGE plpgsql AS $$
+DECLARE r jsonb;
+BEGIN
+  SET LOCAL ROLE authenticated;
+  r := public.demander_cours_individuel(p_eleve, 'Europe/Paris', p_cle, p_voeu);
+  RESET ROLE;
+  RETURN r;
+EXCEPTION WHEN OTHERS THEN
+  RESET ROLE;
+  RAISE;
+END $$;
+CREATE FUNCTION pg_temp.voeu3() RETURNS jsonb LANGUAGE sql AS
+  $$ SELECT '{"creneaux":[{"jour":1,"heure":18},{"jour":3,"heure":18},{"jour":5,"heure":18}]}'::jsonb $$;
+CREATE FUNCTION pg_temp.dem(p_eleve uuid) RETURNS public.demandes_horaires_famille LANGUAGE sql AS
+  $$ SELECT d FROM public.demandes_horaires_famille d WHERE d.eleve_id = p_eleve ORDER BY d.created_at DESC, d.id LIMIT 1 $$;
+
+-- ===== 1 et 2
+DO $cas$ DECLARE f uuid; e uuid; g uuid; f2 uuid; g2 uuid; r jsonb; k uuid := gen_random_uuid(); d public.demandes_horaires_famille; BEGIN
+  PERFORM pg_temp.admin();
+  f := pg_temp.mk_foyer(); e := pg_temp.fillette(f); g := pg_temp.mk_tuteur(f);
+  UPDATE public.households SET primary_guardian_id = g WHERE id = f;
+  f2 := pg_temp.mk_foyer(); g2 := pg_temp.mk_tuteur(f2);
+  PERFORM pg_temp.etre_tuteur(g, f);
+  PERFORM pg_temp.verifier(public.formats_cours_foyer() -> 0 ->> 'format' = 'classe', 'la classe est le choix par defaut');
+  r := public.choisir_format_cours(e, 'individuel');
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND public.formats_cours_foyer() -> 0 ->> 'format' = 'individuel'
+    AND public.formats_cours_foyer() -> 0 -> 'demande' = 'null'::jsonb, 'le choix de l''inscription se lit, sans rien demander');
+  r := pg_temp.demander(e, pg_temp.voeu3(), k);
+  d := pg_temp.dem(e);
+  PERFORM pg_temp.verifier(r ->> 'code' = 'demande_envoyee' AND d.format = 'individuel' AND d.jours = ARRAY[1,3,5]::smallint[]
+    AND d.duree_minutes = public.app_config_int('individuel.duree_minutes', 0)
+    AND d.seances_semaine = public.app_config_int('individuel.seances_par_semaine', 0)
+    AND d.prix_mineur = public.app_config_int('individuel.prix_mensuel_mineur', 0), 'la demande porte ce que la famille a lu : ' || r::text);
+  r := pg_temp.demander(e, pg_temp.voeu3(), k);
+  PERFORM pg_temp.verifier((r ->> 'rejoue')::boolean, 'meme cle : rejoue');
+  r := pg_temp.demander(e, pg_temp.voeu3());
+  PERFORM pg_temp.verifier(r ->> 'code' = 'deja_fait' AND (SELECT count(*) = 1 FROM public.demandes_horaires_famille WHERE eleve_id = e),
+    'la meme demande deux fois : une seule');
+  PERFORM pg_temp.verifier((public.formats_cours_foyer() -> 0 -> 'demande' ->> 'id')::uuid = d.id, 'la famille lit sa demande');
+  PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM public.notifications n WHERE n.evenement = 'demande_recue'
+    AND n.params ->> 'demande_id' = d.id::text AND n.params ->> 'format' = 'individuel'),
+    'l''avis recu porte le format');
+  -- 2 : les refus
+  r := pg_temp.demander(e, '{"creneaux":[{"jour":1,"heure":18}]}'::jsonb);
+  PERFORM pg_temp.verifier(r ->> 'code' = 'nombre_de_jours', 'un seul jour : refuse : ' || r::text);
+  r := pg_temp.demander(e, NULL);
+  PERFORM pg_temp.verifier(r ->> 'code' = 'creneau_manquant', 'sans jour ni heure : refuse');
+  PERFORM pg_temp.etre_tuteur(g2, f2);
+  PERFORM pg_temp.verifier(pg_temp.erreur_de(format('SELECT pg_temp.demander(%L, pg_temp.voeu3())', e)) = '42501', 'un autre foyer : 42501');
+  PERFORM pg_temp.verifier(pg_temp.erreur_de(format('SELECT public.choisir_format_cours(%L, ''classe'')', e)) = '42501', 'un autre foyer ne change pas le choix');
+  PERFORM pg_temp.verifier(public.formats_cours_foyer() = '[]'::jsonb, 'un autre foyer ne lit rien');
+  PERFORM pg_temp.verifier(NOT has_function_privilege('anon', 'public.demander_cours_individuel(uuid,text,uuid,jsonb)', 'EXECUTE')
+    AND NOT has_function_privilege('anon', 'public.formats_cours_foyer()', 'EXECUTE')
+    AND NOT has_function_privilege('anon', 'public.choisir_format_cours(uuid,text)', 'EXECUTE')
+    AND NOT has_function_privilege('anon', 'public.creer_cours_individuel_depuis_demande(uuid,uuid,bigint,text,text,uuid)', 'EXECUTE')
+    AND NOT has_function_privilege('authenticated', 'private.ind_creer(uuid,text,text,text,jsonb,text,bigint,smallint,text,text)', 'EXECUTE'),
+    'sans compte : rien');
+  PERFORM pg_temp.verifier(pg_temp.erreur_de(format('SELECT public.creer_cours_individuel_depuis_demande(%L, %L, NULL, NULL, ''essai'', gen_random_uuid())', d.id, g2)) = '42501',
+    'une famille ne cree pas le cours');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('1-2', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== 3 et 4 : quatre demandes de classe et une individuelle, au meme creneau
+DO $cas$ DECLARE f uuid; e uuid; g uuid; ids uuid[] := '{}'; x uuid; i integer; r jsonb; d public.demandes_horaires_famille; n integer; BEGIN
+  PERFORM pg_temp.admin();
+  f := pg_temp.mk_foyer(); e := pg_temp.fillette(f); g := pg_temp.mk_tuteur(f);
+  PERFORM pg_temp.etre_tuteur(g, f);
+  PERFORM pg_temp.demander(e, pg_temp.voeu3());
+  d := pg_temp.dem(e);
+  PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM private.rch_options(e)), '4 : rien a payer avec la demande individuelle');
+  PERFORM pg_temp.admin();
+  PERFORM pg_temp.verifier(private.cy_cle_demande(d.id) IS NULL AND NOT EXISTS (SELECT 1 FROM private.cy_vivantes(NULL, NULL, NULL, NULL) v WHERE v.id = d.id),
+    '3 : aucune cle de regroupement');
+  SELECT coalesce(sum(q.demandes), 0) INTO n FROM private.cl_par_horaire() q;
+  FOR i IN 1 .. 4 LOOP
+    x := pg_temp.fillette(pg_temp.mk_foyer());
+    ids := ids || pg_temp.mk_demande(x, ARRAY[1,3,5], ARRAY[18,18,18], 'Europe/Paris', 'enfant', 'francais', 'lecture_lente');
+  END LOOP;
+  PERFORM pg_temp.verifier((SELECT coalesce(sum(q.demandes), 0) FROM private.cl_par_horaire() q) = n + 4, '3 : le pilotage compte les quatre demandes de classe, pas la cinquieme');
+  r := public.demande_creneau_direction(d.id);
+  PERFORM pg_temp.verifier(r ->> 'format' = 'individuel' AND (r -> 'individuel' ->> 'prix_mineur')::bigint = d.prix_mineur
+    AND r -> 'demandes_meme_creneau' = 'null'::jsonb AND r -> 'gestes' ? 'creer_cours_individuel_depuis_demande'
+    AND NOT r -> 'gestes' ? 'creer_classe_depuis_demandes' AND (r -> 'creneau_famille' ->> 'duree')::int = d.duree_minutes,
+    '3 : la direction lit « individuel » et son geste : ' || (r -> 'gestes')::text);
+  r := public.demande_creneau_direction(ids[1]);
+  PERFORM pg_temp.verifier(r ->> 'format' = 'classe' AND (r ->> 'demandes_meme_creneau')::int = 4, '3 : une demande de classe en compte quatre');
+  r := public.creer_classe_depuis_demandes(ids[1:3] || d.id, NULL, NULL, 'essai de melange', gen_random_uuid());
+  PERFORM pg_temp.verifier(NOT (r ->> 'ok')::boolean, '3 : une classe ne prend pas une demande individuelle');
+  PERFORM pg_temp.verifier((pg_temp.dem(e)).etat = 'envoyee', '3 : elle reste en attente');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('3-4', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== 5, 6 et 7
+DO $cas$ DECLARE f uuid; e uuid; aine uuid; g uuid; ens uuid; pris uuid; r jsonb; k uuid := gen_random_uuid(); d public.demandes_horaires_famille; c uuid; BEGIN
+  PERFORM pg_temp.admin();
+  ens := pg_temp.ens_dispo('female'); PERFORM pg_temp.charger(ens, 3);
+  pris := pg_temp.ens_dispo('female');
+  PERFORM pg_temp.mk_classe('Meme heure', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[1, 3, 5], ARRAY[18, 18, 18], 'Europe/Paris', 5, pris);
+  f := pg_temp.mk_foyer(); e := pg_temp.fillette(f); g := pg_temp.mk_tuteur(f);
+  UPDATE public.households SET primary_guardian_id = g WHERE id = f;
+  PERFORM pg_temp.etre_tuteur(g, f);
+  PERFORM pg_temp.demander(e, pg_temp.voeu3());
+  d := pg_temp.dem(e);
+  PERFORM pg_temp.admin();
+  -- 6 : les refus n'ecrivent rien
+  r := public.creer_cours_individuel_depuis_demande(d.id, ens, d.prix_mineur + 100, NULL, 'prix plus haut', gen_random_uuid());
+  PERFORM pg_temp.verifier(r ->> 'code' = 'prix_plus_haut', '6 : jamais plus cher que le prix montre : ' || r::text);
+  r := public.creer_cours_individuel_depuis_demande(d.id, pris, NULL, NULL, 'enseignant pris', gen_random_uuid());
+  PERFORM pg_temp.verifier(NOT (r ->> 'ok')::boolean AND NOT EXISTS (SELECT 1 FROM public.groupes WHERE format = 'individuel')
+    AND (pg_temp.dem(e)).etat = 'envoyee', '6 : enseignant deja pris : refuse, rien n''est ecrit : ' || r::text);
+  -- 7 : trois classes deja, et pourtant
+  PERFORM pg_temp.verifier(app_private.classes_actives_enseignant(ens) = 3, '7 : trois classes');
+  -- 5 : le geste
+  r := public.creer_cours_individuel_depuis_demande(d.id, ens, NULL, NULL, 'enseignante trouvee', k);
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean, '5 : le cours est cree : ' || r::text);
+  c := (pg_temp.dem(e)).groupe_id;
+  PERFORM pg_temp.verifier((pg_temp.dem(e)).etat = 'enseignant_affecte'
+    AND EXISTS (SELECT 1 FROM public.groupes x WHERE x.id = c AND x.format = 'individuel' AND x.seuil_max = 1 AND x.teacher_id = ens
+                  AND x.etat = 'active' AND x.langue_code = 'francais')
+    AND EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.groupe_id = c AND m.student_id = e AND m.left_at IS NULL)
+    AND (SELECT count(*) = 3 AND min(gc.duree_minutes) = d.duree_minutes AND max(gc.duree_minutes) = d.duree_minutes
+           FROM public.groupe_creneaux gc WHERE gc.groupe_id = c)
+    AND private.ind_prix(c, date_trunc('month', now())::date) = d.prix_mineur
+    AND EXISTS (SELECT 1 FROM public.sessions s WHERE s.groupe_id = c AND s.teacher_id = ens),
+    '5 : cours, enseignante, eleve, duree, prix et seances');
+  PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM public.notifications n WHERE n.destinataire = g AND n.evenement = 'classe_validee'
+    AND n.params ->> 'format' = 'individuel'), '5 : la famille est prevenue, avec le mot juste');
+  r := public.creer_cours_individuel_depuis_demande(d.id, ens, NULL, NULL, 'enseignante trouvee', k);
+  PERFORM pg_temp.verifier((r ->> 'rejoue')::boolean AND (SELECT count(*) = 1 FROM public.groupes WHERE format = 'individuel'), '5 : rejoue, un seul cours');
+  r := public.creer_cours_individuel_depuis_demande(d.id, ens, NULL, NULL, 'une seconde fois', gen_random_uuid());
+  PERFORM pg_temp.verifier(r ->> 'code' = 'demande_deja_traitee', '5 : une seconde fois : refuse');
+  PERFORM pg_temp.verifier(app_private.classes_actives_enseignant(ens) = 3, '7 : il ne compte pas comme une quatrieme classe');
+  PERFORM pg_temp.verifier(NOT 'sous_minimum' = ANY ((SELECT x.signaux FROM private.cl_etat(current_date, ARRAY[c]) x)::text[]), '7 : jamais sous le minimum');
+  PERFORM pg_temp.verifier(pg_temp.erreur_de(format('SELECT app_private.verifier_plafond_classes_enseignant(%L, NULL)', ens)) = 'P0001', '7 : une quatrieme classe reste refusee');
+  -- 8 : la remise de fratrie vaut aussi en individuel, sur le prix du cours
+  aine := pg_temp.fillette(f);
+  PERFORM pg_temp.membre(pg_temp.mk_classe('Classe de l ainee', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[2], ARRAY[10], 'Europe/Paris', 5, pg_temp.ens_dispo('female')), aine);
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE public.profiles SET created_at = now() - interval '40 days' WHERE id = aine;
+  PERFORM set_config('session_replication_role', 'origin', true);
+  r := private.rch_prix_avance(e, (date_trunc('month', now()) + interval '1 month')::date, 1);
+  PERFORM pg_temp.verifier(r::text LIKE '%remise_famille%' AND (r ->> 'totalMineur')::bigint BETWEEN 1 AND d.prix_mineur - 1,
+    '8 : remise de fratrie : ' || coalesce(r::text, 'rien'));
+  -- 8 : le prix special ne vaut pas en individuel
+  PERFORM set_config('session_replication_role', 'replica', true);
+  INSERT INTO public.bourses_eleves (profile_id, nature, montant_mineur, devise, mois_debut, mois_fin, motif, accordee_par)
+  VALUES (e, 'prix_special', 3000, 'USD', date_trunc('month', now())::date, (date_trunc('month', now()) + interval '2 months')::date, 'essai', auth.uid());
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM pg_temp.verifier((private.fac_bourse(e, date_trunc('month', now())::date)).id IS NULL, '8 : prix special sans effet en individuel');
+  UPDATE public.groupes SET format = 'groupe' WHERE id = c;
+  PERFORM pg_temp.verifier((private.fac_bourse(e, date_trunc('month', now())::date)).id IS NOT NULL, '8 : et toujours valable en classe');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('5-8', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== 9
+DO $cas$ DECLARE f uuid; e uuid; g uuid; r jsonb; d1 uuid; d public.demandes_horaires_famille; BEGIN
+  PERFORM pg_temp.admin();
+  f := pg_temp.mk_foyer(); e := pg_temp.fillette(f); g := pg_temp.mk_tuteur(f);
+  PERFORM pg_temp.etre_tuteur(g, f);
+  PERFORM pg_temp.demander(e, pg_temp.voeu3());
+  d1 := (pg_temp.dem(e)).id;
+  r := pg_temp.choisir(e, 'personnalise', gen_random_uuid(), pg_temp.voeu3());
+  SELECT x.* INTO d FROM public.demandes_horaires_famille x WHERE x.eleve_id = e AND x.etat = 'envoyee';
+  PERFORM pg_temp.verifier(r ->> 'code' = 'demande_envoyee' AND d.format = 'classe' AND d.id <> d1
+    AND (SELECT x.etat = 'retiree' FROM public.demandes_horaires_famille x WHERE x.id = d1)
+    AND public.formats_cours_foyer() -> 0 ->> 'format' = 'classe', '9 : la classe remplace, aux memes heures : ' || r::text);
+  PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM private.rch_options(e)), '9 : la classe se paie avec la demande, comme avant');
+  r := pg_temp.demander(e, pg_temp.voeu3());
+  PERFORM pg_temp.verifier(r ->> 'code' = 'demande_envoyee' AND (SELECT count(*) = 1 FROM public.demandes_horaires_famille x WHERE x.eleve_id = e AND x.etat = 'envoyee'),
+    '9 : et l''inverse : une seule demande vivante');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('9', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+DO $$ DECLARE v text; BEGIN
+  SELECT string_agg(cas || ' : ' || coalesce(detail, ''), E'\n') INTO v FROM pg_temp.resultats WHERE NOT ok;
+  IF v IS NOT NULL THEN RAISE EXCEPTION 'CHOIX INDIVIDUEL ROUGE : %', v; END IF;
+END $$;
