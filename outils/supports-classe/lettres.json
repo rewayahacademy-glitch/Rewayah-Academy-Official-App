@@ -87,7 +87,7 @@
    "seance": 3,
    "code": "L1",
    "titre": "Les lettres par leur nom",
-   "lettres": "ا ء ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي",
+   "lettres": "ا ب ت",
    "groupes": [
     {
      "de": 8,

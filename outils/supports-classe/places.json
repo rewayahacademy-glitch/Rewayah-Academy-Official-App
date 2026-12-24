@@ -1,0 +1,64 @@
+{
+ "quoi": "Une place gardee dans « Apprendre a lire » avant le plan du 24/12/2026 : l'ancienne lecon, dans l'ordre de l'ancienne table, et la nouvelle, qui parle de la meme chose, jamais plus loin que ce que l'eleve a deja lu. On ouvre la premiere page de la nouvelle. « Lire avec les voyelles » etait fermee : personne n'y a de place. « Les sourates courtes » ne change pas. `empreintes` : le debut de celle des fichiers d'avant, comme une place la retient ; ceux de main, puis ceux de la branche des ornements (#1107), au cas ou elle entrerait avant.",
+ "avant": {
+  "lettres": {
+   "A": "A",
+   "L1": "L1",
+   "L2": "L1",
+   "R1": "L1",
+   "L3": "L1",
+   "L4": "L1",
+   "R2": "L1",
+   "L5": "L1",
+   "L6": "L1",
+   "R3": "L1",
+   "L7": "L1",
+   "L8": "L1",
+   "R4": "L1",
+   "L9": "L1",
+   "L10": "L1",
+   "R5": "L1",
+   "L11": "L1",
+   "L12": "L1",
+   "R6": "L1",
+   "L13": "L1",
+   "L14": "L1",
+   "R7": "L1",
+   "L15": "L2",
+   "L16": "L2",
+   "R8": "L2"
+  },
+  "lecture": {
+   "L1": "L26",
+   "L2": "L26",
+   "R1": "L26",
+   "L3": "L15",
+   "L4": "L45",
+   "R2": "L45",
+   "L5": "L38",
+   "L6": "L38",
+   "R3": "L38",
+   "L7": "L43",
+   "L8": "L43",
+   "R4": "L43",
+   "L9": "R10",
+   "L10": "R8",
+   "R5": "R8"
+  }
+ },
+ "empreintes": {
+  "lettres": [
+   "2dbb948e",
+   "2651ae4a",
+   "61e05cb8"
+  ],
+  "lecture": [
+   "488909af",
+   "807b0730",
+   "159356b1",
+   "f3f32609",
+   "a19199c5",
+   "3a08cffa"
+  ]
+ }
+}

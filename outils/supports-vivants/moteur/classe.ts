@@ -61,6 +61,8 @@ export class Livre {
   get PL() { return this.lecteur.pages[this.age]; }
   get unites() { return this.lecteur.unites; }
   unite(s: number) { return this.unites.find((u) => u.s === s)!; }
+  /** Le nom d'une page qui n'est pas une leçon, dans la table du livre de l'application : elle n'a pas de code. Tout l'alphabet et les dix-sept sourates en ont un. */
+  nomDansLaTable(u: Unite) { return seule(u) && !"AS".includes(u.code) ? nomDe(u) : ""; }
   get total() { return this.illustre ? this.PI.length : this.genre === "coran" ? this.T.P.length : this.PL.P.length; }
   /** Le numéro écrit au bas de la première page. « Apprendre à lire » est un seul livre (pilote, 23/12/2026) : ses parties se suivent, et ses pages se comptent du début à la fin. */
   get premier() { let n = 1; for (const p of PARTIES) { if (p === this.genre) return n; n += this.C[p].pages[this.age].P.length; } return 1; }
