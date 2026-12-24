@@ -952,12 +952,19 @@ CHEMINS_INDIVIDUEL = ("Un enseignant pour un élève : le rythme s’adapte à l
 CHEMINS_MANIERE = ("Cette manière convient à beaucoup de familles, pas à toutes. Un cours individuel, chez nous ou ailleurs, un institut"
                    " ou un outil à utiliser seul peut mieux répondre à votre situation. Posez vos questions avant de choisir.")
 CHEMINS_LIEN = {"label": "Le cours individuel de Rewayah", "href": "/fr/tarifs#cours-individuel"}
+# Tarifs, « À savoir avant de commander » : le résumé des conditions nomme aussi le cours individuel (pilote, 24/12/2026). Aucun
+# chiffre ici : la carte de la même page les donne, lus dans la base. Les Conditions portent leur phrase, celle du contrat, dans
+# pages.json : un texte juridique ne change pas quand un réglage change.
+SAVOIR_INDIVIDUEL = ("Le cours individuel se donne à un seul élève, sur demande. Son prix, le nombre de séances et leur durée sont écrits"
+                     " plus haut sur cette page.")
 
 
 def avec_individuel(route: str, sections: list[dict]) -> list[dict]:
-    """Ce que trois pages disent en plus quand la base donne l'offre du cours individuel."""
+    """Ce que quatre pages disent en plus quand la base donne l'offre du cours individuel."""
     if route == "/fr/aide":
         return aide_avec_individuel(sections)
+    if route == "/fr/tarifs":
+        return [dict(s, points=[*s["points"], SAVOIR_INDIVIDUEL]) if s["id"] == "conditions" else s for s in sections]
     if route == "/fr/contact" and _DEMANDE_INDIVIDUEL["v"] == "contact":
         return [dict(s, **CONTACT_INDIVIDUEL) if s["id"] == "general" else s for s in sections]
     if route == "/fr/autres-chemins":
@@ -1068,7 +1075,7 @@ def accueil_tarifs(page: dict, tarifs: dict) -> str:
     age = p["ageAdulte"]
     # Ce qui vaut pour les enfants comme pour les adultes (les deux encarts du 18/10 le disent) n'est dit qu'une fois,
     # sous les deux prix ; seule l'observation d'une seance reste propre aux enfants.
-    communs = ("Le compte rendu de l’enseignant après chaque séance", "Une séance annulée par l’académie est remplacée",
+    communs = ("Le compte rendu de l’enseignant après chaque séance", "Une séance annulée par l’académie est reportée à une autre date",
                phrase_remboursement(), "Résiliable chaque mois")
     return f'''<section class="deux-champs" id="tarifs" aria-labelledby="tarifs-titre">
   <h2 id="tarifs-titre" class="deux-champs__titre" data-revele>{titre_html(sec["title"])}</h2>
