@@ -13,6 +13,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/groupe_reglages.dart';
 
@@ -30,7 +31,12 @@ class LigneBibliothequeClasse extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.md),
+      padding: EdgeInsets.only(
+        // Deux cartes se separent de 16 (K-55) ; le telephone ne change pas.
+        top: AppGabarit.de(context) == Gabarit.mobile
+            ? AppSpacing.md
+            : AppSpacing.lg,
+      ),
       child: GroupeReglages(
         lignes: <LigneRubrique>[
           LigneRubrique(

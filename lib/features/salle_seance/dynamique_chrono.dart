@@ -743,10 +743,11 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     // rien ne descend, la ligne n'est jamais cachee.
     bool ligneSousFin = false;
     double? hauteurRangee;
-    if (fin && !enPlace && telephone && largeur.isFinite) {
+    if (fin && !enPlace && largeur.isFinite) {
       final Size? repliee = _tailleRepliee;
       final Size? ligne = _tailleLigne;
       ligneSousFin =
+          telephone &&
           ligneEtat != null &&
           repliee != null &&
           ligne != null &&
@@ -754,6 +755,9 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
       if (ligneSousFin) {
         hauteurRangee = math.max(repliee.height, ligne.height);
       }
+      // Toute la largeur utile, a tous les ecrans : la meme pour qui etait la
+      // et pour qui entre, ou recharge, apres l'heure (sans barre au repos a
+      // mesurer, elle ne gardait que la largeur de sa phrase).
       largeurFin = math.max(0, largeur - 2 * AppSpacing.md);
     }
     // Au telephone, la hauteur est celle de la barre au repos, mesuree avant
@@ -993,7 +997,16 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
               ),
             ),
       child: ligneGardee == null
-          ? barre
+          // Des la tablette, l'ile garde la largeur de ce qu'elle dit, comme
+          // devant sa ligne d'etat : sans elle, elle recevait la largeur de
+          // toute sa zone et couvrait le haut de la page pour « Reste 37:58 ».
+          ? enPlace || !AppGabarit.de(context).estLarge
+                ? barre
+                : Align(
+                    alignment: AlignmentDirectional.topStart,
+                    heightFactor: 1,
+                    child: barre,
+                  )
           : ligneSousFin
           ? SizedBox(
               height: hauteurRangee,
