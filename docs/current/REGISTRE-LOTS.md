@@ -14,8 +14,19 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
-- **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : À LIVRER, branche
-  `claude/enseignant-effectif-eleve`, **une migration** : `20261226340000_enseignant_effectif_eleve.sql`. Quand un
+- **L'ACCUEIL DU COLLÈGUE, L'ESPAGNOL DES CANDIDATS, SIX SCÉNARIOS DE BASE** (pilote, 24/12/2026) : À LIVRER, branche
+  `claude/accueil-preparation-et-scenarios`, **deux migrations** : `20261226350000_espagnol_candidats.sql` (sans elle
+  l'espagnol ne paraît pas ; la version du questionnaire ne change pas, sinon chaque dossier déjà envoyé deviendrait
+  périmé) et `20261226360000_empreinte_offres_remplacement.sql` (la note d'une fonction, rien d'autre). L'accueil du
+  collègue écrit « Remplacement en préparation » dès que l'enseignant d'une séance n'est pas dans sa salle. Captures :
+  `docs/current/captures/E2E/accueil-preparation/`. Scénarios : `photo_candidature_figee`, `photo_lecture_courante` (la
+  page « Nos enseignants » ouvre la photo d'affichage aux familles) et `cl_s3` (un remplacement demande un élève qui peut
+  entrer) étaient périmés ; `priere_serveur` rencontrait les séances créées d'avance par ses classes d'essai ; `cy_s1`
+  mesurait la vitesse sans statistiques ; `contrats_remplacements` disait vrai (note périmée en base).
+  **Reste** : la vitrine des familles est lente en production, 2,1 s en moyenne et 6,8 s au pire sur 132 lectures
+  (`vitrine_pour_eleve`, cumul depuis le 15/11, versions anciennes comprises) ; vingt autres fonctions portent une note d'empreinte périmée. Rien n'est prouvé en production.
+- **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : FUSIONNÉ (#1100),
+  migration `20261226340000_enseignant_effectif_eleve.sql` installée. Quand un
   remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de
   la famille le nomment. Le message WhatsApp « absence » n'est plus proposé pour un cours que l'enseignant n'a pas tenu ou
   arrêté par une panne. Tant que personne n'a pris le remplacement, l'écran nomme encore l'enseignant prévu. Les
@@ -24,8 +35,8 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   lit plus « 1 cours donné aujourd'hui ». Le cahier ne lit plus la présence comptée tant qu'une séance qui se prolonge est
   en cours. Remplacement rejoué de bout en bout sur la pile locale, avec captures :
   `docs/current/captures/E2E/remplacement-bout-en-bout/LIRE.md`. Rien n'est prouvé en production.
-  **Reste, hors de ce lot** : (1) absence non annoncée, l'accueil du collègue ne montre rien : ajouter l'état « préparation »
-  aux offres urgentes de la journée, texte « Remplacement en préparation » ; (2) la décision du 07/11 dit « J'accepte », les
+  **Reste, hors de ce lot** : (1) l'accueil du collègue pour une absence
+  non annoncée : fait par le lot « L'ACCUEIL DU COLLÈGUE » ci-dessus ; (2) la décision du 07/11 dit « J'accepte », les
   boutons s'appellent « Assurer ce remplacement » et « Je suis prêt » et gardent ces noms (pilote, 24/12) ; (3) limite
   connue : si l'enseignant de la classe entre le premier alors que le serveur dit « remplaçant confirmé », son cours n'est
   pas compté dans sa journée ; (4) à surveiller : `veille_fraicheur.dart` relit les séances à chaque notification.

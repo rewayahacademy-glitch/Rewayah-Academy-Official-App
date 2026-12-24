@@ -138,13 +138,19 @@ SELECT pg_temp.vrai(pg_temp.lus(pg_temp.p('04'), 'guardian', 'cf70ffff-ffff-4fff
   AND pg_temp.dossier(pg_temp.p('04'), 'guardian', 'cf70ffff-ffff-4fff-8fff-000000000001', pg_temp.p('01')) = 1,
   'b1 : le tuteur de l''eleve lit la photo actuelle, ni un ancien fichier, ni le fichier fige, et ne voit qu''elle en listant');
 
--- (c) Les tiers ne lisent rien.
-SELECT pg_temp.vrai(pg_temp.dossier(pg_temp.p('05'), 'student', 'cf70ffff-ffff-4fff-8fff-000000000002', pg_temp.p('01')) = 0,
-  'c1 : un eleve d''un autre foyer, dans aucune classe, ne lit rien du dossier');
-SELECT pg_temp.vrai(pg_temp.dossier(pg_temp.p('07'), 'student', 'cf70ffff-ffff-4fff-8fff-000000000003', pg_temp.p('01')) = 0,
-  'c2 : un eleve sorti de la classe ne lit plus rien du dossier');
-SELECT pg_temp.vrai(pg_temp.dossier(pg_temp.p('03'), 'student', 'cf70ffff-ffff-4fff-8fff-000000000001', pg_temp.p('02')) = 0,
-  'c3 : l''eleve ne lit rien du dossier d''un enseignant dont il n''est pas de la classe');
+-- (c) Les familles et les eleves lisent la photo d'affichage de tout enseignant de la page « Nos enseignants »
+-- (directeur, 03/12/2026, 20261212100000), et elle seule ; un enseignant et un anonyme ne lisent rien.
+CREATE FUNCTION pg_temp.la_courante_seule(p_id uuid, p_foyer uuid, p_ens uuid) RETURNS boolean LANGUAGE sql AS $$
+  SELECT pg_temp.dossier(p_id, 'student', p_foyer, p_ens) = 1
+     AND pg_temp.lus(p_id, 'student', p_foyer, p_ens || '/courante.jpg') = 1
+     AND pg_temp.lus(p_id, 'student', p_foyer, p_ens || '/ancien.jpg') = 0
+     AND pg_temp.lus(p_id, 'student', p_foyer, p_ens || '/figee.jpg') = 0 $$;
+SELECT pg_temp.vrai(pg_temp.la_courante_seule(pg_temp.p('05'), 'cf70ffff-ffff-4fff-8fff-000000000002', pg_temp.p('01')),
+  'c1 : un eleve d''un autre foyer, dans aucune classe, lit la photo d''affichage, ni l''ancienne, ni celle de la candidature');
+SELECT pg_temp.vrai(pg_temp.la_courante_seule(pg_temp.p('07'), 'cf70ffff-ffff-4fff-8fff-000000000003', pg_temp.p('01')),
+  'c2 : un eleve sorti de la classe lit la meme chose, rien de plus');
+SELECT pg_temp.vrai(pg_temp.la_courante_seule(pg_temp.p('03'), 'cf70ffff-ffff-4fff-8fff-000000000001', pg_temp.p('02')),
+  'c3 : l''eleve lit la photo d''affichage d''un enseignant dont il n''est pas de la classe, rien d''autre');
 SELECT pg_temp.vrai(pg_temp.dossier(pg_temp.p('02'), 'teacher', NULL, pg_temp.p('01')) = 0,
   'c4 : un autre enseignant ne lit rien du dossier de T');
 

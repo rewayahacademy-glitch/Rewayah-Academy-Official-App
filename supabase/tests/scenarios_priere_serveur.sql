@@ -1484,16 +1484,16 @@ SELECT pg_temp.vrai((
            WHEN 'fajr' THEN interval '-30 minutes' WHEN 'dhuhr' THEN interval '30 minutes'
            WHEN 'asr' THEN interval '7 minutes' WHEN 'maghrib' THEN interval '-1 minute'
            ELSE interval '0' END)
-    FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-15', 'muslim_world_league', 'shafi',
+    FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-15', 'muslim_world_league', 'shafi',
            '{"fajr":-30,"dhuhr":30,"asr":7,"maghrib":-1,"isha":0}') a
-    JOIN private.priere_calculer(9.6412, -13.5784, DATE '2027-01-15', 'muslim_world_league', 'shafi', '{}') b
+    JOIN private.priere_calculer(9.6412, -13.5784, DATE '2028-01-15', 'muslim_world_league', 'shafi', '{}') b
       USING (priere)),
   'ajustements : ajoutes a la minute pres, dans les bornes');
 
 -- Methode ou ecole inconnue : erreur, jamais une heure inventee.
-SELECT pg_temp.vrai(pg_temp.refuse($q$SELECT * FROM private.priere_calculer(9.6, -13.5, DATE '2027-01-15', 'inconnue', 'shafi', '{}')$q$),
+SELECT pg_temp.vrai(pg_temp.refuse($q$SELECT * FROM private.priere_calculer(9.6, -13.5, DATE '2028-01-15', 'inconnue', 'shafi', '{}')$q$),
   'methode inconnue : refusee');
-SELECT pg_temp.vrai(pg_temp.refuse($q$SELECT * FROM private.priere_calculer(9.6, -13.5, DATE '2027-01-15', 'egyptian', 'maliki', '{}')$q$),
+SELECT pg_temp.vrai(pg_temp.refuse($q$SELECT * FROM private.priere_calculer(9.6, -13.5, DATE '2028-01-15', 'egyptian', 'maliki', '{}')$q$),
   'ecole d''Asr inconnue : refusee');
 
 -- Le repli de haute latitude est dit : Reykjavik en juin, l'Isha est approchee.
@@ -1542,6 +1542,10 @@ INSERT INTO public.student_profiles (profile_id, student_type, interface_mode)
 VALUES ('9e000000-0000-4000-8000-000000000020','minor','child'),
        ('9e000000-0000-4000-8000-000000000021','minor','child');
 
+-- Les classes d'essai ne creent pas leurs propres seances : celles des quatre semaines a venir rencontraient, a
+-- certaines dates du calendrier, les seances posees ici a la main (rouge depuis le 22/12/2026).
+UPDATE public.app_config SET value = '0'::jsonb WHERE key = 'matching_horizon_weeks';
+
 -- Une classe par enseignant, jeudi (isodow 4) 19 h Europe/Paris, genre indetermine.
 INSERT INTO public.groupes (id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana, genre_public)
 SELECT ('9e0000c0-0000-4000-8000-0000000000' || n)::uuid, ('9e000000-0000-4000-8000-0000000000' || n)::uuid,
@@ -1560,7 +1564,7 @@ SELECT pg_temp.vrai((SELECT methode = 'muslim_world_league' AND ecole = 'shafi' 
 -- Sans lieu : aucune ligne, meme quand une seance existe.
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id) VALUES
  ('9e0000e0-0000-4000-8000-000000000003', '9e000000-0000-4000-8000-000000000003',
-  TIMESTAMPTZ '2027-01-15 18:00+00', TIMESTAMPTZ '2027-01-15 19:00+00', 'planned', 'standard',
+  TIMESTAMPTZ '2028-01-15 18:00+00', TIMESTAMPTZ '2028-01-15 19:00+00', 'planned', 'standard',
   '9e0000c0-0000-4000-8000-000000000003');
 SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.seance_pause_prevue
                                  WHERE session_id = '9e0000e0-0000-4000-8000-000000000003'),
@@ -1592,7 +1596,7 @@ SELECT pg_temp.vrai((SELECT count(*) FROM public.audit_logs WHERE action = 'prie
 
 -- Les cinq heures de Conakry le 15/01/2027, sous la forme que lit le placement.
 CREATE TEMP TABLE h_conakry AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-15',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-15',
                                   'muslim_world_league', 'shafi', '{}');
 GRANT SELECT ON h_conakry TO authenticated;
 
@@ -1619,7 +1623,7 @@ SELECT '9e0000e0-0000-4000-8000-000000000012', '9e000000-0000-4000-8000-00000000
   FROM h_conakry WHERE priere = 'maghrib';
 -- (le lendemain, le Maghrib bouge d'une minute au plus : on recalcule la reference du jour)
 CREATE TEMP TABLE h_conakry_16 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-16',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-16',
                                   'muslim_world_league', 'shafi', '{}');
 UPDATE public.sessions s
    SET started_at = h.instant_utc - interval '3 minutes', ended_at = h.instant_utc + interval '57 minutes'
@@ -1636,7 +1640,7 @@ SELECT pg_temp.vrai((SELECT p.debut_prevu_utc + make_interval(mins => p.duree_mi
 
 -- Dans les 15 dernieres minutes (entree a 50 minutes sur 60) : aucune pause de priere.
 CREATE TEMP TABLE h_conakry_17 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-17',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-17',
                                   'muslim_world_league', 'shafi', '{}');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id)
 SELECT '9e0000e0-0000-4000-8000-000000000013', '9e000000-0000-4000-8000-000000000001',
@@ -1649,7 +1653,7 @@ SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.seance_pause_prevue
 
 -- Deux prieres dans une seance de 90 minutes : le Maghrib (fenetre courte) d'abord.
 CREATE TEMP TABLE h_conakry_18 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-18',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-18',
                                   'muslim_world_league', 'shafi', '{}');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id)
 SELECT '9e0000e0-0000-4000-8000-000000000014', '9e000000-0000-4000-8000-000000000001',
@@ -1720,7 +1724,7 @@ UPDATE public.app_config SET value = '"shafi"'::jsonb WHERE key = 'priere.ecole_
 -- Une priere qui entre a 42 minutes sur 60 : la pause de 10 minutes tient (limite 45) ;
 -- pendant le Ramadan (20 minutes), la limite recule a 40 et la pause n'est plus placee.
 CREATE TEMP TABLE h_conakry_19 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-19',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-19',
                                   'muslim_world_league', 'shafi', '{}');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id)
 SELECT '9e0000e0-0000-4000-8000-000000000015', '9e000000-0000-4000-8000-000000000001',
@@ -1814,10 +1818,10 @@ INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, sessi
 SELECT '9e0000e0-0000-4000-8000-000000000016', '9e000000-0000-4000-8000-000000000001',
        instant_utc - interval '25 minutes' + interval '10 days', instant_utc + interval '35 minutes' + interval '10 days',
        'planned', 'standard', '9e0000c0-0000-4000-8000-000000000001'
-  FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-25', 'muslim_world_league', 'shafi', '{}')
+  FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-25', 'muslim_world_league', 'shafi', '{}')
  WHERE priere = 'maghrib';
 UPDATE public.sessions s SET started_at = h.instant_utc - interval '25 minutes', ended_at = h.instant_utc + interval '35 minutes'
-  FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-25', 'muslim_world_league', 'shafi', '{}') h
+  FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-25', 'muslim_world_league', 'shafi', '{}') h
  WHERE s.id = '9e0000e0-0000-4000-8000-000000000016' AND h.priere = 'maghrib';
 SELECT pg_temp.vrai(EXISTS (SELECT 1 FROM public.seance_pause_prevue WHERE session_id = '9e0000e0-0000-4000-8000-000000000016'),
   'seance a venir : ligne creee');
@@ -1882,7 +1886,7 @@ SELECT pg_temp.vrai((SELECT array_agg(k ORDER BY k) = ARRAY['debut_prevu_utc','d
   'eleve de la classe : quatre colonnes, aucun lieu');
 SELECT pg_temp.vrai(pg_temp.refuse($q$SELECT * FROM public.seance_pause_prevue$q$), 'la vue du contrat n''a aucun droit direct');
 SELECT pg_temp.vrai(pg_temp.refuse($q$SELECT * FROM public.seance_pause_prevue_stock$q$), 'le stock n''a aucun droit direct');
-SELECT pg_temp.vrai(pg_temp.refuse($q$SELECT * FROM private.priere_calculer(9, -13, DATE '2027-01-15', 'egyptian', 'shafi', '{}')$q$),
+SELECT pg_temp.vrai(pg_temp.refuse($q$SELECT * FROM private.priere_calculer(9, -13, DATE '2028-01-15', 'egyptian', 'shafi', '{}')$q$),
   'le calcul prive n''est pas appelable par un client');
 RESET ROLE;
 SELECT pg_temp.en_tant_que('9e000000-0000-4000-8000-000000000022', 'guardian', '9e0000f1-0000-4000-8000-000000000001');
@@ -2314,7 +2318,7 @@ SELECT pg_temp.vrai(pg_temp.refuse($q$UPDATE public.app_config SET value = '12':
 -- (5) La pause entiere tient avant la fin prevue : entree 16 minutes avant la fin avec une
 --     pause de 20 minutes (Ramadan) : aucune ligne ; avec 10 minutes : aucune non plus (zone de fin).
 CREATE TEMP TABLE h_conakry_20 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-20',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-20',
                                   'muslim_world_league', 'shafi', '{}');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id)
 SELECT '9e0000e0-0000-4000-8000-000000000061', '9e000000-0000-4000-8000-000000000001',
@@ -2346,7 +2350,7 @@ UPDATE public.app_config SET value = 'false'::jsonb WHERE key = 'priere.ramadan_
 -- (6) Le fuseau de la classe ne compte pas : seul l'instant reel de la seance et le lieu
 --     de l'enseignant qui enseigne. Une classe en Asia/Riyadh (mardi 21 h = 18 h UTC).
 CREATE TEMP TABLE h_conakry_21 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-21',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-21',
                                   'muslim_world_league', 'shafi', '{}');
 INSERT INTO public.groupes (id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana, genre_public)
 VALUES ('9e0000c0-0000-4000-8000-000000000006', '9e000000-0000-4000-8000-000000000001', 'enfant', 5,
@@ -2402,22 +2406,22 @@ SELECT pg_temp.vrai((SELECT count(*) > 50 FROM private.priere_projection('9e0000
 -- entre pendant le cours (qui a tout son temps apres) : une seule pause par seance.
 -- Entree 20 minutes ou plus avant le cours : aucune pause (chacun avait le temps).
 CREATE TEMP TABLE h_conakry_25 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-25',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-25',
                                   'muslim_world_league', 'shafi', '{}');
 CREATE TEMP TABLE h_conakry_26 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-26',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-26',
                                   'muslim_world_league', 'shafi', '{}');
 CREATE TEMP TABLE h_conakry_27 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-27',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-27',
                                   'muslim_world_league', 'shafi', '{}');
 CREATE TEMP TABLE h_conakry_28 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-28',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-28',
                                   'muslim_world_league', 'shafi', '{}');
 CREATE TEMP TABLE h_conakry_29 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-29',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-29',
                                   'muslim_world_league', 'shafi', '{}');
 CREATE TEMP TABLE h_conakry_30 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-30',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-30',
                                   'muslim_world_league', 'shafi', '{}');
 
 -- (a) Fajr entre 10 minutes avant un cours de 110 minutes qui enjambe le lever du soleil
@@ -2432,8 +2436,8 @@ SELECT pg_temp.vrai((SELECT p.priere = 'fajr' AND p.duree_minutes = 10 AND p.mot
                        FROM public.seance_pause_prevue p JOIN public.sessions s ON s.id = p.session_id
                       WHERE p.session_id = '9e0000e0-0000-4000-8000-000000000072'),
   'Fajr entre 10 min avant un cours qui enjambe le lever du soleil : pause du Fajr, debut du cours + 10 min');
-SELECT pg_temp.vrai((SELECT s.started_at < private.priere_lever(9.6412, -13.5784, DATE '2027-01-26', 'muslim_world_league')
-                            AND private.priere_lever(9.6412, -13.5784, DATE '2027-01-26', 'muslim_world_league') < s.ended_at
+SELECT pg_temp.vrai((SELECT s.started_at < private.priere_lever(9.6412, -13.5784, DATE '2028-01-26', 'muslim_world_league')
+                            AND private.priere_lever(9.6412, -13.5784, DATE '2028-01-26', 'muslim_world_league') < s.ended_at
                        FROM public.sessions s WHERE s.id = '9e0000e0-0000-4000-8000-000000000072'),
   'le cours enjambe bien le lever du soleil');
 
@@ -2608,7 +2612,7 @@ RESET ROLE;
 -- pas en zone de fin porte la pause, meme si sa fenetre est plus longue que celle de la seconde.
 -- Conakry : le Dhuhr entre 30 minutes apres le debut, l'Asr (fenetre plus courte) plus tard.
 CREATE TEMP TABLE h_conakry_31 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-31',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-31',
                                   'muslim_world_league', 'shafi', '{}');
 SELECT pg_temp.vrai((SELECT count(*) = 2 AND count(*) FILTER (WHERE retenue) = 1
                             AND bool_and(priere = 'dhuhr') FILTER (WHERE retenue)
@@ -2713,7 +2717,7 @@ SELECT pg_temp.personne();
 -- commence 59 minutes apres le Maghrib ; marge avant le cours 60, delai 30 : la pause du Maghrib
 -- commencerait apres l'entree de l'Isha (qui ferme le Maghrib) : elle n'est pas retenue.
 CREATE TEMP TABLE h_conakry_14 AS
-  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2027-01-14',
+  SELECT priere, instant_utc FROM private.priere_calculer(9.6412, -13.5784, DATE '2028-01-14',
                                   'muslim_world_league', 'shafi', '{}');
 SELECT pg_temp.vrai((SELECT count(*) FILTER (WHERE retenue AND zone = 'fermeture') = 0
                             AND count(*) FILTER (WHERE zone = 'fermeture_fin') = 1

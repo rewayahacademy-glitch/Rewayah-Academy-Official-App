@@ -526,6 +526,10 @@ BEGIN
   -- designer_remplacant : une seance a venir de la classe (planned), l'enseignante t2 parle francais.
   SELECT s.id INTO s3 FROM public.sessions s WHERE s.groupe_id = v_main AND s.status = 'planned' AND s.started_at > now() + interval '2 days' ORDER BY s.started_at LIMIT 1;
   PERFORM pg_temp.ok(s3 IS NOT NULL, 'E9 une seance a venir existe');
+  -- H25, H27 (19/12/2026) : une seance ou aucun eleve ne peut entrer n'a besoin d'aucun remplacant.
+  v_r := pg_temp.geste(v_admin, 'admin', pg_temp.f('SELECT public.designer_remplacant(%L::uuid, %L::uuid, false, %L, %L::uuid)', s3::text, t2::text, 'sans eleve', gen_random_uuid()::text));
+  PERFORM pg_temp.ok(NOT (v_r ->> 'ok')::boolean AND v_r -> 'params' ->> 'detail' LIKE 'RemplacementSansEleve%', 'E9 bis aucun eleve ne peut entrer : refusee (' || v_r::text || ')');
+  PERFORM pg_temp.membre(v_main, pg_temp.mk_eleve('Presente', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente'));
   v_sql := pg_temp.f('SELECT public.designer_remplacant(%L::uuid, %L::uuid, false, %L, %L::uuid)', s3::text, t2::text, 'absence prevenue', gen_random_uuid()::text);
   PERFORM pg_temp.refuse(v_admin, 'anon', v_sql, 'remplacant : anon');
   PERFORM pg_temp.refuse(v_ens, 'teacher', v_sql, 'remplacant : enseignant');
@@ -650,6 +654,7 @@ BEGIN
   -- designer_remplacant_admin (3 parametres) : le collaborateur par defaut (seances.gerer) l'appelle sans classes.gerer.
   SELECT s.id INTO v_s FROM public.sessions s WHERE s.groupe_id = v_old AND s.status = 'planned' AND s.started_at > now() + interval '2 days' ORDER BY s.started_at LIMIT 1;
   v_rep := pg_temp.mk_ens('female', ARRAY['francais'], 'Remplacante');
+  PERFORM pg_temp.membre(v_old, pg_temp.mk_eleve('Ancienne', 'female', 'minor', 'enfant_6_9', 'francais', 'lecture_lente'));
   v_r := pg_temp.geste(v_b, 'associe', pg_temp.f('SELECT public.designer_remplacant_admin(%L::uuid, %L::uuid, %L::uuid)', v_s::text, v_rep::text, gen_random_uuid()::text));
   PERFORM pg_temp.ok(v_r ->> 'etat' = 'designe', 'F4h designer_remplacant_admin (ancienne fonction) : repond au collaborateur qui a seances.gerer (' || v_r::text || ')');
   v_r := pg_temp.geste(v_admin, 'admin', pg_temp.f('SELECT to_jsonb(public.cloturer_groupe(%L::uuid, %L))', v_old::text, 'ancienne fermeture'));
