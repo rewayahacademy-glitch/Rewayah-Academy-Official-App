@@ -301,7 +301,9 @@ SELECT pg_temp.vrai(pg_temp.etat('21', 'guardian', '214') = '{"etat": "terminee"
 SELECT pg_temp.vrai(
   (SELECT pg_catalog.array_agg(a.attname::text ORDER BY a.attnum DESC)
      FROM pg_catalog.pg_attribute a
-    WHERE a.attrelid = 'public.mes_seances_v'::pg_catalog.regclass AND a.attnum > 0 AND NOT a.attisdropped)[1:2]
+    WHERE a.attrelid = 'public.mes_seances_v'::pg_catalog.regclass AND a.attnum > 0 AND NOT a.attisdropped
+      -- 20261226340000 ajoute ensuite le remplacant qui donne la seance.
+      AND a.attname NOT LIKE 'remplacant\_%')[1:2]
     = ARRAY['motif_annulation_code', 'motif_annulation']
   AND (SELECT pg_catalog.array_agg(a.attname::text ORDER BY a.attnum DESC)
          FROM pg_catalog.pg_attribute a

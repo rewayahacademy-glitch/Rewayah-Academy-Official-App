@@ -78,13 +78,23 @@ String? nomClasseDeSeance(
 ) => courante?.libelle ?? noms[seanceId];
 
 /// L'enseignant d'une seance : « Sayyida Amina » quand la classe courante
-/// nomme ce meme enseignant, sinon son prenom tel que la seance le porte.
+/// nomme ce meme enseignant ou qu'un remplacant l'a donnee, sinon le prenom tel
+/// que la seance le porte.
 String enseignantAffiche(Seance seance, GroupSummaryVM? classe) {
   final EnseignantVM? e = classe?.enseignant;
   if (e != null && e.enseignantId == seance.enseignantId) {
     return LibellesGroupe.enseignantNomme(e);
   }
-  return seance.enseignantPrenom;
+  final TitreEnseignant? titre = seance.enseignantTitre;
+  return titre == null
+      ? seance.enseignantPrenom
+      : LibellesGroupe.enseignantNomme(
+          EnseignantVM(
+            enseignantId: seance.enseignantId,
+            titre: titre,
+            nomAffichage: seance.enseignantPrenom,
+          ),
+        );
 }
 
 /// Le prenom d'un profil eleve du foyer, ou « Eleve ».

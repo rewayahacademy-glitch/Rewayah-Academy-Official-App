@@ -14,11 +14,12 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
-- **L'ÉLÈVE VOIT L'ENSEIGNANT EFFECTIF QUAND UN REMPLAÇANT DONNE LE COURS** (pilote, 24/12/2026) : À FAIRE, lot serveur,
-  pas commencé. Aujourd'hui l'accueil de l'élève lit « Avec » suivi du nom du titulaire même quand un remplaçant donne le
-  cours, parce que `mes_seances_v` rend toujours l'enseignant prévu (`sessions.teacher_id`). À rendre par le serveur :
-  l'enseignant qui donne vraiment la séance, avec son titre ; l'écran le lit ensuite (`_AvecEnseignant`,
-  `lib/features/accueil_eleve/accueil_eleve_page.dart`), et tout écran qui lit la même vue est à relire.
+- **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : À LIVRER après #1097, branche
+  `claude/enseignant-effectif-eleve`, **une migration** : `20261226340000_enseignant_effectif_eleve.sql`. Quand un
+  remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de
+  la famille le nomment. Le message WhatsApp « absence » n'est plus proposé pour un cours que l'enseignant n'a pas tenu ou
+  arrêté par une panne. Tant que personne n'a pris le remplacement, l'écran nomme encore l'enseignant prévu. Rien n'est
+  prouvé en production.
 - **UNE SÉANCE FINIE SE LIT PAR SA PRÉSENCE, LA MÊME PHRASE PARTOUT** (pilote, 24/12/2026, trois défauts vus sur la version
   en ligne) : À LIVRER avec #1097, **une migration** à installer : `20261226330000_retard_apres_la_seance.sql`. « Avec
   Sayyid Idris » sur l'accueil de l'élève ; « Dernière séance » du parent dit la présence, plus l'état du lien ; le retard
