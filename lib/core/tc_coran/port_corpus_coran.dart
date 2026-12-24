@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../coran/noms_sourates.dart';
 import '../livres/chargeur_livres.dart' show MotifEchecLivre;
 
 /// L'echec d'une lecture du corpus.
@@ -42,11 +43,14 @@ class SourateVM {
   /// Son rang, de 1 a 114.
   final int numero;
 
-  /// Son nom en arabe.
+  /// Son nom en arabe, tel que le corpus l'ecrit : pour chercher.
   final String nomArabe;
 
-  /// Son nom translittere.
+  /// Son nom en lettres latines, tel que le corpus l'ecrit : pour chercher.
   final String nomTranslittere;
+
+  /// Son nom a l'ecran, dans la langue de l'application.
+  String get nom => nomDeSourate(numero);
 
   /// Vrai pour une sourate revelee a La Mecque.
   final bool mecquoise;

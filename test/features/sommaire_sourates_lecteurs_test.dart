@@ -264,7 +264,7 @@ void main() {
 
   group('La salle : « Choisir une sourate »', () {
     for (final (String nom, Size vue, ThemeMode theme) in _vues) {
-      testWidgets('$nom : la meme table ; toucher Yaseen rend le debut de la '
+      testWidgets('$nom : la meme table ; toucher Yâ-Sîn rend le debut de la '
           'sourate 36', (WidgetTester tester) async {
         fixerVueCapture(tester, vue, 1);
         final SemanticsHandle semantique = tester.ensureSemantics();
@@ -303,7 +303,7 @@ void main() {
             RegExp(
               RegExp.escape(
                 t.enseignant.salle.presenterSourate(
-                  deSourate: deDevant(yaseen.nomTranslittere),
+                  deSourate: deDevant(yaseen.nom),
                 ),
               ),
             ),

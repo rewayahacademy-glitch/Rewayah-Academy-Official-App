@@ -105,6 +105,25 @@ class ApprenantAdmission {
   /// En classe, cours individuel, ou pas encore choisi.
   final ChoixCours? choixCours;
 
+  /// Les memes reponses, sans le choix du cours.
+  ApprenantAdmission sansChoix() => ApprenantAdmission(
+    prenom: prenom,
+    titulaire: titulaire,
+    age: age,
+    genre: genre,
+    niveau: niveau,
+    objectif: objectif,
+    moments: moments,
+    langue: langue,
+    riwaya: riwaya,
+    riwayaAutre: riwayaAutre,
+    memorise: memorise,
+    juz: juz,
+    sourates: sourates,
+    langueSecours: langueSecours,
+    langueAutre: langueAutre,
+  );
+
   /// Le prenom (celui du compte pour le titulaire).
   final String prenom;
 

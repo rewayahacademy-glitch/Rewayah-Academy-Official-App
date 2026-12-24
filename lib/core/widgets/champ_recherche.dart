@@ -6,6 +6,8 @@
 // L'ecran donne ses textes et ses cles ; il ne recompose ni le champ ni son
 // bouton.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../accessibilite/sens_du_contenu.dart';
@@ -81,25 +83,38 @@ class ChampRecherche extends StatelessWidget {
   /// Le nombre de lignes de l'aide quand l'etiquette est sortie du champ.
   static const int _lignesAide = 3;
 
+  /// La largeur qu'il faut au champ pour que [libelle], et [aide] si elle est
+  /// donnee, y tiennent chacun sur une ligne, a la taille du texte de [context].
+  /// Plus etroit, l'etiquette se pose au-dessus du champ, et l'aide, qui garde
+  /// sa place meme cachee, lui donne une ligne de plus : c'est ce qu'une
+  /// `RangeeCommandes` doit lui laisser.
+  static double largeurMinimale(
+    BuildContext context,
+    String libelle, {
+    String? aide,
+  }) {
+    double plusLong = 0;
+    for (final String texte in <String>[libelle, ?aide]) {
+      final TextPainter mesure = TextPainter(
+        text: TextSpan(
+          text: texte,
+          style: DefaultTextStyle.of(context).style
+              .merge(Theme.of(context).textTheme.bodyLarge),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      plusLong = math.max(plusLong, mesure.width);
+      mesure.dispose();
+    }
+    return plusLong + _retraitEtiquette;
+  }
+
   /// Vrai quand l'etiquette ne tient pas sur une ligne dans le champ, a toute
   /// taille de texte.
-  bool _etiquetteDehors(BuildContext context, double largeur) {
-    final TextScaler echelle = MediaQuery.textScalerOf(context);
-    if (!largeur.isFinite) return false;
-    final TextPainter mesure = TextPainter(
-      text: TextSpan(
-        text: libelle,
-        style: DefaultTextStyle.of(context).style
-            .merge(Theme.of(context).textTheme.bodyLarge),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: echelle,
-      maxLines: 1,
-    )..layout();
-    final double largeurEtiquette = mesure.width;
-    mesure.dispose();
-    return largeurEtiquette > largeur - _retraitEtiquette;
-  }
+  bool _etiquetteDehors(BuildContext context, double largeur) =>
+      largeur.isFinite && largeurMinimale(context, libelle) > largeur;
 
   @override
   Widget build(BuildContext context) {

@@ -27,6 +27,7 @@ import '../../core/gestion_eleves/port_arrivees.dart';
 import '../../core/gestion_eleves/port_compteurs.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/router/routes_gestion_eleves.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_spacing.dart';
@@ -43,6 +44,7 @@ import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pied_de_liste.dart';
 import '../../core/widgets/puce_filtre_actif.dart';
+import '../../core/widgets/rangee_commandes.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
@@ -318,6 +320,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
 
   Widget _commandes(PageCurseur<LigneArrivee> page, CapacitesDirection cap) {
     final bool bureau = DataCollection.enTableau(context);
+    final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
     final CompteursGestion? compteurs = ref
         .watch(compteursGestionProvider)
         .value;
@@ -330,6 +333,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     final Widget vues = SelecteurSection<VueArrivees>(
       key: const ValueKey<String>('inscriptions-vues'),
       libelle: t.ge.inscriptions.vuesLibelle,
+      menuAuContenu: !telephone,
+      epouseSegments: !telephone,
       valeur: _vue,
       onChange: _changerVue,
       sections: <Segment<VueArrivees>>[
@@ -369,8 +374,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
         },
       ),
     );
-    final Widget filtres = RangeeFiltres(
-      replier: false,
+    final RangeeFiltres filtres = RangeeFiltres(
+      replier: !telephone && !bureau,
       enPanneau: bureau,
       filtres: <Widget>[
         MenuFiltre<PopulationAdmission>(
@@ -421,7 +426,25 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
             Ecart.vMd,
             filtres,
           ],
-        ] else ...<Widget>[vues, Ecart.vMd, recherche, Ecart.vSm, filtres],
+        ] else if (telephone) ...<Widget>[
+          vues,
+          Ecart.vMd,
+          recherche,
+          Ecart.vSm,
+          filtres,
+        ] else
+          RangeeCommandes(
+            vues: vues,
+            recherche: recherche,
+            largeurMinRecherche: ChampRecherche.largeurMinimale(
+              context,
+              t.ge.inscriptions.rechercher,
+              aide: t.ge.inscriptions.rechercheAide,
+            ),
+            filtres: filtres,
+            // « Eleve adulte » et « Mes dossiers », les deux seuls filtres.
+            largeurMinFiltres: 320,
+          ),
         FiltresActifs(
           filtres: <FiltreActif>[
             if (_filtre.type != null)
@@ -594,7 +617,9 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       ColonneDonnees<LigneArrivee>(
         titre: c.nom,
         role: RoleColonne.identifiante,
-        flex: bureau ? 3 : 2,
+        flex: 351,
+        // Trois prenoms et leur age sur une ligne.
+        largeurMin: 258,
         texte: (LigneArrivee l) => l.nom,
         // Au bureau : le nom, et dessous ce que la famille demande.
         rendu: bureau
@@ -619,11 +644,16 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       ),
       ColonneDonnees<LigneArrivee>(
         titre: c.reference,
+        flex: 104,
+        largeurMin: 96,
         tabulaire: true,
         texte: (LigneArrivee l) => l.reference,
       ),
       ColonneDonnees<LigneArrivee>(
         titre: c.type,
+        flex: 92,
+        // « Élève adulte ».
+        largeurMin: 84,
         ligneDense: false,
         texte: (LigneArrivee l) => libelleTypeDemande(l.type),
       ),
@@ -639,14 +669,18 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
         ),
       ColonneDonnees<LigneArrivee>(
         titre: c.recueLe,
-        // Assez large pour « Vendredi 27 novembre » sur une ligne.
-        flex: bureau ? 2 : 1,
+        // « Dimanche 22 novembre » sur une ligne des 1280, sur deux avant.
+        flex: 189,
+        largeurMin: 92,
         ligneDense: false,
         tabulaire: true,
         texte: (LigneArrivee l) => dateEnMots(l.recueLe),
       ),
       ColonneDonnees<LigneArrivee>(
         titre: c.etat,
+        flex: 136,
+        // « Interrompue » et « A completer » sur une ligne.
+        largeurMin: 126,
         texte: (LigneArrivee l) {
           final int n = l.aPlacer.length;
           return n > 0
@@ -666,6 +700,9 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       if (bureau)
         ColonneDonnees<LigneArrivee>(
           titre: c.responsable,
+          // « Aucun responsable » sur une ligne des 1280, sur deux avant.
+          flex: 156,
+          largeurMin: 86,
           texte: (LigneArrivee l) =>
               l.responsable ?? t.ge.inscriptions.dossier.aucunResponsable,
         ),

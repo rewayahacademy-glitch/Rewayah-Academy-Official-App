@@ -567,12 +567,13 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         ?.where((SuiviAttente s) => s.eleveId == widget.eleveId && !s.close)
         .firstOrNull;
 
-    // Les choix du foyer d'abord : sinon la page des jours paraitrait, puis
-    // ferait place a la question.
+    // Les choix du foyer et l'offre d'abord : sinon la page des jours
+    // paraitrait, puis ferait place a la question.
+    bool premiereLecture(AsyncValue<Object?> v) => v.isLoading && !v.hasValue;
     final bool choixALire =
         ref.read(portFormatCoursProvider) != null &&
-        ref.read(formatsFoyerProvider).isLoading &&
-        !ref.read(formatsFoyerProvider).hasValue;
+        (premiereLecture(ref.read(formatsFoyerProvider)) ||
+            premiereLecture(ref.read(offreDesCoursProvider)));
     if (!base.hasValue || choixALire) {
       return _pageEtat(
         base.hasError && !base.isLoading

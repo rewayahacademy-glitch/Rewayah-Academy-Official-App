@@ -1,6 +1,8 @@
 // « En classe » ou « Cours individuel » : le choix a l'inscription, puis sur
 // « Choisir un creneau ». Aucun nombre n'est ecrit sans avoir ete lu ; la
 // demande individuelle part avec les jours et l'heure, sans aucune place.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -50,7 +52,15 @@ import '../../support/harnais.dart';
 
 /// `tarifs_publics()`, avec l'offre individuelle quand [offre] est vrai.
 class _Tarifs implements PortTarifsPublics {
-  const _Tarifs({this.offre = true, this.ouvert = true, this.prix});
+  const _Tarifs({
+    this.offre = true,
+    this.ouvert = true,
+    this.prix,
+    this.attente,
+  });
+
+  /// Ce que la lecture attend avant de repondre ; nul : rien.
+  final Future<void>? attente;
 
   final bool offre;
 
@@ -61,7 +71,10 @@ class _Tarifs implements PortTarifsPublics {
   final (int, int) Function()? prix;
 
   @override
-  Future<bool> coursIndividuelOuvert() async => ouvert;
+  Future<bool> coursIndividuelOuvert() async {
+    await attente;
+    return ouvert;
+  }
 
   @override
   Future<Object?> lire() async => <String, Object?>{
@@ -261,6 +274,7 @@ Future<void> _creneaux(
   Size taille = const Size(390, 1100),
   bool offre = true,
   _Tarifs? tarifs,
+  bool attendre = true,
 }) async {
   _vue(tester, taille);
   await tester.pumpWidget(
@@ -301,7 +315,7 @@ Future<void> _creneaux(
       ],
     ),
   );
-  await tester.pumpAndSettle();
+  if (attendre) await tester.pumpAndSettle();
 }
 
 Future<void> _joursEtHeure(WidgetTester tester) async {
@@ -367,6 +381,30 @@ void main() {
         );
       });
     }
+
+    testWidgets('l offre lue en dernier : la page attend, la question vient '
+        'avant les jours', (WidgetTester tester) async {
+      final Completer<void> lue = Completer<void>();
+      await _creneaux(
+        tester,
+        _Formats()..aChoisi = false,
+        tarifs: _Tarifs(attente: lue.future),
+        attendre: false,
+      );
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      // Ni les jours ni la question : aucun appui a perdre.
+      expect(
+        find.byKey(const ValueKey<String>('vitrine-jour-1')),
+        findsNothing,
+      );
+      expect(classe, findsNothing);
+      lue.complete();
+      await tester.pumpAndSettle();
+      expect(classe, findsOneWidget);
+      expect(individuel, findsOneWidget);
+    });
 
     testWidgets('le cours individuel : ce qu il faut savoir, puis la demande', (
       WidgetTester tester,
