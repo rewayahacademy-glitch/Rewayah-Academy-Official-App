@@ -51,6 +51,7 @@ import '../../core/widgets/skeleton.dart';
 import '../acces_finance/acces_finance.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
+import '../cartes_eleve/ouvrir_coran.dart';
 import '../tc_espace_groupe/carte_session.dart';
 import '../tc_espace_groupe/emplacements_groupe.dart';
 import '../tc_mes_groupes/photo_enseignant.dart';
@@ -187,7 +188,14 @@ class AccueilAccessibilite extends ConsumerWidget {
   Widget _composer(WidgetRef ref, {required bool deuxColonnes}) {
     final String? prenomDonne = prenom;
     final GroupHomeVM? espaceDonne = espace;
-    final Widget coranEtAide = _CoranEtAide(onCoran: onCoran, onAide: onAide);
+    final Widget coranEtAide = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        const CheminDeLEnfant(ecartApres: Ecart.vXl),
+        _CoranEtAide(onCoran: onCoran, onAide: onAide),
+      ],
+    );
     // En deux colonnes, « Lire le Coran » et l'aide vont a cote des taches :
     // chaque temps du bloc les place lui-meme. En une colonne, ils restent
     // sous le bloc, a la meme place dans tous les etats.

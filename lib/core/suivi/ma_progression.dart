@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
+import '../i18n/strings.g.dart';
 import 'port_suivi_pedagogique.dart';
 
 /// Ou en est l'eleve d'une etape du cycle, rendu par le serveur.
@@ -97,6 +98,39 @@ class ReglageEtape {
   bool get vide => heuresRevisionSemaine == null && repetitionsEstimees == null;
 }
 
+/// Une sourate des bases, a sa place dans l'ordre du programme.
+@immutable
+class SourateDuChemin {
+  /// Cree la sourate.
+  const SourateDuChemin({
+    required this.numero,
+    required this.nom,
+    required this.validee,
+    this.nomArabe,
+  });
+
+  /// Son numero dans le Coran.
+  final int numero;
+
+  /// Son nom en lettres latines.
+  final String nom;
+
+  /// Son nom en arabe.
+  final String? nomArabe;
+
+  /// L'enseignant l'a validee.
+  final bool validee;
+
+  /// Son nom dans la langue de l'interface.
+  String get nomAffiche =>
+      LocaleSettings.currentLocale == AppLocale.ar ? nomArabe ?? nom : nom;
+}
+
+/// La premiere sourate de [chemin] qui n'est pas encore validee ; nulle quand
+/// elles le sont toutes.
+SourateDuChemin? prochaineSourate(List<SourateDuChemin> chemin) =>
+    chemin.where((SourateDuChemin s) => !s.validee).firstOrNull;
+
 /// La progression d'un eleve, telle que `ma_progression` la rend.
 @immutable
 class MaProgression {
@@ -106,6 +140,7 @@ class MaProgression {
     this.cycle = const <EtapeDuCycle>[],
     this.sourates,
     this.reglage,
+    this.chemin = const <SourateDuChemin>[],
   });
 
   /// Lit la reponse de `ma_progression`. Pure, pour les tests ; nulle quand
@@ -138,6 +173,17 @@ class MaProgression {
             cru['sourates_total'],
           )
         : null;
+    final Object? liste = cru is Map ? cru['sourates'] : null;
+    final List<SourateDuChemin> chemin = <SourateDuChemin>[
+      for (final Object? s in liste is List ? liste : const <Object?>[])
+        if (s is Map && s['numero'] is num && '${s['nom'] ?? ''}'.isNotEmpty)
+          SourateDuChemin(
+            numero: (s['numero']! as num).toInt(),
+            nom: '${s['nom']}',
+            nomArabe: s['nom_arabe'] as String?,
+            validee: s['validee'] == true,
+          ),
+    ];
     final Object? etapes = ligne['etapes_du_cycle'];
     final List<EtapeDuCycle> cycle = <EtapeDuCycle>[
       if (suivi != null && etapes is List)
@@ -154,6 +200,7 @@ class MaProgression {
       cycle: cycle,
       sourates: sourates,
       reglage: reglage,
+      chemin: chemin,
     );
   }
 
@@ -206,6 +253,10 @@ class MaProgression {
   /// Le reglage de l'etape en cours ; nul tant que la direction n'a rien
   /// rempli.
   final ReglageEtape? reglage;
+
+  /// Les sourates des bases, une par une, dans l'ordre du programme ; vide
+  /// quand le serveur ne les rend pas.
+  final List<SourateDuChemin> chemin;
 }
 
 /// Le port.

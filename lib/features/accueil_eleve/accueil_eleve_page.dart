@@ -51,6 +51,7 @@ import '../../core/widgets/skeleton.dart';
 import '../acces_finance/acces_finance.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
+import '../cartes_eleve/ouvrir_coran.dart';
 import '../salle/annuaire_seance.dart' show AnnuaireSeance;
 
 /// Les six etats sont ceux que la fiche produit tabule, dans son ordre : cours
@@ -348,6 +349,7 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                       accesEnLecture: accesEnLecture,
                     ),
                   Ecart.vXl,
+                  const CheminDeLEnfant(ecartApres: Ecart.vXl),
                   const _BlocCoran(),
                   // La signature de la marque, une fois, au pied.
                   Ecart.vXxl,

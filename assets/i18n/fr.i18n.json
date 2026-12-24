@@ -23365,6 +23365,60 @@
     "ligne": "Fiche de l'élève",
     "ligneDetail": "Horaire, niveau, présence, paiement\u00a0: à imprimer, à télécharger ou à envoyer."
   },
+  "cartesEleve": {
+    "dansMinutes(param=n)": {
+      "one": "dans {n} min",
+      "other": "dans {n} min"
+    },
+    "dansHeures": "dans {heures} h {minutes}",
+    "dansJours(param=n)": {
+      "one": "dans {n} jour",
+      "other": "dans {n} jours"
+    },
+    "depuis(param=n)": {
+      "one": "depuis {n} min",
+      "other": "depuis {n} min"
+    },
+    "maintenant": "maintenant",
+    "demainA": "Demain à {heure}",
+    "jourA": "{jour} à {heure}",
+    "aLaMecque": "{heure} à La Mecque",
+    "onReprend": "On reprend",
+    "page": "Page {page}",
+    "ouvrirPage": "Ouvrir la page",
+    "ouvrirPageLecteur": "Ouvrir le Coran à la page {page}",
+    "avantLeCours": "{intention} avant le cours",
+    "ensemble": "{intention} ensemble avant le cours",
+    "reviser": "Réviser",
+    "derniereFois": "La dernière fois, {jour}",
+    "aSuivi": "{prenom} a suivi",
+    "revoirVu": "Relire ce qui a été vu",
+    "voir": "Voir",
+    "voirLecteur": "Voir la dernière séance",
+    "premierCours": "Votre premier cours",
+    "premiereEtape": "Vous commencez par l'étape «\u00a0{etape}\u00a0».",
+    "prochainCours": "Prochain cours",
+    "votreChemin": "Votre chemin",
+    "cheminDe": "Le chemin {dePrenom}",
+    "tonChemin": "Ton chemin",
+    "sourates": "Les sourates courtes",
+    "sur": "sur {total}",
+    "validees(param=n)": {
+      "one": "{n} sourate validée",
+      "other": "{n} sourates validées"
+    },
+    "prochaine": "Prochaine\u00a0: {sourate}",
+    "etapeSur": "Étape {n} sur {total}",
+    "ensuite": "Ensuite\u00a0: {etape}",
+    "tesSourates": "Tes sourates",
+    "tuAsValide(param=n)": {
+      "one": "Tu as validé {n} sourate",
+      "other": "Tu as validé {n} sourates"
+    },
+    "laProchaine": "La prochaine",
+    "ouvrir": "Ouvrir",
+    "ouvrirSourate": "Ouvrir le Coran à la sourate {sourate}"
+  },
   "carteMembre": {
     "ligne": "Mes documents",
     "ligneDetail": "Carte de membre et autres documents à télécharger",

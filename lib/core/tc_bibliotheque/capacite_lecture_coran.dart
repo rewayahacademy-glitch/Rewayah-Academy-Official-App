@@ -21,15 +21,17 @@ final Provider<bool> capaciteLectureCoranProvider = Provider<bool>((Ref ref) {
 
 /// Ou s'ouvre le lecteur du Coran : `/eleve/coran` dans la barre de l'eleve,
 /// `/tc/mushaf` (sous la coquille secondaire, avec son retour) pour
-/// l'enseignant, qui n'a pas de branche Apprendre.
+/// l'enseignant et le parent, qui n'ont pas de branche Apprendre.
 final Provider<String> cheminLectureCoranProvider = Provider<String>((Ref ref) {
   try {
-    final bool enseignant = ref.watch(
+    final bool sansApprendre = ref.watch(
       sessionProvider.select(
-        (SessionState s) => s.role == AppRole.teacher && !s.eleveAutonome,
+        (SessionState s) =>
+            (s.role == AppRole.teacher || s.role == AppRole.guardian) &&
+            !s.eleveAutonome,
       ),
     );
-    return enseignant ? Routes.tcMushaf : Routes.eleveCoran;
+    return sansApprendre ? Routes.tcMushaf : Routes.eleveCoran;
   } on Object {
     return Routes.eleveCoran;
   }
