@@ -102,7 +102,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
   int _page = 1;
 
   /// Ou aller quand la partie sera lue : le lieu d'avant, dans une autre taille.
-  ({PartieLivre partie, LieuLivre lieu})? _voulu;
+  EndroitLivre? _voulu;
 
   PageController? _feuillets;
   ProviderSubscription<AsyncValue<LivreLu>>? _lecture;
@@ -183,7 +183,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
     _lecture = null;
     _feuillets?.dispose();
     _feuillets = PageController(initialPage: _plan.rang(_page));
-    final ({PartieLivre partie, LieuLivre lieu})? voulu = _voulu;
+    final EndroitLivre? voulu = _voulu;
     if (voulu == null) return;
     final VoletLivre volet = _plan.ouverts.firstWhere(
       (VoletLivre v) => v.partie == voulu.partie,

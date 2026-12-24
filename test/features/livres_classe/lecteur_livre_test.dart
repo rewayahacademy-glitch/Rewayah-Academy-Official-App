@@ -618,6 +618,83 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // Le nouveau plan (24/12/2026) a change le rang de presque toutes les lecons :
+  // sans la table, l'eleve qui lisait la petite lettre rouvrirait l'alphabet
+  // attache, sans que rien ne le dise.
+  testWidgets('une place gardee dans l ancien plan rouvre la premiere page de '
+      'la lecon qui enseigne la meme chose', (WidgetTester tester) async {
+    const Map<PartieLivre, Map<AgeLivre, String>> avant =
+        <PartieLivre, Map<AgeLivre, String>>{
+          PartieLivre.lettres: <AgeLivre, String>{
+            AgeLivre.enfants: '2dbb948e',
+            AgeLivre.adolescents: '2651ae4a',
+            AgeLivre.adultes: '61e05cb8',
+          },
+          PartieLivre.lecture: <AgeLivre, String>{
+            AgeLivre.enfants: '488909af',
+            AgeLivre.adolescents: '807b0730',
+            AgeLivre.adultes: '159356b1',
+          },
+        };
+    for (final (PartieLivre partie, int rang, String code)
+        in <(PartieLivre, int, String)>[
+          (PartieLivre.lettres, 1, 'A'),
+          (PartieLivre.lettres, 14, 'L1'),
+          (PartieLivre.lettres, 25, 'L2'),
+          (PartieLivre.lecture, 2, 'L26'),
+          (PartieLivre.lecture, 4, 'L15'),
+          (PartieLivre.lecture, 7, 'L38'),
+          (PartieLivre.lecture, 15, 'R8'),
+        ]) {
+      for (final AgeLivre age in AgeLivre.values) {
+        // Avec l'empreinte des pages d'avant, et sans : les toutes premieres
+        // places ne la disaient pas.
+        for (final String empreinte in <String>[
+          '@${avant[partie]![age]}',
+          '',
+        ]) {
+          final MemoireLivresClasse memoire = MemoireLivresClasse(
+            _appareil,
+            'moi',
+          );
+          await memoire.garderReglage(ReglageLivre(age: age));
+          final String garde =
+              '${partie.name}|${partie.name}-${age.name}$empreinte'
+              '|60|$rang|3|6';
+          await _appareil.ecrire('livresClasse.place.apprendre.moi', garde);
+          await _ouvrir(tester, LivreClasse.apprendre);
+          final PlanLivre plan = ReglageLivre(age: age)
+              .plan(LivreClasse.apprendre);
+          final int page = _pages(tester).single;
+          final VoletLivre volet = plan.voletDe(page);
+          expect(
+            page,
+            volet.etat.premier + _pageDuChapitre(volet, code) - 1,
+            reason: garde,
+          );
+        }
+      }
+    }
+
+    // Une place d'aujourd'hui, au meme rang, ne bouge pas.
+    const ReglageLivre enfants = ReglageLivre();
+    await MemoireLivresClasse(_appareil, 'moi').garderReglage(enfants);
+    final PlanLivre plan = enfants.plan(LivreClasse.apprendre);
+    final int ici =
+        _volet(plan, PartieLivre.lecture).etat.premier +
+        _pageDuChapitre(_volet(plan, PartieLivre.lecture), 'L39') -
+        1;
+    await _ouvrir(tester, LivreClasse.apprendre);
+    await _tournerJusqua(tester, ici);
+    final String garde = (await _appareil.lire(
+      'livresClasse.place.apprendre.moi',
+    ))!;
+    expect(garde, contains('|4|'), reason: 'le rang de la petite lettre');
+    await _ouvrir(tester, LivreClasse.apprendre);
+    expect(_pages(tester), <int>[ici]);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('un livre dessine demande une fois quels dessins montrer', (
     WidgetTester tester,
   ) async {

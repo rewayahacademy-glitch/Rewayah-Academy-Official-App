@@ -844,6 +844,68 @@ void main() {
       expect(priere.memesPages(priere.version), isTrue);
     });
 
+    test(
+      'une page retenue dans l ancien plan se rouvre a la lecon qui '
+      'enseigne la meme chose ; une page d aujourd hui ne bouge pas',
+      () async {
+        const ReglageLivre enfants = ReglageLivre();
+        final SupportLivreClasse livre = SupportLivreClasse(
+          LivreClasse.apprendre,
+          enfants,
+        );
+        // Trois parties ouvertes alors, chacune par le debut de son empreinte.
+        for (final String avant in <String>['2dbb488901c5', '2dbbf3f3c763']) {
+          final EndroitLivre la = SupportLivreClasse.endroitDe(
+            'enfants-$avant@lecture.4.3.6',
+          )!;
+          expect(la.partie, PartieLivre.voyelles);
+          final int page = await pageDuLieu(
+            LivreClasse.apprendre,
+            enfants,
+            la,
+            _lire,
+          );
+          final VoletLivre volet = livre.plan.voletDe(page);
+          final LivreLu lu = await _lire(volet.fichier);
+          final LieuLivre ici = lu.page('', page - volet.etat.premier + 1).lieu;
+          expect(lu.chapitres('')[ici.chapitre - 1].code, 'L15');
+          expect(ici.debut, 1);
+        }
+        // Les sourates courtes n'ont pas change de rang, ni un livre d'aujourd'hui.
+        for (final (String garde, PartieLivre partie, List<int> ou)
+            in <(String, PartieLivre, List<int>)>[
+              (
+                'enfants-2dbb488901c5@sourates.6.5.8',
+                PartieLivre.sourates,
+                <int>[6, 5, 8],
+              ),
+              (
+                '${livre.version}@lecture.4.3.6',
+                PartieLivre.lecture,
+                <int>[4, 3, 6],
+              ),
+            ]) {
+          final EndroitLivre la = SupportLivreClasse.endroitDe(garde)!;
+          expect(la.partie, partie, reason: garde);
+          expect(
+            <int>[la.lieu.chapitre, la.lieu.debut, la.lieu.fin],
+            ou,
+            reason: garde,
+          );
+        }
+        // Aucun fichier d'aujourd'hui ne commence comme un fichier d'avant.
+        final Set<String> avant = <String>{
+          for (final String e in empreintesDuPlanDAvant) e.substring(0, 4),
+        };
+        for (final FichierLivre f in fichiersLivresClasse.values) {
+          expect(
+            avant,
+            isNot(contains(f.ressource?.empreinte.substring(0, 4))),
+          );
+        }
+      },
+    );
+
     testWidgets('au telephone, le tiroir porte les livres et « Taille des '
         'mots »', (WidgetTester tester) async {
       final FauxMoteurSalle moteur = await _monter(

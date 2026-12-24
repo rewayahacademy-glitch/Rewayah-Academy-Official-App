@@ -31,7 +31,7 @@ Directeur, 24/12/2026 : « Il n'est pas bien de partager les chapitres, ils ne s
 
 - **Sept chapitres**, dans l'ordre de la méthode : 47 leçons, 11 révisions, 10 petits textes, une page d'ouverture, une page d'annonce et une page de fin par chapitre. Puis « Les sourates courtes », les mêmes qu'avant.
 - **Quatre parties, toutes ouvertes** : « Les lettres et les voyelles brèves », « De l'allongement à la chadda », « Les règles de récitation et l'écriture du Mushaf », « Les sourates courtes ». 193 pages chez les enfants, 175 chez les adolescents, 156 chez les adultes.
-- **Une place gardée dans l'ancien plan** ouvrirait, sans le dire, une autre leçon : la table qui donne la leçon du même sujet est écrite à côté du catalogue (`placesDuPlanDAvant`, `empreintesDuPlanDAvant`). Le lecteur doit la lire avant la fusion.
+- **Une place gardée dans l'ancien plan** se rouvre à la première page de la leçon qui enseigne la même chose : la table est écrite à côté du catalogue (`placesDuPlanDAvant`, `empreintesDuPlanDAvant`), et le lecteur la lit depuis la PR #1101, pour la place d'un élève comme pour la page retenue par une classe. Une place d'aujourd'hui ne bouge pas. Le 24/12/2026 à 16 h 50 UTC, aucune classe n'avait encore de page retenue en salle ; les places des élèves ne sont que sur leurs appareils, on ne peut pas les compter.
 - **La page à ouvrir à chaque séance** (`plages.json`, dernière section de cette page) n'existe plus : elle suivait l'ancien plan. Elle se refait quand la répartition des 312 séances est décidée ; la proposition est dans le plan.
 
 Le plan entier : `PLAN-APPRENDRE-A-LIRE-2026-12-24.md`. La structure et ses sources : `STRUCTURE-METHODE-LECTURE-2026-12-24.md`. Ce que le directeur relit : `A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md`.
