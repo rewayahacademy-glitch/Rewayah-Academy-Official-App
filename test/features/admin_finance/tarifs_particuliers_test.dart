@@ -155,6 +155,9 @@ class _Politique implements PortTarifsPublics {
   final Completer<void>? attente;
 
   @override
+  Future<bool> coursIndividuelOuvert() async => false;
+
+  @override
   Future<Object?> lire() async {
     await attente?.future;
     if (echecs > 0) {

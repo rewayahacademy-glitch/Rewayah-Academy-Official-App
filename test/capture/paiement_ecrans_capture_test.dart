@@ -113,6 +113,9 @@ class _Prix implements PortTarifsPublics {
   final Future<Object?> Function() lecture;
 
   @override
+  Future<bool> coursIndividuelOuvert() async => false;
+
+  @override
   Future<Object?> lire() => lecture();
 }
 
