@@ -61,3 +61,10 @@ fonction remplacée est comparée à celle attendue ; si une seule diffère, rie
 
 Contrôles : `scenarios_choix_individuel.sql` (dix cas), `test/features/cours_individuel/choix_cours_test.dart`,
 `demande_creneau_page_test.dart`. Images : `docs/current/captures/E2E/CHOIX-DU-COURS/`.
+
+## 6. Jointe à cette PR : la règle des visites d'un parent, pour le site
+
+`20261226370900_tarifs_publics_observation.sql`, md5 `752ae633d782f6ae90647e07a4a6a875`, à installer après la précédente. 0 DELETE, 0 DROP,
+0 TRUNCATE. Le site lit combien de visites et de secondes sont permises, dans les réglages de la direction. Observation fermée, ou un
+nombre manquant : aucun nombre. Les prix et les droits ne changent pas ; l'application ignore cette clé. Contrôle :
+`scenarios_pub_tarifs_publics.sql`, partie 4 bis.
