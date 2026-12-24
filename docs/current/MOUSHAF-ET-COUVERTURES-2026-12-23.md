@@ -67,7 +67,8 @@ en arabe, là pas besoin. Utilise des couleurs différentes pour chaque livre. �
 
 https://claude.ai/artifact/QQLi96Ni3nwZV9itQMjUFc : le catalogue avec les nouvelles couvertures (élève, famille, enseignant ; téléphone et ordinateur), une couverture dans les cinq langues, un livre à lire, le même en jeu, le livre partagé
 en classe. Ce qui est vrai et ce qui est dessiné, et comment la refaire : `outils/maquettes-livres/LISEZ-MOI.md`. **Depuis le 24/12, 0 h 22 UTC, elle montre les pages définitives** (lettres en tableau, Coran et invocations en bandes) et les noms approuvés
-partout ; ce sont les images données à la fabrique du film des parents. À corriger par la session Supports avant l'application : les invocations sont écrites avec la police du Mushaf, qui enlève les deux points du ي final (« الَّذِي »).
+partout ; ce sont les images données à la fabrique du film des parents. Les invocations sont écrites en Uthman Taha Naskh, jamais avec la
+police du Mushaf, qui enlève les deux points du ي final (« الَّذِي ») : corrigé par la session Supports le 24/12, 1 h 16 UTC (`08bc07d7a`), images reprises ici.
 
 ## Pas encore vérifié
 
