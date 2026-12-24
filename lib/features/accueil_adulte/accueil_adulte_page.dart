@@ -1046,17 +1046,21 @@ class EnteteVoirTout extends StatelessWidget {
     final Widget entete = SectionHeader(titre: titre);
     final VoidCallback? ouvrir = onVoirTout;
     if (ouvrir == null) return entete;
+    final bool empile =
+        MediaQuery.textScalerOf(context).scale(1) >=
+        AppGabarit.seuilTexteColonne;
+    // Des 600 points, le lien finit au bord de la carte qui suit.
+    final bool auBord = !empile && AppGabarit.de(context) != Gabarit.mobile;
     final Widget lien = IntrinsicWidth(
       child: ActionPrincipale(
         libelle: libelle,
         niveau: NiveauAction.tertiaire,
         pleineLargeur: false,
+        margeHorizontaleReduite: auBord,
+        affleurantEnFin: auBord,
         onPress: ouvrir,
       ),
     );
-    final bool empile =
-        MediaQuery.textScalerOf(context).scale(1) >=
-        AppGabarit.seuilTexteColonne;
     if (empile) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1068,6 +1072,7 @@ class EnteteVoirTout extends StatelessWidget {
         ],
       );
     }
+    if (auBord) return TitreEtLien(titre: entete, lien: lien);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[

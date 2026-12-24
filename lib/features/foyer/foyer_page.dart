@@ -552,60 +552,6 @@ class _ActionsUtiles extends ConsumerWidget {
   }
 }
 
-/// La largeur minimale d'une carte d'enfant en grille, a texte normal : le
-/// prenom, la legende, les pastilles et les lignes solde / prochain debit
-/// sans coupure. Multipliee par l'echelle du texte : a texte agrandi, moins
-/// de colonnes, jamais une carte plus etroite que son contenu.
-///
-/// 300 : deux colonnes des 632 px utiles (la tablette de 768, R1-04), trois
-/// a 1440.
-const double _largeurMinCarte = 300;
-
-/// Au plus trois cartes cote a cote (maquette 05).
-const int _colonnesMax = 3;
-
-/// Les cartes des enfants en grille : autant de colonnes que la largeur en
-/// tient, de une a trois. Une seule colonne : la pile d'avant.
-class _GrilleCartes extends StatelessWidget {
-  const _GrilleCartes(this.cartes);
-
-  final List<Widget> cartes;
-
-  @override
-  Widget build(BuildContext context) {
-    final double echelle = MediaQuery.textScalerOf(context).scale(1);
-    return LayoutBuilder(
-      builder: (BuildContext _, BoxConstraints contraintes) {
-        final int colonnes =
-            ((contraintes.maxWidth + AppSpacing.lg) /
-                    (_largeurMinCarte * echelle + AppSpacing.lg))
-                .floor()
-                .clamp(1, _colonnesMax);
-        if (colonnes == 1) return PileCartes(children: cartes);
-        // Des rangees de cartes separees de 16 dans les deux sens (K-55) ;
-        // la derniere rangee garde la largeur de colonne.
-        return PileCartes(
-          children: <Widget>[
-            for (int debut = 0; debut < cartes.length; debut += colonnes)
-              PileCartes(
-                axe: Axis.horizontal,
-                alignement: CrossAxisAlignment.start,
-                children: <Widget>[
-                  for (int i = debut; i < debut + colonnes; i++)
-                    Expanded(
-                      child: i < cartes.length
-                          ? cartes[i]
-                          : const SizedBox.shrink(),
-                    ),
-                ],
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
 /// L'identifiant de la personne connectee, ou `null` quand la session ne se
 /// lit pas (une demonstration sans session reelle) : rien n'est alors marque
 /// « Vous », rien n'est masque.
@@ -880,7 +826,9 @@ class _ListeMembres extends ConsumerWidget {
           ),
         ),
         Ecart.vSm,
-        if (grille) _GrilleCartes(cartes) else PileCartes(children: cartes),
+        // Une seule colonne au telephone, deux ou trois ensuite : le reglage
+        // commun des grilles (`GrilleCartes`).
+        GrilleCartes(children: cartes),
         if (classesIndisponibles) ...<Widget>[
           Ecart.vSm,
           Text(t.foyer.classesIndisponibles, style: note),

@@ -6,6 +6,7 @@ import '../../../core/domain/enums.dart';
 import '../../../core/foyer/profil_eleve_brouillon.dart';
 import '../../../core/identite/lien_titulaire.dart';
 import '../../../core/observabilite/journal_dev.dart';
+import '../../../core/offres/format_cours.dart';
 import '../../../core/offres/offre_horaire.dart';
 import '../brouillon_inscription.dart' show UsageInscription;
 import 'envoi_garde.dart';
@@ -49,6 +50,7 @@ class ApprenantQuestionnaire {
     this.juz = const <int>[],
     this.sourates = const <String>[],
     this.objectif,
+    this.format = FormatCours.classe,
     this.titulaire = false,
     this.nom = '',
     this.lien,
@@ -86,6 +88,9 @@ class ApprenantQuestionnaire {
 
   /// L'objectif choisi.
   final ObjectifOnboarding? objectif;
+
+  /// « En classe », ou un cours individuel sur demande.
+  final FormatCours format;
 
   /// Vrai pour le titulaire du compte : ni age, ni prenom redemande apres la
   /// connexion.
@@ -160,6 +165,7 @@ class ApprenantQuestionnaire {
     List<int>? juz,
     List<String>? sourates,
     ObjectifOnboarding? objectif,
+    FormatCours? format,
     bool? titulaire,
     String? nom,
     LienTitulaire? lien,
@@ -175,6 +181,7 @@ class ApprenantQuestionnaire {
     juz: juz ?? this.juz,
     sourates: sourates ?? this.sourates,
     objectif: objectif ?? this.objectif,
+    format: format ?? this.format,
     titulaire: titulaire ?? this.titulaire,
     nom: nom ?? this.nom,
     lien: lien ?? this.lien,
@@ -201,6 +208,7 @@ class ApprenantQuestionnaire {
     'niveau': niveau?.valeurSql,
     'objectif': objectifSql,
     'moments': const <String>[],
+    if (format != FormatCours.classe) 'format': format.name,
     'langue': langue,
     'langue_secours': ?langueSecours,
     if (langueAutre.trim().isNotEmpty) 'langue_autre': langueAutre.trim(),
@@ -226,6 +234,7 @@ class ApprenantQuestionnaire {
     'juz': juz,
     'sourates': sourates,
     'objectif': objectif?.name,
+    'format': format.name,
     'titulaire': titulaire,
     'nom': nom,
     'lien': lien?.valeurSql,
@@ -262,6 +271,7 @@ class ApprenantQuestionnaire {
       objectif: ObjectifOnboarding.values
           .where((ObjectifOnboarding o) => o.name == json['objectif'])
           .firstOrNull,
+      format: FormatCours.depuisSql(json['format']),
       titulaire: json['titulaire'] == true,
       nom: json['nom'] is String ? json['nom']! as String : '',
       lien: LienTitulaire.depuisSql(json['lien']),
@@ -336,6 +346,9 @@ enum SorteEtape {
   /// Interlude « Votre point de depart ».
   depart,
 
+  /// « En classe », ou un cours individuel.
+  format,
+
   /// La langue des explications.
   langue,
 
@@ -400,7 +413,8 @@ class EtapeQuestionnaire {
     SorteEtape.lecture ||
     SorteEtape.memorise ||
     SorteEtape.detail ||
-    SorteEtape.objectif => true,
+    SorteEtape.objectif ||
+    SorteEtape.format => true,
     _ => false,
   };
 
@@ -420,6 +434,7 @@ class EtapeQuestionnaire {
     SorteEtape.detail ||
     SorteEtape.objectif ||
     SorteEtape.depart => Chapitre.niveau,
+    SorteEtape.format ||
     SorteEtape.langue ||
     SorteEtape.langueSecours ||
     SorteEtape.chemin => Chapitre.cours,
@@ -547,8 +562,13 @@ class QuestionnaireInscription {
       }
       liste.add(EtapeQuestionnaire(SorteEtape.objectif, i));
     }
+    liste.add(const EtapeQuestionnaire(SorteEtape.depart));
+    // Une fois par eleve : le choix « En classe » est deja fait, « Continuer »
+    // suffit.
+    for (int i = 0; i < apprenants.length; i++) {
+      liste.add(EtapeQuestionnaire(SorteEtape.format, i));
+    }
     liste.addAll(const <EtapeQuestionnaire>[
-      EtapeQuestionnaire(SorteEtape.depart),
       EtapeQuestionnaire(SorteEtape.langue),
       EtapeQuestionnaire(SorteEtape.langueSecours),
       EtapeQuestionnaire(SorteEtape.chemin),
@@ -572,7 +592,7 @@ class QuestionnaireInscription {
     SorteEtape.genre => _apprenant(etape.rang)?.genre != null,
     SorteEtape.famille => !encoreUnEnfant,
     SorteEtape.niveau => _apprenant(etape.rang)?.niveau != null,
-    SorteEtape.lecture || SorteEtape.detail => true,
+    SorteEtape.lecture || SorteEtape.detail || SorteEtape.format => true,
     SorteEtape.memorise => _apprenant(etape.rang)?.quantite != null,
     SorteEtape.objectif => _apprenant(etape.rang)?.objectif != null,
     SorteEtape.langue => langue != null,
@@ -790,6 +810,7 @@ class QuestionnaireControleur extends Notifier<QuestionnaireInscription> {
           (niveau == NiveauDeclare.memorisationPartielle
               ? ObjectifOnboarding.memoriser
               : null),
+      format: a.format,
       titulaire: a.titulaire,
     ),
   );

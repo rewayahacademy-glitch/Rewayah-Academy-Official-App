@@ -665,7 +665,11 @@ NotificationTuteur notificationDepuis(
     destination: destinationRetenue,
     niveau: lue ? NiveauAttention.information : NiveauAttention.aLire,
     lue: lue,
-    type: _typePour(evenement),
+    // « Changement de planning » devant la phrase coupait « cours individuel »
+    // au telephone ; un nouveau cours n'est pas un changement.
+    type: evenement == 'enseignant_affecte' && params['format'] == 'individuel'
+        ? TypeNotification.autre
+        : _typePour(evenement),
     gesteEnAttente: gesteEnAttente,
     evenement: evenement,
     // Meme evenement, meme destination, meme classe (la page y ajoute le
@@ -689,6 +693,8 @@ const Set<String> motsNotification = <String>{
   // Le delai laisse au titulaire pour entrer (reglage).
   'minutes',
   'classe',
+  // « individuel » : le cours pret est un cours individuel, pas une classe.
+  'format',
   // Le Travail a preparer, seulement si la regle de partage l'ouvre.
   'travail',
   'travail_etat',

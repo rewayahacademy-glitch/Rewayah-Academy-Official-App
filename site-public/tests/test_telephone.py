@@ -5,7 +5,9 @@ docs/current/SITE-AMELIORATION-2026-12-23/15-TELEPHONE-ET-ECRANS.md. Ici, ce qui
 from __future__ import annotations
 
 import importlib.util
+import json
 import re
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -21,9 +23,9 @@ CSS = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
 TELEPHONE = CSS.split("/* === Au telephone", 1)[1]
 
 
-def fonction(nom: str) -> str:
+def fonction(nom: str, arguments: str | None = None) -> str:
     """Le corps d'une fonction de premier niveau du script."""
-    return JS.split(f"  function {nom}(", 1)[1].split("\n  }\n", 1)[0]
+    return JS.split(f"  function {nom}(" + ("" if arguments is None else f"{arguments})"), 1)[1].split("\n  }\n", 1)[0]
 
 
 class Defilement(unittest.TestCase):
@@ -77,8 +79,8 @@ class Entrees(unittest.TestCase):
         # Le script echoue : la page redevient celle sans script. Il ne part pas : la tete de page retire la classe elle-meme.
         self.assertRegex(JS, r"\} catch \(e\) \{[^}]*racine\.classList\.remove\('js', 'gestes'\);")
         # Ce qui est a l'ecran depuis un instant se montre de toute facon ; ce qui est au-dessus est deja a sa place.
-        gestes = JS.split("function preparerGestes()", 1)[1].split("function finirGeste", 1)[0]
-        self.assertRegex(gestes, r"var repos = observer\('0px', function \(el\) \{ setTimeout\(function \(\) \{ montrer\(el, 0\); \}, 450\); \}\);")
+        gestes = JS.split("function preparerGestes(retour)", 1)[1].split("function finirGeste", 1)[0]
+        self.assertRegex(gestes, r"var repos = observer\('0px', function \(el\) \{ setTimeout\(function \(\) \{ ouvrir\(el, 0\); \}, 450\); \}\);")
         self.assertIn("e.boundingClientRect.bottom < 0", gestes)
         # A l'impression, tout est la.
         impression = next(l for l in CSS.splitlines() if "[data-geste]" in l and "!important" in l)
@@ -86,9 +88,44 @@ class Entrees(unittest.TestCase):
 
     def test_une_image_est_demandee_avant_que_sa_porte_ne_s_ouvre(self) -> None:
         # Une porte fermee (clip-path) cache son image au navigateur, qui ne la demandait qu'a l'ouverture : le cadre s'ouvrait vide.
-        gestes = JS.split("function preparerGestes()", 1)[1].split("function finirGeste", 1)[0]
+        gestes = JS.split("function preparerGestes(retour)", 1)[1].split("function finirGeste", 1)[0]
         self.assertIn("img.loading = 'eager';", gestes)
         self.assertRegex(gestes, r"observer\('0px 0px 1\d\d% 0px', preparer\)")
+
+    def test_une_porte_ne_s_ouvre_jamais_sur_une_image_absente(self) -> None:
+        # Reseau lent : l'arret du pouce ouvrait la porte au bout de 450 ms, image arrivee ou non (relecture de #1119). Le vrai code
+        # du script, avec une horloge simulee : l'image arrive a 1 800 ms, ne vient pas (coupure a 300 ms), ou traine sans fin.
+        gestes = JS.split("function preparerGestes(retour)", 1)[1].split("function finirGeste", 1)[0]
+        code = "var pretes = " + gestes.split("var pretes = ", 1)[1].split("    // Un texte part quand", 1)[0]
+        self.assertEqual(re.findall(r"[^.\w]montrer\(el, \w+\)", code.replace("return montrer(el, rang);", "", 1)), [" montrer(el, rang)"], "un seul chemin ouvre une porte")
+        self.assertNotIn("montrer(el, 0)", gestes)
+        essai = """
+          var t = 0, file = [], ouvertes = {};
+          var setTimeout = function (f, ms) { file.push([t + ms, f]); };
+          var bloc = function (nom, geste, decode) { return { nom: nom, getAttribute: function () { return geste; }, querySelectorAll: function () { return decode ? [{ decode: decode }] : []; } }; };
+          var montrer = function (el) { if (!(el.nom in ouvertes)) ouvertes[el.nom] = t; };
+          %s
+          ouvrir(bloc('titre', 'lignes'), 0);
+          ouvrir(bloc('lente', 'porte', function () { return new Promise(function (ok) { setTimeout(ok, 1800); }); }), 0);
+          ouvrir(bloc('coupee', 'porte', function () { return new Promise(function (ok, non) { setTimeout(non, 300); }); }), 0);
+          ouvrir(bloc('sans fin', 'porte', function () { return new Promise(function () {}); }), 0);
+          (async function () {
+            while (file.length) { file.sort(function (a, b) { return a[0] - b[0]; }); var p = file.shift(); t = p[0]; p[1](); for (var i = 0; i < 20; i++) await null; }
+            console.log(JSON.stringify(ouvertes));
+          })();
+        """ % code
+        try:
+            sortie = subprocess.run(["node", "-e", essai], capture_output=True, text=True, timeout=30, check=True).stdout
+        except FileNotFoundError:
+            self.skipTest("node absent")
+        self.assertEqual(json.loads(sortie), {"titre": 0, "lente": 1800, "coupee": 300, "sans fin": 4000})
+
+    def test_un_telephone_tourne_puis_redresse_garde_ses_entrees(self) -> None:
+        # Couche au-dela de 840 px, la page prend les entrees de l'ordinateur ; redressee, elle reprend les siennes, sauf pour ce
+        # qui est a l'ecran ou au-dessus, deja vu (relecture de #1119).
+        for ecran in ("large", "reduit"):
+            self.assertRegex(JS, rf"if \({ecran}\.matches\) (\{{ )?quitterGestes\(\);[^\n]* else (\{{ )?preparerGestes\(true\);")
+        self.assertIn("if (retour && el.getBoundingClientRect().top < h) return;", fonction("preparerGestes", "retour"))
 
     def test_ce_qui_n_avait_aucune_entree_en_a_une(self) -> None:
         sans = re.search(r"var SANS_ENTREE = '([^']+)';", JS).group(1)

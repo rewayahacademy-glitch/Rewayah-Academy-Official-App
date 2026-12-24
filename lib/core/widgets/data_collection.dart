@@ -15,7 +15,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 import 'app_card.dart';
 import 'case_a_cocher.dart';
-import 'page_shell.dart' show RelaisTetePage, TetePageConfiee;
+import 'page_shell.dart' show PreneuseDeTete;
 import 'pressable.dart';
 
 /// Ce qu'une colonne devient quand le tableau se replie en cartes.
@@ -1653,32 +1653,10 @@ class _CollectionParTranches<T> extends StatefulWidget {
       _CollectionParTranchesEtat<T>();
 }
 
-class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
-  /// Le relais de la page ou la collection s'est declaree preneuse.
-  RelaisTetePage? _relais;
-  Widget? _tetePage;
-
+class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>>
+    with PreneuseDeTete<_CollectionParTranches<T>> {
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final TetePageConfiee? page = widget.collection.prendTeteDePage
-        ? TetePageConfiee.de(context)
-        : null;
-    final RelaisTetePage? relais = page?.relais;
-    if (!identical(relais, _relais)) {
-      _relais?.rendre(this);
-      _relais = relais?..prendre(this);
-    }
-    _tetePage = page != null && identical(page.titulaire, this)
-        ? page.tete
-        : null;
-  }
-
-  @override
-  void dispose() {
-    _relais?.rendre(this);
-    super.dispose();
-  }
+  bool get prendLaTete => widget.collection.prendTeteDePage;
 
   @override
   Widget build(BuildContext context) {
@@ -1707,7 +1685,7 @@ class _CollectionParTranchesEtat<T> extends State<_CollectionParTranches<T>> {
           side: palette.borderHairline.asBorderSide(),
         );
         final List<Widget> tranches = <Widget>[
-          if (_tetePage != null) SliverToBoxAdapter(child: _tetePage),
+          if (tetePage != null) SliverToBoxAdapter(child: tetePage),
           if (c.tete != null) SliverToBoxAdapter(child: c.tete),
         ];
         Widget ligneDeTable(BuildContext ctx, int i) => KeyedSubtree(
