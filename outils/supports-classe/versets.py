@@ -29,7 +29,9 @@ CELUI_QUI = "مَنۡ مَن مَنِ لِمَنۡ لِمَن لِمَنِ وَ�
 QUESTION = "*هَلۡ *هَلِ *هَل *كَيۡفَ *أَيۡنَ مَتَىٰ أَيَّانَ *أَنَّىٰ *مَاذَا *لِمَ *بِمَ عَمَّ مِمَّ فِيمَ *كَمۡ *كَم *أَيُّ *أَيَّ *أَيِّ أَيُّهُمۡ أَيُّكُمۡ أَيُّهُم"  # « comment y aurait-il pour moi… » : la question fait dire autre chose a ce qui la suit
 FAMILLES = {"ليس", "ليست", "ليسوا", "لست", "لستم", "لستن", "لسنا", "غير", "دون"}  # avec toutes leurs terminaisons : « pas », « autre que », « en dehors de »
 ATTEND = """فِي وَفِي مِنۡ مِنَ وَمِنۡ وَمِنَ عَنۡ عَنِ عَلَى عَلَىٰ إِلَى إِلَىٰ حَتَّىٰ أَوۡ أَمۡ أَنَّ أَنۡ وَأَنَّ وَأَنۡ إِنَّ وَإِنَّ فَإِنَّ بِأَنَّ كَأَنَّ لَعَلَّ مَعَ كُلَّ كُلِّ كُلُّ وَكُلَّ بِكُلِّ لِكُلِّ بَعۡضَ بَعۡضُ بَعۡضِ ثُمَّ
-هَلۡ فَهَلۡ قَدۡ لَقَدۡ وَلَقَدۡ وَقَدۡ فَقَدۡ حِينَ قَبۡلَ بَعۡدَ بَعۡدِ قَبۡلِ بَيۡنَ بَيۡنِ عِندَ يَوۡمَ لِمَا بِمَا مِمَّا عَمَّا كَمَا فِيمَا سَوۡفَ فَسَوۡفَ كَيۡفَ فَكَيۡفَ ٱلَّذِي ٱلَّذِينَ ٱلَّتِي""".split()
+هَلۡ فَهَلۡ قَدۡ لَقَدۡ وَلَقَدۡ وَقَدۡ فَقَدۡ حِينَ قَبۡلَ بَعۡدَ بَعۡدِ قَبۡلِ بَيۡنَ بَيۡنِ عِندَ يَوۡمَ لِمَا بِمَا مِمَّا عَمَّا كَمَا فِيمَا سَوۡفَ فَسَوۡفَ كَيۡفَ فَكَيۡفَ ٱلَّذِي ٱلَّذِينَ ٱلَّتِي
+لَسَوۡفَ لَفِي لِمَنۡ لِمَنِ ذِي ذَا ذُو ذَاتِ ذَاتَ ذَاتُ""".split()  # la derniere ligne : releve de toutes les fins de ligne du Coran, le 24/12/2026 (« dans | la perte », « Pharaon aux | pieux »)
+SUJET = "إِنَّهُۥ إِنَّهَا إِنَّهُمۡ إِنَّكَ إِنَّكُمۡ كَأَنَّهُمۡ لَعَلَّهُۥ لَعَلَّهُمۡ لَعَلَّكُمۡ".split()  # « certes, il… », « peut-etre qu'il… » : la suite s'attend aussi, mais moins que derriere « sur » ou « de »
 # Les negations gardees dans des « mots », relues une a une le 23/12/2026 : ce qu'elles portent est la.
 PORTE = {
     "مَا لَمۡ يَعۡلَمۡ": "« ce qu'il ne savait pas » : la négation et son verbe, jusqu'à la fin du verset",
@@ -84,7 +86,7 @@ SUITE = set(map(rang, SUITE))
 NEGATION, EXCEPTION, CONDITION, QUESTION, CELUI_QUI = ({simple(d + m.lstrip("*")) for m in L.split() for d in (DEVANT if m[0] == "*" else [""])} for L in (NEGATION, EXCEPTION, CONDITION, QUESTION, CELUI_QUI))
 SAUF = {simple(d + "إِلَّا") for d in DEVANT}
 ATTEND = set(map(rang, ATTEND))
-ATTENDENT = {simple(d + m).rstrip("\u06e1\u06e2") for m in ATTEND for d in ("", "وَ", "فَ")}  # « min », avec son soukoun, sans lui, ou avec son petit mim ; « et vers », « et sur » attendent aussi
+ATTENDENT, SUJETS = ({simple(d + rang(m)).rstrip("\u06e1\u06e2") for m in L for d in ("", "وَ", "فَ")} for L in (ATTEND, SUJET))  # « min », avec son soukoun, sans lui, ou avec son petit mim ; « et vers », « et sur » attendent aussi
 PORTE, LOIN = ({tuple(map(rang, k.split(" "))): v for k, v in D.items()} for D in (PORTE, LOIN))
 
 
@@ -97,7 +99,18 @@ RENVERSE = {tuple(map(rang, k.split(" "))): v for k, v in {
     "يُخۡلَقۡ مِثۡلُهَا": "« sa pareille est dans les pays » (89:8)",
     "لَمَّا يَقۡضِ": "« il accomplit ce qu'Il lui a commandé » (80:23)",
     "يَسۡمَعُونَ فِيهَا": "« là, des paroles vaines » (78:35)",
+    "نَفۡسࣲ لَّمَّا": "« pas encore : elle a un gardien » ; ici « lammâ » veut dire « sauf que », comme « illâ » (86:4)",
 }.items()}
+
+
+def pas(m):
+    """Vrai pour « ne… pas » et ses familles, avec ou sans « et », « alors », « est-ce que » devant : « n'est-ce pas Allah… » attend sa suite comme « ce n'est pas »."""
+    return simple(m) in NEGATION or any(os_de(m) == d + f for f in FAMILLES for d in ("", "و", "ف", "ا", "او", "اف"))
+
+
+def sujet(m):
+    """Vrai pour « certes, il… », « peut-etre qu'il… »."""
+    return simple(m).rstrip("\u06e1\u06e2") in SUJETS
 
 
 def separe(a, b):
@@ -110,14 +123,18 @@ def separe(a, b):
         return 16, f"la ligne qui commence par « {b} » dirait, lue seule : {RENVERSE[a, b]}"
     if arret or simple(a) == "كَلَّا":
         return 0, None  # un signe d'arret du Mushaf ; « Non ! », qui se tient seul
-    if simple(a) in NEGATION or os_de(a).lstrip("وف") in FAMILLES:
+    if pas(a):
         return 12, f"la ligne finit sur « {a} », loin de ce qu'il porte"
     if simple(a) in CONDITION | QUESTION:
         return 11, f"la ligne finit sur « {a} », loin de ce qu'il porte"
+    if simple(a) in SAUF:
+        return 5, f"la ligne finit sur « {a} » : la suite s'attend, et l'exception commence la ligne d'apres"  # mieux que « sauf de », « sauf que », coupe apres le petit mot (pilote, 24/12/2026)
     if simple(a) in EXCEPTION:
         return 11, f"la ligne finit sur « {a} », loin de ce qu'il porte"
     if simple(a).rstrip("\u06e1\u06e2") in ATTENDENT:
         return 6, f"la ligne finit sur « {a} », qui attend le mot suivant"
+    if sujet(a):
+        return 3, f"la ligne finit sur « {a} », qui attend le mot suivant"
     return 0, None
 
 
@@ -130,7 +147,7 @@ def coupes(W):
             for n in range(e - 1, -1, -1):
                 if set(W[n]) & ARRETS:
                     break
-                if simple(nu(W[n])) in NEGATION or os_de(W[n]).lstrip("وف") in FAMILLES:
+                if pas(nu(W[n])):
                     for i in range(n, e):
                         C[i] = max(C[i], (14, f"la ligne finit entre « {W[n]} » et « {m} »"))
                     break
@@ -147,6 +164,8 @@ def mushaf():
                     for seg in ";".join(l.split(";")[2:]).split("¦"):
                         s, v, _, *t = seg.split(":")
                         V.setdefault((int(s), int(v)), []).extend(m for m in ":".join(t).split(" ") if m != "\u06de")
+    if len(V) != 6236 or not all(V.values()):  # sans le livre, rien n'est controle : ne jamais dire « tout passe » (pilote, 24/12/2026)
+        sys.exit(f"ECHEC : le Mushaf de l'application n'est pas la, ou n'est pas entier ({len(V)} versets sur 6236, web/livres/madina15-p*.json)")
     return V
 
 
@@ -292,6 +311,9 @@ def controler():
               open(os.path.join(ICI, "livres/morceaux.json"), "w", encoding="utf8"), ensure_ascii=False, indent=0)
     print("\n".join(F) or "TOUT PASSE")
     for livre, C in compte.items():
+        if livre != "lettres" and not sum(C.values()):
+            F.append(f"{livre} : aucune ligne relue")
+            print(F[-1])
         print(f"{livre} : {C['verset']} versets entiers, {C['phrase']} phrases coupees a un signe d'arret, {C['mots']} groupes de mots pris dans un verset, {C['liste']} lignes de mots qui ne se suivent pas dans le Mushaf")
     return not F
 

@@ -57,12 +57,13 @@ def colles(v):
 
 
 def controler(depot, dossier):
-    """Les pages composees, relues mot apres mot contre le livre de l'application."""
+    """Les pages composees, relues mot apres mot contre le livre de l'application. Les lignes qui finissent encore sur un petit mot en attente vont dans `attendent.json`, pour la page que relit le directeur."""
     V, _ = lire(depot)
     assert sorted(V) == [1, *range(78, 115)], sorted(V)
+    restent = []
     for age in ("enfants", "adolescents", "adultes"):
         d = json.load(open(os.path.join(dossier, f"grands-mots-{age}.json"), encoding="utf8"))
-        P, lus, milieu, lignes, attendent = d["donnees"], {}, [], 0, 0
+        P, lus, milieu, lignes, attendent = d["donnees"], {}, [], 0, []
         assert {int(s): n for s, n in d["debuts"].items()} == {s: next(n for n, p in enumerate(P, 1) if p[0] == s) for s in V}, f"{age} : une sourate ne commence pas ou le livre le dit"
         assert [p[0] for p in P] == sorted(p[0] for p in P), f"{age} : les sourates ne se suivent pas"
         for n, (s, _, L) in enumerate(P, 1):
@@ -76,14 +77,18 @@ def controler(depot, dossier):
                 if b < len(m):
                     cout, raison = separe(m[b - 1], m[b])
                     assert cout < 12, f"{age}, page {n}, {s}:{v} : {raison}"
-                    attendent += coupes(m)[b - 1][0] > 0
+                    if coupes(m)[b - 1][0] > 0:
+                        attendent.append(f"{s}:{v} {m[b - 1]}")
+                        restent.append({"age": age, "page": n, "ou": f"{s}:{v}", "ligne": " ".join(m[l[-2]:b]), "suite": " ".join(m[b:])})
             if b < len(m):  # la page finit au milieu d'un verset
                 assert any(x in m[b - 1] for x in FIN_DE_PAGE), f"{age}, page {n} : elle finit la ou l'on ne s'arrete pas, {s}:{v}"
+                assert b > 2, f"{age}, page {n} : elle finit sur le debut d'un verset, {s}:{v}"
                 milieu.append(f"{s}:{v}")
             else:
                 assert (s, v) not in JAMAIS, f"{age}, page {n} : elle finit sur {s}:{v}, sans la suite"
         assert {s: [x[v] for v in sorted(x)] for s, x in lus.items()} == V, f"{age} : un mot a change"
-        print(f"{age} : {len(P)} pages, {lignes} lignes, le texte entier ; pages finies a un signe de pause : {', '.join(milieu) or 'aucune'} ; lignes finies sur un petit mot qui attend la suite : {attendent}")
+        print(f"{age} : {len(P)} pages, {lignes} lignes, le texte entier ; pages finies a un signe de pause : {', '.join(milieu) or 'aucune'} ; lignes finies sur un petit mot qui attend la suite : {len(attendent)} ({', '.join(attendent)})")
+    json.dump(restent, open(os.path.join(dossier, "attendent.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
 
 
 def attribution(depot):

@@ -10,13 +10,18 @@ Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme 
 |---|---|
 | L'enseignant | Les cinq livres dans la Bibliothèque, après le Coran. Un toucher sur la couverture : le livre s'ouvre, à la dernière page lue. En salle, un toucher sur l'étagère : la classe voit la page. À côté de « Aller à » : « Taille des mots » (ou « Taille et dessins »), et « À dire », la feuille de l'enseignant |
 | L'élève, sa famille | Les mêmes livres, dans « Apprendre » ou la Bibliothèque, quand la direction les a ouverts. En salle, la page de l'enseignant, à la même taille. Jamais la feuille « À dire » |
-| La direction | Les cinq livres, même fermés. Sur la fiche de chacun : « Ouvrir le livre », et l'interrupteur « Ouvert aux élèves et aux enseignants ». Un livre retenu ne se voit de personne d'autre |
+| La direction | Les cinq livres, même fermés. Sur la fiche de chacun : « Ouvrir le livre », et l'interrupteur « Ouvert aux élèves et aux enseignants ». Un livre retenu ne se voit de personne d'autre. Un livre attribué à certaines classes ne se voit que d'elles : éteint puis rallumé, il revient à ces classes seules ; pour l'ouvrir à tous, un bouton le dit, « L'ouvrir à tous » |
 
 - **Trois tailles** : 6 à 13 ans, 14 à 17 ans, adultes. En salle, une classe d'adultes s'ouvre en « Adultes », les autres en « 6 à 13 ans » : la classe ne dit pas si ses élèves ont 14 ans. L'enseignant change la taille d'un toucher, une fois pour toutes dans cette classe ; on reste au même verset, à la même leçon.
 - **Les dessins** des ablutions et de la prière : une fille ou une femme dans une classe de filles ou de femmes, un garçon ou un homme sinon ; ils se changent au même endroit.
 - **« Apprendre à lire » est un seul livre**, ses pages comptées du début à la fin. La partie « Lire avec les voyelles » est fermée : ses pages comptent dans la numérotation, mais aucun fichier n'existe, et la table le dit.
 - **Sans réseau**, un livre déjà ouvert sur l'appareil se relit.
 - L'anglais des livres dessinés est fermé tant qu'il n'est pas relu.
+- **La petite vidéo de l'enseignant ne cache pas la page.** Chez l'élève, au téléphone, elle se pose dans la bande vide, au-dessus de la page d'un livre ; devant le Coran, qui remplit l'écran, elle reste en bas, comme avant. Chez l'enseignant, sa capsule se range seule après quelques secondes, ou d'un toucher sur la page, qui ne bouge pas (captures 20, 21 et 23). Réserver une marge fixe à la capsule aurait rendu tous les mots plus petits, d'un dixième environ.
+
+## Des fichiers publics, sans donnée personnelle
+
+Les pages des livres (`web/livres/classe-*.json`) et la feuille de l'enseignant (`web/livres/a-dire-*.json`) sont des **fichiers publics** : qui connaît leur adresse exacte peut les lire, même quand la direction a fermé un livre, comme pour les pages du Coran. Ils ne portent aucune donnée personnelle : ni nom, ni classe, ni date, ni rien d'un élève ou d'un enseignant. La feuille a été relue en entier le 24/12/2026 : elle ne parle que de lecture, et un parent peut la lire. L'application dit donc : « La classe ne voit pas cette feuille à l'écran », jamais « Pour vous seul » (pilote, 24/12/2026, 02 h 30).
 
 ## Rien en double
 
@@ -30,7 +35,18 @@ Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme 
 
 **Une page n'est jamais recomposée par l'application** : elle est peinte, mot par mot, aux places calculées et contrôlées avant (`peintre_page_livre.dart`). La même page, donc, sur un téléphone et sur un ordinateur, et « ligne 5 » est la même pour tous.
 
-Le code neuf : `lib/core/livres_classe/`, `lib/features/livres_classe/`. Les essais : `test/core/livres_classe/`, `test/features/livres_classe/`, `supabase/tests/scenarios_livres_classe.sql`. Les captures : `docs/current/captures/E2E/LIVRES-DE-CLASSE/`.
+Le code neuf : `lib/core/livres_classe/`, `lib/features/livres_classe/`. Les essais : `test/core/livres_classe/`, `test/features/livres_classe/`, `test/features/salle_seance/coins_devant_la_page_test.dart`, `supabase/tests/scenarios_livres_classe.sql`. Les captures : `docs/current/captures/E2E/LIVRES-DE-CLASSE/`.
+
+## Ce que les essais de l'application relisent dans les fichiers
+
+`test/core/livres_classe/texte_et_traits_test.dart` ouvre les fichiers livrés et les compare au Mushaf de l'application, avec ses propres règles, sans rien demander aux programmes qui les écrivent :
+
+- **les traits** : chaque trait est entre deux lettres du même mot, jamais après une lettre qui ne se lie pas, jamais devant un signe, jamais dans le nom d'Allah, jamais entre un tanwîn et son alif, jamais trop long ;
+- **le texte** : les 38 sourates, mot pour mot, signe pour signe ; chaque verset annoncé dans « Lire dans le Coran » ; ce qui est écrit comme le Coran dans les livres dessinés ;
+- **les coupes** : une ligne ne finit jamais sur une négation, ni devant un « sauf » ; une page finit avec un verset, ou à un signe d'arrêt ;
+- **les petits mots en attente** (« de », « que », « comment », « certes, il ») : 10 lignes d'enfants, 3 d'adolescents et 1 d'adultes finissent encore sur l'un d'eux. Elles sont nommées une par une dans l'essai : une de plus le fait échouer.
+
+Sans le Mushaf, l'essai échoue ; il ne dit jamais « tout passe » sans avoir rien lu.
 
 ## Refaire les pages
 
@@ -57,16 +73,16 @@ Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 D
 | Panneau du document ouvert, en salle | « Aller à », « Cacher la page », « Ranger » ; pour un livre, s'ajoutent la taille des mots et « À dire » | « des caractères adaptés aux différents âges » (23/12) ; la feuille de l'enseignant (pilote, 23/12, 22 h 21) |
 | Étagère de la salle, sous une couverture dessinée (le Coran compris) | Le nom se lisait sur la couverture seulement, en petit ; il s'écrit aussi dessous, à la taille des textes | Aucune : choix de l'agent, sur un téléphone le nom de la couverture ne se lit pas. Une ligne à retirer si le directeur n'en veut pas |
 | Fiche d'un livre, côté direction | « Ouvrir » un fichier ; « Ouvrir le livre », et l'interrupteur | « chaque livre s'ouvre ou se retient à part » (pilote, 23/12) |
+| Salle de l'élève, au téléphone, devant une page aux proportions fixes (un livre, la page d'un document) | La vidéo de l'enseignant partait du bas, sur la dernière ligne ; elle part du haut quand elle y couvre moins la page. L'élève la déplace toujours du doigt. Devant le Coran, rien ne change | « la page du livre garde une marge où la capsule se pose, ou la capsule se range d'un toucher ; dis-moi ce que tu choisis » (pilote, 24/12, 02 h 30) |
 
 **Ne bougent pas** : le lecteur du Coran, la barre de navigation, les boutons de la salle, les autres documents.
 
 ## Ce qui n'est pas fait, ou pas prouvé
 
 - Rien n'a été vu sur un vrai téléphone ni en production.
-- **Sur le téléphone de l'élève, la petite caméra de l'enseignant couvre le premier mot de la dernière ligne**, comme sur le Coran aujourd'hui. L'élève peut la déplacer. Une place libre reste au-dessus de la page : la poser en haut dégagerait le bas. Rien n'a bougé : c'est une décision du directeur.
 - Les titres des cartes viennent de la base, en français dans toutes les langues ; les couvertures, elles, s'écrivent dans la langue de la personne.
-- Une page en ligne se lit par qui connaît son adresse exacte, même si le livre est retenu dans l'application : les fichiers sont sur le site, comme ceux du Coran. C'est pour cela que « Lire avec les voyelles » n'a aucun fichier.
-- Un livre demande un accès payé, comme tout document des cours ; seul le Coran complet reste ouvert sans paiement (règle du 04/11/2026). Juz 'Amma est du Coran : faut-il la même exception ? Rien n'a été changé.
+- Un livre retenu dans l'application reste lisible à son adresse exacte (voir « Des fichiers publics »). C'est pour cela que « Lire avec les voyelles » n'a aucun fichier.
+- Un livre demande un accès payé, comme tout document des cours ; seul le Coran complet reste ouvert sans paiement (règle du 04/11/2026). Aujourd'hui, donc, une famille en retard de paiement, ou suspendue, ne voit plus aucun des cinq livres. Juz 'Amma est du Coran : faut-il la même exception ? La question est chez le directeur. Rien n'a été changé ; la petite migration est prête à part, sans être proposée.
 - `scenarios_livres_classe.sql` n'est pas dans la liste de l'intégration continue (`.github/` est fermé aux agents).
 
 ## Ensuite, dans la base (un lot à part)
