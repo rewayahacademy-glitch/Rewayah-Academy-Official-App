@@ -102,7 +102,10 @@ class EmplacementAvantProchainCours extends StatelessWidget {
 /// les couvertures a l'endroit prevu. Le port est toujours branche
 /// (`donneesCatalogueProvider` rend `CatalogueLocal`, jamais `null`) ;
 /// `_Couvertures` dit deja l'etat vide quand le groupe n'a aucune ressource.
-class BlocBibliotheque extends ConsumerWidget {
+///
+/// Sans « Voir tout », le bloc n'a que ses ressources a montrer : tant qu'il
+/// n'y en a pas, il ne rend rien, ni titre ni ecart.
+class BlocBibliotheque extends ConsumerStatefulWidget {
   /// Cree l'emplacement.
   const BlocBibliotheque({
     required this.emplacement,
@@ -110,10 +113,14 @@ class BlocBibliotheque extends ConsumerWidget {
     this.onVoirTout,
     this.titre,
     this.limite,
+    this.ecartAvant,
   });
 
   /// L'enveloppe de contexte.
   final SlotBibliotheque emplacement;
+
+  /// L'ecart a poser avant le bloc, rendu seulement avec lui.
+  final Widget? ecartAvant;
 
   /// Le titre de section ; par defaut celui de la Bibliotheque. L'enseignant
   /// lit « Ressources recentes ».
@@ -127,10 +134,41 @@ class BlocBibliotheque extends ConsumerWidget {
   final VoidCallback? onVoirTout;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BlocBibliotheque> createState() => _BlocBibliothequeState();
+}
+
+class _BlocBibliothequeState extends ConsumerState<BlocBibliotheque> {
+  PortCatalogue? _catalogue;
+  String? _groupeId;
+  late Future<List<LibraryResource>> _lecture;
+
+  @override
+  Widget build(BuildContext context) {
     final PortCatalogue catalogue = ref.watch(portCatalogueProvider);
+    final String groupeId = widget.emplacement.groupeId;
+    if (!identical(catalogue, _catalogue) || groupeId != _groupeId) {
+      _catalogue = catalogue;
+      _groupeId = groupeId;
+      _lecture = catalogue.pourGroupe(groupeId);
+    }
+    return FutureBuilder<List<LibraryResource>>(
+      future: _lecture,
+      builder: (BuildContext contexte, AsyncSnapshot<List<LibraryResource>> l) {
+        final bool lu = l.connectionState == ConnectionState.done;
+        if (widget.onVoirTout == null &&
+            (!lu || (l.data ?? const <LibraryResource>[]).isEmpty)) {
+          return const SizedBox.shrink();
+        }
+        return _bloc(contexte, lu ? l.data ?? const <LibraryResource>[] : null);
+      },
+    );
+  }
+
+  /// Le bloc ; [ressources] nul : la lecture est en cours.
+  Widget _bloc(BuildContext context, List<LibraryResource>? ressources) {
+    final VoidCallback? onVoirTout = widget.onVoirTout;
     final Widget entete = SectionHeader(
-      titre: titre ?? LibellesGroupe.bibliotheque,
+      titre: widget.titre ?? LibellesGroupe.bibliotheque,
     );
     final Widget? voirTout = onVoirTout == null
         ? null
@@ -152,6 +190,7 @@ class BlocBibliotheque extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        ?widget.ecartAvant,
         // Deux dispositions. Texte agrandi (`empile`) : titre sur toute la
         // largeur, « Voir tout » dessous, au bord de debut, comme dans
         // `EnteteVoirTout`. Sinon : une rangee, titre au debut et « Voir
@@ -181,11 +220,7 @@ class BlocBibliotheque extends ConsumerWidget {
             ],
           ),
         Ecart.vMd,
-        _Couvertures(
-          catalogue: catalogue,
-          groupeId: emplacement.groupeId,
-          limite: limite,
-        ),
+        _Couvertures(toutes: ressources, limite: widget.limite),
       ],
     );
   }
@@ -193,49 +228,33 @@ class BlocBibliotheque extends ConsumerWidget {
 
 /// Les couvertures du groupe, rendues par Agent B.
 class _Couvertures extends StatelessWidget {
-  const _Couvertures({
-    required this.catalogue,
-    required this.groupeId,
-    this.limite,
-  });
+  const _Couvertures({required this.toutes, this.limite});
 
-  final PortCatalogue catalogue;
-  final String groupeId;
+  /// Les ressources ; nul : la lecture est en cours.
+  final List<LibraryResource>? toutes;
   final int? limite;
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<List<LibraryResource>>(
-      future: catalogue.pourGroupe(groupeId),
-      builder:
-          (BuildContext contexte, AsyncSnapshot<List<LibraryResource>> etat) {
-            if (etat.connectionState != ConnectionState.done) {
-              return const Skeleton.liste(lignes: 1);
-            }
-            final List<LibraryResource> toutes =
-                etat.data ?? const <LibraryResource>[];
-            final int? max = limite;
-            final List<LibraryResource> ressources =
-                max == null || toutes.length <= max
-                ? toutes
-                : toutes.sublist(0, max);
-            if (ressources.isEmpty) {
-              return const EmplacementNonBranche();
-            }
-            // Une liste et non un defilement : a 320, rien ne deborde (revue
-            // UX n° 14). Une ligne par support, lue d'un bloc.
-            return GroupeReglages(
-              lignes: <LigneRubrique>[
-                for (final LibraryResource ressource in ressources)
-                  LigneRubrique(
-                    // Une taille de fichier venue des donnees (« 8,1 Mo ») ne
-                    // se coupe jamais entre le nombre et l'unite.
-                    libelle: lierTaillesFichier(ressource.shortTitle),
-                    icone: AppIcons.bibliotheque,
-                  ),
-              ],
-            );
-          },
+    final List<LibraryResource>? lues = toutes;
+    if (lues == null) return const Skeleton.liste(lignes: 1);
+    final int? max = limite;
+    final List<LibraryResource> ressources = max == null || lues.length <= max
+        ? lues
+        : lues.sublist(0, max);
+    if (ressources.isEmpty) return const EmplacementNonBranche();
+    // Une liste et non un defilement : a 320, rien ne deborde (revue
+    // UX n° 14). Une ligne par support, lue d'un bloc.
+    return GroupeReglages(
+      lignes: <LigneRubrique>[
+        for (final LibraryResource ressource in ressources)
+          LigneRubrique(
+            // Une taille de fichier venue des donnees (« 8,1 Mo ») ne
+            // se coupe jamais entre le nombre et l'unite.
+            libelle: lierTaillesFichier(ressource.shortTitle),
+            icone: AppIcons.bibliotheque,
+          ),
+      ],
     );
   }
 }

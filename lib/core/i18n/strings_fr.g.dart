@@ -27904,9 +27904,6 @@ class Traductions$com$annonces$fr {
 	/// fr: 'Publier une annonce'
 	String get publier => 'Publier une annonce';
 
-	/// fr: 'Aucune annonce pour cette classe. Publiez la première pour toute la classe.'
-	String get videPublier => 'Aucune annonce pour cette classe. Publiez la première pour toute la classe.';
-
 	/// fr: '{auteur}, le {date} à {heure}'
 	String auteurDate({required Object auteur, required Object date, required Object heure}) => '${auteur}, le ${date} à ${heure}';
 

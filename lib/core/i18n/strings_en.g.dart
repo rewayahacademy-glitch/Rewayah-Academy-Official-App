@@ -13278,7 +13278,6 @@ class _Traductions$com$annonces$en extends Traductions$com$annonces$fr {
 	@override String get section => 'Class announcements';
 	@override String get annonce => 'Announcement';
 	@override String get publier => 'Publish an announcement';
-	@override String get videPublier => 'No announcement for this class. Publish the first one for the whole class.';
 	@override String auteurDate({required Object auteur, required Object date, required Object heure}) => '${auteur}, on ${date} at ${heure}';
 	@override String date({required Object date, required Object heure}) => 'On ${date} at ${heure}';
 	@override String get lire => 'Read the whole announcement';
