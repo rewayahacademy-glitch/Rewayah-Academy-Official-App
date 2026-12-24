@@ -10,9 +10,10 @@ import { c, COULEURS, ORNEMENT, polices, rect, styleDe } from "./dessin";
 import { icone } from "./icones";
 import { Endroit, Lu, nomUnite, pageCoran, pageIllustree, pageLue } from "./feuilles";
 import { GARDES, pageDeGarde } from "./garde";
-import { HAUT, Illustres, imageDe, Langue, Livre3, livreEn } from "./illustre";
+import { feuilles, HAUT, Illustres, imageDe, Langue, Livre3 } from "./illustre";
 import { retenir, retenu } from "./memoire";
 import { ajouterPoints, Boite, ecrit, lettreRonde } from "./scene";
+import { pageDeStructure } from "./structure";
 
 export type Age = "enfants" | "adolescents" | "adultes";
 /** Une page du Coran : la sourate, la taille des mots, puis chaque ligne : verset, premier mot, dernier mot exclu, et ainsi de suite si la ligne porte plusieurs versets. */
@@ -49,7 +50,7 @@ export class Livre {
   get illustre(): Livre3 | null { return this.genre in this.C.illustres.livres ? (this.genre as Livre3) : null; }
   /** Le livre de lecture ouvert. */
   get lecteur() { return this.C[PARTIES.find((p) => p === this.genre) ?? "lettres"]; }
-  get PI() { return livreEn(this.C.illustres, this.genre as Livre3, this.langue).pages; }
+  get PI() { return feuilles(this.C.illustres, this.genre as Livre3, this.langue); }
   /** Les moments d'un livre illustré, et la page où chacun commence. */
   get moments() { return this.PI.map((p, i) => [i, p.moment] as [number, string]).filter(([i, m]) => !i || this.PI[i - 1].moment !== m); }
   get T() { return this.C.tailles[this.age]; }
@@ -80,7 +81,7 @@ export class Livre {
 
   /** Le dessin de la page ouverte : 1000 sur 1700. */
   dessin(): string {
-    if (this.illustre) return pageIllustree(this.C.illustres, this.illustre, this.langue, this.i, this.age, { femme: this.femme, enfant: this.age !== "adultes" }, this.lecture[this.age]);
+    if (this.illustre) { const { k, neuve } = this.PI[this.i], q = { femme: this.femme, enfant: this.age !== "adultes" }, lire = this.lecture[this.age], n = this.i + 1; return neuve ? pageDeStructure(this.C.illustres, this.illustre, this.langue, neuve, this.age, q, lire, n) : pageIllustree(this.C.illustres, this.illustre, this.langue, k!, this.age, q, lire, n); }
     if (this.genre === "coran") { const [s, em, L] = this.T.P[this.i]; return pageCoran(this.coran.find((x) => x.s === s)!, L, { em, debut: this.T.debuts[s] === this.i + 1, n: this.i + 1 }); }
     const [q, a, b] = this.PL.P[this.i], u = this.unite(q); if (u.sourate) { const [em, L] = this.PL.coran![`${q}:${a}`]; return pageCoran(this.coran.find((x) => x.s === u.sourate)!, L, { em, debut: L[0][0] === 1, n: this.premier + this.i, lecon: `${nomUnite(u)} · ${this.C.noms[u.sourate]}`, marques: this.lecteur.duCoran }); }
     return pageLue(this.genre as Lu, this.age, u, a, b, { n: this.premier + this.i, rangees: this.PL.rangees, tailles: this.PL.tailles, marques: this.lecteur.marques, sansPoints: this.lecteur.sansPoints, versets: this.versets() });

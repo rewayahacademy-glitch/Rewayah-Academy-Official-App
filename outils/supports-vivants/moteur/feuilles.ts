@@ -200,10 +200,11 @@ const goutte = (x: number, y: number, k: number) => `<g transform="translate(${x
 /** « trois fois » : autant de gouttes, ou de ronds, puis les mots. */
 const fois = (n: number, eau: boolean, langue: Langue, cx: number, y: number) => { const m = FOIS[langue][n], l = largeur(m, 34, undefined, 700), p = 40, x = cx - (n * p + 12 + l) / 2; return Array.from({ length: n }, (_, i) => (eau ? goutte(x + p * (i + 0.5), y - 9, 1.05) : rond(x + p * (i + 0.5), y - 12, 12, c.accent))).join("") + t(m, x + n * p + 12, y, 34, c.encre, { a: "start", g: 700 }); };
 /** Un dessin dans son cadre : debout sur le bas du cadre, aussi grand que possible. */
-const image = (n: string, q: Qui, langue: Langue, x: number, y: number, l: number, h: number) => { const { svg, vue } = dessin(n, q, langue), [vx, vy, vl, vh] = vue, k = Math.min(l / vl, h / vh); return `<g data-dessin="1" transform="translate(${(x + (l - vl * k) / 2 - vx * k).toFixed(2)} ${(y + h - vh * k - vy * k).toFixed(2)}) scale(${k.toFixed(4)})">${svg}</g>`; };
-const forme = (n: string, q: Qui) => { const [, , l, h] = dessin(n, q).vue; return l / h; };
+export const image = (n: string, q: Qui, langue: Langue, x: number, y: number, l: number, h: number) => { const { svg, vue } = dessin(n, q, langue), [vx, vy, vl, vh] = vue, k = Math.min(l / vl, h / vh); return `<g data-dessin="1" transform="translate(${(x + (l - vl * k) / 2 - vx * k).toFixed(2)} ${(y + h - vh * k - vy * k).toFixed(2)}) scale(${k.toFixed(4)})">${svg}</g>`; };
+export const forme = (n: string, q: Qui) => { const [, , l, h] = dessin(n, q).vue; return l / h; };
 
-export const pageIllustree = (I: Classe["illustres"], livre: Livre3, langue: Langue, i: number, age: Age, q: Qui, lire: boolean) => {
+/** `i` : le rang de la page parmi celles d'`illustres.json` ; `n` : son numéro dans le livre, avec les pages de structure. */
+export const pageIllustree = (I: Classe["illustres"], livre: Livre3, langue: Langue, i: number, age: Age, q: Qui, lire: boolean, n = i + 1) => {
   const { titre, pages } = livreEn(I, livre, langue), P = pages[i], W = DR - G, e = 14, y0 = 180, eau = livre === "ablutions", court = livre === "invocations"; let s = "";
   // En haut : dans les invocations, ce que l'on fait (« Au réveil, on dit : ») ; ailleurs, le moment, et la phrase vient sous le dessin.
   const place = W - largeur(titre, 28) - 40, dit = court ? P.geste : P.moment, T0 = [52, 48, 44].find((k) => largeur(dit, k, TITRE, 700) <= place) ?? 38, L0 = T0 > 38 ? [dit] : lignesDe(dit, place, 38, { f: TITRE, g: 700 }); s += rect(0, 0, LARGE, 160, c.fort) + phrase(L0, G, 80 + T0 * 0.37 - ((L0.length - 1) * T0 * 1.25) / 2, T0, c.surFort, { a: "start", f: TITRE, g: 700 }, 1.25) + t(titre, DR, 98, 28, c.douxFort, { a: "end" });
@@ -223,7 +224,7 @@ export const pageIllustree = (I: Classe["illustres"], livre: Livre3, langue: Lan
   // Le dessin prend la place qui reste, sans dépasser sa propre forme ; s'il en reste encore, les bandes et les textes respirent.
   const pris = H.reduce((n, b) => n + b.h, 0) + e * (H.length - 1), reste = BAS - y0 - pris, plein = seul ? 1e4 : W / forme(P.dessin, q) + 56, hd = Math.min(reste, Math.max(plein, 520)), libre = (reste - hd) / (H.length - 1 || 1);
   H[iDessin] = { h: hd, dessine: (y, h) => (P.dessin === "unites" ? cinqPrieres(I, langue, y, h) : P.dessin === "ordre" ? neufGestes(I, q, langue, y, h) : fenetre(BG, y, BD - BG, h, [34, 34, 34, 34], c.lavis, image(P.dessin, q, langue, G, y + 14, W, h - 14))) };
-  let y = y0; H.forEach((b, k) => { const h = b.h + (k === iDessin ? 0 : Math.min(60, libre)); s += b.dessine(y, h); y += h + e; }); return s + pied(i + 1, i ? undefined : langue);
+  let y = y0; H.forEach((b, k) => { const h = b.h + (k === iDessin ? 0 : Math.min(60, libre)); s += b.dessine(y, h); y += h + e; }); return s + pied(n, i ? undefined : langue);
 };
 /** Les cinq prières : un rond par unité. Le nom français, puis le nom arabe en lettres latines, dessous. */
 const cinqPrieres = (I: Classe["illustres"], langue: Langue, y: number, h: number) => { const e = 14, p = Math.min(204, (h - 4 * e) / 5); return I.unites.map(([nom, latin, n], i) => { const Y = y + i * (p + e), m = Y + p / 2; return rect(BG, Y, BD - BG, p, i % 2 ? c.autre : c.bande, 30) + t(langue === "fr" ? nom : I.en.unites[i], G + 14, m - 4, 44, c.encre, { a: "start", f: TITRE, g: 700 }) + t(latin, G + 14, m + 44, 31, c.doux, { a: "start" }) + Array.from({ length: n }, (_, k) => rond(590 + k * 54, m, 18, c.accent)).join("") + t(String(n), DR - 34, m + 21, 60, c.surLavis, { f: TITRE, g: 700 }); }).join(""); };

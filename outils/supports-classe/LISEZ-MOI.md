@@ -10,6 +10,7 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 | :--- | :--- |
 | `lettres.json`, `voyelles.json`, `lecture.json`, `sourates.json` | **Les lignes du livre « Apprendre à lire »** : 400, 650, 225 et 162. Les trois premiers sont écrits à la main ; le dernier est copié du Mushaf par `sourates.py`. Les mêmes pour tous les âges, avec le même numéro. **À relire par un enseignant** |
 | `illustres.json` (`illustres.py`, `anglais.py`) | **Les trois livres illustrés** : 14 pages pour les ablutions, 27 pour la prière, 19 pour les invocations. La prière et les invocations sont relues par le directeur (23/12/2026) ; les ablutions, pas encore. À part, sous `attente` : 19 pages pour l'adhân, l'iqâma et la prosternation de récitation, dans aucun livre avant sa relecture |
+| `structure-<livre>.json`, `pages-davant.js` | **Le plan d'un livre illustré** (24/12/2026) : l'ouverture, l'annonce de chaque partie, sa révision, la pratique complète. Écrit à la main. Le second dit à l'application où se lit maintenant chaque page d'avant |
 | `couts.py`, `couts.json` | **La part du sens** : ce que coûte une ligne, ou une page, qui finit sur chaque mot ; -1, jamais |
 | `../supports-vivants/moteur/` | **Le dessin** : `feuilles.ts` (les bandes, le tableau, les pages illustrées), `dessin.ts` (les couleurs, les lettres, les cadres), `ligne.ts` (une ligne pleine d'un bord à l'autre), `composer.ts` (où finissent les lignes et les pages) |
 | `livres/*.json` | **Le résultat** : pour chaque page, seulement des rangs de lignes et de mots, et une taille. Jamais un texte du Coran recopié. `longs-traits.json` : les lignes aux plus longs traits, à regarder. `attendent.json` : les lignes du Coran qui finissent encore sur un petit mot en attente, pour la page que relit le directeur |
@@ -45,8 +46,10 @@ python3 lecture.py controler lecture.json points.json && python3 sourates.py con
 cd ../supports-vivants && node essais/traits.mjs                  # chaque mot du Mushaf entier : aucun trait n'est possible ailleurs qu'entre deux lettres
 node page/construire.mjs …                                        # la page d'essai (LISEZ-MOI.md de ce dossier)
 node essais/classe.js <adresse de la page>                        # relit chaque page telle qu'elle est dessinée
+node essais/structure.js <adresse de la page>                    # les pages ajoutées aux livres illustrés : rien de plus que ce qui est relu
 cd ../supports-classe
 node livres-application.js <adresse de la page> <application>/web/livres --fermees voyelles --catalogue <application>/lib/core/livres_classe/catalogue_classe.g.dart
+node pages-davant.js <application>/lib/core/livres_classe/catalogue_classe.g.dart      # puis `dart format` sur le même fichier
 python3 -I a-dire.py ../../docs/current/SUPPORTS-BIBLIOTHEQUE/A-DIRE-PAR-L-ENSEIGNANT.md <application> --fermees voyelles
 ```
 
@@ -285,6 +288,20 @@ exemple devant ي, devant ر, ni de « ou » long ; un surlignage qui débordait
   al-Muslim », HadeethEnc, le Coran traduit par le centre Rowwad. `illustres.py` vérifie que les deux langues se suivent page à page ; l'essai refuse un mot français sur une page anglaise.
   **Relu le 23/12 par un second agent** : aucun geste ni aucun sens faux ; dix-neuf remarques, et quelques mots plus simples, presque tous suivis. Plusieurs ont aussi corrigé le français (la page de l'éternuement, « Âmîn » à voix haute ou basse, l'intention). **Le sens de chaque parole est sur la page « À relire par le directeur ».**
 
+### Le plan d'un livre illustré (directeur, 24/12/2026)
+
+« Annonce les chapitres à la fin de chaque partie, de chaque chapitre. Donne une page de début qui annonce, qui montre, qui résume, qui donne des consignes à l'élève et à l'enseignant, bien joli. Et à la fin de chaque chapitre, il y a des révisions. »
+
+- **Un fichier par livre, `structure-<livre>.json`** : de quelle page à quelle page va chaque partie, les phrases des pages ajoutées, ce que reprend chaque révision. Un livre sans ce fichier reste comme il est.
+- **Les pages d'avant ne changent pas** : même dessin, mêmes mots, même ordre. Seul leur numéro change. `illustres.json` n'est pas touché.
+- **Un dessin peut être montré dans le désordre ; une parole, jamais.** Elle est entière et à sa place, ou cachée (« ? »), et l'élève la dit. Elle est nommée dans le fichier, jamais écrite : la page la prend dans `illustres.json`. Un verset n'entre
+  dans aucune révision.
+- **Aucune phrase ajoutée ne dit une règle nouvelle** : seulement ce qu'une page du livre dit déjà. Ce qui manque de fond attend le directeur : `docs/current/SUPPORTS-BIBLIOTHEQUE/`.
+- **Tout se fait à voix haute ou avec les mains** : ni case à cocher, ni rond vide, rien qui ressemble à un bouton.
+- **L'anglais est écrit, il n'est pas servi** : il attend sa relecture, comme celui des autres pages (`--langues fr`).
+- **Les places gardées** : `avant` dit combien de pages le livre avait, et l'empreinte de ses fichiers d'alors. `pages-davant.js` en tire `pagesDAvant`, à la fin du catalogue : pour chaque ancienne page, la page d'aujourd'hui. `test/core/livres_classe/pages_d_avant_test.dart` la relit sur les fichiers servis.
+- `essais/structure.js` relit chaque page ajoutée, aux trois tailles, dans les deux dessins, avec et sans la lecture, dans les deux langues.
+
 ## Quelle page, à quelle séance
 
 ```
@@ -314,6 +331,6 @@ NODE_PATH=/opt/node22/lib/node_modules node exporter.js <adresse de la page> <do
 ## Contrôler
 
 `node outils/supports-vivants/essais/classe.js <adresse de la page>` relit chaque page telle qu'elle est dessinée : chaque mot du Coran, dans l'ordre et au signe près ; chaque verset fermé par son numéro ; des lignes d'un bord à l'autre, sans trait
-trop long ; aucun ي final sans points hors du Coran ; rien qui se touche ; les 1 440 pages illustrées, dans les deux langues, avec un dessin assez grand.
+trop long ; aucun ي final sans points hors du Coran ; rien qui se touche ; chaque page des livres illustrés, dans les deux langues, avec un dessin assez grand.
 
 **Ce que cela ne prouve pas** : qu'un enfant de six ans lit bien à cette taille, sur son téléphone ; qu'il comprend un dessin du premier coup ; que les lignes et les gestes sont justes. Cela, c'est un enfant et un enseignant qui le diront.
