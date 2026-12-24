@@ -24,6 +24,17 @@ Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme 
 - **La petite vidéo de l'enseignant ne cache pas la page.** Chez l'élève, au téléphone, elle se pose dans la bande vide, au-dessus de la page d'un livre ; devant le Coran, qui remplit l'écran, elle reste en bas, comme avant. Chez l'enseignant, sa capsule se range seule après quelques secondes, ou d'un toucher sur la page, qui ne bouge pas (captures 20, 21 et 23). Réserver une marge fixe à la capsule aurait rendu tous les mots plus petits, d'un dixième environ.
 - **L'enseignant sort de la salle pendant un livre** : la page reste à l'écran, à la même place. L'annonce « Votre enseignant n'est plus dans la salle » se pose dans la bande vide et ne cache aucun mot (capture 24) ; sur un petit écran, elle passe quelques secondes sur le haut de la page, comme devant le Coran. Il revient : sa vidéo reprend sa place. Un élève qui attend encore la réponse du serveur voit la page dès que l'enseignant ouvre le livre, sans attendre les vingt secondes.
 
+## Le nouveau plan d'« Apprendre à lire » (PR #1115, en brouillon)
+
+Directeur, 24/12/2026 : « Il n'est pas bien de partager les chapitres, ils ne sont pas là. […] Je veux exactement la même structure que Nourul Bayan. » **Quand cette PR sera fusionnée, cette section prévaut** sur ce que le reste de la page dit de l'ancien plan.
+
+- **Sept chapitres**, dans l'ordre de la méthode : 47 leçons, 11 révisions, 10 petits textes, une page d'ouverture, une page d'annonce et une page de fin par chapitre. Puis « Les sourates courtes », les mêmes qu'avant.
+- **Quatre parties, toutes ouvertes** : « Les lettres et les voyelles brèves », « De l'allongement à la chadda », « Les règles de récitation et l'écriture du Mushaf », « Les sourates courtes ». 193 pages chez les enfants, 175 chez les adolescents, 156 chez les adultes.
+- **Une place gardée dans l'ancien plan** ouvrirait, sans le dire, une autre leçon : la table qui donne la leçon du même sujet est écrite à côté du catalogue (`placesDuPlanDAvant`, `empreintesDuPlanDAvant`). Le lecteur doit la lire avant la fusion.
+- **La page à ouvrir à chaque séance** (`plages.json`, dernière section de cette page) n'existe plus : elle suivait l'ancien plan. Elle se refait quand la répartition des 312 séances est décidée ; la proposition est dans le plan.
+
+Le plan entier : `PLAN-APPRENDRE-A-LIRE-2026-12-24.md`. La structure et ses sources : `STRUCTURE-METHODE-LECTURE-2026-12-24.md`. Ce que le directeur relit : `A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md`.
+
 ## La quatrième partie, « Les sourates courtes »
 
 **Aucun enseignant ne l'a encore relue** ; un second agent l'a relue le 24/12/2026, et ses remarques sont appliquées.
