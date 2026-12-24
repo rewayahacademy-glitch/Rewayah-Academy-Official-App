@@ -15,7 +15,7 @@
 -- Fonctions retouchees par ancre exacte, sur leur derniere definition : une ancre absente ou en double arrete tout.
 -- rch_options n'est jamais recopiee en entier (20261226370800 la retouche aussi).
 -- Aucune donnee de personne ecrite, aucune facture recalculee. Mots d'effacement : aucun.
--- Rejouable : oui. A installer APRES la fonction Edge recharge-payer de ce lot.
+-- Rejouable : oui. A installer apres 20261226370800 en entier, et APRES la fonction Edge recharge-payer de ce lot.
 -- Must-pass : supabase/tests/scenarios_s1a_mois_paye.sql.
 
 -- ---------------------------------------------------------------------------
@@ -25,6 +25,12 @@ DO $preflight$
 DECLARE
   v_n integer;
 BEGIN
+  -- 20261226370800 reecrit rch_options en entier : installee ensuite, elle effacerait ce lot sans le dire.
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc p
+                  WHERE p.oid = pg_catalog.to_regprocedure('private.rch_options(uuid)')
+                    AND pg_catalog.strpos(p.prosrc, 'd.format = ''individuel''') > 0) THEN
+    RAISE EXCEPTION 'S1a : installer d''abord 20261226370800 en entier (le choix du cours individuel) ; rien n''est installe';
+  END IF;
   SELECT count(*) INTO v_n FROM (
     SELECT c.household_id FROM public.commandes_recharge c
      WHERE c.etat = 'awaiting_confirmation' GROUP BY c.household_id HAVING count(*) > 1) x;
