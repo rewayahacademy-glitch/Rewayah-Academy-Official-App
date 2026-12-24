@@ -97,16 +97,23 @@ abstract final class _MemeMot {
     return RegExp('$motif\$').hasMatch(_reduit(tape));
   }
 
-  /// Vrai quand [tapes] se suivent dans [verset] ; « و », « ف », « ب », « ك »
-  /// peuvent etre colles au premier.
-  static bool suite(List<String> verset, List<String> tapes) {
+  /// Vrai quand [tapes] se suivent dans [verset] ; un prefixe peut etre colle au
+  /// premier, si [colle] le dit de ce mot et de ces lettres.
+  static bool suite(
+    List<String> verset,
+    List<String> tapes,
+    bool Function(int mot, String avant) colle,
+  ) {
     for (int i = 0; i + tapes.length <= verset.length; i++) {
       final String premier = verset[i];
       final bool debut =
           _pareils(premier, tapes.first) ||
-          (premier.length > 1 &&
-              'وفبك'.contains(premier[0]) &&
-              _pareils(premier.substring(1), tapes.first));
+          <int>[1, 2, 3, 4].any(
+            (int n) =>
+                premier.length > n + 1 &&
+                _pareils(premier.substring(n), tapes.first) &&
+                colle(i, premier.substring(0, n)),
+          );
       if (!debut) continue;
       int k = 1;
       while (k < tapes.length && _pareils(verset[i + k], tapes[k])) {
@@ -115,6 +122,72 @@ abstract final class _MemeMot {
       if (k == tapes.length) return true;
     }
     return false;
+  }
+}
+
+/// Ce qui se colle a un mot du mushaf : « و », « ف », « ب », « ل », « ك », « س »,
+/// l'article, et ce qui se colle apres lui.
+abstract final class _Colle {
+  static final RegExp _lettre = RegExp(
+    '[وفلك](?:\u0651?\u064E|\u064E\u0651)|[بل](?:\u0651?\u0650|\u0650\u0651)'
+    '|س\u064E(?=[يتن]|أ(?!\u064Eل))',
+  );
+  // L'article ; « يَٰ » de l'appel, ecrit attache.
+  static final RegExp _article = RegExp(
+    'ٱل\u0652?|(?<=ل\u0650)ل\u0652?|ي\u064E\u0670\u0653?\u0640?',
+  );
+
+  /// Ce qui suit le mot dans sa cle proche : une terminaison, un pronom.
+  static final RegExp _apres = RegExp(
+    '^(?:ي|ا|(?:و|وا|ن|ت|تم|تمو|تما|تن|نا|ون|ين|ان|ات|تان|تين)?'
+    '(?:ه|ها|هم|هن|هما|ك|كم|كن|كما|ني|نا|ي)?)\$',
+  );
+
+  static final RegExp _an = RegExp('\u0670ن[\u064B-\u0652\u06D6-\u06ED]*\$');
+
+  /// Vrai quand [reste] n'est qu'une terminaison de [mot], apres [cle].
+  /// « ٱلرَّحْمَٰن » n'est pas « رحم » au duel, ni « رَحِمَنَا » « رحمن ».
+  static bool termine(String cle, String reste, String mot) =>
+      _apres.hasMatch(reste) &&
+      !(reste == 'ان' && _an.hasMatch(mot)) &&
+      !(cle.endsWith('ن') && reste.startsWith('ا') && !mot.contains('\u064B'));
+
+  /// La place, dans [mot] du mushaf, de ce qui suit [avant] (en cle proche) ;
+  /// `null` si [avant] n'est pas fait de prefixes. [sur] : l'article ou la
+  /// hamza de liaison le prouvent.
+  static ({int place, bool sur})? apres(String mot, String avant) {
+    int i = 0;
+    String lu = '';
+    bool article = false;
+    while (lu.length < avant.length) {
+      if (article) return null;
+      Match? m = _article.matchAsPrefix(mot, i);
+      if (m != null && avant.startsWith('$lu${CleArabe.proche(m[0]!)}')) {
+        article = true;
+      } else {
+        m = _lettre.matchAsPrefix(mot, i);
+      }
+      if (m == null) return null;
+      lu += CleArabe.proche(m[0]!);
+      i = m.end;
+      if (!avant.startsWith(lu)) return null;
+    }
+    return (place: i, sur: article || mot.startsWith('ٱ', i));
+  }
+
+  static final RegExp _chadda = RegExp('^(.)\u0651');
+
+  /// Le debut de [reste] (texte du mushaf) qui porte les [lettres] tapees, avec
+  /// ses voyelles, sans celle de la derniere lettre.
+  static String porte(String reste, int lettres) {
+    int k = 1;
+    while (k < reste.length &&
+        CleArabe.proche(reste.substring(0, k)).length < lettres) {
+      k++;
+    }
+    return reste
+        .substring(0, k)
+        .replaceFirstMapped(_chadda, (Match m) => m[1]!);
   }
 }
 
@@ -203,13 +276,22 @@ class RechercheTexteCoran {
   Future<VersetsTrouves> chercher(String requete) async {
     final String proche = CleArabe.proche(requete);
     if (proche.isEmpty) return const VersetsTrouves();
-    final List<VersetCorpus> ecrits = _phrase(
-      proche,
-      (_VersetIndexe v) => v.proche,
-    ).expand((List<VersetCorpus> r) => r).toList();
-    if (ecrits.isNotEmpty) return VersetsTrouves(exacts: ecrits);
+    final ({
+      List<VersetCorpus> exacts,
+      List<VersetCorpus> proches,
+      Set<String> refuses,
+      bool entiers,
+    })
+    ecrits = _ecrits(proche);
+    if (ecrits.entiers) {
+      return VersetsTrouves(exacts: ecrits.exacts, proches: ecrits.proches);
+    }
     final String large = CleArabe.large(proche);
-    if (large.isEmpty) return const VersetsTrouves();
+    if (large.isEmpty) {
+      return VersetsTrouves(exacts: ecrits.exacts, proches: ecrits.proches);
+    }
+    bool porte(List<VersetCorpus> versets, List<String> tapes) =>
+        _porte(versets, tapes, ecrits.refuses);
     // La cle large confond des mots differents (« سلمان », « أسلمنا ») : elle ne
     // vaut que pour des mots entiers.
     final List<List<VersetCorpus>> larges = _phrase(
@@ -217,37 +299,217 @@ class RechercheTexteCoran {
       (_VersetIndexe v) => v.large,
     );
     final List<String> tapes = proche.split(' ');
-    final List<VersetCorpus> memes = <VersetCorpus>[];
-    final List<VersetCorpus> bouts = <VersetCorpus>[];
-    for (final VersetCorpus v in <VersetCorpus>[...larges[0], ...larges[1]]) {
-      (_MemeMot.suite(_motsMarques(v), tapes) ? memes : bouts).add(v);
+    final Set<VersetCorpus> memes = <VersetCorpus>{...ecrits.exacts};
+    final Set<VersetCorpus> bouts = <VersetCorpus>{...ecrits.proches};
+    for (final VersetCorpus v in larges.expand((List<VersetCorpus> r) => r)) {
+      if (porte(<VersetCorpus>[v], tapes)) {
+        memes.add(v);
+        bouts.remove(v);
+      } else {
+        bouts.add(v);
+      }
     }
-    bouts.addAll(<VersetCorpus>[...larges[2], ...larges[3]]);
     if (memes.isNotEmpty) {
-      return VersetsTrouves(exacts: memes, proches: bouts);
+      return VersetsTrouves(
+        exacts: memes.toList(),
+        proches: bouts.where((VersetCorpus v) => !memes.contains(v)).toList(),
+      );
     }
     final List<String> mots = large.split(' ');
     if (mots.length > 1) {
-      final List<VersetCorpus> suite = _surDeuxVersets(large, tapes);
+      final List<VersetCorpus> suite = _surDeuxVersets(
+        large,
+        (List<VersetCorpus> v) => porte(v, tapes),
+      );
       if (suite.isNotEmpty) return VersetsTrouves(exacts: suite);
       final List<VersetCorpus> tous = <VersetCorpus>[
         for (final VersetCorpus v in _tousLesMots(mots))
-          if (tapes.every(
-            (String m) => _MemeMot.suite(_motsMarques(v), <String>[m]),
-          ))
+          if (tapes.every((String m) => porte(<VersetCorpus>[v], <String>[m])))
             v,
       ];
       if (tous.isNotEmpty) return VersetsTrouves(exacts: tous);
     }
     return VersetsTrouves(
-      proches: bouts.isNotEmpty ? bouts : await _aUneFautePres(large),
+      proches: bouts.isNotEmpty ? bouts.toList() : await _aUneFautePres(large),
     );
   }
 
   static List<String> _motsMarques(VersetCorpus v) =>
       CleArabe.proche(_sansBasmala(v), dague: _MemeMot.dague).split(' ');
 
-  /// Les versets qui portent [cle], par rang ([_rang]).
+  /// Les mots de [versets] portent-ils [tapes] ? [refuses] : les mots dont la
+  /// premiere lettre n'est pas un prefixe.
+  static bool _porte(
+    List<VersetCorpus> versets,
+    List<String> tapes,
+    Set<String> refuses,
+  ) {
+    late final List<String> ecrits = <String>[
+      for (final VersetCorpus v in versets) ..._sansBasmala(v).split(' '),
+    ];
+    return _MemeMot.suite(
+      <String>[for (final VersetCorpus v in versets) ..._motsMarques(v)],
+      tapes,
+      (int i, String avant) =>
+          !refuses.contains(ecrits[i]) &&
+          _Colle.apres(ecrits[i], avant) != null,
+    );
+  }
+
+  /// Tous les mots du mushaf, une fois chacun.
+  late final Set<String> _mots = <String>{
+    for (final _VersetIndexe v in _versets)
+      ..._sansBasmala(v.verset).split(' '),
+  };
+
+  /// Les versets ou [cle] est ecrite. Trouve : des mots entiers, prefixe colle
+  /// et terminaison permis. Au milieu d'un autre mot (« نور » dans « ٱلتَّنُّورُ ») :
+  /// proche.
+  ({
+    List<VersetCorpus> exacts,
+    List<VersetCorpus> proches,
+    Set<String> refuses,
+    bool entiers,
+  })
+  _ecrits(String cle) {
+    final int premier = cle.split(' ').first.length;
+    final bool phrase = cle.contains(' ');
+    final bool partiel = cle.length >= _lettresDebutDeMot;
+    // « للعالمين » porte « العالمين » : le « ل » y prend la place de l'alif.
+    final String? pour = cle.startsWith('ال') && cle.length > 4
+        ? 'لل${cle.substring(2)}'
+        : null;
+    final Map<VersetCorpus, int> rangs = <VersetCorpus, int>{};
+    final Set<VersetCorpus> milieux = <VersetCorpus>{};
+    final Set<String> portes = <String>{};
+    final Map<String, String> connues = <String, String>{};
+    // Ce mot commence-t-il par un prefixe, ou est-ce sa premiere lettre ?
+    final List<(VersetCorpus, String, int, int)> doutes =
+        <(VersetCorpus, String, int, int)>[];
+    void ranger(VersetCorpus v, int rang) {
+      if (rang < (rangs[v] ?? 9)) rangs[v] = rang;
+    }
+
+    String porte(String mot, int place) =>
+        connues['$place $mot'] ??= _Colle.porte(mot.substring(place), premier);
+
+    for (final _VersetIndexe v in _versets) {
+      final String texte = v.proche;
+      late final List<String> ecrits = _sansBasmala(v.verset).split(' ');
+      for (final String cherche in <String>[cle, ?pour]) {
+        int i = texte.indexOf(cherche);
+        for (; i >= 0; i = texte.indexOf(cherche, i + 1)) {
+          final int debut = i == 0 ? 0 : texte.lastIndexOf(' ', i - 1) + 1;
+          final int fin = i + cherche.length;
+          final int bout = texte.indexOf(' ', fin);
+          final String avant = texte.substring(debut, i);
+          final String reste = texte.substring(
+            fin,
+            bout < 0 ? texte.length : bout,
+          );
+          if (!partiel) {
+            if (avant.isEmpty && reste.isEmpty) ranger(v.verset, 0);
+            continue;
+          }
+          final String mot =
+              ecrits[' '.allMatches(texte.substring(0, fin)).length];
+          if (!_Colle.termine(cle, reste, mot)) {
+            milieux.add(v.verset);
+            continue;
+          }
+          if (cherche != cle) {
+            if (avant.isEmpty || avant == 'و' || avant == 'ف') {
+              ranger(v.verset, 2);
+            } else {
+              milieux.add(v.verset);
+            }
+            continue;
+          }
+          final String tete =
+              ecrits[' '.allMatches(texte.substring(0, i)).length];
+          if (avant.isEmpty && reste.isNotEmpty && _autreMot(tete, premier)) {
+            milieux.add(v.verset);
+            continue;
+          }
+          if (avant.isEmpty) {
+            ranger(v.verset, reste.isEmpty ? 0 : 2);
+            portes.add(porte(tete, 0));
+            continue;
+          }
+          final ({int place, bool sur})? p = _Colle.apres(tete, avant);
+          if (p == null) {
+            milieux.add(v.verset);
+            continue;
+          }
+          final int rang = reste.isNotEmpty || avant.contains('ل')
+              ? 2
+              : phrase
+              ? 1
+              : 0;
+          if (p.sur) {
+            ranger(v.verset, rang);
+            portes.add(porte(tete, p.place));
+          } else {
+            doutes.add((v.verset, tete, p.place, rang));
+          }
+        }
+      }
+    }
+    final Set<String> refuses = <String>{};
+    final Map<String, bool> juges = <String, bool>{};
+    for (final (VersetCorpus v, String mot, int place, int rang) in doutes) {
+      final bool prefixe = juges[mot] ??=
+          portes.contains(porte(mot, place)) || !_estDuMot(mot, place, porte);
+      if (prefixe) {
+        ranger(v, rang);
+      } else {
+        refuses.add(mot);
+        milieux.add(v);
+      }
+    }
+    final List<VersetCorpus> exacts = <VersetCorpus>[
+      for (int r = 0; r < 3; r++)
+        for (final _VersetIndexe v in _versets)
+          if (rangs[v.verset] == r) v.verset,
+    ];
+    return (
+      exacts: exacts,
+      proches: <VersetCorpus>[
+        for (final _VersetIndexe v in _versets)
+          if (milieux.contains(v.verset) && !rangs.containsKey(v.verset))
+            v.verset,
+      ],
+      refuses: refuses,
+      // Un mot entier, une phrase entiere : le mushaf l'ecrit comme on le tape.
+      entiers: exacts.isNotEmpty && (phrase || rangs.containsValue(0)),
+    );
+  }
+
+  /// [mot] commence par les [lettres] tapees, mais c'en est un autre : « ٱلْهَوَىٰ »
+  /// pour « اله », « لَكُنتُمْ » pour « لكن ».
+  bool _autreMot(String mot, int lettres) {
+    if (mot.startsWith('ٱل')) {
+      return lettres < 5 && !_nomDAllah.hasMatch(mot);
+    }
+    final Match? colle = _Colle._lettre.matchAsPrefix(mot);
+    return colle != null && _mots.contains(mot.substring(colle.end));
+  }
+
+  static final RegExp _nomDAllah = RegExp('^ٱلل\u0651?\u064E');
+
+  /// Vrai quand la lettre placee avant [place] appartient au mot : il se lit
+  /// ailleurs avec elle derriere un prefixe (« وَكِيل », « ٱلْوَكِيل »).
+  bool _estDuMot(String mot, int place, String Function(String, int) porte) {
+    int i = place - 1;
+    while (i > 0 && !RegExp('[\u0621-\u064A]').hasMatch(mot[i])) {
+      i--;
+    }
+    final String entier =
+        '${mot.substring(i, place).replaceAll('\u0651', '')}${porte(mot, place)}';
+    return _mots.any((String m) => m.indexOf(entier, 1) > 0);
+  }
+
+  /// Les versets qui portent [cle] (large), par rang ([_rang]).
   List<List<VersetCorpus>> _phrase(
     String cle,
     String Function(_VersetIndexe) lire,
@@ -304,19 +566,18 @@ class RechercheTexteCoran {
 
   /// Une phrase recitee d'un trait peut courir sur deux versets : le premier
   /// des deux est rendu.
-  List<VersetCorpus> _surDeuxVersets(String cle, List<String> tapes) =>
-      <VersetCorpus>[
-        for (int i = 0; i + 1 < _versets.length; i++)
-          if (_versets[i].verset.sourate == _versets[i + 1].verset.sourate &&
-              ' ${_versets[i].large} ${_versets[i + 1].large} '.contains(
-                ' $cle ',
-              ) &&
-              _MemeMot.suite(<String>[
-                ..._motsMarques(_versets[i].verset),
-                ..._motsMarques(_versets[i + 1].verset),
-              ], tapes))
-            _versets[i].verset,
-      ];
+  List<VersetCorpus> _surDeuxVersets(
+    String cle,
+    bool Function(List<VersetCorpus> versets) porte,
+  ) => <VersetCorpus>[
+    for (int i = 0; i + 1 < _versets.length; i++)
+      if (_versets[i].verset.sourate == _versets[i + 1].verset.sourate &&
+          ' ${_versets[i].large} ${_versets[i + 1].large} '.contains(
+            ' $cle ',
+          ) &&
+          porte(<VersetCorpus>[_versets[i].verset, _versets[i + 1].verset]))
+        _versets[i].verset,
+  ];
 
   /// Une faute permise pour cinq lettres, le verset le plus proche d'abord.
   /// A egalite, un mot entier passe avant un bout de mot.

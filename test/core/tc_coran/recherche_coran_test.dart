@@ -140,6 +140,21 @@ final List<String> _francais =
             'geographie nature maison'
         .split(' ');
 
+/// De petites phrases francaises, tapees en deux ou trois mots : aucune n'est
+/// dans un verset.
+const List<String> _phrases = <String>[
+  'ma fille', 'la fille', 'il y a', 'tu as', 'ma maison', 'la table', //
+  'le livre', 'mon ami', 'ma mere', 'mon pere', 'bonne nuit', 'bon matin', //
+  'je suis', 'tu es', 'il est', 'nous sommes', 'vous avez', 'la classe', //
+  'le cours', 'un enfant', 'une lettre', 'la lune', 'le soleil', 'a demain', //
+  'a la maison', 'merci beaucoup', 's il te plait', 'je veux', 'il faut', //
+  'la porte', 'le chat', 'mon frere', 'ma soeur', 'la minute', 'une heure', //
+  'de la salade', 'la tomate', 'le mari', 'la reine', 'du lait', 'de l eau', //
+  'mon coeur', 'tout le monde', 'dans la rue', 'au revoir', 'ce matin', //
+  'la semaine', 'la banane', 'mon fils', 'sa fille', 'sa main', 'ta main', //
+  'il a', 'elle a', 'on a', 'qui est la', 'la vie', 'le jour', 'la nuit', //
+];
+
 String _ecrire(ResultatRechercheCoran r) => switch (r.type) {
   TypeResultatRecherche.sourate => 's${r.sourate}',
   TypeResultatRecherche.page => 'p${r.page}',
@@ -241,6 +256,84 @@ void main() {
       };
       expect(_francais.length, greaterThan(100));
       expect(faux, isEmpty);
+    });
+
+    test('de petites phrases francaises : 0 verset trouve', () async {
+      final Map<String, List<String>> faux = <String, List<String>>{
+        for (final String phrase in _phrases)
+          if ((await versets(phrase)).exacts case final List<String> e
+              when e.isNotEmpty)
+            phrase: e,
+      };
+      expect(faux, isEmpty);
+    });
+
+    test('« in kana » : seulement كان en entier', () async {
+      final List<ResultatRechercheCoran> r = <ResultatRechercheCoran>[
+        for (final ResultatRechercheCoran x in await corpus.rechercher(
+          'in kana',
+        ))
+          if (x.texte != null && !x.approchant) x,
+      ];
+      expect(r, isNotEmpty);
+      for (final ResultatRechercheCoran x in r) {
+        expect(
+          x.texte!.split(' '),
+          contains(matches('^[وف]?\u064E?كَان\u064E\$')),
+        );
+      }
+    });
+
+    for (final (String phrase, String lieu) in <(String, String)>[
+      ('la ilaha illa allah', '37:35'),
+      ('alhamdulillah', '1:2'),
+      ('ash shamsi', '91:1'),
+      ('ya sin', '36:1'),
+      ('rabb al alamin', '1:2'),
+      ('rabbil alamin arrahman', '1:2'),
+      ('fi al ard', '2:11'),
+      ('bismi llah', '1:1'),
+    ]) {
+      test('« $phrase » est dans $lieu', () async {
+        expect((await versets(phrase)).exacts, contains(lieu));
+      });
+    }
+
+    // Des lettres au milieu d'un autre mot ne font pas ce mot.
+    for (final (String mot, String trouve, List<String> proches)
+        in <(String, String, List<String>)>[
+          ('نور', '24:35', <String>['11:40', '23:27']),
+          ('ملك', '67:1', <String>['9:105']),
+          ('الله', '1:1', <String>['77:31']),
+          ('رحمن', '1:3', <String>['2:286', '7:155']),
+          ('كتب', '2:183', <String>['43:80']),
+          ('كيل', '12:65', <String>['3:173']),
+          ('رحم', '11:43', <String>['55:1']),
+          ('موسى', '2:55', <String>[]),
+          ('يكتبون', '2:79', <String>[]),
+          ('إله', '2:163', <String>['4:135', '38:26', '102:1']),
+          ('لكن', '2:12', <String>['2:64', '37:57']),
+        ]) {
+      test('« $mot » : trouve en $trouve, proche en $proches', () async {
+        final ({List<String> exacts, List<String> proches}) r = await versets(
+          mot,
+        );
+        expect(r.exacts, contains(trouve));
+        expect(r.proches, containsAll(proches));
+        expect(r.exacts.toSet().intersection(r.proches.toSet()), isEmpty);
+      });
+    }
+
+    test('« كتب » : seul, avec « و », avec un pronom', () async {
+      // كَتَبَ, كُتِبَ, وَكَتَبْنَا.
+      expect(
+        (await versets('كتب')).exacts,
+        containsAll(<String>['6:12', '2:183', '5:45']),
+      );
+    });
+
+    test('« café » : le « é » est un son', () async {
+      expect((await versets('café')).exacts, isEmpty);
     });
 
     // Cinq mots francais s'entendent vraiment dans le Coran : ce qui est trouve

@@ -298,6 +298,60 @@ void main() {
       );
     });
 
+    test('pose hors ligne, le plus ancien retire a la main ailleurs : aucun '
+        'avis au retour', () async {
+      for (int p = 1; p <= 2; p++) {
+        await _ouvrir(telephone, compte, (
+          ControleurPreferencesMushaf s,
+          _,
+        ) async {
+          s.basculer(MarquePageMushaf(page: p));
+        });
+        await Future<void>.delayed(const Duration(milliseconds: 2));
+      }
+      compte.enPanne = true;
+      await _ouvrir(telephone, compte, (
+        ControleurPreferencesMushaf s,
+        _,
+      ) async {
+        s.basculer(const MarquePageMushaf(page: 3));
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 2));
+      compte.enPanne = false;
+      await _ouvrir(ordinateur, compte, (
+        ControleurPreferencesMushaf s,
+        _,
+      ) async {
+        s.retirerPage(1);
+      });
+      String? avis;
+      final List<String> lus = await _ouvrir(
+        telephone,
+        compte,
+        (_, PreferencesMushaf Function() etat) async => <String>[
+          for (final MarquePageMushaf m in etat().marquePages) m.cle,
+        ],
+        avantDeFermer: (ProviderContainer c) =>
+            avis = c.read(avisEphemereProvider),
+      );
+      expect(lus, unorderedEquals(<String>['2', '3']));
+      expect(avis, isNull);
+    });
+
+    test('une pose rejouee pendant la meme visite : aucun avis', () async {
+      compte.maximum = 3;
+      expect(
+        await avisApres((ControleurPreferencesMushaf s) async {
+          compte.enPanne = true;
+          s.basculer(const MarquePageMushaf(page: 4));
+          await pumpEventQueue();
+          compte.enPanne = false;
+          s.basculer(const MarquePageMushaf(page: 5));
+        }),
+        isNull,
+      );
+    });
+
     test('retirer soi-meme : aucun avis', () async {
       compte.maximum = 3;
       expect(

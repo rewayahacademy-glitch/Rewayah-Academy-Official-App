@@ -440,6 +440,21 @@ const Set<String> _motsLatinsAdmis = <String>{
   'Store',
 };
 
+/// Les services payes, nommes sous chaque depense de « Nos prix » (directeur,
+/// 23/12/2026 : « il faut lister tout ce qu'on paie »). Admis sous ces seules
+/// cles, jamais dans un autre texte arabe.
+const String _clesDepenses = 'argent.transparence.details.';
+const Set<String> _servicesPayes = <String>{
+  'Wise',
+  'LiveKit',
+  'Supabase',
+  'Vercel',
+  'Cloudflare',
+  'Resend',
+  'Workspace',
+  'Telnyx',
+};
+
 /// Les codes de situation de demonstration et les identifiants d'exemple,
 /// gardes en latin.
 final RegExp _codeSituation = RegExp(r'\b[A-Z]{2,4}-\d{2,4}\b');
@@ -599,7 +614,12 @@ void main() {
       test('aucun mot francais reste dans une valeur arabe', () {
         for (final MapEntry<String, String> e in ar.entries) {
           if (_latins.contains(e.key)) continue;
-          expect(motsLatinsInattendus(e.value), isEmpty, reason: e.key);
+          final Iterable<String> restes = motsLatinsInattendus(e.value).where(
+            (String mot) =>
+                !e.key.startsWith(_clesDepenses) ||
+                !_servicesPayes.contains(mot),
+          );
+          expect(restes, isEmpty, reason: e.key);
         }
       });
     });
