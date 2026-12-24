@@ -47,6 +47,16 @@ espagnol ni en portugais : ces pages montrent l'écran anglais, et la mention so
 4. Relire `site-public/content/images.json` (« captures ») : le texte de remplacement doit dire ce que l'écran montre, dans les cinq langues.
 5. `python3 site-public/partage.py` si la salle a changé : elle est sur l'image envoyée avec un lien.
 
+## Refaire les films (fiche `17`)
+
+1. Refaire d'abord les images fixes, ci-dessus : la première image d'un film est l'image fixe.
+2. Copier à leur place, sans le `.txt` : `site_film_test.dart` et `site_film_accueil_test.dart` dans `test/capture/`, `pellicule.dart` et `salle_site.dart` dans `test/support/`.
+3. Tourner, une fois par langue (mêmes fuseaux que ci-dessus), environ 45 secondes :
+   `SITE_LANGUE=fr TZ=Europe/Paris CAPTURE_DIR=/chemin/prises flutter test --no-pub test/capture/site_film_test.dart test/capture/site_film_accueil_test.dart`.
+4. Monter : `python3 monter.py /chemin/prises fr`. Il découpe comme `decouper.py`, pose le doigt, ferme la boucle, écrit les deux formats dans `site-public/assets/`, et dit
+   l'écart avec l'image fixe : au-dessus de 2 en moyenne, l'image et le film ne montrent plus la même chose.
+5. `python3 -m unittest test_films` depuis `site-public/tests/`.
+
 ## Ce qu'on ne montre pas, et pourquoi
 
 - **« Demande envoyée »** : l'application y annonce encore « Premier mois à payer : à venir » après l'enseignant, alors que le premier mois se paie avec la demande.
@@ -54,7 +64,7 @@ espagnol ni en portugais : ces pages montrent l'écran anglais, et la mention so
 - **« Programme »** : les noms des étapes y restent en français, même en arabe et en anglais.
 - **« Nos enseignants »** : des drapeaux, que le directeur ne veut pas.
 - **Tout écran avec un prix** : il change, et le site le lit dans la base. **Toute page du Coran** : aucun verset sur une image du site.
-- **Praxis** : les écrans de l'inscription sont découpés sous lui.
+- **Praxis** : les écrans de l'inscription sont découpés sous lui. Dans le film du premier écran, il se voit une seconde sur « Avant la classe » (question posée au pilote le 24/12).
 
 ## Un défaut de l'application vu en faisant ces images
 

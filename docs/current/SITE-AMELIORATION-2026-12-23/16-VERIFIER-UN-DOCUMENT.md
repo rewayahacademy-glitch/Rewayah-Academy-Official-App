@@ -77,6 +77,13 @@ Dans un navigateur, avec une caméra simulée qui montre le vrai papier de démo
 
 **Pas essayé : un vrai téléphone, Safari, une vraie lampe.** Aucune personne dont c'est la langue n'a relu l'arabe, l'anglais, l'espagnol ni le portugais.
 
+## Après #1122 : le navigateur d'une messagerie (branche `claude/site-ecrans-animes`)
+
+Une personne qui touche un lien dans WhatsApp ou Facebook arrive parfois dans un navigateur qui n'ouvre pas la caméra. Avec un code dans l'adresse, la page ne cherchait pas la caméra ;
+après « Vérifier un autre document », « Scanner » ne disait rien et tournait sans fin (relecture de #1122, reproduit de trois façons). Maintenant la page cherche la caméra à chaque arrivée,
+et mène à « Choisir une photo » et au code à écrire. Le message disait « Aucune caméra sur cet appareil », faux sur un téléphone qui en a une ; il dit « La caméra n'est pas disponible
+ici », vrai partout, dans les cinq langues.
+
 ## Pour le prochain agent
 
 - Tout est dans `site-public/page_verifier.py` : les textes, la mise en page, le script. Les commentaires restent dans le dépôt, la page servie n'en porte pas.
