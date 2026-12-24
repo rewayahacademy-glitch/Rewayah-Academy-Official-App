@@ -9,4 +9,4 @@ node voir.cjs 390 760 <vues> <sortie>                     # joue tout l'essai co
 node essai-recherche.cjs                                  # la recherche : 212 noms, 61 phrases
 ```
 
-`chercher.js` se lit seul : c'est la recherche à porter dans l'application. `programme.js` : les écrans et leurs gestes. `page.html` : les couleurs et les tailles, reprises du thème sombre de l'application.
+`chercher.js` se lit seul : c'est la recherche à porter dans l'application. `programme.js` : les écrans et leurs gestes, avec les noms de livres approuvés le 23/12 (l'essai en ligne, construit avant, dit encore « Le Coran aux grands mots » et « Les invocations »). `page.html` : les couleurs et les tailles, reprises du thème sombre de l'application.

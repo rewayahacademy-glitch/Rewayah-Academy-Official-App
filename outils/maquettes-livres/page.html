@@ -54,7 +54,7 @@ dialog{border:0;padding:0;background:#110E20;width:100vw;height:100dvh;max-width
 <header class="tete"><div class="l">
  <span class="note">Des maquettes : rien n'est encore en ligne</span>
  <h1>Vos livres dans l'application</h1>
- <p>Vos couvertures corrigées, puis les noms à relire. Le catalogue, la lecture, le jeu et la classe sont juste après.</p>
+ <p>Vos couvertures et vos noms, tels que vous les avez approuvés. Le catalogue, la lecture, le jeu et la classe sont juste après.</p>
 </div></header>
 
 <section id="avant-apres"><div class="l">
@@ -64,7 +64,7 @@ dialog{border:0;padding:0;background:#110E20;width:100vw;height:100dvh;max-width
 </div></section>
 
 <section id="noms"><div class="l">
- <h2>Les noms, à relire</h2>
+ <h2>Les noms, approuvés</h2>
  <p class="dit">Six livres, leur nom en arabe et dans les quatre autres langues. Les trois livres pour apprendre à lire n'en font plus qu'un, en quatre parties. En arabe, la petite ligne n'est pas une traduction : elle dit l'étape, ou « pas à pas ». L'espagnol et le portugais n'ont été relus par personne.</p>
  <button class="ok" id="tout-bon">Tout est bon</button>
  <p class="etat" id="etat" role="status"></p>
@@ -123,7 +123,7 @@ dialog{border:0;padding:0;background:#110E20;width:100vw;height:100dvh;max-width
 <dl><div><dt>Vrai, pris à l'écran</dt><dd>Les pages des livres, le jeu, l'écran de classe. Ils marchent dans nos essais, sur une copie à part.</dd></div>
 <div><dt>Dessiné</dt><dd>Le catalogue avec les nouvelles couvertures, l'écran du parent, et les couvertures posées dans la Bibliothèque de la classe.</dd></div>
 <div><dt>Inventé pour l'exemple</dt><dd>Les prénoms, les classes et les heures.</dd></div>
-<div><dt>Ce qui attend votre relecture</dt><dd>Les noms des livres, plus haut sur cette page, et les textes des livres.</dd></div></dl></div></footer>
+<div><dt>Ce qui attend votre relecture</dt><dd>Les textes des livres.</dd></div></dl></div></footer>
 
 <dialog id="grand" aria-label="Image agrandie"><div id="zone"><img alt=""></div><button id="fermer">Fermer</button></dialog>
 <script>
@@ -133,7 +133,7 @@ const F={
  ordis:[['cat-eleve-ordi','L\'élève, sur ordinateur','Les livres à gauche, ce qui est à faire à droite.',2160,1350],['cat-famille-ordi','La famille, sur ordinateur','Les livres, et où en est l\'enfant choisi.',2160,1350],['cat-prof-ordi','L\'enseignant, sur ordinateur','Les six livres d\'un coup d\'œil, la reprise à droite.',2160,1350]],
  couvertures:[['couvertures','','',1720,1424]],
  langues:[['langue-fr','En français','',600,800],['langue-en','En anglais','',600,800],['langue-es','En espagnol','',600,800],['langue-pt','En portugais','',600,800],['langue-ar','En arabe','',600,800]],
- lire:[['lire-lettres','Apprendre à lire','Les lettres, leçon 2',824,1784],['lire-ablutions','Les ablutions','Un geste par page',824,1784],['lire-priere','La prière','Le geste, puis la parole',824,1784],['lire-invocations','Les invocations','Une situation, une parole',824,1784],['lire-amma','Le Coran aux grands mots','Al-Fatiha et le juz \'Amma',824,1784]],
+ lire:[['lire-lettres','Apprendre à lire','Tout l\'alphabet',824,1784],['lire-ablutions','Les ablutions','Un geste par page',824,1784],['lire-priere','La prière','Le geste, puis la parole',824,1784],['lire-invocations','Les invocations quotidiennes','Au réveil',824,1784],['lire-amma','Juz \'Amma en grands mots','Sourate An-Naba\', versets 1 à 5',824,1784]],
  jeu:[['jeu-1','','1. Le phare est éteint. À lui de le rallumer.',780,1520],['jeu-2','','2. Il remet les points sur les lettres.',780,1520],['jeu-3','','3. Il place la langue pour bien la dire.',780,1520],['jeu-4','','4. Il trouve la lettre qui commence le mot.',780,1520],['jeu-5','','5. Il dessine la lettre du doigt.',780,1520],['jeu-6','','6. Il la retrouve dans un mot du Coran.',780,1520]],
  gagne:[['gagne-1','Le phare s\'allume','Une fenêtre à chaque réussite sans aide. Ce qui résiste revient avant la fin.',780,1520],['gagne-2','Ses lettres s\'allument','Quatre sur vingt-huit. Jamais de note, jamais de classement.',780,1520],['parent-tel','Le parent voit où il en est','Lettre par lettre : « Acquis » ou « À renforcer ». L\'enseignante reçoit la même liste.',824,1830]],
  prof:[['salle-prof','L\'écran de l\'enseignant','Au milieu, la page partagée. À droite, sa Bibliothèque.',2160,1350]],

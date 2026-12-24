@@ -6,7 +6,7 @@ def f(src,nom,l,q=82):
     i=Image.open(src).convert('RGB')
     if i.width>l:i=i.resize((l,round(i.height*l/i.width)),Image.LANCZOS)
     i.save(f'{S}/{nom}.webp',quality=q,method=6);print(nom,i.size,os.path.getsize(f'{S}/{nom}.webp')//1024,'Ko')
-for a,b in [('eleve-tel','cat-eleve-tel'),('eleve-tel-entier','cat-eleve-tel-entier'),('famille-tel','cat-famille-tel'),('prof-tel','cat-prof-tel'),('parent-tel','parent-tel'),('lire-lettres','lire-lettres'),('lire-ablutions','lire-ablutions'),('lire-priere','lire-priere'),('lire-invocations','lire-invocations'),('lire-amma','lire-amma')]:f(f'{E}/{a}.png',b,824)
+for a,b in [('eleve-tel','cat-eleve-tel'),('eleve-tel-entier','cat-eleve-tel-entier'),('famille-tel','cat-famille-tel'),('prof-tel','cat-prof-tel'),('parent-tel','parent-tel'),('lire-lettres','lire-lettres'),('lire-ablutions','lire-ablutions'),('lire-priere','lire-priere'),('lire-invocations','lire-invocations'),('lire-amma','lire-amma'),('lire-invocations-1','lire-invocations-1')]:f(f'{E}/{a}.png',b,824)
 for a,b in [('eleve-ordi','cat-eleve-ordi'),('famille-ordi','cat-famille-ordi'),('prof-ordi','cat-prof-ordi'),('salle-prof','salle-prof')]:f(f'{E}/{a}.png',b,2160,80)
 f(f'{E}/couvertures.png','couvertures',1720,84)
 for l in ('fr','en','es','pt','ar'):f(f'{A}/{l}/jardin-ablutions.png',f'langue-{l}',600,86)
