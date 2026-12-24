@@ -29,18 +29,19 @@ import '../../support/garde_interface.dart' show verifierUnSeulBoutonPlein;
 final DateTime _proposee = DateTime(2030, 1, 16, 18);
 final DateTime _echeance = DateTime(2030, 1, 11, 18);
 
-SeanceReportee _reportee({bool avecProposition = true}) => SeanceReportee(
-  id: 'r-1',
-  seanceId: 's-1',
-  classe: 'Alif',
-  debut: DateTime(2030, 1, 9, 18).toUtc(),
-  fin: DateTime(2030, 1, 9, 19).toUtc(),
-  fuseau: 'Europe/Paris',
-  enseignant: '',
-  proposee: avecProposition ? _proposee.toUtc() : null,
-  echeance: _echeance.toUtc(),
-  preavisHeures: 24,
-);
+SeanceReportee _reportee({bool avecProposition = true, String id = 'r-1'}) =>
+    SeanceReportee(
+      id: id,
+      seanceId: 's-1',
+      classe: 'Alif',
+      debut: DateTime(2030, 1, 9, 18).toUtc(),
+      fin: DateTime(2030, 1, 9, 19).toUtc(),
+      fuseau: 'Europe/Paris',
+      enseignant: '',
+      proposee: avecProposition ? _proposee.toUtc() : null,
+      echeance: _echeance.toUtc(),
+      preavisHeures: 24,
+    );
 
 class _Port implements PortSeancesReportees {
   _Port({this.seances, this.refus, this.echec = false, this.attente});
@@ -61,8 +62,7 @@ class _Port implements PortSeancesReportees {
   }
 
   @override
-  Future<List<ReportFamille>> reportsFamille() async =>
-      const <ReportFamille>[];
+  Future<List<ReportFamille>> reportsFamille() async => const <ReportFamille>[];
 
   @override
   Future<String> fixer({
@@ -106,9 +106,8 @@ Future<void> _monter(
           theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (BuildContext context, Widget? enfant) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(echelle)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(echelle)),
             child: Directionality(textDirection: sens, child: enfant!),
           ),
           home: Scaffold(
@@ -182,6 +181,26 @@ void main() {
     verifierUnSeulBoutonPlein(tester, maximum: 0);
   });
 
+  testWidgets('plusieurs seances : la premiere, puis « Voir les 2 autres »', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      port: _Port(
+        seances: <SeanceReportee>[
+          for (final String id in <String>['r1', 'r2', 'r3']) _reportee(id: id),
+        ],
+      ),
+    );
+    expect(find.byType(CarteNouvelleDate), findsOneWidget);
+    await tester.tap(find.text(h.suite(n: 2)));
+    await _laisser(tester);
+    expect(find.byType(CarteNouvelleDate), findsNWidgets(3));
+    await tester.tap(find.text(t.commun.texteLong.reduire));
+    await _laisser(tester);
+    expect(find.byType(CarteNouvelleDate), findsOneWidget);
+  });
+
   testWidgets('confirmer : en cours, puis la verite du geste sur la carte', (
     WidgetTester tester,
   ) async {
@@ -237,9 +256,7 @@ void main() {
   ) async {
     await _monter(
       tester,
-      port: _Port(
-        seances: <SeanceReportee>[_reportee(avecProposition: false)],
-      ),
+      port: _Port(seances: <SeanceReportee>[_reportee(avecProposition: false)]),
     );
     expect(find.text(h.sansProposition), findsOneWidget);
     expect(find.text(h.confirmer), findsNothing);
@@ -253,8 +270,12 @@ void main() {
   for (final (String nom, Size taille, double echelle, TextDirection sens)
       in <(String, Size, double, TextDirection)>[
         ('320 px, texte a 200 %', const Size(320, 3000), 2, TextDirection.ltr),
-        ('1440 px, de droite a gauche', const Size(1440, 2000), 1,
-            TextDirection.rtl),
+        (
+          '1440 px, de droite a gauche',
+          const Size(1440, 2000),
+          1,
+          TextDirection.rtl,
+        ),
       ]) {
     testWidgets('lisible : $nom', (WidgetTester tester) async {
       await _monter(

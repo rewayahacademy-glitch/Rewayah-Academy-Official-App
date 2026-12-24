@@ -8,6 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/absence_remplacement.dart';
 import 'package:rewayah_academy/core/enseignant/cta_seance.dart';
+import 'package:rewayah_academy/core/enseignant/eleves_a_savoir.dart'
+    show jeSuisEnSalleProvider;
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/port_remplacements.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
@@ -436,6 +438,7 @@ void main() {
       EtatAbsence? absenceServeur,
       LectureSansEleve? lecture,
       bool attendre = true,
+      bool feuille = false,
       DateTime? maintenant,
     }) async {
       _fenetre(tester, const Size(390, 2400));
@@ -459,6 +462,15 @@ void main() {
               lectureSansEleveProvider.overrideWithValue(lecture),
           ],
         ),
+      );
+      if (attendre) await tester.pumpAndSettle();
+      if (!feuille) return;
+      // La suite se lit dans la feuille, avant de declarer.
+      for (int i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.tap(
+        find.byKey(const ValueKey<String>('journee-declarer-absence')),
       );
       if (attendre) await tester.pumpAndSettle();
     }
@@ -540,7 +552,11 @@ void main() {
     testWidgets('avant le geste, sans eleve : aucune recherche promise', (
       WidgetTester tester,
     ) async {
-      await monter(tester, lecture: const _LectureSansEleve(true));
+      await monter(
+        tester,
+        lecture: const _LectureSansEleve(true),
+        feuille: true,
+      );
       expect(declarer, findsOneWidget);
       expect(contexteSansEleve, findsOneWidget);
       expect(
@@ -557,7 +573,11 @@ void main() {
     testWidgets('avant le geste, des eleves peuvent entrer : la recherche', (
       WidgetTester tester,
     ) async {
-      await monter(tester, lecture: const _LectureSansEleve(false));
+      await monter(
+        tester,
+        lecture: const _LectureSansEleve(false),
+        feuille: true,
+      );
       expect(declarer, findsOneWidget);
       expect(
         find.text(t.enseignant.journee.absence.ouvrirContexte),
@@ -574,6 +594,7 @@ void main() {
         tester,
         lecture: _LectureSansEleve.attendue(reponse.future),
         attendre: false,
+        feuille: true,
       );
       for (int i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -599,7 +620,7 @@ void main() {
         StateError('reseau'),
         true,
       ]);
-      await monter(tester, lecture: port);
+      await monter(tester, lecture: port, feuille: true);
       expect(contexte, findsNothing);
       expect(contexteSansEleve, findsNothing);
       expect(echec, findsOneWidget);
@@ -633,7 +654,7 @@ void main() {
         null,
         relance.future,
       ]);
-      await monter(tester, lecture: port);
+      await monter(tester, lecture: port, feuille: true);
       await tester.tap(reessayer);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
@@ -648,7 +669,7 @@ void main() {
     testWidgets('demonstration, sans lecture : la phrase d avant', (
       WidgetTester tester,
     ) async {
-      await monter(tester);
+      await monter(tester, feuille: true);
       expect(contexte, findsOneWidget);
       expect(echec, findsNothing);
       expect(lecture, findsNothing);
@@ -1027,6 +1048,36 @@ void main() {
       expect(find.text(t.etat.motifs.accesSuspenduEnseignant), findsOneWidget);
       expect(find.text(t.etat.motifNonCommunique), findsNothing);
     });
+
+    // Le prochain rendez-vous d'abord, tenu ou non (regle de l'accueil de
+    // l'eleve) ; jamais sous « Ma journee » et les revenus.
+    for (final (String quoi, int heure, bool avant) in <(String, int, bool)>[
+      ('avant le prochain cours : au-dessus de sa carte', 19, true),
+      ('apres le prochain cours : juste dessous', 16, false),
+    ]) {
+      testWidgets('un cours annule $quoi', (WidgetTester tester) async {
+        final DateTime debut = DateTime(2026, 9, 28, heure);
+        await _ouvrir(
+          tester,
+          enseignant: FauxServiceEnseignant()
+            ..groupesRendus = DonneesEnseignantDemo.groupes()
+            ..seancesRendues = <SeanceEnseignant>[
+              _anNour(statut: StatutSeance.annulee),
+              seanceDeTest(
+                id: 'autre',
+                debut: debut,
+                groupeId: 'g-autre',
+                groupeLibelle: 'Al-Kawthar',
+              ),
+            ],
+        );
+        double y(String cle) =>
+            tester.getTopLeft(find.byKey(ValueKey<String>(cle))).dy;
+        final double annule = y('journee-cours-annule');
+        expect(annule < y('journee-carte-classe'), avant);
+        expect(annule, lessThan(y('journee-ma-journee')));
+      });
+    }
 
     // La carte nomme sa Classe et y mene.
     testWidgets('nomme la Classe, « Voir la Classe » y mene', (
@@ -1667,34 +1718,80 @@ void main() {
       Size taille = const Size(390, 2400),
       double texte = 1,
       Brightness theme = Brightness.light,
+      bool? enSalle,
     }) async {
       _fenetre(tester, taille);
       await tester.pumpWidget(
         _hoteCarte(
           luminosite: theme,
           echelleTexte: texte,
-          surcharges: _surcharges(
-            maintenant: maintenant,
-            enseignant: FauxServiceEnseignant()
-              ..groupesRendus = DonneesEnseignantDemo.groupes()
-              ..seancesRendues = <SeanceEnseignant>[
-                seanceDeTest(
-                  id: 'an-nour',
-                  debut: DateTime(2026, 9, 28, 17, 30),
-                  statut: statut,
-                  nbParticipants: 4,
-                  cahierDepose: depose,
-                  groupeId: 'g-an-nour',
-                  groupeLibelle: 'An-Nour',
-                ),
-              ],
-          ),
+          surcharges: <Override>[
+            ..._surcharges(
+              maintenant: maintenant,
+              enseignant: FauxServiceEnseignant()
+                ..groupesRendus = DonneesEnseignantDemo.groupes()
+                ..seancesRendues = <SeanceEnseignant>[
+                  seanceDeTest(
+                    id: 'an-nour',
+                    debut: DateTime(2026, 9, 28, 17, 30),
+                    statut: statut,
+                    nbParticipants: 4,
+                    cahierDepose: depose,
+                    groupeId: 'g-an-nour',
+                    groupeLibelle: 'An-Nour',
+                  ),
+                ],
+            ),
+            jeSuisEnSalleProvider.overrideWith(
+              (Ref _, String _) async => enSalle,
+            ),
+          ],
         ),
       );
       await tester.pumpAndSettle();
     }
 
     final Finder pastille = find.text(t.etat.enDirect);
+
+    // « En direct » et « Séance en direct » : seulement si le serveur le dit
+    // dans la salle (cet appareil ou un autre). Il est sorti, un eleve seul est
+    // la, ou la lecture echoue : la seance est « commencée », et on peut
+    // (r)entrer.
+    for (final (String, bool?, bool) cas in const <(String, bool?, bool)>[
+      ('dans la salle, sur cet appareil ou un autre', true, true),
+      ('pas dans la salle : il vient de sortir', false, false),
+      ('lecture impossible', null, false),
+    ]) {
+      testWidgets('« En direct », ${cas.$1} : ${cas.$3 ? 'oui' : 'non'}', (
+        WidgetTester tester,
+      ) async {
+        await carte(
+          tester,
+          DateTime(2026, 9, 28, 17, 40),
+          statut: StatutSeance.enCours,
+          enSalle: cas.$2,
+        );
+        expect(pastille, cas.$3 ? findsOneWidget : findsNothing);
+        expect(
+          find.text(t.enseignant.journee.coursEnCours),
+          cas.$3 ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.text(t.enseignant.journee.seanceCommencee),
+          cas.$3 ? findsNothing : findsOneWidget,
+        );
+        expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
+      });
+    }
+
+    testWidgets('en retard : ni « En direct » ni « Séance en direct »', (
+      WidgetTester tester,
+    ) async {
+      await carte(tester, DateTime(2026, 9, 28, 17, 40), enSalle: false);
+      expect(pastille, findsNothing);
+      expect(find.text(t.enseignant.journee.coursEnCours), findsNothing);
+      expect(find.text(t.enseignant.journee.seanceCommencee), findsOneWidget);
+    });
 
     testWidgets('avant l heure : Preparer la seance, sans pastille', (
       WidgetTester tester,
@@ -1713,6 +1810,7 @@ void main() {
         tester,
         DateTime(2026, 9, 28, 17, 40),
         statut: StatutSeance.enCours,
+        enSalle: true,
       );
       expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
       expect(find.text(t.enseignant.journee.preparerSeance), findsNothing);
@@ -1752,6 +1850,7 @@ void main() {
           tester,
           DateTime(2026, 9, 28, 18, 25),
           statut: StatutSeance.enCours,
+          enSalle: true,
         );
         expect(find.text(t.enseignant.journee.rejoindreSalle), findsOneWidget);
         expect(find.text(t.enseignant.journee.remplirCahier), findsNothing);
@@ -1872,7 +1971,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Garcons'), findsWidgets);
-      expect(find.text(t.enseignant.journee.coursEnCours), findsWidgets);
+      expect(find.text(t.enseignant.journee.seanceCommencee), findsWidgets);
       // Aucune absence a declarer : la seance n'existe pas encore.
       expect(
         find.byKey(const ValueKey<String>('journee-declarer-absence')),
@@ -2424,6 +2523,80 @@ void main() {
             ),
         hasLength(1),
       );
+    });
+
+    // La grande carte le nomme : l'alerte ne repete pas, la lumiere rouge est
+    // sur la carte.
+    testWidgets('un eleve attendu que la carte nomme : une seule fois', (
+      WidgetTester tester,
+    ) async {
+      await _ouvrir(
+        tester,
+        maintenant: DateTime(2026, 9, 28, 17, 40),
+        enseignant: FauxServiceEnseignant()
+          ..groupesRendus = DonneesEnseignantDemo.groupes()
+          ..seancesRendues = <SeanceEnseignant>[
+            _anNour(statut: StatutSeance.enCours),
+          ],
+        presence: FauxServicePresence(
+          lignes: <PresenceParticipant>[
+            _presence(etat: EtatPresence.presente, prenom: 'Yusuf'),
+            _presence(
+              etat: EtatPresence.enAttente,
+              profilId: 'e2',
+              prenom: 'Maryam',
+            ),
+            _presence(
+              etat: EtatPresence.absente,
+              profilId: 'e3',
+              prenom: 'Zayd',
+            ),
+          ],
+        ),
+        autres: <Override>[
+          _pasEntres(const <EleveEnRetard>[
+            EleveEnRetard(eleveId: 'e2', retardSecondes: 420),
+          ]),
+          rosterSeanceProvider.overrideWith(
+            (Ref _, String _) async => const <MembreSeance>[
+              MembreSeance(
+                studentId: 'e1',
+                identifiantImmuable: 'A',
+                prenom: 'Yusuf',
+              ),
+              MembreSeance(
+                studentId: 'e2',
+                identifiantImmuable: 'B',
+                prenom: 'Maryam',
+              ),
+              MembreSeance(
+                studentId: 'e3',
+                identifiantImmuable: 'C',
+                prenom: 'Zayd',
+              ),
+            ],
+          ),
+        ],
+      );
+      expect(find.text(t.presence.enAttente), findsNWidgets(2));
+      for (final String prenom in <String>['Maryam', 'Zayd']) {
+        expect(
+          find.text(t.enseignant.journee.pasEncoreRejoint(eleve: prenom)),
+          findsNothing,
+        );
+      }
+      expect(find.text(t.enseignant.journee.alertesUtiles), findsNothing);
+      expect(
+        tester
+            .widgetList<HaloLumiere>(find.byType(HaloLumiere))
+            .where(
+              (HaloLumiere h) =>
+                  h.forme == FormeHalo.rectangle &&
+                  h.nature == NatureHalo.urgent,
+            ),
+        hasLength(1),
+      );
+      verifierLumieresEntieres(tester);
     });
 
     testWidgets('un eleve pas encore entre : lumiere jamais coupee', (

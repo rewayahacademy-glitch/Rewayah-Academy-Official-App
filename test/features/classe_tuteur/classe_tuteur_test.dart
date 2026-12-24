@@ -753,10 +753,7 @@ void main() {
         depart: Routes.classePour(_classe, eleveId: _a1),
         horsLigne: true,
       );
-      expect(
-        find.text(t.reseau.horsLigne),
-        findsNothing,
-      );
+      expect(find.text(t.reseau.horsLigne), findsNothing);
       expect(find.byType(CarteSeanceClasse), findsOneWidget);
       expect(find.byType(DisqueRetour), findsOneWidget);
     });

@@ -50,7 +50,10 @@ void main() {
         tester.getTopLeft(bandeau).dy,
         lessThan(tester.getTopLeft(carte).dy),
       );
-      expect(find.text(t.enseignant.journee.avantDeRentrer), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('journee-ses-eleves')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
 

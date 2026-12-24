@@ -54,6 +54,7 @@ const Map<String, String> _fluxLaisses = <String, String>{
   'monTuteurObserveProvider': 'la visite de controle en cours',
   'etatLienSalleProvider': 'la salle',
   'contenuPresenteProvider': 'la salle',
+  'phraseClasseProvider': 'la salle ; se relit seule',
   'nouveautesProvider': 'les marques « Nouveau » deja vues',
   'vusProvider': 'les marques deja vues',
   'interactionsGuideProvider': 'la lecture du guide sur cet appareil',

@@ -327,6 +327,33 @@ void main() {
       );
     });
 
+    test('le prochain cours d abord, quand « A terminer » montre le cahier '
+        '(pilote, 23/12/2026)', () {
+      final SeanceEnseignant finie = seance(
+        'a',
+        9,
+        statut: StatutSeance.terminee,
+      );
+      final SeanceEnseignant suivante = seance('b', 14);
+      SeanceEnseignant? carte(List<SeanceEnseignant> l) => seanceDeLaCarte(
+        l,
+        DateTime(2026, 9, 28, 11),
+        fenetreAcces: _fenetre,
+        graceApresFin: _grace,
+        dejaDansATerminer: (SeanceEnseignant s) => s.id == 'a',
+      );
+      expect(carte(<SeanceEnseignant>[finie, suivante])?.id, 'b');
+      // Demain ou plus tard : le cahier garde la carte.
+      final SeanceEnseignant demain = seanceDeTest(
+        id: 'd',
+        debut: DateTime(2026, 9, 29, 9),
+        statut: StatutSeance.planifiee,
+      );
+      expect(carte(<SeanceEnseignant>[finie, demain])?.id, 'a');
+      // Sans cours a venir, la carte garde le cahier.
+      expect(carte(<SeanceEnseignant>[finie])?.id, 'a');
+    });
+
     test('la salle de la suivante ouverte l emporte sur le cahier', () {
       final SeanceEnseignant finie = seance(
         'a',
