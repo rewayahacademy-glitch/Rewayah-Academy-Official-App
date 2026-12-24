@@ -1,8 +1,8 @@
 {
- "quoi": "Les mots des pages qui ouvrent un livre de classe (outils/supports-vivants/moteur/ouvertures.ts). Un enfant est tutoyé ; un adolescent, un adulte, est vouvoyé. Les noms des sourates, les versets et les pages se comptent par programme. À RELIRE PAR LE DIRECTEUR.",
+ "quoi": "Les mots des pages qui ouvrent un livre de classe (outils/supports-vivants/moteur/ouvertures.ts). Un enfant est tutoyé ; un adolescent, un adulte, est vouvoyé. Les noms des sourates s'écrivent comme dans le Coran de l'application, pour que la page, l'en-tête du lecteur et « Aller à » disent la même chose (pilote, 24/12/2026) : {1} est le nom de la première, {de 78} « d'An-Naba ». Les versets et les pages se comptent par programme. À RELIRE PAR LE DIRECTEUR.",
  "coran": {
   "titre": "Juz 'Amma en grands mots",
-  "sous": "Al-Fatiha, puis d'An-Naba' à An-Nâs, en huit parts",
+  "sous": "{1}, puis {de 78} à {114}, en huit parts",
   "parts": [[78, 1], [80, 1], [82, 1], [84, 1], [87, 1], [90, 1], [94, 1], [100, 9]],
   "eleve": {
    "tu": ["La couleur change avec le verset.", "À court de souffle ? Repars quelques mots plus haut.", "Relis la page, jusqu'à la lire sans aide."],

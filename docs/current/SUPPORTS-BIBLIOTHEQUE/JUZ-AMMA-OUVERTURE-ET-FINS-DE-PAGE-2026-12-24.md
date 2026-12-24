@@ -4,7 +4,7 @@
 
 ## Ce qui change
 
-1. **Une page ouvre le livre.** Al-Fatiha, puis les huit parts du juz (celles du Mushaf : 78:1, 80:1, 82:1, 84:1, 87:1, 90:1, 94:1, 100:9), avec leur page ; trois consignes à l'élève, trois à l'enseignant. Les mêmes consignes que dans la feuille « À dire ». Ses mots : `outils/supports-classe/ouvertures.json`. Le livre n'existe qu'en français : cette page aussi.
+1. **Une page ouvre le livre.** Al-Fatiha, puis les huit parts du juz (celles du Mushaf : 78:1, 80:1, 82:1, 84:1, 87:1, 90:1, 94:1, 100:9), avec leur page ; trois consignes à l'élève, trois à l'enseignant. Les mêmes consignes que dans la feuille « À dire ». Ses mots : `outils/supports-classe/ouvertures.json`. Le livre n'existe qu'en français : cette page aussi. Les noms des sourates s'y écrivent comme dans le Coran de l'application (« Al-Faatiha »), donc comme dans l'en-tête du lecteur (pilote, 24/12) : ils viennent de la même table, un essai le vérifie.
 2. **Aucune page ne finit plus entre un serment, une condition ou une question, et ce qui vient après.** 29 fins de page étaient fautives, aux trois tailles : les coupes d'At-Takwîr et d'Ash-Shams, et 24 autres.
 3. **Les ornements du Moushaf** (PR #1107, qui s'éteint) sont dans ces pages : le nom de la sourate dans un médaillon, le numéro du verset dans une rosace, Al-Ikhlâs un verset par ligne chez les enfants.
 
@@ -12,7 +12,7 @@ Le nombre de pages ne bouge pas, ouverture comprise : 139 chez les enfants, 113 
 
 ## La règle des fins de page
 
-**La liste est un fichier du livre** : `outils/supports-classe/passages.json`. 61 passages qu'une page ne coupe jamais, chacun avec sa raison en une ligne ; deux passages très longs ; huit qu'on garde ensemble quand c'est possible ; trois endroits laissés tels quels, à confirmer par le directeur. Elle est aussi sur la page qu'il relit.
+**La liste est un fichier du livre** : `outils/supports-classe/passages.json`. 61 passages qu'une page ne coupe jamais, chacun avec sa raison en une ligne ; deux passages très longs ; huit qu'on garde ensemble quand c'est possible ; trois endroits laissés tels quels, à confirmer par le directeur. Elle attend d'entrer sur la page qu'il relit.
 
 **Les deux passages très longs** : At-Takwîr, 1 à 14, et Ash-Shams, 1 à 9. Dans le Mushaf de Médine, aucun des deux n'est coupé (pages 586 et 595). La règle (pilote, 24/12) : le passage reste entier tant que ses mots gardent au moins quatre cinquièmes de la taille de l'âge ; sinon la page tourne une fois. Le seuil est écrit une fois : `MOINDRE_TAILLE_ENTIERE`, dans `outils/supports-vivants/moteur/composer.ts`.
 
@@ -31,11 +31,11 @@ En haut de la seconde page, le premier verset du passage, plus petit, en gris, s
 
 - **C'est un dessin, pas un texte.** Un lecteur d'écran ne l'annonce pas : il dit la sourate et les versets de la page, puis ces versets, puis le numéro de la page, puis la phrase du bas. Un essai le prouve sur les fichiers servis.
 - **Il se retire par un seul réglage** : `"rappel": false`, dans `passages.json`. Il faut ensuite refaire les fichiers du livre ; aucune ligne, aucune fin de page ne change ailleurs. La phrase « La phrase continue… » reste.
-- **Le directeur n'a pas encore dit oui.** La question est sur sa page, avec l'image : le garder, ou l'enlever.
+- **Le directeur n'a pas encore dit oui.** La question est prête pour sa page, avec l'image : le garder, ou l'enlever.
 
 ## Le prix à payer
 
-Pour que les pages finissent bien, quelques lignes finissent moins bien : **19 lignes s'arrêtent sur un petit mot qui attend la suite, au lieu de 14.** Une fin de ligne n'est pas un arrêt, et chacune a sa raison mesurée. Elles sont sur la page du directeur, une par une.
+Pour que les pages finissent bien, quelques lignes finissent moins bien : **19 lignes s'arrêtent sur un petit mot qui attend la suite, au lieu de 14.** Une fin de ligne n'est pas un arrêt, et chacune a sa raison mesurée. Le pilote accepte ce prix (24/12). Elles attendent d'entrer sur la page du directeur, une par une.
 
 ## Une place gardée dans le livre
 
@@ -62,7 +62,7 @@ La marche à suivre est dans `outils/supports-classe/LISEZ-MOI.md`. Deux choses 
 
 - **Les fichiers générés ne se fusionnent jamais à la main** (`couts.json`, `livres/*.json`, `web/livres/classe-*`, les fiches du catalogue) : si une autre branche des livres entre d'abord, on refait les nôtres.
 - **Le catalogue entier ne se refait pas depuis cette branche** : seules les six fiches de Juz 'Amma et des « Sourates courtes » viennent d'ici, copiées mot pour mot du fichier que le programme écrit. Les autres restent celles de `main`.
-- **La page du directeur** (`outils/supports-vivants/page/a-relire.mjs`) lit trois documents qui ne sont que sur la branche de la PR #1056. Elle se construit là-bas.
+- **La page que relit le directeur a un seul auteur, la session des supports** (pilote, 24/12) : deux auteurs sur une page où il coche des réponses, c'est le risque d'effacer ses réponses. Cette PR n'y touche pas. Le texte, l'image et le code à y ajouter sont dans `outils/supports-vivants/page/ajout-juz-amma/`.
 
 ## À décider par le directeur
 
