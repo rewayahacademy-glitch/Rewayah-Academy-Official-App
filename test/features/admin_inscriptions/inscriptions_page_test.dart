@@ -449,6 +449,48 @@ void main() {
         expect(choixDeLaDemande(ligne(<ChoixCours?>[null])), isEmpty);
       });
 
+      test('rien quand l eleve est en classe ou parti, ni sur une demande '
+          'refusee ou retiree', () {
+        LigneArrivee cas(
+          ChoixCours choix, {
+          PhaseEleve? phase,
+          String? issue,
+        }) => ligneArriveeDeTest(
+          issue: issue ?? 'en_cours',
+          apprenants: <ApprenantArrivee>[
+            ApprenantArrivee(
+              id: 'a0',
+              phase: phase,
+              detail: ApprenantAdmission(
+                prenom: 'Yasmine',
+                titulaire: false,
+                age: 9,
+                choixCours: choix,
+              ),
+            ),
+          ],
+        );
+        void dit(LigneArrivee l, String? phrase) {
+          expect(choixDeLaDemande(l), phrase ?? '');
+          expect(
+            l.aDemande().apprenants.single.choixCours == null,
+            phrase == null,
+          );
+        }
+
+        for (final ChoixCours c in ChoixCours.values) {
+          dit(cas(c, phase: PhaseEleve.enClasse), null);
+          dit(cas(c, phase: PhaseEleve.parti), null);
+          dit(cas(c, issue: 'refusee'), null);
+          dit(cas(c, issue: 'retiree'), null);
+        }
+        dit(
+          cas(ChoixCours.aucun, phase: PhaseEleve.accepteSansClasse),
+          d.aucun,
+        );
+        dit(cas(ChoixCours.classe), d.classe);
+      });
+
       for (final double largeur in <double>[390, 1440]) {
         testWidgets('${largeur.toInt()} : la liste', (tester) async {
           await _monterListe(

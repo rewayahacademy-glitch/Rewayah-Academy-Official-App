@@ -71,7 +71,7 @@ String apprenantsEnUneLigne(LigneArrivee l) =>
 String choixDeLaDemande(LigneArrivee l) {
   final List<(String, String)> lus = <(String, String)>[
     for (final ApprenantArrivee a in l.apprenants)
-      if (a.detail.choixCours case final ChoixCours c)
+      if (l.reponsesDe(a).choixCours case final ChoixCours c)
         (a.detail.prenom, phraseChoixCours(c)),
   ];
   if (lus.isEmpty) return '';
