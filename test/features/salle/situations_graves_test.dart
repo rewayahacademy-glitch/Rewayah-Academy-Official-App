@@ -208,7 +208,7 @@ void main() {
         'changement', () {
       final VeilleEnseignant veille = VeilleEnseignant();
       final AnnonceGeste? attendu = veille.observer(enseignantPresent: false);
-      expect(attendu?.titre, "Votre professeur n'est pas encore arrivé");
+      expect(attendu?.titre, "Votre enseignant n'est pas encore arrivé");
       // Pas en boucle.
       expect(veille.observer(enseignantPresent: false), isNull);
       expect(veille.observer(enseignantPresent: true), isNull);
@@ -227,7 +227,7 @@ void main() {
         // Un camarade entre : l'annonce vient alors, une fois.
         expect(
           veille.observer(enseignantPresent: false)?.titre,
-          "Votre professeur n'est pas encore arrivé",
+          "Votre enseignant n'est pas encore arrivé",
         );
         expect(veille.observer(enseignantPresent: false), isNull);
         // L'enseignant est venu, puis parti : seul ou non, l'eleve le sait.

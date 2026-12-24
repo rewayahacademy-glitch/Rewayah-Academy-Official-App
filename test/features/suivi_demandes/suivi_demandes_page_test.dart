@@ -187,7 +187,7 @@ void main() {
     ) async {
       await _monter(tester, port: _seule(_yusuf));
       expect(
-        find.text('Votre demande est arrivée à l\'administration'),
+        find.text('Votre demande est arrivée à la direction'),
         findsOneWidget,
       );
       expect(
@@ -693,7 +693,7 @@ void main() {
           titres,
           containsAll(<String>[
             'Demande de créneau de Yusuf\u00a0: votre demande est arrivée à '
-                'l\'administration',
+                'la direction',
             'Demande de créneau d\'Inès\u00a0: votre classe est prête, elle '
                 'attend son enseignant',
             'Demande de créneau d\'Aïcha\u00a0: classe validée · enseignant affecté',

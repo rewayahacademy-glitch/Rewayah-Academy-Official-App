@@ -43,6 +43,16 @@ carteSeanceEnseignantProvider = Provider.autoDispose
         final AsyncValue<EtatsPoints> lecture = ref.watch(etatsPointsProvider);
         final EtatsPoints etats = lecture.value ?? EtatsPoints.illisible;
         EtatPoint pointDe(SeanceEnseignant s) => etats.pour(s.id, s.debut);
+        // Ce que « A terminer » montre deja, sur la meme page.
+        final Set<String> aTerminer = <String>{
+          for (final PointAFaire p
+              in ref.watch(pointsAFaireProvider).value ?? const <PointAFaire>[])
+            p.seanceId,
+          for (final CahierEnRetard c
+              in ref.watch(cahiersEnRetardProvider).value ??
+                  const <CahierEnRetard>[])
+            c.seanceId,
+        };
         final SeanceEnseignant? seance = seanceDeLaCarte(
           seances,
           maintenant,
@@ -50,6 +60,7 @@ carteSeanceEnseignantProvider = Provider.autoDispose
           graceApresFin: graceApresFin,
           graceDe: graceDe,
           pointDe: pointDe,
+          dejaDansATerminer: (SeanceEnseignant s) => aTerminer.contains(s.id),
         );
         if (seance == null) return null;
         return (

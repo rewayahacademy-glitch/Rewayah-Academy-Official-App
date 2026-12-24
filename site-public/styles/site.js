@@ -120,18 +120,19 @@ function formaterPourMille(d, pm) {
   const parPourcent = d.echelle / d.pourcent;
   const entier = Math.floor(pm / parPourcent);
   const reste = pm % parPourcent;
-  const en = typeof document !== 'undefined' && (document.documentElement.lang || '').startsWith('en');
-  return en ? entier + (reste ? '.' + String(reste) : '') + '%' : entier + (reste ? ',' + String(reste) : '') + '\u00a0%';
+  const langue = typeof document === 'undefined' ? 'fr' : (document.documentElement.lang || 'fr').slice(0, 2);
+  const decimales = reste ? (langue === 'en' || langue === 'ar' ? '.' : ',') + String(reste) : '';
+  return entier + decimales + (langue === 'en' ? '%' : '\u00a0%');
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { calculer, fourchette, formaterMontant, diviserArrondi };
+  module.exports = { calculer, fourchette, formaterMontant, formaterPourMille, diviserArrondi };
 }
 
 if (typeof document !== 'undefined') {
   // Anti-spam : la page n'ecrit aucune adresse (build_site.masquer_courriels). On remet ici la vraie arobase, a
   // copier, et le lien mailto ; sans script, la feuille dessine l'arobase et l'adresse reste lisible.
-  document.querySelectorAll('.arobase').forEach((a) => a.replaceWith('@'));
+  document.querySelectorAll('.arobase').forEach((a) => a.replaceWith('@', document.createElement('wbr')));
   document.querySelectorAll('a[data-u][data-d]').forEach((lien) => {
     lien.href = 'mailto:' + lien.dataset.u + '@' + lien.dataset.d + (lien.dataset.q || '');
   });
@@ -200,6 +201,8 @@ function initialiserSimulateur(simulator, d) {
     option.textContent = formule ? t('{libelle} (remise de {taux})', { libelle, taux: formaterPourMille(d, formule.pourMille) }) : libelle;
     paiement.appendChild(option);
   });
+  // Un seul mois a la fois (H22) : un menu a une seule reponse n'est pas une question, il ne s'affiche pas.
+  paiement.closest('label').hidden = paiement.options.length < 2;
   if (!d.parrainageCredit) parrainage.closest('label').hidden = true;
 
   function el(tag, text, attrs) {
@@ -278,7 +281,7 @@ function initialiserSimulateur(simulator, d) {
     // Le total d'abord, en grand : c'est la reponse. Le detail par eleve vient dessous, une ligne par eleve.
     const pour = eleves.length > 1 ? t(' pour {n} élèves', { n: eleves.length }) : '';
     const fort = el('p', (r.mois > 1 ? m(r.totalPeriode) : m(r.totalSansCredit)) + ' ', { class: 'simulator__prix simulator__total' });
-    fort.appendChild(el('small', r.mois > 1 ? t('à payer d’avance pour {mois} mois{pour}, hors taxes', { mois: r.mois, pour }) : t('par mois{pour}, hors taxes', { pour })));
+    fort.appendChild(el('small', r.mois > 1 ? t('à payer d’avance pour {mois} mois{pour}', { mois: r.mois, pour }) : t('par mois{pour}', { pour })));
     result.appendChild(fort);
     if (r.mois > 1) ligneTexte(result, t('Soit environ {montant} par mois (arrondi au centime).', { montant: m(r.parMois) }));
     if (r.credit && r.mois === 1) ligneTexte(result, t('Premier paiement, crédit de parrainage déduit : {a}. Ensuite {b} par mois.', { a: m(r.totalPeriode), b: m(r.totalSansCredit) }));
@@ -317,14 +320,14 @@ function initialiserSimulateur(simulator, d) {
       if (f.min !== f.max) ligneTexte(result, t('Les remises suivent l’ordre d’inscription dans le foyer. Selon cet ordre, le premier paiement est compris entre {min} et {max}.', { min: m(f.min), max: m(f.max) }));
     }
     if (d.bourse) ligneTexte(result, t('La bourse est accordée par la direction, sur demande écrite, et ne se cumule avec aucune autre remise.'));
-    if (!d.essaiActif && d.remboursementJours) ligneTexte(result, t('Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les {jours} jours qui suivent le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.', { jours: d.remboursementJours }));
+    if (!d.essaiActif && d.remboursementJours) ligneTexte(result, t('Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les {jours} jours qui suivent votre premier paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.', { jours: d.remboursementJours }));
   }
 
   // Tant qu'un age manque, le prix publie s'affiche en grand, avec la consigne dessous.
   function afficherRepere(consigne) {
     result.replaceChildren();
     const prix = el('p', formaterMontant(d, d.enfant) + ' ', { class: 'simulator__prix' });
-    prix.appendChild(el('small', t('par mois et par enfant, hors taxes')));
+    prix.appendChild(el('small', t('par mois et par enfant')));
     result.appendChild(prix);
     ligneTexte(result, t('{montant} par mois pour un adulte, dès {age} ans. {consigne}', { montant: formaterMontant(d, d.adulte), age: d.ageAdulte, consigne }));
   }

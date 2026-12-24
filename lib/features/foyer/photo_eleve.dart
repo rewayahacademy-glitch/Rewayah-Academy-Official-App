@@ -12,6 +12,7 @@ import '../../core/photos/photo_personne.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
+import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -34,7 +35,11 @@ class PhotoEleve extends ConsumerWidget {
     super.key,
     this.diametre,
     this.personneId,
+    this.teinte,
   });
+
+  /// La couleur de l'initiale sans photo ; `null` : neutre.
+  final AppColorPair? teinte;
 
   /// L'identifiant de profil de la personne. Quand il est connu, la photo vient
   /// du fournisseur unique `photoPersonneProvider`, qui applique au serveur la
@@ -59,7 +64,12 @@ class PhotoEleve extends ConsumerWidget {
         : cle == null
         ? null
         : ref.watch(avatarUrlProvider(cle)).value;
-    return AvatarTile(prenom: prenom, urlSignee: url, diametre: diametre);
+    return AvatarTile(
+      prenom: prenom,
+      urlSignee: url,
+      diametre: diametre,
+      teinte: teinte,
+    );
   }
 }
 

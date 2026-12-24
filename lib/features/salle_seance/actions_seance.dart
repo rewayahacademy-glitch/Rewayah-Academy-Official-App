@@ -70,12 +70,16 @@ class ActionsSeance {
     this.onPause,
     this.onTableau,
     this.onChangerCamera,
+    this.onEcrireClasse,
   });
 
   /// « Changer de camera » (menu « Plus » du telephone et de la tablette),
   /// camera ouverte seulement. Rend la phrase de l'echec, ou `null` quand le
   /// cote a change. `null` : la ligne n'est pas rendue.
   final GesteChangerCamera? onChangerCamera;
+
+  /// « Ecrire a la classe » : `null` quand le serveur ne l'ouvre pas.
+  final VoidCallback? onEcrireClasse;
 
   /// S0.3 : ouvre ou ferme le tableau blanc pour la classe (enseignant) ;
   /// `null` : pas de bouton.
@@ -242,5 +246,6 @@ class ActionsSeance {
     onAutoriserEcrire: onAutoriserEcrire,
     onTableau: onTableau,
     onChangerCamera: onChangerCamera,
+    onEcrireClasse: onEcrireClasse,
   );
 }

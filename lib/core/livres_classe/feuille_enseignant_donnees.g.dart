@@ -10,7 +10,6 @@ const RessourceLivre feuilleEnseignantClasse = RessourceLivre(
   id: 'classe/a-dire',
   nature: NatureRessource.donnees,
   source: SourceWeb('livres/a-dire-440e9cfa.json'),
-  empreinte:
-      '440e9cfa917e612444758c8f785513d774864ebaeec57882e7d154927a3009cb',
+  empreinte: '440e9cfa917e612444758c8f785513d774864ebaeec57882e7d154927a3009cb',
   taille: 18730,
 );
