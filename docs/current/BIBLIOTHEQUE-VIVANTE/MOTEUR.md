@@ -67,7 +67,7 @@ L'endroit s'écrit partout de la même façon : la partie, la leçon (ou la sour
 
 ## 6. Les lots
 
-**Premier lot : chacun retrouve sa place.** Points 1, 5 (la page), 6, 7 (la place), A ; les idées A, B et H. Fichiers : `lib/features/livres_classe/` (le lecteur, ses feuilles, sa mémoire), `lib/core/apprendre/` et `lib/features/tc_catalogue/` (la carte, les couvertures), l'adresse du Coran avec sa page, une migration d'ajouts, et les pages des livres dessinés. Rien sur la classe, rien qui engage quelqu'un. À y ajouter, trouvé depuis :
+**Premier lot : chacun retrouve sa place.** En trois morceaux, dans cet ordre (pilote, 24/12, 18 h 39) : **a.** on voit le mode, et il change vraiment, rien en base (point A ; écrit, #1128) ; **b.** « Reprendre » (points 1, 5, 6 et 7, une migration), avec l'idée M ; **c.** les idées A, B et H. Fichiers : `lib/features/livres_classe/` (le lecteur, ses feuilles, sa mémoire), `lib/core/apprendre/` et `lib/features/tc_catalogue/` (la carte, les couvertures), l'adresse du Coran avec sa page, une migration d'ajouts, et les pages des livres dessinés. Rien sur la classe, rien qui engage quelqu'un. À y ajouter, trouvé depuis :
 - **La place lue dans le Coran n'est pas retenue pour le parent, l'enseignant ni la direction** : l'écriture va dans une table réservée aux élèves, et le refus est silencieux. La migration le règle ; d'ici là, l'écran ne promet rien.
 - **Le choix grille ou liste** suit le compte, plus l'appareil.
 - **Au téléphone, changer d'âge** ramène à la page où l'on avait ouvert le livre : on reste à la même leçon, à la même ligne.
