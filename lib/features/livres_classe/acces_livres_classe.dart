@@ -29,9 +29,9 @@ final FutureProviderFamily<bool, LivreClasse> accesLivreClasseProvider =
     });
 
 /// Qui retrouve un livre que la direction rouvre : ceux qui le voyaient avant
-/// qu'elle le ferme ([avant], retenu sur cet appareil). Sans ce souvenir, un
-/// livre donne a des classes ([classes]) ne revient qu'a elles : jamais a plus
-/// de monde que ce que l'on sait.
+/// qu'elle le ferme ([avant], retenu sur cet appareil tant que le livre n'a pas
+/// change). Sans ce souvenir, un livre donne a des classes ([classes]) ne
+/// revient qu'a elles : jamais a plus de monde que ce que l'on sait.
 PolitiqueAcces accesALaReouverture(
   PolitiqueAcces? avant, {
   required int classes,

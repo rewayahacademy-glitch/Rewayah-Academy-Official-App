@@ -371,7 +371,7 @@ class _FicheEtat extends ConsumerState<_Fiche> {
           : aTous
           ? PolitiqueAcces.inscrits
           : accesALaReouverture(
-              await memoire.accesAvantFermeture(livre),
+              await memoire.accesAvantFermeture(livre, revision: f.revision),
               classes: f.classesServies,
             );
       final ResultatEcriture r = await widget.port.mettreAJour(
@@ -380,7 +380,11 @@ class _FicheEtat extends ConsumerState<_Fiche> {
         revisionAttendue: f.revision,
       );
       if (!ouvert && r is EcritureFaite) {
-        await memoire.garderAccesAvantFermeture(livre, f.support.visibilite);
+        await memoire.garderAccesAvantFermeture(
+          livre,
+          f.support.visibilite,
+          revision: r.revision,
+        );
       }
       if (!mounted) return;
       switch (r) {
@@ -392,7 +396,10 @@ class _FicheEtat extends ConsumerState<_Fiche> {
                 PolitiqueAcces.admin => t.livresClasse.fermeFait,
                 PolitiqueAcces.groupeAssigne =>
                   t.livresClasse.ouvertAuxClassesFait,
-                _ => t.livresClasse.ouvertFait,
+                PolitiqueAcces.inscrits ||
+                PolitiqueAcces.publique => t.livresClasse.ouvertFait,
+                PolitiqueAcces.enseignantSeul ||
+                PolitiqueAcces.achat => t.admin.bibliotheque.fiche.enregistre,
               },
             );
           }
@@ -879,6 +886,17 @@ class _ApercuLivre extends StatelessWidget {
   bool get _auxClasses =>
       fiche.support.visibilite == PolitiqueAcces.groupeAssigne;
 
+  /// Ce que l'interrupteur dit allume : jamais « ouvert aux eleves » quand
+  /// l'enseignant seul, ou les familles qui ont paye, voient le livre.
+  String get _ouvertA => switch (fiche.support.visibilite) {
+    PolitiqueAcces.enseignantSeul ||
+    PolitiqueAcces.achat => libelleVisibilite(fiche.support.visibilite),
+    PolitiqueAcces.publique ||
+    PolitiqueAcces.inscrits ||
+    PolitiqueAcces.groupeAssigne ||
+    PolitiqueAcces.admin => t.livresClasse.ouvertAuxInscrits,
+  };
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -905,7 +923,7 @@ class _ApercuLivre extends StatelessWidget {
       if (fiche.capacites.peutModifier) ...<Widget>[
         Ecart.vMd,
         SettingRow(
-          title: t.livresClasse.ouvertAuxInscrits,
+          title: _ouvertA,
           description: _auxClasses
               ? t.livresClasse.ouvertAuxClasses
               : t.livresClasse.ouvertAuxInscritsDetail,

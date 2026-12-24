@@ -190,19 +190,40 @@ void main() {
 
     test('le souvenir reste sur l appareil, livre par livre', () async {
       final MemoireLivresClasse memoire = MemoireLivresClasse(appareil, 'a');
-      expect(await memoire.accesAvantFermeture(LivreClasse.priere), isNull);
+      expect(
+        await memoire.accesAvantFermeture(LivreClasse.priere, revision: 7),
+        isNull,
+      );
       await memoire.garderAccesAvantFermeture(
         LivreClasse.priere,
         PolitiqueAcces.groupeAssigne,
+        revision: 7,
       );
       expect(
         await MemoireLivresClasse(
           appareil,
           'b',
-        ).accesAvantFermeture(LivreClasse.priere),
+        ).accesAvantFermeture(LivreClasse.priere, revision: 7),
         PolitiqueAcces.groupeAssigne,
       );
-      expect(await memoire.accesAvantFermeture(LivreClasse.coran), isNull);
+      expect(
+        await memoire.accesAvantFermeture(LivreClasse.coran, revision: 7),
+        isNull,
+      );
+    });
+
+    test('un livre change depuis, d un autre appareil : le souvenir ne compte '
+        'plus', () async {
+      final MemoireLivresClasse memoire = MemoireLivresClasse(appareil, 'a');
+      await memoire.garderAccesAvantFermeture(
+        LivreClasse.priere,
+        PolitiqueAcces.inscrits,
+        revision: 7,
+      );
+      expect(
+        await memoire.accesAvantFermeture(LivreClasse.priere, revision: 8),
+        isNull,
+      );
     });
   });
 }

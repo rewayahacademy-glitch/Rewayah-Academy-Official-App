@@ -129,17 +129,26 @@ class MemoireLivresClasse {
   Future<void> garderOuvert(LivreClasse livre, {required bool ouvert}) =>
       _ecrire(_cleOuvert(livre), ouvert ? '1' : '0');
 
-  /// Qui voyait [livre] avant que la direction le ferme, sur cet appareil ;
-  /// `null` s'il n'y a rien de retenu. C'est l'etat du livre, pas celui d'une
-  /// personne : il vaut pour tout compte de la direction.
-  Future<PolitiqueAcces?> accesAvantFermeture(LivreClasse livre) async =>
-      PolitiqueAcces.depuisSql(await _lire(_cleAvant(livre)));
+  /// Qui voyait [livre] avant que la direction le ferme depuis cet appareil ;
+  /// `null` s'il n'y a rien de retenu, ou si le livre a change depuis :
+  /// [revision] est celle qu'il porte maintenant, et le serveur l'augmente a
+  /// chaque ecriture, attribution a une classe comprise. C'est l'etat du livre,
+  /// pas celui d'une personne : il vaut pour tout compte de la direction.
+  Future<PolitiqueAcces?> accesAvantFermeture(
+    LivreClasse livre, {
+    required int revision,
+  }) async {
+    final List<String> garde = (await _lire(_cleAvant(livre)) ?? '').split('@');
+    if (garde.length != 2 || garde[1] != '$revision') return null;
+    return PolitiqueAcces.depuisSql(garde[0]);
+  }
 
-  /// Retient qui voit [livre], juste avant de le fermer.
+  /// Retient qui voyait [livre], qui vient d'etre ferme a la [revision].
   Future<void> garderAccesAvantFermeture(
     LivreClasse livre,
-    PolitiqueAcces acces,
-  ) => _ecrire(_cleAvant(livre), acces.valeurSql);
+    PolitiqueAcces acces, {
+    required int revision,
+  }) => _ecrire(_cleAvant(livre), '${acces.valeurSql}@$revision');
 
   String _cleAvant(LivreClasse l) => 'livresClasse.avant.${l.name}';
 }

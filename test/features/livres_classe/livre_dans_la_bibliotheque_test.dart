@@ -119,8 +119,15 @@ class _Direction extends BibliothequeAdminDemo {
   PolitiqueAcces visibilite;
 
   /// Le nombre de classes a qui le livre est attribue.
-  final int attribue;
+  int attribue;
   int _revision = 1;
+
+  /// Un autre membre de la direction, sur un autre appareil : il attribue le
+  /// livre a des classes. Le serveur augmente la revision.
+  void attribuerAilleurs(int classes) {
+    attribue = classes;
+    _revision++;
+  }
 
   @override
   Future<FicheSupport> fiche(String supportId) async {
@@ -405,6 +412,57 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'ferme ici, attribue a des classes ailleurs : rouvert, il ne s ouvre '
+      'qu a elles',
+      (WidgetTester tester) async {
+        final _Direction port = _Direction(visibilite: PolitiqueAcces.inscrits);
+        final StockagePreferencesMemoire appareil =
+            StockagePreferencesMemoire();
+        final List<Override> memoire = <Override>[
+          memoireLivresClasseProvider.overrideWithValue(
+            MemoireLivresClasse(appareil, 'direction'),
+          ),
+        ];
+        await monter(tester, port, plus: memoire);
+        await toucher(tester, 'fiche-livre-ouvert');
+        expect(port.visibilite, PolitiqueAcces.admin);
+
+        port.attribuerAilleurs(1);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await monter(tester, port, plus: memoire);
+        await toucher(tester, 'fiche-livre-ouvert');
+        expect(port.visibilite, PolitiqueAcces.groupeAssigne);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('reserve a l enseignant : la fiche ne dit pas « ouvert aux '
+        'eleves », et le livre revient a lui seul', (
+      WidgetTester tester,
+    ) async {
+      final _Direction port = _Direction(
+        visibilite: PolitiqueAcces.enseignantSeul,
+        attribue: 1,
+      );
+      await monter(
+        tester,
+        port,
+        plus: <Override>[
+          memoireLivresClasseProvider.overrideWithValue(
+            MemoireLivresClasse(StockagePreferencesMemoire(), 'direction'),
+          ),
+        ],
+      );
+      expect(interrupteur(tester).value, isTrue);
+      expect(find.text(t.livresClasse.ouvertAuxInscrits), findsNothing);
+      await toucher(tester, 'fiche-livre-ouvert');
+      await toucher(tester, 'fiche-livre-ouvert');
+      expect(port.visibilite, PolitiqueAcces.enseignantSeul);
+      expect(find.text(t.livresClasse.ouvertFait), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('sans reponse du serveur, l interrupteur ne ment pas', (
       WidgetTester tester,
