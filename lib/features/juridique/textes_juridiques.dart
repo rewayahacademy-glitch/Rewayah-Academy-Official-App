@@ -231,7 +231,7 @@ List<SectionPolitique> sectionsJuridiques(
         ChampJuridique.responsableEnfants: CoordonneesJuridiques.responsable(
           responsable,
         ),
-        // Le droit de retractation court a compter du paiement ; sa duree est
+        // Le droit de retractation court a compter du premier paiement ; sa duree est
         // celle de la politique, jamais ecrite en dur (FINITION 22 b).
         if (delaiJours != null)
           ChampJuridique.confirmationConseil: LibellesGroupe.insecable(

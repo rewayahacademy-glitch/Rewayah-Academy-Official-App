@@ -2878,7 +2878,7 @@ class _Traductions$vitrine$en extends Traductions$vitrine$fr {
 	@override String get publicMixte => 'Mixed class';
 	@override String get classeOuverte => 'Open class, with its teacher';
 	@override String get classeOuverteF => 'Open class, with its teacher';
-	@override String prixMois({required Object prix}) => '${prix} a month, before tax';
+	@override String prixMois({required Object prix}) => '${prix} a month';
 	@override String get publicFemmes => 'Women';
 	@override String heuresDe({required Object deVille}) => 'times in ${deVille}';
 	@override String get indisponible => 'Choosing a class is not open yet. There is nothing to do for now.';
@@ -12136,7 +12136,7 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	@override String get raisonMontant => 'Choose an amount for each selected profile.';
 	@override String get payerSeul => 'Pay';
 	@override String get conditionsRemboursement => 'Refund and dispute: read the terms';
-	@override String get fraisContestation => 'If you dispute a payment with your bank, the dispute fees are added to your household balance.';
+	@override String get fraisContestation => 'If you dispute a payment with your bank and it decides in your favour, the dispute fees are added to what your household owes.';
 	@override String get pourquoiPayer => 'We receive a lot of fake accounts, spam and scams. We cannot hold a place in a class for an account that came out of curiosity. Paying before the first lesson shows us that you are serious.';
 	@override String annulerDansDelai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
 		one: 'You can cancel within ${jours} day of your first payment: we refund what was not attended.',
@@ -14067,10 +14067,10 @@ class _Traductions$juridique$valeurs$en extends Traductions$juridique$valeurs$fr
 	@override String get dureesConservation => 'Account and profile: for as long as the account exists. After a deletion request and a reflection period of 14 days, the name, email address and contact details are erased. Invoices and payments: 6 years, as required by United Kingdom accounting law. A Teacher\'s ID document: 90 days at most after verification. Messages: for as long as the account exists; after deletion, their author becomes anonymous.';
 	@override String get droitApplicable => 'The law of England and Wales, and the courts of England and Wales. If you are a consumer, you keep the protection of the mandatory rules of your country of residence.';
 	@override String confirmationConseil({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
-		one: 'Right of withdrawal: you may cancel within ${jours} day from payment, without giving any reason. If classes began at your request during this period, the part already attended remains due.',
-		other: 'Right of withdrawal: you may cancel within ${jours} days from payment, without giving any reason. If classes began at your request during this period, the part already attended remains due.',
+		one: 'Right of withdrawal: you may cancel within ${jours} day from your first payment, without giving any reason. If classes began at your request during this period, the part already attended remains due.',
+		other: 'Right of withdrawal: you may cancel within ${jours} days from your first payment, without giving any reason. If classes began at your request during this period, the part already attended remains due.',
 	);
-	@override String get confirmationConseilSansDuree => 'Right of withdrawal: you may cancel during the withdrawal period, which runs from payment, without giving any reason. Its length is that of the pricing policy in force (Prices page). If classes began at your request during this period, the part already attended remains due.';
+	@override String get confirmationConseilSansDuree => 'Right of withdrawal: you may cancel during the withdrawal period, which runs from your first payment, without giving any reason. Its length is that of the pricing policy in force (Prices page). If classes began at your request during this period, the part already attended remains due.';
 	@override String get remboursementModalites => 'The refund is made to the payment method used, within 14 days of your request.';
 	@override String responsableEnfants({required Object nom, required Object contact}) => '${nom}, reachable at ${contact}.';
 	@override String get responsableDefaut => 'Rewayah Academy';
@@ -15938,7 +15938,7 @@ class _Traductions$onboarding$chemin$en extends Traductions$onboarding$chemin$fr
 	@override String courbeLue({required Object prevu, required Object limite}) => 'Planned length ${prevu} weeks, deadline ${limite} weeks';
 	@override String get trois => 'Planned length with 3 sessions a week. The deadline is firm.';
 	@override String get rigueurTitre => 'Rigour is part of the class.';
-	@override String get rigueur => 'Three sessions a week, always with the same teacher. An absence is caught up alone, before the next session, with the tools the academy provides: the recorded reading of the programme and the documents in the Library.';
+	@override String get rigueur => 'Three sessions a week, always with the same teacher. An absence is caught up alone, before the next session, using the documents in the Library.';
 	@override String get horaires => 'Lessons are held in a class, with other students. Once you are accepted, you choose from the slots that are open.';
 }
 
@@ -23831,7 +23831,7 @@ class _Traductions$admin$finance$pol$en extends Traductions$admin$finance$pol$fr
 	@override String get suspension => 'Access suspended on';
 	@override String get suspensionDetail => 'A month not paid on this date suspends access to class; the place is kept for the retention period.';
 	@override String get retractation => 'Withdrawal period';
-	@override String get retractationDetail => 'During this period, counted from payment, the family is refunded what they paid, minus the sessions attended. The Cancellation and refund text shows this value.';
+	@override String get retractationDetail => 'During this period, counted from the first payment, the family is refunded what they paid, minus the sessions attended. The Cancellation and refund text shows this value.';
 	@override String get erreurRetractation => 'Enter a period from 0 to 60 days.';
 	@override String get erreurPourcentMax => 'Enter 100% at most.';
 	@override String get erreurDureeDue => 'Enter a length from 1 to 240 minutes.';
@@ -29110,8 +29110,8 @@ class _Traductions$juridique$conditions$s1$en extends Traductions$juridique$cond
 	@override List<String> get blocs => [
 		'Rewayah Academy offers Quran classes by video. Each student is placed in a Class: a small number of students, a recurring timetable and an assigned Teacher.',
 		'There are two plans: the child plan, from 6 to 17 years, and the adult plan, from 18 years. No minor shall be placed in an adults\' Class.',
-		'Private lessons are for one student only, on request. Their length, frequency and price are confirmed in writing before you pay.',
-		'A Class opens when enough students are registered. Until then, you are on the waiting list and nothing is invoiced.',
+		'Private lessons are for one student only, on request. Their length, frequency and price are confirmed in writing before you pay, and you pay once a teacher has been found.',
+		'For a Class, you choose the days and time, then pay for the first month. The Class opens when enough students are registered. If it does not open, or if you withdraw your request before the first lesson, we refund the first month in full.',
 	];
 }
 
@@ -29154,10 +29154,10 @@ class _Traductions$juridique$conditions$s4$en extends Traductions$juridique$cond
 	// Translations
 	@override String get titre => '4. Prices and payment';
 	@override List<String> get blocs => [
-		'Prices appear on the Prices page and in the app, when choosing a plan. They are in US dollars and exclude tax.',
+		'Prices appear on the Prices page and in the app, when choosing a plan. They are in US dollars. No tax is currently added, so the price you see is the price you pay. If tax ever has to be added in your country, we will show it before you pay.',
 		'Each month is a separate purchase: you pay for it yourself in the app. Discounts are calculated by the system on the household’s invoice.',
 		'Payment goes through a payment provider.',
-		'There is no free trial. During the withdrawal period, which runs from payment, you are refunded what you paid, except for sessions already attended (see the Cancellation and refund text).',
+		'There is no free trial. During the withdrawal period, which runs from your first payment, you are refunded what you paid, except for sessions already attended (see the Cancellation and refund text).',
 		'Without payment, the student no longer has access to sessions or resources. Their space stays open to see their profile, their history and to pay.',
 		'To stop, be refunded or pay late, see the Cancellation and refund text.',
 	];
@@ -29211,10 +29211,10 @@ class _Traductions$juridique$annulation$s1$en extends Traductions$juridique$annu
 	// Translations
 	@override String get titre => '1. Withdrawal period';
 	@override String delai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
-		one: 'The withdrawal period is ${jours} day from payment, according to the pricing policy in force (Prices page).',
-		other: 'The withdrawal period is ${jours} days from payment, according to the pricing policy in force (Prices page).',
+		one: 'The withdrawal period is ${jours} day from your first payment, according to the pricing policy in force (Prices page).',
+		other: 'The withdrawal period is ${jours} days from your first payment, according to the pricing policy in force (Prices page).',
 	);
-	@override String get delaiSansDuree => 'The withdrawal period runs from payment. Its length is that of the pricing policy in force (Prices page).';
+	@override String get delaiSansDuree => 'The withdrawal period runs from your first payment. Its length is that of the pricing policy in force (Prices page).';
 	@override List<String> get blocs => [
 		'There is no free trial. Instead, you may stop during the withdrawal period if the class does not suit.',
 		'During this period, you are refunded what you paid, except for sessions already attended.',
@@ -29248,7 +29248,7 @@ class _Traductions$juridique$annulation$s3$en extends Traductions$juridique$annu
 	@override List<String> get blocs => [
 		'A missed place is not refunded: it is reserved for the student in a fixed Class.',
 		'If the Academy or the Teacher cancels a session, it is moved to another date; once the withdrawal period is over, it is not refunded. If the family chooses to stop before that date, the session is neither moved nor refunded.',
-		'If the Class does not open for lack of registrations, nothing is invoiced.',
+		'If the Class does not open, or if you withdraw your request before the first lesson, we refund the first month in full.',
 	];
 }
 
@@ -29293,7 +29293,7 @@ class _Traductions$juridique$annulation$litige$en extends Traductions$juridique$
 	@override List<String> get blocs => [
 		'If you dispute a payment with your bank, the payment provider takes the money back from the Academy as soon as the review begins. The access of the students concerned is then suspended during the review.',
 		'If the bank rules in favour of the Academy, access returns.',
-		'If the bank rules in your favour, the payment is treated as a full refund. The fees the payment provider charges the Academy for the dispute are added to your household\'s balance.',
+		'If the bank rules in your favour, the payment is treated as a full refund. The fees the payment provider charges the Academy for the dispute are added to what your household owes.',
 		'Before disputing, write to us: a refund request to the Academy costs nothing.',
 	];
 }
@@ -29307,7 +29307,7 @@ class _Traductions$juridique$annulation$s6$en extends Traductions$juridique$annu
 	// Translations
 	@override String get titre => '7. Making a request';
 	@override List<String> get blocs => [
-		'To stop or to ask for a refund, write to us giving the account name and the reason.',
+		'To stop or to ask for a refund, write to us and give the account name. You do not have to say why.',
 	];
 }
 

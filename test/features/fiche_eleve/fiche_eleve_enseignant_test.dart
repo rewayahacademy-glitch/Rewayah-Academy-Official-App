@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -241,7 +240,11 @@ void main() {
       final Finder aide = find.text(t.enseignant.signalement.detailsAide);
       await tester.ensureVisible(aide);
       await tester.pumpAndSettle();
-      final RenderParagraph rendu = tester.renderObject<RenderParagraph>(aide);
+      // Un texte qui se choisit est enveloppe d'une zone de souris : le
+      // paragraphe est dessous.
+      final RenderParagraph rendu = tester.renderObject<RenderParagraph>(
+        find.descendant(of: aide, matching: find.byType(RichText)),
+      );
       expect(rendu.didExceedMaxLines, isFalse);
     });
 
