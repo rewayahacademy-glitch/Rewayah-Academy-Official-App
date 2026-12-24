@@ -271,11 +271,14 @@
     porte.style.setProperty('--z', z.toFixed(4));
     porte.style.setProperty('--z2', (z * z).toFixed(4));
     porte.style.setProperty('--c', c.toFixed(4));
+    var passee = porte.hasAttribute('data-passee');
     if (z > 0.28) porte.setAttribute('data-passee', ''); else porte.removeAttribute('data-passee');
+    if (passee !== z > 0.28) deciderFilms();
     if (c > 0.3) porte.setAttribute('data-cercle', ''); else porte.removeAttribute('data-cercle');
     if (c > 0.98) porte.setAttribute('data-plein', ''); else porte.removeAttribute('data-plein');
   }
 
+  var chapitreMontre = 0;
   function sceneChapitres(h) {
     if (!chapitres || !large.matches || !textesChapitres.length) return;
     // Les chapitres se collent sous l'en-tete, leur texte au milieu de l'arche epinglee, et le suivant monte par-dessus.
@@ -293,6 +296,7 @@
     imagesChapitres.forEach(function (img, j) {
       img.style.setProperty('--o', j === courante ? '1' : '0');
     });
+    if (courante !== chapitreMontre) { chapitreMontre = courante; deciderFilms(); }
     Array.prototype.forEach.call(textesChapitres, function (t, i) {
       var bloc = t.querySelector('.chapitre__texte') || t;
       var sortie = i + 1 < restes.length ? borne((restes[i + 1] - course * 0.5) / (course * 0.5)) : 1;
@@ -980,6 +984,99 @@
     menu.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
   }
 
+  /* Les films (directeur, 24/12/2026 : « ces ecrans pourraient etre animes, montrer quelque chose, quelques actions »). L'image reste ;
+     un film tourne dans la vraie application, dont la premiere image est la meme, se pose dessus pendant qu'on la regarde.
+     Rien ne se demande avant : la page est chargee, et l'ecran est aux deux tiers visible depuis un instant. Il s'arrete des qu'on
+     passe. Aucun film si les animations sont reduites, si les donnees sont comptees, ou si l'appareil refuse : l'image suffit. */
+  var films = [];
+  var deciderFilms = function () {};
+  function preparerFilms() {
+    var places = document.querySelectorAll('[data-film]');
+    var reseau = navigator.connection || {};
+    if (!places.length || films.length || reduit.matches || reseau.saveData || /2g/.test(reseau.effectiveType || '') || !('IntersectionObserver' in window)) return;
+    var arretes = false;
+    try { arretes = sessionStorage.getItem('films') === 'non'; } catch (e) { /* navigation privee */ }
+
+    var creer = function (f) {
+      var v = f.video = document.createElement('video');
+      v.className = 'ecran__film';
+      v.muted = true;   // la propriete, et l'attribut : un iPhone lit l'un, les autres lisent l'autre
+      v.setAttribute('muted', '');
+      v.setAttribute('playsinline', '');
+      v.setAttribute('aria-hidden', 'true');   // l'image dessous garde sa description
+      v.disablePictureInPicture = v.disableRemotePlayback = true;
+      v.tabIndex = -1;
+      v.loop = !f.chapitre;
+      (/Apple/.test(navigator.vendor) ? ['mp4', 'webm'] : ['webm', 'mp4']).forEach(function (type) {
+        var s = document.createElement('source');
+        s.src = f.place.getAttribute('data-film') + '.' + type;
+        s.type = 'video/' + type;
+        v.appendChild(s);
+      });
+      // Il ne se montre qu'une fois sa premiere image peinte : jamais un cadre noir ni un saut.
+      var peint = function () { v.setAttribute('data-peint', ''); if (f.bouton) f.bouton.hidden = false; };
+      v.addEventListener('playing', function () { if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(peint); else requestAnimationFrame(peint); }, { once: true });
+      v.lastChild.addEventListener('error', function () { retirer(f); });
+      f.place.querySelector('img').after(v);
+    };
+    var poserBouton = function (f) {
+      if (f.chapitre || f.bouton) return;   // dans l'arche epinglee, il joue une fois par chapitre : rien a arreter
+      var b = f.bouton = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ecran__pause';
+      b.hidden = !arretes;   // il vient avec le film ; arrete, il est la pour le relancer
+      b.addEventListener('click', function () {
+        arretes = !arretes;   // un geste arrete tous les films du site, jusqu'a ce qu'on les relance
+        try { sessionStorage.setItem('films', arretes ? 'non' : 'oui'); } catch (e) { /* navigation privee */ }
+        deciderFilms();
+      });
+      f.place.after(b);
+    };
+    var retirer = function (f) {
+      f.refuse = true;
+      if (f.video) f.video.remove();
+      if (f.bouton) f.bouton.remove();
+      f.video = f.bouton = null;
+    };
+    deciderFilms = function () {
+      films.forEach(function (f) {
+        // Dans l'arche epinglee, le chapitre montre ; sur la porte, tant qu'on ne l'a pas passee (la classe la couvre ensuite).
+        var montre = f.vu && !document.hidden && !f.refuse && (!f.chapitre || imagesChapitres[chapitreMontre] === f.chapitre)
+          && !(f.porte && large.matches && porte.hasAttribute('data-passee'));
+        if (montre) poserBouton(f);
+        if (f.bouton) {
+          f.bouton.setAttribute('aria-label', f.place.getAttribute(arretes ? 'data-relancer' : 'data-arreter'));
+          f.bouton.toggleAttribute('data-arrete', arretes);
+        }
+        if (!montre) f.joue = false;
+        if (montre && !arretes) {
+          if (!f.video) { creer(f); deciderFilms(); return; }
+          if (f.joue) return;
+          f.joue = true;
+          if (f.chapitre) f.video.currentTime = 0;
+          // Refuse (economie d'energie d'un iPhone) : l'image reste, sans bouton.
+          var essai = f.video.play();
+          if (essai) essai.catch(function (e) { if (e.name === 'NotAllowedError' || e.name === 'NotSupportedError') retirer(f); });
+        } else if (f.video) { f.joue = false; f.video.pause(); }
+      });
+    };
+    var vue = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) {
+        var f = films.find(function (x) { return x.place === e.target; });
+        clearTimeout(f.attente);
+        if (e.intersectionRatio >= 0.6) f.attente = setTimeout(function () { f.vu = true; deciderFilms(); }, 300);
+        else if (e.intersectionRatio < 0.3) { f.vu = false; deciderFilms(); }
+      });
+    }, { threshold: [0, 0.3, 0.6] });
+    places.forEach(function (place) {
+      films.push({ place: place, chapitre: place.closest('[data-chapitre-image]'), porte: porte && place.closest('.porte__scene') });
+      vue.observe(place);
+    });
+    document.addEventListener('visibilitychange', deciderFilms);
+    quitterFilms = function () { vue.disconnect(); document.removeEventListener('visibilitychange', deciderFilms); films.forEach(retirer); films = []; deciderFilms = quitterFilms = function () {}; };
+  }
+  var quitterFilms = function () {};
+
   /* La page n'est ecoutee pendant qu'elle defile qu'a l'ordinateur, pour ses deux grandes scenes. Au telephone, ecouter suffisait
      a faire attendre chaque image du defilement : 93 images sautees et 249 en retard sur 1 137, contre 0 et 11 sans ecoute
      (accueil, processeur ralenti quatre fois, 24/12/2026). */
@@ -1006,8 +1103,9 @@
     preparerTuiles();
     preparerSchemas();
     poserEntete = preparerEnteteAuPouce();
+    if (document.readyState === 'complete') preparerFilms(); else window.addEventListener('load', preparerFilms);
     window.addEventListener('resize', function () { if (ecoute) auDefilement(); }, { passive: true });
-    reduit.addEventListener('change', function () { if (reduit.matches) quitterGestes(); else preparerGestes(true); if (voyage) voyage.refaire(); ecouter(); });
+    reduit.addEventListener('change', function () { if (reduit.matches) { quitterGestes(); quitterFilms(); } else { preparerGestes(true); preparerFilms(); } if (voyage) voyage.refaire(); ecouter(); });
     large.addEventListener('change', function () { if (large.matches) quitterGestes(); else preparerGestes(true); if (voyage) voyage.refaire(); ecouter(); });
     if (large.matches) image();
     ecouter();

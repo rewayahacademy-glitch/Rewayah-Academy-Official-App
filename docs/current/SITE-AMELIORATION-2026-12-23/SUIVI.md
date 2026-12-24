@@ -1,6 +1,6 @@
 # Le site public : où en est chaque lot
 
-Relevé du 24/12/2026, 18 h 30 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
+Relevé du 24/12/2026, 19 h 01 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
 
 ## D'abord, ce qui est encore faux ou pas prouvé
 
@@ -22,8 +22,8 @@ Relevé du 24/12/2026, 18 h 30 UTC. Il se met à jour à chaque fusion et à cha
 | Pages juridiques, et huit retouches | Dans #1110 aussi ; remplace #1068 et #1078 pour le site | Des Conditions vraies et claires, version 2026-12-v1 du 24/12, écrites dans chaque langue d'après le contrat des familles | **En ligne** depuis le 24/12 (fiche `11`) |
 | Les visites lues dans les réglages, l'image des lettres, les autres langues relues | #1111, `claude/site-visites-et-lettres` | Le site dira toujours la vraie règle des visites, même si la direction la change ; l'anglais, l'espagnol et le portugais se lisent comme écrits sur place ; les lettres aux organisations montrent la vraie classe | **En ligne** depuis le 24/12 à 15 h 24 UTC, vérifié fichier par fichier ; l'image des lettres attend l'accord du directeur (fiche `13`) |
 | Le site au téléphone | #1119, fiche `15` | Au téléphone aussi, les titres se lèvent et les images s'ouvrent sous les yeux ; la page défile sans à-coup | **En ligne** depuis le 24/12, 17 h 54 UTC ; le site servi est identique à `main`, 302 fichiers sur 302. Pas vu sur un vrai téléphone |
-| Vérifier un document | #1122, fiche `16` | Un seul cadre : elle montre le papier, la réponse prend la place de la caméra | Codée et essayée le 24/12, planches acceptées par le pilote ; en ligne à la fusion |
-| Écrans animés | À venir, trois écrans de l'accueil d'abord | Elle voit l'application servir, en quelques secondes, dans sa langue | En cours |
+| Vérifier un document | #1122, fiche `16` | Un seul cadre : elle montre le papier, la réponse prend la place de la caméra | Fusionnée le 24/12 à 18 h 52 UTC, planches acceptées par le pilote |
+| Écrans animés | #1124, fiche `17` | Elle voit l'application servir, en quelques secondes, dans sa langue | Trois écrans de l'accueil acceptés par le pilote le 24/12, en ligne à la fusion ; tous les autres ensuite |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
 | 7. Présence extérieure | #1114, fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun, et une page privée pour le directeur, qui a deux réponses à donner. Rien n'est envoyé |
 

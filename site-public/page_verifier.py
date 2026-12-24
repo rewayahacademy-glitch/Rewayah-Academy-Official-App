@@ -216,7 +216,7 @@ PLUS: dict[str, dict] = {
             "coupe": ['Pas de connexion', 'Le lecteur n’a pas pu se charger. Retrouvez du réseau, puis réessayez.'],
             "refus": ['La caméra est bloquée', 'Autorisez-la pour ce site dans les réglages du navigateur, ou choisissez une photo du QR code.'],
             "prise": ['La caméra est déjà prise', 'Une autre application s’en sert. Fermez-la, puis réessayez.'],
-            "sans": ['Aucune caméra sur cet appareil', 'Choisissez une photo du QR code, ou écrivez le code du papier juste dessous.'],
+            "sans": ['La caméra n’est pas disponible ici', 'Choisissez une photo du QR code, ou écrivez le code du papier juste dessous.'],
             "ordinateur": ['Cet ordinateur n’a pas de caméra', 'Scannez ce code avec votre téléphone : la même page s’y ouvre. Ou écrivez le code du papier.'],
             "rien": ['Aucun QR code sur cette photo', 'Prenez-en une autre, de plus près et bien droite, ou écrivez le code du papier.'],
             "essayer": 'Réessayer',
@@ -290,7 +290,7 @@ PLUS: dict[str, dict] = {
             "coupe": ['No connection', 'The scanner could not load. Get back online, then try again.'],
             "refus": ['The camera is blocked', 'Allow this site to use it in your browser settings, or choose a photo of the QR code.'],
             "prise": ['The camera is in use', 'Another app is using it. Close that app, then try again.'],
-            "sans": ['No camera on this device', 'Choose a photo of the QR code, or type the code from the paper below.'],
+            "sans": ['The camera is not available here', 'Choose a photo of the QR code, or type the code from the paper below.'],
             "ordinateur": ['This computer has no camera', 'Scan this code with your phone to open the same page there. Or type the code from the paper.'],
             "rien": ['No QR code in this photo', 'Take another one, closer and straight on, or type the code from the paper.'],
             "essayer": 'Try again',
@@ -364,7 +364,7 @@ PLUS: dict[str, dict] = {
             "coupe": ['لا يوجد اتصال بالإنترنت', 'لم يُحمَّل قارئ الرموز. استعيدوا الاتصال ثم أعيدوا المحاولة.'],
             "refus": ['الكاميرا محجوبة', 'اسمحوا لهذا الموقع باستعمالها من إعدادات المتصفّح، أو اختاروا صورة لرمز QR.'],
             "prise": ['الكاميرا مشغولة', 'يستعملها تطبيق آخر. أغلقوه ثم أعيدوا المحاولة.'],
-            "sans": ['لا توجد كاميرا في هذا الجهاز', 'اختاروا صورة لرمز QR، أو اكتبوا رمز الورقة في الخانة أدناه.'],
+            "sans": ['الكاميرا غير متاحة هنا', 'اختاروا صورة لرمز QR، أو اكتبوا رمز الورقة في الخانة أدناه.'],
             "ordinateur": ['لا توجد كاميرا في هذا الحاسوب', 'امسحوا هذا الرمز بهاتفكم فتُفتح الصفحة نفسها عليه، أو اكتبوا رمز الورقة.'],
             "rien": ['لا يظهر رمز QR في هذه الصورة', 'التقطوا صورة أخرى من مسافة أقرب ومن غير ميل، أو اكتبوا رمز الورقة.'],
             "essayer": 'إعادة المحاولة',
@@ -438,7 +438,7 @@ PLUS: dict[str, dict] = {
             "coupe": ['Sin conexión', 'El lector no se ha podido cargar. Recupere la conexión e inténtelo de nuevo.'],
             "refus": ['La cámara está bloqueada', 'Autorícela para este sitio en los ajustes del navegador, o elija una foto del código QR.'],
             "prise": ['La cámara está ocupada', 'Otra aplicación la está usando. Ciérrela e inténtelo de nuevo.'],
-            "sans": ['Este dispositivo no tiene cámara', 'Elija una foto del código QR, o escriba el código del papel aquí debajo.'],
+            "sans": ['La cámara no está disponible aquí', 'Elija una foto del código QR, o escriba el código del papel aquí debajo.'],
             "ordinateur": ['Este ordenador no tiene cámara', 'Escanee este código con su teléfono: se abrirá en él esta misma página. O escriba el código del papel.'],
             "rien": ['No hay ningún código QR en esta foto', 'Haga otra, de más cerca y bien recta, o escriba el código del papel.'],
             "essayer": 'Reintentar',
@@ -512,7 +512,7 @@ PLUS: dict[str, dict] = {
             "coupe": ['Sem ligação', 'O leitor não carregou. Recupere a ligação e tente de novo.'],
             "refus": ['A câmara está bloqueada', 'Autorize-a para este site nas definições do navegador, ou escolha uma fotografia do código QR.'],
             "prise": ['A câmara está ocupada', 'Outra aplicação está a usá-la. Feche-a e tente de novo.'],
-            "sans": ['Este aparelho não tem câmara', 'Escolha uma fotografia do código QR, ou escreva o código do papel aqui em baixo.'],
+            "sans": ['A câmara não está disponível aqui', 'Escolha uma fotografia do código QR, ou escreva o código do papel aqui em baixo.'],
             "ordinateur": ['Este computador não tem câmara', 'Leia este código com o seu telemóvel: a mesma página abre-se nele. Ou escreva o código do papel.'],
             "rien": ['Não há código QR nesta fotografia', 'Tire outra, de mais perto e bem direita, ou escreva o código do papel.'],
             "essayer": 'Tentar de novo',
@@ -861,7 +861,7 @@ function trouve(x){eteindre();if(navigator.vibrate)navigator.vibrate(40);var c=d
 function regarder(lit){if(!flux)return;(V.videoWidth?lit(V,V.videoWidth,V.videoHeight):Promise.resolve()).catch(function(){}).then(function(x){if(!flux)return;if(x)trouve(x);else tour=setTimeout(regarder,120,lit)})}
 function ouvrir(){
  if(flux||ouvrant)return;ouvrant=1;S.setAttribute('aria-busy','true');
- Promise.all([preparer(),navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1280}}})])
+ Promise.all([preparer(),Promise.resolve().then(function(){return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1280}}})})])
  .then(function(r){flux=r[1];if(d.hidden){eteindre();return}
   V.srcObject=flux;return V.play().then(function(){montrer('visee');C.scrollIntoView({block:'nearest'});$('.visee .fermer').focus({preventScroll:true});annoncer(X.consigne);
    var piste=flux.getVideoTracks()[0];L.hidden=!(piste.getCapabilities&&piste.getCapabilities().torch);L.setAttribute('aria-pressed','false');L.setAttribute('aria-label',X.lampe);regarder(r[0])})})
@@ -887,8 +887,9 @@ F.onsubmit=function(e){e.preventDefault();eteindre();verifier(lire(I.value))};
 C.hidden=F.hidden=$('.discret').hidden=false;
 var q=lire(new URLSearchParams(location.search).get('c')).slice(0,12);
 if(q){I.value=grouper(q);verifier(q)}
-if(q.length!==12){montrer('invite');
- var m=navigator.mediaDevices;(m&&m.getUserMedia?m.enumerateDevices():Promise.resolve([])).then(function(l){if(!l.some(function(x){return x.kind==='videoinput'})){depart='sans';if(vue.classList.contains('invite'))avis('sans')}},function(){})}
+if(q.length!==12)montrer('invite');
+// Sans camera (un ordinateur, le navigateur d'une messagerie), on ne propose jamais de scanner : ni a l'arrivee, ni apres une reponse.
+var m=navigator.mediaDevices;(m&&m.getUserMedia?m.enumerateDevices():Promise.resolve([])).then(function(l){if(!l.some(function(x){return x.kind==='videoinput'})){depart='sans';if(vue.classList.contains('invite'))avis('sans')}},function(){});
 })();
 """
 

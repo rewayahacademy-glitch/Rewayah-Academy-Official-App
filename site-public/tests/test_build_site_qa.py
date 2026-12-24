@@ -205,6 +205,8 @@ class GeneratedSiteQA(unittest.TestCase):
                 "logo-horizontal-rtl.svg",
                 "logo-horizontal-ink-rtl.svg",
                 "logo-horizontal-white-rtl.svg",
+                # Les ecrans animes (directeur, 24/12/2026) : leurs regles sont dans tests/test_films.py.
+                *(f.name for f in (SITE / "assets").glob("film-*")),
             } | scenes,
         )
         self.assertFalse((self.output / "fr" / "assets" / "prototype.html").exists())
