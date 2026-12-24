@@ -250,3 +250,12 @@ Le pilote en citait quatre. Le contrôle écrit pour cela en a trouvé treize, d
 
 - **La réponse de Bilal à Khadija** quand il éternue (« Qu'Allah vous guide et améliore votre état », al-Boukhârî 6224) n'est pas dans le jeu : elle attend la relecture. Elle est sur la page de relecture du directeur.
 - « Réduire les animations », réglé sur l'appareil : la mer ne bouge plus, le soleil change de place d'un coup. À 640 sur 360 et à 320 sur 568, rien ne se chevauche.
+
+## 17. Après la prière (pilote, 24/12/2026, 05 h 54 UTC)
+
+« Les paroles après la prière : d'accord pour une partie à la fin de « La prière », sans livre ni migration, mais elle passe APRÈS les points 3 et 4 […], et elle va d'abord sur la page de relecture du directeur, avec ses sources. »
+
+- **Écrit** : sept pages courtes, `APRES-LA-PRIERE.md`, sur la page de relecture du directeur le 24/12. Rien dans un livre, rien dans l'application.
+- **Choix de l'agent**, d'après la consigne du directeur pour les débutants (« on ne leur donne pas […] toutes les invocations ») : les paroles les plus courtes de la liste du cheikh Ibn Baz, dans son ordre. Les autres (« lâ hawla… », « lâ mâni'a… », Âyat al-Kursî, les dix fois de l'aube et du coucher du soleil) sont écrites pour l'enseignant, et le directeur peut en demander une tout de suite.
+- **Pas trouvé** : ce que le cheikh dit de la voix d'une femme pour ces paroles-ci. Les pages n'en parlent pas, et la page du directeur le dit.
+- **Un dessin nouveau** : assis après le salut, la main droite de près, un doigt plié. Les autres pages reprennent le dessin de l'assise.

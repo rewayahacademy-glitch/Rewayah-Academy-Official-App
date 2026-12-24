@@ -19,8 +19,8 @@ PARTIES = {
     "Les sourates courtes": "sourates",
     "Juz 'Amma en grands mots": "coran",
 }
-# Pas encore dans l'application : l'adhan attend la relecture du directeur, les lignes bord a bord la nouvelle mise en page.
-IGNOREES = {"L'adhân, l'iqâma, la prosternation de récitation"}
+# Pas encore dans l'application : l'adhan et les paroles d'apres la priere attendent la relecture du directeur, les lignes bord a bord la nouvelle mise en page.
+IGNOREES = {"L'adhân, l'iqâma, la prosternation de récitation", "Après la prière"}
 EN_ATTENTE = "pas encore dans l'application"
 
 document, application = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])

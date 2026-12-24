@@ -1,5 +1,5 @@
 /**
- * La page « À relire par le directeur ». En tête, ce qui attend encore : l'adhân, l'iqâma et la prosternation de récitation, qu'il a demandés ; les groupes de mots du livre des voyelles, par paquets de vingt (pilote, 23/12/2026), et les textes ajoutés depuis sa relecture.
+ * La page « À relire par le directeur ». En tête, ce qui attend encore : l'adhân, l'iqâma et la prosternation de récitation, qu'il a demandés ; les paroles d'après la prière (pilote, 24/12/2026) ; les groupes de mots du livre des voyelles, par paquets de vingt (pilote, 23/12/2026), et les textes ajoutés depuis sa relecture.
  * Puis ce qui est décidé : ses réponses du 23/12/2026, mot pour mot, et celles du pilote, à sa demande (« le reste tu arbitres pour le bien des élèves »). Puis, repliés, tous les textes des trois livres illustrés, chacun avec
  * son dessin et sa source, et le sens en anglais, qui reste fermé dans l'application.
  *   node page/a-relire.mjs <dossier de sortie>
@@ -12,7 +12,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mushaf, nomsLatins } from "./donnees.mjs";
 const ici = dirname(fileURLToPath(import.meta.url)), racine = join(ici, ".."), depot = join(racine, "../.."), [sortie = join(racine, "sortie-relire")] = process.argv.slice(2);
-const { paroles: R, livres, attente: AT, en: EN } = JSON.parse(readFileSync(join(depot, "outils/supports-classe/illustres.json"), "utf8")), contenu = readFileSync(join(depot, "docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md"), "utf8"), liste = readFileSync(join(depot, "docs/current/SUPPORTS-BIBLIOTHEQUE/INVOCATIONS-QUOTIDIENNES.md"), "utf8"), references = ["REFERENCES-LECONS-VIVANTES", "APPEL-ET-PROSTERNATION"].map((x) => readFileSync(join(depot, `docs/current/SUPPORTS-BIBLIOTHEQUE/${x}.md`), "utf8")).join("\n");
+const { paroles: R, livres, attente: AT, en: EN } = JSON.parse(readFileSync(join(depot, "outils/supports-classe/illustres.json"), "utf8")), contenu = readFileSync(join(depot, "docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md"), "utf8"), liste = readFileSync(join(depot, "docs/current/SUPPORTS-BIBLIOTHEQUE/INVOCATIONS-QUOTIDIENNES.md"), "utf8"), references = ["REFERENCES-LECONS-VIVANTES", "APPEL-ET-PROSTERNATION", "APRES-LA-PRIERE"].map((x) => readFileSync(join(depot, `docs/current/SUPPORTS-BIBLIOTHEQUE/${x}.md`), "utf8")).join("\n");
 
 // ───────── Les dessins, tels qu'ils sont dans les livres ─────────
 const js = await build({ stdin: { contents: 'export { imageDe } from "./moteur/illustre";', resolveDir: racine, loader: "ts" }, bundle: true, write: false, format: "esm", platform: "neutral", mainFields: ["module", "main"], jsx: "automatic", jsxImportSource: "preact", alias: { react: "preact/compat" }, nodePaths: (process.env.NODE_PATH ?? "").split(":").filter(Boolean) });
@@ -20,14 +20,14 @@ const { imageDe } = await import("data:text/javascript;base64," + Buffer.from(js
 
 // ───────── Les sources ─────────
 /** L'adresse entière d'une réponse du cheikh Ibn Baz, telle qu'elle est dans les références, relue à la source. */
-const reponse = (n, mots = `réponse ${n}`) => { const m = references.match(new RegExp(`https://binbaz\\.org\\.sa/fatwas/${n}/[^)\\s]+`)); if (!m) throw new Error("adresse absente des références : " + n); return `<a href="${m[0]}">${mots}</a>`; };
-const leconAudio = (n, mots = `leçon ${n}`) => { const m = references.match(new RegExp(`https://binbaz\\.org\\.sa/audios/${n}/[^)\\s]+`)); if (!m) throw new Error("leçon absente des références : " + n); return `<a href="${m[0]}">${mots}</a>`; };
+const reponse = (n, mots = `réponse ${n}`) => { const m = references.match(new RegExp(`https://binbaz\\.org\\.sa/fatwas/${n}/[^)>\\s]+`)); if (!m) throw new Error("adresse absente des références : " + n); return `<a href="${m[0]}">${mots}</a>`; };
+const leconAudio = (n, mots = `leçon ${n}`) => { const m = references.match(new RegExp(`https://binbaz\\.org\\.sa/audios/${n}/[^)>\\s]+`)); if (!m) throw new Error("leçon absente des références : " + n); return `<a href="${m[0]}">${mots}</a>`; };
 const LIVRET = "https://risala.prh.gov.sa/az/contents/106", livret = (p) => `${/[,e]/.test(p) ? "Points" : "Point"} ${p}.`;
 const h = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), fr = (t) => h(t).replace(/« /g, "«\u00a0").replace(/ (?=[»?!:;])/g, "\u00a0").replace(/[^\s\u00a0«».,;:()]*[^\s\u00a0«».,;:()]-[^\s\u00a0«».,;:()]+/g, '<span class="uni">$&</span>').replace(/ﷺ/g, '<span class="salla" lang="ar">ﷺ</span>');
 /** La virgule n'est pas de la parole : un blanc. */
 /** Du Coran : l'écriture du Moushaf. Tout le reste : l'écriture courante, où le ي final porte ses deux points (pilote, 24/12/2026). */
 const MOTS = new Set(Object.values(mushaf()).flatMap((v) => v.split(" "))), sorte = (t) => (t.split(/[\s،]+/).filter(Boolean).every((m) => MOTS.has(m)) ? "ar" : "ar courant");
-const arabe = (t) => `<p class="${sorte(t)}" lang="ar">${h(t).replace(/،\s*/g, " <i></i>")}</p>`;
+const arabe = (t) => (Array.isArray(t) ? `<p class="${sorte(t.join(" "))}" lang="ar">${t.map(h).join(' <i class="ligne"></i>')}</p>` : `<p class="${sorte(t)}" lang="ar">${h(t).replace(/،\s*/g, " <i></i>")}</p>`);
 const bloc = (debut) => { const l = contenu.split("\n").find((x) => x.startsWith("> ") && x.replace(/[\u064b-\u0652\u0670]/g, "").startsWith("> " + debut)); if (!l) throw new Error("introuvable dans le document : " + debut); return l.slice(2).trim(); };
 const entier = (...noms) => noms.map((n) => R[n].ar).join("، ");
 
@@ -70,7 +70,7 @@ const VOUS = [
 // ───────── Un texte ─────────
 let n = 0; const vues = new Set();
 const CRAYON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.4L16.2 4.4a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.4 19 4 20zM14 6.6l3.4 3.4"/></svg>';
-const texte = ({ id, image, quand, ar, sens, source, plus = "" }) => { if (vues.has(id)) throw new Error("deux fois " + id); vues.add(id); if (ar) n++; const q = fr(quand); return `<article class="texte${image ? "" : " nu"}${ar && ar.length > 130 ? " long" : ""}"${ar?.includes("\u06e9") ? " data-sajda" : ""}>${image ? dessin(image) : ""}<p class="quand">${q}</p><button type="button" class="signal" aria-pressed="false" data-id="${id}" aria-label="À corriger : ${quand.replace(/"/g, "&quot;")}">${CRAYON}</button>${ar ? arabe(ar) : ""}${sens ? `<p class="sens">${fr(sens)}</p>` : ""}<p class="source">${source}</p>${plus}</article>`; };
+const texte = ({ id, image, /** Un dessin vu de plus près. */ vue, quand, ar, sens, source, plus = "" }) => { if (vues.has(id)) throw new Error("deux fois " + id); vues.add(id); if (ar) n++; const q = fr(quand); return `<article class="texte${image ? "" : " nu"}${ar && ar.length > 130 ? " long" : ""}"${ar?.includes("\u06e9") ? " data-sajda" : ""}>${image ? (vue ? dessin(image).replace(/viewBox="[^"]+"/, `viewBox="${vue}"`) : dessin(image)) : ""}<p class="quand">${q}</p><button type="button" class="signal" aria-pressed="false" data-id="${id}" aria-label="À corriger : ${quand.replace(/"/g, "&quot;")}">${CRAYON}</button>${ar ? arabe(ar) : ""}${sens ? `<p class="sens">${fr(sens)}</p>` : ""}<p class="source">${source}</p>${plus}</article>`; };
 const fin = (id, t) => `<div class="fini"><button type="button" aria-pressed="false" data-id="${id}">${t}</button><span hidden>C'est noté.</span></div>`;
 
 const A = livres.ablutions.pages, P = livres.priere.pages, page = (L, parole) => L.find((p) => p.parole === parole), sansFin = (t) => t.replace(/ (Tout bas, )?[Oo]n dit\u00a0?\s?:$/, "").replace(/, et on dit\u00a0?\s?:$/, ".").replace(/\u00a0/g, " ").trim();
@@ -153,6 +153,17 @@ const appel = `<section id="appel"><h2>${fr("L'adhân, l'iqâma, la prosternatio
   texte({ id: "st-releve", image: "lecteur", quand: `${dit("On se relève sans rien dire")} ${attendue("On se relève sans rien dire").note.replace(/\u00a0/g, " ")}`, source: `${reponse(15006, "Réponse 15006")}.` }),
   texte({ id: "st-sunna", image: "lecteur", quand: `${dit("C'est une sunna")} Pour une femme ou une fille : c'est mieux aussi avec son voile.`, source: `Une sunna : ${reponse(4644)}. Les ablutions, la qibla : ${reponse(10609)}. Le voile : ${reponse(12420, "réponses 12420")} et ${reponse(16954, "16954")}.` }),
 ].join("\n")}${fin("relu-tilawa", "J'ai relu la prosternation")}</section>`;
+// ───────── Après la prière : les paroles les plus courtes de la liste du cheikh Ibn Baz (APRES-LA-PRIERE.md). Rien n'entre dans un livre avant sa relecture. ─────────
+const AP = AT.apres, sans = (x) => x.replace(/\u00a0/g, " "), dire = (i) => sans(AP[i].geste), noter = (i) => sans(AP[i].note), ensemble = (nom) => [RA[`${nom}-1`], RA[`${nom}-2`]], ouvre = ["112:1", "113:1", "114:1"].map((k) => mushaf()[k]);
+if (AP.length !== 7 || AP.map((p) => p.parole ?? "").join() !== "astaghfir,paix-1,paix-2,trente-trois,cent-1,cent-2," || AP[0].fois !== 3 || AP[3].fois !== 33 || !/Al-Ikhlâs, Al-Falaq et An-Nâs/.test(AP[6].geste)) throw new Error("les pages d'après la prière ont changé : revoir la section");
+const apres = `<section id="apres"><h2>${fr("Après la prière")}</h2><p>${fr("Sept pages courtes, pour la fin de « La prière ». Le cheikh Ibn Baz donne une liste plus longue. Pour des débutants, nous avons gardé ses paroles les plus courtes, dans son ordre. Elles ne sont dans aucun livre avant votre relecture.")}</p>${[
+  texte({ id: "ap-pardon", image: AP[0].dessin, quand: `${dire(0).replace(/ On dit :$/, "")} ${noter(0)} Trois fois :`, ar: RA.astaghfir.ar, sens: RA.astaghfir.fr + ".", source: `Muslim 591. ${reponse(4149, "Réponse 4149")}. Assis, face à la qibla, et la prière valable sans elles : ${reponse(10920)}.` }),
+  texte({ id: "ap-paix", image: AP[1].dessin, quand: "Puis, une fois :", ar: ensemble("paix").map((x) => x.ar).join("، "), sens: `${ensemble("paix").map((x) => x.fr + ".").join(" ")} ${noter(1)}`, source: `An-Nasâ'î 1337, authentique (al-Albânî) ; Muslim 592. ${reponse(4149, "Réponse 4149")}. Le nom d'Allah : Al-Hachr, 23 ; ${leconAudio(2067)}.` }),
+  texte({ id: "ap-trente-trois", image: AP[3].dessin, vue: "640 300 332 360", quand: `${dire(3).replace(/ On dit :$/, "")} Trente-trois fois :`, ar: RA["trente-trois"].ar, sens: `${RA["trente-trois"].fr}. ${noter(3)}`, source: `Al-Bukhârî 843. Les trois ensemble, c'est plus facile : ${reponse(5208)}. La main droite : Abû Dâwûd 1502 ; ${reponse(4147)}.` }),
+  texte({ id: "ap-cent", image: AP[4].dessin, quand: dire(4), ar: ensemble("cent").map((x) => x.ar).join("، "), sens: ensemble("cent").map((x) => x.fr + ".").join(" "), source: `Muslim 597. ${reponse(11352, "Réponse 11352")}.` }),
+  texte({ id: "ap-sourates", image: AP[6].dessin, quand: dire(6), ar: ouvre, source: `${reponse(4149, "Réponses 4149")} et ${reponse(7665, "7665")}. Pour Al-Falaq et An-Nâs, le hadith : Abû Dâwûd 1523, authentique (al-Albânî).` }),
+  texte({ id: "ap-plus-tard", quand: "Pour plus tard : l'enseignant le sait, les pages n'en parlent pas", sens: "Juste après « wa-l-ikrâm », les mots de « pour faire 100 », une fois ou trois : l'élève qui les sait n'a rien de plus à apprendre. Puis « Lâ hawla wa lâ quwwata illâ billâh » et sa suite ; « Allâhumma lâ mâni'a limâ a'tayt ». Après l'aube et le coucher du soleil, dix fois « Lâ ilâha illa-llâh… yuhyî wa yumît ». Enfin, avant les trois sourates, Âyat al-Kursî. Vous en voulez une tout de suite ? Touchez le crayon et dites laquelle.", source: `Toute la liste : ${reponse(4149, "réponses 4149")} et ${reponse(15273, "15273")}.` }),
+].join("\n")}<p class="a-savoir">${fr("Une chose que nous n'avons pas trouvée chez le cheikh Ibn Baz : si une femme dit ces paroles-ci à voix haute. Les pages ne parlent pas de la voix.")}</p>${fin("relu-apres", "J'ai relu ces paroles")}</section>`;
 // ───────── Les lignes de Juz 'Amma qui finissent encore sur un petit mot en attente (pilote, 24/12/2026, 02 h 30) : la liste vient de grands_mots.py, la raison est écrite ici, une par une ─────────
 const AGES = { enfants: "6 à 13 ans", adolescents: "14 à 17 ans", adultes: "Adultes" }, SAUF = "« Sauf » reste avec ce qui est nié : l'élève entend que la suite vient", TROU = "Sinon, la ligne aurait un grand trou", CHOISIE = "Sur la page que vous avez choisie";
 const POURQUOI = { "78:2": CHOISIE, "78:3": CHOISIE, "86:8": "Sinon, la ligne finirait sur « sur », ce qui est pire", "88:20": TROU, "92:4": TROU, "98:4": "Un long verset, sur une seule page : partout ailleurs, la coupe serait pire" };
@@ -218,6 +229,6 @@ const textes = `<section id="textes"><h2>Tous les textes, avec leurs sources</h2
 ].join("\n")}</section>`;
 
 let html = readFileSync(join(ici, "a-relire.html"), "utf8"); const met = (a, b) => { if (!html.includes(a)) throw new Error(a); html = html.replaceAll(a, () => b); };
-met("<!--SECTIONS-->", [appel, points, lecture, ablutionsPlus, nouveau, lignes, decisions, textes].join("\n")); met("<!--RESTE-->", String(reste.length));
+met("<!--SECTIONS-->", [appel, apres, points, lecture, ablutionsPlus, nouveau, lignes, decisions, textes].join("\n")); met("<!--RESTE-->", String(reste.length));
 mkdirSync(join(sortie, "polices"), { recursive: true }); for (const f of ["UthmanicHafs-v-3.0.ttf", "UthmanTahaNaskh-Regular.otf"]) copyFileSync(join(depot, "assets/fonts", f), join(sortie, "polices", f)); writeFileSync(join(sortie, "index.html"), html);
 console.log("À RELIRE", n, "textes,", VOUS.length + PILOTE.length, "décisions,", reste.length, "groupes de mots à relire sur", groupes.size + ",", sensEn.size, "sens en anglais,", Math.round(html.length / 1024), "Ko");

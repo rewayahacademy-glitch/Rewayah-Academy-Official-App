@@ -17,7 +17,7 @@ Deux précisions sont ajoutées, au point 15 et au point 17 : « Allâhu akbar �
 
 Il a aussi répondu « Oui, l'ajouter » pour **le petit alif** de « إِلَٰهَ » et de « الرَّحْمَٰنِ » : il est dans tout ce fichier.
 
-**L'adhân, l'iqâma et la prosternation de récitation**, demandés par le directeur le 23/12/2026, sont dans `docs/current/SUPPORTS-BIBLIOTHEQUE/APPEL-ET-PROSTERNATION.md` (branche `claude/supports-vivants`). Ils attendent sa relecture ; l'examen de fin des bases ne les vérifie pas.
+**L'adhân, l'iqâma et la prosternation de récitation**, demandés par le directeur le 23/12/2026, sont dans `docs/current/SUPPORTS-BIBLIOTHEQUE/APPEL-ET-PROSTERNATION.md` (branche `claude/supports-vivants`). Ils attendent sa relecture ; l'examen de fin des bases ne les vérifie pas. De même **les paroles d'après la prière** (pilote, 24/12/2026) : `docs/current/SUPPORTS-BIBLIOTHEQUE/APRES-LA-PRIERE.md`.
 
 **Comment lire ce fichier.** Chaque parole a trois lignes : l'arabe vocalisé, la translittération (â, î, û pour les voyelles longues ; ' pour la lettre ع), le sens en français. Le sens aide à comprendre ; il ne remplace jamais l'arabe, et on ne prie qu'en arabe.
 

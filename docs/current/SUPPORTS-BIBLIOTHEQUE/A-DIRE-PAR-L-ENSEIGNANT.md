@@ -147,6 +147,17 @@ Ces pages attendent la relecture du directeur. La source de chaque ligne est dan
 - On ne répond pas au muezzin pendant sa propre prière.
 - Quand un élève lit un verset de prosternation : l'enseignant se prosterne, et les élèves avec lui. S'il ne le fait pas, il n'y a pas de mal. L'élève qui répète le verset pour l'apprendre se prosterne la première fois ; cela suffit.
 
+## Après la prière
+
+Ces pages attendent la relecture du directeur. La source de chaque ligne est dans `APRES-LA-PRIERE.md`.
+
+- Pour les apprendre : l'enseignant dit, puis un élève à la fois. Après la prière, chacun les dit pour soi : jamais tous ensemble, d'une seule voix.
+- C'est recommandé, pas obligatoire : la prière est valable sans ces paroles.
+- « Yâ dha-l-jalâl », ou sans « yâ » : les deux sont justes. Un élève qui l'a appris sans « yâ » n'a rien à corriger.
+- Les trois paroles ensemble, trente-trois fois ; ou trente-trois fois chacune : les deux sont permis. Ensemble, c'est plus facile. D'autres comptes sont justes aussi, comme trente-quatre « Allâhou akbar » pour faire cent.
+- La main droite est mieux pour compter ; les deux mains sont permises.
+- Pour plus tard, dans cet ordre : juste après « wa-l-ikrâm », les mots de « pour faire 100 », une fois ou trois ; « lâ hawla wa lâ qouwwata illâ billâh » et sa suite ; « Allâhoumma lâ mâni'a limâ a'tayt » ; après l'aube et le coucher du soleil, dix fois « lâ ilâha illa-llâh… youhyî wa youmît » ; et, avant les trois sourates, Âyat al-Koursî.
+
 ## Juz 'Amma en grands mots
 
 **Dans tout le livre.**

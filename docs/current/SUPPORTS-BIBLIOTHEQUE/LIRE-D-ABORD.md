@@ -19,22 +19,23 @@ Le même message confie le suivi et les décisions de toutes les sessions au pil
 
 | | Support de classe : des pages normales, sans jeu, sans personnage, sans son | Où on en est, le 24/12 |
 |---|---|---|
-| 1 | **Juz 'Amma en grands mots** : Al-Fatiha et le dernier juz | Fait : 142, 114 et 74 pages selon la taille. Chaque mot relu par programme contre le Mushaf de l'application. Les fins de ligne et quatre pages qui finissent dans un verset sont **à relire par un enseignant** |
+| 1 | **Juz 'Amma en grands mots** : Al-Fatiha et le dernier juz | Fait : 139, 113 et 75 pages selon la taille. **En ligne.** Chaque mot relu par programme contre le Mushaf de l'application. Les fins de ligne et quatre pages qui finissent dans un verset sont **à relire par un enseignant** |
 | 2 | **Apprendre à lire**, un seul livre, quatre parties | |
-| | 1. Les lettres, avec tout l'alphabet en première page | Fait : 407 lignes. Contrôlé par programme, relu par un second agent. **À relire par un enseignant** |
+| | 1. Les lettres, avec tout l'alphabet en première page | Fait : 407 lignes. **En ligne.** Contrôlé par programme, relu par un second agent. **À relire par un enseignant** |
 | | 2. Lire avec les voyelles, jusqu'à la chadda | Fait : 650 lignes. **Fermé** : 160 groupes de mots attendent la relecture du directeur |
-| | 3. Lire dans le Coran | Fait : 225 lignes, presque toutes de vrais versets. Relu par trois agents. **À relire par un enseignant** |
-| | 4. Les sourates courtes, d'Al-Masad à Az-Zalzalah, leçon par leçon ; et les deux dernières règles, chacune le jour où elle reçoit son nom | Fait : quatorze leçons, sept révisions, 43, 36 et 29 pages. Chaque page de sourate est celle de Juz 'Amma, ligne pour ligne. **À relire par un enseignant.** Pas encore dans l'application : une PR à part, après celle des cinq livres |
-| 3 | **Les ablutions** : un geste, un dessin, une parole | Fait : 14 pages, garçon et fille, homme et femme. Comparées à leurs sources. **À relire par le directeur** |
-| 4 | **La prière** | Fait : 27 pages. Relue par le directeur (23/12) |
-| 5 | **Les invocations quotidiennes** | Fait : 19 pages. Relues par le directeur (23/12), sauf les deux paroles dites à une femme |
+| | 3. Lire dans le Coran | Fait : 225 lignes, presque toutes de vrais versets. **En ligne.** Relu par trois agents. **À relire par un enseignant** |
+| | 4. Les sourates courtes, d'Al-Masad à Az-Zalzalah, leçon par leçon ; et les deux dernières règles, chacune le jour où elle reçoit son nom | Fait : quatorze leçons, sept révisions, 43, 36 et 29 pages. Chaque page de sourate est celle de Juz 'Amma, ligne pour ligne. **En ligne** depuis le 24/12, 10 h 52 UTC (#1098). **À relire par un enseignant** |
+| 3 | **Les ablutions** : un geste, un dessin, une parole | Fait : 14 pages, garçon et fille, homme et femme. **En ligne.** Comparées à leurs sources. **À relire par le directeur** |
+| 4 | **La prière** | Fait : 27 pages. **En ligne.** Relue par le directeur (23/12) |
+| 5 | **Les invocations quotidiennes** | Fait : 19 pages. **En ligne.** Relues par le directeur (23/12), sauf les deux paroles dites à une femme |
 | | L'adhân, l'iqâma, la prosternation de récitation | Écrits, avec leurs sources et leurs dessins (`APPEL-ET-PROSTERNATION.md`). Dans aucun livre avant la relecture du directeur ; ils iront à la fin de « La prière » |
+| | Après la prière | Sept pages courtes, avec leurs sources et leurs dessins (`APRES-LA-PRIERE.md`). Dans aucun livre avant la relecture du directeur ; elles iront à la fin de « La prière » |
 
-Tout se feuillette sur la page privée, « Les pages pour la classe » (https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi). **La mise dans l'application** est sur la branche `claude/supports-bibliotheque`, pas en ligne (`DANS-L-APPLICATION.md`). **Aucun enfant n'a essayé.**
+Tout se feuillette sur la page privée, « Les pages pour la classe » (https://claude.ai/artifact/2rBv5ZgbVNCxfPj7GazMwi). **Dans l'application** depuis le 24/12 : les cinq livres (#1096), ouverts aux inscrits à 5 h 52 UTC, puis « Les sourates courtes » (#1098) ; ce qui reste à prouver est dans `DANS-L-APPLICATION.md`. Les ornements du Moushaf dans ces pages : branche `claude/livres-ornements`. **Aucun enfant n'a essayé.**
 Les phrases des pages illustrées existent en français et en anglais ; seul le français s'ouvre. Le poular attend.
 
 **Ensuite seulement**, côté élève : « Réviser » et « Rattraper ce cours », à l'endroit exact où la classe s'est arrêtée, avec les jeux poussés à fond, des objectifs clairs et la voix du
-lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ici là.** Rien n'entre dans l'application sans l'accord du pilote.
+lecteur. Les leçons jouées déjà faites y serviront. **Un premier jeu d'abord, « Les points »** (pilote, 24/12, sur la commande du directeur : chaque support « en texte et en version jouée ») : PR #1101, en brouillon ; les autres après lui. Rien n'entre dans l'application sans l'accord du pilote.
 
 ## 3. Ce que doit être une page de classe
 
@@ -110,13 +111,14 @@ La seule question de ce plan (« le Coran de l'enfant muet, ou une récitation p
 
 | Fichier | Ce qu'il dit |
 |---|---|
-| **La page « À relire par le directeur »** (https://claude.ai/artifact/CgdA4fsFnvGkPJSuzvDGUB) | En tête, ce qui attend : les 160 groupes de mots du livre des voyelles pas encore relus, chacun avec le verset autour, par paquets de vingt ; et les deux paroles dites à une femme. Puis ce qui est décidé, avec un crayon pour y revenir. Puis, repliés, tous les textes des trois livres illustrés, avec leur dessin et leur source, et l'anglais. Ses réponses se lisent dans la base de la page, collection `relecture` (un paquet : `paquet-<n>` ; un groupe de mots : `v-<sourate>-<verset>-<premier mot>-<dernier mot>` ; une décision : `d-<nom>`). Elle se refait avec `node page/a-relire.mjs <dossier>`, depuis `outils/supports-vivants` |
+| **La page « À relire par le directeur »** (https://claude.ai/artifact/CgdA4fsFnvGkPJSuzvDGUB) | En tête, ce qui attend : l'adhân, l'iqâma et la prosternation ; après la prière ; les dix-huit points des sourates courtes ; les 160 groupes de mots du livre des voyelles pas encore relus, chacun avec le verset autour, par paquets de vingt ; les trois ajouts des ablutions ; les deux paroles dites à une femme ; quatorze lignes de Juz 'Amma. Puis ce qui est décidé, avec un crayon pour y revenir. Puis, repliés, tous les textes des trois livres illustrés, avec leur dessin et leur source, et l'anglais. Ses réponses se lisent dans la base de la page, collection `relecture` (un paquet : `paquet-<n>` ; un groupe de mots : `v-<sourate>-<verset>-<premier mot>-<dernier mot>` ; une décision : `d-<nom>`). Elle se refait avec `node page/a-relire.mjs <dossier>`, depuis `outils/supports-vivants` |
 | `A-DIRE-PAR-L-ENSEIGNANT.md` | Ce que l'enseignant dit, sans que la page le porte : les quatre parties d'« Apprendre à lire », leçon par leçon, et le Coran aux grands mots. À relire par un enseignant |
 | **`DECISIONS-2026-12-23.md`** | Les réponses du directeur mot pour mot, les décisions du pilote, et ce qui s'ouvre, livre par livre |
 | `PRIERE-CINQ-POINTS.md` | Ce que le livret du cheikh Ibn Baz répond aux cinq points « à vérifier par le directeur » |
 | `ORDRE-SUPPORTS-VIVANTS-2026-12-22.md` | Toutes les demandes du directeur, mot pour mot, dans l'ordre |
 | `DANS-L-APPLICATION.md` | Les livres dans l'application : ce que chacun voit, ce qui est réutilisé, les deux migrations, ce qui bouge, ce qui n'est pas prouvé. À lire avant tout code |
 | `INVOCATIONS-QUOTIDIENNES.md` | La liste, relue par le directeur, avec la source de chacune |
+| `APPEL-ET-PROSTERNATION.md`, `APRES-LA-PRIERE.md` | Ce qui ira à la fin de « La prière » : les textes, les sources, ce que l'enseignant sait. Pas encore relus par le directeur |
 | `DU-COURS-A-LA-MAISON.md`, `INTERACTIONS-SUPPORTS.md`, `SCENARIO-LETTRES.md` | Côté élève, pour la suite |
 | `LECONS-VIVANTES-ETAT.md` | L'état des leçons jouées, et ce qui manque |
 | `REFERENCES-LECONS-VIVANTES.md` | Les études, les sources religieuses, les voix et leurs droits |

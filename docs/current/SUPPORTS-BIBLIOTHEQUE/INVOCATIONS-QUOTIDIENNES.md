@@ -61,7 +61,7 @@ al-Muslim. Les leçons du cheikh Ibn Baz sont sur son site (https://binbaz.org.s
 ## Ce qui est laissé pour plus tard, et pourquoi
 
 - **Les paroles du matin et du soir, celles après l'appel à la prière, celle du voyage** : longues. Pour les élèves qui savent déjà celles-ci.
-- **Les paroles après la prière** : elles vont dans le livre de la prière, pas ici. Celles des ablutions y sont déjà.
+- **Les paroles après la prière** : elles vont dans le livre de la prière, pas ici (`APRES-LA-PRIERE.md`). Celles des ablutions y sont déjà.
 - **« Bismillâhi walajnâ… » en rentrant à la maison** : le cheikh Ibn Baz juge ce hadith bon (sur son site, « fatwas », 9871) ; plus court pour un débutant : « Bismillâh », puis le salut.
 - **« Louange à Allah qui a éloigné de moi le mal » en sortant des toilettes** : le cheikh Ibn Baz dit que le hadith est faible (leçon 310) ; on garde « Ghufrânak ».
 

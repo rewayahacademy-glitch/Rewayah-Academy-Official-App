@@ -116,7 +116,7 @@ INVOCATIONS = {
 FEMME = "À une femme, on dit :"
 NOTES = {6: (" (à une femme : yarhamuki-llâh)", FEMME), 8: (" (à une femme : jazâki-llâhu khayran)", FEMME), 14: (", puis on salue ceux qui sont là", "Puis on salue ceux qui sont là.")}
 
-# ───────── En attente : l'adhan, l'iqama, la prosternation de recitation ─────────
+# ───────── En attente : l'adhan, l'iqama, la prosternation de recitation ; apres la priere ─────────
 # Demandes par le directeur le 23/12/2026, ecrits dans `docs/current/SUPPORTS-BIBLIOTHEQUE/APPEL-ET-PROSTERNATION.md`, avec la source de chaque page. RIEN N'ENTRE DANS UN LIVRE AVANT SA RELECTURE :
 # ces pages sont a part (`attente` dans le fichier), et seule sa page de relecture les montre. Relues, elles iront a la fin du livre « La priere », et les pages deja ouvertes garderont leur numero.
 # Les femmes et les filles ne font ni l'adhan ni l'iqama (cheikh Ibn Baz, reponse 3933) ; elles repondent au muezzin : le dernier element d'une page dit ce qui change pour elles.
@@ -144,6 +144,16 @@ PROSTERNATION = [
     ("La prosternation de récitation", "lecteur", "On se relève sans rien dire, et on continue sa lecture.", None, 0, "Pendant la prière, on dit « Allâhu akbar » en se prosternant et en se relevant."),
     ("La prosternation de récitation", "lecteur", "C'est une sunna : on est récompensé si on la fait, et ne pas la faire n'est pas un péché. C'est mieux avec ses ablutions, et face à la qibla.", None, 0, None, dict(geste="C'est une sunna : on est récompensée si on la fait, et ne pas la faire n'est pas un péché. C'est mieux avec ses ablutions, face à la qibla, et avec son voile.")),
 ]
+# Apres la priere : demande par le pilote le 24/12/2026, ecrit dans `docs/current/SUPPORTS-BIBLIOTHEQUE/APRES-LA-PRIERE.md`. Les paroles les plus courtes de la liste du cheikh Ibn Baz, dans son ordre ; les memes pages pour tous.
+APRES = [
+    ("Après la prière", "assis", "Après le salut de chacune des cinq prières, il est mieux de rester assis, face à la Kaaba. On dit :", "astaghfir", 3, "C'est recommandé, pas obligatoire. La prière est valable sans ces paroles ; avec elles, elle est plus complète."),
+    ("Après la prière", "assis", "Puis :", "paix-1", 0, "« La Paix », As-Salâm, est un nom d'Allah : Il donne la paix, et Il n'a aucun défaut."),
+    ("Après la prière", "assis", "Et l'on continue :", "paix-2", 0),
+    ("Après la prière", "compte", "On compte sur ses doigts, de préférence ceux de la main droite. On dit :", "trente-trois", 33, "Trois paroles, dites 33 fois : cela fait 99."),
+    ("Après la prière", "assis", "Et une fois, pour faire 100 :", "cent-1", 0),
+    ("Après la prière", "assis", "Et l'on continue :", "cent-2", 0),
+    ("Après la prière", "assis", "On récite Al-Ikhlâs, Al-Falaq et An-Nâs, une fois chacune. Après la prière de l'aube et celle du coucher du soleil, trois fois : c'est mieux.", None, 0),
+]
 # L'adhan et l'iqama en entier, dans l'ordre : (la parole, combien de fois). Quinze phrases, onze phrases (reponses 12155 et 13687).
 ADHAN_ENTIER = [("takbir", 4), ("chahada-1", 2), ("chahada-2", 2), ("hayya-1", 2), ("hayya-2", 2), ("takbir", 2), ("tahlil", 1)]
 IQAMA_ENTIERE = [("takbir", 2), ("chahada-1", 1), ("chahada-2", 1), ("hayya-1", 1), ("hayya-2", 1), ("iqama", 2), ("takbir", 2), ("tahlil", 1)]
@@ -155,17 +165,25 @@ PAROLES_ATTENTE = {
     "apres-1": ("اللهم رب هذه الدعوه التامه", [0], "Allâhumma rabba hâdhihi-d-da'wati-t-tâmmah, wa-s-salâti-l-qâ'imah", "Ô Allah, Seigneur de cet appel parfait et de la prière qui va s'accomplir"),
     "apres-2": ("اللهم رب هذه الدعوه التامه", [1], "âti Muhammadani-l-wasîlata wa-l-fadîlah, wa-b'ath-hu maqâman mahmûdani-lladhî wa'adtah.", "donne à Muhammad al-wasîla et al-fadîla, et ressuscite-le au rang digne de louange que Tu lui as promis."),
 }
+PAROLES_APRES = {
+    "astaghfir": ("استغفر الله", None),
+    "paix-1": ("اللهم انت السلام", [0, 1], "Allâhumma anta-s-salâm, wa minka-s-salâm", "Ô Allah, Tu es la Paix, et la paix vient de Toi."),
+    "paix-2": ("اللهم انت السلام", [2], "tabârakta yâ dha-l-jalâli wa-l-ikrâm.", "Béni sois-Tu, ô Toi plein de majesté et de générosité."),
+    "trente-trois": ("سبحان الله والحمد لله والله اكبر", None),
+    "cent-1": ("لا اله الا الله وحده", [0], "Lâ ilâha illa-llâhu wahdahu lâ sharîka lah", "Il n'y a de divinité digne d'être adorée qu'Allah, seul, sans associé."),
+    "cent-2": ("لا اله الا الله وحده", [1, 2], "lahu-l-mulku wa lahu-l-hamd, wa huwa 'alâ kulli shay'in qadîr.", "À Lui la royauté, à Lui la louange, et Il est capable de toute chose."),
+}
 
 # ───────── La taille de la parole et la fin des lignes ─────────
 LARGEUR, INTERLIGNE = 868, 1.66
 # age : (la plus grande taille, la hauteur que la parole peut prendre)
 AGES = {"enfants": (150, 640), "adolescents": (126, 520), "adultes": (106, 440)}
 # On ne finit pas une ligne sur ces mots : ils tiennent au suivant.
-COLLES = set("لا الا ان من علي وعلي ال في رحمه ورحمه عباد بسم باسمك ربي ايها اني يا لمن بعد ما كما رب ولا الذي سمع انك وبارك صل اشهد واشهد وان توكلت".split())
+COLLES = set("لا الا ان من علي وعلي ال في رحمه ورحمه عباد بسم باسمك ربي ايها اني يا لمن بعد ما كما رب ولا الذي سمع انك وبارك صل اشهد واشهد وان توكلت ذا".split())
 # Une parole sans virgule, où l'on reprend pourtant son souffle : apres ces mots-la (comptes depuis le debut).
 PAUSES = {"inv-13": (2, 5)}
-# Une parole faite de deux demandes : une ligne pour chacune, a tout age, meme si le caractere est un peu plus petit.
-MOITIES = {"tawwabin": (4,)}
+# Une parole faite de deux ou trois phrases : une ligne pour chacune, a tout age, meme si le caractere est un peu plus petit.
+MOITIES = {"tawwabin": (4,), "trente-trois": (2, 4)}
 
 
 def sans_virgules(ligne):
@@ -288,15 +306,17 @@ def main(depot, sortie):
             assert "parole" not in x or x["parole"] in R, x
     # En attente de sa relecture : a part, jamais dans un livre.
     RA = paroles(depot, "docs/current/SUPPORTS-BIBLIOTHEQUE/APPEL-ET-PROSTERNATION.md", PAROLES_ATTENTE, {"apres": 2})
+    RB = paroles(depot, "docs/current/SUPPORTS-BIBLIOTHEQUE/APRES-LA-PRIERE.md", PAROLES_APRES, {"paix": 2, "cent": 2}); assert not RB.keys() & (RA.keys() | R.keys()); RA |= RB
     for nom, r in RA.items():
-        r["lignes"] = composer(r["ar"], police)
-    P_ = [dict(moment=m, dessin=d, geste=g, **({"parole": p} if p else {}), **({"fois": f} if f else {}), **({"note": x[0]} if x and x[0] else {}), **({"femme": x[1]} if len(x) > 1 else {})) for m, d, g, p, f, *x in APPEL + PROSTERNATION]
-    for x in P_:
+        r["lignes"] = composer(r["ar"], police, PAUSES.get(nom, ()), MOITIES.get(nom, ()))
+    pages = lambda T: [dict(moment=m, dessin=d, geste=g, **({"parole": p} if p else {}), **({"fois": f} if f else {}), **({"note": x[0]} if x and x[0] else {}), **({"femme": x[1]} if len(x) > 1 else {})) for m, d, g, p, f, *x in T]
+    P_, PB = pages(APPEL + PROSTERNATION), pages(APRES)
+    for x in P_ + PB:
         assert "parole" not in x or x["parole"] in RA or x["parole"] in R, x
     signes = [s for s in versets_du_signe(depot)]
     if [s for s, _ in signes] != SOURATES_19855:
         raise SystemExit("les versets de prosternation ne sont plus ceux de la reponse 19855")
-    attente = dict(paroles=RA, pages=P_, adhan=ADHAN_ENTIER, iqama=IQAMA_ENTIERE, versets=signes)
+    attente = dict(paroles=RA, pages=P_, adhan=ADHAN_ENTIER, iqama=IQAMA_ENTIERE, versets=signes, apres=PB)
     # En francais, un signe double ne passe jamais seul a la ligne.
     colle = lambda x: re.sub(r" ([:;?!»%])", "\u00a0\\1", x).replace("« ", "«\u00a0")
     for r in R.values():
@@ -310,13 +330,13 @@ def main(depot, sortie):
                 x["note"] = colle(x["note"])
     for r in RA.values():
         r["fr"] = colle(r["fr"])
-    for x in P_:
+    for x in P_ + PB:
         for z in (x, x.get("femme", {})):
             for k in ("geste", "note"):
                 if z.get(k):
                     z[k] = colle(z[k])
     json.dump(dict(quoi="Les pages illustrees, ecrites par illustres.py : ne pas modifier a la main. Rien n'est juste avant la relecture d'un enseignant.", paroles=R, livres=livres, attente=attente, unites=UNITES, en=anglais.ecrire(livres, R, UNITES)), open(sortie, "w", encoding="utf8"), ensure_ascii=False, indent=1)
-    print(len(R), "paroles ;", " ; ".join(f"{L_['titre']} : {len(L_['pages'])} pages" for L_ in livres.values()), f"; en attente de sa relecture : {len(P_)} pages")
+    print(len(R), "paroles ;", " ; ".join(f"{L_['titre']} : {len(L_['pages'])} pages" for L_ in livres.values()), f"; en attente de sa relecture : {len(P_)} et {len(PB)} pages")
     if "--voir" in sys.argv:
         for n, r in R.items():
             print(n, *[f"\n   {a} {t} : " + " / ".join(X) for a, (t, X) in r["lignes"].items()])

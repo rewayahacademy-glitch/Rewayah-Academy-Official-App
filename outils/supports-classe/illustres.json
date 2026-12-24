@@ -1860,6 +1860,174 @@
       ]
      ]
     }
+   },
+   "astaghfir": {
+    "ar": "أَسْتَغْفِرُ اللَّهَ",
+    "lit": "Astaghfiru-llâh",
+    "fr": "Je demande pardon à Allah",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "أَسْتَغْفِرُ اللَّهَ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "أَسْتَغْفِرُ اللَّهَ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "أَسْتَغْفِرُ اللَّهَ"
+      ]
+     ]
+    }
+   },
+   "paix-1": {
+    "ar": "اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ",
+    "lit": "Allâhumma anta-s-salâm, wa minka-s-salâm",
+    "fr": "Ô Allah, Tu es la Paix, et la paix vient de Toi",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "اللَّهُمَّ أَنْتَ السَّلَامُ",
+       "وَمِنْكَ السَّلَامُ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "اللَّهُمَّ أَنْتَ السَّلَامُ",
+       "وَمِنْكَ السَّلَامُ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "اللَّهُمَّ أَنْتَ السَّلَامُ",
+       "وَمِنْكَ السَّلَامُ"
+      ]
+     ]
+    }
+   },
+   "paix-2": {
+    "ar": "تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+    "lit": "Tabârakta yâ dha-l-jalâli wa-l-ikrâm",
+    "fr": "Béni sois-Tu, ô Toi plein de majesté et de générosité",
+    "lignes": {
+     "enfants": [
+      142,
+      [
+       "تَبَارَكْتَ يَا ذَا الْجَلَالِ",
+       "وَالْإِكْرَامِ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "تَبَارَكْتَ يَا ذَا الْجَلَالِ",
+       "وَالْإِكْرَامِ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "تَبَارَكْتَ يَا ذَا الْجَلَالِ",
+       "وَالْإِكْرَامِ"
+      ]
+     ]
+    }
+   },
+   "trente-trois": {
+    "ar": "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَاللَّهُ أَكْبَرُ",
+    "lit": "Subhâna-llâh, wa-l-hamdu lillâh, wa-llâhu akbar",
+    "fr": "Gloire à Allah, louange à Allah, et Allah est le plus grand",
+    "lignes": {
+     "enfants": [
+      128,
+      [
+       "سُبْحَانَ اللَّهِ",
+       "وَالْحَمْدُ لِلَّهِ",
+       "وَاللَّهُ أَكْبَرُ"
+      ]
+     ],
+     "adolescents": [
+      104,
+      [
+       "سُبْحَانَ اللَّهِ",
+       "وَالْحَمْدُ لِلَّهِ",
+       "وَاللَّهُ أَكْبَرُ"
+      ]
+     ],
+     "adultes": [
+      88,
+      [
+       "سُبْحَانَ اللَّهِ",
+       "وَالْحَمْدُ لِلَّهِ",
+       "وَاللَّهُ أَكْبَرُ"
+      ]
+     ]
+    }
+   },
+   "cent-1": {
+    "ar": "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+    "lit": "Lâ ilâha illa-llâhu wahdahu lâ sharîka lah",
+    "fr": "Il n'y a de divinité digne d'être adorée qu'Allah, seul, sans associé",
+    "lignes": {
+     "enfants": [
+      150,
+      [
+       "لَا إِلَٰهَ إِلَّا اللَّهُ",
+       "وَحْدَهُ لَا شَرِيكَ لَهُ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "لَا إِلَٰهَ إِلَّا اللَّهُ",
+       "وَحْدَهُ لَا شَرِيكَ لَهُ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "لَا إِلَٰهَ إِلَّا اللَّهُ",
+       "وَحْدَهُ لَا شَرِيكَ لَهُ"
+      ]
+     ]
+    }
+   },
+   "cent-2": {
+    "ar": "لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    "lit": "Lahu-l-mulku wa lahu-l-hamd, wa huwa 'alâ kulli shay'in qadîr",
+    "fr": "À Lui la royauté, à Lui la louange, et Il est capable de toute chose",
+    "lignes": {
+     "enfants": [
+      129,
+      [
+       "لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ",
+       "وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+      ]
+     ],
+     "adolescents": [
+      126,
+      [
+       "لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ",
+       "وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+      ]
+     ],
+     "adultes": [
+      106,
+      [
+       "لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ",
+       "وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+      ]
+     ]
+    }
    }
   },
   "pages": [
@@ -2154,6 +2322,54 @@
     96,
     19
    ]
+  ],
+  "apres": [
+   {
+    "moment": "Après la prière",
+    "dessin": "assis",
+    "geste": "Après le salut de chacune des cinq prières, il est mieux de rester assis, face à la Kaaba. On dit :",
+    "parole": "astaghfir",
+    "fois": 3,
+    "note": "C'est recommandé, pas obligatoire. La prière est valable sans ces paroles ; avec elles, elle est plus complète."
+   },
+   {
+    "moment": "Après la prière",
+    "dessin": "assis",
+    "geste": "Puis :",
+    "parole": "paix-1",
+    "note": "« La Paix », As-Salâm, est un nom d'Allah : Il donne la paix, et Il n'a aucun défaut."
+   },
+   {
+    "moment": "Après la prière",
+    "dessin": "assis",
+    "geste": "Et l'on continue :",
+    "parole": "paix-2"
+   },
+   {
+    "moment": "Après la prière",
+    "dessin": "compte",
+    "geste": "On compte sur ses doigts, de préférence ceux de la main droite. On dit :",
+    "parole": "trente-trois",
+    "fois": 33,
+    "note": "Trois paroles, dites 33 fois : cela fait 99."
+   },
+   {
+    "moment": "Après la prière",
+    "dessin": "assis",
+    "geste": "Et une fois, pour faire 100 :",
+    "parole": "cent-1"
+   },
+   {
+    "moment": "Après la prière",
+    "dessin": "assis",
+    "geste": "Et l'on continue :",
+    "parole": "cent-2"
+   },
+   {
+    "moment": "Après la prière",
+    "dessin": "assis",
+    "geste": "On récite Al-Ikhlâs, Al-Falaq et An-Nâs, une fois chacune. Après la prière de l'aube et celle du coucher du soleil, trois fois : c'est mieux."
+   }
   ]
  },
  "unites": [
