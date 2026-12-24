@@ -1,11 +1,13 @@
 {
- "a_lire": "Heure de Guinée. RIEN n'est appliqué tant que le directeur n'a pas choisi sa date sur la page « Sortir le film des parents » (collection reponse, document date). Avant d'appliquer : relire chaque publication dans Buffer (même vidéo, même date de départ), puis edit_post avec mode customScheduled et dueAt, rien d'autre ; relire après.",
+ "a_lire": "Heure de Guinée. RIEN n'est appliqué ni programmé tant que le directeur n'a pas répondu sur la page « Sortir le film des parents » : sa date (collection reponse, document date) et son « Je garde » sous chaque film (collection avis, documents bien, argent, malade, lien, film : choix garder ou revoir, note). Avant d'appliquer : relire chaque publication dans Buffer (même vidéo, même date de départ), puis edit_post avec mode customScheduled et dueAt, rien d'autre ; relire après.",
  "regles": [
   "Buffer gratuit : dix publications en attente par réseau (TikTok et Facebook sont à dix le 24/12)",
   "YouTube par Buffer : un court toutes les 24 heures au plus, d'où 18 h 30 pour les trois premiers et la 50 déplacée aussi",
   "Metricool est à sa limite pour décembre : ni image sur Facebook, ni Instagram avant le 1er janvier",
   "Le grand film sur YouTube : regularVideo (15 minutes au plus), couché, madeForKids non ; son image se change à la main après la sortie",
-  "Sur Facebook, un outil ne prend pas un réel de plus de 90 secondes : le grand film se pose à la main"
+  "Sur Facebook, un outil ne prend pas un réel de plus de 90 secondes : le grand film se pose à la main",
+  "« S'il tombe malade ? » montre deux nombres (candidats, pays) : les relire le matin de sa sortie, avant de la laisser partir (pilote, 24/12)",
+  "Le grand film gardé aujourd'hui n'est pas fini : le directeur le revoit avec la scène du jeu avant la sortie"
  ],
  "2027-01-02": {
   "deplacer": [
