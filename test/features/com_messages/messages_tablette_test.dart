@@ -117,6 +117,50 @@ void main() {
         });
       }
 
+      // Le texte agrandi la ou la liste est a cote de la conversation, et au
+      // telephone : les noms etaient coupes (pilote, 24/12/2026).
+      for (final (Size taille, bool ouverte) in const <(Size, bool)>[
+        (telephone, false),
+        (tabletteCouchee, true),
+        (ordinateur, true),
+        (grandOrdinateur, true),
+      ]) {
+        for (final double echelle in <double>[1.5, 2]) {
+          testWidgets('${taille.width.toInt()}, texte x $echelle : chaque nom '
+              'de la liste est entier', (WidgetTester tester) async {
+            await monterMessagesPour(
+              tester,
+              role,
+              taille: taille,
+              echelle: echelle,
+              ouverte: ouverte,
+            );
+            final Finder defilement = find
+                .descendant(
+                  of: _liste,
+                  matching: find.byWidgetPredicate(
+                    (Widget w) =>
+                        w is Scrollable &&
+                        w.axisDirection == AxisDirection.down,
+                  ),
+                )
+                .first;
+            for (final String nom in autresConversations) {
+              await tester.scrollUntilVisible(
+                find.text(nom),
+                120,
+                scrollable: defilement,
+              );
+              expect(
+                motsCoupes(tester, find.text(nom), traitDUnionPermis: true),
+                isEmpty,
+              );
+            }
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+
       // Rien ne bouge ailleurs : le telephone debout, un telephone couche ou les
       // deux tiennent, la tablette couchee et l'ordinateur.
       testWidgets('telephone debout : la conversation seule', (

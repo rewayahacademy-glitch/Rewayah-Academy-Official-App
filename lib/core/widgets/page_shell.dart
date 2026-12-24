@@ -1,7 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/gestures.dart'
+    show
+        GestureBinding,
+        PointerDeviceKind,
+        PointerScrollEvent,
+        PointerSignalEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart' show SchedulerBinding;
@@ -501,10 +506,8 @@ class PageShell extends StatelessWidget {
           children: <Widget>[
             bandeauHorsLigne,
             Expanded(
-              child: _Colonne(
-                gouttiere: gabarit.gouttiere,
+              child: _PlaceDePage(
                 bordABord: bordABord,
-                pleineLargeur: listeBureau && gabarit == Gabarit.desktop,
                 // AD-11 (1.4.10) : sur une vue tres basse (1280x1024 a
                 // 400 %, soit 256 de haut), la tete fixe ne laisse plus de
                 // place au corps et deborde ; la page defilante fait alors
@@ -536,12 +539,16 @@ class PageShell extends StatelessWidget {
                 // (1440x500 : 358 sous le bandeau, fenetre de 500) ; c'est
                 // [_Bascule] qui mesure la tete et ne la fait defiler que si
                 // elle ne laisse plus au corps une cible tactile.
-                gouttiereDedans: !bordABord,
                 child: TirerPourActualiser(
                   relire: relire,
                   child: _Bascule(
                     tirable: relire != null,
                     gouttiere: bordABord ? 0 : gabarit.gouttiere,
+                    // LISTES-3 ([listeBureau]) : aucune largeur maximale.
+                    largeurMax:
+                        bordABord || (listeBureau && gabarit == Gabarit.desktop)
+                        ? double.infinity
+                        : AppPage.largeurMaxContenu,
                     // Sur une page defilante, la tete defile TOUJOURS avec le
                     // contenu. Les autres regles ne servent plus qu'aux pages
                     // qui portent leur propre defilement.
@@ -871,6 +878,7 @@ class _Bascule extends StatefulWidget {
   const _Bascule({
     required this.tirable,
     required this.gouttiere,
+    required this.largeurMax,
     required this.teteDefilante,
     required this.tete,
     required this.corps,
@@ -901,6 +909,12 @@ class _Bascule extends StatefulWidget {
   /// ne coupe plus ce qui deborde d'une carte dans la gouttiere. 0 pour une
   /// page bord a bord.
   final double gouttiere;
+
+  /// La largeur du contenu, gouttieres comprises ; au-dela, il est centre et
+  /// ses marges grandissent. La zone qui defile, elle, garde toute la largeur
+  /// de la page : sa barre de defilement est au bord de la fenetre, et la
+  /// molette defile aussi au-dessus des marges.
+  final double largeurMax;
 
   @override
   State<_Bascule> createState() => _BasculeState();
@@ -1122,15 +1136,6 @@ class _BasculeState extends State<_Bascule> {
     // La tete garde sa mise en page d'avant : une colonne etiree de hauteur
     // minimale rend ses enfants comme s'ils etaient ceux de la colonne
     // exterieure.
-    // Directionnel : en arabe, la gouttiere de debut est a droite.
-    Widget avecGouttiere(Widget enfant) => widget.gouttiere == 0
-        ? enfant
-        : Padding(
-            padding: EdgeInsetsDirectional.symmetric(
-              horizontal: widget.gouttiere,
-            ),
-            child: enfant,
-          );
     final Widget noyau = KeyedSubtree(
       key: _cleTete,
       child: _MesureTete(
@@ -1167,23 +1172,44 @@ class _BasculeState extends State<_Bascule> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[noyau, complement],
           );
-    Widget corpsAvec({required bool confiee}) => KeyedSubtree(
-      key: _cleCorps,
-      child: _PorteeManque(
-        manque: _manque,
-        child: TetePageConfiee._(
-          relais: _relais,
-          titulaire: _relais.titulaire,
-          tete: confiee ? tete : null,
-          child: widget.corps,
-        ),
-      ),
-    );
-    final Widget corps = corpsAvec(confiee: false);
-
     final double echelle = MediaQuery.textScalerOf(context).scale(1);
     return LayoutBuilder(
       builder: (BuildContext _, BoxConstraints contraintes) {
+        final double marge =
+            widget.gouttiere +
+            math.max(0, (contraintes.maxWidth - widget.largeurMax) / 2);
+        // Directionnel : en arabe, la gouttiere de debut est a droite.
+        Widget avecGouttiere(Widget enfant) => marge == 0
+            ? enfant
+            : Padding(
+                padding: EdgeInsetsDirectional.symmetric(horizontal: marge),
+                child: enfant,
+              );
+        // [seul] : rien d'autre que le corps ne defile dans la page.
+        Widget corpsAvec({bool confiee = false, bool seul = false}) {
+          final Widget corps = avecGouttiere(
+            KeyedSubtree(
+              key: _cleCorps,
+              child: _PorteeManque(
+                manque: _manque,
+                child: TetePageConfiee._(
+                  relais: _relais,
+                  titulaire: _relais.titulaire,
+                  tete: confiee ? tete : null,
+                  child: widget.corps,
+                ),
+              ),
+            ),
+          );
+          return seul && !AppDefilement.tactile
+              ? _BarreDePage(
+                  // Une liste plus etroite est dans une colonne de la page.
+                  largeurMin: contraintes.maxWidth - 2 * marge - AppSpacing.lg,
+                  child: corps,
+                )
+              : corps;
+        }
+
         final (BoxConstraints, double) vue = (contraintes, echelle);
         _vueCourante = vue;
         _hauteurVue = contraintes.maxHeight;
@@ -1197,7 +1223,7 @@ class _BasculeState extends State<_Bascule> {
         // garde la regle de `_hauteurCorps`.
         _manque.forcee = forcee && !teteDefilante;
         if (teteDefilante && !widget.defilante && _relais.pris) {
-          return avecGouttiere(corpsAvec(confiee: true));
+          return corpsAvec(confiee: true, seul: true);
         }
         final _Mode mode = teteDefilante || forcee
             ? _Mode.defilementGlobal
@@ -1227,10 +1253,7 @@ class _BasculeState extends State<_Bascule> {
                   ? RepaintBoundary(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          avecGouttiere(enTete),
-                          avecGouttiere(corps),
-                        ],
+                        children: <Widget>[avecGouttiere(enTete), corpsAvec()],
                       ),
                     )
                   // Le corps non defilant recoit la hauteur reellement
@@ -1241,10 +1264,7 @@ class _BasculeState extends State<_Bascule> {
                   : _TeteEtCorps(
                       hauteurVue: hauteur,
                       manque: _manque,
-                      children: <Widget>[
-                        avecGouttiere(enTete),
-                        avecGouttiere(corps),
-                      ],
+                      children: <Widget>[avecGouttiere(enTete), corpsAvec()],
                     ),
             );
 
@@ -1272,10 +1292,10 @@ class _BasculeState extends State<_Bascule> {
                       ? const AlwaysScrollableScrollPhysics()
                       : null,
                   // Le corps qui defile a sa propre couche (voir plus haut).
-                  child: RepaintBoundary(child: avecGouttiere(corps)),
+                  child: RepaintBoundary(child: corpsAvec()),
                 )
               else
-                avecGouttiere(corps),
+                corpsAvec(seul: true),
             ],
           ),
         };
@@ -2169,52 +2189,215 @@ mixin PreneuseDeTete<T extends StatefulWidget> on State<T> {
   }
 }
 
-/// La colonne de contenu : gouttiere du gabarit, largeur bornee, centree.
-class _Colonne extends StatelessWidget {
-  const _Colonne({
-    required this.gouttiere,
-    required this.child,
-    this.bordABord = false,
-    this.pleineLargeur = false,
-    this.gouttiereDedans = false,
+/// Le corps d'une page qui ne defile pas elle-meme, sur un ordinateur : la barre
+/// de defilement de sa liste est au bord de la page, la ou une page qui defile a
+/// la sienne, jamais sur les cartes ; la molette defile aussi au-dessus des
+/// marges. Une liste a cote d'une autre colonne garde sa barre a son bord.
+class _BarreDePage extends StatefulWidget {
+  const _BarreDePage({required this.largeurMin, required this.child});
+
+  /// La largeur a partir de laquelle une liste est celle de la page.
+  final double largeurMin;
+  final Widget child;
+
+  @override
+  State<_BarreDePage> createState() => _BarreDePageState();
+}
+
+class _BarreDePageState extends State<_BarreDePage> {
+  final List<_BarreDeListeState> _listes = <_BarreDeListeState>[];
+
+  /// Le defileur de la liste de la page.
+  ScrollController? _defileur;
+  bool _revuePrevue = false;
+
+  void entrer(_BarreDeListeState liste) {
+    _listes.add(liste);
+    revoir();
+  }
+
+  void sortir(_BarreDeListeState liste) {
+    _listes.remove(liste);
+    revoir();
+  }
+
+  /// Une liste arrive, part ou change de largeur : la premiere qui a celle de la
+  /// page se lit apres la mise en page.
+  void revoir() {
+    if (_revuePrevue) return;
+    _revuePrevue = true;
+    SchedulerBinding.instance.addPostFrameCallback((Duration _) {
+      _revuePrevue = false;
+      if (!mounted) return;
+      final ScrollController? defileur = _listes
+          .where((_BarreDeListeState l) => l.largeur >= widget.largeurMin)
+          .firstOrNull
+          ?.widget
+          .defileur;
+      if (!identical(defileur, _defileur)) setState(() => _defileur = defileur);
+    });
+  }
+
+  @override
+  void didUpdateWidget(_BarreDePage ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.largeurMin != widget.largeurMin) revoir();
+  }
+
+  /// La liste sous la souris s'inscrit avant la page.
+  void _defilerDepuisLaMarge(PointerSignalEvent signal) {
+    final ScrollController? defileur = _defileur;
+    if (signal is! PointerScrollEvent || !(defileur?.hasClients ?? false)) {
+      return;
+    }
+    GestureBinding.instance.pointerSignalResolver.register(
+      signal,
+      (PointerSignalEvent _) =>
+          defileur!.position.pointerScroll(signal.scrollDelta.dy),
+    );
+  }
+
+  bool _estDeLaListe(ScrollNotification avis) =>
+      _defileur != null &&
+      avis.depth == 0 &&
+      identical(
+        avis.context
+            ?.findAncestorStateOfType<_BarreDeListeState>()
+            ?.widget
+            .defileur,
+        _defileur,
+      );
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerSignal: _defilerDepuisLaMarge,
+    child: Scrollbar(
+      controller: _defileur,
+      interactive: _defileur != null,
+      notificationPredicate: _estDeLaListe,
+      child: _PorteeBarre(
+        page: this,
+        defileur: _defileur,
+        child: ScrollConfiguration(
+          behavior: const _DefilementCorps(),
+          child: widget.child,
+        ),
+      ),
+    ),
+  );
+}
+
+class _PorteeBarre extends InheritedWidget {
+  const _PorteeBarre({
+    required this.page,
+    required this.defileur,
+    required super.child,
   });
 
-  final double gouttiere;
+  final _BarreDePageState page;
+  final ScrollController? defileur;
 
-  /// La gouttiere est posee par l'enfant ([_Bascule]) a l'interieur de son
-  /// defilement, pour que la zone qui defile aille d'un bord a l'autre de la
-  /// colonne et ne coupe pas ce qui deborde d'une carte dans la gouttiere (la
-  /// lumiere de `LumiereAutour`).
-  final bool gouttiereDedans;
+  @override
+  bool updateShouldNotify(_PorteeBarre ancien) =>
+      !identical(page, ancien.page) || !identical(defileur, ancien.defileur);
+}
+
+/// Le defilement de l'application ; seule la barre d'une liste passe par
+/// [_BarreDeListe].
+class _DefilementCorps extends MaterialScrollBehavior {
+  const _DefilementCorps();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    final Widget avecSaBarre = super.buildScrollbar(context, child, details);
+    return avecSaBarre is Scrollbar
+        ? _BarreDeListe(defileur: details.controller!, child: child)
+        : avecSaBarre;
+  }
+}
+
+/// La barre d'une liste : la sienne, sauf quand la page la porte
+/// ([_BarreDePage]).
+class _BarreDeListe extends StatefulWidget {
+  const _BarreDeListe({required this.defileur, required this.child});
+
+  final ScrollController defileur;
   final Widget child;
-  final bool bordABord;
 
-  /// LISTES-3 ([PageShell.listeBureau]) : aucune largeur maximale.
-  final bool pleineLargeur;
+  @override
+  State<_BarreDeListe> createState() => _BarreDeListeState();
+}
+
+class _BarreDeListeState extends State<_BarreDeListe> {
+  _BarreDePageState? _page;
+
+  double get largeur => (context.findRenderObject()! as RenderBox).size.width;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Une liste dans une autre zone qui defile garde sa barre.
+    final _BarreDePageState? page = Scrollable.maybeOf(context) == null
+        ? context.dependOnInheritedWidgetOfExactType<_PorteeBarre>()?.page
+        : null;
+    if (identical(page, _page)) return;
+    _page?.sortir(this);
+    _page = page?..entrer(this);
+  }
+
+  @override
+  void didUpdateWidget(_BarreDeListe ancien) {
+    super.didUpdateWidget(ancien);
+    if (!identical(ancien.defileur, widget.defileur)) _page?.revoir();
+  }
+
+  @override
+  void dispose() {
+    _page?.sortir(this);
+    super.dispose();
+  }
+
+  static bool _aucun(ScrollNotification _) => false;
 
   @override
   Widget build(BuildContext context) {
-    if (bordABord) {
-      return child;
-    }
-    return Align(
-      alignment: AlignmentDirectional.topCenter,
-      child: ConstrainedBox(
-        // La largeur maximale compte la gouttiere, qu'elle soit posee ici
-        // ou dedans : le contenu garde sa largeur et sa place.
-        constraints: BoxConstraints(
-          maxWidth: pleineLargeur ? double.infinity : AppPage.largeurMaxContenu,
+    final bool parLaPage = identical(_page?._defileur, widget.defileur);
+    return NotificationListener<SizeChangedLayoutNotification>(
+      onNotification: (SizeChangedLayoutNotification _) {
+        _page?.revoir();
+        return false;
+      },
+      child: SizeChangedLayoutNotifier(
+        child: Scrollbar(
+          controller: widget.defileur,
+          interactive: parLaPage ? false : null,
+          notificationPredicate: parLaPage
+              ? _aucun
+              : defaultScrollNotificationPredicate,
+          child: widget.child,
         ),
-        child: gouttiereDedans
-            ? child
-            : Padding(
-                // Directionnel : en arabe, la gouttiere de debut est a droite.
-                padding: EdgeInsetsDirectional.symmetric(horizontal: gouttiere),
-                child: child,
-              ),
       ),
     );
   }
+}
+
+/// La place de la page sous le bandeau : toute la largeur de la fenetre, et en
+/// haut quand elle est courte ; bord a bord, elle la remplit.
+class _PlaceDePage extends StatelessWidget {
+  const _PlaceDePage({required this.bordABord, required this.child});
+
+  final bool bordABord;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => bordABord
+      ? child
+      : Align(alignment: AlignmentDirectional.topCenter, child: child);
 }
 
 /// La zone d'action collee en bas de la page.
