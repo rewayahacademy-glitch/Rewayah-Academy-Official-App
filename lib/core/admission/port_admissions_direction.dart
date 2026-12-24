@@ -4,6 +4,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../offres/format_cours.dart' show ChoixCours;
 import 'admissions_direction_supabase.dart';
 
 /// Les deux populations des admissions. L2 des listes : la demande a ouvrir
@@ -65,6 +66,7 @@ class ApprenantAdmission {
     this.sourates = const <String>[],
     this.langueSecours,
     this.langueAutre,
+    this.choixCours,
   });
 
   /// Lit une ligne du serveur.
@@ -97,7 +99,30 @@ class ApprenantAdmission {
         ],
         langueSecours: j['langueSecours'] as String?,
         langueAutre: j['langueAutre'] as String?,
+        choixCours: ChoixCours.depuisSql(j['choixCours']),
       );
+
+  /// En classe, cours individuel, ou pas encore choisi.
+  final ChoixCours? choixCours;
+
+  /// Les memes reponses, sans le choix du cours.
+  ApprenantAdmission sansChoix() => ApprenantAdmission(
+    prenom: prenom,
+    titulaire: titulaire,
+    age: age,
+    genre: genre,
+    niveau: niveau,
+    objectif: objectif,
+    moments: moments,
+    langue: langue,
+    riwaya: riwaya,
+    riwayaAutre: riwayaAutre,
+    memorise: memorise,
+    juz: juz,
+    sourates: sourates,
+    langueSecours: langueSecours,
+    langueAutre: langueAutre,
+  );
 
   /// Le prenom (celui du compte pour le titulaire).
   final String prenom;

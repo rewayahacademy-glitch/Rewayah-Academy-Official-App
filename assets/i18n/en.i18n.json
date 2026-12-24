@@ -19905,6 +19905,12 @@
     }
   },
   "choixCours": {
+    "aChoisir": "Pick one of the two to continue.",
+    "direction": {
+      "classe": "Chose a class",
+      "individuel": "Chose private lessons",
+      "aucun": "Has not chosen yet: class or private lessons"
+    },
     "titre": "Lessons for {dePrenom}",
     "titreMoi": "Your lessons",
     "dit": "In a class, {prenom} learns with a few students of the same age.",

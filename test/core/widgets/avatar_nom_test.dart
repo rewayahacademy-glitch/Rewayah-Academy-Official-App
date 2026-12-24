@@ -148,6 +148,64 @@ void main() {
     expect(AppAvatar.moyen, lessThan(AppAvatar.grand));
   });
 
+  // TABLETTE-2 (24/12/2026) : dans la colonne « Classe » d'un ordinateur,
+  // « Pas encore commencee » serrait « Souleymane » jusqu'a l'ecrire une lettre
+  // par ligne.
+  group('ce qui ferme la rangee', () {
+    const Key pastille = ValueKey<String>('pastille');
+
+    Future<void> monter(
+      WidgetTester tester, {
+      required double largeur,
+      required bool sousLeNom,
+    }) async {
+      fixerVue(tester, const Size(1280, 800));
+      await tester.pumpWidget(
+        hoteTheme(
+          Align(
+            alignment: AlignmentDirectional.topStart,
+            child: SizedBox(
+              width: largeur,
+              child: AvatarNom.enLigne(
+                prenom: 'Souleymane',
+                nom: 'Souleymane',
+                diametre: AppAvatar.petit,
+                finSousLeNom: sousLeNom,
+                fin: const SizedBox(key: pastille, width: 120, height: 24),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    for (final bool sousLeNom in <bool>[false, true]) {
+      testWidgets('la place suffit : a cote du nom (finSousLeNom : '
+          '$sousLeNom)', (WidgetTester tester) async {
+        await monter(tester, largeur: 400, sousLeNom: sousLeNom);
+        final Rect nom = tester.getRect(find.text('Souleymane'));
+        final Rect fin = tester.getRect(find.byKey(pastille));
+        expect(fin.left - nom.right, AppSpacing.sm);
+        expect(fin.center.dy, moreOrLessEquals(nom.center.dy, epsilon: 0.5));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('elle manque : dessous, et le nom reste sur une ligne', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester, largeur: 400, sousLeNom: true);
+      final double uneLigne = tester.getSize(find.text('Souleymane')).height;
+      await monter(tester, largeur: 220, sousLeNom: true);
+      final Rect nom = tester.getRect(find.text('Souleymane'));
+      final Rect fin = tester.getRect(find.byKey(pastille));
+      expect(nom.height, uneLigne);
+      expect(fin.top, nom.bottom + AppSpacing.xs);
+      expect(fin.left, nom.left);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('cadre sans image : le cercle reste dans son cadre', () {
     for (final Size cadre in <Size>[
       const Size(96, 128),

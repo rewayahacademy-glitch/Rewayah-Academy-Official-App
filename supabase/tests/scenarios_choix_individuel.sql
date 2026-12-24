@@ -8,7 +8,8 @@
 --   7 trois classes déjà : un cours individuel passe, une quatrième classe non ;
 --   8 la remise de fratrie vaut en individuel ; un prix spécial accordé est le prix payé, en individuel comme en classe ;
 --   9 passer en classe remplace la demande individuelle, même aux mêmes heures ;
---  10 l'inscription garde le choix de chaque enfant, et une valeur inconnue ne la fait pas échouer.
+--  10 l'inscription garde le choix de chaque enfant, et une valeur inconnue ne la fait pas échouer ;
+--  11 la direction lit le choix (dossier, liste, Arrivées) et la famille sans choix est vue comme telle.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 
@@ -304,6 +305,49 @@ DO $cas$ DECLARE v uuid := gen_random_uuid(); x text; BEGIN
   PERFORM pg_temp.verifier(x = 'Bilal=individuel Aya=vide Zayd=vide', '10 : ' || coalesce(x, 'rien'));
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('10', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
+END $cas$;
+
+-- ===== 11
+CREATE FUNCTION pg_temp.agir(p_admin uuid) RETURNS void LANGUAGE plpgsql AS $$ BEGIN
+  PERFORM set_config('request.jwt.claim.sub', p_admin::text, true);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', p_admin, 'app_metadata', jsonb_build_object('role', 'admin'))::text, true);
+END $$;
+CREATE FUNCTION pg_temp.lu_partout(p_eleve uuid) RETURNS text LANGUAGE sql AS $$
+  SELECT coalesce(public.dossier_eleve(p_eleve) ->> 'choixCours', 'rien') || '/' ||
+         coalesce((SELECT l ->> 'choixCours' FROM jsonb_array_elements(public.lister_eleves('tous', NULL, '{}'::jsonb, NULL, NULL, 100) -> 'lignes') l
+                    WHERE l ->> 'id' = p_eleve::text), 'rien') $$;
+DO $cas$ DECLARE f uuid; e uuid; g uuid; a uuid; v uuid := gen_random_uuid(); x text; BEGIN
+  a := pg_temp.admin();
+  f := pg_temp.mk_foyer(); e := pg_temp.fillette(f); g := pg_temp.mk_tuteur(f);
+  UPDATE public.households SET primary_guardian_id = g WHERE id = f;
+  -- Personne n'a choisi.
+  PERFORM pg_temp.verifier(private.choix_cours(e) = 'aucun', '11 : vide : ' || private.choix_cours(e));
+  PERFORM pg_temp.verifier(pg_temp.lu_partout(e) = 'aucun/aucun', '11 : la direction, vide : ' || pg_temp.lu_partout(e));
+  PERFORM pg_temp.etre_tuteur(g, f);
+  SELECT string_agg((l ->> 'a_choisi') || (l ->> 'format'), ',') INTO x FROM jsonb_array_elements(public.formats_cours_foyer()) l;
+  PERFORM pg_temp.verifier(x = 'falseclasse', '11 : la famille, vide : ' || coalesce(x, 'rien'));
+  -- Elle choisit la classe : partout « classe ».
+  PERFORM public.choisir_format_cours(e, 'classe');
+  SELECT string_agg((l ->> 'a_choisi') || (l ->> 'format'), ',') INTO x FROM jsonb_array_elements(public.formats_cours_foyer()) l;
+  PERFORM pg_temp.verifier(x = 'trueclasse', '11 : la famille, choisi : ' || coalesce(x, 'rien'));
+  PERFORM pg_temp.agir(a);
+  PERFORM pg_temp.verifier(pg_temp.lu_partout(e) = 'classe/classe', '11 : la direction, choisi : ' || pg_temp.lu_partout(e));
+  -- Arrivees : le choix de chacun, avant toute acceptation.
+  PERFORM pg_temp.mk_user(v);
+  PERFORM set_config('request.jwt.claim.sub', v::text, true);
+  PERFORM set_config('request.jwt.claims', jsonb_build_object('sub', v, 'role', 'authenticated')::text, true);
+  PERFORM public.inscrire_titulaire('famille', 'Awa', 'Fixture', 'female', 'Europe/Paris', false,
+    '[{"prenom":"Bilal","age":8,"genre":"male","niveau":"debut_lettres","objectif":"apprendre_a_lire","langue":"francais","format":"individuel"},
+      {"prenom":"Aya","age":9,"genre":"female","niveau":"debut_lettres","objectif":"apprendre_a_lire","langue":"francais","format":"classe"},
+      {"prenom":"Zayd","age":10,"genre":"male","niveau":"debut_lettres","objectif":"apprendre_a_lire","langue":"francais"}]'::jsonb);
+  PERFORM pg_temp.agir(a);
+  SELECT string_agg((ap ->> 'prenom') || '=' || (ap ->> 'choixCours'), ' ' ORDER BY o) INTO x
+    FROM jsonb_array_elements(public.lister_arrivees('toutes', NULL, '{}'::jsonb, NULL, 100) -> 'lignes') l,
+         jsonb_array_elements(l -> 'apprenants') WITH ORDINALITY y(ap, o)
+   WHERE l ->> 'id' = (SELECT c.id::text FROM public.candidatures c WHERE c.profile_id = v);
+  PERFORM pg_temp.verifier(x = 'Bilal=individuel Aya=classe Zayd=aucun', '11 : Arrivees : ' || coalesce(x, 'rien'));
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN RESET ROLE; INSERT INTO pg_temp.resultats VALUES ('11', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
 DO $$ DECLARE v text; BEGIN

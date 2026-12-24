@@ -69,6 +69,7 @@ class AvatarNom extends StatelessWidget {
     this.styleNom,
     this.styleRole,
     this.fin,
+    this.finSousLeNom = false,
     this.ecart,
     this.afficherNom = true,
     this.ajuste = false,
@@ -124,6 +125,7 @@ class AvatarNom extends StatelessWidget {
     TextStyle? styleNom,
     TextStyle? styleRole,
     Widget? fin,
+    bool finSousLeNom = false,
     double? ecart,
     bool ajuste = false,
     Widget? roleWidget,
@@ -143,6 +145,7 @@ class AvatarNom extends StatelessWidget {
          styleNom: styleNom,
          styleRole: styleRole,
          fin: fin,
+         finSousLeNom: finSousLeNom,
          ecart: ecart,
          ajuste: ajuste,
          roleWidget: roleWidget,
@@ -198,6 +201,12 @@ class AvatarNom extends StatelessWidget {
 
   /// En ligne seulement : ce qui ferme la rangee (chevron, valeur).
   final Widget? fin;
+
+  /// En ligne seulement : vrai pour que [fin] passe sous le nom quand les deux
+  /// ne tiennent pas cote a cote, au lieu de serrer le nom jusqu'a l'ecrire
+  /// lettre par lettre (« Souleymane » a cote de « Pas encore commencee »,
+  /// TABLETTE-2). Faux par defaut : [fin] reste sur la rangee.
+  final bool finSousLeNom;
 
   /// Faux quand le nom est deja ecrit juste a cote par le conteneur (cadre de
   /// salle : le nom est sur le bandeau du cadre) : seuls restent le cercle et,
@@ -262,6 +271,19 @@ class AvatarNom extends StatelessWidget {
         ? cercle
         : enveloppeAvatar!(cercle);
 
+    // En ligne : le nom et sa ligne de role.
+    final Widget texte = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        TexteSansCoupure(affiche, style: styleDuNom),
+        if (roleWidget != null)
+          roleWidget!
+        else if (ligneRole != null)
+          TexteSansCoupure(ligneRole, style: styleDuRole),
+      ],
+    );
+
     return switch (disposition) {
       DispositionAvatar.vertical => Column(
         mainAxisSize: MainAxisSize.min,
@@ -295,19 +317,16 @@ class AvatarNom extends StatelessWidget {
           SizedBox(width: ecart ?? AppSpacing.md),
           Flexible(
             fit: texteEtire ? FlexFit.tight : FlexFit.loose,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                TexteSansCoupure(affiche, style: styleDuNom),
-                if (roleWidget != null)
-                  roleWidget!
-                else if (ligneRole != null)
-                  TexteSansCoupure(ligneRole, style: styleDuRole),
-              ],
-            ),
+            child: fin != null && finSousLeNom
+                ? Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[texte, fin!],
+                  )
+                : texte,
           ),
-          if (fin != null) ...<Widget>[Ecart.hSm, fin!],
+          if (fin != null && !finSousLeNom) ...<Widget>[Ecart.hSm, fin!],
         ],
       ),
     };

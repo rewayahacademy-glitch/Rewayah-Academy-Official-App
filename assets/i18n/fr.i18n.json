@@ -19893,6 +19893,12 @@
     }
   },
   "choixCours": {
+    "aChoisir": "Choisissez l'un des deux pour continuer.",
+    "direction": {
+      "classe": "A choisi\u00a0: en classe",
+      "individuel": "A choisi\u00a0: un cours individuel",
+      "aucun": "N'a pas encore choisi\u00a0: classe ou cours individuel"
+    },
     "titre": "Les cours {dePrenom}",
     "titreMoi": "Vos cours",
     "dit": "En classe, {prenom} apprend avec quelques élèves de son âge.",
