@@ -1,0 +1,11 @@
+{
+ "schema": 1,
+ "source": "docs/current/pedagogie/REGLAGES.md, partie 1 bis : totaux décidés par le directeur le 14/10/2026. tests/test_programme.py compare chaque nombre à ce tableau : une durée changée là-bas et pas ici fait échouer les tests.",
+ "seances_par_semaine": 3,
+ "tranches": [
+  {"de": 6, "a": 9, "prevues": 37, "limite": 48},
+  {"de": 10, "a": 13, "prevues": 28, "limite": 36},
+  {"de": 14, "a": 17, "prevues": 24, "limite": 31},
+  {"de": 18, "a": null, "prevues": 15, "limite": 20}
+ ]
+}
