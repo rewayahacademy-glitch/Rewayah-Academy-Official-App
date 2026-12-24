@@ -288,7 +288,11 @@ export const MODELES: Record<string, Fabrique> = {
   demande_presentation: (d) => avis(d, 'Une demande de présentation est reçue', 'Demande de présentation reçue',
     'Une demande de présentation a été reçue. Elle vous attend dans l’application.',
     'Ouvrir la demande', '/tuteur/demandes'),
-  classe_validee: (d) => avis(d, 'Votre classe est prête', 'Votre classe est prête',
+  classe_validee: (d) => d.format === 'individuel'
+    ? avis(d, 'Votre cours individuel est prêt', 'Votre cours individuel est prêt',
+      'Un enseignant est trouvé : votre cours individuel est prêt. Son nom et l’horaire sont dans l’application.',
+      'Voir le cours', '/tuteur/demandes')
+    : avis(d, 'Votre classe est prête', 'Votre classe est prête',
     'La classe correspondant à votre demande est prête. Vous serez prévenu à chaque nouvelle étape.',
     'Voir la classe', '/tuteur/demandes'),
   // SUIVI-ATTENTE (12/11/2026) : a l'affectation, l'enseignant recoit son propre
@@ -329,14 +333,21 @@ export const MODELES: Record<string, Fabrique> = {
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_FR
+    // Un cours individuel n'a pas de nom de classe a dire.
+    const seul = d.format === 'individuel'
+    const dit = precisions(seul ? { ...d, classe: undefined } : d, P, { premiere: true })
     if (d.portee === 'soi') {
       return avis(d, 'Tout est prêt pour votre premier cours', 'Tout est prêt',
-        avec('Tout est prêt : votre classe, votre enseignant et votre horaire sont confirmés.', precisions(d, P, { premiere: true }))
+        avec(seul
+          ? 'Tout est prêt : votre cours individuel, votre enseignant et votre horaire sont confirmés.'
+          : 'Tout est prêt : votre classe, votre enseignant et votre horaire sont confirmés.', dit)
           + ' Retrouvez le suivi dans l’application.',
         'Voir le suivi', '/eleve')
     }
     return avis(d, 'Tout est prêt pour le premier cours', 'Tout est prêt',
-      avec('Tout est prêt : la classe, l’enseignant et l’horaire sont confirmés.', precisions(d, P, { premiere: true }))
+      avec(seul
+          ? 'Tout est prêt : le cours individuel, l’enseignant et l’horaire sont confirmés.'
+          : 'Tout est prêt : la classe, l’enseignant et l’horaire sont confirmés.', dit)
         + ' Retrouvez le suivi dans l’application.',
       'Voir le suivi', '/tuteur/demandes')
   },
@@ -406,6 +417,11 @@ export const MODELES: Record<string, Fabrique> = {
     if (annonce) {
       return avis(d, 'L’heure de votre cours change', 'L’heure de votre cours change', annonce,
         'Voir mon planning', '/tuteur')
+    }
+    if (d.format === 'individuel') {
+      return avis(d, 'L’horaire de votre cours individuel change', 'L’horaire de votre cours individuel change',
+        'L’horaire de votre cours individuel change. Le nouvel horaire est dans l’application.',
+        'Voir le nouvel horaire', '/tuteur')
     }
     return avis(d, 'L’horaire de la classe change', 'L’horaire de la classe change',
       'L’horaire de la classe change. Le nouvel horaire est dans l’application.',

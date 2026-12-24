@@ -10,18 +10,26 @@ tablettes » (24/12/2026).
 - Rien n'est en ligne tant que la demande n'est pas fusionnée. Elle ne dépend d'aucune autre : la Bibliothèque (#1112),
   qu'elle retouche, est déjà fusionnée.
 
-## Ce qui change, sans que rien ne change de place
+## Ce qui bouge par rapport à l'application actuelle
 
-| N° | Où | Avant → après | Image |
-| :-- | :-- | :-- | :-- |
-| 1 | Coran, « Deux pages », tablette couchée et ordinateur | Le choix était allumé et une seule page s'affichait. → Deux pages, dans deux cadres de la même largeur. Le texte n'est pas étiré : il reste au milieu de son cadre | `avant/coran-eleve-1024`, `apres/coran-eleve-*`, `apres/coran-93-*` (les deux pages qui diffèrent le plus) |
-| 2 | Coran, « Lecture agrandie », tablette debout | Le nom du choix était écrit sur six lignes. → Tout tient sur une ligne | `avant/coran-agrandi-768`, `apres/coran-agrandi-768` |
-| 3 | Coran, la page | Une bande blanche dépassait d'un seul côté. → Elle a disparu | `avant/coran-eleve-1024`, `apres/coran-eleve-1024` |
-| 4 | Coran, « Lecture agrandie », tablette | Seules les flèches tournaient la page. → Le doigt aussi ; les flèches restent | le geste ne se voit pas sur une image |
-| 5 | Livres de classe, tablette | Seules les flèches tournaient la page. → Le doigt aussi ; les flèches restent | `apres/livre-*` : l'image est la même, c'est le geste qui change |
-| 6 | Bibliothèque | Le titre et le chemin restaient collés en haut pendant qu'on descendait. → Ils partent avec les livres | `apres/bibliotheque-haut-*`, `apres/bibliotheque-defilee-*` |
+| N° | Où | Avant → après | Au téléphone | Image |
+| :-- | :-- | :-- | :-- | :-- |
+| 1 | Coran, « Deux pages », tablette couchée et ordinateur | Le choix était allumé et une seule page s'affichait. → Deux pages, dans deux cadres de la même largeur. Le texte n'est pas étiré : il reste au milieu de son cadre | Rien | `avant/coran-eleve-1024`, `apres/coran-eleve-*`, `apres/coran-93-*` (les deux pages qui diffèrent le plus) |
+| 2 | Coran, « Lecture agrandie », tablette debout | Le nom du choix était écrit sur six lignes. → Tout tient sur une ligne. Sur une petite tablette (600 de large), ou avec le texte agrandi, les boutons ronds montent à côté du nom de la sourate pour lui laisser la place | Rien | `avant/` et `apres/coran-agrandi-600`, `-744-texte-125`, `-768` |
+| 3 | Coran, la page | Une bande blanche dépassait d'un seul côté. → Elle a disparu | Rien | `avant/coran-eleve-1024`, `apres/coran-eleve-1024` |
+| 4 | Coran, « Lecture agrandie », tablette | Seules les flèches tournaient la page. → Le doigt aussi ; les flèches restent | Rien (le doigt tournait déjà) | le geste ne se voit pas sur une image |
+| 5 | Livres de classe, tablette | Seules les flèches tournaient la page. → Le doigt aussi ; les flèches restent | Rien (le doigt tournait déjà) | `apres/livre-*` : l'image est la même, c'est le geste qui change |
+| 6 | Bibliothèque | Le titre et le chemin restaient collés en haut pendant qu'on descendait. → Ils partent avec les livres | **La même chose** : le titre part avec les livres (« Rien de gros ne reste collé au-dessus du contenu. Le titre, les filtres et les explications défilent avec la page », directeur, 01/11/2026 ; accordé par le pilote le 24/12) | `apres/bibliotheque-haut-*`, `apres/bibliotheque-defilee-*` |
 
-Sur téléphone, seul le point 6 change quelque chose.
+La page du Mushaf sert aussi à un écran de démonstration (l'accessibilité), qu'aucun élève n'ouvre. Il garde sa règle
+d'avant : `apres/coran-demonstration-1024`.
+
+## Relu le 24/12 au soir, et corrigé
+
+- Livres de classe, sur tablette : deux touchers rapprochés sur « Page suivante » ne tournaient qu'une page, et « Page
+  précédente » juste après se perdait. Chaque toucher tourne maintenant sa page, même au milieu d'un tour : flèches,
+  touches du clavier, doigt puis flèche, « Aller à » puis flèche, avec 16 à 400 millièmes de seconde entre deux gestes.
+  Le Coran n'avait pas ce défaut ; il a maintenant le même essai.
 
 ## Deux effets gardés
 

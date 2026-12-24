@@ -3,7 +3,7 @@
 ///
 /// Releve R50 : 73 comptes sans profil et aucune trace de ce qui s'est passe
 /// avant le compte. Chaque passage d'etape part vers `inscription_etape_noter`
-/// (migration `20261211250000`) avec :
+/// (migration `20261211250000`, etapes de `20261226370800`) avec :
 ///
 /// - le NOM de l'etape, pris dans [EtapesEntonnoir] (liste blanche, la meme que
 /// celle du serveur) ;
@@ -89,6 +89,7 @@ abstract final class EtapesEntonnoir {
     'q_detail',
     'q_objectif',
     'q_depart',
+    'q_format',
     'q_langue',
     'q_langue_secours',
     'q_chemin',

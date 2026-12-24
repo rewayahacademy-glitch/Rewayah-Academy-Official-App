@@ -202,6 +202,55 @@ void main() {
     }
   });
 
+  // Directeur, 24/12/2026 : « pour chaque appareil, les elements doivent etre
+  // dessines pour cet appareil, pas adaptes ». Sur une tablette, l'ile de
+  // l'eleve prenait la largeur de toute sa zone (608 points a 768) pour dire «
+  // Reste 37:58 », par-dessus le haut de la page du Coran.
+  for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+    testWidgets('${langue.languageCode}, tablette, eleve : l ile garde la '
+        'largeur de ce qu elle dit, au coin de debut ; depliee, elle part du '
+        'meme coin', (WidgetTester tester) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      final bool arabe = langue == AppLocale.ar;
+      for (final Size taille in const <Size>[
+        Size(768, 1024),
+        Size(1024, 768),
+      ]) {
+        final String cas = '${langue.languageCode} $taille';
+        await monterSalleChrono(
+          tester,
+          role: 'student',
+          taille: taille,
+          etatEleve: EtatPresence.enRetard,
+        );
+        await _montrerIle(tester);
+        double debut(Rect r) => arabe ? taille.width - r.right : r.left;
+        final Rect ile = tester.getRect(_barre);
+        expect(ile.width, lessThan(240), reason: cas);
+        expect(debut(ile), moreOrLessEquals(16), reason: cas);
+        await _deplier(tester);
+        final Rect depliee = tester.getRect(
+          find.byKey(DynamiqueChrono.cleDepliee),
+        );
+        expect(debut(depliee), greaterThanOrEqualTo(16), reason: cas);
+        expect(debut(depliee), lessThan(16 + ile.width), reason: cas);
+        expect(tester.takeException(), isNull, reason: cas);
+      }
+    });
+  }
+
+  testWidgets('telephone, eleve : l ile garde toute sa rangee', (
+    WidgetTester tester,
+  ) async {
+    await monterSalleChrono(
+      tester,
+      role: 'student',
+      taille: const Size(390, 844),
+      etatEleve: EtatPresence.enRetard,
+    );
+    expect(tester.getSize(_barre).width, tester.getSize(_zone).width);
+  });
+
   testWidgets('mouvement reduit : pas d animation, l information reste', (
     WidgetTester tester,
   ) async {

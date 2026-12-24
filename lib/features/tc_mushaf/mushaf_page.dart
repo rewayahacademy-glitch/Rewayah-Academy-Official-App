@@ -971,7 +971,7 @@ class _Entete extends ConsumerWidget {
         ? null
         : vue!.sections.first.sourate;
 
-    return Column(
+    final Widget titre = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
@@ -997,75 +997,95 @@ class _Entete extends ConsumerWidget {
             AppTypography.tabulaire(textes.bodySmall ?? const TextStyle()),
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
-        if (onZoom == null &&
-            onMenu == null &&
-            onReprise == null &&
-            onMarquePage == null)
-          _ChoixMode(mode: mode, deuxPages: deuxPages)
-        else
-          LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints contraintes) =>
-                _rangee(context, contraintes.maxWidth),
-          ),
       ],
+    );
+    if (onZoom == null &&
+        onMenu == null &&
+        onReprise == null &&
+        onMarquePage == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.sm,
+        children: <Widget>[
+          titre,
+          _ChoixMode(mode: mode, deuxPages: deuxPages),
+        ],
+      );
+    }
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints contraintes) =>
+          _rangees(context, titre, contraintes.maxWidth),
     );
   }
 
-  /// Le choix du rendu, puis les boutons, dans [largeur].
+  /// Le titre, le choix du rendu et les boutons, dans [largeur].
   ///
   /// Le choix passe d'abord : il recoit la place de ses sections, chacune sur
   /// une ligne. Le reglage de taille ne garde ses mots que s'il la leur laisse ;
   /// sinon il prend la forme de l'en-tete serre, deux icones autour de la valeur
   /// (a 768, les mots ne laissaient que 78 points au choix : « Lecture agrandie »
-  /// s'y brisait sur six lignes).
-  Widget _rangee(BuildContext context, double largeur) {
+  /// s'y brisait sur six lignes). Quand meme les icones la lui prennent (petite
+  /// tablette, texte agrandi), les boutons montent a cote du titre : le choix
+  /// garde sa rangee, entiere.
+  Widget _rangees(BuildContext context, Widget titre, double largeur) {
     final double sections = SelecteurSection.largeurEnLigne(
       context,
       _ChoixMode.sections(deuxPages: deuxPages),
     );
     // Trois disques (la reprise, le marque-page, le menu) et les ecarts de la
-    // rangee. Le signet de la reprise parait et s'efface : sa place compte
-    // toujours, pour que le reglage ne change pas de forme quand il passe.
-    final double boutons =
-        3 * AppMetriques.of(context).cibleTactile + 4 * AppSpacing.sm;
-    return Row(
+    // rangee. Le signet de la reprise parait et s'efface, le reglage de taille
+    // suit le rendu : leur place compte toujours, pour que l'en-tete ne change
+    // pas de forme quand ils passent.
+    final double occupe =
+        sections +
+        3 * AppMetriques.of(context).cibleTactile +
+        4 * AppSpacing.sm;
+    final bool ensemble =
+        occupe + _ReglageTaille.largeurEnIcones(context) <= largeur;
+    final Widget choix = Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: sections),
+        child: _ChoixMode(mode: mode, deuxPages: deuxPages),
+      ),
+    );
+    final List<Widget> boutons = <Widget>[
+      if (onReprise != null)
+        BoutonIcone(
+          key: MushafPage.signetRepriseKey,
+          icone: AppIcons.historique,
+          libelle: t.salle.coranEleve.retrouverReprise,
+          onPress: onReprise!,
+        ),
+      if (onMarquePage != null)
+        _BoutonMarquePage(marquee: marquee, onPress: onMarquePage!),
+      if (onZoom != null)
+        _ReglageTaille(
+          zoom: zoom,
+          onZoom: onZoom!,
+          enMots: occupe + _ReglageTaille.largeurEnMots(context) <= largeur,
+        ),
+      if (onMenu != null)
+        BoutonIcone(
+          key: MushafPage.menuKey,
+          icone: AppIcons.menu,
+          libelle: t.tc.coran.navigation.ouvrir,
+          onPress: onMenu!,
+        ),
+    ];
+    Widget rangee(Widget debut) => Row(
       spacing: AppSpacing.sm,
       children: <Widget>[
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: sections),
-              child: _ChoixMode(mode: mode, deuxPages: deuxPages),
-            ),
-          ),
-        ),
-        if (onReprise != null)
-          BoutonIcone(
-            key: MushafPage.signetRepriseKey,
-            icone: AppIcons.historique,
-            libelle: t.salle.coranEleve.retrouverReprise,
-            onPress: onReprise!,
-          ),
-        if (onMarquePage != null)
-          _BoutonMarquePage(marquee: marquee, onPress: onMarquePage!),
-        if (onZoom != null)
-          _ReglageTaille(
-            zoom: zoom,
-            onZoom: onZoom!,
-            enMots:
-                sections + boutons + _ReglageTaille.largeurEnMots(context) <=
-                largeur,
-          ),
-        if (onMenu != null)
-          BoutonIcone(
-            key: MushafPage.menuKey,
-            icone: AppIcons.menu,
-            libelle: t.tc.coran.navigation.ouvrir,
-            onPress: onMenu!,
-          ),
+        Expanded(child: debut),
+        ...boutons,
       ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.sm,
+      children: ensemble
+          ? <Widget>[titre, rangee(choix)]
+          : <Widget>[rangee(titre), choix],
     );
   }
 }
@@ -1713,6 +1733,17 @@ class _ReglageTaille extends StatelessWidget {
         4 * AppSpacing.xl +
         2 * AppSpacing.sm;
   }
+
+  /// La largeur du reglage en icones, sa valeur la plus longue comprise.
+  static double largeurEnIcones(BuildContext context) =>
+      2 * AppMetriques.of(context).cibleTactile +
+      largeurMotLePlusLong(
+        context,
+        _valeur(PositionLecture.zoomMax).replaceAll(' ', '\u00A0'),
+        Theme.of(context).textTheme.labelMedium,
+        MediaQuery.textScalerOf(context),
+      ) +
+      2 * AppSpacing.xs;
 
   @override
   Widget build(BuildContext context) {

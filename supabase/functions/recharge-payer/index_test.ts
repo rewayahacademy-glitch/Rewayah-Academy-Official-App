@@ -1,8 +1,17 @@
 // GAINS (06/11/2026) : la chauffe ne cree rien ; l'appelant se lit dans un
 // jeton dont la signature est verifiee (`auth.getClaims`), jamais decode seul.
 
-import { assertEquals } from 'jsr:@std/assert@1'
-import { gerer, identiteVerifiee, parametresRattrapage, signalementLisible } from './index.ts'
+import { assertEquals, assertRejects } from 'jsr:@std/assert@1'
+import {
+  autresPaiementsOuverts,
+  fermerAutrePaiement,
+  gerer,
+  identiteVerifiee,
+  noterSessionTerminee,
+  parametresFermeture,
+  parametresRattrapage,
+  signalementLisible,
+} from './index.ts'
 
 type Reponse = { data: { claims: { sub?: unknown; email?: unknown } } | null; error: unknown }
 
@@ -113,3 +122,74 @@ Deno.test('H1 signalement : etape et message obligatoires, bornes, caracteres de
   assertEquals(signalementLisible({ commandeId: 'pas un uuid', etape: 'e', message: 'm' })!.commande, '')
 })
 
+
+Deno.test('S1a : une base d avant le lot ne nomme aucun autre paiement', () => {
+  assertEquals(autresPaiementsOuverts(undefined), [])
+  assertEquals(autresPaiementsOuverts(null), [])
+  assertEquals(autresPaiementsOuverts([{ commandeId: 'c1', session: 'cs_live_a' }, { commandeId: 'c2' }, null]), [
+    { commandeId: 'c1', session: 'cs_live_a' },
+  ])
+})
+
+Deno.test('S1a : une session inconnue de Stripe compte comme fermee ; une panne remonte', async () => {
+  const refuse = (code?: string) => ({
+    retrieve: () => Promise.reject(Object.assign(new Error('refus'), code ? { code } : {})),
+    expire: () => Promise.resolve(null),
+  })
+  assertEquals(await fermerAutrePaiement(refuse('resource_missing'), 'cs_test_a'), 'remplacer')
+  await assertRejects(() => fermerAutrePaiement(refuse(), 'cs_live_a'))
+})
+
+Deno.test('S1a : un autre paiement deja paye n est pas ferme, un paiement ouvert l est', async () => {
+  const expirees: string[] = []
+  const sessions = (status: string, payment_status: string) => ({
+    retrieve: () => Promise.resolve({ status, payment_status }),
+    expire: (id: string) => {
+      expirees.push(id)
+      return Promise.resolve(null)
+    },
+  })
+  assertEquals(await fermerAutrePaiement(sessions('complete', 'paid'), 'cs_live_a'), 'payee')
+  assertEquals(await fermerAutrePaiement(sessions('complete', 'unpaid'), 'cs_live_b'), 'en_cours')
+  assertEquals(expirees, [])
+  assertEquals(await fermerAutrePaiement(sessions('open', 'unpaid'), 'cs_live_c'), 'remplacer')
+  assertEquals(expirees, ['cs_live_c'])
+})
+
+Deno.test('S1a : la fermeture notee ne credite rien et porte le mode de la session', () => {
+  const p = parametresFermeture({ commandeId: 'c1', session: 'cs_live_a' })
+  assertEquals([p.p_type, p.p_environnement, p.p_montant, p.p_statut_paiement], [
+    'checkout.session.expired',
+    'live',
+    null,
+    null,
+  ])
+  assertEquals(parametresFermeture({ commandeId: 'c1', session: 'cs_test_a' }).p_environnement, 'test')
+})
+
+Deno.test('S1a : un autre paiement paye dont l avis s est perdu est credite, une seule porte', async () => {
+  const notes: Record<string, unknown>[] = []
+  const noter = (p: Record<string, unknown>) => {
+    notes.push(p)
+    return Promise.resolve({ data: 'credite', error: null })
+  }
+  const s = (payment_status: string, pi: string | { id: string; status: string }) => () =>
+    Promise.resolve({
+      id: 'cs_live_a', status: 'complete', payment_status, amount_total: 5500, currency: 'usd', payment_intent: pi, livemode: true,
+    })
+  assertEquals(await noterSessionTerminee(s('paid', { id: 'pi_1', status: 'succeeded' }), noter, C1), 'payee')
+  assertEquals([notes[0].p_evenement, notes[0].p_type, notes[0].p_paiement, notes[0].p_montant], [
+    'rattrapage-cs_live_a', 'checkout.session.completed', 'pi_1', 5500,
+  ])
+  // La banque n'a pas repondu : rien n'est note.
+  assertEquals(await noterSessionTerminee(s('unpaid', { id: 'pi_1', status: 'processing' }), noter, C1), 'en_cours')
+  assertEquals(await noterSessionTerminee(s('unpaid', 'pi_1'), noter, C1), 'en_cours')
+  assertEquals(notes.length, 1)
+  // Elle a refuse, et l'avis s'est perdu : note, sans aucun montant.
+  assertEquals(await noterSessionTerminee(s('unpaid', { id: 'pi_1', status: 'requires_payment_method' }), noter, C1), 'refusee')
+  assertEquals([notes[1].p_type, notes[1].p_montant], ['checkout.session.async_payment_failed', null])
+  // Une panne de la base n'est jamais lue comme un paiement note.
+  await assertRejects(() =>
+    noterSessionTerminee(s('paid', 'pi_1'), () => Promise.resolve({ data: null, error: { message: 'panne' } }), C1)
+  )
+})

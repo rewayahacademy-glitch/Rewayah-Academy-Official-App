@@ -33,6 +33,7 @@ import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
 import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
+import 'package:rewayah_academy/features/accueil_eleve/coran_accessibilite.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 
 import '../router/support_routeur.dart' hide stabiliser;
@@ -235,5 +236,57 @@ void main() {
         await capturerLivre(tester, 'coran-agrandi-$l');
       });
     }
+
+    // Les petites tablettes, et le texte agrandi : le choix du rendu garde une
+    // seule ligne.
+    for (final (Size taille, double texte) in const <(Size, double)>[
+      (Size(600, 960), 1),
+      (Size(744, 1133), 1.25),
+    ]) {
+      final String nom =
+          'coran-agrandi-${taille.width.toInt()}'
+          '${texte == 1 ? '' : '-texte-${(texte * 100).round()}'}';
+      testWidgets(nom, (WidgetTester tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = texte;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await _monter(
+          tester,
+          AppRole.student,
+          Routes.eleveCoran,
+          taille,
+          surcharges: <Override>[
+            ...surchargesMadina15(
+              page: 293,
+              mode: ModeRenduCoran.versetAgrandi,
+            ),
+            portNavigationCoranProvider.overrideWithValue(
+              FauxNavigationCoran(),
+            ),
+          ],
+        );
+        await capturerLivre(tester, nom);
+      });
+    }
+
+    // Le seul autre ecran qui montre la page du Mushaf : le lecteur de la
+    // demonstration d'accessibilite, jamais ouvert a un eleve.
+    testWidgets('coran, demonstration 1024', (WidgetTester tester) async {
+      fixerVueCapture(tester, const Size(1024, 768), 1);
+      await tester.pumpWidget(
+        hoteCapture(
+          Scaffold(
+            body: LecteurCoranAccessibilite(onRetour: () {}, tutoiement: true),
+          ),
+          surcharges: <Override>[
+            ...surchargesMadina15(page: 293),
+            portNavigationCoranProvider.overrideWithValue(
+              FauxNavigationCoran(),
+            ),
+          ],
+        ),
+      );
+      await stabiliser(tester);
+      await capturerLivre(tester, 'coran-demonstration-1024');
+    });
   });
 }
