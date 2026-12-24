@@ -50953,6 +50953,9 @@ class Traductions$admin$chiffres$entonnoirEtapes$fr {
 	/// fr: 'Point de départ'
 	String get qDepart => 'Point de départ';
 
+	/// fr: 'Classe ou cours individuel'
+	String get qFormat => 'Classe ou cours individuel';
+
 	/// fr: 'Langue des explications'
 	String get qLangue => 'Langue des explications';
 

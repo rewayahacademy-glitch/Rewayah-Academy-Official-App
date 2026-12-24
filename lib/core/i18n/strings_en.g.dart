@@ -24607,6 +24607,7 @@ class _Traductions$admin$chiffres$entonnoirEtapes$en extends Traductions$admin$c
 	@override String get qDetail => 'Juz or surahs';
 	@override String get qObjectif => 'Learner\'s goal';
 	@override String get qDepart => 'Starting point';
+	@override String get qFormat => 'Class or private lessons';
 	@override String get qLangue => 'Language of explanations';
 	@override String get qLangueSecours => 'Fallback language';
 	@override String get qChemin => 'Your path';
