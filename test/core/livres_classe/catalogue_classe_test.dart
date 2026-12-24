@@ -183,7 +183,12 @@ void main() {
       test('Al-Fatiha et le juz Amma, ${age.name} : mot pour mot', () {
         final LivreLu lu = _lire('coran-${age.name}');
         final Map<int, List<String>> livre = <int, List<String>>{};
-        for (final PageLue p in lu.pages('')) {
+        // La page qui ouvre le livre n'est dans aucune sourate, et ne porte
+        // aucun mot du Coran.
+        final PageLue ouverture = lu.pages('').first;
+        expect(ouverture.lieu.chapitre, 0);
+        expect(_mots(lu, ouverture), isEmpty);
+        for (final PageLue p in lu.pages('').skip(1)) {
           livre
               .putIfAbsent(p.lieu.chapitre, () => <String>[])
               .addAll(_mots(lu, p));
@@ -200,7 +205,7 @@ void main() {
       test('les versets se suivent sans trou, ${age.name}', () {
         final LivreLu lu = _lire('coran-${age.name}');
         LieuLivre? avant;
-        for (final PageLue p in lu.pages('')) {
+        for (final PageLue p in lu.pages('').skip(1)) {
           final LieuLivre l = p.lieu;
           expect(l.fin, greaterThanOrEqualTo(l.debut));
           if (avant == null || avant.chapitre != l.chapitre) {

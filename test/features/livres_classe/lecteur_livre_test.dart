@@ -25,6 +25,8 @@ import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart'
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
+import 'package:rewayah_academy/features/livres_classe/libelles_livre_classe.dart'
+    show titreLivreClasse;
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 
@@ -516,6 +518,28 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('le Coran en grands mots s ouvre sur sa page d ouverture : elle '
+      'n est dans aucune sourate, et l en-tete ne lui en invente pas', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(tester, LivreClasse.coran);
+    expect(_pages(tester), <int>[1]);
+    expect(_entete(tester), titreLivreClasse(LivreClasse.coran));
+    final SemanticsHandle semantique = tester.ensureSemantics();
+    final Finder page = find.byKey(PageLivreClasse.contenuKey).hitTestable();
+    expect(tester.getSemantics(page).label, isNot(contains('0')));
+    // La page d'apres est la premiere d'Al-Fatiha.
+    await tester.tap(_suivante);
+    await tester.pumpAndSettle();
+    expect(_pages(tester), <int>[2]);
+    expect(
+      _entete(tester),
+      contains(t.livresClasse.versets(sourate: 'Al-Faatiha', debut: 1, fin: 4)),
+    );
+    semantique.dispose();
     expect(tester.takeException(), isNull);
   });
 

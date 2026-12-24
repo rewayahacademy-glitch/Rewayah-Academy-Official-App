@@ -823,8 +823,21 @@ void main() {
         LivreClasse.coran,
         const ReglageLivre(),
       );
-      final String garde = await coran.versionRetenue(1, _lire);
+      final String garde = await coran.versionRetenue(2, _lire);
       expect(garde, '${coran.version}@coran.1.1.4');
+      // La page qui ouvre le livre n'est dans aucune sourate : elle se retrouve
+      // quand meme, a la premiere page.
+      final String ouverture = await coran.versionRetenue(1, _lire);
+      expect(ouverture, '${coran.version}@coran.0.0.0');
+      expect(
+        await pageDuLieu(
+          LivreClasse.coran,
+          coran.reglage,
+          SupportLivreClasse.endroitDe(ouverture)!,
+          _lire,
+        ),
+        1,
+      );
       expect(coran.memesPages(garde), isTrue);
       expect(coran.memesPages(coran.version), isTrue);
       expect(coran.memesPages('enfants-0000@coran.1.1.4'), isFalse);
