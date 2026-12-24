@@ -964,7 +964,9 @@ class _Seul extends StatelessWidget {
         : _phraseServie(lue) ??
               switch (role) {
                 RoleSalle.eleve when parti => (
-                  t.salle.situations.enseignantPartiTitre,
+                  tutoie
+                      ? t.salle.fermeture.sansEnseignantTitreTutoie
+                      : t.salle.situations.enseignantPartiTitre,
                   tutoie
                       ? t.salle.situations.enseignantPartiTutoie
                       : t.salle.situations.enseignantParti,

@@ -325,6 +325,10 @@ class _EtatApercu extends State<_Apercu> {
         ),
       ),
       Ecart.vLg,
+      if (widget.piece == PieceContrat.contrat) ...<Widget>[
+        CopierContrat(pieces: a.pieces),
+        Ecart.vXl,
+      ],
       // Ce que la personne lira d'abord.
       if (widget.piece == PieceContrat.contrat &&
           a.points.isNotEmpty) ...<Widget>[

@@ -26,6 +26,7 @@ import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import 'entete_page.dart' show DisqueRetour;
 import 'pressable.dart';
+import 'selection_si_visible.dart';
 
 /// La forme d'une surface modale, selon le gabarit.
 enum FormeModale {
@@ -199,28 +200,30 @@ class AppBottomSheet extends StatefulWidget {
       reverseDuration: AppMouvement.feuilleFermeture,
     ),
     // TRANSITIONS : le panneau glisse depuis le bord de fin (catalogue).
-    builder: (BuildContext contexte) => AppTransitions.glissementDeCote(
-      contexte,
-      Align(
-        alignment: AlignmentDirectional.centerEnd,
-        child: SizedBox(
-          key: clePanneau,
-          width: AppPage.largeurFormulaire,
-          height: double.infinity,
-          child: Material(
-            type: MaterialType.transparency,
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                bottom: MediaQuery.viewInsetsOf(contexte).bottom,
-              ),
-              child: AppBottomSheet(
-                titre: titre,
-                forme: FormeModale.panneau,
-                actions: actions?.call(contexte),
-                libelleFermer: libelleFermer ?? t.commun.fermer,
-                enteteFixe: enteteFixe?.call(contexte),
-                rechercheFixe: rechercheFixe,
-                child: constructeur(contexte),
+    builder: (BuildContext contexte) => SelectionSiVisible(
+      child: AppTransitions.glissementDeCote(
+        contexte,
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: SizedBox(
+            key: clePanneau,
+            width: AppPage.largeurFormulaire,
+            height: double.infinity,
+            child: Material(
+              type: MaterialType.transparency,
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  bottom: MediaQuery.viewInsetsOf(contexte).bottom,
+                ),
+                child: AppBottomSheet(
+                  titre: titre,
+                  forme: FormeModale.panneau,
+                  actions: actions?.call(contexte),
+                  libelleFermer: libelleFermer ?? t.commun.fermer,
+                  enteteFixe: enteteFixe?.call(contexte),
+                  rechercheFixe: rechercheFixe,
+                  child: constructeur(contexte),
+                ),
               ),
             ),
           ),
@@ -338,23 +341,25 @@ class AppBottomSheet extends StatefulWidget {
           reverseDuration: AppMouvement.feuilleFermeture,
         ),
         // TRANSITIONS : une fenetre au-dessus, zoom leger et fondu.
-        builder: (BuildContext contexte) => AppTransitions.zoomDeFenetre(
-          contexte,
-          // La boite prend la taille de son contenu, comme sur `main`, et ne
-          // devient la fenetre entiere que si ce contenu ne tient pas.
-          _CadreDialogue(
-            child: AppBottomSheet(
-              titre: titre,
-              forme: FormeModale.dialogue,
-              actions: actions?.call(contexte),
-              libelleFermer: libelleFermer,
-              enteteFixe: enteteFixe?.call(contexte),
-              hauteurPleine: hauteurPleine,
-              hauteurPleineSi: hauteurPleineSi,
-              rechercheFixe: rechercheFixe,
-              enteteVisibleSi: enteteVisibleSi,
-              gardeSaisie: gardeSaisie,
-              child: constructeur(contexte),
+        builder: (BuildContext contexte) => SelectionSiVisible(
+          child: AppTransitions.zoomDeFenetre(
+            contexte,
+            // La boite prend la taille de son contenu, comme sur `main`, et ne
+            // devient la fenetre entiere que si ce contenu ne tient pas.
+            _CadreDialogue(
+              child: AppBottomSheet(
+                titre: titre,
+                forme: FormeModale.dialogue,
+                actions: actions?.call(contexte),
+                libelleFermer: libelleFermer,
+                enteteFixe: enteteFixe?.call(contexte),
+                hauteurPleine: hauteurPleine,
+                hauteurPleineSi: hauteurPleineSi,
+                rechercheFixe: rechercheFixe,
+                enteteVisibleSi: enteteVisibleSi,
+                gardeSaisie: gardeSaisie,
+                child: constructeur(contexte),
+              ),
             ),
           ),
         ),
@@ -418,24 +423,26 @@ class AppBottomSheet extends StatefulWidget {
       // `viewInsets` suit deja le clavier image par image : un second amorti
       // ferait passer le champ un instant sous le clavier, d'ou un retrait
       // simple. Nul en mouvement reduit, comme toute duree du produit.
-      builder: (BuildContext contexte) => _RetraitClavier(
-        child: _BarreEffaceeTantQueVisible(
-          barre: barre,
-          premierBail: rendreBarre,
-          child: _GardeGlissement(
-            child: AppBottomSheet(
-              titre: titre,
-              forme: forme,
-              actions: actions?.call(contexte),
-              libelleFermer: libelleFermer,
-              actionTitre: actionTitre?.call(contexte),
-              enteteFixe: enteteFixe?.call(contexte),
-              hauteurPleine: hauteurPleine,
-              hauteurPleineSi: hauteurPleineSi,
-              rechercheFixe: rechercheFixe,
-              enteteVisibleSi: enteteVisibleSi,
-              gardeSaisie: gardeSaisie,
-              child: constructeur(contexte),
+      builder: (BuildContext contexte) => SelectionSiVisible(
+        child: _RetraitClavier(
+          child: _BarreEffaceeTantQueVisible(
+            barre: barre,
+            premierBail: rendreBarre,
+            child: _GardeGlissement(
+              child: AppBottomSheet(
+                titre: titre,
+                forme: forme,
+                actions: actions?.call(contexte),
+                libelleFermer: libelleFermer,
+                actionTitre: actionTitre?.call(contexte),
+                enteteFixe: enteteFixe?.call(contexte),
+                hauteurPleine: hauteurPleine,
+                hauteurPleineSi: hauteurPleineSi,
+                rechercheFixe: rechercheFixe,
+                enteteVisibleSi: enteteVisibleSi,
+                gardeSaisie: gardeSaisie,
+                child: constructeur(contexte),
+              ),
             ),
           ),
         ),
@@ -473,14 +480,16 @@ class AppBottomSheet extends StatefulWidget {
         reverseCurve: AppMouvement.sortie,
         reverseDuration: AppMouvement.feuilleFermeture,
       ),
-      builder: (BuildContext contexte) => _PanneauAncre(
-        cle: cle,
-        ancre: ancre,
-        largeur: largeur,
-        rtl: rtl,
-        child: AppTransitions.zoomDeFenetre(
-          contexte,
-          Builder(builder: constructeur),
+      builder: (BuildContext contexte) => SelectionSiVisible(
+        child: _PanneauAncre(
+          cle: cle,
+          ancre: ancre,
+          largeur: largeur,
+          rtl: rtl,
+          child: AppTransitions.zoomDeFenetre(
+            contexte,
+            Builder(builder: constructeur),
+          ),
         ),
       ),
     );
@@ -521,13 +530,15 @@ class AppBottomSheet extends StatefulWidget {
         ),
       ),
       builder: (BuildContext contexte) {
-        final Widget surface = _SurfaceLecture(
-          titre: titre,
-          sousTitre: sousTitre,
-          libelleFermer: libelleFermer,
-          pleinEcran: pleinEcran,
-          actions: actions?.call(contexte),
-          child: constructeur(contexte),
+        final Widget surface = SelectionSiVisible(
+          child: _SurfaceLecture(
+            titre: titre,
+            sousTitre: sousTitre,
+            libelleFermer: libelleFermer,
+            pleinEcran: pleinEcran,
+            actions: actions?.call(contexte),
+            child: constructeur(contexte),
+          ),
         );
         if (pleinEcran) {
           return _GardeGlissement(
