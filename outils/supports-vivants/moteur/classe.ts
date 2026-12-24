@@ -23,19 +23,21 @@ type Taille = { debuts: Record<string, number>; P: Page[] };
  * arabe de la règle, le jour où elle le reçoit. `colonnes` : les lignes rangées en colonnes, sous leur `entete`. Dans une ligne, « =mot » est un mot du Mushaf : il garde son écriture et ses points ; « ۝5 », le signe
  * de fin de verset. `phrases` : les lignes qui sont un verset entier, ou une phrase entière du Coran, d'un signe d'arrêt à l'autre (`versets.py`), et leur verset. Tout le reste, ce sont des mots. `passages` : les
  * lignes où commence un passage, des versets qui se suivent ; il ouvre sa page, et la page dit sa sourate en haut, comme le Coran aux grands mots.
- * `N8`, `N9` : une règle que l'étape 4 nomme, à la fin du livre (pilote, 23/12/2026). `court` : son nom, pour dire l'endroit ; `groupes` : la ligne où chaque cas commence, et son petit titre.
+ * `N8`, `N9` : une règle que l'étape 4 nomme, après la sourate du jour. `court` : son nom, pour dire l'endroit ; `groupes` : la ligne où chaque cas commence, et son petit titre.
+ * « Les sourates courtes » : `sourate` et `versets`, ce que la leçon fait apprendre ; ses lignes sont ses versets, et sa page est celle du Coran aux grands mots. `consigne` : ce qu'on fait des versets d'une révision. `S` : les
+ * dix-sept sourates des bases, à la première page (`noms` : numéro, nom arabe, nom latin, combien de versets).
  */
-export type Unite = { s: number; code: string; titre?: string; court?: string; groupes?: [number, string][]; regle?: string; lettres?: string; colonnes?: [number, number]; entete?: string[]; passages?: number[]; lignes: string[]; phrases?: Record<string, string> };
-/** Ses pages : séance, première ligne, dernière ligne. Les lignes sont les mêmes pour tous les âges, avec le même numéro. Pour chaque verset (« séance:ligne »), `rangees` : le rang des mots qui ouvrent une nouvelle rangée ; `tailles` : celle de ses mots. `marques` : où une règle s'entend ; `sansPoints` : la leçon et la ligne où l'on dit que le yâ final du Mushaf n'a pas de points. */
-export type Lecture = { unites: Unite[]; pages: Record<Age, { debuts: Record<string, number>; P: [number, number, number][]; rangees: Record<string, number[]>; tailles: Record<string, number> }>; marques?: Record<string, Endroit[]>; sansPoints?: [number, number] };
-export type Classe = { tailles: Record<Age, Taille>; lettres: Lecture; voyelles: Lecture; lecture: Lecture; /** Le nom des sourates des phrases. */ sourates: Record<string, string>; formes: { points: Parameters<typeof ajouterPoints>[0]; descend: Parameters<typeof ajouterPoints>[1]; boites: Record<string, Boite> }; illustres: Illustres };
+export type Unite = { s: number; code: string; titre?: string; court?: string; groupes?: [number, string][]; regle?: string; lettres?: string; colonnes?: [number, number]; entete?: string[]; passages?: number[]; sourate?: number; versets?: [number, number]; consigne?: string; noms?: [number, string, string, number][]; lignes: string[]; phrases?: Record<string, string> };
+/** Ses pages : séance, première ligne, dernière ligne. Les lignes sont les mêmes pour tous les âges, avec le même numéro. Pour chaque verset (« séance:ligne »), `rangees` : le rang des mots qui ouvrent une nouvelle rangée ; `tailles` : celle de ses mots. `coran` : pour la page d'une sourate (« séance:première ligne »), la taille de ses mots et ses lignes, comme dans le Coran aux grands mots. `marques` : où une règle s'entend, dans une page de règle ; `duCoran` : dans un verset (« 111:1 »), avec le numéro de la règle devant ; `sansPoints` : la leçon et la ligne où l'on dit que le yâ final du Mushaf n'a pas de points. */
+export type Lecture = { unites: Unite[]; pages: Record<Age, { debuts: Record<string, number>; P: [number, number, number][]; rangees: Record<string, number[]>; tailles: Record<string, number>; coran?: Record<string, [number, number[][]]> }>; marques?: Record<string, Endroit[]>; duCoran?: Record<string, [number, ...Endroit][]>; sansPoints?: [number, number] };
+export type Classe = { tailles: Record<Age, Taille>; lettres: Lecture; voyelles: Lecture; lecture: Lecture; sourates: Lecture; /** Le nom de chaque sourate en lettres latines. */ noms: Record<string, string>; formes: { points: Parameters<typeof ajouterPoints>[0]; descend: Parameters<typeof ajouterPoints>[1]; boites: Record<string, Boite> }; illustres: Illustres };
 export type Sourate = { s: number; nom: string; /** Le nom tel que le mushaf l'imprime. */ titre: string; basmala: string; v: string[] };
 
 export const AGES: [Age, string, string][] = [["enfants", "6 à 13 ans", "plus de deux fois"], ["adolescents", "14 à 17 ans", "deux fois"], ["adultes", "Adultes", "presque deux fois"]];
 const ornement = (classe = "") => `<svg class="orne ${classe}" viewBox="-30 -30 517 804" aria-hidden="true"><path d="${ORNEMENT}"/></svg>`;
 
 /** Les parties du livre « Apprendre à lire », dans l'ordre du programme. */
-export const PARTIES = ["lettres", "voyelles", "lecture"] as const;
+export const PARTIES = ["lettres", "voyelles", "lecture", "sourates"] as const;
 
 export class Livre {
   constructor(private C: Classe, private coran: Sourate[]) { ajouterPoints(C.formes.points, C.formes.descend); }
@@ -46,7 +48,7 @@ export class Livre {
   sombre = false; readonly couleurs = COULEURS;
   get illustre(): Livre3 | null { return this.genre in this.C.illustres.livres ? (this.genre as Livre3) : null; }
   /** Le livre de lecture ouvert. */
-  get lecteur() { return this.genre === "voyelles" ? this.C.voyelles : this.genre === "lecture" ? this.C.lecture : this.C.lettres; }
+  get lecteur() { return this.C[PARTIES.find((p) => p === this.genre) ?? "lettres"]; }
   get PI() { return livreEn(this.C.illustres, this.genre as Livre3, this.langue).pages; }
   /** Les moments d'un livre illustré, et la page où chacun commence. */
   get moments() { return this.PI.map((p, i) => [i, p.moment] as [number, string]).filter(([i, m]) => !i || this.PI[i - 1].moment !== m); }
@@ -73,23 +75,24 @@ export class Livre {
   versets(): string {
     if (this.illustre || this.genre === "coran" || this.i < 0) return ""; const [q, a, b] = this.PL.P[this.i], P = this.unite(q).phrases ?? {}, G: [string, number, number][] = [];
     for (let i = a; i <= b; i++) if (P[i]) { const [s, v] = P[i].split(":"), n = Number(v), d = G.at(-1); if (d && d[0] === s && d[2] === n - 1) d[2] = n; else G.push([s, n, n]); }
-    return G.map(([s, v, w]) => `${this.C.sourates[s]} ${v}${w > v ? (w > v + 1 ? ` à ${w}` : ` et ${w}`) : ""}`).join(", ");
+    return G.map(([s, v, w]) => `${this.C.noms[s]} ${v}${w > v ? (w > v + 1 ? ` à ${w}` : ` et ${w}`) : ""}`).join(", ");
   }
 
   /** Le dessin de la page ouverte : 1000 sur 1700. */
   dessin(): string {
     if (this.illustre) return pageIllustree(this.C.illustres, this.illustre, this.langue, this.i, this.age, { femme: this.femme, enfant: this.age !== "adultes" }, this.lecture[this.age]);
     if (this.genre === "coran") { const [s, em, L] = this.T.P[this.i]; return pageCoran(this.coran.find((x) => x.s === s)!, L, { em, debut: this.T.debuts[s] === this.i + 1, n: this.i + 1 }); }
-    const [q, a, b] = this.PL.P[this.i]; return pageLue(this.genre as Lu, this.age, this.unite(q), a, b, { n: this.premier + this.i, rangees: this.PL.rangees, tailles: this.PL.tailles, marques: this.lecteur.marques, sansPoints: this.lecteur.sansPoints, versets: this.versets() });
+    const [q, a, b] = this.PL.P[this.i], u = this.unite(q); if (u.sourate) { const [em, L] = this.PL.coran![`${q}:${a}`]; return pageCoran(this.coran.find((x) => x.s === u.sourate)!, L, { em, debut: L[0][0] === 1, n: this.premier + this.i, lecon: `${nomUnite(u)} · ${this.C.noms[u.sourate]}`, marques: this.lecteur.duCoran }); }
+    return pageLue(this.genre as Lu, this.age, u, a, b, { n: this.premier + this.i, rangees: this.PL.rangees, tailles: this.PL.tailles, marques: this.lecteur.marques, sansPoints: this.lecteur.sansPoints, versets: this.versets() });
   }
   /** La page, dans une place de `W` sur `H`, aussi grande que possible. Les polices doivent être prêtes (`polices`). */
   dessiner(W: number, H: number): HTMLElement {
     const w = Math.min(W, (H * 1000) / HAUT); if (this.i < 0) return this.garde(w);
-    const z = el("article", `feuille-p ${this.genre} ${this.age}`); z.style.cssText = `width:${w}px;height:${(w * HAUT) / 1000}px;${styleDe(this.sombre)}`; z.lang = this.illustre ? this.langue : this.genre === "coran" ? "ar" : "fr";
+    const z = el("article", `feuille-p f-${this.genre} f-${this.age}`); z.style.cssText = `width:${w}px;height:${(w * HAUT) / 1000}px;${styleDe(this.sombre)}`; z.lang = this.illustre ? this.langue : this.genre === "coran" ? "ar" : "fr";
     z.innerHTML = `<svg viewBox="0 0 1000 ${HAUT}" role="img" aria-label="${this.lieu}">${rect(0, 0, 1000, HAUT, c.fond)}${this.dessin()}</svg>`; return z;
   }
   /** L'endroit du livre, en mots. */
-  get lieu() { if (this.illustre) return this.PI[this.i].moment; if (this.genre === "coran") { const [s, , L] = this.T.P[this.i]; return `Sourate ${this.coran.find((x) => x.s === s)!.nom}, versets ${L[0][0]} à ${L.at(-1)!.at(-3)}`; } const [q, a, b] = this.PL.P[this.i], u = this.unite(q); return u.code === "A" ? u.titre! : `${nomUnite(u)}, lignes ${a} à ${b}`; }
+  get lieu() { if (this.illustre) return this.PI[this.i].moment; if (this.genre === "coran") { const [s, , L] = this.T.P[this.i]; return `Sourate ${this.coran.find((x) => x.s === s)!.nom}, versets ${L[0][0]} à ${L.at(-1)!.at(-3)}`; } const [q, a, b] = this.PL.P[this.i], u = this.unite(q); if ("AS".includes(u.code)) return u.titre!; const d = u.versets ? u.versets[0] - 1 : 0; return u.sourate ? `${nomUnite(u)}, sourate ${this.C.noms[u.sourate]}, versets ${a + d} à ${b + d}` : `${nomUnite(u)}, lignes ${a} à ${b}`; }
 
   /** La page de garde : dans l'arche, le nom des deux parties du Coran, quatre lettres, quatre syllabes, le premier mot révélé (« lis »), ou un dessin du livre. */
   private garde(W: number) {
@@ -98,6 +101,7 @@ export class Livre {
     else if (this.genre === "lettres") ["ا", "ب", "ت", "ث"].forEach((l) => d.append(lettreRonde(l)));
     else if (this.genre === "voyelles") ["بَ", "بِ", "بُ", "بًا"].forEach((x) => d.append(ecrit(x, this.C.formes.boites[x], 82, 44)));
     else if (this.genre === "lecture") { d.lang = "ar"; d.dir = "rtl"; d.append(el("p", "", this.coran.find((s) => s.s === 96)!.v[0].split(" ")[0])); }
+    else if (this.genre === "sourates") { d.lang = "ar"; d.dir = "rtl"; for (const n of [111, 99]) d.append(el("p", "", this.coran.find((s) => s.s === n)!.titre)); }
     else d.innerHTML = imageDe({ ablutions: "mains", priere: "poitrine", invocations: "reveil" }[this.genre], qui);
     return pageDeGarde(this.genre, this.age, AGES.find(([a]) => a === this.age)![1], d, ornement(), W, this.illustre ? this.langue : "fr");
   }
@@ -112,7 +116,7 @@ const tourner = (hote: HTMLElement, livre: Livre, apres: () => void) => {
 const bouton = (classe: string, i: Parameters<typeof icone>[0] | null, t: string, a: () => void, avant = true) => { const b = el("button", classe); b.type = "button"; const s = el("span", "", t); if (i) b.innerHTML = icone(i); if (avant) b.append(s); else b.prepend(s); b.addEventListener("click", a); return b; };
 
 /** Les noms approuvés par le directeur (23/12/2026, 23 h 19). « Apprendre à lire » est un seul livre ; ici, on ouvre chacune de ses parties. */
-const LIVRES: [string, string][] = [["coran", "Juz 'Amma en grands mots"], ["lettres", "1. Les lettres"], ["voyelles", "2. Les voyelles"], ["lecture", "3. Lire dans le Coran"], ["ablutions", "Les ablutions"], ["priere", "La prière"], ["invocations", "Les invocations quotidiennes"]];
+const LIVRES: [string, string][] = [["coran", "Juz 'Amma en grands mots"], ["lettres", "1. Les lettres"], ["voyelles", "2. Les voyelles"], ["lecture", "3. Lire dans le Coran"], ["sourates", "4. Les sourates courtes"], ["ablutions", "Les ablutions"], ["priere", "La prière"], ["invocations", "Les invocations quotidiennes"]];
 /** Ce qu'on ajoute quand les phrases sont en anglais. */
 const EN_ANGLAIS = " Les phrases sont écrites en anglais, pas traduites du français. La parole et sa lecture ne changent pas.";
 const DIT: Record<Livre3, string> = {
@@ -128,7 +132,7 @@ export const poserClasse = (el_: HTMLElement, C: Classe, coran: Sourate[]) => {
   const age = choix("L'âge", AGES.map(([a, t]) => [a, t]), () => L.age, (v) => L.changer(v as Age));
   const place = el("div", "place-c"), dit = el("p", "dit-c"), ou = el("span", "ou-c"), nav = el("div", "nav-p"), refs = el("p", "refs-c"), saut = el("select", "saut-c"), photos = el("div", "photos-c"), tout = el("div", "tout-c"); dit.setAttribute("aria-live", "polite"); let sauts = "";
   /** Aller à une sourate, ou à une leçon. */
-  const remplir = () => { const cle = `${L.genre} ${L.illustre ? L.langue : ""}`; if (sauts === cle) return; sauts = cle; saut.textContent = ""; const X: [number, string][] = L.illustre ? L.moments : L.genre === "coran" ? coran.map((s) => [s.s, `${s.s}. ${s.titre}`]) : L.unites.map((u) => [u.s, `${nomUnite(u)}, ${u.titre ? u.titre[0].toLowerCase() + u.titre.slice(1) : `\u2067${u.lettres}\u2069`}`]); ([["garde", "La couverture"], ...X] as [number | string, string][]).forEach(([v, t]) => { const o = el("option", "", t); o.value = String(v); saut.append(o); }); saut.setAttribute("aria-label", L.illustre ? "Aller à un moment" : L.genre === "coran" ? "Aller à une sourate" : "Aller à une leçon"); };
+  const remplir = () => { const cle = `${L.genre} ${L.illustre ? L.langue : ""}`; if (sauts === cle) return; sauts = cle; saut.textContent = ""; const X: [number, string][] = L.illustre ? L.moments : L.genre === "coran" ? coran.map((s) => [s.s, `${s.s}. ${s.titre}`]) : L.unites.map((u) => [u.s, "AS".includes(u.code) ? u.titre! : `${nomUnite(u)}, ${u.sourate ? u.titre : u.titre ? u.titre[0].toLowerCase() + u.titre.slice(1) : `\u2067${u.lettres}\u2069`}`]); ([["garde", "La couverture"], ...X] as [number | string, string][]).forEach(([v, t]) => { const o = el("option", "", t); o.value = String(v); saut.append(o); }); saut.setAttribute("aria-label", L.illustre ? "Aller à un moment" : L.genre === "coran" ? "Aller à une sourate" : "Aller à une leçon"); };
   saut.addEventListener("change", () => { L.i = L.debut(saut.value); peindre(); });
   const va = tourner(place, L, () => peindre()), suivante = bouton("b", "gauche", "Page suivante", () => va(1)), avant = bouton("b", "droite", "Page d'avant", () => va(-1), false); nav.append(suivante, ou, avant);
   const plein = bouton("b fort", null, "En grand, comme dans la classe", () => ouvrir()), gauche = el("div", "livre-c"), droite = el("div", "salle-c"); gauche.append(genre.z, age.z, qui, place, nav, refs, saut, plein); droite.append(dit, tout, photos); el_.append(gauche, droite);
@@ -152,11 +156,11 @@ export const poserClasse = (el_: HTMLElement, C: Classe, coran: Sourate[]) => {
   };
   const peindre = () => {
     genre.peindre(); age.peindre(); version.peindre(); langue.peindre(); qui.hidden = !L.illustre; const N = version.z.querySelectorAll("button span"), G = L.age === "adultes" ? ["Homme", "Femme"] : ["Garçon", "Fille"]; N.forEach((x, k) => { x.textContent = G[k]; }); lecture.setAttribute("aria-pressed", String(L.lecture[L.age])); const W = Math.min(gauche.clientWidth || 340, 420); place.textContent = ""; place.append(L.dessiner(W, 1e4)); ou.textContent = L.i < 0 ? "Couverture" : `${L.i + 1} / ${L.total}`; ou.setAttribute("aria-label", L.i < 0 ? "La couverture" : `Page ${L.i + 1} sur ${L.total}`); const V = L.versets(); refs.textContent = V ? `Phrases du Coran sur cette page\u00a0: ${V}.` : ""; refs.hidden = !V; suivante.disabled = L.i >= L.total - 1; avant.disabled = L.i < 0; remplir(); saut.value = L.i < 0 ? "garde" : L.chapitre;
-    const [, , fois] = AGES.find((a) => a[0] === L.age)!; dit.textContent = L.illustre ? DIT[L.illustre] + (L.langue === "en" ? EN_ANGLAIS : "") : L.genre === "coran" ? `Les versets se suivent, comme dans le Moushaf, et chaque ligne va d'un bord à l'autre. La couleur change avec le verset. Les mots sont ${fois} plus grands que dans le Coran d'aujourd'hui.` : L.genre === "voyelles" ? `Vingt-huit leçons et quatorze révisions, de la première voyelle à la lettre doublée. Chaque mot est pris dans le Coran de l'application, sans changer un signe.` : L.genre === "lecture" ? `Dix leçons et cinq révisions, puis l'élève passe au Coran aux grands mots. Une bande, c'est un verset entier ; des mots séparés ont chacun la leur ; une syllabe est dans une case. À la fin du livre, deux règles à ouvrir le jour d'Al-Kâfiroûn et le jour d'Al-Fîl : l'endroit où la règle s'entend est surligné.` : `Les vingt-huit lettres ensemble, puis seize leçons et huit révisions, dans l'ordre du programme. Les mêmes lignes pour tous les âges, avec le même numéro : « ligne 3 » est la même pour toute la classe.`;
+    const [, , fois] = AGES.find((a) => a[0] === L.age)!; dit.textContent = L.illustre ? DIT[L.illustre] + (L.langue === "en" ? EN_ANGLAIS : "") : L.genre === "coran" ? `Les versets se suivent, comme dans le Moushaf, et chaque ligne va d'un bord à l'autre. La couleur change avec le verset. Les mots sont ${fois} plus grands que dans le Coran d'aujourd'hui.` : L.genre === "voyelles" ? `Vingt-huit leçons et quatorze révisions, de la première voyelle à la lettre doublée. Chaque mot est pris dans le Coran de l'application, sans changer un signe.` : L.genre === "lecture" ? `Dix leçons et cinq révisions, puis l'élève passe au Coran aux grands mots. Une bande, c'est un verset entier ; des mots séparés ont chacun la leur ; une syllabe est dans une case.` : L.genre === "sourates" ? `Quatorze leçons et sept révisions, d'Al-Masad à Az-Zalzalah. La page d'une sourate est la même que dans le Juz 'Amma : l'élève retrouve chaque verset à sa place. Les endroits des deux dernières règles sont surlignés. Aux révisions, on lit un verset, puis on récite la suite.` : `Les vingt-huit lettres ensemble, puis seize leçons et huit révisions, dans l'ordre du programme. Les mêmes lignes pour tous les âges, avec le même numéro : « ligne 3 » est la même pour toute la classe.`;
     const cle = `${L.genre}-${L.age}`, montree = L.illustre ? `${cle}-${L.femme}-${L.lecture[L.age]}-${L.langue}` : cle; if (montree !== montre) {
       montre = montree; photos.textContent = ""; tout.textContent = ""; tout.hidden = !L.illustre;
-      // Pas de photo du livre des voyelles : il est fermé dans l'application, tant que ses mots ne sont pas relus. Ni de l'anglais.
-      const f = L.illustre ?? cle; if (L.illustre) toutes(); if (L.genre !== "voyelles" && L.langue === "fr") photos.append(photo(`${f}-tel`, 390, 844, "Le téléphone de l'élève"), ...(L.genre === "coran" ? [photo("aujourdhui-tel", 390, 844, "La page du Mushaf entier, pour comparer")] : []), photo(`${f}-prof`, 1280, 800, "L'ordinateur de l'enseignant"));
+      // Pas de photo du livre des voyelles : il est fermé dans l'application, tant que ses mots ne sont pas relus. Ni des sourates courtes, pas encore dans l'application. Ni de l'anglais.
+      const f = L.illustre ?? cle; if (L.illustre) toutes(); if (!["voyelles", "sourates"].includes(L.genre) && L.langue === "fr") photos.append(photo(`${f}-tel`, 390, 844, "Le téléphone de l'élève"), ...(L.genre === "coran" ? [photo("aujourdhui-tel", 390, 844, "La page du Mushaf entier, pour comparer")] : []), photo(`${f}-prof`, 1280, 800, "L'ordinateur de l'enseignant"));
     }
     tout.querySelectorAll("button").forEach((b, k) => (k - 1 === L.i ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
     retenir("classe", { genre: L.genre, age: L.age, i: L.i, femme: L.femme, langue: L.langue });

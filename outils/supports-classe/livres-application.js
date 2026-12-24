@@ -12,7 +12,7 @@
  */
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), crypto = require("crypto");
 const [, , adresse, dossier, ...reste] = process.argv, option = (o) => (reste.includes(o) ? reste[reste.indexOf(o) + 1] : null), seul = option("--livre"), verif = option("--verifier"), catalogue = option("--catalogue"), FERMEES = (option("--fermees") ?? "").split(",").filter(Boolean);
-const LARGE = 1000, HAUT = 1700, AGES = ["enfants", "adolescents", "adultes"], LECTURE = ["coran", "lettres", "voyelles", "lecture"], DESSINES = ["ablutions", "priere", "invocations"];
+const LARGE = 1000, HAUT = 1700, AGES = ["enfants", "adolescents", "adultes"], LECTURE = ["coran", "lettres", "voyelles", "lecture", "sourates"], DESSINES = ["ablutions", "priere", "invocations"];
 /** Un fichier par livre et par taille ; pour un livre dessiné, un par taille et par personne (`h` : garçon, homme ; `f` : fille, femme), avec ses versions du texte : sans et avec la lecture et le sens, dans chaque langue. */
 const LANGUES = (option("--langues") ?? "fr").split(","), FICHIERS = [...LECTURE.flatMap((l) => AGES.map((a) => ({ livre: l, age: a, nom: `${l}-${a}`, versions: [["", {}]] }))),
   ...DESSINES.flatMap((l) => AGES.flatMap((a) => ["h", "f"].map((q) => ({ livre: l, age: a, femme: q === "f", nom: `${l}-${a}-${q}`, versions: LANGUES.flatMap((langue) => [[langue, { langue }], [`${langue}-lecture`, { langue, lecture: true }]]) }))))].filter((f) => !seul || f.livre === seul || f.nom === seul);
@@ -35,7 +35,7 @@ const LANGUES = (option("--langues") ?? "fr").split(","), FICHIERS = [...LECTURE
         for (L.i = 0; L.i < L.total; L.i++) { z.textContent = ""; const f = L.dessiner(W, H); z.append(f); const r = refs(); pages.push({ l: lieu(), ...(r.length ? { v: r } : {}), o: X.page(f) }); }
         versions[nom] = { pages, ...(L.illustre ? { chapitres: L.moments.map(([i, m]) => [m, i + 1]) } : {}) };
       }
-      const chapitres = L.illustre ? undefined : L.genre === "coran" ? Object.entries(L.T.debuts).map(([s, d]) => { const S = L.coran.find((x) => x.s === Number(s)); return [Number(s), d, S.nom, S.titre]; }).sort((a, b) => b[0] === 1 ? 1 : a[0] === 1 ? -1 : a[1] - b[1]) : L.unites.map((u) => [u.code, u.code === "A" ? "" : u.titre ?? "", u.lettres ?? "", L.PL.debuts[u.s]]);
+      const chapitres = L.illustre ? undefined : L.genre === "coran" ? Object.entries(L.T.debuts).map(([s, d]) => { const S = L.coran.find((x) => x.s === Number(s)); return [Number(s), d, S.nom, S.titre]; }).sort((a, b) => b[0] === 1 ? 1 : a[0] === 1 ? -1 : a[1] - b[1]) : L.unites.map((u) => (u.sourate ? [u.code, L.C.noms[u.sourate], L.coran.find((x) => x.s === u.sourate).titre, L.PL.debuts[u.s], ...u.versets] : [u.code, "AS".includes(u.code) ? "" : u.titre ?? "", u.lettres ?? "", L.PL.debuts[u.s]]));
       return { format: 1, livre: F.livre, age: F.age, ...(F.livre in L.C.illustres.livres ? { personne: F.femme ? "f" : "h" } : {}), l: W, h: H, ...X.resultat(), ...(chapitres ? { chapitres } : {}), versions };
     }, [F, LARGE, HAUT]);
     const texte = JSON.stringify(D), emp = crypto.createHash("sha256").update(texte).digest("hex"), nom = `classe-${F.nom}-${emp.slice(0, 8)}.json`;

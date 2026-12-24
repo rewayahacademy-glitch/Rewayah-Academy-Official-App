@@ -89,6 +89,11 @@ def endroits(W, regle, cas):
     return [(i, j - (regle == 9 and j > 0), i + 1, 1) if ou == "entre" else (i, j - (regle == 9 and j > 0), i, j + 2) for i, j, ou, *_ in marques(W, regle, cas)]
 
 
+def tous(W):
+    """[[regle, mot, tant de lettres, mot, tant de lettres]] : ou les deux regles s'entendent dans un verset, comme `endroits`, tous cas ensemble."""
+    return [[r, i, j - (r == 9 and j > 0), i + 1, 1] if ou == "entre" else [r, i, j - (r == 9 and j > 0), i, j + 2] for i, j, ou, r, _ in places(W)]
+
+
 if __name__ == "__main__":
     M, T = Versets(), Counter()
     for s in LES_17:

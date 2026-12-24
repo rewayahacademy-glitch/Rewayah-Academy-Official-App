@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Lire dans le Coran : la fin du livre de lecture, l'etape 3 du programme, seances 1 a 15 (dix lecons, cinq revisions). Ensuite, la classe lit dans le Coran aux grands mots. A la fin du livre, deux regles que l'etape 4
-nomme : les allongements longs (le jour d'Al-Kafirun), le noun sans voyelle et le tanwin (le jour d'Al-Fil).
+"""Lire dans le Coran : la troisieme partie d'« Apprendre a lire », l'etape 3 du programme, seances 1 a 15 (dix lecons, cinq revisions). Ensuite, la classe lit dans le Coran aux grands mots. La quatrieme partie : sourates.py.
 
 Les lignes sont dans `lecture.json`, qui fait foi ; on les corrige la, a la main. Une fois le livre en service, une ligne ne change plus jamais de numero.
 
-    python3 lecture.py marques livres/marques.json                  ecrit ou s'entendent les deux regles de l'etape 4 : ce que la page surligne
     python3 lecture.py controler lecture.json points.json           relit les regles ci-dessous, sans rien savoir de la facon dont le livre a ete ecrit
 
 Les pages des trois tailles, et ou un long verset va a la ligne, se composent dans le navigateur (outils/supports-vivants/page/composer.mjs), avec ce que coute chaque place (couts.py, `COUPES`).
@@ -17,8 +15,6 @@ Les pages des trois tailles, et ou un long verset va a la ligne, se composent da
     ailleurs, un verset d'une autre sourate ne porte jamais le numero juste apres : on croirait une suite ;
  5. « le mot, a l'arret » : la syllabe ecrite est bien la fin du mot, telle qu'on la lit en s'arretant (`a_l_arret`) ; « seul, dans la suite » : le meme mot ; « epais, fin » : la voyelle d'avant le veut ;
  6. quinze lignes par seance ; la plus longue tient en cinq rangees sur la page d'un enfant. Une rangee ne finit ni ne commence jamais n'importe ou (`mal_coupe`, et `COUPES`, choisies a la main).
- 7. les deux regles de l'etape 4 (N9, N8) : l'eleve lit deja le Mushaf, tous ses signes sont permis. Chaque ligne montre le cas de son groupe, reconnu par ses lettres et par ses signes (regles.py) ; la page le
-    surligne, et une rangee ne se coupe jamais la. Des versets entiers, des 17 sourates quand il y en a ; des mots seuls ; jamais un groupe de mots.
 Ce qu'aucun programme ne voit : le sens. Chaque verset se relit donc a la main, avec celui d'avant et celui d'apres.
 """
 import json, os, sys, unicodedata
@@ -35,7 +31,6 @@ SOLEIL = set("تثدذرزسشصضطظلن")  # devant elles, le lam de l'articl
 SEANCES = "L1 L2 R1 L3 L4 R2 L5 L6 R3 L7 L8 R4 L9 L10 R5".split()
 AGES = ("enfants", "adolescents", "adultes")
 PASSAGES = {"L10", "R5"}
-REGLES = {"N9": (9, ["meme mot", "mot suivant", "doublee"]), "N8": (8, ["clair", "fondu", "mim", "cache"])}  # apres la seance 15, pour l'etape 4 : la regle, et ses cas, dans l'ordre de la page
 VERBES = {"ٱصۡبِرۡ", "ٱهۡدِنَا"}  # commencer par un verbe : l'etape ne l'enseigne pas ; ces deux-la seulement, dits par l'enseignant (« isbir », « ihdina »). Al-'Alaq, lue juste apres le livre, commence par « iqra' »
 MOTS, FINS, SUFFIXES = set(), A + I + U + AN + IN + UN + "\u08f0\u08f1\u08f2", {"ه", "ها", "هم", "هما", "هن", "ك", "كم", "كن", "نا"}  # tous les mots du Mushaf, sans leur derniere voyelle (`renfort`)
 
@@ -158,7 +153,7 @@ CHOIX = dict(x.split("=") for x in """16:16=1 55:10=1,2 55:6=2 26:79=3 20:25=4 5
 17:65=2 54:49=4 44:51=2 89:27=2 73:8=3,5 1:1=2,3 1:2=2 2:153=2 3:134=1,2 4:79=2 3:123=2 37:159=2 7:54=2 3:132=2,3 3:122=2,3 2:214=4 64:18=2,3 3:2=5 9:108=1,2 37:182=2 71:19=3 42:5=3,4 3:159=2,3
 3:144=2 22:41=1 2:210=2 51:58=2,4 4:122=2 30:17=2,4 2:242=3,4,5 37:180=2,4 2:256=1,2 16:31=3 5:76=2 49:13=2 42:53=3 2:105=1,3 4:125=2 45:36=2,4,6 9:120=2,4 2:189=2 47:30=2 27:9=1,4 16:98=3,4,5,7
 13:28=3 3:9=4 22:78=2 2:285=2 94:6=3 15:9=4,5 19:96=3,4,5,6,7,8 67:14=4,6 2:222=2,4,5 33:56=3,5 14:41=3,5,7 2:43=2,4,5 10:62=4,7 10:63=2 6:162=3,4,5,6,7 23:2=2,4 23:3=2,4 23:4=2,3 55:8=2 55:9=2,3,5
-23:8=3 110:1=4 109:1=1,2 108:1=2 95:4=3 38:30=2 105:3=2 108:2=2 105:4=1 105:5=1 111:5=2 112:4=4 101:7=1 11:90=2 22:75=2 97:1=2 98:3=1 23:9=2,4 23:10=1 23:11=2,3,5 26:78=2 26:80=2 26:81=2 75:16=4
+23:8=3 23:9=2,4 23:10=1 23:11=2,3,5 26:78=2 26:80=2 26:81=2 75:16=4
 75:17=2,3 75:18=2 75:19=3""".split())
 COUPES = {k: set(map(int, v.split(","))) for k, v in CHOIX.items()}
 
@@ -189,72 +184,18 @@ def renfort(m):
     return r[:2] == "ل" + A and r[2:3] not in ("", C) and os_de(r)[1:] not in SUFFIXES and r[2:].rstrip(FINS) in MOTS
 
 
-def couts(fichier):
-    """Ou une rangee peut finir : 0, a une place choisie a la main (`COUPES`) ; -1, nulle part ailleurs, ni la ou la regle que la page montre s'entend entre les deux mots."""
+def couts(fichier, coupes_=COUPES, cas_de=lambda u, i: None):
+    """Ou une rangee peut finir : 0, a une place choisie a la main ; -1, nulle part ailleurs, ni la ou la regle que la page montre (`cas_de`) s'entend entre les deux mots."""
     M, R = Versets(), {}
     for u in json.load(open(fichier, encoding="utf8"))["unites"]:
         for i, (l, lieu) in enumerate(zip(u["lignes"], M.lieux(u["lignes"])), 1):
             X = l.split(" ")
             if not all(x[0] == "=" for x in X) or not M.phrase(X):
                 continue
-            W, cas, bon = [x[1:] for x in X], cas_de(u, i), COUPES.get("%d:%d" % lieu[1], ())
+            W, cas, bon = [x[1:] for x in X], cas_de(u, i), coupes_.get("%d:%d" % lieu[1], ())
             entre = {p[0] + 1 for p in regles.marques(W, *cas) if p[2] == "entre"} if cas else ()
             R[f"{u['seance']}:{i}"] = [0 if k in bon and not mal_coupe(W, k) and k not in entre and not (k == 1 and os_de(W[0]) == "والله") else -1 for k in range(1, len(W))] + [0]
     return R
-
-
-def marques(fichier, sortie):
-    """Ou s'entendent les deux regles de l'etape 4 : {« seance:ligne » : [[mot, tant de lettres, mot, tant de lettres]]} (regles.py, `endroits`)."""
-    M, R = Versets(), {}
-    for u in json.load(open(fichier, encoding="utf8"))["unites"]:
-        for i, l in enumerate(u["lignes"], 1):
-            X, cas = l.split(" "), cas_de(u, i)
-            if cas:
-                W = [x.lstrip("=") for x in X]
-                R[f"{u['seance']}:{i}"] = [list(e) for e in regles.endroits(W, *cas)] if M.phrase(X) else [[k, a, k, b] for k, w in enumerate(W) for _, a, _, b in regles.endroits([w], *cas)]
-    json.dump({"quoi": "Ou une regle s'entend, dans les pages de regle : [du mot, apres tant de lettres, au mot, apres tant de lettres]. Ecrit par lecture.py marques.", "lecture": R}, open(sortie, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
-    return R
-
-
-def cas_de(u, i):
-    """(la regle, le cas) que montre la ligne `i` d'une page de regle ; None ailleurs."""
-    g = [g for g in u.get("groupes", ()) if g["de"] <= i]
-    return (REGLES[u["code"]][0], g[-1]["cas"]) if g else None
-
-
-def controler_regle(u, M, boites, mots, dit):
-    """Une page de regle : ses colonnes disent les signes, chaque ligne montre son cas, et rien d'autre qu'un verset, une phrase entiere ou des mots seuls."""
-    r, attendus = REGLES[u["code"]]
-    if [g["cas"] for g in u["groupes"]] != attendus or [g["de"] for g in u["groupes"]] != sorted({g["de"] for g in u["groupes"]}) or u["groupes"][0]["de"] != u["colonnes"][1] + 1:
-        dit(u, "les cas ne sont pas tous la, dans l'ordre")
-    for i, (l, lieu) in enumerate(zip(u["lignes"], M.lieux(u["lignes"])), 1):
-        X = l.split(" ")
-        W, cas = [x.lstrip("=") for x in X], cas_de(u, i)
-        for x in X:
-            if x not in boites:
-                dit(u, f"ligne {i} : {x} n'est pas encore mesure ; relancer points.py")
-            if x[0] == "=" and x[1:] not in mots:
-                dit(u, f"ligne {i} : {x[1:]} n'est pas dans le Mushaf")
-        if not cas:
-            L = [regles.lettres(x) for x in W]
-            juste = len(W) == 2 and L[0][-1][1] | {MADDA} == L[1][-1][1] and [c for c, _ in L[0]] == [c for c, _ in L[1]] if r == 9 else len(W) == 3 and len({x[0] for x in W}) == 1 and [s for (_, s), in L] in ([{S}, set(), {"\u06e2"}], [{UN}, {"\u08f1"}, {U, "\u06e2"}])
-            if not juste:
-                dit(u, f"ligne {i} : {' '.join(W)} ne montre pas les signes, dans l'ordre")
-        elif all(x[0] == "=" for x in X) and M.phrase(X):
-            (s, v), a = lieu[1], lieu[3]
-            if a != len(M.V[(s, v)]) or set("".join(W)) & ARRETS:
-                dit(u, f"ligne {i} : cette phrase ne finit pas avec son verset ({s}:{v}), ou porte un signe d'arret")
-            for f in M.fautes(W, lieu):
-                dit(u, f"ligne {i}, « {' '.join(W)} » ({s}:{v}) : {f}")
-            if not regles.marques(W, *cas):
-                dit(u, f"ligne {i} : {s}:{v} ne montre pas ce cas ({cas[1]})")
-        else:
-            if lieu or any(x[0] != "=" for x in X):
-                dit(u, f"ligne {i} : « {' '.join(W)} » n'est ni un verset, ni des mots seuls")
-            for w in W:
-                if not regles.marques([w], *cas):
-                    dit(u, f"ligne {i} : {w} ne montre pas ce cas ({cas[1]})")
-    return {"verset": sum(bool(M.phrase(l.split(" "))) for l in u["lignes"])}
 
 
 def controler(fichier, points):
@@ -262,13 +203,9 @@ def controler(fichier, points):
     boites, M, F, vus, sortes = json.load(open(points, encoding="utf8"))["boites"], Versets(), [], {}, Counter()
     mots = {m for X in M.V.values() for m in X}
     dit = lambda u, t: F.append(f"{u['code']} (seance {u['seance']}) : {t}")
-    if [u["code"] for u in U_] != SEANCES + list(REGLES) or [u["seance"] for u in U_] != list(range(1, len(U_) + 1)):
+    if [u["code"] for u in U_] != SEANCES or [u["seance"] for u in U_] != list(range(1, len(U_) + 1)):
         F.append("l'ordre des seances n'est pas celui du programme")
     for u in U_:
-        if u["code"] in REGLES:
-            sortes["regles"] += len(u["lignes"])
-            controler_regle(u, M, boites, mots, dit)
-            continue
         lecon, n = u["code"][0] == "L", int(u["code"][1:])
         jusque, L, N, avant = n if lecon else 2 * n, [l.split(" ") for l in u["lignes"]], [], None
         if len(L) != 15:
@@ -358,26 +295,20 @@ def controler(fichier, points):
             if len(c) > 4 or sorted(set(c)) != c or not X or c[0] < 1 or c[-1] >= len(X):
                 F.append(f"{age} : la seance {s}, ligne {i}, ne se coupe pas ainsi {c}")
                 continue
-            cas, (_, (a, v), *_) = cas_de(U_[s - 1], i), M.lieux(U_[s - 1]["lignes"])[i - 1]
+            _, (a, v), *_ = M.lieux(U_[s - 1]["lignes"])[i - 1]
             for k in c:
                 if mal_coupe(X, k):
                     F.append(f"{age} : la seance {s}, ligne {i} : {mal_coupe(X, k)}")
                 elif k not in COUPES.get(f"{a}:{v}", ()):
                     F.append(f"{age} : {a}:{v} va a la ligne apres le mot {k}, une place que personne n'a choisie : {' '.join(X[:k])} / {' '.join(X[k:])}")
-                if cas and any(p[0] + 1 == k and p[2] == "entre" for p in regles.marques(X, *cas)):
-                    F.append(f"{age} : la seance {s}, ligne {i} : la ligne se coupe la ou la regle s'entend")
             for a, b in zip([0] + c, c + [len(X)]):
                 if b - a == 1 and os_de(X[a]) == "والله":
                     F.append(f"{age} : la seance {s}, ligne {i} : une rangee faite du seul « {X[a]} » : arretee la, elle dit le serment")
-    if json.load(open(os.path.join(livres, "marques.json"), encoding="utf8"))["lecture"] != marques(fichier, os.devnull):
-        F.append("ce qui est surligne n'est pas a jour ; relancer « lecture.py marques »")
     lus = {"%d:%d" % l[1] for u in U_ for l in M.lieux(u["lignes"]) if l}
     F += [f"COUPES : {k} n'est plus dans le livre" for k in COUPES if k not in lus]
-    print("\n".join(F) or f"TOUT PASSE : {len(SEANCES)} seances, {sum(len(u['lignes']) for u in U_) - sortes['regles']} lignes ; {sortes['verset']} versets entiers, {sortes['phrase']} phrases entieres, {sortes['mots seuls']} lignes de mots ou de syllabes ; puis {len(REGLES)} regles, {sortes['regles']} lignes")
+    print("\n".join(F) or f"TOUT PASSE : {len(SEANCES)} seances, {sum(len(u['lignes']) for u in U_)} lignes ; {sortes['verset']} versets entiers, {sortes['phrase']} phrases entieres, {sortes['mots seuls']} lignes de mots ou de syllabes")
     return not F
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "controler":
-        sys.exit(0 if controler(*sys.argv[2:4]) else 1)
-    print(len(marques(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lecture.json"), sys.argv[2])), "lignes surlignees")
+    sys.exit(0 if controler(*sys.argv[2:4]) else 1)

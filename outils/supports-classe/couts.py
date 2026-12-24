@@ -8,16 +8,16 @@ Une page finit avec un verset, ou a un signe d'arret du Mushaf ; jamais ailleurs
 """
 import json, os, sys
 
-import lecture
+import lecture, regles, sourates
 from grands_mots import FIN_DE_PAGE, colles, liee, lire
-from versets import ATTEND, separe
+from versets import ATTEND, nu, separe
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 
 
 def lignes(v, souffles=()):
-    """Ce que coute une ligne qui finit sur chaque mot d'un verset ; -1 : jamais. La ou le cheikh al-Minshawi reprend son souffle, elle est un peu meilleure."""
-    return [-1 if separe(a, b)[0] >= 12 else max(0, c - (0.6 if i in souffles else 0)) for i, (a, b, c) in enumerate(zip(v, v[1:], colles(v)))] + [0]
+    """Ce que coute une ligne qui finit sur chaque mot d'un verset ; -1 : jamais, et le signe du quart (une etoile, devant 100:9) reste devant son verset. La ou le cheikh al-Minshawi reprend son souffle, elle est un peu meilleure."""
+    return [-1 if a == "\u06de" or separe(a, b)[0] >= 12 else max(0, c - (0.6 if i in souffles else 0)) for i, (a, b, c) in enumerate(zip(v, v[1:], colles(v)))] + [0]
 
 
 def parole(ar):
@@ -36,13 +36,15 @@ def couts(depot):
     for s, versets in V.items():
         l, p = [], []
         for k, v in enumerate(versets, 1):
-            l.append(lignes(v, souffles.get(s, {}).get(k, ())))
+            # Dans les sourates des bases, une ligne evite de finir la ou l'une des deux dernieres regles s'entend, entre deux mots : le premier dirait ce que le second change.
+            entre = {i for i, _, ou, *_ in regles.places([nu(m) for m in v]) if ou == "entre"} if s in regles.LES_17 else ()
+            l.append([c + 4 * (i in entre) if c >= 0 else c for i, c in enumerate(lignes(v, souffles.get(s, {}).get(k, ())))])
             fin = liee(s, k, versets)
             p.append([min((c_ for signe, c_ in FIN_DE_PAGE.items() if signe in m), default=-1) for m in v[:-1]] + [-1 if fin >= 1e6 else fin])
         coran[s] = {"l": l, "p": p}
-    # Les livres de lecture : dans les voyelles, un verset tient presque toujours d'un trait ; dans « Lire dans le Coran », ou il va a la ligne est choisi a la main (lecture.py).
+    # Les livres de lecture : dans les voyelles, un verset tient presque toujours d'un trait ; ensuite, ou il va a la ligne est choisi a la main (lecture.py, sourates.py).
     phrases = {"voyelles": {f"{u['seance']}:{i}": lignes([x[1:] for x in t.split(" ")]) for u in json.load(open(os.path.join(ICI, "voyelles.json"), encoding="utf8"))["unites"] for i, t in enumerate(u["lignes"], 1) if all(x[0] == "=" for x in t.split(" "))},
-               "lecture": lecture.couts(os.path.join(ICI, "lecture.json"))}
+               "lecture": lecture.couts(os.path.join(ICI, "lecture.json")), "sourates": sourates.couts()}
     return {"coran": coran, "phrases": phrases, "paroles": {n: parole(p["ar"]) for n, p in json.load(open(os.path.join(ICI, "illustres.json"), encoding="utf8"))["paroles"].items()}}
 
 

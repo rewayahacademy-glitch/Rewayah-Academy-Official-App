@@ -16,7 +16,7 @@ PARTIES = {
     "Les lettres": "lettres",
     "Les voyelles": "voyelles",
     "Lire dans le Coran": "lecture",
-    "Deux règles, à la fin de « Lire dans le Coran »": "lecture",
+    "Les sourates courtes": "sourates",
     "Juz 'Amma en grands mots": "coran",
 }
 # Pas encore dans l'application : l'adhan attend la relecture du directeur, les lignes bord a bord la nouvelle mise en page.
@@ -38,6 +38,8 @@ def ou(titre):
     """Les endroits d'un titre : des codes de seance (`L3`, `R2`, `N9`), des numeros de sourate, ou `*`."""
     if titre.startswith("Dans tout le livre"):
         return ["*"]
+    if titre == "Les dix-sept sourates":  # la premiere page des « Sourates courtes »
+        return ["S"]
     codes = []
     for mot, lettre in (("Leçon", "L"), ("révision", "R"), ("Règle", "N"), ("Sourate", "")):
         for bloc in re.findall(rf"{mot}s?\s+(\d+(?:\s*(?:,|et)\s*\d+)*)", titre, flags=re.I):
@@ -92,6 +94,27 @@ for ligne in document.read_text(encoding="utf-8").splitlines() + [""]:
         paragraphe.append(ligne.strip())
     else:
         finir()
+
+# La page d'une sourate est la meme dans « Juz 'Amma en grands mots » et dans « Les sourates courtes » : ses remarques aussi. Elles
+# s'ecrivent une seule fois, sous la sourate ; ici, elles vont aussi a sa lecon.
+ici, unites = pathlib.Path(__file__).parent, {}
+for p in ("lettres", "voyelles", "lecture", "sourates"):
+    unites[p] = json.loads((ici / f"{p}.json").read_text(encoding="utf-8"))["unites"]
+lecons = {}
+for u in unites["sourates"]:
+    if "sourate" in u:
+        lecons.setdefault(str(u["sourate"]), []).append(u["code"])
+for b in feuille["coran"]:
+    codes = [c for s in b["ou"] for c in lecons.get(s, [])]
+    if b["ou"] == ["*"]:
+        next(x for x in feuille["sourates"] if x["ou"] == ["*"])["notes"] += b["notes"]
+    elif codes:
+        titre = f"Leçon{'s' if len(codes) > 1 else ''} {' et '.join(c[1:] for c in codes)} : {b['titre'].split(', ', 1)[1]}"
+        feuille["sourates"].append({"ou": codes, "titre": propre(titre), "notes": b["notes"]})
+for p, blocs in feuille.items():
+    connus = {"S", *(u["code"] for u in unites[p])} if p in unites else {str(n) for n in (1, *range(78, 115))}
+    inconnus = [o for b in blocs for o in b["ou"] if o != "*" and o not in connus]
+    assert not inconnus, f"{p} : pas de {', '.join(inconnus)} dans ce livre"
 
 for p in fermees:
     feuille.pop(p, None)

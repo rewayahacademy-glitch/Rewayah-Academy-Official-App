@@ -1,10 +1,5 @@
 {
- "quoi": "Lire dans le Coran : l'étape 3 du programme, séances 1 à 15 (dix leçons, cinq révisions) ; puis deux règles que l'étape 4 nomme (N9, N8). Les mêmes lignes pour tous les âges, numérotées par leçon. « = » : un mot copié du Mushaf, au signe près ; « ۝ » : le signe de fin de verset ; le reste, nos syllabes. Écrit pour Rewayah, copié d'aucun livre. À RELIRE PAR UN ENSEIGNANT.",
- "a_confirmer": [
-  "Le nom arabe des quatre règles nommées (leçons 6 et 8, et les deux règles de l'étape 4).",
-  "Devant une hamza : quatre temps, ou cinq ?",
-  "Trois choses que le programme ne nomme pas. Leçon 2 : commencer par un verbe (« ٱصۡبِرۡ », puis « ٱهۡدِنَا » en révision 2). Leçon 4 : les dix chiffres arabes, parce qu'ils sont dans le signe de fin de verset ; la hamza posée sur un waw, sur un ya ou sur un trait."
- ],
+ "quoi": "Lire dans le Coran : l'étape 3 du programme, séances 1 à 15 (dix leçons, cinq révisions). Les mêmes lignes pour tous les âges, numérotées par leçon. « = » : un mot copié du Mushaf, au signe près ; « ۝ » : le signe de fin de verset ; le reste, nos syllabes. Écrit pour Rewayah, copié d'aucun livre. À RELIRE PAR UN ENSEIGNANT.",
  "unites": [
   {
    "seance": 1,
@@ -447,114 +442,6 @@
     "=سُبۡحَٰنَ =رَبِّكَ =رَبِّ =ٱلۡعِزَّةِ =عَمَّا =يَصِفُونَ",
     "=وَسَلَٰمٌ =عَلَى =ٱلۡمُرۡسَلِينَ",
     "=وَٱلۡحَمۡدُ =لِلَّهِ =رَبِّ =ٱلۡعَٰلَمِينَ"
-   ]
-  },
-  {
-   "seance": 16,
-   "code": "N9",
-   "titre": "Les allongements longs",
-   "court": "Allongements longs",
-   "regle": "الْمَدُّ الْفَرْعِيُّ",
-   "colonnes": [
-    1,
-    3
-   ],
-   "entete": [
-    "deux temps",
-    "plus long"
-   ],
-   "groupes": [
-    {
-     "de": 4,
-     "cas": "meme mot",
-     "titre": "Devant une hamza, dans le même mot"
-    },
-    {
-     "de": 6,
-     "cas": "mot suivant",
-     "titre": "Devant une hamza, au mot suivant"
-    },
-    {
-     "de": 11,
-     "cas": "doublee",
-     "titre": "Devant une lettre doublée, dans le même mot"
-    }
-   ],
-   "lignes": [
-    "مَا مَآ",
-    "فِي فِيٓ",
-    "هُۥ هُۥٓ",
-    "=ٱلشِّتَآءِ =يُرَآءُونَ",
-    "=إِذَا =جَآءَ =نَصۡرُ =ٱللَّهِ =وَٱلۡفَتۡحُ",
-    "=إِنَّآ =أَعۡطَيۡنَٰكَ =ٱلۡكَوۡثَرَ",
-    "=قُلۡ =يَٰٓأَيُّهَا =ٱلۡكَٰفِرُونَ",
-    "=لَآ =أَعۡبُدُ =مَا =تَعۡبُدُونَ",
-    "=لَقَدۡ =خَلَقۡنَا =ٱلۡإِنسَٰنَ =فِيٓ =أَحۡسَنِ =تَقۡوِيمࣲ",
-    "=نِعۡمَ =ٱلۡعَبۡدُ =إِنَّهُۥٓ =أَوَّابٌ",
-    "=ٱلضَّآلِّينَ =ٱلطَّآمَّةُ"
-   ],
-   "maison": [
-    7,
-    9
-   ]
-  },
-  {
-   "seance": 17,
-   "code": "N8",
-   "titre": "Le noun sans voyelle et le tanwin",
-   "court": "Noun et tanwin",
-   "regle": "النُّونُ السَّاكِنَةُ وَالتَّنْوِينُ",
-   "colonnes": [
-    1,
-    2
-   ],
-   "entete": [
-    "clair",
-    "fondu ou caché",
-    "mim"
-   ],
-   "groupes": [
-    {
-     "de": 3,
-     "cas": "clair",
-     "titre": "Clair"
-    },
-    {
-     "de": 5,
-     "cas": "fondu",
-     "titre": "Fondu dans la lettre suivante"
-    },
-    {
-     "de": 11,
-     "cas": "mim",
-     "titre": "Changé en mim"
-    },
-    {
-     "de": 13,
-     "cas": "cache",
-     "titre": "Caché"
-    }
-   ],
-   "lignes": [
-    "نۡ ن نۢ",
-    "دٌ دࣱ دُۢ",
-    "=وَأَرۡسَلَ =عَلَيۡهِمۡ =طَيۡرًا =أَبَابِيلَ",
-    "=فَصَلِّ =لِرَبِّكَ =وَٱنۡحَرۡ",
-    "=فِي =جِيدِهَا =حَبۡلࣱ =مِّن =مَّسَدِۭ",
-    "=فَجَعَلَهُمۡ =كَعَصۡفࣲ =مَّأۡكُولِۭ",
-    "=وَلَمۡ =يَكُن =لَّهُۥ =كُفُوًا =أَحَدُۢ",
-    "=فَهُوَ =فِي =عِيشَةࣲ =رَّاضِيَةࣲ",
-    "=إِنَّ =رَبِّي =رَحِيمࣱ =وَدُودࣱ",
-    "=وُجُوهࣱ =يَوۡمَئِذࣲ =نَّاعِمَةࣱ",
-    "=فَأَنۢبَتۡنَا =فِيهَا =حَبࣰّا",
-    "=إِنَّ =ٱللَّهَ =سَمِيعُۢ =بَصِيرࣱ",
-    "=إِنَّآ =أَنزَلۡنَٰهُ =فِي =لَيۡلَةِ =ٱلۡقَدۡرِ",
-    "=تَرۡمِيهِم =بِحِجَارَةࣲ =مِّن =سِجِّيلࣲ",
-    "=فِيهَا =كُتُبࣱ =قَيِّمَةࣱ"
-   ],
-   "maison": [
-    6,
-    14
    ]
   }
  ]

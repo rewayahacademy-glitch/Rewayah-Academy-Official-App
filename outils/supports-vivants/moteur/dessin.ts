@@ -11,7 +11,7 @@ import { arabeRond } from "./scene";
 export const COULEURS = {
   fond: ["#FFFFFF", "#272734"], encre: ["#110E20", "#F5F2FA"], doux: ["#655E70", "#AEB1CE"], accent: ["#6538E4", "#C9AEFF"], violet: ["#8652E6", "#BA98FB"], lavis: ["#EEE6FA", "#3A2C4D"], surLavis: ["#4E2983", "#E8D8FF"],
   filet: ["#D9CFEA", "#4A4860"], bande: ["#F2ECFD", "#343346"], autre: ["#FBF4E4", "#433259"], surAutre: ["#755200", "#E8D8FF"], fort: ["#4E2983", "#3A2360"], surFort: ["#FFFFFF", "#F5F2FA"], douxFort: ["#DCCAFD", "#C9AEFF"],
-  regle: ["#D3BDFB", "#5B4390"], eau: ["#2F86C5", "#86D0FF"],
+  regle: ["#D3BDFB", "#6A50A8"], long: ["#98D4AE", "#1F6A4C"], eau: ["#2F86C5", "#86D0FF"],
 } satisfies Record<string, [string, string]>;
 export type Role = keyof typeof COULEURS;
 /** Une couleur, par son rôle : la page la prend dans son style (`style`), l'application dans sa table claire ou sombre. */

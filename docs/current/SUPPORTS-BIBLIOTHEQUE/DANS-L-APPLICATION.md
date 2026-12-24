@@ -13,7 +13,7 @@ Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme 
 | La direction | Les cinq livres, même fermés. Sur la fiche de chacun : « Ouvrir le livre », et l'interrupteur « Ouvert aux élèves et aux enseignants ». Un livre retenu ne se voit de personne d'autre |
 
 - **Trois tailles** : 6 à 13 ans, 14 à 17 ans, adultes. En salle, une classe d'adultes s'ouvre en « Adultes », les autres en « 6 à 13 ans » : la classe ne dit pas si ses élèves ont 14 ans. L'enseignant change la taille d'un toucher, une fois pour toutes dans cette classe ; on reste au même verset, à la même leçon.
-- **Les dessins** des ablutions et de la prière : une femme dans une classe de femmes, un garçon ou un homme sinon ; ils se changent au même endroit.
+- **Les dessins** des ablutions et de la prière : une fille ou une femme dans une classe de filles ou de femmes, un garçon ou un homme sinon ; ils se changent au même endroit.
 - **« Apprendre à lire » est un seul livre**, ses pages comptées du début à la fin. La partie « Lire avec les voyelles » est fermée : ses pages comptent dans la numérotation, mais aucun fichier n'existe, et la table le dit.
 - **Sans réseau**, un livre déjà ouvert sur l'appareil se relit.
 - L'anglais des livres dessinés est fermé tant qu'il n'est pas relu.

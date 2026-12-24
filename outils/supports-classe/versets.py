@@ -18,7 +18,7 @@ Le programme note de chaque morceau ou il commence et ou il finit. Tous les « m
 import glob, json, os, sys, unicodedata
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-LIVRES = ("lettres", "voyelles", "lecture")  # les livres de lecture
+LIVRES = ("lettres", "voyelles", "lecture", "sourates")  # les quatre parties du livre de lecture
 ARRETS = set("\u06da\u06d6\u06d7\u06d8")  # jim, sala, qala, mim : la ou le Mushaf de l'application permet, prefere ou demande l'arret. Les trois points vont par deux : on ne s'en sert pas.
 # Les petits mots qui changent le sens de ce qui les suit, compares sans leur signe d'arret, sans madda et sans la chadda d'une liaison (« lla » est « la »). « * » : avec ou sans « et », « alors », « est-ce que » devant.
 DEVANT = ["", "وَ", "فَ", "أَ", "أَفَ", "أَوَ"]
@@ -63,6 +63,9 @@ ENTIERS = {
     "6:162": "« dis » : ce qu'Allah ordonne à Son Prophète de dire ; le verset est entier",
     "20:25": "la demande de Moûssâ à son Seigneur",
     "109:1": "« dis » : ce qu'Allah ordonne à Son Prophète de dire ; la suite de la sourate le dit",
+    "112:1": "« dis » : ce qu'Allah ordonne à Son Prophète de dire ; le verset est entier",
+    "113:1": "« dis » : ce qu'Allah ordonne à Son Prophète de dire ; la suite de la sourate le dit",
+    "114:1": "« dis » : ce qu'Allah ordonne à Son Prophète de dire ; la suite de la sourate le dit",
     "23:8": "la suite des croyants de 23:1 à 23:4, lus à la leçon d'avant ; l'enseignant redit d'abord « les croyants ont réussi »",
     "26:78": "la parole d'Ibrâhîm : « Celui qui m'a créé, c'est Lui qui me guide » ; la phrase est entière",
     "26:79": "la parole d'Ibrâhîm : « et c'est Lui qui me nourrit et m'abreuve » ; rien n'y trompe",

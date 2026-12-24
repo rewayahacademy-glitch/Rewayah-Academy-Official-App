@@ -80,12 +80,41 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 **Dans tout le livre : qui parle ?** Quelques versets sont la parole de quelqu'un. On le dit si l'élève le demande.
 - Ibrâhîm : révision 1, ligne 11 ; révision 2, lignes 9 et 13 ; leçon 9, ligne 11 ; révision 5, lignes 5 à 8.
 - Moûssâ : révision 1, ligne 12 ; leçon 4, ligne 12.
-- Noûh : leçon 8, ligne 5. Chou'ayb : leçon 5, ligne 15 ; et la ligne 9 de la règle du noun.
+- Noûh : leçon 8, ligne 5. Chou'ayb : leçon 5, ligne 15.
 - Les anges : révision 1, ligne 15, « ils glorifient, nuit et jour ».
 
-## Deux règles, à la fin de « Lire dans le Coran »
+## Les sourates courtes
 
-La première s'ouvre le jour d'Al-Kâfiroûn, la seconde le jour d'Al-Fîl (étape 4). L'élève les applique déjà, par imitation : ce jour-là, elles reçoivent leur nom. On n'interroge jamais dessus. Ce qui est surligné, c'est l'endroit où la règle s'entend.
+**Dans tout le livre.**
+- La page d'une sourate est la même que dans « Juz 'Amma en grands mots » : l'élève retrouve chaque verset à sa place. On révise dans l'un ou dans l'autre.
+- Un fond de couleur montre où deux règles s'entendent : le noun ou le tanwin, et l'allongement long. L'élève les imite depuis la leçon 1. Elles reçoivent leur nom après les leçons 3 et 7. On n'interroge jamais dessus.
+- Quand la couleur va d'un mot à l'autre, la règle s'entend si l'élève continue. S'il reprend son souffle entre les deux mots, elle ne s'entend pas.
+- À la fin d'un verset, on s'arrête : ni les deux petits traits en escalier, ni le petit mim ne se lisent. Le Mushaf les écrit pour qui continue.
+- Aux révisions, l'élève lit le verset, puis récite la suite, jusqu'à ce que l'enseignant l'arrête.
+
+**Les dix-sept sourates.**
+- C'est la première page : toutes les sourates des bases, dans l'ordre où on les apprend. L'enseignant en montre une, l'élève la récite. On y revient à la dernière séance.
+
+**Révision 1.**
+- Ligne 1 : Al-Masad ; 2 : Al-Ikhlâs ; 3 : An-Nasr ; 4 : Al-Fatiha ; 5 : Al-Masad ; 6 : An-Nâs.
+
+**Révision 2.**
+- Ligne 1 : Al-Kâfirûn ; 2 : Al-Kawthar ; 3 : Al-Ikhlâs ; 4 : An-Nasr ; 5 : Al-Kâfirûn ; 6 : Al-Falaq.
+
+**Révision 3.**
+- Ligne 1 : Quraysh ; 2 : Al-Mâ'ûn ; 3 : Al-Kâfirûn ; 4 : Quraysh ; 5 : Al-Ikhlâs ; 6 : Al-Fatiha.
+
+**Révision 4.**
+- Ligne 1 : Al-Fîl ; 2 : Al-Humaza ; 3 : Al-Kawthar ; 4 : Al-Humaza ; 5 : Al-Fîl ; 6 : Al-Masad.
+
+**Révision 5.**
+- Ligne 1 : At-Takâthur ; 2 : Al-'Asr ; 3 : Al-Humaza ; 4 : At-Takâthur ; 5 : Al-Mâ'ûn ; 6 : At-Takâthur.
+
+**Révision 6.**
+- Ligne 1 : Al-Qâri'a ; 2 : Al-'Âdiyât ; 3 : Al-Humaza ; 4 : Al-Qâri'a ; 5 : At-Takâthur ; 6 : Al-Fîl.
+
+**Révision 7.**
+- Ligne 1 : Az-Zalzalah ; 2 : Al-Fatiha ; 3 : Al-Fîl ; 4 : Al-'Âdiyât ; 5 : Al-Ikhlâs ; 6 : Al-Humaza ; 7 : An-Nâs ; 8 : Al-Mâ'ûn ; 9 : At-Takâthur ; 10 : Al-Masad ; 11 : Al-Kâfirûn ; 12 : Al-'Asr ; 13 : Al-Qâri'a ; 14 : Al-Kawthar ; 15 : An-Nasr ; 16 : Quraysh ; 17 : Al-Falaq.
 
 **Règle 9, les allongements longs.**
 - Lignes 1 à 3 : on dit la courte, puis la longue, pour faire entendre la différence.
@@ -94,7 +123,7 @@ La première s'ouvre le jour d'Al-Kâfiroûn, la seconde le jour d'Al-Fîl (éta
 - Devant une lettre doublée, dans le même mot, six temps. Entre deux mots, la longue disparaît : « wala-ddâllîn », dans Al-Fatiha.
 - Ligne 7, « yâ ayyouhâ » : deux mots, que le Mushaf écrit attachés.
 - Ligne 8 : on ne s'arrête jamais après « lâ a'boudou », « je n'adore pas ». Le verset se dit d'un trait.
-- Ligne 10 : un « ou » long, écrit d'un tout petit waw. Dans les 17 sourates, il n'y en a qu'un : « mâlahoû akhladah » (Al-Houmaza, 3). « Quel excellent serviteur » : c'est Soulaymân.
+- Ligne 10 : un « ou » long, écrit d'un tout petit waw. Dans les 17 sourates, il n'y en a qu'un : « mâlahoû akhladah » (Al-Humaza, 3). « Quel excellent serviteur » : c'est Soulaymân.
 
 **Règle 8, le noun sans voyelle et le tanwin.** Le Mushaf écrit ce qu'il faut faire.
 - Lignes 1 et 2 : on montre les signes, on ne les lit pas. Un noun seul n'a pas de son.
@@ -104,8 +133,8 @@ La première s'ouvre le jour d'Al-Kâfiroûn, la seconde le jour d'Al-Fîl (éta
 - Fondu, changé en mim ou caché : le son passe par le nez, deux temps. Sauf devant ل et ر : fondu, sans le nez (lignes 7 et 8).
 - Un verset montre parfois deux cas ; un seul est surligné. Ligne 7, « koufouwan ahad » est clair. Ligne 14, « bi-hijâratim-min » est fondu.
 - Ligne 14, « tarmîhim bi- » : ce mim aussi passe par le nez, deux temps. On le fait imiter, sans le nommer.
-- En fin de verset, ni l'escalier ni le petit mim ne se lit : on s'arrête. Le Mushaf les écrit pour qui continue.
-- Trois versets d'Al-Fîl sont ici dans le désordre : 3, 5, puis 4 (lignes 3, 6 et 14). La sourate, elle, s'apprend dans le Coran aux grands mots.
+- Trois versets d'Al-Fîl sont ici dans le désordre : 3, 5, puis 4 (lignes 3, 6 et 14). La sourate, elle, se récite dans l'ordre, à la leçon 7.
+- Ligne 9 : c'est Chou'ayb qui parle.
 - Ligne 8, « alors il sera… » : c'est la suite du verset 6 d'Al-Qâri'a, « celui dont la balance sera lourde ».
 
 ## L'adhân, l'iqâma, la prosternation de récitation
@@ -132,11 +161,33 @@ Ces pages attendent la relecture du directeur. La source de chaque ligne est dan
 - « La-chattâ » (verset 4) : le « la » affirme, on le dit très court. Allongé, « lâ » voudrait dire « pas ».
 
 **Sourate 100, Al-'Âdiyât.**
-- « La-chahîd » et « la-chadîd » (versets 7 et 8) : le « la » affirme, on le dit très court. Allongé, « lâ » voudrait dire « pas ».
+- « La-kanoûd », « la-chahîd », « la-chadîd » (versets 6 à 8), « la-khabîr » (verset 11) : le « la » affirme, on le dit très court. Allongé, « lâ » voudrait dire « pas ».
+- « Rabbahoum bihim » (verset 11) : ce mim, devant « b », passe par le nez, deux temps. On le fait imiter, sans le nommer.
+
+**Sourate 101, Al-Qâri'a.**
+- « Mâ hiyah » (verset 10) : le « h » de la fin se dit.
+
+**Sourate 102, At-Takâthur.**
+- « La-tarawounna » (versets 6 et 7), « la-tous'alounna » (verset 8) : le « la » affirme, on le dit très court. Le « wou » est court aussi.
 
 **Sourate 103, Al-'Asr.**
 - « La-fî khousr » (verset 2) : le « la » affirme, on le dit très court. Allongé, « lâ » voudrait dire « pas ».
 
-**Sourate 109, Al-Kâfiroûn.**
+**Sourate 104, Al-Humaza.**
+- « La-youmbadhanna » (verset 4) : le « la » affirme, on le dit très court. Le petit mim dit de changer le noun en « m ».
+- « 'Alayhim-mou'sada » (verset 8) : deux mims se suivent. On n'en dit qu'un, par le nez, deux temps.
+
+**Sourate 105, Al-Fîl.**
+- « Tarmîhim bi- » (verset 4) : ce mim, devant « b », passe par le nez, deux temps. On le fait imiter, sans le nommer.
+
+**Sourate 106, Quraysh.**
+- « Li-îlâfi », « îlâfihim » (versets 1 et 2) : le même « î » long. Le Mushaf l'écrit une fois avec un ya, une fois avec un petit ya.
+- « At'amahoum-min » (verset 4) : deux mims se suivent. On n'en dit qu'un, par le nez, deux temps.
+
+**Sourate 107, Al-Mâ'ûn.**
+- « Malheur à ceux qui prient » (verset 4) : on peut s'y arrêter, c'est la fin d'un verset, mais on continue toujours. Le verset 5 dit lesquels : « ceux qui négligent leur prière ». On ne finit jamais une récitation là.
+
+**Sourate 109, Al-Kâfirûn.**
+- « Ana » (verset 4) : quand on continue, le dernier « a » est court.
 - Dans le livre des enfants (versets 3 et 5), la rangée finit sur « vous n'êtes pas adorateurs ». La suivante, « mâ a'boud », lue seule, pourrait dire « je n'adore pas ». On ne s'arrête jamais là ;
   l'élève reprend le verset entier.
