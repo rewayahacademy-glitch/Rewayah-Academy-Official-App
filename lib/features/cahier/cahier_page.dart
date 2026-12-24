@@ -54,7 +54,7 @@ import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/zone_saisie.dart';
 import '../fiche_groupe/etape_eleve.dart';
 import '../fiche_groupe/preparation_seance.dart'
-    show ProjectionEleve, projectionElevesProvider;
+    show ProjectionEleve, projectionElevesProvider, projectionsServeurProvider;
 import '../fiche_groupe/retrait_sourate.dart';
 import '../fiche_groupe/sourates_classe.dart';
 import '../foyer/photo_eleve.dart';
@@ -667,6 +667,15 @@ class _CahierState extends ConsumerState<_Cahier> {
         participant: participant,
         brouillon: brouillon,
         decision: _decisions[eleveId] ?? DecisionEleve.preremplie(participant),
+        luAvecUnParent: switch (brouillon.groupeId) {
+          final String groupeId =>
+            ref
+                    .read(projectionsServeurProvider(groupeId))
+                    .value?[eleveId]
+                    ?.avecUnParent ??
+                false,
+          null => false,
+        },
         // Les objectifs de l'etape publiee de l'eleve, lus au serveur ; vide
         // quand aucune etape n'est publiee.
         objectifsEtape: switch (brouillon.groupeId) {
@@ -1290,12 +1299,16 @@ class FeuilleAjusterCahier extends StatefulWidget {
     required this.participant,
     required this.brouillon,
     required this.decision,
+    this.luAvecUnParent = false,
     this.objectifsEtape = const <String>[],
     this.sourates = const <SourateBases>[],
     this.retirables = const <int, DateTime?>{},
     this.onRetirer,
     super.key,
   });
+
+  /// Vrai quand un parent lisait avec l'eleve la page que la feuille rappelle.
+  final bool luAvecUnParent;
 
   /// Les objectifs de l'etape de l'eleve, a toucher pour un point a renforcer.
   final List<String> objectifsEtape;
@@ -1397,10 +1410,13 @@ class _FeuilleAjusterCahierState extends State<FeuilleAjusterCahier> {
         if (participant.position case final position?) ...<Widget>[
           Ecart.vSm,
           Text(
-            t.enseignant.cahier.position(
-              sourate: '${position.sourate}',
-              verset: '${position.verset}',
-            ),
+            <String>[
+              t.enseignant.cahier.position(
+                sourate: '${position.sourate}',
+                verset: '${position.verset}',
+              ),
+              if (widget.luAvecUnParent) t.reprendre.avecUnParent,
+            ].join(LibellesGroupe.separateur),
             style: discret,
           ),
         ],

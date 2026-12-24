@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../coran/service_coran.dart';
 import '../session/session_controleur.dart';
+import '../tc_bibliotheque/carnet_lecture.dart';
 import '../tc_bibliotheque/content_position.dart';
+import '../tc_bibliotheque/ma_lecture.dart';
 import '../tc_etat_partage/port_etat_partage.dart';
 import '../tc_etat_partage/shared_content_state.dart';
 import 'corpus_service_coran.dart';
@@ -12,27 +14,29 @@ import 'port_navigation_coran.dart';
 /// La navigation du mushaf, posee au-dessus du corpus et de l'etat partage.
 ///
 /// Elle ne lit **aucune** table elle-meme : le corpus passe par
-/// [PortCorpusCoran], la position personnelle par le `ServiceCoran` existant,
-/// et la position de groupe par [PortEtatPartage]. Trois sources, trois
+/// [PortCorpusCoran], la position personnelle par le carnet de lecture
+/// ([ControleurCarnet]), et la position de groupe par [PortEtatPartage]. Trois
+/// sources, trois
 /// responsabilites, et surtout **deux stockages de position qui ne se touchent
 /// jamais** (invariant J2 de la migration `0007`).
 class NavigationCoran implements PortNavigationCoran {
   /// Cree la navigation.
   const NavigationCoran({
     required this.corpus,
-    required this.service,
-    required this.profilCourant,
+    required this.lirePlace,
+    required this.garderPlace,
     this.etatPartage,
   });
 
   /// L'acces au corpus, en lecture seule.
   final PortCorpusCoran corpus;
 
-  /// Le service existant, pour la position personnelle uniquement.
-  final ServiceCoran service;
+  /// La place du lecteur dans le Coran, ou `null` : la sienne, ou celle de
+  /// l'enfant avec qui un parent lit.
+  final Future<PlaceLecture?> Function() lirePlace;
 
-  /// Le profil du lecteur courant, ou `null` s'il n'y a pas de session.
-  final String? Function() profilCourant;
+  /// Garde cette place ; faux sans personne connectee.
+  final bool Function(PlaceLecture place) garderPlace;
 
   /// `null` tant qu'Agent F n'a pas livre son implementation.
   ///
@@ -61,11 +65,23 @@ class NavigationCoran implements PortNavigationCoran {
 
   @override
   Future<PositionLecture?> dernierePositionPersonnelle() async {
-    final String? profil = profilCourant();
-    if (profil == null) {
-      return null;
-    }
-    return service.position(profil);
+    final PlaceLecture? place = await lirePlace();
+    final int? sourate = place?.sourate;
+    final int? verset = place?.verset;
+    if (place == null || sourate == null || verset == null) return null;
+    // Le compte garde le verset ; la page, seulement pour un eleve.
+    final int? page =
+        place.page ??
+        (await corpus.pageDeAyah(sourate: sourate, ayah: verset))?.numero;
+    return page == null
+        ? null
+        : PositionLecture(
+            page: page,
+            sourate: sourate,
+            verset: verset,
+            zoom: place.zoom ?? 1,
+            misAJourLe: place.le,
+          );
   }
 
   @override
@@ -79,11 +95,19 @@ class NavigationCoran implements PortNavigationCoran {
     if (origine != OrigineNavigation.personnelle) {
       return false;
     }
-    final String? profil = profilCourant();
-    if (profil == null) {
-      return false;
-    }
-    return service.enregistrerPosition(profil, position);
+    return garderPlace(
+      PlaceLecture(
+        ressource: ressourceCoran,
+        le: DateTime.now(),
+        sourate: position.sourate,
+        verset: position.verset,
+        page: position.page,
+        zoom: position.zoom.clamp(
+          PositionLecture.zoomMin,
+          PositionLecture.zoomMax,
+        ),
+      ),
+    );
   }
 
   @override
@@ -158,8 +182,17 @@ final Provider<PortNavigationCoran> portNavigationCoranProvider =
     Provider<PortNavigationCoran>(
       (Ref ref) => NavigationCoran(
         corpus: ref.watch(portCorpusCoranProvider),
-        service: ref.watch(serviceCoranProvider),
-        profilCourant: () => ref.read(sessionProvider).profileId,
+        lirePlace: () async {
+          await ref.read(carnetLectureProvider.notifier).pour(null);
+          return ref.read(lectureProvider).places[ressourceCoran];
+        },
+        garderPlace: (PlaceLecture place) {
+          if (ref.read(sessionProvider).profileId == null) return false;
+          ref
+              .read(carnetLectureProvider.notifier)
+              .noter(place, lecteur: ref.read(lecteurProvider));
+          return true;
+        },
         etatPartage: ref.watch(portEtatPartageCoranProvider),
       ),
     );

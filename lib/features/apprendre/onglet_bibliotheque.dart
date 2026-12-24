@@ -7,9 +7,10 @@
 /// resultat de filtre), l'echec avec « Reessayer », hors ligne.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../core/apprendre/document_planche.dart';
 import '../../core/apprendre/documents_apprendre.dart';
@@ -19,15 +20,17 @@ import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart';
-import '../../core/router/routes.dart';
+import '../../core/tc_bibliotheque/carnet_lecture.dart';
 import '../../core/tc_bibliotheque/library_resource.dart'
-    show LibraryResource, RayonBibliotheque, TypeRessource;
+    show RayonBibliotheque;
+import '../../core/tc_bibliotheque/ma_lecture.dart' show PlaceLecture;
 import '../../core/tc_telechargement/port_etat_offline.dart' show EtatOffline;
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
-import '../tc_catalogue/carte_ressource.dart';
+import '../livres_classe/libelles_livre_classe.dart' show pageEnMots;
+import '../tc_catalogue/carte_reprendre.dart';
 import '../tc_catalogue/document_habille.dart';
 
 /// Les cles des tests.
@@ -43,9 +46,6 @@ abstract final class ClesBibliotheque {
     'apprendre-bib-classe-chargement',
   );
 
-  /// « Continuer » : le dernier document ouvert.
-  static const Key continuer = ValueKey<String>('apprendre-bib-continuer');
-
   /// L'echec de lecture de « Pour cette classe ».
   static const Key classeErreur = ValueKey<String>(
     'apprendre-bib-classe-erreur',
@@ -53,12 +53,24 @@ abstract final class ClesBibliotheque {
 }
 
 /// L'onglet.
-class OngletBibliotheque extends ConsumerWidget {
+class OngletBibliotheque extends ConsumerStatefulWidget {
   /// Cree l'onglet.
   const OngletBibliotheque({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OngletBibliotheque> createState() => _OngletEtat();
+}
+
+class _OngletEtat extends ConsumerState<OngletBibliotheque> {
+  @override
+  void initState() {
+    super.initState();
+    // Ce qui a ete lu sur un autre appareil depuis.
+    unawaited(ref.read(carnetLectureProvider.notifier).relire());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final AsyncValue<List<DocumentPlanche>> documents = ref.watch(
       documentsApprendreProvider,
     );
@@ -136,83 +148,28 @@ class OngletBibliotheque extends ConsumerWidget {
     final Set<String> dansLaClasse = <String>{
       for (final DocumentPlanche d in classe) d.id,
     };
-    final Widget planche = PlancheDocuments(
+    final Map<String, PlaceLecture> places = ref.watch(lectureProvider).places;
+    final List<DocumentPlanche> habilles = <DocumentPlanche>[
+      for (final DocumentPlanche d in <DocumentPlanche>[
+        ...classe,
+        for (final DocumentPlanche d in documents.requireValue)
+          if (!dansLaClasse.contains(d.id))
+            d.id == idDocumentCoran ? documentCoran() : d,
+      ])
+        habillerDocument(
+          d,
+          etats[d.id],
+          lecture: pageEnMots(ref, places[ressourceDuDocument(d)]),
+        ),
+    ];
+    return PlancheDocuments(
+      tete: (Future<void> Function(DocumentPlanche) ouvrir) =>
+          BlocReprendre(documents: habilles, ouvrir: ouvrir),
       rubriqueClasse: rubrique,
       rayons:
           ref.watch(rayonsApprendreProvider).value ??
           const <RayonBibliotheque>[],
-      documents: <DocumentPlanche>[
-        for (final DocumentPlanche d in <DocumentPlanche>[
-          ...classe,
-          for (final DocumentPlanche d in documents.requireValue)
-            if (!dansLaClasse.contains(d.id))
-              d.id == idDocumentCoran ? documentCoran() : d,
-        ])
-          habillerDocument(d, etats[d.id]),
-      ],
-    );
-    final RepriseApprendre? reprise = ref.watch(repriseApprendreProvider).value;
-    if (reprise == null) return planche;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        _Continuer(reprise: reprise),
-        planche,
-      ],
-    );
-  }
-}
-
-/// « Continuer » : le dernier document ouvert, avec la carte de la Bibliotheque
-/// une, sans rien reecrire. Aucune date ni duree : la carte n'en porte pas, et
-/// le moment de la derniere vue (`vueLeUtc`) n'est jamais montre. Une carte qui
-/// ne peut pas s'ouvrir (hors ligne, rien de garde sur l'appareil) dit
-/// pourquoi.
-class _Continuer extends ConsumerWidget {
-  const _Continuer({required this.reprise});
-
-  final RepriseApprendre reprise;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final LibraryResource r = reprise.reprise.ressource;
-    final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    final bool ouvrable =
-        r.publiee &&
-        (!horsLigne ||
-            reprise.etat == EtatOffline.telecharge ||
-            reprise.etat == EtatOffline.enCache);
-    return Column(
-      key: ClesBibliotheque.continuer,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        SectionHeader(titre: t.tc.bibliotheque.sections.continuer),
-        Ecart.vMd,
-        // Une carte qui ne peut pas s'ouvrir n'est pas un bouton : elle dit
-        // pourquoi (jamais grisee).
-        if (ouvrable)
-          CarteRessource(
-            ressource: r,
-            etatOffline: reprise.etat,
-            // Le Coran s'ouvre dans son lecteur, comme sa carte de la planche.
-            onPress: () => GoRouter.of(context).go(
-              r.resourceType == TypeRessource.quran
-                  ? Routes.eleveCoran
-                  : cheminFicheDocument(r.id),
-            ),
-          )
-        else
-          CarteRessource(
-            ressource: r,
-            etatOffline: reprise.etat,
-            raisonIndisponible: r.publiee
-                ? t.tc.bibliotheque.message.horsLigneNonTelecharge
-                : t.tc.bibliotheque.detail.sansVersion,
-          ),
-        Ecart.vSection,
-      ],
+      documents: habilles,
     );
   }
 }

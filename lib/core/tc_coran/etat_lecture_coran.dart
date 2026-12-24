@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../coran/service_coran.dart';
+import '../tc_bibliotheque/carnet_lecture.dart';
 import '../tc_bibliotheque/content_range.dart';
+import '../tc_bibliotheque/ma_lecture.dart';
 import '../tc_etat_partage/shared_content_state.dart';
 import 'page_mushaf_vm.dart';
 import 'port_navigation_coran.dart';
@@ -134,8 +136,21 @@ class EtatLectureCoran {
 /// [PortNavigationCoran.memoriserPositionPersonnelle], qui refuse d'ecrire une
 /// page tournee par la classe. Le controleur ne fait que porter l'etat.
 class ControleurLectureCoran extends Notifier<EtatLectureCoran> {
+  /// Le Coran s'ouvre a la derniere page lue (pilote, 24/12/2026), quand on la
+  /// sait deja ; sinon la page du lecteur y va des qu'elle arrive. Un parent qui
+  /// change de lecteur repart de la place de celui-ci.
   @override
-  EtatLectureCoran build() => const EtatLectureCoran.ouverture();
+  EtatLectureCoran build() {
+    final String? lecteur = ref.watch(lecteurProvider);
+    final PlaceLecture? place = ref
+        .read(carnetLectureProvider)
+        .de(lecteur)
+        .places[ressourceCoran];
+    return EtatLectureCoran.ouverture(
+      page: place?.page ?? 1,
+      zoom: place?.zoom ?? 1,
+    );
+  }
 
   /// Ouvre une page.
   void allerA(int page, {required OrigineNavigation origine}) {

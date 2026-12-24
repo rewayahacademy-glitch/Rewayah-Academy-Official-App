@@ -3953,7 +3953,6 @@
       "couvertures": {"moushaf": "مصحف المدينة", "amma": "بخطّ كبير، مع سورة الفاتحة", "apprendre": "من الحروف إلى السور القصيرة", "ablutions": "خطوة بخطوة", "priere": "خطوة بخطوة", "invocations": "من الاستيقاظ إلى النوم"},
       "sections": {
         "groupe": "الوثائق المعروضة",
-        "continuer": "متابعة",
         "pourCeGroupe": "لهذا الفصل",
         "recents": "المستخدمة مؤخرًا",
         "tousLesSupports": "كل الوثائق",
@@ -4435,6 +4434,7 @@
         "presenceRecente": "الحضور الأخير",
         "travailActuel": "العمل الحالي",
         "page": "بلغ الصفحة ⁨{page}⁩",
+        "pageAvecUnParent": "بلغ الصفحة ⁨{page}⁩ مع أحد الوالدين",
         "pageClasse": "صفحة الفصل: ⁨{page}⁩",
         "travailEnCours": "العناصر: ⁨{nombre}⁩",
         "assiduite": "الدروس: ⁨{presences}⁩ من ⁨{total}⁩",
@@ -25844,5 +25844,20 @@
     "fille": "بنت",
     "homme": "رجل",
     "femme": "امرأة"
+  },
+  "reprendre": {
+    "titre": "متابعة القراءة",
+    "qui": "من يقرأ؟",
+    "moi": "أنا",
+    "ilYa(plural)": {
+      "zero": "اليوم",
+      "one": "منذ يوم واحد",
+      "two": "منذ يومين",
+      "few": "منذ ⁨{n}⁩ أيام",
+      "many": "منذ ⁨{n}⁩ يومًا",
+      "other": "منذ ⁨{n}⁩ يوم"
+    },
+    "avecUnParent": "قراءة مع أحد الوالدين",
+    "revenir": "العودة إلى حيث كنت"
   }
 }

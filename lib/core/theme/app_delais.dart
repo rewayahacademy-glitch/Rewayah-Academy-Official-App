@@ -25,6 +25,17 @@ abstract final class AppDelais {
   /// page partie revient a sa place.
   static const Duration pageGlisseeSansReponse = Duration(seconds: 2);
 
+  /// Un livre s'ouvre a la place que le compte garde : il attend sa reponse ce
+  /// temps au plus, puis s'ouvre a celle que l'appareil connait.
+  static const Duration placeDuCompte = Duration(seconds: 2);
+
+  /// Une page restee ce temps sous les yeux est lue : sa place se garde. Une
+  /// page qu'on ne fait que passer, non.
+  static const Duration pageLue = Duration(seconds: 1);
+
+  /// La place lue part au compte apres ce temps sans autre page tournee.
+  static const Duration envoiDeLaPlace = Duration(seconds: 5);
+
   /// Au-dela, une requete sans reponse est tenue pour perdue : l'ecran passe a
   /// l'etat d'echec et propose de reessayer, une fois, jamais en boucle.
   ///

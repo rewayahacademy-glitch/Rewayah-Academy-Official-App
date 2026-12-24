@@ -13149,7 +13149,6 @@
         "disponibilite": "Availability"
       },
       "sections": {
-        "continuer": "Continue",
         "pourCeGroupe": "For this class",
         "groupe": "Documents to display",
         "recents": "Recent",
@@ -13624,6 +13623,7 @@
         "presenceRecente": "Recent attendance",
         "travailActuel": "Current work",
         "page": "Page {page} reached",
+        "pageAvecUnParent": "Page {page} reached, read with a parent",
         "pageClasse": "Class page: {page}",
         "travailEnCours": "{nombre} item(s)",
         "assiduite": "{presences} / {total} classes",
@@ -24489,5 +24489,16 @@
     "fille": "A girl",
     "homme": "A man",
     "femme": "A woman"
+  },
+  "reprendre": {
+    "titre": "Resume",
+    "qui": "Who is reading?",
+    "moi": "Me",
+    "ilYa(plural)": {
+      "one": "{n} day ago",
+      "other": "{n} days ago"
+    },
+    "avecUnParent": "Read with a parent",
+    "revenir": "Back to where I was"
   }
 }

@@ -211,6 +211,14 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   PositionLecture? _positionPersonnelle;
   PositionLecture? _positionDeGroupe;
 
+  /// Hors seance, la page que propose la languette : le debut quand le Coran
+  /// s'est ouvert plus loin, puis celle qu'on a quittee par « Aller a ».
+  int? _pageQuittee;
+
+  /// La page ou ramene la languette, ou `null`.
+  int? get _retour =>
+      widget.sessionId == null ? _pageQuittee : _positionPersonnelle?.page;
+
   /// Lot CORAN-ELEVE (cahier de la salle, §8 : « "Reprendre la lecture"
   /// [...] ne disparait jamais et est laid. Il devrait s'effacer seul apres
   /// quelques secondes. ») : la bande de reprise se pose par-dessus le haut
@@ -350,6 +358,13 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     final PortNavigationCoran navigation = ref.read(
       portNavigationCoranProvider,
     );
+    // Deja ouvert plus loin que le debut : on le sait depuis la premiere image.
+    if (widget.sessionId == null) {
+      final EtatLectureCoran etat = ref.read(lectureCoranProvider);
+      if (etat.origine == OrigineNavigation.ouverture && etat.page != 1) {
+        _pageQuittee = 1;
+      }
+    }
     final PositionLecture? personnelle = await navigation
         .dernierePositionPersonnelle();
     final String? session = widget.sessionId;
@@ -359,16 +374,39 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     if (!mounted) {
       return;
     }
+    final ControleurLectureCoran lecture = ref.read(
+      lectureCoranProvider.notifier,
+    );
     setState(() {
       _positionPersonnelle = personnelle;
       _positionDeGroupe = groupe;
+      // Le Coran s'ouvre a la derniere page lue, comme un livre ; le debut
+      // reste a un geste. En seance, il ne bouge pas de lui-meme. Une page
+      // deja tournee, ou demandee, reste.
+      if (session == null &&
+          personnelle != null &&
+          ref.read(lectureCoranProvider).origine !=
+              OrigineNavigation.personnelle) {
+        lecture.allerA(personnelle.page, origine: OrigineNavigation.ouverture);
+        _pageQuittee = personnelle.page == 1 ? null : 1;
+      }
     });
     _montrerReprise();
     if (personnelle != null) {
       // Le grossissement voyage avec la position depuis les `0007` : un
       // lecteur qui a grossi son texte le retrouve grossi.
-      ref.read(lectureCoranProvider.notifier).definirZoom(personnelle.zoom);
+      lecture.definirZoom(personnelle.zoom);
     }
+  }
+
+  /// Une page choisie dans « Aller a » : celle qu'on quitte reste a un geste.
+  void _sauterA(int page) {
+    final int ici = ref.read(lectureCoranProvider).page;
+    if (page != ici) {
+      setState(() => _pageQuittee = ici);
+      _montrerReprise();
+    }
+    _allerA(page, origine: OrigineNavigation.personnelle);
   }
 
   void _allerA(int page, {required OrigineNavigation origine}) {
@@ -384,7 +422,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   /// Ouvre la page du verset et le surligne un instant : on l'a cherche, on le
   /// trouve sans relire la page. Le debut d'une sourate se voit seul.
   void _allerAuVerset(int sourate, int verset, int page) {
-    _allerA(page, origine: OrigineNavigation.personnelle);
+    _sauterA(page);
     if (verset == 1) return;
     final ControleurVersetChoisi choisi = ref.read(
       versetChoisiMushafProvider.notifier,
@@ -480,9 +518,9 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     );
     final PageMushafVM? vue = page.hasValue ? page.value : null;
     // Une reprise qui mene ailleurs que la page ouverte (voir [_Reprises]).
+    final int? retour = _retour;
     final bool aReprise =
-        (_positionPersonnelle != null &&
-            _positionPersonnelle!.page != etat.page) ||
+        (retour != null && retour != etat.page) ||
         (_positionDeGroupe != null && _positionDeGroupe!.page != etat.page);
     final VoidCallback? retrouverReprise = aReprise && !_repriseVisible
         ? _montrerReprise
@@ -514,7 +552,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     void ouvrirNavigation() => unawaited(
       FeuilleNavigationCoran.ouvrir(
         context,
-        onAller: (int p) => _allerA(p, origine: OrigineNavigation.personnelle),
+        onAller: _sauterA,
         onVerset: _allerAuVerset,
         onAPropos: madina15
             ? () => unawaited(FeuilleAProposEdition.ouvrir(context))
@@ -644,7 +682,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
                         child: _repriseVisible && aReprise
                             ? _Reprises(
                                 key: MushafPage.repriseKey,
-                                personnelle: _positionPersonnelle,
+                                personnelle: retour,
                                 groupe: _positionDeGroupe,
                                 pageAffichee: etat.page,
                                 onReprendre: (int p) {
@@ -1409,7 +1447,7 @@ class _Reprises extends StatelessWidget {
     required this.onFermer,
   });
 
-  final PositionLecture? personnelle;
+  final int? personnelle;
   final PositionLecture? groupe;
   final int pageAffichee;
   final void Function(int page) onReprendre;
@@ -1422,14 +1460,12 @@ class _Reprises extends StatelessWidget {
     final List<Widget> languettes = <Widget>[
       // La reprise ne se propose que si elle mene ailleurs : un bouton qui
       // ramene a la page deja ouverte est une promesse vide.
-      if (personnelle != null && personnelle!.page != pageAffichee)
+      if (personnelle case final int page when page != pageAffichee)
         _LanguetteReprise(
           cle: MushafPage.languettePersonnelleKey,
-          libelle: t.salle.coranEleve.revenirPage(page: personnelle!.page),
-          libelleFermer: t.salle.coranEleve.fermerReprise(
-            page: personnelle!.page,
-          ),
-          onPress: () => onReprendre(personnelle!.page),
+          libelle: t.salle.coranEleve.revenirPage(page: page),
+          libelleFermer: t.salle.coranEleve.fermerReprise(page: page),
+          onPress: () => onReprendre(page),
           onFermer: onFermer,
         ),
       if (groupe != null && groupe!.page != pageAffichee)
