@@ -5138,6 +5138,12 @@ class Traductions$choixCours$fr {
 	/// fr: '{prix} par mois'
 	String prixMois({required Object prix}) => '${prix} par mois';
 
+	/// fr: 'Votre prix jusqu'à fin {mois}. Ensuite, le prix public : {prix} par mois.'
+	String prixAccordePuis({required Object mois, required Object prix}) => 'Votre prix jusqu\'à fin ${mois}. Ensuite, le prix public : ${prix} par mois.';
+
+	/// fr: 'Accès offert jusqu'à fin {mois}. Ensuite, le prix public : {prix} par mois.'
+	String prixOffertPuis({required Object mois, required Object prix}) => 'Accès offert jusqu\'à fin ${mois}. Ensuite, le prix public : ${prix} par mois.';
+
 	/// fr: 'Le même enseignant à chaque séance'
 	String get memeEnseignant => 'Le même enseignant à chaque séance';
 
@@ -34999,8 +35005,8 @@ class Traductions$cy$individuel$fr {
 	/// fr: 'Cours individuel créé'
 	String get fait => 'Cours individuel créé';
 
-	/// fr: 'Prix montré à la famille'
-	String get prixMontre => 'Prix montré à la famille';
+	/// fr: 'Prix du cours'
+	String get prixCours => 'Prix du cours';
 
 	/// fr: 'Le cours est créé aux jours et à l'heure de la demande, l'élève y est placé et la famille est prévenue.'
 	String get contexte => 'Le cours est créé aux jours et à l\'heure de la demande, l\'élève y est placé et la famille est prévenue.';

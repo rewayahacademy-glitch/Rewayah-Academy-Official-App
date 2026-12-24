@@ -47,6 +47,7 @@ BEGIN
   END LOOP;
   FOREACH v_md5 IN ARRAY ARRAY['public.demander_cours_individuel(uuid,text,uuid,jsonb)', 'public.choisir_format_cours(uuid,text)',
     'public.formats_cours_foyer()', 'private.apprenants_format(uuid,jsonb)', 'public.creer_cours_individuel_depuis_demande(uuid,uuid,bigint,text,text,uuid)',
+    'private.fac_prix_accorde(uuid,date,text,bigint)',
     'private.ind_creer(uuid,text,text,text,jsonb,text,bigint,smallint,text,text)'] LOOP
     IF pg_catalog.to_regprocedure(v_md5) IS NOT NULL THEN
       RAISE EXCEPTION 'choix du cours : % existe deja, rien n''est refait', v_md5;
@@ -2846,6 +2847,26 @@ REVOKE ALL ON FUNCTION public.demander_cours_individuel(uuid, text, uuid, jsonb)
 GRANT EXECUTE ON FUNCTION public.demander_cours_individuel(uuid, text, uuid, jsonb) TO authenticated;
 
 -- Ce que la famille a choisi, eleve par eleve, et sa demande individuelle vivante (en attente, ou devenue un cours). Lecture seule.
+-- Ce que coute un mois a ce prix-la, avec ce que la direction a accorde a l'eleve (prix special, bourse, acces offert) ; null
+-- quand elle n'a rien accorde. Le meme calcul que private.fac_mensualite, sur un prix que l'eleve n'a pas encore : le
+-- scenario du choix compare les deux au centime.
+CREATE FUNCTION private.fac_prix_accorde(p_profil uuid, p_mois date, p_devise text, p_tarif bigint)
+RETURNS bigint
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT CASE
+           WHEN b.id IS NULL THEN NULL
+           WHEN b.montant_mineur IS NOT NULL
+             THEN CASE WHEN b.devise = p_devise THEN least(b.montant_mineur, p_tarif) ELSE p_tarif END
+           ELSE greatest(p_tarif - ((p_tarif * b.pour_mille + 500) / 1000), 0)
+         END
+    FROM private.fac_bourse(p_profil, p_mois) b;
+$function$;
+REVOKE ALL ON FUNCTION private.fac_prix_accorde(uuid, date, text, bigint) FROM PUBLIC, anon, authenticated, service_role;
+
 CREATE FUNCTION public.formats_cours_foyer()
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -2853,6 +2874,10 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $function$
+DECLARE
+  v_mois date := private.fac_mois_courant();
+  v_pol public.politiques_commerciales := private.fac_politique_au(private.fac_aujourdhui());
+  v_offre jsonb := private.offre_individuelle();
 BEGIN
   IF NOT coalesce(public.app_account_valid() AND public.app_role() IN ('guardian', 'student'), false) THEN
     RAISE EXCEPTION 'FormatNonAutorise' USING ERRCODE = '42501';
@@ -2868,7 +2893,19 @@ BEGIN
                   ORDER BY a.cree_le DESC, a.id LIMIT 1), 'classe'),
              'demande', CASE WHEN d.id IS NULL THEN NULL ELSE pg_catalog.jsonb_build_object(
                 'id', d.id, 'duree_minutes', d.duree_minutes, 'seances_semaine', d.seances_semaine,
-                'prix_mineur', d.prix_mineur, 'envoyee_le', private.cy_iso(d.created_at)) END)
+                'prix_mineur', d.prix_mineur, 'envoyee_le', private.cy_iso(d.created_at)) END,
+             -- Le prix que la direction a accorde, pour chaque facon de suivre ses cours ; jamais dit a un eleve mineur.
+             'prix_accorde', CASE WHEN public.app_role() = 'guardian' OR sp.student_type = 'autonomous' THEN (
+                SELECT pg_catalog.jsonb_build_object(
+                         'classe_mineur', private.fac_prix_accorde(p.id, v_mois, v_pol.devise,
+                            CASE WHEN sp.student_type = 'autonomous' THEN v_pol.tarif_adulte_mineur ELSE v_pol.tarif_enfant_mineur END),
+                         'individuel_mineur', private.fac_prix_accorde(p.id, v_mois, v_pol.devise,
+                            (v_offre ->> CASE WHEN sp.student_type = 'autonomous' THEN 'prixAdulteMineur' ELSE 'prixEnfantMineur' END)::bigint),
+                         'devise', v_pol.devise,
+                         'offert', b.nature = 'acces_offert',
+                         'dernier_mois', pg_catalog.to_char(b.mois_fin, 'YYYY-MM-DD'))
+                  FROM private.fac_bourse(p.id, v_mois) b
+                 WHERE b.id IS NOT NULL AND v_pol.version IS NOT NULL) END)
            ORDER BY p.created_at, p.id)
       FROM public.profiles p
       JOIN public.student_profiles sp ON sp.profile_id = p.id AND sp.deleted_at IS NULL

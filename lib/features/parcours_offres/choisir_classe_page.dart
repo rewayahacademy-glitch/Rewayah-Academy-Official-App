@@ -27,7 +27,6 @@ import '../../core/appairage/service_appairage.dart';
 import '../../core/attente_classe/modele_attente.dart';
 import '../../core/communications/visibilite_onglet.dart';
 import '../../core/domain/enums.dart' show CameraPolicy, InterfaceMode;
-import '../../core/finance/format_montant.dart';
 import '../../core/finance/tarifs_publics.dart';
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/elision.dart';
@@ -694,7 +693,12 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     prenom: c.soi ? null : c.prenom,
     feminin: c.b.genre == 'female',
     adulte: c.sujet.typePublic == 'adulte',
+    accorde: _accorde,
   );
+
+  /// Le prix que la direction a accorde a l'eleve, s'il en a un.
+  PrixAccorde? get _accorde =>
+      ref.read(formatsFoyerProvider).value?[widget.eleveId]?.accorde;
 
   /// « Changer » : la classe, ou le cours individuel sur demande.
   Widget _pageFormat(_Contexte c) {
@@ -1257,17 +1261,20 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
               ),
             ),
           if (o != null && !VersionMagasin.active)
-            _Ligne(
-              cle: x.recapPrix,
-              valeur: x.prixMois(
-                prix: formaterMontant(
-                  o.prix.pour(adulte: c.sujet.typePublic == 'adulte'),
-                ),
-              ),
-            ),
+            _Ligne(cle: x.recapPrix, valeur: _prixRecap(c, o)),
         ],
       ),
     );
+  }
+
+  /// Le prix que la famille paiera ; ensuite, le prix public s'il change.
+  String _prixRecap(_Contexte c, OffreIndividuelle o) {
+    final ({String prix, String? ensuite}) p = phrasesPrix(
+      o.prix.pour(adulte: c.sujet.typePublic == 'adulte'),
+      accorde: _accorde,
+      format: FormatCours.individuel,
+    );
+    return <String>[p.prix, ?p.ensuite].join('\n');
   }
 
   Widget _pageVerifier(_Contexte c) {

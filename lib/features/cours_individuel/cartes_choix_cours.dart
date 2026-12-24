@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/calendrier/libelles_calendrier.dart' show moisEnMots;
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
 import '../../core/finance/tarifs_publics.dart';
@@ -11,6 +12,7 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/magasin/version_magasin.dart';
+import '../../core/offres/format_cours.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
@@ -25,6 +27,7 @@ class SujetCours {
     required this.prenom,
     required this.feminin,
     required this.adulte,
+    this.accorde,
   });
 
   /// Le prenom de l'eleve, ou `null` pour la personne elle-meme.
@@ -35,6 +38,9 @@ class SujetCours {
 
   /// Le prix et la taille d'une classe d'adultes.
   final bool adulte;
+
+  /// Le prix que la direction lui a accorde ; `null` : le prix public.
+  final PrixAccorde? accorde;
 }
 
 /// « Un enseignant pour Bilal, sans autre eleve ».
@@ -46,11 +52,44 @@ String _seul(SujetCours s) {
   return s.feminin ? c.seulElle(prenom: nom) : c.seul(prenom: nom);
 }
 
+/// « 5 $ par mois », puis, quand la direction a accorde un prix, jusqu'a quand
+/// et le prix public ensuite.
+({String prix, String? ensuite}) phrasesPrix(
+  Montant public, {
+  required PrixAccorde? accorde,
+  required FormatCours format,
+}) {
+  final c = t.choixCours;
+  final String plein = formaterMontant(public);
+  final Montant? sien = switch (format) {
+    FormatCours.classe => accorde?.classe,
+    FormatCours.individuel => accorde?.individuel,
+  };
+  if (accorde == null || sien == null || sien == public) {
+    return (prix: c.prixMois(prix: plein), ensuite: null);
+  }
+  final String mois = moisEnMots(accorde.dernierMois);
+  return (
+    prix: c.prixMois(prix: formaterMontant(sien)),
+    ensuite: accorde.offert
+        ? c.prixOffertPuis(mois: mois, prix: plein)
+        : c.prixAccordePuis(mois: mois, prix: plein),
+  );
+}
+
 /// Le prix du mois ; rien dans la version des magasins, ou s'il n'est pas lu.
 class _Prix extends StatelessWidget {
-  const _Prix(this.montant, {this.grand = false});
+  const _Prix(
+    this.montant, {
+    required this.accorde,
+    required this.format,
+    this.grand = false,
+  });
 
+  /// Le prix public.
   final Montant? montant;
+  final PrixAccorde? accorde;
+  final FormatCours format;
   final bool grand;
 
   @override
@@ -58,17 +97,36 @@ class _Prix extends StatelessWidget {
     final Montant? m = montant;
     if (m == null || VersionMagasin.active) return const SizedBox.shrink();
     final TextTheme textes = Theme.of(context).textTheme;
+    final AppPalette palette = AppPalette.of(context);
+    final ({String prix, String? ensuite}) p = phrasesPrix(
+      m,
+      accorde: accorde,
+      format: format,
+    );
     return Padding(
       padding: EdgeInsets.only(
         top: grand ? 0 : AppSpacing.xs,
         bottom: grand ? AppSpacing.md : 0,
       ),
-      child: Text(
-        t.choixCours.prixMois(prix: formaterMontant(m)),
-        style: AppPalette.of(context).inkStrong.applyTo(
-          (grand ? textes.headlineMedium : textes.titleMedium) ??
-              const TextStyle(),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            p.prix,
+            style: palette.inkStrong.applyTo(
+              (grand ? textes.headlineMedium : textes.titleMedium) ??
+                  const TextStyle(),
+            ),
+          ),
+          if (p.ensuite case final String ensuite)
+            Text(
+              ensuite,
+              style: palette.inkMuted.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -114,7 +172,11 @@ class CarteEnClasse extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Text(t.choixCours.enClasse, style: textes.titleLarge),
-                _Prix(offre?.classe?.pour(adulte: sujet.adulte)),
+                _Prix(
+                  offre?.classe?.pour(adulte: sujet.adulte),
+                  accorde: sujet.accorde,
+                  format: FormatCours.classe,
+                ),
                 Ecart.vSm,
                 Text(
                   tailles == null
@@ -178,7 +240,11 @@ class CarteSurDemande extends ConsumerWidget {
             c.seances(n: o.seancesParSemaine, minutes: o.dureeMinutes),
             style: discret,
           ),
-          _Prix(o.prix.pour(adulte: sujet.adulte)),
+          _Prix(
+            o.prix.pour(adulte: sujet.adulte),
+            accorde: sujet.accorde,
+            format: FormatCours.individuel,
+          ),
           Ecart.vSm,
           LienFleche(key: cleLien, libelle: c.demander, onPress: onDemander),
         ],
@@ -225,7 +291,12 @@ class FaitsCoursIndividuel extends ConsumerWidget {
         children: <Widget>[
           StatusPill(libelle: c.surDemande, ton: TonEtat.accent),
           Ecart.vMd,
-          _Prix(o?.prix.pour(adulte: sujet.adulte), grand: true),
+          _Prix(
+            o?.prix.pour(adulte: sujet.adulte),
+            accorde: sujet.accorde,
+            format: FormatCours.individuel,
+            grand: true,
+          ),
           for (final (int i, (String titre, String detail))
               in faits.indexed) ...<Widget>[
             if (i > 0) const Divider(height: AppSpacing.xl),

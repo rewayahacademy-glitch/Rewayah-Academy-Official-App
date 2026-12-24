@@ -40,6 +40,18 @@ DO $cas$ DECLARE f uuid; e uuid; g uuid; f2 uuid; g2 uuid; r jsonb; k uuid := ge
   r := public.choisir_format_cours(e, 'individuel');
   PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND public.formats_cours_foyer() -> 0 ->> 'format' = 'individuel'
     AND public.formats_cours_foyer() -> 0 -> 'demande' = 'null'::jsonb, 'le choix de l''inscription se lit, sans rien demander');
+  -- Rien d'accorde : aucun prix a part. Un prix special : la famille lit le sien, dans les deux formats.
+  PERFORM pg_temp.verifier(public.formats_cours_foyer() -> 0 -> 'prix_accorde' = 'null'::jsonb, 'sans prix accorde, rien');
+  PERFORM set_config('session_replication_role', 'replica', true);
+  INSERT INTO public.bourses_eleves (profile_id, nature, montant_mineur, devise, mois_debut, mois_fin, motif, accordee_par)
+  VALUES (e, 'prix_special', 500, 'USD', private.fac_mois_courant(), private.fac_mois_courant(), 'essai', g);
+  PERFORM set_config('session_replication_role', 'origin', true);
+  PERFORM pg_temp.verifier(public.formats_cours_foyer() -> 0 -> 'prix_accorde' = jsonb_build_object('classe_mineur', 500,
+    'individuel_mineur', 500, 'devise', 'USD', 'offert', false, 'dernier_mois', to_char(private.fac_mois_courant(), 'YYYY-MM-DD')),
+    'la famille lit son prix special : ' || (public.formats_cours_foyer() -> 0)::text);
+  PERFORM set_config('session_replication_role', 'replica', true);
+  UPDATE public.bourses_eleves SET retiree_le = now(), retiree_par = g WHERE profile_id = e;
+  PERFORM set_config('session_replication_role', 'origin', true);
   r := pg_temp.demander(e, pg_temp.voeu3(), k);
   d := pg_temp.dem(e);
   PERFORM pg_temp.verifier(r ->> 'code' = 'demande_envoyee' AND d.format = 'individuel' AND d.jours = ARRAY[1,3,5]::smallint[]
@@ -66,6 +78,7 @@ DO $cas$ DECLARE f uuid; e uuid; g uuid; f2 uuid; g2 uuid; r jsonb; k uuid := ge
   PERFORM pg_temp.verifier(public.formats_cours_foyer() = '[]'::jsonb, 'un autre foyer ne lit rien');
   PERFORM pg_temp.verifier(NOT has_function_privilege('anon', 'public.demander_cours_individuel(uuid,text,uuid,jsonb)', 'EXECUTE')
     AND NOT has_function_privilege('anon', 'public.formats_cours_foyer()', 'EXECUTE')
+    AND NOT has_function_privilege('authenticated', 'private.fac_prix_accorde(uuid,date,text,bigint)', 'EXECUTE')
     AND NOT has_function_privilege('anon', 'public.choisir_format_cours(uuid,text)', 'EXECUTE')
     AND NOT has_function_privilege('anon', 'public.creer_cours_individuel_depuis_demande(uuid,uuid,bigint,text,text,uuid)', 'EXECUTE')
     AND NOT has_function_privilege('authenticated', 'private.ind_creer(uuid,text,text,text,jsonb,text,bigint,smallint,text,text)', 'EXECUTE'),
@@ -170,6 +183,27 @@ DO $cas$ DECLARE f uuid; e uuid; aine uuid; g uuid; ens uuid; pris uuid; r jsonb
   PERFORM set_config('session_replication_role', 'origin', true);
   r := private.rch_prix_avance(e, (date_trunc('month', now()) + interval '1 month')::date, 1);
   PERFORM pg_temp.verifier((r ->> 'totalMineur')::bigint = 500, '8 : prix special en individuel : ' || coalesce(r::text, 'rien'));
+  -- 8 : ce que la page du choix montre est la mensualite, au centime, pour les trois sortes d'accord et les deux formats
+  DECLARE v_m date := private.fac_mois_courant(); v_p public.politiques_commerciales := private.fac_politique_au(private.fac_aujourdhui()); v_b record; v_f text;
+  BEGIN
+    FOR v_b IN SELECT * FROM (VALUES ('prix_special', NULL::int, 500::bigint), ('prix_special', NULL, 999999), ('prix_special', 333, NULL),
+                 ('bourse', 333, NULL), ('acces_offert', 1000, NULL)) x(nature, pour_mille, montant) LOOP
+      PERFORM set_config('session_replication_role', 'replica', true);
+      UPDATE public.bourses_eleves SET nature = v_b.nature, pour_mille = v_b.pour_mille, montant_mineur = v_b.montant,
+        devise = CASE WHEN v_b.montant IS NULL THEN NULL ELSE 'USD' END WHERE profile_id = e;
+      FOREACH v_f IN ARRAY ARRAY['individuel', 'groupe'] LOOP
+        UPDATE public.groupes SET format = v_f WHERE id = c;
+        PERFORM pg_temp.verifier(private.fac_prix_accorde(e, v_m, v_p.devise, private.fac_tarif_profil_au(e, v_p, v_m))
+          = (private.fac_mensualite(e, v_m, v_p, NULL, false) ->> 'total')::bigint,
+          '8 : prix montre = mensualite : ' || v_b.nature || ' ' || v_f);
+      END LOOP;
+      UPDATE public.groupes SET format = 'individuel' WHERE id = c;
+      PERFORM set_config('session_replication_role', 'origin', true);
+    END LOOP;
+    PERFORM set_config('session_replication_role', 'replica', true);
+    UPDATE public.bourses_eleves SET nature = 'prix_special', pour_mille = NULL, montant_mineur = 500, devise = 'USD' WHERE profile_id = e;
+    PERFORM set_config('session_replication_role', 'origin', true);
+  END;
   UPDATE public.groupes SET format = 'groupe' WHERE id = c;
   r := private.rch_prix_avance(e, (date_trunc('month', now()) + interval '1 month')::date, 1);
   PERFORM pg_temp.verifier((r ->> 'totalMineur')::bigint = 500, '8 : prix special en classe : ' || coalesce(r::text, 'rien'));

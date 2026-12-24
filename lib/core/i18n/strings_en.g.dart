@@ -2731,6 +2731,8 @@ class _Traductions$choixCours$en extends Traductions$choixCours$fr {
 	@override String get ditMoi => 'In a class, you learn with a few other students.';
 	@override String get enClasse => 'In a class';
 	@override String prixMois({required Object prix}) => '${prix} a month';
+	@override String prixAccordePuis({required Object mois, required Object prix}) => 'Your price until the end of ${mois}. After that, the standard price: ${prix} a month.';
+	@override String prixOffertPuis({required Object mois, required Object prix}) => 'Free until the end of ${mois}. After that, the standard price: ${prix} a month.';
 	@override String get memeEnseignant => 'The same teacher every session';
 	@override String get individuel => 'Private lessons';
 	@override String get surDemande => 'On request';
@@ -16791,7 +16793,7 @@ class _Traductions$cy$individuel$en extends Traductions$cy$individuel$fr {
 	);
 	@override String get creer => 'Set up private lessons';
 	@override String get fait => 'Private lessons set up';
-	@override String get prixMontre => 'Price shown to the family';
+	@override String get prixCours => 'Price of the lessons';
 	@override String get contexte => 'Lessons are set up on the days and at the time requested. The student is placed and the family is told.';
 	@override String get choisir => 'Choose the teacher.';
 	@override String get motif => 'Private lessons set up from the family\'s request';

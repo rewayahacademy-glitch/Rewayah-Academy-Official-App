@@ -11,6 +11,8 @@ import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';
 import 'package:rewayah_academy/core/auth/service_auth.dart'
     show serviceAuthProvider;
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/finance/format_montant.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/tarifs_publics.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -114,11 +116,12 @@ class _Formats implements PortFormatCours {
   final List<String> cles = <String>[];
   Object? echec;
   DemandeIndividuelle? demande;
+  PrixAccorde? accorde;
   String eleve = 'e1';
 
   @override
   Future<Map<String, FormatEleve>> lire() async => <String, FormatEleve>{
-    eleve: (format: format, demande: demande),
+    eleve: (format: format, demande: demande, accorde: accorde),
   };
 
   @override
@@ -317,7 +320,11 @@ void main() {
       ]);
       expect(f['e1']!.format, FormatCours.individuel);
       expect(f['e1']!.demande!.prixMineur, 7900);
-      expect(f['e2'], (format: FormatCours.classe, demande: null));
+      expect(f['e2'], (
+        format: FormatCours.classe,
+        demande: null,
+        accorde: null,
+      ));
       expect(f, hasLength(2));
     });
   });
@@ -463,6 +470,80 @@ void main() {
         if (dossierCapture != null) await capturerVue(tester, 'creneaux-04');
       },
     );
+
+    // Pilote, 24/12/2026 : une famille qui a un prix special lit le sien.
+    testWidgets(
+      'un prix special : la famille lit le prix qu elle paiera, '
+      'jusqu a quand, puis le prix public ; sur le choix et avant d envoyer',
+      (WidgetTester tester) async {
+        final _Formats f = _Formats()
+          ..accorde = PrixAccorde.depuisJson(const <String, Object?>{
+            'classe_mineur': 500,
+            'individuel_mineur': 500,
+            'devise': 'USD',
+            'offert': false,
+            'dernier_mois': '2027-02-01',
+          });
+        await _creneaux(tester, f);
+        await _toucher(
+          tester,
+          find.byKey(const ValueKey<String>('vitrine-format-changer')),
+        );
+        final String sien = t.choixCours.prixMois(
+          prix: formaterMontant(const Montant(500, 'USD')),
+        );
+        final String plein = formaterMontant(const Montant(7900, 'USD'));
+        final String ensuite = t.choixCours.prixAccordePuis(
+          mois: 'février 2027',
+          prix: plein,
+        );
+        expect(find.text(sien), findsOneWidget);
+        expect(find.text(ensuite), findsOneWidget);
+        expect(find.text(t.choixCours.prixMois(prix: plein)), findsNothing);
+        if (dossierCapture != null) await capturerVue(tester, 'prix-special');
+        await _toucher(tester, find.text(t.choixCours.demander));
+        await _joursEtHeure(tester);
+        await _toucher(tester, find.text(t.commun.continuer));
+        expect(find.textContaining(sien), findsOneWidget);
+        expect(find.textContaining(ensuite), findsOneWidget);
+      },
+    );
+
+    test('acces offert, prix egal au prix public, reponse illisible', () {
+      const Montant plein = Montant(7900, 'USD');
+      PrixAccorde lu(int individuel, {bool offert = false}) =>
+          PrixAccorde.depuisJson(<String, Object?>{
+            'classe_mineur': 0,
+            'individuel_mineur': individuel,
+            'devise': 'USD',
+            'offert': offert,
+            'dernier_mois': '2027-02-01',
+          })!;
+      expect(
+        phrasesPrix(
+          plein,
+          accorde: lu(0, offert: true),
+          format: FormatCours.individuel,
+        ).ensuite,
+        t.choixCours.prixOffertPuis(
+          mois: 'février 2027',
+          prix: formaterMontant(plein),
+        ),
+      );
+      expect(
+        phrasesPrix(
+          plein,
+          accorde: lu(7900),
+          format: FormatCours.individuel,
+        ).ensuite,
+        isNull,
+      );
+      expect(PrixAccorde.depuisJson(null), isNull);
+      expect(
+        PrixAccorde.depuisJson(const <String, Object?>{'classe_mineur': '5'}),
+        isNull,
+      );
+    });
 
     testWidgets('le choix de l inscription ouvre le parcours individuel ; '
         '« Rester en classe » rend les places', (WidgetTester tester) async {

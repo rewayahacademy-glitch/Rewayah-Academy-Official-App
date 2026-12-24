@@ -5,6 +5,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../finance/montant.dart';
 import 'vitrine.dart';
 
 /// Comment un eleve suit ses cours. Le nom est le code du serveur.
@@ -62,8 +63,58 @@ class DemandeIndividuelle {
   }
 }
 
-/// Le choix d'un eleve et sa demande individuelle en cours.
-typedef FormatEleve = ({FormatCours format, DemandeIndividuelle? demande});
+/// Ce que la direction a accorde a un eleve (prix special, bourse, acces
+/// offert) : les prix que sa famille paiera, calcules par le serveur comme la
+/// mensualite. Jamais un calcul d'ecran.
+@immutable
+class PrixAccorde {
+  /// Cree le prix accorde.
+  const PrixAccorde({
+    required this.classe,
+    required this.individuel,
+    required this.offert,
+    required this.dernierMois,
+  });
+
+  /// Le mois en classe.
+  final Montant classe;
+
+  /// Le mois en cours individuel.
+  final Montant individuel;
+
+  /// Vrai quand rien n'est a payer.
+  final bool offert;
+
+  /// Le dernier mois a ce prix ; ensuite, le prix public.
+  final DateTime dernierMois;
+
+  /// Lit l'accord, ou `null` : rien d'accorde, ou une reponse illisible.
+  static PrixAccorde? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? classe = json['classe_mineur'];
+    final Object? individuel = json['individuel_mineur'];
+    final Object? devise = json['devise'];
+    final DateTime? mois = DateTime.tryParse('${json['dernier_mois']}');
+    if (classe is! int || individuel is! int || classe < 0 || individuel < 0) {
+      return null;
+    }
+    if (devise is! String || devise.isEmpty || mois == null) return null;
+    return PrixAccorde(
+      classe: Montant(classe, devise),
+      individuel: Montant(individuel, devise),
+      offert: json['offert'] == true,
+      dernierMois: mois,
+    );
+  }
+}
+
+/// Le choix d'un eleve, sa demande individuelle en cours et le prix que la
+/// direction lui a accorde.
+typedef FormatEleve = ({
+  FormatCours format,
+  DemandeIndividuelle? demande,
+  PrixAccorde? accorde,
+});
 
 /// Les choix lus dans la reponse de `formats_cours_foyer()`, par eleve.
 Map<String, FormatEleve> formatsDepuisJson(Object? reponse) =>
@@ -74,6 +125,7 @@ Map<String, FormatEleve> formatsDepuisJson(Object? reponse) =>
             l['eleve_id'] as String: (
               format: FormatCours.depuisSql(l['format']),
               demande: DemandeIndividuelle.depuisJson(l['demande']),
+              accorde: PrixAccorde.depuisJson(l['prix_accorde']),
             ),
     };
 

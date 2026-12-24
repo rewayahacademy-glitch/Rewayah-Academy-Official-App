@@ -39,6 +39,7 @@ Tous les nombres viennent des réglages. Un nombre qui n'a pas pu être lu ne s'
 | Une demande individuelle n'est jamais regroupée, n'ouvre pas une classe et ne prend aucune place | Base |
 | Un élève n'a qu'une demande vivante : l'un remplace l'autre | Base |
 | Un prix spécial accordé reste le prix payé, en individuel comme en classe ; la remise de fratrie aussi. Cette PR n'y change rien | Comme aujourd'hui |
+| Une famille qui a un prix accordé lit le sien sur la page du choix, jusqu'à quand il vaut, puis le prix public. Le serveur le calcule comme la mensualité ; un élève mineur ne le reçoit pas | Base et écran |
 | Un cours individuel ne compte pas comme une classe pour l'enseignant ; ses heures comptent dans ses heures de la semaine | Base |
 | Il n'est jamais signalé « sous le minimum d'élèves » | Base |
 | Un premier mois déjà payé pour une classe suit la demande individuelle, au solde de la famille | Comme aujourd'hui |
@@ -56,7 +57,7 @@ Rien d'autre ne bouge.
 
 ## 5. La migration
 
-`20261226370800_choix_individuel.sql`, md5 `da8498774bb0c2e813eccce0f8129877`. 0 DELETE, 0 DROP, 0 TRUNCATE. Des colonnes nouvelles, aucune ligne existante changée. Chaque
+`20261226370800_choix_individuel.sql`, md5 `e6ea680df31cd7c1f2903608923e97a2`. 0 DELETE, 0 DROP, 0 TRUNCATE. Des colonnes nouvelles, aucune ligne existante changée. Chaque
 fonction remplacée est comparée à celle attendue ; si une seule diffère, rien n'est installé.
 
 Contrôles : `scenarios_choix_individuel.sql` (dix cas), `test/features/cours_individuel/choix_cours_test.dart`,

@@ -575,7 +575,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
               ),
             ),
             LigneCleValeur(
-              cle: t.cy.individuel.prixMontre,
+              cle: t.cy.individuel.prixCours,
               valeur: t.choixCours.prixMois(prix: formaterMontant(c.prix)),
             ),
             LigneCleValeur(

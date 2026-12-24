@@ -2802,6 +2802,8 @@ class _Traductions$choixCours$ar extends Traductions$choixCours$fr {
 	@override String get ditMoi => 'في الفصل تتعلّمون مع عدد قليل من الطلاب.';
 	@override String get enClasse => 'في فصل';
 	@override String prixMois({required Object prix}) => '⁨${prix}⁩ في الشهر';
+	@override String prixAccordePuis({required Object mois, required Object prix}) => 'سعركم حتى نهاية ⁨${mois}⁩. وبعد ذلك السعر المعتاد: ⁨${prix}⁩ في الشهر.';
+	@override String prixOffertPuis({required Object mois, required Object prix}) => 'الدروس مجانية لكم حتى نهاية ⁨${mois}⁩. وبعد ذلك السعر المعتاد: ⁨${prix}⁩ في الشهر.';
 	@override String get memeEnseignant => 'المعلّم نفسه في كل حصة';
 	@override String get individuel => 'الدرس الفردي';
 	@override String get surDemande => 'عند الطلب';
@@ -17500,7 +17502,7 @@ class _Traductions$cy$individuel$ar extends Traductions$cy$individuel$fr {
 	);
 	@override String get creer => 'إنشاء الدرس الفردي';
 	@override String get fait => 'أُنشئ الدرس الفردي';
-	@override String get prixMontre => 'السعر الذي اطّلعت عليه الأسرة';
+	@override String get prixCours => 'سعر الدروس';
 	@override String get contexte => 'يُنشأ الدرس في الأيام والساعة المطلوبة، ويُسجَّل فيه الطالب، وتُخطَر الأسرة.';
 	@override String get choisir => 'اختاروا المعلّم.';
 	@override String get motif => 'درس فردي أُنشئ من طلب الأسرة';
