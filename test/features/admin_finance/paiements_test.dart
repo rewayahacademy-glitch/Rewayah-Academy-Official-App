@@ -195,14 +195,14 @@ class _SansRemise implements PortTarifsParticuliers {
   Future<List<TarifParticulier>> liste() async => const <TarifParticulier>[];
 
   @override
-  Future<void> accorder({
+  Future<TarifParticulier?> accorder({
     required String profilId,
     required NatureTarif nature,
     required DateTime moisFin,
     required String motif,
     int? pourMille,
     Montant? montant,
-  }) async {}
+  }) async => null;
 
   @override
   Future<void> retirer({

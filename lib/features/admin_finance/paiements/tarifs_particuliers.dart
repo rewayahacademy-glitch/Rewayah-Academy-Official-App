@@ -275,6 +275,9 @@ class FeuilleTarifParticulier extends ConsumerStatefulWidget {
   /// La cle du champ de la raison.
   static const Key cleRaison = ValueKey<String>('tarif-raison');
 
+  /// La cle de la phrase qui dit ce que l'eleve paiera.
+  static const Key cleApercu = ValueKey<String>('tarif-apercu');
+
   /// La cle du bouton qui envoie.
   static const Key cleEnvoyer = ValueKey<String>('tarif-envoyer');
 
@@ -299,6 +302,10 @@ class _FeuilleTarifParticulierState
   String? _erreurReduction;
   String? _erreurRaison;
   MotifRefusTarif? _refus;
+
+  /// La remise accordee : celle que le serveur dit avoir enregistree, sinon
+  /// celle qu'il vient d'accepter.
+  TarifParticulier? _accordee;
 
   bool get _retrait => widget.retrait != null;
 
@@ -368,16 +375,28 @@ class _FeuilleTarifParticulierState
       if (_retrait) {
         await port.retirer(profilId: widget.profilId, motif: raison);
       } else {
-        await port.accorder(
+        final Montant? montant = mineur == null || devise == null
+            ? null
+            : Montant(mineur, devise);
+        final TarifParticulier? enregistree = await port.accorder(
           profilId: widget.profilId,
           nature: _nature,
           moisFin: _moisFin,
           motif: raison,
           pourMille: pourMille,
-          montant: mineur == null || devise == null
-              ? null
-              : Montant(mineur, devise),
+          montant: montant,
         );
+        _accordee =
+            enregistree ??
+            TarifParticulier(
+              profilId: widget.profilId,
+              prenom: widget.prenom,
+              nature: _nature,
+              moisFin: _moisFin,
+              motif: raison,
+              pourMille: pourMille,
+              montantMensuel: montant,
+            );
       }
       if (!mounted) return;
       setState(() => _phase = _Phase.faite);
@@ -519,6 +538,7 @@ class _FeuilleTarifParticulierState
             aide: _erreurRaison ?? p.raisonAide,
           ),
           Ecart.vLg,
+          _apercu(devise),
         ],
         ..._issue(),
         Ecart.vXl,
@@ -561,16 +581,76 @@ class _FeuilleTarifParticulierState
     );
   }
 
+  /// Ce que l'eleve paiera, dit juste au-dessus de « Accorder » : la somme
+  /// saisie, ou la part du prix normal qui reste. Son prix normal n'est pas lu
+  /// ici (l'age, un cours individuel le changent) : une reduction se dit en
+  /// mots, jamais en montant calcule par l'ecran. Rien tant que la saisie ne
+  /// peut pas partir.
+  String? _phraseApercu(String? devise) {
+    if (_retrait || _nature != NatureTarif.prixSpecial) return null;
+    final p = t.admin.finance.tarifs;
+    final String mois = SelecteurMois.enMots(_moisFin);
+    if (_enMontant) {
+      final int? mineur = devise == null
+          ? null
+          : mineurDepuisSaisie(_montant.text, devise);
+      return mineur == null || devise == null
+          ? null
+          : p.apercuMontant(
+              prenom: widget.prenom,
+              montant: formaterMontant(Montant(mineur, devise)),
+              mois: mois,
+            );
+    }
+    final int? pourMille = pourMilleDepuisSaisie(_reduction.text);
+    return pourMille == null
+        ? null
+        : p.apercuReduction(
+            prenom: widget.prenom,
+            reste: _pourcent(1000 - pourMille),
+            mois: mois,
+          );
+  }
+
+  Widget _apercu(String? devise) => ListenableBuilder(
+    listenable: Listenable.merge(<Listenable>[_montant, _reduction]),
+    builder: (BuildContext context, Widget? _) {
+      final String? phrase = _phraseApercu(devise);
+      if (phrase == null) return const SizedBox.shrink();
+      final TextTheme textes = Theme.of(context).textTheme;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            phrase,
+            key: FeuilleTarifParticulier.cleApercu,
+            style: textes.titleSmall ?? const TextStyle(),
+          ),
+          Ecart.vXs,
+          // Le premier mois se paie au prorata des seances : le dire, sans
+          // promettre un montant.
+          Text(
+            t.admin.finance.tarifs.apercuEntree,
+            style: AppPalette.of(context).inkMuted
+                .applyTo(textes.bodyMedium ?? const TextStyle()),
+          ),
+        ],
+      );
+    },
+  );
+
   List<Widget> _issue() {
     final p = t.admin.finance.tarifs;
     switch (_phase) {
       case _Phase.faite:
+        final TarifParticulier? accordee = _accordee;
         return <Widget>[
           BandeauAttention(
-            titre: _retrait ? p.retireTitre : p.faitTitre,
-            message: _retrait
+            titre: accordee == null ? p.retireTitre : p.faitTitre,
+            message: accordee == null
                 ? p.retirerPhrase(dePrenom: deDevant(widget.prenom))
-                : p.faitPhrase(dePrenom: deDevant(widget.prenom)),
+                : p.faitPhrase(valeur: valeurTarif(accordee)),
             ton: TonEtat.succes,
           ),
         ];

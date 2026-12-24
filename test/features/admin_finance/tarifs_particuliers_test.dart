@@ -5,6 +5,8 @@
 // - un prix special est la somme que l'eleve paie (directeur, 24/12/2026) : la
 // fiche s'ouvre sur « Prix par mois », meme sans facture, dans la devise de la
 // politique de prix ;
+// - avant d'accorder, une phrase dit ce que l'eleve paiera ; apres, le message
+// dit ce que le serveur a enregistre ;
 // - les refus rendus par le serveur (remise deja active) ;
 // - le retrait d'une remise, raison obligatoire ;
 // - l'adaptateur Supabase : lecture de `bourses_lister`, parametres et refus.
@@ -12,6 +14,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -19,11 +22,13 @@ import 'package:rewayah_academy/core/capacites/port_paiements_saisis.dart';
 import 'package:rewayah_academy/core/capacites/port_tarifs_particuliers.dart';
 import 'package:rewayah_academy/core/capacites/tarifs_particuliers_supabase.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/tarifs_publics.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/selecteur_mois.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/tarifs_particuliers.dart';
@@ -57,17 +62,25 @@ class _Paiements implements PortPaiementsSaisis {
 }
 
 class _Tarifs implements PortTarifsParticuliers {
-  _Tarifs({this.remises = const <TarifParticulier>[], this.refus});
+  _Tarifs({
+    this.remises = const <TarifParticulier>[],
+    this.refus,
+    this.enregistree,
+  });
 
   List<TarifParticulier> remises;
   final MotifRefusTarif? refus;
+
+  /// La remise que le serveur dit avoir enregistree ; nulle : sa reponse ne le
+  /// dit pas.
+  final TarifParticulier? enregistree;
   final List<Map<String, Object?>> envois = <Map<String, Object?>>[];
 
   @override
   Future<List<TarifParticulier>> liste() async => remises;
 
   @override
-  Future<void> accorder({
+  Future<TarifParticulier?> accorder({
     required String profilId,
     required NatureTarif nature,
     required DateTime moisFin,
@@ -85,6 +98,7 @@ class _Tarifs implements PortTarifsParticuliers {
     });
     final MotifRefusTarif? r = refus;
     if (r != null) throw RefusTarif(r);
+    return enregistree;
   }
 
   @override
@@ -348,10 +362,171 @@ void main() {
             find.byKey(FeuilleTarifParticulier.cleMontant),
             findsOneWidget,
           );
+          await tester.enterText(
+            _champ(FeuilleTarifParticulier.cleMontant),
+            '42,50',
+          );
+          await tester.pumpAndSettle();
+          expect(find.textContaining('42,50'), findsWidgets);
           expect(tester.takeException(), isNull);
         });
       }
     }
+  });
+
+  group('ce que l eleve paiera se lit avant d accorder, et ce qui est accorde '
+      'se lit apres', () {
+    // Le mois de fin propose d'office : le mois en cours et les deux suivants.
+    String fin() => SelecteurMois.enMots(moisDeFin(DateTime.now())[2]);
+
+    Future<void> ouvrir(WidgetTester tester, _Tarifs tarifs) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_hoteSansFacture(tarifs, _Politique()));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> saisir(WidgetTester tester, Key cle, String texte) async {
+      await tester.enterText(_champ(cle), texte);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('un prix par mois : la somme saisie, sans promettre le mois de '
+        'l entree', (WidgetTester tester) async {
+      await ouvrir(tester, _Tarifs());
+      expect(find.textContaining('Mariam paiera'), findsNothing);
+      await saisir(tester, FeuilleTarifParticulier.cleMontant, '1');
+      expect(
+        find.text(
+          p.apercuMontant(
+            prenom: 'Mariam',
+            montant: formaterMontant(const Montant(100, 'GBP')),
+            mois: fin(),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(p.apercuEntree), findsOneWidget);
+      // La phrase suit la frappe.
+      await saisir(tester, FeuilleTarifParticulier.cleMontant, '1,50');
+      expect(
+        find.text(
+          p.apercuMontant(
+            prenom: 'Mariam',
+            montant: formaterMontant(const Montant(150, 'GBP')),
+            mois: fin(),
+          ),
+        ),
+        findsOneWidget,
+      );
+      // Une saisie qui ne partira pas ne promet rien.
+      await saisir(tester, FeuilleTarifParticulier.cleMontant, '0');
+      expect(find.textContaining('Mariam paiera'), findsNothing);
+      expect(find.text(p.apercuEntree), findsNothing);
+    });
+
+    testWidgets('en arabe, le mois se lit avant l annee', (
+      WidgetTester tester,
+    ) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+      addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+      await ouvrir(tester, _Tarifs());
+      await saisir(tester, FeuilleTarifParticulier.cleMontant, '5');
+      final RenderParagraph phrase = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.byKey(FeuilleTarifParticulier.cleApercu),
+          matching: find.byType(RichText),
+        ),
+      );
+      final DateTime mois = moisDeFin(DateTime.now())[2];
+      final String texte = phrase.text.toPlainText();
+      double gauche(String mot) {
+        final int i = texte.indexOf(mot);
+        return phrase
+            .getBoxesForSelection(
+              TextSelection(baseOffset: i, extentOffset: i + mot.length),
+            )
+            .first
+            .left;
+      }
+
+      expect(
+        gauche(t.commun.dates.mois[mois.month - 1]),
+        greaterThan(gauche('${mois.year}')),
+      );
+    });
+
+    testWidgets('une reduction : la part du prix normal, en mots, jamais un '
+        'montant', (WidgetTester tester) async {
+      await ouvrir(tester, _Tarifs());
+      await _toucher(tester, find.text(p.choixPourcentage));
+      // « 1 » saisi pour une somme : la phrase dit ce que cela accorde.
+      await saisir(tester, FeuilleTarifParticulier.cleReduction, '1');
+      expect(
+        find.text(
+          p.apercuReduction(prenom: 'Mariam', reste: '99', mois: fin()),
+        ),
+        findsOneWidget,
+      );
+      await saisir(tester, FeuilleTarifParticulier.cleReduction, '99');
+      expect(
+        find.text(p.apercuReduction(prenom: 'Mariam', reste: '1', mois: fin())),
+        findsOneWidget,
+      );
+      expect(find.textContaining('£'), findsNothing);
+      await saisir(tester, FeuilleTarifParticulier.cleReduction, '100');
+      expect(find.textContaining('Mariam paiera'), findsNothing);
+    });
+
+    testWidgets('le succes dit le prix que le serveur a enregistre', (
+      WidgetTester tester,
+    ) async {
+      final TarifParticulier enregistree = TarifParticulier(
+        profilId: 'e9',
+        prenom: 'Mariam',
+        nature: NatureTarif.prixSpecial,
+        montantMensuel: const Montant(500, 'GBP'),
+        moisFin: DateTime(2027, 2),
+        motif: 'Aide',
+      );
+      await ouvrir(tester, _Tarifs(enregistree: enregistree));
+      await saisir(tester, FeuilleTarifParticulier.cleMontant, '5');
+      await saisir(tester, FeuilleTarifParticulier.cleRaison, 'Aide');
+      await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+      expect(find.text(p.faitTitre), findsOneWidget);
+      expect(
+        find.text(p.faitPhrase(valeur: valeurTarif(enregistree))),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('le succes dit la reduction accordee, meme si la reponse du '
+        'serveur ne la dit pas', (WidgetTester tester) async {
+      await ouvrir(tester, _Tarifs());
+      await _toucher(tester, find.text(p.choixPourcentage));
+      await saisir(tester, FeuilleTarifParticulier.cleReduction, '99');
+      await saisir(tester, FeuilleTarifParticulier.cleRaison, 'Aide');
+      await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+      expect(find.text(p.faitTitre), findsOneWidget);
+      expect(
+        find.text(
+          p.faitPhrase(
+            valeur: valeurTarif(
+              TarifParticulier(
+                profilId: 'e9',
+                prenom: 'Mariam',
+                nature: NatureTarif.prixSpecial,
+                pourMille: 990,
+                moisFin: moisDeFin(DateTime.now())[2],
+                motif: 'Aide',
+              ),
+            ),
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('prix special : montant, puis reduction, et raison controles '
@@ -578,6 +753,40 @@ void main() {
       });
       expect(m.pourMille, isNull);
       expect(m.montantMensuel, const Montant(4000, 'USD'));
+    });
+
+    test('accorder rend la remise que le serveur a enregistree ; une reponse '
+        'illisible n est pas un echec', () async {
+      Object? reponse = <String, dynamic>{
+        'profilId': 'e3',
+        'prenom': 'Salma',
+        'nom': null,
+        'matricule': 'RA-26-1203',
+        'pourMille': null,
+        'montantMensuel': <String, dynamic>{'mineur': 500, 'devise': 'USD'},
+        'moisDebut': '2026-12-01',
+        'moisFin': '2027-02-01',
+        'motif': 'Ancien',
+        'nature': 'prix_special',
+      };
+      final TarifsParticuliersSupabase port =
+          TarifsParticuliersSupabase.avecAppel(
+            (String _, Map<String, dynamic>? _) async => reponse,
+          );
+      Future<TarifParticulier?> accorder() => port.accorder(
+        profilId: 'e3',
+        nature: NatureTarif.prixSpecial,
+        moisFin: DateTime(2027, 2),
+        motif: 'Ancien',
+        montant: const Montant(500, 'USD'),
+      );
+      final TarifParticulier? r = await accorder();
+      expect(r?.montantMensuel, const Montant(500, 'USD'));
+      expect(r?.moisFin, DateTime(2027, 2));
+      for (final Object? illisible in <Object?>[null, 'ok', <Object?>[]]) {
+        reponse = illisible;
+        expect(await accorder(), isNull);
+      }
     });
 
     test('un refus du serveur devient RefusTarif', () async {

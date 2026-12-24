@@ -24324,6 +24324,9 @@ class _Traductions$admin$finance$tarifs$en extends Traductions$admin$finance$tar
 	@override String get deviseTitre => 'We could not read the currency of the prices';
 	@override String get devisePhrase => 'This is often a connection problem. Try again, or choose "Percentage discount".';
 	@override String get erreurMontant => 'Enter an amount greater than 0, for example 40 or 42.50.';
+	@override String apercuMontant({required Object prenom, required Object montant, required Object mois}) => '${prenom} will pay ${montant} per month, excluding taxes, until the end of ${mois}.';
+	@override String apercuReduction({required Object prenom, required Object reste, required Object mois}) => '${prenom} will pay ${reste}% of their normal price until the end of ${mois}.';
+	@override String get apercuEntree => 'The month they join their class may cost less: only the remaining sessions are charged.';
 	@override String get moisFin => 'Until the end of';
 	@override String get raison => 'Reason';
 	@override String get raisonAide => 'It stays in the management\'s log.';
@@ -24333,7 +24336,7 @@ class _Traductions$admin$finance$tarifs$en extends Traductions$admin$finance$tar
 	@override String valeurPrix({required Object pourcent, required Object mois}) => '${pourcent}% off until the end of ${mois}';
 	@override String valeurMontant({required Object montant, required Object mois}) => '${montant} per month until the end of ${mois}';
 	@override String get faitTitre => 'Granted';
-	@override String faitPhrase({required Object dePrenom}) => '${dePrenom}\'s invoice takes it into account from this month.';
+	@override String faitPhrase({required Object valeur}) => '${valeur}. An invoice already paid does not change. An unpaid invoice is reissued only if it goes down.';
 	@override String get refusTitre => 'Nothing was granted';
 	@override String get refusDroits => 'Only the management grants free access or a special price.';
 	@override String get refusInvalide => 'A value was refused: check the discount, the month and the reason.';

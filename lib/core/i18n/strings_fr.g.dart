@@ -50296,6 +50296,15 @@ class Traductions$admin$finance$tarifs$fr {
 	/// fr: 'Entrez un montant supérieur à 0, par exemple 40 ou 42,50.'
 	String get erreurMontant => 'Entrez un montant supérieur à 0, par exemple 40 ou 42,50.';
 
+	/// fr: '{prenom} paiera {montant} par mois, hors taxes, jusqu'à fin {mois}.'
+	String apercuMontant({required Object prenom, required Object montant, required Object mois}) => '${prenom} paiera ${montant} par mois, hors taxes, jusqu\'à fin ${mois}.';
+
+	/// fr: '{prenom} paiera {reste} % de son prix normal, jusqu'à fin {mois}.'
+	String apercuReduction({required Object prenom, required Object reste, required Object mois}) => '${prenom} paiera ${reste} % de son prix normal, jusqu\'à fin ${mois}.';
+
+	/// fr: 'Le mois de son entrée en classe peut coûter moins : seules les séances qui restent se paient.'
+	String get apercuEntree => 'Le mois de son entrée en classe peut coûter moins : seules les séances qui restent se paient.';
+
 	/// fr: 'Jusqu'à la fin de'
 	String get moisFin => 'Jusqu\'à la fin de';
 
@@ -50323,8 +50332,8 @@ class Traductions$admin$finance$tarifs$fr {
 	/// fr: 'C'est accordé'
 	String get faitTitre => 'C\'est accordé';
 
-	/// fr: 'La facture {dePrenom} en tient compte à partir de ce mois.'
-	String faitPhrase({required Object dePrenom}) => 'La facture ${dePrenom} en tient compte à partir de ce mois.';
+	/// fr: '{valeur}. Une facture déjà payée ne change pas. Une facture à payer est refaite seulement si elle baisse.'
+	String faitPhrase({required Object valeur}) => '${valeur}. Une facture déjà payée ne change pas. Une facture à payer est refaite seulement si elle baisse.';
 
 	/// fr: 'Rien n'a été accordé'
 	String get refusTitre => 'Rien n\'a été accordé';

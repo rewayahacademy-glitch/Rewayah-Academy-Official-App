@@ -25407,6 +25407,9 @@ class _Traductions$admin$finance$tarifs$ar extends Traductions$admin$finance$tar
 	@override String get deviseTitre => 'تعذّرت قراءة عملة الأسعار';
 	@override String get devisePhrase => 'غالبًا ما يكون السبب هو الاتصال. أعيدوا المحاولة، أو اختاروا «تخفيض بنسبة مئوية».';
 	@override String get erreurMontant => 'أدخلوا مبلغًا أكبر من 0، مثلًا 40 أو 42,50.';
+	@override String apercuMontant({required Object prenom, required Object montant, required Object mois}) => 'على ⁨${prenom}⁩ دفع ⁨${montant}⁩ كل شهر، دون الضرائب، حتى نهاية ⁨${mois}⁩.';
+	@override String apercuReduction({required Object prenom, required Object reste, required Object mois}) => 'على ⁨${prenom}⁩ دفع ⁨${reste}⁩ % من السعر العادي كل شهر، حتى نهاية ⁨${mois}⁩.';
+	@override String get apercuEntree => 'وقد يقلّ المبلغ في شهر الالتحاق بالفصل، إذ لا تُدفع فيه إلا الحصص المتبقية.';
 	@override String get moisFin => 'حتى نهاية';
 	@override String get raison => 'السبب';
 	@override String get raisonAide => 'يبقى في سجل الإدارة.';
@@ -25416,7 +25419,7 @@ class _Traductions$admin$finance$tarifs$ar extends Traductions$admin$finance$tar
 	@override String valeurPrix({required Object pourcent, required Object mois}) => 'تخفيض ⁨${pourcent}⁩ % حتى نهاية ⁨${mois}⁩';
 	@override String valeurMontant({required Object montant, required Object mois}) => '⁨${montant}⁩ شهريًا حتى نهاية ⁨${mois}⁩';
 	@override String get faitTitre => 'تم المنح';
-	@override String faitPhrase({required Object dePrenom}) => 'تأخذ فاتورة ⁨${dePrenom}⁩ ذلك في الحسبان ابتداءً من هذا الشهر.';
+	@override String faitPhrase({required Object valeur}) => '⁨${valeur}⁩. لا تتغير الفاتورة المدفوعة، ولا يُعاد إصدار الفاتورة غير المدفوعة إلا إذا نقص مبلغها.';
 	@override String get refusTitre => 'لم يُمنح شيء';
 	@override String get refusDroits => 'الإدارة وحدها تمنح الوصول المجاني أو السعر الخاص.';
 	@override String get refusInvalide => 'رُفضت قيمة: تحققوا من التخفيض والشهر والسبب.';
