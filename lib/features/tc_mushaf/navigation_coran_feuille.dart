@@ -444,11 +444,13 @@ class _FeuilleNavigationCoranEtat
             key: FeuilleNavigationCoran.prochesKey,
           ),
         _LigneResultat(
-          key: FeuilleNavigationCoran.cleResultat(
-            resultat.ayah == null
-                ? '${resultat.sourate ?? resultat.page}'
-                : '${resultat.sourate}:${resultat.ayah}',
-          ),
+          // « 18 » rend la sourate 18 et la page 18 : deux cles.
+          key: FeuilleNavigationCoran.cleResultat(switch (resultat) {
+            ResultatRechercheCoran(:final int sourate, :final int ayah) =>
+              '$sourate:$ayah',
+            ResultatRechercheCoran(:final int sourate) => '$sourate',
+            _ => '${resultat.type.name} ${resultat.page}',
+          }),
           resultat: resultat,
           sourate: sourates[resultat.sourate],
           onPress: () => _choisir(

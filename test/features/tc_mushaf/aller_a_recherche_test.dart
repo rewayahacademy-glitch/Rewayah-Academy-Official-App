@@ -349,7 +349,7 @@ void main() {
     await tester.tap(find.text('Ouvrir'));
     await stabiliser(tester);
     await _taper(tester, 'page 50');
-    await tester.tap(find.byKey(FeuilleNavigationCoran.cleResultat('50')));
+    await tester.tap(find.byKey(FeuilleNavigationCoran.cleResultat('page 50')));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     // Riverpod relance d'abord une lecture en echec.
     for (int i = 0; i < 200 && !rendu; i++) {
@@ -361,6 +361,22 @@ void main() {
       lecteurs.read(avisEphemereProvider),
       t.tc.coran.navigation.endroitIllisible,
     );
+  });
+
+  testWidgets('« 18 » : la sourate et la page, deux lignes distinctes', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester);
+    await _ouvrir(tester);
+    await _taper(tester, '18');
+    for (final String lieu in const <String>['18', 'page 18']) {
+      expect(find.byKey(FeuilleNavigationCoran.cleResultat(lieu)), findsOne);
+    }
+    expect(find.text('18. Al-Kahf'), findsOne);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byKey(FeuilleNavigationCoran.cleResultat('page 18')));
+    await stabiliser(tester);
+    expect(_lecteurs(tester).read(lectureCoranProvider).page, 18);
   });
 
   testWidgets('la salle : une page choisie rend son premier verset', (
@@ -388,7 +404,7 @@ void main() {
     await tester.tap(find.text('Ouvrir'));
     await stabiliser(tester);
     await _taper(tester, 'page 50');
-    await tester.tap(find.byKey(FeuilleNavigationCoran.cleResultat('50')));
+    await tester.tap(find.byKey(FeuilleNavigationCoran.cleResultat('page 50')));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await stabiliser(tester);
     expect(choix, (sourate: 3, verset: 1));
