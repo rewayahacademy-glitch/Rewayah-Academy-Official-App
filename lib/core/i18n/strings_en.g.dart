@@ -92,6 +92,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$suiviDemandes$en suiviDemandes = _Traductions$suiviDemandes$en._(_root);
 	@override late final _Traductions$alertes$en alertes = _Traductions$alertes$en._(_root);
 	@override late final _Traductions$argent$en argent = _Traductions$argent$en._(_root);
+	@override late final _Traductions$remboursement$en remboursement = _Traductions$remboursement$en._(_root);
 	@override late final _Traductions$identiteProfil$en identiteProfil = _Traductions$identiteProfil$en._(_root);
 	@override late final _Traductions$com$en com = _Traductions$com$en._(_root);
 	@override late final _Traductions$comptable$en comptable = _Traductions$comptable$en._(_root);
@@ -1955,6 +1956,33 @@ class _Traductions$argent$en extends Traductions$argent$fr {
 	@override late final _Traductions$argent$moyen$en moyen = _Traductions$argent$moyen$en._(_root);
 	@override late final _Traductions$argent$soldes$en soldes = _Traductions$argent$soldes$en._(_root);
 	@override late final _Traductions$argent$acces$en acces = _Traductions$argent$acces$en._(_root);
+}
+
+// Path: remboursement
+class _Traductions$remboursement$en extends Traductions$remboursement$fr {
+	_Traductions$remboursement$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Refund';
+	@override String get paye => 'Paid';
+	@override String get dejaRendu => 'Already refunded';
+	@override String get eleve => 'Student';
+	@override String get demander => 'Request a refund';
+	@override String get colonne => 'Payment';
+	@override String get voirPaiement => 'See the payment';
+	@override String voirPaiementSemantique({required Object date}) => 'See the payment of ${date}';
+	@override String get reponse => 'The management\'s answer';
+	@override String get votreMessage => 'Your message';
+	@override String classeQuittee({required Object date}) => 'Left the class on ${date}.';
+	@override String dernierJour({required Object date}) => 'Last day of lessons: ${date}.';
+	@override String get pasPayeur => 'Only the person who paid can request a refund.';
+	@override String get erreur => 'We could not load what can be refunded. Try again.';
+	@override String get erreurSuivi => 'We could not load the status of your refunds. Try again.';
+	@override String get sansDonnees => 'We could not load what can be refunded';
+	@override late final _Traductions$remboursement$suivi$en suivi = _Traductions$remboursement$suivi$en._(_root);
+	@override late final _Traductions$remboursement$demande$en demande = _Traductions$remboursement$demande$en._(_root);
 }
 
 // Path: identiteProfil
@@ -13218,6 +13246,50 @@ class _Traductions$argent$acces$en extends Traductions$argent$acces$fr {
 	@override String get suspenduPaiementAdulte => 'This month\'s payment has not been received. You can no longer join your sessions. Your space stays open to see your profile, your history and to pay.';
 	@override String get pastilleSuspendu => 'Suspended';
 	@override String get pastilleReactive => 'Reactivated';
+}
+
+// Path: remboursement.suivi
+class _Traductions$remboursement$suivi$en extends Traductions$remboursement$suivi$fr {
+	_Traductions$remboursement$suivi$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String demandee({required Object date}) => 'Refund requested on ${date}. The management is reviewing your request and will decide.';
+	@override String demandeeMontant({required Object montant, required Object date}) => 'Refund of ${montant} requested on ${date}. The management is reviewing your request and will decide.';
+	@override String acceptee({required Object date, required Object montant}) => 'Request accepted on ${date}: ${montant} will go back to the payment method you used.';
+	@override String accepteeSansDate({required Object montant}) => 'Request accepted: ${montant} will go back to the payment method you used.';
+	@override String refusee({required Object date}) => 'Refund request declined on ${date}.';
+	@override String get refuseeSansDate => 'Refund request declined.';
+	@override String refuseeMotif({required Object phrase, required Object motif}) => '${phrase} ${motif}';
+	@override String effectue({required Object montant, required Object date}) => 'Refund of ${montant} made on ${date}. It appears on your statement in about 5 to 10 business days, depending on your bank.';
+	@override String effectueSansDate({required Object montant}) => 'Refund of ${montant} made. It appears on your statement in about 5 to 10 business days, depending on your bank.';
+	@override String rendu({required Object montant, required Object date}) => 'Refund of ${montant} made on ${date}.';
+	@override String renduSansDate({required Object montant}) => 'Refund of ${montant} made.';
+}
+
+// Path: remboursement.demande
+class _Traductions$remboursement$demande$en extends Traductions$remboursement$demande$fr {
+	_Traductions$remboursement$demande$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String delai({required Object date}) => 'You can change your mind until ${date}, without giving a reason.';
+	@override String get question => 'What are you asking for?';
+	@override String get attend => 'Nothing changes until the management answers.';
+	@override String get choisir => 'First choose what you are asking for.';
+	@override String get envoyee => 'Request sent. The management will review it and decide.';
+	@override String get horsLigne => 'You can send your request as soon as you are back online.';
+	@override late final _Traductions$remboursement$demande$raisons$en raisons = _Traductions$remboursement$demande$raisons$en._(_root);
+	@override late final _Traductions$remboursement$demande$prevu$en prevu = _Traductions$remboursement$demande$prevu$en._(_root);
+	@override late final _Traductions$remboursement$demande$classe$en classe = _Traductions$remboursement$demande$classe$en._(_root);
+	@override late final _Traductions$remboursement$demande$mot$en mot = _Traductions$remboursement$demande$mot$en._(_root);
+	@override late final _Traductions$remboursement$demande$boutons$en boutons = _Traductions$remboursement$demande$boutons$en._(_root);
+	@override late final _Traductions$remboursement$demande$ailleurs$en ailleurs = _Traductions$remboursement$demande$ailleurs$en._(_root);
+	@override late final _Traductions$remboursement$demande$causes$en causes = _Traductions$remboursement$demande$causes$en._(_root);
+	@override late final _Traductions$remboursement$demande$jamais$en jamais = _Traductions$remboursement$demande$jamais$en._(_root);
+	@override late final _Traductions$remboursement$demande$refus$en refus = _Traductions$remboursement$demande$refus$en._(_root);
 }
 
 // Path: com.socle
@@ -27357,6 +27429,138 @@ class _Traductions$argent$transparence$details$en extends Traductions$argent$tra
 	@override String get comptabilite => 'Keeping the academy\'s books';
 	@override String get developpement => 'Building the app and keeping it running';
 	@override String get administration => 'Running the academy; the London company, with its address and annual filing; the phone number (Telnyx)';
+}
+
+// Path: remboursement.demande.raisons
+class _Traductions$remboursement$demande$raisons$en extends Traductions$remboursement$demande$raisons$fr {
+	_Traductions$remboursement$demande$raisons$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get retractation => 'I am cancelling my enrolment, without giving a reason';
+	@override String get pasCommence => 'No lesson has started';
+	@override String get deuxFois => 'I paid twice';
+	@override String get mauvaiseSomme => 'The amount charged is wrong';
+	@override String get arret => 'I am stopping the lessons';
+	@override String get autre => 'Another reason';
+}
+
+// Path: remboursement.demande.prevu
+class _Traductions$remboursement$demande$prevu$en extends Traductions$remboursement$demande$prevu$fr {
+	_Traductions$remboursement$demande$prevu$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String retractation({required num n, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${montant} under the agreement: what you paid, less ${n} session attended.',
+		other: '${montant} under the agreement: what you paid, less ${n} sessions attended.',
+	);
+	@override String retractationEntier({required Object montant}) => '${montant} under the agreement: no session has been attended.';
+	@override String pasCommence({required Object montant}) => '${montant} under the agreement: the first month in full.';
+	@override String deuxFois({required Object montant}) => '${montant} under the agreement: the extra payment.';
+	@override String mauvaiseSomme({required Object montant}) => '${montant} under the agreement: the difference from the agreed price.';
+	@override String arret({required Object montant}) => '${montant} under the agreement: the months you paid for that have not started.';
+	@override String get autre => 'Tell us what happened. The management reads it, then decides on the amount and the class.';
+}
+
+// Path: remboursement.demande.classe
+class _Traductions$remboursement$demande$classe$en extends Traductions$remboursement$demande$classe$fr {
+	_Traductions$remboursement$demande$classe$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String sort({required Object prenom}) => '${prenom} leaves the class as soon as the management accepts.';
+	@override String get sortMoi => 'You leave your class as soon as the management accepts.';
+	@override String get sortSansClasse => 'Any class request still open is closed as well.';
+	@override String get reste => 'Nothing changes for the class.';
+	@override String fin({required Object date}) => 'Lessons continue until ${date}, then stop.';
+}
+
+// Path: remboursement.demande.mot
+class _Traductions$remboursement$demande$mot$en extends Traductions$remboursement$demande$mot$fr {
+	_Traductions$remboursement$demande$mot$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get champ => 'Your message to the management';
+	@override String get requis => 'Write a few words to the management.';
+	@override String tropLong({required Object n}) => 'This message is too long: ${n} characters at most.';
+}
+
+// Path: remboursement.demande.boutons
+class _Traductions$remboursement$demande$boutons$en extends Traductions$remboursement$demande$boutons$fr {
+	_Traductions$remboursement$demande$boutons$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get quitter => 'Request and leave the class';
+	@override String arreter({required Object date}) => 'Request and stop on ${date}';
+	@override String get demander => 'Request the refund';
+	@override String get envoyer => 'Send the request';
+	@override String get verifier => 'Check';
+}
+
+// Path: remboursement.demande.ailleurs
+class _Traductions$remboursement$demande$ailleurs$en extends Traductions$remboursement$demande$ailleurs$fr {
+	_Traductions$remboursement$demande$ailleurs$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'What does not apply to this payment';
+	@override String get aide => 'If you think this is a mistake, write to the management.';
+}
+
+// Path: remboursement.demande.causes
+class _Traductions$remboursement$demande$causes$en extends Traductions$remboursement$demande$causes$fr {
+	_Traductions$remboursement$demande$causes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String delaiPasse({required Object date}) => 'The time to change your mind ended on ${date}.';
+	@override String get delaiPasseSansDate => 'The time to change your mind has passed.';
+	@override String get coursCommences => 'A lesson has already taken place.';
+	@override String get unSeulPaiement => 'Only one payment is on record.';
+	@override String get paieUnMois => 'This payment covers a month of lessons, so it is not an extra one.';
+	@override String get sommeConforme => 'The amount charged is the agreed price.';
+	@override String moisCommence({required Object date}) => 'The month you paid for has started, so it is not refunded. Lessons continue until ${date}.';
+	@override String get moisCommenceSansDate => 'The month you paid for has started, so it is not refunded.';
+	@override String get dejaRendu => 'This payment has already been refunded.';
+	@override String get enRoute => 'A refund of this payment is already on its way.';
+	@override String get rienARendre => 'The sessions attended are already worth what you paid.';
+	@override String get inconnue => 'This reason does not apply to this payment.';
+}
+
+// Path: remboursement.demande.jamais
+class _Traductions$remboursement$demande$jamais$en extends Traductions$remboursement$demande$jamais$fr {
+	_Traductions$remboursement$demande$jamais$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get seanceManquee => 'A session the student missed';
+	@override String get seanceManqueePhrase => 'It is not refunded: the place in the class was kept.';
+	@override String get seanceAnnulee => 'A session cancelled by the academy';
+	@override String get seanceAnnuleePhrase => 'It is moved to another date.';
+}
+
+// Path: remboursement.demande.refus
+class _Traductions$remboursement$demande$refus$en extends Traductions$remboursement$demande$refus$fr {
+	_Traductions$remboursement$demande$refus$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get introuvable => 'This payment is no longer on record. Go back to your list of payments.';
+	@override String get indisponible => 'This request cannot be made here yet. Write to the management.';
+	@override String get panne => 'Your request was not saved. Try again in a moment.';
+	@override String get inconnu => 'We could not confirm your request. It may already be saved: “Check” does not send it twice.';
 }
 
 // Path: com.socle.composants

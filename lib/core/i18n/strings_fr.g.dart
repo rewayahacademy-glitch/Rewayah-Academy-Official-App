@@ -94,6 +94,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$suiviDemandes$fr suiviDemandes = Traductions$suiviDemandes$fr.internal(_root);
 	late final Traductions$alertes$fr alertes = Traductions$alertes$fr.internal(_root);
 	late final Traductions$argent$fr argent = Traductions$argent$fr.internal(_root);
+	late final Traductions$remboursement$fr remboursement = Traductions$remboursement$fr.internal(_root);
 	late final Traductions$identiteProfil$fr identiteProfil = Traductions$identiteProfil$fr.internal(_root);
 	late final Traductions$com$fr com = Traductions$com$fr.internal(_root);
 	late final Traductions$comptable$fr comptable = Traductions$comptable$fr.internal(_root);
@@ -3710,6 +3711,66 @@ class Traductions$argent$fr {
 	late final Traductions$argent$moyen$fr moyen = Traductions$argent$moyen$fr.internal(_root);
 	late final Traductions$argent$soldes$fr soldes = Traductions$argent$soldes$fr.internal(_root);
 	late final Traductions$argent$acces$fr acces = Traductions$argent$acces$fr.internal(_root);
+}
+
+// Path: remboursement
+class Traductions$remboursement$fr {
+	Traductions$remboursement$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Remboursement'
+	String get titre => 'Remboursement';
+
+	/// fr: 'Payé'
+	String get paye => 'Payé';
+
+	/// fr: 'Déjà rendu'
+	String get dejaRendu => 'Déjà rendu';
+
+	/// fr: 'Élève'
+	String get eleve => 'Élève';
+
+	/// fr: 'Demander un remboursement'
+	String get demander => 'Demander un remboursement';
+
+	/// fr: 'Paiement'
+	String get colonne => 'Paiement';
+
+	/// fr: 'Voir le paiement'
+	String get voirPaiement => 'Voir le paiement';
+
+	/// fr: 'Voir le paiement du {date}'
+	String voirPaiementSemantique({required Object date}) => 'Voir le paiement du ${date}';
+
+	/// fr: 'Réponse de la direction'
+	String get reponse => 'Réponse de la direction';
+
+	/// fr: 'Votre message'
+	String get votreMessage => 'Votre message';
+
+	/// fr: 'Classe quittée le {date}.'
+	String classeQuittee({required Object date}) => 'Classe quittée le ${date}.';
+
+	/// fr: 'Dernier jour des cours : {date}.'
+	String dernierJour({required Object date}) => 'Dernier jour des cours : ${date}.';
+
+	/// fr: 'Seule la personne qui a payé peut demander un remboursement.'
+	String get pasPayeur => 'Seule la personne qui a payé peut demander un remboursement.';
+
+	/// fr: 'Ce qui peut être rendu n'a pas pu être lu. Réessayez.'
+	String get erreur => 'Ce qui peut être rendu n\'a pas pu être lu. Réessayez.';
+
+	/// fr: 'Le suivi de vos remboursements n'a pas pu être lu. Réessayez.'
+	String get erreurSuivi => 'Le suivi de vos remboursements n\'a pas pu être lu. Réessayez.';
+
+	/// fr: 'Ce qui peut être rendu n'a pas pu être chargé'
+	String get sansDonnees => 'Ce qui peut être rendu n\'a pas pu être chargé';
+
+	late final Traductions$remboursement$suivi$fr suivi = Traductions$remboursement$suivi$fr.internal(_root);
+	late final Traductions$remboursement$demande$fr demande = Traductions$remboursement$demande$fr.internal(_root);
 }
 
 // Path: identiteProfil
@@ -27860,6 +27921,85 @@ class Traductions$argent$acces$fr {
 
 	/// fr: 'Réactivé'
 	String get pastilleReactive => 'Réactivé';
+}
+
+// Path: remboursement.suivi
+class Traductions$remboursement$suivi$fr {
+	Traductions$remboursement$suivi$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Remboursement demandé le {date}. La direction lit votre demande et décide.'
+	String demandee({required Object date}) => 'Remboursement demandé le ${date}. La direction lit votre demande et décide.';
+
+	/// fr: 'Remboursement de {montant} demandé le {date}. La direction lit votre demande et décide.'
+	String demandeeMontant({required Object montant, required Object date}) => 'Remboursement de ${montant} demandé le ${date}. La direction lit votre demande et décide.';
+
+	/// fr: 'Demande acceptée le {date} : {montant} vous seront rendus sur le moyen de paiement utilisé.'
+	String acceptee({required Object date, required Object montant}) => 'Demande acceptée le ${date} : ${montant} vous seront rendus sur le moyen de paiement utilisé.';
+
+	/// fr: 'Demande acceptée : {montant} vous seront rendus sur le moyen de paiement utilisé.'
+	String accepteeSansDate({required Object montant}) => 'Demande acceptée : ${montant} vous seront rendus sur le moyen de paiement utilisé.';
+
+	/// fr: 'Demande de remboursement refusée le {date}.'
+	String refusee({required Object date}) => 'Demande de remboursement refusée le ${date}.';
+
+	/// fr: 'Demande de remboursement refusée.'
+	String get refuseeSansDate => 'Demande de remboursement refusée.';
+
+	/// fr: '{phrase} {motif}'
+	String refuseeMotif({required Object phrase, required Object motif}) => '${phrase} ${motif}';
+
+	/// fr: 'Remboursement de {montant} effectué le {date}. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.'
+	String effectue({required Object montant, required Object date}) => 'Remboursement de ${montant} effectué le ${date}. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.';
+
+	/// fr: 'Remboursement de {montant} effectué. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.'
+	String effectueSansDate({required Object montant}) => 'Remboursement de ${montant} effectué. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.';
+
+	/// fr: 'Remboursement de {montant} effectué le {date}.'
+	String rendu({required Object montant, required Object date}) => 'Remboursement de ${montant} effectué le ${date}.';
+
+	/// fr: 'Remboursement de {montant} effectué.'
+	String renduSansDate({required Object montant}) => 'Remboursement de ${montant} effectué.';
+}
+
+// Path: remboursement.demande
+class Traductions$remboursement$demande$fr {
+	Traductions$remboursement$demande$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Jusqu'au {date}, vous pouvez changer d'avis sans donner de raison.'
+	String delai({required Object date}) => 'Jusqu\'au ${date}, vous pouvez changer d\'avis sans donner de raison.';
+
+	/// fr: 'Que demandez-vous ?'
+	String get question => 'Que demandez-vous ?';
+
+	/// fr: 'Rien ne change avant la réponse de la direction.'
+	String get attend => 'Rien ne change avant la réponse de la direction.';
+
+	/// fr: 'Choisissez d'abord ce que vous demandez.'
+	String get choisir => 'Choisissez d\'abord ce que vous demandez.';
+
+	/// fr: 'Demande envoyée. La direction la lit et décide.'
+	String get envoyee => 'Demande envoyée. La direction la lit et décide.';
+
+	/// fr: 'Votre demande pourra partir dès que le réseau sera revenu.'
+	String get horsLigne => 'Votre demande pourra partir dès que le réseau sera revenu.';
+
+	late final Traductions$remboursement$demande$raisons$fr raisons = Traductions$remboursement$demande$raisons$fr.internal(_root);
+	late final Traductions$remboursement$demande$prevu$fr prevu = Traductions$remboursement$demande$prevu$fr.internal(_root);
+	late final Traductions$remboursement$demande$classe$fr classe = Traductions$remboursement$demande$classe$fr.internal(_root);
+	late final Traductions$remboursement$demande$mot$fr mot = Traductions$remboursement$demande$mot$fr.internal(_root);
+	late final Traductions$remboursement$demande$boutons$fr boutons = Traductions$remboursement$demande$boutons$fr.internal(_root);
+	late final Traductions$remboursement$demande$ailleurs$fr ailleurs = Traductions$remboursement$demande$ailleurs$fr.internal(_root);
+	late final Traductions$remboursement$demande$causes$fr causes = Traductions$remboursement$demande$causes$fr.internal(_root);
+	late final Traductions$remboursement$demande$jamais$fr jamais = Traductions$remboursement$demande$jamais$fr.internal(_root);
+	late final Traductions$remboursement$demande$refus$fr refus = Traductions$remboursement$demande$refus$fr.internal(_root);
 }
 
 // Path: com.socle
@@ -56055,6 +56195,234 @@ class Traductions$argent$transparence$details$fr {
 
 	/// fr: 'La gestion de l'académie ; la société à Londres, son adresse et sa déclaration annuelle ; le numéro de téléphone (Telnyx)'
 	String get administration => 'La gestion de l\'académie ; la société à Londres, son adresse et sa déclaration annuelle ; le numéro de téléphone (Telnyx)';
+}
+
+// Path: remboursement.demande.raisons
+class Traductions$remboursement$demande$raisons$fr {
+	Traductions$remboursement$demande$raisons$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'J'annule mon inscription, sans donner de raison'
+	String get retractation => 'J\'annule mon inscription, sans donner de raison';
+
+	/// fr: 'Aucun cours n'a commencé'
+	String get pasCommence => 'Aucun cours n\'a commencé';
+
+	/// fr: 'J'ai payé deux fois'
+	String get deuxFois => 'J\'ai payé deux fois';
+
+	/// fr: 'La somme débitée n'est pas la bonne'
+	String get mauvaiseSomme => 'La somme débitée n\'est pas la bonne';
+
+	/// fr: 'J'arrête les cours'
+	String get arret => 'J\'arrête les cours';
+
+	/// fr: 'Une autre raison'
+	String get autre => 'Une autre raison';
+}
+
+// Path: remboursement.demande.prevu
+class Traductions$remboursement$demande$prevu$fr {
+	Traductions$remboursement$demande$prevu$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '(one) {{montant} prévus par le contrat : ce que vous avez payé, moins {n} séance suivie.} (other) {{montant} prévus par le contrat : ce que vous avez payé, moins {n} séances suivies.}'
+	String retractation({required num n, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${montant} prévus par le contrat : ce que vous avez payé, moins ${n} séance suivie.',
+		other: '${montant} prévus par le contrat : ce que vous avez payé, moins ${n} séances suivies.',
+	);
+
+	/// fr: '{montant} prévus par le contrat : aucune séance n'a été suivie.'
+	String retractationEntier({required Object montant}) => '${montant} prévus par le contrat : aucune séance n\'a été suivie.';
+
+	/// fr: '{montant} prévus par le contrat : le premier mois en entier.'
+	String pasCommence({required Object montant}) => '${montant} prévus par le contrat : le premier mois en entier.';
+
+	/// fr: '{montant} prévus par le contrat : le paiement en trop.'
+	String deuxFois({required Object montant}) => '${montant} prévus par le contrat : le paiement en trop.';
+
+	/// fr: '{montant} prévus par le contrat : la différence avec le prix convenu.'
+	String mauvaiseSomme({required Object montant}) => '${montant} prévus par le contrat : la différence avec le prix convenu.';
+
+	/// fr: '{montant} prévus par le contrat : les mois payés qui n'ont pas commencé.'
+	String arret({required Object montant}) => '${montant} prévus par le contrat : les mois payés qui n\'ont pas commencé.';
+
+	/// fr: 'Écrivez ce qui s'est passé : la direction lit, puis décide de la somme et de la classe.'
+	String get autre => 'Écrivez ce qui s\'est passé : la direction lit, puis décide de la somme et de la classe.';
+}
+
+// Path: remboursement.demande.classe
+class Traductions$remboursement$demande$classe$fr {
+	Traductions$remboursement$demande$classe$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '{prenom} quitte sa classe dès que la direction accepte.'
+	String sort({required Object prenom}) => '${prenom} quitte sa classe dès que la direction accepte.';
+
+	/// fr: 'Vous quittez votre classe dès que la direction accepte.'
+	String get sortMoi => 'Vous quittez votre classe dès que la direction accepte.';
+
+	/// fr: 'Une demande de classe encore ouverte se ferme aussi.'
+	String get sortSansClasse => 'Une demande de classe encore ouverte se ferme aussi.';
+
+	/// fr: 'Rien ne change pour la classe.'
+	String get reste => 'Rien ne change pour la classe.';
+
+	/// fr: 'Les cours continuent jusqu'au {date}, puis s'arrêtent.'
+	String fin({required Object date}) => 'Les cours continuent jusqu\'au ${date}, puis s\'arrêtent.';
+}
+
+// Path: remboursement.demande.mot
+class Traductions$remboursement$demande$mot$fr {
+	Traductions$remboursement$demande$mot$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Votre message à la direction'
+	String get champ => 'Votre message à la direction';
+
+	/// fr: 'Écrivez quelques mots pour la direction.'
+	String get requis => 'Écrivez quelques mots pour la direction.';
+
+	/// fr: 'Ce message est trop long : {n} caractères au plus.'
+	String tropLong({required Object n}) => 'Ce message est trop long : ${n} caractères au plus.';
+}
+
+// Path: remboursement.demande.boutons
+class Traductions$remboursement$demande$boutons$fr {
+	Traductions$remboursement$demande$boutons$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Demander et quitter la classe'
+	String get quitter => 'Demander et quitter la classe';
+
+	/// fr: 'Demander et arrêter le {date}'
+	String arreter({required Object date}) => 'Demander et arrêter le ${date}';
+
+	/// fr: 'Demander le remboursement'
+	String get demander => 'Demander le remboursement';
+
+	/// fr: 'Envoyer la demande'
+	String get envoyer => 'Envoyer la demande';
+
+	/// fr: 'Vérifier'
+	String get verifier => 'Vérifier';
+}
+
+// Path: remboursement.demande.ailleurs
+class Traductions$remboursement$demande$ailleurs$fr {
+	Traductions$remboursement$demande$ailleurs$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce qui ne s'applique pas à ce paiement'
+	String get titre => 'Ce qui ne s\'applique pas à ce paiement';
+
+	/// fr: 'Si vous pensez que c'est une erreur, écrivez-le à la direction.'
+	String get aide => 'Si vous pensez que c\'est une erreur, écrivez-le à la direction.';
+}
+
+// Path: remboursement.demande.causes
+class Traductions$remboursement$demande$causes$fr {
+	Traductions$remboursement$demande$causes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le délai pour changer d'avis a pris fin le {date}.'
+	String delaiPasse({required Object date}) => 'Le délai pour changer d\'avis a pris fin le ${date}.';
+
+	/// fr: 'Le délai pour changer d'avis est passé.'
+	String get delaiPasseSansDate => 'Le délai pour changer d\'avis est passé.';
+
+	/// fr: 'Un cours a déjà eu lieu.'
+	String get coursCommences => 'Un cours a déjà eu lieu.';
+
+	/// fr: 'Un seul paiement est enregistré.'
+	String get unSeulPaiement => 'Un seul paiement est enregistré.';
+
+	/// fr: 'Ce paiement règle un mois de cours : il n'est pas en trop.'
+	String get paieUnMois => 'Ce paiement règle un mois de cours : il n\'est pas en trop.';
+
+	/// fr: 'La somme débitée est bien le prix convenu.'
+	String get sommeConforme => 'La somme débitée est bien le prix convenu.';
+
+	/// fr: 'Le mois payé a commencé : il n'est pas rendu. Les cours continuent jusqu'au {date}.'
+	String moisCommence({required Object date}) => 'Le mois payé a commencé : il n\'est pas rendu. Les cours continuent jusqu\'au ${date}.';
+
+	/// fr: 'Le mois payé a commencé : il n'est pas rendu.'
+	String get moisCommenceSansDate => 'Le mois payé a commencé : il n\'est pas rendu.';
+
+	/// fr: 'Ce paiement est déjà rendu.'
+	String get dejaRendu => 'Ce paiement est déjà rendu.';
+
+	/// fr: 'Un remboursement de ce paiement est déjà en route.'
+	String get enRoute => 'Un remboursement de ce paiement est déjà en route.';
+
+	/// fr: 'Les séances suivies valent déjà ce que vous avez payé.'
+	String get rienARendre => 'Les séances suivies valent déjà ce que vous avez payé.';
+
+	/// fr: 'Cette raison ne vaut pas pour ce paiement.'
+	String get inconnue => 'Cette raison ne vaut pas pour ce paiement.';
+}
+
+// Path: remboursement.demande.jamais
+class Traductions$remboursement$demande$jamais$fr {
+	Traductions$remboursement$demande$jamais$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Une séance manquée'
+	String get seanceManquee => 'Une séance manquée';
+
+	/// fr: 'Elle n'est pas remboursée : la place est gardée dans une classe fixe.'
+	String get seanceManqueePhrase => 'Elle n\'est pas remboursée : la place est gardée dans une classe fixe.';
+
+	/// fr: 'Une séance annulée par l'académie'
+	String get seanceAnnulee => 'Une séance annulée par l\'académie';
+
+	/// fr: 'Elle est reportée à une autre date.'
+	String get seanceAnnuleePhrase => 'Elle est reportée à une autre date.';
+}
+
+// Path: remboursement.demande.refus
+class Traductions$remboursement$demande$refus$fr {
+	Traductions$remboursement$demande$refus$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce paiement n'est plus enregistré. Revenez à la liste de vos paiements.'
+	String get introuvable => 'Ce paiement n\'est plus enregistré. Revenez à la liste de vos paiements.';
+
+	/// fr: 'Cette demande ne peut pas encore se faire ici. Écrivez à la direction.'
+	String get indisponible => 'Cette demande ne peut pas encore se faire ici. Écrivez à la direction.';
+
+	/// fr: 'Votre demande n'a pas été enregistrée. Réessayez dans un moment.'
+	String get panne => 'Votre demande n\'a pas été enregistrée. Réessayez dans un moment.';
+
+	/// fr: 'Nous n'avons pas pu confirmer votre demande. Elle est peut-être déjà enregistrée : « Vérifier » ne l'envoie pas deux fois.'
+	String get inconnu => 'Nous n\'avons pas pu confirmer votre demande. Elle est peut-être déjà enregistrée : « Vérifier » ne l\'envoie pas deux fois.';
 }
 
 // Path: com.socle.composants

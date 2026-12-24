@@ -14990,6 +14990,114 @@
       "pastilleReactive": "Réactivé"
     }
   },
+  "remboursement": {
+    "titre": "Remboursement",
+    "paye": "Payé",
+    "dejaRendu": "Déjà rendu",
+    "eleve": "Élève",
+    "demander": "Demander un remboursement",
+    "colonne": "Paiement",
+    "voirPaiement": "Voir le paiement",
+    "voirPaiementSemantique": "Voir le paiement du {date}",
+    "reponse": "Réponse de la direction",
+    "votreMessage": "Votre message",
+    "classeQuittee": "Classe quittée le {date}.",
+    "dernierJour": "Dernier jour des cours\u00a0: {date}.",
+    "pasPayeur": "Seule la personne qui a payé peut demander un remboursement.",
+    "erreur": "Ce qui peut être rendu n'a pas pu être lu. Réessayez.",
+    "erreurSuivi": "Le suivi de vos remboursements n'a pas pu être lu. Réessayez.",
+    "sansDonnees": "Ce qui peut être rendu n'a pas pu être chargé",
+    "suivi": {
+      "demandee": "Remboursement demandé le {date}. La direction lit votre demande et décide.",
+      "demandeeMontant": "Remboursement de {montant} demandé le {date}. La direction lit votre demande et décide.",
+      "acceptee": "Demande acceptée le {date}\u00a0: {montant} vous seront rendus sur le moyen de paiement utilisé.",
+      "accepteeSansDate": "Demande acceptée\u00a0: {montant} vous seront rendus sur le moyen de paiement utilisé.",
+      "refusee": "Demande de remboursement refusée le {date}.",
+      "refuseeSansDate": "Demande de remboursement refusée.",
+      "refuseeMotif": "{phrase} {motif}",
+      "effectue": "Remboursement de {montant} effectué le {date}. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.",
+      "effectueSansDate": "Remboursement de {montant} effectué. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.",
+      "rendu": "Remboursement de {montant} effectué le {date}.",
+      "renduSansDate": "Remboursement de {montant} effectué."
+    },
+    "demande": {
+      "delai": "Jusqu'au {date}, vous pouvez changer d'avis sans donner de raison.",
+      "question": "Que demandez-vous\u00a0?",
+      "attend": "Rien ne change avant la réponse de la direction.",
+      "choisir": "Choisissez d'abord ce que vous demandez.",
+      "envoyee": "Demande envoyée. La direction la lit et décide.",
+      "horsLigne": "Votre demande pourra partir dès que le réseau sera revenu.",
+      "raisons": {
+        "retractation": "J'annule mon inscription, sans donner de raison",
+        "pasCommence": "Aucun cours n'a commencé",
+        "deuxFois": "J'ai payé deux fois",
+        "mauvaiseSomme": "La somme débitée n'est pas la bonne",
+        "arret": "J'arrête les cours",
+        "autre": "Une autre raison"
+      },
+      "prevu": {
+        "retractation(param=n)": {
+          "one": "{montant} prévus par le contrat\u00a0: ce que vous avez payé, moins {n} séance suivie.",
+          "other": "{montant} prévus par le contrat\u00a0: ce que vous avez payé, moins {n} séances suivies."
+        },
+        "retractationEntier": "{montant} prévus par le contrat\u00a0: aucune séance n'a été suivie.",
+        "pasCommence": "{montant} prévus par le contrat\u00a0: le premier mois en entier.",
+        "deuxFois": "{montant} prévus par le contrat\u00a0: le paiement en trop.",
+        "mauvaiseSomme": "{montant} prévus par le contrat\u00a0: la différence avec le prix convenu.",
+        "arret": "{montant} prévus par le contrat\u00a0: les mois payés qui n'ont pas commencé.",
+        "autre": "Écrivez ce qui s'est passé\u00a0: la direction lit, puis décide de la somme et de la classe."
+      },
+      "classe": {
+        "sort": "{prenom} quitte sa classe dès que la direction accepte.",
+        "sortMoi": "Vous quittez votre classe dès que la direction accepte.",
+        "sortSansClasse": "Une demande de classe encore ouverte se ferme aussi.",
+        "reste": "Rien ne change pour la classe.",
+        "fin": "Les cours continuent jusqu'au {date}, puis s'arrêtent."
+      },
+      "mot": {
+        "champ": "Votre message à la direction",
+        "requis": "Écrivez quelques mots pour la direction.",
+        "tropLong": "Ce message est trop long\u00a0: {n} caractères au plus."
+      },
+      "boutons": {
+        "quitter": "Demander et quitter la classe",
+        "arreter": "Demander et arrêter le {date}",
+        "demander": "Demander le remboursement",
+        "envoyer": "Envoyer la demande",
+        "verifier": "Vérifier"
+      },
+      "ailleurs": {
+        "titre": "Ce qui ne s'applique pas à ce paiement",
+        "aide": "Si vous pensez que c'est une erreur, écrivez-le à la direction."
+      },
+      "causes": {
+        "delaiPasse": "Le délai pour changer d'avis a pris fin le {date}.",
+        "delaiPasseSansDate": "Le délai pour changer d'avis est passé.",
+        "coursCommences": "Un cours a déjà eu lieu.",
+        "unSeulPaiement": "Un seul paiement est enregistré.",
+        "paieUnMois": "Ce paiement règle un mois de cours\u00a0: il n'est pas en trop.",
+        "sommeConforme": "La somme débitée est bien le prix convenu.",
+        "moisCommence": "Le mois payé a commencé\u00a0: il n'est pas rendu. Les cours continuent jusqu'au {date}.",
+        "moisCommenceSansDate": "Le mois payé a commencé\u00a0: il n'est pas rendu.",
+        "dejaRendu": "Ce paiement est déjà rendu.",
+        "enRoute": "Un remboursement de ce paiement est déjà en route.",
+        "rienARendre": "Les séances suivies valent déjà ce que vous avez payé.",
+        "inconnue": "Cette raison ne vaut pas pour ce paiement."
+      },
+      "jamais": {
+        "seanceManquee": "Une séance manquée",
+        "seanceManqueePhrase": "Elle n'est pas remboursée\u00a0: la place est gardée dans une classe fixe.",
+        "seanceAnnulee": "Une séance annulée par l'académie",
+        "seanceAnnuleePhrase": "Elle est reportée à une autre date."
+      },
+      "refus": {
+        "introuvable": "Ce paiement n'est plus enregistré. Revenez à la liste de vos paiements.",
+        "indisponible": "Cette demande ne peut pas encore se faire ici. Écrivez à la direction.",
+        "panne": "Votre demande n'a pas été enregistrée. Réessayez dans un moment.",
+        "inconnu": "Nous n'avons pas pu confirmer votre demande. Elle est peut-être déjà enregistrée\u00a0: «\u00a0Vérifier\u00a0» ne l'envoie pas deux fois."
+      }
+    }
+  },
   "identiteProfil": {
     "age": "{n} ans",
     "classe": "Classe {classe}",

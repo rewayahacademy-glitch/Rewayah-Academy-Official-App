@@ -1,0 +1,2285 @@
+{
+ "a_valider": [
+  {
+   "actions": [
+    "accepter",
+    "refuser"
+   ],
+   "blocages": {},
+   "date": "2026-12-24T20:15:13.826569+00:00",
+   "dateDecision": null,
+   "decideur": null,
+   "demandeur": "Titulaire3 ES",
+   "etat": "en_attente",
+   "id": "2bc2e15c-3a83-453d-ad6d-ed1e8ea0a8d7",
+   "montant": {
+    "devise": "USD",
+    "mineur": 0
+   },
+   "motif": null,
+   "nature": "remboursement",
+   "objet": "Eleve3_1 ES (ES-ELV-0031)",
+   "objetId": "e0000001-0000-4000-8000-000000000003",
+   "raison": "autre",
+   "reference": null,
+   "remboursement": {
+    "aEnvoyer": false,
+    "classe": "choisir",
+    "commandeId": "d18ffbf3-d973-4762-afc7-4e47a2352114",
+    "conseille": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "dansDelai": false,
+    "dejaRendu": {
+     "devise": "USD",
+     "mineur": 3000
+    },
+    "enClasse": true,
+    "etape": "demandee",
+    "finLe": null,
+    "geste": null,
+    "issues": {
+     "reste": {
+      "aVenir": null,
+      "geste": null,
+      "montant": {
+       "devise": "USD",
+       "mineur": 0
+      }
+     },
+     "sort": {
+      "montant": {
+       "devise": "USD",
+       "mineur": 0
+      }
+     }
+    },
+    "mot": "Encore",
+    "moyen": "carte",
+    "origine": "famille",
+    "paiementId": "179",
+    "paiementReference": "RWY-72525F5C",
+    "paye": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "payeLe": "2026-11-14T20:15:14.642287+00:00",
+    "plancher": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "refusPossible": true,
+    "remboursementId": null,
+    "reste": {
+     "devise": "USD",
+     "mineur": 2500
+    },
+    "resteEnClasse": null,
+    "seancesSuivies": 0,
+    "sortiLe": null
+   }
+  },
+  {
+   "actions": [
+    "accepter"
+   ],
+   "blocages": {},
+   "date": "2026-12-24T20:15:13.826569+00:00",
+   "dateDecision": null,
+   "decideur": null,
+   "demandeur": "Titulaire42 ES",
+   "etat": "en_attente",
+   "id": "7b1726fb-30bc-4f4b-8b3e-de0d7aba58ff",
+   "montant": {
+    "devise": "USD",
+    "mineur": 10577
+   },
+   "motif": null,
+   "nature": "remboursement",
+   "objet": "Eleve42_1 ES (ES-ELV-0421)",
+   "objetId": "e0000001-0000-4000-8000-000000000042",
+   "raison": "autre",
+   "reference": null,
+   "remboursement": {
+    "aEnvoyer": false,
+    "classe": "choisir",
+    "commandeId": null,
+    "conseille": {
+     "devise": "USD",
+     "mineur": 10577
+    },
+    "dansDelai": true,
+    "dejaRendu": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "enClasse": true,
+    "etape": "demandee",
+    "finLe": null,
+    "geste": null,
+    "issues": {
+     "reste": {
+      "aVenir": {
+       "devise": "USD",
+       "mineur": 5500
+      },
+      "geste": {
+       "devise": "USD",
+       "mineur": 5077
+      },
+      "montant": {
+       "devise": "USD",
+       "mineur": 10577
+      }
+     },
+     "sort": {
+      "montant": {
+       "devise": "USD",
+       "mineur": 10577
+      }
+     }
+    },
+    "mot": "Un mot privé.",
+    "moyen": "autrement",
+    "origine": "famille",
+    "paiementId": "308",
+    "paiementReference": "essai",
+    "paye": {
+     "devise": "USD",
+     "mineur": 11000
+    },
+    "payeLe": "2026-12-24T20:15:18.806458+00:00",
+    "plancher": {
+     "devise": "USD",
+     "mineur": 10577
+    },
+    "refusPossible": false,
+    "remboursementId": null,
+    "reste": {
+     "devise": "USD",
+     "mineur": 11000
+    },
+    "resteEnClasse": null,
+    "seancesSuivies": 1,
+    "sortiLe": null
+   }
+  },
+  {
+   "actions": [
+    "accepter"
+   ],
+   "blocages": {},
+   "date": "2026-12-24T20:15:13.826569+00:00",
+   "dateDecision": null,
+   "decideur": null,
+   "demandeur": "Titulaire10 ES",
+   "etat": "en_attente",
+   "id": "3c21cd6b-0237-4eb2-be5b-7eb0433f6c64",
+   "montant": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "motif": null,
+   "nature": "remboursement",
+   "objet": "Eleve10_1 ES (ES-ELV-0101)",
+   "objetId": "e0000001-0000-4000-8000-000000000010",
+   "raison": "retractation",
+   "reference": null,
+   "remboursement": {
+    "aEnvoyer": false,
+    "classe": "sort",
+    "commandeId": "cf1138e4-c80e-4e30-ba75-f52cbc152816",
+    "conseille": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "dansDelai": true,
+    "dejaRendu": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "enClasse": true,
+    "etape": "demandee",
+    "finLe": null,
+    "geste": null,
+    "mot": null,
+    "moyen": "carte",
+    "origine": "famille",
+    "paiementId": "215",
+    "paiementReference": "RWY-D6BF0B5D",
+    "paye": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "payeLe": "2026-12-24T20:15:17.139793+00:00",
+    "plancher": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "refusPossible": false,
+    "remboursementId": null,
+    "reste": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "resteEnClasse": null,
+    "seancesSuivies": 0,
+    "sortiLe": null
+   }
+  },
+  {
+   "actions": [],
+   "blocages": {},
+   "date": "2026-12-24T20:15:13.826569+00:00",
+   "dateDecision": "2026-12-24T20:15:14.821542+00:00",
+   "decideur": "Direction ES",
+   "demandeur": "Titulaire3 ES",
+   "etat": "refusee",
+   "id": "188992d9-ac4e-4f67-a17f-ec3bd80a7275",
+   "montant": {
+    "devise": "USD",
+    "mineur": 0
+   },
+   "motif": "Le mois est commencé.",
+   "nature": "remboursement",
+   "objet": "Eleve3_1 ES (ES-ELV-0031)",
+   "objetId": "e0000001-0000-4000-8000-000000000003",
+   "raison": "autre",
+   "reference": null,
+   "remboursement": {
+    "aEnvoyer": false,
+    "classe": "choisir",
+    "commandeId": "d18ffbf3-d973-4762-afc7-4e47a2352114",
+    "conseille": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "dansDelai": false,
+    "dejaRendu": {
+     "devise": "USD",
+     "mineur": 3000
+    },
+    "enClasse": true,
+    "etape": "refusee",
+    "finLe": null,
+    "geste": null,
+    "mot": "Un empêchement.",
+    "moyen": "carte",
+    "origine": "famille",
+    "paiementId": "179",
+    "paiementReference": "RWY-72525F5C",
+    "paye": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "payeLe": "2026-11-14T20:15:14.642287+00:00",
+    "plancher": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "refusPossible": true,
+    "remboursementId": null,
+    "reste": {
+     "devise": "USD",
+     "mineur": 2500
+    },
+    "resteEnClasse": null,
+    "seancesSuivies": 0,
+    "sortiLe": null
+   }
+  },
+  {
+   "actions": [],
+   "blocages": {},
+   "date": "2026-12-24T20:15:13.826569+00:00",
+   "dateDecision": "2026-12-24T20:15:16.845727+00:00",
+   "decideur": "Direction ES",
+   "demandeur": "Titulaire23 ES",
+   "etat": "validee",
+   "id": "9883730d-61af-47de-a064-0edccff26b5b",
+   "montant": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "motif": null,
+   "nature": "remboursement",
+   "objet": "Eleve23_1 ES (ES-ELV-0231)",
+   "objetId": "e0000001-0000-4000-8000-000000000023",
+   "raison": "arret",
+   "reference": null,
+   "remboursement": {
+    "aEnvoyer": true,
+    "classe": "fin_du_mois",
+    "commandeId": "3b3e3306-f141-4299-bb91-36ff70376aa7",
+    "conseille": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "dansDelai": false,
+    "dejaRendu": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "enClasse": true,
+    "etape": "acceptee",
+    "finLe": "2026-12-31",
+    "geste": null,
+    "mot": null,
+    "moyen": "carte",
+    "origine": "famille",
+    "paiementId": "210",
+    "paiementReference": "RWY-24E38373",
+    "paye": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "payeLe": "2026-12-24T20:15:16.605059+00:00",
+    "plancher": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "refusPossible": true,
+    "remboursementId": "69709b5f-d56d-4e80-b4ae-a89843622916",
+    "reste": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "resteEnClasse": null,
+    "seancesSuivies": 0,
+    "sortiLe": null
+   }
+  },
+  {
+   "actions": [],
+   "blocages": {},
+   "date": "2026-12-24T20:14:56.673153+00:00",
+   "dateDecision": "2026-12-24T20:14:56.678603+00:00",
+   "decideur": "Direction ES",
+   "demandeur": "Direction ES",
+   "etat": "validee",
+   "id": "a1cda5bd-bce9-4eec-af12-fbab0e9028ec",
+   "montant": {
+    "devise": "USD",
+    "mineur": 4654
+   },
+   "motif": "Classe fermee.",
+   "nature": "remboursement",
+   "objet": "Eleve1_1 ES (ES-ELV-0011)",
+   "objetId": "e0000001-0000-4000-8000-000000000001",
+   "raison": "academie_arrete",
+   "reference": null,
+   "remboursement": {
+    "aEnvoyer": false,
+    "classe": "choisir",
+    "commandeId": "f89178c9-f3cc-4aad-88f4-dbb00d1113a2",
+    "conseille": {
+     "devise": "USD",
+     "mineur": 4654
+    },
+    "dansDelai": true,
+    "dejaRendu": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "enClasse": false,
+    "etape": "echec",
+    "finLe": null,
+    "geste": null,
+    "mot": "Classe fermee.",
+    "moyen": "carte",
+    "origine": "direction",
+    "paiementId": "166",
+    "paiementReference": "RWY-EB077E20",
+    "paye": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "payeLe": "2026-12-24T20:14:56.299533+00:00",
+    "plancher": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "refusPossible": true,
+    "remboursementId": "eb149e5a-f543-4e09-b230-0f2ff31f461a",
+    "reste": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "resteEnClasse": false,
+    "seancesSuivies": 2,
+    "sortiLe": "2026-12-24T20:14:56.685432+00:00"
+   }
+  },
+  {
+   "actions": [],
+   "blocages": {},
+   "date": "2026-12-24T20:15:13.826569+00:00",
+   "dateDecision": "2026-12-24T20:15:18.991385+00:00",
+   "decideur": "Direction ES",
+   "demandeur": "Titulaire42 ES",
+   "etat": "validee",
+   "id": "7b1726fb-30bc-4f4b-8b3e-de0d7aba58ff",
+   "montant": {
+    "devise": "USD",
+    "mineur": 10577
+   },
+   "motif": null,
+   "nature": "remboursement",
+   "objet": "Eleve42_1 ES (ES-ELV-0421)",
+   "objetId": "e0000001-0000-4000-8000-000000000042",
+   "raison": "autre",
+   "reference": "VIR-I",
+   "remboursement": {
+    "aEnvoyer": false,
+    "classe": "choisir",
+    "commandeId": null,
+    "conseille": {
+     "devise": "USD",
+     "mineur": 10577
+    },
+    "dansDelai": true,
+    "dejaRendu": {
+     "devise": "USD",
+     "mineur": 10577
+    },
+    "enClasse": false,
+    "etape": "remboursee",
+    "finLe": null,
+    "geste": null,
+    "mot": "Un mot privé.",
+    "moyen": "autrement",
+    "origine": "famille",
+    "paiementId": "308",
+    "paiementReference": "essai",
+    "paye": {
+     "devise": "USD",
+     "mineur": 11000
+    },
+    "payeLe": "2026-12-24T20:15:18.806458+00:00",
+    "plancher": {
+     "devise": "USD",
+     "mineur": 10577
+    },
+    "refusPossible": false,
+    "remboursementId": null,
+    "reste": {
+     "devise": "USD",
+     "mineur": 423
+    },
+    "resteEnClasse": false,
+    "seancesSuivies": 1,
+    "sortiLe": "2026-12-24T20:15:18.998603+00:00"
+   }
+  },
+  {
+   "actions": [],
+   "blocages": {},
+   "date": "2026-12-24T20:15:17.6037+00:00",
+   "dateDecision": "2026-12-24T20:15:17.611185+00:00",
+   "decideur": "Direction ES",
+   "demandeur": "Titulaire16 ES",
+   "etat": "validee",
+   "id": "a43dea79-ed34-4506-91a4-49c94841de09",
+   "montant": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "motif": null,
+   "nature": "remboursement",
+   "objet": "Eleve16_1 ES (ES-ELV-0161)",
+   "objetId": "e0000001-0000-4000-8000-000000000016",
+   "raison": "depart",
+   "reference": null,
+   "remboursement": {
+    "aEnvoyer": false,
+    "classe": "inchangee",
+    "commandeId": "c8b1b7f5-68fe-4215-9aff-5578bf34848b",
+    "conseille": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "dansDelai": true,
+    "dejaRendu": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "enClasse": true,
+    "etape": "remboursee",
+    "finLe": null,
+    "geste": null,
+    "mot": null,
+    "moyen": "carte",
+    "origine": "depart",
+    "paiementId": "234",
+    "paiementReference": "RWY-93C8FAE3",
+    "paye": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "payeLe": "2026-12-24T20:15:17.591841+00:00",
+    "plancher": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "refusPossible": true,
+    "remboursementId": "42d2ef22-6e51-400e-91de-21ded2623c3f",
+    "reste": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "resteEnClasse": null,
+    "seancesSuivies": 0,
+    "sortiLe": "2026-12-24T20:15:17.611213+00:00"
+   }
+  },
+  {
+   "actions": [],
+   "blocages": {},
+   "date": "2026-12-24T20:15:17.565781+00:00",
+   "dateDecision": null,
+   "decideur": null,
+   "demandeur": "Titulaire15 ES",
+   "etat": "annulee",
+   "id": "d95ea2a9-06fc-4da7-8ca1-19baec8cd814",
+   "montant": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "motif": null,
+   "nature": "remboursement",
+   "objet": "Eleve15_1 ES (ES-ELV-0151)",
+   "objetId": "e0000001-0000-4000-8000-000000000015",
+   "raison": "depart",
+   "reference": null,
+   "remboursement": {
+    "aEnvoyer": false,
+    "classe": "inchangee",
+    "commandeId": "1bf0f0f7-1de7-4694-a11a-bd43b03128c1",
+    "conseille": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "dansDelai": true,
+    "dejaRendu": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "enClasse": true,
+    "etape": "retiree",
+    "finLe": null,
+    "geste": null,
+    "mot": null,
+    "moyen": "carte",
+    "origine": "depart",
+    "paiementId": "232",
+    "paiementReference": "RWY-99CE6C1D",
+    "paye": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "payeLe": "2026-12-24T20:15:17.551363+00:00",
+    "plancher": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "refusPossible": true,
+    "remboursementId": null,
+    "reste": {
+     "devise": "USD",
+     "mineur": 5500
+    },
+    "resteEnClasse": null,
+    "seancesSuivies": 0,
+    "sortiLe": null
+   }
+  }
+ ],
+ "demandes": [
+  {
+   "classe": "choisir",
+   "decideLe": null,
+   "demandeLe": "2026-12-24T20:15:13.826569+00:00",
+   "echecLe": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000003",
+   "envoyeLe": null,
+   "etat": "demandee",
+   "finLe": null,
+   "id": "2bc2e15c-3a83-453d-ad6d-ed1e8ea0a8d7",
+   "montant": null,
+   "mot": "Encore",
+   "motif": null,
+   "moyen": "carte",
+   "paiementId": "179",
+   "prenom": "Eleve3_1",
+   "raison": "autre",
+   "rembourseLe": null,
+   "sortiLe": null
+  },
+  {
+   "classe": "sort",
+   "decideLe": null,
+   "demandeLe": "2026-12-24T20:15:13.826569+00:00",
+   "echecLe": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000010",
+   "envoyeLe": null,
+   "etat": "demandee",
+   "finLe": null,
+   "id": "3c21cd6b-0237-4eb2-be5b-7eb0433f6c64",
+   "montant": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "mot": null,
+   "motif": null,
+   "moyen": "carte",
+   "paiementId": "215",
+   "prenom": "Eleve10_1",
+   "raison": "retractation",
+   "rembourseLe": null,
+   "sortiLe": null
+  },
+  {
+   "classe": "sort",
+   "decideLe": "2026-12-24T20:15:17.163569+00:00",
+   "demandeLe": "2026-12-24T20:15:13.826569+00:00",
+   "echecLe": null,
+   "eleveId": "e0000002-0000-4000-8000-000000000010",
+   "envoyeLe": null,
+   "etat": "acceptee",
+   "finLe": null,
+   "id": "ab92d130-46c5-435d-8f92-28c89a656050",
+   "montant": {
+    "devise": "USD",
+    "mineur": 500
+   },
+   "mot": null,
+   "motif": null,
+   "moyen": "carte",
+   "paiementId": "217",
+   "prenom": "Eleve10_2",
+   "raison": "retractation",
+   "rembourseLe": null,
+   "sortiLe": "2026-12-24T20:15:17.167968+00:00"
+  },
+  {
+   "classe": "fin_du_mois",
+   "decideLe": "2026-12-24T20:15:16.845727+00:00",
+   "demandeLe": "2026-12-24T20:15:13.826569+00:00",
+   "echecLe": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000023",
+   "envoyeLe": null,
+   "etat": "acceptee",
+   "finLe": "2026-12-31",
+   "id": "9883730d-61af-47de-a064-0edccff26b5b",
+   "montant": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "mot": null,
+   "motif": null,
+   "moyen": "carte",
+   "paiementId": "210",
+   "prenom": "Eleve23_1",
+   "raison": "arret",
+   "rembourseLe": null,
+   "sortiLe": null
+  },
+  {
+   "classe": null,
+   "decideLe": "2026-12-24T20:14:56.678603+00:00",
+   "demandeLe": "2026-12-24T20:14:56.673153+00:00",
+   "echecLe": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000001",
+   "envoyeLe": "2026-12-24T20:14:56.725598+00:00",
+   "etat": "envoyee",
+   "finLe": null,
+   "id": "a1cda5bd-bce9-4eec-af12-fbab0e9028ec",
+   "montant": {
+    "devise": "USD",
+    "mineur": 4654
+   },
+   "mot": null,
+   "motif": null,
+   "moyen": "carte",
+   "paiementId": "166",
+   "prenom": "Eleve1_1",
+   "raison": "academie_arrete",
+   "rembourseLe": null,
+   "sortiLe": "2026-12-24T20:14:56.685432+00:00"
+  },
+  {
+   "classe": "sort",
+   "decideLe": "2026-12-24T20:15:14.415946+00:00",
+   "demandeLe": "2026-12-24T20:15:13.826569+00:00",
+   "echecLe": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000001",
+   "envoyeLe": null,
+   "etat": "remboursee",
+   "finLe": null,
+   "id": "d1c5b931-f0cb-4cc5-b504-eb2cabe0d30b",
+   "montant": {
+    "devise": "USD",
+    "mineur": 4654
+   },
+   "mot": null,
+   "motif": null,
+   "moyen": "carte",
+   "paiementId": "174",
+   "prenom": "Eleve1_1",
+   "raison": "retractation",
+   "rembourseLe": "2026-12-24T20:15:14.496999+00:00",
+   "sortiLe": "2026-12-24T20:15:14.439653+00:00"
+  },
+  {
+   "classe": "sort",
+   "decideLe": "2026-12-24T20:15:17.233669+00:00",
+   "demandeLe": "2026-12-24T20:15:13.826569+00:00",
+   "echecLe": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000011",
+   "envoyeLe": null,
+   "etat": "remboursee",
+   "finLe": null,
+   "id": "f220a5bf-e265-4ac7-9651-71ee710edc7c",
+   "montant": {
+    "devise": "USD",
+    "mineur": 5077
+   },
+   "mot": null,
+   "motif": null,
+   "moyen": "autrement",
+   "paiementId": "219",
+   "prenom": "Eleve11_1",
+   "raison": "retractation",
+   "rembourseLe": "2026-12-24T20:15:13.826569+00:00",
+   "sortiLe": "2026-12-24T20:15:17.240706+00:00"
+  },
+  {
+   "classe": "reste",
+   "decideLe": "2026-12-24T20:15:15.979379+00:00",
+   "demandeLe": "2026-12-24T20:15:13.826569+00:00",
+   "echecLe": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000006",
+   "envoyeLe": null,
+   "etat": "remboursee",
+   "finLe": null,
+   "id": "1d503dc2-87a6-40bb-a5f2-36669f99d83c",
+   "montant": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "mot": null,
+   "motif": null,
+   "moyen": "carte",
+   "paiementId": "195",
+   "prenom": "Eleve6_1",
+   "raison": "double",
+   "rembourseLe": "2026-12-24T20:15:15.999551+00:00",
+   "sortiLe": null
+  },
+  {
+   "classe": null,
+   "decideLe": "2026-12-24T20:15:17.499283+00:00",
+   "demandeLe": "2026-12-24T20:15:17.493452+00:00",
+   "echecLe": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000014",
+   "envoyeLe": null,
+   "etat": "remboursee",
+   "finLe": null,
+   "id": "86efd12e-1fbe-44d9-993a-d83d78bae6e4",
+   "montant": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "mot": null,
+   "motif": null,
+   "moyen": "carte",
+   "paiementId": "230",
+   "prenom": "Eleve14_1",
+   "raison": "depart",
+   "rembourseLe": "2026-12-24T20:15:17.514758+00:00",
+   "sortiLe": null
+  },
+  {
+   "classe": "choisir",
+   "decideLe": "2026-12-24T20:15:14.821542+00:00",
+   "demandeLe": "2026-12-24T20:15:13.826569+00:00",
+   "echecLe": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000003",
+   "envoyeLe": null,
+   "etat": "refusee",
+   "finLe": null,
+   "id": "188992d9-ac4e-4f67-a17f-ec3bd80a7275",
+   "montant": null,
+   "mot": "Un empêchement.",
+   "motif": "Le mois est commencé.",
+   "moyen": "carte",
+   "paiementId": "179",
+   "prenom": "Eleve3_1",
+   "raison": "autre",
+   "rembourseLe": null,
+   "sortiLe": null
+  },
+  {
+   "classe": null,
+   "decideLe": "2026-12-24T20:14:56.678603+00:00",
+   "demandeLe": "2026-12-24T20:14:56.673153+00:00",
+   "echecLe": "2026-12-24T20:14:56.759282+00:00",
+   "eleveId": "e0000001-0000-4000-8000-000000000001",
+   "envoyeLe": null,
+   "etat": "echec",
+   "finLe": null,
+   "id": "a1cda5bd-bce9-4eec-af12-fbab0e9028ec",
+   "montant": {
+    "devise": "USD",
+    "mineur": 4654
+   },
+   "mot": null,
+   "motif": null,
+   "moyen": "carte",
+   "paiementId": "166",
+   "prenom": "Eleve1_1",
+   "raison": "academie_arrete",
+   "rembourseLe": null,
+   "sortiLe": "2026-12-24T20:14:56.685432+00:00"
+  }
+ ],
+ "journal": [
+  {
+   "action": "demandee",
+   "date": "2026-12-24T20:14:56.673153+00:00",
+   "id": "a1cda5bd-bce9-4eec-af12-fbab0e9028ec:demande",
+   "initiateur": "Direction ES",
+   "montant": {
+    "devise": "USD",
+    "mineur": 4654
+   },
+   "reference": null
+  },
+  {
+   "action": "validee",
+   "date": "2026-12-24T20:14:56.678603+00:00",
+   "id": "a1cda5bd-bce9-4eec-af12-fbab0e9028ec:decision",
+   "initiateur": "Direction ES",
+   "montant": {
+    "devise": "USD",
+    "mineur": 4654
+   },
+   "reference": null
+  }
+ ],
+ "paiements": [
+  {
+   "commande_id": "153c6150-cf61-4e95-b0f0-455e75f0ce97",
+   "detail": {
+    "deja_rendu_mineur": 0,
+    "delai_jours": 14,
+    "devise": "USD",
+    "en_cours_mineur": 0,
+    "inutilise_mineur": 0,
+    "jours_depuis_paiement": 40,
+    "mois_commences": 0,
+    "montant_mineur": 0,
+    "moyen": "carte",
+    "paiement_id": "168",
+    "paye_mineur": 5500,
+    "politique": "v2.1.0",
+    "prix_mensuel_mineur": 5500,
+    "prix_seance_mineur": 0,
+    "regle": "hors_delai",
+    "reste_mineur": 5500,
+    "seances_deduites_mineur": 0,
+    "seances_suivies": 0
+   },
+   "devise": "USD",
+   "montant_propose_mineur": 0,
+   "paye_le": "2026-11-14T20:14:56.401488+00:00",
+   "paye_mineur": 5500,
+   "reference": "RWY-4A0AA78A"
+  },
+  {
+   "commande_id": null,
+   "detail": {
+    "deja_rendu_mineur": 2000,
+    "delai_jours": 14,
+    "devise": "USD",
+    "en_cours_mineur": 0,
+    "montant_mineur": 3500,
+    "moyen": "autrement",
+    "paiement_id": "322",
+    "paye_mineur": 11000,
+    "politique": "v2.1.0",
+    "regle": "prepaiement",
+    "reste_mineur": 9000,
+    "seances_deduites_mineur": 0,
+    "seances_suivies": 0
+   },
+   "devise": "USD",
+   "montant_propose_mineur": 3500,
+   "paye_le": "2026-11-14T20:15:19.065951+00:00",
+   "paye_mineur": 11000,
+   "reference": "essai"
+  }
+ ],
+ "paiements_avant": [
+  {
+   "commande_id": "153c6150-cf61-4e95-b0f0-455e75f0ce97",
+   "detail": {
+    "deja_rendu_mineur": 0,
+    "delai_jours": 14,
+    "devise": "USD",
+    "en_cours_mineur": 0,
+    "inutilise_mineur": 0,
+    "jours_depuis_paiement": 40,
+    "mois_commences": 0,
+    "montant_mineur": 0,
+    "paiement_id": "168",
+    "paye_mineur": 5500,
+    "politique": "v2.1.0",
+    "prix_mensuel_mineur": 5500,
+    "prix_seance_mineur": 0,
+    "regle": "hors_delai",
+    "seances_deduites_mineur": 0,
+    "seances_suivies": 0
+   },
+   "devise": "USD",
+   "montant_propose_mineur": 0,
+   "paye_le": "2026-11-14T20:14:56.401488+00:00",
+   "paye_mineur": 5500,
+   "reference": "RWY-4A0AA78A"
+  }
+ ],
+ "prevoir": {
+  "arret": {
+   "dansDelai": false,
+   "dejaRendu": {
+    "devise": "USD",
+    "mineur": 0
+   },
+   "demande": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000005",
+   "enClasse": true,
+   "finDelai": "2026-11-02T00:00:00+00:00",
+   "finDuMois": "2026-12-31",
+   "jamais": [
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_manquee"
+    },
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_annulee"
+    }
+   ],
+   "moyen": "carte",
+   "paiementId": "188",
+   "paye": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "payeLe": "2026-10-25T20:15:15.271496+00:00",
+   "prenom": "Eleve5_1",
+   "raisons": [
+    {
+     "articles": [
+      7
+     ],
+     "cause": "delai_passe",
+     "classe": "sort",
+     "code": "retractation",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": 0
+    },
+    {
+     "articles": [
+      4
+     ],
+     "cause": null,
+     "classe": "sort",
+     "code": "pas_commence",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "motRequis": false,
+     "possible": true,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      6
+     ],
+     "cause": "un_seul_paiement",
+     "classe": "reste",
+     "code": "double",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      5,
+      16
+     ],
+     "cause": "somme_conforme",
+     "classe": "reste",
+     "code": "mauvaise_somme",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      8
+     ],
+     "cause": null,
+     "classe": "fin_du_mois",
+     "code": "arret",
+     "droit": true,
+     "finLe": "2026-12-31",
+     "montant": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "motRequis": false,
+     "possible": true,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      15
+     ],
+     "cause": null,
+     "classe": "choisir",
+     "code": "autre",
+     "droit": false,
+     "finLe": null,
+     "montant": null,
+     "motRequis": true,
+     "possible": true,
+     "seancesSuivies": null
+    }
+   ],
+   "reste": {
+    "devise": "USD",
+    "mineur": 5500
+   }
+  },
+  "dans_delai": {
+   "dansDelai": true,
+   "dejaRendu": {
+    "devise": "USD",
+    "mineur": 0
+   },
+   "demande": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000001",
+   "enClasse": true,
+   "finDelai": "2027-01-08T00:00:00+00:00",
+   "finDuMois": "2026-12-31",
+   "jamais": [
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_manquee"
+    },
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_annulee"
+    }
+   ],
+   "moyen": "carte",
+   "paiementId": "174",
+   "paye": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "payeLe": "2026-12-24T20:15:14.115362+00:00",
+   "prenom": "Eleve1_1",
+   "raisons": [
+    {
+     "articles": [
+      7
+     ],
+     "cause": null,
+     "classe": "sort",
+     "code": "retractation",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 4654
+     },
+     "motRequis": false,
+     "possible": true,
+     "seancesSuivies": 2
+    },
+    {
+     "articles": [
+      4
+     ],
+     "cause": "cours_commences",
+     "classe": "sort",
+     "code": "pas_commence",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      6
+     ],
+     "cause": "un_seul_paiement",
+     "classe": "reste",
+     "code": "double",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      5,
+      16
+     ],
+     "cause": "somme_conforme",
+     "classe": "reste",
+     "code": "mauvaise_somme",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      8
+     ],
+     "cause": "mois_commence",
+     "classe": "fin_du_mois",
+     "code": "arret",
+     "droit": true,
+     "finLe": "2026-12-31",
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      15
+     ],
+     "cause": null,
+     "classe": "choisir",
+     "code": "autre",
+     "droit": false,
+     "finLe": null,
+     "montant": null,
+     "motRequis": true,
+     "possible": true,
+     "seancesSuivies": null
+    }
+   ],
+   "reste": {
+    "devise": "USD",
+    "mineur": 5500
+   }
+  },
+  "demandee": {
+   "dansDelai": false,
+   "dejaRendu": {
+    "devise": "USD",
+    "mineur": 0
+   },
+   "demande": {
+    "classe": "choisir",
+    "decideLe": null,
+    "demandeLe": "2026-12-24T20:14:56.07244+00:00",
+    "echecLe": null,
+    "eleveId": "e0000001-0000-4000-8000-000000000002",
+    "envoyeLe": null,
+    "etat": "demandee",
+    "finLe": null,
+    "id": "5b74a3ab-f359-414d-878a-02fb4e6e72aa",
+    "montant": null,
+    "mot": "Nous avons un imprevu.",
+    "motif": null,
+    "moyen": "carte",
+    "paiementId": "168",
+    "prenom": "Eleve2_1",
+    "raison": "autre",
+    "rembourseLe": null,
+    "sortiLe": null
+   },
+   "eleveId": "e0000001-0000-4000-8000-000000000002",
+   "enClasse": true,
+   "finDelai": "2026-11-29T00:00:00+00:00",
+   "finDuMois": "2026-12-31",
+   "jamais": [
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_manquee"
+    },
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_annulee"
+    }
+   ],
+   "moyen": "carte",
+   "paiementId": "168",
+   "paye": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "payeLe": "2026-11-14T20:14:56.401488+00:00",
+   "prenom": "Eleve2_1",
+   "raisons": [
+    {
+     "articles": [
+      7
+     ],
+     "cause": "delai_passe",
+     "classe": "sort",
+     "code": "retractation",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": 0
+    },
+    {
+     "articles": [
+      4
+     ],
+     "cause": "cours_commences",
+     "classe": "sort",
+     "code": "pas_commence",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      6
+     ],
+     "cause": "un_seul_paiement",
+     "classe": "reste",
+     "code": "double",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      5,
+      16
+     ],
+     "cause": "somme_conforme",
+     "classe": "reste",
+     "code": "mauvaise_somme",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      8
+     ],
+     "cause": "mois_commence",
+     "classe": "fin_du_mois",
+     "code": "arret",
+     "droit": true,
+     "finLe": "2026-12-31",
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      15
+     ],
+     "cause": null,
+     "classe": "choisir",
+     "code": "autre",
+     "droit": false,
+     "finLe": null,
+     "montant": null,
+     "motRequis": true,
+     "possible": true,
+     "seancesSuivies": null
+    }
+   ],
+   "reste": {
+    "devise": "USD",
+    "mineur": 5500
+   }
+  },
+  "direction": {
+   "dansDelai": true,
+   "dejaRendu": {
+    "devise": "USD",
+    "mineur": 0
+   },
+   "demande": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000001",
+   "enClasse": true,
+   "finDelai": "2027-01-08T00:00:00+00:00",
+   "finDuMois": "2026-12-31",
+   "jamais": [
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_manquee"
+    },
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_annulee"
+    }
+   ],
+   "moyen": "carte",
+   "paiementId": "166",
+   "paye": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "payeLe": "2026-12-24T20:14:56.299533+00:00",
+   "prenom": "Eleve1_1",
+   "raisons": [
+    {
+     "articles": [
+      7
+     ],
+     "cause": null,
+     "classe": "sort",
+     "code": "retractation",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 4654
+     },
+     "motRequis": false,
+     "possible": true,
+     "seancesSuivies": 2
+    },
+    {
+     "articles": [
+      4
+     ],
+     "cause": "cours_commences",
+     "classe": "sort",
+     "code": "pas_commence",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      6
+     ],
+     "cause": "un_seul_paiement",
+     "classe": "reste",
+     "code": "double",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      5,
+      16
+     ],
+     "cause": "somme_conforme",
+     "classe": "reste",
+     "code": "mauvaise_somme",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      8
+     ],
+     "cause": "mois_commence",
+     "classe": "fin_du_mois",
+     "code": "arret",
+     "droit": true,
+     "finLe": "2026-12-31",
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      15
+     ],
+     "cause": null,
+     "classe": "choisir",
+     "code": "autre",
+     "droit": false,
+     "finLe": null,
+     "issues": {
+      "reste": {
+       "aVenir": null,
+       "geste": {
+        "devise": "USD",
+        "mineur": 4654
+       },
+       "montant": {
+        "devise": "USD",
+        "mineur": 4654
+       }
+      },
+      "sort": {
+       "montant": {
+        "devise": "USD",
+        "mineur": 4654
+       }
+      }
+     },
+     "montant": {
+      "devise": "USD",
+      "mineur": 4654
+     },
+     "motRequis": true,
+     "possible": true,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      8
+     ],
+     "cause": null,
+     "classe": "choisir",
+     "code": "academie_arrete",
+     "droit": true,
+     "finLe": null,
+     "issues": {
+      "reste": {
+       "aVenir": null,
+       "geste": {
+        "devise": "USD",
+        "mineur": 4654
+       },
+       "montant": {
+        "devise": "USD",
+        "mineur": 4654
+       }
+      },
+      "sort": {
+       "montant": {
+        "devise": "USD",
+        "mineur": 4654
+       }
+      }
+     },
+     "montant": {
+      "devise": "USD",
+      "mineur": 4654
+     },
+     "motRequis": false,
+     "possible": true,
+     "seancesSuivies": null
+    }
+   ],
+   "reste": {
+    "devise": "USD",
+    "mineur": 5500
+   }
+  },
+  "direction_demandee": {
+   "dansDelai": false,
+   "dejaRendu": {
+    "devise": "USD",
+    "mineur": 0
+   },
+   "demande": {
+    "actions": [
+     "accepter",
+     "refuser"
+    ],
+    "blocages": {},
+    "date": "2026-12-24T20:14:56.07244+00:00",
+    "dateDecision": null,
+    "decideur": null,
+    "demandeur": "Titulaire2 ES",
+    "etat": "en_attente",
+    "id": "5b74a3ab-f359-414d-878a-02fb4e6e72aa",
+    "montant": {
+     "devise": "USD",
+     "mineur": 0
+    },
+    "motif": null,
+    "nature": "remboursement",
+    "objet": "Eleve2_1 ES (ES-ELV-0021)",
+    "objetId": "e0000001-0000-4000-8000-000000000002",
+    "raison": "autre",
+    "reference": null,
+    "remboursement": {
+     "aEnvoyer": false,
+     "classe": "choisir",
+     "commandeId": "153c6150-cf61-4e95-b0f0-455e75f0ce97",
+     "conseille": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "dansDelai": false,
+     "dejaRendu": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "enClasse": true,
+     "etape": "demandee",
+     "finLe": null,
+     "geste": null,
+     "issues": {
+      "reste": {
+       "aVenir": null,
+       "geste": null,
+       "montant": {
+        "devise": "USD",
+        "mineur": 0
+       }
+      },
+      "sort": {
+       "montant": {
+        "devise": "USD",
+        "mineur": 0
+       }
+      }
+     },
+     "mot": "Nous avons un imprevu.",
+     "moyen": "carte",
+     "origine": "famille",
+     "paiementId": "168",
+     "paiementReference": "RWY-4A0AA78A",
+     "paye": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "payeLe": "2026-11-14T20:14:56.401488+00:00",
+     "plancher": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "refusPossible": true,
+     "remboursementId": null,
+     "reste": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "resteEnClasse": null,
+     "seancesSuivies": 0,
+     "sortiLe": null
+    }
+   },
+   "eleveId": "e0000001-0000-4000-8000-000000000002",
+   "enClasse": true,
+   "finDelai": "2026-11-29T00:00:00+00:00",
+   "finDuMois": "2026-12-31",
+   "jamais": [
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_manquee"
+    },
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_annulee"
+    }
+   ],
+   "moyen": "carte",
+   "paiementId": "168",
+   "paye": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "payeLe": "2026-11-14T20:14:56.401488+00:00",
+   "prenom": "Eleve2_1",
+   "raisons": [
+    {
+     "articles": [
+      7
+     ],
+     "cause": "delai_passe",
+     "classe": "sort",
+     "code": "retractation",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": 0
+    },
+    {
+     "articles": [
+      4
+     ],
+     "cause": "cours_commences",
+     "classe": "sort",
+     "code": "pas_commence",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      6
+     ],
+     "cause": "un_seul_paiement",
+     "classe": "reste",
+     "code": "double",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      5,
+      16
+     ],
+     "cause": "somme_conforme",
+     "classe": "reste",
+     "code": "mauvaise_somme",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      8
+     ],
+     "cause": "mois_commence",
+     "classe": "fin_du_mois",
+     "code": "arret",
+     "droit": true,
+     "finLe": "2026-12-31",
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      15
+     ],
+     "cause": null,
+     "classe": "choisir",
+     "code": "autre",
+     "droit": false,
+     "finLe": null,
+     "issues": {
+      "reste": {
+       "aVenir": null,
+       "geste": null,
+       "montant": {
+        "devise": "USD",
+        "mineur": 0
+       }
+      },
+      "sort": {
+       "montant": {
+        "devise": "USD",
+        "mineur": 0
+       }
+      }
+     },
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": true,
+     "possible": true,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      8
+     ],
+     "cause": null,
+     "classe": "choisir",
+     "code": "academie_arrete",
+     "droit": true,
+     "finLe": null,
+     "issues": {
+      "reste": {
+       "aVenir": null,
+       "geste": {
+        "devise": "USD",
+        "mineur": 4654
+       },
+       "montant": {
+        "devise": "USD",
+        "mineur": 4654
+       }
+      },
+      "sort": {
+       "montant": {
+        "devise": "USD",
+        "mineur": 4654
+       }
+      }
+     },
+     "montant": {
+      "devise": "USD",
+      "mineur": 4654
+     },
+     "motRequis": false,
+     "possible": true,
+     "seancesSuivies": null
+    }
+   ],
+   "reste": {
+    "devise": "USD",
+    "mineur": 5500
+   }
+  },
+  "double": {
+   "dansDelai": false,
+   "dejaRendu": {
+    "devise": "USD",
+    "mineur": 0
+   },
+   "demande": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000006",
+   "enClasse": true,
+   "finDelai": "2026-11-28T00:00:00+00:00",
+   "finDuMois": "2026-12-31",
+   "jamais": [
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_manquee"
+    },
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_annulee"
+    }
+   ],
+   "moyen": "carte",
+   "paiementId": "195",
+   "paye": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "payeLe": "2026-11-14T20:15:15.848497+00:00",
+   "prenom": "Eleve6_1",
+   "raisons": [
+    {
+     "articles": [
+      7
+     ],
+     "cause": "delai_passe",
+     "classe": "sort",
+     "code": "retractation",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": 0
+    },
+    {
+     "articles": [
+      4
+     ],
+     "cause": null,
+     "classe": "sort",
+     "code": "pas_commence",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "motRequis": false,
+     "possible": true,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      6
+     ],
+     "cause": null,
+     "classe": "reste",
+     "code": "double",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "motRequis": false,
+     "possible": true,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      5,
+      16
+     ],
+     "cause": "somme_conforme",
+     "classe": "reste",
+     "code": "mauvaise_somme",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      8
+     ],
+     "cause": null,
+     "classe": "fin_du_mois",
+     "code": "arret",
+     "droit": true,
+     "finLe": "2026-12-31",
+     "montant": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "motRequis": false,
+     "possible": true,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      15
+     ],
+     "cause": null,
+     "classe": "choisir",
+     "code": "autre",
+     "droit": false,
+     "finLe": null,
+     "montant": null,
+     "motRequis": true,
+     "possible": true,
+     "seancesSuivies": null
+    }
+   ],
+   "reste": {
+    "devise": "USD",
+    "mineur": 5500
+   }
+  },
+  "hors_delai": {
+   "dansDelai": false,
+   "dejaRendu": {
+    "devise": "USD",
+    "mineur": 0
+   },
+   "demande": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000002",
+   "enClasse": true,
+   "finDelai": "2026-11-29T00:00:00+00:00",
+   "finDuMois": "2026-12-31",
+   "jamais": [
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_manquee"
+    },
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_annulee"
+    }
+   ],
+   "moyen": "carte",
+   "paiementId": "168",
+   "paye": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "payeLe": "2026-11-14T20:14:56.401488+00:00",
+   "prenom": "Eleve2_1",
+   "raisons": [
+    {
+     "articles": [
+      7
+     ],
+     "cause": "delai_passe",
+     "classe": "sort",
+     "code": "retractation",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": 0
+    },
+    {
+     "articles": [
+      4
+     ],
+     "cause": "cours_commences",
+     "classe": "sort",
+     "code": "pas_commence",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      6
+     ],
+     "cause": "un_seul_paiement",
+     "classe": "reste",
+     "code": "double",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      5,
+      16
+     ],
+     "cause": "somme_conforme",
+     "classe": "reste",
+     "code": "mauvaise_somme",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      8
+     ],
+     "cause": "mois_commence",
+     "classe": "fin_du_mois",
+     "code": "arret",
+     "droit": true,
+     "finLe": "2026-12-31",
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      15
+     ],
+     "cause": null,
+     "classe": "choisir",
+     "code": "autre",
+     "droit": false,
+     "finLe": null,
+     "montant": null,
+     "motRequis": true,
+     "possible": true,
+     "seancesSuivies": null
+    }
+   ],
+   "reste": {
+    "devise": "USD",
+    "mineur": 5500
+   }
+  },
+  "mauvaise_somme": {
+   "dansDelai": true,
+   "dejaRendu": {
+    "devise": "USD",
+    "mineur": 0
+   },
+   "demande": null,
+   "eleveId": "e0000001-0000-4000-8000-000000000007",
+   "enClasse": true,
+   "finDelai": "2027-01-08T00:00:00+00:00",
+   "finDuMois": "2026-12-31",
+   "jamais": [
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_manquee"
+    },
+    {
+     "articles": [
+      10
+     ],
+     "code": "seance_annulee"
+    }
+   ],
+   "moyen": "carte",
+   "paiementId": "197",
+   "paye": {
+    "devise": "USD",
+    "mineur": 5500
+   },
+   "payeLe": "2026-12-24T20:15:16.0535+00:00",
+   "prenom": "Eleve7_1",
+   "raisons": [
+    {
+     "articles": [
+      7
+     ],
+     "cause": null,
+     "classe": "sort",
+     "code": "retractation",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "motRequis": false,
+     "possible": true,
+     "seancesSuivies": 0
+    },
+    {
+     "articles": [
+      4
+     ],
+     "cause": null,
+     "classe": "sort",
+     "code": "pas_commence",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "motRequis": false,
+     "possible": true,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      6
+     ],
+     "cause": "un_seul_paiement",
+     "classe": "reste",
+     "code": "double",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      5,
+      16
+     ],
+     "cause": null,
+     "classe": "reste",
+     "code": "mauvaise_somme",
+     "droit": true,
+     "finLe": null,
+     "montant": {
+      "devise": "USD",
+      "mineur": 1650
+     },
+     "motRequis": false,
+     "possible": true,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      8
+     ],
+     "cause": "mois_commence",
+     "classe": "fin_du_mois",
+     "code": "arret",
+     "droit": true,
+     "finLe": "2026-12-31",
+     "montant": {
+      "devise": "USD",
+      "mineur": 0
+     },
+     "motRequis": false,
+     "possible": false,
+     "seancesSuivies": null
+    },
+    {
+     "articles": [
+      15
+     ],
+     "cause": null,
+     "classe": "choisir",
+     "code": "autre",
+     "droit": false,
+     "finLe": null,
+     "montant": null,
+     "motRequis": true,
+     "possible": true,
+     "seancesSuivies": null
+    }
+   ],
+   "reste": {
+    "devise": "USD",
+    "mineur": 5500
+   }
+  }
+ }
+}

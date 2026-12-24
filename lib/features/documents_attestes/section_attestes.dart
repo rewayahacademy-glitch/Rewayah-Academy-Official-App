@@ -85,7 +85,8 @@ typedef ChoixDocument = ({
 
 /// Ouvre la feuille d'un document : sa langue, ce que l'on peut y ajouter, puis
 /// le PDF ou l'imprimante. [depuis] : le premier mois d'un releve, qui se cree
-/// alors sur une periode.
+/// alors sur une periode. [suite] : ce qui suit le document dans la feuille (le
+/// remboursement, sous le recu d'un paiement).
 void ouvrirFeuilleDocument(
   BuildContext context, {
   required String titre,
@@ -93,6 +94,7 @@ void ouvrirFeuilleDocument(
   required Future<DocumentAtteste> Function(ChoixDocument choix) emettre,
   Set<ChampPapier> Function(WidgetRef ref)? champsPossibles,
   DateTime? depuis,
+  Widget? suite,
 }) => unawaited(
   AppBottomSheet.ouvrir<void>(
     context,
@@ -104,16 +106,19 @@ void ouvrirFeuilleDocument(
       emettre: emettre,
       champsPossibles: champsPossibles,
       depuis: depuis,
+      suite: suite,
     ),
   ),
 );
 
 /// Ce qui ouvre le recu de [paiement] ; `null` quand le serveur n'en a pas.
+/// [suite] suit le recu dans la meme feuille.
 VoidCallback? ouvertureDuRecu(
   BuildContext context,
   WidgetRef ref,
-  PaiementFoyer paiement,
-) {
+  PaiementFoyer paiement, {
+  Widget? suite,
+}) {
   final PortDocumentsAttestes? port = ref.watch(portDocumentsAttestesProvider);
   if (port == null || !paiement.justificatifDisponible) return null;
   return () => ouvrirFeuilleDocument(
@@ -122,6 +127,7 @@ VoidCallback? ouvertureDuRecu(
     langues: LangueCarte.values,
     emettre: (ChoixDocument c) =>
         port.recu(paiementId: paiement.id, langue: c.langue),
+    suite: suite,
   );
 }
 
@@ -383,6 +389,7 @@ class _FeuilleDocument extends ConsumerStatefulWidget {
     required this.emettre,
     required this.champsPossibles,
     required this.depuis,
+    required this.suite,
   });
 
   final String titre;
@@ -390,6 +397,7 @@ class _FeuilleDocument extends ConsumerStatefulWidget {
   final Future<DocumentAtteste> Function(ChoixDocument choix) emettre;
   final Set<ChampPapier> Function(WidgetRef ref)? champsPossibles;
   final DateTime? depuis;
+  final Widget? suite;
 
   @override
   ConsumerState<_FeuilleDocument> createState() => _EtatFeuilleDocument();
@@ -526,6 +534,7 @@ class _EtatFeuilleDocument extends ConsumerState<_FeuilleDocument> {
           style: AppPalette.of(context).inkMuted
               .applyTo(textes.bodyMedium ?? const TextStyle()),
         ),
+        if (widget.suite case final Widget suite) ...<Widget>[Ecart.vXl, suite],
       ],
     );
   }

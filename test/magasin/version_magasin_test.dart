@@ -46,6 +46,7 @@ const List<String> portsArgent = <String>[
   'portPaiementsSaisisProvider',
   'portTarifsParticuliersProvider',
   'portRemboursementsDirectionProvider',
+  'portDemandesRemboursementProvider',
   'portValidationsFinanceProvider',
   'portSeriesTresorerieProvider',
 ];
