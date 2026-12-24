@@ -27,6 +27,7 @@ import '../../core/tc_bibliotheque/library_resource.dart'
 import '../../core/tc_telechargement/port_etat_offline.dart' show EtatOffline;
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../tc_catalogue/carte_ressource.dart';
@@ -193,27 +194,33 @@ class _Continuer extends ConsumerWidget {
       children: <Widget>[
         SectionHeader(titre: t.tc.bibliotheque.sections.continuer),
         Ecart.vMd,
-        // Une carte qui ne peut pas s'ouvrir n'est pas un bouton : elle dit
-        // pourquoi (jamais grisee).
-        if (ouvrable)
-          CarteRessource(
-            ressource: r,
-            etatOffline: reprise.etat,
-            // Le Coran s'ouvre dans son lecteur, comme sa carte de la planche.
-            onPress: () => GoRouter.of(context).go(
-              r.resourceType == TypeRessource.quran
-                  ? Routes.eleveCoran
-                  : cheminFicheDocument(r.id),
-            ),
-          )
-        else
-          CarteRessource(
-            ressource: r,
-            etatOffline: reprise.etat,
-            raisonIndisponible: r.publiee
-                ? t.tc.bibliotheque.message.horsLigneNonTelecharge
-                : t.tc.bibliotheque.detail.sansVersion,
-          ),
+        // A la largeur d'une carte de la planche : seule sur sa rangee, elle ne
+        // s'etire pas. Une carte qui ne peut pas s'ouvrir n'est pas un bouton :
+        // elle dit pourquoi (jamais grisee).
+        GrilleCartes(
+          children: <Widget>[
+            if (ouvrable)
+              CarteRessource(
+                ressource: r,
+                etatOffline: reprise.etat,
+                // Le Coran s'ouvre dans son lecteur, comme sa carte de la
+                // planche.
+                onPress: () => GoRouter.of(context).go(
+                  r.resourceType == TypeRessource.quran
+                      ? Routes.eleveCoran
+                      : cheminFicheDocument(r.id),
+                ),
+              )
+            else
+              CarteRessource(
+                ressource: r,
+                etatOffline: reprise.etat,
+                raisonIndisponible: r.publiee
+                    ? t.tc.bibliotheque.message.horsLigneNonTelecharge
+                    : t.tc.bibliotheque.detail.sansVersion,
+              ),
+          ],
+        ),
         Ecart.vSection,
       ],
     );

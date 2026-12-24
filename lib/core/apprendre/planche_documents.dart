@@ -16,7 +16,7 @@
 /// de quitter l'application. La planche n'a aucun chemin de sortie qui lui soit
 /// propre.
 /// - **La page defile, la planche ne defile pas** : un seul defilement par
-/// ecran. La grille se range en colonnes selon la place recue
+/// ecran. La grille et la liste se rangent en colonnes selon la place recue
 /// (`GrilleCartes`), jamais a une hauteur fixe qui deborde a 200 % de texte.
 /// - Mouvement : les huit premieres cellules apparaissent en decale
 /// (`ElementEchelonne`), le mouvement reduit est respecte par les briques.
@@ -371,6 +371,7 @@ class _Commandes extends ConsumerWidget {
           icone: AppIcons.grille,
           libelle: c.affichage.grille,
           selectionne: affichage == AffichagePlanche.grille,
+          rempliSiSelectionne: true,
           onPress: () => ref
               .read(affichagePlancheProvider.notifier)
               .choisir(AffichagePlanche.grille),
@@ -381,6 +382,7 @@ class _Commandes extends ConsumerWidget {
           icone: AppIcons.liste,
           libelle: c.affichage.liste,
           selectionne: affichage == AffichagePlanche.liste,
+          rempliSiSelectionne: true,
           onPress: () => ref
               .read(affichagePlancheProvider.notifier)
               .choisir(AffichagePlanche.liste),
@@ -464,10 +466,7 @@ class _CorpsRayon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (affichage == AffichagePlanche.liste) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        spacing: AppSpacing.lg,
+      return GrilleCartes(
         children: <Widget>[
           for (final (int i, DocumentPlanche d) in documents.indexed)
             ElementEchelonne(
@@ -480,7 +479,11 @@ class _CorpsRayon extends StatelessWidget {
                       details: details,
                       enCours: enOuverture == d.id,
                       surCouverture: false,
-                      child: _LigneDocument(document: d, ouvrir: ouvrir),
+                      constructeur: (bool bouton) => _LigneDocument(
+                        document: d,
+                        ouvrir: ouvrir,
+                        placeDuBouton: bouton,
+                      ),
                     ),
             ),
         ],
@@ -517,7 +520,8 @@ class _CorpsRayon extends StatelessWidget {
                     details: details,
                     enCours: enOuverture == d.id,
                     surCouverture: true,
-                    child: _TuileDocument(document: d, ouvrir: ouvrir),
+                    constructeur: (bool _) =>
+                        _TuileDocument(document: d, ouvrir: ouvrir),
                   ),
                 ),
             ],
@@ -550,29 +554,35 @@ String _semantiqueDocument(DocumentPlanche d) {
 }
 
 /// Un document qui s'ouvre d'un toucher garde sa page (son niveau, sa copie,
-/// hors ligne) derriere un petit bouton : pose sur la couverture d'une tuile, a
-/// cote d'une ligne. Les autres documents n'en ont pas : leur carte y mene deja.
+/// hors ligne) derriere un petit bouton : pose sur la couverture d'une tuile,
+/// au bout d'une ligne. Les autres documents n'en ont pas : leur carte y mene
+/// deja.
 class _AvecDetails extends ConsumerWidget {
   const _AvecDetails({
     required this.document,
     required this.details,
     required this.enCours,
     required this.surCouverture,
-    required this.child,
+    required this.constructeur,
   });
 
   final DocumentPlanche document;
   final void Function(DocumentPlanche) details;
   final bool enCours;
   final bool surCouverture;
-  final Widget child;
+
+  /// La carte ; `true` quand le bouton se pose dessus, a la fin de la ligne :
+  /// son texte lui garde la place.
+  final Widget Function(bool placeDuBouton) constructeur;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bool direct = switch (document.ouverture) {
       OuvrirDansLApplication(:final String? version) => version != null,
     };
-    if (!direct || ref.watch(aSonLecteurProvider)(document.id)) return child;
+    if (!direct || ref.watch(aSonLecteurProvider)(document.id)) {
+      return constructeur(false);
+    }
     final Widget bouton = BoutonIcone(
       icone: AppIcons.info,
       forme: surCouverture ? FormeBoutonIcone.disque : FormeBoutonIcone.nue,
@@ -584,7 +594,7 @@ class _AvecDetails extends ConsumerWidget {
     if (surCouverture) {
       return Stack(
         children: <Widget>[
-          child,
+          constructeur(false),
           PositionedDirectional(
             top: AppSpacing.xs,
             end: AppSpacing.xs,
@@ -593,10 +603,27 @@ class _AvecDetails extends ConsumerWidget {
         ],
       );
     }
-    return Row(
+    // Au telephone, a cote de la carte. Des la tablette, les cartes sont en
+    // colonnes : le bouton garde le bout de la ligne, dans la carte, qui a la
+    // meme largeur que ses voisines.
+    if (!AppGabarit.de(context).estLarge) {
+      return Row(
+        children: <Widget>[
+          Expanded(child: constructeur(false)),
+          bouton,
+        ],
+      );
+    }
+    return Stack(
+      fit: StackFit.passthrough,
       children: <Widget>[
-        Expanded(child: child),
-        bouton,
+        constructeur(true),
+        PositionedDirectional(
+          top: 0,
+          bottom: 0,
+          end: AppSpacing.xs,
+          child: Center(child: bouton),
+        ),
       ],
     );
   }
@@ -660,7 +687,14 @@ class _TuileDocument extends StatelessWidget {
 /// Une ligne de la liste : la petite vignette, le titre, la description et le
 /// type.
 class _LigneDocument extends StatelessWidget {
-  const _LigneDocument({required this.document, required this.ouvrir});
+  const _LigneDocument({
+    required this.document,
+    required this.ouvrir,
+    required this.placeDuBouton,
+  });
+
+  /// Garde a la fin de la ligne la place du bouton pose sur la carte.
+  final bool placeDuBouton;
 
   final DocumentPlanche document;
   final Future<void> Function(DocumentPlanche) ouvrir;
@@ -733,6 +767,11 @@ class _LigneDocument extends StatelessWidget {
                 ],
               ),
             ),
+            if (placeDuBouton)
+              // Sa cible, moins la marge de la carte qu'il recouvre deja.
+              SizedBox(
+                width: AppMetriques.of(context).cibleTactile - AppSpacing.xl,
+              ),
           ],
         ),
       ),
