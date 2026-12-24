@@ -112,6 +112,7 @@ lib/core/widgets/proposition_courriel.dart
 lib/core/widgets/puce_filtre_actif.dart
 lib/core/widgets/qr_lien.dart
 lib/core/widgets/raccourci_tactile.dart
+lib/core/widgets/rangee_commandes.dart
 lib/core/widgets/rangee_filtres.dart
 lib/core/widgets/resume_soldes.dart
 lib/core/widgets/rosace_verset.dart

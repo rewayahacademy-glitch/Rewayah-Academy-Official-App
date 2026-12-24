@@ -74,8 +74,9 @@ class SelecteurSection<T> extends StatelessWidget {
   final bool iconesEnRepli;
 
   /// Option : en mode segmente naturel, sous une contrainte lache, le selecteur
-  /// et sa cle epousent leurs segments au lieu de s'etirer. Faux par defaut :
-  /// aucun autre ecran ne change.
+  /// et sa cle epousent leurs segments au lieu de s'etirer ; de meme en menu
+  /// quand [menuAuContenu] est vrai (le choix de vue d'une `RangeeCommandes`).
+  /// Faux par defaut : aucun autre ecran ne change.
   final bool epouseSegments;
 
   /// Mode opt-in : en menu, le declencheur prend la largeur de son plus long
@@ -153,6 +154,7 @@ class SelecteurSection<T> extends StatelessWidget {
     final double largeur = libelleMax + _margeMenu;
     return Align(
       alignment: AlignmentDirectional.centerStart,
+      widthFactor: epouseSegments ? 1 : null,
       child: SizedBox(
         width: largeur < disponible ? largeur : disponible,
         child: menu,

@@ -17,6 +17,7 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/offres/format_cours.dart' show ChoixCours;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/accent_profil.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -300,6 +301,20 @@ String ligneIdentite(LigneEleve e, {DateTime? maintenant}) => <String?>[
   nomLangueConnu(e.langue),
   if (!e.fuseauAConfirmer) paysEnLettres(e.fuseau),
 ].whereType<String>().join(' · ');
+
+/// Le choix du cours, en une phrase, la meme partout : « A choisi : en classe ».
+String phraseChoixCours(ChoixCours choix) => switch (choix) {
+  ChoixCours.classe => t.choixCours.direction.classe,
+  ChoixCours.individuel => t.choixCours.direction.individuel,
+  ChoixCours.aucun => t.choixCours.direction.aucun,
+};
+
+/// La phrase du choix d'un eleve : tue quand il est deja dans une classe, quand
+/// il est parti, ou quand le serveur ne la dit pas.
+String? choixAMontrer(ChoixCours? choix, PhaseEleve phase) =>
+    choix == null || phase == PhaseEleve.enClasse || phase == PhaseEleve.parti
+    ? null
+    : phraseChoixCours(choix);
 
 /// Une date courte qui ne se coupe jamais (« 10 sept. 2026 » ne laisse pas
 /// « 2026 » seul a la ligne : verificateur de #951, 1280).

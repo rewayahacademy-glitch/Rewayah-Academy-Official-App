@@ -252,6 +252,17 @@ class LigneArrivee {
   /// Vrai quand la demande est acceptee.
   bool get acceptee => etape == 'confirmee' && issue == 'en_cours';
 
+  /// Les reponses de [a] telles qu'elles se montrent : le choix du cours n'a
+  /// plus d'objet sur une demande refusee ou retiree, ni pour un eleve deja en
+  /// classe ou parti (la regle de la liste des eleves et du dossier).
+  ApprenantAdmission reponsesDe(ApprenantArrivee a) =>
+      issue == 'refusee' ||
+          issue == 'retiree' ||
+          a.phase == PhaseEleve.enClasse ||
+          a.phase == PhaseEleve.parti
+      ? a.detail.sansChoix()
+      : a.detail;
+
   /// Les apprenants qui attendent une classe.
   List<ApprenantArrivee> get aPlacer => <ApprenantArrivee>[
     for (final ApprenantArrivee a in apprenants)
@@ -275,7 +286,7 @@ class LigneArrivee {
       _ => EtatDemandeAdmission.aTraiter,
     },
     apprenants: <ApprenantAdmission>[
-      for (final ApprenantArrivee a in apprenants) a.detail,
+      for (final ApprenantArrivee a in apprenants) reponsesDe(a),
     ],
   );
 }
