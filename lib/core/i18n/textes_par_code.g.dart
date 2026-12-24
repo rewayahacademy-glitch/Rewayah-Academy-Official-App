@@ -819,6 +819,7 @@ Object? texteParCode(Traductions t, String cle) => switch (cle) {
   'recrutement.parcours.langues.tr' => t.recrutement.parcours.langues.tr,
   'recrutement.parcours.langues.de' => t.recrutement.parcours.langues.de,
   'recrutement.parcours.langues.pt' => t.recrutement.parcours.langues.pt,
+  'recrutement.parcours.langues.es' => t.recrutement.parcours.langues.es,
   'recrutement.parcours.langues.ru' => t.recrutement.parcours.langues.ru,
   'recrutement.parcours.langues.autre' => t.recrutement.parcours.langues.autre,
   'recrutement.parcours.langues.autreDescription' =>

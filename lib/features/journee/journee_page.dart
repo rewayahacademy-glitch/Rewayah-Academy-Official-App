@@ -89,6 +89,7 @@ import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
     show depassementClasseProvider;
 import '../../core/tc_horloge/session_clock_vm.dart';
+import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
@@ -125,7 +126,8 @@ import '../com_communaute/entree_communaute.dart';
 import '../fiche_groupe/preparation_seance.dart'
     show PreparationSeance, preparationSeanceProvider;
 import '../installer/installer_page.dart' show LienInstallerApplication;
-import '../remplacements/remplacements_page.dart' show titreRemplacementUrgent;
+import '../remplacements/remplacements_page.dart'
+    show titreRemplacementPreparation, titreRemplacementUrgent;
 import '../revenus_enseignant/entree_revenus.dart';
 import '../tc_espace_groupe/carte_session.dart' show EmplacementEntreeVue;
 import 'absence_remplacement_vue.dart';
@@ -444,6 +446,10 @@ class _Corps extends ConsumerWidget {
       lectureOffres,
       confirmes,
     );
+    final List<OffreRemplacement> preparations = offresEnPreparation(
+      lectureOffres,
+      confirmes,
+    );
     final bool offresIllisibles = offresIllisiblesDans(lectureOffres);
 
     // Les lumieres, depuis les seuls etats du serveur (offres ouvertes, cahiers
@@ -483,11 +489,12 @@ class _Corps extends ConsumerWidget {
             ));
 
     return _Composition(
-      // Le remplacement urgent passe avant tout.
-      urgent: offres.isEmpty
+      // Le remplacement urgent passe avant tout, puis celui qui se prepare.
+      urgent: offres.isEmpty && preparations.isEmpty
           ? null
           : _BandeauUrgent(
               offres: offres,
+              preparations: preparations,
               maintenant: maintenant,
               lumiere: lumiere(MotifEnseignant.remplacement),
             ),
@@ -659,9 +666,23 @@ SeanceEnseignant? _retrouverParId(
 List<OffreRemplacement> offresUrgentes(
   AsyncValue<List<OffreCommune>> lecture,
   List<OffreRemplacement> confirmes,
+) => _offresA(EtatOffreCommune.ouverte, lecture, confirmes);
+
+/// Les remplacements qui se preparent (l'enseignant de la seance n'est pas
+/// encore dans sa salle) et que personne n'a pris : meme source et memes regles
+/// que [offresUrgentes].
+List<OffreRemplacement> offresEnPreparation(
+  AsyncValue<List<OffreCommune>> lecture,
+  List<OffreRemplacement> confirmes,
+) => _offresA(EtatOffreCommune.preparation, lecture, confirmes);
+
+List<OffreRemplacement> _offresA(
+  EtatOffreCommune etat,
+  AsyncValue<List<OffreCommune>> lecture,
+  List<OffreRemplacement> confirmes,
 ) => trierRemplacements(<OffreRemplacement>[
   for (final OffreCommune c in lecture.value ?? const <OffreCommune>[])
-    if (c.etat == EtatOffreCommune.ouverte &&
+    if (c.etat == etat &&
         !confirmes.any((OffreRemplacement o) => o.seanceId == c.offre.seanceId))
       c.offre,
 ]);
@@ -2023,6 +2044,10 @@ class ListeAlertesPage extends ConsumerWidget {
         lectureOffres,
         confirmes,
       );
+      final List<OffreRemplacement> preparations = offresEnPreparation(
+        lectureOffres,
+        confirmes,
+      );
       final bool offresIllisibles = offresIllisiblesDans(lectureOffres);
       final Seance? annulee = seanceAnnuleeDuJour(
         toutes.map(_versSeance).toList(growable: false),
@@ -2051,6 +2076,7 @@ class ListeAlertesPage extends ConsumerWidget {
         corps =
             alertes.isEmpty &&
                 offres.isEmpty &&
+                preparations.isEmpty &&
                 !offresIllisibles &&
                 annulee == null
             ? EmptyState(
@@ -2063,6 +2089,7 @@ class ListeAlertesPage extends ConsumerWidget {
                 entete: false,
                 alertes: alertes,
                 offres: offres,
+                preparations: preparations,
                 offresIllisibles: offresIllisibles,
                 coursAnnule: _retrouverParId(toutes, annulee),
               );
@@ -2233,6 +2260,7 @@ class _AlertesUtiles extends StatelessWidget {
     this.autres = 0,
     this.entete = true,
     this.offres = const <OffreRemplacement>[],
+    this.preparations = const <OffreRemplacement>[],
     this.offresIllisibles = false,
     this.lumiere,
     this.coursAnnule,
@@ -2263,6 +2291,9 @@ class _AlertesUtiles extends StatelessWidget {
   /// Les offres ouvertes du tableau commun (`offresUrgentes`).
   final List<OffreRemplacement> offres;
 
+  /// Les remplacements qui se preparent ([offresEnPreparation]).
+  final List<OffreRemplacement> preparations;
+
   /// Le tableau commun n'a pas pu etre lu : une ligne le dit et mene a
   /// l'ecran commun, qui propose de relire.
   final bool offresIllisibles;
@@ -2270,7 +2301,10 @@ class _AlertesUtiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool lignes =
-        alertes.isNotEmpty || offres.isNotEmpty || offresIllisibles;
+        alertes.isNotEmpty ||
+        offres.isNotEmpty ||
+        preparations.isNotEmpty ||
+        offresIllisibles;
     void versRemplacements() => unawaited(
       GoRouter.of(context).push<void>(Routes.enseignantRemplacements),
     );
@@ -2296,6 +2330,13 @@ class _AlertesUtiles extends StatelessWidget {
                   LigneRubrique(
                     icone: AppIcons.cours,
                     libelle: titreRemplacementUrgent(offre.debut),
+                    legende: offre.classe,
+                    onPress: versRemplacements,
+                  ),
+                for (final OffreRemplacement offre in preparations)
+                  LigneRubrique(
+                    icone: AppIcons.cours,
+                    libelle: titreRemplacementPreparation(offre.debut),
                     legende: offre.classe,
                     onPress: versRemplacements,
                   ),
@@ -2368,10 +2409,15 @@ class _BandeauUrgent extends StatelessWidget {
   const _BandeauUrgent({
     required this.offres,
     required this.maintenant,
+    this.preparations = const <OffreRemplacement>[],
     this.lumiere,
   });
 
   final List<OffreRemplacement> offres;
+
+  /// Sous les offres ouvertes, d'un ton moins grave : l'enseignant de la seance
+  /// peut encore arriver.
+  final List<OffreRemplacement> preparations;
   final DateTime maintenant;
 
   /// La lumiere « remplacement », ou `null`.
@@ -2380,58 +2426,91 @@ class _BandeauUrgent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
-    return LumiereAutour(
+    return Column(
       key: const ValueKey<String>('journee-bandeau-urgent'),
-      nature: lumiere,
-      child: PileCartes(
-        children: <Widget>[
-          for (final OffreRemplacement offre in offres)
-            AppCard(
-              surface: palette.washAlert,
-              lien: true,
-              libelleSemantique:
-                  '${titreRemplacementUrgent(offre.debut, maintenant: maintenant)}. ${offre.classe}',
-              onPress: () => unawaited(
-                GoRouter.of(context).push<void>(Routes.enseignantRemplacements),
-              ),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        TexteSansCoupure(
-                          titreRemplacementUrgent(
-                            offre.debut,
-                            maintenant: maintenant,
-                          ),
-                          style: palette.washAlert.applyTo(
-                            textes.titleSmall ?? const TextStyle(),
-                          ),
-                        ),
-                        Ecart.vXs,
-                        TexteSansCoupure(
-                          offre.classe,
-                          style: palette.washAlert.applyTo(
-                            textes.bodyMedium ?? const TextStyle(),
-                          ),
-                        ),
-                      ],
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        // La lumiere entoure l'urgence seule.
+        if (offres.isNotEmpty)
+          LumiereAutour(
+            nature: lumiere,
+            child: PileCartes(
+              children: <Widget>[
+                for (final OffreRemplacement offre in offres)
+                  _ligne(
+                    context,
+                    offre,
+                    titre: titreRemplacementUrgent(
+                      offre.debut,
+                      maintenant: maintenant,
                     ),
+                    surface: palette.washAlert,
                   ),
-                  Ecart.hMd,
-                  ExcludeSemantics(
-                    child: Icon(
-                      AppIcons.chevron.repos,
-                      size: AppSpacing.xl,
-                      color: palette.washAlert.onBackground,
-                    ),
-                  ),
-                ],
-              ),
+              ],
             ),
+          ),
+        if (offres.isNotEmpty && preparations.isNotEmpty) Ecart.vLg,
+        if (preparations.isNotEmpty)
+          PileCartes(
+            children: <Widget>[
+              for (final OffreRemplacement offre in preparations)
+                _ligne(
+                  context,
+                  offre,
+                  titre: titreRemplacementPreparation(offre.debut),
+                  surface: palette.washWarning,
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  Widget _ligne(
+    BuildContext context,
+    OffreRemplacement offre, {
+    required String titre,
+    required AppColorPair surface,
+  }) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    return AppCard(
+      surface: surface,
+      lien: true,
+      libelleSemantique: '$titre. ${offre.classe}',
+      onPress: () => unawaited(
+        GoRouter.of(context).push<void>(Routes.enseignantRemplacements),
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                TexteSansCoupure(
+                  titre,
+                  style: surface.applyTo(
+                    textes.titleSmall ?? const TextStyle(),
+                  ),
+                ),
+                Ecart.vXs,
+                TexteSansCoupure(
+                  offre.classe,
+                  style: surface.applyTo(
+                    textes.bodyMedium ?? const TextStyle(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Ecart.hMd,
+          ExcludeSemantics(
+            child: Icon(
+              AppIcons.chevron.repos,
+              size: AppSpacing.xl,
+              color: surface.onBackground,
+            ),
+          ),
         ],
       ),
     );

@@ -694,6 +694,105 @@ void main() {
     });
   });
 
+  // Absence non annoncee : l'accueil du collegue dit qu'un remplacement se
+  // prepare, sous les offres ouvertes ; un collegue deja pret n'y laisse rien.
+  group('le remplacement qui se prepare, des l accueil du collegue', () {
+    final Finder bandeau = find.byKey(
+      const ValueKey<String>('journee-bandeau-urgent'),
+    );
+    const String phrase =
+        'Remplacement en préparation\u00a0: lundi 28 septembre 18:00';
+    List<Override> tableau(List<EtatOffreCommune> etats) => <Override>[
+      ..._surcharges(),
+      offresCommunesProvider.overrideWith(
+        (Ref _) => Stream<List<OffreCommune>>.value(<OffreCommune>[
+          for (final EtatOffreCommune e in etats)
+            OffreCommune(
+              offre: OffreRemplacement(
+                seanceId: 'remp-${e.name}',
+                classe: e == EtatOffreCommune.ouverte ? 'Al-Fatiha' : 'An-Nour',
+                debut: DateTime(2026, 9, 28, 18),
+                fin: DateTime(2026, 9, 28, 19),
+                nbEleves: 5,
+              ),
+              etat: e,
+            ),
+        ]),
+      ),
+    ];
+
+    for (final (List<EtatOffreCommune> etats, bool dite, bool present)
+        in <(List<EtatOffreCommune>, bool, bool)>[
+          (<EtatOffreCommune>[EtatOffreCommune.preparation], true, true),
+          (
+            <EtatOffreCommune>[
+              EtatOffreCommune.preparation,
+              EtatOffreCommune.ouverte,
+            ],
+            true,
+            true,
+          ),
+          (<EtatOffreCommune>[EtatOffreCommune.ouverte], false, true),
+          (
+            <EtatOffreCommune>[EtatOffreCommune.pretParUnCollegue],
+            false,
+            false,
+          ),
+        ]) {
+      testWidgets('$etats', (WidgetTester tester) async {
+        _fenetre(tester, const Size(390, 2400));
+        await tester.pumpWidget(
+          _hoteCarte(
+            luminosite: Brightness.light,
+            echelleTexte: 1,
+            surcharges: tableau(etats),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(bandeau, present ? findsOneWidget : findsNothing);
+        final Finder ligne = find.descendant(
+          of: bandeau,
+          matching: find.text(phrase),
+        );
+        expect(ligne, dite ? findsOneWidget : findsNothing);
+        if (etats.length == 2) {
+          expect(
+            tester.getTopLeft(find.text('Al-Fatiha')).dy,
+            lessThan(tester.getTopLeft(ligne).dy),
+          );
+        }
+      });
+    }
+
+    group('captures', skip: sautSansCapture, () {
+      setUpAll(chargerPolicesDuDepot);
+      for (final (String l, Size taille, double densite, ThemeMode mode)
+          in <(String, Size, double, ThemeMode)>[
+            ('390', const Size(390, 844), 2, ThemeMode.light),
+            ('390_sombre', const Size(390, 844), 2, ThemeMode.dark),
+            ('1280', const Size(1280, 800), 1, ThemeMode.light),
+            ('1440', const Size(1440, 900), 1, ThemeMode.light),
+          ]) {
+        testWidgets(l, (WidgetTester tester) async {
+          fixerVueCapture(tester, taille, densite);
+          await tester.pumpWidget(
+            hoteCapture(
+              const JourneePage(),
+              surcharges: tableau(<EtatOffreCommune>[
+                EtatOffreCommune.ouverte,
+                EtatOffreCommune.preparation,
+              ]),
+              themeMode: mode,
+            ),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          debugPrint('PNG ${await capturer(tester, 'accueil_preparation_$l')}');
+        });
+      }
+    });
+  });
+
   group('H25 captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     tearDown(() => LocaleSettings.setLocale(AppLocale.fr));

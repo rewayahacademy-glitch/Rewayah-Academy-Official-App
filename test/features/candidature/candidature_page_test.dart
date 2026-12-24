@@ -146,10 +146,7 @@ void main() {
         await monterQuestionnaire(tester, port: port, horsLigne: true);
         expect(_texte(t.recrutement.questionnaire.nonCharge), findsOneWidget);
         // Le bandeau le dit une fois ; le bloc n'y revient pas.
-        expect(
-          _texte(t.reseau.horsLigne),
-          findsNothing,
-        );
+        expect(_texte(t.reseau.horsLigne), findsNothing);
       },
     );
 
@@ -697,7 +694,11 @@ void main() {
         // les autres du public : pas encore ; « autre langue » a sa propre
         // phrase.
         expect(_texte(l.dansReferentiel), findsNWidgets(5));
-        expect(_texte(l.horsReferentiel), findsNWidgets(6));
+        expect(_texte(l.horsReferentiel), findsNWidgets(7));
+        expect(
+          find.byKey(const ValueKey<String>('option-languesExplication-es')),
+          findsOneWidget,
+        );
         expect(_texte(l.autreDescription), findsOneWidget);
         await tester.enterText(find.byKey(ChoixAvecRecherche.champKey), 'arab');
         await tester.pumpAndSettle();
@@ -705,7 +706,7 @@ void main() {
       },
     );
 
-    testWidgets('aucun plafond : douze langues, aucun « trop de reponses »', (
+    testWidgets('aucun plafond : treize langues, aucun « trop de reponses »', (
       WidgetTester tester,
     ) async {
       await monterQuestionnaire(tester, port: FauxMaCandidature());
@@ -722,6 +723,7 @@ void main() {
         'francais',
         'english',
         'pt',
+        'es',
         'autre',
       ]) {
         await toucherCle(tester, 'option-languesExplication-$code');

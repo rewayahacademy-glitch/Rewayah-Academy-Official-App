@@ -29790,6 +29790,7 @@ class _Traductions$recrutement$parcours$langues$ar extends Traductions$recruteme
 	@override String get tr => 'التركية';
 	@override String get de => 'الألمانية';
 	@override String get pt => 'البرتغالية';
+	@override String get es => 'الإسبانية';
 	@override String get ru => 'الروسية';
 	@override String get autre => 'لغة أخرى';
 	@override String get autreDescription => 'لغة ليست في القائمة. ستراها الإدارة.';

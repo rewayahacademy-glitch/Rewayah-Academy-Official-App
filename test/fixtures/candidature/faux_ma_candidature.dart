@@ -73,6 +73,8 @@ const List<String> languesHorsReferentielDeTest = <String>[
   'de',
   'pt',
   'ru',
+  // 20261226350000 : ajoute par le serveur, juste avant « autre ».
+  'es',
   'autre',
 ];
 
