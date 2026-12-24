@@ -14,6 +14,7 @@ Directeur, 23/12/2026 : « Le minimum pour ouvrir une classe vaut 4 dans le rég
 - La politique commerciale ne le porte plus : le champ est retiré de sa page, sa valeur enregistrée n'est plus lue pour ouvrir une classe.
 - Le site le lit à sa construction : un réglage changé se voit au prochain déploiement du site. Ses phrases portent `{ouverture}`, `{enfants}` et `{adultes}` dans les cinq langues, jamais un nombre écrit à la main.
 - Les courriels qui disaient deux (12/12) ont été écrits à la main ; aucun modèle de courriel ne porte ce nombre.
+- Même règle pour les visites d'un parent pendant une séance (24/12/2026) : le site lit les réglages `observation.*` dans la réponse de `tarifs_publics()`, clé `observation`, et ses phrases portent `{visites}` ; sans la clé, il garde la décision du 31/10 (deux visites de deux minutes). La clé et l'ordre d'installation : `SITE-AMELIORATION-2026-12-23/13-VISITES-ET-LETTRES.md`.
 
 ## Décision du directeur du 18/12/2026 : un mois à la fois, plusieurs mois seulement si la direction l'ouvre (H22)
 
