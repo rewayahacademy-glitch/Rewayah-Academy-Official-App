@@ -77,7 +77,7 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   avec l'ouverture de cette partie. Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
 - **LE JEU « LES POINTS »**, dans « Apprendre à lire », partie « Les lettres » (directeur, 24/12/2026 : chaque support « en
   texte et en version jouée », « pour chaque appareil, les éléments doivent être dessinés pour cet appareil » ; pilote, 05 h 55 :
-  « UN premier jeu, vrai, dans l'application ») : À LIVRER, branche `claude/jeu-des-points`. Vingt-cinq jeux, un par leçon,
+  « UN premier jeu, vrai, dans l'application ») : À LIVRER, branche `claude/jeu-des-points`, PR #1101. Vingt-cinq jeux, un par leçon,
   trois histoires (enfant, adolescent, adulte), quatre mises en place. Aucun son, aucun classement, rien de gardé. Aucune
   migration. **Non prouvé** : personne n'y a joué sur un vrai appareil ; aucun enseignant n'a relu ses phrases. La
   progression gardée est un lot à part. Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/JEU-LES-POINTS.md`.
