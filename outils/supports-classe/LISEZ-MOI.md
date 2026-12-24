@@ -10,7 +10,10 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 | :--- | :--- |
 | `lettres.json`, `voyelles.json`, `lecture.json`, `sourates.json` | **Les lignes du livre « Apprendre à lire »** : 400, 650, 225 et 162. Les trois premiers sont écrits à la main ; le dernier est copié du Mushaf par `sourates.py`. Les mêmes pour tous les âges, avec le même numéro. **À relire par un enseignant** |
 | `illustres.json` (`illustres.py`, `anglais.py`) | **Les trois livres illustrés** : 14 pages pour les ablutions, 27 pour la prière, 19 pour les invocations. La prière et les invocations sont relues par le directeur (23/12/2026) ; les ablutions, pas encore. À part, sous `attente` : 19 pages pour l'adhân, l'iqâma et la prosternation de récitation, dans aucun livre avant sa relecture |
+| `passages.json` | **Les passages qu'une page de Juz 'Amma ne coupe jamais** (61), les deux qui peuvent prendre deux pages, et ceux laissés tels quels ; chacun avec sa raison. Le directeur les relit. `rappel` : le verset montré en gris après une coupe ; `false` l'enlève, et aucun mot ne bouge ailleurs |
+| `ouvertures.json` | Les mots de la page qui ouvre Juz 'Amma : ses parts, les consignes à l'élève et à l'enseignant |
 | `couts.py`, `couts.json` | **La part du sens** : ce que coûte une ligne, ou une page, qui finit sur chaque mot ; -1, jamais |
+| `rappels.py`, `livres/rappels.json` | Le verset montré en gris, en dessin et non en texte : un lecteur d'écran ne le lit pas |
 | `../supports-vivants/moteur/` | **Le dessin** : `feuilles.ts` (les bandes, le tableau, les pages illustrées), `dessin.ts` (les couleurs, les lettres, les cadres), `ligne.ts` (une ligne pleine d'un bord à l'autre), `composer.ts` (où finissent les lignes et les pages) |
 | `livres/*.json` | **Le résultat** : pour chaque page, seulement des rangs de lignes et de mots, et une taille. Jamais un texte du Coran recopié. `longs-traits.json` : les lignes aux plus longs traits, à regarder. `attendent.json` : les lignes du Coran qui finissent encore sur un petit mot en attente, pour la page que relit le directeur |
 | `grands_mots.py`, `lettres.py`, `voyelles.py`, `lecture.py`, `sourates.py`, `versets.py`, `regles.py` | **Les contrôles.** Chacun relit un livre et s'arrête s'il manque à une règle |
@@ -22,7 +25,7 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 
 | Pages | 6 à 13 ans | 14 à 17 ans | Adultes |
 | :--- | ---: | ---: | ---: |
-| Juz 'Amma en grands mots | 139 | 113 | 75 |
+| Juz 'Amma en grands mots, page d'ouverture comprise | 139 | 113 | 75 |
 | Les lettres (tout l'alphabet, puis 24 séances) | 55 | 55 | 30 |
 | Lire avec les voyelles (fermé) | 129 | 126 | 86 |
 | Lire dans le Coran | 51 | 46 | 36 |
@@ -39,6 +42,7 @@ python3 couts.py ../.. couts.json
 python3 sourates.py marques livres/marques.json
 cd ../supports-vivants && node page/composer.mjs                  # npm ci d'abord ; écrit ../supports-classe/livres
 cd ../supports-classe
+<python avec fontTools> rappels.py ecrire ../.. livres             # le verset montré en gris après une coupe ; puis `controler`
 <python avec Pillow, numpy et scipy> points.py ../../assets/fonts/UthmanicHafs-v-3.0.ttf points.json lettres.json voyelles.json lecture.json sourates.json      # la place des points, et chaque rangée d'un verset
 python3 grands_mots.py ../.. livres && python3 lettres.py controler lettres.json && python3 voyelles.py controler voyelles.json points.json
 python3 lecture.py controler lecture.json points.json && python3 sourates.py controler points.json && python3 versets.py controler && python3 plages.py
@@ -92,17 +96,19 @@ Le directeur, 23/12/2026, 21 h 49 et 21 h 56 : « toutes lignes aient la même l
 ## Où l'on coupe
 
 1. Une sourate commence en haut d'une page. Les versets se suivent sur la ligne, comme dans le Mushaf.
-2. **Une page finit avec un verset**, ou à un signe de pause imprimé dans le Mushaf (« jim » ۚ : on s'arrête ou on continue ; « sala » ۖ : on peut s'arrêter, continuer est mieux ; « qala » ۗ : s'arrêter est mieux) ; jamais sur les deux premiers mots d'un verset (« Non ! », 89:21). Quatre pages en
-   tout finissent dans un verset, chez les enfants : 78:38, 85:9, 89:23 et 98:8. **À faire relire par un enseignant.**
+2. **Une page finit avec un verset**, ou à un signe de pause imprimé dans le Mushaf (« jim » ۚ : on s'arrête ou on continue ; « sala » ۖ : on peut s'arrêter, continuer est mieux ; « qala » ۗ : s'arrêter est mieux) ; jamais sur les deux premiers mots d'un verset (« Non ! », 89:21). Trois pages en
+   tout finissent dans un verset, chez les enfants : 78:38, 85:9 et 98:8. **À faire relire par un enseignant.**
 3. **Une ligne ne finit pas n'importe où non plus** : une fin de ligne n'est pas un arrêt, mais un élève y reprend son souffle. Jamais sur un « ne … pas », sur un « n'est-ce pas… ? » (95:8), jamais devant un « sauf » (ni devant le « lammâ » de 86:4, qui veut dire « sauf que »), jamais là où la ligne suivante, lue seule, dirait le
    contraire du verset (« un égal, quelqu'un », 112:4) : `pas`, `coupes`, `separe` et `RENVERSE`, dans `versets.py`.
    Ajoutés le 24/12/2026, après la relecture de la quatrième partie : « Abî Lahab » ne se coupe jamais (« que périssent les deux mains de mon père », 111:1) ; « wa lâ ana » et « wa lâ antoum » restent avec « adorateur » (109:3 à 5) ;
    « personne », quand il est le sujet, reste avec son verbe (89:25, 89:26, 90:5, 90:7) ; 92:19 va à la ligne après « auprès de lui » ; et une ligne ne commence pas par le nom d'Allah quand son lam est fin dans le verset (110:2).
    **Un petit mot qui attend la suite va sur la ligne d'après** (« de », « que », « comment », « dans », « certes, il »), sauf si la ligne y perd son bord à bord, garde un trou, ou se réduit à un mot (`ATTENTE` dans `couts.py`, `TROU` et `SEUL`
-   dans `composer.ts` ; pilote, 24/12/2026). Il en reste 10 chez les enfants, 3 chez les adolescents, 1 chez les adultes ; avec la même liste de mots, il y en avait 26, 15 et 11. Ils sont sur la page que relit le directeur, un par un, avec la raison.
+   dans `composer.ts` ; pilote, 24/12/2026). Il en reste 13 chez les enfants, 4 chez les adolescents, 2 chez les adultes (10, 3 et 1 avant que les fins de page ne soient corrigées) ; avec la même liste de mots, il y en avait 26, 15 et 11. Ils sont sur la page que relit le directeur, un par un, avec la raison.
    Quand un verset nié est trop long, la ligne finit sur le « sauf » lui-même : l'élève entend que la suite vient. Les paroles de la prière et des invocations, déjà relues, n'ont pas bougé. 98:4 tient sur une page (décision du directeur), sa négation et son « sauf » sur deux lignes, chez les enfants et les adolescents.
 4. Aucune page ne finit sur « Malheur à ceux qui prient » (107:4), sur « l'homme est certes en perdition » (103:2) ni sur « au plus bas des bas » (95:5) sans la suite ; aucune ne finit sur « quant à celui qui… » sans son « alors… » (79:37, 80:5, 84:7, 92:5, 101:6 ; `sans_reponse`, dans `grands_mots.py`). Quand c'est possible, aucune ne finit juste avant « sauf… » ou « ceux qui… ».
-   **« Quand… » et les serments** (relecture du pilote, 24/12/2026) : une page ne finit pas entre un « quand » et sa réponse, ni au milieu d'une suite de serments (`SUSPENS`, dans `grands_mots.py` : 79:34 à 37, 80:33 à 37, 81:15 à 19, 82:1 à 5, 84:16 à 19, 96:9 à 14…). Deux suites sont trop longues pour une page : 81:1 à 14, coupée après le verset 6, aux trois tailles ; 91:1 à 9, coupée après le verset 5, chez les enfants et les adolescents. Le contrôle les écrit dans `livres/suspens.json`, pour la page que relit le directeur : on n'écrit jamais « aucune condition sans réponse ». Chez les enfants, quelques pages d'An-Nâzi'ât et d'At-Takwîr s'écrivent un peu plus petit pour y arriver (`DEPUIS`, dans `composer.ts`).
+   **« Quand… » et les serments** (relecture du pilote, 24/12/2026) : une page ne finit pas entre un « quand » et sa réponse, ni au milieu d'une suite de serments (`SUSPENS`, dans `grands_mots.py` : 79:34 à 37, 80:33 à 37, 81:15 à 19, 82:1 à 5, 84:16 à 19, 96:9 à 14…).
+   **La liste est dans `passages.json`**, et le programme qui compose, `grands_mots.py`, l'essai de l'application et la page du directeur la lisent. Deux passages sont très longs : 81:1 à 14 et 91:1 à 9. Chacun reste entier tant que ses mots gardent au moins quatre cinquièmes de la taille de l'âge
+   (`MOINDRE_TAILLE_ENTIERE`, dans `composer.ts` ; pilote, 24/12/2026) ; sinon la page tourne une fois, après le verset 6, dit en bas « La phrase continue à la page suivante. », et la suivante montre en gris le premier verset. C'est le cas de 81 chez les enfants et les adolescents, et de 91 chez les enfants. Le contrôle les écrit dans `livres/suspens.json`, pour la page que relit le directeur : on n'écrit jamais « aucune condition sans réponse ». Chez les enfants, quelques pages d'An-Nâzi'ât et d'At-Takwîr s'écrivent un peu plus petit pour y arriver (`DEPUIS`, dans `composer.ts`).
    Pour cela, quatre sourates s'écrivent un peu plus petit chez les enfants (`TAILLES`, dans `composer.ts`) : Al-Kâfirûn tient sur une page, un verset par ligne ; Al-Masad sur une page ; At-Tîn ne laisse aucun « sauf » au bout d'une ligne ; **Al-Ikhlâs a un verset par ligne** (`UN_PAR_LIGNE`) :
    « ahad » n'est plus seul sur la dernière, et 112:4 ne se coupe pas. Al-'Asr tient sur une page à une taille ordinaire. Chez les adultes, Al-Kawthar est un peu plus grande : un verset par ligne.
 5. Là où le cheikh al-Minshâwî reprend son souffle dans un long verset, une fin de ligne est un peu meilleure.

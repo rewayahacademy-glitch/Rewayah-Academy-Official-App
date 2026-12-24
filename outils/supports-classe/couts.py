@@ -4,13 +4,14 @@
     python3 couts.py ../.. couts.json
 
 Une fin de ligne n'est pas un arret, mais un eleve y reprend son souffle : ce qu'il vient de lire, ou ce qu'il va lire, ne doit pas dire autre chose (versets.py, `coupes`). La ou deux mots ne se separent pas (`separe`, 12 et plus), la ligne ne finit jamais : -1.
-Une page finit avec un verset, ou a un signe d'arret du Mushaf ; jamais ailleurs (-1).
+Une page finit avec un verset, ou a un signe d'arret du Mushaf ; jamais ailleurs, ni au milieu d'une suite de serments, entre un « quand » ou une question et sa reponse (-1 ; `LIES`, dans grands_mots.py). `r` : la suite qui ne tient
+pas toujours sur une page, et la seule place ou l'on peut alors la tourner (`RAPPELS`).
 Dans le Coran, un petit mot qui attend la suite (« de », « que », « comment ») va sur la ligne d'apres chaque fois que c'est possible (`ATTENTE`, pilote, 24/12/2026).
 """
 import json, os, sys
 
 import lecture, regles, sourates
-from grands_mots import FIN_DE_PAGE, colles, liee, lire
+from grands_mots import FIN_DE_PAGE, RAPPELS, colles, lien, liee, lire
 from versets import ATTEND, coupes, nu, separe, sujet
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -42,8 +43,8 @@ def couts(depot):
             entre = {i for i, _, ou, *_ in regles.places([nu(m) for m in v]) if ou == "entre"} if s in regles.LES_17 else ()
             l.append([c + 4 * (i in entre) if c >= 0 else c for i, c in enumerate(lignes(v, souffles.get(s, {}).get(k, ())))])
             fin = liee(s, k, versets)
-            p.append([min((c_ for signe, c_ in FIN_DE_PAGE.items() if signe in m), default=-1) if i > 1 else -1 for i, m in enumerate(v[:-1])] + [-1 if fin >= 1e6 else fin])  # jamais sur le premier ou le deuxieme mot d'un verset (« Non ! », 89:21)
-        coran[s] = {"l": l, "p": p}
+            p.append([min((c_ for signe, c_ in FIN_DE_PAGE.items() if signe in m), default=-1) if i > 1 and not lien(s, k, True) else -1 for i, m in enumerate(v[:-1])] + [-1 if fin >= 1e6 else fin])  # jamais sur le premier ou le deuxieme mot d'un verset (« Non ! », 89:21)
+        coran[s] = {"l": l, "p": p, **({"r": RAPPELS[s]} if s in RAPPELS else {})}
     # Les livres de lecture : dans les voyelles, un verset tient presque toujours d'un trait ; ensuite, ou il va a la ligne est choisi a la main (lecture.py, sourates.py).
     phrases = {"voyelles": {f"{u['seance']}:{i}": lignes([x[1:] for x in t.split(" ")]) for u in json.load(open(os.path.join(ICI, "voyelles.json"), encoding="utf8"))["unites"] for i, t in enumerate(u["lignes"], 1) if all(x[0] == "=" for x in t.split(" "))},
                "lecture": lecture.couts(os.path.join(ICI, "lecture.json")), "sourates": sourates.couts()}

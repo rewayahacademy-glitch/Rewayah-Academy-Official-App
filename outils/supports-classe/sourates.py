@@ -230,7 +230,7 @@ def controler(points):
             if "sourate" not in u:
                 continue
             de = u["versets"][0] - 1
-            meme = [(em, L) for q, em, L in G["donnees"] if q == u["sourate"] and L[0][0] == a + de and L[-1][-3] == b + de]
+            meme = [(em, L) for q, em, L, *_ in G["donnees"] if q == u["sourate"] and L[0][0] == a + de and L[-1][-3] == b + de]
             if [list(x) for x in meme] != [livre["coran"][f"{s}:{a}"]]:
                 F.append(f"{age} : la page de {u['titre']}, versets {a + de} a {b + de}, n'est pas celle du Juz 'Amma en grands mots")
         for cle, c in livre["rangees"].items():
