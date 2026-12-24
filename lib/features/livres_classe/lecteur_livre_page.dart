@@ -298,11 +298,12 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
     setState(() {
       _avantLeSaut = _ici;
       _tourner(_page);
-      _peutGarder = true;
       _reprendre(place);
     });
-    _feuilleter();
-    if (_voulu == null) _retenirPlace();
+    // Le livre a change de pages depuis : on y revient une fois la partie lue.
+    if (_voulu != null) return _feuilleter();
+    _placer();
+    _retenirPlace();
   }
 
   /// La page montree, et ou elle est, en mots.

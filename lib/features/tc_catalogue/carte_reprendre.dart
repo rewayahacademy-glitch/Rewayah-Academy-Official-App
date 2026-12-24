@@ -106,7 +106,7 @@ class BlocReprendre extends ConsumerWidget {
 /// Depuis quand : aujourd'hui, hier, il y a trois jours, puis la date, dans le
 /// jour de la personne. `null` pour une place d'avant les dates.
 String? quandLu(DateTime le) {
-  if (!le.isAfter(placeSansDate)) return null;
+  if (le.isAtSameMomentAs(placeSansDate)) return null;
   final DateTime ici = chezMoi(le);
   final DateTime maintenant = chezMoi(DateTime.now());
   final int jours = DateTime.utc(

@@ -4,10 +4,14 @@
 // Rouge sans le lot : sur `main` bd5c4e2f, `projectionElevesProvider` rend
 // toujours une table vide hors demonstration.
 
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart'
     show TypePublicGroupe;
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
@@ -22,6 +26,7 @@ import 'package:rewayah_academy/core/tc_outils/intention_pedagogique.dart';
 import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/fiche_groupe/preparation_seance.dart';
 import 'package:rewayah_academy/features/fiche_groupe/projection_eleves_supabase.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../support/harnais.dart';
 import '../../teaching_core/a/faux/faux_groupes.dart' show PortHorlogeMuet;
@@ -148,6 +153,110 @@ void main() {
     expect(vide.objectif, isNull);
     expect(vide.travailAPreparer, isNull);
     expect(vide.lectureEchouee, isFalse);
+  });
+
+  group('une page lue avec un parent (pilote, 24/12/2026 : « pour que '
+      'l enseignant ne la prenne pas pour une lecture de l eleve seul »)', () {
+    final String avecParent = t.tc.classe.fiche.pageAvecUnParent(page: 24);
+
+    test('la reponse du serveur dit de qui ; rien d autre n est suppose', () {
+      const List<Object?> eleves = <Object?>[
+        <String, Object?>{'student_id': 'e1', 'resume_page': 24},
+        <String, Object?>{'student_id': 'e2', 'resume_page': 24},
+      ];
+      Map<String, String?> phrases(Object? avecUnParent) => <String, String?>{
+        for (final LigneProjectionEleve l in projectionsDepuisReponse(
+          eleves,
+          avecUnParent: avecUnParent,
+        ).values)
+          l.studentId: projectionDepuisLigne(l).pageReprise,
+      };
+      expect(phrases(<Object?>['e1']), <String, String?>{
+        'e1': avecParent,
+        'e2': _page24(),
+      });
+      for (final Object? sans in <Object?>[null, <Object?>[], 'e1', 3]) {
+        expect(phrases(sans).values, everyElement(_page24()));
+      }
+    });
+
+    testWidgets('la liste et la fiche de l eleve le disent', (
+      WidgetTester tester,
+    ) async {
+      await _page(
+        tester,
+        _Port(<String, LigneProjectionEleve>{
+          'e1': const LigneProjectionEleve(
+            studentId: 'e1',
+            pageReprise: 24,
+            avecUnParent: true,
+          ),
+        }),
+      );
+      expect(find.textContaining(avecParent), findsOneWidget);
+      await _ouvrirFiche(tester);
+      expect(
+        find.text(
+          t.enseignant.eleve.travailReprise(page: avecParent.toLowerCase()),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final (String cas, int statut, String code, Object? attendu)
+        in const <(String, int, String, Object?)>[
+          ('la base ne connait pas encore la fonction', 404, 'PGRST202', false),
+          ('la lecture echoue', 500, 'XX000', null),
+        ]) {
+      test(
+        '$cas : ${attendu == null ? 'rien ne s affiche plutot que « lue '
+                  'seul »' : 'la page se dit comme avant'}',
+        () async {
+          final List<String> appels = <String>[];
+          final SupabaseClient client = SupabaseClient(
+            'https://faux-projet.supabase.co',
+            'cle-factice',
+            authOptions: const AuthClientOptions(autoRefreshToken: false),
+            httpClient: MockClient((http.Request r) async {
+              appels.add(r.url.pathSegments.last);
+              http.Response rendre(Object? corps, [int s = 200]) =>
+                  http.Response(
+                    jsonEncode(corps),
+                    s,
+                    request: r,
+                    headers: <String, String>{
+                      'content-type': 'application/json; charset=utf-8',
+                    },
+                  );
+              return r.url.path.endsWith('coran_lu_avec_un_parent')
+                  ? rendre(<String, Object?>{
+                      'code': code,
+                      'message': 'non',
+                    }, statut)
+                  : rendre(<Object?>[
+                      <String, Object?>{'student_id': 'e1', 'resume_page': 24},
+                    ]);
+            }),
+          );
+          addTearDown(client.dispose);
+          final Future<Map<String, LigneProjectionEleve>> lues =
+              ProjectionsElevesSupabase(client).projectionsDeLaClasse('g1');
+          if (attendu == null) {
+            await expectLater(lues, throwsA(isA<PostgrestException>()));
+          } else {
+            expect((await lues)['e1']!.avecUnParent, attendu);
+          }
+          expect(
+            appels,
+            unorderedEquals(<String>[
+              'groupe_roster_enseignant',
+              'coran_lu_avec_un_parent',
+            ]),
+          );
+        },
+      );
+    }
   });
 
   testWidgets('la liste des eleves dit la page de reprise lue au serveur', (

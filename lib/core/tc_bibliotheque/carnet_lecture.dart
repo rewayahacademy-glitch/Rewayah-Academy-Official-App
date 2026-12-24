@@ -87,9 +87,10 @@ final Provider<String?> _compteProvider = Provider<String?>((Ref ref) {
   }
 });
 
-/// La date d'une place retenue avant que les dates existent (24/12/2026) :
-/// assez ancienne pour qu'une lecture faite depuis, ailleurs, l'emporte. On ne
-/// dit jamais « il y a 3 jours » d'une telle place.
+/// La date d'une place retenue sur un appareil avant que les dates existent
+/// (24/12/2026) : assez ancienne pour qu'une lecture faite depuis, ailleurs,
+/// l'emporte. D'une place qui porte exactement cette date, on ne dit jamais « il
+/// y a 3 jours ».
 final DateTime placeSansDate = DateTime.utc(2026, 12, 24);
 
 /// Porte le carnet, le garde sur l'appareil et l'echange avec le compte.
