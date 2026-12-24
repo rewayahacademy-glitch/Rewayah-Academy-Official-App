@@ -9,7 +9,7 @@ seul contrôle complet ». Cette fiche remplace #1068 et #1078 **pour le site** 
    « hors taxes », « à compter du paiement », et l'arrêt qui exige « la raison ». Les phrases du site sont dans `relecture/`, prêtes à reprendre.
 2. **L'application promet un son qui n'existe pas** : « la lecture enregistrée du programme » (premiers pas, français, anglais, arabe). Le site ne le dit plus.
 3. **Les visites des parents (deux de deux minutes) sont écrites à la main** sur le site. C'est le réglage lu en production le 24/12, mais aucune fonction ouverte au
-   public ne le donne : si la direction le change, le site ne suivra pas.
+   public ne le donne : si la direction le change, le site ne suivra pas. **Réglé du côté du site par la fiche `13`** ; il reste la clé à ajouter à la base.
 4. **Personne de langue maternelle n'a relu, aucun juriste non plus.** Rien n'est prouvé en ligne avant la fusion.
 
 ## Ce que disent maintenant les Conditions et l'Annulation

@@ -1,14 +1,12 @@
 # Le site public : où en est chaque lot
 
-Relevé du 24/12/2026, 14 h UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
+Relevé du 24/12/2026, 14 h 20 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
 
 ## D'abord, ce qui est encore faux ou pas prouvé
 
-- **Tant que la demande #1110 n'est pas fusionnée**, il reste en ligne : « rien n'est facturé » dans les Conditions et l'Annulation, « hors taxes » sous des prix où aucune
-  taxe n'est ajoutée, des mots qui se touchent dans tout le texte courant (sauf en arabe), des enseignants qui « se comptent par centaines », et une barre violette sur les
-  versets et les hadiths des articles, interdite par le directeur.
 - **L'application garde ses anciennes phrases** sous le même numéro de version 2026-12-v1 (session de l'enseignant, #1108) : voir la fiche `11`.
-- **L'image des lettres aux organisations** (`courriel-prospection-*.png`) montre encore des silhouettes : elle part par courriel, elle n'est sur aucune page. Le pilote décide.
+- **La nouvelle image des lettres aux organisations attend l'accord du directeur** (fiche `13`) : aucune lettre ne la montre encore.
+- **La base ne donne pas encore la règle des visites d'un parent** : le site la lira dès qu'elle y sera, et garde en attendant la décision du 31/10 (fiche `13`).
 - **Personne d'arabophone n'a relu l'ensemble**, et rien n'a été vu sur un vrai téléphone.
 
 ## Les lots
@@ -19,9 +17,10 @@ Relevé du 24/12/2026, 14 h UTC. Il se met à jour à chaque fusion et à chaque
 | La suite, et les cinq livres | #1092 | Contact nomme la demande d'un cours individuel ; Cours nomme les cinq livres | **En ligne** depuis le 24/12 (fiche `07`) |
 | Deux phrases fausses | #1099 | L'accueil et Google n'annoncent plus « le paiement d'avance » | **En ligne** depuis le 24/12 |
 | Séance reportée | #1104 | Une séance annulée par l'académie est « reportée à une autre date » ; les Conditions nomment le cours individuel | **En ligne** depuis le 24/12 (fiche `08`) |
-| 1 à 5 : lire, convaincre, langues, être trouvé (les images : ligne suivante) | #1110, `claude/site-lots-1-a-5`, qui remplace #1062, #1069, #1073, #1077 et #1081 | Des textes lisibles, des réponses avant de s'inscrire, un arabe et un anglais écrits dans leur langue, des pages deux fois plus légères | **Accepté par le pilote** le 24/12 (« plus rien n'attend son goût »). À relire, puis à fusionner (fiche `09`) |
-| Plus aucun personnage sur le site | Dans #1110 aussi | Elle voit la vraie application partout où une image aide à comprendre, et rien ailleurs | **Ordre du directeur et du pilote**, 24/12. À montrer au directeur, puis à fusionner (fiche `12`) |
-| Pages juridiques, et huit retouches | Dans #1110 aussi ; remplace #1068 et #1078 pour le site | Des Conditions vraies et claires, version 2026-12-v1 du 24/12, écrites dans chaque langue d'après le contrat des familles | **Accepté par le pilote** le 24/12. À relire, puis à fusionner (fiche `11`) |
+| 1 à 5 : lire, convaincre, langues, être trouvé (les images : ligne suivante) | #1110, `claude/site-lots-1-a-5`, qui remplace #1062, #1069, #1073, #1077 et #1081 | Des textes lisibles, des réponses avant de s'inscrire, un arabe et un anglais écrits dans leur langue, des pages deux fois plus légères | **Fusionné** le 24/12 à 14 h 06 UTC (fiche `09`) |
+| Plus aucun personnage sur le site | Dans #1110 aussi | Elle voit la vraie application partout où une image aide à comprendre, et rien ailleurs | **Fusionné** le 24/12, sur ordre du directeur et du pilote (fiche `12`) |
+| Pages juridiques, et huit retouches | Dans #1110 aussi ; remplace #1068 et #1078 pour le site | Des Conditions vraies et claires, version 2026-12-v1 du 24/12, écrites dans chaque langue d'après le contrat des familles | **Fusionné** le 24/12 (fiche `11`) |
+| Les visites lues dans les réglages, l'image des lettres | `claude/site-visites-et-lettres` | Le site dira toujours la vraie règle des visites, même si la direction la change ; les lettres aux organisations montrent la vraie classe | **En brouillon** : à relire, et l'image à montrer au directeur (fiche `13`) |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
 | 7. Présence extérieure | Fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun. Rien n'est envoyé, le pilote décide |
 
@@ -44,8 +43,9 @@ Les 14 jours partent du premier paiement (article 7) ; aucune taxe n'est ajouté
 ## À reprendre plus tard
 
 - **Le jour où la taxe s'allume** (réglage `paiement.taxe_stripe_active`) : la phrase sous les prix (`phrase_monnaie`), les Conditions, partie 4, et le contrat changent ensemble.
-- **Les visites des parents** : une clé de plus dans la fonction publique des tarifs permettrait au site de lire le réglage au lieu de le recopier. Le site doit accepter cette clé
-  **avant** que la base la donne : une clé inconnue lui fait garder les prix du dépôt.
+- **Quand la version de la fiche `13` est en ligne** : faire ajouter la clé `observation` à la fonction publique des tarifs. Jamais avant : une clé inconnue fait garder au site les
+  prix du dépôt.
+- **Le jour où la règle des visites change** : la phrase des Conditions suit toute seule, leur date de version non. La changer aussi.
 - **Le jour où l'application permet de demander un cours individuel à l'inscription** : passer `demande_individuel` à `inscription` dans
   `content/direction.json`, et changer dans le même lot la phrase près des boutons.
 - **Le jour où la direction ouvre plusieurs mois** (réglage « Mois payables en une fois ») : la page Tarifs affiche les remises d'elle-même, et les tests passent
@@ -57,4 +57,8 @@ Les 14 jours partent du premier paiement (article 7) ; aucune taxe n'est ajouté
 - Les tests se passent tous ensemble, avec la vraie base puis sans, comme à la mise en ligne : depuis `site-public/`,
   `python3 -m unittest discover -s tests -p 'test_*.py'`.
 - Une image de partage par langue porte le titre de l'accueil et la salle de classe : si l'un ou l'autre change, `python3 site-public/partage.py`.
+- L'image des lettres aux organisations : `python3 site-public/image_lettre.py`. Un nombre que la direction règle s'écrit par un jeton (`{ouverture}`, `{enfants}`, `{adultes}`,
+  `{visites}`), jamais à la main.
+- Le site en ligne se compare à une construction faite comme en production, fichier par fichier : les pages doivent être identiques, octet pour octet. Une requête à la fois :
+  l'hébergeur refuse les rafales (403).
 - **Aucun personnage ni objet dessiné sur le site** (décision M-37). Une image = un vrai écran de l'application (`cadres.py`, `captures-application/LIRE.md`).
