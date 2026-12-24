@@ -1800,6 +1800,32 @@ def avec_sa_feuille(page_html: str) -> str:
     return feuille_mod.poser(page_html, _style("site.css"), lambda src: _style(src.split("?")[0].rsplit("/", 1)[-1]))
 
 
+# Un script d'un autre auteur part avec sa notice.
+SCRIPTS_SOUS_LICENCE = {"lecteur-qr.js"}
+
+
+def alleger_script(texte: str) -> str:
+    """Le script sans ses commentaires : ils expliquent, dans le depot, et pesaient le quart de ce que la famille telecharge.
+    Seules partent les lignes qui ne sont que du commentaire ; aucune ligne de code n'est touchee."""
+    lignes, dedans = [], False
+    for ligne in texte.splitlines():
+        nue = ligne.strip()
+        if not dedans and nue.startswith("/*"):
+            dedans = True
+            nue = nue[2:]
+        if dedans:
+            if "*/" in nue:
+                dedans = False
+                if nue.split("*/", 1)[1].strip():
+                    raise ValueError(f"Du code suit un commentaire : {ligne.strip()[:80]}")
+            continue
+        if nue and not nue.startswith("//"):
+            lignes.append(ligne)
+    if dedans:
+        raise ValueError("Un commentaire n'est pas ferme")
+    return "\n".join(lignes) + "\n"
+
+
 def output_file(output: Path, route: str) -> Path:
     if route in ("/fr/", "/ar/", "/en/", "/es/", "/pt/"):
         return output / route.strip("/") / "index.html"
@@ -2267,7 +2293,10 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
         if ancien.is_file() and ancien.name not in publies:
             ancien.unlink()
     for source in sources:
-        shutil.copy2(source, assets_out / source.name)
+        if source.suffix == ".js" and source.name not in SCRIPTS_SOUS_LICENCE:
+            (assets_out / source.name).write_text(alleger_script(source.read_text(encoding="utf-8")), encoding="utf-8")
+        else:
+            shutil.copy2(source, assets_out / source.name)
     if not (assets_out / "site.css").exists():
         raise ValueError("Missing site-public/styles/site.css")
     for langue in disponibles:

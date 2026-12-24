@@ -38,7 +38,13 @@ class TexteSansCoupure extends StatelessWidget {
     this.plancher = 1,
     this.nomsComposesEntiers = false,
     this.largeurAuPlusLong = false,
+    this.lignesAbrege,
   });
+
+  /// Un texte long d'une liste s'arrete a ce nombre de lignes, **en fin de
+  /// mot**, suivi de « … » (aucun mot coupe, taille gardee) ; le lecteur
+  /// d'ecran lit toujours le texte entier. Nul : le texte entier se montre.
+  final int? lignesAbrege;
 
   /// Vrai : un nom compose (« Al-Badr ») ne passe pas a la ligne apres son
   /// trait d'union. Faux par defaut : ailleurs, la coupure au trait d'union
@@ -107,9 +113,19 @@ class TexteSansCoupure extends StatelessWidget {
           // entier. Le texte n'est retouche (un gluon invisible apres le trait)
           // que si la ligne s'y coupait vraiment ; le lecteur d'ecran lit le
           // texte d'origine.
-          final String rendu = nomsComposesEntiers
+          final String entier = nomsComposesEntiers
               ? sansCoupureAuTrait(texte, complet, sens, retenue, c.maxWidth)
               : texte;
+          final String rendu = lignesAbrege == null
+              ? entier
+              : _enFinDeMot(
+                  entier,
+                  complet,
+                  sens,
+                  retenue,
+                  c.maxWidth,
+                  lignesAbrege!,
+                );
           return Text(
             rendu,
             style: style,
@@ -187,6 +203,58 @@ String sansCoupureAuTrait(
   );
   return coupe ? texte.replaceAll(_traitEntreLettres, '-$_gluon') : texte;
 }
+
+/// [texte] quand il tient sur [lignes] lignes ; sinon ses premiers mots, autant
+/// qu'il en tient, suivis de « … ». Le premier mot reste toujours.
+String _enFinDeMot(
+  String texte,
+  TextStyle complet,
+  TextDirection sens,
+  TextScaler echelle,
+  double largeur,
+  int lignes,
+) {
+  if (!largeur.isFinite || largeur <= 0) return texte;
+  final double l = MesuresTexte.arrondie(largeur);
+  return MesuresTexte.lire<String>(
+    ('abrege', texte, complet, sens, echelle, l, lignes),
+    () {
+      bool tient(String t) {
+        final TextPainter p = MesuresTexte.peintre(
+          t,
+          complet,
+          sens,
+          echelle,
+          maxLignes: lignes,
+        )..layout(maxWidth: l);
+        final bool oui = !p.didExceedMaxLines;
+        p.dispose();
+        return oui;
+      }
+
+      if (tient(texte)) return texte;
+      final List<String> debuts = <String>[
+        for (final RegExpMatch m in RegExp(r'\S+').allMatches(texte))
+          '${texte.substring(0, m.end).replaceFirst(_finSansPoids, '')}\u2026',
+      ];
+      // Le plus long debut qui tient : la recherche coupe en deux.
+      int bas = 0;
+      int haut = debuts.length - 1;
+      while (bas < haut) {
+        final int milieu = (bas + haut + 1) ~/ 2;
+        if (tient(debuts[milieu])) {
+          bas = milieu;
+        } else {
+          haut = milieu - 1;
+        }
+      }
+      return debuts[bas];
+    },
+  );
+}
+
+/// La ponctuation legere qui ne precede pas des points de suspension.
+final RegExp _finSansPoids = RegExp(r'[\s,;:.\u060C\u061B\u00B7-]+$');
 
 /// [texte] dont chaque nombre est lie au mot qui le suit par une espace
 /// insecable : « Dimanche 4 octobre » passe a la ligne apres « Dimanche »,

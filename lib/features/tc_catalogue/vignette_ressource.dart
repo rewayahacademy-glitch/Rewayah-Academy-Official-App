@@ -39,7 +39,12 @@ class VignetteRessource extends StatelessWidget {
     this.image,
     this.livre,
     this.compacte = false,
+    this.arrondi,
   });
+
+  /// L'arrondi des coins ; `null` : celui d'une couverture, plus serre quand
+  /// elle est petite.
+  final BorderRadius? arrondi;
 
   /// La couverture dessinee du livre, quand il en a une. Elle se pose sur le
   /// dessin par defaut, sous [image] : une vignette deposee par la direction
@@ -63,6 +68,8 @@ class VignetteRessource extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final BorderRadius coins =
+        arrondi ?? (compacte ? AppRadius.arrondiXs : AppRadius.arrondiMd);
     // Le Coran garde SA couverture standard : double filet, medaillon, « القرآن
     // الكريم » et l'edition, toujours en arabe, dans la police du Coran ; une
     // vignette deposee se pose par-dessus, comme pour les autres types.
@@ -70,7 +77,7 @@ class VignetteRessource extends StatelessWidget {
       return AspectRatio(
         aspectRatio: rapport,
         child: ClipRRect(
-          borderRadius: AppRadius.arrondiMd,
+          borderRadius: coins,
           child: ExcludeSemantics(
             child: Stack(
               fit: StackFit.expand,
@@ -91,9 +98,9 @@ class VignetteRessource extends StatelessWidget {
     return AspectRatio(
       aspectRatio: rapport,
       child: ClipRRect(
-        borderRadius: AppRadius.arrondiMd,
+        borderRadius: coins,
         child: DecoratedBox(
-          decoration: paire.decoration(borderRadius: AppRadius.arrondiMd),
+          decoration: paire.decoration(borderRadius: coins),
           // La couverture est decorative : le titre, le type et l'etat hors
           // ligne sont lus a cote par la carte. Un lecteur d'ecran qui
           // epellerait « CO » avant le titre ne dirait rien de plus.
