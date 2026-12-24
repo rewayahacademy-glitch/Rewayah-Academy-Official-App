@@ -223,15 +223,20 @@ class _FormulaireStripeState extends State<FormulaireStripe>
   }
 
   /// La hauteur que le clavier couvre : la page du navigateur moins sa partie
-  /// visible. Zero sans clavier, et quand la personne agrandit la page.
+  /// visible, agrandissement au doigt compris. Zero sans clavier.
   static double _clavier() {
     final JSAny? visible = globalContext['visualViewport'];
     if (visible.isUndefinedOrNull) return 0;
     double lire(JSObject o, String nom) => (o[nom]! as JSNumber).toDartDouble;
     final JSObject vue = visible! as JSObject;
-    if (lire(vue, 'scale') > 1.01) return 0;
     final JSObject racine = _document['documentElement']! as JSObject;
-    return math.max(0, lire(racine, 'clientHeight') - lire(vue, 'height'));
+    // Page agrandie au doigt : la partie visible se mesure en pixels agrandis,
+    // on la ramene a la taille de la page.
+    final double montree = lire(vue, 'height') * lire(vue, 'scale');
+    return math.max(
+      0,
+      (lire(racine, 'clientHeight') - montree).roundToDouble(),
+    );
   }
 
   String _styleCadre(ColorScheme couleurs) =>
