@@ -24,7 +24,8 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   entrer) étaient périmés ; `priere_serveur` rencontrait les séances créées d'avance par ses classes d'essai ; `cy_s1`
   mesurait la vitesse sans statistiques ; `contrats_remplacements` disait vrai (note périmée en base).
   **Reste** : la vitrine des familles est lente en production, 2,1 s en moyenne et 6,8 s au pire sur 132 lectures
-  (`vitrine_pour_eleve`, cumul depuis le 15/11, versions anciennes comprises) ; vingt autres fonctions portent une note d'empreinte périmée. Rien n'est prouvé en production.
+  (`vitrine_pour_eleve`, cumul depuis le 15/11, versions anciennes comprises) ; vingt autres fonctions portent une note d'empreinte périmée ;
+  pour le même jour, l'urgence dit « aujourd'hui à 18:00 » et la préparation « lundi 28 septembre 18:00 », à harmoniser. Rien n'est prouvé en production.
 - **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : FUSIONNÉ (#1100),
   migration `20261226340000_enseignant_effectif_eleve.sql` installée. Quand un
   remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de

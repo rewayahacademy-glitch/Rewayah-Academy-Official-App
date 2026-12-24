@@ -9,14 +9,6 @@
 # Restent hors de la CI, périmés par une décision plus récente (à réécrire, pas à supprimer) :
 #   scenarios_absence_periode.sql : sa séance de test chevauche une autre séance du même enseignant
 #     (contrainte sessions_no_teacher_overlap) ; fixture à dater autrement.
-#   scenarios_priere_serveur.sql : même chevauchement de séances (ligne 2353).
-#   scenarios_cl_s3.sql (E10) : la séance de test n'a aucun élève qui peut entrer ; depuis H18-BIS la désignation
-#     refuse d'abord « séance sans élève ». Ancienne fonction public.designer_remplacant, plus appelée par l'application
-#     (elle appelle designer_remplacant_admin).
-#   scenarios_contrats_remplacements.sql : empreinte figée de offres_remplacement(), changée par H23 à H27.
-#   scenarios_photo_candidature_figee.sql (d3), scenarios_photo_lecture_courante.sql (c1) : depuis la décision du
-#     directeur du 12/12 (page « Nos enseignants »), une famille connectée lit la photo publiée d'un enseignant de la
-#     page, et elle seule ; ces deux contrôles du 08/11 attendaient zéro fichier.
 scenarios_accueil_separe.sql
 scenarios_admission_fiches_auto.sql
 scenarios_admission_frise.sql
@@ -269,3 +261,10 @@ scenarios_livres_classe.sql
 scenarios_juz_amma_ouvert.sql
 # L'enseignant qui donne la séance, lu par l'élève et sa famille ; pas de message d'absence pour un cours non tenu (24/12).
 scenarios_enseignant_effectif_eleve.sql
+# Cinq scénarios remis d'accord avec la règle en vigueur (24/12) ; l'espagnol des candidats, et un dossier déjà envoyé qui reste complet.
+scenarios_photo_candidature_figee.sql
+scenarios_photo_lecture_courante.sql
+scenarios_cl_s3.sql
+isole scenarios_priere_serveur.sql
+isole scenarios_contrats_remplacements.sql
+scenarios_espagnol_candidats.sql
