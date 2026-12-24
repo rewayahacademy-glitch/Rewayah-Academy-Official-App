@@ -38,14 +38,16 @@ Et le 23/12 : « normalement on clique sur une couverture et c'est ouvert ».
 
 ## 4. L'ordre des lots (pilote, 24/12)
 
-1. **La Bibliothèque de tous** : même présentation pour chaque rôle, le bouton grille / liste, le Coran ouvert au parent, la couverture qui ouvre pour la direction.
-2. **Le jeu « Les points »** (#1101) : neuf retouches, puis le film du directeur, avant le mercredi 30.
-3. **Le moteur, premier morceau** : le mode visible en haut et le changement qui se voit ; la carte « Reprendre » ; la place retenue partout.
-4. **Le moteur, second morceau** : le travail à préparer et la place de la classe, avec sa migration.
-5. **Le reste des douze points**, et les idées acceptées. Les ornements des livres (#1107) après le premier morceau du moteur.
-6. Ensuite : les versions jouées des autres livres ; l'adab, les invocations du matin et du soir, les neuf règles.
+1. **La Bibliothèque de tous** (#1112) : même présentation pour chaque rôle, le bouton grille / liste, le Coran ouvert au parent, la couverture qui ouvre pour la direction. **En ligne depuis le 24/12, 17 h 38.**
+2. **La tablette et l'ordinateur** (#1121) : cinq corrections du Coran et des livres, et le titre de la Bibliothèque qui défile. Ne dépend d'aucun autre lot.
+3. **Le jeu « Les points »** (#1101) : il entre avec le nouvel « Apprendre à lire » (#1115), après la relecture du directeur ; puis son film, avant le mercredi 30.
+4. **Les noms des sourates** en français, écrits comme dans les livres : un petit lot.
+5. **Le moteur, premier morceau** : le mode visible en haut et le changement qui se voit ; la carte « Reprendre » ; la place retenue partout ; et ce que dit `MOTEUR.md`, partie 5.
+6. **Le moteur, second morceau** : le travail à préparer et la place de la classe, avec sa migration.
+7. **Le reste des douze points**, et les idées acceptées.
+8. Ensuite : les versions jouées des autres livres ; l'adab, les invocations du matin et du soir, les neuf règles.
 
-Le contenu et le plan d'« Apprendre à lire » sont refaits par un autre agent (#1115, branche `claude/apprendre-a-lire-refonte`) : ici, on n'y touche pas. Entre le jeu et le moteur : les corrections de la tablette et de l'ordinateur (pilote, 24/12, 13 h 45).
+Le contenu et le plan d'« Apprendre à lire » (#1115, branche `claude/apprendre-a-lire-refonte`) et de « Juz 'Amma en grands mots » (#1120, branche `claude/juz-amma-ouverture`) sont refaits par un autre agent : ici, on n'y touche pas. #1107 s'éteint.
 
 ## 5. Où sont les choses
 

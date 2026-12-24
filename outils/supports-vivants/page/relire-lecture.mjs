@@ -5,6 +5,7 @@
  * La liste est A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md, écrite par `outils/supports-classe/a_relire.py`. Aucun mot arabe n'est écrit ici : chaque ligne de la liste est cherchée dans le livre, à sa page, et dans le
  * Mushaf quand c'est un verset. Une ligne qui n'y est plus arrête la construction.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -13,7 +14,13 @@ const PARTIES = ["lettres", "voyelles", "lecture", "sourates"];
 const NOMS = { "L43:8": "Allah · à Allah", "L43:9": "ô Allah · en Allah, par Allah", "L43:10": "donc Allah · donc à Allah" };
 const DEJA = { "L5:4": "il a ouvert", "L5:5": "il a créé", "L5:7": "il a écrit, il a prescrit", "L5:9": "il a promis", "L8:6": "il a entendu", "L8:9": "il a agréé, il est satisfait", "L23:5": "il l'a créé", "L25:9": "Tu as comblé de bienfaits (dit à Allah)", "L32:7": "il a fait descendre", "L35:3": "il aime" };
 
-export function relireLecture({ depot, M, S, fr, h, crayon }) {
+/**
+ * La clé d'une réponse du directeur : ce qu'il lit, l'arabe et son sens ; jamais une place dans une liste, ni un numéro de leçon (pilote, 24/12/2026 : une ligne de plus, et ses remarques glissaient sur d'autres
+ * lignes). Un texte qui change a une autre clé : il est de nouveau à relire. Le même texte à deux endroits : le second finit par « -2 ».
+ */
+export const clefs = () => { const vues = new Map(); return (debut, ...lu) => { const k = `${debut}-${createHash("sha256").update(lu.flat().join("|").replace(/\u0640/g, "").normalize("NFC")).digest("hex").slice(0, 8)}`, n = (vues.get(k) ?? 0) + 1; vues.set(k, n); return n > 1 ? `${k}-${n}` : k; }; };
+
+export function relireLecture({ depot, M, S, fr, h, crayon, clef }) {
   const dc = join(depot, "outils/supports-classe"), lis = (f) => JSON.parse(readFileSync(join(dc, f), "utf8")), refuse = (t) => { throw new Error(`« Apprendre à lire », page de relecture : ${t}`); };
   const doc = readFileSync(join(depot, "docs/current/SUPPORTS-BIBLIOTHEQUE/A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md"), "utf8").split("\n"), partie = (titre) => { const i = doc.findIndex((l) => l.startsWith(titre)), j = doc.findIndex((l, k) => k > i && l.startsWith("## ")); if (i < 0) refuse(`la liste n'a plus « ${titre} »`); return doc.slice(i + 1, j < 0 ? undefined : j); };
 
@@ -36,7 +43,7 @@ export function relireLecture({ depot, M, S, fr, h, crayon }) {
   const mot = (A, f, coran = true) => `${arabe(A, coran)}<p class="dit">${fr(f)}</p>`, grand = (t) => t[0].toUpperCase() + t.slice(1);
 
   // 1. Les quatre titres
-  const titres = partie("## 1.").map((l) => l.match(/^\| (\d) \| (.+?) \| (.+?) \|$/)).filter(Boolean).map(([, n, ar, f]) => choix({ id: `al-titre-${n}`, dit: f, lieu: `${["Première", "Deuxième", "Troisième", "Quatrième"][n - 1]} partie, à partir de la page ${DEBUT[PARTIES[n - 1]]}`, corps: mot([ar], f, false) }));
+  const titres = partie("## 1.").map((l) => l.match(/^\| (\d) \| (.+?) \| (.+?) \|$/)).filter(Boolean).map(([, n, ar, f]) => choix({ id: clef("al-titre", ar, f), dit: f, lieu: `${["Première", "Deuxième", "Troisième", "Quatrième"][n - 1]} partie, à partir de la page ${DEBUT[PARTIES[n - 1]]}`, corps: mot([ar], f, false) }));
 
   // 2. Les dix petits textes, entiers, phrase par phrase
   const suite = partie("## 2."), textes = [];
@@ -44,26 +51,26 @@ export function relireLecture({ depot, M, S, fr, h, crayon }) {
     const m = l.match(/^\*\*Texte à lire : (.+?), « (.+?) »\*\* \(page (\d+)\)$/); if (!m) return;
     const [, ar, f, p] = m, T = [...U.values()].find(({ u }) => u.code[0] === "T" && u.titre === f) ?? refuse(`texte absent : ${f}`), L = []; for (let k = i + 4; /^\| /.test(suite[k] ?? ""); k++) L.push(suite[k].match(/^\| (.+?) \| (.+?) \|$/).slice(1));
     if (clair(T.u.page.arabe) !== ar || T.P[0][0] !== +p || L.length !== T.u.lignes.length || L.some(([a], k) => a !== clair(T.u.lignes[k]))) refuse(`le texte « ${f} » a changé`);
-    textes.push(choix({ id: `al-texte-${T.u.code}`, dit: f, lieu: `Page ${p}`, corps: `<h4><span lang="ar">${h(ar)}</span>${fr(f)}</h4><ol class="recit">${L.map(([a, s]) => `<li>${arabe([a])}<p>${fr(s)}</p></li>`).join("")}</ol>` }));
+    textes.push(choix({ id: clef("al-texte", ar, f, L.flat()), dit: f, lieu: `Page ${p}`, corps: `<h4><span lang="ar">${h(ar)}</span>${fr(f)}</h4><ol class="recit">${L.map(([a, s]) => `<li>${arabe([a])}<p>${fr(s)}</p></li>`).join("")}</ol>` }));
   });
 
   // 3. Les lignes où paraît le Nom d'Allah : des versets entiers, ou le Nom seul
   const nom = partie("## 3.").map((l) => l.match(/^- (Leçon|Révision) (\d+), ligne (\d+) \(page (\d+)\) : (?:verset (\d+) : (\d+), entier|le Nom)/)).filter(Boolean).map(([, q, n, i, p, s, v]) => {
     const c = code(q, n), ar = mots(c, +i); if (pageDe(c, +i) !== +p) refuse(`${c}, ligne ${i} n'est plus à la page ${p}`); if (s && ar.join(" ") !== verset(s, v)) refuse(`${c}, ligne ${i} n'est plus le verset ${s}:${v}`);
     const f = s ? VERSETS.versets[`${s}:${v}`] : NOMS[`${c}:${i}`]; if (!f) refuse(`${c}, ligne ${i} n'a pas son sens`);
-    return choix({ id: `al-nom-${c}-${i}`, dit: s ? `${S[s]}, ${s}:${v}` : f, lieu: ou(c, +i), corps: mot(s ? [ar.join(" ")] : ar, s ? grand(f) : f), source: s ? ` ${fr(`${S[s]}, ${v}.`)}` : "" });
+    return choix({ id: clef("al-nom", ar, f), dit: s ? `${S[s]}, ${s}:${v}` : f, lieu: ou(c, +i), corps: mot(s ? [ar.join(" ")] : ar, s ? grand(f) : f), source: s ? ` ${fr(`${S[s]}, ${v}.`)}` : "" });
   });
 
   // 4. Les mots seuls dont Allah est le sujet dans le Coran
   const phrase = partie("## 3.").find((l) => l.startsWith("**Des mots seuls dont Allah est le sujet")) ?? refuse("les mots seuls ne sont plus dans la liste");
   const seuls = [...phrase.matchAll(/([^()]*?)\((leçon|révision) (\d+), ligne (\d+)\)/g)].flatMap(([, x, q, n, i]) => {
     const c = code(q, n), A = x.match(/[\u0620-\u06ed]+/g) ?? refuse(`aucun mot à ${c}, ligne ${i}`);
-    return A.map((ar, k) => { if (!mots(c, +i).includes(ar)) refuse(`${ar} n'est plus à ${c}, ligne ${i}`); const f = SENS.get(nu(ar)) ?? DEJA[`${c}:${i}`] ?? refuse(`${ar} n'a pas son sens`); return choix({ id: `al-mot-${c}-${i}${A.length > 1 ? `-${k + 1}` : ""}`, dit: f, lieu: ou(c, +i), corps: mot([ar], f) }); });
+    return A.map((ar) => { if (!mots(c, +i).includes(ar)) refuse(`${ar} n'est plus à ${c}, ligne ${i}`); const f = SENS.get(nu(ar)) ?? DEJA[`${c}:${i}`] ?? refuse(`${ar} n'a pas son sens`); return choix({ id: clef("al-mot", ar, f), dit: f, lieu: ou(c, +i), corps: mot([ar], f) }); });
   });
   if (titres.length !== 4 || textes.length !== 10 || nom.length !== 9 || seuls.length !== 19) refuse(`${titres.length} titres, ${textes.length} textes, ${nom.length} lignes, ${seuls.length} mots`);
 
   // ───────── Tout ce que le livre ajoute, chapitre par chapitre : replié ─────────
-  const lignes = (c, i, sorte, A, f, d = "") => `<li>${arabe(A, sorte !== "n")}<button type="button" class="signal" aria-pressed="false" data-id="al-${c}-${i}-${sorte}" data-mots="${h(f || d).replace(/"/g, "&quot;")}" data-ou="${ou(c, i)}" aria-label="À corriger : ${ou(c, i)}">${crayon}</button>${f ? `<p class="porte-m">${fr(f)}</p>` : ""}<p class="source">${fr(`${d ? `${d}. ` : ""}${ou(c, i)}.`)}</p></li>`;
+  const lignes = (c, i, sorte, A, f, d = "") => `<li>${arabe(A, sorte !== "n")}<button type="button" class="signal" aria-pressed="false" data-id="${clef("al-" + sorte, A, f || d)}" data-mots="${h(f || d).replace(/"/g, "&quot;")}" data-ou="${ou(c, i)}" aria-label="À corriger : ${ou(c, i)}">${crayon}</button>${f ? `<p class="porte-m">${fr(f)}</p>` : ""}<p class="source">${fr(`${d ? `${d}. ` : ""}${ou(c, i)}.`)}</p></li>`;
   const chapitres = []; let k = null, genre = "";
   for (const l of suite) {
     const c = l.match(/^### Chapitre (\d) : (.+) \(page (\d+)\)$/); if (c) { chapitres.push((k = { n: +c[1], titre: c[2], page: +c[3], m: [], v: [], n_: [] })); if (pageDe(`C${c[1]}`, 1) !== k.page || unite(`C${c[1]}`).u.titre !== k.titre) refuse(`le chapitre ${c[1]} a changé`); continue; }
