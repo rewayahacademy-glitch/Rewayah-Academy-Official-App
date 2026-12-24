@@ -281,15 +281,19 @@ BEGIN
 END $$;
 GRANT EXECUTE ON FUNCTION pg_temp.commande(uuid, text) TO authenticated, service_role;
 SELECT set_config('test.c2', pg_temp.commande('f6000000-0000-4000-8000-00000000a002', 'cs_test_2')::text, true);
-SELECT set_config('test.c3', pg_temp.commande('f6000000-0000-4000-8000-00000000a003', 'cs_test_3')::text, true);
-SELECT set_config('test.c4', pg_temp.commande('f6000000-0000-4000-8000-00000000a004', 'cs_test_4')::text, true);
 SET LOCAL ROLE service_role;
 SELECT pg_temp.vrai(public.recharge_evenement_stripe('evt_5', 'checkout.session.completed', 'test',
   current_setting('test.c2')::uuid, 'cs_test_2', 'pi_2', 'paid', 1, lower(current_setting('test.devise'))) = 'montant_incoherent',
   'echec : un montant different de la commande ne credite rien');
+RESET ROLE;
+SELECT set_config('test.c3', pg_temp.commande('f6000000-0000-4000-8000-00000000a003', 'cs_test_3')::text, true);
+SET LOCAL ROLE service_role;
 SELECT pg_temp.vrai(public.recharge_evenement_stripe('evt_6', 'checkout.session.async_payment_failed', 'test',
   current_setting('test.c3')::uuid, 'cs_test_3', 'pi_3', 'unpaid', NULL, NULL) = 'echec',
   'echec : paiement refuse par la banque');
+RESET ROLE;
+SELECT set_config('test.c4', pg_temp.commande('f6000000-0000-4000-8000-00000000a004', 'cs_test_4')::text, true);
+SET LOCAL ROLE service_role;
 SELECT pg_temp.vrai(public.recharge_evenement_stripe('evt_7', 'checkout.session.expired', 'test',
   current_setting('test.c4')::uuid, 'cs_test_4', NULL, 'unpaid', NULL, NULL) = 'perime',
   'perime : page de paiement expiree');
