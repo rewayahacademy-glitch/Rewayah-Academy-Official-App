@@ -182,7 +182,8 @@ void main() {
   });
 
   group('FIN-04 : le Coran pour l enseignant, par la capacite', () {
-    test('l enseignant peut lire le Coran, le tuteur seul non', () {
+    test('qui peut lire le Coran : l eleve, le parent, l enseignant, la '
+        'direction', () {
       SessionState session(AppRole role) => SessionState(
         resolue: true,
         role: role,
@@ -192,8 +193,10 @@ void main() {
       );
       expect(session(AppRole.teacher).peutLireLeCoran, isTrue);
       expect(session(AppRole.student).peutLireLeCoran, isTrue);
-      expect(session(AppRole.guardian).peutLireLeCoran, isFalse);
-      expect(session(AppRole.admin).peutLireLeCoran, isFalse);
+      expect(session(AppRole.guardian).peutLireLeCoran, isTrue);
+      expect(session(AppRole.admin).peutLireLeCoran, isTrue);
+      expect(session(AppRole.controller).peutLireLeCoran, isFalse);
+      expect(session(AppRole.accountant).peutLireLeCoran, isFalse);
     });
   });
 

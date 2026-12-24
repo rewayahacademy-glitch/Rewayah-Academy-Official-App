@@ -24,6 +24,17 @@ class ImageLivre extends StatelessWidget {
   /// un ornement.
   static const double largeurMinimaleDuNom = 110;
 
+  /// La largeur decodee, par paliers : l'image fait 1500 points de large, on
+  /// n'en garde que ce qui se montre. Une couverture de la grille et la meme
+  /// dans la liste tombent sur le meme palier : passer de l'une a l'autre ne la
+  /// recharge pas.
+  @visibleForTesting
+  static int palier(double points) => points <= 512
+      ? 512
+      : points <= 1024
+      ? 1024
+      : 1500;
+
   @override
   Widget build(BuildContext context) {
     final Uri? adresse = livre.adresse;
@@ -35,8 +46,7 @@ class ImageLivre extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints c) {
         final double densite = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
         return Image(
-          // Decodee a la taille montree : l'image fait 1500 points de large.
-          image: ResizeImage(source, width: (c.maxWidth * densite).ceil()),
+          image: ResizeImage(source, width: palier(c.maxWidth * densite)),
           fit: BoxFit.cover,
           excludeFromSemantics: true,
           errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
