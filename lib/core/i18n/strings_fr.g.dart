@@ -27470,8 +27470,11 @@ class Traductions$argent$transparence$fr {
 	/// fr: 'Nos prix, en toute transparence'
 	String get titre => 'Nos prix, en toute transparence';
 
-	/// fr: 'Nos prix, en toute transparence'
-	String get lien => 'Nos prix, en toute transparence';
+	/// fr: 'Voir nos prix, en toute transparence'
+	String get lien => 'Voir nos prix, en toute transparence';
+
+	/// fr: 'Ces pourcentages sont calculés pour {total} élèves. Nous n'y sommes pas encore : aujourd'hui, l'académie n'est pas rentable.'
+	String base({required Object total}) => 'Ces pourcentages sont calculés pour ${total} élèves. Nous n\'y sommes pas encore : aujourd\'hui, l\'académie n\'est pas rentable.';
 
 	/// fr: 'Voici ce que devient chaque paiement d'un élève, poste par poste, en pourcentages.'
 	String get intro => 'Voici ce que devient chaque paiement d\'un élève, poste par poste, en pourcentages.';
@@ -27493,11 +27496,19 @@ class Traductions$argent$transparence$fr {
 
 	late final Traductions$argent$transparence$postes$fr postes = Traductions$argent$transparence$postes$fr.internal(_root);
 
+	/// fr: '{enfant} % pour un élève enfant, {adulte} % pour un élève adulte ; {moyenne} % en moyenne'
+	String enseignantParPublic({required Object enfant, required Object adulte, required Object moyenne}) => '${enfant} % pour un élève enfant, ${adulte} % pour un élève adulte ; ${moyenne} % en moyenne';
+
+	late final Traductions$argent$transparence$details$fr details = Traductions$argent$transparence$details$fr.internal(_root);
+
 	/// fr: '{poste} : {part} du paiement de l'élève'
 	String posteSemantique({required Object poste, required Object part}) => '${poste} : ${part} du paiement de l\'élève';
 
-	/// fr: 'Ces pourcentages sont une estimation, calculée pour {enfants} enfants et {adultes} adultes, chacun au plein tarif et présent à chaque séance. Ils sont revus à chaque nouvelle version des prix.'
-	String estimation({required Object enfants, required Object adultes}) => 'Ces pourcentages sont une estimation, calculée pour ${enfants} enfants et ${adultes} adultes, chacun au plein tarif et présent à chaque séance. Ils sont revus à chaque nouvelle version des prix.';
+	/// fr: 'Ces parts sont une estimation. La société à Londres, le numéro de téléphone et les courriels de l'académie sont rangés dans la ligne la plus proche.'
+	String get rangement => 'Ces parts sont une estimation. La société à Londres, le numéro de téléphone et les courriels de l\'académie sont rangés dans la ligne la plus proche.';
+
+	/// fr: 'Le calcul compte {enfants} enfants et {adultes} adultes, chacun au plein tarif et présent à chaque séance. Il est revu à chaque nouvelle version des prix.'
+	String estimation({required Object enfants, required Object adultes}) => 'Le calcul compte ${enfants} enfants et ${adultes} adultes, chacun au plein tarif et présent à chaque séance. Il est revu à chaque nouvelle version des prix.';
 
 	/// fr: 'Pourquoi l'application n'est pas sur l'App Store ni sur Google Play'
 	String get magasinsTitre => 'Pourquoi l\'application n\'est pas sur l\'App Store ni sur Google Play';
@@ -27520,8 +27531,8 @@ class Traductions$argent$transparence$fr {
 	/// fr: 'Les montants exacts'
 	String get montantsTitre => 'Les montants exacts';
 
-	/// fr: 'Cette page ne donne que des pourcentages : les montants changent chaque mois avec le nombre d'élèves. Qui veut les montants exacts les demande à l'administration.'
-	String get montantsPhrase => 'Cette page ne donne que des pourcentages : les montants changent chaque mois avec le nombre d\'élèves. Qui veut les montants exacts les demande à l\'administration.';
+	/// fr: 'Cette page ne donne que des pourcentages : les montants changent chaque mois avec le nombre d'élèves. Qui veut les montants exacts les demande à la direction.'
+	String get montantsPhrase => 'Cette page ne donne que des pourcentages : les montants changent chaque mois avec le nombre d\'élèves. Qui veut les montants exacts les demande à la direction.';
 
 	/// fr: 'La répartition des prix ne peut pas être lue'
 	String get indisponibleTitre => 'La répartition des prix ne peut pas être lue';
@@ -55705,6 +55716,42 @@ class Traductions$argent$transparence$postes$fr {
 
 	/// fr: 'Bénéfice de l'académie'
 	String get benefice => 'Bénéfice de l\'académie';
+}
+
+// Path: argent.transparence.details
+class Traductions$argent$transparence$details$fr {
+	Traductions$argent$transparence$details$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Stripe, qui reçoit les paiements par carte'
+	String get fraisCarteChange => 'Stripe, qui reçoit les paiements par carte';
+
+	/// fr: 'Wise, qui verse la paie des enseignants'
+	String get fraisEnvoiPaie => 'Wise, qui verse la paie des enseignants';
+
+	/// fr: 'La salle vidéo des cours (LiveKit)'
+	String get visioconference => 'La salle vidéo des cours (LiveKit)';
+
+	/// fr: 'Base de données, comptes et messages (Supabase) ; hébergement de l'application et du site, offre payante (Vercel) ; assistant IA (Claude, d'Anthropic) ; nom du site ; frais de banque'
+	String get applicationHebergement => 'Base de données, comptes et messages (Supabase) ; hébergement de l\'application et du site, offre payante (Vercel) ; assistant IA (Claude, d\'Anthropic) ; nom du site ; frais de banque';
+
+	/// fr: 'Courriels de l'application (Resend) et courriels de l'académie (Google Workspace)'
+	String get emails => 'Courriels de l\'application (Resend) et courriels de l\'académie (Google Workspace)';
+
+	/// fr: 'Les fichiers de l'application (Cloudflare)'
+	String get stockage => 'Les fichiers de l\'application (Cloudflare)';
+
+	/// fr: 'La tenue des comptes de l'académie'
+	String get comptabilite => 'La tenue des comptes de l\'académie';
+
+	/// fr: 'La construction et l'entretien de l'application'
+	String get developpement => 'La construction et l\'entretien de l\'application';
+
+	/// fr: 'La gestion de l'académie ; la société à Londres, son adresse et sa déclaration annuelle ; le numéro de téléphone (Telnyx)'
+	String get administration => 'La gestion de l\'académie ; la société à Londres, son adresse et sa déclaration annuelle ; le numéro de téléphone (Telnyx)';
 }
 
 // Path: com.socle.composants
