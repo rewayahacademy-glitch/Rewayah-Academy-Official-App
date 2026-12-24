@@ -332,6 +332,86 @@ void main() {
       );
     });
 
+    // Quatrieme relecture (24/12/2026), cas par cas.
+    Future<void> juger(
+      String mot, {
+      List<String> trouves = const <String>[],
+      List<String> jamais = const <String>[],
+    }) async {
+      final ({List<String> exacts, List<String> proches}) r = await versets(
+        mot,
+      );
+      expect(r.exacts, containsAll(trouves));
+      expect(r.exacts.toSet().intersection(jamais.toSet()), isEmpty);
+    }
+
+    test('a. « wa la » : chaque verset trouve porte وَلَا', () async {
+      final List<ResultatRechercheCoran> r = <ResultatRechercheCoran>[
+        for (final ResultatRechercheCoran x in await corpus.rechercher('wa la'))
+          if (x.texte != null && !x.approchant) x,
+      ];
+      expect(r.length, greaterThan(400));
+      for (final ResultatRechercheCoran x in r) {
+        expect(x.texte, matches('و\u064Eل\u064Eا'), reason: _ecrire(x));
+      }
+      await juger('wa la', jamais: <String>['2:103', '2:145', '3:157']);
+    });
+    test('b. « ma balle » n est pas 68:17', () async {
+      await juger(
+        'ma balle',
+        trouves: <String>['12:50', '20:51'],
+        jamais: <String>['68:17'],
+      );
+    });
+    test('c. « كيل » n est pas لِكَيْلَا', () async {
+      await juger(
+        'كيل',
+        trouves: <String>['12:65'],
+        jamais: <String>['3:153', '22:5', '33:50', '57:23'],
+      );
+      // Le duel d'un verbe reste trouve.
+      await juger('قال', trouves: <String>['7:23']);
+    });
+    test('d. « كان » n est pas كَأَن ; « كأن » l est', () async {
+      const List<String> comme = <String>[
+        '10:24', '11:68', '11:95', '31:7', '45:8', '37:49', '55:58', //
+      ];
+      await juger('كان', jamais: <String>['4:73', ...comme]);
+      await juger('كأن', trouves: comme, jamais: <String>['2:75']);
+    });
+    test('e. « الله » : le serment et l interrogation', () async {
+      await juger(
+        'الله',
+        trouves: <String>[
+          '12:73', '12:85', '12:95', '16:56', '16:63', '21:57', '26:97', //
+          '37:56', '9:65', '27:59',
+        ],
+      );
+    });
+    test('f. « كان » : كَانَا, كَانَتَا, أَكَانَ', () async {
+      await juger(
+        'كان',
+        trouves: <String>['2:36', '5:75', '21:30', '66:10', '10:2'],
+      );
+      await juger('رحمن', jamais: <String>['23:75', '67:28']);
+    });
+    test('g. « الله » : لِلَّهِ', () async {
+      await juger(
+        'الله',
+        trouves: <String>['1:2', '2:22', '2:112', '2:142', '2:156'],
+        jamais: <String>['77:31', '111:3'],
+      );
+    });
+    test('h. « الرحمن » : لِلرَّحْمَٰنِ', () async {
+      await juger(
+        'الرحمن',
+        trouves: <String>[
+          '19:26', '19:44', '19:91', '19:92', '20:108', '25:26', '43:17', //
+          '43:81',
+        ],
+      );
+    });
+
     test('« café » : le « é » est un son', () async {
       expect((await versets('café')).exacts, isEmpty);
     });
