@@ -51,11 +51,13 @@ export const PRECISIONS_AR: Precisions = {
 
 /// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
 export const MOTIF_ANNULATION_AR: MotsMotifAnnulation = {
-  accesSuspenduEnseignant: 'لم يكن بوسع أي طالب في الفصل الدخول (الدخول معلّق): لا بديل ولا تأجيل.',
-  accesSuspenduFamille: 'كان الدخول إلى هذا الفصل معلّقًا: لا بديل ولا تأجيل.',
-  aucunEleve: 'لم يكن في الفصل أي طالب: لا بديل ولا تأجيل.',
+  accesSuspenduEnseignant: 'لم يكن بوسع أي طالب الدخول (الدخول معلّق): لا بديل ولا تأجيل.',
+  accesSuspenduFamille: 'كان الدخول إلى الدروس معلّقًا: لا بديل ولا تأجيل.',
+  aucunEleve: 'لم يكن أي طالب مسجّلًا: لا بديل ولا تأجيل.',
   classeFermee: 'الفصل مغلق.',
   classeFermeeAvec: (m) => `الفصل مغلق: «${m}».`,
+  coursArrete: 'توقفت الدروس الفردية.',
+  coursArreteAvec: (m) => `توقفت الدروس الفردية: «${m}».`,
   libre: (m) => `السبب: «${m}».`,
   suite: 'السبب كاملًا في التطبيق.',
   lireLaSuite: 'اقرأ المزيد',
@@ -281,11 +283,11 @@ const MODELES: Record<string, Fabrique> = {
     if (d.portee === 'soi') {
       return avis(d, 'حصتك الأولى غدًا', 'حصتك الأولى غدًا',
         avec('غدًا حصتك الأولى.', precisions(d, P, { premiere: true })) + ' احرص على الدخول من التطبيق قبل الموعد ببضع دقائق.',
-        'عرض فصلي', '/eleve')
+        d.format === 'individuel' ? 'عرض دروسي' : 'عرض فصلي', '/eleve')
     }
     return avis(d, 'الحصة الأولى غدًا', 'الحصة الأولى غدًا',
       avec('غدًا الحصة الأولى.', precisions(d, P, { premiere: true })) + ' احرصوا على الدخول من التطبيق قبل الموعد ببضع دقائق.',
-      'عرض الفصل', '/tuteur')
+      d.format === 'individuel' ? 'عرض الدروس' : 'عرض الفصل', '/tuteur')
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_AR
@@ -371,7 +373,7 @@ const MODELES: Record<string, Fabrique> = {
   seance_annulee: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
     return avecMotifAnnulation(avis(d, 'أُلغيت حصة', 'أُلغيت حصة',
-      avec(quand ? `أُلغيت حصة ${quand}.` : 'أُلغيت إحدى حصص الفصل.', precisions(d, PRECISIONS_AR)),
+      avec(quand ? `أُلغيت حصة ${quand}.` : d.format === 'individuel' ? 'أُلغيت إحدى الحصص.' : 'أُلغيت إحدى حصص الفصل.', precisions(d, PRECISIONS_AR)),
       'عرض الجدول', '/tuteur'), d, MOTIF_ANNULATION_AR, '/tuteur')
   },
   seance_deplacee: (d) => {

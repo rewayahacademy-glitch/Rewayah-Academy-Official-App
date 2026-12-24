@@ -334,12 +334,14 @@
     "seanceNonFacturee": "session not billed",
     "raisonEtSuite": "{raison} · {suite}",
     "motifs": {
-      "accesSuspenduEnseignant": "No student in the class could enter (access suspended): no replacement and no postponement.",
-      "accesSuspenduFamille": "Access to this class was suspended: no replacement and no postponement.",
-      "accesSuspenduEnfant": "Access to this class was closed: there was no lesson. Your guardian can manage access.",
-      "aucunEleve": "The class had no students: no replacement and no postponement.",
+      "accesSuspenduEnseignant": "No student could enter (access suspended): no replacement and no postponement.",
+      "accesSuspenduFamille": "Access to the lessons was suspended: no replacement and no postponement.",
+      "accesSuspenduEnfant": "Access to your lessons was closed: there was no lesson. Your guardian can manage access.",
+      "aucunEleve": "No student was enrolled: no replacement and no postponement.",
       "classeFermee": "The class is closed.",
-      "classeFermeeAvec": "The class is closed: {motif}"
+      "classeFermeeAvec": "The class is closed: {motif}",
+      "coursArrete": "The private lessons have ended.",
+      "coursArreteAvec": "The private lessons have ended: {motif}"
     }
   },
   "destructif": {

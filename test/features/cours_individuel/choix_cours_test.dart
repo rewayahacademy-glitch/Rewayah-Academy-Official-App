@@ -797,7 +797,7 @@ void main() {
       expect(f.lues.single.prixMineur, 7900);
       expect(f.lues.single.dureeMinutes, 45);
       // Aucun prix accorde : lu, et dit au serveur.
-      expect(f.lues.single.accorde, (mineur: null));
+      expect(f.lues.single.accorde, (mineur: null, fin: null));
       expect(
         find.text(
           t.choixCours.prixChange(
@@ -841,7 +841,10 @@ void main() {
           ..attente = () =>
               Future<void>.delayed(const Duration(milliseconds: 300));
         await _toucher(tester, find.text(t.vitrine.envoyer));
-        expect(f.lues.single.accorde, (mineur: avant?.individuel.mineur));
+        expect(f.lues.single.accorde, (
+          mineur: avant?.individuel.mineur,
+          fin: avant?.dernierMois,
+        ));
         expect(find.text(t.choixCours.offreChangee), findsOneWidget);
         expect(
           find.text(
@@ -855,7 +858,10 @@ void main() {
           ..attente = null
           ..refus = null;
         await _toucher(tester, find.text(t.vitrine.envoyer));
-        expect(f.lues.last.accorde, (mineur: apres?.individuel.mineur));
+        expect(f.lues.last.accorde, (
+          mineur: apres?.individuel.mineur,
+          fin: apres?.dernierMois,
+        ));
       });
     }
 

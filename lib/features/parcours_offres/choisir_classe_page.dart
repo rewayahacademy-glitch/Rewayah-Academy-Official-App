@@ -415,7 +415,10 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           accorde:
               VersionMagasin.active || !ref.read(formatsFoyerProvider).hasValue
               ? null
-              : (mineur: _accorde?.individuel.mineur),
+              : (
+                  mineur: _accorde?.individuel.mineur,
+                  fin: _accorde?.dernierMois,
+                ),
         ),
       ),
       prenom,

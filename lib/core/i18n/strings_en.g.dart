@@ -4144,12 +4144,14 @@ class _Traductions$etat$motifs$en extends Traductions$etat$motifs$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get accesSuspenduEnseignant => 'No student in the class could enter (access suspended): no replacement and no postponement.';
-	@override String get accesSuspenduFamille => 'Access to this class was suspended: no replacement and no postponement.';
-	@override String get accesSuspenduEnfant => 'Access to this class was closed: there was no lesson. Your guardian can manage access.';
-	@override String get aucunEleve => 'The class had no students: no replacement and no postponement.';
+	@override String get accesSuspenduEnseignant => 'No student could enter (access suspended): no replacement and no postponement.';
+	@override String get accesSuspenduFamille => 'Access to the lessons was suspended: no replacement and no postponement.';
+	@override String get accesSuspenduEnfant => 'Access to your lessons was closed: there was no lesson. Your guardian can manage access.';
+	@override String get aucunEleve => 'No student was enrolled: no replacement and no postponement.';
 	@override String get classeFermee => 'The class is closed.';
 	@override String classeFermeeAvec({required Object motif}) => 'The class is closed: ${motif}';
+	@override String get coursArrete => 'The private lessons have ended.';
+	@override String coursArreteAvec({required Object motif}) => 'The private lessons have ended: ${motif}';
 }
 
 // Path: salle.phraseClasse

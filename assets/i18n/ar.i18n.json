@@ -784,12 +784,14 @@
     "seanceNonFacturee": "الحصة غير مفوترة",
     "raisonEtSuite": "⁨{raison}⁩ · ⁨{suite}⁩",
     "motifs": {
-      "accesSuspenduEnseignant": "لم يكن بوسع أي طالب في الفصل الدخول (الدخول معلّق): لا بديل ولا تأجيل.",
-      "accesSuspenduFamille": "كان الدخول إلى هذا الفصل معلّقًا: لا بديل ولا تأجيل.",
-      "accesSuspenduEnfant": "كان الدخول إلى هذا الفصل مغلقًا: لم يكن هناك درس. يستطيع وليّ أمرك إدارة الدخول.",
-      "aucunEleve": "لم يكن في الفصل أي طالب: لا بديل ولا تأجيل.",
+      "accesSuspenduEnseignant": "لم يكن بوسع أي طالب الدخول (الدخول معلّق): لا بديل ولا تأجيل.",
+      "accesSuspenduFamille": "كان الدخول إلى الدروس معلّقًا: لا بديل ولا تأجيل.",
+      "accesSuspenduEnfant": "كان الدخول إلى دروسك مغلقًا: لم يكن هناك درس. يستطيع وليّ أمرك إدارة الدخول.",
+      "aucunEleve": "لم يكن أي طالب مسجّلًا: لا بديل ولا تأجيل.",
       "classeFermee": "الفصل مغلق.",
-      "classeFermeeAvec": "الفصل مغلق: ⁨{motif}⁩"
+      "classeFermeeAvec": "الفصل مغلق: ⁨{motif}⁩",
+      "coursArrete": "توقفت الدروس الفردية.",
+      "coursArreteAvec": "توقفت الدروس الفردية: \u2068{motif}\u2069"
     },
     "imminent": "قريبًا جدًا",
     "annule": "ملغى",
