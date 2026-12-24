@@ -3,7 +3,7 @@
 // relus sur les fichiers par test/core/livres_classe/catalogue_classe_test.dart.
 
 import '../livres/ressource_livre.dart';
-import 'livre_classe.dart' show FichierLivre;
+import 'livre_classe.dart' show FichierLivre, PartieLivre;
 
 /// Les fichiers des livres de classe : un par partie et par taille ; pour un
 /// livre dessine, un par taille et par personne.
@@ -376,3 +376,11 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ),
   ),
 };
+
+/// Un livre dessine dont le plan a change : ses pages ont garde leur dessin et
+/// leurs mots, pas leur numero. Pour chaque partie : le debut de l'empreinte de
+/// ses fichiers d'avant, comme une place la retient
+/// (« ablutions-enfants-h@e358d53f »), et la page d'aujourd'hui de chacune de
+/// ses pages d'avant ; `pages[0]` est celle de l'ancienne page 1.
+const Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>
+pagesDAvant = <PartieLivre, ({Set<String> empreintes, List<int> pages})>{};

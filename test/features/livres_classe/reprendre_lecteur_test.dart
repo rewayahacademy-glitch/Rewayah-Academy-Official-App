@@ -7,10 +7,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show Consumer, Ref, WidgetRef;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart'
+    show pagesDAvant;
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart'
     show LieuLivre;
@@ -23,6 +26,8 @@ import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart'
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
+import 'package:rewayah_academy/features/livres_classe/libelles_livre_classe.dart'
+    show endroitEnMots, pageEnMots;
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 
 import '../../capture/outil_capture.dart';
@@ -303,4 +308,113 @@ void main() {
     expect(_page(tester).numero, choisie);
     expect(tester.takeException(), isNull);
   });
+
+  // Un livre dessine dont le plan a change : les vraies tables, le jour ou un
+  // livre en a une (les regles, sur une table inventee, sont dans
+  // `place_livre_test.dart`).
+  for (final MapEntry<PartieLivre, ({Set<String> empreintes, List<int> pages})>
+      e
+      in pagesDAvant.entries) {
+    final LivreClasse livre = LivreClasse.values.singleWhere(
+      (LivreClasse l) => l.parties.contains(e.key),
+    );
+    final int derniere = e.value.pages.length;
+    for (final (String quand, String? empreinte, int page)
+        in <(String, String?, int)>[
+          ('hier', e.value.empreintes.first, derniere ~/ 2),
+          ('hier, tout a la fin', e.value.empreintes.last, derniere),
+          ('avant les empreintes', null, derniere ~/ 3),
+        ]) {
+      testWidgets('${livre.name}, arrete $quand page $page : il se rouvre a la '
+          'meme page, a son nouveau numero', (WidgetTester tester) async {
+        final int ici = e.value.pages[page - 1];
+        final PlaceLecture garde = PlaceLecture(
+          ressource: livre.ressourceId,
+          le: DateTime.now().toUtc().subtract(const Duration(hours: 1)),
+          endroit: PlaceLivre(
+            partie: e.key,
+            pages: <String>['${e.key.name}-enfants-h', ?empreinte].join('@'),
+            page: page,
+            lieu: const LieuLivre(1),
+          ).garde,
+        );
+        final FauxMaLecture compte = FauxMaLecture(
+          moi: LectureDe(
+            mode: const ReglageLivre().garde,
+            places: placesDe(<PlaceLecture>[garde]),
+          ),
+        );
+        await _ouvrir(tester, livre, compte);
+        expect(_page(tester).numero, ici);
+
+        // Ce que dit la carte : la page d'aujourd'hui, et son moment.
+        String? dite;
+        String? endroit;
+        await tester.pumpWidget(
+          hoteCapture(
+            Consumer(
+              builder: (BuildContext _, WidgetRef ref, Widget? _) {
+                dite = pageEnMots(ref, garde);
+                endroit = endroitEnMots(ref, garde);
+                return const SizedBox.shrink();
+              },
+            ),
+            surcharges: lecteurConnecte(compte: compte, appareil: _appareil),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          dite,
+          t.commun.formats.pageSur(
+            page: ici,
+            total: const ReglageLivre().plan(livre).dernier,
+          ),
+        );
+        expect(endroit, isNotEmpty);
+        // Une place d'aujourd'hui, a la meme page, dit le meme endroit.
+        String? temoin;
+        await tester.pumpWidget(
+          hoteCapture(
+            Consumer(
+              builder: (BuildContext _, WidgetRef ref, Widget? _) {
+                temoin = endroitEnMots(ref, _arrete(livre, ici));
+                return const SizedBox.shrink();
+              },
+            ),
+            surcharges: lecteurConnecte(compte: compte, appareil: _appareil),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(endroit, temoin);
+      });
+    }
+
+    testWidgets('${livre.name} : relue, la place se garde dans l edition '
+        'd aujourd hui', (WidgetTester tester) async {
+      final FauxMaLecture compte = FauxMaLecture(
+        moi: LectureDe(
+          mode: const ReglageLivre().garde,
+          places: placesDe(<PlaceLecture>[
+            PlaceLecture(
+              ressource: livre.ressourceId,
+              le: DateTime.now().toUtc().subtract(const Duration(hours: 1)),
+              endroit:
+                  '${e.key.name}|${e.key.name}-enfants-h@'
+                  '${e.value.empreintes.first}|2|1|0|0',
+            ),
+          ]),
+        ),
+      );
+      await _ouvrir(tester, livre, compte);
+      await tester.pump(AppDelais.pageLue);
+      await tester.pump(AppDelais.envoiDeLaPlace);
+      await tester.pumpAndSettle();
+      final PlaceLivre neuve = PlaceLivre.depuis(
+        compte.moi.places[livre.ressourceId]!.endroit,
+      )!;
+      expect(neuve.page, e.value.pages[1]);
+      expect(neuve.numero(livre)?.page, e.value.pages[1]);
+      expect(neuve.pages, isNot(contains(e.value.empreintes.first)));
+    });
+  }
 }

@@ -4,6 +4,29 @@ import 'catalogue_classe.g.dart';
 import 'livre_classe.dart';
 import 'livre_lu.dart';
 
+/// Les editions d'avant d'un livre dessine, par partie ([pagesDAvant]).
+typedef EditionsDAvant =
+    Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>;
+
+/// Ou se lit aujourd'hui la page [page] d'une edition d'avant de [partie] : un
+/// livre dessine dont le plan a change a garde ses pages, pas leur numero.
+/// [empreinte] : les premiers signes de celle du fichier lu alors, ou `null`
+/// quand on ne la retenait pas encore. `null` : cette page n'est pas d'une
+/// edition d'avant, son numero n'a pas a etre traduit.
+int? pageDAvant(
+  PartieLivre partie,
+  String? empreinte,
+  int page, {
+  EditionsDAvant editions = pagesDAvant,
+}) {
+  final ({Set<String> empreintes, List<int> pages})? avant = editions[partie];
+  if (avant == null || page < 1 || page > avant.pages.length) return null;
+  final bool sienne =
+      empreinte == null ||
+      avant.empreintes.any((String e) => e.startsWith(empreinte));
+  return sienne ? avant.pages[page - 1] : null;
+}
+
 /// L'endroit ou la personne s'est arretee dans un livre : la page, tant que le
 /// livre garde les memes pages, et le lieu (la lecon et la ligne, la sourate et
 /// le verset), pour la retrouver quand elles ont change : une autre taille, ou
@@ -59,22 +82,42 @@ class PlaceLivre {
     return empreinte == null ? nom : '$nom@${empreinte.substring(0, 8)}';
   }
 
-  /// Vrai quand le numero de la page vaut encore dans [volet]. Une place gardee
-  /// avant que l'empreinte soit retenue n'est sure que pour un livre dessine :
-  /// aucun n'a change de pages depuis.
-  bool memesPages(LivreClasse livre, VoletLivre volet) =>
-      pages == pagesDe(livre, volet) || (livre.dessine && !pages.contains('@'));
+  /// Le numero de cette page dans [volet], aujourd'hui ; `null` quand le livre a
+  /// change de pages depuis, et que seul le [lieu] la retrouve. Un livre dessine
+  /// dont le plan a change dit ou est passee chaque page ([pageDAvant]). Une
+  /// place gardee avant que l'empreinte soit retenue (le 24/12/2026 au matin)
+  /// est de sa premiere edition : sure pour un livre dessine seulement.
+  int? pageDans(
+    LivreClasse livre,
+    VoletLivre volet, {
+    EditionsDAvant editions = pagesDAvant,
+  }) {
+    if (pages == pagesDe(livre, volet)) return page;
+    if (!livre.dessine) return null;
+    final int arobase = pages.indexOf('@');
+    final int? traduite = pageDAvant(
+      partie,
+      arobase < 0 ? null : pages.substring(arobase + 1),
+      page,
+      editions: editions,
+    );
+    if (traduite != null) return traduite;
+    return arobase < 0 && !editions.containsKey(partie) ? page : null;
+  }
 
   /// La page et le nombre de pages du livre, dans la taille ou on l'a lu ;
   /// `null` quand le livre a change de pages depuis : un numero faux ne se
   /// montre pas.
-  ({int page, int total})? numero(LivreClasse livre) {
+  ({int page, int total})? numero(
+    LivreClasse livre, {
+    EditionsDAvant editions = pagesDAvant,
+  }) {
     for (final AgeLivre age in AgeLivre.values) {
       final PlanLivre plan = ReglageLivre(age: age).plan(livre);
-      if (plan.ouverts.any(
-        (VoletLivre v) => v.partie == partie && memesPages(livre, v),
-      )) {
-        return (page: page, total: plan.dernier);
+      for (final VoletLivre volet in plan.ouverts) {
+        if (volet.partie != partie) continue;
+        final int? ici = pageDans(livre, volet, editions: editions);
+        if (ici != null) return (page: ici, total: plan.dernier);
       }
     }
     return null;

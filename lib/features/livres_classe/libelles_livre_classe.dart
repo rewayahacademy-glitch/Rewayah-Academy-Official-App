@@ -189,16 +189,21 @@ String? endroitEnMots(WidgetRef ref, PlaceLecture place) {
     return _versets(nomDeLaSourate(ref, l.chapitre), l.debut, l.fin);
   }
   // Une table d'avant ne range plus les memes lecons : la partie, sans plus.
-  final LivreLu? lu = p.numero(livre) == null
+  final int? page = p.numero(livre)?.page;
+  final LivreLu? lu = page == null
       ? null
       : ref.watch(livreLuProvider(p.pages.split('@').first)).value;
-  return lu == null
-      ? nomDuVolet(p.partie)
-      : lieuDeLaPage(
-          ref,
-          p.partie,
-          lu,
-          const ReglageLivre().version(livre),
-          PageLue(ordres: const <OrdreDessin>[], lieu: l),
-        );
+  if (lu == null || page == null) return nomDuVolet(p.partie);
+  final String version = const ReglageLivre().version(livre);
+  return lieuDeLaPage(
+    ref,
+    p.partie,
+    lu,
+    version,
+    // Un livre dessine se lit a la page : son moment d'avant avait un autre
+    // rang, si le plan a change depuis.
+    livre.dessine
+        ? lu.page(version, page)
+        : PageLue(ordres: const <OrdreDessin>[], lieu: l),
+  );
 }
