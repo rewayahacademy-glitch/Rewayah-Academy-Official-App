@@ -32,7 +32,7 @@
 | B | Écrire dans le programme la page à ouvrir à chaque séance | Attendre la relecture des « Voyelles ». L'application se sert de la liste `outils/supports-classe/livres/plages.json` |
 | C | Deux précisions dans le document de la prière | Oui : « Allâhu akbar » avant de s'asseoir pour le tachahhoud ; le tachahhoud en entier d'abord, à la dernière assise |
 | D | L'ordre des voyelles | Celui du programme |
-| E | Le ya à la fin d'un mot | Sans points, comme dans le Mushaf |
+| E | Le ya à la fin d'un mot | Sans points, comme dans le Mushaf. **Remplacé le 24/12 : partie 7** |
 | F | Les trois ajouts de « Lire dans le Coran » | Gardés : commencer par un verbe, les dix chiffres arabes, la hamza posée sur une lettre |
 | G | Devant une hamza | Quatre temps (Hidâyat al-qârî, tome 1, pages 281 et 284 ; cinq est juste aussi) |
 | H | L'anglais | Fermé : seul le français s'ouvre |
@@ -115,3 +115,24 @@ Ses trois messages, mot pour mot, lus dans la session du pilote :
 **L'ordre de travail** (pilote, 23 h 31) : 1. les livres dans ces formes ; 2. le lot de la Bibliothèque, en brouillon ; 3. seulement ensuite, les sourates courtes, après la prière, l'adab, le matin et le soir.
 
 **Les noms des livres** sont approuvés par le directeur, un par un (23 h 19 UTC, `outils/couvertures/POUR-L-APPLICATION.md`, branche `claude/peaceful-babbage-kw51qm`) : Le Coran ; Juz 'Amma en grands mots ; Apprendre à lire ; Les ablutions ; La prière ; Les invocations quotidiennes.
+
+## 7. Les deux ordres du pilote du 24/12/2026, 00 h 16 et 00 h 22 UTC
+
+**Les traits entre les lettres.** « Un calligraphe n'allonge pas une liaison sur la moitié de la ligne. »
+
+| L'ordre | Ce qui est fait |
+|---|---|
+| Une longueur maximale, « à peu près la largeur de deux lettres » | Aucun trait plus long, dans aucun livre ; le contrôle le refuse |
+| Changer d'abord la coupe, pour que la ligne ait trois mots, « sans jamais séparer négation, exception, condition » | Douze des quinze lignes ont changé de coupe. Une page peut avoir une taille un rien différente de la suivante. Les fins de ligne sur un petit mot qui attend passent de 32, 23 et 6 à 11, 4 et 1 |
+| S'il reste deux mots courts, partager l'allongement | C'est ce que fait le programme, entre plusieurs liaisons et l'espace |
+| « Jamais d'allongement entre une lettre portant un tanwîn et son alif » | Interdit, et le contrôle le refuse |
+| « Vérifie que rien n'est coupé à l'écran » | Rien n'était coupé : le signe venait de la ligne d'en dessous. Les lignes d'une page descendent maintenant un peu quand un signe est très haut |
+| Les six nouvelles fins de rangée de « Lire dans le Coran », et les pages qui finissent à un signe d'arrêt | D'accord ; notées sur la page de relecture du directeur. Il reste trois fins de rangée (19:96 après quatre mots et après six, 16:98 après quatre ; les autres versets tiennent maintenant d'un trait), et trois pages (78:38, 85:9 et 98:8, chez les enfants) |
+
+**Le ي en fin de mot.** « Hors du Coran (invocations, prière, ablutions, mots d'exercice, consignes), le ي final s'écrit avec ses deux points, comme dans l'écriture courante que l'enfant apprend dans « Les lettres ». […] Dans le texte du Coran, on garde
+l'écriture du Moushaf telle quelle, au signe près. » Cela remplace la réponse du 23/12 (« sans points »).
+
+- La prière, les ablutions, les invocations et le nom des règles s'écrivent dans l'autre police arabe de l'application ; nos syllabes gardent leurs points ronds, et le ي final reçoit les siens.
+- Le contrôle refuse un ي final sans points hors du Coran.
+- Une phrase le dit au début de « Lire dans le Coran », dans la feuille de l'enseignant, et là où « Les voyelles » montrent le premier mot du Mushaf qui finit ainsi.
+- Deux invocations sont des versets (17:24 et 20:114) : elles gardent l'écriture du Mushaf.

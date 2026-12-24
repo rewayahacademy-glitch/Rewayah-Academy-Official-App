@@ -8,7 +8,7 @@ import { geste, Geste, GESTES, Image } from "../supports/classe/gestes";
 import { Moment, moment, MOMENTS } from "../supports/classe/moments";
 
 export type Livre3 = "ablutions" | "priere" | "invocations";
-type Parole = { ar: string; lit: string; fr: string; lignes: Record<string, [number, string[]]> };
+type Parole = { ar: string; lit: string; fr: string; lignes: Record<string, [number, string[]]>; /** Le verset, quand la parole est du Coran. */ coran?: string };
 type Page = { moment: string; dessin: string; geste: string; parole?: string; fois?: number; passage?: string; note?: string; /** La même parole, dite à une femme. */ noteAr?: string; noteLit?: string };
 /** Les langues des phrases (pilote, 23/12/2026) : le français et l'anglais, écrit directement en anglais (`outils/supports-classe/anglais.py`). Les pages, les dessins, les paroles et leur lecture ne changent pas. */
 export type Langue = "fr" | "en";

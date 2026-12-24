@@ -19,7 +19,7 @@ Le même message confie le suivi et les décisions de toutes les sessions au pil
 
 | | Support de classe : des pages normales, sans jeu, sans personnage, sans son | Où on en est, le 24/12 |
 |---|---|---|
-| 1 | **Juz 'Amma en grands mots** : Al-Fatiha et le dernier juz | Fait : 140, 114 et 76 pages selon la taille. Chaque mot relu par programme contre le Mushaf de l'application. Les fins de ligne et quatre pages qui finissent dans un verset sont **à relire par un enseignant** |
+| 1 | **Juz 'Amma en grands mots** : Al-Fatiha et le dernier juz | Fait : 141, 113 et 74 pages selon la taille. Chaque mot relu par programme contre le Mushaf de l'application. Les fins de ligne et trois pages qui finissent dans un verset sont **à relire par un enseignant** |
 | 2 | **Apprendre à lire**, un seul livre, quatre parties | |
 | | 1. Les lettres, avec tout l'alphabet en première page | Fait : 407 lignes. Contrôlé par programme, relu par un second agent. **À relire par un enseignant** |
 | | 2. Lire avec les voyelles, jusqu'à la chadda | Fait : 650 lignes. **Fermé** : 160 groupes de mots attendent la relecture du directeur |
@@ -43,10 +43,10 @@ lecteur. Les leçons jouées déjà faites y serviront. **Aucun nouveau jeu d'ic
 2. **L'âge change la taille des caractères et le nombre de lignes, jamais le contenu.** Chaque livre retient sa page exacte, classe par classe : l'application sait déjà le faire (`DANS-L-APPLICATION.md`). En
    changeant de taille, on garde l'endroit : le verset, la ligne de la leçon, la page illustrée. **Dans les trois livres de lecture, l'endroit se dit « leçon 3, ligne 5 »**, jamais « page 9 » : la page change avec la taille, pas la ligne.
    Avec trois tailles, c'est la seule façon que « ligne 5 » soit la même pour tous (accord du pilote, 23/12). Les pages d'« Apprendre à lire », elles, se comptent du début à la fin du livre, dans chaque taille.
-3. **Toutes les lignes vont d'un bord à l'autre**, comme dans un Moushaf imprimé, sans déformer un mot. Un mot seul sur sa ligne n'est pas étiré : il se pose au milieu.
-4. **Une page finit avec un verset**, ou à un signe de pause du Mushaf : quatre pages en tout finissent dans un verset, à confirmer par un enseignant. En haut de chaque page : la sourate et ses versets. **Une ligne non plus ne finit pas n'importe où** : ce n'est
+3. **Toutes les lignes vont d'un bord à l'autre**, comme dans un Moushaf imprimé, sans déformer un mot, et sans un trait plus long que deux lettres. Un mot seul sur sa ligne n'est pas étiré : il se pose au milieu, comme la dernière ligne d'une sourate quand elle est courte.
+4. **Une page finit avec un verset**, ou à un signe de pause du Mushaf : trois pages en tout finissent dans un verset, à confirmer par un enseignant. En haut de chaque page : la sourate et ses versets. **Une ligne non plus ne finit pas n'importe où** : ce n'est
    pas un arrêt, mais un élève y reprend son souffle ; jamais sur un « ne … pas », jamais devant un « sauf » (`outils/supports-classe/LISEZ-MOI.md`).
-5. Le texte du Coran n'est jamais retapé. Les lettres seules et les syllabes ont des points ronds (directeur, 22/12) ; dans le Coran, et dans un mot du Coran, ils gardent la forme du mushaf.
+5. Le texte du Coran n'est jamais retapé. Les lettres seules et les syllabes ont des points ronds (directeur, 22/12) ; dans le Coran, et dans un mot du Coran, ils gardent la forme du mushaf. **Le ي en fin de mot** : sans points dans le Coran, avec ses deux points partout ailleurs (pilote, 24/12).
 6. **Une page illustrée : un geste, un dessin, une parole.** Des silhouettes sans yeux ni expression ; aucune parole dans le dessin ; la femme prie comme l'homme (cheikh Ibn Baz, `REFERENCES-LECONS-VIVANTES.md`) ; le
    vêtement d'un homme s'arrête au milieu du tibia ; en bleu, là où l'eau doit passer. Ce qu'on dit en changeant de position est écrit au-dessus du dessin, avec « en levant les mains » ou « sans lever les mains ».
 7. **Un morceau de verset ne dit jamais autre chose que le Coran** (pilote, 23/12, 17 h 01). C'est un verset entier, ou une phrase coupée à un signe d'arrêt du Mushaf ; sinon ce sont des « mots », rangés dans un tableau, jamais présentés comme une phrase.

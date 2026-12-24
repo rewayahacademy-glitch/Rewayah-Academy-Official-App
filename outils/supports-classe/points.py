@@ -87,14 +87,21 @@ def main(police, sortie, *livres):
             pris = int((corps & (trou < 1.25 if k == 1 else trou < 1)).sum())
             if pris:
                 ecarts.append((t, "le trou touche le corps", pris))
-        if nu == "ي" and not t.endswith(Z):
-            # Le ya seul n'a pas de points dans cette police, comme dans le mushaf. Les notres se posent sous son creux (a confirmer par le directeur).
+        if nu.endswith("ي") and not t.endswith(Z):
+            # A la fin d'un mot, le ya n'a pas de points dans cette police, comme dans le Mushaf. Hors du Coran, il en porte deux (pilote, 24/12/2026) : ils se posent sous son creux.
             lab, _ = nd.label(a)
-            c = lab == 1 + int(np.argmax(np.bincount(lab.ravel())[1:]))  # la lettre, sans sa voyelle
-            bas = np.where(c.any(axis=1))[0].max()
-            creux = np.where(c[bas - int(0.05 * E):bas + 1].any(axis=0))[0]
-            P = [[round((creux.min() + creux.max()) / 2 / E - x0 / E, 3), round((bas - y0) / E + 0.1, 3), 2]]
-            if "\u0650" in t:
+            S = [(s[1].start, i) for i, s in enumerate(nd.find_objects(lab), 1) if (lab[s] == i).sum() > 0.02 * E * E]
+            c = lab == min(S)[1]  # la derniere lettre est la plus a gauche ; ses signes sont plus petits
+            g_ = min(S)[0]
+            creuse = c[:, g_:g_ + int(0.62 * E)]
+            bas = np.where(creuse.any(axis=1))[0].max()
+            creux = g_ + np.where(creuse[bas - int(0.05 * E):bas + 1].any(axis=0))[0]
+            x, y = (creux.min() + creux.max()) / 2 / E - x0 / E, (bas - y0) / E + 0.1
+            # La voyelle de la lettre d'avant, ou son point (« بِي »), est parfois juste a droite : les deux points glissent vers la gauche, pour la laisser entiere, et pour qu'on les compte sans se tromper.
+            while nu != "ي" and ((a & ~c)[int((y - 0.09) * E) + y0:int((y + 0.09) * E) + y0, int((x - 0.15) * E) + x0:int((x + 0.15) * E) + x0].any() or any(abs(u - x) < 0.3 and abs(v - y) < 0.1 for u, v, _ in P)):
+                x -= 0.01
+            P = P + [[round(x, 3), round(y, 3), 2]]
+            if nu == "ي" and "\u0650" in t:
                 # Sa kasra est la ou vont ses points : elle descend d'autant, comme la police le fait elle-meme sous un ba. [ou couper, de combien descendre]
                 D[t] = [round((bas - y0) / E + 0.03, 3), 0.13]
                 bas_ += 0.13

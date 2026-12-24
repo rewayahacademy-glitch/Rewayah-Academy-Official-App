@@ -2,7 +2,6 @@
  "quoi": "Lire avec les voyelles : l'étape 2 du programme, séance par séance (28 leçons, 14 révisions). Les mêmes lignes pour tous les âges, numérotées par leçon. « = » : un mot copié du Mushaf, au signe près ; le reste, nos syllabes. Écrit pour Rewayah, copié d'aucun livre. À RELIRE PAR UN ENSEIGNANT.",
  "a_confirmer": [
   "L'ordre des voyelles et des règles (programme, 13/11/2026 : « à relire par le directeur »).",
-  "Le ya à la fin d'un mot ou d'une syllabe : sans ses deux points, comme dans le Mushaf. Seul, avec sa voyelle, il garde ses deux points, comme dans le livre des lettres.",
   "Le nom arabe des trois règles nommées (leçons 14, 17 et 24). À la leçon 24, « ach-chadda » est le nom du signe ; « at-tachdîd », celui de la règle, est l'autre choix."
  ],
  "unites": [
@@ -504,7 +503,7 @@
    "seance": 20,
    "code": "L14",
    "titre": "Brève ou longue",
-   "regle": "ٱلۡمَدُّ ٱلطَّبِيعِيُّ",
+   "regle": "الْمَدُّ الطَّبِيعِيُّ",
    "lignes": [
     "سَ سَا",
     "مِ مِي",
@@ -635,7 +634,7 @@
    "seance": 25,
    "code": "L17",
    "titre": "La qalqala",
-   "regle": "ٱلۡقَلۡقَلَةُ",
+   "regle": "الْقَلْقَلَةُ",
    "lignes": [
     "ق ط ب ج د",
     "أَقۡ =أَقۡرَبُ",
@@ -896,7 +895,7 @@
    "seance": 35,
    "code": "L24",
    "titre": "La chadda et la nasalisation",
-   "regle": "ٱلشَّدَّةُ وَٱلۡغُنَّةُ",
+   "regle": "الشَّدَّةُ وَالْغُنَّةُ",
    "lignes": [
     "=مَدَّ =هَمَّ",
     "=حَقَّ =ظَنَّ",

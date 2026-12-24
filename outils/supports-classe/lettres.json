@@ -2,7 +2,6 @@
  "quoi": "Le livre des lettres : l'etape 1 du programme, seance par seance. Les memes lignes pour tous les ages, numerotees par lecon. Ecrit pour Rewayah, copie d'aucun livre. A RELIRE PAR UN ENSEIGNANT.",
  "a_confirmer": [
   "La hamza dans la premiere lecon (programme, 13/11/2026).",
-  "Le ya seul, et a la fin d'un mot : avec ses deux points, comme ici, ou sans, comme dans le mushaf.",
   "Le nom arabe des deux règles nommées (révisions 4 et 7)."
  ],
  "unites": [
@@ -296,7 +295,7 @@
    "seance": 12,
    "code": "R4",
    "titre": "Lettres épaisses et lettres fines",
-   "regle": "ٱلتَّفۡخِيمُ وَٱلتَّرۡقِيقُ",
+   "regle": "التَّفْخِيمُ وَالتَّرْقِيقُ",
    "lecons": [
     7,
     8
@@ -531,7 +530,7 @@
    "seance": 21,
    "code": "R7",
    "titre": "Le point de sortie des lettres",
-   "regle": "مَخَارِجُ ٱلۡحُرُوفِ",
+   "regle": "مَخَارِجُ الْحُرُوفِ",
    "lecons": [
     1,
     2,

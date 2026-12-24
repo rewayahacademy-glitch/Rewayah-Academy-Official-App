@@ -202,7 +202,8 @@ export class Troupe {
     quandEllePart(() => {
       this.montree = P; this.courant = -1; this.placer(); A.parole = { m: me, l }; if (!r.g) A.mains(null); if (!r.ge) B.mains(null); A.ecouter(false); B.ecouter(true); A.vers = o.vers ?? "toi"; B.vers = o.ecouteVers ?? "autre"; A.pencher(0.2); B.pencher(0.5);
       this.corpsBulle.textContent = ""; for (let i = i0; i < i1; i++) { if (js[i] === "|") continue; const s = el("span", "mot", js[i]); this.corpsBulle.append(s, " "); P.bouts.push(s); }
-      this.arabe.textContent = r.ar ?? ""; this.arabe.hidden = !r.ar; this.bulle.hidden = false; this.bulle.dataset.qui = q; this.bulle.classList.remove("entre"); void this.bulle.offsetWidth; this.bulle.classList.add("entre"); this.voir();
+      this.arabe.textContent = r.ar ?? ""; this.arabe.hidden = !r.ar; this.arabe.classList.toggle("courant", /\s/.test(r.ar ?? "") && !/[\u0671\u06e1]/.test(r.ar ?? "")); // une parole qui n'est pas du Coran : l'écriture courante
+      this.bulle.hidden = false; this.bulle.dataset.qui = q; this.bulle.classList.remove("entre"); void this.bulle.offsetWidth; this.bulle.classList.add("entre"); this.voir();
     });
     // La suite peut commencer un souffle avant la fin du dernier mot (voir `pas`) ; la voix, elle, finit tranquillement.
     void l.fin.then(() => { this.finir(P); });

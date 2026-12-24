@@ -22,10 +22,10 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 
 | Pages | 6 à 13 ans | 14 à 17 ans | Adultes |
 | :--- | ---: | ---: | ---: |
-| Juz 'Amma en grands mots | 140 | 114 | 76 |
+| Juz 'Amma en grands mots | 141 | 113 | 74 |
 | Les lettres (tout l'alphabet, puis 24 séances) | 55 | 55 | 30 |
-| Lire avec les voyelles (fermé) | 129 | 127 | 86 |
-| Lire dans le Coran | 69 | 52 | 41 |
+| Lire avec les voyelles (fermé) | 129 | 126 | 86 |
+| Lire dans le Coran | 57 | 51 | 42 |
 
 ## Refaire les livres
 
@@ -37,6 +37,7 @@ python3 couts.py ../.. couts.json
 python3 lecture.py marques livres/marques.json
 cd ../supports-vivants && node page/composer.mjs                  # npm ci d'abord ; écrit ../supports-classe/livres
 cd ../supports-classe
+<python avec Pillow, numpy et scipy> points.py ../../assets/fonts/UthmanicHafs-v-3.0.ttf points.json lettres.json voyelles.json lecture.json      # la place des points, et chaque rangée d'un verset
 python3 grands_mots.py ../.. livres && python3 lettres.py controler lettres.json && python3 voyelles.py controler voyelles.json points.json
 python3 lecture.py controler lecture.json points.json && python3 versets.py controler && python3 plages.py
 cd ../supports-vivants && node page/construire.mjs …              # la page d'essai (LISEZ-MOI.md de ce dossier)
@@ -52,7 +53,8 @@ python3 -I a-dire.py ../../docs/current/SUPPORTS-BIBLIOTHEQUE/A-DIRE-PAR-L-ENSEI
 
 - **Les bandes**, pour tout texte du Coran, la prière, les invocations, les ablutions : un bandeau violet, puis une bande arrondie par ligne. Dans le Coran, la couleur change avec le verset (lilas, crème) ; le numéro du verset est dans un cercle.
 - **Le tableau**, pour les lettres, les syllabes et les mots seuls : un cadre violet, le titre, une ligne par rangée, son numéro au bord.
-- **Trois tailles**, une par âge. Le Coran : 133, 110 et 90 pour une page large de 1000, à quelques centièmes près d'une sourate à l'autre, pour que ses lignes se remplissent. Une sourate garde la même taille du début à la fin.
+- **Trois tailles**, une par âge. Le Coran : 133, 110 et 90 pour une page large de 1000, à quelques centièmes près. **Sur une page, toutes les lignes ont la même taille** ; d'une page à la suivante,
+  elle peut changer d'un rien, pour que les lignes se remplissent sans longs traits.
 - **Clair et sombre** : les couleurs sont des rôles (`COULEURS`, dans `dessin.ts`), avec une valeur pour chaque thème.
 - **La page d'An-Naba' que le directeur a choisie est gardée telle quelle** (`CHOISIES`, dans `composer.ts`).
 
@@ -61,20 +63,32 @@ python3 -I a-dire.py ../../docs/current/SUPPORTS-BIBLIOTHEQUE/A-DIRE-PAR-L-ENSEI
 Le directeur, 23/12/2026, 21 h 49 et 21 h 56 : « toutes lignes aient la même longueur partout tout le temps mais sans déformer les mots » ; « Voici l'alignement que j'attends pour tous, y compris le coran ».
 
 1. **Deux moyens seulement** : l'espace entre les mots, et le trait entre deux lettres qui se lient. Les traits se posent au dessin ; le texte gardé n'en a aucun, et il est comparé au Mushaf, signe pour signe.
-2. **Jamais** après une lettre qui ne se lie pas, dans le nom d'Allah, entre lâm et alif, dans un mot de deux lettres, près d'une petite lettre, après kâf, ni devant jîm, hâ et khâ (elles se dessinent sous la lettre d'avant).
-3. **Un mot seul n'est pas étiré** d'un bord à l'autre : il se pose au milieu, avec trois traits au plus. C'est la seule ligne qui n'est pas pleine.
-4. **Quinze lignes du Coran portent de longs traits** (douze chez les enfants, trois chez les adolescents) : deux mots courts seuls sur leur ligne, parce que le sens ne permet pas de couper ailleurs. Elles sont relues à l'œil :
-   `docs/current/SUPPORTS-BIBLIOTHEQUE/images/lignes-aux-longs-traits.webp`.
-5. **« Un trait plus long ne change pas la lecture »** : écrit une fois, au bas de la première page du livre, et dans la feuille de l'enseignant.
+2. **Un trait n'est jamais plus long que deux lettres** (pilote, 24/12/2026) : trois traits de la police du Mushaf, deux dans l'écriture courante. S'il en faut plus, ils se partagent entre plusieurs liaisons, et l'espace fait le reste.
+3. **Jamais** après une lettre qui ne se lie pas, dans le nom d'Allah, entre lâm et alif, **entre une lettre qui porte un tanwîn et son alif**, dans un mot de deux lettres, près d'une petite lettre, après kâf, ni devant jîm, hâ et khâ
+   (elles se dessinent sous la lettre d'avant).
+4. **D'abord, on coupe ailleurs** : un mot monte ou descend, pour que chaque ligne ait trois mots. Il reste une seule ligne où l'espace se voit (« Allâhou-s-samad », chez les enfants : le nom d'Allah ne s'allonge pas).
+5. **La dernière ligne d'une sourate peut rester au milieu**, sans aucun trait, comme dans un Mushaf imprimé ; dans un livre de lecture, la dernière rangée d'un verset aussi. Ce sont les seules lignes qui ne sont pas pleines.
+6. **Rien ne sort de sa bande** : quand un signe est très haut (une voyelle sur une hamza, un signe d'arrêt), toutes les lignes de la page descendent un peu (`assiette`, dans `dessin.ts`).
+7. Les quinze lignes que le pilote a renvoyées le 24/12, avant et après : `docs/current/SUPPORTS-BIBLIOTHEQUE/images/lignes-aux-longs-traits.webp` et `lignes-aux-longs-traits-apres.webp`.
+8. **« Un trait plus long ne change pas la lecture »** : écrit une fois, au bas de la première page du livre, et dans la feuille de l'enseignant.
+
+## Deux écritures arabes
+
+- **L'écriture du Mushaf** (UthmanicHafs), au signe près, pour tout texte du Coran : le ي en fin de mot y est sans points.
+- **L'écriture courante** (UthmanTahaNaskh, l'autre police arabe de l'application), pour la prière, les ablutions, les invocations et le nom des règles : le ي en fin de mot porte ses deux points. Nos syllabes gardent leurs points ronds, et le ي
+  final reçoit les siens (`points.py`).
+- Pilote, 24/12/2026 : « Hors du Coran, le ي final s'écrit avec ses deux points, comme dans l'écriture courante que l'enfant apprend dans “Les lettres”. » **L'essai refuse un ي final sans points hors du Coran.** Deux invocations sont des versets
+  (17:24 et 20:114) : elles gardent l'écriture du Mushaf, et `illustres.py` les compare au verset.
+- **« Dans le Mushaf, le ي en fin de mot s'écrit sans points »** : écrit à la première page de « Lire dans le Coran », et, dans « Les voyelles », là où un mot du Mushaf finit ainsi pour la première fois.
 
 ## Où l'on coupe
 
 1. Une sourate commence en haut d'une page. Les versets se suivent sur la ligne, comme dans le Mushaf.
-2. **Une page finit avec un verset**, ou à un signe de pause imprimé dans le Mushaf (« jim » ۚ : on s'arrête ou on continue ; « sala » ۖ : on peut s'arrêter, continuer est mieux ; « qala » ۗ : s'arrêter est mieux). Quatre pages en
-   tout finissent dans un verset : 78:38, 85:9 et 98:8 chez les enfants, 85:11 chez les adultes. **À faire relire par un enseignant.**
+2. **Une page finit avec un verset**, ou à un signe de pause imprimé dans le Mushaf (« jim » ۚ : on s'arrête ou on continue ; « sala » ۖ : on peut s'arrêter, continuer est mieux ; « qala » ۗ : s'arrêter est mieux). Trois pages en
+   tout finissent dans un verset, chez les enfants : 78:38, 85:9 et 98:8. **À faire relire par un enseignant.**
 3. **Une ligne ne finit pas n'importe où non plus** : une fin de ligne n'est pas un arrêt, mais un élève y reprend son souffle. Jamais sur un « ne … pas », jamais devant un « sauf », jamais là où la ligne suivante, lue seule, dirait le
-   contraire du verset (« un égal, quelqu'un », 112:4) : `coupes`, `separe` et `RENVERSE`, dans `versets.py`. Le moins possible sur un petit mot qui attend la suite : il en reste 32 chez les enfants, 23 chez les adolescents, 6 chez les
-   adultes, comme dans tout Mushaf. 98:4 tient sur une page (décision du directeur), sa négation et son « sauf » sur deux lignes, chez les enfants et les adolescents.
+   contraire du verset (« un égal, quelqu'un », 112:4) : `coupes`, `separe` et `RENVERSE`, dans `versets.py`. Le moins possible sur un petit mot qui attend la suite, un « sauf », un « si » ou une question : il en reste 11 chez les enfants, 4 chez les
+   adolescents, 1 chez les adultes, comme dans tout Mushaf. 98:4 tient sur une page (décision du directeur), sa négation et son « sauf » sur deux lignes, chez les enfants et les adolescents.
 4. Aucune page ne finit sur « Malheur à ceux qui prient » (107:4) sans la suite. Quand c'est possible, aucune ne finit juste avant « sauf… » ou « ceux qui… ».
 5. Là où le cheikh al-Minshâwî reprend son souffle dans un long verset, une fin de ligne est un peu meilleure.
 
@@ -137,7 +151,7 @@ python3 voyelles.py controler voyelles.json points.json    # à lancer après to
 - **Dès qu'il sait lire assez, l'élève lit de vraies phrases du Coran**, sur fond lilas : « lam yalid wa lam yûlad », « a lam nashrah laka sadrak », « iyyâka na'budu wa iyyâka nasta'în ». Le reste, ce sont des mots, à lire un par un.
 - **Ce qu'on n'y trouve pas** : le nom d'Allah (son lam s'apprend à l'étape 3), un nom de prophète, l'alif de liaison, le ta marbouta, les petites lettres du Mushaf, une fusion entre deux lettres. Une seule exception, voulue par le
   programme : « mâliki », avec son petit alif, à la leçon 14.
-- **Le ya.** Seul avec sa voyelle, il garde ses deux points, comme dans le livre des lettres ; à la fin d'un mot, il n'en a pas, comme dans le Mushaf. La leçon 9 montre les deux côte à côte. **À confirmer par le directeur.**
+- **Le ya** a ses deux points dans toutes nos syllabes, à la fin aussi ; dans un mot du Mushaf, il n'en a pas à la fin (pilote, 24/12/2026). Les leçons 9 et 12 montrent les deux, et la page le dit.
 - **Trois règles reçoivent leur nom** ce jour-là, en français et en arabe : « Brève ou longue » (leçon 14), « La qalqala » (17), « La chadda et la nasalisation » (24). Dans le livre des lettres : les révisions 4 et 7.
 
 Ce que le contrôle vérifie : l'ordre des séances est celui du programme ; aucune lettre, aucune voyelle, aucun signe n'arrive avant sa leçon ; chaque syllabe neuve ouvre sa leçon, y revient, et se lit au moins quatre fois dans le livre ; **la
@@ -173,9 +187,10 @@ La fin du livre de lecture : les séances 1 à 15 de l'étape 3. Ensuite, la cla
   Coran. Les endroits sont choisis à la main (`COUPES`), et le programme refuse les mauvais (`mal_coupe`) : sur un « ne … pas », un « si », un petit mot qui attend ; devant un « sauf » ; devant « mâ » (« ce que », ou « ne … pas » ?) ; devant le
   nom d'Allah (son lam changerait) ; devant un verbe en ٱ (l'élève ne sait pas le commencer) ; devant un « la » qui affirme (« la-fî », « la-houwa » : allongé, il dirait « pas »). Une rangée n'est jamais faite du seul « wa-llâhou » : arrêtée là,
   elle dit le serment.
-- **Le moins de rangées possible** : une leçon descend jusqu'à un huitième plus petit si ses versets y gagnent des rangées. Un verset lu d'un trait vaut mieux qu'un mot un peu plus grand. **Un verset très court** s'écrit un peu plus
-  grand (jusqu'à un quart) : il remplit sa bande avec de plus petits traits.
-- **Six endroits ajoutés le 24/12**, après lecture, pour que les rangées soient pleines : 54:49 après trois mots, 71:19 après deux, 19:96 après quatre et après six, 55:6 après un, 26:79 après deux, 16:98 après quatre.
+- **Des rangées pleines, et le moins possible.** Les versets d'une leçon ont à peu près la même taille ; chacun s'en écarte un peu quand il tient alors d'un trait, ou quand ses rangées se remplissent mieux. Un verset lu d'un trait vaut mieux
+  qu'un mot un peu plus grand. Jamais deux petits mots seuls aux deux bouts d'une longue bande.
+- **Trois endroits ajoutés le 24/12**, avec l'accord du pilote, pour que les rangées soient pleines : 19:96 après quatre mots et après six, 16:98 après quatre. Trois autres étaient prévus (54:49, 55:6, 26:79) : ces versets tiennent
+  maintenant d'un trait.
 - **Le numéro du verset** apparaît à la leçon 4, avec les chiffres arabes. **Leçon 10 et révision 5 : des passages**, trois à six versets qui se suivent. Un passage ouvre toujours sa page, et la page dit sa sourate, en haut : sans cela, le verset 4
   d'une sourate était suivi du verset 5 d'une autre.
 - **Trois colonnes de comparaison** : « seul, dans la suite » (leçon 2), « le mot, à l'arrêt » (5, 6, révision 3), « épais, fin » (7). Le programme vérifie que l'une est bien l'autre.
@@ -216,13 +231,13 @@ exemple devant ي, devant ر, ni de « ou » long ; un surlignage qui débordait
 
 - **Aucune parole n'est écrite dans le programme** : il copie l'arabe, la lecture et le sens de `CONTENU-PRIERE-ET-ABLUTIONS.md` et de `INVOCATIONS-QUOTIDIENNES.md`. Une parole longue se coupe seulement là où le document met une virgule ;
   les morceaux mis bout à bout doivent refaire la parole entière, sinon le programme s'arrête.
-- **La virgule arabe ne s'affiche jamais** : dans la police du Mushaf, elle se dessine comme un autre signe. En fin de ligne on l'enlève ; au milieu, on laisse un blanc.
+- **La virgule arabe ne s'affiche jamais** : elle n'est pas de la parole. Une ligne finit de préférence à cet endroit.
 - Chaque page de la prière porte, dans le programme, le numéro du point du livret du cheikh Ibn Baz qu'elle suit.
 - Les dessins sont dans `outils/supports-vivants/supports/classe/`, la mise en page dans `moteur/feuilles.ts`.
 - **Deux versions partout, ablutions comprises** (pilote, 23/12) : une fille ne voit jamais une tête d'homme. Elle garde son voile ; à la page de la tête, elle l'a baissé, et ses cheveux ne sont pas dessinés : on voit la
   place à mouiller, en bleu.
 - **Selon l'âge** : la parole est plus ou moins grande, l'homme devient un garçon (sans barbe), la femme une fille ; la lecture en lettres latines et le sens sont cachés aux enfants et aux adolescents, visibles pour les adultes. Le reste est le même.
-- **La formule ﷺ** vient de `UthmanTahaNaskh`, l'autre police arabe de l'application : celle du français ne l'a pas.
+- **La formule ﷺ** vient de `UthmanTahaNaskh`, comme les paroles : la police du français ne l'a pas.
 - **Relus le 23/12 par un second agent** : 36 remarques sur les gestes, les dessins et les phrases, corrigées le même jour (les mains sur la poitrine, les pieds dans l'assise, l'index seul, la main droite pour l'eau, les
   pieds couverts d'une femme…). **Un enseignant doit encore les relire.**
 - **Les phrases sont en français et en anglais ; le poular attend** (pilote, 23/12). L'anglais est écrit directement en anglais, à partir du geste et de la source, jamais traduit (`anglais.py`). Les pages, les dessins, les paroles et leur
@@ -258,7 +273,7 @@ NODE_PATH=/opt/node22/lib/node_modules node exporter.js <adresse de la page> <do
 
 ## Contrôler
 
-`node outils/supports-vivants/essais/classe.js <adresse de la page>` relit chaque page telle qu'elle est dessinée : chaque mot du Coran, dans l'ordre et au signe près ; chaque verset fermé par son numéro ; des lignes d'un bord à l'autre ; rien qui se
-touche ; les 1 440 pages illustrées, dans les deux langues, avec un dessin assez grand.
+`node outils/supports-vivants/essais/classe.js <adresse de la page>` relit chaque page telle qu'elle est dessinée : chaque mot du Coran, dans l'ordre et au signe près ; chaque verset fermé par son numéro ; des lignes d'un bord à l'autre, sans trait
+trop long ; aucun ي final sans points hors du Coran ; rien qui se touche ; les 1 440 pages illustrées, dans les deux langues, avec un dessin assez grand.
 
 **Ce que cela ne prouve pas** : qu'un enfant de six ans lit bien à cette taille, sur son téléphone ; qu'il comprend un dessin du premier coup ; que les lignes et les gestes sont justes. Cela, c'est un enfant et un enseignant qui le diront.

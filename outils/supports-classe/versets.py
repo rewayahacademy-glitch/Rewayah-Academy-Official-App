@@ -81,7 +81,7 @@ SUITE = set(map(rang, SUITE))
 NEGATION, EXCEPTION, CONDITION, QUESTION, CELUI_QUI = ({simple(d + m.lstrip("*")) for m in L.split() for d in (DEVANT if m[0] == "*" else [""])} for L in (NEGATION, EXCEPTION, CONDITION, QUESTION, CELUI_QUI))
 SAUF = {simple(d + "إِلَّا") for d in DEVANT}
 ATTEND = set(map(rang, ATTEND))
-ATTENDENT = {simple(m).rstrip("\u06e1\u06e2") for m in ATTEND}  # « min », avec son soukoun, sans lui, ou avec son petit mim
+ATTENDENT = {simple(d + m).rstrip("\u06e1\u06e2") for m in ATTEND for d in ("", "وَ", "فَ")}  # « min », avec son soukoun, sans lui, ou avec son petit mim ; « et vers », « et sur » attendent aussi
 PORTE, LOIN = ({tuple(map(rang, k.split(" "))): v for k, v in D.items()} for D in (PORTE, LOIN))
 
 
@@ -110,9 +110,9 @@ def separe(a, b):
     if simple(a) in NEGATION or os_de(a).lstrip("وف") in FAMILLES:
         return 12, f"la ligne finit sur « {a} », loin de ce qu'il porte"
     if simple(a) in CONDITION | QUESTION:
-        return 8, f"la ligne finit sur « {a} », loin de ce qu'il porte"
+        return 11, f"la ligne finit sur « {a} », loin de ce qu'il porte"
     if simple(a) in EXCEPTION:
-        return 5, f"la ligne finit sur « {a} », loin de ce qu'il porte"
+        return 11, f"la ligne finit sur « {a} », loin de ce qu'il porte"
     if simple(a).rstrip("\u06e1\u06e2") in ATTENDENT:
         return 6, f"la ligne finit sur « {a} », qui attend le mot suivant"
     return 0, None

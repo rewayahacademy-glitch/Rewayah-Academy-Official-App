@@ -20,12 +20,13 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 
 ## Les voyelles
 
+- Dans le Mushaf, le ي en fin de mot s'écrit sans points ; dans nos syllabes, il en a deux. C'est la même lettre (leçon 9, ligne 2 ; leçon 12, ligne 9).
 - « Iyyâka » a un y doublé. « Î-yâ-ka » change la parole.
 - « Sabab-nâ », de la sourate 80, se dit avec un ṣâd. Avec un sîn, c'est « nous avons insulté ».
 
 ## Lire dans le Coran
 
-**Dans tout le livre.** On lit un verset d'un trait, et on s'arrête à sa fin. Si l'élève reprend son souffle au bout d'une rangée, il repart quelques mots plus haut. Le râ, épais ou fin, est partout : on l'imite, on ne l'exige pas.
+**Dans tout le livre.** On lit un verset d'un trait, et on s'arrête à sa fin. Si l'élève reprend son souffle au bout d'une rangée, il repart quelques mots plus haut. Le râ, épais ou fin, est partout : on l'imite, on ne l'exige pas. Dans le Mushaf, le ي en fin de mot s'écrit sans points ; dans nos syllabes et dans l'écriture de tous les jours, il en a deux. C'est la même lettre.
 
 **Leçon 1 et révision 1 : l'article « al ».**
 - On lit chaque mot seul, sans lier. Le ٱ se dit alors « a ».

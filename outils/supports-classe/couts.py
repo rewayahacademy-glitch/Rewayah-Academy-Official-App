@@ -24,7 +24,7 @@ def parole(ar):
     """Une parole qui n'est pas du Coran : les memes regles, ses mots ecrits comme le Mushaf les ecrit, le temps de les comparer. Une virgule est une pause : la ligne y finit de preference."""
     W = ar.split(" ")
     M = [("ٱ" + w[1:] if w.startswith("ال") else w).rstrip("،").replace("\u0652", "\u06e1") for w in W]
-    attend = [m.removeprefix("وَ") in ATTEND or m == "أَيُّهَا" for m in M]  # « et sur… », « ô toi… » : le mot suivant ne va pas a la ligne
+    attend = [m.removeprefix("وَ") in ATTEND or m.removeprefix("وَ") in ("أَيُّهَا", "أَشۡهَدُ") for m in M]  # « et sur… », « ô toi… », « et j'atteste… » : le mot suivant ne va pas a la ligne
     return [-0.8 if w.endswith("،") else max(c * (2 if 0 < c < 5 else 1), 6 * a) for w, c, a in zip(W, lignes(M), attend)]
 
 

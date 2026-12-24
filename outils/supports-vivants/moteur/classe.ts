@@ -26,8 +26,8 @@ type Taille = { debuts: Record<string, number>; P: Page[] };
  * `N8`, `N9` : une règle que l'étape 4 nomme, à la fin du livre (pilote, 23/12/2026). `court` : son nom, pour dire l'endroit ; `groupes` : la ligne où chaque cas commence, et son petit titre.
  */
 export type Unite = { s: number; code: string; titre?: string; court?: string; groupes?: [number, string][]; regle?: string; lettres?: string; colonnes?: [number, number]; entete?: string[]; passages?: number[]; lignes: string[]; phrases?: Record<string, string> };
-/** Ses pages : séance, première ligne, dernière ligne. Les lignes sont les mêmes pour tous les âges, avec le même numéro. Pour chaque verset (« séance:ligne »), `rangees` : le rang des mots qui ouvrent une nouvelle rangée ; `tailles` : celle de ses mots. `marques` : où une règle s'entend. */
-export type Lecture = { unites: Unite[]; pages: Record<Age, { debuts: Record<string, number>; P: [number, number, number][]; rangees: Record<string, number[]>; tailles: Record<string, number> }>; marques?: Record<string, Endroit[]> };
+/** Ses pages : séance, première ligne, dernière ligne. Les lignes sont les mêmes pour tous les âges, avec le même numéro. Pour chaque verset (« séance:ligne »), `rangees` : le rang des mots qui ouvrent une nouvelle rangée ; `tailles` : celle de ses mots. `marques` : où une règle s'entend ; `sansPoints` : la leçon et la ligne où l'on dit que le yâ final du Mushaf n'a pas de points. */
+export type Lecture = { unites: Unite[]; pages: Record<Age, { debuts: Record<string, number>; P: [number, number, number][]; rangees: Record<string, number[]>; tailles: Record<string, number> }>; marques?: Record<string, Endroit[]>; sansPoints?: [number, number] };
 export type Classe = { tailles: Record<Age, Taille>; lettres: Lecture; voyelles: Lecture; lecture: Lecture; /** Le nom des sourates des phrases. */ sourates: Record<string, string>; formes: { points: Parameters<typeof ajouterPoints>[0]; descend: Parameters<typeof ajouterPoints>[1]; boites: Record<string, Boite> }; illustres: Illustres };
 export type Sourate = { s: number; nom: string; /** Le nom tel que le mushaf l'imprime. */ titre: string; basmala: string; v: string[] };
 
@@ -80,7 +80,7 @@ export class Livre {
   dessin(): string {
     if (this.illustre) return pageIllustree(this.C.illustres, this.illustre, this.langue, this.i, this.age, { femme: this.femme, enfant: this.age !== "adultes" }, this.lecture[this.age]);
     if (this.genre === "coran") { const [s, em, L] = this.T.P[this.i]; return pageCoran(this.coran.find((x) => x.s === s)!, L, { em, debut: this.T.debuts[s] === this.i + 1, n: this.i + 1 }); }
-    const [q, a, b] = this.PL.P[this.i]; return pageLue(this.genre as Lu, this.age, this.unite(q), a, b, { n: this.premier + this.i, rangees: this.PL.rangees, tailles: this.PL.tailles, marques: this.lecteur.marques, versets: this.versets() });
+    const [q, a, b] = this.PL.P[this.i]; return pageLue(this.genre as Lu, this.age, this.unite(q), a, b, { n: this.premier + this.i, rangees: this.PL.rangees, tailles: this.PL.tailles, marques: this.lecteur.marques, sansPoints: this.lecteur.sansPoints, versets: this.versets() });
   }
   /** La page, dans une place de `W` sur `H`, aussi grande que possible. Les polices doivent être prêtes (`polices`). */
   dessiner(W: number, H: number): HTMLElement {

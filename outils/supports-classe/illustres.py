@@ -17,6 +17,7 @@ from itertools import combinations
 from PIL import ImageFont
 
 import anglais
+import versets
 
 NU = re.compile("[\u064b-\u065f\u0670\u0640\u06e1\u08f0\u200e\u200f،]")
 nu = lambda t: NU.sub("", t).replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ٱ", "ا").replace("ى", "ي").replace("ة", "ه")
@@ -227,7 +228,7 @@ def paroles(depot, document="docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.
 
 def invocations(depot):
     t = open(os.path.join(depot, "docs/current/SUPPORTS-BIBLIOTHEQUE/INVOCATIONS-QUOTIDIENNES.md"), encoding="utf8").read()
-    P, R, moment = [], {}, ""
+    P, R, moment, V = [], {}, "", versets.mushaf()
     for l in t.split("\n"):
         if l.startswith("### "):
             moment = l[4:].strip()
@@ -249,6 +250,11 @@ def invocations(depot):
         if "<br>" in ar or femme and n not in NOTES or "à confirmer" in quand:
             raise SystemExit(f"invocation {n} : une forme de plus, ou un point a confirmer")
         R[f"inv-{n}"] = dict(ar=ar, lit=lit, fr=fr.rstrip("."))
+        if v := re.match(r"Coran (\d+):(\d+)", source):  # du Coran : l'ecriture du Mushaf, au signe pres. Seule la premiere lettre perd la chadda de sa liaison avec le mot d'avant, qu'on ne dit pas
+            W, M, seul = [[versets.rang(m) for m in X] for X in (V[int(v[1]), int(v[2])], ar.split(" "))] + [lambda m: m[0] + m[1:3].replace("\u0651", "") + m[3:]]
+            if not any(seul(W[i]) == seul(M[0]) and W[i + 1:i + len(M)] == M[1:] for i in range(len(W))):
+                raise SystemExit(f"invocation {n} : ces mots ne sont plus ceux du verset {v[1]}:{v[2]}")
+            R[f"inv-{n}"]["coran"] = f"{v[1]}:{v[2]}"
         P.append(dict(moment=moment, dessin=dessin, geste=geste, parole=f"inv-{n}", **plus))
     if [p["parole"] for p in P] != [f"inv-{n}" for n in range(1, 20)]:
         raise SystemExit("la liste des invocations n'a pas ses dix-neuf paroles, dans l'ordre")

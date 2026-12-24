@@ -8,7 +8,7 @@
  * Ici, on dessine. Où finissent les lignes et les pages se décide avant, une fois pour toutes (`composer.ts`), et se relit (outils/supports-classe). Aucun texte n'est écrit ici : ceux du Coran viennent du
  * Moushaf de l'application, les autres des livres.
  */
-import { BAS, BD, BG, boite, c, cadre, coins, DR, fenetre, G, haute, large, largeur, LARGE, lettre, lignesDe, Marque, milieu, numero, ornement, parole, phrase, pied, pleine, posee, rect, reperes, rond, rosace, t, taillePour, TITRE, ARABE, tete, teteFine, trait, versetsDe } from "./dessin";
+import { assiette, BAS, BD, BG, boite, c, cadre, coins, DR, fenetre, G, haute, large, largeur, LARGE, lettre, lignesDe, Marque, milieu, numero, ornement, parole, phrase, pied, pleine, posee, rect, reperes, rond, rosace, t, taillePour, TITRE, ARABE, COURANTE, tete, teteFine, trait, versetsDe } from "./dessin";
 import { allonger, mesurer, Place } from "./ligne";
 import type { Age, Classe, Lecture, Sourate, Unite } from "./classe";
 import { dessin, Langue, Livre3, livreEn, NOMS } from "./illustre";
@@ -27,13 +27,17 @@ export const morceaux = (S: Sourate, l: number[]): Marque[] => { const E: Marque
 const fondsVersets = (P: (Place & Marque)[], y: number, h: number, em: number, r: number) => {
   let x = BD, s = ""; P.forEach((p, k) => { const q = P[k + 1]; if (q && q.v === p.v) return; const fin = q ? G + ((p.x - p.large + q.x) / 2) * em : BG, a = x === BD ? r : 0, b = q ? 0 : r; s += coins(fin, y, x - fin, h, [b, a, a, b], p.v! % 2 ? c.bande : c.autre); x = fin; }); return s;
 };
-export const pageCoran = (S: Sourate, L: number[][], { em, debut, n, traits = 4 }: { em: number; debut: boolean; n: number; traits?: number }) => {
-  const nom = `سُورَةُ ${S.titre}`, v1 = L[0][0], v2 = L[L.length - 1].at(-3)!, haut = (h: number, y: number) => rect(0, 0, LARGE, h, c.fort) + versetsDe(nom, v1, v2, DR, y, 34, c.douxFort) + t(S.s === 1 ? "الجزء ١" : "الجزء ٣٠", G, y, 34, c.douxFort, { f: ARABE, a: "end" }), y0 = debut ? (S.basmala ? HAUTS.basmala : HAUTS.nom) : HAUTS.suite, pas = Math.min(PAS[1] * em, (BAS + blanc - y0) / L.length), h = pas - blanc;
+/** Vrai pour la ligne qui ferme la sourate : elle peut rester au milieu (pilote, 23/12/2026, 21 h 56). */
+const finDeSourate = (S: Sourate, l: number[]) => l.at(-3) === S.v.length && l.at(-1) === S.v[S.v.length - 1].split(" ").length;
+/** Le plus grand blanc d'une dernière ligne, en cadratins, avant de la poser au milieu : dans le Coran, puis pour la dernière rangée d'un verset, dans un livre de lecture. */
+export const COURTE = { coran: 0.55, phrase: 1 };
+export const pageCoran = (S: Sourate, L: number[][], { em, debut, n }: { em: number; debut: boolean; n: number }) => {
+  const nom = `سُورَةُ ${S.titre}`, v1 = L[0][0], v2 = L[L.length - 1].at(-3)!, haut = (h: number, y: number) => rect(0, 0, LARGE, h, c.fort) + versetsDe(nom, v1, v2, DR, y, 34, c.douxFort) + t(S.s === 1 ? "الجزء ١" : "الجزء ٣٠", G, y, 34, c.douxFort, { f: ARABE, a: "end" }), y0 = debut ? (S.basmala ? HAUTS.basmala : HAUTS.nom) : HAUTS.suite, pas = Math.min(PAS[1] * em, (BAS + blanc - y0) / L.length), h = pas - blanc, E = L.map((l) => morceaux(S, l)), base = h / 2 + assiette(E.flatMap((X) => X.flatMap((m) => m.mot ?? [])), h, em);
   let s = ""; if (debut) {
     s += haut(190, 60) + t(nom, 500, 146, 84, c.surFort, { f: ARABE }) + ornement(G + 28, 124, 70, c.douxFort) + ornement(DR - 28, 124, 70, c.douxFort);
-    if (S.basmala) s += parole(S.basmala, G, DR, 328, 114, 6);
+    if (S.basmala) s += parole(S.basmala, G, DR, 328, 114, ARABE);
   } else s += haut(84, 58);
-  L.forEach((l, i) => { const y = y0 + i * pas, P = pleine(morceaux(S, l), G, DR, em, traits); s += fondsVersets(P, y, h, em, 30) + posee(P, G, y + h / 2 + 0.21 * em, em); });
+  L.forEach((l, i) => { const y = y0 + i * pas, P = pleine(E[i], G, DR, em, finDeSourate(S, l) ? COURTE.coran : undefined); s += fondsVersets(P, y, h, em, 30) + posee(P, G, y + base, em); });
   return s + pied(n, n === 1 ? "fr" : undefined);
 };
 
@@ -105,12 +109,13 @@ const etirer = (R: Rang[], place: number, e: number) => {
   const peu = R.length < 5 ? 1.35 : 1, h = (r: Rang, k: number) => r.h * Math.min(k, AERE[r.s] * (r.s === "cases" ? peu : 1)), tout = (k: number) => R.reduce((n, r) => n + h(r, k), 0) + e * (R.length - 1); let a = 0.5, b = 1.9; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (tout(m) <= place) a = m; else b = m; } return new Map(R.map((r) => [r, h(r, a)]));
 };
 
-type Reste = { n: number; rangees: Record<string, number[]>; tailles: Record<string, number>; marques?: Record<string, Endroit[]>; versets?: string };
+type Reste = { n: number; rangees: Record<string, number[]>; tailles: Record<string, number>; marques?: Record<string, Endroit[]>; sansPoints?: [number, number]; versets?: string };
+const dire = (o: Reste, u: Unite, a: number, b: number) => o.sansPoints?.[0] === u.s && o.sansPoints[1] >= a && o.sansPoints[1] <= b;
 /** Une page des lettres ou des voyelles : un seul tableau, le numéro de chaque ligne dans sa colonne, à droite. */
 const pageTable = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste) => {
   const M = 866, y0 = 108, T = titreTable(u, a), nom = nomUnite(u), R = rangs(livre, age, u, a, b, o.rangees, o.tailles), P = placePour(livre, u, a), H = etirer(R, P.bas - P.y, 0), h = (r: Rang) => H.get(r)!, bas = P.y + R.reduce((n, r) => n + h(r), 0), m = MESURES[livre][age], lignes = `${nom} · ${a === b ? `ligne ${a}` : `lignes ${a} à ${b}`}`;
   let s = cadre() + reperes(NOM[livre], lignes) + coins(G, y0, DR - G, bas - y0, [16, 16, 16, 16], c.fond) + coins(G, y0, DR - G, T, [16, 16, 0, 0], c.lavis) + coins(M, P.y, DR - M, bas - P.y, [0, 0, 16, 0], c.lavis), y = P.y, vues = false;
-  if (a > 1) s += t(`${nom}, la suite`, 500, y0 + 39, 28, c.surLavis, { f: TITRE, g: 700 }); else if (u.regle) s += t(u.regle, 500, y0 + 64, 58, c.surLavis, { f: ARABE }) + t(`${nom}${u.titre ? ` · ${u.titre}` : ""}`, 500, y0 + 112, 28, c.surLavis, { g: 700 }); else s += t(nom, 500, y0 + (u.titre ? 60 : 69), 50, c.surLavis, { f: TITRE, g: 700 }) + (u.titre ? t(u.titre, 500, y0 + 108, 29, c.surLavis) : "");
+  if (a > 1) s += t(`${nom}, la suite`, 500, y0 + 39, 28, c.surLavis, { f: TITRE, g: 700 }); else if (u.regle) s += t(u.regle, 500, y0 + 56, 50, c.surLavis, { f: COURANTE }) + t(`${nom}${u.titre ? ` · ${u.titre}` : ""}`, 500, y0 + 118, 28, c.surLavis, { g: 700 }); else s += t(nom, 500, y0 + (u.titre ? 60 : 69), 50, c.surLavis, { f: TITRE, g: 700 }) + (u.titre ? t(u.titre, 500, y0 + 108, 29, c.surLavis) : "");
   const C = R.filter((r): r is Cases => r.s === "cases"), lettres = C.filter((r) => r.X.every((x) => x.replace(/[\u200d]|\p{M}/gu, "").length === 1)), em1 = tailleCases(lettres, m.em, M - G, h), em2 = tailleCases(C.filter((r) => !lettres.includes(r)), Math.min(m.em, em1), M - G, h);
   R.forEach((r, k) => {
     const H1 = h(r), ligne = k ? trait(G, y, DR, y, c.filet, 2.4) : "";
@@ -118,13 +123,13 @@ const pageTable = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste
     else if (r.s === "groupe") s += rect(G, y, DR - G, H1, c.lavis) + ligne + t(r.t, 500, y + 38, 27, c.surLavis, { g: 700 });
     else if (r.s === "neuves") { const l = (M - G) / r.X.length, em = Math.min((H1 * 0.86) / haute(r.X), ...r.X.map((x) => (l * 0.72) / large(x)), m.em * 2.1); r.X.forEach((x, i) => { const d = M - i * l; s += lettre(x, d - l / 2, milieu(y, H1, em, r.X), em) + (i ? trait(d, y, d, y + H1, c.filet, 2.4) + coins(d - 47, y, 46, 44, [0, 0, 0, 14], c.lavis) + t(String(i + 1), d - 24, y + 32, 25, c.surLavis, { g: 700 }) : ""); }); s += t("1", (M + DR) / 2, y + H1 / 2 + 11, 31, c.surLavis, { g: 700 }); }
     else {
-      if (r.s === "phrase") { const [x0, x1] = PHRASE.table; s += rect(G, y, M - G, H1, c.bande) + ligne; r.R.forEach((q, j) => { const p = H1 / r.R.length, em = r.em, X = pleine(rangee(r.X, q, 0), x0, x1, em); s += surligner(o.marques?.[`${u.s}:${r.n}`] ?? [], X, x0, y + (j + 0.5) * p + 0.21 * em, em) + posee(X, x0, y + (j + 0.5) * p + 0.21 * em, em); }); }
+      if (r.s === "phrase") { const [x0, x1] = PHRASE.table; s += rect(G, y, M - G, H1, c.bande) + ligne; r.R.forEach((q, j) => { const p = H1 / r.R.length, em = r.em, X = pleine(rangee(r.X, q, 0), x0, x1, em, q[1] === r.X.length ? COURTE.phrase : undefined), base = y + (j + 0.5) * p + assiette(r.X, p, em); s += surligner(o.marques?.[`${u.s}:${r.n}`] ?? [], X, x0, base, em) + posee(X, x0, base, em); }); }
       else { if (r.vue) { s += rect(G, y, M - G, H1, c.autre); vues = true; } s += ligne + cases(r, G, M, y, H1, lettres.includes(r) ? em1 : em2, o.marques?.[`${u.s}:${r.n}`]); }
       s += t(String(r.n), (M + DR) / 2, y + H1 / 2 + 11, 31, c.surLavis, { g: 700 });
     }
     y += H1;
   });
-  s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" }); return s + pied(o.n);
+  s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" }); return s + pied(o.n, undefined, dire(o, u, a, b));
 };
 
 /** Une page de « Lire dans le Coran ». Une syllabe est dans une case ; un mot du Coran a sa bande à lui ; un verset entier est d'un trait, versetsDe, sur une seule bande. */
@@ -142,11 +147,11 @@ const pageBandes = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Rest
       const W = r.X.map((x) => large(x.slice(1)) * em2), reste = (libre(r) - W.reduce((n, w) => n + w, 0)) / W.length, base = milieu(y, H1, em2, r.X.map((x) => x.slice(1))); let x1 = B; r.X.forEach((x, i) => { const l = W[i] + reste, d = i ? x1 : BD; s += coins(x1 - l, y, d - x1 + l, H1, [26, 26, 26, 26], coul) + surMot(x.slice(1), i, E, x1 - l / 2, base, em2) + lettre(x, x1 - l / 2, base, em2); x1 -= l + P.e; }); s += numero(r.n, N, y + H1 / 2, sur);
     } else if (r.s === "phrase") {
       const [x0, x1] = PHRASE.bande, em = r.em, p = H1 / r.R.length; s += rect(BG, y, BD - BG, H1, coul, 30) + numero(r.n, N, y + H1 / 2, sur);
-      r.R.forEach((q, j) => { const X = pleine(rangee(r.X, q, finVerset(livre, u, r.v)), x0, x1, em), base = y + (j + 0.5) * p + 0.21 * em; s += surligner(E, X, x0, base, em) + posee(X, x0, base, em); });
+      r.R.forEach((q, j) => { const X = pleine(rangee(r.X, q, finVerset(livre, u, r.v)), x0, x1, em, q[1] === r.X.length ? COURTE.phrase : undefined), base = y + (j + 0.5) * p + assiette(r.X, p, em); s += surligner(E, X, x0, base, em) + posee(X, x0, base, em); });
     }
     y += H1 + P.e;
   }
-  return s + pied(o.n, u.s === 1 && a === 1 ? "fr" : undefined);
+  return s + pied(o.n, u.s === 1 && a === 1 ? "fr" : undefined, dire(o, u, a, b));
 };
 
 /** La première page d'« Apprendre à lire » : les vingt-huit lettres ensemble, chacune avec ses trois formes. */
@@ -175,15 +180,15 @@ export const pageIllustree = (I: Classe["illustres"], livre: Livre3, langue: Lan
   // En haut : dans les invocations, ce que l'on fait (« Au réveil, on dit : ») ; ailleurs, le moment, et la phrase vient sous le dessin.
   const place = W - largeur(titre, 28) - 40, dit = court ? P.geste : P.moment, T0 = [52, 48, 44].find((k) => largeur(dit, k, TITRE, 700) <= place) ?? 38, L0 = T0 > 38 ? [dit] : lignesDe(dit, place, 38, { f: TITRE, g: 700 }); s += rect(0, 0, LARGE, 160, c.fort) + phrase(L0, G, 80 + T0 * 0.37 - ((L0.length - 1) * T0 * 1.25) / 2, T0, c.surFort, { a: "start", f: TITRE, g: 700 }, 1.25) + t(titre, DR, 98, 28, c.douxFort, { a: "end" });
   type Bloc = { h: number; dessine: (y: number, h: number) => string }; const H: Bloc[] = [], boiteTexte = (L: { l: string[]; T: number; coul: string; o?: Parameters<typeof t>[5]; avant?: number }[], plus = 0, bas?: (y: number) => string, marge = 28): Bloc => { const h = L.reduce((n, x) => n + x.l.length * x.T * 1.32 + (x.avant ?? 0), 0) + 2 * marge + plus; return { h, dessine: (y, H1) => { let z = rect(BG, y, BD - BG, H1, c.autre, 30), k = y + (H1 - h) / 2 + marge; for (const x of L) { k += x.avant ?? 0; z += phrase(x.l, 500, k + x.T * 0.94, x.T, x.coul, x.o, 1.32); k += x.l.length * x.T * 1.32; } return z + (bas?.(k) ?? ""); } }; };
-  if (P.passage) { const ar = I.paroles.takbir.ar, L = lignesDe(P.passage, 470, 33); H.push({ h: 112, dessine: (y, h) => rect(BG, y, BD - BG, h, c.autre, 30) + rect(560, y + 10, BD - 570, h - 20, c.bande, 22) + phrase(L, G + 8, y + h / 2 + 12 - ((L.length - 1) * 42) / 2, 33, c.encre, { a: "start" }, 1.27) + parole(ar, 588, BD - 34, milieu(y, h, 66, ar.split(" ")), 66, 3) }); }
+  if (P.passage) { const ar = I.paroles.takbir.ar, L = lignesDe(P.passage, 560, 33); H.push({ h: 112, dessine: (y, h) => rect(BG, y, BD - BG, h, c.autre, 30) + rect(650, y + 10, BD - 660, h - 20, c.bande, 22) + phrase(L, G + 8, y + h / 2 + 12 - ((L.length - 1) * 42) / 2, 33, c.encre, { a: "start" }, 1.27) + parole(ar, 678, BD - 38, milieu(y, h, 66, ar.split(" "), COURANTE), 66) }); }
   const seul = P.dessin === "ordre" || P.dessin === "unites", iDessin = H.length; H.push({ h: 0, dessine: () => "" });
   if (!court) { const T = P.parole ? 38 : 46, L = lignesDe(P.geste, W - 24, T), f = !P.parole && P.fois; H.push(boiteTexte([{ l: L, T, coul: c.encre }], f ? 58 : 0, f ? (y) => fois(f, eau, langue, 500, y + 44) : undefined, P.parole ? 20 : 32)); }
   const texteBas: Parameters<typeof boiteTexte>[0] = []; let femme: Bloc | null = null;
   if (P.parole) {
-    const R = I.paroles[P.parole], L = R.lignes[age][1].map((l) => l.replace(/\s+/g, " ").trim()), em = R.lignes[age][0];
-    L.forEach((l) => H.push({ h: em * 1.5 + 34, dessine: (y, h) => rect(BG, y, BD - BG, h, c.bande, 30) + parole(l, G, DR, milieu(y, h, em, l.split(" ")), em) }));
+    const R = I.paroles[P.parole], L = R.lignes[age][1].map((l) => l.replace(/\s+/g, " ").trim()), em = R.lignes[age][0], f = R.coran ? ARABE : COURANTE; // une demande qui est un verset du Coran garde l'écriture du Moushaf
+    L.forEach((l) => H.push({ h: em * 1.5 + 34, dessine: (y, h) => rect(BG, y, BD - BG, h, c.bande, 30) + parole(l, G, DR, milieu(y, h, em, l.split(" "), f), em, f) }));
     if (P.fois) H.push({ h: 58, dessine: (y, h) => fois(P.fois!, eau, langue, 500, y + h / 2 + 12) });
-    if (P.noteAr) { const ar = P.noteAr, m = Math.min(92, taillePour([ar], 420, 92)); femme = { h: 134, dessine: (y, h) => rect(BG, y, BD - BG, h, c.bande, 30) + t(P.note!, G + 8, y + h / 2 + 11, 33, c.encre, { a: "start" }) + parole(ar, DR - 10 - 430, DR - 10, milieu(y, h, m, ar.split(" ")), m) }; H.push(femme); }
+    if (P.noteAr) { const ar = P.noteAr, m = Math.min(92, taillePour([ar], 420, 92)); femme = { h: 134, dessine: (y, h) => rect(BG, y, BD - BG, h, c.bande, 30) + t(P.note!, G + 8, y + h / 2 + 11, 33, c.encre, { a: "start" }) + parole(ar, DR - 10 - 430, DR - 10, milieu(y, h, m, ar.split(" "), COURANTE), m) }; H.push(femme); }
     if (lire) texteBas.push({ l: lignesDe(R.lit, W - 40, 38), T: 38, coul: c.accent }, { l: lignesDe(langue === "fr" ? R.fr : I.en.paroles[P.parole].sens, W - 40, 35, { g: 500 }), T: 35, coul: c.encre, o: { g: 500 }, avant: 8 }); if (lire && P.noteLit) texteBas.push({ l: lignesDe(`${P.note} ${P.noteLit}`, W - 40, 33), T: 33, coul: c.accent, avant: 10 });
   }
   if (P.note && !P.noteAr) texteBas.push({ l: lignesDe(P.note, W - 40, 31, { g: 500 }), T: 31, coul: c.doux, o: { g: 500 }, avant: texteBas.length ? 12 : 0 }); if (texteBas.length) H.push(boiteTexte(texteBas));
