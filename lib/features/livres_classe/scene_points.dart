@@ -432,7 +432,13 @@ class _PeintreScene extends CustomPainter {
       l.taille.valeur,
       seule: seule,
     );
-    final double k = math.min(p.hauteur / t.height, p.permis / t.width);
+    // Un mot s'ecrit sous l'un d'eux : s'il n'a pas sa place, tous la lui font.
+    final double hauteur =
+        p.hauteur -
+        (mentions.isNotEmpty && moteur.plan.nomsSerres
+            ? EtenduePoints.hauteurMention * l.taille.valeur
+            : 0);
+    final double k = math.min(hauteur / t.height, p.permis / t.width);
     _ecrire(
       canvas,
       t,
@@ -447,7 +453,7 @@ class _PeintreScene extends CustomPainter {
       EtenduePoints.hauteurMention * l.taille.valeur / m.height,
       p.permis / m.width,
     );
-    _ecrire(canvas, m, p.ancre + Offset(-m.width * km / 2, p.hauteur), km);
+    _ecrire(canvas, m, p.ancre + Offset(-m.width * km / 2, hauteur), km);
   }
 
   /// Un mot, son coin en [ou], a l'echelle [k].
@@ -564,6 +570,7 @@ class DecorPoints extends CustomPainter {
     required this.plan,
     required this.palette,
     required this.marges,
+    required this.titreADroite,
     this.moteur,
   }) : super(repaint: moteur);
 
@@ -577,6 +584,9 @@ class DecorPoints extends CustomPainter {
   /// decor va jusqu'au bord de l'ecran.
   final EdgeInsets marges;
 
+  /// Vrai en arabe : le titre est a droite, le soleil passe a gauche.
+  final bool titreADroite;
+
   /// L'horloge des vagues et des nuages ; `null` : pas de mer.
   final MoteurPoints? moteur;
 
@@ -584,6 +594,7 @@ class DecorPoints extends CustomPainter {
   bool shouldRepaint(DecorPoints ancien) =>
       !identical(ancien.plan, plan) ||
       ancien.palette != palette ||
+      ancien.titreADroite != titreADroite ||
       ancien.marges != marges;
 
   @override
@@ -611,12 +622,17 @@ class DecorPoints extends CustomPainter {
     final double t = moteur?.temps ?? 0;
     final double u = plan.em / 330;
     final double sol = plan.sol, mer = plan.horizon;
-    canvas.drawCircle(
-      Offset(tout.left + tout.width * 0.76, plan.soleil(moteur?.soleil ?? 0)),
-      plan.rayonSoleil,
-      Paint()..color = c[3],
-    );
     final double clair = moteur?.nuages ?? 1;
+    final bool debout =
+        plan.forme == FormePoints.telephone ||
+        plan.forme == FormePoints.tabletteDebout;
+    canvas.drawCircle(
+      plan.soleil(moteur?.soleil ?? 0, titreADroite: titreADroite),
+      plan.rayonSoleil,
+      // Debout, celles qui attendent sont dans le ciel : il s'efface avec les
+      // nuages, le temps d'une lettre seule.
+      Paint()..color = c[3].withValues(alpha: debout ? clair : 1),
+    );
     final Paint nuage = Paint()..color = c[4].withValues(alpha: clair);
     void nuages(double x, double y, double k, double periode) {
       final double pas = math.sin(t * 2 * math.pi / periode) * 40 * u;
@@ -630,6 +646,9 @@ class DecorPoints extends CustomPainter {
 
     final double haut = plan.barre + 44 * u;
     switch (plan.forme) {
+      // Sur deux rangs, les lettres ont tout le ciel.
+      case FormePoints.telephone when plan.rangs == 2:
+        break;
       case FormePoints.telephone:
       case FormePoints.tabletteDebout:
         nuages(0.05, haut + 40 * u, 1, 46);
@@ -684,7 +703,11 @@ class DecorPoints extends CustomPainter {
     final double haut = plan.forme == FormePoints.telephone
         ? plan.barre + 4
         : plan.barre * 0.4;
-    final double loin = (plan.lettres.pas + plan.lettres.cote) * plan.em + 14;
+    final double loin =
+        ((plan.lettres.nombre - plan.rangs) / 2 * plan.lettres.pas +
+                plan.lettres.cote) *
+            plan.em +
+        14;
     final double sous = math.max(
       40,
       plan.ligne - plan.lettres.hautJuste * plan.em - haut - 8,

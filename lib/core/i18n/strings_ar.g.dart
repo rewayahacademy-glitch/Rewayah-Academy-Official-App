@@ -19656,15 +19656,15 @@ class _Traductions$livresClasse$jeuPoints$ar extends Traductions$livresClasse$je
 	@override String get aToi => 'دورك';
 	@override String get aVous => 'دوركم';
 	@override String get atchoum => 'آه… آه… عطسة!';
-	@override String get louange => 'الْحَمْدُ لِلَّهِ';
 	@override late final _Traductions$livresClasse$jeuPoints$enfant$ar enfant = _Traductions$livresClasse$jeuPoints$enfant$ar._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$adolescent$ar adolescent = _Traductions$livresClasse$jeuPoints$adolescent$ar._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$adulte$ar adulte = _Traductions$livresClasse$jeuPoints$adulte$ar._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$poser$ar poser = _Traductions$livresClasse$jeuPoints$poser$ar._(_root);
-	@override String cest({required Object nom}) => 'هذه ${nom}!';
-	@override String sansPoint({required Object nom}) => 'هذه بلا نقاط: إنها ${nom}.';
-	@override String zoneDessus({required Object rang, required Object nom}) => 'فوق الحرف ${rang}، ${nom}';
-	@override String zoneDessous({required Object rang, required Object nom}) => 'تحت الحرف ${rang}، ${nom}';
+	@override late final _Traductions$livresClasse$jeuPoints$lus$ar lus = _Traductions$livresClasse$jeuPoints$lus$ar._(_root);
+	@override String cest({required Object nom}) => 'هذه ⁨${nom}⁩!';
+	@override String sansPoint({required Object nom}) => 'هذه بلا نقاط: إنها ⁨${nom}⁩.';
+	@override String zoneDessus({required Object rang, required Object nom}) => 'فوق الحرف ⁨${rang}⁩، ⁨${nom}⁩';
+	@override String zoneDessous({required Object rang, required Object nom}) => 'تحت الحرف ⁨${rang}⁩، ⁨${nom}⁩';
 	@override Map<String, String> get lettres => {
 		'ا': 'ألف',
 		'ء': 'همزة',
@@ -34534,7 +34534,6 @@ class _Traductions$livresClasse$jeuPoints$enfant$ar extends Traductions$livresCl
 	// Translations
 	@override String get voir => 'هذه حروفك الثلاثة. انظر جيدًا إلى نقاطها.';
 	@override String get vu => 'نظرت جيدًا';
-	@override String get reponse => 'يَرْحَمُكَ اللَّهُ';
 	@override String get envoles => 'لكن يا بلال… النقاط! لقد طارت!';
 	@override String get pareilles => 'بلا نقاط، كلها متشابهة!';
 	@override String get perdues => 'بلا نقاط، تختلط علينا الحروف!';
@@ -34614,6 +34613,23 @@ class _Traductions$livresClasse$jeuPoints$poser$ar extends Traductions$livresCla
 	@override String get dessous1 => 'ضع نقطة تحتها.';
 	@override String get dessous2 => 'ضع نقطتين تحتها.';
 	@override String get ventre1 => 'ضع نقطة في بطنها.';
+}
+
+// Path: livresClasse.jeuPoints.lus
+class _Traductions$livresClasse$jeuPoints$lus$ar extends Traductions$livresClasse$jeuPoints$lus$fr {
+	_Traductions$livresClasse$jeuPoints$lus$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String dessus1({required Object nom}) => '⁨${nom}⁩، نقطة فوقها';
+	@override String dessus2({required Object nom}) => '⁨${nom}⁩، نقطتان فوقها';
+	@override String dessus3({required Object nom}) => '⁨${nom}⁩، ثلاث نقاط فوقها';
+	@override String dessous1({required Object nom}) => '⁨${nom}⁩، نقطة تحتها';
+	@override String dessous2({required Object nom}) => '⁨${nom}⁩، نقطتان تحتها';
+	@override String ventre1({required Object nom}) => '⁨${nom}⁩، نقطة في بطنها';
+	@override String aucun({required Object nom}) => '⁨${nom}⁩، بلا نقاط';
+	@override String juste({required Object lettre}) => '⁨${lettre}⁩: صحيح.';
 }
 
 // Path: classe.entree.demo.roles

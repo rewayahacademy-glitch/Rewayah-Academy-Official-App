@@ -24308,11 +24308,9 @@
       "aToi": "Your turn",
       "aVous": "Your turn",
       "atchoum": "Ah… ah… achoo!",
-      "louange": "Praise be to Allah.",
       "enfant": {
         "voir": "Here are your three letters. Look closely at their dots.",
         "vu": "I looked closely",
-        "reponse": "May Allah have mercy on you!",
         "envoles": "But, Bilal… the dots! They flew away!",
         "pareilles": "Without their dots, they all look the same!",
         "perdues": "Without the dots, we mix up the letters!",
@@ -24371,6 +24369,16 @@
         "dessous1": "Put one dot below.",
         "dessous2": "Put two dots below.",
         "ventre1": "Put one dot in its belly."
+      },
+      "lus": {
+        "dessus1": "{nom}, one dot above",
+        "dessus2": "{nom}, two dots above",
+        "dessus3": "{nom}, three dots above",
+        "dessous1": "{nom}, one dot below",
+        "dessous2": "{nom}, two dots below",
+        "ventre1": "{nom}, one dot in its belly",
+        "aucun": "{nom}, no dot",
+        "juste": "{lettre}: that's right."
       },
       "cest": "This is {nom}!",
       "sansPoint": "This one has no dot: it is {nom}.",

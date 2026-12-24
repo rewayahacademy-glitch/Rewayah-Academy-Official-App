@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/domain/enums.dart' show InterfaceMode;
 import '../../core/i18n/strings.g.dart';
 import '../../core/livres_classe/jeu_points_donnees.g.dart';
 import '../../core/livres_classe/lettres_du_jeu.dart';
@@ -13,11 +14,11 @@ import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/partie_points.dart';
 import '../../core/theme/app_color_pair.dart';
-import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_typography.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/entete_page.dart' show DisqueRetour;
 import '../../core/widgets/page_immersive.dart';
@@ -163,10 +164,11 @@ class _JeuPointsPageEtat extends ConsumerState<JeuPointsPage> {
             ),
     );
     if (refuse || panne) return page;
-    // La scene a ses couleurs, claires ou sombres : les boutons les suivent.
+    // La scene a ses couleurs, claires ou sombres : les boutons les suivent. Et
+    // ses tailles : elles viennent de l'ecran, la meme chose pour tous.
     return Theme(
       data: AppTheme.pour(
-        AppMetriques.of(context).mode,
+        InterfaceMode.standard,
         palette == AppPaletteJeu.nuit ? Brightness.dark : Brightness.light,
       ),
       child: page,
@@ -248,7 +250,6 @@ class _JeuEtat extends State<_Jeu> {
       taille,
       formes: PartiePoints(lettres).formes,
       bas: bas,
-      mention: widget.age != AgeLivre.enfants,
     );
     if (_moteur case final MoteurPoints m) {
       m.plan = plan;
@@ -264,6 +265,11 @@ class _JeuEtat extends State<_Jeu> {
     final HistoirePoints histoire = _histoire = HistoirePoints(
       age: widget.age,
       moteur: moteur,
+      annoncer: (String phrase) => SemanticsService.sendAnnouncement(
+        View.of(context),
+        phrase,
+        Directionality.of(context),
+      ),
       hasard: widget.hasard,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -308,6 +314,12 @@ class _JeuEtat extends State<_Jeu> {
     final bool consigne =
         h.consigne != null && (r == null || plan.bulleKhadija != null);
     final bool sousLeCiel = telephoneCouche || plan.forme == FormePoints.large;
+    final Widget? bulle = r == null
+        ? null
+        : Positioned.fromRect(
+            rect: _placeBulle(plan, r.qui),
+            child: _bulle(plan, r, h, textes),
+          );
     return <Widget>[
       Positioned.fill(
         child: AnimatedSwitcher(
@@ -334,6 +346,8 @@ class _JeuEtat extends State<_Jeu> {
                       plan: plan,
                       palette: palette,
                       marges: widget.marges,
+                      titreADroite:
+                          Directionality.of(context) == TextDirection.rtl,
                       moteur: moteur.berce ? moteur : null,
                     ),
                   ),
@@ -376,6 +390,9 @@ class _JeuEtat extends State<_Jeu> {
             corps: plan.corpsTexte,
           ),
         ),
+      // De meme pour une phrase qui passe seule : un point qui s'envole ne
+      // disparait pas dessous. Celle qui attend est un bouton : elle est devant.
+      if (r != null && !r.touche) ?bulle,
       Positioned.fill(
         child: Semantics(
           container: true,
@@ -393,42 +410,27 @@ class _JeuEtat extends State<_Jeu> {
           ),
         ),
       ),
-      if (r != null)
-        Positioned.fromRect(
-          rect: _placeBulle(plan, r.qui),
-          child: _bulle(plan, r, h, textes),
-        ),
+      if (r != null && r.touche) ?bulle,
       if (h.actif) ..._touches(plan, h, moteur, textes),
       if (h.moment == MomentPoints.voir)
-        _boutons(plan, <Widget>[
-          ActionPrincipale(
-            key: JeuPointsPage.vuKey,
-            libelle: switch (widget.age) {
-              AgeLivre.enfants => textes.enfant.vu,
-              AgeLivre.adolescents => textes.adolescent.vu,
-              AgeLivre.adultes => textes.adulte.vu,
-            },
-            pilule: true,
-            pleineLargeur: false,
-            onPress: h.vu,
-          ),
+        _boutons(plan, <ActionPrincipale>[
+          _principal(plan, JeuPointsPage.vuKey, switch (widget.age) {
+            AgeLivre.enfants => textes.enfant.vu,
+            AgeLivre.adolescents => textes.adolescent.vu,
+            AgeLivre.adultes => textes.adulte.vu,
+          }, h.vu),
         ]),
       if (fin)
-        _boutons(plan, <Widget>[
-          ActionPrincipale(
-            key: JeuPointsPage.rejouerKey,
-            libelle: textes.rejouer,
-            pilule: true,
-            pleineLargeur: false,
-            onPress: h.rejouer,
-          ),
+        _boutons(plan, <ActionPrincipale>[
+          _principal(plan, JeuPointsPage.rejouerKey, textes.rejouer, h.rejouer),
           if (widget.onRetour != null)
             ActionPrincipale(
               key: JeuPointsPage.fermerKey,
               libelle: textes.fermer,
               niveau: NiveauAction.secondaire,
               pilule: true,
-              pleineLargeur: false,
+              pleineLargeur: plan.boutonsEnColonne,
+              margeHorizontaleReduite: plan.boutonsEnColonne,
               onPress: widget.onRetour,
             ),
         ]),
@@ -446,13 +448,22 @@ class _JeuEtat extends State<_Jeu> {
       if (!h.resultat[i].sue) i: _aRenforcer,
   };
 
-  /// Les lettres dont le nom se voit, pour le lecteur d'ecran.
+  /// Les lettres dont le nom se voit, pour le lecteur d'ecran ; avec leurs
+  /// points quand on les voit aussi. Tant qu'il cherche, une lettre qui n'en a
+  /// pas ne se dit pas plus qu'elle ne se voit.
   String? _lues(MoteurPoints moteur, Map<int, String> mentions) {
     final List<int> rangs = moteur.nommees.toList()..sort();
     if (rangs.isEmpty) return null;
+    final PartiePoints partie = moteur.partie;
+    final bool tout = moteur.entieres || _histoire!.moment == MomentPoints.fin;
     return <String>[
       for (final int i in rangs)
-        <String>[nomDe(moteur.partie.lettres[i]), ?mentions[i]].join(', '),
+        <String>[
+          tout || partie.finie(i)
+              ? lueDe(partie.lettres[i])
+              : nomDe(partie.lettres[i]),
+          ?mentions[i],
+        ].join(', '),
     ].join('. ');
   }
 
@@ -511,30 +522,72 @@ class _JeuEtat extends State<_Jeu> {
     );
   }
 
+  /// « J'ai bien regarde », puis « Rejouer » : le seul bouton plein du jeu.
+  static ActionPrincipale _principal(
+    PlanPoints plan,
+    Key cle,
+    String libelle,
+    VoidCallback onPress,
+  ) => ActionPrincipale(
+    key: cle,
+    libelle: libelle,
+    pilule: true,
+    pleineLargeur: plan.boutonsEnColonne,
+    margeHorizontaleReduite: plan.boutonsEnColonne,
+    onPress: onPress,
+  );
+
   /// Les boutons, a la place de la reserve ([PlanPoints.boutons]) : elle est
   /// vide a ce moment-la. L'un sur l'autre entre Khadija et Bilal, au
   /// telephone ; ailleurs sur une ligne. Sur une tablette ou un ordinateur, on
   /// les lit de plus loin : ils grandissent.
-  Widget _boutons(PlanPoints plan, List<Widget> boutons) {
+  ///
+  /// Un bouton garde sa hauteur, plus que celle d'un doigt : c'est son texte
+  /// qui se resserre quand la place manque.
+  Widget _boutons(PlanPoints plan, List<ActionPrincipale> boutons) {
     final bool petit =
         plan.forme == FormePoints.telephone ||
         plan.forme == FormePoints.telephoneCouche;
     final MediaQueryData ecran = MediaQuery.of(context);
     final double texte = ecran.textScaler.scale(1).clamp(1, 1.4).toDouble();
+    final bool colonne = plan.boutonsEnColonne;
+    final double marges = 2 * (colonne ? AppSpacing.sm : AppSpacing.xl);
+    final TextStyle style = AppTypography.graisse(
+      Theme.of(context).textTheme.labelLarge ?? const TextStyle(),
+      FontWeight.w700,
+    );
+    double mots = 0;
+    for (final ActionPrincipale b in boutons) {
+      final TextPainter mot = TextPainter(
+        text: TextSpan(text: b.libelle, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: TextScaler.noScaling,
+        maxLines: 1,
+      )..layout();
+      mots = colonne ? math.max(mots, mot.width) : mots + mot.width;
+      mot.dispose();
+    }
+    final double place = colonne
+        ? plan.boutons.width - marges
+        : plan.boutons.width -
+              boutons.length * marges -
+              (boutons.length - 1) * AppSpacing.md;
     return Positioned.fromRect(
       rect: plan.boutons,
       child: MediaQuery(
         data: ecran.copyWith(
-          textScaler: TextScaler.linear(petit ? texte : texte * _grand),
+          textScaler: TextScaler.linear(
+            math.min(petit ? texte : texte * _grand, place * 0.98 / mots),
+          ),
         ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
+        child: Center(
           child: Flex(
-            direction: plan.boutonsEnColonne ? Axis.vertical : Axis.horizontal,
+            direction: colonne ? Axis.vertical : Axis.horizontal,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              for (final (int i, Widget b) in boutons.indexed) ...<Widget>[
-                if (i > 0) plan.boutonsEnColonne ? Ecart.vSm : Ecart.hMd,
+              for (final (int i, ActionPrincipale b)
+                  in boutons.indexed) ...<Widget>[
+                if (i > 0) colonne ? Ecart.vSm : Ecart.hMd,
                 b,
               ],
             ],
@@ -559,8 +612,16 @@ class _JeuEtat extends State<_Jeu> {
     final bool titre = plan.forme != FormePoints.telephoneCouche;
     // Une tablette, un ordinateur se lisent de plus loin.
     final bool petit = plan.forme == FormePoints.telephone;
-    final TextStyle? grand = petit ? styles.titleMedium : styles.headlineSmall;
-    final TextStyle? moyen = petit ? styles.bodySmall : styles.titleMedium;
+    final TextStyle grand = ciel.applyTo(
+      (petit ? styles.titleMedium : styles.headlineSmall) ?? const TextStyle(),
+    );
+    final TextStyle moyen = ciel.applyTo(
+      (petit ? styles.bodySmall : styles.titleMedium) ?? const TextStyle(),
+    );
+    // En arabe, une ligne garde la hauteur et l'assise des autres langues : le
+    // titre ne monte pas au bord de l'ecran.
+    StrutStyle ligne(TextStyle style) =>
+        StrutStyle.fromTextStyle(style, forceStrutHeight: true);
     final double large = math.min(plan.titre, plan.taille.width);
     return Positioned.fromRect(
       // Le milieu du haut est a la consigne, sur un ecran large.
@@ -583,22 +644,32 @@ class _JeuEtat extends State<_Jeu> {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            textes.titre,
-                            style: ciel.applyTo(grand ?? const TextStyle()),
+                    // Une largeur finie, plus grande que tous les titres : sans
+                    // elle, un texte arabe se mesure a un dixieme de point pres
+                    // et « الدرس 2 » tombait sur deux lignes.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: plan.taille.width * 4,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              textes.titre,
+                              style: grand,
+                              strutStyle: ligne(grand),
+                            ),
                           ),
-                        ),
-                        if (lecon != null && lettresDuJeu.containsKey(lecon))
-                          Text(
-                            nomDeLaSeance(lecon),
-                            style: ciel.applyTo(moyen ?? const TextStyle()),
-                          ),
-                      ],
+                          if (lecon != null && lettresDuJeu.containsKey(lecon))
+                            Text(
+                              nomDeLaSeance(lecon),
+                              style: moyen,
+                              strutStyle: ligne(moyen),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

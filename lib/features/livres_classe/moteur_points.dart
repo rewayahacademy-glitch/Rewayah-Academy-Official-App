@@ -612,13 +612,10 @@ class MoteurPoints extends ChangeNotifier {
     return switch (arrangement) {
       ArrangementPoints.dehors => Offset(
         berce ? -_plan.em * (1.2 + i) : _plan.lettre(i, n).dx,
-        berce ? _plan.ligne : _plan.ligne + _plan.em * 0.3,
+        _plan.lettre(i, n).dy + (berce ? 0 : _plan.em * 0.3),
       ),
       ArrangementPoints.rangee => _plan.lettre(i, n),
-      ArrangementPoints.superposees => Offset(
-        _plan.zone.center.dx,
-        _plan.ligne,
-      ),
+      ArrangementPoints.superposees => _plan.ensemble,
       ArrangementPoints.seule =>
         i == devant ? _plan.seule : _plan.auLarge(i, n, devant),
       ArrangementPoints.parties =>

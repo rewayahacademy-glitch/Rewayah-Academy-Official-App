@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/domain/enums.dart' show InterfaceMode;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres_classe/jeu_points_donnees.g.dart';
 import 'package:rewayah_academy/core/livres_classe/lettres_du_jeu.dart';
@@ -49,7 +50,9 @@ const Map<String, (Size, EdgeInsets)> _ecrans = <String, (Size, EdgeInsets)>{
   'couche': (Size(844, 390), EdgeInsets.only(bottom: 21)),
   'petit-couche': (Size(640, 360), EdgeInsets.zero),
   'tablette': (Size(820, 1180), EdgeInsets.only(top: 24, bottom: 20)),
+  'tablette-768': (Size(768, 1024), EdgeInsets.only(top: 20)),
   'tablette-couchee': (Size(1180, 820), EdgeInsets.only(top: 24, bottom: 20)),
+  'tablette-1024': (Size(1024, 768), EdgeInsets.only(top: 20)),
   'ordinateur-1280': (Size(1280, 800), EdgeInsets.zero),
   'ordinateur-1440': (Size(1440, 900), EdgeInsets.zero),
 };
@@ -76,6 +79,7 @@ Future<void> _ouvrir(
   String lecon = 'L2',
   double echelleTexte = 1,
   bool calme = false,
+  InterfaceMode interfaceMode = InterfaceMode.standard,
 }) async {
   final (Size taille, EdgeInsets marges) = _ecrans[ecran]!;
   if (calme) {
@@ -94,6 +98,7 @@ Future<void> _ouvrir(
       ),
       surcharges: _surcharges(),
       echelleTexte: echelleTexte,
+      interfaceMode: interfaceMode,
     ),
   );
   await _passer(tester, 2500);
@@ -263,18 +268,9 @@ void main() {
     expect(<PosePoint?>[
       for (int i = 0; i < 6; i++) m.partie.pose(i),
     ], everyElement(isNull));
-    // La louange et sa reponse passent seules, en arabe avec leurs voyelles.
+    // L'eternuement suffit a l'histoire : aucune invocation dans un jeu sans
+    // les mots du directeur (pilote, 24/12/2026). Le reste attend l'enfant.
     await _passer(tester, 1600);
-    expect(_bulle(tester), '${_t.louange} ${HistoirePoints.louangeArabe}');
-    expect(_parleur(tester), QuiPoints.bilal);
-    await _passer(tester, 2900);
-    expect(
-      _bulle(tester),
-      '${_t.enfant.reponse} ${HistoirePoints.reponseArabe}',
-    );
-    expect(_parleur(tester), QuiPoints.khadija);
-    await _passer(tester, 2900);
-    // Le reste attend l'enfant.
     for (final String phrase in <String>[
       _t.enfant.envoles,
       _t.enfant.pareilles,
@@ -315,8 +311,6 @@ void main() {
     // Il eternue encore ; cette fois, sans aide.
     expect(_bulle(tester), _t.atchoum);
     await _passer(tester, 2700);
-    await _toucher(tester);
-    await _toucher(tester);
     expect(_bulle(tester), _t.enfant.encore);
     await _toucher(tester);
     expect(_aToi(tester), isTrue);
@@ -590,7 +584,7 @@ void main() {
         for (int k = 0; k < 40; k++) {
           await tester.pump(const Duration(milliseconds: 20));
           final LettrePoints l = m.lettres[bord];
-          penche = math.max(penche, l.radians.abs());
+          penche = math.max(penche, l.angle.valeur.abs());
           final Rect r = m.plan.cadre(
             m.partie.formes[bord],
             l.place,
@@ -604,7 +598,7 @@ void main() {
             reason: '$ecran, lettre $bord',
           );
         }
-        expect(penche, greaterThan(0.08), reason: 'elle dit non');
+        expect(penche, greaterThan(5), reason: 'elle dit non, en degres');
       }
       await tester.pumpWidget(const SizedBox());
     }
@@ -616,7 +610,7 @@ void main() {
     await _ouvrir(tester);
     await tester.tap(find.byKey(JeuPointsPage.vuKey));
     await _passer(tester, 2700);
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 3; i++) {
       await _toucher(tester);
     }
     final MoteurPoints m = _moteur(tester);
@@ -632,9 +626,7 @@ void main() {
       await _passer(tester, 2300);
     }
     await _passer(tester, 2700);
-    for (int i = 0; i < 3; i++) {
-      await _toucher(tester);
-    }
+    await _toucher(tester);
     await _passer(tester, 700);
     expect(_aToi(tester), isTrue);
     // Seul, sa premiere erreur : on le lui dit, la main ne vient pas encore.
@@ -663,7 +655,7 @@ void main() {
       origine + m.points[0].place,
       kind: PointerDeviceKind.mouse,
     );
-    await g.moveTo(origine + const Offset(200, 80));
+    await g.moveTo(origine + Offset(30, m.plan.zone.bottom - 10));
     await _passer(tester, 120);
     expect(m.tenu, 0);
     await g.up();
@@ -702,7 +694,7 @@ void main() {
     expect(_moteur(tester).partie.lettres, <String>['ج', 'ح', 'خ']);
     await tester.tap(find.byKey(JeuPointsPage.vuKey));
     await _passer(tester, 2700);
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 3; i++) {
       await _toucher(tester);
     }
     expect(_consigne(tester), '${_t.aToi} ${_t.poser.ventre1}');
@@ -716,8 +708,6 @@ void main() {
     await _passer(tester, 800);
     await _remplir(tester, 2);
     await _passer(tester, 4600);
-    await _toucher(tester);
-    await _toucher(tester);
     await _toucher(tester);
     await _passer(tester, 700);
     expect(_aToi(tester), isTrue);
@@ -736,7 +726,7 @@ void main() {
     await _ouvrir(tester);
     await tester.tap(find.byKey(JeuPointsPage.vuKey));
     await _passer(tester, 2700);
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 3; i++) {
       await _toucher(tester);
     }
     final MoteurPoints m = _moteur(tester);
@@ -801,9 +791,10 @@ void main() {
       });
       for (final (String ecran, String lecon, double texte)
           in <(String, String, double)>[
-            ('tout-petit', 'L2', 1),
-            ('tout-petit', 'L2', 2),
+            ('tout-petit', 'L1', 1),
+            ('tout-petit', 'L1', 2),
             ('petit', 'L1', 1),
+            ('tablette-768', 'L1', 1),
             ('telephone', 'L2', 1),
           ]) {
         await _ouvrir(tester, ecran: ecran, lecon: lecon, echelleTexte: texte);
@@ -871,8 +862,6 @@ void main() {
       expect(_bulle(tester), _t.enfant.voir);
       await tester.tap(find.byKey(JeuPointsPage.vuKey));
       await _passer(tester, 2700);
-      await _toucher(tester);
-      await _toucher(tester);
       // Pas de lettre une par une : droit a « sans aide ».
       expect(_bulle(tester), _t.enfant.encore);
       await _toucher(tester);
@@ -930,7 +919,13 @@ void main() {
     await _passer(tester, 2000);
     expect(find.byType(PharePoints), findsNothing);
     expect(_bulle(tester), _t.adolescent.finDeux);
-    expect(find.bySemanticsLabel('bâ, À renforcer. tâ. thâ'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        'bâ, un point dessous, À renforcer. tâ, deux points dessus. '
+        'thâ, trois points dessus',
+      ),
+      findsOneWidget,
+    );
     // Une autre partie, tout de suite.
     await tester.tap(find.byKey(JeuPointsPage.rejouerKey));
     await _passer(tester, 800);
@@ -963,7 +958,127 @@ void main() {
     }
     await _passer(tester, 2000);
     expect(_bulle(tester), '${_t.adulte.fin} ${_t.adulte.finTout}');
-    expect(find.bySemanticsLabel('dâl. dhâl. khâ'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        'dâl, sans point. dhâl, un point dessus. khâ, un point dessus',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('au lecteur d\'ecran : combien de points, et ou ; une lettre '
+      'reussie s\'annonce', (WidgetTester tester) async {
+    for (final (AgeLivre age, String lecon, String entieres, List<String> dites)
+        in <(AgeLivre, String, String, List<String>)>[
+          (
+            AgeLivre.adolescents,
+            'L2',
+            'bâ, un point dessous. tâ, deux points dessus. '
+                'thâ, trois points dessus',
+            <String>[
+              'bâ, un point dessous\u00a0: c\'est juste.',
+              'tâ, deux points dessus\u00a0: c\'est juste.',
+              'thâ, trois points dessus\u00a0: c\'est juste.',
+            ],
+          ),
+          (
+            AgeLivre.adultes,
+            'L4',
+            'jîm, un point dans son ventre. ḥâ, sans point. '
+                'khâ, un point dessus',
+            <String>[
+              'jîm, un point dans son ventre\u00a0: c\'est juste.',
+              'khâ, un point dessus\u00a0: c\'est juste.',
+            ],
+          ),
+        ]) {
+      await _ouvrir(tester, age: age, lecon: lecon);
+      final MoteurPoints m = _moteur(tester);
+      // On les regarde : tout se dit.
+      expect(find.bySemanticsLabel(entieres), findsOneWidget);
+      await _jusquaSeul(tester);
+      // Sans leurs points : leurs noms seulement. Que l'une n'en ait pas, c'est
+      // a lui de le savoir.
+      final List<String> noms = m.partie.lettres.map(nomDe).toList();
+      expect(find.bySemanticsLabel(noms.join('. ')), findsOneWidget);
+      await _passer(tester, 700);
+      tester.takeAnnouncements();
+      final List<String> entendu = <String>[];
+      for (int i = 0; i < 3; i++) {
+        if (m.partie.formes[i].nombre == 0) continue;
+        await _remplir(tester, i);
+        entendu.addAll(
+          tester.takeAnnouncements().map(
+            (CapturedAccessibilityAnnouncement a) => a.message,
+          ),
+        );
+        if (i == 0) {
+          expect(
+            find.bySemanticsLabel(
+              <String>[lueDe(m.partie.lettres[0]), ...noms.skip(1)].join('. '),
+            ),
+            findsOneWidget,
+          );
+        }
+      }
+      expect(entendu, dites);
+      await _passer(tester, 2000);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets(
+    'un point qui s\'envole passe devant la phrase ; celle qui attend '
+    'est devant tout',
+    (WidgetTester tester) async {
+      List<Type> ordre() => tester
+          .widgetList(
+            find.byWidgetPredicate(
+              (Widget w) => w is BullePoints || w is ScenePoints,
+            ),
+          )
+          .map((Widget w) => w.runtimeType)
+          .toList();
+      await _ouvrir(tester);
+      await tester.tap(find.byKey(JeuPointsPage.vuKey));
+      await _passer(tester, 1400);
+      expect(_bulle(tester), _t.atchoum);
+      expect(ordre(), <Type>[BullePoints, ScenePoints]);
+      // Un toucher sur cette phrase la passe, comme partout ailleurs.
+      await tester.tapAt(tester.getCenter(find.byKey(BullePoints.cle)));
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(_bulle(tester), _t.enfant.envoles);
+      expect(ordre(), <Type>[ScenePoints, BullePoints]);
+    },
+  );
+
+  testWidgets('en arabe, « الدرس 2 » tient sur une ligne, sur chaque ecran', (
+    WidgetTester tester,
+  ) async {
+    await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    for (final String ecran in _ecrans.keys) {
+      if (ecran.contains('couche') && !ecran.startsWith('tablette')) continue;
+      for (final double texte in <double>[1, 2]) {
+        await _ouvrir(tester, ecran: ecran, echelleTexte: texte);
+        final RenderParagraph p = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.textContaining('الدرس'),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(_lignes(p), 1, reason: '$ecran, texte x $texte');
+        // Le numero se voit, sur la meme ligne que le mot.
+        final int ou = p.text.toPlainText().indexOf('2');
+        final List<ui.TextBox> numero = p.getBoxesForSelection(
+          TextSelection(baseOffset: ou, extentOffset: ou + 1),
+        );
+        expect(numero, hasLength(1), reason: '$ecran, texte x $texte');
+        expect(numero.single.right, greaterThan(numero.single.left));
+        expect(numero.single.bottom, lessThanOrEqualTo(p.size.height + 4));
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
   });
 
   testWidgets('moins d\'animations : rien ne bouge, tout se joue', (
@@ -989,7 +1104,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 1600));
     expect(m.points[0].place, m.plan.maison(0));
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 3; i++) {
       await _toucher(tester);
     }
     await tester.pumpAndSettle();
@@ -1012,8 +1127,6 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 1200));
     await tester.pump(const Duration(milliseconds: 1600));
-    await _toucher(tester);
-    await _toucher(tester);
     await _toucher(tester);
     await tester.pumpAndSettle();
     expect(m.vise, isNull);
@@ -1146,6 +1259,9 @@ void main() {
         ('texte agrandi', AgeLivre.enfants, 2, AppLocale.fr),
         ('en arabe', AgeLivre.adultes, 1, AppLocale.ar),
         ('en anglais', AgeLivre.adolescents, 1.3, AppLocale.en),
+        ('un enfant, en arabe', AgeLivre.enfants, 1, AppLocale.ar),
+        ('un enfant, en anglais', AgeLivre.enfants, 1.3, AppLocale.en),
+        ('texte agrandi, en arabe', AgeLivre.adolescents, 2, AppLocale.ar),
       ]) {
     for (final String ecran in _ecrans.keys) {
       testWidgets('rien ne deborde : $nom, $ecran', (
@@ -1160,6 +1276,27 @@ void main() {
     }
   }
 
+  // Ses tailles viennent de l'ecran : l'Interface guidee n'y grossit pas les
+  // boutons jusque sur les personnages.
+  for (final String ecran in <String>[
+    'tout-petit',
+    'telephone',
+    'couche',
+    'tablette-1024',
+  ]) {
+    testWidgets('en Interface guidee, la meme scene : $ecran', (
+      WidgetTester tester,
+    ) async {
+      await _ouvrir(tester, ecran: ecran, interfaceMode: InterfaceMode.enfant);
+      await _raconter(tester, AgeLivre.enfants, '${ecran}_guidee');
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byKey(JeuPointsPage.rejouerKey)).height,
+        lessThan(72),
+      );
+    });
+  }
+
   test('chaque lettre du jeu a un nom, que les polices savent ecrire', () {
     Set<int> police(String fichier) =>
         LecteurPolice('assets/fonts/$fichier').couverture;
@@ -1170,6 +1307,8 @@ void main() {
     void ecrit(String texte, Set<int> polices) {
       expect(texte, isNotEmpty);
       for (final int signe in texte.runes) {
+        // Ils isolent un nom dans une phrase en arabe ; rien ne s'en dessine.
+        if (signe == 0x2068 || signe == 0x2069) continue;
         expect(
           polices,
           contains(signe),
@@ -1196,6 +1335,44 @@ void main() {
     );
   });
 
+  test('aucune invocation, aucun nom d\'Allah dans le jeu, sans les mots du '
+      'directeur (pilote, 24/12/2026)', () {
+    List<String> phrases(Object? noeud) => switch (noeud) {
+      final String s => <String>[s],
+      final Map<String, Object?> m => <String>[
+        for (final Object? v in m.values) ...phrases(v),
+      ],
+      _ => <String>[],
+    };
+    for (final String langue in <String>['fr', 'en', 'ar']) {
+      final Map<String, Object?> tout = jsonDecode(
+        File('assets/i18n/$langue.i18n.json').readAsStringSync(),
+      ) as Map<String, Object?>;
+      final List<String> jeu = phrases(
+        (tout['livresClasse']! as Map<String, Object?>)['jeuPoints'],
+      );
+      expect(jeu.length, greaterThan(60), reason: langue);
+      for (final String phrase in jeu) {
+        final String nu = phrase.replaceAll(
+          RegExp('[\u064b-\u065f\u0670]'),
+          '',
+        );
+        expect(
+          nu,
+          isNot(
+            matches(
+              RegExp(
+                'الله|لله|الحمد|سبحان|allah|hamd|louange|praise|mis[eé]ricorde',
+                caseSensitive: false,
+              ),
+            ),
+          ),
+          reason: langue,
+        );
+      }
+    }
+  });
+
   group('images des autres lecons', skip: sautSansCapture, () {
     for (final String lecon in <String>[
       'L1',
@@ -1216,7 +1393,7 @@ void main() {
           await _photo(tester, 'lecon_${ecran}_${lecon}_a');
           await tester.tap(find.byKey(JeuPointsPage.vuKey));
           await _passer(tester, 3400);
-          for (int i = 0; i < 5; i++) {
+          for (int i = 0; i < 3; i++) {
             await _toucher(tester);
             await _passer(tester, 660);
           }
@@ -1253,15 +1430,12 @@ Future<void> _raconter(WidgetTester tester, AgeLivre age, String ecran) async {
   }
 
   await photo('voir');
+  _boutonsEntiers(tester, <Key>[JeuPointsPage.vuKey]);
   await tester.tap(find.byKey(JeuPointsPage.vuKey));
   if (age == AgeLivre.enfants) {
     await _passer(tester, 1360);
     await photo('atchoum');
     await _passer(tester, 2200);
-    await photo('louange');
-    await suite();
-    await photo('reponse');
-    await suite();
     await photo('envoles');
     await suite(1000);
     await photo('pareilles');
@@ -1276,8 +1450,6 @@ Future<void> _raconter(WidgetTester tester, AgeLivre age, String ecran) async {
       await _passer(tester, 2200);
     }
     await _passer(tester, 2700);
-    await suite();
-    await suite();
     await photo('encore');
     await suite();
   } else {
@@ -1305,23 +1477,45 @@ Future<void> _raconter(WidgetTester tester, AgeLivre age, String ecran) async {
   await photo('juste');
   await _remplir(tester, 2);
   await _passer(tester, 4700);
-  // Les deux boutons, entiers, dans leur place : l'un sur l'autre au telephone
-  // debout, ailleurs sur une ligne.
-  final PlanPoints plan = _moteur(tester).plan;
-  final Rect place = plan.boutons
-      .shift(tester.getTopLeft(find.byType(ScenePoints)))
-      .inflate(1);
+  // L'un sur l'autre au telephone debout, ailleurs sur une ligne.
+  _boutonsEntiers(tester, <Key>[
+    JeuPointsPage.rejouerKey,
+    JeuPointsPage.fermerKey,
+  ]);
   final Rect rejouer = tester.getRect(find.byKey(JeuPointsPage.rejouerKey));
   final Rect fermer = tester.getRect(find.byKey(JeuPointsPage.fermerKey));
-  for (final Rect r in <Rect>[rejouer, fermer]) {
-    expect(place.contains(r.topLeft), isTrue, reason: '$r dans $place');
-    expect(place.contains(r.bottomRight), isTrue, reason: '$r dans $place');
-  }
-  if (plan.boutonsEnColonne) {
-    expect(rejouer.center.dx, moreOrLessEquals(fermer.center.dx, epsilon: 1));
+  if (_moteur(tester).plan.boutonsEnColonne) {
+    expect(rejouer.left, moreOrLessEquals(fermer.left, epsilon: 1));
+    expect(rejouer.width, moreOrLessEquals(fermer.width, epsilon: 1));
     expect(rejouer.bottom, lessThan(fermer.top));
   } else {
     expect(rejouer.center.dy, moreOrLessEquals(fermer.center.dy, epsilon: 1));
   }
   await photo('fin');
+}
+
+/// Combien de lignes prend [p], celles qu'on ne voit pas comprises.
+int _lignes(RenderParagraph p) {
+  final TextStyle style = (p.text as TextSpan).style!;
+  final double ligne = p.textScaler.scale(style.fontSize!) * style.height!;
+  return (p.size.height / ligne).round();
+}
+
+/// Chaque bouton tient dans sa place, a la hauteur d'un doigt ; ses mots tiennent
+/// sur une ligne : c'est le texte qui se resserre, jamais le bouton.
+void _boutonsEntiers(WidgetTester tester, List<Key> cles) {
+  final Rect place = _moteur(tester).plan.boutons
+      .shift(tester.getTopLeft(find.byType(ScenePoints)))
+      .inflate(1);
+  for (final Key cle in cles) {
+    final Rect r = tester.getRect(find.byKey(cle));
+    expect(place.contains(r.topLeft), isTrue, reason: '$r dans $place');
+    expect(place.contains(r.bottomRight), isTrue, reason: '$r dans $place');
+    expect(r.height, greaterThanOrEqualTo(48), reason: '$cle : $r');
+    expect(r.width, greaterThanOrEqualTo(48), reason: '$cle : $r');
+    final RenderParagraph mots = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.byKey(cle), matching: find.byType(RichText)),
+    );
+    expect(_lignes(mots), 1, reason: '$cle : ses mots sur une ligne');
+  }
 }

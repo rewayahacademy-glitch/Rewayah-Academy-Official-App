@@ -18868,11 +18868,11 @@ class _Traductions$livresClasse$jeuPoints$en extends Traductions$livresClasse$je
 	@override String get aToi => 'Your turn';
 	@override String get aVous => 'Your turn';
 	@override String get atchoum => 'Ah… ah… achoo!';
-	@override String get louange => 'Praise be to Allah.';
 	@override late final _Traductions$livresClasse$jeuPoints$enfant$en enfant = _Traductions$livresClasse$jeuPoints$enfant$en._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$adolescent$en adolescent = _Traductions$livresClasse$jeuPoints$adolescent$en._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$adulte$en adulte = _Traductions$livresClasse$jeuPoints$adulte$en._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$poser$en poser = _Traductions$livresClasse$jeuPoints$poser$en._(_root);
+	@override late final _Traductions$livresClasse$jeuPoints$lus$en lus = _Traductions$livresClasse$jeuPoints$lus$en._(_root);
 	@override String cest({required Object nom}) => 'This is ${nom}!';
 	@override String sansPoint({required Object nom}) => 'This one has no dot: it is ${nom}.';
 	@override String zoneDessus({required Object rang, required Object nom}) => 'Above letter ${rang}, ${nom}';
@@ -33195,7 +33195,6 @@ class _Traductions$livresClasse$jeuPoints$enfant$en extends Traductions$livresCl
 	// Translations
 	@override String get voir => 'Here are your three letters. Look closely at their dots.';
 	@override String get vu => 'I looked closely';
-	@override String get reponse => 'May Allah have mercy on you!';
 	@override String get envoles => 'But, Bilal… the dots! They flew away!';
 	@override String get pareilles => 'Without their dots, they all look the same!';
 	@override String get perdues => 'Without the dots, we mix up the letters!';
@@ -33275,6 +33274,23 @@ class _Traductions$livresClasse$jeuPoints$poser$en extends Traductions$livresCla
 	@override String get dessous1 => 'Put one dot below.';
 	@override String get dessous2 => 'Put two dots below.';
 	@override String get ventre1 => 'Put one dot in its belly.';
+}
+
+// Path: livresClasse.jeuPoints.lus
+class _Traductions$livresClasse$jeuPoints$lus$en extends Traductions$livresClasse$jeuPoints$lus$fr {
+	_Traductions$livresClasse$jeuPoints$lus$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String dessus1({required Object nom}) => '${nom}, one dot above';
+	@override String dessus2({required Object nom}) => '${nom}, two dots above';
+	@override String dessus3({required Object nom}) => '${nom}, three dots above';
+	@override String dessous1({required Object nom}) => '${nom}, one dot below';
+	@override String dessous2({required Object nom}) => '${nom}, two dots below';
+	@override String ventre1({required Object nom}) => '${nom}, one dot in its belly';
+	@override String aucun({required Object nom}) => '${nom}, no dot';
+	@override String juste({required Object lettre}) => '${lettre}: that\'s right.';
 }
 
 // Path: salle.preparation.eleve.guidee

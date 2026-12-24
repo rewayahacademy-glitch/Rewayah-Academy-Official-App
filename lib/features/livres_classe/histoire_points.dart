@@ -46,7 +46,6 @@ class RepliquePoints {
     this.qui,
     this.texte, {
     required this.pose,
-    this.arabe,
     this.touche = false,
   });
 
@@ -58,9 +57,6 @@ class RepliquePoints {
 
   /// Comment il se tient.
   final DessinJeu pose;
-
-  /// La parole en arabe, avec ses voyelles.
-  final String? arabe;
 
   /// Vrai : elle attend un toucher. Faux : elle passe seule.
   final bool touche;
@@ -81,14 +77,21 @@ typedef ResultatLettre = ({String lettre, bool sue});
 /// Elle ne garde rien sur l'appareil ni sur le serveur.
 class HistoirePoints extends ChangeNotifier {
   /// Cree l'histoire pour cet [age], jouee sur [moteur].
-  HistoirePoints({required this.age, required this.moteur, math.Random? hasard})
-    : _hasard = hasard ?? math.Random();
+  HistoirePoints({
+    required this.age,
+    required this.moteur,
+    this.annoncer,
+    math.Random? hasard,
+  }) : _hasard = hasard ?? math.Random();
 
   /// L'age du lecteur : la taille qu'il a choisie dans le livre.
   final AgeLivre age;
 
   /// La scene.
   final MoteurPoints moteur;
+
+  /// Dit au lecteur d'ecran ce qu'aucune phrase n'ecrit.
+  final ValueChanged<String>? annoncer;
 
   final math.Random _hasard;
 
@@ -251,9 +254,7 @@ class HistoirePoints extends ChangeNotifier {
     _laisserFaire();
   }
 
-  /// Bilal eternue : les points s'envolent. Il loue Allah, Khadija lui repond
-  /// (Boukhari 6224) : la parole est montree en arabe, avec ses voyelles, et
-  /// seule, sans la phrase du jeu a cote.
+  /// Bilal eternue : les points s'envolent.
   Future<void> _eternuer() async {
     _afficher(
       RepliquePoints(QuiPoints.bilal, _t.atchoum, pose: DessinJeu.bilalAh),
@@ -266,27 +267,7 @@ class HistoirePoints extends ChangeNotifier {
     moteur.envoler(vent: true);
     await _attendre(AppMouvement.jeuEnvol);
     _khadija = DessinJeu.khadijaCalme;
-    await _dire(
-      QuiPoints.bilal,
-      _t.louange,
-      arabe: louangeArabe,
-      pose: DessinJeu.bilalLouange,
-      seul: AppMouvement.jeuParole,
-    );
-    await _dire(
-      QuiPoints.khadija,
-      _t.enfant.reponse,
-      arabe: reponseArabe,
-      pose: DessinJeu.khadijaCalme,
-      seul: AppMouvement.jeuParole,
-    );
   }
-
-  /// « Louange a Allah », comme dans « Les invocations quotidiennes ».
-  static const String louangeArabe = 'الْحَمْدُ لِلَّهِ';
-
-  /// « Qu'Allah te fasse misericorde », du meme livre.
-  static const String reponseArabe = 'يَرْحَمُكَ اللَّهُ';
 
   /// Sans leurs points, les lettres se confondent.
   Future<void> _decouvrir() async {
@@ -487,8 +468,12 @@ class HistoirePoints extends ChangeNotifier {
       );
     } else {
       _taire();
-      // Meme sans un mot : au clavier, une lettre faite n'a plus de place ou
-      // poser.
+      // Personne ne parle : a l'ecran, les points changent de couleur ; le
+      // lecteur d'ecran, lui, le dit.
+      annoncer?.call(
+        _t.lus.juste(lettre: lueDe(moteur.partie.lettres[lettre])),
+      );
+      // Au clavier, une lettre faite n'a plus de place ou poser.
       notifyListeners();
     }
     if (moteur.partie.terminee) unawaited(_jouer(_finir));
@@ -589,18 +574,9 @@ class HistoirePoints extends ChangeNotifier {
     QuiPoints qui,
     String texte, {
     required DessinJeu pose,
-    String? arabe,
     Duration? seul,
   }) {
-    _afficher(
-      RepliquePoints(
-        qui,
-        texte,
-        pose: pose,
-        arabe: arabe,
-        touche: seul == null,
-      ),
-    );
+    _afficher(RepliquePoints(qui, texte, pose: pose, touche: seul == null));
     return _attendre(seul);
   }
 
@@ -663,6 +639,24 @@ class HistoirePoints extends ChangeNotifier {
 
 /// Le nom d'une lettre, dans la langue de l'interface.
 String nomDe(String lettre) => t.livresClasse.jeuPoints.lettres[lettre] ?? '';
+
+/// Une lettre comme on la voit, pour le lecteur d'ecran : son nom, combien de
+/// points, et ou.
+String lueDe(String lettre) {
+  final String nom = nomDe(lettre);
+  final Traductions$livresClasse$jeuPoints$lus$fr lus =
+      t.livresClasse.jeuPoints.lus;
+  if (lettre == 'ج') return lus.ventre1(nom: nom);
+  final FormeLettre f = formesDesLettres[lettre]!;
+  return switch ((f.zone, f.nombre)) {
+    (_, 0) => lus.aucun(nom: nom),
+    (ZonePoints.dessus, 1) => lus.dessus1(nom: nom),
+    (ZonePoints.dessus, 2) => lus.dessus2(nom: nom),
+    (ZonePoints.dessus, _) => lus.dessus3(nom: nom),
+    (ZonePoints.dessous, 1) => lus.dessous1(nom: nom),
+    (ZonePoints.dessous, _) => lus.dessous2(nom: nom),
+  };
+}
 
 /// Le recit a ete repris au debut, ou l'ecran est ferme.
 class _Arretee implements Exception {

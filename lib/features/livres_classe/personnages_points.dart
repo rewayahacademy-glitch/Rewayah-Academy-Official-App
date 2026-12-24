@@ -284,13 +284,7 @@ class BullePoints extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints c) {
-      final bool arabeInterface =
-          Directionality.of(context) == TextDirection.rtl;
-      final String? arabe = replique.arabe;
-      // Dans une interface en arabe, la parole ne s'ecrit pas deux fois.
-      final String texte = arabe != null && arabeInterface
-          ? ''
-          : replique.texte;
+      final String texte = replique.texte;
       final bool suite = onSuite != null;
       final double corne = pointe == PointeBulle.aucune ? 0 : _corne;
       final bool cote =
@@ -304,12 +298,10 @@ class BullePoints extends StatelessWidget {
       final TexteQuiTient t = TexteQuiTient(
         context,
         texte: texte,
-        arabe: arabe,
         corps: corps,
         largeur: place,
         hauteur: hauteur,
         paire: paire,
-        enLigne: pointe == PointeBulle.aucune,
       );
       final Widget contenu = Padding(
         padding: const EdgeInsets.symmetric(horizontal: _bord, vertical: _haut),
@@ -338,11 +330,7 @@ class BullePoints extends StatelessWidget {
               ? Pressable(
                   key: cle,
                   onPress: onSuite,
-                  libelleSemantique: <String>[
-                    if (texte.isNotEmpty) texte,
-                    ?arabe,
-                    libelleSuite,
-                  ].join(' '),
+                  libelleSemantique: '$texte $libelleSuite',
                   arrondiFocus: AppRadius.arrondiLg,
                   // Le bouton dit deja la phrase : elle ne se lit pas deux
                   // fois.
@@ -390,8 +378,8 @@ class BullePoints extends StatelessWidget {
   );
 }
 
-/// Un texte, et sa parole en arabe, a la plus grande taille qui tient dans une
-/// boite ; ses lignes ont a peu pres la meme longueur.
+/// Un texte a la plus grande taille qui tient dans une boite ; ses lignes ont a
+/// peu pres la meme longueur.
 class TexteQuiTient {
   /// Mesure le texte. [serre] : jusqu'a quelle part de sa taille il se reduit
   /// pour tenir sur une seule ligne.
@@ -402,8 +390,6 @@ class TexteQuiTient {
     required double largeur,
     required double hauteur,
     required AppColorPair paire,
-    String? arabe,
-    bool enLigne = false,
     double serre = 1,
   }) {
     // `Text` herite du style autour de lui : la mesure aussi.
@@ -411,115 +397,72 @@ class TexteQuiTient {
     final TextStyle base = AppTypography.avecNomsDeLettres(
       autour.merge(Theme.of(context).textTheme.titleMedium),
     );
-    TextStyle arabeDe(double t) => autour.merge(
-      paire.applyTo(AppTypography.document(taille: t * 1.45, interligne: 1.5)),
-    );
     final double agrandi = MediaQuery.textScalerOf(context)
         .scale(1)
         .clamp(1, 1.4)
         .toDouble();
+    final double permis = math.max(0, largeur);
     TexteQuiTient? dernier;
     bool? uneLigne;
     for (double t = corps * agrandi; t >= 12; t -= 1) {
+      final TextStyle style = paire.applyTo(
+        base.copyWith(fontSize: t, height: 1.24),
+      );
       final TextPainter p = TextPainter(
-        text: TextSpan(
-          text: texte,
-          style: paire.applyTo(base.copyWith(fontSize: t, height: 1.24)),
-        ),
+        text: TextSpan(text: texte, style: style),
         textAlign: TextAlign.center,
         textDirection: Directionality.of(context),
         textScaler: TextScaler.noScaling,
         textWidthBasis: TextWidthBasis.longestLine,
       );
-      final TextPainter? a = arabe == null
-          ? null
-          : (TextPainter(
-              text: TextSpan(text: arabe, style: arabeDe(t)),
-              textDirection: TextDirection.rtl,
-              textScaler: TextScaler.noScaling,
-              maxLines: 1,
-            )..layout());
-      final double cote = enLigne && a != null && texte.isNotEmpty
-          ? a.width + AppSpacing.md
-          : 0;
-      final double permis = math.max(0, largeur - cote);
-      double l = 0, h = 0;
-      int lignes = 1;
-      if (texte.isNotEmpty) {
-        if (uneLigne == null) {
-          p.layout();
-          uneLigne = p.width > permis && p.width * serre <= permis;
-        }
-        p.layout(maxWidth: permis);
-        lignes = p.computeLineMetrics().length;
-        // La plus petite largeur qui garde le meme nombre de lignes : pas de
-        // mot tout seul a la fin.
-        double bas = p.minIntrinsicWidth, haut = permis;
-        for (int i = 0; i < 9 && haut - bas > 1 && lignes > 1; i++) {
-          final double m = (bas + haut) / 2;
-          p.layout(maxWidth: m);
-          if (p.computeLineMetrics().length > lignes) {
-            bas = m;
-          } else {
-            haut = m;
-          }
-        }
-        p.layout(maxWidth: haut);
-        l = p.width.ceilToDouble();
-        h = p.height;
+      if (uneLigne == null) {
+        p.layout();
+        uneLigne = p.width > permis && p.width * serre <= permis;
       }
-      if (a != null) {
-        l = cote > 0 ? l + cote : math.max(l, a.width.ceilToDouble());
-        h = cote > 0 ? math.max(h, a.height) : h + a.height;
+      p.layout(maxWidth: permis);
+      final int lignes = p.computeLineMetrics().length;
+      // La plus petite largeur qui garde le meme nombre de lignes : pas de mot
+      // tout seul a la fin.
+      double bas = p.minIntrinsicWidth, haut = permis;
+      for (int i = 0; i < 9 && haut - bas > 1 && lignes > 1; i++) {
+        final double m = (bas + haut) / 2;
+        p.layout(maxWidth: m);
+        if (p.computeLineMetrics().length > lignes) {
+          bas = m;
+        } else {
+          haut = m;
+        }
       }
-      final bool mot = texte.isEmpty || p.minIntrinsicWidth <= permis + 0.5;
-      final double texteLarge = texte.isEmpty ? 0 : p.width.ceilToDouble();
-      p.dispose();
-      a?.dispose();
+      p.layout(maxWidth: haut);
+      final bool mot = p.minIntrinsicWidth <= permis;
+      final double h = p.height;
       dernier = TexteQuiTient._(
         texte: texte,
-        arabe: arabe,
-        style: paire.applyTo(base.copyWith(fontSize: t, height: 1.24)),
-        styleArabe: arabeDe(t),
-        largeur: math.min(l, largeur),
+        style: style,
+        // Arrondie au-dessus, elle depassait la place d'un demi-point.
+        largeur: math.min(p.width.ceilToDouble(), permis),
         hauteur: h,
-        texteLarge: texteLarge,
-        enLigne: cote > 0,
         plusieurs: lignes > 1,
       );
-      if (h <= hauteur &&
-          l <= largeur + 0.5 &&
-          mot &&
-          !(uneLigne == true && lignes > 1)) {
-        break;
-      }
+      p.dispose();
+      if (h <= hauteur && mot && !(uneLigne && lignes > 1)) break;
     }
     return dernier!;
   }
 
   const TexteQuiTient._({
     required this.texte,
-    required this.arabe,
     required this.style,
-    required this.styleArabe,
     required this.largeur,
     required this.hauteur,
-    required this.texteLarge,
-    required this.enLigne,
     required this.plusieurs,
   });
 
   /// Le texte.
   final String texte;
 
-  /// La parole en arabe.
-  final String? arabe;
-
-  /// Le style du texte, a la taille retenue.
+  /// Son style, a la taille retenue.
   final TextStyle style;
-
-  /// Celui de l'arabe.
-  final TextStyle styleArabe;
 
   /// La largeur prise.
   final double largeur;
@@ -527,42 +470,19 @@ class TexteQuiTient {
   /// La hauteur prise.
   final double hauteur;
 
-  /// La largeur du texte seul.
-  final double texteLarge;
-
-  /// Vrai : l'arabe est a cote du texte, pas dessous.
-  final bool enLigne;
-
   /// Vrai : le texte prend plus d'une ligne.
   final bool plusieurs;
 
-  /// Le texte et l'arabe, a cette taille.
-  Widget widget() {
-    final List<Widget> enfants = <Widget>[
-      if (texte.isNotEmpty)
-        SizedBox(
-          width: texteLarge,
-          child: Text(
-            texte,
-            style: style,
-            textAlign: TextAlign.center,
-            textScaler: TextScaler.noScaling,
-          ),
-        ),
-      if (enLigne) Ecart.hMd,
-      if (arabe != null)
-        Text(
-          arabe!,
-          style: styleArabe,
-          textDirection: TextDirection.rtl,
-          textScaler: TextScaler.noScaling,
-          maxLines: 1,
-        ),
-    ];
-    return enLigne
-        ? Row(mainAxisSize: MainAxisSize.min, children: enfants)
-        : Column(mainAxisSize: MainAxisSize.min, children: enfants);
-  }
+  /// Le texte, a cette taille.
+  Widget widget() => SizedBox(
+    width: largeur,
+    child: Text(
+      texte,
+      style: style,
+      textAlign: TextAlign.center,
+      textScaler: TextScaler.noScaling,
+    ),
+  );
 }
 
 /// La fleche ronde d'une phrase qui attend.

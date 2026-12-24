@@ -1563,9 +1563,10 @@ abstract final class AppPaletteFiche {
 /// branche `claude/supports-vivants`), une scene par age.
 ///
 /// **La scene est un dessin** : comme une page de livre ou la carte de partage,
-/// elle garde ses couleurs dans les deux themes ; seul le jeu d'un adulte passe
-/// de [jour] a [nuit] quand l'application est sombre. Ces valeurs sont posees
-/// ici parce que ce fichier est le seul a porter des couleurs litterales.
+/// elle garde ses couleurs dans les deux themes. C'est l'age qui les choisit :
+/// [mer] pour un enfant, [nuit] pour un adolescent, [jour] pour un adulte. Ces
+/// valeurs sont posees ici parce que ce fichier est le seul a porter des couleurs
+/// litterales.
 enum AppPaletteJeu {
   /// Un enfant : la mer, ses nuages et son soleil.
   mer(

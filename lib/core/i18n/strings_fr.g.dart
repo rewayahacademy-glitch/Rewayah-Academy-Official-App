@@ -39004,13 +39004,11 @@ class Traductions$livresClasse$jeuPoints$fr {
 	/// fr: 'Ah… ah… atchoum !'
 	String get atchoum => 'Ah… ah… atchoum !';
 
-	/// fr: 'Louange à Allah.'
-	String get louange => 'Louange à Allah.';
-
 	late final Traductions$livresClasse$jeuPoints$enfant$fr enfant = Traductions$livresClasse$jeuPoints$enfant$fr.internal(_root);
 	late final Traductions$livresClasse$jeuPoints$adolescent$fr adolescent = Traductions$livresClasse$jeuPoints$adolescent$fr.internal(_root);
 	late final Traductions$livresClasse$jeuPoints$adulte$fr adulte = Traductions$livresClasse$jeuPoints$adulte$fr.internal(_root);
 	late final Traductions$livresClasse$jeuPoints$poser$fr poser = Traductions$livresClasse$jeuPoints$poser$fr.internal(_root);
+	late final Traductions$livresClasse$jeuPoints$lus$fr lus = Traductions$livresClasse$jeuPoints$lus$fr.internal(_root);
 
 	/// fr: 'C'est {nom} !'
 	String cest({required Object nom}) => 'C\'est ${nom} !';
@@ -67112,9 +67110,6 @@ class Traductions$livresClasse$jeuPoints$enfant$fr {
 	/// fr: 'J'ai bien regardé'
 	String get vu => 'J\'ai bien regardé';
 
-	/// fr: 'Qu'Allah te fasse miséricorde !'
-	String get reponse => 'Qu\'Allah te fasse miséricorde !';
-
 	/// fr: 'Mais, Bilal… les points ! Ils se sont envolés !'
 	String get envoles => 'Mais, Bilal… les points ! Ils se sont envolés !';
 
@@ -67297,6 +67292,39 @@ class Traductions$livresClasse$jeuPoints$poser$fr {
 
 	/// fr: 'Mets un point dans son ventre.'
 	String get ventre1 => 'Mets un point dans son ventre.';
+}
+
+// Path: livresClasse.jeuPoints.lus
+class Traductions$livresClasse$jeuPoints$lus$fr {
+	Traductions$livresClasse$jeuPoints$lus$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '{nom}, un point dessus'
+	String dessus1({required Object nom}) => '${nom}, un point dessus';
+
+	/// fr: '{nom}, deux points dessus'
+	String dessus2({required Object nom}) => '${nom}, deux points dessus';
+
+	/// fr: '{nom}, trois points dessus'
+	String dessus3({required Object nom}) => '${nom}, trois points dessus';
+
+	/// fr: '{nom}, un point dessous'
+	String dessous1({required Object nom}) => '${nom}, un point dessous';
+
+	/// fr: '{nom}, deux points dessous'
+	String dessous2({required Object nom}) => '${nom}, deux points dessous';
+
+	/// fr: '{nom}, un point dans son ventre'
+	String ventre1({required Object nom}) => '${nom}, un point dans son ventre';
+
+	/// fr: '{nom}, sans point'
+	String aucun({required Object nom}) => '${nom}, sans point';
+
+	/// fr: '{lettre} : c'est juste.'
+	String juste({required Object lettre}) => '${lettre} : c\'est juste.';
 }
 
 // Path: salle.preparation.eleve.guidee

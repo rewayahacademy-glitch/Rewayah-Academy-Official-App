@@ -24296,11 +24296,9 @@
       "aToi": "À toi",
       "aVous": "À vous",
       "atchoum": "Ah… ah… atchoum !",
-      "louange": "Louange à Allah.",
       "enfant": {
         "voir": "Voici tes trois lettres. Regarde bien leurs points.",
         "vu": "J'ai bien regardé",
-        "reponse": "Qu'Allah te fasse miséricorde !",
         "envoles": "Mais, Bilal… les points ! Ils se sont envolés !",
         "pareilles": "Sans leurs points, elles sont toutes pareilles !",
         "perdues": "Sans les points, on confond les lettres !",
@@ -24359,6 +24357,16 @@
         "dessous1": "Mets un point dessous.",
         "dessous2": "Mets deux points dessous.",
         "ventre1": "Mets un point dans son ventre."
+      },
+      "lus": {
+        "dessus1": "{nom}, un point dessus",
+        "dessus2": "{nom}, deux points dessus",
+        "dessus3": "{nom}, trois points dessus",
+        "dessous1": "{nom}, un point dessous",
+        "dessous2": "{nom}, deux points dessous",
+        "ventre1": "{nom}, un point dans son ventre",
+        "aucun": "{nom}, sans point",
+        "juste": "{lettre}\u00a0: c'est juste."
       },
       "cest": "C'est {nom} !",
       "sansPoint": "Celle-ci n'a pas de point : c'est {nom}.",

@@ -141,6 +141,7 @@ class PlanPoints {
     required this.horizon,
     required this.zone,
     required this.em,
+    required this.rangs,
     required this.ligne,
     required this.emSeule,
     required this.seule,
@@ -164,14 +165,13 @@ class PlanPoints {
   /// demandent pas la meme place. L'ordre des lettres n'y change rien.
   ///
   /// [bas] : la marge du bas, ou les personnages se tiennent aussi ; rien
-  /// d'autre n'y va. [mention] : garder la place d'un mot sous les noms.
+  /// d'autre n'y va.
   factory PlanPoints(
     Size taille, {
     required List<FormeLettre> formes,
     double bas = 0,
-    bool mention = false,
   }) {
-    final EtenduePoints lettres = EtenduePoints(formes, mention: mention);
+    final EtenduePoints lettres = EtenduePoints(formes);
     final double l = taille.width, h = taille.height;
     final FormePoints forme = l > h
         ? (h < AppGabarit.hauteurMinEpingle * 0.9
@@ -211,10 +211,11 @@ class PlanPoints {
     final ReservePoints points = gros.rangs < 3
         ? gros
         : ReservePoints(lettres.points, largeur: l - 2 * cote, rayon: 17);
-    // Le pied : Khadija et Bilal dans les coins, les points entre eux.
+    // Le pied : Khadija et Bilal dans les coins ; entre eux, les points, ou les
+    // deux boutons de la fin.
     final double pied = math.max(
       arche - bas + large * _trait + 10,
-      math.max(points.hauteur + 16, 104),
+      math.max(points.hauteur + 16, 120),
     );
     final double lire = (h * 0.125).clamp(84, 104).toDouble();
     final double sol = h - pied - lire;
@@ -251,7 +252,7 @@ class PlanPoints {
       lettres: lettres,
       barre: barre,
       sol: sol,
-      zone: Rect.fromLTRB(colonne + 8, barre, l - colonne - 8, sol - 6),
+      zone: Rect.fromLTRB(colonne + 8, barre + 6, l - colonne - 8, sol - 6),
       // Sur une ligne : le sol n'a pas la hauteur de deux.
       points: ReservePoints(
         lettres.points,
@@ -405,17 +406,24 @@ class PlanPoints {
     Rect? bulleKhadija,
     Rect? bulleBilal,
   }) {
-    // Les trois lettres et leurs noms, aussi grands que la place le permet.
-    final double em = <double>[
+    // Les trois lettres et leurs noms, aussi grands que la place le permet :
+    // cote a cote ; ou, quand elles y gagnent vraiment (des lettres larges, un
+    // telephone haut), la troisieme sous les deux premieres.
+    double emSur(int rangs) => <double>[
       600,
-      zone.width / lettres.largeur,
-      zone.height / lettres.hauteur,
+      zone.width / lettres.largeurSur(rangs),
+      (zone.height - _airDe(rangs)) / lettres.hauteurSur(rangs),
     ].reduce(math.min);
+    final int rangs = emSur(2) > emSur(1) * 1.1 ? 2 : 1;
+    final double em = emSur(rangs);
     // Debout, un peu plus bas que le milieu : pres des points, sous le ciel.
     final bool colonne = _enColonne(forme);
+    final double reste =
+        zone.height - _airDe(rangs) - lettres.hauteurSur(rangs) * em;
     final double ligne =
         zone.top +
-        (zone.height - lettres.hauteur * em) * (colonne ? 0.5 : 0.58) +
+        _airDe(rangs) +
+        reste * (colonne ? 0.5 : 0.58) +
         lettres.haut * em;
     // Une seule, en grand ; les autres attendent au large ([auLarge]) : en
     // colonne a gauche sur un ecran couche, pour lui laisser la hauteur ; en
@@ -426,6 +434,8 @@ class PlanPoints {
     final double emLoin = colonne
         ? em * 0.44
         : math.min(em * 0.36, zone.width / (3 * (2 * lettres.cote + 0.3)));
+    // Debout, de l'air de chaque cote : elle ne se colle pas au bord.
+    final double air = colonne ? 0 : zone.width * 0.05;
     final Rect libre = colonne
         ? Rect.fromLTRB(
             zone.left + 2 * lettres.cote * emLoin + 14,
@@ -434,9 +444,9 @@ class PlanPoints {
             zone.bottom,
           )
         : Rect.fromLTRB(
-            zone.left,
+            zone.left + air,
             zone.top + lettres.corpsJuste * emLoin + 10,
-            zone.right,
+            zone.right - air,
             zone.bottom,
           );
     final double long = 2 * lettres.cote + _airACote + _placeDuNom;
@@ -474,6 +484,7 @@ class PlanPoints {
       horizon: ligne + em * 0.11,
       zone: zone,
       em: em,
+      rangs: rangs,
       ligne: ligne,
       emSeule: emSeule,
       seule: seule,
@@ -492,6 +503,9 @@ class PlanPoints {
       titre: titre ?? taille.width,
     );
   }
+
+  /// Sur deux rangs, les lettres vont jusqu'en haut : de l'air sous la barre.
+  static double _airDe(int rangs) => rangs == 2 ? 10 : 0;
 
   /// L'air entre une lettre seule et son nom, dessous.
   static const double _airDuNom = 0.05;
@@ -526,7 +540,11 @@ class PlanPoints {
   /// La taille des lettres, quand elles sont toutes la.
   final double em;
 
-  /// Leur ligne d'ecriture.
+  /// Sur combien de rangs elles se tiennent : un seul ; ou deux, la troisieme
+  /// sous les deux premieres.
+  final int rangs;
+
+  /// Leur ligne d'ecriture, celle du premier rang.
   final double ligne;
 
   /// La taille de celle qu'on fait seule, et son milieu.
@@ -606,19 +624,46 @@ class PlanPoints {
   /// Le milieu de la tour du phare.
   double get tour => phare.left + phare.width * _phareMilieu / phareLarge;
 
-  /// Le rayon du soleil de la maquette.
-  double get rayonSoleil => 150 * em / 330;
+  /// Le haut des lettres, points mal poses compris.
+  double get _cime => ligne - lettres.haut * em;
 
-  /// La hauteur du soleil quand il a fait la part [k] de sa course : il finit
-  /// derriere la mer. Sur un telephone couche, la consigne se lit dans le ciel :
-  /// il part plus bas, jamais derriere elle.
-  double soleil(double k) {
-    final double u = em / 330;
-    double debut = horizon - 230 * u;
-    if (forme == FormePoints.telephoneCouche) {
-      debut = math.min(horizon, math.max(debut, texte.bottom + rayonSoleil));
+  /// Le rayon du soleil : celui de la maquette ; debout, ce que le ciel lui
+  /// laisse au-dessus des lettres. Zero : il n'y a pas de ciel.
+  double get rayonSoleil {
+    final double r = 150 * em / 330;
+    if (_enColonne(forme)) return r;
+    final double place = (_cime - 2 * _airDuSoleil) / 2;
+    return place < 30 ? 0 : math.min(r, place);
+  }
+
+  static const double _airDuSoleil = 8;
+
+  /// Le milieu du soleil quand il a fait la part [k] de sa course. Il ne passe
+  /// jamais derriere une lettre, ni derriere le titre ([titreADroite], en
+  /// arabe) : sur un ecran couche, il se couche derriere la mer, a droite
+  /// d'elles ; debout, il descend jusqu'au-dessus d'elles.
+  Offset soleil(double k, {required bool titreADroite}) {
+    final double r = rayonSoleil;
+    if (!_enColonne(forme)) {
+      final double haut = _airDuSoleil + r, bas = _cime - _airDuSoleil - r;
+      return Offset(
+        taille.width * (titreADroite ? 0.24 : 0.76),
+        haut + (bas - haut) * k,
+      );
     }
-    return debut + (horizon + 100 * u - debut) * k;
+    final double u = em / 330;
+    // Sous la barre du haut : on y lit le titre, ou la consigne.
+    final double debut = math.min(
+      horizon,
+      math.max(horizon - 230 * u, barre + _airDuSoleil + r),
+    );
+    return Offset(
+      math.max(
+        (zone.right + taille.width) / 2,
+        zone.center.dx + lettres.largeur * em / 2 + r + _airDuSoleil,
+      ),
+      debut + (horizon + 100 * u - debut) * k,
+    );
   }
 
   /// L'echelle de la main qui montre.
@@ -643,9 +688,26 @@ class PlanPoints {
     165 * math.cos(angle) + 8 * math.sin(angle),
   );
 
-  /// Le milieu de la lettre de rang [i] sur [n], la premiere a droite.
-  Offset lettre(int i, int n) =>
-      Offset(zone.center.dx + ((n - 1) / 2 - i) * lettres.pas * em, ligne);
+  /// Le milieu de la lettre de rang [i] sur [n], la premiere a droite ; sur
+  /// deux rangs, la derniere est dessous, au milieu.
+  Offset lettre(int i, int n) {
+    final bool dessous = rangs == 2 && i == n - 1;
+    final int avec = rangs == 1
+        ? n
+        : dessous
+        ? 1
+        : n - 1;
+    return Offset(
+      zone.center.dx + ((avec - 1) / 2 - (dessous ? 0 : i)) * lettres.pas * em,
+      ligne + (dessous ? lettres.pasRangs * em : 0),
+    );
+  }
+
+  /// Le milieu de toutes, l'une sur l'autre.
+  Offset get ensemble => Offset(
+    zone.center.dx,
+    ligne + (rangs == 1 ? 0 : lettres.pasRangs * em * 0.5),
+  );
 
   /// La lettre de rang [i], au large pendant que celle de rang [devant] est
   /// seule : en colonne a gauche, ou en rang au-dessus.
@@ -660,6 +722,17 @@ class PlanPoints {
       haut + k * (lettres.corpsJuste + 0.16) * emLoin,
     );
   }
+
+  /// Vrai quand un mot sous un nom (« A renforcer », a la fin) n'a pas sa place
+  /// en plus : les noms lui laissent la leur.
+  bool get nomsSerres =>
+      rangs == 2 ||
+      ligne +
+              (lettres.nom +
+                      EtenduePoints.hauteurNom +
+                      EtenduePoints.hauteurMention) *
+                  em >
+          zone.bottom + 0.5;
 
   /// Ou s'ecrit le nom de la lettre [forme], son milieu en [milieu], sa taille
   /// [em] ; [seule] : elle est devant, les autres au large.
@@ -738,7 +811,7 @@ class PlanPoints {
 @immutable
 class EtenduePoints {
   /// Mesure [formes].
-  factory EtenduePoints(List<FormeLettre> formes, {bool mention = false}) {
+  factory EtenduePoints(List<FormeLettre> formes) {
     double plus(double Function(FormeLettre f) de) =>
         formes.map(de).reduce(math.max);
     final double cote = plus(
@@ -773,7 +846,6 @@ class EtenduePoints {
       hautJuste: hautJuste,
       corpsJuste: hautJuste + basJuste,
       nom: math.max(0.4, bas + 0.06),
-      mention: mention,
       pas: math.max(0.8, 2 * cote + 0.12),
       nombre: formes.length,
       points: formes.fold(0, (int n, FormeLettre f) => n + f.nombre),
@@ -787,7 +859,6 @@ class EtenduePoints {
     required this.hautJuste,
     required this.corpsJuste,
     required this.nom,
-    required this.mention,
     required this.pas,
     required this.nombre,
     required this.points,
@@ -812,9 +883,6 @@ class EtenduePoints {
   /// Ou commence le nom, sous la ligne.
   final double nom;
 
-  /// Vrai quand un mot peut s'ecrire sous le nom (« A renforcer »).
-  final bool mention;
-
   /// D'un milieu a l'autre, quand elles sont cote a cote.
   final double pas;
 
@@ -827,18 +895,26 @@ class EtenduePoints {
   /// La hauteur d'un nom.
   static const double hauteurNom = 0.36;
 
-  /// Celle du mot dessous.
-  static const double hauteurMention = 0.19;
+  /// Celle du mot qui s'ecrit dessous, a la fin (« A renforcer »).
+  static const double hauteurMention = 0.16;
 
   /// La hauteur d'une lettre, sans son nom.
   double get corps => haut + bas;
 
   /// Celle d'une lettre et de ce qui s'ecrit dessous.
-  double get hauteur =>
-      haut + nom + hauteurNom + (mention ? hauteurMention : 0);
+  double get hauteur => haut + nom + hauteurNom;
+
+  /// D'un rang a l'autre : un nom ne touche pas les points d'en dessous.
+  double get pasRangs => hauteur + 0.06;
+
+  /// La hauteur de toutes, sur [rangs] rangs.
+  double hauteurSur(int rangs) => (rangs - 1) * pasRangs + hauteur;
 
   /// La largeur de toutes, cote a cote, avec un peu d'air.
-  double get largeur => (nombre - 1) * pas + bord;
+  double get largeur => largeurSur(1);
+
+  /// Leur largeur sur [rangs] rangs : sur deux, la derniere passe dessous.
+  double largeurSur(int rangs) => (nombre - rangs) * pas + bord;
 
   /// Ce qu'une lettre du bout a pour elle et pour ce qui s'ecrit dessous.
   double get bord => 2 * cote + 0.06;

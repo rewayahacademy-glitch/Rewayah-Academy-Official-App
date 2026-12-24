@@ -67,8 +67,8 @@ void main() {
   for (final (double l, double h, double bas) in _ecrans) {
     final Size taille = Size(l, h);
     final Rect ecran = Offset.zero & taille;
-    PlanPoints planDe(String lecon, {bool mention = false}) =>
-        PlanPoints(taille, formes: _formes(lecon), bas: bas, mention: mention);
+    PlanPoints planDe(String lecon) =>
+        PlanPoints(taille, formes: _formes(lecon), bas: bas);
     final PlanPoints premier = planDe('A');
     final bool debout = h > l;
     // Un tout petit telephone, dans un navigateur : tout s'y voit et rien ne s'y
@@ -145,10 +145,17 @@ void main() {
           // haut en bas.
           expect(
             math.max(
-              plan.lettres.largeur * plan.em / plan.zone.width,
-              plan.lettres.hauteur * plan.em / plan.zone.height,
+              plan.lettres.largeurSur(plan.rangs) * plan.em / plan.zone.width,
+              plan.lettres.hauteurSur(plan.rangs) * plan.em / plan.zone.height,
             ),
-            greaterThan(plan.em > 599 ? 0.7 : 0.99),
+            greaterThan(
+              plan.em > 599
+                  ? 0.7
+                  // Sur deux rangs, un peu d'air sous la barre.
+                  : plan.rangs == 2
+                  ? 0.97
+                  : 0.99,
+            ),
             reason: lecon,
           );
           if (telephone) {
@@ -167,43 +174,75 @@ void main() {
         }
       });
 
-      for (final bool mention in <bool>[false, true]) {
-        final String qui = mention ? 'ado, adulte' : 'enfant';
-        test('les lettres et leurs noms : entiers, separes ($qui)', () {
-          for (final String lecon in lettresDuJeu.keys) {
-            final PlanPoints plan = planDe(lecon, mention: mention);
-            final List<FormeLettre> f = _formes(lecon);
-            Rect? avant;
-            for (int i = 0; i < f.length; i++) {
-              final String quoi = '$lecon, lettre $i';
-              final Offset m = plan.lettre(i, f.length);
-              final Rect r = plan.cadre(f[i], m, plan.em);
-              dedans(r, plan.zone, quoi);
-              if (avant != null) separes(r, avant, '$quoi, et sa voisine');
-              avant = r;
-              final PlaceNom nom = plan.nom(f[i], m, plan.em, seule: false);
-              expect(nom.centre, isTrue);
+      test('les lettres et leurs noms : entiers, separes', () {
+        for (final String lecon in lettresDuJeu.keys) {
+          final PlanPoints plan = planDe(lecon);
+          final List<FormeLettre> f = _formes(lecon);
+          final List<(Rect, Rect)> avant = <(Rect, Rect)>[];
+          for (int i = 0; i < f.length; i++) {
+            final String quoi = '$lecon, lettre $i';
+            final Offset m = plan.lettre(i, f.length);
+            final Rect r = plan.cadre(f[i], m, plan.em);
+            dedans(r, plan.zone, quoi);
+            final PlaceNom nom = plan.nom(f[i], m, plan.em, seule: false);
+            expect(nom.centre, isTrue);
+            expect(
+              r.bottom,
+              lessThanOrEqualTo(nom.ancre.dy + 0.5),
+              reason: quoi,
+            );
+            final Rect ecrit = Rect.fromLTRB(
+              nom.ancre.dx - nom.permis / 2,
+              nom.ancre.dy,
+              nom.ancre.dx + nom.permis / 2,
+              nom.ancre.dy + nom.hauteur,
+            );
+            dedans(ecrit, plan.zone.inflate(6), '$quoi : son nom');
+            // « A renforcer », a la fin : dans la place du nom, ou dessous.
+            if (!plan.nomsSerres) {
               expect(
-                r.bottom,
-                lessThanOrEqualTo(nom.ancre.dy + 0.5),
+                ecrit.bottom + EtenduePoints.hauteurMention * plan.em,
+                lessThanOrEqualTo(plan.zone.bottom + 1),
                 reason: quoi,
               );
-              dedans(
-                Rect.fromLTRB(
-                  nom.ancre.dx - nom.permis / 2,
-                  nom.ancre.dy,
-                  nom.ancre.dx + nom.permis / 2,
-                  nom.ancre.dy +
-                      nom.hauteur +
-                      (mention ? EtenduePoints.hauteurMention * plan.em : 0),
-                ),
-                plan.zone.inflate(6),
-                '$quoi : son nom, et ce qui s\'ecrit dessous',
-              );
+            }
+            // Ni sur une autre lettre, ni sur son nom : cote a cote, ou l'une
+            // sous l'autre.
+            for (final (Rect lettre, Rect mot) in avant) {
+              separes(r, lettre, '$quoi, et une autre');
+              separes(r, mot, '$quoi, et le nom d\'une autre');
+              separes(ecrit, lettre, '$quoi : son nom, et une autre');
+              separes(ecrit, mot, '$quoi : son nom, et celui d\'une autre');
+            }
+            avant.add((r, ecrit));
+          }
+        }
+      });
+
+      test('chaque place, au-dessus et au-dessous, est celle de sa lettre', () {
+        for (final String lecon in lettresDuJeu.keys) {
+          final MoteurPoints m =
+              MoteurPoints(
+                  lettresDeLaLecon(lecon),
+                  planDe(lecon),
+                  berce: false,
+                  calme: true,
+                )
+                ..envoler(vent: false)
+                ..ranger(ArrangementPoints.rangee);
+          for (final LettrePoints lettre in m.lettres) {
+            final FormeLettre f = m.partie.formes[lettre.rang];
+            for (final ZonePoints z in ZonePoints.values) {
+              final (double x, double y) = f.place(z, 1, 0);
+              expect(m.zoneSous(lettre.point(x, y)), (
+                lettre: lettre.rang,
+                zone: z,
+              ), reason: '$lecon, lettre ${lettre.rang}, ${z.name}');
             }
           }
-        });
-      }
+          m.dispose();
+        }
+      });
 
       test('les points a poser se prennent un par un, sous la consigne', () {
         for (final String lecon in lettresDuJeu.keys) {
@@ -255,6 +294,14 @@ void main() {
           for (int i = 0; i < f.length; i++) {
             final Rect r = plan.cadre(f[i], plan.seule, plan.emSeule);
             dedans(r, plan.zone, '$lecon, lettre $i seule');
+            if (debout) {
+              // Jamais collee au bord de l'ecran.
+              expect(
+                math.min(r.left, l - r.right),
+                greaterThan(20),
+                reason: '$lecon, lettre $i seule',
+              );
+            }
             final PlaceNom nom = plan.nom(
               f[i],
               plan.seule,
@@ -306,20 +353,38 @@ void main() {
         }
       });
 
-      test('le soleil descend derriere la mer, jamais derriere un mot', () {
+      test('le soleil descend, jamais derriere une lettre ni un mot', () {
         for (final String lecon in lettresDuJeu.keys) {
           final PlanPoints plan = planDe(lecon);
           final double r = plan.rayonSoleil;
-          expect(plan.soleil(0), lessThan(plan.soleil(1)));
-          expect(plan.soleil(1) - r, lessThan(plan.horizon));
-          expect(plan.soleil(1), greaterThan(plan.horizon));
-          if (plan.forme != FormePoints.telephoneCouche || h < 300) continue;
-          // La consigne se lit dans le ciel, au-dessus de lui.
-          expect(
-            plan.soleil(0) - r,
-            greaterThanOrEqualTo(plan.texte.bottom - 0.5),
-            reason: lecon,
-          );
+          final List<FormeLettre> f = _formes(lecon);
+          for (final bool arabe in <bool>[false, true]) {
+            Offset ou(double k) => plan.soleil(k, titreADroite: arabe);
+            expect(ou(0).dy, lessThanOrEqualTo(ou(1).dy), reason: lecon);
+            for (double k = 0; k <= 1; k += 0.1) {
+              final Rect soleil = Rect.fromCircle(center: ou(k), radius: r);
+              if (r <= 0) continue;
+              for (int i = 0; i < f.length; i++) {
+                separes(
+                  soleil,
+                  plan.cadre(f[i], plan.lettre(i, f.length), plan.em),
+                  '$lecon, a $k : le soleil, et la lettre $i',
+                );
+              }
+              // Le titre est de l'autre cote, ou au-dessus.
+              final Rect titre = arabe
+                  ? Rect.fromLTRB(l - math.min(l / 2, plan.titre), 0, l, 56)
+                  : Rect.fromLTRB(0, 0, math.min(l / 2, plan.titre), 56);
+              separes(soleil, titre, '$lecon, a $k : le soleil, et le titre');
+              // Sur un ecran couche, la consigne se lit dans le ciel.
+              if (!debout) {
+                separes(soleil, plan.texte, '$lecon, a $k : et la consigne');
+              }
+            }
+            if (debout) continue;
+            // Le soir venu, il est derriere la mer.
+            expect(ou(1).dy, greaterThan(plan.horizon), reason: lecon);
+          }
         }
       });
 
@@ -357,9 +422,9 @@ void main() {
           separes(b, plan.khadija, 'les boutons, et Khadija');
           separes(b, plan.bilal, 'les boutons, et Bilal');
           if (plan.boutonsEnColonne) {
-            // Deux boutons de quarante-huit, l'un sur l'autre.
+            // Deux boutons de cinquante-deux, l'un sur l'autre.
             expect(b.width, greaterThan(140));
-            expect(b.height, greaterThanOrEqualTo(100));
+            expect(b.height, greaterThanOrEqualTo(112));
             expect(b.top, greaterThanOrEqualTo(plan.texte.bottom - 0.5));
           } else {
             expect(b.width, greaterThan(250));
@@ -412,9 +477,52 @@ void main() {
       double em(double l, double h) =>
           PlanPoints(Size(l, h), formes: _formes(lecon)).em;
       final double telephone = em(390, 763);
-      expect(em(820, 1136), greaterThan(telephone * 1.9), reason: lecon);
-      expect(em(1180, 776), greaterThan(telephone * 1.5), reason: lecon);
-      expect(em(1440, 900), greaterThan(telephone * 1.8), reason: lecon);
+      expect(em(820, 1136), greaterThan(telephone * 1.6), reason: lecon);
+      expect(em(1180, 776), greaterThan(telephone * 1.15), reason: lecon);
+      expect(em(1440, 900), greaterThan(telephone * 1.5), reason: lecon);
+    }
+  });
+
+  test('un telephone haut : la troisieme lettre sous les deux premieres', () {
+    PlanPoints de(double l, double h, String lecon) =>
+        PlanPoints(Size(l, h), formes: _formes(lecon), bas: 24);
+    for (final (double l, double h) in <(double, double)>[
+      (390, 763),
+      (412, 891),
+      (430, 839),
+    ]) {
+      for (final String lecon in <String>['A', 'L2', 'L7', 'L8']) {
+        final PlanPoints plan = de(l, h, lecon);
+        final String quoi = '$lecon, $l x $h';
+        expect(plan.rangs, 2, reason: quoi);
+        final List<Offset> ou = <Offset>[
+          for (int i = 0; i < 3; i++) plan.lettre(i, 3),
+        ];
+        // De droite a gauche, puis dessous, au milieu.
+        expect(ou[0].dx, greaterThan(l / 2), reason: quoi);
+        expect(ou[1].dx, lessThan(l / 2), reason: quoi);
+        expect(ou[1].dy, ou[0].dy, reason: quoi);
+        expect(ou[2].dx, moreOrLessEquals(l / 2), reason: quoi);
+        expect(ou[2].dy, greaterThan(ou[0].dy + plan.em), reason: quoi);
+        // Elles y gagnent vraiment.
+        expect(
+          plan.em,
+          greaterThan(1.1 * plan.zone.width / plan.lettres.largeur),
+          reason: quoi,
+        );
+      }
+      // Des lettres hautes n'y gagnent rien : cote a cote.
+      expect(de(l, h, 'L10').rangs, 1, reason: '$l x $h');
+    }
+    for (final (double l, double h) in <(double, double)>[
+      (320, 548),
+      (360, 616),
+      (390, 664),
+      (820, 1136),
+      (1024, 744),
+      (1440, 900),
+    ]) {
+      expect(de(l, h, 'A').rangs, 1, reason: '$l x $h');
     }
   });
 
