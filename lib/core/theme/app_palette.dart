@@ -1672,11 +1672,20 @@ enum AppPaletteJeu {
   /// Le nom d'une lettre, et ce qui la met en avant.
   final AppColorPair accent;
 
-  /// Ce que dit Bilal ; Khadija parle toujours en lavande ([khadija]).
+  /// Ce que dit Bilal, en violet ; Khadija parle en lavande ([khadija]).
   final AppColorPair bilal;
 
-  /// Ce que dit Khadija.
-  static const AppColorPair khadija = AppColorPair(
+  /// Ce que dit Khadija : la lavande de la marque ; sur le sol clair des
+  /// adultes, celle de son arche, pour que la bulle s'en detache.
+  AppColorPair get khadija => this == jour
+      ? const AppColorPair(
+          background: archeKhadija,
+          onBackground: Color(0xFF110E20),
+        )
+      : lavande;
+
+  /// La lavande de la marque, et l'encre.
+  static const AppColorPair lavande = AppColorPair(
     background: Color(0xFFDCCAFD),
     onBackground: Color(0xFF110E20),
   );

@@ -21,11 +21,11 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/barre_precedent_suivant.dart';
 import '../../core/widgets/bouton_icone.dart';
-import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/entete_page.dart' show DisqueRetour;
 import '../../core/widgets/page_immersive.dart';
 import '../tc_mushaf/fleches_page_mushaf.dart';
 import 'acces_livres_classe.dart';
+import 'etats_livre_classe.dart';
 import 'feuille_a_dire.dart';
 import 'feuilles_livre_classe.dart';
 import 'libelles_livre_classe.dart';
@@ -342,19 +342,19 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
         ),
       ),
       child: refuse
-          ? _Etat(
+          ? EtatLivreClasse(
               message: t.tc.bibliotheque.introuvable.message,
               invitation: t.tc.bibliotheque.introuvable.invitation,
             )
           : panne
-          ? _Etat(
+          ? EtatLivreClasse(
               message: t.tc.bibliotheque.indisponible.message,
               invitation: t.tc.bibliotheque.indisponible.invitation,
               libelleAction: t.tc.bibliotheque.indisponible.action,
               onAction: () => ref.invalidate(accesLivreClasseProvider(_livre)),
             )
           : reglage == null || !ouvert || _voulu != null
-          ? const _Attente()
+          ? const AttenteLivreClasse()
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -502,7 +502,7 @@ class _Feuille extends StatelessWidget {
   final int numero;
 
   /// Largeur sur hauteur, la meme pour tous les livres.
-  static const double rapport = 1000 / 1700;
+  static const double rapport = AttenteLivreClasse.rapport;
 
   @override
   Widget build(BuildContext context) {
@@ -753,65 +753,4 @@ class _PagesEncadrees extends StatelessWidget {
       },
     );
   }
-}
-
-/// Le livre arrive : une feuille, a sa place.
-class _Attente extends StatelessWidget {
-  const _Attente();
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: AspectRatio(
-      aspectRatio: _Feuille.rapport,
-      child: DecoratedBox(
-        key: PageLivreClasse.chargementKey,
-        decoration: AppPalette.of(context).surfaceRaised
-            .decoration(borderRadius: AppRadius.arrondiXs),
-        child: Center(
-          child: Semantics(
-            label: t.eleve.coran.chargement,
-            child: const SizedBox.square(
-              dimension: AppSpacing.xxxl,
-              child: CircularProgressIndicator(),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// Pas ouvert, ou pas joignable : la phrase, et quoi faire.
-class _Etat extends StatelessWidget {
-  const _Etat({
-    required this.message,
-    required this.invitation,
-    this.libelleAction,
-    this.onAction,
-  });
-
-  final String message;
-  final String invitation;
-  final String? libelleAction;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: SingleChildScrollView(
-      padding: EdgeInsets.all(AppGabarit.de(context).gouttiere),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: AppPage.largeurEtatVide),
-        child: EmptyState(
-          message: message,
-          invitation: invitation,
-          icone: onAction == null ? AppIcons.verrou : AppIcons.attente,
-          libelleAction: libelleAction,
-          onAction: onAction,
-          registre: onAction == null
-              ? RegistreVide.subi
-              : RegistreVide.actionnable,
-        ),
-      ),
-    ),
-  );
 }

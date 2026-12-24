@@ -101,8 +101,7 @@ sealed class CorpsPoints {
   }
 
   /// Un petit saut.
-  void bondir([double force = 1]) =>
-      taille.elan += taille.valeur * 4.2 * force;
+  void bondir([double force = 1]) => taille.elan += taille.valeur * 4.2 * force;
 }
 
 /// Une lettre de la scene.
@@ -149,7 +148,11 @@ class PointPoints extends CorpsPoints {
 /// Une goutte, ou un eclat : elle part, retombe, s'efface.
 class GouttePoints {
   /// Cree une goutte.
-  GouttePoints(this.place, this.elan, this.rayon, this.duree);
+  GouttePoints(this.place, this.elan, this.rayon, this.duree, this.fond);
+
+  /// Plus bas, elle disparait : a cote d'un nom, elle se lirait comme un
+  /// accent.
+  final double fond;
 
   /// Ou elle est.
   Offset place;
@@ -212,18 +215,7 @@ class MoteurPoints extends ChangeNotifier {
       for (int i = 0; i < partie.total; i++)
         PointPoints(i, Offset.zero, plan.rayon),
     ];
-    _viser();
-    for (final CorpsPoints c in <CorpsPoints>[...this.lettres, ...points]) {
-      for (final Ressort r in c._ressorts) {
-        r.poser(r.cible);
-      }
-    }
-    _viser();
-    for (final PointPoints p in points) {
-      for (final Ressort r in p._ressorts) {
-        r.poser(r.cible);
-      }
-    }
+    _installer();
   }
 
   /// La partie.
@@ -272,10 +264,18 @@ class MoteurPoints extends ChangeNotifier {
   GesteMontre? geste;
 
   double _temps = 0;
-  final Map<int, double> _partent = <int, double>{};
+
+  /// 1 : chacune sur sa vague. 0 : toutes sur la meme, quand elles sont l'une
+  /// sur l'autre, pour qu'on voie un seul dessin.
+  final Ressort _vagues = Ressort(1, 6, 1);
 
   /// Le temps qui a passe, en secondes : pour la mer.
   double get temps => _temps;
+
+  /// 1 : des nuages passent. 0 : le ciel est vide, pour qu'on ne regarde que
+  /// la lettre a faire et celles qui attendent.
+  double get nuages => _nuages.valeur.clamp(0, 1).toDouble();
+  final Ressort _nuages = Ressort(1, 5, 1);
 
   /// Le plan de l'ecran ; tout s'y rend.
   PlanPoints get plan => _plan;
@@ -308,11 +308,6 @@ class MoteurPoints extends ChangeNotifier {
         _ => 8,
       };
       l.x.retenue = l.y.retenue = 0.9;
-      l.opacite.cible =
-          a == ArrangementPoints.dehors ||
-              (a == ArrangementPoints.parties && !berce)
-          ? 0
-          : 1;
     }
     _bouger();
   }
@@ -353,7 +348,16 @@ class MoteurPoints extends ChangeNotifier {
     _bouger();
   }
 
-  /// Un nouveau tirage des memes lettres, entieres.
+  /// Montre le nom d'une lettre, ou de toutes.
+  void nommer({int? lettre, bool tout = false}) {
+    if (lettre != null) nommees.add(lettre);
+    if (tout) {
+      nommees.addAll(<int>[for (int i = 0; i < lettres.length; i++) i]);
+    }
+    notifyListeners();
+  }
+
+  /// Un nouveau tirage des memes lettres, entieres : elles attendent dehors.
   void recommencer(List<String> ordre) {
     assert(
       setEquals(ordre.toSet(), partie.lettres.toSet()),
@@ -362,8 +366,11 @@ class MoteurPoints extends ChangeNotifier {
     partie = PartiePoints(ordre);
     entieres = true;
     nommees.clear();
-    tenu = vise = geste = null;
-    ranger(ArrangementPoints.rangee);
+    tenu = null;
+    vise = null;
+    geste = null;
+    arrangement = ArrangementPoints.dehors;
+    _installer();
   }
 
   /// Montre comment poser un point sur la lettre [lettre] ; [fois] : combien de
@@ -372,6 +379,12 @@ class MoteurPoints extends ChangeNotifier {
     final int? point = partie.libre;
     if (point == null) return;
     final FormeLettre f = partie.formes[lettre];
+    if (calme) {
+      // Sans animation : la place s'eclaire, et reste eclairee.
+      vise = (lettre: lettre, zone: f.zone);
+      notifyListeners();
+      return;
+    }
     final int deja = partie.points(lettre, f.zone).length;
     geste = GesteMontre(
       de: () => points[point].place,
@@ -386,8 +399,9 @@ class MoteurPoints extends ChangeNotifier {
 
   /// La main s'en va.
   void cacherMain() {
-    if (geste == null) return;
+    if (geste == null && (vise == null || tenu != null)) return;
     geste = null;
+    if (tenu == null) vise = null;
     notifyListeners();
   }
 
@@ -404,6 +418,7 @@ class MoteurPoints extends ChangeNotifier {
           Offset(math.cos(a), math.sin(a)) * v,
           _entre(5, 11) * u,
           _entre(0.5, 0.8),
+          p.dy + 0.36 * _plan.em,
         ),
       );
     }
@@ -435,8 +450,8 @@ class MoteurPoints extends ChangeNotifier {
 
   /// Le doigt prend le point [point].
   void prendre(int point) {
-    tenu = point;
     cacherMain();
+    tenu = point;
     points[point]
       ..x.vivacite = 34
       ..x.retenue = 0.9
@@ -487,9 +502,8 @@ class MoteurPoints extends ChangeNotifier {
   }
 
   /// Un point au doigt se voit au-dessus du doigt ; sous une souris, dessous.
-  Offset _sousLeDoigt(Offset doigt, {required bool souris}) => souris
-      ? doigt
-      : doigt - Offset(0, math.min(30, 0.16 * _plan.em));
+  Offset _sousLeDoigt(Offset doigt, {required bool souris}) =>
+      souris ? doigt : doigt - Offset(0, math.min(30, 0.16 * _plan.em));
 
   /// La lettre pas finie, et le cote, sous [p].
   PosePoint? zoneSous(Offset p) {
@@ -527,19 +541,23 @@ class MoteurPoints extends ChangeNotifier {
   void _bouger() {
     _viser();
     if (calme) {
-      for (final CorpsPoints c in <CorpsPoints>[...lettres, ...points]) {
+      _installer();
+      _nuages.poser(arrangement == ArrangementPoints.seule ? 0 : 1);
+    }
+    notifyListeners();
+  }
+
+  /// Pose tout a sa place, sans mouvement : les lettres, puis leurs points,
+  /// qui se mesurent sur elles.
+  void _installer() {
+    for (final List<CorpsPoints> rang in <List<CorpsPoints>>[lettres, points]) {
+      _viser();
+      for (final CorpsPoints c in rang) {
         for (final Ressort r in c._ressorts) {
           r.poser(r.cible);
         }
       }
-      _viser();
-      for (final PointPoints p in points) {
-        for (final Ressort r in p._ressorts) {
-          r.poser(r.cible);
-        }
-      }
     }
-    notifyListeners();
   }
 
   /// La partie a change : chaque point va ou elle le dit.
@@ -558,7 +576,7 @@ class MoteurPoints extends ChangeNotifier {
         _plan.ligne,
       ),
       ArrangementPoints.seule =>
-        i == devant ? _plan.seule : _plan.auLarge(i, n),
+        i == devant ? _plan.seule : _plan.auLarge(i, n, devant),
       ArrangementPoints.parties =>
         _plan.lettre(i, n) +
             (berce
@@ -600,6 +618,11 @@ class MoteurPoints extends ChangeNotifier {
       l.x.cible = p.dx;
       l.y.cible = p.dy;
       l.taille.cible = _tailleLettre(l.rang);
+      l.opacite.cible = switch (arrangement) {
+        ArrangementPoints.dehors => 0,
+        ArrangementPoints.parties => berce ? 1 : 0,
+        _ => 1,
+      };
     }
     _viserPoints();
   }
@@ -607,9 +630,7 @@ class MoteurPoints extends ChangeNotifier {
   void _viserPoints() {
     for (final PointPoints p in points) {
       if (p.rang == tenu) continue;
-      final PosePoint? pose = entieres
-          ? _chezLui(p.rang)
-          : partie.pose(p.rang);
+      final PosePoint? pose = entieres ? _chezLui(p.rang) : partie.pose(p.rang);
       if (pose == null) {
         final Offset m = _plan.maison(p.rang, points.length);
         p.x.cible = m.dx;
@@ -647,12 +668,19 @@ class MoteurPoints extends ChangeNotifier {
   void avancer(double dt) {
     final double pas = dt.clamp(0.001, 0.05).toDouble();
     _temps += pas;
+    _vagues
+      ..cible = arrangement == ArrangementPoints.superposees ? 0 : 1
+      ..avancer(pas);
+    _nuages
+      ..cible = arrangement == ArrangementPoints.seule ? 0 : 1
+      ..avancer(pas);
     for (final LettrePoints l in lettres) {
       for (final Ressort r in l._ressorts) {
         r.avancer(pas);
       }
       if (berce && !calme) {
-        final double phase = 1.7 * l.rang, u = l.taille.valeur / 330;
+        final double phase = 1.7 * l.rang * _vagues.valeur;
+        final double u = l.taille.valeur / 330;
         l
           .._houle = Offset(
             math.sin(_temps * 0.55 + phase) * 5 * u,
@@ -674,7 +702,6 @@ class MoteurPoints extends ChangeNotifier {
       // Attache a une lettre entiere, il fait corps avec elle.
       if (pose != null &&
           (entieres || partie.finie(pose.lettre)) &&
-          !_partent.containsKey(p.rang) &&
           (Offset(p.x.cible, p.y.cible) - Offset(p.x.valeur, p.y.valeur))
                   .distance <
               lettres[pose.lettre].taille.valeur * 0.06) {
@@ -689,7 +716,9 @@ class MoteurPoints extends ChangeNotifier {
         ..elan += Offset(0, gravite * pas)
         ..place += g.elan * pas;
     }
-    gouttes.removeWhere((GouttePoints g) => g.age >= g.duree);
+    gouttes.removeWhere(
+      (GouttePoints g) => g.age >= g.duree || g.place.dy > g.fond,
+    );
     if (souffle case final double s) {
       souffle = s + pas / 0.9 >= 1 ? null : s + pas / 0.9;
     }

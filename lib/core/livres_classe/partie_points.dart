@@ -157,9 +157,9 @@ class PartiePoints {
   /// Vrai quand toutes les lettres ont retrouve leurs points.
   bool get terminee => !_poses.contains(null) && !_reste;
 
-  bool get _reste => <int>[
-    for (int i = 0; i < lettres.length; i++) i,
-  ].any((int i) => formes[i].nombre > 0 && !finie(i));
+  bool get _reste =>
+      <int>[for (int i = 0; i < lettres.length; i++) i]
+          .any((int i) => formes[i].nombre > 0 && !finie(i));
 
   /// La premiere lettre qui attend encore des points, ou `null`.
   int? get prochaine {
@@ -175,8 +175,11 @@ class PartiePoints {
       if (_aReprendre.contains(i)) lettres[i],
   ];
 
-  /// Vrai quand la lettre a ete faite du premier coup, sans aide.
-  bool sue(int lettre) => finie(lettre) && !_aReprendre.contains(lettre);
+  /// Vrai quand la lettre a ete faite du premier coup, sans aide. Une lettre
+  /// sans point est sue tant qu'on ne lui en a pas donne.
+  bool sue(int lettre) =>
+      (finie(lettre) || formes[lettre].nombre == 0) &&
+      !_aReprendre.contains(lettre);
 
   /// Retient qu'il faudra revoir cette lettre.
   void reprendre(int lettre) => _aReprendre.add(lettre);

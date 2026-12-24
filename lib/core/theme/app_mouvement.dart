@@ -420,6 +420,41 @@ abstract final class AppMouvement {
   /// VT-F : le fondu court quand le mouvement est reduit.
   static const Duration vitrineFondu = Duration(milliseconds: 180);
 
+  // ───────── Le jeu « Les points » (apprendre a lire) ─────────
+
+  /// Les lettres arrivent, avant que Bilal n'inspire.
+  static const Duration jeuArrivee = Duration(milliseconds: 1500);
+
+  /// Bilal inspire : « Ah… ah… ».
+  static const Duration jeuInspire = Duration(milliseconds: 1100);
+
+  /// Les points s'envolent et retombent.
+  static const Duration jeuEnvol = Duration(milliseconds: 1500);
+
+  /// Une parole courte que personne n'a besoin de passer du doigt.
+  static const Duration jeuParole = Duration(milliseconds: 2800);
+
+  /// Une lettre juste : son nom se lit avant la suivante.
+  static const Duration jeuJuste = Duration(milliseconds: 1700);
+
+  /// Un point mal pose reste le temps de le voir, puis rentre.
+  static const Duration jeuRefus = Duration(milliseconds: 620);
+
+  /// Sans geste, la main remontre.
+  static const Duration jeuMainRevient = Duration(seconds: 9);
+
+  /// Un clin d'oeil, et le temps entre deux.
+  static const Duration jeuClin = Duration(milliseconds: 130);
+
+  /// Entre deux clins d'oeil.
+  static const Duration jeuEntreClins = Duration(milliseconds: 3800);
+
+  /// La bouche qui parle change de forme.
+  static const Duration jeuBouche = Duration(milliseconds: 170);
+
+  /// Combien de temps elle bouge : une phrase courte.
+  static const Duration jeuPhrase = Duration(milliseconds: 1400);
+
   /// VT-F : la montee d'une carte, en points.
   static const double vitrineMonteeDistance = 28;
 

@@ -18843,8 +18843,6 @@ class _Traductions$livresClasse$jeuPoints$en extends Traductions$livresClasse$je
 	@override String get aRenforcer => 'To strengthen';
 	@override String zoneDessus({required Object rang, required Object nom}) => 'Above letter ${rang}, ${nom}';
 	@override String zoneDessous({required Object rang, required Object nom}) => 'Below letter ${rang}, ${nom}';
-	@override String points({required Object nombre}) => 'Dots placed: ${nombre}';
-	@override String get clavier => 'With the keyboard: the arrows choose the place, Enter adds a dot, Backspace removes it.';
 	@override Map<String, String> get lettres => {
 		'ا': 'alif',
 		'ء': 'hamza',
@@ -33089,9 +33087,10 @@ class _Traductions$livresClasse$jeuPoints$enfant$en extends Traductions$livresCl
 	// Translations
 	@override String get voir => 'Here are your three letters. Look closely at their dots.';
 	@override String get vu => 'I looked closely';
-	@override String get reponse => 'May Allah have mercy on you! But, Bilal… the dots! They flew away!';
+	@override String get reponse => 'May Allah have mercy on you!';
+	@override String get envoles => 'But, Bilal… the dots! They flew away!';
 	@override String get pareilles => 'Without their dots, they all look the same!';
-	@override String get perdues => 'Without their dots, we can\'t tell them apart!';
+	@override String get perdues => 'Without the dots, we mix up the letters!';
 	@override String get remettre => 'We have to put them back. Will you help us?';
 	@override String get encore => 'Bilal! Again? All right. This time, captain, on your own!';
 	@override String get consigne => 'Put the dots back, on your own.';
@@ -33099,11 +33098,9 @@ class _Traductions$livresClasse$jeuPoints$enfant$en extends Traductions$livresCl
 	@override String get exactement => 'Exactly!';
 	@override String get oeil => 'Good eye!';
 	@override String get place => 'Look closely at its dots: above, or below?';
-	@override String get deTrop => 'There is one too many. Take it off!';
-	@override String get manque => 'Almost! It still needs more.';
 	@override String get sansPoint => 'This one has no dot.';
 	@override String get autre => 'Count again: how many dots, and where?';
-	@override String get fin => 'Every boat has its dots back!';
+	@override String get fin => 'All the dots are back!';
 	@override String get finTout => 'You put them back on your own: the lighthouse is lit.';
 	@override String get finReste => 'Play again: the whole lighthouse will light up.';
 }
@@ -33119,16 +33116,15 @@ class _Traductions$livresClasse$jeuPoints$adolescent$en extends Traductions$livr
 	@override String get vu => 'Got it';
 	@override String get enlever => 'Stop. I\'m taking the dots away.';
 	@override String get pareilles => 'Hey! It\'s the same drawing three times!';
-	@override String get perdues => 'Hey! Without the dots, we can\'t tell them apart!';
+	@override String get perdues => 'Hey! Without the dots, we mix up the letters!';
 	@override String get remettre => 'Exactly. Put them back from memory.';
 	@override String get consigne => 'Put the dots back, on your own.';
 	@override String get place => 'The right number, but not the right place.';
-	@override String get nombre => 'The right place, but not the right number.';
 	@override String get sansPoint => 'This letter has no dot.';
 	@override String get autre => 'How many dots, and where?';
-	@override String get fin => 'Their dots: you\'ve got them.';
-	@override String get finTout => 'From memory, on your own.';
-	@override String get finReste => 'Play again: it will come.';
+	@override String get fin => 'All the dots are back.';
+	@override String get finTout => 'From memory, on your own: you\'ve got them.';
+	@override String get finReste => 'Play again: the rest will come.';
 }
 
 // Path: livresClasse.jeuPoints.adulte
@@ -33142,15 +33138,14 @@ class _Traductions$livresClasse$jeuPoints$adulte$en extends Traductions$livresCl
 	@override String get vu => 'I have looked';
 	@override String get enlever => 'It is all in the dots. I\'ll take them away… you put them back.';
 	@override String get pareilles => 'The shape is the same all three times.';
-	@override String get perdues => 'Without them, the letter can\'t be recognised.';
+	@override String get perdues => 'Without the dots, the letters are easily mixed up.';
 	@override String get consigne => 'Put the dots back, on your own.';
 	@override String get place => 'The number is right. Check the place.';
-	@override String get nombre => 'The place is right. Check the number.';
 	@override String get sansPoint => 'This letter has no dot.';
 	@override String get autre => 'Look at the place, then the number.';
-	@override String get fin => 'Every letter has its dots back.';
+	@override String get fin => 'All the dots are back.';
 	@override String get finTout => 'Put back on your own.';
-	@override String get finReste => 'A new round will bring them back.';
+	@override String get finReste => 'Play again: the rest will come.';
 }
 
 // Path: livresClasse.jeuPoints.poser

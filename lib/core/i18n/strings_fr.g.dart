@@ -38938,7 +38938,7 @@ class Traductions$livresClasse$jeuPoints$fr {
 	String get suite => 'Continuer';
 
 	/// fr: 'Ah… ah… atchoum !'
-	String get atchoum => 'Ah… ah… atchoum !';
+	String get atchoum => 'Ah… ah… atchoum !';
 
 	/// fr: 'Louange à Allah.'
 	String get louange => 'Louange à Allah.';
@@ -38949,10 +38949,10 @@ class Traductions$livresClasse$jeuPoints$fr {
 	late final Traductions$livresClasse$jeuPoints$poser$fr poser = Traductions$livresClasse$jeuPoints$poser$fr.internal(_root);
 
 	/// fr: 'C'est {nom} !'
-	String cest({required Object nom}) => 'C\'est ${nom} !';
+	String cest({required Object nom}) => 'C\'est ${nom} !';
 
 	/// fr: 'Celle-ci n'a pas de point : c'est {nom}.'
-	String sansPoint({required Object nom}) => 'Celle-ci n\'a pas de point : c\'est ${nom}.';
+	String sansPoint({required Object nom}) => 'Celle-ci n\'a pas de point : c\'est ${nom}.';
 
 	/// fr: 'À renforcer'
 	String get aRenforcer => 'À renforcer';
@@ -38962,12 +38962,6 @@ class Traductions$livresClasse$jeuPoints$fr {
 
 	/// fr: 'Au-dessous de la lettre {rang}, {nom}'
 	String zoneDessous({required Object rang, required Object nom}) => 'Au-dessous de la lettre ${rang}, ${nom}';
-
-	/// fr: 'Points posés : {nombre}'
-	String points({required Object nombre}) => 'Points posés : ${nombre}';
-
-	/// fr: 'Au clavier : les flèches choisissent la place, Entrée pose un point, Retour arrière l'enlève.'
-	String get clavier => 'Au clavier : les flèches choisissent la place, Entrée pose un point, Retour arrière l\'enlève.';
 
 	Map<String, String> get lettres => {
 		'ا': 'alif',
@@ -66927,56 +66921,53 @@ class Traductions$livresClasse$jeuPoints$enfant$fr {
 	/// fr: 'J'ai bien regardé'
 	String get vu => 'J\'ai bien regardé';
 
-	/// fr: 'Qu'Allah te fasse miséricorde ! Mais, Bilal… les points ! Ils se sont envolés !'
-	String get reponse => 'Qu\'Allah te fasse miséricorde ! Mais, Bilal… les points ! Ils se sont envolés !';
+	/// fr: 'Qu'Allah te fasse miséricorde !'
+	String get reponse => 'Qu\'Allah te fasse miséricorde !';
+
+	/// fr: 'Mais, Bilal… les points ! Ils se sont envolés !'
+	String get envoles => 'Mais, Bilal… les points ! Ils se sont envolés !';
 
 	/// fr: 'Sans leurs points, elles sont toutes pareilles !'
-	String get pareilles => 'Sans leurs points, elles sont toutes pareilles !';
+	String get pareilles => 'Sans leurs points, elles sont toutes pareilles !';
 
-	/// fr: 'Sans leurs points, on ne les reconnaît plus !'
-	String get perdues => 'Sans leurs points, on ne les reconnaît plus !';
+	/// fr: 'Sans les points, on confond les lettres !'
+	String get perdues => 'Sans les points, on confond les lettres !';
 
 	/// fr: 'Il faut les remettre. Tu nous aides ?'
-	String get remettre => 'Il faut les remettre. Tu nous aides ?';
+	String get remettre => 'Il faut les remettre. Tu nous aides ?';
 
 	/// fr: 'Bilal ! Encore ? Bon. Cette fois, capitaine, sans aide !'
-	String get encore => 'Bilal ! Encore ? Bon. Cette fois, capitaine, sans aide !';
+	String get encore => 'Bilal ! Encore ? Bon. Cette fois, capitaine, sans aide !';
 
 	/// fr: 'Remets les points, sans aide.'
 	String get consigne => 'Remets les points, sans aide.';
 
 	/// fr: 'Bravo !'
-	String get bravo => 'Bravo !';
+	String get bravo => 'Bravo !';
 
 	/// fr: 'Exactement !'
-	String get exactement => 'Exactement !';
+	String get exactement => 'Exactement !';
 
 	/// fr: 'Tu as l'œil !'
-	String get oeil => 'Tu as l\'œil !';
+	String get oeil => 'Tu as l\'œil !';
 
 	/// fr: 'Regarde bien ses points : dessus, ou dessous ?'
-	String get place => 'Regarde bien ses points : dessus, ou dessous ?';
-
-	/// fr: 'Il y en a un de trop. Enlève-le !'
-	String get deTrop => 'Il y en a un de trop. Enlève-le !';
-
-	/// fr: 'Presque ! Il en manque encore.'
-	String get manque => 'Presque ! Il en manque encore.';
+	String get place => 'Regarde bien ses points : dessus, ou dessous ?';
 
 	/// fr: 'Celle-ci n'a pas de point.'
 	String get sansPoint => 'Celle-ci n\'a pas de point.';
 
 	/// fr: 'Compte bien : combien de points, et où ?'
-	String get autre => 'Compte bien : combien de points, et où ?';
+	String get autre => 'Compte bien : combien de points, et où ?';
 
-	/// fr: 'Chaque bateau a retrouvé ses points !'
-	String get fin => 'Chaque bateau a retrouvé ses points !';
+	/// fr: 'Tous les points sont revenus !'
+	String get fin => 'Tous les points sont revenus !';
 
 	/// fr: 'Tu les as remis sans aide : le phare est allumé.'
-	String get finTout => 'Tu les as remis sans aide : le phare est allumé.';
+	String get finTout => 'Tu les as remis sans aide : le phare est allumé.';
 
 	/// fr: 'Rejoue : le phare s'allumera en entier.'
-	String get finReste => 'Rejoue : le phare s\'allumera en entier.';
+	String get finReste => 'Rejoue : le phare s\'allumera en entier.';
 }
 
 // Path: livresClasse.jeuPoints.adolescent
@@ -66997,13 +66988,13 @@ class Traductions$livresClasse$jeuPoints$adolescent$fr {
 	String get enlever => 'Stop. J\'enlève les points.';
 
 	/// fr: 'Hé ! Mais… c'est trois fois le même dessin !'
-	String get pareilles => 'Hé ! Mais… c\'est trois fois le même dessin !';
+	String get pareilles => 'Hé ! Mais… c\'est trois fois le même dessin !';
 
-	/// fr: 'Hé ! Sans les points, on ne les reconnaît plus !'
-	String get perdues => 'Hé ! Sans les points, on ne les reconnaît plus !';
+	/// fr: 'Hé ! Sans les points, on confond les lettres !'
+	String get perdues => 'Hé ! Sans les points, on confond les lettres !';
 
-	/// fr: 'Exactement. Remets-les, de mémoire.'
-	String get remettre => 'Exactement. Remets-les, de mémoire.';
+	/// fr: 'Exactement. À toi de les remettre, de mémoire.'
+	String get remettre => 'Exactement. À toi de les remettre, de mémoire.';
 
 	/// fr: 'Remets les points, sans aide.'
 	String get consigne => 'Remets les points, sans aide.';
@@ -67011,23 +67002,20 @@ class Traductions$livresClasse$jeuPoints$adolescent$fr {
 	/// fr: 'Le bon nombre, mais pas la bonne place.'
 	String get place => 'Le bon nombre, mais pas la bonne place.';
 
-	/// fr: 'La bonne place, mais pas le bon nombre.'
-	String get nombre => 'La bonne place, mais pas le bon nombre.';
-
 	/// fr: 'Cette lettre n'a pas de point.'
 	String get sansPoint => 'Cette lettre n\'a pas de point.';
 
 	/// fr: 'Combien de points, et où ?'
-	String get autre => 'Combien de points, et où ?';
+	String get autre => 'Combien de points, et où ?';
 
-	/// fr: 'Leurs points : tu les as.'
-	String get fin => 'Leurs points : tu les as.';
+	/// fr: 'Tous les points sont revenus.'
+	String get fin => 'Tous les points sont revenus.';
 
-	/// fr: 'Remis de mémoire, sans aide.'
-	String get finTout => 'Remis de mémoire, sans aide.';
+	/// fr: 'De mémoire, sans aide : tu les as.'
+	String get finTout => 'De mémoire, sans aide : tu les as.';
 
-	/// fr: 'Rejoue : ça viendra.'
-	String get finReste => 'Rejoue : ça viendra.';
+	/// fr: 'Rejoue : le reste viendra.'
+	String get finReste => 'Rejoue : le reste viendra.';
 }
 
 // Path: livresClasse.jeuPoints.adulte
@@ -67050,8 +67038,8 @@ class Traductions$livresClasse$jeuPoints$adulte$fr {
 	/// fr: 'La forme, elle, est trois fois la même.'
 	String get pareilles => 'La forme, elle, est trois fois la même.';
 
-	/// fr: 'Sans eux, on ne reconnaît plus la lettre.'
-	String get perdues => 'Sans eux, on ne reconnaît plus la lettre.';
+	/// fr: 'Sans les points, on confond les lettres.'
+	String get perdues => 'Sans les points, on confond les lettres.';
 
 	/// fr: 'Remettez les points, sans aide.'
 	String get consigne => 'Remettez les points, sans aide.';
@@ -67059,23 +67047,20 @@ class Traductions$livresClasse$jeuPoints$adulte$fr {
 	/// fr: 'Le nombre est bon. Vérifiez la place.'
 	String get place => 'Le nombre est bon. Vérifiez la place.';
 
-	/// fr: 'La place est bonne. Vérifiez le nombre.'
-	String get nombre => 'La place est bonne. Vérifiez le nombre.';
-
 	/// fr: 'Cette lettre n'a pas de point.'
 	String get sansPoint => 'Cette lettre n\'a pas de point.';
 
 	/// fr: 'Regardez la place, puis le nombre.'
 	String get autre => 'Regardez la place, puis le nombre.';
 
-	/// fr: 'Chaque lettre a retrouvé ses points.'
-	String get fin => 'Chaque lettre a retrouvé ses points.';
+	/// fr: 'Tous les points sont revenus.'
+	String get fin => 'Tous les points sont revenus.';
 
 	/// fr: 'Remis sans aide.'
 	String get finTout => 'Remis sans aide.';
 
-	/// fr: 'Une nouvelle partie les ramènera.'
-	String get finReste => 'Une nouvelle partie les ramènera.';
+	/// fr: 'Rejouez : le reste viendra.'
+	String get finReste => 'Rejouez : le reste viendra.';
 }
 
 // Path: livresClasse.jeuPoints.poser

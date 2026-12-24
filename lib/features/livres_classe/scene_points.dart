@@ -26,10 +26,14 @@ class ScenePoints extends StatefulWidget {
     required this.onDepose,
     super.key,
     this.onToucher,
+    this.mentions = const <int, String>{},
   });
 
   /// Ce qui bouge.
   final MoteurPoints moteur;
+
+  /// Ce qui s'ecrit sous le nom d'une lettre, a la fin : « A renforcer ».
+  final Map<int, String> mentions;
 
   /// Les couleurs.
   final AppPaletteJeu palette;
@@ -183,6 +187,7 @@ class _ScenePointsEtat extends State<ScenePoints>
             dessins: widget.dessins,
             ecritures: _ecritures,
             nom: widget.nom,
+            mentions: widget.mentions,
           ),
         ),
       ),
@@ -234,6 +239,19 @@ class EcrituresPoints {
         textScaler: TextScaler.noScaling,
         maxLines: 1,
       )..layout();
+
+  /// Du haut au bas d'une lettre avec ses points, en cadratins depuis sa
+  /// ligne.
+  static (double, double) etendue(String signe) {
+    final FormeLettre f = formesDesLettres[signe]!;
+    double haut = f.corps.$2, bas = f.corps.$4;
+    for (int i = 0; i < f.nombre; i++) {
+      final double y = f.place(f.zone, f.nombre, i).$2;
+      haut = math.min(haut, y - FormeLettre.rayon);
+      bas = math.max(bas, y + FormeLettre.rayon);
+    }
+    return (haut, bas);
+  }
 
   /// Libere les textes.
   void liberer() {
@@ -295,6 +313,7 @@ class _PeintreScene extends CustomPainter {
     required this.dessins,
     required this.ecritures,
     required this.nom,
+    required this.mentions,
   }) : super(repaint: moteur);
 
   final MoteurPoints moteur;
@@ -302,10 +321,13 @@ class _PeintreScene extends CustomPainter {
   final LivreLu dessins;
   final EcrituresPoints ecritures;
   final String Function(String lettre) nom;
+  final Map<int, String> mentions;
 
   @override
   bool shouldRepaint(_PeintreScene ancien) =>
-      !identical(ancien.moteur, moteur) || ancien.palette != palette;
+      !identical(ancien.moteur, moteur) ||
+      ancien.palette != palette ||
+      !identical(ancien.mentions, mentions);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -340,10 +362,7 @@ class _PeintreScene extends CustomPainter {
     final double em = l.taille.valeur;
     canvas.save();
     if (o < 0.995) {
-      canvas.saveLayer(
-        null,
-        Paint()..color = Color.fromRGBO(0, 0, 0, o),
-      );
+      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, o));
     }
     canvas
       ..save()
@@ -365,8 +384,7 @@ class _PeintreScene extends CustomPainter {
     final bool seule =
         moteur.arrangement == ArrangementPoints.seule &&
         l.rang == moteur.devant;
-    final bool loin =
-        moteur.arrangement == ArrangementPoints.seule && !seule;
+    final bool loin = moteur.arrangement == ArrangementPoints.seule && !seule;
     if (loin) return;
     final double corps = seule ? em * 0.27 : em * 0.3;
     final double gauche = l.place.dx + em * 0.47;
@@ -382,6 +400,19 @@ class _PeintreScene extends CustomPainter {
       )
       ..scale(k);
     t.paint(canvas, Offset.zero);
+    canvas.restore();
+    final String? mention = mentions[l.rang];
+    if (mention == null) return;
+    final TextPainter m = ecritures.nom(mention, palette.lettre);
+    final double km = math.min(em * 0.15 / 100, permis / m.width);
+    canvas
+      ..save()
+      ..translate(
+        l.place.dx - m.width * km / 2,
+        l.place.dy + em * 0.5 + t.height * k,
+      )
+      ..scale(km);
+    m.paint(canvas, Offset.zero);
     canvas.restore();
   }
 
@@ -501,7 +532,7 @@ class DecorPoints extends CustomPainter {
   /// decor va jusqu'au bord de l'ecran.
   final EdgeInsets marges;
 
-  /// L'horloge des vagues ; `null` : rien ne bouge.
+  /// L'horloge des vagues et des nuages ; `null` : pas de mer.
   final MoteurPoints? moteur;
 
   @override
@@ -536,14 +567,12 @@ class DecorPoints extends CustomPainter {
     final double u = plan.em / 330;
     final double sol = plan.sol, mer = plan.horizon;
     canvas.drawCircle(
-      Offset(
-        tout.left + tout.width * 0.76,
-        mer - 230 * u,
-      ),
+      Offset(tout.left + tout.width * 0.76, mer - 230 * u),
       150 * u,
       Paint()..color = c[3],
     );
-    final Paint nuage = Paint()..color = c[4];
+    final double clair = moteur?.nuages ?? 1;
+    final Paint nuage = Paint()..color = c[4].withValues(alpha: clair);
     void nuages(double x, double y, double k, double periode) {
       final double pas = math.sin(t * 2 * math.pi / periode) * 40 * u;
       canvas
@@ -555,11 +584,19 @@ class DecorPoints extends CustomPainter {
     }
 
     final double haut = plan.barre + 44 * u;
-    nuages(0.05, haut + 40 * u, 1, 46);
-    nuages(0.52, haut, 0.7, 60);
-    if (tout.width > 900) {
-      nuages(0.3, haut + 110 * u, 0.8, 52);
-      nuages(0.86, haut + 90 * u, 1.1, 58);
+    switch (plan.forme) {
+      case FormePoints.telephone:
+      case FormePoints.tabletteDebout:
+        nuages(0.05, haut + 40 * u, 1, 46);
+        nuages(0.52, haut, 0.7, 60);
+      case FormePoints.telephoneCouche:
+        nuages(0.015, haut + 40 * u, 0.8, 46);
+        nuages(0.86, haut + 20 * u, 0.8, 58);
+      // Le milieu du haut est a la consigne : les nuages restent de cote.
+      case FormePoints.large:
+        nuages(0.05, haut + 30 * u, 1, 46);
+        nuages(0.17, haut + 150 * u, 0.75, 52);
+        nuages(0.84, haut + 60 * u, 1.05, 58);
     }
     void vague(double y, double a, double l, Color couleur, double periode) {
       final double decalage = -(t / periode % 1) * l * u;
@@ -623,9 +660,18 @@ class DecorPoints extends CustomPainter {
 
   static final Path _nuage = Path()
     ..moveTo(0, 0)
-    ..relativeArcToPoint(const Offset(34, -34), radius: const Radius.circular(34))
-    ..relativeArcToPoint(const Offset(98, -14), radius: const Radius.circular(52))
-    ..relativeArcToPoint(const Offset(66, 22), radius: const Radius.circular(40))
+    ..relativeArcToPoint(
+      const Offset(34, -34),
+      radius: const Radius.circular(34),
+    )
+    ..relativeArcToPoint(
+      const Offset(98, -14),
+      radius: const Radius.circular(52),
+    )
+    ..relativeArcToPoint(
+      const Offset(66, 22),
+      radius: const Radius.circular(40),
+    )
     ..relativeArcToPoint(const Offset(4, 52), radius: const Radius.circular(26))
     ..lineTo(30, 26)
     ..arcToPoint(Offset.zero, radius: const Radius.circular(26))

@@ -19619,8 +19619,6 @@ class _Traductions$livresClasse$jeuPoints$ar extends Traductions$livresClasse$je
 	@override String get aRenforcer => 'يحتاج إلى تقوية';
 	@override String zoneDessus({required Object rang, required Object nom}) => 'فوق الحرف ${rang}، ${nom}';
 	@override String zoneDessous({required Object rang, required Object nom}) => 'تحت الحرف ${rang}، ${nom}';
-	@override String points({required Object nombre}) => 'النقاط الموضوعة: ${nombre}';
-	@override String get clavier => 'بلوحة المفاتيح: الأسهم تختار المكان، ومفتاح الإدخال يضع نقطة، ومفتاح المسح يزيلها.';
 	@override Map<String, String> get lettres => {
 		'ا': 'ألف',
 		'ء': 'همزة',
@@ -34392,9 +34390,10 @@ class _Traductions$livresClasse$jeuPoints$enfant$ar extends Traductions$livresCl
 	// Translations
 	@override String get voir => 'هذه حروفك الثلاثة. انظر جيدًا إلى نقاطها.';
 	@override String get vu => 'نظرت جيدًا';
-	@override String get reponse => 'لكن يا بلال… النقاط! لقد طارت!';
+	@override String get reponse => 'يَرْحَمُكَ اللَّهُ';
+	@override String get envoles => 'لكن يا بلال… النقاط! لقد طارت!';
 	@override String get pareilles => 'بلا نقاط، كلها متشابهة!';
-	@override String get perdues => 'بلا نقاط، لم نعد نعرفها!';
+	@override String get perdues => 'بلا نقاط، تختلط علينا الحروف!';
 	@override String get remettre => 'علينا أن نعيدها. هل تساعدنا؟';
 	@override String get encore => 'بلال! مرة أخرى؟ حسنًا. هذه المرة يا قبطان، بلا مساعدة!';
 	@override String get consigne => 'أعد النقاط، بلا مساعدة.';
@@ -34402,11 +34401,9 @@ class _Traductions$livresClasse$jeuPoints$enfant$ar extends Traductions$livresCl
 	@override String get exactement => 'تمامًا!';
 	@override String get oeil => 'نظرك دقيق!';
 	@override String get place => 'انظر جيدًا إلى نقاطها: فوق أم تحت؟';
-	@override String get deTrop => 'هناك نقطة زائدة. أزلها!';
-	@override String get manque => 'اقتربت! ما زالت تنقصها نقاط.';
 	@override String get sansPoint => 'هذه بلا نقاط.';
 	@override String get autre => 'عُدّ جيدًا: كم نقطة، وأين؟';
-	@override String get fin => 'استعاد كل قارب نقاطه!';
+	@override String get fin => 'عادت كل النقاط!';
 	@override String get finTout => 'أعدتها بلا مساعدة: المنارة مضاءة.';
 	@override String get finReste => 'العب مرة أخرى: ستضيء المنارة كلها.';
 }
@@ -34422,16 +34419,15 @@ class _Traductions$livresClasse$jeuPoints$adolescent$ar extends Traductions$livr
 	@override String get vu => 'حفظتها';
 	@override String get enlever => 'توقف. سأزيل النقاط.';
 	@override String get pareilles => 'مهلًا! إنه الرسم نفسه ثلاث مرات!';
-	@override String get perdues => 'مهلًا! بلا نقاط لم نعد نعرفها!';
+	@override String get perdues => 'مهلًا! بلا نقاط، تختلط علينا الحروف!';
 	@override String get remettre => 'تمامًا. أعدها من الذاكرة.';
 	@override String get consigne => 'أعد النقاط، بلا مساعدة.';
 	@override String get place => 'العدد صحيح، لكن المكان غير صحيح.';
-	@override String get nombre => 'المكان صحيح، لكن العدد غير صحيح.';
 	@override String get sansPoint => 'هذا الحرف بلا نقاط.';
 	@override String get autre => 'كم نقطة، وأين؟';
-	@override String get fin => 'نقاطها: أصبحت تعرفها.';
-	@override String get finTout => 'من الذاكرة، بلا مساعدة.';
-	@override String get finReste => 'العب مرة أخرى: ستتقنها.';
+	@override String get fin => 'عادت كل النقاط.';
+	@override String get finTout => 'من الذاكرة، بلا مساعدة: أصبحت تعرفها.';
+	@override String get finReste => 'العب مرة أخرى: ستتقن الباقي.';
 }
 
 // Path: livresClasse.jeuPoints.adulte
@@ -34445,15 +34441,14 @@ class _Traductions$livresClasse$jeuPoints$adulte$ar extends Traductions$livresCl
 	@override String get vu => 'نظرت';
 	@override String get enlever => 'السر كله في النقاط. سأزيلها… وعليكم إعادتها.';
 	@override String get pareilles => 'أما الشكل فهو نفسه ثلاث مرات.';
-	@override String get perdues => 'من دونها لا يُعرف الحرف.';
+	@override String get perdues => 'من دون النقاط تختلط الحروف.';
 	@override String get consigne => 'أعيدوا النقاط، بلا مساعدة.';
 	@override String get place => 'العدد صحيح. تحققوا من المكان.';
-	@override String get nombre => 'المكان صحيح. تحققوا من العدد.';
 	@override String get sansPoint => 'هذا الحرف بلا نقاط.';
 	@override String get autre => 'انظروا إلى المكان، ثم العدد.';
-	@override String get fin => 'استعاد كل حرف نقاطه.';
+	@override String get fin => 'عادت كل النقاط.';
 	@override String get finTout => 'أعيدت بلا مساعدة.';
-	@override String get finReste => 'جولة جديدة تعيدها إليكم.';
+	@override String get finReste => 'العبوا مرة أخرى: ستتقنون الباقي.';
 }
 
 // Path: livresClasse.jeuPoints.poser
