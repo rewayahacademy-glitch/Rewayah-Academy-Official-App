@@ -480,6 +480,24 @@ List<CasFiltres1> casFiltres1() => <CasFiltres1>[
     auMoins: 3,
   ),
   (
+    nom: 'Bibliotheque en classe (types et disponibilite)',
+    // La gouttiere de 16 que `PageShell` donne a la vraie page.
+    ecran: Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: SurfaceBibliotheque(
+          contexte: ContexteDecouverte.enClasse,
+          groupeId: null,
+          onChoisir: (LibraryResource _, ContentPosition? _) {},
+        ),
+      ),
+    ),
+    surcharges: surchargesCatalogue(
+      ressources: <LibraryResource>[ressource(id: 'r1', titre: 'Alphabet')],
+    ),
+    auMoins: 6,
+  ),
+  (
     nom: 'Bibliotheque (types et disponibilite)',
     // La gouttiere de 16 que `PageShell` donne a la vraie page.
     ecran: Scaffold(
@@ -493,9 +511,14 @@ List<CasFiltres1> casFiltres1() => <CasFiltres1>[
       ),
     ),
     surcharges: surchargesCatalogue(
-      ressources: <LibraryResource>[ressource(id: 'r1', titre: 'Alphabet')],
+      ressources: <LibraryResource>[
+        ressource(id: 'r1', titre: 'Alphabet'),
+        ressource(id: 'r2', titre: 'Un son', type: TypeRessource.audio),
+        ressource(id: 'r3', titre: 'Une video', type: TypeRessource.video),
+        ressource(id: 'r4', titre: 'Un site', type: TypeRessource.lienExterne),
+      ],
     ),
-    auMoins: 6,
+    auMoins: 5,
   ),
 ];
 

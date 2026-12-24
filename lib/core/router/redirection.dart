@@ -659,9 +659,11 @@ bool _dansLeSousArbre(String chemin, String racine) =>
 ///
 /// **Chaque sous-arbre porte ses propres roles**, contrairement au prefixe
 /// unique de [Routes.prefixePour] : `/tc/groupes` s'ouvre a l'eleve et au
-/// tuteur, `/tc/mushaf` au seul
-/// eleve, `/tc/observation/...` au tuteur, a l'admin et au controleur. La
-/// table vient du plan d'integration Teaching Core, section 8.2.
+/// tuteur ; `/tc/bibliotheque` a l'eleve, au tuteur et a l'enseignant, et la
+/// direction y ouvre un livre ; `/tc/mushaf` a l'enseignant, au tuteur et a la
+/// direction (l'eleve lit par `/eleve/coran`) ; `/tc/observation/...` au tuteur,
+/// a l'admin et au controleur. La table vient du plan d'integration Teaching
+/// Core, section 8.2.
 bool _teachingCoreAutorise(String chemin, AppRole role) {
   if (_dansLeSousArbre(chemin, Routes.tcGroupes)) {
     return role == AppRole.student || role == AppRole.guardian;
@@ -688,9 +690,12 @@ bool _teachingCoreAutorise(String chemin, AppRole role) {
         role == AppRole.teacher;
   }
   if (_dansLeSousArbre(chemin, Routes.tcMushaf)) {
-    // L'enseignant lit le Coran hors de la salle ; l'eleve garde `/eleve/coran`
-    // (la redirection ci-dessus).
-    return role == AppRole.student || role == AppRole.teacher;
+    // L'enseignant, le parent et la direction lisent le Coran hors de la salle ;
+    // l'eleve garde `/eleve/coran` (la redirection ci-dessus).
+    return role == AppRole.student ||
+        role == AppRole.guardian ||
+        role == AppRole.teacher ||
+        role == AppRole.admin;
   }
   if (_dansLeSousArbre(chemin, '/tc/observation')) {
     return role == AppRole.guardian ||

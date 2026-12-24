@@ -366,16 +366,14 @@ PlanFil? planFilPour(SessionState session) {
       Routes.eleveCoran: destinations
           .firstWhere((Destination d) => d.chemin == Routes.eleveApprendre)
           .libelle,
-    // FINITIONS-COQUILLE FIN-04 : le lecteur du Coran de l'enseignant est une
-    // page de premier niveau (plein ecran, retour par le disque), comme celui
-    // de l'eleve : pas de fil. Il allume le Compte (FIN-03).
-    if (role == AppRole.teacher &&
-        destinations.any(
-          (Destination d) => d.chemin == Routes.enseignantProfil,
-        ))
-      Routes.tcMushaf: destinations
-          .firstWhere((Destination d) => d.chemin == Routes.enseignantProfil)
-          .libelle,
+    // FINITIONS-COQUILLE FIN-04 : le lecteur du Coran de l'enseignant et du
+    // parent est une page de premier niveau (plein ecran, retour par le disque),
+    // comme celui de l'eleve : pas de fil. Il allume le Compte (FIN-03).
+    if (role == AppRole.teacher || role == AppRole.guardian)
+      for (final Destination d in destinations)
+        if (d.chemin == Routes.enseignantProfil ||
+            d.chemin == Routes.tuteurCompte)
+          Routes.tcMushaf: d.libelle,
   };
   final String? compte = <String>[
     Routes.tuteurCompte,

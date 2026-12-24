@@ -1,5 +1,6 @@
 import '../tc_telechargement/port_etat_offline.dart';
 import 'content_position.dart';
+import 'couvertures_livres.dart';
 import 'library_resource.dart';
 import 'port_catalogue.dart';
 
@@ -118,6 +119,13 @@ abstract final class RechercheCatalogue {
         valeur != null && normaliser(valeur).contains(q);
 
     if (dans(r.title) || dans(r.shortTitle) || dans(r.description)) return true;
+    // Le nom qui s'affiche, dans la langue de la personne.
+    final MotsDocument mots = motsDuDocument(
+      id: r.id,
+      type: r.resourceType,
+      titre: r.title,
+    );
+    if (dans(mots.titre) || dans(mots.description)) return true;
     if (dans(r.category) || dans(r.edition)) return true;
     if (r.levelScope.any(dans)) return true;
     if (dans(r.resourceType.valeurSql)) return true;

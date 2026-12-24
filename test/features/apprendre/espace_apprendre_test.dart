@@ -1,18 +1,24 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/apprendre/affichage_planche.dart';
+import 'package:rewayah_academy/core/apprendre/corps_documents.dart';
 import 'package:rewayah_academy/core/apprendre/dates_ecole.dart';
 import 'package:rewayah_academy/core/apprendre/document_planche.dart';
 import 'package:rewayah_academy/core/apprendre/documents_apprendre.dart';
 import 'package:rewayah_academy/core/apprendre/planche_documents.dart';
+import 'package:rewayah_academy/core/apprendre/vignette_document.dart';
 import 'package:rewayah_academy/core/capacites/port_progression_famille.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart'
+    show avisEphemereProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/mouvement/reagencement.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
 import 'package:rewayah_academy/core/recherche/modeles_recherche.dart';
 import 'package:rewayah_academy/core/recherche/port_recherche.dart'
@@ -35,7 +41,8 @@ import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart'
     show ResourceVersion;
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_etat_offline.dart'
-    show EtatOffline, PortEtatOffline;
+    show EtatOffline;
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_typography.dart'
     show AppFontFamily;
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
@@ -77,7 +84,7 @@ import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../router/support_routeur.dart' show lieu, sessionActive, stabiliser;
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart' show hote;
-import '../../teaching_core/b/faux/faux_ports_b.dart' show version;
+import '../../teaching_core/b/faux/faux_ports_b.dart' show EtatsFixes, version;
 import 'support_apprendre.dart';
 
 /// L'onglet de la barre qui porte [libelle] (la barre flottante n'ecrit que le
@@ -326,7 +333,6 @@ void main() {
       );
       final String cours = t.apprendre.bibliotheque.rayonCours;
       expect(find.text(cours), findsOneWidget);
-      expect(find.text(t.apprendre.bibliotheque.rayonPlusLoin), findsOneWidget);
       // Le Coran vient en tete, avant le livre de lecture.
       final Finder coran = find.byKey(PlancheDocuments.cleDocument('coran'));
       final Finder livre = find.byKey(
@@ -506,18 +512,6 @@ void main() {
       expect(_puce(c.lienExterne), findsNothing);
     });
 
-    testWidgets('le second rayon vide dit la verite, sans prix ni mot '
-        'd argent', (WidgetTester tester) async {
-      await monterApprendre(tester, documents: <DocumentPlanche>[coranDemo()]);
-      expect(find.byKey(PlancheDocuments.cleRayonPlusLoinVide), findsOneWidget);
-      expect(
-        find.text(t.apprendre.bibliotheque.rayonPlusLoinVide),
-        findsOneWidget,
-      );
-      expect(find.text(t.apprendre.bibliotheque.rayonPlusLoin), findsOneWidget);
-      expectSansArgent(tester);
-    });
-
     testWidgets('interface anglaise : les rayons du serveur, francais et arabe '
         'seulement, ne passent pas devant l anglais', (
       WidgetTester tester,
@@ -530,7 +524,14 @@ void main() {
         hote(
           SingleChildScrollView(
             child: PlancheDocuments(
-              documents: documentsComplets(),
+              documents: <DocumentPlanche>[
+                ...documentsComplets(),
+                documentDe(
+                  'plus1',
+                  'Un livre',
+                  rayon: RayonPlanche.pourAllerPlusLoin,
+                ),
+              ],
               rayons: const <RayonBibliotheque>[
                 RayonBibliotheque(
                   code: codeRayonCours,
@@ -570,7 +571,7 @@ void main() {
           ),
         ],
       );
-      expect(find.byKey(PlancheDocuments.cleRayonPlusLoinVide), findsNothing);
+      expect(find.text(t.apprendre.bibliotheque.rayonPlusLoin), findsOneWidget);
       expect(find.byKey(PlancheDocuments.cleDocument('plus1')), findsOneWidget);
       expectSansArgent(tester);
     });
@@ -618,7 +619,7 @@ void main() {
         find.text(t.apprendre.bibliotheque.rayonCoursVide.message),
         findsOneWidget,
       );
-      expect(find.byKey(PlancheDocuments.cleRayonPlusLoinVide), findsOneWidget);
+      expect(find.text(t.apprendre.bibliotheque.rayonPlusLoin), findsNothing);
       expect(find.byKey(PlancheDocuments.cleAffichageGrille), findsNothing);
     });
 
@@ -751,18 +752,325 @@ void main() {
       });
     }
 
-    testWidgets('l arabe d interface ne change pas : le nom du type, repli '
-        'quand la description manque, reste en police d interface', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('l arabe d interface ne change pas : le nom d un type qui sert '
+        'reste en police d interface', (WidgetTester tester) async {
       await monterApprendre(
         tester,
-        documents: <DocumentPlanche>[documentDe('sans', 'Sans description')],
+        documents: <DocumentPlanche>[
+          documentDe('sans', 'Un son', type: TypeDocumentPlanche.audio),
+        ],
       );
       expect(
-        police(tester, libelleTypeDocument(TypeDocumentPlanche.document)),
+        police(tester, libelleTypeDocument(TypeDocumentPlanche.audio)),
         isNot(AppFontFamily.arabeMushaf),
       );
+    });
+  });
+
+  // Le pilote, 24/12/2026 : « sous les titres, « Leçon » et « Document » ne
+  // disent rien a personne » ; « l'option choisie est visiblement active » ; «
+  // les tuiles se rearrangent en douceur, pas un saut ».
+  group('les livres a venir', () {
+    const List<String> places = <String>[
+      'a-venir-enfants',
+      'a-venir-jeunes',
+      'a-venir-adultes',
+      'a-venir-familles',
+    ];
+    Finder place(String id) => find.byKey(PlancheDocuments.cleDocument(id));
+    Finder leRayon() =>
+        find.byKey(PlancheDocuments.cleRayon(RayonPlanche.pourAllerPlusLoin));
+
+    testWidgets('quatre emplacements a la fin du second rayon, un par age ; '
+        'un appui dit qu ils se preparent, et rien d autre', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      final GoRouter routeur = await monterApprendre(
+        tester,
+        documents: <DocumentPlanche>[coranDemo()],
+      );
+      final c = t.apprendre.bibliotheque.aVenir;
+      for (final AffichagePlanche a in AffichagePlanche.values) {
+        await preferer(tester, a);
+        expect(
+          find.descendant(
+            of: leRayon(),
+            matching: find.text(t.apprendre.bibliotheque.rayonPlusLoin),
+          ),
+          findsOneWidget,
+        );
+        for (final (String id, String nom) in <(String, String)>[
+          (places[0], c.enfants),
+          (places[1], c.jeunes),
+          (places[2], c.adultes),
+          (places[3], c.familles),
+        ]) {
+          expect(
+            find.descendant(of: place(id), matching: find.text(nom)),
+            findsOneWidget,
+            reason: '$a, $id',
+          );
+          // Le lecteur d'ecran : le mot, puis « bientot ».
+          expect(
+            find.descendant(
+              of: place(id),
+              matching: find.bySemanticsLabel('$nom. ${c.bientot}'),
+            ),
+            findsOneWidget,
+            reason: '$a, $id',
+          );
+        }
+        expectSansArgent(tester);
+        final String avant = lieu(routeur);
+        String? avis() =>
+            ProviderScope.containerOf(tester.element(leRayon()))
+                .read(avisEphemereProvider);
+        await _toucher(tester, place(places[1]));
+        await tester.pump();
+        expect(avis(), c.phrase, reason: '$a');
+        expect(lieu(routeur), avant, reason: '$a');
+        await tester.pump(AppMouvement.retourLocalMaintien);
+        expect(avis(), isNull, reason: '$a');
+        await tester.pumpAndSettle();
+      }
+      handle.dispose();
+    });
+
+    testWidgets('ils viennent apres les vrais documents, liens compris', (
+      WidgetTester tester,
+    ) async {
+      const RayonPlanche plusLoin = RayonPlanche.pourAllerPlusLoin;
+      await monterApprendre(
+        tester,
+        documents: <DocumentPlanche>[
+          coranDemo(),
+          documentDe('vrai', 'Un vrai livre', rayon: plusLoin),
+          documentDe(
+            'adresse',
+            'Une adresse',
+            rayon: plusLoin,
+            type: TypeDocumentPlanche.lienExterne,
+          ),
+        ],
+      );
+      for (final AffichagePlanche a in AffichagePlanche.values) {
+        await preferer(tester, a);
+        double haut(String id) => tester.getTopLeft(place(id)).dy;
+        for (final String id in places) {
+          expect(haut(id) > haut('vrai'), isTrue, reason: '$a, $id');
+          expect(haut(id) > haut('adresse'), isTrue, reason: '$a, $id');
+        }
+      }
+      // Le nombre du rayon compte les documents, pas les emplacements.
+      expect(
+        find.descendant(of: leRayon(), matching: find.text('2')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('un filtre pose ne les montre pas ; une Bibliotheque vide non '
+        'plus', (WidgetTester tester) async {
+      await monterApprendre(tester, documents: documentsComplets());
+      expect(place(places[0]), findsOneWidget);
+      await _toucher(tester, _puce(t.apprendre.bibliotheque.type.document));
+      await stabiliser(tester);
+      expect(place(places[0]), findsNothing);
+      expect(leRayon(), findsNothing);
+    });
+  });
+
+  group('grille ou liste', () {
+    const String longue =
+        'Une description assez longue pour ne pas tenir sur deux lignes dans '
+        'la liste au telephone, et que la liste arrete donc en fin de mot, '
+        'sans jamais en couper un seul.';
+    List<DocumentPlanche> deux() => <DocumentPlanche>[
+      coranDemo(),
+      documentDe('livre', 'Le livre', description: longue),
+    ];
+    Finder couverture(String id) => find.descendant(
+      of: find.byKey(PlancheDocuments.cleDocument(id)),
+      matching: find.byType(VignetteDocument),
+    );
+    // Ou la couverture se peint, mouvement compris.
+    Rect peinte(WidgetTester tester, String id) =>
+        Reagencement.placePeinte(tester.renderObject(couverture(id)))!;
+
+    testWidgets(
+      'ni « Document » ni « Leçon » sous un titre ; un audio se dit',
+      (WidgetTester tester) async {
+        await monterApprendre(
+          tester,
+          documents: <DocumentPlanche>[
+            ...deux(),
+            documentDe('son', 'Un son', type: TypeDocumentPlanche.audio),
+          ],
+        );
+        for (final AffichagePlanche a in AffichagePlanche.values) {
+          await preferer(tester, a);
+          for (final String id in <String>['coran', 'livre']) {
+            expect(
+              find.descendant(
+                of: find.byKey(PlancheDocuments.cleDocument(id)),
+                matching: find.text(t.apprendre.bibliotheque.type.document),
+              ),
+              findsNothing,
+              reason: '$a, $id',
+            );
+          }
+          expect(
+            find.descendant(
+              of: find.byKey(PlancheDocuments.cleDocument('son')),
+              matching: find.text(t.apprendre.bibliotheque.type.audio),
+            ),
+            findsOneWidget,
+            reason: '$a',
+          );
+        }
+      },
+    );
+
+    testWidgets('l option choisie se dit choisie, et son nom une seule fois', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await monterApprendre(tester, documents: deux());
+      final a = t.apprendre.bibliotheque.affichage;
+      void choisie(String nom, {required bool oui}) => expect(
+        tester.getSemantics(find.bySemanticsLabel(nom)),
+        isSemantics(
+          label: nom,
+          isButton: true,
+          isSelected: oui,
+          isInMutuallyExclusiveGroup: true,
+          hasTapAction: true,
+        ),
+      );
+      choisie(a.grille, oui: true);
+      choisie(a.liste, oui: false);
+      await tester.tap(find.byKey(PlancheDocuments.cleAffichageListe));
+      await tester.pumpAndSettle();
+      choisie(a.grille, oui: false);
+      choisie(a.liste, oui: true);
+      for (final Key k in <Key>[
+        PlancheDocuments.cleAffichageGrille,
+        PlancheDocuments.cleAffichageListe,
+      ]) {
+        final Size s = tester.getSize(find.byKey(k));
+        expect(s.width >= 48 && s.height >= 48, isTrue, reason: '$s');
+      }
+      handle.dispose();
+    });
+
+    testWidgets('passer a la liste : chaque couverture glisse de sa place a la '
+        'nouvelle, et ne saute pas', (WidgetTester tester) async {
+      await monterApprendre(tester, documents: deux());
+      await tester.pumpAndSettle();
+      final Rect depart = tester.getRect(couverture('livre'));
+      await tester.tap(find.byKey(PlancheDocuments.cleAffichageListe));
+      await tester.pump();
+      // La mise en page est deja la nouvelle ; ce qui se voit part d'ou il
+      // etait.
+      final Rect arrivee = tester.getRect(couverture('livre'));
+      expect(arrivee, isNot(depart));
+      expect(
+        peinte(tester, 'livre').center,
+        within(distance: 1, from: depart.center),
+      );
+      expect(peinte(tester, 'livre').width, closeTo(depart.width, 1));
+      await tester.pump(const Duration(milliseconds: 80));
+      final Rect milieu = peinte(tester, 'livre');
+      expect(milieu.width < depart.width, isTrue);
+      expect(milieu.width > arrivee.width, isTrue);
+      await tester.pumpAndSettle();
+      expect(peinte(tester, 'livre'), arrivee);
+    });
+
+    testWidgets('un second geste pendant le mouvement repart de ce qui se '
+        'voit', (WidgetTester tester) async {
+      await monterApprendre(tester, documents: deux());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(PlancheDocuments.cleAffichageListe));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      final Rect enRoute = peinte(tester, 'livre');
+      await tester.tap(find.byKey(PlancheDocuments.cleAffichageGrille));
+      await tester.pump();
+      expect(
+        peinte(tester, 'livre').center,
+        within(distance: 1, from: enRoute.center),
+      );
+      await tester.pumpAndSettle();
+      expect(peinte(tester, 'livre'), tester.getRect(couverture('livre')));
+    });
+
+    testWidgets('animations reduites : le changement est immediat', (
+      WidgetTester tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await monterApprendre(tester, documents: deux());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(PlancheDocuments.cleAffichageListe));
+      await tester.pump();
+      expect(peinte(tester, 'livre'), tester.getRect(couverture('livre')));
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('un choix relu a l ouverture se pose sans mouvement', (
+      WidgetTester tester,
+    ) async {
+      await monterApprendre(tester, documents: deux());
+      await tester.pumpAndSettle();
+      await preferer(tester, AffichagePlanche.liste);
+      expect(peinte(tester, 'livre'), tester.getRect(couverture('livre')));
+    });
+
+    testWidgets('en liste, une description longue s arrete a deux lignes, en '
+        'fin de mot ; le lecteur d ecran la lit entiere', (
+      WidgetTester tester,
+    ) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await monterApprendre(
+        tester,
+        taille: const Size(390, 844),
+        documents: deux(),
+      );
+      expect(find.text(longue), findsOneWidget, reason: 'la grille');
+      await preferer(tester, AffichagePlanche.liste);
+      expect(find.text(longue), findsNothing);
+      final RenderParagraph p = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.byKey(PlancheDocuments.cleDocument('livre')),
+          matching: find.byWidgetPredicate(
+            (Widget w) => w is RichText && w.text.toPlainText().contains('…'),
+          ),
+        ),
+      );
+      final String court = p.text.toPlainText();
+      expect(court.endsWith('…'), isTrue, reason: court);
+      expect(
+        longue.startsWith('${court.replaceAll('…', '')} '),
+        isTrue,
+        reason: court,
+      );
+      expect(p.didExceedMaxLines, isFalse);
+      final Set<int> lignes = <int>{
+        for (final TextBox b in p.getBoxesForSelection(
+          TextSelection(baseOffset: 0, extentOffset: court.length),
+        ))
+          b.top.round(),
+      };
+      expect(lignes.length, 2);
+      expect(
+        find.bySemanticsLabel(RegExp(RegExp.escape(longue))),
+        findsOneWidget,
+      );
+      handle.dispose();
     });
   });
 
@@ -800,7 +1108,7 @@ void main() {
           reprise: aReprendre == null ? null : reprise(aReprendre),
         ),
       ),
-      portEtatOfflineProvider.overrideWithValue(_EtatsFixes(etats)),
+      portEtatOfflineProvider.overrideWithValue(EtatsFixes(etats)),
     ];
 
     testWidgets('un document a reprendre : « Continuer » en tete, avec la '
@@ -2075,7 +2383,6 @@ void main() {
         'rayon, et le second rayon vide', (WidgetTester tester) async {
       await monterApprendre(tester);
       expect(find.byKey(PlancheDocuments.cleDocument('coran')), findsOneWidget);
-      expect(find.byKey(PlancheDocuments.cleRayonPlusLoinVide), findsOneWidget);
       // Le Coran sans description inventee : seule l'edition est ecrite.
       expect(find.text(t.apprendre.bibliotheque.coran.edition), findsOneWidget);
       expectSansArgent(tester);
@@ -2612,7 +2919,10 @@ void main() {
         tester,
         taille: const Size(1440, 900),
         direction: TextDirection.rtl,
-        documents: documentsComplets(),
+        documents: <DocumentPlanche>[
+          ...documentsComplets(),
+          documentDe('plus1', 'كتاب', rayon: RayonPlanche.pourAllerPlusLoin),
+        ],
         suivi: SuiviLu(lectureDemo(dates: true)),
       );
       expect(t.apprendre.sections.livret, 'سجلّي');
@@ -2773,29 +3083,6 @@ class _CatalogueRayonsEnPanne extends CatalogueLocal {
   @override
   Future<List<RayonBibliotheque>> rayons() =>
       Future<List<RayonBibliotheque>>.error(const EchecCatalogue('hors ligne'));
-}
-
-/// Un port d'etat hors ligne qui rend des etats fixes (aucun par defaut :
-/// `aTelecharger`).
-class _EtatsFixes implements PortEtatOffline {
-  _EtatsFixes(this._etats);
-
-  final Map<String, EtatOffline> _etats;
-
-  @override
-  Future<EtatOffline> etatDe(String resourceId) async =>
-      _etats[resourceId] ?? EtatOffline.aTelecharger;
-
-  @override
-  Stream<EtatOffline> suivre(String resourceId) async* {
-    yield await etatDe(resourceId);
-  }
-
-  @override
-  Future<void> demanderTelechargement(String resourceId) async {}
-
-  @override
-  Future<void> libererCache(String resourceId) async {}
 }
 
 /// Un catalogue dont la lecture de la reprise echoue (le reste se lit).

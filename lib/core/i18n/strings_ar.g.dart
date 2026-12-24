@@ -3715,6 +3715,7 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 
 	// Translations
 	@override late final _Traductions$livresClasse$titres$ar titres = _Traductions$livresClasse$titres$ar._(_root);
+	@override late final _Traductions$livresClasse$descriptions$ar descriptions = _Traductions$livresClasse$descriptions$ar._(_root);
 	@override late final _Traductions$livresClasse$parties$ar parties = _Traductions$livresClasse$parties$ar._(_root);
 	@override late final _Traductions$livresClasse$tailles$ar tailles = _Traductions$livresClasse$tailles$ar._(_root);
 	@override String partieNumero({required Object numero, required Object nom}) => '⁨${numero}⁩. ⁨${nom}⁩';
@@ -15420,8 +15421,8 @@ class _Traductions$apprendre$bibliotheque$ar extends Traductions$apprendre$bibli
 	@override String get rayonClasse => 'لهذا الفصل';
 	@override late final _Traductions$apprendre$bibliotheque$classeErreur$ar classeErreur = _Traductions$apprendre$bibliotheque$classeErreur$ar._(_root);
 	@override String get rayonPlusLoin => 'للتعمّق أكثر';
+	@override late final _Traductions$apprendre$bibliotheque$aVenir$ar aVenir = _Traductions$apprendre$bibliotheque$aVenir$ar._(_root);
 	@override late final _Traductions$apprendre$bibliotheque$rayonCoursVide$ar rayonCoursVide = _Traductions$apprendre$bibliotheque$rayonCoursVide$ar._(_root);
-	@override String get rayonPlusLoinVide => 'ستظهر وثائق أخرى هنا';
 	@override late final _Traductions$apprendre$bibliotheque$affichage$ar affichage = _Traductions$apprendre$bibliotheque$affichage$ar._(_root);
 	@override late final _Traductions$apprendre$bibliotheque$filtres$ar filtres = _Traductions$apprendre$bibliotheque$filtres$ar._(_root);
 	@override late final _Traductions$apprendre$bibliotheque$type$ar type = _Traductions$apprendre$bibliotheque$type$ar._(_root);
@@ -19616,6 +19617,20 @@ class _Traductions$livresClasse$titres$ar extends Traductions$livresClasse$titre
 	@override String get ablutions => 'الوضوء';
 	@override String get priere => 'الصلاة';
 	@override String get invocations => 'الأذكار اليومية';
+}
+
+// Path: livresClasse.descriptions
+class _Traductions$livresClasse$descriptions$ar extends Traductions$livresClasse$descriptions$fr {
+	_Traductions$livresClasse$descriptions$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get coran => 'سورة الفاتحة وجزء عمّ، بخطّ كبير وأسطر قليلة في كلّ صفحة.';
+	@override String get apprendre => 'من الحروف إلى القراءة في المصحف، درسًا بعد درس. ولكلّ سطر رقمه.';
+	@override String get ablutions => 'أعمال الوضوء بالترتيب: رسم وجملة في كلّ صفحة.';
+	@override String get priere => 'أعمال الصلاة بالترتيب: رسم، وما يُقال.';
+	@override String get invocations => 'أذكار كلّ يوم، من الاستيقاظ إلى النوم: ذكر في كلّ صفحة.';
 }
 
 // Path: livresClasse.parties
@@ -32108,6 +32123,21 @@ class _Traductions$apprendre$bibliotheque$classeErreur$ar extends Traductions$ap
 	// Translations
 	@override String get message => 'لا تظهر مستندات هذا الفصل الآن';
 	@override String get invitation => 'اضغط إعادة المحاولة بعد لحظات.';
+}
+
+// Path: apprendre.bibliotheque.aVenir
+class _Traductions$apprendre$bibliotheque$aVenir$ar extends Traductions$apprendre$bibliotheque$aVenir$fr {
+	_Traductions$apprendre$bibliotheque$aVenir$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get enfants => 'للأطفال';
+	@override String get jeunes => 'للناشئة';
+	@override String get adultes => 'للكبار';
+	@override String get familles => 'للأسرة';
+	@override String get bientot => 'قريبًا';
+	@override String get phrase => 'قريبًا. هذه الكتب قيد الإعداد.';
 }
 
 // Path: apprendre.bibliotheque.rayonCoursVide
