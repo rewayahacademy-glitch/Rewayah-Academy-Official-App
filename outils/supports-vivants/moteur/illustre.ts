@@ -3,12 +3,12 @@
  * leurs textes, dans leurs deux langues, et leurs dessins. Un geste, un dessin, une parole : la page se dessine dans `feuilles.ts`. Les textes viennent de `outils/supports-classe/illustres.py` ; aucune
  * parole n'est écrite ici.
  */
-import { APPEL, appel, appuis, assise, compte, Pose, posture, Qui, unite, VUE_APPEL, VUE_APPUIS, VUE_ASSISE, VUE_COMPTE, VUE_UNITE, VUES } from "../supports/classe/figures";
+import { APPEL, appel, appuis, assise, compte, Pose, posture, Qui, unite, VUE_APPEL, VUE_APPUIS, VUE_ASSISE, VUE_COMPTE, VUE_UNITE, vueDe, VUES } from "../supports/classe/figures";
 import { geste, Geste, GESTES, Image } from "../supports/classe/gestes";
 import { Moment, moment, MOMENTS } from "../supports/classe/moments";
 
 export type Livre3 = "ablutions" | "priere" | "invocations";
-type Parole = { ar: string; lit: string; fr: string; lignes: Record<string, [number, string[]]>; /** Le verset, quand la parole est du Coran. */ coran?: string };
+type Parole = { ar: string; lit: string; fr: string; /** Pour chaque âge : la taille des mots, les lignes, et la part de la page que remplit une ligne. */ lignes: Record<string, [number, string[], number]>; /** Le verset, quand la parole est du Coran. */ coran?: string };
 type Page = { moment: string; dessin: string; geste: string; parole?: string; fois?: number; passage?: string; note?: string; /** La même parole, dite à une femme. */ noteAr?: string; noteLit?: string };
 /** Les langues des phrases (pilote, 23/12/2026) : le français et l'anglais, écrit directement en anglais (`outils/supports-classe/anglais.py`). Les pages, les dessins, les paroles et leur lecture ne changent pas. */
 export type Langue = "fr" | "en";
@@ -50,7 +50,7 @@ export const dessin = (n: string, q: Qui, langue: Langue = "fr"): Image => {
   if (n === "assise") return { svg: assise(q, langue === "en" ? ["left", "right"] : undefined), vue: VUE_ASSISE };
   if (n === "compte") return { svg: compte(q, langue === "en" ? "right hand" : undefined), vue: VUE_COMPTE };
   if (n === "unite") return { svg: unite(q), vue: VUE_UNITE };
-  if (n in VUES) return { svg: posture(n as Pose, q), vue: VUES[n as Pose] };
+  if (n in VUES) return { svg: posture(n as Pose, q), vue: vueDe(n as Pose, q) };
   if ((APPEL as readonly string[]).includes(n)) return { svg: appel(n as (typeof APPEL)[number], q), vue: VUE_APPEL };
   return (GESTES as readonly string[]).includes(n) ? geste(n as Geste, q) : moment(n as Moment, q);
 };

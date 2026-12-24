@@ -1,19 +1,20 @@
 // Les pages pour la classe, une par une : le Coran aux grands mots, « Apprendre à lire » (lettres, voyelles, lire dans le Coran, sourates courtes), les ablutions, la prière, les invocations ; trois tailles, deux dessins, avec et
 // sans la lecture, deux langues. Chaque mot du Coran y est, dans l'ordre, au signe près ; chaque verset est fermé par son numéro ; une page finit avec un verset, ou à un signe d'arrêt du Moushaf ; toutes les
-// lignes vont du même bord au même bord ; rien ne se touche, rien ne sort de la page ; une page n'a que les mots de sa langue.      node essais/classe.js <adresse>
+// lignes vont du même bord au même bord ; rien ne se touche, rien ne sort de la page ; une page n'a que les mots de sa langue. Un livre dessiné change à chaque page d'un âge à l'autre (directeur, 24/12/2026).
+// node essais/classe.js <adresse> [illustres : seulement les ablutions, la prière et les invocations]
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), dc = path.join(__dirname, "../../supports-classe");
 (async () => {
   const b = await chromium.launch(); let n = 0; const dit = (oui, t) => { console.log(oui ? "  oui " : "  NON ", t); if (!oui) n++; };
   const p = await (await b.newContext({ viewport: { width: 1000, height: 1700 } })).newPage(); p.on("pageerror", (e) => { n++; console.log("ERREUR", e.message.slice(0, 300)); }); await p.goto(process.argv[2]); await p.waitForFunction(() => window.__classe);
-  const R = await p.evaluate((MARQUES) => {
+  const R = await p.evaluate(([MARQUES, illustres]) => {
     const L = window.__classe, D = window.__DONNEES, z = document.createElement("div"), F = [], B = {}, faute = (ou, t) => { if (F.length < 400) F.push(`${ou} : ${t}`); }; z.style.cssText = "position:fixed;left:0;top:0;width:1000px"; document.body.append(z);
     const toile = document.createElement("canvas").getContext("2d"), vus = new Map(), chiffre = (t) => Number([...t].map((x) => "٠١٢٣٤٥٦٧٨٩".indexOf(x)).join(""));
     /** L'encre d'un texte, de part et d'autre de son milieu et de sa ligne, en cadratins : mesurée ici, sans rien demander à la page. */
-    const encre = (t, f, g) => { const k = `${f} ${g} ${t}`; if (!vus.has(k)) { const S = f.includes("DM Sans") ? 14 : 200; toile.font = `${g} ${S}px ${f}`; toile.textAlign = "center"; toile.direction = /[\u0600-\u06ff]/.test(t) ? "rtl" : "ltr"; const m = toile.measureText(t); vus.set(k, [-m.actualBoundingBoxLeft / S, -m.actualBoundingBoxAscent / S, m.actualBoundingBoxRight / S, m.actualBoundingBoxDescent / S]); } return vus.get(k); };
+    const encre = (t, f, g, em) => { const S = f.includes("DM Sans") ? Math.max(9, Math.min(40, em)) : 200, k = `${f} ${g} ${S} ${t}`; if (!vus.has(k)) { toile.font = `${g} ${S}px ${f}`; toile.textAlign = "center"; toile.direction = /[\u0600-\u06ff]/.test(t) ? "rtl" : "ltr"; const m = toile.measureText(t); vus.set(k, [-m.actualBoundingBoxLeft / S, -m.actualBoundingBoxAscent / S, m.actualBoundingBoxRight / S, m.actualBoundingBoxDescent / S]); } return vus.get(k); };
     /** Une page dessinée : ses textes, chacun avec sa boîte d'encre. */
     const lire = () => {
       z.textContent = ""; const f = L.dessiner(1000, 1700); z.append(f); const svg = f.querySelector("svg"), T = [...svg.querySelectorAll("text")].filter((x) => !x.closest("[data-dessin]")).map((x) => {
-        const f = x.getAttribute("font-family"), em = Number(x.getAttribute("font-size")), [a, h, c, d] = encre(x.textContent, f, x.getAttribute("font-weight") ?? 400); const m = svg.getScreenCTM().inverse().multiply(x.getScreenCTM()), X = Number(x.getAttribute("x")) + m.e, Y = Number(x.getAttribute("y")) + m.f;
+        const f = x.getAttribute("font-family"), em = Number(x.getAttribute("font-size")), [a, h, c, d] = encre(x.textContent, f, x.getAttribute("font-weight") ?? 400, em); const m = svg.getScreenCTM().inverse().multiply(x.getScreenCTM()), X = Number(x.getAttribute("x")) + m.e, Y = Number(x.getAttribute("y")) + m.f;
         return { t: x.textContent, mot: x.dataset.mot, coran: "coran" in x.dataset, traits: x.dataset.traits, arabe: f === "UthmanicHafs" || (f === "Taha" && x.textContent !== "\uFDFA"), police: f, points: x.closest("g[transform]") ? [...x.closest("svg").querySelectorAll("circle")].filter((q) => q.closest("g[transform]") && q.parentNode === (x.closest("g[clip-path]")?.closest("g:not([clip-path])") ?? x.parentNode)).map((q) => Number(q.getAttribute("cy"))) : [], em, X, Y, b: [X + a * em, Y + h * em, X + c * em, Y + d * em] };
       }); // Une lettre écrite en deux morceaux (le yâ et sa kasra) compte une fois.
       const U = []; for (const x of T) if (!U.some((y) => y.t === x.t && Math.abs(y.X - x.X) < 0.5 && Math.abs(y.Y - x.Y) < 0.2 * x.em)) U.push(x); return { svg, T: U, ronds: [...[...svg.querySelectorAll('circle[fill="none"]')].map((x) => ["cx", "cy", "r"].map((k) => Number(x.getAttribute(k)))), ...[...svg.querySelectorAll("[data-rosace]")].map((x) => x.dataset.rosace.split(" ").map(Number))] };
@@ -40,7 +41,7 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
     };
 
     // ───────── Le Coran aux grands mots ─────────
-    for (const age of ["enfants", "adolescents", "adultes"]) {
+    for (const age of illustres ? [] : ["enfants", "adolescents", "adultes"]) {
       L.genre = "coran"; L.age = age; let mots = [], attendu = D.coran.flatMap((s) => s.v.flatMap((v, k) => v.split(" ").map((m, i, X) => ({ m, s: s.s, v: k + 1, fin: i === X.length - 1 })))), au = 0, traits = 0, lig = 0, min = 1e9, max = 0;
       for (L.i = 0; L.i < L.total; L.i++) {
         const ou = `Coran ${age} page ${L.i + 1}`, P = lire(), N = lignes(P), S = D.coran.find((x) => x.s === L.T.P[L.i][0]), debut = L.T.debuts[S.s] === L.i + 1; propre(ou, P); courts(ou, P); ya(ou, P, (x) => x.mot || x.t.startsWith("سُورَةُ")); pleines(ou, N, 50, 950, (l) => (l === N.at(-1) && (L.i + 1 === L.total || L.T.P[L.i + 1][0] !== S.s)) || (S.s === 112 && l.X.map((x) => x.mot).join(" ") === S.v[1])); /* « Allâhou-s-samad », seul sur sa ligne : le nom d'Allah ne s'allonge pas */ if (debut) entete(ou, P, S); if (debut && S.basmala) { if (N[0].X.map((x) => x.mot).join(" ") !== S.basmala) faute(ou, "la basmala n'est pas la bonne"); N.shift(); } lig += N.length; min = Math.min(min, N.length); max = Math.max(max, N.length);
@@ -52,7 +53,7 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
     }
 
     // ───────── Apprendre à lire ─────────
-    for (const age of ["enfants", "adolescents", "adultes"]) {
+    for (const age of illustres ? [] : ["enfants", "adolescents", "adultes"]) {
       let suite = 1; for (const genre of ["lettres", "voyelles", "lecture", "sourates"]) {
         L.genre = genre; L.age = age; if (L.premier !== suite) faute(`${genre} ${age}`, "les pages ne se suivent pas d'une partie à l'autre"); suite += L.total; let phrases = 0, vues = [], seuls = 0, fonds = 0; const suivi = genre === "lecture" || genre === "sourates";
         for (L.i = 0; L.i < L.total; L.i++) {
@@ -85,20 +86,24 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
     }
 
     // ───────── Les livres illustrés ─────────
-    const AILLEURS = { fr: /\b(the|your|and|then|say|with|left|right|once|times|not|by)\b/i, en: /[éèêëàùçœ«»]|\b(les?|la|puis|une|et|dit|droit|gauche|fois|des|du|avec|sur|pas)\b/i }, net = (t) => t.replace(/[\s\u00a0]+/g, " ").trim(); let dessins = 0, petit = 1e9;
+    const AILLEURS = { fr: /\b(the|your|and|then|say|with|left|right|once|times|not|by)\b/i, en: /[éèêëàùçœ«»]|\b(les?|la|puis|une|et|dit|droit|gauche|fois|des|du|avec|sur|pas)\b/i }, net = (t) => t.replace(/[\s\u00a0]+/g, " ").trim(); let dessins = 0, petit = 1e9; const AGES = ["enfants", "adolescents", "adultes"], LARGES = { enfants: 1, adolescents: 0.89, adultes: 0.78 }, tailles = new Map(), hautDuDessin = (P) => { const d = P.svg.querySelector("[data-dessin]"); return d ? Number(d.closest("g[clip-path]").previousElementSibling.previousElementSibling.dataset.r.split(" ")[3]) : 0; };
     for (const langue of ["fr", "en"]) for (const genre of ["ablutions", "priere", "invocations"]) for (const age of ["enfants", "adolescents", "adultes"]) for (const femme of [false, true]) for (const dire of [false, true]) {
       L.genre = genre; L.age = age; L.femme = femme; L.lecture[age] = dire; L.langue = langue; const I = L.C.illustres, X = langue === "en" ? I.en : I;
       for (L.i = 0; L.i < L.total; L.i++) {
         const P0 = L.PI[L.i], ou = `${langue} ${genre} ${age}${femme ? " femme" : ""}${dire ? " avec lecture" : ""} page ${L.i + 1}`, P = lire(), M = I.paroles[P0.parole]; dessins++; propre(ou, P); courts(ou, P); ya(ou, P, () => Boolean(M?.coran)); if (P0.neuve) continue; /* ce que dit une page de structure : `structure.js` */ const N = lignes(P), serre = (t) => net(t).replace(/ ?ﷺ ?/g, "ﷺ"), tout = serre(P.T.filter((x) => !x.arabe).map((x) => x.t).join(" ")), a = (t) => tout.includes(serre(t));
         const autre = tout.replace(M ? net(M.lit) : "\u0000", "").replace(P0.noteLit ? net(P0.noteLit) : "\u0000", "").match(AILLEURS[langue]); if (autre) faute(ou, `un mot de l'autre langue, « ${autre[0]} »`);
         if (![P0.geste, P0.passage].filter(Boolean).every(a) || !a(genre === "invocations" ? P0.geste : P0.moment)) faute(ou, `une phrase n'est pas la bonne : ${tout.slice(0, 120)}`); if (M) { const s = langue === "en" ? X.paroles[P0.parole].sens : M.fr; if (a(M.lit) !== dire || a(s) !== dire) faute(ou, "la lecture, ou le sens, n'est pas à sa place"); }
-        const dite = N.map((l) => l.X.map((x) => x.mot).join(" ")), veut = [P0.passage ? I.paroles.takbir.ar : "", ...(M ? M.lignes[age][1] : []), P0.noteAr ?? ""].filter(Boolean); if (dite.join(" / ") !== veut.join(" / ")) faute(ou, `la parole « ${dite.join(" / ")} »`); if (M && M.lignes[age][1].join(" ") !== M.ar.replaceAll("،", "")) faute(ou, "la parole n'est pas entière");
-        if (M) { const X = N.slice(P0.passage ? 1 : 0, P0.noteAr ? -1 : undefined); pleines(ou, X, 50, 950, (l) => l === X.at(-1), true); } if (P0.note && !a(P0.note)) faute(ou, "la note manque");
-        const d = P.svg.querySelector("[data-dessin]"); if (!["unites"].includes(P0.dessin)) { if (!d) faute(ou, "pas de dessin"); else if (P0.dessin !== "ordre") { const h = Number(d.closest("g[clip-path]").previousElementSibling.previousElementSibling.dataset.r.split(" ")[3]); petit = Math.min(petit, h); if (h < 270) faute(ou, `le dessin est trop petit (${Math.round(h)})`); } }
+        // La parole prend les coupes de son âge ; avec la lecture, celles de l'âge au-dessus quand il ne restait presque rien au dessin.
+        const dite = N.map((l) => l.X.map((x) => x.mot).join(" ")).join(" / "), veut = (c) => [P0.passage ? I.paroles.takbir.ar : "", ...(M ? M.lignes[c][1] : []), P0.noteAr ?? ""].filter(Boolean).join(" / "), coupes = AGES.slice(AGES.indexOf(age), dire ? 3 : AGES.indexOf(age) + 1).find((c) => veut(c) === dite); if (!coupes) faute(ou, `la parole « ${dite} »`); if (M && M.lignes[age][1].join(" ") !== M.ar.replaceAll("،", "")) faute(ou, "la parole n'est pas entière");
+        if (M && coupes) { const X = N.slice(P0.passage ? 1 : 0, P0.noteAr ? -1 : undefined), demi = 450 * Math.max(M.lignes[coupes][2], LARGES[age]); pleines(ou, X, 500 - demi, 500 + demi, (l) => l === X.at(-1), true); } if (P0.note && !a(P0.note)) faute(ou, "la note manque");
+        const d = P.svg.querySelector("[data-dessin]"); if (!["unites"].includes(P0.dessin)) { if (!d) faute(ou, "pas de dessin"); else if (P0.dessin !== "ordre") { const h = hautDuDessin(P); petit = Math.min(petit, h); if (h < 330) faute(ou, `le dessin est trop petit (${Math.round(h)})`); } }
+        // D'un âge à l'autre, chaque page change : le plus grand mot arabe, la phrase et le titre rapetissent ; le dessin ne rapetisse pas (directeur, 24/12/2026 : « rien ne change sur l'écran »).
+        const cle = `${langue} ${genre} ${femme} ${dire} ${L.i}`, latin = (q) => Math.max(0, ...P.T.filter((x) => !x.arabe && q(x)).map((x) => x.em)), m = { mots: Math.max(0, ...N.slice(P0.passage && M ? 1 : 0).flatMap((l) => l.X.map((x) => x.em))), phrase: latin((x) => x.Y > 170 && x.Y < 1600), titre: latin((x) => x.Y < 160 && x.b[0] < 120), dessin: ["unites", "ordre"].includes(P0.dessin) ? 0 : hautDuDessin(P) }, avant = tailles.get(cle); tailles.set(cle, m);
+        if (age !== "enfants") { if (m.mots && m.mots >= avant.mots) faute(ou, `ses mots arabes ne sont pas plus petits (${avant.mots.toFixed(1)}, ${m.mots.toFixed(1)})`); if (m.phrase && m.phrase >= avant.phrase) faute(ou, `ses phrases ne sont pas plus petites (${avant.phrase}, ${m.phrase})`); if (m.titre >= avant.titre) faute(ou, `son titre n'est pas plus petit (${avant.titre}, ${m.titre})`); if (m.dessin < avant.dessin - 25) faute(ou, `son dessin est plus petit (${Math.round(avant.dessin)}, ${Math.round(m.dessin)})`); }
       }
     }
     L.langue = "fr"; L.femme = false; B["pages illustrées"] = `${dessins}, le plus petit dessin haut de ${Math.round(petit)}`; z.remove(); return { F, B };
-  }, JSON.parse(fs.readFileSync(path.join(dc, "livres/marques.json"), "utf8")));
+  }, [JSON.parse(fs.readFileSync(path.join(dc, "livres/marques.json"), "utf8")), process.argv[3] === "illustres"]);
   for (const [k, v] of Object.entries(R.B ?? {})) console.log("      ", k, ":", v); dit(!R.F.length, `chaque page : le texte entier, des lignes pleines, rien ne se touche${R.F.length ? ` ; ${R.F.length} fautes` : ""}`); const par = {}; for (const f of R.F) { const k = f.replace(/^[^:]*page \d+[^:]* : |^[^:]* : /, "").replace(/«[^»]*»|\d+/g, "…"); (par[k] ??= []).push(f); } for (const [k, v] of Object.entries(par).sort((a, b) => b[1].length - a[1].length)) console.log(`      ${v.length} × ${k}\n         ${v.slice(0, 3).join("\n         ")}`);
   console.log(n ? `${n} DÉFAUT(S)` : "TOUT PASSE"); await b.close(); process.exit(n ? 1 : 0);
 })().catch((e) => { console.log("ECHEC", e.message.slice(0, 900)); process.exit(1); });

@@ -17,7 +17,7 @@ const R = await p.evaluate(async ([D, K, P]) => {
     const o = (out[age] = { coran: [], debuts: {}, longues: [] }); for (const s of D.coran) { const m = C.composerCoran(s, K.coran[s.s], age); o.debuts[s.s] = o.coran.length + 1; for (const { em, L } of m.pages) o.coran.push([s.s, em, L]); o.longues.push(...m.faibles.map((f) => ({ ...f, age }))); }
     for (const nom of Object.keys(D.classe)) { o[nom] = C.composerLu(nom, age, D.classe[nom].unites, K.phrases[nom] ?? {}, o.coran); o.longues.push(...o[nom].faibles.map((f) => ({ ...f, ou: `${nom} ${f.ou}`, age }))); }
   }
-  out.paroles = Object.fromEntries(Object.entries(P).map(([n, x]) => [n, Object.fromEntries(["enfants", "adolescents", "adultes"].map((age) => { const m = C.composerParole(x.ar.replaceAll("،", "").split(/\s+/), K.paroles[n], age, x.coran ? "UthmanicHafs" : "Taha"); return [age, [m.em, m.L]]; }))])); return out;
+  out.paroles = Object.fromEntries(Object.entries(P).map(([n, x]) => [n, Object.fromEntries(["enfants", "adolescents", "adultes"].map((age) => { const m = C.composerParole(x.ar.replaceAll("،", "").split(/\s+/), K.paroles[n], age, x.coran ? "UthmanicHafs" : "Taha"); return [age, [m.em, m.L, m.part]]; }))])); return out;
 }, [{ coran: D.coran, classe: { lettres: D.classe.lettres, voyelles: D.classe.voyelles, lecture: D.classe.lecture, sourates: D.classe.sourates } }, K, paroles]);
 await b.close();
 const DIT = { enfants: "6 à 13 ans", adolescents: "14 à 17 ans", adultes: "adultes" }, TITRES = { lettres: "Les lettres", voyelles: "Lire avec les voyelles", lecture: "Lire dans le Coran", sourates: "Les sourates courtes" }, ecrire = (f, d) => writeFileSync(join(dc, "livres", f), JSON.stringify(d) + "\n"), attribution = lis("livres/grands-mots-enfants.json").attribution;
