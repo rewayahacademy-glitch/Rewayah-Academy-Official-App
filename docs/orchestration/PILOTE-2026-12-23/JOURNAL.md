@@ -123,3 +123,11 @@ En cours, un ordre par session (recadrage de 05 h 55) :
 Fait à retenir : aucun dossier d'enseignant ne déclare l'espagnol ; le film en espagnol ne le promet pas.
 
 À ne pas refaire : enchaîner la fusion avec une autre commande (le garde-fou la refuse ; la commande de fusion se lance seule) ; écrire dans un film une langue de cours qu'aucun dossier ne montre.
+
+### Consigne du directeur, 24/12/2026 vers 06 h UTC : ordinateur et tablette
+
+« lancer un agent spécialisé hyper puissant […] sur l'adaptation et l'harmonisation du cross-platform, le responsive, pour adapter les livres et tout le reste, les jeux, surtout les jeux, pour ordinateur et pour tablette, parce que les enfants vont jouer sur ces appareils […] rien ne doit déborder […] pour chaque appareil, les éléments doivent être dessinés pour cet appareil, pas adaptés […] surtout pour les tablettes. »
+
+À lancer quand le premier jeu et la quatrième partie sont en ligne : un agent à l'effort le plus haut (demandé par le directeur). Ordre : les jeux, les livres, puis le reste. Trois dessins distincts (téléphone, tablette debout et couchée, ordinateur 1280 et 1440), jamais une colonne de téléphone étirée ; inventaire et images avant le code ; rien ne se déplace sur téléphone.
+
+Autres faits de la nuit : aucun jeu n'existe encore dans l'application (seulement en maquette) ; le premier passe en tête du chantier des livres et le film des parents ne sort pas avant lui. Le formulaire des candidats ne propose pas l'espagnol : à ajouter, et demander leur langue à ceux qui ont coché « autre ».
