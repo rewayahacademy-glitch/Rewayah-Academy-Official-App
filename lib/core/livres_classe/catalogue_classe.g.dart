@@ -157,74 +157,74 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
   ),
   'ablutions-enfants-h': FichierLivre(
     premier: 1,
-    pages: 14,
+    pages: 22,
     ressource: RessourceLivre(
       id: 'classe/ablutions-enfants-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-enfants-h-e358d53f.json'),
+      source: SourceWeb('livres/classe-ablutions-enfants-h-bd99bced.json'),
       empreinte:
-          'e358d53fa966fcf9c9976c484f5a7a4b59f24b4f26221866699bdec7f36335c2',
-      taille: 55837,
+          'bd99bcede5a0559fd319b5cbfe6dc5381fba48b76b1b035d5db57f476f0f1a33',
+      taille: 100329,
     ),
   ),
   'ablutions-enfants-f': FichierLivre(
     premier: 1,
-    pages: 14,
+    pages: 22,
     ressource: RessourceLivre(
       id: 'classe/ablutions-enfants-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-enfants-f-24b7281e.json'),
+      source: SourceWeb('livres/classe-ablutions-enfants-f-ab480d0d.json'),
       empreinte:
-          '24b7281e0778b3bb071c77ffa819f9c0ff5e3606a4c10bb335f84ff653cea6c3',
-      taille: 56592,
+          'ab480d0db14e2715f94758ae36f2288da6c2ce530a64f73c1f6bf956fa2859d7',
+      taille: 101035,
     ),
   ),
   'ablutions-adolescents-h': FichierLivre(
     premier: 1,
-    pages: 14,
+    pages: 22,
     ressource: RessourceLivre(
       id: 'classe/ablutions-adolescents-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-adolescents-h-620e8d41.json'),
+      source: SourceWeb('livres/classe-ablutions-adolescents-h-cf7dac1e.json'),
       empreinte:
-          '620e8d419f0b65cfc31bf569e509e27498b7a0ffde11567dc96e444dc4d8198f',
-      taille: 55823,
+          'cf7dac1e13929ff318322b4244760aa1b378026111fe968e53dcc346fb0b23ad',
+      taille: 98697,
     ),
   ),
   'ablutions-adolescents-f': FichierLivre(
     premier: 1,
-    pages: 14,
+    pages: 22,
     ressource: RessourceLivre(
       id: 'classe/ablutions-adolescents-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-adolescents-f-9a300dcd.json'),
+      source: SourceWeb('livres/classe-ablutions-adolescents-f-e583f39f.json'),
       empreinte:
-          '9a300dcd6bcccfe5e8fd378331e83208f1aa43d5a58b9d27da121f76d8bd7b45',
-      taille: 56578,
+          'e583f39f2524e5551947d4abe67fb7c827e2a03dd0140b1565c65d3ede14791a',
+      taille: 99358,
     ),
   ),
   'ablutions-adultes-h': FichierLivre(
     premier: 1,
-    pages: 14,
+    pages: 22,
     ressource: RessourceLivre(
       id: 'classe/ablutions-adultes-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-adultes-h-10d50304.json'),
+      source: SourceWeb('livres/classe-ablutions-adultes-h-ca5d0bf3.json'),
       empreinte:
-          '10d503040b7b353c7586bbd419241dc305035b6e0c28d7673bb5fd6379a4c990',
-      taille: 55833,
+          'ca5d0bf30bfafddd3b6182e5e477d4e7b0e07fa3c414c286e1f1c227848abc5f',
+      taille: 97424,
     ),
   ),
   'ablutions-adultes-f': FichierLivre(
     premier: 1,
-    pages: 14,
+    pages: 22,
     ressource: RessourceLivre(
       id: 'classe/ablutions-adultes-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-ablutions-adultes-f-11acdd1b.json'),
+      source: SourceWeb('livres/classe-ablutions-adultes-f-b328c1df.json'),
       empreinte:
-          '11acdd1b017033f112c3318cc20e2ba58a0b3118b04544e7f62ee7df3cfd3e3c',
-      taille: 56588,
+          'b328c1df38b73519e3d1d649095c64296215754a639b064a746ed435161ab7eb',
+      taille: 98109,
     ),
   ),
   'priere-enfants-h': FichierLivre(
@@ -383,4 +383,16 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
 /// (« ablutions-enfants-h@e358d53f »), et la page d'aujourd'hui de chacune de
 /// ses pages d'avant ; `pages[0]` est celle de l'ancienne page 1.
 const Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>
-pagesDAvant = <PartieLivre, ({Set<String> empreintes, List<int> pages})>{};
+pagesDAvant = <PartieLivre, ({Set<String> empreintes, List<int> pages})>{
+  PartieLivre.ablutions: (
+    empreintes: <String>{
+      'e358d53f',
+      '24b7281e',
+      '620e8d41',
+      '9a300dcd',
+      '10d50304',
+      '11acdd1b',
+    },
+    pages: <int>[3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 17, 18, 19, 21],
+  ),
+};

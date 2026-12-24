@@ -1,0 +1,123 @@
+{
+  "quoi": "La structure du livre « Les ablutions » (directeur, 24/12/2026) : l'ouverture, trois parties avec leur annonce et leur révision, puis la pratique complète. Les gestes, les dessins et les paroles sont ceux d'illustres.json : `de`, `a`, `dessin`, `dessins` disent le rang de leur page (depuis 1), `paroles` leur nom. Aucune règle de plus que celles de ces pages. L'anglais est écrit en anglais, pas traduit.",
+  "avant": { "pages": 14, "empreintes": ["e358d53f", "24b7281e", "620e8d41", "9a300dcd", "10d50304", "11acdd1b"] },
+  "parties": [
+    { "de": 1, "a": 4, "dessin": 4, "revision": [{ "dessins": [3, 1, 4, 2], "colonnes": 2, "mini": 250, "maxi": 360 }] },
+    { "de": 5, "a": 10, "dessin": 5, "revision": [{ "dessins": [7, 5, 10, 8, 6, 9], "colonnes": 3, "mini": 240, "maxi": 330 }] },
+    { "de": 11, "a": 13, "dessin": 11, "revision": [{ "paroles": ["attestation-1", null, "tawwabin"] }] }
+  ],
+  "ensemble": { "de": 14, "a": 14, "dessin": 2 },
+  "pratique": { "dessins": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "colonnes": 4, "mini": 190, "maxi": 290, "dessous": "rang" },
+  "fr": {
+    "avant": "Avant de commencer",
+    "partie": "Partie",
+    "revision": "Révision",
+    "sous": "Un geste par page, dans l'ordre",
+    "eleve": {
+      "tu": ["Regarde le dessin : en bleu, là où l'eau doit passer.", "Refais le geste : sans eau en classe, avec de l'eau chez toi.", "Repars toujours du début : l'ordre s'apprend ainsi."],
+      "vous": ["Regardez le dessin : en bleu, là où l'eau doit passer.", "Refaites le geste : sans eau en classe, avec de l'eau chez vous.", "Repartez toujours du début : l'ordre s'apprend ainsi."]
+    },
+    "enseignant": ["Montrez le geste : il se montre, il ne s'explique pas.", "L'élève le refait devant vous, puis reprend depuis le début.", "Tournez la page quand il le fait sans aide."],
+    "parties": [
+      {
+        "nom": "Du début au visage",
+        "dit": "Les mains, la bouche, le nez, le visage",
+        "resume": "On commence dans le cœur, par l'intention, puis on dit « Bismillâh ». Ensuite viennent les trois premiers gestes.",
+        "apprend": ["L'intention, puis la parole du début", "Les mains, jusqu'aux poignets", "La bouche, le nez, puis tout le visage"],
+        "eleve": { "tu": "Suis le bleu sur le dessin, puis refais le même chemin sur toi.", "vous": "Suivez le bleu sur le dessin, puis refaites le même chemin sur vous." },
+        "enseignant": "Montrez où l'eau s'arrête : aux poignets, au menton, aux oreilles.",
+        "revision": {
+          "consignes": [{ "tu": "Ces gestes sont mélangés. Dis les lettres dans l'ordre, puis refais les gestes.", "vous": "Ces gestes sont mélangés. Dites les lettres dans l'ordre, puis refaites les gestes." }],
+          "questions": ["Que dit-on au tout début ?", "Combien de fois lave-t-on les mains ? Et le visage ?", "Avec quelle main prend-on l'eau pour la bouche et le nez ?"]
+        }
+      },
+      {
+        "nom": "Des bras aux pieds",
+        "dit": "Les bras, la tête, les oreilles, les pieds",
+        "resume": "On lave les bras et les pieds, le droit avant le gauche. Entre les deux, on passe les mains mouillées sur toute la tête, puis les doigts dans les oreilles.",
+        "apprend": ["Les bras, coude compris", "La tête et les oreilles, une seule fois", "Les pieds, talon et cheville compris"],
+        "eleve": { "tu": "N'oublie ni le coude, ni le talon.", "vous": "N'oubliez ni le coude, ni le talon." },
+        "enseignant": "À chaque geste nouveau, reprenez depuis les mains.",
+        "revision": {
+          "consignes": [{ "tu": "Ces gestes sont mélangés. Dis les lettres dans l'ordre, puis refais les gestes.", "vous": "Ces gestes sont mélangés. Dites les lettres dans l'ordre, puis refaites les gestes." }],
+          "questions": ["Quels sont les deux gestes qu'on ne fait qu'une fois ?", "Quel bras d'abord ? Quel pied d'abord ?", "Jusqu'où lave-t-on le bras ?"]
+        }
+      },
+      {
+        "nom": "Quand on a fini",
+        "dit": "Les paroles qu'on dit après",
+        "resume": "Le dernier pied est lavé : on dit l'attestation, puis une demande à Allah.",
+        "apprend": ["L'attestation, en deux temps", "La demande qui la suit", "Les dire à la suite, sans regarder"],
+        "eleve": { "tu": "Répète une parole jusqu'à la dire sans lire. Ensuite seulement, prends la suivante.", "vous": "Répétez une parole jusqu'à la dire sans lire. Ensuite seulement, prenez la suivante." },
+        "enseignant": "Dites la parole, l'élève la redit ; puis il la relie à celle d'avant.",
+        "revision": {
+          "consignes": [{ "tu": "Une parole est cachée : dis les trois, dans l'ordre.", "vous": "Une parole est cachée : dites les trois, dans l'ordre." }],
+          "questions": ["Et les trois à la suite, sans regarder ?", "Que dit-on au tout début des ablutions ?"]
+        }
+      }
+    ],
+    "ensemble": { "nom": "Toutes les ablutions", "dit": "L'ordre en une page, puis la pratique" },
+    "pratique": {
+      "nom": "La pratique complète",
+      "consigne": { "tu": "Dis chaque geste, montre-le, et dis combien de fois. Dis aussi les paroles du début et de la fin.", "vous": "Dites chaque geste, montrez-le, et dites combien de fois. Dites aussi les paroles du début et de la fin." },
+      "etapes": {
+        "tu": ["Avec cette page : suis les dessins.", "Le livre fermé, devant ton enseignant.", "Chez toi, au lavabo, avec de l'eau et un de tes parents."],
+        "vous": ["Avec cette page : suivez les dessins.", "Le livre fermé, devant l'enseignant.", "Chez vous, au lavabo, avec de l'eau."]
+      },
+      "enseignant": ["L'élève sait ses ablutions quand il les fait en entier, dans l'ordre, sans aide.", "En classe, les gestes se font sans eau. Au lavabo, jamais de caméra."]
+    }
+  },
+  "en": {
+    "avant": "Before you start",
+    "partie": "Part",
+    "revision": "Review",
+    "sous": "One step on each page, in order",
+    "eleve": ["Look at the picture: blue shows where the water must reach.", "Do it yourself: no water in class, with water at home.", "Start again from the beginning each time. That is how you learn the order."],
+    "enseignant": ["Show the step. It is shown, not explained.", "The student does it in front of you, then starts again from the beginning.", "Turn the page when it is done without help."],
+    "parties": [
+      {
+        "nom": "From the start to the face",
+        "dit": "Hands, mouth, nose, face",
+        "resume": "It begins in the heart, with the intention. Then you say “Bismillâh”, and the first three steps follow.",
+        "apprend": ["The intention, then the opening words", "The hands, up to the wrists", "The mouth, the nose, then the whole face"],
+        "eleve": "Follow the blue in the picture, then follow the same path on yourself.",
+        "enseignant": "Show where the water stops: the wrists, the chin, the ears.",
+        "revision": {
+          "consignes": ["These steps are mixed up. Say the letters in the right order, then do the steps."],
+          "questions": ["What do you say at the very start?", "How many times do you wash your hands? And your face?", "Which hand takes the water for the mouth and nose?"]
+        }
+      },
+      {
+        "nom": "From the arms to the feet",
+        "dit": "Arms, head, ears, feet",
+        "resume": "Wash the arms and the feet, right before left. In between, wipe your whole head with wet hands, then your ears with your fingers.",
+        "apprend": ["The arms, elbows included", "The head and the ears, once only", "The feet, heels and ankles included"],
+        "eleve": "Remember your elbows and your heels.",
+        "enseignant": "With each new step, go back to the hands. That is how the order is learned.",
+        "revision": {
+          "consignes": ["These steps are mixed up. Say the letters in the right order, then do the steps."],
+          "questions": ["Which two steps are done only once?", "Which arm comes first? Which foot?", "How far up the arm do you wash?"]
+        }
+      },
+      {
+        "nom": "When you have finished",
+        "dit": "What to say afterwards",
+        "resume": "Your last foot is washed. Say the testimony of faith, then ask Allah.",
+        "apprend": ["The testimony of faith, in two halves", "The supplication that follows", "Saying them together, without looking"],
+        "eleve": "Repeat one line until you can say it without reading. Only then, take the next.",
+        "enseignant": "Say a line and let the student repeat it, then join it to the one before.",
+        "revision": {
+          "consignes": ["One of the three is hidden. Say them all, in order."],
+          "questions": ["Can you say all three without looking?", "What do you say at the very start of the ablution?"]
+        }
+      }
+    ],
+    "ensemble": { "nom": "The whole ablution", "dit": "The order on one page, then practice" },
+    "pratique": {
+      "nom": "Full practice",
+      "consigne": "Name each step, show it, and say how many times. Say the opening words and the closing words too.",
+      "etapes": ["With this page: follow the pictures.", "Book closed, in front of your teacher.", "At home, at the sink, with water."],
+      "enseignant": ["The student knows the ablution when all of it is done in order, without help.", "In class, the steps are done without water. Never use a camera at the sink."]
+    }
+  }
+}
