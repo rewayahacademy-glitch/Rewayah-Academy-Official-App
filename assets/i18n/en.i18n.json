@@ -723,7 +723,7 @@
       "e2": {
         "titre": "Review visits",
         "p1": "To protect students, a person from the academy may observe a class live, without warning of the time. They see the class screen and can hear the sound.",
-        "p2": "They do not speak, have no camera and record nothing. They write a short report for the academy's administration, mainly about the teacher and how the class went. Your first name appears in it only if necessary.",
+        "p2": "They do not speak, have no camera and record nothing. They write a short report for the academy's management, mainly about the teacher and how the class went. Your first name appears in it only if necessary.",
         "p3": "This report is never published and is deleted after 12 months. It is used only by the academy to make the right decisions.",
         "p4": "The banner at the top of the room reminds you that a visit is possible. If you have a question, or if something bothers you, talk to your parents or write to {contact}."
       }
@@ -2942,7 +2942,7 @@
     "demandeMotif": "Why this change?",
     "demandeMotifRequis": "A reason is needed: it is what lets us decide.",
     "demandeEnvoyer": "Send the request",
-    "demandeEnvoyee": "Request sent. The administration will decide.",
+    "demandeEnvoyee": "Request sent. The management will decide.",
     "erreur": "The operation did not go through: {message}",
     "mesEleves(param=nombre)": {
       "one": "You follow {nombre} student out of {plafond} possible.",
@@ -3279,7 +3279,7 @@
       "lienMoins18": "I am under 18",
       "pourquoiBloque": "Tick the box to continue.",
       "echec": "Your answer is not confirmed. Nothing was saved: try again in a moment.",
-      "dejaFaite": "Your answer is already saved. If it is wrong, write to the administration.",
+      "dejaFaite": "Your answer is already saved. If it is wrong, write to the management.",
       "portail": {
         "titre": "One thing to confirm",
         "explication": "To continue your application, confirm that you are 18 or older."
@@ -3861,7 +3861,7 @@
       "publicEnfant": "Children (6 to 17)",
       "publicAdulte": "Adults (18 and over)",
       "coordonneesPlusTard": "Your financial details will only be requested before your first payment.",
-      "montantsSurDemande": "To find out the amounts, ask the administration.",
+      "montantsSurDemande": "To find out the amounts, ask the management.",
       "conditionsDateEffet": "These terms apply from {date}.",
       "accordRemuneration": "I have read these terms and I accept them.",
       "accordManquant": "Tick the box to accept these terms and send your application.",
@@ -12562,7 +12562,7 @@
       "reglagesReplier": "Close",
       "creneauHebdo": "{jour} at {heure}, every week",
       "aucunMembre": "No student in this class",
-      "aucunMembreDetail": "The administration forms the classes: this one has no student yet.",
+      "aucunMembreDetail": "The management forms the classes: this one has no student yet.",
       "erreur": "This class could not be loaded. Try again in a moment.",
       "introuvable": "This class is not one of yours",
       "introuvableDetail": "It may have been closed, or it belongs to another teacher.",
@@ -13596,7 +13596,7 @@
         "horsFenetreTitre": "The session is not open right now",
         "horsFenetre": "Observation is possible only during the session.",
         "desactiveeTitre": "Observation closed for this class",
-        "desactivee": "The administration has closed observation of this class.",
+        "desactivee": "The management has closed observation of this class.",
         "lienAbsentTitre": "None of your children is in this session",
         "lienAbsent": "Observation is reserved for the parents of the session's students.",
         "enfantAbsentTitre": "Your child is not in the session",
@@ -13823,13 +13823,13 @@
           "autre": "Other"
         },
         "interne": "Internal note",
-        "interneAide": "Read by the administration only. It is never sent automatically to the family.",
+        "interneAide": "Read by the management only. It is never sent automatically to the family.",
         "famille": "Message for the family",
-        "familleAide": "Optional. The administration alone decides to pass it on, in one click.",
+        "familleAide": "Optional. The management alone decides to pass it on, in one click.",
         "contexte": "Student {eleve}. The session, the class and your name are already attached.",
         "envoyer": "Send the report",
-        "envoye": "Report passed on to the administration.",
-        "interneRequis": "Write at least what the administration needs to know.",
+        "envoye": "Report passed on to the management.",
+        "interneRequis": "Write at least what the management needs to know.",
         "horsLigne": "Nothing was sent: there is no network. Try again as soon as it returns.",
         "echec": "The report could not be passed on. Try again."
       },
@@ -14229,7 +14229,7 @@
       "partir": "In My space, Family plan, Leave the family plan. You do not need their agreement. Your account, your classes, your history and your balance stay available.",
       "refusTitre": "If you decline",
       "refus": "Nothing changes for your account, your classes or your balance.",
-      "validation": "This link must be approved by the academy's administration. In the meantime, your account and your classes work normally.",
+      "validation": "This link must be approved by the academy's management. In the meantime, your account and your classes work normally.",
       "refuser": "Decline the invitation",
       "accepter": "Accept the invitation",
       "horsLigne": "Nothing is sent. You can reply yourself when the connection is back.",
@@ -14271,14 +14271,14 @@
       "notificationRetiree": "You were removed from {dePrenom}'s family plan.",
       "notificationRetire": "You were removed from {dePrenom}'s family plan.",
       "delaiTitre": "New invitation unavailable",
-      "delaiPhrase": "A new request can be made from {date}. It will then have to be approved by the administration.",
+      "delaiPhrase": "A new request can be made from {date}. It will then have to be approved by the management.",
       "pourquoi": "Why this wait?",
       "pourquoiPhrase": "This measure ensures the safety of households and the proper management of children's access.",
       "foyerPersonnel": "A personal household was created for you: you will find your account and your students there."
     },
     "reprise": {
       "titre": "Household takeover request",
-      "explication": "Use this process if the household account holder has passed away. The request will be reported to the account concerned and reviewed by the administration.",
+      "explication": "Use this process if the household account holder has passed away. The request will be reported to the account concerned and reviewed by the management.",
       "reprisTitre": "What will be taken over",
       "repris": {
         "profils": "The existing minor profiles",
@@ -14299,7 +14299,7 @@
       "succession": "This is a succession of the household account holder role, not a takeover of the personal account.",
       "deposer": "Submit the request",
       "deposerQuestion": "Submit this request?",
-      "deposerConsequence": "The household account holder will be informed and can refuse it. The administration will then review the request and decide.",
+      "deposerConsequence": "The household account holder will be informed and can refuse it. The management will then review the request and decide.",
       "horsLigne": "Nothing is sent. You can submit the request yourself when the connection is back.",
       "depotEchecTitre": "The request was not confirmed.",
       "echecPhrase": "Check before trying again.",
@@ -14310,17 +14310,17 @@
       "etats": {
         "deposee": "Submitted",
         "refuseeParTitulaire": "Refused by the account holder",
-        "attenteAdministration": "Pending the administration",
+        "attenteAdministration": "Pending the management",
         "validee": "Approved",
         "refusee": "Refused"
       },
       "phrases": {
-        "deposee": "The household account holder has been informed. The administration will review the request.",
-        "examenLe": "With no reply from the account holder, the administration can review it from {date}.",
-        "refuseeParTitulaire": "The household account holder refused this request. The administration is informed. No household permission is transferred.",
-        "attenteAdministration": "The account holder has not replied. Nothing is transferred automatically: the administration must still review the request.",
-        "validee": "The administration approved the request. You are now the household account holder.",
-        "refusee": "The administration refused the request. No household permission is transferred.",
+        "deposee": "The household account holder has been informed. The management will review the request.",
+        "examenLe": "With no reply from the account holder, the management can review it from {date}.",
+        "refuseeParTitulaire": "The household account holder refused this request. The management is informed. No household permission is transferred.",
+        "attenteAdministration": "The account holder has not replied. Nothing is transferred automatically: the management must still review the request.",
+        "validee": "The management approved the request. You are now the household account holder.",
+        "refusee": "The management refused the request. No household permission is transferred.",
         "redepotLe": "A new request can be submitted from {date}."
       },
       "titulaire": {
@@ -14330,11 +14330,11 @@
         "ligne": "A request to take over your household was submitted.",
         "refusEchecTitre": "The refusal was not confirmed.",
         "horsLigne": "Nothing is sent. You can refuse the request yourself when the connection is back.",
-        "refusee": "You refused this request. The administration is informed. No permission of your household is transferred."
+        "refusee": "You refused this request. The management is informed. No permission of your household is transferred."
       },
       "notifications": {
         "refuseeParTitulaire": "The household account holder refused your request to take over the household.",
-        "attenteAdministration": "Your request to take over the household is pending the administration.",
+        "attenteAdministration": "Your request to take over the household is pending the management.",
         "validee": "Your request to take over the household was approved.",
         "refusee": "Your request to take over the household was refused."
       }
@@ -14391,7 +14391,7 @@
         "departsSuivants": "After the third departure, the following waiting period still applies.",
         "repriseDemandee": "A request to take over the household was submitted.",
         "repriseRefuseeParTitulaire": "The takeover request was refused by the account holder.",
-        "repriseSansReponse": "With no reply within the period, the request waits for the administration.",
+        "repriseSansReponse": "With no reply within the period, the request waits for the management.",
         "repriseValidee": "The household takeover was approved.",
         "repriseRefusee": "The household takeover was refused.",
         "dejaDansUnAutreFoyer": "The invited adult is already part of another household.",
@@ -14700,7 +14700,7 @@
       "aVenir": "Upcoming"
     },
     "situation": {
-      "envoyee": "Your request has reached the administration",
+      "envoyee": "Your request has reached the management",
       "classeValidee": "Your class is ready: it is waiting for its teacher",
       "enseignantAffecte": "Class approved · teacher assigned",
       "listeAttente": "Your request is on the waiting list",
@@ -14743,7 +14743,7 @@
       "voir": "See the tracking of requests"
     },
     "notification": {
-      "envoyee": "{dePrenom}'s time slot request: your request has reached the administration",
+      "envoyee": "{dePrenom}'s time slot request: your request has reached the management",
       "classeValidee": "{dePrenom}'s time slot request: your class is ready, it is waiting for its teacher",
       "enseignantAffecte": "{dePrenom}'s time slot request: class approved · teacher assigned",
       "close": "{dePrenom}'s time slot request: {motif}",
@@ -18338,7 +18338,7 @@
     "renforcerTitre": "Points to reinforce",
     "renforcerAide": "Tap only the stage objective this student must reinforce. The rest counts as \"as planned\".",
     "pretBilan": "Ready for the short assessment",
-    "pretBilanDetail": "The administration schedules the short assessment; nothing is automatic."
+    "pretBilanDetail": "The management schedules the short assessment; nothing is automatic."
   },
   "cahierSourates": {
     "titre": "Surahs recited",
@@ -23608,9 +23608,13 @@
     "enseignant": {
       "titre": "Session postponed · New date to come",
       "proposee": "Proposed date: {quand}.",
-      "echeance": "If you do nothing before {quand}, the app sets this date and notifies the class.",
+      "echeance": "If we don't hear from you, the app will confirm it on {quand}.",
       "sansProposition": "No free time was found for you and your students in the next four weeks: choose the new date.",
       "relance": "The app found no free time: the management is notified. You can still set the date yourself.",
+      "suite(plural, param=n)": {
+        "one": "See the other session",
+        "other": "See the {n} others"
+      },
       "confirmer": "Confirm this date",
       "autre": "Choose another date",
       "choisir": "Choose the new date",

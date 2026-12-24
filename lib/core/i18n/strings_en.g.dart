@@ -971,7 +971,7 @@ class _Traductions$creneaux$en extends Traductions$creneaux$fr {
 	@override String get demandeMotif => 'Why this change?';
 	@override String get demandeMotifRequis => 'A reason is needed: it is what lets us decide.';
 	@override String get demandeEnvoyer => 'Send the request';
-	@override String get demandeEnvoyee => 'Request sent. The administration will decide.';
+	@override String get demandeEnvoyee => 'Request sent. The management will decide.';
 	@override String erreur({required Object message}) => 'The operation did not go through: ${message}';
 	@override String mesEleves({required num nombre, required Object plafond}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(nombre,
 		one: 'You follow ${nombre} student out of ${plafond} possible.',
@@ -2388,7 +2388,7 @@ class _Traductions$cahierC3$en extends Traductions$cahierC3$fr {
 	@override String get renforcerTitre => 'Points to reinforce';
 	@override String get renforcerAide => 'Tap only the stage objective this student must reinforce. The rest counts as "as planned".';
 	@override String get pretBilan => 'Ready for the short assessment';
-	@override String get pretBilanDetail => 'The administration schedules the short assessment; nothing is automatic.';
+	@override String get pretBilanDetail => 'The management schedules the short assessment; nothing is automatic.';
 }
 
 // Path: cahierSourates
@@ -6721,7 +6721,7 @@ class _Traductions$recrutement$majeur$en extends Traductions$recrutement$majeur$
 	@override String get lienMoins18 => 'I am under 18';
 	@override String get pourquoiBloque => 'Tick the box to continue.';
 	@override String get echec => 'Your answer is not confirmed. Nothing was saved: try again in a moment.';
-	@override String get dejaFaite => 'Your answer is already saved. If it is wrong, write to the administration.';
+	@override String get dejaFaite => 'Your answer is already saved. If it is wrong, write to the management.';
 	@override late final _Traductions$recrutement$majeur$portail$en portail = _Traductions$recrutement$majeur$portail$en._(_root);
 	@override late final _Traductions$recrutement$majeur$confirmer$en confirmer = _Traductions$recrutement$majeur$confirmer$en._(_root);
 	@override late final _Traductions$recrutement$majeur$moins18$en moins18 = _Traductions$recrutement$majeur$moins18$en._(_root);
@@ -7200,7 +7200,7 @@ class _Traductions$recrutement$questionnaire$en extends Traductions$recrutement$
 	@override String get publicEnfant => 'Children (6 to 17)';
 	@override String get publicAdulte => 'Adults (18 and over)';
 	@override String get coordonneesPlusTard => 'Your financial details will only be requested before your first payment.';
-	@override String get montantsSurDemande => 'To find out the amounts, ask the administration.';
+	@override String get montantsSurDemande => 'To find out the amounts, ask the management.';
 	@override String conditionsDateEffet({required Object date}) => 'These terms apply from ${date}.';
 	@override String get accordRemuneration => 'I have read these terms and I accept them.';
 	@override String get accordManquant => 'Tick the box to accept these terms and send your application.';
@@ -11421,7 +11421,7 @@ class _Traductions$enseignant$ficheGroupe$en extends Traductions$enseignant$fich
 	@override String get reglagesReplier => 'Close';
 	@override String creneauHebdo({required Object jour, required Object heure}) => '${jour} at ${heure}, every week';
 	@override String get aucunMembre => 'No student in this class';
-	@override String get aucunMembreDetail => 'The administration forms the classes: this one has no student yet.';
+	@override String get aucunMembreDetail => 'The management forms the classes: this one has no student yet.';
 	@override String get erreur => 'This class could not be loaded. Try again in a moment.';
 	@override String get introuvable => 'This class is not one of yours';
 	@override String get introuvableDetail => 'It may have been closed, or it belongs to another teacher.';
@@ -12323,7 +12323,7 @@ class _Traductions$adulte$acceptation$en extends Traductions$adulte$acceptation$
 	@override String get partir => 'In My space, Family plan, Leave the family plan. You do not need their agreement. Your account, your classes, your history and your balance stay available.';
 	@override String get refusTitre => 'If you decline';
 	@override String get refus => 'Nothing changes for your account, your classes or your balance.';
-	@override String get validation => 'This link must be approved by the academy\'s administration. In the meantime, your account and your classes work normally.';
+	@override String get validation => 'This link must be approved by the academy\'s management. In the meantime, your account and your classes work normally.';
 	@override String get refuser => 'Decline the invitation';
 	@override String get accepter => 'Accept the invitation';
 	@override String get horsLigne => 'Nothing is sent. You can reply yourself when the connection is back.';
@@ -12372,7 +12372,7 @@ class _Traductions$adulte$sortie$en extends Traductions$adulte$sortie$fr {
 	@override String notificationRetiree({required Object dePrenom}) => 'You were removed from ${dePrenom}\'s family plan.';
 	@override String notificationRetire({required Object dePrenom}) => 'You were removed from ${dePrenom}\'s family plan.';
 	@override String get delaiTitre => 'New invitation unavailable';
-	@override String delaiPhrase({required Object date}) => 'A new request can be made from ${date}. It will then have to be approved by the administration.';
+	@override String delaiPhrase({required Object date}) => 'A new request can be made from ${date}. It will then have to be approved by the management.';
 	@override String get pourquoi => 'Why this wait?';
 	@override String get pourquoiPhrase => 'This measure ensures the safety of households and the proper management of children\'s access.';
 	@override String get foyerPersonnel => 'A personal household was created for you: you will find your account and your students there.';
@@ -12386,7 +12386,7 @@ class _Traductions$adulte$reprise$en extends Traductions$adulte$reprise$fr {
 
 	// Translations
 	@override String get titre => 'Household takeover request';
-	@override String get explication => 'Use this process if the household account holder has passed away. The request will be reported to the account concerned and reviewed by the administration.';
+	@override String get explication => 'Use this process if the household account holder has passed away. The request will be reported to the account concerned and reviewed by the management.';
 	@override String get reprisTitre => 'What will be taken over';
 	@override late final _Traductions$adulte$reprise$repris$en repris = _Traductions$adulte$reprise$repris$en._(_root);
 	@override String get jamaisTitre => 'What is never taken over';
@@ -12394,7 +12394,7 @@ class _Traductions$adulte$reprise$en extends Traductions$adulte$reprise$fr {
 	@override String get succession => 'This is a succession of the household account holder role, not a takeover of the personal account.';
 	@override String get deposer => 'Submit the request';
 	@override String get deposerQuestion => 'Submit this request?';
-	@override String get deposerConsequence => 'The household account holder will be informed and can refuse it. The administration will then review the request and decide.';
+	@override String get deposerConsequence => 'The household account holder will be informed and can refuse it. The management will then review the request and decide.';
 	@override String get horsLigne => 'Nothing is sent. You can submit the request yourself when the connection is back.';
 	@override String get depotEchecTitre => 'The request was not confirmed.';
 	@override String get echecPhrase => 'Check before trying again.';
@@ -12896,7 +12896,7 @@ class _Traductions$suiviDemandes$situation$en extends Traductions$suiviDemandes$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get envoyee => 'Your request has reached the administration';
+	@override String get envoyee => 'Your request has reached the management';
 	@override String get classeValidee => 'Your class is ready: it is waiting for its teacher';
 	@override String get enseignantAffecte => 'Class approved · teacher assigned';
 	@override String get listeAttente => 'Your request is on the waiting list';
@@ -12952,7 +12952,7 @@ class _Traductions$suiviDemandes$notification$en extends Traductions$suiviDemand
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String envoyee({required Object dePrenom}) => '${dePrenom}\'s time slot request: your request has reached the administration';
+	@override String envoyee({required Object dePrenom}) => '${dePrenom}\'s time slot request: your request has reached the management';
 	@override String classeValidee({required Object dePrenom}) => '${dePrenom}\'s time slot request: your class is ready, it is waiting for its teacher';
 	@override String enseignantAffecte({required Object dePrenom}) => '${dePrenom}\'s time slot request: class approved · teacher assigned';
 	@override String close({required Object dePrenom, required Object motif}) => '${dePrenom}\'s time slot request: ${motif}';
@@ -17970,9 +17970,13 @@ class _Traductions$h18$enseignant$en extends Traductions$h18$enseignant$fr {
 	// Translations
 	@override String get titre => 'Session postponed · New date to come';
 	@override String proposee({required Object quand}) => 'Proposed date: ${quand}.';
-	@override String echeance({required Object quand}) => 'If you do nothing before ${quand}, the app sets this date and notifies the class.';
+	@override String echeance({required Object quand}) => 'If we don\'t hear from you, the app will confirm it on ${quand}.';
 	@override String get sansProposition => 'No free time was found for you and your students in the next four weeks: choose the new date.';
 	@override String get relance => 'The app found no free time: the management is notified. You can still set the date yourself.';
+	@override String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'See the other session',
+		other: 'See the ${n} others',
+	);
 	@override String get confirmer => 'Confirm this date';
 	@override String get autre => 'Choose another date';
 	@override String get choisir => 'Choose the new date';
@@ -19153,7 +19157,7 @@ class _Traductions$salle$informationControle$e2$en extends Traductions$salle$inf
 	// Translations
 	@override String get titre => 'Review visits';
 	@override String get p1 => 'To protect students, a person from the academy may observe a class live, without warning of the time. They see the class screen and can hear the sound.';
-	@override String get p2 => 'They do not speak, have no camera and record nothing. They write a short report for the academy\'s administration, mainly about the teacher and how the class went. Your first name appears in it only if necessary.';
+	@override String get p2 => 'They do not speak, have no camera and record nothing. They write a short report for the academy\'s management, mainly about the teacher and how the class went. Your first name appears in it only if necessary.';
 	@override String get p3 => 'This report is never published and is deleted after 12 months. It is used only by the academy to make the right decisions.';
 	@override String p4({required Object contact}) => 'The banner at the top of the room reminds you that a visit is possible. If you have a question, or if something bothers you, talk to your parents or write to ${contact}.';
 }
@@ -26601,7 +26605,7 @@ class _Traductions$tc$observation$disponibilite$en extends Traductions$tc$observ
 	@override String get horsFenetreTitre => 'The session is not open right now';
 	@override String get horsFenetre => 'Observation is possible only during the session.';
 	@override String get desactiveeTitre => 'Observation closed for this class';
-	@override String get desactivee => 'The administration has closed observation of this class.';
+	@override String get desactivee => 'The management has closed observation of this class.';
 	@override String get lienAbsentTitre => 'None of your children is in this session';
 	@override String get lienAbsent => 'Observation is reserved for the parents of the session\'s students.';
 	@override String get enfantAbsentTitre => 'Your child is not in the session';
@@ -26872,13 +26876,13 @@ class _Traductions$tc$parcours$signalement$en extends Traductions$tc$parcours$si
 	@override String get categorie => 'What is it about?';
 	@override late final _Traductions$tc$parcours$signalement$categorieValeur$en categorieValeur = _Traductions$tc$parcours$signalement$categorieValeur$en._(_root);
 	@override String get interne => 'Internal note';
-	@override String get interneAide => 'Read by the administration only. It is never sent automatically to the family.';
+	@override String get interneAide => 'Read by the management only. It is never sent automatically to the family.';
 	@override String get famille => 'Message for the family';
-	@override String get familleAide => 'Optional. The administration alone decides to pass it on, in one click.';
+	@override String get familleAide => 'Optional. The management alone decides to pass it on, in one click.';
 	@override String contexte({required Object eleve}) => 'Student ${eleve}. The session, the class and your name are already attached.';
 	@override String get envoyer => 'Send the report';
-	@override String get envoye => 'Report passed on to the administration.';
-	@override String get interneRequis => 'Write at least what the administration needs to know.';
+	@override String get envoye => 'Report passed on to the management.';
+	@override String get interneRequis => 'Write at least what the management needs to know.';
 	@override String get horsLigne => 'Nothing was sent: there is no network. Try again as soon as it returns.';
 	@override String get echec => 'The report could not be passed on. Try again.';
 }
@@ -27068,7 +27072,7 @@ class _Traductions$adulte$reprise$etats$en extends Traductions$adulte$reprise$et
 	// Translations
 	@override String get deposee => 'Submitted';
 	@override String get refuseeParTitulaire => 'Refused by the account holder';
-	@override String get attenteAdministration => 'Pending the administration';
+	@override String get attenteAdministration => 'Pending the management';
 	@override String get validee => 'Approved';
 	@override String get refusee => 'Refused';
 }
@@ -27080,12 +27084,12 @@ class _Traductions$adulte$reprise$phrases$en extends Traductions$adulte$reprise$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get deposee => 'The household account holder has been informed. The administration will review the request.';
-	@override String examenLe({required Object date}) => 'With no reply from the account holder, the administration can review it from ${date}.';
-	@override String get refuseeParTitulaire => 'The household account holder refused this request. The administration is informed. No household permission is transferred.';
-	@override String get attenteAdministration => 'The account holder has not replied. Nothing is transferred automatically: the administration must still review the request.';
-	@override String get validee => 'The administration approved the request. You are now the household account holder.';
-	@override String get refusee => 'The administration refused the request. No household permission is transferred.';
+	@override String get deposee => 'The household account holder has been informed. The management will review the request.';
+	@override String examenLe({required Object date}) => 'With no reply from the account holder, the management can review it from ${date}.';
+	@override String get refuseeParTitulaire => 'The household account holder refused this request. The management is informed. No household permission is transferred.';
+	@override String get attenteAdministration => 'The account holder has not replied. Nothing is transferred automatically: the management must still review the request.';
+	@override String get validee => 'The management approved the request. You are now the household account holder.';
+	@override String get refusee => 'The management refused the request. No household permission is transferred.';
 	@override String redepotLe({required Object date}) => 'A new request can be submitted from ${date}.';
 }
 
@@ -27102,7 +27106,7 @@ class _Traductions$adulte$reprise$titulaire$en extends Traductions$adulte$repris
 	@override String get ligne => 'A request to take over your household was submitted.';
 	@override String get refusEchecTitre => 'The refusal was not confirmed.';
 	@override String get horsLigne => 'Nothing is sent. You can refuse the request yourself when the connection is back.';
-	@override String get refusee => 'You refused this request. The administration is informed. No permission of your household is transferred.';
+	@override String get refusee => 'You refused this request. The management is informed. No permission of your household is transferred.';
 }
 
 // Path: adulte.reprise.notifications
@@ -27113,7 +27117,7 @@ class _Traductions$adulte$reprise$notifications$en extends Traductions$adulte$re
 
 	// Translations
 	@override String get refuseeParTitulaire => 'The household account holder refused your request to take over the household.';
-	@override String get attenteAdministration => 'Your request to take over the household is pending the administration.';
+	@override String get attenteAdministration => 'Your request to take over the household is pending the management.';
 	@override String get validee => 'Your request to take over the household was approved.';
 	@override String get refusee => 'Your request to take over the household was refused.';
 }
@@ -27169,7 +27173,7 @@ class _Traductions$adulte$demo$etats$en extends Traductions$adulte$demo$etats$fr
 	@override String get departsSuivants => 'After the third departure, the following waiting period still applies.';
 	@override String get repriseDemandee => 'A request to take over the household was submitted.';
 	@override String get repriseRefuseeParTitulaire => 'The takeover request was refused by the account holder.';
-	@override String get repriseSansReponse => 'With no reply within the period, the request waits for the administration.';
+	@override String get repriseSansReponse => 'With no reply within the period, the request waits for the management.';
 	@override String get repriseValidee => 'The household takeover was approved.';
 	@override String get repriseRefusee => 'The household takeover was refused.';
 	@override String get dejaDansUnAutreFoyer => 'The invited adult is already part of another household.';

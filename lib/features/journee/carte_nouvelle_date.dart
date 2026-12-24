@@ -56,9 +56,47 @@ Widget? blocNouvellesDates(WidgetRef ref) {
       lecture.value ?? const <SeanceReportee>[];
   if (seances.isEmpty) return null;
   if (seances.length == 1) return CarteNouvelleDate(seance: seances.single);
-  return PileCartes(
+  return _PlusieursReportees(seances: seances);
+}
+
+/// Plusieurs seances reportees : la premiere, puis « Voir les N autres ».
+class _PlusieursReportees extends StatefulWidget {
+  const _PlusieursReportees({required this.seances});
+
+  final List<SeanceReportee> seances;
+
+  @override
+  State<_PlusieursReportees> createState() => _PlusieursReporteesEtat();
+}
+
+class _PlusieursReporteesEtat extends State<_PlusieursReportees> {
+  bool _toutes = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      for (final SeanceReportee s in seances) CarteNouvelleDate(seance: s),
+      PileCartes(
+        children: <Widget>[
+          for (final SeanceReportee s
+              in _toutes ? widget.seances : widget.seances.take(1))
+            CarteNouvelleDate(seance: s),
+        ],
+      ),
+      Ecart.vSm,
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ActionPrincipale(
+          key: const ValueKey<String>('journee-nouvelle-date-suite'),
+          libelle: _toutes
+              ? t.commun.texteLong.reduire
+              : t.h18.enseignant.suite(n: widget.seances.length - 1),
+          niveau: NiveauAction.tertiaire,
+          pleineLargeur: false,
+          onPress: () => setState(() => _toutes = !_toutes),
+        ),
+      ),
     ],
   );
 }
