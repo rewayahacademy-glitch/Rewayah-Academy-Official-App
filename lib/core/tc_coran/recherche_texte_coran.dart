@@ -108,6 +108,16 @@ abstract final class _MemeMot {
       final String premier = verset[i];
       final bool debut =
           _pareils(premier, tapes.first) ||
+          // « لِلرَّحْمَٰنِ » : « ل » prend la place de l'alif de l'article.
+          (tapes.first.startsWith('ال') &&
+              tapes.first.length > 4 &&
+              <String>['', 'و', 'ف'].any(
+                (String avant) => _pareils(
+                  premier,
+                  '$avant'
+                  'لل${tapes.first.substring(2)}',
+                ),
+              )) ||
           <int>[1, 2, 3, 4].any(
             (int n) =>
                 premier.length > n + 1 &&
@@ -130,7 +140,9 @@ abstract final class _MemeMot {
 abstract final class _Colle {
   static final RegExp _lettre = RegExp(
     '[وفلك](?:\u0651?\u064E|\u064E\u0651)|[بل](?:\u0651?\u0650|\u0650\u0651)'
-    '|س\u064E(?=[يتن]|أ(?!\u064Eل))',
+    '|س\u064E(?=[يتن]|أ(?!\u064Eل))'
+    // Le serment (« تَٱللَّهِ »), l'interrogation (« أَكَانَ »).
+    '|ت\u064E(?=ٱلل)|أ\u064E(?![\u0621-\u064A]\u0652)',
   );
   // L'article ; « يَٰ » de l'appel, ecrit attache.
   static final RegExp _article = RegExp(
@@ -139,7 +151,7 @@ abstract final class _Colle {
 
   /// Ce qui suit le mot dans sa cle proche : une terminaison, un pronom.
   static final RegExp _apres = RegExp(
-    '^(?:ي|ا|(?:و|وا|ن|ت|تم|تمو|تما|تن|نا|ون|ين|ان|ات|تان|تين)?'
+    '^(?:ي|ا|تا|(?:و|وا|ن|ت|تم|تمو|تما|تن|نا|ون|ين|ان|ات|تان|تين)?'
     '(?:ه|ها|هم|هن|هما|ك|كم|كن|كما|ني|نا|ي)?)\$',
   );
 
@@ -150,12 +162,25 @@ abstract final class _Colle {
   static bool termine(String cle, String reste, String mot) =>
       _apres.hasMatch(reste) &&
       !(reste == 'ان' && _an.hasMatch(mot)) &&
-      !(cle.endsWith('ن') && reste.startsWith('ا') && !mot.contains('\u064B'));
+      !(cle.endsWith('رحمن') && reste.isNotEmpty) &&
+      !(cle.endsWith('لله') && reste.isNotEmpty) &&
+      // « لِكَيْلَا » est « كَيْ لَا ».
+      !(cle.endsWith('كيل') && reste == 'ا' && mot.contains('كَيْلَا'));
+
+  static final RegExp _comme = RegExp('ك\u0651?\u064Eأ');
+
+  /// « كَأَن » (comme si) n'est pas « كَان » : l'un ne vaut que si on l'a tape.
+  static bool comme(String mot, int place) =>
+      _comme.matchAsPrefix(mot, place) != null;
 
   /// La place, dans [mot] du mushaf, de ce qui suit [avant] (en cle proche) ;
   /// `null` si [avant] n'est pas fait de prefixes. [sur] : l'article ou la
   /// hamza de liaison le prouvent.
   static ({int place, bool sur})? apres(String mot, String avant) {
+    // « ءَآللَّهُ » : l'interrogation devant l'article.
+    if (avant == 'ءء' && mot.startsWith('ء\u064Eآلل')) {
+      return (place: 2, sur: true);
+    }
     int i = 0;
     String lu = '';
     bool article = false;
@@ -282,7 +307,7 @@ class RechercheTexteCoran {
       Set<String> refuses,
       bool entiers,
     })
-    ecrits = _ecrits(proche);
+    ecrits = _ecrits(proche, comme: requete.contains('كأ'));
     if (ecrits.entiers) {
       return VersetsTrouves(exacts: ecrits.exacts, proches: ecrits.proches);
     }
@@ -371,12 +396,17 @@ class RechercheTexteCoran {
     Set<String> refuses,
     bool entiers,
   })
-  _ecrits(String cle) {
+  _ecrits(String cle, {required bool comme}) {
     final int premier = cle.split(' ').first.length;
     final bool phrase = cle.contains(' ');
     final bool partiel = cle.length >= _lettresDebutDeMot;
     // « للعالمين » porte « العالمين » : le « ل » y prend la place de l'alif.
-    final String? pour = cle.startsWith('ال') && cle.length > 4
+    // « لِلَّهِ » porte le nom d'Allah.
+    final bool allah = cle == 'الله' || cle.startsWith('الله ');
+    final bool kaan = cle.startsWith('كان');
+    final String? pour = allah
+        ? cle.substring(1)
+        : cle.startsWith('ال') && cle.length > 4
         ? 'لل${cle.substring(2)}'
         : null;
     final Map<VersetCorpus, int> rangs = <VersetCorpus, int>{};
@@ -407,6 +437,8 @@ class RechercheTexteCoran {
             fin,
             bout < 0 ? texte.length : bout,
           );
+          final bool colle = avant.isEmpty || avant == 'و' || avant == 'ف';
+          if (allah && cherche != cle && !colle) continue;
           if (!partiel) {
             if (avant.isEmpty && reste.isEmpty) ranger(v.verset, 0);
             continue;
@@ -418,8 +450,8 @@ class RechercheTexteCoran {
             continue;
           }
           if (cherche != cle) {
-            if (avant.isEmpty || avant == 'و' || avant == 'ف') {
-              ranger(v.verset, 2);
+            if (colle) {
+              ranger(v.verset, allah && !phrase ? 0 : 2);
             } else {
               milieux.add(v.verset);
             }
@@ -427,6 +459,10 @@ class RechercheTexteCoran {
           }
           final String tete =
               ecrits[' '.allMatches(texte.substring(0, i)).length];
+          if (kaan && avant.isEmpty && _Colle.comme(tete, 0) != comme) {
+            milieux.add(v.verset);
+            continue;
+          }
           if (avant.isEmpty && reste.isNotEmpty && _autreMot(tete, premier)) {
             milieux.add(v.verset);
             continue;
@@ -437,7 +473,7 @@ class RechercheTexteCoran {
             continue;
           }
           final ({int place, bool sur})? p = _Colle.apres(tete, avant);
-          if (p == null) {
+          if (p == null || (kaan && _Colle.comme(tete, p.place) != comme)) {
             milieux.add(v.verset);
             continue;
           }
@@ -459,7 +495,9 @@ class RechercheTexteCoran {
     final Map<String, bool> juges = <String, bool>{};
     for (final (VersetCorpus v, String mot, int place, int rang) in doutes) {
       final bool prefixe = juges[mot] ??=
-          portes.contains(porte(mot, place)) || !_estDuMot(mot, place, porte);
+          portes.contains(porte(mot, place)) ||
+          // Un « أ » de tete est le plus souvent celui du mot.
+          !mot.startsWith('أ') && !_estDuMot(mot, place, porte);
       if (prefixe) {
         ranger(v, rang);
       } else {

@@ -256,7 +256,8 @@ class _MotEntendu {
     this.debuts, {
     this.allah = false,
     this.lettresNommees = false,
-  });
+    int? radical,
+  }) : radical = radical ?? sons.length;
 
   factory _MotEntendu.de(String mot, Set<String> mots) {
     final List<int> lettres = <int>[];
@@ -285,12 +286,26 @@ class _MotEntendu {
       i += ya.length;
       noter();
     }
-    return _MotEntendu(sons, debuts.toList(), allah: _allah.hasMatch(mot));
+    // La voyelle de cas : un signe pose sur la derniere lettre, jamais une
+    // lettre (« وَلَا » n'est pas « وَلَوْ » ni « وَلَئِنْ »).
+    final Match? cas = _cas.firstMatch(mot);
+    final int radical = cas == null
+        ? -1
+        : lettres.indexWhere((int l) => l >= cas.start);
+    return _MotEntendu(
+      sons,
+      debuts.toList(),
+      allah: _allah.hasMatch(mot),
+      radical: radical < 0 ? null : radical,
+    );
   }
 
   final String sons;
   final List<int> debuts;
   final bool allah;
+
+  /// La place ou commence la voyelle de cas ; la fin du mot s'il n'en a pas.
+  final int radical;
 
   /// Les lettres d'ouverture, dites par leur nom : « ya sin » s'y coupe.
   final bool lettresNommees;
@@ -300,6 +315,9 @@ class _MotEntendu {
   );
   static final RegExp _colle = RegExp(
     '[وفلك]\u0651?\u064E|[وفك]\u064E\u0651|[بل]\u0651?\u0650|[بل]\u0650\u0651',
+  );
+  static final RegExp _cas = RegExp(
+    '(?:[\u064E-\u0650\u064C\u064D]|\u064B[اى]?)[\u06D6-\u06ED]*\$',
   );
   static final RegExp _article = RegExp('ٱل\u0652?|(?<=ل\u0650)ل\u0652');
   static final RegExp _vocatif = RegExp('ي\u064E\u0670\u0653?\u0640?');
@@ -400,6 +418,7 @@ class _Verset {
         if (m.lettresNommees)
           for (int k = 0; k < m.sons.length; k++) r.length - m.sons.length + k,
       ]);
+      radicaux.add(r.length - m.sons.length + m.radical);
       finsDeMot.add(r.length);
     }
     texte = r.toString();
@@ -413,6 +432,9 @@ class _Verset {
   final List<int> debuts = <int>[];
   final List<int> finsDeMot = <int>[];
 
+  /// Ou commence la voyelle de cas de chaque mot.
+  final List<int> radicaux = <int>[];
+
   /// Les mots qui sont le nom d'Allah.
   final Set<int> nomDAllah = <int>{};
 
@@ -424,7 +446,7 @@ class _Verset {
     return k;
   }
 
-  static final RegExp _voyelleDeFin = RegExp(r'^[3W]*T?(?:an|in|un|a|i|u)?$');
+  static final RegExp _muettes = RegExp(r'^[3W]*T?$');
 
   static final RegExp _terminaison = RegExp(
     '^[aiu]?(?:T?(?:una|ina|ani|aini)|aA?[tT](?:an|in|un|a|i|u)?'
@@ -443,9 +465,9 @@ class _Verset {
   int? phrase(List<_Saisie> mots, int debut, [int k = 0]) {
     for (final int fin in mots[k].fins(texte, debut)) {
       if (k == mots.length - 1) {
-        // Un mot tres court ne se prolonge pas : « il a » n'est pas « ٱلْـَٰٔنَ ».
+        // Un mot court ne se prolonge pas : « ma balle » n'est pas « مَا بَلَوْنَا ».
         final bool unSeul =
-            mots[k].longueur > 2 && motDe(debut) == motDe(fin - 1);
+            mots[k].longueur > 4 && motDe(debut) == motDe(fin - 1);
         if (entier(fin) || (unSeul && termine(fin))) return fin;
         continue;
       }
@@ -477,8 +499,17 @@ class _Verset {
   }
 
   /// Vrai quand rien ne reste du mot apres [fin], sinon sa voyelle de cas.
-  bool entier(int fin) =>
-      _voyelleDeFin.hasMatch(texte.substring(fin, finsDeMot[motDe(fin - 1)]));
+  bool entier(int fin) {
+    final int radical = radicaux[motDe(fin - 1)];
+    // Une voyelle longue se tape une fois : « moussa », « مُوسَىٰٓ ».
+    int i = fin;
+    while (i < radical &&
+        texte[i] == texte[fin - 1] &&
+        'aiu'.contains(texte[i])) {
+      i++;
+    }
+    return i >= radical || _muettes.hasMatch(texte.substring(i, radical));
+  }
 }
 
 /// L'index du Coran tel qu'il s'entend.
