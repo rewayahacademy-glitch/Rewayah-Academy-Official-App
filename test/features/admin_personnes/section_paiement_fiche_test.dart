@@ -1,7 +1,8 @@
 // L'etat vient du serveur (jamais calcule ici), quatre gestes (Prix special,
-// Exonerer, Reporter, Demander maintenant), « Retirer la remise » seulement
-// quand une remise est en cours ; « Demander maintenant » est l'unique appel
-// nouveau et son echec se dit « non confirmee ».
+// Exonerer, Reporter, Demander maintenant) ; une remise en cours remplace les
+// trois premiers, que le serveur refuserait, par « Retirer la remise » ; une
+// personne exoneree n'a pas de demande de paiement ; « Demander maintenant »
+// est l'unique appel nouveau et son echec se dit « non confirmee ».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -181,9 +182,40 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('une remise en cours : « Retirer la remise » apparait', (
+    Finder geste(String nom) =>
+        find.byKey(SectionPaiementFiche.cleGeste(nom), skipOffstage: false);
+
+    testWidgets('un prix special en cours : dit lequel, « Retirer la remise » '
+        'remplace les gestes que le serveur refuserait', (
       WidgetTester tester,
     ) async {
+      await _monter(
+        tester,
+        _Port(
+          _json(<String, dynamic>{
+            ..._aPayer,
+            'remise': <String, dynamic>{
+              'nature': 'prix_special',
+              'montant_mineur': 500,
+              'devise': 'USD',
+              'mois_fin': '2027-02-01',
+            },
+          }),
+        ),
+      );
+      expect(
+        find.textContaining('5\u00a0\$ par mois', skipOffstage: false),
+        findsOneWidget,
+      );
+      for (final String g in <String>['prix', 'exonerer', 'reporter']) {
+        expect(geste(g), findsNothing, reason: g);
+      }
+      expect(geste('demander'), findsOneWidget);
+      expect(geste('retirer'), findsOneWidget);
+    });
+
+    testWidgets('exonere : aucune demande de paiement, « Retirer la remise » '
+        'seulement', (WidgetTester tester) async {
       await _monter(
         tester,
         _Port(
@@ -199,13 +231,15 @@ void main() {
         ),
       );
       expect(find.text(t.admin.ficheEleve.paiement.exonere), findsOneWidget);
-      expect(
-        find.byKey(
-          SectionPaiementFiche.cleGeste('retirer'),
-          skipOffstage: false,
-        ),
-        findsOneWidget,
-      );
+      for (final String g in <String>[
+        'prix',
+        'exonerer',
+        'reporter',
+        'demander',
+      ]) {
+        expect(geste(g), findsNothing, reason: g);
+      }
+      expect(geste('retirer'), findsOneWidget);
     });
 
     testWidgets('les quatre etats se disent en mots', (

@@ -48086,8 +48086,8 @@ class Traductions$admin$ficheEleve$paiement$fr {
 	/// fr: 'Retirer la remise'
 	String get retirer => 'Retirer la remise';
 
-	/// fr: 'Le prix normal s'applique de nouveau.'
-	String get retirerAide => 'Le prix normal s\'applique de nouveau.';
+	/// fr: 'Le prix normal s'applique de nouveau. Vous pouvez ensuite accorder un autre prix ou l'accès offert.'
+	String get retirerAide => 'Le prix normal s\'applique de nouveau. Vous pouvez ensuite accorder un autre prix ou l\'accès offert.';
 
 	/// fr: 'Paiement demandé'
 	String get demandeTitre => 'Paiement demandé';
@@ -50265,6 +50265,9 @@ class Traductions$admin$finance$tarifs$fr {
 
 	/// fr: '{prenom} n'a rien à payer jusqu'à la fin du mois choisi. Son accès s'ouvre tout de suite.'
 	String offertAide({required Object prenom}) => '${prenom} n\'a rien à payer jusqu\'à la fin du mois choisi. Son accès s\'ouvre tout de suite.';
+
+	/// fr: '{prenom} a déjà cette remise. Retirez-la avant d'en accorder une autre.'
+	String dejaPhrase({required Object prenom}) => '${prenom} a déjà cette remise. Retirez-la avant d\'en accorder une autre.';
 
 	/// fr: 'Réduction (%)'
 	String get reduction => 'Réduction (%)';

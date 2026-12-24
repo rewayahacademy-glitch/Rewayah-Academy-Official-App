@@ -23448,7 +23448,7 @@ class _Traductions$admin$ficheEleve$paiement$en extends Traductions$admin$ficheE
 	@override String get demander => 'Request now';
 	@override String get demanderAide => 'Issues the month\'s invoice and notifies the family. Use it when payment must arrive before the first lesson.';
 	@override String get retirer => 'Remove the discount';
-	@override String get retirerAide => 'The normal price applies again.';
+	@override String get retirerAide => 'The normal price applies again. You can then grant another price or free access.';
 	@override String get demandeTitre => 'Payment requested';
 	@override String get demandePhrase => 'The month\'s invoice is issued and the family is notified.';
 	@override String get rienTitre => 'Nothing to pay';
@@ -24314,6 +24314,7 @@ class _Traductions$admin$finance$tarifs$en extends Traductions$admin$finance$tar
 	@override String get choixOffert => 'Free access';
 	@override String get choixPrix => 'Special price';
 	@override String offertAide({required Object prenom}) => '${prenom} has nothing to pay until the end of the chosen month. Their access opens right away.';
+	@override String dejaPhrase({required Object prenom}) => '${prenom} already has this discount. Remove it before granting another one.';
 	@override String get reduction => 'Discount (%)';
 	@override String get reductionAide => 'A whole number from 1 to 99. The rest of the price is paid as usual.';
 	@override String get erreurReduction => 'Enter a whole number from 1 to 99.';

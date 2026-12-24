@@ -7,6 +7,8 @@
 // politique de prix ;
 // - avant d'accorder, une phrase dit ce que l'eleve paiera ; apres, le message
 // dit ce que le serveur a enregistre ;
+// - une remise deja active : la fiche dit laquelle et ouvre son retrait, sans
+// laisser remplir ce que le serveur refusera ;
 // - les refus rendus par le serveur (remise deja active) ;
 // - le retrait d'une remise, raison obligatoire ;
 // - l'adaptateur Supabase : lecture de `bourses_lister`, parametres et refus.
@@ -66,7 +68,15 @@ class _Tarifs implements PortTarifsParticuliers {
     this.remises = const <TarifParticulier>[],
     this.refus,
     this.enregistree,
+    this.listeIllisible = false,
+    this.coupure = false,
   });
+
+  /// Vrai : l'accord part, sa reponse n'arrive pas.
+  final bool coupure;
+
+  /// Vrai : la liste des remises ne se lit pas.
+  final bool listeIllisible;
 
   List<TarifParticulier> remises;
   final MotifRefusTarif? refus;
@@ -77,7 +87,10 @@ class _Tarifs implements PortTarifsParticuliers {
   final List<Map<String, Object?>> envois = <Map<String, Object?>>[];
 
   @override
-  Future<List<TarifParticulier>> liste() async => remises;
+  Future<List<TarifParticulier>> liste() async {
+    if (listeIllisible) throw StateError('coupure');
+    return remises;
+  }
 
   @override
   Future<TarifParticulier?> accorder({
@@ -98,6 +111,7 @@ class _Tarifs implements PortTarifsParticuliers {
     });
     final MotifRefusTarif? r = refus;
     if (r != null) throw RefusTarif(r);
+    if (coupure) throw StateError('coupure');
     return enregistree;
   }
 
@@ -372,6 +386,148 @@ void main() {
         });
       }
     }
+  });
+
+  group('une remise est deja active : la fiche dit laquelle et ouvre son '
+      'retrait', () {
+    final TarifParticulier prixBilal = TarifParticulier(
+      profilId: 'e2',
+      prenom: 'Bilal',
+      nature: NatureTarif.prixSpecial,
+      montantMensuel: const Montant(500, 'USD'),
+      moisFin: DateTime(2027, 2),
+      motif: 'Aide',
+    );
+
+    Future<void> ouvrir(WidgetTester tester, _Tarifs tarifs) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_hote(tarifs));
+      await tester.pumpAndSettle();
+      await _ouvrirTarifBilal(tester);
+    }
+
+    Finder dansLaFiche(Finder f) =>
+        find.descendant(of: find.byType(FeuilleTarifParticulier), matching: f);
+
+    testWidgets('rien a remplir : la remise, une phrase, « Retirer » ; le '
+        'retrait s ouvre et part', (WidgetTester tester) async {
+      final _Tarifs tarifs = _Tarifs(remises: <TarifParticulier>[prixBilal]);
+      await ouvrir(tester, tarifs);
+      expect(dansLaFiche(find.text(valeurTarif(prixBilal))), findsOneWidget);
+      expect(find.text(p.dejaPhrase(prenom: 'Bilal')), findsOneWidget);
+      expect(find.byKey(FeuilleTarifParticulier.cleRaison), findsNothing);
+      expect(find.byKey(FeuilleTarifParticulier.cleEnvoyer), findsNothing);
+      expect(find.text(p.choixOffert), findsNothing);
+      await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleRetirer));
+      expect(find.text(p.retirerTitre(prenom: 'Bilal')), findsOneWidget);
+      await tester.enterText(
+        _champ(FeuilleTarifParticulier.cleRaison),
+        'Nouveau prix',
+      );
+      tarifs.remises = const <TarifParticulier>[];
+      await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+      expect(tarifs.envois.single, <String, Object?>{
+        'retrait': 'e2',
+        'motif': 'Nouveau prix',
+      });
+      expect(find.text(p.retireTitre), findsOneWidget);
+      await _toucher(tester, find.text(t.admin.finance.pai.fermer));
+      // La remise n'est plus la : la fiche se remplit de nouveau.
+      await _ouvrirTarifBilal(tester);
+      expect(find.byKey(FeuilleTarifParticulier.cleEnvoyer), findsOneWidget);
+    });
+
+    testWidgets('une bourse de la politique compte aussi, et une remise finie '
+        'mais jamais retiree', (WidgetTester tester) async {
+      for (final TarifParticulier r in <TarifParticulier>[
+        TarifParticulier(
+          profilId: 'e2',
+          prenom: 'Bilal',
+          nature: NatureTarif.bourse,
+          pourMille: 300,
+          moisFin: DateTime(2027, 4),
+          motif: 'Bourse de la politique',
+        ),
+        TarifParticulier(
+          profilId: 'e2',
+          prenom: 'Bilal',
+          nature: NatureTarif.prixSpecial,
+          pourMille: 990,
+          moisFin: DateTime(2026, 11),
+          motif: 'Fini',
+        ),
+      ]) {
+        await ouvrir(tester, _Tarifs(remises: <TarifParticulier>[r]));
+        expect(dansLaFiche(find.text(valeurTarif(r))), findsOneWidget);
+        expect(find.byKey(FeuilleTarifParticulier.cleEnvoyer), findsNothing);
+        await _toucher(tester, find.text(t.admin.finance.pai.fermer));
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+
+    testWidgets('accordee entre-temps : le refus dit laquelle et ouvre son '
+        'retrait', (WidgetTester tester) async {
+      final _Tarifs tarifs = _Tarifs(refus: MotifRefusTarif.dejaActive);
+      await ouvrir(tester, tarifs);
+      await tester.enterText(_champ(FeuilleTarifParticulier.cleRaison), 'Aide');
+      // Une autre personne de la direction vient d'accorder un prix.
+      tarifs.remises = <TarifParticulier>[prixBilal];
+      await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+      expect(find.text(p.refusTitre), findsOneWidget);
+      expect(find.text(p.refusDejaActive(prenom: 'Bilal')), findsOneWidget);
+      expect(dansLaFiche(find.text(valeurTarif(prixBilal))), findsOneWidget);
+      await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleRetirer));
+      expect(find.text(p.retirerTitre(prenom: 'Bilal')), findsOneWidget);
+    });
+
+    for (final bool coupure in <bool>[false, true]) {
+      testWidgets('${coupure ? 'reponse non recue' : 'accordee'}, puis fermee '
+          'a cote de la fiche : la liste se relit', (
+        WidgetTester tester,
+      ) async {
+        final _Tarifs tarifs = _Tarifs(coupure: coupure);
+        await ouvrir(tester, tarifs);
+        await tester.enterText(
+          _champ(FeuilleTarifParticulier.cleRaison),
+          'Aide',
+        );
+        await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+        expect(
+          find.text(coupure ? p.inconnuTitre : p.faitTitre),
+          findsOneWidget,
+        );
+        tarifs.remises = <TarifParticulier>[prixBilal];
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+        expect(find.byType(FeuilleTarifParticulier), findsNothing);
+        expect(
+          find.byKey(BlocTarifsParticuliers.cleLigne('e2')),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('reponse non recue, puis « Fermer » : la liste se relit', (
+      WidgetTester tester,
+    ) async {
+      final _Tarifs tarifs = _Tarifs(coupure: true);
+      await ouvrir(tester, tarifs);
+      await tester.enterText(_champ(FeuilleTarifParticulier.cleRaison), 'Aide');
+      await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+      tarifs.remises = <TarifParticulier>[prixBilal];
+      await _toucher(tester, find.text(t.admin.finance.pai.fermer));
+      expect(find.byKey(BlocTarifsParticuliers.cleLigne('e2')), findsOneWidget);
+    });
+
+    testWidgets('la liste ne se lit pas : la fiche se remplit, le serveur '
+        'reste juge', (WidgetTester tester) async {
+      await ouvrir(tester, _Tarifs(listeIllisible: true));
+      expect(find.byKey(FeuilleTarifParticulier.cleRaison), findsOneWidget);
+      expect(find.byKey(FeuilleTarifParticulier.cleEnvoyer), findsOneWidget);
+      expect(find.byKey(FeuilleTarifParticulier.cleRetirer), findsNothing);
+    });
   });
 
   group('ce que l eleve paiera se lit avant d accorder, et ce qui est accorde '

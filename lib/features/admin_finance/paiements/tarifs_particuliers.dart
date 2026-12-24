@@ -10,7 +10,9 @@
 //
 // Deux gestes : accorder (depuis la fiche de paiement d'un eleve, ou la liste
 // n'a pas de selecteur d'eleve en plus) et retirer (depuis la liste des remises
-// actives, en tete de l'onglet).
+// actives, en tete de l'onglet). Le serveur n'accepte qu'une remise par eleve :
+// quand il en a deja une, la fiche dit laquelle et ouvre son retrait, au lieu
+// de laisser remplir ce qui sera refuse.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -177,7 +179,9 @@ Future<bool> ouvrirTarifParticulier(
     context,
     listen: false,
   );
-  final bool? change = await AppBottomSheet.ouvrir<bool>(
+  // La fiche dit la remise que l'eleve a deja : elle se relit a l'ouverture.
+  portee.invalidate(tarifsParticuliersProvider);
+  final Object? issue = await AppBottomSheet.ouvrir<Object>(
     context,
     titre: report
         ? t.admin.finance.tarifs.reporterTitre(dePrenom: deDevant(prenom))
@@ -193,11 +197,17 @@ Future<bool> ouvrirTarifParticulier(
       ),
     ),
   );
-  if (change ?? false) portee.invalidate(tarifsParticuliersProvider);
-  return change ?? false;
+  // « Retirer » : la fiche se ferme, celle du retrait s'ouvre. Fermee par la
+  // croix ou a cote (nul), elle a pu accorder : la liste se relit aussi.
+  final bool change = issue is TarifParticulier
+      ? context.mounted && await ouvrirRetraitTarif(context, issue)
+      : issue != false;
+  if (change) portee.invalidate(tarifsParticuliersProvider);
+  return change;
 }
 
-/// Ouvre la fiche de retrait d'une remise ; rend vrai si elle est retiree.
+/// Ouvre la fiche de retrait d'une remise ; rend vrai si la liste des remises
+/// est a relire (retiree, reponse non recue, ou fermee par la croix).
 Future<bool> ouvrirRetraitTarif(
   BuildContext context,
   TarifParticulier r,
@@ -218,7 +228,7 @@ Future<bool> ouvrirRetraitTarif(
       ),
     ),
   );
-  return change ?? false;
+  return change ?? true;
 }
 
 enum _Phase { saisie, envoi, faite, refusee, inconnue }
@@ -278,6 +288,9 @@ class FeuilleTarifParticulier extends ConsumerStatefulWidget {
   /// La cle de la phrase qui dit ce que l'eleve paiera.
   static const Key cleApercu = ValueKey<String>('tarif-apercu');
 
+  /// La cle du bouton qui ouvre le retrait de la remise deja active.
+  static const Key cleRetirer = ValueKey<String>('tarif-retirer');
+
   /// La cle du bouton qui envoie.
   static const Key cleEnvoyer = ValueKey<String>('tarif-envoyer');
 
@@ -308,6 +321,24 @@ class _FeuilleTarifParticulierState
   TarifParticulier? _accordee;
 
   bool get _retrait => widget.retrait != null;
+
+  /// La remise que l'eleve a deja, meme finie, tant qu'elle n'est pas retiree :
+  /// le serveur refuserait la suivante. Nulle quand la liste ne la dit pas ou
+  /// ne se lit pas : le serveur reste juge.
+  TarifParticulier? _dejaActive() {
+    if (_retrait) return null;
+    final List<TarifParticulier>? remises = ref
+        .watch(tarifsParticuliersProvider)
+        .value;
+    final bool aDire =
+        _phase == _Phase.saisie ||
+        (_phase == _Phase.refusee && _refus == MotifRefusTarif.dejaActive);
+    if (!aDire) return null;
+    for (final TarifParticulier r in remises ?? const <TarifParticulier>[]) {
+      if (r.profilId == widget.profilId) return r;
+    }
+    return null;
+  }
 
   /// Vrai quand la fiche demande le prix du mois.
   bool get _enMontant =>
@@ -402,6 +433,9 @@ class _FeuilleTarifParticulierState
       setState(() => _phase = _Phase.faite);
     } on RefusTarif catch (refus) {
       if (!mounted) return;
+      if (refus.motif == MotifRefusTarif.dejaActive) {
+        ref.invalidate(tarifsParticuliersProvider);
+      }
       setState(() {
         _refus = refus.motif;
         _phase = _Phase.refusee;
@@ -417,7 +451,9 @@ class _FeuilleTarifParticulierState
     final p = t.admin.finance.tarifs;
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final bool saisie = _phase == _Phase.saisie || _phase == _Phase.envoi;
+    final TarifParticulier? deja = _dejaActive();
+    final bool saisie =
+        deja == null && (_phase == _Phase.saisie || _phase == _Phase.envoi);
     final TarifParticulier? r = widget.retrait;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     // Lue seulement quand l'eleve n'a aucune facture qui dise la devise.
@@ -541,12 +577,30 @@ class _FeuilleTarifParticulierState
           _apercu(devise),
         ],
         ..._issue(),
+        if (deja != null) ...<Widget>[
+          if (_phase == _Phase.refusee) Ecart.vLg,
+          Text(
+            valeurTarif(deja),
+            style: textes.titleMedium ?? const TextStyle(),
+          ),
+          // Apres un refus, le bandeau vient de le dire.
+          if (_phase == _Phase.saisie) ...<Widget>[
+            Ecart.vSm,
+            Text(
+              p.dejaPhrase(prenom: widget.prenom),
+              style: palette.inkMuted.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          ],
+        ],
         Ecart.vXl,
         // Sans devise lue, le prix du mois ne peut pas partir : pas de bouton.
         _actions(
           context,
           horsLigne: horsLigne,
           pret: !_enMontant || devise != null,
+          deja: deja,
         ),
       ],
     );
@@ -689,25 +743,37 @@ class _FeuilleTarifParticulierState
     BuildContext context, {
     required bool horsLigne,
     required bool pret,
+    required TarifParticulier? deja,
   }) {
     final p = t.admin.finance.tarifs;
     final pai = t.admin.finance.pai;
     final bool envoi = _phase == _Phase.envoi;
     final bool fini = _phase == _Phase.faite;
+    final bool saisie = deja == null && (_phase == _Phase.saisie || envoi);
+    // Ce que la fiche rend en se fermant : la liste des remises a change, ou
+    // personne ne sait si elle a change.
+    final bool aRelire =
+        fini ||
+        _phase == _Phase.inconnue ||
+        _refus == MotifRefusTarif.dejaActive;
     final List<Widget> boutons = <Widget>[
       ActionPrincipale(
-        libelle: fini || _phase == _Phase.refusee || _phase == _Phase.inconnue
-            ? pai.fermer
-            : pai.annuler,
+        libelle: saisie ? pai.annuler : pai.fermer,
         niveau: NiveauAction.tertiaire,
-        onPress: envoi ? null : () => Navigator.of(context).pop(fini),
+        onPress: envoi ? null : () => Navigator.of(context).pop(aRelire),
       ),
-      if ((_phase == _Phase.saisie || envoi) && !horsLigne && pret)
+      // Une seule action pleine : ouvrir le retrait de la remise deja active,
+      // ou envoyer ce qui est rempli.
+      if (!horsLigne && (deja != null || (saisie && pret)))
         ActionPrincipale(
-          key: FeuilleTarifParticulier.cleEnvoyer,
-          libelle: _retrait ? p.retirer : p.enregistrer,
+          key: deja != null
+              ? FeuilleTarifParticulier.cleRetirer
+              : FeuilleTarifParticulier.cleEnvoyer,
+          libelle: deja != null || _retrait ? p.retirer : p.enregistrer,
           enCours: envoi,
-          onPress: _envoyer,
+          onPress: deja == null
+              ? _envoyer
+              : () => Navigator.of(context).pop(deja),
         ),
     ];
     return Column(

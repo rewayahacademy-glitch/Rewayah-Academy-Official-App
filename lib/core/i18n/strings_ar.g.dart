@@ -25397,6 +25397,7 @@ class _Traductions$admin$finance$tarifs$ar extends Traductions$admin$finance$tar
 	@override String get choixOffert => 'وصول مجاني';
 	@override String get choixPrix => 'سعر خاص';
 	@override String offertAide({required Object prenom}) => 'لا شيء على ⁨${prenom}⁩ دفعه حتى نهاية الشهر المختار. يُفتح وصوله فورًا.';
+	@override String dejaPhrase({required Object prenom}) => 'لدى ⁨${prenom}⁩ هذا التخفيض بالفعل. أزيلوه أولًا لمنح غيره.';
 	@override String get reduction => 'التخفيض (%)';
 	@override String get reductionAide => 'عدد صحيح من 1 إلى 99. يُدفع باقي السعر كالمعتاد.';
 	@override String get erreurReduction => 'أدخلوا عددًا صحيحًا من 1 إلى 99.';
@@ -26692,7 +26693,7 @@ class _Traductions$admin$ficheEleve$paiement$ar extends Traductions$admin$ficheE
 	@override String get demander => 'طلب الدفع الآن';
 	@override String get demanderAide => 'تُصدر فاتورة الشهر وتُبلَّغ الأسرة. يُستعمل عندما يجب أن تصل الدفعة قبل الحصة الأولى.';
 	@override String get retirer => 'إزالة التخفيض';
-	@override String get retirerAide => 'يُطبَّق السعر العادي من جديد.';
+	@override String get retirerAide => 'يُطبَّق السعر العادي من جديد، ويمكنكم بعد ذلك منح سعر آخر أو وصول مجاني.';
 	@override String get demandeTitre => 'طُلب الدفع';
 	@override String get demandePhrase => 'أُصدرت فاتورة الشهر وأُبلغت الأسرة.';
 	@override String get rienTitre => 'لا شيء للدفع';
