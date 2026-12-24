@@ -247,9 +247,7 @@ et titre à copier, fichier dans Drive ou à télécharger) et **répondre** («
 - **Programmer dans Metricool** : `python3 publication/preparer.py v69 2026-12-23T09:00` rend l'objet à donner à `createScheduledPost`. L'adresse de la vidéo dure
   une heure ; Metricool garde aussitôt sa copie. Ensuite `calendrier.py ajoute …`.
 - **Toujours** : voix de synthèse déclarée (`isAigc`, `isAiGenerated`), « contenu promotionnel » déclaré pour une vidéo d'inscription, jamais une vidéo de `ATTEND`.
-- **Les chiffres du 22/12/2026** : TikTok 31 abonnés, 170 à 450 vues par vidéo ; Facebook 1 798 abonnés, dont 61 % en Guinée, 5 % aux États-Unis, 4 % en France,
-  240 à 380 vues, 3 à 10 secondes regardées en moyenne. À comparer dans un mois. Premier signe, le 23/12 sur TikTok : la 36 a 42 cœurs en un jour (358 vues), la 69 en a 26 en dix heures (265 vues) ;
-  les anciennes vidéos du compte n'avaient pas dépassé 18 cœurs, même après trois semaines.
+- **Ses chiffres** sont sur sa page privée (§12), jamais dans ce dépôt, qui est public.
 
 ## 11. La vignette (directeur, 24/12/2026)
 
