@@ -17,7 +17,7 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 - **SIX DÉFAUTS VUS DANS LA VRAIE APPLICATION, JOUR DU PROFIL, DEUX SCÉNARIOS** (pilote, 24/12/2026) : À LIVRER après la
   PR #1093, branche `claude/fuseau-et-scenarios`. L'élève qui entre ne lit plus « pas encore arrivé » quand l'enseignant
   est là ; prénom de l'enfant observé ; après l'heure de fin, plus « Rechargez la page » ; le remplaçant lit les prénoms
-  de la séance qu'il a prise (migration `20261226310000`, à installer) ; « Avec Sayyid » sur l'accueil de l'élève ; « votre
+  de la séance qu'il a prise (migration `20261226320000`, à installer) ; « Avec Sayyid » sur l'accueil de l'élève ; « votre
   cours d'aujourd'hui est annulé » et les dates des demandes au jour du profil. Le sixième, « pas encore ouverte »
   au-dessus de « ouverte », était déjà corrigé par #1090. Rien n'est prouvé en production.
 - **MOUSHAF ET OUVERTURE DES SUPPORTS** (directeur, 23/12/2026 : « le Moushaf toujours, améliorer ses fonctionnalités […]

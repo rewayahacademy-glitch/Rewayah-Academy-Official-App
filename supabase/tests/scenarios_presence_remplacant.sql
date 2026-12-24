@@ -1,4 +1,4 @@
--- Le remplaçant lit les prénoms et la présence de la séance qu'il a prise (migration 20261226310000).
+-- Le remplaçant lit les prénoms et la présence de la séance qu'il a prise (migration 20261226320000).
 --  1. avant la prise : aucune ligne ; après : les élèves de la séance, avec leur prénom et leur temps de présence ;
 --  2. une autre séance du même titulaire reste fermée ;
 --  3. un autre enseignant ne lit rien ; anon n'exécute pas la fonction ;
@@ -72,6 +72,6 @@ SET LOCAL session_replication_role = 'origin';
 SELECT pg_temp.vrai(pg_temp.lit('remplacant', 's1') = '' AND pg_temp.lit('autre', 's1') <> '',
                     '5 la seance passee a un autre, le premier remplacant ne lit plus rien');
 
-\ir ../migrations/20261226310000_presence_pour_le_remplacant.sql
+\ir ../migrations/20261226320000_presence_pour_le_remplacant.sql
 SELECT pg_temp.vrai(true, '6 la migration se rejoue');
 ROLLBACK;
