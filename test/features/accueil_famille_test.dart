@@ -1572,36 +1572,60 @@ void main() {
   });
 
   group('Derniere seance : presence par la table unique', () {
-    testWidgets('presence lue : la pastille de LignePresence', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(
-        hote(
-          LigneDerniereSeance(
-            derniere: AsyncValue<SeanceFamille?>.data(_passee()),
-            presence: const AsyncValue<PresenceParticipant?>.data(
-              PresenceParticipant(
-                profilId: _a1,
-                role: 'student',
-                prenom: 'Élève A1',
-                identifiantImmuable: 'STUD-FA-000001',
-                etat: EtatPresence.finalisee,
-                consolide: true,
+    // Ce que `presence_seance_v` rend une fois l'eleve sorti.
+    for (final (String cas, String etat, int? retard, String phrase)
+        in <(String, String, int?, String)>[
+          ('« Quitter » touche', 'sortie', null, 'Présence'),
+          ('salle fermee sur lui', 'deconnectee', null, 'Présence'),
+          ('arrive a 6 minutes', 'sortie', 6, 'Retard 6 min'),
+        ]) {
+      testWidgets('$cas : « $phrase », jamais l etat du lien', (
+        WidgetTester tester,
+      ) async {
+        await tester.pumpWidget(
+          hote(
+            LigneDerniereSeance(
+              derniere: AsyncValue<SeanceFamille?>.data(_passee()),
+              presence: AsyncValue<PresenceParticipant?>.data(
+                PresenceParticipant.depuisJson(<String, Object?>{
+                  'session_id': 's1',
+                  'profile_id': _a1,
+                  'role': 'student',
+                  'prenom': 'Élève A1',
+                  'identifiant_immuable': 'STUD-FA-000001',
+                  'etat': etat,
+                  'consolide': false,
+                  'minutes_connectees': 52,
+                  'minutes_prevues': 60,
+                  'presence_temps': 'presente',
+                  'retard_minutes': retard,
+                }),
               ),
+              maintenantServeurUtc: instantServeurFige,
+              onVoirHistorique: () {},
+              onDetails: (String _) {},
+              onReessayer: () {},
             ),
-            maintenantServeurUtc: instantServeurFige,
-            onVoirHistorique: () {},
-            onDetails: (String _) {},
-            onReessayer: () {},
           ),
-        ),
-      );
-      await tester.pump();
-      expect(
-        find.text(LignePresence.libelle(EtatPresence.finalisee)),
-        findsOneWidget,
-      );
-    });
+        );
+        await tester.pump();
+        expect(
+          find.byWidgetPredicate(
+            (Widget w) =>
+                w is Text && w.data?.replaceAll('\u00a0', ' ') == phrase,
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.text(LignePresence.libelle(EtatPresence.sortie)),
+          findsNothing,
+        );
+        expect(
+          find.text(LignePresence.libelle(EtatPresence.deconnectee)),
+          findsNothing,
+        );
+      });
+    }
 
     testWidgets('presence illisible : jamais « Absence »', (
       WidgetTester tester,

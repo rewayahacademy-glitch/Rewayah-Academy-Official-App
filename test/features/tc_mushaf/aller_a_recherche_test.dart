@@ -242,6 +242,26 @@ void main() {
     expect(find.text(t.tc.coran.navigation.versetTrouve), findsNothing);
   });
 
+  testWidgets(
+    'une autre saisie : les resultats de la precedente ne restent pas '
+    'touchables',
+    (WidgetTester tester) async {
+      await _monter(tester);
+      await _ouvrir(tester);
+      await _taper(tester, 'الله الصمد');
+      final Finder ancien = find.byKey(
+        FeuilleNavigationCoran.cleResultat('112:2'),
+      );
+      expect(ancien, findsOne);
+      await tester.enterText(find.byType(TextField), 'قل أعوذ برب الناس');
+      await tester.pump();
+      expect(ancien, findsNothing);
+      expect(find.byType(Skeleton), findsOne);
+      await _taper(tester, 'قل أعوذ برب الناس');
+      expect(find.byKey(FeuilleNavigationCoran.cleResultat('114:1')), findsOne);
+    },
+  );
+
   testWidgets('trouves d abord, puis « Versets proches »', (
     WidgetTester tester,
   ) async {

@@ -26,7 +26,8 @@ const Map<String, int> _domaines = <String, int>{
   // Le point de fin de seance, l'attente du versement (P7 du guide) et
   // l'historique des seances.
   'pointSeance': 50,
-  'historiqueSeances': 15,
+  // Trois mots de presence de moins (24/12) : la phrase commune les remplace.
+  'historiqueSeances': 14,
   // DOCUMENTS : la carte de membre.
   'carteMembre': 60,
   'lieuxHoraires': 7,

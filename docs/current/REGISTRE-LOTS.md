@@ -14,22 +14,37 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
-- **SIX DÉFAUTS VUS DANS LA VRAIE APPLICATION, DEUX SCÉNARIOS** (pilote, 24/12/2026) : À LIVRER après la
-  PR #1093, branche `claude/fuseau-et-scenarios`. L'élève qui entre ne lit plus « pas encore arrivé » quand l'enseignant
-  est là ; prénom de l'enfant observé ; après l'heure de fin, plus « Rechargez la page » ; le remplaçant lit les prénoms
-  de la séance qu'il a prise (migration `20261226320000`, à installer) ; « Avec Sayyid Idris » sur l'accueil de l'élève,
-  pour l'enseignant de la classe ; le parent qui observe ne lit plus le remplaçant sous le nom du titulaire ; « votre
-  cours d'aujourd'hui est annulé » et les dates des demandes suivent la même heure que le reste de l'écran. **Sans effet
-  annoncé sur le jour** : le serveur dit d'un élève qu'il n'a pas choisi de ville, son jour reste celui de son appareil.
-  **À FAIRE, lot serveur** : quand un remplaçant donne le cours, l'élève lit encore « Avec » suivi du nom du titulaire,
-  parce que le serveur (`mes_seances_v`) rend toujours l'enseignant prévu ; lire l'enseignant effectif côté serveur. Le sixième, « pas encore ouverte »
+- **L'ÉLÈVE VOIT L'ENSEIGNANT EFFECTIF QUAND UN REMPLAÇANT DONNE LE COURS** (pilote, 24/12/2026) : À FAIRE, lot serveur,
+  pas commencé. Aujourd'hui l'accueil de l'élève lit « Avec » suivi du nom du titulaire même quand un remplaçant donne le
+  cours, parce que `mes_seances_v` rend toujours l'enseignant prévu (`sessions.teacher_id`). À rendre par le serveur :
+  l'enseignant qui donne vraiment la séance, avec son titre ; l'écran le lit ensuite (`_AvecEnseignant`,
+  `lib/features/accueil_eleve/accueil_eleve_page.dart`), et tout écran qui lit la même vue est à relire.
+- **UNE SÉANCE FINIE SE LIT PAR SA PRÉSENCE, LA MÊME PHRASE PARTOUT** (pilote, 24/12/2026, trois défauts vus sur la version
+  en ligne) : À LIVRER avec #1097, **une migration** à installer : `20261226330000_retard_apres_la_seance.sql`. « Avec
+  Sayyid Idris » sur l'accueil de l'élève ; « Dernière séance » du parent dit la présence, plus l'état du lien ; le retard
+  reste écrit une fois l'élève sorti (seuil : `presence.seuil_retard_secondes`). Lecture unique :
+  `lib/core/presence/presence_finie.dart` (accueil, historique, suivi, enseignant, cahier, et la fiche de l'élève lue par la direction ou partagée). « Revenus » de
+  l'enseignant emploie les mêmes mots. Une présence corrigée se lit par l'état corrigé, suivi de « corrigé par la
+  direction » ou « corrigé par l'enseignant » (l'exception du cahier est écrite par l'enseignant). Rien n'est prouvé en production.
+- **MOUSHAF, RETOUCHES DE RELECTURE** (pilote, 24/12/2026) : À LIVRER, branche `claude/moushaf-retouches` (#1097).
+  Une autre recherche ne laisse plus les anciens versets touchables ; un signet posé ou retiré à l'instant n'est plus
+  perdu quand l'horloge de l'appareil retarde.
+- **MOUSHAF, EN-TÊTE DE SOURATE ET NUMÉRO DE VERSET** (directeur, 24/12/2026 : « L'entête de la 3 mais le conteneur du nom
+  doit avoir la même largeur pour toutes les sourates avec n'importe quel nom ») : À LIVRER avec #1097. Médaillon d'une
+  seule largeur ; rosace pour les versets (choix du pilote). En « Lecture agrandie », deux numéros d'une même ligne
+  n'échangent plus leur place. Fiche : `docs/current/captures/E2E/MOUSHAF-ORNEMENTS-2412/LIRE.md`.
+- **SIX DÉFAUTS VUS DANS LA VRAIE APPLICATION, DEUX SCÉNARIOS** (pilote, 24/12/2026) : FUSIONNÉ (#1095), migration
+  `20261226320000` installée. L'élève qui entre ne lit plus « pas encore arrivé » quand l'enseignant est là ; prénom de
+  l'enfant observé ; après l'heure de fin, plus « Rechargez la page » ; le remplaçant lit les prénoms de la séance qu'il a
+  prise ; « Avec Sayyid Idris » sur l'accueil de l'élève, pour l'enseignant de la classe ; le parent qui observe ne lit
+  plus le remplaçant sous le nom du titulaire ; « votre cours d'aujourd'hui est annulé » et les dates des demandes suivent
+  la même heure que le reste de l'écran (pour un élève, celle de son appareil). Le sixième, « pas encore ouverte »
   au-dessus de « ouverte », était déjà corrigé par #1090. Rien n'est prouvé en production.
 - **MOUSHAF ET OUVERTURE DES SUPPORTS** (directeur, 23/12/2026 : « le Moushaf toujours, améliorer ses fonctionnalités […]
-  on clique sur une couverture et c'est ouvert ») : À LIVRER, **une seule PR, #1093** (branche `claude/signets-partout` ;
-  elle contient #1091, qui se ferme sans fusion), **une migration** à installer après la fusion :
-  `20261226290000_signets_moushaf.sql`. Moushaf et recherche, signets sur tous les appareils, six couvertures dessinées,
-  une seule flèche de retour avant d'observer. Non prouvé : rien sur un vrai téléphone ; les noms des couvertures ne sont
-  pas relus par le directeur. Captures : `docs/current/captures/E2E/MOUSHAF-2312/`.
+  on clique sur une couverture et c'est ouvert ») : FUSIONNÉ (#1095, qui contient #1093 et #1091), migration
+  `20261226290000` installée. Moushaf et recherche, signets sur tous les appareils, six couvertures dessinées, une seule
+  flèche de retour avant d'observer. Non prouvé : rien sur un vrai téléphone ; les noms des couvertures ne sont pas relus
+  par le directeur. Captures : `docs/current/captures/E2E/MOUSHAF-2312/`.
 - **LIVRES DE CLASSE** (directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme le Moussaf actuel » ;
   « les supports doivent être en ligne illico ») : À LIVRER, PR #1096 en brouillon, branche
   `claude/supports-bibliotheque`, alignée sur `main` du 24/12 (3 h 34 UTC). Cinq livres (Juz 'Amma en grands mots, Apprendre à lire, Les ablutions, La prière, Les invocations quotidiennes),
