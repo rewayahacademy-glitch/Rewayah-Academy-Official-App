@@ -2,7 +2,7 @@
 
 État au 24/12/2026. **En ligne depuis 5 h 18 UTC (PR #1096, `7e5a13251`), et ouverts aux inscrits depuis 5 h 52 UTC**, sur l'ordre du directeur : « Ouvre les cinq livres aux inscrits maintenant ». Personne ne les a encore essayés devant nous sur un vrai téléphone, et aucun enseignant ne les a relus en entier.
 
-**Pas encore en ligne** : la quatrième partie d'« Apprendre à lire », « Les sourates courtes », et « Aller à » qui s'ouvre à la leçon en cours (branche `claude/sourates-courtes`, PR en brouillon). Cette page les décrit déjà.
+**Arrive avec la PR #1098** : la quatrième partie d'« Apprendre à lire », « Les sourates courtes » ; « Aller à » qui s'ouvre à la leçon en cours ; un livre corrigé qui se rouvre au même verset ; dans Juz 'Amma en grands mots, « quand… » gardé avec sa réponse. Cette page les décrit déjà.
 
 Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme le Moussaf actuel » ; « normalement on clique sur une couverture et c'est ouvert ».
 
@@ -17,7 +17,8 @@ Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme 
 - **Trois tailles** : 6 à 13 ans, 14 à 17 ans, adultes. En salle, une classe d'adultes s'ouvre en « Adultes », les autres en « 6 à 13 ans » : la classe ne dit pas si ses élèves ont 14 ans. L'enseignant change la taille d'un toucher, une fois pour toutes dans cette classe ; on reste au même verset, à la même leçon.
 - **Les dessins** des ablutions et de la prière : une fille ou une femme dans une classe de filles ou de femmes, un garçon ou un homme sinon ; ils se changent au même endroit.
 - **« Apprendre à lire » est un seul livre**, en quatre parties, ses pages comptées du début à la fin (275 pages chez les enfants, 263 chez les adolescents, 182 chez les adultes). La partie « Lire avec les voyelles » est fermée : ses pages comptent dans la numérotation, mais aucun fichier n'existe, et la table le dit.
-- **« Aller à » s'ouvre à la leçon en cours**, marquée « Vous êtes ici », comme la table du Coran : avec quatre parties, la table est longue, et un enseignant qui en est aux sourates n'a plus à la descendre. La ligne « À dire » reste au-dessus.
+- **« Aller à » s'ouvre à la leçon en cours**, marquée « Vous êtes ici », comme la table du Coran : avec quatre parties, la table est longue, et un enseignant qui en est aux sourates n'a plus à la descendre. La ligne « À dire » reste au-dessus. La leçon ouverte prend le lavande de la barre du bas : le premier fond, trop pâle, ne se voyait pas au téléphone.
+- **Un livre corrigé se rouvre au même verset, à la même ligne**, jamais au même numéro de page. Une correction change parfois les pages d'un livre ; l'application le voit à l'empreinte du fichier, et cherche alors l'endroit où la personne s'était arrêtée. En salle, la page retenue pour la classe garde aussi son verset. Vérifié le 24/12/2026 sur les 620 pages des livres à lire tels qu'ils étaient en ligne ce matin-là, aux trois tailles : aucune ne se rouvre ailleurs. Les livres dessinés n'ont pas changé.
 - **Sans réseau**, un livre déjà ouvert sur l'appareil se relit.
 - L'anglais des livres dessinés est fermé tant qu'il n'est pas relu.
 - **La petite vidéo de l'enseignant ne cache pas la page.** Chez l'élève, au téléphone, elle se pose dans la bande vide, au-dessus de la page d'un livre ; devant le Coran, qui remplit l'écran, elle reste en bas, comme avant. Chez l'enseignant, sa capsule se range seule après quelques secondes, ou d'un toucher sur la page, qui ne bouge pas (captures 20, 21 et 23). Réserver une marge fixe à la capsule aurait rendu tous les mots plus petits, d'un dixième environ.
@@ -31,6 +32,7 @@ Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme 
 - **Une sourate a la même page que dans Juz 'Amma en grands mots**, ligne pour ligne : l'élève qui l'a apprise ici la retrouve là-bas à la même place. L'essai de l'application le vérifie, mot par mot.
 - **Deux couleurs de fond, rien de plus** : violet là où un noun sans voyelle ou un tanwin rencontre la lettre suivante, vert là où l'allongement est long. Le texte, lui, reste noir. Le bas de la page dit ce que veut dire chaque couleur.
 - 40 pages chez les enfants, 36 chez les adolescents, 29 chez les adultes.
+- **Les deux règles ont changé de partie.** Elles étaient les dernières pages de « Lire dans le Coran », en ligne le 24/12/2026 au matin. Elles sont maintenant dans « Les sourates courtes », à leur place dans le programme : les allongements longs après la leçon d'Al-Kâfirûn, le noun sans voyelle et le tanwin après celle d'Al-Fîl. « Lire dans le Coran » compte donc moins de pages (51 au lieu de 57 chez les enfants). Une personne arrêtée sur une de ces deux règles la retrouve.
 
 ## Des fichiers publics, sans donnée personnelle
 
@@ -59,6 +61,7 @@ Le code neuf : `lib/core/livres_classe/`, `lib/features/livres_classe/`. Les ess
 - **les coupes** : une ligne ne finit jamais sur une négation, ni devant un « sauf » ; une page finit avec un verset, ou à un signe d'arrêt ;
 - **les coupes qui trompent sans en avoir l'air** (relecture du 24/12) : « Abî Lahab » jamais coupé, « adorateur » jamais loin de « je ne suis pas » (109:3 à 5), « personne » avec son verbe (89:25, 90:5…), le nom d'Allah jamais en tête de ligne après une lettre qui rend son lam fin (110:2), une page jamais finie juste avant « sauf ceux qui croient » (95:5, 103:2). Une seule est gardée, chez les enfants : « ahad », seul sur la dernière ligne d'Al-Ikhlâs ; la feuille « À dire » le dit ;
 - **« quant à celui qui… »** : une page ne finit jamais là sans la réponse (« alors… ») : 79:37 à 41, 80:5, 84:7, 92:5, 101:6 ;
+- **« quand… »** (relecture du pilote, 24/12) : une page ne finit pas entre un « quand » et sa réponse, ni au milieu d'une suite de serments. 79:34 à 37, 80:33 à 37, 81:15 à 19, 82:1 à 5, 84:16 à 19 tiennent chacun sur une page. **Deux suites sont trop longues pour une page et restent coupées** : les quatorze versets d'At-Takwîr (81:1 à 14, aux trois tailles : la page tourne après le sixième « quand », et la réponse vient avec les huit autres) et les serments d'Ach-Chams (91:1 à 9, chez les enfants et les adolescents : après le cinquième verset). L'essai les nomme ; elles sont sur la page que relit le directeur ;
 - **« Les sourates courtes »** : chaque sourate est celle de Juz 'Amma, mot pour mot et ligne pour ligne ; une révision ne montre jamais le verset à réciter ;
 - **les petits mots en attente** (« de », « que », « comment », « certes, il ») : 10 lignes d'enfants, 3 d'adolescents et 1 d'adultes finissent encore sur l'un d'eux. Elles sont nommées une par une dans l'essai : une de plus le fait échouer.
 
@@ -89,7 +92,8 @@ Toutes : 0 DELETE, 0 DROP, 0 TRUNCATE, rejouables. Leurs essais, `scenarios_livr
 |---|---|---|
 | Bibliothèque, « Apprendre », étagère de la salle | Le Coran et les documents déposés ; puis cinq livres de plus | « que l'enseignant puisse les partager en classe comme le Moussaf actuel » (23/12) |
 | Toucher la couverture d'un livre | Sans objet ; il s'ouvre, sans page intermédiaire | « on clique sur une couverture et c'est ouvert » (23/12) |
-| « Aller à », dans un livre de classe | La table s'ouvrait tout en haut ; elle s'ouvre à la leçon en cours, marquée « Vous êtes ici » | Aucune : choix de l'agent, avec quatre parties la table est longue. C'est ce que fait déjà la table du Coran |
+| « Aller à », dans un livre de classe | La table s'ouvrait tout en haut ; elle s'ouvre à la leçon en cours, marquée « Vous êtes ici », sur fond lavande | Aucune : choix de l'agent, avec quatre parties la table est longue. C'est ce que fait déjà la table du Coran ; le fond plus visible vient de la relecture du pilote (24/12) |
+| « Apprendre à lire », les deux pages de règles | À la fin de « Lire dans le Coran » ; dans « Les sourates courtes », chacune à sa place dans le programme | « seulement ensuite : sourates courtes » (pilote, 23/12, 23 h 31) ; le déplacement est dit au directeur (pilote, 24/12) |
 | Panneau du document ouvert, en salle | « Aller à », « Cacher la page », « Ranger » ; pour un livre, s'ajoutent la taille des mots et « À dire » | « des caractères adaptés aux différents âges » (23/12) ; la feuille de l'enseignant (pilote, 23/12, 22 h 21) |
 | Étagère de la salle, sous une couverture dessinée (le Coran compris) | Le nom se lisait sur la couverture seulement, en petit ; il s'écrit aussi dessous, à la taille des textes | Aucune : choix de l'agent, sur un téléphone le nom de la couverture ne se lit pas. Une ligne à retirer si le directeur n'en veut pas |
 | Bibliothèque d'une famille en retard de paiement, ou suspendue | Le Coran seul ; le Coran et Juz 'Amma en grands mots | « Oui, Juz 'Amma reste ouvert comme le Coran complet. » (24/12) |

@@ -17,7 +17,15 @@ FIN_DE_PAGE = {"ۗ": 3, "ۚ": 4, "ۖ": 9}
 # deux dernieres ; ni sur « quant a celui qui… » sans son « alors… » (`sans_reponse` : 79:37, 80:5, 84:7, 92:5, 101:6…) ; et, quand c'est possible, pas juste avant un verset qui commence par « sauf », « ceux qui »
 # ou « celui qui » : la suite est sous les yeux.
 JAMAIS = {(95, 5), (103, 2), (107, 4)}
-SUITE = ("إلا", "الذين", "الذي", "التي")
+SUITE = ("إلا", "الذين", "الذي", "التي", "إذ")
+# Ce qui reste en suspens d'un verset a l'autre : « quand… » jusqu'a ce qui arrive alors, un serment jusqu'a ce qu'il jure, « as-tu vu celui qui empeche / un serviteur qui prie ? ». (sourate, premier verset, celui qui repond, ce que
+# coute une page qui finit entre les deux). Ce n'est pas interdit : quatorze versets (81:1 a 14) ne tiennent sur aucune page d'enfant. Ce qui reste en suspens est ecrit dans `suspens.json`, pour la page que relit le directeur ;
+# jamais juste apres le premier « quand » (79:34, relecture du pilote, 24/12/2026).
+SUSPENS = [(79, 34, 37, 200), (80, 11, 12, 30), (80, 33, 37, 200), (81, 1, 14, 200), (81, 15, 19, 60), (82, 1, 5, 200), (84, 1, 5, 200), (84, 16, 19, 60), (85, 1, 4, 60), (86, 1, 4, 60), (86, 11, 13, 60), (89, 1, 5, 60), (89, 21, 23, 200), (90, 1, 4, 60),
+           (91, 1, 9, 12), (92, 1, 4, 60), (93, 1, 3, 60), (95, 1, 4, 60), (96, 9, 10, 200), (96, 11, 14, 40), (99, 1, 4, 200), (100, 1, 6, 60), (100, 9, 11, 60), (103, 1, 2, 60), (110, 1, 3, 200)]
+
+# Dans At-Takwir, s'il faut tourner la page, c'est apres le sixieme signe : la mer finit ce qui arrive au monde, et le septieme commence ce qui arrive aux ames. Jamais juste avant la reponse (81:14).
+COUPURES = {(81, 6): 60, (81, 13): 900}
 
 
 def lire(depot):
@@ -47,7 +55,12 @@ def liee(s, b, V):
     if b >= len(V):
         return 0
     mot = "".join(c for c in V[b][0].replace("ٱ", "ا") if "\u0621" <= c <= "\u064a")
-    return 5 if mot in SUITE else 0
+    return max(5 if mot in SUITE else 0, suspens(s, b))
+
+
+def suspens(s, b):
+    """Ce que coute une page qui finit apres le verset b, quand une condition ou un serment y attend encore sa reponse ; 0 sinon."""
+    return COUPURES.get((s, b)) or max((c for q, a, z, c in SUSPENS if q == s and a <= b < z), default=0)
 
 
 def sans_reponse(b, V):
@@ -73,7 +86,7 @@ def controler(depot, dossier):
     """Les pages composees, relues mot apres mot contre le livre de l'application. Les lignes qui finissent encore sur un petit mot en attente vont dans `attendent.json`, pour la page que relit le directeur."""
     V, _ = lire(depot)
     assert sorted(V) == [1, *range(78, 115)], sorted(V)
-    restent = []
+    restent, pendent = [], []
     for age in ("enfants", "adolescents", "adultes"):
         d = json.load(open(os.path.join(dossier, f"grands-mots-{age}.json"), encoding="utf8"))
         P, lus, milieu, lignes, attendent = d["donnees"], {}, [], 0, []
@@ -99,9 +112,15 @@ def controler(depot, dossier):
                 milieu.append(f"{s}:{v}")
             else:
                 assert (s, v) not in JAMAIS, f"{age}, page {n} : elle finit sur {s}:{v}, sans la suite"
+                if suspens(s, v):
+                    a, z = next((a, z) for q, a, z, _ in SUSPENS if q == s and a <= v < z)
+                    assert v > a, f"{age}, page {n} : elle finit sur {s}:{v}, et la suite commence a peine"
+                    pendent.append({"age": age, "page": n, "ou": f"{s}:{v}", "de": a, "a": z, "fin": " ".join(m)})
         assert {s: [x[v] for v in sorted(x)] for s, x in lus.items()} == V, f"{age} : un mot a change"
         print(f"{age} : {len(P)} pages, {lignes} lignes, le texte entier ; pages finies a un signe de pause : {', '.join(milieu) or 'aucune'} ; lignes finies sur un petit mot qui attend la suite : {len(attendent)} ({', '.join(attendent)})")
     json.dump(restent, open(os.path.join(dossier, "attendent.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    json.dump(pendent, open(os.path.join(dossier, "suspens.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    print("pages qui finissent avant la reponse d'un « quand » ou d'un serment :", " ; ".join(f"{x['age']} {x['ou']} (de {x['de']} a {x['a']})" for x in pendent) or "aucune")
 
 
 def attribution(depot):

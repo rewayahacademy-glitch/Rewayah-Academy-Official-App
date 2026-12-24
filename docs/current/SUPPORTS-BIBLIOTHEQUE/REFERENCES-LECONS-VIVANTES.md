@@ -63,6 +63,18 @@ et la chadda (12). Chez nous, les doubles voyelles viennent après le soukoun. Q
 - Devant une hamza, quatre temps ou cinq : « les deux sont justes », quatre est « la plus connue et la première à la récitation » (Hidâyat al-qârî, tome 1, p. 281 et 284, https://turath.io/book/22869?page=241). Chez Warch, six (https://quranpedia.net/book/1209/1/3).
 - Entre deux mots, la longue disparaît devant une lettre doublée : Ghâyat al-mourîd, p. 108 (https://shamela.ws/book/7311/139). Dans un seul mot, le noun reste clair devant و et ي : p. 58 (https://shamela.ws/book/7311/74).
 
+**Ce que disent les pages et la feuille des « Sourates courtes »**, sources ouvertes et lues le 24/12/2026 (relecture du pilote, 6 h 09).
+- Devant une lettre doublée, dans le même mot, six temps, « toujours » : Ghâyat al-mourîd, p. 106 (https://shamela.ws/book/7311/136).
+- Le son qui passe par le nez, deux temps ; il est entier pour le noun fondu, changé en mim ou caché, et pour le mim devant « b » ou un autre mim : p. 72 (https://shamela.ws/book/7311/90).
+- Le dâl devant un tâ se fond entièrement (« mahhadttou », donc « 'abattoum ») : p. 177 (https://shamela.ws/book/7311/230).
+- Un arrêt qui fait entendre un autre sens est à éviter ; si le souffle manque, on revient en arrière et on relie : p. 233 (https://shamela.ws/book/7311/288).
+- S'arrêter à la fin d'un verset est une sunna, même quand la suite en dépend ; ce qui est interdit, c'est de finir sa récitation sur « malheur à ceux qui prient » : https://islamqa.info/ar/answers/229818.
+- Chez Warch, par la voie d'al-Azraq, les longues devant une hamza durent six temps : https://quranpedia.net/book/1209/1/3.
+- « Yadou''ou » : « il repousse, durement » (as-Sa'dî, 107:2, https://quranpedia.net/surah/1/107/book/3). « Wa-nhar » : le sacrifice (Ibn Kathîr, 108:2, https://quran.ksu.edu.sa/tafseer/katheer/sura108-aya2.html). « Nasr » avec un س : un oiseau (al-Qourtoubî, 71:23, https://quran.ksu.edu.sa/tafseer/qortobi/sura71-aya23.html).
+- « Quel excellent serviteur » : Soulaymân (as-Sa'dî, 38:30, https://quran.ksu.edu.sa/tafseer/saadi/sura38-aya30.html). Hoûd 90 : Chou'ayb, que le verset 91 nomme.
+- L'étoile ۞ marque le début des parties, des hizb, de leurs moitiés et de leurs quarts : https://ar.wikipedia.org/wiki/قائمة_علامات_ضبط_المصحف.
+- Lire les versets d'une sourate à l'envers n'est pas permis : Ibn Baz, [réponse 13851](https://binbaz.org.sa/fatwas/13851/%D9%85%D8%B9%D9%86%D9%89-%D8%A7%D9%84%D8%AA%D9%86%D9%83%D9%8A%D8%B3-%D9%81%D9%8A-%D8%A7%D9%84%D9%82%D8%B1%D8%A7%D9%86-%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85-%D9%88%D8%AD%D9%83%D9%85%D9%87). La réponse parle de la récitation ; elle ne dit rien d'exercices faits de lignes séparées. **Question au directeur, sur sa page** : la page du noun montre Al-Fîl 3, 5, puis 4 ; les révisions 1, 3, 4 et 6 font lire deux versets d'une même sourate, le second plus haut que le premier.
+
 **Les points de sortie, dans la révision 7** : l'ordre et les familles suivent le poème d'Ibn al-Jazarî (vers 10 à 18), lu le 23/12/2026 dans une édition commentée (https://ketabonline.com/ar/books/4637/read?part=1&page=23&index=4505265).
 
 **La police** : UthmanicHafs, du Complexe du roi Fahd. Sa licence interdit de la modifier ; on ne l'ouvre pas. On dessine la lettre, on mesure où sont ses points sur l'image, et la page pose des ronds par-dessus.

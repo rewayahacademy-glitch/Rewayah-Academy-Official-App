@@ -31,13 +31,15 @@ type Suite = { cout: number; pages: { em: number; L: [number, number][] }[] };
 const CHOISIES: Record<string, [number, number]> = { "enfants 78": [0.98, 5] };
 /** Trois sourates, chez les enfants, s'écrivent un peu plus petit que les autres (à peu près comme chez les adolescents) : Al-Kâfirûn y tient sur une page, un verset par ligne ; Al-Masad sur une page, et « Abî Lahab » n'y est pas coupé ; At-Tîn, sans finir une page sur « au plus bas des bas », ni une ligne sur « sauf ». Et une, chez les adultes, un peu plus grand : Al-Kawthar, un verset par ligne ; à la taille des autres, elle tenait en deux lignes, son deuxième verset coupé. [sa taille, en part de celle de l'âge] */
 const TAILLES: Record<string, number> = { "enfants 95": 0.82, "enfants 109": 0.8, "enfants 111": 0.84, "adultes 108": 1.22 };
+/** Deux sourates dont une page peut s'écrire plus petit que les autres, chez les enfants, quand c'est ce qui garde une condition avec sa réponse : An-Nâzi'ât, 34 à 39 (« quand viendra la catastrophe », puis « l'Enfer sera son refuge »), et At-Takwîr, 7 à 14 (« quand… », puis « chaque âme saura »). [la plus petite taille permise] */
+const DEPUIS: Record<string, number> = { "enfants 79": 0.84, "enfants 81": 0.8 };
 /** Ce que coûte un changement de taille d'une page à la suivante. Sur une page, toutes les lignes ont la même taille ; d'une page à l'autre, elle peut changer de quelques centièmes, à peine visibles, pour que les lignes se remplissent. */
 const CHANGER = 60;
 /** Une sourate apprise en deux leçons (PROGRAMME-SEANCE-PAR-SEANCE.md, étape 4) : la seconde ouvre une page, dans le Coran aux grands mots aussi. Un verset est alors à la même place dans les deux livres. */
 const OUVRE: Record<number, number> = { 100: 7 };
 /** Une sourate, page par page : pour toute la sourate à la fois, le partage le plus calme. `T` : les tailles permises, en parts de la taille de l'âge. */
 export const composerCoran = (S: Sourate, K: Couts["coran"][string], age: Age, T = Array.from({ length: age === "enfants" ? 10 : 8 }, (_, i) => (age === "enfants" ? 0.88 : 0.92) + i / 50)) => {
-  const seule = TAILLES[`${age} ${S.s}`]; if (seule) T = [seule];
+  const seule = TAILLES[`${age} ${S.s}`], depuis0 = DEPUIS[`${age} ${S.s}`]; if (seule) T = [seule]; else if (depuis0) T = [...Array.from({ length: Math.round((T[0] - depuis0) * 50) }, (_, i) => depuis0 + i / 50), ...T];
   const M = S.v.flatMap((v, k) => v.split(" ").map((mot, i, X) => ({ mot, v: k + 1, i, fin: i === X.length - 1 }))), N = M.length, [petite, choisie] = CHOISIES[`${age} ${S.s}`] ?? [0], ems = T.map((k) => Math.round(CORAN[age] * k * 10) / 10), memo = T.map(() => new Map<number, Pleine | null>());
   const mur = M.findIndex((m) => m.v === OUVRE[S.s]); // aucune page ne passe par-dessus ce mot
   const coupe = (i: number, j: number) => { const l: number[] = []; for (let k = i; k < j; k++) { const m = M[k]; if (!l.length || l.at(-3) !== m.v) l.push(m.v, m.i, m.i + 1); else l[l.length - 1] = m.i + 1; } return l; };

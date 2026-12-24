@@ -189,4 +189,22 @@ Trouvées par la seconde relecture, en relisant la quatrième partie du livre de
 
 Le directeur a commandé chaque support « en texte et en version jouée ». Le film des parents attend un premier jeu, vrai, dans l'application. Ordre du pilote : juste après #1098, **un** jeu sur « Apprendre à lire » (les lettres), repris de la maquette, pas inventé ; ni son du Coran synthétique, ni musique, ni classement. Les ornements de Juz 'Amma, « ahad » et les paroles après la prière passent après.
 
-Proposé au pilote à 06 h 04 UTC, **en attente de son accord, rien n'est codé** : « Les points », l'étape 2 de la leçon ب ت ث (`images/jeu-des-points-maquette.png`).
+**Accord du pilote à 06 h 04 UTC**, tel que décrit : « Les points », l'étape 2 de la leçon ب ت ث (`images/jeu-des-points-maquette.png`). Ses trois précisions :
+
+1. Consigne du directeur (06 h UTC) : « pour chaque appareil, les éléments doivent être dessinés pour cet appareil, pas adaptés […] surtout pour les tablettes […] rien ne doit déborder ». Trois formes dès maintenant : le téléphone, la tablette (debout et couchée), l'ordinateur (1280 et 1440). Jamais la colonne du téléphone étirée.
+2. « Jouer » n'apparaît que là où un jeu existe : la partie « Les lettres ». Ailleurs, la barre du bas ne change pas.
+3. La progression gardée est un lot à part, après ; l'écran ne promet rien d'ici là. Bilal et Khadija sont ceux de la maquette.
+
+Il part de la tête de #1098, une fois ses retouches faites (§13).
+
+## 13. La relecture de la quatrième partie par le pilote (24/12/2026, 06 h 09 UTC)
+
+« Fusionnable après retouches », cinq points, « en un seul envoi ».
+
+1. **« Quand… » sans sa réponse.** Une page de Juz 'Amma finissait sur « quand viendra la catastrophe » (79:34). Une page ne finit plus entre un « quand » et sa réponse, ni au milieu d'une suite de serments : la liste est dans `grands_mots.py` (`SUSPENS`), et l'essai de l'application la vérifie avec sa propre liste. 79:34 à 37, 80:33 à 37, 81:15 à 19, 82:1 à 5, 84:16 à 19 et 96:9 à 14 tiennent chacun sur une page ; 80:11 et 96:9 ne finissent plus une page. **Deux suites restent coupées, trop longues pour une page** : 81:1 à 14 (aux trois tailles, après le verset 6) et 91:1 à 9 (enfants et adolescents, après le verset 5). Elles sont sur la page que relit le directeur. On n'écrit pas « aucune condition sans réponse ». Juz 'Amma : 139, 113 et 75 pages.
+2. **Le fond violet de « wa-yamna'oûn » (107:7)** : fausse alerte. Dans ce mot, le noun porte une voyelle (« na »), et c'est le mim qui porte le soukoun : la règle du noun ne s'y entend pas, un fond y enseignerait une erreur. Deux comptes faits séparément donnent 52 endroits dans les dix-sept sourates, 42 d'Al-Masad à Az-Zalzalah, tous peints aux trois tailles. C'était déjà la conclusion du 23/12 (`EVALUATIONS.md`, 4.1 bis : 42, pas 43).
+3. **Le livre se rouvre au même verset**, à la même ligne, pas au même numéro de page : chez l'élève, et en salle pour la classe. Vérifié sur les 620 pages des livres à lire tels qu'ils étaient en ligne : aucune ne se rouvre ailleurs.
+4. **Les deux règles** (les allongements longs, le noun et le tanwin) passent de « Lire dans le Coran » aux « Sourates courtes » : écrit dans `DANS-L-APPLICATION.md`, et le pilote le dit au directeur.
+5. « Vous êtes ici » se voit mieux au téléphone. Les pages d'Al-Mâ'ûn restent ainsi : les versets 1 à 3 ne tiennent pas sur la première page des enfants, et une page ne peut pas finir sur le verset 4.
+
+**Les onze points de tajwîd et de sens** sont sur la page de relecture du directeur, chacun avec sa source (`REFERENCES-LECONS-VIVANTES.md`), et une question : des versets d'une même sourate, pas dans l'ordre, dans la page du noun et dans quatre révisions. Rien ne change avant sa réponse.
