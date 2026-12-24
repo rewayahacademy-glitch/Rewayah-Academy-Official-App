@@ -17,9 +17,15 @@ LIVRES = {
     ".es": ("«Juz ’Amma en letra grande»", "«Aprender a leer»", "«Las abluciones»", "«La oración»", "«Las invocaciones diarias»"),
     ".pt": ("«Juz ’Amma em letra grande»", "«Aprender a ler»", "«As abluções»", "«A oração»", "«As invocações diárias»"),
 }
-# Leurs explications sont en français, dans toutes les langues du site : une famille le sait avant de s'inscrire.
-EN_FRANCAIS = {"": "explications sont en français", ".en": "explanations in the books are in French", ".ar": "وشروحها مكتوبة بالفرنسية",
-               ".es": "explicaciones están en francés", ".pt": "explicações dos livros estão em francês"}
+# Le Juz 'Amma est en arabe ; les explications des quatre autres sont en français, quelle que soit la langue du site : une
+# famille le sait avant de s'inscrire. « Le premier » suppose que le Juz 'Amma reste nommé en tête : l'ordre est vérifié.
+LANGUE_DES_LIVRES = {
+    "": "Le premier est en arabe ; les explications des quatre autres sont en français.",
+    ".en": "The first is in Arabic; the explanations in the other four are in French.",
+    ".ar": "والأول منها بالعربية، أما الأربعة الأخرى فشروحها بالفرنسية.",
+    ".es": "El primero está en árabe; las explicaciones de los otros cuatro están en francés.",
+    ".pt": "O primeiro está em árabe; as explicações dos outros quatro estão em francês.",
+}
 # Un accès payé les ouvre : jamais « gratuit ». L'académie a mis en page le Juz 'Amma, elle ne l'a pas écrit : « préparés ».
 JAMAIS = re.compile(r"gratuit|offert|\bfree\b|gratis|grátis|مجّ?ان|écrits? par|written by|escritos? (?:por|pela)|ألّ?ف|كتبتها", re.I)
 
@@ -46,7 +52,7 @@ class LivresDeClasse(unittest.TestCase):
                 places = [phrase.find(livre) for livre in livres]
                 self.assertNotIn(-1, places, f"un livre manque : {phrase}")
                 self.assertEqual(places, sorted(places), "l'ordre est celui de l'application")
-                self.assertIn(EN_FRANCAIS[suffixe], phrase)
+                self.assertIn(LANGUE_DES_LIVRES[suffixe], phrase)
                 self.assertNotRegex(phrase, JAMAIS)
 
 
