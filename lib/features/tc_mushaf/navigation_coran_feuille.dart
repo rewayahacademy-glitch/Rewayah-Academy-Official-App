@@ -8,7 +8,6 @@ import '../../core/coran/sommaire_sourates.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
-import '../../core/tc_bibliotheque/contenu_arabe.dart';
 import '../../core/tc_coran/corpus_service_coran.dart'
     show CorpusDepuisServiceCoran;
 import '../../core/tc_coran/navigation_coran.dart';
@@ -427,9 +426,11 @@ class _FeuilleNavigationCoranEtat
       ),
     );
     return <Widget>[
-      if (versets > 1)
+      if (versets > 0)
         legende(
-          t.tc.coran.navigation.versetsTrouves(n: versets),
+          versets == 1
+              ? t.tc.coran.navigation.versetTrouve
+              : t.tc.coran.navigation.versetsTrouves(n: versets),
           key: FeuilleNavigationCoran.nombreKey,
         ),
       for (final (int i, ResultatRechercheCoran resultat)
@@ -438,7 +439,7 @@ class _FeuilleNavigationCoranEtat
         // groupe porte son nom, meme quand il est seul.
         if (i == premierProche)
           legende(
-            versets > 0 || !contientArabe(_derniere)
+            versets > 0
                 ? t.tc.coran.navigation.versetsProches
                 : _derniere.trim().contains(' ')
                 ? t.tc.coran.navigation.prochesMots

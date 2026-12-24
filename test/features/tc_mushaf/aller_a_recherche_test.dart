@@ -19,6 +19,7 @@ import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/signets_mushaf.dart';
 import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
+import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/salle_enseignant/panneau_enseignant.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 import 'package:rewayah_academy/features/tc_mushaf/navigation_coran_feuille.dart';
@@ -87,10 +88,14 @@ Future<void> _taper(WidgetTester tester, String texte) async {
   await tester.enterText(find.byType(TextField), texte);
   await tester.pump(const Duration(milliseconds: 400));
   await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-  // Une recherche approchante rend la main a l'ecran plusieurs fois.
+  // Une recherche approchante rend la main a l'ecran plusieurs fois : on
+  // attend sa fin, jamais un nombre fixe de tours.
   await stabiliser(tester);
-  await stabiliser(tester);
-  await stabiliser(tester);
+  for (int i = 0; i < 60 && find.byType(Skeleton).evaluate().isNotEmpty; i++) {
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await stabiliser(tester);
+  }
+  expect(find.byType(Skeleton), findsNothing);
 }
 
 ProviderContainer _lecteurs(WidgetTester tester) =>
@@ -225,6 +230,15 @@ void main() {
     expect(find.byKey(FeuilleNavigationCoran.nombreKey), findsNothing);
   });
 
+  testWidgets('en lettres latines, seulement des proches : aucun verset ne '
+      'contient ce mot', (WidgetTester tester) async {
+    await _monter(tester);
+    await _ouvrir(tester);
+    await _taper(tester, 'mohamed');
+    expect(find.text(t.tc.coran.navigation.prochesMot), findsOne);
+    expect(find.text(t.tc.coran.navigation.versetTrouve), findsNothing);
+  });
+
   testWidgets('trouves d abord, puis « Versets proches »', (
     WidgetTester tester,
   ) async {
@@ -233,6 +247,7 @@ void main() {
     await _taper(tester, 'qoul houwa allah');
     final Finder groupe = find.text(t.tc.coran.navigation.versetsProches);
     expect(groupe, findsOne);
+    expect(find.text(t.tc.coran.navigation.versetTrouve), findsOne);
     double haut(String lieu) => tester
         .getTopLeft(find.byKey(FeuilleNavigationCoran.cleResultat(lieu)))
         .dy;

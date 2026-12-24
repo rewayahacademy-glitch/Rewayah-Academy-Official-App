@@ -53374,6 +53374,9 @@ class Traductions$tc$coran$navigation$fr {
 	/// fr: 'Cet endroit du Coran n'a pas pu s'ouvrir. Réessayez dans un instant.'
 	String get endroitIllisible => 'Cet endroit du Coran n\'a pas pu s\'ouvrir. Réessayez dans un instant.';
 
+	/// fr: '1 verset trouvé'
+	String get versetTrouve => '1 verset trouvé';
+
 	/// fr: '{n} versets trouvés'
 	String versetsTrouves({required Object n}) => '${n} versets trouvés';
 
@@ -53438,6 +53441,9 @@ class Traductions$tc$coran$marquePages$fr {
 
 	/// fr: 'Touchez le signet en haut de l'écran, ou un verset, pour en poser un.'
 	String get videDetail => 'Touchez le signet en haut de l\'écran, ou un verset, pour en poser un.';
+
+	/// fr: 'Le plus ancien signet a été retiré : la liste est pleine.'
+	String get plusAncienRetire => 'Le plus ancien signet a été retiré : la liste est pleine.';
 
 	/// fr: 'Gardés dans le compte : ils se retrouvent sur tous les appareils.'
 	String get dansLeCompte => 'Gardés dans le compte : ils se retrouvent sur tous les appareils.';

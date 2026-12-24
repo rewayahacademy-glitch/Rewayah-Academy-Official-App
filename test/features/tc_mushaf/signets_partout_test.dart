@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
@@ -76,6 +78,7 @@ Future<T> _ouvrir<T>(
   )
   geste, {
   String profil = 'p1',
+  void Function(ProviderContainer c)? avantDeFermer,
 }) async {
   final ProviderContainer c = ProviderContainer(
     overrides: <Override>[
@@ -95,6 +98,7 @@ Future<T> _ouvrir<T>(
     () => c.read(preferencesMushafProvider),
   );
   await pumpEventQueue();
+  avantDeFermer?.call(c);
   c.dispose();
   return rendu;
 }
@@ -249,6 +253,60 @@ void main() {
     expect(lus, hasLength(3));
     expect(lus, isNot(contains('1')));
     expect(await _lus(telephone, compte), hasLength(3));
+  });
+
+  group('le plus ancien sort : la personne le sait', () {
+    Future<String?> avisApres(
+      Future<void> Function(ControleurPreferencesMushaf s) geste,
+    ) async {
+      for (int p = 1; p <= 3; p++) {
+        await _ouvrir(telephone, compte, (
+          ControleurPreferencesMushaf s,
+          _,
+        ) async {
+          s.basculer(MarquePageMushaf(page: p));
+        });
+        await Future<void>.delayed(const Duration(milliseconds: 2));
+      }
+      String? avis;
+      await _ouvrir(
+        telephone,
+        compte,
+        (ControleurPreferencesMushaf s, _) => geste(s),
+        avantDeFermer: (ProviderContainer c) =>
+            avis = c.read(avisEphemereProvider),
+      );
+      return avis;
+    }
+
+    test('la liste est pleine : un avis', () async {
+      compte.maximum = 3;
+      expect(
+        await avisApres((ControleurPreferencesMushaf s) async {
+          s.basculer(const MarquePageMushaf(page: 4));
+        }),
+        t.tc.coran.marquePages.plusAncienRetire,
+      );
+    });
+
+    test('il reste de la place : aucun avis', () async {
+      expect(
+        await avisApres((ControleurPreferencesMushaf s) async {
+          s.basculer(const MarquePageMushaf(page: 4));
+        }),
+        isNull,
+      );
+    });
+
+    test('retirer soi-meme : aucun avis', () async {
+      compte.maximum = 3;
+      expect(
+        await avisApres((ControleurPreferencesMushaf s) async {
+          s.retirerPage(1);
+        }),
+        isNull,
+      );
+    });
   });
 
   test('un texte illisible garde ne casse rien', () async {

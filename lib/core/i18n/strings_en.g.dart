@@ -25965,6 +25965,7 @@ class _Traductions$tc$coran$navigation$en extends Traductions$tc$coran$navigatio
 	@override String get prochesMot => 'No verse contains this word. Closest matches:';
 	@override String get prochesMots => 'No verse contains these words. Closest matches:';
 	@override String get endroitIllisible => 'That place in the Quran couldn\'t be opened. Please try again in a moment.';
+	@override String get versetTrouve => '1 verse found';
 	@override String versetsTrouves({required Object n}) => '${n} verses found';
 	@override String get voirSuite => 'Show more';
 	@override String pageNumero({required Object page}) => 'Page ${page}';
@@ -25999,6 +26000,7 @@ class _Traductions$tc$coran$marquePages$en extends Traductions$tc$coran$marquePa
 	@override String get retirer => 'Remove the bookmark from this page';
 	@override String get vide => 'No bookmarks';
 	@override String get videDetail => 'Tap the bookmark at the top of the screen, or a verse, to add one.';
+	@override String get plusAncienRetire => 'Your oldest bookmark was removed: the list is full.';
 	@override String get dansLeCompte => 'Saved to the account, on every device.';
 	@override String get surAppareil => 'Saved on this device. Not in the account yet.';
 	@override String reprise({required Object page}) => 'Resume, page ${page}';

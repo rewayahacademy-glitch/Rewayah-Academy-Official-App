@@ -95,6 +95,10 @@ const List<(String, String, List<String>)> recherches =
       ('baqara 2:255', '2:255', <String>[]),
       ('verset 2:255', '2:255', <String>[]),
       ('al fat7', 's48', <String>[]),
+      ('sourate al fat7', 's48', <String>[]),
+      ('surah fat7', 's48', <String>[]),
+      ('sourate iqra', 's96', <String>[]),
+      ('baqara 2 255', '2:255', <String>[]),
       ('آية الكرسي', '2:255', <String>[]),
       ('page 50', 'p50', <String>[]),
       ('صفحة ٥٠', 'p50', <String>[]),
@@ -115,6 +119,26 @@ const List<(String, String, List<String>)> recherches =
       ('adam', '2:31', <String>['2:35', '20:115']),
       ('18', 's18', <String>['p18']),
     ];
+
+/// Des mots francais qu'aucun verset ne porte, meme a l'oreille.
+final List<String> _francais =
+    'table chaise voiture soleil lune jardin fleur arbre livre stylo '
+            'ecole classe professeur eleve musique cinema telephone '
+            'ordinateur internet cuisine salade tomate fromage poulet riz '
+            'pain beurre sucre chocolat orange pomme cerise minute seconde '
+            'heure semaine lundi mercredi jeudi vendredi samedi dimanche '
+            'janvier fevrier mars avril juillet septembre octobre madame '
+            'monsieur malade medecin hopital docteur argent banque travail '
+            'bureau avion bateau train route montagne plage foret riviere '
+            'animal cheval chien chat lapin souris oiseau poisson couleur '
+            'rouge verte jaune blanche noire bonjour merci salut famille '
+            'garcon enfant parent voisin copain sortir manger dormir courir '
+            'marcher parler chanter danser regarder ecouter lunettes chemise '
+            'pantalon chaussure manteau chapeau valise ticket magasin marche '
+            'camion moteur machine batterie lampe fenetre porte balcon tapis '
+            'canape cuillere assiette bouteille limonade nation histoire '
+            'geographie nature maison'
+        .split(' ');
 
 String _ecrire(ResultatRechercheCoran r) => switch (r.type) {
   TypeResultatRecherche.sourate => 's${r.sourate}',
@@ -202,13 +226,51 @@ void main() {
       );
     }
 
-    for (final String mot in <String>[
-      'telephone', 'voiture', 'soleil', 'maison', 'مدرسة', 'سلمان', //
-    ]) {
+    for (final String mot in <String>['مدرسة', 'سلمان', 'نستعين هادنا']) {
       test('« $mot » n est dans aucun verset', () async {
         expect((await versets(mot)).exacts, isEmpty);
       });
     }
+
+    test('des mots francais courants : 0 verset trouve', () async {
+      final Map<String, List<String>> faux = <String, List<String>>{
+        for (final String mot in _francais)
+          if ((await versets(mot)).exacts case final List<String> e
+              when e.isNotEmpty)
+            mot: e,
+      };
+      expect(_francais.length, greaterThan(100));
+      expect(faux, isEmpty);
+    });
+
+    // Cinq mots francais s'entendent vraiment dans le Coran : ce qui est trouve
+    // est ce mot arabe, et lui seul.
+    for (final (String mot, List<String> lieux) in <(String, List<String>)>[
+      ('fille', <String>['21:73', '105:1']), // فِعْلَ, ٱلْفِيلِ
+      ('juin', <String>['88:7', '106:4']), // جُوعٍ
+      ('mardi', <String>['19:55', '89:28']), // مَرْضِيًّا
+      ('banane', <String>['8:12', '75:4']), // بَنَان
+      ('cafe', <String>['5:11', '48:20', '48:24', '50:1']), // كَفَّ, ق
+    ]) {
+      test('« $mot » s entend dans $lieux', () async {
+        expect((await versets(mot)).exacts, lieux);
+      });
+    }
+
+    test(
+      'un « 3 » tape exige un ع : « inna a3tayna » n est que 108:1',
+      () async {
+        final ({List<String> exacts, List<String> proches}) r = await versets(
+          'inna a3tayna',
+        );
+        expect(r.exacts, <String>['108:1']);
+        expect(r.proches, isNot(contains('108:1')));
+        expect((await versets('a3tayna')).exacts, <String>['108:1']);
+        // Sans le « 3 », il reste permis : « ilm », « issa ».
+        expect((await versets('ilm')).exacts, (await versets('3ilm')).exacts);
+        expect((await versets('issa')).exacts, contains('2:87'));
+      },
+    );
 
     test('« سلمان » : « أسلمنا » (49:14) est dit proche', () async {
       expect((await versets('سلمان')).proches, <String>['49:14']);
@@ -244,6 +306,12 @@ void main() {
       ('هاذا', '2:25'),
       ('qoul houwa allah', '112:1'),
       ('bismillah', '1:1'),
+      ('alhamdoulillah', '1:2'),
+      ('inchallah', '2:70'),
+      ('jibril', '2:97'),
+      ('dounia', '2:85'),
+      ('aya', '2:106'),
+      ('نستعين اهدنا', '1:5'),
     ]) {
       test('« $mot » est dans $verset', () async {
         final ({List<String> exacts, List<String> proches}) r = await versets(

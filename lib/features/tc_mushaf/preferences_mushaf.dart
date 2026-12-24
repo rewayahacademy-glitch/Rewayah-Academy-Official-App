@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/fraicheur/avis_ephemere.dart' show avisEphemereProvider;
+import '../../core/i18n/strings.g.dart';
 import '../../core/preferences/preferences_locales.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_coran/signets_mushaf.dart';
@@ -310,6 +312,31 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
     );
   }
 
+  /// La pose faite ici a-t-elle fait sortir le plus ancien signet ? Le serveur
+  /// ne le dit pas a part, mais cela se lit : dans sa reponse, le plus ancien des
+  /// signets poses ici est retire, sans qu'on l'ait demande, et par le dernier de
+  /// tous les gestes (celui de cet echange).
+  bool _plusAncienSorti(
+    Iterable<GesteSignet> envoyes,
+    List<GesteSignet> compte,
+  ) {
+    if (!envoyes.any((GesteSignet g) => g.pose)) return false;
+    final Set<String> demandes = <String>{
+      for (final GesteSignet g in envoyes) g.cle,
+    };
+    GesteSignet? ancien;
+    for (final GesteSignet g in _gestes.values) {
+      if (g.pose && (ancien == null || g.le.isBefore(ancien.le))) ancien = g;
+    }
+    if (ancien == null || demandes.contains(ancien.cle)) return false;
+    final GesteSignet? rendu = compte
+        .where((GesteSignet g) => g.cle == ancien!.cle)
+        .firstOrNull;
+    return rendu != null &&
+        !rendu.pose &&
+        !compte.any((GesteSignet g) => g.le.isAfter(rendu.le));
+  }
+
   void _garder() =>
       unawaited(_ecrire(_cleSignets, GesteSignet.ecrire(_gestes.values)));
 
@@ -343,6 +370,7 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
           _gestes[g.cle] = g.marque(aEnvoyer: false);
         }
       }
+      final bool sorti = _plusAncienSorti(envoyes.values, compte);
       for (final GesteSignet g in compte) {
         final GesteSignet? ici = _gestes[g.cle];
         // Un geste fait ici pendant l'echange attend son tour.
@@ -351,6 +379,11 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
       _montrer();
       state = state.avec(dansLeCompte: _enAttente.isEmpty);
       _garder();
+      if (sorti) {
+        ref
+            .read(avisEphemereProvider.notifier)
+            .dire(t.tc.coran.marquePages.plusAncienRetire);
+      }
     } on Object {
       // Hors ligne : ce que le compte a deja recu y est toujours.
       if (ref.mounted) state = state.avec(dansLeCompte: _enAttente.isEmpty);
