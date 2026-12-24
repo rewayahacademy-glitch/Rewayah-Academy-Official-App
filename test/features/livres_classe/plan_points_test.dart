@@ -54,6 +54,9 @@ const List<(double, double, double)> _ecrans = <(double, double, double)>[
   (2560, 1300, 0),
 ];
 
+/// La place d'un doigt d'enfant, ecrite ici aussi : le code peut se tromper.
+const double _doigt = 48;
+
 List<FormeLettre> _formes(String lecon) =>
     PartiePoints(lettresDeLaLecon(lecon)).formes;
 
@@ -200,7 +203,7 @@ void main() {
             for (int j = 0; j < i; j++) {
               expect(
                 (p - plan.maison(j)).distance,
-                greaterThanOrEqualTo(ReservePoints.cible - 0.01),
+                greaterThanOrEqualTo(_doigt - 0.01),
                 reason: '$lecon, points $i et $j',
               );
             }
