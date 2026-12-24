@@ -619,8 +619,9 @@ void main() {
     const String a1 = '55555555-5555-4555-8555-555555555551';
     const String a2 = '55555555-5555-4555-8555-555555555552';
 
-    test('les annonces generales rejoignent la liste de la Classe, la plus '
-        'recente d abord', () async {
+    // Directeur, 24/12/2026 : elles ont leur place, la cloche.
+    test('les annonces generales ne sont jamais lues par la page d une '
+        'Classe', () async {
       final List<String> appels = <String>[];
       Future<Object?> appel(String f, Map<String, dynamic> p) async {
         appels.add('$f ${p['p_groupe_id']}');
@@ -645,31 +646,9 @@ void main() {
         appel,
         libelles: const _Libelles(),
       ).annoncesDeClasse(_classe);
-      expect(appels, <String>[
-        'com_annonces_de_classe $_classe',
-        'com_annonces_academie $_classe',
-      ]);
-      expect(v.annonces.map((AnnonceClasse a) => a.id), <String>[a2, a1]);
+      expect(appels, <String>['com_annonces_de_classe $_classe']);
+      expect(v.annonces.map((AnnonceClasse a) => a.id), <String>[a1]);
       expect(v.annonces.first.classe.libelle, 'Classe An-Nour');
-    });
-
-    test('RPC de l academie pas encore deployee : la liste de la Classe '
-        'reste', () async {
-      Future<Object?> appel(String f, Map<String, dynamic> p) async {
-        if (f == 'com_annonces_academie') {
-          throw const PostgrestException(message: 'absente', code: 'PGRST202');
-        }
-        return <String, dynamic>{
-          'annonces': <Object>[annonce(a1, '2026-10-15T08:00:00Z')],
-          'peut_publier': false,
-        };
-      }
-
-      final AnnoncesDeLaClasse v = await AnnoncesSupabase(
-        appel,
-        libelles: const _Libelles(),
-      ).annoncesDeClasse(_classe);
-      expect(v.annonces.single.id, a1);
     });
 
     test('annonce generale sans Classe de contexte : null, jamais une '

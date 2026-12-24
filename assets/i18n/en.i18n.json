@@ -15827,7 +15827,6 @@
       "section": "Class announcements",
       "annonce": "Announcement",
       "publier": "Publish an announcement",
-      "videPublier": "No announcement for this class. Publish the first one for the whole class.",
       "auteurDate": "{auteur}, on {date} at {heure}",
       "date": "On {date} at {heure}",
       "lire": "Read the whole announcement",

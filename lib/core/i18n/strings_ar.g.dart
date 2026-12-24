@@ -7412,7 +7412,6 @@ class _Traductions$com$annonces$ar extends Traductions$com$annonces$fr {
 	@override String get section => 'إعلانات الفصل';
 	@override String get annonce => 'إعلان';
 	@override String get publier => 'نشر إعلان';
-	@override String get videPublier => 'لا توجد إعلانات لهذا الفصل. انشر أول إعلان للفصل كله.';
 	@override String auteurDate({required Object auteur, required Object date, required Object heure}) => '${auteur}‏، يوم ${date} الساعة ${heure}';
 	@override String date({required Object date, required Object heure}) => 'يوم ${date} الساعة ${heure}';
 	@override String get lire => 'قراءة الإعلان كاملًا';
