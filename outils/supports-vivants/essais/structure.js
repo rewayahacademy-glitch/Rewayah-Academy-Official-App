@@ -1,7 +1,7 @@
 // La structure des livres illustrés (l'ouverture, l'annonce de chaque partie, sa révision, la pratique complète), une page après l'autre : trois tailles, deux dessins, avec et sans la lecture, deux langues.
 // Rien n'est ajouté à ce que le directeur a relu : chaque parole est une parole du livre, entière, au signe près, à sa place et dans son ordre, jamais un verset ; une parole cachée est bien celle qu'on attend ; chaque dessin est
 // un dessin du livre. Les pages d'avant y sont toutes, dans leur ordre. Chaque numéro de page écrit est le bon. Chaque phrase est celle de structure-<livre>.json, et il n'y en a pas d'autre ; un enfant est tutoyé, les
-// autres sont vouvoyés. (Rien ne se touche, rien ne sort de la page : c'est `classe.js`.)      node essais/structure.js <adresse>
+// autres sont vouvoyés. D'un âge à l'autre, chaque page change : plus l'élève est petit, plus ses mots sont grands. (Rien ne se touche, rien ne sort de la page : c'est `classe.js`.)      node essais/structure.js <adresse>
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), dc = path.join(__dirname, "../../supports-classe"), lis = (n) => JSON.parse(fs.readFileSync(path.join(dc, n), "utf8"));
 const I = lis("illustres.json"), LIGNES = lis("livres/paroles.json"), S = Object.fromEntries(Object.keys(I.livres).filter((n) => fs.existsSync(path.join(dc, `structure-${n}.json`))).map((n) => [n, lis(`structure-${n}.json`)])), AGES = ["enfants", "adolescents", "adultes"];
 /** Les mots qui reviennent, et qui ne sont pas dans les fichiers. */
@@ -11,7 +11,7 @@ const MOTS = {
 };
 const net = (t) => t.replace(/[\s\u00a0\u202f]+/g, " ").replace(/ ?ﷺ ?/g, "ﷺ").trim(), selon = (x, age) => (x && typeof x === "object" && "tu" in x ? (age === "enfants" ? x.tu : x.vous) : x), suite = (P) => P.filter((p, i) => p && p !== P[i - 1]);
 (async () => {
-  const b = await chromium.launch(); let n = 0; const dit = (oui, t) => { console.log(oui ? "  oui " : "  NON ", t); if (!oui) n++; }, F = [], faute = (ou, t) => F.push(`${ou} : ${t}`);
+  const b = await chromium.launch(); let n = 0; const dit = (oui, t) => { console.log(oui ? "  oui " : "  NON ", t); if (!oui) n++; }, F = [], AGE = {}, faute = (ou, t) => F.push(`${ou} : ${t}`);
   const p = await (await b.newContext({ viewport: { width: 1000, height: 1700 } })).newPage(); p.on("pageerror", (e) => { n++; console.log("ERREUR", e.message.slice(0, 300)); }); await p.goto(process.argv[2]); await p.waitForFunction(() => window.__classe);
   for (const [livre, X] of Object.entries(S)) {
     const P = I.livres[livre].pages, N = P.length, dites = (de, a) => suite(P.slice(de - 1, a).map((x) => x.parole));
@@ -26,13 +26,15 @@ const net = (t) => t.replace(/[\s\u00a0\u202f]+/g, " ").replace(/ ?ﷺ ?/g, "ﷺ
       if (vues.length < E.paroles.length) { const debut = D.indexOf(vues[0]) - E.paroles.indexOf(vues[0]), attendues = D.slice(debut, debut + E.paroles.length); if (debut < 0 || E.paroles.some((x, j) => !attendues[j] || (x && x !== attendues[j]))) faute(ou, "la parole cachée n'est pas celle qui vient là"); }
     }));
     if (X.pratique.dessins.some((k) => k < 1 || k > N)) faute(livre, "la pratique montre un dessin qui n'existe pas");
+    /** La taille moyenne des mots d'une page, à chaque âge : ses phrases (sans celles de l'enseignant, qui ne changent pas), et ses paroles. */
+    const tailles = (AGE[livre] = {});
     for (const langue of ["fr", "en"]) for (const age of AGES) for (const femme of [false, true]) for (const lire of [false, true]) {
       const R = await p.evaluate(([genre, age, femme, lire, langue]) => {
         const L = window.__classe, z = document.createElement("div"); z.style.cssText = "position:fixed;left:0;top:0;width:1000px"; document.body.append(z); Object.assign(L, { genre, age, femme, langue }); L.lecture[age] = lire; const avant = new Map(), pages = [];
         for (L.i = 0; L.i < L.total; L.i++) {
           z.textContent = ""; const f = L.dessiner(1000, 1700); z.append(f); const F = L.PI[L.i], svg = f.querySelector("svg"), D = [...svg.querySelectorAll("[data-dessin]")].map((x) => x.innerHTML.replace(/\b(id="|url\(#|href="#)[\w-]+/g, "$1"));
           if (!F.neuve) { pages.push(F.k + 1); D.forEach((d) => { if (!avant.has(d)) avant.set(d, F.dessin); }); continue; }
-          const T = [...svg.querySelectorAll("text")].filter((x) => !x.closest("[data-dessin]")), arabe = (x) => x.hasAttribute("data-mot"); pages.push({ neuve: F.neuve, moment: F.moment, dit: T.filter((x) => !arabe(x)).map((x) => x.textContent).join(" "), mots: T.filter(arabe).map((x) => ({ t: x.dataset.mot, y: Math.round(Number(x.getAttribute("y")) + (x.getScreenCTM().f - svg.getScreenCTM().f)), police: x.getAttribute("font-family"), em: Number(x.getAttribute("font-size")) })), mini: [(x) => x.length > 2, (x) => x.length < 3].map((f) => Math.min(...T.filter((x) => !arabe(x) && !/^[٠-٩]+$/.test(x.textContent) && f(x.textContent)).map((x) => Number(x.getAttribute("font-size"))))), D });
+          const T = [...svg.querySelectorAll("text")].filter((x) => !x.closest("[data-dessin]")), arabe = (x) => x.hasAttribute("data-mot"); pages.push({ neuve: F.neuve, moment: F.moment, dit: T.filter((x) => !arabe(x)).map((x) => x.textContent).join(" "), mots: T.filter(arabe).map((x) => ({ t: x.dataset.mot, y: Math.round(Number(x.getAttribute("y")) + (x.getScreenCTM().f - svg.getScreenCTM().f)), police: x.getAttribute("font-family"), em: Number(x.getAttribute("font-size")) })), lettres: T.filter((x) => !arabe(x)).map((x) => [x.textContent, Number(x.getAttribute("font-size"))]), mini: [(x) => x.length > 2, (x) => x.length < 3].map((f) => Math.min(...T.filter((x) => !arabe(x) && !/^[٠-٩]+$/.test(x.textContent) && f(x.textContent)).map((x) => Number(x.getAttribute("font-size"))))), D });
         }
         z.remove(); L.langue = "fr"; L.femme = false; const nom = (d) => avant.get(d) ?? null; return pages.map((x) => (typeof x === "number" ? x : { ...x, D: x.D.map(nom) }));
       }, [livre, age, femme, lire, langue]);
@@ -54,11 +56,15 @@ const net = (t) => t.replace(/[\s\u00a0\u202f]+/g, " ").replace(/ ?ﷺ ?/g, "ﷺ
         if (x.mots.map((y) => y.t).join(" ") !== paroles.map((y) => I.paroles[y].ar.replaceAll("،", "").replace(/\s+/g, " ").trim()).join(" ")) faute(ou, `une parole n'est pas celle du livre : « ${x.mots.map((y) => y.t).join(" ")} »`);
         let j = 0; for (const y of paroles) { const nb = I.paroles[y].ar.replaceAll("،", "").trim().split(/\s+/).length, M = x.mots.slice(j, j + nb), L = []; j += nb; for (const w of M) if (L.at(-1)?.y === w.y) L.at(-1).t.push(w.t); else L.push({ y: w.y, t: [w.t] }); if (!AGES.some((g) => LIGNES[y][g][1].map((s) => s.replace(/\s+/g, " ").trim()).join("/") === L.map((s) => s.t.join(" ")).join("/"))) faute(ou, `« ${y} » coupée là où aucune page ne la coupe`); }
         if (x.mots.some((y) => y.police !== "Taha")) faute(ou, "une parole dans l'écriture du Coran"); if (x.mots.some((y) => y.em < 60)) faute(ou, "une parole trop petite"); if (x.mini[0] < 27 || x.mini[1] < 23) faute(ou, `un texte trop petit (${x.mini.join(", ")})`);
+        const prof = genre === "ouverture" ? D.enseignant : genre === "annonce" ? [d.enseignant] : genre === "pratique" ? D.pratique.enseignant ?? [] : [], siennes = x.lettres.filter(([t]) => t.length > 2 && !prof.some((y) => net(y).includes(net(t)))), moyenne = (L) => L.reduce((a, [t, k]) => a + t.length * k, 0) / (L.reduce((a, [t]) => a + t.length, 0) || 1);
+        ((tailles[`${langue} ${livre}${femme ? " femme" : ""}${lire ? " avec lecture" : ""} page ${i + 1}`] ??= {})[age] = [moyenne(siennes), x.mots.reduce((a, y) => a + y.em, 0) / (x.mots.length || 1)]);
         // Les dessins : ceux des pages qu'ils rappellent. L'assise, en petit, est celle de la page « La deuxième unité » : sans sa loupe.
         const montre = genre === "ouverture" ? [...X.parties.map((y) => y.dessin), X.ensemble.dessin] : genre === "annonce" ? [q.dessin] : genre === "revision" ? [...dessins, fin ? X.ensemble.dessin : X.parties[k + 1].dessin] : X.pratique.dessins, attendu = montre.map(nomDuDessin); if (x.D.length !== attendu.length || attendu.some((y, h) => x.D[h] !== y && y !== "assise" && P.filter((w) => w.dessin === x.D[h]).length === 0)) faute(ou, `un dessin n'est pas celui du livre : ${x.D.join(", ")}`); attendu.forEach((y, h) => { if (y !== "assise" && x.D[h] !== y) faute(ou, `${x.D[h]} au lieu de ${y}`); });
       });
     }
   }
+  const serre = []; for (const [livre, T] of Object.entries(AGE)) { let pire = 9; for (const [ou, A] of Object.entries(T)) for (const [a, b] of [["enfants", "adolescents"], ["adolescents", "adultes"]]) for (const k of [0, 1]) if (A[b][k]) { const r = A[a][k] / A[b][k]; pire = Math.min(pire, r); if (r < 1.03) serre.push(`${ou}, ${k ? "les paroles" : "les phrases"} : ${a} ${A[a][k].toFixed(1)}, ${b} ${A[b][k].toFixed(1)}`); } console.log(`       ${livre} : d'un âge au suivant, les mots grandissent toujours, d'au moins ${Math.round(100 * (pire - 1))} %`); }
+  dit(!serre.length, `chaque page change d'un âge à l'autre : plus l'élève est petit, plus ses mots sont grands${serre.length ? ` ; ${serre.length} fautes\n         ${serre.slice(0, 12).join("\n         ")}` : ""}`);
   dit(!F.length, `chaque page : ses phrases et pas une de plus, les paroles et les dessins du livre, les bons numéros${F.length ? ` ; ${F.length} fautes` : ""}`); const par = {}; for (const f of F) { const k = f.replace(/^[^:]* : /, "").replace(/«[^»]*»|\d+/g, "…"); (par[k] ??= []).push(f); } for (const [k, v] of Object.entries(par).sort((a, b) => b[1].length - a[1].length)) console.log(`      ${v.length} × ${k}\n         ${v.slice(0, 4).join("\n         ")}`);
   console.log(n ? `${n} DÉFAUT(S)` : "TOUT PASSE"); await b.close(); process.exit(n ? 1 : 0);
 })().catch((e) => { console.log("ECHEC", e.stack.slice(0, 900)); process.exit(1); });
