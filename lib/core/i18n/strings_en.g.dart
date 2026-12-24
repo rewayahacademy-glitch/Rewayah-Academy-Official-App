@@ -2724,6 +2724,8 @@ class _Traductions$choixCours$en extends Traductions$choixCours$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get aChoisir => 'Pick one of the two to continue.';
+	@override late final _Traductions$choixCours$direction$en direction = _Traductions$choixCours$direction$en._(_root);
 	@override String titre({required Object dePrenom}) => 'Lessons for ${dePrenom}';
 	@override String get titreMoi => 'Your lessons';
 	@override String dit({required Object prenom}) => 'In a class, ${prenom} learns with a few students of the same age.';
@@ -15760,6 +15762,18 @@ class _Traductions$pause$refus$en extends Traductions$pause$refus$fr {
 	@override String get nonAnnulable => 'This break can no longer be cancelled: it has already started, or it is already refused or cancelled.';
 	@override String get nonAutorise => 'You cannot request a break from this account.';
 	@override String get inconnu => 'The request is not confirmed: it may not have reached Rewayah. Try again in a moment.';
+}
+
+// Path: choixCours.direction
+class _Traductions$choixCours$direction$en extends Traductions$choixCours$direction$fr {
+	_Traductions$choixCours$direction$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get classe => 'Chose a class';
+	@override String get individuel => 'Chose private lessons';
+	@override String get aucun => 'Has not chosen yet: class or private lessons';
 }
 
 // Path: choixCours.suivi

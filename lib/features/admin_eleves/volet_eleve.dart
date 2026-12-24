@@ -177,6 +177,11 @@ class VoletEleve extends ConsumerWidget {
           Ecart.vMd,
           Text(phrase, key: clePhrase, style: texte.bodyLarge),
         ],
+        if (choixAMontrer(eleve.choixCours, eleve.phase)
+            case final String choix) ...<Widget>[
+          Ecart.vXs,
+          Text(choix, style: texte.bodyMedium),
+        ],
         if (eleve.demandeLe case final DateTime d) ...<Widget>[
           Ecart.vXs,
           Text(k.demandeLe(date: dateInsecable(d)), style: texte.bodyMedium),

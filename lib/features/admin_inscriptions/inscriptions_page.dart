@@ -635,6 +635,9 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
+                  if (choixDeLaDemande(l) case final String choix
+                      when choix.isNotEmpty)
+                    Text(choix, style: textes.bodySmall),
                 ],
               )
             : null,
@@ -658,6 +661,11 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
         ColonneDonnees<LigneArrivee>(
           titre: c.apprenants,
           texte: apprenantsEnUneLigne,
+        ),
+      if (!bureau)
+        ColonneDonnees<LigneArrivee>(
+          titre: t.choixCours.recapFormat,
+          texte: choixDeLaDemande,
         ),
       ColonneDonnees<LigneArrivee>(
         titre: c.recueLe,

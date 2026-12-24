@@ -1365,6 +1365,11 @@ class _EtatLigne extends StatelessWidget {
           Ecart.vXs,
           Text(phrase, style: Theme.of(context).textTheme.bodySmall),
         ],
+        if (choixAMontrer(eleve.choixCours, eleve.phase)
+            case final String choix) ...<Widget>[
+          Ecart.vXs,
+          Text(choix, style: Theme.of(context).textTheme.bodySmall),
+        ],
         // La relance, ecrite sur la ligne.
         if (eleve.relanceLe case final DateTime d
             when situation == SituationEleve.aPlacer) ...<Widget>[
