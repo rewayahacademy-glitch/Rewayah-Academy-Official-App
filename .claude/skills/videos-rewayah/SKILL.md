@@ -262,4 +262,14 @@ L'image qu'on voit avant de lancer la vidéo. Elle se dessine **en même temps q
 - **après publication**, l'image se change à la main sur YouTube (n'importe quand) et sur Facebook (ordinateur seulement) ; sur TikTok, ce n'est pas sûr. **Avant**, Metricool accepte notre
   image pour Facebook (`videoThumbnailUrl`) ; Buffer ne prend qu'un moment du film. Rien ne change en ligne sans le directeur.
 
-**Style proposé le 24/12/2026, accordé avec la fabrique des films, pas encore validé par le directeur** : lire la page « Vos vignettes, avant et après » (https://claude.ai/artifact/RYxDQBZevKDYGCMHRuRiF8, collection `avis`) avant d'en faire d'autres.
+**Style gardé par le directeur le 24/12/2026, à 5 h 29 (UTC)** : « Je garde » sous les trois premières (36, 69, 75). Ces trois images ne bougent plus ; les suivantes leur ressemblent.
+
+- **Sa page** : « Vos vignettes, avant et après », https://claude.ai/artifact/RYxDQBZevKDYGCMHRuRiF8 (source `outils/video/vignettes/page.html` ; collection `avis`, un document par vidéo : `choix`, `note`).
+  Une vignette n'est posée nulle part avant son « Je garde ». Une image gardée ne se redessine pas.
+- **Les images** : dépôt Hugging Face privé, `serie-2026-12/vignettes/vNN.png` (`sauver.sh <dossier> vignettes`).
+- **Poser une vignette sur Facebook avant le départ** (Metricool seulement ; accord du pilote, 24/12) : 1. `getScheduledPosts`, garder l'objet entier ; 2. l'adresse de l'image, bonne une heure :
+  `curl -s -o /dev/null -w "%{redirect_url}" https://huggingface.co/datasets/rewayah/voix-rewayah/resolve/main/serie-2026-12/vignettes/v40.png` ; 3. `updateScheduledPost` avec **tout** l'objet
+  d'origine et, en plus, `videoThumbnailUrl` ; garder `videoCoverMilliseconds`, qui sert à TikTok ; 4. relire la publication : même texte, même heure, même fichier, mêmes réseaux. L'image peut aussi arriver
+  sur TikTok si le compte y est « professionnel » ; sinon Metricool l'ignore, sans le dire.
+- **Un film déjà programmé ne se touche pas** (pilote, 24/12). **Pour un film qu'on monte ou qu'on programme ensuite** : la vignette en toute première image, le temps d'un clin d'œil ; c'est elle que Facebook montre, et TikTok
+  peut la prendre (`videoCoverMilliseconds` à 0).

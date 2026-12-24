@@ -1,14 +1,15 @@
 # Les vignettes des vidéos
 
 Demande du directeur (24/12/2026) : « tu ne penses jamais aux thumbnails même pour les vidéos déjà publiées, et pourtant c'est important, ça
-doit attirer l'œil et donner envie de cliquer. » **Style proposé, pas encore validé par le directeur.** Rien n'est changé en ligne sans lui.
+doit attirer l'œil et donner envie de cliquer. » **Style gardé par le directeur le 24/12/2026** (« Je garde » sous 36, 69 et 75 ; ces trois images ne bougent plus). Rien n'est changé en ligne sans lui.
 
 ```bash
 node faire.mjs <dossier>            # toutes les vignettes, une image de 1080 sur 1920 chacune
-node faire.mjs <dossier> v36 v75    # quelques-unes
+node faire.mjs <dossier> v36 v75    # quelques-unes ; « SOUCIS » si un mot sort du cadre
 ```
 
-Une vignette se décrit dans `vignettes.tsx` ; ce qui est commun (visage, arche, bande, bulle, logo) est dans `base.tsx`. Le visage est
+Une vignette se décrit dans `vignettes.tsx` ; ce qui est commun est dans `base.tsx` : visage, arche, cadre et bulle, logo, et les objets déjà dessinés (carte
+avec un mot arabe, téléphone de face, téléphone qui filme, main sur la bouche, poing sous la joue, cadre au mur, flacon). `page.html` est la page où le directeur choisit. Le visage est
 celui des vidéos (`studio/src/composants/Presentateur.tsx`), avec un peu plus de relief (`relief`) : les vidéos, elles, n'ont pas changé.
 
 ## La règle de la maison
