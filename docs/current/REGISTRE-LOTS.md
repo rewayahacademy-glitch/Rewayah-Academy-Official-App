@@ -73,21 +73,13 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   l'anglais des livres dessinés restent fermés jusqu'à leur relecture.
   Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
 - **LES SOURATES COURTES**, quatrième partie d'« Apprendre à lire » (pilote, 23/12/2026, 23 h 31 : « seulement ensuite : sourates
-  courtes ») : FUSIONNÉ (#1098, le 24/12/2026 à 10 h 44 UTC, `c8e2c0895`).
+  courtes ») : À LIVRER, branche `claude/sourates-courtes`, PR #1098, avec l'accord du pilote (24/12/2026, 5 h 29 UTC).
   Quatorze leçons, sept révisions, deux règles (déplacées de « Lire dans le Coran ») ; « Aller à » s'ouvre à la leçon en
   cours ; un livre corrigé se rouvre au même verset ; dans Juz 'Amma en grands mots, « quand… » garde sa réponse, sauf dans
   81:1 à 14 et 91:1 à 9, trop longs pour une page. Aucun exercice ne lit une sourate à rebours, « Lire dans le Coran » compris
   (pilote, 24/12/2026, 07 h 06). Les documents du programme portent les réponses du directeur du 23/12 (prière, ablutions) et la
   révision des 28 lettres à la fin de l'étape 1. Aucune migration. **Non prouvé** : aucun enseignant ne l'a relue, rien sur
-  un vrai téléphone. **Pas dans cette PR** : la même correction, aucune sourate à rebours, pour « Lire avec les voyelles »
-  (partie fermée, aucun fichier dans l'application) ; elle est faite sur la branche `claude/supports-vivants` et arrivera
-  avec l'ouverture de cette partie. Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
-- **LE JEU « LES POINTS »**, dans « Apprendre à lire », partie « Les lettres » (directeur, 24/12/2026 : chaque support « en
-  texte et en version jouée », « pour chaque appareil, les éléments doivent être dessinés pour cet appareil » ; pilote, 05 h 55 :
-  « UN premier jeu, vrai, dans l'application ») : À LIVRER, branche `claude/jeu-des-points`, PR #1101. Vingt-cinq jeux, un par leçon,
-  trois histoires (enfant, adolescent, adulte), quatre mises en place. Aucun son, aucun classement, rien de gardé. Aucune
-  migration. **Non prouvé** : personne n'y a joué sur un vrai appareil ; aucun enseignant n'a relu ses phrases. La
-  progression gardée est un lot à part. Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/JEU-LES-POINTS.md`.
+  un vrai téléphone. Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
 - **LIVRAISONS DU 22/12/2026 (dernière passe avant le lancement).** Livraison 1 : LIVRÉ (#1047), migration `20261222010000` installée. Livraison 2 (liens de promotion, appareils des enfants, messages, carte de membre, cours individuel) : LIVRÉ (#1049), six migrations installées, empreintes identiques aux fichiers. Livraison 3 (Mes documents, papiers de l'académie, lecture globale LG, WhatsApp officiel) : LIVRÉ (#1050), deux migrations installées (`20261222700000`, `20261222800000`), empreintes identiques aux fichiers. **Non prouvé** : aucun reçu (il faut un premier vrai paiement), le premier cours sur la salle corrigée. **Remis à plus tard, avec sa raison** : le candidat qui lit et supprime ses données (LG-11 : étude juridique) ; le Studio des invités (maquettes à valider par le directeur).
 - **LIVRAISON 4 DU 22/12/2026** (branche `claude/livraison-4-1222`) : ménage du code (165 déclarations mortes, environ
   10 000 lignes de commentaires), premier chargement (`PREMIER-CHARGEMENT-2026-12-22.md`), l'application se surveille
