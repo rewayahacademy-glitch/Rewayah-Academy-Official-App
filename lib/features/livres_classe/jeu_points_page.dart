@@ -469,6 +469,8 @@ class _JeuEtat extends State<_Jeu> {
     final bool khadija = r.qui == QuiPoints.khadija;
     final Rect arche = khadija ? plan.khadija : plan.bilal;
     final Rect place = _placeBulle(plan, r.qui);
+    // Du cote ou il se tient : la scene ne se retourne pas avec la langue.
+    final double cote = (arche.center.dx - place.center.dx).sign;
     final (
       PointeBulle pointe,
       double vers,
@@ -478,7 +480,7 @@ class _JeuEtat extends State<_Jeu> {
       FormePoints.telephone => (
         PointeBulle.bas,
         arche.center.dx - place.left,
-        khadija ? Alignment.bottomLeft : Alignment.bottomRight,
+        Alignment(cote, 1),
       ),
       FormePoints.telephoneCouche => (
         PointeBulle.aucune,
@@ -489,7 +491,7 @@ class _JeuEtat extends State<_Jeu> {
       FormePoints.tabletteDebout => (
         khadija ? PointeBulle.gauche : PointeBulle.droite,
         arche.top + arche.height * 0.42 - place.top,
-        khadija ? Alignment.centerLeft : Alignment.centerRight,
+        Alignment(cote, 0),
       ),
       FormePoints.large => (
         PointeBulle.bas,
