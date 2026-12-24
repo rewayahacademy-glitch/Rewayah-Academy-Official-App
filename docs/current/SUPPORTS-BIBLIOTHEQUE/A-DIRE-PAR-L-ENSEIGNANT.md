@@ -87,55 +87,55 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 
 **Dans tout le livre.**
 - La page d'une sourate est la même que dans « Juz 'Amma en grands mots » : l'élève retrouve chaque verset à sa place. On révise dans l'un ou dans l'autre.
-- Un fond de couleur montre où deux règles s'entendent : le noun ou le tanwin, et l'allongement long. L'élève les imite depuis la leçon 1. Elles reçoivent leur nom après les leçons 3 et 7. On n'interroge jamais dessus.
+- Un fond de couleur montre où deux règles s'entendent : l'allongement long, et le noun ou le tanwin. L'élève les imite depuis la leçon 1. Elles reçoivent leur nom après les leçons 3 et 7. On n'interroge jamais dessus.
 - Quand la couleur va d'un mot à l'autre, la règle s'entend si l'élève continue. S'il reprend son souffle entre les deux mots, elle ne s'entend pas.
-- À la fin d'un verset, on s'arrête : ni les deux petits traits en escalier, ni le petit mim ne se lisent. Le Mushaf les écrit pour qui continue.
-- Aux révisions, l'élève lit le verset, puis récite la suite, jusqu'à ce que l'enseignant l'arrête.
+- À la fin d'un verset, on s'arrête : « oun » et « in » ne se disent pas, « an » devient « â ». L'escalier et le petit mim ne servent qu'à celui qui continue.
+- Aux révisions, l'élève lit le verset, puis récite la suite, jusqu'à ce que l'enseignant l'arrête. On ne l'arrête pas après « malheur à ceux qui prient » (Al-Mâ'ûn, 4), ni après « l'homme est certes en perdition » (Al-'Asr, 2) : la suite en change le sens.
 
 **Les dix-sept sourates.**
 - C'est la première page : toutes les sourates des bases, dans l'ordre où on les apprend. L'enseignant en montre une, l'élève la récite. On y revient à la dernière séance.
 
 **Révision 1.**
-- Ligne 1 : Al-Masad ; 2 : Al-Ikhlâs ; 3 : An-Nasr ; 4 : Al-Fatiha ; 5 : Al-Masad ; 6 : An-Nâs.
+- Ligne 1 : Al-Masad ; 2 : An-Nâs ; 3 : Al-Ikhlâs ; 4 : Al-Fatiha ; 5 : Al-Masad ; 6 : An-Nasr.
 
 **Révision 2.**
-- Ligne 1 : Al-Kâfirûn ; 2 : Al-Kawthar ; 3 : Al-Ikhlâs ; 4 : An-Nasr ; 5 : Al-Kâfirûn ; 6 : Al-Falaq.
+- Ligne 1 : Al-Kâfirûn ; 2 : Al-Falaq ; 3 : Al-Ikhlâs ; 4 : An-Nasr ; 5 : Al-Kâfirûn ; 6 : Al-Kawthar.
 
 **Révision 3.**
-- Ligne 1 : Quraysh ; 2 : Al-Mâ'ûn ; 3 : Al-Kâfirûn ; 4 : Quraysh ; 5 : Al-Ikhlâs ; 6 : Al-Fatiha.
+- Ligne 1 : Al-Mâ'ûn ; 2 : Al-Kâfirûn ; 3 : Al-Ikhlâs ; 4 : Quraysh ; 5 : Al-Fatiha ; 6 : Quraysh.
 
 **Révision 4.**
-- Ligne 1 : Al-Fîl ; 2 : Al-Humaza ; 3 : Al-Kawthar ; 4 : Al-Humaza ; 5 : Al-Fîl ; 6 : Al-Masad.
+- Ligne 1 : Al-Masad ; 2 : Al-Kawthar ; 3 : Al-Fîl ; 4 : Al-Humaza ; 5 : Al-Fîl ; 6 : Al-Humaza.
 
 **Révision 5.**
-- Ligne 1 : At-Takâthur ; 2 : Al-'Asr ; 3 : Al-Humaza ; 4 : At-Takâthur ; 5 : Al-Mâ'ûn ; 6 : At-Takâthur.
+- Ligne 1 : At-Takâthur ; 2 : Al-Mâ'ûn ; 3 : At-Takâthur ; 4 : Al-Humaza ; 5 : At-Takâthur ; 6 : Al-'Asr.
 
 **Révision 6.**
-- Ligne 1 : Al-Qâri'a ; 2 : Al-'Âdiyât ; 3 : Al-Humaza ; 4 : Al-Qâri'a ; 5 : At-Takâthur ; 6 : Al-Fîl.
+- Ligne 1 : Al-Qâri'a ; 2 : Al-Fîl ; 3 : Al-'Âdiyât ; 4 : Al-Qâri'a ; 5 : Al-Humaza ; 6 : At-Takâthur.
 
 **Révision 7.**
-- Ligne 1 : Az-Zalzalah ; 2 : Al-Fatiha ; 3 : Al-Fîl ; 4 : Al-'Âdiyât ; 5 : Al-Ikhlâs ; 6 : Al-Humaza ; 7 : An-Nâs ; 8 : Al-Mâ'ûn ; 9 : At-Takâthur ; 10 : Al-Masad ; 11 : Al-Kâfirûn ; 12 : Al-'Asr ; 13 : Al-Qâri'a ; 14 : Al-Kawthar ; 15 : An-Nasr ; 16 : Quraysh ; 17 : Al-Falaq.
+- Ligne 1 : Az-Zalzalah ; 2 : Al-Fatiha ; 3 : Al-Mâ'ûn ; 4 : Al-Fîl ; 5 : Al-'Âdiyât ; 6 : An-Nâs ; 7 : At-Takâthur ; 8 : Al-Kawthar ; 9 : Al-'Asr ; 10 : Al-Qâri'a ; 11 : Al-Kâfirûn ; 12 : Al-Humaza ; 13 : Quraysh ; 14 : Al-Ikhlâs ; 15 : Al-Falaq ; 16 : Al-Masad ; 17 : An-Nasr.
 
 **Règle 9, les allongements longs.**
-- Lignes 1 à 3 : on dit la courte, puis la longue, pour faire entendre la différence.
+- Lignes 1 à 3 : deux temps, puis quatre, pour faire entendre la différence.
 - Quand on continue, le signe ٓ le dit toujours. Si l'on s'arrête sur ce mot, et que la hamza est au mot suivant, l'allongement redevient ordinaire : deux temps (Al-'Alaq, 6 à 8).
 - Devant une hamza, quatre temps, à chaque hamza. Cinq est juste aussi ; l'académie garde quatre partout. Un élève habitué à la lecture de Warch allonge plus : c'est une autre lecture, pas une faute.
 - Devant une lettre doublée, dans le même mot, six temps. Entre deux mots, la longue disparaît : « wala-ddâllîn », dans Al-Fatiha.
 - Ligne 7, « yâ ayyouhâ » : deux mots, que le Mushaf écrit attachés.
 - Ligne 8 : on ne s'arrête jamais après « lâ a'boudou », « je n'adore pas ». Le verset se dit d'un trait.
-- Ligne 10 : un « ou » long, écrit d'un tout petit waw. Dans les 17 sourates, il n'y en a qu'un : « mâlahoû akhladah » (Al-Humaza, 3). « Quel excellent serviteur » : c'est Soulaymân.
+- Ligne 10 : un « ou » long, écrit d'un tout petit waw. Dans les 17 sourates, un seul est devant une hamza : « mâlahoû akhladah » (Al-Humaza, 3) ; les autres durent deux temps. « Quel excellent serviteur » : c'est Soulaymân.
 
 **Règle 8, le noun sans voyelle et le tanwin.** Le Mushaf écrit ce qu'il faut faire.
 - Lignes 1 et 2 : on montre les signes, on ne les lit pas. Un noun seul n'a pas de son.
 - Le noun porte son soukoun, ou les deux traits du tanwin sont l'un sur l'autre : on l'entend, clair. Pour « oun », le signe clair est une damma bouclée ; celui qui change, deux dammas côte à côte (ligne 2).
-- Le noun n'a pas de signe, ou les deux traits sont en escalier : il change. Une chadda sur la lettre d'après dit qu'il s'y fond. Devant و et ي, au mot suivant, il se fond aussi, sans chadda (lignes 9 et 10). Dans un seul mot, il reste clair : « ad-dounyâ ».
+- Le noun n'a pas de signe, ou les deux traits sont en escalier : il change. Une chadda sur la lettre d'après dit qu'il s'y fond. Devant و et ي, au mot suivant, il se fond aussi, sans chadda (lignes 8 et 9). Dans un seul mot, il reste clair : « ad-dounyâ ».
 - Un petit mim : on dit « m » (lignes 11 et 12).
-- Fondu, changé en mim ou caché : le son passe par le nez, deux temps. Sauf devant ل et ر : fondu, sans le nez (lignes 7 et 8).
+- Fondu, changé en mim ou caché : le son passe par le nez, deux temps. Sauf devant ل et ر : fondu, sans le nez (lignes 7 et 10).
 - Un verset montre parfois deux cas ; un seul est surligné. Ligne 7, « koufouwan ahad » est clair. Ligne 14, « bi-hijâratim-min » est fondu.
 - Ligne 14, « tarmîhim bi- » : ce mim aussi passe par le nez, deux temps. On le fait imiter, sans le nommer.
 - Trois versets d'Al-Fîl sont ici dans le désordre : 3, 5, puis 4 (lignes 3, 6 et 14). La sourate, elle, se récite dans l'ordre, à la leçon 7.
-- Ligne 9 : c'est Chou'ayb qui parle.
-- Ligne 8, « alors il sera… » : c'est la suite du verset 6 d'Al-Qâri'a, « celui dont la balance sera lourde ».
+- Ligne 8 : c'est Chou'ayb qui parle.
+- Ligne 10, « alors il sera… » : c'est la suite du verset 6 d'Al-Qâri'a, « celui dont la balance sera lourde ».
 
 ## L'adhân, l'iqâma, la prosternation de récitation
 
@@ -151,8 +151,8 @@ Ces pages attendent la relecture du directeur. La source de chaque ligne est dan
 ## Juz 'Amma en grands mots
 
 **Dans tout le livre.**
-- Une fin de rangée n'est pas un arrêt. Les versets se suivent, comme dans un Moushaf : la couleur change avec le verset, et son numéro le ferme. Si l'élève reprend son souffle au bout d'une rangée, il repart quelques mots plus haut.
-- Un trait plus long ne change pas la lecture. Pour que chaque ligne aille d'un bord à l'autre, certains traits entre deux lettres sont allongés, comme dans un Moushaf imprimé. On ne tient pas la voix plus longtemps.
+- Une fin de rangée n'est pas un arrêt. Les versets se suivent, comme dans un Mushaf : la couleur change avec le verset, et son numéro le ferme. Si l'élève reprend son souffle au bout d'une rangée, il repart quelques mots plus haut.
+- Un trait plus long ne change pas la lecture. Pour que chaque ligne aille d'un bord à l'autre, certains traits entre deux lettres sont allongés, comme dans un Mushaf imprimé. On ne tient pas la voix plus longtemps.
 
 **Sourate 80, 'Abasa.**
 - Dans le livre des enfants, « mâ amarah » (verset 23) commence une rangée. Lu seul, il pourrait dire « Il ne lui a pas commandé » ; le verset dit « ce qu'Il lui a commandé ». L'élève reprend le verset entier.
@@ -163,6 +163,7 @@ Ces pages attendent la relecture du directeur. La source de chaque ligne est dan
 **Sourate 100, Al-'Âdiyât.**
 - « La-kanoûd », « la-chahîd », « la-chadîd » (versets 6 à 8), « la-khabîr » (verset 11) : le « la » affirme, on le dit très court. Allongé, « lâ » voudrait dire « pas ».
 - « Rabbahoum bihim » (verset 11) : ce mim, devant « b », passe par le nez, deux temps. On le fait imiter, sans le nommer.
+- L'étoile, devant le verset 9, ne se lit pas : elle marque un quart de hizb.
 
 **Sourate 101, Al-Qâri'a.**
 - « Mâ hiyah » (verset 10) : le « h » de la fin se dit.
@@ -182,12 +183,24 @@ Ces pages attendent la relecture du directeur. La source de chaque ligne est dan
 
 **Sourate 106, Quraysh.**
 - « Li-îlâfi », « îlâfihim » (versets 1 et 2) : le même « î » long. Le Mushaf l'écrit une fois avec un ya, une fois avec un petit ya.
-- « At'amahoum-min » (verset 4) : deux mims se suivent. On n'en dit qu'un, par le nez, deux temps.
+- « At'amahoum-min », « âmanahoum-min » (verset 4) : deux mims se suivent. On n'en dit qu'un, par le nez, deux temps.
 
 **Sourate 107, Al-Mâ'ûn.**
+- « Yadou''ou » (verset 2) : « il repousse ». Le « ou » est court, le 'ayn est doublé. « Yad'oû », avec un « ou » long, voudrait dire « il appelle ».
 - « Malheur à ceux qui prient » (verset 4) : on peut s'y arrêter, c'est la fin d'un verset, mais on continue toujours. Le verset 5 dit lesquels : « ceux qui négligent leur prière ». On ne finit jamais une récitation là.
+
+**Sourate 108, Al-Kawthar.**
+- « Wa-nhar » (verset 2) : avec un ح, « sacrifie ». Avec un ه, le mot voudrait dire « repousse ».
 
 **Sourate 109, Al-Kâfirûn.**
 - « Ana » (verset 4) : quand on continue, le dernier « a » est court.
-- Dans le livre des enfants (versets 3 et 5), la rangée finit sur « vous n'êtes pas adorateurs ». La suivante, « mâ a'boud », lue seule, pourrait dire « je n'adore pas ». On ne s'arrête jamais là ;
-  l'élève reprend le verset entier.
+- « 'Abattoum » (verset 4) : le dâl ne se dit pas, il se fond dans le tâ ; la chadda le montre. Il ne rebondit donc pas.
+
+**Sourate 110, An-Nasr.**
+- « Nasrou » (verset 1) : avec un ص, « le secours ». Avec un س, c'est un oiseau de proie.
+
+**Sourate 111, Al-Masad.**
+- « Wa-tabb » (verset 1) : à l'arrêt, le « b » reste doublé, puis il rebondit.
+
+**Sourate 112, Al-Ikhlâs.**
+- Dans le livre des enfants, « ahad » (verset 4) est seul sur la dernière ligne. L'élève lit « koufouwan ahad » d'un seul souffle.

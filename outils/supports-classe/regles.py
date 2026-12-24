@@ -82,16 +82,22 @@ def marques(W, regle, cas):
     return [p for p in places(W) if p[3] == regle and CAS.get(p[4], p[4]) == cas]
 
 
+def debut(m, j, regle):
+    """Ou commence ce qu'on surligne : au noun, au tanwin ; pour un allongement, a la lettre qui porte la longue. C'est celle d'avant quand la longue est une lettre (« yada ») ; c'est elle-meme quand la longue est
+    un petit signe (« malahou akhladah » : le ha, son petit waw)."""
+    return j - (regle == 9 and j > 0 and not lettres(m)[j][1] & {"\u06e5", "\u06e6", PETIT_ALIF})
+
+
 def endroits(W, regle, cas):
     """[(mot, tant de lettres, mot, tant de lettres)] : ce que la page surligne dans un verset, ou dans des mots, d'apres quelle lettre a apres quelle lettre. La page mesure les mots elle-meme, avec leurs traits
     allonges (moteur/feuilles.ts). On surligne ce qui se rencontre : le noun et la lettre suivante ; la longue, avec la lettre qui la porte, et la hamza. Un fond, jamais un trait ni un signe : rien ne doit se
     confondre avec l'ecriture du Mushaf."""
-    return [(i, j - (regle == 9 and j > 0), i + 1, 1) if ou == "entre" else (i, j - (regle == 9 and j > 0), i, j + 2) for i, j, ou, *_ in marques(W, regle, cas)]
+    return [(i, debut(W[i], j, regle), i + 1, 1) if ou == "entre" else (i, debut(W[i], j, regle), i, j + 2) for i, j, ou, *_ in marques(W, regle, cas)]
 
 
 def tous(W):
     """[[regle, mot, tant de lettres, mot, tant de lettres]] : ou les deux regles s'entendent dans un verset, comme `endroits`, tous cas ensemble."""
-    return [[r, i, j - (r == 9 and j > 0), i + 1, 1] if ou == "entre" else [r, i, j - (r == 9 and j > 0), i, j + 2] for i, j, ou, r, _ in places(W)]
+    return [[r, i, debut(W[i], j, r), i + 1, 1] if ou == "entre" else [r, i, debut(W[i], j, r), i, j + 2] for i, j, ou, r, _ in places(W)]
 
 
 if __name__ == "__main__":

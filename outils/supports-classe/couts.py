@@ -27,7 +27,7 @@ def parole(ar):
     W = ar.split(" ")
     M = [("ٱ" + w[1:] if w.startswith("ال") else w).rstrip("،").replace("\u0652", "\u06e1") for w in W]
     attend = [m.removeprefix("وَ") in ATTEND or m.removeprefix("وَ") in ("أَيُّهَا", "أَشۡهَدُ") for m in M]  # « et sur… », « ô toi… », « et j'atteste… » : le mot suivant ne va pas a la ligne
-    return [-0.8 if w.endswith("،") else max(c * (2 if 0 < c < 5 else 1) * (not sujet(m)), 6 * a) for w, m, c, a in zip(W, M, lignes(M, attente=1), attend)]  # « certes, Tu… » : ces lignes ont deja ete relues, elles ne bougent pas
+    return [-0.8 if w.endswith("،") else 12 if c < 0 else max(c * (2 if 0 < c < 5 else 1) * (not sujet(m)), 6 * a) for w, m, c, a in zip(W, M, lignes(M, attente=1), attend)]  # « certes, Tu… » : ces lignes ont deja ete relues, elles ne bougent pas
 
 
 def couts(depot):

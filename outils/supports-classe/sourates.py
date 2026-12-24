@@ -31,15 +31,16 @@ LECONS = [("L1", 111, 1, 5), ("L2", 110, 1, 3), ("L3", 109, 1, 6), ("L4", 108, 1
           ("L12", 100, 1, 6), ("L13", 100, 7, 11), ("L14", 99, 1, 8)]
 SEANCES = "L1 L2 R1 L3 N9 L4 R2 L5 L6 R3 L7 N8 L8 R4 L9 L10 R5 L11 L12 R6 L13 L14 R7".split()
 REGLES = {"N9": (9, ["meme mot", "mot suivant", "doublee"]), "N8": (8, ["clair", "fondu", "mim", "cache"])}  # la regle, et ses cas, dans l'ordre de la page
-# Chaque revision : les versets qu'on lit, avant de reciter la suite.
+# Chaque revision : les versets qu'on lit, avant de reciter la suite. Leur ordre a ete choisi deux par deux (24/12/2026, apres la seconde relecture) : lues a la suite, deux lignes ne font pas une phrase
+# fausse (« Allah, le Seul implore », puis « il sera jete dans la Houtama »), et la ligne d'apres ne ressemble pas a la vraie suite du verset.
 REVISIONS = {
-    "R1": "111:1 112:1 110:1 1:5 111:3 114:1",
-    "R2": "109:1 108:1 112:3 110:2 109:4 113:1",
-    "R3": "106:3 107:2 109:2 106:1 112:1 1:6",
-    "R4": "105:1 104:5 108:2 104:1 105:3 111:2",
-    "R5": "102:1 103:1 104:3 102:5 107:1 102:7",
-    "R6": "101:4 100:1 104:6 101:10 102:6 105:2",
-    "R7": "99:6 1:2 105:4 100:8 112:2 104:4 114:1 107:1 102:6 111:1 109:4 103:1 101:5 108:1 110:1 106:3 113:1",
+    "R1": "111:3 114:1 112:1 1:5 111:1 110:1",
+    "R2": "109:1 113:1 112:3 110:2 109:4 108:1",
+    "R3": "107:2 109:2 112:1 106:3 1:6 106:1",
+    "R4": "111:2 108:2 105:1 104:5 105:3 104:1",
+    "R5": "102:1 107:1 102:5 104:3 102:7 103:1",
+    "R6": "101:10 105:2 100:1 101:4 104:6 102:6",
+    "R7": "99:6 1:2 107:1 105:4 100:8 114:1 102:6 108:1 103:1 101:5 109:4 104:4 106:3 112:2 113:1 111:1 110:1",
 }
 CONSIGNE = {"R7": "Une ligne par sourate. On lit le verset, puis on récite la suite."}
 # Ou un verset d'une page de regle ou de revision peut aller a la ligne, choisi a la main, comme dans lecture.py. Un verset absent d'ici tient d'un trait : le couper lui ferait dire autre chose (« la a'budu », « je n'adore pas »).

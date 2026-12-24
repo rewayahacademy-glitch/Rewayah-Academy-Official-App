@@ -93,16 +93,21 @@ export const finVerset = (livre: Lu, u: Unite, v: string) => (livre === "sourate
 /** Une rangée d'un verset, prête à remplir. */
 export const rangee = (X: string[], [a, b]: [number, number], fin: number): Marque[] => [...X.slice(a, b).map((mot, i): Marque => ({ mot, i: a + i })), ...(fin && b === X.length ? [{ w: 0.9, pres: true, v: fin }] : [])];
 
-/** Jusqu'où va un mot après ses `n` premières lettres, depuis son bord droit, en cadratins : on mesure le début du mot, en gardant ses lettres attachées (un liant invisible) et ses traits. */
-const jusque = (mot: string, n: number, T: [number, number][] = []) => {
-  if (!n) return 0; const D: number[] = []; [...mot].reduce((k, x) => { if (!/\p{M}/u.test(x) && !"\u06e5\u06e6".includes(x)) D.push(k); return k + x.length; }, 0); const k = D[n] ?? mot.length;
-  return k >= mot.length ? largeur(allonger(mot, T), 1, ARABE) : largeur(allonger(mot.slice(0, k), T.filter(([j]) => j <= k)) + "\u200d", 1, ARABE);
+/** Les lettres qui finissent un mot par une longue queue : un trait posé juste avant elles n'est pas dessiné devant, il allonge leur queue. Relevé dans la police, lettre par lettre (24/12/2026). */
+const QUEUES = new Set("بتثسشصضفقكلنيى"), SOUS = new Set("جحخ"), SEULES = new Set("اأإآٱدذرزوؤءةى");
+/**
+ * Jusqu'où va un mot après ses `n` premières lettres, depuis son bord droit, en cadratins : on mesure le début du mot, en gardant ses lettres attachées (un liant invisible) et ses traits. Devant une dernière lettre
+ * à queue, le trait posé juste avant elle lui appartient : la lettre commence avant lui. Et devant jîm, hâ ou khâ, la lettre d'avant, si elle se lie, est dessinée au-dessus d'eux (« la-khabîr ») : on va jusqu'au bout des deux.
+ */
+const jusque = (mot: string, n: number, T: [number, number][] = [], fin = false) => {
+  if (!n) return 0; const D: number[] = []; [...mot].reduce((k, x) => { if (!/\p{M}/u.test(x) && !"\u06e5\u06e6".includes(x)) D.push(k); return k + x.length; }, 0); if (fin && SOUS.has(mot[D[n]]) && !SEULES.has(mot[D[n - 1]])) n++; const k = D[n] ?? mot.length, queue = n === D.length - 1 && QUEUES.has(mot[k]);
+  return k >= mot.length ? largeur(allonger(mot, T), 1, ARABE) : largeur(allonger(mot.slice(0, k), T.filter(([j]) => (queue ? j < k : j <= k))) + "\u200d", 1, ARABE);
 };
 /** Là où une règle s'entend : [du mot, après tant de lettres, au mot, après tant de lettres] (outils/supports-classe/regles.py). Un fond derrière les lettres, jamais un trait ni un signe : rien ne doit se confondre avec l'écriture du Moushaf. */
 export type Endroit = [number, number, number, number];
 /** Un endroit à cheval sur deux lignes se voit des deux côtés : la fin de l'une, le début de l'autre. Deux endroits qui se touchent restent deux : un filet de fond les sépare. */
 const surligner = (E: Endroit[], P: (Place & Marque)[], x0: number, y: number, em: number, coul: string = c.regle) => {
-  const B: [number, number][] = []; for (const [i, a, k, b] of E) { const p = P.find((x) => x.mot && x.i === i), q = P.find((x) => x.mot && x.i === k); if (!p && !q) continue; const d = p ? p.x - jusque(p.mot!, a, p.T) + 0.05 : q!.x + 0.05, g = q ? q.x - jusque(q.mot!, b, q.T) - 0.05 : p!.x - p!.large - 0.05, der = B.at(-1), libre = der ? der[0] - d : 1; if (libre > 0.08) B.push([g, d]); else if (libre < -0.24) der![0] = g; else { const m = (der![0] + d) / 2; der![0] = m + 0.04; B.push([g, m - 0.04]); } }
+  const B: [number, number][] = []; for (const [i, a, k, b] of E) { const p = P.find((x) => x.mot && x.i === i), q = P.find((x) => x.mot && x.i === k); if (!p && !q) continue; const d = p ? p.x - jusque(p.mot!, a, p.T) + 0.05 : q!.x + 0.05, g = q ? q.x - jusque(q.mot!, b, q.T, true) - 0.05 : p!.x - p!.large - 0.05, der = B.at(-1), libre = der ? der[0] - d : 1; if (libre > 0.08) B.push([g, d]); else if (libre < -0.24) der![0] = g; else { const m = (der![0] + d) / 2; der![0] = m + 0.04; B.push([g, m - 0.04]); } }
   return B.map(([g, d]) => rect(x0 + g * em, y - 1.01 * em, (d - g) * em, 1.42 * em, coul, Math.round(0.17 * em))).join("");
 };
 
