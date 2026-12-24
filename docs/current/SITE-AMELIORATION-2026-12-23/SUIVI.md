@@ -5,16 +5,14 @@ et les fiches des lots 1 à 5 sont encore sur les branches ; ici, il n'y a que l
 
 ## D'abord, ce qui est encore faux ou difficile à lire en ligne
 
-Cinq lots sont écrits et contrôlés, mais aucune famille ne les voit. En attendant, le site dit encore :
+Cinq lots sont écrits et contrôlés, mais aucune famille ne les voit. En attendant, il reste en ligne :
 
-- **« Le paiement d'avance »**, sur l'accueil et dans la phrase de Tarifs que Google affiche. Il n'est plus ouvert depuis le 18/12 (H22).
-  Corrigé dans le lot 1.
-- **« You can no longer keep up the pace on your own »**, sur l'accueil anglais : le parent lit qu'il n'arrive plus à suivre. Corrigé dans
-  le lot 1.
 - **Des enseignants qui « se comptent par centaines »** (Cours, et presque les mêmes mots sur Académie) : le lot 1 porte une formule
   plus juste.
 - **Des mots qui se touchent** dans tout le texte courant, sauf en arabe. C'est la première cause des textes difficiles à lire. Corrigé
   dans le lot 1.
+- **« Vous ne tenez plus le rythme seul »**, sur l'accueil français : la phrase se lit de deux façons, dont « vous n'y arrivez plus ». Le
+  lot 1 la remplace par « Le rythme ne repose plus sur vous ». Les quatre autres langues sont claires.
 
 ## Les lots
 
@@ -22,6 +20,7 @@ Cinq lots sont écrits et contrôlés, mais aucune famille ne les voit. En atten
 | :--- | :--- | :--- | :--- |
 | En classe, et le cours individuel | #1088, `claude/site-classe` | Elle sait qu'elle demande une place en classe ; le cours individuel vient après, avec son prix | **En ligne** depuis le 23/12 (fiche `06`) |
 | La suite, et les cinq livres | #1092, `claude/site-individuel-suite` | Contact nomme la demande d'un cours individuel ; « Autres chemins » dit que Rewayah en propose ; Cours nomme les cinq livres | **En ligne** depuis le 24/12, 6 h 48 UTC, lu en ligne par le pilote (fiche `07`) |
+| Deux phrases fausses | #1099, `claude/site-registre` | L'accueil et Google n'annoncent plus « le paiement d'avance » : on paie mois par mois (H22, 18/12). L'accueil anglais ne dit plus au parent qu'il n'arrive plus à suivre | Livré avec cette page |
 | 1. Lire sans effort, ne rien promettre de faux | #1062, `claude/site-lecture` | Des textes lisibles, plus aucune promesse fausse | Écrit, en brouillon. Attend l'ordre du pilote |
 | 2. Les images | #1069, `claude/site-images` | Des images qui disent ce que dit la page, et de vrais écrans de l'application | Écrit, en brouillon. Attend **l'accord du directeur** sur les images |
 | 3. Convaincre | #1073, `claude/site-textes` | Combien de temps, qui enseigne, comment suivre son enfant, ce que coûte une séance | Écrit, en brouillon. Attend l'ordre du pilote |
@@ -39,6 +38,7 @@ Cinq lots sont écrits et contrôlés, mais aucune famille ne les voit. En atten
   lot 1, puis chaque branche dans la suivante. Jamais d'envoi forcé.
 - **Les phrases de #1088 et de #1092 gagnent** partout où un lot touche au même texte : la classe près des prix, la carte du cours
   individuel, Contact, « Autres chemins », les cinq livres, les trois phrases arabes sur les taxes.
+- **Les deux phrases de #1099 peuvent céder** à celles des lots 1 à 5, justes elles aussi. Garder leurs deux tests.
 - **Les images de partage du lot 5 reprennent le titre de l'accueil** : les refaire avec `site-public/partage.py`.
 - **Les tests se passent tous ensemble**, avec la vraie base puis sans, comme à la mise en ligne : depuis `site-public/`,
   `python3 -m unittest discover -s tests -p 'test_*.py'`.
@@ -64,5 +64,8 @@ Cinq lots sont écrits et contrôlés, mais aucune famille ne les voit. En atten
 - **`tests/test_langues.py` lancé seul échoue**, sur `main` aussi. Dans la suite entière, il passe : la mise en ligne n'est pas touchée.
 - **Le jour où l'application permet de demander un cours individuel à l'inscription** : passer `demande_individuel` à `inscription` dans
   `content/direction.json`, et changer dans le même lot la phrase près des boutons.
+- **Le jour où la direction ouvre plusieurs mois** (réglage « Mois payables en une fois ») : la page Tarifs affiche les remises
+  d'elle-même, et les tests passent (essayé le 24/12 avec une base simulée). « Vous payez mois par mois », sur l'accueil, reste vrai ; la
+  phrase de Tarifs que Google affiche peut de nouveau nommer le paiement d'avance.
 - **Le jour où les cinq livres existent en anglais** : corriger la phrase sur leur langue dans les cinq fichiers et dans
   `tests/test_livres_de_classe.py`.
