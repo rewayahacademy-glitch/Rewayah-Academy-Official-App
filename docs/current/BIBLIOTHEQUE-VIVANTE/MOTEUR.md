@@ -1,6 +1,6 @@
 # Le moteur : « tout doit se souvenir, tout doit savoir, tout doit communiquer »
 
-Écrit le 24/12/2026 par la session des supports, avant tout code (règle 2 de `CLAUDE.md` : la chaîne d'abord). Lu sur `main` (`da282297f`), compté en base le même jour. Construit au 24/12, 20 h : le tableau des anciennes places (partie 6) et le mode visible (#1128, en brouillon). Les sept points de la partie 5 sont décidés.
+Écrit le 24/12/2026 par la session des supports, avant tout code (règle 2 de `CLAUDE.md` : la chaîne d'abord). Lu sur `main` (`da282297f`), compté en base le même jour. Construit au 24/12, 23 h : le tableau des anciennes places (partie 6), le mode visible (#1128) et « Reprendre » (partie 3), tous en brouillon. Les sept points de la partie 5 sont décidés.
 
 ## 1. L'essentiel
 
@@ -42,7 +42,7 @@
 | **Où ?** | Sur l'appareil tout de suite ; sur le compte cinq secondes après la dernière page tournée, ou en quittant le livre. Sans réseau, la place attend sur l'appareil et part à la prochaine occasion |
 | **Deux appareils ?** | La lecture la plus récente l'emporte. Une horloge en avance est ramenée à l'heure du serveur |
 | **Un appareil neuf ?** | Le livre attend la réponse du compte, deux secondes au plus. Si elle n'arrive pas, il s'ouvre au début et **n'écrit rien tant qu'on n'a pas tourné une page** : la première page n'efface jamais une place qu'on n'a pas pu lire |
-| **Le livre a changé de pages ?** | On garde la leçon et la ligne (ou le verset), jamais la page seule : on retrouve l'endroit. Tant que la nouvelle page n'est pas connue, aucun numéro n'est montré |
+| **Le livre a changé de pages ?** | On garde la leçon et la ligne (ou le verset), jamais la page seule : on retrouve l'endroit. Un livre dessiné n'a ni leçon ni ligne : une petite table, écrite avec ses nouvelles pages, dit pour chaque ancienne page la nouvelle, sur la carte, dans le livre et pour une Classe. Tant que la nouvelle page n'est pas connue, aucun numéro n'est montré |
 | **Le livre n'est plus ouvert à la personne ?** | Il quitte sa Bibliothèque, la carte aussi. La place reste, et revient avec lui |
 | **Le serveur refuse, ou ne répond pas ?** | On ne dit rien et on ne coupe pas la lecture : la place est sur l'appareil |
 
@@ -67,7 +67,7 @@
 1. `20261226400000_reprendre_terrain.sql` : deux petites tables fermées (l'affichage de chacun ; « lu avec un parent »), et ce que l'enseignant a le droit d'en lire. « Lu avec un parent » ne vaut que pour la place exacte que le parent a écrite : dès que l'élève lit seul, la phrase tombe d'elle-même.
 2. `20261226400100_reprendre_ma_lecture.sql` : une seule fonction, qui reçoit les places de l'appareil et rend celles du compte (une liste vide ne fait que lire) ; elle n'accepte que soi-même, ou un élève mineur de son foyer pour un tuteur.
 
-Les places vont dans les tables qui existent : `library_reading_position`, et `student_reading_position` pour le Coran d'un élève. **Un compte supprimé** : son profil devient anonyme, comme aujourd'hui ; il ne reste que « page 12 d'un livre », sans nom. La copie de ses données, que chacun peut demander, reçoit aussi ces places. Preuve : la base rejouée du début (855 migrations), 64 contrôles verts ; 36 fautes posées exprès, toutes vues.
+Les places vont dans les tables qui existent : `library_reading_position`, et `student_reading_position` pour le Coran d'un élève. **Un compte supprimé** : son profil devient anonyme, comme aujourd'hui ; il ne reste que « page 12 d'un livre », sans nom. La copie de ses données, que chacun peut demander, reçoit aussi ces places. Preuve : la base rejouée du début (861 migrations), 64 contrôles verts, et tous ceux des autres lots ; 36 fautes posées exprès dans la base et 24 dans l'application, toutes vues.
 
 **Changer l'affichage** (écrit, #1128). Un petit dessin en haut, toujours là : l'enfant, l'adolescent ou l'adulte (la fille ou la femme aussi). Un appui ouvre le choix, sans voile sur la page : elle change dessous, à la même ligne. Gardé avec le compte (morceau b) ; en salle, par classe. Et **les pages elles-mêmes changent** d'un âge à l'autre dans les livres dessinés, dès la première.
 
