@@ -1,6 +1,6 @@
 # La Bibliothèque vivante : par où commencer
 
-Tenu par la session des supports, ouvert le 24/12/2026 sur l'ordre du directeur. L'état de chaque demande est dans `LISTE-DE-CONTROLE.md`, à côté.
+Tenu par la session des supports, ouvert le 24/12/2026 sur l'ordre du directeur. L'état de chaque demande est dans `LISTE-DE-CONTROLE.md`, à côté. La session le tient à jour sur sa branche (`claude/supports-vivants`) à chaque ronde ; `main` en reçoit une copie avec chaque lot.
 
 ## 1. Le but
 
@@ -62,13 +62,13 @@ Le contenu et le plan d'« Apprendre à lire » sont refaits par un autre agent 
 
 **À chaque envoi, et au moins une fois par heure de travail :**
 
-1. Relire `LISTE-DE-CONTROLE.md` ligne par ligne. Corriger chaque état, avec sa preuve. « En ligne » sans une image prise sur la vraie version n'est pas un état : on écrit « écrit », et ce qui manque.
+1. Relire `LISTE-DE-CONTROLE.md` ligne par ligne. Corriger chaque état, avec sa preuve. « En ligne » ne s'écrit qu'après la fusion et la mise en ligne réussie ; « essayé par le directeur », quand il le dit.
 2. Relancer ce qui traîne. Une ligne qui n'a pas bougé depuis un jour dit pourquoi.
 3. Écrire au pilote seulement ce qui a changé, ce qui bloque, et ce qui a été décidé.
 
 **Avant de dire « fini » sur un écran :**
 
-- L'ai-je vu sur la vraie version, pour chaque rôle, en français, en arabe et en anglais, sur téléphone, tablette et ordinateur ?
+- L'ai-je vu dans un vrai navigateur, pour chaque rôle, en français, en arabe et en anglais, sur téléphone, tablette et ordinateur ?
 - Que voit l'élève qui a manqué la séance ?
 - Y a-t-il un mot technique, ou un bloc vide ?
 - Le geste se voit-il tout de suite ?

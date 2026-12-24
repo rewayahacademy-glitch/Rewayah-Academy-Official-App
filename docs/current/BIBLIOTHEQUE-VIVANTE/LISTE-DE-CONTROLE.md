@@ -2,24 +2,24 @@
 
 Une ligne par demande du directeur sur la Bibliothèque, les livres, le Moushaf et les jeux, depuis le 22/12/2026. Relue à chaque envoi et au moins une fois par heure de travail (la ronde : `00-LIRE-D-ABORD.md`, partie 6).
 
-**Les états** : pas commencé · en travail · écrit · en ligne · essayé par le directeur. **« En ligne » demande une image prise sur la vraie version.** Je n'ai pas de compte pour entrer dans la vraie application : ce qui est fusionné reste donc « écrit » ici, avec « fusionné », tant que personne n'a rapporté l'image.
+**Les états** : pas commencé · en travail · écrit · en ligne · essayé par le directeur. **« En ligne » veut dire : fusionné, et la mise en ligne a réussi** (le pilote la confirme ; aucun compte d'essai ne circule entre les sessions, pilote, 24/12). « Essayé par le directeur » ne s'écrit que quand il le dit. Les images sur des données inventées sont la preuve d'avant la fusion, jamais celle d'après.
 
-Dernière ronde : 24/12/2026, 13 h UTC.
+Dernière ronde : 24/12/2026, 14 h 45 UTC.
 
 ## Ouvrir, se repérer, reprendre
 
 | N° | La demande | État | Preuve, ou ce qui manque |
 |---|---|---|---|
-| 1 | 23/12 : « on clique sur une couverture et c'est ouvert » | en travail | Élève et enseignant : fusionné (#1096), vu dans un vrai navigateur sur la version de `main` le 24/12. **Faux pour le parent** (le Coran ne s'ouvrait pas) **et la direction** (aucune couverture) : corrigé sur `claude/bibliotheque-grille-liste` |
-| 2 | 24/12 : « regarde le comportement des switch entre grille et liste (rien du tout) nul comme une interface moderne » | en travail | Écrit sur la même branche : l'option choisie se voit et se lit, les couvertures glissent à leur place |
-| 3 | 24/12 (pilote) : la même Bibliothèque pour tous, ni « Leçon » ni « Document » sous un titre, une description longue coupée à deux lignes | en travail | Même branche |
+| 1 | 23/12 : « on clique sur une couverture et c'est ouvert » | écrit | Élève et enseignant : fusionné (#1096), vu dans un vrai navigateur sur la version de `main` le 24/12. **C'était faux pour le parent** (le Coran ne s'ouvrait pas) **et la direction** (aucune couverture) : corrigé dans #1112, en brouillon ; dix-huit appuis sur dix-huit ouvrent, pour trois rôles, et la direction à part |
+| 2 | 24/12 : « regarde le comportement des switch entre grille et liste (rien du tout) nul comme une interface moderne » | écrit | #1112 : l'option choisie se voit et se lit, les couvertures glissent à leur place |
+| 3 | 24/12 (pilote) : la même Bibliothèque pour tous, ni « Leçon » ni « Document » sous un titre, une description longue coupée à deux lignes | écrit | #1112. Trouvé en plus et corrigé : en arabe et en anglais, les livres gardaient leur nom français |
 | 4 | 24/12 : « On doit savoir le mode activé… visible en haut » ; « rien ne change sur l'écran » | pas commencé | **Cause trouvée** : le choix marche, mais les pages de « La prière » sont presque les mêmes d'un âge à l'autre (7 pages sur 27 identiques, dont la première). Trouvé en plus : au téléphone, changer d'âge ramène à la page où l'on avait ouvert le livre |
 | 5 | 24/12 : « dire où la personne s'est arrêtée […] et où reprendre […] retenir du scroll » | pas commencé | La carte « Continuer » existe et ne s'affiche jamais : personne n'enregistre la place lue. Les livres la gardent, sur l'appareil seulement |
 | 6 | 22/12 et 24/12 : la leçon que la classe a faite, « avec un seul bouton […] la ligne exacte » | pas commencé | La salle retient déjà la page de la classe, livre par livre ; la famille n'a pas le droit de la lire |
 | 7 | 22/12 : « En un clic ou deux, il voit ce qu'il a raté » | pas commencé | Une maquette sur sa page privée. Le serveur envoie déjà la séance manquée, l'écran la cache |
 | 8 | 22/12 et 24/12 : le travail donné par l'enseignant | pas commencé | La table existe et se lit sur l'accueil ; aucun écran ne permet de le donner |
-| 9 | 24/12 : la rubrique des livres payants, « Bientôt » | en travail | Place et forme proposées au pilote, qui écrit les mots |
-| 10 | 24/12 : « les éléments doivent être dessinés pour cet appareil […] surtout pour les tablettes » | en travail | Un autre agent (`claude/tablette-ordinateur-lot1`) ; ici, à vérifier à chaque lot |
+| 9 | 24/12 : la rubrique des livres payants, « Bientôt » | écrit | #1112 : quatre couvertures vides à la fin de « Pour aller plus loin », avec les mots du pilote ; ni prix, ni date, ni titre inventé |
+| 10 | 24/12 : « les éléments doivent être dessinés pour cet appareil […] surtout pour les tablettes » | en travail | Huit corrections écrites par l'agent tablette (`claude/tablette-ordinateur-lecteur`) : trois sont dans #1112 ; cinq, sur le Coran et le lecteur des livres, dans le lot suivant |
 
 ## Les livres et le Moushaf
 
@@ -54,8 +54,10 @@ Dernière ronde : 24/12/2026, 13 h UTC.
 
 | | L'idée | Ce qu'on y gagne | Le geste | Coût | Décision du pilote |
 |---|---|---|---|---|---|
-| A | **Une ligne à la fois** : la ligne touchée reste claire, le reste de la page s'efface un peu | L'enfant ne perd plus sa ligne ; l'adulte fatigué respire. Personne n'a à suivre avec le doigt sur l'écran | Toucher une ligne ; toucher la suivante ; toucher la même pour tout revoir | petit | |
-| B | **Réciter sans regarder** : les lignes se couvrent, chaque appui en découvre une | Il se prouve à lui-même qu'il sait, sans note, sans voix, sans personne | Un bouton, « Réciter » | petit | |
-| C | **C'est le moment** : le soir, la Bibliothèque montre la page « avant de dormir » ; au réveil, celle du réveil | On ouvre au bon endroit sans chercher. Seulement les pages déjà relues par le directeur | Un appui sur une ligne | petit | |
-| D | **Pour le parent qui ne lit pas l'arabe** : quoi faire lire ce soir, et ce qu'il doit entendre | Le parent aide sans savoir lire. C'est la feuille « À dire » de l'enseignant, dite pour lui | Un bouton à côté de la leçon | moyen | |
-| E | **Imprimer cette page** : une feuille pour le mur | On révise sans écran ; le téléphone reste au parent | Un bouton | petit | |
+| A | **Une ligne à la fois** : la ligne touchée reste claire, le reste de la page s'efface un peu | L'enfant ne perd plus sa ligne ; l'adulte fatigué respire. Personne n'a à suivre avec le doigt sur l'écran | Toucher une ligne ; toucher la suivante ; toucher la même pour tout revoir | petit | **Oui**, premier morceau du moteur |
+| B | **Réciter sans regarder** : les lignes se couvrent, chaque appui en découvre une | Il se prouve à lui-même qu'il sait, sans note, sans voix, sans personne | Un bouton, « Réciter » | petit | **Oui**, même morceau : le bouton porte son verbe, l'état « couvert » se voit en haut, on en sort d'un geste |
+| C | **C'est le moment** : le soir, la Bibliothèque montre la page « avant de dormir » ; au réveil, celle du réveil | On ouvre au bon endroit sans chercher. Seulement les pages déjà relues par le directeur | Un appui sur une ligne | petit | **Oui**, juste après ; seulement des pages déjà relues par le directeur ; s'il n'y en a aucune, la ligne ne s'affiche pas |
+| D | **Pour le parent qui ne lit pas l'arabe** : quoi faire lire ce soir, et ce qu'il doit entendre | Le parent aide sans savoir lire. C'est la feuille « À dire » de l'enseignant, dite pour lui | Un bouton à côté de la leçon | moyen | **Oui**, « la plus forte pour les familles » : second morceau, avec le travail à préparer |
+| E | **Imprimer cette page** : une feuille pour le mur | On révise sans écran ; le téléphone reste au parent | Un bouton | petit | Après |
+
+Décisions du pilote : 24/12/2026, 12 h 42 UTC. « Continue d'en proposer à chaque lot. »
