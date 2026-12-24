@@ -17460,7 +17460,7 @@
       "s3": {
         "titre": "3. Absences et séances annulées",
         "blocs": [
-          "Une place manquée n'est pas remboursée\u00a0: elle est réservée pour l'élève dans une Classe fixe.",
+          "Une séance manquée n'est pas remboursée\u00a0: la place de l'élève reste réservée dans une Classe fixe.",
           "Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
           "Si la Classe n'ouvre pas faute d'inscrits, rien n'est facturé."
         ]

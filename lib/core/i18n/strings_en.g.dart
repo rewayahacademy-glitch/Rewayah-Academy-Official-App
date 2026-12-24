@@ -29513,7 +29513,7 @@ class _Traductions$juridique$annulation$s3$en extends Traductions$juridique$annu
 	// Translations
 	@override String get titre => '3. Absences and cancelled sessions';
 	@override List<String> get blocs => [
-		'A missed place is not refunded: it is reserved for the student in a fixed Class.',
+		'A missed session is not refunded, because the student\'s place in the Class stays reserved.',
 		'A session cancelled by the Academy or by the Teacher is moved to another date.',
 		'If the Class does not open for lack of registrations, nothing is invoiced.',
 	];

@@ -30691,7 +30691,7 @@ class _Traductions$juridique$annulation$s3$ar extends Traductions$juridique$annu
 	// Translations
 	@override String get titre => '٣. الغياب والحصص الملغاة';
 	@override List<String> get blocs => [
-		'المقعد الذي فاتَ لا يُسترد ثمنه: فهو محجوز للطالب في فصل ثابت.',
+		'لا يُردّ ثمن الحصة الفائتة، لأن مقعد الطالب يبقى محجوزًا في فصل ثابت.',
 		'الحصة التي تلغيها الأكاديمية أو المعلم تُنقل إلى موعد آخر.',
 		'إذا لم يُفتح الفصل لقلة المسجّلين فلا يُفوتَر أي مبلغ.',
 	];

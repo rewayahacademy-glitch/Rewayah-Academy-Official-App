@@ -60404,7 +60404,7 @@ class Traductions$juridique$annulation$s3$fr {
 	String get titre => '3. Absences et séances annulées';
 
 	List<String> get blocs => [
-		'Une place manquée n\'est pas remboursée : elle est réservée pour l\'élève dans une Classe fixe.',
+		'Une séance manquée n\'est pas remboursée : la place de l\'élève reste réservée dans une Classe fixe.',
 		'Une séance annulée par l\'académie ou par l\'enseignant est reportée à une autre date.',
 		'Si la Classe n\'ouvre pas faute d\'inscrits, rien n\'est facturé.',
 	];
