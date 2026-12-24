@@ -53437,7 +53437,7 @@ class Traductions$tc$coran$marquePages$fr {
 	String get videDetail => 'Touchez le signet en haut de l\'écran, ou un verset, pour en poser un.';
 
 	/// fr: 'Gardés dans le compte : ils se retrouvent sur tous les appareils.'
-	String get dansLeCompte => 'Gardés dans le compte : ils se retrouvent sur tous les appareils.';
+	String get dansLeCompte => 'Gardés dans le compte : ils se retrouvent sur tous les appareils.';
 
 	/// fr: 'Gardés sur cet appareil. Ils ne sont pas encore dans le compte.'
 	String get surAppareil => 'Gardés sur cet appareil. Ils ne sont pas encore dans le compte.';
