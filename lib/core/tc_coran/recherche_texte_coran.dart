@@ -228,7 +228,7 @@ class RechercheTexteCoran {
     }
     final List<String> mots = large.split(' ');
     if (mots.length > 1) {
-      final List<VersetCorpus> suite = _surDeuxVersets(large);
+      final List<VersetCorpus> suite = _surDeuxVersets(large, tapes);
       if (suite.isNotEmpty) return VersetsTrouves(exacts: suite);
       final List<VersetCorpus> tous = <VersetCorpus>[
         for (final VersetCorpus v in _tousLesMots(mots))
@@ -304,12 +304,19 @@ class RechercheTexteCoran {
 
   /// Une phrase recitee d'un trait peut courir sur deux versets : le premier
   /// des deux est rendu.
-  List<VersetCorpus> _surDeuxVersets(String cle) => <VersetCorpus>[
-    for (int i = 0; i + 1 < _versets.length; i++)
-      if (_versets[i].verset.sourate == _versets[i + 1].verset.sourate &&
-          ' ${_versets[i].large} ${_versets[i + 1].large} '.contains(' $cle '))
-        _versets[i].verset,
-  ];
+  List<VersetCorpus> _surDeuxVersets(String cle, List<String> tapes) =>
+      <VersetCorpus>[
+        for (int i = 0; i + 1 < _versets.length; i++)
+          if (_versets[i].verset.sourate == _versets[i + 1].verset.sourate &&
+              ' ${_versets[i].large} ${_versets[i + 1].large} '.contains(
+                ' $cle ',
+              ) &&
+              _MemeMot.suite(<String>[
+                ..._motsMarques(_versets[i].verset),
+                ..._motsMarques(_versets[i + 1].verset),
+              ], tapes))
+            _versets[i].verset,
+      ];
 
   /// Une faute permise pour cinq lettres, le verset le plus proche d'abord.
   /// A egalite, un mot entier passe avant un bout de mot.

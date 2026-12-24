@@ -415,7 +415,7 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
 
   /// « baqara 2:255 », « verset 2:255 » : la reference suffit.
   static final RegExp _avantReference = RegExp(
-    r'^\D+\s(?=\d{1,3}\s*:\s*\d{1,3}$)',
+    r'^\D+\s(?=\d{1,3}(?:\s*:\s*|\s+)\d{1,3}$)',
   );
   static const Set<String> _motsDeNavigation = <String>{
     'page', 'p', 'juz', 'hizb', 'verset', 'verse', 'ayah', 'aya', //

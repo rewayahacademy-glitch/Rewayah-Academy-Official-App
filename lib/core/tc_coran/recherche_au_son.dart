@@ -19,6 +19,11 @@ const Map<String, String> _sons = <String, String>{
   'م': 'm', 'ن': 'n', 'ه': 'h', 'ة': 't', //
 };
 
+/// Les lettres que [_sons] confond avec une autre, ou oublie.
+const Map<String, String> _sonsFins = <String, String>{
+  'ع': '3', 'ح': '7', 'ق': '9', 'ة': 'T', 'ث': 'c', //
+};
+
 const Map<String, String> _voyelles = <String, String>{
   '\u064E': 'a', '\u064F': 'u', '\u0650': 'i', '\u064B': 'an', //
   '\u064C': 'un', '\u064D': 'in', '\u0670': 'a', '\u0657': 'an', //
@@ -46,14 +51,31 @@ String _os(String s) => _serrer(s.replaceAll(_voyellesLatines, ''));
 
 /// Un mot du Coran, comme il se dit ; [debut] : le premier du verset (la hamza
 /// de liaison s'y entend).
-String _dire(String mot, {required bool debut}) {
+///
+/// [fins] : les lettres que les sons confondent restent distinctes (ع « 3 », ح «
+/// 7 », ق « 9 », ة « T », ث « c »,
+/// l'alif long qui finit un mot « A ») et la hamza de liaison se note « W ». [lettres] recoit
+/// alors, pour chaque son, la place de sa lettre dans le mot.
+String _dire(
+  String mot, {
+  required bool debut,
+  bool fins = false,
+  List<int>? lettres,
+}) {
   final StringBuffer r = StringBuffer();
   String a(int i) => i < mot.length ? mot[i] : '';
   bool marque(int i) => a(i).isNotEmpty && _marque.hasMatch(a(i));
+  void ecrire(int i, String son) {
+    r.write(son);
+    for (int k = 0; k < son.length; k++) {
+      lettres?.add(i);
+    }
+  }
+
   for (int i = 0; i < mot.length; i++) {
     final String c = mot[i];
     if (_voyelles[c] case final String v) {
-      r.write(v);
+      ecrire(i, v);
       continue;
     }
     if (c == 'ٱ') {
@@ -63,24 +85,30 @@ String _dire(String mot, {required bool debut}) {
           !marque(i + 2) &&
           _sons.containsKey(a(i + 2)) &&
           (a(i + 3) == '\u0651' || a(i + 4) == '\u0651');
+      if (fins) ecrire(i, 'W');
       if (solaire) {
-        if (debut) r.write('a');
+        if (debut && !fins) ecrire(i, 'a');
         i++;
-      } else if (debut) {
-        r.write(a(i + 1) == 'ل' ? 'a' : 'i');
+      } else if (debut && !fins) {
+        ecrire(i, a(i + 1) == 'ل' ? 'a' : 'i');
       }
       continue;
     }
     if (c == 'و' || c == 'ي' || c == 'ى') {
       final bool dite =
           marque(i + 1) || (a(i + 1) == '\u0653' && marque(i + 2));
-      if (a(i + 1) != '\u0670' && dite) r.write(c == 'و' ? 'u' : 'i');
+      if (a(i + 1) != '\u0670' && dite) ecrire(i, c == 'و' ? 'u' : 'i');
       continue;
     }
-    r.write(_sons[c] ?? '');
+    ecrire(i, (fins ? _sonsFins[c] : null) ?? _sons[c] ?? '');
   }
+  if (fins && _alifFinal.hasMatch(mot)) ecrire(mot.length - 1, 'A');
   return r.toString();
 }
+
+/// Un alif long a la fin : « شِئْنَا » n'est pas « شِئْن » et sa voyelle de cas. L'alif
+/// d'un tanwin ne se dit pas.
+final RegExp _alifFinal = RegExp('[^\u064B][اى][\u06D6-\u06ED\u0653]*\$');
 
 const Map<String, String> _accents = <String, String>{
   'à': 'a', 'â': 'a', 'ä': 'a', 'ā': 'a', 'á': 'a', 'é': 'e', 'è': 'e', //
@@ -99,8 +127,9 @@ String _sansAccents(String s) => s
 
 /// Ce que la personne tape, ecrit comme [_dire] ecrit le verset.
 ///
-/// [thSepare] : « fath » se lit aussi t puis h (« ٱلْفَتْح »).
-String _entendre(String tape, {bool thSepare = false}) => _sansAccents(tape)
+/// [fins] : « 3 », « 7 », « 9 » et « q » restent tels quels, « th » devient « Q »
+/// (« fath » se lit t puis h, « thalatha » non).
+String _entendre(String tape, {bool fins = false}) => _sansAccents(tape)
     .replaceAllMapped(
       RegExp(r'([bcdfgjklmnqrstwz])e(?=[\s-]|$)'),
       (Match m) => m.group(1)!,
@@ -111,16 +140,19 @@ String _entendre(String tape, {bool thSepare = false}) => _sansAccents(tape)
     .replaceAll(RegExp('ch|sh'), 'S')
     .replaceAll(RegExp('kh|5'), 'X')
     .replaceAll('gh', 'G')
-    .replaceAll('th', thSepare ? 'th' : 't')
+    .replaceAll('th', fins ? 'Q' : 't')
     .replaceAll('dh', 'd')
     .replaceAll(RegExp('ou|oo'), 'u')
     .replaceAll('ee', 'i')
-    .replaceAll('7', 'h')
-    .replaceAll(RegExp('[q9c]'), 'k')
+    .replaceAll('c', 'k')
+    .replaceAll('q', '9')
+    .replaceAll('7', fins ? '7' : 'h')
+    .replaceAll('9', fins ? '9' : 'k')
+    .replaceAll('3', fins ? '3' : '')
     .replaceAll('w', 'u')
     .replaceAll(RegExp('[ye]'), 'i')
     .replaceAll('o', 'u')
-    .replaceAll(RegExp('[^bdfghijklmnrstzuaXSG]'), '');
+    .replaceAll(RegExp('[^bdfghijklmnrstzuaXSGQ379]'), '');
 
 /// Le nombre de lettres a changer, ajouter ou retirer.
 int ecartDeLettres(String a, String b) {
@@ -212,6 +244,156 @@ class _Piste {
   bool commenceMot(int i) => i == 0 || mots[i - 1] != mots[i];
 }
 
+/// Un mot du mushaf, sons fins, et les places ou un mot commence vraiment : son
+/// debut, puis apres « wa », « fa », « bi », « li », « ka » ou l'article qui s'y
+/// collent.
+class _MotEntendu {
+  const _MotEntendu(this.sons, this.debuts, {this.allah = false});
+
+  factory _MotEntendu.de(String mot, Set<String> mots) {
+    final List<int> lettres = <int>[];
+    final String sons = _dire(mot, debut: false, fins: true, lettres: lettres);
+    final Set<int> debuts = <int>{0};
+    int i = 0;
+    void noter() {
+      final int k = lettres.indexWhere((int l) => l >= i);
+      if (k >= 0) debuts.add(k);
+    }
+
+    for (int tour = 0; tour < 2; tour++) {
+      final String? colle = _colle.matchAsPrefix(mot, i)?.group(0);
+      if (colle == null) break;
+      final String reste = mot.substring(i + colle.length);
+      // « وَجَدَ » n'est pas « wa » puis « jada » : le reste doit etre un mot du
+      // Coran a lui seul.
+      if (!reste.startsWith('ٱ') && !mots.contains(_sansFin(reste))) break;
+      i += colle.length;
+      noter();
+    }
+    if (_article.matchAsPrefix(mot, i)?.group(0) case final String article) {
+      i += article.length;
+      noter();
+    } else if (_vocatif.matchAsPrefix(mot, i)?.group(0) case final String ya) {
+      i += ya.length;
+      noter();
+    }
+    return _MotEntendu(sons, debuts.toList(), allah: _allah.hasMatch(mot));
+  }
+
+  final String sons;
+  final List<int> debuts;
+  final bool allah;
+
+  static final RegExp _allah = RegExp(
+    '^(?:ٱ|ب\u0650ٱ|)ل[\u0650]?ل\u0651?\u064E?\u0651?ه[\u064B-\u0652]?',
+  );
+  static final RegExp _colle = RegExp(
+    '[وفلك]\u0651?\u064E|[وفك]\u064E\u0651|[بل]\u0651?\u0650|[بل]\u0650\u0651',
+  );
+  static final RegExp _article = RegExp('ٱل\u0652?|(?<=ل\u0650)ل\u0652');
+  static final RegExp _vocatif = RegExp('ي\u064E\u0670\u0653?\u0640?');
+  static final RegExp _fin = RegExp('[\u064B-\u0650\u06D6-\u06ED]+\$');
+
+  /// Le mot sans sa voyelle de fin.
+  static String _sansFin(String mot) => mot.replaceFirst(_fin, '');
+}
+
+/// Ce que la personne tape, compare aux mots entendus : les sons, dans l'ordre,
+/// sans rien de moins. Un ع que l'on ne tape pas est permis ; un « 3 » tape
+/// l'exige.
+class _Saisie {
+  factory _Saisie(String requete) {
+    final String sons = _serrer(_entendre(requete, fins: true));
+    String un(String c) => switch (c) {
+      'h' => '[h7T]',
+      'k' => '[k9]',
+      't' => '[tTc]',
+      'a' || 'i' || 'u' => '[${c}W]',
+      _ => c,
+    };
+    final List<String> cles = <String>[
+      for (final String c in sons.split(''))
+        if (c == 'Q') '(?:c|[tT][h7])' else un(c),
+    ];
+    String motif({required bool finCourte}) {
+      // Un ع au debut du mot, que l'on ne tape pas : « ilm », « issa ».
+      final StringBuffer r = StringBuffer(cles.first == '3' ? '' : '3?');
+      for (final (int i, String c) in cles.indexed) {
+        if (i > 0) r.write('[3WA]*');
+        final bool repete =
+            !c.startsWith('(') && !(finCourte && i == cles.length - 1);
+        r.write(repete ? '$c(?:[3WA]*$c)*' : c);
+      }
+      // « dounia » finit par l'alif long ; « chien » n'est pas « شِئْنَا ».
+      if (cles.last.endsWith('W]')) r.write('A?');
+      return r.toString();
+    }
+
+    return _Saisie._(sons.length, <RegExp>[
+      RegExp(motif(finCourte: false)),
+      RegExp(motif(finCourte: true)),
+    ]);
+  }
+
+  const _Saisie._(this.longueur, this._motifs);
+
+  /// Le nombre de sons tapes.
+  final int longueur;
+  final List<RegExp> _motifs;
+
+  /// Les fins possibles de la saisie quand elle commence en [debut].
+  Iterable<int> fins(String texte, int debut) sync* {
+    for (final RegExp m in _motifs) {
+      if (m.matchAsPrefix(texte, debut)?.end case final int fin) yield fin;
+    }
+  }
+}
+
+/// Un verset, mot a mot : ses sons fins, et ou chaque mot commence et finit.
+class _Verset {
+  _Verset(List<_MotEntendu> mots) {
+    final StringBuffer r = StringBuffer();
+    for (final _MotEntendu m in mots) {
+      debuts.addAll(<int>[for (final int d in m.debuts) r.length + d]);
+      r.write(m.sons);
+      if (m.allah) nomDAllah.add(finsDeMot.length);
+      finsDeMot.add(r.length);
+    }
+    texte = r.toString();
+  }
+
+  late final String texte;
+  final List<int> debuts = <int>[];
+  final List<int> finsDeMot = <int>[];
+
+  /// Les mots qui sont le nom d'Allah.
+  final Set<int> nomDAllah = <int>{};
+
+  int motDe(int place) {
+    int k = 0;
+    while (finsDeMot[k] <= place) {
+      k++;
+    }
+    return k;
+  }
+
+  static final RegExp _voyelleDeFin = RegExp(r'^[3W]*T?(?:an|in|un|a|i|u)?$');
+
+  static final RegExp _terminaison = RegExp(
+    '^[aiu]?(?:T?(?:una|ina|ani|aini)|aA?[tT](?:an|in|un|a|i|u)?'
+    r'|(?:ni|na|ka|ki|kum|kuma|hu|hi|ha|hum|him|huma|hima|hun+a))?A?$',
+  );
+
+  /// Vrai quand il ne reste du mot qu'une terminaison : un pluriel, un duel, un
+  /// feminin, un pronom (« moumin », « mouminoun »).
+  bool termine(int fin) =>
+      _terminaison.hasMatch(texte.substring(fin, finsDeMot[motDe(fin - 1)]));
+
+  /// Vrai quand rien ne reste du mot apres [fin], sinon sa voyelle de cas.
+  bool entier(int fin) =>
+      _voyelleDeFin.hasMatch(texte.substring(fin, finsDeMot[motDe(fin - 1)]));
+}
+
 /// L'index du Coran tel qu'il s'entend.
 class RechercheAuSon {
   RechercheAuSon._(this._versets, this._sansBasmala);
@@ -223,6 +405,23 @@ class RechercheAuSon {
     String Function(VersetCorpus verset) sansBasmala,
   ) async {
     final RechercheAuSon index = RechercheAuSon._(versets, sansBasmala);
+    final Map<String, Set<String>> colles = <String, Set<String>>{};
+    for (int n = 0; n < versets.length; n++) {
+      if (laisserPasser(n) case final Future<void> pause) await pause;
+      for (final String mot in index._motsDe(versets[n])) {
+        index._vocabulaire.add(_MotEntendu._sansFin(mot));
+        if (_MotEntendu._colle.matchAsPrefix(mot)?.group(0)
+            case final String c) {
+          (colles[_MotEntendu._sansFin(mot.substring(c.length))] ??= <String>{})
+              .add(c[0]);
+        }
+      }
+    }
+    // « جِبْرِيل » n'est jamais seul, mais il suit « wa » et « li » : c'est un mot.
+    index._vocabulaire.addAll(<String>[
+      for (final MapEntry<String, Set<String>> e in colles.entries)
+        if (e.value.length > 1) e.key,
+    ]);
     for (int n = 0; n < versets.length; n++) {
       if (laisserPasser(n) case final Future<void> pause) await pause;
       index._ajouter(versets[n]);
@@ -239,10 +438,7 @@ class RechercheAuSon {
     String derniereOs = '';
     final List<String> mots = _motsDe(v);
     for (int i = 0; i < mots.length; i++) {
-      final String? ouverture =
-          i == 0 && v.numero <= 2 && !_voyelleBreve.hasMatch(mots[i])
-          ? _ouvertures[mots[i].replaceAll(_horsLettres, '')]
-          : null;
+      final String? ouverture = _nomDesLettres(v, i, mots[i]);
       final String dit = ouverture ?? _dire(mots[i], debut: i == 0);
       for (int k = 0; k < dit.length; k++) {
         final String c = dit[k];
@@ -260,74 +456,43 @@ class RechercheAuSon {
     }
     _son.add(_Piste(son.toString(), Uint8List.fromList(deSon)));
     _squelette.add(_Piste(os.toString(), Uint8List.fromList(deOs)));
-    final int numero = _son.length - 1;
-    for (final String mot in mots) {
-      for (final String forme in _formesDe[mot] ??= _formes(mot)) {
-        final List<int> versets = _motsEntiers[forme] ??= <int>[];
-        if (versets.isEmpty || versets.last != numero) versets.add(numero);
-      }
-    }
+    _entendus.add(
+      _Verset(<_MotEntendu>[
+        for (final (int i, String mot) in mots.indexed)
+          _ouverture(v, i, mot) ??
+              (_connus[mot] ??= _MotEntendu.de(mot, _vocabulaire)),
+      ]),
+    );
   }
+
+  /// Les lettres d'ouverture d'une sourate, dites par leur nom.
+  static _MotEntendu? _ouverture(VersetCorpus v, int i, String mot) {
+    final String? dit = _nomDesLettres(v, i, mot);
+    return dit == null ? null : _MotEntendu(dit, const <int>[0]);
+  }
+
+  static String? _nomDesLettres(VersetCorpus v, int i, String mot) =>
+      i == 0 && v.numero <= 2 && !_voyelleBreve.hasMatch(mot)
+      ? _ouvertures[mot.replaceAll(_horsLettres, '')]
+      : null;
 
   final List<VersetCorpus> _versets;
   final String Function(VersetCorpus verset) _sansBasmala;
   final List<_Piste> _son = <_Piste>[];
   final List<_Piste> _squelette = <_Piste>[];
 
-  /// Les versets de chaque mot, comme il se dit seul : une recherche courte («
-  /// allah », « moussa », « sabr ») ne vaut que pour un mot entier.
-  final Map<String, List<int>> _motsEntiers = <String, List<int>>{};
-  final Map<String, Set<String>> _formesDe = <String, Set<String>>{};
+  /// Les versets, mot a mot, pour ce qui se dit « trouve ».
+  final List<_Verset> _entendus = <_Verset>[];
+  final Map<String, _MotEntendu> _connus = <String, _MotEntendu>{};
 
-  /// En dessous, ce qui s'entend se trouve au milieu de trop de mots.
+  /// Les mots du Coran, sans leur voyelle de fin.
+  final Set<String> _vocabulaire = <String>{};
+
+  /// En dessous, un son se trouve au milieu de trop de mots : le mot entier.
   static const int _sonsDansUnMot = 5;
   static const int _sonsMinimum = 3;
 
   static final RegExp _finDeMot = RegExp(r'(an|in|un|a|i|u)$');
-  static final RegExp _finRonde = RegExp('ة[\u064B-\u0650]?\$');
-  static const String _appel = 'ي\u064E\u0670';
-  static final RegExp _liaison = RegExp('^(ua|fa|bi|ka|ta)');
-
-  /// Un mot dit seul : tel quel, sans sa voyelle de fin, sans ce qui s'y colle
-  /// (« wa », « bi »...), sans l'article.
-  static Set<String> _formes(String mot) {
-    final int alif = mot.indexOf('ٱل');
-    final String entier = _serrer(_dire(mot, debut: true));
-    final Set<String> debuts = <String>{entier};
-    if (alif > 0) {
-      debuts.add(_serrer(_dire(mot.substring(alif), debut: true)));
-    } else if (mot.startsWith(_appel) && entier.startsWith('ia')) {
-      // « يَٰمُوسَىٰ », « يَٰٓـَٔادَمُ » : le mushaf colle « ya » au nom.
-      final String nom = entier.substring(2);
-      debuts.addAll(<String>[nom, 'a$nom']);
-    } else if (_liaison.hasMatch(entier)) {
-      debuts.add(entier.replaceFirst(_liaison, ''));
-    }
-    if (alif >= 0) {
-      // « ٱلصَّبْر » se tape « sabr », sans l'article.
-      debuts.add(
-        _serrer(
-          _dire(
-            mot.substring(alif + 2).replaceFirst('\u0652', ''),
-            debut: false,
-          ),
-        ),
-      );
-    }
-    // « ٱلْجَنَّة » se tape « jannah » : la fin ronde ne se dit pas « t » seule.
-    if (_finRonde.hasMatch(mot)) {
-      debuts.addAll(<String>[
-        for (final String d in debuts.toList())
-          d.replaceFirst(RegExp(r't(an|in|un|a|i|u)?$'), 'h'),
-      ]);
-    }
-    return <String>{
-      for (final String d in debuts) ...<String>[
-        d,
-        d.replaceFirst(_finDeMot, ''),
-      ],
-    };
-  }
 
   /// Les lettres qu'aucun mot du Coran ne porte : la requete n'en vient pas.
   static final RegExp _etrangeres = RegExp('p(?!h)|[vx]');
@@ -342,33 +507,25 @@ class RechercheAuSon {
     final bool unMot = !requete.trim().contains(RegExp(r'[\s-]'));
     final String son = _serrer(_entendre(requete));
     final String os = _os(son);
-    if (son.length < _sonsMinimum || os.isEmpty) return const VersetsTrouves();
-    if (unMot && requete.toLowerCase().contains('th')) {
-      final List<int>? separes =
-          _motsEntiers[_serrer(_entendre(requete, thSepare: true))];
-      if (separes != null) return VersetsTrouves(exacts: _rendre(separes));
-    }
-    if (son.length < _sonsDansUnMot || os.length < 2) {
-      return VersetsTrouves(
-        exacts: _rendre(_motsEntiers[son] ?? const <int>[]),
-      );
+    final _Saisie saisie = _Saisie(requete);
+    if (saisie.longueur < _sonsMinimum) {
+      return const VersetsTrouves();
     }
     final Map<int, int> rangs = <int, int>{};
-    for (int i = 0; i < _son.length; i++) {
-      final int? rang = _rangDuSon(i, son, unMot: unMot);
+    for (int i = 0; i < _entendus.length; i++) {
+      if (laisserPasser(i, pas: 1500) case final Future<void> pause) {
+        await pause;
+      }
+      final int? rang = _rang(_entendus[i], saisie, unMot: unMot);
       if (rang != null) rangs[i] = rang;
     }
     if (unMot) {
-      // Le mot entier d'abord, puis ceux qui le contiennent.
-      for (final int i in _motsEntiers[son] ?? const <int>[]) {
-        rangs[i] = -1;
-      }
-      if (rangs.isNotEmpty) {
+      if (rangs.isNotEmpty || son.length < _sonsDansUnMot) {
         return VersetsTrouves(exacts: _rendre(_parRang(rangs)));
       }
     } else if (rangs.isEmpty) {
-      for (final int i in _surPlusieurs(_son, son)) {
-        rangs[i] = 0;
+      for (int i = 0; i + 1 < _entendus.length; i++) {
+        if (_surLaSuite(i, saisie)) rangs[i] = 0;
       }
     }
     final Map<int, double> notes = <int, double>{};
@@ -410,37 +567,46 @@ class RechercheAuSon {
     );
   }
 
-  /// Ou [son] s'entend dans le verset [i], ou `null` : 0 au debut du verset, 1
-  /// au debut d'un mot, 2 dans un mot. Un seul mot tape ne se cherche pas a
-  /// cheval sur deux mots, sauf depuis le debut du premier (« bismillah »).
-  int? _rangDuSon(int i, String son, {required bool unMot}) {
-    final _Piste piste = _son[i];
+  /// Le verset contient-il la saisie ? `null` : non. Elle commence toujours au
+  /// debut d'un mot. Un seul mot tape est un mot entier, a sa terminaison pres
+  /// quand il est assez long (« moumin », « mouminoun »). Le
+  /// plus petit rang d'abord : mot entier, puis debut de verset, puis ailleurs.
+  static int? _rang(_Verset v, _Saisie saisie, {required bool unMot}) {
     int? meilleur;
-    int p = piste.texte.indexOf(son);
-    while (p >= 0) {
-      final bool debut = piste.commenceMot(p);
-      final bool entier =
-          piste.mots[p] == piste.mots[p + son.length - 1] || debut || !unMot;
-      if (entier) {
-        final int rang = p == 0 ? 0 : (debut ? 1 : 2);
+    for (final int d in v.debuts) {
+      for (final int fin in saisie.fins(v.texte, d)) {
+        final bool entier = v.entier(fin);
+        if (unMot) {
+          final int dernier = v.motDe(fin - 1);
+          if (v.motDe(d) == dernier) {
+            if (!entier &&
+                (saisie.longueur < _sonsDansUnMot || !v.termine(fin))) {
+              continue;
+            }
+          } else if (!entier || !v.nomDAllah.contains(dernier)) {
+            // « tomate » n'est pas « thumma'tou » : seul le nom d'Allah s'ecrit
+            // attache aux mots d'avant (« bismillah », « inchallah »).
+            continue;
+          }
+        }
+        final int rang = unMot ? (entier ? 0 : 1) : (d == 0 ? 0 : 1);
         if (meilleur == null || rang < meilleur) meilleur = rang;
       }
-      p = piste.texte.indexOf(son, p + 1);
+      if (meilleur == 0) break;
     }
-    if (meilleur != null) return meilleur;
-    // « alhamdou », « ihdina » : au milieu d'un verset, la hamza de liaison du
-    // mot ne s'entend plus.
-    if (!'aiu'.contains(son[0])) return null;
-    final String liaison = son.substring(1);
-    int q = piste.texte.indexOf(liaison);
-    while (q >= 0) {
-      if (piste.commenceMot(q) &&
-          _motsDe(_versets[i])[piste.mots[q]].startsWith('ٱ')) {
-        return 1;
-      }
-      q = piste.texte.indexOf(liaison, q + 1);
+    return meilleur;
+  }
+
+  /// Une phrase recitee d'un trait court sur deux a quatre versets.
+  bool _surLaSuite(int i, _Saisie saisie) {
+    final _Verset premier = _entendus[i];
+    final StringBuffer suite = StringBuffer(premier.texte);
+    for (int k = 1; k < 4 && i + k < _entendus.length; k++) {
+      if (_versets[i + k].sourate != _versets[i].sourate) break;
+      suite.write(_entendus[i + k].texte);
     }
-    return null;
+    final String texte = suite.toString();
+    return premier.debuts.any((int d) => saisie.fins(texte, d).isNotEmpty);
   }
 
   List<String> _motsDe(VersetCorpus v) => _sansBasmala(v).split(' ');
@@ -556,7 +722,8 @@ class NomsDesSourates {
           .replaceFirst(_articleColle, ''),
     );
     final List<(double, SourateVM)> notes = <(double, SourateVM)>[];
-    final int? aussi = _aussi[requete.toLowerCase().trim()];
+    final int? aussi =
+        _aussi[requete.toLowerCase().trim().replaceFirst(_titre, '').trim()];
     for (final (SourateVM s, String x, String os) in _cles) {
       double note = s.numero == aussi ? -1 : 9;
       for (final (String kx, String kos) in <(String, String)>[
