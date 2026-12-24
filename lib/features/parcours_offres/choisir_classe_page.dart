@@ -27,6 +27,7 @@ import '../../core/appairage/service_appairage.dart';
 import '../../core/attente_classe/modele_attente.dart';
 import '../../core/communications/visibilite_onglet.dart';
 import '../../core/domain/enums.dart' show CameraPolicy, InterfaceMode;
+import '../../core/finance/format_montant.dart';
 import '../../core/finance/tarifs_publics.dart';
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/elision.dart';
@@ -386,16 +387,58 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
   /// Envoie la demande individuelle.
   Future<void> _demander(VoeuVitrine voeu, String prenom) async {
     final PortFormatCours? port = ref.read(portFormatCoursProvider);
-    if (port == null) return;
+    final OffreIndividuelle? offre = _offre;
+    if (port == null || offre == null) return;
     await _envoyerChoix(
       () => port.demander(
         eleveId: widget.eleveId,
         fuseau: widget.fuseau,
         cle: _b.cle,
         voeu: voeu,
+        lue: (
+          dureeMinutes: offre.dureeMinutes,
+          seancesSemaine: offre.seancesParSemaine,
+          prixMineur: VersionMagasin.active
+              ? null
+              : offre.prix.pour(adulte: _adulte).mineur,
+        ),
       ),
       prenom,
     );
+  }
+
+  bool get _adulte => _sujet?.typePublic == 'adulte';
+
+  /// L'offre a change depuis la lecture : relire, dire ce qui a change, et
+  /// laisser la famille confirmer. Un autre nombre de seances la ramene a ses
+  /// jours.
+  Future<String> _relireOffre() async {
+    final OffreIndividuelle? avant = _offre;
+    ref
+      ..invalidate(offreDesCoursProvider)
+      ..invalidate(formatsFoyerProvider);
+    final OffreIndividuelle? apres = (await ref.read(
+      offreDesCoursProvider.future,
+    )).individuel;
+    if (!mounted) return '';
+    final int n = apres?.seancesParSemaine ?? 3;
+    final bool memesSeances = apres != null && avant?.seancesParSemaine == n;
+    _changer(
+      (BrouillonVitrine b) => b.copie(
+        cle: const Uuid().v4(),
+        jours: b.jours.take(n).toList(),
+        pile: memesSeances ? null : const <EtapeVitrine>[EtapeVitrine.jours],
+      ),
+    );
+    if (memesSeances &&
+        apres.dureeMinutes == avant?.dureeMinutes &&
+        _accorde == null &&
+        !VersionMagasin.active) {
+      return t.choixCours.prixChange(
+        prix: formaterMontant(apres.prix.pour(adulte: _adulte)),
+      );
+    }
+    return t.choixCours.offreChangee;
   }
 
   Future<void> _envoyerChoix(
@@ -439,7 +482,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         return;
       }
       final RefusChoixVitrine refus = choix.refus!;
-      final String phrase = phraseRefus(refus, prenom, soi: widget.soi);
+      String phrase = phraseRefus(refus, prenom, soi: widget.soi);
       switch (refus) {
         case RefusChoixVitrine.cartePerimee ||
             RefusChoixVitrine.placePrise ||
@@ -463,6 +506,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
               ],
             ),
           );
+        case RefusChoixVitrine.offreChangee:
+          phrase = await _relireOffre();
+          if (!mounted) return;
         case RefusChoixVitrine.photoManquante:
           _changer(
             (BrouillonVitrine b) => b.copie(
@@ -767,6 +813,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           : t.vitrine.joursRaison(prenom: c.prenom),
       libelleAction: t.commun.continuer,
       onAction: reste == 0 ? () => _aller(EtapeVitrine.heure) : null,
+      souscription: _message(),
       pourquoiInactif: t.vitrine.joursAttente(n: reste),
       onRetour: _retour,
       onQuitter: _quitter,

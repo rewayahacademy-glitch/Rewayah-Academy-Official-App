@@ -8,17 +8,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../core/admin/enseignants_classe.dart';
-import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
-import '../../core/capacites/port_enseignants_classe.dart'
-    show EnseignantPropose;
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
+import '../../core/gestion_eleves/reponse_geste.dart' show GesteRefuse;
+import '../../core/i18n/dates_appareil.dart' show dateDansLaPhrase;
+import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/i18n/villes_fuseau.dart' show villeDuFuseauLibelle;
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/ligne_cle_valeur.dart';
-import '../../core/widgets/menu_filtre.dart';
+import '../../core/widgets/selecteur_personne.dart';
+import '../suivi_demandes/libelles_suivi_demandes.dart' show hhmmDemande;
 import 'feuilles_demande.dart';
 import 'libelles_demandes_creneaux.dart';
 
@@ -77,10 +78,65 @@ class _Etat extends ConsumerState<FeuilleCreerIndividuel> {
           );
       widget.onFini(t.cy.individuel.succes);
     } on Object catch (e) {
-      if (mounted) setState(() => _echec = messageEchec(e));
+      if (mounted) {
+        setState(() {
+          _echec = _phraseEchec(e);
+          // L'enseignant vient d'etre pris : la liste relue le dit, un autre
+          // se choisit.
+          if (e is GesteRefuse && e.code == 'enseignant_occupe') {
+            _enseignant = null;
+          }
+        });
+        ref.invalidate(enseignantsCoursIndividuelProvider(widget.ligne.id));
+      }
     } finally {
       if (mounted) setState(() => _enCours = false);
     }
+  }
+
+  /// L'enseignant est pris : son autre cours, le jour et l'heure, quand le
+  /// serveur les nomme.
+  String _phraseEchec(Object e) {
+    if (e
+        case GesteRefuse(
+          code: 'enseignant_occupe',
+          params: {
+            'classe': final String classe,
+            'jour': final num jour,
+            'heure': final num heure,
+            'fuseau': final String fuseau,
+          },
+        )
+        when jour >= 1 && jour <= 7) {
+      final Object? minute = e.params['minute'];
+      return t.cy.individuel.occupe(
+        classe: isolerSens(classe),
+        jour: dateDansLaPhrase(t.commun.dates.jours[jour.toInt() - 1]),
+        heure: hhmmDemande(heure.toInt(), minute is num ? minute.toInt() : 0),
+        ville: villeDuFuseauLibelle(fuseau),
+      );
+    }
+    return messageEchec(e);
+  }
+
+  PersonneProposee _personne(EnseignantDuCours e) {
+    final k = t.cy.individuel.etats;
+    return PersonneProposee(
+      id: e.id,
+      nom: e.nom,
+      identifiant: e.identifiant,
+      mention: switch (e.etat) {
+        EtatEnseignantCours.libre => k.libre,
+        EtatEnseignantCours.horsDisponibilites => k.horsDisponibilites,
+        EtatEnseignantCours.pris || EtatEnseignantCours.heuresPleines => null,
+      },
+      raisonIndisponible: switch (e.etat) {
+        EtatEnseignantCours.pris => k.pris,
+        EtatEnseignantCours.heuresPleines => k.heuresPleines,
+        EtatEnseignantCours.libre ||
+        EtatEnseignantCours.horsDisponibilites => null,
+      },
+    );
   }
 
   @override
@@ -88,17 +144,6 @@ class _Etat extends ConsumerState<FeuilleCreerIndividuel> {
     final k = t.cy.individuel;
     final LigneDemandeCreneau l = widget.ligne;
     final String? choisi = _enseignant;
-    final List<EnseignantPropose> enseignants =
-        ref
-            .watch(
-              enseignantsPourClasseProvider(
-                l.public.typePublic == 'adulte'
-                    ? TypePublicGroupe.adulte
-                    : TypePublicGroupe.enfant,
-              ),
-            )
-            .value ??
-        const <EnseignantPropose>[];
     return Column(
       key: const ValueKey<String>('cy-feuille-individuel'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -111,24 +156,28 @@ class _Etat extends ConsumerState<FeuilleCreerIndividuel> {
           valeur: creneauDeuxHeures(l.creneauParis, l.creneauFamille),
         ),
         Ecart.vLg,
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: MenuFiltre<String>(
-            key: const ValueKey<String>('cy-individuel-enseignant'),
-            libelle: t.cy.creer.enseignant,
-            valeur: choisi,
-            entrees: <EntreeFiltre<String>>[
-              EntreeFiltre<String>(valeur: null, libelle: k.choisir),
-              for (final EnseignantPropose e in enseignants)
-                EntreeFiltre<String>(valeur: e.id, libelle: e.libelle),
-            ],
-            // Un autre enseignant est un autre geste : une autre cle.
-            onChoix: (String? id) => setState(() {
-              _enseignant = id;
-              _cle = const Uuid().v4();
-              _echec = null;
-            }),
-          ),
+        SelecteurPersonne(
+          key: const ValueKey<String>('cy-individuel-enseignant'),
+          sorte: SortePersonne.enseignant,
+          obligatoire: true,
+          aide: k.aideEnseignant,
+          vide: (titre: k.videTitre, detail: k.videDetail),
+          personnes: ref
+              .watch(enseignantsCoursIndividuelProvider(l.id))
+              .whenData(
+                (List<EnseignantDuCours> lus) => <PersonneProposee>[
+                  for (final EnseignantDuCours e in lus) _personne(e),
+                ],
+              ),
+          choisie: choisi,
+          // Un autre enseignant est un autre geste : une autre cle.
+          onChoix: (PersonneProposee p) => setState(() {
+            _enseignant = p.id;
+            _cle = const Uuid().v4();
+            _echec = null;
+          }),
+          onReessayer: () =>
+              ref.invalidate(enseignantsCoursIndividuelProvider(l.id)),
         ),
         Ecart.vXxl,
         ActionPrincipale(

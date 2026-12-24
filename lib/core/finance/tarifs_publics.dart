@@ -112,6 +112,10 @@ OffreIndividuelle? offreIndividuelleDepuisTarifs(Object? reponse) {
 abstract interface class PortTarifsPublics {
   /// La reponse du serveur, telle quelle. Leve si la lecture n'a pas abouti.
   Future<Object?> lire();
+
+  /// Vrai quand ce serveur sait recevoir une demande de cours individuel. Une
+  /// fonction absente (migration pas encore installee) ou une panne disent non.
+  Future<bool> coursIndividuelOuvert();
 }
 
 /// L'adaptateur reel : `tarifs_publics()`, ouverte sans connexion.
@@ -123,6 +127,15 @@ class TarifsPublicsSupabase implements PortTarifsPublics {
 
   @override
   Future<Object?> lire() => _client.rpc<Object?>('tarifs_publics');
+
+  @override
+  Future<bool> coursIndividuelOuvert() async {
+    try {
+      return await _client.rpc<Object?>('cours_individuel_ouvert') == true;
+    } on Object {
+      return false;
+    }
+  }
 }
 
 /// Le port employe par l'application.
@@ -144,11 +157,17 @@ final FutureProvider<
 >
 offreDesCoursProvider = FutureProvider((Ref ref) async {
   try {
-    final Object? lu = await ref.watch(portTarifsPublicsProvider).lire();
+    final PortTarifsPublics port = ref.watch(portTarifsPublicsProvider);
+    final Object? lu = await port.lire();
+    final OffreIndividuelle? offre = offreIndividuelleDepuisTarifs(lu);
     return (
       classe: VersionMagasin.active ? null : prixDepuisTarifs(lu),
       tailles: taillesDepuisTarifs(lu),
-      individuel: offreIndividuelleDepuisTarifs(lu),
+      // Le site montre deja l'offre ; l'application ne la propose que si le
+      // serveur sait en recevoir la demande.
+      individuel: offre != null && await port.coursIndividuelOuvert()
+          ? offre
+          : null,
     );
   } on Object {
     return (classe: null, tailles: null, individuel: null);

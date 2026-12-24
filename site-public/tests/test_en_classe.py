@@ -18,6 +18,8 @@ import unittest.mock
 from html.parser import HTMLParser
 from pathlib import Path
 
+import balises
+
 SITE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SITE))
 SPEC = importlib.util.spec_from_file_location("build_site_en_classe", SITE / "build_site.py")
@@ -64,7 +66,7 @@ def lire(langue: str, page: str, offre: bool = True) -> str:
 
 
 def sans_script(page: str) -> str:
-    return re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S)
+    return balises.sans(page, "script", "style")
 
 
 def dite(langue: str, phrase: str) -> str:

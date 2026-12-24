@@ -44,9 +44,18 @@ import '../../support/harnais.dart';
 
 /// `tarifs_publics()`, avec l'offre individuelle quand [offre] est vrai.
 class _Tarifs implements PortTarifsPublics {
-  const _Tarifs({this.offre = true});
+  const _Tarifs({this.offre = true, this.ouvert = true, this.prix});
 
   final bool offre;
+
+  /// Faux : le serveur montre l'offre mais ne recoit pas encore la demande.
+  final bool ouvert;
+
+  /// Le prix enfant et les seances lus a chaque fois ; nul : 79 \$ et 3.
+  final (int, int) Function()? prix;
+
+  @override
+  Future<bool> coursIndividuelOuvert() async => ouvert;
 
   @override
   Future<Object?> lire() async => <String, Object?>{
@@ -58,10 +67,10 @@ class _Tarifs implements PortTarifsPublics {
     },
     if (offre)
       'individuel': <String, Object?>{
-        'prixEnfantMineur': 7900,
+        'prixEnfantMineur': prix?.call().$1 ?? 7900,
         'prixAdulteMineur': 8500,
         'dureeMinutes': 45,
-        'seancesParSemaine': 3,
+        'seancesParSemaine': prix?.call().$2 ?? 3,
       },
   };
 }
@@ -114,6 +123,8 @@ class _Formats implements PortFormatCours {
   final List<FormatCours> choisis = <FormatCours>[];
   final List<VoeuVitrine> demandes = <VoeuVitrine>[];
   final List<String> cles = <String>[];
+  final List<OffreLue> lues = <OffreLue>[];
+  RefusChoixVitrine? refus;
   Object? echec;
   DemandeIndividuelle? demande;
   PrixAccorde? accorde;
@@ -139,13 +150,16 @@ class _Formats implements PortFormatCours {
     required String fuseau,
     required String cle,
     required VoeuVitrine voeu,
+    required OffreLue lue,
   }) async {
+    lues.add(lue);
     demandes.add(voeu);
     cles.add(cle);
     if (echec case final Object e) {
       // ignore: only_throw_errors, l'essai choisit l'echec.
       throw e;
     }
+    if (refus case final RefusChoixVitrine r) return ChoixVitrine.refuse(r);
     return const ChoixVitrine.reussi();
   }
 }
@@ -223,6 +237,7 @@ Future<void> _creneaux(
   _Vitrine? vitrine,
   Size taille = const Size(390, 1100),
   bool offre = true,
+  _Tarifs? tarifs,
 }) async {
   _vue(tester, taille);
   await tester.pumpWidget(
@@ -231,7 +246,9 @@ Future<void> _creneaux(
       surcharges: <Override>[
         portVitrineProvider.overrideWithValue(vitrine ?? _Vitrine()),
         portFormatCoursProvider.overrideWithValue(formats),
-        portTarifsPublicsProvider.overrideWithValue(_Tarifs(offre: offre)),
+        portTarifsPublicsProvider.overrideWithValue(
+          tarifs ?? _Tarifs(offre: offre),
+        ),
         reglesAcademieProvider.overrideWith(
           (Ref _) => FauxServiceOffres().regles(),
         ),
@@ -579,6 +596,63 @@ void main() {
         expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
       },
     );
+
+    testWidgets('le serveur ne recoit pas encore la demande : la classe seule, '
+        'meme si l offre est deja publiee', (WidgetTester tester) async {
+      await _creneaux(
+        tester,
+        _Formats(FormatCours.individuel),
+        tarifs: const _Tarifs(ouvert: false),
+      );
+      expect(find.text(t.vitrine.jours1), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('vitrine-format')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('le prix change entre la lecture et l envoi : le nouveau se '
+        'lit, la famille confirme', (WidgetTester tester) async {
+      int prix = 7900;
+      final _Formats f = _Formats(FormatCours.individuel)
+        ..refus = RefusChoixVitrine.offreChangee;
+      await _creneaux(tester, f, tarifs: _Tarifs(prix: () => (prix, 3)));
+      await _joursEtHeure(tester);
+      await _toucher(tester, find.text(t.commun.continuer));
+      prix = 8900;
+      await _toucher(tester, find.text(t.vitrine.envoyer));
+      expect(f.lues.single.prixMineur, 7900);
+      expect(f.lues.single.dureeMinutes, 45);
+      expect(
+        find.text(
+          t.choixCours.prixChange(
+            prix: formaterMontant(const Montant(8900, 'USD')),
+          ),
+        ),
+        findsOneWidget,
+      );
+      // Toujours sur « Verifier » : rien n'est parti.
+      expect(find.text(t.vitrine.verifierQuestion), findsOneWidget);
+      f.refus = null;
+      await _toucher(tester, find.text(t.vitrine.envoyer));
+      expect(f.lues.last.prixMineur, 8900);
+      expect(f.cles.first, isNot(f.cles.last));
+      expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
+    });
+
+    testWidgets('le nombre de seances change : retour aux jours, avec la '
+        'phrase', (WidgetTester tester) async {
+      int seances = 3;
+      final _Formats f = _Formats(FormatCours.individuel)
+        ..refus = RefusChoixVitrine.offreChangee;
+      await _creneaux(tester, f, tarifs: _Tarifs(prix: () => (7900, seances)));
+      await _joursEtHeure(tester);
+      await _toucher(tester, find.text(t.commun.continuer));
+      seances = 2;
+      await _toucher(tester, find.text(t.vitrine.envoyer));
+      expect(find.text(t.choixCours.vosJoursQuestion(n: 2)), findsOneWidget);
+      expect(find.text(t.choixCours.offreChangee), findsOneWidget);
+    });
 
     testWidgets('l offre pas lue : le parcours de toujours, sans rappel', (
       WidgetTester tester,

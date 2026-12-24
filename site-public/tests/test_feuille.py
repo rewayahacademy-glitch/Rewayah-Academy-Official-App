@@ -16,6 +16,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SITE))
+import balises  # noqa: E402
 import build_site  # noqa: E402
 
 F = build_site.feuille_mod
@@ -30,7 +31,7 @@ def feuille(css: str, corps: str = "", racine: str = 'lang="fr"', scripts: dict[
     """La feuille ecrite dans une page d'essai ; `scripts` : les fichiers que la page charge."""
     tete = "".join(f'<script src="/fr/assets/{nom}" defer></script>' for nom in scripts or {})
     rendu = F.poser(page(corps, racine, tete), css, lambda src: (scripts or {}).get(src.rsplit("/", 1)[-1], ""))
-    return re.search(r"<style>(.*?)</style>", rendu, re.S).group(1)
+    return balises.contenus(rendu, "style")[0]
 
 
 class CeQuiReste(unittest.TestCase):
@@ -142,7 +143,7 @@ class LeVraiSite(unittest.TestCase):
         for nom, source in self.pages.items():
             if "<style>" not in source or nom.name == "verifier.html":
                 continue
-            regles = re.search(r"<style>(.*?)</style>", source, re.S).group(1)
+            regles = balises.contenus(source, "style")[0]
             nommees = set(re.findall(r"\.([A-Za-z_][\w-]*)", regles))
             classes = {c for valeur in re.findall(r' class="([^"]*)"', source) for c in valeur.split()}
             with self.subTest(page=str(nom)):

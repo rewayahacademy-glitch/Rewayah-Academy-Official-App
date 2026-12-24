@@ -31,6 +31,7 @@ class FormatCoursSupabase implements PortFormatCours {
     required String fuseau,
     required String cle,
     required VoeuVitrine voeu,
+    required OffreLue lue,
   }) async {
     final Object? reponse = await _client.rpc<Object?>(
       'demander_cours_individuel',
@@ -39,6 +40,11 @@ class FormatCoursSupabase implements PortFormatCours {
         'p_fuseau': fuseau,
         'p_cle': cle,
         'p_voeu': voeu.versJson(),
+        'p_lu': <String, Object?>{
+          'duree_minutes': lue.dureeMinutes,
+          'seances_semaine': lue.seancesSemaine,
+          'prix_mineur': lue.prixMineur,
+        },
       },
     );
     if (reponse is! Map) {

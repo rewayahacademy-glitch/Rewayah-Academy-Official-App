@@ -169,6 +169,39 @@ class FauxDemandesCreneaux implements PortDemandesCreneaux {
     return const ReponseGeste(ok: true, code: 'fait');
   }
 
+  /// Les enseignants du cours individuel ; une erreur se leve.
+  Object enseignantsDuCours = const <EnseignantDuCours>[
+    EnseignantDuCours(
+      id: 'ens-1',
+      nom: 'Maryam Fictive',
+      identifiant: 'RA-26-0001',
+      etat: EtatEnseignantCours.libre,
+    ),
+    EnseignantDuCours(
+      id: 'ens-2',
+      nom: 'Salma Fictive',
+      identifiant: 'RA-26-0002',
+      etat: EtatEnseignantCours.horsDisponibilites,
+    ),
+    EnseignantDuCours(
+      id: 'ens-3',
+      nom: 'Zaynab Fictive',
+      identifiant: 'RA-26-0003',
+      etat: EtatEnseignantCours.pris,
+    ),
+  ];
+
+  /// Le refus de la creation du cours individuel, ou `null`.
+  Exception? refusIndividuel;
+
+  @override
+  Future<List<EnseignantDuCours>> enseignantsCoursIndividuel(
+    String demande,
+  ) async => switch (enseignantsDuCours) {
+    final List<EnseignantDuCours> l => l,
+    final Object e => throw Exception('$e'),
+  };
+
   @override
   Future<ReponseGeste> creerCoursIndividuel(
     String demande, {
@@ -177,6 +210,7 @@ class FauxDemandesCreneaux implements PortDemandesCreneaux {
     required String cle,
   }) async {
     appels.add('individuel:$demande:$enseignant');
+    if (refusIndividuel case final Exception e) throw e;
     return const ReponseGeste(ok: true, code: 'fait');
   }
 }

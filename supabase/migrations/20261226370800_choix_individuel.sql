@@ -39,16 +39,18 @@ BEGIN
     ('private.suivi_attente_notifier_pret(uuid)', '6036837c5367ce34433ee512679e1fed'),
     ('inscrire_titulaire(text,text,text,gender,text,boolean,jsonb,text,text,text)', '43d489c24d0310e5940ce84cb91481ba'),
     ('creer_cours_individuel(uuid,text,text,text,jsonb,text,bigint,smallint)', '698f3b458cf21b3d11aeb3be009ff157'),
-    ('private.inscription_etapes()', 'a3cd1599a50c06058ada41486dbcd98d')
+    ('private.inscription_etapes()', 'a3cd1599a50c06058ada41486dbcd98d'),
+    ('compteurs_gestion_eleves()', '6cb2884a61ae13921c4fd8eb567d1a06'),
+    ('push_reserver(integer)', '294897bbb2932e27b5cae76ee5347235')
   ) AS t(f, attendu) LOOP
     SELECT pg_catalog.md5(p.prosrc) INTO v_md5 FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure(v_x.f);
     IF v_md5 IS DISTINCT FROM v_x.attendu THEN
       RAISE EXCEPTION 'choix du cours : % n''est pas celle attendue (%), rien n''est installe', v_x.f, coalesce(v_md5, 'absente');
     END IF;
   END LOOP;
-  FOREACH v_md5 IN ARRAY ARRAY['public.demander_cours_individuel(uuid,text,uuid,jsonb)', 'public.choisir_format_cours(uuid,text)',
+  FOREACH v_md5 IN ARRAY ARRAY['public.demander_cours_individuel(uuid,text,uuid,jsonb,jsonb)', 'public.choisir_format_cours(uuid,text)',
     'public.formats_cours_foyer()', 'private.apprenants_format(uuid,jsonb)', 'public.creer_cours_individuel_depuis_demande(uuid,uuid,bigint,text,text,uuid)',
-    'private.fac_prix_accorde(uuid,date,text,bigint)',
+    'private.fac_prix_accorde(uuid,date,text,bigint)', 'public.cours_individuel_ouvert()', 'public.enseignants_cours_individuel(uuid)',
     'private.ind_creer(uuid,text,text,text,jsonb,text,bigint,smallint,text,text)'] LOOP
     IF pg_catalog.to_regprocedure(v_md5) IS NOT NULL THEN
       RAISE EXCEPTION 'choix du cours : % existe deja, rien n''est refait', v_md5;
@@ -1884,6 +1886,11 @@ BEGIN
            contre_proposition_repondue_le = pg_catalog.now(),
            updated_at = pg_catalog.now()
      WHERE id = p_demande;
+    -- La famille a pris une classe : le choix retenu pour l'eleve le dit aussi.
+    IF v_classe IS NOT NULL THEN
+      UPDATE public.student_profiles SET format_souhaite = 'classe'
+       WHERE profile_id = v_d.eleve_id AND format_souhaite = 'individuel';
+    END IF;
   ELSE
     UPDATE public.demandes_horaires_famille
        SET contre_proposition_reponse = 'refusee', contre_proposition_repondue_le = pg_catalog.now(),
@@ -2640,7 +2647,14 @@ BEGIN
   VALUES (v_classe, pg_catalog.date_trunc('month', pg_catalog.now())::date, p_prix_mineur, auth.uid());
   IF p_enseignant IS NOT NULL THEN
     PERFORM app_private.verifier_affectation_enseignant(v_classe, p_enseignant, false);
-    UPDATE public.groupes SET teacher_id = p_enseignant, etat = 'active' WHERE id = v_classe;
+    BEGIN
+      UPDATE public.groupes SET teacher_id = p_enseignant, etat = 'active' WHERE id = v_classe;
+    EXCEPTION WHEN exclusion_violation THEN
+      -- Comme creer_classe_creneaux_admin (C1) : le refus nomme le cours et l'heure du conflit.
+      UPDATE public.groupes SET teacher_id = p_enseignant WHERE id = v_classe;
+      PERFORM app_private.verifier_horaire_contre_seances_planifiees(v_classe);
+      RAISE;
+    END;
     PERFORM public.materialiser_seances_groupe(v_classe);
   END IF;
   PERFORM public.log_sensitive_access('cours_individuel_cree', 'groupes', v_classe::text,
@@ -2711,8 +2725,27 @@ $function$;
 REVOKE ALL ON FUNCTION public.choisir_format_cours(uuid, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.choisir_format_cours(uuid, text) TO authenticated;
 
+-- L'application ne propose le cours individuel que si le serveur sait le recevoir. Elle le demande ici, avant meme qu'un compte
+-- existe : tant que cette migration n'est pas installee, la fonction manque et seule la classe se propose. Une fonction a part, et
+-- non une cle de plus dans tarifs_publics() : le site public refuse une reponse dont les cles ne sont pas exactement les siennes.
+CREATE FUNCTION public.cours_individuel_ouvert()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT private.offre_individuelle() IS NOT NULL;
+$function$;
+REVOKE ALL ON FUNCTION public.cours_individuel_ouvert() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.cours_individuel_ouvert() TO anon, authenticated;
+COMMENT ON FUNCTION public.cours_individuel_ouvert() IS
+  'CHOIX-DU-COURS (24/12/2026) : guard_type=PUBLIC_READ_WHITELIST ; owner=postgres ; search_path="" ; lecture publique voulue, un booleen sans donnee de personne.';
+
 -- Demander un cours individuel : les jours et l'heure de la famille, la duree et le prix du reglage, ecrits sur la demande.
-CREATE FUNCTION public.demander_cours_individuel(p_eleve_id uuid, p_fuseau text, p_cle uuid, p_voeu jsonb)
+-- [p_lu] : ce que la famille avait sous les yeux (duree_minutes, seances_semaine, prix_mineur ; un prix null quand l'ecran n'en
+-- montre aucun, la version des magasins). Si le reglage a change depuis, rien n'est ecrit : la famille relit, puis confirme.
+CREATE FUNCTION public.demander_cours_individuel(p_eleve_id uuid, p_fuseau text, p_cle uuid, p_voeu jsonb, p_lu jsonb)
 RETURNS jsonb
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -2751,7 +2784,7 @@ BEGIN
 
   PERFORM pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended('ge:cle:' || v_acteur::text || ':' || p_cle::text, 0));
-  v_emp := pg_catalog.md5(pg_catalog.jsonb_build_object('e', p_eleve_id, 'f', p_fuseau, 'v', v_voeu)::text);
+  v_emp := pg_catalog.md5(pg_catalog.jsonb_build_object('e', p_eleve_id, 'f', p_fuseau, 'v', v_voeu, 'l', p_lu)::text);
   SELECT i.* INTO v_i FROM private.ge_idempotence i WHERE i.acteur_id = v_acteur AND i.cle = p_cle;
   IF FOUND THEN
     IF v_i.geste = 'demander_cours_individuel' AND v_i.empreinte = v_emp THEN
@@ -2784,6 +2817,17 @@ BEGIN
     RETURN private.vitrine_refuser(v_acteur, p_eleve_id, v_foyer, v_code, 'individuel');
   END IF;
 
+  v_prix := CASE v_sujet ->> 'type_public' WHEN 'adulte' THEN (v_offre ->> 'prixAdulteMineur')::bigint
+                                           ELSE (v_offre ->> 'prixEnfantMineur')::bigint END;
+  -- L'offre lue doit etre celle d'aujourd'hui : jamais un prix, une duree ou un nombre de seances que la famille n'a pas vus.
+  IF p_lu IS NULL OR pg_catalog.jsonb_typeof(p_lu) <> 'object'
+     OR p_lu -> 'duree_minutes' IS DISTINCT FROM pg_catalog.to_jsonb(v_duree)
+     OR p_lu -> 'seances_semaine' IS DISTINCT FROM pg_catalog.to_jsonb(v_seances)
+     OR (coalesce(p_lu -> 'prix_mineur', 'null'::jsonb) <> 'null'::jsonb
+         AND p_lu -> 'prix_mineur' IS DISTINCT FROM pg_catalog.to_jsonb(v_prix)) THEN
+    RETURN private.vitrine_refuser(v_acteur, p_eleve_id, v_foyer, 'offre_changee', 'individuel');
+  END IF;
+
   SELECT pg_catalog.array_agg(q.jour::smallint ORDER BY q.jour), pg_catalog.array_agg(q.heure::smallint ORDER BY q.jour),
          pg_catalog.array_agg(q.minute::smallint ORDER BY q.jour)
     INTO v_jours, v_heures, v_minutes
@@ -2798,8 +2842,6 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.unnest(v_minutes) x WHERE x <> 0) THEN
     v_minutes := NULL;
   END IF;
-  v_prix := CASE v_sujet ->> 'type_public' WHEN 'adulte' THEN (v_offre ->> 'prixAdulteMineur')::bigint
-                                           ELSE (v_offre ->> 'prixEnfantMineur')::bigint END;
 
   -- Une seule demande vivante par eleve, comme pour une classe.
   SELECT d.* INTO v_d FROM public.demandes_horaires_famille d
@@ -2844,8 +2886,8 @@ BEGIN
   RETURN v_reponse;
 END;
 $function$;
-REVOKE ALL ON FUNCTION public.demander_cours_individuel(uuid, text, uuid, jsonb) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.demander_cours_individuel(uuid, text, uuid, jsonb) TO authenticated;
+REVOKE ALL ON FUNCTION public.demander_cours_individuel(uuid, text, uuid, jsonb, jsonb) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.demander_cours_individuel(uuid, text, uuid, jsonb, jsonb) TO authenticated;
 
 -- Ce que la famille a choisi, eleve par eleve, et sa demande individuelle vivante (en attente, ou devenue un cours). Lecture seule.
 -- Ce que coute un mois a ce prix-la, avec ce que la direction a accorde a l'eleve (prix special, bourse, acces offert) ; null
@@ -2894,7 +2936,9 @@ BEGIN
                   ORDER BY a.cree_le DESC, a.id LIMIT 1), 'classe'),
              'demande', CASE WHEN d.id IS NULL THEN NULL ELSE pg_catalog.jsonb_build_object(
                 'id', d.id, 'duree_minutes', d.duree_minutes, 'seances_semaine', d.seances_semaine,
-                'prix_mineur', d.prix_mineur, 'envoyee_le', private.cy_iso(d.created_at)) END,
+                -- Un eleve mineur ne recoit aucun prix.
+                'prix_mineur', CASE WHEN public.app_role() = 'guardian' OR sp.student_type = 'autonomous' THEN d.prix_mineur END,
+                'envoyee_le', private.cy_iso(d.created_at)) END,
              -- Le prix que la direction a accorde, pour chaque facon de suivre ses cours ; jamais dit a un eleve mineur.
              'prix_accorde', CASE WHEN public.app_role() = 'guardian' OR sp.student_type = 'autonomous' THEN (
                 SELECT pg_catalog.jsonb_build_object(
@@ -2952,6 +2996,8 @@ DECLARE
   v_res jsonb;
   v_code text;
   v_msg text;
+  v_detail text;
+  v_conflit jsonb;
 BEGIN
   v_o := private.ge_ouvrir(v_g, p_cle, pg_catalog.jsonb_build_object('demande', p_demande, 'enseignant', p_enseignant,
            'prix', p_prix_mineur, 'libelle', nullif(pg_catalog.btrim(p_libelle), '')), p_motif);
@@ -3010,8 +3056,19 @@ BEGIN
     IF SQLSTATE IN ('42501', '40001', '40P01', '55P03', '57014') THEN
       RAISE;
     END IF;
-    GET STACKED DIAGNOSTICS v_msg = MESSAGE_TEXT;
-    RETURN private.ge_refuser(v_g, v_o, coalesce(v_code, 'creation_impossible'),
+    GET STACKED DIAGNOSTICS v_msg = MESSAGE_TEXT, v_detail = PG_EXCEPTION_DETAIL;
+    -- L'enseignant est pris : son autre cours, le jour et l'heure, quand la regle les nomme.
+    IF v_code IS NULL AND v_msg LIKE 'chevauchement%' THEN
+      BEGIN
+        v_conflit := pg_catalog.substring(v_detail, '\{.*\}')::jsonb;
+      EXCEPTION WHEN OTHERS THEN
+        v_conflit := NULL;
+      END;
+      RETURN private.ge_refuser(v_g, v_o, 'enseignant_occupe', pg_catalog.jsonb_strip_nulls(pg_catalog.jsonb_build_object(
+               'classe', v_conflit ->> 'classe', 'jour', v_conflit -> 'jour', 'heure', v_conflit -> 'heure',
+               'minute', v_conflit -> 'minute', 'fuseau', v_conflit ->> 'fuseau')), 'demande', p_demande);
+    END IF;
+    RETURN private.ge_refuser(v_g, v_o, coalesce(v_code, 'cours_impossible'),
              pg_catalog.jsonb_build_object('detail', pg_catalog.left(v_msg, 300), 'sqlstate', SQLSTATE), 'demande', p_demande);
   END;
 
@@ -3035,6 +3092,250 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION public.creer_cours_individuel_depuis_demande(uuid, uuid, bigint, text, text, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.creer_cours_individuel_depuis_demande(uuid, uuid, bigint, text, text, uuid) TO authenticated;
+
+-- Pour la direction : les enseignants que ce cours peut recevoir (genre de l'eleve, langue du cours, recrutes), et ce que
+-- chacun a a l'horaire demande : "libre", "hors_disponibilites" (rien de pris, mais il n'a pas declare ces heures : le cours se
+-- cree quand meme), "pris" ou "heures_pleines" (la creation serait refusee). Les libres d'abord. Lecture seule.
+CREATE FUNCTION public.enseignants_cours_individuel(p_demande uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+SET jit = off
+AS $function$
+DECLARE
+  v_d public.demandes_horaires_famille%ROWTYPE;
+  v_genre public.gender;
+  v_masque boolean := coalesce(public.agent_identite_masquee(), false);
+  v_seule integer := public.app_config_int('session_duration_minutes', 60);
+BEGIN
+  PERFORM private.exiger_capacite('classes.placer');
+  IF NOT private.ind_direction() THEN
+    RAISE EXCEPTION 'reserve a la direction' USING ERRCODE = '42501';
+  END IF;
+  SELECT d.* INTO v_d FROM public.demandes_horaires_famille d WHERE d.id = p_demande AND d.format = 'individuel';
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'demande individuelle introuvable' USING ERRCODE = 'P0002';
+  END IF;
+  SELECT p.gender INTO v_genre FROM public.profiles p WHERE p.id = v_d.eleve_id;
+  RETURN coalesce((
+    WITH voulu AS MATERIALIZED (
+      SELECT v_d.jours[i]::integer AS jour, v_d.heures_locales[i]::integer AS heure,
+             coalesce(v_d.minutes_locales[i], 0)::integer AS minute, v_d.duree_minutes::integer AS duree
+        FROM pg_catalog.generate_subscripts(v_d.jours, 1) i
+    ), ens AS MATERIALIZED (
+      SELECT p.id, p.immutable_id AS identifiant, tp.weekly_hours_cap AS plafond,
+             CASE WHEN v_masque THEN p.immutable_id
+                  ELSE coalesce(nullif(pg_catalog.btrim(pg_catalog.concat_ws(' ', p.first_name, p.last_name)), ''), p.immutable_id)
+             END AS nom
+        FROM public.profiles p
+        JOIN public.teacher_profiles tp ON tp.profile_id = p.id AND tp.deleted_at IS NULL AND tp.kyc_status = 'approved'
+       WHERE p.role = 'teacher' AND p.deleted_at IS NULL AND p.gender = v_genre
+         AND p.account_status IN ('active', 'provisional_active')
+         AND (p.access_until IS NULL OR p.access_until > pg_catalog.now())
+         AND (v_d.langue_code IS NULL OR v_d.langue_code = ANY (tp.languages))
+         AND private.enseignant_recrute(p.id)
+    ), occupe AS MATERIALIZED (
+      SELECT g.teacher_id AS id, s.jour, s.heure, s.minute, g.timezone_iana AS fuseau, s.duree
+        FROM public.groupes g
+        CROSS JOIN LATERAL app_private.creneaux_de_classe_minutes(g.id) s(jour, heure, minute, duree)
+       WHERE g.ended_at IS NULL AND g.etat = 'active' AND g.teacher_id IN (SELECT e.id FROM ens e)
+      UNION ALL
+      SELECT a.teacher_id, w.weekday::integer, w.hour_local::integer, 0, w.timezone_iana, v_seule
+        FROM public.teacher_student_assignments a
+        JOIN public.weekly_availability w ON w.profile_id = a.student_id
+       WHERE a.ended_at IS NULL AND a.teacher_id IN (SELECT e.id FROM ens e)
+    ), lu AS (
+      SELECT e.id, e.nom, e.identifiant,
+             EXISTS (SELECT 1 FROM occupe o CROSS JOIN voulu v
+                      WHERE o.id = e.id AND app_private.creneaux_recurrents_se_chevauchent_durees_minutes(
+                              v.jour, v.heure, v.minute, v_d.fuseau_iana, v.duree,
+                              o.jour, o.heure, o.minute, o.fuseau, o.duree))
+             OR EXISTS (SELECT 1 FROM public.sessions s CROSS JOIN voulu v
+                         WHERE s.teacher_id = e.id AND s.groupe_id IS NULL AND s.deleted_at IS NULL
+                           AND s.status NOT IN ('canceled') AND s.ended_at > pg_catalog.now()
+                           AND app_private.creneau_recurrent_chevauche_session(
+                                 v.jour, v.heure, v_d.fuseau_iana, v.minute + v.duree, s.started_at, s.ended_at)) AS pris,
+             e.plafond IS NULL OR (coalesce((SELECT pg_catalog.sum(o.duree) FROM occupe o WHERE o.id = e.id), 0)
+                                   + (SELECT pg_catalog.sum(v.duree) FROM voulu v)) / 60.0 > e.plafond AS plein,
+             NOT EXISTS (SELECT 1 FROM voulu v
+                          WHERE NOT app_private.creneau_couvert_par_disponibilites(
+                                      e.id, v.jour, v.heure, v_d.fuseau_iana, v.minute + v.duree)) AS declare
+        FROM ens e
+    ), etat AS (
+      SELECT l.id, l.nom, l.identifiant, CASE WHEN l.pris THEN 'pris' WHEN l.plein THEN 'heures_pleines'
+                               WHEN l.declare THEN 'libre' ELSE 'hors_disponibilites' END AS etat FROM lu l
+    )
+    SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', x.id, 'nom', x.nom, 'identifiant', x.identifiant, 'etat', x.etat)
+             ORDER BY pg_catalog.array_position(ARRAY['libre', 'hors_disponibilites', 'pris', 'heures_pleines'], x.etat),
+                      pg_catalog.lower(x.nom), x.id)
+      FROM etat x), '[]'::jsonb);
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.enseignants_cours_individuel(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.enseignants_cours_individuel(uuid) TO authenticated;
+
+-- "A ouvrir" compte les classes a former : jamais un cours individuel.
+CREATE OR REPLACE FUNCTION public.compteurs_gestion_eleves()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_acteur uuid;
+  v_insc boolean := coalesce(private.a_capacite('inscriptions.voir'), false);
+  v_el boolean := coalesce(private.a_capacite('eleves.voir'), false);
+  v_cl boolean := coalesce(private.a_capacite('classes.voir'), false);
+  v_jour date := private.ge_jour();
+  v_ins jsonb := NULL;
+  v_ele jsonb := NULL;
+  v_cla jsonb := NULL;
+  v_mes integer := 0;
+BEGIN
+  IF NOT (v_insc OR v_el OR v_cl) THEN
+    RAISE EXCEPTION 'capacite requise : inscriptions.voir, eleves.voir ou classes.voir' USING ERRCODE = '42501';
+  END IF;
+  SELECT a.profile_id INTO v_acteur FROM private.ge_acteur() a;
+
+  IF v_insc THEN
+    v_ins := pg_catalog.jsonb_build_object(
+      'aDecider', (SELECT pg_catalog.count(*)::integer FROM public.candidatures c
+                    WHERE c.type_code IN ('famille', 'eleve_adulte') AND c.issue = 'en_cours' AND c.etape = 'recue'),
+      'aCompleter', (SELECT pg_catalog.count(*)::integer FROM public.candidatures c
+                      WHERE c.type_code IN ('famille', 'eleve_adulte') AND c.issue = 'en_cours'
+                        AND c.etape = 'prequalification' AND c.etat = 'a_completer'),
+      'interrompues', (SELECT pg_catalog.count(*)::integer
+                         FROM public.households h
+                         JOIN public.profiles t ON t.id = private.ge_titulaire_du_foyer(h.id) AND t.deleted_at IS NULL
+                        WHERE h.deleted_at IS NULL
+                          AND NOT EXISTS (SELECT 1 FROM public.candidatures c
+                                           WHERE c.type_code IN ('famille', 'eleve_adulte') AND c.profile_id = t.id)
+                          AND NOT EXISTS (SELECT 1 FROM public.profiles m
+                                            JOIN public.student_profiles sp ON sp.profile_id = m.id AND sp.deleted_at IS NULL
+                                           WHERE m.household_id = h.id AND m.deleted_at IS NULL)
+                          AND NOT EXISTS (SELECT 1 FROM private.comptes_officiels o WHERE o.profile_id = t.id)));
+  END IF;
+
+  IF v_el THEN
+    SELECT pg_catalog.jsonb_build_object(
+             'sansClasse', pg_catalog.count(*) FILTER (WHERE e.phase = 'accepte_sans_classe')::integer,
+             'enPause', pg_catalog.count(*) FILTER (WHERE e.phase = 'en_pause')::integer,
+             'suspendus', pg_catalog.count(*) FILTER (WHERE e.phase = 'suspendu')::integer,
+             'aSuivre', pg_catalog.count(*) FILTER (WHERE e.phase <> 'parti' AND sg.eleve_id IS NOT NULL)::integer)
+      INTO v_ele
+      FROM private.ge_eleves_phases(v_jour) e
+      LEFT JOIN private.ge_signalees(v_jour) sg ON sg.eleve_id = e.eleve_id
+     WHERE e.officiel AND NOT private.est_compte_test(e.eleve_id);
+  END IF;
+
+  IF v_cl THEN
+    v_cla := pg_catalog.jsonb_build_object(
+      'aOuvrir', (SELECT pg_catalog.count(DISTINCT d.eleve_id)::integer
+                    FROM public.demandes_horaires_famille d
+                   WHERE d.etat = 'envoyee' AND d.format = 'classe' AND NOT private.est_compte_test(d.eleve_id)
+                     AND NOT EXISTS (SELECT 1 FROM public.groupe_membres gm
+                                      WHERE gm.student_id = d.eleve_id AND gm.left_at IS NULL)),
+      'seancesReportees', (SELECT pg_catalog.count(*)::integer
+                             FROM public.seances_reportees sr
+                             JOIN public.groupes g ON g.id = sr.groupe_id AND g.ended_at IS NULL AND NOT private.est_classe_test(g.id)
+                            WHERE sr.seance_nouvelle_id IS NULL),
+      'remplacementsNonPourvus', (SELECT pg_catalog.count(*)::integer
+                                    FROM public.sessions s
+                                   WHERE s.deleted_at IS NULL AND s.status IN ('planned', 'preflight')
+                                     AND s.started_at > pg_catalog.now()
+                                     AND EXISTS (SELECT 1 FROM public.remplacements_seance r
+                                                  WHERE r.session_id = s.id AND r.evenement = 'absence_declaree')
+                                     AND NOT EXISTS (SELECT 1 FROM public.remplacements_seance r
+                                                      WHERE r.session_id = s.id AND r.evenement = 'remplacement_pris')),
+      'aSurveiller', (SELECT pg_catalog.count(*)::integer FROM private.cl_etat(v_jour) e WHERE e.a_surveiller AND NOT private.est_classe_test(e.id)),
+      'creneauxBrouillon', (SELECT pg_catalog.count(*)::integer FROM public.offres_horaires o WHERE o.etat = 'brouillon'));
+  END IF;
+
+  SELECT pg_catalog.count(*)::integer INTO v_mes
+    FROM private.foyer_responsables r WHERE r.responsable_id = v_acteur AND r.clos_le IS NULL;
+
+  RETURN pg_catalog.jsonb_build_object(
+    'inscriptions', v_ins, 'eleves', v_ele || pg_catalog.jsonb_build_object('situations', private.ge_compteurs_situations(v_jour)), 'classes', v_cla,
+    'mesDossiers', coalesce(v_mes, 0), 'calculeLe', pg_catalog.clock_timestamp());
+END;
+$function$;
+
+-- La notification sur le telephone sait qu'il s'agit d'un cours individuel.
+CREATE OR REPLACE FUNCTION public.push_reserver(p_lot integer DEFAULT 20)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_ids uuid[];
+BEGIN
+  -- Plus d'appareil actif : la ligne sort de la file, sans envoi.
+  UPDATE public.push_sortants s
+     SET statut = 'sans_appareil'
+   WHERE s.statut = 'en_attente'
+     AND NOT EXISTS (SELECT 1 FROM public.abonnements_push a
+                      WHERE a.profile_id = s.destinataire AND a.retire_le IS NULL);
+
+  WITH choisis AS (
+    SELECT s.id FROM public.push_sortants s
+     WHERE ((s.statut = 'en_attente' AND s.prochaine_tentative <= pg_catalog.now())
+        OR (s.statut = 'envoi' AND s.reserve_le < pg_catalog.now() - interval '10 minutes'))
+     -- 23/12/2026 : pendant une seance, rien qui ne la concerne pas ; la ligne reste en attente jusqu'a la sortie.
+       AND NOT (private.push_attend_la_sortie(s.evenement) AND private.est_en_salle(s.destinataire))
+     -- H3 : une diffusion (annonce) passe apres toute alerte.
+     ORDER BY (s.evenement = 'annonce_direction'), s.prochaine_tentative
+     LIMIT LEAST(GREATEST(coalesce(p_lot, 20), 1), 100)
+     FOR UPDATE SKIP LOCKED
+  ), pris AS (
+    UPDATE public.push_sortants s
+       SET statut = 'envoi', reserve_le = pg_catalog.now(), tentatives = s.tentatives + 1
+      FROM choisis WHERE s.id = choisis.id
+    RETURNING s.id
+  )
+  SELECT pg_catalog.array_agg(pris.id) INTO v_ids FROM pris;
+
+  RETURN coalesce((
+    SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+             'id', s.id,
+             'evenement', s.evenement,
+             'portee', s.portee,
+             'destination', s.destination,
+             'tag', s.tag,
+             'langue', coalesce(pr.langue_communication, 'fr'),
+             -- H23 : l'heure de la seance chez la personne, quand la notification la porte.
+             'debut_local', n0.params ->> 'debut_local',
+             -- "individuel" : ce qui est pret est un cours individuel, pas une classe.
+             'format', n0.params ->> 'format',
+             -- H25 : cette heure est celle de La Mecque, faute de fuseau enregistre.
+             'heure_mecque', coalesce(n0.params -> 'heure_mecque' = 'true'::jsonb, false),
+             -- H27 (19/12/2026) : pourquoi la seance est annulee ; le code (dit dans la langue de la personne), ou
+             -- "libre" quand la direction a ecrit son texte (lu dans l'application, jamais sur un ecran verrouille).
+             'motif_code', CASE WHEN s.evenement = 'seance_annulee' THEN
+               coalesce(n0.params ->> 'motif_annulation_code',
+                        CASE WHEN n0.params ? 'motif_annulation' THEN 'libre' END) END,
+             -- Le nombre d'alertes ouvertes sous la meme etiquette.
+             'nombre', CASE WHEN s.tag IS NULL THEN 1 ELSE GREATEST(1, (
+               SELECT pg_catalog.count(*)::integer FROM public.notifications n
+                 JOIN private.push_evenements e ON e.evenement = n.evenement
+                WHERE n.destinataire = s.destinataire AND e.tag = s.tag
+                  AND n.geste_requis AND n.geste_fait_le IS NULL AND n.ecartee_le IS NULL)) END,
+             'abonnements', (
+               SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+                        'id', a.id, 'endpoint', a.endpoint, 'p256dh', a.p256dh, 'auth', a.auth)),
+                      '[]'::jsonb)
+                 FROM public.abonnements_push a
+                WHERE a.profile_id = s.destinataire AND a.retire_le IS NULL
+                  AND private.push_hote_autorise(a.endpoint)))
+             ORDER BY (s.evenement = 'annonce_direction'), s.prochaine_tentative)
+      FROM public.push_sortants s
+      JOIN public.profiles pr ON pr.id = s.destinataire
+      LEFT JOIN public.notifications n0 ON n0.id = s.notification_id
+     WHERE s.id = ANY (v_ids)), '[]'::jsonb);
+END;
+$function$;
 
 -- La mesure de l'inscription connait l'etape du choix : sans elle, un arret a cette etape ne se verrait pas.
 CREATE OR REPLACE FUNCTION private.inscription_etapes()
@@ -3089,7 +3390,9 @@ BEGIN
   FOR v IN SELECT p.oid::pg_catalog.regprocedure AS f, pg_catalog.obj_description(p.oid, 'pg_proc') AS c,
                   pg_catalog.md5(pg_catalog.pg_get_functiondef(p.oid)) AS m
              FROM pg_catalog.pg_proc p
-            WHERE p.oid = pg_catalog.to_regprocedure('public.regroupements_c11bis_admin()') LOOP
+            WHERE p.oid IN (pg_catalog.to_regprocedure('public.regroupements_c11bis_admin()'),
+                            pg_catalog.to_regprocedure('public.creer_classe_depuis_regroupement(uuid,uuid,text)'),
+                            pg_catalog.to_regprocedure('public.inscrire_titulaire(text,text,text,public.gender,text,boolean,jsonb,text,text,text)')) LOOP
     IF v.c ~ 'md5_functiondef=[0-9a-f]{32};' THEN
       EXECUTE pg_catalog.format('COMMENT ON FUNCTION %s IS %L', v.f,
         pg_catalog.regexp_replace(v.c, 'md5_functiondef=[0-9a-f]{32};', 'md5_functiondef=' || v.m || ';'));

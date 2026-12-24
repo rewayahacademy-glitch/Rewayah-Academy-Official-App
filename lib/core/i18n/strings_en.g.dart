@@ -2732,7 +2732,9 @@ class _Traductions$choixCours$en extends Traductions$choixCours$fr {
 	@override String get enClasse => 'In a class';
 	@override String prixMois({required Object prix}) => '${prix} a month';
 	@override String prixAccordePuis({required Object mois, required Object prix}) => 'Your price until the end of ${mois}. After that, the standard price: ${prix} a month.';
-	@override String prixOffertPuis({required Object mois, required Object prix}) => 'Free until the end of ${mois}. After that, the standard price: ${prix} a month.';
+	@override String prixOffertPuis({required Object mois, required Object prix}) => 'Nothing to pay until the end of ${mois}. After that, the standard price: ${prix} a month.';
+	@override String prixChange({required Object prix}) => 'The price has changed: ${prix} a month. Check it, then resend.';
+	@override String get offreChangee => 'The private lessons have changed since you read them. Check them again, then resend.';
 	@override String get memeEnseignant => 'The same teacher every session';
 	@override String get individuel => 'Private lessons';
 	@override String get surDemande => 'On request';
@@ -10246,6 +10248,7 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get enseignantAffecteSoi => 'A teacher has been assigned to your class.';
 	@override String get toutEstPret => 'All set: see the tracking of your request.';
 	@override String get toutEstPretSoi => 'All set: your class, your teacher and your first class are confirmed.';
+	@override String get toutEstPretSoiIndividuel => 'All set: your private lessons, your teacher and your first lesson are confirmed.';
 	@override String toutEstPretPour({required Object prenom}) => 'All set for ${prenom}: see the tracking of the request.';
 	@override String get enseignantAffecteClasse => 'A class is entrusted to you.';
 	@override String remplacementPrisQuand({required Object quand}) => 'The session of ${quand} will be taken by a replacement teacher.';
@@ -16285,6 +16288,8 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get trop_de_demandes => 'A class brings together 6 requests at most: remove some.';
 	@override String sous_minimum({required Object minimum, required Object nb}) => 'A class opens from ${minimum} students (direction setting); requests selected: ${nb}.';
 	@override String get creation_impossible => 'The class is not created: the server refused it. Reload the list and check the requests.';
+	@override String get cours_impossible => 'The lessons were not set up: the server refused. Open the request again and check it.';
+	@override String get enseignant_occupe => 'This teacher is already teaching at this time. Choose another one.';
 	@override String get aucune_contre_proposition => 'No other slot is proposed for this request.';
 	@override String get deja_repondu => 'You already answered this slot.';
 	@override String get echeance_depassee => 'The time to answer has passed. The administration is told.';
@@ -16795,7 +16800,11 @@ class _Traductions$cy$individuel$en extends Traductions$cy$individuel$fr {
 	@override String get fait => 'Private lessons set up';
 	@override String get prixCours => 'Price of the lessons';
 	@override String get contexte => 'Lessons are set up on the days and at the time requested. The student is placed and the family is told.';
-	@override String get choisir => 'Choose the teacher.';
+	@override String get aideEnseignant => 'Same gender as the student, and speaking the language of the lessons. Those free at this time come first.';
+	@override String get videTitre => 'No teacher for these lessons';
+	@override String get videDetail => 'No active teacher is of the student\'s gender and speaks the language of the lessons. Bring one on board, or talk to the family.';
+	@override String occupe({required Object classe, required Object jour, required Object heure, required Object ville}) => 'This teacher already has “${classe}” on ${jour} at ${heure} (${ville}). Choose another one.';
+	@override late final _Traductions$cy$individuel$etats$en etats = _Traductions$cy$individuel$etats$en._(_root);
 	@override String get motif => 'Private lessons set up from the family\'s request';
 	@override String get succes => 'Private lessons set up. The family has been told.';
 }
@@ -32885,6 +32894,19 @@ class _Traductions$nomsDoubles$verif$lien$en extends Traductions$nomsDoubles$ver
 	@override String get grandParent => 'grandparent';
 	@override String get oncleTante => 'uncle or aunt';
 	@override String get frereSoeur => 'brother or sister';
+}
+
+// Path: cy.individuel.etats
+class _Traductions$cy$individuel$etats$en extends Traductions$cy$individuel$etats$fr {
+	_Traductions$cy$individuel$etats$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get libre => 'Free at this time';
+	@override String get horsDisponibilites => 'Has not declared these hours: ask them before setting up the lessons';
+	@override String get pris => 'Already teaching at this time';
+	@override String get heuresPleines => 'Their weekly hours are full';
 }
 
 // Path: cy.detail.genres

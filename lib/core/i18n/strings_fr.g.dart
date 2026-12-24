@@ -5144,6 +5144,12 @@ class Traductions$choixCours$fr {
 	/// fr: 'Accès offert jusqu'à fin {mois}. Ensuite, le prix public : {prix} par mois.'
 	String prixOffertPuis({required Object mois, required Object prix}) => 'Accès offert jusqu\'à fin ${mois}. Ensuite, le prix public : ${prix} par mois.';
 
+	/// fr: 'Le prix a changé : {prix} par mois. Vérifiez, puis envoyez de nouveau.'
+	String prixChange({required Object prix}) => 'Le prix a changé : ${prix} par mois. Vérifiez, puis envoyez de nouveau.';
+
+	/// fr: 'Le cours individuel a changé depuis votre lecture. Relisez-le, puis envoyez de nouveau.'
+	String get offreChangee => 'Le cours individuel a changé depuis votre lecture. Relisez-le, puis envoyez de nouveau.';
+
 	/// fr: 'Le même enseignant à chaque séance'
 	String get memeEnseignant => 'Le même enseignant à chaque séance';
 
@@ -21298,6 +21304,9 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Tout est prêt : votre classe, votre enseignant et votre premier cours sont confirmés.'
 	String get toutEstPretSoi => 'Tout est prêt : votre classe, votre enseignant et votre premier cours sont confirmés.';
 
+	/// fr: 'Tout est prêt : votre cours individuel, votre enseignant et votre première séance sont confirmés.'
+	String get toutEstPretSoiIndividuel => 'Tout est prêt : votre cours individuel, votre enseignant et votre première séance sont confirmés.';
+
 	/// fr: 'Tout est prêt pour {prenom} : consultez le suivi de la demande.'
 	String toutEstPretPour({required Object prenom}) => 'Tout est prêt pour ${prenom} : consultez le suivi de la demande.';
 
@@ -33933,6 +33942,12 @@ class Traductions$ge$codes$fr {
 	/// fr: 'La classe n'est pas créée : le serveur l'a refusée. Rechargez la liste et vérifiez les demandes.'
 	String get creation_impossible => 'La classe n\'est pas créée : le serveur l\'a refusée. Rechargez la liste et vérifiez les demandes.';
 
+	/// fr: 'Le cours n'est pas créé : le serveur l'a refusé. Rouvrez la demande et vérifiez-la.'
+	String get cours_impossible => 'Le cours n\'est pas créé : le serveur l\'a refusé. Rouvrez la demande et vérifiez-la.';
+
+	/// fr: 'Cet enseignant a déjà un cours à cet horaire. Choisissez-en un autre.'
+	String get enseignant_occupe => 'Cet enseignant a déjà un cours à cet horaire. Choisissez-en un autre.';
+
 	/// fr: 'Aucun autre créneau n'est proposé pour cette demande.'
 	String get aucune_contre_proposition => 'Aucun autre créneau n\'est proposé pour cette demande.';
 
@@ -35011,8 +35026,19 @@ class Traductions$cy$individuel$fr {
 	/// fr: 'Le cours est créé aux jours et à l'heure de la demande, l'élève y est placé et la famille est prévenue.'
 	String get contexte => 'Le cours est créé aux jours et à l\'heure de la demande, l\'élève y est placé et la famille est prévenue.';
 
-	/// fr: 'Choisissez l'enseignant.'
-	String get choisir => 'Choisissez l\'enseignant.';
+	/// fr: 'Du genre de l'élève et parlant la langue du cours. Ceux qui sont libres à cet horaire viennent d'abord.'
+	String get aideEnseignant => 'Du genre de l\'élève et parlant la langue du cours. Ceux qui sont libres à cet horaire viennent d\'abord.';
+
+	/// fr: 'Aucun enseignant pour ce cours'
+	String get videTitre => 'Aucun enseignant pour ce cours';
+
+	/// fr: 'Aucun enseignant actif n'est du genre de l'élève et ne parle la langue du cours. Accueillez-en un, ou parlez à la famille.'
+	String get videDetail => 'Aucun enseignant actif n\'est du genre de l\'élève et ne parle la langue du cours. Accueillez-en un, ou parlez à la famille.';
+
+	/// fr: 'Cet enseignant a déjà « {classe} » le {jour} à {heure} ({ville}). Choisissez-en un autre.'
+	String occupe({required Object classe, required Object jour, required Object heure, required Object ville}) => 'Cet enseignant a déjà « ${classe} » le ${jour} à ${heure} (${ville}). Choisissez-en un autre.';
+
+	late final Traductions$cy$individuel$etats$fr etats = Traductions$cy$individuel$etats$fr.internal(_root);
 
 	/// fr: 'Cours individuel créé depuis la demande de la famille'
 	String get motif => 'Cours individuel créé depuis la demande de la famille';
@@ -66605,6 +66631,27 @@ class Traductions$nomsDoubles$verif$lien$fr {
 
 	/// fr: 'frère ou sœur'
 	String get frereSoeur => 'frère ou sœur';
+}
+
+// Path: cy.individuel.etats
+class Traductions$cy$individuel$etats$fr {
+	Traductions$cy$individuel$etats$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Libre à cet horaire'
+	String get libre => 'Libre à cet horaire';
+
+	/// fr: 'N'a pas déclaré ces heures : demandez-lui avant de créer le cours'
+	String get horsDisponibilites => 'N\'a pas déclaré ces heures : demandez-lui avant de créer le cours';
+
+	/// fr: 'Déjà en cours à cet horaire'
+	String get pris => 'Déjà en cours à cet horaire';
+
+	/// fr: 'Ses heures de la semaine sont pleines'
+	String get heuresPleines => 'Ses heures de la semaine sont pleines';
 }
 
 // Path: cy.detail.genres

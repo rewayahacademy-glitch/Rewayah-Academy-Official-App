@@ -273,6 +273,8 @@ NotificationContenu contenuNotificationPour(
       portee,
       '${params['eleve_prenom'] ?? ''}'.trim(),
     )) {
+      ('soi', _) when params['format'] == 'individuel' =>
+        evenements.toutEstPretSoiIndividuel,
       ('soi', _) => evenements.toutEstPretSoi,
       (_, final String prenom) when prenom.isNotEmpty =>
         evenements.toutEstPretPour(prenom: prenom),

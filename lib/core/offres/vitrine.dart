@@ -648,6 +648,10 @@ enum RefusChoixVitrine {
   /// La cle d'envoi a deja servi pour un autre choix.
   cleDejaUtilisee,
 
+  /// Le prix, la duree ou le nombre de seances du cours individuel ont change
+  /// depuis que la famille les a lus.
+  offreChangee,
+
   /// Le serveur refuse pour une autre raison (genre, fratrie, etc.), jamais
   /// dite : la carte n'est plus proposee a cet eleve.
   autre;
@@ -662,6 +666,7 @@ enum RefusChoixVitrine {
     'fuseau_inconnu' => RefusChoixVitrine.fuseauInconnu,
     'langue_inconnue' => RefusChoixVitrine.langueInconnue,
     'creneau_manquant' => RefusChoixVitrine.creneauManquant,
+    'offre_changee' => RefusChoixVitrine.offreChangee,
     'carte_perimee' => RefusChoixVitrine.cartePerimee,
     'place_prise' => RefusChoixVitrine.placePrise,
     'demande_en_cours' => RefusChoixVitrine.demandeEnCours,
