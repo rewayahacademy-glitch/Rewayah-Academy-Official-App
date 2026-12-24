@@ -258,6 +258,8 @@ NotificationContenu contenuNotificationPour(
         t.d1ter.notifications.messageEnfant(prenom: prenom),
       _ => t.d1ter.notifications.message,
     },
+    'classe_validee' when params['format'] == 'individuel' =>
+      evenements.coursIndividuelPret,
     'classe_validee' => evenements.classeValidee,
     'enseignant_affecte' => selonPortee(
       soi: evenements.enseignantAffecteSoi,
@@ -271,6 +273,8 @@ NotificationContenu contenuNotificationPour(
       portee,
       '${params['eleve_prenom'] ?? ''}'.trim(),
     )) {
+      ('soi', _) when params['format'] == 'individuel' =>
+        evenements.toutEstPretSoiIndividuel,
       ('soi', _) => evenements.toutEstPretSoi,
       (_, final String prenom) when prenom.isNotEmpty =>
         evenements.toutEstPretPour(prenom: prenom),

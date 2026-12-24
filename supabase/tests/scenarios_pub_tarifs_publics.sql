@@ -127,12 +127,47 @@ SELECT pg_temp.vrai(NOT EXISTS (
      -- REMB-14 (02/11/2026) : le delai de retractation, public par decision.
      'remboursementDelaiJours',
      -- Cours individuel (directeur, 23/12/2026) : l'offre que le site presente.
-     'individuel','prixEnfantMineur','prixAdulteMineur','dureeMinutes','seancesParSemaine')),
+     'individuel','prixEnfantMineur','prixAdulteMineur','dureeMinutes','seancesParSemaine',
+     -- Visites d'un parent (24/12/2026) : la regle que le site ecrit.
+     'observation','visitesParSeance','secondesParVisite','secondesParSeance')),
   'liste blanche : aucune cle hors liste');
 SELECT pg_temp.vrai(NOT EXISTS (
   SELECT 1 FROM (SELECT j::text AS t FROM pub_a UNION ALL SELECT j::text FROM pub_b) x
    WHERE t ~* '(taux|plafond|marge|budget|publiee|auteur|notes|"id"|_id|uuid|dureeDue|jourSuspension|joursRelance|rails|baseHoraire|famille|household|email)'),
   'aucun mot interdit (paie, marges, identifiants, auteur, notes, familles)');
+
+-- ------------------------------------------------------------------
+-- 4 bis. Les visites d'un parent : les reglages, jamais un nombre en dur
+-- ------------------------------------------------------------------
+SELECT pg_temp.vrai(NOT has_function_privilege('anon', 'private.pub_observation()', 'EXECUTE')
+  AND NOT has_function_privilege('authenticated', 'private.pub_observation()', 'EXECUTE'),
+  'droits : l''aide des visites n''est pas appelable');
+CREATE FUNCTION pg_temp.regler(p_cle text, p_valeur jsonb) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO public.app_config (key, value) VALUES (p_cle, p_valeur)
+  ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+$$;
+-- a. Les reglages d'aujourd'hui, lus en anon.
+SELECT pg_temp.regler('observation.activee', 'true'), pg_temp.regler('observation.ouverture_parents', 'true'),
+       pg_temp.regler('observation.max_visits_per_session', '2'), pg_temp.regler('observation.max_seconds_per_visit', '120'),
+       pg_temp.regler('observation.max_total_seconds', '240');
+SET LOCAL ROLE anon;
+SELECT pg_temp.vrai(public.tarifs_publics() -> 'observation'
+  = '{"visitesParSeance": 2, "secondesParVisite": 120, "secondesParSeance": 240}'::jsonb, 'visites : la regle d''aujourd''hui');
+RESET ROLE;
+-- b. Une autre regle, sans limite par visite : la cle reste, sa valeur est null.
+SELECT pg_temp.regler('observation.max_visits_per_session', '3'), pg_temp.regler('observation.max_seconds_per_visit', 'null'),
+       pg_temp.regler('observation.max_total_seconds', '600');
+SELECT pg_temp.vrai(public.tarifs_publics() -> 'observation'
+  = '{"visitesParSeance": 3, "secondesParVisite": null, "secondesParSeance": 600}'::jsonb, 'visites : une autre regle, sans limite par visite');
+-- c. Observation fermee, par l'un ou l'autre des interrupteurs ; le reste de la reponse demeure.
+SELECT pg_temp.regler('observation.ouverture_parents', 'false');
+SELECT pg_temp.vrai(public.tarifs_publics() -> 'observation' = 'null'::jsonb, 'visites : fermees aux parents');
+SELECT pg_temp.regler('observation.ouverture_parents', 'true'), pg_temp.regler('observation.activee', 'false');
+SELECT pg_temp.vrai(public.tarifs_publics() -> 'observation' = 'null'::jsonb
+  AND public.tarifs_publics() #>> '{courante,version}' = 'v2.0.0', 'visites : observation arretee, les prix restent');
+-- d. Un nombre qui manque ne s'invente pas.
+SELECT pg_temp.regler('observation.activee', 'true'), pg_temp.regler('observation.max_total_seconds', 'null');
+SELECT pg_temp.vrai(public.tarifs_publics() -> 'observation' = 'null'::jsonb, 'visites : un nombre manque, aucun nombre');
 
 -- ------------------------------------------------------------------
 -- 5. Aucun droit nouveau sur les tables

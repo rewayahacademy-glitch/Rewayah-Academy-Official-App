@@ -136,7 +136,11 @@ const MODELES: Record<string, Fabrique> = {
   demande_presentation: (d) => avis(d, 'Se ha recibido una solicitud de presentación', 'Solicitud de presentación recibida',
     'Se ha recibido una solicitud de presentación. Le espera en la aplicación.',
     'Abrir la solicitud', '/tuteur/demandes'),
-  classe_validee: (d) => avis(d, 'Su clase está lista', 'Su clase está lista',
+  classe_validee: (d) => d.format === 'individuel'
+    ? avis(d, 'Sus clases individuales están listas', 'Sus clases individuales están listas',
+      'Ya hay docente: sus clases individuales están listas. Su nombre y el horario están en la aplicación.',
+      'Ver las clases', '/tuteur/demandes')
+    : avis(d, 'Su clase está lista', 'Su clase está lista',
     'La clase correspondiente a su solicitud está lista. Se le avisará en cada nueva etapa.',
     'Ver la clase', '/tuteur/demandes'),
   // SUIVI-ATTENTE (12/11/2026) : courriel de l'enseignant a l'affectation.
@@ -174,14 +178,21 @@ const MODELES: Record<string, Fabrique> = {
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_ES
+    // Un cours individuel n'a pas de nom de classe a dire.
+    const seul = d.format === 'individuel'
+    const dit = precisions(seul ? { ...d, classe: undefined } : d, P, { premiere: true })
     if (d.portee === 'soi') {
       return avis(d, 'Todo está listo para su primera clase', 'Todo está listo',
-        avec('Todo está listo: su clase, su docente y su horario están confirmados.', precisions(d, P, { premiere: true }))
+        avec(seul
+          ? 'Todo está listo: sus clases individuales, su docente y su horario están confirmados.'
+          : 'Todo está listo: su clase, su docente y su horario están confirmados.', dit)
           + ' Puede seguirlo en la aplicación.',
         'Ver el seguimiento', '/eleve')
     }
     return avis(d, 'Todo está listo para la primera clase', 'Todo está listo',
-      avec('Todo está listo: la clase, el docente y el horario están confirmados.', precisions(d, P, { premiere: true }))
+      avec(seul
+          ? 'Todo está listo: las clases individuales, el docente y el horario están confirmados.'
+          : 'Todo está listo: la clase, el docente y el horario están confirmados.', dit)
         + ' Puede seguirlo en la aplicación.',
       'Ver el seguimiento', '/tuteur/demandes')
   },
