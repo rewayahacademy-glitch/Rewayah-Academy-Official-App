@@ -297,5 +297,7 @@ L'image qu'on voit avant de lancer la vidéo. Elle se dessine **en même temps q
   un fichier ; statut WhatsApp, 90 secondes. Un film de plus de trois minutes sort donc couché sur YouTube (Buffer l'accepte : `regularVideo`, quinze minutes au plus, sans image ;
   pas encore essayé), et à la main sur Facebook. Buffer gratuit : dix publications en attente par réseau, et un court YouTube toutes les 24 heures au plus, à la minute près.
 - **Jamais « Partagez » ni « Identifiez quelqu'un » sous une vidéo** : Facebook montre moins ces publications. Une question à la place ; la demande de partage se fait en privé, précise : une famille, une seule.
+- **Poser un film sur Facebook à la main** : Meta Business Suite, sur ordinateur (aide officielle, lue le 24/12/2026) : « Créer un reel », « Publier sur », « Ajouter une vidéo », puis « Miniature » pour importer l'image, le texte sous « Détails du reel »,
+  « Suivant », « Programmer ». Aucune limite de durée annoncée, l'image et l'heure se choisissent : le directeur peut donc le préparer la veille. Au téléphone, l'aide ne parle pas de l'image.
 - **Refaire le relevé** : Buffer `list_posts` pour Facebook (textes, heures, affichages, partages), Metricool pour TikTok, les abonnés et leurs pays, le flux public de YouTube pour ses vues. Regarder les images une par une : c'est ainsi qu'on voit ce que
   deux publications ont vraiment en commun, pas dans leurs textes. Dire à chaque fois sur combien de publications un chiffre repose, et ne jamais promettre « viral ».
