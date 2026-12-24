@@ -260,7 +260,7 @@ L'image qu'on voit avant de lancer la vidéo. Elle se dessine **en même temps q
 - jamais la réponse : la vignette pose la question. Aucun visage réel, aucune page du Coran lisible, aucun chiffre inventé ;
 - la regarder à 110 points de large, rognée de y = 240 à y = 1680 : si l'expression ou le mot ne se lit plus, recommencer ;
 - **après publication**, l'image se change à la main sur YouTube (n'importe quand) et sur Facebook (ordinateur seulement) ; sur TikTok, ce n'est pas sûr. **Avant**, Metricool accepte notre
-  image pour Facebook (`videoThumbnailUrl`) ; Buffer ne prend qu'un moment du film. Rien ne change en ligne sans le directeur.
+  image pour Facebook (`videoThumbnailUrl`), et **Facebook la montre telle quelle** : prouvé le 24/12 à 18 h 30 avec la 40 ; Buffer ne prend qu'un moment du film. Rien ne change en ligne sans le directeur.
 
 **Style gardé par le directeur le 24/12/2026** : « Je garde » sous les trois premières à 5 h 29 (UTC), puis sous les vingt-neuf autres à 5 h 51 (« Vignettes ok »). Aucune de ces trente-deux images ne bouge plus ; les suivantes leur ressemblent.
 

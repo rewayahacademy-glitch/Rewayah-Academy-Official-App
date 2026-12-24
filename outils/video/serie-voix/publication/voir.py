@@ -6,6 +6,7 @@ Pour chaque adresse : en ligne ou absente, l'heure de sortie, les réactions qua
 L'adresse TikTok à donner est `publicUrl`, quand Metricool dit `PUBLISHED`. Tant qu'il dit `AWAITING_CONFIRMATION`, le numéro qu'il montre est provisoire : sa page répond « item doesn't
 exist » alors que la vidéo est en ligne sous un autre (la 75, le 23/12/2026). L'adresse `oembed` de TikTok répond oui même pour un numéro inventé : elle ne prouve rien.
 Facebook choisit lui-même sa couverture quand on ne lui donne pas d'image : la première image du film pour la 36, la 69 et la 75, un moment du milieu (21,5 s) pour la 2 (24/12/2026).
+Quand Metricool lui joint notre vignette, il la montre exactement (la 40, 24/12/2026) : ici, « aucune image du film ne lui ressemble » est alors une bonne nouvelle, à confirmer de ses yeux.
 Code de sortie : 0 si toutes sont en ligne, 1 sinon.
 """
 import html, io, json, os, re, subprocess, sys, tempfile, threading
