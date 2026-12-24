@@ -165,7 +165,7 @@ Ces pages attendent la relecture du directeur. La source de chaque ligne est dan
 - Un trait plus long ne change pas la lecture. Pour que chaque ligne aille d'un bord à l'autre, certains traits entre deux lettres sont allongés, comme dans un Mushaf imprimé. On ne tient pas la voix plus longtemps.
 
 **Sourate 80, 'Abasa.**
-- Dans le livre des enfants, « mâ amarah » (verset 23) commence une rangée. Lu seul, il pourrait dire « Il ne lui a pas commandé » ; le verset dit « ce qu'Il lui a commandé ». L'élève reprend le verset entier.
+- « Mâ amarah » (verset 23), lu seul, pourrait dire « Il ne lui a pas commandé » ; le verset dit « ce qu'Il lui a commandé ». L'élève reprend le verset entier.
 
 **Sourate 92, Al-Layl.**
 - « La-chattâ » (verset 4) : le « la » affirme, on le dit très court. Allongé, « lâ » voudrait dire « pas ».
