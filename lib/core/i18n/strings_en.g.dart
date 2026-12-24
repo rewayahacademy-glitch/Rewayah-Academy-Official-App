@@ -29110,7 +29110,7 @@ class _Traductions$juridique$conditions$s1$en extends Traductions$juridique$cond
 	@override List<String> get blocs => [
 		'Rewayah Academy offers Quran classes by video. Each student is placed in a Class: a small number of students, a recurring timetable and an assigned Teacher.',
 		'There are two plans: the child plan, from 6 to 17 years, and the adult plan, from 18 years. No minor shall be placed in an adults\' Class.',
-		'Private lessons are for one student, on request. Their length, pace and price are confirmed in writing before you pay.',
+		'One-to-one lessons are for one student only, on request. Their length, frequency and price are confirmed in writing before you pay.',
 		'A Class opens when enough students are registered. Until then, you are on the waiting list and nothing is invoiced.',
 	];
 }
