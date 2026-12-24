@@ -10223,6 +10223,7 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get demandeRecue => 'A new time slot request has been received.';
 	@override String get demandePresentation => 'A standard display request has been received.';
 	@override String get coursIndividuelPret => 'We have found a teacher: your private lessons are ready.';
+	@override late final _Traductions$notifications$evenements$individuel$en individuel = _Traductions$notifications$evenements$individuel$en._(_root);
 	@override String get classeValidee => 'The class is ready.';
 	@override String get enseignantAffecte => 'A teacher has been assigned to the class.';
 	@override String get demandeClose => 'A time slot request has been closed.';
@@ -25357,6 +25358,31 @@ class _Traductions$compte$tuteur$pageLegal$en extends Traductions$compte$tuteur$
 	@override String get contratEnseignant => 'Teacher contract';
 	@override String get accuseEnregistrement => 'Class recording acknowledgement';
 	@override String get textes => 'Terms and privacy';
+}
+
+// Path: notifications.evenements.individuel
+class _Traductions$notifications$evenements$individuel$en extends Traductions$notifications$evenements$individuel$fr {
+	_Traductions$notifications$evenements$individuel$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get confie => 'You have a new private student.';
+	@override String confieAvec({required Object prenom, required Object creneau}) => '${prenom} · ${creneau}';
+	@override String get affecteSoi => 'You have a teacher for your private lessons.';
+	@override String get affecteFoyer => 'A student in your household has a teacher for their private lessons.';
+	@override String get enseignantChange => 'The teacher for the private lessons has changed.';
+	@override String get enseignantChangeEnseignant => 'One of your private students now has another teacher.';
+	@override String get inscritSoi => 'You are registered for private lessons.';
+	@override String get inscritFoyer => 'A student in your household is registered for private lessons.';
+	@override String get inscritEnseignant => 'A student has joined your private lessons.';
+	@override String get retireSoi => 'You are no longer taking these private lessons.';
+	@override String get retireFoyer => 'A student in your household is no longer taking private lessons.';
+	@override String get retireEnseignant => 'One of your private students has left.';
+	@override String get creneauChange => 'The time of the private lessons has changed.';
+	@override String get arreteSoi => 'Your private lessons have ended.';
+	@override String get arreteFoyer => 'The private lessons of a student in your household have ended.';
+	@override String get arreteEnseignant => 'Private lessons with one of your students have ended.';
 }
 
 // Path: tuteur.accueil.autreAppareilFeuille

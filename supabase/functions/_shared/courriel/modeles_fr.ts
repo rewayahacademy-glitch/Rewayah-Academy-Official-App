@@ -418,6 +418,11 @@ export const MODELES: Record<string, Fabrique> = {
       return avis(d, 'L’heure de votre cours change', 'L’heure de votre cours change', annonce,
         'Voir mon planning', '/tuteur')
     }
+    if (d.format === 'individuel') {
+      return avis(d, 'L’horaire de votre cours individuel change', 'L’horaire de votre cours individuel change',
+        'L’horaire de votre cours individuel change. Le nouvel horaire est dans l’application.',
+        'Voir le nouvel horaire', '/tuteur')
+    }
     return avis(d, 'L’horaire de la classe change', 'L’horaire de la classe change',
       'L’horaire de la classe change. Le nouvel horaire est dans l’application.',
       'Voir le nouvel horaire', '/tuteur')

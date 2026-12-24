@@ -3895,6 +3895,7 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String get demandeRecue => 'تم استلام طلب موعد جديد.';
 	@override String get demandePresentation => 'تم استلام طلب عرض قياسي.';
 	@override String get coursIndividuelPret => 'وُجد المعلّم، والدرس الفردي جاهز.';
+	@override late final _Traductions$notifications$evenements$individuel$ar individuel = _Traductions$notifications$evenements$individuel$ar._(_root);
 	@override String get classeValidee => 'الفصل جاهز.';
 	@override String get enseignantAffecte => 'تم تعيين معلم للفصل.';
 	@override String get demandeClose => 'أُغلق طلب الموعد.';
@@ -19773,6 +19774,31 @@ class _Traductions$livresClasse$tailles$ar extends Traductions$livresClasse$tail
 	@override String get enfants => 'من 6 إلى 13 سنة';
 	@override String get adolescents => 'من 14 إلى 17 سنة';
 	@override String get adultes => 'الكبار';
+}
+
+// Path: notifications.evenements.individuel
+class _Traductions$notifications$evenements$individuel$ar extends Traductions$notifications$evenements$individuel$fr {
+	_Traductions$notifications$evenements$individuel$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get confie => 'أُسندت إليك دروس فردية.';
+	@override String confieAvec({required Object prenom, required Object creneau}) => '⁨${prenom}⁩ · ⁨${creneau}⁩';
+	@override String get affecteSoi => 'صار لدروسك الفردية معلم.';
+	@override String get affecteFoyer => 'صار للدروس الفردية لأحد طلاب أسرتك معلم.';
+	@override String get enseignantChange => 'تغيّر معلم الدروس الفردية.';
+	@override String get enseignantChangeEnseignant => 'انتقلت دروس فردية كانت لديك إلى معلم آخر.';
+	@override String get inscritSoi => 'تم تسجيلك في دروس فردية.';
+	@override String get inscritFoyer => 'تم تسجيل أحد طلاب أسرتك في دروس فردية.';
+	@override String get inscritEnseignant => 'انضم طالب إلى دروسك الفردية.';
+	@override String get retireSoi => 'لم تعد تتابع هذه الدروس الفردية.';
+	@override String get retireFoyer => 'لم يعد أحد طلاب أسرتك يتابع دروسه الفردية.';
+	@override String get retireEnseignant => 'لم يعد أحد طلابك يتابع دروسه الفردية معك.';
+	@override String get creneauChange => 'تغيّر موعد الدروس الفردية.';
+	@override String get arreteSoi => 'توقفت دروسك الفردية.';
+	@override String get arreteFoyer => 'توقفت الدروس الفردية لأحد طلاب أسرتك.';
+	@override String get arreteEnseignant => 'توقفت دروس فردية كنت تقدّمها.';
 }
 
 // Path: commun.etats.recharge1

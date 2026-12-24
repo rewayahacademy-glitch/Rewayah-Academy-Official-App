@@ -109,12 +109,13 @@ class PrixAccorde {
   }
 }
 
-/// Le choix d'un eleve, sa demande individuelle en cours et le prix que la
-/// direction lui a accorde.
+/// Le choix d'un eleve, sa demande individuelle en cours, celles qui sont
+/// fermees et le prix que la direction lui a accorde.
 typedef FormatEleve = ({
   FormatCours format,
   DemandeIndividuelle? demande,
   PrixAccorde? accorde,
+  Set<String> fermees,
 });
 
 /// Les choix lus dans la reponse de `formats_cours_foyer()`, par eleve.
@@ -127,13 +128,25 @@ Map<String, FormatEleve> formatsDepuisJson(Object? reponse) =>
               format: FormatCours.depuisSql(l['format']),
               demande: DemandeIndividuelle.depuisJson(l['demande']),
               accorde: PrixAccorde.depuisJson(l['prix_accorde']),
+              fermees: <String>{
+                if (l['demandes_fermees'] case final List<Object?> ids)
+                  ...ids.whereType<String>(),
+              },
             ),
     };
 
 /// L'offre que la famille a sous les yeux quand elle envoie : le serveur refuse
 /// si elle n'est plus celle d'aujourd'hui. `prixMineur` est le prix public ;
 /// `null` quand l'ecran n'en montre aucun (version des magasins).
-typedef OffreLue = ({int dureeMinutes, int seancesSemaine, int? prixMineur});
+typedef OffreLue = ({
+  int dureeMinutes,
+  int seancesSemaine,
+  int? prixMineur,
+
+  /// Le prix accorde a l'eleve (`mineur` nul : aucun) ; `null` quand l'ecran ne
+  /// l'a pas lu ou n'en montre pas : le serveur ne compare alors rien.
+  ({int? mineur})? accorde,
+});
 
 /// Le choix de la famille : le lire, le changer, demander un cours individuel.
 abstract interface class PortFormatCours {
