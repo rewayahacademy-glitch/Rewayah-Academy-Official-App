@@ -1,5 +1,5 @@
 {
- "etat": "24/12/2026, 19 h 25. Feu vert du pilote à 11 h 10, après les cinq « Je garde » du directeur (page « Sortir le film des parents », collection avis, 10 h 49 à 10 h 50). Les quinze déplacements sont faits et relus. Le soir même, le directeur trouvait que les voix s'accéléraient : la fabrique a refait les quatre petits films (mêmes textes, mêmes images, nouvelles voix, l'adresse seule à la fin), le pilote les a contrôlés et a confirmé par écrit à 19 h 12. Les dix programmations portent les nouveaux films depuis 19 h 18, relues dans les deux outils : copies de Metricool identiques, durées de Buffer exactes. Un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. Il reste à créer « Et le lien ? » sur YouTube (25/12 après 18 h 30) : Buffer ne garde que dix publications d'avance. « C'était bien. » se pose sur Facebook de la main du directeur, le 25 à 18 h ; sa page donne le nouveau film depuis 19 h 22. Le grand film ne se programme qu'après son NOUVEAU « Je garde », sur la version de 3 min 28 (question sur sa page depuis 19 h 33, document avis/film-3min28).",
+ "etat": "24/12/2026, 20 h 30. Le directeur a validé les cinq films. LE GRAND FILM SORT SAMEDI 26 à 18 h (pilote, 19 h 50), « Où va l'argent ? » a pris sa place le mardi 29 : déplacé en entier et relu à 20 h 26 (Facebook et TikTok à 18 h, YouTube à 18 h 30), copies identiques. Les trois autres petits films gardent leur jour. Tous portent les versions refaites le 24 au soir (voix qui ne s'accélèrent plus) ; un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. Grand film : RIEN ne se programme avant que le pilote passe les fichiers finals qu'il aura regardés. Ensuite : TikTok par Metricool samedi à 18 h (cette session) ; YouTube à 18 h 30 déposé par la session des réseaux du directeur dans YouTube Studio, avec l'image, les sous-titres et l'écran de fin (décision du directeur, 20 h 20) : ne pas le créer dans Buffer, et ne donner la place YouTube de samedi à rien d'autre ; Facebook de la main du directeur. Il reste à créer « Et le lien ? » sur YouTube (25/12 après 18 h 30). « C'était bien. » se pose sur Facebook de la main du directeur, le 25 à 18 h.",
  "heures": "Heure de Guinée (UTC).",
  "films": [
   {
@@ -32,7 +32,7 @@
   {
    "film": "argent",
    "titre": "« Où va l'argent ? »",
-   "jour": "2026-12-26",
+   "jour": "2026-12-29",
    "facebook": "18:00 metricool, avec l'image",
    "tiktok": "18:00 metricool",
    "youtube": "18:30 buffer",
@@ -47,15 +47,16 @@
     "film_buffer": "6b2d6f8a2b8b9c73faa2da98",
     "image_buffer": "6b2d01722b17905d139e0d82",
     "couverture_tiktok_ms": 5700,
-    "tiktok": "metricool 484684467",
-    "facebook": "metricool 484684516",
+    "tiktok": "metricool 484760950",
+    "facebook": "metricool 484761428",
     "youtube": "buffer 6b2d01f72880381f1951c7e4"
    },
    "nouveau_film": {
     "secondes": 27.52,
     "octets": 15765973,
     "empreinte": "f8ea3b90df2b8bf1"
-   }
+   },
+   "deplace": "du 26 au 29 décembre, le 24/12 à 20 h 26, sur l'ordre du pilote : un seul film par soir, et YouTube n'accepte de Buffer qu'une vidéo par 24 heures"
   },
   {
    "film": "malade",
@@ -118,11 +119,10 @@
   {
    "film": "film",
    "titre": "Le grand film",
-   "jour": "2026-12-29",
-   "sinon": "2026-12-30 s'il ne l'a pas gardé lundi soir (la 46 du soir part alors en janvier)",
+   "jour": "2026-12-26",
    "facebook": "18:00, de sa main",
-   "tiktok": "18:00 metricool",
-   "youtube": "18:30 buffer, regularVideo, version couchée ; l'image se change à la main. La file YouTube est pleine : une place se libère le 25/12 à 18 h 30 (« Et le lien ? »), la suivante le 26/12 à 18 h 30 : le créer là",
+   "tiktok": "18:00 metricool, après le mot du pilote sur les fichiers (vingtième et dernière sortie de décembre)",
+   "youtube": "18:30, déposé par la session des réseaux du directeur dans YouTube Studio (couché, vidéo normale). Fiche complète sur la page « Sortir le film des parents », bouton « Pour YouTube Studio ». Pas de Buffer",
    "avant": "FAIT : le directeur l'a validé le 24/12 au soir, dit au pilote (« c'est bon, je pense qu'elle est prête »), ce qui vaut « Je garde ». Rien ne se programme avant que le pilote ait passé les fichiers finals qu'il aura regardés. Relire aussi, le matin de la sortie, les deux nombres : plus de 700 candidats, plus de 30 pays",
    "decision": "Le pilote, 24/12 à 19 h 25 : la version de 3 min 28 est celle de la sortie, sans la scène du jeu (elle ira dans une version suivante). Dernière retouche acceptée au même moment : deux bandeaux restent plus longtemps à l'écran, mêmes voix, mêmes phrases ; le fichier définitif dure donc 3 min 30",
    "fichier": "grand-debout.mp4",
@@ -196,8 +196,8 @@
      "temps": "2:59"
     }
    ],
-   "jour_propose": "samedi 26 à 18 h, « Où va l'argent ? » prenant sa place le mardi 29 (proposé au pilote le 24/12 au soir ; sans réponse, mardi 29)",
-   "sous_titres": "chapitres_film.py <fiche de la fabrique> <sortie.srt> : à ajouter à la main dans YouTube Studio, avec l'image ; la fiche finale est film-soir2.json (209,67 s)"
+   "sous_titres": "grand-film.fr.srt, à côté de ce fichier ; refait par chapitres_film.py si la fiche de la fabrique change (finale : film-soir2.json, 209,67 s)",
+   "vignette_mots": "« On ne lui dit pas. » (oui du pilote, 24/12 à 19 h 46)"
   }
  ],
  "deplacer": [
