@@ -129,23 +129,23 @@
       }
     },
     "revision": {
-      "alt": "La Bibliothèque de l’élève et son travail avant le prochain cours : revoir Al-Fatiha, versets 1 à 4, et préparer les versets 5 à 7.",
+      "alt": "La Bibliothèque de l’application : le Coran et les livres de classe, chacun avec sa couverture.",
       "largeurs": [
-        380,
+        390,
         780
       ],
       "tailles": {
         "fr": [
           780,
-          662
+          1492
         ],
         "ar": [
           780,
-          623
+          1492
         ],
         "en": [
           780,
-          662
+          1492
         ]
       }
     },
@@ -347,7 +347,7 @@
       "tailles": {
         "fr": [
           780,
-          813
+          803
         ],
         "ar": [
           780,
@@ -383,21 +383,21 @@
     "attente": {
       "alt": "L’application pendant que la direction lit la demande : « Votre demande est en cours », rien à envoyer, la demande porte sur Adam, 9 ans.",
       "largeurs": [
-        360,
-        760
+        380,
+        780
       ],
       "tailles": {
         "fr": [
-          760,
-          472
+          780,
+          889
         ],
         "ar": [
-          760,
-          371
+          780,
+          797
         ],
         "en": [
-          760,
-          472
+          780,
+          889
         ]
       }
     },

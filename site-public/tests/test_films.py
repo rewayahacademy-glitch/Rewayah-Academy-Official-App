@@ -25,8 +25,8 @@ _spec.loader.exec_module(B)
 JS = (SITE / "styles" / "motion.js").read_text(encoding="utf-8")
 CSS = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
 FILMS = sorted((SITE / "assets").glob("film-*"))
-NOMS = ("accueil", "salle", "salle-telephone", "recitation")
 IMAGES = json.loads((SITE / "content" / "images.json").read_text(encoding="utf-8"))["captures"]
+PLACE = re.compile(r'<span class="ecran__capture[^>]*>')
 
 
 def boites(donnees: bytes, chemin: tuple[str, ...]) -> list[bytes]:
@@ -46,7 +46,7 @@ def boites(donnees: bytes, chemin: tuple[str, ...]) -> list[bytes]:
 class Fichiers(unittest.TestCase):
     def test_chaque_ecran_anime_a_ses_deux_formats_dans_les_trois_langues(self) -> None:
         self.assertEqual({f.name for f in FILMS},
-                         {f"film-{n}-{l}.{e}" for n in NOMS for l in B.LANGUES_APPLICATION for e in ("webm", "mp4")})
+                         {f"film-{n}-{l}.{e}" for n in IMAGES for l in B.LANGUES_APPLICATION for e in ("webm", "mp4")})
 
     def test_leger_sans_son_et_pret_a_partir(self) -> None:
         for f in FILMS:
@@ -69,7 +69,9 @@ class Fichiers(unittest.TestCase):
             self.assertGreaterEqual(duree / echelle, 3, f.name)
             self.assertLessEqual(duree / echelle, 5.3, f.name)
             piste = boites(donnees, ("moov", "trak", "tkhd"))[0]
-            self.assertEqual([x >> 16 for x in struct.unpack(">II", piste[-8:])], IMAGES[nom]["tailles"][langue], f"{f.name} : rien ne saute")
+            largeur, hauteur = IMAGES[nom]["tailles"][langue]
+            # Les cotes d'un film sont pairs : une ligne de plus que l'image, au besoin.
+            self.assertEqual([x >> 16 for x in struct.unpack(">II", piste[-8:])], [largeur, hauteur + hauteur % 2], f"{f.name} : rien ne saute")
 
 
 class Pages(unittest.TestCase):
@@ -86,16 +88,35 @@ class Pages(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.dossier.cleanup()
 
-    def test_l_accueil_montre_ses_films_dans_sa_langue(self) -> None:
+    def test_chaque_ecran_du_site_a_son_film_dans_la_langue_de_la_page(self) -> None:
         for langue, application, arreter in (("fr", "fr", "Arrêter l’animation"), ("ar", "ar", "إيقاف الحركة"), ("en", "en", "Stop the animation"),
                                              ("es", "en", "Detener la animación"), ("pt", "en", "Parar a animação")):
-            page = (self.sortie / langue / "index.html").read_text(encoding="utf-8")
-            films = re.findall(r'<span class="ecran__capture[^>]* data-film="/fr/assets/film-([\w-]+)" data-arreter="([^"]+)" data-relancer="([^"]+)"><img ', page)
-            self.assertEqual({f for f, _, _ in films}, {f"{n}-{application}" for n in NOMS}, langue)
-            self.assertEqual({a for _, a, _ in films}, {arreter}, langue)
-            # La page ne demande rien d'elle-meme : ni balise video, ni annonce.
-            self.assertNotIn("<video", page)
-            self.assertNotRegex(page, r"<link[^>]*film-")
+            vus = set()
+            for page in (self.sortie / langue).rglob("*.html"):
+                html = page.read_text(encoding="utf-8")
+                for place in PLACE.findall(html):
+                    film = re.search(r' data-film="/fr/assets/film-([\w-]+)-(\w\w)" data-arreter="([^"]+)" data-relancer="[^"]+"', place)
+                    self.assertIsNotNone(film, f"{page} : {place}")
+                    self.assertEqual(film.groups()[1:], (application, arreter), page)
+                    vus.add(film.group(1))
+                # La page ne demande rien d'elle-meme : ni balise video, ni annonce. (Sur « Verifier un document », la balise sans adresse est la camera.)
+                self.assertNotIn("<video", html.replace("<video playsinline muted></video>", "") if page.name == "verifier.html" else html, page)
+                self.assertNotRegex(html, r"<link[^>]*film-")
+            self.assertEqual(vus, set(IMAGES), langue)
+
+    def test_un_seul_geste_a_la_fois(self) -> None:
+        # Deux ecrans dans une image : l'un apres l'autre, sauf le profil touche et le travail qui change, un seul geste vu a deux endroits.
+        tours = {}
+        for ident, compositions in B.cadres_mod.SCENES.items():
+            for ecran in compositions:
+                tours[ident, ecran] = {c["nom"]: c["tour"] for c in B.cadres_mod.dessiner(ident, "fr", ecran=ecran).captures}
+        for (ident, ecran), noms in tours.items():
+            par_tour = {t: {n for n, u in noms.items() if u == t} for t in set(noms.values())}
+            self.assertEqual(sorted(par_tour), list(range(len(par_tour))), (ident, ecran))
+            for ensemble in par_tour.values():
+                self.assertTrue(len(ensemble) == 1 or ensemble == {"profils", "travail"}, (ident, ecran, ensemble))
+        html = (self.sortie / "fr" / "cours.html").read_text(encoding="utf-8")
+        self.assertRegex(html, r'data-film="/fr/assets/film-place-fr"[^>]* data-tour="1"')
 
     def test_un_film_se_garde_comme_une_image(self) -> None:
         regles = json.loads((self.sortie / "vercel.json").read_text(encoding="utf-8"))["headers"]
@@ -111,7 +132,8 @@ class Lecture(unittest.TestCase):
     def test_rien_ne_se_demande_avant_qu_on_le_regarde(self) -> None:
         self.assertIn("if (document.readyState === 'complete') preparerFilms(); else window.addEventListener('load', preparerFilms);", JS)
         self.assertEqual(JS.count("createElement('video')"), 1)
-        self.assertIn("if (!f.video) { creer(f); deciderFilms(); return; }", self.corps)
+        self.assertIn("if (!f.video) creer(s, f);", self.corps.split("var jouer = ", 1)[1].split("var remettre", 1)[0])
+        self.assertEqual(self.corps.count("creer(s, f)"), 1)
         self.assertIn("if (e.intersectionRatio >= 0.6) f.attente = setTimeout(", self.corps)
 
     def test_les_donnees_et_le_repos_passent_avant(self) -> None:
@@ -126,7 +148,8 @@ class Lecture(unittest.TestCase):
 
     def test_un_bouton_arrete_tout(self) -> None:
         # Un mouvement qui dure plus de cinq secondes doit pouvoir s'arreter (WCAG 2.2.2). Dans l'arche epinglee, il joue une fois.
-        self.assertIn("v.loop = !f.chapitre;", self.corps)
+        self.assertIn("v.loop = s.films.length === 1 && !s.chapitre;", self.corps)
+        self.assertIn("if (s.chapitre && !s.tour) s.vue = true;", self.corps)
         self.assertIn("sessionStorage.setItem('films', arretes ? 'non' : 'oui')", self.corps)
         # Arrete sur une page, il l'est sur la suivante, et le bouton y est pour le relancer.
         self.assertIn("b.hidden = !arretes;", self.corps)
