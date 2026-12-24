@@ -440,7 +440,7 @@
             "Chaque mois se paie à part. Rien n’est prélevé automatiquement, et vous arrêtez quand vous voulez.",
             "Une inscription en cours de mois paie seulement les séances restantes.",
             "Une séance manquée n’est pas remboursée : la place reste réservée dans une classe fixe.",
-            "Une séance annulée par l’académie est remplacée."
+            "Une séance annulée par l’académie est reportée à une autre date."
           ],
           "paragraphs": [
             "Les prix sont en dollars américains. Les conditions de vente complètes sont dans la page Conditions.",
@@ -2121,6 +2121,7 @@
           "paragraphs": [
             "Rewayah Academy propose des cours de Coran en visio. Chaque élève est placé dans une Classe : un petit nombre d'élèves, un horaire récurrent et un enseignant attitré.",
             "Il y a deux formules : la formule enfant, de 6 à 17 ans, et la formule adulte, à partir de 18 ans. Aucun mineur n'est placé dans une Classe d'adultes.",
+            "Un cours individuel se donne à un seul élève, sur demande. Sa durée, son rythme et son prix sont écrits avant que vous payiez.",
             "Une Classe ouvre quand assez d'élèves sont inscrits. Avant, vous êtes en liste d'attente et rien n'est facturé."
           ]
         },
@@ -2143,7 +2144,7 @@
           "title": "Les séances",
           "paragraphs": [
             "Les séances ont lieu à heure fixe, avec le même enseignant. Être présent et à l'heure fait partie de l'engagement.",
-            "Une séance écourtée reste due si l'élève a été présent assez longtemps. Une séance annulée par l'académie ou par l'enseignant est remplacée.",
+            "Une séance écourtée reste due si l'élève a été présent assez longtemps. Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
             "Un contrôleur qualité peut assister aux séances sans être vu. Les cours ne sont pas enregistrés aujourd'hui ; si cela change, nous vous le dirons avant.",
             "Le parent peut observer en silence la séance de son enfant, lorsque la classe est ouverte à l'observation : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Une visite quittée avant la fin compte. L'enfant et l'enseignant sont prévenus ; les autres élèves ne voient rien."
           ]
@@ -2234,7 +2235,7 @@
           "title": "Absences et séances annulées",
           "paragraphs": [
             "Une place manquée n'est pas remboursée : elle est réservée pour l'élève dans une Classe fixe.",
-            "Une séance annulée par l'académie ou par l'enseignant est remplacée.",
+            "Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
             "Si la Classe n'ouvre pas faute d'inscrits, rien n'est facturé."
           ]
         },

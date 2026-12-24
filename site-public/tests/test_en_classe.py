@@ -227,6 +227,19 @@ class EnClasse(unittest.TestCase):
             for site in ("noorelbayanacademy.com", "quranweblearning.com"):
                 self.assertIn(f"https://{site}", page, langue)
 
+    def test_les_conditions_et_leur_resume_nomment_le_cours_individuel(self) -> None:
+        """« À savoir avant de commander » (Tarifs) renvoie à la carte de la même page, si la base donne l'offre. Les Conditions
+        portent la phrase du contrat, sans aucun chiffre : un texte juridique ne change pas quand un réglage change."""
+        for langue in LANGUES:
+            savoir = _simple(re.search(r'id="conditions".*?</section>', lire(langue, "tarifs"), re.S).group(0))
+            self.assertEqual(savoir.count(dite(langue, B.SAVOIR_INDIVIDUEL)), 1, langue)
+            service = _simple(re.search(r'id="s1".*?</section>', lire(langue, "legal/conditions"), re.S).group(0))
+            self.assertRegex(service, INDIVIDUEL, langue)
+            self.assertNotRegex(service, r"\$|\b(?:79|85|81|87|45|40)\b", langue)
+        for langue in ("fr", "ar"):
+            savoir = _simple(re.search(r'id="conditions".*?</section>', lire(langue, "tarifs", offre=False), re.S).group(0))
+            self.assertNotRegex(savoir, INDIVIDUEL, langue)
+
     def test_sans_l_offre_contact_et_autres_chemins_restent_comme_avant(self) -> None:
         for langue in ("fr", "ar"):
             self.assertIsNone(re.search(INDIVIDUEL, _simple(sans_script(lire(langue, "contact", offre=False)))), langue)
