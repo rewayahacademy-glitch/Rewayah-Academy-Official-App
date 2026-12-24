@@ -21,6 +21,53 @@ class TexteSelectionnable extends StatelessWidget {
       SelectionArea(contextMenuBuilder: menuSelection, child: child);
 }
 
+/// Un texte en plusieurs paragraphes : copié, chacun garde sa ligne.
+///
+/// Flutter colle bout à bout les textes d'une sélection (« la signature.1. Les
+/// deux parties »). Une puce reste sur la ligne de son texte.
+class ParagraphesCopiables extends StatefulWidget {
+  /// Enveloppe [child], un paragraphe par `Text`.
+  const ParagraphesCopiables({required this.child, super.key});
+
+  /// Les paragraphes.
+  final Widget child;
+
+  @override
+  State<ParagraphesCopiables> createState() => _ParagraphesCopiablesState();
+}
+
+class _ParagraphesCopiablesState extends State<ParagraphesCopiables> {
+  final _SelectionEnLignes _delegue = _SelectionEnLignes();
+
+  @override
+  void dispose() {
+    _delegue.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      SelectionContainer(delegate: _delegue, child: widget.child);
+}
+
+class _SelectionEnLignes extends StaticSelectionContainerDelegate {
+  static const String _puce = '•';
+
+  @override
+  SelectedContent? getSelectedContent() {
+    final StringBuffer texte = StringBuffer();
+    String? precedent;
+    for (final Selectable s in selectables) {
+      final String morceau = s.getSelectedContent()?.plainText ?? '';
+      if (morceau.isEmpty) continue;
+      if (precedent != null) texte.write(precedent == _puce ? ' ' : '\n');
+      texte.write(morceau);
+      precedent = morceau;
+    }
+    return precedent == null ? null : SelectedContent(plainText: '$texte');
+  }
+}
+
 /// Le menu « Copier » / « Tout sélectionner » dans la police de
 /// l'application. Le bouton Material du menu natif pose un style sans
 /// famille : la police par défaut du système, au lieu de celle du thème

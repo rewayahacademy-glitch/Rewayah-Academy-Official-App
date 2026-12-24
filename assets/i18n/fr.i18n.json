@@ -1449,6 +1449,9 @@
     "langue": "Langue de lecture",
     "points": "Les points importants",
     "texte": "Le texte entier",
+    "copier": "Copier le contrat",
+    "copie": "Contrat copié",
+    "copieEchec": "Le contrat n'a pas été copié. Réessayez.",
     "version": "Version {version}",
     "versionOuverte": "Version {version} · Texte ouvert",
     "pieces": {

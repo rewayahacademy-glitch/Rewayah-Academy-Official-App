@@ -911,6 +911,15 @@ class Traductions$contrats$fr {
 	/// fr: 'Le texte entier'
 	String get texte => 'Le texte entier';
 
+	/// fr: 'Copier le contrat'
+	String get copier => 'Copier le contrat';
+
+	/// fr: 'Contrat copié'
+	String get copie => 'Contrat copié';
+
+	/// fr: 'Le contrat n'a pas été copié. Réessayez.'
+	String get copieEchec => 'Le contrat n\'a pas été copié. Réessayez.';
+
 	/// fr: 'Version {version}'
 	String version({required Object version}) => 'Version ${version}';
 

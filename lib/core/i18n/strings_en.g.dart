@@ -506,6 +506,9 @@ class _Traductions$contrats$en extends Traductions$contrats$fr {
 	@override String get langue => 'Read in';
 	@override String get points => 'Key points';
 	@override String get texte => 'Full text';
+	@override String get copier => 'Copy the contract';
+	@override String get copie => 'Contract copied';
+	@override String get copieEchec => 'We could not copy the contract. Please try again.';
 	@override String version({required Object version}) => 'Version ${version}';
 	@override String versionOuverte({required Object version}) => 'Version ${version} · Opened';
 	@override late final _Traductions$contrats$pieces$en pieces = _Traductions$contrats$pieces$en._(_root);

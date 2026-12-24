@@ -1375,6 +1375,9 @@ class _Traductions$contrats$ar extends Traductions$contrats$fr {
 	@override String get langue => 'لغة القراءة';
 	@override String get points => 'أبرز البنود';
 	@override String get texte => 'النص الكامل';
+	@override String get copier => 'نسخ العقد';
+	@override String get copie => 'تم نسخ العقد';
+	@override String get copieEchec => 'تعذّر نسخ العقد. حاول مرة أخرى.';
 	@override String version({required Object version}) => 'الإصدار ⁨${version}⁩';
 	@override String versionOuverte({required Object version}) => 'الإصدار ⁨${version}⁩ · تمّ الاطلاع';
 	@override late final _Traductions$contrats$pieces$ar pieces = _Traductions$contrats$pieces$ar._(_root);

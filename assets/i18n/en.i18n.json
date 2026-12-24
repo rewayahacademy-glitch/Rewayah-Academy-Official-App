@@ -1449,6 +1449,9 @@
     "langue": "Read in",
     "points": "Key points",
     "texte": "Full text",
+    "copier": "Copy the contract",
+    "copie": "Contract copied",
+    "copieEchec": "We could not copy the contract. Please try again.",
     "version": "Version {version}",
     "versionOuverte": "Version {version} · Opened",
     "pieces": {

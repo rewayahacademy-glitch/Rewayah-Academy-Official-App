@@ -13838,6 +13838,9 @@
     "langue": "لغة القراءة",
     "points": "أبرز البنود",
     "texte": "النص الكامل",
+    "copier": "نسخ العقد",
+    "copie": "تم نسخ العقد",
+    "copieEchec": "تعذّر نسخ العقد. حاول مرة أخرى.",
     "version": "الإصدار ⁨{version}⁩",
     "versionOuverte": "الإصدار ⁨{version}⁩ · تمّ الاطلاع",
     "pieces": {
