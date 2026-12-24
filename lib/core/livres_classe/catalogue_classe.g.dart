@@ -10,38 +10,38 @@ import 'livre_classe.dart' show FichierLivre;
 const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
   'coran-enfants': FichierLivre(
     premier: 1,
-    pages: 142,
+    pages: 139,
     ressource: RessourceLivre(
       id: 'classe/coran-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-enfants-562c93a4.json'),
+      source: SourceWeb('livres/classe-coran-enfants-d5318a0a.json'),
       empreinte:
-          '562c93a45260d5b70aff86fc363197ce007a67fc8f8e96a556baf3b3da163b28',
-      taille: 240259,
+          'd5318a0ad4cccde2c70d1bcae5409a674040970124c3ff56d622cdcb7485402a',
+      taille: 239280,
     ),
   ),
   'coran-adolescents': FichierLivre(
     premier: 1,
-    pages: 114,
+    pages: 113,
     ressource: RessourceLivre(
       id: 'classe/coran-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-adolescents-0064b7c7.json'),
+      source: SourceWeb('livres/classe-coran-adolescents-d4b3a402.json'),
       empreinte:
-          '0064b7c7a2b619f4d6a20a8d8c2dda786ea3912baa9b099caa6e4b3790f8a94e',
-      taille: 226982,
+          'd4b3a4024fbe323e85d46d7f563e7c59601c58b7744e671896d024bad5c80dcb',
+      taille: 226814,
     ),
   ),
   'coran-adultes': FichierLivre(
     premier: 1,
-    pages: 74,
+    pages: 75,
     ressource: RessourceLivre(
       id: 'classe/coran-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-adultes-accb15d4.json'),
+      source: SourceWeb('livres/classe-coran-adultes-0ec47b97.json'),
       empreinte:
-          'accb15d4d6990fa4c6ec9c92be0361334392dcb67822cb86542b7e0c66498283',
-      taille: 216549,
+          '0ec47b974b854ed8b85e99f811746eca31e5e0295eff49ad8c44a64b9c4fd9f7',
+      taille: 216436,
     ),
   ),
   'lettres-enfants': FichierLivre(
@@ -85,38 +85,74 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
   'voyelles-adultes': FichierLivre(premier: 31, pages: 86),
   'lecture-enfants': FichierLivre(
     premier: 185,
-    pages: 57,
+    pages: 51,
     ressource: RessourceLivre(
       id: 'classe/lecture-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lecture-enfants-ef5925db.json'),
+      source: SourceWeb('livres/classe-lecture-enfants-488909af.json'),
       empreinte:
-          'ef5925db4f758089dc1b73fa208ae910aab780ff4819b7ba287ffe6426040539',
-      taille: 102311,
+          '488909aff7136fb8ca780cee012e229f39fcc42c3edbdaee2b38545990742d68',
+      taille: 90020,
     ),
   ),
   'lecture-adolescents': FichierLivre(
     premier: 182,
-    pages: 51,
+    pages: 46,
     ressource: RessourceLivre(
       id: 'classe/lecture-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lecture-adolescents-047061cf.json'),
+      source: SourceWeb('livres/classe-lecture-adolescents-807b0730.json'),
       empreinte:
-          '047061cfe3f5ae69ea957fcd7fa942b45838f17270ba400da453dd41bb3f65b8',
-      taille: 100371,
+          '807b07306ad709a261f8375eef06812464b1ee453be33fdfe6cea4d2bc856917',
+      taille: 88171,
     ),
   ),
   'lecture-adultes': FichierLivre(
     premier: 117,
-    pages: 42,
+    pages: 36,
     ressource: RessourceLivre(
       id: 'classe/lecture-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lecture-adultes-d3d33e57.json'),
+      source: SourceWeb('livres/classe-lecture-adultes-159356b1.json'),
       empreinte:
-          'd3d33e5702ea4d334a2707d7a5e39750952e2fd6341eedb4b1bf369e94ed3227',
-      taille: 97907,
+          '159356b15b2e1418459cf7fac925455e6292983bee697e1f25b223a73f3278cb',
+      taille: 85990,
+    ),
+  ),
+  'sourates-enfants': FichierLivre(
+    premier: 236,
+    pages: 40,
+    ressource: RessourceLivre(
+      id: 'classe/sourates-enfants',
+      nature: NatureRessource.donnees,
+      source: SourceWeb('livres/classe-sourates-enfants-01c58a68.json'),
+      empreinte:
+          '01c58a6820c1b472f56390906dc670851adcaa19258694bd83a15859649e996d',
+      taille: 81359,
+    ),
+  ),
+  'sourates-adolescents': FichierLivre(
+    premier: 228,
+    pages: 36,
+    ressource: RessourceLivre(
+      id: 'classe/sourates-adolescents',
+      nature: NatureRessource.donnees,
+      source: SourceWeb('livres/classe-sourates-adolescents-a7d16647.json'),
+      empreinte:
+          'a7d1664765ef865ed2928fb5f47351069e4e46695596c029f100acfe0171c6ae',
+      taille: 78661,
+    ),
+  ),
+  'sourates-adultes': FichierLivre(
+    premier: 153,
+    pages: 29,
+    ressource: RessourceLivre(
+      id: 'classe/sourates-adultes',
+      nature: NatureRessource.donnees,
+      source: SourceWeb('livres/classe-sourates-adultes-528bc951.json'),
+      empreinte:
+          '528bc951483164d1b4b53702b153f94e998b50d2c42e8d96ec4e213dbdeb9544',
+      taille: 76195,
     ),
   ),
   'ablutions-enfants-h': FichierLivre(

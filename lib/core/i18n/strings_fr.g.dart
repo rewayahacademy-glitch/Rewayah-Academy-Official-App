@@ -6919,6 +6919,9 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Tout l'alphabet'
 	String get toutAlphabet => 'Tout l\'alphabet';
 
+	/// fr: 'Les dix-sept sourates'
+	String get toutesSourates => 'Les dix-sept sourates';
+
 	/// fr: 'Règle'
 	String get regle => 'Règle';
 
@@ -38856,6 +38859,9 @@ class Traductions$livresClasse$parties$fr {
 
 	/// fr: 'Lire dans le Coran'
 	String get lecture => 'Lire dans le Coran';
+
+	/// fr: 'Les sourates courtes'
+	String get sourates => 'Les sourates courtes';
 }
 
 // Path: livresClasse.tailles

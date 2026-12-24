@@ -3926,12 +3926,44 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ref.read(pagesRepriseSupportsProvider(widget.seanceId)).value?[id];
   }
 
-  /// La page ou rouvrir [support]. Un livre dont la taille a change depuis se
-  /// rouvre au meme endroit, pas au meme numero.
+  /// La derniere page a retenir : une page d'avant, dont le livre arrive plus
+  /// tard, ne la remplace pas.
+  int _rangRetenu = 0;
+
+  /// Retient la page montree a la Classe [groupe]. D'un livre de classe, elle
+  /// retient aussi l'endroit : ses pages changent quand il est corrige.
+  Future<void> _retenirPage(
+    String? groupe,
+    SupportDeSalle ouvert,
+    int page,
+  ) async {
+    final MemoireRepriseSupport memoire = ref.read(
+      memoireRepriseSupportProvider,
+    );
+    final int rang = ++_rangRetenu;
+    final String version = ouvert is SupportLivreClasse
+        ? await ouvert.versionRetenue(
+            page,
+            (String fichier) => ref.read(livreLuProvider(fichier).future),
+          )
+        : ouvert.version;
+    if (rang != _rangRetenu) return;
+    memoire.ecrire(
+      groupe,
+      support: ouvert.id,
+      version: version,
+      page: page,
+      pages: ouvert.pages,
+      sessionId: widget.seanceId,
+    );
+  }
+
+  /// La page ou rouvrir [support]. Un livre dont la taille ou les pages ont
+  /// change depuis se rouvre au meme endroit, pas au meme numero.
   int? _pageRetenueDe(SupportDeSalle support) {
     final PageRetenue? retenue = _retenueDe(support.id);
     if (retenue == null) return null;
-    if (support is SupportLivreClasse && retenue.version != support.version) {
+    if (support is SupportLivreClasse && !support.memesPages(retenue.version)) {
       return ref
               .watch(
                 pageRetenueLivreProvider((
@@ -4005,6 +4037,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     context,
     livre: ouvert.livre,
     reglage: ouvert.reglage,
+    pageEnCours: lue.page,
     onChoisir: (int page) {
       if (page != lue.page) unawaited(_tournerLue(lue, classe, ouvert, page));
     },
@@ -4784,16 +4817,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
                 ref.read(supportsDeSalleProvider),
               )
               case final SupportDeSalle ouvert) {
-            ref
-                .read(memoireRepriseSupportProvider)
-                .ecrire(
-                  groupe,
-                  support: ouvert.id,
-                  version: ouvert.version,
-                  page: presentee.page,
-                  pages: ouvert.pages,
-                  sessionId: widget.seanceId,
-                );
+            unawaited(_retenirPage(groupe, ouvert, presentee.page));
           }
         }
 

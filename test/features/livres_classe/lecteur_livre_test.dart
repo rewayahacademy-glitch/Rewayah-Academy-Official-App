@@ -12,12 +12,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/coran/sommaire_sourates.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart'
     show SourceWeb;
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
@@ -77,6 +80,9 @@ List<int> _pages(WidgetTester tester) => <int>[
     p.numero,
 ];
 
+VoletLivre _volet(PlanLivre plan, PartieLivre partie) =>
+    plan.volets.firstWhere((VoletLivre v) => v.partie == partie);
+
 /// La page (depuis 1) ou commence un chapitre, lue dans le fichier du livre :
 /// elle change avec la mise en page, pas le chapitre.
 int _pageDuChapitre(VoletLivre volet, String code) {
@@ -88,6 +94,36 @@ int _pageDuChapitre(VoletLivre volet, String code) {
       .cast<List<Object?>>()
       .firstWhere((List<Object?> c) => c.first == code);
   return chapitre[3]! as int;
+}
+
+/// Le lieu de la page [numero], et le nom de sa lecon, lus dans le fichier.
+(LieuLivre, String) _endroit(PlanLivre plan, int numero) {
+  final VoletLivre volet = plan.voletDe(numero);
+  final SourceWeb source = volet.etat.ressource!.source as SourceWeb;
+  final LivreLu lu = _lus[volet.fichier] ??= LivreLu.depuisJson(
+    jsonDecode(utf8.decode(fichiersDuSite[source.chemin]!))
+        as Map<String, Object?>,
+  );
+  final LieuLivre lieu = lu.page('', numero - volet.etat.premier + 1).lieu;
+  return (
+    lieu,
+    volet.partie == PartieLivre.coran
+        ? ''
+        : lu.chapitres('')[lieu.chapitre - 1].titre,
+  );
+}
+
+final Map<String, LivreLu> _lus = <String, LivreLu>{};
+
+/// Ouvre la page [numero] comme « Aller a » le fait, puis attend qu'elle soit
+/// retenue.
+Future<void> _tournerJusqua(WidgetTester tester, int numero) async {
+  final PageView feuillets = tester.widget<PageView>(find.byType(PageView));
+  feuillets.controller!.jumpToPage(numero - 1);
+  await tester.pumpAndSettle();
+  await tester.pump(AppMouvement.preparationPagesVoisines);
+  await tester.pumpAndSettle();
+  expect(_pages(tester), <int>[numero]);
 }
 
 /// Ce que l'en-tete dit de l'endroit.
@@ -146,6 +182,30 @@ void main() {
     );
     await capturerLivre(tester, 'lecteur_390_a_dire_light');
 
+    // Loin dans le livre, la table s'ouvre au milieu : « A dire » reste en haut.
+    Navigator.of(tester.element(find.byType(FeuilleADire))).pop();
+    await tester.pumpAndSettle();
+    final VoletLivre sourates = _volet(
+      const ReglageLivre().plan(LivreClasse.apprendre),
+      PartieLivre.sourates,
+    );
+    await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+    await _toucher(
+      tester,
+      find.byKey(FeuilleAllerALivre.cleEntree(sourates.etat.premier)),
+    );
+    await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+    expect(
+      find.byKey(FeuilleAllerALivre.aDireKey).hitTestable(),
+      findsOneWidget,
+    );
+    expect(
+      find
+          .byKey(FeuilleAllerALivre.cleEntree(sourates.etat.premier))
+          .hitTestable(),
+      findsOneWidget,
+    );
+
     // Un livre dessine dit tout sur sa page : pas de feuille.
     await _ouvrir(tester, LivreClasse.priere);
     await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
@@ -186,7 +246,7 @@ void main() {
   ) async {
     await _ouvrir(tester, LivreClasse.apprendre);
     final PlanLivre plan = const ReglageLivre().plan(LivreClasse.apprendre);
-    final VoletLivre lecture = plan.volets.last;
+    final VoletLivre lecture = _volet(plan, PartieLivre.lecture);
     await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
     expect(
       find.byKey(FeuilleAllerALivre.clePartie(PartieLivre.lettres)),
@@ -212,15 +272,87 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('« Les sourates courtes » : les dix-sept sourates d abord, puis '
+      'une lecon, dite comme dans le Coran ; la taille garde le verset', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(tester, LivreClasse.apprendre);
+    final VoletLivre sourates = _volet(
+      const ReglageLivre().plan(LivreClasse.apprendre),
+      PartieLivre.sourates,
+    );
+    Future<void> aller(int page) async {
+      await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+      await _toucher(tester, find.byKey(FeuilleAllerALivre.cleEntree(page)));
+    }
+
+    await aller(sourates.etat.premier);
+    expect(_entete(tester), contains(t.livresClasse.parties.sourates));
+    expect(_entete(tester), contains(t.livresClasse.toutesSourates));
+
+    // La lecon 13 : Al-'Adiyat, a partir du verset 7.
+    await aller(sourates.etat.premier + _pageDuChapitre(sourates, 'L13') - 1);
+    final String versets = t.livresClasse.versets(
+      sourate: "Al-'Âdiyât",
+      debut: 7,
+      fin: 11,
+    );
+    expect(_entete(tester), contains(versets));
+    await capturerLivre(tester, 'lecteur_390_sourates_light');
+
+    // La table s'ouvre a cette lecon, et la marque : elle est loin du debut.
+    final int ici = _pages(tester).single;
+    await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+    final Finder ligne = find.byKey(FeuilleAllerALivre.cleEntree(ici));
+    expect(ligne.hitTestable(), findsOneWidget);
+    expect(
+      find.descendant(
+        of: ligne,
+        matching: find.text(t.tc.coran.sommaire.ici(page: '$ici')),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(t.tc.coran.sommaire.ici(page: '$ici')), findsOneWidget);
+    expect(
+      find.byKey(FeuilleAllerALivre.cleEntree(1)).hitTestable(),
+      findsNothing,
+    );
+    // Al-'Adiyat s'apprend en deux lecons : chacune dit ses versets, une autre
+    // sourate garde son seul nom.
+    expect(
+      find.descendant(of: ligne, matching: find.text(versets)),
+      findsOneWidget,
+    );
+    expect(find.text('Al-Masad'), findsOneWidget);
+    await capturerLivre(tester, 'lecteur_390_aller_a_ici_light');
+    Navigator.of(tester.element(find.byType(FeuilleAllerALivre))).pop();
+    await tester.pumpAndSettle();
+
+    await _toucher(tester, find.byKey(LecteurLivrePage.reglagesKey));
+    await tester.tap(find.text(t.livresClasse.tailles.adultes));
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.byType(FeuilleReglagesLivre))).pop();
+    await tester.pumpAndSettle();
+    expect(_entete(tester), contains(versets));
+    expect(
+      const ReglageLivre(age: AgeLivre.adultes)
+          .plan(LivreClasse.apprendre)
+          .voletDe(_pages(tester).single)
+          .partie,
+      PartieLivre.sourates,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('changer de taille garde la lecon et la ligne, et le choix vaut '
       'pour tous les livres', (WidgetTester tester) async {
     await _ouvrir(tester, LivreClasse.apprendre);
     await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
-    final VoletLivre lecture = const ReglageLivre()
-        .plan(LivreClasse.apprendre)
-        .volets
-        .last;
-    // La lecon 3 de la derniere partie.
+    final VoletLivre lecture = _volet(
+      const ReglageLivre().plan(LivreClasse.apprendre),
+      PartieLivre.lecture,
+    );
+    // La lecon 3 de « Lire dans le Coran ».
     await _toucher(
       tester,
       find.byKey(
@@ -260,6 +392,91 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('un livre corrige depuis se rouvre au meme verset, a la meme '
+      'ligne, pas au meme numero de page', (WidgetTester tester) async {
+    // Ce que l'appareil avait garde avant le 24/12/2026 : la partie, le
+    // fichier, la page ; puis la lecon et ses lignes, ou la sourate et ses
+    // versets.
+    for (final (LivreClasse livre, AgeLivre age, String garde, String nom)
+        in <(LivreClasse, AgeLivre, String, String)>[
+          for (final (String page, String versets) in <(String, String)>[
+            ('101', '94|6|8'),
+            ('108', '97|1|3'),
+            ('114', '98|7|8'),
+            ('142', '114|5|6'),
+          ])
+            (
+              LivreClasse.coran,
+              AgeLivre.enfants,
+              'coran|coran-enfants|$page|$versets',
+              '',
+            ),
+          (
+            LivreClasse.coran,
+            AgeLivre.adultes,
+            'coran|coran-adultes|60|100|10|11',
+            '',
+          ),
+          // Les deux regles ont change de partie.
+          for (final (AgeLivre age, String page, String lignes)
+              in <(AgeLivre, String, String)>[
+                (AgeLivre.enfants, '237', '16|5|8'),
+                (AgeLivre.adolescents, '228', '16|1|6'),
+                (AgeLivre.adultes, '154', '16|1|6'),
+              ])
+            (
+              LivreClasse.apprendre,
+              age,
+              'lecture|lecture-${age.name}|$page|$lignes',
+              'Les allongements longs',
+            ),
+          for (final (AgeLivre age, String page, String lignes)
+              in <(AgeLivre, String, String)>[
+                (AgeLivre.enfants, '240', '17|6|10'),
+                (AgeLivre.adolescents, '232', '17|11|15'),
+                (AgeLivre.adultes, '158', '17|11|15'),
+              ])
+            (
+              LivreClasse.apprendre,
+              age,
+              'lecture|lecture-${age.name}|$page|$lignes',
+              'Le noun sans voyelle et le tanwin',
+            ),
+        ]) {
+      final MemoireLivresClasse memoire = MemoireLivresClasse(_appareil, 'moi');
+      await memoire.garderReglage(ReglageLivre(age: age));
+      await _appareil.ecrire('livresClasse.place.${livre.name}.moi', garde);
+      await _ouvrir(tester, livre);
+      final (LieuLivre la, String titre) = _endroit(
+        ReglageLivre(age: age).plan(livre),
+        _pages(tester).single,
+      );
+      final List<int> avant = garde.split('|').skip(3).map(int.parse).toList();
+      if (nom.isEmpty) expect(la.chapitre, avant[0], reason: garde);
+      expect(titre, contains(nom), reason: garde);
+      expect(la.debut, lessThanOrEqualTo(avant[1]), reason: garde);
+      expect(la.fin, greaterThanOrEqualTo(avant[1]), reason: garde);
+    }
+
+    // Tant que le livre garde ses pages, c'est la page meme qui se retrouve :
+    // deux pages peuvent montrer le meme long verset.
+    const ReglageLivre enfants = ReglageLivre();
+    await MemoireLivresClasse(_appareil, 'moi').garderReglage(enfants);
+    final PlanLivre plan = enfants.plan(LivreClasse.coran);
+    final int seconde = <int>[
+      for (int p = 2; p <= plan.dernier; p++)
+        if (_endroit(plan, p).$1.chapitre ==
+                _endroit(plan, p - 1).$1.chapitre &&
+            _endroit(plan, p).$1.debut == _endroit(plan, p - 1).$1.fin)
+          p,
+    ].first;
+    await _ouvrir(tester, LivreClasse.coran);
+    await _tournerJusqua(tester, seconde);
+    await _ouvrir(tester, LivreClasse.coran);
+    expect(_pages(tester), <int>[seconde]);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('un livre dessine demande une fois quels dessins montrer', (
     WidgetTester tester,
   ) async {
@@ -281,12 +498,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('le Coran en grands mots : la table des sourates', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('le Coran en grands mots : la table des sourates, puis la meme, '
+      'ouverte a la sourate en cours', (WidgetTester tester) async {
     await _ouvrir(tester, LivreClasse.coran);
     await capturerLivre(tester, 'lecteur_390_coran_light');
     await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+    await _toucher(tester, find.byKey(SommaireSourates.cleLigne(99)));
+    final int ici = _pages(tester).single;
+    expect(ici, greaterThan(1));
+    await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+    final Finder ligne = find.byKey(SommaireSourates.cleLigne(99));
+    expect(ligne.hitTestable(), findsOneWidget);
+    expect(
+      find.descendant(
+        of: ligne,
+        matching: find.text(t.tc.coran.sommaire.ici(page: '$ici')),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

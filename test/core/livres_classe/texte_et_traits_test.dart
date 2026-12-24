@@ -1,7 +1,8 @@
 // Ce qu'une page de livre de classe ne fait jamais au Coran : un trait qui
 // n'est pas entre deux lettres du meme mot, un trait dans le nom d'Allah, une
 // ligne qui finit sur une negation ou juste devant un « sauf », une page qui
-// finit ailleurs qu'a un arret, un verset qui n'est pas celui du Mushaf.
+// finit ailleurs qu'a un arret, un verset qui n'est pas celui du Mushaf, une
+// sourate lue a rebours.
 //
 // Les pages sont ecrites par un autre programme (`outils/supports-classe`,
 // branche `claude/supports-vivants`), qui a ses controles. Ceux-ci relisent les
@@ -134,6 +135,78 @@ bool avantSonSauf(List<String> verset, int fin) {
     if (_negations.contains(_os(verset[i]))) return true;
   }
   return false;
+}
+
+/// Vrai quand, au bout du dernier de ces [versets], « quant a celui dont la
+/// balance sera lourde… » attend encore son « alors… » (101:6).
+bool attendSonAlors(List<List<String>> versets) {
+  for (final List<String> v in versets.reversed) {
+    final bool tete = const <String>{'أما', 'فأما', 'وأما'}.contains(_os(v[0]));
+    if (v.skip(tete ? 1 : 0).any((String m) => m.startsWith('\u0641\u064E'))) {
+      return false;
+    }
+    if (tete) return true;
+  }
+  return false;
+}
+
+/// Ce qui reste en suspens d'un verset a l'autre : la sourate, le premier
+/// verset, celui qui repond. Une page ne finit pas entre les deux (relecture du
+/// pilote, 24/12/2026 : « quand viendra la catastrophe », 79:34).
+///
+/// « Quand… » d'abord ; en 84:5, la reponse est seulement entendue. Puis les
+/// serments, jusqu'a ce qu'ils jurent ; et « celui qui empeche / un serviteur
+/// qui prie » (96:9).
+const List<(int, int, int)> _enSuspens = <(int, int, int)>[
+  (79, 34, 37),
+  (80, 33, 37),
+  (81, 1, 14),
+  (82, 1, 5),
+  (84, 1, 5),
+  (89, 21, 23),
+  (99, 1, 4),
+  (100, 9, 11),
+  (110, 1, 3),
+  (81, 15, 19),
+  (84, 16, 19),
+  (85, 1, 4),
+  (86, 1, 4),
+  (86, 11, 13),
+  (89, 1, 5),
+  (90, 1, 4),
+  (91, 1, 9),
+  (92, 1, 4),
+  (93, 1, 3),
+  (95, 1, 4),
+  (96, 9, 10),
+  (100, 1, 6),
+  (103, 1, 2),
+];
+
+/// Les « quand » qui ont leur reponse dans leur verset : « quand tu es libre,
+/// leve-toi » (94:7) ; et le `إذا` qui dit « et voici » (79:14).
+const Set<(int, int)> _quandEntiers = <(int, int)>{
+  (79, 14),
+  (83, 3),
+  (83, 13),
+  (83, 30),
+  (83, 31),
+  (83, 32),
+  (84, 21),
+  (94, 7),
+};
+
+/// Vrai quand, au bout du verset [verset], une condition ou un serment attend
+/// encore sa reponse.
+bool attendSaReponse(int sourate, int verset) => _enSuspens.any(
+  ((int, int, int) x) => x.$1 == sourate && x.$2 <= verset && verset < x.$3,
+);
+
+/// Vrai quand le verset s'ouvre sur « quand » (`إذا`), seul ou apres « Non ! ».
+bool ouvreSurQuand(List<String> verset) {
+  bool quand(String m) => _mots('إذا وإذا فإذا').contains(_os(m));
+  return quand(verset[0]) ||
+      (_os(verset[0]) == 'كلا' && verset.length > 1 && quand(verset[1]));
 }
 
 /// Vrai quand la ligne finit sur un petit mot qui attend la suite. `ثَمَّ`
@@ -324,6 +397,36 @@ void main() {
       AgeLivre.enfants: <String>['112:4 كُفُوًا : devant « personne »'],
     };
 
+    /// Les pages qui finissent avant la reponse, parce que la suite est trop
+    /// longue pour une page : quatorze versets « quand… » (81:1 a 14), huit
+    /// serments (91:1 a 8). Elles sont sur la page que relit le directeur.
+    const Map<AgeLivre, List<String>> tropLongues = <AgeLivre, List<String>>{
+      AgeLivre.enfants: <String>['81:6', '91:5'],
+      AgeLivre.adolescents: <String>['81:6', '91:5'],
+      AgeLivre.adultes: <String>['81:6'],
+    };
+
+    test('chaque « quand » a sa reponse connue', () {
+      final List<String> oublies = <String>[
+        for (final MapEntry<(int, int), List<String>> v in mushaf.entries)
+          if ((v.key.$1 == 1 || v.key.$1 >= 78) &&
+              ouvreSurQuand(v.value) &&
+              !_quandEntiers.contains(v.key) &&
+              !_enSuspens.any(
+                ((int, int, int) x) =>
+                    x.$1 == v.key.$1 && x.$2 <= v.key.$2 && v.key.$2 < x.$3,
+              ))
+            '${v.key.$1}:${v.key.$2}',
+      ];
+      expect(oublies, isEmpty);
+      expect(attendSaReponse(79, 33), isFalse);
+      expect(attendSaReponse(79, 34), isTrue);
+      expect(attendSaReponse(79, 36), isTrue);
+      expect(attendSaReponse(79, 37), isFalse);
+      expect(ouvreSurQuand(mushaf[(89, 21)]!), isTrue);
+      expect(ouvreSurQuand(mushaf[(79, 35)]!), isFalse);
+    });
+
     for (final AgeLivre age in AgeLivre.values) {
       test(age.name, () {
         final LivreLu lu = LivreLu.depuisJson(_brut('coran-${age.name}'));
@@ -340,6 +443,7 @@ void main() {
         }
         final List<String> fautes = <String>[];
         final List<String> attendent = <String>[];
+        final List<String> suspens = <String>[];
         final Map<int, int> au = <int, int>{};
         int lignes = 0;
         final List<PageLue> pages = lu.pages('');
@@ -374,6 +478,15 @@ void main() {
               if (finDePage && (sauf || (s == 107 && m.verset == 4))) {
                 fautes.add('$ou : la page finit sans la suite');
               }
+              if (finDePage &&
+                  attendSonAlors(<List<String>>[
+                    for (int v = 1; v <= m.verset; v++) mushaf[(s, v)]!,
+                  ])) {
+                fautes.add('$ou : « quant a celui qui » sans « alors »');
+              }
+              if (finDePage && attendSaReponse(s, m.verset)) {
+                suspens.add('$s:${m.verset}');
+              }
               continue;
             }
             if (finDePage && !m.mot.contains(RegExp('[$_arrets]'))) {
@@ -389,6 +502,7 @@ void main() {
         }
         expect(fautes, gardees[age] ?? const <String>[]);
         expect(attendent, relues[age]);
+        expect(suspens, tropLongues[age]);
         expect(lignes, greaterThan(500));
         // Tout le texte y est.
         for (final int s in au.keys) {
@@ -419,12 +533,19 @@ void main() {
       return mieux;
     }
 
-    for (final AgeLivre age in AgeLivre.values) {
+    for (final (String partie, AgeLivre age, int attendus)
+        in <(String, AgeLivre, int)>[
+          for (final AgeLivre a
+              in AgeLivre.values) ...<(String, AgeLivre, int)>[
+            ('lecture', a, 150),
+            ('sourates', a, 130),
+          ],
+        ]) {
       test(
-        'Lire dans le Coran, ${age.name} : chaque verset annonce est la, au '
+        '$partie, ${age.name} : chaque verset annonce est la, au '
         'signe pres ; aucun autre mot de quatre lettres ne vient d ailleurs',
         () {
-          final Map<String, Object?> brut = _brut('lecture-${age.name}');
+          final Map<String, Object?> brut = _brut('$partie-${age.name}');
           final LivreLu lu = LivreLu.depuisJson(brut);
           final Set<String> connus = <String>{
             for (final List<String> v in mushaf.values) ...v,
@@ -435,6 +556,8 @@ void main() {
                   as List<Object?>;
           int versets = 0;
           for (int p = 0; p < pages.length; p++) {
+            // La page des dix-sept sourates porte leurs noms, pas un verset.
+            if (partie == 'sourates' && p == 0) continue;
             final List<String> mots = <String>[
               for (final OrdreTexte o in _textes(lu.pages('')[p].ordres))
                 if (_mot(lu, o)) o.texte,
@@ -468,9 +591,39 @@ void main() {
               }
             }
           }
-          expect(versets, greaterThan(150));
+          expect(versets, greaterThan(attendus));
         },
       );
+
+      // « Aucun exercice ne fait lire une sourate a rebours » (pilote,
+      // 24/12/2026 ; Ibn Baz, reponse 13851). Une lecon peut tenir sur
+      // plusieurs pages : on la relit d'un bout a l'autre.
+      test('$partie, ${age.name} : dans une lecon, les versets d une meme '
+          'sourate gardent l ordre du Mushaf', () {
+        final List<Object?> pages =
+            ((_brut('$partie-${age.name}')['versions']!
+                        as Map<String, Object?>)['']!
+                    as Map<String, Object?>)['pages']!
+                as List<Object?>;
+        final Map<(int, int), int> plusBas = <(int, int), int>{};
+        int relus = 0;
+        for (final Object? page in pages) {
+          final Map<String, Object?> p = page! as Map<String, Object?>;
+          final int lecon = (p['l']! as List<Object?>).first! as int;
+          for (final Object? r
+              in p['v'] as List<Object?>? ?? const <Object?>[]) {
+            final List<int> refs = (r! as List<Object?>).cast<int>();
+            expect(
+              refs[1],
+              greaterThanOrEqualTo(plusBas[(lecon, refs[0])] ?? 0),
+              reason: 'lecon $lecon : ${refs[0]}:${refs[1]}',
+            );
+            plusBas[(lecon, refs[0])] = refs[2];
+            relus++;
+          }
+        }
+        expect(relus, greaterThan(60));
+      });
     }
 
     // En 17:24, la chadda du premier « rabbi » vient du mot d'avant (« wa qul »).
@@ -504,6 +657,94 @@ void main() {
             reason: mots.join(' '),
           );
         }
+      });
+    }
+  });
+
+  group('Les sourates courtes', () {
+    /// Les lignes de chaque sourate : les mots, et ou chacun est sur la ligne.
+    /// La hauteur, elle, depend de l'en-tete de la page.
+    Map<int, List<String>> lignes(LivreLu lu, Iterable<(int, PageLue)> pages) {
+      final Map<int, List<String>> lues = <int, List<String>>{};
+      for (final (int sourate, PageLue page) in pages) {
+        final Map<double, List<OrdreTexte>> parLigne =
+            <double, List<OrdreTexte>>{};
+        for (final OrdreTexte o in _textes(page.ordres)) {
+          if (_mot(lu, o)) {
+            parLigne.putIfAbsent(o.ancre.dy, () => <OrdreTexte>[]).add(o);
+          }
+        }
+        for (final double y in parLigne.keys.toList()..sort()) {
+          lues
+              .putIfAbsent(sourate, () => <String>[])
+              .add(
+                <String>[
+                  for (final OrdreTexte o in parLigne[y]!)
+                    '${o.dessine} ${o.ancre.dx.round()} '
+                        '${lu.styles[o.style].taille.round()}',
+                ].join(' | '),
+              );
+        }
+      }
+      return lues;
+    }
+
+    for (final AgeLivre age in AgeLivre.values) {
+      test('${age.name} : la page d une sourate est celle de Juz Amma, ligne '
+          'pour ligne', () {
+        final LivreLu coran = LivreLu.depuisJson(_brut('coran-${age.name}'));
+        final LivreLu lu = LivreLu.depuisJson(_brut('sourates-${age.name}'));
+        final List<ChapitreLivre> table = lu.chapitres('');
+        final Map<String, int> sourates = <String, int>{
+          for (final ChapitreLivre c in coran.chapitres('')) c.arabe: c.numero!,
+        };
+        final Map<int, List<String>> dansJuzAmma = lignes(
+          coran,
+          <(int, PageLue)>[
+            for (final PageLue p in coran.pages('')) (p.lieu.chapitre, p),
+          ],
+        );
+        final Map<int, List<String>> ici = lignes(lu, <(int, PageLue)>[
+          for (final PageLue p in lu.pages(''))
+            if (table[p.lieu.chapitre - 1] case ChapitreLivre(
+              versets: _?,
+              arabe: final String nom,
+            ))
+              (sourates[nom]!, p),
+        ]);
+        expect(ici.keys, <int>[for (int s = 111; s >= 99; s--) s]);
+        for (final int s in ici.keys) {
+          expect(ici[s], dansJuzAmma[s], reason: 'sourate $s');
+        }
+      });
+
+      test('${age.name} : une revision ne montre jamais la suite du verset a '
+          'reciter', () {
+        final LivreLu lu = LivreLu.depuisJson(_brut('sourates-${age.name}'));
+        final List<Object?> pages =
+            ((_brut('sourates-${age.name}')['versions']!
+                        as Map<String, Object?>)['']!
+                    as Map<String, Object?>)['pages']!
+                as List<Object?>;
+        int revisions = 0;
+        for (final (int i, PageLue p) in lu.pages('').indexed) {
+          if (!lu.chapitres('')[p.lieu.chapitre - 1].code!.startsWith('R')) {
+            continue;
+          }
+          revisions++;
+          final Set<(int, int)> versets = <(int, int)>{
+            for (final Object? v
+                in (pages[i]! as Map<String, Object?>)['v']! as List<Object?>)
+              if (v case <Object?>[final int s, final int a, final int b])
+                for (int n = a; n <= b; n++) (s, n),
+          };
+          expect(versets, isNotEmpty);
+          for (final (int s, int n) in versets) {
+            expect(mushaf.containsKey((s, n + 1)), isTrue, reason: '$s:$n');
+            expect(versets, isNot(contains((s, n + 1))), reason: '$s:$n');
+          }
+        }
+        expect(revisions, greaterThanOrEqualTo(7));
       });
     }
   });
