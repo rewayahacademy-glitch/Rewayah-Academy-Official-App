@@ -704,25 +704,28 @@ class _EtatPageMadina15 extends State<PageMadina15> {
             ],
           );
 
+    final Widget place = widget.hauteur == null
+        ? Center(child: composee)
+        : SizedBox(
+            // La place est partagee, pas la largeur : deux pages en vis-a-vis se
+            // touchent par la reliure, comme sur un livre.
+            height: widget.hauteur,
+            child: Center(child: composee),
+          );
     // Une page est un dessin : la rosace elle-meme (son numero) ne suit pas
     // l'echelle de texte du systeme, ou la hauteur d'une ligne changerait.
     final Widget dessinee = MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
       child: Directionality(
         textDirection: TextDirection.rtl,
-        child: ColoredBox(
-          // La page est la plus claire de l'ecran, jamais un gris sous les
-          // panneaux.
-          color: palette.surfaceRaised.background,
-          child: widget.hauteur == null
-              ? Center(child: composee)
-              : SizedBox(
-                  // La place est partagee, pas la largeur : deux pages en
-                  // vis-a-vis se touchent par la reliure, comme sur un livre.
-                  height: widget.hauteur,
-                  child: Center(child: composee),
-                ),
-        ),
+        // La page est la plus claire de l'ecran, jamais un gris sous les
+        // panneaux. Avec les bornes en marge, la feuille porte deja son papier
+        // et la marge du quart de hizb est hors du cadre, « sans fond »
+        // (`mushaf/SPEC.md`) : peinte, elle posait une bande blanche d'un seul
+        // cote de la page.
+        child: widget.bornesEnMarge
+            ? place
+            : ColoredBox(color: palette.surfaceRaised.background, child: place),
       ),
     );
     if (widget.onVerset == null) return dessinee;
