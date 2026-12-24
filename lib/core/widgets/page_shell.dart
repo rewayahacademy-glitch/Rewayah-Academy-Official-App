@@ -2089,6 +2089,45 @@ class TetePageConfiee extends InheritedWidget {
       tete != ancien.tete;
 }
 
+/// Pour la liste d'une page qui porte son propre defilement : prendre la tete de
+/// la page ([PageShell.teteAvecLaListe]) et la poser en premier element
+/// ([tetePage]), pour qu'elle defile avec elle.
+mixin PreneuseDeTete<T extends StatefulWidget> on State<T> {
+  /// Le relais de la page ou la liste s'est declaree preneuse.
+  RelaisTetePage? _relaisDeTete;
+  Widget? _tetePage;
+
+  /// Faux : la liste laisse la tete a la page.
+  @protected
+  bool get prendLaTete => true;
+
+  /// La tete confiee, ou nul : la page la rend elle-meme.
+  @protected
+  Widget? get tetePage => _tetePage;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final TetePageConfiee? page = prendLaTete
+        ? TetePageConfiee.de(context)
+        : null;
+    final RelaisTetePage? relais = page?.relais;
+    if (!identical(relais, _relaisDeTete)) {
+      _relaisDeTete?.rendre(this);
+      _relaisDeTete = relais?..prendre(this);
+    }
+    _tetePage = page != null && identical(page.titulaire, this)
+        ? page.tete
+        : null;
+  }
+
+  @override
+  void dispose() {
+    _relaisDeTete?.rendre(this);
+    super.dispose();
+  }
+}
+
 /// La colonne de contenu : gouttiere du gabarit, largeur bornee, centree.
 class _Colonne extends StatelessWidget {
   const _Colonne({
