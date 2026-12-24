@@ -13,30 +13,33 @@ celui des vidéos (`studio/src/composants/Presentateur.tsx`), avec un peu plus d
 
 ## La règle de la maison
 
-1. **Un visage, un seul, énorme**, coupé par le bas de l'image, avec une expression poussée plus loin que dans la vidéo. Il est détouré d'un
-   trait blanc (violet la nuit) pour ressortir en tout petit.
-2. **Trois à cinq mots que la vidéo dit vraiment**, sur deux lignes : une petite bande penchée, puis un mot géant. Jamais le titre recopié,
-   jamais la réponse : la vignette pose la question, la vidéo y répond.
+Accordée le 24/12/2026 avec la fabrique des films : les vignettes des vidéos courtes et celles des films sortent de la même maison.
+
+1. **Un visage énorme**, coupé par le bas de l'image, avec une expression poussée plus loin que dans la vidéo. Il est détouré d'un trait
+   blanc (violet la nuit) pour ressortir en tout petit. Deux visages seulement si l'histoire se joue entre les deux, chacun dans son arche.
+2. **Trois à cinq mots que la vidéo dit vraiment**, à gauche, sous le logo : une ligne nue, puis **le mot qui compte dans un cadre penché**,
+   comme le mot allumé de nos sous-titres. Jamais le titre recopié, jamais la réponse : la vignette pose la question, la vidéo y répond.
 3. **Un seul objet**, et seulement s'il raconte quelque chose (le mot à lire, la bulle de l'enfant, le livre). Le reste s'enlève.
-4. **Un aplat de la marque** (violet, ou nuit quand la scène se passe la nuit), une arche plus foncée derrière la tête.
-5. **Le logo officiel dans une pastille, toujours en haut à droite**, même place, même taille.
-6. Aucun visage réel, aucune page du Coran lisible (des traits à la place des mots), aucun chiffre inventé, aucune promesse.
+4. **Un aplat de la marque** (violet, lilas, ou nuit quand la scène se passe la nuit), une arche plus foncée derrière la tête.
+5. **Le logo officiel seul, toujours en haut à gauche**, même place, même taille.
+6. Les yeux grands ouverts, jamais de clin d'œil de Khadija. Aucun visage réel, aucune page du Coran lisible (des traits à la place des
+   mots), aucun chiffre inventé, aucune promesse.
 
 ## Les mesures (image debout, 1080 sur 1920)
 
 | Quoi | Où |
 | :--- | :--- |
-| Ce que TikTok garde dans la page du compte | de y = 240 à y = 1680 (le milieu, 3 sur 4) : tout ce qui se lit y tient |
+| Ce que TikTok garde dans la page du compte | de y = 240 à y = 1680 (le milieu, 3 sur 4) : les mots, les yeux et la bouche y tiennent |
 | Coin en bas à gauche | jamais de mot : le nombre de vues s'y écrit |
-| Bande | centrée à y = 372, lettres de 112 à 118, penchée de -3 degrés |
-| Mot géant | centré vers y = 600, lettres de 256 à 312 |
-| Visage | yeux entre y = 1130 et y = 1262, large de 570 à 600 |
-| Arche | large de 960 à 1000, sommet entre y = 760 et y = 860 |
-| Pastille du logo | carré de 124 posé à gauche 896, haut 310 |
-| Polices | DM Sans 900 ; pour l'arabe, Uthman Taha Naskh |
+| Logo | 104 de côté, à gauche 66, haut 258 ; blanc sur violet et sur nuit, violet sur lilas |
+| Ligne nue | à gauche 62, haut vers 400, lettres de 158 à 214, DM Sans 800, lettres serrées de 4,5 % |
+| Cadre | à gauche 56, haut vers 580, lettres de 204 à 250, penché de -2 degrés ; lilas et encre sur violet ou nuit, violet et blanc sur lilas |
+| Visage | large de 548 à 585, yeux vers y = 1250 |
+| Arche | large de 900 à 1000, sommet entre y = 760 et y = 880 |
+| Arabe | Uthman Taha Naskh |
 
-**Image couchée (1920 sur 1080, un film sur YouTube)** : les mêmes ingrédients, posés côte à côte. Le visage occupe une moitié, coupé par le
-bas ; la bande et le mot géant, l'autre moitié ; la pastille en haut à droite ; rien en bas à droite, où YouTube écrit la durée.
+**Image couchée (1920 sur 1080, un film sur YouTube)** : les mots à gauche sous le logo (gauche 78, haut 74), les visages à droite, coupés par
+le bas ; rien en bas à droite, où YouTube écrit la durée.
 
 ## Vérifier
 

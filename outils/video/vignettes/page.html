@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vos vignettes, avant et après</title>
+<meta name="claude:search" content="Vignettes de vidéos courtes d'une académie de Coran, avant et après. Pour trois vidéos déjà en ligne, l'image d'aujourd'hui et celle proposée, côte à côte puis en tout petit comme sur la page du compte. Des boutons pour garder ou faire revoir chaque image, et la liste des réseaux où l'on peut encore la changer. Fond lavande, visages dessinés en grand.">
+<style>
+@font-face{font-family:DM;src:url(polices/dm.woff2);font-weight:100 1000;font-display:swap}
+@font-face{font-family:PJ;src:url(polices/pj.woff2);font-weight:200 800;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#110E20);--ink:light-dark(#110E20,#F6F3FF);--doux:light-dark(#4F4A63,#C3BCD9);--champ:light-dark(#DCCAFD,#2C1C4A);--carte:light-dark(#fff,#1B1430);--trait:light-dark(#D5C5F5,#43326A);--violet:#8652E6;--lien:light-dark(#5A2FCB,#C9AEFF)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 PJ,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,figure,dl,dd,ul{margin:0;padding:0}h1,h2,h3,dt{font-family:DM,system-ui,sans-serif;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:750;letter-spacing:-.015em}
+h2{font-size:clamp(27px,4.2vw,38px);line-height:1.1;font-weight:700}
+h3{font-size:21px;line-height:1.25;font-weight:700}
+.l{max-width:1160px;margin:0 auto;padding:0 16px}.intro{max-width:58ch;margin-top:10px}
+.haut{background:var(--champ);padding:26px 0 36px}
+.trio{display:grid;gap:18px;margin-top:22px}
+@media(min-width:900px){.trio{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:560px) and (max-width:899px){.trio{max-width:520px;margin-inline:auto}}
+article{background:var(--carte);border-radius:24px;padding:14px 14px 16px;display:flex;flex-direction:column}
+.paire{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+figcaption{font:650 15px/20px PJ,sans-serif;margin-bottom:6px}.paire figure:first-child figcaption{color:var(--doux);font-weight:500}
+button.v{display:block;width:100%;padding:0;border:0;background:none;border-radius:16px;cursor:zoom-in}
+button.v img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:16px}
+article h3{margin-top:14px}article p{margin-top:4px;color:var(--doux);flex:1}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.choix button,.envoi{min-height:48px;border-radius:14px;border:1.5px solid var(--trait);background:none;color:var(--ink);font:650 16px/20px PJ,sans-serif;cursor:pointer}
+.choix button[aria-pressed=true],.envoi{background:var(--violet);border-color:var(--violet);color:#fff}
+.mot{margin-top:12px}.mot label{display:block;font-weight:600}.mot textarea{display:block;width:100%;margin:6px 0 10px;border-radius:14px;border:1.5px solid var(--trait);background:var(--bg);color:var(--ink);font:16px/1.5 PJ,sans-serif;padding:12px;min-height:92px;resize:vertical}.envoi{width:100%}
+.etat{font-size:15px;margin-top:10px!important;flex:none!important}.etat:empty{display:none}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+section{padding:44px 0 4px}
+.grilles{display:grid;gap:24px;margin-top:20px}@media(min-width:760px){.grilles{grid-template-columns:1fr 1fr;gap:40px}}
+.grilles b{display:block;font:650 17px/24px DM,sans-serif;margin-bottom:8px}.compte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;max-width:372px;border-radius:14px;overflow:hidden}
+.compte img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+dl{margin-top:18px;border-top:1.5px solid var(--trait)}dl>div{padding:18px 0;border-bottom:1.5px solid var(--trait);display:grid;gap:4px 28px}
+@media(min-width:760px){dl>div{grid-template-columns:230px 1fr}dd+dd{grid-column:2}}
+dt{font-weight:700;font-size:20px;line-height:1.25}dt span{display:block;color:var(--lien)}dd{max-width:66ch}.pour{color:var(--doux);font-size:15px}
+ul{list-style:none;margin-top:14px;display:grid;gap:12px;max-width:68ch}li{padding-left:22px;position:relative}li::before{content:"";position:absolute;left:0;top:8px;width:9px;height:12px;border-radius:5px 5px 0 0;background:var(--violet)}
+footer{padding:36px 0 56px;color:var(--doux);font-size:15px}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#110E20}dialog img{display:block;width:100%;height:100%;object-fit:contain}
+#fermer{position:fixed;right:14px;top:14px;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:#fff;color:#110E20;font:650 16px/20px PJ,sans-serif;cursor:pointer}
+</style></head><body>
+<div class="haut"><div class="l">
+<h1>Vos vignettes, avant et après</h1>
+<p class="intro">Trois vidéos déjà en ligne. À gauche, l'image qu'on voit aujourd'hui ; à droite, celle que je propose. Rien n'a été changé en ligne. Touchez une image pour la voir en grand.</p>
+<div class="trio" id="trio"></div>
+</div></div>
+<div class="l">
+<section><h2>En tout petit, comme sur la page du compte</h2>
+<p class="intro">Sur un téléphone, une vignette fait deux centimètres de large. La même règle pour toutes : un visage en grand, quelques mots de la vidéo, le mot qui compte dans son cadre, le logo toujours au même endroit.</p>
+<div class="grilles"><div><b>Aujourd'hui</b><div class="compte" id="av"></div></div><div><b>Proposition</b><div class="compte" id="ap"></div><p class="pour" style="margin-top:10px;max-width:372px">En dessous, les trois propositions pour le film des parents : elles suivent la même règle.</p></div></div></section>
+<section><h2>Peut-on encore changer l'image d'une vidéo déjà publiée ?</h2>
+<dl>
+<div><dt>YouTube <span>Oui, quand on veut</span></dt><dd>Avec notre image, au téléphone ou sur ordinateur. Dans YouTube Studio : la vidéo, le crayon, la vignette. Le compte doit avoir été vérifié par téléphone ; d'ici, je ne peux pas le voir.</dd><dd class="pour">Vidéos 36 et 69. La 75 y sort le 30 décembre.</dd></div>
+<div><dt>Facebook <span>Oui, sur un ordinateur</span></dt><dd>Avec notre image. Sur la page : la vidéo, « Modifier la publication », « Options de la vidéo », « Changer la miniature ». Ce n'est pas possible depuis un téléphone.</dd><dd class="pour">Vidéos 36, 69 et 75.</dd></div>
+<div><dt>TikTok <span>Pas sûr, et le temps compte</span></dt><dd>L'aide de TikTok ne parle que du choix avant de publier. Des guides récents disent qu'on peut encore changer la couverture pendant sept jours, une fois par jour, et seulement avec un moment du film. À regarder sur le téléphone : la vidéo, les trois points, « Modifier ».</dd><dd class="pour">Vidéo 36 : avant le 29 décembre au soir. Vidéo 69 : avant le 30 au matin. Vidéo 75 : avant le 30 au soir.</dd></div>
+</dl></section>
+<section><h2>Et pour les vidéos qui arrivent</h2>
+<ul>
+<li>De ce soir au 27 décembre au matin, six vidéos partent sur Facebook avec un outil qui accepte notre image : je peux la poser avant leur départ.</li>
+<li>Ensuite, c'est l'autre outil, qui ne l'accepte pas pour Facebook : elle se changera à la main, sur un ordinateur, après la publication.</li>
+<li>Sur YouTube, elle se pose à la main, une fois la vidéo en ligne.</li>
+<li>Sur TikTok, l'image est un moment du film. Le moyen le plus sûr : mettre la vignette comme toute première image de la vidéo, le temps d'un clin d'œil. Je ne le fais pas sans votre accord.</li>
+</ul></section>
+<section><h2>Ce qui n'est pas prouvé</h2>
+<ul>
+<li>Combien de vues elles apportent : personne ne peut le promettre. Dans le fil, les vidéos démarrent toutes seules ; la vignette compte surtout sur la page du compte, dans les recherches et sur YouTube.</li>
+<li>Je les ai regardées en grand, en tout petit et au milieu d'autres vidéos, mais pas encore sur un vrai compte.</li>
+</ul></section>
+<footer>Page privée, préparée le 24 décembre 2026. Dessins faits avec les personnages de vos vidéos : aucun visage réel, aucune page du Coran.</footer>
+</div>
+<dialog id="grand" aria-label="Vignette en grand"><img alt=""><button id="fermer">Fermer</button></dialog>
+<script>
+{
+const V=[["36","Votre premier mot","On montre le mot, sans dire comment il se lit : on a envie d'essayer.","Bilal sourit à côté du mot arabe à lire : Vous allez lire ça."],
+["69","Apprends-moi","Le « Ouais » que tous les parents connaissent, et le regard de Bilal.","Bilal, l'air de ne pas y croire, sous une bulle : C'était bien ? Ouais."],
+["75","C'est pour qui ?","La maman qui attend que tout le monde dorme pour essayer de lire.","La nuit, Khadija regarde de côté derrière un livre ouvert : Tout le monde dort."]];
+const $=i=>document.getElementById(i),img=(n,q,alt)=>`<button class="v" data-g="${q==="avant"?`images/avant-${n}.jpg`:`grandes/${n}.png`}" aria-label="Voir en grand : ${alt}"><img src="images/${q}-${n}.jpg" alt="${alt}" width="${q==="avant"?540:720}" height="${q==="avant"?960:1280}"></button>`;
+$("trio").innerHTML=V.map(([n,t,d,a])=>`<article id="v${n}"><div class="paire"><figure><figcaption>Aujourd'hui</figcaption>${img(n,"avant",`image actuelle de la vidéo ${n}`)}</figure><figure><figcaption>Proposition</figcaption>${img(n,"apres",a)}</figure></div><h3>${t} <small style="font-weight:500;color:var(--doux)">(${n})</small></h3><p>${d}</p><div class="choix"><button data-c="garder" aria-pressed="false">Je garde</button><button data-c="revoir" aria-pressed="false">À revoir</button></div><form class="mot" hidden><label for="mot${n}">Ce qu'il faut changer</label><textarea id="mot${n}"></textarea><button class="envoi">Envoyer</button></form><p class="etat" role="status"></p></article>`).join("");
+for(const [z,q] of [["av","avant"],["ap","apres"]])$(z).innerHTML=V.map(v=>`<img src="images/${q}-${v[0]}.jpg" alt="Vidéo ${v[0]}">`).join("");
+$("ap").innerHTML+=[1,2,3].map(n=>`<img src="images/film-${n}.jpg" alt="Film des parents, proposition ${n}">`).join("");
+const D=$("grand"),I=D.querySelector("img");
+document.addEventListener("click",e=>{const b=e.target.closest("button.v");if(!b)return;I.src=b.dataset.g;I.alt=b.querySelector("img").alt;D.showModal()});
+$("fermer").onclick=()=>D.close();I.onclick=()=>D.close();
+const base=(async()=>{try{return window.claude?await claude.use("db"):null}catch(e){return null}})();
+const montre=(a,d)=>{for(const b of a.querySelectorAll("[data-c]"))b.setAttribute("aria-pressed",String(d?.choix===b.dataset.c));const f=a.querySelector("form"),t=f.querySelector("textarea");f.hidden=d?.choix!=="revoir";if(document.activeElement!==t&&d&&typeof d.note==="string")t.value=d.note};
+const garde=async(a,d)=>{const e=a.querySelector(".etat");e.textContent="J'enregistre…";const b=await base;if(!b){e.textContent="Votre réponse n'est pas enregistrée : ouvrez la page dans Claude, connecté.";return}try{await b.doc("avis/"+a.id).set({...d,quand:new Date().toISOString()});e.textContent=d.choix==="garder"?"C'est noté : on la garde.":d.note?"C'est noté, je la reprends.":"C'est noté. Dites-moi ce qu'il faut changer."}catch(x){e.textContent="Pas enregistré. Touchez encore une fois."}};
+for(const a of document.querySelectorAll("article")){
+ for(const b of a.querySelectorAll("[data-c]"))b.onclick=()=>{const d={choix:b.dataset.c,note:a.querySelector("textarea").value.trim()};montre(a,d);garde(a,d)};
+ a.querySelector("form").onsubmit=e=>{e.preventDefault();garde(a,{choix:"revoir",note:a.querySelector("textarea").value.trim()})};
+}
+base.then(b=>b&&b.collection("avis").onSnapshot(s=>{for(const d of s.docs){const a=$(d.id);if(a)montre(a,d.data())}},()=>{}));
+const h=window.claude?.hot,brouillon=()=>({m:V.map(v=>$("mot"+v[0]).value)});h?.snapshot?.(brouillon);h?.ready?.(d=>{d?.m?.forEach((x,i)=>{const t=$("mot"+V[i]?.[0]);if(t&&x&&!t.value)t.value=x})});
+}
+</script></body></html>
