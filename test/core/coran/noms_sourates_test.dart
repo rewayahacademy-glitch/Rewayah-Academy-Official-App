@@ -3,6 +3,7 @@
 // leur usage »).
 import 'dart:io';
 
+import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/coran/corpus_tanzil.dart';
 import 'package:rewayah_academy/core/coran/noms_sourates.dart';
@@ -93,6 +94,27 @@ void main() {
     final List<String> arabe = t.tc.coran.nomsSourates;
     LocaleSettings.setLocaleSync(AppLocale.fr);
     expect(<String>[for (final Sourate s in corpus) s.titreArabe], arabe);
+  });
+
+  // Les quatre titres arabes corriges (14, 76, 82, 84) sont des titres : le
+  // texte des versets, lui, n'a pas change d'un signe (pilote, 24/12/2026).
+  test('les noms changent, le texte non : les fichiers du Coran servis sont '
+      'ceux d avant ce lot, octet pour octet', () {
+    final List<File> fichiers = <File>[
+      for (final File f in Directory('web/livres').listSync().whereType<File>())
+        if (f.uri.pathSegments.last.startsWith(RegExp('tanzil-|madina15-'))) f,
+    ]..sort((File a, File b) => a.path.compareTo(b.path));
+    // Le texte de Tanzil et celui du Mushaf de Medine : deux sommaires, et
+    // trente et une tranches de vingt pages chacun.
+    expect(fichiers, hasLength(64));
+    expect(
+      sha256.convert(<int>[
+        for (final File f in fichiers)
+          ...sha256.convert(f.readAsBytesSync()).bytes,
+      ]).toString(),
+      // Calculee sur `main` avant ce lot (6f02af924).
+      '5e3ee506e6c0c25aeb2963f040aadcbde487370e75d1367eafaf157c79fda7cd',
+    );
   });
 
   test('chaque sourate se trouve par le nom que l ecran montre', () {
