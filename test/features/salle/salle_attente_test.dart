@@ -350,7 +350,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(find.text(t.classe.enseignantEnClasse.present), findsNothing);
       expect(find.text(t.salle.arrivee.imageArrive), findsNothing);
-      expect(find.text(t.salle.pancarte.enseignantPasEncore), findsNothing);
+      expect(find.text(t.salle.seulEnseignant), findsNothing);
       expect(
         find.descendant(
           of: find.byType(SceneClasse),

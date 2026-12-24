@@ -1035,9 +1035,7 @@ class _Seul extends StatelessWidget {
         ? null
         : _pancarteServie(lue, premier: premier) ??
               switch (role) {
-                // Le titre de la scene le dit deja.
-                RoleSalle.eleve when parti => null,
-                RoleSalle.eleve when premier => (
+                RoleSalle.eleve when premier && !parti => (
                   tutoie
                       ? t.salle.pancarte.premierArriveTutoie
                       : t.salle.pancarte.premierArrive,
