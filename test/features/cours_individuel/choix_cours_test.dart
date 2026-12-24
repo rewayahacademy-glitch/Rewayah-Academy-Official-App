@@ -374,7 +374,7 @@ void main() {
       expect(_etape(r), 'langue');
       QuestionnaireInscription lu() => QuestionnaireInscription.depuisTexte(
         lireMemoireAppareil(clefQuestionnaire),
-      )!;
+      );
       expect(lu().apprenants.single.format, FormatCours.individuel);
       expect(lu().apprenantsPourServeur().single['format'], 'individuel');
       // Revenir montre la reponse donnee.
