@@ -6,6 +6,9 @@ mêmes trente articles, mais la rédaction d'un contrat arabe et celle d'un cont
 corrigez, puis vous signez pour l'académie dans l'application (Configuration, puis Contrats) : c'est ce geste qui les met
 en vigueur, un contrat à la fois. Chaque personne concernée reçoit alors une demande et signe à son tour.
 
+**Le 24/12, le contrat de la famille a une nouvelle version (2026-12-24)** : la séance annulée est reportée, jamais
+remboursée passé les 14 jours, et le cours individuel y figure. Celui de l'enseignant ne change pas.
+
 ## Ce qui change
 
 - **Pour l'enseignant** : un vrai contrat, avec son nom, la paie en entier, les retards, les absences, la fin du contrat et
@@ -39,7 +42,7 @@ Sans réponse de votre part, c'est la proposition écrite ici qui est dans le te
 7. **Une déclaration nouvelle** : l'enseignant dit qu'il n'a jamais été condamné pour des faits contre un enfant.
 8. **En cas de dommage** : ce que l'un peut devoir à l'autre ne dépasse pas ce qui a été versé en un an, sauf fraude ou enfant en danger.
 9. **La langue** : pour l'enseignant, le français l'emporte en cas de contradiction ; pour la famille, c'est la version qu'elle a signée.
-10. **La famille** : un mois ni payé ni suivi n'est pas dû ; une séance annulée et jamais reportée est rendue.
+10. **La famille** : un mois ni payé ni suivi n'est pas dû. Une séance que nous annulons reste due et se reporte ; passé les 14 jours, son prix n'est pas rendu (vous, le 24/12).
 11. **Contestation à la banque** : aujourd'hui, une famille à qui la banque donne raison paie quand même les frais. Je propose de retirer cette règle.
 12. **Le prix pendant les fermetures** : aucune règle n'est écrite pour le mois de Ramadan et celui de l'Aïd. Il faut la décider avant février.
 13. **Le délai pour signer** : 14 jours pour les enseignants actifs. Personne n'est bloqué après ; vous voyez la liste et vous décidez.

@@ -22,14 +22,16 @@ RACINE = Path(__file__).resolve().parents[2]
 DOSSIER = RACINE / "docs/current/CONTRATS-1222"
 MODELES = DOSSIER / "modeles"
 MIGRATIONS = RACINE / "supabase/migrations"
-MORCEAU = "2026122612{n:02d}00_contrats_textes_b{n}.sql"
-# La version que celle-ci remplace avant d'avoir ete demandee a personne : elle sort de la liste de la direction.
-PRECEDENTE = "2026-12-22"
+MORCEAU = "2026122637{n:02d}00_contrat_famille_c{n}.sql"
 TAILLE_MAX = 33_000
 # Un caractere invisible se perd quand on recopie un fichier : il s'ecrit par un signe absent des textes, et la
 # migration le retablit.
 SIGNES = {"\u2068": "<", "\u2069": ">", "\u00a0": "\u00a4", "\u202f": "\u00a6"}
-VERSION = "2026-12-23"
+# Chaque contrat a sa version (24/12/2026) : seul le contrat de la famille change, celui de l'enseignant et ses annexes
+# restent a la leur. Les migrations ne posent que les textes de la version la plus recente ; les precedentes ne bougent plus.
+VERSION = "2026-12-24"
+VERSIONS = {"contrat-famille": VERSION}
+VERSION_ENSEIGNANT = "2026-12-23"
 LANGUES = ("fr", "en", "ar")
 JETON = re.compile(r"\{([a-z_0-9]+)\}")
 
@@ -75,6 +77,7 @@ JOUR = {
     "part_enfant": 450, "part_adulte": 470, "part_absent": 500, "taux_enfant": 190, "taux_adulte": 157,
     "prix_enfant": 5500, "prix_adulte": 6500, "remise_2": 80, "remise_3": 150, "seances_mois": 13, "jour_paie": 5,
     "capacite_enfant": 5, "capacite_adulte": 6, "jour_suspension": 4, "jour_place": 15,
+    "individuel_prix_enfant": 7900, "individuel_prix_adulte": 8500,
 }
 DUREES = {
     "duree_enfant": (60, "minute"), "duree_adulte": (90, "minute"), "due_enfant": (45, "minute"), "due_adulte": (70, "minute"),
@@ -88,6 +91,7 @@ DUREES = {
     # Propositions, « a valider »
     "preavis_fin": (14, "jour"), "preavis_taux": (30, "jour"), "preavis_prix": (30, "jour"), "non_sollicitation": (6, "mois"),
     "reponse": (30, "jour"),
+    "individuel_duree": (45, "minute"), "individuel_seances": (3, "seance"),
 }
 MOTS = {
     "fr": {"devise": "dollars américains (USD)", "signataire": "[nom de la personne qui signe pour l'académie]",
@@ -132,7 +136,8 @@ def valeurs(langue: str) -> dict[str, str]:
     j = JOUR
     v = {k: str(j[k]) for k in ("seances_mois", "jour_paie", "capacite_enfant", "capacite_adulte", "jour_suspension", "jour_place")}
     v |= {k: part(j[k], langue) for k in ("part_enfant", "part_adulte", "part_absent", "remise_2", "remise_3")}
-    v |= {k: argent(j[k], langue) for k in ("taux_enfant", "taux_adulte", "prix_enfant", "prix_adulte")}
+    v |= {k: argent(j[k], langue) for k in ("taux_enfant", "taux_adulte", "prix_enfant", "prix_adulte",
+                                             "individuel_prix_enfant", "individuel_prix_adulte")}
     v |= {k: duree(n, u, langue) for k, (n, u) in DUREES.items()}
     e, a, dm = j["taux_enfant"], j["taux_adulte"], DUREES
     v["mois_enfant"] = argent(e * dm["duree_enfant"][0] * j["seances_mois"] // 6000 * 100, langue)
@@ -140,8 +145,8 @@ def valeurs(langue: str) -> dict[str, str]:
     v["ex_enfant_plein"] = argent(round(e * j["capacite_enfant"] * dm["duree_enfant"][0] / 60), langue)
     v["ex_enfant_un_absent"] = argent(round(e * ((j["capacite_enfant"] - 1) * 1000 + j["part_absent"]) * dm["duree_enfant"][0] / 60000), langue)
     v["ex_adulte_plein"] = argent(round(a * j["capacite_adulte"] * dm["duree_adulte"][0] / 60), langue)
-    v |= {"contact": "support@rewayahacademy.com", "version_conduite": VERSION, "version_cadre": "2026-11-07",
-          "version_remuneration": VERSION, "version_information": VERSION}
+    v |= {"contact": "support@rewayahacademy.com", "version_conduite": VERSION_ENSEIGNANT, "version_cadre": "2026-11-07",
+          "version_remuneration": VERSION_ENSEIGNANT, "version_information": VERSION_ENSEIGNANT}
     return v | MOTS[langue]
 
 
@@ -206,9 +211,9 @@ def decoupage() -> list[list[tuple[str, str]]]:
         return len(valeur(*t).encode("utf-8")) + 220
 
     morceaux: list[list[tuple[str, str]]] = []
-    for t in sorted(((nom, l) for nom in SORTES for l in LANGUES), key=taille, reverse=True):
+    for t in sorted(((nom, l) for nom in VERSIONS for l in LANGUES), key=taille, reverse=True):
         for m in morceaux:
-            if sum(map(taille, m)) + taille(t) <= TAILLE_MAX - 4_500:
+            if sum(map(taille, m)) + taille(t) <= TAILLE_MAX - 9_000:
                 m.append(t)
                 break
         else:
@@ -263,7 +268,7 @@ BEGIN
   END IF;
 END
 $preflight$;
-
+{DEBUT if n == 1 else ""}
 INSERT INTO private.contrats_modeles (sorte, version, langue, corps, points)
 SELECT v.sorte, '{VERSION}', v.langue,
        {retabli("v.corps")},
@@ -294,51 +299,73 @@ $controle$;
 """ + (FIN if n == total else "")
 
 
-FIN = f"""
--- Les versions ne se posent qu'avec tous leurs textes. Les poser ne demande rien a personne : une version devient
--- demandee quand la direction la met en vigueur dans l'application.
-DO $complet$
+# Les quatre nombres du cours individuel, lus dans les reglages de la direction.
+DEBUT = """
+DO $nombres$
 DECLARE
-  v_manque text;
+  c record;
+  v_def text;
 BEGIN
-  SELECT pg_catalog.string_agg(s.sorte || ' ' || l.langue, ', ') INTO v_manque
-    FROM pg_catalog.unnest(ARRAY[{", ".join(f"'{x}'" for x in SORTES.values())}]) AS s(sorte)
-    CROSS JOIN pg_catalog.unnest(ARRAY['fr', 'en', 'ar']) AS l(langue)
-   WHERE NOT EXISTS (SELECT 1 FROM private.contrats_modeles m
-                      WHERE m.sorte = s.sorte AND m.langue = l.langue AND m.version = '{VERSION}');
-  IF v_manque IS NOT NULL THEN
-    RAISE EXCEPTION 'contrats : il manque des textes (%), rien n''est installe', v_manque;
+  FOR c IN SELECT * FROM (VALUES
+      ('private.contrat_chiffres()', '91f51d13581fc10b65982847c3f2882c',
+       $a$('reponse', 'contrat.reponse_jours')$a$,
+       $a$('reponse', 'contrat.reponse_jours'),
+            ('individuel_prix_enfant', 'individuel.prix_mensuel_mineur'),
+            ('individuel_prix_adulte', 'individuel.prix_mensuel_adulte_mineur'),
+            ('individuel_duree', 'individuel.duree_minutes'), ('individuel_seances', 'individuel.seances_par_semaine')$a$),
+      ('private.contrat_valeurs(jsonb,text)', '8b121b0d9787f74245b883a02368eee2',
+       $a$ARRAY['taux_enfant', 'taux_adulte', 'prix_enfant', 'prix_adulte']$a$,
+       $a$ARRAY['taux_enfant', 'taux_adulte', 'prix_enfant', 'prix_adulte',
+                                    'individuel_prix_enfant', 'individuel_prix_adulte']$a$),
+      ('private.contrat_valeurs(jsonb,text)', NULL,
+       $a$('reponse', 'jour')$a$, $a$('reponse', 'jour'), ('individuel_duree', 'minute'), ('individuel_seances', 'seance')$a$)
+    ) x(fonction, empreinte, ancre, texte) LOOP
+    v_def := pg_catalog.pg_get_functiondef(c.fonction::pg_catalog.regprocedure);
+    IF c.empreinte IS NOT NULL AND pg_catalog.md5(v_def) <> c.empreinte THEN
+      RAISE EXCEPTION 'contrats : % a change (md5 %), rien n''est installe', c.fonction, pg_catalog.md5(v_def);
+    END IF;
+    IF pg_catalog.array_length(pg_catalog.string_to_array(v_def, c.ancre), 1) <> 2 THEN
+      RAISE EXCEPTION 'contrats : ancre inattendue dans %, rien n''est installe', c.fonction;
+    END IF;
+    EXECUTE pg_catalog.replace(v_def, c.ancre, c.texte);
+  END LOOP;
+END
+$nombres$;
+"""
+
+FIN = f"""
+-- La version se pose avec ses trois langues. La poser ne demande rien a personne : elle remplace celle en vigueur quand la
+-- direction la signe dans l'application. Le contrat de l'enseignant ne bouge pas.
+DO $version$
+DECLARE
+  v_avant jsonb := (SELECT pg_catalog.jsonb_agg(pg_catalog.to_jsonb(v) ORDER BY v.sorte, v.version) FROM private.contrats_versions v);
+  l text;
+BEGIN
+  IF (SELECT pg_catalog.count(*) FROM private.contrats_modeles m
+       WHERE m.sorte = 'family_service_contract' AND m.version = '{VERSION}') <> 3 THEN
+    RAISE EXCEPTION 'contrats : il manque une langue, rien n''est installe';
+  END IF;
+  INSERT INTO private.contrats_versions (sorte, version, version_cadre) VALUES ('family_service_contract', '{VERSION}', NULL);
+  -- Chaque valeur du texte se remplit avec les reglages du jour, dans les trois langues ; sinon rien n'est installe.
+  FOREACH l IN ARRAY ARRAY['fr', 'en', 'ar'] LOOP
+    PERFORM private.contrat_rendre('family_service_contract', '{VERSION}', l, private.contrat_chiffres(), NULL, NULL);
+  END LOOP;
+  IF v_avant IS DISTINCT FROM (SELECT pg_catalog.jsonb_agg(pg_catalog.to_jsonb(v) ORDER BY v.sorte, v.version)
+       FROM private.contrats_versions v WHERE (v.sorte, v.version) <> ('family_service_contract', '{VERSION}')) THEN
+    RAISE EXCEPTION 'contrats : une autre version a bouge, rien n''est installe';
   END IF;
 END
-$complet$;
-
-INSERT INTO private.contrats_versions (sorte, version, version_cadre) VALUES
-  ('teacher_service_contract', '{VERSION}',
-   (SELECT r.version FROM public.contract_required_versions r WHERE r.contract_kind = 'teacher_religious_framework')),
-  ('family_service_contract', '{VERSION}', NULL);
-
--- La version precedente n'a ete signee par personne : elle est dite remplacee, son texte reste garde. Si la direction
--- l'avait mise en vigueur entre-temps, elle ne bouge pas.
-UPDATE private.contrats_versions v SET remplacee_le = pg_catalog.now()
- WHERE v.version = '{PRECEDENTE}' AND v.en_vigueur_le IS NULL AND v.remplacee_le IS NULL;
-
-DO $postflight$
-BEGIN
-  IF (SELECT pg_catalog.count(*) FROM private.contrats_versions v
-       WHERE v.version = '{VERSION}' AND v.en_vigueur_le IS NULL AND v.remplacee_le IS NULL) <> 2 THEN
-    RAISE EXCEPTION 'contrats : les deux versions nouvelles doivent etre pretes, et pas en vigueur';
-  END IF;
-END
-$postflight$;
+$version$;
 """
 
 
 def lisible(nom: str, langue: str) -> str:
     v = valeurs(langue)
+    version = VERSIONS.get(nom, VERSION_ENSEIGNANT)
     sens = ("<div dir=\"rtl\">\n\n", "\n\n</div>\n") if langue == "ar" else ("", "\n")
-    note = {"fr": f"Version {VERSION}, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.",
-            "en": f"Version {VERSION}, ready but not yet in force. Figures as set on 22/12/2026.",
-            "ar": f"الإصدار {VERSION}، جاهز ولم يدخل حيّز النفاذ بعد. والأرقام مأخوذة من إعدادات يوم 22/12/2026."}[langue]
+    note = {"fr": f"Version {version}, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.",
+            "en": f"Version {version}, ready but not yet in force. Figures as set on 22/12/2026.",
+            "ar": f"الإصدار {version}، جاهز ولم يدخل حيّز النفاذ بعد. والأرقام مأخوذة من إعدادات يوم 22/12/2026."}[langue]
     sortie = [f"# {TITRES[nom][LANGUES.index(langue)]}", f"*{note}*"]
     pts = points(nom, langue)
     if pts:

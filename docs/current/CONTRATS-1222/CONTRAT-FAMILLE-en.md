@@ -1,13 +1,14 @@
 # Family enrolment agreement
 
-*Version 2026-12-23, ready but not yet in force. Figures as set on 22/12/2026.*
+*Version 2026-12-24, ready but not yet in force. Figures as set on 22/12/2026.*
 
 ## Key points
 
-- **You pay month by month** : $55 a month for a child, $65 for an adult. Nothing is taken automatically.
+- **You pay month by month** : $55 a month for a child, $65 for an adult, in a class. Nothing is taken automatically.
+- **Private lessons, on request** : One student with the teacher, for up to 3 sessions of 45 minutes a week. $79 a month for a child, $85 for an adult.
 - **14 days to change your mind** : After your first payment, you can cancel without giving a reason. We refund what you have paid, less any sessions already attended.
 - **Stop whenever you like** : No cost and no reason needed. Lessons continue until the end of the month you have paid for.
-- **Sessions the student misses are not refunded** : Their place in the class has been kept for them. If we cancel a session, we move it or refund it.
+- **Sessions the student misses are not refunded** : Their place in the class has been kept for them. If we cancel a session, we still owe it to you and move it to another date.
 - **Children are protected** : We check teachers' identities, sit in on sessions and allow no private contact. Sessions are not currently recorded.
 - **Your legal rights are unaffected** : Nothing in this agreement limits the rights you have under the law of your country.
 
@@ -25,7 +26,7 @@ You are [name in Latin letters, as on the passport], registration number [regist
 
 We provide live online Quran lessons in our app, covering reading, recitation and memorisation, with the basic rules of tajwid.
 
-A children's class (ages 6 to 17) has 3 sessions a week of 60 minutes each, with no more than 5 students. An adult class (ages 18 and over) has 3 sessions a week of 90 minutes each, with no more than 6 students. These times include the break. Private lessons are for one student, and their length, frequency and price are confirmed in writing before you pay.
+A children's class (ages 6 to 17) has 3 sessions a week of 60 minutes each, with no more than 5 students. An adult class (ages 18 and over) has 3 sessions a week of 90 minutes each, with no more than 6 students. These times include the break. Private lessons are for one student, on request: up to 3 sessions a week of 45 minutes each. Their days, time and price are confirmed in writing before you pay.
 
 Each class keeps the same days, time and teacher. If the teacher is away or late, a teacher we have vetted takes the session.
 
@@ -45,7 +46,7 @@ If no class starts, or if you withdraw your request before the first lesson, we 
 
 ### 5. Price
 
-The price is $55 a month for a child and $65 a month for an adult, in US dollars (USD). No tax is currently added, so the price you see is the price you pay. If tax ever has to be added in your country, we will show it before you pay. Your bank may apply its own exchange rate and charges.
+In a class, the price is $55 a month for a child and $65 a month for an adult. For private lessons, it is $79 a month for a child and $85 a month for an adult. All prices are in US dollars (USD). No tax is currently added, so the price you see is the price you pay. If tax ever has to be added in your country, we will show it before you pay. Your bank may apply its own exchange rate and charges.
 
 Within one family, the second student enrolled receives a discount of 8%, and each further student a discount of 15%. The management may agree a reduced price, which is then shown in your account.
 
@@ -81,7 +82,7 @@ A break lasts one full calendar month. Ask the management at least 7 days before
 
 We do not refund sessions the student misses, because their place in the class has been kept for them. They catch up on their own from what the class covered.
 
-If we or the teacher cancel a session, we move it to another date. If that is not possible, we refund the price of that session.
+If we or the teacher cancel a session, we still owe it to the student: we move it to another date for as long as they are enrolled. Once the 14 days in clause 7 have passed, we do not refund its price. If you choose to stop before the new date, the session is neither moved nor refunded.
 
 The academy closes for up to 20 days at the end of Ramadan and for Eid al-Fitr, and for up to 10 days around Eid al-Adha. We announce the dates in advance.
 

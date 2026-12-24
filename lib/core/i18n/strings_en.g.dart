@@ -29135,7 +29135,7 @@ class _Traductions$juridique$conditions$s3$en extends Traductions$juridique$cond
 	@override String get titre => '3. Sessions';
 	@override List<String> get blocs => [
 		'Sessions take place at a fixed time, with the same Teacher. Being present and on time is part of the commitment.',
-		'A shortened session remains due if the student was present long enough. A session cancelled by the Academy or by the Teacher is replaced.',
+		'A shortened session remains due if the student was present long enough. A session cancelled by the Academy or by the Teacher is moved to another date.',
 		'A quality reviewer may attend sessions without being seen, and a class may be recorded. If recording becomes real, we shall tell you beforehand.',
 		'The parent may silently observe their child\'s session.',
 	];
@@ -29243,7 +29243,7 @@ class _Traductions$juridique$annulation$s3$en extends Traductions$juridique$annu
 	@override String get titre => '3. Absences and cancelled sessions';
 	@override List<String> get blocs => [
 		'A missed place is not refunded: it is reserved for the student in a fixed Class.',
-		'A session cancelled by the Academy or by the Teacher is replaced.',
+		'A session cancelled by the Academy or by the Teacher is moved to another date.',
 		'If the Class does not open for lack of registrations, nothing is invoiced.',
 	];
 }
