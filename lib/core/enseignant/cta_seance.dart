@@ -241,6 +241,7 @@ SeanceEnseignant? seanceDeLaCarte(
   required Duration graceApresFin,
   Duration Function(String? groupeId)? graceDe,
   EtatPoint Function(SeanceEnseignant seance)? pointDe,
+  bool Function(SeanceEnseignant seance)? dejaDansATerminer,
 }) {
   Duration graceDeLaSeance(SeanceEnseignant s) =>
       graceDe?.call(s.groupeId) ?? graceApresFin;
@@ -284,5 +285,17 @@ SeanceEnseignant? seanceDeLaCarte(
       if (etat.complete) derniereTerminee = s;
     }
   }
-  return aCompleter ?? prochaine ?? derniereTerminee;
+  // Un autre cours aujourd'hui passe d'abord (pilote, 23/12/2026) : ce qui
+  // reste a ecrire se lit dans « A terminer ». Demain ou plus tard, la chose
+  // utile maintenant est ce qui reste a ecrire : il garde la carte. De meme si
+  // « A terminer » ne le montre pas (pas encore lu, lecture en echec) : le
+  // rappel ne se perd jamais.
+  final bool rappele =
+      aCompleter != null && (dejaDansATerminer?.call(aCompleter) ?? false);
+  final bool encoreAujourdhui =
+      prochaine != null && memeJour(prochaine.debut, maintenant);
+  return (rappele && encoreAujourdhui ? prochaine : null) ??
+      aCompleter ??
+      prochaine ??
+      derniereTerminee;
 }

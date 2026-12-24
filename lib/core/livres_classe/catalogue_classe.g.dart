@@ -329,7 +329,9 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/invocations-adolescents-h',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-adolescents-h-e3112c4f.json'),
+      source: SourceWeb(
+        'livres/classe-invocations-adolescents-h-e3112c4f.json',
+      ),
       empreinte:
           'e3112c4f891915bc343c25b3f355069e59fa4e05ff936c9b7564fc6204de9e13',
       taille: 66343,
@@ -341,7 +343,9 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/invocations-adolescents-f',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-invocations-adolescents-f-08b928cf.json'),
+      source: SourceWeb(
+        'livres/classe-invocations-adolescents-f-08b928cf.json',
+      ),
       empreinte:
           '08b928cfd4626ef0a8ae4768b3ee6c2808a48803cb2897e2d67f307a599002bf',
       taille: 58145,

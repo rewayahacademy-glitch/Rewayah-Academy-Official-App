@@ -135,6 +135,17 @@ const List<String> clesSorties = <String>[
   cleSortiesDelai,
 ];
 
+/// La longueur d'une phrase ecrite a la classe, et leur nombre par seance
+/// (`20261226370600_ecrire_a_la_classe.sql`).
+const String clePhraseClasseLongueur = 'salle.phrase_classe.max_caracteres';
+const String clePhraseClasseNombre = 'salle.phrase_classe.max_par_seance';
+
+/// Les deux reglages d'« Ecrire a la classe ».
+const List<String> clesPhraseClasse = <String>[
+  clePhraseClasseLongueur,
+  clePhraseClasseNombre,
+];
+
 /// Le nombre d'eleves pour ouvrir une classe (`0043`, 4 depuis
 /// `20261017110800`).
 const String cleClassesMinimum = 'groupe.minimum_lancement';
@@ -220,6 +231,8 @@ const List<String> clesRegles = <String>[
   // Le delai hors de l'application avant la sortie de la salle, et le journal
   // des sorties (eteint par defaut). Un serveur d'avant le lot ne les rend pas.
   ...clesSorties,
+  // « Ecrire a la classe ». Un serveur d'avant le lot ne les rend pas.
+  ...clesPhraseClasse,
   // Les reglages de la priere de toute l'academie. Un serveur d'avant ce lot ne
   // les rend pas.
   ...clesPriere,

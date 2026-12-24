@@ -38,6 +38,11 @@ set local search_path = public, pg_catalog;
 do $$
 declare
   v_liste text[] := array[
+    -- « Ecrire a la classe » (23/12/2026) : l'enseignant effectif de la seance seulement (app_role() = 'teacher',
+    -- app_account_valid(), par private.phrase_classe_enseignant). Ecrit une phrase, ou l'heure de son retrait. Relues par
+    -- l'agent.
+    'phrase_classe_envoyer(uuid,text,uuid)',
+    'phrase_classe_retirer(uuid,uuid)',
     -- DONNEES-1223 (23/12/2026) : geler l'effacement d'une piece pour un litige. Qui peut appeler : la direction
     -- (app_role() = 'admin', app_account_valid()) en double verification, sur une piece que read_kyc_documents() lui
     -- montre. Ce qu'elle ecrit : effacement_gele_le et effacement_gele_motif, une ligne de journal sans le motif.
