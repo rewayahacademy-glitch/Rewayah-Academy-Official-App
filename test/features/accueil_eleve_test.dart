@@ -264,6 +264,68 @@ void main() {
       );
     });
 
+    testWidgets('un remplaçant donne le cours : « Avec Sayyida Salma »', (
+      WidgetTester tester,
+    ) async {
+      final DateTime debut = _maintenant.add(const Duration(minutes: 25));
+      final GroupSummaryVM modele = DonneesClasseDemo.groupe(
+        EtatDemoClasse.fenetreOuverte,
+      );
+      await tester.pumpWidget(
+        hote(
+          _ecran(),
+          surcharges: <Override>[
+            ..._surcharges(
+              planning: FauxServicePlanning()
+                ..seancesRendues = <Seance>[
+                  // Une ligne de `mes_seances_v`, comme le serveur la rend.
+                  Seance.depuisJson(<String, dynamic>{
+                    'session_id': 's1',
+                    'started_at': debut.toUtc().toIso8601String(),
+                    'ended_at': debut
+                        .add(const Duration(minutes: 60))
+                        .toUtc()
+                        .toIso8601String(),
+                    'status': 'planned',
+                    'student_id': 'e1',
+                    'student_first_name': 'Yasmine',
+                    'teacher_id': _enseignantId,
+                    'teacher_first_name': 'Aminata',
+                    'groupe_id': 'g1',
+                    'remplacant_id': 'p2',
+                    'remplacant_first_name': 'Salma',
+                    'remplacant_titre': 'sayyida',
+                  }),
+                ],
+            ),
+            groupeProvider('g1').overrideWith(
+              (_) async => GroupSummaryVM(
+                groupeId: 'g1',
+                libelle: modele.libelle,
+                couleurJeton: modele.couleurJeton,
+                enseignant: const EnseignantVM(
+                  enseignantId: _enseignantId,
+                  titre: TitreEnseignant.sayyid,
+                  nomAffichage: 'Aminata',
+                ),
+                nomCours: modele.nomCours,
+                niveauHumain: modele.niveauHumain,
+                nombreMembres: modele.nombreMembres,
+                seuilMax: modele.seuilMax,
+                typePublic: modele.typePublic,
+                actif: true,
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(t.eleve.accueil.avec(prenom: 'Sayyida Salma')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a moins de cinq minutes, le bloc devient violet et pulse', (
       WidgetTester tester,
     ) async {

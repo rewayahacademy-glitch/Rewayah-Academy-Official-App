@@ -568,8 +568,8 @@ void _entrerEnSalle(BuildContext context, Seance seance) {
 
 /// « Avec Sayyid Idris » : le titre vient de la classe de la seance, le prenom
 /// de la seance, jamais le nom de famille. Une classe pas encore lue : le prenom
-/// seul. Le titre n'est pose que sur la personne a qui il appartient. Le serveur
-/// rend toujours le titulaire de la seance, meme quand un remplacant la donne.
+/// seul. Le titre n'est pose que sur la personne a qui il appartient. Quand un
+/// remplacant donne la seance, c'est lui, avec son titre.
 class _AvecEnseignant extends ConsumerWidget {
   const _AvecEnseignant({required this.seance, required this.paire});
 
@@ -586,9 +586,10 @@ class _AvecEnseignant extends ConsumerWidget {
       t.eleve.accueil.avec(
         prenom: AnnuaireSeance.nomEnseignant(
           seance.enseignantPrenom,
-          titulaire?.enseignantId == seance.enseignantId
-              ? titulaire?.titre
-              : null,
+          seance.enseignantTitre ??
+              (titulaire?.enseignantId == seance.enseignantId
+                  ? titulaire?.titre
+                  : null),
         ),
       ),
       style: paire.applyTo(

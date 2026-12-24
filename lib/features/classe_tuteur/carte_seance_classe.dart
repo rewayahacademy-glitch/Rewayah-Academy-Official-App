@@ -10,6 +10,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
+import '../../core/salle_attente/ligne_remplacant_seance.dart';
 import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -287,6 +288,7 @@ class CarteSeanceClasse extends ConsumerWidget {
           style: discret,
         ),
       ],
+      LigneRemplacantSeance(seanceId: laSeance.seanceId),
       Ecart.vLg,
       _Heures(
         affichage: affichage,

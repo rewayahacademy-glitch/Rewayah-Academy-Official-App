@@ -34,7 +34,8 @@ import '../../core/livres_classe/livres_classe_providers.dart'
 import '../../core/mouvement/passage_salle.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/pause_seance/port_pause_seance.dart';
-import '../../core/planning/service_planning.dart' show seancesProvider;
+import '../../core/planning/service_planning.dart'
+    show remplacantDeSeanceProvider, seancesProvider;
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
 import '../../core/profil/service_profil_enseignant.dart'
@@ -2687,22 +2688,31 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ? ref.watch(groupeProvider(groupe)).value
         : _classeDeLaSeance(ref.watch(mesGroupesProvider).value, id);
     final EnseignantVM? deLaClasse = classe?.enseignant;
-    id ??= deLaClasse == null || deLaClasse.enseignantId.isEmpty
+    // Un remplacant donne la seance : c'est lui qu'on attend et qu'on nomme.
+    final EnseignantVM? remplacant = deLaClasse == null
         ? null
-        : deLaClasse.enseignantId;
+        : ref.watch(remplacantDeSeanceProvider(widget.seanceId));
+    final String? attendu = (remplacant ?? deLaClasse)?.enseignantId;
+    id ??= attendu == null || attendu.isEmpty ? null : attendu;
     if (id == null) return null;
+    // Le nom de la classe ne se pose jamais sur une autre personne.
+    final EnseignantVM? connu = remplacant?.enseignantId == id
+        ? remplacant
+        : deLaClasse?.enseignantId == id
+        ? deLaClasse
+        : null;
     final ProfilEnseignant? profil = ref
         .watch(profilEnseignantParIdProvider(id))
         .value;
     return (
       id: id,
-      prenom: profil?.prenom ?? deLaClasse?.nomAffichage ?? '',
-      titre: TitreEnseignant.depuisSql(profil?.titre) ?? deLaClasse?.titre,
-      clePhoto: profil?.clePhoto ?? deLaClasse?.photoUrlOuCle,
+      prenom: profil?.prenom ?? connu?.nomAffichage ?? '',
+      titre: TitreEnseignant.depuisSql(profil?.titre) ?? connu?.titre,
+      clePhoto: profil?.clePhoto ?? connu?.photoUrlOuCle,
       // DRAPEAUX : son propre profil pour l'enseignant, sinon la Classe de la
       // famille (`mes_groupes_famille_v.teacher_country`, masque comme le
       // prenom).
-      pays: profil?.pays ?? deLaClasse?.pays,
+      pays: profil?.pays ?? connu?.pays,
     );
   }
 

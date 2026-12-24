@@ -4,6 +4,7 @@
 // en lien discret, jamais un second bouton plein.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -26,17 +27,19 @@ void main() {
   Future<int> monter(WidgetTester tester, DateTime appareil) async {
     int recharges = 0;
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: BlocSeance(
-              affichage: AffichageSeance.depuis(
-                sansFenetre,
-                maintenantServeurUtc: null,
-                maintenantAppareilUtc: appareil,
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: BlocSeance(
+                affichage: AffichageSeance.depuis(
+                  sansFenetre,
+                  maintenantServeurUtc: null,
+                  maintenantAppareilUtc: appareil,
+                ),
+                onRecharger: () => recharges++,
               ),
-              onRecharger: () => recharges++,
             ),
           ),
         ),
