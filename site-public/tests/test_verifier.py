@@ -1,5 +1,6 @@
-"""La page publique « Verifier un document » : une page legere par langue, les six reponses du serveur et deux pannes, chacune
-avec sa phrase et quoi faire ; rien de personnel ne passe par du HTML ; le lien est au pied de page du site."""
+"""La page publique « Verifier un document » : une page legere par langue, un seul cadre pour les six reponses du serveur et les
+quatre empechements, chacun avec sa phrase et quoi faire ; rien de personnel ne passe par du HTML, aucune image ne quitte
+l'appareil ; le lien est au pied de page du site."""
 import importlib.util
 import json
 import os
@@ -9,6 +10,7 @@ import sys
 import tempfile
 import unittest
 import unittest.mock
+import zlib
 from datetime import date
 from pathlib import Path
 
@@ -45,11 +47,17 @@ class TextesTest(unittest.TestCase):
             self.assertEqual(set(t), set(modele), langue)
             for groupe in ("etats", "lignes", "types", "sortes", "scan", "etats_contrat"):
                 self.assertEqual(set(t[groupe]), set(modele[groupe]), f"{langue} {groupe}")
+            for cle, valeur in modele["scan"].items():
+                if isinstance(valeur, list):
+                    self.assertEqual(len(t["scan"][cle]), len(valeur), f"{langue} {cle}")
+            # Les memes faits dans chaque langue : qui, quand, jusqu'a quand.
+            for etat, (_, phrase) in modele["etats"].items():
+                self.assertEqual(re.findall(r"\[[^\[\]]*\{(\w+)\}[^\[\]]*\]", t["etats"][etat][1]), re.findall(r"\{(\w+)\}", phrase), f"{langue} {etat}")
             self.assertLessEqual(set(modele["roles"]), set(t["roles"]), langue)
 
-    def test_les_six_reponses_et_les_deux_pannes_disent_quoi_faire(self):
+    def test_les_six_reponses_et_les_quatre_empechements_disent_quoi_faire(self):
         for langue, t in verifier.TEXTES.items():
-            self.assertEqual(set(t["etats"]), ETATS_SERVEUR | {"trop", "panne"}, langue)
+            self.assertEqual(set(t["etats"]), ETATS_SERVEUR | {"trop", "panne", "hors", "ailleurs"}, langue)
             self.assertEqual(set(verifier.TONS), set(t["etats"]))
             titres = [titre for titre, _ in t["etats"].values()]
             self.assertEqual(len(set(titres)), len(titres), f"{langue} : deux reponses ont le meme titre")
@@ -58,7 +66,9 @@ class TextesTest(unittest.TestCase):
                 self.assertNotIn("\u2014", titre + phrase)
         # Une panne ne met jamais le document en cause.
         self.assertIn("ne dit rien du document", verifier.TEXTES["fr"]["etats"]["panne"][1])
-        self.assertNotEqual(verifier.TONS["panne"], "non")
+        for empechement in ("panne", "hors", "trop"):
+            self.assertNotEqual(verifier.TONS[empechement], "non")
+        self.assertIn("ne dit rien du papier", verifier.TEXTES["fr"]["etats"]["hors"][1])
 
     def test_les_types_sont_ceux_du_registre(self):
         migration = next((SITE.parent / "supabase" / "migrations").glob("*_documents_verifiables.sql")).read_text(encoding="utf-8")
@@ -88,8 +98,12 @@ class PageTest(unittest.TestCase):
 
     def test_elle_ne_charge_rien_d_inutile(self):
         for langue, page in self.pages.items():
-            # Le lecteur de code carre (40 Ko) n'arrive qu'a l'appui sur « Scanner ».
-            self.assertLess(len(page.encode()), 24_000, langue)
+            # Le lecteur de code carre (40 Ko) n'arrive qu'a l'appui sur « Scanner ». Ce qui voyage, c'est la page compressee : elle tient
+            # dans le premier envoi du serveur (14 Ko), donc un seul aller-retour. Le premier affichage n'a pas bouge le 24/12/2026
+            # quand elle est passee de 8,7 a 13 Ko (256 ms, telephone quatre fois plus lent, reseau lent).
+            self.assertLess(len(zlib.compress(page.encode(), 6)), 14_000, langue)
+            # La police arabe entiere (37 Ko) ne se charge pas pour le seul mot « العربية » du pied de page.
+            self.assertIn("footer a[lang=ar]:not([aria-current]){font-family:'RA Langue'", page)
             self.assertEqual(_reglages(page)["lecteur"], "/fr/assets/lecteur-qr.js")
             self.assertNotIn('rel="stylesheet"', page)
             self.assertEqual([a["src"] for a, _ in balises.elements(page, "script") if "src" in a], [])
@@ -134,6 +148,126 @@ class PageTest(unittest.TestCase):
         except FileNotFoundError:
             self.skipTest("node absent")
         self.assertEqual(json.loads(sortie), ["0111ABCD2345", "7K2M9QXR4TBD", ""])
+
+
+class GesteTest(unittest.TestCase):
+    """Un seul geste (directeur, 24/12/2026 : « tu ne revois pas tout comme une seule entite ») : un cadre, et tout s'y passe."""
+
+    def setUp(self):
+        self.pages = {l: verifier.page(l, list(verifier.TEXTES), None, "/fr/assets") for l in verifier.TEXTES}
+
+    def _node(self, programme: str):
+        try:
+            return json.loads(subprocess.run(["node", "-e", programme], capture_output=True, text=True, timeout=30, check=True).stdout)
+        except FileNotFoundError:
+            self.skipTest("node absent")
+
+    def test_un_seul_cadre_et_la_reponse_avant_le_reste(self):
+        for langue, page in self.pages.items():
+            self.assertEqual(page.count('class="cadre"'), 1, langue)
+            cadre = page.split('<section class="cadre"', 1)[1].split("</section>", 1)[0]
+            for panneau in ("arche invite", "arche visee", "arche attente", "arche message", "reponse"):
+                self.assertEqual(cadre.count(f'class="{panneau}" hidden'), 1, f"{langue} {panneau}")
+            # « Verifier un autre document » et le code tape viennent sous la reponse, jamais entre le titre et elle.
+            ordre = [page.index(m) for m in ("<h1>", 'class="reponse"', 'class="autre"', "<form")]
+            self.assertEqual(ordre, sorted(ordre), langue)
+
+    def test_seul_le_code_lu_part_au_serveur(self):
+        s = verifier.SCRIPT
+        self.assertEqual(s.count("fetch("), 1)
+        self.assertIn("body:JSON.stringify({p_code:c})", s)
+        for porte in ("FormData", "toDataURL", "toBlob", "sendBeacon", "XMLHttpRequest", "MediaRecorder", "WebSocket", "localStorage"):
+            self.assertNotIn(porte, s)
+        self.assertIn("audio:false", s)
+        for langue, page in self.pages.items():
+            self.assertIn(f'<p class="discret" hidden>{verifier.html.escape(verifier.TEXTES[langue]["scan"]["discret"])}</p>', page)
+
+    def test_la_camera_s_arrete_des_qu_elle_ne_sert_plus(self):
+        s = verifier.SCRIPT
+        self.assertIn("flux.getTracks().forEach(function(p){p.stop()});flux=null", re.search(r"function eteindre\(\)\{.*\}\n", s).group(0))
+        self.assertIn("function trouve(x){eteindre();", s)                                          # la reponse arrive
+        self.assertIn("addEventListener('visibilitychange',function(){if(d.hidden&&flux){eteindre();", s)   # la page n'est plus vue
+        self.assertIn("if(d.hidden){eteindre();return}", s)                                         # ni si elle s'ouvre trop tard
+        self.assertIn("F.onsubmit=function(e){e.preventDefault();eteindre();", s)
+        self.assertIn("function fermer(){eteindre();", s)                                           # la croix, et Echap
+        self.assertIn("$('.visee .fermer').onclick=fermer;", s)
+        self.assertIn("d.addEventListener('keydown',function(e){if(e.key==='Escape'&&flux)fermer()});", s)
+
+    def test_au_clavier_le_foyer_suit_ce_qui_se_passe(self):
+        s = verifier.SCRIPT
+        self.assertIn("montrer('visee');C.scrollIntoView({block:'nearest'});$('.visee .fermer').focus(", s)   # la camera ouverte : la croix
+        self.assertIn("function fermer(){eteindre();accueil(1)}", s)                                # fermee : « Scanner »
+        self.assertIn("Z.querySelector('h2').focus({preventScroll:true})", s)                       # la reponse : son titre
+        self.assertIn('<h2 tabindex="-1">', self.pages["fr"])
+        self.assertIn("then(function(l){if(!l.some(function(x){return x.kind==='videoinput'})){depart='sans';if(vue.classList.contains('invite'))avis('sans')}", s,
+                      "a l'arrivee, rien ne prend le foyer")
+
+    def test_la_lampe_et_la_croix(self):
+        self.assertIn("L.hidden=!(piste.getCapabilities&&piste.getCapabilities().torch)", verifier.SCRIPT)
+        cote = [int(x) for x in re.search(r"\.rond\{width:(\d+)px;height:(\d+)px", verifier.STYLE).groups()]
+        self.assertGreaterEqual(min(cote), 48)
+        for langue, page in self.pages.items():
+            x = verifier.TEXTES[langue]["scan"]
+            boutons = {a.get("id") or a["class"]: a for a, _ in balises.elements(page, "button") if "rond" in a.get("class", "")}
+            self.assertEqual(boutons["lampe"]["aria-label"], x["lampe"], langue)
+            self.assertIn("hidden", boutons["lampe"], "la lampe attend de savoir si l'appareil en a une")
+            self.assertEqual(boutons["clair rond fermer"]["aria-label"], x["fermer"], langue)
+
+    def test_jamais_plus_d_une_seconde_sans_signe(self):
+        delais = [int(x) for x in re.search(r"minuteurs=\[([\d,]+)\]", verifier.SCRIPT).group(1).split(",")]
+        self.assertEqual(delais[0], 0)
+        self.assertLessEqual(delais[1], 1000)
+        for langue, t in verifier.TEXTES.items():
+            self.assertEqual(len(set(t["scan"]["attente"])), len(delais), langue)
+
+    def test_ce_qui_manque_se_retente_seul(self):
+        s = verifier.SCRIPT
+        self.assertIn("addEventListener('online',function(){if(vue===Z&&/^(hors|panne)$/.test(H.dataset.etat)&&dernier)verifier(dernier)})", s)
+        self.assertIn("Z.querySelector('.encore').hidden=!/^(hors|panne)$/.test(etat);", s)
+
+    def test_comparer_avant_d_accepter(self):
+        for langue, page in self.pages.items():
+            x, reponse = verifier.TEXTES[langue]["scan"], page.split('<article class="reponse"', 1)[1].split("</article>", 1)[0]
+            for cle in ("comparer", "difference", "initiale"):
+                self.assertIn(verifier.html.escape(x[cle]), reponse, f"{langue} {cle}")
+        # Du nom, la page ne lit que le prenom et l'initiale.
+        self.assertEqual(sorted(set(re.findall(r"\br\.(\w*nom\w*|initiale)\b", verifier.SCRIPT))), ["initiale", "prenom"])
+
+    def test_la_phrase_ne_dit_que_ce_que_le_serveur_donne(self):
+        corps = re.search(r"modele=modele\.replace\(.*?\}\);", verifier.SCRIPT).group(0)
+        etats = verifier.TEXTES["fr"]["etats"]
+        def dire(etat, valeurs):
+            return self._node("function f(modele,v){%sreturn modele}console.log(JSON.stringify(f(%s,%s)))" % (corps, json.dumps(etats[etat][1]), json.dumps(valeurs)))
+        self.assertEqual(dire("authentique", {"nom": "A", "emis": "B"}), "Rewayah Academy a délivré ce document à {nom} le {emis}.")
+        self.assertEqual(dire("authentique", {"nom": "", "emis": "B"}), "Rewayah Academy a délivré ce document le {emis}.")
+        self.assertEqual(dire("expire", {"nom": "", "emis": None, "fin": None}), "Rewayah Academy a délivré ce document. Demandez à la personne son document à jour.")
+        self.assertEqual(dire("annule", {}), "Rewayah Academy a annulé ce document. Ne l’acceptez pas.")
+
+    def test_l_heure_s_ecrit_comme_dans_la_langue(self):
+        corps = "".join(re.search(rf"function {nom}\(\w\)\{{.*?\n(?: .*\n)*", verifier.SCRIPT).group(0) for nom in ("date", "moment"))
+        dits = self._node("var T,o={},M=%s;%sfor(var l in M){T=M[l];o[l]=[moment(new Date(2026,11,24,17,58)),moment(new Date(2027,0,1,8,5))]}console.log(JSON.stringify(o))" % (
+            json.dumps({l: {"dates": t["dates"], "moment": t["moment"]} for l, t in verifier.TEXTES.items()}), corps))
+        dits = {l: [x.replace("\u00a0", " ") for x in v] for l, v in dits.items()}
+        self.assertEqual(dits["fr"], ["24 décembre 2026 à 17 h 58", "1er janvier 2027 à 8 h 05"])
+        self.assertEqual(dits["en"], ["24 December 2026 at 17:58", "1 January 2027 at 08:05"])
+        self.assertEqual(dits["es"], ["24 de diciembre de 2026 a las 17:58", "1 de enero de 2027 a las 8:05"])
+        self.assertEqual(dits["pt"], ["24 de dezembro de 2026 às 17:58", "1 de janeiro de 2027 às 8:05"])
+        self.assertEqual(dits["ar"], ["24 ديسمبر 2026، الساعة 17:58", "1 يناير 2027، الساعة 8:05"])
+
+    def test_le_premier_du_mois(self):
+        corps = re.search(r"function date\(s\)\{.*?\n.*?\n", verifier.SCRIPT).group(0)
+        dits = self._node("var T={dates:'fr'};%svar a=[date('2026-12-01'),date('2026-12-11'),date('bientot')];T.dates='en-GB';a.push(date('2026-12-01'));console.log(JSON.stringify(a))" % corps)
+        self.assertEqual(dits, ["1er\u00a0décembre\u00a02026", "11\u00a0décembre\u00a02026", None, "1\u00a0December\u00a02026"])
+
+    def test_le_code_carre_montre_mene_a_cette_page(self):
+        # Dessine en modules, puis lu par le lecteur meme de la page.
+        lecteur = json.dumps(str(SITE / "styles" / "lecteur-qr.js"))
+        lus = self._node("""var window=globalThis;(0,eval)(require('fs').readFileSync(%s,'utf8'));
+          var traces=%s,dits={};for(var l in traces){var n=29,m=8,c=(n+8)*m,px=new Uint8ClampedArray(c*c*4).fill(255),x=0,y=0;
+          traces[l].replace(/([Mmh])([-\\d. ]+)/g,function(_,o,v){v=v.trim().split(/\\s+/).map(Number);if(o==='M'){x=v[0];y=v[1]}else if(o==='m'){x+=v[0];y+=v[1]}
+           else{for(var i=0;i<v[0]*m;i++)for(var j=0;j<m;j++){var k=((Math.floor(y)+4)*m+j)*c+(x+4)*m+i;px[k*4]=px[k*4+1]=px[k*4+2]=0}x+=v[0]}});
+          dits[l]=window.lireQr({data:px,width:c,height:c})}console.log(JSON.stringify(dits))""" % (lecteur, json.dumps(verifier.CODES_CARRES)))
+        self.assertEqual(lus, {l: f"https://rewayahacademy.com/{l}/verifier" for l in verifier.TEXTES})
 
 
 class ConstructionTest(unittest.TestCase):

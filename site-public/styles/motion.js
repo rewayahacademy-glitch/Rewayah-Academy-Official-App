@@ -63,18 +63,20 @@
      Et les deux scenes de l'ordinateur (la porte, les chapitres), coupees sous 840 px, n'avaient rien a leur place.
      Trois gestes, ceux du premier ecran : un titre se leve ligne par ligne, une image s'ouvre comme une porte, de bas en haut, le
      reste monte. Chacun une seule fois ; ensuite l'element redevient ordinaire. Ce qui est a l'ecran depuis un instant se montre
-     de toute facon : jamais un vide au repos. */
+     de toute facon : jamais un vide au repos. [retour] : le telephone, tourne, revient debout ; ce qui est a l'ecran ou au-dessus a
+     deja ete vu et ne bouge plus, la suite de la page garde ses entrees. */
   var CADRES = '.scene__cadre, .portrait__cadre';
   var SANS_ENTREE = '.porte .rassurance, .porte__phrase, .porte__halqa, .chapitre__image-mobile, .chapitre__texte, .simulator--page, .appel--sobre, .lecture__sommaire';
   var gestes = null;
 
-  function preparerGestes() {
+  function preparerGestes(retour) {
     if (gestes || large.matches || reduit.matches || !('IntersectionObserver' in window)) return;
     var h = window.innerHeight;
     var liste = [], pris = new Set();
     var peint = function (el) { var cs = getComputedStyle(el); return cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none'; };
     var choisir = function (el) {
       if (pris.has(el) || !el.getClientRects().length) return;   // deja vu, ou cache (la composition d'un ordinateur)
+      if (retour && el.getBoundingClientRect().top < h) return;
       pris.add(el);
       var geste = 'monte', dedans = false;
       if (el.matches(CADRES)) geste = 'porte';
@@ -138,7 +140,9 @@
       return v;
     };
     // Une porte fermee cache son image au navigateur, qui ne la demandait qu'a l'ouverture : le cadre s'ouvrait vide. On la demande
-    // un ecran et demi a l'avance, et la porte attend qu'elle soit prete (une demi-seconde au plus).
+    // un ecran et demi a l'avance, et la porte attend qu'elle soit prete, d'ou que vienne l'ordre de s'ouvrir : sur un reseau lent,
+    // l'image arrive avec sa porte. Une image qui ne vient pas (coupure) ouvre la porte aussitot ; une qui traine, apres quatre
+    // secondes : le reste de la page se lit pendant ce temps.
     var pretes = new WeakMap();
     var preparer = function (el) {
       if (!pretes.has(el)) pretes.set(el, Promise.all(Array.prototype.map.call(el.querySelectorAll('img'), function (img) {
@@ -148,12 +152,13 @@
       return pretes.get(el);
     };
     var ouvrir = function (el, rang) {
-      Promise.race([preparer(el), new Promise(function (r) { setTimeout(r, 500); })]).then(function () { montrer(el, rang); });
+      if (el.getAttribute('data-geste') !== 'porte') return montrer(el, rang);
+      Promise.race([preparer(el), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () { montrer(el, rang); });
     };
     // Un texte part quand son haut a passe le bas de l'ecran de 14 % ; une image, de 34 % : il faut en voir assez pour la voir s'ouvrir.
     var texte = observer('0px 0px -14% 0px', montrer), image = observer('0px 0px -34% 0px', ouvrir);
     var proche = observer('0px 0px 150% 0px', preparer);
-    var repos = observer('0px', function (el) { setTimeout(function () { montrer(el, 0); }, 450); });
+    var repos = observer('0px', function (el) { setTimeout(function () { ouvrir(el, 0); }, 450); });
     liste.forEach(function (g) {
       var r = repere(g.el);
       if (g.geste === 'porte') { portes.set(r, g.el); image.observe(r); proche.observe(r); } else texte.observe(r);
@@ -1002,8 +1007,8 @@
     preparerSchemas();
     poserEntete = preparerEnteteAuPouce();
     window.addEventListener('resize', function () { if (ecoute) auDefilement(); }, { passive: true });
-    reduit.addEventListener('change', function () { if (reduit.matches) quitterGestes(); if (voyage) voyage.refaire(); ecouter(); });
-    large.addEventListener('change', function () { if (large.matches) quitterGestes(); if (voyage) voyage.refaire(); ecouter(); });
+    reduit.addEventListener('change', function () { if (reduit.matches) quitterGestes(); else preparerGestes(true); if (voyage) voyage.refaire(); ecouter(); });
+    large.addEventListener('change', function () { if (large.matches) quitterGestes(); else preparerGestes(true); if (voyage) voyage.refaire(); ecouter(); });
     if (large.matches) image();
     ecouter();
   } catch (e) {

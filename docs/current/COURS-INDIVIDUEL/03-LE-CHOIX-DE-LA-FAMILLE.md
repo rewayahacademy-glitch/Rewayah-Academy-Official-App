@@ -67,11 +67,33 @@ Rien d'autre ne bouge.
 
 ## 5. La migration
 
-`20261226370800_choix_individuel.sql`, md5 `99f0120a39d471d1c91686b8a04e405a`. 0 DELETE, 0 DROP, 0 TRUNCATE. Des colonnes nouvelles, aucune ligne existante changée. Chaque
+Quatorze morceaux à installer dans l'ordre (tableau plus bas), au lieu d'un fichier de 186 Ko qu'une faute de copie aurait pu abîmer sans
+qu'on le voie. Réunis, ils redonnent ce fichier : md5 `99f0120a39d471d1c91686b8a04e405a`. 0 DELETE, 0 DROP, 0 TRUNCATE. Des colonnes nouvelles, aucune ligne existante changée. Chaque
 fonction remplacée est comparée à celle attendue ; si une seule diffère, rien n'est installé.
 
 Contrôles : `scenarios_choix_individuel.sql`, `test/features/cours_individuel/choix_cours_test.dart`,
 `demande_creneau_page_test.dart`. Images : `docs/current/captures/E2E/CHOIX-DU-COURS/`.
+
+Chaque morceau vérifie son propre texte avant d'écrire, refuse de s'installer si le précédent manque, et refuse de se rejouer. Les morceaux 12 et
+13 s'installent l'un derrière l'autre : le douzième ouvre le choix aux familles, le treizième le leur fait relire. L'inscription et la fonction
+qu'elle appelle sont dans le même morceau, sinon une inscription échouerait entre les deux.
+
+| | Fichier | md5 du fichier |
+| :-- | :-- | :-- |
+| 1 | `20261226370800_choix_individuel_01.sql` | `794fe151087e1d389c760ea052e79a3c` |
+| 2 | `20261226370805_choix_individuel_02.sql` | `70f23e3f8acd757dfc30659a347cb9bc` |
+| 3 | `20261226370810_choix_individuel_03.sql` | `6aa209f87355a7ac8b4b5f7f7aa111a9` |
+| 4 | `20261226370815_choix_individuel_04.sql` | `1f28d7322dcf7aaae407463d90ac56b9` |
+| 5 | `20261226370820_choix_individuel_05.sql` | `a654a3651a53d90c92f9c160c00f5841` |
+| 6 | `20261226370825_choix_individuel_06.sql` | `d9cb98d158c2897618d025189e71f058` |
+| 7 | `20261226370830_choix_individuel_07.sql` | `cbcfd799765506c88a04cf93139a7122` |
+| 8 | `20261226370835_choix_individuel_08.sql` | `cee7f9c9d4094d6ff3a867c8c28e3629` |
+| 9 | `20261226370840_choix_individuel_09.sql` | `ab7a8321d6076f0bb983c937036c2276` |
+| 10 | `20261226370845_choix_individuel_10.sql` | `1f208534a1e3d575de5c1addd9e2e1ce` |
+| 11 | `20261226370850_choix_individuel_11.sql` | `39ac7a6c06d7b03bdc05a300675cd0c4` |
+| 12 | `20261226370855_choix_individuel_12.sql` | `87d3d1de55296bea5a2a7fc859854db9` |
+| 13 | `20261226370860_choix_individuel_13.sql` | `27da4970439ef5dd3be765a6dbba56d0` |
+| 14 | `20261226370865_choix_individuel_14.sql` | `a41f0639050cb749eacf0d068a4a1860` |
 
 ## 6. Jointe à cette PR : la règle des visites d'un parent, pour le site
 
