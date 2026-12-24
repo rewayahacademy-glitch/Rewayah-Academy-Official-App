@@ -47,12 +47,12 @@ const ouverture = (o: Consignes & { titre: string; sous: string }, R: Rang[], ag
 
 /** « d'An-Naba' », « de Quraysh » ; et une majuscule en tête d'une ligne. */
 const de = (nom: string) => (/^'?[AÂEIOU]/.test(nom) ? `d'${nom}` : `de ${nom}`), grande = (s: string) => s[0].toUpperCase() + s.slice(1);
-/** Dans une phrase, {1} est le nom de la sourate 1, {de 78} « d'An-Naba ». */
+/** Dans une phrase, {1} est le nom de la sourate 1, {de 78} « d'An-Naba' ». */
 export const nommer = (s: string, nom: (s: number) => string) => s.replace(/\{(de )?(\d+)\}/g, (_, d, n) => (d ? de(nom(Number(n))) : nom(Number(n))));
 const liste = (X: string[]) => (X.length > 1 ? `${X.slice(0, -1).join(", ")} et ${X.at(-1)}` : X[0]);
-/** « Juz 'Amma en grands mots » : Al-Fatiha, puis les huit parts du juz. Le nom de chaque sourate est celui du Coran de l'application : la page, l'en-tête du lecteur et « Aller à » disent la même chose. `P` : les pages du livre, pour dire où chacune commence. */
-export const ouvrirJuzAmma = (o: Ouvertures["coran"], age: Age, coran: Sourate[], P: [number, number, number[][], number[]?][], n: number) => {
-  const S = coran.filter((x) => x.s > 1).sort((a, b) => a.s - b.s), nom = (s: number) => coran.find((x) => x.s === s)!.latin, page = (s: number, v: number) => `page ${P.findIndex((p) => p[0] === s && p[2].some((l) => l.some((x, j) => j % 3 === 0 && x === v))) + 1}`, fatiha = coran.find((x) => x.s === 1)!;
+/** « Juz 'Amma en grands mots » : Al-Fatiha, puis les huit parts du juz. `noms` : le nom de chaque sourate en lettres latines, dans l'écriture de l'académie, comme « Les sourates courtes » et la feuille « À dire ». `P` : les pages du livre, pour dire où chacune commence. */
+export const ouvrirJuzAmma = (o: Ouvertures["coran"], age: Age, coran: Sourate[], noms: Record<string, string>, P: [number, number, number[][], number[]?][], n: number) => {
+  const S = coran.filter((x) => x.s > 1).sort((a, b) => a.s - b.s), nom = (s: number) => noms[s], page = (s: number, v: number) => `page ${P.findIndex((p) => p[0] === s && p[2].some((l) => l.some((x, j) => j % 3 === 0 && x === v))) + 1}`, fatiha = coran.find((x) => x.s === 1)!;
   const R: Rang[] = o.parts.map(([s, v], i) => {
     const [s2, v2] = o.parts[i + 1] ?? [115, 1], X = S.filter((x) => x.s >= s && (x.s < s2 || (x.s === s2 && v2 > 1))), versets = X.reduce((k, x) => k + (x.s === s2 ? v2 - 1 : x.v.length) - (x.s === s ? v - 1 : 0), 0), dernier = X.at(-1)!.s;
     return { porte: i + 1, nom: v === 1 && X.length < 5 ? liste(X.map((x) => nom(x.s))) : grande(`${de(nom(s))}${v > 1 ? `, verset ${v},` : ""} à ${nom(dernier)}${dernier === s2 ? `, verset ${v2 - 1}` : ""}`), dit: `${versets} versets`, page: page(s, v) };
