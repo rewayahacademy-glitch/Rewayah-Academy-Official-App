@@ -22,6 +22,7 @@ import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/partie_points.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/widgets/pressable.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/histoire_points.dart';
@@ -30,6 +31,7 @@ import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dar
 import 'package:rewayah_academy/features/livres_classe/moteur_points.dart';
 import 'package:rewayah_academy/features/livres_classe/personnages_points.dart';
 import 'package:rewayah_academy/features/livres_classe/phare_points.dart';
+import 'package:rewayah_academy/features/livres_classe/plan_points.dart';
 import 'package:rewayah_academy/features/livres_classe/scene_points.dart';
 
 import '../../capture/outil_capture.dart';
@@ -149,7 +151,7 @@ Future<void> _glisser(
   final Offset but =
       origine +
       m.lettres[lettre].point(x, y) +
-      (doigt ? Offset(0, math.min(30, 0.16 * m.plan.em)) : Offset.zero);
+      (doigt ? Offset(0, m.plan.rayon + 14) : Offset.zero);
   final Offset de = origine + m.points[point].place;
   for (int i = 1; i <= 6; i++) {
     await g.moveTo(Offset.lerp(de, but, i / 6)!);
@@ -276,10 +278,16 @@ void main() {
       expect(_bulle(tester), phrase);
       await _passer(tester, 20000);
       expect(_bulle(tester), phrase);
+      // Au lecteur d'ecran : la phrase, une fois, dans son bouton.
+      expect(find.bySemanticsLabel(RegExp(RegExp.escape(phrase))), findsOne);
+      expect(find.bySemanticsLabel('$phrase ${t.commun.continuer}'), findsOne);
       await _toucher(tester);
     }
 
-    // Une lettre a la fois : la consigne et la main.
+    // Une lettre a la fois : la consigne et la main. Le soleil, haut jusque-la,
+    // descend un peu a chacune.
+    expect(m.soleil, lessThan(0.05));
+    double soleil = -1;
     for (final (int i, String aFaire, String nom) in <(int, String, String)>[
       (0, _t.poser.dessous1, 'bâ'),
       (1, _t.poser.dessus2, 'tâ'),
@@ -290,6 +298,8 @@ void main() {
       expect(m.devant, i);
       expect(_consigne(tester), '${_t.aToi} $aFaire');
       expect(m.geste, isNotNull, reason: 'la main montre');
+      expect(m.soleil, greaterThan(soleil), reason: 'il descend');
+      soleil = m.soleil;
       await _passer(tester, 900);
       await _remplir(tester, i, doigt: true);
       expect(_bulle(tester), _t.cest(nom: nom));
@@ -309,6 +319,7 @@ void main() {
     expect(m.geste, isNull);
     expect(_consigne(tester), '${_t.aToi} ${_t.enfant.consigne}');
     await _passer(tester, 800);
+    expect(m.soleil, inExclusiveRange(soleil, 1));
 
     // Dans l'ordre qu'il veut.
     for (final (int i, String bravo) in <(int, String)>[
@@ -321,6 +332,7 @@ void main() {
       expect(m.partie.finie(i), isTrue);
     }
     await _passer(tester, 2000);
+    expect(m.soleil, greaterThan(0.9), reason: 'la nuit tombe');
     expect(find.byType(PharePoints), findsOneWidget);
     expect(_bulle(tester), '${_t.enfant.fin} ${_t.enfant.finTout}');
     expect(
@@ -372,11 +384,190 @@ void main() {
     await _remplir(tester, 1);
     await _remplir(tester, 2);
     await _passer(tester, 2000);
-    expect(_bulle(tester), '${_t.enfant.fin} ${_t.enfant.finReste}');
+    expect(_bulle(tester), _t.enfant.finUne);
     expect(
       find.bySemanticsLabel('bâ, À renforcer. tâ, À renforcer. thâ'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a la fin, ce qui est vrai : aucune, une, deux, puis toutes', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(tester);
+    await _jusquaSeul(tester);
+    for (final (int ratees, String phrase) in <(int, String)>[
+      (3, _t.enfant.finAucune),
+      (2, _t.enfant.finUne),
+      (1, _t.enfant.finDeux),
+      (0, '${_t.enfant.fin} ${_t.enfant.finTout}'),
+    ]) {
+      final MoteurPoints m = _moteur(tester);
+      for (int i = 0; i < 3; i++) {
+        if (i < ratees) {
+          final ZonePoints bonne = m.partie.formes[i].zone;
+          await _glisser(
+            tester,
+            i,
+            ZonePoints.values.firstWhere((ZonePoints z) => z != bonne),
+          );
+          await _passer(tester, 700);
+        }
+        await _remplir(tester, i);
+      }
+      await _passer(tester, 2000);
+      expect(_bulle(tester), phrase);
+      // Autant de fenetres allumees que la phrase le dit.
+      expect(
+        tester
+            .widget<PharePoints>(find.byType(PharePoints))
+            .resultat
+            .where((ResultatLettre r) => r.sue),
+        hasLength(3 - ratees),
+      );
+      if (ratees == 0) return;
+      await tester.tap(find.byKey(JeuPointsPage.rejouerKey));
+      await _passer(tester, 1200);
+      expect(m.soleil, 0, reason: 'une autre partie, un autre jour');
+      await _jusquaSeul(tester);
+    }
+  });
+
+  testWidgets('un point qu\'on prend se voit pris : plus gros, son ombre '
+      'dessous ; la souris le dit aussi', (WidgetTester tester) async {
+    await _ouvrir(tester, age: AgeLivre.adolescents, ecran: 'ordinateur-1280');
+    await _jusquaSeul(tester);
+    await _passer(tester, 900);
+    final MoteurPoints m = _moteur(tester);
+    final Offset origine = tester.getTopLeft(find.byType(ScenePoints));
+    final Finder scene = find.descendant(
+      of: find.byType(ScenePoints),
+      matching: find.byType(CustomPaint),
+    );
+    MouseCursor curseur() => tester
+        .widget<MouseRegion>(
+          find
+              .descendant(
+                of: find.byType(ScenePoints),
+                matching: find.byType(MouseRegion),
+              )
+              .first,
+        )
+        .cursor;
+    final double rayon = m.plan.rayon;
+    final Color ombre = AppPaletteJeu.nuit.sol.background.withValues(
+      alpha: 0.55,
+    );
+    PaintPattern peint(double r, Color c) =>
+        paints..something((Symbol methode, List<dynamic> args) {
+          if (methode != #drawCircle) return false;
+          final double vu = args[1] as double;
+          return (vu - r).abs() < 1 &&
+              (args[2] as Paint).color.toARGB32() == c.toARGB32();
+        });
+
+    final TestGesture g = await tester.createGesture(
+      kind: PointerDeviceKind.mouse,
+    );
+    await g.addPointer(location: Offset.zero);
+    addTearDown(g.removePointer);
+    // Au bord de sa cible de quarante-huit points, il se prend deja.
+    await g.moveTo(origine + m.plan.maison(0) + const Offset(24, 0));
+    await tester.pump();
+    expect(curseur(), SystemMouseCursors.grab);
+    expect(scene, isNot(peint(rayon * MoteurPoints.grossi, ombre)));
+    await g.down(origine + m.plan.maison(0));
+    await _passer(tester, 600);
+    expect(curseur(), SystemMouseCursors.grabbing);
+    expect(m.tenu, 0);
+    expect(MoteurPoints.grossi, greaterThan(1.25));
+    expect(scene, peint(rayon * MoteurPoints.grossi, ombre));
+    await g.up();
+    await _passer(tester, 800);
+    expect(m.tenu, isNull);
+    expect(scene, isNot(peint(rayon * MoteurPoints.grossi, ombre)));
+    expect(m.points[0].taille.valeur, within(distance: 0.5, from: rayon));
+  });
+
+  testWidgets('l\'eternuement : les points rebondissent, rien ne sort de '
+      'l\'ecran', (WidgetTester tester) async {
+    for (final String ecran in _ecrans.keys) {
+      await _ouvrir(tester, ecran: ecran);
+      final MoteurPoints m = _moteur(tester);
+      final Rect tout = Offset.zero & m.plan.taille;
+      await tester.tap(find.byKey(JeuPointsPage.vuKey));
+      double plusHaut = double.infinity;
+      for (int t = 0; t < 3000; t += 20) {
+        await tester.pump(const Duration(milliseconds: 20));
+        for (final PointPoints p in m.points) {
+          final Rect r = Rect.fromCircle(
+            center: p.place,
+            radius: p.taille.valeur,
+          );
+          expect(tout.expandToInclude(r), tout, reason: '$ecran, a $t ms');
+          plusHaut = math.min(plusHaut, p.place.dy);
+        }
+        for (final LettrePoints l in m.lettres) {
+          final Rect r = m.plan.cadre(
+            m.partie.formes[l.rang],
+            l.place,
+            l.taille.valeur,
+            juste: true,
+          );
+          expect(r.left, greaterThan(0), reason: '$ecran, a $t ms');
+          expect(r.right, lessThan(tout.right), reason: '$ecran, a $t ms');
+        }
+      }
+      expect(plusHaut, lessThan(m.plan.ligne), reason: 'ils se sont envoles');
+      // Puis chacun attend a sa place.
+      for (int i = 0; i < m.points.length; i++) {
+        expect(
+          m.points[i].place,
+          within(distance: 6, from: m.plan.maison(i)),
+          reason: ecran,
+        );
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('une lettre qui dit non ne sort pas de l\'ecran', (
+    WidgetTester tester,
+  ) async {
+    for (final String ecran in <String>['petit', 'telephone', 'tablette']) {
+      await _ouvrir(tester, ecran: ecran);
+      await _jusquaSeul(tester);
+      await _passer(tester, 700);
+      final MoteurPoints m = _moteur(tester);
+      for (final int bord in <int>[0, 2]) {
+        final ZonePoints bonne = m.partie.formes[bord].zone;
+        await _glisser(
+          tester,
+          bord,
+          ZonePoints.values.firstWhere((ZonePoints z) => z != bonne),
+        );
+        double penche = 0;
+        for (int k = 0; k < 40; k++) {
+          await tester.pump(const Duration(milliseconds: 20));
+          final LettrePoints l = m.lettres[bord];
+          penche = math.max(penche, l.radians.abs());
+          final Rect r = m.plan.cadre(
+            m.partie.formes[bord],
+            l.place,
+            l.taille.valeur,
+            juste: true,
+          );
+          expect(r.left, greaterThan(0), reason: '$ecran, lettre $bord');
+          expect(
+            r.right,
+            lessThan(m.plan.taille.width),
+            reason: '$ecran, lettre $bord',
+          );
+        }
+        expect(penche, greaterThan(0.08), reason: 'elle dit non');
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('une erreur pendant qu\'on lui montre ne compte pas', (
@@ -439,7 +630,7 @@ void main() {
     await _passer(tester, 800);
     expect(m.tenu, isNull);
     expect(_bulle(tester), isNull);
-    expect(m.points[0].place, within(distance: 2, from: m.plan.maison(0, 6)));
+    expect(m.points[0].place, within(distance: 2, from: m.plan.maison(0)));
 
     // Un des deux points du ta, puis il le reprend d'un toucher.
     await _glisser(tester, 1, ZonePoints.dessus);
@@ -599,7 +790,7 @@ void main() {
     }
     await _passer(tester, 2000);
     expect(find.byType(PharePoints), findsNothing);
-    expect(_bulle(tester), '${_t.adolescent.fin} ${_t.adolescent.finReste}');
+    expect(_bulle(tester), _t.adolescent.finDeux);
     expect(find.bySemanticsLabel('bâ, À renforcer. tâ. thâ'), findsOneWidget);
     // Une autre partie, tout de suite.
     await tester.tap(find.byKey(JeuPointsPage.rejouerKey));
@@ -647,7 +838,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 1600));
     final MoteurPoints m = _moteur(tester);
-    expect(m.points[0].place, m.plan.maison(0, 6));
+    expect(m.points[0].place, m.plan.maison(0));
     for (int i = 0; i < 5; i++) {
       await _toucher(tester);
     }
@@ -951,8 +1142,10 @@ Future<void> _raconter(WidgetTester tester, AgeLivre age, String ecran) async {
   await photo('juste');
   await _remplir(tester, 2);
   await _passer(tester, 4700);
-  // Les deux boutons, entiers, dans leur place, sur une ligne.
-  final Rect place = _moteur(tester).plan.boutons
+  // Les deux boutons, entiers, dans leur place : l'un sur l'autre au telephone
+  // debout, ailleurs sur une ligne.
+  final PlanPoints plan = _moteur(tester).plan;
+  final Rect place = plan.boutons
       .shift(tester.getTopLeft(find.byType(ScenePoints)))
       .inflate(1);
   final Rect rejouer = tester.getRect(find.byKey(JeuPointsPage.rejouerKey));
@@ -961,6 +1154,11 @@ Future<void> _raconter(WidgetTester tester, AgeLivre age, String ecran) async {
     expect(place.contains(r.topLeft), isTrue, reason: '$r dans $place');
     expect(place.contains(r.bottomRight), isTrue, reason: '$r dans $place');
   }
-  expect(rejouer.center.dy, moreOrLessEquals(fermer.center.dy, epsilon: 1));
+  if (plan.boutonsEnColonne) {
+    expect(rejouer.center.dx, moreOrLessEquals(fermer.center.dx, epsilon: 1));
+    expect(rejouer.bottom, lessThan(fermer.top));
+  } else {
+    expect(rejouer.center.dy, moreOrLessEquals(fermer.center.dy, epsilon: 1));
+  }
   await photo('fin');
 }

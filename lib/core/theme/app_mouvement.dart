@@ -422,9 +422,6 @@ abstract final class AppMouvement {
 
   // ───────── Le jeu « Les points » (apprendre a lire) ─────────
 
-  /// Les lettres arrivent, avant que Bilal n'inspire.
-  static const Duration jeuArrivee = Duration(milliseconds: 1500);
-
   /// Bilal inspire : « Ah… ah… ».
   static const Duration jeuInspire = Duration(milliseconds: 1100);
 

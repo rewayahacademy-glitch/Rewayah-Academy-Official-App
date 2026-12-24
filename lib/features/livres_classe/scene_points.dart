@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/gestures.dart';
@@ -307,14 +308,12 @@ class EcrituresPoints {
     final FormeLettre f = formesDesLettres[signe]!;
     final TextPainter t = lettre(signe, couleur);
     canvas.save();
-    if (f.trous.isNotEmpty) {
-      final Path reste = Path()
-        ..fillType = PathFillType.evenOdd
-        ..addRect(Rect.fromLTRB(-2 * em, -2 * em, 2 * em, 2 * em));
-      for (final (double g, double h, double d, double b) in f.trous) {
-        reste.addRect(Rect.fromLTRB(g * em, h * em, d * em, b * em));
-      }
-      canvas.clipPath(reste);
+    // Un cache un peu plus large que le point : a ras, il en restait un filet.
+    for (final (double g, double h, double d, double b) in f.trous) {
+      canvas.clipRect(
+        Rect.fromLTRB(g * em, h * em, d * em, b * em).inflate(0.012 * em),
+        clipOp: ui.ClipOp.difference,
+      );
     }
     canvas.scale(em / corps);
     t.paint(
@@ -377,7 +376,17 @@ class _PeintreScene extends CustomPainter {
     for (final PointPoints p in m.points) {
       if (p.rang != m.tenu) _point(canvas, p);
     }
-    if (m.tenu case final int t) _point(canvas, m.points[t]);
+    // Celui qu'on tient passe devant tout, avec son ombre dessous.
+    if (m.tenu case final int t) {
+      final PointPoints p = m.points[t];
+      final double r = math.max(0, p.taille.valeur);
+      canvas.drawCircle(
+        p.place + Offset(0, r * 0.42),
+        r,
+        Paint()..color = palette.sol.background.withValues(alpha: 0.55),
+      );
+      _point(canvas, p);
+    }
     final Paint eau = Paint()..color = palette.accent.background;
     for (final GouttePoints g in m.gouttes) {
       canvas.drawCircle(
@@ -410,52 +419,35 @@ class _PeintreScene extends CustomPainter {
     canvas.restore();
   }
 
-  /// Le nom, sous la lettre ; a cote d'elle quand elle est seule devant. Il
-  /// tient toujours : il se resserre plutot que de sortir de l'ecran.
+  /// Le nom, sous la lettre, ou a cote d'elle quand elle est seule devant
+  /// ([PlanPoints.nom]). Il tient toujours : il se resserre plutot que de
+  /// sortir de l'ecran.
   void _nom(Canvas canvas, Size size, LettrePoints l, String texte) {
+    final bool seule = moteur.arrangement == ArrangementPoints.seule;
+    if (seule && l.rang != moteur.devant) return;
     final TextPainter t = ecritures.nom(texte, palette.accent.background);
-    final PlanPoints plan = moteur.plan;
-    final double em = l.taille.valeur;
-    final bool seule =
-        moteur.arrangement == ArrangementPoints.seule &&
-        l.rang == moteur.devant;
-    if (moteur.arrangement == ArrangementPoints.seule && !seule) return;
-    if (seule) {
-      final double gauche = l.place.dx + (plan.lettres.cote + 0.1) * em;
-      final double k = math.min(
-        PlanPoints.nomSeule * em / t.height,
-        (plan.zone.right - 4 - gauche) / t.width,
-      );
-      _ecrire(canvas, t, Offset(gauche, l.place.dy - t.height * k / 2), k);
-      return;
-    }
-    // Entre ses voisines, et loin du bord de l'ecran.
-    final double permis = math.min(
-      plan.lettres.pas * plan.em - 8,
-      plan.lettres.bord * plan.em,
+    final PlaceNom p = moteur.plan.nom(
+      moteur.partie.formes[l.rang],
+      l.place,
+      l.taille.valeur,
+      seule: seule,
     );
-    final double k = math.min(
-      EtenduePoints.hauteurNom * em / t.height,
-      permis / t.width,
+    final double k = math.min(p.hauteur / t.height, p.permis / t.width);
+    _ecrire(
+      canvas,
+      t,
+      p.ancre -
+          (p.centre ? Offset(t.width * k / 2, 0) : Offset(0, t.height * k / 2)),
+      k,
     );
-    final double haut = l.place.dy + plan.lettres.nom * em;
-    _ecrire(canvas, t, Offset(l.place.dx - t.width * k / 2, haut), k);
     final String? mention = mentions[l.rang];
     if (mention == null) return;
     final TextPainter m = ecritures.nom(mention, palette.lettre);
     final double km = math.min(
-      EtenduePoints.hauteurMention * em / m.height,
-      permis / m.width,
+      EtenduePoints.hauteurMention * l.taille.valeur / m.height,
+      p.permis / m.width,
     );
-    _ecrire(
-      canvas,
-      m,
-      Offset(
-        l.place.dx - m.width * km / 2,
-        haut + EtenduePoints.hauteurNom * em,
-      ),
-      km,
-    );
+    _ecrire(canvas, m, p.ancre + Offset(-m.width * km / 2, p.hauteur), km);
   }
 
   /// Un mot, son coin en [ou], a l'echelle [k].
@@ -618,8 +610,12 @@ class DecorPoints extends CustomPainter {
     final double t = moteur?.temps ?? 0;
     final double u = plan.em / 330;
     final double sol = plan.sol, mer = plan.horizon;
+    // Le soleil de la maquette : il descend derriere la mer.
     canvas.drawCircle(
-      Offset(tout.left + tout.width * 0.76, mer - 230 * u),
+      Offset(
+        tout.left + tout.width * 0.76,
+        mer - 230 * u + 330 * u * (moteur?.soleil ?? 0),
+      ),
       150 * u,
       Paint()..color = c[3],
     );
@@ -644,11 +640,11 @@ class DecorPoints extends CustomPainter {
       case FormePoints.telephoneCouche:
         nuages(0.015, haut + 40 * u, 0.8, 46);
         nuages(0.86, haut + 20 * u, 0.8, 58);
-      // Le milieu du haut est a la consigne : les nuages restent de cote.
+      // Le milieu est aux lettres et a la consigne : les nuages restent de
+      // cote, jamais derriere un point.
       case FormePoints.large:
-        nuages(0.05, haut + 30 * u, 1, 46);
-        nuages(0.17, haut + 150 * u, 0.75, 52);
-        nuages(0.84, haut + 60 * u, 1.05, 58);
+        nuages(0.03, haut + 40 * u, 0.9, 46);
+        nuages(0.86, haut + 60 * u, 0.9, 58);
     }
     void vague(double y, double a, double l, Color couleur, double periode) {
       final double decalage = -(t / periode % 1) * l * u;
@@ -686,10 +682,18 @@ class DecorPoints extends CustomPainter {
 
   void _arches(Canvas canvas, Rect tout) {
     final double sol = plan.sol;
-    final double l = plan.forme == FormePoints.telephone
-        ? tout.width * 1.12
-        : plan.zone.width + 40;
-    final double haut = plan.barre * 0.5;
+    // Une seule arche derriere les trois lettres : son cintre passe au-dessus
+    // de la premiere et de la derniere, il ne les coupe jamais.
+    final double haut = plan.forme == FormePoints.telephone
+        ? plan.barre + 4
+        : plan.barre * 0.4;
+    final double loin = (plan.lettres.pas + plan.lettres.cote) * plan.em + 14;
+    final double sous = math.max(
+      40,
+      plan.ligne - plan.lettres.hautJuste * plan.em - haut - 8,
+    );
+    final double l =
+        2 * math.max(loin + 16, (loin * loin + sous * sous) / (2 * sous));
     canvas
       ..drawRRect(
         RRect.fromRectAndCorners(

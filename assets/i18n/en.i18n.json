@@ -24248,8 +24248,10 @@
         "sansPoint": "This one has no dot.",
         "autre": "Count again: how many dots, and where?",
         "fin": "All the dots are back!",
-        "finTout": "You put them back on your own: the lighthouse is lit.",
-        "finReste": "Play again: the whole lighthouse will light up."
+        "finTout": "The whole lighthouse is lit.",
+        "finDeux": "Two windows lit. Play again to light the third.",
+        "finUne": "One window lit. Play again to light the other two.",
+        "finAucune": "The windows are still waiting. Play again to light them."
       },
       "adolescent": {
         "voir": "Here are three letters. Remember their dots.",
@@ -24264,7 +24266,9 @@
         "autre": "How many dots, and where?",
         "fin": "All the dots are back.",
         "finTout": "From memory, on your own: you've got them.",
-        "finReste": "Play again: the rest will come."
+        "finDeux": "Two letters right first time. Play again for the third.",
+        "finUne": "One letter right first time. Play again for the other two.",
+        "finAucune": "Not right first time yet. Play again: they will come."
       },
       "adulte": {
         "voir": "Here are three letters. Look at their dots.",
@@ -24278,7 +24282,9 @@
         "autre": "Look at the place, then the number.",
         "fin": "All the dots are back.",
         "finTout": "Put back on your own.",
-        "finReste": "Play again: the rest will come."
+        "finDeux": "Two letters right first time. Play again for the third.",
+        "finUne": "One letter right first time. Play again for the other two.",
+        "finAucune": "Not right first time yet. Play again: they will come."
       },
       "poser": {
         "dessus1": "Put one dot above.",

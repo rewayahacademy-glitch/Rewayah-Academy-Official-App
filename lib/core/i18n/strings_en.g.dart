@@ -33099,8 +33099,10 @@ class _Traductions$livresClasse$jeuPoints$enfant$en extends Traductions$livresCl
 	@override String get sansPoint => 'This one has no dot.';
 	@override String get autre => 'Count again: how many dots, and where?';
 	@override String get fin => 'All the dots are back!';
-	@override String get finTout => 'You put them back on your own: the lighthouse is lit.';
-	@override String get finReste => 'Play again: the whole lighthouse will light up.';
+	@override String get finTout => 'The whole lighthouse is lit.';
+	@override String get finDeux => 'Two windows lit. Play again to light the third.';
+	@override String get finUne => 'One window lit. Play again to light the other two.';
+	@override String get finAucune => 'The windows are still waiting. Play again to light them.';
 }
 
 // Path: livresClasse.jeuPoints.adolescent
@@ -33122,7 +33124,9 @@ class _Traductions$livresClasse$jeuPoints$adolescent$en extends Traductions$livr
 	@override String get autre => 'How many dots, and where?';
 	@override String get fin => 'All the dots are back.';
 	@override String get finTout => 'From memory, on your own: you\'ve got them.';
-	@override String get finReste => 'Play again: the rest will come.';
+	@override String get finDeux => 'Two letters right first time. Play again for the third.';
+	@override String get finUne => 'One letter right first time. Play again for the other two.';
+	@override String get finAucune => 'Not right first time yet. Play again: they will come.';
 }
 
 // Path: livresClasse.jeuPoints.adulte
@@ -33143,7 +33147,9 @@ class _Traductions$livresClasse$jeuPoints$adulte$en extends Traductions$livresCl
 	@override String get autre => 'Look at the place, then the number.';
 	@override String get fin => 'All the dots are back.';
 	@override String get finTout => 'Put back on your own.';
-	@override String get finReste => 'Play again: the rest will come.';
+	@override String get finDeux => 'Two letters right first time. Play again for the third.';
+	@override String get finUne => 'One letter right first time. Play again for the other two.';
+	@override String get finAucune => 'Not right first time yet. Play again: they will come.';
 }
 
 // Path: livresClasse.jeuPoints.poser

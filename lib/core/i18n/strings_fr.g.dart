@@ -66957,11 +66957,17 @@ class Traductions$livresClasse$jeuPoints$enfant$fr {
 	/// fr: 'Tous les points sont revenus !'
 	String get fin => 'Tous les points sont revenus !';
 
-	/// fr: 'Tu les as remis sans aide : le phare est allumé.'
-	String get finTout => 'Tu les as remis sans aide : le phare est allumé.';
+	/// fr: 'Le phare est allumé en entier.'
+	String get finTout => 'Le phare est allumé en entier.';
 
-	/// fr: 'Rejoue : le phare s'allumera en entier.'
-	String get finReste => 'Rejoue : le phare s\'allumera en entier.';
+	/// fr: 'Deux fenêtres allumées. Rejoue pour allumer la troisième.'
+	String get finDeux => 'Deux fenêtres allumées. Rejoue pour allumer la troisième.';
+
+	/// fr: 'Une fenêtre allumée. Rejoue pour allumer les deux autres.'
+	String get finUne => 'Une fenêtre allumée. Rejoue pour allumer les deux autres.';
+
+	/// fr: 'Les fenêtres attendent encore. Rejoue pour les allumer.'
+	String get finAucune => 'Les fenêtres attendent encore. Rejoue pour les allumer.';
 }
 
 // Path: livresClasse.jeuPoints.adolescent
@@ -67008,8 +67014,14 @@ class Traductions$livresClasse$jeuPoints$adolescent$fr {
 	/// fr: 'De mémoire, sans aide : tu les as.'
 	String get finTout => 'De mémoire, sans aide : tu les as.';
 
-	/// fr: 'Rejoue : le reste viendra.'
-	String get finReste => 'Rejoue : le reste viendra.';
+	/// fr: 'Deux lettres du premier coup. Rejoue pour la troisième.'
+	String get finDeux => 'Deux lettres du premier coup. Rejoue pour la troisième.';
+
+	/// fr: 'Une lettre du premier coup. Rejoue pour les deux autres.'
+	String get finUne => 'Une lettre du premier coup. Rejoue pour les deux autres.';
+
+	/// fr: 'Pas encore du premier coup. Rejoue : elles viendront.'
+	String get finAucune => 'Pas encore du premier coup. Rejoue : elles viendront.';
 }
 
 // Path: livresClasse.jeuPoints.adulte
@@ -67053,8 +67065,14 @@ class Traductions$livresClasse$jeuPoints$adulte$fr {
 	/// fr: 'Remis sans aide.'
 	String get finTout => 'Remis sans aide.';
 
-	/// fr: 'Rejouez : le reste viendra.'
-	String get finReste => 'Rejouez : le reste viendra.';
+	/// fr: 'Deux lettres du premier coup. Rejouez pour la troisième.'
+	String get finDeux => 'Deux lettres du premier coup. Rejouez pour la troisième.';
+
+	/// fr: 'Une lettre du premier coup. Rejouez pour les deux autres.'
+	String get finUne => 'Une lettre du premier coup. Rejouez pour les deux autres.';
+
+	/// fr: 'Pas encore du premier coup. Rejouez : elles viendront.'
+	String get finAucune => 'Pas encore du premier coup. Rejouez : elles viendront.';
 }
 
 // Path: livresClasse.jeuPoints.poser

@@ -112,10 +112,11 @@ class LettrePoints extends CorpsPoints {
   /// Son rang dans la partie.
   final int rang;
 
-  /// Un non de la tete : jamais de rouge, jamais de croix.
+  /// Un non de la tete : jamais de rouge, jamais de croix. Elle penche plus
+  /// qu'elle ne bouge : pres du bord, elle ne sort pas de l'ecran.
   void refuser() {
     angle.elan += 210;
-    x.elan += taille.valeur * 1.6;
+    x.elan += taille.valeur * 0.35;
   }
 
   /// Une place de la lettre ([dx], [dy] en cadratins), dans la scene.
@@ -148,11 +149,21 @@ class PointPoints extends CorpsPoints {
 /// Une goutte, ou un eclat : elle part, retombe, s'efface.
 class GouttePoints {
   /// Cree une goutte.
-  GouttePoints(this.place, this.elan, this.rayon, this.duree, this.fond);
+  GouttePoints(
+    this.place,
+    this.elan,
+    this.rayon,
+    this.duree, {
+    required this.fond,
+    required this.droite,
+  });
 
-  /// Plus bas, elle disparait : a cote d'un nom, elle se lirait comme un
-  /// accent.
+  /// Plus bas, ou plus a droite, elle disparait : sur un nom, elle se lirait
+  /// comme un accent.
   final double fond;
+
+  /// Voir [fond].
+  final double droite;
 
   /// Ou elle est.
   Offset place;
@@ -277,6 +288,14 @@ class MoteurPoints extends ChangeNotifier {
   double get nuages => _nuages.valeur.clamp(0, 1).toDouble();
   final Ressort _nuages = Ressort(1, 5, 1);
 
+  /// Ou en est le soleil : 0, haut dans le ciel ; 1, couche. Il descend pendant
+  /// la partie, lentement ; la nuit tombee, le phare s'allume.
+  double get soleil => _soleil.valeur.clamp(0, 1).toDouble();
+  final Ressort _soleil = Ressort(0, 1.6, 1);
+
+  /// Le soleil va jusqu'a [k].
+  set soleil(double k) => calme ? _soleil.poser(k) : _soleil.cible = k;
+
   /// Le plan de l'ecran ; tout s'y rend.
   PlanPoints get plan => _plan;
   set plan(PlanPoints p) {
@@ -332,7 +351,7 @@ class MoteurPoints extends ChangeNotifier {
           ..elan = _entre(-3200, -1900) * u;
       }
       for (final LettrePoints l in lettres) {
-        l.x.elan -= 700 * _plan.em / 330;
+        l.x.elan -= 240 * _plan.em / 330;
         l.angle.elan += _entre(-160, 60);
       }
     } else {
@@ -370,6 +389,7 @@ class MoteurPoints extends ChangeNotifier {
     vise = null;
     geste = null;
     arrangement = ArrangementPoints.dehors;
+    _soleil.poser(0);
     _installer();
   }
 
@@ -409,6 +429,8 @@ class MoteurPoints extends ChangeNotifier {
   void eclabousser(Offset p, {int nombre = 9, double force = 1}) {
     if (calme) return;
     final double u = _plan.em / 330;
+    final bool nomACote =
+        arrangement == ArrangementPoints.seule && !_plan.nomDessous;
     for (int i = 0; i < nombre; i++) {
       final double a = -math.pi * (0.1 + 0.8 * (i + 0.5) / nombre);
       final double v = _entre(420, 760) * force * u;
@@ -418,7 +440,10 @@ class MoteurPoints extends ChangeNotifier {
           Offset(math.cos(a), math.sin(a)) * v,
           _entre(5, 11) * u,
           _entre(0.5, 0.8),
-          p.dy + 0.36 * _plan.em,
+          fond: p.dy + 0.36 * _plan.em,
+          droite: nomACote
+              ? p.dx + (partie.formes[devant].corps.$3 + 0.08) * _plan.emSeule
+              : double.infinity,
         ),
       );
     }
@@ -437,8 +462,8 @@ class MoteurPoints extends ChangeNotifier {
       final PosePoint? pose = partie.pose(p.rang);
       if (pose != null && partie.finie(pose.lettre)) continue;
       final double portee = pose == null
-          ? math.max(30, p.taille.valeur * 1.9)
-          : math.max(22, p.taille.valeur * 1.7);
+          ? math.max(30, p.taille.valeur * 1.6)
+          : math.max(24, p.taille.valeur * 1.6);
       final double d = (p.place - doigt).distance;
       if (d < portee && d < au) {
         pres = p.rang;
@@ -457,9 +482,13 @@ class MoteurPoints extends ChangeNotifier {
       ..x.retenue = 0.9
       ..y.vivacite = 34
       ..y.retenue = 0.9;
-    points[point].taille.cible = math.max(_plan.rayon, 14) * 1.2;
+    // Pris, il grossit : on voit qu'on le tient.
+    points[point].taille.cible = _plan.rayon * grossi;
     notifyListeners();
   }
+
+  /// Ce que gagne un point qu'on tient.
+  static const double grossi = 1.35;
 
   /// Le doigt bouge : le point suit, un peu au-dessus de lui.
   void suivre(Offset doigt, {required bool souris}) {
@@ -503,7 +532,7 @@ class MoteurPoints extends ChangeNotifier {
 
   /// Un point au doigt se voit au-dessus du doigt ; sous une souris, dessous.
   Offset _sousLeDoigt(Offset doigt, {required bool souris}) =>
-      souris ? doigt : doigt - Offset(0, math.min(30, 0.16 * _plan.em));
+      souris ? doigt : doigt - Offset(0, _plan.rayon + 14);
 
   /// La lettre pas finie, et le cote, sous [p].
   PosePoint? zoneSous(Offset p) {
@@ -632,7 +661,7 @@ class MoteurPoints extends ChangeNotifier {
       if (p.rang == tenu) continue;
       final PosePoint? pose = entieres ? _chezLui(p.rang) : partie.pose(p.rang);
       if (pose == null) {
-        final Offset m = _plan.maison(p.rang, points.length);
+        final Offset m = _plan.maison(p.rang);
         p.x.cible = m.dx;
         p.y.cible = m.dy;
         p.taille.cible = _plan.rayon;
@@ -674,6 +703,7 @@ class MoteurPoints extends ChangeNotifier {
     _nuages
       ..cible = arrangement == ArrangementPoints.seule ? 0 : 1
       ..avancer(pas);
+    _soleil.avancer(pas);
     for (final LettrePoints l in lettres) {
       for (final Ressort r in l._ressorts) {
         r.avancer(pas);
@@ -699,6 +729,7 @@ class MoteurPoints extends ChangeNotifier {
       for (final Ressort r in p._ressorts) {
         r.avancer(pas);
       }
+      if (pose == null) _rebondir(p);
       // Attache a une lettre entiere, il fait corps avec elle.
       if (pose != null &&
           (entieres || partie.finie(pose.lettre)) &&
@@ -717,7 +748,8 @@ class MoteurPoints extends ChangeNotifier {
         ..place += g.elan * pas;
     }
     gouttes.removeWhere(
-      (GouttePoints g) => g.age >= g.duree || g.place.dy > g.fond,
+      (GouttePoints g) =>
+          g.age >= g.duree || g.place.dy > g.fond || g.place.dx > g.droite,
     );
     if (souffle case final double s) {
       souffle = s + pas / 0.9 >= 1 ? null : s + pas / 0.9;
@@ -726,6 +758,20 @@ class MoteurPoints extends ChangeNotifier {
       if (!g.avancer(pas, _plan.em / 330)) geste = null;
     }
     notifyListeners();
+  }
+
+  /// Un point libre reste a l'ecran : il rebondit sur le sol et sur les cotes.
+  void _rebondir(PointPoints p) {
+    final double r = p.taille.valeur + 2;
+    void entre(Ressort v, double min, double max) {
+      if (v.valeur >= min && v.valeur <= max) return;
+      v
+        ..valeur = v.valeur.clamp(min, max).toDouble()
+        ..elan *= -0.45;
+    }
+
+    entre(p.x, r, _plan.taille.width - r);
+    entre(p.y, r, _plan.taille.height - r);
   }
 
   double _entre(double a, double b) => a + _hasard.nextDouble() * (b - a);

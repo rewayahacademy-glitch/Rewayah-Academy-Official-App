@@ -5,7 +5,6 @@ import 'package:flutter/painting.dart';
 
 import '../../core/livres_classe/partie_points.dart';
 import '../../core/theme/app_gabarit.dart';
-import '../../core/theme/app_spacing.dart';
 
 /// Les quatre facons de composer la scene du jeu « Les points ».
 ///
@@ -13,23 +12,121 @@ import '../../core/theme/app_spacing.dart';
 /// dessines pour cet appareil, pas adaptes […] surtout pour les tablettes […]
 /// rien ne doit deborder ». Aucune n'est l'autre etiree : ce qui change, c'est
 /// ou se tiennent Bilal et Khadija, ou l'on lit, et ce que gagnent les lettres.
+///
+/// Partout, les lettres et leurs points passent d'abord (pilote, 24/12/2026) :
+/// les points attendent en bas, entre Khadija et Bilal, a portee du doigt.
 enum FormePoints {
-  /// Telephone debout : la mer en haut ; dessous, ce qu'on lit, puis Bilal et
-  /// Khadija cote a cote.
+  /// Telephone debout : Khadija et Bilal, petits, dans les coins du bas, les
+  /// points entre eux ; ce qu'on lit juste au-dessus ; tout le reste, plus des
+  /// deux tiers de l'ecran, va aux lettres.
   telephone,
 
   /// Telephone couche : ce qu'on lit passe dans la barre du haut, les deux
   /// personnages dans les coins ; toute la hauteur va aux lettres.
   telephoneCouche,
 
-  /// Tablette debout : la mer prend les deux tiers ; Khadija a gauche, Bilal a
-  /// droite, et ce qu'on lit entre eux.
+  /// Tablette debout : une seule bande en bas, Khadija a gauche, Bilal a
+  /// droite ; entre eux, ce qu'on lit et, juste dessous, les points. Les
+  /// lettres prennent les trois quarts de l'ecran.
   tabletteDebout,
 
   /// Tablette couchee, ordinateur : la mer va d'un bord a l'autre ; Khadija et
   /// Bilal se tiennent chacun d'un cote, leur bulle au-dessus d'eux ; la
-  /// consigne, en haut, ne quitte jamais l'ecran.
+  /// consigne, en grand dans la barre du haut, ne quitte jamais l'ecran.
   large,
+}
+
+/// La reserve : les points a poser, par rangs, du premier (a droite) au
+/// dernier. Un doigt en prend un sans toucher l'autre.
+@immutable
+class ReservePoints {
+  /// Range [nombre] points de rayon [rayon] dans [largeur].
+  factory ReservePoints(
+    int nombre, {
+    required double largeur,
+    required double rayon,
+  }) {
+    final double serre = math.max(cible, 2 * rayon + 8);
+    final double permis = math.max(0, largeur - 2 * rayon);
+    final int parRang = permis ~/ serre + 1;
+    final int rangs = math.max(1, (nombre / parRang).ceil());
+    final int long = (nombre / rangs).ceil();
+    return ReservePoints._(
+      nombre: nombre,
+      rangs: rangs,
+      rayon: rayon,
+      pas: long < 2 ? serre : math.min(serre * 1.3, permis / (long - 1)),
+      pasRangs: serre,
+    );
+  }
+
+  const ReservePoints._({
+    required this.nombre,
+    required this.rangs,
+    required this.rayon,
+    required this.pas,
+    required this.pasRangs,
+  });
+
+  /// La place que demande un doigt, d'un point a l'autre.
+  static const double cible = 48;
+
+  /// Combien de points.
+  final int nombre;
+
+  /// Sur combien de rangs.
+  final int rangs;
+
+  /// Le rayon d'un point.
+  final double rayon;
+
+  /// D'un point a son voisin.
+  final double pas;
+
+  /// D'un rang a l'autre.
+  final double pasRangs;
+
+  /// Du haut au bas de tous.
+  double get hauteur => (rangs - 1) * pasRangs + 2 * rayon;
+
+  int _long(int rang) => nombre ~/ rangs + (rang < nombre % rangs ? 1 : 0);
+
+  /// La place du point de rang [i], depuis le milieu de la reserve.
+  Offset place(int i) {
+    int rang = 0, reste = i;
+    while (reste >= _long(rang)) {
+      reste -= _long(rang);
+      rang++;
+    }
+    return Offset(
+      ((_long(rang) - 1) / 2 - reste) * pas,
+      (rang - (rangs - 1) / 2) * pasRangs,
+    );
+  }
+}
+
+/// Ou s'ecrit le nom d'une lettre.
+@immutable
+class PlaceNom {
+  /// Cree la place.
+  const PlaceNom(
+    this.ancre, {
+    required this.hauteur,
+    required this.permis,
+    required this.centre,
+  });
+
+  /// Le milieu du haut du nom ([centre]), ou son bord gauche et son milieu.
+  final Offset ancre;
+
+  /// La hauteur du mot.
+  final double hauteur;
+
+  /// Sa plus grande largeur : au-dela, il se resserre.
+  final double permis;
+
+  /// Vrai : sous la lettre, centre. Faux : a sa droite.
+  final bool centre;
 }
 
 /// Ou va chaque chose, pour un ecran donne. Rien d'autre ne calcule une place.
@@ -47,8 +144,9 @@ class PlanPoints {
     required this.ligne,
     required this.emSeule,
     required this.seule,
+    required this.nomDessous,
     required this.emLoin,
-    required this.rayon,
+    required this.points,
     required this.reserve,
     required this.khadija,
     required this.bilal,
@@ -56,6 +154,9 @@ class PlanPoints {
     required this.bulleKhadija,
     required this.bulleBilal,
     required this.corpsTexte,
+    required this.corpsBulle,
+    required this.boutons,
+    required this.titre,
   });
 
   /// Compose la scene d'un ecran de [taille] (les marges du systeme deja
@@ -97,31 +198,41 @@ class PlanPoints {
 
   static PlanPoints _telephone(Size t, double bas, EtenduePoints lettres) {
     final double l = t.width, h = t.height;
-    const double barre = 56;
-    final double panneau = (h * 0.41).clamp(206, 350).toDouble();
-    final double sol = h - panneau;
-    final double texte = math.max(84, panneau * 0.31);
-    // Les deux, mains ouvertes, tiennent cote a cote dans l'ecran.
-    final double arche = math.min(panneau + bas - texte - 10, l * 0.58);
-    Rect portrait(double x) => Rect.fromLTWH(
-      x - arche * rapportArche / 2,
-      h + bas - arche,
-      arche * rapportArche,
-      arche,
+    final double arche = (h * 0.165).clamp(100, 140).toDouble();
+    final double large = arche * rapportArche;
+    final double bord = large * _mains + 4;
+    final double cote = bord + large + 8;
+    // Sur deux rangs au plus : au-dela, des points un peu moins gros.
+    final ReservePoints gros = ReservePoints(
+      lettres.points,
+      largeur: l - 2 * cote,
+      rayon: 20,
     );
+    final ReservePoints points = gros.rangs < 3
+        ? gros
+        : ReservePoints(lettres.points, largeur: l - 2 * cote, rayon: 17);
+    // Le pied : Khadija et Bilal dans les coins, les points entre eux.
+    final double pied = math.max(
+      arche - bas + large * _trait + 10,
+      math.max(points.hauteur + 16, 104),
+    );
+    final double lire = (h * 0.125).clamp(84, 104).toDouble();
+    final double sol = h - pied - lire;
     return _composer(
       forme: FormePoints.telephone,
       taille: t,
       bas: bas,
       lettres: lettres,
-      barre: barre,
+      barre: 56,
       sol: sol,
-      zone: Rect.fromLTRB(8, barre, l - 8, sol),
-      plafond: l * 0.4,
-      khadija: portrait(l * 0.255),
-      bilal: portrait(l * 0.745),
-      texte: Rect.fromLTRB(12, sol + 6, l - 12, sol + texte),
+      zone: Rect.fromLTRB(8, 56, l - 8, sol - 10),
+      points: points,
+      reserve: Offset(l / 2, h - pied / 2 - 2),
+      khadija: Rect.fromLTWH(bord, h + bas - arche, large, arche),
+      bilal: Rect.fromLTWH(l - bord - large, h + bas - arche, large, arche),
+      texte: Rect.fromLTRB(12, sol + 6, l - 12, sol + lire),
       corpsTexte: l < 380 ? 17 : 19,
+      boutons: Rect.fromLTRB(cote - 4, h - pied, l - cote + 4, h - 4),
     );
   }
 
@@ -131,7 +242,8 @@ class PlanPoints {
     final double arche = (h * 0.44).clamp(110, 200).toDouble();
     final double large = arche * rapportArche;
     final double bord = large * _mains + 2;
-    final double sol = h - math.max(48, h * 0.13);
+    final double colonne = 2 * bord + large;
+    final double sol = h - math.max(56, h * 0.14);
     return _composer(
       forme: FormePoints.telephoneCouche,
       taille: t,
@@ -139,29 +251,47 @@ class PlanPoints {
       lettres: lettres,
       barre: barre,
       sol: sol,
-      zone: Rect.fromLTRB(
-        2 * bord + large + 8,
-        barre,
-        l - 2 * bord - large - 8,
-        sol,
+      zone: Rect.fromLTRB(colonne + 8, barre, l - colonne - 8, sol - 6),
+      // Sur une ligne : le sol n'a pas la hauteur de deux.
+      points: ReservePoints(
+        lettres.points,
+        largeur: l - 2 * (bord + large + 4),
+        rayon: 16,
       ),
-      plafond: h * 0.5,
-      reserveAuSol: true,
+      reserve: Offset(l / 2, (sol + h) / 2),
       khadija: Rect.fromLTWH(bord, h + bas - arche, large, arche),
       bilal: Rect.fromLTWH(l - bord - large, h + bas - arche, large, arche),
       texte: Rect.fromLTRB(72, 4, l - 72, barre),
-      corpsTexte: 16,
+      corpsTexte: 18,
+      boutons: Rect.fromLTRB(colonne, h - 58, l - colonne, h - 2),
     );
   }
 
   static PlanPoints _debout(Size t, double bas, EtenduePoints lettres) {
     final double l = t.width, h = t.height;
-    const double barre = 72;
-    final double panneau = (h * 0.31).clamp(250, 400).toDouble();
-    final double sol = h - panneau;
-    final double arche = math.min(panneau * 0.94, l * 0.325);
+    const double barre = 80;
+    final double arche = (h * 0.2).clamp(170, 290).toDouble();
     final double large = arche * rapportArche;
-    final double bord = large * _mains + 4;
+    final double bord = large * _mains + 6;
+    final double cote = bord + large + 14;
+    final ReservePoints points = ReservePoints(
+      lettres.points,
+      largeur: l - 2 * cote,
+      rayon: l < 740
+          ? 24
+          : l < 760
+          ? 26
+          : l < 1000
+          ? 28
+          : 34,
+    );
+    final double lire = (h * 0.1).clamp(92, 136).toDouble();
+    final double pied = math.max(
+      arche - bas + large * _trait + 16,
+      lire + math.max(points.hauteur, 60) + 44,
+    );
+    final double sol = h - pied;
+    final double dessous = sol + 14 + lire;
     return _composer(
       forme: FormePoints.tabletteDebout,
       taille: t,
@@ -169,33 +299,38 @@ class PlanPoints {
       lettres: lettres,
       barre: barre,
       sol: sol,
-      zone: Rect.fromLTRB(24, barre, l - 24, sol),
-      plafond: l * 0.42,
+      zone: Rect.fromLTRB(24, barre, l - 24, sol - 14),
+      points: points,
+      reserve: Offset(l / 2, (dessous + h) / 2 - 4),
       khadija: Rect.fromLTWH(bord, h + bas - arche, large, arche),
       bilal: Rect.fromLTWH(l - bord - large, h + bas - arche, large, arche),
-      texte: Rect.fromLTRB(
-        2 * bord + large + 16,
-        sol + 20,
-        l - 2 * bord - large - 16,
-        h - 24,
-      ),
-      corpsTexte: 26,
+      texte: Rect.fromLTRB(cote, sol + 14, l - cote, dessous),
+      corpsTexte: l < 740
+          ? 24
+          : l < 1000
+          ? 30
+          : 36,
+      corpsBulle: l < 740
+          ? 22
+          : l < 1000
+          ? 26
+          : 32,
+      boutons: Rect.fromLTRB(cote, dessous + 4, l - cote, h - 8),
     );
   }
 
   static PlanPoints _large(Size t, double bas, EtenduePoints lettres) {
     final double l = t.width, h = t.height;
-    const double barre = 72;
+    final double barre = h < 700 ? 72 : 84;
     final double arche = math
-        .min(h * 0.47, l * 0.27)
-        .clamp(190, 460)
+        .min(h * 0.38, l * 0.22)
+        .clamp(180, 420)
         .toDouble();
     final double large = arche * rapportArche;
     final double bord = math.max(24, large * _mains + 4);
-    final double sol = h - (h * 0.13).clamp(84, 124).toDouble();
-    final double consigne = h < 760 ? 56 : 72;
     // La bulle, au-dessus de lui, ne depasse pas la colonne qu'il tient.
     final double colonne = 2 * bord + large;
+    final double sol = h - (h * 0.13).clamp(88, 132).toDouble();
     final double tete = h + bas - arche - large * _trait - 18;
     return _composer(
       forme: FormePoints.large,
@@ -204,25 +339,38 @@ class PlanPoints {
       lettres: lettres,
       barre: barre,
       sol: sol,
-      zone: Rect.fromLTRB(
-        colonne + 12,
-        barre + consigne,
-        l - colonne - 12,
-        sol,
+      zone: Rect.fromLTRB(colonne + 12, barre + 10, l - colonne - 12, sol - 8),
+      points: ReservePoints(
+        lettres.points,
+        largeur: l - 2 * colonne - 24,
+        rayon: l < 1200
+            ? 25
+            : l < 1800
+            ? 28
+            : 36,
       ),
-      plafond: 380,
-      reserveAuSol: true,
+      reserve: Offset(l / 2, (sol + h) / 2),
       khadija: Rect.fromLTWH(bord, h + bas - arche, large, arche),
       bilal: Rect.fromLTWH(l - bord - large, h + bas - arche, large, arche),
-      texte: Rect.fromLTRB(
-        colonne + 12,
-        barre - 8,
-        l - colonne - 12,
-        barre + consigne - 8,
-      ),
+      texte: Rect.fromLTRB(colonne + 12, 6, l - colonne - 12, barre + 6),
       bulleKhadija: Rect.fromLTRB(12, barre + 4, colonne, tete),
       bulleBilal: Rect.fromLTRB(l - colonne, barre + 4, l - 12, tete),
-      corpsTexte: l < 1200 ? 20 : 23,
+      corpsTexte: l < 1200
+          ? 27
+          : l < 1600
+          ? 32
+          : 38,
+      corpsBulle: l < 1200
+          ? 21
+          : l < 1600
+          ? 25
+          : 30,
+      boutons: Rect.fromCenter(
+        center: Offset(l / 2, (sol + h) / 2),
+        width: l - 2 * colonne - 24,
+        height: math.min(72, h - sol - 8),
+      ),
+      titre: colonne - 8,
     );
   }
 
@@ -230,8 +378,12 @@ class PlanPoints {
   static bool _enColonne(FormePoints forme) =>
       forme == FormePoints.large || forme == FormePoints.telephoneCouche;
 
-  /// Un nom, a cote de sa lettre : sa hauteur, et la place qu'on lui garde.
-  static const double nomSeule = 0.34, _placeDuNom = 0.46;
+  /// Un nom, a cote de sa lettre : sa hauteur, l'air entre eux, et la place
+  /// qu'on lui garde.
+  static const double nomSeule = 0.34, _airACote = 0.14, _placeDuNom = 0.5;
+
+  /// Un point pose sur une lettre seule, a cote de ceux qui attendent.
+  static const double _pose = 1.15;
 
   static PlanPoints _composer({
     required FormePoints forme,
@@ -241,52 +393,77 @@ class PlanPoints {
     required double barre,
     required double sol,
     required Rect zone,
-    required double plafond,
+    required ReservePoints points,
+    required Offset reserve,
     required Rect khadija,
     required Rect bilal,
     required Rect texte,
     required double corpsTexte,
+    required Rect boutons,
+    double? corpsBulle,
+    double? titre,
     Rect? bulleKhadija,
     Rect? bulleBilal,
-    bool reserveAuSol = false,
   }) {
-    // Les points se prennent au doigt : jamais moins de dix pixels de rayon, et
-    // plus gros quand l'ecran le permet.
-    double rayonDe(double em) => (em * 0.086).clamp(10, 27).toDouble();
-    double finDe(double em) =>
-        reserveAuSol ? sol - 6 : sol - 2 * rayonDe(em) - 24;
-    double em = math.min(plafond, zone.width / lettres.largeur);
-    while (em > 40 && finDe(em) - zone.top < lettres.hauteur * em) {
-      em -= 1;
-    }
-    final double r = rayonDe(em);
-    final double fin = finDe(em);
-    // Les trois lettres et leurs noms, au milieu de ce qui reste.
+    // Les trois lettres et leurs noms, aussi grands que la place le permet.
+    final double em = <double>[
+      600,
+      zone.width / lettres.largeur,
+      zone.height / lettres.hauteur,
+    ].reduce(math.min);
+    // Debout, un peu plus bas que le milieu : pres des points, sous le ciel.
+    final bool colonne = _enColonne(forme);
     final double ligne =
         zone.top +
-        (fin - zone.top - lettres.hauteur * em) / 2 +
+        (zone.height - lettres.hauteur * em) * (colonne ? 0.5 : 0.58) +
         lettres.haut * em;
     // Une seule, en grand ; les autres attendent au large ([auLarge]) : en
     // colonne a gauche sur un ecran couche, pour lui laisser la hauteur ; en
-    // rang au-dessus d'elle sur un ecran debout. Son nom s'ecrit a sa droite.
-    final bool colonne = _enColonne(forme);
-    final double emLoin = em * (colonne ? 0.46 : 0.38);
-    final double hautSeule =
-        zone.top + (colonne ? 2 : lettres.corpsJuste * emLoin + 6);
-    final double moitie = zone.width / 2 - 4;
-    double emSeule = <double>[
-      em * (colonne ? 2.2 : 1.7),
-      moitie / (lettres.cote + 0.1 + _placeDuNom),
-      if (colonne)
-        (moitie - 2 * lettres.cote * emLoin - AppSpacing.sm) / lettres.cote,
-    ].reduce(math.min);
-    while (emSeule > 40 && hautSeule + lettres.corps * emSeule > fin) {
-      emSeule -= 1;
-    }
-    final double seule =
-        hautSeule +
-        (fin - hautSeule - lettres.corps * emSeule) / 2 +
-        lettres.haut * emSeule;
+    // rang au-dessus d'elle sur un ecran debout. Son nom s'ecrit a sa droite,
+    // ou dessous quand elle y gagne. Ses points sont a peine plus gros que
+    // ceux qui attendent : pris, un point grossit plus encore, et il se pose
+    // sans qu'on voie sa taille changer.
+    final double emLoin = colonne
+        ? em * 0.44
+        : math.min(em * 0.36, zone.width / (3 * (2 * lettres.cote + 0.3)));
+    final Rect libre = colonne
+        ? Rect.fromLTRB(
+            zone.left + 2 * lettres.cote * emLoin + 14,
+            zone.top + 2,
+            zone.right,
+            zone.bottom,
+          )
+        : Rect.fromLTRB(
+            zone.left,
+            zone.top + lettres.corpsJuste * emLoin + 10,
+            zone.right,
+            zone.bottom,
+          );
+    final double long = 2 * lettres.cote + _airACote + _placeDuNom;
+    final double pile = lettres.corps + _airDuNom + EtenduePoints.hauteurNom;
+    final double aCote = math.min(
+      libre.width / long,
+      libre.height / lettres.corps,
+    );
+    final double sousElle = math.min(
+      libre.width / (2 * lettres.cote + 0.06),
+      libre.height / pile,
+    );
+    final double pleine = points.rayon * _pose / FormeLettre.rayon;
+    // A taille presque egale, elle reste au milieu de l'ecran.
+    final bool nomDessous =
+        math.min(sousElle, pleine) > math.min(aCote, pleine) * 0.95;
+    final double emSeule = math.min(pleine, nomDessous ? sousElle : aCote);
+    final Offset seule = Offset(
+      nomDessous
+          ? libre.center.dx
+          : libre.left +
+                (libre.width - long * emSeule) / 2 +
+                lettres.cote * emSeule,
+      libre.top +
+          (libre.height - (nomDessous ? pile : lettres.corps) * emSeule) / 2 +
+          lettres.haut * emSeule,
+    );
     return PlanPoints._(
       forme: forme,
       taille: taille,
@@ -299,21 +476,25 @@ class PlanPoints {
       em: em,
       ligne: ligne,
       emSeule: emSeule,
-      seule: Offset(zone.center.dx, seule),
+      seule: seule,
+      nomDessous: nomDessous,
       emLoin: emLoin,
-      rayon: r,
-      reserve: Offset(
-        zone.center.dx,
-        reserveAuSol ? (sol + taille.height) / 2 : sol - r - 14,
-      ),
+      points: points,
+      reserve: reserve,
       khadija: khadija,
       bilal: bilal,
       texte: texte,
       bulleKhadija: bulleKhadija,
       bulleBilal: bulleBilal,
       corpsTexte: corpsTexte,
+      corpsBulle: corpsBulle ?? corpsTexte,
+      boutons: boutons,
+      titre: titre ?? taille.width,
     );
   }
+
+  /// L'air entre une lettre seule et son nom, dessous.
+  static const double _airDuNom = 0.05;
 
   /// La composition.
   final FormePoints forme;
@@ -329,6 +510,9 @@ class PlanPoints {
 
   /// La hauteur de la barre du haut.
   final double barre;
+
+  /// Ce que le titre peut prendre de la barre, retour compris.
+  final double titre;
 
   /// Ou commence le sol, sous la scene.
   final double sol;
@@ -351,11 +535,17 @@ class PlanPoints {
   /// Son milieu, sur sa ligne.
   final Offset seule;
 
+  /// Vrai : son nom s'ecrit dessous ; faux : a sa droite.
+  final bool nomDessous;
+
   /// La taille de celles qui attendent au large.
   final double emLoin;
 
+  /// Les points a poser, par rangs.
+  final ReservePoints points;
+
   /// Le rayon d'un point de la reserve.
-  final double rayon;
+  double get rayon => points.rayon;
 
   /// Le milieu de la reserve.
   final Offset reserve;
@@ -376,52 +566,57 @@ class PlanPoints {
   /// La bulle de Bilal.
   final Rect? bulleBilal;
 
-  /// La taille du texte a lire.
+  /// La taille de la consigne.
   final double corpsTexte;
 
-  /// La place des boutons : celle de la reserve, un peu plus haute.
-  Rect get boutons => Rect.fromCenter(
-    center: Offset(
-      taille.width / 2,
-      math.min(reserve.dy, taille.height - _hautBoutons / 2),
-    ),
-    width: phareAuCentre
-        ? 2 * (taille.width / 2 - khadija.right - khadija.width * _mains)
-        : taille.width - 2 * AppSpacing.sm,
-    height: _hautBoutons,
-  );
+  /// La taille de ce qu'ils disent.
+  final double corpsBulle;
 
-  /// La hauteur d'un bouton.
-  static const double _hautBoutons = 56;
+  /// La place des boutons : celle de la reserve, vide a ce moment-la.
+  final Rect boutons;
 
-  /// Vrai quand le phare de la fin se tient au milieu : l'ecran est large, les
-  /// personnages sont de chaque cote.
-  bool get phareAuCentre =>
-      forme == FormePoints.large || forme == FormePoints.telephoneCouche;
+  /// Vrai quand ils se posent l'un sur l'autre : entre Khadija et Bilal, un
+  /// telephone n'a pas la largeur de deux.
+  bool get boutonsEnColonne => forme == FormePoints.telephone;
 
-  /// Le phare de la fin, au-dessus de la place des boutons.
+  /// Ce que prend le phare dans son dessin : les noms de ses etages, puis la
+  /// tour ; et son milieu, depuis la gauche.
+  static const double phareLarge = 414, phareHaut = 400, _phareMilieu = 246;
+
+  /// Le phare de la fin, aussi grand que la place le permet : sur le sol, sous
+  /// la barre d'un telephone, ou il y a le titre ou une bulle ; ailleurs,
+  /// jusqu'en haut de l'ecran.
   Rect get phare {
-    final double bas = math.min(
-      phareAuCentre ? sol - 6 : reserve.dy - 40,
-      boutons.top - 4,
+    final bool telephone =
+        forme == FormePoints.telephone || forme == FormePoints.telephoneCouche;
+    final double haut = telephone ? barre + 4 : 12;
+    final double bas = math.min(sol - 4, boutons.top - 4);
+    final double u = math.min(
+      zone.width / phareLarge,
+      (bas - haut) / phareHaut,
     );
-    final double haut = zone.top + (phareAuCentre ? 0 : 10);
-    return Rect.fromLTRB(
-      zone.left + 8,
-      math.max(haut, bas - 640),
-      zone.right - 8,
-      bas,
+    return Rect.fromLTWH(
+      zone.center.dx - phareLarge * u / 2,
+      bas - phareHaut * u,
+      phareLarge * u,
+      phareHaut * u,
     );
   }
 
+  /// Le milieu de la tour du phare.
+  double get tour => phare.left + phare.width * _phareMilieu / phareLarge;
+
   /// Le milieu de la lettre de rang [i] sur [n], la premiere a droite.
-  Offset lettre(int i, int n) => Offset(_colonne(i, n, em), ligne);
+  Offset lettre(int i, int n) =>
+      Offset(zone.center.dx + ((n - 1) / 2 - i) * lettres.pas * em, ligne);
 
   /// La lettre de rang [i], au large pendant que celle de rang [devant] est
   /// seule : en colonne a gauche, ou en rang au-dessus.
   Offset auLarge(int i, int n, int devant) {
     final double haut = zone.top + lettres.hautJuste * emLoin + 2;
-    if (!_enColonne(forme)) return Offset(_colonne(i, n, em), haut);
+    if (!_enColonne(forme)) {
+      return Offset(zone.center.dx + ((n - 1) / 2 - i) * zone.width / n, haut);
+    }
     final int k = i < devant ? i : i - 1;
     return Offset(
       zone.left + lettres.cote * emLoin + 2,
@@ -429,8 +624,40 @@ class PlanPoints {
     );
   }
 
-  double _colonne(int i, int n, double em) =>
-      zone.center.dx + ((n - 1) / 2 - i) * lettres.pas * em;
+  /// Ou s'ecrit le nom de la lettre [forme], son milieu en [milieu], sa taille
+  /// [em] ; [seule] : elle est devant, les autres au large.
+  PlaceNom nom(
+    FormeLettre forme,
+    Offset milieu,
+    double em, {
+    required bool seule,
+  }) {
+    if (seule && !nomDessous) {
+      // Pres d'elle : un alif est bien plus etroit qu'un ba.
+      final double gauche = milieu.dx + (forme.corps.$3 + _airACote) * em;
+      return PlaceNom(
+        Offset(gauche, milieu.dy),
+        hauteur: nomSeule * em,
+        permis: zone.right - 4 - gauche,
+        centre: false,
+      );
+    }
+    if (seule) {
+      return PlaceNom(
+        milieu + Offset(0, (lettres.bas + _airDuNom) * em),
+        hauteur: EtenduePoints.hauteurNom * em,
+        permis: zone.width - 8,
+        centre: true,
+      );
+    }
+    // Entre ses voisines, et loin du bord de l'ecran.
+    return PlaceNom(
+      milieu + Offset(0, lettres.nom * em),
+      hauteur: EtenduePoints.hauteurNom * em,
+      permis: math.min(lettres.pas * this.em - 8, lettres.bord * this.em),
+      centre: true,
+    );
+  }
 
   /// Le cadre du dessin d'un personnage dont l'arche est [arche] : ses mains
   /// de chaque cote, son trait au-dessus ; le bas passe sous l'ecran.
@@ -441,15 +668,8 @@ class PlanPoints {
     arche.bottom,
   );
 
-  /// La place du point de rang [i] sur [n] dans la reserve, de droite a
-  /// gauche. Un doigt en prend un sans toucher l'autre.
-  Offset maison(int i, int n) {
-    final double pas = math.min(
-      math.max(rayon * 3.1, 46),
-      (zone.width - 2 * rayon) / math.max(1, n - 1),
-    );
-    return reserve + Offset(((n - 1) / 2 - i) * pas, 0);
-  }
+  /// La place du point de rang [i] dans la reserve.
+  Offset maison(int i) => reserve + points.place(i);
 
   /// La place ou se pose un point, au-dessus ou au-dessous d'une lettre dont
   /// le milieu est en [milieu] : pour le clavier.
@@ -515,10 +735,11 @@ class EtenduePoints {
       bas: bas,
       hautJuste: hautJuste,
       corpsJuste: hautJuste + basJuste,
-      nom: math.max(0.5, bas + 0.06),
+      nom: math.max(0.4, bas + 0.06),
       mention: mention,
-      pas: math.max(0.9, 2 * cote + 0.18),
+      pas: math.max(0.8, 2 * cote + 0.12),
       nombre: formes.length,
+      points: formes.fold(0, (int n, FormeLettre f) => n + f.nombre),
     );
   }
 
@@ -532,6 +753,7 @@ class EtenduePoints {
     required this.mention,
     required this.pas,
     required this.nombre,
+    required this.points,
   });
 
   /// Du milieu au bord le plus loin de la plus large.
@@ -561,6 +783,9 @@ class EtenduePoints {
 
   /// Combien elles sont.
   final int nombre;
+
+  /// Combien de points elles portent, a elles toutes.
+  final int points;
 
   /// La hauteur d'un nom.
   static const double hauteurNom = 0.36;

@@ -344,7 +344,9 @@ class BullePoints extends StatelessWidget {
                     libelleSuite,
                   ].join(' '),
                   arrondiFocus: AppRadius.arrondiLg,
-                  child: contenu,
+                  // Le bouton dit deja la phrase : elle ne se lit pas deux
+                  // fois.
+                  child: ExcludeSemantics(child: contenu),
                 )
               : KeyedSubtree(key: cle, child: contenu),
         ),
@@ -391,7 +393,8 @@ class BullePoints extends StatelessWidget {
 /// Un texte, et sa parole en arabe, a la plus grande taille qui tient dans une
 /// boite ; ses lignes ont a peu pres la meme longueur.
 class TexteQuiTient {
-  /// Mesure le texte.
+  /// Mesure le texte. [serre] : jusqu'a quelle part de sa taille il se reduit
+  /// pour tenir sur une seule ligne.
   factory TexteQuiTient(
     BuildContext context, {
     required String texte,
@@ -401,6 +404,7 @@ class TexteQuiTient {
     required AppColorPair paire,
     String? arabe,
     bool enLigne = false,
+    double serre = 1,
   }) {
     // `Text` herite du style autour de lui : la mesure aussi.
     final TextStyle autour = DefaultTextStyle.of(context).style;
@@ -415,6 +419,7 @@ class TexteQuiTient {
         .clamp(1, 1.4)
         .toDouble();
     TexteQuiTient? dernier;
+    bool? uneLigne;
     for (double t = corps * agrandi; t >= 12; t -= 1) {
       final TextPainter p = TextPainter(
         text: TextSpan(
@@ -439,9 +444,14 @@ class TexteQuiTient {
           : 0;
       final double permis = math.max(0, largeur - cote);
       double l = 0, h = 0;
+      int lignes = 1;
       if (texte.isNotEmpty) {
+        if (uneLigne == null) {
+          p.layout();
+          uneLigne = p.width > permis && p.width * serre <= permis;
+        }
         p.layout(maxWidth: permis);
-        final int lignes = p.computeLineMetrics().length;
+        lignes = p.computeLineMetrics().length;
         // La plus petite largeur qui garde le meme nombre de lignes : pas de
         // mot tout seul a la fin.
         double bas = p.minIntrinsicWidth, haut = permis;
@@ -475,8 +485,14 @@ class TexteQuiTient {
         hauteur: h,
         texteLarge: texteLarge,
         enLigne: cote > 0,
+        plusieurs: lignes > 1,
       );
-      if (h <= hauteur && l <= largeur + 0.5 && mot) break;
+      if (h <= hauteur &&
+          l <= largeur + 0.5 &&
+          mot &&
+          !(uneLigne == true && lignes > 1)) {
+        break;
+      }
     }
     return dernier!;
   }
@@ -490,6 +506,7 @@ class TexteQuiTient {
     required this.hauteur,
     required this.texteLarge,
     required this.enLigne,
+    required this.plusieurs,
   });
 
   /// Le texte.
@@ -515,6 +532,9 @@ class TexteQuiTient {
 
   /// Vrai : l'arabe est a cote du texte, pas dessous.
   final bool enLigne;
+
+  /// Vrai : le texte prend plus d'une ligne.
+  final bool plusieurs;
 
   /// Le texte et l'arabe, a cette taille.
   Widget widget() {
@@ -671,25 +691,33 @@ class ConsignePoints extends StatelessWidget {
       )..layout();
       final double pastille = e.width + 2 * AppSpacing.md;
       e.dispose();
-      TexteQuiTient tenir(double largeur, double hauteur) => TexteQuiTient(
-        context,
-        texte: texte,
-        corps: corps,
-        largeur: largeur,
-        hauteur: hauteur,
-        paire: encre,
-      );
+      TexteQuiTient tenir(double largeur, double hauteur, {double serre = 1}) =>
+          TexteQuiTient(
+            context,
+            texte: texte,
+            corps: corps,
+            largeur: largeur,
+            hauteur: hauteur,
+            paire: encre,
+            serre: serre,
+          );
       // A cote de la pastille tant que la consigne tient sur une ligne ; sinon
-      // dessous.
+      // dessous, des qu'elle n'y perd presque rien : une ligne un peu moins
+      // grosse se lit mieux que deux.
       final TexteQuiTient enLigne = tenir(
         c.maxWidth - pastille - AppSpacing.sm,
         c.maxHeight,
       );
+      final TexteQuiTient dessous = tenir(
+        c.maxWidth,
+        c.maxHeight - corps * 0.95 - 2 * AppSpacing.xs - AppSpacing.sm,
+        serre: 0.9,
+      );
       final bool cote =
-          enLigne.hauteur < corps * 2 || c.maxHeight < 40 + corps * 2.6;
-      final TexteQuiTient t = cote
-          ? enLigne
-          : tenir(c.maxWidth, c.maxHeight - 40);
+          !enLigne.plusieurs ||
+          dessous.style.fontSize! <
+              enLigne.style.fontSize! * (dessous.plusieurs ? 1 : 0.88);
+      final TexteQuiTient t = cote ? enLigne : dessous;
       final Widget marque = DecoratedBox(
         decoration: BoxDecoration(
           color: palette.accent.background,

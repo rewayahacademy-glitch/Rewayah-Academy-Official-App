@@ -34402,8 +34402,10 @@ class _Traductions$livresClasse$jeuPoints$enfant$ar extends Traductions$livresCl
 	@override String get sansPoint => 'هذه بلا نقاط.';
 	@override String get autre => 'عُدّ جيدًا: كم نقطة، وأين؟';
 	@override String get fin => 'عادت كل النقاط!';
-	@override String get finTout => 'أعدتها بلا مساعدة: المنارة مضاءة.';
-	@override String get finReste => 'العب مرة أخرى: ستضيء المنارة كلها.';
+	@override String get finTout => 'المنارة مضاءة كلها.';
+	@override String get finDeux => 'نافذتان مضاءتان. العب مرة أخرى لتضيء الثالثة.';
+	@override String get finUne => 'نافذة واحدة مضاءة. العب مرة أخرى لتضيء الأخريين.';
+	@override String get finAucune => 'النوافذ ما زالت تنتظر. العب مرة أخرى لتضيئها.';
 }
 
 // Path: livresClasse.jeuPoints.adolescent
@@ -34425,7 +34427,9 @@ class _Traductions$livresClasse$jeuPoints$adolescent$ar extends Traductions$livr
 	@override String get autre => 'كم نقطة، وأين؟';
 	@override String get fin => 'عادت كل النقاط.';
 	@override String get finTout => 'من الذاكرة، بلا مساعدة: أصبحت تعرفها.';
-	@override String get finReste => 'العب مرة أخرى: ستتقن الباقي.';
+	@override String get finDeux => 'حرفان من المرة الأولى. العب مرة أخرى من أجل الثالث.';
+	@override String get finUne => 'حرف واحد من المرة الأولى. العب مرة أخرى من أجل الحرفين الآخرين.';
+	@override String get finAucune => 'ليس من المرة الأولى بعد. العب مرة أخرى: ستتقنها.';
 }
 
 // Path: livresClasse.jeuPoints.adulte
@@ -34446,7 +34450,9 @@ class _Traductions$livresClasse$jeuPoints$adulte$ar extends Traductions$livresCl
 	@override String get autre => 'انظروا إلى المكان، ثم العدد.';
 	@override String get fin => 'عادت كل النقاط.';
 	@override String get finTout => 'أعيدت بلا مساعدة.';
-	@override String get finReste => 'العبوا مرة أخرى: ستتقنون الباقي.';
+	@override String get finDeux => 'حرفان من المرة الأولى. العبوا مرة أخرى من أجل الثالث.';
+	@override String get finUne => 'حرف واحد من المرة الأولى. العبوا مرة أخرى من أجل الحرفين الآخرين.';
+	@override String get finAucune => 'ليس من المرة الأولى بعد. العبوا مرة أخرى: ستتقنونها.';
 }
 
 // Path: livresClasse.jeuPoints.poser

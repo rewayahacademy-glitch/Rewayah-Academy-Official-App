@@ -132,8 +132,8 @@ class _PeintrePhare extends CustomPainter {
   static const List<Color> _c = AppPaletteJeu.phare;
   static final Color _encre = AppPaletteJeu.lavande.onBackground;
 
-  /// Le phare fait 400 de haut dans son dessin ; ses etages, 84.
-  static const double _haut = 400, _etage = 84;
+  /// La hauteur d'un etage, dans le dessin.
+  static const double _etage = 84;
 
   /// La taille d'une lettre dans sa fenetre.
   static const double _corps = 82;
@@ -154,12 +154,10 @@ class _PeintrePhare extends CustomPainter {
       size.height + marges.bottom,
     );
     final Rect place = plan.phare;
-    final double u = place.height / _haut;
+    final double u = place.height / PlanPoints.phareHaut;
     final double base = place.bottom;
     // La tour, un peu a droite : a gauche, les noms de ses etages.
-    final double x = plan.phareAuCentre
-        ? place.center.dx + 46 * u
-        : place.right - 168 * u;
+    final double x = plan.tour;
     canvas
       ..save()
       ..clipRect(tout)
@@ -169,7 +167,7 @@ class _PeintrePhare extends CustomPainter {
     if (toutSu) {
       _faisceau(canvas, Offset(x, base - 326 * u), tout, u);
     }
-    _port(canvas, tout, base, x, u);
+    _port(canvas, tout, base, u);
     canvas
       ..translate(x, base)
       ..scale(u);
@@ -191,7 +189,7 @@ class _PeintrePhare extends CustomPainter {
   void _etoiles(Canvas canvas, Rect tout, double base, double x, double u) {
     final Paint blanc = Paint()..color = _c[4].withValues(alpha: 0.75);
     final List<Rect> mots = <Rect>[
-      Rect.fromLTRB(tout.left, tout.top, 260, plan.barre + 12),
+      Rect.fromLTRB(tout.left, tout.top, 300, plan.barre + 12),
       Rect.fromLTRB(
         plan.phare.left - 40,
         base - 3 * _etage * u - 16,
@@ -225,10 +223,10 @@ class _PeintrePhare extends CustomPainter {
     );
   }
 
-  /// La mer, et le quai ou se tient le phare.
-  void _port(Canvas canvas, Rect tout, double base, double x, double u) {
+  /// La mer derriere lui, d'un bord a l'autre ; puis le quai ou il se tient.
+  void _port(Canvas canvas, Rect tout, double base, double u) {
     final double long = 210 * u, creux = 6 * u;
-    final Path mer = Path()..moveTo(tout.left, base + 3 * u);
+    final Path mer = Path()..moveTo(tout.left, base - 34 * u);
     for (double a = tout.left; a < tout.right; a += long) {
       mer
         ..relativeQuadraticBezierTo(long / 4, -creux, long / 2, 0)
@@ -238,16 +236,14 @@ class _PeintrePhare extends CustomPainter {
       ..lineTo(tout.right + long, tout.bottom)
       ..lineTo(tout.left, tout.bottom)
       ..close();
-    canvas.drawPath(mer, Paint()..color = _c[1]);
-    // Le quai va jusque sous les boutons.
-    final double quai = math.min(x - 150 * u, plan.taille.width / 2 - 170);
     canvas
+      ..drawPath(mer, Paint()..color = _c[1])
       ..drawRect(
-        Rect.fromLTRB(quai, base - 2 * u, tout.right, tout.bottom),
+        Rect.fromLTRB(tout.left, base - 2 * u, tout.right, tout.bottom),
         Paint()..color = _c[2],
       )
       ..drawRect(
-        Rect.fromLTRB(quai, base - 2 * u, tout.right, base + 5 * u),
+        Rect.fromLTRB(tout.left, base - 2 * u, tout.right, base + 5 * u),
         Paint()..color = _c[3],
       );
   }
@@ -355,7 +351,7 @@ class _PeintrePhare extends CustomPainter {
       canvas.restore();
     }
 
-    final double corps = (30 * u).clamp(15, 34).toDouble();
+    final double corps = (30 * u).clamp(16, 60).toDouble();
     if (m == null) {
       ecrire(n, corps, bord.dy);
       return;

@@ -362,6 +362,20 @@ class _JeuEtat extends State<_Jeu> {
             ),
           ),
         ),
+      // Sous la scene : le point qu'on porte passe devant les mots.
+      if (consigne)
+        Positioned.fromRect(
+          rect: plan.texte,
+          child: ConsignePoints(
+            etiquette: widget.age == AgeLivre.adultes
+                ? textes.aVous
+                : textes.aToi,
+            texte: h.consigne!,
+            palette: palette,
+            encre: sousLeCiel ? palette.ciel : palette.sol,
+            corps: plan.corpsTexte,
+          ),
+        ),
       Positioned.fill(
         child: Semantics(
           container: true,
@@ -379,19 +393,6 @@ class _JeuEtat extends State<_Jeu> {
           ),
         ),
       ),
-      if (consigne)
-        Positioned.fromRect(
-          rect: plan.texte,
-          child: ConsignePoints(
-            etiquette: widget.age == AgeLivre.adultes
-                ? textes.aVous
-                : textes.aToi,
-            texte: h.consigne!,
-            palette: palette,
-            encre: sousLeCiel ? palette.ciel : palette.sol,
-            corps: plan.corpsTexte,
-          ),
-        ),
       if (r != null)
         Positioned.fromRect(
           rect: _placeBulle(plan, r.qui),
@@ -473,21 +474,22 @@ class _JeuEtat extends State<_Jeu> {
       double vers,
       Alignment ou,
     ) = switch (plan.forme) {
+      // Elle se colle du cote de celui qui parle : sa pointe tombe sur lui.
       FormePoints.telephone => (
         PointeBulle.bas,
         arche.center.dx - place.left,
-        Alignment.bottomCenter,
+        khadija ? Alignment.bottomLeft : Alignment.bottomRight,
       ),
       FormePoints.telephoneCouche => (
         PointeBulle.aucune,
         0.0,
         Alignment.center,
       ),
-      // Entre eux deux : la pointe va vers celui qui parle.
+      // Entre eux deux, contre celui qui parle : la pointe le touche presque.
       FormePoints.tabletteDebout => (
         khadija ? PointeBulle.gauche : PointeBulle.droite,
         arche.top + arche.height * 0.42 - place.top,
-        Alignment.center,
+        khadija ? Alignment.centerLeft : Alignment.centerRight,
       ),
       FormePoints.large => (
         PointeBulle.bas,
@@ -498,7 +500,7 @@ class _JeuEtat extends State<_Jeu> {
     return BullePoints(
       replique: r,
       paire: khadija ? widget.palette.khadija : widget.palette.bilal,
-      corps: plan.corpsTexte,
+      corps: plan.corpsBulle,
       pointe: pointe,
       vers: vers,
       alignement: ou,
@@ -507,10 +509,10 @@ class _JeuEtat extends State<_Jeu> {
     );
   }
 
-  /// Les boutons, a la place de la reserve : elle est vide a ce moment-la.
-  /// Toujours sur une ligne, et toujours dans leur place ([PlanPoints.boutons])
-  /// : au-dessus commence la scene, au-dessous ce qu'on lit. Sur une tablette
-  /// ou un ordinateur, on les lit de plus loin : ils grandissent.
+  /// Les boutons, a la place de la reserve ([PlanPoints.boutons]) : elle est
+  /// vide a ce moment-la. L'un sur l'autre entre Khadija et Bilal, au
+  /// telephone ; ailleurs sur une ligne. Sur une tablette ou un ordinateur, on
+  /// les lit de plus loin : ils grandissent.
   Widget _boutons(PlanPoints plan, List<Widget> boutons) {
     final bool petit =
         plan.forme == FormePoints.telephone ||
@@ -525,11 +527,12 @@ class _JeuEtat extends State<_Jeu> {
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: Row(
+          child: Flex(
+            direction: plan.boutonsEnColonne ? Axis.vertical : Axis.horizontal,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               for (final (int i, Widget b) in boutons.indexed) ...<Widget>[
-                if (i > 0) Ecart.hMd,
+                if (i > 0) plan.boutonsEnColonne ? Ecart.vSm : Ecart.hMd,
                 b,
               ],
             ],
@@ -540,7 +543,7 @@ class _JeuEtat extends State<_Jeu> {
   }
 
   /// Ce que les boutons gagnent sur un grand ecran.
-  static const double _grand = 1.2;
+  static const double _grand = 1.3;
 
   /// Le retour, le nom du jeu et la lecon.
   Widget _entete(
@@ -552,8 +555,16 @@ class _JeuEtat extends State<_Jeu> {
     final AppColorPair ciel = widget.palette.ciel;
     final String? lecon = widget.lecon;
     final bool titre = plan.forme != FormePoints.telephoneCouche;
+    // Une tablette, un ordinateur se lisent de plus loin.
+    final bool petit = plan.forme == FormePoints.telephone;
+    final TextStyle? grand = petit ? styles.titleMedium : styles.headlineSmall;
+    final TextStyle? moyen = petit ? styles.bodySmall : styles.titleMedium;
+    final double large = math.min(plan.titre, plan.taille.width);
     return Positioned.fromRect(
-      rect: Rect.fromLTWH(0, 0, plan.taille.width, plan.barre),
+      // Le milieu du haut est a la consigne, sur un ecran large.
+      rect: Directionality.of(context) == TextDirection.ltr
+          ? Rect.fromLTWH(0, 0, large, plan.barre)
+          : Rect.fromLTWH(plan.taille.width - large, 0, large, plan.barre),
       child: Padding(
         padding: const EdgeInsetsDirectional.symmetric(
           horizontal: AppSpacing.md,
@@ -577,17 +588,13 @@ class _JeuEtat extends State<_Jeu> {
                           header: true,
                           child: Text(
                             textes.titre,
-                            style: ciel.applyTo(
-                              styles.titleMedium ?? const TextStyle(),
-                            ),
+                            style: ciel.applyTo(grand ?? const TextStyle()),
                           ),
                         ),
                         if (lecon != null && lettresDuJeu.containsKey(lecon))
                           Text(
                             nomDeLaSeance(lecon),
-                            style: ciel.applyTo(
-                              styles.bodySmall ?? const TextStyle(),
-                            ),
+                            style: ciel.applyTo(moyen ?? const TextStyle()),
                           ),
                       ],
                     ),

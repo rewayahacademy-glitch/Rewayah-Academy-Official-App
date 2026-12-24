@@ -24236,8 +24236,10 @@
         "sansPoint": "Celle-ci n'a pas de point.",
         "autre": "Compte bien : combien de points, et où ?",
         "fin": "Tous les points sont revenus !",
-        "finTout": "Tu les as remis sans aide : le phare est allumé.",
-        "finReste": "Rejoue : le phare s'allumera en entier."
+        "finTout": "Le phare est allumé en entier.",
+        "finDeux": "Deux fenêtres allumées. Rejoue pour allumer la troisième.",
+        "finUne": "Une fenêtre allumée. Rejoue pour allumer les deux autres.",
+        "finAucune": "Les fenêtres attendent encore. Rejoue pour les allumer."
       },
       "adolescent": {
         "voir": "Voici trois lettres. Retiens leurs points.",
@@ -24252,7 +24254,9 @@
         "autre": "Combien de points, et où ?",
         "fin": "Tous les points sont revenus.",
         "finTout": "De mémoire, sans aide : tu les as.",
-        "finReste": "Rejoue : le reste viendra."
+        "finDeux": "Deux lettres du premier coup. Rejoue pour la troisième.",
+        "finUne": "Une lettre du premier coup. Rejoue pour les deux autres.",
+        "finAucune": "Pas encore du premier coup. Rejoue : elles viendront."
       },
       "adulte": {
         "voir": "Voici trois lettres. Regardez leurs points.",
@@ -24266,7 +24270,9 @@
         "autre": "Regardez la place, puis le nombre.",
         "fin": "Tous les points sont revenus.",
         "finTout": "Remis sans aide.",
-        "finReste": "Rejouez : le reste viendra."
+        "finDeux": "Deux lettres du premier coup. Rejouez pour la troisième.",
+        "finUne": "Une lettre du premier coup. Rejouez pour les deux autres.",
+        "finAucune": "Pas encore du premier coup. Rejouez : elles viendront."
       },
       "poser": {
         "dessus1": "Mets un point dessus.",

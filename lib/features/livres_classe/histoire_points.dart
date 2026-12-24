@@ -126,10 +126,6 @@ class HistoirePoints extends ChangeNotifier {
   /// Vrai quand les points se prennent.
   bool get actif => _aLui;
 
-  /// Vrai quand toutes les lettres ont ete faites sans aide.
-  bool get toutSu =>
-      _resultat.isNotEmpty && _resultat.every((ResultatLettre r) => r.sue);
-
   /// Comment se tient [qui].
   DessinJeu poseDe(QuiPoints qui) {
     if (_replique case final RepliquePoints r when r.qui == qui) return r.pose;
@@ -335,7 +331,9 @@ class HistoirePoints extends ChangeNotifier {
     for (int i = 0; i < partie.lettres.length; i++) {
       final FormeLettre f = partie.formes[i];
       final String nom = nomDe(partie.lettres[i]);
-      moteur.ranger(ArrangementPoints.seule, devant: i);
+      moteur
+        ..ranger(ArrangementPoints.seule, devant: i)
+        ..soleil = 0.18 * (i + 1);
       final QuiPoints qui = i.isEven ? QuiPoints.khadija : QuiPoints.bilal;
       final DessinJeu joie = i.isEven
           ? DessinJeu.khadijaBravo
@@ -405,7 +403,8 @@ class HistoirePoints extends ChangeNotifier {
     _refus.clear();
     moteur
       ..ranger(ArrangementPoints.rangee)
-      ..nommer(tout: true);
+      ..nommer(tout: true)
+      ..soleil = 0.78;
     _bilal = DessinJeu.bilalCalme;
     _khadija = DessinJeu.khadijaCalme;
     _replique = null;
@@ -422,6 +421,7 @@ class HistoirePoints extends ChangeNotifier {
   Future<void> _finir() async {
     _aLui = false;
     _consigne = null;
+    moteur.soleil = 1;
     await _attendre(AppMouvement.jeuJuste);
     final PartiePoints partie = moteur.partie;
     _resultat = <ResultatLettre>[
@@ -432,33 +432,39 @@ class HistoirePoints extends ChangeNotifier {
     if (age == AgeLivre.enfants) moteur.ranger(ArrangementPoints.parties);
     _bilal = DessinJeu.bilalBravo;
     _khadija = DessinJeu.khadijaBravo;
-    final (String fin, String tout, String reste) = switch (age) {
-      AgeLivre.enfants => (
-        _t.enfant.fin,
-        _t.enfant.finTout,
-        _t.enfant.finReste,
-      ),
-      AgeLivre.adolescents => (
-        _t.adolescent.fin,
-        _t.adolescent.finTout,
-        _t.adolescent.finReste,
-      ),
-      AgeLivre.adultes => (
-        _t.adulte.fin,
-        _t.adulte.finTout,
-        _t.adulte.finReste,
-      ),
-    };
     _afficher(
       RepliquePoints(
         age == AgeLivre.adolescents ? QuiPoints.khadija : QuiPoints.bilal,
-        '$fin ${toutSu ? tout : reste}',
+        _bilan(_resultat.where((ResultatLettre r) => r.sue).length),
         pose: age == AgeLivre.adolescents
             ? DessinJeu.khadijaBravo
             : DessinJeu.bilalBravo,
       ),
     );
   }
+
+  /// Ce qui est vrai a la fin : tout est la, ou combien le sont, et ce qu'une
+  /// autre partie donnera. Ni note, ni « c'est rate ».
+  String _bilan(int sues) => switch (age) {
+    AgeLivre.enfants => switch (sues) {
+      0 => _t.enfant.finAucune,
+      1 => _t.enfant.finUne,
+      2 => _t.enfant.finDeux,
+      _ => '${_t.enfant.fin} ${_t.enfant.finTout}',
+    },
+    AgeLivre.adolescents => switch (sues) {
+      0 => _t.adolescent.finAucune,
+      1 => _t.adolescent.finUne,
+      2 => _t.adolescent.finDeux,
+      _ => '${_t.adolescent.fin} ${_t.adolescent.finTout}',
+    },
+    AgeLivre.adultes => switch (sues) {
+      0 => _t.adulte.finAucune,
+      1 => _t.adulte.finUne,
+      2 => _t.adulte.finDeux,
+      _ => '${_t.adulte.fin} ${_t.adulte.finTout}',
+    },
+  };
 
   // ───────── Juste, ou pas encore ─────────
 
