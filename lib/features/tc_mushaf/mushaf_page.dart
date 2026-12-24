@@ -154,14 +154,18 @@ class MushafPage extends ConsumerStatefulWidget {
 
   /// Vrai quand « Deux pages » peut etre offert : deux pages lisibles
   /// tiennent entre les fleches, sous l'en-tete.
-  static bool deuxPagesOffertes(BuildContext context) {
+  ///
+  /// [place] : ce que le lecteur RECOIT, pas l'ecran. Dans l'espace d'un eleve
+  /// ou d'un enseignant, la navigation prend 80 points sur tablette et 256 sur
+  /// ordinateur : mesure sur l'ecran, le choix « Deux pages » se montrait retenu
+  /// alors qu'une seule page tenait.
+  static bool deuxPagesOffertes(BuildContext context, Size place) {
     if (telephoneCouche(context)) return false;
-    final Size ecran = MediaQuery.sizeOf(context);
     final double cible = AppMetriques.of(context).cibleTactile;
     return VuePageMushaf.deuxPagesTiennent(
       BoxConstraints(
-        maxWidth: ecran.width - 2 * cible,
-        maxHeight: ecran.height - _hauteurHabillage,
+        maxWidth: place.width - 2 * cible,
+        maxHeight: place.height - _hauteurHabillage,
       ),
       AppGabarit.de(context),
     );
@@ -504,25 +508,6 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     final bool marquee = preferences.pageMarquee(etat.page);
     void onMarquePage() => _basculerMarquePage(etat.page);
     final double cible = AppMetriques.of(context).cibleTactile;
-    // Au grossissement maximal que la colonne tient : « Agrandir » se grise au
-    // dela (la borne d'integrite du mot reste, la notice a disparu).
-    final double zoomMax = MetriqueTexteCoran.calculer(
-      largeurDisponible:
-          MediaQuery.sizeOf(context).width - (fleches ? 2 * cible : 0),
-      zoom: PositionLecture.zoomMax,
-      marge: AppGabarit.de(context).gouttiere,
-      largeurMaximaleColonne: AppPage.largeurLecture,
-    ).zoomApplique;
-    void zoomer(double delta) {
-      // Au maximum de la colonne, le bouton reste actif (regle des boutons
-      // grises) : un appui le dit, il ne grossit plus.
-      if (delta > 0 && etat.zoomLocal >= zoomMax - 0.001) {
-        _direTailleMaximale();
-        return;
-      }
-      ref.read(lectureCoranProvider.notifier).zoomer(delta);
-      _planifierEnregistrement();
-    }
 
     void ouvrirNavigation() => unawaited(
       FeuilleNavigationCoran.ouvrir(
@@ -536,146 +521,187 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
         pageEnCours: etat.page,
       ),
     );
-    final Widget reglage = _ReglageTaille(zoom: etat.zoomLocal, onZoom: zoomer);
-    final Widget commandes = _Commandes(
-      key: MushafPage.commandesKey,
-      compact: compact,
-      vue: vue,
-      mode: mode,
-      zoom: etat.zoomLocal,
-      onPage: (int p) => _allerA(p, origine: OrigineNavigation.personnelle),
-      onZoom: zoomer,
-      onNavigation: ouvrirNavigation,
-    );
 
-    return PageImmersive(
-      registre: RegistreImmersif.lecture,
-      surface: madina15 ? AppPalette.of(context).surfaceCanvas : null,
-      // A texte agrandi, l'en-tete passe dans le contenu, sous une marge
-      // serree, au lieu de la marge de l'emplacement d'en-tete.
-      entete: compact
-          ? null
-          : _avecRetour(
-              _Entete(
-                key: MushafPage.enteteKey,
-                vue: vue,
-                mode: mode,
-                reglage: madina15 && mode != ModeRenduCoran.mushaf
-                    ? reglage
-                    : null,
-                onMenu: madina15 ? ouvrirNavigation : null,
-                onReprise: retrouverReprise,
-                marquee: marquee,
-                onMarquePage: onMarquePage,
-              ),
-            ),
-      commandes: compact || madina15 ? null : commandes,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          if (compact)
-            _avecRetour(
-              _EnteteCompact(
-                key: MushafPage.enteteKey,
-                vue: vue,
-                mode: mode,
-                onMenu: madina15 ? ouvrirNavigation : null,
-                onReprise: retrouverReprise,
-                marquee: marquee,
-                onMarquePage: onMarquePage,
-                zoom: etat.zoomLocal,
-                onReduire: mode == ModeRenduCoran.mushaf
-                    ? null
-                    : () => zoomer(-0.2),
-                onAgrandir: mode == ModeRenduCoran.mushaf
-                    ? null
-                    : () => zoomer(0.2),
-              ),
-            ),
-          Expanded(
-            child: Stack(
-              children: <Widget>[
-                Positioned.fill(
-                  child: _Corps(
+    // Une seule mesure, celle de la place RECUE : l'en-tete qui offre « Deux
+    // pages », les fleches qui en tournent deux et la page qui les montre lisent
+    // la meme reponse.
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints contraintes) {
+        final Size place = contraintes
+            .deflate(MediaQuery.paddingOf(context))
+            .biggest;
+        final bool deuxOffertes = MushafPage.deuxPagesOffertes(context, place);
+        final bool deuxPages =
+            deuxOffertes &&
+            preferences.affichage != AffichagePagesMushaf.unePage;
+        // Au grossissement maximal que la colonne tient : « Agrandir » se grise
+        // au dela (la borne d'integrite du mot reste, la notice a disparu).
+        final double zoomMax = MetriqueTexteCoran.calculer(
+          largeurDisponible: place.width - (fleches ? 2 * cible : 0),
+          zoom: PositionLecture.zoomMax,
+          marge: AppGabarit.de(context).gouttiere,
+          largeurMaximaleColonne: AppPage.largeurLecture,
+        ).zoomApplique;
+        void zoomer(double delta) {
+          // Au maximum de la colonne, le bouton reste actif (regle des boutons
+          // grises) : un appui le dit, il ne grossit plus.
+          if (delta > 0 && etat.zoomLocal >= zoomMax - 0.001) {
+            _direTailleMaximale();
+            return;
+          }
+          ref.read(lectureCoranProvider.notifier).zoomer(delta);
+          _planifierEnregistrement();
+        }
+
+        final Widget reglage = _ReglageTaille(
+          zoom: etat.zoomLocal,
+          onZoom: zoomer,
+        );
+        final Widget commandes = _Commandes(
+          key: MushafPage.commandesKey,
+          compact: compact,
+          vue: vue,
+          mode: mode,
+          zoom: etat.zoomLocal,
+          onPage: (int p) => _allerA(p, origine: OrigineNavigation.personnelle),
+          onZoom: zoomer,
+          onNavigation: ouvrirNavigation,
+        );
+
+        return PageImmersive(
+          registre: RegistreImmersif.lecture,
+          surface: madina15 ? AppPalette.of(context).surfaceCanvas : null,
+          // A texte agrandi, l'en-tete passe dans le contenu, sous une marge
+          // serree, au lieu de la marge de l'emplacement d'en-tete.
+          entete: compact
+              ? null
+              : _avecRetour(
+                  _Entete(
+                    key: MushafPage.enteteKey,
+                    vue: vue,
                     mode: mode,
-                    fleches: fleches,
-                    balayage: balayage,
-                    page: etat.page,
-                    nombrePages: vue?.nombrePages ?? pagesMushafMedine,
-                    affichage: preferences.affichage,
-                    onVerset: (String verset, Rect ancre) =>
-                        unawaited(_surVerset(verset, ancre)),
-                    onAller: (int p) =>
-                        _allerA(p, origine: OrigineNavigation.personnelle),
+                    deuxPages: deuxOffertes,
+                    reglage: madina15 && mode != ModeRenduCoran.mushaf
+                        ? reglage
+                        : null,
+                    onMenu: madina15 ? ouvrirNavigation : null,
+                    onReprise: retrouverReprise,
+                    marquee: marquee,
+                    onMarquePage: onMarquePage,
                   ),
                 ),
-                // La reprise passe par-dessus le haut de la page un court
-                // instant (elle ne la pousse plus), puis s'efface.
-                PositionedDirectional(
-                  top: 0,
-                  start: 0,
-                  end: 0,
-                  child: AnimatedSwitcher(
-                    duration: AppMouvement.duree(
-                      context,
-                      AppMouvement.apparition,
-                    ),
-                    child: _repriseVisible && aReprise
-                        ? _Reprises(
-                            key: MushafPage.repriseKey,
-                            personnelle: _positionPersonnelle,
-                            groupe: _positionDeGroupe,
-                            pageAffichee: etat.page,
-                            onReprendre: (int p) {
-                              _repriseMinuterie?.cancel();
-                              setState(() => _repriseVisible = false);
-                              _allerA(
-                                p,
-                                origine: OrigineNavigation.personnelle,
-                              );
-                            },
-                            onFermer: () {
-                              _repriseMinuterie?.cancel();
-                              setState(() => _repriseVisible = false);
-                            },
-                          )
-                        : const SizedBox.shrink(),
+          commandes: compact || madina15 ? null : commandes,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (compact)
+                _avecRetour(
+                  _EnteteCompact(
+                    key: MushafPage.enteteKey,
+                    vue: vue,
+                    mode: mode,
+                    deuxPages: deuxOffertes,
+                    onMenu: madina15 ? ouvrirNavigation : null,
+                    onReprise: retrouverReprise,
+                    marquee: marquee,
+                    onMarquePage: onMarquePage,
+                    zoom: etat.zoomLocal,
+                    onReduire: mode == ModeRenduCoran.mushaf
+                        ? null
+                        : () => zoomer(-0.2),
+                    onAgrandir: mode == ModeRenduCoran.mushaf
+                        ? null
+                        : () => zoomer(0.2),
                   ),
                 ),
-                if (_messageTaille != null)
-                  PositionedDirectional(
-                    start: 0,
-                    end: 0,
-                    bottom: AppSpacing.lg,
-                    child: Center(
-                      child: LocalFeedback(
-                        message: _messageTaille,
-                        nature: NatureAvis.information,
+              Expanded(
+                child: Stack(
+                  children: <Widget>[
+                    Positioned.fill(
+                      child: _Corps(
+                        mode: mode,
+                        fleches: fleches,
+                        balayage: balayage,
+                        page: etat.page,
+                        nombrePages: vue?.nombrePages ?? pagesMushafMedine,
+                        deuxPages: deuxPages,
+                        onVerset: (String verset, Rect ancre) =>
+                            unawaited(_surVerset(verset, ancre)),
+                        onAller: (int p) =>
+                            _allerA(p, origine: OrigineNavigation.personnelle),
                       ),
                     ),
-                  ),
-              ],
-            ),
-          ),
-          // Les credits quittent l'ecran : feuille « A propos de cette edition ».
-          if (vue != null && vue.aDuTexte && !madina15)
-            _Attribution(
-              key: MushafPage.attributionKey,
-              compact: compact,
-              miseEnPage: vue.fidelite == DisponibiliteLayout.fidele,
-            ),
-          // A texte agrandi, les commandes passent dans le contenu, sous une
-          // marge serree, au lieu de la marge de l'emplacement des commandes.
-          if (compact && !madina15)
-            Padding(
-              padding: EdgeInsetsDirectional.symmetric(
-                horizontal: AppGabarit.de(context).gouttiere,
-                vertical: AppSpacing.xs,
+                    // La reprise passe par-dessus le haut de la page un court
+                    // instant (elle ne la pousse plus), puis s'efface.
+                    PositionedDirectional(
+                      top: 0,
+                      start: 0,
+                      end: 0,
+                      child: AnimatedSwitcher(
+                        duration: AppMouvement.duree(
+                          context,
+                          AppMouvement.apparition,
+                        ),
+                        child: _repriseVisible && aReprise
+                            ? _Reprises(
+                                key: MushafPage.repriseKey,
+                                personnelle: _positionPersonnelle,
+                                groupe: _positionDeGroupe,
+                                pageAffichee: etat.page,
+                                onReprendre: (int p) {
+                                  _repriseMinuterie?.cancel();
+                                  setState(() => _repriseVisible = false);
+                                  _allerA(
+                                    p,
+                                    origine: OrigineNavigation.personnelle,
+                                  );
+                                },
+                                onFermer: () {
+                                  _repriseMinuterie?.cancel();
+                                  setState(() => _repriseVisible = false);
+                                },
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ),
+                    if (_messageTaille != null)
+                      PositionedDirectional(
+                        start: 0,
+                        end: 0,
+                        bottom: AppSpacing.lg,
+                        child: Center(
+                          child: LocalFeedback(
+                            message: _messageTaille,
+                            nature: NatureAvis.information,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-              child: commandes,
-            ),
-        ],
-      ),
+              // Les credits quittent l'ecran : feuille « A propos de cette
+              // edition ».
+              if (vue != null && vue.aDuTexte && !madina15)
+                _Attribution(
+                  key: MushafPage.attributionKey,
+                  compact: compact,
+                  miseEnPage: vue.fidelite == DisponibiliteLayout.fidele,
+                ),
+              // A texte agrandi, les commandes passent dans le contenu, sous une
+              // marge serree, au lieu de la marge de l'emplacement des
+              // commandes.
+              if (compact && !madina15)
+                Padding(
+                  padding: EdgeInsetsDirectional.symmetric(
+                    horizontal: AppGabarit.de(context).gouttiere,
+                    vertical: AppSpacing.xs,
+                  ),
+                  child: commandes,
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -689,12 +715,13 @@ class _Corps extends StatelessWidget {
     required this.page,
     required this.nombrePages,
     required this.onAller,
-    this.affichage,
+    required this.deuxPages,
     this.onVerset,
   });
 
-  /// Le choix « Une page · Deux pages ».
-  final AffichagePagesMushaf? affichage;
+  /// Vrai quand l'ouverture de la page du mushaf montre deux pages : decide une
+  /// fois, au niveau de l'ecran.
+  final bool deuxPages;
 
   /// Le menu du verset.
   final void Function(String verset, Rect ancre)? onVerset;
@@ -729,36 +756,25 @@ class _Corps extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget rendu = switch (mode) {
-      ModeRenduCoran.mushaf => VuePageMushaf(lecteur: true, onVerset: onVerset),
+      ModeRenduCoran.mushaf => VuePageMushaf(
+        lecteur: true,
+        onVerset: onVerset,
+        deuxPages: deuxPages,
+      ),
       ModeRenduCoran.versetAgrandi => const VueVersetAgrandi(lecteur: true),
       ModeRenduCoran.focus => const VueFocusClasse(),
     };
     if (fleches) {
-      final Gabarit gabarit = AppGabarit.de(context);
-      final double colonne = AppMetriques.of(context).cibleTactile;
-      return LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints contraintes) {
-          // Seule la page du mushaf compte deux pages par ouverture.
-          final bool deuxPages =
-              mode == ModeRenduCoran.mushaf &&
-              VuePageMushaf.doublePageDans(
-                BoxConstraints(
-                  maxWidth: contraintes.maxWidth - 2 * colonne,
-                  maxHeight: contraintes.maxHeight,
-                ),
-                gabarit,
-                affichage: affichage,
-              );
-          final int? precedente = _precedente(deuxPages: deuxPages);
-          final int? suivante = _suivante(deuxPages: deuxPages);
-          return PageAvecFlechesMushaf(
-            libellePrecedente: t.eleve.coran.pagePrecedente,
-            libelleSuivante: t.eleve.coran.pageSuivante,
-            onPrecedente: precedente == null ? null : () => onAller(precedente),
-            onSuivante: suivante == null ? null : () => onAller(suivante),
-            child: rendu,
-          );
-        },
+      // Seule la page du mushaf compte deux pages par ouverture.
+      final bool ouverture = mode == ModeRenduCoran.mushaf && deuxPages;
+      final int? precedente = _precedente(deuxPages: ouverture);
+      final int? suivante = _suivante(deuxPages: ouverture);
+      return PageAvecFlechesMushaf(
+        libellePrecedente: t.eleve.coran.pagePrecedente,
+        libelleSuivante: t.eleve.coran.pageSuivante,
+        onPrecedente: precedente == null ? null : () => onAller(precedente),
+        onSuivante: suivante == null ? null : () => onAller(suivante),
+        child: rendu,
       );
     }
     if (balayage) {
@@ -900,6 +916,7 @@ class _Entete extends ConsumerWidget {
   const _Entete({
     required this.vue,
     required this.mode,
+    required this.deuxPages,
     this.reglage,
     this.onMenu,
     this.onReprise,
@@ -907,6 +924,9 @@ class _Entete extends ConsumerWidget {
     this.onMarquePage,
     super.key,
   });
+
+  /// Vrai quand « Deux pages » est offert ([MushafPage.deuxPagesOffertes]).
+  final bool deuxPages;
 
   /// Rappelle la reprise effacee ; `null` sans reprise ou quand elle est deja
   /// montree.
@@ -968,11 +988,13 @@ class _Entete extends ConsumerWidget {
             onMenu == null &&
             onReprise == null &&
             onMarquePage == null)
-          _ChoixMode(mode: mode)
+          _ChoixMode(mode: mode, deuxPages: deuxPages)
         else
           Row(
             children: <Widget>[
-              Flexible(child: _ChoixMode(mode: mode)),
+              Flexible(
+                child: _ChoixMode(mode: mode, deuxPages: deuxPages),
+              ),
               const Spacer(),
               if (onReprise != null)
                 BoutonIcone(
@@ -1012,6 +1034,7 @@ class _EnteteCompact extends StatefulWidget {
   const _EnteteCompact({
     required this.vue,
     required this.mode,
+    required this.deuxPages,
     this.zoom = 1,
     this.onReduire,
     this.onAgrandir,
@@ -1024,6 +1047,9 @@ class _EnteteCompact extends StatefulWidget {
 
   final PageMushafVM? vue;
   final ModeRenduCoran mode;
+
+  /// Voir [_Entete.deuxPages].
+  final bool deuxPages;
 
   /// Voir [_Entete.onReprise].
   final VoidCallback? onReprise;
@@ -1173,6 +1199,7 @@ class _EnteteCompactEtat extends State<_EnteteCompact> {
               // Choisir referme le panneau : la page reprend toute la place.
               _ChoixMode(
                 mode: widget.mode,
+                deuxPages: widget.deuxPages,
                 onChoisi: () => setState(() => _deplie = false),
               ),
               if (widget.mode != ModeRenduCoran.mushaf) ...<Widget>[
@@ -1242,7 +1269,14 @@ enum ChoixAffichageMushaf {
 /// pour la personne ([preferencesMushafProvider]) ; une page recue de la
 /// classe s'affiche toujours en page du mushaf.
 class _ChoixMode extends ConsumerWidget {
-  const _ChoixMode({required this.mode, this.onChoisi});
+  const _ChoixMode({
+    required this.mode,
+    required this.deuxPages,
+    this.onChoisi,
+  });
+
+  /// Vrai quand « Deux pages » est offert.
+  final bool deuxPages;
 
   /// Appele apres un choix (le telephone referme son panneau).
   final VoidCallback? onChoisi;
@@ -1254,14 +1288,13 @@ class _ChoixMode extends ConsumerWidget {
     // Les rendus offerts : un controle segmente (ou un menu quand les libelles
     // ne tiennent pas), jamais une rangee qui defile.
     if (modesRenduOfferts.length < 2) return const SizedBox.shrink();
-    final bool deux = MushafPage.deuxPagesOffertes(context);
     final AffichagePagesMushaf? affichage = ref.watch(
       preferencesMushafProvider.select((PreferencesMushaf p) => p.affichage),
     );
     final ChoixAffichageMushaf valeur =
         modeRenduOffert(mode) == ModeRenduCoran.versetAgrandi
         ? ChoixAffichageMushaf.lectureAgrandie
-        : (deux && affichage != AffichagePagesMushaf.unePage
+        : (deuxPages && affichage != AffichagePagesMushaf.unePage
               ? ChoixAffichageMushaf.deuxPages
               : ChoixAffichageMushaf.unePage);
     return SelecteurSection<ChoixAffichageMushaf>(
@@ -1273,7 +1306,7 @@ class _ChoixMode extends ConsumerWidget {
           valeur: ChoixAffichageMushaf.unePage,
           libelle: t.tc.coran.modes.unePage,
         ),
-        if (deux)
+        if (deuxPages)
           Segment<ChoixAffichageMushaf>(
             valeur: ChoixAffichageMushaf.deuxPages,
             libelle: t.tc.coran.modes.deuxPages,
