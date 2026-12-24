@@ -57,7 +57,7 @@ Rien d'autre ne bouge.
 
 ## 5. La migration
 
-`20261226370800_choix_individuel.sql`, md5 `e6ea680df31cd7c1f2903608923e97a2`. 0 DELETE, 0 DROP, 0 TRUNCATE. Des colonnes nouvelles, aucune ligne existante changée. Chaque
+`20261226370800_choix_individuel.sql`, md5 `2f4aea2ca7bc742595b781693f8a6375`. 0 DELETE, 0 DROP, 0 TRUNCATE. Des colonnes nouvelles, aucune ligne existante changée. Chaque
 fonction remplacée est comparée à celle attendue ; si une seule diffère, rien n'est installé.
 
 Contrôles : `scenarios_choix_individuel.sql` (dix cas), `test/features/cours_individuel/choix_cours_test.dart`,

@@ -42,48 +42,53 @@ EntonnoirServeur _port(
 
 void main() {
   group('l\'envoi', () {
-    test('ne porte que l\'etape, la visite, le navigateur et la langue', () async {
-      final _Appels a = _Appels();
-      _port(a, integre: true, langue: 'ar').noter(EtapesEntonnoir.accueilVue);
-      await Future<void>.delayed(Duration.zero);
-      expect(a.liste, hasLength(1));
-      expect(a.liste.single.$1, 'inscription_etape_noter');
-      final Map<String, dynamic> p = a.liste.single.$2;
-      expect(p.keys.toSet(), <String>{
-        'p_etape',
-        'p_visite',
-        'p_integre',
-        'p_langue',
-      });
-      expect(p['p_etape'], 'accueil_vue');
-      expect(p['p_integre'], isTrue);
-      expect(p['p_langue'], 'ar');
-      expect(
-        RegExp(
-          r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
-        ).hasMatch(p['p_visite'] as String),
-        isTrue,
-      );
-    });
+    test(
+      'ne porte que l\'etape, la visite, le navigateur et la langue',
+      () async {
+        final _Appels a = _Appels();
+        _port(a, integre: true, langue: 'ar').noter(EtapesEntonnoir.accueilVue);
+        await Future<void>.delayed(Duration.zero);
+        expect(a.liste, hasLength(1));
+        expect(a.liste.single.$1, 'inscription_etape_noter');
+        final Map<String, dynamic> p = a.liste.single.$2;
+        expect(p.keys.toSet(), <String>{
+          'p_etape',
+          'p_visite',
+          'p_integre',
+          'p_langue',
+        });
+        expect(p['p_etape'], 'accueil_vue');
+        expect(p['p_integre'], isTrue);
+        expect(p['p_langue'], 'ar');
+        expect(
+          RegExp(
+            r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
+          ).hasMatch(p['p_visite'] as String),
+          isTrue,
+        );
+      },
+    );
 
-    test('la visite est tiree une fois, gardee sur l\'appareil, reprise ensuite',
-        () async {
-      final Map<String, String> memoire = <String, String>{};
-      final _Appels a = _Appels();
-      final EntonnoirServeur premier = _port(a, memoire: memoire)
-        ..noter(EtapesEntonnoir.accueilVue)
-        ..noter(EtapesEntonnoir.modeCourriel);
-      await Future<void>.delayed(Duration.zero);
-      expect(a.liste, hasLength(2));
-      expect(a.liste[0].$2['p_visite'], a.liste[1].$2['p_visite']);
-      expect(memoire[cleVisiteEntonnoir], a.liste[0].$2['p_visite']);
-      expect(premier.visite(), a.liste[0].$2['p_visite']);
-      // Un autre lancement sur le meme appareil : la meme visite.
-      final _Appels b = _Appels();
-      _port(b, memoire: memoire).noter(EtapesEntonnoir.codeSaisi);
-      await Future<void>.delayed(Duration.zero);
-      expect(b.liste.single.$2['p_visite'], a.liste[0].$2['p_visite']);
-    });
+    test(
+      'la visite est tiree une fois, gardee sur l\'appareil, reprise ensuite',
+      () async {
+        final Map<String, String> memoire = <String, String>{};
+        final _Appels a = _Appels();
+        final EntonnoirServeur premier = _port(a, memoire: memoire)
+          ..noter(EtapesEntonnoir.accueilVue)
+          ..noter(EtapesEntonnoir.modeCourriel);
+        await Future<void>.delayed(Duration.zero);
+        expect(a.liste, hasLength(2));
+        expect(a.liste[0].$2['p_visite'], a.liste[1].$2['p_visite']);
+        expect(memoire[cleVisiteEntonnoir], a.liste[0].$2['p_visite']);
+        expect(premier.visite(), a.liste[0].$2['p_visite']);
+        // Un autre lancement sur le meme appareil : la meme visite.
+        final _Appels b = _Appels();
+        _port(b, memoire: memoire).noter(EtapesEntonnoir.codeSaisi);
+        await Future<void>.delayed(Duration.zero);
+        expect(b.liste.single.$2['p_visite'], a.liste[0].$2['p_visite']);
+      },
+    );
 
     test('un identifiant mal forme est remplace, jamais envoye', () async {
       final Map<String, String> memoire = <String, String>{
@@ -156,9 +161,31 @@ void main() {
 
   group('la liste blanche', () {
     test('est celle de la migration, dans le meme ordre', () {
-      final String sql = File(
-        'supabase/migrations/20261211250000_inscription_mesure_entonnoir.sql',
-      ).readAsStringSync();
+      // La derniere migration qui ecrit la liste (l'ordre des noms est celui
+      // de l'installation), et seulement la fonction.
+      const String fonction = 'FUNCTION private.inscription_etapes()';
+      final List<File> fichiers =
+          Directory('supabase/migrations')
+              .listSync()
+              .whereType<File>()
+              .where((File f) => f.path.endsWith('.sql'))
+              .where(
+                (File f) =>
+                    RegExp(r'CREATE( OR REPLACE)? ' + RegExp.escape(fonction))
+                        .hasMatch(f.readAsStringSync()),
+              )
+              .toList()
+            ..sort((File a, File b) => a.path.compareTo(b.path));
+      final String fichier = fichiers.last.readAsStringSync();
+      final int debut = fichier.indexOf(
+        RegExp(r'CREATE( OR REPLACE)? ' + RegExp.escape(fonction)),
+      );
+      final String sql = fichier.substring(
+        debut,
+        fichier.indexOf(r'$function$;', debut) < 0
+            ? null
+            : fichier.indexOf(r'$function$;', debut),
+      );
       final Iterable<RegExpMatch> lignes = RegExp(
         r"\('([a-z_]+)', \d+, '[a-z]+'\)",
       ).allMatches(sql);
@@ -186,7 +213,10 @@ void main() {
         'telephone',
         'recapitulatif',
       ]) {
-        expect(EtapesEntonnoir.toutes, contains(EtapesEntonnoir.inscription(e)));
+        expect(
+          EtapesEntonnoir.toutes,
+          contains(EtapesEntonnoir.inscription(e)),
+        );
       }
     });
 
@@ -194,7 +224,10 @@ void main() {
       for (final String e in EtapesEntonnoir.toutes) {
         expect(RegExp(r'^[a-z_]{1,40}$').hasMatch(e), isTrue, reason: e);
       }
-      expect(EtapesEntonnoir.toutes.toSet(), hasLength(EtapesEntonnoir.toutes.length));
+      expect(
+        EtapesEntonnoir.toutes.toSet(),
+        hasLength(EtapesEntonnoir.toutes.length),
+      );
     });
   });
 

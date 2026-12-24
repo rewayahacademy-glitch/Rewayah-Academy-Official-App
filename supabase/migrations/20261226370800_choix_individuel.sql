@@ -38,7 +38,8 @@ BEGIN
     ('tc_notification_etape_adulte_autonome()', 'd99a5fc3e6569641bb4fbd0c305b2016'),
     ('private.suivi_attente_notifier_pret(uuid)', '6036837c5367ce34433ee512679e1fed'),
     ('inscrire_titulaire(text,text,text,gender,text,boolean,jsonb,text,text,text)', '43d489c24d0310e5940ce84cb91481ba'),
-    ('creer_cours_individuel(uuid,text,text,text,jsonb,text,bigint,smallint)', '698f3b458cf21b3d11aeb3be009ff157')
+    ('creer_cours_individuel(uuid,text,text,text,jsonb,text,bigint,smallint)', '698f3b458cf21b3d11aeb3be009ff157'),
+    ('private.inscription_etapes()', 'a3cd1599a50c06058ada41486dbcd98d')
   ) AS t(f, attendu) LOOP
     SELECT pg_catalog.md5(p.prosrc) INTO v_md5 FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure(v_x.f);
     IF v_md5 IS DISTINCT FROM v_x.attendu THEN
@@ -3034,6 +3035,51 @@ END;
 $function$;
 REVOKE ALL ON FUNCTION public.creer_cours_individuel_depuis_demande(uuid, uuid, bigint, text, text, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.creer_cours_individuel_depuis_demande(uuid, uuid, bigint, text, text, uuid) TO authenticated;
+
+-- La mesure de l'inscription connait l'etape du choix : sans elle, un arret a cette etape ne se verrait pas.
+CREATE OR REPLACE FUNCTION private.inscription_etapes()
+ RETURNS TABLE(etape text, rang integer, groupe text)
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  SELECT v.etape, v.rang, v.groupe
+    FROM (VALUES
+      ('accueil_vue', 10, 'entree'),
+      ('mode_courriel', 20, 'entree'),
+      ('mode_google', 30, 'entree'),
+      ('courriel_envoye', 40, 'entree'),
+      ('code_saisi', 50, 'entree'),
+      ('code_refuse', 55, 'entree'),
+      ('connexion_reussie', 60, 'entree'),
+      ('q_accueil', 100, 'questionnaire'),
+      ('q_garde', 105, 'questionnaire'),
+      ('q_enseigner', 110, 'questionnaire'),
+      ('q_pour_qui', 115, 'questionnaire'),
+      ('q_prenom', 120, 'questionnaire'),
+      ('q_age', 125, 'questionnaire'),
+      ('q_genre', 130, 'questionnaire'),
+      ('q_famille', 135, 'questionnaire'),
+      ('q_niveau', 140, 'questionnaire'),
+      ('q_lecture', 145, 'questionnaire'),
+      ('q_memorise', 150, 'questionnaire'),
+      ('q_detail', 155, 'questionnaire'),
+      ('q_objectif', 160, 'questionnaire'),
+      ('q_depart', 165, 'questionnaire'),
+      ('q_format', 167, 'questionnaire'),
+      ('q_langue', 170, 'questionnaire'),
+      ('q_langue_secours', 175, 'questionnaire'),
+      ('q_chemin', 180, 'questionnaire'),
+      ('q_recap', 185, 'questionnaire'),
+      ('i_usage', 200, 'inscription'),
+      ('i_identite', 210, 'inscription'),
+      ('i_genre', 220, 'inscription'),
+      ('i_telephone', 230, 'inscription'),
+      ('i_recapitulatif', 240, 'inscription'),
+      ('profil_cree', 300, 'suite'),
+      ('creneau_choisi', 310, 'suite')
+    ) AS v(etape, rang, groupe);
+$function$;
 
 -- L'empreinte ecrite dans le commentaire d'une fonction (F86) suit la fonction.
 DO $emp$

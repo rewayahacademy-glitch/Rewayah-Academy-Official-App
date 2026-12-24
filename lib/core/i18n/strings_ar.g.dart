@@ -27314,6 +27314,7 @@ class _Traductions$admin$chiffres$entonnoirEtapes$ar extends Traductions$admin$c
 	@override String get qDetail => 'الأجزاء أو السور';
 	@override String get qObjectif => 'هدف المتعلّم';
 	@override String get qDepart => 'نقطة البداية';
+	@override String get qFormat => 'فصل أو دروس فردية';
 	@override String get qLangue => 'لغة الشرح';
 	@override String get qLangueSecours => 'اللغة البديلة';
 	@override String get qChemin => 'مسارك';
