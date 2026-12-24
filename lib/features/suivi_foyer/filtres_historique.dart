@@ -77,8 +77,8 @@ enum PeriodeHistorique {
 /// L'etat d'une seance tenue est la presence MESUREE par le serveur
 /// (`presence_seance_v.presence_temps`) : Presence, Presence partielle avec ses
 /// minutes, Retard avec ses minutes, Absence quand le serveur dit « absente ».
-/// Une correction manuelle (`session_presence_override`) reste « Correction
-/// manuelle ». « En cours de verification » ne se dit que dans les premieres
+/// Une presence corrigee a la main (`session_presence_override`) se lit par
+/// l'etat corrige, suivi de qui l'a corrigee ([phraseCorrection]). « En cours de verification » ne se dit que dans les premieres
 /// heures ([delaiVerificationPresence]) ET tant que la mesure n'est pas
 /// disponible. **Aucune absence n'est deduite d'une deconnexion** ; le sort du
 /// cours passe avant l'etat de l'eleve.
@@ -105,9 +105,6 @@ enum StatutHistorique {
   /// Absence excusee par l'administration.
   excusee,
 
-  /// Etat corrige a la main.
-  corrigee,
-
   /// Seance annulee.
   annule,
 
@@ -123,9 +120,6 @@ enum StatutHistorique {
     StatutHistorique.inconnue => LignePresence.libelle(EtatPresence.inconnu),
     StatutHistorique.absence => LignePresence.libelle(EtatPresence.absente),
     StatutHistorique.excusee => LignePresence.libelle(EtatPresence.excusee),
-    StatutHistorique.corrigee => LignePresence.libelle(
-      EtatPresence.corrigeeManuel,
-    ),
     StatutHistorique.annule => t.historique.etat.annule,
     StatutHistorique.nonTenu => t.historique.etat.nonTenu,
   };
@@ -141,7 +135,6 @@ enum StatutHistorique {
     StatutHistorique.verification ||
     StatutHistorique.inconnue ||
     StatutHistorique.excusee ||
-    StatutHistorique.corrigee ||
     StatutHistorique.annule => TonEtat.neutre,
   };
 }
@@ -156,11 +149,12 @@ StatutHistorique _depuisEtat(
 }) => switch (etat) {
   EtatPresence.presente ||
   EtatPresence.reconnectee ||
-  EtatPresence.finalisee => StatutHistorique.presence,
+  EtatPresence.finalisee ||
+  // Une correction du cahier dit « present », comme `presence_temps`.
+  EtatPresence.corrigeeManuel => StatutHistorique.presence,
   EtatPresence.enRetard => StatutHistorique.retard,
   EtatPresence.absente => StatutHistorique.absence,
   EtatPresence.excusee => StatutHistorique.excusee,
-  EtatPresence.corrigeeManuel => StatutHistorique.corrigee,
   EtatPresence.deconnectee ||
   EtatPresence.enReconnexion ||
   EtatPresence.sortie ||
@@ -197,9 +191,6 @@ StatutHistorique statutPresenceFinie(
   required bool premieresHeures,
 }) {
   // Une decision de la direction prime sur la mesure.
-  if (etat == EtatPresence.corrigeeManuel) {
-    return StatutHistorique.corrigee;
-  }
   if (etat == EtatPresence.excusee) {
     return StatutHistorique.excusee;
   }
@@ -226,6 +217,8 @@ bool presenceMesuree(LigneSuivi ligne) =>
     ligne.sort == SortDuCours.tenu &&
     ligne.mesure?.presenceTemps != null &&
     ligne.mesure!.presenceTemps != PresenceTemps.inconnue &&
+    ligne.mesure!.corrigePar == null &&
+    ligne.presence.etat != EtatPresence.corrigeeManuel &&
     switch (statutDe(ligne)) {
       StatutHistorique.presence ||
       StatutHistorique.retard ||
@@ -242,6 +235,11 @@ String libelleStatut(LigneSuivi ligne) => libellePresenceFinie(
   ligne.mesure,
   retardMinutes: ligne.presence.ecoule?.inMinutes,
 );
+
+/// « corrigé par la direction », ou nul.
+String? correctionDe(LigneSuivi ligne) => ligne.sort == SortDuCours.tenu
+    ? phraseCorrection(ligne.mesure?.corrigePar)
+    : null;
 
 /// La phrase d'un statut avec sa mesure, la meme sur l'Accueil et dans
 /// l'Historique. [retardMinutes] ne sert que si le serveur ne rend pas encore

@@ -165,7 +165,10 @@ class BlocHistoriqueSeances extends ConsumerWidget {
                   ? null
                   : libelleReponsePoint(s.reponse!),
               legende: _jointes(<String>[
-                if (!seulementPoints) _presence(s),
+                if (!seulementPoints) ...<String>[
+                  _presence(s),
+                  ?phraseCorrection(s.corrigePar),
+                ],
                 if (s.reponse == null && s.presence == PresencePoint.presente)
                   h.sansPoint,
                 if (s.pageArret case final int page) h.arret(page: '$page'),

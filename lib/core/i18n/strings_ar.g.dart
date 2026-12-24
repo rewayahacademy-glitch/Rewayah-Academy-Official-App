@@ -370,7 +370,8 @@ class _Traductions$presence$ar extends Traductions$presence$fr {
 	@override String get absente => 'غياب';
 	@override String get excusee => 'غياب بعذر';
 	@override String get confirmationEnAttente => 'للتأكيد';
-	@override String get corrigeeManuel => 'تصحيح يدوي';
+	@override String get corrigeParDirection => 'صحّحته الإدارة';
+	@override String get corrigeParEnseignant => 'صحّحه المعلم';
 	@override String get finalisee => 'نهائي';
 	@override String get inconnu => 'الحضور غير معروف بعد';
 	@override String get entreeInstant => 'دخل القاعة للتو';
@@ -5898,9 +5899,6 @@ class _Traductions$enseignant$revenus$ar extends Traductions$enseignant$revenus$
 	@override String get seanceDuree => 'المدة المحتسبة في الراتب';
 	@override String get seanceDureeNonPrecisee => 'راجع كشف الأكاديمية';
 	@override String get seanceConnecte => 'متصل خلال نافذة الراتب';
-	@override String get present => 'حاضر';
-	@override String get absent => 'غائب';
-	@override String get presentPartiel => 'حاضر جزئيًا';
 	@override String get partielleNote => 'يُدفع الحضور الجزئي كالحضور.';
 	@override String sansDureePayee({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا حصة محتسبة بوقت الاتصال.',
@@ -5915,11 +5913,8 @@ class _Traductions$enseignant$revenus$ar extends Traductions$enseignant$revenus$
 	@override String get absentAvant => '2. الطالب الغائب لا يُحتسب';
 	@override String get absentAvantDetail => 'لا يُصرف شيء عن الطالب الغائب في تلك الحصة.';
 	@override String regleUnePhrase({required Object minutes}) => 'الطالب المتصل ⁨${minutes}⁩ د أو أكثر يُحتسب حاضرًا؛ والغائب يُحتسب بالنصف إن كان شهره مدفوعًا، وبلا شيء إن لم يكن.';
-	@override String motifPresent({required Object minutes}) => 'حاضر، ⁨${minutes}⁩ د';
-	@override String get motifAbsentMoitie => 'غائب، الشهر مدفوع: النصف';
-	@override String get motifAbsentRien => 'غائب، الشهر غير مدفوع: لا شيء';
-	@override String motifPartielleMoitie({required Object minutes}) => 'حضور جزئي، ⁨${minutes}⁩ د، الشهر مدفوع: النصف';
-	@override String motifPartielleRien({required Object minutes}) => 'حضور جزئي، ⁨${minutes}⁩ د، الشهر غير مدفوع: لا شيء';
+	@override String get motifMoitie => 'الشهر مدفوع: النصف';
+	@override String get motifRien => 'الشهر غير مدفوع: لا شيء';
 	@override String seanceClasseComptee({required Object minutes}) => 'لم يحضر أي طالب. الحصة محتسبة: كنت في القاعة ⁨${minutes}⁩ د.';
 	@override String seanceClasseSansPreuve({required Object minutes}) => 'لم يحضر أي طالب. لا شيء مستحق: القاعة لا تُظهر وجودك في الموعد طوال ⁨${minutes}⁩ د.';
 	@override String get seanceClasseAucunEleve => 'لم يحضر أي طالب. لا شيء مستحق: لا يوجد طالب شهره مدفوع.';

@@ -113,6 +113,22 @@ enum EtatPresence {
   };
 }
 
+/// Qui a corrige une presence a la main.
+enum CorrigePar {
+  /// La direction.
+  direction,
+
+  /// L'enseignant, dans son cahier.
+  enseignant;
+
+  /// Lit la valeur du serveur ; nul sans correction.
+  static CorrigePar? depuis(Object? valeur) => switch (valeur) {
+    'direction' => direction,
+    'enseignant' => enseignant,
+    _ => null,
+  };
+}
+
 /// L'etat de presence au temps reel, calcule par le serveur.
 ///
 /// Le seuil est un reglage `app_config` (`presence.seuil_present_pourcentage`)
@@ -175,6 +191,7 @@ class PresenceParticipant {
     this.minutesPrevues,
     this.retardMinutes,
     this.presenceTemps = PresenceTemps.inconnue,
+    this.corrigePar,
   });
 
   /// Lit une ligne de la vue.
@@ -202,6 +219,7 @@ class PresenceParticipant {
         presenceTemps: PresenceTemps.depuisSql(
           json['presence_temps'] as String?,
         ),
+        corrigePar: CorrigePar.depuis(json['corrige_par']),
       );
 
   /// La seance a laquelle cette ligne appartient.
@@ -263,6 +281,9 @@ class PresenceParticipant {
 
   /// Present, presence partielle ou absent, au temps reel.
   final PresenceTemps presenceTemps;
+
+  /// Qui a corrige cette presence a la main ; nul quand elle est mesuree.
+  final CorrigePar? corrigePar;
 
   /// L'enseignant de la seance.
   bool get estEnseignant => role == 'teacher';

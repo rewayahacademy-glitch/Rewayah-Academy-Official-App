@@ -23,12 +23,16 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   en ligne) : À LIVRER avec #1097, **une migration** à installer : `20261226330000_retard_apres_la_seance.sql`. « Avec
   Sayyid Idris » sur l'accueil de l'élève ; « Dernière séance » du parent dit la présence, plus l'état du lien ; le retard
   reste écrit une fois l'élève sorti (seuil : `presence.seuil_retard_secondes`). Lecture unique :
-  `lib/core/presence/presence_finie.dart` (accueil, historique, suivi, enseignant, direction, cahier). Restent à part : les
-  mots de la page « Revenus » de l'enseignant, et une correction de la direction, dite « Correction manuelle » à la famille
-  et « Présence » à l'enseignant et à la direction. Rien n'est prouvé en production.
-- **MOUSHAF, RETOUCHES DE RELECTURE** (pilote, 24/12/2026) : À LIVRER, branche `claude/moushaf-retouches`, sans migration.
+  `lib/core/presence/presence_finie.dart` (accueil, historique, suivi, enseignant, direction, cahier). « Revenus » de
+  l'enseignant emploie les mêmes mots. Une présence corrigée se lit par l'état corrigé, suivi de « corrigé par la
+  direction » ou « corrigé par l'enseignant » (l'exception du cahier est écrite par l'enseignant). Rien n'est prouvé en production.
+- **MOUSHAF, RETOUCHES DE RELECTURE** (pilote, 24/12/2026) : À LIVRER, branche `claude/moushaf-retouches` (#1097).
   Une autre recherche ne laisse plus les anciens versets touchables ; un signet posé ou retiré à l'instant n'est plus
   perdu quand l'horloge de l'appareil retarde.
+- **MOUSHAF, EN-TÊTE DE SOURATE ET NUMÉRO DE VERSET** (directeur, 24/12/2026 : « L'entête de la 3 mais le conteneur du nom
+  doit avoir la même largeur pour toutes les sourates avec n'importe quel nom ») : À LIVRER avec #1097. Médaillon d'une
+  seule largeur ; rosace pour les versets (choix du pilote). En « Lecture agrandie », deux numéros d'une même ligne
+  n'échangent plus leur place. Fiche : `docs/current/captures/E2E/MOUSHAF-ORNEMENTS-2412/LIRE.md`.
 - **SIX DÉFAUTS VUS DANS LA VRAIE APPLICATION, DEUX SCÉNARIOS** (pilote, 24/12/2026) : FUSIONNÉ (#1095), migration
   `20261226320000` installée. L'élève qui entre ne lit plus « pas encore arrivé » quand l'enseignant est là ; prénom de
   l'enfant observé ; après l'heure de fin, plus « Rechargez la page » ; le remplaçant lit les prénoms de la séance qu'il a

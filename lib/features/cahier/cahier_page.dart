@@ -977,11 +977,13 @@ class _Constat extends StatelessWidget {
         diametre: AppAvatar.petit,
       ),
       libelle: p.membre.libelle,
-      legende: switch ((legende, resumeSorties)) {
-        (final String l, final String s) => '$l\n$s',
-        (final String l, null) => l,
-        (null, final String s) => s,
-        (null, null) => null,
+      legende: switch (<String>[
+        ?phraseCorrection(mesure?.corrigePar),
+        ?legende,
+        ?resumeSorties,
+      ]) {
+        [] => null,
+        final List<String> l => l.join('\n'),
       },
       marque: StatusPill(
         // La meme phrase que l'Historique de la famille des que la presence est

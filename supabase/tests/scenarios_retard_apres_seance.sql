@@ -5,7 +5,9 @@
 --  2. le seuil est le réglage : à 10 minutes, plus de retard ;
 --  3. le tuteur lit son enfant, pas celui d'un autre ; anon n'exécute rien ; personne n'appelle le calcul ;
 --  4. l'historique rend la même mesure à la direction, à l'enseignant et au tuteur ;
---  5. la migration se rejoue.
+--  5. la migration se rejoue ;
+--  6. une présence corrigée se lit par l'état corrigé et par qui l'a corrigée : la direction (e3), l'enseignant (e4) ;
+--  7. les revenus de l'enseignant rendent la même mesure que l'historique, et les montants ne changent pas.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 BEGIN;
@@ -106,6 +108,38 @@ SELECT pg_temp.vrai(public.retard_seance(pg_temp.i('s1'), pg_temp.i('e5')) IS NU
 SELECT pg_temp.vrai(NOT has_function_privilege('anon', 'public.retard_seance(uuid,uuid)', 'EXECUTE')
                     AND NOT has_function_privilege('authenticated', 'private.retard_reel(uuid,uuid)', 'EXECUTE'),
                     '3 anon n execute rien, personne n appelle le calcul');
+
+-- 6 et 7 : l'enseignant corrige e4 dans son cahier.
+CREATE FUNCTION pg_temp.par() RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v text;
+BEGIN
+  SET LOCAL ROLE authenticated;
+  SELECT string_agg(prenom || ':' || presence_temps || ':' || coalesce(corrige_par, '-'), ' ' ORDER BY prenom) INTO v
+    FROM public.presence_seance_v WHERE session_id = pg_temp.i('s1');
+  RESET ROLE;
+  RETURN coalesce(v, '');
+END $$;
+SET LOCAL session_replication_role = 'replica';
+INSERT INTO public.session_presence_override (session_id, profile_id, etat, motif, decide_par)
+VALUES (pg_temp.i('s1'), pg_temp.i('e4'), 'corrigee_manuel', 'fixture', pg_temp.i('prof'));
+SET LOCAL session_replication_role = 'origin';
+SELECT pg_temp.qui('direction', 'admin');
+SELECT pg_temp.egal(pg_temp.par(), 'Eleve1:presente:- Eleve2:presente:- Eleve3:excusee:direction '
+  || 'Eleve4:presente:enseignant Eleve5:presente:-', '6 l etat corrige et qui l a corrige');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.egal(public.historique_seances_eleve(pg_temp.i('e3')) -> 'seances' -> 0 ->> 'corrige_par', 'direction',
+                    '6 l historique dit la direction');
+RESET ROLE;
+SELECT pg_temp.qui('prof', 'teacher');
+CREATE TEMP TABLE rev ON COMMIT DROP AS
+  SELECT s.j FROM (SELECT public.mes_revenus_enseignant(x.started_at::date) AS r FROM public.sessions x WHERE x.id = pg_temp.i('s1')) q,
+         LATERAL jsonb_array_elements(q.r -> 'seances') AS s(j) WHERE s.j ->> 'seanceId' = pg_temp.i('s1')::text;
+SELECT pg_temp.egal((SELECT string_agg(concat_ws(':', e ->> 'prenom', e ->> 'presence', e ->> 'mesure', e ->> 'minutesConnecte',
+                                                 coalesce(e ->> 'retardMinutes', '-'), coalesce(e ->> 'corrigePar', '-')), ' '
+                                       ORDER BY e ->> 'prenom')
+                       FROM rev, jsonb_array_elements(j -> 'eleves') e),
+  'Eleve1:presente:presente:52:6:- Eleve2:presente:presente:54:-:- Eleve3:absente:excusee:38:-:direction '
+  || 'Eleve4:presente:presente:0:-:enseignant Eleve5:presente:presente:52:6:-', '7 les revenus lisent la meme mesure');
 
 \ir ../migrations/20261226330000_retard_apres_la_seance.sql
 SELECT pg_temp.qui('direction', 'admin');

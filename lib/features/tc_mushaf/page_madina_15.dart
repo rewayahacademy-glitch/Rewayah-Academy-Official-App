@@ -884,7 +884,6 @@ class _Element extends StatelessWidget {
         child: Center(
           child: RosaceVerset(
             numero: element.numeroRosace!,
-            encre: palette.inkAccent,
             // Le diametre d'une rosace est `AppSpacing.xl` fois l'echelle.
             echelle: element.largeur / AppSpacing.xl,
           ),
@@ -911,8 +910,7 @@ class _Element extends StatelessWidget {
   }
 }
 
-/// Le cadre de sourate : un cartouche centre, sur une ligne a lui seul, orne
-/// de l'ornement de la marque a ses deux extremites.
+/// Le cadre de sourate, sur une ligne a lui seul ([EnteteSourateOrnee]).
 class _CadreSourate extends StatelessWidget {
   const _CadreSourate({
     required this.nom,
@@ -932,36 +930,14 @@ class _CadreSourate extends StatelessWidget {
     final double corps = _tailleBase * echelle;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: corps * 0.18),
-      child: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints contraintes) {
-          final double reserve = FiletsCartoucheMushaf.reserve(
-            contraintes.maxHeight,
-          );
-          return DecoratedBox(
-            decoration: BoxDecoration(color: palette.washAccent.background),
-            child: Stack(
-              children: <Widget>[
-                Positioned.fill(child: FiletsCartoucheMushaf(couleur: couleur)),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: reserve),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        ReperesMadina15.sourate(nom),
-                        textScaler: TextScaler.noScaling,
-                        style: AppTypography.mushaf15L(
-                          taille: corps * 1.1,
-                          interligne: 1.2,
-                        ).copyWith(color: palette.washAccent.onBackground),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
+      child: EnteteSourateOrnee(
+        titre: ReperesMadina15.sourate(nom),
+        couleur: couleur,
+        fond: palette.washAccent.background,
+        style: AppTypography.mushaf15L(
+          taille: corps,
+          interligne: 1.2,
+        ).copyWith(color: palette.washAccent.onBackground),
       ),
     );
   }
@@ -1087,6 +1063,7 @@ class _NumeroPage extends StatelessWidget {
   Widget build(BuildContext context) => Center(
     child: RosaceVerset(
       numero: numero,
+      forme: FormeNumero.rond,
       encre: palette.inkAccent,
       // Trois dixiemes de moins que le pied : la rosace ne touche ni le texte ni
       // le bandeau du cadre.

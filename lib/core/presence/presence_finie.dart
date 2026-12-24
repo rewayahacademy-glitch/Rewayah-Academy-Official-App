@@ -46,6 +46,14 @@ String phraseRetard(int? minutes) => minutes == null || minutes <= 0
     ? t.historique.etat.retardSansDuree
     : LibellesGroupe.insecable(t.historique.etat.retard(minutes: minutes));
 
+/// « corrigé par la direction », la meme phrase pour tous, en petit apres l'etat
+/// corrige ; nul quand la presence est mesuree.
+String? phraseCorrection(CorrigePar? par) => switch (par) {
+  CorrigePar.direction => t.presence.corrigeParDirection,
+  CorrigePar.enseignant => t.presence.corrigeParEnseignant,
+  null => null,
+};
+
 /// La presence de chacun a une seance finie, lue une fois, par identifiant ;
 /// vide quand elle ne se lit pas (l'ecran garde alors ce qu'il savait).
 final FutureProviderFamily<Map<String, PresenceParticipant>, String>

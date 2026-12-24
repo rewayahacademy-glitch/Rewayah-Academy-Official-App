@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/presence/presence_finie.dart' show phraseCorrection;
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
 import '../../core/seance_famille/seance_famille.dart';
@@ -15,6 +16,7 @@ import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../suivi_foyer/composants_historique.dart' show PastillePresenceFinie;
 import '../suivi_foyer/filtres_historique.dart'
     show StatutHistorique, libellePresenceFinie, statutPresenceFinie;
 import '../suivi_foyer/vue_suivi_foyer.dart' show delaiVerificationPresence;
@@ -172,9 +174,10 @@ class LigneDerniereSeance extends StatelessWidget {
         seance.finPrevueUtc.add(delaiVerificationPresence),
       ),
     );
-    return StatusPill(
+    return PastillePresenceFinie(
       libelle: libellePresenceFinie(fini, ligne),
       ton: fini.ton,
+      correction: phraseCorrection(ligne?.corrigePar),
     );
   }
 }

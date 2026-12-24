@@ -1,9 +1,28 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_color_pair.dart';
 import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
+
+/// Le dessin qui porte un numero.
+enum FormeNumero {
+  /// Le cercle simple : le numero de page.
+  rond,
+
+  /// La rosace a huit lobes, chacun une petite arche.
+  rosace,
+
+  /// Le rond, une petite arche pleine en haut et en bas.
+  medaillon,
+}
+
+/// La marque de fin de verset, partout ou le Coran s'affiche (24/12/2026 : le
+/// directeur a choisi l'en-tete, le pilote la rosace). **Le seul endroit a
+/// changer** pour en prendre une autre.
+const FormeNumero formeNumeroVerset = FormeNumero.rosace;
 
 /// Le numero d'un verset, dans la rosace qui le porte sur un mushaf.
 ///
@@ -28,7 +47,12 @@ class RosaceVerset extends StatelessWidget {
     super.key,
     this.echelle = 1,
     this.encre,
+    this.forme = formeNumeroVerset,
   });
+
+  /// Le dessin. Un numero de verset garde [formeNumeroVerset] ; seul le numero de
+  /// page demande le cercle.
+  final FormeNumero forme;
 
   /// Le rang du verset dans sa sourate.
   final int numero;
@@ -39,9 +63,8 @@ class RosaceVerset extends StatelessWidget {
   /// verrait comme une coquille, et briserait la ligne de base.
   final double echelle;
 
-  /// L'encre du cercle, quand la page en choisit une autre que celle des
-  /// reperes (la rosace du Mushaf de Medine prend l'encre d'accent) ; par
-  /// defaut, le jeton de repere.
+  /// Pour [FormeNumero.rond] seulement : l'encre du cercle, quand la page en
+  /// choisit une autre que celle des reperes ; par defaut, le jeton de repere.
   ///
   /// MUSHAF-FLUIDE (directeur, 10/12/2026 : « les bornes qui contiennent les
   /// numeros de versets ou de pages en violet, toujours difficiles a lire ») :
@@ -84,10 +107,57 @@ class RosaceVerset extends StatelessWidget {
     return sortie.toString();
   }
 
+  /// Le corps du chiffre, en part du diametre : 286 tient comme 7.
+  static double _partChiffre(int chiffres) => switch (chiffres) {
+    <= 1 => 0.74,
+    2 => 0.64,
+    _ => 0.56,
+  };
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final double diametre = AppSpacing.xl * echelle;
+    if (forme != FormeNumero.rond) {
+      final String chiffres = enChiffresArabes(numero);
+      // La meme place que le cercle dans la ligne (il prend la largeur offerte) :
+      // aucun texte ne bouge quand le dessin change.
+      return Container(
+        constraints: BoxConstraints(minWidth: diametre, minHeight: diametre),
+        alignment: Alignment.center,
+        child: CustomPaint(
+          size: Size.square(diametre),
+          painter: _PeintreMarque(
+            forme: forme,
+            couleur: palette.surfacePrimary.background,
+          ),
+          // Le dessin a une taille fixe : le chiffre la suit, jamais l'inverse.
+          child: SizedBox.square(
+            dimension: diametre,
+            child: OverflowBox(
+              minWidth: 0,
+              minHeight: 0,
+              maxWidth: double.infinity,
+              maxHeight: double.infinity,
+              child: Text(
+                chiffres,
+                softWrap: false,
+                textScaler: TextScaler.noScaling,
+                style: palette.inkStrong.applyTo(
+                  AppTypography.graisse(
+                    AppTypography.document(
+                      taille: diametre * _partChiffre(chiffres.length),
+                      interligne: 1.1,
+                    ),
+                    FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Container(
       constraints: BoxConstraints(minWidth: diametre, minHeight: diametre),
@@ -118,4 +188,59 @@ class RosaceVerset extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PeintreMarque extends CustomPainter {
+  _PeintreMarque({required this.forme, required this.couleur});
+
+  final FormeNumero forme;
+  final Color couleur;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double c = size.shortestSide;
+    final Offset o = size.center(Offset.zero);
+    final Paint trait = Paint()
+      ..color = couleur
+      ..isAntiAlias = true
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = math.max(1, c * 0.055);
+    if (forme == FormeNumero.rosace) {
+      const int lobes = 8;
+      final double rayon = c * 0.435;
+      Offset creux(int i) {
+        final double a = -math.pi / 2 + (2 * i + 1) * math.pi / lobes;
+        return o + Offset(math.cos(a), math.sin(a)) * rayon;
+      }
+
+      final Path tour = Path()..moveTo(creux(0).dx, creux(0).dy);
+      for (int i = 1; i <= lobes; i++) {
+        tour.arcToPoint(creux(i), radius: Radius.circular(rayon * 0.46));
+      }
+      canvas.drawPath(tour..close(), trait);
+      return;
+    }
+    final double rayon = c * 0.47;
+    canvas.drawCircle(o, rayon, trait);
+    final Paint plein = Paint()
+      ..color = couleur
+      ..isAntiAlias = true;
+    for (final double s in <double>[-1, 1]) {
+      canvas.drawPath(
+        Path()
+          ..addArc(
+            Rect.fromCircle(center: o + Offset(0, s * rayon), radius: c * 0.13),
+            s < 0 ? math.pi : 0,
+            math.pi,
+          )
+          ..close(),
+        plein,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PeintreMarque ancien) =>
+      ancien.forme != forme || ancien.couleur != couleur;
 }

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/misc.dart';
 
 import '../enseignant/service_enseignant.dart'
     show cahiersEnRetardProvider, seancesEnseignantProvider;
+import '../presence/service_presence.dart' show CorrigePar;
 
 /// La reponse de l'enseignant pour un eleve present.
 enum ReponsePoint {
@@ -388,7 +389,11 @@ class SeancePassee {
     this.pageArret,
     this.retardMinutes,
     this.minutesConnectees,
+    this.corrigePar,
   });
+
+  /// Qui a corrige la presence a la main ; nul quand elle est mesuree.
+  final CorrigePar? corrigePar;
 
   /// Les minutes de retard a l'entree (calcul serveur), nulles sans retard.
   final int? retardMinutes;
@@ -489,6 +494,7 @@ class HistoriqueSeances {
               pageArret: (e['page_arret'] as num?)?.toInt(),
               retardMinutes: (e['retard_minutes'] as num?)?.toInt(),
               minutesConnectees: (e['minutes_connectees'] as num?)?.toInt(),
+              corrigePar: CorrigePar.depuis(e['corrige_par']),
             ),
       ],
     );

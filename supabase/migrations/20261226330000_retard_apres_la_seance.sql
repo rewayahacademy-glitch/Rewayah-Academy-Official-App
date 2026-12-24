@@ -5,7 +5,11 @@
 --     du réglage presence.seuil_retard_secondes (celui d'etat_presence) ; NULL sinon, et NULL quand la direction a décidé ;
 --   * public.presence_seance_v : la colonne retard_minutes, en dernière position ;
 --   * public.historique_seances_eleve : retard_minutes et minutes_connectees, pour que l'enseignant et la direction lisent
---     la même phrase que la famille.
+--     la même phrase que la famille ;
+--   * corrige_par (vue, historique, revenus) : « direction » ou « enseignant » quand une présence a été décidée à la main
+--     (session_presence_override, écrit aussi par l'exception du cahier de l'enseignant), pour lire l'état corrigé et qui ;
+--   * public.mes_revenus_enseignant : la mesure, les minutes, le retard et corrige_par de chaque élève, en plus de ce
+--     qu'elle rendait : l'enseignant y lit les mêmes mots que la famille. Aucun montant ne change.
 -- Aucune règle de présence ni de paie ne change ; aucune donnée écrite ; aucun droit élargi. Les corps repartent de ceux
 -- de la production (empreintes ci-dessous). Rejouable.
 
@@ -43,6 +47,23 @@ $function$;
 COMMENT ON FUNCTION private.retard_reel(uuid, uuid) IS
   'Minutes de retard à l''entrée, au-delà de presence.seuil_retard_secondes ; NULL sans retard, ou quand la direction a décidé de la présence.';
 REVOKE ALL ON FUNCTION private.retard_reel(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION private.presence_corrigee_par(p_seance uuid, p_profil uuid)
+RETURNS text
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+  SELECT CASE WHEN d.role = 'admin' THEN 'direction' ELSE 'enseignant' END
+    FROM public.session_presence_override o
+    JOIN public.profiles d ON d.id = o.decide_par
+   WHERE o.session_id = p_seance AND o.profile_id = p_profil
+     AND o.etat IN ('excusee', 'corrigee_manuel');
+$function$;
+COMMENT ON FUNCTION private.presence_corrigee_par(uuid, uuid) IS
+  'Qui a corrigé cette présence à la main : direction ou enseignant ; NULL quand elle est mesurée.';
+REVOKE ALL ON FUNCTION private.presence_corrigee_par(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.retard_seance(p_session_id uuid, p_profile_id uuid)
 RETURNS integer
@@ -103,7 +124,11 @@ CREATE OR REPLACE VIEW public.presence_seance_v WITH (security_barrier = true) A
     t.minutes AS minutes_connectees,
     t.minutes_prevues,
     t.statut AS presence_temps,
-    public.retard_seance(sp.session_id, sp.profile_id) AS retard_minutes
+    public.retard_seance(sp.session_id, sp.profile_id) AS retard_minutes,
+        CASE
+            WHEN o.etat IN ('excusee', 'corrigee_manuel') THEN
+                CASE WHEN (SELECT d.role FROM public.profiles d WHERE d.id = o.decide_par) = 'admin' THEN 'direction' ELSE 'enseignant' END
+        END AS corrige_par
    FROM public.session_participants sp
      JOIN public.sessions s ON s.id = sp.session_id
      JOIN public.profiles p ON p.id = sp.profile_id
@@ -113,7 +138,7 @@ CREATE OR REPLACE VIEW public.presence_seance_v WITH (security_barrier = true) A
     OR s.id IN (SELECT m.id FROM public.seances_prises_en_remplacement() AS m(id))
     OR public.app_role() = 'guardian'::public.app_role AND public.est_du_foyer(p.id) OR sp.profile_id = auth.uid()) AND ((sp.role <> ALL (ARRAY['masked_controller'::public.participant_role, 'admin_masked'::public.participant_role])) OR public.app_role() = 'admin'::public.app_role);
 
--- L'historique lu par l'enseignant, la direction et la famille : le corps lu en base est repris avec deux rubriques de
+-- L'historique lu par l'enseignant, la direction et la famille : le corps lu en base est repris avec trois rubriques de
 -- plus ; une définition différente arrête le fichier.
 DO $historique$
 DECLARE
@@ -129,6 +154,35 @@ BEGIN
   END IF;
   EXECUTE pg_catalog.replace(v_def, v_ancre, v_ancre || E'\n'
     || $a$               'minutes_connectees', (SELECT t.minutes FROM private.presence_temps_reel(s.id, p_eleve_id) t),$a$ || E'\n'
-    || $a$               'retard_minutes', private.retard_reel(s.id, p_eleve_id),$a$);
+    || $a$               'retard_minutes', private.retard_reel(s.id, p_eleve_id),$a$ || E'\n'
+    || $a$               'corrige_par', private.presence_corrigee_par(s.id, p_eleve_id),$a$);
 END
 $historique$;
+
+-- Les revenus de l'enseignant : la même reprise du corps lu en base ; chaque ancre doit y être une seule fois.
+DO $revenus$
+DECLARE
+  v_f constant pg_catalog.regprocedure := 'public.mes_revenus_enseignant(date)'::pg_catalog.regprocedure;
+  v_def text := pg_catalog.pg_get_functiondef(v_f);
+  v_ancre text;
+BEGIN
+  IF pg_catalog.strpos(v_def, 'private.presence_corrigee_par') > 0 THEN
+    RETURN;
+  END IF;
+  IF pg_catalog.md5(v_def) <> '3a8f4f9466bf4da3d2c2f09b6eff3357' THEN
+    RAISE EXCEPTION 'mes_revenus_enseignant a changé (md5 %), rien n''est changé', pg_catalog.md5(v_def);
+  END IF;
+  FOREACH v_ancre IN ARRAY ARRAY['t.statut AS statut', 'r.present, r.statut,', $a$'eleveId', x.eleve,$a$] LOOP
+    IF pg_catalog.array_length(pg_catalog.string_to_array(v_def, v_ancre), 1) <> 2 THEN
+      RAISE EXCEPTION 'mes_revenus_enseignant : ancre inattendue (%)', v_ancre;
+    END IF;
+  END LOOP;
+  v_def := pg_catalog.replace(v_def, 't.statut AS statut', 't.statut AS statut, t.minutes AS minutes_eleve');
+  v_def := pg_catalog.replace(v_def, 'r.present, r.statut,', 'r.present, r.statut, r.minutes_eleve,');
+  v_def := pg_catalog.replace(v_def, $a$'eleveId', x.eleve,$a$, $a$'eleveId', x.eleve,
+                      'mesure', x.statut, 'minutesConnecte', x.minutes_eleve,
+                      'retardMinutes', private.retard_reel(x.seance, x.eleve),
+                      'corrigePar', private.presence_corrigee_par(x.seance, x.eleve),$a$);
+  EXECUTE v_def;
+END
+$revenus$;

@@ -34,6 +34,7 @@ Map<String, Object?> _presence({
   required String temps,
   int minutes = 52,
   int? retard,
+  String? corrigePar,
 }) => <String, Object?>{
   'session_id': 's1',
   'profile_id': 'e1',
@@ -49,10 +50,41 @@ Map<String, Object?> _presence({
   'minutes_prevues': 60,
   'presence_temps': temps,
   'retard_minutes': retard,
+  'corrige_par': corrigePar,
 };
+
+LigneSuivi _suivi(Map<String, Object?> presence) => VueSuiviFoyer.depuis(
+  seances: <Seance>[Seance.depuisJson(_seance())],
+  presences: <PresenceParticipant>[PresenceParticipant.depuisJson(presence)],
+  maintenant: DateTime.utc(2026, 12, 24, 8),
+).lignes.single;
 
 void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+  test('une correction se lit par l\'etat corrige et par qui l\'a corrige', () {
+    final LigneSuivi cahier = _suivi(
+      _presence(
+        etat: 'corrigee_manuel',
+        temps: 'presente',
+        minutes: 0,
+        corrigePar: 'enseignant',
+      ),
+    );
+    expect(libelleStatut(cahier), 'Présence');
+    expect(statutDe(cahier).ton, TonEtat.succes);
+    expect(correctionDe(cahier), "corrigé par l'enseignant");
+    expect(presenceMesuree(cahier), isFalse);
+    final LigneSuivi excuse = _suivi(
+      _presence(etat: 'excusee', temps: 'excusee', corrigePar: 'direction'),
+    );
+    expect(libelleStatut(excuse), 'Absence excusée');
+    expect(correctionDe(excuse), 'corrigé par la direction');
+    expect(
+      correctionDe(_suivi(_presence(etat: 'sortie', temps: 'presente'))),
+      isNull,
+    );
+  });
 
   test('la seance porte sa classe : `groupe_id` est lu', () {
     expect(Seance.depuisJson(_seance()).groupeId, 'g1');
