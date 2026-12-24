@@ -494,8 +494,17 @@ class EmplacementEntreeVue extends StatefulWidget {
     this.focusRetour,
     this.motifAttente,
     this.refus,
+    this.affirmee = false,
+    this.accompagnement,
     this.partie = PartieEntree.tout,
   });
+
+  /// Le bouton en aplat violet, comme « Avant la classe » : la salle s'ouvre.
+  final bool affirmee;
+
+  /// Un geste discret : sous le bouton et centre sur telephone, au bord de
+  /// debut de sa ligne sur ordinateur.
+  final Widget? accompagnement;
 
   /// Ce que cet emplacement rend du bouton et de sa ligne d'etat.
   final PartieEntree partie;
@@ -613,8 +622,10 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
           libelleSemantique: e.libelleLecteur,
           onPress: appui,
           pleineLargeur: mobile,
+          affirmee: widget.affirmee,
         ),
       );
+      final Widget? cote = widget.accompagnement;
       contenu = <Widget>[
         if (detail != null && widget.partie == PartieEntree.tout) ...<Widget>[
           // La largeur de ses mots, jamais celle de la carte.
@@ -624,7 +635,19 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
           ),
           Ecart.vLg,
         ],
-        if (mobile) action else _EnFin(child: action),
+        if (mobile) ...<Widget>[
+          action,
+          if (cote != null) ...<Widget>[Ecart.vSm, Center(child: cote)],
+        ] else if (cote == null)
+          _EnFin(child: action)
+        else
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.lg,
+            runSpacing: AppSpacing.sm,
+            children: <Widget>[cote, action],
+          ),
         if (_attenteDite && motif != null) ...<Widget>[
           Ecart.vSm,
           Semantics(
@@ -683,6 +706,15 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
                 onPress: widget.onReessayer,
               ),
             ),
+        if (widget.accompagnement case final Widget cote) ...<Widget>[
+          Ecart.vSm,
+          Align(
+            alignment: mobile
+                ? Alignment.center
+                : AlignmentDirectional.centerStart,
+            child: cote,
+          ),
+        ],
       ];
     }
 

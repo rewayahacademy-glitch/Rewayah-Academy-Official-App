@@ -58,6 +58,7 @@ import '../enseignant_classes/mes_classes_page.dart' show teinteClasse;
 import '../foyer/photo_eleve.dart' show PhotoEleve;
 import '../journee/absence_remplacement_vue.dart' show PanneauOffreRemplacement;
 import '../journee/journee_page.dart' show dateLisible;
+import '../revue_groupe/anomalies_revue.dart';
 import '../tc_espace_groupe/bloc_cartes_classe.dart';
 import '../tc_espace_groupe/carte_session.dart';
 import '../tc_espace_groupe/emplacements_groupe.dart';
@@ -300,7 +301,16 @@ class _CorpsState extends ConsumerState<_Corps> {
               );
               if (fiche != null) _ouvrir(fiche);
             },
-      onRevue: () => GoRouter.of(context).push(Routes.revuePour(groupe.id)),
+      // Une revue sans rien a montrer ne s'ouvre pas (pilote, 24/12/2026).
+      onRevue:
+          anomaliesDuGroupe(
+            anomalies:
+                ref.watch(anomaliesGroupeProvider(groupe.id)).value ??
+                const <AnomalieRevue>[],
+            membres: membres.requireValue,
+          ).isEmpty
+          ? null
+          : () => GoRouter.of(context).push(Routes.revuePour(groupe.id)),
     );
     // « Ressources recentes », trois au plus (planche 2). « Voir tout » n'est
     // pas pose : aucune destination enseignant ne liste encore les ressources
@@ -337,7 +347,6 @@ class _CorpsState extends ConsumerState<_Corps> {
       // rend jamais une seance annulee).
       SeancesAnnuleesClasse(groupeId: groupe.id, ecartApres: Ecart.vLg),
       seance,
-      Ecart.vSection,
       preparation,
       // Les reglages rares sont derriere « Reglages de la classe » ; chacun
       // garde son contenu, sa capacite et ses regles (E-14).
@@ -690,7 +699,8 @@ SeanceEnseignant? _derniereATransmettre(
 
 /// La preparation de la prochaine seance : support prevu, position de
 /// reprise, objectif. Aucun lien « Modifier » : aucune destination d'edition
-/// n'existe encore.
+/// n'existe encore. Sans seance a venir et sans rien a dire, le bloc ne prend
+/// aucune place (il pose lui-meme son ecart au-dessus).
 class _Preparation extends ConsumerWidget {
   const _Preparation({required this.groupeId});
 
@@ -772,10 +782,19 @@ class _Preparation extends ConsumerWidget {
         if (valeur != null && valeur.trim().isNotEmpty)
           (icone, libelle, valeur.trim()),
     ];
+    if (lignes.isEmpty) {
+      final AsyncValue<GroupSummaryVM?> classe = ref.watch(
+        groupeProvider(groupeId),
+      );
+      if (classe.hasValue && classe.requireValue?.prochaineSeance == null) {
+        return const SizedBox.shrink();
+      }
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        Ecart.vSection,
         SectionHeader(titre: t.enseignant.ficheGroupe.preparationTitre),
         Ecart.vSm,
         AppCard(

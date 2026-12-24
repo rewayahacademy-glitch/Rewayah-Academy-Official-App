@@ -813,6 +813,29 @@ void main() {
       ]);
     });
 
+    testWidgets(
+      '« Ecrire a la classe » : deux reglages, ecrits sous leur cle ; '
+      'absents d un serveur d avant',
+      (WidgetTester tester) async {
+        const Key section = ValueKey<String>('regles-phrase-classe');
+        final _Config config = _Config(<String, Object?>{
+          ...avecDurees(),
+          clePhraseClasseLongueur: 200,
+          clePhraseClasseNombre: 30,
+        });
+        await _monter(tester, config, taille: const Size(390, 4800));
+        expect(find.byKey(section), findsOneWidget);
+        await ouvrir(tester, t.salle.phraseClasse.reglages.nombre);
+        await tester.tap(find.byKey(ChoixNombre.clePlus));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t.admin.regles.envoyer));
+        await tester.pumpAndSettle();
+        expect(config.ecritures, <(String, Object)>[
+          (clePhraseClasseNombre, 31),
+        ]);
+      },
+    );
+
     testWidgets('H13 : un serveur d avant la contestation : aucune ligne de '
         'delai', (WidgetTester tester) async {
       await _monter(
@@ -822,6 +845,10 @@ void main() {
       );
       expect(
         find.byKey(const ValueKey<String>('regles-paie-contestation')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('regles-phrase-classe')),
         findsNothing,
       );
     });

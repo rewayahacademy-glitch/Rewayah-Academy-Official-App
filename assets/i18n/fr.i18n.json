@@ -347,6 +347,39 @@
     "saisieVide": "Écrivez le prénom {prenom} pour confirmer"
   },
   "salle": {
+    "phraseClasse": {
+      "titre": "Écrire à la classe",
+      "quiLit": "Toute la classe lit votre phrase en haut de la salle. Les familles et la direction la relisent dans l'historique, même si vous la retirez de l'écran.",
+      "champ": "Votre phrase",
+      "reste(param=n)": {
+        "one": "Encore {n} caractère",
+        "other": "Encore {n} caractères"
+      },
+      "envoyer": "Envoyer à la classe",
+      "vide": "Écrivez une phrase.",
+      "tropLongue": "Phrase trop longue : {max} caractères au plus.",
+      "tropDePhrases": "Vous avez déjà envoyé toutes les phrases permises pour cette séance.",
+      "echec": "La phrase n'est pas partie. Réessayez.",
+      "seanceFinie": "La séance est terminée\u00a0: la phrase n'est pas partie.",
+      "vueDepuis": "Affichée à toute la classe depuis {heure}",
+      "retirer": "Retirer",
+      "retirerEchec": "La phrase n'a pas pu être retirée. Réessayez.",
+      "pretes": {
+        "page": "Ouvrez la page {page}.",
+        "repetez": "Répétez après moi.",
+        "micro": "Coupez votre micro."
+      },
+      "reglages": {
+        "section": "Écrire à la classe",
+        "intro": "L'enseignant peut écrire une phrase à toute la classe pendant la séance.",
+        "longueur": "Longueur d'une phrase",
+        "longueurDetail": "Le nombre de caractères au plus.",
+        "longueurBornes": "De 20 à 1000.",
+        "nombre": "Phrases par séance",
+        "nombreDetail": "Le nombre de phrases qu'un enseignant peut envoyer pendant une séance.",
+        "nombreBornes": "De 1 à 200."
+      }
+    },
     "entreeAppareils": {
       "deuxOuverts": "Votre micro et votre caméra sont ouverts",
       "microSeul": "Votre micro est ouvert, votre caméra est fermée",
@@ -691,7 +724,7 @@
       "e2": {
         "titre": "Les visites de contrôle",
         "p1": "Pour protéger les élèves, une personne de l'académie peut observer un cours en direct, sans prévenir du moment. Elle voit l'écran du cours et peut entendre le son.",
-        "p2": "Elle ne parle pas, n'a pas de caméra et n'enregistre rien. Elle écrit un court compte rendu pour l'administration de l'académie, surtout sur l'enseignant et le déroulement du cours. Ton prénom n'y figure que si c'est nécessaire.",
+        "p2": "Elle ne parle pas, n'a pas de caméra et n'enregistre rien. Elle écrit un court compte rendu pour la direction de l'académie, surtout sur l'enseignant et le déroulement du cours. Ton prénom n'y figure que si c'est nécessaire.",
         "p3": "Ce compte rendu n'est jamais publié et il est effacé après 12 mois. Il sert seulement à l'académie pour prendre les bonnes décisions.",
         "p4": "Le bandeau en haut de la salle te rappelle qu'une visite est possible. Si tu as une question, ou si quelque chose te dérange, parle à tes parents ou écris à {contact}."
       }
@@ -2913,7 +2946,7 @@
     "demandeMotif": "Pourquoi ce changement\u00a0?",
     "demandeMotifRequis": "Un motif est nécessaire\u00a0: c'est lui qui permet de trancher.",
     "demandeEnvoyer": "Envoyer la demande",
-    "demandeEnvoyee": "Demande envoyée. L'administration la tranchera.",
+    "demandeEnvoyee": "Demande envoyée. La direction la tranchera.",
     "erreur": "L'opération n'a pas abouti\u00a0: {message}",
     "mesEleves(param=nombre)": {
       "one": "Vous suivez {nombre} élève sur {plafond} possibles.",
@@ -3250,7 +3283,7 @@
       "lienMoins18": "J'ai moins de 18 ans",
       "pourquoiBloque": "Cochez la case pour continuer.",
       "echec": "Votre réponse n'est pas confirmée. Rien n'est enregistré\u00a0: réessayez dans un instant.",
-      "dejaFaite": "Votre réponse est déjà enregistrée. Si elle est inexacte, écrivez à l'administration.",
+      "dejaFaite": "Votre réponse est déjà enregistrée. Si elle est inexacte, écrivez à la direction.",
       "portail": {
         "titre": "Une confirmation à faire",
         "explication": "Pour continuer votre candidature, confirmez que vous avez 18 ans ou plus."
@@ -3832,7 +3865,7 @@
       "publicEnfant": "Enfants (6 à 17 ans)",
       "publicAdulte": "Adultes (18 ans et plus)",
       "coordonneesPlusTard": "Vos coordonnées financières ne vous seront demandées qu'avant votre premier versement.",
-      "montantsSurDemande": "Pour connaître les montants, demandez-les à l'administration.",
+      "montantsSurDemande": "Pour connaître les montants, demandez-les à la direction.",
       "conditionsDateEffet": "Ces conditions s'appliquent à partir du {date}.",
       "accordRemuneration": "J'ai lu ces conditions et je les accepte.",
       "accordManquant": "Cochez la case pour accepter ces conditions et envoyer votre candidature.",
@@ -12035,6 +12068,7 @@
       "titre": "Aujourd'hui",
       "prochainCours": "Prochain cours",
       "coursEnCours": "Séance en direct",
+      "seanceCommencee": "Séance commencée",
       "minuteurHeures": "Dans {heures} h {minutes}",
       "minuteurMinutes": "Dans {minutes} min",
       "minuteurImminent": "Ça commence",
@@ -12117,7 +12151,7 @@
       "aucuneSeanceDetail": "Vos prochaines séances apparaîtront ici.",
       "date": "{jour} {numero} {mois}",
       "absence": {
-        "ouvrir": "Signaler mon absence à cette séance",
+        "ouvrir": "Signaler mon absence",
         "ouvrirContexte": "Un remplaçant sera recherché pour vos élèves.",
         "ouvrirContexteSansEleve": "Aucun élève ne peut entrer dans cette séance\u00a0: votre absence sera enregistrée, sans recherche de remplaçant. Si rien ne change, la séance sera annulée à son heure, sans report.",
         "ouvrirContexteEchec": "La suite de votre absence n'a pas pu être lue\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez pour la lire avant de signaler votre absence.",
@@ -12146,6 +12180,47 @@
       "cahiersEnvoyes(param=n)": {
         "one": "{n} cahier de transmission envoyé",
         "other": "{n} cahiers de transmission envoyés"
+      },
+      "sesEleves": {
+        "absent": "Absent la dernière fois",
+        "absente": "Absente la dernière fois",
+        "aRenforcer": "À renforcer",
+        "nouveau": "Nouveau dans la classe",
+        "nouvelle": "Nouvelle dans la classe",
+        "pasArrivee": "Pas encore arrivée",
+        "onReprend": "On reprend",
+        "page": "Page {page}",
+        "pageSourate": "Page {page}, {sourate}",
+        "vuAujourdhui": "Vu aujourd'hui",
+        "vuJour": "Vu {jour}",
+        "vuDate": "Vu le {jour} {mois}",
+        "commence": "Votre cours a commencé.",
+        "depuis": "Depuis {duree}",
+        "attendentElles(param=n)": {
+          "one": "{prenoms} vous attend.",
+          "other": "{prenoms} vous attendent."
+        },
+        "attendentNombreElles(param=n)": {
+          "one": "{n} élève vous attend.",
+          "other": "{n} élèves vous attendent."
+        },
+        "suiteElles(param=n)": {
+          "one": "Lire la suite : {n} autre élève",
+          "other": "Lire la suite : {n} autres élèves"
+        },
+        "attendent(param=n)": {
+          "one": "{prenoms} vous attend.",
+          "other": "{prenoms} vous attendent."
+        },
+        "attendentNombre(param=n)": {
+          "one": "{n} élève vous attend.",
+          "other": "{n} élèves vous attendent."
+        },
+        "suite(param=n)": {
+          "one": "Lire la suite : {n} autre élève",
+          "other": "Lire la suite : {n} autres élèves"
+        },
+        "aRenforcerElle": "À renforcer"
       },
       "effectif(param=nombre)": {
         "one": "{nombre} élève",
@@ -12491,7 +12566,7 @@
       "reglagesReplier": "Replier",
       "creneauHebdo": "{jour} à {heure}, chaque semaine",
       "aucunMembre": "Aucun élève dans cette classe",
-      "aucunMembreDetail": "L'administration compose les classes\u00a0: celle-ci n'a pas encore d'élève.",
+      "aucunMembreDetail": "La direction compose les classes\u00a0: celle-ci n'a pas encore d'élève.",
       "erreur": "Cette classe n'a pas pu être lue. Réessayez dans un instant.",
       "introuvable": "Cette classe n'est pas l'une des vôtres",
       "introuvableDetail": "Elle a peut-être été clôturée, ou elle appartient à un autre enseignant.",
@@ -13525,7 +13600,7 @@
         "horsFenetreTitre": "La séance n'est pas ouverte en ce moment",
         "horsFenetre": "L'observation est possible seulement pendant la séance.",
         "desactiveeTitre": "Observation fermée pour cette classe",
-        "desactivee": "L'administration a fermé l'observation de cette classe.",
+        "desactivee": "La direction a fermé l'observation de cette classe.",
         "lienAbsentTitre": "Aucun de vos enfants dans cette séance",
         "lienAbsent": "L'observation est réservée aux parents des élèves de la séance.",
         "enfantAbsentTitre": "Votre enfant n'est pas dans la séance",
@@ -13752,13 +13827,13 @@
           "autre": "Autre"
         },
         "interne": "Note interne",
-        "interneAide": "Lue par l'administration seulement. Elle ne part jamais automatiquement à la famille.",
+        "interneAide": "Lue par la direction seulement. Elle ne part jamais automatiquement à la famille.",
         "famille": "Message pour la famille",
-        "familleAide": "Facultatif. L'administration décide seule de le transmettre, en un clic.",
+        "familleAide": "Facultatif. La direction décide seule de le transmettre, en un clic.",
         "contexte": "Élève {eleve}. La séance, la classe et votre nom sont déjà joints.",
         "envoyer": "Envoyer le signalement",
-        "envoye": "Signalement transmis à l'administration.",
-        "interneRequis": "Écrivez au moins ce que l'administration doit savoir.",
+        "envoye": "Signalement transmis à la direction.",
+        "interneRequis": "Écrivez au moins ce que la direction doit savoir.",
         "horsLigne": "Rien n'est parti : le réseau est absent. Réessayez dès son retour.",
         "echec": "Le signalement n'a pas pu être transmis. Réessayez."
       },
@@ -14158,7 +14233,7 @@
       "partir": "Dans Mon espace, Forfait famille, Quitter le forfait famille. Vous n'avez pas besoin de son accord. Votre compte, vos cours, votre historique et votre solde restent disponibles.",
       "refusTitre": "Si vous refusez",
       "refus": "Rien ne change pour votre compte, vos cours ni votre\u00a0solde.",
-      "validation": "Ce rattachement doit être validé par l'administration de l'académie. En attendant, votre compte et vos cours fonctionnent normalement.",
+      "validation": "Ce rattachement doit être validé par la direction de l'académie. En attendant, votre compte et vos cours fonctionnent normalement.",
       "refuser": "Refuser l'invitation",
       "accepter": "Accepter l'invitation",
       "horsLigne": "Rien n'est envoyé. Vous pourrez répondre vous-même quand la connexion sera revenue.",
@@ -14200,14 +14275,14 @@
       "notificationRetiree": "Vous avez été retirée du forfait famille {dePrenom}.",
       "notificationRetire": "Vous avez été retiré du forfait famille {dePrenom}.",
       "delaiTitre": "Nouvelle invitation indisponible",
-      "delaiPhrase": "Une nouvelle demande pourra être déposée à partir du {date}. Elle devra ensuite être validée par l'administration.",
+      "delaiPhrase": "Une nouvelle demande pourra être déposée à partir du {date}. Elle devra ensuite être validée par la direction.",
       "pourquoi": "Pourquoi cette attente ?",
       "pourquoiPhrase": "Cette mesure permet de garantir la sécurité des foyers et la bonne gestion des accès des enfants.",
       "foyerPersonnel": "Un foyer personnel a été créé pour vous : vous y retrouvez votre compte et vos élèves."
     },
     "reprise": {
       "titre": "Demande de reprise du foyer",
-      "explication": "Utilisez cette démarche si le titulaire du foyer est décédé. La demande sera signalée au compte concerné et examinée par l'administration.",
+      "explication": "Utilisez cette démarche si le titulaire du foyer est décédé. La demande sera signalée au compte concerné et examinée par la direction.",
       "reprisTitre": "Ce qui sera repris",
       "repris": {
         "profils": "Les profils mineurs existants",
@@ -14228,7 +14303,7 @@
       "succession": "Il s'agit d'une succession de titularité du foyer, pas d'une prise de contrôle du compte personnel.",
       "deposer": "Déposer la demande",
       "deposerQuestion": "Déposer cette demande\u00a0?",
-      "deposerConsequence": "Le titulaire du foyer en sera informé et pourra la refuser. L'administration examinera ensuite la demande et décidera.",
+      "deposerConsequence": "Le titulaire du foyer en sera informé et pourra la refuser. La direction examinera ensuite la demande et décidera.",
       "horsLigne": "Rien n'est envoyé. Vous pourrez déposer la demande vous-même quand la connexion sera revenue.",
       "depotEchecTitre": "La demande n'a pas été confirmée.",
       "echecPhrase": "Vérifiez avant de réessayer.",
@@ -14239,17 +14314,17 @@
       "etats": {
         "deposee": "Déposée",
         "refuseeParTitulaire": "Refusée par le titulaire",
-        "attenteAdministration": "En attente de l'administration",
+        "attenteAdministration": "En attente de la direction",
         "validee": "Validée",
         "refusee": "Refusée"
       },
       "phrases": {
-        "deposee": "Le titulaire du foyer en a été informé. L'administration examinera la demande.",
-        "examenLe": "Sans réponse du titulaire, l'administration pourra l'examiner à partir du {date}.",
-        "refuseeParTitulaire": "Le titulaire du foyer a refusé cette demande. L'administration en est informée. Aucune permission du foyer n'est transférée.",
-        "attenteAdministration": "Le titulaire n'a pas répondu. Rien n'est transféré automatiquement\u00a0: l'administration doit encore examiner la demande.",
-        "validee": "L'administration a validé la demande. Vous êtes désormais titulaire du foyer.",
-        "refusee": "L'administration a refusé la demande. Aucune permission du foyer n'est transférée.",
+        "deposee": "Le titulaire du foyer en a été informé. La direction examinera la demande.",
+        "examenLe": "Sans réponse du titulaire, la direction pourra l'examiner à partir du {date}.",
+        "refuseeParTitulaire": "Le titulaire du foyer a refusé cette demande. La direction en est informée. Aucune permission du foyer n'est transférée.",
+        "attenteAdministration": "Le titulaire n'a pas répondu. Rien n'est transféré automatiquement\u00a0: la direction doit encore examiner la demande.",
+        "validee": "La direction a validé la demande. Vous êtes désormais titulaire du foyer.",
+        "refusee": "La direction a refusé la demande. Aucune permission du foyer n'est transférée.",
         "redepotLe": "Une nouvelle demande pourra être déposée à partir du {date}."
       },
       "titulaire": {
@@ -14259,11 +14334,11 @@
         "ligne": "Une demande de reprise de votre foyer a été déposée.",
         "refusEchecTitre": "Le refus n'a pas été confirmé.",
         "horsLigne": "Rien n'est envoyé. Vous pourrez refuser la demande vous-même quand la connexion sera revenue.",
-        "refusee": "Vous avez refusé cette demande. L'administration en est informée. Aucune permission de votre foyer n'est transférée."
+        "refusee": "Vous avez refusé cette demande. La direction en est informée. Aucune permission de votre foyer n'est transférée."
       },
       "notifications": {
         "refuseeParTitulaire": "Le titulaire du foyer a refusé votre demande de reprise du foyer.",
-        "attenteAdministration": "Votre demande de reprise du foyer est en attente de l'administration.",
+        "attenteAdministration": "Votre demande de reprise du foyer est en attente de la direction.",
         "validee": "Votre demande de reprise du foyer a été validée.",
         "refusee": "Votre demande de reprise du foyer a été refusée."
       }
@@ -14320,7 +14395,7 @@
         "departsSuivants": "Après le troisième départ, le délai suivant s'applique toujours.",
         "repriseDemandee": "Une demande de reprise du foyer a été déposée.",
         "repriseRefuseeParTitulaire": "La demande de reprise a été refusée par le titulaire.",
-        "repriseSansReponse": "Sans réponse dans le délai, la demande attend l'administration.",
+        "repriseSansReponse": "Sans réponse dans le délai, la demande attend la direction.",
         "repriseValidee": "La reprise du foyer a été validée.",
         "repriseRefusee": "La reprise du foyer a été refusée.",
         "dejaDansUnAutreFoyer": "L'adulte invité fait déjà partie d'un autre foyer.",
@@ -14629,7 +14704,7 @@
       "aVenir": "À venir"
     },
     "situation": {
-      "envoyee": "Votre demande est arrivée à l'administration",
+      "envoyee": "Votre demande est arrivée à la direction",
       "classeValidee": "Votre classe est prête : elle attend son enseignant",
       "enseignantAffecte": "Classe validée · enseignant affecté",
       "listeAttente": "Votre demande est en liste d'attente",
@@ -14672,7 +14747,7 @@
       "voir": "Voir le suivi des demandes"
     },
     "notification": {
-      "envoyee": "Demande de créneau {dePrenom} : votre demande est arrivée à l'administration",
+      "envoyee": "Demande de créneau {dePrenom} : votre demande est arrivée à la direction",
       "classeValidee": "Demande de créneau {dePrenom} : votre classe est prête, elle attend son enseignant",
       "enseignantAffecte": "Demande de créneau {dePrenom} : classe validée · enseignant affecté",
       "close": "Demande de créneau {dePrenom} : {motif}",
@@ -18268,7 +18343,7 @@
     "renforcerTitre": "Points à renforcer",
     "renforcerAide": "Touchez seulement l'objectif de l'étape que cet élève doit renforcer. Le reste vaut «\u00a0comme prévu\u00a0».",
     "pretBilan": "Prêt pour le petit bilan",
-    "pretBilanDetail": "L'administration planifie le petit bilan\u00a0; rien n'est automatique."
+    "pretBilanDetail": "La direction planifie le petit bilan\u00a0; rien n'est automatique."
   },
   "cahierSourates": {
     "titre": "Sourates récitées",
@@ -22737,6 +22812,8 @@
     "relire": "Relire le guide"
   },
   "avantSalle": {
+    "debutA": "Début à {heure}",
+    "debutDans": "Début à {heure}, dans {duree}",
     "entrerez": {
       "deuxOuverts": "Vous entrerez micro et caméra ouverts.",
       "microSeul": "Vous entrerez micro ouvert, caméra fermée.",
@@ -23152,6 +23229,11 @@
     }
   },
   "historiqueSeances": {
+    "ecritClasse(param=n)": {
+      "one": "L'enseignant a écrit {n} phrase à la classe",
+      "other": "L'enseignant a écrit {n} phrases à la classe"
+    },
+    "ecritTitre": "Écrit à la classe",
     "titre": "Historique des séances",
     "aRenforcerDepuis": "À renforcer depuis le cours du {numero} {mois}",
     "rienARenforcer": "Rien à renforcer",
@@ -23531,9 +23613,13 @@
     "enseignant": {
       "titre": "Séance reportée · Nouvelle date à venir",
       "proposee": "Date proposée\u00a0: {quand}.",
-      "echeance": "Sans geste de votre part avant le {quand}, l'application fixe cette date et prévient la classe.",
+      "echeance": "Sans réponse de votre part, l'application la fixera le {quand}.",
       "sansProposition": "Aucun moment libre n'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines\u00a0: choisissez la nouvelle date.",
       "relance": "L'application n'a pas trouvé de moment libre\u00a0: la direction est prévenue. Vous pouvez encore fixer la date vous-même.",
+      "suite(plural, param=n)": {
+        "one": "Voir l'autre séance",
+        "other": "Voir les {n} autres"
+      },
       "confirmer": "Confirmer cette date",
       "autre": "Choisir une autre date",
       "choisir": "Choisir la nouvelle date",

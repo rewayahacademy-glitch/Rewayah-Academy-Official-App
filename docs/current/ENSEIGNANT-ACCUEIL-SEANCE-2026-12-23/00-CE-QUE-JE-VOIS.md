@@ -96,3 +96,8 @@ Fait dans une PR à part, posée sur le lot 1. Décision : `docs/current/salle/J
 - La salle de l'enseignant s'ouvre toujours comme la page d'avant l'affiche ; cette page l'annonce près du bouton (« Vous
   entrerez micro et caméra ouverts. ») et une phrase le redit dans la salle.
 - Essai refusé, en échec ou arrêté : il entre micro et caméra fermés, et la phrase dit quoi toucher.
+
+## B2 à B5 (lot 3)
+
+Maquette faite dans la vraie application, en attente du oui du directeur : `01-PROPOSITION-CE-QUI-BOUGE.md`. B6 suit B4 (la
+carte et « Ma journée » ne disent plus la même chose dès qu'il y a deux cours) ; B7 est laissé de côté, expliqué là-bas.
