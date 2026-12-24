@@ -71,7 +71,7 @@ export const rosace = (cx: number, cy: number, em: number, n: number) => { const
 /** Le bas de la page : son numéro. À la première page d'un livre, une fois pour toutes (pilote, 23/12/2026) : un trait plus long entre deux lettres remplit la ligne, il n'allonge pas le son. `sansPoints` : au début de « Lire dans le Coran », l'élève passe de notre yâ à celui du Mushaf (pilote, 24/12/2026). */
 export const pied = (n: number, trait?: "fr" | "en", sansPoints = false) => {
   const deux = (L: string[], x: number, a: Ancre) => L.map((l, i) => t(l, x, 1640 + i * 27, 22, c.doux, { a })).join("");
-  return borne(500, 1646, 50, n) + (trait ? deux({ fr: ["Un trait plus long", "ne change pas la lecture."], en: ["A longer stroke", "does not change the reading."] }[trait], G, "start") : "") + (sansPoints ? deux(["Dans le Mushaf, le ي en fin de mot", "s'écrit sans points."], DR, "end") : "");
+  return borne(500, 1646, 50, n) + (trait ? deux({ fr: ["Un trait plus long", "ne change pas la lecture."], en: ["A longer stroke", "does not change the reading."] }[trait], G, "start") : "") + (sansPoints ? deux(["Dans le Mushaf, en fin de mot,", "le ي s'écrit sans points."], DR, "end") : "");
 };
 /** Le numéro d'une ligne, dans un petit rond, à droite. */
 export const numero = (n: number, x: number, y: number, coul: string = c.surLavis) => rond(x, y, 28, c.fond) + t(String(n), x, y + 11, 30, coul, { g: 700 });
@@ -122,7 +122,7 @@ export const ecrite = (x: string): [string, Ecriture] => (x[0] === "~" ? [x.slic
 const CORPS = 0.88;
 const encreDe = (x: string, f?: Ecriture) => { if (f) return boite(x, f); const b = boite(...ecrite(x)), k = x[0] === "~" ? CORPS : 1; return { h: b.h * k, b: b.b * k, g: b.g * k, d: b.d * k }; };
 const sommet = (X: string[], f?: Ecriture) => Math.max(...X.map((x) => encreDe(x, f).h)), fond = (X: string[], f?: Ecriture) => Math.max(...X.map((x) => encreDe(x, f).b));
-export const haute = (X: string[]) => sommet(X) + fond(X);
+export const haute = (X: string[], f?: Ecriture) => sommet(X, f) + fond(X, f);
 export const large = (x: string) => encreDe(x).g + encreDe(x).d;
 /** La ligne d'écriture qui met ces lettres au milieu de leur ligne, pas plus haut ni plus bas. */
 export const milieu = (haut: number, h: number, em: number, X: string[], f?: Ecriture) => haut + h / 2 + ((sommet(X, f) - fond(X, f)) / 2) * em;
