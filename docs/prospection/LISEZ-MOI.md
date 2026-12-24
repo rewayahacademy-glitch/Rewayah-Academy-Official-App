@@ -13,3 +13,13 @@ Lettres espagnoles et portugaises : en attente de l'accord du directeur, non pro
 ## Retrait des destinataires (pilote, 11/12/2026)
 
 Les fichiers `envois/` et `relances/` (adresses et noms d'organisations tierces, envois passés du 23/11 au 01/12) sont retirés de ce dépôt public, comme les destinataires de `supabase/migrations/20261205100000_prospection_v3_jour1.sql`. Les envois faits restent dans la production (`courriels_sortants`). Les anciennes versions restent dans l'historique Git : seul le directeur peut le purger, ou rendre le dépôt privé.
+
+## L'image en tête des lettres : sans personnage (24/12/2026)
+
+Le directeur ne veut plus des personnages dessinés. La nouvelle image montre la vraie salle de classe de l'application sous l'arche :
+`site-public/assets/courriel-organisations-{fr,en,ar}.png`, faite par `site-public/image_lettre.py`.
+
+- **Elle attend l'accord du directeur** : aucune lettre ne la montre encore.
+- Après son accord, une campagne met cette adresse dans `donnees.image.src`, et le texte `ALT` de `image_lettre.py` dans `donnees.image.alt`
+  (dans `v3/migration.py`, le nom du fichier ; dans `v3/lettres.py`, `ALT`).
+- L'ancienne (`courriel-prospection-*`) ne s'envoie plus. Elle reste à son adresse : des lettres déjà reçues l'affichent.

@@ -71,25 +71,32 @@ def langues_construites(allow_indexing: bool) -> list[str]:
 # partout »).
 VALEURS: dict[str, str] = {}
 # {seances_ind} et {minutes_ind} viennent de l'offre du cours individuel, quand la base la donne.
-_JETON = re.compile(r"\{(ouverture|enfants|adultes|seances_ind|minutes_ind)\}")
+# {visites} et {visites_article} : combien de fois et combien de temps un parent peut ecouter une seance, dit dans la langue du
+# texte (bloc_visites.clause) ; un jeton par langue, dans VALEURS_LANGUES.
+VALEURS_LANGUES: dict[str, dict[str, str]] = {}
+_JETON = re.compile(r"\{(ouverture|enfants|adultes|seances_ind|minutes_ind|visites|visites_article)\}")
 
 
-def remplir(x):
-    """Les memes textes, chaque jeton remplace par sa valeur ; listes, objets et cles compris."""
+def remplir(x, langue: str = "fr"):
+    """Les memes textes, chaque jeton remplace par sa valeur ; listes, objets et cles compris. langue : celle du texte."""
     if isinstance(x, str):
-        return _JETON.sub(lambda m: VALEURS.get(m.group(1), m.group(0)), x)
+        valeurs = {**VALEURS, **VALEURS_LANGUES.get(langue, {})}
+        return _JETON.sub(lambda m: valeurs.get(m.group(1), m.group(0)), x)
     if isinstance(x, list):
-        return [remplir(v) for v in x]
+        return [remplir(v, langue) for v in x]
     if isinstance(x, dict):
-        return {remplir(k): remplir(v) for k, v in x.items()}
+        return {remplir(k, langue): remplir(v, langue) for k, v in x.items()}
     return x
 
 
-def poser_valeurs(ouverture: int, enfants: int, adultes: int, individuel: dict | None = None) -> None:
+def poser_valeurs(ouverture: int, enfants: int, adultes: int, individuel: dict | None = None,
+                  visites: dict[str, dict[str, str]] | None = None) -> None:
     VALEURS.clear()
     VALEURS.update(ouverture=str(ouverture), enfants=str(enfants), adultes=str(adultes))
     if individuel:
         VALEURS.update(seances_ind=str(individuel["seancesParSemaine"]), minutes_ind=str(individuel["dureeMinutes"]))
+    if visites:
+        VALEURS_LANGUES.update(visites)
     _CONNUS.clear()
 
 
@@ -99,7 +106,7 @@ def textes_code(langue: str) -> dict[str, str]:
     if langue == "fr" or not fichier.exists():
         return {}
     donnees = json.loads(fichier.read_text(encoding="utf-8"))
-    return remplir({k: v for k, v in donnees.items() if not k.startswith("_")})
+    return {remplir(k): remplir(v, langue) for k, v in donnees.items() if not k.startswith("_")}
 
 
 def textes_js(langue: str) -> dict[str, str]:
@@ -134,7 +141,7 @@ def deja_traduit(texte: str, langue: str) -> bool:
             elif isinstance(x, str):
                 morceaux.append(_cle(x.replace("**", "")))
         if fichier_pages(langue).exists():
-            tous(remplir(json.loads(fichier_pages(langue).read_text(encoding="utf-8")).get("pages")))
+            tous(remplir(json.loads(fichier_pages(langue).read_text(encoding="utf-8")).get("pages"), langue))
         tous(list(textes_code(langue).values()))
         for textes in TEXTES_DES_MODULES:
             tous(list(textes.get(langue, {}).values()))
@@ -254,7 +261,7 @@ def localiser(page_html: str, langue: str, route_fr: str, origin: str, disponibl
 # Une carte d'avis passe entiere, comme un script : ses mentions sont deja dans la langue de la page, et les mots de la famille
 # restent les siens, jamais traduits ni comptes comme un oubli (DECISION-AVIS-2026-10-19).
 _CARTE_AVIS = '<article class="avis-carte'
-_SEGMENTS = re.compile(rf'({_CARTE_AVIS}.*?</article>|<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->|<[^>]+>)', re.S | re.I)
+_SEGMENTS = re.compile(rf'({_CARTE_AVIS}.*?</article>|<script\b.*?</script\b[^>]*>|<style\b.*?</style\b[^>]*>|<!--.*?--!?>|<[^>]+>)', re.S | re.I)
 _ATTRIBUTS = re.compile(r'(\b(?:alt|aria-label|title)=")([^"]*)(")')
 _PHRASE = re.compile(r"[A-Za-zÀ-ÿ]{2,}")
 

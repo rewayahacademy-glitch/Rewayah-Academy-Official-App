@@ -25,6 +25,9 @@ import unittest.mock
 from datetime import date
 from pathlib import Path
 import os as _os
+
+import balises
+
 _os.environ.setdefault("RA_LANGUES", "fr")   # ces tests portent sur le site francais ; tests/test_langues.py construit les autres langues
 
 SITE = Path(__file__).resolve().parents[1]
@@ -391,10 +394,10 @@ class PageGeneree(unittest.TestCase):
 
     def test_les_donnees_injectees_sont_celles_du_calcul(self) -> None:
         for page in (self.tarifs_html, self.accueil):
-            m = re.search(r'<script type="application/json" id="tarifs-data">(.*?)</script>', page, re.S)
-            self.assertIsNotNone(m)
+            blocs = balises.contenus(page, "script", type="application/json", id="tarifs-data")
+            self.assertEqual(len(blocs), 1)
             tarifs, _ = TARIFS.charger_tarifs(env={}, journal=lambda *_: None)
-            self.assertEqual(json.loads(m.group(1)), TARIFS.donnees_simulateur_dict(tarifs))
+            self.assertEqual(json.loads(blocs[0]), TARIFS.donnees_simulateur_dict(tarifs))
 
     def test_aucune_adresse_ni_cle_dans_le_html(self) -> None:
         # avis.js (avis en direct, directeur 06/11/2026) nomme l'en-tete « apikey » qu'il envoie ; il ne porte ni adresse ni cle :

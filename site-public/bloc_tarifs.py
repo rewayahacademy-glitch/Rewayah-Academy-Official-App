@@ -156,11 +156,34 @@ def offre_individuelle(tarifs: dict) -> dict | None:
     return tarifs.get("individuel")
 
 
+# Les visites d'un parent pendant une séance, quand la base n'en donne pas la règle : décision du directeur (31/10/2026). Le
+# seul endroit du site où ces nombres sont écrits ; les phrases viennent de bloc_visites.clause.
+VISITES_DECISION = {"visitesParSeance": 2, "secondesParVisite": 120, "secondesParSeance": 240}
+
+
+def _observation_valide(racine: dict) -> dict | None:
+    """La règle des visites (réglages observation.* de l'application) : celle de la base, celle de la décision si la base ne
+    la donne pas, ou rien. Rien, quand l'observation est fermée ou la réponse illisible : le site ne dit alors aucun nombre."""
+    if "observation" not in racine:
+        return VISITES_DECISION
+    bornes = {"visitesParSeance": (1, 50), "secondesParVisite": (10, 7200), "secondesParSeance": (10, 7200)}
+    try:
+        regle = _cles_exactes(racine["observation"], set(bornes), "observation")
+        return {cle: _entier(regle[cle], f"observation.{cle}", *bornes[cle], nul_ok=cle == "secondesParVisite") for cle in bornes}
+    except TarifsInvalides:
+        return None
+
+
+def regle_visites(tarifs: dict) -> dict | None:
+    """Combien de visites d'un parent par séance, et de combien de temps ; rien si le site ne doit donner aucun nombre."""
+    return tarifs.get("observation", VISITES_DECISION)
+
+
 def valider_tarifs(brut: object) -> dict:
     """Vérifie la réponse de `tarifs_publics()` : types, bornes, clés exactes.
-    L'offre du cours individuel est facultative : absente ou illisible, elle ne se dit pas, et elle ne fait jamais refuser
-    le reste (le site ne suivrait plus aucun réglage de la direction)."""
-    racine = _cles_exactes(brut, {"courante", "suivante", "individuel"}, "réponse", {"individuel"})
+    L'offre du cours individuel et la règle des visites sont facultatives : absentes ou illisibles, elles ne font jamais
+    refuser le reste (le site ne suivrait plus aucun réglage de la direction)."""
+    racine = _cles_exactes(brut, {"courante", "suivante", "individuel", "observation"}, "réponse", {"individuel", "observation"})
     if racine["courante"] is None:
         raise TarifsInvalides("aucune politique en vigueur")
     resultat = {"courante": _politique_valide(racine["courante"], "courante"), "suivante": None}
@@ -169,6 +192,7 @@ def valider_tarifs(brut: object) -> dict:
         if resultat["suivante"]["dateEffet"] <= resultat["courante"]["dateEffet"]:
             raise TarifsInvalides("la politique suivante doit prendre effet après la courante")
     resultat["individuel"] = _individuel_valide(racine.get("individuel"))
+    resultat["observation"] = _observation_valide(racine)
     return resultat
 
 
@@ -323,12 +347,17 @@ def calendrier_paiement(chemin: Path = TARIFS_FALLBACK) -> dict:
     return c
 
 
+CLAUSES_VISITES = ("", "")   # la règle des visites telle que la décision l'écrit, puis telle qu'elle est réglée (build_site.poser_valeurs)
+
+
 def encarts_publics(chemin: Path = TARIFS_FALLBACK) -> dict:
     """Les textes que la décision du 18/10 (consigne 3) fait publier tels quels sur les cours, les familles et le recrutement.
     Changent seulement : une espace insécable avant « $ » et « % », pour qu'un montant ne se coupe pas, le mot « classe »
-    (mot_classe), et deux points que le contrat des familles a précisés depuis (selon_contrat)."""
+    (mot_classe), deux points que le contrat des familles a précisés depuis (selon_contrat), et la règle des visites, celle
+    des réglages."""
     f = json.loads(chemin.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
-    return {cle: selon_contrat(mot_classe(re.sub(r"(\d) ([$%])", "\\1\u00a0\\2", texte))) for cle, texte in f["site_public"].items()}
+    return {cle: selon_contrat(mot_classe(re.sub(r"(\d) ([$%])", "\\1\u00a0\\2", texte))).replace(*CLAUSES_VISITES)
+            for cle, texte in f["site_public"].items()}
 
 
 def selon_contrat(texte: str) -> str:
@@ -379,6 +408,9 @@ def charger_tarifs(env: dict[str, str] | None = None, ouvrir=None, journal=print
         journal("Tarifs : lus dans la base (public.tarifs_publics), version "
                 f"{tarifs['courante']['version']}.")
         journal("Cours individuel : " + ("affiché." if offre_individuelle(tarifs) else "non affiché (la base n'en donne pas l'offre)."))
+        regle = regle_visites(tarifs)
+        journal("Visites d'un parent : " + ("règle de la décision du 31/10/2026 (la base ne la donne pas)." if regle is VISITES_DECISION
+                                            else "règle lue dans la base." if regle else "aucun nombre affiché (observation fermée, ou réponse illisible)."))
         return tarifs, "base"
     except LookupError as erreur:
         raison = f"{erreur}"
