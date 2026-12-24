@@ -177,3 +177,16 @@ Trouvées par la seconde relecture, en relisant la quatrième partie du livre de
 - Une famille en retard de paiement, ou suspendue, garde le Coran et Juz 'Amma en grands mots. Les quatre autres livres suivent la règle de tout document des cours : ils demandent un accès payé.
 - Un livre fermé par la direction reste fermé à tous, Juz 'Amma compris ; l'âge compte toujours.
 - La migration `20261226280200_juz_amma_ouvert.sql` est dans la PR #1096, telle qu'elle avait été préparée, avec son essai. Le pilote l'installe après `20261226280000`.
+
+## 11. Les cinq livres sont ouverts aux inscrits (directeur, 24/12/2026)
+
+« Ouvre les cinq livres aux inscrits maintenant » (transmis par le pilote, 05 h 53 UTC). La migration `20261226280100` est installée depuis 05 h 52 UTC. Relu en production, en lecture seule, à 06 h 04 UTC : les cinq livres sont « inscrits », publiés, aucun n'est archivé.
+
+- Ce qui se fusionne maintenant se voit le jour même chez les élèves et les familles : plus rien n'arrive derrière une porte fermée.
+- « Lire avec les voyelles » et l'anglais des livres dessinés restent fermés, jusqu'à leur relecture.
+
+## 12. Chaque support, en texte et en version jouée (directeur, 24/12/2026, transmis par le pilote à 05 h 53 puis 05 h 55 UTC)
+
+Le directeur a commandé chaque support « en texte et en version jouée ». Le film des parents attend un premier jeu, vrai, dans l'application. Ordre du pilote : juste après #1098, **un** jeu sur « Apprendre à lire » (les lettres), repris de la maquette, pas inventé ; ni son du Coran synthétique, ni musique, ni classement. Les ornements de Juz 'Amma, « ahad » et les paroles après la prière passent après.
+
+Proposé au pilote à 06 h 04 UTC, **en attente de son accord, rien n'est codé** : « Les points », l'étape 2 de la leçon ب ت ث (`images/jeu-des-points-maquette.png`).
