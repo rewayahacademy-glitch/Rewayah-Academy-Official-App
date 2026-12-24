@@ -69,6 +69,22 @@ void main() {
     );
   });
 
+  test('la part de l enseignant par public : lue quand le serveur la rend, '
+      'absente sinon', () {
+    final RepartitionPaiement avant = politiqueFamilleJson(_brut())
+        .repartition!;
+    expect(avant.partEnseignantEnfant, isNull);
+    expect(avant.partEnseignantAdulte, isNull);
+    final Map<String, dynamic> j = _brut();
+    (j['repartition'] as Map<String, dynamic>).addAll(<String, dynamic>{
+      'partEnseignantEnfant': 450,
+      'partEnseignantAdulte': 470,
+    });
+    final RepartitionPaiement apres = politiqueFamilleJson(j).repartition!;
+    expect(apres.partEnseignantEnfant, 450);
+    expect(apres.partEnseignantAdulte, 470);
+  });
+
   test('sans repartition publiee : null, pas une erreur', () {
     final Map<String, dynamic> j = _brut()..['repartition'] = null;
     expect(politiqueFamilleJson(j).repartition, isNull);
