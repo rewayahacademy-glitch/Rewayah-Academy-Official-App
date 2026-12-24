@@ -429,12 +429,16 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
   /// jours.
   Future<String> _relireOffre() async {
     final OffreIndividuelle? avant = _offre;
+    final PrixAccorde? accordAvant = _accorde;
     ref
       ..invalidate(offreDesCoursProvider)
       ..invalidate(formatsFoyerProvider);
     final OffreIndividuelle? apres = (await ref.read(
       offreDesCoursProvider.future,
     )).individuel;
+    // Le prix accorde aussi : la phrase dit ce qui a change, jamais d'apres
+    // l'ancienne lecture.
+    await ref.read(formatsFoyerProvider.future);
     if (!mounted) return '';
     final int n = apres?.seancesParSemaine ?? 3;
     final bool memesSeances = apres != null && avant?.seancesParSemaine == n;
@@ -447,6 +451,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     );
     if (memesSeances &&
         apres.dureeMinutes == avant?.dureeMinutes &&
+        accordAvant == null &&
         _accorde == null &&
         !VersionMagasin.active) {
       return t.choixCours.prixChange(

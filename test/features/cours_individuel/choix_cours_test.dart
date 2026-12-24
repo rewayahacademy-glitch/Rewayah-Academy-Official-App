@@ -138,8 +138,16 @@ class _Formats implements PortFormatCours {
   bool aChoisi = true;
   String eleve = 'e1';
 
+  /// Ce que la lecture attend avant de repondre ; nul : rien.
+  Future<void> Function()? attente;
+
   @override
-  Future<Map<String, FormatEleve>> lire() async => <String, FormatEleve>{
+  Future<Map<String, FormatEleve>> lire() async {
+    await attente?.call();
+    return _lus();
+  }
+
+  Map<String, FormatEleve> _lus() => <String, FormatEleve>{
     eleve: (
       format: format,
       demande: demande,
@@ -806,6 +814,50 @@ void main() {
       expect(f.cles.first, isNot(f.cles.last));
       expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
     });
+
+    PrixAccorde accord(int individuel) => PrixAccorde(
+      classe: const Montant(4000, 'USD'),
+      individuel: Montant(individuel, 'USD'),
+      offert: false,
+      dernierMois: DateTime(2027, 3),
+    );
+    for (final (String cas, PrixAccorde? avant, PrixAccorde? apres)
+        in <(String, PrixAccorde?, PrixAccorde?)>[
+          ('apparait', null, accord(6000)),
+          ('change', accord(6000), accord(7000)),
+          ('prend fin', accord(6000), null),
+        ]) {
+      testWidgets('un prix accorde $cas : relisez, jamais « le prix a change » '
+          'sur le prix public', (WidgetTester tester) async {
+        final _Formats f = _Formats(FormatCours.individuel)
+          ..accorde = avant
+          ..refus = RefusChoixVitrine.offreChangee;
+        await _creneaux(tester, f);
+        await _joursEtHeure(tester);
+        await _toucher(tester, find.text(t.commun.continuer));
+        // L'accord revient apres l'offre : l'ecran l'attend.
+        f
+          ..accorde = apres
+          ..attente = () =>
+              Future<void>.delayed(const Duration(milliseconds: 300));
+        await _toucher(tester, find.text(t.vitrine.envoyer));
+        expect(f.lues.single.accorde, (mineur: avant?.individuel.mineur));
+        expect(find.text(t.choixCours.offreChangee), findsOneWidget);
+        expect(
+          find.text(
+            t.choixCours.prixChange(
+              prix: formaterMontant(const Montant(7900, 'USD')),
+            ),
+          ),
+          findsNothing,
+        );
+        f
+          ..attente = null
+          ..refus = null;
+        await _toucher(tester, find.text(t.vitrine.envoyer));
+        expect(f.lues.last.accorde, (mineur: apres?.individuel.mineur));
+      });
+    }
 
     testWidgets('le nombre de seances change : retour aux jours, avec la '
         'phrase', (WidgetTester tester) async {
