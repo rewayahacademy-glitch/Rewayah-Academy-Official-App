@@ -974,13 +974,13 @@ DEMANDES_INDIVIDUEL = {
 _DEMANDE_INDIVIDUEL = {"v": "contact"}
 # En classe, le premier mois se paie avec la demande ; en cours individuel, jamais avant qu'un enseignant soit trouvé et que les
 # jours, l'heure et le prix soient écrits (contrat des familles, article 2 ; pilote, 24/12/2026). La carte et l'Aide le disent :
-# sans cela, on lui appliquerait la phrase de la classe. A l'inscription, la famille lit le prix avant de demander et propose elle-meme
-# ses jours et son heure (application, « Demander un cours individuel »).
+# sans cela, on lui appliquerait la phrase de la classe. A l'inscription, la famille lit le prix avant de demander ; une fois acceptee, elle
+# propose elle-meme ses jours et son heure (application, « Demander un cours individuel »).
 PAYER_INDIVIDUEL = {
     "contact": ("Vous ne payez rien avec la demande. Quand un enseignant est trouvé, nous vous écrivons les jours, l’heure et le prix ;"
                 " vous payez ensuite."),
-    "inscription": ("Vous proposez vos jours et votre heure, et nous cherchons un enseignant libre. Vous ne payez rien avec la demande,"
-                    " seulement quand il est trouvé."),
+    "inscription": ("Une fois votre compte ouvert, vous proposez vos jours et votre heure, et nous cherchons un enseignant libre."
+                    " Vous ne payez rien avec la demande, seulement quand l’enseignant est trouvé."),
 }
 PAYER_INDIVIDUEL_COURT = "Pour un cours individuel, vous payez seulement quand un enseignant est trouvé."
 # L'application le dit avant la demande (« Aucun délai n'est promis ») : l'Aide aussi.
@@ -1033,8 +1033,7 @@ def question_individuel() -> dict:
     """La question de l'Aide : elle renvoie a Tarifs pour le prix et la duree, dits a un seul endroit."""
     etat = _DEMANDE_INDIVIDUEL["v"]
     liens = [{"label": "Voir le prix du cours individuel", "href": "/fr/tarifs#cours-individuel"}]
-    if etat == "contact":
-        liens.append({"label": "Nous contacter", "href": "/fr/contact"})
+    liens.append({"label": "Nous contacter", "href": "/fr/contact"} if etat == "contact" else {"label": "Commencer mon inscription", "href": INSCRIPTION})
     return {"id": "cours-individuel", "title": "Peut-on demander un cours individuel ?", "links": liens,
             "paragraphs": ["Oui. L’élève est alors seul avec son enseignant et avance à son rythme.",
                            DEMANDES_INDIVIDUEL[etat], PAYER_INDIVIDUEL[etat], *([DELAI_INDIVIDUEL] if etat == "inscription" else [])]}

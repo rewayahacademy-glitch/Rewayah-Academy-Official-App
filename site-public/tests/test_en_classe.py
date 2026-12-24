@@ -205,7 +205,7 @@ class EnClasse(unittest.TestCase):
                 self.assertNotRegex(dite(langue, phrase), r"(?i)garanti|guarant|garant|مضمون|\d")
         tarifs = dict(B.tarifs_mod.tarifs_depuis_fichier(), individuel=dict(OFFRE))
         for etat, debut, liens in (("contact", "Pour le demander, écrivez-nous.", ["/fr/tarifs#cours-individuel", "/fr/contact"]),
-                                   ("inscription", "Il se demande à l’inscription.", ["/fr/tarifs#cours-individuel"])):
+                                   ("inscription", "Il se demande à l’inscription.", ["/fr/tarifs#cours-individuel", "/connexion"])):
             with unittest.mock.patch.dict(B._DEMANDE_INDIVIDUEL, {"v": etat}):
                 bloc = B.carte_individuel(tarifs)
                 self.assertIn(debut, _simple(bloc))
