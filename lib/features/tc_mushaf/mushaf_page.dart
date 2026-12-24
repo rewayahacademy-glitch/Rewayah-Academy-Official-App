@@ -773,7 +773,17 @@ class _Corps extends StatelessWidget {
         libelleSuivante: t.eleve.coran.pageSuivante,
         onPrecedente: precedente == null ? null : () => onAller(precedente),
         onSuivante: suivante == null ? null : () => onAller(suivante),
-        child: rendu,
+        // Au doigt, une tablette se feuillette comme le telephone, les fleches
+        // en plus ; a la souris, le texte garde sa selection. La page du mushaf
+        // a deja son feuilletage.
+        child: mode == ModeRenduCoran.mushaf || !AppDefilement.tactile
+            ? rendu
+            : FeuilletageDesModes(
+                mode: mode,
+                page: page,
+                nombrePages: nombrePages,
+                onAller: onAller,
+              ),
       );
     }
     if (balayage) {
@@ -802,9 +812,10 @@ class _Corps extends StatelessWidget {
   }
 }
 
-/// Le feuilletage des rendus « lecture agrandie » et « focus » sur telephone :
-/// un feuillet par page, glisse de la droite vers la gauche comme un mushaf, la
-/// page suivante arrivant de la gauche, meme en interface francaise.
+/// Le feuilletage des rendus « lecture agrandie » et « focus » au doigt
+/// (telephone et tablette) : un feuillet par page, glisse de la droite vers la
+/// gauche comme un mushaf, la page suivante arrivant de la gauche, meme en
+/// interface francaise.
 class FeuilletageDesModes extends StatefulWidget {
   /// Cree le feuilletage.
   const FeuilletageDesModes({
