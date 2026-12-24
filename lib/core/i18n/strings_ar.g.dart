@@ -18715,7 +18715,7 @@ class _Traductions$h18$enseignant$ar extends Traductions$h18$enseignant$fr {
 	// Translations
 	@override String get titre => 'حصة مؤجّلة · الموعد الجديد قريبًا';
 	@override String proposee({required Object quand}) => 'الموعد المقترح: ⁨${quand}⁩.';
-	@override String echeance({required Object quand}) => 'إن لم يصلنا ردّكم، ثبّته التطبيق ⁨${quand}⁩.';
+	@override String echeance({required Object quand}) => 'إن لم يصلنا ردكم، ثبّته التطبيق ⁨${quand}⁩.';
 	@override String get sansProposition => 'لم يُعثر على وقت فارغ لكم ولطلابكم في الأسابيع الأربعة القادمة: اختاروا الموعد الجديد.';
 	@override String get relance => 'لم يجد التطبيق وقتًا فارغًا: أُبلغت الإدارة. يمكنكم مع ذلك تحديد الموعد بأنفسكم.';
 	@override String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
