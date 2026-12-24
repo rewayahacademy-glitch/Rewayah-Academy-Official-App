@@ -28,14 +28,16 @@
 
 ## 3. La chaîne, geste par geste
 
-### « Reprendre » (premier lot, morceau b), écrite le 24/12/2026 avant le code
+### « Reprendre » (premier lot, morceau b), écrite le 24/12/2026 avant le code, mise au vrai du code le même soir
+
+**Accordé par le pilote** (24/12, 19 h 56 : « les trois choix sont accordés ») : la carte, la rangée du parent, le Coran ouvert à la dernière page. **Deux conditions** : « page 1 » et « Aller à » restent à un geste, et en séance rien ne change ; la place d'un enfant avancée par son parent se dit sur l'objet, « pour que l'enseignant ne la prenne pas pour une lecture de l'élève seul ».
 
 **En une phrase : la place s'écrit quand on lit une page, jamais quand on regarde une liste.** « Le lecteur » veut dire : la personne dont on garde la place, soi-même ou l'enfant avec qui un parent lit.
 
 | La question | La réponse |
 |---|---|
 | **Qui écrit la place ?** | La personne qui lit, pour elle-même. Un parent, pour l'enfant qu'il a choisi. Personne d'autre : ni l'enseignant, ni la direction, ni la salle, ni une notification |
-| **Quand ?** | Dans un livre : quand une page est restée une seconde sous les yeux, la première comprise. Dans le Coran : trois secondes après avoir tourné une page, comme aujourd'hui. Un document qui s'ouvre ailleurs (un PDF) : on retient seulement qu'il a été ouvert |
+| **Quand ?** | Dans un livre : quand une page est restée une seconde sous les yeux, la première comprise. Dans le Coran : trois secondes après avoir tourné une page, au doigt, à la flèche ou par « Aller à ». (Jusque-là, au téléphone, tourner une page au doigt ne gardait rien : trouvé en écrivant les essais.) Une page posée par l'application ou par la classe n'est pas une page lue. Un document qui s'ouvre ailleurs (un PDF) : on retient seulement qu'il a été ouvert |
 | **Ce qui n'écrit rien** | Ouvrir la Bibliothèque, passer d'un rayon à l'autre, lire la carte « Reprendre », ouvrir « Aller à », regarder la page d'un document, suivre l'enseignant en salle. Un essai le prouve : la même demande passe dans une base ouverte en lecture seule |
 | **Où ?** | Sur l'appareil tout de suite ; sur le compte cinq secondes après la dernière page tournée, ou en quittant le livre. Sans réseau, la place attend sur l'appareil et part à la prochaine occasion |
 | **Deux appareils ?** | La lecture la plus récente l'emporte. Une horloge en avance est ramenée à l'heure du serveur |
@@ -49,18 +51,23 @@
 | Qui | Ce qu'il voit |
 |---|---|
 | **Celui qui lit** (élève, adulte, enseignant) | En haut de sa Bibliothèque, une seule carte, « Reprendre » : le dernier document lu, l'endroit en mots (« Leçon 3, lignes 4 à 7 », « Al-Mulk, versets 1 à 12 »), la page (« page 12 sur 139 ») et depuis quand (« aujourd'hui », « hier », « il y a 3 jours », puis la date). Un appui ouvre à cette page. Sous chaque livre commencé, « page 12 sur 139 ». Jamais rien commencé : ni carte, ni numéro |
-| **Le parent** | Au-dessus de la carte, une rangée « Moi · Aïcha · Bilal », la même que sur son accueil ; l'enfant choisi là-bas est déjà choisi ici. La carte, les pages et l'affichage du livre sont ceux de l'enfant. Le livre le dit en haut : « Avec Aïcha ». Ce qu'ils lisent ensemble avance la place d'Aïcha ; « Moi » a la sienne. Sans enfant, pas de rangée |
-| **L'enfant**, sur son compte | Il reprend là où ils se sont arrêtés ensemble |
-| **L'enseignant**, de ses élèves | Rien de neuf : comme aujourd'hui, la dernière place de chacun dans le Coran, dans la liste de sa classe. Les livres viennent au second lot |
+| **Le parent** | Au-dessus de la carte, une rangée « Qui lit ? » : « Moi · Aïcha · Bilal », la même que sur son accueil. S'il a choisi un enfant là-bas, il est déjà choisi ici ; sinon, c'est « Moi » : la place d'un enfant n'avance jamais sans que son parent l'ait choisi. La carte, les pages et l'affichage du livre sont ceux de l'enfant. Le livre le dit en haut : « Avec Aïcha ». Ce qu'ils lisent ensemble avance la place d'Aïcha ; « Moi » a la sienne. Sans enfant, pas de rangée |
+| **L'enfant**, sur son compte | Il reprend là où ils se sont arrêtés ensemble. La carte le dit : « Lu avec un parent » |
+| **L'enseignant**, de ses élèves | Comme aujourd'hui, la dernière place de chacun dans le Coran, dans la liste de sa classe, sur la fiche de l'élève et au point de fin de séance. **Quand un parent lisait avec lui, la phrase le dit** : « Page 24 atteinte, lue avec un parent », tant que l'élève n'a pas lu seul depuis. Si l'application ne sait pas qui a lu, elle ne montre pas la page. Les livres viennent au second lot |
 | **La direction** | Un livre se rouvre à sa page. Sa liste de gestion ne change pas. Elle ne voit la place de personne de plus qu'aujourd'hui |
 
-**L'affichage suit le compte.** L'âge, la fille ou le garçon, « Lecture et sens » : ceux du lecteur (de l'enfant quand on lit avec lui). La grille ou la liste : ceux de la personne connectée. Au premier livre ouvert, l'âge vient du profil ; les 14 à 17 ans arrivent enfin en « 14 à 17 ans ». En salle, rien ne change : l'affichage de la classe reste celui que l'enseignant a choisi.
+**L'affichage suit le compte.** L'âge, la fille ou le garçon, « Lecture et sens » : ceux du lecteur (de l'enfant quand on lit avec lui). La grille ou la liste : ceux de la personne connectée. **Au premier livre ouvert, l'âge et « garçon » ou « fille » viennent du profil** (idée N, pilote, 19 h 49 : « jamais redemander ce que le profil sait ») ; on ne les demande que s'ils y manquent, et ce que la personne choisit elle-même passe avant. Les 14 à 17 ans arrivent enfin en « 14 à 17 ans ». En salle, rien ne change : l'affichage de la classe reste celui que l'enseignant a choisi.
 
-**Le Coran s'ouvre à la dernière page lue, comme un livre.** Aujourd'hui il s'ouvre à la page 1, avec une languette « Revenir page 34 » pendant quelques secondes. Dans une séance, rien ne change.
+**Le Coran s'ouvre à la dernière page lue, comme un livre.** Avant, il s'ouvrait à la page 1, avec une languette « Revenir page 34 » pendant quelques secondes. La même languette dit maintenant « Revenir page 1 » ; elle s'efface seule, et le signet de l'en-tête la rappelle d'un appui. Après « Aller à », elle propose la page quittée. Dans une séance, rien ne change : le Coran ne bouge pas de lui-même.
 
 **« Revenir où j'étais ».** Après « Aller à », la même feuille porte en première ligne l'endroit d'avant. Rien de flottant sur la page.
 
-**En base** (une migration, ajouts seulement ; le modèle est celui des marque-pages du Moushaf, installé le 23/12) : une petite table fermée pour l'affichage ; une seule fonction, qui reçoit les places de l'appareil et rend celles du compte (une liste vide ne fait que lire) ; elle n'accepte que soi-même, ou un élève mineur de son foyer pour un tuteur. Les places vont dans les tables qui existent : `library_reading_position`, et `student_reading_position` pour le Coran d'un élève. **Un compte supprimé** : son profil devient anonyme, comme aujourd'hui ; il ne reste que « page 12 d'un livre », sans nom. La copie de ses données, que chacun peut demander, reçoit aussi ces places.
+**En base** (deux migrations, ajouts seulement, moins de 15 Ko chacune ; écrites, relues par personne encore, pas installées) :
+
+1. `20261226400000_reprendre_terrain.sql` : deux petites tables fermées (l'affichage de chacun ; « lu avec un parent »), et ce que l'enseignant a le droit d'en lire. « Lu avec un parent » ne vaut que pour la place exacte que le parent a écrite : dès que l'élève lit seul, la phrase tombe d'elle-même.
+2. `20261226400100_reprendre_ma_lecture.sql` : une seule fonction, qui reçoit les places de l'appareil et rend celles du compte (une liste vide ne fait que lire) ; elle n'accepte que soi-même, ou un élève mineur de son foyer pour un tuteur.
+
+Les places vont dans les tables qui existent : `library_reading_position`, et `student_reading_position` pour le Coran d'un élève. **Un compte supprimé** : son profil devient anonyme, comme aujourd'hui ; il ne reste que « page 12 d'un livre », sans nom. La copie de ses données, que chacun peut demander, reçoit aussi ces places. Preuve : la base rejouée du début (855 migrations), 64 contrôles verts ; 36 fautes posées exprès, toutes vues.
 
 **Changer l'affichage** (écrit, #1128). Un petit dessin en haut, toujours là : l'enfant, l'adolescent ou l'adulte (la fille ou la femme aussi). Un appui ouvre le choix, sans voile sur la page : elle change dessous, à la même ligne. Gardé avec le compte (morceau b) ; en salle, par classe. Et **les pages elles-mêmes changent** d'un âge à l'autre dans les livres dessinés, dès la première.
 
