@@ -27,12 +27,14 @@ import 'package:rewayah_academy/core/tc_bibliotheque/catalogue_supabase.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/donnees_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/ouvreur_onglet.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/ouvrir_ressource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/port_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/recherche_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/vignettes_supabase.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_telechargement.dart';
 import 'package:rewayah_academy/core/tc_telechargement/telechargement_supabase.dart';
+import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 
 import '../../router/support_routeur.dart';
 import '../../support/harnais.dart' hide FauxServiceReseau;
@@ -52,6 +54,30 @@ class _Liens extends ArtefactsLocaux {
     demandes++;
     return Future<Uri>.value(_lecture);
   }
+}
+
+/// Un onglet ouvert d'avance, dont les gestes se lisent.
+class _Onglet implements OngletEnAttente {
+  final List<String> gestes = <String>[];
+
+  @override
+  void mener(Uri lien) => gestes.add('$lien');
+
+  @override
+  void fermer() => gestes.add('ferme');
+}
+
+/// Un serveur qui refuse la lecture.
+class _Refus extends _Liens {
+  @override
+  Future<Uri> lienLecture(String resourceVersionId) =>
+      Future<Uri>.error(const EchecArtefact('lecture refusee'));
+}
+
+class _Panne extends _Liens {
+  @override
+  Future<Uri> lienLecture(String resourceVersionId) =>
+      Future<Uri>.error(Exception('reseau'));
 }
 
 final List<LibraryResource> _catalogue = <LibraryResource>[
@@ -255,6 +281,189 @@ void main() {
       );
       expect(find.text('Le livre de lecture'), findsOneWidget);
       expect(find.text('Un site de reference'), findsOneWidget);
+    });
+  });
+
+  // MOUSHAF-2312 (directeur, 23/12/2026 : « on clique sur une couverture et
+  // c'est ouvert »).
+  group('toucher une carte ouvre le document', () {
+    String chemin(GoRouter r) => r.routerDelegate.currentConfiguration.uri.path;
+
+    Future<GoRouter> monterEnseignant(
+      WidgetTester tester,
+      List<Override> surcharges,
+    ) => monterRouteur(
+      tester,
+      Routes.tcBibliotheque,
+      source: FausseSourceSession(sessionActive(AppRole.teacher)),
+      taille: const Size(1200, 2600),
+      surcharges: surcharges,
+    );
+
+    testWidgets('le Coran : le lecteur, sans page intermediaire', (
+      tester,
+    ) async {
+      final GoRouter r = await monterEnseignant(tester, _surcharges());
+      await tester.tap(find.text('Le Coran'));
+      await stabiliser(tester);
+      expect(find.byType(MushafPage), findsOneWidget);
+      expect(chemin(r), isNot('${Routes.tcBibliotheque}/coran'));
+    });
+
+    testWidgets('un PDF : son lien de lecture, demande une fois', (
+      tester,
+    ) async {
+      final _Liens depot = _Liens();
+      final List<Uri> ouverts = <Uri>[];
+      final GoRouter r = await monterEnseignant(
+        tester,
+        _surcharges(
+          depot: depot,
+          ouvreur: (Uri lien) {
+            ouverts.add(lien);
+            return true;
+          },
+        ),
+      );
+      await tester.tap(find.text('Le livre de lecture'));
+      await stabiliser(tester);
+      expect(ouverts, <Uri>[_lecture]);
+      expect(depot.demandes, 1);
+      expect(chemin(r), Routes.tcBibliotheque);
+    });
+
+    testWidgets('l onglet s ouvre sous le doigt, puis recoit le lien', (
+      tester,
+    ) async {
+      final _Onglet onglet = _Onglet();
+      await monterEnseignant(tester, <Override>[
+        ..._surcharges(depot: _Liens(), ouvreur: (Uri _) => false),
+        ongletEnAttenteProvider.overrideWithValue(() => onglet),
+      ]);
+      await tester.tap(find.text('Le livre de lecture'));
+      await stabiliser(tester);
+      expect(onglet.gestes, <String>['$_lecture']);
+    });
+
+    testWidgets('le serveur refuse (droit absent, non achete) : rien ne '
+        's ouvre, la page du document le dit', (tester) async {
+      final _Onglet onglet = _Onglet();
+      final GoRouter r = await monterEnseignant(tester, <Override>[
+        ..._surcharges(depot: _Refus(), ouvreur: (Uri _) => fail('ouvert')),
+        ongletEnAttenteProvider.overrideWithValue(() => onglet),
+      ]);
+      await tester.tap(find.text('Le livre de lecture'));
+      await stabiliser(tester);
+      expect(onglet.gestes, <String>['ferme']);
+      expect(chemin(r), '${Routes.tcBibliotheque}/pdf');
+      expect(find.text(t.tc.bibliotheque.rendu.lienIndisponible), findsOne);
+      expect(
+        find.byKey(const ValueKey<String>('rendu-ouvrir')),
+        findsNothing,
+        reason: 'un refus ne porte pas de bouton qui echouerait',
+      );
+    });
+
+    for (final (String cas, String Function() phrase, List<Override> sur)
+        in <(String, String Function(), List<Override>)>[
+          (
+            'hors ligne',
+            () => t.tc.bibliotheque.rendu.lienHorsLigne,
+            _surcharges(
+              depot: _Liens(),
+              horsLigne: true,
+              ouvreur: (Uri _) => fail('ouvert'),
+            ),
+          ),
+          (
+            'l onglet est bloque',
+            () => t.tc.bibliotheque.rendu.lienBloque,
+            _surcharges(depot: _Liens(), ouvreur: (Uri _) => false),
+          ),
+          (
+            'la demande tombe en panne',
+            () => t.tc.bibliotheque.rendu.lienEchec,
+            _surcharges(depot: _Panne(), ouvreur: (Uri _) => fail('ouvert')),
+          ),
+        ]) {
+      for (final AppRole role in <AppRole>[AppRole.teacher, AppRole.student]) {
+        // Hors ligne, la carte de l'enseignant le dit elle-meme (test suivant).
+        if (cas == 'hors ligne' && role == AppRole.teacher) continue;
+        testWidgets('$cas (${role.name}) : la page du document le dit, et '
+            'propose de reessayer', (tester) async {
+          await monterRouteur(
+            tester,
+            role == AppRole.teacher
+                ? Routes.tcBibliotheque
+                : Routes.eleveApprendre,
+            source: FausseSourceSession(sessionActive(role)),
+            taille: const Size(1200, 2600),
+            surcharges: sur,
+          );
+          await tester.tap(find.text('Le livre de lecture'));
+          await stabiliser(tester);
+          expect(find.text(phrase()), findsOne);
+          expect(find.text(t.tc.bibliotheque.rendu.reessayer), findsOne);
+        });
+      }
+    }
+
+    testWidgets('hors ligne, la carte de l enseignant dit pourquoi elle ne '
+        's ouvre pas', (tester) async {
+      final GoRouter r = await monterEnseignant(
+        tester,
+        _surcharges(
+          depot: _Liens(),
+          horsLigne: true,
+          ouvreur: (Uri _) => fail('ouvert'),
+        ),
+      );
+      expect(
+        find.text(t.tc.bibliotheque.message.horsLigneNonTelecharge),
+        findsWidgets,
+      );
+      await tester.tap(find.text('Le livre de lecture'));
+      await stabiliser(tester);
+      expect(chemin(r), Routes.tcBibliotheque);
+    });
+
+    test('la cause ne se lit qu une fois, et pour ce document seulement', () {
+      final CauseOuverture causes = CauseOuverture()
+        ..poser('v1', EchecOuverture.bloque);
+      expect(causes.prendre('v1'), EchecOuverture.bloque);
+      expect(causes.prendre('v1'), isNull);
+      causes.poser('v1', EchecOuverture.echec);
+      expect(causes.prendre('v2'), isNull);
+    });
+
+    testWidgets('un lien externe : sa page, qui demande avant de quitter '
+        'l application', (tester) async {
+      final GoRouter r = await monterEnseignant(
+        tester,
+        _surcharges(ouvreur: (Uri _) => fail('ouvert sans accord')),
+      );
+      await tester.tap(find.text('Un site de reference'));
+      await stabiliser(tester);
+      expect(chemin(r), '${Routes.tcBibliotheque}/lien');
+    });
+
+    testWidgets('« A propos » mene a la page du document, sans mot technique', (
+      tester,
+    ) async {
+      final GoRouter r = await monterEnseignant(tester, _surcharges());
+      await tester.tap(
+        find.bySemanticsLabel(
+          t.tc.bibliotheque.action.details(titre: 'Le Coran'),
+        ),
+      );
+      await stabiliser(tester);
+      expect(chemin(r), '${Routes.tcBibliotheque}/coran');
+      final RegExp technique = RegExp('pageable|searchable|madina|hafs-604');
+      expect(_textes(tester).where(technique.hasMatch), isEmpty);
+      expect(
+        find.text(t.tc.bibliotheque.message.aucunTelechargement),
+        findsNothing,
+      );
     });
   });
 

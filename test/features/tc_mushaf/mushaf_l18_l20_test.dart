@@ -22,6 +22,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
 import 'package:rewayah_academy/core/tc_coran/etat_lecture_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
@@ -317,9 +318,21 @@ void main() {
         isTrue,
       );
       expect(find.byTooltip(t.tc.coran.marquePages.retirer), findsOneWidget);
+      // MOUSHAF-2312 : un ruban pend sur la page, au-dessus de la premiere
+      // ligne, et l'icone est pleine.
+      final Finder ruban = find.byKey(PageMadina15.cleSignet);
+      expect(ruban, findsOneWidget);
+      expect(
+        tester.getRect(ruban).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(cleLigneMadina15(1)).first).top,
+        ),
+      );
+      expect(find.byIcon(AppIcons.signet.actif), findsOneWidget);
       await tester.pump(const Duration(seconds: 4));
       await tester.tap(find.byKey(MushafPage.marquePageKey));
       await tester.pump();
+      expect(ruban, findsNothing);
       expect(
         _conteneur(tester).read(preferencesMushafProvider).marquePages,
         isEmpty,

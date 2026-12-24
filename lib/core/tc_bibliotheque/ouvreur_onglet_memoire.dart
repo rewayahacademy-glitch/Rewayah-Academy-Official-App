@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../fichiers/ouvrir_onglet_memoire.dart';
 import '../telephone/telephone_android.dart';
+import 'ouvreur_onglet.dart' show OngletEnAttente;
 
 /// Hors navigateur : le telephone ouvre le lien dans l'application installee
 /// sur Android. Ailleurs (iPhone, bureau, tests), rien ne l'ouvre : l'ecran ne
@@ -15,3 +16,6 @@ bool _ouvrir(Uri lien) {
   unawaited(ouvrirDansUnOnglet(lien));
   return true;
 }
+
+/// Hors navigateur, aucun onglet d'avance : rien n'y est bloque.
+OngletEnAttente? ouvrirOngletEnAttente() => null;

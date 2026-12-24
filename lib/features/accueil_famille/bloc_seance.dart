@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/controle/service_controle.dart' show graceApresFin;
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
@@ -59,6 +60,7 @@ class AffichageSeance {
     this.horlogeClasse,
     this.ouvertureAvant = seuilOuvertureSalle,
     this.avantDebut = true,
+    this.apresFin = false,
     this.numero,
     this.classePublic,
     this.classeGenre,
@@ -98,10 +100,17 @@ class AffichageSeance {
     final EtatSeanceFamille brut = etatSeanceFamille(
       seance,
       maintenantServeurUtc: maintenantServeurUtc,
+      grace: horlogeClasse?.graceApresFin ?? graceApresFin,
     );
+    // Sans fenetre lisible pour la seance, l'horloge de la classe tranche avant
+    // tout calcul, « terminee » comprise ; seul un statut clos passe devant.
+    final bool sansFenetre =
+        brut == EtatSeanceFamille.horaireIncertain ||
+        seance.fenetre == null &&
+            etatSeanceFamille(seance, maintenantServeurUtc: null) ==
+                EtatSeanceFamille.horaireIncertain;
     final SessionClockVM? porte =
-        brut == EtatSeanceFamille.horaireIncertain &&
-            horlogeConfirmeLaPorte(horlogeClasse, seance)
+        sansFenetre && horlogeConfirmeLaPorte(horlogeClasse, seance)
         ? horlogeClasse
         : null;
     final HorlogeAffichee? foyer = seance.heureFoyer;
@@ -158,6 +167,10 @@ class AffichageSeance {
           (maintenantServeurUtc ?? maintenantAppareilUtc ?? DateTime.now())
               .toUtc()
               .isBefore(seance.debutUtc.toUtc()),
+      apresFin:
+          !(maintenantServeurUtc ?? maintenantAppareilUtc ?? DateTime.now())
+              .toUtc()
+              .isBefore(seance.finPrevueUtc.toUtc()),
       // L'academie se dit « Heure de La Mecque », jamais « Riyadh » ; une
       // classe restee dans un autre fuseau garde « Heure de la classe ».
       heureClasse: classe == null
@@ -228,6 +241,9 @@ class AffichageSeance {
   /// Vrai avant l'heure de debut (voir [AffichageSeance.depuis]).
   final bool avantDebut;
 
+  /// Vrai apres l'heure de fin : il n'y a plus d'ouverture a verifier.
+  final bool apresFin;
+
   /// L'ouverture ne se verifie pas : etat incertain, ou a venir sans compte a
   /// rebours (aucun instant serveur).
   bool get _incertain =>
@@ -236,12 +252,14 @@ class AffichageSeance {
 
   /// Vrai quand la ligne d'etat demande de recharger : l'heure du cours est
   /// la, et l'ouverture de la salle ne se verifie toujours pas (K-59).
-  bool get aRecharger => _incertain && !avantDebut;
+  bool get aRecharger => _incertain && !avantDebut && !apresFin;
 
   /// Le texte de l'ouverture non verifiee : avant l'heure, quand le bouton
   /// parait ; a l'heure, quoi faire.
   String get _texteIncertain => avantDebut
       ? t.tuteur.accueil.horaireIncertainAvant(n: ouvertureAvant.inMinutes)
+      : apresFin
+      ? t.tuteur.accueil.horaireIncertainApres
       : t.tuteur.accueil.horaireIncertainPendant;
 
   /// Le temps avant le debut, seulement a venir ou salle ouverte ; jamais

@@ -156,6 +156,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$documentsAttestes$en documentsAttestes = _Traductions$documentsAttestes$en._(_root);
 	@override late final _Traductions$studio$en studio = _Traductions$studio$en._(_root);
 	@override late final _Traductions$magasin$en magasin = _Traductions$magasin$en._(_root);
+	@override late final _Traductions$livresClasse$en livresClasse = _Traductions$livresClasse$en._(_root);
 }
 
 // Path: commun
@@ -338,6 +339,7 @@ class _Traductions$salle$en extends Traductions$salle$fr {
 	@override late final _Traductions$salle$fermeture$en fermeture = _Traductions$salle$fermeture$en._(_root);
 	@override late final _Traductions$salle$finSeance$en finSeance = _Traductions$salle$finSeance$en._(_root);
 	@override late final _Traductions$salle$gestes$en gestes = _Traductions$salle$gestes$en._(_root);
+	@override late final _Traductions$salle$arrivee$en arrivee = _Traductions$salle$arrivee$en._(_root);
 	@override String get seulEnseignant => 'Your teacher has not arrived yet';
 	@override String get seulEnseignantDetail => 'Stay on this screen: the session starts as soon as your teacher enters.';
 	@override String get seulEnseignantTutoie => 'Your teacher has not arrived yet';
@@ -3589,6 +3591,58 @@ class _Traductions$magasin$en extends Traductions$magasin$fr {
 	@override late final _Traductions$magasin$suppression$en suppression = _Traductions$magasin$suppression$en._(_root);
 }
 
+// Path: livresClasse
+class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
+	_Traductions$livresClasse$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$livresClasse$titres$en titres = _Traductions$livresClasse$titres$en._(_root);
+	@override late final _Traductions$livresClasse$parties$en parties = _Traductions$livresClasse$parties$en._(_root);
+	@override late final _Traductions$livresClasse$tailles$en tailles = _Traductions$livresClasse$tailles$en._(_root);
+	@override String partieNumero({required Object numero, required Object nom}) => '${numero}. ${nom}';
+	@override String get pasOuverte => 'This part is not open yet.';
+	@override String dansLaPartie({required Object partie, required Object lieu}) => '${partie} · ${lieu}';
+	@override String lecon({required Object numero}) => 'Lesson ${numero}';
+	@override String revision({required Object numero}) => 'Review ${numero}';
+	@override String get toutAlphabet => 'The whole alphabet';
+	@override String get regle => 'Rule';
+	@override String sourate({required Object numero}) => 'Surah ${numero}';
+	@override String verset({required Object sourate, required Object numero}) => '${sourate}, verse ${numero}';
+	@override String versets({required Object sourate, required Object debut, required Object fin}) => '${sourate}, verses ${debut} to ${fin}';
+	@override String ligne({required Object partie, required Object numero}) => '${partie}, line ${numero}';
+	@override String lignes({required Object partie, required Object debut, required Object fin}) => '${partie}, lines ${debut} to ${fin}';
+	@override String get illisible => 'This page did not load.';
+	@override String get illisibleDetail => 'Try again in a moment.';
+	@override String pagesSur({required Object debut, required Object fin, required Object total}) => 'Pages ${debut} and ${fin} of ${total}';
+	@override String allerA({required Object partie, required Object page}) => 'Go to: ${partie}, page ${page}';
+	@override String get sansFichier => 'The academy wrote this book: its pages are in the app. There is no file to upload.';
+	@override String get ouvrirLivre => 'Open the book';
+	@override String get ouvertAuxInscrits => 'Open to students and teachers';
+	@override String get ouvertAuxInscritsDetail => 'When closed, only the administration sees it.';
+	@override String get ouvertFait => 'The book is open to students and teachers.';
+	@override String get fermeFait => 'The book is closed. Only the administration sees it.';
+	@override String get ouvertAuxClasses => 'Open only to the classes it is assigned to.';
+	@override String get ouvrirATous => 'Open it to everyone';
+	@override String get ouvertAuxClassesFait => 'The book is open to the classes it is assigned to.';
+	@override String get aDire => 'What to say';
+	@override String get aDireTitre => 'For the teacher to say';
+	@override String get aDireStatut => 'The class does not see this sheet on screen. A teacher still has to review it.';
+	@override String get aDireRien => 'Nothing in particular to say on this page.';
+	@override String get aDireTout => 'See the whole sheet';
+	@override String get aDireEchec => 'The sheet did not load.';
+	@override String get tailleDesMots => 'Word size';
+	@override String get tailleEtDessins => 'Size and drawings';
+	@override String get lectureEtSens => 'Reading and meaning';
+	@override String get lectureEtSensDetail => 'Under each invocation: how it is read, and what it means.';
+	@override String get dessins => 'The drawings';
+	@override String get garcon => 'A boy';
+	@override String get fille => 'A girl';
+	@override String get homme => 'A man';
+	@override String get femme => 'A woman';
+}
+
 // Path: commun.langue
 class _Traductions$commun$langue$en extends Traductions$commun$langue$fr {
 	_Traductions$commun$langue$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -4760,6 +4814,19 @@ class _Traductions$salle$gestes$en extends Traductions$salle$gestes$fr {
 	@override String microFerme({required Object quePrenom}) => 'Your microphone is off while ${quePrenom} is reciting.';
 	@override String microFermeTutoie({required Object quePrenom}) => 'Your microphone is off while ${quePrenom} is reciting.';
 	@override String microFermeGuidee({required Object prenom}) => '${prenom} is reciting. Your microphone is waiting.';
+}
+
+// Path: salle.arrivee
+class _Traductions$salle$arrivee$en extends Traductions$salle$arrivee$fr {
+	_Traductions$salle$arrivee$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'You\'re in the room';
+	@override String get titreTutoie => 'You\'re in the room';
+	@override String get enLecture => 'One moment, your class is loading.';
+	@override String get imageArrive => 'Picture and sound will be here in a moment.';
 }
 
 // Path: salle.visiteControle
@@ -10345,6 +10412,7 @@ class _Traductions$tuteur$accueil$en extends Traductions$tuteur$accueil$fr {
 		other: 'The join button will appear ${n} minutes before the start.',
 	);
 	@override String get horaireIncertainPendant => 'We cannot verify whether the room is open. Reload the page.';
+	@override String get horaireIncertainApres => 'The class time is over.';
 	@override String get pastilleAnnulee => 'Cancelled';
 	@override String get pastilleNonTenue => 'Not held';
 	@override String get pastilleTerminee => 'Ended';
@@ -11813,6 +11881,7 @@ class _Traductions$tc$bibliotheque$en extends Traductions$tc$bibliotheque$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$tc$bibliotheque$couvertures$en couvertures = _Traductions$tc$bibliotheque$couvertures$en._(_root);
 	@override String get titre => 'Library';
 	@override String get rechercheIndication => 'Title, level, surah or page';
 	@override String get rechercheLibelle => 'Search for a document';
@@ -12981,7 +13050,8 @@ class _Traductions$argent$transparence$en extends Traductions$argent$transparenc
 
 	// Translations
 	@override String get titre => 'Our prices, in full transparency';
-	@override String get lien => 'Our prices, in full transparency';
+	@override String get lien => 'See our prices, in full transparency';
+	@override String base({required Object total}) => 'These percentages are based on ${total} students. We are not there yet: today, the academy is not profitable.';
 	@override String get intro => 'Here is what becomes of each student payment, item by item, in percentages.';
 	@override String get repartitionTitre => 'Where each payment goes';
 	@override String version({required Object date}) => 'Estimate for the prices in force from ${date}.';
@@ -12989,8 +13059,11 @@ class _Traductions$argent$transparence$en extends Traductions$argent$transparenc
 	@override String get virgule => '.';
 	@override String get total => 'Total';
 	@override late final _Traductions$argent$transparence$postes$en postes = _Traductions$argent$transparence$postes$en._(_root);
+	@override String enseignantParPublic({required Object enfant, required Object adulte, required Object moyenne}) => '${enfant}% for a child, ${adulte}% for an adult; ${moyenne}% on average';
+	@override late final _Traductions$argent$transparence$details$en details = _Traductions$argent$transparence$details$en._(_root);
 	@override String posteSemantique({required Object poste, required Object part}) => '${poste}: ${part} of the student\'s payment';
-	@override String estimation({required Object enfants, required Object adultes}) => 'These percentages are an estimate, calculated for ${enfants} children and ${adultes} adults, each at full price and present at every session. They are reviewed with each new version of the prices.';
+	@override String get rangement => 'These shares are an estimate. The London company, the phone number and the academy\'s emails are counted under the closest item.';
+	@override String estimation({required Object enfants, required Object adultes}) => 'We counted ${enfants} children and ${adultes} adults, each paying full price and attending every session. We go over the figures again whenever our prices change.';
 	@override String get magasinsTitre => 'Why the app is not on the App Store or Google Play';
 	@override String get magasinsPhrase => 'Those stores take 15 to 30% of every payment. The academy cannot bear these fees without raising its prices. Payment is therefore made on the web.';
 	@override String get taxesTitre => 'Taxes';
@@ -12998,7 +13071,7 @@ class _Traductions$argent$transparence$en extends Traductions$argent$transparenc
 	@override String get hausseTitre => 'Prices may rise';
 	@override String get haussePhrase => 'Our prices depend on the cost of the services we use and on inflation. If these costs rise, the academy will have to adjust its prices. It will warn you before the next payment, and you may stop if the new price does not suit you.';
 	@override String get montantsTitre => 'The exact amounts';
-	@override String get montantsPhrase => 'This page gives percentages only: amounts change every month with the number of students. Anyone who wants the exact amounts can ask the administration.';
+	@override String get montantsPhrase => 'This page gives percentages only: amounts change every month with the number of students. Anyone who wants the exact amounts can ask the management.';
 	@override String get indisponibleTitre => 'The price breakdown cannot be read';
 	@override String get indisponiblePhrase => 'It will be shown here as soon as it is available.';
 	@override String get erreurTitre => 'The price breakdown could not be read';
@@ -18701,6 +18774,44 @@ class _Traductions$magasin$suppression$en extends Traductions$magasin$suppressio
 	// Translations
 	@override String get suiteTitre => 'Your enrolment is still open';
 	@override String get suiteDetail => 'You can still ask for your account to be deleted. The management will write to you about your enrolment.';
+}
+
+// Path: livresClasse.titres
+class _Traductions$livresClasse$titres$en extends Traductions$livresClasse$titres$fr {
+	_Traductions$livresClasse$titres$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get coran => 'Juz \'Amma in large print';
+	@override String get apprendre => 'Learning to read';
+	@override String get ablutions => 'The ablutions';
+	@override String get priere => 'The prayer';
+	@override String get invocations => 'Daily invocations';
+}
+
+// Path: livresClasse.parties
+class _Traductions$livresClasse$parties$en extends Traductions$livresClasse$parties$fr {
+	_Traductions$livresClasse$parties$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get lettres => 'The letters';
+	@override String get voyelles => 'Reading with vowels';
+	@override String get lecture => 'Reading in the Quran';
+}
+
+// Path: livresClasse.tailles
+class _Traductions$livresClasse$tailles$en extends Traductions$livresClasse$tailles$fr {
+	_Traductions$livresClasse$tailles$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get enfants => 'Ages 6 to 13';
+	@override String get adolescents => 'Ages 14 to 17';
+	@override String get adultes => 'Adults';
 }
 
 // Path: commun.etats.recharge1
@@ -25607,6 +25718,21 @@ class _Traductions$tc$groupe$emplacement$en extends Traductions$tc$groupe$emplac
 	@override String get nonBrancheDetail => 'This content will be attached to this space soon.';
 }
 
+// Path: tc.bibliotheque.couvertures
+class _Traductions$tc$bibliotheque$couvertures$en extends Traductions$tc$bibliotheque$couvertures$fr {
+	_Traductions$tc$bibliotheque$couvertures$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get moushaf => 'The Quran';
+	@override String get amma => 'Juz \'Amma in large print';
+	@override String get apprendre => 'Learning to read';
+	@override String get ablutions => 'The ablutions';
+	@override String get priere => 'The prayer';
+	@override String get invocations => 'Daily invocations';
+}
+
 // Path: tc.bibliotheque.filtre
 class _Traductions$tc$bibliotheque$filtre$en extends Traductions$tc$bibliotheque$filtre$fr {
 	_Traductions$tc$bibliotheque$filtre$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -25719,7 +25845,6 @@ class _Traductions$tc$bibliotheque$detail$en extends Traductions$tc$bibliotheque
 	@override String get titre => 'Document';
 	@override String get lecture => 'Quran recitation style';
 	@override String get ecole => 'Legal school followed';
-	@override String get capacites => 'What this document allows';
 	@override String get niveaux => 'Levels';
 	@override String get sansVersion => 'No version published: nothing to open for now.';
 	@override String get apercuIndisponible => 'The preview of this format is not yet available in the app. You can save a copy.';
@@ -25736,6 +25861,8 @@ class _Traductions$tc$bibliotheque$action$en extends Traductions$tc$bibliotheque
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String details({required Object titre}) => 'About “${titre}”';
+	@override String get detailsCourt => 'About';
 	@override String get telecharger => 'Make available offline';
 	@override String get liberer => 'Free up the space';
 	@override String get enregistrerCopie => 'Save a copy';
@@ -25938,11 +26065,19 @@ class _Traductions$tc$coran$navigation$en extends Traductions$tc$coran$navigatio
 	// Translations
 	@override String get titre => 'Go to';
 	@override String get ouvrir => 'Go to a page';
-	@override String get champ => 'Page, surah, juz or reference';
-	@override String get indice => 'For example 18, Al-Kahf, juz 15, 2:255';
-	@override String get limite => 'The search covers page numbers, juz, references and surah names.';
-	@override String get aucunResultat => 'No reference found';
-	@override String get aucunResultatDetail => 'Try a page number, a surah name, or a reference like 2:255.';
+	@override String get champ => 'Word, verse, surah or page';
+	@override String get aucunResultat => 'No results';
+	@override String get aucunResultatDetail => 'Try another word from the verse, a surah name, or a reference such as 2:255.';
+	@override String get echec => 'We could not run the search';
+	@override String get echecDetail => 'The text of the Quran could not be read on this device. Try again in a moment.';
+	@override String get sourateHorsBornes => 'The Quran has 114 surahs.';
+	@override String get versetsProches => 'Close matches';
+	@override String get prochesMot => 'No verse contains this word. Closest matches:';
+	@override String get prochesMots => 'No verse contains these words. Closest matches:';
+	@override String get endroitIllisible => 'That place in the Quran couldn\'t be opened. Please try again in a moment.';
+	@override String get versetTrouve => '1 verse found';
+	@override String versetsTrouves({required Object n}) => '${n} verses found';
+	@override String get voirSuite => 'Show more';
 	@override String pageNumero({required Object page}) => 'Page ${page}';
 	@override late final _Traductions$tc$coran$navigation$onglets$en onglets = _Traductions$tc$coran$navigation$onglets$en._(_root);
 }
@@ -25955,6 +26090,7 @@ class _Traductions$tc$coran$sommaire$en extends Traductions$tc$coran$sommaire$fr
 
 	// Translations
 	@override String get titre => 'Surahs';
+	@override String ici({required Object page}) => 'You are here, page ${page}';
 	@override String detail({required Object versets, required Object page}) => '${versets} verses · page ${page}';
 	@override String allerA({required Object sourate, required Object page}) => 'Go to surah ${sourate}, page ${page}';
 	@override String get indisponible => 'The list of surahs could not be read';
@@ -25972,11 +26108,11 @@ class _Traductions$tc$coran$marquePages$en extends Traductions$tc$coran$marquePa
 	// Translations
 	@override String get poser => 'Bookmark this page';
 	@override String get retirer => 'Remove the bookmark from this page';
-	@override String get pose => 'Bookmark added';
-	@override String get retire => 'Bookmark removed';
 	@override String get vide => 'No bookmarks';
 	@override String get videDetail => 'Tap the bookmark at the top of the screen, or a verse, to add one.';
-	@override String get surAppareil => 'Kept on this device only.';
+	@override String get plusAncienRetire => 'Your oldest bookmark was removed: the list is full.';
+	@override String get dansLeCompte => 'Saved to the account, on every device.';
+	@override String get surAppareil => 'Saved on this device. Not in the account yet.';
 	@override String reprise({required Object page}) => 'Resume, page ${page}';
 	@override String retirerUn({required Object lieu}) => 'Remove the bookmark, ${lieu}';
 }
@@ -27062,6 +27198,24 @@ class _Traductions$argent$transparence$postes$en extends Traductions$argent$tran
 	@override String get administration => 'Academy administration';
 	@override String get impotSocietes => 'Corporate tax';
 	@override String get benefice => 'Academy profit';
+}
+
+// Path: argent.transparence.details
+class _Traductions$argent$transparence$details$en extends Traductions$argent$transparence$details$fr {
+	_Traductions$argent$transparence$details$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get fraisCarteChange => 'Stripe, which takes card payments';
+	@override String get fraisEnvoiPaie => 'Wise, which pays our teachers';
+	@override String get visioconference => 'The video classroom (LiveKit)';
+	@override String get applicationHebergement => 'Database, accounts and messages (Supabase); paid hosting for the app and the website (Vercel); the AI assistant (Claude, by Anthropic); the website\'s name; bank fees';
+	@override String get emails => 'Emails from the app (Resend) and from the academy (Google Workspace)';
+	@override String get stockage => 'The app\'s files (Cloudflare)';
+	@override String get comptabilite => 'Keeping the academy\'s books';
+	@override String get developpement => 'Building the app and keeping it running';
+	@override String get administration => 'Running the academy; the London company, with its address and annual filing; the phone number (Telnyx)';
 }
 
 // Path: com.socle.composants

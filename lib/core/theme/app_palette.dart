@@ -484,6 +484,15 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onBackground: Color(0xFF110E20),
   );
 
+  /// Le nom d'un livre sur sa couverture dessinee : **identique en clair et en
+  /// sombre**, l'image ne change pas avec le theme. [couvertureBandeClaire] pour
+  /// la seule image a bande claire (« Juz 'Amma »). Contraste mesure sur chaque
+  /// image : 5,0 au moins.
+  AppInkColor get couvertureNom => const AppInkColor(Color(0xFFFFFFFF));
+
+  /// Voir [couvertureNom].
+  AppInkColor get couvertureBandeClaire => const AppInkColor(Color(0xFF4E2983));
+
   /// Standard des commandes d'appel : le fond translucide des pilules
   /// flottantes de la salle (surface a 85 %).
   AppColorPair get piluleSalle => AppColorPair(

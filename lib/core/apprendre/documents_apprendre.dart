@@ -33,6 +33,7 @@ import '../tc_bibliotheque/capacite_lecture_coran.dart';
 import '../tc_bibliotheque/couverture_ressource.dart';
 import '../tc_bibliotheque/donnees_catalogue.dart';
 import '../tc_bibliotheque/library_resource.dart';
+import '../tc_bibliotheque/ouvrir_ressource.dart' show lisibleParLien;
 import '../tc_bibliotheque/port_catalogue.dart'
     show EchecCatalogue, ReprisLecture;
 import '../tc_telechargement/port_etat_offline.dart'
@@ -150,7 +151,10 @@ DocumentPlanche _documentDe(LibraryResource r, RayonPlanche rayon) =>
       rayon: rayon == RayonPlanche.documentsDesCours
           ? _rayonDe(r.rayon)
           : rayon,
-      ouverture: OuvrirDansLApplication(cheminFicheDocument(r.id)),
+      ouverture: OuvrirDansLApplication(
+        cheminFicheDocument(r.id),
+        version: lisibleParLien(r.resourceType) ? r.currentVersionId : null,
+      ),
       couverture: CouvertureRessource.pour(r),
       aVignetteDeposee: r.aVignette,
     );

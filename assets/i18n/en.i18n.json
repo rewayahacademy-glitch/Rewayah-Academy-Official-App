@@ -1275,6 +1275,12 @@
       "microFermeTutoie": "Your microphone is off while {quePrenom} is reciting.",
       "microFermeGuidee": "{prenom} is reciting. Your microphone is waiting."
     },
+    "arrivee": {
+      "titre": "You're in the room",
+      "titreTutoie": "You're in the room",
+      "enLecture": "One moment, your class is loading.",
+      "imageArrive": "Picture and sound will be here in a moment."
+    },
     "seulEnseignant": "Your teacher has not arrived yet",
     "seulEnseignantDetail": "Stay on this screen: the session starts as soon as your teacher enters.",
     "seulEnseignantTutoie": "Your teacher has not arrived yet",
@@ -11514,6 +11520,7 @@
         "other": "The join button will appear {n} minutes before the start."
       },
       "horaireIncertainPendant": "We cannot verify whether the room is open. Reload the page.",
+      "horaireIncertainApres": "The class time is over.",
       "pastilleAnnulee": "Cancelled",
       "pastilleNonTenue": "Not held",
       "pastilleTerminee": "Ended",
@@ -13059,6 +13066,7 @@
       }
     },
     "bibliotheque": {
+      "couvertures": {"moushaf": "The Quran", "amma": "Juz 'Amma in large print", "apprendre": "Learning to read", "ablutions": "The ablutions", "priere": "The prayer", "invocations": "Daily invocations"},
       "titre": "Library",
       "rechercheIndication": "Title, level, surah or page",
       "rechercheLibelle": "Search for a document",
@@ -13113,7 +13121,6 @@
         "titre": "Document",
         "lecture": "Quran recitation style",
         "ecole": "Legal school followed",
-        "capacites": "What this document allows",
         "niveaux": "Levels",
         "sansVersion": "No version published: nothing to open for now.",
         "apercuIndisponible": "The preview of this format is not yet available in the app. You can save a copy.",
@@ -13123,6 +13130,8 @@
         "entreeLigne": "Open the library"
       },
       "action": {
+        "details": "About “{titre}”",
+        "detailsCourt": "About",
         "telecharger": "Make available offline",
         "liberer": "Free up the space",
         "enregistrerCopie": "Save a copy"
@@ -13264,11 +13273,19 @@
       "navigation": {
         "titre": "Go to",
         "ouvrir": "Go to a page",
-        "champ": "Page, surah, juz or reference",
-        "indice": "For example 18, Al-Kahf, juz 15, 2:255",
-        "limite": "The search covers page numbers, juz, references and surah names.",
-        "aucunResultat": "No reference found",
-        "aucunResultatDetail": "Try a page number, a surah name, or a reference like 2:255.",
+        "champ": "Word, verse, surah or page",
+        "aucunResultat": "No results",
+        "aucunResultatDetail": "Try another word from the verse, a surah name, or a reference such as 2:255.",
+        "echec": "We could not run the search",
+        "echecDetail": "The text of the Quran could not be read on this device. Try again in a moment.",
+        "sourateHorsBornes": "The Quran has 114 surahs.",
+        "versetsProches": "Close matches",
+        "prochesMot": "No verse contains this word. Closest matches:",
+        "prochesMots": "No verse contains these words. Closest matches:",
+        "endroitIllisible": "That place in the Quran couldn't be opened. Please try again in a moment.",
+        "versetTrouve": "1 verse found",
+        "versetsTrouves": "{n} verses found",
+        "voirSuite": "Show more",
         "pageNumero": "Page {page}",
         "onglets": {
           "choisir": "Browse",
@@ -13279,6 +13296,7 @@
       },
       "sommaire": {
         "titre": "Surahs",
+        "ici": "You are here, page {page}",
         "detail": "{versets} verses · page {page}",
         "allerA": "Go to surah {sourate}, page {page}",
         "indisponible": "The list of surahs could not be read",
@@ -13289,11 +13307,11 @@
       "marquePages": {
         "poser": "Bookmark this page",
         "retirer": "Remove the bookmark from this page",
-        "pose": "Bookmark added",
-        "retire": "Bookmark removed",
         "vide": "No bookmarks",
         "videDetail": "Tap the bookmark at the top of the screen, or a verse, to add one.",
-        "surAppareil": "Kept on this device only.",
+        "plusAncienRetire": "Your oldest bookmark was removed: the list is full.",
+        "dansLeCompte": "Saved to the account, on every device.",
+        "surAppareil": "Saved on this device. Not in the account yet.",
         "reprise": "Resume, page {page}",
         "retirerUn": "Remove the bookmark, {lieu}"
       },
@@ -14790,7 +14808,8 @@
   "argent": {
     "transparence": {
       "titre": "Our prices, in full transparency",
-      "lien": "Our prices, in full transparency",
+      "lien": "See our prices, in full transparency",
+      "base": "These percentages are based on {total} students. We are not there yet: today, the academy is not profitable.",
       "intro": "Here is what becomes of each student payment, item by item, in percentages.",
       "repartitionTitre": "Where each payment goes",
       "version": "Estimate for the prices in force from {date}.",
@@ -14811,8 +14830,21 @@
         "impotSocietes": "Corporate tax",
         "benefice": "Academy profit"
       },
+      "enseignantParPublic": "{enfant}% for a child, {adulte}% for an adult; {moyenne}% on average",
+      "details": {
+        "fraisCarteChange": "Stripe, which takes card payments",
+        "fraisEnvoiPaie": "Wise, which pays our teachers",
+        "visioconference": "The video classroom (LiveKit)",
+        "applicationHebergement": "Database, accounts and messages (Supabase); paid hosting for the app and the website (Vercel); the AI assistant (Claude, by Anthropic); the website's name; bank fees",
+        "emails": "Emails from the app (Resend) and from the academy (Google Workspace)",
+        "stockage": "The app's files (Cloudflare)",
+        "comptabilite": "Keeping the academy's books",
+        "developpement": "Building the app and keeping it running",
+        "administration": "Running the academy; the London company, with its address and annual filing; the phone number (Telnyx)"
+      },
       "posteSemantique": "{poste}: {part} of the student's payment",
-      "estimation": "These percentages are an estimate, calculated for {enfants} children and {adultes} adults, each at full price and present at every session. They are reviewed with each new version of the prices.",
+      "rangement": "These shares are an estimate. The London company, the phone number and the academy's emails are counted under the closest item.",
+      "estimation": "We counted {enfants} children and {adultes} adults, each paying full price and attending every session. We go over the figures again whenever our prices change.",
       "magasinsTitre": "Why the app is not on the App Store or Google Play",
       "magasinsPhrase": "Those stores take 15 to 30% of every payment. The academy cannot bear these fees without raising its prices. Payment is therefore made on the web.",
       "taxesTitre": "Taxes",
@@ -14820,7 +14852,7 @@
       "hausseTitre": "Prices may rise",
       "haussePhrase": "Our prices depend on the cost of the services we use and on inflation. If these costs rise, the academy will have to adjust its prices. It will warn you before the next payment, and you may stop if the new price does not suit you.",
       "montantsTitre": "The exact amounts",
-      "montantsPhrase": "This page gives percentages only: amounts change every month with the number of students. Anyone who wants the exact amounts can ask the administration.",
+      "montantsPhrase": "This page gives percentages only: amounts change every month with the number of students. Anyone who wants the exact amounts can ask the management.",
       "indisponibleTitre": "The price breakdown cannot be read",
       "indisponiblePhrase": "It will be shown here as soon as it is available.",
       "erreurTitre": "The price breakdown could not be read",
@@ -24128,5 +24160,64 @@
       "suiteTitre": "Your enrolment is still open",
       "suiteDetail": "You can still ask for your account to be deleted. The management will write to you about your enrolment."
     }
+  },
+  "livresClasse": {
+    "titres": {
+      "coran": "Juz 'Amma in large print",
+      "apprendre": "Learning to read",
+      "ablutions": "The ablutions",
+      "priere": "The prayer",
+      "invocations": "Daily invocations"
+    },
+    "parties": {
+      "lettres": "The letters",
+      "voyelles": "Reading with vowels",
+      "lecture": "Reading in the Quran"
+    },
+    "tailles": {
+      "enfants": "Ages 6 to 13",
+      "adolescents": "Ages 14 to 17",
+      "adultes": "Adults"
+    },
+    "partieNumero": "{numero}. {nom}",
+    "pasOuverte": "This part is not open yet.",
+    "dansLaPartie": "{partie} · {lieu}",
+    "lecon": "Lesson {numero}",
+    "revision": "Review {numero}",
+    "toutAlphabet": "The whole alphabet",
+    "regle": "Rule",
+    "sourate": "Surah {numero}",
+    "verset": "{sourate}, verse {numero}",
+    "versets": "{sourate}, verses {debut} to {fin}",
+    "ligne": "{partie}, line {numero}",
+    "lignes": "{partie}, lines {debut} to {fin}",
+    "illisible": "This page did not load.",
+    "illisibleDetail": "Try again in a moment.",
+    "pagesSur": "Pages {debut} and {fin} of {total}",
+    "allerA": "Go to: {partie}, page {page}",
+    "sansFichier": "The academy wrote this book: its pages are in the app. There is no file to upload.",
+    "ouvrirLivre": "Open the book",
+    "ouvertAuxInscrits": "Open to students and teachers",
+    "ouvertAuxInscritsDetail": "When closed, only the administration sees it.",
+    "ouvertFait": "The book is open to students and teachers.",
+    "fermeFait": "The book is closed. Only the administration sees it.",
+    "ouvertAuxClasses": "Open only to the classes it is assigned to.",
+    "ouvrirATous": "Open it to everyone",
+    "ouvertAuxClassesFait": "The book is open to the classes it is assigned to.",
+    "aDire": "What to say",
+    "aDireTitre": "For the teacher to say",
+    "aDireStatut": "The class does not see this sheet on screen. A teacher still has to review it.",
+    "aDireRien": "Nothing in particular to say on this page.",
+    "aDireTout": "See the whole sheet",
+    "aDireEchec": "The sheet did not load.",
+    "tailleDesMots": "Word size",
+    "tailleEtDessins": "Size and drawings",
+    "lectureEtSens": "Reading and meaning",
+    "lectureEtSensDetail": "Under each invocation: how it is read, and what it means.",
+    "dessins": "The drawings",
+    "garcon": "A boy",
+    "fille": "A girl",
+    "homme": "A man",
+    "femme": "A woman"
   }
 }

@@ -10,6 +10,7 @@ import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_bibliotheque/contenu_arabe.dart';
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
+import '../../core/tc_bibliotheque/couvertures_livres.dart';
 import '../../core/tc_bibliotheque/donnees_catalogue.dart';
 import '../../core/tc_bibliotheque/lecture_coran.dart';
 import '../../core/tc_bibliotheque/library_resource.dart';
@@ -223,6 +224,11 @@ class _Corps extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final LibraryResource r = detail.ressource;
+    // Un code interne (« F1 », « E_LETTRES ») ne s'affiche jamais.
+    final List<String> niveaux = <String>[
+      for (final String n in r.levelScope)
+        if (!_codeInterne.hasMatch(n)) n,
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -236,6 +242,7 @@ class _Corps extends StatelessWidget {
                 width: CarteRessource.largeurVignettePour(context),
                 child: VignetteRessource(
                   couverture: CouvertureRessource.pour(r),
+                  livre: CouvertureLivre.de(id: r.id, type: r.resourceType),
                   image: r.aVignette
                       ? ImageVignetteDeposee(resourceId: r.id)
                       : null,
@@ -316,27 +323,11 @@ class _Corps extends StatelessWidget {
               valeur: r.ecolePriere!,
             ),
         ],
-        if (r.levelScope.isNotEmpty) ...<Widget>[
+        if (niveaux.isNotEmpty) ...<Widget>[
           Ecart.vSection,
           SectionHeader(titre: t.tc.bibliotheque.detail.niveaux),
           Ecart.vSm,
-          Text(r.levelScope.join(' · '), style: textes.bodyMedium),
-        ],
-        if (r.capabilities.isNotEmpty) ...<Widget>[
-          Ecart.vSection,
-          SectionHeader(
-            titre: t.tc.bibliotheque.detail.capacites,
-            compteur: r.capabilities.length,
-          ),
-          Ecart.vSm,
-          Text(
-            r.capabilities
-                .map((CapaciteRessource c) => c.valeurSql)
-                .join(' · '),
-            style: palette.inkMuted.applyTo(
-              textes.bodySmall ?? const TextStyle(),
-            ),
-          ),
+          Text(niveaux.join(' · '), style: textes.bodyMedium),
         ],
         Ecart.vSection,
         ..._actions(context),
@@ -395,7 +386,8 @@ class _Corps extends StatelessWidget {
           onPress: () => onEnregistrerCopie(detail),
         ),
       );
-    } else {
+    } else if (detail.ressource.resourceType != TypeRessource.quran) {
+      // Le Coran se lit dans son lecteur : rien n'y manque a telecharger.
       final AppPalette palette = AppPalette.of(context);
       sortie.add(
         Text(
@@ -409,10 +401,12 @@ class _Corps extends StatelessWidget {
     return sortie;
   }
 
+  static final RegExp _codeInterne = RegExp(r'^[A-Z][A-Z0-9_-]*$');
+
+  /// Le type et la rubrique, comme sur la carte. Le code de l'edition et celui
+  /// de la langue sont pour la machine : ils ne s'affichent pas.
   static String _sousTitre(LibraryResource r) => <String>[
     libelleTypeRessource(r.resourceType),
     if (r.category.isNotEmpty) r.category,
-    if (r.edition != null) r.edition!,
-    r.language,
   ].join(' · ');
 }

@@ -1,0 +1,510 @@
+// Ce qu'une page de livre de classe ne fait jamais au Coran : un trait qui
+// n'est pas entre deux lettres du meme mot, un trait dans le nom d'Allah, une
+// ligne qui finit sur une negation ou juste devant un « sauf », une page qui
+// finit ailleurs qu'a un arret, un verset qui n'est pas celui du Mushaf.
+//
+// Les pages sont ecrites par un autre programme (`outils/supports-classe`,
+// branche `claude/supports-vivants`), qui a ses controles. Ceux-ci relisent les
+// FICHIERS que l'application sert, avec leurs propres regles, sans rien lui
+// demander (relecture du pilote, 24/12/2026 : au verset 84:21, un trait allait
+// jusqu'au signe de prosternation).
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/livres/ressource_livre.dart';
+import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
+import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
+import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
+
+import '../../support/mushaf_15l.dart' show layoutMadina15DesTests;
+
+// ───────── Les regles ─────────
+
+final RegExp _lettre = RegExp('[\u0621-\u063A\u0641-\u064A\u0671-\u06D3]');
+final RegExp _signe = RegExp(r'\p{M}', unicode: true);
+
+/// Les lettres qui ne se lient jamais a la suivante, et le kaf, dont la forme
+/// changerait.
+const String _sansLiaison = 'اٱأإآدذرزوؤةءىك';
+const String _alifs = 'اٱأإآ';
+
+/// Les signes d'arret du Mushaf ou une page peut finir.
+const String _arrets = '\u06D6\u06D7\u06DA';
+
+/// Pourquoi le trait [x] n'a pas le droit d'etre la dans [mot], ou `null`.
+String? fauteDeTrait(String mot, TraitAllonge x, {required bool duMushaf}) {
+  if (x.place <= 0 || x.place >= mot.length) return 'hors du mot';
+  if (!_lettre.hasMatch(mot[x.place])) return 'pas devant une lettre';
+  final String avant = mot.substring(0, x.place);
+  final List<String> lettres = <String>[
+    for (final String c in avant.split(''))
+      if (!_signe.hasMatch(c)) c,
+  ];
+  if (lettres.isEmpty || !_lettre.hasMatch(lettres.last)) {
+    return 'pas apres une lettre';
+  }
+  if (_sansLiaison.contains(lettres.last)) return 'apres ${lettres.last}';
+  if (lettres.last == 'ل' && _alifs.contains(mot[x.place])) {
+    return 'entre lam et alif';
+  }
+  if (RegExp('لل[\u064B-\u0652\u0670\u06E1]*ه').hasMatch(mot)) {
+    return 'dans le nom d Allah';
+  }
+  if (RegExp('[\u064B\u08F0]').hasMatch(avant.substring(avant.length - 1))) {
+    return 'entre un tanwin et son alif';
+  }
+  if (x.nombre < 1 || x.nombre > (duMushaf ? 3 : 2)) return 'trop long';
+  return null;
+}
+
+/// Les lettres seules d'un mot : ni voyelle, ni chadda, ni madda, ni petit signe.
+String _os(String mot) => _lettre
+    .allMatches(mot)
+    .map((RegExpMatch m) => m[0] == 'آ' ? 'ا' : m[0])
+    .join();
+
+Set<String> _mots(String liste) => liste.split(' ').toSet();
+
+/// « Sauf ».
+final Set<String> _sauf = _mots('إلا وإلا فإلا');
+
+/// « Ne pas », sous toutes ses formes ; `ما` veut dire « ne pas » ou « ce que » :
+/// dans les deux cas, la suite s'attend. `كلا` (« Non ! ») se tient seul.
+final Set<String> _negations = _mots(
+  'لا ولا فلا ألا أفلا أولا لم ولم فلم ألم أولم أفلم لن ولن فلن '
+  'ليس وليس فليس أليس غير لما ولما ما وما فما بل',
+);
+
+/// Les autres petits mots qui attendent la suite.
+final Set<String> _attendent = _mots(
+  'من ومن فمن لمن ولمن مم عن وعن عم في وفي ففي لفي إلى وإلى على وعلى '
+  'أن وأن بأن إن وإن فإن إنما إنه وإنه فإنه إنها إنهم وإنهم إنك إنكم كأنهم '
+  'لعله لعلهم لعلكم كيف فكيف وكيف ٱلذي وٱلذي ٱلذين وٱلذين ٱلتي وٱلتي للذين '
+  'كل وكل بكل بعد قبل إذا وإذا فإذا إذ أما وأما فأما هل فهل وهل ثم قد وقد '
+  'فقد لقد سوف فسوف ولسوف حتى أو أم عند لو ولو كما كأن لعل يأيها ذي ذا ذو '
+  'ذات',
+);
+
+/// Pourquoi une ligne ne peut pas finir entre [avant] et [apres], ou `null`. Une
+/// fin de ligne n'est pas un arret, mais un eleve y reprend son souffle. A un
+/// signe d'arret du Mushaf, elle finit toujours bien.
+String? coupeInterdite(String avant, String apres) {
+  if (RegExp('[\u06D6-\u06DB]').hasMatch(avant)) return null;
+  if (_sauf.contains(_os(apres))) return 'devant « sauf »';
+  // En 86:4, `لما` veut dire « sauf que ».
+  if (_os(avant) == 'نفس' && _os(apres) == 'لما') return 'devant « sauf »';
+  if (_negations.contains(_os(avant))) return 'sur une negation';
+  return _coupeTrompeuse(_os(avant), _os(apres), avant);
+}
+
+/// Les fins de ligne qui trompent sans finir sur un petit mot (relecture du
+/// 24/12/2026, sourates 89 a 111).
+String? _coupeTrompeuse(String avant, String apres, String mot) {
+  // « Que perissent les deux mains de mon pere », pour Abi Lahab (111:1).
+  if (avant.startsWith('أب') && avant.length == 3 && apres == 'لهب') {
+    return 'au milieu d un nom';
+  }
+  // « Adorateur de ce que vous avez adore », sans son « ne… pas » (109:3 a 5).
+  if (apres == 'عابد' || apres == 'عبدون') return 'devant « adorateur »';
+  // « Personne » est le sujet : sans lui, le verbe en aurait un autre.
+  if (apres == 'أحد') return 'devant « personne »';
+  if (avant == 'لأحد') return 'apres « personne n a »';
+  // Le lam du nom d'Allah, fin apres une kasra, s'epaissirait (110:2).
+  if (apres == 'ٱلله' && mot.endsWith('\u0650')) {
+    return 'devant le nom d Allah';
+  }
+  return null;
+}
+
+/// Vrai quand la ligne finit, dans [verset], entre un « ne… pas » et le « sauf »
+/// qui le suit : lu seul, le debut dirait plus que le verset.
+bool avantSonSauf(List<String> verset, int fin) {
+  bool arret(String m) => RegExp('[\u06D6-\u06DB]').hasMatch(m);
+  int sauf = fin + 1;
+  while (sauf < verset.length && !_sauf.contains(_os(verset[sauf]))) {
+    if (arret(verset[sauf])) return false;
+    sauf++;
+  }
+  if (sauf >= verset.length) return false;
+  for (int i = fin; i >= 0 && !arret(verset[i]); i--) {
+    if (_negations.contains(_os(verset[i]))) return true;
+  }
+  return false;
+}
+
+/// Vrai quand la ligne finit sur un petit mot qui attend la suite. `ثَمَّ`
+/// (« la-bas », 81:21) et `بَعۡدُ` (« apres cela », 95:7) sont entiers.
+bool enAttente(String mot) => switch (_os(mot)) {
+  'ثم' => mot.startsWith('\u062B\u064F'),
+  'بعد' || 'قبل' => !mot.endsWith('\u064F'),
+  final String os => _sauf.contains(os) || _attendent.contains(os),
+};
+
+// ───────── Lire les fichiers ─────────
+
+Map<String, Object?> _brut(String nom) => jsonDecode(
+  File(
+    'web/${(fichiersLivresClasse[nom]!.ressource!.source as SourceWeb).chemin}',
+  ).readAsStringSync(),
+) as Map<String, Object?>;
+
+/// Tous les textes d'une page, dans l'ordre, groupes compris.
+Iterable<OrdreTexte> _textes(List<OrdreDessin> ordres) sync* {
+  for (final OrdreDessin o in ordres) {
+    switch (o) {
+      case OrdreTexte():
+        yield o;
+      case OrdreGroupe(:final List<OrdreDessin> suite):
+        yield* _textes(suite);
+      case OrdreEau(
+        :final List<OrdreDessin> peau,
+        :final List<OrdreDessin> sec,
+        :final List<OrdreDessin> flots,
+      ):
+        yield* _textes(<OrdreDessin>[...peau, ...sec, ...flots]);
+      case OrdreForme() || OrdreRect() || OrdreRond() || OrdreTrace():
+        break;
+    }
+  }
+}
+
+bool _duMushaf(LivreLu lu, OrdreTexte o) =>
+    lu.polices[lu.styles[o.style].police] == 'UthmanicHafs';
+
+/// Un mot du corps de la page : ni un numero, ni un signe seul, ni l'en-tete.
+bool _mot(LivreLu lu, OrdreTexte o) =>
+    _duMushaf(lu, o) &&
+    lu.styles[o.style].taille > 45 &&
+    !o.texte.startsWith('سُورَةُ ') &&
+    RegExp('[\u0621-\u064A\u0671]').hasMatch(o.texte);
+
+typedef _MotDuCoran = ({String mot, int verset, int rang, bool fin});
+
+void main() {
+  /// Le Mushaf de l'application, verset par verset.
+  late final Map<(int, int), List<String>> mushaf;
+
+  setUpAll(() async {
+    final LayoutMadina15 source = layoutMadina15DesTests();
+    mushaf = <(int, int), List<String>>{};
+    for (int n = 1; n <= 604; n++) {
+      for (final SectionLigne ligne in (await source.layoutDe(n))!.lignes) {
+        for (final SegmentVersetLigne s in ligne.segments) {
+          mushaf
+              .putIfAbsent((s.sourate, s.ayah), () => <String>[])
+              .addAll(
+                s.texte.split(RegExp(r'[\s\u00A0]+')).where(_lettre.hasMatch),
+              );
+        }
+      }
+    }
+    // Sans le Mushaf, rien ne serait controle : l'essai echoue.
+    expect(mushaf, hasLength(6236));
+  });
+
+  group('les regles elles-memes', () {
+    String? trait(String mot, int place, [int nombre = 1]) =>
+        fauteDeTrait(mot, (place: place, nombre: nombre), duMushaf: true);
+
+    test('un trait devant le signe de prosternation est refuse', () {
+      expect(trait('يَسۡجُدُونَۤ۩', 12, 2), 'pas devant une lettre');
+      expect(trait('وَٱقۡتَرِب۩', 10), 'pas devant une lettre');
+    });
+
+    test(
+      'dans le nom d Allah, apres une lettre qui ne se lie pas, entre lam et '
+      'alif, entre un tanwin et son alif, trop long, hors du mot',
+      () {
+        expect(trait('ٱللَّهِ', 2), 'dans le nom d Allah');
+        expect(trait('وَدُودࣱ', 2), startsWith('apres'));
+        expect(trait('سَلَامࣱ', 4), 'entre lam et alif');
+        expect(trait('كِتَٰبࣰا', 7), 'entre un tanwin et son alif');
+        expect(trait('ٱلَّيۡلَ', 6, 4), 'trop long');
+        expect(trait('ٱلَّيۡلَ', 8), 'hors du mot');
+        expect(trait('ٱلَّيۡلَ', 6, 2), isNull);
+      },
+    );
+
+    test('une ligne ne finit ni sur une negation, ni devant un « sauf »', () {
+      expect(coupeInterdite('وَمَآ', 'أُمِرُوٓاْ'), 'sur une negation');
+      expect(coupeInterdite('لَمۡ', 'يَكُنِ'), 'sur une negation');
+      expect(coupeInterdite('ٱلۡكِتَٰبَ', 'إِلَّا'), 'devant « sauf »');
+      expect(coupeInterdite('نَفۡسࣲ', 'لَّمَّا'), 'devant « sauf »');
+      expect(coupeInterdite('كَلَّا', 'لَا'), isNull);
+      expect(coupeInterdite('أَلَيۡسَ', 'ٱللَّهُ'), 'sur une negation');
+      expect(coupeInterdite('كَيۡفَ', 'نُصِبَتۡ'), isNull);
+      expect(coupeInterdite('أَبِي', 'لَهَبࣲ'), 'au milieu d un nom');
+      expect(coupeInterdite('أَنَا۠', 'عَابِدࣱ'), 'devant « adorateur »');
+      expect(coupeInterdite('أَنتُمۡ', 'عَٰبِدُونَ'), 'devant « adorateur »');
+      expect(coupeInterdite('عَلَيۡهِ', 'أَحَدࣱ'), 'devant « personne »');
+      expect(coupeInterdite('لِأَحَدٍ', 'عِندَهُۥ'), 'apres « personne n a »');
+      expect(coupeInterdite('دِينِ', 'ٱللَّهِ'), 'devant le nom d Allah');
+      expect(coupeInterdite('نَصۡرُ', 'ٱللَّهِ'), isNull);
+      expect(enAttente('كَيۡفَ'), isTrue);
+      expect(enAttente('إِلَّآ'), isTrue);
+      expect(enAttente('ثُمَّ'), isTrue);
+      expect(enAttente('ثَمَّ'), isFalse);
+      expect(enAttente('بَعۡدِ'), isTrue);
+      expect(enAttente('بَعۡدُ'), isFalse);
+      expect(enAttente('نُصِبَتۡ'), isFalse);
+    });
+  });
+
+  group('les traits', () {
+    for (final MapEntry<String, FichierLivre> f
+        in fichiersLivresClasse.entries) {
+      if (f.value.ressource == null) continue;
+      test('${f.key} : entre deux lettres du meme mot, jamais dans le nom '
+          'd Allah', () {
+        final Map<String, Object?> brut = _brut(f.key);
+        final LivreLu lu = LivreLu.depuisJson(brut);
+        final List<String> fautes = <String>[];
+        int traits = 0;
+        for (final String version
+            in (brut['versions']! as Map<String, Object?>).keys) {
+          final List<PageLue> pages = lu.pages(version);
+          for (int i = 0; i < pages.length; i++) {
+            for (final OrdreTexte o in _textes(pages[i].ordres)) {
+              if (o.traits.isEmpty) continue;
+              expect(o.dessine.replaceAll('\u0640', ''), o.texte);
+              for (final TraitAllonge x in o.traits) {
+                traits++;
+                final String? faute = fauteDeTrait(
+                  o.texte,
+                  x,
+                  duMushaf: _duMushaf(lu, o),
+                );
+                if (faute != null) {
+                  fautes.add('page ${i + 1}, ${o.texte} (${x.place}) : $faute');
+                }
+              }
+            }
+          }
+        }
+        expect(fautes, isEmpty);
+        expect(traits, f.key.startsWith('lettres') ? 0 : greaterThan(0));
+      });
+    }
+  });
+
+  group('ou finissent les lignes et les pages du Coran', () {
+    /// Les lignes qui finissent sur un petit mot qui attend la suite, relues une
+    /// par une : toute autre est une faute. Deux sont sur la page choisie par le
+    /// directeur (An-Naba') ; « sauf » finit la ligne quand la negation doit
+    /// rester avec lui ; les autres laisseraient un trou, ou un mot seul.
+    const Map<AgeLivre, List<String>> relues = <AgeLivre, List<String>>{
+      AgeLivre.enfants: <String>[
+        '78:2 عَنِ',
+        '78:3 ٱلَّذِي',
+        '83:12 إِلَّا',
+        '85:8 إِلَّآ',
+        '86:8 إِنَّهُۥ',
+        '88:6 إِلَّا',
+        '88:20 كَيۡفَ',
+        '92:4 إِنَّ',
+        '98:4 أُوتُواْ',
+        '98:4 بَعۡدِ',
+      ],
+      AgeLivre.adolescents: <String>[
+        '88:6 إِلَّا',
+        '98:4 تَفَرَّقَ',
+        '98:4 إِلَّا',
+      ],
+      AgeLivre.adultes: <String>['98:4 إِلَّا'],
+    };
+
+    /// La seule coupe gardee malgre les regles : chez les enfants, le dernier
+    /// mot d'Al-Ikhlas est seul sur la derniere ligne. L'enseignant le lit dans
+    /// « A dire ».
+    const Map<AgeLivre, List<String>> gardees = <AgeLivre, List<String>>{
+      AgeLivre.enfants: <String>['112:4 كُفُوًا : devant « personne »'],
+    };
+
+    for (final AgeLivre age in AgeLivre.values) {
+      test(age.name, () {
+        final LivreLu lu = LivreLu.depuisJson(_brut('coran-${age.name}'));
+        final Map<int, List<_MotDuCoran>> textes = <int, List<_MotDuCoran>>{};
+        for (final MapEntry<(int, int), List<String>> v in mushaf.entries) {
+          for (final (int i, String mot) in v.value.indexed) {
+            textes.putIfAbsent(v.key.$1, () => <_MotDuCoran>[]).add((
+              mot: mot,
+              verset: v.key.$2,
+              rang: i,
+              fin: i == v.value.length - 1,
+            ));
+          }
+        }
+        final List<String> fautes = <String>[];
+        final List<String> attendent = <String>[];
+        final Map<int, int> au = <int, int>{};
+        int lignes = 0;
+        final List<PageLue> pages = lu.pages('');
+        for (int p = 0; p < pages.length; p++) {
+          final int s = pages[p].lieu.chapitre;
+          final List<_MotDuCoran> texte = textes[s]!;
+          final List<OrdreTexte> mots = <OrdreTexte>[
+            for (final OrdreTexte o in _textes(pages[p].ordres))
+              if (_mot(lu, o)) o,
+          ];
+          if (!au.containsKey(s)) {
+            au[s] = 0;
+            if (s != 1) mots.removeRange(0, 4); // la basmala
+          }
+          for (int i = 0; i < mots.length; i++) {
+            final _MotDuCoran m = texte[au[s]!];
+            expect(mots[i].texte, m.mot, reason: 'page ${p + 1}');
+            au[s] = au[s]! + 1;
+            final bool finDePage = i == mots.length - 1;
+            if (!finDePage && mots[i + 1].ancre.dy == mots[i].ancre.dy) {
+              continue;
+            }
+            lignes++;
+            final String ou = '$s:${m.verset} ${m.mot}';
+            if (m.fin) {
+              // « L'homme est en perdition », et la suite, « sauf ceux qui
+              // croient », sur la page d'apres (95:5, 103:2) ; « malheur a ceux
+              // qui prient » (107:4).
+              final bool sauf =
+                  au[s]! < texte.length &&
+                  _sauf.contains(_os(texte[au[s]!].mot));
+              if (finDePage && (sauf || (s == 107 && m.verset == 4))) {
+                fautes.add('$ou : la page finit sans la suite');
+              }
+              continue;
+            }
+            if (finDePage && !m.mot.contains(RegExp('[$_arrets]'))) {
+              fautes.add('$ou : une page finit au milieu du verset');
+            }
+            final String? faute = coupeInterdite(m.mot, texte[au[s]!].mot);
+            if (faute != null) fautes.add('$ou : $faute');
+            if (enAttente(m.mot) ||
+                avantSonSauf(mushaf[(s, m.verset)]!, m.rang)) {
+              attendent.add(ou);
+            }
+          }
+        }
+        expect(fautes, gardees[age] ?? const <String>[]);
+        expect(attendent, relues[age]);
+        expect(lignes, greaterThan(500));
+        // Tout le texte y est.
+        for (final int s in au.keys) {
+          expect(au[s], textes[s]!.length, reason: 'sourate $s');
+        }
+      });
+    }
+  });
+
+  group('les versets des autres livres', () {
+    /// La phrase entiere de [verset] qui commence a [mots]`[i]` : du debut du
+    /// verset, ou d'un signe d'arret, jusqu'a la fin, ou a un signe d'arret.
+    /// Rend son nombre de mots, 0 sans elle.
+    int phrase(List<String> verset, List<String> mots, int i) {
+      bool arret(String m) => RegExp('[\u06D6-\u06D8\u06DA]').hasMatch(m);
+      int mieux = 0;
+      for (int a = 0; a < verset.length; a++) {
+        if (a > 0 && !arret(verset[a - 1])) continue;
+        int n = 0;
+        while (a + n < verset.length &&
+            i + n < mots.length &&
+            verset[a + n] == mots[i + n]) {
+          n++;
+          final bool fin = a + n == verset.length || arret(verset[a + n - 1]);
+          if (fin && n > mieux) mieux = n;
+        }
+      }
+      return mieux;
+    }
+
+    for (final AgeLivre age in AgeLivre.values) {
+      test(
+        'Lire dans le Coran, ${age.name} : chaque verset annonce est la, au '
+        'signe pres ; aucun autre mot de quatre lettres ne vient d ailleurs',
+        () {
+          final Map<String, Object?> brut = _brut('lecture-${age.name}');
+          final LivreLu lu = LivreLu.depuisJson(brut);
+          final Set<String> connus = <String>{
+            for (final List<String> v in mushaf.values) ...v,
+          };
+          final List<Object?> pages =
+              ((brut['versions']! as Map<String, Object?>)['']!
+                      as Map<String, Object?>)['pages']!
+                  as List<Object?>;
+          int versets = 0;
+          for (int p = 0; p < pages.length; p++) {
+            final List<String> mots = <String>[
+              for (final OrdreTexte o in _textes(lu.pages('')[p].ordres))
+                if (_mot(lu, o)) o.texte,
+            ];
+            for (final String m in mots) {
+              final int lettres = _lettre.allMatches(m).length;
+              expect(
+                connus.contains(m) || lettres < 4,
+                isTrue,
+                reason: 'page ${p + 1} : $m',
+              );
+            }
+            int i = 0;
+            for (final Object? r
+                in (pages[p]! as Map<String, Object?>)['v'] as List<Object?>? ??
+                    const <Object?>[]) {
+              final List<int> refs = (r! as List<Object?>).cast<int>();
+              for (int v = refs[1]; v <= refs[2]; v++) {
+                final List<String> verset = mushaf[(refs[0], v)]!;
+                int n = 0;
+                while (i < mots.length && (n = phrase(verset, mots, i)) == 0) {
+                  i++;
+                }
+                expect(
+                  n,
+                  greaterThan(0),
+                  reason: 'page ${p + 1}, ${refs[0]}:$v',
+                );
+                i += n;
+                versets++;
+              }
+            }
+          }
+          expect(versets, greaterThan(150));
+        },
+      );
+    }
+
+    // En 17:24, la chadda du premier « rabbi » vient du mot d'avant (« wa qul »).
+    // L'invocation commence a « rabbi » : elle ne la porte pas.
+    String sansLiaisonAuDebut(String m) =>
+        m == '\u0631\u0651\u064E\u0628\u0651\u0650'
+        ? '\u0631\u064E\u0628\u0651\u0650'
+        : m;
+
+    for (final MapEntry<String, FichierLivre> f
+        in fichiersLivresClasse.entries) {
+      if (f.value.ressource == null || !f.key.contains(RegExp('-[fh]\$'))) {
+        continue;
+      }
+      test('${f.key} : ce qui est ecrit comme le Coran est du Coran, d un seul '
+          'tenant', () {
+        final LivreLu lu = LivreLu.depuisJson(_brut(f.key));
+        for (final PageLue page in lu.pages('fr')) {
+          final List<String> mots = <String>[
+            for (final OrdreTexte o in _textes(page.ordres))
+              if (_mot(lu, o)) o.texte,
+          ];
+          if (mots.isEmpty) continue;
+          final String suite = ' ${mots.join(' ')} ';
+          expect(
+            mushaf.values.any(
+              (List<String> v) =>
+                  ' ${v.map(sansLiaisonAuDebut).join(' ')} '.endsWith(suite),
+            ),
+            isTrue,
+            reason: mots.join(' '),
+          );
+        }
+      });
+    }
+  });
+}

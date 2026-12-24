@@ -1,11 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/catalogue_local.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/donnees_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/port_catalogue.dart';
 
 import 'faux/faux_ports_b.dart';
+
+class _CoupureUneFois extends CatalogueLocal {
+  _CoupureUneFois({required super.ressources});
+
+  int essais = 0;
+
+  @override
+  Future<List<LibraryResource>> tous({FiltreCatalogue? filtre}) => ++essais == 1
+      ? Future<List<LibraryResource>>.error(const EchecCatalogue('coupure'))
+      : super.tous(filtre: filtre);
+}
 
 void main() {
   test('un groupe refuse ne vide que sa section, pas la Bibliotheque', () async {
@@ -48,4 +60,31 @@ void main() {
     expect(donnees.recents.single.id, 'r2');
     expect(donnees.reprise?.ressource.id, 'r1');
   });
+
+  test('une coupure : la Bibliotheque relance seule et revient', () async {
+    final _CoupureUneFois catalogue = _CoupureUneFois(
+      ressources: <LibraryResource>[ressource(id: 'r1')],
+    );
+    final ProviderContainer conteneur = ProviderContainer(
+      overrides: surchargesCatalogue(catalogue: catalogue),
+    );
+    addTearDown(conteneur.dispose);
+    final List<AsyncValue<DonneesCatalogue>> etats =
+        <AsyncValue<DonneesCatalogue>>[];
+    conteneur.listen(
+      donneesCatalogueProvider(null),
+      (_, AsyncValue<DonneesCatalogue> v) => etats.add(v),
+      fireImmediately: true,
+    );
+    while (!etats.last.hasValue) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+    // L'erreur d'origine, jamais son enveloppe.
+    expect(
+      etats.map((AsyncValue<DonneesCatalogue> v) => v.error).nonNulls,
+      everyElement(isA<EchecCatalogue>()),
+    );
+    expect(etats.last.requireValue.tous.single.id, 'r1');
+    expect(catalogue.essais, 2);
+  }, timeout: const Timeout(Duration(seconds: 10)));
 }

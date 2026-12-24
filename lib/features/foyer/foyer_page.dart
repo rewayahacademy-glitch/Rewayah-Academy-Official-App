@@ -138,6 +138,9 @@ class FoyerPage extends ConsumerWidget {
   /// Le Foyer vide de l'adulte qui suit lui-meme les cours.
   static const Key videMoiKey = Key('foyer.vide.moi');
 
+  /// Le lien « Voir nos prix », au telephone.
+  static const Key nosPrixKey = Key('foyer.nosPrix');
+
   /// Le lien « Relire les classes » apres un echec de lecture.
   static const Key relireClassesKey = Key('foyer.relireClasses');
 
@@ -846,6 +849,21 @@ class _ListeMembres extends ConsumerWidget {
           ),
           // La dette de la famille, quand elle existe ; rien sinon.
           const CarteDetteFamille(),
+          // Au telephone, « Nos prix » se lit sous les soldes ; des la
+          // tablette, le lien est sous « Vue financiere du foyer ».
+          if (!grille && !VersionMagasin.active)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: LienFleche(
+                  key: FoyerPage.nosPrixKey,
+                  alignerEnDebut: true,
+                  libelle: t.argent.transparence.lien,
+                  onPress: () => aller(Routes.tuteurFoyerPrix),
+                ),
+              ),
+            ),
         ],
         // Une carte par enfant (maquette 11, K-62), separees par l'ecart des
         // jetons (K-55).

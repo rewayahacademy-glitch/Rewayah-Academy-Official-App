@@ -198,7 +198,16 @@ class _ComptePageState extends ConsumerState<ComptePage> {
             // a son propre Compte, est retiree : elle n'etait jamais vue.
           ],
           // « Recevoir mes paiements », selon la capacite du port.
-          SectionCompte.paiements: <LigneRubrique>[?recevoir],
+          // L'eleve adulte qui paie pour lui-meme y lit aussi nos prix ; jamais
+          // un enfant, a qui l'on ne parle pas d'argent.
+          SectionCompte.paiements: <LigneRubrique>[
+            ?recevoir,
+            if (session.eleveAutonome)
+              ?ligneNosPrix(
+                onPress: () =>
+                    unawaited(context.push(Routes.eleveFinancesPrix)),
+              ),
+          ],
           SectionCompte.compteSecurite: <LigneRubrique>[
             // Les deux lignes communes du titulaire du compte, comme chez le
             // tuteur et l'enseignant. Elles manquaient a la direction, au
