@@ -1121,10 +1121,12 @@ SELECT pg_temp.vrai(
 
 -- 14c. L'ancien circuit des affectations individuelles (materialiser_seances) ne cree rien un
 -- jour de fermeture de l'academie. b5 et e9 ; creneau a 12 h UTC (15 h a La Mecque, meme jour), le jour de la semaine
--- d'aujourd'hui : l'occurrence du jour +14 existe, on la ferme.
+-- d'aujourd'hui : l'occurrence du jour +14 existe, on la ferme. Entre 12 h et 13 h UTC, la classe c7 (partie 7b) occupe
+-- deja b5 a cette heure-la chaque semaine, et rien ne serait cree : le creneau passe alors a 11 h UTC.
 INSERT INTO public.teacher_student_assignments(id, teacher_id, student_id, weekday, hour_local, timezone_iana)
 VALUES (pg_temp.u('aff1'), pg_temp.u('b5'), pg_temp.u('e9'),
-        EXTRACT(isodow FROM pg_catalog.now() AT TIME ZONE 'UTC')::int, 12, 'UTC');
+        EXTRACT(isodow FROM pg_catalog.now() AT TIME ZONE 'UTC')::int,
+        CASE WHEN EXTRACT(hour FROM pg_catalog.now() AT TIME ZONE 'UTC')::int = 12 THEN 11 ELSE 12 END, 'UTC');
 SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.fermer('g14c', 'autre', 14, 14);

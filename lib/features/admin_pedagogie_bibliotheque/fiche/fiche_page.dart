@@ -35,6 +35,7 @@ import '../../../core/admin/port_bibliotheque_admin.dart';
 import '../../../core/i18n/dates_appareil.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
+import '../../../core/livres_classe/livre_classe.dart';
 import '../../../core/reseau/etat_sans_donnees.dart';
 import '../../../core/router/retour_bureau.dart';
 import '../../../core/router/routes.dart';
@@ -55,10 +56,13 @@ import '../../../core/widgets/ligne_cle_valeur.dart';
 import '../../../core/widgets/menu_filtre.dart';
 import '../../../core/widgets/page_shell.dart';
 import '../../../core/widgets/pressable.dart';
+import '../../../core/widgets/setting_row.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/sous_navigation_domaine.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/zone_saisie.dart';
+import '../../livres_classe/acces_livres_classe.dart' show accesALaReouverture;
+import '../../livres_classe/memoire_livres_classe.dart';
 import '../catalogue/catalogue_page.dart' show rangBibliotheque;
 import '../classement_document.dart';
 import '../import/import_page.dart'
@@ -345,6 +349,70 @@ class _FicheEtat extends ConsumerState<_Fiche> {
     }
   }
 
+  /// Ferme un livre de classe : la direction seule le voit. Ou le rouvre a
+  /// ceux qui le voyaient avant ([accesALaReouverture]) : un livre attribue a
+  /// deux classes ne s'ouvre pas a toute l'academie. [aTous] l'ouvre a tous les
+  /// inscrits, sur demande.
+  Future<void> _ouvrirLivre(
+    FicheSupport f, {
+    required bool ouvert,
+    bool aTous = false,
+  }) async {
+    setState(() {
+      _envoi = true;
+      _message = null;
+      _echec = false;
+    });
+    try {
+      final LivreClasse livre = LivreClasse.deRessource(f.support.id)!;
+      final MemoireLivresClasse memoire = ref.read(memoireLivresClasseProvider);
+      final PolitiqueAcces acces = !ouvert
+          ? PolitiqueAcces.admin
+          : aTous
+          ? PolitiqueAcces.inscrits
+          : accesALaReouverture(
+              await memoire.accesAvantFermeture(livre, revision: f.revision),
+              classes: f.classesServies,
+            );
+      final ResultatEcriture r = await widget.port.mettreAJour(
+        supportId: f.support.id,
+        modification: ModificationSupport(visibilite: acces),
+        revisionAttendue: f.revision,
+      );
+      if (!ouvert && r is EcritureFaite) {
+        await memoire.garderAccesAvantFermeture(
+          livre,
+          f.support.visibilite,
+          revision: r.revision,
+        );
+      }
+      if (!mounted) return;
+      switch (r) {
+        case EcritureFaite():
+          await _charger();
+          if (mounted) {
+            setState(
+              () => _message = switch (acces) {
+                PolitiqueAcces.admin => t.livresClasse.fermeFait,
+                PolitiqueAcces.groupeAssigne =>
+                  t.livresClasse.ouvertAuxClassesFait,
+                PolitiqueAcces.inscrits ||
+                PolitiqueAcces.publique => t.livresClasse.ouvertFait,
+                PolitiqueAcces.enseignantSeul ||
+                PolitiqueAcces.achat => t.admin.bibliotheque.fiche.enregistre,
+              },
+            );
+          }
+        case EcritureEnConflit():
+          setState(() => _conflit = true);
+      }
+    } on Object {
+      if (mounted) setState(() => _echec = true);
+    } finally {
+      if (mounted) setState(() => _envoi = false);
+    }
+  }
+
   /// Compte les changements d'acces refuses : les cartes se remontent sur la
   /// valeur du serveur.
   int _accesRefus = 0;
@@ -518,7 +586,15 @@ class _FicheEtat extends ConsumerState<_Fiche> {
         cle: 'apercu',
         titre: a.fiche.sections.apercu,
         large: large,
-        child: _Apercu(fiche: f),
+        child: LivreClasse.deRessource(f.support.id) == null
+            ? _Apercu(fiche: f)
+            : _ApercuLivre(
+                fiche: f,
+                envoi: _envoi,
+                onOuvert: (bool oui) => unawaited(_ouvrirLivre(f, ouvert: oui)),
+                onATous: () =>
+                    unawaited(_ouvrirLivre(f, ouvert: true, aTous: true)),
+              ),
       ),
       _Section(
         cle: 'edition',
@@ -787,6 +863,90 @@ class _Apercu extends StatelessWidget {
       ],
     );
   }
+}
+
+/// L'apercu d'un livre de classe. Il n'a pas de fichier : ses pages sont dans
+/// l'application. La direction l'ouvre comme le verront les eleves, meme ferme,
+/// puis dit s'il est ouvert ; un livre se ferme sans toucher aux autres.
+class _ApercuLivre extends StatelessWidget {
+  const _ApercuLivre({
+    required this.fiche,
+    required this.envoi,
+    required this.onOuvert,
+    required this.onATous,
+  });
+
+  final FicheSupport fiche;
+  final bool envoi;
+  final ValueChanged<bool> onOuvert;
+
+  /// Ouvre a tous les inscrits un livre reserve a certaines classes.
+  final VoidCallback onATous;
+
+  bool get _auxClasses =>
+      fiche.support.visibilite == PolitiqueAcces.groupeAssigne;
+
+  /// Ce que l'interrupteur dit allume : jamais « ouvert aux eleves » quand
+  /// l'enseignant seul, ou les familles qui ont paye, voient le livre.
+  String get _ouvertA => switch (fiche.support.visibilite) {
+    PolitiqueAcces.enseignantSeul ||
+    PolitiqueAcces.achat => libelleVisibilite(fiche.support.visibilite),
+    PolitiqueAcces.publique ||
+    PolitiqueAcces.inscrits ||
+    PolitiqueAcces.groupeAssigne ||
+    PolitiqueAcces.admin => t.livresClasse.ouvertAuxInscrits,
+  };
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      Text(
+        t.livresClasse.sansFichier,
+        key: const ValueKey<String>('fiche-apercu'),
+      ),
+      Ecart.vMd,
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ActionPrincipale(
+          key: const ValueKey<String>('fiche-ouvrir-livre'),
+          libelle: t.livresClasse.ouvrirLivre,
+          niveau: NiveauAction.secondaire,
+          pleineLargeur: false,
+          onPress: () => unawaited(
+            GoRouter.of(context)
+                .push<void>('${Routes.tcBibliotheque}/${fiche.support.id}'),
+          ),
+        ),
+      ),
+      if (fiche.capacites.peutModifier) ...<Widget>[
+        Ecart.vMd,
+        SettingRow(
+          title: _ouvertA,
+          description: _auxClasses
+              ? t.livresClasse.ouvertAuxClasses
+              : t.livresClasse.ouvertAuxInscritsDetail,
+          controle: Switch(
+            key: const ValueKey<String>('fiche-livre-ouvert'),
+            value: fiche.support.visibilite != PolitiqueAcces.admin,
+            onChanged: envoi ? null : onOuvert,
+          ),
+        ),
+        if (_auxClasses)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ActionPrincipale(
+              key: const ValueKey<String>('fiche-livre-a-tous'),
+              libelle: t.livresClasse.ouvrirATous,
+              niveau: NiveauAction.tertiaire,
+              pleineLargeur: false,
+              onPress: envoi ? null : onATous,
+            ),
+          ),
+      ],
+    ],
+  );
 }
 
 class _Edition extends StatelessWidget {

@@ -6,8 +6,9 @@
 // configuration (`lien_offre.dart`), et le partage est facultatif et sans effet
 // sur la candidature : aucun compteur, aucun evenement, aucune ecriture. Le
 // seul point qui varie est l'appareil, d'ou un port : sur le web, l'API Web
-// Share du navigateur (`partage_appareil_web.dart`) ; ailleurs, aucun partage
-// n'est propose (`partage_appareil_memoire.dart`).
+// Share du navigateur (`partage_appareil_web.dart`) ; dans l'application
+// installee sur Android, le menu du telephone ; ailleurs, aucun partage n'est
+// propose (`partage_appareil_memoire.dart`).
 //
 // « Enregistrer l'image » passe par `PortEnregistrementFichier`
 // (`tc_telechargement`) et « Copier le lien » par le presse-papiers de Flutter
@@ -84,6 +85,7 @@ abstract interface class PortPartageOffre {
   });
 }
 
-/// Le port de l'appareil : le menu du navigateur sur le web, rien ailleurs.
+/// Le port de l'appareil : le menu du navigateur sur le web, celui du telephone
+/// dans l'application Android, rien ailleurs.
 final Provider<PortPartageOffre> portPartageOffreProvider =
     Provider<PortPartageOffre>((Ref _) => partageAppareil());

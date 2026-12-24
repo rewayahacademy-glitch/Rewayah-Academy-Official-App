@@ -48,9 +48,10 @@ ParticipantSalle _personne({
   required String identite,
   required String role,
   bool camera = false,
+  String? nom,
 }) => ParticipantSalle(
   identite: identite,
-  nom: identite,
+  nom: nom ?? identite,
   role: role,
   estLocal: false,
   micro: false,
@@ -195,6 +196,37 @@ void main() {
       expect(find.text(t.tc.observation.visite.quitter), findsOneWidget);
       expect(find.text(t.tc.observation.visite.agrandir), findsOneWidget);
       expect(find.text(t.tc.observation.visite.sonRecu), findsOneWidget);
+    });
+
+    testWidgets('un nom que la salle ne donne pas : « Votre enfant », jamais '
+        'une etiquette vide', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        hoteTcG(
+          SizedBox(
+            height: _hauteurSalle,
+            child: PanneauObservationTuteur(
+              vue: VueObservationTuteur.depuis(
+                participants: <ParticipantSalle>[
+                  _personne(identite: 'prof-1', role: 'teacher', nom: ''),
+                  _personne(
+                    identite: 'enfant-1',
+                    role: 'student',
+                    camera: true,
+                    nom: '',
+                  ),
+                ],
+                enfantProfilId: 'enfant-1',
+                budget: null,
+              ),
+              videoEnfant: const SizedBox.expand(),
+              onQuitter: () {},
+            ),
+          ),
+        ),
+      );
+      expect(find.text(t.tc.observation.visite.monEnfant), findsOneWidget);
+      expect(find.text(t.tc.observation.visite.enseignant), findsOneWidget);
+      expect(find.text(''), findsNothing);
     });
 
     testWidgets('O1 : la direction regarde sans etre vue, sans decompte ni '
@@ -680,15 +712,23 @@ void main() {
         expect(moteur.cameraDemandee, isEmpty);
 
         moteur.publier(<ParticipantSalle>[
-          participantDe(identite: 'prof-1', role: 'teacher', camera: true),
+          participantDe(
+            identite: 'prof-1',
+            role: 'teacher',
+            nom: 'Sayyida Amina',
+            camera: true,
+          ),
           participantDe(identite: 'enfant-1', role: 'student', camera: true),
           participantDe(identite: 'enfant-2', role: 'student', camera: true),
           participantDe(identite: 'enfant-3', role: 'student'),
         ]);
         await tester.pumpAndSettle();
 
-        expect(find.text('prof-1'), findsOneWidget);
-        expect(find.text('enfant-1'), findsOneWidget);
+        expect(find.text('Sayyida Amina'), findsOneWidget);
+        // La salle ne donne qu'une identite technique : le prenom vient de la
+        // presence que le parent peut lire ; l'identite ne se montre jamais.
+        expect(find.text('Mariam'), findsOneWidget);
+        expect(find.text('enfant-1'), findsNothing);
         expect(find.text('image de l\'enfant'), findsOneWidget);
         // Les camarades ne sortent pas de `VueObservationTuteur` : ni leur nom,
         // ni -- surtout -- leur image.

@@ -240,6 +240,7 @@ class _CompteTuteurPageState extends ConsumerState<CompteTuteurPage> {
                 libelle: t.compte.tuteur.pagePaiements.titre,
                 onPress: () => aller(Routes.compteTuteurSousPage('paiements')),
               ),
+            ?ligneNosPrix(onPress: () => aller(Routes.tuteurFoyerPrix)),
           ],
           SectionCompte.compteSecurite: <LigneRubrique>[
             // Les deux lignes communes du titulaire du compte, tous roles :

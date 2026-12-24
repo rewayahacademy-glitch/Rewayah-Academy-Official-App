@@ -65,13 +65,41 @@ def langues_construites(allow_indexing: bool) -> list[str]:
     return [l for l in cfg["ordre"] if l in voulues and (l == "fr" or fichier_pages(l).exists())]
 
 
+# Les nombres que la direction regle (minimum pour ouvrir une classe, tailles) : {ouverture}, {enfants} et {adultes} dans les
+# textes de toutes les langues. Poses par build_site.poser_valeurs() d'apres les tarifs lus a la construction : un nombre
+# ecrit a la main dans une phrase continuerait de dire l'ancien reglage (directeur, 23/12/2026 : « Fais lire le reglage
+# partout »).
+VALEURS: dict[str, str] = {}
+# {seances_ind} et {minutes_ind} viennent de l'offre du cours individuel, quand la base la donne.
+_JETON = re.compile(r"\{(ouverture|enfants|adultes|seances_ind|minutes_ind)\}")
+
+
+def remplir(x):
+    """Les memes textes, chaque jeton remplace par sa valeur ; listes, objets et cles compris."""
+    if isinstance(x, str):
+        return _JETON.sub(lambda m: VALEURS.get(m.group(1), m.group(0)), x)
+    if isinstance(x, list):
+        return [remplir(v) for v in x]
+    if isinstance(x, dict):
+        return {remplir(k): remplir(v) for k, v in x.items()}
+    return x
+
+
+def poser_valeurs(ouverture: int, enfants: int, adultes: int, individuel: dict | None = None) -> None:
+    VALEURS.clear()
+    VALEURS.update(ouverture=str(ouverture), enfants=str(enfants), adultes=str(adultes))
+    if individuel:
+        VALEURS.update(seances_ind=str(individuel["seancesParSemaine"]), minutes_ind=str(individuel["dureeMinutes"]))
+    _CONNUS.clear()
+
+
 def textes_code(langue: str) -> dict[str, str]:
     """Les phrases ecrites dans le code, traduites : content/ui.<langue>.json = { phrase francaise : traduction }."""
     fichier = ROOT / "content" / f"ui.{langue}.json"
     if langue == "fr" or not fichier.exists():
         return {}
     donnees = json.loads(fichier.read_text(encoding="utf-8"))
-    return {k: v for k, v in donnees.items() if not k.startswith("_")}
+    return remplir({k: v for k, v in donnees.items() if not k.startswith("_")})
 
 
 def textes_js(langue: str) -> dict[str, str]:
@@ -104,7 +132,7 @@ def deja_traduit(texte: str, langue: str) -> bool:
             elif isinstance(x, str):
                 morceaux.append(_cle(x.replace("**", "")))
         if fichier_pages(langue).exists():
-            tous(json.loads(fichier_pages(langue).read_text(encoding="utf-8")).get("pages"))
+            tous(remplir(json.loads(fichier_pages(langue).read_text(encoding="utf-8")).get("pages")))
         tous(list(textes_code(langue).values()))
         _CONNUS[langue] = ("\n" + "\n".join(morceaux) + "\n", {})
     tout, cache = _CONNUS[langue]

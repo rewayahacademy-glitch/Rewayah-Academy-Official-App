@@ -98,14 +98,27 @@ void main() {
     expect(c, isNotNull);
     expect(c!.jours, <int>[1, 3, 5]);
     expect(c.echeance, isNotNull);
-    expect(
-      ContrePropositionFamille.depuisJson(<String, Object?>{
+    // Repondue, elle n'attend plus rien ; la reponse reste lisible sur la
+    // demande (20261226270000).
+    final SuiviDemande repondue = SuiviDemande(
+      demandeId: 'd1',
+      eleveId: 'e1',
+      prenom: 'Yusuf',
+      etape: EtapeDemande.envoyee,
+      creneau: CreneauDemande(
+        occurrences: const <OccurrenceCreneau>[
+          OccurrenceCreneau(jourIso: 1, heure: 18, minute: 0),
+        ],
+      ),
+      fuseauIana: 'Europe/Paris',
+      contreProposition: ContrePropositionFamille.depuisJson(<String, Object?>{
         'jours': <Object?>[1],
         'heures_locales': <Object?>[18],
         'reponse': 'acceptee',
       }),
-      isNull,
     );
+    expect(repondue.contreProposition, isNull);
+    expect(repondue.autreCreneauRepondu?.reponse?.acceptee, isTrue);
   });
 
   test('CY-E2 : la minute de chaque jour se lit (CY-S2), sinon l heure '

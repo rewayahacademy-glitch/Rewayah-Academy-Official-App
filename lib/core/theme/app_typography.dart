@@ -254,6 +254,38 @@ abstract final class AppTypography {
     double? interligne,
   }) => tabulaire(_corps(taille, interligne ?? (taille + 8) / taille, poids));
 
+  /// Un texte d'une page de livre de classe (`lib/core/livres_classe/`), aux
+  /// mesures que la page porte : la police, la taille et la graisse, sans
+  /// crenage ni interligne ajoutes. La page est un dessin ; elle se met a
+  /// l'echelle d'un bloc.
+  static TextStyle livreClasse({
+    required String famille,
+    required double taille,
+    required int graisse,
+    required Color couleur,
+  }) {
+    if (famille == AppFontFamily.arabeMushaf ||
+        famille == AppFontFamily.arabeDocument) {
+      demanderPolicesLivres();
+    }
+    final FontWeight poids =
+        FontWeight.values[(graisse ~/ 100 - 1).clamp(0, 8)];
+    return TextStyle(
+      fontFamily: famille,
+      fontSize: taille,
+      fontWeight: poids,
+      color: couleur,
+      fontVariations: switch (famille) {
+        AppFontFamily.titre => <FontVariation>[
+          FontVariation('wght', graisse.toDouble()),
+          FontVariation('opsz', opszPour(taille)),
+        ],
+        AppFontFamily.corps => <FontVariation>[_wghtCorps(poids)],
+        _ => null,
+      },
+    );
+  }
+
   /// Le texte de la page du Mushaf de Medine, en UthmanicHafs, avec la police
   /// des documents en repli pour les glyphes qu'elle porte.
   static TextStyle mushaf15L({double taille = 100, double interligne = 1}) {

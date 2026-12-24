@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/fiche_eleve_direction.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/presence/presence_finie.dart'
+    show phraseRetard;
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
@@ -75,12 +77,32 @@ const Map<String, dynamic> _json = <String, dynamic>{
     'retards': 1,
     'absents': 0,
     'excuses': 0,
+    'partiels': 0,
     'dernieres': <Map<String, dynamic>>[
       <String, dynamic>{
         'id': 's1',
         'debut': '2026-11-18T17:00:00Z',
         'statut': 'ended',
-        'etat': 'presente',
+        // L'eleve est sorti : l'etat de la salle ne dit plus son retard.
+        'etat': 'sortie',
+        'mesure': 'presente',
+        'retard_minutes': 6,
+        'minutes_connectees': 54,
+      },
+      <String, dynamic>{
+        'id': 's0',
+        'debut': '2026-11-17T17:00:00Z',
+        'statut': 'ended',
+        'etat': 'corrigee_manuel',
+        'mesure': 'presente',
+        'corrige_par': 'enseignant',
+      },
+      <String, dynamic>{
+        'id': 's-1',
+        'debut': '2026-11-16T17:00:00Z',
+        'statut': 'teacher_absent',
+        'etat': 'absente',
+        'mesure': null,
       },
     ],
   },
@@ -195,7 +217,7 @@ void main() {
       );
       expect(f.classes.single.enseignant, 'Salma Idrissi');
       expect(f.presences.total, 3);
-      expect(f.presences.dernieres, hasLength(1));
+      expect(f.presences.dernieres, hasLength(3));
       expect(f.progression?.etape, 'Les bases');
     });
 
@@ -274,6 +296,15 @@ void main() {
       );
       expect(find.text('Salma Idrissi', skipOffstage: false), findsOneWidget);
       expect(find.text('Les bases', skipOffstage: false), findsOneWidget);
+      // Les memes phrases que l'Historique de la famille.
+      for (final String phrase in <String>[
+        phraseRetard(6),
+        '${t.historique.etat.presence} · ${t.presence.corrigeParEnseignant}',
+        t.historique.etat.nonTenu,
+        t.historique.seance.presencePartielle,
+      ]) {
+        expect(find.text(phrase, skipOffstage: false), findsOneWidget);
+      }
       // Rien de ce que la page affiche n'est invente : pas d'« undefined ».
       expect(tester.takeException(), isNull);
       // Jamais plus large que la colonne bornee : pas de colonne de telephone

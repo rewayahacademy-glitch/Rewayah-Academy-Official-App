@@ -148,7 +148,7 @@ abstract final class LibellesGroupe {
         ),
       );
 
-  /// Le cours se tient.
+  /// L'heure du cours est la ; rien ne dit encore si l'enseignant est entre.
   static String enCours(String reste) =>
       t.tc.groupe.temps.enCours(reste: reste);
 
@@ -444,7 +444,13 @@ abstract final class LibellesGroupe {
   /// **Un seul endroit decide de cette phrase.** La carte de « Mes groupes » et
   /// la Session Card de l'Espace Groupe lisent la meme : deux formulations pour
   /// le meme instant feraient douter de laquelle croire.
-  static String ligneEtat(SessionClockVM horloge) {
+  ///
+  /// [enseignantEnClasse] : le serveur dit l'enseignant dans la salle, « Séance
+  /// en direct » est alors vrai ; autrement, l'heure du cours.
+  static String ligneEtat(
+    SessionClockVM horloge, {
+    bool enseignantEnClasse = false,
+  }) {
     final Duration? restant = horloge.restant;
     return switch (horloge.phase) {
       PhaseSeance.avantFenetre =>
@@ -462,9 +468,14 @@ abstract final class LibellesGroupe {
         restant == null ? salleOuverteCourt : compteARebours(restant),
       ),
       PhaseSeance.attenteAvantT0 => attenteAvantDebut,
-      PhaseSeance.enCours => enCours(
-        restant == null ? enDirect : tempsRestant(restant),
-      ),
+      PhaseSeance.enCours when enseignantEnClasse =>
+        restant == null
+            ? t.classe.entree.enDirect
+            : joindre(t.classe.entree.enDirect, tempsRestant(restant)),
+      PhaseSeance.enCours =>
+        restant == null
+            ? t.classe.entree.heureDuCours
+            : enCours(tempsRestant(restant)),
       // Aucun nombre ici, et c'est le coeur de la regle : un compte a rebours
       // negatif serait un mensonge.
       PhaseSeance.prolongee => prolongee,

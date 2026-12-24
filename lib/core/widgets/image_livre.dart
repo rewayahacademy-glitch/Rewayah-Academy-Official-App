@@ -1,0 +1,99 @@
+import 'package:flutter/material.dart';
+
+import '../tc_bibliotheque/contenu_arabe.dart';
+import '../tc_bibliotheque/couvertures_livres.dart';
+import '../theme/app_color_pair.dart';
+import '../theme/app_palette.dart';
+import '../theme/app_typography.dart';
+
+/// La couverture dessinee et, dans sa bande vide, le nom du livre. Tant que
+/// l'image n'est pas la, ou si elle ne vient pas, rien n'est peint : la
+/// couverture par defaut reste, sans nom pose dessus.
+class ImageLivre extends StatelessWidget {
+  /// Cree l'image du livre.
+  const ImageLivre({required this.livre, super.key});
+
+  /// Le livre.
+  final CouvertureLivre livre;
+
+  /// L'image lue sur le disque dans les tests (ils n'ont pas de site).
+  @visibleForTesting
+  static ImageProvider Function(CouvertureLivre livre)? imageDesTests;
+
+  /// En dessous, le nom ferait moins de six points : la bande vide passe pour
+  /// un ornement.
+  static const double largeurMinimaleDuNom = 110;
+
+  @override
+  Widget build(BuildContext context) {
+    final Uri? adresse = livre.adresse;
+    final ImageProvider? source =
+        imageDesTests?.call(livre) ??
+        (adresse == null ? null : NetworkImage(adresse.toString()));
+    if (source == null) return const SizedBox.shrink();
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints c) {
+        final double densite = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+        return Image(
+          // Decodee a la taille montree : l'image fait 1500 points de large.
+          image: ResizeImage(source, width: (c.maxWidth * densite).ceil()),
+          fit: BoxFit.cover,
+          excludeFromSemantics: true,
+          errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
+              const SizedBox.shrink(),
+          frameBuilder:
+              (BuildContext context, Widget image, int? trame, bool _) =>
+                  trame == null
+                  ? const SizedBox.shrink()
+                  : Stack(
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        image,
+                        if (c.maxWidth >= largeurMinimaleDuNom)
+                          _nom(context, c.maxWidth, c.maxHeight),
+                      ],
+                    ),
+        );
+      },
+    );
+  }
+
+  Widget _nom(BuildContext context, double largeur, double hauteur) {
+    final AppPalette palette = AppPalette.of(context);
+    final AppInkColor encre = livre.bandeClaire
+        ? palette.couvertureBandeClaire
+        : palette.couvertureNom;
+    // La bande est au meme endroit dans les six images, en parts de la carte.
+    // Elle ne se retourne pas en arabe : l'image non plus.
+    return Positioned.directional(
+      textDirection: TextDirection.ltr,
+      start: largeur * 0.153,
+      width: largeur * 0.694,
+      top: hauteur * 0.710,
+      height: hauteur * 0.098,
+      child: Center(
+        // Une seule ligne, toujours : trop long, le nom rapetisse.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            livre.nom,
+            maxLines: 1,
+            textScaler: TextScaler.noScaling,
+            style: encre.applyTo(
+              contientArabe(livre.nom)
+                  ? AppTypography.document(
+                      taille: largeur * 0.056,
+                      interligne: 1.5,
+                    )
+                  : AppTypography.graisse(
+                      Theme.of(context).textTheme.titleMedium ??
+                          const TextStyle(),
+                      FontWeight.w700,
+                    ).copyWith(fontSize: largeur * 0.067, height: 1.2),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

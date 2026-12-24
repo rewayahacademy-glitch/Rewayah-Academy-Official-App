@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../finance/montant.dart';
+import '../presence/service_presence.dart' show CorrigePar, PresenceTemps;
 
 /// Le tuteur dont depend un eleve.
 @immutable
@@ -139,7 +140,34 @@ class ClasseFiche {
 @immutable
 class SeanceFiche {
   /// Cree une seance.
-  const SeanceFiche({required this.debut, required this.etat});
+  const SeanceFiche({
+    required this.debut,
+    required this.etat,
+    this.statut = '',
+    this.mesure,
+    this.retardMinutes,
+    this.minutesConnectees,
+    this.corrigePar,
+  });
+
+  /// Le statut de la seance (`ended`, `teacher_absent`...).
+  final String statut;
+
+  /// La presence mesuree, celle que lit la famille ; nulle pour une seance non
+  /// tenue, ou avec un serveur plus ancien ([etat] sert alors).
+  final PresenceTemps? mesure;
+
+  /// Les minutes de retard a l'entree ; nulles sans retard.
+  final int? retardMinutes;
+
+  /// Les minutes de connexion mesurees.
+  final int? minutesConnectees;
+
+  /// Qui a corrige la presence a la main ; nul quand elle est mesuree.
+  final CorrigePar? corrigePar;
+
+  /// La seance n'a pas eu lieu, sans que l'eleve y soit pour rien.
+  bool get nonTenue => statut == 'teacher_absent' || statut == 'tech_failure';
 
   /// Son debut.
   final DateTime debut;
@@ -159,7 +187,11 @@ class PresencesFiche {
     required this.absents,
     required this.excuses,
     required this.dernieres,
+    this.partiels,
   });
+
+  /// Presente une partie de la seance ; nul avec un serveur plus ancien.
+  final int? partiels;
 
   /// Les seances tenues ou manquees, jamais celles a venir.
   final int total;
@@ -576,6 +608,7 @@ class FicheEleveDirection {
         retards: p is Map ? entier(p['retards']) : 0,
         absents: p is Map ? entier(p['absents']) : 0,
         excuses: p is Map ? entier(p['excuses']) : 0,
+        partiels: p is Map ? (p['partiels'] as num?)?.toInt() : null,
         dernieres: <SeanceFiche>[
           for (final Object? s
               in p is Map && p['dernieres'] is List
@@ -585,6 +618,13 @@ class FicheEleveDirection {
               SeanceFiche(
                 debut: date(s['debut'])!,
                 etat: _texte(s['etat']) ?? '',
+                statut: _texte(s['statut']) ?? '',
+                mesure: s['mesure'] == null
+                    ? null
+                    : PresenceTemps.depuisSql(_texte(s['mesure'])),
+                retardMinutes: (s['retard_minutes'] as num?)?.toInt(),
+                minutesConnectees: (s['minutes_connectees'] as num?)?.toInt(),
+                corrigePar: CorrigePar.depuis(s['corrige_par']),
               ),
         ],
       ),

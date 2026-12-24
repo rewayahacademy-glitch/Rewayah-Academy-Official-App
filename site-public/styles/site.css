@@ -230,6 +230,9 @@ p { text-wrap: wrap; max-width: 60ch; }
 @media (min-width: 600px) { .eyebrow { display: none; } }
 .hero-intro { font-size: var(--t-moyen); line-height: 1.4; max-width: 32ch; margin-top: var(--e-6); }
 .rassurance { margin-top: var(--e-5); font-size: var(--t-petit); color: var(--encre-douce); max-width: 46ch; }
+/* Ce que l'inscription demande, une place en classe, sous chaque bouton qui l'ouvre (directeur, 23/12/2026) : a l'encre,
+   pas en gris, pour que la famille le lise avant de toucher le bouton. */
+.note-place { margin-top: var(--e-4); font-size: var(--t-petit); max-width: 60ch; text-wrap: balance; }
 .porte__phrase span { white-space: nowrap; }
 /* Sur les ecrans bas, le ruban de la scene passe sous la phrase et le bouton contour : ils gardent le fond du champ. */
 .porte .rassurance { width: fit-content; padding: var(--e-1) var(--e-2); margin-inline-start: calc(var(--e-2) * -1); border-radius: var(--r-xs); background: var(--champ); }
@@ -896,6 +899,11 @@ li, dd { text-wrap: wrap; }
 .simulator__close { display: grid; place-items: center; margin-inline-start: auto; width: 48px; height: 48px; border: 2px solid var(--contour); border-radius: 50%; background: transparent; }
 .simulator__fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-3); margin-top: var(--e-6); }
 .simulator__fields label, .simulator__champ { display: grid; gap: var(--e-2); font-size: var(--t-petit); font-weight: 600; }
+/* Le nombre d'inscrits se demande par une question entiere : elle prend toute la ligne, et son champ garde la largeur
+   d'une colonne. A cote d'un autre champ, elle se coupait en trois lignes (« inscrivez- / vous ? »). */
+.simulator__fields > .simulator__champ { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: var(--e-3); }
+.simulator__fields > .simulator__champ > label { grid-column: 1 / -1; text-wrap: balance; }
+.simulator__fields > .simulator__champ > .pas { grid-column: 1; }
 .simulator__fields input, .simulator__fields select { width: 100%; min-height: 52px; padding: var(--e-3) var(--e-4); border: 2px solid transparent; border-radius: var(--r-sm); background-color: var(--sous); }
 .simulator__fields input:focus, .simulator__fields select:focus { outline: none; border-color: var(--encre-accent); }
 .pas { display: grid; grid-template-columns: 52px 1fr 52px; gap: var(--e-2); }
@@ -1225,6 +1233,7 @@ li, dd { text-wrap: wrap; }
 .entete-prix__montant { font-family: var(--police-titre); font-weight: 600; font-size: var(--t-affiche); line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .entete-prix__note { grid-column: 1 / -1; margin-top: var(--e-4); max-width: 72ch; font-size: var(--t-petit); }
 .entete-prix__periode { font-weight: 600; }
+.entete-prix__classe { display: block; margin-top: var(--e-1); font-weight: 600; }
 .entete-page--haut-prix .entete-page__arche { width: min(80%, 320px); justify-self: center; }
 @media (min-width: 840px) {
   /* Le titre a gauche, sa phrase et son bouton a droite : le sujet de la page monte dans le premier ecran. */
@@ -3293,4 +3302,56 @@ html.auto .choix-langue { visibility: hidden; }
   .site-header__inscription { margin-inline-start: auto; order: 1; }
   .langue { order: 2; }
   .mobile-menu { order: 3; margin-inline-start: 0; }
+}
+
+/* --- Une place en classe, sur l'accueil (directeur, 23/12/2026) -------------------------------------------------------
+   La phrase sous le bouton ne pousse pas le petit texte gris sur le ruban de la scene : il se rapproche d'elle, et le bloc
+   de texte remonte d'autant (une ligne ; deux tant que la colonne est etroite). */
+.porte .note-place { margin-top: var(--e-3); max-width: none; }
+.porte .note-place + .rassurance { margin-top: var(--e-2); }
+@media (min-width: 840px) { .porte__texte { padding-bottom: 32px; } }
+@media (min-width: 840px) and (max-width: 1279px) { .porte__texte { padding-bottom: 64px; } }
+/* Fenetre basse d'un ordinateur : le premier ecran fait la hauteur de la fenetre et coupe ce qui depasse. Le texte se
+   resserre, pour que la note du paiement et du remboursement se lise jusqu'au bout. */
+@media (min-width: 840px) and (max-height: 760px) {
+  .porte__collant { padding-top: calc(var(--entete) + var(--e-4)); padding-bottom: var(--e-4); }
+  .porte__texte { padding-bottom: 0; }
+  .porte__texte h1, html[lang="ar"] .porte__texte h1 { font-size: min(var(--t-accueil), 8.4svh); }
+  .porte .hero-intro { margin-top: var(--e-4); }
+  .porte .action-row { margin-top: var(--e-5); }
+}
+@media (min-width: 840px) and (max-height: 700px) {
+  .porte .note-place, .porte .rassurance { font-size: 17px; }
+  .porte .rassurance { max-width: 60ch; }
+}
+
+/* --- Le cours individuel (directeur, 23/12/2026) ----------------------------------------------------------------------
+   Apres les prix des classes, et plus discret qu'eux : une seule carte, la meme sur les quatre pages, ou le prix et la duree
+   se lisent cote a cote. L'offre superieure se dit par les mots, pas par un ornement. */
+.individuel { display: grid; gap: var(--e-6); padding: var(--e-8) var(--e-6); border-radius: var(--r-lg); background: #FFFFFF; color: #25113F; }
+.individuel h2, .individuel h3 { font-size: var(--t-moyen); line-height: 1.2; }
+.individuel__texte p { margin-top: var(--e-3); max-width: 46ch; }
+.individuel__texte .individuel__pastille { width: fit-content; margin: 0 0 var(--e-3); padding: var(--e-1) var(--e-3); border-radius: var(--r-full); background: #4E2983; color: #FFFFFF; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.individuel__deux { display: grid; gap: var(--e-4); }
+/* Telephone : chaque prix sur sa ligne, sa periode a cote de lui ; des 600 px, les deux prix cote a cote. */
+.individuel__prix { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--e-3); row-gap: var(--e-1); align-items: baseline; }
+.individuel__prix > :last-child { grid-column: 1 / -1; }
+@media (min-width: 600px) {
+  .individuel__deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .individuel__prix { grid-template-columns: minmax(0, 1fr); align-content: start; }
+}
+.individuel__montant { font-family: var(--police-titre); font-weight: 600; font-size: var(--t-titre); line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.individuel__periode, .individuel__rythme { font-weight: 600; }
+.individuel__rythme { margin-top: var(--e-4); max-width: 46ch; text-wrap: balance; }
+.individuel__demande { display: grid; gap: var(--e-3); justify-items: start; }
+.individuel__demande p { max-width: 46ch; }
+.deux-champs > .individuel { margin: var(--e-12) max(var(--marge), calc((100vw - var(--contenu)) / 2)) 0; }
+.section__corps .individuel, .fiches-bloc + .individuel { margin-top: var(--e-12); }
+.section-individuel { padding-top: var(--e-12); }
+.section-individuel > .individuel { margin-inline: max(var(--marge), calc((100vw - var(--contenu)) / 2)); }
+@media (min-width: 840px) {
+  .individuel { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-12); padding: var(--e-10); }
+  .individuel__texte { grid-column: 1; grid-row: 1; }
+  .individuel__offre { grid-column: 2; grid-row: 1 / span 2; }
+  .individuel__demande { grid-column: 1; grid-row: 2; align-self: end; }
 }

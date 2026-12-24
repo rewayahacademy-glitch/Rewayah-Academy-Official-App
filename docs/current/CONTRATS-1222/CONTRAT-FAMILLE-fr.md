@@ -1,13 +1,14 @@
 # Contrat de la famille
 
-*Version 2026-12-23, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
+*Version 2026-12-24, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
 
 ## Les points importants
 
-- **Vous payez mois par mois** : 55 $ par mois pour un enfant, 65 $ pour un adulte. Rien n'est prélevé automatiquement.
+- **Vous payez mois par mois** : 55 $ par mois pour un enfant, 65 $ pour un adulte, en classe. Rien n'est prélevé automatiquement.
+- **Le cours individuel, sur demande** : Un seul élève avec l'enseignant : 3 séances de 45 minutes au plus par semaine. 79 $ par mois pour un enfant, 85 $ pour un adulte.
 - **14 jours pour changer d'avis** : Après votre premier paiement, vous pouvez annuler sans raison. Nous vous rendons ce que vous avez payé, moins les séances déjà suivies.
 - **Vous arrêtez quand vous voulez** : Sans frais et sans raison. Les cours continuent jusqu'à la fin du mois payé.
-- **Une séance manquée par l'élève n'est pas remboursée** : Sa place est tenue dans une classe fixe. Une séance que nous annulons est reportée, ou son prix vous est rendu.
+- **Une séance manquée par l'élève n'est pas remboursée** : Sa place est tenue dans une classe fixe. Une séance que nous annulons reste due : elle est reportée à une autre date.
 - **Les enfants sont protégés** : L'identité des enseignants est vérifiée, des séances sont visitées, aucun contact privé n'est permis. Aujourd'hui, les séances ne sont pas enregistrées.
 - **Vos droits restent entiers** : Rien dans ce contrat ne limite les droits que la loi de votre pays vous donne.
 
@@ -25,7 +26,7 @@ Vous : [nom en lettres latines, comme sur le passeport], matricule [matricule]. 
 
 Des cours de Coran en ligne et en direct, dans l'application de l'académie : lire, réciter, mémoriser, avec les règles simples du tajwid.
 
-Une classe d'enfants (6 à 17 ans) a 3 séances par semaine, de 60 minutes, et 5 élèves au plus. Une classe d'adultes (18 ans et plus) a 3 séances par semaine, de 90 minutes, et 6 élèves au plus. La pause est comprise. Un cours individuel se donne à un seul élève ; sa durée, son rythme et son prix sont écrits avant que vous payiez.
+Une classe d'enfants (6 à 17 ans) a 3 séances par semaine, de 60 minutes, et 5 élèves au plus. Une classe d'adultes (18 ans et plus) a 3 séances par semaine, de 90 minutes, et 6 élèves au plus. La pause est comprise. Un cours individuel se donne à un seul élève, sur demande : 3 séances par semaine au plus, de 45 minutes chacune. Ses jours, son heure et son prix sont écrits avant que vous payiez.
 
 Une classe garde les mêmes jours, la même heure et le même enseignant. Si l'enseignant est absent ou en retard, un remplaçant vérifié par l'académie donne la séance.
 
@@ -45,7 +46,7 @@ Si aucune classe ne commence, ou si vous retirez votre demande avant le premier 
 
 ### 5. Le prix
 
-Enfant : 55 $ par mois. Adulte : 65 $ par mois. La monnaie est : dollars américains (USD). Aujourd'hui, aucune taxe n'est ajoutée : le prix affiché est le prix que vous payez. Si une taxe devait s'ajouter dans votre pays, elle serait affichée avant que vous payiez. Votre banque peut appliquer son taux de change et ses frais.
+En classe : 55 $ par mois pour un enfant, 65 $ pour un adulte. En cours individuel : 79 $ par mois pour un enfant, 85 $ pour un adulte. La monnaie est : dollars américains (USD). Aujourd'hui, aucune taxe n'est ajoutée : le prix affiché est le prix que vous payez. Si une taxe devait s'ajouter dans votre pays, elle serait affichée avant que vous payiez. Votre banque peut appliquer son taux de change et ses frais.
 
 Dans une même famille, le deuxième inscrit a une remise de 8 %, et chaque inscrit suivant une remise de 15 %. La direction peut accorder un prix réduit ; il est alors écrit dans votre espace.
 
@@ -81,7 +82,7 @@ Une pause dure un mois civil entier. Demandez-la à la direction au moins 7 jour
 
 Une séance que l'élève a manquée n'est pas remboursée : sa place est tenue dans une classe fixe. Il rattrape seul, avec ce que la classe a vu.
 
-Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date. Si elle ne peut pas l'être, l'académie vous rend le prix de cette séance.
+Une séance annulée par l'académie ou par l'enseignant reste due à l'élève : elle est reportée à une autre date, tant qu'il est inscrit. Passé les 14 jours de l'article 7, son prix n'est pas rendu. Si vous arrêtez de vous-même avant la nouvelle date, la séance n'est ni reportée ni remboursée.
 
 L'académie ferme 20 jours au plus à la fin du Ramadan et pour l'Aïd al-Fitr, et 10 jours au plus autour de l'Aïd al-Adha. Elle annonce les dates à l'avance.
 

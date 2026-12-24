@@ -99,7 +99,7 @@
      "id": "tarifs",
      "title": "O preço, por aluno e por mês.",
      "paragraphs": [
-      "O preço depende da idade do aluno. O pagamento antecipado, a recomendação e a bolsa estão explicados na página de preços. O montante final é indicado antes do pagamento."
+      "O preço depende da idade do aluno. Paga mês a mês. A recomendação e a bolsa estão explicadas na página de preços. O montante final é indicado antes do pagamento."
      ],
      "links": [
       {
@@ -181,7 +181,7 @@
   },
   "/fr/familles": {
    "title": "Aulas de Alcorão online para crianças, a partir dos 6 anos | Rewayah",
-   "description": "O seu filho tem três sessões por semana com o mesmo professor, numa turma de 3 a 5 alunos. Acompanha o percurso dele no espaço da família.",
+   "description": "O seu filho tem três sessões por semana com o mesmo professor, numa turma de {ouverture} a {enfants} alunos. Acompanha o percurso dele no espaço da família.",
    "h1": "O Alcorão para o seu filho",
    "intro": "A partir dos 6 anos, em turma pequena. No espaço da família, encontra cada aluno inscrito na sua família, as suas sessões e o seu trabalho a preparar.",
    "sections": [
@@ -287,6 +287,7 @@
      "title": "Aprender com um professor",
      "paragraphs": [
       "O aluno ouve, lê ou recita na sua vez, e o professor corrige-o. Antes da próxima aula, tem o seu trabalho a preparar.",
+      "A par do Alcorão, cada turma tem cinco livros preparados pela academia: «Juz\u00a0’Amma em letra grande», «Aprender a ler», «As abluções», «A oração» e «As invocações diárias». O professor abre-os no ecrã e o aluno volta a encontrá-los na aplicação. O primeiro está em árabe; as explicações dos outros quatro estão em francês. A aula é dada na língua que escolhe na inscrição.",
       "Depois das bases, o aluno pode memorizar o Alcorão ou lê-lo por inteiro. Cada etapa tem uma duração prevista e uma data-limite: o programa avança, não se arrasta sem fim.",
       "Os nossos professores e professoras contam-se às centenas, em várias línguas. Cada turma tem o seu, que a acompanha de uma sessão para a outra."
      ]
@@ -383,9 +384,9 @@
   },
   "/fr/tarifs": {
    "title": "Preços das aulas de Alcorão online | Rewayah Academy",
-   "description": "Os preços por mês, os descontos de família, o pagamento antecipado e um simulador para calcular o preço da sua família, sem impostos.",
+   "description": "Os preços por mês, os descontos de família e um simulador para calcular o preço da sua família, sem impostos.",
    "h1": "Preços das aulas de Alcorão",
-   "intro": "O preço por aluno e por mês, sem impostos, e todos os descontos. O montante final é-lhe indicado antes do pagamento.",
+   "intro": "O preço de um lugar numa turma pequena, por aluno e por mês, sem impostos, e todos os descontos. O montante final é-lhe indicado antes do pagamento.",
    "sections": [
     {
      "id": "remises",
@@ -416,7 +417,7 @@
       "Cada mês é pago à parte. Nada é cobrado automaticamente, e pode parar quando quiser.",
       "Uma inscrição a meio do mês paga apenas as sessões que faltam.",
       "Uma sessão a que o aluno falta não é reembolsada: o lugar continua reservado numa turma fixa.",
-      "Uma sessão cancelada pela academia é substituída."
+      "Uma sessão cancelada pela academia é remarcada para outra data."
      ],
      "paragraphs": [
       "Os preços são em dólares americanos. As condições de venda completas estão na página Condições.",
@@ -1490,7 +1491,7 @@
      "title": "Como funcionam as turmas da Rewayah Academy",
      "paragraphs": [
       "Foi sobre este princípio que a Rewayah Academy construiu as suas turmas. Cada aluno entra numa turma estável, com o mesmo professor e o mesmo horário todas as semanas. A turma avança em conjunto, etapa a etapa, e cada etapa tem uma duração prevista e uma data-limite: o programa avança, não se arrasta sem fim.",
-      "Para crianças e adolescentes, dos 6 aos 17 anos: três sessões de uma hora por semana, com cinco minutos de pausa, numa turma de 3 a 5 alunos. Para adultos: três sessões de uma hora e meia por semana, com dez minutos de pausa, numa turma de 3 a 6 alunos. Uma turma abre a partir de três inscritos.",
+      "Para crianças e adolescentes, dos 6 aos 17 anos: três sessões de uma hora por semana, com cinco minutos de pausa, numa turma de {ouverture} a {enfants} alunos. Para adultos: três sessões de uma hora e meia por semana, com dez minutos de pausa, numa turma de {ouverture} a {adultes} alunos. Uma turma abre a partir de {ouverture} inscritos.",
       "O principiante começa pelas bases: as letras, a leitura com as vogais, a leitura no Alcorão e, depois, as suratas curtas, de Al-Fatiha a Az-Zalzalah. No caso de uma criança, o pai ou a mãe pode entrar na sessão como observador silencioso, quando a turma está aberta à observação: duas visitas de dois minutos, no máximo, por sessão, ou seja, quatro minutos no máximo. Depois de cada sessão, recebe o relatório do professor.",
       "Se esta forma não lhe convier, existem outras, mantidas por outras pessoas."
      ],
@@ -1720,6 +1721,13 @@
      "title": "A escolha de um horário confirma um lugar?",
      "paragraphs": [
       "Não. Escolher um horário indica a sua preferência, sem reservar lugar. A direção forma depois a turma, designa o professor e escreve-lhe em cada etapa."
+     ]
+    },
+    {
+     "id": "en-classe",
+     "title": "O aluno está sozinho com o professor?",
+     "paragraphs": [
+      "Não. Aprende numa turma: {enfants} alunos, no máximo, para as crianças e {adultes}, no máximo, para os adultos. Cada um lê ou recita na sua vez, e o professor corrige-o."
      ]
     },
     {
@@ -2082,7 +2090,7 @@
    "title": "Condições de utilização e de venda | Rewayah Academy",
    "description": "As regras de utilização do serviço e de venda dos cursos da Rewayah Academy.",
    "h1": "Condições de utilização e de venda",
-   "intro": "Versão 2026-11-v2, texto de 6 de novembro de 2026. Estas condições aplicam-se a partir do momento em que cria uma conta ou inscreve um aluno. Leia-as na íntegra: são curtas.",
+   "intro": "Versão 2026-12-v1, texto de 24 de dezembro de 2026. Estas condições aplicam-se a partir do momento em que cria uma conta ou inscreve um aluno. Leia-as na íntegra: são curtas.",
    "sections": [
     {
      "id": "s1",
@@ -2090,6 +2098,7 @@
      "paragraphs": [
       "A Rewayah Academy oferece aulas de Alcorão por videochamada. Cada aluno é colocado numa Turma: um pequeno número de alunos, um horário recorrente e um professor fixo.",
       "Há duas fórmulas: a fórmula para crianças, dos 6 aos 17 anos, e a fórmula para adultos, a partir dos 18 anos. Nenhum menor é colocado numa Turma de adultos.",
+      "A aula individual é para um só aluno e é dada a pedido. A duração, a frequência e o preço são indicados por escrito antes de pagar.",
       "Uma Turma abre quando há alunos inscritos suficientes. Até lá, fica em lista de espera e nada é cobrado."
      ]
     },
@@ -2112,7 +2121,7 @@
      "title": "As sessões",
      "paragraphs": [
       "As sessões decorrem a horário fixo, com o mesmo professor. Estar presente e chegar a horas faz parte do compromisso.",
-      "Uma sessão encurtada continua a ser devida se o aluno esteve presente tempo suficiente. Uma sessão cancelada pela academia ou pelo professor é substituída.",
+      "Uma sessão encurtada continua a ser devida se o aluno esteve presente tempo suficiente. Uma sessão cancelada pela academia ou pelo professor é remarcada para outra data.",
       "Um responsável pelo controlo de qualidade pode assistir às sessões sem ser visto. Atualmente, as aulas não são gravadas; se isso mudar, avisá-lo-emos antes.",
       "O pai ou a mãe pode observar em silêncio a sessão do seu filho, quando a turma está aberta à observação: duas visitas de dois minutos, no máximo, por sessão, ou seja, quatro minutos no máximo. Uma visita interrompida antes do fim conta. A criança e o professor são avisados; os outros alunos não veem nada."
      ]
@@ -2178,7 +2187,7 @@
    "title": "Cancelamento e reembolso | Rewayah Academy",
    "description": "Parar, ser reembolsado, e o que acontece se um pagamento não chegar.",
    "h1": "Cancelamento e reembolso",
-   "intro": "Versão 2026-11-v2, texto de 6 de novembro de 2026. Pode parar quando quiser. Eis o que é reembolsado, o que não é, e o que acontece se um pagamento não chegar.",
+   "intro": "Versão 2026-12-v1, texto de 24 de dezembro de 2026. Pode parar quando quiser. Eis o que é reembolsado, o que não é, e o que acontece se um pagamento não chegar.",
    "sections": [
     {
      "id": "s1",
@@ -2203,7 +2212,7 @@
      "title": "Faltas e sessões canceladas",
      "paragraphs": [
       "Um lugar não utilizado não é reembolsado: está reservado para o aluno numa Turma fixa.",
-      "Uma sessão cancelada pela academia ou pelo professor é substituída.",
+      "Uma sessão cancelada pela academia ou pelo professor é remarcada para outra data.",
       "Se a Turma não abrir por falta de inscritos, nada é cobrado."
      ]
     },

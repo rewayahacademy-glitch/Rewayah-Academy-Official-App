@@ -146,7 +146,12 @@ void main() {
             SizedBox(
               width: 300,
               height: 40,
-              child: FiletsCartoucheMushaf(couleur: Colors.black),
+              child: EnteteSourateOrnee(
+                titre: 'سُورَةُ النَّاس',
+                style: TextStyle(),
+                couleur: Colors.black,
+                fond: Colors.white,
+              ),
             ),
           ],
         ),

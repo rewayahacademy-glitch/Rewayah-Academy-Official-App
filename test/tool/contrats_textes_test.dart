@@ -41,13 +41,18 @@ String _modele(String sorte, String suffixe) {
 String _empreinte(String s) => sha256.convert(utf8.encode(s)).toString();
 
 void main() {
-  // La derniere serie posee : les textes reecrits du 23/12/2026. Une nouvelle
-  // version ecrit une nouvelle serie, et cette ligne la suit.
+  // Les textes reecrits du 23/12/2026, puis le contrat de la famille du
+  // 24/12/2026, seul. Une nouvelle version ecrit une nouvelle serie, et cette
+  // liste la suit : le dernier texte pose est celui du modele.
+  const List<String> series = <String>[
+    '_contrats_textes_b',
+    '_contrat_famille_c',
+  ];
   final List<File> morceaux =
       Directory('supabase/migrations')
           .listSync()
           .whereType<File>()
-          .where((File f) => f.path.contains('_contrats_textes_b'))
+          .where((File f) => series.any(f.path.contains))
           .toList()
         ..sort((File a, File b) => a.path.compareTo(b.path));
 
@@ -59,49 +64,62 @@ void main() {
     }
   });
 
-  test('les quinze textes sont poses une fois, tels que dans les modeles, et '
-      'chaque morceau porte leurs empreintes', () {
-    final Set<String> vus = <String>{};
-    for (final File f in morceaux) {
-      final String sql = f.readAsStringSync();
-      final Map<String, String> signes = <String, String>{
-        for (final RegExpMatch m in _signe.allMatches(sql))
-          m[1]!: String.fromCharCode(int.parse(m[2]!, radix: 16)),
-      };
-      String retablir(String s) => signes.entries.fold(
-        s,
-        (String t, MapEntry<String, String> e) => t.replaceAll(e.key, e.value),
-      );
-      final Map<String, (String, String)> attendues =
-          <String, (String, String)>{
-            for (final RegExpMatch m in _empreintes.allMatches(sql))
-              '${m[1]}.${m[2]}': ('${m[3]}${m[4]}', '${m[5]}${m[6]}'),
-          };
-      final Set<String> ici = <String>{};
-      for (final RegExpMatch m in _pose.allMatches(sql)) {
-        final String cle = '${m[1]}.${m[2]}';
-        final String corps = retablir(m[3]!);
-        final String points = (jsonDecode(retablir(m[4]!)) as List<Object?>)
-            .cast<Map<String, Object?>>()
-            .map((Map<String, Object?> p) => '${p['titre']}\n${p['texte']}')
-            .join('\n\n');
-        expect(corps, _modele(m[1]!, m[2]!), reason: cle);
-        expect(points, _modele(m[1]!, 'points.${m[2]}'), reason: cle);
-        expect(attendues[cle], (_empreinte(corps), _empreinte(points)));
-        expect(vus.add(cle), isTrue, reason: '$cle pose deux fois');
-        ici.add(cle);
+  test(
+    'les derniers textes poses sont ceux des modeles, une fois par serie, et '
+    'chaque morceau porte leurs empreintes',
+    () {
+      final Set<String> vus = <String>{};
+      final Map<String, (String, String)> derniers =
+          <String, (String, String)>{};
+      for (final File f in morceaux) {
+        final String sql = f.readAsStringSync();
+        final Map<String, String> signes = <String, String>{
+          for (final RegExpMatch m in _signe.allMatches(sql))
+            m[1]!: String.fromCharCode(int.parse(m[2]!, radix: 16)),
+        };
+        String retablir(String s) => signes.entries.fold(
+          s,
+          (String t, MapEntry<String, String> e) =>
+              t.replaceAll(e.key, e.value),
+        );
+        final Map<String, (String, String)> attendues =
+            <String, (String, String)>{
+              for (final RegExpMatch m in _empreintes.allMatches(sql))
+                '${m[1]}.${m[2]}': ('${m[3]}${m[4]}', '${m[5]}${m[6]}'),
+            };
+        final Set<String> ici = <String>{};
+        for (final RegExpMatch m in _pose.allMatches(sql)) {
+          final String cle = '${m[1]}.${m[2]}';
+          final String corps = retablir(m[3]!);
+          final String points = (jsonDecode(retablir(m[4]!)) as List<Object?>)
+              .cast<Map<String, Object?>>()
+              .map((Map<String, Object?> p) => '${p['titre']}\n${p['texte']}')
+              .join('\n\n');
+          expect(attendues[cle], (_empreinte(corps), _empreinte(points)));
+          final String serie = series.firstWhere(f.path.contains);
+          expect(vus.add('$serie $cle'), isTrue, reason: '$cle pose deux fois');
+          derniers[cle] = (corps, points);
+          ici.add(cle);
+        }
+        expect(attendues.keys.toSet(), ici, reason: f.path);
       }
-      expect(attendues.keys.toSet(), ici, reason: f.path);
-    }
-    expect(vus, hasLength(_modeles.length * 3));
-  });
+      expect(derniers, hasLength(_modeles.length * 3));
+      for (final MapEntry<String, (String, String)> e in derniers.entries) {
+        final [String sorte, String langue] = e.key.split('.');
+        expect(e.value.$1, _modele(sorte, langue), reason: e.key);
+        expect(e.value.$2, _modele(sorte, 'points.$langue'), reason: e.key);
+      }
+    },
+  );
 
-  test('les versions se posent dans le dernier morceau seulement', () {
+  test('les versions se posent dans le dernier morceau de chaque serie', () {
     const String pose = 'INSERT INTO private.contrats_versions';
     for (final File f in morceaux) {
       expect(
         f.readAsStringSync().contains(pose),
-        f == morceaux.last,
+        series.any(
+          (String s) => f == morceaux.lastWhere((File x) => x.path.contains(s)),
+        ),
         reason: f.path,
       );
     }

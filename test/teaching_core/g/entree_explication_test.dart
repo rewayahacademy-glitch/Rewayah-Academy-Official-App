@@ -19,6 +19,7 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
+import 'package:rewayah_academy/core/router/fil_ariane.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_observation/echec_observation.dart';
 import 'package:rewayah_academy/core/tc_observation/guardian_observation_policy.dart';
@@ -40,6 +41,7 @@ import 'package:rewayah_academy/features/tc_observation_ui/verification_prealabl
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
+import '../../router/support_routeur.dart' show sessionActive;
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/harnais.dart' show FauxServicePresence;
 import '../../support/hors_ligne_une_fois.dart';
@@ -125,6 +127,7 @@ Future<void> _monter(
   bool attendre = true,
   TextDirection direction = TextDirection.ltr,
   double echelle = 1,
+  PlanFil? planFil,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -152,7 +155,9 @@ Future<void> _monter(
             child: MediaQuery(
               data: MediaQuery.of(contexte)
                   .copyWith(textScaler: TextScaler.linear(echelle)),
-              child: app!,
+              child: planFil == null
+                  ? app!
+                  : ContexteFilAriane(plan: planFil, child: app!),
             ),
           ),
           routerConfig: GoRouter(initialLocation: depart, routes: _routes()),
@@ -188,6 +193,22 @@ Finder get _pasMaintenant =>
     find.text(t.tc.observation.explication.pasMaintenant);
 
 void main() {
+  // MOUSHAF-2312 bis (vu par la fabrique, 23/12/2026) : comme dans l'application,
+  // ou le fil d'Ariane est pose au-dessus de toutes les pages.
+  for (final Size taille in const <Size>[Size(390, 844), Size(1280, 800)]) {
+    testWidgets('${taille.width.toInt()} : une seule fleche de retour avant '
+        'd observer', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        depart: cheminObservation('s1', classeId: 'c1', eleveId: 'enfant-1'),
+        taille: taille,
+        planFil: planFilPour(sessionActive(AppRole.guardian)),
+      );
+      expect(_titreExplication, findsOneWidget);
+      expect(find.byType(DisqueRetour), findsOneWidget);
+    });
+  }
+
   group('Premiere utilisation : l\'explication, puis l\'entree', () {
     testWidgets(
       'Observer la seance ouvre l\'explication ; rien n\'est compte avant '

@@ -16,13 +16,17 @@ class ContexteSalleObservation {
   const ContexteSalleObservation({
     required this.nomClasse,
     required this.enseignant,
+    required this.enseignantId,
   });
 
   /// Le nom familier de la classe. **Jamais un code.**
   final String nomClasse;
 
-  /// « Sayyida Amina ».
+  /// « Sayyida Amina », l'enseignant de la classe.
   final String enseignant;
+
+  /// Son identifiant : un remplacant ne porte jamais son nom.
+  final String enseignantId;
 }
 
 /// La cle de lecture : la classe et l'eleve transmis par l'entree.
@@ -63,6 +67,7 @@ contexteSalleObservationProvider =
         return ContexteSalleObservation(
           nomClasse: classe.classe.libelle,
           enseignant: enseignantAvecTitre(classe.classe.enseignant),
+          enseignantId: classe.classe.enseignant.enseignantId,
         );
       } on Object catch (erreur) {
         journalDev('Contexte de la salle d\'observation illisible : $erreur');
