@@ -376,5 +376,33 @@ void main() {
         isFalse,
       );
     });
+
+    test('avec une part minimale, deux pages un peu moins hautes valent mieux '
+        'qu une seule ; jamais des pages de moitie, ni trop basses', () {
+      bool tient(
+        double largeur,
+        double hauteur, {
+        double part = 3 / 4,
+        double plancher = 480,
+      }) => PlancheMushafVM.tientEnDoublePage(
+        largeurDisponible: largeur,
+        hauteurDisponible: hauteur,
+        ecartEntrePages: 16,
+        gabaritLarge: true,
+        partMinimale: part,
+        hauteurMinimale: plancher,
+      );
+      // Une tablette couchee manque l'ouverture de quelques points.
+      expect(tient(768, 608, part: 1), isFalse);
+      expect(tient(768, 608), isTrue);
+      // Une tablette debout garderait des pages de moitie.
+      expect(tient(512, 864), isFalse);
+      // La place est large, mais une page y serait illisible.
+      expect(tient(1400, 470), isFalse);
+      expect(tient(1400, 480), isTrue);
+      // La tolerance ne descend pas sous la hauteur lisible.
+      expect(tient(620, 500), isFalse);
+      expect(tient(620, 500, plancher: 0), isTrue);
+    });
   });
 }

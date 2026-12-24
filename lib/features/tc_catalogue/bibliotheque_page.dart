@@ -77,6 +77,8 @@ class _BibliothequeEtat extends ConsumerState<BibliothequePage> {
     return PageShell(
       titre: t.tc.bibliotheque.titre,
       defilante: false,
+      // Le titre defile avec les livres : la surface le prend en tete.
+      teteAvecLaListe: true,
       // Les cartes passent sous la barre flottante ; la surface ajoute l'encart
       // a sa fin.
       encartBasDansLeCorps: true,

@@ -24,6 +24,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/menu_filtre.dart';
+import '../../core/widgets/page_shell.dart' show PreneuseDeTete;
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
@@ -130,7 +131,8 @@ class SurfaceBibliotheque extends ConsumerStatefulWidget {
   ConsumerState<SurfaceBibliotheque> createState() => _SurfaceEtat();
 }
 
-class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
+class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
+    with PreneuseDeTete<SurfaceBibliotheque> {
   final TextEditingController _recherche = TextEditingController();
   String _requete = '';
   FiltreCatalogue _filtre = const FiltreCatalogue();
@@ -171,6 +173,7 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
 
     final Widget corps = CustomScrollView(
       slivers: <Widget>[
+        if (tetePage != null) SliverToBoxAdapter(child: tetePage),
         if (widget.enTete != null)
           SliverToBoxAdapter(
             child: Padding(

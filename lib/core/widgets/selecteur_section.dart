@@ -160,36 +160,61 @@ class SelecteurSection<T> extends StatelessWidget {
     );
   }
 
+  /// La largeur d'un texte sur une ligne, au style des sections et au texte de
+  /// l'usager.
+  static double _mesurer(BuildContext context, String texte) {
+    final TextPainter peintre = TextPainter(
+      text: TextSpan(
+        text: texte,
+        style: Theme.of(context).textTheme.labelLarge ?? const TextStyle(),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final double largeur = peintre.width.ceilToDouble();
+    peintre.dispose();
+    return largeur;
+  }
+
+  /// La pastille du nombre tient sur la ligne du libelle.
+  static double _pastille(BuildContext context, Segment<Object?> section) =>
+      section.aUnCompteur
+      ? _mesurer(context, '${section.compteur}') + AppSpacing.lg
+      : 0;
+
+  /// Le libelle le plus long, sa pastille comprise, sur une seule ligne.
+  static double _libelleMax(
+    BuildContext context,
+    List<Segment<Object?>> sections,
+  ) {
+    double plusLong = 0;
+    for (final Segment<Object?> section in sections) {
+      final double entier =
+          _mesurer(context, section.libelle) + _pastille(context, section);
+      if (entier > plusLong) plusLong = entier;
+    }
+    return plusLong;
+  }
+
+  /// La largeur qu'il faut a [sections] pour tenir chacune sur une ligne : une
+  /// rangee qui partage sa place avec d'autres commandes la leur garde d'abord.
+  static double largeurEnLigne(
+    BuildContext context,
+    List<Segment<Object?>> sections,
+  ) => sections.length * (_libelleMax(context, sections) + _margeSegment);
+
   @override
   Widget build(BuildContext context) {
     assert(sections.length >= 2, 'Un selecteur de section a deux sections.');
-    final TextStyle style =
-        Theme.of(context).textTheme.labelLarge ?? const TextStyle();
-    final TextScaler echelle = MediaQuery.textScalerOf(context);
-    final TextDirection direction = Directionality.of(context);
+    double mesurer(String texte) => _mesurer(context, texte);
 
-    double mesurer(String texte) {
-      final TextPainter peintre = TextPainter(
-        text: TextSpan(text: texte, style: style),
-        textDirection: direction,
-        textScaler: echelle,
-      )..layout();
-      final double largeur = peintre.width.ceilToDouble();
-      peintre.dispose();
-      return largeur;
-    }
-
-    double libelleMax = 0;
+    final double libelleMax = _libelleMax(context, sections);
     double motMax = 0;
     for (final Segment<T> section in sections) {
-      // La pastille du nombre tient sur la ligne du libelle, qui ne passe plus
-      // a la ligne : tout le libelle compte comme un mot.
-      final double pastille = section.aUnCompteur
-          ? mesurer('${section.compteur}') + AppSpacing.lg
-          : 0;
-      final double entier = mesurer(section.libelle) + pastille;
-      if (entier > libelleMax) libelleMax = entier;
       if (section.aUnCompteur) {
+        // La pastille tient sur la ligne du libelle, qui ne passe plus a la
+        // ligne : tout le libelle compte comme un mot.
+        final double pastille = _pastille(context, section);
         // Le libelle a pastille se reduit au besoin (jamais sous 0,85,
         // `TexteSansCoupure`) pour tenir sur sa ligne.
         final double reduit =

@@ -998,6 +998,89 @@ void main() {
     });
   });
 
+  // « Rien de gros ne reste colle au-dessus du contenu. Le titre, les filtres et
+  // les explications defilent avec la page » (directeur, 01/11/2026).
+  group('Bibliotheque : le titre defile avec les livres', () {
+    for (final Size ecran in const <Size>[
+      Size(390, 844),
+      Size(768, 1024),
+      Size(1280, 900),
+    ]) {
+      testWidgets('${ecran.width.round()} : il part, il revient a sa place, et '
+          'la page n a qu une barre de defilement', (
+        WidgetTester tester,
+      ) async {
+        tester.view.physicalSize = ecran;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          hoteB(
+            const BibliothequePage(),
+            surcharges: surchargesCatalogue(
+              ressources: List<LibraryResource>.generate(
+                100,
+                (int i) => ressource(id: 'r$i', titre: 'Support $i'),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final Finder titre = find.text(t.tc.bibliotheque.titre);
+        final Rect avant = tester.getRect(titre);
+        expect(avant.top, greaterThan(0));
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+        await tester.pumpAndSettle();
+        // Parti avec la page, et les documents prennent sa place.
+        expect(titre.hitTestable(), findsNothing);
+        expect(
+          _documents().evaluate().map(
+            (Element e) => tester.getRect(find.byWidget(e.widget)).top,
+          ),
+          contains(lessThan(avant.bottom)),
+        );
+        await tester.fling(
+          find.byType(CustomScrollView),
+          const Offset(0, 3000),
+          9000,
+        );
+        await tester.pumpAndSettle();
+        expect(tester.getRect(titre), avant);
+        expect(
+          find.byWidgetPredicate(
+            (Widget w) => w is Scrollable && w.axis == Axis.vertical,
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('sans document, en panne ou pendant le chargement, il est la', (
+      WidgetTester tester,
+    ) async {
+      fenetreTelephone(tester);
+      for (final PortCatalogue? catalogue in <PortCatalogue?>[
+        null,
+        CatalogueEnEchec(),
+      ]) {
+        await tester.pumpWidget(
+          hoteB(
+            const BibliothequePage(),
+            surcharges: surchargesCatalogue(catalogue: catalogue),
+          ),
+        );
+        await tester.pump();
+        expect(find.text(t.tc.bibliotheque.titre), findsOneWidget);
+        await tester.pumpAndSettle();
+        expect(
+          find.text(t.tc.bibliotheque.titre).hitTestable(),
+          findsOneWidget,
+        );
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+  });
+
   group('320 texte x2 (polices du depot)', () {
     setUpAll(chargerPolicesDuDepot);
     for (final TextDirection sens in TextDirection.values) {

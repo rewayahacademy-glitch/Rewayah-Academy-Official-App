@@ -55,11 +55,24 @@ import 'textes_lecteur_coran.dart';
 /// dessiner quinze lignes remplies au juge.
 class VuePageMushaf extends ConsumerWidget {
   /// Cree le rendu page.
-  const VuePageMushaf({super.key, this.lecteur = false, this.onVerset});
+  const VuePageMushaf({
+    super.key,
+    this.lecteur = false,
+    this.onVerset,
+    this.deuxPages,
+  });
+
+  /// Le nombre de pages par ouverture, quand l'ecran autour l'a deja decide :
+  /// l'en-tete qui l'offre, les fleches qui le tournent et la page qui le montre
+  /// lisent alors la meme reponse. `null` : la vue decide seule, dans sa place.
+  final bool? deuxPages;
 
   /// Vrai dans le lecteur `/tc/mushaf` : la page sur son papier clair, cadre
   /// ferme, bornes dans la marge sur grand ecran ; le choix « Une page · Deux
-  /// pages » s'applique. Faux ailleurs : rien ne change.
+  /// pages » s'applique, et deux pages s'ouvrent des qu'elles gardent
+  /// [partMinimaleDoublePage] de leur taille. Faux ailleurs (le lecteur de la
+  /// demonstration d'accessibilite) : deux pages seulement si aucune ne
+  /// rapetisse.
   final bool lecteur;
 
   /// Un verset touche (le menu du verset) ; `null` : la page ne reagit pas au
@@ -70,6 +83,16 @@ class VuePageMushaf extends ConsumerWidget {
   /// illisibles.
   static const double hauteurMinimaleDoublePage = 480;
 
+  /// La part de sa taille, seule a l'ecran, qu'une page garde au moins a deux.
+  ///
+  /// La rangee de navigation, les fleches et l'en-tete prennent leur place : une
+  /// tablette couchee (1024 x 768) et un ordinateur (1280 x 800, 1440 x 900)
+  /// manquaient l'ouverture de 3 a 51 points et ne montraient plus qu'une page,
+  /// alors que la maquette leur donne « les deux pages [qui] prennent la hauteur
+  /// » (`mushaf/SPEC.md`). Une tablette debout, elle, garderait des pages de
+  /// moitie : elle reste a une page.
+  static const double partMinimaleDoublePage = 3 / 4;
+
   /// Une place plus basse que ceci, et nettement plus large que haute
   /// (telephone couche), recoit la page a la largeur de l'ecran, qui defile ; a
   /// sa hauteur, elle ne ferait que 27 % de la largeur.
@@ -79,14 +102,18 @@ class VuePageMushaf extends ConsumerWidget {
   static const double largeurMaximaleALaLargeur = AppPage.largeurLecture;
 
   /// Vrai quand la place tient deux pages lisibles en vis-a-vis.
-  static bool deuxPagesTiennent(BoxConstraints contraintes, Gabarit gabarit) =>
-      contraintes.maxHeight >= hauteurMinimaleDoublePage &&
-      PlancheMushafVM.tientEnDoublePage(
-        largeurDisponible: contraintes.maxWidth - gabarit.gouttiere * 2,
-        hauteurDisponible: contraintes.maxHeight,
-        ecartEntrePages: AppSpacing.lg,
-        gabaritLarge: gabarit.estLarge,
-      );
+  static bool deuxPagesTiennent(
+    BoxConstraints contraintes,
+    Gabarit gabarit, {
+    double partMinimale = partMinimaleDoublePage,
+  }) => PlancheMushafVM.tientEnDoublePage(
+    largeurDisponible: contraintes.maxWidth - gabarit.gouttiere * 2,
+    hauteurDisponible: contraintes.maxHeight,
+    ecartEntrePages: AppSpacing.lg,
+    gabaritLarge: gabarit.estLarge,
+    partMinimale: partMinimale,
+    hauteurMinimale: hauteurMinimaleDoublePage,
+  );
 
   /// Vrai quand l'ouverture montre deux pages : elles tiennent, et la personne
   /// n'a pas choisi « Une page » ([affichage]).
@@ -97,9 +124,10 @@ class VuePageMushaf extends ConsumerWidget {
     BoxConstraints contraintes,
     Gabarit gabarit, {
     AffichagePagesMushaf? affichage,
+    double partMinimale = partMinimaleDoublePage,
   }) =>
       affichage != AffichagePagesMushaf.unePage &&
-      deuxPagesTiennent(contraintes, gabarit);
+      deuxPagesTiennent(contraintes, gabarit, partMinimale: partMinimale);
 
   /// Vrai quand une page seule se pose a la largeur de l'ecran et defile
   /// (telephone couche).
@@ -124,11 +152,14 @@ class VuePageMushaf extends ConsumerWidget {
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints contraintes) {
-        final bool doublePage = doublePageDans(
-          contraintes,
-          gabarit,
-          affichage: affichage,
-        );
+        final bool doublePage =
+            deuxPages ??
+            doublePageDans(
+              contraintes,
+              gabarit,
+              affichage: affichage,
+              partMinimale: lecteur ? partMinimaleDoublePage : 1,
+            );
 
         return _Feuilleteur(
           // Changer de forme d'ouverture change la numerotation des feuillets :
@@ -504,6 +535,9 @@ class _OuvertureMadina15 extends StatelessWidget {
                     : t.tc.coran.mushaf.coteGauche,
                 child: PageMadina15(
                   vue: page,
+                  enFace: page == planche.droite
+                      ? planche.gauche
+                      : planche.droite,
                   largeur: largeurPage,
                   hauteur: hauteur,
                   papier: papier,
