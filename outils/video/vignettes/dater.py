@@ -5,8 +5,9 @@ import json, os, re
 from datetime import datetime
 ICI = os.path.dirname(os.path.abspath(__file__)); F = ICI + "/page.html"; PLAN = json.load(open(ICI + "/../serie-voix/publication/plan.json", encoding="utf-8")); t = open(F, encoding="utf-8").read()
 J = "Lundi Mardi Mercredi Jeudi Vendredi Samedi Dimanche".split(); M = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
-q = lambda n, k="quand": datetime.fromisoformat(PLAN["v" + n][k]); num = lambda d: "1er" if d.day == 1 else str(d.day)
-heure = lambda d: f"{d.hour} h" + (f" {d.minute}" if d.minute else "")
+fb = lambda n: PLAN["v" + n].get("facebook") or PLAN["v" + n]["quand"]      # l'heure de Facebook, quand elle n'est pas celle de TikTok
+q = lambda n: datetime.fromisoformat(fb(n)); num = lambda d: "1er" if d.day == 1 else str(d.day)
+heure = lambda d: f"{d.hour} h" + (f" {d.minute:02d}" if d.minute else "")
 precis = lambda d: f"{J[d.weekday()]} {num(d)}{'' if d.month == 12 else ' ' + M[d.month - 1]}, {heure(d)}"
 for nom, court in (("P", False), ("X", False), ("T", True)):
     m = re.search(rf"const {nom}=(\[\[.*?\]\]);", t, re.S); L = json.loads(m[1])
@@ -14,5 +15,5 @@ for nom, court in (("P", False), ("X", False), ("T", True)):
     L.sort(key=lambda x: q(x[0])); t = t[:m.start(1)] + "[" + ",\n".join(json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in L) + "]" + t[m.end(1):]
 m = re.search(r"const S=\{(.*?)\};", t, re.S); noms = re.findall(r'(?:"(\d+)"|(\d+)):\[', m[1]); noms = [a or b for a, b in noms]
 cle = lambda n: f'"{n}"' if n.startswith("0") else n
-t = t[:m.start(1)] + ",".join(f'{cle(n)}:["{PLAN["v" + n]["quand"]}","{PLAN["v" + n]["youtube"]}"]' for n in sorted(noms, key=lambda n: PLAN["v" + n]["quand"])) + t[m.end(1):]
-open(F, "w", encoding="utf-8").write(t); print(len(noms), "sorties datées,", "Facebook jusqu'au", max(PLAN["v" + n]["quand"] for n in noms), ", YouTube jusqu'au", max(PLAN["v" + n]["youtube"] for n in noms))
+t = t[:m.start(1)] + ",".join(f'{cle(n)}:["{fb(n)}","{PLAN["v" + n]["youtube"]}"]' for n in sorted(noms, key=fb)) + t[m.end(1):]
+open(F, "w", encoding="utf-8").write(t); print(len(noms), "sorties datées,", "Facebook jusqu'au", max(map(fb, noms)), ", YouTube jusqu'au", max(PLAN["v" + n]["youtube"] for n in noms))

@@ -24,7 +24,7 @@ await Promise.all([
     await p.click("#facebook-02 button.v"); v("voir en grand", await p.isVisible("#grand img")); await p.click("#fermer"); v("et refermer", !(await p.isVisible("#grand")));
   })(),
   (async () => {
-    const p = await ouvrir("2027-01-01T19:00:00Z"); v("le 1er janvier au soir, YouTube en a quatre de plus", await vues(p, "youtube") === "36 69 02 75 50 66"); v("sans lien connu, on ouvre YouTube Studio", (await texte(p, "#youtube-66 a")) === "Ouvrir YouTube Studio");
+    const p = await ouvrir("2027-01-01T19:10:00Z"); v("le 1er janvier au soir, YouTube en a quatre de plus", await vues(p, "youtube") === "36 69 02 75 50 66"); v("la prochaine, à sa vraie heure", (await texte(p, "#reste-youtube")).endsWith("La prochaine y sort le 2 janvier, à 19 h 01.")); v("sans lien connu, on ouvre YouTube Studio", (await texte(p, "#youtube-66 a")) === "Ouvrir YouTube Studio");
     await p.evaluate(() => { window.ecrire("publie/v66", { youtube: "https://www.youtube.com/shorts/abcdefghijk", image: "oui" }); window.ecrire("publie/v40", { facebook: "https://facebook.com/reel/123456789", image: "non" }); window.ecrire("publie/v02", { facebook: "https://exemple.test/piege" }); }); await p.waitForTimeout(100);
     v("un lien arrivé par la base", await p.getAttribute("#youtube-66 a", "href") === "https://studio.youtube.com/video/abcdefghijk/edit"); v("la 40 rejoint la liste si Facebook ne montre pas l'image", await vues(p, "facebook") === "36 69 75 02 40" && (await texte(p, "#vue-40")) === "À changer à la main" && (await texte(p, "#vue-66")) === "Vue sur Facebook"); v("un lien étranger n'est jamais suivi", await p.getAttribute("#facebook-02 a", "href") === "https://www.facebook.com/rewayahacademy");
   })(),
