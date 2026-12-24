@@ -734,6 +734,23 @@ declare
     'valider_piece_candidat(uuid,integer,text)',
     -- FINANCE-ENSEIGNANT (20261110700000, 06/11/2026) : garde positive (titulaire enseignant au compte valide, ou direction admin/accountant au compte valide par private.versement_direction) ; relue deux fois (garde-cap 06/11, ancien garde-cap 07/11).
     'versement_export_wise(date)',
+    -- VERSEMENTS-ORDRES (20261226390510, 24/12/2026) : preparer un ordre de versement a un enseignant, ou l'annuler. Qui
+    -- peut appeler : la direction ou la comptabilite (private.versement_direction : app_role() IN ('admin','accountant'),
+    -- app_account_valid()) ; preparer exige aussi la double verification. Ce qu'elles ecrivent : une ligne de
+    -- versement_ordres et sa demande dans finance_validations (montant calcule ici, jamais recu), ou l'annulation des
+    -- deux ; une ligne de versement_journal. Aucun argent n'est envoye. Relues par l'agent, a relire par le pilote.
+    'versement_ordre_preparer(uuid,date,text,uuid,text)',
+    'versement_ordre_annuler(uuid,text)',
+    -- VERSEMENTS-GESTES (20261226390605, 24/12/2026) : lire le compte a payer d'un ordre valide et dire qui fait le
+    -- virement ; noter que l'argent est parti ; noter qu'il est revenu. Qui peut appeler : la direction ou la
+    -- comptabilite (private.versement_direction), en double verification. Ce qu'elles ecrivent : l'etat d'une ligne de
+    -- versement_ordres, une ligne de versement_journal, une ligne d'audit a chaque lecture du compte ; un versement du
+    -- montant de l'ordre, ou son annulation, par private.versement_paie_noter et private.versement_paie_annuler. Aucun
+    -- argent n'est envoye. Relues par l'agent, a relire par le pilote.
+    'versement_ordre_commencer(uuid,boolean)',
+    'versement_ordre_noter_envoi(uuid,date,text,uuid)',
+    'versement_ordre_noter_retour(uuid,text)',
+    -- Les deux suivantes, depuis VERSEMENTS-GESTES (24/12/2026) : meme garde, meme ecriture (le corps d'origine est passe dans private, au mot pres) ; elles refusent en plus un mois qui a un ordre en cours, un second versement au dela du reste du, et l'annulation d'un versement lie a un ordre.
     -- FINANCE-ENSEIGNANT (20261110710000, 06/11/2026) : la direction ou la comptabilite annule un versement note (annule_le, motif exige, jamais d'effacement) ; garde positive admin ou comptable et compte valide ; CONFORME du garde-cap 01:41, ajout par l'integration selon la regle du 07/11.
     'versement_paie_annuler(uuid,text)',
     -- FINANCE-ENSEIGNANT (20261110710000, 06/11/2026) : la direction ou la comptabilite note un versement a un enseignant ; garde positive admin ou comptable et compte valide ; idempotence par cle ; CONFORME du garde-cap 01:41, ajout par l'integration selon la regle du 07/11.

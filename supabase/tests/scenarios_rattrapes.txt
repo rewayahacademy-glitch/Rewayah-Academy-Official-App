@@ -267,6 +267,9 @@ scenarios_livres_classe.sql
 scenarios_juz_amma_ouvert.sql
 # L'enseignant qui donne la séance, lu par l'élève et sa famille ; pas de message d'absence pour un cours non tenu (24/12).
 scenarios_enseignant_effectif_eleve.sql
+# Les versements aux enseignants (24/12) : préparer, valider, faire et noter un virement par n'importe quelle voie, une seule fois.
+scenarios_versements_ordres.sql
+scenarios_versements_gestes.sql
 # Cinq scénarios remis d'accord avec la règle en vigueur (24/12) ; l'espagnol des candidats, et un dossier déjà envoyé qui reste complet.
 scenarios_photo_candidature_figee.sql
 scenarios_photo_lecture_courante.sql
