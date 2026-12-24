@@ -119,10 +119,6 @@ final Provider<StockagePreferences> stockageMushafProvider =
           ref.watch(stockagePreferencesProvider),
     );
 
-/// Le nombre de signets gardes au plus : au-dela, le plus ancien sort (la meme
-/// valeur que `signets_mushaf` au serveur).
-const int marquePagesMaximum = 50;
-
 /// La date donnee aux signets d'avant les dates : assez ancienne pour qu'un
 /// geste fait depuis, sur un autre appareil, l'emporte.
 final DateTime _avantLesDates = DateTime.utc(2026, 12, 23);
@@ -293,10 +289,11 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
       if (g.aEnvoyer) g,
   ];
 
-  /// L'ecran suit les gestes ; au-dela de [marquePagesMaximum], le plus ancien
-  /// sort.
+  /// L'ecran suit les gestes. Le nombre garde est un reglage du serveur
+  /// (`mushaf.signets_max`) : au-dela, c'est lui qui retire le plus ancien, et
+  /// sa reponse le dit a chaque appareil.
   void _montrer() {
-    List<GesteSignet> poses() =>
+    final List<GesteSignet> poses =
         <GesteSignet>[
           for (final GesteSignet g in _gestes.values)
             if (g.pose) g,
@@ -304,18 +301,9 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
           final int par = b.le.compareTo(a.le);
           return par != 0 ? par : a.cle.compareTo(b.cle);
         });
-    for (final GesteSignet g in poses().skip(marquePagesMaximum)) {
-      _gestes[g.cle] = GesteSignet(
-        page: g.page,
-        verset: g.verset,
-        pose: false,
-        le: DateTime.now().toUtc(),
-        aEnvoyer: true,
-      );
-    }
     state = state.avec(
       marquePages: List<MarquePageMushaf>.unmodifiable(<MarquePageMushaf>[
-        for (final GesteSignet g in poses())
+        for (final GesteSignet g in poses)
           MarquePageMushaf(page: g.page, verset: g.verset),
       ]),
       dansLeCompte: _enAttente.isEmpty ? null : false,
@@ -364,7 +352,8 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
       state = state.avec(dansLeCompte: _enAttente.isEmpty);
       _garder();
     } on Object {
-      if (ref.mounted) state = state.avec(dansLeCompte: false);
+      // Hors ligne : ce que le compte a deja recu y est toujours.
+      if (ref.mounted) state = state.avec(dansLeCompte: _enAttente.isEmpty);
       _aRefaire = false;
     } finally {
       _echange = false;

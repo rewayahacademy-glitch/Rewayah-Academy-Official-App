@@ -33,7 +33,8 @@ c'est ouvert. »
 
 Après la relecture du 23/12 : un document qui ne s'ouvre pas dit pourquoi sur sa page (droit absent, hors ligne, onglet
 bloqué, panne) ; la Bibliothèque relance seule après une coupure ; un mot court se cherche (« allah », « moussa ») ; quand
-aucun verset ne contient le mot, l'écran le dit avant de montrer les plus proches ; « juz amma » ouvre le juz 30 et
+aucun verset ne contient le mot, l'écran le dit ; les versets proches ont leur propre groupe, jamais mêlés aux versets
+trouvés ; « juz amma » ouvre le juz 30 et
 « sourate 200 » dit que le Coran compte 114 sourates.
 
 Le texte affiché du Coran ne change pas d'une lettre : la recherche compare des clés calculées à côté. Ses contrôles :

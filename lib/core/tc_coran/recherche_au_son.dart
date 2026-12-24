@@ -98,17 +98,20 @@ String _sansAccents(String s) => s
     .replaceAll(RegExp("[\u0300-\u036F‘’'`ʿʾ]"), '');
 
 /// Ce que la personne tape, ecrit comme [_dire] ecrit le verset.
-String _entendre(String tape) => _sansAccents(tape)
+///
+/// [thSepare] : « fath » se lit aussi t puis h (« ٱلْفَتْح »).
+String _entendre(String tape, {bool thSepare = false}) => _sansAccents(tape)
     .replaceAllMapped(
       RegExp(r'([bcdfgjklmnqrstwz])e(?=[\s-]|$)'),
       (Match m) => m.group(1)!,
     )
     .replaceAll(RegExp('c(?=[eiy])'), 's')
+    .replaceAll('ph', 'f')
     .replaceAll('dj', 'j')
     .replaceAll(RegExp('ch|sh'), 'S')
     .replaceAll(RegExp('kh|5'), 'X')
     .replaceAll('gh', 'G')
-    .replaceAll('th', 't')
+    .replaceAll('th', thSepare ? 'th' : 't')
     .replaceAll('dh', 'd')
     .replaceAll(RegExp('ou|oo'), 'u')
     .replaceAll('ee', 'i')
@@ -176,19 +179,20 @@ int ecartDeLettres(String a, String b) {
 }
 
 /// Ce qu'une recherche dans le texte a trouve : [exacts] contient ce qui est
-/// tape ; sinon [proches] en est a une ou deux lettres, le plus proche d'abord.
-/// Jamais les deux.
+/// tape ; [proches] s'en approche seulement, le plus proche d'abord. Un verset
+/// n'est jamais donne pour ce qu'il n'est pas : un doute le range dans
+/// [proches].
 class VersetsTrouves {
-  /// Des versets qui contiennent ce qui est tape.
-  const VersetsTrouves.exacts(this.exacts) : proches = const <VersetCorpus>[];
-
-  /// Des versets qui s'en approchent seulement.
-  const VersetsTrouves.proches(this.proches) : exacts = const <VersetCorpus>[];
+  /// Cree la reponse.
+  const VersetsTrouves({
+    this.exacts = const <VersetCorpus>[],
+    this.proches = const <VersetCorpus>[],
+  });
 
   /// Les versets qui contiennent ce qui est tape.
   final List<VersetCorpus> exacts;
 
-  /// Les versets les plus proches, quand aucun ne le contient.
+  /// Les versets proches, jamais deja dans [exacts].
   final List<VersetCorpus> proches;
 }
 
@@ -210,7 +214,7 @@ class _Piste {
 
 /// L'index du Coran tel qu'il s'entend.
 class RechercheAuSon {
-  RechercheAuSon._(this._versets);
+  RechercheAuSon._(this._versets, this._sansBasmala);
 
   /// Ecrit chaque verset comme il se dit. [sansBasmala] rend le texte d'un
   /// verset sans la basmala d'ouverture.
@@ -218,25 +222,22 @@ class RechercheAuSon {
     List<VersetCorpus> versets,
     String Function(VersetCorpus verset) sansBasmala,
   ) async {
-    final RechercheAuSon index = RechercheAuSon._(versets);
+    final RechercheAuSon index = RechercheAuSon._(versets, sansBasmala);
     for (int n = 0; n < versets.length; n++) {
       if (laisserPasser(n) case final Future<void> pause) await pause;
-      index._ajouter(versets[n], sansBasmala);
+      index._ajouter(versets[n]);
     }
     return index;
   }
 
-  void _ajouter(
-    VersetCorpus v,
-    String Function(VersetCorpus verset) sansBasmala,
-  ) {
+  void _ajouter(VersetCorpus v) {
     final StringBuffer son = StringBuffer();
     final List<int> deSon = <int>[];
     final StringBuffer os = StringBuffer();
     final List<int> deOs = <int>[];
     String derniereSon = '';
     String derniereOs = '';
-    final List<String> mots = sansBasmala(v).split(' ');
+    final List<String> mots = _motsDe(v);
     for (int i = 0; i < mots.length; i++) {
       final String? ouverture =
           i == 0 && v.numero <= 2 && !_voyelleBreve.hasMatch(mots[i])
@@ -269,6 +270,7 @@ class RechercheAuSon {
   }
 
   final List<VersetCorpus> _versets;
+  final String Function(VersetCorpus verset) _sansBasmala;
   final List<_Piste> _son = <_Piste>[];
   final List<_Piste> _squelette = <_Piste>[];
 
@@ -282,6 +284,7 @@ class RechercheAuSon {
   static const int _sonsMinimum = 3;
 
   static final RegExp _finDeMot = RegExp(r'(an|in|un|a|i|u)$');
+  static final RegExp _finRonde = RegExp('ة[\u064B-\u0650]?\$');
   static const String _appel = 'ي\u064E\u0670';
   static final RegExp _liaison = RegExp('^(ua|fa|bi|ka|ta)');
 
@@ -311,6 +314,13 @@ class RechercheAuSon {
         ),
       );
     }
+    // « ٱلْجَنَّة » se tape « jannah » : la fin ronde ne se dit pas « t » seule.
+    if (_finRonde.hasMatch(mot)) {
+      debuts.addAll(<String>[
+        for (final String d in debuts.toList())
+          d.replaceFirst(RegExp(r't(an|in|un|a|i|u)?$'), 'h'),
+      ]);
+    }
     return <String>{
       for (final String d in debuts) ...<String>[
         d,
@@ -319,41 +329,64 @@ class RechercheAuSon {
     };
   }
 
-  /// Les versets ou s'entend [requete], les plus proches d'abord.
+  /// Les lettres qu'aucun mot du Coran ne porte : la requete n'en vient pas.
+  static final RegExp _etrangeres = RegExp('p(?!h)|[vx]');
+
+  /// Les versets ou s'entend [requete]. Exact : tous ses sons, dans l'ordre,
+  /// voyelles comprises. Les memes consonnes avec d'autres voyelles, ou une
+  /// lettre d'ecart : proche.
   Future<VersetsTrouves> chercher(String requete) async {
+    if (_etrangeres.hasMatch(requete.toLowerCase())) {
+      return const VersetsTrouves();
+    }
+    final bool unMot = !requete.trim().contains(RegExp(r'[\s-]'));
     final String son = _serrer(_entendre(requete));
     final String os = _os(son);
-    if (son.length < _sonsMinimum || os.isEmpty) {
-      return const VersetsTrouves.exacts(<VersetCorpus>[]);
+    if (son.length < _sonsMinimum || os.isEmpty) return const VersetsTrouves();
+    if (unMot && requete.toLowerCase().contains('th')) {
+      final List<int>? separes =
+          _motsEntiers[_serrer(_entendre(requete, thSepare: true))];
+      if (separes != null) return VersetsTrouves(exacts: _rendre(separes));
     }
     if (son.length < _sonsDansUnMot || os.length < 2) {
-      return VersetsTrouves.exacts(_rendre(_motsEntiers[son] ?? const <int>[]));
+      return VersetsTrouves(
+        exacts: _rendre(_motsEntiers[son] ?? const <int>[]),
+      );
     }
-    final String sansVoyelle = son.replaceFirst(RegExp('^[aiu]'), '');
     final Map<int, int> rangs = <int, int>{};
-    for (final String cle in <String>{son, sansVoyelle}) {
-      for (final MapEntry<int, int> r in _dans(_son, cle).entries) {
-        rangs.putIfAbsent(r.key, () => r.value);
+    for (int i = 0; i < _son.length; i++) {
+      final int? rang = _rangDuSon(i, son, unMot: unMot);
+      if (rang != null) rangs[i] = rang;
+    }
+    if (unMot) {
+      // Le mot entier d'abord, puis ceux qui le contiennent.
+      for (final int i in _motsEntiers[son] ?? const <int>[]) {
+        rangs[i] = -1;
+      }
+      if (rangs.isNotEmpty) {
+        return VersetsTrouves(exacts: _rendre(_parRang(rangs)));
+      }
+    } else if (rangs.isEmpty) {
+      for (final int i in _surPlusieurs(_son, son)) {
+        rangs[i] = 0;
       }
     }
-    final List<int> exacts = _parRang(rangs);
     final Map<int, double> notes = <int, double>{};
-    if (os.length >= 3) {
-      final double seuil = os.length < 4 ? 0.34 : 0.6;
+    // Trois consonnes d'un seul mot se retrouvent dans n'importe quoi.
+    if (os.length >= (unMot ? 4 : 3)) {
+      final double seuil = unMot || os.length < 4 ? 0.34 : 0.6;
       for (int i = 0; i < _squelette.length; i++) {
+        if (rangs.containsKey(i)) continue;
         final int p = _squelette[i].texte.indexOf(os);
         if (p < 0) continue;
         final double note = _note(son, i, p, p + os.length);
         if (note < seuil) notes[i] = note;
       }
     }
-    if (exacts.isEmpty && notes.isEmpty) {
+    if (rangs.isEmpty && notes.isEmpty) {
       if (os.length > 5) {
-        final List<int> suite = <int>{
-          ..._surPlusieurs(_son, son),
-          ..._surPlusieurs(_squelette, os),
-        }.toList();
-        if (suite.isNotEmpty) return VersetsTrouves.exacts(_rendre(suite));
+        final List<int> suite = _surPlusieurs(_squelette, os);
+        if (suite.isNotEmpty) return VersetsTrouves(proches: _rendre(suite));
       }
       // Une faute permise pour cinq lettres.
       if (os.length > 4) {
@@ -369,13 +402,48 @@ class RechercheAuSon {
           final double note = _note(son, i, p.debut, p.fin);
           if (note < 0.55) notes[i] = note;
         }
-        return VersetsTrouves.proches(_rendre(_parNote(notes)));
       }
     }
-    return VersetsTrouves.exacts(
-      _rendre(<int>{...exacts, ..._parNote(notes)}.toList()),
+    return VersetsTrouves(
+      exacts: _rendre(_parRang(rangs)),
+      proches: _rendre(_parNote(notes)),
     );
   }
+
+  /// Ou [son] s'entend dans le verset [i], ou `null` : 0 au debut du verset, 1
+  /// au debut d'un mot, 2 dans un mot. Un seul mot tape ne se cherche pas a
+  /// cheval sur deux mots, sauf depuis le debut du premier (« bismillah »).
+  int? _rangDuSon(int i, String son, {required bool unMot}) {
+    final _Piste piste = _son[i];
+    int? meilleur;
+    int p = piste.texte.indexOf(son);
+    while (p >= 0) {
+      final bool debut = piste.commenceMot(p);
+      final bool entier =
+          piste.mots[p] == piste.mots[p + son.length - 1] || debut || !unMot;
+      if (entier) {
+        final int rang = p == 0 ? 0 : (debut ? 1 : 2);
+        if (meilleur == null || rang < meilleur) meilleur = rang;
+      }
+      p = piste.texte.indexOf(son, p + 1);
+    }
+    if (meilleur != null) return meilleur;
+    // « alhamdou », « ihdina » : au milieu d'un verset, la hamza de liaison du
+    // mot ne s'entend plus.
+    if (!'aiu'.contains(son[0])) return null;
+    final String liaison = son.substring(1);
+    int q = piste.texte.indexOf(liaison);
+    while (q >= 0) {
+      if (piste.commenceMot(q) &&
+          _motsDe(_versets[i])[piste.mots[q]].startsWith('ٱ')) {
+        return 1;
+      }
+      q = piste.texte.indexOf(liaison, q + 1);
+    }
+    return null;
+  }
+
+  List<String> _motsDe(VersetCorpus v) => _sansBasmala(v).split(' ');
 
   static List<int> _parNote(Map<int, double> notes) => notes.keys.toList()
     ..sort((int a, int b) {
@@ -388,13 +456,6 @@ class RechercheAuSon {
   List<VersetCorpus> _rendre(List<int> indices) => <VersetCorpus>[
     for (final int i in indices) _versets[i],
   ];
-
-  /// 0 : au debut du verset ; 1 : au debut d'un mot ; 2 : ailleurs.
-  static Map<int, int> _dans(List<_Piste> pistes, String cle) => <int, int>{
-    for (int i = 0; i < pistes.length; i++)
-      if (pistes[i].texte.indexOf(cle) case final int p when p >= 0)
-        i: p == 0 ? 0 : (pistes[i].commenceMot(p) ? 1 : 2),
-  };
 
   static List<int> _parRang(Map<int, int> rangs) =>
       rangs.keys.toList()..sort((int a, int b) {
@@ -410,7 +471,13 @@ class RechercheAuSon {
     final int de = entier.mots.indexOf(os.mots[debut]);
     final int a = entier.mots.lastIndexOf(os.mots[fin - 1]);
     if (de < 0 || a < de) return 1;
-    return ecartDeLettres(son, entier.texte.substring(de, a + 1)) / son.length;
+    final String dit = entier.texte.substring(de, a + 1);
+    // La voyelle de fin d'un mot se tait quand on le tape seul.
+    return math.min(
+          ecartDeLettres(son, dit),
+          ecartDeLettres(son, dit.replaceFirst(_finDeMot, '')),
+        ) /
+        son.length;
   }
 
   /// Une phrase recitee d'un trait court sur deux a quatre versets : le premier
@@ -459,7 +526,7 @@ class NomsDesSourates {
     'mumin': 40, 'bani israil': 17, 'iqra': 96, 'amma': 78, //
     'inchirah': 94, 'alam nachrah': 94, 'dahr': 76, 'tabarak': 67, //
     'lahab': 111, 'abi lahab': 111, 'baraa': 9, 'hamim': 41, 'ha mim': 41, //
-    'noun': 68, 'nun': 68, //
+    'noun': 68, 'nun': 68, 'fat7': 48, 'al fat7': 48, //
   };
 
   static (String, String) _cle(String nom) {
@@ -476,6 +543,9 @@ class NomsDesSourates {
 
   /// Les sourates que [requete] nomme, la plus proche d'abord.
   List<SourateVM> chercher(String requete) {
+    if (RechercheAuSon._etrangeres.hasMatch(requete.toLowerCase())) {
+      return const <SourateVM>[];
+    }
     final (String, String) entier = _cle(requete);
     if (entier.$1.length < 2) return const <SourateVM>[];
     final (String, String) sansArticle = _cle(

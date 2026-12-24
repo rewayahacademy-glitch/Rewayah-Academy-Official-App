@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/etat_lecture_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
+import 'package:rewayah_academy/core/tc_coran/signets_mushaf.dart';
 import 'package:rewayah_academy/core/widgets/app_bottom_sheet.dart';
 import 'package:rewayah_academy/features/salle_enseignant/panneau_enseignant.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
@@ -48,6 +49,14 @@ class _Navigation extends FauxNavigationCoran {
           )
         : _corpus.rechercher(requete);
   }
+}
+
+class _HorsLigne implements PortSignets {
+  const _HorsLigne();
+
+  @override
+  Future<List<GesteSignet>?> echanger(List<GesteSignet> gestes) =>
+      Future<List<GesteSignet>?>.error(StateError('hors ligne'));
 }
 
 late _Navigation _navigation;
@@ -206,6 +215,31 @@ void main() {
     expect(find.text(t.tc.coran.navigation.versetsTrouves(n: 3)), findsNothing);
   });
 
+  testWidgets('un seul verset proche : son groupe porte son nom', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester);
+    await _ouvrir(tester);
+    await _taper(tester, 'سلمان');
+    expect(find.text(t.tc.coran.navigation.prochesMot), findsOne);
+    expect(find.byKey(FeuilleNavigationCoran.nombreKey), findsNothing);
+  });
+
+  testWidgets('trouves d abord, puis « Versets proches »', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester);
+    await _ouvrir(tester);
+    await _taper(tester, 'qoul houwa allah');
+    final Finder groupe = find.text(t.tc.coran.navigation.versetsProches);
+    expect(groupe, findsOne);
+    double haut(String lieu) => tester
+        .getTopLeft(find.byKey(FeuilleNavigationCoran.cleResultat(lieu)))
+        .dy;
+    expect(haut('112:1'), lessThan(tester.getTopLeft(groupe).dy));
+    expect(haut('3:154'), greaterThan(tester.getTopLeft(groupe).dy));
+  });
+
   testWidgets('« sourate 200 » : le Coran en compte 114', (
     WidgetTester tester,
   ) async {
@@ -213,6 +247,34 @@ void main() {
     await _ouvrir(tester);
     await _taper(tester, 'sourate 200');
     expect(find.text(t.tc.coran.navigation.sourateHorsBornes), findsOne);
+  });
+
+  testWidgets('hors ligne : rien sous une liste vide ; un signet pas encore '
+      'envoye le dit', (WidgetTester tester) async {
+    fixerVueCapture(tester, const Size(390, 844), 1);
+    await tester.pumpWidget(
+      hoteCapture(
+        const MushafPage(),
+        surcharges: <Override>[
+          ...surchargesMadina15(page: 400),
+          serviceCoranProvider.overrideWithValue(_service),
+          portNavigationCoranProvider.overrideWithValue(_Navigation()),
+          portSignetsProvider.overrideWithValue(const _HorsLigne()),
+        ],
+      ),
+    );
+    await stabiliser(tester);
+    await _ouvrir(tester);
+    await tester.tap(find.text(t.tc.coran.navigation.onglets.marquePages));
+    await stabiliser(tester);
+    expect(find.text(t.tc.coran.marquePages.vide), findsOne);
+    expect(find.text(t.tc.coran.marquePages.surAppareil), findsNothing);
+    expect(find.text(t.tc.coran.marquePages.dansLeCompte), findsNothing);
+    _lecteurs(tester)
+        .read(preferencesMushafProvider.notifier)
+        .basculer(const MarquePageMushaf(page: 400));
+    await stabiliser(tester);
+    expect(find.text(t.tc.coran.marquePages.surAppareil), findsOne);
   });
 
   testWidgets('la salle : une page illisible : rien n est choisi, et un avis '

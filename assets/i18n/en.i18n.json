@@ -13272,6 +13272,7 @@
         "echec": "We could not run the search",
         "echecDetail": "The text of the Quran could not be read on this device. Try again in a moment.",
         "sourateHorsBornes": "The Quran has 114 surahs.",
+        "versetsProches": "Close matches",
         "prochesMot": "No verse contains this word. Closest matches:",
         "prochesMots": "No verse contains these words. Closest matches:",
         "endroitIllisible": "That place in the Quran couldn't be opened. Please try again in a moment.",

@@ -122,7 +122,9 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
     final List<ResultatRechercheCoran> resultats = <ResultatRechercheCoran>[];
 
     final ({int sourate, int ayah})? reference =
-        lireReference(propre) ?? await _referenceParNom(propre);
+        lireReference(propre) ??
+        lireReference(propre.replaceFirst(_avantReference, '')) ??
+        await _referenceParNom(propre);
     if (reference != null) {
       final int? page = await _service.pageDe(
         reference.sourate,
@@ -146,7 +148,9 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
         lireNombreApresMot(propre, 'juz') ??
         _nombreAvecMot(propre, _motJuz) ??
         _juzParSonNom(propre);
-    if (juz != null && juz >= 1 && juz <= nombreDeJuz) {
+    if (juz != null) {
+      // « juz 40 » : il n'existe pas, et ce n'est pas un mot a chercher.
+      if (juz < 1 || juz > nombreDeJuz) return resultats;
       final int? page = await pageDeDebutDeJuz(juz);
       if (page != null) {
         resultats.add(
@@ -248,9 +252,10 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
       final VersetsTrouves trouves = await (arabe
           ? index.chercher(propre)
           : index.chercherAuSon(propre));
-      final bool approchant = trouves.exacts.isEmpty;
-      for (final VersetCorpus v
-          in approchant ? trouves.proches : trouves.exacts) {
+      for (final (VersetCorpus v, bool approchant) in <(VersetCorpus, bool)>[
+        for (final VersetCorpus v in trouves.exacts) (v, false),
+        for (final VersetCorpus v in trouves.proches) (v, true),
+      ]) {
         resultats.add(
           ResultatRechercheCoran(
             type: TypeResultatRecherche.texte,
@@ -331,7 +336,7 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
   Future<({int sourate, int ayah})?> _referenceParNom(String requete) async {
     final RegExpMatch? m = _nomPuisNombre.firstMatch(requete);
     if (m == null || _nombreAvecMot(requete, _motJuz) != null) return null;
-    final String nom = m.group(1)!.trim();
+    final String nom = m.group(1)!.trim().replaceFirst(_motVerset, '');
     if (_motsDeNavigation.contains(normaliser(nom)) ||
         _motPage.hasMatch(nom) ||
         _seulTitre.hasMatch(nom)) {
@@ -396,7 +401,22 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
   );
   static final RegExp _motPage = RegExp('صفح[ةه]');
   static final RegExp _motJuz = RegExp('جز[ءؤئ]');
-  static final RegExp _nomPuisNombre = RegExp(r'^(\D+?)\s*[:،,]?\s*(\d{1,3})$');
+  // Un separateur avant le nombre : dans « al fat7 », le 7 est une lettre. Une
+  // lettre arabe n'est jamais suivie d'un chiffre qui en serait une.
+  static final RegExp _nomPuisNombre = RegExp(
+    r'^(\D+?)(?:\s*[:،,]\s*|\s+|(?<=[\u0621-\u064A]))(\d{1,3})$',
+  );
+
+  /// « baqara verset 255 », « سورة البقرة آية 255 ».
+  static final RegExp _motVerset = RegExp(
+    r'[\s،,]+(versets?|verses?|ayat?|ayah|ال[آا]ي[ةه]|[آا]ي[ةه])$',
+    caseSensitive: false,
+  );
+
+  /// « baqara 2:255 », « verset 2:255 » : la reference suffit.
+  static final RegExp _avantReference = RegExp(
+    r'^\D+\s(?=\d{1,3}\s*:\s*\d{1,3}$)',
+  );
   static const Set<String> _motsDeNavigation = <String>{
     'page', 'p', 'juz', 'hizb', 'verset', 'verse', 'ayah', 'aya', //
   };

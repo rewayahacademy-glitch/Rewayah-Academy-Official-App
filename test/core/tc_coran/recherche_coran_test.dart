@@ -88,6 +88,13 @@ const List<(String, String, List<String>)> recherches =
       ('٢:٢٥٥', '2:255', <String>[]),
       ('Al-Baqara 255', '2:255', <String>[]),
       ('البقرة 255', '2:255', <String>[]),
+      ('baqara verset 255', '2:255', <String>[]),
+      ('sourate al baqara verset 255', '2:255', <String>[]),
+      ('سورة البقرة آية 255', '2:255', <String>[]),
+      ('سورة البقرة الآية ٢٥٥', '2:255', <String>[]),
+      ('baqara 2:255', '2:255', <String>[]),
+      ('verset 2:255', '2:255', <String>[]),
+      ('al fat7', 's48', <String>[]),
       ('آية الكرسي', '2:255', <String>[]),
       ('page 50', 'p50', <String>[]),
       ('صفحة ٥٠', 'p50', <String>[]),
@@ -175,26 +182,82 @@ void main() {
     expect(await chercher('page 700'), isEmpty);
   });
 
-  test(
-    'aucun verset ne contient le mot : les plus proches, dits comme tels',
-    () async {
-      final List<ResultatRechercheCoran> r = await corpus.rechercher('مدرسة');
-      expect(r, isNotEmpty);
-      expect(r.every((ResultatRechercheCoran x) => x.approchant), isTrue);
-      for (final String exact in <String>[
-        'الكتاب',
-        'allah',
-        'qoul houwa allah',
-      ]) {
-        expect(
-          (await corpus.rechercher(exact))
-              .any((ResultatRechercheCoran x) => x.approchant),
-          isFalse,
-          reason: exact,
+  group('jamais un verset donne pour ce qu il n est pas', () {
+    Future<({List<String> exacts, List<String> proches})> versets(
+      String requete,
+    ) async {
+      final List<ResultatRechercheCoran> r = <ResultatRechercheCoran>[
+        for (final ResultatRechercheCoran x in await corpus.rechercher(requete))
+          if (x.type == TypeResultatRecherche.texte) x,
+      ];
+      return (
+        exacts: <String>[
+          for (final ResultatRechercheCoran x in r)
+            if (!x.approchant) _ecrire(x),
+        ],
+        proches: <String>[
+          for (final ResultatRechercheCoran x in r)
+            if (x.approchant) _ecrire(x),
+        ],
+      );
+    }
+
+    for (final String mot in <String>[
+      'telephone', 'voiture', 'soleil', 'maison', 'مدرسة', 'سلمان', //
+    ]) {
+      test('« $mot » n est dans aucun verset', () async {
+        expect((await versets(mot)).exacts, isEmpty);
+      });
+    }
+
+    test('« سلمان » : « أسلمنا » (49:14) est dit proche', () async {
+      expect((await versets('سلمان')).proches, <String>['49:14']);
+    });
+
+    test('« mohamed » : 33:40 d abord, 4:108 jamais exact', () async {
+      final ({List<String> exacts, List<String> proches}) r = await versets(
+        'mohamed',
+      );
+      expect(r.exacts, isNot(contains('4:108')));
+      expect(<String>[...r.exacts, ...r.proches].first, '33:40');
+    });
+
+    test('« ahmad » : 61:6 seul', () async {
+      final ({List<String> exacts, List<String> proches}) r = await versets(
+        'ahmad',
+      );
+      expect(r.exacts, <String>['61:6']);
+      expect(r.proches, isEmpty);
+    });
+
+    // Ce qui est vraiment dans le texte reste trouve, et dit trouve.
+    for (final (String mot, String verset) in <(String, String)>[
+      ('kitab', '2:2'),
+      ('moumin', '2:221'),
+      ('jannah', '2:35'),
+      ('allah', '2:7'),
+      ('ibrahim', '2:124'),
+      ('fath', '48:1'),
+      ('الكتاب', '2:2'),
+      ('السموات', '2:33'),
+      ('الرحمان', '1:3'),
+      ('هاذا', '2:25'),
+      ('qoul houwa allah', '112:1'),
+      ('bismillah', '1:1'),
+    ]) {
+      test('« $mot » est dans $verset', () async {
+        final ({List<String> exacts, List<String> proches}) r = await versets(
+          mot,
         );
-      }
-    },
-  );
+        expect(r.exacts, contains(verset));
+        expect(r.proches, isNot(contains(verset)));
+      });
+    }
+  });
+
+  test('un lieu qui n existe pas n est pas un mot a chercher', () async {
+    expect(await chercher('juz 40'), isEmpty);
+  });
 
   test('une recherche approchante rend la main a l ecran', () async {
     await corpus.rechercher('allah');
