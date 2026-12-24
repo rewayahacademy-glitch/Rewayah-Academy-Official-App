@@ -1,5 +1,5 @@
 {
- "etat": "24/12/2026, 19 h 25. Feu vert du pilote à 11 h 10, après les cinq « Je garde » du directeur (page « Sortir le film des parents », collection avis, 10 h 49 à 10 h 50). Les quinze déplacements sont faits et relus. Le soir même, le directeur trouvait que les voix s'accéléraient : la fabrique a refait les quatre petits films (mêmes textes, mêmes images, nouvelles voix, l'adresse seule à la fin), le pilote les a contrôlés et a confirmé par écrit à 19 h 12. Les dix programmations portent les nouveaux films depuis 19 h 18, relues dans les deux outils : copies de Metricool identiques, durées de Buffer exactes. Un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. Il reste à créer « Et le lien ? » sur YouTube (25/12 après 18 h 30) : Buffer ne garde que dix publications d'avance. « C'était bien. » se pose sur Facebook de la main du directeur, le 25 à 18 h ; sa page donne le nouveau film depuis 19 h 22. Le grand film ne se programme qu'après son NOUVEAU « Je garde » sur la version finie.",
+ "etat": "24/12/2026, 19 h 25. Feu vert du pilote à 11 h 10, après les cinq « Je garde » du directeur (page « Sortir le film des parents », collection avis, 10 h 49 à 10 h 50). Les quinze déplacements sont faits et relus. Le soir même, le directeur trouvait que les voix s'accéléraient : la fabrique a refait les quatre petits films (mêmes textes, mêmes images, nouvelles voix, l'adresse seule à la fin), le pilote les a contrôlés et a confirmé par écrit à 19 h 12. Les dix programmations portent les nouveaux films depuis 19 h 18, relues dans les deux outils : copies de Metricool identiques, durées de Buffer exactes. Un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. Il reste à créer « Et le lien ? » sur YouTube (25/12 après 18 h 30) : Buffer ne garde que dix publications d'avance. « C'était bien. » se pose sur Facebook de la main du directeur, le 25 à 18 h ; sa page donne le nouveau film depuis 19 h 22. Le grand film ne se programme qu'après son NOUVEAU « Je garde », sur la version de 3 min 28 (question sur sa page depuis 19 h 33, document avis/film-3min28).",
  "heures": "Heure de Guinée (UTC).",
  "films": [
   {
@@ -119,11 +119,27 @@
    "film": "film",
    "titre": "Le grand film",
    "jour": "2026-12-29",
-   "sinon": "2026-12-30 si la scène du jeu est filmée mardi (la 46 du soir part alors en janvier)",
+   "sinon": "2026-12-30 s'il ne l'a pas gardé lundi soir (la 46 du soir part alors en janvier)",
    "facebook": "18:00, de sa main",
    "tiktok": "18:00 metricool",
-   "youtube": "18:30 buffer, regularVideo, version couchée ; l'image se change à la main",
-   "avant": "le directeur revoit la version finie et touche « Je garde »"
+   "youtube": "18:30 buffer, regularVideo, version couchée ; l'image se change à la main. La file YouTube est pleine : une place se libère le 25/12 à 18 h 30 (« Et le lien ? »), la suivante le 26/12 à 18 h 30 : le créer là",
+   "avant": "le directeur touche « Je garde » sur la version de 3 min 28 (page « Sortir le film des parents », collection avis, document film-3min28 ; l'ancien document film vaut pour la version du 24 au matin). Relire aussi, mardi matin, les deux nombres : plus de 700 candidats, plus de 30 pays",
+   "decision": "Le pilote, 24/12 à 19 h 25 : la version de 3 min 28 est celle de la sortie, sans la scène du jeu (elle ira dans une version suivante). Dernière retouche acceptée au même moment : deux bandeaux restent plus longtemps à l'écran, mêmes voix, mêmes phrases ; le fichier définitif dure donc 3 min 30",
+   "fichier": "grand-debout.mp4",
+   "fichier_youtube": "grand-couche.mp4",
+   "vignette": "vignette-grand-debout.jpg",
+   "vignette_youtube": "vignette-grand-couche.jpg",
+   "youtube_type": "regularVideo",
+   "attendus": "les quatre fichiers, dans le dépôt privé, le 25/12 à 10 h au plus tard, avec durées, tailles et empreintes ; ne jamais envoyer le fichier de 57 350 636 octets (3 min 28), que le directeur a téléchargé",
+   "voix": "Kyutai TTS (CC BY 4.0), Qwen3-TTS (Apache 2.0)",
+   "couverture_tiktok": "à choisir sur le fichier définitif : vers 1 min 58, « On ne lui dit pas. » écrit en entier, les deux visages les yeux ouverts (120,1 s dans la version de 3 min 28) ; ou vers 16,6 s, « Il n'y a pas de lien. »",
+   "textes": {
+    "facebook": "Avant de confier son enfant, un parent devrait pouvoir tout voir. Alors je vous ouvre la porte.\n\nLa classe, l'enseignant, les livres, le jour où quelqu'un manque, et où va chaque paiement : Khadija et Bilal vous font visiter, en trois minutes et demie.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\n\nIl vous reste une question ? Écrivez-la ici, je vous réponds.\n\n[votre nom]",
+    "tiktok": "Un parent devrait pouvoir tout voir avant de dire oui. La visite complète, avec Khadija et Bilal. Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com #coran #coursdecoran #parentsmusulmans #apprendrelecoran #islam",
+    "youtube": "Avant de confier son enfant, un parent devrait pouvoir tout voir. Khadija et Bilal vous font visiter : la classe, l'enseignant, les livres, le jour où quelqu'un manque, et où va chaque paiement.\n\nUne question ? Écrivez-la en commentaire, je vous réponds.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\nWhatsApp : +44 20 4620 6465",
+    "titre_youtube": "Cours de Coran en ligne pour enfants : la visite complète, avec Khadija et Bilal"
+   },
+   "titre_public": "La visite complète"
   }
  ],
  "deplacer": [

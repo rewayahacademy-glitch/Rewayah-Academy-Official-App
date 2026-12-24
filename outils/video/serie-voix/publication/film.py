@@ -17,7 +17,7 @@ MOTS = re.compile(r"\s(#\w+( #\w+)*)$")
 
 
 def metricool(film, reseau, couverture=None):
-    f = FILMS[film]; heure = re.match(r"\d\d:\d\d", f[reseau]).group(); court = f["titre"].strip("« »").strip()
+    f = FILMS[film]; heure = re.match(r"\d\d:\d\d", f[reseau]).group(); court = f.get("titre_public", f["titre"]).strip("« »").strip()
     d = {"autoPublish": True, "draft": False, "firstCommentText": "", "hasNotReadNotes": False, "descendants": [], "shortener": False, "media": [passagere(DEPOT + f["fichier"], film)], "mediaAltText": [],
          "providers": [{"network": reseau}], "publicationDate": {"dateTime": f"{f['jour']}T{heure}:00", "timezone": "Africa/Conakry"}, "text": f["textes"][reseau]}
     if reseau == "facebook":
@@ -32,8 +32,8 @@ def metricool(film, reseau, couverture=None):
 
 def buffer(film):
     f = FILMS[film]; heure = re.match(r"\d\d:\d\d", f["youtube"]).group(); t = f["textes"]; mots = MOTS.search(t["tiktok"]).group(1)
-    return {"url": passagere(DEPOT + f["fichier"], film), "name": f"{film}.mp4", "dueAt": f"{f['jour']}T{heure}:00+00:00", "text": t["facebook"].replace("rewayahacademy.com", "https://rewayahacademy.com") + "\n\n" + VOIX % f.get("voix", "Kyutai TTS (CC BY 4.0)") + "\n\n" + mots,
-            "youtube": {"type": "short", "title": t["titre_youtube"][:100], "categoryId": "27", "privacy": "public", "madeForKids": False, "isAiGenerated": True}}
+    return {"url": passagere(DEPOT + f.get("fichier_youtube", f["fichier"]), film), "name": f"{film}.mp4", "dueAt": f"{f['jour']}T{heure}:00+00:00", "text": t.get("youtube", t["facebook"]).replace("rewayahacademy.com", "https://rewayahacademy.com") + "\n\n" + VOIX % f.get("voix", "Kyutai TTS (CC BY 4.0)") + "\n\n" + mots,
+            "youtube": {"type": f.get("youtube_type", "short"), "title": t["titre_youtube"][:100], "categoryId": "27", "privacy": "public", "madeForKids": False, "isAiGenerated": True}}
 
 
 if __name__ == "__main__":
