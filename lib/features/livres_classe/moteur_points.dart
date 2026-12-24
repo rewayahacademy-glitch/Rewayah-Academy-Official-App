@@ -280,7 +280,8 @@ class MoteurPoints extends ChangeNotifier {
   /// sur l'autre, pour qu'on voie un seul dessin.
   final Ressort _vagues = Ressort(1, 6, 1);
 
-  /// Le temps qui a passe, en secondes : pour la mer.
+  /// Le temps qui a passe, en secondes : pour la mer. Sans animation, rien ne
+  /// met l'horloge en marche : la mer et les nuages restent ou ils sont.
   double get temps => _temps;
 
   /// 1 : des nuages passent. 0 : le ciel est vide, pour qu'on ne regarde que
@@ -293,8 +294,15 @@ class MoteurPoints extends ChangeNotifier {
   double get soleil => _soleil.valeur.clamp(0, 1).toDouble();
   final Ressort _soleil = Ressort(0, 1.6, 1);
 
-  /// Le soleil va jusqu'a [k].
-  set soleil(double k) => calme ? _soleil.poser(k) : _soleil.cible = k;
+  /// Le soleil va jusqu'a [k] ; sans animation, il y est tout de suite.
+  set soleil(double k) {
+    if (!calme) {
+      _soleil.cible = k;
+      return;
+    }
+    _soleil.poser(k);
+    notifyListeners();
+  }
 
   /// Le plan de l'ecran ; tout s'y rend.
   PlanPoints get plan => _plan;
@@ -405,12 +413,13 @@ class MoteurPoints extends ChangeNotifier {
       return;
     }
     final int deja = partie.points(lettre, f.zone).length;
+    final (double x, double y) = f.place(f.zone, deja + 1, deja);
     geste = GesteMontre(
       de: () => points[point].place,
-      vers: () {
-        final (double x, double y) = f.place(f.zone, deja + 1, deja);
-        return lettres[lettre].point(x, y);
-      },
+      vers: () => lettres[lettre].point(x, y),
+      // Sans la houle : la main ne tremble pas.
+      couche: () =>
+          _plan.coucher(_placeLettre(lettre).dy + y * _tailleLettre(lettre)),
       fois: fois,
     );
     notifyListeners();
@@ -483,7 +492,7 @@ class MoteurPoints extends ChangeNotifier {
       ..y.retenue = 0.9;
     // Pris, il grossit : on voit qu'on le tient.
     points[point].taille.cible = _plan.rayon * grossi;
-    notifyListeners();
+    _bouger();
   }
 
   /// Ce que gagne un point qu'on tient.
@@ -787,13 +796,21 @@ class MoteurPoints extends ChangeNotifier {
 /// deux fois.
 class GesteMontre {
   /// Cree le geste, de [de] a [vers].
-  GesteMontre({required this.de, required this.vers, this.fois = 2});
+  GesteMontre({
+    required this.de,
+    required this.vers,
+    required this.couche,
+    this.fois = 2,
+  });
 
   /// D'ou elle part.
   final ValueGetter<Offset> de;
 
   /// Ou elle va.
   final ValueGetter<Offset> vers;
+
+  /// De combien elle se couche en y allant ([PlanPoints.coucher]).
+  final ValueGetter<double> couche;
 
   /// Combien de fois.
   final int fois;
@@ -803,6 +820,9 @@ class GesteMontre {
 
   /// Le bout de l'index.
   Offset bout = Offset.zero;
+
+  /// De combien elle est couchee, en radians.
+  double angle = 0;
 
   /// Son opacite.
   double opacite = 0;
@@ -823,6 +843,7 @@ class GesteMontre {
     if (t < _vient) {
       final double k = _lisse(t / _vient);
       bout = a + const Offset(58, 88) * unite * (1 - k);
+      angle = 0;
       opacite = k;
       appui = 0;
       return true;
@@ -836,7 +857,9 @@ class GesteMontre {
     }
     t -= _prend;
     if (t < porte) {
-      bout = Offset.lerp(a, b, _lisse(t / porte))!;
+      final double k = _lisse(t / porte);
+      bout = Offset.lerp(a, b, k)!;
+      angle = couche() * k;
       appui = 1;
       return true;
     }

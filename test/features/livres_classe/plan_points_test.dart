@@ -15,7 +15,8 @@ import 'package:rewayah_academy/features/livres_classe/plan_points.dart';
 /// Des ecrans de tous les jours : la largeur et la hauteur, marges du systeme
 /// retirees, puis la marge du bas.
 const List<(double, double, double)> _ecrans = <(double, double, double)>[
-  // Telephones debout ; le quatrieme, dans un navigateur.
+  // Telephones debout ; le premier et le cinquieme, dans un navigateur.
+  (320, 460, 0),
   (320, 548, 0),
   (360, 616, 0),
   (375, 647, 0),
@@ -23,8 +24,10 @@ const List<(double, double, double)> _ecrans = <(double, double, double)>[
   (390, 763, 34),
   (412, 891, 24),
   (430, 839, 34),
-  // Telephones couches.
+  // Telephones couches ; le deuxieme, dans un navigateur.
   (568, 320, 0),
+  (640, 280, 0),
+  (640, 360, 0),
   (667, 375, 0),
   (740, 336, 24),
   (844, 369, 21),
@@ -68,6 +71,9 @@ void main() {
         PlanPoints(taille, formes: _formes(lecon), bas: bas, mention: mention);
     final PlanPoints premier = planDe('A');
     final bool debout = h > l;
+    // Un tout petit telephone, dans un navigateur : tout s'y voit et rien ne s'y
+    // chevauche, mais une lettre seule n'y grandit plus.
+    final bool exigu = debout && h < 500;
     final bool telephone = premier.forme == FormePoints.telephone;
 
     group('${l.toInt()} x ${h.toInt()} (${premier.forme.name})', () {
@@ -121,7 +127,14 @@ void main() {
             expect(lui, lessThan(h * 0.24), reason: lecon);
             expect(
               plan.zone.height,
-              greaterThan(h * (h < 600 ? 0.45 : 0.55)),
+              greaterThan(
+                h *
+                    (exigu
+                        ? 0.35
+                        : h < 600
+                        ? 0.45
+                        : 0.55),
+              ),
               reason: lecon,
             );
           } else {
@@ -139,7 +152,17 @@ void main() {
             reason: lecon,
           );
           if (telephone) {
-            expect(plan.sol, greaterThan(h * (h < 600 ? 0.55 : 0.6)));
+            expect(
+              plan.sol,
+              greaterThan(
+                h *
+                    (exigu
+                        ? 0.49
+                        : h < 600
+                        ? 0.55
+                        : 0.6),
+              ),
+            );
           }
         }
       });
@@ -218,7 +241,11 @@ void main() {
         for (final String lecon in lettresDuJeu.keys) {
           final PlanPoints plan = planDe(lecon);
           final List<FormeLettre> f = _formes(lecon);
-          expect(plan.emSeule, greaterThan(plan.em * 1.15), reason: lecon);
+          expect(
+            plan.emSeule,
+            greaterThan(plan.em * (exigu ? 0.9 : 1.15)),
+            reason: lecon,
+          );
           // Un point y garde, au plus, la taille qu'il a sous le doigt.
           expect(
             FormeLettre.rayon * plan.emSeule,
@@ -275,6 +302,32 @@ void main() {
                 );
               }
             }
+          }
+        }
+      });
+
+      test('la main qui montre, une fois posee, laisse lire la consigne', () {
+        for (final String lecon in lettresDuJeu.keys) {
+          final PlanPoints plan = planDe(lecon);
+          // Une ligne, au milieu de sa place : la pastille « A toi », le mot.
+          final double haut =
+              plan.texte.center.dy -
+              math.max(0.47 * plan.corpsTexte + 4, 0.65 * plan.corpsTexte);
+          for (final FormeLettre f in _formes(lecon)) {
+            if (f.nombre == 0) continue;
+            final double bout =
+                plan.seule.dy + f.place(f.zone, f.nombre, 0).$2 * plan.emSeule;
+            final double angle = plan.coucher(bout);
+            expect(angle, inInclusiveRange(0, math.pi / 4 + 0.02));
+            if (bout > plan.texte.bottom) {
+              expect(angle, 0, reason: '$lecon : rien a couvrir');
+              continue;
+            }
+            expect(
+              bout + PlanPoints.profondeurMain(angle) * plan.main,
+              lessThanOrEqualTo(haut),
+              reason: '$lecon, ${f.zone.name}',
+            );
           }
         }
       });

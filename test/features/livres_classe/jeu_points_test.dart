@@ -4,6 +4,7 @@
 // Captures seulement avec CAPTURE_DIR.
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -19,6 +20,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres_classe/jeu_points_donnees.g.dart';
 import 'package:rewayah_academy/core/livres_classe/lettres_du_jeu.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/livres_classe/partie_points.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
@@ -29,6 +31,7 @@ import 'package:rewayah_academy/features/livres_classe/histoire_points.dart';
 import 'package:rewayah_academy/features/livres_classe/jeu_points_page.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/moteur_points.dart';
+import 'package:rewayah_academy/features/livres_classe/peintre_page_livre.dart';
 import 'package:rewayah_academy/features/livres_classe/personnages_points.dart';
 import 'package:rewayah_academy/features/livres_classe/phare_points.dart';
 import 'package:rewayah_academy/features/livres_classe/plan_points.dart';
@@ -42,7 +45,9 @@ import '../../theme/support/lecteur_police.dart';
 const Map<String, (Size, EdgeInsets)> _ecrans = <String, (Size, EdgeInsets)>{
   'telephone': (Size(390, 844), EdgeInsets.only(top: 47, bottom: 34)),
   'petit': (Size(360, 640), EdgeInsets.only(top: 24)),
+  'tout-petit': (Size(320, 568), EdgeInsets.only(top: 20)),
   'couche': (Size(844, 390), EdgeInsets.only(bottom: 21)),
+  'petit-couche': (Size(640, 360), EdgeInsets.zero),
   'tablette': (Size(820, 1180), EdgeInsets.only(top: 24, bottom: 20)),
   'tablette-couchee': (Size(1180, 820), EdgeInsets.only(top: 24, bottom: 20)),
   'ordinateur-1280': (Size(1280, 800), EdgeInsets.zero),
@@ -755,6 +760,96 @@ void main() {
     expect(_consigne(tester), '${_t.aToi} ${_t.poser.dessous1}');
   });
 
+  testWidgets(
+    'la main qui montre se couche plutot que de couvrir la consigne',
+    (WidgetTester tester) async {
+      // Son dessin, au bout du doigt pres : jamais plus bas que ce que dit le
+      // plan.
+      await tester.runAsync(() async {
+        final LivreLu d = LivreLu.depuisJson(
+          jsonDecode(dessinsDuJeu) as Map<String, Object?>,
+        );
+        final ui.PictureRecorder trait = ui.PictureRecorder();
+        final TextesPageLivre textes = TextesPageLivre();
+        PeintrePageLivre(
+          livre: d,
+          page: d.page('', DessinJeu.main.index + 1),
+          textes: textes,
+        ).paint(Canvas(trait), Size(d.largeur, d.hauteur));
+        final int l = d.largeur.ceil(), h = d.hauteur.ceil();
+        final ui.Image image = await trait.endRecording().toImage(l, h);
+        final ByteData peint = (await image.toByteData())!;
+        image.dispose();
+        textes.liberer();
+        for (double a = 0; a <= math.pi / 4; a += math.pi / 36) {
+          double bas = 0;
+          for (int y = 0; y < h; y++) {
+            for (int x = 0; x < l; x++) {
+              if (peint.getUint8((y * l + x) * 4 + 3) < 40) continue;
+              bas = math.max(
+                bas,
+                (y - 60) * math.cos(a) - (x - 120) * math.sin(a),
+              );
+            }
+          }
+          expect(bas, greaterThan(100));
+          expect(
+            PlanPoints.profondeurMain(a),
+            inInclusiveRange(bas - 0.2, bas + 3),
+          );
+        }
+      });
+      for (final (String ecran, String lecon, double texte)
+          in <(String, String, double)>[
+            ('tout-petit', 'L2', 1),
+            ('tout-petit', 'L2', 2),
+            ('petit', 'L1', 1),
+            ('telephone', 'L2', 1),
+          ]) {
+        await _ouvrir(tester, ecran: ecran, lecon: lecon, echelleTexte: texte);
+        await tester.tap(find.byKey(JeuPointsPage.vuKey));
+        final MoteurPoints m = _moteur(tester);
+        bool dessous() =>
+            m.arrangement == ArrangementPoints.seule &&
+            m.partie.formes[m.devant].zone == ZonePoints.dessous;
+        // Jusqu'a la lettre qui a son point dessous.
+        for (int n = 0; n < 400 && !(_aToi(tester) && dessous()); n++) {
+          await _passer(tester, 200);
+          if (!_aToi(tester)) {
+            await _toucher(tester);
+          } else if (!dessous()) {
+            await _passer(tester, 600);
+            await _remplir(tester, m.devant);
+          }
+        }
+        expect(dessous(), isTrue, reason: '$ecran, $lecon');
+        bool posee = false;
+        double couche = 0;
+        for (int k = 0; k < 120 && !posee; k++) {
+          await tester.pump(const Duration(milliseconds: 40));
+          final GesteMontre g = m.geste!;
+          posee = g.bout == g.vers();
+          couche = g.angle;
+        }
+        expect(posee, isTrue);
+        final double bas =
+            tester.getTopLeft(find.byType(ScenePoints)).dy +
+            m.geste!.bout.dy +
+            PlanPoints.profondeurMain(couche) * m.plan.main;
+        expect(
+          bas,
+          lessThanOrEqualTo(
+            tester.getTopLeft(find.byKey(ConsignePoints.cle)).dy,
+          ),
+          reason: '$ecran, $lecon, texte x $texte',
+        );
+        // La ou elle a sa place, elle reste droite.
+        expect(couche, ecran == 'telephone' ? 0 : greaterThan(0.3));
+        await tester.pumpWidget(const SizedBox());
+      }
+    },
+  );
+
   testWidgets('rejouer : les memes lettres, un autre ordre, sans la lecon', (
     WidgetTester tester,
   ) async {
@@ -877,11 +972,22 @@ void main() {
     await _ouvrir(tester, calme: true);
     // Plus aucune image en attente : ni vagues, ni clins d'oeil.
     await tester.pumpAndSettle();
+    final MoteurPoints m = _moteur(tester);
+    // D'un bout a l'autre de la partie, meme quand un doigt porte un point :
+    // la mer et les nuages restent ou ils sont ; le soleil ne glisse pas, il
+    // change de place d'un coup ; aucun point ne grossit peu a peu.
+    final Set<double> mer = <double>{}, soleil = <double>{};
+    void noter() {
+      mer.add(m.temps);
+      soleil.add(m.soleil);
+      expect(m.repos, isTrue);
+    }
+
+    m.addListener(noter);
     await tester.tap(find.byKey(JeuPointsPage.vuKey));
     await tester.pump(const Duration(milliseconds: 1200));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 1600));
-    final MoteurPoints m = _moteur(tester);
     expect(m.points[0].place, m.plan.maison(0));
     for (int i = 0; i < 5; i++) {
       await _toucher(tester);
@@ -914,6 +1020,9 @@ void main() {
     for (int i = 0; i < 3; i++) {
       await _remplir(tester, i, doigt: true);
     }
+    m.removeListener(noter);
+    expect(mer, <double>{0});
+    expect(soleil, <double>{0, 0.18, 0.18 * 2, 0.18 * 3, 0.78, 1});
     await tester.pump(const Duration(milliseconds: 1800));
     await tester.pumpAndSettle();
     expect(_bulle(tester), '${_t.enfant.fin} ${_t.enfant.finTout}');

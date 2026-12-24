@@ -606,6 +606,28 @@ class PlanPoints {
   /// Le milieu de la tour du phare.
   double get tour => phare.left + phare.width * _phareMilieu / phareLarge;
 
+  /// L'echelle de la main qui montre.
+  double get main => (em / 330).clamp(0.36, 0.72).toDouble();
+
+  /// De combien la main se couche, en radians, quand son doigt se pose a la
+  /// hauteur [bout] : droite, elle couvrirait la consigne, juste dessous.
+  double coucher(double bout) {
+    final double place = (texte.top - bout) / main;
+    if (place < 0) return 0;
+    double angle = 0;
+    while (angle < math.pi / 4 && profondeurMain(angle) > place) {
+      angle += 0.02;
+    }
+    return angle;
+  }
+
+  /// Ce que la main descend sous le bout de son doigt, couchee de [angle], dans
+  /// son dessin : les deux coins de sa manche, l'un puis l'autre.
+  static double profondeurMain(double angle) => math.max(
+    241 * math.cos(angle) - 85 * math.sin(angle),
+    165 * math.cos(angle) + 8 * math.sin(angle),
+  );
+
   /// Le milieu de la lettre de rang [i] sur [n], la premiere a droite.
   Offset lettre(int i, int n) =>
       Offset(zone.center.dx + ((n - 1) / 2 - i) * lettres.pas * em, ligne);

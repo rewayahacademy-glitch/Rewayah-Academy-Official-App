@@ -190,6 +190,8 @@ class _PeintrePhare extends CustomPainter {
     final Paint blanc = Paint()..color = _c[4].withValues(alpha: 0.75);
     final List<Rect> mots = <Rect>[
       Rect.fromLTRB(tout.left, tout.top, 300, plan.barre + 12),
+      // Sur un telephone couche, ce qu'ils disent se lit dans le ciel.
+      if (plan.bulleBilal == null) plan.texte.inflate(4),
       Rect.fromLTRB(
         plan.phare.left - 40,
         base - 3 * _etage * u - 16,

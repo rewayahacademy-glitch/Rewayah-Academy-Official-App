@@ -526,7 +526,7 @@ class _PeintreScene extends CustomPainter {
 
   /// La main, son index sur le bout du geste.
   void _main(Canvas canvas, GesteMontre g) {
-    final double u = (moteur.plan.em / 330).clamp(0.36, 0.72).toDouble();
+    final double u = moteur.plan.main;
     final double o = g.opacite.clamp(0, 1).toDouble();
     if (o < 0.01) return;
     if (g.appui > 0.01) {
@@ -545,6 +545,7 @@ class _PeintreScene extends CustomPainter {
     final double k = u * (1 - 0.14 * g.appui);
     canvas
       ..translate(g.bout.dx, g.bout.dy)
+      ..rotate(-g.angle)
       ..scale(k)
       ..translate(-120, -60);
     PeintrePageLivre(

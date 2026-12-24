@@ -470,7 +470,7 @@ class HistoirePoints extends ChangeNotifier {
 
   void _juste(int lettre) {
     final LettrePoints l = moteur.lettres[lettre];
-    l.bondir(0.6);
+    if (!moteur.calme) l.bondir(0.6);
     moteur.eclabousser(l.place);
     if (_moment == MomentPoints.guide) {
       _reprendre();
