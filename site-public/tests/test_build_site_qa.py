@@ -415,7 +415,8 @@ class GeneratedSiteQA(unittest.TestCase):
                 self.assertIn(f"0XFF{int(r):02X}{int(g):02X}{int(b):02X}", palette)
         # Le violet plein n'est jamais le fond d'une bande, d'une carte ou d'une marche : seulement d'un bouton, ou d'un
         # filigrane presque transparent (arche du fond, carte et symbole du pied, moins de 20 % d'opacite), ou une barre de
-        # mesure de 16 px (Cours, la duree prevue des bases, 23/12/2026) : un trait qui dit une valeur, pas une surface.
+        # mesure de 16 px (Cours, la duree prevue des bases, 23/12/2026) : un trait qui dit une valeur, pas une surface ; ou la
+        # pointe du fil, un point de 8 px (au telephone, elle n'est plus dans le dessin du fil, 24/12/2026).
         for selecteurs, corps in re.findall(r"([^{}]+)\{([^{}]*background: #8652E6[^{}]*)\}", bloc):
             selecteur = selecteurs.strip().split("\n")[-1]
             opacite = re.search(r"opacity: ([.\d]+)", corps)
@@ -423,7 +424,7 @@ class GeneratedSiteQA(unittest.TestCase):
                 if opacite:
                     self.assertLess(float(opacite.group(1)), .2)
                 else:
-                    self.assertRegex(selecteur, r"(cta|inscription|appel__bouton|duree__barre span)")
+                    self.assertRegex(selecteur, r"(cta|inscription|appel__bouton|duree__barre span|fil__pointe)")
         self.assertIn(':root[data-teinte="jour"] {\n  color-scheme: light;', bloc)
 
     def test_apercu_de_partage_est_une_carte_de_marque_lue_par_les_messageries(self) -> None:
