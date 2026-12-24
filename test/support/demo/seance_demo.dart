@@ -17,7 +17,6 @@ import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
 import 'package:rewayah_academy/core/tc_outils/annotation_layer.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_etat_offline.dart';
 import 'package:rewayah_academy/core/widgets/avatar_tile.dart' show initialesDe;
-import 'package:rewayah_academy/features/salle_seance/depuis_salle.dart';
 import 'package:rewayah_academy/features/salle_seance/resultat_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
 

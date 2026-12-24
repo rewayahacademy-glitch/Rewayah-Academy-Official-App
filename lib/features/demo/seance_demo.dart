@@ -16,7 +16,6 @@ import '../../core/tc_horloge/chrono_seance.dart';
 import '../../core/tc_outils/annotation_layer.dart';
 import '../../core/tc_telechargement/port_etat_offline.dart';
 import '../../core/widgets/avatar_tile.dart' show initialesDe;
-import '../salle_seance/depuis_salle.dart';
 import '../salle_seance/resultat_seance.dart';
 import '../salle_seance/vue_seance.dart';
 import 'enseignant_demo.dart';
