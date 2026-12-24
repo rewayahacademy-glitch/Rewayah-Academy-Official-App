@@ -55,8 +55,7 @@
       "coursIndividuelPret": "وُجد المعلّم، والدرس الفردي جاهز.",
       "individuel": {
         "confie": "أُسندت إليك دروس فردية.",
-        "confieAvec": "مع \u2068{prenom}\u2069. \u2068{creneau}\u2069، بتوقيتك.",
-        "confieCreneau": "\u2068{creneau}\u2069، بتوقيتك.",
+        "confieAvec": "\u2068{prenom}\u2069 · \u2068{creneau}\u2069",
         "affecteSoi": "صار لدروسك الفردية معلم.",
         "affecteFoyer": "صار للدروس الفردية لأحد طلاب أسرتك معلم.",
         "enseignantChange": "تغيّر معلم الدروس الفردية.",

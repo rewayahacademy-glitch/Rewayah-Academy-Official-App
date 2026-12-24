@@ -761,10 +761,8 @@ NotificationContenu? _coursIndividuel(
   if ((evenement, portee) case ('enseignant_affecte', 'classe')) {
     return NotificationContenu(
       titre: k.confie,
-      texte: creneau == null
-          ? null
-          : prenom.isEmpty
-          ? k.confieCreneau(creneau: creneau)
+      texte: creneau == null || prenom.isEmpty
+          ? creneau
           : k.confieAvec(prenom: isolerSens(prenom), creneau: creneau),
     );
   }

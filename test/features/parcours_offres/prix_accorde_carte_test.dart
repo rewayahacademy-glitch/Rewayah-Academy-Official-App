@@ -13,6 +13,8 @@ import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/offres/vitrine.dart';
 import 'package:rewayah_academy/features/parcours_offres/vitrine_carte.dart';
 
+import '../../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, dossierCapture, masquerRubanDebug;
 import '../../support/harnais.dart';
 
 const Montant _public = Montant(5500, 'USD');
@@ -93,6 +95,7 @@ Future<String> _prixLu(
 String _nu(String s) => s.replaceAll(RegExp(r'\s+'), ' ');
 
 void main() {
+  setUpAll(chargerPolicesDuDepot);
   final String plein = formaterMontant(_public);
 
   testWidgets('sans accord : le prix public seul, comme avant', (
@@ -107,7 +110,13 @@ void main() {
   testWidgets('prix special : le sien, jusqu a quand, puis le prix public', (
     WidgetTester tester,
   ) async {
+    if (dossierCapture != null) masquerRubanDebug();
     final String lu = _nu(await _prixLu(tester, _accord()));
+    if (dossierCapture != null) {
+      tester.view.physicalSize = const Size(390, 700);
+      await tester.pumpAndSettle();
+      await capturerVue(tester, 'place-prix-de-la-famille');
+    }
     expect(
       lu,
       startsWith(

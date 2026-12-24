@@ -284,6 +284,11 @@ class CarteVitrineVue extends ConsumerWidget {
                 key: ValueKey<String>('carte-$quoi-${carte.jeton}'),
                 padding: const EdgeInsets.only(top: AppSpacing.sm),
                 child: Row(
+                  // Le prix de la famille tient sur plusieurs lignes : son
+                  // icone reste a cote de la premiere.
+                  crossAxisAlignment: texte.contains('\n')
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.center,
                   children: <Widget>[
                     ExcludeSemantics(
                       child: Icon(

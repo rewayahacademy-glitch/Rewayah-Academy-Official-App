@@ -19784,8 +19784,7 @@ class _Traductions$notifications$evenements$individuel$ar extends Traductions$no
 
 	// Translations
 	@override String get confie => 'أُسندت إليك دروس فردية.';
-	@override String confieAvec({required Object prenom, required Object creneau}) => 'مع ⁨${prenom}⁩. ⁨${creneau}⁩، بتوقيتك.';
-	@override String confieCreneau({required Object creneau}) => '⁨${creneau}⁩، بتوقيتك.';
+	@override String confieAvec({required Object prenom, required Object creneau}) => '⁨${prenom}⁩ · ⁨${creneau}⁩';
 	@override String get affecteSoi => 'صار لدروسك الفردية معلم.';
 	@override String get affecteFoyer => 'صار للدروس الفردية لأحد طلاب أسرتك معلم.';
 	@override String get enseignantChange => 'تغيّر معلم الدروس الفردية.';

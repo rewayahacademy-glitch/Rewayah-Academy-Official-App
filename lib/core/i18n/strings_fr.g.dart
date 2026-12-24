@@ -52281,11 +52281,8 @@ class Traductions$notifications$evenements$individuel$fr {
 	/// fr: 'Un cours individuel vous est confié.'
 	String get confie => 'Un cours individuel vous est confié.';
 
-	/// fr: 'Avec {prenom}. {creneau}, à votre heure.'
-	String confieAvec({required Object prenom, required Object creneau}) => 'Avec ${prenom}. ${creneau}, à votre heure.';
-
-	/// fr: '{creneau}, à votre heure.'
-	String confieCreneau({required Object creneau}) => '${creneau}, à votre heure.';
+	/// fr: '{prenom} · {creneau}'
+	String confieAvec({required Object prenom, required Object creneau}) => '${prenom} · ${creneau}';
 
 	/// fr: 'Un enseignant est affecté à votre cours individuel.'
 	String get affecteSoi => 'Un enseignant est affecté à votre cours individuel.';

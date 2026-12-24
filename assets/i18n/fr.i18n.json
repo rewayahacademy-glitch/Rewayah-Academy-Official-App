@@ -11284,8 +11284,7 @@
       "coursIndividuelPret": "Un enseignant est trouvé\u00a0: votre cours individuel est prêt.",
       "individuel": {
         "confie": "Un cours individuel vous est confié.",
-        "confieAvec": "Avec {prenom}. {creneau}, à votre heure.",
-        "confieCreneau": "{creneau}, à votre heure.",
+        "confieAvec": "{prenom} · {creneau}",
         "affecteSoi": "Un enseignant est affecté à votre cours individuel.",
         "affecteFoyer": "Un enseignant est affecté au cours individuel d'un élève de votre foyer.",
         "enseignantChange": "L'enseignant du cours individuel a changé.",

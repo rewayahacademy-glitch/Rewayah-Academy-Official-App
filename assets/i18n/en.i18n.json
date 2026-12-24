@@ -11287,8 +11287,7 @@
       "coursIndividuelPret": "We have found a teacher: your private lessons are ready.",
       "individuel": {
         "confie": "You have a new private student.",
-        "confieAvec": "With {prenom}. {creneau}, your time.",
-        "confieCreneau": "{creneau}, your time.",
+        "confieAvec": "{prenom} · {creneau}",
         "affecteSoi": "You have a teacher for your private lessons.",
         "affecteFoyer": "A student in your household has a teacher for their private lessons.",
         "enseignantChange": "The teacher for the private lessons has changed.",

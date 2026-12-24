@@ -25368,8 +25368,7 @@ class _Traductions$notifications$evenements$individuel$en extends Traductions$no
 
 	// Translations
 	@override String get confie => 'You have a new private student.';
-	@override String confieAvec({required Object prenom, required Object creneau}) => 'With ${prenom}. ${creneau}, your time.';
-	@override String confieCreneau({required Object creneau}) => '${creneau}, your time.';
+	@override String confieAvec({required Object prenom, required Object creneau}) => '${prenom} · ${creneau}';
 	@override String get affecteSoi => 'You have a teacher for your private lessons.';
 	@override String get affecteFoyer => 'A student in your household has a teacher for their private lessons.';
 	@override String get enseignantChange => 'The teacher for the private lessons has changed.';
