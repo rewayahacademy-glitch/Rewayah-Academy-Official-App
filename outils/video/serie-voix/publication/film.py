@@ -16,12 +16,17 @@ VOIX = "Vrais écrans de l'application, données d'exemple. Personnages dessiné
 MOTS = re.compile(r"\s(#\w+( #\w+)*)$")
 
 
+def suivi(texte, reseau, film):      # demandé par le directeur le 24/12/2026 : l'application compte alors les visites que chaque vidéo amène (« fb-bien », « yt-film »)
+    return re.sub(r"(https://)?rewayahacademy\.com(?!/)", f"https://rewayahacademy.com/l/{reseau}-{film}", texte)
+
+
 def metricool(film, reseau, couverture=None):
     f = FILMS[film]; heure = re.match(r"\d\d:\d\d", f[reseau]).group(); court = f.get("titre_public", f["titre"]).strip("« »").strip()
     d = {"autoPublish": True, "draft": False, "firstCommentText": "", "hasNotReadNotes": False, "descendants": [], "shortener": False, "media": [passagere(DEPOT + f["fichier"], film)], "mediaAltText": [],
          "providers": [{"network": reseau}], "publicationDate": {"dateTime": f"{f['jour']}T{heure}:00", "timezone": "Africa/Conakry"}, "text": f["textes"][reseau]}
     if reseau == "facebook":
-        d["videoThumbnailUrl"] = passagere(DEPOT + f["vignette"], f["vignette"]); d["facebookData"] = {"type": "REEL", "title": court}
+        d["videoThumbnailUrl"] = passagere(DEPOT + f["vignette"], f["vignette"]); d["facebookData"] = {"type": f.get("facebook_type", "REEL"), "title": court}      # POST : une vidéo de plus de 90 secondes, refusée en réel
+        d["text"] = suivi(d["text"], "fb", film)
     else:
         assert couverture, "TikTok : donner l'instant de la couverture, en millisecondes"
         d["videoCoverMilliseconds"] = int(couverture)
@@ -36,7 +41,7 @@ def chapitres(f):      # « 0:21 Une petite classe… » : YouTube en fait des c
 
 def buffer(film):
     f = FILMS[film]; heure = re.match(r"\d\d:\d\d", f["youtube"]).group(); t = f["textes"]; mots = MOTS.search(t["tiktok"]).group(1)
-    return {"url": passagere(DEPOT + f.get("fichier_youtube", f["fichier"]), film), "name": f"{film}.mp4", "dueAt": f"{f['jour']}T{heure}:00+00:00", "text": t.get("youtube", t["facebook"]).replace("rewayahacademy.com", "https://rewayahacademy.com") + chapitres(f) + "\n\n" + VOIX % f.get("voix", "Kyutai TTS (CC BY 4.0)") + "\n\n" + mots,
+    return {"url": passagere(DEPOT + f.get("fichier_youtube", f["fichier"]), film), "name": f"{film}.mp4", "dueAt": f"{f['jour']}T{heure}:00+00:00", "text": suivi(t.get("youtube", t["facebook"]), "yt", film) + chapitres(f) + "\n\n" + VOIX % f.get("voix", "Kyutai TTS (CC BY 4.0)") + "\n\n" + mots,
             "youtube": {"type": f.get("youtube_type", "short"), "title": t["titre_youtube"][:100], "categoryId": "27", "privacy": "public", "madeForKids": False, "isAiGenerated": True}}
 
 

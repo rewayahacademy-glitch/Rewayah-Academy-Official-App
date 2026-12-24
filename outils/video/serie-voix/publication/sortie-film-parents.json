@@ -1,12 +1,12 @@
 {
- "etat": "24/12/2026, 21 h 25. Le directeur a validé les cinq films. LE GRAND FILM SORT SAMEDI 26 à 18 h (pilote, 19 h 50), « Où va l'argent ? » a pris sa place le mardi 29 : déplacé en entier et relu à 20 h 26 (Facebook et TikTok à 18 h, YouTube à 18 h 30), copies identiques. Les trois autres petits films gardent leur jour. Tous portent les versions refaites le 24 au soir (voix qui ne s'accélèrent plus) ; un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. Grand film : fichiers finals acceptés par le pilote (20 h 45 et 20 h 48), empreintes vérifiées ; TIKTOK EST PROGRAMMÉ samedi à 18 h (Metricool 484819835, copie identique) ; YouTube à 18 h 30 déposé par la session des réseaux du directeur dans YouTube Studio, avec l'image, les sous-titres et l'écran de fin (décision du directeur, 20 h 20) : ne pas le créer dans Buffer, et ne donner la place YouTube de samedi à rien d'autre ; Facebook de la main du directeur. Il reste à créer « Et le lien ? » sur YouTube (25/12 après 18 h 30). « C'était bien. » se pose sur Facebook de la main du directeur, le 25 à 18 h.",
+ "etat": "24/12/2026, 21 h 45. LE GRAND FILM SORT VENDREDI 25 à 18 h, et plus samedi : le directeur l'a demandé à sa session des réseaux (« doit être demain car elle est déjà en retard »), le pilote l'a confirmé à 21 h 31. Programmé et relu sur les trois réseaux, une seule sortie chacun : TikTok et Facebook par Metricool, YouTube par Buffer (posé par la session des réseaux). « C'était bien. » prend le samedi 26 : Facebook et TikTok programmés, YouTube à créer le 25 après 18 h, quand le film libère sa place. Facebook ne se pose plus à la main : le directeur ne veut plus qu'on lui délègue. Le grand film y part en « vidéo » (type POST), pas en « réel » : un réel envoyé par un outil s'arrête à 90 secondes. PAS ENCORE PROUVÉ : à regarder vendredi à 18 h 05 ; en cas d'échec, tout est prêt sur la page « Sortir le film des parents », et le pilote prévient le directeur. Les trois autres petits films gardent leur jour. Un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. DEUX SESSIONS TOUCHENT AUX MÊMES OUTILS : celle-ci et la session des réseaux du directeur (« Outil gratuit de gestion des réseaux sociaux »), que nos messages n'atteignent pas. Relire les outils par date avant chaque geste, et ne jamais refaire ce qui y est déjà.",
  "heures": "Heure de Guinée (UTC).",
  "films": [
   {
    "film": "bien",
    "titre": "« C'était bien. »",
-   "jour": "2026-12-25",
-   "facebook": "18:00, de sa main (essai)",
+   "jour": "2026-12-26",
+   "facebook": "18:00 metricool, avec l'image",
    "tiktok": "18:00 metricool",
    "youtube": "18:30 buffer",
    "fichier": "tele-absence.mp4",
@@ -18,16 +18,19 @@
    },
    "programme": {
     "film_buffer": "6b2d6f8a2b8b9c73faa2da97",
+    "image_buffer": "6b2d911005ee39ca3ea6e7c7",
     "couverture_tiktok_ms": 28400,
-    "tiktok": "metricool 484683482",
-    "youtube": "buffer 6b2d01f7cf4001168b72e58d",
-    "facebook": "de sa main"
+    "tiktok": "metricool 484829783 (uuid 1636338182391875916)",
+    "facebook": "metricool 484837360 (uuid -6719136704350565106)",
+    "youtube": "à créer le 25/12 après 18 h, pour le 26 à 18 h 30"
    },
    "nouveau_film": {
     "secondes": 38.25,
     "octets": 22087927,
     "empreinte": "28b7eb4d37d4b145"
-   }
+   },
+   "deplace": "du 25 au 26 décembre, le 24/12 à 21 h 32 : le grand film a pris sa place",
+   "autre_ouverture": "la session des réseaux a refait son début (la meilleure phrase arrive plus tôt) ; elle attend le « Je garde » du directeur sur sa page « Réseaux jusqu'au 5 janvier ». Si elle remplace le film, ne pas remettre l'ancien"
   },
   {
    "film": "argent",
@@ -47,8 +50,8 @@
     "film_buffer": "6b2d6f8a2b8b9c73faa2da98",
     "image_buffer": "6b2d01722b17905d139e0d82",
     "couverture_tiktok_ms": 5700,
-    "tiktok": "metricool 484760950",
-    "facebook": "metricool 484761428",
+    "tiktok": "metricool 484760950 (uuid -3616856651757565262)",
+    "facebook": "metricool 484832880 (uuid -230175486343426544)",
     "youtube": "buffer 6b2d01f72880381f1951c7e4"
    },
    "nouveau_film": {
@@ -77,8 +80,8 @@
     "film_buffer": "6b2d6f8aaf692e3df9143ac6",
     "image_buffer": "6b2d01722b17905d139e0d85",
     "couverture_tiktok_ms": 2100,
-    "tiktok": "metricool 484684585",
-    "facebook": "metricool 484684715",
+    "tiktok": "metricool 484684585 (uuid -2190575906598466800)",
+    "facebook": "metricool 484832845 (uuid -7875118815645842427)",
     "youtube": "buffer 6b2d699e9b795f9a8dbab004"
    },
    "nouveau_film": {
@@ -105,9 +108,9 @@
     "film_buffer": "6b2d6f8baf692e3df9143ac8",
     "image_buffer": "6b2d01722549fc126c0d7a9c",
     "couverture_tiktok_ms": 14300,
-    "tiktok": "metricool 484684861",
-    "facebook": "metricool 484685013",
-    "youtube": "à créer le 25/12 après 18 h 30"
+    "tiktok": "metricool 484684861 (uuid -7863920790572874532)",
+    "facebook": "metricool 484832862 (uuid -8002890095474554348)",
+    "youtube": "à créer le 26/12 après 18 h 30, pour le 28 à 18 h 30"
    },
    "nouveau_film": {
     "secondes": 28.778,
@@ -119,11 +122,11 @@
   {
    "film": "film",
    "titre": "Le grand film",
-   "jour": "2026-12-26",
-   "facebook": "18:00, de sa main",
+   "jour": "2026-12-25",
+   "facebook": "18:00 metricool, en vidéo (POST), avec l'image",
    "tiktok": "18:00 metricool",
-   "youtube": "18:30, déposé par la session des réseaux du directeur dans YouTube Studio (couché, vidéo normale). Fiche complète sur la page « Sortir le film des parents », bouton « Pour YouTube Studio ». Pas de Buffer",
-   "avant": "FAIT : le directeur l'a validé (24/12 au soir, dit au pilote). Relire samedi matin les deux nombres : plus de 700 candidats, plus de 30 pays",
+   "youtube": "18:00 buffer, posé par la session des réseaux du directeur (couché, vidéo normale)",
+   "avant": "Relire vendredi matin les deux nombres : plus de 700 candidats, plus de 30 pays. Vendredi à 18 h 05 : parti ou non sur chaque réseau, écrit aussitôt au pilote",
    "decision": "Le pilote, 24/12 à 19 h 25 : la version de 3 min 28 est celle de la sortie, sans la scène du jeu (elle ira dans une version suivante). Dernière retouche acceptée au même moment : deux bandeaux restent plus longtemps à l'écran, mêmes voix, mêmes phrases ; le fichier définitif dure donc 3 min 30",
    "fichier": "grand-debout.mp4",
    "fichier_youtube": "grand-couche.mp4",
@@ -133,7 +136,7 @@
    "voix": "Kyutai TTS (CC BY 4.0), Qwen3-TTS (Apache 2.0)",
    "couverture_tiktok": "121,2 s : « On ne lui dit pas. » écrit en entier, les deux visages les yeux ouverts",
    "textes": {
-    "facebook": "Avant de confier son enfant, un parent devrait pouvoir tout voir. Alors je vous ouvre la porte.\n\nLa classe, l'enseignant, les livres, le jour où quelqu'un manque, et où va chaque paiement : Khadija et Bilal vous font visiter, en trois minutes et demie.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\n\nIl vous reste une question ? Écrivez-la ici, je vous réponds.\n\n[votre nom]",
+    "facebook": "Avant de confier son enfant, un parent devrait pouvoir tout voir. Alors on vous ouvre la porte.\n\nLa classe, l'enseignant, les livres, le jour où quelqu'un manque, et où va chaque paiement : Khadija et Bilal vous font visiter, en trois minutes et demie.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\n\nIl vous reste une question ? Écrivez-la ici, on vous répond.",
     "tiktok": "Un parent devrait pouvoir tout voir avant de dire oui. La visite complète, avec Khadija et Bilal. Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com #coran #coursdecoran #parentsmusulmans #apprendrelecoran #islam",
     "youtube": "Avant de confier son enfant, un parent devrait pouvoir tout voir. Khadija et Bilal vous font visiter : la classe, l'enseignant, les livres, le jour où quelqu'un manque, et où va chaque paiement.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\nUne question ? Écrivez-la en commentaire, je vous réponds. WhatsApp : +44 20 4620 6465",
     "titre_youtube": "Cours de Coran en ligne pour enfants : la visite complète, avec Khadija et Bilal"
@@ -199,10 +202,12 @@
    "vignette_mots": "« On ne lui dit pas. » (oui du pilote, 24/12 à 19 h 46)",
    "programme": {
     "film_buffer": "6b2d8addb82bb738b65ed570",
+    "film_couche_buffer": "6b2d8e5ddf13c6a677f025d4",
+    "image_buffer": "6b2d90558797829508a83f6c",
     "couverture_tiktok_ms": 121200,
-    "tiktok": "metricool 484819835",
-    "facebook": "de sa main",
-    "youtube": "session des réseaux, YouTube Studio"
+    "tiktok": "metricool 484834151 (uuid -9133134324582628683)",
+    "facebook": "metricool 484837538 (uuid -3401384434850380915)",
+    "youtube": "buffer 6b2d01f7cf4001168b72e58d"
    },
    "fichiers_finals": {
     "grand-debout.mp4": {
@@ -223,7 +228,8 @@
      "octets": 135856,
      "empreinte": "04f93b144e62b447"
     }
-   }
+   },
+   "facebook_type": "POST"
   }
  ],
  "deplacer": [
@@ -346,11 +352,13 @@
  ],
  "ne_bougent_pas": "40 (24/12 au soir), 66 (25/12, 9 h), 18, 26, 15, 28 le matin, 46 (30/12 au soir), 42 (31/12 au soir), 14 (1/1, 9 h) ; YouTube : 2 (24/12), 75 (30/12), 50 (31/12)",
  "regles": [
-  "Metricool gratuit : vingt publications sorties par mois civil, un réseau compte pour une (aide officielle, relue le 24/12). Décembre : 8 sorties + 40 et 66 (4) + les courts (7) + le grand film sur TikTok (1) = 20",
+  "Metricool gratuit : vingt publications sorties par mois civil, un réseau compte pour une (aide officielle, relue le 24/12). Décembre : 10 sorties jusqu'au 24 + la 66 (2) + le grand film (2) + les quatre petits (8) = 22. Deux de trop : si la 66 sort le 25, les TikTok du 28 et du 29 passent par Buffer dès qu'une place s'y libère (le 26 et le 27 après 9 h, accord du pilote) ; si elle est décalée en janvier, le compte est à 20",
   "Buffer gratuit : dix publications en attente par réseau ; un court YouTube toutes les 24 heures au plus, à la minute près",
   "Déplacer dans Buffer : edit_post avec mode customScheduled et dueAt, rien d'autre ; relire après. Dans Metricool : updateScheduledPost avec tout l'objet d'origine, la date seule change",
-  "Un réel envoyé à Facebook par un outil ne dépasse pas 90 secondes : le grand film se pose à la main",
+  "Un réel envoyé à Facebook par un outil ne dépasse pas 90 secondes ; une « vidéo » (facebookData.type POST) va d'une seconde à 240 minutes (aide de Metricool, mise à jour le 22/12/2026). Le grand film part donc en vidéo, avec son image ; à prouver le 25/12 à 18 h 05",
   "Chaque texte finit par : « Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com » (pilote, 24/12). Jamais « les classes commencent en janvier » : aucune décision ne le dit, et une classe s'ouvre quand elle a assez d'élèves. Aucun nombre de places.",
-  "Remplacer un film déjà programmé : dans Buffer, edit_post avec le seul `assets` ; dans Metricool, updateScheduledPost avec tout l'objet d'origine et la nouvelle adresse (le numéro de la publication change, son uuid reste). Recaler l'instant de la couverture TikTok, puis retélécharger la copie de Metricool et comparer l'empreinte."
+  "Remplacer un film déjà programmé : dans Buffer, edit_post avec le seul `assets` ; dans Metricool, updateScheduledPost avec tout l'objet d'origine et la nouvelle adresse (le numéro de la publication change, son uuid reste). Recaler l'instant de la couverture TikTok, puis retélécharger la copie de Metricool et comparer l'empreinte.",
+  "Le numéro d'une publication Metricool change à chaque modification ; son uuid reste : c'est lui qu'il faut noter et chercher",
+  "Liens suivis (demande du directeur, 24/12) : https://rewayahacademy.com/l/<réseau>-<film> (yt-bien, fb-malade…) mène au site et compte la visite dans l'application. film.py les met tout seul pour YouTube et Facebook ; sur TikTok, un lien ne se touche pas"
  ]
 }

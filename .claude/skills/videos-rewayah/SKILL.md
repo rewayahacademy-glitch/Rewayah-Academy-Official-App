@@ -117,6 +117,9 @@ langues : poular, malinké, français, anglais, portugais et d'autres ; classes 
   connais pas cette version »). Une parole neuve s'annonce dans `AVANT` pour qu'il la relise.
   La voix dit la traduction de l'article, mot pour mot ou raccourcie sans rien changer au sens.
 - La voix ne prononce jamais l'arabe coranique. `ﷺ` s'écrit après « le Prophète » ; la voix dit « paix et salut sur lui » tout seule.
+- **Plus sévère depuis le 24/12/2026** (écrit par le directeur à sa session des réseaux, lu dans ses notes) : « Le Coran, une invocation ou le nom d'Allah ne sont jamais dits par une voix de synthèse. » Donc, pour toute nouvelle vidéo, la
+  traduction d'un verset se lit à l'écran et la voix se tait. La 24 (« J'arrête ») a été corrigée ainsi par cette session-là, sur les trois réseaux : ne jamais remettre l'ancienne. Les autres vidéos faites où la voix dit
+  un verset traduit ou le nom d'Allah (relevé du 24/12 sur les textes) : 3, 8, 12, 19, 20, 23, 25, 30, 31, 32, 33, 67, 84, 86, 88, 92, 93, 94, 96, 97, 98, 100, 107 ; aucune n'est programmée. Ne pas les programmer avant sa réponse. « Paix et salut sur lui » (vingt-cinq vidéos, dont la 66, la 26, la 15 et la 14) : question posée au directeur par le pilote.
 - **Aucune figure, aucune silhouette, aucune arche ne représente le Prophète ﷺ, un ange ou un compagnon.**
 - **Une particularité du Prophète ﷺ ne sert jamais d'argument pour excuser ou rassurer quelqu'un** (« lui non plus ne savait pas lire ») : chez
   lui c'était un signe, pas un manque ; des savants l'ont réprouvé. On prend le verset, pas la comparaison (vidéo 12, réécrite le 22/12/2026).
@@ -288,12 +291,12 @@ L'image qu'on voit avant de lancer la vidéo. Elle se dessine **en même temps q
 - **Sa page** : « Sortir le film des parents », https://claude.ai/artifact/6L22oiGqr77m6HYKzTE8BT (privée) : le plan jour par jour, les textes de chaque réseau à copier, les messages privés à envoyer, les réponses de la première heure. Sa réponse, film par film :
   collection `avis`, documents `bien`, `argent`, `malade`, `lien`, `film` (`choix`, `note`). Le calendrier et ce qui bouge : `publication/sortie-film-parents.json`. Page, essais et relevés : dépôt Hugging Face privé, `serie-2026-12/etude-reseaux/`.
 - **Ce que ses comptes apprennent** : ses publications voyagent quand ses proches reconnaissent quelqu'un (les récitations du Ramadan) ; ni l'heure, ni le jour, ni la durée ne l'expliquent. YouTube montre les vidéos dessinées à des inconnus ; Facebook
-  les montre très peu, et on ne sait pas pourquoi. Donc un film dessiné part **de sa main** sur Facebook, signé de son nom, et il l'envoie en privé à ceux qui partagent. C'est toujours lui qui envoie.
+  les montre très peu, et on ne sait pas pourquoi. On le programme quand même (demande du directeur, 24/12 : ne plus lui confier ce qu'un outil sait faire). Il ne lui reste qu'une chose : l'envoyer en privé à ceux qui partagent.
 - **L'heure** : 18 h en Guinée, 19 h à Paris, 13 h à Montréal, 21 h à La Mecque. Regarder l'heure du Maghrib à Conakry avant de choisir une heure du soir (vers 18 h 45 au début de janvier). Les « meilleures heures » de Metricool sont générales : elles
   dépassent de loin le nombre de ses abonnés, ne jamais les présenter comme les siennes.
-- **Durées officielles, lues le 24/12/2026** (à relire avant une sortie) : court YouTube, 3 minutes ; Facebook, aucun maximum à la main, 90 secondes par un outil ; Instagram, 20 minutes, mais plus proposé aux inconnus au-delà de 3 ; TikTok, 60 minutes pour
+- **Durées officielles, lues le 24/12/2026** (à relire avant une sortie) : court YouTube, 3 minutes ; Facebook, aucun maximum à la main ; par un outil, 90 secondes pour un réel, 240 minutes pour une vidéo ; Instagram, 20 minutes, mais plus proposé aux inconnus au-delà de 3 ; TikTok, 60 minutes pour
   un fichier ; statut WhatsApp, 90 secondes. Un film de plus de trois minutes sort donc couché sur YouTube (Buffer l'accepte : `regularVideo`, quinze minutes au plus, sans image ;
-  pas encore essayé), et à la main sur Facebook. Buffer gratuit : dix publications en attente par réseau, et un court YouTube toutes les 24 heures au plus, à la minute près.
+  premier essai le 25/12), et sur Facebook par Metricool en « vidéo » (`facebookData.type` : `POST`, avec notre image ; premier essai le 25/12, résultat à noter ici). Buffer gratuit : dix publications en attente par réseau, et un court YouTube toutes les 24 heures au plus, à la minute près.
 - **Jamais « Partagez » ni « Identifiez quelqu'un » sous une vidéo** : Facebook montre moins ces publications. Une question à la place ; la demande de partage se fait en privé, précise : une famille, une seule.
 - **Un film venu d'ailleurs** (la fabrique) : `publication/film.py` rend ce que chaque outil demande. Avant de programmer : la fabrique confirme par écrit que c'est le montage gardé ; regarder une image par seconde ; écouter
   (`ecoute.py`) ; force −14 LUFS, pic sous −1,5 dB ; choisir l'instant de la couverture TikTok, celui où une phrase forte est écrite en entier, les yeux ouverts. Après : relire chaque publication, comparer l'empreinte de chaque copie.
@@ -302,5 +305,7 @@ L'image qu'on voit avant de lancer la vidéo. Elle se dessine **en même temps q
   (« Si vous l'aviez déjà pris, reprenez-le ») ; et les rappels qui citent les anciens numéros.
 - **Poser un film sur Facebook à la main** : Meta Business Suite, sur ordinateur (aide officielle, lue le 24/12/2026) : « Créer un reel », « Publier sur », « Ajouter une vidéo », puis « Miniature » pour importer l'image, le texte sous « Détails du reel »,
   « Suivant », « Programmer ». Aucune limite de durée annoncée, l'image et l'heure se choisissent : le directeur peut donc le préparer la veille. Au téléphone, l'aide ne parle pas de l'image.
+- **Deux sessions dans les mêmes outils** (24/12/2026) : la session des réseaux du directeur tient son navigateur et touche aussi Buffer et Metricool ; nos messages ne l'atteignent pas (`list_events` permet de la lire). Le 24 au soir, elle préparait le grand film pour
+  vendredi et nous pour samedi : il serait sorti deux fois. Relire les outils par date avant chaque geste ; quand deux dates se contredisent, citer au pilote les mots du directeur, et ne rien toucher avant sa réponse.
 - **Refaire le relevé** : Buffer `list_posts` pour Facebook (textes, heures, affichages, partages), Metricool pour TikTok, les abonnés et leurs pays, le flux public de YouTube pour ses vues. Regarder les images une par une : c'est ainsi qu'on voit ce que
   deux publications ont vraiment en commun, pas dans leurs textes. Dire à chaque fois sur combien de publications un chiffre repose, et ne jamais promettre « viral ».
