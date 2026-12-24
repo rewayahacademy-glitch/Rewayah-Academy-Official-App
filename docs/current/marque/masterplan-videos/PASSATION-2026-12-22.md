@@ -115,9 +115,11 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
   (1er janvier) pourrait y passer. L'autre chemin : donner à Facebook, dans Buffer, le même film qui commence par sa vignette, un clin d'œil ; chaque réseau y a sa propre publication, TikTok ne bouge pas.
   **Rien n'est déplacé sans le oui du pilote.**
 - **Plus de nouvelles sessions** (ordre du directeur, 23/12 au soir, dit par le pilote).
-- **Le film pour les parents** (directeur, 24/12, 10 h 18 : « étudier mes réseaux pour savoir quand et comment la publier ») : étude et plan sur une page privée, « Sortir le film des parents », créée à 10 h 39 (compétence `videos-rewayah`, §12). Conseillé (pilote, 10 h 40 ; le
-  directeur : « on doit vite la publier ») : les petits films les 28, 29, 30 décembre et 1er janvier, le grand le samedi 2, toujours à 18 h en Guinée ; en repli, une semaine plus tard. Les déplacements sont prêts, pas appliqués : `publication/sortie-film-parents.json`. **Attend** : la date du directeur (sur la page), son accord sur les quatre petits films, la scène du jeu, la version couchée. Rien n'est
-  programmé ; le calendrier bouge seulement quand il a répondu.
+- **Le film pour les parents** (directeur, 24/12, 10 h 18 : « étudier mes réseaux pour savoir quand et comment la publier » ; puis, relayé par le pilote à 10 h 48 : « C'est un film de promo pour avoir des élèves avant le 1er de l'année, donc il est
+  déjà en retard ») : étude, plan, textes et réponses sur une page privée, « Sortir le film des parents » (compétence `videos-rewayah`, §12). **Il a gardé les cinq films** le 24/12 entre 10 h 49 et 10 h 50. Un petit film chaque soir à 18 h en Guinée, du 25 au
+  28 décembre ; le grand le mardi 29 si la scène du jeu est filmée lundi, sinon le mercredi 30, en français seul. De sa main : le premier petit film et le grand sur Facebook, quatre messages privés, l'image sur YouTube. Calendrier, déplacements et limites des outils :
+  `publication/sortie-film-parents.json`. **Rien n'est programmé** avant le feu vert du pilote (10 h 54 : il demande d'abord l'accord
+  explicite du directeur). Aucune date de rentrée n'est décidée nulle part : les textes disent « Les inscriptions sont ouvertes », jamais « en janvier », ni un nombre de places.
 
 ## 00 ter. Contrôle de la journée, demandé par le directeur (22/12/2026 au soir)
 

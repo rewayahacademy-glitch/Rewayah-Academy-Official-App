@@ -1,165 +1,175 @@
 {
- "a_lire": "Heure de Guinée. RIEN n'est appliqué ni programmé tant que le directeur n'a pas répondu sur la page « Sortir le film des parents » : sa date (collection reponse, document date) et son « Je garde » sous chaque film (collection avis, documents bien, argent, malade, lien, film : choix garder ou revoir, note). Avant d'appliquer : relire chaque publication dans Buffer (même vidéo, même date de départ), puis edit_post avec mode customScheduled et dueAt, rien d'autre ; relire après.",
- "regles": [
-  "Buffer gratuit : dix publications en attente par réseau (TikTok et Facebook sont à dix le 24/12)",
-  "YouTube par Buffer : un court toutes les 24 heures au plus, d'où 18 h 30 pour les trois premiers et la 50 déplacée aussi",
-  "Metricool est à sa limite pour décembre : ni image sur Facebook, ni Instagram avant le 1er janvier",
-  "Le grand film sur YouTube : regularVideo (15 minutes au plus), couché, madeForKids non ; son image se change à la main après la sortie",
-  "Sur Facebook, un outil ne prend pas un réel de plus de 90 secondes : le grand film se pose à la main",
-  "« S'il tombe malade ? » montre deux nombres (candidats, pays) : les relire le matin de sa sortie, avant de la laisser partir (pilote, 24/12)",
-  "Le grand film gardé aujourd'hui n'est pas fini : le directeur le revoit avec la scène du jeu avant la sortie"
+ "etat": "24/12/2026, 10 h 53 : le directeur a gardé les cinq films sur la page « Sortir le film des parents » (collection avis, 10 h 49 à 10 h 50). Ordre relayé par le pilote à 10 h 48 : « C'est un film de promo pour avoir des élèves avant le 1er de l'année, donc il est déjà en retard. » À 10 h 54, le pilote demande d'attendre : il recueille d'abord l'accord explicite du directeur. RIEN n'est déplacé ni programmé avant son feu vert.",
+ "heures": "Heure de Guinée (UTC).",
+ "films": [
+  {
+   "film": "bien",
+   "titre": "« C'était bien. »",
+   "jour": "2026-12-25",
+   "facebook": "18:00, de sa main (essai)",
+   "tiktok": "18:00 metricool",
+   "youtube": "18:30 buffer"
+  },
+  {
+   "film": "argent",
+   "titre": "« Où va l'argent ? »",
+   "jour": "2026-12-26",
+   "facebook": "18:00 metricool, avec l'image",
+   "tiktok": "18:00 metricool",
+   "youtube": "18:30 buffer"
+  },
+  {
+   "film": "malade",
+   "titre": "« S'il tombe malade ? »",
+   "jour": "2026-12-27",
+   "facebook": "18:00 metricool, avec l'image",
+   "tiktok": "18:00 metricool",
+   "youtube": "18:30 buffer",
+   "avant": "relire le matin même les deux nombres montrés (candidats, pays)"
+  },
+  {
+   "film": "lien",
+   "titre": "« Et le lien ? »",
+   "jour": "2026-12-28",
+   "facebook": "18:00 metricool, avec l'image",
+   "tiktok": "18:00 metricool",
+   "youtube": "18:30 buffer"
+  },
+  {
+   "film": "film",
+   "titre": "Le grand film",
+   "jour": "2026-12-29",
+   "sinon": "2026-12-30 si la scène du jeu est filmée mardi (la 46 du soir part alors en janvier)",
+   "facebook": "18:00, de sa main",
+   "tiktok": "18:00 metricool",
+   "youtube": "18:30 buffer, regularVideo, version couchée ; l'image se change à la main",
+   "avant": "le directeur revoit la version finie et touche « Je garde »"
+  }
  ],
- "2027-01-02": {
-  "deplacer": [
-   {
-    "video": "v43",
-    "reseau": "facebook",
-    "post": "6b2a93db2a13061f472deb10",
-    "de": "2026-12-28T18:30",
-    "a": "2027-01-04T18:30"
-   },
-   {
-    "video": "v43",
-    "reseau": "tiktok",
-    "post": "6b2a93d5d65edebd8139cad4",
-    "de": "2026-12-28T18:30",
-    "a": "2027-01-04T18:30"
-   },
-   {
-    "video": "v55",
-    "reseau": "facebook",
-    "post": "6b2a94012e1b306d3e2c9699",
-    "de": "2026-12-29T18:30",
-    "a": "2027-01-05T18:30"
-   },
-   {
-    "video": "v55",
-    "reseau": "tiktok",
-    "post": "6b2a93fdd65edebd8139e1b0",
-    "de": "2026-12-29T18:30",
-    "a": "2027-01-05T18:30"
-   },
-   {
-    "video": "v46",
-    "reseau": "facebook",
-    "post": "6b2a94109a04942bf8a407b5",
-    "de": "2026-12-30T18:30",
-    "a": "2027-01-06T18:30"
-   },
-   {
-    "video": "v46",
-    "reseau": "tiktok",
-    "post": "6b2a940d73c50221fe6bb437",
-    "de": "2026-12-30T18:30",
-    "a": "2027-01-06T18:30"
-   },
-   {
-    "video": "v40",
-    "reseau": "youtube",
-    "post": "6b2a93502a13061f472dabed",
-    "de": "2026-12-28T18:30",
-    "a": "2027-01-04T18:30"
-   },
-   {
-    "video": "v65",
-    "reseau": "youtube",
-    "post": "6b2a93529a04942bf8a3ad63",
-    "de": "2026-12-29T18:30",
-    "a": "2027-01-05T18:30"
-   },
-   {
-    "video": "v75",
-    "reseau": "youtube",
-    "post": "6b2a93ba2e1b306d3e2c7785",
-    "de": "2026-12-30T18:30",
-    "a": "2027-01-06T18:30"
-   },
-   {
-    "video": "v50",
-    "reseau": "youtube",
-    "post": "6b2a93beb3666b0b01a25bb2",
-    "de": "2026-12-31T18:30",
-    "a": "2027-01-07T18:30"
-   }
-  ],
-  "ne_bougent_pas": "les matins (18, 26, 15, 28, 14), la 42 le 31 décembre au soir : aucun petit film ce jour-là",
-  "films": [
-   {
-    "film": "bien",
-    "tiktok": "2026-12-28T18:00",
-    "youtube": "2026-12-28T18:30",
-    "facebook": "de sa main",
-    "creer_sur_tiktok_apres": "2026-12-27T18:35"
-   },
-   {
-    "film": "argent",
-    "tiktok": "2026-12-29T18:00",
-    "youtube": "2026-12-29T18:30",
-    "facebook": "2026-12-29T18:00",
-    "creer_sur_tiktok_apres": "2026-12-28T09:05"
-   },
-   {
-    "film": "malade",
-    "tiktok": "2026-12-30T18:00",
-    "youtube": "2026-12-30T18:30",
-    "facebook": "2026-12-30T18:00",
-    "creer_sur_tiktok_apres": "2026-12-28T18:05"
-   },
-   {
-    "film": "lien",
-    "tiktok": "2027-01-01T18:00",
-    "youtube": "2027-01-01T17:45",
-    "facebook": "2027-01-01T18:00",
-    "creer_sur_tiktok_apres": "2026-12-29T09:05"
-   },
-   {
-    "film": "film",
-    "tiktok": "2027-01-02T18:00",
-    "youtube": "2027-01-02T18:00",
-    "facebook": "de sa main",
-    "creer_sur_tiktok_apres": "2026-12-29T18:05"
-   }
-  ]
- },
- "2027-01-09": {
-  "deplacer": [],
-  "ne_bougent_pas": "rien n'est programmé après le 1er janvier 9 h (TikTok, Facebook) ni après le 31 décembre (YouTube) : la suite du plan reprend après le film",
-  "films": [
-   {
-    "film": "bien",
-    "tiktok": "2027-01-04T18:00",
-    "youtube": "2027-01-04T18:00",
-    "facebook": "de sa main",
-    "creer_sur_tiktok_apres": "2027-01-01T09:05"
-   },
-   {
-    "film": "argent",
-    "tiktok": "2027-01-05T18:00",
-    "youtube": "2027-01-05T18:00",
-    "facebook": "2027-01-05T18:00",
-    "creer_sur_tiktok_apres": "2027-01-01T09:05"
-   },
-   {
-    "film": "malade",
-    "tiktok": "2027-01-06T18:00",
-    "youtube": "2027-01-06T18:00",
-    "facebook": "2027-01-06T18:00",
-    "creer_sur_tiktok_apres": "2027-01-01T09:05"
-   },
-   {
-    "film": "lien",
-    "tiktok": "2027-01-08T18:00",
-    "youtube": "2027-01-08T17:45",
-    "facebook": "2027-01-08T18:00",
-    "creer_sur_tiktok_apres": "2027-01-01T09:05"
-   },
-   {
-    "film": "film",
-    "tiktok": "2027-01-09T18:00",
-    "youtube": "2027-01-09T18:00",
-    "facebook": "de sa main",
-    "creer_sur_tiktok_apres": "2027-01-01T09:05"
-   }
-  ]
- }
+ "deplacer": [
+  {
+   "video": "v71",
+   "outil": "metricool",
+   "reseau": "facebook et tiktok",
+   "de": "2026-12-25T18:30",
+   "a": "2027-01-01T18:30"
+  },
+  {
+   "video": "v65",
+   "outil": "metricool",
+   "reseau": "facebook et tiktok",
+   "de": "2026-12-26T09:00",
+   "a": "2027-01-02T09:00"
+  },
+  {
+   "video": "v50",
+   "outil": "metricool",
+   "reseau": "facebook et tiktok",
+   "de": "2026-12-26T18:30",
+   "a": "2027-01-02T18:30"
+  },
+  {
+   "video": "v24",
+   "outil": "metricool",
+   "reseau": "facebook et tiktok",
+   "de": "2026-12-27T09:00",
+   "a": "2027-01-03T09:00"
+  },
+  {
+   "video": "v43",
+   "outil": "buffer",
+   "reseau": "facebook",
+   "post": "6b2a93db2a13061f472deb10",
+   "de": "2026-12-28T18:30",
+   "a": "2026-12-26T09:00"
+  },
+  {
+   "video": "v43",
+   "outil": "buffer",
+   "reseau": "tiktok",
+   "post": "6b2a93d5d65edebd8139cad4",
+   "de": "2026-12-28T18:30",
+   "a": "2026-12-26T09:00"
+  },
+  {
+   "video": "v74",
+   "outil": "buffer",
+   "reseau": "facebook",
+   "post": "6b2a932bb3666b0b01a20e71",
+   "de": "2026-12-27T18:30",
+   "a": "2026-12-27T09:00"
+  },
+  {
+   "video": "v74",
+   "outil": "buffer",
+   "reseau": "tiktok",
+   "post": "6b2a930fb3666b0b01a20268",
+   "de": "2026-12-27T18:30",
+   "a": "2026-12-27T09:00"
+  },
+  {
+   "video": "v55",
+   "outil": "buffer",
+   "reseau": "facebook",
+   "post": "6b2a94012e1b306d3e2c9699",
+   "de": "2026-12-29T18:30",
+   "a": "2027-01-03T18:30"
+  },
+  {
+   "video": "v55",
+   "outil": "buffer",
+   "reseau": "tiktok",
+   "post": "6b2a93fdd65edebd8139e1b0",
+   "de": "2026-12-29T18:30",
+   "a": "2027-01-03T18:30"
+  },
+  {
+   "video": "v66",
+   "outil": "buffer",
+   "reseau": "youtube",
+   "post": "6b2a9344d65edebd813998b8",
+   "de": "2026-12-25T18:30",
+   "a": "2027-01-01T18:30"
+  },
+  {
+   "video": "v71",
+   "outil": "buffer",
+   "reseau": "youtube",
+   "post": "6b2a9346d65edebd813998bd",
+   "de": "2026-12-26T18:30",
+   "a": "2027-01-02T18:30"
+  },
+  {
+   "video": "v24",
+   "outil": "buffer",
+   "reseau": "youtube",
+   "post": "6b2a934d9a04942bf8a3ac66",
+   "de": "2026-12-27T18:30",
+   "a": "2027-01-03T18:30"
+  },
+  {
+   "video": "v40",
+   "outil": "buffer",
+   "reseau": "youtube",
+   "post": "6b2a93502a13061f472dabed",
+   "de": "2026-12-28T18:30",
+   "a": "2027-01-04T18:30"
+  },
+  {
+   "video": "v65",
+   "outil": "buffer",
+   "reseau": "youtube",
+   "post": "6b2a93529a04942bf8a3ad63",
+   "de": "2026-12-29T18:30",
+   "a": "2027-01-05T18:30"
+  }
+ ],
+ "ne_bougent_pas": "40 (24/12 au soir), 66 (25/12, 9 h), 18, 26, 15, 28 le matin, 46 (30/12 au soir), 42 (31/12 au soir), 14 (1/1, 9 h) ; YouTube : 2 (24/12), 75 (30/12), 50 (31/12)",
+ "regles": [
+  "Metricool gratuit : vingt publications sorties par mois civil, un réseau compte pour une (aide officielle, relue le 24/12). Décembre : 8 sorties + 40 et 66 (4) + les courts (7) + le grand film sur TikTok (1) = 20",
+  "Buffer gratuit : dix publications en attente par réseau ; un court YouTube toutes les 24 heures au plus, à la minute près",
+  "Déplacer dans Buffer : edit_post avec mode customScheduled et dueAt, rien d'autre ; relire après. Dans Metricool : updateScheduledPost avec tout l'objet d'origine, la date seule change",
+  "Un réel envoyé à Facebook par un outil ne dépasse pas 90 secondes : le grand film se pose à la main",
+  "Chaque texte finit par : « Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com » (pilote, 24/12). Jamais « les classes commencent en janvier » : aucune décision ne le dit, et une classe s'ouvre quand elle a assez d'élèves. Aucun nombre de places."
+ ]
 }
