@@ -45,6 +45,7 @@ Le code neuf : `lib/core/livres_classe/`, `lib/features/livres_classe/`. Les ess
 - **les traits** : chaque trait est entre deux lettres du même mot, jamais après une lettre qui ne se lie pas, jamais devant un signe, jamais dans le nom d'Allah, jamais entre un tanwîn et son alif, jamais trop long ;
 - **le texte** : les 38 sourates, mot pour mot, signe pour signe ; chaque verset annoncé dans « Lire dans le Coran » ; ce qui est écrit comme le Coran dans les livres dessinés ;
 - **les coupes** : une ligne ne finit jamais sur une négation, ni devant un « sauf » ; une page finit avec un verset, ou à un signe d'arrêt ;
+- **les coupes qui trompent sans en avoir l'air** (relecture du 24/12) : « Abî Lahab » jamais coupé, « adorateur » jamais loin de « je ne suis pas » (109:3 à 5), « personne » avec son verbe (89:25, 90:5…), le nom d'Allah jamais en tête de ligne après une lettre qui rend son lam fin (110:2), une page jamais finie juste avant « sauf ceux qui croient » (95:5, 103:2). Une seule est gardée, chez les enfants : « ahad », seul sur la dernière ligne d'Al-Ikhlâs ; la feuille « À dire » le dit ;
 - **les petits mots en attente** (« de », « que », « comment », « certes, il ») : 10 lignes d'enfants, 3 d'adolescents et 1 d'adultes finissent encore sur l'un d'eux. Elles sont nommées une par une dans l'essai : une de plus le fait échouer.
 
 Sans le Mushaf, l'essai échoue ; il ne dit jamais « tout passe » sans avoir rien lu.
