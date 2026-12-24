@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import 'app_spacing.dart';
@@ -86,6 +88,37 @@ abstract final class AppGabarit {
       : AppSpacing.xxxl;
   static bool choixEnColonnes(double largeur, TextScaler texte) =>
       largeur >= seuilChoixDouble && texte.scale(16) / 16 < seuilTexteColonne;
+
+  /// La largeur sous laquelle une carte a texte ne se partage plus sa rangee :
+  /// plus etroite, elle serait sous celle d'un petit telephone.
+  static const double largeurMinCarte = 300;
+
+  /// Trois cartes a texte au plus par rangee
+  /// (`DEFINITION-PAGE-ORDINATEUR-2026-11-06.md`).
+  static const int colonnesMaxCartes = 3;
+
+  /// Le nombre de colonnes de cartes dans [largeur], **la place recue** par la
+  /// grille et jamais celle de l'ecran : la navigation prend 80 points sur
+  /// tablette et 256 sur ordinateur.
+  ///
+  /// Autant de cartes de [minimum] qu'il en tient, au texte de l'usager,
+  /// [maximum] au plus. Sans la place de deux, une seule : aucun telephone ne
+  /// change. C'est la regle unique des grilles de cartes (`GrilleCartes`) : une
+  /// carte de telephone ne s'etire pas sur la largeur d'une tablette ou d'un
+  /// ordinateur (directeur, 21/11/2026).
+  static int colonnes(
+    double largeur,
+    TextScaler texte, {
+    double minimum = largeurMinCarte,
+    int maximum = colonnesMaxCartes,
+    double ecart = AppSpacing.lg,
+  }) {
+    final double facteur = math.max(1, texte.scale(16) / 16);
+    return ((largeur + ecart) / (minimum * facteur + ecart)).floor().clamp(
+      1,
+      maximum,
+    );
+  }
 
   /// Le gabarit correspondant a une largeur.
   ///

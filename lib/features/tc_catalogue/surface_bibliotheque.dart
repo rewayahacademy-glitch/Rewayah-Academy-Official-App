@@ -2,9 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/apprendre/corps_documents.dart';
+import '../../core/apprendre/document_planche.dart';
+import '../../core/apprendre/documents_apprendre.dart'
+    show documentDuCatalogue, rayonDe, rayonsApprendreProvider, typeDocumentDe;
+import '../../core/apprendre/livres_a_venir.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/mouvement/reagencement.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/tc_bibliotheque/capacite_lecture_coran.dart';
 import '../../core/tc_bibliotheque/content_position.dart';
 import '../../core/tc_bibliotheque/donnees_catalogue.dart';
 import '../../core/tc_bibliotheque/library_resource.dart';
@@ -21,6 +28,7 @@ import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import 'carte_ressource.dart';
+import 'document_habille.dart';
 import 'libelles_bibliotheque.dart';
 
 /// Ce qu'un appelant fait d'une ressource choisie.
@@ -61,9 +69,11 @@ class RepriseEnSeance {
 /// la decision D-20. Deux surfaces separees divergeraient en contenu, en etat
 /// hors ligne et en droits, et personne ne le verrait avant la production.
 ///
-/// Seul l'**ordre de decouverte** change selon [contexte] (spec sections 6.1
-/// et 6.2), et cet ordre est decide dans `VueCatalogue.depuis`, hors de tout
-/// widget.
+/// L'**ordre de decouverte** change selon [contexte] (spec sections 6.1 et
+/// 6.2) ; il est decide dans `VueCatalogue.depuis`, hors de tout widget. Hors
+/// classe, les documents se montrent comme dans l'espace de l'eleve : les memes
+/// couvertures, en grille ou en liste ([CorpsDocuments]) ; en classe, une liste
+/// de cartes, avec le point de reprise de la seance.
 ///
 /// **Aucune dependance a LiveKit, ni directe ni transitive.** Ce fichier
 /// n'importe rien de `lib/core/video/` : c'est ce qui garantit qu'ouvrir la
@@ -159,7 +169,7 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
       echec: donnees.hasError && !donnees.hasValue,
     );
 
-    return CustomScrollView(
+    final Widget corps = CustomScrollView(
       slivers: <Widget>[
         if (widget.enTete != null)
           SliverToBoxAdapter(
@@ -168,7 +178,13 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
               child: widget.enTete,
             ),
           ),
-        SliverToBoxAdapter(child: _barre(context, vue)),
+        SliverToBoxAdapter(
+          child: _barre(
+            context,
+            vue,
+            valeur?.tous ?? const <LibraryResource>[],
+          ),
+        ),
         ..._corps(context, vue, valeur?.tous ?? const <LibraryResource>[]),
         const SliverToBoxAdapter(child: Ecart.vSection),
         // L'encart bas laisse au corps par `PageShell` (la barre flottante) ;
@@ -178,16 +194,24 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
         ),
       ],
     );
+    // Les couvertures qui changent de place ne sortent pas de la surface.
+    return _commeEleve ? ClipRect(child: Reagencement(child: corps)) : corps;
   }
 
-  /// La recherche et les deux axes de filtre.
+  /// Hors classe : la presentation de l'espace de l'eleve, la meme pour tous.
+  bool get _commeEleve => widget.contexte == ContexteDecouverte.horsClasse;
+
+  /// La recherche, puis les filtres.
   ///
-  /// Le type est un axe **ferme** -- cinq valeurs fixees par le contrat -- donc
-  /// il se rend en pastilles. La disponibilite en est un aussi, mais elle se
-  /// rend en menu : cinq pastilles de plus sur la meme ligne repousseraient la
-  /// liste sous le pli sur un telephone, et c'est exactement le defaut que
-  /// `MenuFiltre` a ete ecrit pour corriger.
-  Widget _barre(BuildContext context, VueCatalogue vue) {
+  /// Le type est un axe **ferme**, il se rend en pastilles. La disponibilite en
+  /// est un aussi, mais elle se rend en menu : cinq pastilles de plus sur la
+  /// meme ligne repousseraient la liste sous le pli sur un telephone, et c'est
+  /// exactement le defaut que `MenuFiltre` a ete ecrit pour corriger.
+  Widget _barre(
+    BuildContext context,
+    VueCatalogue vue,
+    List<LibraryResource> tous,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -208,43 +232,77 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
             ),
           ),
         ),
-        Ecart.vMd,
-        // Une seule rangee de filtres, qui defile quand elle ne tient pas ; sa
-        // barre de defilement dit qu'il y en a d'autres (`RangeeFiltres`).
-        RangeeFiltres(
-          filtres: <Widget>[
-            for (final TypeRessource type in TypeRessource.values)
-              FilterPill(
-                libelle: libelleTypeRessource(type),
-                retenue: _filtre.types?.contains(type) ?? false,
-                onPress: () => _basculerType(type),
-              ),
-            MenuFiltre<EtatOffline>(
-              libelle: t.tc.bibliotheque.filtre.disponibilite,
-              valeur: _filtre.etatOffline,
-              entrees: <EntreeFiltre<EtatOffline>>[
-                EntreeFiltre<EtatOffline>(
-                  valeur: null,
-                  libelle: t.tc.bibliotheque.effacerRecherche,
+        if (!_commeEleve) ...<Widget>[
+          Ecart.vMd,
+          // Une seule rangee de filtres, qui defile quand elle ne tient pas ;
+          // sa barre de defilement dit qu'il y en a d'autres (`RangeeFiltres`).
+          RangeeFiltres(
+            filtres: <Widget>[
+              for (final TypeRessource type in TypeRessource.values)
+                FilterPill(
+                  libelle: libelleTypeRessource(type),
+                  retenue: _filtre.types?.contains(type) ?? false,
+                  onPress: () => _basculerTypes(<TypeRessource>{type}),
                 ),
-                for (final EtatOffline e in EtatOffline.values)
-                  EntreeFiltre<EtatOffline>(
-                    valeur: e,
-                    libelle: libelleOffline(e),
-                  ),
-              ],
-              onChoix: (EtatOffline? valeur) => setState(() {
-                _filtre = valeur == null
-                    ? _filtre.avec(relacher: const <String>{'etatOffline'})
-                    : _filtre.avec(etatOffline: valeur);
-              }),
-            ),
-          ],
-        ),
+              _disponibilite(),
+            ],
+          ),
+        ] else if (vue.etat != EtatCatalogue.vide &&
+            vue.etat != EtatCatalogue.indisponible) ...<Widget>[
+          Ecart.vMd,
+          _commandes(vue, tous),
+        ],
         Ecart.vLg,
       ],
     );
   }
+
+  /// Les filtres et le choix grille ou liste, comme dans l'espace de l'eleve.
+  /// Un filtre qui ne peut rien changer n'est pas offert.
+  Widget _commandes(VueCatalogue vue, List<LibraryResource> tous) {
+    final Set<TypeRessource> types = _filtre.types ?? const <TypeRessource>{};
+    return CommandesDocuments(
+      presents: <TypeDocumentPlanche>[
+        for (final TypeDocumentPlanche type in TypeDocumentPlanche.values)
+          if (tous.any(
+            (LibraryResource r) => typeDocumentDe(r.resourceType) == type,
+          ))
+            type,
+      ],
+      retenus: <TypeDocumentPlanche>{
+        for (final TypeRessource type in types) typeDocumentDe(type),
+      },
+      onBasculer: (TypeDocumentPlanche type) => _basculerTypes(<TypeRessource>{
+        for (final TypeRessource r in TypeRessource.values)
+          if (typeDocumentDe(r) == type) r,
+      }),
+      autres: <Widget>[
+        if (vue.etatsOffline.values.any(
+          (EtatOffline e) => e != EtatOffline.indisponible,
+        ))
+          _disponibilite(),
+      ],
+    );
+  }
+
+  Widget _disponibilite() => MenuFiltre<EtatOffline>(
+    libelle: t.tc.bibliotheque.filtre.disponibilite,
+    valeur: _filtre.etatOffline,
+    entrees: <EntreeFiltre<EtatOffline>>[
+      EntreeFiltre<EtatOffline>(
+        valeur: null,
+        libelle: t.tc.bibliotheque.effacerRecherche,
+      ),
+      for (final EtatOffline e in EtatOffline.values)
+        if (e != EtatOffline.indisponible)
+          EntreeFiltre<EtatOffline>(valeur: e, libelle: libelleOffline(e)),
+    ],
+    onChoix: (EtatOffline? valeur) => setState(() {
+      _filtre = valeur == null
+          ? _filtre.avec(relacher: const <String>{'etatOffline'})
+          : _filtre.avec(etatOffline: valeur);
+    }),
+  );
 
   List<Widget> _corps(
     BuildContext context,
@@ -299,7 +357,17 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
           if (vue.reprise != null) ..._sectionReprise(context, vue),
           ..._sectionRanges(context, vue, tous),
           for (final SectionCatalogue section in vue.sections)
-            ..._section(context, vue, section),
+            if (!_commeEleve)
+              ..._section(context, vue, section)
+            else if (section.id == IdSectionCatalogue.tousLesSupports)
+              ..._rayons(vue, section.ressources)
+            else
+              ..._rayon(
+                vue,
+                nom: section.id.name,
+                titre: libelleSection(section.id),
+                ressources: section.ressources,
+              ),
         ];
     }
   }
@@ -367,6 +435,7 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
     return null;
   }
 
+  /// En classe : une section et ses cartes, l'une sous l'autre.
   List<Widget> _section(
     BuildContext context,
     VueCatalogue vue,
@@ -397,17 +466,116 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
     const SliverToBoxAdapter(child: Ecart.vSection),
   ];
 
+  /// Hors classe, toute la Bibliotheque : les deux rayons de l'eleve, avec les
+  /// memes titres. Le second finit par les livres a venir.
+  List<Widget> _rayons(VueCatalogue vue, List<LibraryResource> tous) {
+    final List<RayonBibliotheque> titres =
+        ref.watch(rayonsApprendreProvider).value ?? const <RayonBibliotheque>[];
+    return <Widget>[
+      for (final RayonPlanche rayon in const <RayonPlanche>[
+        RayonPlanche.documentsDesCours,
+        RayonPlanche.pourAllerPlusLoin,
+      ])
+        ..._rayon(
+          vue,
+          nom: rayon.name,
+          titre: titreRayon(rayon, titres),
+          ressources: <LibraryResource>[
+            for (final LibraryResource r in tous)
+              if (rayonDe(r.rayon) == rayon) r,
+          ],
+          puis: rayon == RayonPlanche.pourAllerPlusLoin
+              ? livresAVenir()
+              : const <DocumentPlanche>[],
+        ),
+    ];
+  }
+
+  /// Hors classe : un rayon et ses documents, comme chez l'eleve ; [puis], ce
+  /// qui les suit sans etre du catalogue.
+  List<Widget> _rayon(
+    VueCatalogue vue, {
+    required String nom,
+    required String titre,
+    required List<LibraryResource> ressources,
+    List<DocumentPlanche> puis = const <DocumentPlanche>[],
+  }) {
+    if (ressources.isEmpty && puis.isEmpty) return const <Widget>[];
+    LibraryResource de(DocumentPlanche d) =>
+        ressources.firstWhere((LibraryResource r) => r.id == d.id);
+    return <Widget>[
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: Glisse(
+            nom: nom,
+            child: SectionHeader(
+              titre: titre,
+              compteur: ressources.isEmpty ? null : ressources.length,
+            ),
+          ),
+        ),
+      ),
+      CorpsDocuments.sliver(
+        rayon: nom,
+        documents: <DocumentPlanche>[
+          for (final LibraryResource r in ressources) _document(vue, r),
+          ...puis,
+        ],
+        gestes: GestesDocuments(
+          ouvrir: (DocumentPlanche d) async {
+            final LibraryResource r = de(d);
+            widget.onChoisir(
+              r,
+              RechercheCatalogue.positionDemandee(_requete, r),
+            );
+          },
+          details: (DocumentPlanche d) => widget.onDetails?.call(de(d)),
+          enOuverture: widget.enOuverture,
+        ),
+      ),
+      const SliverToBoxAdapter(child: Ecart.vSection),
+    ];
+  }
+
+  /// La ressource, telle que toute la Bibliotheque la montre.
+  DocumentPlanche _document(VueCatalogue vue, LibraryResource r) {
+    final bool aSonLecteur = _aSonLecteur(r);
+    final DocumentPlanche d = habillerDocument(
+      documentDuCatalogue(r, RayonPlanche.documentsDesCours),
+      aSonLecteur ? null : vue.etatsOffline[r.id],
+    );
+    return _ouvrable(vue, r, aSonLecteur: aSonLecteur)
+        ? d
+        : d.avec(raisonIndisponible: _raison(r));
+  }
+
+  /// Un document qui a son lecteur (un livre de classe, le Coran) s'ouvre aussi
+  /// sans reseau : ses pages deja lues sont sur l'appareil, et le lecteur dit
+  /// lui-meme quand elles n'y sont pas.
+  bool _aSonLecteur(LibraryResource r) =>
+      ref.watch(aSonLecteurProvider)(r.id) ||
+      (r.resourceType == TypeRessource.quran &&
+          ref.watch(capaciteLectureCoranProvider));
+
+  static bool _ouvrable(
+    VueCatalogue vue,
+    LibraryResource r, {
+    required bool aSonLecteur,
+  }) => vue.ouvrable(r) || (aSonLecteur && r.publiee);
+
+  static String _raison(LibraryResource r) => r.publiee
+      ? t.tc.bibliotheque.message.horsLigneNonTelecharge
+      : t.tc.bibliotheque.detail.sansVersion;
+
   Widget _carte(
     BuildContext context,
     VueCatalogue vue,
     LibraryResource r,
     ContentPosition? positionDemandee,
   ) {
-    // Un document qui a son lecteur (un livre de classe) s'ouvre aussi sans
-    // reseau : ses pages deja lues sont sur l'appareil, et le lecteur dit
-    // lui-meme quand elles n'y sont pas.
-    final bool aSonLecteur = ref.watch(aSonLecteurProvider)(r.id);
-    final bool ouvrable = vue.ouvrable(r) || (aSonLecteur && r.publiee);
+    final bool aSonLecteur = _aSonLecteur(r);
+    final bool ouvrable = _ouvrable(vue, r, aSonLecteur: aSonLecteur);
     // Un support range s'ouvre a son point de reprise, sauf si la recherche
     // demande un autre endroit.
     final RepriseEnSeance? reprise = _repriseDe(r);
@@ -421,24 +589,23 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
           widget.onDetails == null ||
               !ouvrable ||
               aSonLecteur ||
-              !(r.resourceType == TypeRessource.quran ||
-                  lisibleParLien(r.resourceType))
+              !lisibleParLien(r.resourceType)
           ? null
           : () => widget.onDetails!(r),
       onPress: ouvrable ? () => widget.onChoisir(r, position) : null,
-      raisonIndisponible: ouvrable
-          ? null
-          : (r.publiee
-                ? t.tc.bibliotheque.message.horsLigneNonTelecharge
-                : t.tc.bibliotheque.detail.sansVersion),
+      raisonIndisponible: ouvrable ? null : _raison(r),
     );
   }
 
-  void _basculerType(TypeRessource type) => setState(() {
+  void _basculerTypes(Set<TypeRessource> types) => setState(() {
     final Set<TypeRessource> retenus = Set<TypeRessource>.of(
       _filtre.types ?? const <TypeRessource>{},
     );
-    if (!retenus.remove(type)) retenus.add(type);
+    if (retenus.containsAll(types)) {
+      retenus.removeAll(types);
+    } else {
+      retenus.addAll(types);
+    }
     _filtre = retenus.isEmpty
         ? _filtre.avec(relacher: const <String>{'types'})
         : _filtre.avec(types: retenus);

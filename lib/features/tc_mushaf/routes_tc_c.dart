@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:go_router/go_router.dart';
 
 import '../../core/router/go_route_sure.dart';
 import '../../core/router/page_differee.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/tc_bibliotheque/capacite_lecture_coran.dart';
 import 'mushaf_page.dart' deferred as d_mushaf_page;
 
 /// Les routes du moteur Coran.
@@ -29,8 +31,14 @@ List<RouteBase> routesTcC() => <RouteBase>[
       charger: d_mushaf_page.loadLibrary,
       construire: () => d_mushaf_page.MushafPage(
         // La fleche d'en-tete, comme les pages du Compte ; le repli est la
-        // fiche d'ou l'on vient (la Bibliotheque).
-        onRetour: () => retourBureau(contexte, repli: Routes.tcBibliotheque),
+        // Bibliotheque de la personne.
+        onRetour: () => retourBureau(
+          contexte,
+          repli: ProviderScope.containerOf(
+            contexte,
+            listen: false,
+          ).read(cheminBibliothequeProvider),
+        ),
       ),
     ),
   ),

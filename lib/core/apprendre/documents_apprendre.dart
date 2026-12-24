@@ -114,7 +114,7 @@ List<DocumentPlanche> documentsDepuisCatalogue(
     // egal, par titre puis identifiant : voir [_parOrdre]).
     for (final LibraryResource r in _parOrdre(ressources))
       if (r.publiee && r.resourceType != TypeRessource.quran)
-        _documentDe(r, RayonPlanche.documentsDesCours),
+        documentDuCatalogue(r, RayonPlanche.documentsDesCours),
   ];
 }
 
@@ -133,24 +133,27 @@ List<LibraryResource> _parOrdre(List<LibraryResource> ressources) =>
 
 /// Le rayon de la planche pour le code du rayon du serveur (`rayon` de la
 /// ressource : `cours` ou `plus_loin`).
-RayonPlanche _rayonDe(String code) => code == codeRayonPlusLoin
+RayonPlanche rayonDe(String code) => code == codeRayonPlusLoin
     ? RayonPlanche.pourAllerPlusLoin
     : RayonPlanche.documentsDesCours;
 
-DocumentPlanche _documentDe(LibraryResource r, RayonPlanche rayon) =>
+/// Le type montre pour un type du catalogue : un document, sauf ce qui
+/// s'ecoute, se regarde ou sort de l'application.
+TypeDocumentPlanche typeDocumentDe(TypeRessource type) => switch (type) {
+  TypeRessource.audio => TypeDocumentPlanche.audio,
+  TypeRessource.video => TypeDocumentPlanche.video,
+  TypeRessource.lienExterne => TypeDocumentPlanche.lienExterne,
+  _ => TypeDocumentPlanche.document,
+};
+
+/// Le document du catalogue [r], tel que toute la Bibliotheque le montre.
+DocumentPlanche documentDuCatalogue(LibraryResource r, RayonPlanche rayon) =>
     DocumentPlanche(
       id: r.id,
       titre: r.title,
       description: r.description,
-      type: switch (r.resourceType) {
-        TypeRessource.audio => TypeDocumentPlanche.audio,
-        TypeRessource.video => TypeDocumentPlanche.video,
-        TypeRessource.lienExterne => TypeDocumentPlanche.lienExterne,
-        _ => TypeDocumentPlanche.document,
-      },
-      rayon: rayon == RayonPlanche.documentsDesCours
-          ? _rayonDe(r.rayon)
-          : rayon,
+      type: typeDocumentDe(r.resourceType),
+      rayon: rayon == RayonPlanche.documentsDesCours ? rayonDe(r.rayon) : rayon,
       ouverture: OuvrirDansLApplication(
         cheminFicheDocument(r.id),
         version: lisibleParLien(r.resourceType) ? r.currentVersionId : null,
@@ -201,7 +204,7 @@ documentsDeLaClasseProvider =
       return <DocumentPlanche>[
         for (final LibraryResource r in ressources)
           if (r.publiee && r.resourceType != TypeRessource.quran)
-            _documentDe(r, RayonPlanche.pourCetteClasse),
+            documentDuCatalogue(r, RayonPlanche.pourCetteClasse),
       ];
     }, retry: (int _, Object _) => null);
 

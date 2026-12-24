@@ -175,22 +175,26 @@ void main() {
       expect(_cle('rendu-ouvrir-mushaf'), findsOneWidget);
     });
 
-    // L'enseignant lit le Coran hors de la salle, par la capacite.
-    testWidgets('l\'enseignant : le bouton, et il mene au lecteur', (
-      tester,
-    ) async {
-      await _monter(
-        tester,
-        _surcharges(type: TypeRessource.quran),
-        role: AppRole.teacher,
-      );
-      expect(_cle('rendu-ouvrir-mushaf'), findsOneWidget);
-    });
+    // L'enseignant, le parent et la direction lisent le Coran hors de la salle,
+    // par la capacite.
+    for (final AppRole role in <AppRole>[
+      AppRole.teacher,
+      AppRole.guardian,
+      AppRole.admin,
+    ]) {
+      testWidgets('${role.name} : le bouton', (tester) async {
+        await _monter(
+          tester,
+          _surcharges(type: TypeRessource.quran),
+          role: role,
+        );
+        expect(_cle('rendu-ouvrir-mushaf'), findsOneWidget);
+      });
+    }
 
     for (final AppRole role in <AppRole>[
-      AppRole.guardian,
       AppRole.controller,
-      AppRole.admin,
+      AppRole.accountant,
     ]) {
       testWidgets('${role.name} sans la capacite : la phrase seule, jamais un '
           'bouton grise', (tester) async {

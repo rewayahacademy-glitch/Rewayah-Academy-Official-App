@@ -23,9 +23,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/accessibilite/texte_sans_coupure.dart';
 import '../../../core/admin/admin_domaine.dart';
 import '../../../core/admin/modeles_bibliotheque_admin.dart';
 import '../../../core/admin/port_bibliotheque_admin.dart';
+import '../../../core/apprendre/document_planche.dart' show TypeDocumentPlanche;
+import '../../../core/apprendre/documents_apprendre.dart' show typeDocumentDe;
 import '../../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
 import '../../../core/i18n/dates_appareil.dart';
 import '../../../core/i18n/strings.g.dart';
@@ -53,6 +56,7 @@ import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/zone_saisie.dart';
 import '../libelles_bibliotheque.dart';
 import '../porte_bibliotheque.dart';
+import 'petite_couverture.dart';
 
 /// Le rang de « Bibliotheque » dans la sous-navigation Pedagogie.
 const int rangBibliotheque = 4;
@@ -334,7 +338,7 @@ class _CatalogueEtat extends ConsumerState<_Catalogue> with RelitAuTirage {
       lignes: _lignes,
       cle: (SupportAdmin s) => ValueKey<String>('support-${s.id}'),
       onSelectionner: _ouvrir,
-      colonnes: _colonnes(),
+      colonnes: _colonnes(enTableau: DataCollection.enTableau(context)),
       piedDePage: _pied(),
     );
   }
@@ -370,7 +374,7 @@ class _CatalogueEtat extends ConsumerState<_Catalogue> with RelitAuTirage {
     );
   }
 
-  List<ColonneDonnees<SupportAdmin>> _colonnes() {
+  List<ColonneDonnees<SupportAdmin>> _colonnes({required bool enTableau}) {
     final co = t.admin.bibliotheque.catalogue.colonnes;
     return <ColonneDonnees<SupportAdmin>>[
       ColonneDonnees<SupportAdmin>(
@@ -378,27 +382,43 @@ class _CatalogueEtat extends ConsumerState<_Catalogue> with RelitAuTirage {
         role: RoleColonne.identifiante,
         flex: 3,
         texte: (SupportAdmin s) => s.titre,
-        rendu: (BuildContext context, SupportAdmin s) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            dirigerContenuArabe(
-              s.titre,
-              Text(
+        portrait: enTableau
+            ? null
+            : (BuildContext _, SupportAdmin s) => PetiteCouverture(support: s),
+        rendu: (BuildContext context, SupportAdmin s) {
+          final Widget titre = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              dirigerContenuArabe(
                 s.titre,
-                // Un titre arabe (contenu) se rend dans la police du Coran.
-                style: styleContenuArabe(
+                TexteSansCoupure(
                   s.titre,
-                  Theme.of(context).textTheme.titleSmall,
+                  // Un titre arabe (contenu) se rend dans la police du Coran.
+                  style: styleContenuArabe(
+                    s.titre,
+                    Theme.of(context).textTheme.titleSmall,
+                  ),
                 ),
               ),
-            ),
-            Text(
-              libelleType(s.type),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-          ],
-        ),
+              // « Leçon » ne dit rien, ici non plus (directeur, 24/12/2026) ; un
+              // audio, une video ou un lien, si.
+              if (typeDocumentDe(s.type) != TypeDocumentPlanche.document)
+                TexteSansCoupure(
+                  libelleType(s.type),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+            ],
+          );
+          if (!enTableau) return titre;
+          return Row(
+            children: <Widget>[
+              PetiteCouverture(support: s),
+              Ecart.hMd,
+              Expanded(child: titre),
+            ],
+          );
+        },
       ),
       ColonneDonnees<SupportAdmin>(
         titre: co.langue,
