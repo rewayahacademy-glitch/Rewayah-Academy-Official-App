@@ -192,9 +192,9 @@ class Rendu(unittest.TestCase):
         self.assertEqual(AVIS.fmt_resume({"nombre": 0, "moyenne_dixiemes": None, "avis": []}), "")
 
     def test_dates(self) -> None:
-        self.assertEqual(AVIS.fmt_mois("2024-10-01"), "octobre 2024")
-        self.assertEqual(AVIS.fmt_date("2026-10-01T08:30:00+00:00"), "1er octobre 2026")
-        self.assertEqual(AVIS.fmt_date("2026-02-14T23:59:59Z"), "14 février 2026")
+        self.assertEqual(AVIS.fmt_mois("2024-10-01"), "octobre\u00a02024")   # l'année ne passe jamais seule à la ligne
+        self.assertEqual(AVIS.fmt_date("2026-10-01T08:30:00+00:00"), "1er\u00a0octobre\u00a02026")
+        self.assertEqual(AVIS.fmt_date("2026-02-14T23:59:59Z"), "14\u00a0février\u00a02026")
 
     def test_un_avis(self) -> None:
         corps = AVIS.rendre_avis_section("liste", {**reponse(), "nombre": 37})
@@ -202,8 +202,8 @@ class Rendu(unittest.TestCase):
         self.assertIn("Salma B.", corps)
         self.assertIn("France", corps)
         self.assertIn("Parent d’élève", corps)
-        self.assertIn("avec nous depuis octobre 2024", corps)
-        self.assertIn("Publié le 19 octobre 2026", corps)
+        self.assertIn("avec nous depuis octobre\u00a02024", corps)
+        self.assertIn("Publié le 19\u00a0octobre\u00a02026", corps)
         self.assertIn('role="img" aria-label="5 sur 5"', corps)
         cartes = corps.split('class="avis-grille"', 1)[1]  # hors du bloc de moyenne (37 avis annonces)
         self.assertEqual(cartes.count("etoile--pleine"), 5)
@@ -224,10 +224,10 @@ class Rendu(unittest.TestCase):
         corps = AVIS.rendre_avis_section("liste", reponse(texte=texte, titre="Baraka الله فيكم", nom="Bah"))
         self.assertIn('Allah <bdi lang="ar" dir="rtl">عز وجل</bdi> pour ces cours, '
                       '<bdi lang="ar" dir="rtl">الحمد لله</bdi> ! &lt;b&gt;Merci&lt;/b&gt;', corps)
-        self.assertIn('<h3>Baraka <bdi lang="ar" dir="rtl">الله فيكم</bdi></h3>', corps)
+        self.assertIn('<h3 dir="auto">Baraka <bdi lang="ar" dir="rtl">الله فيكم</bdi></h3>', corps)
         hors_bdi = re.sub(r'<bdi lang="ar" dir="rtl">[^<]*</bdi>', "", corps)
         self.assertIsNone(re.search(r"[\u0600-\u06FF]", hors_bdi))
-        self.assertEqual(re.sub(r"<[^>]+>", "", corps.split('class="avis-texte"><p>', 1)[1].split("</p>", 1)[0]),
+        self.assertEqual(re.sub(r"<[^>]+>", "", corps.split('class="avis-texte"><p dir="auto">', 1)[1].split("</p>", 1)[0]),
                          html.escape(texte, quote=True))
 
     def test_echappement(self) -> None:
@@ -279,6 +279,34 @@ class Seuils(unittest.TestCase):
         self.assertIn(f'aria-label="4,8 sur 5, {AVIS.AVIS_MOYENNE_MIN} avis"', corps)
         self.assertIn("d’après", corps)
 
+    def test_les_etoiles_d_une_moyenne_ne_l_arrondissent_pas(self) -> None:
+        """4,6 remplit quatre etoiles et un peu plus de la moitie de la cinquieme (92 % de la rangee), jamais cinq."""
+        corps = AVIS.rendre_avis_section("liste", {**n_avis(5), "moyenne_dixiemes": 46})
+        entete = corps.split('class="avis-grille"', 1)[0]
+        self.assertIn('style="--part: 92%"', entete)
+        self.assertEqual(entete.count("etoile--pleine"), 5)
+        self.assertEqual(entete.count("etoile--vide"), 5)
+
+    def test_la_note_sous_les_boutons_de_l_accueil(self) -> None:
+        """La meme prudence que la page des avis : rien avant AVIS_MOYENNE_MIN avis ; ensuite la note, le nombre et le lien."""
+        avant = AVIS.rendre_note(n_avis(AVIS.AVIS_MOYENNE_MIN - 1), "/fr/avis")
+        self.assertIn("data-avis-note hidden", avant)
+        self.assertNotIn("sur 5", avant)
+        apres = AVIS.rendre_note(n_avis(AVIS.AVIS_MOYENNE_MIN), "/fr/avis")
+        self.assertNotIn(" hidden", apres)
+        self.assertIn('href="/fr/avis"', apres)
+        self.assertIn(f"4,8 sur 5, d’après {AVIS.AVIS_MOYENNE_MIN} avis", apres)
+        for langue, textes in AVIS.TEXTES.items():
+            with self.subTest(langue=langue):
+                self.assertIn("{m}", textes["note_courte"])
+                self.assertIn("{n}", textes["note_courte"])
+
+    def test_le_direct_remplit_la_note_et_l_en_tete_de_l_apercu(self) -> None:
+        """styles/avis.js pose le meme balisage que la construction : la note, les etoiles, le sens de lecture de chaque avis."""
+        script = (SITE / "styles" / "avis.js").read_text(encoding="utf-8")
+        for attendu in ("[data-avis-note]", "[data-avis-entete]", "note_courte", "'--part'", "avis-note--moyenne", "setAttribute('dir', 'auto')"):
+            self.assertIn(attendu, script)
+
     def test_apercu_vide_sous_le_seuil(self) -> None:
         for n in range(0, AVIS.AVIS_APERCU_MIN):
             corps = AVIS.rendre_avis_apercu(n_avis(n), "<a>lien</a>")
@@ -305,6 +333,51 @@ class Seuils(unittest.TestCase):
         corps = AVIS.rendre_avis_apercu({"nombre": 40, "moyenne_dixiemes": 48, "avis": []}, "")
         self.assertIn("data-avis-apercu hidden", corps)
         self.assertNotIn('class="avis-carte"', corps)
+
+
+class AucunAvisInvente(unittest.TestCase):
+    """Pilote, 24/12/2026 : la note et les avis viennent des vrais avis publiés, lus à la construction ; sans avis, rien ne
+    s'affiche ; un avis d'essai ne peut pas partir en ligne."""
+
+    def tearDown(self) -> None:
+        AVIS.LANGUE = "fr"
+        shutil.rmtree(OUTPUT, ignore_errors=True)
+
+    def test_un_avis_d_essai_est_refuse_et_rien_ne_s_affiche(self) -> None:
+        for nom in ("Essai", "Essai 1", "Avis d’essai", "TEST", "test 3", "Démo", "Demo B.", "Exemple", "Lorem I."):
+            with self.assertRaises(AVIS.AvisInvalides, msg=nom):
+                AVIS.valider_avis(reponse(nom=nom))
+            with FauxServeur(corps=reponse(nom=nom)) as faux:
+                lus, origine = AVIS.charger_avis(env={"SUPABASE_URL": faux.url, "SUPABASE_PUBLISHABLE_KEY": "k"}, journal=lambda *_: None)
+            self.assertEqual((lus["nombre"], lus["avis"], origine), (0, [], "fichier"), nom)
+        for nom in ("Testard", "Attestation Bah", "Essaïd", "Essai\u0308d", "Ben Essaid", "Demory", "Démostène", "Salma B."):   # de vrais noms passent
+            AVIS.valider_avis(reponse(nom=nom))
+
+    def test_sans_avis_ni_note_ni_etoile_ni_bloc_dans_aucune_langue(self) -> None:
+        vide = {"nombre": 0, "moyenne_dixiemes": None, "avis": []}
+        for langue in AVIS.TEXTES:
+            AVIS.LANGUE = langue
+            for corps in (AVIS.rendre_note(vide, "/fr/avis"), AVIS.rendre_avis_apercu(vide, "<a>lien</a>")):
+                self.assertRegex(corps, r"^<(?:p|section)[^>]* hidden>", langue)   # le bloc entier est caché
+                self.assertNotRegex(corps, r'class="(?:etoile|avis-carte|avis-moyenne)', langue)
+                self.assertNotRegex(re.sub(r"<[^>]+>", "", corps), r"\d", langue)
+            liste = AVIS.rendre_avis_section("liste", vide)
+            self.assertNotRegex(liste, r'class="(?:etoile|avis-carte|avis-moyenne)', langue)
+            self.assertNotRegex(re.sub(r"<[^>]+>", "", liste), r"\d", langue)
+
+    def test_chaque_nom_et_la_note_affiches_viennent_de_la_reponse_de_la_base(self) -> None:
+        donnes = {**n_avis(5), "moyenne_dixiemes": 46}
+        with FauxServeur(corps=donnes) as faux:
+            BUILDER.build(OUTPUT, "https://rewayah-academy.vercel.app", False, today=date(2026, 10, 19),
+                          tarifs=BUILDER.tarifs_mod.tarifs_depuis_fichier(), env={"SUPABASE_URL": faux.url, "SUPABASE_PUBLISHABLE_KEY": "k"})
+        vus: set[str] = set()
+        for page in sorted(OUTPUT.rglob("*.html")):
+            lu = page.read_text(encoding="utf-8")
+            noms = {html.unescape(n) for n in re.findall(r'<div><strong><bdi>([^<]+)</bdi></strong><span>', "".join(re.findall(r'<article class="avis-carte">.*?</article>', lu, re.S)))}
+            self.assertLessEqual(noms, {a["nom"] for a in donnes["avis"]}, page.name)
+            vus |= noms
+            self.assertLessEqual(set(re.findall(r'avis-moyenne__chiffre">([^<]+)<', lu)), {"4,6"}, page.name)
+        self.assertEqual(vus, {a["nom"] for a in donnes["avis"]})   # et aucun ne manque
 
 
 class ApercuDansLesPages(unittest.TestCase):
@@ -462,7 +535,8 @@ class AvisEnDirect(unittest.TestCase):
         cas = [bon, {**bon, "pirate": 1}, {**bon, "avis": [{**bon["avis"][0], "html": "<b>"}]},
                {**bon, "avis": [{**bon["avis"][0], "note": 9}]}, {**bon, "avis": [{**bon["avis"][0], "texte": "court"}]},
                {**bon, "avis": [{**bon["avis"][0], "pays": "fr"}]}, {**bon, "nombre": 1}, [], None,
-               {"nombre": 0, "moyenne_dixiemes": None, "avis": []}, n_avis(2, texte="Très bien 😀😀😀 " * 3)]
+               {"nombre": 0, "moyenne_dixiemes": None, "avis": []}, n_avis(2, texte="Très bien 😀😀😀 " * 3),
+               *(reponse(nom=nom) for nom in ("Essai 1", "TEST", "Démo", "Avis d’essai", "Exemple", "Testard", "Essaïd", "Essai\u0308d", "Démostène", "Demory"))]
         sortie = json.loads(subprocess.run(["node", str(SITE / "tests" / "avis_node.js")], input=json.dumps({"cas": cas}),
                                            capture_output=True, text=True, check=True).stdout)
         for brut, resultat in zip(cas, sortie):
