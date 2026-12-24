@@ -180,6 +180,9 @@ const List<String> composantsDuCatalogue = <String>[
   'ControleSegmente',
   // Les cinq qui lisent des cles `commun.*` (meme phase).
   'EtatSysteme',
+  // Un etat qui tient la place d'une page de document, dans la salle et dans un
+  // livre de classe.
+  'EtatDePage',
   'BlocAsynchrone',
   'SelecteurProfils',
   'EntetePage',

@@ -51,6 +51,7 @@ lib/core/widgets/empty_state.dart
 lib/core/widgets/entete_compte.dart
 lib/core/widgets/entete_page.dart
 lib/core/widgets/espace_travail_adaptatif.dart
+lib/core/widgets/etat_de_page.dart
 lib/core/widgets/etat_systeme.dart
 lib/core/widgets/fil_ariane.dart
 lib/core/widgets/fil_discussion.dart

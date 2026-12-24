@@ -24148,5 +24148,64 @@
       "suiteTitre": "Votre inscription n'est pas close",
       "suiteDetail": "Vous pouvez demander la suppression. La direction vous écrira au sujet de votre inscription."
     }
+  },
+  "livresClasse": {
+    "titres": {
+      "coran": "Juz 'Amma en grands mots",
+      "apprendre": "Apprendre à lire",
+      "ablutions": "Les ablutions",
+      "priere": "La prière",
+      "invocations": "Les invocations quotidiennes"
+    },
+    "parties": {
+      "lettres": "Les lettres",
+      "voyelles": "Lire avec les voyelles",
+      "lecture": "Lire dans le Coran"
+    },
+    "tailles": {
+      "enfants": "6 à 13 ans",
+      "adolescents": "14 à 17 ans",
+      "adultes": "Adultes"
+    },
+    "partieNumero": "{numero}. {nom}",
+    "pasOuverte": "Cette partie n'est pas encore ouverte.",
+    "dansLaPartie": "{partie} · {lieu}",
+    "lecon": "Leçon {numero}",
+    "revision": "Révision {numero}",
+    "toutAlphabet": "Tout l'alphabet",
+    "regle": "Règle",
+    "sourate": "Sourate {numero}",
+    "verset": "{sourate}, verset {numero}",
+    "versets": "{sourate}, versets {debut} à {fin}",
+    "ligne": "{partie}, ligne {numero}",
+    "lignes": "{partie}, lignes {debut} à {fin}",
+    "illisible": "Cette page n'est pas arrivée.",
+    "illisibleDetail": "Réessayez dans un instant.",
+    "pagesSur": "Pages {debut} et {fin} sur {total}",
+    "allerA": "Aller à\u00a0: {partie}, page {page}",
+    "sansFichier": "L'académie a écrit ce livre\u00a0: ses pages sont dans l'application. Il n'y a aucun fichier à déposer.",
+    "ouvrirLivre": "Ouvrir le livre",
+    "ouvertAuxInscrits": "Ouvert aux élèves et aux enseignants",
+    "ouvertAuxInscritsDetail": "Fermé, la direction seule le voit.",
+    "ouvertFait": "Le livre est ouvert aux élèves et aux enseignants.",
+    "fermeFait": "Le livre est fermé. La direction seule le voit.",
+    "ouvertAuxClasses": "Ouvert seulement aux classes à qui il est attribué.",
+    "ouvrirATous": "L'ouvrir à tous",
+    "ouvertAuxClassesFait": "Le livre est ouvert aux classes à qui il est attribué.",
+    "aDire": "À dire",
+    "aDireTitre": "À dire par l'enseignant",
+    "aDireStatut": "La classe ne voit pas cette feuille à l'écran. Un enseignant doit encore la relire.",
+    "aDireRien": "Rien de particulier à dire sur cette page.",
+    "aDireTout": "Voir toute la feuille",
+    "aDireEchec": "La feuille n'est pas arrivée.",
+    "tailleDesMots": "Taille des mots",
+    "tailleEtDessins": "Taille et dessins",
+    "lectureEtSens": "Lecture et sens",
+    "lectureEtSensDetail": "Sous chaque parole\u00a0: comment elle se lit, et ce qu'elle veut dire.",
+    "dessins": "Les dessins",
+    "garcon": "Un garçon",
+    "fille": "Une fille",
+    "homme": "Un homme",
+    "femme": "Une femme"
   }
 }

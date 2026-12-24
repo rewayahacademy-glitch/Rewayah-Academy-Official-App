@@ -1,0 +1,283 @@
+// Les livres de classe dans la salle : l'enseignant les partage comme le Coran
+// (directeur, 23/12/2026 : « pour que l'enseignant puisse les partager en
+// classe comme le Moussaf actuel dans l'application »).
+//
+// Aucun second circuit : un livre est un `SupportDeSalle` de plus. Il voyage
+// par le meme message, se tourne, se pointe et s'annote comme les autres, et sa
+// page est retenue par Classe au meme endroit (`reprise_support.dart`).
+
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart'
+    show AsyncNotifierProviderFamily, FutureProviderFamily;
+
+import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
+import '../../core/capacites/port_enseignants_classe.dart' show GenreClasse;
+import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
+import '../../core/livres_classe/livre_classe.dart';
+import '../../core/livres_classe/livre_lu.dart';
+import '../../core/livres_classe/livres_classe_providers.dart';
+import '../../core/tc_bibliotheque/couverture_ressource.dart';
+import '../../core/tc_bibliotheque/library_resource.dart' show TypeRessource;
+import '../salle_seance/actions_seance.dart' show GesteDocument;
+import '../salle_seance/lecteur_support.dart' show SupportDeSalle;
+import 'acces_livres_classe.dart';
+import 'feuille_a_dire.dart' show aUneFeuilleADire;
+import 'libelles_livre_classe.dart';
+import 'memoire_livres_classe.dart';
+import 'page_livre_classe.dart';
+
+/// Un livre de classe dans la salle, tel que [reglage] le montre. Son numero de
+/// page est celui qui est ecrit en bas ; une partie pas encore ouverte se saute.
+class SupportLivreClasse extends SupportDeSalle {
+  /// Cree le support de [livre].
+  SupportLivreClasse(this.livre, this.reglage)
+    : plan = reglage.plan(livre),
+      super(
+        id: livre.ressourceId,
+        version: versionDe(livre, reglage),
+        titre: titreLivreClasse(livre),
+        pages: reglage.plan(livre).dernier,
+        largeurPage: 1000,
+        hauteurPage: 1700,
+        // Ce qu'on voit tant que la couverture dessinee n'est pas la : elle se
+        // reconnait a l'identifiant du document.
+        couverture: CouvertureRessource(
+          indexTeinte: 1 + livre.index,
+          motif: MotifCouverture.lignes,
+          monogramme: '',
+          type: TypeRessource.lecon,
+        ),
+        page: (BuildContext _, int numero) => PageLivreClasse(
+          key: ValueKey<String>('${livre.name}-${reglage.garde}-$numero'),
+          livre: livre,
+          reglage: reglage,
+          numero: numero,
+        ),
+      );
+
+  /// Le livre.
+  final LivreClasse livre;
+
+  /// La taille des mots, les dessins, la lecture.
+  final ReglageLivre reglage;
+
+  /// Ses pages.
+  final PlanLivre plan;
+
+  /// Ce que l'eleve doit avoir pour voir la meme page : la taille, les dessins,
+  /// et le debut de l'empreinte de chaque fichier. Une application plus
+  /// ancienne, qui n'a pas ces pages, le dit au lieu d'en montrer d'autres.
+  static String versionDe(LivreClasse livre, ReglageLivre r) => <String>[
+    r.age.name,
+    if (livre.dessine) r.femme ? 'f' : 'h',
+    if (livre.dessine && r.lecture) 'lecture',
+    r
+        .plan(livre)
+        .ouverts
+        .map((VoletLivre v) => v.etat.ressource!.empreinte.substring(0, 4))
+        .join(),
+  ].join('-');
+
+  /// Le reglage que dit une [version] ; ce qu'elle ne dit pas vient de [sinon].
+  static ReglageLivre reglageDe(String version, {required ReglageLivre sinon}) {
+    final List<String> p = version.split('-');
+    final bool dessine = p.contains('f') || p.contains('h');
+    return ReglageLivre(
+      age: AgeLivre.depuis(p.first) ?? sinon.age,
+      femme: dessine ? p.contains('f') : sinon.femme,
+      lecture: dessine ? p.contains('lecture') : sinon.lecture,
+    );
+  }
+
+  @override
+  int borner(int numero) => plan.borner(numero);
+
+  @override
+  int? avant(int numero) => plan.avant(numero);
+
+  @override
+  int? apres(int numero) => plan.apres(numero);
+}
+
+/// Tout ce qu'un appareil sait montrer dans la salle : chaque livre, dans chaque
+/// taille et avec chaque dessin. L'eleve voit ce que l'enseignant partage ; le
+/// droit de partager reste celui du serveur.
+List<SupportDeSalle> tousLesLivresDeSalle() => <SupportDeSalle>[
+  for (final LivreClasse livre in LivreClasse.values)
+    for (final AgeLivre age in AgeLivre.values)
+      for (final bool femme in livre.dessine ? _ouiNon : _non)
+        for (final bool lecture in livre.dessine ? _ouiNon : _non)
+          SupportLivreClasse(
+            livre,
+            ReglageLivre(age: age, femme: femme, lecture: lecture),
+          ),
+];
+
+const List<bool> _non = <bool>[false];
+const List<bool> _ouiNon = <bool>[false, true];
+
+/// Comment les livres s'ouvrent d'abord dans une Classe : de grands mots pour
+/// des enfants, plus petits pour des adultes, avec la lecture et le sens ; les
+/// dessins d'une fille ou d'une femme dans une classe de filles ou de femmes.
+ReglageLivre reglageDeLaClasse({TypePublicGroupe? type, GenreClasse? genre}) =>
+    ReglageLivre(
+      age: type == TypePublicGroupe.adulte
+          ? AgeLivre.adultes
+          : AgeLivre.enfants,
+      femme: genre == GenreClasse.femmes,
+      lecture: type == TypePublicGroupe.adulte,
+    );
+
+/// Le reglage que l'enseignant a choisi pour la Classe [classe] : garde sur cet
+/// appareil, il vaut pour tous les livres ; `null` tant qu'il n'a rien choisi.
+class ReglageDeClasse extends AsyncNotifier<ReglageLivre?> {
+  /// Cree le reglage de la Classe [classe].
+  ReglageDeClasse(this.classe);
+
+  /// La Classe (ou la seance, quand la Classe n'est pas connue).
+  final String classe;
+
+  @override
+  Future<ReglageLivre?> build() =>
+      ref.watch(memoireLivresClasseProvider).reglageDeClasse(classe);
+
+  /// Le choix de l'enseignant : il vaut tout de suite, et la prochaine fois.
+  void choisir(ReglageLivre reglage) {
+    state = AsyncData<ReglageLivre?>(reglage);
+    unawaited(
+      ref
+          .read(memoireLivresClasseProvider)
+          .garderReglageDeClasse(classe, reglage),
+    );
+  }
+}
+
+/// Voir [ReglageDeClasse].
+final AsyncNotifierProviderFamily<ReglageDeClasse, ReglageLivre?, String>
+reglageDeClasseProvider =
+    AsyncNotifierProvider.family<ReglageDeClasse, ReglageLivre?, String>(
+      ReglageDeClasse.new,
+    );
+
+/// Comment [livre] s'ouvre dans une Classe : comme il est [montre] en ce moment,
+/// sinon comme l'enseignant l'a [choisi], sinon comme il s'etait ouvert la
+/// [derniere] fois (un remplacant retrouve la taille de la Classe), sinon comme
+/// au [depart].
+ReglageLivre reglageDuLivre(
+  LivreClasse livre, {
+  required ReglageLivre depart,
+  SupportDeSalle? montre,
+  ReglageLivre? choisi,
+  String? derniere,
+}) {
+  if (montre is SupportLivreClasse && montre.livre == livre) {
+    return montre.reglage;
+  }
+  if (choisi != null) return choisi;
+  return derniere == null
+      ? depart
+      : SupportLivreClasse.reglageDe(derniere, sinon: depart);
+}
+
+/// La cle de « Taille des mots » dans la salle.
+const Key cleTailleLivre = ValueKey<String>('livre-salle-taille');
+
+/// La cle de « A dire » dans la salle.
+const Key cleADireLivre = ValueKey<String>('livre-salle-a-dire');
+
+/// Les gestes propres au livre ouvert, dans la salle de l'enseignant : la taille
+/// des mots, et ce qu'il a a dire (la classe ne voit pas cette feuille).
+List<GesteDocument> gestesDuLivre(
+  SupportLivreClasse ouvert, {
+  required VoidCallback onTaille,
+  required VoidCallback? onADire,
+}) => <GesteDocument>[
+  (
+    cle: cleTailleLivre,
+    icone: AppIcons.ajusterEcran,
+    libelle: ouvert.livre.dessine
+        ? t.livresClasse.tailleEtDessins
+        : t.livresClasse.tailleDesMots,
+    onPress: onTaille,
+  ),
+  if (onADire != null && aUneFeuilleADire(ouvert.livre))
+    (
+      cle: cleADireLivre,
+      icone: AppIcons.bulle,
+      libelle: t.livresClasse.aDire,
+      onPress: onADire,
+    ),
+];
+
+/// Les livres que le serveur ouvre a la personne connectee, dans l'ordre. Sans
+/// reponse du serveur, ceux qu'il lui avait deja ouverts sur cet appareil. Un
+/// autre compte, ou une autre salle, les redemande.
+final FutureProvider<List<LivreClasse>> livresOuvertsProvider =
+    FutureProvider.autoDispose<List<LivreClasse>>((Ref ref) async {
+      final MemoireLivresClasse memoire = ref.watch(
+        memoireLivresClasseProvider,
+      );
+      final List<bool> ouverts = await Future.wait(<Future<bool>>[
+        for (final LivreClasse livre in LivreClasse.values)
+          ref
+              .watch(accesLivreClasseProvider(livre).future)
+              .catchError((Object _) => memoire.dejaOuvert(livre)),
+      ]);
+      return <LivreClasse>[
+        for (final LivreClasse livre in LivreClasse.values)
+          if (ouverts[livre.index]) livre,
+      ];
+    }, retry: (int _, Object _) => null);
+
+/// La page de [livre] qui montre, dans le reglage [vers], le meme endroit que la
+/// page [page] dans le reglage [de] : la meme lecon et la meme ligne, jamais le
+/// meme numero. [lire] rend un fichier du livre.
+Future<int> pageAuMemeEndroit(
+  LivreClasse livre, {
+  required ReglageLivre de,
+  required ReglageLivre vers,
+  required int page,
+  required Future<LivreLu> Function(String fichier) lire,
+}) async {
+  final PlanLivre avant = de.plan(livre);
+  final PlanLivre apres = vers.plan(livre);
+  final int ici = avant.borner(page);
+  if (livre.dessine || de.age == vers.age) return apres.borner(ici);
+  final VoletLivre volet = avant.voletDe(ici);
+  final VoletLivre la = apres.volets.firstWhere(
+    (VoletLivre v) => v.partie == volet.partie,
+  );
+  final LieuLivre lieu = (await lire(volet.fichier))
+      .page(de.version(livre), ici - volet.etat.premier + 1)
+      .lieu;
+  return la.etat.premier +
+      (await lire(la.fichier)).pageDe(lieu, vers.version(livre)) -
+      1;
+}
+
+/// Une page retenue pour une Classe, dans la version ou elle a ete montree, et
+/// le reglage ou le livre s'ouvre maintenant.
+typedef RetenueLivre = ({
+  LivreClasse livre,
+  String version,
+  int page,
+  ReglageLivre reglage,
+});
+
+/// La page ou rouvrir un livre dont la taille a change depuis : le meme
+/// endroit.
+final FutureProviderFamily<int, RetenueLivre> pageRetenueLivreProvider =
+    FutureProvider.family<int, RetenueLivre>(
+      (Ref ref, RetenueLivre r) => pageAuMemeEndroit(
+        r.livre,
+        de: SupportLivreClasse.reglageDe(r.version, sinon: r.reglage),
+        vers: r.reglage,
+        page: r.page,
+        lire: (String fichier) => ref.watch(livreLuProvider(fichier).future),
+      ),
+      retry: (int _, Object _) => null,
+    );

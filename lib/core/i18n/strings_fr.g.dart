@@ -158,6 +158,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$documentsAttestes$fr documentsAttestes = Traductions$documentsAttestes$fr.internal(_root);
 	late final Traductions$studio$fr studio = Traductions$studio$fr.internal(_root);
 	late final Traductions$magasin$fr magasin = Traductions$magasin$fr.internal(_root);
+	late final Traductions$livresClasse$fr livresClasse = Traductions$livresClasse$fr.internal(_root);
 }
 
 // Path: commun
@@ -6893,6 +6894,138 @@ class Traductions$magasin$fr {
 	String get retraitDemande => 'La direction n\'y travaillera plus. Vous pourrez choisir un autre créneau quand vous voulez.';
 
 	late final Traductions$magasin$suppression$fr suppression = Traductions$magasin$suppression$fr.internal(_root);
+}
+
+// Path: livresClasse
+class Traductions$livresClasse$fr {
+	Traductions$livresClasse$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$livresClasse$titres$fr titres = Traductions$livresClasse$titres$fr.internal(_root);
+	late final Traductions$livresClasse$parties$fr parties = Traductions$livresClasse$parties$fr.internal(_root);
+	late final Traductions$livresClasse$tailles$fr tailles = Traductions$livresClasse$tailles$fr.internal(_root);
+
+	/// fr: '{numero}. {nom}'
+	String partieNumero({required Object numero, required Object nom}) => '${numero}. ${nom}';
+
+	/// fr: 'Cette partie n'est pas encore ouverte.'
+	String get pasOuverte => 'Cette partie n\'est pas encore ouverte.';
+
+	/// fr: '{partie} · {lieu}'
+	String dansLaPartie({required Object partie, required Object lieu}) => '${partie} · ${lieu}';
+
+	/// fr: 'Leçon {numero}'
+	String lecon({required Object numero}) => 'Leçon ${numero}';
+
+	/// fr: 'Révision {numero}'
+	String revision({required Object numero}) => 'Révision ${numero}';
+
+	/// fr: 'Tout l'alphabet'
+	String get toutAlphabet => 'Tout l\'alphabet';
+
+	/// fr: 'Règle'
+	String get regle => 'Règle';
+
+	/// fr: 'Sourate {numero}'
+	String sourate({required Object numero}) => 'Sourate ${numero}';
+
+	/// fr: '{sourate}, verset {numero}'
+	String verset({required Object sourate, required Object numero}) => '${sourate}, verset ${numero}';
+
+	/// fr: '{sourate}, versets {debut} à {fin}'
+	String versets({required Object sourate, required Object debut, required Object fin}) => '${sourate}, versets ${debut} à ${fin}';
+
+	/// fr: '{partie}, ligne {numero}'
+	String ligne({required Object partie, required Object numero}) => '${partie}, ligne ${numero}';
+
+	/// fr: '{partie}, lignes {debut} à {fin}'
+	String lignes({required Object partie, required Object debut, required Object fin}) => '${partie}, lignes ${debut} à ${fin}';
+
+	/// fr: 'Cette page n'est pas arrivée.'
+	String get illisible => 'Cette page n\'est pas arrivée.';
+
+	/// fr: 'Réessayez dans un instant.'
+	String get illisibleDetail => 'Réessayez dans un instant.';
+
+	/// fr: 'Pages {debut} et {fin} sur {total}'
+	String pagesSur({required Object debut, required Object fin, required Object total}) => 'Pages ${debut} et ${fin} sur ${total}';
+
+	/// fr: 'Aller à : {partie}, page {page}'
+	String allerA({required Object partie, required Object page}) => 'Aller à : ${partie}, page ${page}';
+
+	/// fr: 'L'académie a écrit ce livre : ses pages sont dans l'application. Il n'y a aucun fichier à déposer.'
+	String get sansFichier => 'L\'académie a écrit ce livre : ses pages sont dans l\'application. Il n\'y a aucun fichier à déposer.';
+
+	/// fr: 'Ouvrir le livre'
+	String get ouvrirLivre => 'Ouvrir le livre';
+
+	/// fr: 'Ouvert aux élèves et aux enseignants'
+	String get ouvertAuxInscrits => 'Ouvert aux élèves et aux enseignants';
+
+	/// fr: 'Fermé, la direction seule le voit.'
+	String get ouvertAuxInscritsDetail => 'Fermé, la direction seule le voit.';
+
+	/// fr: 'Le livre est ouvert aux élèves et aux enseignants.'
+	String get ouvertFait => 'Le livre est ouvert aux élèves et aux enseignants.';
+
+	/// fr: 'Le livre est fermé. La direction seule le voit.'
+	String get fermeFait => 'Le livre est fermé. La direction seule le voit.';
+
+	/// fr: 'Ouvert seulement aux classes à qui il est attribué.'
+	String get ouvertAuxClasses => 'Ouvert seulement aux classes à qui il est attribué.';
+
+	/// fr: 'L'ouvrir à tous'
+	String get ouvrirATous => 'L\'ouvrir à tous';
+
+	/// fr: 'Le livre est ouvert aux classes à qui il est attribué.'
+	String get ouvertAuxClassesFait => 'Le livre est ouvert aux classes à qui il est attribué.';
+
+	/// fr: 'À dire'
+	String get aDire => 'À dire';
+
+	/// fr: 'À dire par l'enseignant'
+	String get aDireTitre => 'À dire par l\'enseignant';
+
+	/// fr: 'La classe ne voit pas cette feuille à l'écran. Un enseignant doit encore la relire.'
+	String get aDireStatut => 'La classe ne voit pas cette feuille à l\'écran. Un enseignant doit encore la relire.';
+
+	/// fr: 'Rien de particulier à dire sur cette page.'
+	String get aDireRien => 'Rien de particulier à dire sur cette page.';
+
+	/// fr: 'Voir toute la feuille'
+	String get aDireTout => 'Voir toute la feuille';
+
+	/// fr: 'La feuille n'est pas arrivée.'
+	String get aDireEchec => 'La feuille n\'est pas arrivée.';
+
+	/// fr: 'Taille des mots'
+	String get tailleDesMots => 'Taille des mots';
+
+	/// fr: 'Taille et dessins'
+	String get tailleEtDessins => 'Taille et dessins';
+
+	/// fr: 'Lecture et sens'
+	String get lectureEtSens => 'Lecture et sens';
+
+	/// fr: 'Sous chaque parole : comment elle se lit, et ce qu'elle veut dire.'
+	String get lectureEtSensDetail => 'Sous chaque parole : comment elle se lit, et ce qu\'elle veut dire.';
+
+	/// fr: 'Les dessins'
+	String get dessins => 'Les dessins';
+
+	/// fr: 'Un garçon'
+	String get garcon => 'Un garçon';
+
+	/// fr: 'Une fille'
+	String get fille => 'Une fille';
+
+	/// fr: 'Un homme'
+	String get homme => 'Un homme';
+
+	/// fr: 'Une femme'
+	String get femme => 'Une femme';
 }
 
 // Path: commun.langue
@@ -38702,6 +38835,66 @@ class Traductions$magasin$suppression$fr {
 
 	/// fr: 'Vous pouvez demander la suppression. La direction vous écrira au sujet de votre inscription.'
 	String get suiteDetail => 'Vous pouvez demander la suppression. La direction vous écrira au sujet de votre inscription.';
+}
+
+// Path: livresClasse.titres
+class Traductions$livresClasse$titres$fr {
+	Traductions$livresClasse$titres$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Juz 'Amma en grands mots'
+	String get coran => 'Juz \'Amma en grands mots';
+
+	/// fr: 'Apprendre à lire'
+	String get apprendre => 'Apprendre à lire';
+
+	/// fr: 'Les ablutions'
+	String get ablutions => 'Les ablutions';
+
+	/// fr: 'La prière'
+	String get priere => 'La prière';
+
+	/// fr: 'Les invocations quotidiennes'
+	String get invocations => 'Les invocations quotidiennes';
+}
+
+// Path: livresClasse.parties
+class Traductions$livresClasse$parties$fr {
+	Traductions$livresClasse$parties$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les lettres'
+	String get lettres => 'Les lettres';
+
+	/// fr: 'Lire avec les voyelles'
+	String get voyelles => 'Lire avec les voyelles';
+
+	/// fr: 'Lire dans le Coran'
+	String get lecture => 'Lire dans le Coran';
+}
+
+// Path: livresClasse.tailles
+class Traductions$livresClasse$tailles$fr {
+	Traductions$livresClasse$tailles$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '6 à 13 ans'
+	String get enfants => '6 à 13 ans';
+
+	/// fr: '14 à 17 ans'
+	String get adolescents => '14 à 17 ans';
+
+	/// fr: 'Adultes'
+	String get adultes => 'Adultes';
 }
 
 // Path: commun.etats.recharge1

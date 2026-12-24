@@ -201,6 +201,8 @@ const Map<String, int> _domaines = <String, int>{
   // La seance reportee et sa nouvelle date (famille, enseignant, planning,
   // cloche), arabe des l'origine.
   'h18': 32,
+  // SUPPORTS-BIBLIOTHEQUE : les livres de classe, arabe des l'origine.
+  'livresClasse': 40,
 };
 
 /// Un domaine en sort quand sa tranche arabe entre dans [_domaines].
@@ -318,6 +320,8 @@ const Set<String> _latins = <String>{
   // traduire.
   'contrat.politique.puce',
   'enseignant.cahier.repriseSourate',
+  // Le numero d'une partie du livre suivi d'un point, et son nom.
+  'livresClasse.partieNumero',
   'contrat.politique.s10.texte',
   // L'heure d'un creneau, « {h}:00 » : un format, sans mot.
   'recrutement.parcours.creneaux.heure',

@@ -156,6 +156,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$documentsAttestes$en documentsAttestes = _Traductions$documentsAttestes$en._(_root);
 	@override late final _Traductions$studio$en studio = _Traductions$studio$en._(_root);
 	@override late final _Traductions$magasin$en magasin = _Traductions$magasin$en._(_root);
+	@override late final _Traductions$livresClasse$en livresClasse = _Traductions$livresClasse$en._(_root);
 }
 
 // Path: commun
@@ -3588,6 +3589,58 @@ class _Traductions$magasin$en extends Traductions$magasin$fr {
 	@override late final _Traductions$magasin$controle$en controle = _Traductions$magasin$controle$en._(_root);
 	@override String get retraitDemande => 'The management will stop working on it. You can choose another slot whenever you like.';
 	@override late final _Traductions$magasin$suppression$en suppression = _Traductions$magasin$suppression$en._(_root);
+}
+
+// Path: livresClasse
+class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
+	_Traductions$livresClasse$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$livresClasse$titres$en titres = _Traductions$livresClasse$titres$en._(_root);
+	@override late final _Traductions$livresClasse$parties$en parties = _Traductions$livresClasse$parties$en._(_root);
+	@override late final _Traductions$livresClasse$tailles$en tailles = _Traductions$livresClasse$tailles$en._(_root);
+	@override String partieNumero({required Object numero, required Object nom}) => '${numero}. ${nom}';
+	@override String get pasOuverte => 'This part is not open yet.';
+	@override String dansLaPartie({required Object partie, required Object lieu}) => '${partie} · ${lieu}';
+	@override String lecon({required Object numero}) => 'Lesson ${numero}';
+	@override String revision({required Object numero}) => 'Review ${numero}';
+	@override String get toutAlphabet => 'The whole alphabet';
+	@override String get regle => 'Rule';
+	@override String sourate({required Object numero}) => 'Surah ${numero}';
+	@override String verset({required Object sourate, required Object numero}) => '${sourate}, verse ${numero}';
+	@override String versets({required Object sourate, required Object debut, required Object fin}) => '${sourate}, verses ${debut} to ${fin}';
+	@override String ligne({required Object partie, required Object numero}) => '${partie}, line ${numero}';
+	@override String lignes({required Object partie, required Object debut, required Object fin}) => '${partie}, lines ${debut} to ${fin}';
+	@override String get illisible => 'This page did not load.';
+	@override String get illisibleDetail => 'Try again in a moment.';
+	@override String pagesSur({required Object debut, required Object fin, required Object total}) => 'Pages ${debut} and ${fin} of ${total}';
+	@override String allerA({required Object partie, required Object page}) => 'Go to: ${partie}, page ${page}';
+	@override String get sansFichier => 'The academy wrote this book: its pages are in the app. There is no file to upload.';
+	@override String get ouvrirLivre => 'Open the book';
+	@override String get ouvertAuxInscrits => 'Open to students and teachers';
+	@override String get ouvertAuxInscritsDetail => 'When closed, only the administration sees it.';
+	@override String get ouvertFait => 'The book is open to students and teachers.';
+	@override String get fermeFait => 'The book is closed. Only the administration sees it.';
+	@override String get ouvertAuxClasses => 'Open only to the classes it is assigned to.';
+	@override String get ouvrirATous => 'Open it to everyone';
+	@override String get ouvertAuxClassesFait => 'The book is open to the classes it is assigned to.';
+	@override String get aDire => 'What to say';
+	@override String get aDireTitre => 'For the teacher to say';
+	@override String get aDireStatut => 'The class does not see this sheet on screen. A teacher still has to review it.';
+	@override String get aDireRien => 'Nothing in particular to say on this page.';
+	@override String get aDireTout => 'See the whole sheet';
+	@override String get aDireEchec => 'The sheet did not load.';
+	@override String get tailleDesMots => 'Word size';
+	@override String get tailleEtDessins => 'Size and drawings';
+	@override String get lectureEtSens => 'Reading and meaning';
+	@override String get lectureEtSensDetail => 'Under each invocation: how it is read, and what it means.';
+	@override String get dessins => 'The drawings';
+	@override String get garcon => 'A boy';
+	@override String get fille => 'A girl';
+	@override String get homme => 'A man';
+	@override String get femme => 'A woman';
 }
 
 // Path: commun.langue
@@ -18721,6 +18774,44 @@ class _Traductions$magasin$suppression$en extends Traductions$magasin$suppressio
 	// Translations
 	@override String get suiteTitre => 'Your enrolment is still open';
 	@override String get suiteDetail => 'You can still ask for your account to be deleted. The management will write to you about your enrolment.';
+}
+
+// Path: livresClasse.titres
+class _Traductions$livresClasse$titres$en extends Traductions$livresClasse$titres$fr {
+	_Traductions$livresClasse$titres$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get coran => 'Juz \'Amma in large print';
+	@override String get apprendre => 'Learning to read';
+	@override String get ablutions => 'The ablutions';
+	@override String get priere => 'The prayer';
+	@override String get invocations => 'Daily invocations';
+}
+
+// Path: livresClasse.parties
+class _Traductions$livresClasse$parties$en extends Traductions$livresClasse$parties$fr {
+	_Traductions$livresClasse$parties$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get lettres => 'The letters';
+	@override String get voyelles => 'Reading with vowels';
+	@override String get lecture => 'Reading in the Quran';
+}
+
+// Path: livresClasse.tailles
+class _Traductions$livresClasse$tailles$en extends Traductions$livresClasse$tailles$fr {
+	_Traductions$livresClasse$tailles$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get enfants => 'Ages 6 to 13';
+	@override String get adolescents => 'Ages 14 to 17';
+	@override String get adultes => 'Adults';
 }
 
 // Path: commun.etats.recharge1

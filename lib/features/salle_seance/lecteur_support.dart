@@ -32,7 +32,9 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/video/video_session_provider.dart' show ContenuPresente;
 import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/etat_de_page.dart';
 import '../../core/widgets/skeleton.dart';
+import '../livres_classe/livres_en_salle.dart' show tousLesLivresDeSalle;
 import 'depuis_salle.dart';
 import 'vue_seance.dart';
 
@@ -126,6 +128,12 @@ class SupportDeSalle {
   /// La page [numero] ramenee entre 1 et [pages].
   int borner(int numero) => numero < 1 ? 1 : (numero > pages ? pages : numero);
 
+  /// La page d'avant, ou `null` au debut.
+  int? avant(int numero) => numero > 1 ? numero - 1 : null;
+
+  /// La page d'apres, ou `null` a la fin.
+  int? apres(int numero) => numero < pages ? numero + 1 : null;
+
   /// Ce support a la page [numero], pour la surface a page fixe.
   SupportPageFixe aLaPage(int numero) => SupportPageFixe(
     id: id,
@@ -192,17 +200,19 @@ SupportPageFixe supportPresenteDe(
   );
 }
 
-/// Les supports que la salle sait partager, hors le Coran : ceux de la
-/// demonstration sous [demo], aucun sinon (la Bibliotheque de production ne
-/// contient aucun support le 11/11/2026).
+/// Les supports de demonstration sous [demo], aucun sinon.
 List<SupportDeSalle> supportsDeSalleSelon({required bool demo}) =>
     demo ? <SupportDeSalle>[supportDemonstration()] : const <SupportDeSalle>[];
 
-/// Les supports de la salle, hors le Coran. La demonstration ne sort que sous
+/// Ce que cet appareil sait montrer dans la salle, hors le Coran : les livres de
+/// classe, dans toutes leurs tailles, et la demonstration sous
 /// `PLAYGROUND=true`, que le deploiement force a `false`.
 final Provider<List<SupportDeSalle>> supportsDeSalleProvider =
     Provider<List<SupportDeSalle>>(
-      (Ref ref) => supportsDeSalleSelon(demo: Env.playgroundActif),
+      (Ref ref) => <SupportDeSalle>[
+        ...supportsDeSalleSelon(demo: Env.playgroundActif),
+        ...tousLesLivresDeSalle(),
+      ],
     );
 
 /// L'identifiant du support de demonstration.
@@ -379,7 +389,7 @@ class _EtatPageImage extends State<PageImageSupport> {
       }
       final Uint8List? octets = lecture.data;
       if (lecture.hasError || octets == null) {
-        return _EtatDePage(
+        return EtatDePage(
           key: const ValueKey<String>('page-image-erreur'),
           icone: AppIcons.horsLigne,
           titre: t.salle.support.pageIllisible,
@@ -403,7 +413,7 @@ class _EtatPageImage extends State<PageImageSupport> {
         fit: BoxFit.contain,
         gaplessPlayback: true,
         excludeFromSemantics: true,
-        errorBuilder: (BuildContext _, Object _, StackTrace? _) => _EtatDePage(
+        errorBuilder: (BuildContext _, Object _, StackTrace? _) => EtatDePage(
           key: const ValueKey<String>('page-image-erreur'),
           icone: AppIcons.horsLigne,
           titre: t.salle.support.pageIllisible,
@@ -425,84 +435,10 @@ class SupportIllisibleIci extends StatelessWidget {
   static const Key cle = ValueKey<String>('support-illisible-ici');
 
   @override
-  Widget build(BuildContext context) => _EtatDePage(
+  Widget build(BuildContext context) => EtatDePage(
     key: cle,
     icone: AppIcons.livreOuvert,
     titre: t.salle.support.inconnuTitre,
     detail: t.salle.support.inconnuDetail,
   );
-}
-
-/// Un etat qui tient la place d'une page : une icone, un titre, une phrase,
-/// une action au plus. Il se reduit d'un bloc quand la place manque (jamais
-/// un mot coupe, jamais un debordement).
-class _EtatDePage extends StatelessWidget {
-  const _EtatDePage({
-    required this.icone,
-    required this.titre,
-    required this.detail,
-    this.action,
-    super.key,
-  });
-
-  final AppIcon icone;
-  final String titre;
-  final String detail;
-  final Widget? action;
-
-  static const double _largeur = 320;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
-    final Widget? action = this.action;
-    return DecoratedBox(
-      decoration: palette.surfaceRaised.decoration(),
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: SizedBox(
-              width: _largeur,
-              child: Semantics(
-                container: true,
-                liveRegion: true,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    IconTheme(
-                      data: IconThemeData(
-                        color: palette.surfaceRaised.onBackground,
-                        size: AppSpacing.xxl,
-                      ),
-                      child: ExcludeSemantics(child: Icon(icone.repos)),
-                    ),
-                    Ecart.vMd,
-                    Text(
-                      titre,
-                      textAlign: TextAlign.center,
-                      style: palette.inkStrong.applyTo(
-                        textes.titleMedium ?? const TextStyle(),
-                      ),
-                    ),
-                    Ecart.vSm,
-                    Text(
-                      detail,
-                      textAlign: TextAlign.center,
-                      style: palette.inkMuted.applyTo(
-                        textes.bodyMedium ?? const TextStyle(),
-                      ),
-                    ),
-                    if (action != null) ...<Widget>[Ecart.vLg, action],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

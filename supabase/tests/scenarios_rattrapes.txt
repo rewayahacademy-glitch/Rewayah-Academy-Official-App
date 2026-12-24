@@ -261,3 +261,7 @@ scenarios_famille_compte_eleves.sql
 scenarios_push_pendant_seance.sql
 # Le remplaçant lit les prénoms de la séance qu'il a prise (24/12).
 scenarios_presence_remplacant.sql
+# Les livres de classe (24/12) : fermés d'abord, ouverts un par un ou d'un coup, jamais vus d'un anonyme.
+scenarios_livres_classe.sql
+# Juz 'Amma en grands mots ouvert comme le Moushaf, même sans accès payé (directeur, 24/12) : et rien d'autre ne s'ouvre.
+scenarios_juz_amma_ouvert.sql
