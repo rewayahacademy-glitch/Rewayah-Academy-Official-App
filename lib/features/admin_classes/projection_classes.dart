@@ -31,6 +31,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/fil_ariane.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
 import '../suivi_foyer/filtres_historique.dart' show dateLongueHistorique;
 import 'libelles_classes.dart';
@@ -110,9 +111,11 @@ class ProjectionClassesPage extends ConsumerWidget {
                   icone: AppIcons.classes,
                 )
               else ...<Widget>[
-                GrilleAdaptative(
-                  largeurCarte: 420,
-                  cartes: <Widget>[
+                GrilleCartes(
+                  largeurMinimale: 420,
+                  colonnesMax: 4,
+                  suitTexte: false,
+                  children: <Widget>[
                     for (final LigneClasse c in page.lignes)
                       _CarteProjection(
                         key: ValueKey<String>('projection-${c.id}'),
@@ -337,9 +340,11 @@ class _Chargement extends StatelessWidget {
   const _Chargement();
 
   @override
-  Widget build(BuildContext context) => const GrilleAdaptative(
-    largeurCarte: 420,
-    cartes: <Widget>[
+  Widget build(BuildContext context) => const GrilleCartes(
+    largeurMinimale: 420,
+    colonnesMax: 4,
+    suitTexte: false,
+    children: <Widget>[
       Skeleton.carteEleve(),
       Skeleton.carteEleve(),
       Skeleton.carteEleve(),
