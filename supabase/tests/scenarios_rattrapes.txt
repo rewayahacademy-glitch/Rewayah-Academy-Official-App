@@ -274,6 +274,10 @@ scenarios_cl_s3.sql
 isole scenarios_priere_serveur.sql
 isole scenarios_contrats_remplacements.sql
 scenarios_espagnol_candidats.sql
+# Les remboursements (24/12) : la bonne somme, la demande de la famille, la décision de la direction.
+isole scenarios_s2a_somme_a_rendre.sql
+isole scenarios_s2b_demande.sql
+isole scenarios_s2b_geste_paie.sql
 # Choix « en classe » ou « cours individuel » (24/12, #1084) : la demande, le cours créé, les compteurs.
 scenarios_choix_individuel.sql
 # Les avis d'un cours individuel (24/12) : un seul à l'enseignant, le mot juste à tous.

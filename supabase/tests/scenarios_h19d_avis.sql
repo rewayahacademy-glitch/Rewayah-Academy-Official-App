@@ -306,13 +306,13 @@ BEGIN
   VALUES (pg_temp.u('rb'), pg_temp.u('cmdA'), pg_temp.u('famA'), 1000, 1000, 'USD', '{}', pg_temp.k('rb'), pg_temp.u('a1'));
   UPDATE public.remboursements_demandes SET etat = 'echec' WHERE id = pg_temp.u('rb');
   PERFORM pg_temp.vrai(
-    EXISTS (SELECT 1 FROM public.notifications n WHERE n.destinataire = pg_temp.u('a1')
-               AND n.evenement = 'remboursement_demande' AND n.destination = '/admin/finance/paiements')
+    -- S2b (24/12/2026) : l'avis « demande » part quand une famille demande (scenarios_s2b_demande.sql, meme destination).
+    NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.evenement = 'remboursement_demande')
     AND EXISTS (SELECT 1 FROM public.notifications n WHERE n.destinataire = pg_temp.u('a1')
                   AND n.evenement = 'remboursement_echec' AND n.destination = '/admin/finance/paiements')
     AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.destination = '/admin/finance'
                        AND n.evenement IN ('remboursement_demande', 'remboursement_echec', 'remboursement_effectue')),
-    'S2-2 : remboursement demande et en echec : la direction ouvre Paiements, jamais la Finance vide');
+    'S2-2 : remboursement en echec : la direction ouvre Paiements, jamais la Finance vide');
 END
 $rb$;
 

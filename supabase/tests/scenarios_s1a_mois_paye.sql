@@ -191,7 +191,12 @@ UPDATE public.commandes_recharge SET confirme_le = confirme_le - interval '40 da
 SELECT essai.vrai(essai.rendu(c,21) = '5.00 (garantie)', '7 : encore au solde, il se propose en entier') FROM q;
 SELECT private.fac_emettre_facture(essai.eleve(21),essai.suivant(),NULL);
 SELECT private.fac_financer_profil(essai.eleve(21));
-SELECT essai.vrai(essai.solde(21) = 0 AND essai.rendu(c,21) = '0.00 (hors_delai)', '7 : il a servi a un mois, les regles ordinaires s''appliquent') FROM q;
+SELECT essai.vrai(essai.solde(21) = 0 AND essai.rendu(c,21) = '5.00 (prepaiement)', '7 : il paie un mois pas commence : rendu (S2a)') FROM q;
+SET LOCAL session_replication_role = replica;  -- le temps passe : le mois facture devient le mois en cours
+UPDATE public.factures_mensuelles SET mois = (mois - interval '1 month')::date WHERE profile_id = essai.eleve(21) AND mois = essai.mois();
+UPDATE public.factures_mensuelles SET mois = essai.mois() WHERE profile_id = essai.eleve(21) AND mois = essai.suivant();
+SET LOCAL session_replication_role = origin;
+SELECT essai.vrai(essai.solde(21) = 0 AND essai.rendu(c,21) = '0.00 (hors_delai)', '7 : il a servi a un mois commence, les regles ordinaires s''appliquent') FROM q;
 
 -- ------------------------------------------------------------------
 -- 8. Le menage et les droits

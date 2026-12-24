@@ -468,6 +468,11 @@ declare
     'se_declarer_pret_remplacement(uuid)',
     -- FN-115c (02/11) : « Rembourser » confirme par la direction ; garde private.fn115c_direction() (admin, compte valide), plafond arrete par le serveur.
     'remboursement_confirmer(uuid,uuid,bigint,uuid)',
+    -- PAIEMENT S2b (24/12) : la personne qui paie (titulaire, ou eleve adulte pour ce qu'il a paye) lit ce que le contrat prevoit et demande, garde private.remb_est_payeur ; la direction decide, garde private.fn115c_direction().
+    'remboursement_prevoir(bigint)',
+    'remboursement_demander(bigint,text,text,uuid)',
+    'remboursement_demande_decider(uuid,text,bigint,boolean,text,text,uuid)',
+    'remboursement_rendre(bigint,bigint,text,text,boolean,text,uuid)',
     -- Horloge de classe (25/10) : la seance a rejoindre d'une classe, lue par la direction, l'enseignant, l'eleve ou le tuteur de la classe ; compte valide exige (lecture non declaree STABLE).
     'seance_a_rejoindre(uuid)',
     'dossiers_en_attente()',
