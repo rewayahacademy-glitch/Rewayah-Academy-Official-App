@@ -3772,6 +3772,7 @@ class Traductions$remboursement$fr {
 	late final Traductions$remboursement$journal$fr journal = Traductions$remboursement$journal$fr.internal(_root);
 	late final Traductions$remboursement$suivi$fr suivi = Traductions$remboursement$suivi$fr.internal(_root);
 	late final Traductions$remboursement$demande$fr demande = Traductions$remboursement$demande$fr.internal(_root);
+	late final Traductions$remboursement$direction$fr direction = Traductions$remboursement$direction$fr.internal(_root);
 }
 
 // Path: identiteProfil
@@ -28018,6 +28019,68 @@ class Traductions$remboursement$demande$fr {
 	late final Traductions$remboursement$demande$refus$fr refus = Traductions$remboursement$demande$refus$fr.internal(_root);
 }
 
+// Path: remboursement.direction
+class Traductions$remboursement$direction$fr {
+	Traductions$remboursement$direction$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$remboursement$direction$raisons$fr raisons = Traductions$remboursement$direction$raisons$fr.internal(_root);
+
+	/// fr: 'Cette version de l'application ne connaît pas cette raison. Rechargez l'application pour décider.'
+	String get raisonInconnue => 'Cette version de l\'application ne connaît pas cette raison. Rechargez l\'application pour décider.';
+
+	late final Traductions$remboursement$direction$origine$fr origine = Traductions$remboursement$direction$origine$fr.internal(_root);
+
+	/// fr: 'Message de la famille'
+	String get message => 'Message de la famille';
+
+	/// fr: 'Note de la direction'
+	String get note => 'Note de la direction';
+
+	/// fr: 'Reste à rendre, au plus'
+	String get reste => 'Reste à rendre, au plus';
+
+	/// fr: 'Séances suivies'
+	String get seances => 'Séances suivies';
+
+	/// fr: 'Somme conseillée'
+	String get conseille => 'Somme conseillée';
+
+	/// fr: 'Minimum dû'
+	String get minimum => 'Minimum dû';
+
+	/// fr: 'Demandé dans le délai pour changer d'avis.'
+	String get dansDelai => 'Demandé dans le délai pour changer d\'avis.';
+
+	late final Traductions$remboursement$direction$calcul$fr calcul = Traductions$remboursement$direction$calcul$fr.internal(_root);
+	late final Traductions$remboursement$direction$classe$fr classe = Traductions$remboursement$direction$classe$fr.internal(_root);
+	late final Traductions$remboursement$direction$choix$fr choix = Traductions$remboursement$direction$choix$fr.internal(_root);
+	late final Traductions$remboursement$direction$somme$fr somme = Traductions$remboursement$direction$somme$fr.internal(_root);
+	late final Traductions$remboursement$direction$motif$fr motif = Traductions$remboursement$direction$motif$fr.internal(_root);
+	late final Traductions$remboursement$direction$reference$fr reference = Traductions$remboursement$direction$reference$fr.internal(_root);
+	late final Traductions$remboursement$direction$refus$fr refus = Traductions$remboursement$direction$refus$fr.internal(_root);
+	late final Traductions$remboursement$direction$boutons$fr boutons = Traductions$remboursement$direction$boutons$fr.internal(_root);
+	late final Traductions$remboursement$direction$consequence$fr consequence = Traductions$remboursement$direction$consequence$fr.internal(_root);
+	late final Traductions$remboursement$direction$etapes$fr etapes = Traductions$remboursement$direction$etapes$fr.internal(_root);
+	late final Traductions$remboursement$direction$pastilles$fr pastilles = Traductions$remboursement$direction$pastilles$fr.internal(_root);
+
+	/// fr: 'Pris en charge par l'académie'
+	String get offert => 'Pris en charge par l\'académie';
+
+	/// fr: 'Somme à choisir'
+	String get sommeAChoisir => 'Somme à choisir';
+
+	/// fr: 'Remboursements à traiter'
+	String get aTraiter => 'Remboursements à traiter';
+
+	/// fr: 'Les demandes de remboursement n'ont pas pu être chargées'
+	String get listeIllisible => 'Les demandes de remboursement n\'ont pas pu être chargées';
+
+	late final Traductions$remboursement$direction$manque$fr manque = Traductions$remboursement$direction$manque$fr.internal(_root);
+}
+
 // Path: com.socle
 class Traductions$com$socle$fr {
 	Traductions$com$socle$fr.internal(this._root);
@@ -29371,8 +29434,8 @@ class Traductions$comptable$validation$fr {
 
 	// Translations
 
-	/// fr: 'Les demandes du Comptable qui attendent la décision d'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.'
-	String get sousTitre => 'Les demandes du Comptable qui attendent la décision d\'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.';
+	/// fr: 'Les demandes qui attendent la décision d'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.'
+	String get sousTitre => 'Les demandes qui attendent la décision d\'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.';
 
 	/// fr: 'À décider'
 	String get aDecider => 'À décider';
@@ -29383,8 +29446,8 @@ class Traductions$comptable$validation$fr {
 	/// fr: 'Rien à valider'
 	String get videTitre => 'Rien à valider';
 
-	/// fr: 'Les prochaines demandes du Comptable apparaîtront ici.'
-	String get videPhrase => 'Les prochaines demandes du Comptable apparaîtront ici.';
+	/// fr: 'Les prochaines demandes apparaîtront ici.'
+	String get videPhrase => 'Les prochaines demandes apparaîtront ici.';
 
 	late final Traductions$comptable$validation$natures$fr natures = Traductions$comptable$validation$natures$fr.internal(_root);
 
@@ -56447,6 +56510,420 @@ class Traductions$remboursement$demande$refus$fr {
 	String get inconnu => 'Nous n\'avons pas pu confirmer votre demande. Elle est peut-être déjà enregistrée : « Vérifier » ne l\'envoie pas deux fois.';
 }
 
+// Path: remboursement.direction.raisons
+class Traductions$remboursement$direction$raisons$fr {
+	Traductions$remboursement$direction$raisons$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Inscription annulée'
+	String get retractation => 'Inscription annulée';
+
+	/// fr: 'Aucun cours n'a commencé'
+	String get pasCommence => 'Aucun cours n\'a commencé';
+
+	/// fr: 'Payé deux fois'
+	String get enDouble => 'Payé deux fois';
+
+	/// fr: 'La somme débitée n'est pas la bonne'
+	String get mauvaiseSomme => 'La somme débitée n\'est pas la bonne';
+
+	/// fr: 'Arrêt des cours'
+	String get arret => 'Arrêt des cours';
+
+	/// fr: 'Une autre raison'
+	String get autre => 'Une autre raison';
+
+	/// fr: 'L'académie arrête les cours'
+	String get academieArrete => 'L\'académie arrête les cours';
+
+	/// fr: 'L'élève est parti'
+	String get depart => 'L\'élève est parti';
+
+	/// fr: 'Aucune raison notée'
+	String get nonPrecisee => 'Aucune raison notée';
+}
+
+// Path: remboursement.direction.origine
+class Traductions$remboursement$direction$origine$fr {
+	Traductions$remboursement$direction$origine$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Demandée par la famille le {date}'
+	String famille({required Object date}) => 'Demandée par la famille le ${date}';
+
+	/// fr: 'Décidé par la direction, sans demande de la famille'
+	String get direction => 'Décidé par la direction, sans demande de la famille';
+
+	/// fr: 'Préparée par l'application au départ de l'élève, le {date}'
+	String depart({required Object date}) => 'Préparée par l\'application au départ de l\'élève, le ${date}';
+}
+
+// Path: remboursement.direction.calcul
+class Traductions$remboursement$direction$calcul$fr {
+	Traductions$remboursement$direction$calcul$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce qui a été payé, moins les séances suivies et les sommes déjà rendues.'
+	String get suivi => 'Ce qui a été payé, moins les séances suivies et les sommes déjà rendues.';
+
+	/// fr: 'Tout ce qui reste de ce paiement : aucun cours n'a eu lieu.'
+	String get pasCommence => 'Tout ce qui reste de ce paiement : aucun cours n\'a eu lieu.';
+
+	/// fr: 'Tout ce qui reste de ce paiement : il a été fait en trop.'
+	String get enDouble => 'Tout ce qui reste de ce paiement : il a été fait en trop.';
+
+	/// fr: 'La différence avec le prix convenu, moins les sommes déjà rendues.'
+	String get mauvaiseSomme => 'La différence avec le prix convenu, moins les sommes déjà rendues.';
+
+	/// fr: 'L'argent qui n'a encore payé aucun mois commencé.'
+	String get inutilise => 'L\'argent qui n\'a encore payé aucun mois commencé.';
+
+	/// fr: 'Le contrat ne prévoit aucune somme ici : c'est vous qui choisissez.'
+	String get libre => 'Le contrat ne prévoit aucune somme ici : c\'est vous qui choisissez.';
+}
+
+// Path: remboursement.direction.classe
+class Traductions$remboursement$direction$classe$fr {
+	Traductions$remboursement$direction$classe$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'L'élève quitte sa classe dès que vous acceptez.'
+	String get sort => 'L\'élève quitte sa classe dès que vous acceptez.';
+
+	/// fr: 'Une demande de classe encore ouverte se ferme dès que vous acceptez.'
+	String get sortSansClasse => 'Une demande de classe encore ouverte se ferme dès que vous acceptez.';
+
+	/// fr: 'Les cours continuent jusqu'au {date}, puis l'élève quitte sa classe.'
+	String fin({required Object date}) => 'Les cours continuent jusqu\'au ${date}, puis l\'élève quitte sa classe.';
+
+	/// fr: 'Les cours continuent jusqu'à la fin du mois payé, puis l'élève quitte sa classe.'
+	String get finDuMois => 'Les cours continuent jusqu\'à la fin du mois payé, puis l\'élève quitte sa classe.';
+
+	/// fr: 'L'élève est déjà parti : rien ne change pour sa classe.'
+	String get parti => 'L\'élève est déjà parti : rien ne change pour sa classe.';
+}
+
+// Path: remboursement.direction.choix
+class Traductions$remboursement$direction$choix$fr {
+	Traductions$remboursement$direction$choix$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'L'élève garde-t-il sa classe ?'
+	String get question => 'L\'élève garde-t-il sa classe ?';
+
+	/// fr: 'L'élève reste-t-il inscrit ?'
+	String get questionSansClasse => 'L\'élève reste-t-il inscrit ?';
+
+	/// fr: 'L'élève quitte sa classe'
+	String get quitte => 'L\'élève quitte sa classe';
+
+	/// fr: 'L'élève s'arrête'
+	String get quitteSansClasse => 'L\'élève s\'arrête';
+
+	/// fr: 'L'élève garde sa classe'
+	String get garde => 'L\'élève garde sa classe';
+
+	/// fr: 'L'élève reste inscrit'
+	String get gardeSansClasse => 'L\'élève reste inscrit';
+
+	/// fr: 'Vous rendez {montant}.'
+	String rend({required Object montant}) => 'Vous rendez ${montant}.';
+
+	/// fr: 'Sa place se libère tout de suite, et aucun mois ne lui est plus demandé.'
+	String get quitteEffet => 'Sa place se libère tout de suite, et aucun mois ne lui est plus demandé.';
+
+	/// fr: 'Aucun mois ne lui est plus demandé.'
+	String get quitteEffetSansClasse => 'Aucun mois ne lui est plus demandé.';
+
+	/// fr: 'Son accès reste ouvert.'
+	String get gardeEffet => 'Son accès reste ouvert.';
+
+	/// fr: 'L'académie prend {montant} à sa charge : le mois commencé reste payé.'
+	String offert({required Object montant}) => 'L\'académie prend ${montant} à sa charge : le mois commencé reste payé.';
+
+	/// fr: 'L'académie prend cette somme à sa charge : le mois commencé reste payé.'
+	String get offertSomme => 'L\'académie prend cette somme à sa charge : le mois commencé reste payé.';
+
+	/// fr: '{montant} payaient un mois à venir : ce mois redeviendra à payer.'
+	String aVenir({required Object montant}) => '${montant} payaient un mois à venir : ce mois redeviendra à payer.';
+
+	/// fr: 'L'argent rendu vient d'abord du mois à venir, qui redeviendra à payer. Au-delà, l'académie prend la différence à sa charge.'
+	String get aVenirDAbord => 'L\'argent rendu vient d\'abord du mois à venir, qui redeviendra à payer. Au-delà, l\'académie prend la différence à sa charge.';
+}
+
+// Path: remboursement.direction.somme
+class Traductions$remboursement$direction$somme$fr {
+	Traductions$remboursement$direction$somme$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Somme à rendre'
+	String get champ => 'Somme à rendre';
+
+	/// fr: 'Au plus {max}.'
+	String auPlus({required Object max}) => 'Au plus ${max}.';
+
+	/// fr: 'Au moins {min}, au plus {max}.'
+	String entre({required Object min, required Object max}) => 'Au moins ${min}, au plus ${max}.';
+}
+
+// Path: remboursement.direction.motif
+class Traductions$remboursement$direction$motif$fr {
+	Traductions$remboursement$direction$motif$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Pourquoi rendre plus que la somme conseillée ?'
+	String get champ => 'Pourquoi rendre plus que la somme conseillée ?';
+
+	/// fr: 'Pourquoi rendez-vous cet argent ?'
+	String get champLibre => 'Pourquoi rendez-vous cet argent ?';
+
+	/// fr: 'La famille ne lit pas cette phrase.'
+	String get prive => 'La famille ne lit pas cette phrase.';
+}
+
+// Path: remboursement.direction.reference
+class Traductions$remboursement$direction$reference$fr {
+	Traductions$remboursement$direction$reference$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ce paiement a été noté à la main. Rendez d'abord l'argent vous-même, puis notez-le ici.'
+	String get dAbord => 'Ce paiement a été noté à la main. Rendez d\'abord l\'argent vous-même, puis notez-le ici.';
+
+	/// fr: 'Référence du remboursement'
+	String get champ => 'Référence du remboursement';
+
+	/// fr: 'Le numéro du virement ou du reçu.'
+	String get aide => 'Le numéro du virement ou du reçu.';
+}
+
+// Path: remboursement.direction.refus
+class Traductions$remboursement$direction$refus$fr {
+	Traductions$remboursement$direction$refus$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Pourquoi refusez-vous ?'
+	String get champ => 'Pourquoi refusez-vous ?';
+
+	/// fr: 'La famille lira cette réponse.'
+	String get lu => 'La famille lira cette réponse.';
+
+	/// fr: 'Le contrat donne ce droit à la famille : cette demande ne se refuse pas.'
+	String get interdit => 'Le contrat donne ce droit à la famille : cette demande ne se refuse pas.';
+
+	/// fr: 'Il ne reste rien à rendre sur ce paiement. Refusez la demande pour la fermer.'
+	String get rienARendre => 'Il ne reste rien à rendre sur ce paiement. Refusez la demande pour la fermer.';
+}
+
+// Path: remboursement.direction.boutons
+class Traductions$remboursement$direction$boutons$fr {
+	Traductions$remboursement$direction$boutons$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Noter le remboursement de {montant}'
+	String noter({required Object montant}) => 'Noter le remboursement de ${montant}';
+
+	/// fr: 'Noter {montant} rendus à {eleve} ?'
+	String noterQuestion({required Object montant, required Object eleve}) => 'Noter ${montant} rendus à ${eleve} ?';
+
+	/// fr: 'Oui, l'argent est rendu'
+	String get noterOui => 'Oui, l\'argent est rendu';
+
+	/// fr: 'Envoyer le remboursement'
+	String get envoyer => 'Envoyer le remboursement';
+
+	/// fr: 'Relancer l'envoi'
+	String get relancer => 'Relancer l\'envoi';
+}
+
+// Path: remboursement.direction.consequence
+class Traductions$remboursement$direction$consequence$fr {
+	Traductions$remboursement$direction$consequence$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'L'élève quitte sa classe tout de suite.'
+	String get sort => 'L\'élève quitte sa classe tout de suite.';
+
+	/// fr: 'L'élève garde sa classe.'
+	String get garde => 'L\'élève garde sa classe.';
+
+	/// fr: 'Ce remboursement s'écrit tout de suite sur le compte de la famille, et il ne s'annule pas.'
+	String get main => 'Ce remboursement s\'écrit tout de suite sur le compte de la famille, et il ne s\'annule pas.';
+}
+
+// Path: remboursement.direction.etapes
+class Traductions$remboursement$direction$etapes$fr {
+	Traductions$remboursement$direction$etapes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Accepté, envoi pas encore confirmé'
+	String get acceptee => 'Accepté, envoi pas encore confirmé';
+
+	/// fr: 'Envoyez le remboursement : l'argent ne part qu'une fois, même si vous recommencez.'
+	String get accepteePhrase => 'Envoyez le remboursement : l\'argent ne part qu\'une fois, même si vous recommencez.';
+
+	/// fr: 'Remboursement envoyé'
+	String get envoyee => 'Remboursement envoyé';
+
+	/// fr: 'La famille le verra sur son relevé sous 5 à 10 jours ouvrés environ, selon sa banque.'
+	String get envoyeePhrase => 'La famille le verra sur son relevé sous 5 à 10 jours ouvrés environ, selon sa banque.';
+
+	/// fr: 'Remboursé'
+	String get remboursee => 'Remboursé';
+
+	/// fr: 'L'argent est rendu à la famille.'
+	String get rembourseePhrase => 'L\'argent est rendu à la famille.';
+
+	/// fr: 'Rendu hors de l'application, référence {reference}.'
+	String rembourseeMain({required Object reference}) => 'Rendu hors de l\'application, référence ${reference}.';
+
+	/// fr: 'Remboursement refusé'
+	String get refusee => 'Remboursement refusé';
+
+	/// fr: 'La banque a refusé l'envoi'
+	String get echec => 'La banque a refusé l\'envoi';
+
+	/// fr: 'L'argent n'est pas arrivé. Relancez l'envoi : la famille ne sera remboursée qu'une fois.'
+	String get echecPhrase => 'L\'argent n\'est pas arrivé. Relancez l\'envoi : la famille ne sera remboursée qu\'une fois.';
+
+	/// fr: 'L'argent n'est pas arrivé, et il ne reste rien à rendre sur ce paiement.'
+	String get echecSansReste => 'L\'argent n\'est pas arrivé, et il ne reste rien à rendre sur ce paiement.';
+}
+
+// Path: remboursement.direction.pastilles
+class Traductions$remboursement$direction$pastilles$fr {
+	Traductions$remboursement$direction$pastilles$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'À envoyer'
+	String get aEnvoyer => 'À envoyer';
+
+	/// fr: 'Envoyé'
+	String get envoye => 'Envoyé';
+
+	/// fr: 'Remboursé'
+	String get rembourse => 'Remboursé';
+
+	/// fr: 'À relancer'
+	String get aRelancer => 'À relancer';
+
+	/// fr: 'Pas arrivé'
+	String get pasArrive => 'Pas arrivé';
+}
+
+// Path: remboursement.direction.manque
+class Traductions$remboursement$direction$manque$fr {
+	Traductions$remboursement$direction$manque$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Choisissez d'abord une raison.'
+	String get raison => 'Choisissez d\'abord une raison.';
+
+	/// fr: 'Cette raison ne vaut plus pour ce paiement. Choisissez-en une autre.'
+	String get raisonNonApplicable => 'Cette raison ne vaut plus pour ce paiement. Choisissez-en une autre.';
+
+	/// fr: 'Écrivez pourquoi vous rendez cet argent.'
+	String get mot => 'Écrivez pourquoi vous rendez cet argent.';
+
+	/// fr: 'Un remboursement de ce paiement est déjà en route. Attendez sa confirmation avant d'en accorder un autre.'
+	String get enCours => 'Un remboursement de ce paiement est déjà en route. Attendez sa confirmation avant d\'en accorder un autre.';
+
+	/// fr: 'Le contrat prévoit au moins {montant}. Écrivez cette somme ou plus.'
+	String tropBas({required Object montant}) => 'Le contrat prévoit au moins ${montant}. Écrivez cette somme ou plus.';
+
+	/// fr: 'Il reste au plus {montant} à rendre sur ce paiement. Écrivez cette somme ou moins.'
+	String tropHaut({required Object montant}) => 'Il reste au plus ${montant} à rendre sur ce paiement. Écrivez cette somme ou moins.';
+
+	/// fr: 'Il ne reste plus rien à rendre sur ce paiement.'
+	String get plusRien => 'Il ne reste plus rien à rendre sur ce paiement.';
+
+	/// fr: 'La somme conseillée vient de changer. Vérifiez-la, puis recommencez.'
+	String get sommeChangee => 'La somme conseillée vient de changer. Vérifiez-la, puis recommencez.';
+
+	/// fr: 'Choisissez d'abord ce que devient l'élève.'
+	String get classe => 'Choisissez d\'abord ce que devient l\'élève.';
+
+	/// fr: 'Écrivez la référence du remboursement que vous avez fait.'
+	String get reference => 'Écrivez la référence du remboursement que vous avez fait.';
+
+	/// fr: 'Une demande attend déjà votre décision pour ce paiement. Ouvrez-la pour décider.'
+	String get demandeEnAttente => 'Une demande attend déjà votre décision pour ce paiement. Ouvrez-la pour décider.';
+
+	/// fr: 'L'élève n'a pas pu quitter sa classe : rien n'est enregistré. Réglez d'abord sa classe, puis recommencez.'
+	String get sortie => 'L\'élève n\'a pas pu quitter sa classe : rien n\'est enregistré. Réglez d\'abord sa classe, puis recommencez.';
+
+	/// fr: 'Cette raison décide déjà de la classe. Fermez, rouvrez la demande, puis recommencez.'
+	String get classeContraire => 'Cette raison décide déjà de la classe. Fermez, rouvrez la demande, puis recommencez.';
+
+	/// fr: 'Écrivez pourquoi vous rendez plus que la somme conseillée.'
+	String get motif => 'Écrivez pourquoi vous rendez plus que la somme conseillée.';
+
+	/// fr: 'Écrivez pourquoi vous refusez.'
+	String get motifRefus => 'Écrivez pourquoi vous refusez.';
+
+	/// fr: 'Cette demande a déjà été décidée : voici où elle en est.'
+	String get dejaDecidee => 'Cette demande a déjà été décidée : voici où elle en est.';
+
+	/// fr: 'Cette demande n'attend plus de décision. Fermez, puis rouvrez la liste.'
+	String get fermee => 'Cette demande n\'attend plus de décision. Fermez, puis rouvrez la liste.';
+
+	/// fr: 'Ce texte est trop long : {n} caractères au plus.'
+	String tropLong({required Object n}) => 'Ce texte est trop long : ${n} caractères au plus.';
+
+	/// fr: 'Votre compte ne permet pas ce geste : il est réservé à la direction.'
+	String get acces => 'Votre compte ne permet pas ce geste : il est réservé à la direction.';
+
+	/// fr: 'Rien n'a été enregistré. Réessayez dans un moment.'
+	String get panne => 'Rien n\'a été enregistré. Réessayez dans un moment.';
+
+	/// fr: 'Cette décision ne peut pas encore se prendre ici. Rien n'a changé.'
+	String get indisponible => 'Cette décision ne peut pas encore se prendre ici. Rien n\'a changé.';
+
+	/// fr: 'Nous n'avons pas pu confirmer votre décision. Elle est peut-être déjà enregistrée : « Vérifier » ne l'enregistre pas deux fois.'
+	String get inconnu => 'Nous n\'avons pas pu confirmer votre décision. Elle est peut-être déjà enregistrée : « Vérifier » ne l\'enregistre pas deux fois.';
+}
+
 // Path: com.socle.composants
 class Traductions$com$socle$composants$fr {
 	Traductions$com$socle$composants$fr.internal(this._root);
@@ -59661,6 +60138,9 @@ class Traductions$comptable$validation$natures$fr {
 
 	/// fr: 'Paie du Comptable'
 	String get payoutDuComptable => 'Paie du Comptable';
+
+	/// fr: 'Remboursement'
+	String get remboursement => 'Remboursement';
 
 	/// fr: 'Sortie d'un coffre protégé'
 	String get sortieCoffreProtege => 'Sortie d\'un coffre protégé';

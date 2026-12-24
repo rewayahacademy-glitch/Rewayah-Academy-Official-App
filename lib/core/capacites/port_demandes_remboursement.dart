@@ -181,6 +181,32 @@ enum EtapeRemboursement {
   };
 }
 
+/// Qui est a l'origine d'une demande, telle que la direction la lit.
+enum OrigineRemboursement {
+  /// Celui qui paie l'a demandee.
+  famille('famille'),
+
+  /// La direction a rendu d'elle-meme.
+  direction('direction'),
+
+  /// L'eleve est parti, ou son compte est supprime : le serveur l'a ecrite,
+  /// personne ne l'a demandee.
+  depart('depart');
+
+  const OrigineRemboursement(this.code);
+
+  /// Le code du serveur, jamais affiche.
+  final String code;
+
+  /// L'origine de [code] ; `null` pour un code inconnu.
+  static OrigineRemboursement? deCode(Object? code) {
+    for (final OrigineRemboursement o in values) {
+      if (o.code == code) return o;
+    }
+    return null;
+  }
+}
+
 /// Une question frequente dont la reponse n'est pas un remboursement (contrat,
 /// art. 10).
 enum JamaisRembourse {
@@ -358,6 +384,137 @@ class DemandeRemboursement {
   /// Vrai quand la famille a fait cette demande. Le serveur ne rend [classe]
   /// que dans ce cas.
   bool get parLaFamille => classe != null;
+}
+
+/// Une demande de remboursement, telle que la direction la lit et la decide
+/// dans « A valider ».
+@immutable
+class RemboursementAValider {
+  /// Cree la demande.
+  const RemboursementAValider({
+    required this.paiementId,
+    required this.payeLe,
+    required this.parCarte,
+    required this.origine,
+    required this.paye,
+    required this.dejaRendu,
+    required this.reste,
+    required this.conseille,
+    required this.plancher,
+    required this.dansDelai,
+    required this.refusPossible,
+    required this.enClasse,
+    required this.etape,
+    this.raison,
+    this.classe,
+    this.paiementReference,
+    this.mot,
+    this.seancesSuivies = 0,
+    this.finLe,
+    this.geste,
+    this.resteEnClasse,
+    this.sortiLe,
+    this.reference,
+    this.envoiId,
+    this.aEnvoyer = false,
+    this.issues,
+    this.peutAccepter = false,
+    this.peutRefuser = false,
+  });
+
+  /// Le paiement concerne.
+  final String paiementId;
+
+  /// Sa reference, celle que lit la famille.
+  final String? paiementReference;
+
+  /// Sa date.
+  final DateTime payeLe;
+
+  /// Vrai pour un paiement par carte ; faux pour un paiement note a la main,
+  /// que la direction rend elle-meme.
+  final bool parCarte;
+
+  /// Qui est a l'origine de la demande.
+  final OrigineRemboursement origine;
+
+  /// La raison ; `null` pour un code que cette version ne connait pas.
+  final RaisonRemboursement? raison;
+
+  /// Ce que la personne a ecrit.
+  final String? mot;
+
+  /// Ce qui a ete paye.
+  final Montant paye;
+
+  /// Ce qui a deja ete rendu.
+  final Montant dejaRendu;
+
+  /// Le plus qu'on puisse encore rendre.
+  final Montant reste;
+
+  /// La somme que le contrat prevoit ; zero quand il n'en prevoit aucune.
+  final Montant conseille;
+
+  /// Le minimum du ; zero quand la direction est libre.
+  final Montant plancher;
+
+  /// Les seances suivies que la somme deduit ; zero quand rien n'est compte.
+  final int seancesSuivies;
+
+  /// Vrai si la demande a ete faite pendant le delai pour changer d'avis.
+  final bool dansDelai;
+
+  /// Faux quand le contrat donne ce droit : la demande ne se refuse pas.
+  final bool refusPossible;
+
+  /// Ce qu'il advient de la classe ; `null` pour un code que cette version ne
+  /// connait pas.
+  final EffetClasse? classe;
+
+  /// Pour un arret : le dernier jour des cours.
+  final DateTime? finLe;
+
+  /// Une fois acceptee, si l'eleve reste : la part que l'academie offre.
+  final Montant? geste;
+
+  /// Vrai si l'eleve est dans une classe aujourd'hui.
+  final bool enClasse;
+
+  /// Ou en est la demande.
+  final EtapeRemboursement etape;
+
+  /// Une fois acceptee : vrai s'il garde sa classe.
+  final bool? resteEnClasse;
+
+  /// Quand il a quitte sa classe.
+  final DateTime? sortiLe;
+
+  /// La reference du remboursement fait autrement.
+  final String? reference;
+
+  /// Ce que l'envoi au prestataire attend.
+  final String? envoiId;
+
+  /// Vrai tant que l'argent d'une demande acceptee n'est pas note parti.
+  final bool aEnvoyer;
+
+  /// Ce que rend chaque issue ; `null` quand la direction n'a pas a choisir.
+  final IssuesRemboursement? issues;
+
+  /// Vrai si la personne connectee peut accepter, d'apres le serveur.
+  final bool peutAccepter;
+
+  /// Vrai si elle peut refuser.
+  final bool peutRefuser;
+
+  /// Vrai quand la banque a refuse l'envoi et qu'il reste une somme a rendre :
+  /// il se relance.
+  bool get aRelancer =>
+      etape == EtapeRemboursement.echec && parCarte && reste.mineur > 0;
+
+  /// Vrai quand une demande acceptee attend encore un geste de la direction.
+  bool get attendEnvoi => aEnvoyer || aRelancer;
 }
 
 /// Ce que le contrat prevoit pour un paiement, avant toute demande.

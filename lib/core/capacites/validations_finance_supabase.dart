@@ -10,6 +10,8 @@ import '../communications/communications_supabase.dart' show estUuid;
 import '../comptable/modeles_comptable.dart';
 import '../comptable/statuts_comptable.dart';
 import '../i18n/strings.g.dart';
+import 'demandes_remboursement_supabase.dart' show remboursementAValiderJson;
+import 'port_demandes_remboursement.dart' show RemboursementAValider;
 import 'port_validations_finance.dart';
 import 'rpc_finance_supabase.dart';
 
@@ -62,9 +64,14 @@ class ValidationsFinanceSupabase implements PortValidationsFinance {
       'demandes',
     ))
       // Une nature que cette version de l'application ne connait pas encore
-      // reste a la source : elle se decide depuis une version a jour.
-      if (natureValidationJson(objetJson(d, 'demande')['nature'])
-          case final NatureDemandeValidation _)
+      // reste a la source : elle se decide depuis une version a jour. Une
+      // demande annulee par ses auteurs n'attend plus personne.
+      if (objetJson(d, 'demande')
+          case <String, dynamic>{
+            'nature': final Object? n,
+            'etat': != 'annulee',
+          }
+          when natureValidationJson(n) != null)
         demandeValidationJson(d),
   ];
 
@@ -130,12 +137,14 @@ String etatValidationSql(EtatDemandeValidation e) => switch (e) {
 /// La nature telle que la base l'ecrit ; `null` pour une nature que la base
 /// ne porte pas encore.
 String? natureValidationSql(NatureDemandeValidation n) => switch (n) {
+  NatureDemandeValidation.remboursement => 'remboursement',
   NatureDemandeValidation.paiementRecu => 'paiement_recu',
   _ => null,
 };
 
 /// La nature rendue, ou `null` si cette version ne la connait pas.
 NatureDemandeValidation? natureValidationJson(Object? v) => switch (v) {
+  'remboursement' => NatureDemandeValidation.remboursement,
   'paiement_recu' => NatureDemandeValidation.paiementRecu,
   _ => null,
 };
@@ -160,6 +169,9 @@ DemandeValidation demandeValidationJson(Object? brut) {
   final NatureDemandeValidation? nature = natureValidationJson(j['nature']);
   if (nature == null) {
     throw FormatException('nature de validation inconnue: ${j['nature']}');
+  }
+  if (nature == NatureDemandeValidation.remboursement) {
+    return _remboursementJson(j);
   }
   final Object? dateDecision = j['dateDecision'];
   final Set<ActionFinance> actions = <ActionFinance>{
@@ -189,6 +201,38 @@ DemandeValidation demandeValidationJson(Object? brut) {
         : instantJson(dateDecision, 'dateDecision'),
     permissions: PermissionsFinance(
       actions: actions,
+      blocages: <ActionFinance, RaisonBlocage>{
+        if (blocage != null) ActionFinance.approuver: _raisonJson(blocage),
+      },
+    ),
+  );
+}
+
+/// Une demande de remboursement : la meme liste, ses propres codes. Sa raison,
+/// sa reference et ses gestes se lisent dans [DemandeValidation.remboursement].
+DemandeValidation _remboursementJson(Map<String, dynamic> j) {
+  final RemboursementAValider r = remboursementAValiderJson(j);
+  final Object? dateDecision = j['dateDecision'];
+  final Object? blocage = objetJson(j['blocages'], 'blocages')['accepter'];
+  return DemandeValidation(
+    id: texteJson(j, 'id'),
+    nature: NatureDemandeValidation.remboursement,
+    date: instantJson(j['date'], 'date'),
+    // Un compte sans nom ne cache pas toute la liste.
+    demandeur: texteNullableJson(j, 'demandeur') ?? '',
+    objet: texteNullableJson(j, 'objet') ?? '',
+    objetId: texteNullableJson(j, 'objetId'),
+    montant: montantJson(j['montant'], 'montant'),
+    raison: RaisonBlocage.validationRequise,
+    etat: _etatJson(j['etat']),
+    decideur: texteNullableJson(j, 'decideur'),
+    motifDecision: texteNullableJson(j, 'motif'),
+    dateDecision: dateDecision == null
+        ? null
+        : instantJson(dateDecision, 'dateDecision'),
+    remboursement: r,
+    permissions: PermissionsFinance(
+      actions: <ActionFinance>{if (r.peutAccepter) ActionFinance.approuver},
       blocages: <ActionFinance, RaisonBlocage>{
         if (blocage != null) ActionFinance.approuver: _raisonJson(blocage),
       },

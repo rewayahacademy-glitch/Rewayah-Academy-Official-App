@@ -15114,6 +15114,144 @@
         "panne": "Your request was not saved. Try again in a moment.",
         "inconnu": "We could not confirm your request. It may already be saved: “Check” does not send it twice."
       }
+    },
+    "direction": {
+      "raisons": {
+        "retractation": "Enrolment cancelled",
+        "pasCommence": "No lesson has started",
+        "enDouble": "Paid twice",
+        "mauvaiseSomme": "Wrong amount charged",
+        "arret": "Stopping the lessons",
+        "autre": "Another reason",
+        "academieArrete": "The academy is stopping the lessons",
+        "depart": "The student has left",
+        "nonPrecisee": "No reason recorded"
+      },
+      "raisonInconnue": "This version of the app does not know this reason. Reload the app to decide.",
+      "origine": {
+        "famille": "Requested by the family on {date}",
+        "direction": "Decided by the management, without a request from the family",
+        "depart": "Prepared by the app when the student left, on {date}"
+      },
+      "message": "Message from the family",
+      "note": "Note from the management",
+      "reste": "Most you can still refund",
+      "seances": "Sessions attended",
+      "conseille": "Suggested amount",
+      "minimum": "Minimum due",
+      "dansDelai": "Requested within the period for changing one's mind.",
+      "calcul": {
+        "suivi": "What was paid, less the sessions attended and anything already refunded.",
+        "pasCommence": "All that is left of this payment: no lesson took place.",
+        "enDouble": "All that is left of this payment: it was one payment too many.",
+        "mauvaiseSomme": "The difference from the agreed price, less anything already refunded.",
+        "inutilise": "The money that has not paid for any month that has started.",
+        "libre": "The agreement sets no amount in this case: it is up to you."
+      },
+      "classe": {
+        "sort": "The student leaves the class as soon as you accept.",
+        "sortSansClasse": "Any class request still open is closed as soon as you accept.",
+        "fin": "Lessons continue until {date}, then the student leaves the class.",
+        "finDuMois": "Lessons continue until the end of the paid month, then the student leaves the class.",
+        "parti": "The student has already left: nothing changes for the class."
+      },
+      "choix": {
+        "question": "Does the student keep their class?",
+        "questionSansClasse": "Does the student stay enrolled?",
+        "quitte": "The student leaves the class",
+        "quitteSansClasse": "The student stops",
+        "garde": "The student keeps the class",
+        "gardeSansClasse": "The student stays enrolled",
+        "rend": "You refund {montant}.",
+        "quitteEffet": "Their place is freed at once, and no further month is due.",
+        "quitteEffetSansClasse": "No further month is due.",
+        "gardeEffet": "Their access stays open.",
+        "offert": "The academy covers {montant}: the month that has started stays paid.",
+        "offertSomme": "The academy covers this amount: the month that has started stays paid.",
+        "aVenir": "{montant} was for a later month: that month will be due again.",
+        "aVenirDAbord": "The refund comes first out of the later month, which will be due again. The academy covers anything beyond that."
+      },
+      "somme": {
+        "champ": "Amount to refund",
+        "auPlus": "{max} at most.",
+        "entre": "Between {min} and {max}."
+      },
+      "motif": {
+        "champ": "Why refund more than the suggested amount?",
+        "champLibre": "Why are you refunding this money?",
+        "prive": "The family does not see this note."
+      },
+      "reference": {
+        "dAbord": "This payment was recorded by hand. Return the money yourself first, then record it here.",
+        "champ": "Refund reference",
+        "aide": "The transfer or receipt number."
+      },
+      "refus": {
+        "champ": "Why are you declining?",
+        "lu": "The family will read this answer.",
+        "interdit": "The agreement gives the family this right: this request cannot be declined.",
+        "rienARendre": "Nothing is left to refund on this payment. Decline the request to close it."
+      },
+      "boutons": {
+        "noter": "Record the {montant} refund",
+        "noterQuestion": "Record {montant} as returned to {eleve}?",
+        "noterOui": "Yes, the money is back",
+        "envoyer": "Send the refund",
+        "relancer": "Send it again"
+      },
+      "consequence": {
+        "sort": "The student leaves the class at once.",
+        "garde": "The student keeps the class.",
+        "main": "This refund is written to the family's account at once, and it cannot be undone."
+      },
+      "etapes": {
+        "acceptee": "Accepted, not confirmed as sent yet",
+        "accepteePhrase": "Send the refund: the money only goes out once, even if you try again.",
+        "envoyee": "Refund sent",
+        "envoyeePhrase": "The family will see it on their statement in about 5 to 10 business days, depending on their bank.",
+        "remboursee": "Refunded",
+        "rembourseePhrase": "The money is back with the family.",
+        "rembourseeMain": "Returned outside the app, reference {reference}.",
+        "refusee": "Refund declined",
+        "echec": "The bank turned the refund down",
+        "echecPhrase": "The money did not arrive. Send it again: the family is only refunded once.",
+        "echecSansReste": "The money did not arrive, and nothing is left to refund on this payment."
+      },
+      "pastilles": {
+        "aEnvoyer": "To send",
+        "envoye": "Sent",
+        "rembourse": "Refunded",
+        "aRelancer": "To resend",
+        "pasArrive": "Not received"
+      },
+      "offert": "Covered by the academy",
+      "sommeAChoisir": "Amount to be set",
+      "aTraiter": "Refunds waiting for you",
+      "listeIllisible": "The refund requests could not be loaded",
+      "manque": {
+        "raison": "Choose a reason first.",
+        "raisonNonApplicable": "This reason no longer applies to this payment. Choose another one.",
+        "mot": "Write why you are refunding this money.",
+        "enCours": "A refund of this payment is already on its way. Wait for its confirmation before granting another.",
+        "tropBas": "The agreement provides for at least {montant}. Enter that amount or more.",
+        "tropHaut": "At most {montant} is left to refund on this payment. Enter that amount or less.",
+        "plusRien": "Nothing is left to refund on this payment.",
+        "sommeChangee": "The suggested amount has just changed. Check it, then try again.",
+        "classe": "First choose what happens to the student.",
+        "reference": "Enter the reference of the refund you made.",
+        "demandeEnAttente": "A request for this payment is already waiting for your decision. Open it to decide.",
+        "sortie": "The student could not be taken out of the class, so nothing was saved. Sort out the class first, then try again.",
+        "classeContraire": "This reason already settles what happens to the class. Close the request, open it again, then retry.",
+        "motif": "Write why you are refunding more than the suggested amount.",
+        "motifRefus": "Write why you are declining.",
+        "dejaDecidee": "This request has already been decided: here is where it stands.",
+        "fermee": "This request no longer needs a decision. Close it, then open the list again.",
+        "tropLong": "This text is too long: {n} characters at most.",
+        "acces": "Your account does not allow this: it is reserved for the management.",
+        "panne": "Nothing was saved. Try again in a moment.",
+        "indisponible": "This decision cannot be made here yet. Nothing has changed.",
+        "inconnu": "We could not confirm your decision. It may already be saved: “Check” does not save it twice."
+      }
     }
   },
   "identiteProfil": {
@@ -17000,16 +17138,17 @@
       "detailTitre": "Obligation"
     },
     "validation": {
-      "sousTitre": "Accountant requests awaiting the decision of another authorized person. Whoever asks never validates their own request.",
+      "sousTitre": "Requests awaiting the decision of another authorized person. Whoever asks never validates their own request.",
       "aDecider": "To decide",
       "decidees": "Recently decided",
       "videTitre": "Nothing to validate",
-      "videPhrase": "The Accountant's next requests will appear here.",
+      "videPhrase": "The next requests will appear here.",
       "natures": {
         "payoutSensible": "Sensitive payment",
         "retraitReserve": "Strategic reserve withdrawal",
         "obligationAApprouver": "One-off obligation",
         "payoutDuComptable": "Accountant's pay",
+        "remboursement": "Refund",
         "sortieCoffreProtege": "Outflow from a protected vault",
         "paiementRecu": "Payment received from a family"
       },

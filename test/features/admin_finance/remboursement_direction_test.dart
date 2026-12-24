@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/capacites/port_demandes_remboursement.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_saisis.dart';
 import 'package:rewayah_academy/core/capacites/port_remboursements_direction.dart';
 import 'package:rewayah_academy/core/capacites/port_validations_finance.dart';
@@ -30,8 +31,11 @@ import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/remboursement_direction.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../support/harnais.dart';
+import '../foyer/support_remboursement.dart' show refusBase;
+import 'a_valider/support_remboursement_direction.dart';
 
 class _SansValidations implements PortValidationsFinance {
   @override
@@ -94,6 +98,28 @@ class _Remboursements implements PortRemboursementsDirection {
     cles.add(cle);
     return attente?.future ?? Future<String>.value('d1');
   }
+
+  @override
+  Future<DemandeValidation> decider({
+    required String demandeId,
+    required bool accepter,
+    required String cle,
+    Montant? montant,
+    bool? resteEnClasse,
+    String? motif,
+    String? reference,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<DemandeValidation> rendre({
+    required String paiementId,
+    required RaisonRemboursement raison,
+    required String cle,
+    Montant? montant,
+    String? mot,
+    bool? resteEnClasse,
+    String? reference,
+  }) => throw UnimplementedError();
 
   @override
   Future<IssueRemboursement> envoyer(String demandeId) {
@@ -493,5 +519,107 @@ void main() {
     });
     expect(await a.envoyer('d1'), IssueRemboursement.envoye);
     expect(corps.single, <String, dynamic>{'demandeId': 'd1'});
+  });
+
+  group('adaptateur, remboursements avec une raison', () {
+    RemboursementsDirectionSupabase source(ServeurDirection s) =>
+        RemboursementsDirectionSupabase.avecAppels(s.appeler, s.envoyer);
+
+    test('tous les paiements sont demandes, notes a la main compris', () async {
+      final ServeurDirection serveur = ServeurDirection();
+      final RemboursementsDirectionSupabase a = source(serveur);
+      expect(await a.elevesRemboursables(), <String>{'e2'});
+      final List<PaiementRemboursable> lus = await a.paiements('e2');
+      expect(serveur.recus('remboursement_eleves_remboursables'), <Object>[
+        <String, dynamic>{'p_tout': true},
+      ]);
+      expect(serveur.recus('remboursement_paiements_eleve'), <Object>[
+        <String, dynamic>{'p_profil': 'e2', 'p_tout': true},
+      ]);
+      expect(lus, hasLength(2));
+      // Hors delai par carte : rien de conseille, mais tout reste a rendre.
+      expect(lus.first.parCarte, isTrue);
+      expect(lus.first.paiementId, '168');
+      expect(lus.first.propose.mineur, 0);
+      expect(lus.first.reste, const Montant(5500, 'USD'));
+      expect(lus.first.remboursable, isTrue);
+      expect(lus.last.parCarte, isFalse);
+      expect(lus.last.commandeId, isNull);
+      expect(lus.last.paiementId, '322');
+      expect(lus.last.reste, const Montant(9000, 'USD'));
+      expect(lus.last.dejaRendu, const Montant(2000, 'USD'));
+    });
+
+    test('la base d’avant : la lecture d’avant, une seule fois', () async {
+      final ServeurDirection serveur = ServeurDirection()..baseDAvant = true;
+      final RemboursementsDirectionSupabase a = source(serveur);
+      expect(await a.elevesRemboursables(), <String>{'e2'});
+      final List<PaiementRemboursable> lus = await a.paiements('e2');
+      expect(serveur.recus('remboursement_paiements_eleve'), <Object>[
+        <String, dynamic>{'p_profil': 'e2', 'p_tout': true},
+        <String, dynamic>{'p_profil': 'e2'},
+      ]);
+      expect(lus, hasLength(1));
+      expect(lus.single.reste, isNull);
+    });
+
+    test('un refus de lecture remonte : jamais une liste vide', () async {
+      final RemboursementsDirectionSupabase a =
+          RemboursementsDirectionSupabase.avecAppels(
+            (String _, Map<String, dynamic>? _) async =>
+                throw const PostgrestException(message: 'acces', code: '42501'),
+            (Map<String, dynamic> _) async => null,
+          );
+      await expectLater(
+        a.elevesRemboursables(),
+        throwsA(isA<PostgrestException>()),
+      );
+    });
+
+    test('rendre : la raison, les mots et la cle partent tels quels', () async {
+      final ServeurDirection serveur = ServeurDirection();
+      final DemandeValidation d = await source(serveur).rendre(
+        paiementId: '166',
+        raison: RaisonRemboursement.academieArrete,
+        cle: 'k1',
+        montant: const Montant(4654, 'USD'),
+        mot: 'Classe fermee.',
+        resteEnClasse: false,
+      );
+      expect(serveur.recus('remboursement_rendre').single, <String, dynamic>{
+        'p_paiement': 166,
+        'p_montant': 4654,
+        'p_raison': 'academie_arrete',
+        'p_mot': 'Classe fermee.',
+        'p_reste_en_classe': false,
+        'p_reference': null,
+        'p_cle': 'k1',
+      });
+      expect(d.remboursement!.aEnvoyer, isTrue);
+      expect(d.remboursement!.envoiId, 'envoi-1');
+      expect(d.remboursement!.origine, OrigineRemboursement.direction);
+    });
+
+    test('un refus du serveur est type, avec son detail', () async {
+      final ServeurDirection serveur = ServeurDirection()
+        ..echecDecision = refusBase('RB006', '4654');
+      await expectLater(
+        source(serveur).decider(
+          demandeId: demandeDirection(annulation)['id'] as String,
+          accepter: true,
+          cle: 'k1',
+          montant: const Montant(4000, 'USD'),
+        ),
+        throwsA(
+          isA<RefusRemboursement>()
+              .having(
+                (RefusRemboursement e) => e.motif,
+                'motif',
+                MotifRefusRemboursement.sommeTropBasse,
+              )
+              .having((RefusRemboursement e) => e.mineur, 'mineur', 4654),
+        ),
+      );
+    });
   });
 }

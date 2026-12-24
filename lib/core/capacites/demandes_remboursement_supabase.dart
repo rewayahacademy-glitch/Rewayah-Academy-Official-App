@@ -178,6 +178,64 @@ DemandeRemboursement demandeRemboursementJson(Object? brut) {
   );
 }
 
+/// L'objet `remboursement` d'une demande de « A valider » ; [demande] est la
+/// demande entiere, qui porte la raison, la reference et ce que la personne
+/// connectee peut faire.
+RemboursementAValider remboursementAValiderJson(Map<String, dynamic> demande) {
+  final Map<String, dynamic> j = objetJson(
+    demande['remboursement'],
+    'remboursement',
+  );
+  final EtapeRemboursement? etape = EtapeRemboursement.deCode(j['etape']);
+  if (etape == null) throw FormatException('etape inconnue: ${j['etape']}');
+  final OrigineRemboursement? origine = OrigineRemboursement.deCode(
+    j['origine'],
+  );
+  if (origine == null) {
+    throw FormatException('origine inconnue: ${j['origine']}');
+  }
+  final RaisonRemboursement? raison = RaisonRemboursement.deCode(
+    demande['raison'],
+  );
+  final EffetClasse? classe = EffetClasse.deCode(j['classe']);
+  final List<Object?> actions = listeJson(demande['actions'], 'actions');
+  final Object? seances = j['seancesSuivies'];
+  final Object? reste = j['resteEnClasse'];
+  return RemboursementAValider(
+    paiementId: texteJson(j, 'paiementId'),
+    paiementReference: texteNullableJson(j, 'paiementReference'),
+    payeLe: instantJson(j['payeLe'], 'payeLe'),
+    parCarte: _parCarte(j['moyen']),
+    origine: origine,
+    raison: raison,
+    mot: texteNullableJson(j, 'mot'),
+    paye: montantJson(j['paye'], 'paye'),
+    dejaRendu: montantJson(j['dejaRendu'], 'dejaRendu'),
+    reste: montantJson(j['reste'], 'reste'),
+    conseille: montantJson(j['conseille'], 'conseille'),
+    plancher: montantJson(j['plancher'], 'plancher'),
+    seancesSuivies: seances is int ? seances : 0,
+    dansDelai: booleenJson(j, 'dansDelai'),
+    refusPossible: booleenJson(j, 'refusPossible'),
+    classe: classe,
+    finLe: _dateOuNul(j, 'finLe'),
+    geste: montantNullableJson(j['geste'], 'geste'),
+    enClasse: booleenJson(j, 'enClasse'),
+    etape: etape,
+    resteEnClasse: reste is bool ? reste : null,
+    sortiLe: _instantOuNul(j, 'sortiLe'),
+    reference: texteNullableJson(demande, 'reference'),
+    envoiId: texteNullableJson(j, 'remboursementId'),
+    aEnvoyer: booleenJson(j, 'aEnvoyer'),
+    issues: issuesRemboursementJson(j['issues']),
+    // Un code que cette version ne connait pas : la demande se lit, elle
+    // s'accepte depuis une version a jour, qui sait dire ce qui suivra.
+    peutAccepter:
+        actions.contains('accepter') && raison != null && classe != null,
+    peutRefuser: actions.contains('refuser'),
+  );
+}
+
 /// Les deux issues d'une decision libre, ou `null` quand le serveur ne les rend
 /// pas.
 IssuesRemboursement? issuesRemboursementJson(Object? brut) {

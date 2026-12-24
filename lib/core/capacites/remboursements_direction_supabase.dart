@@ -1,5 +1,9 @@
 // Adaptateur FN-115c : les remboursements de la direction, servis par les RPC
 // de la migration 20261105100000 et la fonction Edge `remboursement-stripe`.
+// Depuis le 24/12/2026, `remboursement_demande_decider` et
+// `remboursement_rendre` decident une demande et rendent avec une raison ; la
+// liste demande tous les paiements (`p_tout`), et revient a la lecture d'avant
+// sur une base qui ne le connait pas encore.
 //
 // **Aucun calcul** : le montant propose, son detail et le plafond de la
 // confirmation sont arretes par le serveur. Une RPC absente (migration pas
@@ -10,8 +14,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../finance/montant.dart';
 import 'capacite_indisponible.dart';
+import 'demandes_remboursement_supabase.dart'
+    show appelerRemboursement, idPaiementJson;
+import 'port_demandes_remboursement.dart' show RaisonRemboursement;
 import 'port_remboursements_direction.dart';
+import 'port_validations_finance.dart' show DemandeValidation;
 import 'rpc_finance_supabase.dart';
+import 'validations_finance_supabase.dart' show demandeValidationJson;
 
 const String _dependance = 'FN-115c';
 
@@ -49,13 +58,27 @@ class RemboursementsDirectionSupabase implements PortRemboursementsDirection {
         }
       };
 
+  /// Lit [fonction] pour tous les paiements, notes a la main compris ; sur une
+  /// base d'avant, la lecture d'avant.
+  Future<Object?> _lireTout(
+    String fonction, [
+    Map<String, dynamic>? params,
+  ]) async {
+    try {
+      return await appelerFinance(
+        _appel,
+        fonction,
+        _dependance,
+        <String, dynamic>{...?params, 'p_tout': true},
+      );
+    } on CapaciteIndisponible {
+      return appelerFinance(_appel, fonction, _dependance, params);
+    }
+  }
+
   @override
   Future<Set<String>> elevesRemboursables() async {
-    final Object? brut = await appelerFinance(
-      _appel,
-      'remboursement_eleves_remboursables',
-      _dependance,
-    );
+    final Object? brut = await _lireTout('remboursement_eleves_remboursables');
     return <String>{
       for (final Object? v in listeJson(brut, 'eleves'))
         if (v is String)
@@ -69,12 +92,9 @@ class RemboursementsDirectionSupabase implements PortRemboursementsDirection {
   Future<List<PaiementRemboursable>> paiements(String profilId) async =>
       <PaiementRemboursable>[
         for (final Object? l in listeJson(
-          await appelerFinance(
-            _appel,
-            'remboursement_paiements_eleve',
-            _dependance,
-            <String, dynamic>{'p_profil': profilId},
-          ),
+          await _lireTout('remboursement_paiements_eleve', <String, dynamic>{
+            'p_profil': profilId,
+          }),
           'paiements',
         ))
           paiementRemboursableJson(l),
@@ -103,6 +123,56 @@ class RemboursementsDirectionSupabase implements PortRemboursementsDirection {
   }
 
   @override
+  Future<DemandeValidation> decider({
+    required String demandeId,
+    required bool accepter,
+    required String cle,
+    Montant? montant,
+    bool? resteEnClasse,
+    String? motif,
+    String? reference,
+  }) async => demandeValidationJson(
+    await appelerRemboursement(
+      _appel,
+      'remboursement_demande_decider',
+      <String, dynamic>{
+        'p_demande': demandeId,
+        'p_decision': accepter ? 'accepter' : 'refuser',
+        'p_montant': montant?.mineur,
+        'p_reste_en_classe': resteEnClasse,
+        'p_motif': motif,
+        'p_reference': reference,
+        'p_cle': cle,
+      },
+    ),
+  );
+
+  @override
+  Future<DemandeValidation> rendre({
+    required String paiementId,
+    required RaisonRemboursement raison,
+    required String cle,
+    Montant? montant,
+    String? mot,
+    bool? resteEnClasse,
+    String? reference,
+  }) async => demandeValidationJson(
+    await appelerRemboursement(
+      _appel,
+      'remboursement_rendre',
+      <String, dynamic>{
+        'p_paiement': idPaiementJson(paiementId),
+        'p_montant': montant?.mineur,
+        'p_raison': raison.code,
+        'p_mot': mot,
+        'p_reste_en_classe': resteEnClasse,
+        'p_reference': reference,
+        'p_cle': cle,
+      },
+    ),
+  );
+
+  @override
   Future<IssueRemboursement> envoyer(String demandeId) async {
     final Object? r = await _envoi(<String, dynamic>{'demandeId': demandeId});
     final String etat = r is Map ? '${r['etat']}' : '';
@@ -127,8 +197,12 @@ PaiementRemboursable paiementRemboursableJson(Object? v) {
       (d['deja_rendu_mineur'] is int ? d['deja_rendu_mineur'] as int : 0) +
       (d['en_cours_mineur'] is int ? d['en_cours_mineur'] as int : 0);
   return PaiementRemboursable(
-    commandeId: texteJson(j, 'commande_id'),
-    reference: texteJson(j, 'reference'),
+    commandeId: texteNullableJson(j, 'commande_id'),
+    paiementId: texteNullableJson(d, 'paiement_id'),
+    parCarte: d['moyen'] != 'autrement',
+    reste: montant(d['reste_mineur']),
+    // Un paiement note a la main n'a parfois aucune reference.
+    reference: texteNullableJson(j, 'reference') ?? '',
     payeLe: DateTime.parse(texteJson(j, 'paye_le')),
     paye: Montant(entierJson(j, 'paye_mineur'), devise),
     propose: Montant(entierJson(j, 'montant_propose_mineur'), devise),

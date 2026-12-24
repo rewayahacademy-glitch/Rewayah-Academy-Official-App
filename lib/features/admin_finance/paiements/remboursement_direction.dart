@@ -168,7 +168,7 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
       final String demande =
           _demande ??
           await port.confirmer(
-            commandeId: paiement.commandeId,
+            commandeId: paiement.commandeId!,
             profilId: widget.profilId,
             montant: paiement.propose,
             cle: _cle,
@@ -211,7 +211,7 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
       data: (List<PaiementRemboursable> tous) {
         final List<PaiementRemboursable> paiements = <PaiementRemboursable>[
           for (final PaiementRemboursable x in tous)
-            if (x.remboursable) x,
+            if (x.commandeId != null && x.propose.mineur > 0) x,
         ];
         if (paiements.isEmpty) {
           return EmptyState(
@@ -221,7 +221,7 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
           );
         }
         final PaiementRemboursable choisi = paiements.firstWhere(
-          (PaiementRemboursable x) => x.commandeId == _choisi,
+          (PaiementRemboursable x) => x.cle == _choisi,
           orElse: () => paiements.first,
         );
         return Column(
@@ -233,15 +233,13 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
                 options: <OptionChoix>[
                   for (final PaiementRemboursable x in paiements)
                     OptionChoix(
-                      valeur: x.commandeId,
+                      valeur: x.cle,
                       libelle: p.rembPaiement(date: _datePaiement(x.payeLe)),
                       description: formaterMontant(x.propose),
-                      cle: FeuilleRemboursement.clePaiement(x.commandeId),
+                      cle: FeuilleRemboursement.clePaiement(x.cle),
                     ),
                 ],
-                valeurInitiale: ReponseChoix(
-                  valeurs: <String>{choisi.commandeId},
-                ),
+                valeurInitiale: ReponseChoix(valeurs: <String>{choisi.cle}),
                 autoriserSaisieLibre: false,
                 onChange: (ReponseChoix r) =>
                     setState(() => _choisi = r.valeurs.firstOrNull),
