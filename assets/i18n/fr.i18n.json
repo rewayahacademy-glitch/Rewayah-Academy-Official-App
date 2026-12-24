@@ -24217,7 +24217,6 @@
       "rejouer": "Rejouer",
       "aToi": "À toi",
       "aVous": "À vous",
-      "suite": "Continuer",
       "atchoum": "Ah… ah… atchoum !",
       "louange": "Louange à Allah.",
       "enfant": {
@@ -24279,7 +24278,6 @@
       },
       "cest": "C'est {nom} !",
       "sansPoint": "Celle-ci n'a pas de point : c'est {nom}.",
-      "aRenforcer": "À renforcer",
       "zoneDessus": "Au-dessus de la lettre {rang}, {nom}",
       "zoneDessous": "Au-dessous de la lettre {rang}, {nom}",
       "lettres(map)": {

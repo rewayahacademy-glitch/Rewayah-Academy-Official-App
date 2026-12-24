@@ -18831,7 +18831,6 @@ class _Traductions$livresClasse$jeuPoints$en extends Traductions$livresClasse$je
 	@override String get rejouer => 'Play again';
 	@override String get aToi => 'Your turn';
 	@override String get aVous => 'Your turn';
-	@override String get suite => 'Continue';
 	@override String get atchoum => 'Ah… ah… achoo!';
 	@override String get louange => 'Praise be to Allah.';
 	@override late final _Traductions$livresClasse$jeuPoints$enfant$en enfant = _Traductions$livresClasse$jeuPoints$enfant$en._(_root);
@@ -18840,7 +18839,6 @@ class _Traductions$livresClasse$jeuPoints$en extends Traductions$livresClasse$je
 	@override late final _Traductions$livresClasse$jeuPoints$poser$en poser = _Traductions$livresClasse$jeuPoints$poser$en._(_root);
 	@override String cest({required Object nom}) => 'This is ${nom}!';
 	@override String sansPoint({required Object nom}) => 'This one has no dot: it is ${nom}.';
-	@override String get aRenforcer => 'To strengthen';
 	@override String zoneDessus({required Object rang, required Object nom}) => 'Above letter ${rang}, ${nom}';
 	@override String zoneDessous({required Object rang, required Object nom}) => 'Below letter ${rang}, ${nom}';
 	@override Map<String, String> get lettres => {

@@ -288,7 +288,7 @@ class MoteurPoints extends ChangeNotifier {
 
   /// Vrai quand rien ne bouge : l'horloge peut s'arreter.
   bool get repos =>
-      !berce &&
+      (!berce || calme) &&
       gouttes.isEmpty &&
       souffle == null &&
       geste == null &&

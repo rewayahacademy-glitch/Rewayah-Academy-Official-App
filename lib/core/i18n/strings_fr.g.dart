@@ -38934,9 +38934,6 @@ class Traductions$livresClasse$jeuPoints$fr {
 	/// fr: 'À vous'
 	String get aVous => 'À vous';
 
-	/// fr: 'Continuer'
-	String get suite => 'Continuer';
-
 	/// fr: 'Ah… ah… atchoum !'
 	String get atchoum => 'Ah… ah… atchoum !';
 
@@ -38953,9 +38950,6 @@ class Traductions$livresClasse$jeuPoints$fr {
 
 	/// fr: 'Celle-ci n'a pas de point : c'est {nom}.'
 	String sansPoint({required Object nom}) => 'Celle-ci n\'a pas de point : c\'est ${nom}.';
-
-	/// fr: 'À renforcer'
-	String get aRenforcer => 'À renforcer';
 
 	/// fr: 'Au-dessus de la lettre {rang}, {nom}'
 	String zoneDessus({required Object rang, required Object nom}) => 'Au-dessus de la lettre ${rang}, ${nom}';

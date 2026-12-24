@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/livres_classe/jeu_points_donnees.g.dart';
+import '../../core/livres_classe/lettres_du_jeu.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/partie_points.dart';
@@ -215,8 +216,21 @@ class _JeuEtat extends State<_Jeu> {
   HistoirePoints? _histoire;
   PlanPoints? _plan;
 
+  /// Combien de polices sont arrivees depuis l'ouverture : le nom d'une lettre
+  /// se mesure, il se recompose avec sa vraie police.
+  int _polices = 0;
+
+  void _policeArrivee() => setState(() => _polices++);
+
+  @override
+  void initState() {
+    super.initState();
+    PaintingBinding.instance.systemFonts.addListener(_policeArrivee);
+  }
+
   @override
   void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_policeArrivee);
     _histoire?.dispose();
     _moteur?.dispose();
     super.dispose();
@@ -229,13 +243,19 @@ class _JeuEtat extends State<_Jeu> {
     if (avant != null && avant.taille == taille && avant.bas == bas) {
       return avant;
     }
-    final PlanPoints plan = _plan = PlanPoints(taille, bas: bas);
+    final List<String> lettres = lettresDeLaLecon(widget.lecon);
+    final PlanPoints plan = _plan = PlanPoints(
+      taille,
+      formes: PartiePoints(lettres).formes,
+      bas: bas,
+      mention: widget.age != AgeLivre.enfants,
+    );
     if (_moteur case final MoteurPoints m) {
       m.plan = plan;
       return plan;
     }
     final MoteurPoints moteur = _moteur = MoteurPoints(
-      lettresDeLaLecon(widget.lecon),
+      lettres,
       plan,
       berce: widget.age == AgeLivre.enfants,
       calme: AppMouvement.mouvementReduit(context),
@@ -280,6 +300,9 @@ class _JeuEtat extends State<_Jeu> {
     final bool phare = fin && enfant;
     final RepliquePoints? r = h.replique;
     final bool telephoneCouche = plan.forme == FormePoints.telephoneCouche;
+    final Map<int, String> mentions = fin && !enfant
+        ? _mentions(h)
+        : const <int, String>{};
     // Sur un grand ecran, la consigne a sa place en haut et y reste ; ailleurs,
     // elle laisse la sienne a celui qui parle.
     final bool consigne =
@@ -301,7 +324,8 @@ class _JeuEtat extends State<_Jeu> {
                   marges: widget.marges,
                   resultat: h.resultat,
                   nom: nomDe,
-                  aRenforcer: textes.aRenforcer,
+                  aRenforcer: _aRenforcer,
+                  polices: _polices,
                 )
               : RepaintBoundary(
                   child: CustomPaint(
@@ -339,17 +363,20 @@ class _JeuEtat extends State<_Jeu> {
           ),
         ),
       Positioned.fill(
-        child: ScenePoints(
-          moteur: moteur,
-          palette: palette,
-          dessins: _dessins,
-          nom: nomDe,
-          actif: h.actif,
-          onDepose: h.deposer,
-          onToucher: h.suite,
-          mentions: fin && !enfant
-              ? _mentions(h, textes)
-              : const <int, String>{},
+        child: Semantics(
+          container: true,
+          label: phare ? null : _lues(moteur, mentions),
+          child: ScenePoints(
+            moteur: moteur,
+            palette: palette,
+            dessins: _dessins,
+            nom: nomDe,
+            actif: h.actif,
+            onDepose: h.deposer,
+            onToucher: h.suite,
+            mentions: mentions,
+            polices: _polices,
+          ),
         ),
       ),
       if (consigne)
@@ -408,13 +435,25 @@ class _JeuEtat extends State<_Jeu> {
     ];
   }
 
-  Map<int, String> _mentions(
-    HistoirePoints h,
-    Traductions$livresClasse$jeuPoints$fr textes,
-  ) => <int, String>{
+  /// Le mot des bilans de l'academie, le meme que dans l'historique.
+  String get _aRenforcer => t.historique.compteRendu.etatARenforcer;
+
+  /// Sous chaque lettre qui a demande de l'aide, a la fin d'une partie
+  /// d'adolescent ou d'adulte : l'enfant, lui, le lit sur le phare.
+  Map<int, String> _mentions(HistoirePoints h) => <int, String>{
     for (int i = 0; i < h.resultat.length; i++)
-      if (!h.resultat[i].sue) i: textes.aRenforcer,
+      if (!h.resultat[i].sue) i: _aRenforcer,
   };
+
+  /// Les lettres dont le nom se voit, pour le lecteur d'ecran.
+  String? _lues(MoteurPoints moteur, Map<int, String> mentions) {
+    final List<int> rangs = moteur.nommees.toList()..sort();
+    if (rangs.isEmpty) return null;
+    return <String>[
+      for (final int i in rangs)
+        <String>[nomDe(moteur.partie.lettres[i]), ?mentions[i]].join(', '),
+    ].join('. ');
+  }
 
   Rect _placeBulle(PlanPoints plan, QuiPoints qui) =>
       (qui == QuiPoints.khadija ? plan.bulleKhadija : plan.bulleBilal) ??
@@ -463,39 +502,37 @@ class _JeuEtat extends State<_Jeu> {
       pointe: pointe,
       vers: vers,
       alignement: ou,
-      libelleSuite: textes.suite,
+      libelleSuite: t.commun.continuer,
       onSuite: r.touche ? h.suite : null,
     );
   }
 
-  /// Les boutons, a la place de la reserve : elle est vide a ce moment-la. Sur
-  /// une tablette ou un ordinateur, on les lit de plus loin : ils grandissent.
+  /// Les boutons, a la place de la reserve : elle est vide a ce moment-la.
+  /// Toujours sur une ligne, et toujours dans leur place ([PlanPoints.boutons])
+  /// : au-dessus commence la scene, au-dessous ce qu'on lit. Sur une tablette
+  /// ou un ordinateur, on les lit de plus loin : ils grandissent.
   Widget _boutons(PlanPoints plan, List<Widget> boutons) {
-    final double y = math.min(plan.reserve.dy, plan.taille.height - 28);
     final bool petit =
         plan.forme == FormePoints.telephone ||
         plan.forme == FormePoints.telephoneCouche;
     final MediaQueryData ecran = MediaQuery.of(context);
+    final double texte = ecran.textScaler.scale(1).clamp(1, 1.4).toDouble();
     return Positioned.fromRect(
-      rect: Rect.fromCenter(
-        center: Offset(plan.taille.width / 2, y),
-        width: plan.taille.width - 2 * AppSpacing.sm,
-        height: 2 * AppSpacing.respiration,
-      ),
+      rect: plan.boutons,
       child: MediaQuery(
-        data: petit
-            ? ecran
-            : ecran.copyWith(
-                textScaler: TextScaler.linear(
-                  ecran.textScaler.scale(1) * _grand,
-                ),
-              ),
-        child: Center(
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            spacing: AppSpacing.md,
-            runSpacing: AppSpacing.sm,
-            children: boutons,
+        data: ecran.copyWith(
+          textScaler: TextScaler.linear(petit ? texte : texte * _grand),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              for (final (int i, Widget b) in boutons.indexed) ...<Widget>[
+                if (i > 0) Ecart.hMd,
+                b,
+              ],
+            ],
           ),
         ),
       ),
@@ -528,31 +565,32 @@ class _JeuEtat extends State<_Jeu> {
               Ecart.hMd,
               Expanded(
                 child: IgnorePointer(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          textes.titre,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ciel.applyTo(
-                            styles.titleMedium ?? const TextStyle(),
+                  // Un texte tres agrandi se resserre : la barre ne deborde
+                  // pas sur les lettres.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            textes.titre,
+                            style: ciel.applyTo(
+                              styles.titleMedium ?? const TextStyle(),
+                            ),
                           ),
                         ),
-                      ),
-                      if (lecon != null && lettresDuJeu.containsKey(lecon))
-                        Text(
-                          nomDeLaSeance(lecon),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: ciel.applyTo(
-                            styles.bodySmall ?? const TextStyle(),
+                        if (lecon != null && lettresDuJeu.containsKey(lecon))
+                          Text(
+                            nomDeLaSeance(lecon),
+                            style: ciel.applyTo(
+                              styles.bodySmall ?? const TextStyle(),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

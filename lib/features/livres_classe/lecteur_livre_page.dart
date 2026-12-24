@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/accessibilite/age_eleve.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres_classe/lettres_du_jeu.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
@@ -19,6 +20,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/barre_precedent_suivant.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/entete_page.dart' show DisqueRetour;
@@ -46,13 +48,23 @@ import 'page_livre_classe.dart';
 /// cet appareil se relit.
 class LecteurLivrePage extends ConsumerStatefulWidget {
   /// Cree le lecteur de [livre].
-  const LecteurLivrePage({required this.livre, super.key, this.onRetour});
+  const LecteurLivrePage({
+    required this.livre,
+    super.key,
+    this.onRetour,
+    this.onJouer,
+  });
 
   /// Le livre.
   final LivreClasse livre;
 
   /// Le retour ; `null` : pas de fleche.
   final VoidCallback? onRetour;
+
+  /// Ouvre le jeu d'une lecon, a la taille du livre ; `null` : ce livre n'en a
+  /// pas. « Jouer » ne se montre que sur les pages qui ont un jeu : la partie
+  /// « Les lettres » (`lettres_du_jeu.dart`).
+  final void Function(String lecon, AgeLivre age)? onJouer;
 
   /// La cle de la fleche de retour.
   static const Key retourKey = ValueKey<String>('livre-classe-retour');
@@ -62,6 +74,9 @@ class LecteurLivrePage extends ConsumerStatefulWidget {
 
   /// La cle du bouton « Aller a ».
   static const Key allerAKey = ValueKey<String>('livre-classe-aller-a');
+
+  /// La cle de « Jouer ».
+  static const Key jouerKey = ValueKey<String>('livre-classe-jouer');
 
   /// La cle du titre et du lieu.
   static const Key enteteKey = ValueKey<String>('livre-classe-entete');
@@ -234,6 +249,23 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
         .lieu;
   }
 
+  /// Le jeu de la lecon ouverte ; `null` : cette page n'en a pas.
+  VoidCallback? _jeu() {
+    final void Function(String, AgeLivre)? ouvrir = widget.onJouer;
+    final VoletLivre volet = _volet;
+    if (ouvrir == null || volet.partie != PartieLivre.lettres) return null;
+    final LivreLu? lu = ref.watch(livreLuProvider(volet.fichier)).value;
+    if (lu == null) return null;
+    final ReglageLivre reglage = _reglage!;
+    final String version = reglage.version(_livre);
+    final LieuLivre lieu = lu
+        .page(version, _page - volet.etat.premier + 1)
+        .lieu;
+    final String? lecon = lu.chapitres(version)[lieu.chapitre - 1].code;
+    if (!lettresDuJeu.containsKey(lecon)) return null;
+    return () => ouvrir(lecon!, reglage.age);
+  }
+
   /// Garde la page une fois le tour fini : pas celles qu'on ne fait que passer.
   void _retenirPlace() {
     _retenir?.cancel();
@@ -299,8 +331,11 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
     final bool refuse = acces.value == false;
     final bool panne = acces.hasError && !acces.isLoading && !_dejaOuvert;
     final bool ouvert = acces.value ?? _dejaOuvert;
-    final bool telephone =
-        !AppGabarit.de(context).estLarge || _telephoneCouche(context);
+    final bool couche = _telephoneCouche(context);
+    final bool telephone = !AppGabarit.de(context).estLarge || couche;
+    final bool lisible =
+        ouvert && !refuse && !panne && reglage != null && _voulu == null;
+    final VoidCallback? jouer = lisible ? _jeu() : null;
 
     return PageImmersive(
       registre: RegistreImmersif.lecture,
@@ -310,6 +345,8 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
         livre: _livre,
         reglage: ouvert && !refuse ? reglage : null,
         page: _page,
+        // Telephone couche : pas de barre en bas, « Jouer » monte ici.
+        onJouer: couche ? jouer : null,
         onRetour: widget.onRetour,
         onReglages: () => unawaited(
           FeuilleReglagesLivre.ouvrir(
@@ -378,18 +415,38 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
                           page: _page,
                           onGlisse: _glisse,
                           onAller: _allerA,
+                          onJouer: jouer,
                         )
                       : _PagesEncadrees(
                           livre: _livre,
                           reglage: reglage,
                           page: _page,
                           onAller: _allerA,
+                          onJouer: jouer,
                         ),
                 ),
               ],
             ),
     );
   }
+}
+
+/// « Jouer » : les points des lettres de la page ouverte.
+class _Jouer extends StatelessWidget {
+  const _Jouer({required this.onPress});
+
+  final VoidCallback onPress;
+
+  @override
+  Widget build(BuildContext context) => ActionPrincipale(
+    key: LecteurLivrePage.jouerKey,
+    libelle: t.livresClasse.jouer,
+    libelleSemantique: t.livresClasse.jouerDetail,
+    compacte: true,
+    pilule: true,
+    pleineLargeur: false,
+    onPress: onPress,
+  );
 }
 
 /// Un telephone couche : bas, et plus large que haut.
@@ -405,9 +462,11 @@ class _Entete extends ConsumerWidget {
     required this.onReglages,
     required this.onAllerA,
     this.onRetour,
+    this.onJouer,
     super.key,
   });
 
+  final VoidCallback? onJouer;
   final LivreClasse livre;
 
   /// `null` tant que le livre n'est pas ouvert : ni lieu, ni commandes.
@@ -468,6 +527,10 @@ class _Entete extends ConsumerWidget {
             ],
           ),
         ),
+        if (onJouer case final VoidCallback jouer) ...<Widget>[
+          Ecart.hSm,
+          _Jouer(onPress: jouer),
+        ],
         if (r != null) ...<Widget>[
           Ecart.hSm,
           BoutonIcone(
@@ -540,8 +603,10 @@ class _Feuilletage extends StatelessWidget {
     required this.page,
     required this.onGlisse,
     required this.onAller,
+    required this.onJouer,
   });
 
+  final VoidCallback? onJouer;
   final LivreClasse livre;
   final ReglageLivre reglage;
   final PageController controleur;
@@ -624,6 +689,10 @@ class _Feuilletage extends StatelessWidget {
                 libelleSuivant: t.eleve.coran.pageSuivante,
                 onPrecedent: precedente,
                 onSuivant: suivante,
+                action: switch (onJouer) {
+                  final VoidCallback jouer => _Jouer(onPress: jouer),
+                  null => null,
+                },
               ),
             ),
           ),
@@ -641,8 +710,10 @@ class _PagesEncadrees extends StatelessWidget {
     required this.reglage,
     required this.page,
     required this.onAller,
+    required this.onJouer,
   });
 
+  final VoidCallback? onJouer;
   final LivreClasse livre;
   final ReglageLivre reglage;
   final int page;
@@ -659,7 +730,10 @@ class _PagesEncadrees extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints c) {
-        const double pied = AppSpacing.xxxl;
+        // « Jouer » demande une cible entiere : le pied s'ouvre un peu.
+        final double pied = onJouer == null
+            ? AppSpacing.xxxl
+            : AppSpacing.titreEcran;
         final double hauteur = c.maxHeight - pied;
         final double largeur = hauteur * _Feuille.rapport;
         final double place = c.maxWidth - 2 * (cible + AppSpacing.lg);
@@ -727,25 +801,32 @@ class _PagesEncadrees extends StatelessWidget {
             ),
             SizedBox(
               height: pied,
-              child: Center(
-                child: Text(
-                  fin == debut
-                      ? t.commun.formats.pageSur(
-                          page: debut,
-                          total: plan.dernier,
-                        )
-                      : t.livresClasse.pagesSur(
-                          debut: debut,
-                          fin: fin,
-                          total: plan.dernier,
-                        ),
-                  style: palette.inkMuted.applyTo(
-                    AppTypography.tabulaire(
-                      Theme.of(context).textTheme.bodySmall ??
-                          const TextStyle(),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Text(
+                    fin == debut
+                        ? t.commun.formats.pageSur(
+                            page: debut,
+                            total: plan.dernier,
+                          )
+                        : t.livresClasse.pagesSur(
+                            debut: debut,
+                            fin: fin,
+                            total: plan.dernier,
+                          ),
+                    style: palette.inkMuted.applyTo(
+                      AppTypography.tabulaire(
+                        Theme.of(context).textTheme.bodySmall ??
+                            const TextStyle(),
+                      ),
                     ),
                   ),
-                ),
+                  if (onJouer case final VoidCallback jouer) ...<Widget>[
+                    Ecart.hMd,
+                    _Jouer(onPress: jouer),
+                  ],
+                ],
               ),
             ),
           ],

@@ -19607,7 +19607,6 @@ class _Traductions$livresClasse$jeuPoints$ar extends Traductions$livresClasse$je
 	@override String get rejouer => 'العب مرة أخرى';
 	@override String get aToi => 'دورك';
 	@override String get aVous => 'دوركم';
-	@override String get suite => 'متابعة';
 	@override String get atchoum => 'آه… آه… عطسة!';
 	@override String get louange => 'الْحَمْدُ لِلَّهِ';
 	@override late final _Traductions$livresClasse$jeuPoints$enfant$ar enfant = _Traductions$livresClasse$jeuPoints$enfant$ar._(_root);
@@ -19616,7 +19615,6 @@ class _Traductions$livresClasse$jeuPoints$ar extends Traductions$livresClasse$je
 	@override late final _Traductions$livresClasse$jeuPoints$poser$ar poser = _Traductions$livresClasse$jeuPoints$poser$ar._(_root);
 	@override String cest({required Object nom}) => 'هذه ${nom}!';
 	@override String sansPoint({required Object nom}) => 'هذه بلا نقاط: إنها ${nom}.';
-	@override String get aRenforcer => 'يحتاج إلى تقوية';
 	@override String zoneDessus({required Object rang, required Object nom}) => 'فوق الحرف ${rang}، ${nom}';
 	@override String zoneDessous({required Object rang, required Object nom}) => 'تحت الحرف ${rang}، ${nom}';
 	@override Map<String, String> get lettres => {

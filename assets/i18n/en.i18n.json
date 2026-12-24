@@ -24229,7 +24229,6 @@
       "rejouer": "Play again",
       "aToi": "Your turn",
       "aVous": "Your turn",
-      "suite": "Continue",
       "atchoum": "Ah… ah… achoo!",
       "louange": "Praise be to Allah.",
       "enfant": {
@@ -24291,7 +24290,6 @@
       },
       "cest": "This is {nom}!",
       "sansPoint": "This one has no dot: it is {nom}.",
-      "aRenforcer": "To strengthen",
       "zoneDessus": "Above letter {rang}, {nom}",
       "zoneDessous": "Below letter {rang}, {nom}",
       "lettres(map)": {

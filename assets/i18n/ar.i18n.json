@@ -25544,7 +25544,6 @@
       "rejouer": "العب مرة أخرى",
       "aToi": "دورك",
       "aVous": "دوركم",
-      "suite": "متابعة",
       "atchoum": "آه… آه… عطسة!",
       "louange": "الْحَمْدُ لِلَّهِ",
       "enfant": {
@@ -25606,7 +25605,6 @@
       },
       "cest": "هذه {nom}!",
       "sansPoint": "هذه بلا نقاط: إنها {nom}.",
-      "aRenforcer": "يحتاج إلى تقوية",
       "zoneDessus": "فوق الحرف {rang}، {nom}",
       "zoneDessous": "تحت الحرف {rang}، {nom}",
       "lettres(map)": {

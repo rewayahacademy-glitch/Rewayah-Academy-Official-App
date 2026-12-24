@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/livres_classe/jeu_points_donnees.g.dart';
+import '../../core/livres_classe/lettres_du_jeu.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/partie_points.dart';
 import '../../core/theme/app_mouvement.dart';
@@ -400,6 +401,8 @@ class HistoirePoints extends ChangeNotifier {
   /// A l'eleve de jouer.
   void _laisserFaire() {
     _moment = MomentPoints.seul;
+    // Ce qu'il a rate pendant qu'on lui montrait ne compte pas.
+    _refus.clear();
     moteur
       ..ranger(ArrangementPoints.rangee)
       ..nommer(tout: true);

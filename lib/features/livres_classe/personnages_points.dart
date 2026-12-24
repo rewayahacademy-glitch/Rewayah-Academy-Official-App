@@ -349,37 +349,40 @@ class BullePoints extends StatelessWidget {
               : KeyedSubtree(key: cle, child: contenu),
         ),
       );
-      final double large = t.largeur + c.maxWidth - place - (cote ? corne : 0);
-      final double haut = math.max(
-        suite ? _fleche + 2 * _haut : 0,
-        t.hauteur + 2 * _haut,
+      final Size taille = Size(
+        math.min(
+          t.largeur + c.maxWidth - place - (cote ? corne : 0),
+          c.maxWidth,
+        ),
+        math.min(
+          math.max(suite ? _fleche + 2 * _haut : 0, t.hauteur + 2 * _haut),
+          c.maxHeight,
+        ),
       );
-      return Align(
-        alignment: alignement,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            pointe == PointeBulle.gauche ? corne : 0,
-            0,
-            pointe == PointeBulle.droite ? corne : 0,
-            pointe == PointeBulle.bas ? corne : 0,
-          ),
-          child: SizedBox(
-            width: math.min(large, c.maxWidth),
-            height: math.min(haut, c.maxHeight),
+      // La boite, moins la place de la pointe : du cote de celui qui parle.
+      final Rect ou = alignement.inscribe(
+        taille,
+        Offset(pointe == PointeBulle.gauche ? corne : 0, 0) &
+            Size(
+              c.maxWidth - (cote ? corne : 0),
+              c.maxHeight - (cote ? 0 : corne),
+            ),
+      );
+      return Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Positioned.fromRect(
+            rect: ou,
             child: CustomPaint(
               painter: _FondBulle(
                 couleur: paire.background,
                 pointe: pointe,
-                vers: switch (pointe) {
-                  PointeBulle.bas =>
-                    vers - (c.maxWidth - large) / 2 * (1 + alignement.x),
-                  _ => vers - (c.maxHeight - haut) / 2 * (1 + alignement.y),
-                },
+                vers: vers - (pointe == PointeBulle.bas ? ou.left : ou.top),
               ),
               child: Center(child: bulle),
             ),
           ),
-        ),
+        ],
       );
     },
   );
@@ -401,8 +404,8 @@ class TexteQuiTient {
   }) {
     // `Text` herite du style autour de lui : la mesure aussi.
     final TextStyle autour = DefaultTextStyle.of(context).style;
-    final TextStyle base = autour.merge(
-      Theme.of(context).textTheme.titleMedium,
+    final TextStyle base = AppTypography.avecNomsDeLettres(
+      autour.merge(Theme.of(context).textTheme.titleMedium),
     );
     TextStyle arabeDe(double t) => autour.merge(
       paire.applyTo(AppTypography.document(taille: t * 1.45, interligne: 1.5)),

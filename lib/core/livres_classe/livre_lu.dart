@@ -383,11 +383,7 @@ class ChapitreLivre {
 /// qu'elle remplit.
 class DegradeLivre {
   /// Cree un degrade.
-  DegradeLivre({
-    required this.debut,
-    required this.fin,
-    required this.arrets,
-  });
+  DegradeLivre({required this.debut, required this.fin, required this.arrets});
 
   /// L'abscisse de la premiere couleur.
   final double debut;

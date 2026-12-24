@@ -21,7 +21,11 @@ class PharePoints extends StatefulWidget {
     required this.nom,
     required this.aRenforcer,
     super.key,
+    this.polices = 0,
   });
+
+  /// Change quand une police arrive : les noms se recomposent.
+  final int polices;
 
   /// Le plan de l'ecran.
   final PlanPoints plan;
@@ -64,6 +68,12 @@ class _PharePointsEtat extends State<PharePoints>
   }
 
   @override
+  void didUpdateWidget(PharePoints ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.polices != widget.polices) setState(_ecritures.vider);
+  }
+
+  @override
   void dispose() {
     _lumieres.dispose();
     _ecritures.liberer();
@@ -90,6 +100,7 @@ class _PharePointsEtat extends State<PharePoints>
           aRenforcer: widget.aRenforcer,
           ecritures: _ecritures,
           lumieres: _lumieres,
+          polices: widget.polices,
         ),
       ),
     ),
@@ -105,7 +116,10 @@ class _PeintrePhare extends CustomPainter {
     required this.aRenforcer,
     required this.ecritures,
     required this.lumieres,
+    required this.polices,
   }) : super(repaint: lumieres);
+
+  final int polices;
 
   final PlanPoints plan;
   final EdgeInsets marges;
@@ -128,6 +142,7 @@ class _PeintrePhare extends CustomPainter {
   bool shouldRepaint(_PeintrePhare ancien) =>
       !identical(ancien.plan, plan) ||
       !identical(ancien.resultat, resultat) ||
+      ancien.polices != polices ||
       ancien.marges != marges;
 
   @override

@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../core/i18n/isolat_bidi.dart';
 import '../../core/livres_classe/jeu_points_donnees.g.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/partie_points.dart';
@@ -27,7 +29,11 @@ class ScenePoints extends StatefulWidget {
     super.key,
     this.onToucher,
     this.mentions = const <int, String>{},
+    this.polices = 0,
   });
+
+  /// Change quand une police arrive : les noms se recomposent.
+  final int polices;
 
   /// Ce qui bouge.
   final MoteurPoints moteur;
@@ -82,6 +88,7 @@ class _ScenePointsEtat extends State<ScenePoints>
   @override
   void didUpdateWidget(ScenePoints ancien) {
     super.didUpdateWidget(ancien);
+    if (ancien.polices != widget.polices) _ecritures.vider();
     if (!identical(ancien.moteur, widget.moteur)) {
       ancien.moteur.removeListener(_reveiller);
       _m.addListener(_reveiller);
@@ -111,6 +118,24 @@ class _ScenePointsEtat extends State<ScenePoints>
     if (_m.repos) _horloge.stop();
   }
 
+  /// La souris dit ce qu'elle peut faire : prendre un point, toucher une
+  /// lettre, passer la phrase.
+  MouseCursor _curseur = MouseCursor.defer;
+
+  void _survoler(PointerHoverEvent e) => _pointer(
+    !widget.actif
+        ? MouseCursor.defer
+        : _m.pointSous(e.localPosition) != null
+        ? SystemMouseCursors.grab
+        : _m.zoneSous(e.localPosition) != null
+        ? SystemMouseCursors.click
+        : MouseCursor.defer,
+  );
+
+  void _pointer(MouseCursor c) {
+    if (c != _curseur) setState(() => _curseur = c);
+  }
+
   void _bas(PointerDownEvent e) {
     if (_doigt != null) return;
     if (!widget.actif) {
@@ -125,6 +150,7 @@ class _ScenePointsEtat extends State<ScenePoints>
     if (point != null) {
       _pris = true;
       _m.prendre(point);
+      if (_souris) _pointer(SystemMouseCursors.grabbing);
       return;
     }
     // Sans glisser : toucher au-dessus ou au-dessous d'une lettre y pose le
@@ -154,6 +180,7 @@ class _ScenePointsEtat extends State<ScenePoints>
         // Un simple toucher : un point pose revient ; un point libre reste.
         : null;
     _m.liberer();
+    if (_souris) _pointer(MouseCursor.defer);
     widget.onDepose(point, ou);
   }
 
@@ -171,7 +198,8 @@ class _ScenePointsEtat extends State<ScenePoints>
 
   @override
   Widget build(BuildContext context) => MouseRegion(
-    cursor: widget.actif ? SystemMouseCursors.grab : MouseCursor.defer,
+    cursor: _curseur,
+    onHover: _survoler,
     child: Listener(
       behavior: HitTestBehavior.opaque,
       onPointerDown: _bas,
@@ -188,6 +216,7 @@ class _ScenePointsEtat extends State<ScenePoints>
             ecritures: _ecritures,
             nom: widget.nom,
             mentions: widget.mentions,
+            polices: widget.polices,
           ),
         ),
       ),
@@ -228,14 +257,9 @@ class EcrituresPoints {
       _noms[(texte, couleur)] ??= TextPainter(
         text: TextSpan(
           text: texte,
-          style: AppTypography.livreClasse(
-            famille: AppFontFamily.titre,
-            taille: 100,
-            graisse: 700,
-            couleur: couleur,
-          ),
+          style: AppTypography.nomDeLettre(taille: 100, couleur: couleur),
         ),
-        textDirection: TextDirection.ltr,
+        textDirection: sensDuTexte(texte) ?? TextDirection.ltr,
         textScaler: TextScaler.noScaling,
         maxLines: 1,
       )..layout();
@@ -253,14 +277,21 @@ class EcrituresPoints {
     return (haut, bas);
   }
 
-  /// Libere les textes.
-  void liberer() {
+  /// Oublie les textes : une police vient d'arriver, ils se recomposent.
+  void vider() {
     for (final TextPainter t in <TextPainter>[
       ..._lettres.values,
       ..._noms.values,
     ]) {
       t.dispose();
     }
+    _lettres.clear();
+    _noms.clear();
+  }
+
+  /// Libere les textes.
+  void liberer() {
+    vider();
     textes.liberer();
   }
 
@@ -314,7 +345,10 @@ class _PeintreScene extends CustomPainter {
     required this.ecritures,
     required this.nom,
     required this.mentions,
+    required this.polices,
   }) : super(repaint: moteur);
+
+  final int polices;
 
   final MoteurPoints moteur;
   final AppPaletteJeu palette;
@@ -327,7 +361,8 @@ class _PeintreScene extends CustomPainter {
   bool shouldRepaint(_PeintreScene ancien) =>
       !identical(ancien.moteur, moteur) ||
       ancien.palette != palette ||
-      !identical(ancien.mentions, mentions);
+      ancien.polices != polices ||
+      !mapEquals(ancien.mentions, mentions);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -384,35 +419,52 @@ class _PeintreScene extends CustomPainter {
     final bool seule =
         moteur.arrangement == ArrangementPoints.seule &&
         l.rang == moteur.devant;
-    final bool loin = moteur.arrangement == ArrangementPoints.seule && !seule;
-    if (loin) return;
-    final double corps = seule ? em * 0.27 : em * 0.3;
-    final double gauche = l.place.dx + em * 0.47;
-    final double permis = seule
-        ? plan.zone.right - gauche - 4
-        : plan.zone.width / moteur.lettres.length - 8;
-    final double k = math.min(corps / 100, permis / t.width);
-    canvas
-      ..save()
-      ..translate(
-        seule ? gauche : l.place.dx - t.width * k / 2,
-        seule ? l.place.dy - t.height * k * 0.5 : l.place.dy + em * 0.5,
-      )
-      ..scale(k);
-    t.paint(canvas, Offset.zero);
-    canvas.restore();
+    if (moteur.arrangement == ArrangementPoints.seule && !seule) return;
+    if (seule) {
+      final double gauche = l.place.dx + (plan.lettres.cote + 0.1) * em;
+      final double k = math.min(
+        PlanPoints.nomSeule * em / t.height,
+        (plan.zone.right - 4 - gauche) / t.width,
+      );
+      _ecrire(canvas, t, Offset(gauche, l.place.dy - t.height * k / 2), k);
+      return;
+    }
+    // Entre ses voisines, et loin du bord de l'ecran.
+    final double permis = math.min(
+      plan.lettres.pas * plan.em - 8,
+      plan.lettres.bord * plan.em,
+    );
+    final double k = math.min(
+      EtenduePoints.hauteurNom * em / t.height,
+      permis / t.width,
+    );
+    final double haut = l.place.dy + plan.lettres.nom * em;
+    _ecrire(canvas, t, Offset(l.place.dx - t.width * k / 2, haut), k);
     final String? mention = mentions[l.rang];
     if (mention == null) return;
     final TextPainter m = ecritures.nom(mention, palette.lettre);
-    final double km = math.min(em * 0.15 / 100, permis / m.width);
+    final double km = math.min(
+      EtenduePoints.hauteurMention * em / m.height,
+      permis / m.width,
+    );
+    _ecrire(
+      canvas,
+      m,
+      Offset(
+        l.place.dx - m.width * km / 2,
+        haut + EtenduePoints.hauteurNom * em,
+      ),
+      km,
+    );
+  }
+
+  /// Un mot, son coin en [ou], a l'echelle [k].
+  static void _ecrire(Canvas canvas, TextPainter t, Offset ou, double k) {
     canvas
       ..save()
-      ..translate(
-        l.place.dx - m.width * km / 2,
-        l.place.dy + em * 0.5 + t.height * k,
-      )
-      ..scale(km);
-    m.paint(canvas, Offset.zero);
+      ..translate(ou.dx, ou.dy)
+      ..scale(k);
+    t.paint(canvas, Offset.zero);
     canvas.restore();
   }
 
