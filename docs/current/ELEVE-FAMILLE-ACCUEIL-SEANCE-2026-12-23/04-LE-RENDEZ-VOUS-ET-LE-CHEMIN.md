@@ -35,6 +35,7 @@ Une ligne sans fait ne s'affiche pas. Le parent ne lit jamais un autre enfant de
 | L'heure et le temps qui reste | Plusieurs lignes et un cadre | En grand, en tête de la carte |
 | « Mon enseignant », la durée | Sur l'accueil de l'adulte | Le nom en tête de la carte ; la durée sur la page de la classe |
 | « Dernière séance » (parent) | Une carte à part | Une ligne du rendez-vous |
+| Ouvrir la classe (parent) | Toucher toute la carte | Le lien « Voir la classe », dans la carte : elle porte maintenant d'autres gestes |
 | « Le chemin » | N'existait pas | Une carte sous le rendez-vous |
 
 Ne bougent pas : « Rejoindre », sa couleur et sa place ; la lumière violette de la carte de l'enfant à l'heure du cours ; la barre de navigation.
