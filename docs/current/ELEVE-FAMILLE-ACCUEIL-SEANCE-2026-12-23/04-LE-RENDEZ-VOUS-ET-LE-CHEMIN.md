@@ -1,0 +1,47 @@
+# « Le rendez-vous » et « Le chemin » : l'accueil de l'élève et de la famille (24/12/2026)
+
+Suite du constat de la PR #1072. Dessins 1, 2 et 5 retenus par le pilote le 24/12/2026.
+
+## 0. Ce qui n'est pas prouvé, d'abord
+
+- Rien n'a été essayé en production ni sur un vrai téléphone. Les images viennent de comptes fictifs.
+- **« Ouvrir la page » chez le parent attend la PR de la Bibliothèque**, qui ouvre le lecteur du Coran au parent. Sans elle, l'application
+  refuse cette page au parent et le ramène à l'accueil. Cette PR-là passe donc avant celle-ci.
+- La page ouverte est celle de la dernière séance de l'élève. « La page de la classe » viendra de la Bibliothèque.
+
+## 1. Ce que dit « Le rendez-vous »
+
+| Ligne | Quand elle s'affiche |
+| :-- | :-- |
+| La classe et l'enseignant, l'heure en grand, « dans 4 min » | Toujours. Demain : « Demain à 18:00 » ; plus tard : « Lundi à 18:00 », « dans 4 jours » |
+| « Votre enseignant est en classe. » | Quand le serveur le dit |
+| « La dernière fois, lundi 5 octobre : Karim a suivi » (parent) | Quand l'enseignant a envoyé son point. S'il a noté « à renforcer » : « Relire ce qui a été vu », jamais un reproche |
+| « On reprend : page 602, Quraych », « Ouvrir la page » | Quand la page est connue |
+| « À revoir avant le cours », « Réviser » | Quand un passage est donné |
+| « Votre premier cours » et la première étape | Avant la première séance |
+
+Une ligne sans fait ne s'affiche pas. Le parent ne lit jamais un autre enfant de la classe.
+
+## 2. Ce que dit « Le chemin »
+
+- Les 17 sourates des bases, un rond par sourate : validée, la prochaine, à venir. Avant les sourates : l'étape en cours sur le total.
+- L'enfant lit « Tu as validé 5 sourates » et ouvre la prochaine. L'adulte et le parent lisent le nombre et la prochaine.
+- Le serveur dit ce qui est validé ; l'application ne calcule rien. Ni date, ni score, ni comparaison.
+
+## 3. Ce qui bouge par rapport à l'application actuelle
+
+| Élément | Avant | Maintenant |
+| :-- | :-- | :-- |
+| L'heure et le temps qui reste | Plusieurs lignes et un cadre | En grand, en tête de la carte |
+| « Mon enseignant », la durée | Sur l'accueil de l'adulte | Le nom en tête de la carte ; la durée sur la page de la classe |
+| « Dernière séance » (parent) | Une carte à part | Une ligne du rendez-vous |
+| « Le chemin » | N'existait pas | Une carte sous le rendez-vous |
+
+Ne bougent pas : « Rejoindre », sa couleur et sa place ; la lumière violette de la carte de l'enfant à l'heure du cours ; la barre de navigation.
+
+## 4. Quand ça ne marche pas
+
+Si la dernière séance, la page ou le chemin ne se lisent pas, leur ligne ou leur carte manque ; l'heure et « Rejoindre » restent. Aucune
+migration : tout vient de lectures qui existent déjà.
+
+Images : `docs/current/captures/E2E/CARTES-ELEVE-FAMILLE/`.
