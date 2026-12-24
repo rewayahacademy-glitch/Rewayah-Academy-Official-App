@@ -1,0 +1,39 @@
+# « Reprendre » : la Bibliothèque sait où chacun s'est arrêté (24/12/2026)
+
+Le directeur, le 24/12/2026 : « Il faut que la bibliothèque soit hyper intelligente… dire où la personne s'est arrêtée,
+dernière visite, et où reprendre […] retenir le dernier document ouvert. »
+
+## D'abord : ce qui n'est pas prouvé
+
+- Personne ne l'a encore essayé sur un vrai téléphone. Les images viennent des tests de l'application : les vraies pages,
+  les vraies polices, des personnes inventées.
+- Deux petites migrations vont avec cette demande. **Elles ne sont pas installées.** Sans elles, l'application garde les
+  places sur l'appareil, comme aujourd'hui ; elle ne montre ni les enfants d'un parent, ni « avec un parent ».
+- La lecture suivie d'un appareil à l'autre est vérifiée par des essais, pas encore avec deux vrais appareils.
+
+## Ce qui bouge par rapport à l'application actuelle
+
+| N° | Où | Avant → après | Pourquoi | Image |
+| :-- | :-- | :-- | :-- | :-- |
+| 1 | Bibliothèque, tout en haut : l'élève, le parent, l'enseignant | Rien ne disait où l'on en était : une carte « Continuer » était écrite, mais rien ne la remplissait, personne ne l'a jamais vue (vérifié en base le 24/12 : aucune place gardée). → Une carte « Reprendre » : le dernier document, l'endroit en mots, la page, et depuis quand. Un toucher l'ouvre à cet endroit. Tant que rien n'est commencé, il n'y a pas de carte | « où reprendre » | `eleve-*` |
+| 2 | Bibliothèque du parent | Un parent et ses enfants avaient la même place. → « Qui lit ? » : lui, ou l'un de ses enfants. La carte et les pages sous les couvertures sont alors celles de l'enfant. Sans enfant, rien ne s'ajoute | Une place n'a de sens que pour une personne | `parent-*`, `parent-avec-aicha-*` |
+| 3 | Sous la couverture d'un document commencé | Rien. → « Page 34 sur 275 » | « où la personne s'est arrêtée » | `eleve-*` |
+| 4 | Le Coran, hors d'un cours | Il s'ouvrait à la page 1 ; un petit bouton, quelques secondes, proposait la dernière page. → Il s'ouvre à la dernière page lue ; « Page 1 » et « Aller à » restent à un geste. **En séance, rien ne change** | Accordé par le pilote, le 24/12 | `coran-derniere-page-*` |
+| 5 | Le Coran, au téléphone | Tourner une page au doigt ne gardait jamais la place. → Elle se garde | Un défaut d'aujourd'hui | le geste ne se voit pas sur une image |
+| 6 | Un livre de classe | Il demandait « garçon ou fille ? », et un adolescent recevait la taille des enfants. → Il prend la taille et les dessins que dit le profil ; il ne demande que ce que le profil ne sait pas | « jamais redemander ce que le profil sait » (pilote, le 24/12) | `livre-avec-aicha-390` |
+| 7 | « Aller à », dans un livre | La page quittée était perdue. → « Revenir où j'étais », dans les deux sens | Un saut n'est pas une lecture | `aller-a-revenir-390` |
+| 8 | Une place avancée par un parent | Elle passait pour celle de l'enfant. → « lu avec un parent », sur la carte, sur la fiche de l'élève et dans le cahier de l'enseignant | « pour que l'enseignant ne la prenne pas pour une lecture de l'élève seul » (pilote, le 24/12) | `enseignant/*` |
+| 9 | La place, l'affichage, la grille ou la liste | Gardés sur l'appareil. → Ils suivent la personne, d'un appareil à l'autre | « retenir le dernier document ouvert » | rien à voir |
+| 10 | Un livre dessiné qui reçoit de nouvelles pages (#1131, #1132, #1133) | On le rouvrait quelques pages plus tôt. → On retrouve sa page, à son nouveau numéro ; une Classe aussi | Demandé par le pilote, le 24/12 | rien à voir |
+
+Rien d'autre ne change de place : la carte s'ajoute au-dessus, et part avec la page quand on descend.
+
+## Trois règles
+
+- **Regarder n'écrit rien.** Une page compte quand elle est restée une seconde sous les yeux. Celles qu'on passe ne
+  comptent pas ; ouvrir la Bibliothèque ou une carte non plus.
+- **La lecture la plus récente gagne.** Sans réseau, la place attend sur l'appareil et part ensuite.
+- **Sur un appareil partagé, ni le prénom ni l'identifiant d'un enfant ne sont écrits.** Un autre compte ne voit rien.
+
+Les images se refont avec
+`CAPTURE_DIR=<dossier> flutter test test/capture/reprendre_capture_test.dart test/capture/projection_eleves_capture_test.dart`.

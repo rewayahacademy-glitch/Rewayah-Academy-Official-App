@@ -139,6 +139,28 @@ void main() {
     });
   });
 
+  test(
+    'relire le compte n y ecrit rien : une place deja partie ne repart pas',
+    () {
+      fakeAsync((FakeAsync async) {
+        final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+        carnet.noter(_place('lu'));
+        async.elapse(AppDelais.envoiDeLaPlace);
+        expect(compte.envois, hasLength(1));
+        final int lectures = compte.appels.length;
+
+        // La Bibliotheque se rouvre, deux fois.
+        for (int i = 0; i < 2; i++) {
+          unawaited(carnet.relire());
+          async.elapse(const Duration(minutes: 1));
+        }
+        expect(compte.appels.length, lectures + 2);
+        expect(compte.envois, hasLength(1));
+        expect(endroit(c), 'lu');
+      });
+    },
+  );
+
   test('le livre se ferme : la place part sans attendre', () {
     fakeAsync((FakeAsync async) {
       final (_, ControleurCarnet carnet) = ouvrir(async);
@@ -409,6 +431,32 @@ void main() {
         );
       });
     });
+
+    test(
+      'hors ligne aussi, la place de l enfant dit tout de suite qu un parent '
+      'lisait',
+      () {
+        fakeAsync((FakeAsync async) {
+          final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+          compte.panne = true;
+          carnet.noter(_place('a deux'), lecteur: _aicha);
+          bool dit() => c
+              .read(carnetLectureProvider)
+              .de(_aicha)
+              .places[_livre]!
+              .avecUnParent;
+          expect(dit(), isTrue);
+          async.elapse(const Duration(minutes: 1));
+          expect(dit(), isTrue);
+          // Sa propre lecture, elle, ne le dit pas.
+          carnet.noter(_place('seul'));
+          expect(
+            c.read(carnetLectureProvider).moi.places[_livre]!.avecUnParent,
+            isFalse,
+          );
+        });
+      },
+    );
 
     test('ni le nom ni l identifiant d un enfant ne vont sur le disque ; sa '
         'place, si, et elle repart', () {

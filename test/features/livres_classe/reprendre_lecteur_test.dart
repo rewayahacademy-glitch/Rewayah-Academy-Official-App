@@ -285,6 +285,25 @@ void main() {
     expect(_gardee(compte, LivreClasse.priere), 4);
   });
 
+  testWidgets('tourner une page et fermer aussitot : elle n a pas ete lue, la '
+      'place ne bouge pas', (WidgetTester tester) async {
+    final FauxMaLecture compte = FauxMaLecture(
+      moi: LectureDe(
+        mode: const ReglageLivre().garde,
+        places: placesDe(<PlaceLecture>[_arrete(LivreClasse.priere, 9)]),
+      ),
+    );
+    await _ouvrir(tester, LivreClasse.priere, compte);
+    await tester.pump(AppDelais.pageLue * 2);
+    await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
+    await tester.pump(AppDelais.pageLue ~/ 2);
+    _livreOuvert.value = false;
+    await tester.pumpAndSettle();
+    await tester.pump(AppDelais.envoiDeLaPlace * 2);
+    await tester.pumpAndSettle();
+    expect(_gardee(compte, LivreClasse.priere), 9);
+  });
+
   testWidgets('« Aller a » garde la page quittee a un geste, dans les deux '
       'sens', (WidgetTester tester) async {
     final FauxMaLecture compte = FauxMaLecture(
@@ -361,7 +380,8 @@ void main() {
             partie: e.key,
             pages: <String>['${e.key.name}-enfants-h', ?empreinte].join('@'),
             page: page,
-            lieu: const LieuLivre(1),
+            // Son moment d'avant n'a plus le meme rang : seule la page compte.
+            lieu: const LieuLivre(2),
           ).garde,
         );
         final FauxMaLecture compte = FauxMaLecture(

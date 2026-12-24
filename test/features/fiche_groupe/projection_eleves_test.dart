@@ -204,58 +204,66 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    for (final (String cas, int statut, String code, Object? attendu)
-        in const <(String, int, String, Object?)>[
-          ('la base ne connait pas encore la fonction', 404, 'PGRST202', false),
-          ('la lecture echoue', 500, 'XX000', null),
+    for (final (String cas, int statut, Object corps, bool? attendu)
+        in const <(String, int, Object, bool?)>[
+          (
+            'le serveur dit que oui : la page le dit',
+            200,
+            <String>['e1'],
+            true,
+          ),
+          (
+            'la base ne connait pas encore la fonction : comme avant',
+            404,
+            <String, String>{'code': 'PGRST202', 'message': 'non'},
+            false,
+          ),
+          (
+            'la lecture echoue : rien ne s affiche plutot que « lue seul »',
+            500,
+            <String, String>{'code': 'XX000', 'message': 'non'},
+            null,
+          ),
         ]) {
-      test(
-        '$cas : ${attendu == null ? 'rien ne s affiche plutot que « lue '
-                  'seul »' : 'la page se dit comme avant'}',
-        () async {
-          final List<String> appels = <String>[];
-          final SupabaseClient client = SupabaseClient(
-            'https://faux-projet.supabase.co',
-            'cle-factice',
-            authOptions: const AuthClientOptions(autoRefreshToken: false),
-            httpClient: MockClient((http.Request r) async {
-              appels.add(r.url.pathSegments.last);
-              http.Response rendre(Object? corps, [int s = 200]) =>
-                  http.Response(
-                    jsonEncode(corps),
-                    s,
-                    request: r,
-                    headers: <String, String>{
-                      'content-type': 'application/json; charset=utf-8',
-                    },
-                  );
-              return r.url.path.endsWith('coran_lu_avec_un_parent')
-                  ? rendre(<String, Object?>{
-                      'code': code,
-                      'message': 'non',
-                    }, statut)
-                  : rendre(<Object?>[
-                      <String, Object?>{'student_id': 'e1', 'resume_page': 24},
-                    ]);
-            }),
-          );
-          addTearDown(client.dispose);
-          final Future<Map<String, LigneProjectionEleve>> lues =
-              ProjectionsElevesSupabase(client).projectionsDeLaClasse('g1');
-          if (attendu == null) {
-            await expectLater(lues, throwsA(isA<PostgrestException>()));
-          } else {
-            expect((await lues)['e1']!.avecUnParent, attendu);
-          }
-          expect(
-            appels,
-            unorderedEquals(<String>[
-              'groupe_roster_enseignant',
-              'coran_lu_avec_un_parent',
-            ]),
-          );
-        },
-      );
+      test(cas, () async {
+        final List<String> appels = <String>[];
+        final SupabaseClient client = SupabaseClient(
+          'https://faux-projet.supabase.co',
+          'cle-factice',
+          authOptions: const AuthClientOptions(autoRefreshToken: false),
+          httpClient: MockClient((http.Request r) async {
+            appels.add(r.url.pathSegments.last);
+            http.Response rendre(Object? rendu, [int s = 200]) => http.Response(
+              jsonEncode(rendu),
+              s,
+              request: r,
+              headers: <String, String>{
+                'content-type': 'application/json; charset=utf-8',
+              },
+            );
+            return r.url.path.endsWith('coran_lu_avec_un_parent')
+                ? rendre(corps, statut)
+                : rendre(<Object?>[
+                    <String, Object?>{'student_id': 'e1', 'resume_page': 24},
+                  ]);
+          }),
+        );
+        addTearDown(client.dispose);
+        final Future<Map<String, LigneProjectionEleve>> lues =
+            ProjectionsElevesSupabase(client).projectionsDeLaClasse('g1');
+        if (attendu == null) {
+          await expectLater(lues, throwsA(isA<PostgrestException>()));
+        } else {
+          expect((await lues)['e1']!.avecUnParent, attendu);
+        }
+        expect(
+          appels,
+          unorderedEquals(<String>[
+            'groupe_roster_enseignant',
+            'coran_lu_avec_un_parent',
+          ]),
+        );
+      });
     }
   });
 
