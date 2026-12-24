@@ -120,34 +120,31 @@ void main() {
       },
     );
 
-    test(
-      'une seance que le serveur dit en cours : prolongee dans la grace, '
-      'terminee apres (S08)',
-      () {
-        final SeanceFamille enCours = seanceFictive(
-          debutUtc: _t0,
-          statut: StatutSeance.enCours,
-        );
+    test('une seance que le serveur dit en cours : prolongee dans la grace, '
+        'terminee apres (S08)', () {
+      final SeanceFamille enCours = seanceFictive(
+        debutUtc: _t0,
+        statut: StatutSeance.enCours,
+      );
 
-        // Dans la grace (fin prevue passee, fin + grace non atteinte).
-        expect(
-          _etat(enCours, const Duration(minutes: 50)),
-          EtatSeanceFamille.prolongee,
-        );
-        // Apres fin + grace, la seance est terminee meme si le serveur dit
-        // encore « en cours » ; l'ancien comportement laissait le bouton actif
-        // indefiniment.
-        expect(
-          _etat(enCours, const Duration(minutes: 90)),
-          EtatSeanceFamille.terminee,
-        );
-        // Ouverte par l'enseignant avant la fenetre : la salle est ouverte.
-        expect(
-          _etat(enCours, const Duration(minutes: -30)),
-          EtatSeanceFamille.salleOuverte,
-        );
-      },
-    );
+      // Dans la grace (fin prevue passee, fin + grace non atteinte).
+      expect(
+        _etat(enCours, const Duration(minutes: 50)),
+        EtatSeanceFamille.prolongee,
+      );
+      // Apres fin + grace, la seance est terminee meme si le serveur dit
+      // encore « en cours » ; l'ancien comportement laissait le bouton actif
+      // indefiniment.
+      expect(
+        _etat(enCours, const Duration(minutes: 90)),
+        EtatSeanceFamille.terminee,
+      );
+      // Ouverte par l'enseignant avant la fenetre : la salle est ouverte.
+      expect(
+        _etat(enCours, const Duration(minutes: -30)),
+        EtatSeanceFamille.salleOuverte,
+      );
+    });
 
     test('fin et grace passees sans statut clos : terminee', () {
       expect(
@@ -221,6 +218,26 @@ void main() {
         EtatSeanceFamille.horaireIncertain,
       );
       expect(_restant(sansFenetre, const Duration(minutes: -30)), isNull);
+    });
+
+    test('apres l heure de fin, une fenetre illisible ne demande plus de '
+        'verifier l ouverture de la salle', () {
+      final Duration apres = seanceFictive(debutUtc: _t0).dureePrevue;
+      expect(
+        _etat(seanceFictive(debutUtc: _t0, avecHorloge: false), apres),
+        EtatSeanceFamille.terminee,
+      );
+      expect(
+        _etat(
+          seanceFictive(
+            debutUtc: _t0,
+            avecHorloge: false,
+            statut: StatutSeance.enCours,
+          ),
+          apres,
+        ),
+        EtatSeanceFamille.prolongee,
+      );
     });
 
     test('sans horloge, un statut annule ou clos tranche encore', () {

@@ -18,7 +18,9 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/seance_annulee/motif_annulation.dart';
+import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
+import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_metriques.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
@@ -35,6 +37,7 @@ import 'package:rewayah_academy/features/accueil_eleve/accueil_eleve_page.dart';
 import '../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../support/annonces.dart';
 import '../support/aucun_mot_coupe.dart';
+import '../support/demo/classe_demo.dart';
 import '../support/fausse_presence_enseignant.dart';
 import '../support/harnais.dart';
 import '../support/hors_ligne_une_fois.dart';
@@ -54,6 +57,7 @@ Seance _cours({
   String id = 's1',
   StatutSeance statut = StatutSeance.planifiee,
   MotifAnnulation? motif,
+  String? groupeId,
 }) => Seance(
   id: id,
   debut: debut,
@@ -66,6 +70,7 @@ Seance _cours({
   enseignantPrenom: 'Aminata',
   enseignantIdentifiant: 'TEACH-AD-000001',
   motifAnnulation: motif,
+  groupeId: groupeId,
 );
 
 /// Le planning qui compte ses lectures.
@@ -201,6 +206,63 @@ void main() {
         findsOneWidget,
       );
     });
+
+    for (final (String cas, String titulaire, String attendu)
+        in <(String, String, String)>[
+          (
+            'l enseignant de la classe : Sayyid',
+            _enseignantId,
+            'Sayyid Aminata',
+          ),
+          ('un remplacant : son titre n est pas connu', 'autre', 'Aminata'),
+        ]) {
+      testWidgets('« Avec » $cas', (WidgetTester tester) async {
+        final DateTime debut = _maintenant.add(const Duration(minutes: 25));
+        final GroupSummaryVM modele = DonneesClasseDemo.groupe(
+          EtatDemoClasse.fenetreOuverte,
+        );
+        await tester.pumpWidget(
+          hote(
+            _ecran(),
+            surcharges: <Override>[
+              ..._surcharges(
+                planning: FauxServicePlanning()
+                  ..seancesRendues = <Seance>[
+                    _cours(
+                      debut: debut,
+                      fin: debut.add(const Duration(minutes: 60)),
+                      groupeId: 'g1',
+                    ),
+                  ],
+              ),
+              groupeProvider('g1').overrideWith(
+                (_) async => GroupSummaryVM(
+                  groupeId: 'g1',
+                  libelle: modele.libelle,
+                  couleurJeton: modele.couleurJeton,
+                  enseignant: EnseignantVM(
+                    enseignantId: titulaire,
+                    titre: TitreEnseignant.sayyid,
+                    nomAffichage: 'Aminata',
+                  ),
+                  nomCours: modele.nomCours,
+                  niveauHumain: modele.niveauHumain,
+                  nombreMembres: modele.nombreMembres,
+                  seuilMax: modele.seuilMax,
+                  typePublic: modele.typePublic,
+                  actif: true,
+                ),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text(t.eleve.accueil.avec(prenom: attendu)),
+          findsOneWidget,
+        );
+      });
+    }
 
     testWidgets('a moins de cinq minutes, le bloc devient violet et pulse', (
       WidgetTester tester,

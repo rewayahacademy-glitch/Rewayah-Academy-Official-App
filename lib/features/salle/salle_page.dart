@@ -823,6 +823,21 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return lecture.value;
   }
 
+  /// Vrai pendant la premiere lecture de l'attente : le serveur n'a pas encore
+  /// dit si l'enseignant est la, l'ecran ne le suppose pas absent.
+  bool _attenteEnLecture(VueSalle vue) {
+    if (vue.role != RoleSalle.eleve ||
+        _apresLaFin ||
+        vue.dominant != null ||
+        vue.autres.isNotEmpty) {
+      return false;
+    }
+    final AsyncValue<EtatAttenteSalle> lecture = ref.watch(
+      etatAttenteSalleProvider(widget.seanceId),
+    );
+    return !lecture.hasValue && !lecture.hasError;
+  }
+
   void _arreterRelectureAttente() {
     _relireAttente?.cancel();
     _relireAttente = null;
@@ -1258,6 +1273,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
 
   @override
   void dispose() {
+    _verifierAbsence?.cancel();
     // La page se desabonne ; la seance de l'appel continue (salle reduite),
     // seule celle de la page seule meurt avec elle.
     _seanceSuivie?.removeListener(_seanceChange);
@@ -2439,9 +2455,42 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       // Seul dans la salle, la scene d'attente dit deja « Votre professeur
       // n'est pas encore arrive » : l'annonce de tete ne le redit pas.
       seul: !liste.any((ParticipantSalle p) => !p.estLocal),
+      absenceConfirmee: _absenceConfirmee,
       tutoie: _tutoieSalle,
     );
     if (annonce != null) _annoncer(annonce);
+    if (enseignantDansLaSalle(liste)) {
+      _verifierAbsence?.cancel();
+      _verifierAbsence = null;
+    } else if (!_absenceConfirmee && _verifierAbsence == null) {
+      _verifierAbsence = Timer(Duration.zero, _confirmerAbsence);
+    }
+  }
+
+  /// Le serveur a dit que l'enseignant n'est pas en classe. Un camarade peut
+  /// apparaitre avant l'enseignant dans la liste de la salle : sans cette
+  /// reponse, « pas encore arrive » serait une supposition.
+  bool _absenceConfirmee = false;
+  Timer? _verifierAbsence;
+
+  Future<void> _confirmerAbsence() async {
+    bool present = false;
+    try {
+      final EtatAttenteSalle etat = await ref
+          .read(portSalleAttenteProvider)
+          .lire(widget.seanceId);
+      present = etat.enseignantPresent ?? false;
+    } on Object {
+      // Le serveur ne le dit pas : la liste de la salle decide, comme avant.
+    }
+    if (!mounted || _verifierAbsence == null) return;
+    if (present) {
+      _verifierAbsence = Timer(rythmeAttente, _confirmerAbsence);
+      return;
+    }
+    _absenceConfirmee = true;
+    _verifierAbsence = null;
+    _veillerEnseignant(_participants);
   }
 
   /// Pourquoi le serveur a retire cet observateur. LiveKit ne dit que «
@@ -3098,6 +3147,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         // Ce qui se passe vraiment (remplacant recherche ou qui arrive, seance
         // reportee ou annulee), lu au serveur pour l'eleve.
         attente: _attenteServie(vue),
+        attenteEnLecture: _attenteEnLecture(vue),
         attendu: enseignant ? null : seance.nomEnseignant,
         // La meme reponse que le panneau des eleves.
         eleveInterrompu:
@@ -4730,6 +4780,7 @@ class VeilleEnseignant {
   AnnonceGeste? observer({
     required bool enseignantPresent,
     bool seul = false,
+    bool absenceConfirmee = true,
     bool tutoie = false,
   }) {
     if (enseignantPresent) {
@@ -4738,7 +4789,7 @@ class VeilleEnseignant {
       return null;
     }
     if (_dit) return null;
-    if (!_vu && seul) return null;
+    if (!_vu && (seul || !absenceConfirmee)) return null;
     _dit = true;
     return _vu
         ? AnnonceGeste(

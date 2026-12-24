@@ -206,6 +206,13 @@ EtatSeanceFamille etatSeanceFamille(
   final FenetreSeance? fenetre = seance.fenetre;
   final DateTime? maintenant = maintenantServeurUtc?.toUtc();
   if (fenetre == null || maintenant == null) {
+    // La fin prevue est passee a l'heure du serveur : il n'y a plus d'ouverture
+    // a verifier, meme quand la fenetre de la seance ne se lit plus.
+    if (maintenant != null && !maintenant.isBefore(seance.finPrevueUtc)) {
+      return statut == StatutSeance.enCours
+          ? EtatSeanceFamille.prolongee
+          : EtatSeanceFamille.terminee;
+    }
     return EtatSeanceFamille.horaireIncertain;
   }
 

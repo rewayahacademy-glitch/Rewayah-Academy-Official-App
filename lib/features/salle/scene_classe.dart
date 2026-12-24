@@ -61,7 +61,12 @@ class SceneClasse extends StatelessWidget {
     this.actionApresFin,
     this.pause,
     this.attente,
+    this.attenteEnLecture = false,
   });
+
+  /// Vrai tant que le serveur n'a pas encore dit qui est la (premiere lecture) :
+  /// la scene n'affirme alors rien sur l'enseignant.
+  final bool attenteEnLecture;
 
   /// L'etat d'attente de la seance, tel que le serveur le rend
   /// (`salle_etat_attente`), lu pour l'eleve et pour le tuteur qui observe tant
@@ -276,6 +281,7 @@ class SceneClasse extends StatelessWidget {
         construireSeul: (GlobalKey cle, {required bool premier}) => _Seul(
           role: vue.role,
           attente: attente,
+          attenteEnLecture: attenteEnLecture,
           eleveInterrompu: eleveInterrompu,
           apresLaFin: apresLaFin,
           attendu: attendu,
@@ -620,6 +626,7 @@ class _Seul extends StatelessWidget {
   const _Seul({
     required this.role,
     this.attente,
+    this.attenteEnLecture = false,
     this.eleveInterrompu = false,
     this.apresLaFin = false,
     this.attendu,
@@ -645,6 +652,9 @@ class _Seul extends StatelessWidget {
 
   /// La seance est finie ; la scene ne dit plus qui on attend.
   final bool apresLaFin;
+
+  /// Voir [SceneClasse.attenteEnLecture].
+  final bool attenteEnLecture;
 
   /// L'etat d'attente servi ([SceneClasse.attente]).
   final EtatAttenteSalle? attente;
@@ -906,6 +916,17 @@ class _Seul extends StatelessWidget {
         ? null
         : attente;
 
+    // L'eleve entre : le serveur dit l'enseignant en classe avant que son image
+    // n'arrive ici, ou n'a pas encore repondu. « Pas encore arrive » serait
+    // faux dans le premier cas, et une supposition dans le second.
+    final String? present = lue?.enseignantPresent ?? false
+        ? phraseEnseignantEnClasse(lue, tutoie: tutoie, entreePossible: true)
+        : null;
+    final bool arrivee =
+        role == RoleSalle.eleve &&
+        !apresLaFin &&
+        (present != null || (lue == null && attenteEnLecture));
+
     // Qui manque depend de qui attend. Apres la fin prevue, plus personne n'est
     // attendu : la fin se dit, et le cahier de transmission attend
     // l'enseignant.
@@ -924,6 +945,15 @@ class _Seul extends StatelessWidget {
           }
         : _phraseServie(lue) ??
               switch (role) {
+                RoleSalle.eleve when arrivee => (
+                  present ??
+                      (tutoie
+                          ? t.salle.arrivee.titreTutoie
+                          : t.salle.arrivee.titre),
+                  present == null
+                      ? t.salle.arrivee.enLecture
+                      : t.salle.arrivee.imageArrive,
+                ),
                 // Un remplacant est recherche ou arrive : l'eleve attend un
                 // enseignant, plus forcement celui de la classe (le titre ne le
                 // nomme plus).
@@ -976,7 +1006,8 @@ class _Seul extends StatelessWidget {
     // connexion est perdue, l'entretien, la direction, le controle) n'a pas de
     // pancarte : sa phrase actuelle est deja le titre de l'attente, l'ecrire
     // deux fois n'apprendrait rien.
-    final (String, String?)? texteDePancarte = !pancarte || apresLaFin
+    final (String, String?)? texteDePancarte =
+        !pancarte || apresLaFin || arrivee
         ? null
         : _pancarteServie(lue, premier: premier) ??
               switch (role) {
