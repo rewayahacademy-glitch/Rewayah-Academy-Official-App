@@ -1,6 +1,6 @@
 # Annexe 1 : code de conduite
 
-*Version 2026-12-23, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
+*Version 2026-12-23, en vigueur depuis le 24/12/2026. Les nombres sont ceux des réglages du 24/12/2026.*
 
 Ces règles protègent les élèves, et elles vous protègent aussi. Elles complètent votre contrat, dont elles sont l'annexe 1.
 

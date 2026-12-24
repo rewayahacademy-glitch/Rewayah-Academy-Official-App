@@ -245,6 +245,9 @@ class _EtatContratASigner extends ConsumerState<_ContratASigner> {
       version: p.version,
       texte: (BuildContext _) =>
           TexteContrat(texte: p.texte, langue: widget.contrat.langue),
+      actions: p.piece == PieceContrat.contrat
+          ? (BuildContext _) => CopierContrat(pieces: widget.contrat.pieces)
+          : null,
     );
   }
 
@@ -394,6 +397,8 @@ class _EtatContratASigner extends ConsumerState<_ContratASigner> {
               ),
           ],
         ),
+      Ecart.vLg,
+      CopierContrat(pieces: attend ? null : c.pieces),
     ];
   }
 
