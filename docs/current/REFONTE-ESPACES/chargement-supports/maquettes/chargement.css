@@ -1,0 +1,162 @@
+/* Maquettes CHARGEMENT-SUPPORTS. Elles reprennent, sans les modifier, l'aspect de D4 (mushaf) et de D3 (salle) :
+   base-d4-mushaf.css et base-d4-lecteur.css sont des copies octet pour octet des feuilles de D4.
+   Ce fichier ne pose que ce qui manque : les etats d'attente, d'erreur et hors ligne.
+   Couleurs : celles de lib/core/theme/app_palette.dart (les memes variables que D4). Aucun degrade, aucune lueur,
+   aucune ombre sur ce qui ne flotte pas, aucun trait sur un seul cote. */
+@font-face { font-family: "Noto Sans Arabic"; src: url("../../../../../assets/fonts/NotoSansArabic-Variable.ttf"); font-weight: 100 900; }
+
+:root {
+  --barre: #E1DBEA;          /* la barre d'attente : un pas au-dessus de surfaceSunken sur le papier blanc */
+  --encre-schema: rgba(17, 14, 32, .72);
+}
+[data-theme="sombre"] {
+  --barre: #3A3A4A;
+  --encre-schema: rgba(245, 242, 250, .72);
+}
+body.ar { font-family: "Noto Sans Arabic", "Plus Jakarta Sans", system-ui, sans-serif; }
+body.defile { overflow-y: auto; height: auto; min-height: 100%; }
+body.defile #app { height: auto; min-height: 100vh; }
+
+/* ---------- La page qui attend : meme cadre, meme ornement, meme tete et meme pied que la page lue ---------- */
+.mp-att .mp-corps { position: relative; overflow: hidden; }
+.mp-att .mp-l { padding-inline: 0; }
+.mw { height: .62em; border-radius: .31em; background: var(--barre); flex: none; }
+.mp-att .mp-tete span.tb { display: block; height: .5em; border-radius: .25em; background: var(--barre); width: 3.4em; margin-top: .1em; }
+.mp-att .mp-tete span.tb.long { width: 2.4em; }
+/* Pas de reflet ici : l'attente reutilise le Skeleton de lib/core, dont le reflet n'est pas touche par ce lot. */
+body.fige .tourne { animation: none; }
+
+/* Un texte posé sur la page (lecture schema : les barres sombres tiennent la place du texte d'une page deja lue). */
+.mp-schema .mw { background: var(--encre-schema); opacity: .55; }
+.mp-voile .mp-corps { opacity: .5; }
+
+/* ---------- Message dans la page (erreur, hors ligne) et pastille d'attente ---------- */
+.mp-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 8%; z-index: 2; direction: ltr; }
+.ar .mp-msg { direction: rtl; }
+.msg { width: min(100%, 340px); font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 14px; line-height: 1.45; color: var(--encre); text-align: start; }
+.ar .msg { font-family: "Noto Sans Arabic", system-ui, sans-serif; }
+.msg h2 { font-family: "DM Sans", "Plus Jakarta Sans", sans-serif; font-size: 17px; line-height: 1.25; font-weight: 700; margin-bottom: 8px; }
+.ar .msg h2 { font-family: "Noto Sans Arabic", sans-serif; }
+.msg p { color: var(--encre-douce); font-size: 14px; }
+.msg .ic { width: 28px; height: 28px; color: var(--encre-douce); margin-bottom: 12px; display: block; }
+.msg .bt-plein { margin-top: 16px; }
+.bt-plein { height: 48px; padding: 0 20px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--marque); color: var(--sur-marque); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.bt-plein .ic { width: 20px; height: 20px; margin: 0; color: inherit; }
+.bt-plein.plein-larg { width: 100%; }
+/* La pastille « lent » : le papier, un bord net, posee au milieu de la page. Elle ne cache aucun texte : il n'y en a pas encore. */
+.pastille { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(86%, 340px); background: var(--papier); border-radius: 12px; box-shadow: 0 0 0 1px var(--bord); padding: 16px; font-family: "Plus Jakarta Sans", system-ui, sans-serif; direction: ltr; }
+.ar .pastille { direction: rtl; font-family: "Noto Sans Arabic", system-ui, sans-serif; }
+.pastille h2 { font-family: "DM Sans", "Plus Jakarta Sans", sans-serif; font-size: 15px; font-weight: 700; line-height: 1.3; margin-bottom: 4px; color: var(--encre); }
+.ar .pastille h2 { font-family: "Noto Sans Arabic", sans-serif; }
+.pastille p { font-size: 13px; color: var(--encre-douce); line-height: 1.45; }
+
+/* Le rond d'attente : un arc plein, sans degrade. Sous mouvement reduit, il est fixe. */
+.rond { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.rond .piste { opacity: .25; }
+.tourne { animation: tourne 1.1s linear infinite; transform-origin: 50% 50%; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tourne { animation: none; } }
+
+/* La fleche de page qui lit : l'arc remplace la fleche dans le meme disque, a la meme place. */
+.fleche.attend { color: var(--accent); }
+.fleche.attend .rond { width: 24px; height: 24px; }
+
+/* La barre fine de preparation (PAGES-FLUIDES, deja dans l'application) : elle reste. */
+.barre-prep { position: absolute; z-index: 4; top: 0; left: 0; right: 0; height: 4px; background: var(--creux); overflow: hidden; }
+.barre-prep i { position: absolute; top: 0; bottom: 0; width: 30%; background: var(--marque); animation: prep 1.4s linear infinite; }
+@keyframes prep { from { left: -30%; } to { left: 100%; } }
+body.fige .barre-prep i { animation: none; left: 38%; }
+@media (prefers-reduced-motion: reduce) { .barre-prep i { animation: none; left: 0; width: 100%; } }
+.hote { position: relative; }
+
+/* En-tete : la ligne de position dit le chargement avec des mots */
+.titre p .att { color: var(--encre-douce); }
+
+
+/* Planches de comparaison (storyboards) */
+.planches { padding: 16px 24px 32px; display: grid; gap: 24px; }
+.planches.q3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.planches.q4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tel .planches { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 12px 12px 24px; }
+.planche-fig { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.planche-fig .hote { width: 100%; height: auto; aspect-ratio: .64; flex: none; }
+.planche-fig figcaption { font-size: 13px; line-height: 1.4; color: var(--encre-douce); }
+.planche-fig figcaption b { display: block; color: var(--encre); font-size: 14px; margin-bottom: 2px; }
+.planche-titre { padding: 16px 24px 0; }
+.tel .planche-titre { padding: 12px 12px 0; }
+.planche-titre h1 { font-family: "DM Sans"; font-size: 20px; font-weight: 700; }
+.planche-titre p { font-size: 14px; color: var(--encre-douce); max-width: 80ch; }
+
+/* Lecture agrandie : le texte continu, sans cadre, qui attend */
+.la-att { display: flex; flex-direction: column; gap: 0; padding-top: 12px; }
+.la-att .ligne { height: 2.25em; display: flex; align-items: center; justify-content: center; }
+.la-att .mw { height: .6em; }
+.la-att .para { margin-bottom: .4em; }
+.la-msg { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 0 8%; direction: ltr; }
+.ar .la-msg { direction: rtl; }
+.la-papier .la-att { flex: 1; }
+.la-papier .la-corps { flex: 1; position: relative; min-height: 0; }
+
+/* Documents de la Bibliotheque : un schema du detail, seule la zone du rendu est proposee */
+.docpage { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.doc-haut { flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 24px 8px 8px; }
+.tel .doc-haut { padding: 8px 12px 8px 4px; }
+.doc-haut h1 { font-family: "DM Sans"; font-size: 20px; font-weight: 700; }
+.doc-col { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 8px 24px 32px; display: flex; flex-direction: column; gap: 16px; }
+.tel .doc-col { padding: 8px 16px 24px; }
+.doc-carte { background: var(--papier); border-radius: 16px; box-shadow: 0 0 0 1px var(--filet); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.tel .doc-carte { padding: 16px; }
+.doc-carte h2 { font-family: "DM Sans"; font-size: 18px; font-weight: 700; }
+.doc-carte .sous { font-size: 13px; color: var(--encre-douce); margin-top: -12px; }
+.rendu-img { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: var(--creux); box-shadow: 0 0 0 1px var(--filet); position: relative; overflow: hidden; }
+.legende { font-size: 13px; color: var(--encre-douce); display: flex; align-items: center; gap: 8px; }
+.phrase-ligne { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.45; }
+.phrase-ligne .ic { width: 20px; height: 20px; margin-top: 1px; color: var(--encre-douce); }
+.bt-sec { height: 48px; padding: 0 20px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--bord); font-weight: 700; font-size: 14px; align-self: flex-start; background: transparent; color: var(--encre); }
+.bt-sec .rond { color: var(--accent); }
+.pdf-zone { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.pdf-zone p.aide { font-size: 14px; color: var(--encre-douce); }
+
+/* Panneau de la Bibliotheque de la salle (enseignant) */
+.pan-biblio { flex: none; width: 320px; display: flex; flex-direction: column; min-height: 0; background: var(--papier); box-shadow: 0 0 0 1px var(--filet); margin: 0 0 16px 16px; border-radius: 16px; padding: 12px 16px 16px; gap: 8px; }
+.tel .pan-biblio { width: auto; flex: 1; margin: 0 8px 8px; }
+.pan-biblio .lien { align-self: flex-start; }
+.pan-biblio .lab { font-size: 13px; color: var(--encre-douce); }
+.pan-biblio h3 { font-family: "DM Sans"; font-size: 17px; font-weight: 700; }
+.pan-biblio .typ { font-size: 13px; color: var(--encre-douce); }
+.apercu-a4 { align-self: center; aspect-ratio: 1240 / 1754; height: 192px; border-radius: 12px; background: var(--creux); box-shadow: 0 0 0 1px var(--filet); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--encre-douce); text-align: center; padding: 8px; }
+.pan-biblio .alerte { color: var(--alerte); font-weight: 700; font-size: 15px; margin-top: 4px; }
+.pan-biblio .dtl { font-size: 13px; color: var(--encre-douce); }
+.pan-biblio .pousse-bas { margin-top: auto; }
+.salle-biblio-scene { flex: 1; min-width: 0; display: flex; }
+
+/* Mention de maquette : ce qui est un schema, dit en bas de l'ecran, jamais dans l'interface */
+.note-maq { position: fixed; z-index: 30; right: 12px; bottom: 8px; max-width: 46ch; font-size: 11px; line-height: 1.35; color: var(--encre-douce); text-align: end; pointer-events: none; }
+body.defile .note-maq { position: static; padding: 0 24px 16px; max-width: none; text-align: start; }
+.tel .note-maq { display: none; }
+.ar .haut, .ar .seg, .ar .doc-haut { direction: rtl; }
+.tel .planches { grid-template-columns: minmax(0, 1fr); }
+.tel .planche-fig .hote { max-width: 300px; }
+
+/* ---------- Le mushaf de l'application : un ornement en haut et en bas entre deux filets, sans bords lateraux ---------- */
+.cadre-app .mp-att::before { inset: auto; left: .5em; right: .5em; top: calc(var(--my) * .45); height: 0; border: 0; border-top: max(.75px, .03em) solid var(--marque); border-radius: 0; opacity: 1; }
+.cadre-app .mp-att::after { inset: auto; left: .5em; right: .5em; bottom: calc(var(--my) * .45); top: auto; height: 0; border: 0; border-top: max(.75px, .03em) solid var(--marque); border-radius: 0; opacity: 1; }
+.cadre-app .mp-tete, .cadre-app .mp-pied { height: .4em; padding: 0; }
+.cadre-app .mp-tete::after, .cadre-app .mp-pied::before { display: none; }
+/* Variante D4 : pas de barres de tete avant les lignes, ni sous un echec */
+.cadre-d4 .mp-sans .tb { visibility: hidden; }
+/* Lecture agrandie : pas de cadre, pas d'ombre, pas de coupure : la page defile */
+.la-papier::before { display: none; }
+.la-papier { overflow: visible; box-shadow: 0 0 0 1px var(--bord); }
+/* Interface guidee : memes etats, tutoiement, textes plus grands */
+.guidee .msg h2 { font-size: 20px; } .guidee .msg p, .guidee .pastille p { font-size: 16px; } .guidee .pastille h2 { font-size: 17px; }
+/* Panneau du Coran de l'enseignant (existant) : il porte le message */
+.pan-ens .etat-pan { font-size: 14px; }
+.pan-ens { margin-top: 16px; margin-right: 16px; }
+body.ens .note-maq { display: none; }
+.la-papier { min-height: 60vh; }
+.doc-carte > .bt-plein { align-self: flex-start; }
+.tel .salle-centre .milieu { flex-direction: column; }
+.tel .pan-ens { flex: none; width: auto; margin: 0 8px 8px; }
+.tel .pan-ens .pousse-bas { margin-top: 8px; }
+.la-papier .la-corps { display: flex; flex-direction: column; }
