@@ -31,6 +31,7 @@ import 'package:rewayah_academy/features/com_messages/entree_messages_contexte.d
 import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/fiche_groupe/preparation_seance.dart';
 import 'package:rewayah_academy/features/foyer/photo_eleve.dart';
+import 'package:rewayah_academy/features/revue_groupe/anomalies_revue.dart';
 import 'package:rewayah_academy/features/salle/position_reprise.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/emplacements_groupe.dart';
 
@@ -292,6 +293,26 @@ void main() {
       );
       expect(find.text(t.cahierC1.onReprendPage(page: 14)), findsOneWidget);
       expect(find.text(t.enseignant.ficheGroupe.preparationVide), findsNothing);
+    });
+
+    testWidgets('sans seance a venir ni rien a dire : pas de bloc « A '
+        'preparer » ; revue vide : pas de lien', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        hote(
+          const FicheGroupePage(groupeId: _groupeId),
+          surcharges: <Override>[
+            ..._surcharges(_avec(membres: <MembreSeance>[membreDeTest()])),
+            groupeProvider.overrideWith((Ref _, String _) async => null),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(t.enseignant.ficheGroupe.preparationTitre),
+        findsNothing,
+      );
+      expect(find.text(t.enseignant.ficheGroupe.revue), findsNothing);
     });
 
     testWidgets('empty : un groupe sans eleve le dit, sans bouton', (
@@ -605,9 +626,18 @@ void main() {
         hoteRoutant(
           depart: Routes.groupePour(_groupeId),
           routes: _routes(),
-          surcharges: _surcharges(
-            _avec(membres: <MembreSeance>[membreDeTest()]),
-          ),
+          surcharges: <Override>[
+            ..._surcharges(_avec(membres: <MembreSeance>[membreDeTest()])),
+            anomaliesGroupeProvider.overrideWith(
+              (Ref _, String _) async => const <AnomalieRevue>[
+                AnomalieRevue(
+                  type: TypeAnomalieRevue.gateAVenir,
+                  studentId: 'e1',
+                  eleve: 'Khadija',
+                ),
+              ],
+            ),
+          ],
         ),
       );
       await tester.pumpAndSettle();

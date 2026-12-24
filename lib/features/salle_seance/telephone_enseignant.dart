@@ -742,6 +742,7 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
     final PartageSupport? partage = vue.partageSupport;
     final bool avecPartage = lignesGestePartage(partage).isNotEmpty;
     final Future<String?> Function()? changerCamera = actions.onChangerCamera;
+    final VoidCallback? ecrire = actions.onEcrireClasse;
     final TextTheme textes = Theme.of(context).textTheme;
     final Widget contenu = switch (reduit ? OngletTiroir.support : _onglet) {
       // Fiche 1, ligne 9 : le Tableau, « Ranger le support » (a la place de
@@ -753,10 +754,18 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
               actions.gestesDocument.isNotEmpty ||
               tableau != null ||
               ranger != null ||
+              ecrire != null ||
               changerCamera != null) ...<Widget>[
             CarteLignes(
               lignes: <Widget>[
                 ...lignesGestePartage(partage),
+                if (ecrire != null)
+                  SettingRow(
+                    key: const ValueKey<String>('bouton-ecrire-classe'),
+                    icon: AppIcons.envoyerMessage,
+                    title: t.salle.phraseClasse.titre,
+                    onPress: ecrire,
+                  ),
                 for (final GesteDocument g in actions.gestesDocument)
                   SettingRow(
                     key: g.cle,

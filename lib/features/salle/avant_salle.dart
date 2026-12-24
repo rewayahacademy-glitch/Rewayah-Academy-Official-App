@@ -23,10 +23,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/i18n/isolat_bidi.dart' show phraseAvecValeur;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/tc_horloge/cadence_seance.dart' show prochaineMinutePleine;
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_delais.dart';
@@ -162,6 +164,8 @@ class AvantSalleAncree extends ConsumerWidget {
     this.nomClasse,
     this.onMicroChoisi,
     this.onReglages,
+    this.debutUtc,
+    this.preparation,
   });
 
   /// Voir [AvantSalle.onMicroChoisi].
@@ -169,6 +173,12 @@ class AvantSalleAncree extends ConsumerWidget {
 
   /// Voir [AvantSalle.onReglages].
   final ValueChanged<ReglagesEntree?>? onReglages;
+
+  /// Voir [AvantSalle.debutUtc].
+  final DateTime? debutUtc;
+
+  /// Voir [AvantSalle.preparation].
+  final Widget? preparation;
 
   /// Voir [AvantSalle.entree].
   final EtapeEntree? entree;
@@ -215,6 +225,8 @@ class AvantSalleAncree extends ConsumerWidget {
         onRejoindre: onRejoindre,
         onMicroChoisi: onMicroChoisi,
         onReglages: onReglages,
+        debutUtc: debutUtc,
+        preparation: preparation,
         onRetour: onRetour,
         horloge: ref.watch(horlogeAppareilProvider),
         tutoiement: tutoiement,
@@ -237,6 +249,8 @@ class AvantSalleAncree extends ConsumerWidget {
       onRejoindre: onRejoindre,
       onMicroChoisi: onMicroChoisi,
       onReglages: onReglages,
+      debutUtc: debutUtc,
+      preparation: preparation,
       onRetour: onRetour,
       horloge: ref.watch(horlogeAppareilProvider),
       ancre: ancre,
@@ -269,6 +283,8 @@ class AvantSalle extends ConsumerStatefulWidget {
     this.nomClasse,
     this.onMicroChoisi,
     this.onReglages,
+    this.debutUtc,
+    this.preparation,
   });
 
   /// Le micro choisi pendant l'essai (`null` : aucun choix), juste avant
@@ -281,6 +297,14 @@ class AvantSalle extends ConsumerStatefulWidget {
   /// salle suit ces reglages (l'enseignant) : la page le dit alors pres du
   /// bouton.
   final ValueChanged<ReglagesEntree?>? onReglages;
+
+  /// Le debut du cours, pour qui enseigne : « Debut a 11:36, dans 4 min », a
+  /// l'heure du serveur. `null` : rien n'est dit.
+  final DateTime? debutUtc;
+
+  /// Ce qu'il relit avant d'entrer (ou la Classe reprend, les eleves attendus),
+  /// sous l'heure ; `null` : rien.
+  final Widget? preparation;
 
   /// Le nom de la Classe de la seance, lu par la salle : montre sous le titre.
   /// `null` ou vide : rien n'est montre, jamais un nom invente.
@@ -949,6 +973,27 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
     );
   }
 
+  /// Ou en est le cours, a l'heure du serveur ; `null` sans heure sure.
+  String? _phraseDebut() {
+    final DateTime? debut = widget.debutUtc;
+    if (debut == null || !widget.heureSure || widget.heureInconnue) return null;
+    final Duration reste = debut.difference(_maintenant());
+    if (reste <= -const Duration(minutes: 1)) {
+      return phraseAvecValeur(
+        (String d) => t.enseignant.journee.commenceDepuis(duree: d),
+        LibellesGroupe.dureeLisible(-reste),
+      );
+    }
+    final String heure = heureChezMoi(debut);
+    if (reste <= Duration.zero) return t.avantSalle.debutA(heure: heure);
+    return phraseAvecValeur(
+      (String d) => t.avantSalle.debutDans(heure: heure, duree: d),
+      LibellesGroupe.dureeLisible(
+        Duration(minutes: (reste.inSeconds / 60).ceil()),
+      ),
+    );
+  }
+
   /// L'heure d'ouverture, puis « Rejoindre la salle » a l'ouverture.
   Widget _heure(TextTheme textes, AppPalette palette, bool horsLigne) {
     final bool telephone =
@@ -985,6 +1030,20 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
                 textes.bodyMedium ?? const TextStyle(),
               ),
             ),
+          ],
+          if (_phraseDebut() case final String debut) ...<Widget>[
+            Ecart.vXs,
+            Text(
+              debut,
+              key: const ValueKey<String>('avant-salle-debut'),
+              style: palette.inkMuted.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+          ],
+          if (widget.preparation case final Widget preparation) ...<Widget>[
+            Ecart.vLg,
+            preparation,
           ],
           if (horsLigne) ...<Widget>[
             Ecart.vSm,

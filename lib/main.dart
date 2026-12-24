@@ -184,6 +184,7 @@ import 'core/dossier/service_validation.dart';
 import 'core/dossier/whatsapp_famille.dart';
 import 'core/enseignant/absence_remplacement.dart';
 import 'core/enseignant/absences_periode_supabase.dart';
+import 'core/enseignant/eleves_a_savoir.dart';
 import 'core/enseignant/port_absences_periode.dart';
 import 'core/enseignant/port_remplacements.dart';
 import 'core/enseignant/remplacements_supabase.dart';
@@ -246,6 +247,7 @@ import 'core/pause_seance/pause_seance_supabase.dart';
 import 'core/pause_seance/port_pause_seance.dart';
 import 'core/photos/photo_personne.dart';
 import 'core/photos/photos_supabase.dart';
+import 'core/phrase_classe/port_phrase_classe.dart';
 import 'core/point_seance/point_seance_supabase.dart';
 import 'core/point_seance/port_point_seance.dart';
 import 'core/preferences/preferences_compte.dart' show portThemeCompteProvider;
@@ -1041,6 +1043,9 @@ List<Override> _surchargesAppReelle() => <Override>[
   ),
   // N3, S2 : la pause programmee de la classe, sur les cinq fonctions `pause_*`
   // de `20261012061517_x2_22_pause_seance.sql`.
+  portPhraseClasseProvider.overrideWithValue(
+    PhraseClasseSupabase(Supabase.instance.client),
+  ),
   portPauseSeanceProvider.overrideWithValue(
     PauseSeanceSupabase(Supabase.instance.client),
   ),
@@ -1107,6 +1112,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   // Avant le geste, le titulaire lit si un eleve peut entrer.
   lectureSansEleveProvider.overrideWithValue(
     LectureSansEleveSupabase(Supabase.instance.client),
+  ),
+  // « Ses eleves » : un fait d'enseignement au plus par eleve.
+  lectureElevesASavoirProvider.overrideWithValue(
+    LectureElevesASavoirSupabase(Supabase.instance.client),
   ),
   reponseRemplacementProvider.overrideWithValue(
     ReponseRemplacementSupabase(Supabase.instance.client),
