@@ -81,6 +81,20 @@ class EmplacementEntree {
     this.essaiSeulement = false,
   });
 
+  /// Le meme emplacement, sans sa phrase d'etat au-dessus du bouton : la carte
+  /// la dit deja ailleurs. L'annonce au lecteur d'ecran reste.
+  EmplacementEntree sansDetail() => EmplacementEntree(
+    role: role,
+    etat: etat,
+    forme: forme,
+    libelle: libelle,
+    annonce: annonce,
+    libelleLecteur: libelleLecteur,
+    avisDst: avisDst,
+    reessayer: reessayer,
+    essaiSeulement: essaiSeulement,
+  );
+
   /// Resout l'emplacement depuis l'horloge de seance (source unique du temps).
   ///
   /// [horloge] `null` : aucune occurrence connue. [horsLigne] et
@@ -140,7 +154,7 @@ class EmplacementEntree {
           libelle: imminent
               ? t.classe.entree.coursImminent
               : role == RoleEntree.enseignant
-              ? _dansEnseignant(reste, chezMoi(horloge.debutUtc))
+              ? dansEnseignant(reste, chezMoi(horloge.debutUtc))
               : _coursDans(reste, chezMoi(horloge.debutUtc)),
           annonce: t.classe.entree.annonce.aVenir,
           avisDst: dst,
@@ -408,7 +422,7 @@ String _coursDans(Duration reste, DateTime debut) {
 /// Le formateur unique ([LibellesGroupe.compteAReboursAvec]) avec les mots de
 /// l'enseignant : au-dela du jour, « Demain a 19:00 » ou « Dans 4 jours »,
 /// jamais « Dans 116 h 52 ». [debut] : l'heure locale du cours.
-String _dansEnseignant(Duration reste, DateTime debut) =>
+String dansEnseignant(Duration reste, DateTime debut) =>
     LibellesGroupe.compteAReboursAvec(
       reste,
       debut: debut,

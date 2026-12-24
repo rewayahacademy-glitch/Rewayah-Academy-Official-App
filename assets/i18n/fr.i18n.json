@@ -12063,6 +12063,7 @@
       "titre": "Aujourd'hui",
       "prochainCours": "Prochain cours",
       "coursEnCours": "Séance en direct",
+      "seanceCommencee": "Séance commencée",
       "minuteurHeures": "Dans {heures} h {minutes}",
       "minuteurMinutes": "Dans {minutes} min",
       "minuteurImminent": "Ça commence",
@@ -12145,7 +12146,7 @@
       "aucuneSeanceDetail": "Vos prochaines séances apparaîtront ici.",
       "date": "{jour} {numero} {mois}",
       "absence": {
-        "ouvrir": "Signaler mon absence à cette séance",
+        "ouvrir": "Signaler mon absence",
         "ouvrirContexte": "Un remplaçant sera recherché pour vos élèves.",
         "ouvrirContexteSansEleve": "Aucun élève ne peut entrer dans cette séance\u00a0: votre absence sera enregistrée, sans recherche de remplaçant. Si rien ne change, la séance sera annulée à son heure, sans report.",
         "ouvrirContexteEchec": "La suite de votre absence n'a pas pu être lue\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez pour la lire avant de signaler votre absence.",
@@ -12174,6 +12175,35 @@
       "cahiersEnvoyes(param=n)": {
         "one": "{n} cahier de transmission envoyé",
         "other": "{n} cahiers de transmission envoyés"
+      },
+      "sesEleves": {
+        "absent": "Absent la dernière fois",
+        "absente": "Absente la dernière fois",
+        "aRenforcer": "À renforcer",
+        "nouveau": "Nouveau dans la classe",
+        "nouvelle": "Nouvelle dans la classe",
+        "pasArrivee": "Pas encore arrivée",
+        "onReprend": "On reprend",
+        "page": "Page {page}",
+        "pageSourate": "Page {page}, {sourate}",
+        "vuAujourdhui": "Vu aujourd'hui",
+        "vuJour": "Vu {jour}",
+        "vuDate": "Vu le {jour} {mois}",
+        "commence": "Votre cours a commencé.",
+        "depuis": "Depuis {duree}",
+        "attendent(param=n)": {
+          "one": "{prenoms} vous attend.",
+          "other": "{prenoms} vous attendent."
+        },
+        "attendentNombre(param=n)": {
+          "one": "{n} élève vous attend.",
+          "other": "{n} élèves vous attendent."
+        },
+        "suite(param=n)": {
+          "one": "Lire la suite : {n} autre élève",
+          "other": "Lire la suite : {n} autres élèves"
+        },
+        "aRenforcerElle": "À renforcer"
       },
       "effectif(param=nombre)": {
         "one": "{nombre} élève",
@@ -22765,6 +22795,8 @@
     "relire": "Relire le guide"
   },
   "avantSalle": {
+    "debutA": "Début à {heure}",
+    "debutDans": "Début à {heure}, dans {duree}",
     "entrerez": {
       "deuxOuverts": "Vous entrerez micro et caméra ouverts.",
       "microSeul": "Vous entrerez micro ouvert, caméra fermée.",

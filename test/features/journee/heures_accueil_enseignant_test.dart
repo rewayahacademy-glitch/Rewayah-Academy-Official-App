@@ -131,6 +131,23 @@ void main() {
   String plage(String debut, String fin) =>
       t.enseignant.journee.plage(debut: debut, fin: fin);
 
+  // La carte dit l'heure de debut, « Ma journee » la plage entiere.
+  void deuxBlocs(String debut, String fin, {String? raison}) {
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('journee-carte-heure')),
+        matching: find.text(debut),
+      ),
+      findsOneWidget,
+      reason: raison,
+    );
+    expect(
+      find.textContaining(plage(debut, fin), findRichText: true),
+      findsOneWidget,
+      reason: raison,
+    );
+  }
+
   // Chacun voit l'heure dans SON fuseau, celui de son compte, calculee depuis
   // l'instant UTC de la seance ; les deux blocs disent la meme.
   for (final (String qui, MonHorloge? horloge, String debut, String fin)
@@ -142,11 +159,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await _monter(tester, horloge: _fournisseur(() async => horloge));
-      expect(
-        find.textContaining(plage(debut, fin), findRichText: true),
-        findsNWidgets(2),
-        reason: 'les deux blocs, au fuseau du compte',
-      );
+      deuxBlocs(debut, fin, raison: 'les deux blocs, au fuseau du compte');
     });
   }
 
@@ -166,11 +179,7 @@ void main() {
       await _monter(tester, horloge: _fournisseur(() async => horloge));
       final String debut = heureChezMoi(_seance.debut);
       final String fin = heureChezMoi(_seance.fin);
-      expect(
-        find.textContaining(plage(debut, fin), findRichText: true),
-        findsNWidgets(2),
-        reason: '$qui : les deux blocs a son heure',
-      );
+      deuxBlocs(debut, fin, raison: '$qui : les deux blocs a son heure');
       if (troisiemeFuseau) {
         expect(
           find.textContaining(heureAppareil, findRichText: true),
@@ -194,10 +203,7 @@ void main() {
     await _monter(tester, horloge: _fournisseur(() async => null));
     final String debut = heureDeLAppareil(_seance.debut.toLocal());
     final String fin = heureDeLAppareil(_seance.fin.toLocal());
-    expect(
-      find.textContaining(plage(debut, fin), findRichText: true),
-      findsNWidgets(2),
-    );
+    deuxBlocs(debut, fin);
   });
 
   testWidgets(
@@ -212,10 +218,10 @@ void main() {
       for (int i = 0; i < 5; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(
-        find.textContaining(plage('19:00', '20:15'), findRichText: true),
-        findsNWidgets(2),
-        reason: 'les deux blocs passent au fuseau du profil',
+      deuxBlocs(
+        '19:00',
+        '20:15',
+        raison: 'les deux blocs passent au fuseau du profil',
       );
     },
   );

@@ -2441,6 +2441,7 @@
       "titre": "اليوم",
       "prochainCours": "الدرس القادم",
       "coursEnCours": "حصة مباشرة",
+      "seanceCommencee": "بدأت الحصة",
       "minuteurHeures": "بعد ⁨{heures}⁩ س ⁨{minutes}⁩ د",
       "minuteurMinutes": "بعد ⁨{minutes}⁩ د",
       "minuteurImminent": "يبدأ الآن",
@@ -2469,6 +2470,47 @@
         "few": "تم إرسال ⁨{n}⁩ دفاتر متابعة",
         "many": "تم إرسال ⁨{n}⁩ دفترًا متابعة",
         "other": "تم إرسال ⁨{n}⁩ دفتر متابعة"
+      },
+      "sesEleves": {
+        "absent": "غاب عن الحصة الماضية",
+        "absente": "غابت عن الحصة الماضية",
+        "aRenforcer": "يحتاج إلى تقوية",
+        "nouveau": "جديد في الفصل",
+        "nouvelle": "جديدة في الفصل",
+        "pasArrivee": "لم تصل بعد",
+        "onReprend": "نستأنف من",
+        "page": "الصفحة ⁨{page}⁩",
+        "pageSourate": "الصفحة ⁨{page}⁩، {sourate}",
+        "vuAujourdhui": "آخر مرة: اليوم",
+        "vuJour": "آخر مرة: {jour}",
+        "vuDate": "آخر مرة: ⁨{jour}⁩ {mois}",
+        "commence": "بدأ درسك.",
+        "depuis": "منذ ⁨{duree}⁩",
+        "aRenforcerElle": "تحتاج إلى تقوية",
+        "attendent(param=n)": {
+          "zero": "{prenoms}",
+          "one": "{prenoms} ينتظرك.",
+          "two": "{prenoms} ينتظرانك.",
+          "few": "{prenoms} ينتظرونك.",
+          "many": "{prenoms} ينتظرونك.",
+          "other": "{prenoms} ينتظرونك."
+        },
+        "attendentNombre(param=n)": {
+          "zero": "لا أحد ينتظرك.",
+          "one": "طالب واحد ينتظرك.",
+          "two": "طالبان ينتظرانك.",
+          "few": "⁨{n}⁩ طلاب ينتظرونك.",
+          "many": "⁨{n}⁩ طالبًا ينتظرونك.",
+          "other": "⁨{n}⁩ طالب ينتظرونك."
+        },
+        "suite(param=n)": {
+          "zero": "اقرأ المزيد",
+          "one": "اقرأ المزيد: طالب واحد",
+          "two": "اقرأ المزيد: طالبان",
+          "few": "اقرأ المزيد: ⁨{n}⁩ طلاب",
+          "many": "اقرأ المزيد: ⁨{n}⁩ طالبًا",
+          "other": "اقرأ المزيد: ⁨{n}⁩ طالب"
+        }
       },
       "effectif(param=nombre)": {
         "zero": "لا طالب",
@@ -2526,7 +2568,7 @@
       "aucuneSeanceDetail": "ستظهر هنا حصصك القادمة.",
       "date": "⁨{jour}⁩ ⁨{numero}⁩ ⁨{mois}⁩",
       "absence": {
-        "ouvrir": "الإبلاغ عن غيابي في هذه الحصة",
+        "ouvrir": "الإبلاغ عن غيابي",
         "ouvrirContexte": "سيُبحث عن بديل لطلابك.",
         "ouvrirContexteSansEleve": "لا يستطيع أي طالب دخول هذه الحصة: سيُسجَّل غيابك دون البحث عن بديل. إن لم يتغير شيء فستُلغى الحصة في موعدها دون تأجيل.",
         "ouvrirContexteEchec": "تعذّرت قراءة ما يترتّب على غيابك: ربما لم يصل الطلب إلى Rewayah. أعد المحاولة لقراءته قبل الإبلاغ عن غيابك.",
@@ -24029,6 +24071,8 @@
     "relire": "أعد قراءة الدليل"
   },
   "avantSalle": {
+    "debutA": "تبدأ الحصة في ⁨{heure}⁩",
+    "debutDans": "تبدأ الحصة في ⁨{heure}⁩، بعد ⁨{duree}⁩",
     "entrerez": {
       "deuxOuverts": "ستدخل والميكروفون والكاميرا مفتوحان.",
       "microSeul": "ستدخل والميكروفون مفتوح والكاميرا مغلقة.",

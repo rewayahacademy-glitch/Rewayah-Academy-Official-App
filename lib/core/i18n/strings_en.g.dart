@@ -3096,6 +3096,8 @@ class _Traductions$avantSalle$en extends Traductions$avantSalle$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String debutA({required Object heure}) => 'Starts at ${heure}';
+	@override String debutDans({required Object heure, required Object duree}) => 'Starts at ${heure}, in ${duree}';
 	@override late final _Traductions$avantSalle$entrerez$en entrerez = _Traductions$avantSalle$entrerez$en._(_root);
 	@override String get titre => 'Before class';
 	@override String get heureInconnue => 'The exact time cannot be read right now. You can ask to enter: the room lets you in if it is open.';
@@ -10940,6 +10942,7 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String get titre => 'Today';
 	@override String get prochainCours => 'Next class';
 	@override String get coursEnCours => 'Live session';
+	@override String get seanceCommencee => 'Session started';
 	@override String minuteurHeures({required Object heures, required Object minutes}) => 'In ${heures} h ${minutes}';
 	@override String minuteurMinutes({required Object minutes}) => 'In ${minutes} min';
 	@override String get minuteurImminent => 'Starting';
@@ -11031,6 +11034,7 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 		one: '${n} handover notebook sent',
 		other: '${n} handover notebooks sent',
 	);
+	@override late final _Traductions$enseignant$journee$sesEleves$en sesEleves = _Traductions$enseignant$journee$sesEleves$en._(_root);
 	@override String effectif({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(nombre,
 		one: '${nombre} student',
 		other: '${nombre} students',
@@ -25468,7 +25472,7 @@ class _Traductions$enseignant$journee$absence$en extends Traductions$enseignant$
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get ouvrir => 'Report my absence from this session';
+	@override String get ouvrir => 'Report my absence';
 	@override String get ouvrirContexte => 'A replacement will be sought for your students.';
 	@override String get ouvrirContexteSansEleve => 'No student can enter this session: your absence will be recorded, without looking for a replacement. If nothing changes, the session will be cancelled at its time, without postponement.';
 	@override String get ouvrirContexteEchec => 'What follows your absence could not be read: your request may not have reached Rewayah. Try again to read it before reporting your absence.';
@@ -25491,6 +25495,42 @@ class _Traductions$enseignant$journee$remplacement$en extends Traductions$enseig
 	@override String get titre => 'Take this replacement?';
 	@override String get assurer => 'Take this replacement';
 	@override String get pasCetteFois => 'Not this time';
+}
+
+// Path: enseignant.journee.sesEleves
+class _Traductions$enseignant$journee$sesEleves$en extends Traductions$enseignant$journee$sesEleves$fr {
+	_Traductions$enseignant$journee$sesEleves$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get absent => 'Missed the last session';
+	@override String get absente => 'Missed the last session';
+	@override String get aRenforcer => 'Needs reinforcing';
+	@override String get nouveau => 'New to the class';
+	@override String get nouvelle => 'New to the class';
+	@override String get pasArrivee => 'Not arrived yet';
+	@override String get onReprend => 'Pick up at';
+	@override String page({required Object page}) => 'Page ${page}';
+	@override String pageSourate({required Object page, required Object sourate}) => 'Page ${page}, ${sourate}';
+	@override String get vuAujourdhui => 'Seen today';
+	@override String vuJour({required Object jour}) => 'Seen on ${jour}';
+	@override String vuDate({required Object jour, required Object mois}) => 'Seen on ${jour} ${mois}';
+	@override String get commence => 'Your session has started.';
+	@override String depuis({required Object duree}) => 'Started ${duree} ago';
+	@override String attendent({required num n, required Object prenoms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${prenoms} is waiting for you.',
+		other: '${prenoms} are waiting for you.',
+	);
+	@override String attendentNombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} student is waiting for you.',
+		other: '${n} students are waiting for you.',
+	);
+	@override String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Read more: ${n} more student',
+		other: 'Read more: ${n} more students',
+	);
+	@override String get aRenforcerElle => 'Needs reinforcing';
 }
 
 // Path: enseignant.ficheGroupe.remplacant

@@ -247,6 +247,8 @@ scenarios_documents_attestes.sql
 isole scenarios_application_se_surveille.sql
 # Le Studio des personnes invitées (22/12) : confier, à faire, laisser, retour, ressources, portes.
 scenarios_studio.sql
+# « Ses élèves », carte de l'enseignant (23/12) : un fait au plus par élève ; remplaçant sans fait ; les autres refusés.
+scenarios_seance_eleves_a_savoir.sql
 # Contrats : mise en vigueur, lecture, signature, exemplaire, papiers pour les démarches ; compte toute la base.
 isole scenarios_contrats.sql
 scenarios_supports_payants.sql

@@ -184,6 +184,7 @@ import 'core/dossier/service_validation.dart';
 import 'core/dossier/whatsapp_famille.dart';
 import 'core/enseignant/absence_remplacement.dart';
 import 'core/enseignant/absences_periode_supabase.dart';
+import 'core/enseignant/eleves_a_savoir.dart';
 import 'core/enseignant/port_absences_periode.dart';
 import 'core/enseignant/port_remplacements.dart';
 import 'core/enseignant/remplacements_supabase.dart';
@@ -1105,6 +1106,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   // Avant le geste, le titulaire lit si un eleve peut entrer.
   lectureSansEleveProvider.overrideWithValue(
     LectureSansEleveSupabase(Supabase.instance.client),
+  ),
+  // « Ses eleves » : un fait d'enseignement au plus par eleve.
+  lectureElevesASavoirProvider.overrideWithValue(
+    LectureElevesASavoirSupabase(Supabase.instance.client),
   ),
   reponseRemplacementProvider.overrideWithValue(
     ReponseRemplacementSupabase(Supabase.instance.client),

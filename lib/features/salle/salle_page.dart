@@ -123,6 +123,7 @@ import '../fiche_groupe/fiche_eleve_enseignant.dart' show signalementDisponible;
 import '../fiche_groupe/observations_eleve.dart'
     show observationsClasseProvider;
 import '../fiche_groupe/preparation_seance.dart';
+import '../journee/avant_de_rentrer.dart';
 import '../livres_classe/feuille_a_dire.dart';
 import '../livres_classe/feuilles_livre_classe.dart';
 import '../livres_classe/livres_en_salle.dart';
@@ -878,12 +879,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   String? _motifImpasse() {
     if (_detailRefus?.motif != MotifServeurSalle.annulee) return null;
     if (ref.watch(sessionProvider).role == AppRole.teacher) {
-      SeanceEnseignant? sienne;
-      for (final SeanceEnseignant s
-          in ref.watch(seancesEnseignantProvider).value ??
-              const <SeanceEnseignant>[]) {
-        if (s.id == widget.seanceId) sienne = s;
-      }
+      final SeanceEnseignant? sienne = _maSeance();
       if (sienne == null) return null;
       return phraseRaisonEtSuite(
         raisonAnnulationEnseignant(
@@ -904,6 +900,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     return motif.phrase(
       pour: _tutoieSalle ? LecteurMotif.enfant : LecteurMotif.famille,
     );
+  }
+
+  /// Cette seance, lue dans les seances de l'enseignant ; `null` sinon.
+  SeanceEnseignant? _maSeance() {
+    for (final SeanceEnseignant s
+        in ref.watch(seancesEnseignantProvider).value ??
+            const <SeanceEnseignant>[]) {
+      if (s.id == widget.seanceId) return s;
+    }
+    return null;
   }
 
   /// Au debut de la pause, ferme le micro et la camera de cet appareil (le
@@ -4457,6 +4463,9 @@ class _SallePageEtat extends ConsumerState<SallePage> {
         ? entree == null && (ouverture != AvantSalle.ouverteMaintenant || parle)
         : (entree == null && ouverture != AvantSalle.ouverteMaintenant) ||
               parle;
+    final SeanceEnseignant? sienne = session.role == AppRole.teacher
+        ? _maSeance()
+        : null;
     return PageShell(
       defilante: false,
       actionsCoquille: false,
@@ -4476,6 +4485,21 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               : RoleSalle.eleve,
         ),
         suitLeCours: _suitLesCours(session),
+        debutUtc: sienne?.debut.toUtc(),
+        preparation: sienne == null || entree != null
+            ? null
+            : AvantDeRentrer(
+                effectif: effectifLisible(sienne.nbParticipants),
+                prevu: switch (sienne.groupeId) {
+                  null => null,
+                  final String g => switch (ref.watch(
+                    preparationSeanceProvider(g),
+                  )) {
+                    null => null,
+                    final PreparationSeance p => textePrevu(p),
+                  },
+                },
+              ),
         onMicroChoisi: (String? micro) => _microChoisi = micro,
         // L'enseignant seulement : ses interrupteurs d'avant la classe sont son
         // geste.

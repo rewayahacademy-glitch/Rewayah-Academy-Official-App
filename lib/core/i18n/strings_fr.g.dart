@@ -5948,6 +5948,13 @@ class Traductions$avantSalle$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Début à {heure}'
+	String debutA({required Object heure}) => 'Début à ${heure}';
+
+	/// fr: 'Début à {heure}, dans {duree}'
+	String debutDans({required Object heure, required Object duree}) => 'Début à ${heure}, dans ${duree}';
+
 	late final Traductions$avantSalle$entrerez$fr entrerez = Traductions$avantSalle$entrerez$fr.internal(_root);
 
 	/// fr: 'Avant la classe'
@@ -22874,6 +22881,9 @@ class Traductions$enseignant$journee$fr {
 	/// fr: 'Séance en direct'
 	String get coursEnCours => 'Séance en direct';
 
+	/// fr: 'Séance commencée'
+	String get seanceCommencee => 'Séance commencée';
+
 	/// fr: 'Dans {heures} h {minutes}'
 	String minuteurHeures({required Object heures, required Object minutes}) => 'Dans ${heures} h ${minutes}';
 
@@ -23131,6 +23141,8 @@ class Traductions$enseignant$journee$fr {
 		one: '${n} cahier de transmission envoyé',
 		other: '${n} cahiers de transmission envoyés',
 	);
+
+	late final Traductions$enseignant$journee$sesEleves$fr sesEleves = Traductions$enseignant$journee$sesEleves$fr.internal(_root);
 
 	/// fr: '(one) {{nombre} élève} (other) {{nombre} élèves}'
 	String effectif({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(nombre,
@@ -52433,8 +52445,8 @@ class Traductions$enseignant$journee$absence$fr {
 
 	// Translations
 
-	/// fr: 'Signaler mon absence à cette séance'
-	String get ouvrir => 'Signaler mon absence à cette séance';
+	/// fr: 'Signaler mon absence'
+	String get ouvrir => 'Signaler mon absence';
 
 	/// fr: 'Un remplaçant sera recherché pour vos élèves.'
 	String get ouvrirContexte => 'Un remplaçant sera recherché pour vos élèves.';
@@ -52482,6 +52494,78 @@ class Traductions$enseignant$journee$remplacement$fr {
 
 	/// fr: 'Pas cette fois'
 	String get pasCetteFois => 'Pas cette fois';
+}
+
+// Path: enseignant.journee.sesEleves
+class Traductions$enseignant$journee$sesEleves$fr {
+	Traductions$enseignant$journee$sesEleves$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Absent la dernière fois'
+	String get absent => 'Absent la dernière fois';
+
+	/// fr: 'Absente la dernière fois'
+	String get absente => 'Absente la dernière fois';
+
+	/// fr: 'À renforcer'
+	String get aRenforcer => 'À renforcer';
+
+	/// fr: 'Nouveau dans la classe'
+	String get nouveau => 'Nouveau dans la classe';
+
+	/// fr: 'Nouvelle dans la classe'
+	String get nouvelle => 'Nouvelle dans la classe';
+
+	/// fr: 'Pas encore arrivée'
+	String get pasArrivee => 'Pas encore arrivée';
+
+	/// fr: 'On reprend'
+	String get onReprend => 'On reprend';
+
+	/// fr: 'Page {page}'
+	String page({required Object page}) => 'Page ${page}';
+
+	/// fr: 'Page {page}, {sourate}'
+	String pageSourate({required Object page, required Object sourate}) => 'Page ${page}, ${sourate}';
+
+	/// fr: 'Vu aujourd'hui'
+	String get vuAujourdhui => 'Vu aujourd\'hui';
+
+	/// fr: 'Vu {jour}'
+	String vuJour({required Object jour}) => 'Vu ${jour}';
+
+	/// fr: 'Vu le {jour} {mois}'
+	String vuDate({required Object jour, required Object mois}) => 'Vu le ${jour} ${mois}';
+
+	/// fr: 'Votre cours a commencé.'
+	String get commence => 'Votre cours a commencé.';
+
+	/// fr: 'Depuis {duree}'
+	String depuis({required Object duree}) => 'Depuis ${duree}';
+
+	/// fr: '(one) {{prenoms} vous attend.} (other) {{prenoms} vous attendent.}'
+	String attendent({required num n, required Object prenoms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${prenoms} vous attend.',
+		other: '${prenoms} vous attendent.',
+	);
+
+	/// fr: '(one) {{n} élève vous attend.} (other) {{n} élèves vous attendent.}'
+	String attendentNombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} élève vous attend.',
+		other: '${n} élèves vous attendent.',
+	);
+
+	/// fr: '(one) {Lire la suite : {n} autre élève} (other) {Lire la suite : {n} autres élèves}'
+	String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Lire la suite : ${n} autre élève',
+		other: 'Lire la suite : ${n} autres élèves',
+	);
+
+	/// fr: 'À renforcer'
+	String get aRenforcerElle => 'À renforcer';
 }
 
 // Path: enseignant.ficheGroupe.remplacant

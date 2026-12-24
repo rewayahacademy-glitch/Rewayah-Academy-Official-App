@@ -3183,6 +3183,8 @@ class _Traductions$avantSalle$ar extends Traductions$avantSalle$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String debutA({required Object heure}) => 'تبدأ الحصة في ⁨${heure}⁩';
+	@override String debutDans({required Object heure, required Object duree}) => 'تبدأ الحصة في ⁨${heure}⁩، بعد ⁨${duree}⁩';
 	@override late final _Traductions$avantSalle$entrerez$ar entrerez = _Traductions$avantSalle$entrerez$ar._(_root);
 	@override String get titre => 'قبل الحصة';
 	@override String get heureInconnue => 'تعذّرت قراءة الوقت الدقيق الآن. يمكنك طلب الدخول: تسمح لك القاعة بالدخول إن كانت مفتوحة.';
@@ -6080,6 +6082,7 @@ class _Traductions$enseignant$journee$ar extends Traductions$enseignant$journee$
 	@override String get titre => 'اليوم';
 	@override String get prochainCours => 'الدرس القادم';
 	@override String get coursEnCours => 'حصة مباشرة';
+	@override String get seanceCommencee => 'بدأت الحصة';
 	@override String minuteurHeures({required Object heures, required Object minutes}) => 'بعد ⁨${heures}⁩ س ⁨${minutes}⁩ د';
 	@override String minuteurMinutes({required Object minutes}) => 'بعد ⁨${minutes}⁩ د';
 	@override String get minuteurImminent => 'يبدأ الآن';
@@ -6116,6 +6119,7 @@ class _Traductions$enseignant$journee$ar extends Traductions$enseignant$journee$
 		many: 'تم إرسال ⁨${n}⁩ دفترًا متابعة',
 		other: 'تم إرسال ⁨${n}⁩ دفتر متابعة',
 	);
+	@override late final _Traductions$enseignant$journee$sesEleves$ar sesEleves = _Traductions$enseignant$journee$sesEleves$ar._(_root);
 	@override String effectif({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(nombre,
 		zero: 'لا طالب',
 		one: 'طالب واحد',
@@ -20510,6 +20514,54 @@ class _Traductions$enseignant$revenus$papier$ar extends Traductions$enseignant$r
 	@override String get colMontant => 'المبلغ';
 }
 
+// Path: enseignant.journee.sesEleves
+class _Traductions$enseignant$journee$sesEleves$ar extends Traductions$enseignant$journee$sesEleves$fr {
+	_Traductions$enseignant$journee$sesEleves$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get absent => 'غاب عن الحصة الماضية';
+	@override String get absente => 'غابت عن الحصة الماضية';
+	@override String get aRenforcer => 'يحتاج إلى تقوية';
+	@override String get nouveau => 'جديد في الفصل';
+	@override String get nouvelle => 'جديدة في الفصل';
+	@override String get pasArrivee => 'لم تصل بعد';
+	@override String get onReprend => 'نستأنف من';
+	@override String page({required Object page}) => 'الصفحة ⁨${page}⁩';
+	@override String pageSourate({required Object page, required Object sourate}) => 'الصفحة ⁨${page}⁩، ${sourate}';
+	@override String get vuAujourdhui => 'آخر مرة: اليوم';
+	@override String vuJour({required Object jour}) => 'آخر مرة: ${jour}';
+	@override String vuDate({required Object jour, required Object mois}) => 'آخر مرة: ⁨${jour}⁩ ${mois}';
+	@override String get commence => 'بدأ درسك.';
+	@override String depuis({required Object duree}) => 'منذ ⁨${duree}⁩';
+	@override String get aRenforcerElle => 'تحتاج إلى تقوية';
+	@override String attendent({required num n, required Object prenoms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '${prenoms}',
+		one: '${prenoms} ينتظرك.',
+		two: '${prenoms} ينتظرانك.',
+		few: '${prenoms} ينتظرونك.',
+		many: '${prenoms} ينتظرونك.',
+		other: '${prenoms} ينتظرونك.',
+	);
+	@override String attendentNombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا أحد ينتظرك.',
+		one: 'طالب واحد ينتظرك.',
+		two: 'طالبان ينتظرانك.',
+		few: '⁨${n}⁩ طلاب ينتظرونك.',
+		many: '⁨${n}⁩ طالبًا ينتظرونك.',
+		other: '⁨${n}⁩ طالب ينتظرونك.',
+	);
+	@override String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'اقرأ المزيد',
+		one: 'اقرأ المزيد: طالب واحد',
+		two: 'اقرأ المزيد: طالبان',
+		few: 'اقرأ المزيد: ⁨${n}⁩ طلاب',
+		many: 'اقرأ المزيد: ⁨${n}⁩ طالبًا',
+		other: 'اقرأ المزيد: ⁨${n}⁩ طالب',
+	);
+}
+
 // Path: enseignant.journee.absence
 class _Traductions$enseignant$journee$absence$ar extends Traductions$enseignant$journee$absence$fr {
 	_Traductions$enseignant$journee$absence$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -20517,7 +20569,7 @@ class _Traductions$enseignant$journee$absence$ar extends Traductions$enseignant$
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get ouvrir => 'الإبلاغ عن غيابي في هذه الحصة';
+	@override String get ouvrir => 'الإبلاغ عن غيابي';
 	@override String get ouvrirContexte => 'سيُبحث عن بديل لطلابك.';
 	@override String get ouvrirContexteSansEleve => 'لا يستطيع أي طالب دخول هذه الحصة: سيُسجَّل غيابك دون البحث عن بديل. إن لم يتغير شيء فستُلغى الحصة في موعدها دون تأجيل.';
 	@override String get ouvrirContexteEchec => 'تعذّرت قراءة ما يترتّب على غيابك: ربما لم يصل الطلب إلى Rewayah. أعد المحاولة لقراءته قبل الإبلاغ عن غيابك.';
