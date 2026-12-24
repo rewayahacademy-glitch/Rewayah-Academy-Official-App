@@ -1,6 +1,6 @@
 # Le moteur : « tout doit se souvenir, tout doit savoir, tout doit communiquer »
 
-Écrit le 24/12/2026 par la session des supports, avant tout code (règle 2 de `CLAUDE.md` : la chaîne d'abord). Lu sur `main` (`da282297f`), compté en base le même jour. Construit au 24/12, 17 h : une seule chose, le tableau des anciennes places (partie 6). Les sept points de la partie 5 sont décidés.
+Écrit le 24/12/2026 par la session des supports, avant tout code (règle 2 de `CLAUDE.md` : la chaîne d'abord). Lu sur `main` (`da282297f`), compté en base le même jour. Construit au 24/12, 20 h : le tableau des anciennes places (partie 6) et le mode visible (#1128, en brouillon). Les sept points de la partie 5 sont décidés.
 
 ## 1. L'essentiel
 
@@ -24,13 +24,45 @@
 | 10 | La Bibliothèque de l'enseignant, par classes | Non | L'ordre et l'état de chaque classe |
 | 11 | Recherche, états, lecteur d'écran, tablette | À moitié | Chercher dans un livre ; chercher chez l'élève |
 | 12 | Les règles dures | À moitié | Une seule source : partie 4 |
-| A | L'affichage choisi, visible en haut | À moitié | Rien ne le dit dans l'en-tête ; les 14 à 17 ans arrivent en « 6 à 13 ans » |
+| A | L'affichage choisi, visible en haut | À moitié ; écrit dans #1128 | Les 14 à 17 ans arrivent encore en « 6 à 13 ans » (morceau b) |
 
 ## 3. La chaîne, geste par geste
 
-**Lire.** Une seconde sur une page suffit : la place est gardée sur l'appareil tout de suite, puis sur le compte. Sans réseau, elle attend et part au retour du réseau. *On la voit* : la carte « Reprendre » en haut (« La prière, le deuxième geste, lu il y a 2 jours »), qui ouvre à la ligne ; « page 12 sur 139 » sur la couverture ; « revenir où j'étais » quand on s'est promené dans le livre. *Le livre a changé de pages* : on retrouve la leçon et la ligne. *Première fois* : pas de carte. *Accès fermé* : la carte dit pourquoi.
+### « Reprendre » (premier lot, morceau b), écrite le 24/12/2026 avant le code
 
-**Changer l'affichage.** Un petit dessin en haut, toujours là : l'enfant, l'adolescent ou l'adulte (la fille ou la femme aussi). Un appui ouvre le choix, sans voile sur la page : elle change derrière, à la même ligne. Gardé avec le compte ; en salle, par classe. Et **les pages elles-mêmes changent** d'un âge à l'autre dans les livres dessinés, dès la première.
+**En une phrase : la place s'écrit quand on lit une page, jamais quand on regarde une liste.** « Le lecteur » veut dire : la personne dont on garde la place, soi-même ou l'enfant avec qui un parent lit.
+
+| La question | La réponse |
+|---|---|
+| **Qui écrit la place ?** | La personne qui lit, pour elle-même. Un parent, pour l'enfant qu'il a choisi. Personne d'autre : ni l'enseignant, ni la direction, ni la salle, ni une notification |
+| **Quand ?** | Dans un livre : quand une page est restée une seconde sous les yeux, la première comprise. Dans le Coran : trois secondes après avoir tourné une page, comme aujourd'hui. Un document qui s'ouvre ailleurs (un PDF) : on retient seulement qu'il a été ouvert |
+| **Ce qui n'écrit rien** | Ouvrir la Bibliothèque, passer d'un rayon à l'autre, lire la carte « Reprendre », ouvrir « Aller à », regarder la page d'un document, suivre l'enseignant en salle. Un essai le prouve : la même demande passe dans une base ouverte en lecture seule |
+| **Où ?** | Sur l'appareil tout de suite ; sur le compte cinq secondes après la dernière page tournée, ou en quittant le livre. Sans réseau, la place attend sur l'appareil et part à la prochaine occasion |
+| **Deux appareils ?** | La lecture la plus récente l'emporte. Une horloge en avance est ramenée à l'heure du serveur |
+| **Un appareil neuf ?** | Le livre attend la réponse du compte, deux secondes au plus. Si elle n'arrive pas, il s'ouvre au début et **n'écrit rien tant qu'on n'a pas tourné une page** : la première page n'efface jamais une place qu'on n'a pas pu lire |
+| **Le livre a changé de pages ?** | On garde la leçon et la ligne (ou le verset), jamais la page seule : on retrouve l'endroit. Tant que la nouvelle page n'est pas connue, aucun numéro n'est montré |
+| **Le livre n'est plus ouvert à la personne ?** | Il quitte sa Bibliothèque, la carte aussi. La place reste, et revient avec lui |
+| **Le serveur refuse, ou ne répond pas ?** | On ne dit rien et on ne coupe pas la lecture : la place est sur l'appareil |
+
+**Ce que chacun voit**
+
+| Qui | Ce qu'il voit |
+|---|---|
+| **Celui qui lit** (élève, adulte, enseignant) | En haut de sa Bibliothèque, une seule carte, « Reprendre » : le dernier document lu, l'endroit en mots (« Leçon 3, lignes 4 à 7 », « Al-Mulk, versets 1 à 12 »), la page (« page 12 sur 139 ») et depuis quand (« aujourd'hui », « hier », « il y a 3 jours », puis la date). Un appui ouvre à cette page. Sous chaque livre commencé, « page 12 sur 139 ». Jamais rien commencé : ni carte, ni numéro |
+| **Le parent** | Au-dessus de la carte, une rangée « Moi · Aïcha · Bilal », la même que sur son accueil ; l'enfant choisi là-bas est déjà choisi ici. La carte, les pages et l'affichage du livre sont ceux de l'enfant. Le livre le dit en haut : « Avec Aïcha ». Ce qu'ils lisent ensemble avance la place d'Aïcha ; « Moi » a la sienne. Sans enfant, pas de rangée |
+| **L'enfant**, sur son compte | Il reprend là où ils se sont arrêtés ensemble |
+| **L'enseignant**, de ses élèves | Rien de neuf : comme aujourd'hui, la dernière place de chacun dans le Coran, dans la liste de sa classe. Les livres viennent au second lot |
+| **La direction** | Un livre se rouvre à sa page. Sa liste de gestion ne change pas. Elle ne voit la place de personne de plus qu'aujourd'hui |
+
+**L'affichage suit le compte.** L'âge, la fille ou le garçon, « Lecture et sens » : ceux du lecteur (de l'enfant quand on lit avec lui). La grille ou la liste : ceux de la personne connectée. Au premier livre ouvert, l'âge vient du profil ; les 14 à 17 ans arrivent enfin en « 14 à 17 ans ». En salle, rien ne change : l'affichage de la classe reste celui que l'enseignant a choisi.
+
+**Le Coran s'ouvre à la dernière page lue, comme un livre.** Aujourd'hui il s'ouvre à la page 1, avec une languette « Revenir page 34 » pendant quelques secondes. Dans une séance, rien ne change.
+
+**« Revenir où j'étais ».** Après « Aller à », la même feuille porte en première ligne l'endroit d'avant. Rien de flottant sur la page.
+
+**En base** (une migration, ajouts seulement ; le modèle est celui des marque-pages du Moushaf, installé le 23/12) : une petite table fermée pour l'affichage ; une seule fonction, qui reçoit les places de l'appareil et rend celles du compte (une liste vide ne fait que lire) ; elle n'accepte que soi-même, ou un élève mineur de son foyer pour un tuteur. Les places vont dans les tables qui existent : `library_reading_position`, et `student_reading_position` pour le Coran d'un élève. **Un compte supprimé** : son profil devient anonyme, comme aujourd'hui ; il ne reste que « page 12 d'un livre », sans nom. La copie de ses données, que chacun peut demander, reçoit aussi ces places.
+
+**Changer l'affichage** (écrit, #1128). Un petit dessin en haut, toujours là : l'enfant, l'adolescent ou l'adulte (la fille ou la femme aussi). Un appui ouvre le choix, sans voile sur la page : elle change dessous, à la même ligne. Gardé avec le compte (morceau b) ; en salle, par classe. Et **les pages elles-mêmes changent** d'un âge à l'autre dans les livres dessinés, dès la première.
 
 **Montrer une page en classe.** Rien à faire : la salle note déjà la page. S'ajoute ce que la classe a vu ce jour-là (la première et la dernière ligne, livre par livre). *La famille le lit* sur la couverture, dans le sommaire et dans « Ma classe », avec « Y aller ».
 
