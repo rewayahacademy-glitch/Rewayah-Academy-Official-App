@@ -73,6 +73,7 @@ class ActionPrincipale extends StatelessWidget {
     this.encre,
     this.libelleSemantique,
     this.affleurant = false,
+    this.affleurantEnFin = false,
     this.affirmee = false,
     this.sombre = false,
     this.iconeFin,
@@ -80,7 +81,10 @@ class ActionPrincipale extends StatelessWidget {
     this.libelleReduit = false,
     this.libelleAttente,
     this.filetPale = false,
-  });
+  }) : assert(
+         !affleurant || !affleurantEnFin,
+         'Un bouton affleure au debut ou a la fin de sa ligne, pas aux deux.',
+       );
 
   /// La paire de la surface sur laquelle une action [NiveauAction.tertiaire]
   /// est posee, quand ce n'est pas celle de la page : la salle en direct, ou
@@ -114,6 +118,11 @@ class ActionPrincipale extends StatelessWidget {
   /// gouttiere. La mise en page ne change pas. Reserve aux boutons sans fond ni
   /// filet au repos, en debut de ligne.
   final bool affleurant;
+
+  /// Le miroir d'[affleurant], pour un bouton texte en fin de ligne (« Voir
+  /// tout » en face d'un titre) : son texte finit au bord de la carte qui suit,
+  /// au lieu de s'arreter a sa marge interne.
+  final bool affleurantEnFin;
 
   /// Ce que lit le lecteur d'ecran quand le verbe visible ne suffit pas : «
   /// Retirer devoir.pdf » sous un « Retirer ». Par defaut, le libelle.
@@ -231,6 +240,13 @@ class ActionPrincipale extends StatelessWidget {
       ? math.max(0, repos - _AvecIndicateur.placeAnneau / 2)
       : repos;
 
+  /// La marge laterale du format, au repos.
+  double _margeRepos({required bool reduit}) => reduit
+      ? AppSpacing.md
+      : margeHorizontaleReduite
+      ? AppSpacing.sm
+      : AppSpacing.xl;
+
   /// Vrai quand l'attente se montre pleine ([libelleAttente]).
   bool get _attentePleine =>
       enCours && libelleAttente != null && onPress != null;
@@ -274,11 +290,11 @@ class ActionPrincipale extends StatelessWidget {
         return reduit ? Center(widthFactor: 1, child: corps) : corps;
       },
     );
-    if (!affleurant) return bouton;
-    final double marge = reduit ? AppSpacing.md : AppSpacing.xl;
+    if (!affleurant && !affleurantEnFin) return bouton;
+    final double marge = _margeRepos(reduit: reduit);
     final bool rtl = Directionality.of(context) == TextDirection.rtl;
     return Transform.translate(
-      offset: Offset(rtl ? marge : -marge, 0),
+      offset: Offset(affleurantEnFin == rtl ? -marge : marge, 0),
       child: bouton,
     );
   }
@@ -329,13 +345,7 @@ class ActionPrincipale extends StatelessWidget {
             // marge laterale lui cede sa place de chaque cote, pour que le
             // bouton garde sa largeur.
             padding: EdgeInsets.symmetric(
-              horizontal: _margeLaterale(
-                reduit
-                    ? AppSpacing.md
-                    : margeHorizontaleReduite
-                    ? AppSpacing.sm
-                    : AppSpacing.xl,
-              ),
+              horizontal: _margeLaterale(_margeRepos(reduit: reduit)),
               vertical: reduit ? AppSpacing.xs : AppSpacing.md,
             ),
             child: Center(

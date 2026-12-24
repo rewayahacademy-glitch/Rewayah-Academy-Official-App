@@ -103,4 +103,33 @@ class DemandesCreneauxSupabase implements PortDemandesCreneaux {
     'p_motif': motif,
     'p_cle': cle,
   });
+
+  @override
+  Future<List<EnseignantDuCours>> enseignantsCoursIndividuel(
+    String demande,
+  ) async => EnseignantDuCours.depuisJson(
+    await _client.rpc<Object?>(
+      'enseignants_cours_individuel',
+      params: <String, Object?>{'p_demande': demande},
+    ),
+  );
+
+  @override
+  Future<ReponseGeste> creerCoursIndividuel(
+    String demande, {
+    required String enseignant,
+    required String motif,
+    required String cle,
+  }) => appelerGeste(
+    _client,
+    'creer_cours_individuel_depuis_demande',
+    <String, Object?>{
+      'p_demande': demande,
+      'p_enseignant': enseignant,
+      'p_prix_mineur': null,
+      'p_libelle': null,
+      'p_motif': motif,
+      'p_cle': cle,
+    },
+  );
 }

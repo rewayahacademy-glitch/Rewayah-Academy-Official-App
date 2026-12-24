@@ -36,6 +36,10 @@ une rigueur absolue : « Make no mistakes in the data base ». Dans cet ordre, s
 
 1. **Le fichier est dans `main`** (PR fusionnée, CI verte) ; on installe ce fichier-là, mot pour mot,
    jamais une version retouchée à la main.
+   **Plus de 15 Ko : en morceaux qui se vérifient eux-mêmes** (pilote, 24/12/2026), 18 Ko au plus, sauf une fonction qui les dépasse
+   seule. `tool/migrations_en_morceaux/decouper.py` les écrit et les contrôle (`verifier`) : un texte mal recopié, un mauvais ordre
+   ou un rejeu échouent sans rien écrire. Entre deux morceaux la production tourne : une fonction et celle qu'elle appelle, créée
+   plus loin, restent ensemble (`--ensemble`).
 2. **Relire le fichier en entier.** Refuser et s'arrêter si on y trouve : `DROP`, `DELETE`,
    `TRUNCATE` (seule exception : la réécriture d'un CHECK), `BEGIN` ou `COMMIT` seuls, une
    modification d'une migration déjà installée, un `UPDATE` ou `INSERT` sur des données de personnes

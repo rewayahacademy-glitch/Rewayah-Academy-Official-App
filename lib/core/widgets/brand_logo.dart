@@ -178,7 +178,9 @@ class BrandLogo extends StatelessWidget {
         onPress: accueil,
         lien: true,
         libelleSemantique: t.nav.logoAccueil,
-        child: logo,
+        // Au milieu de sa cible : l'Interface guidee la porte a 72 points, plus
+        // que le dessin.
+        child: Center(widthFactor: 1, heightFactor: 1, child: logo),
       );
     }
     final String? nom = libelle;

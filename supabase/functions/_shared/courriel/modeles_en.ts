@@ -135,7 +135,11 @@ const MODELES: Record<string, Fabrique> = {
   demande_presentation: (d) => avis(d, 'An introduction request has been received', 'Introduction request received',
     'An introduction request has been received. It is waiting for you in the app.',
     'Open the request', '/tuteur/demandes'),
-  classe_validee: (d) => avis(d, 'Your class is ready', 'Your class is ready',
+  classe_validee: (d) => d.format === 'individuel'
+    ? avis(d, 'Your private lessons are ready', 'Your private lessons are ready',
+      'We have found a teacher, and your private lessons are ready. The teacher’s name and the schedule are in the app.',
+      'View the lessons', '/tuteur/demandes')
+    : avis(d, 'Your class is ready', 'Your class is ready',
     'The class matching your request is ready. You will be notified at each next step.',
     'View the class', '/tuteur/demandes'),
   // SUIVI-ATTENTE (12/11/2026) : courriel de l'enseignant a l'affectation.
@@ -173,14 +177,21 @@ const MODELES: Record<string, Fabrique> = {
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_EN
+    // Un cours individuel n'a pas de nom de classe a dire.
+    const seul = d.format === 'individuel'
+    const dit = precisions(seul ? { ...d, classe: undefined } : d, P, { premiere: true })
     if (d.portee === 'soi') {
-      return avis(d, 'Everything is ready for your first class', 'Everything is ready',
-        avec('Everything is ready: your class, your teacher and your schedule are confirmed.', precisions(d, P, { premiere: true }))
+      return avis(d, seul ? 'Everything is ready for your first lesson' : 'Everything is ready for your first class', 'Everything is ready',
+        avec(seul
+          ? 'Everything is ready: your private lessons, your teacher and your schedule are confirmed.'
+          : 'Everything is ready: your class, your teacher and your schedule are confirmed.', dit)
           + ' You can follow it in the app.',
         'See the tracking', '/eleve')
     }
-    return avis(d, 'Everything is ready for the first class', 'Everything is ready',
-      avec('Everything is ready: the class, the teacher and the schedule are confirmed.', precisions(d, P, { premiere: true }))
+    return avis(d, seul ? 'Everything is ready for the first lesson' : 'Everything is ready for the first class', 'Everything is ready',
+      avec(seul
+          ? 'Everything is ready: the private lessons, the teacher and the schedule are confirmed.'
+          : 'Everything is ready: the class, the teacher and the schedule are confirmed.', dit)
         + ' You can follow it in the app.',
       'See the tracking', '/tuteur/demandes')
   },
@@ -235,6 +246,11 @@ const MODELES: Record<string, Fabrique> = {
     if (annonce) {
       return avis(d, 'The time of your class changes', 'The time of your class changes', annonce,
         'View my schedule', '/tuteur')
+    }
+    if (d.format === 'individuel') {
+      return avis(d, 'The time of the private lessons is changing', 'The time of the private lessons is changing',
+        'The time of the private lessons is changing. The new time is in the app.',
+        'View the new schedule', '/tuteur')
     }
     return avis(d, 'The class schedule is changing', 'The class schedule is changing',
       'The class schedule is changing. The new schedule is in the app.',
