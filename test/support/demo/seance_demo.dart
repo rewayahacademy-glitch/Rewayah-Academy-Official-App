@@ -300,7 +300,7 @@ abstract final class DonneesSeanceDemo {
         points: <String>[
           'Écouter avant de parler.',
           'Lever la main pour demander la parole.',
-          'Remercier le professeur.',
+          'Remercier l’enseignant.',
         ],
         page: 1,
         pages: 12,
@@ -320,7 +320,7 @@ abstract final class DonneesSeanceDemo {
         points: <String>[
           'Un camarade parle : que fais-tu ?',
           'Tu as une question : que fais-tu ?',
-          'Le professeur explique : que fais-tu ?',
+          'L’enseignant explique : que fais-tu ?',
         ],
         page: 1,
         pages: 8,

@@ -218,8 +218,33 @@ void main() {
         TexteJuridique.annulation.chemin,
         '/juridique/annulation-remboursement',
       );
-      expect(ligneVersionJuridique(), contains(VersionsJuridiques.version));
-      expect(ligneVersionJuridique(), contains('20 novembre 2026'));
+      for (final TexteJuridique x in TexteJuridique.values) {
+        final bool vente =
+            x == TexteJuridique.conditions || x == TexteJuridique.annulation;
+        expect(
+          ligneVersionJuridique(x),
+          vente
+              ? 'Version 2026-12-v1, texte du 24 décembre 2026'
+              : 'Version 2026-11-v2, texte du 20 novembre 2026',
+        );
+      }
+    });
+
+    test('une seance annulee est reportee, jamais remplacee ; le cours '
+        'individuel est dit', () {
+      final String conditions = _tout(TexteJuridique.conditions);
+      final String annulation = _tout(TexteJuridique.annulation);
+      for (final String x in <String>[conditions, annulation]) {
+        expect(
+          x,
+          contains(
+            "annulée par l'académie ou par l'enseignant est reportée à une "
+            'autre date',
+          ),
+        );
+        expect(x, isNot(contains('est remplacée')));
+      }
+      expect(conditions, contains('Un cours individuel se donne à un seul'));
     });
   });
 
@@ -439,9 +464,10 @@ void main() {
           await tester.pumpWidget(hoteCapture(page, echelleTexte: echelle));
           await stabiliser(tester);
           expect(tester.takeException(), isNull);
+          // Chaque texte porte sa version ; la liste n'en a pas une pour tous.
           expect(
-            find.textContaining(VersionsJuridiques.version),
-            findsOneWidget,
+            find.textContaining(RegExp(r'2026-1[12]-v[12]')),
+            page is TexteJuridiquePage ? findsOneWidget : findsNothing,
           );
           final TextDirection sens = Directionality.of(
             tester.element(find.byType(Scaffold).first),

@@ -5151,7 +5151,9 @@ class VeilleEnseignant {
     return _vu
         ? AnnonceGeste(
             cle: const ValueKey<String>('enseignant-parti'),
-            titre: t.salle.situations.enseignantPartiTitre,
+            titre: tutoie
+                ? t.salle.fermeture.sansEnseignantTitreTutoie
+                : t.salle.situations.enseignantPartiTitre,
             message: tutoie
                 ? t.salle.situations.enseignantPartiTutoie
                 : t.salle.situations.enseignantParti,

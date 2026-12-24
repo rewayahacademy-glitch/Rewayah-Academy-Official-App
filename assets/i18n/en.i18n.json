@@ -1482,6 +1482,9 @@
     "langue": "Read in",
     "points": "Key points",
     "texte": "Full text",
+    "copier": "Copy the contract",
+    "copie": "Contract copied",
+    "copieEchec": "We could not copy the contract. Please try again.",
     "version": "Version {version}",
     "versionOuverte": "Version {version} · Opened",
     "pieces": {
@@ -6863,15 +6866,15 @@
         "fermer": "Close"
       },
       "individuel": {
-        "creneauxContexte": "An individual course starts at {n} sessions per week. Add or remove a line as agreed with the student.",
+        "creneauxContexte": "Private lessons start at {n} sessions per week. Add or remove a line as agreed with the student.",
         "formatTitre": "Format",
         "groupe": "Class",
         "groupeDetail": "Several students share the same time slots with the same teacher.",
-        "nom": "Individual course",
+        "nom": "Private lessons",
         "detail": "A single student with their teacher, at a price you set here.",
         "prixTitre": "Price per month",
         "prixDetail": "Before tax, for the student of this course. You can change it on the class page.",
-        "creer": "Create the individual course",
+        "creer": "Create the private lessons",
         "horsTaxes": "{prix} before tax",
         "prixSuivant": "Price from {mois}",
         "partEnseignant": "The teacher receives",
@@ -7385,15 +7388,15 @@
         "refusValeur": "The number of students must be a whole number from 1 to {max}. Choose another value."
       },
       "paiementFamilles": {
-        "individuel": "Price of an individual course",
-        "individuelDetail": "Per month, before tax. Suggested for each new individual course; the price of an existing course is changed on its class page.",
-        "individuelEnfant": "Individual course price, child",
-        "individuelAdulte": "Individual course price, adult",
-        "individuelAdulteDetail": "Per month, before tax. Suggested for each new individual course for an adult.",
-        "individuelSeances": "Individual course sessions",
-        "individuelSeancesDetail": "How many sessions per week are suggested for a new individual course.",
+        "individuel": "Price of private lessons",
+        "individuelDetail": "Per month, before tax. Suggested for each new set of private lessons; an existing price is changed on the class page.",
+        "individuelEnfant": "Private lessons price, child",
+        "individuelAdulte": "Private lessons price, adult",
+        "individuelAdulteDetail": "Per month, before tax. Suggested for each adult starting private lessons.",
+        "individuelSeances": "Private lessons: sessions",
+        "individuelSeancesDetail": "How many sessions per week are suggested for new private lessons.",
         "individuelDuree": "Length of an individual session",
-        "individuelDureeDetail": "Suggested for a new individual course, 45 minutes at most.",
+        "individuelDureeDetail": "Suggested for new private lessons, 45 minutes at most.",
         "seancesUnite": {
           "one": "{n} per week",
           "other": "{n} per week"
@@ -8788,7 +8791,7 @@
         "suspension": "Access suspended on",
         "suspensionDetail": "A month not paid on this date suspends access to class; the place is kept for the retention period.",
         "retractation": "Withdrawal period",
-        "retractationDetail": "During this period, counted from payment, the family is refunded what they paid, minus the sessions attended. The Cancellation and refund text shows this value.",
+        "retractationDetail": "During this period, counted from the first payment, the family is refunded what they paid, minus the sessions attended. The Cancellation and refund text shows this value.",
         "erreurRetractation": "Enter a period from 0 to 60 days.",
         "erreurPourcentMax": "Enter 100% at most.",
         "erreurDureeDue": "Enter a length from 1 to 240 minutes.",
@@ -12098,7 +12101,7 @@
       "journeeTermineeUn": "1 class given today.",
       "voirCreneaux": "See my slots",
       "erreur": "The day could not be loaded in full. Try again in a moment.",
-      "coursIndividuel": "Individual class",
+      "coursIndividuel": "Private lesson",
       "effectifUn": "1 student",
       "preflightOk": "Microphone ready",
       "preflightBloque": "The microphone is blocked by your browser. Allow it to start the class.",
@@ -14051,7 +14054,7 @@
       "raisonMontant": "Choose an amount for each selected profile.",
       "payerSeul": "Pay",
       "conditionsRemboursement": "Refund and dispute: read the terms",
-      "fraisContestation": "If you dispute a payment with your bank, the dispute fees are added to your household balance.",
+      "fraisContestation": "If you dispute a payment with your bank and it decides in your favour, the dispute fees are added to what your household owes.",
       "pourquoiPayer": "We receive a lot of fake accounts, spam and scams. We cannot hold a place in a class for an account that came out of curiosity. Paying before the first lesson shows us that you are serious.",
       "annulerDansDelai(param=jours)": {
         "one": "You can cancel within {jours} day of your first payment: we refund what was not attended.",
@@ -17348,10 +17351,10 @@
       "dureesConservation": "Account and profile: for as long as the account exists. After a deletion request and a reflection period of 14 days, the name, email address and contact details are erased. Invoices and payments: 6 years, as required by United Kingdom accounting law. A Teacher's ID document: 90 days at most after verification. Messages: for as long as the account exists; after deletion, their author becomes anonymous.",
       "droitApplicable": "The law of England and Wales, and the courts of England and Wales. If you are a consumer, you keep the protection of the mandatory rules of your country of residence.",
       "confirmationConseil(param=jours)": {
-        "one": "Right of withdrawal: you may cancel within {jours} day from payment, without giving any reason. If classes began at your request during this period, the part already attended remains due.",
-        "other": "Right of withdrawal: you may cancel within {jours} days from payment, without giving any reason. If classes began at your request during this period, the part already attended remains due."
+        "one": "Right of withdrawal: you may cancel within {jours} day from your first payment, without giving any reason. If classes began at your request during this period, the part already attended remains due.",
+        "other": "Right of withdrawal: you may cancel within {jours} days from your first payment, without giving any reason. If classes began at your request during this period, the part already attended remains due."
       },
-      "confirmationConseilSansDuree": "Right of withdrawal: you may cancel during the withdrawal period, which runs from payment, without giving any reason. Its length is that of the pricing policy in force (Prices page). If classes began at your request during this period, the part already attended remains due.",
+      "confirmationConseilSansDuree": "Right of withdrawal: you may cancel during the withdrawal period, which runs from your first payment, without giving any reason. Its length is that of the pricing policy in force (Prices page). If classes began at your request during this period, the part already attended remains due.",
       "remboursementModalites": "The refund is made to the payment method used, within 14 days of your request.",
       "responsableEnfants": "{nom}, reachable at {contact}.",
       "responsableDefaut": "Rewayah Academy",
@@ -17395,7 +17398,8 @@
         "blocs": [
           "Rewayah Academy offers Quran classes by video. Each student is placed in a Class: a small number of students, a recurring timetable and an assigned Teacher.",
           "There are two plans: the child plan, from 6 to 17 years, and the adult plan, from 18 years. No minor shall be placed in an adults' Class.",
-          "A Class opens when enough students are registered. Until then, you are on the waiting list and nothing is invoiced."
+          "Private lessons are for one student only, on request. Their length, frequency and price are confirmed in writing before you pay, and you pay once a teacher has been found.",
+          "For a Class, you choose the days and time, then pay for the first month. The Class opens when enough students are registered. If it does not open, or if you withdraw your request before the first lesson, we refund the first month in full."
         ]
       },
       "s2": {
@@ -17409,7 +17413,7 @@
         "titre": "3. Sessions",
         "blocs": [
           "Sessions take place at a fixed time, with the same Teacher. Being present and on time is part of the commitment.",
-          "A shortened session remains due if the student was present long enough. A session cancelled by the Academy or by the Teacher is moved to another date.",
+          "A shortened session counts as a full one if the student was present long enough: it is not refunded. A session cancelled by the Academy or by the Teacher is moved to another date.",
           "A quality reviewer may attend sessions without being seen, and a class may be recorded. If recording becomes real, we shall tell you beforehand.",
           "The parent may silently observe their child's session."
         ]
@@ -17417,10 +17421,10 @@
       "s4": {
         "titre": "4. Prices and payment",
         "blocs": [
-          "Prices appear on the Prices page and in the app, when choosing a plan. They are in US dollars and exclude tax.",
+          "Prices appear on the Prices page and in the app, when choosing a plan. They are in US dollars. No tax is currently added, so the price you see is the price you pay. If tax ever has to be added in your country, we will show it before you pay.",
           "Each month is a separate purchase: you pay for it yourself in the app. Discounts are calculated by the system on the household’s invoice.",
           "Payment goes through a payment provider.",
-          "There is no free trial. During the withdrawal period, which runs from payment, you are refunded what you paid, except for sessions already attended (see the Cancellation and refund text).",
+          "There is no free trial. During the withdrawal period, which runs from your first payment, you are refunded what you paid, except for sessions already attended (see the Cancellation and refund text).",
           "Without payment, the student no longer has access to sessions or resources. Their space stays open to see their profile, their history and to pay.",
           "To stop, be refunded or pay late, see the Cancellation and refund text."
         ]
@@ -17451,10 +17455,10 @@
       "s1": {
         "titre": "1. Withdrawal period",
         "delai(param=jours)": {
-          "one": "The withdrawal period is {jours} day from payment, according to the pricing policy in force (Prices page).",
-          "other": "The withdrawal period is {jours} days from payment, according to the pricing policy in force (Prices page)."
+          "one": "The withdrawal period is {jours} day from your first payment, according to the pricing policy in force (Prices page).",
+          "other": "The withdrawal period is {jours} days from your first payment, according to the pricing policy in force (Prices page)."
         },
-        "delaiSansDuree": "The withdrawal period runs from payment. Its length is that of the pricing policy in force (Prices page).",
+        "delaiSansDuree": "The withdrawal period runs from your first payment. Its length is that of the pricing policy in force (Prices page).",
         "blocs": [
           "There is no free trial. Instead, you may stop during the withdrawal period if the class does not suit.",
           "During this period, you are refunded what you paid, except for sessions already attended.",
@@ -17473,8 +17477,8 @@
         "titre": "3. Absences and cancelled sessions",
         "blocs": [
           "A missed place is not refunded: it is reserved for the student in a fixed Class.",
-          "A session cancelled by the Academy or by the Teacher is moved to another date.",
-          "If the Class does not open for lack of registrations, nothing is invoiced."
+          "If the Academy or the Teacher cancels a session, it is moved to another date; once the withdrawal period is over, it is not refunded. If the family chooses to stop before that date, the session is neither moved nor refunded.",
+          "If the Class does not open, or if you withdraw your request before the first lesson, we refund the first month in full."
         ]
       },
       "s4": {
@@ -17498,14 +17502,14 @@
         "blocs": [
           "If you dispute a payment with your bank, the payment provider takes the money back from the Academy as soon as the review begins. The access of the students concerned is then suspended during the review.",
           "If the bank rules in favour of the Academy, access returns.",
-          "If the bank rules in your favour, the payment is treated as a full refund. The fees the payment provider charges the Academy for the dispute are added to your household's balance.",
+          "If the bank rules in your favour, the payment is treated as a full refund. The fees the payment provider charges the Academy for the dispute are added to what your household owes.",
           "Before disputing, write to us: a refund request to the Academy costs nothing."
         ]
       },
       "s6": {
         "titre": "7. Making a request",
         "blocs": [
-          "To stop or to ask for a refund, write to us giving the account name and the reason."
+          "To stop or to ask for a refund, write to us and give the account name. You do not have to say why."
         ]
       }
     },
@@ -20058,7 +20062,7 @@
       "courbeLue": "Planned length {prevu} weeks, deadline {limite} weeks",
       "trois": "Planned length with 3 sessions a week. The deadline is firm.",
       "rigueurTitre": "Rigour is part of the class.",
-      "rigueur": "Three sessions a week, always with the same teacher. An absence is caught up alone, before the next session, with the tools the academy provides: the recorded reading of the programme and the documents in the Library.",
+      "rigueur": "Three sessions a week, always with the same teacher. An absence is caught up alone, before the next session, using the documents in the Library.",
       "horaires": "Lessons are held in a class, with other students. Once you are accepted, you choose from the slots that are open."
     },
     "recap": {
@@ -22270,7 +22274,7 @@
     "publicMixte": "Mixed class",
     "classeOuverte": "Open class, with its teacher",
     "classeOuverteF": "Open class, with its teacher",
-    "prixMois": "{prix} a month, before tax",
+    "prixMois": "{prix} a month",
     "publicFemmes": "Women",
     "heuresDe": "times in {deVille}",
     "indisponible": "Choosing a class is not open yet. There is nothing to do for now.",

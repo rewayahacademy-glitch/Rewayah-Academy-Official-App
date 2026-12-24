@@ -3,15 +3,23 @@
 // toutes les pages des contrats partagent.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/contrats/contrats.dart';
 import '../../core/documents/carte_membre.dart' show LangueCarte;
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/controle_segmente.dart';
+import '../../core/widgets/selection_racine.dart';
 import '../carte_membre/textes_carte.dart' show dateCarte;
 
 /// Largeur a partir de laquelle les pages des contrats se posent en deux
@@ -103,38 +111,48 @@ class TexteContrat extends StatelessWidget {
     final TextStyle corps = textes.bodyLarge ?? const TextStyle();
     return Directionality(
       textDirection: sensDe(langue),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          for (final (int i, ArticleContrat a) in articlesDe(
-            texte,
-          ).indexed) ...<Widget>[
-            if (i > 0) Ecart.vXl,
-            if (a.titre case final String titre) ...<Widget>[
-              Semantics(
-                header: true,
-                child: TexteSansCoupure(titre, style: textes.titleMedium),
-              ),
-              Ecart.vSm,
-            ],
-            for (final (int n, ({bool puce, String texte}) l)
-                in a.lignes.indexed) ...<Widget>[
-              if (n > 0) Ecart.vSm,
-              if (l.puce)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    ExcludeSemantics(child: Text('•', style: corps)),
-                    Ecart.hSm,
-                    Expanded(child: TexteSansCoupure(l.texte, style: corps)),
-                  ],
-                )
-              else
-                TexteSansCoupure(l.texte, style: corps),
+      child: ParagraphesCopiables(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (final (int i, ArticleContrat a) in articlesDe(
+              texte,
+            ).indexed) ...<Widget>[
+              if (i > 0) Ecart.vXl,
+              if (a.titre case final String titre) ...<Widget>[
+                Semantics(
+                  header: true,
+                  child: TexteSansCoupure(titre, style: textes.titleMedium),
+                ),
+                Ecart.vSm,
+              ],
+              for (final (int n, ({bool puce, String texte}) l)
+                  in a.lignes.indexed) ...<Widget>[
+                if (n > 0) Ecart.vSm,
+                if (l.puce)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      ExcludeSemantics(
+                        child: SelectionContainer.disabled(
+                          child: Text('•', style: corps),
+                        ),
+                      ),
+                      Ecart.hSm,
+                      Expanded(
+                        child: ElementDeListeCopiable(
+                          child: TexteSansCoupure(l.texte, style: corps),
+                        ),
+                      ),
+                    ],
+                  )
+                else
+                  TexteSansCoupure(l.texte, style: corps),
+              ],
             ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -221,7 +239,56 @@ class ChoixLangueContrat extends StatelessWidget {
   }
 }
 
+/// « Copier le contrat » : le contrat et ses annexes, entiers, dans le
+/// presse-papiers.
+class CopierContrat extends ConsumerWidget {
+  /// Cree le bouton.
+  const CopierContrat({required this.pieces, super.key});
+
+  /// Le bouton, pour les tests.
+  static const Key cle = ValueKey<String>('contrat-copier');
+
+  /// Les textes, dans l'ordre ; nul tant qu'ils se lisent.
+  final List<PieceLue>? pieces;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final List<PieceLue>? textes = pieces;
+    return ActionPrincipale(
+      key: cle,
+      libelle: t.contrats.copier,
+      niveau: NiveauAction.secondaire,
+      prefixe: Icon(AppIcons.copier.repos),
+      enCours: textes == null,
+      onPress: () => unawaited(
+        _copier(
+          ref.read(avisEphemereProvider.notifier),
+          textes ?? const <PieceLue>[],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _copier(
+    AvisEphemereControleur avis,
+    List<PieceLue> textes,
+  ) async {
+    try {
+      await Clipboard.setData(
+        ClipboardData(
+          text: textes.map((PieceLue p) => p.texte.trim()).join('\n\n\n'),
+        ),
+      );
+      avis.reussite(t.contrats.copie);
+    } on Object {
+      avis.echec(t.contrats.copieEchec);
+    }
+  }
+}
+
 /// Ouvre un texte en entier, sur la surface de lecture de l'application.
+/// Il se choisit d'un bout a l'autre : la zone de selection entoure le
+/// defilement, qui suit donc la poignee qu'on tire vers un bord.
 /// [version] : celle du texte, quand la page la connait.
 Future<void> ouvrirTexteContrat(
   BuildContext context, {
@@ -236,5 +303,5 @@ Future<void> ouvrirTexteContrat(
   libelleFermer: t.commun.fermer,
   actions: actions,
   constructeur: (BuildContext contexte) =>
-      SingleChildScrollView(child: texte(contexte)),
+      TexteSelectionnable(child: SingleChildScrollView(child: texte(contexte))),
 );
