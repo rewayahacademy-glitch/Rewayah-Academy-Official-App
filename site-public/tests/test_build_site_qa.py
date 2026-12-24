@@ -11,6 +11,9 @@ import unittest
 from datetime import date
 from pathlib import Path
 import os as _os
+
+import balises
+
 _os.environ.setdefault("RA_LANGUES", "fr")   # ces tests portent sur le site francais ; tests/test_langues.py construit les autres langues
 
 
@@ -105,13 +108,12 @@ class GeneratedSiteQA(unittest.TestCase):
 
     def test_preview_cannot_be_indexed_or_publish_unapproved_contact_data(self) -> None:
         html_files = list(self.output.rglob("*.html"))
-        rendered = "\n".join(path.read_text(encoding="utf-8") for path in html_files)
+        # La feuille de la page, ecrite dans sa tete (feuille.py), nomme des liens sans en porter : elle n'est pas du contenu.
+        rendered = "\n".join(balises.sans(path.read_text(encoding="utf-8"), "style") for path in html_files)
         self.assertTrue(html_files)
         for parser in self.parsed_pages().values():
             self.assertEqual(parser.robots, ["noindex,nofollow"])
         self.assertNotIn("https://rewayah-academy.vercel.app/", (self.output / "sitemap.xml").read_text())
-        # La feuille de la page, ecrite dans sa tete (feuille.py), nomme des liens sans en porter : elle n'est pas du contenu.
-        rendered = re.sub(r"<style>.*?</style>", "", rendered, flags=re.S)
         # Anti-spam : aucune adresse ni mailto lisible par un robot ; les quatre alias restent dans la page, en morceaux.
         self.assertEqual(set(re.findall(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", rendered)), set())
         self.assertNotIn("mailto:", rendered)
@@ -324,8 +326,8 @@ class GeneratedSiteQA(unittest.TestCase):
         arabe = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]")
         bloc_citation = r'<figure class="citation-arabe citation-arabe--(?:coran|hadith|texte)"><blockquote lang="ar" dir="rtl">.*?</blockquote>'
         for route in self.pages:
-            source = re.sub(r'<span class="parcours__arabe"[^>]*>(?:<span[^>]*>[^<]*</span>|[^<])*</span>|<script type="application/ld\+json">.*?</script>', "",
-                            self.page_file(route).read_text(encoding="utf-8"), flags=re.S)
+            source = re.sub(r'<span class="parcours__arabe"[^>]*>(?:<span[^>]*>[^<]*</span>|[^<])*</span>', "",
+                            balises.sans(self.page_file(route).read_text(encoding="utf-8"), "script", type="application/ld+json"))
             if route.startswith("/fr/articles/"):
                 source = re.sub(bloc_citation, "", source, flags=re.S)
             # Exception datee (directeur, 16/11/2026) : un avis n'est jamais retouche ; une formule arabe qu'il cite est
@@ -456,8 +458,7 @@ class GeneratedSiteQA(unittest.TestCase):
         self.assertEqual(f('<div lang="ar" dir="rtl"><p>نص : نص</p></div><p>a :</p>'), '<div lang="ar" dir="rtl"><p>نص : نص</p></div><p>a :</p>')
         # Dans le site construit, plus aucune espace ordinaire avant les deux-points d'un paragraphe.
         accueil = (self.output / "fr" / "index.html").read_text(encoding="utf-8")
-        corps = re.sub(r"<script\b.*?</script>|<style\b.*?</style>|<[^>]+>", "\n", accueil, flags=re.S)
-        self.assertNotRegex(corps, r"\S [:;?!»]")
+        self.assertNotRegex(balises.texte(accueil, "\n"), r"\S [:;?!»]")
 
     def test_chemin_de_lumiere_reserve_au_script_et_immobile_en_mouvement_reduit(self) -> None:
         # Le chemin de lumiere (directeur, 04/11/2026) : fond continu, fil, lumiere de sa pointe, arches. Sans script, la page
@@ -620,7 +621,7 @@ class ProductionSiteQA(unittest.TestCase):
                          "User-agent: *\nAllow: /\nSitemap: https://rewayahacademy.com/sitemap.xml\n")
 
     def test_donnees_structurees_sans_adresse_e_mail(self) -> None:
-        brut = re.search(r'<script type="application/ld\+json">(.*?)</script>', self.lire("/fr/"), re.S).group(1)
+        brut = balises.contenus(self.lire("/fr/"), "script", type="application/ld+json")[0]
         donnees = json.loads(brut)
         self.assertEqual({n["@type"] for n in donnees["@graph"]}, {"EducationalOrganization", "WebSite"})
         self.assertNotIn("email", brut)

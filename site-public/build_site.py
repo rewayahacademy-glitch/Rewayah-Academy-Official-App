@@ -585,8 +585,9 @@ _GROUPE_LATIN = re.compile(r"\d{4}-\d{2}-v\d+|(?<![\w-])\d+(?:[-–]\d+)?[ \u00a
 # caractere invisible (U+2060, « word joiner ») suit le trait. Pas une balise : dans un bouton ou une ligne en flex, elle
 # separait le mot du reste (« Inscreva-sejá »). Pose apres la traduction : le dictionnaire cherche encore la phrase telle quelle.
 _MOT_A_TRAIT = re.compile(r"(?<![\w’'@./&;-])((?:\w{1,2}[’'])?[^\W\d_]+(?:-[^\W\d_]+)+(?:[’'‘][^\W\d_]+)?)(?![\w@/’'‘-]|\.\w)")
-_JETONS_HTML = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<pre\b.*?</pre>|<textarea\b.*?</textarea>|<!--.*?-->|<[^>]+>)",
-                          re.S | re.I)
+# Une balise fermante se lit comme dans un navigateur, « </SCRIPT > » compris.
+_JETONS_HTML = re.compile(r"(<script\b.*?</script\b[^>]*>|<style\b.*?</style\b[^>]*>|<pre\b.*?</pre\b[^>]*>"
+                          r"|<textarea\b.*?</textarea\b[^>]*>|<!--.*?--!?>|<[^>]+>)", re.S | re.I)
 _VIDES = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 

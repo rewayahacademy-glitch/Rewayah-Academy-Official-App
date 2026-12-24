@@ -254,7 +254,7 @@ def localiser(page_html: str, langue: str, route_fr: str, origin: str, disponibl
 # Une carte d'avis passe entiere, comme un script : ses mentions sont deja dans la langue de la page, et les mots de la famille
 # restent les siens, jamais traduits ni comptes comme un oubli (DECISION-AVIS-2026-10-19).
 _CARTE_AVIS = '<article class="avis-carte'
-_SEGMENTS = re.compile(rf'({_CARTE_AVIS}.*?</article>|<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->|<[^>]+>)', re.S | re.I)
+_SEGMENTS = re.compile(rf'({_CARTE_AVIS}.*?</article>|<script\b.*?</script\b[^>]*>|<style\b.*?</style\b[^>]*>|<!--.*?--!?>|<[^>]+>)', re.S | re.I)
 _ATTRIBUTS = re.compile(r'(\b(?:alt|aria-label|title)=")([^"]*)(")')
 _PHRASE = re.compile(r"[A-Za-zÀ-ÿ]{2,}")
 

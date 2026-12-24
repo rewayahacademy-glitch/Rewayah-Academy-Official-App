@@ -9,6 +9,8 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
+import balises
+
 SITE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SITE))
 SPEC = importlib.util.spec_from_file_location("langues", SITE / "langues.py")
@@ -135,7 +137,7 @@ class ReferencementArabe(unittest.TestCase):
 
     def test_donnees_structurees_de_l_organisation(self) -> None:
         for dossier in ("fr", "ar"):
-            blocs = re.findall(r'<script type="application/ld\+json">(.*?)</script>', lire(f"{dossier}/index.html"), re.S)
+            blocs = balises.contenus(lire(f"{dossier}/index.html"), "script", type="application/ld+json")
             graphe = [n for b in blocs for n in json.loads(b).get("@graph", [])]
             org = next(n for n in graphe if n["@type"] == "EducationalOrganization")
             self.assertEqual(org["name"], "Rewayah Academy")
@@ -147,8 +149,7 @@ class ReferencementArabe(unittest.TestCase):
 
     @staticmethod
     def donnees(fichier: str) -> list[dict]:
-        bloc = re.search(r'<script type="application/ld\+json">(.*?)</script>', lire(fichier), re.S).group(1)
-        return json.loads(bloc)["@graph"]
+        return json.loads(balises.contenus(lire(fichier), "script", type="application/ld+json")[0])["@graph"]
 
     def test_la_racine_du_site_donne_son_nom_a_google(self) -> None:
         site = next(n for n in self.donnees("langue.html") if n["@type"] == "WebSite")
@@ -180,7 +181,7 @@ class ReferencementArabe(unittest.TestCase):
 class RacineChoisitLaLangue(unittest.TestCase):
     def test_la_page_de_la_racine_redirige_d_apres_navigator_languages(self) -> None:
         h = lire("langue.html")
-        script = re.search(r"<script>(.*?)</script>", h, re.S).group(1)
+        script = next(contenu for attributs, contenu in balises.elements(h, "script") if not attributs)
         self.assertIn("navigator.languages", script)
         self.assertIn("location.replace('/'+c+'/'+location.search)", script)
         self.assertIn("c='fr'", script)   # toute autre langue : le francais
@@ -220,7 +221,7 @@ class RacineChoisitLaLangue(unittest.TestCase):
 
     def test_la_page_suivante_se_charge_au_survol_dans_la_meme_langue_seulement(self) -> None:
         for langue in ("fr", "ar", "en", "es", "pt"):
-            regles = json.loads(re.search(r'<script type="speculationrules">(.*?)</script>', lire(f"{langue}/tarifs.html")).group(1))
+            regles = json.loads(balises.contenus(lire(f"{langue}/tarifs.html"), "script", type="speculationrules")[0])
             self.assertEqual(list(regles), ["prefetch"])   # charger, jamais ouvrir d'avance : aucun compteur ne compte une page non vue
             ou = regles["prefetch"][0]["where"]["and"]
             self.assertEqual(ou, [{"href_matches": f"/{langue}/*"}, {"not": {"href_matches": "/fr/assets/*"}}])
@@ -332,11 +333,10 @@ class AvisRepliablesEtParPaquets(unittest.TestCase):
     def test_les_boutons_sont_ecrits_dans_chaque_langue_de_la_page(self) -> None:
         for langue, (lire, reduire, plus) in self.ATTENDUS.items():
             h = lire_fichier(langue)
-            balise = re.search(r'<script src="/fr/assets/avis-plus.js" defer ([^>]*)>', h)
-            self.assertIsNotNone(balise, langue)
-            self.assertIn(f'data-lire="{lire}"', balise.group(1), langue)
-            self.assertIn(f'data-reduire="{reduire}"', balise.group(1), langue)
-            self.assertIn(f'data-plus="{plus}"', balise.group(1), langue)
+            scripts = [attributs for attributs, _ in balises.elements(h, "script", src="/fr/assets/avis-plus.js")]
+            self.assertEqual(len(scripts), 1, langue)
+            self.assertIn("defer", scripts[0], langue)
+            self.assertEqual([scripts[0].get(f"data-{cle}") for cle in ("lire", "reduire", "plus")], [lire, reduire, plus], langue)
             self.assertLess(h.index("avis-plus.js"), h.index("<body"), langue)
 
     def test_le_script_est_accessible_et_agit_au_clavier(self) -> None:
@@ -350,7 +350,7 @@ class AvisRepliablesEtParPaquets(unittest.TestCase):
         self.assertIn(".avis-texte[data-court] p { display: -webkit-box;", css)
         self.assertIn("-webkit-line-clamp: 4", css)
         self.assertIn(".avis-lire:focus-visible", css)
-        contenu = re.sub(r"<style>.*?</style>", "", lire("fr/avis.html"), flags=re.S)   # la feuille de la page n'est pas du contenu
+        contenu = balises.sans(lire("fr/avis.html"), "style")   # la feuille de la page n'est pas du contenu
         self.assertNotIn("data-court", contenu)   # sans JavaScript, tout est entier
 
     def test_les_avis_remis_a_jour_en_direct_repassent_par_le_script(self) -> None:
