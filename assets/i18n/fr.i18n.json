@@ -13931,6 +13931,9 @@
       "montantChangeTitre": "Le montant a changé",
       "montantChangePhrase": "Une facture ou un mois a changé depuis votre vérification. Rien n'a été payé. Vérifiez à nouveau avant de payer.",
       "montantChangeAction": "Vérifier à nouveau",
+      "montantChangeAJour": "Voici le montant à jour. Rien n'a été payé.",
+      "refusTitre": "Ce montant ne peut pas être payé pour l'instant.",
+      "refusPhrase": "Rien n'a été payé. Si cela continue, écrivez à la direction\u00a0: elle regardera ce qui bloque.",
       "explication": {
         "libelleDette": "{montant}\u00a0: ce qui est dû",
         "libelleMois(plural, param=n)": {
@@ -13958,6 +13961,7 @@
           },
           "moisSansDate": "Vous payez un mois, {montant}. Il sera compté dès le début de vos cours.",
           "aucunCreneau": "Aucun paiement n'est possible pour le moment. Choisissez d'abord un créneau\u00a0: vous pourrez payer ensuite.",
+          "rienAPayer": "Rien à payer pour l'instant.",
           "avantPremierMois": "Avant le début des cours, un seul mois peut être payé.",
           "limiteBourse": "Votre tarif particulier s'arrête en {mois}\u00a0: vous pouvez payer jusqu'en {mois}, pas au-delà.",
           "limiteAccesOffert": "Votre accès est offert jusqu'en {mois}\u00a0: rien à payer d'ici là."

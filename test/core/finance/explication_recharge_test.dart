@@ -362,6 +362,51 @@ void main() {
     expect(phraseAvantPremierMois(b), isNull);
   });
 
+  test('en classe, rien n est propose : « Rien a payer », sauf si le serveur '
+      'explique une limite', () {
+    BeneficiaireRecharge lire({Map<String, Object?>? limite}) =>
+        beneficiaireRechargeJson(
+          jsonDecode(
+            jsonEncode(<String, Object?>{
+              'id': 'fa000000-0000-4000-8000-000000000042',
+              'prenom': 'Khadija',
+              'cleAvatar': null,
+              'solde': _montant(0),
+              'etat': 'en_classe',
+              'rang': 1,
+              'tarif': _montant(5500),
+              'montantSuggere': null,
+              'montantsProposes': <Object?>[],
+              'formules': <Object?>[],
+              'limite': limite,
+              'dette': <String, Object?>{
+                'total': _montant(0),
+                'solde': _montant(0),
+                'mois': <Object?>[],
+              },
+              'options': <Object?>[],
+            }),
+          ),
+        );
+    expect(
+      phraseEtat(lire()),
+      t.adulte.recharge.explication.synthese.rienAPayer,
+    );
+    // La phrase de la limite dit deja pourquoi : une seule phrase.
+    expect(
+      phraseEtat(
+        lire(
+          limite: <String, Object?>{
+            'code': 'acces_offert',
+            'jusquA': '2027-03-31',
+            'maxMois': 0,
+          },
+        ),
+      ),
+      isNull,
+    );
+  });
+
   test('avant le premier mois : un mois seulement, la phrase le dit', () {
     final BeneficiaireRecharge b = beneficiaireRechargeJson(
       jsonDecode(

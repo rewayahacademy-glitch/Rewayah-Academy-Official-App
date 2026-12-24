@@ -12154,6 +12154,9 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	@override String get montantChangeTitre => 'The amount has changed';
 	@override String get montantChangePhrase => 'An invoice or a month changed since you checked. Nothing was paid. Check again before paying.';
 	@override String get montantChangeAction => 'Check again';
+	@override String get montantChangeAJour => 'Here is the current amount. Nothing was paid.';
+	@override String get refusTitre => 'This amount cannot be paid right now.';
+	@override String get refusPhrase => 'Nothing was paid. If this continues, write to the management: they will look into it.';
 	@override late final _Traductions$adulte$recharge$explication$en explication = _Traductions$adulte$recharge$explication$en._(_root);
 	@override String get revenirPaiements => 'Back to the household payments';
 	@override String get revenirMesPaiements => 'Back to your payments';
@@ -35980,6 +35983,7 @@ class _Traductions$adulte$recharge$explication$synthese$en extends Traductions$a
 	);
 	@override String moisSansDate({required Object montant}) => 'You pay one month, ${montant}. It counts from the start of your classes.';
 	@override String get aucunCreneau => 'No payment is possible yet. Choose a time slot first, then you can pay.';
+	@override String get rienAPayer => 'Nothing to pay for now.';
 	@override String get avantPremierMois => 'Before classes start, only one month can be paid.';
 	@override String limiteBourse({required Object mois}) => 'Your special rate ends in ${mois}: you can pay up to ${mois}, but not beyond.';
 	@override String limiteAccesOffert({required Object mois}) => 'Your access is free until ${mois}: there is nothing to pay until then.';

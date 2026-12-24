@@ -13943,6 +13943,9 @@
       "montantChangeTitre": "The amount has changed",
       "montantChangePhrase": "An invoice or a month changed since you checked. Nothing was paid. Check again before paying.",
       "montantChangeAction": "Check again",
+      "montantChangeAJour": "Here is the current amount. Nothing was paid.",
+      "refusTitre": "This amount cannot be paid right now.",
+      "refusPhrase": "Nothing was paid. If this continues, write to the management: they will look into it.",
       "explication": {
         "libelleDette": "{montant}: what is due",
         "libelleMois(plural, param=n)": {
@@ -13970,6 +13973,7 @@
           },
           "moisSansDate": "You pay one month, {montant}. It counts from the start of your classes.",
           "aucunCreneau": "No payment is possible yet. Choose a time slot first, then you can pay.",
+          "rienAPayer": "Nothing to pay for now.",
           "avantPremierMois": "Before classes start, only one month can be paid.",
           "limiteBourse": "Your special rate ends in {mois}: you can pay up to {mois}, but not beyond.",
           "limiteAccesOffert": "Your access is free until {mois}: there is nothing to pay until then."

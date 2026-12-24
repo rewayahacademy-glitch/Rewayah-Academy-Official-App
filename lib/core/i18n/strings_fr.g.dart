@@ -25727,6 +25727,15 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Vérifier à nouveau'
 	String get montantChangeAction => 'Vérifier à nouveau';
 
+	/// fr: 'Voici le montant à jour. Rien n'a été payé.'
+	String get montantChangeAJour => 'Voici le montant à jour. Rien n\'a été payé.';
+
+	/// fr: 'Ce montant ne peut pas être payé pour l'instant.'
+	String get refusTitre => 'Ce montant ne peut pas être payé pour l\'instant.';
+
+	/// fr: 'Rien n'a été payé. Si cela continue, écrivez à la direction : elle regardera ce qui bloque.'
+	String get refusPhrase => 'Rien n\'a été payé. Si cela continue, écrivez à la direction : elle regardera ce qui bloque.';
+
 	late final Traductions$adulte$recharge$explication$fr explication = Traductions$adulte$recharge$explication$fr.internal(_root);
 
 	/// fr: 'Revenir aux paiements du foyer'
@@ -72162,6 +72171,9 @@ class Traductions$adulte$recharge$explication$synthese$fr {
 
 	/// fr: 'Aucun paiement n'est possible pour le moment. Choisissez d'abord un créneau : vous pourrez payer ensuite.'
 	String get aucunCreneau => 'Aucun paiement n\'est possible pour le moment. Choisissez d\'abord un créneau : vous pourrez payer ensuite.';
+
+	/// fr: 'Rien à payer pour l'instant.'
+	String get rienAPayer => 'Rien à payer pour l\'instant.';
 
 	/// fr: 'Avant le début des cours, un seul mois peut être payé.'
 	String get avantPremierMois => 'Avant le début des cours, un seul mois peut être payé.';
