@@ -98,7 +98,9 @@ BEGIN
     PERFORM public.recharge_attacher_session(p_commande, pg_temp.id(p_titulaire), 'cs_' || p_pi,
       'https://checkout.stripe.com/c/cs_' || p_pi, 'test');
   EXCEPTION WHEN SQLSTATE '22023' THEN
-    -- S1a (24/12/2026) : l'ouverture relit la commande ; le montage note ici la session directement.
+    -- S1a (24/12/2026) : l'ouverture relit la commande. Seuls ces paiements, ouverts AVANT que le mois soit regle, notent
+    -- leur session directement ; tout autre refus est une vraie erreur.
+    IF p_pi NOT IN ('pi_fc_41b') THEN RAISE; END IF;
     EXECUTE 'RESET ROLE';
     UPDATE public.commandes_recharge SET etat = 'stale', motif = 'session_expiree', session_prestataire = 'cs_' || p_pi,
            url_paiement = 'https://checkout.stripe.com/c/cs_' || p_pi, environnement = 'test' WHERE id = p_commande;

@@ -604,10 +604,14 @@ SELECT pg_temp.vrai((SELECT amount_minor FROM public.wallet_entries WHERE refere
   '8 quater : tout ce que le prestataire a debite est credite, au profil, exactement');
 
 -- Un profil a acces offert : rien a payer, aucune offre ; son frere paye au rang 2.
+-- S1a : le reglage (12) borne le total paye d'avance ; ses mois a venir deja payes s'en retirent, exactement.
+SELECT set_config('test.o23', (SELECT 12 - count(*) FROM public.engagements_prepaiement e
+  CROSS JOIN LATERAL generate_series(e.mois_debut, e.mois_debut + make_interval(months => e.nb_mois - 1), interval '1 month') m
+  WHERE e.profile_id = pg_temp.id('23') AND m > pg_temp.mois())::text, true);
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.qui(pg_temp.id('d2'), 'guardian', pg_temp.id('f2'));
 SELECT pg_temp.vrai(jsonb_array_length(pg_temp.profil('22') -> 'options') = 0
-  AND jsonb_array_length(pg_temp.profil('23') -> 'options') >= 9
+  AND jsonb_array_length(pg_temp.profil('23') -> 'options') = current_setting('test.o23')::int
   AND (pg_temp.profil('23') ->> 'rang')::int = 2,
   '8 bis : acces offert : aucune offre pour k22 ; k23 est le 2e payant');
 RESET ROLE;

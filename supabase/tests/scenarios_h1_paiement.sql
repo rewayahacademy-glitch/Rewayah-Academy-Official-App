@@ -193,6 +193,11 @@ SELECT set_config('test.n1', pg_temp.commande('00b006', 'pi_h1_n1')::text, true)
 SELECT pg_temp.vrai(current_setting('test.n1') <> current_setting('test.a3')
   AND pg_temp.etat(current_setting('test.n1')::uuid) = 'awaiting_confirmation',
   '1 : apres une commande perimee, un nouveau paiement s''ouvre aussitot');
+-- S1a : la section 1 est finie ; ses commandes se ferment et le verrou revient pour tout le reste.
+UPDATE public.commandes_recharge SET etat = 'stale', motif = 'session_expiree'
+ WHERE etat = 'awaiting_confirmation' AND id <> current_setting('test.n1')::uuid;
+CREATE UNIQUE INDEX commandes_recharge_un_paiement_ouvert
+  ON public.commandes_recharge (household_id) WHERE etat = 'awaiting_confirmation';
 
 -- ------------------------------------------------------------------
 -- 2. FAM-1 : le montant de la commande est celui du serveur, au centime
@@ -266,6 +271,8 @@ SELECT pg_temp.vrai(pg_temp.evt(current_setting('test.a3')::uuid, 'pi_h1_a3', 'e
   AND pg_temp.credits(current_setting('test.a3')::uuid)
       = (SELECT total_mineur FROM public.commandes_recharge WHERE id = current_setting('test.a3')::uuid),
   '5 : commande perimee puis paiement confirme : creditee, motif efface');
+-- (S1a : a2, fermee plus haut pour rendre le verrou, est rouverte ici, seule en attente dans son foyer.)
+UPDATE public.commandes_recharge SET etat = 'awaiting_confirmation', motif = NULL WHERE id = current_setting('test.a2')::uuid;
 -- a2 : Stripe dit « expiree », puis (ordre inverse des evenements) « payee ».
 SELECT pg_temp.vrai(pg_temp.evt(current_setting('test.a2')::uuid, 'pi_h1_a2', 'evt_h1_a2_exp', 0,
   'checkout.session.expired') = 'perime'
