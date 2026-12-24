@@ -14073,6 +14073,7 @@
         "attentePhrase": "Le prestataire de paiement n'a pas encore confirmé. Les soldes ne changent qu'après sa confirmation.",
         "attenteBandeauTitre": "Ne payez pas une seconde fois.",
         "attenteBandeauPhrase": "Ce paiement est peut-être déjà passé. Actualisez dans quelques instants pour voir son état.",
+        "envoyePhrase": "Votre paiement est envoyé. Cette page se met à jour toute seule dès sa confirmation.",
         "confirmeTitre": "Paiement confirmé",
         "confirmePhrase": "Le paiement est confirmé. Les soldes vont être mis à jour.",
         "allocationPhrase": "Mise à jour des soldes...",

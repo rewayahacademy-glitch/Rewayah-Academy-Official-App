@@ -26989,6 +26989,7 @@ class _Traductions$adulte$recharge$resultat$en extends Traductions$adulte$rechar
 	@override String get attentePhrase => 'The payment provider has not confirmed yet. Balances only change after its confirmation.';
 	@override String get attenteBandeauTitre => 'Do not pay a second time.';
 	@override String get attenteBandeauPhrase => 'This payment may have already gone through. Reload in a few moments to see its status.';
+	@override String get envoyePhrase => 'Your payment has been sent. This page updates by itself as soon as it is confirmed.';
 	@override String get confirmeTitre => 'Payment confirmed';
 	@override String get confirmePhrase => 'The payment is confirmed. Balances are about to be updated.';
 	@override String get allocationPhrase => 'Updating balances...';

@@ -28739,6 +28739,7 @@ class _Traductions$adulte$recharge$resultat$ar extends Traductions$adulte$rechar
 	@override String get attentePhrase => 'لم تؤكد جهة الدفع بعد. لا تتغير الأرصدة إلا بعد تأكيدها.';
 	@override String get attenteBandeauTitre => 'لا تدفع مرة ثانية.';
 	@override String get attenteBandeauPhrase => 'ربما تمت هذه الدفعة بالفعل. أعد التحميل بعد لحظات لترى حالتها.';
+	@override String get envoyePhrase => 'أُرسلت دفعتك. ستُحدَّث هذه الصفحة تلقائيًا فور تأكيد الدفعة.';
 	@override String get confirmeTitre => 'تم تأكيد الدفعة';
 	@override String get confirmePhrase => 'تم تأكيد الدفعة. ستُحدَّث الأرصدة.';
 	@override String get allocationPhrase => 'جارٍ تحديث الأرصدة...';

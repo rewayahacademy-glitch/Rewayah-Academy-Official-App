@@ -4402,6 +4402,7 @@
   "adulte.recharge.resultat.echecMotif": "guide V4 §5.4 « Échec » (motif utilisateur lorsque disponible), etape FI-8",
   "adulte.recharge.resultat.echecPhrase": "guide Finance V4 §1.6 et §5.4, phrase K-59 / D5 (ce qui manque, cause, quoi faire ; « non confirmé »), libelle provisoire D4, etape FI-8",
   "adulte.recharge.resultat.echecTitre": "guide Finance V4 §1.6 et §5.4, phrase K-59 / D5 (ce qui manque, cause, quoi faire ; « non confirmé »), libelle provisoire D4, etape FI-8",
+  "adulte.recharge.resultat.envoyePhrase": "PAIEMENT-ECRANS (24/12/2026 : après « Payer », la confirmation arrive sans geste ; « Vous avez quitté le formulaire sans payer ? » n'est jamais demandé à qui vient de payer)",
   "adulte.recharge.resultat.horsLigne": "guide Finance V4 §1.6 et §5.4, phrase K-59 / D5 (ce qui manque, cause, quoi faire ; « non confirmé »), libelle provisoire D4, etape FI-8 ; JONCTION-LIGNES-1 (09/10) : reformulé selon K-42, K-59 et erreur-sans-action (une seule formulation de la cause probable, le bandeau seul dit le réseau, l'action dite), décidé par délégation le 09/10",
   "adulte.recharge.resultat.indisponiblePhrase": "guide Finance V4 §1.6 et §5.4, phrase K-59 / D5 (ce qui manque, cause, quoi faire ; « non confirmé »), libelle provisoire D4, etape FI-8",
   "adulte.recharge.resultat.indisponibleTitre": "guide Finance V4 §1.6 et §5.4, phrase K-59 / D5 (ce qui manque, cause, quoi faire ; « non confirmé »), libelle provisoire D4, etape FI-8",

@@ -14085,6 +14085,7 @@
         "attentePhrase": "The payment provider has not confirmed yet. Balances only change after its confirmation.",
         "attenteBandeauTitre": "Do not pay a second time.",
         "attenteBandeauPhrase": "This payment may have already gone through. Reload in a few moments to see its status.",
+        "envoyePhrase": "Your payment has been sent. This page updates by itself as soon as it is confirmed.",
         "confirmeTitre": "Payment confirmed",
         "confirmePhrase": "The payment is confirmed. Balances are about to be updated.",
         "allocationPhrase": "Updating balances...",

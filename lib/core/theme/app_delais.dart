@@ -77,6 +77,18 @@ abstract final class AppDelais {
     Duration(seconds: 8),
   ];
 
+  /// Apres un paiement envoye par le formulaire, les attentes avant chacune des
+  /// relectures automatiques de la commande, jusqu'a sa confirmation. Vingt
+  /// secondes au plus, de moins en moins souvent ; ensuite la page propose
+  /// « Actualiser ». Valeurs proposees, non mesurees.
+  static const List<Duration> confirmationPaiement = <Duration>[
+    Duration(seconds: 2),
+    Duration(seconds: 2),
+    Duration(seconds: 3),
+    Duration(seconds: 5),
+    Duration(seconds: 8),
+  ];
+
   /// Revue finale (04/12, point F) : apres « Reessayer », l'echec reste
   /// affiche tant que l'attente n'a pas depasse ce seuil. Un refus rendu tout
   /// de suite ne fait pas clignoter l'ecran (echec, vide, echec). (Duree

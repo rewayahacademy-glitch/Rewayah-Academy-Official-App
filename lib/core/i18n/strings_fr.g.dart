@@ -55319,6 +55319,9 @@ class Traductions$adulte$recharge$resultat$fr {
 	/// fr: 'Ce paiement est peut-être déjà passé. Actualisez dans quelques instants pour voir son état.'
 	String get attenteBandeauPhrase => 'Ce paiement est peut-être déjà passé. Actualisez dans quelques instants pour voir son état.';
 
+	/// fr: 'Votre paiement est envoyé. Cette page se met à jour toute seule dès sa confirmation.'
+	String get envoyePhrase => 'Votre paiement est envoyé. Cette page se met à jour toute seule dès sa confirmation.';
+
 	/// fr: 'Paiement confirmé'
 	String get confirmeTitre => 'Paiement confirmé';
 

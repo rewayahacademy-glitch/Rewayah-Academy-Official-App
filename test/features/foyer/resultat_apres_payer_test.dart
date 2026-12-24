@@ -1,0 +1,266 @@
+// PAIEMENT-ECRANS (24/12/2026) : apres « Payer », la confirmation arrive sans
+// geste.
+//
+// Avant ce lot, la commande n'etait lue qu'une fois apres le formulaire : la
+// page restait sur « Paiement en cours de confirmation » jusqu'a « Actualiser »,
+// et demandait « Vous avez quitte le formulaire sans payer ? » a qui venait de
+// payer. La vraie recharge, le vrai adaptateur et le vrai routeur ; noms et
+// montants inventes.
+
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/finance/formulaire_stripe.dart';
+import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
+import 'package:rewayah_academy/core/widgets/lien_fleche.dart';
+import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart';
+
+import '../../router/support_routeur.dart' show stabiliser;
+import '../../support/demo/finance_demo.dart';
+import 'support_serveur_paiement.dart';
+
+const String _mariam = DonneesFinanceDemo.mariamId;
+
+final Finder _actualiser = find.byKey(ResultatRechargePage.actualiserKey);
+final Finder _reprendre = find.byKey(ResultatRechargePage.reprendreKey);
+
+Finder _etat(EtatPaiement etat) =>
+    find.byKey(ResultatRechargePage.etatKey(etat));
+
+/// Le lien « Actualiser » montre l'attente (il ne se presse pas).
+bool _attend(WidgetTester tester) =>
+    tester.widget<LienFleche>(_actualiser).enCours;
+
+/// Laisse passer [duree], les lectures comprises.
+Future<void> _attendre(WidgetTester tester, Duration duree) async {
+  await tester.pump(duree);
+  await stabiliser(tester);
+}
+
+/// Toutes les attentes entre deux relectures, et de quoi les lire.
+Future<void> _toutAttendre(WidgetTester tester) async {
+  for (final Duration d in AppDelais.confirmationPaiement) {
+    await _attendre(tester, d);
+  }
+}
+
+/// Paie decembre de Mariam, jusqu'au formulaire de Stripe dans la page.
+Future<(Paiement, ServeurPaiement)> _jusquAuFormulaire(
+  WidgetTester tester,
+) async {
+  final ServeurPaiement serveur = ServeurPaiement(<ProfilServeur>[
+    ProfilServeur(_mariam, 'Mariam', du: 1875, suivant: 4725),
+  ], formulaire: true);
+  final Paiement app = await monterPaiement(tester, serveur);
+  app.routeur.go(Routes.tuteurFoyer);
+  await stabiliser(tester);
+  unawaited(app.routeur.push(Routes.rechargePour(<String>[_mariam])));
+  await stabiliser(tester);
+  await toucher(tester, find.byKey(RechargeFoyerPage.payerKey));
+  expect(find.byType(FormulaireStripe), findsOneWidget);
+  return (app, serveur);
+}
+
+/// Stripe a accepte le paiement dans le formulaire.
+Future<void> _payerDansLeFormulaire(WidgetTester tester) async {
+  tester.widget<FormulaireStripe>(find.byType(FormulaireStripe)).onTermine();
+  await stabiliser(tester);
+}
+
+/// La question posee a qui a quitte le formulaire sans payer.
+void _aucuneReprise() {
+  expect(find.text(t.payUx.repriseTitre), findsNothing);
+  expect(_reprendre, findsNothing);
+}
+
+void main() {
+  final r = t.adulte.recharge.resultat;
+
+  testWidgets('formulaire termine, commande en attente puis creditee : '
+      '« Paiement confirme » arrive sans geste, « Reprendre » jamais', (
+    WidgetTester tester,
+  ) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    await _payerDansLeFormulaire(tester);
+
+    // L'attente se voit, et la phrase est vraie : rien a faire.
+    expect(_etat(EtatPaiement.attenteConfirmation), findsOneWidget);
+    expect(find.text(r.attenteBandeauTitre), findsOneWidget);
+    expect(find.text(r.envoyePhrase), findsOneWidget);
+    expect(_attend(tester), isTrue);
+    _aucuneReprise();
+
+    // Une relecture, encore en attente : la page ne bouge pas.
+    await _attendre(tester, AppDelais.confirmationPaiement.first);
+    expect(serveur.suivis, 2);
+    expect(find.text(r.envoyePhrase), findsOneWidget);
+    _aucuneReprise();
+
+    serveur.crediter();
+    await _attendre(tester, AppDelais.confirmationPaiement[1]);
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+    expect(find.text(r.confirmeTitre), findsOneWidget);
+    expect(_actualiser, findsNothing);
+    _aucuneReprise();
+
+    // Confirme : plus aucune lecture.
+    final int lues = serveur.suivis;
+    await _toutAttendre(tester);
+    expect(serveur.suivis, lues);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('la confirmation ne vient pas : les relectures s arretent, la '
+      'page le dit et « Actualiser » se presse ; jamais la question', (
+    WidgetTester tester,
+  ) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    await _payerDansLeFormulaire(tester);
+    await _toutAttendre(tester);
+    final int lues = serveur.suivis;
+    expect(lues, 1 + AppDelais.confirmationPaiement.length);
+
+    expect(find.text(r.attenteBandeauTitre), findsOneWidget);
+    expect(find.text(r.attenteBandeauPhrase), findsOneWidget);
+    expect(find.text(r.envoyePhrase), findsNothing);
+    expect(_attend(tester), isFalse);
+    _aucuneReprise();
+    await _attendre(tester, const Duration(minutes: 5));
+    expect(serveur.suivis, lues);
+
+    serveur.crediter();
+    await toucher(tester, _actualiser);
+    expect(serveur.suivis, lues + 1);
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
+
+  testWidgets('une lecture coupee pendant l attente : l etat lu reste, aucune '
+      'alarme, la suivante confirme', (WidgetTester tester) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    await _payerDansLeFormulaire(tester);
+    serveur.panneSuivi = TimeoutException('coupure');
+    await _attendre(tester, AppDelais.confirmationPaiement.first);
+    expect(serveur.suivis, 2);
+    expect(find.text(r.lectureEchecTitre), findsNothing);
+    expect(_etat(EtatPaiement.attenteConfirmation), findsOneWidget);
+    expect(find.text(r.envoyePhrase), findsOneWidget);
+
+    serveur
+      ..panneSuivi = null
+      ..crediter();
+    await _attendre(tester, AppDelais.confirmationPaiement[1]);
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
+
+  testWidgets('la premiere lecture est coupee : la page attend et relit, sans '
+      'annoncer un echec a qui vient de payer', (WidgetTester tester) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    serveur.panneSuivi = TimeoutException('coupure');
+    await _payerDansLeFormulaire(tester);
+    expect(find.text(r.lectureEchecTitre), findsNothing);
+    expect(find.text(r.attenteBandeauTitre), findsOneWidget);
+    expect(find.text(r.envoyePhrase), findsOneWidget);
+    serveur
+      ..panneSuivi = null
+      ..crediter();
+    await _attendre(tester, AppDelais.confirmationPaiement.first);
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
+
+  testWidgets('toutes les lectures sont coupees : a la fin, l echec est dit et '
+      'Reessayer relit', (WidgetTester tester) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    serveur.panneSuivi = TimeoutException('coupure');
+    await _payerDansLeFormulaire(tester);
+    await _toutAttendre(tester);
+    expect(find.text(r.lectureEchecTitre), findsOneWidget);
+    serveur
+      ..panneSuivi = null
+      ..crediter();
+    await toucher(tester, find.text(t.commun.etats.actions.reessayer));
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
+
+  testWidgets('reseau perdu pendant l attente : aucune lecture ; revenu, la '
+      'page se remet a relire', (WidgetTester tester) async {
+    final (Paiement app, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    await _payerDansLeFormulaire(tester);
+    app.reseau.add(true);
+    await stabiliser(tester);
+    final int lues = serveur.suivis;
+    await _toutAttendre(tester);
+    expect(serveur.suivis, lues);
+    expect(find.text(r.horsLigne), findsOneWidget);
+    _aucuneReprise();
+
+    serveur.crediter();
+    app.reseau.add(false);
+    await stabiliser(tester);
+    expect(find.text(r.envoyePhrase), findsOneWidget);
+    await _attendre(tester, AppDelais.confirmationPaiement.first);
+    expect(serveur.suivis, lues + 1);
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
+
+  testWidgets('page quittee pendant l attente : plus aucune lecture ; '
+      'rouverte, elle attend encore, sans la question', (
+    WidgetTester tester,
+  ) async {
+    final (Paiement app, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    await _payerDansLeFormulaire(tester);
+    final String resultat = app.lieu.toString();
+    app.routeur.go(Routes.tuteurFoyer);
+    await stabiliser(tester);
+    final int lues = serveur.suivis;
+    await _toutAttendre(tester);
+    expect(serveur.suivis, lues);
+
+    app.routeur.go(resultat);
+    await stabiliser(tester);
+    expect(find.text(r.envoyePhrase), findsOneWidget);
+    _aucuneReprise();
+    serveur.crediter();
+    await _attendre(tester, AppDelais.confirmationPaiement.first);
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
+
+  testWidgets('formulaire quitte sans payer : la question et « Reprendre », '
+      'aucune relecture automatique', (WidgetTester tester) async {
+    final (Paiement app, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    final String resultat = app.lieu.toString();
+    await toucher(tester, find.byKey(ResultatRechargePage.sansPayerKey));
+    app.routeur.go(resultat);
+    await stabiliser(tester);
+    expect(find.text(t.payUx.repriseTitre), findsOneWidget);
+    expect(_reprendre, findsOneWidget);
+    expect(find.text(r.envoyePhrase), findsNothing);
+    final int lues = serveur.suivis;
+    await _toutAttendre(tester);
+    expect(serveur.suivis, lues);
+
+    // Repris puis paye : la question ne revient plus.
+    await toucher(tester, _reprendre);
+    await _payerDansLeFormulaire(tester);
+    expect(find.text(r.envoyePhrase), findsOneWidget);
+    _aucuneReprise();
+  });
+}
