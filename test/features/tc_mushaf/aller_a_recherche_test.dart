@@ -104,6 +104,9 @@ ProviderContainer _lecteurs(WidgetTester tester) =>
 void main() {
   servirLeTexteDuCoran();
   setUpAll(chargerPolicesDuDepot);
+  // L'index des sons est garde d'un test a l'autre : construit ici, il n'est
+  // pas accroche a l'horloge simulee du premier test qui cherche.
+  setUpAll(() => _corpus.rechercher('mohamed'));
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
   testWidgets('la table s ouvre sur la sourate lue, marquee', (
