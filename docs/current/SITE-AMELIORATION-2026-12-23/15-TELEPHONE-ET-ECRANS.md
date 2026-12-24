@@ -4,7 +4,8 @@ Ordre du directeur du 24/12/2026, regardé sur son téléphone : « Les appariti
 que, disons, 90 % vont utiliser sur téléphone » ; « Le scroll crée un peu de glitch » ; les écrans « pourraient être animés, montrer quelque chose » ; la page de
 vérification : « Les boutons en haut, la caméra en bas, c'est mélangé, c'est une page très ancienne ».
 
-Branche `claude/site-telephone-et-ecrans`, une seule demande, en brouillon. Elle contient aussi #1114.
+Les points 1 et 2 sont **en ligne depuis le 24/12, 17 h 54 UTC** (#1119, qui contient aussi #1114) ; le site servi est identique à `main`, 302 fichiers sur 302. Le point 4 est dans la
+branche `claude/site-verifier` (fiche `16`), le point 3 y suit.
 
 ## D'abord, ce qui n'est pas prouvé
 
@@ -74,6 +75,14 @@ remis, un lien vers une section, le script absent ou en panne, une page sans Jav
 
 `site-public/styles/motion.js` (`preparerGestes`, `voyageAuPouce`, `preparerEnteteAuPouce`), la fin de `site-public/styles/site.css` (« Au téléphone »), et les contrôles
 `site-public/tests/test_telephone.py`. Les commentaires des scripts ne partent plus chez la famille (`alleger_script`) : ils pesaient un quart du fichier.
+
+## Deux remarques de la relecture de #1119, corrigées après (branche `claude/site-verifier`)
+
+- **Réseau lent.** Une porte pouvait s'ouvrir sur une image pas encore arrivée : l'arrêt du pouce l'ouvrait au bout de 0,45 seconde, quoi qu'il en soit. Maintenant elle attend son
+  image, d'où que vienne l'ordre de s'ouvrir. Essayé avec des images qui mettent 2,2 secondes : les quatre premières portes s'ouvrent image prête. Une image qui ne vient pas ouvre la porte
+  aussitôt ; une qui traîne sans fin, après quatre secondes.
+- **Téléphone tourné.** Couché, le téléphone prend les entrées de l'ordinateur ; redressé, il n'avait plus aucune apparition jusqu'au bas de la page. Il les reprend, sauf pour ce qui est à
+  l'écran ou au-dessus, déjà vu. Essayé : 46 blocs gardent leur entrée après un aller et retour, aucun ne reste caché à l'écran, jusqu'en bas.
 
 ## Le plan, dix lignes par chantier
 
