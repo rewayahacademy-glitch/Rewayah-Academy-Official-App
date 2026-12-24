@@ -18,6 +18,8 @@ import unittest.mock
 from html.parser import HTMLParser
 from pathlib import Path
 
+import balises
+
 SITE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SITE))
 SPEC = importlib.util.spec_from_file_location("build_site_en_classe", SITE / "build_site.py")
@@ -64,7 +66,7 @@ def lire(langue: str, page: str, offre: bool = True) -> str:
 
 
 def sans_script(page: str) -> str:
-    return re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S)
+    return balises.sans(page, "script", "style")
 
 
 def dite(langue: str, phrase: str) -> str:
@@ -194,6 +196,33 @@ class EnClasse(unittest.TestCase):
                 self.assertIn(debut, _simple(bloc))
                 self.assertEqual("/contact" in bloc, etat == "contact")
                 self.assertEqual([l["href"] for l in B.question_individuel()["links"]], liens)
+
+    def test_la_carte_et_l_aide_disent_quand_on_paie_un_cours_individuel(self) -> None:
+        """En classe, le premier mois se paie avec la demande ; en cours individuel, seulement quand un enseignant est trouvé
+        (contrat des familles ; pilote, 24/12/2026). La phrase de la classe n'entre jamais dans la carte individuelle."""
+        for langue in LANGUES:
+            for page in ("index", "tarifs", "cours", "familles"):
+                bloc = _simple(carte(langue, page))
+                self.assertIn(dite(langue, B.PAYER_INDIVIDUEL), bloc, f"{langue}/{page}")
+                self.assertNotIn(dite(langue, B.phrase_premier_mois()), bloc, f"{langue}/{page}")
+            aide = lire(langue, "aide")
+            for phrase, question in ((B.PAYER_INDIVIDUEL, "cours-individuel"), (B.PAYER_INDIVIDUEL_COURT, "premier-mois")):
+                self.assertEqual(_simple(aide).count(dite(langue, phrase)), 1, f"{langue} : {question}")
+                self.assertGreater(aide.index(f'id="{question}"'), 0, langue)
+
+    def test_chaque_langue_n_a_qu_un_mot_pour_le_cours_individuel(self) -> None:
+        """« Private lessons » en anglais, comme le contrat (pilote, 24/12/2026) ; un seul nom aussi dans les quatre autres langues.
+        Les articles du directeur ne sont pas relus ici, ni « Autres chemins » en anglais : « one-to-one » y parle d'autres écoles."""
+        autres = {"fr": r"cours particulier|leçons? particulière", "en": r"one[- ](?:to|on)[- ]one|private class|individual (?:lesson|class)",
+                  "ar": r"(?:درس|دروس|حصة|حصص) (?:ال)?خصوصي|(?:حصة|حصص) (?:ال)?فردية", "es": r"(?:clase|curso)s? particular|curso individual",
+                  "pt": r"aulas? particular|(?:curso|sessão) individual"}
+        for langue, motif in autres.items():
+            for fichier in sorted((sortie() / langue).rglob("*.html")):
+                if "articles" not in fichier.parts and (langue, fichier.stem) != ("en", "autres-chemins"):
+                    trouve = re.search("(?i)" + motif, _simple(sans_script(fichier.read_text(encoding="utf-8"))))
+                    self.assertIsNone(trouve, f"{langue}/{fichier.name} : {trouve and trouve[0]}")
+        self.assertIn("Private lessons", _simple(carte("en", "tarifs")))
+        self.assertIn("Rewayah also offers private lessons, on request.", _simple(lire("en", "autres-chemins")))
 
     def test_l_aide_explique_le_cours_individuel_et_renvoie_a_son_prix(self) -> None:
         for langue in LANGUES:

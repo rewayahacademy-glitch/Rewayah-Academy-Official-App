@@ -10,6 +10,7 @@ import 'package:rewayah_academy/core/tc_bibliotheque/port_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
 import 'package:rewayah_academy/core/tc_telechargement/download_asset.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_enregistrement_fichier.dart';
+import 'package:rewayah_academy/core/tc_telechargement/port_etat_offline.dart';
 
 /// Un cache media en memoire, pour mesurer l'etat hors ligne sans disque.
 ///
@@ -308,11 +309,14 @@ List<Override> surchargesCatalogue({
   PortCatalogue? catalogue,
   PortEnregistrementFichier? enregistrement,
   ArtefactsLocaux? depotArtefactsPropre,
+  Map<String, EtatOffline>? etats,
 }) {
   final ArtefactsLocaux depotArtefacts =
       depotArtefactsPropre ??
       ArtefactsLocaux(parVersion: artefacts, octetsParCle: octets);
   return <Override>[
+    if (etats != null)
+      portEtatOfflineProvider.overrideWithValue(EtatsFixes(etats)),
     portCatalogueProvider.overrideWithValue(
       catalogue ??
           CatalogueLocal(
@@ -337,4 +341,27 @@ List<Override> surchargesCatalogue({
       enregistrement ?? FauxEnregistrementFichier(),
     ),
   ];
+}
+
+/// Des etats hors ligne donnes ; un document absent reste « a telecharger ».
+class EtatsFixes implements PortEtatOffline {
+  /// Cree les etats.
+  EtatsFixes(this._etats);
+
+  final Map<String, EtatOffline> _etats;
+
+  @override
+  Future<EtatOffline> etatDe(String resourceId) async =>
+      _etats[resourceId] ?? EtatOffline.aTelecharger;
+
+  @override
+  Stream<EtatOffline> suivre(String resourceId) async* {
+    yield await etatDe(resourceId);
+  }
+
+  @override
+  Future<void> demanderTelechargement(String resourceId) async {}
+
+  @override
+  Future<void> libererCache(String resourceId) async {}
 }

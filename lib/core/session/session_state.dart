@@ -215,8 +215,15 @@ class SessionState {
     required bool eleveAutonome,
   }) => role == AppRole.student && eleveAutonome;
 
+  /// La capacite de lire le Coran dans son lecteur : toutes les personnes de la
+  /// classe, le parent compris (directeur, 23/12/2026 : « on clique sur une
+  /// couverture et c'est ouvert »), et la direction, qui tient la Bibliotheque.
   bool get peutLireLeCoran =>
-      role == AppRole.student || role == AppRole.teacher || eleveAutonome;
+      role == AppRole.student ||
+      role == AppRole.guardian ||
+      role == AppRole.teacher ||
+      role == AppRole.admin ||
+      eleveAutonome;
 
   /// Peut demander la presentation standard a son tuteur : un compte eleve qui
   /// ne suit pas ses cours en autonomie, donc un mineur du foyer. Le serveur

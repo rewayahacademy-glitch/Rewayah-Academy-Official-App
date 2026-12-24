@@ -16,6 +16,8 @@
 
   var CLES = ['depuis', 'nom', 'note', 'pays', 'publie_le', 'qualite', 'texte', 'titre'];
   var QUALITES = ['parent', 'eleve_adulte'];
+  // Un avis d'essai ne s'affiche jamais : meme regle que bloc_avis._NOM_D_ESSAI.
+  var NOM_D_ESSAI = /(^|[^a-zà-ÿ])(essais?|tests?|d[ée]mos?|d[ée]monstration|exemples?|lorem)(?![a-zà-ÿ\u0300-\u036f])/i;
   var AVIS_MAX = 200;
   var TAILLE_MAX = 1024 * 1024;
   var DELAI_MS = 6000;
@@ -57,7 +59,7 @@
       var a = liste[i];
       if (!a || typeof a !== 'object' || Array.isArray(a)) return null;
       if (Object.keys(a).sort().join() !== CLES.join()) return null;
-      if (!chaine(a.nom, 2, 60)) return null;
+      if (!chaine(a.nom, 2, 60) || NOM_D_ESSAI.test(a.nom)) return null;
       if (QUALITES.indexOf(a.qualite) < 0) return null;
       if (typeof a.pays !== 'string' || !/^[A-Z]{2}$/.test(a.pays)) return null;
       var depuis = dateIso(a.depuis);
@@ -82,14 +84,14 @@
   function fmtMois(c, iso) {
     var d = dateIso(iso);
     var mois = c.mois[d.mois - 1];
-    return c.langue === 'es' || c.langue === 'pt' ? mois + ' de ' + d.annee : mois + ' ' + d.annee;
+    return c.langue === 'es' || c.langue === 'pt' ? mois + ' de\u00a0' + d.annee : mois + '\u00a0' + d.annee;
   }
 
   function fmtDate(c, iso) {
     var d = dateIso(iso);
     var mois = c.mois[d.mois - 1];
-    if (c.langue === 'fr') return (d.jour === 1 ? '1er' : d.jour) + ' ' + mois + ' ' + d.annee;
-    return c.langue === 'es' || c.langue === 'pt' ? d.jour + ' de ' + mois + ' de ' + d.annee : d.jour + ' ' + mois + ' ' + d.annee;
+    if (c.langue === 'fr') return (d.jour === 1 ? '1er' : d.jour) + '\u00a0' + mois + '\u00a0' + d.annee;
+    return c.langue === 'es' || c.langue === 'pt' ? d.jour + ' de\u00a0' + mois + ' de\u00a0' + d.annee : d.jour + '\u00a0' + mois + '\u00a0' + d.annee;
   }
 
   function fmtMoyenne(c, dixiemes) {
@@ -136,6 +138,15 @@
     return conteneur;
   }
 
+  /* Les etoiles d'une moyenne, comme bloc_avis._etoiles_moyenne : 4,6 ne remplit jamais la cinquieme en entier. */
+  function etoilesMoyenne(dixiemes) {
+    var note = el('span', 'avis-note avis-note--moyenne');
+    note.style.setProperty('--part', (dixiemes * 2) + '%');
+    note.appendChild(etoiles(el('span', 'avis-note__vides'), 0));
+    note.appendChild(etoiles(el('span', 'avis-note__pleines'), 5));
+    return note;
+  }
+
   /* Comme bloc_avis.esc_avis : chaque suite arabe d'un texte ecrit par une personne entre dans <bdi lang="ar" dir="rtl">,
    * en textContent (directeur, 16/11/2026). Le texte n'est jamais retouche. */
   var SUITE_ARABE = /[\u0600-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF](?:[\u0600-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s]*[\u0600-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF])?/g;
@@ -167,9 +178,14 @@
     note.setAttribute('role', 'img');
     note.setAttribute('aria-label', remplir(t.note, { n: a.note }));
     art.appendChild(etoiles(note, a.note));
-    if (a.titre) art.appendChild(texteAvis(c, el('h3'), a.titre));
+    if (a.titre) {
+      var h = texteAvis(c, el('h3'), a.titre);
+      h.setAttribute('dir', 'auto');   // un avis en francais se lit de gauche a droite sur la page arabe
+      art.appendChild(h);
+    }
     var bq = el('blockquote', 'avis-texte');
     var p = el('p');
+    p.setAttribute('dir', 'auto');
     a.texte.replace(/\r\n?/g, '\n').split('\n').forEach(function (ligne, i) {
       if (i) p.appendChild(document.createElement('br'));
       texteAvis(c, p, ligne);
@@ -181,7 +197,9 @@
     ini.setAttribute('aria-hidden', 'true');
     pied.appendChild(ini);
     var qui = el('div');
-    qui.appendChild(texteAvis(c, el('strong'), a.nom));
+    var nom = el('strong');
+    nom.appendChild(texteAvis(c, el('bdi'), a.nom));   // sur la page arabe, le point de « Salma B. » reste apres le nom
+    qui.appendChild(nom);
     qui.appendChild(el('span', '', nomPays(c, a.pays) + ' · ' + t[a.qualite] + (c.langue === 'ar' ? '، ' : ', ') + remplir(t.depuis, { mois: fmtMois(c, a.depuis) })));
     qui.appendChild(el('span', 'avis-date', remplir(t.publie, { date: fmtDate(c, a.publie_le) })));
     pied.appendChild(qui);
@@ -198,7 +216,7 @@
       var ligne = el('p', 'avis-moyenne__note');
       ligne.setAttribute('aria-hidden', 'true');
       ligne.appendChild(el('span', 'avis-moyenne__chiffre', fmtMoyenne(c, avis.moyenne_dixiemes)));
-      ligne.appendChild(etoiles(el('span', 'avis-note'), Math.round(avis.moyenne_dixiemes / 10)));
+      ligne.appendChild(etoilesMoyenne(avis.moyenne_dixiemes));
       bloc.appendChild(ligne);
       var texte = el('p', 'avis-moyenne__texte', remplir(t.moyenne, { n: n }));
       texte.setAttribute('aria-hidden', 'true');
@@ -229,8 +247,24 @@
       var ancienne = apercu.querySelector('.avis-grille');
       var assez = avis.nombre >= c.seuils.apercu && avis.avis.length >= c.seuils.apercu;
       if (ancienne) ancienne.parentNode.replaceChild(grille(c, avis.avis.slice(0, c.seuils.apercu_max), true), ancienne);
+      var tete = apercu.querySelector('[data-avis-entete]');
+      if (tete) {
+        while (tete.firstChild) tete.removeChild(tete.firstChild);
+        tete.appendChild(avis.nombre >= c.seuils.moyenne ? entete(c, avis) : el('p', '', c.textes.sous_titre));
+      }
       apercu.hidden = !assez;
       if (assez) apercu.querySelectorAll('[data-revele]').forEach(function (e) { e.classList.add('est-visible'); });
+    }
+    // La note sous les boutons de l'accueil.
+    var note = document.querySelector('[data-avis-note]');
+    if (note) {
+      var montre = avis.nombre >= c.seuils.moyenne, lien = note.querySelector('a');
+      while (lien.firstChild) lien.removeChild(lien.firstChild);
+      if (montre) {
+        lien.appendChild(etoilesMoyenne(avis.moyenne_dixiemes));
+        lien.appendChild(el('span', 'avis-ligne__texte', remplir(c.textes.note_courte, { m: fmtMoyenne(c, avis.moyenne_dixiemes), n: avis.nombre })));
+      }
+      note.hidden = !montre;
     }
     if (typeof window.ameliorerAvis === 'function') window.ameliorerAvis();   // avis longs repliables, liste par paquets (avis-plus.js)
   }

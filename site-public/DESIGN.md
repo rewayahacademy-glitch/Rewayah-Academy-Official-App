@@ -17,58 +17,110 @@ page lavande, logo violet. Le violet plein ne reste qu'aux boutons principaux. T
 Le chemin de lumière (directeur, 04/11/2026), en teinte jour seulement : `styles/motion.js` (`preparerVoyage`) pose la classe `voyage-actif`
 sur la racine, crée la couche de fond (`.voyage`) et le fil (`svg.chemin-fil`, avant `.site-main`), mesure la page au chargement et à chaque
 changement de taille, puis ne lit plus que la position de défilement. Chaque section enfant de `.site-main` donne sa teinte par
-`--teinte-voyage` (fin de `site.css`) ; le fil ne traverse la page que dans une bande vide sur toute la largeur ; ce qui s'atténue porte
-`data-attenue` (titres `h2`, illustrations sans texte). Une nouvelle section n'a rien à déclarer : elle prend la teinte de son rang.
+`--teinte-voyage` (fin de `site.css`) ; le fil ne traverse la page que dans une bande vide sur toute la largeur, et suit le bord de l'écran au téléphone ; ce
+qui s'atténue porte `data-attenue` (les titres `h2` seulement), « mais lisible » : jamais sous 7 pour 1 de contraste ni sous les quatre
+cinquièmes de son encre. Une nouvelle section n'a rien à déclarer : elle prend la teinte de son rang.
 
 ## Le motif
 
-Un seul motif : l'arche du symbole (M-21 : l'arche est le livre, la porte ouverte est l'accès, le cercle est la halqa). Les 13 illustrations fournies par le directeur le 21/10 portent déjà cette arche ; elles sont détourées, l'arche ramenée au lavande des jetons, et légendées « Illustration ». Aucune autre forme décorative ; aucun dégradé dans la version claire.
+Un seul motif : l'arche du symbole (M-21 : l'arche est le livre, la porte ouverte est l'accès, le cercle est la halqa). Aucune autre forme décorative ; aucun dégradé dans la version claire.
+
+## Les images (directeur, 24/12/2026 : « Les personnages abstraits ici ne sont pas adaptés. »)
+
+Deux sortes d'images, et aucune autre (`content/images.json`) :
+
+- **Les écrans de l'application**, toujours vrais, dans la langue de la page (français, arabe, anglais ; les pages espagnoles et portugaises
+  montrent l'écran anglais et le disent), avec des données de démonstration. Ils se posent sur l'arche de la marque : dans un téléphone, dans un
+  ordinateur, ou en morceau agrandi sur sa carte. Une mention par page, sous la première image. Comment les refaire :
+  `docs/current/SITE-AMELIORATION-2026-12-23/captures-application/LIRE.md`.
+- **Les photos des fondateurs**, fournies par le directeur, désaturées.
+
+Aucun personnage ni objet dessiné, nulle part : `cadres.relire` refuse tout tracé qui n'est ni une fenêtre, ni un appareil, ni une carte
+(`tests/test_cadres.py`), et le même contrôle relit les pages construites. **Une image dit la même chose que son texte ; quand aucun écran ne le
+dit, il n'y a pas d'image.** Jamais un prix dans une image (il change), jamais une page du Coran.
+
+Ajouter une image : rendre l'écran (`LIRE.md`), l'ajouter à `decouper.py`, écrire sa composition dans `cadres.py` (`@scene("nom", 800, 1000)`),
+son texte de remplacement dans `images.json` (« captures ») et ses quatre traductions dans `ui.*.json`, puis la nommer dans `direction.json`. Si la
+composition d'un ordinateur devient illisible au téléphone, en écrire une seconde (`ecran="tel"`) : la feuille de style n'en montre qu'une. En
+arabe, la composition se retourne, l'écran jamais : il est déjà en arabe.
 
 ## Valeurs
 
 - Couleurs, rayons, ombres, durées et courbes : les jetons de l'app (`lib/core/theme/`), recopiés dans `styles/site.css` avec leur nom d'origine en commentaire. Clair par défaut, sombre selon le système (jetons LT-THEME, O-05 ouverte).
 - Polices : DM Sans pour les titres, Plus Jakarta Sans pour le reste. Polices locales, quatre fichiers.
+- L'espace entre les mots : celui de Plus Jakarta Sans ne vaut que 0,17 em, les mots se touchaient (directeur, 23/12/2026 : « il y a certains
+  textes, c'est difficile de les lire ») ; `word-spacing: .07em` sur le texte courant le ramène à 0,24, comme DM Sans et Noto.
+- Arabe : Noto Sans Arabic pour le texte et les petits titres (`h3`, questions, cartes) ; **Uthman Taha Naskh pour les titres et toute grande
+  ligne**, le naskh des affiches validées par le directeur le 29/11/2026 (il refuse la police d'interface en grand, 06/11) ; Reem Kufi pour les
+  seules lettres décoratives des arches de Cours (M-31), jamais pour un titre : elle confond des lettres.
 - Seuils : 600, 840 et 1200 px, ceux de `app_gabarit.dart`.
 
 ## Composition
 
-- La direction de chaque page tient dans `content/direction.json` : image du haut et son côté, champ, cadre (`libre` pour le panorama), gabarit, images de section, bande d'image, bande d'appel finale.
+- La direction de chaque page tient dans `content/direction.json` : image du haut et son côté, champ, gabarit, images de section, bande d'image, bande d'appel finale.
 - Le haut des pages alterne droite et gauche d'une page à l'autre ; dans une page, les images de section alternent d'une section à l'autre (`alternance()` dans `build_site.py`).
 - Hauts de page (`haut` dans `direction.json`) :
-  - **scène**, le texte sur 6 colonnes et l'illustration en grand sur 6 ;
-  - **gros plan** (Familles), une grande arche qui déborde du bord droit, avec un recadrage serré du rendu d'origine et son propre fond ;
+  - **sobre**, sans image : le titre, sa phrase, son bouton, et la porte du logo en contour ;
+  - **gros plan** (Familles), une grande arche qui déborde du bord de l'écran, et les téléphones qui en sortent ;
   - **parcours** (Cours), les quatre arches qui montent ; dans chacune, ce que l'élève lit à cette étape, en arabe (`parcours_arabe`, décoratif) ;
-  - **prix** (Tarifs), les deux prix en grand ; au téléphone, ils passent avant l'image ;
+  - **prix** (Tarifs), la question à gauche, les deux prix en grand à droite, sans image ;
   - **texte** (Comment ça marche), le titre à gauche, la phrase et le bouton à droite, les étapes juste dessous ;
-  - **panorama**, le titre et sa phrase sur une ligne, l'illustration sur toute la largeur ;
-  - **document**, pour les pages légales : le titre traverse la page.
 - Une section sans image garde son titre collé pendant la lecture ; deux sections sans image qui se suivent sont posées côte à côte, en deux champs ; une section avec image pose le texte et la scène côte à côte, dès la tablette.
-- Une illustration ne revient pas deux fois dans une page. Une scène entière n'appartient qu'à une page ; ailleurs, un détail serré, dans un cercle (la halqa) ou dans l'arche du symbole (personnes en pied), chaque fichier une seule fois.
+- Une composition n'appartient qu'à un endroit du site.
 - Fonds (`fonds` dans `direction.json`) : une section par page passe sur la lavande de la salle, une autre sur le prune profond, sur toute la largeur. Une bande sans image est une phrase seule, en grand, sur son fond.
-- Pas d'ombre sous un détail cadré : seule l'illustration détourée qui flotte garde son ombre au sol.
+- Aucune ombre floue sous une image : la seule ombre est celle, plate, d'une carte.
 - La bande d'appel finale porte un mot géant sur l'accueil seulement ; les pages intérieures ferment sur une bande sobre.
 - Téléphone : le texte d'abord, l'image ensuite. Le titre de la page fait 1,6 à 1,8 fois un titre de section (24 px) et tient en deux lignes dès 360 px.
-- Tablette (600 à 839 px) : ce n'est pas un téléphone étiré. Étapes et paires de sections en deux colonnes, image plafonnée, titre de page de 52 à 64 px sur deux lignes.
-- Légende « Illustration » : sous le cadre, à 8 px, alignée à droite, jamais posée sur l'image.
+- Tablette (600 à 839 px) : ce n'est pas un téléphone étiré. Le haut de page, les étapes et les paires de sections tiennent en deux colonnes ; une arche ne prend jamais tout l'écran.
+
+## Les preuves (lot du 23/12/2026)
+
+- **La note des familles** : les étoiles se remplissent à la vraie moyenne (4,6 ne remplit pas la cinquième). En une ligne sous les boutons de l'accueil,
+  en grand au-dessus des avis. Rien avant cinq avis (`AVIS_MOYENNE_MIN`). `bloc_avis.py` et `styles/avis.js` posent le même balisage.
+- **Les avis** : trois cartes sur ordinateur, deux côte à côte de 600 à 1099 px, deux l'une sous l'autre au téléphone, puis « Lire tous les avis ».
+- **Les durées** (Cours) : une barre par âge, à la même échelle. Le violet dit la durée prévue, le lavande ce qui reste jusqu'à la date limite. Les nombres
+  sont toujours écrits. Source : `content/programme.json`, copie de `docs/current/pedagogie/REGLAGES.md` (un test compare les deux).
+- **Le prix d'une séance**, sous « par mois », en gris : calculé depuis le prix que donne la base.
 
 ## Texte courant
 
-- Coupure ordinaire (`text-wrap: wrap`), qui remplit chaque ligne. Chrome coupait trop tôt en mode `pretty` : sur l'accueil en grand écran, 38 coupures précoces avant le changement ; 5 après, toutes voulues (titres équilibrés, phrases posées sur deux lignes). `balance` reste réservé aux titres et aux phrases de bande.
+- Coupure ordinaire (`text-wrap: wrap`), qui remplit chaque ligne. Chrome coupait trop tôt en mode `pretty` : sur l'accueil en grand écran, 38 coupures précoces avant le changement ; 5 après, toutes voulues (titres équilibrés, phrases posées sur deux lignes). `balance` reste réservé aux titres, aux phrases de bande et aux paragraphes centrés (23/12/2026 : sans bord pour guider l'œil, une dernière ligne d'un mot se voit).
+- Un mot court ne se coupe pas à son trait d'union (« peut-il », « rendez-vous »), ni une durée (« 1 h 30 ») : `typographie_finale`, à la toute fin.
 - Espaces insécables posés au build (`texte_html`) : petits mots liés au mot suivant, nombres à leur unité, dernier mot jamais seul. Un bloc insécable ne dépasse pas 24 signes, et le dernier mot ne rejoint le bloc qui le précède que si l'ensemble fait 20 signes au plus.
 - Un lien fléché garde sa flèche contre son dernier mot ; une adresse e-mail garde le droit de se couper.
+
+## Une page dans sa langue (lot du 23/12/2026)
+
+- Les textes s'écrivent dans la langue, sans suivre l'ordre du français. Mêmes faits, mêmes chiffres. Vocabulaire : `docs/current/SITE-AMELIORATION-2026-12-23/04-LANGUES.md`.
+- Un montant : « 55 $ » en français, espagnol, portugais et arabe ; « $55 » en anglais. Les centimes : une virgule, un point en anglais et en arabe. `bloc_tarifs.fmt_montant` et `styles/site.js` écrivent pareil (un test compare).
+- Les guillemets : « » avec espaces en français seulement ; «» en arabe, espagnol, portugais ; “ ” en anglais.
+- En arabe, ce qui regarde le texte se retourne : arrondi d'un portrait, d'une carte d'étape, d'un article. Écrire `border-start-start-radius` ou `border-start-end-radius`, jamais un coin « gauche » ou « droit ».
+- En arabe, un groupe qui commence par un nombre et finit en lettres latines (« 2026-12-v1 », « 71-75 Shelton Street ») s'afficherait à l'envers : `typographie_finale` l'entoure de deux signes invisibles. Rien à écrire dans les textes.
+- `tests/test_langues.py`, classe `ChaqueLangueSuitSesRegles`, vérifie tout cela sur chaque page.
+
+## Un lien partagé (lot du 23/12/2026)
+
+- Une image par langue, la même pour toutes les pages de la langue : `assets/partage-<langue>.jpg`, 1200 × 630, moins de 300 Ko. Aplat violet, logo blanc, le titre de l'accueil, la vraie salle de classe sur un ordinateur.
+- Tout est centré : des messageries n'en gardent que le carré du milieu.
+- `python3 site-public/partage.py` les refait (Chromium et Pillow ; la construction du site n'en a pas besoin). Le titre est écrit dans chaque fichier : un test le compare à celui de la page.
+- WhatsApp et Facebook n'annoncent aucune langue : pour `rewayahacademy.com`, ils lisent `/langue`, qui porte l'image française.
+
+## La mise en forme de chaque page (lot du 23/12/2026)
+
+- `styles/site.css` reste la seule source. La construction (`feuille.py`) écrit dans chaque page les seules règles qui peuvent y jouer. Rien à déclarer.
+- Un script qui pose une classe l'écrit en entier (`'est-visible'`), ou lui donne un début qui finit par un tiret (`'etat--' + nom`). Un nom assemblé autrement serait perdu.
+- La page introuvable garde la feuille entière : sa langue change une fois ouverte.
+- Une police ou une image se garde un jour dans le navigateur. Pour qu'un changement se voie tout de suite, donner un nouveau nom au fichier.
 
 ## Mouvement
 
 `styles/motion.js`, sans bibliothèque. Le défilement reste natif ; les scènes lisent la position de la page et posent des variables CSS.
 
-- Accueil : la porte. On s'approche de la porte au défilement, puis le cercle de la halqa s'ouvre. La pièce éclairée finit par un bas arrondi, en miroir de la bande d'appel.
-- Accueil : les chapitres. La fenêtre reste, les illustrations changent, une seule à la fois.
+- Accueil : la porte. L'arche et son téléphone grandissent au défilement, puis la classe s'ouvre dans sa lumière. La pièce finit par un bas arrondi, en miroir de la bande d'appel.
+- Accueil : les chapitres. La fenêtre reste, les écrans changent, un seul à la fois. En mouvement réduit ou sans script, rien n'est épinglé : chaque chapitre porte le sien.
 - Entrées des sections : 220 ms, échelon de 35 ms, au plus 400 ms. Les titres de haut de page montent ligne par ligne.
-- Images de section : construites par étages, de gauche à droite.
+- Un écran de l'application ne bouge jamais seul : il entre avec sa section.
 - En-tête : il s'efface en descendant et revient en remontant.
-- Illustrations animées, posées en deux calques (`content/images.json`, clé `calques`) :
-  - le tapis du chemin ondule sans fin, avec un bouton pour l'arrêter ;
-  - les mains de l'élève montent jusqu'au Coran au défilement.
 - Pied de page : en rideau (version claire seulement).
 
 Sans JavaScript, en mouvement réduit et à l'impression, tout le contenu est là, immobile. Le logo ne change jamais.

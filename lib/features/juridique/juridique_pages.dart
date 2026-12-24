@@ -27,8 +27,7 @@ import 'textes_juridiques.dart';
 void _retour(BuildContext context) =>
     retourBureau(context, repli: Routes.racine);
 
-String _dateDuTexte() {
-  final DateTime d = VersionsJuridiques.date;
+String _dateDuTexte(DateTime d) {
   return enTeteArabe(
     t.compte.tuteur.dateLongue(
       jour: jourDuMois(d.day),
@@ -38,11 +37,11 @@ String _dateDuTexte() {
   );
 }
 
-/// La version et la date des textes, en une ligne.
-String ligneVersionJuridique() => t.juridique.version(
-  version: VersionsJuridiques.version,
-  date: _dateDuTexte(),
-);
+/// La version et la date d'un [texte], en une ligne.
+String ligneVersionJuridique(TexteJuridique texte) {
+  final ({String version, DateTime date}) v = VersionsJuridiques.de(texte);
+  return t.juridique.version(version: v.version, date: _dateDuTexte(v.date));
+}
 
 /// Les six textes, en une carte a lignes fines. Utilisee par la page
 /// `/juridique` et par les informations legales du Compte.
@@ -83,13 +82,6 @@ class JuridiquePage extends StatelessWidget {
           children: <Widget>[
             Text(
               t.juridique.intro,
-              style: palette.inkMuted.applyTo(
-                textes.bodyMedium ?? const TextStyle(),
-              ),
-            ),
-            Ecart.vSm,
-            Text(
-              ligneVersionJuridique(),
               style: palette.inkMuted.applyTo(
                 textes.bodyMedium ?? const TextStyle(),
               ),
@@ -151,7 +143,7 @@ class TexteJuridiquePage extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(ligneVersionJuridique(), style: attenue),
+            Text(ligneVersionJuridique(texte), style: attenue),
             const MentionTraduction(),
             Ecart.vSm,
             Text(texte.intro, style: textes.bodyLarge),

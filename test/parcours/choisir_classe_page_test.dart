@@ -911,7 +911,7 @@ void main() {
             );
           }
         }
-        expect(find.text('55\u00a0\$ par mois, hors taxes'), findsNWidgets(2));
+        expect(find.text('55\u00a0\$ par mois'), findsNWidgets(2));
       }
 
       tout();

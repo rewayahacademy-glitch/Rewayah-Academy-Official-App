@@ -11,6 +11,9 @@ import unittest
 from datetime import date
 from pathlib import Path
 import os as _os
+
+import balises
+
 _os.environ.setdefault("RA_LANGUES", "fr")   # ces tests portent sur le site francais ; tests/test_langues.py construit les autres langues
 
 
@@ -105,7 +108,8 @@ class GeneratedSiteQA(unittest.TestCase):
 
     def test_preview_cannot_be_indexed_or_publish_unapproved_contact_data(self) -> None:
         html_files = list(self.output.rglob("*.html"))
-        rendered = "\n".join(path.read_text(encoding="utf-8") for path in html_files)
+        # La feuille de la page, ecrite dans sa tete (feuille.py), nomme des liens sans en porter : elle n'est pas du contenu.
+        rendered = "\n".join(balises.sans(path.read_text(encoding="utf-8"), "style") for path in html_files)
         self.assertTrue(html_files)
         for parser in self.parsed_pages().values():
             self.assertEqual(parser.robots, ["noindex,nofollow"])
@@ -117,6 +121,9 @@ class GeneratedSiteQA(unittest.TestCase):
             local, domaine = adresse.split("@")
             self.assertIn(f'data-u="{local}" data-d="{domaine}"', rendered)
             self.assertIn(f'{local}<span class="arobase"></span>', rendered)
+        # Une adresse trop longue pour un telephone se coupe apres son arobase, et garde le point qui la suit.
+        self.assertEqual(rendered.count('class="arobase"'), rendered.count('class="adresse"'))
+        self.assertIsNone(re.search(r'class="arobase"></span>[^<]*(?:</bdi>)?</span>[.,;:]', rendered))
         self.assertNotIn("\u2014", " ".join(parser_text for parser in self.parsed_pages().values() for parser_text in parser.text))
         for marker in ("sb_secret_", "service_role", "SUPABASE_SERVICE_ROLE_KEY", "VERCEL_TOKEN"):
             self.assertNotIn(marker, rendered)
@@ -131,9 +138,13 @@ class GeneratedSiteQA(unittest.TestCase):
 
     def test_only_approved_public_assets_are_copied(self) -> None:
         copied = {path.name for path in (self.output / "fr" / "assets").iterdir() if path.is_file()}
-        # Les illustrations approuvees sont celles du manifeste (content/images.json), a chaque largeur exportee.
+        # Les images approuvees sont celles du manifeste (content/images.json) : les photos des fondateurs et les captures de
+        # l'application, a chaque largeur exportee ; leurs cadres sont produits dans la page et n'ont aucun fichier.
         images = json.loads((SITE / "content" / "images.json").read_text(encoding="utf-8"))
-        scenes = {fichier for ident in images["images"] for fichier in BUILDER_MODULE.fichiers_scene(images, ident)}
+        scenes = {fichier for ident in images["images"] for fichier in BUILDER_MODULE.fichiers_photo(images, ident)
+                  if "portrait-" in ident}
+        scenes |= {fichier for nom in images["captures"] for langue in ("fr", "ar", "en")
+                   for fichier in BUILDER_MODULE.fichiers_capture(images, nom, langue)}
         self.assertEqual(
             copied,
             {
@@ -174,8 +185,15 @@ class GeneratedSiteQA(unittest.TestCase):
                 "courriel-prospection-fr.png",
                 "courriel-prospection-en.png",
                 "courriel-prospection-ar.png",
-                # Apercu de partage et icone d'ecran d'accueil (directeur, 06/11) : carte de marque 1200 x 630 en JPEG, copie
-                # de web/icons/Icon-192.png (fichier deja produit, jamais rasterise par un agent).
+                # La meme, sans personnage dessine (directeur, 24/12/2026 ; image_lettre.py). Les trois d'avant restent servies : des
+                # lettres deja recues les affichent.
+                "courriel-organisations-fr.png",
+                "courriel-organisations-en.png",
+                "courriel-organisations-ar.png",
+                # Apercu de partage et icone d'ecran d'accueil (directeur, 06/11) : une carte de marque 1200 x 630 en JPEG par
+                # langue (partage.py) ; copie de web/icons/Icon-192.png (fichier deja produit, jamais rasterise par un agent).
+                # partage.jpg : la carte d'avant le 23/12, gardee pour les liens deja envoyes et pour pouvoir y revenir.
+                "partage-fr.jpg", "partage-ar.jpg", "partage-en.jpg", "partage-es.jpg", "partage-pt.jpg",
                 "partage.jpg",
                 "apple-touch-icon.png",
                 # Selecteur de langue (SITE-LANGUES) : le nom « العربية » seul, une police de 3 Ko reduite a ses 7 lettres.
@@ -183,8 +201,6 @@ class GeneratedSiteQA(unittest.TestCase):
                 # Pages arabes : la police du texte (37 Ko), annoncee et chargee seulement par une page arabe.
                 "noto-sans-arabic-site.woff2",
                 "noto-sans-arabic-OFL.txt",
-                # Titres arabes : Reem Kufi (M-31) en 600, lettres arabes seules (9 Ko), chargee par une page arabe.
-                "reem-kufi-titres.woff2",
                 # Logo des pages de droite a gauche : traces officiels deplaces (logo_rtl.py), jamais redessines.
                 "logo-horizontal-rtl.svg",
                 "logo-horizontal-ink-rtl.svg",
@@ -241,24 +257,34 @@ class GeneratedSiteQA(unittest.TestCase):
             # Pied de page sombre : logo horizontal blanc.
             self.assertIn('src="/fr/assets/logo-horizontal-white.svg"', pied)
         # Le nom de l'academie est dit dans le premier ecran (sur telephone, l'en-tete ne montre que le symbole) : dans la
-        # phrase sous le titre ; la date et les fondateurs sont dits plus bas, dans le bandeau « Accompagné à chaque étape ».
+        # phrase sous le titre ; la date et les fondateurs sont dits plus bas, dans la bande « Vous savez à qui vous confiez votre enfant ».
         intro = re.search(r'<p class="hero-intro">(.*?)</p>', home.split('class="porte"', 1)[1], re.S).group(1)
         self.assertIn("Rewayah Academy", intro.replace("\u00a0", " "))
         self.assertIn("Fondée le 1er mai 2024 par trois spécialistes", re.sub(r"<[^>]+>", "", home).replace("\u00a0", " "))
         self.assertNotIn('4 août 2025', "\n".join(path.read_text(encoding="utf-8") for path in self.output.rglob("*.html")))
 
     def test_every_illustration_is_described_and_declared_once(self) -> None:
-        # Decision du directeur du 22/10/2026 (registre de marque, M-30) : pas de legende sous chaque illustration ;
-        # une seule mention, dans les mentions legales ; chaque image garde un texte alternatif qui la decrit.
+        # Decision du directeur du 22/10/2026 (registre de marque, M-30) : pas de legende sous chaque image ; une seule mention,
+        # dans les mentions legales ; chaque image garde un texte alternatif qui la decrit. Depuis le 24/12/2026 (M-37), le site
+        # n'a plus d'illustration : la mention ne dit plus qu'il y en a.
         images = json.loads((SITE / "content" / "images.json").read_text(encoding="utf-8"))
         for route in self.pages:
             source = self.page_file(route).read_text(encoding="utf-8")
             with self.subTest(route=route):
                 for figure in re.findall(r'<figure class="scene[^"]*"[^>]*>.*?</figure>', source, re.S):
-                    self.assertRegex(figure, r'alt="[^"]{20,}"')
+                    # Un dessin se decrit sur son trace, une photo ou une capture par son texte de remplacement.
+                    self.assertRegex(figure, r'(?:<svg role="img" aria-label|alt)="[^"]{15,}"')
+                    for alt in re.findall(r'<img [^>]*alt="([^"]*)"', figure):
+                        self.assertGreaterEqual(len(alt), 20)
                 self.assertNotIn(">Illustration<", source)
         mentions = self.page_file("/fr/legal/mentions").read_text(encoding="utf-8").replace("\u00a0", " ")
-        self.assertIn("Les images de ce site sont des illustrations, sauf les photos des fondateurs.", mentions)
+        self.assertIn("Les photos de ce site sont celles des fondateurs de l’académie.", mentions)
+        self.assertIn("Les écrans de l’application sont de vraies captures", mentions)
+        self.assertNotIn("illustrations", mentions)
+        # Les captures de l'application sont vraies, leurs donnees ne le sont pas : la page qui les montre le dit.
+        for route in ("/fr/", "/fr/cours", "/fr/familles", "/fr/comment-ca-marche"):
+            page = self.page_file(route).read_text(encoding="utf-8").replace("\u00a0", " ")
+            self.assertRegex(page, r"L[’']application, avec des données de démonstration", route)
         for ident, image in images["images"].items():
             self.assertGreaterEqual(len(image["alt"]), 20, ident)
 
@@ -308,8 +334,8 @@ class GeneratedSiteQA(unittest.TestCase):
         arabe = re.compile(r"[\u0600-\u06FF\u0750-\u077F\u0870-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]")
         bloc_citation = r'<figure class="citation-arabe citation-arabe--(?:coran|hadith|texte)"><blockquote lang="ar" dir="rtl">.*?</blockquote>'
         for route in self.pages:
-            source = re.sub(r'<span class="parcours__arabe"[^>]*>(?:<span[^>]*>[^<]*</span>|[^<])*</span>|<script type="application/ld\+json">.*?</script>', "",
-                            self.page_file(route).read_text(encoding="utf-8"), flags=re.S)
+            source = re.sub(r'<span class="parcours__arabe"[^>]*>(?:<span[^>]*>[^<]*</span>|[^<])*</span>', "",
+                            balises.sans(self.page_file(route).read_text(encoding="utf-8"), "script", type="application/ld+json"))
             if route.startswith("/fr/articles/"):
                 source = re.sub(bloc_citation, "", source, flags=re.S)
             # Exception datee (directeur, 16/11/2026) : un avis n'est jamais retouche ; une formule arabe qu'il cite est
@@ -334,18 +360,18 @@ class GeneratedSiteQA(unittest.TestCase):
         # (fin.forme) portent un bouton.
         direction = json.loads((SITE / "content" / "direction.json").read_text(encoding="utf-8"))["pages"]
         accueil = {s["id"]: s for s in self.pages["/fr/"]["sections"]}["footer"]
-        fins = {"/fr/": {"titre": accueil["paragraphs"][0], "label": self.pages["/fr/"]["cta"]["label"], "forme": "porte"}}
+        fins = {"/fr/": {"titre": accueil["paragraphs"][0], "label": self.pages["/fr/"]["cta"]["label"], "forme": "centre"}}
         fins.update({route: reglage["fin"] for route, reglage in direction.items() if (reglage.get("fin") or {}).get("seuil")})
         self.assertGreaterEqual(len(fins), 6)
         for route, fin in fins.items():
             source = self.page_file(route).read_text(encoding="utf-8")
             with self.subTest(route=route):
-                if fin.get("forme") in ("centre", "prix", "image", "note", "porte"):
-                    # Bandeau centre, fin sur les prix, sur une arche ou sur une note : le titre, sa phrase, puis un bouton
+                if fin.get("forme") in ("centre", "prix", "image", "note"):
+                    # Bandeau centre, fin sur les prix, sur une image ou sur une note : le titre, sa phrase, puis un bouton
                     # qui porte le libelle de l'action.
                     fin_page = re.split(rf'class="appel [^"]*appel--{fin["forme"]}[^"]*"', source, maxsplit=1)[1].split("</section>", 1)[0]
                     titre = re.search(r'<h2 id="appel-titre" class="appel__titre"[^>]*>(.*?)</h2>', fin_page, re.S).group(1)
-                    self.assertEqual(re.sub(r"<[^>]+>", "", titre).replace("\u00a0", " ").strip(), fin["titre"])
+                    self.assertEqual(re.sub(r"<[^>]+>", "", titre).replace("\u00a0", " ").replace("\u2060", "").strip(), fin["titre"])
                     self.assertIn(f'href="{fin.get("href", self.pages[route]["cta"]["href"])}"', fin_page)
                     self.assertIn(fin.get("label", self.pages[route]["cta"]["label"]), fin_page.replace("&#x27;", "'"))
                     continue
@@ -354,7 +380,7 @@ class GeneratedSiteQA(unittest.TestCase):
                 self.assertIsNotNone(titre)
                 self.assertEqual(titre.group(1), fin.get("href", self.pages[route]["cta"]["href"]))
                 visible = re.sub(r'<span class="sr-only">.*?</span>', "", titre.group(2))
-                self.assertEqual(re.sub(r"<[^>]+>", "", visible).replace("\u00a0", " ").strip(), fin["titre"])
+                self.assertEqual(re.sub(r"<[^>]+>", "", visible).replace("\u00a0", " ").replace("\u2060", "").strip(), fin["titre"])
                 label = fin.get("label", self.pages[route]["cta"]["label"])
                 if label.rstrip(".").casefold() != fin["titre"].rstrip(".").casefold():
                     self.assertIn(f'<span class="sr-only"> ({label})</span>', titre.group(2))
@@ -388,7 +414,9 @@ class GeneratedSiteQA(unittest.TestCase):
             with self.subTest(rgb=(r, g, b)):
                 self.assertIn(f"0XFF{int(r):02X}{int(g):02X}{int(b):02X}", palette)
         # Le violet plein n'est jamais le fond d'une bande, d'une carte ou d'une marche : seulement d'un bouton, ou d'un
-        # filigrane presque transparent (arche du fond, carte et symbole du pied, moins de 20 % d'opacite).
+        # filigrane presque transparent (arche du fond, carte et symbole du pied, moins de 20 % d'opacite), ou une barre de
+        # mesure de 16 px (Cours, la duree prevue des bases, 23/12/2026) : un trait qui dit une valeur, pas une surface ; ou la
+        # pointe du fil, un point de 8 px (au telephone, elle n'est plus dans le dessin du fil, 24/12/2026).
         for selecteurs, corps in re.findall(r"([^{}]+)\{([^{}]*background: #8652E6[^{}]*)\}", bloc):
             selecteur = selecteurs.strip().split("\n")[-1]
             opacite = re.search(r"opacity: ([.\d]+)", corps)
@@ -396,25 +424,37 @@ class GeneratedSiteQA(unittest.TestCase):
                 if opacite:
                     self.assertLess(float(opacite.group(1)), .2)
                 else:
-                    self.assertRegex(selecteur, r"(cta|inscription|appel__bouton)")
+                    self.assertRegex(selecteur, r"(cta|inscription|appel__bouton|duree__barre span|fil__pointe)")
         self.assertIn(':root[data-teinte="jour"] {\n  color-scheme: light;', bloc)
 
     def test_apercu_de_partage_est_une_carte_de_marque_lue_par_les_messageries(self) -> None:
-        carte = SITE / "assets" / "partage.jpg"
-        octets = carte.read_bytes()
-        self.assertEqual(octets[:3], b"\xff\xd8\xff")  # JPEG ; la taille se lit dans l'en-tete (SOF), sans bibliotheque d'images
-        i = 2
-        while octets[i + 1] not in (0xC0, 0xC1, 0xC2):
-            i += 2 + int.from_bytes(octets[i + 2:i + 4], "big")
-        hauteur, largeur = int.from_bytes(octets[i + 5:i + 7], "big"), int.from_bytes(octets[i + 7:i + 9], "big")
-        self.assertEqual((largeur, hauteur), (1200, 630))
-        self.assertLess(carte.stat().st_size, 300 * 1024)  # WhatsApp refuse au-dela
+        for langue in ("fr", "ar", "en", "es", "pt"):
+            with self.subTest(langue=langue):
+                carte = SITE / "assets" / f"partage-{langue}.jpg"
+                octets = carte.read_bytes()
+                self.assertEqual(octets[:3], b"\xff\xd8\xff")  # JPEG ; tout se lit dans l'en-tete, sans bibliotheque d'images
+                i, commentaire = 2, b""
+                while octets[i + 1] not in (0xC0, 0xC1, 0xC2):
+                    longueur = int.from_bytes(octets[i + 2:i + 4], "big")
+                    if octets[i + 1] == 0xFE:
+                        commentaire = octets[i + 4:i + 2 + longueur]
+                    i += 2 + longueur
+                hauteur, largeur = int.from_bytes(octets[i + 5:i + 7], "big"), int.from_bytes(octets[i + 7:i + 9], "big")
+                self.assertEqual((largeur, hauteur), (1200, 630))
+                self.assertLess(carte.stat().st_size, 300 * 1024)  # WhatsApp refuse au-dela
+                # L'image dit le titre de l'accueil : s'il change, refaire les images (python3 site-public/partage.py).
+                self.assertEqual(commentaire.decode("utf-8"), BUILDER_MODULE.partage_mod.titre(langue))
+        # Sous le titre, la vraie salle de classe de l'application, et rien d'autre (cadres.relire).
+        for langue in ("fr", "ar", "en", "es", "pt"):
+            cadre = BUILDER_MODULE.partage_mod.cadre(langue)
+            self.assertEqual(BUILDER_MODULE.cadres_mod.relire(cadre), [])
+            self.assertEqual([c["nom"] for c in cadre.captures], ["salle"])
         self.assertEqual((SITE / "assets" / "apple-touch-icon.png").read_bytes(), (SITE.parent / "web" / "icons" / "Icon-192.png").read_bytes())
         for route in ("/fr/", "/fr/tarifs", "/fr/articles/apprendre-le-coran-a-son-enfant"):
             html = (self.output / "fr" / ("index.html" if route == "/fr/" else route[4:] + ".html")).read_text(encoding="utf-8")
-            for balise in ('property="og:image" content="https://rewayah-academy.vercel.app/fr/assets/partage.jpg"', 'property="og:image:width" content="1200"',
+            for balise in ('property="og:image" content="https://rewayah-academy.vercel.app/fr/assets/partage-fr.jpg"', 'property="og:image:width" content="1200"',
                            'property="og:image:height" content="630"', 'property="og:image:type" content="image/jpeg"', 'name="twitter:card" content="summary_large_image"',
-                           'name="twitter:image" content="https://rewayah-academy.vercel.app/fr/assets/partage.jpg"', 'name="twitter:title"',
+                           'name="twitter:image" content="https://rewayah-academy.vercel.app/fr/assets/partage-fr.jpg"', 'name="twitter:title"',
                            'rel="apple-touch-icon" href="/fr/assets/apple-touch-icon.png"'):
                 self.assertIn(balise, html, route)
 
@@ -427,8 +467,7 @@ class GeneratedSiteQA(unittest.TestCase):
         self.assertEqual(f('<div lang="ar" dir="rtl"><p>نص : نص</p></div><p>a :</p>'), '<div lang="ar" dir="rtl"><p>نص : نص</p></div><p>a :</p>')
         # Dans le site construit, plus aucune espace ordinaire avant les deux-points d'un paragraphe.
         accueil = (self.output / "fr" / "index.html").read_text(encoding="utf-8")
-        corps = re.sub(r"<script\b.*?</script>|<style\b.*?</style>|<[^>]+>", "\n", accueil, flags=re.S)
-        self.assertNotRegex(corps, r"\S [:;?!»]")
+        self.assertNotRegex(balises.texte(accueil, "\n"), r"\S [:;?!»]")
 
     def test_chemin_de_lumiere_reserve_au_script_et_immobile_en_mouvement_reduit(self) -> None:
         # Le chemin de lumiere (directeur, 04/11/2026) : fond continu, fil, lumiere de sa pointe, arches. Sans script, la page
@@ -453,7 +492,20 @@ class GeneratedSiteQA(unittest.TestCase):
         # Ce qui s'attenue : les titres de section seulement ; les illustrations restent entieres (SITE-CORRECTIFS 5, 22/11/2026).
         self.assertIn("contenu.querySelectorAll('h2').forEach", motion)
         self.assertIn("if (el.tagName.toLowerCase() !== 'h2' && el.textContent.trim()) return;", motion)
-        self.assertIn("var seuil = (grand ? 3 : 4.5) + 0.15;", motion)
+        # « Mais lisible » (directeur, 04/11/2026) : un titre loin de la lumiere garde un contraste de 7 pour 1 et les quatre
+        # cinquiemes de son encre ; a 3 pour 1 il semblait desactive (directeur, 23/12/2026).
+        self.assertIn("var seuil = 7;", motion)
+        self.assertIn("plancher = 0.8;", motion)
+
+    def test_les_grandes_lignes_arabes_sont_en_naskh_et_l_espace_entre_les_mots_se_voit(self) -> None:
+        css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
+        titres = re.search(r"@font-face \{ font-family: 'Titres arabes';[^}]*\}", css).group(0)
+        self.assertIn("UthmanTahaNaskh-Regular.otf", titres)   # le fichier du Complexe du Roi Fahd, tel quel
+        self.assertIn("--police-titre-arabe: 'Titres arabes'", css)
+        self.assertNotIn("Reem Kufi Titres", css)              # la koufi reste aux arches de Cours (M-31)
+        corps = css.split("\nbody {", 1)[1].split("}", 1)[0]
+        self.assertIn("word-spacing: .07em;", corps)
+        self.assertIn('html[lang="ar"] body { line-height: 1.85; word-spacing: 0; }', css)
 
     def test_bundle_gate_covers_every_local_font_requested_by_css(self) -> None:
         css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
@@ -465,7 +517,7 @@ class GeneratedSiteQA(unittest.TestCase):
         citations = {nom for nom in BUILDER_MODULE.POLICES_CITATIONS if not nom.endswith(".txt")}
         # Le nom « العربية » du selecteur de langue (SITE-LANGUES, 06/11/2026) : une police de 3 Ko, comme les polices des citations, hors de
         # la liste du workflow (zone du pilote, demande ecrite dans docs/current/SITE-LANGUES-2026-11-05.md) ; le test d'assets la verifie.
-        citations = citations | {"noto-sans-arabic-langue.woff2", "noto-sans-arabic-site.woff2", "reem-kufi-titres.woff2"}
+        citations = citations | {"noto-sans-arabic-langue.woff2", "noto-sans-arabic-site.woff2"}
         self.assertEqual(fonts & citations, citations)
         self.assertEqual(len(fonts - citations), 4)
         for font in fonts - citations:
@@ -493,24 +545,14 @@ class GeneratedSiteQA(unittest.TestCase):
         self.assertIn("/fr/", parser.links)
         self.assertIn("/fr/aide", parser.links)
 
-    def test_404_porte_et_lumiere_en_ligne_sans_nouvelle_image(self) -> None:
+    def test_404_la_porte_du_logo_sans_dessin_ni_capture(self) -> None:
         source = (self.output / "404.html").read_text(encoding="utf-8")
-        svg = re.search(r"<svg.*?</svg>", source, re.S)
-        self.assertIsNotNone(svg)
-        self.assertLess(len(svg.group(0).encode("utf-8")), 6000)
-        self.assertNotIn('<img src="/fr/assets/scene-', source)
-        # Le symbole du logo, tel quel : les deux chemins de assets/symbole.svg.
-        logo = (SITE / "assets" / "symbole.svg").read_text(encoding="utf-8")
-        chemins = re.findall(r' d="([^"]+)"', logo)
-        self.assertEqual(len(chemins), 2)
-        for chemin in chemins:
-            self.assertIn(chemin, svg.group(0))
-        self.assertIn('aria-hidden="true"', svg.group(0))
-        # Seules les teintes des jetons.
-        jetons = {"#FFFFFF", "#E8D8FF", "#BA98FB", "#8652E6", "#6538E4", "#4E2983", "#25113F"}
-        self.assertTrue(set(re.findall(r"#[0-9A-Fa-f]{6}", svg.group(0))) <= jetons)
+        self.assertEqual(re.findall(r'<img [^>]*src="([^"]+)"', source), ["/fr/assets/logo-horizontal.svg", "/fr/assets/ornement-contour.svg"])
+        self.assertNotIn("<figure", source)
+        self.assertNotIn("<svg", source)
+        # Rien ne bouge en mouvement reduit (la regle generale de la feuille).
         css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
-        self.assertRegex(css, r"@media \(prefers-reduced-motion: no-preference\) \{\s*\.pl__faisceau \{ animation")
+        self.assertRegex(css, r"@media \(prefers-reduced-motion: reduce\) \{\s*html \{ scroll-behavior: auto; \}\s*\*, \*::before, \*::after \{ animation: none !important")
 
     def test_desinscription_hors_index_hors_plan_et_sans_action_au_simple_get(self) -> None:
         fichier = self.output / "fr" / "courriels" / "desinscription.html"
@@ -578,7 +620,7 @@ class ProductionSiteQA(unittest.TestCase):
             with self.subTest(route=route):
                 parser = PageParser()
                 parser.feed(self.lire(route))
-                self.assertEqual(parser.robots, ["index,follow" if route in attendues else "noindex,follow"])
+                self.assertEqual(parser.robots, ["index,follow,max-image-preview:large" if route in attendues else "noindex,follow"])
                 self.assertEqual(parser.canonicals, [self.origine + route])
         plan = (self.output / "sitemap.xml").read_text(encoding="utf-8")
         self.assertEqual(set(re.findall(r"<loc>([^<]+)</loc>", plan)), {self.origine + r for r in attendues})
@@ -588,7 +630,7 @@ class ProductionSiteQA(unittest.TestCase):
                          "User-agent: *\nAllow: /\nSitemap: https://rewayahacademy.com/sitemap.xml\n")
 
     def test_donnees_structurees_sans_adresse_e_mail(self) -> None:
-        brut = re.search(r'<script type="application/ld\+json">(.*?)</script>', self.lire("/fr/"), re.S).group(1)
+        brut = balises.contenus(self.lire("/fr/"), "script", type="application/ld+json")[0]
         donnees = json.loads(brut)
         self.assertEqual({n["@type"] for n in donnees["@graph"]}, {"EducationalOrganization", "WebSite"})
         self.assertNotIn("email", brut)
@@ -621,6 +663,15 @@ class ProductionSiteQA(unittest.TestCase):
         self.assertEqual(noindex, {"app.rewayahacademy.com", "rewayah-academy.vercel.app"})
         # Les en-tetes de web/vercel.json (cache de index.html, du service worker) restent.
         self.assertTrue(any(r["source"] == "/index.html" for r in self.config["headers"]))
+
+    def test_polices_et_images_gardees_un_jour_feuilles_et_scripts_toujours_verifies(self) -> None:
+        regles = [r for r in self.config["headers"] if r["source"].startswith("/fr/assets/") and any(h["key"] == "Cache-Control" for h in r["headers"])]
+        self.assertEqual(len(regles), 1)
+        self.assertEqual(regles[0]["headers"][0]["value"], "public, max-age=86400, stale-while-revalidate=604800")
+        for nom in ("dm-sans-latin.woff2", "UthmanTahaNaskh-Regular.otf", "partage-ar.jpg", "app-accueil-fr-720.webp", "logo-horizontal.svg"):
+            self.assertRegex("/fr/assets/" + nom, rf"^{regles[0]['source']}$")
+        for chemin in ("/fr/assets/site.css", "/fr/assets/motion.js", "/fr/assets/site.js", "/fr/tarifs", "/fr/"):
+            self.assertNotRegex(chemin, rf"^{regles[0]['source']}$")
 
     def test_production_reconnue_comme_dans_le_workflow(self) -> None:
         prod = BUILDER_MODULE.production_github
