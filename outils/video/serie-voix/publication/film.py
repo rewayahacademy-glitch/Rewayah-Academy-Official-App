@@ -12,7 +12,7 @@ from preparer import passagere
 ICI = os.path.dirname(os.path.abspath(__file__))
 DEPOT = "https://huggingface.co/datasets/rewayah/voix-rewayah/resolve/main/serie-2026-12/courts-parents/"
 FILMS = {f["film"]: f for f in json.load(open(ICI + "/sortie-film-parents.json", encoding="utf-8"))["films"]}
-VOIX = "Vrais écrans de l'application, données d'exemple. Personnages dessinés, voix de synthèse : Kyutai TTS (CC BY 4.0)."      # la licence de l'outil de voix demande de le nommer ; le film le montre aussi à la fin
+VOIX = "Vrais écrans de l'application, données d'exemple. Personnages dessinés, voix de synthèse : %s."      # la licence de l'outil de voix demande de le nommer ; le film le montre aussi à la fin (« voix » dans le fichier : les mêmes mots)
 MOTS = re.compile(r"\s(#\w+( #\w+)*)$")
 
 
@@ -32,7 +32,7 @@ def metricool(film, reseau, couverture=None):
 
 def buffer(film):
     f = FILMS[film]; heure = re.match(r"\d\d:\d\d", f["youtube"]).group(); t = f["textes"]; mots = MOTS.search(t["tiktok"]).group(1)
-    return {"url": passagere(DEPOT + f["fichier"], film), "name": f"{film}.mp4", "dueAt": f"{f['jour']}T{heure}:00+00:00", "text": t["facebook"].replace("rewayahacademy.com", "https://rewayahacademy.com") + "\n\n" + VOIX + "\n\n" + mots,
+    return {"url": passagere(DEPOT + f["fichier"], film), "name": f"{film}.mp4", "dueAt": f"{f['jour']}T{heure}:00+00:00", "text": t["facebook"].replace("rewayahacademy.com", "https://rewayahacademy.com") + "\n\n" + VOIX % f.get("voix", "Kyutai TTS (CC BY 4.0)") + "\n\n" + mots,
             "youtube": {"type": "short", "title": t["titre_youtube"][:100], "categoryId": "27", "privacy": "public", "madeForKids": False, "isAiGenerated": True}}
 
 

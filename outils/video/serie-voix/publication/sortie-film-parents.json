@@ -1,5 +1,5 @@
 {
- "etat": "24/12/2026, 18 h 55. Feu vert du pilote à 11 h 10, après les cinq « Je garde » du directeur (page « Sortir le film des parents », collection avis, 10 h 49 à 10 h 50). Les quinze déplacements sont faits et relus. Les quatre petits films sont programmés et relus : copies identiques aux films gardés (la fabrique a comparé montage et son). « S'il tombe malade ? » est sur YouTube depuis le 24/12 au soir ; il reste à y ajouter « Et le lien ? » (25/12 après 18 h 30) : Buffer ne garde que dix publications d'avance. « C'était bien. » se pose sur Facebook de la main du directeur, le 25 à 18 h. Le grand film ne se programme qu'après son NOUVEAU « Je garde » sur la version finie, avec la scène du jeu.",
+ "etat": "24/12/2026, 19 h 25. Feu vert du pilote à 11 h 10, après les cinq « Je garde » du directeur (page « Sortir le film des parents », collection avis, 10 h 49 à 10 h 50). Les quinze déplacements sont faits et relus. Le soir même, le directeur trouvait que les voix s'accéléraient : la fabrique a refait les quatre petits films (mêmes textes, mêmes images, nouvelles voix, l'adresse seule à la fin), le pilote les a contrôlés et a confirmé par écrit à 19 h 12. Les dix programmations portent les nouveaux films depuis 19 h 18, relues dans les deux outils : copies de Metricool identiques, durées de Buffer exactes. Un ancien film (31, 24, 45 ou 31 secondes) ne doit plus jamais partir. Il reste à créer « Et le lien ? » sur YouTube (25/12 après 18 h 30) : Buffer ne garde que dix publications d'avance. « C'était bien. » se pose sur Facebook de la main du directeur, le 25 à 18 h ; sa page donne le nouveau film depuis 19 h 22. Le grand film ne se programme qu'après son NOUVEAU « Je garde » sur la version finie.",
  "heures": "Heure de Guinée (UTC).",
  "films": [
   {
@@ -17,11 +17,16 @@
     "titre_youtube": "« C'était bien » : comment savoir ce que votre enfant a vraiment appris"
    },
    "programme": {
-    "film_buffer": "6b2d01592549fc126c0d7a79",
-    "couverture_tiktok_ms": 23400,
-    "tiktok": "metricool 484050881",
+    "film_buffer": "6b2d6f8a2b8b9c73faa2da97",
+    "couverture_tiktok_ms": 28400,
+    "tiktok": "metricool 484683482",
     "youtube": "buffer 6b2d01f7cf4001168b72e58d",
     "facebook": "de sa main"
+   },
+   "nouveau_film": {
+    "secondes": 38.25,
+    "octets": 22087927,
+    "empreinte": "28b7eb4d37d4b145"
    }
   },
   {
@@ -39,12 +44,17 @@
     "titre_youtube": "Prix d'un cours de Coran en ligne : où va l'argent, ligne par ligne"
    },
    "programme": {
-    "film_buffer": "6b2d015aa058d7495b46a6c2",
+    "film_buffer": "6b2d6f8a2b8b9c73faa2da98",
     "image_buffer": "6b2d01722b17905d139e0d82",
-    "couverture_tiktok_ms": 5300,
-    "tiktok": "metricool 484051243",
-    "facebook": "metricool 484051530",
+    "couverture_tiktok_ms": 5700,
+    "tiktok": "metricool 484684467",
+    "facebook": "metricool 484684516",
     "youtube": "buffer 6b2d01f72880381f1951c7e4"
+   },
+   "nouveau_film": {
+    "secondes": 27.52,
+    "octets": 15765973,
+    "empreinte": "f8ea3b90df2b8bf1"
    }
   },
   {
@@ -63,12 +73,17 @@
     "titre_youtube": "Cours de Coran en ligne : et si l'enseignant est absent ?"
    },
    "programme": {
-    "film_buffer": "6b2d015aa2e584b19b5569d1",
+    "film_buffer": "6b2d6f8aaf692e3df9143ac6",
     "image_buffer": "6b2d01722b17905d139e0d85",
-    "couverture_tiktok_ms": 2000,
-    "tiktok": "metricool 484051765",
-    "facebook": "metricool 484052029",
+    "couverture_tiktok_ms": 2100,
+    "tiktok": "metricool 484684585",
+    "facebook": "metricool 484684715",
     "youtube": "buffer 6b2d699e9b795f9a8dbab004"
+   },
+   "nouveau_film": {
+    "secondes": 50.901,
+    "octets": 28884605,
+    "empreinte": "0cecd5241092c99f"
    }
   },
   {
@@ -86,13 +101,19 @@
     "titre_youtube": "Cours de Coran en ligne : et si on arrêtait de chercher le lien ?"
    },
    "programme": {
-    "film_buffer": "6b2d015b2b17905d139e0d65",
+    "film_buffer": "6b2d6f8baf692e3df9143ac8",
     "image_buffer": "6b2d01722549fc126c0d7a9c",
-    "couverture_tiktok_ms": 19300,
-    "tiktok": "metricool 484052256",
-    "facebook": "metricool 484052450",
+    "couverture_tiktok_ms": 14300,
+    "tiktok": "metricool 484684861",
+    "facebook": "metricool 484685013",
     "youtube": "à créer le 25/12 après 18 h 30"
-   }
+   },
+   "nouveau_film": {
+    "secondes": 28.778,
+    "octets": 16625535,
+    "empreinte": "d9abe1b00d690d7a"
+   },
+   "voix": "Kyutai TTS (CC BY 4.0), Qwen3-TTS (Apache 2.0)"
   },
   {
    "film": "film",
@@ -229,6 +250,7 @@
   "Buffer gratuit : dix publications en attente par réseau ; un court YouTube toutes les 24 heures au plus, à la minute près",
   "Déplacer dans Buffer : edit_post avec mode customScheduled et dueAt, rien d'autre ; relire après. Dans Metricool : updateScheduledPost avec tout l'objet d'origine, la date seule change",
   "Un réel envoyé à Facebook par un outil ne dépasse pas 90 secondes : le grand film se pose à la main",
-  "Chaque texte finit par : « Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com » (pilote, 24/12). Jamais « les classes commencent en janvier » : aucune décision ne le dit, et une classe s'ouvre quand elle a assez d'élèves. Aucun nombre de places."
+  "Chaque texte finit par : « Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com » (pilote, 24/12). Jamais « les classes commencent en janvier » : aucune décision ne le dit, et une classe s'ouvre quand elle a assez d'élèves. Aucun nombre de places.",
+  "Remplacer un film déjà programmé : dans Buffer, edit_post avec le seul `assets` ; dans Metricool, updateScheduledPost avec tout l'objet d'origine et la nouvelle adresse (le numéro de la publication change, son uuid reste). Recaler l'instant de la couverture TikTok, puis retélécharger la copie de Metricool et comparer l'empreinte."
  ]
 }
