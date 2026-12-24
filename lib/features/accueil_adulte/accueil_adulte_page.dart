@@ -3,7 +3,7 @@
 //
 // Aucun composant neuf (K-51) : l'en-tete (`EntetePage`,
 // `ClocheNotifications`), la lecture du groupe et sa carte de seance CL-4
-// (`LecteurGroupe`, `LectureGroupe.identiteEtCarte`, donc `IdentiteGroupe`,
+// (`LecteurGroupe`, `LectureGroupe.carte`, donc
 // `CarteSession` et `EmplacementEntree`) sont ceux de l'Espace Classe,
 // extraits de `tc_espace_groupe/espace_groupe_page.dart` ; la disposition
 // est la grille Bento partagee (`GrilleBento`, BENTO-3) ; « Avant le prochain cours » (`EmplacementAvantProchainCours`, R17),
