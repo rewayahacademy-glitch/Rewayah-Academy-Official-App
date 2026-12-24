@@ -19050,7 +19050,7 @@ class _Traductions$livresClasse$descriptions$en extends Traductions$livresClasse
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get coran => 'Al-Fatihah and the last juz of the Quran, in large print, with few lines per page.';
+	@override String get coran => 'Al-Fatiha and the last juz of the Quran, in large print, with few lines per page.';
 	@override String get apprendre => 'From the letters to reading in the Quran, lesson by lesson. Every line has its number.';
 	@override String get ablutions => 'The steps of the ablutions, in order: one drawing and one sentence per page.';
 	@override String get priere => 'The movements of the prayer, in order: a drawing, and what we say.';
