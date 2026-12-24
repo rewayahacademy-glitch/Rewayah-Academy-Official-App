@@ -3642,6 +3642,9 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get fille => 'A girl';
 	@override String get homme => 'A man';
 	@override String get femme => 'A woman';
+	@override String get jouer => 'Play';
+	@override String get jouerDetail => 'Play with the letters\' dots';
+	@override late final _Traductions$livresClasse$jeuPoints$en jeuPoints = _Traductions$livresClasse$jeuPoints$en._(_root);
 }
 
 // Path: commun.langue
@@ -18816,6 +18819,65 @@ class _Traductions$livresClasse$tailles$en extends Traductions$livresClasse$tail
 	@override String get adultes => 'Adults';
 }
 
+// Path: livresClasse.jeuPoints
+class _Traductions$livresClasse$jeuPoints$en extends Traductions$livresClasse$jeuPoints$fr {
+	_Traductions$livresClasse$jeuPoints$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The dots';
+	@override String get fermer => 'Back to the book';
+	@override String get rejouer => 'Play again';
+	@override String get aToi => 'Your turn';
+	@override String get aVous => 'Your turn';
+	@override String get suite => 'Continue';
+	@override String get atchoum => 'Ah… ah… achoo!';
+	@override String get louange => 'Praise be to Allah.';
+	@override late final _Traductions$livresClasse$jeuPoints$enfant$en enfant = _Traductions$livresClasse$jeuPoints$enfant$en._(_root);
+	@override late final _Traductions$livresClasse$jeuPoints$adolescent$en adolescent = _Traductions$livresClasse$jeuPoints$adolescent$en._(_root);
+	@override late final _Traductions$livresClasse$jeuPoints$adulte$en adulte = _Traductions$livresClasse$jeuPoints$adulte$en._(_root);
+	@override late final _Traductions$livresClasse$jeuPoints$poser$en poser = _Traductions$livresClasse$jeuPoints$poser$en._(_root);
+	@override String cest({required Object nom}) => 'This is ${nom}!';
+	@override String sansPoint({required Object nom}) => 'This one has no dot: it is ${nom}.';
+	@override String get aRenforcer => 'To strengthen';
+	@override String zoneDessus({required Object rang, required Object nom}) => 'Above letter ${rang}, ${nom}';
+	@override String zoneDessous({required Object rang, required Object nom}) => 'Below letter ${rang}, ${nom}';
+	@override String points({required Object nombre}) => 'Dots placed: ${nombre}';
+	@override String get clavier => 'With the keyboard: the arrows choose the place, Enter adds a dot, Backspace removes it.';
+	@override Map<String, String> get lettres => {
+		'ا': 'alif',
+		'ء': 'hamza',
+		'ب': 'baa',
+		'ت': 'taa',
+		'ث': 'thaa',
+		'ج': 'jeem',
+		'ح': 'ḥaa',
+		'خ': 'khaa',
+		'د': 'daal',
+		'ذ': 'dhaal',
+		'ر': 'raa',
+		'ز': 'zaay',
+		'س': 'seen',
+		'ش': 'sheen',
+		'ص': 'ṣaad',
+		'ض': 'ḍaad',
+		'ط': 'ṭaa',
+		'ظ': 'ẓaa',
+		'ع': '\'ayn',
+		'غ': 'ghayn',
+		'ف': 'faa',
+		'ق': 'qaaf',
+		'ك': 'kaaf',
+		'ل': 'laam',
+		'م': 'meem',
+		'ن': 'noon',
+		'ه': 'haa',
+		'و': 'waaw',
+		'ي': 'yaa',
+	};
+}
+
 // Path: commun.etats.recharge1
 class _Traductions$commun$etats$recharge1$en extends Traductions$commun$etats$recharge1$fr {
 	_Traductions$commun$etats$recharge1$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -33016,6 +33078,94 @@ class _Traductions$documentsAttestes$demarches$versements$en extends Traductions
 	@override String get mobile => 'Mobile money';
 	@override String get autre => 'Other';
 	@override String get mention => 'This statement is not a payslip. The person named is self-employed and responsible for their own tax and social security contributions. It shows what the academy sent, not what the bank received.';
+}
+
+// Path: livresClasse.jeuPoints.enfant
+class _Traductions$livresClasse$jeuPoints$enfant$en extends Traductions$livresClasse$jeuPoints$enfant$fr {
+	_Traductions$livresClasse$jeuPoints$enfant$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get voir => 'Here are your three letters. Look closely at their dots.';
+	@override String get vu => 'I looked closely';
+	@override String get reponse => 'May Allah have mercy on you! But, Bilal… the dots! They flew away!';
+	@override String get pareilles => 'Without their dots, they all look the same!';
+	@override String get perdues => 'Without their dots, we can\'t tell them apart!';
+	@override String get remettre => 'We have to put them back. Will you help us?';
+	@override String get encore => 'Bilal! Again? All right. This time, captain, on your own!';
+	@override String get consigne => 'Put the dots back, on your own.';
+	@override String get bravo => 'Well done!';
+	@override String get exactement => 'Exactly!';
+	@override String get oeil => 'Good eye!';
+	@override String get place => 'Look closely at its dots: above, or below?';
+	@override String get deTrop => 'There is one too many. Take it off!';
+	@override String get manque => 'Almost! It still needs more.';
+	@override String get sansPoint => 'This one has no dot.';
+	@override String get autre => 'Count again: how many dots, and where?';
+	@override String get fin => 'Every boat has its dots back!';
+	@override String get finTout => 'You put them back on your own: the lighthouse is lit.';
+	@override String get finReste => 'Play again: the whole lighthouse will light up.';
+}
+
+// Path: livresClasse.jeuPoints.adolescent
+class _Traductions$livresClasse$jeuPoints$adolescent$en extends Traductions$livresClasse$jeuPoints$adolescent$fr {
+	_Traductions$livresClasse$jeuPoints$adolescent$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get voir => 'Here are three letters. Remember their dots.';
+	@override String get vu => 'Got it';
+	@override String get enlever => 'Stop. I\'m taking the dots away.';
+	@override String get pareilles => 'Hey! It\'s the same drawing three times!';
+	@override String get perdues => 'Hey! Without the dots, we can\'t tell them apart!';
+	@override String get remettre => 'Exactly. Put them back from memory.';
+	@override String get consigne => 'Put the dots back, on your own.';
+	@override String get place => 'The right number, but not the right place.';
+	@override String get nombre => 'The right place, but not the right number.';
+	@override String get sansPoint => 'This letter has no dot.';
+	@override String get autre => 'How many dots, and where?';
+	@override String get fin => 'Their dots: you\'ve got them.';
+	@override String get finTout => 'From memory, on your own.';
+	@override String get finReste => 'Play again: it will come.';
+}
+
+// Path: livresClasse.jeuPoints.adulte
+class _Traductions$livresClasse$jeuPoints$adulte$en extends Traductions$livresClasse$jeuPoints$adulte$fr {
+	_Traductions$livresClasse$jeuPoints$adulte$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get voir => 'Here are three letters. Look at their dots.';
+	@override String get vu => 'I have looked';
+	@override String get enlever => 'It is all in the dots. I\'ll take them away… you put them back.';
+	@override String get pareilles => 'The shape is the same all three times.';
+	@override String get perdues => 'Without them, the letter can\'t be recognised.';
+	@override String get consigne => 'Put the dots back, on your own.';
+	@override String get place => 'The number is right. Check the place.';
+	@override String get nombre => 'The place is right. Check the number.';
+	@override String get sansPoint => 'This letter has no dot.';
+	@override String get autre => 'Look at the place, then the number.';
+	@override String get fin => 'Every letter has its dots back.';
+	@override String get finTout => 'Put back on your own.';
+	@override String get finReste => 'A new round will bring them back.';
+}
+
+// Path: livresClasse.jeuPoints.poser
+class _Traductions$livresClasse$jeuPoints$poser$en extends Traductions$livresClasse$jeuPoints$poser$fr {
+	_Traductions$livresClasse$jeuPoints$poser$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get dessus1 => 'Put one dot above.';
+	@override String get dessus2 => 'Put two dots above.';
+	@override String get dessus3 => 'Put three dots above.';
+	@override String get dessous1 => 'Put one dot below.';
+	@override String get dessous2 => 'Put two dots below.';
+	@override String get ventre1 => 'Put one dot in its belly.';
 }
 
 // Path: salle.preparation.eleve.guidee

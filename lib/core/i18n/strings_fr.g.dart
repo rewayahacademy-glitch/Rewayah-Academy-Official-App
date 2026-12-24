@@ -7029,6 +7029,14 @@ class Traductions$livresClasse$fr {
 
 	/// fr: 'Une femme'
 	String get femme => 'Une femme';
+
+	/// fr: 'Jouer'
+	String get jouer => 'Jouer';
+
+	/// fr: 'Jouer avec les points des lettres'
+	String get jouerDetail => 'Jouer avec les points des lettres';
+
+	late final Traductions$livresClasse$jeuPoints$fr jeuPoints = Traductions$livresClasse$jeuPoints$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -38903,6 +38911,97 @@ class Traductions$livresClasse$tailles$fr {
 	String get adultes => 'Adultes';
 }
 
+// Path: livresClasse.jeuPoints
+class Traductions$livresClasse$jeuPoints$fr {
+	Traductions$livresClasse$jeuPoints$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les points'
+	String get titre => 'Les points';
+
+	/// fr: 'Revenir au livre'
+	String get fermer => 'Revenir au livre';
+
+	/// fr: 'Rejouer'
+	String get rejouer => 'Rejouer';
+
+	/// fr: 'À toi'
+	String get aToi => 'À toi';
+
+	/// fr: 'À vous'
+	String get aVous => 'À vous';
+
+	/// fr: 'Continuer'
+	String get suite => 'Continuer';
+
+	/// fr: 'Ah… ah… atchoum !'
+	String get atchoum => 'Ah… ah… atchoum !';
+
+	/// fr: 'Louange à Allah.'
+	String get louange => 'Louange à Allah.';
+
+	late final Traductions$livresClasse$jeuPoints$enfant$fr enfant = Traductions$livresClasse$jeuPoints$enfant$fr.internal(_root);
+	late final Traductions$livresClasse$jeuPoints$adolescent$fr adolescent = Traductions$livresClasse$jeuPoints$adolescent$fr.internal(_root);
+	late final Traductions$livresClasse$jeuPoints$adulte$fr adulte = Traductions$livresClasse$jeuPoints$adulte$fr.internal(_root);
+	late final Traductions$livresClasse$jeuPoints$poser$fr poser = Traductions$livresClasse$jeuPoints$poser$fr.internal(_root);
+
+	/// fr: 'C'est {nom} !'
+	String cest({required Object nom}) => 'C\'est ${nom} !';
+
+	/// fr: 'Celle-ci n'a pas de point : c'est {nom}.'
+	String sansPoint({required Object nom}) => 'Celle-ci n\'a pas de point : c\'est ${nom}.';
+
+	/// fr: 'À renforcer'
+	String get aRenforcer => 'À renforcer';
+
+	/// fr: 'Au-dessus de la lettre {rang}, {nom}'
+	String zoneDessus({required Object rang, required Object nom}) => 'Au-dessus de la lettre ${rang}, ${nom}';
+
+	/// fr: 'Au-dessous de la lettre {rang}, {nom}'
+	String zoneDessous({required Object rang, required Object nom}) => 'Au-dessous de la lettre ${rang}, ${nom}';
+
+	/// fr: 'Points posés : {nombre}'
+	String points({required Object nombre}) => 'Points posés : ${nombre}';
+
+	/// fr: 'Au clavier : les flèches choisissent la place, Entrée pose un point, Retour arrière l'enlève.'
+	String get clavier => 'Au clavier : les flèches choisissent la place, Entrée pose un point, Retour arrière l\'enlève.';
+
+	Map<String, String> get lettres => {
+		'ا': 'alif',
+		'ء': 'hamza',
+		'ب': 'bâ',
+		'ت': 'tâ',
+		'ث': 'thâ',
+		'ج': 'jîm',
+		'ح': 'ḥâ',
+		'خ': 'khâ',
+		'د': 'dâl',
+		'ذ': 'dhâl',
+		'ر': 'râ',
+		'ز': 'zây',
+		'س': 'sîn',
+		'ش': 'chîn',
+		'ص': 'ṣâd',
+		'ض': 'ḍâd',
+		'ط': 'ṭâ',
+		'ظ': 'ẓâ',
+		'ع': '\'ayn',
+		'غ': 'ghayn',
+		'ف': 'fâ',
+		'ق': 'qâf',
+		'ك': 'kâf',
+		'ل': 'lâm',
+		'م': 'mîm',
+		'ن': 'noûn',
+		'ه': 'hâ',
+		'و': 'wâw',
+		'ي': 'yâ',
+	};
+}
+
 // Path: commun.etats.recharge1
 class Traductions$commun$etats$recharge1$fr {
 	Traductions$commun$etats$recharge1$fr.internal(this._root);
@@ -66812,6 +66911,198 @@ class Traductions$documentsAttestes$demarches$versements$fr {
 
 	/// fr: 'Ce relevé n'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l'académie a envoyé, pas ce que la banque a reçu.'
 	String get mention => 'Ce relevé n\'est pas un bulletin de salaire. La personne exerce à titre indépendant et reste responsable de ses impôts et cotisations. Il montre ce que l\'académie a envoyé, pas ce que la banque a reçu.';
+}
+
+// Path: livresClasse.jeuPoints.enfant
+class Traductions$livresClasse$jeuPoints$enfant$fr {
+	Traductions$livresClasse$jeuPoints$enfant$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voici tes trois lettres. Regarde bien leurs points.'
+	String get voir => 'Voici tes trois lettres. Regarde bien leurs points.';
+
+	/// fr: 'J'ai bien regardé'
+	String get vu => 'J\'ai bien regardé';
+
+	/// fr: 'Qu'Allah te fasse miséricorde ! Mais, Bilal… les points ! Ils se sont envolés !'
+	String get reponse => 'Qu\'Allah te fasse miséricorde ! Mais, Bilal… les points ! Ils se sont envolés !';
+
+	/// fr: 'Sans leurs points, elles sont toutes pareilles !'
+	String get pareilles => 'Sans leurs points, elles sont toutes pareilles !';
+
+	/// fr: 'Sans leurs points, on ne les reconnaît plus !'
+	String get perdues => 'Sans leurs points, on ne les reconnaît plus !';
+
+	/// fr: 'Il faut les remettre. Tu nous aides ?'
+	String get remettre => 'Il faut les remettre. Tu nous aides ?';
+
+	/// fr: 'Bilal ! Encore ? Bon. Cette fois, capitaine, sans aide !'
+	String get encore => 'Bilal ! Encore ? Bon. Cette fois, capitaine, sans aide !';
+
+	/// fr: 'Remets les points, sans aide.'
+	String get consigne => 'Remets les points, sans aide.';
+
+	/// fr: 'Bravo !'
+	String get bravo => 'Bravo !';
+
+	/// fr: 'Exactement !'
+	String get exactement => 'Exactement !';
+
+	/// fr: 'Tu as l'œil !'
+	String get oeil => 'Tu as l\'œil !';
+
+	/// fr: 'Regarde bien ses points : dessus, ou dessous ?'
+	String get place => 'Regarde bien ses points : dessus, ou dessous ?';
+
+	/// fr: 'Il y en a un de trop. Enlève-le !'
+	String get deTrop => 'Il y en a un de trop. Enlève-le !';
+
+	/// fr: 'Presque ! Il en manque encore.'
+	String get manque => 'Presque ! Il en manque encore.';
+
+	/// fr: 'Celle-ci n'a pas de point.'
+	String get sansPoint => 'Celle-ci n\'a pas de point.';
+
+	/// fr: 'Compte bien : combien de points, et où ?'
+	String get autre => 'Compte bien : combien de points, et où ?';
+
+	/// fr: 'Chaque bateau a retrouvé ses points !'
+	String get fin => 'Chaque bateau a retrouvé ses points !';
+
+	/// fr: 'Tu les as remis sans aide : le phare est allumé.'
+	String get finTout => 'Tu les as remis sans aide : le phare est allumé.';
+
+	/// fr: 'Rejoue : le phare s'allumera en entier.'
+	String get finReste => 'Rejoue : le phare s\'allumera en entier.';
+}
+
+// Path: livresClasse.jeuPoints.adolescent
+class Traductions$livresClasse$jeuPoints$adolescent$fr {
+	Traductions$livresClasse$jeuPoints$adolescent$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voici trois lettres. Retiens leurs points.'
+	String get voir => 'Voici trois lettres. Retiens leurs points.';
+
+	/// fr: 'C'est retenu'
+	String get vu => 'C\'est retenu';
+
+	/// fr: 'Stop. J'enlève les points.'
+	String get enlever => 'Stop. J\'enlève les points.';
+
+	/// fr: 'Hé ! Mais… c'est trois fois le même dessin !'
+	String get pareilles => 'Hé ! Mais… c\'est trois fois le même dessin !';
+
+	/// fr: 'Hé ! Sans les points, on ne les reconnaît plus !'
+	String get perdues => 'Hé ! Sans les points, on ne les reconnaît plus !';
+
+	/// fr: 'Exactement. Remets-les, de mémoire.'
+	String get remettre => 'Exactement. Remets-les, de mémoire.';
+
+	/// fr: 'Remets les points, sans aide.'
+	String get consigne => 'Remets les points, sans aide.';
+
+	/// fr: 'Le bon nombre, mais pas la bonne place.'
+	String get place => 'Le bon nombre, mais pas la bonne place.';
+
+	/// fr: 'La bonne place, mais pas le bon nombre.'
+	String get nombre => 'La bonne place, mais pas le bon nombre.';
+
+	/// fr: 'Cette lettre n'a pas de point.'
+	String get sansPoint => 'Cette lettre n\'a pas de point.';
+
+	/// fr: 'Combien de points, et où ?'
+	String get autre => 'Combien de points, et où ?';
+
+	/// fr: 'Leurs points : tu les as.'
+	String get fin => 'Leurs points : tu les as.';
+
+	/// fr: 'Remis de mémoire, sans aide.'
+	String get finTout => 'Remis de mémoire, sans aide.';
+
+	/// fr: 'Rejoue : ça viendra.'
+	String get finReste => 'Rejoue : ça viendra.';
+}
+
+// Path: livresClasse.jeuPoints.adulte
+class Traductions$livresClasse$jeuPoints$adulte$fr {
+	Traductions$livresClasse$jeuPoints$adulte$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voici trois lettres. Regardez leurs points.'
+	String get voir => 'Voici trois lettres. Regardez leurs points.';
+
+	/// fr: 'J'ai regardé'
+	String get vu => 'J\'ai regardé';
+
+	/// fr: 'Tout se joue dans les points. Je les enlève… à vous de les remettre.'
+	String get enlever => 'Tout se joue dans les points. Je les enlève… à vous de les remettre.';
+
+	/// fr: 'La forme, elle, est trois fois la même.'
+	String get pareilles => 'La forme, elle, est trois fois la même.';
+
+	/// fr: 'Sans eux, on ne reconnaît plus la lettre.'
+	String get perdues => 'Sans eux, on ne reconnaît plus la lettre.';
+
+	/// fr: 'Remettez les points, sans aide.'
+	String get consigne => 'Remettez les points, sans aide.';
+
+	/// fr: 'Le nombre est bon. Vérifiez la place.'
+	String get place => 'Le nombre est bon. Vérifiez la place.';
+
+	/// fr: 'La place est bonne. Vérifiez le nombre.'
+	String get nombre => 'La place est bonne. Vérifiez le nombre.';
+
+	/// fr: 'Cette lettre n'a pas de point.'
+	String get sansPoint => 'Cette lettre n\'a pas de point.';
+
+	/// fr: 'Regardez la place, puis le nombre.'
+	String get autre => 'Regardez la place, puis le nombre.';
+
+	/// fr: 'Chaque lettre a retrouvé ses points.'
+	String get fin => 'Chaque lettre a retrouvé ses points.';
+
+	/// fr: 'Remis sans aide.'
+	String get finTout => 'Remis sans aide.';
+
+	/// fr: 'Une nouvelle partie les ramènera.'
+	String get finReste => 'Une nouvelle partie les ramènera.';
+}
+
+// Path: livresClasse.jeuPoints.poser
+class Traductions$livresClasse$jeuPoints$poser$fr {
+	Traductions$livresClasse$jeuPoints$poser$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Mets un point dessus.'
+	String get dessus1 => 'Mets un point dessus.';
+
+	/// fr: 'Mets deux points dessus.'
+	String get dessus2 => 'Mets deux points dessus.';
+
+	/// fr: 'Mets trois points dessus.'
+	String get dessus3 => 'Mets trois points dessus.';
+
+	/// fr: 'Mets un point dessous.'
+	String get dessous1 => 'Mets un point dessous.';
+
+	/// fr: 'Mets deux points dessous.'
+	String get dessous2 => 'Mets deux points dessous.';
+
+	/// fr: 'Mets un point dans son ventre.'
+	String get ventre1 => 'Mets un point dans son ventre.';
 }
 
 // Path: salle.preparation.eleve.guidee

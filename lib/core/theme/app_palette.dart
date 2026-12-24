@@ -1557,3 +1557,146 @@ abstract final class AppPaletteFiche {
   /// pas le theme).
   static AppPalette get portrait => AppPalette.claire();
 }
+
+/// Les couleurs de la scene du jeu « Les points » : celles de la maquette que
+/// le directeur a vue le 22/12/2026 (`outils/supports-vivants/moteur/scene.ts`,
+/// branche `claude/supports-vivants`), une scene par age.
+///
+/// **La scene est un dessin** : comme une page de livre ou la carte de partage,
+/// elle garde ses couleurs dans les deux themes ; seul le jeu d'un adulte passe
+/// de [jour] a [nuit] quand l'application est sombre. Ces valeurs sont posees
+/// ici parce que ce fichier est le seul a porter des couleurs litterales.
+enum AppPaletteJeu {
+  /// Un enfant : la mer, ses nuages et son soleil.
+  mer(
+    ciel: AppColorPair(
+      background: Color(0xFF8652E6),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+    sol: AppColorPair(
+      background: Color(0xFF4E2983),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+    fond: <Color>[
+      Color(0xFF7443D6),
+      Color(0xFF6636C6),
+      Color(0xFF5A2FB0),
+      Color(0xFFA07AF0),
+      Color(0xFF9A6CF0),
+      Color(0xFF61379F),
+    ],
+    lettre: Color(0xFFFFFFFF),
+    point: Color(0xFFFFFFFF),
+    accent: AppColorPair(
+      background: Color(0xFFDCCAFD),
+      onBackground: Color(0xFF110E20),
+    ),
+    bilal: AppColorPair(
+      background: Color(0xFF6538E4),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+  ),
+
+  /// Un adolescent : de grandes arches, la nuit.
+  nuit(
+    ciel: AppColorPair(
+      background: Color(0xFF1C1130),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+    sol: AppColorPair(
+      background: Color(0xFF120A22),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+    fond: <Color>[Color(0xFF25153F), Color(0xFF221339)],
+    lettre: Color(0xFFFFFFFF),
+    point: Color(0xFFDCCAFD),
+    accent: AppColorPair(
+      background: Color(0xFFBA98FB),
+      onBackground: Color(0xFF110E20),
+    ),
+    bilal: AppColorPair(
+      background: Color(0xFF5B34B4),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+  ),
+
+  /// Un adulte : les memes arches, en clair.
+  jour(
+    ciel: AppColorPair(
+      background: Color(0xFFF8F7FA),
+      onBackground: Color(0xFF110E20),
+    ),
+    sol: AppColorPair(
+      background: Color(0xFFE7DCF8),
+      onBackground: Color(0xFF110E20),
+    ),
+    fond: <Color>[Color(0xFFF1EAFB), Color(0xFFF4EFFB)],
+    lettre: Color(0xFF110E20),
+    point: Color(0xFF8652E6),
+    accent: AppColorPair(
+      background: Color(0xFF6538E4),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+    bilal: AppColorPair(
+      background: Color(0xFF4E2983),
+      onBackground: Color(0xFFFFFFFF),
+    ),
+  );
+
+  const AppPaletteJeu({
+    required this.ciel,
+    required this.sol,
+    required this.fond,
+    required this.lettre,
+    required this.point,
+    required this.accent,
+    required this.bilal,
+  });
+
+  /// Le fond de la scene, et l'encre lisible dessus.
+  final AppColorPair ciel;
+
+  /// Le sol, ou se tiennent Bilal et Khadija.
+  final AppColorPair sol;
+
+  /// Le decor : trois vagues, le soleil, les nuages et le bord du quai ; ou la
+  /// grande arche et ses voisines.
+  final List<Color> fond;
+
+  /// Une lettre.
+  final Color lettre;
+
+  /// Un point qui attend sa lettre.
+  final Color point;
+
+  /// Le nom d'une lettre, et ce qui la met en avant.
+  final AppColorPair accent;
+
+  /// Ce que dit Bilal ; Khadija parle toujours en lavande ([khadija]).
+  final AppColorPair bilal;
+
+  /// Ce que dit Khadija.
+  static const AppColorPair khadija = AppColorPair(
+    background: Color(0xFFDCCAFD),
+    onBackground: Color(0xFF110E20),
+  );
+
+  /// L'arche de Bilal.
+  static const Color archeBilal = Color(0xFF6538E4);
+
+  /// L'arche de Khadija.
+  static const Color archeKhadija = Color(0xFFC9AEFF);
+
+  /// Le phare de la fin : la nuit, la mer, le quai et son bord, les pierres
+  /// claires et les pierres violettes, une fenetre allumee, la grande lampe.
+  static const List<Color> phare = <Color>[
+    Color(0xFF2B1B5E),
+    Color(0xFF211248),
+    Color(0xFF46308A),
+    Color(0xFF7A5BD0),
+    Color(0xFFFBF8FF),
+    Color(0xFFA07AF0),
+    Color(0xFFFFD166),
+    Color(0xFFFFF0BF),
+  ];
+}
