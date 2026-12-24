@@ -63,7 +63,7 @@ Le texte, la mise en page et leurs contrôles sont sur la branche `claude/suppor
 1. `20261226280000_livres_de_classe.sql` : cinq documents de plus, **fermés**. À installer après la mise en ligne de l'application : avant, la direction verrait cinq fiches sans page à ouvrir.
 2. `20261226280100_livres_de_classe_ouverts.sql` : elle les ouvre d'un coup aux inscrits. À installer une fois les livres regardés. La direction peut aussi les ouvrir un par un, sans elle.
 
-Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 DROP, 0 TRUNCATE. Rejouables.
+Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 DROP, 0 TRUNCATE. Rejouables. Leur essai, `scenarios_livres_classe.sql`, est dans la liste que le contrôle automatique rejoue (`supabase/tests/scenarios_rattrapes.txt`).
 
 ## Ce qui bouge par rapport à l'application actuelle
 
@@ -84,7 +84,6 @@ Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 D
 - Les titres des cartes viennent de la base, en français dans toutes les langues ; les couvertures, elles, s'écrivent dans la langue de la personne.
 - Un livre retenu dans l'application reste lisible à son adresse exacte (voir « Des fichiers publics »). C'est pour cela que « Lire avec les voyelles » n'a aucun fichier.
 - Un livre demande un accès payé, comme tout document des cours ; seul le Coran complet reste ouvert sans paiement (règle du 04/11/2026). Aujourd'hui, donc, une famille en retard de paiement, ou suspendue, ne voit plus aucun des cinq livres. Juz 'Amma est du Coran : faut-il la même exception ? La question est chez le directeur. Rien n'a été changé ; la petite migration est prête à part, sans être proposée.
-- `scenarios_livres_classe.sql` n'est pas dans la liste de l'intégration continue (`.github/` est fermé aux agents).
 
 ## Ensuite, dans la base (un lot à part)
 
