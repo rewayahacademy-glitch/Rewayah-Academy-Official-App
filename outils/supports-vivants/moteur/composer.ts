@@ -5,7 +5,7 @@
  * finit pas là où ce qu'on vient de lire dirait autre chose (`couts`, venus de outils/supports-classe/versets.py), et une page finit avec un verset, ou à un signe d'arrêt du Moushaf, jamais ailleurs.
  */
 import { BAS, DR, G } from "./dessin";
-import { CORAN, COURTE, enTable, finVerset, HAUTS, Lu, morceaux, nouvelles, PAROLE, PAS, PHRASE, placePour, rangee, rangs } from "./feuilles";
+import { auMilieu, CORAN, COURTE, enTable, finVerset, HAUTS, Lu, morceaux, nouvelles, PAROLE, PAS, PHRASE, placePour, rangee, rangs } from "./feuilles";
 import { derniere, Ecriture, ramasser, remplir } from "./ligne";
 import type { Age, Lecture, Sourate, Unite } from "./classe";
 
@@ -29,8 +29,10 @@ export type LigneFaible = { ou: string; blanc: number; traits?: number; mots: st
 type Suite = { cout: number; pages: { em: number; L: [number, number][] }[] };
 /** La page que le directeur a choisie (23/12/2026, 23 h 30) : An-Naba', cinq lignes, jusqu'au verset 5, à la taille de son image. [la plus petite taille permise, le verset qui ferme la première page] */
 const CHOISIES: Record<string, [number, number]> = { "enfants 78": [0.98, 5] };
-/** Trois sourates, chez les enfants, s'écrivent un peu plus petit que les autres (à peu près comme chez les adolescents) : Al-Kâfirûn y tient sur une page, un verset par ligne ; Al-Masad sur une page, et « Abî Lahab » n'y est pas coupé ; At-Tîn, sans finir une page sur « au plus bas des bas », ni une ligne sur « sauf ». Et une, chez les adultes, un peu plus grand : Al-Kawthar, un verset par ligne ; à la taille des autres, elle tenait en deux lignes, son deuxième verset coupé. [sa taille, en part de celle de l'âge] */
-const TAILLES: Record<string, number> = { "enfants 95": 0.82, "enfants 109": 0.8, "enfants 111": 0.84, "adultes 108": 1.22 };
+/** Quatre sourates, chez les enfants, s'écrivent un peu plus petit que les autres (à peu près comme chez les adolescents) : Al-Kâfirûn y tient sur une page, un verset par ligne ; Al-Masad sur une page, et « Abî Lahab » n'y est pas coupé ; At-Tîn, sans finir une page sur « au plus bas des bas », ni une ligne sur « sauf » ; Al-Ikhlâs, un verset par ligne (`UN_PAR_LIGNE`). Et une, chez les adultes, un peu plus grand : Al-Kawthar, un verset par ligne ; à la taille des autres, elle tenait en deux lignes, son deuxième verset coupé. [sa taille, en part de celle de l'âge] */
+const TAILLES: Record<string, number> = { "enfants 95": 0.82, "enfants 109": 0.8, "enfants 111": 0.84, "enfants 112": 0.86, "adultes 108": 1.22 };
+/** Al-Ikhlâs, chez les enfants : un verset par ligne (pilote, 24/12/2026 : « ahad » était seul sur la dernière). Son quatrième verset ne se coupe nulle part ailleurs sans dire le contraire (112:4) : il lui faut une ligne, donc une taille un peu plus petite. */
+const UN_PAR_LIGNE = new Set(["enfants 112"]);
 /** Deux sourates dont une page peut s'écrire plus petit que les autres, chez les enfants, quand c'est ce qui garde une condition avec sa réponse : An-Nâzi'ât, 34 à 39 (« quand viendra la catastrophe », puis « l'Enfer sera son refuge »), et At-Takwîr, 7 à 14 (« quand… », puis « chaque âme saura »). [la plus petite taille permise] */
 const DEPUIS: Record<string, number> = { "enfants 79": 0.84, "enfants 81": 0.8 };
 /** Ce que coûte un changement de taille d'une page à la suivante. Sur une page, toutes les lignes ont la même taille ; d'une page à l'autre, elle peut changer de quelques centièmes, à peine visibles, pour que les lignes se remplissent. */
@@ -42,8 +44,9 @@ export const composerCoran = (S: Sourate, K: Couts["coran"][string], age: Age, T
   const seule = TAILLES[`${age} ${S.s}`], depuis0 = DEPUIS[`${age} ${S.s}`]; if (seule) T = [seule]; else if (depuis0) T = [...Array.from({ length: Math.round((T[0] - depuis0) * 50) }, (_, i) => depuis0 + i / 50), ...T];
   const M = S.v.flatMap((v, k) => v.split(" ").map((mot, i, X) => ({ mot, v: k + 1, i, fin: i === X.length - 1 }))), N = M.length, [petite, choisie] = CHOISIES[`${age} ${S.s}`] ?? [0], ems = T.map((k) => Math.round(CORAN[age] * k * 10) / 10), memo = T.map(() => new Map<number, Pleine | null>());
   const mur = M.findIndex((m) => m.v === OUVRE[S.s]); // aucune page ne passe par-dessus ce mot
+  const bout = (i: number) => (UN_PAR_LIGNE.has(`${age} ${S.s}`) ? M.findIndex((m, k) => k >= i && m.fin) + 1 : 0); // là où une ligne doit finir, quand chaque verset a la sienne
   const coupe = (i: number, j: number) => { const l: number[] = []; for (let k = i; k < j; k++) { const m = M[k]; if (!l.length || l.at(-3) !== m.v) l.push(m.v, m.i, m.i + 1); else l[l.length - 1] = m.i + 1; } return l; };
-  const ligne = (t: number, i: number, j: number) => { const cle = i * 1000 + j, large = (DR - G) / ems[t]; if (!memo[t].has(cle)) memo[t].set(cle, j === N ? juger(morceaux(S, coupe(i, j)), large, COURTE.coran, 4) : juger(morceaux(S, coupe(i, j)), large, undefined, SEUL)); return memo[t].get(cle)!; };
+  const ligne = (t: number, i: number, j: number) => { const cle = i * 1000 + j, large = (DR - G) / ems[t]; if (!memo[t].has(cle)) memo[t].set(cle, j === N || auMilieu(S, coupe(i, j)) ? juger(morceaux(S, coupe(i, j)), large, COURTE.coran, 4) : juger(morceaux(S, coupe(i, j)), large, undefined, SEUL)); return memo[t].get(cle)!; };
   const fin = (j: number) => { const m = M[j - 1]; return j === N ? 0 : K.l[m.v - 1][m.i]; }, page = (j: number) => { const m = M[j - 1]; return j === N ? 0 : K.p[m.v - 1][m.i]; };
   // F[i][t] : la meilleure suite depuis le mot i, quand la page qui commence là est à la taille t.
   const F: (Suite | null)[][] = Array.from({ length: N + 1 }, () => T.map(() => null)); F[N] = T.map(() => ({ cout: 0, pages: [] }));
@@ -52,7 +55,7 @@ export const composerCoran = (S: Sourate, K: Couts["coran"][string], age: Age, T
     const em = ems[t], place = BAS + 14 - y0, cap = Math.floor(place / (PAS[0] * em) + 1e-6); let ici = new Map<number, { cout: number; L: [number, number][] }>([[i, { cout: 0, L: [] }]]), mieux: Suite | null = null;
     for (let r = 1; r <= cap; r++) {
       const suite: typeof ici = new Map();
-      for (const [a, x] of ici) for (let b = a + 1; b <= (i < mur ? mur : N); b++) { const l = ligne(t, a, b); if (!l) { if (b > a + 1) break; continue; } if (fin(b) < 0) continue; const k = x.cout + (l.cout + 2.2 * Math.max(0, 1 - T[t])) / T[t] + fin(b) * 2, y = suite.get(b); if (!y || k < y.cout) suite.set(b, { cout: k, L: [...x.L, [a, b]] }); }
+      for (const [a, x] of ici) for (let b = a + 1; b <= (i < mur ? mur : N); b++) { if (bout(a) && b !== bout(a)) continue; const l = ligne(t, a, b); if (!l) { if (b > a + 1) break; continue; } if (fin(b) < 0) continue; const k = x.cout + (l.cout + 2.2 * Math.max(0, 1 - T[t])) / T[t] + fin(b) * 2, y = suite.get(b); if (!y || k < y.cout) suite.set(b, { cout: k, L: [...x.L, [a, b]] }); }
       const pas = place / r / em, vide = Math.max(0, 1 - PAS[1] / pas), serre = Math.max(0, 1.72 - pas);
       for (const [b, x] of suite) { const p = page(b), f = apres(b, t); if (p < 0 || !f || (choisie && (M[b - 1].v !== choisie || !M[b - 1].fin))) continue; const k = x.cout + f.cout + 0.8 + p * 0.5 + serre * 8 + (b === N ? 0.6 : 26) * vide * vide * (i ? 1 : 2) + [0, 5, 1.5][r <= 2 && N > 12 ? r : 0]; if (!mieux || k < mieux.cout) mieux = { cout: k, pages: [{ em, L: x.L }, ...f.pages] }; }
       ici = suite;

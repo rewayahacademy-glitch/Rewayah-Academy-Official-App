@@ -13,8 +13,9 @@ les endroits des regles 8 et 9 ». Les regles :
     EVALUATIONS.md, 4.1 bis, ni plus ni moins. Rien d'autre n'est en couleur.
  3. Chaque regle recoit son nom le jour dit par le programme : la page de la regle 9 suit Al-Kafirun, celle de la regle 8 suit Al-Fil.
  4. Une revision par semaine : des versets entiers, les sourates melangees ; on lit le verset, puis on recite la suite. Le verset est compris seul, il n'est pas le dernier de sa sourate, il ne se lit qu'a un endroit des
-    dix-sept sourates, et **la suite n'est ecrite nulle part sur la page**. Seulement des sourates deja apprises. La derniere revision a une ligne par sourate, des dix-sept.
- 5. Un verset ne porte jamais le numero juste apres celui de la ligne d'avant : on croirait une suite. Deux versets d'une meme sourate, eux, gardent l'ordre du Mushaf (versets.py, regle 6).
+    dix-sept sourates, et **la suite n'est ecrite nulle part sur la page**. Seulement des sourates deja apprises. La premiere revision et la derniere ont une ligne par sourate : des six premieres, puis des dix-sept.
+ 5. Un verset ne porte jamais le numero juste apres celui de la ligne d'avant, et deux lignes voisines ne sont jamais de la meme sourate : on croirait une suite. Deux versets d'une meme sourate gardent l'ordre du
+    Mushaf, et deux lignes voisines ne se repondent pas mal (versets.py, regles 6 et 7).
 """
 import json, os, re, sys
 
@@ -32,20 +33,21 @@ LECONS = [("L1", 111, 1, 5), ("L2", 110, 1, 3), ("L3", 109, 1, 6), ("L4", 108, 1
 SEANCES = "L1 L2 R1 L3 N9 L4 R2 L5 L6 R3 L7 N8 L8 R4 L9 L10 R5 L11 L12 R6 L13 L14 R7".split()
 REGLES = {"N9": (9, ["meme mot", "mot suivant", "doublee"]), "N8": (8, ["clair", "fondu", "mim", "cache"])}  # la regle, et ses cas, dans l'ordre de la page
 # Chaque revision : les versets qu'on lit, avant de reciter la suite. Leur ordre a ete choisi deux par deux (24/12/2026, apres la seconde relecture) : lues a la suite, deux lignes ne font pas une phrase
-# fausse (« Allah, le Seul implore », puis « il sera jete dans la Houtama »), et la ligne d'apres ne ressemble pas a la vraie suite du verset. R1, R3, R4 et R6, remises le meme jour dans l'ordre du Mushaf
-# (pilote, 07 h 06), ont ete relues de nouveau deux par deux.
+# fausse (« Allah, le Seul implore », puis « il sera jete dans la Houtama »), et la ligne d'apres ne ressemble pas a la vraie suite du verset. R3 et R6, remises le meme jour dans l'ordre du Mushaf
+# (pilote, 07 h 06), ont ete relues de nouveau deux par deux. R1, R4 et R7 ont un autre ordre depuis le verdict sur #1098 : une menace n'y touche plus jamais une louange (versets.py, regle 7). R1 a perdu 111:3
+# (« il entrera dans un feu ») : a cette semaine-la, aucune ligne connue ne pouvait le preceder sans qu'on lise mal son « il » ; elle a gagne 113:1, et 110:2 a la place de 110:1.
 REVISIONS = {
-    "R1": "111:1 112:1 1:5 111:3 114:1 110:1",
+    "R1": "113:1 112:1 114:1 1:5 110:2 111:1",
     "R2": "109:1 113:1 112:3 110:2 109:4 108:1",
     "R3": "107:2 109:2 1:6 106:1 112:1 106:3",
-    "R4": "104:1 105:1 104:5 105:3 111:2 108:2",
+    "R4": "105:1 104:1 105:3 104:5 111:2 108:2",
     "R5": "102:1 107:1 102:5 104:3 102:7 103:1",
     "R6": "105:2 100:1 101:4 104:6 102:6 101:10",
-    "R7": "99:6 1:2 107:1 105:4 100:8 114:1 102:6 108:1 103:1 101:5 109:4 104:4 106:3 112:2 113:1 111:1 110:1",
+    "R7": "1:2 112:2 113:1 108:1 106:3 114:1 99:6 107:1 105:4 100:8 104:4 103:1 109:4 102:6 101:5 111:1 110:1",
 }
 CONSIGNE = {"R7": "Une ligne par sourate. On lit le verset, puis on récite la suite."}
 # Ou un verset d'une page de regle ou de revision peut aller a la ligne, choisi a la main, comme dans lecture.py. Un verset absent d'ici tient d'un trait : le couper lui ferait dire autre chose (« la a'budu », « je n'adore pas »).
-COUPES = {k: set(map(int, v.split(","))) for k, v in (x.split("=") for x in """1:2=2 1:5=2 1:6=2 114:1=2 113:1=2 112:1=1 112:3=2 111:1=2 111:2=3 111:3=1,2 110:1=4 110:2=2,3 109:1=1,2 108:1=2 108:2=2 107:1=1 107:2=1 106:3=1
+COUPES = {k: set(map(int, v.split(","))) for k, v in (x.split("=") for x in """1:2=2 1:5=2 1:6=2 114:1=2 113:1=2 112:1=1 112:3=2 111:1=2 111:2=3 110:1=4 110:2=2,3 109:1=1,2 108:1=2 108:2=2 107:1=1 107:2=1 106:3=1
 105:1=2,5 105:2=3 105:3=2 105:4=1 104:3=1 104:4=1,2 104:6=2 102:5=1,3 102:7=2 101:4=3 101:5=2 100:8=1 99:6=3 111:5=2 112:4=4 101:7=1 97:1=2 95:4=3 11:90=2 22:75=2 38:30=2 98:3=1""".split())}
 
 
@@ -191,6 +193,8 @@ def controler(points):
                 dit(u, f"ligne {i}, {s}:{v} : {f}")
             if avant and v == avant[1] + 1:
                 dit(u, f"ligne {i} : le numero {v} vient juste apres le {avant[1]}")
+            if avant and s == avant[0]:
+                dit(u, f"ligne {i} : {s}:{v} vient juste apres {s}:{avant[1]} ; on croirait une suite")
             avant = (s, v)
             for x in u["lignes"][i - 1].split(" "):
                 if x not in boites:
@@ -203,7 +207,9 @@ def controler(points):
         semaine = {P[f"L{n}"]["sourate"] for n in u["lecons"]}
         if u["code"] == "R7" and sorted(s for s, _ in R) != sorted(regles.LES_17):
             dit(u, "il faut une ligne par sourate, des dix-sept")
-        if u["code"] != "R7" and (semaine - {s for s, _ in R} or sum(s in semaine for s, _ in R) < 3):
+        if u["code"] == "R1" and sorted(s for s, _ in R) != [1, 110, 111, 112, 113, 114]:
+            dit(u, "il faut une ligne par sourate, des six deja apprises")
+        if u["code"] not in ("R1", "R7") and (semaine - {s for s, _ in R} or sum(s in semaine for s, _ in R) < 3):
             dit(u, "les sourates de la semaine n'y sont pas assez")
         vues += [(u["code"], x) for x in R]
     # Les endroits des deux regles : ceux de EVALUATIONS.md, ni plus ni moins ; et le fichier que la page lit est a jour.

@@ -223,3 +223,30 @@ des questions au directeur et devient une ligne « décidé par le pilote, à co
 
 **Les documents du programme** entrent dans la même PR (#1098) : les réponses du directeur du 23/12 sur la prière et les ablutions, et la révision des 28 lettres à la fin de l'étape 1.
 **Les deux suites trop longues** (81:1 à 14, 91:1 à 9) restent sur la page de relecture. **Les lettres nommées bâ, tâ, thâ** : d'accord.
+
+## 15. Les lignes voisines, les ornements, Al-Ikhlâs (pilote, 24/12/2026, 05 h 53 et 09 h 15 UTC)
+
+« Mon avis de pilote, à écrire comme tel : pour les lignes voisines où une menace suit ou précède une louange, sépare-les par une autre ligne dès le prochain lot, sans attendre. »
+
+Le pilote en citait quatre. Le contrôle écrit pour cela en a trouvé treize, dont trois dans « Les voyelles », partie fermée. Toutes sont séparées :
+
+| Où | Ce qui se touchait | L'ordre d'aujourd'hui |
+|---|---|---|
+| Révision 1 | « que périssent les deux mains d'Abou Lahab » (111:1) et 112:1 ; « il entrera dans un feu » (111:3), après 1:5 et avant 114:1 | 113:1, 112:1, 114:1, 1:5, 110:2, 111:1. Une ligne par sourate apprise ; 111:3 n'y est plus |
+| Révision 4 | « Il envoya contre eux des oiseaux » (105:3), puis « ses biens ne lui ont servi à rien » (111:2) : « lui », c'est qui ? | 105:1, 104:1, 105:3, 104:5, 111:2, 108:2 |
+| Révision 7 | « Vous verrez l'Enfer » (102:6), entre 114:1 et 108:1 ; « il sera jeté dans la Houtama » (104:4), puis 106:3 ; 113:1, puis 111:1 | Les dix-sept sourates, dans un autre ordre |
+| La page du noun | 108:2, puis « à son cou, une corde de fibres » (111:5) ; 97:1, puis « qui leur jetaient des pierres » (105:4) | Les mêmes versets, dans un autre ordre ; les quatre cas ne bougent pas |
+| « Les voyelles » : leçons 22 et 28, révision 12 | « non ! vous saurez bientôt » (102:3, 102:4, 78:4), à côté de 1:5 et de 34:36 | Un autre ordre ; dans la leçon 28, « sur Toi nous nous appuyons » (60:4) remplace 78:4 |
+
+- **Le contrôle** (`versets.py`, règle 7) refuse les anciens ordres et accepte les nouveaux. Il ne juge que ce qu'on lui a nommé : les menaces, les louanges, les versets « il ». **Un enseignant relit quand même.** An-Nasr et Al-Masad (110, puis 111) peuvent se toucher : elles se suivent ainsi dans le Mushaf.
+- La feuille « À dire » suit : les révisions 1, 4 et 7, et quatre renvois à une ligne de la règle du noun.
+
+**Les ornements** : l'en-tête d'une sourate et le numéro d'un verset prennent le dessin retenu pour le Moushaf (PR #1097, « Moushaf · les ornements »). Le nom a la même place, de la même largeur, dans les trente-huit sourates et dans « Les sourates courtes » ; aucune ligne, aucun mot du Coran n'a bougé.
+**Choix de l'agent** : le bandeau reste violet (le directeur l'a choisi le 23/12, 23 h 30) ; le numéro de la page garde son cercle, comme dans le Moushaf.
+
+**Al-Ikhlâs, chez les enfants** : un verset par ligne, à une taille un peu plus petite (114 au lieu de 133). « ahad » n'est plus seul. « Allâhou-s-samad » se pose au milieu de sa ligne : on n'allonge pas le nom d'Allah.
+
+## 16. Le jeu « Les points » : ce qui attend (pilote, 24/12/2026, 09 h 53 UTC)
+
+- **La réponse de Bilal à Khadija** quand il éternue (« Qu'Allah vous guide et améliore votre état », al-Boukhârî 6224) n'est pas dans le jeu : elle attend la relecture. Elle est sur la page de relecture du directeur.
+- « Réduire les animations », réglé sur l'appareil : la mer ne bouge plus, le soleil change de place d'un coup. À 640 sur 360 et à 320 sur 568, rien ne se chevauche.

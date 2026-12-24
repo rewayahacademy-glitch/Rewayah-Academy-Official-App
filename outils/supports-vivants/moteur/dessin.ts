@@ -59,15 +59,18 @@ export const trait = (x1: number, y1: number, x2: number, y2: number, coul: stri
 export const rond = (cx: number, cy: number, r: number, fond: string) => `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r)}" fill="${fond}"/>`;
 export const ornement = (cx: number, cy: number, h: number, coul: string, creux = false) => `<g transform="translate(${r2(cx - (h * 457) / 744 / 2)} ${r2(cy - h / 2)}) scale(${(h / 744).toFixed(4)})"><path d="${ORNEMENT}" ${creux ? `fill="none" stroke="${coul}" stroke-width="44"` : `fill="${coul}"`}/></g>`;
 
-/** La marque de fin de verset, et le numéro de la page : les cotes du lecteur de l'application. Le chiffre se pose par le milieu de son encre. */
-export const rosace = (cx: number, cy: number, em: number, n: number) => {
-  const x = enArabe(n), k = em * (n > 99 ? 0.5 : n > 9 ? 0.62 : 0.72); toile.font = `400 200px ${ARABE}`; toile.textAlign = "center"; toile.direction = "rtl"; const m = toile.measureText(x), dx = ((m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 400) * k, dy = ((m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 400) * k;
-  return `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(em * 0.438)}" fill="none" stroke="${c.accent}" stroke-width="${r2(Math.max(1.6, em * 0.024))}"/>${texte(x, cx + dx, cy + dy, k, c.encre, ARABE, 400)}`;
-};
+/** Un nombre en chiffres arabes, posé par le milieu de son encre. */
+const chiffre = (cx: number, cy: number, k: number, n: number) => { const x = enArabe(n); toile.font = `400 200px ${ARABE}`; toile.textAlign = "center"; toile.direction = "rtl"; const m = toile.measureText(x); return texte(x, cx + ((m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 400) * k, cy + ((m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 400) * k, k, c.encre, ARABE, 400); };
+/** Le numéro de la page : un rond, comme dans le Moushaf de l'application. */
+const borne = (cx: number, cy: number, em: number, n: number) => `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(em * 0.438)}" fill="none" stroke="${c.accent}" stroke-width="${r2(Math.max(1.6, em * 0.024))}"/>${chiffre(cx, cy, em * (n > 99 ? 0.5 : n > 9 ? 0.62 : 0.72), n)}`;
+/** Huit lobes, chacun une petite arche : les cotes de `rosace_verset.dart` (le dessin retenu pour le Moushaf, 24/12/2026), pour un rayon de 100 entre deux lobes. */
+const LOBES = (() => { const P = Array.from({ length: 9 }, (_, i) => { const a = -Math.PI / 2 + ((2 * i + 1) * Math.PI) / 8; return `${r2(100 * Math.cos(a))} ${r2(100 * Math.sin(a))}`; }); return `M${P[0]}${P.slice(1).map((x) => `A46 46 0 0 1 ${x}`).join("")}Z`; })(), BORD_LOBES = 112.9;
+/** Le numéro d'un verset, dans sa rosace. Elle prend la même place que le rond d'avant : aucun mot ne bouge. */
+export const rosace = (cx: number, cy: number, em: number, n: number) => { const r = em * 0.438; return `<g data-dessin="1" data-rosace="${[cx, cy, r].map(r2).join(" ")}" transform="translate(${r2(cx)} ${r2(cy)}) scale(${(r / BORD_LOBES).toFixed(4)})"><path d="${LOBES}" fill="none" stroke="${c.accent}" stroke-width="8" stroke-linejoin="round"/></g>${chiffre(cx, cy, em * (n > 99 ? 0.5 : n > 9 ? 0.57 : 0.66), n)}`; };
 /** Le bas de la page : son numéro. À la première page d'un livre, une fois pour toutes (pilote, 23/12/2026) : un trait plus long entre deux lettres remplit la ligne, il n'allonge pas le son. `sansPoints` : au début de « Lire dans le Coran », l'élève passe de notre yâ à celui du Mushaf (pilote, 24/12/2026). */
 export const pied = (n: number, trait?: "fr" | "en", sansPoints = false) => {
   const deux = (L: string[], x: number, a: Ancre) => L.map((l, i) => t(l, x, 1640 + i * 27, 22, c.doux, { a })).join("");
-  return rosace(500, 1646, 50, n) + (trait ? deux({ fr: ["Un trait plus long", "ne change pas la lecture."], en: ["A longer stroke", "does not change the reading."] }[trait], G, "start") : "") + (sansPoints ? deux(["Dans le Mushaf, le ي en fin de mot", "s'écrit sans points."], DR, "end") : "");
+  return borne(500, 1646, 50, n) + (trait ? deux({ fr: ["Un trait plus long", "ne change pas la lecture."], en: ["A longer stroke", "does not change the reading."] }[trait], G, "start") : "") + (sansPoints ? deux(["Dans le Mushaf, le ي en fin de mot", "s'écrit sans points."], DR, "end") : "");
 };
 /** Le numéro d'une ligne, dans un petit rond, à droite. */
 export const numero = (n: number, x: number, y: number, coul: string = c.surLavis) => rond(x, y, 28, c.fond) + t(String(n), x, y + 11, 30, coul, { g: 700 });
@@ -87,6 +90,18 @@ export const tete = (titre: string, droite: string[], arabe?: string) => {
 };
 /** Le même, sur les pages qui suivent. */
 export const teteFine = (gauche: string, droite: string) => rect(0, 0, LARGE, 84, c.fort) + t(gauche, G, 53, 32, c.surFort, { a: "start", f: TITRE, g: 700 }) + t(droite, DR, 52, 25, c.douxFort, { a: "end" });
+/** Le plus long des 114 noms de sourates, en cadratins : celui d'Al-Mursalât (`cadre_ornement.dart`). Le médaillon a cette largeur-là partout. */
+export const NOM_LE_PLUS_LONG = 4.76;
+/**
+ * L'en-tête d'une sourate, sur le dessin retenu pour le Moushaf (directeur, 24/12/2026 : « L'entête de la 3 mais le conteneur du nom doit avoir la même largeur pour toutes les sourates avec n'importe quel nom ») :
+ * le nom dans un médaillon d'une seule largeur, deux filets, et la porte de la marque à chaque bord. Ici, sur le bandeau violet que le directeur a choisi pour les pages.
+ */
+export const enTete = (nom: string, y: number, taille = 80) => {
+  const l = (NOM_LE_PLUS_LONG + 1) * taille, h = 144, g0 = 500 - l / 2, a = h * 0.23, e = h / 2 - a, g = g0 + a, d = 500 + l / 2 - a, H = y - h / 2, B = y + h / 2, u = taille, arc = (r: number, s: 0 | 1, X: number, Y: number) => `A${r2(r)} ${r2(r)} 0 0 ${s} ${r2(X)} ${r2(Y)}`;
+  // Un panneau dont chaque bout est une arche couchée entre deux épaules.
+  const tour = `M${r2(g + e)} ${r2(H)}H${r2(d - e)}${arc(e, 0, d, y - a)}${arc(a, 1, d, y + a)}${arc(e, 0, d - e, B)}H${r2(g + e)}${arc(e, 0, g, y + a)}${arc(a, 1, g, y - a)}${arc(e, 0, g + e, H)}Z`, porte = 78;
+  return [porte, LARGE - porte].map((x) => { const s = x < 500 ? -1 : 1, X0 = 500 + s * (l / 2 + u * 0.2), X1 = x - s * u * 0.46; return ornement(x, y, 70, c.douxFort) + [-5, 5].map((k) => trait(X0, y + k, X1, y + k, c.douxFort, 2.2)).join(""); }).join("") + `<path d="${tour}" fill="${c.lavis}" stroke="${c.douxFort}" stroke-width="3.4" stroke-linejoin="round"/>` + t(nom, 500, y + 0.277 * taille, taille, c.surLavis, { f: ARABE });
+};
 /** « Sourate An-Naba', 1 - 5 », en arabe, depuis le bord droit. Le petit trait se dessine : la police du Moushaf n'en a pas, et l'application n'irait pas en chercher un ailleurs. */
 export const versetsDe = (nom: string, v1: number, v2: number, x: number, y: number, taille: number, coul: string) => {
   const d = `${nom} ${enArabe(v1)}`, m = y - taille * 0.2, a = x - largeur(d, taille, ARABE) - taille * 0.24, b = a - taille * 0.3, o: Options = { f: ARABE, a: "start" };

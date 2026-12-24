@@ -96,7 +96,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - C'est la première page : toutes les sourates des bases, dans l'ordre où on les apprend. L'enseignant en montre une, l'élève la récite. On y revient à la dernière séance.
 
 **Révision 1.**
-- Ligne 1 : Al-Masad ; 2 : Al-Ikhlâs ; 3 : Al-Fatiha ; 4 : Al-Masad ; 5 : An-Nâs ; 6 : An-Nasr.
+- Ligne 1 : Al-Falaq ; 2 : Al-Ikhlâs ; 3 : An-Nâs ; 4 : Al-Fatiha ; 5 : An-Nasr ; 6 : Al-Masad.
 
 **Révision 2.**
 - Ligne 1 : Al-Kâfirûn ; 2 : Al-Falaq ; 3 : Al-Ikhlâs ; 4 : An-Nasr ; 5 : Al-Kâfirûn ; 6 : Al-Kawthar.
@@ -105,7 +105,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - Ligne 1 : Al-Mâ'ûn ; 2 : Al-Kâfirûn ; 3 : Al-Fatiha ; 4 : Quraysh ; 5 : Al-Ikhlâs ; 6 : Quraysh.
 
 **Révision 4.**
-- Ligne 1 : Al-Humaza ; 2 : Al-Fîl ; 3 : Al-Humaza ; 4 : Al-Fîl ; 5 : Al-Masad ; 6 : Al-Kawthar.
+- Ligne 1 : Al-Fîl ; 2 : Al-Humaza ; 3 : Al-Fîl ; 4 : Al-Humaza ; 5 : Al-Masad ; 6 : Al-Kawthar.
 
 **Révision 5.**
 - Ligne 1 : At-Takâthur ; 2 : Al-Mâ'ûn ; 3 : At-Takâthur ; 4 : Al-Humaza ; 5 : At-Takâthur ; 6 : Al-'Asr.
@@ -114,7 +114,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - Ligne 1 : Al-Fîl ; 2 : Al-'Âdiyât ; 3 : Al-Qâri'a ; 4 : Al-Humaza ; 5 : At-Takâthur ; 6 : Al-Qâri'a.
 
 **Révision 7.**
-- Ligne 1 : Az-Zalzalah ; 2 : Al-Fatiha ; 3 : Al-Mâ'ûn ; 4 : Al-Fîl ; 5 : Al-'Âdiyât ; 6 : An-Nâs ; 7 : At-Takâthur ; 8 : Al-Kawthar ; 9 : Al-'Asr ; 10 : Al-Qâri'a ; 11 : Al-Kâfirûn ; 12 : Al-Humaza ; 13 : Quraysh ; 14 : Al-Ikhlâs ; 15 : Al-Falaq ; 16 : Al-Masad ; 17 : An-Nasr.
+- Ligne 1 : Al-Fatiha ; 2 : Al-Ikhlâs ; 3 : Al-Falaq ; 4 : Al-Kawthar ; 5 : Quraysh ; 6 : An-Nâs ; 7 : Az-Zalzalah ; 8 : Al-Mâ'ûn ; 9 : Al-Fîl ; 10 : Al-'Âdiyât ; 11 : Al-Humaza ; 12 : Al-'Asr ; 13 : Al-Kâfirûn ; 14 : At-Takâthur ; 15 : Al-Qâri'a ; 16 : Al-Masad ; 17 : An-Nasr.
 
 **Règle 9, les allongements longs.**
 - Lignes 1 à 3 : deux temps, puis quatre, pour faire entendre la différence.
@@ -128,13 +128,13 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 **Règle 8, le noun sans voyelle et le tanwin.** Le Mushaf écrit ce qu'il faut faire.
 - Lignes 1 et 2 : on montre les signes, on ne les lit pas. Un noun seul n'a pas de son.
 - Le noun porte son soukoun, ou les deux traits du tanwin sont l'un sur l'autre : on l'entend, clair. Pour « oun », le signe clair est une damma bouclée ; celui qui change, deux dammas côte à côte (ligne 2).
-- Le noun n'a pas de signe, ou les deux traits sont en escalier : il change. Une chadda sur la lettre d'après dit qu'il s'y fond. Devant و et ي, au mot suivant, il se fond aussi, sans chadda (lignes 7 et 9). Dans un seul mot, il reste clair : « ad-dounyâ ».
+- Le noun n'a pas de signe, ou les deux traits sont en escalier : il change. Une chadda sur la lettre d'après dit qu'il s'y fond. Devant و et ي, au mot suivant, il se fond aussi, sans chadda (lignes 8 et 9). Dans un seul mot, il reste clair : « ad-dounyâ ».
 - Un petit mim : on dit « m » (lignes 11 et 12).
-- Fondu, changé en mim ou caché : le son passe par le nez, deux temps. Sauf devant ل et ر : fondu, sans le nez (lignes 8 et 10).
-- Un verset montre parfois deux cas ; un seul est surligné. Ligne 8, « koufouwan ahad » est clair. Ligne 14, « bi-hijâratim-min » est fondu.
-- Ligne 14, « tarmîhim bi- » : ce mim aussi passe par le nez, deux temps. On le fait imiter, sans le nommer.
-- Ligne 7 : c'est Chou'ayb qui parle.
-- Ligne 10, « alors il sera… » : c'est la suite du verset 6 d'Al-Qâri'a, « celui dont la balance sera lourde ».
+- Fondu, changé en mim ou caché : le son passe par le nez, deux temps. Sauf devant ل et ر : fondu, sans le nez (lignes 6 et 10).
+- Un verset montre parfois deux cas ; un seul est surligné. Ligne 10, « koufouwan ahad » est clair. Ligne 13, « bi-hijâratim-min » est fondu.
+- Ligne 13, « tarmîhim bi- » : ce mim aussi passe par le nez, deux temps. On le fait imiter, sans le nommer.
+- Ligne 6, « alors il sera… » : c'est la suite du verset 6 d'Al-Qâri'a, « celui dont la balance sera lourde ».
+- Ligne 9 : c'est Chou'ayb qui parle.
 
 ## L'adhân, l'iqâma, la prosternation de récitation
 

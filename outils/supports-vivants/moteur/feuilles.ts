@@ -9,7 +9,7 @@
  * Ici, on dessine. Où finissent les lignes et les pages se décide avant, une fois pour toutes (`composer.ts`), et se relit (outils/supports-classe). Aucun texte n'est écrit ici : ceux du Coran viennent du
  * Moushaf de l'application, les autres des livres.
  */
-import { assiette, BAS, BD, BG, boite, c, cadre, coins, DR, fenetre, G, haute, large, largeur, LARGE, lettre, lignesDe, Marque, milieu, numero, ornement, parole, phrase, pied, pleine, posee, rect, reperes, rond, rosace, t, taillePour, TITRE, ARABE, COURANTE, tete, teteFine, trait, versetsDe } from "./dessin";
+import { assiette, BAS, BD, BG, boite, c, cadre, coins, DR, enTete, fenetre, G, haute, large, largeur, LARGE, lettre, lignesDe, Marque, milieu, numero, parole, phrase, pied, pleine, posee, rect, reperes, rond, rosace, t, taillePour, TITRE, ARABE, COURANTE, tete, teteFine, trait, versetsDe } from "./dessin";
 import { allonger, mesurer, Place } from "./ligne";
 import type { Age, Classe, Lecture, Sourate, Unite } from "./classe";
 import { dessin, Langue, Livre3, livreEn, NOMS } from "./illustre";
@@ -30,17 +30,19 @@ const fondsVersets = (P: (Place & Marque)[], y: number, h: number, em: number, r
 };
 /** Vrai pour la ligne qui ferme la sourate : elle peut rester au milieu (pilote, 23/12/2026, 21 h 56). */
 const finDeSourate = (S: Sourate, l: number[]) => l.at(-3) === S.v.length && l.at(-1) === S.v[S.v.length - 1].split(" ").length;
+/** Vrai pour « Allâhou-s-samad » (112:2) quand ce verset a une ligne à lui : le nom d'Allah ne s'allonge pas, et deux mots aux deux bouts d'une bande ne se lisent pas ensemble. Il se pose au milieu, comme une dernière ligne. */
+export const auMilieu = (S: Sourate, l: number[]) => S.s === 112 && l.length === 3 && l[0] === 2 && l[1] === 0 && l[2] === 2;
 /** Le plus grand blanc d'une dernière ligne, en cadratins, avant de la poser au milieu : dans le Coran, puis pour la dernière rangée d'un verset, dans un livre de lecture. */
 export const COURTE = { coran: 0.55, phrase: 1 };
 /** `lecon` : la même page, ligne pour ligne, dans « Les sourates courtes » : la leçon en haut, à la place du juz ; et les endroits où deux règles s'entendent (`marques`), dits au bas de la page. */
 export const pageCoran = (S: Sourate, L: number[][], { em, debut, n, lecon, marques = {} }: { em: number; debut: boolean; n: number; lecon?: string; marques?: Record<string, [number, ...Endroit][]> }) => {
-  const nom = `سُورَةُ ${S.titre}`, v1 = L[0][0], v2 = L[L.length - 1].at(-3)!, haut = (h: number, y: number) => rect(0, 0, LARGE, h, c.fort) + versetsDe(nom, v1, v2, DR, y, 34, c.douxFort) + (lecon ? t(lecon, G, y, 30, c.surFort, { a: "start", f: TITRE, g: 700 }) : t(S.s === 1 ? "الجزء ١" : "الجزء ٣٠", G, y, 34, c.douxFort, { f: ARABE, a: "end" })), vues = new Set<number>(), y0 = debut ? (S.basmala ? HAUTS.basmala : HAUTS.nom) : HAUTS.suite, pas = Math.min(PAS[1] * em, (BAS + blanc - y0) / L.length), h = pas - blanc, E = L.map((l) => morceaux(S, l)), base = h / 2 + assiette(E.flatMap((X) => X.flatMap((m) => m.mot ?? [])), h, em);
+  const nom = `سُورَةُ ${S.titre}`, v1 = L[0][0], v2 = L[L.length - 1].at(-3)!, haut = (h: number, y: number) => rect(0, 0, LARGE, h, c.fort) + versetsDe(nom, v1, v2, DR, y, 34, c.douxFort) + (lecon ? t(lecon, G, y, debut ? 24 : 30, c.surFort, { a: "start", f: TITRE, g: 700 }) : t(S.s === 1 ? "الجزء ١" : "الجزء ٣٠", G, y, 34, c.douxFort, { f: ARABE, a: "end" })), vues = new Set<number>(), y0 = debut ? (S.basmala ? HAUTS.basmala : HAUTS.nom) : HAUTS.suite, pas = Math.min(PAS[1] * em, (BAS + blanc - y0) / L.length), h = pas - blanc, E = L.map((l) => morceaux(S, l)), base = h / 2 + assiette(E.flatMap((X) => X.flatMap((m) => m.mot ?? [])), h, em);
   let s = ""; if (debut) {
-    s += haut(190, 60) + t(nom, 500, 146, 84, c.surFort, { f: ARABE }) + ornement(G + 28, 124, 70, c.douxFort) + ornement(DR - 28, 124, 70, c.douxFort);
+    s += haut(190, 60) + enTete(nom, 111);
     if (S.basmala) s += parole(S.basmala, G, DR, 328, 114, ARABE);
   } else s += haut(84, 58);
   L.forEach((l, i) => {
-    const y = y0 + i * pas, P = pleine(E[i], G, DR, em, finDeSourate(S, l) ? COURTE.coran : undefined); s += fondsVersets(P, y, h, em, 30);
+    const y = y0 + i * pas, P = pleine(E[i], G, DR, em, finDeSourate(S, l) || auMilieu(S, l) ? COURTE.coran : undefined); s += fondsVersets(P, y, h, em, 30);
     if (lecon) for (const v of new Set(P.map((p) => p.v!))) for (const r of [8, 9]) { const M = (marques[`${S.s}:${v}`] ?? []).filter((m) => m[0] === r).map((m) => m.slice(1) as Endroit), z = M.length ? surligner(M, P.filter((p) => p.v === v), G, y + base, em, r === 9 ? c.long : c.regle) : ""; if (z) vues.add(r); s += z; }
     s += posee(P, G, y + base, em);
   });

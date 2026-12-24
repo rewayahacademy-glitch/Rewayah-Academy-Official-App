@@ -15,9 +15,12 @@ attend le suivant.
     refuse les deux ; il ne voit pas une phrase nee par hasard (« ils aiment, notre Seigneur ») : ces lignes se relisent a la main.
  6. Aucun exercice ne fait lire une sourate a rebours (pilote, 24/12/2026, 07 h 06 ; Ibn Baz, reponse 13851) : sur une page, deux versets ou deux phrases d'une meme sourate gardent l'ordre du Mushaf. Des
     « mots », eux, ne sont pas une lecture de la sourate.
+ 7. Deux lignes voisines, prises a deux endroits, ne se repondent pas mal (pilote, 24/12/2026 : « pour les lignes voisines ou une menace suit ou precede une louange, separe-les par une autre ligne »). Une menace ne
+    touche jamais une louange, une adoration, un don ni une demande faite a Allah : « tu verras l'Enfer », puis « nous t'avons donne al-Kawthar ». Et un verset qui parle d'un homme par « il » ou « lui » seul (« il
+    sera jete dans un feu ») ne suit jamais une ligne qui parle d'Allah : on lirait qu'il parle de Lui. Un passage, lui, garde la suite du Mushaf.
 Le programme note de chaque morceau ou il commence et ou il finit. Tous les « mots » vont sur la page « A relire par le directeur » : lui seul dit si le sens tient.
 """
-import glob, json, os, sys, unicodedata
+import glob, json, os, re, sys, unicodedata
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 LIVRES = ("lettres", "voyelles", "lecture", "sourates")  # les quatre parties du livre de lecture
@@ -74,6 +77,21 @@ ENTIERS = {
     "26:78": "la parole d'Ibrâhîm : « Celui qui m'a créé, c'est Lui qui me guide » ; la phrase est entière",
     "26:79": "la parole d'Ibrâhîm : « et c'est Lui qui me nourrit et m'abreuve » ; rien n'y trompe",
 }
+# La regle 7. Les versets des livres qui menacent, ou montrent un chatiment, relus un a un le 24/12/2026.
+MENACE = {
+    "111:1": "« que périssent les deux mains d'Abou Lahab »", "111:3": "« il entrera dans un feu »", "111:5": "« à son cou, une corde de fibres »", "105:4": "« elles leur jetaient des pierres »",
+    "104:1": "« malheur à tout calomniateur »", "104:4": "« il sera jeté dans la Houtama »", "104:5": "« et qu'est-ce que la Houtama ? »", "101:9": "« son refuge sera l'abîme »", "101:11": "« un feu brûlant »", "104:6": "« le feu d'Allah, allumé »", "102:6": "« vous verrez l'Enfer »", "102:7": "« puis vous le verrez, avec certitude »",
+    "102:3": "« non ! vous saurez bientôt »", "102:4": "« puis non ! vous saurez bientôt »", "78:4": "« non ! ils sauront bientôt »", "78:5": "« puis non ! ils sauront bientôt »", "75:11": "« non ! aucun refuge »",
+    "7:123": "la parole de Pharaon : « vous saurez bientôt »",
+}
+# Des mots qu'on ne voit que dans une menace : un verset qui en porte un, et que personne n'a classe, arrete le programme.
+FEU = set("نار النار نارا الجحيم الحطمة عذاب العذاب عذابا ويل تبت سجيل هاوية حامية سعيرا سقر سيصلى يصلى مسد لترون لترونها لينبذن سيعلمون".split())
+# Ce qui parle d'Allah se voit a ses mots (Son nom, « Seigneur », « le Tout Misericordieux », « c'est Toi ») ; ceux-ci n'en portent aucun : un don, une demande, une qualite.
+LOUANGE = set("108:1 97:1 112:3 112:4 1:4 1:6".split())
+# Son nom y est, mais ce n'est ni une louange, ni une demande.
+RECIT = {"110:1": "une annonce : « quand vient le secours d'Allah »", "110:2": "un récit : « et tu vois les gens entrer dans la religion d'Allah »", "105:1": "une question : « n'as-tu pas vu comment ton Seigneur a agi »", "104:6": "une menace"}
+AGIT = set("105:2 105:3".split())  # « Il a envoye », « n'a-t-Il pas » : le verset parle d'Allah sans Son nom
+IL = set("111:2 111:3 104:3 104:4 100:8 107:2 101:7".split())  # un homme, dit par « il » ou « lui » seul
 rang = lambda m: unicodedata.normalize("NFC", m)  # le Mushaf ecrit la chadda avant sa voyelle ; un clavier, souvent apres
 nu = lambda m: "".join(c for c in rang(m) if c not in ARRETS)
 
@@ -111,6 +129,24 @@ RENVERSE = {tuple(map(rang, k.split(" "))): v for k, v in {
     "يَرَهُۥٓ أَحَدٌ": "« quelqu'un » ; et la ligne d'avant dirait « qu'il ne l'a pas vu » (90:7)",
     "أَبِي لَهَبࣲ": "« Lahab, et qu'il périsse » ; et la ligne d'avant dirait « que périssent les deux mains de mon père » (111:1)",
 }.items()}
+
+
+def dieu(k, W):
+    """Vrai pour une ligne qui loue Allah, L'adore, Lui demande, ou dit ce qu'Il a donne."""
+    return k not in RECIT and (k in LOUANGE or any("لله" in o or o in ("الله", "الرحمن", "الرحيم", "اياك", "واياك") or re.fullmatch("[بلوف]*رب(ك|ي|نا|ه|ها|هم|كم)?", o) for o in (os_de(m) for m in W)))
+
+
+def voisines(a, b):
+    """Ce que deux lignes voisines, [verset, mots], disent mal ensemble ; None si elles se suivent dans le Mushaf, ou si rien ne gene."""
+    (k, W), (q, X) = a, b
+    if k.split(":")[0] == q.split(":")[0]:
+        return None
+    for (m, _), (n, Y) in ((a, b), (b, a)):
+        if m in MENACE and dieu(n, Y):
+            return f"une menace, {m} ({MENACE[m]}), touche {n}, qui parle d'Allah"
+    if q in IL and (dieu(k, W) or k in AGIT or k in RECIT and k != "104:6"):
+        return f"{q} dit « il », juste apres {k}, qui parle d'Allah"
+    return None
 
 
 def pas(m):
@@ -307,7 +343,7 @@ def morceaux(livre, M):
 def controler():
     M, F, sortie, compte = Versets(), [], [], {}
     for livre in LIVRES:
-        C, plus_bas = {"verset": 0, "phrase": 0, "mots": 0, "liste": 0}, {}
+        C, plus_bas, avant_elle = {"verset": 0, "phrase": 0, "mots": 0, "liste": 0}, {}, {}
         compte[livre] = C
         for u, n, W, lieu, avant in morceaux(livre, M):
             if lieu is None:
@@ -322,6 +358,12 @@ def controler():
                 if (k[1], i) < plus_bas[u["seance"], k[0]][0]:
                     F.append(f"{livre}, {u['code']} ligne {n} : {k[0]}:{k[1]} se lit apres {k[0]}:{v} (ligne {m}) ; une sourate ne se lit jamais a rebours")
                 plus_bas[u["seance"], k[0]] = max(plus_bas[u["seance"], k[0]], ((k[1], i), n))
+            k_, voisine = f"{k[0]}:{k[1]}", avant_elle.get((u["seance"], n - 1))
+            avant_elle[u["seance"], n] = (k_, W)
+            if voisine and (f := voisines(voisine, (k_, W))):
+                F.append(f"{livre}, {u['code']} lignes {n - 1} et {n} : {f}")
+            if sorte != "mots" and k_ not in MENACE and (mal := FEU & {os_de(m) for m in W}):
+                F.append(f"{livre}, {u['code']} ligne {n} : {k_} porte « {' '.join(mal)} » ; une menace ? la classer (MENACE)")
             X = M.V[k]
             sortie.append({"livre": livre, "seance": u["seance"], "code": u["code"], "ligne": n, "mots": " ".join(W), "sorte": sorte, "verset": f"{k[0]}:{k[1]}", "de": i, "a": j, "sur": len(X),
                            "avant": " ".join(X[max(0, i - 4):i - 1]), "apres": " ".join(X[j:j + 3]), **({"porte": (PORTE | LOIN)[tuple(map(nu, W))]} if sorte == "mots" and tuple(map(nu, W)) in PORTE | LOIN else {"porte": ENTIERS[f"{k[0]}:{k[1]}"]} if sorte != "mots" and f"{k[0]}:{k[1]}" in ENTIERS else {})})
