@@ -101,6 +101,10 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
   (`serie-2026-12/videos-corrigees-2026-12-23/attente-v35/`), refaire l'aperçu, la pleine définition et le Drive, puis vider `COMPARER`.
 - **Le Moushaf, l'ouverture des livres et leurs couvertures** (le directeur, 23/12, 20 h 50 ; hors des vidéos, mais demandé ici) : sa phrase entière, la proposition et l'essai à toucher sont dans
   `docs/current/MOUSHAF-ET-COUVERTURES-2026-12-23.md`. Partage décidé par le pilote : cette session fait les échantillons et l'essai, **ne touche pas à l'application** ; le pilote fait coder et met les supports en ligne.
+- **Les vignettes** (le directeur, 24/12, dit par le pilote : « tu ne penses jamais aux thumbnails même pour les vidéos déjà publiées, et pourtant c'est important, ça doit attirer l'œil et donner
+  envie de cliquer ») : une vignette pour chaque vidéo publiée et pour les douze gardées le 23/12, un seul style avec les films de la fabrique, rien changé en ligne sans le directeur. Les trois premières (36, 69, 75)
+  sont envoyées au pilote le 24/12 à 5 h 27 (UTC), sur une page privée avec « Je garde » et « À revoir » : https://claude.ai/artifact/RYxDQBZevKDYGCMHRuRiF8 (collection `avis`). Dessin, règle, mesures et réseaux où
+  l'image se change encore : `outils/video/vignettes/`. Mettre la vignette en toute première image d'un film déjà programmé touche ce film : pas sans un oui.
 - **Plus de nouvelles sessions** (ordre du directeur, 23/12 au soir, dit par le pilote).
 
 ## 00 ter. Contrôle de la journée, demandé par le directeur (22/12/2026 au soir)

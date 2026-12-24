@@ -27,6 +27,7 @@ sous-titres, fin, contrôle. Le code est dans le dépôt `rewayah-academy-offici
 | 22/12/2026 | Illustrer davantage, « comme le chien et le cœur » : petites illustrations (`i`, section 7). |
 | 22/12/2026 (soir) | Sur « Elle triche ! » (83) : « Hahaha 😂 j'en veux plus. Imagine si les personnages étaient plus impliqués comme du Disney ? Qu'ils adoptaient des rigolades hyper drôles ? Je ne dis pas de changer ce qui existe ». Sur 93, 102 et 103 : « J'adore […] j'en veux plus ». Le modèle du ton, c'est eux. |
 | 22/12/2026 (soir) | « Les illustrations abstraites actuelles ne sont plus aussi attractives » : dans une vidéo **nouvelle**, montrer des gens, des mains, des objets vrais plutôt que des arches noires. Une **mini-série animée** (corps entiers, décors, suspense) a sa propre session : `docs/current/marque/mini-serie/` ; ses personnages serviront ensuite ici. |
+| 24/12/2026 | « Tu ne penses jamais aux thumbnails même pour les vidéos déjà publiées, et pourtant c'est important, ça doit attirer l'œil et donner envie de cliquer. » **Aucune vidéo sans sa vignette** (section 11). |
 | 19/12/2026 | Les références se lisent pour leur leçon, « on ne va pas tout prendre à la lettre » ; la porte est un décor, pas un personnage. |
 
 **Une vidéo nouvelle n'est publiée qu'après son « Je garde » sur la page** (section 9). Les 78 premières l'ont.
@@ -249,3 +250,16 @@ et titre à copier, fichier dans Drive ou à télécharger) et **répondre** («
 - **Les chiffres du 22/12/2026** : TikTok 31 abonnés, 170 à 450 vues par vidéo ; Facebook 1 798 abonnés, dont 61 % en Guinée, 5 % aux États-Unis, 4 % en France,
   240 à 380 vues, 3 à 10 secondes regardées en moyenne. À comparer dans un mois. Premier signe, le 23/12 sur TikTok : la 36 a 42 cœurs en un jour (358 vues), la 69 en a 26 en dix heures (265 vues) ;
   les anciennes vidéos du compte n'avaient pas dépassé 18 cœurs, même après trois semaines.
+
+## 11. La vignette (directeur, 24/12/2026)
+
+L'image qu'on voit avant de lancer la vidéo. Elle se dessine **en même temps que la vidéo**, pas après : une ligne dans `outils/video/vignettes/vignettes.tsx`, puis
+`node faire.mjs <dossier> v80` (une image de 1080 sur 1920). La règle, les mesures et la liste des réseaux : `outils/video/vignettes/LISEZ-MOI.md`. En bref :
+
+- un visage énorme, une expression poussée ; trois à cinq mots que la vidéo dit vraiment, le mot qui compte dans un cadre penché ; un seul objet ; le logo en haut à gauche ;
+- jamais la réponse : la vignette pose la question. Aucun visage réel, aucune page du Coran lisible, aucun chiffre inventé ;
+- la regarder à 110 points de large, rognée de y = 240 à y = 1680 : si l'expression ou le mot ne se lit plus, recommencer ;
+- **après publication**, l'image se change à la main sur YouTube (n'importe quand) et sur Facebook (ordinateur seulement) ; sur TikTok, ce n'est pas sûr. **Avant**, Metricool accepte notre
+  image pour Facebook (`videoThumbnailUrl`) ; Buffer ne prend qu'un moment du film. Rien ne change en ligne sans le directeur.
+
+**Style proposé le 24/12/2026, accordé avec la fabrique des films, pas encore validé par le directeur** : lire la page « Vos vignettes, avant et après » (https://claude.ai/artifact/RYxDQBZevKDYGCMHRuRiF8, collection `avis`) avant d'en faire d'autres.
