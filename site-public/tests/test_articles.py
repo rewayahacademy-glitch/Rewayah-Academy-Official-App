@@ -13,6 +13,9 @@ import unittest
 from datetime import date
 from pathlib import Path
 import os as _os
+
+import balises
+
 _os.environ.setdefault("RA_LANGUES", "fr")   # ces tests portent sur le site francais ; tests/test_langues.py construit les autres langues
 
 SITE = Path(__file__).resolve().parents[1]
@@ -146,7 +149,7 @@ class Page(unittest.TestCase):
         for route in ROUTES:
             with self.subTest(route=route):
                 html = self.lire(route)
-                blocs = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html)
+                blocs = balises.contenus(html, "script", type="application/ld+json")
                 self.assertEqual(len(blocs), 1)
                 graphe = json.loads(blocs[0])["@graph"]
                 self.assertEqual([x["@type"] for x in graphe], ["BreadcrumbList", "Article"])
@@ -157,7 +160,7 @@ class Page(unittest.TestCase):
                 self.assertEqual(article["publisher"]["name"], "Rewayah Academy")
                 self.assertIn('class="article-signature"', html)
                 self.assertEqual(len(graphe[0]["itemListElement"]), 3)
-                self.assertIn('content="index,follow"', html)
+                self.assertIn('content="index,follow,max-image-preview:large"', html)
                 self.assertNotIn("AggregateRating", html)
 
     def test_plan_du_site_date_seulement_les_articles(self) -> None:
@@ -179,9 +182,10 @@ class Page(unittest.TestCase):
         hub = (OUTPUT / "fr" / "articles.html").read_text(encoding="utf-8")
         self.assertEqual(hub.count('<li class="article-carte'), len(ROUTES))  # la liste du hub est generee, un article par carte
 
-    def test_les_cartes_du_hub_sont_illustrees_et_disent_ou_cliquer(self) -> None:
+    def test_les_cartes_du_hub_disent_ou_cliquer_et_n_ont_aucun_dessin(self) -> None:
         # Directeur, 03/11/2026 : « je ne vois pas ou cliquer » ; « couleurs et formes uniformes ». Le plus recent a la une ;
-        # chaque carte a son illustration, un seul lien (le titre, etire sur la carte) et le bouton « Lire l'article ».
+        # chaque carte a un seul lien (le titre, etire sur la carte) et le bouton « Lire l'article ». Aucun dessin : les
+        # personnages sont retires du site (directeur, 24/12/2026), et aucun ecran de l'application ne dit un article.
         self.construire(True)
         hub = (OUTPUT / "fr" / "articles.html").read_text(encoding="utf-8")
         cartes = re.findall(r'<li class="article-carte[^"]*">.*?</li>', hub, re.S)
@@ -189,7 +193,7 @@ class Page(unittest.TestCase):
         self.assertIn("article-carte--une", cartes[0])
         self.assertTrue(all("article-carte--une" not in c for c in cartes[1:]))
         for carte in cartes:
-            self.assertIn('class="article-carte__visuel" aria-hidden="true"', carte)
+            self.assertNotIn("<figure", carte)
             self.assertIn("Lire l’article", carte)
             self.assertEqual(len(re.findall(r"<a ", carte)), 1)
         self.assertIn('href="#catalogue"', hub)  # le bouton du haut de la page mene a la liste
@@ -232,7 +236,7 @@ class Parution(unittest.TestCase):
         self.construire(True, jour)
         parus, a_venir = ordre[:2], ordre[2:]
         for route in parus:
-            self.assertIn('content="index,follow"', self.html(route))
+            self.assertIn('content="index,follow,max-image-preview:large"', self.html(route))
         for route in a_venir:
             self.assertFalse((OUTPUT / f"{route.lstrip('/')}.html").exists(), route)
         plan = (OUTPUT / "sitemap.xml").read_text(encoding="utf-8")

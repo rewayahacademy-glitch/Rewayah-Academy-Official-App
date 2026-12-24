@@ -1,6 +1,6 @@
 # Contrat de la famille
 
-*Version 2026-12-24, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 22/12/2026.*
+*Version 2026-12-24, prête mais pas encore en vigueur. Les nombres sont ceux des réglages du 24/12/2026.*
 
 ## Les points importants
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import html
 import http.server
 import importlib.util
 import io
@@ -24,6 +25,9 @@ import unittest.mock
 from datetime import date
 from pathlib import Path
 import os as _os
+
+import balises
+
 _os.environ.setdefault("RA_LANGUES", "fr")   # ces tests portent sur le site francais ; tests/test_langues.py construit les autres langues
 
 SITE = Path(__file__).resolve().parents[1]
@@ -210,9 +214,9 @@ class LectureDeLaBase(unittest.TestCase):
         # La place de chaque tuile au bureau (style calculé au build) n'entre pas dans la comparaison des mots.
         fiches = re.sub(r' style="--c: [^"]*"', "", cours[cours.index('class="fiches"'):])
         # Le montant se pose en grand dans sa propre balise ; la phrase de l'encart reste entiere une fois les balises otees.
-        self.assertIn(f'<li class="fiche__prix"><span class="fiche__montant">60{NBSP}$</span> par mois, hors{NBSP}taxes.</li>', fiches)
+        self.assertIn(f'<li class="fiche__prix"><span class="fiche__montant">60{NBSP}$</span> par mois.</li>', fiches)
         texte_fiches = re.sub(r"<[^>]+>", "", fiches)
-        self.assertIn(f"60{NBSP}$ par mois, hors{NBSP}taxes.", texte_fiches)
+        self.assertIn(f"60{NBSP}$ par mois.", texte_fiches)
         self.assertNotIn(f"55{NBSP}$ par mois", texte_fiches)
         recrutement = (sortie / "fr" / "recrutement.html").read_text(encoding="utf-8")
         # La paie des enseignants reste dans l'application (directeur, 06/11/2026) : aucun montant ni pourcentage de paie.
@@ -287,6 +291,15 @@ class LectureDeLaBase(unittest.TestCase):
         if decision.exists():
             self.assertEqual(decision.read_bytes(), (SITE / "content" / "tarifs.json").read_bytes())
 
+    def test_le_prix_d_une_seance_est_celui_de_la_decision(self) -> None:
+        """Le site le calcule depuis le prix du mois, pour suivre la base : avec les prix d'aujourd'hui, il retombe au centime
+        pres sur les 4,23 $ et 5,00 $ ecrits dans la decision du 18/10/2026."""
+        formules = json.loads((SITE / "content" / "tarifs.json").read_text(encoding="utf-8"))["formules"]
+        for cle in ("enfant", "adulte"):
+            f = formules[cle]
+            with self.subTest(formule=cle):
+                self.assertEqual(TARIFS.prix_par_seance(f["prix_mensuel_mineur"], f["seances_par_semaine"]), f["prix_seance_mineur"])
+
     def test_echappement_html_des_valeurs(self) -> None:
         self.assertEqual(TARIFS.esc("<script>"), "&lt;script&gt;")
         self.assertNotIn("<", TARIFS.donnees_simulateur(TARIFS.tarifs_depuis_fichier()))
@@ -307,8 +320,8 @@ class PageGeneree(unittest.TestCase):
         plat = texte.replace(NBSP, " ")
         for attendu in (f"55{NBSP}$", f"65{NBSP}$", f"105,60{NBSP}$", f"152,35{NBSP}$", f"199,10{NBSP}$",
                         f"8{NBSP}%", f"15{NBSP}%", f"30{NBSP}%", f"25{NBSP}%",
-                        f"20{NBSP}$", "6 à 17 ans", "18 ans et plus", "hors taxes",
-                        "dans les 14 jours qui suivent le paiement", "moins les séances déjà suivies"):
+                        f"20{NBSP}$", "6 à 17 ans", "18 ans et plus", "aucune taxe n’est ajoutée",
+                        "dans les 14 jours qui suivent votre premier paiement", "moins les séances déjà suivies"):
             self.assertIn(attendu, texte if NBSP in attendu else plat)
         for caduc in ("Aucun montant n'est affiché", "Les deux premiers membres gardent leur tarif",
                       "momentanément indisponibles", "50 $", "60 $", "première semaine", "en entier", "intégral",
@@ -321,9 +334,9 @@ class PageGeneree(unittest.TestCase):
         # La page Annulation renvoie à la page Tarifs pour les dates exactes : elles doivent y être, et ce sont
         # celles de la décision du 18/10 (renouvellement le 1er, rappels J-7, J-3, J-1, délai de grâce du 1er au 3,
         # suspension le 4), avec la place gardée jusqu'au 15 et libérée le 16 (23/10) ; remboursement possible pendant
-        # 14 jours à compter du paiement, moins les séances suivies (décision du 02/11/2026).
+        # 14 jours à compter du premier paiement, moins les séances suivies (décisions du 02/11 et du 23/11/2026).
         plat = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", self.tarifs_html).replace(NBSP, " "))
-        for attendu in ("Les dates du paiement", "14 jours Après le paiement", "Le 1er Le début du mois à payer",
+        for attendu in ("Les dates du paiement", "14 jours Après votre premier paiement", "Le 1er Le début du mois à payer",
                         "des rappels 7 jours, 3 jours et 1 jour avant", "Du 1er au 3", "À partir du 4 Sans paiement",
                         "La place est gardée jusqu’au 15", "Le 16 La place est libérée"):
             self.assertIn(attendu, plat)
@@ -363,15 +376,28 @@ class PageGeneree(unittest.TestCase):
 
     def test_l_accueil_lit_les_memes_donnees(self) -> None:
         self.assertIn(f"55{NBSP}$", self.accueil)
-        self.assertIn("commencent au 2e membre", self.accueil.replace(NBSP, " "))
+        self.assertIn("Dès le 2e inscrit de la famille, une remise s’applique.", self.accueil.replace(NBSP, " "))
         self.assertNotIn("Selon le tarif en vigueur", self.accueil)
+        for page in (self.accueil, self.tarifs_html):
+            self.assertIn(f'<span class="prix-seance">soit 4,23{NBSP}$ la séance</span>', page)
+            self.assertIn(f'<span class="prix-seance">soit 5{NBSP}$ la séance</span>', page)
+            # Et sur quoi il est calcule : un mois peut compter douze ou quatorze seances (pilote, 23/12/2026).
+            self.assertIn("Le prix d’une séance est calculé sur 13 séances par mois, en moyenne.", html.unescape(page).replace(NBSP, " "))
+
+    def test_les_treize_seances_du_mois_suivent_la_decision(self) -> None:
+        """Pilote, 24/12/2026 : aucun nombre écrit à la main. Les séances par semaine se lisent dans la décision des tarifs ; la phrase
+        est la même pour l'enfant et l'adulte tant que les deux formules en ont autant."""
+        formules = json.loads(TARIFS.TARIFS_FALLBACK.read_text(encoding="utf-8"))["formules"]
+        par_semaine = {formules[nom]["seances_par_semaine"] for nom in ("enfant", "adulte")}
+        self.assertEqual(len(par_semaine), 1)
+        self.assertEqual(TARIFS.seances_par_mois(), 52 * par_semaine.pop() // 12)
 
     def test_les_donnees_injectees_sont_celles_du_calcul(self) -> None:
         for page in (self.tarifs_html, self.accueil):
-            m = re.search(r'<script type="application/json" id="tarifs-data">(.*?)</script>', page, re.S)
-            self.assertIsNotNone(m)
+            blocs = balises.contenus(page, "script", type="application/json", id="tarifs-data")
+            self.assertEqual(len(blocs), 1)
             tarifs, _ = TARIFS.charger_tarifs(env={}, journal=lambda *_: None)
-            self.assertEqual(json.loads(m.group(1)), TARIFS.donnees_simulateur_dict(tarifs))
+            self.assertEqual(json.loads(blocs[0]), TARIFS.donnees_simulateur_dict(tarifs))
 
     def test_aucune_adresse_ni_cle_dans_le_html(self) -> None:
         # avis.js (avis en direct, directeur 06/11/2026) nomme l'en-tete « apikey » qu'il envoie ; il ne porte ni adresse ni cle :
@@ -390,8 +416,15 @@ class PageGeneree(unittest.TestCase):
         self.assertIn("Le simulateur demande JavaScript", self.tarifs_html)
         for identifiant in ("sim-total", "sim-paiement", "sim-parrainage", "sim-students", "sim-result"):
             self.assertIn(f'id="{identifiant}"', self.tarifs_html)
-        for libelle in ('<label for="sim-total">Combien de personnes de votre foyer inscrivez-vous', "<label>Paiement", "<label>Parrainage"):
-            self.assertIn(libelle, self.tarifs_html)
+        for libelle in ('<label for="sim-total">Combien de personnes de votre foyer inscrivez-vous', "<label>Parrainage"):
+            self.assertIn(libelle, self.tarifs_html.replace("\u2060", ""))  # le trait d'union insecable
+        # Un mois a la fois (H22) : le menu « Paiement » n'a qu'une reponse, il ne se montre pas. Il revient des que la
+        # politique permet de payer un trimestre ou une annee.
+        self.assertIn("<label hidden>Paiement", self.tarifs_html)
+        fermee = TARIFS.tarifs_depuis_fichier()
+        ouverte = {**fermee, "courante": {**fermee["courante"], "prepaiement": {"trimestrielPourMille": 50, "annuelPourMille": 100}}}
+        self.assertFalse(TARIFS.choix_de_paiement(fermee))
+        self.assertTrue(TARIFS.choix_de_paiement(ouverte))
 
     def test_le_simulateur_n_a_aucun_nombre_de_tarif_en_dur(self) -> None:
         source = (SITE / "styles" / "site.js").read_text(encoding="utf-8")
@@ -568,6 +601,19 @@ class CalculJavaScript(unittest.TestCase):
         sortie = lancer_node(d, [{"montant": v} for v in valeurs])
         for v, texte in zip(valeurs, sortie):
             self.assertEqual(texte["texte"], TARIFS.fmt_montant(v, d["devise"]).replace(" ", " "))
+
+    def test_un_montant_s_ecrit_comme_dans_sa_langue_sur_la_page_et_dans_le_simulateur(self) -> None:
+        # « $4.23 » en anglais, « 4.23 $ » en arabe, « 4,23 $ » ailleurs ; la page et le simulateur ecrivent pareil.
+        d = donnees()
+        attendus = {"fr": "4,23 $", "es": "4,23 $", "pt": "4,23 $", "en": "$4.23", "ar": "4.23 $"}
+        espaces = lambda t: " ".join(t.split())
+        for langue, attendu in attendus.items():
+            with self.subTest(langue=langue), unittest.mock.patch.object(TARIFS, "LANGUE", langue):
+                montants, taux = [423, 5500, 6500, 10560, 123456], [80, 125, 300]
+                self.assertEqual(espaces(TARIFS.fmt_montant(423, d["devise"])), attendu)
+                page = [TARIFS.fmt_montant(m, d["devise"]) for m in montants] + [TARIFS.fmt_pour_mille(p) for p in taux]
+                cas = [{"montant": m, "langue": langue} for m in montants] + [{"montant": p, "pourMille": True, "langue": langue} for p in taux]
+                self.assertEqual([espaces(r["texte"]) for r in lancer_node(d, cas)], [espaces(t) for t in page])
 
     def test_la_fourchette_est_le_min_et_le_max_de_tous_les_ordres(self) -> None:
         d = donnees()

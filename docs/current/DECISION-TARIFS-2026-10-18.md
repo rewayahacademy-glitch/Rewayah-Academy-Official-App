@@ -14,6 +14,7 @@ Directeur, 23/12/2026 : « Le minimum pour ouvrir une classe vaut 4 dans le rég
 - La politique commerciale ne le porte plus : le champ est retiré de sa page, sa valeur enregistrée n'est plus lue pour ouvrir une classe.
 - Le site le lit à sa construction : un réglage changé se voit au prochain déploiement du site. Ses phrases portent `{ouverture}`, `{enfants}` et `{adultes}` dans les cinq langues, jamais un nombre écrit à la main.
 - Les courriels qui disaient deux (12/12) ont été écrits à la main ; aucun modèle de courriel ne porte ce nombre.
+- Même règle pour les visites d'un parent pendant une séance (24/12/2026) : le site lit les réglages `observation.*` dans la réponse de `tarifs_publics()`, clé `observation`, et ses phrases portent `{visites}` ; sans la clé, il garde la décision du 31/10 (deux visites de deux minutes). La clé et l'ordre d'installation : `SITE-AMELIORATION-2026-12-23/13-VISITES-ET-LETTRES.md`.
 
 ## Décision du directeur du 18/12/2026 : un mois à la fois, plusieurs mois seulement si la direction l'ouvre (H22)
 
@@ -247,3 +248,12 @@ Partout où l'application contredit le guide de l'enseignant (`CANDIDATURES/LETT
 - **Point de fin de séance manquant (ligne P7)** : le guide dit « tant que ce point manque, la paie du mois attend ». Il prime sur l'arbitrage du 03/12 (point 6, « seules les séances sans point sont mises en attente ») : c'est la paie du mois qui attend. **Codé le 11/12/2026 par POINT-DE-SEANCE** (migration `20261211294000_point_de_seance.sql`, non installée ; `pedagogie/lots/LOT-6-POINT-DE-SEANCE.md`). Arbitrage de l'agent : ce qui attend est le **versement** du mois, jamais le calcul ; une séance du mois de paie, close, avec au moins un présent, commencée depuis l'installation et sans point, suffit ; la direction ne peut pas noter le versement de ce mois et Wise met l'enseignant à part ; rien ne se perd, tout se libère dès que les points sont écrits. Le point tient lieu de cahier pour la paie d'une séance (arbitrage du 13/11/2026, n° 1).
 
 **Langues de cours (directeur, 11/12/2026, le guide prime)** : l'arabe **est** une langue de cours ; une classe d'élèves arabophones reçoit un enseignant arabophone (guide, partie 3). La mention du 22/10 ci-dessus est caduque. Code : migration `20261211211000_guide_prime_arabe_langue_de_cours.sql`.
+
+## Décision du directeur du 24/12/2026 : une séance annulée est reportée, jamais remboursée passé les 14 jours
+
+> « Les contrats ne sont plus à jour, les cours individuels n'y figurent pas. Et une phrase ici est fausse […] on ne redonne pas l'argent une fois les 14 jours dépassés. » (directeur, 24/12/2026)
+
+- Une séance annulée par l'académie ou par l'enseignant est **reportée à une autre date**. Passé le délai de 14 jours pour changer d'avis, son prix n'est pas rendu.
+- Le **cours individuel** se donne à un seul élève, sur demande ; sa durée, son rythme et son prix sont écrits avant le paiement. Ses nombres se lisent dans les réglages, jamais dans un texte.
+- Où c'est écrit : contrat de la famille, version 2026-12-24 (articles 2, 5 et 10) ; conditions et annulation, version « 2026-12-v1 » du 24/12/2026 ; le site public prend les mêmes mots.
+- À relire par l'avocat : l'article 15 du contrat laisse la famille demander une réduction du prix quand un cours n'est pas donné avec soin. C'est un droit que la loi lui donne ; il reste.

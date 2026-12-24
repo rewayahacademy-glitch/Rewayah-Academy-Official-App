@@ -19,24 +19,20 @@
  "pages": {
   "/fr/": {
    "title": "Small online Quran classes | Rewayah Academy",
-   "description": "Three online Quran sessions a week by video, always with the same teacher, in a small class. For children from age 6 and for adults.",
-   "h1": "The Quran online, in a small class.",
-   "intro": "At Rewayah Academy, every student attends three sessions a week with the same teacher. For children from age 6 and for adults.",
+   "description": "Live online Quran classes: three sessions a week by video call, always with the same teacher, in a small class. For children from age 6 and for adults.",
+   "h1": "Learn the Quran online, in a small class.",
+   "intro": "Far from a Quran school? With Rewayah Academy, the class comes to you: three sessions a week, always with the same teacher. For children from age 6, and for adults.",
    "sections": [
     {
      "id": "foyer",
-     "title": "One space for the whole family.",
+     "title": "The whole family in one account.",
      "paragraphs": [
-      "Find your children’s profiles, classes and progress in one place. Each of them keeps their own learning path.",
-      "You can also learn for yourself."
-     ],
-     "points": [
-      "One profile per student",
-      "A family space to follow each learning path"
+      "Each child has their own profile, their own class and their own teacher. You keep track of it all from your phone: the next session, what to prepare and the stage they have reached.",
+      "What about you? You can learn too, in a class for adults."
      ],
      "links": [
       {
-       "label": "Discover the family space",
+       "label": "See the family space",
        "href": "/fr/familles"
       }
      ]
@@ -45,61 +41,51 @@
      "id": "cours",
      "title": "A teacher who listens and corrects.",
      "paragraphs": [
-      "Listen, read or recite in turn, then receive a correction. Before the next class, everyone has their own work to prepare."
-     ],
-     "points": [
-      "Children and adults",
-      "Reading, recitation and memorisation",
-      "Learning guided by a teacher"
+      "In a small class, everyone gets to read or recite, and the teacher corrects them on the spot. Everyone leaves knowing what to prepare for next time."
      ],
      "links": [
       {
-       "label": "Discover the classes",
+       "label": "See the classes",
        "href": "/fr/cours"
       }
      ]
     },
     {
      "id": "suivi",
-     "title": "Follow progress, even from afar.",
+     "title": "You know how your child is doing.",
      "paragraphs": [
-      "Find the sessions and the work to prepare in your family space, and after each session the teacher’s report.",
-      "When the class is open to observers, you can listen to one of your child’s sessions: two visits of at most two minutes per session, so four minutes at most. A visit you leave early still counts. Your microphone and camera stay off; your child and the teacher are told you are there, and the other students see nothing."
+      "After every session you get the teacher’s report: what was worked on, what needs more practice, and what to prepare.",
+      "And when the class is open to observers, you can sit in quietly for a few minutes."
      ],
      "links": [
       {
-       "label": "Understand the family space",
-       "href": "/fr/familles"
+       "label": "Sitting in on a session",
+       "href": "/fr/familles#observer"
       }
      ]
     },
     {
      "id": "fonctionnement",
-     "title": "A fixed schedule, a stable class.",
+     "title": "Fixed times, the same class.",
      "paragraphs": [
-      "Choose a schedule from the ones we publish, for your child or for yourself. The management then forms the class, which keeps that schedule."
-     ],
-     "points": [
-      "Start your enrolment in the app",
-      "Browse the published options",
-      "Get notified at every step, up to the first class"
+      "The app shows you the places available, in your local time. Once the class has started, its days, its time and its teacher stay the same."
      ],
      "links": [
       {
-       "label": "Start my enrolment",
+       "label": "Enrol now",
        "href": "/connexion"
       },
       {
-       "label": "How enrolment works",
+       "label": "How to enrol, step by step",
        "href": "/fr/comment-ca-marche"
       }
      ]
     },
     {
      "id": "tarifs",
-     "title": "The price, per student and per month.",
+     "title": "What it costs, per student, per month.",
      "paragraphs": [
-      "The price depends on the student’s age. You pay month by month. Referrals and the bursary are explained on the pricing page. The final amount is shown before you pay."
+      "There is also a referral credit and a bursary. You always see the exact amount before you pay."
      ],
      "links": [
       {
@@ -110,13 +96,13 @@
     },
     {
      "id": "confiance",
-     "title": "Supported at every step.",
+     "title": "You know who is teaching your child.",
      "paragraphs": [
-      "Every child is enrolled by an authorised adult guardian, who manages their access to classes."
+      "You enrol your child, and you stay in charge of their access. They join sessions through your family’s account, never through a public link."
      ],
      "links": [
       {
-       "label": "Discover the academy",
+       "label": "About the academy",
        "href": "/fr/academie"
       },
       {
@@ -127,30 +113,30 @@
     },
     {
      "id": "faq-articles",
-     "title": "Questions from families.",
+     "title": "Questions families ask.",
      "paragraphs": [
-      "Before the first session, find the information you need."
+      "What to know before you enrol. Something else on your mind? Write to us."
      ],
      "links": [
       {
-       "label": "Visit the help page",
+       "label": "Go to the help page",
        "href": "/fr/aide"
       },
       {
-       "label": "See the available articles",
+       "label": "See all articles",
        "href": "/fr/articles"
       }
      ]
     },
     {
      "id": "footer",
-     "title": "Start your enrolment.",
+     "title": "Ready to enrol?",
      "paragraphs": [
       "For your child or for yourself."
      ],
      "links": [
       {
-       "label": "General contact",
+       "label": "General enquiries",
        "href": "mailto:contact@rewayahacademy.com"
       },
       {
@@ -173,7 +159,7 @@
     }
    ],
    "cta": {
-    "label": "Start my enrolment",
+    "label": "Enrol now",
     "href": "/connexion"
    },
    "indexable": true,
@@ -181,47 +167,78 @@
   },
   "/fr/familles": {
    "title": "Online Quran classes for children from age 6 | Rewayah",
-   "description": "Your child attends three sessions a week with the same teacher, in a class of {ouverture} to {enfants} students. You follow their progress in your family space.",
-   "h1": "The Quran for your child",
-   "intro": "From age 6, in a small class. In your family space, you find every student enrolled in your household, their sessions and their work to prepare.",
+   "description": "Three sessions a week with the same teacher, in a class of {ouverture} to {enfants} students. You follow your child’s progress from your family space.",
+   "h1": "Quran classes for your child",
+   "intro": "From age 6, in a small class, always with the same teacher. And you can follow it all from your phone, wherever you are.",
    "sections": [
     {
      "id": "profils",
-     "title": "A profile for each student",
+     "title": "Each child has their own profile",
      "paragraphs": [
-      "Each child has their own profile and follows their own learning path. You see what concerns that profile, according to the access you are allowed.",
-      "Every child is enrolled by an authorised adult guardian: you are the one who enrols them and manages their access to classes."
+      "Each child joins from their own device. If they take turns, one tablet is enough.",
+      "You enrol them, and you manage their access to classes."
      ],
      "points": [
-      "One learning path per student",
-      "Information specific to each profile"
+      "Their class and their teacher",
+      "The stage they have reached, and its deadline",
+      "What they need to prepare"
      ],
      "links": [
       {
-       "label": "Read about child protection",
+       "label": "Child protection",
        "href": "/fr/protection-des-enfants"
       }
      ]
     },
     {
      "id": "suivi",
-     "title": "Follow your child’s progress",
+     "title": "A report after every session",
      "paragraphs": [
-      "After each session, you receive the teacher’s report in the app. Information about the other students in the class is never shown to you."
+      "The teacher tells you what was worked on, what needs more practice and what to prepare next. You read it in the app.",
+      "You never see information about the other students in the class."
      ]
     },
     {
      "id": "organisation",
-     "title": "You choose from our schedules",
+     "title": "You choose the days and the time",
      "paragraphs": [
-      "You choose a schedule from the ones we publish: the days and time of the three sessions of the week. The management then creates the class and writes to you at every step.",
-      "Your choice is not yet a booking: when the class is created, your child is enrolled in it, and the app tells you who their teacher is, then the date of the first class."
+      "Three days a week, at the same time, always shown in your local time. The app shows you the places available for your child.",
+      "Choosing a time does not book it yet: we confirm the class, appoint the teacher and keep you informed at every step."
      ],
      "links": [
       {
-       "label": "Understand the enrolment process",
+       "label": "How to enrol, step by step",
        "href": "/fr/comment-ca-marche"
       }
+     ]
+    },
+    {
+     "id": "enseignants",
+     "title": "Our teachers, men and women",
+     "paragraphs": [
+      "We choose them from hundreds of applications, and they teach in several languages. Between the ages of 6 and 13, girls and boys may be in the same class."
+     ],
+     "links": [
+      {
+       "label": "About the academy",
+       "href": "/fr/academie"
+      }
+     ]
+    },
+    {
+     "id": "observer",
+     "title": "Sitting in on a session",
+     "paragraphs": [
+      "When the class is open to observers, you can sit in silently: {visites}. A visit counts even if you leave early.",
+      "Your microphone and camera stay off. Your child and the teacher are told you are there; the other students see nothing."
+     ]
+    },
+    {
+     "id": "appareils",
+     "title": "What you need at home",
+     "paragraphs": [
+      "A tablet or a computer is best, because the page of the Quran is easier to read. A phone works too.",
+      "You will also need an internet connection and a quiet spot: your child will be reading aloud."
      ]
     },
     {
@@ -231,13 +248,13 @@
     },
     {
      "id": "aide",
-     "title": "Need help with your household?",
+     "title": "A question about your family?",
      "paragraphs": [
       "For a question about access or a profile, write to support@rewayahacademy.com."
      ],
      "links": [
       {
-       "label": "Visit the help page",
+       "label": "Go to the help page",
        "href": "/fr/aide"
       },
       {
@@ -248,7 +265,7 @@
     }
    ],
    "cta": {
-    "label": "Start my enrolment",
+    "label": "Enrol now",
     "href": "/connexion"
    },
    "indexable": true,
@@ -256,21 +273,21 @@
   },
   "/fr/cours": {
    "title": "Learn to read the Quran online: the programme | Rewayah",
-   "description": "The basics of reading Arabic, reading and reciting the Quran, then memorisation depending on the learning path. For children from age 6 and for adults.",
+   "description": "Start with the Arabic letters, then read and recite the Quran, and go on to memorise it if you choose. Online classes for children from age 6 and for adults.",
    "h1": "Reading the Quran, step by step",
-   "intro": "A beginner starts with the basics: the letters, reading with vowel marks, then reading in the Quran and the short surahs.",
+   "intro": "Beginners start with the basics: the letters, reading with vowel marks, then reading from the Quran itself and the short surahs.",
    "sections": [
     {
      "id": "objectifs",
-     "title": "What the student learns",
+     "title": "What students learn",
      "paragraphs": [
-      "Reading Arabic with vowel marks, then reading the Quran and reciting the short surahs, from Al-Fatiha to Az-Zalzalah.",
-      "The words of the prayer and the supplications are learned as a secondary subject, step by step."
+      "By the end of the basics, students can read from the Quran and recite Al-Fatiha and the short surahs, from An-Nas to Az-Zalzalah. An exam confirms it. Then they choose: memorise the Quran, or read it from beginning to end.",
+      "Alongside the reading, they learn the words of the prayer and the supplications, stage by stage."
      ],
      "points": [
       "The letters",
       "Reading with vowel marks",
-      "Reading in the Quran",
+      "Reading from the Quran",
       "The short surahs, from Al-Fatiha to Az-Zalzalah"
      ]
     },
@@ -278,33 +295,42 @@
      "id": "adultes-enfants",
      "title": "Children and adults",
      "paragraphs": [
-      "A beginner and a student who can already read do not start at the same point: the learning path starts from what the student knows.",
-      "When you enrol, you see the open schedules, with their language and their audience, children or adults."
+      "A complete beginner and someone who can already read do not start in the same place: we start from what the student knows.",
+      "A few questions at enrolment suggest a starting point, and the teacher confirms it at the first session. Children are never placed in a class for adults."
      ]
+    },
+    {
+     "id": "duree",
+     "title": "How long do the basics take?",
+     "paragraphs": [
+      "It depends on age, and on how regularly each student attends. Here is what we plan for, with three sessions a week, and the deadline for each age group."
+     ],
+     "generated": "durees"
     },
     {
      "id": "methode",
      "title": "Learning with a teacher",
      "paragraphs": [
-      "The student listens, reads or recites in turn, and the teacher corrects them. Before the next class, they have their work to prepare.",
-      "Alongside the Quran, every class has five books prepared by the academy: “Juz\u00a0’Amma in large print”, “Learning to read”, “The ablutions”, “The prayer” and “Daily invocations”. The teacher opens them on screen, and students can go back to them in the app. The first is in Arabic; the explanations in the other four are in French. Classes are taught in the language you choose when you enrol.",
-      "After the basics, the student can memorise the Quran or read it in full. Each step has a planned length and a deadline: the programme moves forward, it does not drag on endlessly.",
-      "We have hundreds of teachers, men and women, in several languages. Each class has its own teacher, who follows it from one session to the next."
+      "Students listen, then read or recite in turn, and the teacher corrects them. They leave with something to prepare for the next session.",
+      "Alongside the Quran, every class has five books prepared by the academy: “Juz ’Amma in large print”, “Learning to read”, “The ablutions”, “The prayer” and “Daily invocations”. The teacher opens them on screen, and students can go back to them in the app. The first is in Arabic; the explanations in the other four are in French. Classes are taught in the language you choose when you enrol.",
+      "The commitment goes both ways: a student who misses a session catches up before the next one, and a session cancelled by the academy is moved to another date.",
+      "Our teachers, men and women, are chosen from hundreds of applications and teach in several languages. Each class has its own teacher, who stays with it from one session to the next."
      ]
     },
     {
      "id": "groupes",
      "title": "Three sessions a week",
      "paragraphs": [
-      "You choose the language and the schedule when you enrol, from the ones we publish: Pular (Fula), Malinké (Mandinka), French, English, Arabic, Portuguese, and other languages depending on our teachers. After that, the class keeps the same schedule."
+      "You tell us which language you would like for the explanations: Pular (Fula), Malinké (Mandinka), French, English, Arabic, Portuguese, and others depending on our teachers. A class opens in your language once enough students ask for it and a teacher is available.",
+      "You also choose three days and a time, shown in your local time. The class then sticks to them."
      ],
      "links": [
       {
-       "label": "See how enrolment works",
+       "label": "How to enrol, step by step",
        "href": "/fr/comment-ca-marche"
       },
       {
-       "label": "Read the pricing information",
+       "label": "See prices",
        "href": "/fr/tarifs"
       }
      ]
@@ -316,56 +342,55 @@
     }
    ],
    "cta": {
-    "label": "Start my enrolment",
+    "label": "Enrol now",
     "href": "/connexion"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/comment-ca-marche": {
-   "title": "How enrolment in Quran classes works | Rewayah",
-   "description": "You choose a published schedule, the management forms the class and appoints the teacher. The first month is refunded in full if the class does not open.",
-   "h1": "From enrolment to the first class",
-   "intro": "You enrol and follow your request in the Rewayah app, in four steps.",
+   "title": "How to enrol in online Quran classes | Rewayah",
+   "description": "Answer a few questions, hear back from us, choose three days and a time, then join your class. The first month is refunded in full if the class does not open.",
+   "h1": "From enrolment to your first session",
+   "intro": "You enrol in the Rewayah app and follow your request there, in four steps.",
    "sections": [
     {
      "id": "connexion",
-     "title": "1. Open the app",
+     "title": "1. Answer a few questions",
      "paragraphs": [
-      "The “Start my enrolment” button opens the app. If you don’t have an account yet, it guides you through creating one.",
-      "Everything happens in the Rewayah app: the website never asks you for an account."
+      "The “Enrol now” button opens the app. In about two minutes, you tell us who will be learning, their age, their level and the language the teacher should use for explanations.",
+      "You see straight away where they would start and how many weeks to plan for. You give your email address at the end."
      ]
     },
     {
-     "id": "propositions",
-     "title": "2. Choose a published schedule",
+     "id": "reponse",
+     "title": "2. We reply",
      "paragraphs": [
-      "You choose a schedule from the ones the management publishes: the days and time of your three sessions of the week.",
-      "Your choice is not yet a booking: the management then forms the class and appoints its teacher."
+      "We read every request. Once yours is accepted, you get an email and your account opens: nothing to fill in again."
      ]
     },
     {
-     "id": "traitement",
-     "title": "3. The management forms the class",
+     "id": "horaire",
+     "title": "3. Choose three days and a time",
      "paragraphs": [
-      "The management brings together the requests that share the same days, the same time, the same audience and the same language, then creates the class.",
-      "You are notified in the app at every step."
+      "The app shows you the places available, in your local time. Choose one and send your request.",
+      "You then pay for the first month. We hold it for the student, and it only starts with the first session."
      ]
     },
     {
      "id": "classe",
-     "title": "4. Receive your class",
+     "title": "4. Join your class",
      "paragraphs": [
-      "When the class is created, your student is enrolled in it. The app then tells you who their teacher is, then the date and time of the first class.",
-      "The price is in US dollars."
+      "We confirm the class and appoint the teacher. The app then tells you the date and time of the first session.",
+      "You can follow your request in the app, and we let you know at every step."
      ]
     },
     {
      "id": "mineur",
-     "title": "To enrol a child",
+     "title": "Enrolling a child",
      "paragraphs": [
-      "You enrol your child as an authorised adult guardian: you manage their access to classes and remain responsible for them.",
-      "For a question about access, write to support@rewayahacademy.com."
+      "A parent or guardian enrols the child, manages their access to classes and remains responsible for them. One account is enough for several children.",
+      "For help with access, write to support@rewayahacademy.com."
      ],
      "links": [
       {
@@ -376,17 +401,17 @@
     }
    ],
    "cta": {
-    "label": "Start my enrolment",
+    "label": "Enrol now",
     "href": "/connexion"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/tarifs": {
-   "title": "Prices for online Quran classes | Rewayah Academy",
-   "description": "Monthly prices, household discounts and a simulator to work out your family’s price, before tax.",
-   "h1": "Quran class prices",
-   "intro": "The price of a place in a small class, per student, per month and before tax, with every discount. You see the final amount before you pay.",
+   "title": "Online Quran class prices | Rewayah Academy",
+   "description": "What online Quran classes cost per month for a child and for an adult, the family discounts, the bursary, and a calculator for your own family.",
+   "h1": "What our Quran classes cost",
+   "intro": "The price of a place in a small class, per student and per month, with every discount. You always see the exact amount before you pay.",
    "sections": [
     {
      "id": "remises",
@@ -406,55 +431,55 @@
      "title": "Payment dates",
      "generated": "echeances",
      "paragraphs": [
-      "You have 14 days after your first payment to change your mind. The full rules are on the Cancellation and refund page."
+      "You have 14 days after your first payment to change your mind. The full rules are on the Cancellations and refunds page."
      ]
     },
     {
      "id": "conditions",
-     "title": "Good to know before you order",
-     "points": [
-      "There is no trial. You pay at the start. If the class is not right for you, you can stop within 14 days of payment: we refund what you paid, minus the sessions already attended.",
-      "Each month is paid separately. Nothing is charged automatically, and you can stop whenever you want.",
-      "If you enrol partway through the month, you pay only for the remaining sessions.",
-      "A missed session is not refunded: your place stays reserved in a fixed class.",
-      "A session cancelled by the academy is moved to another date."
-     ],
+     "title": "Before you pay",
      "paragraphs": [
-      "Prices are in US dollars. The full terms of sale are on the Terms page.",
-      "For a question about an invoice or billing, write to invoices@rewayahacademy.com."
+      "Prices are in US dollars. If tax ever has to be added in your country, we will show it before you pay. The full terms of sale are on the Terms page.",
+      "Any questions before you pay? Write to support@rewayahacademy.com. For an invoice, write to invoices@rewayahacademy.com."
+     ],
+     "points": [
+      "There is no free trial. You pay at the start. If the class is not right for you, you can stop within 14 days of your first payment, and we refund what you paid, less the price of the sessions already attended.",
+      "You pay one month at a time. There are no automatic payments, and you can stop whenever you like.",
+      "Joining partway through a month? You pay only for the sessions left.",
+      "A missed session is not refunded, because your place in the class stays reserved.",
+      "If the academy cancels a session, it is moved to another date."
      ],
      "links": [
       {
-       "label": "Cancellation and refund",
+       "label": "Cancellations and refunds",
        "href": "/fr/legal/annulation-remboursement"
       },
       {
-       "label": "Write to the billing team",
-       "href": "mailto:invoices@rewayahacademy.com"
+       "label": "Terms of sale",
+       "href": "/fr/legal/conditions"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Start my enrolment",
+    "label": "Enrol now",
     "href": "/connexion"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/academie": {
-   "title": "About Rewayah Academy",
-   "description": "Discover Rewayah Academy’s teaching project and its approach to online Quran classes.",
+   "title": "Rewayah Academy: who we are and what we teach",
+   "description": "Who founded Rewayah Academy, what we teach and how: online Quran classes in small groups, always with the same teacher, since 1 May 2024.",
    "h1": "A Quran academy",
-   "intro": "Rewayah Academy has been teaching the Quran online since 1 May 2024. Every student learns in a small class, with their own appointed teacher.",
+   "intro": "Rewayah Academy has been teaching the Quran online since 1 May 2024. Every student learns in a small class, with the same teacher.",
    "sections": [
     {
      "id": "mot",
      "title": "A word from the director",
      "citation": [
-      "Welcome to Rewayah Academy. I am Abdoulaye Mouhidine Sow, director and founder of the academy.",
+      "Welcome to Rewayah Academy. I am Abdoulaye Mouhidine Sow, its director and founder.",
       "Our goal is for everyone to be able to learn the Quran, wherever they live and whatever their level.",
-      "If you can learn in person, alongside a teacher, we encourage you to do so. If that is not possible, online academies can support you. Ours is one of them, and we would be honoured to welcome you."
+      "If you can learn in person, with a teacher beside you, we encourage you to do so. If you cannot, online academies are there for you. Ours is one of them, and we would be honoured to welcome you."
      ],
      "signature": {
       "nom": "Abdoulaye Mouhidine Sow",
@@ -466,8 +491,8 @@
      "id": "projet",
      "title": "What we teach",
      "paragraphs": [
-      "We teach online: reading Arabic, reading and reciting the Quran, memorisation, and the basics needed for prayer.",
-      "Each step has its goal and its deadline: the programme moves forward, it does not drag on endlessly."
+      "Online, we teach Arabic reading, Quran reading and recitation, memorisation, and the essentials of prayer.",
+      "Each stage has a goal and a deadline, so the programme keeps moving instead of dragging on."
      ]
     },
     {
@@ -475,9 +500,9 @@
      "title": "Three Quran specialists",
      "paragraphs": [
       "Rewayah Academy was founded on 1 May 2024 by three specialists in the Quran and the Islamic sciences: Abdoulaye Mouhidine Sow, its director, Mamadou Alimou Diallo and Ahmad Diallo.",
-      "They do not teach alone: alongside them, hundreds of teachers, men and women, in several languages, are ready to support our students.",
-      "The idea was first discussed in Mecca, at the Sacred Mosque.",
-      "Our logo tells the story of passing on the Quran: a circle, like the one students form around their teacher; a book, the Quran, drawn as an arch; and in that book, an open door, because this teaching is open to everyone."
+      "They do not teach alone. Alongside them are teachers, men and women, chosen from hundreds of applications, who teach in several languages.",
+      "The idea was first discussed in Makkah, in the Sacred Mosque.",
+      "Our logo tells the story of how the Quran is passed on: a circle, like the one students form around their teacher; a book, the Quran, drawn as an arch; and in the book, an open door, because this teaching is open to everyone."
      ],
      "profils": [
       {
@@ -509,18 +534,17 @@
     },
     {
      "id": "famille",
-     "title": "The family is part of the journey",
+     "title": "Families are part of the journey",
      "paragraphs": [
-      "In your family space, you find each student’s profile, their step, their deadline, their work to prepare and, after each session, the teacher’s report.",
-      "A child is always enrolled by an authorised adult, who remains responsible for them."
+      "In your family space you find each student’s profile: their stage, its deadline, what they need to prepare and, after every session, the teacher’s report.",
+      "Children are always enrolled by a parent or guardian, who remains responsible for them."
      ]
     },
     {
      "id": "societe",
-     "title": "The operating company",
+     "title": "A registered institution",
      "paragraphs": [
-      "Since 1 May 2024, Rewayah Academy has supported people learning the Quran. REWAYAH ACADEMY LTD runs the business, under company number 16624644.",
-      "The legal notice is published on its own page."
+      "REWAYAH ACADEMY LTD is registered in the United Kingdom, No. 16624644."
      ],
      "links": [
       {
@@ -531,7 +555,7 @@
     },
     {
      "id": "contact",
-     "title": "Write to Rewayah Academy",
+     "title": "Write to us",
      "paragraphs": [
       "For any question about the academy, write to contact@rewayahacademy.com."
      ],
@@ -544,17 +568,17 @@
     }
    ],
    "cta": {
-    "label": "Discover the classes",
+    "label": "See the classes",
     "href": "/fr/cours"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/articles": {
-   "title": "Advice and articles | Rewayah Academy",
-   "description": "Articles for families and adults learning the Quran: passing it on to your children, keeping going over time, learning with a teacher and in a group.",
-   "h1": "Articles and guidance for learning",
-   "intro": "An article appears here only after the academy has reviewed it.",
+   "title": "Learning the Quran: advice and articles | Rewayah Academy",
+   "description": "Articles for families and adults learning the Quran: teaching your children, keeping going over time, learning with a teacher and in a group.",
+   "h1": "Articles on learning the Quran",
+   "intro": "We review every article before we publish it here.",
    "sections": [
     {
      "id": "catalogue",
@@ -566,13 +590,13 @@
     },
     {
      "id": "orientation",
-     "title": "Find an answer now",
+     "title": "Need an answer now?",
      "paragraphs": [
-      "For a question about classes, enrolment or your household, the academy’s pages and the help page can answer you right now."
+      "For questions about classes, enrolment or your family, our pages and the help page can answer you straight away."
      ],
      "links": [
       {
-       "label": "Help and frequently asked questions",
+       "label": "Help and common questions",
        "href": "/fr/aide"
       },
       {
@@ -1492,7 +1516,7 @@
      "paragraphs": [
       "Rewayah Academy built its classes on this principle. Every student joins a stable class, with the same teacher and the same schedule every week. The class progresses together, step by step, and each step has a planned length and a deadline: the programme moves forward, it does not drag on endlessly.",
       "For children and teenagers aged 6 to 17: three one-hour sessions a week, including a five-minute break, in a class of {ouverture} to {enfants} students. For adults: three sessions of an hour and a half a week, including a ten-minute break, in a class of {ouverture} to {adultes} students. A class opens as soon as {ouverture} students are enrolled.",
-      "For a child, the parent can join the session as a silent observer when the class is open to observers: two visits of at most two minutes per session, so four minutes at most. After each session, the parent receives the teacher’s report. A beginner starts with the basics: the letters, reading with vowel marks, reading in the Quran, then the short surahs, from Al-Fatiha to Az-Zalzalah.",
+      "For a child, the parent can join the session as a silent observer when the class is open to observers: {visites_article}. After each session, the parent receives the teacher’s report. A beginner starts with the basics: the letters, reading with vowel marks, reading in the Quran, then the short surahs, from Al-Fatiha to Az-Zalzalah.",
       "If this way does not suit you, others exist, run by other people."
      ],
      "links": [
@@ -1580,16 +1604,16 @@
   },
   "/fr/autres-chemins": {
    "title": "Other ways to learn the Quran | Rewayah Academy",
-   "description": "In-person learning first, when possible. Other websites worth knowing, described from what they say about themselves, with no ranking and nothing in return.",
+   "description": "If there is good in-person teaching near you, start there. Then, other websites worth knowing, described from what they say about themselves, with no ranking and nothing in return.",
    "h1": "Other ways to learn the Quran",
-   "intro": "Rewayah is not the only way, and it is not always the first one to choose. If good in-person teaching exists near you, start there. Here are other options, each described from what its website says about itself.",
+   "intro": "Rewayah is not the only way to learn, and not always the first one to choose. If there is good in-person teaching near you, start there. Here are some other options, each described from what its own website says.",
    "sections": [
     {
      "id": "present-d-abord",
      "title": "In person first",
      "paragraphs": [
-      "A classroom, a mosque, a teacher you see in person: nothing replaces that. If this kind of teaching exists near you and suits you, choose it.",
-      "Rewayah exists for families for whom this is not possible: far from a Quran school, or with no teacher available at the right time."
+      "A classroom, a mosque, a teacher sitting in front of you: nothing replaces that. If you have this near you and it suits you, choose it.",
+      "Rewayah is there for families who do not have that choice: too far from a Quran school, or with no teacher available at the right time."
      ],
      "links": [
       {
@@ -1602,11 +1626,11 @@
      "id": "individuel",
      "title": "One-to-one classes, online",
      "paragraphs": [
-      "One teacher for one student: the pace adapts to the student. The two websites below are in Arabic first, with versions in other languages."
+      "One teacher, one student: the pace adapts to the student. The two websites below are mainly in Arabic, with versions in other languages."
      ],
      "points": [
-      "**Noor Elbayan Academy.** Live one-to-one classes, for all ages. The website is in Arabic, with versions in French and English.",
-      "**Quran Web Learning.** One-to-one Quran and Arabic classes, for children and adults, with women teachers for the programmes for women. The website is available in Arabic, English, French and German."
+      "**Noor Elbayan Academy.** Live one-to-one classes, for all ages. The website is in Arabic, with French and English versions.",
+      "**Quran Web Learning.** One-to-one Quran and Arabic classes for children and adults, with women teachers for the women’s programmes. The website is in Arabic, English, French and German."
      ],
      "links": [
       {
@@ -1642,12 +1666,12 @@
     },
     {
      "id": "seul",
-     "title": "For working on your own",
+     "title": "For studying on your own",
      "paragraphs": [
-      "Tools for revising or memorising between sessions, or alongside teaching."
+      "Tools for revising or memorising between sessions, or alongside a teacher."
      ],
      "points": [
-      "**House of Quran.** Online tools for word-by-word recitation and memorisation, usable without installing anything. The interface is available in English, Arabic, Dutch and French."
+      "**House of Quran.** Online tools for word-by-word recitation and memorisation, with nothing to install. The interface is in English, Arabic, Dutch and French."
      ],
      "links": [
       {
@@ -1660,12 +1684,12 @@
      "id": "notre-maniere",
      "title": "Our way",
      "paragraphs": [
-      "A class at Rewayah means an appointed teacher, a fixed schedule and a few students moving forward together. They encourage one another without comparing themselves. The recitation is received by voice, from teacher to student: this is the principle of at-talaqqi.",
-      "This way suits many families, but not all. A one-to-one class, an institute or a tool to use on your own may better fit your situation. Ask your questions before you choose."
+      "At Rewayah, a class means one teacher, fixed times and a few students moving forward together. They encourage one another without comparing themselves. Recitation is passed on by voice, from teacher to student: this is the principle of talaqqi.",
+      "It suits many families, but not all. One-to-one classes, an institute or a tool to use on your own may be a better fit for you. Ask your questions before you choose."
      ],
      "links": [
       {
-       "label": "Rewayah classes",
+       "label": "See the classes",
        "href": "/fr/cours"
       },
       {
@@ -1676,10 +1700,10 @@
     },
     {
      "id": "comment-ecrit",
-     "title": "How this page is written",
+     "title": "How we write this page",
      "paragraphs": [
-      "Each description repeats what the website says about itself, as consulted on 3 November 2026. The websites are grouped by format, then listed in alphabetical order: no ranking, no prices, nothing in return. We do not ask for a link back.",
-      "Is a description inaccurate, or has a website changed? Write to us and we will correct it."
+      "Each description repeats what the website says about itself, as read on 3 November 2026. Websites are grouped by format, then listed alphabetically: no ranking, no prices, nothing in return. We do not ask for a link back.",
+      "Is something inaccurate, or has a website changed? Write to us and we will correct it."
      ],
      "links": [
       {
@@ -1690,37 +1714,36 @@
     }
    ],
    "cta": {
-    "label": "Discover the classes",
+    "label": "See the classes",
     "href": "/fr/cours"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/aide": {
-   "title": "Help and frequently asked questions | Rewayah Academy",
-   "description": "Answers to questions about classes, enrolment, families and Rewayah Academy support.",
-   "h1": "Help and frequently asked questions",
-   "intro": "Practical answers about learning, your household and the next steps.",
+   "title": "Help and common questions | Rewayah Academy",
+   "description": "Answers about our online Quran classes: enrolment, payment, sessions, absences, and how to reach us.",
+   "h1": "Help and common questions",
+   "intro": "Questions families and adults ask us, from enrolment to the sessions themselves.",
    "sections": [
     {
      "id": "inscription",
-     "title": "How do I start an enrolment?",
+     "title": "How do I enrol?",
      "paragraphs": [
-      "Open the Rewayah app. If you don’t have an account yet, the app will guide you to sign up.",
-      "See the detailed steps on the How it works page."
+      "In the Rewayah app: you answer a few questions about the student, which takes about two minutes, then give your email address. We read every request and reply to you."
      ],
      "links": [
       {
-       "label": "How it works",
+       "label": "How to enrol, step by step",
        "href": "/fr/comment-ca-marche"
       }
      ]
     },
     {
      "id": "horaire",
-     "title": "Does choosing a schedule confirm a place?",
+     "title": "Is my place booked once I choose a time?",
      "paragraphs": [
-      "No. Choosing a schedule shows your preference, without reserving a place. The management then forms the class, appoints its teacher and writes to you at every step."
+      "Not yet. We confirm the class, appoint its teacher and keep you informed at every step."
      ]
     },
     {
@@ -1731,10 +1754,17 @@
      ]
     },
     {
+     "id": "premier-mois",
+     "title": "When do I pay for the first month?",
+     "paragraphs": [
+      "When you send your request for a class time. We hold it for the student, and it only starts with the first session. If the class does not open, or if you withdraw your request before the first session, you get it back in full."
+     ]
+    },
+    {
      "id": "mineur",
      "title": "Can a child enrol on their own?",
      "paragraphs": [
-      "No. A minor does not join classes without an authorised adult guardian. The guardian makes the enrolment decisions."
+      "No. A parent or guardian enrols them, manages their access to classes and remains responsible for them."
      ],
      "links": [
       {
@@ -1744,41 +1774,93 @@
      ]
     },
     {
-     "id": "tarif",
-     "title": "Where can I check the price?",
+     "id": "duree",
+     "title": "How long do the basics take?",
+     "links": [
+      {
+       "label": "See the timings for each age group",
+       "href": "/fr/cours#duree"
+      }
+     ],
+     "generated": "phrase-durees"
+    },
+    {
+     "id": "heure",
+     "title": "What time are the sessions?",
      "paragraphs": [
-      "Prices are on the Prices page, before tax. The exact amount is shown before you pay."
+      "The app always shows them in your local time. Classes follow Makkah time, which never changes: when the clocks change in your country, your class time changes too."
+     ]
+    },
+    {
+     "id": "appareil",
+     "title": "What do I need for the sessions?",
+     "paragraphs": [
+      "A tablet or a computer is best: the page of the Quran is easier to read. A phone works too. You also need an internet connection and a quiet place."
+     ]
+    },
+    {
+     "id": "absence",
+     "title": "What if a student misses a session?",
+     "paragraphs": [
+      "They catch up on their own before the next one, with the documents in the Library. Their place stays reserved, so the session is not refunded."
+     ]
+    },
+    {
+     "id": "remplacement",
+     "title": "What if the teacher is away?",
+     "paragraphs": [
+      "We look for a replacement among our teachers. If the session is cancelled, it is moved to another date."
+     ]
+    },
+    {
+     "id": "observation",
+     "title": "Can I sit in on my child’s sessions?",
+     "paragraphs": [
+      "Yes, silently and for a few minutes, when the class is open to observers."
      ],
      "links": [
       {
-       "label": "Pricing information",
+       "label": "How sitting in works",
+       "href": "/fr/familles#observer"
+      }
+     ]
+    },
+    {
+     "id": "tarif",
+     "title": "Where can I see the price?",
+     "paragraphs": [
+      "On the Prices page, with the family discounts and a calculator. You see the exact amount before you pay."
+     ],
+     "links": [
+      {
+       "label": "See prices",
        "href": "/fr/tarifs"
       }
      ]
     },
     {
-     "id": "support",
-     "title": "How do I contact support?",
+     "id": "arreter",
+     "title": "How do I stop the classes?",
      "paragraphs": [
-      "For an access problem or a question about your space, write to support@rewayahacademy.com."
+      "You can stop whenever you like, without giving a reason and at no cost. Classes continue until the end of the month you have already paid for."
+     ],
+     "links": [
+      {
+       "label": "Cancellations and refunds",
+       "href": "/fr/legal/annulation-remboursement"
+      }
+     ]
+    },
+    {
+     "id": "support",
+     "title": "How do I contact you?",
+     "paragraphs": [
+      "Write to support@rewayahacademy.com. For an invoice: invoices@rewayahacademy.com."
      ],
      "links": [
       {
        "label": "Write to support",
        "href": "mailto:support@rewayahacademy.com"
-      }
-     ]
-    },
-    {
-     "id": "facturation",
-     "title": "Who do I ask about an invoice?",
-     "paragraphs": [
-      "For a billing question, write to invoices@rewayahacademy.com."
-     ],
-     "links": [
-      {
-       "label": "Contact billing",
-       "href": "mailto:invoices@rewayahacademy.com"
       }
      ]
     }
@@ -1792,9 +1874,9 @@
   },
   "/fr/avis": {
    "title": "Reviews from families and students | Rewayah Academy",
-   "description": "Reviews from parents and adult students of Rewayah Academy, read by the management before they are published.",
+   "description": "What parents and adult students say about Rewayah Academy. We read every review before it is published, and we never edit it.",
    "h1": "Reviews from families and students",
-   "intro": "The words of the people who learn with us, published exactly as they were written.",
+   "intro": "What the people who learn with us have to say, published exactly as they wrote it.",
    "sections": [
     {
      "id": "avis",
@@ -1805,9 +1887,9 @@
      "id": "transparence",
      "title": "How reviews are collected",
      "paragraphs": [
-      "Reviews are collected through a personal link that the management sends to enrolled families and adult students. It requires no account and no sign-in.",
-      "Every review is read by the management before it is published. The text is never changed: it is published as it is, or it is not published.",
-      "A review is only turned down for one of these reasons: insults, another person’s personal data, advertising, being off topic, or being a duplicate. Negative reviews written respectfully are published.",
+      "We send enrolled families and adult students a personal link. They need no account and do not have to sign in.",
+      "We read every review before it is published. We never change the text: it is published as it is, or not at all.",
+      "We turn a review down only for one of these reasons: insults, someone else’s personal data, advertising, being off topic, or being a duplicate. Negative reviews are published, as long as they are respectful.",
       "To have your review removed, write to support@rewayahacademy.com."
      ],
      "links": [
@@ -1819,17 +1901,17 @@
     }
    ],
    "cta": {
-    "label": "Discover the classes",
+    "label": "See the classes",
     "href": "/fr/cours"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/recrutement": {
-   "title": "Recruitment | Rewayah Academy",
-   "description": "Teaching the Quran with Rewayah Academy, and how to apply.",
-   "h1": "Working with Rewayah Academy",
-   "intro": "Rewayah Academy recruits Quran teachers. Here is how to teach with us, and how to write to us.",
+   "title": "Teach the Quran online | Rewayah Academy",
+   "description": "Teach the Quran online in small classes: how it works at Rewayah Academy, and how to apply.",
+   "h1": "Work with Rewayah Academy",
+   "intro": "Rewayah Academy recruits Quran teachers, men and women. Here is how teaching with us works, and how to apply.",
    "sections": [
     {
      "id": "postes",
@@ -1839,96 +1921,96 @@
     },
     {
      "id": "enseignants",
-     "title": "Teaching",
+     "title": "Your application",
      "paragraphs": [
-      "Your application should allow us to assess your skills and the languages you teach in.",
-      "We read every application."
+      "Apply in the app: at the first question, choose “Teach”. Tell us what you have memorised and studied, and which languages you teach in.",
+      "We read every application. We get in touch when we need someone, which depends on how many students enrol and on the languages of the classes."
      ]
     },
     {
      "id": "autres-competences",
      "title": "Other skills",
      "paragraphs": [
-      "From time to time, we also look for other skills: communication, administration, teaching methods, technical work. You can tell us about them during your application.",
-      "This is optional: it changes nothing in your teacher application, and it does not promise any assignment. Other needs may come up."
+      "From time to time we also need other skills: communication, administration, teaching methods or technical work. You can mention yours in your application.",
+      "This is optional. It does not affect your application to teach, and it is not a promise of work. Other needs may come up."
      ]
     },
     {
      "id": "candidature",
-     "title": "Information or application",
+     "title": "Any questions?",
      "paragraphs": [
-      "For a question about recruitment or an unsolicited application, write to recrutement@rewayahacademy.com. Do not send an identity document by e-mail: you will be asked for it later, in the app."
+      "Write to recrutement@rewayahacademy.com. Please do not email an identity document: we will ask you for it later, in the app."
      ],
      "links": [
       {
-       "label": "Write to the recruitment team for information",
+       "label": "Write to the recruitment team",
        "href": "mailto:recrutement@rewayahacademy.com"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Ask about recruitment",
-    "href": "mailto:recrutement@rewayahacademy.com"
+    "label": "Apply now",
+    "href": "/connexion"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/contact": {
-   "title": "Contact Rewayah Academy",
-   "description": "How to reach Rewayah Academy for general questions, support, recruitment and billing.",
+   "title": "Contact Rewayah Academy: WhatsApp and email",
+   "description": "Reach Rewayah Academy on WhatsApp or by email: a question before you enrol, help with your account, an invoice, recruitment.",
    "h1": "Contact Rewayah Academy",
-   "intro": "Choose the address that matches your request.",
+   "intro": "Choose the address that fits your question.",
    "sections": [
     {
-     "id": "general",
-     "title": "General or institutional question",
-     "paragraphs": [
-      "For a general or institutional question: contact@rewayahacademy.com."
-     ],
-     "links": [
-      {
-       "label": "Write to contact@rewayahacademy.com",
-       "href": "mailto:contact@rewayahacademy.com"
-      }
-     ]
-    },
-    {
      "id": "support",
-     "title": "Access and support for families",
+     "title": "Your account",
      "paragraphs": [
-      "For an access problem or a question about your space: support@rewayahacademy.com."
+      "Trouble signing in, or a question about a profile or a session."
      ],
      "links": [
       {
-       "label": "Write to support@rewayahacademy.com",
+       "label": "support@rewayahacademy.com",
        "href": "mailto:support@rewayahacademy.com"
       }
      ]
     },
     {
-     "id": "recrutement",
-     "title": "Applications",
+     "id": "facturation",
+     "title": "An invoice or a payment",
      "paragraphs": [
-      "For recruitment: recrutement@rewayahacademy.com."
+      "You need an invoice, or want to understand a payment."
      ],
      "links": [
       {
-       "label": "Write to recrutement@rewayahacademy.com",
-       "href": "mailto:recrutement@rewayahacademy.com"
+       "label": "invoices@rewayahacademy.com",
+       "href": "mailto:invoices@rewayahacademy.com"
       }
      ]
     },
     {
-     "id": "facturation",
-     "title": "Billing",
+     "id": "general",
+     "title": "Anything else",
      "paragraphs": [
-      "For invoices and billing questions: invoices@rewayahacademy.com."
+      "Mosques, associations, press and partners."
      ],
      "links": [
       {
-       "label": "Write to invoices@rewayahacademy.com",
-       "href": "mailto:invoices@rewayahacademy.com"
+       "label": "contact@rewayahacademy.com",
+       "href": "mailto:contact@rewayahacademy.com"
+      }
+     ]
+    },
+    {
+     "id": "recrutement",
+     "title": "Teaching with us",
+     "paragraphs": [
+      "A question about recruitment. Applications are made in the app."
+     ],
+     "links": [
+      {
+       "label": "recrutement@rewayahacademy.com",
+       "href": "mailto:recrutement@rewayahacademy.com"
       }
      ]
     },
@@ -1936,7 +2018,7 @@
      "id": "verification",
      "title": "Verify a document",
      "paragraphs": [
-      "You are holding a certificate, a receipt, a contract or a card from the academy: check here that it really comes from us."
+      "Do you have a certificate, a receipt, a contract or a card from the academy? Check here that it really came from us."
      ],
      "links": [
       {
@@ -1949,18 +2031,18 @@
      "id": "limites",
      "title": "How to reach us",
      "paragraphs": [
-      "Write to us by e-mail, or on WhatsApp at +44 20 4620 6465."
+      "Write to us by email, or on WhatsApp at +44 20 4620 6465."
      ],
      "links": [
       {
-       "label": "Write on WhatsApp",
+       "label": "Message us on WhatsApp",
        "href": "https://wa.me/442046206465"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Write with a general question",
+    "label": "Send a general question",
     "href": "mailto:contact@rewayahacademy.com"
    },
    "indexable": true,
@@ -1968,52 +2050,52 @@
   },
   "/fr/protection-des-enfants": {
    "title": "Child protection | Rewayah Academy",
-   "description": "How Rewayah Academy protects students who are minors, and how to report a concern.",
+   "description": "How Rewayah Academy protects children in its classes, and how to report a concern.",
    "h1": "Child protection",
-   "intro": "Version 2026-10-v1, text of 18 October 2026. Students who are minors attend their classes under the responsibility of an adult. Here are the rules we apply and how to tell us about a concern.",
+   "intro": "Version 2026-10-v1, dated 18 October 2026. An adult is responsible for every child who attends our classes. Here are the rules we follow, and how to tell us if something worries you.",
    "sections": [
     {
      "id": "s1",
      "title": "A responsible adult",
      "paragraphs": [
-      "A child does not access classes without an authorised adult guardian. Enrolment, consents and payments are the guardian’s responsibility.",
-      "The child plan covers ages 6 to 17. No minor is placed in an adult Class.",
-      "From age 6 to 9, the Guided interface is switched on by default: simpler screens, with large buttons."
+      "No child can access classes without an authorised adult: their parent or guardian. That adult is responsible for enrolment, consents and payments.",
+      "The children’s plan covers ages 6 to 17. No minor is placed in an adult Class.",
+      "For ages 6 to 9, the Guided interface is on by default: simpler screens, with large buttons."
      ]
     },
     {
      "id": "s2",
      "title": "During sessions",
      "paragraphs": [
-      "The child attends classes with a small number of students and the same appointed teacher.",
-      "There is no public link to a classroom. You enter through your account, with access granted by the server.",
-      "The parent can silently observe their child’s class. The child concerned is informed.",
+      "Children learn in a small class, with the same teacher.",
+      "There is no public link to a classroom. You join through your account, once the server has checked your access.",
+      "Parents can silently sit in on their child’s session. The child is told when a parent is there.",
       "A quality reviewer may attend sessions. A notice in the classroom says so.",
-      "Classes are not recorded at present. If this changes, the guardian will be informed beforehand."
+      "Classes are not currently recorded. If that changes, the parent or guardian will be told beforehand."
      ]
     },
     {
      "id": "s3",
      "title": "Teachers",
      "paragraphs": [
-      "Teachers sign a contract and a monitoring policy. Their identity document is kept in a private space, separate from the photos visible in class."
+      "Teachers sign a contract and a monitoring policy. Their identity document is kept in a private space, separate from the photos shown in class."
      ]
     },
     {
      "id": "s4",
-     "title": "The child’s information",
+     "title": "Your child’s information",
      "paragraphs": [
-      "A child’s information is neither public nor visible to other families.",
+      "A child’s information is never public, and other families cannot see it.",
       "The student’s personal code stays on their device.",
-      "See also the Privacy text."
+      "See also our Privacy page."
      ]
     },
     {
      "id": "s5",
      "title": "Telling us about a concern",
      "paragraphs": [
-      "If something worries you, write to us. Say what you saw, when, and in which Class.",
-      "In case of immediate danger, contact your country’s emergency services first.",
+      "If something worries you, write to us. Tell us what you saw, when, and in which Class.",
+      "If a child is in immediate danger, contact the emergency services in your country first.",
       "For any question, write to support@rewayahacademy.com."
      ],
      "links": [
@@ -2033,49 +2115,50 @@
   },
   "/fr/legal/mentions": {
    "title": "Legal notice | Rewayah Academy",
-   "description": "Who runs Rewayah Academy and how to reach it.",
+   "description": "Who runs Rewayah Academy, and how to reach us.",
    "h1": "Legal notice",
-   "intro": "Version 2026-10-v1, text of 18 October 2026. Here is who runs Rewayah Academy and how to reach it.",
+   "intro": "Version 2026-12-v1, dated 24 December 2026. Who runs Rewayah Academy, and how to reach us.",
    "sections": [
     {
      "id": "s1",
      "title": "Who runs the service",
      "paragraphs": [
-      "Rewayah Academy offers Quran classes by video, in stable Classes: the same students, a schedule that comes back every week and an appointed teacher.",
-      "Company: Rewayah Academy Ltd",
-      "Company number: 16624644, England and Wales",
+      "Rewayah Academy offers live Quran classes by video call. Each Class keeps the same students, the same weekly schedule and the same teacher.",
+      "Registered name: Rewayah Academy Ltd",
+      "Registered number: 16624644, England and Wales",
       "Registered office: 71-75 Shelton Street, Covent Garden, London WC2H 9JQ, United Kingdom"
      ]
     },
     {
      "id": "s2",
-     "title": "Reaching us",
+     "title": "How to reach us",
      "paragraphs": [
-      "A single address for your questions about the service, about these texts and about your information.",
-      "For any question, write to support@rewayahacademy.com."
+      "There is one address for any question about the service, about these documents or about your information.",
+      "Write to support@rewayahacademy.com."
      ]
     },
     {
      "id": "s3",
      "title": "Hosting and technical services",
      "paragraphs": [
-      "The service relies on technical providers: hosting of the web pages, the database and account sign-in, video for the sessions, private file storage and a payment provider.",
+      "We rely on technical providers for web hosting, the database and account sign-in, video for the sessions, private file storage and payments.",
       "Database and account sign-in: Supabase Inc. (supabase.com). App and web pages: Vercel Inc. (vercel.com). Domain name: Cloudflare, Inc. (cloudflare.com).",
-      "The database is hosted in Ireland, in the European Union. Other providers may process some information outside the United Kingdom: these transfers follow the safeguards provided for by law."
+      "The database is hosted in Ireland, in the European Union. Other providers may process some information outside the United Kingdom; those transfers are covered by the safeguards the law requires."
      ]
     },
     {
      "id": "images",
      "title": "Images on this website",
      "paragraphs": [
-      "The images on this website are illustrations, except for the photos of the founders."
+      "The photos on this website are of the academy’s founders.",
+      "The app screens are real screenshots; the names, classes and times in them are for demonstration only."
      ]
     },
     {
      "id": "s4",
-     "title": "These texts",
+     "title": "Our legal documents",
      "paragraphs": [
-      "Each legal text carries its version and its date, shown at the top of the page. When a text changes, the new version replaces the old one on the date indicated."
+      "Every legal document shows its version and its date at the top of the page. When a document changes, the new version replaces the old one from the date shown."
      ]
     }
    ],
@@ -2088,26 +2171,26 @@
   },
   "/fr/legal/conditions": {
    "title": "Terms of use and sale | Rewayah Academy",
-   "description": "The rules for using the service and for the sale of Rewayah Academy courses.",
+   "description": "The rules for using Rewayah Academy and for buying its classes.",
    "h1": "Terms of use and sale",
-   "intro": "Version 2026-12-v1, text of 24 December 2026. These terms apply as soon as you create an account or enrol a student. Read them in full; they are short.",
+   "intro": "Version 2026-12-v1, dated 24 December 2026. These terms apply as soon as you create an account or enrol a student. Please read them in full: they are short.",
    "sections": [
     {
      "id": "s1",
      "title": "The service",
      "paragraphs": [
-      "Rewayah Academy offers Quran classes by video. Each student is placed in a Class: a small number of students, a recurring schedule and an appointed teacher.",
-      "There are two plans: the child plan, from 6 to 17 years old, and the adult plan, from 18 years old. No minor is placed in an adult Class.",
-      "One-to-one lessons are for one student only, on request. Their length, frequency and price are confirmed in writing before you pay.",
-      "A Class opens when enough students are enrolled. Until then, you are on the waiting list and nothing is charged."
+      "Rewayah Academy offers live Quran classes by video call. Each student is placed in a Class: a small number of students, a fixed weekly schedule and one regular teacher.",
+      "There are two plans: the children’s plan, for ages 6 to 17, and the adult plan, from age 18. No minor is placed in an adult Class.",
+      "Private lessons are for one student only, on request. Their length, frequency and price are confirmed in writing before you pay.",
+      "A Class opens once enough students have enrolled. You pay for the first month when you send your request for a time slot: we hold it for the student, and it only starts with the first session."
      ]
     },
     {
      "id": "s2",
-     "title": "Account and access",
+     "title": "Your account and access",
      "paragraphs": [
-      "A child is enrolled and followed by an adult guardian, who decides for them. See the Child protection text.",
-      "You give accurate information and keep your access details to yourself. You enter a session through your account, never through a public link."
+      "A child is enrolled by an adult, their parent or guardian, who follows their progress and makes decisions for them. See Child protection.",
+      "You must give accurate information and keep your sign-in details to yourself. You join sessions through your account, never through a public link."
      ],
      "links": [
       {
@@ -2120,29 +2203,29 @@
      "id": "s3",
      "title": "Sessions",
      "paragraphs": [
-      "Sessions take place at a fixed time, with the same teacher. Being present and on time is part of the commitment.",
-      "A shortened session is still due if the student was present long enough. A session cancelled by the academy or by the teacher is moved to another date.",
-      "A quality reviewer may attend sessions without being seen. Classes are not recorded at present; if this changes, we will tell you beforehand.",
-      "The parent can silently observe their child’s session when the class is open to observers: two visits of at most two minutes per session, so four minutes at most. A visit you leave early still counts. The child and the teacher are told; the other students see nothing."
+      "Sessions take place at a fixed time, with the same teacher. Attending, and being on time, is part of the commitment.",
+      "A session that is cut short counts as a full session if the student was present for long enough, so it is not refunded. A session cancelled by the academy or by the teacher is moved to another date.",
+      "A quality reviewer may attend sessions without being seen. Classes are not currently recorded; if that changes, we will tell you beforehand.",
+      "When the class is open to observers, parents can silently sit in on their child’s session: {visites}. A visit counts even if you leave early. The child and the teacher are told; the other students see nothing."
      ]
     },
     {
      "id": "s4",
      "title": "Prices and payment",
      "paragraphs": [
-      "Prices are shown on the Prices page and in the app, when you choose a plan. They are in US dollars and before tax.",
-      "Each month is a separate purchase: you pay for it yourself in the app. Discounts are calculated by the system on the household’s invoice.",
-      "Payment goes through a payment provider.",
-      "There is no free trial. You pay at the start. If the class is not right for you, you can stop within 14 days of payment: we refund what you paid, minus the sessions already attended.",
-      "To stop, get a refund or pay late, see the Cancellation and refund text."
+      "Prices are shown on the Prices page of the website, in US dollars. No tax is currently added, so the price you see is the price you pay. If tax ever has to be added in your country, we will show it before you pay.",
+      "Each month is a separate purchase. Nothing is charged automatically: you make each payment yourself. The system works out any discounts on your family’s invoice.",
+      "Payments are handled by a payment provider.",
+      "There is no free trial. You pay at the start. If the class is not right for you, you can stop within 14 days of your first payment, and we refund what you paid, less the price of the sessions already attended.",
+      "For stopping, refunds and late payment, see Cancellations and refunds."
      ],
      "links": [
       {
-       "label": "See the prices",
+       "label": "See prices",
        "href": "/fr/tarifs"
       },
       {
-       "label": "Cancellation and refund",
+       "label": "Cancellations and refunds",
        "href": "/fr/legal/annulation-remboursement"
       }
      ]
@@ -2151,14 +2234,14 @@
      "id": "s5",
      "title": "Respect in sessions",
      "paragraphs": [
-      "Everyone behaves respectfully towards the teacher and the other students, in words as in actions."
+      "Everyone must treat the teacher and the other students with respect, in what they say and in what they do."
      ]
     },
     {
      "id": "s6",
      "title": "Your information",
      "paragraphs": [
-      "How we use your information is explained in the Privacy text."
+      "The Privacy page explains how we use your information."
      ],
      "links": [
       {
@@ -2171,8 +2254,8 @@
      "id": "s7",
      "title": "Governing law",
      "paragraphs": [
-      "The law of England and Wales, and the courts of England and Wales. If you are a consumer, you keep the protection of the mandatory rules of your country of residence.",
-      "Right of withdrawal: you can cancel within 14 days of payment, without giving a reason. You are then refunded what you paid, minus the sessions already attended (see the Cancellation and refund text)."
+      "These terms are governed by the law of England and Wales, and the courts of England and Wales have jurisdiction. If you are a consumer, you keep the protection of the mandatory rules of the country where you live.",
+      "Right to cancel: you can cancel within 14 days of your first payment, without giving a reason. We then refund what you paid, less the price of the sessions already attended (see Cancellations and refunds)."
      ]
     }
    ],
@@ -2184,73 +2267,73 @@
    "status": "ready"
   },
   "/fr/legal/annulation-remboursement": {
-   "title": "Cancellation and refund | Rewayah Academy",
-   "description": "Stopping, getting a refund, and what happens if a payment does not arrive.",
-   "h1": "Cancellation and refund",
-   "intro": "Version 2026-12-v1, text of 24 December 2026. You can stop whenever you want. Here is what is refunded, what is not, and what happens if a payment does not arrive.",
+   "title": "Cancellations and refunds | Rewayah Academy",
+   "description": "How to stop, what is refunded, and what happens if a payment does not arrive.",
+   "h1": "Cancellations and refunds",
+   "intro": "Version 2026-12-v1, dated 24 December 2026. You can stop whenever you like. Here is what we refund, what we do not, and what happens if a payment does not arrive.",
    "sections": [
     {
      "id": "s1",
-     "title": "Withdrawal period",
+     "title": "The cancellation period",
      "paragraphs": [
-      "You pay at the start. If the class is not right for you, you can stop within 14 days of payment: we refund what you paid, minus the sessions already attended.",
-      "There is no free trial. The withdrawal period runs from the payment; its length is the one set by the pricing policy in force (Prices page).",
-      "After this period, a month that has started is due."
+      "You pay at the start. If the class is not right for you, you can stop within 14 days of your first payment, and we refund what you paid, less the price of the sessions already attended.",
+      "There is no free trial. The cancellation period starts the day after your first payment, and its length is set by the pricing policy in force (see the Prices page).",
+      "Once the cancellation period is over, any month that has started is payable."
      ]
     },
     {
      "id": "s2",
-     "title": "Stopping the lessons",
+     "title": "Stopping your classes",
      "paragraphs": [
-      "You can stop whenever you want, without giving a reason and at no cost. Lessons continue until the end of the month already paid.",
-      "After the withdrawal period, if you paid several months in advance, stopping remains your right. The months that have started are counted at the normal monthly price, and the rest is refunded.",
-      "If you enrol partway through the month, you pay only for the remaining sessions of that month."
+      "You can stop whenever you like, without giving a reason and at no cost. Classes continue until the end of the month you have already paid for.",
+      "If you paid several months in advance, you still have the right to stop after the cancellation period. The months that have started are charged at the normal monthly price, and we refund the rest.",
+      "If you join partway through a month, you pay only for the sessions left in that month."
      ]
     },
     {
      "id": "s3",
      "title": "Absences and cancelled sessions",
      "paragraphs": [
-      "A missed place is not refunded: it is reserved for the student in a fixed Class.",
-      "A session cancelled by the academy or by the teacher is moved to another date.",
-      "If the Class does not open because not enough students have enrolled, nothing is charged."
+      "A missed session is not refunded, because the student’s place in the Class stays reserved.",
+      "A session cancelled by the academy or by the teacher is moved to another date; once the cancellation period is over, it is not refunded. If the family chooses to stop before that date, the session is neither moved nor refunded.",
+      "If the Class does not open, or if you withdraw your request before the first session, we refund the first month in full."
      ]
     },
     {
      "id": "s4",
      "title": "Late payment",
      "paragraphs": [
-      "Before the month begins, you receive automatic reminders.",
-      "If the month is not paid, the student can still attend during the first days, then access to the sessions stops.",
-      "If the payment still does not arrive, access to sessions and resources is suspended. The space stays open so you can see the profile and the history, and pay. The place is kept for a while.",
-      "After that, the place is released to the waiting list. Coming back remains possible at no cost, in a new Class.",
-      "The exact dates are those of the pricing policy in force (Prices page)."
+      "Before the month begins, we send you automatic reminders.",
+      "If the month has not been paid for, the student can still attend for the first few days, then access to sessions stops.",
+      "If payment still does not arrive, access to sessions and resources is suspended. Your account stays open so that you can see the student’s profile and history, and pay. We hold the place for a while.",
+      "After that, the place goes to the waiting list. The student can still come back, in a new Class, with no extra fee.",
+      "The exact dates are set by the pricing policy in force (see the Prices page)."
      ]
     },
     {
      "id": "s5",
      "title": "Moving to the adult plan",
      "paragraphs": [
-      "A student who turns 18 moves to the adult plan the following month. The parent is told in advance."
+      "A student who turns 18 moves to the adult plan the following month. We tell the parent or guardian in advance."
      ]
     },
     {
      "id": "litige",
      "title": "Disputing a payment with your bank",
      "paragraphs": [
-      "If you dispute a payment with your bank, the payment provider takes the money back from the academy as soon as the review begins. Access for the students concerned is then suspended during the review.",
-      "If the bank rules in the academy’s favour, access is restored.",
-      "If the bank rules in your favour, the payment is treated as a refund of the entire payment. The fees that the payment provider charges the academy for the dispute are added to your household’s balance.",
-      "Before disputing, write to us: asking the academy for a refund costs nothing."
+      "If you dispute a payment with your bank, the payment provider takes the money back from the academy as soon as the review starts. Access is then suspended for the students concerned while the review is under way.",
+      "If the bank decides in the academy’s favour, access is restored.",
+      "If the bank decides in your favour, the payment is treated as refunded in full. The fees that the payment provider charges the academy for the dispute are then charged to you: we add them to the amount your family owes.",
+      "Before you dispute a payment, write to us: asking us for a refund costs nothing."
      ]
     },
     {
      "id": "s6",
-     "title": "Making a request",
+     "title": "How to stop or ask for a refund",
      "paragraphs": [
-      "To stop or to ask for a refund, write to us with the name on the account and the reason.",
-      "For any question, write to support@rewayahacademy.com.",
-      "The refund is made to the payment method used, within 14 days of your request."
+      "To stop or to ask for a refund, write to us with the name on the account and, if you wish, the reason.",
+      "Write to support@rewayahacademy.com.",
+      "We make the refund to the payment method you used, within 14 days of your request."
      ],
      "links": [
       {
@@ -2271,7 +2354,7 @@
    "title": "Privacy | Rewayah Academy",
    "description": "What information Rewayah Academy keeps, why, and your rights.",
    "h1": "Privacy",
-   "intro": "Version 2026-11-v2, text of 20 November 2026. We keep only what is needed to run the classes. Here is what information, why, and how to control it.",
+   "intro": "Version 2026-11-v2, dated 20 November 2026. We keep only what we need to run the classes. Here is what we keep, why, and how you stay in control of it.",
    "sections": [
     {
      "id": "s1",
@@ -2292,26 +2375,26 @@
      "id": "s2",
      "title": "What we collect",
      "paragraphs": [
-      "To create an account: name, e-mail address, interface language, country of residence and time zone.",
-      "For a student: date of birth, which is used to choose the right plan and the rules that apply to minors.",
-      "Optional: photo, phone number, address, level, schedule preferences.",
+      "To create an account: name, email address, interface language, country of residence and time zone.",
+      "For a student: date of birth, which we use to choose the right plan and the rules that apply to minors.",
+      "Optional: photo, phone number, address, level and preferred times.",
       "During classes: attendance, the class logbook and the student’s progress.",
-      "To pay: the months paid and the invoices. The payment itself goes through a payment provider.",
+      "For payment: the months paid for and the invoices. The payment itself goes through a payment provider.",
       "For a teacher: an identity document, kept separately in a private space.",
-      "Your consents: the version of each text you accepted and the date.",
-      "Technical error reports, with no screenshot, no name and no identity."
+      "Your consents: the version of each document you accepted, and the date.",
+      "Technical error reports, with no screenshot, no name and no identity details."
      ]
     },
     {
      "id": "s3",
      "title": "Why we use it",
      "paragraphs": [
-      "To form the Classes and run the classes.",
+      "To put Classes together and run them.",
       "To follow attendance and progress.",
-      "To bill the lessons.",
+      "To invoice the classes.",
       "To protect students and check the quality of sessions.",
-      "To fix breakdowns.",
-      "To answer your messages faster, with the help of a digital assistant (see “Who sees what”)."
+      "To fix faults.",
+      "To answer your messages faster, with the help of an AI assistant (see “Who sees what”)."
      ]
     },
     {
@@ -2319,61 +2402,61 @@
      "title": "Who sees what",
      "paragraphs": [
       "A family sees only its own information. A child’s information is never public and is never shown to other families.",
-      "Teachers see their own students and Classes. The management sees what is needed to manage enrolments, Classes and payments. These access rights are set on the server.",
-      "A quality reviewer may attend sessions. Sensitive access is recorded in a log.",
-      "A digital assistant, called Praxis, helps the academy answer families and candidates in the app's messaging. Its profile states that it is an artificial intelligence. The academy is helped by an AI assistant. It reads your application and your messages, except your contact details, your identity document, your photo and your payment details. It may write to you, ask you questions about your background and your way of teaching, and prepare an opinion for the management. Every decision on your application is made by the management. It reads no conversation in which a child takes part, nor identity documents, nor payments. It never writes to a child and sends no email. It works under the responsibility of the management, which can stop it at any time."
+      "Teachers see their own students and Classes. The academy’s management sees what it needs to handle enrolments, Classes and payments. These access rights are enforced on the server.",
+      "A quality reviewer may attend sessions. Access to sensitive information is logged.",
+      "An AI assistant, called Praxis, helps us answer families and candidates in the app’s messaging. Its profile states that it is an AI. It reads your application and your messages, but not your contact details, your identity document, your photo or the details we use to pay you. It may write to you, ask about your background and how you teach, and prepare an opinion for the academy’s management, who make every decision on your application. The assistant does not read any conversation that includes a child, any identity document or any payment information. It never writes to a child and never sends emails. The management is responsible for it and can stop it at any time."
      ]
     },
     {
      "id": "s5",
      "title": "Live sessions and recording",
      "paragraphs": [
-      "Video goes through a specialised service. Access to a session is granted by the server, for that session only and for a short time.",
-      "At present, the app does not record classes. If recording comes back, we will tell you beforehand why, how long it is kept and who can access it, and we will ask for your consent.",
-      "A notice in the classroom reminds everyone that a quality-check visit is possible."
+      "Video goes through a specialist service. The server grants access to each session, for that session only and for a short time.",
+      "The app does not currently record classes. If recording returns, we will first tell you why, how long recordings are kept and who can access them, and we will ask for your consent.",
+      "A notice in the classroom reminds everyone that a quality check may take place."
      ]
     },
     {
      "id": "s6",
      "title": "Where your information is",
      "paragraphs": [
-      "We use a web page host, a database with account sign-in, a video service, private file storage, a payment provider and an error-reporting service. They process your information on our behalf, for these reasons only.",
-      "To protect sign-in against bots, we use Cloudflare Turnstile (Cloudflare, Inc.). During the check, Cloudflare processes your IP address and technical information about your browser, only for this check and without any advertising cookie. Legal basis: our legitimate interest in securing the service.",
-      "To read and answer, the assistant relies on an artificial intelligence provider. Today, this is Anthropic PBC (Claude), a company established in the United States. The academy may also use, under the same conditions, Google LLC (Gemini) or OpenAI (ChatGPT), both established in the United States; the provider in use is always stated here. The messages the assistant reads are sent to the provider for this reason only. They are not used to train its models and are deleted on its side after 30 days at the latest. This transfer outside the European Union is governed by the standard contractual clauses of the European Commission. We keep for 12 months a record of what the assistant sent, never of the text of the messages you write. The legal basis is our legitimate interest in answering you quickly.",
-      "The database is hosted in Ireland, in the European Union. Other providers may process some information outside the United Kingdom: these transfers follow the safeguards provided for by law."
+      "We use a web host, a database with account sign-in, a video service, private file storage, a payment provider and an error-reporting service. They process your information on our behalf, for these purposes only.",
+      "To protect sign-in against bots, we use Cloudflare Turnstile (Cloudflare, Inc.). During the check, Cloudflare processes your IP address and technical information about your browser, for this check only and with no advertising cookies. Legal basis: our legitimate interest in keeping the service secure.",
+      "To read and reply, the assistant relies on an artificial intelligence provider. Today that is Anthropic PBC (Claude), a company based in the United States. The academy may also use Google LLC (Gemini) or OpenAI (ChatGPT), both based in the United States, under the same conditions; the provider in use is always named here. The messages the assistant reads are sent to the provider for this purpose only. They are not used to train its models, and they are deleted from its systems after 30 days at most. This transfer outside the European Union is covered by the European Commission’s standard contractual clauses. For 12 months, we keep a record of what the assistant has sent; that record never includes the text of the messages you write. The legal basis is our legitimate interest in answering you quickly.",
+      "The database is hosted in Ireland, in the European Union. Other providers may process some information outside the United Kingdom; those transfers are covered by the safeguards the law requires."
      ]
     },
     {
      "id": "s7",
-     "title": "How long",
+     "title": "How long we keep it",
      "paragraphs": [
-      "We keep each type of information for as long as necessary, and no longer. A teacher’s identity document is deleted at the end of a set period. A deletion may be put on hold in the event of a dispute.",
-      "Account and profile: as long as the account exists. After a deletion request and a 14-day cooling-off period, the name, e-mail address and contact details are erased. Invoices and payments: 6 years, as required by UK accounting law. A teacher’s identity document: 90 days at most after verification. Messages: as long as the account exists; after deletion, their author becomes anonymous."
+      "We keep each type of information for as long as we need it, and no longer. A teacher’s identity document is deleted after a set period. Deletion may be paused if there is a dispute.",
+      "Account and profile: for as long as the account exists. When you ask us to delete the account, we wait 14 days in case you change your mind, then erase the name, email address and contact details. Invoices and payments: 6 years, as UK accounting law requires. A teacher’s identity document: 90 days at most after it has been checked. Messages: for as long as the account exists; once the account is deleted, their author becomes anonymous."
      ]
     },
     {
      "id": "s8",
      "title": "Your rights",
      "paragraphs": [
-      "See the information we hold about you.",
-      "Correct it.",
-      "Ask for it to be deleted or limit its use.",
-      "You may at any time ask to speak to the team: a person takes over the conversation and the assistant no longer answers you in it.",
-      "Write to us. We first check that it is really you, or the student’s guardian. You can also contact the data protection authority in your country."
+      "You can see the information we hold about you.",
+      "You can correct it.",
+      "You can ask us to delete it or to limit how we use it.",
+      "You can ask to speak to the team at any time: a person takes over the conversation, and the assistant stops replying to you there.",
+      "Write to us. We first check that it really is you, or the student’s parent or guardian. You can also contact the data protection authority in your country."
      ]
     },
     {
      "id": "s9",
      "title": "Security",
      "paragraphs": [
-      "Access rules are enforced by the server. Identity documents are kept in a private space, separate from photos. No protection is absolute: if you see a problem, write to us."
+      "The server enforces the access rules. Identity documents are kept in a private space, separate from photos. No protection is perfect: if you spot a problem, write to us."
      ]
     },
     {
      "id": "s10",
      "title": "Children",
      "paragraphs": [
-      "A child’s information is provided and managed by their guardian. See the Child protection text."
+      "A child’s information is provided and managed by their parent or guardian. See Child protection."
      ],
      "links": [
       {
@@ -2394,13 +2477,13 @@
    "title": "Cookies | Rewayah Academy",
    "description": "What the Rewayah Academy app and website keep on your device.",
    "h1": "Cookies",
-   "intro": "Version 2026-10-v1, text of 18 October 2026. The app and the website keep very little on your device. Here is what.",
+   "intro": "Version 2026-10-v1, dated 18 October 2026. The app and the website keep very little on your device. Here is what they keep.",
    "sections": [
     {
      "id": "s1",
-     "title": "What it is",
+     "title": "What cookies are",
      "paragraphs": [
-      "A cookie or local data is a small item kept by your browser or your device. It helps a service recognise you or remember a setting."
+      "Cookies and local data are small items kept by your browser or your device. They help a service recognise you or remember a setting."
      ]
     },
     {
@@ -2409,38 +2492,38 @@
      "paragraphs": [
       "Your sign-in session.",
       "Your display preferences, such as language and theme.",
-      "A limited cache, which you can clear.",
+      "A small cache, which you can clear.",
       "On a student’s device, their personal code, which never leaves the device.",
-      "These items are necessary for the app to work."
+      "The app needs these to work."
      ]
     },
     {
      "id": "s3",
      "title": "What we do not use",
      "paragraphs": [
-      "Neither the app nor the website uses advertising cookies or an audience measurement tool.",
-      "Only one thing is counted: when you arrive through a link we have shared, that link gets one more visit. We record neither your name, nor your address, nor your device. Your browser remembers that link for 30 days so that, if you register, we know how you heard about us."
+      "Neither the app nor the website uses advertising cookies or audience measurement tools.",
+      "We count only one thing: when you arrive through a link we have shared, that link gets one more visit. We do not record your name, your address or your device. Your browser remembers the link for 30 days so that, if you enrol, we know how you heard about us."
      ]
     },
     {
      "id": "s4",
      "title": "Error reports",
      "paragraphs": [
-      "When the app crashes, a technical report may be sent to an error-tracking service. It contains no screenshot, no name and no identity."
+      "If the app crashes, it may send a technical report to an error-tracking service. The report contains no screenshot, no name and no identity details."
      ]
     },
     {
      "id": "s5",
-     "title": "Controlling them",
+     "title": "How to control them",
      "paragraphs": [
-      "You can clear the website’s data in your browser settings, or sign out from Account. You will then need to sign in again and redo your display settings."
+      "You can clear the website’s data in your browser settings, or sign out from Account. You will then need to sign in again and choose your display settings again."
      ]
     },
     {
      "id": "s6",
      "title": "Third-party services",
      "paragraphs": [
-      "If you leave Rewayah Academy for another service, for example for payment, that service applies its own rules."
+      "When you go from Rewayah Academy to another service, to pay for example, that service applies its own rules."
      ]
     }
    ],
@@ -2453,30 +2536,30 @@
   },
   "/fr/accessibilite": {
    "title": "Accessibility | Rewayah Academy",
-   "description": "Status of the accessibility checks on the Rewayah Academy website, and how to report a difficulty.",
+   "description": "Where the accessibility checks on the Rewayah Academy website stand, and how to report a difficulty.",
    "h1": "Accessibility of the Rewayah Academy website",
-   "intro": "We want everyone to be able to read and use this website: with a keyboard, with zoom or with assistive technology.",
+   "intro": "We want everyone to be able to read and use this website, whether with a keyboard, zoomed in or with assistive technology.",
    "sections": [
     {
      "id": "engagement",
      "title": "A website more people can use",
      "paragraphs": [
-      "The text can be read without animations or images. Headings follow in order, every link says where it leads, and the pages can be used with a keyboard.",
-      "If your device asks for reduced motion, the website stops its animations. On a small screen or with zoom, the text reflows."
+      "You can read the text without animations or images. Headings follow a clear order, every link says where it goes, and you can use the pages with a keyboard alone.",
+      "If your device asks for reduced motion, the website stops its animations. On a small screen, or when you zoom in, the text adjusts to fit."
      ]
     },
     {
      "id": "etat",
-     "title": "Status of the checks",
+     "title": "Where the checks stand",
      "paragraphs": [
-      "This website has not yet been fully checked against the WCAG 2.2 level AA standard. If a page causes you trouble, write to support@rewayahacademy.com: we will fix it."
+      "This website has not yet been fully checked against WCAG 2.2, level AA. If a page gives you trouble, write to support@rewayahacademy.com and we will fix it."
      ]
     },
     {
      "id": "contact",
      "title": "Reporting a difficulty",
      "paragraphs": [
-      "Describe the page and the difficulty to support@rewayahacademy.com. Do not send any personal information about a child in your report."
+      "Tell us which page and what went wrong, at support@rewayahacademy.com. Please do not include any personal information about a child."
      ],
      "links": [
       {

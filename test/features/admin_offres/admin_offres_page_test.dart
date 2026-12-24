@@ -213,7 +213,7 @@ void main() {
       expect(_cle('carte-enseignants-k-cellule'), findsOneWidget);
       expect(find.text(t.vitrine.classeOuverteF), findsOneWidget);
       expect(find.text(t.vitrine.placeDisponible), findsNWidgets(2));
-      expect(find.text('55\u00a0\$ par mois, hors taxes'), findsNWidgets(3));
+      expect(find.text('55\u00a0\$ par mois'), findsNWidgets(3));
       for (final String k in <String>['k-classe', 'k-offre', 'k-cellule']) {
         expect(
           find.descendant(
@@ -297,7 +297,7 @@ void main() {
       );
       expect(vitrine.profils.last.$1.cohorte, 'adulte_18_plus');
       // Un adulte : le prix lu est celui d'un adulte.
-      expect(find.text('65\u00a0\$ par mois, hors taxes'), findsNWidgets(3));
+      expect(find.text('65\u00a0\$ par mois'), findsNWidgets(3));
     });
 
     testWidgets('« Voir d autres places » ouvre la page suivante', (

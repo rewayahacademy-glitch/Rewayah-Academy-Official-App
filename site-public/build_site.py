@@ -13,6 +13,7 @@ content/direction.json; the pictures and their alt text in content/images.json.
 from __future__ import annotations
 
 import argparse
+import functools
 import html
 import importlib.util
 import json
@@ -40,13 +41,25 @@ def _load_module(name: str):
 
 # Prix lus dans la base au build (public.tarifs_publics), repli sur la decision.
 tarifs_mod = _load_module("bloc_tarifs")
-porte_mod = _load_module("scene_porte")
+# Combien de fois et combien de temps un parent peut ecouter une seance : les reglages, dits dans chaque langue.
+visites_mod = _load_module("bloc_visites")
+# Les images du site : de vrais ecrans de l'application sur l'arche de la marque (cadres.py), une composition par emplacement.
+cadres_mod = _load_module("cadres")
+# Combien de temps durent les bases, par age (content/programme.json, compare a REGLAGES.md par les tests).
+programme_mod = _load_module("bloc_programme")
 # Avis publies lus dans la base au build (public.avis_publics), repli sur content/avis.json.
 avis_mod = _load_module("bloc_avis")
 # La page « Verifier un document » de chaque langue, legere et autonome.
 verifier_mod = _load_module("page_verifier")
 # Langues du site (K-41) : une adresse par langue, pages statiques, aucun script de traduction (fiche SITE-LANGUES).
 langues_mod = _load_module("langues")
+# Les dates s'ecrivent partout de la meme facon : les mois viennent des avis, et une phrase datee est reconnue comme traduite.
+tarifs_mod.MOIS_LANGUES = avis_mod.MOIS_LANGUES
+langues_mod.TEXTES_DES_MODULES[:] = [avis_mod.TEXTES, avis_mod.TEXTES_REPLI, tarifs_mod.PHRASES_DATE,
+                                     {l: {"mois": "\n".join(f"{m}\nde {m} de" for m in mois)} for l, mois in avis_mod.MOIS_LANGUES.items()}]
+# Chaque page porte la seule mise en forme qui peut y jouer, au lieu d'attendre la feuille entiere (23/12/2026).
+feuille_mod = _load_module("feuille")
+partage_mod = _load_module("partage")
 # Contexte de la page en cours de rendu : sa langue, et les langues presentes dans cette construction.
 _LANGUE = {"code": "fr", "disponibles": ["fr"]}
 CONTENT = ROOT / "content" / "pages.json"
@@ -201,8 +214,8 @@ def _t(value: str) -> str:
     return value
 
 
-# Guillemets de chaque langue : l'anglais ecrit “ ”, l'espagnol et le portugais « » sans espace.
-GUILLEMETS = {"fr": ("« ", " »"), "ar": ("« ", " »"), "en": ("“", "”"), "es": ("«", "»"), "pt": ("«", "»")}
+# Guillemets de chaque langue : l'anglais ecrit “ ”, l'espagnol, le portugais et l'arabe « » sans espace.
+GUILLEMETS = {"fr": ("« ", " »"), "ar": ("«", "»"), "en": ("“", "”"), "es": ("«", "»"), "pt": ("«", "»")}
 
 
 def esc(value: object) -> str:
@@ -216,9 +229,15 @@ _PETITS = (r"le|la|les|un|une|des|de|du|à|au|aux|en|et|ou|par|pour|sans|son|sa|
 PETITS_MOTS = re.compile(rf"(?<![\w’'])((?i:{_PETITS})|\d+) (?=\S)")
 
 
+# En arabe, une particule reste avec le mot qu'elle commande (« عن بُعد », « في فصل »).
+PETITS_MOTS_AR = re.compile(r"(?<!\S)(و?(?:في|عن|من|على|إلى|لا|لم|لن|إن|أن|أو|ما|كل|كلّ|بين|مع|بعد|قبل|هل|يا)) (?=\S)")
+
+
 def titre_html(value: str) -> str:
     """Un titre ne finit pas une ligne sur un article, une preposition ou un nombre : espaces insecables."""
     value = _t(value)
+    if _LANGUE["code"] == "ar":
+        return esc(PETITS_MOTS_AR.sub(lambda m: m.group(1) + "\u00a0", value))
     lie = PETITS_MOTS.sub(lambda m: m.group(1) + "\u00a0", re.sub(r" ([:;?!])", "\u00a0\\1", value))
     lie = PETITS_MOTS.sub(lambda m: m.group(1) + "\u00a0", lie)
     lie = lie.replace("Rewayah Academy", "Rewayah\u00a0Academy")
@@ -243,9 +262,14 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 def poser_valeurs(tarifs: dict) -> None:
-    """Les nombres d'une classe, lus une fois dans les tarifs, pour les phrases de toutes les langues (langues.VALEURS)."""
+    """Les nombres que la direction regle (une classe, les visites d'un parent), lus une fois dans les tarifs, pour les phrases
+    de toutes les langues (langues.VALEURS et VALEURS_LANGUES)."""
     c = tarifs_mod.politique_affichee(tarifs)["classes"]
-    langues_mod.poser_valeurs(c["ouvertureMinimum"], c["tailleEnfant"], c["tailleAdulte"], tarifs_mod.offre_individuelle(tarifs))
+    regle = tarifs_mod.regle_visites(tarifs)
+    langues_mod.poser_valeurs(c["ouvertureMinimum"], c["tailleEnfant"], c["tailleAdulte"], tarifs_mod.offre_individuelle(tarifs),
+                              {l: {"visites": visites_mod.clause(regle, l), "visites_article": visites_mod.clause(regle, l, article=True)}
+                               for l in langues_mod.NOMS})
+    tarifs_mod.CLAUSES_VISITES = tuple(visites_mod.clause(r, "fr") for r in (tarifs_mod.VISITES_DECISION, regle))
 
 
 poser_valeurs(tarifs_mod.tarifs_depuis_fichier())   # avant toute construction (tests, apercu d'une page) : ceux du depot
@@ -345,15 +369,23 @@ def load_direction(pages: dict[str, dict]) -> tuple[dict, dict]:
     for ident, image in connues.items():
         if not re.fullmatch(r"[a-z][a-z0-9-]*", ident):
             raise ValueError(f"Invalid image id: {ident}")
-        for champ in ("largeur", "hauteur", "alt"):
+        for champ in ("largeur", "hauteur", "alt", "photo"):
             if not image.get(champ):
                 raise ValueError(f"Image {ident} needs {champ}")
-        for fichier in fichiers_scene(images, ident):
-            if not (ROOT / "assets" / fichier).is_file():
-                raise ValueError(f"Missing picture file: {fichier}")
-        calques = image.get("calques")
-        if calques and calques.get("anime") not in ("tapis", "mains"):
-            raise ValueError(f"Image {ident}: unknown animation {calques.get('anime')}")
+    fichiers = [f for ident in connues for f in fichiers_photo(images, ident)] + [
+        f for nom in images["captures"] for langue in LANGUES_APPLICATION for f in fichiers_capture(images, nom, langue)]
+    for fichier in fichiers:
+        if not (ROOT / "assets" / fichier).is_file():
+            raise ValueError(f"Missing picture file: {fichier}")
+    for nom, app in images["captures"].items():
+        if not app.get("alt") or set(app.get("tailles", {})) != set(LANGUES_APPLICATION):
+            raise ValueError(f"Capture {nom} needs its alt and its size in {LANGUES_APPLICATION}")
+    # Une image du site montre toujours un vrai ecran de l'application, et rien d'autre (cadres.py) : c'est l'ecran qui se decrit.
+    for ident, compositions in cadres_mod.SCENES.items():
+        connues[ident] = {"cadre": True, "largeur": compositions["large"]["largeur"], "hauteur": compositions["large"]["hauteur"]}
+        fautes = cadres_mod.controler(ident)
+        if fautes:
+            raise ValueError(f"Picture {ident}: {' ; '.join(fautes)}")
     if direction.get("ambiance", "clair") not in ("clair", "violet"):
         raise ValueError("direction.json: ambiance must be clair or violet")
     if direction.get("teinte", "violet") not in ("violet", "jour"):
@@ -399,11 +431,18 @@ def load_direction(pages: dict[str, dict]) -> tuple[dict, dict]:
     return direction, images
 
 
-def fichiers_scene(images: dict, ident: str) -> list[str]:
-    """Tous les fichiers publies d'une illustration : l'image entiere et ses calques animables, a chaque largeur."""
-    calques = images["images"][ident].get("calques", {}).get("noms", [])
-    noms = [ident] + ([f"{ident}-fond"] if calques else []) + [f"{ident}-{calque}" for calque in calques]
-    return [f"scene-{nom}-{largeur}.webp" for nom in noms for largeur in image_largeurs(images, ident)]
+# L'application existe en francais, en arabe et en anglais : une page espagnole ou portugaise montre l'ecran anglais, et le dit.
+LANGUES_APPLICATION = ("fr", "ar", "en")
+
+
+def fichiers_photo(images: dict, ident: str) -> list[str]:
+    """Les fichiers publies d'une photo de personne, a chaque largeur."""
+    return [f"scene-{ident}-{largeur}.webp" for largeur in image_largeurs(images, ident)]
+
+
+def fichiers_capture(images: dict, nom: str, langue: str) -> list[str]:
+    """Les fichiers publies d'une capture de l'application, a chaque largeur."""
+    return [f"app-{nom}-{langue}-{largeur}.webp" for largeur in images["captures"][nom]["largeurs"]]
 
 
 def image_largeurs(images: dict, ident: str) -> list[int]:
@@ -443,7 +482,8 @@ def lien_fleche(label: str, href: str) -> str:
               'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     tete, espace, dernier = label.rpartition(" ")
     if "@" in dernier or len(dernier) > 18:
-        return f'<a class="lien-fleche" href="{esc(href)}"><span>{esc(label)}</span>{fleche}</a>'
+        # Sur un petit telephone, une adresse longue se coupe apres son arobase, jamais au milieu de « .com ».
+        return f'<a class="lien-fleche" href="{esc(href)}"><span>{esc(label).replace("@", "@<wbr>")}</span>{fleche}</a>'
     # Un petit mot avant la fin reste avec elle (« des cours », « des enfants »).
     if espace and re.fullmatch(rf"(?i:{_PETITS_TEXTE})", tete.rsplit(" ", 1)[-1]):
         espace = "\u00a0"
@@ -453,48 +493,49 @@ def lien_fleche(label: str, href: str) -> str:
 
 # --- Images ------------------------------------------------------------------
 
-def scene(images: dict, ident: str, tailles: str, css: str = "", prioritaire: bool = False,
-          attributs: str = "") -> str:
-    """Une illustration detouree, en WebP a plusieurs largeurs, legendee comme telle (cahier C.4).
+# La premiere image de la page porte la mention, et elle seule ; remis a zero par render_page.
+_PAGE = {"mention": ""}
+MENTION_CAPTURES = "L’application, avec des données de démonstration."
 
-    Quand l'image a des calques (content/images.json), elle est posee en deux couches : le fond, puis la partie
-    qui bouge. Au repos, les deux couches redonnent exactement l'image entiere ; sans JavaScript ou en mouvement
-    reduit, rien ne bouge."""
-    image = images["images"][ident]
-    largeurs = image_largeurs(images, ident)
-    grande = largeurs[-1]
-    hauteur = round(image["hauteur"] * grande / image["largeur"])
-    chargement = 'fetchpriority="high"' if prioritaire else 'loading="lazy"'
-    porte = image.get("porte")
-    calques = image.get("calques")
-    style = f' style="--fx:{porte[0]};--fy:{porte[1]}"' if porte else ""
-    if image.get("forme") in ("cercle", "arche"):
-        css = f"{css} scene--{image['forme']}".strip()
-    # Un rendu d'un autre style (lot 2) se montre comme un detail, pas comme une scene.
-    if image.get("taille") == "detail":
-        css = f"{css} scene--detail".strip()
 
-    def img(nom: str, alt: str, extra: str = "", charge: str = chargement) -> str:
-        srcset = ", ".join(f"{ASSETS}/scene-{nom}-{w}.webp {w}w" for w in largeurs)
-        return (f'<img{extra} src="{ASSETS}/scene-{nom}-{grande}.webp" srcset="{srcset}" sizes="{esc(tailles)}" '
-                f'width="{grande}" height="{hauteur}" alt="{esc(alt)}" decoding="async" {charge}>')
+def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool) -> str:
+    """Un vrai ecran de l'application, dans le cadre trace pour lui : jamais un ecran invente."""
+    # Premier ecran : charge sans attendre, mais jamais avant les polices (au telephone, c'est le texte qui se lit d'abord).
+    app = images["captures"][c["nom"]]
+    fichiers = fichiers_capture(images, c["nom"], cadre.langue)
+    largeur, hauteur = app["tailles"][cadre.langue]
+    srcset = ", ".join(f"{ASSETS}/{f} {w}w" for f, w in zip(fichiers, app["largeurs"]))
+    part = c["l"] / cadre.largeur
+    # La largeur affichee : une arche de 560 px au plus, une image large jusqu'a la page entiere.
+    tailles = f"{round(part * 92)}vw" if telephone else f"(max-width: 839px) {round(part * 92)}vw, {round(part * (1200 if cadre.largeur >= 1200 else 640))}px"
+    place = ";".join(f"{cle}:{round(100 * v, 3):g}%" for cle, v in (
+        ("left", c["x"] / cadre.largeur), ("top", c["y"] / cadre.hauteur), ("width", part), ("height", c["h"] / cadre.hauteur)))
+    if c["rayon"]:
+        x, y = f"{100 * c['rayon'] / c['l']:.2f}%", f"{100 * c['rayon'] / c['h']:.2f}%"
+        place += f";border-radius:{x} {x} 0 0 / {y} {y} 0 0" if c["coupe"] else f";border-radius:{x} / {y}"
+    return (f'<span class="ecran__capture{" ecran__capture--ile" if c["ile"] else ""}" style="{place}">'
+            f'<img src="{ASSETS}/{fichiers[-1]}" srcset="{srcset}" sizes="{tailles}" width="{largeur}" height="{hauteur}" '
+            f'alt="{esc(app["alt"])}" decoding="async" {'fetchpriority="auto"' if prioritaire else 'loading="lazy"'}></span>')
 
-    if calques:
-        anime = (f' data-anime="{esc(calques["anime"])}" data-libelle-arret="{esc(_t("Arrêter l’animation du tapis"))}"'
-                 f' data-libelle-relance="{esc(_t("Relancer l’animation du tapis"))}"')
-        zone = calques.get("zone")
-        if zone:
-            style = (style[:-1] + ";" if style else ' style="') + "--zx:{};--zy:{};--zl:{};--zh:{}\"".format(*zone)
-        couches = img(f"{ident}-fond", image["alt"]) + "".join(
-            img(f"{ident}-{nom}", "", f' class="scene__calque scene__calque--{esc(nom)}" aria-hidden="true"')
-            for nom in calques["noms"])
-    else:
-        anime = ""
-        couches = img(ident, image["alt"])
-    # La largeur du fichier le plus grand : un detail cadre ne s'affiche jamais plus grand (il deviendrait flou).
-    style = (style[:-1] + ";" if style else ' style="') + f'--natif:{grande}px"'
-    return (f'<figure class="scene {esc(css)}"{style}{anime}{attributs}><span class="scene__cadre">{couches}</span>'
-            '</figure>')
+
+def scene(images: dict, ident: str, css: str = "", prioritaire: bool = False, attributs: str = "") -> str:
+    """Un ou deux ecrans de l'application sur leur arche (cadres.py), dans la langue de la page. Quand la composition d'un
+    ordinateur serait illisible au telephone, l'image en a une seconde : la feuille de style n'en montre qu'une."""
+    langue = _LANGUE["code"] if _LANGUE["code"] in LANGUES_APPLICATION else "en"
+    miroir = langues_mod.DIRECTION[_LANGUE["code"]] == "rtl"
+    compositions = cadres_mod.SCENES[ident]
+    cadres = ""
+    for ecran in compositions:
+        cadre = cadres_mod.dessiner(ident, langue, miroir, ecran)
+        telephone = ecran == "tel"
+        captures = "".join(capture(images, c, cadre, prioritaire and not telephone, telephone) for c in cadre.captures)
+        classe = " scene__cadre--tel" if telephone else " scene__cadre--large" if "tel" in compositions else ""
+        cadres += f'<span class="scene__cadre{classe}">{cadre.svg()}{captures}</span>'
+    mention = ""
+    if _PAGE["mention"] in ("", ident):
+        _PAGE["mention"] = ident
+        mention = f'<figcaption class="ecran__mention">{esc(MENTION_CAPTURES)}</figcaption>'
+    return f'<figure class="scene ecran ecran--{ident}{" " + esc(css) if css else ""}"{attributs}>{cadres}{mention}</figure>'
 
 
 def teinte_jour(direction: dict) -> bool:
@@ -528,7 +569,6 @@ def logo_entete(ambiance: str = "clair", jour: bool = False) -> str:
 # --- Sections generiques --------------------------------------------------------
 
 NOMS_A_TRAIT = re.compile(r"(?<![\w’'])((?:[dl][’'])?A[lnrsz]-[A-ZÀ-Ý][\wÀ-ÿ’']*)")
-MEME = re.compile(r"(?<![\w’'])(\w+-mêmes?)\b")
 
 
 # Texte courant : seuls les mots d'une ou deux lettres se lient au mot suivant (avec les nombres a leur unite).
@@ -541,8 +581,20 @@ PETITS_MOTS_TEXTE = re.compile(rf"(?<![\w’'])((?i:{_PETITS_TEXTE})|\d+(?:,\d+)
 # ni par titre_html ni par texte_html (blocs generes, legendes, lignes de tarifs, citations). Dans le texte visible
 # seulement (ni balise, ni attribut, ni script, ni style, ni texte arabe), une espace ordinaire avant : ; ? ! » ou apres «
 # devient insecable : le signe ne commence jamais une ligne, et le guillemet ne se separe pas de son mot.
-_JETONS_HTML = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<pre\b.*?</pre>|<textarea\b.*?</textarea>|<!--.*?-->|<[^>]+>)",
-                          re.S | re.I)
+# Une duree reste entiere : « 1 h 30 » ne finit pas une ligne sur « 1 h ».
+_DUREE = re.compile(r"(?<!\d)(\d{1,2})[ \u00a0]h[ \u00a0](\d{2})(?!\d)")
+# « de 4 à 5 élèves » ne se coupe entre les deux nombres dans aucune langue (« class of 4 to 5 », « من 4 إلى 5 »).
+_FOURCHETTE = re.compile(r"(?<=\d) (à|to|a|aos|إلى) (?=\d)")
+# Dans une phrase arabe, une version (« 2026-12-v1 ») ou une adresse (« 71-75 Shelton Street ») s'affichait a l'envers : le
+# nombre passait apres les lettres latines. Deux signes invisibles (U+2066, U+2069) gardent le groupe de gauche a droite.
+_GROUPE_LATIN = re.compile(r"\d{4}-\d{2}-v\d+|(?<![\w-])\d+(?:[-–]\d+)?[ \u00a0][A-Z][A-Za-z]+(?:,?[ \u00a0][A-Za-z0-9]+)*")
+# Un mot court ne se coupe pas a son trait d'union (« peut-il », « rendez-vous », « vous-même », « e-mail », « é-lhe ») : un
+# caractere invisible (U+2060, « word joiner ») suit le trait. Pas une balise : dans un bouton ou une ligne en flex, elle
+# separait le mot du reste (« Inscreva-sejá »). Pose apres la traduction : le dictionnaire cherche encore la phrase telle quelle.
+_MOT_A_TRAIT = re.compile(r"(?<![\w’'@./&;-])((?:\w{1,2}[’'])?[^\W\d_]+(?:-[^\W\d_]+)+(?:[’'‘][^\W\d_]+)?)(?![\w@/’'‘-]|\.\w)")
+# Une balise fermante se lit comme dans un navigateur, « </SCRIPT > » compris.
+_JETONS_HTML = re.compile(r"(<script\b.*?</script\b[^>]*>|<style\b.*?</style\b[^>]*>|<pre\b.*?</pre\b[^>]*>"
+                          r"|<textarea\b.*?</textarea\b[^>]*>|<!--.*?--!?>|<[^>]+>)", re.S | re.I)
 _VIDES = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -563,9 +615,17 @@ def typographie_finale(page_html: str) -> str:
             elif nom not in _VIDES and not re.match(r"<(script|style|pre|textarea)\b", morceau, re.I):
                 pile.append((nom, bool(re.search(r'\blang="ar', morceau))))
             continue
-        if not morceau.strip() or any(arabe for _, arabe in pile):
+        if not morceau.strip():
             continue
+        morceau = morceaux[i] = _FOURCHETTE.sub("\u00a0\\1\u00a0", morceau)
+        if any(arabe for _, arabe in pile):
+            if pile[-1][0] not in ("title", "option"):
+                morceaux[i] = _GROUPE_LATIN.sub("\u2066\\g<0>\u2069", morceau)
+            continue
+        morceau = re.sub(r"(\d) %", "\\1\u00a0%", _DUREE.sub("\\1\u00a0h\u00a0\\2", morceau))
         morceaux[i] = re.sub(r"« ", "« ", re.sub(r" ([:;?!»])", " \\1", morceau))
+        if not pile or pile[-1][0] not in ("title", "option"):
+            morceaux[i] = _MOT_A_TRAIT.sub(lambda m: m.group(1).replace("-", "-\u2060") if len(m.group(1)) <= 14 else m.group(1), morceaux[i])
     return "".join(morceaux)
 
 
@@ -596,22 +656,27 @@ def texte_html(value: str) -> str:
             blocs.append(debut)
         blocs.append(bloc)
     fin = " ".join(blocs)
-    fin = NOMS_A_TRAIT.sub(r'<span class="insecable">\1</span>', esc(fin))
-    # « vous-même » ne se coupe pas a son trait d'union.
-    return MEME.sub(r'<span class="insecable">\1</span>', fin)
+    return NOMS_A_TRAIT.sub(r'<span class="insecable">\1</span>', esc(fin))
 
 
 # Anti-spam (directeur, 23/10/2026) : aucune adresse n'est ecrite telle quelle dans une page, ou un robot
 # collecteur la lirait. site.js recompose le lien et l'arobase ; sans script, la feuille dessine l'arobase et
-# l'adresse reste lisible a l'ecran.
-COURRIEL = re.compile(r"([A-Za-z0-9._%+-]+)@((?:<wbr>)?)([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
+# l'adresse reste lisible a l'ecran. L'adresse va a la ligne d'un bloc ; trop longue pour un telephone, elle se coupe apres
+# son arobase, jamais au milieu de « .com ».
+COURRIEL = re.compile(r"([A-Za-z0-9._%+-]+)@((?:<wbr>)?)([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)([.,;:](?=[\s<]))?")
 MAILTO = re.compile(r' href="mailto:([^"@]+)@([^"?]+)((?:\?[^"]*)?)"')
 
 
 def masquer_courriels(page: str) -> str:
     def lien(m: re.Match) -> str:
         return f' data-u="{m.group(1)}" data-d="{m.group(2)}"' + (f' data-q="{m.group(3)}"' if m.group(3) else "")
-    return COURRIEL.sub(r'\1<span class="arobase"></span>\2\3', MAILTO.sub(lien, page))
+
+    def adresse(m: re.Match) -> str:
+        # Le point qui la suit reste avec elle : il ne passe pas seul a la ligne. En arabe, il se pose a sa gauche.
+        texte = f'{m.group(1)}<span class="arobase"></span>{m.group(2)}{m.group(3)}'
+        texte = f'<bdi dir="ltr">{texte}</bdi>' if _LANGUE["code"] == "ar" else texte
+        return f'<span class="adresse">{texte}{m.group(4) or ""}</span>'
+    return COURRIEL.sub(adresse, MAILTO.sub(lien, page))
 
 
 def texte_riche(value: str) -> str:
@@ -631,8 +696,6 @@ _ARTICLES: list[tuple[str, dict]] = []
 # marque « à paraître », pour la relecture. Remplie par build().
 _A_PARAITRE: set[str] = set()
 # Pour la liste du hub : l'illustration de chaque article (direction.json) et le catalogue des images. Remplis par build().
-_ILLUSTRATIONS_ARTICLES: dict[str, str] = {}
-_IMAGES: dict = {}
 
 
 def article_a_paraitre(route: str, page: dict, jour: date) -> bool:
@@ -690,21 +753,16 @@ FLECHE_CARTE = ('<svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h
 
 def liste_articles() -> str:
     """Directeur, 03/11/2026 : « trop moches, couleurs et formes uniformes ». Le plus recent a la une, en grand, sur un fond clair ;
-    les suivants en cartes illustrees dont la surface et la forme changent d'une carte a l'autre (verre, violet profond,
-    arche). Toute la carte est le lien (le titre s'etire sur elle) ; le bouton « Lire l'article » dit ou aller."""
+    les suivants en cartes dont la surface et la forme changent d'une carte a l'autre (verre, violet profond, arche). Toute la carte est le lien (le titre s'etire sur elle) ; le bouton « Lire l'article » dit ou aller."""
     if not _ARTICLES:
         return "<p>Aucun article n’est encore publié.</p>"
     cartes = []
     for rang, (route, page) in enumerate(_ARTICLES):
         une = rang == 0
-        ident = _ILLUSTRATIONS_ARTICLES.get(route)
-        visuel = (f'<div class="article-carte__visuel" aria-hidden="true">'
-                  f'{scene(_IMAGES, ident, "(max-width: 839px) 80vw, 440px" if une else "(max-width: 839px) 70vw, 300px", "article-carte__scene")}'
-                  f'</div>') if ident and _IMAGES else ""
         quand = date_de_parution(route, page) if route in _A_PARAITRE else esc(avis_mod.fmt_date(page["date"]))
         surtitre = '<p class="article-carte__surtitre">Le plus récent</p>' if une else ""
         cartes.append(
-            f'<li class="article-carte{" article-carte--une" if une else ""}">{visuel}<div class="article-carte__texte">{surtitre}'
+            f'<li class="article-carte{" article-carte--une" if une else ""}"><div class="article-carte__texte">{surtitre}'
             f'<h3><a href="{esc(route)}">{titre_html(page["h1"])}</a></h3>'
             f'<p>{texte_html(page["description"])}</p>'
             f'<p class="article-carte__meta">{esc(page["auteur"]["nom"])} · {quand} · {duree_de_lecture(page)}</p>'
@@ -770,6 +828,10 @@ def corps_genere(section: dict, sid: str, tarifs: dict | None, today: date | Non
         return avis_mod.rendre_avis_section(section["generated"][len("avis-"):], avis)
     if section.get("generated") == "articles":
         return liste_articles()
+    if section.get("generated") == "durees":
+        return programme_mod.rendre_durees(esc, tarifs_mod.lie)
+    if section.get("generated") == "phrase-durees":
+        return f"<p>{texte_html(programme_mod.phrase_durees())}</p><p>{texte_html(programme_mod.PRUDENCE)}</p>"
     if section.get("generated"):
         if tarifs is None:
             raise ValueError(f"Section generated without tarifs: {sid}")
@@ -850,22 +912,29 @@ def phrase_premier_mois() -> str:
 
 def phrase_remboursement() -> str:
     """La phrase unique du remboursement (directeur, 02/11 et 06/11/2026), le délai lu dans la décision des tarifs
-    (`remboursement_delai_jours`) : ni l’ancienne formule de la semaine, ni « intégral »."""
+    (`remboursement_delai_jours`) : ni l’ancienne formule de la semaine, ni « intégral ». Le délai part du premier paiement
+    (décision du 23/11/2026 ; contrat des familles, article 7), pas de chacun."""
     jours = tarifs_mod.calendrier_paiement()["remboursement_jours"]
     return (f"Vous payez au début. Si le cours ne vous convient pas, vous pouvez arrêter dans les {jours} jours qui suivent"
-            " le paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.")
+            " votre premier paiement : nous vous remboursons ce que vous avez payé, moins les séances déjà suivies.")
 
 
 # Ce que la famille demande en s'inscrivant (directeur, 23/12/2026 : « par défaut […] c'est les cours en groupe »). Une mere
 # inscrite croyait avoir demande des cours pour son enfant seul : la phrase est a cote de chaque bouton qui ouvre
 # l'inscription, dans la meme section que lui.
 INSCRIPTION = "/connexion"
+RECRUTEMENT = "/fr/recrutement"
 PHRASE_PLACE = "Vous demandez une place dans une petite classe, avec d’autres élèves."
 
 
-def note_place(href: str) -> str:
-    """La phrase sous un bouton d'inscription ; rien sous un bouton qui mene ailleurs (l'aide, un courriel)."""
-    return f'<p class="note-place">{texte_html(PHRASE_PLACE)}</p>' if href == INSCRIPTION else ""
+def demande_une_place(href: str, route: str = "") -> bool:
+    """Ce bouton demande une place d'eleve. « Deposer ma candidature » mene a la meme porte, mais pour enseigner."""
+    return href == INSCRIPTION and route != RECRUTEMENT
+
+
+def note_place(href: str, route: str = "") -> str:
+    """La phrase sous un bouton d'inscription ; rien sous un bouton qui mene ailleurs (l'aide, un courriel, une candidature)."""
+    return f'<p class="note-place">{texte_html(PHRASE_PLACE)}</p>' if demande_une_place(href, route) else ""
 
 
 # Le cours individuel (directeur, 23/12/2026 : « sur le site public, tu dois aussi ajouter le cours individuel. Mais par
@@ -879,6 +948,12 @@ DEMANDES_INDIVIDUEL = {
     "inscription": "Il se demande à l’inscription. Sans demande, l’élève entre dans une petite classe.",
 }
 _DEMANDE_INDIVIDUEL = {"v": "contact"}
+# En classe, le premier mois se paie avec la demande ; en cours individuel, jamais avant qu'un enseignant soit trouvé et que les
+# jours, l'heure et le prix soient écrits (contrat des familles, article 2 ; pilote, 24/12/2026). La carte et l'Aide le disent :
+# sans cela, on lui appliquerait la phrase de la classe.
+PAYER_INDIVIDUEL = ("Vous ne payez rien avec la demande. Quand un enseignant est trouvé, nous vous écrivons les jours, l’heure et le prix ;"
+                    " vous payez ensuite.")
+PAYER_INDIVIDUEL_COURT = "Pour un cours individuel, vous payez seulement quand un enseignant est trouvé."
 # Le nombre de seances en toutes lettres pour une et deux : l'arabe a un mot pour chacune.
 _SEANCES_INDIVIDUEL = {1: "Une séance par semaine, de {minutes_ind} minutes au plus",
                        2: "Deux séances par semaine, de {minutes_ind} minutes au plus chacune"}
@@ -894,10 +969,9 @@ def carte_individuel(tarifs: dict, niveau: int = 3) -> str:
     if not offre:
         return ""
     p = tarifs_mod.politique_affichee(tarifs)
-    hors_taxes = "hors taxes" if p["horsTaxes"] else "taxes comprises"
     prix = "".join(
         f'<p class="individuel__prix"><span class="individuel__montant">{esc(tarifs_mod.fmt_montant(offre[cle], p["devise"]))}</span>'
-        f'<span class="individuel__periode">par mois, {hors_taxes}</span><span>{texte_html(public)}</span></p>'
+        f'<span class="individuel__periode">par mois</span><span>{texte_html(public)}</span></p>'
         for cle, public in (("prixEnfantMineur", f"Enfants et adolescents, de {tarifs_mod.AGE_ENFANT_MIN} à {p['ageAdulte'] - 1} ans"),
                             ("prixAdulteMineur", f"Adultes, {p['ageAdulte']} ans et plus")))
     rythme = langues_mod.remplir(_SEANCES_INDIVIDUEL.get(offre["seancesParSemaine"], _SEANCES_INDIVIDUEL_N))
@@ -911,7 +985,8 @@ def carte_individuel(tarifs: dict, niveau: int = 3) -> str:
     <div class="individuel__deux">{prix}</div>
     <p class="individuel__rythme">{texte_html(rythme)}</p>
   </div>
-  <div class="individuel__demande"><p>{texte_html(DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]])}</p>{liens_individuel()}</div>
+  <div class="individuel__demande"><p>{texte_html(DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]])}</p>
+    <p>{texte_html(PAYER_INDIVIDUEL)}</p>{liens_individuel()}</div>
 </article>'''
 
 
@@ -926,15 +1001,18 @@ def question_individuel() -> dict:
         liens.append({"label": "Nous contacter", "href": "/fr/contact"})
     return {"id": "cours-individuel", "title": "Peut-on demander un cours individuel ?", "links": liens,
             "paragraphs": ["Oui. L’élève est alors seul avec son enseignant et avance à son rythme.",
-                           DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]]]}
+                           DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]], PAYER_INDIVIDUEL]}
 
 
 def aide_avec_individuel(sections: list[dict]) -> list[dict]:
-    """Dans l'Aide, juste apres la question sur la classe : sa reponse dit l'exception, et la question suivante l'explique."""
+    """Dans l'Aide, juste apres la question sur la classe : sa reponse dit l'exception, et la question suivante l'explique.
+    La reponse sur le premier mois dit la sienne aussi : elle ne vaut que pour la classe."""
     rendues = []
     for s in sections:
         if s["id"] == "en-classe":
             rendues += [dict(s, paragraphs=[*s["paragraphs"], PHRASE_SAUF_INDIVIDUEL]), question_individuel()]
+        elif s["id"] == "premier-mois":
+            rendues.append(dict(s, paragraphs=[*s["paragraphs"], PAYER_INDIVIDUEL_COURT]))
         else:
             rendues.append(s)
     return rendues
@@ -974,13 +1052,14 @@ def avec_individuel(route: str, sections: list[dict]) -> list[dict]:
     return sections
 
 
-def accueil_porte(page: dict, images: dict, cta: str) -> str:
-    """Le premier ecran, et la scene signature : on passe la porte, on entre dans le cercle."""
+def accueil_porte(page: dict, images: dict, cta: str, avis: dict | None = None) -> str:
+    """Le premier ecran, et la scene signature : on passe la porte, on entre dans le cercle. Sous les boutons, la note que
+    les familles ont donnee (a partir de bloc_avis.AVIS_MOYENNE_MIN avis, remise a jour en direct par avis.js)."""
     return f'''<section class="porte" id="haut" data-porte>
   <div class="porte__collant">
     <div class="porte__vue">
       <div class="porte__arche" aria-hidden="true"></div>
-      {scene(images, "chemin", "(max-width: 839px) 150vw, 112vw", "porte__scene", prioritaire=True)}
+      {scene(images, "accueil-telephone", "porte__scene", prioritaire=True)}
       <div class="porte__rayons" aria-hidden="true"></div>
     </div>
     <div class="porte__texte" data-lignes>
@@ -988,12 +1067,13 @@ def accueil_porte(page: dict, images: dict, cta: str) -> str:
       <p class="hero-intro">{texte_html(page.get('intro', ''))}</p>
       <div class="action-row">{cta}{bouton("Voir les tarifs", "/fr/tarifs", "contour")}</div>
       {note_place(page["cta"]["href"])}
-      <p class="rassurance">{texte_html(phrase_premier_mois() + " " + phrase_remboursement().removeprefix("Vous payez au début. "))}</p>
+      {avis_mod.rendre_note(avis, "/fr/avis") if avis else ""}
+      <p class="rassurance">{texte_html(phrase_premier_mois())}</p>
     </div>
     <div class="porte__cercle">
       <div class="porte__disque" aria-hidden="true"></div>
       <p class="porte__phrase" aria-hidden="true"><span>Une petite classe.</span><br><span>Un enseignant attitré.</span></p>
-      {scene(images, "halqa", "(max-width: 839px) 90vw, 50vw", "porte__halqa")}
+      {scene(images, "accueil-classe", "porte__halqa")}
     </div>
   </div>
 </section>'''
@@ -1009,21 +1089,15 @@ def accueil_enonce(images: dict, tarifs: dict) -> str:
 def accueil_chapitres(page: dict, images: dict) -> str:
     """Le fondu lent : la porte reste, ceux qui viennent apprendre changent, au rythme du defilement."""
     s = _sections_par_id(page)
-    # Le pere et le fils, la mere a la porte : des details serres ici ; leurs scenes entieres sont a la page Familles.
-    chapitres = (("foyer", "detail-main-epaule"), ("cours", "transmission-lavande"), ("suivi", "detail-mere-dos"))
-    # Les mains sont recadrees dans l'arche (object-fit et scale) : dessinees a environ 1 220 px, elles demandent le
-    # grand fichier, et non celui qui suffit a la largeur de la fenetre.
-    figures = "".join(
-        scene(images, img, "(max-width: 839px) 92vw, 1220px" if (images["images"][img].get("calques") or {}).get("anime") == "mains"
-              else "(max-width: 839px) 92vw, 44vw", "chapitres__image", attributs=f' data-chapitre-image="{i}"')
-        for i, (_, img) in enumerate(chapitres))
+    chapitres = (("foyer", "accueil-famille"), ("cours", "accueil-recitation"), ("suivi", "accueil-suivi"))
+    figures = "".join(scene(images, img, "chapitres__image", attributs=f' data-chapitre-image="{i}"') for i, (_, img) in enumerate(chapitres))
     textes = []
     for i, (sid, _) in enumerate(chapitres):
         sec = s[sid]
         textes.append(
             f'<article class="chapitre" id="{esc(sid)}" aria-labelledby="chapitre-{sid}" data-chapitre="{i}">'
             f'<div class="chapitre__texte"><h2 id="chapitre-{sid}">{titre_html(sec["title"])}</h2>{paragraphes(sec)}{liens_section(sec)}</div>'
-            f'<div class="chapitre__image-mobile">{scene(images, chapitres[i][1], "860px" if (images["images"][chapitres[i][1]].get("calques") or {}).get("anime") == "mains" else "92vw", "chapitres__image-mobile")}</div>'
+            f'<div class="chapitre__image-mobile">{scene(images, chapitres[i][1], "chapitres__image-mobile")}</div>'
             '</article>')
     return f'''<section class="chapitres" aria-label="Pour vos enfants et pour vous">
   <div class="chapitres__fenetre" aria-hidden="true"><div class="chapitres__pile">{figures}</div></div>
@@ -1034,22 +1108,26 @@ def accueil_chapitres(page: dict, images: dict) -> str:
 def accueil_etapes(page: dict, images: dict) -> str:
     """Les tuiles qui grandissent : l'ordre se lit a la taille, sans numeros."""
     sec = _sections_par_id(page)["fonctionnement"]
-    # Trois details du meme chemin (la boucle de la page Academie) : on avance, les chemins se croisent autour d'un
-    # enseignant, puis on passe la porte.
     etapes = (
-        ("detail-famille-chemin", "Vous choisissez un horaire", "Parmi les horaires publiés, pour votre enfant ou pour vous."),
-        ("detail-croisee", "La direction compose la classe", "Elle nomme l’enseignant et vous écrit à chaque étape."),
-        ("detail-entree", "La classe commence", "Vous la rejoignez depuis l’application, à son horaire."),
+        ("accueil-horaire", "Vous choisissez un horaire", "Trois jours et une heure, pour votre enfant ou pour vous."),
+        ("accueil-demande", "Nous formons la classe", "Nous nommons l’enseignant et nous vous écrivons à chaque étape."),
+        ("accueil-rejoindre", "La classe commence", "Vous la rejoignez depuis l’application, à son horaire."),
     )
     tuiles = "".join(
         f'<li class="pousse__etape pousse__etape--{i}" data-revele>'
-        f'<div class="pousse__tuile">{scene(images, img, "(max-width: 839px) 90vw, 40vw", "pousse__image")}</div>'
+        f'<div class="pousse__tuile">{scene(images, img, "pousse__image")}</div>'
         f'<h3>{titre_html(titre)}</h3><p>{texte_html(texte)}</p></li>'
         for i, (img, titre, texte) in enumerate(etapes))
     return f'''<section class="pousse" id="fonctionnement" aria-labelledby="pousse-titre">
   <div class="pousse__entete" data-revele><h2 id="pousse-titre">{titre_html(sec["title"])}</h2><div class="pousse__corps">{paragraphes(sec)}{liens_section(sec)}</div></div>
   <ol class="pousse__liste">{tuiles}</ol>
 </section>'''
+
+
+def prix_seance(politique: dict, cle: str) -> str:
+    """« soit 4,23 $ la séance », a cote du prix du mois : une famille compare des cours a la seance, pas au mois."""
+    montant = tarifs_mod.fmt_montant(tarifs_mod.prix_par_seance(politique[cle]), politique["devise"])
+    return f'<span class="prix-seance">{_t("soit")} {esc(montant)} {_t("la séance")}</span>'
 
 
 def accueil_tarifs(page: dict, tarifs: dict) -> str:
@@ -1059,9 +1137,8 @@ def accueil_tarifs(page: dict, tarifs: dict) -> str:
     formules = tarifs_mod.formules_editoriales()
     c = p["classes"]
     rangs = p["remisesFoyer"]
-    intro_remise = _t(f"Les remises du foyer commencent au {tarifs_mod.fmt_rang(rangs[0]['aPartirDuRang'])} membre inscrit."
+    intro_remise = _t(f"Dès le {tarifs_mod.fmt_rang(rangs[0]['aPartirDuRang'])} inscrit de la famille, une remise s’applique."
                        if rangs else "Le tarif est le même pour chaque membre du foyer.")
-    hors_taxes = "hors taxes" if p["horsTaxes"] else "taxes comprises"
 
     def duree(cle: str) -> str:
         f = formules[cle]
@@ -1076,19 +1153,21 @@ def accueil_tarifs(page: dict, tarifs: dict) -> str:
     # Ce qui vaut pour les enfants comme pour les adultes (les deux encarts du 18/10 le disent) n'est dit qu'une fois,
     # sous les deux prix ; seule l'observation d'une seance reste propre aux enfants.
     communs = ("Le compte rendu de l’enseignant après chaque séance", "Une séance annulée par l’académie est reportée à une autre date",
-               phrase_remboursement(), "Résiliable chaque mois")
+               "Vous payez mois par mois, sans prélèvement automatique, et vous arrêtez quand vous voulez",
+               phrase_remboursement())
     return f'''<section class="deux-champs" id="tarifs" aria-labelledby="tarifs-titre">
-  <h2 id="tarifs-titre" class="deux-champs__titre" data-revele>{titre_html(sec["title"])}</h2>
+  <div class="deux-champs__titre" data-revele><h2 id="tarifs-titre">{titre_html(sec["title"])}</h2>
+    <p>{texte_html(tarifs_mod.phrase_monnaie(p))} {texte_html(tarifs_mod.phrase_seance())}</p></div>
   <div class="deux-champs__grille">
     <article class="champ champ--enfant" data-revele>
       <h3>{titre_html("Enfants et adolescents")}</h3>
-      <p class="champ__prix"><span class="champ__montant">{esc(enfant)}</span><span class="champ__periode">par mois, {hors_taxes}</span></p>
+      <p class="champ__prix"><span class="champ__montant">{esc(enfant)}</span><span class="champ__periode">par mois{prix_seance(p, "tarifEnfantMineur")}</span></p>
       <p class="champ__public">{texte_html(f"De {tarifs_mod.AGE_ENFANT_MIN} à {age - 1} ans. {duree('enfant')}, dans une classe de {c['ouvertureMinimum']} à {c['tailleEnfant']} élèves.")}</p>
-      <p class="champ__plus">{texte_html("Observer une séance en silence : deux visites de deux minutes au plus par séance, soit quatre minutes au plus.")}</p>
+      <p class="champ__plus">{texte_html("Et vous pouvez écouter une séance en silence, quand la classe est ouverte à l’observation.")}</p>
     </article>
     <article class="champ champ--adulte" data-revele>
       <h3>Adultes</h3>
-      <p class="champ__prix"><span class="champ__montant">{esc(adulte)}</span><span class="champ__periode">par mois, {hors_taxes}</span></p>
+      <p class="champ__prix"><span class="champ__montant">{esc(adulte)}</span><span class="champ__periode">par mois{prix_seance(p, "tarifAdulteMineur")}</span></p>
       <p class="champ__public">{texte_html(f"{age} ans et plus. {duree('adulte')}, dans une classe de {c['ouvertureMinimum']} à {c['tailleAdulte']} élèves.")}</p>
     </article>
   </div>{carte_individuel(tarifs)}
@@ -1111,6 +1190,7 @@ def accueil_confiance(page: dict, images: dict, mot: dict | None = None, fondate
         f'<li>{portrait(images, ident, "(max-width: 839px) 40vw, 300px", "portrait--vignette")}<p><span class="mot__nom">{esc(nom)}</span>'
         f'<span class="mot__role">{esc(role)}</span></p></li>' for nom, role, ident in (fondateurs or []))
     rangee = f'\n  <ul class="panneau__fondateurs" data-revele-enfants>{rangee}</ul>' if rangee else ""
+    courte, longue = programme_mod.bornes()
     return f'''<section class="panneau" id="confiance" aria-labelledby="confiance-titre">
   <div class="panneau__in">
     <div class="panneau__tete" data-revele>
@@ -1121,9 +1201,9 @@ def accueil_confiance(page: dict, images: dict, mot: dict | None = None, fondate
   </div>
   <div class="panneau__photo" data-revele>{portrait(images, "portrait-directeur-visage", TAILLES_PORTRAIT, "portrait--visage")}</div>{rangee}
   <ul class="panneau__promesses" data-revele-enfants>
-    <li><h3>{titre_html("Un programme qui avance")}</h3><p>{texte_html("Chaque étape a son objectif et sa date limite.")}</p></li>
-    <li><h3>{titre_html("Un suivi pour les familles")}</h3><p>{texte_html("Retrouvez les séances et le travail à préparer dans votre espace familial.")}</p></li>
-    <li><h3>{titre_html("Un tuteur pour chaque enfant")}</h3>{paragraphes(sec)}<p class="panneau__lien">{lien_fleche("Protection des enfants", "/fr/protection-des-enfants")}</p></li>
+    <li><h3>{titre_html("Un programme qui avance")}</h3><p>{texte_html(f"Les bases tiennent en quatre étapes, de {courte} à {longue} semaines selon l’âge. Chacune a son objectif et sa date limite.")}</p><p class="panneau__lien">{lien_fleche("Voir le programme", "/fr/cours")}</p></li>
+    <li><h3>{titre_html("Des enseignants et des enseignantes")}</h3><p>{texte_html("Nous les choisissons parmi des centaines de candidatures, et ils enseignent en plusieurs langues. Chaque classe garde le sien.")}</p><p class="panneau__lien">{lien_fleche("Découvrir l’académie", "/fr/academie")}</p></li>
+    <li><h3>{titre_html("Un adulte responsable pour chaque enfant")}</h3>{paragraphes(sec)}<p class="panneau__lien">{lien_fleche("Protection des enfants", "/fr/protection-des-enfants")}</p></li>
   </ul>
 </section>'''
 
@@ -1141,23 +1221,24 @@ def citation_accueil(mot: dict | None) -> str:
 
 QUESTIONS_ACCUEIL = (
     ("Mon enfant peut-il commencer sans savoir lire ?",
-     "Oui. Les débutants commencent par les bases, avec un parcours adapté à leur niveau."),
+     "Oui. Il commence par les lettres, puis il lit avec les voyelles, puis dans le Coran. S’il lit déjà, il ne repart pas"
+     " de zéro : l’enseignant vérifie son niveau à la première séance."),
     ("L’élève est-il seul avec l’enseignant ?",
      "Non. Il apprend en classe : {enfants} élèves au plus pour les enfants, {adultes} au plus pour les adultes."
      " Chacun lit ou récite à son tour, et l’enseignant le corrige."),
-    ("Comment est proposée la classe ?",
-     "Vous choisissez un horaire parmi ceux que nous publions. La direction compose la classe, nomme l’enseignant"
-     " et vous écrit à chaque étape. La classe a ensuite un horaire fixe."),
-    ("Puis-je observer une séance ?",
-     "Oui, deux visites de deux minutes au plus par séance, soit quatre minutes au plus, lorsque la classe est ouverte"
-     " à l’observation. Une visite quittée avant la fin compte. Votre micro et votre caméra restent coupés. Votre enfant"
-     " et l’enseignant sont prévenus ; les autres élèves ne voient rien."),
+    ("Combien de temps durent les bases ?",
+     "{durees}"),
+    ("Faut-il un ordinateur ?",
+     "Une tablette ou un ordinateur, de préférence : la page du Coran s’y lit mieux. Un téléphone convient aussi."),
+    ("Puis-je écouter une séance de mon enfant ?",
+     "Oui, {visites}, lorsque la classe est ouverte à l’observation. Une visite quittée avant la fin compte. Votre micro et"
+     " votre caméra restent coupés. Votre enfant et l’enseignant sont prévenus ; les autres élèves ne voient rien."),
     ("Puis-je m’inscrire pour moi-même ?",
-     "Oui. Dès {age_adulte} ans, la formule adulte vous est ouverte : vous vous inscrivez dans l’application."),
-    ("Que se passe-t-il si le cours ne convient pas ?",
-     "{remboursement} Ensuite, vous arrêtez quand vous voulez : les cours continuent jusqu’à la fin du mois déjà payé."),
+     "Oui, dès {age_adulte} ans, dans une classe d’adultes. Vous vous inscrivez dans l’application, comme pour un enfant."),
     ("Payons-nous avant l’ouverture de la classe ?",
      "Oui, le premier mois seulement, avec votre demande. Il est gardé pour l’élève et ne commence qu’au premier cours. Si la classe n’ouvre pas, ou si vous retirez votre demande avant, il vous est rendu en entier."),
+    ("Que se passe-t-il si le cours ne convient pas ?",
+     "{remboursement} Ensuite, vous arrêtez quand vous voulez : les cours continuent jusqu’à la fin du mois déjà payé."),
 )
 
 
@@ -1166,14 +1247,26 @@ def accueil_faq(page: dict, tarifs: dict) -> str:
     (details et summary : sans JavaScript, au clavier et au lecteur d'ecran)."""
     sec = _sections_par_id(page)["faq-articles"]
     age_adulte = str(tarifs_mod.politique_affichee(tarifs)["ageAdulte"])
+
     sauf = " " + texte_html(PHRASE_SAUF_INDIVIDUEL) if tarifs_mod.offre_individuelle(tarifs) else ""
+    phrases = {"{remboursement}": phrase_remboursement(), "{age_adulte}": age_adulte}
+
+    def reponse(texte) -> str:
+        # Une reponse tiree d'une source (les durees des bases) se compose de plusieurs phrases, traduites une a une.
+        if texte == "{durees}":
+            return " ".join(texte_html(x) for x in (programme_mod.phrase_durees(), programme_mod.PRUDENCE))
+        for cle, valeur in phrases.items():
+            texte = texte.replace(cle, valeur)
+        # Les nombres d'une classe se lisent dans les tarifs ; la reponse qui les dit nomme aussi l'exception, le cours individuel.
+        return texte_html(langues_mod.remplir(texte)) + (sauf if "{enfants}" in texte else "")
+
     questions = "".join(
         f'<li class="faq-ouverte__question"><details{" open" if i == 0 else ""}><summary><h3>{titre_html(q)}</h3></summary>'
-        f'<p>{texte_html(langues_mod.remplir(r).replace("{age_adulte}", age_adulte).replace("{remboursement}", phrase_remboursement()))}{sauf if "{enfants}" in r else ""}</p></details></li>'
+        f'<p>{reponse(r)}</p></details></li>'
         for i, (q, r) in enumerate(QUESTIONS_ACCUEIL))
     return f'''<section class="faq-ouverte" id="faq-articles" aria-labelledby="faq-titre">
   <div class="faq-ouverte__tete" data-revele><h2 id="faq-titre">{titre_html(sec["title"])}</h2><div class="faq-ouverte__intro">{paragraphes(sec)}
-    <ul class="liste-liens"><li>{lien_fleche("Comprendre le déroulement des cours", "/fr/cours")}</li><li>{lien_fleche("Accompagner son enfant", "/fr/familles")}</li><li>{lien_fleche("Consulter l’aide", "/fr/aide")}</li><li>{lien_fleche("Voir la page des avis", "/fr/avis")}</li></ul></div></div>
+    <ul class="liste-liens"><li>{lien_fleche("Toutes les questions", "/fr/aide")}</li><li>{lien_fleche("Nous contacter", "/fr/contact")}</li></ul></div></div>
   <ul class="faq-ouverte__liste" data-revele-enfants>{questions}</ul>
 </section>'''
 
@@ -1190,20 +1283,20 @@ def note_de_fin(section: dict) -> str:
 
 
 def bande_finale(titre: str, phrase: str, label: str, href: str, identifiant: str = "inscription",
-                 seuil: bool = False, arche: str = "", forme: str = "", extra: str = "") -> str:
+                 seuil: bool = False, forme: str = "", extra: str = "", route: str = "") -> str:
     """La fin de page, sous deux formes.
     - Accueil et pages principales (seuil, direction.json fin.seuil) : la page se referme sur un titre de la taille de
       son titre d'ouverture, pose sur le fond, et ce titre est le lien ; chaque page finit sur sa propre phrase. Quand le
-      libelle de l'action differe du titre, les lecteurs d'ecran l'entendent a la suite. L'accueil (arche) se referme
-      sous une arche entiere, sur son titre, sa phrase et un bouton. Pour que les pages ne finissent pas toutes pareil
-      (direction.json fin.forme) : « centre », un bandeau lavande, le titre et sa phrase au centre, un bouton ;
+      libelle de l'action differe du titre, les lecteurs d'ecran l'entendent a la suite. Pour que les pages ne finissent
+      pas toutes pareil (direction.json fin.forme) : « centre » (l'accueil aussi), un bandeau lavande, le titre et sa phrase
+      au centre, un bouton ;
       « sombre », le titre lien sur une bande sombre ; « prix », le titre et son bouton a cote des deux prix (la page
       des tarifs finit sur ce qu'elle annonce) ; « image », le titre et son bouton a cote d'une arche entiere (extra),
       « image-gauche » l'arche a gauche ; « note », le titre et son bouton a cote d'une section de la page (fin.note),
       qui n'est plus posee plus haut : une seule fin, et non deux bandes a la suite.
     - Autres pages : une bande sobre et son bouton."""
     externe = href.startswith("mailto:")
-    phrase = (texte_html(PHRASE_PLACE) + " " if href == INSCRIPTION else "") + texte_html(phrase)
+    phrase = (texte_html(PHRASE_PLACE) + " " if demande_une_place(href, route) else "") + texte_html(phrase)
     messagerie = '<span class="sr-only"> (ouvre votre messagerie)</span>' if externe else ""
     if forme == "centre":
         return f'''<section class="appel appel--centre" id="{esc(identifiant)}" aria-labelledby="appel-titre">
@@ -1220,13 +1313,6 @@ def bande_finale(titre: str, phrase: str, label: str, href: str, identifiant: st
     <div class="action-row" data-revele>{bouton(label, href)}</div>
   </div>
   <div class="appel__extra" data-revele-enfants>{extra}</div>
-</section>'''
-    if seuil and arche:
-        # L'accueil se referme sous une arche entiere, sur son titre, sa phrase et un vrai bouton (et non un titre lien).
-        return f'''<section class="appel appel--seuil appel--porte" id="{esc(identifiant)}" aria-labelledby="appel-titre">{arche}
-  <h2 id="appel-titre" class="appel__titre" data-revele>{titre_html(titre)}</h2>
-  <p class="appel__phrase" data-revele>{phrase}</p>
-  <div class="action-row" data-revele>{bouton(label, href)}</div>
 </section>'''
     if seuil:
         titre = _t(titre)
@@ -1264,18 +1350,19 @@ def render_home(page: dict, images: dict, tarifs: dict, cta: str, mot: dict | No
                 fondateurs: list | None = None, avis: dict | None = None) -> str:
     fin = _sections_par_id(page)["footer"]
     return "".join((
-        accueil_porte(page, images, cta),
+        accueil_porte(page, images, cta, avis),
         accueil_enonce(images, tarifs),
         accueil_chapitres(page, images),
         accueil_etapes(page, images),
+        # Ce que disent les familles vient avant le prix : on compare un prix mieux quand on sait ce qu'il achete.
+        apercu_avis(avis),
         accueil_tarifs(page, tarifs),
         accueil_confiance(page, images, mot, fondateurs),
-        apercu_avis(avis),
         accueil_faq(page, tarifs),
         # Comme les pages principales, l'accueil se referme sur une phrase qui est le lien : elle dit pour qui.
-        bande_finale((fin.get("paragraphs") or [fin["title"]])[0], "L’inscription se fait dans l’application Rewayah.",
-                     page["cta"]["label"], page["cta"]["href"], seuil=True,
-                     arche=scene(images, "eleve-enseignante-b", "(max-width: 839px) 72vw, 480px", "appel__arche")),
+        bande_finale((fin.get("paragraphs") or [fin["title"]])[0],
+                     "L’inscription se fait dans l’application Rewayah : quelques questions, puis votre horaire.",
+                     page["cta"]["label"], page["cta"]["href"], forme="centre"),
     ))
 
 
@@ -1304,14 +1391,26 @@ def blocs_prix(tarifs: dict) -> str:
     """Les deux prix, enfant et adulte, tels que la grille tarifaire les donne (haut et fin de la page des tarifs), et ce
     qu'ils paient : une place en classe, avec le nombre d'eleves que la direction a regle."""
     p = tarifs_mod.politique_affichee(tarifs)
-    hors_taxes = "hors taxes" if p["horsTaxes"] else "taxes comprises"
     return "".join(
         f'<p class="entete-prix__bloc"><span class="entete-prix__montant">{esc(tarifs_mod.fmt_montant(montant, p["devise"]))}</span>'
-        f'<span class="entete-prix__periode">par mois, {hors_taxes}</span><span class="entete-prix__public">{texte_html(public)}'
+        f'<span class="entete-prix__periode">par mois{prix_seance(p, cle)}</span><span class="entete-prix__public">{texte_html(public)}'
         f'<span class="entete-prix__classe">{texte_html(f"En classe, {taille} élèves au plus")}</span></span></p>'
-        for montant, public, taille in (
-            (p["tarifEnfantMineur"], f"Enfants et adolescents, de {tarifs_mod.AGE_ENFANT_MIN} à {p['ageAdulte'] - 1} ans", p["classes"]["tailleEnfant"]),
-            (p["tarifAdulteMineur"], f"Adultes, {p['ageAdulte']} ans et plus", p["classes"]["tailleAdulte"])))
+        for cle, montant, public, taille in (
+            ("tarifEnfantMineur", p["tarifEnfantMineur"], f"Enfants et adolescents, de {tarifs_mod.AGE_ENFANT_MIN} à {p['ageAdulte'] - 1} ans", p["classes"]["tailleEnfant"]),
+            ("tarifAdulteMineur", p["tarifAdulteMineur"], f"Adultes, {p['ageAdulte']} ans et plus", p["classes"]["tailleAdulte"])))
+
+
+def largeur_du_titre(h1: str) -> float:
+    """La largeur, en em, du plus long morceau d'un titre qui ne se coupe pas (« et remboursement », « Rewayah Academy ») : 0,88 pour m
+    et w, 0,34 pour les lettres étroites, 0,57 pour les autres, 0,25 pour une espace (DM Sans, mesuré à deux pour cent près)."""
+    def signe(c: str) -> float:
+        return 0.88 if c in "mwMW" else 0.34 if c in "ijltfrI’'.,:;!" else 0.25 if c == "\u00a0" else 0.57
+    return max(sum(map(signe, bloc)) for bloc in html.unescape(titre_html(h1)).split(" "))
+
+
+# Au telephone, le titre d'une page sans image fait 11,6 % de la largeur de l'ecran : un morceau de plus de 7,6 em en sortait, coupe
+# (« Annulation et remboursement », vu le 24/12/2026). Il prend alors la taille des titres tres longs, ou 10,2 em tiennent des 320 px.
+TITRE_LARGEUR_MAX = 7.6
 
 
 def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str, status: str,
@@ -1319,7 +1418,7 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
     intro = signature_article(page, route) + (f'<p class="hero-intro">{texte_html(page["intro"])}</p>' if page.get("intro") else "")
     haut = reglage.get("haut")
     titre_long = (" entete-page__texte--long" if len(page["h1"]) > 22 else "") + (" entete-page__texte--tres-long" if len(page["h1"]) > 33 else "")
-    place = note_place(page["cta"]["href"])
+    place = note_place(page["cta"]["href"], route)
     texte = (f'<div class="entete-page__texte{titre_long}" data-lignes><h1>{titre_html(page["h1"])}</h1>'
              f'{intro}{status}<div class="action-row">{cta}</div>{place}</div>')
     # Chaque page interieure s'ouvre sur son propre sujet : les etapes, le parcours, ou le prix.
@@ -1344,7 +1443,7 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
         classes = tarifs_mod.politique_affichee(tarifs)["classes"]
         ouverture = classes["ouvertureMinimum"]
         lignes = "".join(f'<p class="entete-chiffres__bloc"><span class="entete-chiffres__nombre">{ouverture}\u00a0{_t("à")}\u00a0{taille}</span>'
-                         f'<span class="entete-chiffres__libelle">{libelle}</span></p>'
+                         f'<span class="entete-chiffres__libelle">{esc(libelle)}</span></p>'
                          for taille, libelle in ((classes["tailleEnfant"], "enfants par classe"),
                                                  (classes["tailleAdulte"], "adultes par classe")))
         bande = reglage.get("bande") or {}
@@ -1353,25 +1452,25 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
                 f'<div class="entete-chiffres" data-revele-enfants>{lignes}{sous}</div></section>')
     if haut == "prix":
         blocs = blocs_prix(tarifs)
-        # Les deux prix ouvrent la page et la referment (fin.forme « prix ») ; leurs mentions ne sont dites qu'une fois :
-        # la date d'effet, s'il y en a une, sous les prix du haut ; les monnaies et les taxes dans « À savoir avant de
-        # commander », plus bas sur la page.
-        date_effet = tarifs_mod.note_date_effet(tarifs, today or date.today())
-        notes = f'<p class="entete-prix__note">{esc(date_effet)}</p>' if date_effet else ""
+        # Sous les deux prix, une fois : de quels dollars il s'agit et les taxes (« 55 $ » se lit en dollars canadiens au
+        # Canada), et la date d'effet s'il y en a une.
+        mentions = [tarifs_mod.phrase_monnaie(tarifs_mod.politique_affichee(tarifs)), tarifs_mod.phrase_seance(),
+                    tarifs_mod.note_date_effet(tarifs, today or date.today())]
+        notes = "".join(f'<p class="entete-prix__note">{esc(m)}</p>' for m in mentions if m)
+        # Jamais un prix dans une image : ils changent, et se lisent ici en grand.
         return (f'<section class="entete-page entete-page--haut-prix">{texte}'
-                f'<div class="entete-page__arche">{scene(images, reglage["image"], "(max-width: 839px) 72vw, 480px", "entete-page__image", prioritaire=True)}</div>'
                 f'<div class="entete-prix" data-revele-enfants>{blocs}{notes}</div></section>')
     if haut == "gros-plan":
-        # Un gros plan dans une grande arche qui deborde du bord droit : les personnes, pas la porte entiere.
+        # Une grande arche qui deborde du bord de l'ecran : ce qu'un parent lit sur son telephone.
         return (f'<section class="entete-page entete-page--haut-gros-plan">{texte}'
-                f'<div class="entete-page__panneau">{scene(images, reglage["image"], "(max-width: 839px) 100vw, 56vw", "entete-page__image", prioritaire=True)}</div></section>')
+                f'<div class="entete-page__panneau">{scene(images, reglage["image"], "entete-page__image", prioritaire=True)}</div></section>')
     image = reglage.get("image")
     cote = reglage.get("cote", "droite")
     champ = reglage.get("champ", "lavande")
     cadre = " entete-page--libre" if reglage.get("cadre") == "libre" else ""
-    tailles = "(max-width: 839px) 92vw, min(1200px, 92vw)" if cadre else "(max-width: 839px) 92vw, 52vw"
     if not image:
-        return (f'<section class="entete-page entete-page--sobre"><div class="entete-page__texte" data-lignes>'
+        serre = " entete-page__texte--tres-long" if largeur_du_titre(page["h1"]) > TITRE_LARGEUR_MAX else ""
+        return (f'<section class="entete-page entete-page--sobre"><div class="entete-page__texte{serre}" data-lignes>'
                 f'<h1>{titre_html(page["h1"])}</h1>{intro}{status}'
                 f'<div class="action-row">{cta}</div>{place}</div>'
                 f'<img class="entete-page__ornement" src="{ASSETS}/ornement-contour.svg" width="494" height="777" alt=""></section>')
@@ -1379,11 +1478,11 @@ def hero_interieur(route: str, page: dict, reglage: dict, images: dict, cta: str
         return (f'<section class="entete-page entete-page--document entete-page--{esc(champ)}">'
                 f'<div class="entete-page__texte" data-lignes><h1>{titre_html(page["h1"])}</h1></div>'
                 f'<div class="entete-page__suite">{intro}{status}<div class="action-row">{cta}</div>{place}</div>'
-                f'<div class="entete-page__arche" data-parallaxe>{scene(images, image, "(max-width: 839px) 92vw, 40vw", "entete-page__image", prioritaire=True)}</div></section>')
+                f'<div class="entete-page__arche" data-parallaxe>{scene(images, image, "entete-page__image", prioritaire=True)}</div></section>')
     return (f'<section class="entete-page entete-page--{esc(cote)} entete-page--{esc(champ)}{cadre}">'
             f'<div class="entete-page__texte{titre_long}" data-lignes><h1>{titre_html(page["h1"])}</h1>'
             f'{intro}{status}<div class="action-row">{cta}</div>{place}</div>'
-            f'<div class="entete-page__arche" data-parallaxe>{scene(images, image, tailles, "entete-page__image", prioritaire=True)}</div></section>')
+            f'<div class="entete-page__arche" data-parallaxe>{scene(images, image, "entete-page__image", prioritaire=True)}</div></section>')
 
 
 # Schema « la classe se forme » (planche de style du 21/10) : des points, jamais des personnes dessinees. Les chiffres
@@ -1412,7 +1511,7 @@ def schema_classe(schema: dict, tarifs: dict) -> str:
                      for x, y in _places_classe(enfants))
     eleves = "".join(f'<circle r="16" fill="#FFFFFF" style="transform:translate({x}px,{y}px)"/>' for x, y in _places_classe(enfants))
     etapes = "".join(f'<li data-etape="{i}"><strong>{titre_html(e["titre"])}</strong> '
-                     f'<span>{texte_html(e["texte"].format(ouverture=ouverture))}</span></li>'
+                     f'<span>{texte_html(e["texte"])}</span></li>'
                      for i, e in enumerate(schema["etapes"]))
     return (f'<div class="schema-classe" data-schema="classe" data-ouverture="{ouverture}" data-enfants="{enfants}" '
             f'data-adultes="{adultes}">'
@@ -1449,10 +1548,10 @@ def bande_image(reglage: dict, images: dict, tarifs: dict | None = None) -> str:
     if bande.get("fond"):
         # Une phrase en grand et un detail cadre, sur un champ de couleur : la phrase a gauche, l'image a droite.
         return (f'<div class="fond fond--{esc(bande["fond"])}"><div class="bande-image bande-image--detail" data-revele>'
-                f'{scene(images, bande["image"], "(max-width: 839px) 72vw, 420px", "bande-image__scene")}'
+                f'{scene(images, bande["image"], "bande-image__scene")}'
                 f'<div class="bande-image__texte"><p class="bande-phrase__phrase">{titre_html(bande["phrase"])}</p>{sous}</div></div></div>')
     return (f'<div class="bande-image bande-image--{esc(bande.get("forme", "large"))}" data-revele>'
-            f'{scene(images, bande["image"], "100vw", "bande-image__scene")}'
+            f'{scene(images, bande["image"], "bande-image__scene")}'
             + (f'<div class="bande-image__texte"><p class="bande-image__phrase">{titre_html(bande["phrase"])}</p>{sous}</div>'
                if bande.get("phrase") else "") + '</div>')
 
@@ -1476,9 +1575,8 @@ def figure_section(reglage: dict, images: dict, sid: str) -> str:
         return ""
     image = images["images"][ident]
     panorama = " section__figure--panorama" if image["largeur"] / image["hauteur"] > 1.2 else ""
-    tailles = "(max-width: 839px) 92vw, 720px" if panorama else "(max-width: 839px) 86vw, 600px"
     return (f'<div class="section__figure{panorama}" data-revele>'
-            f'{scene(images, ident, tailles, "section__scene")}</div>')
+            f'{scene(images, ident, "section__scene")}</div>')
 
 
 def figure_pleine(reglage: dict, images: dict, sid: str) -> str:
@@ -1487,7 +1585,7 @@ def figure_pleine(reglage: dict, images: dict, sid: str) -> str:
     image = images["images"][ident]
     ratio = round(image["largeur"] / image["hauteur"], 4)
     return (f'<div class="pleine__image" style="--ratio:{ratio}" data-revele>'
-            f'{scene(images, ident, "(max-width: 839px) 92vw, 1200px", "section__scene")}</div>')
+            f'{scene(images, ident, "section__scene")}</div>')
 
 
 def portrait(images: dict, ident: str, tailles: str, variante: str = "") -> str:
@@ -1549,7 +1647,7 @@ def section_fondateurs(section: dict, number: int, images: dict | None = None, p
     return (f'<section class="fondateurs" id="{esc(section["id"])}" aria-labelledby="heading-{number}">'
             f'<div class="fondateurs__tete" data-revele><h2 id="heading-{number}">{titre_html(section["title"])}</h2>'
             f'<div class="fondateurs__texte">{paragraphes(section)}{liens_section(section)}</div></div>'
-            + (f'<p class="profils__intro">{texte_html(f"Aux côtés du directeur, {deja} :" if _LANGUE["code"] in ("fr", "ar") else f"{_t('Aux côtés du directeur,').strip()} {deja}:")}</p>' if deja else "")
+            + (f'<p class="profils__intro">{texte_html(f"Aux côtés du directeur, {deja} :" if _LANGUE["code"] == "fr" else f"{_t('Aux côtés du directeur,')} {deja}:")}</p>' if deja else "")
             + f'<ul class="profils" data-revele-enfants>{"".join(profils)}</ul></section>')
 
 
@@ -1629,8 +1727,8 @@ def render_inner(route: str, page: dict, reglage: dict, images: dict, tarifs: di
                 raise ValueError(f"direction.json {route}: noms.{sid} must repeat the section text ({n['nom']})")
     if reglage.get("haut") not in (None, "texte", "parcours", "prix", "gros-plan"):
         raise ValueError(f"direction.json {route}: unknown haut {reglage.get('haut')!r}")
-    if reglage.get("haut") in ("prix", "gros-plan") and not reglage.get("image"):
-        raise ValueError(f"direction.json {route}: haut = {reglage['haut']} needs an image")
+    if (reglage.get("haut") == "gros-plan") != bool(reglage.get("image")) and reglage.get("haut") in ("prix", "gros-plan"):
+        raise ValueError(f"direction.json {route}: haut = gros-plan needs an image, haut = prix has none")
     if reglage.get("haut") == "parcours" and len(reglage.get("parcours", [])) != 1:
         raise ValueError(f"direction.json {route}: haut = parcours shows exactly one parcours")
     premiers_duos = {d[0]: d for d in reglage.get("duos", [])}
@@ -1691,6 +1789,17 @@ def render_inner(route: str, page: dict, reglage: dict, images: dict, tarifs: di
 
 # --- Page complete ---------------------------------------------------------------
 
+@functools.lru_cache(maxsize=None)
+def _style(nom: str) -> str:
+    """Un fichier de styles/, ou rien : un script exterieur au site n'a pas de classe a poser."""
+    fichier = ROOT / "styles" / nom
+    return fichier.read_text(encoding="utf-8") if fichier.is_file() else ""
+
+
+def avec_sa_feuille(page_html: str) -> str:
+    return feuille_mod.poser(page_html, _style("site.css"), lambda src: _style(src.split("?")[0].rsplit("/", 1)[-1]))
+
+
 def output_file(output: Path, route: str) -> Path:
     if route in ("/fr/", "/ar/", "/en/", "/es/", "/pt/"):
         return output / route.strip("/") / "index.html"
@@ -1701,10 +1810,12 @@ def output_file(output: Path, route: str) -> Path:
 NOMS_ALTERNATIFS = ["أكاديمية الرواية", "Académie Rewayah"]
 
 
-def donnees_structurees(origin: str) -> str:
+def donnees_structurees(origin: str, racine: list[str] | None = None) -> str:
     """Organisation educative et site : seulement des faits publies (M-19, M-27). Aucun avis, aucune note, aucune
-    adresse e-mail (anti-spam : un robot lit ces donnees comme la page)."""
+    adresse e-mail (anti-spam : un robot lit ces donnees comme la page). `racine` : les langues du site, pour la page de choix
+    de langue, ou Google lit le nom du site entier."""
     base = origin.rstrip("/")
+    accueil = base + ("/" if racine else "/fr/")
     donnees = {
         "@context": "https://schema.org",
         "@graph": [
@@ -1714,12 +1825,15 @@ def donnees_structurees(origin: str) -> str:
                 "name": "Rewayah Academy",
                 "alternateName": NOMS_ALTERNATIFS,
                 "legalName": "REWAYAH ACADEMY LTD",
-                "url": base + "/fr/",
+                "url": accueil,
                 "logo": base + f"{ASSETS}/logo-horizontal.svg",
+                "foundingDate": "2024-05-01",
                 # Les comptes officiels de l'academie (directeur, 24/10/2026), pour la fiche de Google.
                 "sameAs": [
                     "https://www.facebook.com/share/1CVee2teiN/",
                     "https://www.instagram.com/rewayahacademy/",
+                    "https://www.tiktok.com/@rewayah.academy",
+                    "https://x.com/rewayahA48452",
                 ],
             },
             {
@@ -1727,8 +1841,8 @@ def donnees_structurees(origin: str) -> str:
                 "@id": base + "/#site",
                 "name": "Rewayah Academy",
                 "alternateName": NOMS_ALTERNATIFS,
-                "url": base + "/fr/",
-                "inLanguage": _LANGUE["code"],
+                "url": accueil,
+                "inLanguage": racine or _LANGUE["code"],
                 "publisher": {"@id": base + "/#organisation"},
             },
         ],
@@ -1737,7 +1851,32 @@ def donnees_structurees(origin: str) -> str:
             + json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/") + "</script>")
 
 
-def fil_ariane(route: str, page: dict, origin: str, image: str = "") -> str:
+# Les deux cours, tels que la page les montre, pour les moteurs et les assistants qui lisent ces donnees. Google n'affiche plus de
+# fiche « cours » depuis juin 2025 : on n'en attend qu'une chose, un prix, un age et un rythme justes. Jamais d'avis ni de note.
+NOMS_COURS = {"enfant": "Cours de Coran en ligne pour enfants et adolescents", "adulte": "Cours de Coran en ligne pour adultes"}
+
+
+def donnees_cours(tarifs: dict, page: dict, origin: str) -> list[dict]:
+    base, p, formules = origin.rstrip("/"), tarifs_mod.politique_affichee(tarifs), tarifs_mod.formules_editoriales()
+    cours = []
+    for public, prix, ages in (("enfant", p["tarifEnfantMineur"], f'{formules["enfant"]["age_min"]}-{p["ageAdulte"] - 1}'),
+                               ("adulte", p["tarifAdulteMineur"], f'{p["ageAdulte"]}-')):
+        minutes = formules[public]["seances_par_semaine"] * formules[public]["duree_minutes"]
+        montant = {"price": f"{prix // 100}.{prix % 100:02d}", "priceCurrency": p["devise"]}
+        cours.append({
+            "@type": "Course", "@id": f"{base}/fr/cours#{public}", "name": _t(NOMS_COURS[public]), "description": page["description"],
+            "url": base + "/fr/cours", "typicalAgeRange": ages,
+            "provider": {"@type": "EducationalOrganization", "@id": base + "/#organisation", "name": "Rewayah Academy", "url": base + "/fr/"},
+            "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseSchedule": {
+                "@type": "Schedule", "repeatFrequency": "Weekly", "duration": f"PT{minutes // 60}H" + (f"{minutes % 60}M" if minutes % 60 else "")}},
+            "offers": {"@type": "Offer", "category": "Subscription", "url": base + "/fr/tarifs", **montant, "priceSpecification": {
+                "@type": "UnitPriceSpecification", **montant, "valueAddedTaxIncluded": not p["horsTaxes"],
+                "referenceQuantity": {"@type": "QuantitativeValue", "value": 1, "unitCode": "MON"}}},
+        })
+    return cours
+
+
+def fil_ariane(route: str, page: dict, origin: str, image: str = "", tarifs: dict | None = None) -> str:
     """Fil d'Ariane (accueil, puis la page) pour les pages interieures : Google l'affiche sous le titre, surtout sur
     telephone. Jamais sur /fr/avis : aucun balisage schema.org n'accompagne les avis (decision du 19/10/2026).
     Un article porte en plus son balisage Article : l'auteur est la personne qui le signe (le directeur, 03/11/2026),
@@ -1759,14 +1898,56 @@ def fil_ariane(route: str, page: dict, origin: str, image: str = "") -> str:
         personne = ({"@type": "Person", "name": auteur["nom"], "jobTitle": auteur["role"][:1].upper() + auteur["role"][1:],
                      "url": base + auteur["href"], "worksFor": organisation} if auteur else organisation)
         donnees = {"@context": "https://schema.org", "@graph": [fil, {
-            "@type": "Article", "headline": page["h1"], "description": page["description"], "inLanguage": "fr",
+            "@type": "Article", "headline": page["h1"], "description": page["description"], "inLanguage": _LANGUE["code"],
             "datePublished": page["date"], "dateModified": page["date"], "image": [image],
             "mainEntityOfPage": {"@type": "WebPage", "@id": base + route},
             "author": personne, "publisher": organisation}]}
+    elif route == "/fr/cours" and tarifs:
+        donnees = {"@context": "https://schema.org", "@graph": [fil, *donnees_cours(tarifs, page, origin)]}
     else:
         donnees = {"@context": "https://schema.org", **fil}
     return ('<script type="application/ld+json">'
             + json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+
+
+# Une page offerte aux moteurs : Google peut montrer son image en grand (sans cette mention, il choisit une vignette).
+ROBOTS_OUVERT = "index,follow,max-image-preview:large"
+
+
+def page_suivante() -> str:
+    """La page suivante se charge des que la personne s'arrete sur son lien, ou le touche : au clic, elle est deja la. Chrome et
+    Edge le font, les autres navigateurs ignorent la balise. Jamais l'application, ni un fichier, et aucun script n'y tourne d'avance."""
+    ou = {"and": [{"href_matches": f"/{_LANGUE['code']}/*"}, {"not": {"href_matches": f"{ASSETS}/*"}}]}
+    return ('<script type="speculationrules">'
+            + json.dumps({"prefetch": [{"where": ou, "eagerness": "moderate"}]}, separators=(",", ":")) + "</script>")
+
+
+# --- Apercu de partage ------------------------------------------------------------
+
+# Ce que l'image montre, pour qui ne la voit pas ; les autres langues sont dans content/ui.<langue>.json.
+ALT_PARTAGE = "Rewayah Academy : le Coran en ligne, en petite classe. Sur un ordinateur, la salle de classe : l’enseignant et trois élèves."
+
+
+def image_partage(origin: str) -> str:
+    """L'image de la langue en cours (partage.py la fabrique)."""
+    return origin.rstrip("/") + f"{ASSETS}/{partage_mod.nom(_LANGUE['code'])}"
+
+
+def balises_partage(titre: str, description: str, adresse: str, origin: str) -> str:
+    """Ce que WhatsApp, Facebook et les messageries montrent d'un lien : une carte de 1200 x 630 en JPEG (elles lisent mal le
+    WebP), de moins de 300 Ko, une par langue, la meme pour toutes ses pages (directeur, 06/11 ; partage.py)."""
+    image = esc(image_partage(origin))
+    return (
+        '<meta property="og:type" content="website"><meta property="og:site_name" content="Rewayah Academy">'
+        f'<meta property="og:locale" content="fr_FR"><meta property="og:title" content="{esc(titre)}">'
+        f'<meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{esc(adresse)}">'
+        f'<meta property="og:image" content="{image}"><meta property="og:image:secure_url" content="{image}">'
+        '<meta property="og:image:type" content="image/jpeg">'
+        f'<meta property="og:image:width" content="{partage_mod.LARGEUR}"><meta property="og:image:height" content="{partage_mod.HAUTEUR}">'
+        f'<meta property="og:image:alt" content="{esc(ALT_PARTAGE)}">'
+        '<meta name="twitter:card" content="summary_large_image">'
+        f'<meta name="twitter:title" content="{esc(titre)}"><meta name="twitter:description" content="{esc(description)}">'
+        f'<meta name="twitter:image" content="{image}"><meta name="twitter:image:alt" content="{esc(ALT_PARTAGE)}">')
 
 
 def page_indexee(route: str, page: dict, allow_indexing: bool, avis: dict | None) -> bool:
@@ -1789,16 +1970,16 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
         avis, _ = avis_mod.charger_avis(env={}, journal=lambda *_: None)
     if direction is None or images is None:
         direction, images = load_direction(load_content()[0])
+    _PAGE["mention"] = ""
     reglage = sans_dessins(direction["pages"].get(route, {}), direction)
     canonical = origin.rstrip("/") + route
     indexed = page_indexee(route, page, allow_indexing, avis)
     # En production, une page vide se tient hors de l'index mais laisse suivre ses liens vers les autres pages.
-    robots = "index,follow" if indexed else "noindex,follow" if allow_indexing else "noindex,nofollow"
+    robots = ROBOTS_OUVERT if indexed else "noindex,follow" if allow_indexing else "noindex,nofollow"
     nav_items = "".join(anchor(label, href, current=href == route) for label, href in NAV[:-1])
     connexion = anchor(NAV[-1][0], NAV[-1][1], "site-header__connexion")
     selecteur_entete = langues_mod.selecteur(_LANGUE["code"], route, _LANGUE["disponibles"])
     selecteur_pied = langues_mod.selecteur(_LANGUE["code"], route, _LANGUE["disponibles"], en_pied=True)
-    nom_langue = langues_mod.NOMS[_LANGUE["code"]]
     contact = anchor("Nous contacter", "/fr/contact", current=route == "/fr/contact")
     footer_links = f'<li class="pied-contact pied-contact--bureau">{contact}</li>' + "".join(f"<li>{anchor(label, href, current=href == route)}</li>" for label, href in FOOTER if href.startswith('/fr/legal/') or href in ('/fr/protection-des-enfants', '/fr/accessibilite'))
     # Qui tient un papier de l'academie cherche ou le verifier : le menu du telephone et la tete du pied de page le disent.
@@ -1837,10 +2018,10 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
             if forme == "image" and fin.get("cote") == "gauche":
                 forme = "image-gauche"
             extra = (blocs_prix(tarifs) if forme == "prix" else
-                     scene(images, fin["image"], "(max-width: 839px) 72vw, 450px", "appel__image") if forme.startswith("image") else
+                     scene(images, fin["image"], "appel__image") if forme.startswith("image") else
                      note_de_fin(_sections_par_id(page)[fin["note"]]) if forme == "note" else "")
             main += bande_finale(fin["titre"], fin["phrase"], fin.get("label", page["cta"]["label"]),
-                                 fin.get("href", page["cta"]["href"]), seuil=bool(fin.get("seuil")), forme=forme, extra=extra,
+                                 fin.get("href", page["cta"]["href"]), seuil=bool(fin.get("seuil")), forme=forme, extra=extra, route=route,
                                  identifiant="fin-de-page" if 'id="inscription"' in main else "inscription")
         classe_page = "page-" + (route.strip("/").split("/", 1)[1].replace("/", "-") if "/" in route.strip("/") else "accueil")
     # Sur la page des tarifs, le simulateur est dans la page, sous la grille ; sur l'accueil, une feuille qui s'ouvre.
@@ -1853,14 +2034,14 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
       <p>Indiquez le nombre d’élèves de votre foyer, puis l’âge de chacun, dans l’ordre d’inscription.</p>
       <div class="simulator__fields">
         <div class="simulator__champ"><label for="sim-total">Combien de personnes de votre foyer inscrivez-vous ?</label><span class="pas"><button type="button" data-pas="-1" aria-label="Un élève de moins">−</button><input type="number" inputmode="numeric" min="1" step="1" value="1" id="sim-total"><button type="button" data-pas="1" aria-label="Un élève de plus">+</button></span></div>
-        <label>Paiement <select id="sim-paiement"></select></label>
+        <label{"" if tarifs_mod.choix_de_paiement(tarifs) else " hidden"}>Paiement <select id="sim-paiement"></select></label>
         <label>Parrainage <input type="checkbox" id="sim-parrainage"></label>
       </div>
       <div class="simulator__fields" id="sim-students"></div>
       <div class="simulator__cote">
       <div class="simulator__result" role="status" aria-live="polite" aria-atomic="true" id="sim-result"><p>Le simulateur demande JavaScript.</p></div>
       <script type="application/json" id="tarifs-data">{tarifs_mod.donnees_simulateur(tarifs)}</script>
-      <p class="simulator__note">Prix hors taxes, pour un mois complet.</p>
+      <p class="simulator__note">Prix pour un mois complet.</p>
       {note_place(INSCRIPTION)}
       <a class="cta" href="/connexion">Commencer mon inscription</a>
       </div>
@@ -1872,28 +2053,8 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
         individuel = f'<section class="section-individuel">{individuel}</section>' if individuel else ""
         main = main[:fin_haut] + simulator + individuel + main[fin_haut:]
         simulator = ""
-    # Apercu de partage (reseaux, WhatsApp, messageries) : une carte de marque de 1200 x 630 en JPEG (WhatsApp et Facebook
-    # lisent mal le WebP), 70 Ko (WhatsApp demande moins de 300 Ko), la meme pour toutes les pages (directeur, 06/11).
-    image_partage = "chemin"
-    url_image_partage = origin.rstrip("/") + ASSETS + "/partage.jpg"
-    alt_partage = "Rewayah Academy : le Coran en ligne, en petite classe. Une mère et sa fille marchent vers une porte ouverte en forme de livre."
-    meta_partage = (
-        f'<meta property="og:type" content="website"><meta property="og:site_name" content="Rewayah Academy">'
-        f'<meta property="og:locale" content="fr_FR"><meta property="og:title" content="{esc(page["title"])}">'
-        f'<meta property="og:description" content="{esc(page["description"])}"><meta property="og:url" content="{esc(canonical)}">'
-        f'<meta property="og:image" content="{esc(url_image_partage)}">'
-        f'<meta property="og:image:secure_url" content="{esc(url_image_partage)}">'
-        f'<meta property="og:image:type" content="image/jpeg">'
-        f'<meta property="og:image:width" content="1200">'
-        f'<meta property="og:image:height" content="630">'
-        f'<meta property="og:image:alt" content="{esc(alt_partage)}">'
-        '<meta name="twitter:card" content="summary_large_image">'
-        f'<meta name="twitter:title" content="{esc(page["title"])}">'
-        f'<meta name="twitter:description" content="{esc(page["description"])}">'
-        f'<meta name="twitter:image" content="{esc(url_image_partage)}">'
-        f'<meta name="twitter:image:alt" content="{esc(alt_partage)}">'
-    )
-    jsonld = donnees_structurees(origin) if route == "/fr/" else fil_ariane(route, page, origin, url_image_partage)
+    meta_partage = balises_partage(page["title"], page["description"], canonical, origin)
+    jsonld = donnees_structurees(origin) if route == "/fr/" else fil_ariane(route, page, origin, image_partage(origin), tarifs)
     ambiance = direction.get("ambiance", "clair")
     jour = teinte_jour(direction)
     if ambiance == "violet":
@@ -1925,6 +2086,7 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
   <link rel="stylesheet" href="{ASSETS}/site.css">
   <script src="{ASSETS}/motion.js" defer></script>
   <script src="{ASSETS}/site.js" defer></script>
+  {page_suivante()}
   {avis_mod.script_replier(ASSETS) if avis and route in PAGES_AVIS_DIRECT else ""}
   {avis_mod.bloc_direct(avis, _AVIS_SOURCE["v"], ASSETS) if avis and route in PAGES_AVIS_DIRECT else ""}
   <link rel="icon" type="image/svg+xml" href="{ASSETS}/symbole.svg">
@@ -1953,8 +2115,8 @@ def render_page(route: str, page: dict, site: dict, origin: str, allow_indexing:
      <div class="footer-identity"><a class="brand" href="/fr/" aria-label="Rewayah Academy, accueil"><img src="{ASSETS}/{LOGO["horizontal-encre"][0] if jour else "logo-horizontal-white.svg"}" width="1027" height="287" alt=""></a><p class="pied-accroche">{esc(PIED_ACCROCHE)}</p>{pied_verifier}</div>
     <details class="pied-volet pied-volet--liens" open><summary class="footer-title">Découvrir</summary><nav aria-label="Découvrir Rewayah"><ul>{discovery_links}</ul></nav></details>
     <details class="pied-volet pied-volet--legal" open><summary class="footer-title">Informations légales</summary><div class="pied-legal"><nav class="footer-legal" aria-label="Navigation légale"><ul>{footer_links}</ul></nav>
-      <div class="pied-societe"><p><span>REWAYAH ACADEMY LTD</span> <span>Société\u00a0n°\u00a016624644</span></p><address><span>71-75 Shelton Street</span> <span>Covent Garden, London</span> <span>WC2H 9JQ, Royaume-Uni</span></address><p>{anchor(academy_facebook['label'], academy_facebook['href'])}</p><p>{anchor(academy_instagram['label'], academy_instagram['href'])}</p><p>{anchor(author_facebook['label'], author_facebook['href'])}</p><p class="pied-credit"><span>Français</span> <span>{esc(site['author_credit'])}</span></p></div></div></details>
-    {selecteur_pied}<p class="footer-bottom"><span>{nom_langue}</span> <span>{esc(site['author_credit'])}</span></p>
+      <div class="pied-societe"><p><span>REWAYAH ACADEMY LTD</span> <span>Institution immatriculée au Royaume-Uni, n°\u00a016624644</span></p><address><span>71-75 Shelton Street</span> <span>Covent Garden, London</span> <span>WC2H 9JQ, Royaume-Uni</span></address><p>{anchor(academy_facebook['label'], academy_facebook['href'])}</p><p>{anchor(academy_instagram['label'], academy_instagram['href'])}</p><p>{anchor(author_facebook['label'], author_facebook['href'])}</p><p class="pied-credit"><span>{esc(site['author_credit'])}</span></p></div></div></details>
+    {selecteur_pied}<p class="footer-bottom"><span>{esc(site['author_credit'])}</span></p>
   </div></footer>
 </body>
 </html>
@@ -1974,7 +2136,7 @@ def charger_pages_langue(langue: str, pages_fr: dict[str, dict]) -> dict[str, di
     """Les pages d'une autre langue : memes routes que le francais (en cles), memes sections (memes identifiants, dans le
     meme ordre) : une langue n'existe que complete, jamais de page a moitie traduite. Un article a paraitre, absent du
     francais de cette construction, l'est aussi ici (sa page et les liens qui y menent)."""
-    data = langues_mod.remplir(json.loads(langues_mod.fichier_pages(langue).read_text(encoding="utf-8"), object_pairs_hook=_unique_object))
+    data = langues_mod.remplir(json.loads(langues_mod.fichier_pages(langue).read_text(encoding="utf-8"), object_pairs_hook=_unique_object), langue)
     toutes = data.get("pages")
     if not isinstance(toutes, dict):
         raise ValueError(f"pages.{langue}.json needs a pages object")
@@ -2039,10 +2201,6 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
     _ARTICLES[:] = sorted(((r, p) for r, p in pages.items() if r.startswith("/fr/articles/")),
                           key=lambda article: article[1]["date"], reverse=True)
     direction, images = load_direction(contenu)
-    _IMAGES.clear()
-    _IMAGES.update(images)
-    _ILLUSTRATIONS_ARTICLES.clear()
-    _ILLUSTRATIONS_ARTICLES.update({r: d["image"] for r, d in direction["pages"].items() if r.startswith("/fr/articles/") and d.get("image")})
     # Le mot du directeur (page Academie) : l'accueil en reprend une phrase, signee, a cote de sa photo.
     mot = next((s for p in pages.values() for s in p["sections"] if s.get("citation")), None)
     # Les deux autres fondateurs (page Academie), avec leur portrait : l'accueil les montre a cote du directeur.
@@ -2083,7 +2241,7 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
             if langues_mod.DIRECTION.get(langue) == "rtl":
                 # Logo de droite a gauche : symbole a droite, nom a sa gauche (traces officiels deplaces, logo_rtl.py).
                 rendu = re.sub(r'(logo-horizontal(?:-ink|-white)?)\.svg"', r'\1-rtl.svg"', rendu)
-            destination.write_text(typographie_finale(rendu), encoding="utf-8")
+            destination.write_text(avec_sa_feuille(typographie_finale(rendu)), encoding="utf-8")
     _LANGUE["code"] = "fr"
     tarifs_mod.LANGUE = "fr"
     avis_mod.LANGUE = "fr"
@@ -2134,25 +2292,16 @@ def build(output: Path, origin: str, allow_indexing: bool, tarifs: dict | None =
         + (f"Sitemap: {origin.rstrip('/')}/sitemap.xml\n" if allow_indexing else ""),
         encoding="utf-8",
     )
-    (output / "404.html").write_text(
-        page_etat("Page introuvable | Rewayah Academy", "page-404", direction,
-                  '<div class="etat__texte"><h1>Cette page est introuvable.</h1>'
-                  '<p>Cette porte reste fermée : l’adresse a changé, ou la page n’existe plus. '
-                  'Revenez à l’accueil, ou consultez l’aide : nous vous y guidons.</p>'
-                  '<div class="action-row"><a class="cta" href="/fr/">Retour à l’accueil</a>'
-                  '<a class="cta cta--secondary" href="/fr/aide">Consulter l’aide</a></div></div>',
-                  porte_mod.porte_lumiere("attente")),
-        encoding="utf-8",
-    )
+    (output / "404.html").write_text(typographie_finale(page_introuvable(direction, disponibles)), encoding="utf-8")
     (output / "fr" / "courriels").mkdir(parents=True, exist_ok=True)
-    (output / "fr" / "courriels" / "desinscription.html").write_text(page_desinscription(direction), encoding="utf-8")
+    (output / "fr" / "courriels" / "desinscription.html").write_text(avec_sa_feuille(page_desinscription(direction)), encoding="utf-8")
     for langue in disponibles:
         (output / langue).mkdir(parents=True, exist_ok=True)
         (output / langue / "verifier.html").write_text(
             verifier_mod.page(langue, disponibles, verifier_mod.source_verification(_AVIS_SOURCE["v"]), ASSETS), encoding="utf-8")
     multi = len(disponibles) > 1
     if multi:
-        (output / "langue.html").write_text(page_choix_langue(disponibles, pages_par_langue, origin, allow_indexing, direction), encoding="utf-8")
+        (output / "langue.html").write_text(avec_sa_feuille(page_choix_langue(disponibles, pages_par_langue, origin, allow_indexing, direction)), encoding="utf-8")
     config_path = output / "vercel.json"
     config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else {}
     # Vercel's documented negative-lookahead syntax leaves unknown /fr paths
@@ -2183,19 +2332,21 @@ ROUTE_DESINSCRIPTION = "/fr/courriels/desinscription"
 FONCTION_DESINSCRIPTION = "https://gggmtelinlpseweouyav.supabase.co/functions/v1/courriel-desinscription"
 
 
-# Racine du site quand plusieurs langues existent (SITE-CORRECTIFS 4, directeur, 22/11/2026) : la racine mene a /langue, une page
-# minimale qui choisit seule la langue d'apres navigator.languages et y redirige tout de suite (arabe, anglais, espagnol,
-# portugais, sinon francais). Sans JavaScript, ou si la redirection n'a pas lieu en 2,5 s, les cinq liens de langue restent
-# visibles ; ils sont toujours dans le HTML (robots, lecteurs d'ecran), marques x-default.
+# Racine du site quand plusieurs langues existent (SITE-CORRECTIFS 4, directeur, 22/11/2026) : chacun arrive tout de suite dans la
+# langue de son navigateur. Le serveur s'en charge (aiguillage_domaine lit la langue demandee) ; /langue ne recoit que les
+# autres : une langue que le site ne parle pas (le script prend la suivante qu'il parle, sinon le francais), ou un robot, qui
+# n'annonce aucune langue. Le robot de Google affiche les pages en anglais des Etats-Unis : quand le script le redirigeait, Google
+# retenait l'accueil anglais, meme pour une famille francaise (constate le 23/12/2026). Le script ne bouge donc plus quand la
+# premiere langue est servie : les cinq liens restent, toujours dans le HTML, marques x-default.
 ROUTE_CHOIX_LANGUE = "/langue"
 CHOISIR = {"fr": "Choisissez votre langue", "ar": "اختاروا لغتكم", "en": "Choose your language",
            "es": "Elija su idioma", "pt": "Escolha o seu idioma"}
 # Les langues du navigateur, dans l'ordre de preference de la personne : la premiere qu'on sert l'emporte.
 SCRIPT_CHOIX_LANGUE = (
-    "(function(){var d=document.documentElement;d.classList.add('auto');"
+    "(function(){var d=document.documentElement;"
     "try{var L=%s,l=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'fr'],c='fr';"
-    "for(var i=0;i<l.length;i++){var k=String(l[i]).toLowerCase().split('-')[0];if(L.indexOf(k)>-1){c=k;break}}"
-    "location.replace('/'+c+'/'+location.search)}catch(e){}"
+    "for(var i=0;i<l.length;i++){var k=String(l[i]).toLowerCase().split('-')[0];if(L.indexOf(k)>-1){if(!i)return;c=k;break}}"
+    "d.classList.add('auto');location.replace('/'+c+'/'+location.search)}catch(e){}"
     "setTimeout(function(){d.classList.remove('auto')},2500)})();")
 
 
@@ -2212,19 +2363,25 @@ def page_choix_langue(disponibles: list[str], pages_par_langue: dict, origin: st
         f'<li><a class="choix-langue__lien" href="/{l}/" hreflang="{l}" lang="{l}" dir="{langues_mod.DIRECTION[l]}">'
         f'{langues_mod.NOMS[l]}</a></li>'
         for l in disponibles)
-    description = pages_par_langue["fr"]["/fr/"]["description"]
+    accueil = pages_par_langue["fr"]["/fr/"]
+    description = accueil["description"]
     script = SCRIPT_CHOIX_LANGUE % json.dumps(disponibles)
     return (
         f'<!doctype html><html lang="fr" data-ambiance="{esc(ambiance)}"{attribut_teinte}><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         '<meta name="color-scheme" content="light"><meta name="theme-color" content="#F7F5FE">'
-        f'<meta name="robots" content="{"index,follow" if allow_indexing else "noindex,nofollow"}">'
+        f'<meta name="robots" content="{ROBOTS_OUVERT if allow_indexing else "noindex,nofollow"}">'
         f'<link rel="canonical" href="{base}{ROUTE_CHOIX_LANGUE}">{alternates}'
         f'<meta name="description" content="{html.escape(description, quote=True)}">'
+        # WhatsApp et Facebook n'annoncent aucune langue : c'est cette page qu'ils lisent quand quelqu'un envoie rewayahacademy.com.
+        f'{balises_partage(accueil["title"], description, base + ROUTE_CHOIX_LANGUE, origin)}'
+        f'<link rel="icon" type="image/svg+xml" href="{ASSETS}/symbole.svg"><link rel="apple-touch-icon" href="{ASSETS}/apple-touch-icon.png">'
         f'<link rel="preload" href="{ASSETS}/noto-sans-arabic-site.woff2" as="font" type="font/woff2" crossorigin>'
         f'<link rel="stylesheet" href="{ASSETS}/site.css">'
         f'<script>{script}</script>'
-        '<title>Rewayah Academy</title></head><body class="page-choix-langue">'
+        # Pour Google, la racine du domaine mene ici : c'est la qu'il lit le nom du site.
+        f'{donnees_structurees(origin, disponibles)}'
+        f'<title>Rewayah Academy | {NOMS_ALTERNATIFS[0]}</title></head><body class="page-choix-langue">'
         '<main class="choix-langue" id="contenu">'
         f'<img class="choix-langue__logo" src="{ASSETS}/{logo}" width="1027" height="287" alt="Rewayah Academy">'
         f'<h1 class="choix-langue__titre">{consignes}</h1>'
@@ -2232,8 +2389,8 @@ def page_choix_langue(disponibles: list[str], pages_par_langue: dict, origin: st
         '</main></body></html>')
 
 
-def page_etat(titre: str, classe: str, direction: dict, contenu: str, figure: str, script: str = "") -> str:
-    """Page d'etat autonome (introuvable, desinscription) : fond de l'ambiance, logo, texte, puis la porte et sa lumiere."""
+def page_etat(titre: str, classe: str, direction: dict, contenu: str, script: str = "") -> str:
+    """Page d'etat autonome (introuvable, desinscription) : fond de l'ambiance, logo, texte, et la porte du logo en contour."""
     ambiance = direction.get("ambiance", "clair")
     jour = teinte_jour(direction)
     couleurs = ('<meta name="color-scheme" content="light"><meta name="theme-color" content="#F7F5FE">' if jour
@@ -2249,7 +2406,44 @@ def page_etat(titre: str, classe: str, direction: dict, contenu: str, figure: st
         f'<title>{esc(titre)}</title></head><body class="{classe}">'
         '<main class="etat" id="contenu"><a class="etat__marque" href="/fr/" aria-label="Rewayah Academy, accueil">'
         f'<img src="{ASSETS}/{logo}" width="1027" height="287" alt=""></a>'
-        f'{contenu}<div class="etat__scene">{figure}</div></main>{script}</body></html>')
+        f'{contenu}<img class="etat__ornement" src="{ASSETS}/ornement-contour.svg" width="494" height="777" alt=""></main>{script}</body></html>')
+
+
+# Titre, grand titre, phrase, et les deux gestes.
+INTROUVABLE = {
+    "fr": ("Page introuvable | Rewayah Academy", "Cette page est introuvable.",
+           "Cette porte reste fermée : l’adresse a changé, ou la page n’existe plus. Revenez à l’accueil, ou consultez l’aide : "
+           "nous vous y guidons.", "Retour à l’accueil", "Consulter l’aide"),
+    "ar": ("الصفحة غير موجودة | أكاديمية الرواية", "لم نجد هذه الصفحة.",
+           "هذا الباب مغلق: ربما تغيّر العنوان، أو لم تعد الصفحة موجودة. عودوا إلى الصفحة الرئيسية، أو افتحوا صفحة المساعدة تجدوا فيها "
+           "ما يرشدكم.", "الصفحة الرئيسية", "المساعدة"),
+    "en": ("Page not found | Rewayah Academy", "We can’t find this page.",
+           "This door stays closed: the address may have changed, or the page is no longer here. Go back to the home page, or open "
+           "the help page and we’ll point you the right way.", "Back to home", "Get help"),
+    "es": ("Página no encontrada | Rewayah Academy", "No encontramos esta página.",
+           "Esta puerta sigue cerrada: la dirección ha cambiado o la página ya no existe. Vuelva al inicio o abra la ayuda; "
+           "allí le orientamos.", "Volver al inicio", "Abrir la ayuda"),
+    "pt": ("Página não encontrada | Rewayah Academy", "Não encontrámos esta página.",
+           "Esta porta continua fechada: o endereço mudou ou a página já não existe. Volte à página inicial ou abra a ajuda; "
+           "lá indicamos-lhe o caminho.", "Voltar ao início", "Abrir a ajuda"),
+}
+
+
+def page_introuvable(direction: dict, disponibles: list[str]) -> str:
+    """Vercel ne sert qu'un fichier 404.html pour tout le site : la page est en francais, et un petit script la met dans la langue
+    du debut de l'adresse (/ar/...). Elle garde la feuille entiere du site, puisque sa langue change une fois ouverte."""
+    titre, grand, phrase, accueil, aide = INTROUVABLE["fr"]
+    autres = {l: {"s": langues_mod.DIRECTION[l], "t": INTROUVABLE[l]} for l in disponibles if l != "fr"}
+    script = ("<script>(function(){var l=location.pathname.split('/')[1],x=" + json.dumps(autres, ensure_ascii=False).replace("</", "<\\/") + "[l];"
+              "if(!x)return;var d=document,q=function(s){return d.querySelector(s)};d.documentElement.lang=l;d.documentElement.dir=x.s;"
+              "d.title=x.t[0];q('h1').textContent=x.t[1];q('.etat__texte p').textContent=x.t[2];"
+              "[['.cta','/',3],['.cta--secondary','/aide',4]].forEach(function(b){var a=q(b[0]);a.textContent=x.t[b[2]];a.href='/'+l+b[1]});"
+              "q('.etat__marque').href='/'+l+'/';q('.etat__marque').setAttribute('aria-label',x.t[0].split(' | ')[1]);"
+              "if(x.s==='rtl')q('.etat__marque img').src=q('.etat__marque img').src.replace('.svg','-rtl.svg')})()</script>") if autres else ""
+    return page_etat(titre, "page-404", direction,
+                     f'<div class="etat__texte"><h1>{grand}</h1><p>{phrase}</p>'
+                     f'<div class="action-row"><a class="cta" href="/fr/">{accueil}</a>'
+                     f'<a class="cta cta--secondary" href="/fr/aide">{aide}</a></div></div>', script)
 
 
 def page_desinscription(direction: dict) -> str:
@@ -2288,11 +2482,8 @@ def page_desinscription(direction: dict) -> str:
         'if(k==="confirmer"){d.querySelector("input[name=jeton]").value=j.slice(0,200);'
         'if(history.replaceState)history.replaceState(null,"",location.pathname)}'
         'd.title=(k==="ok"?"E-mails désactivés":"Désinscription des e-mails")+" | Rewayah Academy"})()</script>')
-    # Deux portes superposees dans le meme cadre : fermee tant qu'on attend, ouverte une fois c'est fait.
-    ouverte = porte_mod.porte_lumiere("ouverte").replace("pl-", "po-")
     return page_etat("Désinscription des e-mails | Rewayah Academy", "page-desinscription", direction,
-                     f'<div class="etat__texte">{etats}{neutre}</div>',
-                     porte_mod.porte_lumiere("attente") + ouverte, script)
+                     f'<div class="etat__texte">{etats}{neutre}</div>', script)
 
 
 def _hote(nom: str) -> list[dict]:
@@ -2331,6 +2522,9 @@ def aiguillage_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
         # La racine du domaine : la page de choix de langue des que deux langues sont en ligne, sinon l'accueil francais.
         # Une redirection et non une reecriture : sur Vercel, le fichier index.html de l'application (a la racine de
         # build/web) passe avant toute reecriture ; seule une redirection est lue avant les fichiers.
+        # D'abord la langue que le navigateur demande en premier (« fr-CA,fr;q=0.9,en;q=0.8 » : le francais).
+        *({"source": "/", "has": [*site, {"type": "header", "key": "accept-language", "value": rf"{l}(?:[-,;].*)?"}],
+           "destination": f"/{l}/", "permanent": False} for l in (en_ligne if len(en_ligne) > 1 else [])),
         {"source": "/", "has": site, "destination": ROUTE_CHOIX_LANGUE if len(en_ligne) > 1 else "/fr/", "permanent": False},
         *vers_francais,
         {"source": rf"/:path((?!{servies}(?:/|$)|langue(?:\.html)?$|robots\.txt$|sitemap\.xml$|\.well-known/).+)", "has": site,
@@ -2352,9 +2546,13 @@ def entetes_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
     ]
     # Une seule page du site ouvre la camera, a la demande : celle qui lit le code carre d'un document.
     verifier = [{**x, "value": x["value"].replace("camera=()", "camera=(self)")} for x in securite]
+    # Une police ou une image ne change presque jamais : le navigateur la garde un jour, puis la montre encore pendant qu'il la
+    # verifie, au lieu de la redemander a chaque page. Une feuille ou un script reste verifie a chaque visite : il suit la page.
+    garder = [{"key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800"}]
     return [
         {"source": "/(.*)", "has": _hote(DOMAINE_APP), "headers": noindex},
         {"source": "/(.*)", "has": _hote(ALIAS_VERCEL), "headers": noindex},
+        {"source": rf"{ASSETS}/(.*)\.(woff2|otf|ttf|webp|jpg|png|svg)", "headers": garder},
         *[x for l in langues for x in ({"source": f"/{l}", "headers": securite}, {"source": f"/{l}/((?!verifier(?:\\.html)?$).*)", "headers": securite},
                                          {"source": f"/{l}/verifier(\\.html)?", "headers": verifier})],
     ]

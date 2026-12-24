@@ -19,24 +19,20 @@
  "pages": {
   "/fr/": {
    "title": "Aulas de Alcorão online em turma pequena | Rewayah Academy",
-   "description": "Três sessões de Alcorão por semana por videochamada, sempre com o mesmo professor, numa turma pequena. Para crianças a partir dos 6 anos e para adultos.",
+   "description": "Três sessões de Alcorão por semana, em direto por videochamada, sempre com o mesmo professor, numa turma pequena. Para crianças a partir dos 6 anos e para adultos.",
    "h1": "O Alcorão online, em turma pequena.",
-   "intro": "Na Rewayah Academy, cada aluno tem três sessões por semana com o mesmo professor. Para crianças a partir dos 6 anos e para adultos.",
+   "intro": "Não tem uma escola corânica por perto? Com a Rewayah Academy, a aula vai a sua casa: três sessões por semana, sempre com o mesmo professor. Para crianças a partir dos 6 anos e para adultos.",
    "sections": [
     {
      "id": "foyer",
-     "title": "Um espaço para toda a família.",
+     "title": "Toda a família numa só conta.",
      "paragraphs": [
-      "Encontre os perfis, as turmas e o acompanhamento dos seus filhos no mesmo lugar. Cada um mantém o seu próprio percurso.",
-      "Também pode aprender para si."
-     ],
-     "points": [
-      "Um perfil por aluno",
-      "Um espaço da família para acompanhar os percursos"
+      "Cada filho tem o seu perfil, a sua turma e o seu professor. Pode acompanhar tudo a partir do telemóvel: a próxima sessão, o que há para preparar e a etapa a que cada um chegou.",
+      "E para si? Também pode aprender, numa turma de adultos."
      ],
      "links": [
       {
-       "label": "Conhecer o espaço da família",
+       "label": "Ver o espaço da família",
        "href": "/fr/familles"
       }
      ]
@@ -45,12 +41,7 @@
      "id": "cours",
      "title": "Um professor que ouve e corrige.",
      "paragraphs": [
-      "Ouvir, ler ou recitar na sua vez e, depois, receber uma correção. Antes da próxima aula, cada um tem o seu trabalho a preparar."
-     ],
-     "points": [
-      "Crianças e adultos",
-      "Leitura, recitação e memorização",
-      "Aprendizagem guiada por um professor"
+      "Numa turma pequena, todos leem ou recitam à vez, e o professor corrige no momento. No fim, cada um sabe o que tem de preparar para a próxima."
      ],
      "links": [
       {
@@ -61,36 +52,31 @@
     },
     {
      "id": "suivi",
-     "title": "Acompanhar o percurso, mesmo à distância.",
+     "title": "Saiba sempre em que ponto está o seu filho.",
      "paragraphs": [
-      "Encontre as sessões e o trabalho a preparar no espaço da família e, depois de cada sessão, o relatório do professor.",
-      "Quando a turma está aberta à observação, pode ouvir uma sessão do seu filho: duas visitas de dois minutos, no máximo, por sessão, ou seja, quatro minutos no máximo. Uma visita interrompida antes do fim conta. O seu microfone e a sua câmara ficam desligados; o seu filho e o professor são avisados, os outros alunos não veem nada."
+      "Depois de cada sessão recebe o relatório do professor: o que se trabalhou, o que convém reforçar e o que há para preparar.",
+      "E quando a turma aceita ouvintes, pode assistir a alguns minutos, em silêncio."
      ],
      "links": [
       {
-       "label": "Compreender o espaço da família",
-       "href": "/fr/familles"
+       "label": "Assistir a uma sessão como ouvinte",
+       "href": "/fr/familles#observer"
       }
      ]
     },
     {
      "id": "fonctionnement",
-     "title": "Um horário fixo, uma turma estável.",
+     "title": "Um horário fixo, sempre a mesma turma.",
      "paragraphs": [
-      "Escolha um horário entre os que publicamos, para o seu filho ou para si. A direção forma depois a turma, que mantém esse horário."
-     ],
-     "points": [
-      "Abrir a inscrição na aplicação",
-      "Consultar as propostas publicadas",
-      "Ser avisado em cada etapa, até à primeira aula"
+      "A aplicação mostra-lhe as vagas, na hora da sua cidade. Depois de começar, a turma mantém os dias, a hora e o professor."
      ],
      "links": [
       {
-       "label": "Começar a minha inscrição",
+       "label": "Inscreva-se já",
        "href": "/connexion"
       },
       {
-       "label": "Compreender a inscrição",
+       "label": "Como se inscrever, passo a passo",
        "href": "/fr/comment-ca-marche"
       }
      ]
@@ -99,20 +85,20 @@
      "id": "tarifs",
      "title": "O preço, por aluno e por mês.",
      "paragraphs": [
-      "O preço depende da idade do aluno. Paga mês a mês. A recomendação e a bolsa estão explicadas na página de preços. O montante final é indicado antes do pagamento."
+      "Há também um crédito por recomendação e uma bolsa. Mostramos-lhe sempre o valor exato antes de pagar."
      ],
      "links": [
       {
-       "label": "Ver os preços e os descontos",
+       "label": "Preços e descontos",
        "href": "/fr/tarifs"
       }
      ]
     },
     {
      "id": "confiance",
-     "title": "Acompanhado em cada etapa.",
+     "title": "Saiba a quem confia o seu filho.",
      "paragraphs": [
-      "Cada criança é inscrita por um responsável adulto autorizado, que gere o seu acesso às aulas."
+      "É o encarregado de educação que inscreve a criança e controla o seu acesso. Entra-se nas sessões pela conta da família, nunca por um link público."
      ],
      "links": [
       {
@@ -120,45 +106,45 @@
        "href": "/fr/academie"
       },
       {
-       "label": "Contacte-nos",
+       "label": "Contactos",
        "href": "/fr/contact"
       }
      ]
     },
     {
      "id": "faq-articles",
-     "title": "Perguntas das famílias.",
+     "title": "O que as famílias perguntam.",
      "paragraphs": [
-      "Antes da primeira sessão, encontre as referências de que precisa."
+      "O que convém saber antes de se inscrever. Ficou com alguma dúvida? Escreva-nos."
      ],
      "links": [
       {
-       "label": "Consultar a ajuda",
+       "label": "Ir para a página de ajuda",
        "href": "/fr/aide"
       },
       {
-       "label": "Ver os artigos disponíveis",
+       "label": "Ver todos os artigos",
        "href": "/fr/articles"
       }
      ]
     },
     {
      "id": "footer",
-     "title": "Comece a sua inscrição.",
+     "title": "Vamos começar?",
      "paragraphs": [
       "Para o seu filho ou para si."
      ],
      "links": [
       {
-       "label": "Contacto geral",
+       "label": "Assuntos gerais",
        "href": "mailto:contact@rewayahacademy.com"
       },
       {
-       "label": "Apoio",
+       "label": "Escrever à nossa equipa",
        "href": "mailto:support@rewayahacademy.com"
       },
       {
-       "label": "Recrutamento",
+       "label": "Trabalhe connosco",
        "href": "/fr/recrutement"
       },
       {
@@ -173,82 +159,113 @@
     }
    ],
    "cta": {
-    "label": "Começar a minha inscrição",
+    "label": "Inscreva-se já",
     "href": "/connexion"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/familles": {
-   "title": "Aulas de Alcorão online para crianças, a partir dos 6 anos | Rewayah",
-   "description": "O seu filho tem três sessões por semana com o mesmo professor, numa turma de {ouverture} a {enfants} alunos. Acompanha o percurso dele no espaço da família.",
-   "h1": "O Alcorão para o seu filho",
-   "intro": "A partir dos 6 anos, em turma pequena. No espaço da família, encontra cada aluno inscrito na sua família, as suas sessões e o seu trabalho a preparar.",
+   "title": "Aulas de Alcorão online para crianças desde os 6 anos | Rewayah",
+   "description": "Três sessões por semana com o mesmo professor, numa turma de {ouverture} a {enfants} alunos. Acompanhe os progressos do seu filho a partir do espaço da família.",
+   "h1": "Aulas de Alcorão para o seu filho",
+   "intro": "A partir dos 6 anos, numa turma pequena, sempre com o mesmo professor. E pode acompanhar tudo a partir do telemóvel, esteja onde estiver.",
    "sections": [
     {
      "id": "profils",
-     "title": "Um perfil para cada aluno",
+     "title": "Cada filho com o seu perfil",
      "paragraphs": [
-      "Cada criança tem o seu perfil e segue o seu próprio percurso. Vê o que diz respeito a esse perfil, conforme os acessos autorizados.",
-      "Cada criança é inscrita por um responsável adulto autorizado: é o próprio responsável que a inscreve e que gere o seu acesso às aulas."
+      "Cada criança entra na sessão a partir do seu aparelho. Se entrarem à vez, basta um só tablet.",
+      "É o encarregado de educação que a inscreve e controla o seu acesso às aulas."
      ],
      "points": [
-      "Um percurso por aluno",
-      "Informações próprias de cada perfil"
+      "A sua turma e o seu professor",
+      "A sua etapa e o prazo máximo",
+      "O que tem de preparar"
      ],
      "links": [
       {
-       "label": "Ler as informações sobre a proteção das crianças",
+       "label": "Proteção das crianças",
        "href": "/fr/protection-des-enfants"
       }
      ]
     },
     {
      "id": "suivi",
-     "title": "Acompanhar o percurso do seu filho",
+     "title": "Um relatório depois de cada sessão",
      "paragraphs": [
-      "Depois de cada sessão, recebe na aplicação o relatório do professor. As informações dos outros alunos da turma nunca lhe são mostradas."
+      "O professor conta-lhe o que se trabalhou, o que convém reforçar e o que há para preparar para a próxima. Pode ler tudo na aplicação.",
+      "Nunca verá informações dos outros alunos da turma."
      ]
     },
     {
      "id": "organisation",
-     "title": "Escolhe entre os nossos horários",
+     "title": "Escolha os dias e a hora",
      "paragraphs": [
-      "Escolhe um horário entre os que publicamos: os dias e a hora das três sessões da semana. A direção cria depois a turma e escreve-lhe em cada etapa.",
-      "A sua escolha ainda não é uma reserva: quando a turma é criada, o seu filho fica inscrito nela, e a aplicação anuncia-lhe o professor e, depois, a data da primeira aula."
+      "Três dias por semana, à mesma hora, sempre segundo a hora da sua cidade. A aplicação mostra-lhe as vagas para o seu filho.",
+      "Escolher um horário ainda não é uma reserva: confirmamos a turma, designamos o professor e escrevemos-lhe em cada passo."
      ],
      "links": [
       {
-       "label": "Compreender o percurso de inscrição",
+       "label": "Como se inscrever, passo a passo",
        "href": "/fr/comment-ca-marche"
       }
      ]
     },
     {
+     "id": "enseignants",
+     "title": "Os nossos professores e professoras",
+     "paragraphs": [
+      "Escolhemo-los entre centenas de candidaturas, e dão aulas em várias línguas. Entre os 6 e os 13 anos, raparigas e rapazes podem estar na mesma turma."
+     ],
+     "links": [
+      {
+       "label": "Conhecer a academia",
+       "href": "/fr/academie"
+      }
+     ]
+    },
+    {
+     "id": "observer",
+     "title": "Assistir a uma sessão como ouvinte",
+     "paragraphs": [
+      "Quando a turma aceita ouvintes, pode entrar em silêncio: {visites}. Uma visita interrompida antes do fim também conta.",
+      "O seu microfone e a sua câmara ficam desligados. Avisamos o seu filho e o professor; os outros alunos não veem nada."
+     ]
+    },
+    {
+     "id": "appareils",
+     "title": "O que é preciso em casa",
+     "paragraphs": [
+      "De preferência, um tablet ou um computador, porque a página do Alcorão se lê melhor. Um telemóvel também serve.",
+      "São ainda precisos uma ligação à Internet e um lugar calmo: o seu filho vai ler em voz alta."
+     ]
+    },
+    {
      "id": "en-bref",
-     "title": "As aulas em resumo",
+     "title": "As aulas em poucas linhas",
      "generated": "fiches-eleves"
     },
     {
      "id": "aide",
-     "title": "Precisa de ajuda com a sua família?",
+     "title": "Alguma pergunta sobre o caso da sua família?",
      "paragraphs": [
-      "Para uma questão sobre o acesso ou um perfil, escreva para support@rewayahacademy.com."
+      "Para uma pergunta sobre o acesso ou um perfil, escreva para support@rewayahacademy.com."
      ],
      "links": [
       {
-       "label": "Consultar a ajuda",
+       "label": "Ir para a página de ajuda",
        "href": "/fr/aide"
       },
       {
-       "label": "Escrever ao apoio",
+       "label": "Escrever à nossa equipa",
        "href": "mailto:support@rewayahacademy.com"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Começar a minha inscrição",
+    "label": "Inscreva-se já",
     "href": "/connexion"
    },
    "indexable": true,
@@ -256,20 +273,20 @@
   },
   "/fr/cours": {
    "title": "Aprender a ler o Alcorão online: o programa | Rewayah",
-   "description": "As bases da leitura do árabe, a leitura e a recitação do Alcorão e, depois, a memorização, conforme o percurso. Para crianças a partir dos 6 anos e para adultos.",
+   "description": "Primeiro as letras árabes, depois ler e recitar o Alcorão e, para quem quiser, memorizá-lo. Aulas online para crianças a partir dos 6 anos e para adultos.",
    "h1": "Ler o Alcorão, etapa a etapa",
-   "intro": "Um principiante começa pelas bases: as letras, a leitura com as vogais e, depois, a leitura no Alcorão e as suratas curtas.",
+   "intro": "Quem parte do zero começa pelas bases: as letras, a leitura com vogais e, depois, a leitura no próprio Alcorão e as suratas curtas.",
    "sections": [
     {
      "id": "objectifs",
-     "title": "O que o aluno aprende",
+     "title": "O que se aprende",
      "paragraphs": [
-      "Ler o árabe com as vogais e, depois, ler o Alcorão e recitar as suratas curtas, de Al-Fatiha a Az-Zalzalah.",
-      "As palavras da oração e as invocações aprendem-se como matéria secundária, ao longo das etapas."
+      "No fim das bases, o aluno lê no Alcorão e recita Al-Fatiha e as suratas curtas, de An-Nas a Az-Zalzalah. Um exame confirma-o. Depois escolhe: memorizar o Alcorão ou lê-lo do princípio ao fim.",
+      "A par da leitura, aprende também, etapa a etapa, as palavras da oração e as súplicas."
      ],
      "points": [
       "As letras",
-      "Ler com as vogais",
+      "Ler com vogais",
       "Ler no Alcorão",
       "As suratas curtas, de Al-Fatiha a Az-Zalzalah"
      ]
@@ -278,94 +295,102 @@
      "id": "adultes-enfants",
      "title": "Crianças e adultos",
      "paragraphs": [
-      "Um principiante e um aluno que já lê não começam no mesmo ponto: o percurso parte do que o aluno sabe.",
-      "Na inscrição, vê os horários abertos, com a respetiva língua e o público, crianças ou adultos."
+      "Quem parte do zero e quem já sabe ler não começam no mesmo ponto: partimos do que o aluno sabe.",
+      "Algumas perguntas na inscrição indicam por onde começar, e o professor confirma-o na primeira sessão. Uma criança nunca entra numa turma de adultos."
      ]
+    },
+    {
+     "id": "duree",
+     "title": "Quanto tempo levam as bases?",
+     "paragraphs": [
+      "Depende da idade e da assiduidade de cada aluno. Veja o que prevemos com três sessões por semana e o prazo máximo para cada idade."
+     ],
+     "generated": "durees"
     },
     {
      "id": "methode",
      "title": "Aprender com um professor",
      "paragraphs": [
-      "O aluno ouve, lê ou recita na sua vez, e o professor corrige-o. Antes da próxima aula, tem o seu trabalho a preparar.",
-      "A par do Alcorão, cada turma tem cinco livros preparados pela academia: «Juz\u00a0’Amma em letra grande», «Aprender a ler», «As abluções», «A oração» e «As invocações diárias». O professor abre-os no ecrã e o aluno volta a encontrá-los na aplicação. O primeiro está em árabe; as explicações dos outros quatro estão em francês. A aula é dada na língua que escolhe na inscrição.",
-      "Depois das bases, o aluno pode memorizar o Alcorão ou lê-lo por inteiro. Cada etapa tem uma duração prevista e uma data-limite: o programa avança, não se arrasta sem fim.",
-      "Os nossos professores e professoras contam-se às centenas, em várias línguas. Cada turma tem o seu, que a acompanha de uma sessão para a outra."
+      "O aluno ouve, depois lê ou recita quando chega a sua vez, e o professor corrige-o. No fim, sabe o que tem de preparar para a sessão seguinte.",
+      "A par do Alcorão, cada turma tem cinco livros preparados pela academia: «Juz ’Amma em letra grande», «Aprender a ler», «As abluções», «A oração» e «As invocações diárias». O professor abre-os no ecrã e o aluno volta a encontrá-los na aplicação. O primeiro está em árabe; as explicações dos outros quatro estão em francês. A aula é dada na língua que escolhe na inscrição.",
+      "O compromisso é dos dois lados: o aluno que falta a uma sessão põe-se em dia antes da seguinte, e a sessão que a academia cancela é remarcada para outra data.",
+      "Escolhemos os nossos professores e professoras entre centenas de candidaturas, e dão aulas em várias línguas. Cada turma tem o seu professor ou a sua professora, que a acompanha de sessão em sessão."
      ]
     },
     {
      "id": "groupes",
      "title": "Três sessões por semana",
      "paragraphs": [
-      "Escolhe a língua e o horário na inscrição, entre os que publicamos: pular (fula), malinké (mandinga), francês, inglês, árabe, português e outras línguas, conforme os nossos professores. Depois, a turma mantém o mesmo horário."
+      "Indique a língua das explicações: pular (fula), malinké (mandinga), francês, inglês, árabe, português e outras, conforme os nossos professores. Abre uma turma na sua língua quando há alunos suficientes a pedi-la e um professor disponível.",
+      "Escolha também três dias e uma hora, sempre na hora da sua cidade. A partir daí, a turma mantém esse horário."
      ],
      "links": [
       {
-       "label": "Ver como funciona a inscrição",
+       "label": "Como se inscrever, passo a passo",
        "href": "/fr/comment-ca-marche"
       },
       {
-       "label": "Ler as informações sobre os preços",
+       "label": "Ver preços",
        "href": "/fr/tarifs"
       }
      ]
     },
     {
      "id": "en-bref",
-     "title": "As aulas em resumo",
+     "title": "As aulas em poucas linhas",
      "generated": "fiches-eleves"
     }
    ],
    "cta": {
-    "label": "Começar a minha inscrição",
+    "label": "Inscreva-se já",
     "href": "/connexion"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/comment-ca-marche": {
-   "title": "Como funciona a inscrição nas aulas de Alcorão | Rewayah",
-   "description": "Escolhe um horário publicado, a direção forma a turma e designa o professor. O primeiro mês é-lhe devolvido por inteiro se a turma não abrir.",
+   "title": "Como se inscrever nas aulas de Alcorão online | Rewayah",
+   "description": "Responda a algumas perguntas, receba a nossa resposta, escolha três dias e uma hora e entre na sua turma. Se a turma não chegar a abrir, devolvemos-lhe o primeiro mês por inteiro.",
    "h1": "Da inscrição à primeira aula",
-   "intro": "Faz a inscrição e acompanha o seu pedido na aplicação Rewayah, em quatro etapas.",
+   "intro": "Inscreve-se na aplicação Rewayah e é lá que acompanha o seu pedido, em quatro passos.",
    "sections": [
     {
      "id": "connexion",
-     "title": "1. Abrir a aplicação",
+     "title": "1. Responda a algumas perguntas",
      "paragraphs": [
-      "O botão « Começar a minha inscrição » abre a aplicação. Se ainda não tiver conta, a aplicação ajuda-o a criar uma.",
-      "Tudo se passa na aplicação Rewayah: o site não lhe pede nenhuma conta."
+      "O botão «Inscreva-se já» abre a aplicação. Bastam cerca de dois minutos para nos dizer quem vai aprender, a idade, o nível e a língua em que quer as explicações.",
+      "Mostramos-lhe logo por onde se começaria e quantas semanas prevemos. No fim, pedimos-lhe o seu e-mail."
      ]
     },
     {
-     "id": "propositions",
-     "title": "2. Escolher um horário publicado",
+     "id": "reponse",
+     "title": "2. Nós respondemos",
      "paragraphs": [
-      "Escolhe um horário entre os que a direção publica: os dias e a hora das suas três sessões da semana.",
-      "A sua escolha ainda não é uma reserva: a direção forma depois a turma e designa o seu professor."
+      "Lemos todos os pedidos. Assim que aceitarmos o seu, recebe um e-mail e a sua conta fica aberta, sem ter de voltar a escrever nada."
      ]
     },
     {
-     "id": "traitement",
-     "title": "3. A direção forma a turma",
+     "id": "horaire",
+     "title": "3. Escolha três dias e uma hora",
      "paragraphs": [
-      "A direção junta os pedidos que têm os mesmos dias, a mesma hora, o mesmo público e a mesma língua e, depois, cria a turma.",
-      "É avisado na aplicação em cada etapa."
+      "A aplicação mostra-lhe as vagas, na hora da sua cidade. Escolha uma e envie o pedido.",
+      "É então que paga o primeiro mês. Fica guardado para o aluno e só começa a contar a partir da primeira sessão."
      ]
     },
     {
      "id": "classe",
-     "title": "4. Receber a sua turma",
+     "title": "4. Entre na sua turma",
      "paragraphs": [
-      "Quando a turma é criada, o seu aluno fica inscrito nela. A aplicação anuncia-lhe depois o professor e, a seguir, a data e a hora da primeira aula.",
-      "O preço é em dólares americanos."
+      "Confirmamos a turma e designamos o professor. Depois, a aplicação indica-lhe a data e a hora da primeira sessão.",
+      "Pode acompanhar o pedido na aplicação, e escrevemos-lhe em cada passo."
      ]
     },
     {
      "id": "mineur",
-     "title": "Para inscrever uma criança",
+     "title": "Inscrever uma criança",
      "paragraphs": [
-      "Inscreve o seu filho como responsável adulto autorizado: gere o acesso dele às aulas e continua a ser responsável por ele.",
-      "Para uma questão sobre o acesso, escreva para support@rewayahacademy.com."
+      "É o encarregado de educação que a inscreve, controla o seu acesso às aulas e continua responsável por ela. Uma só conta chega para vários filhos.",
+      "Se tiver dificuldade em entrar, escreva para support@rewayahacademy.com."
      ],
      "links": [
       {
@@ -376,7 +401,7 @@
     }
    ],
    "cta": {
-    "label": "Começar a minha inscrição",
+    "label": "Inscreva-se já",
     "href": "/connexion"
    },
    "indexable": true,
@@ -384,44 +409,44 @@
   },
   "/fr/tarifs": {
    "title": "Preços das aulas de Alcorão online | Rewayah Academy",
-   "description": "Os preços por mês, os descontos de família e um simulador para calcular o preço da sua família, sem impostos.",
-   "h1": "Preços das aulas de Alcorão",
-   "intro": "O preço de um lugar numa turma pequena, por aluno e por mês, sem impostos, e todos os descontos. O montante final é-lhe indicado antes do pagamento.",
+   "description": "Quanto custam por mês as aulas de Alcorão online para uma criança e para um adulto, os descontos para famílias, a bolsa e uma calculadora para a sua família.",
+   "h1": "Quanto custam as nossas aulas de Alcorão",
+   "intro": "O preço de um lugar numa turma pequena, por aluno e por mês, e todos os descontos. Mostramos-lhe sempre o valor exato antes de pagar.",
    "sections": [
     {
      "id": "remises",
-     "title": "Os descontos",
+     "title": "Descontos",
      "generated": "remises",
      "paragraphs": [
-      "A bolsa não se acumula com nenhum outro desconto."
+      "A bolsa não é acumulável com nenhum outro desconto."
      ]
     },
     {
      "id": "famille",
-     "title": "Quanto custa uma família",
+     "title": "O que paga uma família",
      "generated": "famille"
     },
     {
      "id": "echeances",
-     "title": "As datas do pagamento",
+     "title": "Datas de pagamento",
      "generated": "echeances",
      "paragraphs": [
-      "Tem 14 dias após o primeiro pagamento para mudar de ideias. As regras completas estão na página Cancelamento e reembolso."
+      "Tem 14 dias a contar do primeiro pagamento para mudar de ideias. Todas as regras estão na página Cancelamento e reembolso."
      ]
     },
     {
      "id": "conditions",
-     "title": "A saber antes de encomendar",
-     "points": [
-      "Não há aula experimental. O pagamento é feito no início. Se a aula não lhe convier, pode parar nos 14 dias seguintes ao pagamento: reembolsamos o que pagou, menos as sessões já frequentadas.",
-      "Cada mês é pago à parte. Nada é cobrado automaticamente, e pode parar quando quiser.",
-      "Uma inscrição a meio do mês paga apenas as sessões que faltam.",
-      "Uma sessão a que o aluno falta não é reembolsada: o lugar continua reservado numa turma fixa.",
-      "Uma sessão cancelada pela academia é remarcada para outra data."
-     ],
+     "title": "Antes de pagar",
      "paragraphs": [
-      "Os preços são em dólares americanos. As condições de venda completas estão na página Condições.",
-      "Para uma questão sobre uma fatura ou sobre a faturação, escreva para invoices@rewayahacademy.com."
+      "Os preços estão em dólares americanos. Se um dia for preciso acrescentar um imposto no seu país, mostramo-lo antes do pagamento. As condições de venda completas estão na página Condições.",
+      "Alguma dúvida antes de pagar? Escreva para support@rewayahacademy.com. Se precisar de uma fatura, escreva para invoices@rewayahacademy.com."
+     ],
+     "points": [
+      "Não há aula experimental gratuita. Paga-se no início. Se as aulas não forem o que procura, pode parar nos 14 dias seguintes ao primeiro pagamento e devolvemos-lhe o que pagou, menos o valor das sessões já frequentadas.",
+      "Paga-se mês a mês. Não há cobranças automáticas, e pode parar quando quiser.",
+      "Quem se inscreve com o mês já começado paga apenas as sessões que faltam.",
+      "Uma sessão a que se falta não é reembolsada, porque o lugar na turma continua reservado.",
+      "Se a academia cancelar uma sessão, é remarcada para outra data."
      ],
      "links": [
       {
@@ -429,32 +454,32 @@
        "href": "/fr/legal/annulation-remboursement"
       },
       {
-       "label": "Escrever ao serviço de faturação",
-       "href": "mailto:invoices@rewayahacademy.com"
+       "label": "Condições de venda",
+       "href": "/fr/legal/conditions"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Começar a minha inscrição",
+    "label": "Inscreva-se já",
     "href": "/connexion"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/academie": {
-   "title": "Sobre a Rewayah Academy",
-   "description": "Conheça o projeto pedagógico da Rewayah Academy e a sua forma de dar aulas de Alcorão online.",
+   "title": "Rewayah Academy: quem somos e o que ensinamos",
+   "description": "Quem fundou a Rewayah Academy, o que ensinamos e como: aulas de Alcorão online em turma pequena, sempre com o mesmo professor, desde 1 de maio de 2024.",
    "h1": "Uma academia do Alcorão",
-   "intro": "A Rewayah Academy ensina o Alcorão online desde 1 de maio de 2024. Aqui, cada aluno aprende em turma pequena, com um professor fixo.",
+   "intro": "A Rewayah Academy ensina o Alcorão online desde 1 de maio de 2024. Cada aluno aprende numa turma pequena, sempre com o mesmo professor.",
    "sections": [
     {
      "id": "mot",
      "title": "A mensagem do diretor",
      "citation": [
-      "Bem-vindo à Rewayah Academy. Sou Abdoulaye Mouhidine Sow, diretor e fundador da academia.",
+      "Dou-lhe as boas-vindas à Rewayah Academy. Sou Abdoulaye Mouhidine Sow, diretor e fundador da academia.",
       "O nosso objetivo é que todos possam aprender o Alcorão, onde quer que vivam e seja qual for o seu nível.",
-      "Se puder aprender presencialmente, junto de um professor, encorajamo-lo a fazê-lo. Se não for possível, há academias online que o podem acompanhar. A nossa é uma delas, e seria uma honra recebê-lo."
+      "Se puder aprender presencialmente, junto de um professor, encorajamos essa escolha. Se não for possível, há academias online que lhe podem dar acompanhamento. A nossa é uma delas, e seria uma honra dar-lhe as boas-vindas."
      ],
      "signature": {
       "nom": "Abdoulaye Mouhidine Sow",
@@ -466,16 +491,16 @@
      "id": "projet",
      "title": "O que ensinamos",
      "paragraphs": [
-      "Ensinamos online a leitura do árabe, a leitura e a recitação do Alcorão, a memorização e as bases úteis para a oração.",
-      "Cada etapa tem o seu objetivo e a sua data-limite: o programa avança, não se arrasta sem fim."
+      "Ensinamos online a ler árabe, a ler, recitar e memorizar o Alcorão, e o essencial para a oração.",
+      "Cada etapa tem um objetivo e um prazo máximo: o programa avança, não se arrasta."
      ]
     },
     {
      "id": "fondateurs",
-     "title": "Três especialistas do Alcorão",
+     "title": "Três especialistas no Alcorão",
      "paragraphs": [
-      "A Rewayah Academy foi fundada em 1 de maio de 2024 por três especialistas do Alcorão e das ciências islâmicas: Abdoulaye Mouhidine Sow, o seu diretor, Mamadou Alimou Diallo e Ahmad Diallo.",
-      "Não são os únicos a ensinar: ao lado deles, centenas de professores e professoras, em várias línguas, estão prontos para acompanhar os nossos alunos.",
+      "A Rewayah Academy foi fundada em 1 de maio de 2024 por três especialistas no Alcorão e nas ciências islâmicas: Abdoulaye Mouhidine Sow, o seu diretor, Mamadou Alimou Diallo e Ahmad Diallo.",
+      "Não são os únicos a ensinar: ao lado deles há professores e professoras escolhidos entre centenas de candidaturas, que dão aulas em várias línguas.",
       "A ideia foi discutida pela primeira vez em Meca, na Mesquita Sagrada.",
       "O nosso logótipo conta a transmissão do Alcorão: um círculo, como o que os alunos formam à volta do professor; um livro, o Alcorão, desenhado em arco; e, nesse livro, uma porta aberta, porque este ensino está aberto a todos."
      ],
@@ -484,7 +509,7 @@
        "nom": "Abdoulaye Mouhidine Sow",
        "role": "Diretor e fundador",
        "parcours": [
-        "Licenciado pela Faculdade do Alcorão e dos Estudos Islâmicos da Universidade Islâmica de Medina.",
+        "Diplomado pela Faculdade do Alcorão e dos Estudos Islâmicos da Universidade Islâmica de Medina.",
         "Ijaza (autorização para ensinar) em várias leituras do Alcorão.",
         "Mestrado em informação e comunicação."
        ]
@@ -502,25 +527,24 @@
        "role": "Fundador",
        "parcours": [
         "Diplomado pelo Instituto das qiraat (leituras do Alcorão), na República da Guiné.",
-        "Licenciado pela Universidade Rei Abdulaziz, em Jidá: Faculdade de Letras e Ciências Humanas, departamento de direito islâmico."
+        "Diplomado pela Universidade Rei Abdulaziz, em Jidá: Faculdade de Letras e Ciências Humanas, departamento de direito islâmico."
        ]
       }
      ]
     },
     {
      "id": "famille",
-     "title": "A família faz parte do percurso",
+     "title": "A família faz parte do caminho",
      "paragraphs": [
-      "No espaço da família, encontra o perfil de cada aluno, a sua etapa, a sua data-limite, o seu trabalho a preparar e, depois de cada sessão, o relatório do professor.",
-      "Uma criança é sempre inscrita por um adulto autorizado, que continua a ser responsável por ela."
+      "No espaço da família encontra o perfil de cada aluno: a etapa, o prazo máximo, o que tem de preparar e, depois de cada sessão, o relatório do professor.",
+      "Uma criança é sempre inscrita pelo seu encarregado de educação, que continua responsável por ela."
      ]
     },
     {
      "id": "societe",
-     "title": "A empresa responsável",
+     "title": "Uma instituição registada",
      "paragraphs": [
-      "Desde 1 de maio de 2024, a Rewayah Academy acompanha a aprendizagem do Alcorão. A REWAYAH ACADEMY LTD é a empresa que exerce a atividade, com o número 16624644.",
-      "O aviso legal está publicado na página respetiva."
+      "A REWAYAH ACADEMY LTD está registada no Reino Unido, com o número 16624644."
      ],
      "links": [
       {
@@ -531,13 +555,13 @@
     },
     {
      "id": "contact",
-     "title": "Escrever à Rewayah Academy",
+     "title": "Escreva-nos",
      "paragraphs": [
       "Para qualquer questão sobre a academia, escreva para contact@rewayahacademy.com."
      ],
      "links": [
       {
-       "label": "Contacte-nos",
+       "label": "Contactos",
        "href": "/fr/contact"
       }
      ]
@@ -551,24 +575,24 @@
    "status": "ready"
   },
   "/fr/articles": {
-   "title": "Conselhos e artigos | Rewayah Academy",
-   "description": "Artigos para as famílias e para os adultos que aprendem o Alcorão: transmiti-lo aos filhos, perseverar no tempo, aprender com um mestre e em grupo.",
-   "h1": "Artigos e referências para aprender",
-   "intro": "Um artigo só aparece aqui depois de revisto pela academia.",
+   "title": "Aprender o Alcorão: conselhos e artigos | Rewayah Academy",
+   "description": "Artigos para famílias e adultos que aprendem o Alcorão: transmiti-lo aos filhos, manter a constância, aprender com um professor e em grupo.",
+   "h1": "Artigos sobre a aprendizagem do Alcorão",
+   "intro": "Só publicamos um artigo depois de a academia o ter revisto.",
    "sections": [
     {
      "id": "catalogue",
      "title": "Os artigos",
      "paragraphs": [
-      "Cada artigo é assinado e indica as suas fontes."
+      "Cada artigo é assinado e cita as suas fontes."
      ],
      "generated": "articles"
     },
     {
      "id": "orientation",
-     "title": "Encontrar uma resposta agora",
+     "title": "Precisa de uma resposta já?",
      "paragraphs": [
-      "Para uma questão sobre as aulas, a inscrição ou a sua família, as páginas da academia e a ajuda respondem-lhe desde já."
+      "Se a sua pergunta é sobre as aulas, a inscrição ou a sua família, a resposta está nas nossas páginas e na página de ajuda."
      ],
      "links": [
       {
@@ -1492,7 +1516,7 @@
      "paragraphs": [
       "Foi sobre este princípio que a Rewayah Academy construiu as suas turmas. Cada aluno entra numa turma estável, com o mesmo professor e o mesmo horário todas as semanas. A turma avança em conjunto, etapa a etapa, e cada etapa tem uma duração prevista e uma data-limite: o programa avança, não se arrasta sem fim.",
       "Para crianças e adolescentes, dos 6 aos 17 anos: três sessões de uma hora por semana, com cinco minutos de pausa, numa turma de {ouverture} a {enfants} alunos. Para adultos: três sessões de uma hora e meia por semana, com dez minutos de pausa, numa turma de {ouverture} a {adultes} alunos. Uma turma abre a partir de {ouverture} inscritos.",
-      "O principiante começa pelas bases: as letras, a leitura com as vogais, a leitura no Alcorão e, depois, as suratas curtas, de Al-Fatiha a Az-Zalzalah. No caso de uma criança, o pai ou a mãe pode entrar na sessão como observador silencioso, quando a turma está aberta à observação: duas visitas de dois minutos, no máximo, por sessão, ou seja, quatro minutos no máximo. Depois de cada sessão, recebe o relatório do professor.",
+      "O principiante começa pelas bases: as letras, a leitura com as vogais, a leitura no Alcorão e, depois, as suratas curtas, de Al-Fatiha a Az-Zalzalah. No caso de uma criança, o pai ou a mãe pode entrar na sessão como observador silencioso, quando a turma está aberta à observação: {visites_article}. Depois de cada sessão, recebe o relatório do professor.",
       "Se esta forma não lhe convier, existem outras, mantidas por outras pessoas."
      ],
      "links": [
@@ -1580,16 +1604,16 @@
   },
   "/fr/autres-chemins": {
    "title": "Outros caminhos para aprender o Alcorão | Rewayah Academy",
-   "description": "O ensino presencial primeiro, quando é possível. Outros sites a conhecer, descritos segundo o que dizem de si mesmos, sem classificação nem contrapartida.",
+   "description": "Se houver um bom ensino presencial perto de si, comece por aí. E outros sites que convém conhecer, descritos pelo que dizem de si próprios, sem classificação nem nada em troca.",
    "h1": "Outros caminhos para aprender o Alcorão",
-   "intro": "A Rewayah não é o único caminho, e nem sempre é o primeiro a escolher. Se existir perto de si um bom ensino presencial, comece por ele. Eis outras vias, descritas segundo o que cada site diz de si mesmo.",
+   "intro": "A Rewayah não é o único caminho, nem é sempre o primeiro a escolher. Se houver um bom ensino presencial perto de si, comece por aí. Estas são outras opções, descritas pelo que cada site diz de si próprio.",
    "sections": [
     {
      "id": "present-d-abord",
      "title": "O ensino presencial primeiro",
      "paragraphs": [
-      "Uma sala, uma mesquita, um professor com quem nos cruzamos: nada substitui isso. Se este ensino existir perto de si e lhe convier, escolha-o.",
-      "A Rewayah existe para as famílias para quem isso não é possível: longe de uma escola corânica, ou sem professor disponível no horário certo."
+      "Uma sala de aula, uma mesquita, um professor à sua frente: nada substitui isso. Se o tiver por perto e lhe servir, escolha-o.",
+      "A Rewayah existe para as famílias que não têm essa opção: vivem longe de uma escola corânica ou não encontram um professor à hora de que precisam."
      ],
      "links": [
       {
@@ -1600,9 +1624,9 @@
     },
     {
      "id": "individuel",
-     "title": "As aulas individuais, online",
+     "title": "Aulas individuais online",
      "paragraphs": [
-      "Um professor para um aluno: o ritmo adapta-se ao aluno. Os dois sites abaixo estão sobretudo em árabe, com versões noutras línguas."
+      "Um professor para um aluno: o ritmo adapta-se ao aluno. Os dois sites seguintes estão sobretudo em árabe, com versões noutras línguas."
      ],
      "points": [
       "**Noor Elbayan Academy.** Aulas individuais em direto, para todas as idades. O site está em árabe, com versões em francês e em inglês.",
@@ -1621,7 +1645,7 @@
     },
     {
      "id": "instituts-en-ligne",
-     "title": "Os institutos online, em francês",
+     "title": "Institutos online, em francês",
      "paragraphs": [
       "Um programa, professores que falam francês, aulas por videoconferência."
      ],
@@ -1642,9 +1666,9 @@
     },
     {
      "id": "seul",
-     "title": "Para estudar sozinho",
+     "title": "Para estudar por conta própria",
      "paragraphs": [
-      "Ferramentas para rever ou memorizar entre as sessões, ou como complemento de um ensino."
+      "Ferramentas para rever ou memorizar entre sessões, ou para complementar as aulas."
      ],
      "points": [
       "**House of Quran.** Ferramentas online para a recitação palavra a palavra e a memorização, utilizáveis sem instalação. A interface existe em inglês, árabe, neerlandês e francês."
@@ -1658,14 +1682,14 @@
     },
     {
      "id": "notre-maniere",
-     "title": "A nossa forma",
+     "title": "A nossa maneira de ensinar",
      "paragraphs": [
-      "Uma turma na Rewayah é um professor fixo, um horário fixo e alguns alunos que avançam juntos. Encorajam-se sem se compararem. A recitação recebe-se de viva voz, do professor para o aluno: é o princípio do at-talaqqi.",
-      "Esta forma convém a muitas famílias, não a todas. Uma aula individual, um instituto ou uma ferramenta para usar sozinho pode responder melhor à sua situação. Faça as suas perguntas antes de escolher."
+      "Na Rewayah, uma turma tem o seu professor, um horário fixo e poucos alunos, que avançam juntos. Animam-se uns aos outros sem se compararem. A recitação recebe-se de viva voz, do professor para o aluno: é o princípio do talaqqi.",
+      "Serve a muitas famílias, não a todas. Aulas individuais, um instituto ou uma ferramenta para usar sozinho podem servir-lhe melhor. Pergunte tudo o que quiser saber antes de escolher."
      ],
      "links": [
       {
-       "label": "As aulas da Rewayah",
+       "label": "Conhecer as aulas",
        "href": "/fr/cours"
       },
       {
@@ -1676,14 +1700,14 @@
     },
     {
      "id": "comment-ecrit",
-     "title": "Como esta página é escrita",
+     "title": "Como escrevemos esta página",
      "paragraphs": [
-      "Cada descrição retoma o que o site diz de si mesmo, consultado em 3 de novembro de 2026. Os sites estão arrumados por formato e, depois, por ordem alfabética: nenhuma classificação, nenhum preço, nenhuma contrapartida. Não pedimos nenhum link em troca.",
-      "Uma descrição está inexata, ou um site mudou? Escreva-nos, e nós corrigimos."
+      "Cada descrição repete o que o site diz de si próprio, consultado em 3 de novembro de 2026. Os sites estão agrupados por formato e depois por ordem alfabética: sem classificação, sem preços e sem nada em troca. Não pedimos a nenhum deles um link para o nosso site.",
+      "Há algo inexato, ou um site mudou? Escreva-nos e corrigimos."
      ],
      "links": [
       {
-       "label": "Contacte-nos",
+       "label": "Contactos",
        "href": "/fr/contact"
       }
      ]
@@ -1698,43 +1722,49 @@
   },
   "/fr/aide": {
    "title": "Ajuda e perguntas frequentes | Rewayah Academy",
-   "description": "Respostas às perguntas sobre as aulas, a inscrição, as famílias e o apoio da Rewayah Academy.",
+   "description": "Respostas sobre as nossas aulas de Alcorão online: inscrição, pagamento, sessões, faltas e como falar connosco.",
    "h1": "Ajuda e perguntas frequentes",
-   "intro": "Respostas práticas sobre a aprendizagem, a família e as próximas etapas.",
+   "intro": "O que nos perguntam as famílias e os adultos, da inscrição às sessões.",
    "sections": [
     {
      "id": "inscription",
-     "title": "Como começar uma inscrição?",
+     "title": "Como me inscrevo?",
      "paragraphs": [
-      "Abra a aplicação Rewayah. Se ainda não tiver conta, a aplicação encaminha-o para a inscrição.",
-      "Veja as etapas em pormenor na página Como funciona."
+      "Na aplicação Rewayah: responde a algumas perguntas sobre o aluno, em cerca de dois minutos, e deixa o seu e-mail. Lemos todos os pedidos e respondemos-lhe."
      ],
      "links": [
       {
-       "label": "Como funciona",
+       "label": "Como se inscrever, passo a passo",
        "href": "/fr/comment-ca-marche"
       }
      ]
     },
     {
      "id": "horaire",
-     "title": "A escolha de um horário confirma um lugar?",
+     "title": "O meu lugar fica reservado quando escolho um horário?",
      "paragraphs": [
-      "Não. Escolher um horário indica a sua preferência, sem reservar lugar. A direção forma depois a turma, designa o professor e escreve-lhe em cada etapa."
+      "Ainda não. Confirmamos a turma, designamos o professor e escrevemos-lhe em cada passo."
      ]
     },
     {
      "id": "en-classe",
-     "title": "O aluno está sozinho com o professor?",
+     "title": "As aulas são individuais?",
      "paragraphs": [
-      "Não. Aprende numa turma: {enfants} alunos, no máximo, para as crianças e {adultes}, no máximo, para os adultos. Cada um lê ou recita na sua vez, e o professor corrige-o."
+      "Não. Aprende-se em turmas pequenas: {enfants} alunos, no máximo, nas de crianças e {adultes} nas de adultos. Cada um lê ou recita na sua vez, e o professor corrige-o."
+     ]
+    },
+    {
+     "id": "premier-mois",
+     "title": "Quando pago o primeiro mês?",
+     "paragraphs": [
+      "Ao enviar o pedido de horário. Fica guardado para o aluno e só começa a contar a partir da primeira sessão. Se a turma não chegar a abrir, ou se retirar o pedido antes da primeira sessão, devolvemos-lhe esse valor por inteiro."
      ]
     },
     {
      "id": "mineur",
      "title": "Uma criança pode inscrever-se sozinha?",
      "paragraphs": [
-      "Não. Um menor não entra nas aulas sem um responsável adulto autorizado. É o responsável que toma as decisões de inscrição."
+      "Não. É inscrita pelo encarregado de educação, que controla o seu acesso às aulas e continua responsável por ela."
      ],
      "links": [
       {
@@ -1744,47 +1774,99 @@
      ]
     },
     {
-     "id": "tarif",
-     "title": "Onde verificar o preço?",
+     "id": "duree",
+     "title": "Quanto tempo levam as bases?",
+     "links": [
+      {
+       "label": "Ver a duração prevista e o prazo máximo",
+       "href": "/fr/cours#duree"
+      }
+     ],
+     "generated": "phrase-durees"
+    },
+    {
+     "id": "heure",
+     "title": "A que horas são as sessões?",
      "paragraphs": [
-      "Os preços estão na página Preços, sem impostos. O montante exato é indicado antes do pagamento."
+      "A aplicação mostra-as sempre na hora da sua cidade. As turmas seguem a hora de Meca, que nunca muda: quando muda a hora no seu país, a da sua aula muda também."
+     ]
+    },
+    {
+     "id": "appareil",
+     "title": "O que é preciso para as sessões?",
+     "paragraphs": [
+      "De preferência, um tablet ou um computador: a página do Alcorão lê-se melhor. Um telemóvel também serve. São ainda precisos uma ligação à Internet e um lugar calmo."
+     ]
+    },
+    {
+     "id": "absence",
+     "title": "E se o aluno faltar a uma sessão?",
+     "paragraphs": [
+      "O aluno põe-se em dia sozinho antes da seguinte, com os documentos da Biblioteca. O lugar continua reservado, por isso a sessão não é reembolsada."
+     ]
+    },
+    {
+     "id": "remplacement",
+     "title": "E se o professor faltar?",
+     "paragraphs": [
+      "Procuramos um substituto entre os nossos professores. Se a sessão for cancelada, é remarcada para outra data."
+     ]
+    },
+    {
+     "id": "observation",
+     "title": "Posso assistir a uma sessão do meu filho?",
+     "paragraphs": [
+      "Sim, como ouvinte e durante alguns minutos, quando a turma aceita ouvintes."
      ],
      "links": [
       {
-       "label": "Informações sobre os preços",
+       "label": "Assistir a uma sessão como ouvinte",
+       "href": "/fr/familles#observer"
+      }
+     ]
+    },
+    {
+     "id": "tarif",
+     "title": "Onde vejo o preço?",
+     "paragraphs": [
+      "Na página Preços, com os descontos para famílias e uma calculadora. O valor exato aparece antes do pagamento."
+     ],
+     "links": [
+      {
+       "label": "Ver preços",
        "href": "/fr/tarifs"
       }
      ]
     },
     {
-     "id": "support",
-     "title": "Como contactar o apoio?",
+     "id": "arreter",
+     "title": "Como posso deixar as aulas?",
      "paragraphs": [
-      "Para um problema de acesso ou uma questão sobre o seu espaço, escreva para support@rewayahacademy.com."
+      "Pode deixá-las quando quiser, sem dar motivos e sem custos. Continuam até ao fim do mês já pago."
      ],
      "links": [
       {
-       "label": "Escrever ao apoio",
-       "href": "mailto:support@rewayahacademy.com"
+       "label": "Cancelamento e reembolso",
+       "href": "/fr/legal/annulation-remboursement"
       }
      ]
     },
     {
-     "id": "facturation",
-     "title": "A quem enviar uma questão sobre uma fatura?",
+     "id": "support",
+     "title": "Como posso falar convosco?",
      "paragraphs": [
-      "Para uma questão de faturação, escreva para invoices@rewayahacademy.com."
+      "Escreva para support@rewayahacademy.com. Para uma fatura: invoices@rewayahacademy.com."
      ],
      "links": [
       {
-       "label": "Contactar a faturação",
-       "href": "mailto:invoices@rewayahacademy.com"
+       "label": "Escrever à nossa equipa",
+       "href": "mailto:support@rewayahacademy.com"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Contactar o apoio",
+    "label": "Escrever à nossa equipa",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,
@@ -1792,9 +1874,9 @@
   },
   "/fr/avis": {
    "title": "Opiniões das famílias e dos alunos | Rewayah Academy",
-   "description": "As opiniões dos pais e dos alunos adultos da Rewayah Academy, lidas pela direção antes de serem publicadas.",
+   "description": "O que dizem da Rewayah Academy os pais e os alunos adultos. Lemos cada opinião antes de a publicar e nunca a alteramos.",
    "h1": "Opiniões das famílias e dos alunos",
-   "intro": "As palavras de quem aprende connosco, publicadas tal como foram escritas.",
+   "intro": "O que contam as pessoas que aprendem connosco, publicado tal como o escreveram.",
    "sections": [
     {
      "id": "avis",
@@ -1803,16 +1885,16 @@
     },
     {
      "id": "transparence",
-     "title": "Como são recolhidas as opiniões",
+     "title": "Como recolhemos as opiniões",
      "paragraphs": [
-      "As opiniões são recolhidas através de um link pessoal que a direção envia às famílias inscritas e aos alunos adultos. Não pede conta nem início de sessão.",
-      "Cada opinião é lida pela direção antes de ser publicada. O texto nunca é alterado: é publicado tal como está, ou não é publicado.",
-      "Uma opinião só é recusada por um destes motivos: insulto, dados pessoais de terceiros, publicidade, fora do tema ou duplicado. As opiniões negativas escritas com respeito são publicadas.",
+      "Enviamos um link pessoal às famílias inscritas e aos alunos adultos. Não é preciso ter conta nem iniciar sessão.",
+      "Lemos cada opinião antes de a publicar. Nunca alteramos o texto: é publicado tal como está, ou não é publicado.",
+      "Só recusamos uma opinião por um destes motivos: insultos, dados pessoais de outra pessoa, publicidade, estar fora do assunto ou ser repetida. As opiniões negativas são publicadas, desde que sejam respeitosas.",
       "Para retirar a sua opinião, escreva para support@rewayahacademy.com."
      ],
      "links": [
       {
-       "label": "Contactar o apoio",
+       "label": "Escrever à nossa equipa",
        "href": "mailto:support@rewayahacademy.com"
       }
      ]
@@ -1826,10 +1908,10 @@
    "status": "ready"
   },
   "/fr/recrutement": {
-   "title": "Recrutamento | Rewayah Academy",
-   "description": "Ensinar o Alcorão com a Rewayah Academy, e como apresentar a sua candidatura.",
-   "h1": "Trabalhar com a Rewayah Academy",
-   "intro": "A Rewayah Academy recruta professores de Alcorão. Eis como ensinar connosco e como nos escrever.",
+   "title": "Ensine o Alcorão online | Rewayah Academy",
+   "description": "Ensine o Alcorão online em turmas pequenas: como se trabalha na Rewayah Academy e como apresentar a sua candidatura.",
+   "h1": "Trabalhe com a Rewayah Academy",
+   "intro": "A Rewayah Academy procura professores e professoras de Alcorão. Veja como se ensina connosco e como apresentar a sua candidatura.",
    "sections": [
     {
      "id": "postes",
@@ -1839,96 +1921,96 @@
     },
     {
      "id": "enseignants",
-     "title": "Ensino",
+     "title": "A sua candidatura",
      "paragraphs": [
-      "A sua candidatura deve permitir-nos avaliar as suas competências e as línguas em que ensina.",
-      "Lemos todas as candidaturas."
+      "Apresenta-se na aplicação: na primeira pergunta, escolha a opção de ensinar. Conte-nos o que memorizou e estudou, e em que línguas ensina.",
+      "Lemos todas as candidaturas. Entramos em contacto quando precisamos de alguém, conforme os alunos inscritos e as línguas das turmas."
      ]
     },
     {
      "id": "autres-competences",
-     "title": "Outras competências",
+     "title": "Outros perfis",
      "paragraphs": [
-      "Procuramos também, de vez em quando, outras competências: comunicação, administração, pedagogia, área técnica. Poderá indicá-las durante a sua candidatura.",
-      "É facultativo: não muda nada na sua candidatura como professor e não promete nenhuma missão. Podem surgir outras necessidades."
+      "De vez em quando precisamos também de outros perfis: comunicação, administração, pedagogia, técnica. Pode indicar-nos o seu na candidatura.",
+      "É facultativo. Não influencia a sua candidatura como professor nem é uma promessa de trabalho. Podem surgir outras necessidades."
      ]
     },
     {
      "id": "candidature",
-     "title": "Informação ou candidatura",
+     "title": "Alguma dúvida?",
      "paragraphs": [
-      "Para uma questão sobre o recrutamento ou uma candidatura espontânea, escreva para recrutement@rewayahacademy.com. Não envie documento de identificação por e-mail: ser-lhe-á pedido mais tarde, na aplicação."
+      "Escreva para recrutement@rewayahacademy.com. Não envie o documento de identificação por e-mail: pedi-lo-emos mais tarde, na aplicação."
      ],
      "links": [
       {
-       "label": "Escrever ao recrutamento para pedir informações",
+       "label": "Escrever à equipa de seleção",
        "href": "mailto:recrutement@rewayahacademy.com"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Pedir uma informação sobre o recrutamento",
-    "href": "mailto:recrutement@rewayahacademy.com"
+    "label": "Apresentar a minha candidatura",
+    "href": "/connexion"
    },
    "indexable": true,
    "status": "ready"
   },
   "/fr/contact": {
-   "title": "Contactar a Rewayah Academy",
-   "description": "Os contactos da Rewayah Academy para as questões gerais, o apoio, o recrutamento e a faturação.",
-   "h1": "Contactar a Rewayah Academy",
-   "intro": "Escolha o endereço que corresponde ao seu pedido.",
+   "title": "Contactos: WhatsApp e e-mail | Rewayah Academy",
+   "description": "Fale com a Rewayah Academy pelo WhatsApp ou por e-mail: uma dúvida antes da inscrição, ajuda com a sua conta, uma fatura ou ensinar connosco.",
+   "h1": "Fale com a Rewayah Academy",
+   "intro": "Escolha o endereço adequado ao seu pedido.",
    "sections": [
     {
-     "id": "general",
-     "title": "Questão geral ou institucional",
-     "paragraphs": [
-      "Para uma questão geral ou institucional: contact@rewayahacademy.com."
-     ],
-     "links": [
-      {
-       "label": "Escrever para contact@rewayahacademy.com",
-       "href": "mailto:contact@rewayahacademy.com"
-      }
-     ]
-    },
-    {
      "id": "support",
-     "title": "Acesso e apoio às famílias",
+     "title": "A sua conta",
      "paragraphs": [
-      "Para uma dificuldade de acesso ou uma questão sobre o seu espaço: support@rewayahacademy.com."
+      "Dificuldade em entrar, ou uma pergunta sobre um perfil ou uma sessão."
      ],
      "links": [
       {
-       "label": "Escrever para support@rewayahacademy.com",
+       "label": "support@rewayahacademy.com",
        "href": "mailto:support@rewayahacademy.com"
       }
      ]
     },
     {
-     "id": "recrutement",
-     "title": "Candidaturas",
+     "id": "facturation",
+     "title": "Uma fatura ou um pagamento",
      "paragraphs": [
-      "Para o recrutamento: recrutement@rewayahacademy.com."
+      "Precisa de uma fatura ou quer esclarecer um pagamento."
      ],
      "links": [
       {
-       "label": "Escrever para recrutement@rewayahacademy.com",
-       "href": "mailto:recrutement@rewayahacademy.com"
+       "label": "invoices@rewayahacademy.com",
+       "href": "mailto:invoices@rewayahacademy.com"
       }
      ]
     },
     {
-     "id": "facturation",
-     "title": "Faturação",
+     "id": "general",
+     "title": "Qualquer outro assunto",
      "paragraphs": [
-      "Para as faturas e as questões de faturação: invoices@rewayahacademy.com."
+      "Mesquitas, associações, imprensa e parceiros."
      ],
      "links": [
       {
-       "label": "Escrever para invoices@rewayahacademy.com",
-       "href": "mailto:invoices@rewayahacademy.com"
+       "label": "contact@rewayahacademy.com",
+       "href": "mailto:contact@rewayahacademy.com"
+      }
+     ]
+    },
+    {
+     "id": "recrutement",
+     "title": "Ensinar connosco",
+     "paragraphs": [
+      "Uma pergunta sobre as candidaturas. Apresentam-se na aplicação."
+     ],
+     "links": [
+      {
+       "label": "recrutement@rewayahacademy.com",
+       "href": "mailto:recrutement@rewayahacademy.com"
       }
      ]
     },
@@ -1936,7 +2018,7 @@
      "id": "verification",
      "title": "Verificar um documento",
      "paragraphs": [
-      "Tem em mãos um certificado, um recibo, um contrato ou um cartão da academia: verifique aqui se vem mesmo de nós."
+      "Tem um certificado, um recibo, um contrato ou um cartão da academia? Confirme aqui que fomos nós que o emitimos."
      ],
      "links": [
       {
@@ -1949,18 +2031,18 @@
      "id": "limites",
      "title": "Como nos contactar",
      "paragraphs": [
-      "Escreva-nos por e-mail, ou pelo WhatsApp, no +44 20 4620 6465."
+      "Escreva-nos por e-mail, ou pelo WhatsApp, para o +44 20 4620 6465."
      ],
      "links": [
       {
-       "label": "Escrever pelo WhatsApp",
+       "label": "Escreva-nos pelo WhatsApp",
        "href": "https://wa.me/442046206465"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Escrever com uma questão geral",
+    "label": "Enviar uma pergunta geral",
     "href": "mailto:contact@rewayahacademy.com"
    },
    "indexable": true,
@@ -1968,64 +2050,64 @@
   },
   "/fr/protection-des-enfants": {
    "title": "Proteção das crianças | Rewayah Academy",
-   "description": "Como a Rewayah Academy protege os alunos menores e como comunicar uma preocupação.",
+   "description": "Como a Rewayah Academy protege as crianças nas suas aulas, e como nos falar de uma preocupação.",
    "h1": "Proteção das crianças",
-   "intro": "Versão 2026-10-v1, texto de 18 de outubro de 2026. Os alunos menores frequentam as aulas sob a responsabilidade de um adulto. Eis as regras que aplicamos e como nos comunicar uma preocupação.",
+   "intro": "Versão 2026-10-v1, de 18 de outubro de 2026. Os menores têm aulas sob a responsabilidade de um adulto. Estas são as regras que aplicamos e a forma de nos falar de uma preocupação.",
    "sections": [
     {
      "id": "s1",
      "title": "Um adulto responsável",
      "paragraphs": [
-      "Uma criança não acede às aulas sem um responsável adulto autorizado. A inscrição, os acordos e os pagamentos cabem ao responsável.",
-      "A fórmula para crianças vai dos 6 aos 17 anos. Nenhum menor é colocado numa Turma de adultos.",
-      "Dos 6 aos 9 anos, a Interface guiada está ativada por defeito: páginas mais simples, com botões grandes."
+      "Nenhuma criança acede às aulas sem um encarregado de educação adulto e autorizado. É ele que trata da inscrição, dos consentimentos e dos pagamentos.",
+      "A modalidade para crianças vai dos 6 aos 17 anos. Nenhum menor entra numa Turma de adultos.",
+      "Dos 6 aos 9 anos, a Interface guiada já vem ativada: ecrãs mais simples, com botões grandes."
      ]
     },
     {
      "id": "s2",
      "title": "Durante as sessões",
      "paragraphs": [
-      "A criança tem aulas com um pequeno número de alunos e com o mesmo professor fixo.",
-      "Não há link público para uma sala. Entra-se pela própria conta, com um acesso dado pelo servidor.",
-      "O pai ou a mãe pode observar em silêncio a aula do seu filho. A criança em causa é informada.",
-      "Um responsável pelo controlo de qualidade pode assistir às sessões. Uma indicação lembra-o na sala.",
-      "Atualmente, as aulas não são gravadas. Se isso mudar, o responsável será informado antes."
+      "A criança aprende com poucos colegas e com o mesmo professor.",
+      "Nenhuma sala tem um link público. Entra-se com a própria conta, depois de o servidor confirmar o acesso.",
+      "O pai ou a mãe pode assistir em silêncio à sessão do filho. A criança é avisada.",
+      "Um responsável pelo controlo de qualidade pode assistir às sessões. Um aviso na sala lembra essa possibilidade.",
+      "Por agora, as aulas não são gravadas. Se isso mudar, avisamos previamente o encarregado de educação."
      ]
     },
     {
      "id": "s3",
      "title": "Os professores",
      "paragraphs": [
-      "Os professores assinam um contrato e uma política de controlo. O seu documento de identificação é guardado num espaço privado, separado das fotografias visíveis na turma."
+      "Os professores assinam um contrato e uma política de controlo. O documento de identificação fica guardado num espaço privado, separado das fotografias que se veem na aula."
      ]
     },
     {
      "id": "s4",
      "title": "As informações da criança",
      "paragraphs": [
-      "As informações de uma criança não são públicas nem visíveis para as outras famílias.",
-      "O código pessoal do aluno fica no seu aparelho.",
-      "Ver também o texto Privacidade."
+      "As informações de uma criança não são públicas, e as outras famílias não as podem ver.",
+      "O código pessoal do aluno fica guardado no aparelho dele.",
+      "Veja também a página Privacidade."
      ]
     },
     {
      "id": "s5",
-     "title": "Comunicar uma preocupação",
+     "title": "Se tiver alguma preocupação",
      "paragraphs": [
-      "Se alguma coisa o preocupar, escreva-nos. Diga o que viu, quando e em que Turma.",
+      "Escreva-nos. Conte-nos o que viu, quando e em que Turma.",
       "Em caso de perigo imediato, contacte primeiro os serviços de emergência do seu país.",
       "Para qualquer questão, escreva para support@rewayahacademy.com."
      ],
      "links": [
       {
-       "label": "Escrever ao apoio",
+       "label": "Escrever à nossa equipa",
        "href": "mailto:support@rewayahacademy.com"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Contactar o apoio",
+    "label": "Escrever à nossa equipa",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,
@@ -2033,54 +2115,55 @@
   },
   "/fr/legal/mentions": {
    "title": "Aviso legal | Rewayah Academy",
-   "description": "Quem explora a Rewayah Academy e como a contactar.",
+   "description": "Quem gere a Rewayah Academy e como a contactar.",
    "h1": "Aviso legal",
-   "intro": "Versão 2026-10-v1, texto de 18 de outubro de 2026. Eis quem explora a Rewayah Academy e como a contactar.",
+   "intro": "Versão 2026-12-v1, de 24 de dezembro de 2026. Quem gere a Rewayah Academy e como a contactar.",
    "sections": [
     {
      "id": "s1",
-     "title": "Quem explora o serviço",
+     "title": "Quem gere o serviço",
      "paragraphs": [
-      "A Rewayah Academy oferece aulas de Alcorão por videochamada, em Turmas estáveis: os mesmos alunos, um horário que volta todas as semanas e um professor fixo.",
-      "Empresa: Rewayah Academy Ltd",
+      "A Rewayah Academy dá aulas de Alcorão por videochamada, em Turmas estáveis: os mesmos alunos, o mesmo horário todas as semanas e o mesmo professor.",
+      "Denominação social: Rewayah Academy Ltd",
       "Número de registo: 16624644, Inglaterra e País de Gales",
       "Sede: 71-75 Shelton Street, Covent Garden, Londres WC2H 9JQ, Reino Unido"
      ]
     },
     {
      "id": "s2",
-     "title": "Contactar-nos",
+     "title": "Como nos contactar",
      "paragraphs": [
-      "Um único endereço para as suas questões sobre o serviço, sobre estes textos e sobre as suas informações.",
-      "Para qualquer questão, escreva para support@rewayahacademy.com."
+      "Há um único endereço para qualquer pergunta sobre o serviço, sobre estes textos ou sobre as suas informações.",
+      "Escreva para support@rewayahacademy.com."
      ]
     },
     {
      "id": "s3",
      "title": "Alojamento e serviços técnicos",
      "paragraphs": [
-      "O serviço recorre a prestadores técnicos: o alojamento das páginas web, a base de dados e a ligação das contas, a videochamada das sessões, o armazenamento privado dos ficheiros e um prestador de pagamentos.",
-      "Base de dados e ligação das contas: Supabase Inc. (supabase.com). Aplicação e páginas web: Vercel Inc. (vercel.com). Nome de domínio: Cloudflare, Inc. (cloudflare.com).",
-      "A base de dados está alojada na Irlanda, na União Europeia. Outros prestadores podem tratar certas informações fora do Reino Unido: essas transferências seguem as garantias previstas na lei."
+      "Recorremos a prestadores de serviços técnicos para o alojamento das páginas web, a base de dados e o início de sessão, a videochamada das sessões, o armazenamento privado dos ficheiros e os pagamentos.",
+      "Base de dados e início de sessão: Supabase Inc. (supabase.com). Aplicação e páginas web: Vercel Inc. (vercel.com). Nome de domínio: Cloudflare, Inc. (cloudflare.com).",
+      "A base de dados está alojada na Irlanda, na União Europeia. Outros prestadores podem tratar certas informações fora do Reino Unido; essas transferências têm as garantias que a lei exige."
      ]
     },
     {
      "id": "images",
      "title": "As imagens do site",
      "paragraphs": [
-      "As imagens deste site são ilustrações, exceto as fotografias dos fundadores."
+      "As fotografias deste site são as dos fundadores da academia.",
+      "Os ecrãs da aplicação são capturas reais; os nomes, as turmas e os horários que neles aparecem são de demonstração."
      ]
     },
     {
      "id": "s4",
      "title": "Estes textos",
      "paragraphs": [
-      "Cada texto jurídico indica a sua versão e a sua data, no topo da página. Quando um texto muda, a nova versão substitui a anterior na data indicada."
+      "Cada texto jurídico indica a sua versão e a sua data no topo da página. Quando um texto muda, a nova versão substitui a anterior a partir da data indicada."
      ]
     }
    ],
    "cta": {
-    "label": "Contactar o apoio",
+    "label": "Escrever à nossa equipa",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,
@@ -2088,26 +2171,26 @@
   },
   "/fr/legal/conditions": {
    "title": "Condições de utilização e de venda | Rewayah Academy",
-   "description": "As regras de utilização do serviço e de venda dos cursos da Rewayah Academy.",
+   "description": "As regras para usar a Rewayah Academy e para comprar as suas aulas.",
    "h1": "Condições de utilização e de venda",
-   "intro": "Versão 2026-12-v1, texto de 24 de dezembro de 2026. Estas condições aplicam-se a partir do momento em que cria uma conta ou inscreve um aluno. Leia-as na íntegra: são curtas.",
+   "intro": "Versão 2026-12-v1, de 24 de dezembro de 2026. Estas condições aplicam-se a partir do momento em que cria uma conta ou inscreve um aluno. Leia-as por inteiro: são curtas.",
    "sections": [
     {
      "id": "s1",
      "title": "O serviço",
      "paragraphs": [
-      "A Rewayah Academy oferece aulas de Alcorão por videochamada. Cada aluno é colocado numa Turma: um pequeno número de alunos, um horário recorrente e um professor fixo.",
-      "Há duas fórmulas: a fórmula para crianças, dos 6 aos 17 anos, e a fórmula para adultos, a partir dos 18 anos. Nenhum menor é colocado numa Turma de adultos.",
+      "A Rewayah Academy dá aulas de Alcorão por videochamada. Cada aluno entra numa Turma: poucos alunos, um horário fixo todas as semanas e o mesmo professor.",
+      "Há duas modalidades: a das crianças, dos 6 aos 17 anos, e a dos adultos, a partir dos 18 anos. Nenhum menor entra numa Turma de adultos.",
       "A aula individual é para um só aluno e é dada a pedido. A duração, a frequência e o preço são indicados por escrito antes de pagar.",
-      "Uma Turma abre quando há alunos inscritos suficientes. Até lá, fica em lista de espera e nada é cobrado."
+      "Uma Turma abre quando há alunos inscritos em número suficiente. O primeiro mês paga-se ao enviar o pedido de horário: fica guardado para o aluno e só começa a contar a partir da primeira sessão."
      ]
     },
     {
      "id": "s2",
      "title": "Conta e acesso",
      "paragraphs": [
-      "Uma criança é inscrita e acompanhada por um responsável adulto, que decide por ela. Ver o texto Proteção das crianças.",
-      "Fornece informações exatas e guarda os seus acessos para si. Entra-se numa sessão pela própria conta, nunca por um link público."
+      "Uma criança é inscrita e acompanhada por um encarregado de educação adulto, que decide por ela. Veja Proteção das crianças.",
+      "Deve dar informações exatas e não partilhar os seus dados de acesso. Nas sessões entra-se com a própria conta, nunca por um link público."
      ],
      "links": [
       {
@@ -2120,25 +2203,25 @@
      "id": "s3",
      "title": "As sessões",
      "paragraphs": [
-      "As sessões decorrem a horário fixo, com o mesmo professor. Estar presente e chegar a horas faz parte do compromisso.",
-      "Uma sessão encurtada continua a ser devida se o aluno esteve presente tempo suficiente. Uma sessão cancelada pela academia ou pelo professor é remarcada para outra data.",
-      "Um responsável pelo controlo de qualidade pode assistir às sessões sem ser visto. Atualmente, as aulas não são gravadas; se isso mudar, avisá-lo-emos antes.",
-      "O pai ou a mãe pode observar em silêncio a sessão do seu filho, quando a turma está aberta à observação: duas visitas de dois minutos, no máximo, por sessão, ou seja, quatro minutos no máximo. Uma visita interrompida antes do fim conta. A criança e o professor são avisados; os outros alunos não veem nada."
+      "As sessões realizam-se a uma hora fixa, com o mesmo professor. Estar presente e chegar a horas faz parte do compromisso.",
+      "Uma sessão encurtada conta como uma sessão completa se o aluno tiver estado presente durante tempo suficiente: não é reembolsada. Uma sessão cancelada pela academia ou pelo professor é remarcada para outra data.",
+      "Um responsável pelo controlo de qualidade pode assistir às sessões sem ser visto. Por agora, as aulas não são gravadas; se isso mudar, avisamos antes.",
+      "O pai, a mãe ou o encarregado de educação pode assistir em silêncio à sessão da criança quando a turma aceita ouvintes: {visites}. Uma visita interrompida antes do fim também conta. A criança e o professor são avisados; os outros alunos não veem nada."
      ]
     },
     {
      "id": "s4",
      "title": "Preço e pagamento",
      "paragraphs": [
-      "Os preços constam da página Preços e da aplicação, no momento de escolher uma fórmula. Estão em dólares americanos e sem impostos.",
-      "Cada mês é uma compra à parte: é a família que a paga na aplicação. Os descontos são calculados pelo sistema na fatura da família.",
-      "O pagamento é feito através de um prestador de pagamentos.",
-      "Não há aula experimental gratuita. O pagamento é feito no início. Se a aula não lhe convier, pode parar nos 14 dias seguintes ao pagamento: reembolsamos o que pagou, menos as sessões já frequentadas.",
-      "Para parar, ser reembolsado ou pagar com atraso, ver o texto Cancelamento e reembolso."
+      "Os preços estão na página Preços do site, em dólares americanos. Por agora, não é acrescentado nenhum imposto: o preço que vê é o que paga. Se um dia for preciso acrescentar um imposto no seu país, mostramo-lo antes do pagamento.",
+      "Cada mês é uma compra à parte. Nada é cobrado automaticamente: é a família que faz cada pagamento. O sistema calcula os descontos na fatura da família.",
+      "Os pagamentos são tratados por um prestador de serviços de pagamento.",
+      "Não há aula experimental gratuita. Paga-se no início. Se as aulas não forem o que procura, pode parar nos 14 dias seguintes ao primeiro pagamento e devolvemos-lhe o que pagou, menos o valor das sessões já frequentadas.",
+      "Para parar, pedir um reembolso ou saber o que acontece com um pagamento em atraso, veja Cancelamento e reembolso."
      ],
      "links": [
       {
-       "label": "Ver os preços",
+       "label": "Ver preços",
        "href": "/fr/tarifs"
       },
       {
@@ -2151,14 +2234,14 @@
      "id": "s5",
      "title": "Respeito na sessão",
      "paragraphs": [
-      "Cada um comporta-se com respeito para com o professor e os outros alunos, nas palavras como nos gestos."
+      "Todos devem tratar com respeito o professor e os outros alunos, no que dizem e no que fazem."
      ]
     },
     {
      "id": "s6",
      "title": "As suas informações",
      "paragraphs": [
-      "A forma como utilizamos as suas informações é explicada no texto Privacidade."
+      "A página Privacidade explica como usamos as suas informações."
      ],
      "links": [
       {
@@ -2171,13 +2254,13 @@
      "id": "s7",
      "title": "Lei aplicável",
      "paragraphs": [
-      "Lei de Inglaterra e do País de Gales, tribunais de Inglaterra e do País de Gales. Se for consumidor, mantém a proteção das regras imperativas do seu país de residência.",
-      "Direito de desistência: pode cancelar nos 14 dias seguintes ao pagamento, sem indicar motivo. É então reembolsado do que pagou, menos as sessões já frequentadas (ver o texto Cancelamento e reembolso)."
+      "Estas condições regem-se pela lei de Inglaterra e do País de Gales, e são competentes os tribunais de Inglaterra e do País de Gales. Se for consumidor, mantém a proteção das regras imperativas do país onde reside.",
+      "Direito de livre resolução: pode cancelar nos 14 dias seguintes ao primeiro pagamento, sem indicar o motivo. Devolvemos-lhe então o que pagou, menos o valor das sessões já frequentadas (veja Cancelamento e reembolso)."
      ]
     }
    ],
    "cta": {
-    "label": "Contactar o apoio",
+    "label": "Escrever à nossa equipa",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,
@@ -2185,83 +2268,83 @@
   },
   "/fr/legal/annulation-remboursement": {
    "title": "Cancelamento e reembolso | Rewayah Academy",
-   "description": "Parar, ser reembolsado, e o que acontece se um pagamento não chegar.",
+   "description": "Como deixar as aulas, o que é reembolsado e o que acontece se um pagamento não chegar.",
    "h1": "Cancelamento e reembolso",
-   "intro": "Versão 2026-12-v1, texto de 24 de dezembro de 2026. Pode parar quando quiser. Eis o que é reembolsado, o que não é, e o que acontece se um pagamento não chegar.",
+   "intro": "Versão 2026-12-v1, de 24 de dezembro de 2026. Pode parar quando quiser. Explicamos aqui o que reembolsamos, o que não reembolsamos e o que acontece se um pagamento não chegar.",
    "sections": [
     {
      "id": "s1",
-     "title": "Prazo de desistência",
+     "title": "Prazo de livre resolução",
      "paragraphs": [
-      "O pagamento é feito no início. Se a aula não lhe convier, pode parar nos 14 dias seguintes ao pagamento: reembolsamos o que pagou, menos as sessões já frequentadas.",
-      "Não há aula experimental gratuita. O prazo de desistência conta a partir do pagamento; a sua duração é a da política de preços em vigor (página Preços).",
-      "Depois deste prazo, o mês começado é devido."
+      "Paga-se no início. Se as aulas não forem o que procura, pode parar nos 14 dias seguintes ao primeiro pagamento e devolvemos-lhe o que pagou, menos o valor das sessões já frequentadas.",
+      "Não há aula experimental gratuita. O prazo de livre resolução começa no dia seguinte ao primeiro pagamento, e a sua duração é a que fixa a política de preços em vigor (página Preços).",
+      "Passado esse prazo, o mês que já começou é devido."
      ]
     },
     {
      "id": "s2",
-     "title": "Parar as aulas",
+     "title": "Deixar as aulas",
      "paragraphs": [
-      "Pode parar quando quiser, sem dar motivos e sem custos. As aulas continuam até ao fim do mês já pago.",
-      "Depois do prazo de desistência, se pagou vários meses antecipadamente, parar continua a ser um direito. Os meses começados são contados ao preço mensal normal, e o resto é reembolsado.",
-      "Uma inscrição a meio do mês paga apenas as sessões que faltam nesse mês."
+      "Pode deixar as aulas quando quiser, sem dar motivos e sem custos. Continuam até ao fim do mês já pago.",
+      "Se pagou vários meses antecipadamente, mantém o direito de parar depois do prazo de livre resolução. Os meses que já começaram são contados ao preço mensal normal, e devolvemos-lhe o resto.",
+      "Quem se inscreve com o mês já começado paga apenas as sessões que faltam nesse mês."
      ]
     },
     {
      "id": "s3",
      "title": "Faltas e sessões canceladas",
      "paragraphs": [
-      "Um lugar não utilizado não é reembolsado: está reservado para o aluno numa Turma fixa.",
-      "Uma sessão cancelada pela academia ou pelo professor é remarcada para outra data.",
-      "Se a Turma não abrir por falta de inscritos, nada é cobrado."
+      "Uma sessão a que se falta não é reembolsada: o lugar está reservado para o aluno numa Turma fixa.",
+      "Uma sessão cancelada pela academia ou pelo professor é remarcada para outra data; passado o prazo de livre resolução, não é reembolsada. Se a família decidir deixar as aulas antes dessa data, a sessão não é remarcada nem reembolsada.",
+      "Se a Turma não chegar a abrir, ou se retirar o pedido antes da primeira sessão, devolvemos-lhe o primeiro mês por inteiro."
      ]
     },
     {
      "id": "s4",
      "title": "Pagamento em atraso",
      "paragraphs": [
-      "Antes do início do mês, recebe lembretes automáticos.",
-      "Se o mês não for pago, o aluno ainda tem aulas nos primeiros dias; depois, o acesso às sessões para.",
-      "Se o pagamento continuar sem chegar, o acesso às sessões e aos recursos é suspenso. O espaço continua aberto para ver o perfil e o histórico e para pagar. O lugar é guardado durante algum tempo.",
-      "Depois, o lugar fica disponível para a lista de espera. O regresso continua possível sem custos, numa nova Turma.",
-      "As datas exatas são as da política de preços em vigor (página Preços)."
+      "Antes de o mês começar, enviamos-lhe lembretes automáticos.",
+      "Se o mês não for pago, o aluno ainda pode ter aulas nos primeiros dias; depois, deixa de ter acesso às sessões.",
+      "Se o pagamento continuar sem chegar, o acesso às sessões e aos recursos é suspenso. O seu espaço continua aberto para ver o perfil e o histórico, e para pagar. Guardamos o lugar durante algum tempo.",
+      "Depois, o lugar fica livre para quem está na lista de espera. O regresso continua a ser possível, sem custos adicionais, numa nova Turma.",
+      "As datas exatas são as que fixa a política de preços em vigor (página Preços)."
      ]
     },
     {
      "id": "s5",
-     "title": "Passagem à fórmula para adultos",
+     "title": "A passagem para a modalidade de adultos",
      "paragraphs": [
-      "Um aluno que faz 18 anos passa à fórmula para adultos no mês seguinte. O pai ou a mãe é avisado com antecedência."
+      "Um aluno que faz 18 anos passa para a modalidade de adultos no mês seguinte. Avisamos o encarregado de educação com antecedência."
      ]
     },
     {
      "id": "litige",
      "title": "Contestar um pagamento junto do banco",
      "paragraphs": [
-      "Se contestar um pagamento junto do seu banco, o prestador de pagamentos retira o dinheiro à academia logo no início da análise. O acesso dos alunos em causa é então suspenso durante a análise.",
+      "Se contestar um pagamento junto do seu banco, o prestador de serviços de pagamento retira o dinheiro à academia logo que a análise começa. Enquanto a análise durar, o acesso dos alunos em causa fica suspenso.",
       "Se o banco der razão à academia, o acesso é restabelecido.",
-      "Se o banco lhe der razão, o pagamento é tratado como reembolsado. As despesas que o prestador de pagamentos cobra à academia pela contestação são acrescentadas ao saldo da sua família.",
-      "Antes de contestar, escreva-nos: um pedido de reembolso feito à academia não custa nada."
+      "Se o banco lhe der razão, o pagamento é tratado como totalmente reembolsado. Os encargos que o prestador de serviços de pagamento cobra à academia pela contestação são acrescentados ao valor que a sua família tem a pagar.",
+      "Antes de contestar, escreva-nos: pedir-nos um reembolso não custa nada."
      ]
     },
     {
      "id": "s6",
-     "title": "Fazer um pedido",
+     "title": "Como fazer o pedido",
      "paragraphs": [
-      "Para cancelar ou pedir um reembolso, escreva-nos indicando o nome da conta e o motivo.",
-      "Para qualquer questão, escreva para support@rewayahacademy.com.",
-      "O reembolso é feito no meio de pagamento utilizado, nos 14 dias seguintes ao seu pedido."
+      "Para deixar as aulas ou pedir um reembolso, escreva-nos com o nome da conta e, se quiser, o motivo.",
+      "Escreva para support@rewayahacademy.com.",
+      "O reembolso é feito para o meio de pagamento que utilizou, nos 14 dias seguintes ao seu pedido."
      ],
      "links": [
       {
-       "label": "Escrever ao apoio",
+       "label": "Escrever à nossa equipa",
        "href": "mailto:support@rewayahacademy.com"
       }
      ]
     }
    ],
    "cta": {
-    "label": "Contactar o apoio",
+    "label": "Escrever à nossa equipa",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,
@@ -2271,13 +2354,13 @@
    "title": "Privacidade | Rewayah Academy",
    "description": "Que informações a Rewayah Academy guarda, porquê, e os seus direitos.",
    "h1": "Privacidade",
-   "intro": "Versão 2026-11-v2, texto de 20 de novembro de 2026. Guardamos apenas o que serve para dar as aulas. Eis que informações, porquê e como as controlar.",
+   "intro": "Versão 2026-11-v2, de 20 de novembro de 2026. Só guardamos o que é preciso para dar as aulas. Aqui dizemos o que guardamos, porquê, e como o pode controlar.",
    "sections": [
     {
      "id": "s1",
      "title": "Quem é responsável",
      "paragraphs": [
-      "A Rewayah Academy Ltd decide porquê e como as suas informações são utilizadas. Os seus contactos estão no Aviso legal.",
+      "A Rewayah Academy Ltd decide porquê e como as suas informações são utilizadas. Os contactos da academia estão no Aviso legal.",
       "Representante na União Europeia: Rewayah Academy.",
       "Para qualquer questão, escreva para support@rewayahacademy.com."
      ],
@@ -2293,20 +2376,20 @@
      "title": "O que recolhemos",
      "paragraphs": [
       "Para criar uma conta: o nome, o endereço de e-mail, a língua da interface, o país de residência e o fuso horário.",
-      "Para um aluno: a data de nascimento, que serve para escolher a fórmula certa e as regras próprias dos menores.",
+      "De um aluno: a data de nascimento, que usamos para escolher a modalidade certa e as regras próprias dos menores.",
       "Facultativo: fotografia, telefone, morada, nível, preferências de horário.",
-      "Durante as aulas: a presença, o caderno de transmissão e o progresso do aluno.",
-      "Para pagar: os meses pagos e as faturas. O pagamento em si é feito através de um prestador de pagamentos.",
+      "Durante as aulas: a presença, o caderno de acompanhamento e os progressos do aluno.",
+      "Para pagar: os meses pagos e as faturas. O pagamento em si é feito através de um prestador de serviços de pagamento.",
       "Para um professor: um documento de identificação, guardado à parte num espaço privado.",
-      "Os seus acordos: a versão de cada texto aceite e a data.",
+      "Os seus consentimentos: a versão de cada texto aceite e a data.",
       "Relatórios de erros técnicos, sem captura de ecrã, sem nome e sem identidade."
      ]
     },
     {
      "id": "s3",
-     "title": "Porque as utilizamos",
+     "title": "Para que as utilizamos",
      "paragraphs": [
-      "Formar as Turmas e assegurar as aulas.",
+      "Formar as Turmas e dar as aulas.",
       "Acompanhar a presença e o progresso.",
       "Faturar as aulas.",
       "Proteger os alunos e controlar a qualidade das sessões.",
@@ -2320,8 +2403,8 @@
      "paragraphs": [
       "Uma família só vê as suas próprias informações. As informações de uma criança nunca são públicas e nunca são mostradas às outras famílias.",
       "O professor vê os seus alunos e as suas Turmas. A direção vê o que é necessário para gerir as inscrições, as Turmas e os pagamentos. Estes acessos são definidos do lado do servidor.",
-      "Um responsável pelo controlo de qualidade pode assistir às sessões. Os acessos sensíveis ficam registados num diário.",
-      "Um assistente digital chamado Praxis ajuda a academia a responder às famílias e aos candidatos nas mensagens da aplicação. O seu perfil indica que se trata de uma inteligência artificial. Lê a sua candidatura e as suas mensagens, mas não os seus contactos, o seu documento de identidade, a sua fotografia nem os seus dados de pagamento. Pode escrever-lhe, fazer-lhe perguntas sobre o seu percurso e a sua forma de ensinar, e preparar um parecer para a direção. Quem decide sobre a sua candidatura é sempre a direção. Não lê nenhuma conversa em que participe uma criança, nem documentos de identidade, nem pagamentos. Nunca escreve a uma criança e não envia e-mails. Trabalha sob a responsabilidade da direção, que o pode parar a qualquer momento."
+      "Um responsável pelo controlo de qualidade pode assistir às sessões. Os acessos a informações sensíveis ficam registados.",
+      "Um assistente digital chamado Praxis ajuda a academia a responder às famílias e aos candidatos nas mensagens da aplicação. O perfil do Praxis indica que se trata de uma inteligência artificial. O Praxis lê a sua candidatura e as suas mensagens, mas não os seus contactos, o seu documento de identificação, a sua fotografia nem os seus dados de pagamento. O assistente pode escrever-lhe, fazer-lhe perguntas sobre o seu percurso e a sua forma de ensinar, e preparar um parecer para a direção. Quem decide sobre a sua candidatura é sempre a direção. O Praxis não lê nenhuma conversa em que participe uma criança, nem documentos de identificação, nem pagamentos. Nunca escreve a uma criança e não envia e-mails. Trabalha sob a responsabilidade da direção, que o pode parar a qualquer momento."
      ]
     },
     {
@@ -2329,18 +2412,18 @@
      "title": "Sessões em direto e gravação",
      "paragraphs": [
       "A videochamada passa por um serviço especializado. O acesso a uma sessão é dado pelo servidor, apenas para essa sessão e por pouco tempo.",
-      "Atualmente, a aplicação não grava as aulas. Se a gravação voltar, diremos antes porquê, durante quanto tempo é guardada e quem lhe pode aceder, e pediremos o seu acordo.",
-      "Uma indicação lembra, na sala, que é possível uma visita de controlo."
+      "Por agora, a aplicação não grava as aulas. Se as aulas voltarem a ser gravadas, explicaremos previamente porquê, durante quanto tempo se guarda a gravação e quem lhe pode aceder, e pediremos o seu consentimento.",
+      "Um aviso na sala lembra que pode haver uma visita de controlo."
      ]
     },
     {
      "id": "s6",
      "title": "Onde estão as suas informações",
      "paragraphs": [
-      "Utilizamos um serviço de alojamento de páginas web, uma base de dados com a ligação das contas, um serviço de videochamada, um armazenamento privado para os ficheiros, um prestador de pagamentos e um serviço de relatórios de erros. Tratam as suas informações por nossa conta, apenas para estes fins.",
+      "Utilizamos um serviço de alojamento de páginas web, uma base de dados que também gere o início de sessão, um serviço de videochamada, um armazenamento privado para os ficheiros, um prestador de serviços de pagamento e um serviço de relatórios de erros. Tratam as suas informações por nossa conta, apenas para estes fins.",
       "Para proteger o início de sessão contra robôs, utilizamos o Cloudflare Turnstile (Cloudflare, Inc.). No momento da verificação, a Cloudflare trata o seu endereço IP e informações técnicas sobre o seu navegador, apenas para este controlo e sem cookies publicitários. Fundamento jurídico: o nosso interesse legítimo em proteger o serviço.",
-      "Para ler e responder, o assistente recorre a um fornecedor de inteligência artificial. Hoje é a Anthropic PBC (Claude), empresa com sede nos Estados Unidos. A academia pode também recorrer, nas mesmas condições, à Google LLC (Gemini) ou à OpenAI (ChatGPT), com sede nos Estados Unidos; o fornecedor em uso é sempre indicado aqui. As mensagens que o assistente lê são enviadas ao fornecedor apenas para esse fim. Não servem para treinar os seus modelos e são apagadas pelo fornecedor no prazo máximo de 30 dias. Esta transferência para fora da União Europeia rege-se pelas cláusulas contratuais-tipo da Comissão Europeia. Guardamos durante 12 meses um registo do que o assistente enviou, nunca o texto das mensagens que escreve. A base legal é o nosso interesse legítimo em responder-lhe rapidamente.",
-      "A base de dados está alojada na Irlanda, na União Europeia. Outros prestadores podem tratar certas informações fora do Reino Unido: essas transferências seguem as garantias previstas na lei."
+      "Para ler e responder, o assistente recorre a um fornecedor de inteligência artificial. Hoje é a Anthropic PBC (Claude), empresa com sede nos Estados Unidos. A academia pode também recorrer, nas mesmas condições, à Google LLC (Gemini) ou à OpenAI (ChatGPT), com sede nos Estados Unidos; o fornecedor em uso é sempre indicado aqui. As mensagens que o assistente lê são enviadas ao fornecedor apenas para esse fim. Não servem para treinar os seus modelos e são apagadas pelo fornecedor no prazo máximo de 30 dias. Esta transferência para fora da União Europeia rege-se pelas cláusulas contratuais-tipo da Comissão Europeia. Guardamos durante 12 meses um registo do que o assistente enviou, mas nunca o texto das mensagens que nos envia. O fundamento jurídico é o nosso interesse legítimo em responder-lhe rapidamente.",
+      "A base de dados está alojada na Irlanda, na União Europeia. Outros prestadores podem tratar certas informações fora do Reino Unido; essas transferências têm as garantias que a lei exige."
      ]
     },
     {
@@ -2357,9 +2440,9 @@
      "paragraphs": [
       "Ver as informações que temos sobre si.",
       "Corrigi-las.",
-      "Pedir a sua eliminação ou limitar a sua utilização.",
+      "Pedir que as apaguemos ou que limitemos a sua utilização.",
       "Pode pedir a qualquer momento para falar com a equipa: uma pessoa retoma a conversa e o assistente deixa de lhe responder nela.",
-      "Escreva-nos. Verificamos primeiro que se trata realmente de si, ou do responsável pelo aluno. Pode também dirigir-se à autoridade de proteção de dados do seu país."
+      "Escreva-nos. Verificamos primeiro que se trata realmente de si, ou do encarregado de educação do aluno. Pode também dirigir-se à autoridade de proteção de dados do seu país."
      ]
     },
     {
@@ -2373,7 +2456,7 @@
      "id": "s10",
      "title": "As crianças",
      "paragraphs": [
-      "As informações de uma criança são fornecidas e geridas pelo seu responsável. Ver o texto Proteção das crianças."
+      "As informações de uma criança são dadas e geridas pelo seu encarregado de educação. Veja Proteção das crianças."
      ],
      "links": [
       {
@@ -2384,7 +2467,7 @@
     }
    ],
    "cta": {
-    "label": "Contactar o apoio",
+    "label": "Escrever à nossa equipa",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,
@@ -2394,32 +2477,32 @@
    "title": "Cookies e dados locais | Rewayah Academy",
    "description": "O que a aplicação e o site da Rewayah Academy guardam no seu aparelho.",
    "h1": "Cookies e dados locais",
-   "intro": "Versão 2026-10-v1, texto de 18 de outubro de 2026. A aplicação e o site guardam poucas coisas no seu aparelho. Eis quais.",
+   "intro": "Versão 2026-10-v1, de 18 de outubro de 2026. A aplicação e o site guardam muito pouco no seu aparelho. É só isto.",
    "sections": [
     {
      "id": "s1",
-     "title": "O que é",
+     "title": "O que são os cookies",
      "paragraphs": [
-      "Um cookie ou um dado local é um pequeno elemento guardado pelo seu navegador ou pelo seu aparelho. Ajuda um serviço a reconhecê-lo ou a lembrar uma definição."
+      "Um cookie ou um dado local é um pequeno elemento guardado pelo seu navegador ou pelo seu aparelho. Ajuda um serviço a reconhecer o utilizador ou a memorizar uma definição."
      ]
     },
     {
      "id": "s2",
      "title": "O que a aplicação guarda",
      "paragraphs": [
-      "A sua sessão iniciada.",
+      "O seu início de sessão na conta.",
       "As suas preferências de apresentação, como a língua e o tema.",
       "Uma cache limitada, que pode apagar.",
-      "No aparelho de um aluno, o seu código pessoal, que nunca sai do aparelho.",
-      "Estes elementos são necessários ao funcionamento da aplicação."
+      "No aparelho de um aluno, o código pessoal desse aluno, que nunca sai do aparelho.",
+      "A aplicação precisa deles para funcionar."
      ]
     },
     {
      "id": "s3",
      "title": "O que não utilizamos",
      "paragraphs": [
-      "Nem a aplicação nem o site utilizam cookies publicitários nem uma ferramenta de medição de audiências.",
-      "Só contamos uma coisa: quando chega através de um link que partilhámos, esse link recebe mais uma visita. Não registamos o seu nome, nem o seu endereço, nem o seu dispositivo. O seu navegador guarda esse link durante 30 dias para sabermos, se se inscrever, como nos conheceu."
+      "Nem a aplicação nem o site usam cookies publicitários ou ferramentas de medição de audiências.",
+      "Só contamos uma coisa: quando chega através de um link que partilhámos, esse link soma mais uma visita. Não registamos o seu nome, nem o seu endereço, nem o seu aparelho. O seu navegador guarda esse link durante 30 dias para sabermos, se se inscrever, como nos conheceu."
      ]
     },
     {
@@ -2438,14 +2521,14 @@
     },
     {
      "id": "s6",
-     "title": "Serviços de terceiros",
+     "title": "Outros serviços",
      "paragraphs": [
-      "Se sair da Rewayah Academy para outro serviço, por exemplo o pagamento, esse serviço aplica as suas próprias regras."
+      "Se sair da Rewayah Academy para outro serviço, por exemplo para pagar, esse serviço aplica as suas próprias regras."
      ]
     }
    ],
    "cta": {
-    "label": "Contactar o apoio",
+    "label": "Escrever à nossa equipa",
     "href": "mailto:support@rewayahacademy.com"
    },
    "indexable": true,
@@ -2453,34 +2536,34 @@
   },
   "/fr/accessibilite": {
    "title": "Acessibilidade | Rewayah Academy",
-   "description": "Estado das verificações de acessibilidade do site da Rewayah Academy e forma de comunicar uma dificuldade.",
+   "description": "Em que ponto estão as verificações de acessibilidade do site da Rewayah Academy, e como nos comunicar uma dificuldade.",
    "h1": "Acessibilidade do site da Rewayah Academy",
-   "intro": "Queremos que todos possam ler e utilizar este site: com o teclado, com ampliação ou com uma tecnologia de apoio.",
+   "intro": "Queremos que qualquer pessoa possa ler e usar este site: com o teclado, com zoom ou com uma tecnologia de apoio.",
    "sections": [
     {
      "id": "engagement",
-     "title": "Um site utilizável por mais pessoas",
+     "title": "Um site que mais pessoas podem usar",
      "paragraphs": [
-      "O texto lê-se sem animação nem imagem. Os títulos seguem-se por ordem, cada link diz para onde leva, e as páginas podem ser usadas com o teclado.",
-      "Se o seu aparelho pedir para reduzir as animações, o site para-as. Num ecrã pequeno ou com ampliação, o texto reorganiza-se."
+      "O texto lê-se sem precisar de animações nem de imagens. Os títulos seguem uma ordem, cada link diz para onde leva e as páginas podem ser usadas só com o teclado.",
+      "Se o seu aparelho pedir para reduzir as animações, o site deixa de as mostrar. Num ecrã pequeno ou com ampliação, o texto reorganiza-se."
      ]
     },
     {
      "id": "etat",
-     "title": "Estado das verificações",
+     "title": "Em que ponto estão as verificações",
      "paragraphs": [
-      "Este site ainda não foi verificado na íntegra segundo a norma WCAG 2.2 nível AA. Se uma página o incomodar, escreva para support@rewayahacademy.com: nós corrigi-la-emos."
+      "Este site ainda não foi verificado por completo segundo a norma WCAG 2.2, nível AA. Se uma página lhe der problemas, escreva para support@rewayahacademy.com e nós corrigimo-la."
      ]
     },
     {
      "id": "contact",
      "title": "Comunicar uma dificuldade",
      "paragraphs": [
-      "Descreva a página e a dificuldade numa mensagem para support@rewayahacademy.com. Não envie informações pessoais de crianças na sua mensagem."
+      "Escreva para support@rewayahacademy.com e diga-nos que página é e o que falhou. Não inclua dados pessoais de uma criança na mensagem."
      ],
      "links": [
       {
-       "label": "Escrever ao apoio",
+       "label": "Escrever à nossa equipa",
        "href": "mailto:support@rewayahacademy.com"
       }
      ]
