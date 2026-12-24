@@ -5,7 +5,7 @@
 --   * une demande individuelle n'est jamais regroupee, n'ouvre pas une classe et ne prend aucune place de la vitrine ;
 --   * rien ne se paie avant que l'enseignant soit trouve ;
 --   * la direction cree le cours en un seul geste, rejouable : le cours, l'eleve place, la demande fermee ;
---   * le prix special d'un eleve ne vaut pas en individuel, la remise de fratrie oui ;
+--   * le prix special et la remise de fratrie d'un eleve ne changent pas : ils valent comme aujourd'hui ;
 --   * un cours individuel compte ses heures chez l'enseignant, pas une classe entiere.
 -- La paie de l'enseignant n'est ni fixee, ni changee, ni montree ici.
 -- Aucune ligne existante ne change : les colonnes nouvelles prennent leur valeur de depart.
@@ -31,7 +31,6 @@ BEGIN
     ('repondre_contre_proposition(uuid,boolean,uuid)', '59e43e045cb9eedddd4dcce446670ab7'),
     ('choisir_carte_vitrine(uuid,text,text,uuid,jsonb)', '9b60e2f82814748f89f9a38e0f77d3c6'),
     ('private.rch_options(uuid)', '6482fb13e8d6db6b8f30197642711cf2'),
-    ('private.fac_bourse(uuid,date)', '392c65cbb51b88ee6d57f03f3a9eba72'),
     ('app_private.classes_actives_enseignant(uuid,uuid)', 'feab1e328ea5faf809f8b99389c6e212'),
     ('app_private.verifier_plafond_classes_enseignant(uuid,uuid)', 'e4fd008f76a910fa8f835288bb2780e5'),
     ('private.cl_etat(date,uuid[])', 'a188536eeb823187c066b628539a6f42'),
@@ -2197,23 +2196,6 @@ BEGIN
     END IF;
   END IF;
 END;
-$function$;
-
--- Le prix special d'un eleve ne vaut pas en individuel.
-CREATE OR REPLACE FUNCTION private.fac_bourse(p_profil uuid, p_mois date)
- RETURNS bourses_eleves
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-  SELECT b.* FROM public.bourses_eleves b
-   WHERE b.profile_id = p_profil AND b.retiree_le IS NULL
-     AND p_mois BETWEEN b.mois_debut AND b.mois_fin
-     -- Le prix special est celui d'une classe : en individuel, la direction change le prix du cours lui-meme.
-     AND NOT (b.nature = 'prix_special' AND EXISTS (
-           SELECT 1 FROM private.fac_adhesion(p_profil, p_mois) a
-             JOIN public.groupes g ON g.id = a.groupe_id AND g.format = 'individuel'))
-   LIMIT 1;
 $function$;
 
 -- Un cours individuel ne compte pas comme une classe : ses heures comptent deja dans les heures de la semaine.

@@ -6,7 +6,7 @@
 --   5 la direction crée le cours d'un seul geste, rejouable : prix écrit, élève placé, demande fermée, avis « individuel » ;
 --   6 un prix plus haut que celui montré est refusé, un enseignant pris aussi : rien n'est écrit ;
 --   7 trois classes déjà : un cours individuel passe, une quatrième classe non ;
---   8 le prix spécial ne vaut pas en individuel, la remise de fratrie oui ;
+--   8 la remise de fratrie vaut en individuel ; un prix spécial accordé est le prix payé, en individuel comme en classe ;
 --   9 passer en classe remplace la demande individuelle, même aux mêmes heures ;
 --  10 l'inscription garde le choix de chaque enfant, et une valeur inconnue ne la fait pas échouer.
 \set ON_ERROR_STOP on
@@ -163,14 +163,19 @@ DO $cas$ DECLARE f uuid; e uuid; aine uuid; g uuid; ens uuid; pris uuid; r jsonb
   r := private.rch_prix_avance(e, (date_trunc('month', now()) + interval '1 month')::date, 1);
   PERFORM pg_temp.verifier(r::text LIKE '%remise_famille%' AND (r ->> 'totalMineur')::bigint BETWEEN 1 AND d.prix_mineur - 1,
     '8 : remise de fratrie : ' || coalesce(r::text, 'rien'));
-  -- 8 : le prix special ne vaut pas en individuel
+  -- 8 : un prix special accorde est celui que la famille paie : en individuel, puis en classe, puis de nouveau en individuel
   PERFORM set_config('session_replication_role', 'replica', true);
   INSERT INTO public.bourses_eleves (profile_id, nature, montant_mineur, devise, mois_debut, mois_fin, motif, accordee_par)
-  VALUES (e, 'prix_special', 3000, 'USD', date_trunc('month', now())::date, (date_trunc('month', now()) + interval '2 months')::date, 'essai', auth.uid());
+  VALUES (e, 'prix_special', 500, 'USD', date_trunc('month', now())::date, (date_trunc('month', now()) + interval '2 months')::date, 'essai', auth.uid());
   PERFORM set_config('session_replication_role', 'origin', true);
-  PERFORM pg_temp.verifier((private.fac_bourse(e, date_trunc('month', now())::date)).id IS NULL, '8 : prix special sans effet en individuel');
+  r := private.rch_prix_avance(e, (date_trunc('month', now()) + interval '1 month')::date, 1);
+  PERFORM pg_temp.verifier((r ->> 'totalMineur')::bigint = 500, '8 : prix special en individuel : ' || coalesce(r::text, 'rien'));
   UPDATE public.groupes SET format = 'groupe' WHERE id = c;
-  PERFORM pg_temp.verifier((private.fac_bourse(e, date_trunc('month', now())::date)).id IS NOT NULL, '8 : et toujours valable en classe');
+  r := private.rch_prix_avance(e, (date_trunc('month', now()) + interval '1 month')::date, 1);
+  PERFORM pg_temp.verifier((r ->> 'totalMineur')::bigint = 500, '8 : prix special en classe : ' || coalesce(r::text, 'rien'));
+  UPDATE public.groupes SET format = 'individuel' WHERE id = c;
+  r := private.rch_prix_avance(e, (date_trunc('month', now()) + interval '1 month')::date, 1);
+  PERFORM pg_temp.verifier((r ->> 'totalMineur')::bigint = 500, '8 : prix special de retour en individuel : ' || coalesce(r::text, 'rien'));
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('5-8', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
