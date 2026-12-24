@@ -21512,7 +21512,7 @@ class _Traductions$tc$coran$navigation$ar extends Traductions$tc$coran$navigatio
 	@override String get aucunResultatDetail => 'جرّب كلمة أخرى من الآية، أو اسم سورة، أو رقمًا مثل 2:255.';
 	@override String get echec => 'تعذّر البحث';
 	@override String get echecDetail => 'لم نتمكّن من قراءة نص القرآن على هذا الجهاز. أعد المحاولة بعد قليل.';
-	@override String sourateHorsBornes({required Object n}) => 'عدد سور القرآن ⁨${n}⁩ سورة.';
+	@override String get sourateHorsBornes => 'عدد سور القرآن 114 سورة.';
 	@override String get prochesMot => 'لا توجد آية فيها هذه الكلمة. أقرب الآيات إليها:';
 	@override String get prochesMots => 'لا توجد آية فيها هذه الكلمات. أقرب الآيات إليها:';
 	@override String get endroitIllisible => 'تعذّر فتح هذا الموضع من المصحف. أعد المحاولة بعد قليل.';
@@ -21550,8 +21550,8 @@ class _Traductions$tc$coran$marquePages$ar extends Traductions$tc$coran$marquePa
 	@override String get retirer => 'أزل العلامة من هذه الصفحة';
 	@override String get vide => 'لا توجد علامات';
 	@override String get videDetail => 'المس العلامة في أعلى الشاشة، أو آية، لتضع علامة.';
-	@override String get dansLeCompte => 'محفوظة في الحساب، وتجدها على كل أجهزتك.';
-	@override String get surAppareil => 'محفوظة على هذا الجهاز، ولم تصل إلى الحساب بعد.';
+	@override String get dansLeCompte => 'علاماتك في حسابك، تجدها على كل أجهزتك.';
+	@override String get surAppareil => 'علاماتك على هذا الجهاز وحده، ولم تصل إلى حسابك بعد.';
 	@override String reprise({required Object page}) => 'متابعة القراءة، الصفحة ⁨${page}⁩';
 	@override String retirerUn({required Object lieu}) => 'أزل العلامة، ⁨${lieu}⁩';
 }

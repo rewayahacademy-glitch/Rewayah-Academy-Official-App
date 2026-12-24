@@ -9,7 +9,7 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/tc_coran/corpus_service_coran.dart'
-    show CorpusDepuisServiceCoran, nombreDeSourates;
+    show CorpusDepuisServiceCoran;
 import '../../core/tc_coran/navigation_coran.dart';
 import '../../core/tc_coran/port_corpus_coran.dart';
 import '../../core/theme/app_metriques.dart';
@@ -392,7 +392,7 @@ class _FeuilleNavigationCoranEtat
       return <Widget>[
         EmptyState(
           message: CorpusDepuisServiceCoran.sourateHorsBornes(_derniere)
-              ? t.tc.coran.navigation.sourateHorsBornes(n: nombreDeSourates)
+              ? t.tc.coran.navigation.sourateHorsBornes
               : t.tc.coran.navigation.aucunResultat,
           invitation: t.tc.coran.navigation.aucunResultatDetail,
           icone: AppIcons.recherche,

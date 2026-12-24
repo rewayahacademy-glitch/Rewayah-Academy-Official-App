@@ -25960,7 +25960,7 @@ class _Traductions$tc$coran$navigation$en extends Traductions$tc$coran$navigatio
 	@override String get aucunResultatDetail => 'Try another word from the verse, a surah name, or a reference such as 2:255.';
 	@override String get echec => 'We could not run the search';
 	@override String get echecDetail => 'The text of the Quran could not be read on this device. Try again in a moment.';
-	@override String sourateHorsBornes({required Object n}) => 'The Quran has ${n} surahs.';
+	@override String get sourateHorsBornes => 'The Quran has 114 surahs.';
 	@override String get prochesMot => 'No verse contains this word. Closest matches:';
 	@override String get prochesMots => 'No verse contains these words. Closest matches:';
 	@override String get endroitIllisible => 'That place in the Quran couldn\'t be opened. Please try again in a moment.';

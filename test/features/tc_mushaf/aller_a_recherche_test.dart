@@ -212,10 +212,7 @@ void main() {
     await _monter(tester);
     await _ouvrir(tester);
     await _taper(tester, 'sourate 200');
-    expect(
-      find.text(t.tc.coran.navigation.sourateHorsBornes(n: 114)),
-      findsOne,
-    );
+    expect(find.text(t.tc.coran.navigation.sourateHorsBornes), findsOne);
   });
 
   testWidgets('la salle : une page illisible : rien n est choisi, et un avis '
