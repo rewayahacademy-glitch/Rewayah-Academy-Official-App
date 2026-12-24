@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -203,25 +204,49 @@ class _FormulaireStripeState extends State<FormulaireStripe>
 
   /// La zone de contenu de la route : celle du navigateur qui la porte (dans
   /// la coquille du role, la barre laterale reste a cote), en pixels CSS.
+  ///
+  /// La page est tenue par ses quatre BORDS, jamais par une hauteur : quand le
+  /// clavier s'ouvre dans le formulaire de Stripe, la vue de Flutter se reduit
+  /// a la partie visible, alors que le navigateur garde sa page entiere et la
+  /// remonte. Une hauteur recopiee de Flutter laissait donc voir l'application
+  /// sous la page, un aplat gris par-dessus « Payer » (directeur, 24/12/2026).
   String _cadre() {
     final RenderObject? boite = Navigator.maybeOf(context)?.context
         .findRenderObject();
     if (boite is! RenderBox || !boite.hasSize) return 'inset:0;';
     final Offset o = boite.localToGlobal(Offset.zero);
-    return 'left:${o.dx}px;top:${o.dy}px;'
-        'width:${boite.size.width}px;height:${boite.size.height}px;';
+    final Size vue =
+        View.of(context).physicalSize / View.of(context).devicePixelRatio;
+    final double droite = math.max(0, vue.width - o.dx - boite.size.width);
+    final double bas = math.max(0, vue.height - o.dy - boite.size.height);
+    return 'left:${o.dx}px;top:${o.dy}px;right:${droite}px;bottom:${bas}px;';
+  }
+
+  /// La hauteur que le clavier couvre : la page du navigateur moins sa partie
+  /// visible. Zero sans clavier, et quand la personne agrandit la page.
+  static double _clavier() {
+    final JSAny? visible = globalContext['visualViewport'];
+    if (visible.isUndefinedOrNull) return 0;
+    double lire(JSObject o, String nom) => (o[nom]! as JSNumber).toDartDouble;
+    final JSObject vue = visible! as JSObject;
+    if (lire(vue, 'scale') > 1.01) return 0;
+    final JSObject racine = _document['documentElement']! as JSObject;
+    return math.max(0, lire(racine, 'clientHeight') - lire(vue, 'height'));
   }
 
   String _styleCadre(ColorScheme couleurs) =>
       'position:fixed;${_cadre()}z-index:2147483000;overflow-y:auto;'
       '-webkit-overflow-scrolling:touch;overscroll-behavior:contain;'
+      // La place du clavier, sous le formulaire : « Payer » remonte au-dessus.
+      'box-sizing:border-box;padding-bottom:${_clavier()}px;'
       'background:${_css(couleurs.surface)};'
       'color:${_css(couleurs.onSurface)};'
       'font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;';
 
   @override
   void didChangeMetrics() {
-    // La fenetre change de taille : la page suit la zone de contenu.
+    // La fenetre change de taille ou le clavier s'ouvre : la page suit la zone
+    // de contenu et laisse la place du clavier.
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       final JSObject? page = _page;
       if (page == null || !mounted) return;
@@ -489,14 +514,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
     final JSObject totalLibelle = _element('span', '', widget.libelleTotal);
     final JSObject totalMontant = _element('span', 'direction:ltr;');
     _ajouter(total, <JSObject>[totalLibelle, totalMontant]);
-    _ajouter(zone, <JSObject>[
-      rapide,
-      separateur,
-      carte,
-      total,
-      erreur,
-      payer,
-    ]);
+    _ajouter(zone, <JSObject>[rapide, separateur, carte, total, erreur, payer]);
     void ecrireTotal(JSObject session) {
       final String? montant = _totalDe(session);
       if (montant == null || _ferme) return;
@@ -504,11 +522,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
       (total['style']! as JSObject)['display'] = 'flex'.toJS;
     }
 
-    checkout.callMethod<JSAny?>(
-      'on'.toJS,
-      'change'.toJS,
-      ecrireTotal.toJS,
-    );
+    checkout.callMethod<JSAny?>('on'.toJS, 'change'.toJS, ecrireTotal.toJS);
     unawaited(
       actions.then<void>(
         (JSObject a) => ecrireTotal(a.callMethod<JSObject>('getSession'.toJS)),

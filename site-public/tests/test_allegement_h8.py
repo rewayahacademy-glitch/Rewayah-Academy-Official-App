@@ -18,6 +18,8 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
+import balises
+
 SITE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SITE))
 SPEC = importlib.util.spec_from_file_location("build_site_h8", SITE / "build_site.py")
@@ -43,8 +45,9 @@ def pages() -> list[Path]:
 class Allegement(unittest.TestCase):
     def test_aucun_script_externe_ne_bloque_l_affichage(self) -> None:
         for page in pages():
-            for balise in re.findall(r"<script\b[^>]*\bsrc=[^>]*>", page.read_text(encoding="utf-8")):
-                self.assertRegex(balise, r"\b(defer|async)\b|type=\"module\"", f"{page.name} : {balise}")
+            for balise, _ in balises.elements(page.read_text(encoding="utf-8"), "script"):
+                if "src" in balise:
+                    self.assertTrue("defer" in balise or "async" in balise or balise.get("type") == "module", f"{page.name} : {balise}")
 
     def test_toute_image_est_dimensionnee(self) -> None:
         for page in pages():
@@ -83,8 +86,7 @@ class VeriteDesTextes(unittest.TestCase):
         """Ce qu'une famille lit, et ce que Google affiche (description) ; ni les scripts, ni leurs donnees."""
         brut = page.read_text(encoding="utf-8")
         description = re.search(r'<meta name="description" content="([^"]*)"', brut)
-        return html.unescape((description.group(1) if description else "") + "\n"
-                             + re.sub(r"<script\b.*?</script>|<[^>]+>", " ", brut, flags=re.S)).lower().replace("’", "'")
+        return (html.unescape(description.group(1) if description else "") + "\n" + balises.texte(brut)).lower().replace("’", "'")
 
     def test_un_seul_mois_a_la_fois_aucun_paiement_d_avance_annonce(self) -> None:
         # H22 (directeur, 18/12/2026) : « par defaut, il ne peut payer qu'un seul mois ». L'accueil et la description de Tarifs

@@ -293,13 +293,28 @@ class _EtatVueContratSigne extends ConsumerState<VueContratSigne> {
             langue: langue,
           ),
           actions: (BuildContext _) => Consumer(
-            builder: (BuildContext contexte, WidgetRef ref, Widget? _) =>
-                ActionPrincipale(
-                  libelle: t.contrats.signe.exemplaire,
-                  niveau: NiveauAction.secondaire,
-                  onPress: () =>
-                      ouvrirExemplaire(contexte, ref, c, piece: piece),
-                ),
+            builder: (BuildContext contexte, WidgetRef ref, Widget? _) {
+              final AsyncValue<List<PieceLue>> textes = ref.watch(
+                texteSigneProvider((c.id, langue)),
+              );
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  if (piece == PieceContrat.contrat &&
+                      !textes.hasError) ...<Widget>[
+                    CopierContrat(pieces: textes.value),
+                    Ecart.vSm,
+                  ],
+                  ActionPrincipale(
+                    libelle: t.contrats.signe.exemplaire,
+                    niveau: NiveauAction.secondaire,
+                    onPress: () =>
+                        ouvrirExemplaire(contexte, ref, c, piece: piece),
+                  ),
+                ],
+              );
+            },
           ),
         ),
       );

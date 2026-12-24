@@ -18,6 +18,7 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
+import '../../core/widgets/pressable.dart';
 import '../../core/widgets/skeleton.dart';
 import '../cartes_eleve/carte_rendez_vous.dart';
 import '../classe_tuteur/rejoindre_avec_eleve.dart';
@@ -51,6 +52,9 @@ class CarteClasseSeance extends StatelessWidget {
 
   /// Le lien « Voir la classe » (tests).
   static const Key voirClasseKey = ValueKey<String>('carte-classe-voir');
+
+  /// L'appui sur la carte, hors de ses boutons.
+  static const Key appuiCarteKey = ValueKey<String>('carte-classe-appui');
 
   /// L'eleve selectionne.
   final ProfilEleveFoyer profil;
@@ -92,7 +96,7 @@ class CarteClasseSeance extends StatelessWidget {
   Widget build(BuildContext context) {
     final ClasseFoyer? laClasse = classe.value;
     final GroupSummaryVM? c = laClasse?.classe;
-    return AppCard(
+    final Widget carte = AppCard(
       surface: AppPalette.of(context).surfaceRaised,
       marge: compact ? AppSpacing.lg : AppSpacing.xxl,
       child: Column(
@@ -134,6 +138,17 @@ class CarteClasseSeance extends StatelessWidget {
           ],
         ],
       ),
+    );
+    if (c == null || classe.hasError || seance.hasError) return carte;
+    // Un appui sur la carte, hors de ses boutons, ouvre la classe : chaque
+    // bouton garde le sien, l'appui ne passe pas au travers. Au lecteur d'ecran
+    // et au clavier, c'est « Voir la classe » qui le dit, une seule fois.
+    return Pressable(
+      key: appuiCarteKey,
+      repete: true,
+      respecterCibleTactile: false,
+      onPress: () => onVoirClasse(c.groupeId),
+      child: carte,
     );
   }
 

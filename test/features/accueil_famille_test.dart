@@ -966,6 +966,23 @@ void main() {
       expect(find.byKey(AccueilFamillePage.rejoindreKey), findsNothing);
     });
 
+    // Pilote, 24/12/2026 : « on ne retire pas une habitude sans ordre ».
+    testWidgets('un appui sur la carte, hors de ses boutons, ouvre la classe', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+      );
+      final Finder carte = find.byKey(CarteClasseSeance.appuiCarteKey);
+      await tester.ensureVisible(carte);
+      await tester.pumpAndSettle();
+      // La marge de la carte : aucun bouton, aucun texte.
+      await tester.tapAt(tester.getTopLeft(carte) + const Offset(8, 8));
+      await tester.pumpAndSettle();
+      expect(_lieu(routeur), Routes.classePour('classe-a', eleveId: _a1));
+    });
+
     // Defaut 2 : la carte mene a un endroit, elle s'annonce comme lien.
     testWidgets('la carte classe est annoncee comme lien, pas comme bouton', (
       WidgetTester tester,
@@ -1020,6 +1037,8 @@ void main() {
       );
       expect(carte(tester).onPress, isNull);
       expect(find.byKey(CarteClasseSeance.voirClasseKey), findsOneWidget);
+      // « Reessayer » est dans la carte : elle ne s'ouvre pas d'un appui.
+      expect(find.byKey(CarteClasseSeance.appuiCarteKey), findsNothing);
     });
 
     testWidgets('classe inconnue : la carte n est pas un lien', (
@@ -1263,6 +1282,11 @@ void main() {
         expect(_lieu(routeur), Routes.tuteurNotifications);
         // Empile : le retour rend l'accueil.
         expect(routeur.canPop(), isTrue);
+        // L'appui sur un bouton ne passe pas a la carte : derriere cette page,
+        // l'accueil, jamais la classe.
+        routeur.pop();
+        await tester.pumpAndSettle();
+        expect(_lieu(routeur), Routes.tuteurAccueil);
         await tester.pumpWidget(const SizedBox());
       }
     });

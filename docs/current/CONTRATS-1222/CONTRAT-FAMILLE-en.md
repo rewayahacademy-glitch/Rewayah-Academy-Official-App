@@ -1,6 +1,6 @@
 # Family enrolment agreement
 
-*Version 2026-12-24, ready but not yet in force. Figures as set on 22/12/2026.*
+*Version 2026-12-24, ready but not yet in force. Figures as set on 24/12/2026.*
 
 ## Key points
 

@@ -26,10 +26,17 @@ import 'document_planche.dart';
 /// La vignette de [document], au rapport d'un livre (3 sur 4).
 class VignetteDocument extends StatelessWidget {
   /// Cree la vignette.
-  const VignetteDocument({required this.document, super.key});
+  const VignetteDocument({
+    required this.document,
+    super.key,
+    this.compacte = false,
+  });
 
   /// Le document.
   final DocumentPlanche document;
+
+  /// Vrai pour la petite couverture d'une ligne : ses coins sont plus serres.
+  final bool compacte;
 
   /// L'icone d'un type.
   static AppIcon iconeDe(TypeDocumentPlanche type) => switch (type) {
@@ -41,11 +48,14 @@ class VignetteDocument extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final BorderRadius coins = compacte
+        ? AppRadius.arrondiXs
+        : AppRadius.arrondiMd;
     final Widget? deposee = document.vignette;
     if (deposee != null) {
       return AspectRatio(
         aspectRatio: CouvertureSupport.rapport,
-        child: ClipRRect(borderRadius: AppRadius.arrondiMd, child: deposee),
+        child: ClipRRect(borderRadius: coins, child: deposee),
       );
     }
     if (document.type == TypeDocumentPlanche.document &&
@@ -65,7 +75,7 @@ class VignetteDocument extends StatelessWidget {
     return AspectRatio(
       aspectRatio: CouvertureSupport.rapport,
       child: DecoratedBox(
-        decoration: paire.decoration(borderRadius: AppRadius.arrondiMd),
+        decoration: paire.decoration(borderRadius: coins),
         child: Center(
           child: IconTheme(
             data: IconThemeData(

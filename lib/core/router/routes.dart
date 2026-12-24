@@ -1576,7 +1576,9 @@ abstract final class Routes {
   /// L'Espace Groupe d'un groupe donne (A).
   static String tcEspaceGroupe(String groupeId) => '$tcGroupes/$groupeId';
 
-  /// La Bibliotheque (B). Roles autorises : eleve, tuteur.
+  /// La Bibliotheque (B). Roles autorises : eleve (qui arrive dans Apprendre),
+  /// tuteur, enseignant ; la direction a la sienne
+  /// ([adminPedagogieBibliotheque]) et n'ouvre ici qu'un livre.
   static const String tcBibliotheque = '/tc/bibliotheque';
 
   /// Le moteur Coran hors classe (C). Route interne : la destination

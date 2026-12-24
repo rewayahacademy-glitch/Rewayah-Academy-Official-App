@@ -586,7 +586,9 @@ class _FicheEtat extends ConsumerState<_Fiche> {
         cle: 'apercu',
         titre: a.fiche.sections.apercu,
         large: large,
-        child: LivreClasse.deRessource(f.support.id) == null
+        child: _dansSonLecteur(f)
+            ? const _ApercuCoran()
+            : LivreClasse.deRessource(f.support.id) == null
             ? _Apercu(fiche: f)
             : _ApercuLivre(
                 fiche: f,
@@ -863,6 +865,45 @@ class _Apercu extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Vrai pour le Coran publie, qui n'a pas de fichier ; un document de type Coran
+/// qui en a un, ou qui l'attend, garde l'apercu ordinaire.
+bool _dansSonLecteur(FicheSupport f) {
+  final VersionSupport? v = f.derniereVersion;
+  return f.support.type == TypeRessource.quran &&
+      v?.empreinte == null &&
+      !(v?.modifiable ?? false);
+}
+
+/// L'apercu du Coran : il n'a pas de fichier a deposer, il se lit dans son
+/// lecteur.
+class _ApercuCoran extends StatelessWidget {
+  const _ApercuCoran();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      Text(
+        t.tc.bibliotheque.detail.renduCoran,
+        key: const ValueKey<String>('fiche-apercu'),
+      ),
+      Ecart.vMd,
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ActionPrincipale(
+          key: const ValueKey<String>('fiche-ouvrir-mushaf'),
+          libelle: t.tc.bibliotheque.rendu.ouvrirMushaf,
+          niveau: NiveauAction.secondaire,
+          pleineLargeur: false,
+          onPress: () =>
+              unawaited(GoRouter.of(context).push<void>(Routes.tcMushaf)),
+        ),
+      ),
+    ],
+  );
 }
 
 /// L'apercu d'un livre de classe. Il n'a pas de fichier : ses pages sont dans

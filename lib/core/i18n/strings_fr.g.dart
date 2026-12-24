@@ -914,6 +914,15 @@ class Traductions$contrats$fr {
 	/// fr: 'Le texte entier'
 	String get texte => 'Le texte entier';
 
+	/// fr: 'Copier le contrat'
+	String get copier => 'Copier le contrat';
+
+	/// fr: 'Contrat copié'
+	String get copie => 'Contrat copié';
+
+	/// fr: 'Le contrat n'a pas été copié. Réessayez.'
+	String get copieEchec => 'Le contrat n\'a pas été copié. Réessayez.';
+
 	/// fr: 'Version {version}'
 	String version({required Object version}) => 'Version ${version}';
 
@@ -5428,8 +5437,8 @@ class Traductions$vitrine$fr {
 	/// fr: 'Classe ouverte, avec son enseignante'
 	String get classeOuverteF => 'Classe ouverte, avec son enseignante';
 
-	/// fr: '{prix} par mois, hors taxes'
-	String prixMois({required Object prix}) => '${prix} par mois, hors taxes';
+	/// fr: '{prix} par mois'
+	String prixMois({required Object prix}) => '${prix} par mois';
 
 	/// fr: 'Femmes'
 	String get publicFemmes => 'Femmes';
@@ -7052,6 +7061,7 @@ class Traductions$livresClasse$fr {
 
 	// Translations
 	late final Traductions$livresClasse$titres$fr titres = Traductions$livresClasse$titres$fr.internal(_root);
+	late final Traductions$livresClasse$descriptions$fr descriptions = Traductions$livresClasse$descriptions$fr.internal(_root);
 	late final Traductions$livresClasse$parties$fr parties = Traductions$livresClasse$parties$fr.internal(_root);
 	late final Traductions$livresClasse$tailles$fr tailles = Traductions$livresClasse$tailles$fr.internal(_root);
 
@@ -21457,11 +21467,11 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Le remplacement n'est plus nécessaire : l'enseignant de la classe est arrivé. Merci d'avoir été prêt.'
 	String get remplacementInutile => 'Le remplacement n\'est plus nécessaire : l\'enseignant de la classe est arrivé. Merci d\'avoir été prêt.';
 
-	/// fr: 'L'enseignant titulaire n'est pas dans la salle. L'académie cherche un remplaçant : restez dans la salle.'
-	String get titulaireEnRetard => 'L\'enseignant titulaire n\'est pas dans la salle. L\'académie cherche un remplaçant : restez dans la salle.';
+	/// fr: 'L'enseignant de la classe n'est pas dans la salle. L'académie cherche un remplaçant : restez dans la salle.'
+	String get titulaireEnRetard => 'L\'enseignant de la classe n\'est pas dans la salle. L\'académie cherche un remplaçant : restez dans la salle.';
 
-	/// fr: 'Un enseignant titulaire n'est pas dans sa salle. Un remplaçant est recherché : voir le planning.'
-	String get titulaireEnRetardDirection => 'Un enseignant titulaire n\'est pas dans sa salle. Un remplaçant est recherché : voir le planning.';
+	/// fr: 'Un enseignant n'est pas dans sa salle. Un remplaçant est recherché : voir le planning.'
+	String get titulaireEnRetardDirection => 'Un enseignant n\'est pas dans sa salle. Un remplaçant est recherché : voir le planning.';
 
 	/// fr: 'Un remplaçant arrive : restez dans la salle.'
 	String get remplacantArrive => 'Un remplaçant arrive : restez dans la salle.';
@@ -25928,8 +25938,8 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Remboursement et contestation : lire les conditions'
 	String get conditionsRemboursement => 'Remboursement et contestation : lire les conditions';
 
-	/// fr: 'Si vous contestez un paiement auprès de votre banque, les frais de la contestation sont ajoutés au solde de votre foyer.'
-	String get fraisContestation => 'Si vous contestez un paiement auprès de votre banque, les frais de la contestation sont ajoutés au solde de votre foyer.';
+	/// fr: 'Si vous contestez un paiement auprès de votre banque et qu'elle vous donne raison, les frais de la contestation sont ajoutés à ce que votre foyer doit payer.'
+	String get fraisContestation => 'Si vous contestez un paiement auprès de votre banque et qu\'elle vous donne raison, les frais de la contestation sont ajoutés à ce que votre foyer doit payer.';
 
 	/// fr: 'Nous recevons beaucoup de faux comptes, de spam et d'arnaques. Nous ne pouvons pas garder une place en classe pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux.'
 	String get pourquoiPayer => 'Nous recevons beaucoup de faux comptes, de spam et d\'arnaques. Nous ne pouvons pas garder une place en classe pour un compte venu par curiosité. Payer avant le premier cours nous montre que vous êtes sérieux.';
@@ -29866,14 +29876,14 @@ class Traductions$juridique$valeurs$fr {
 	/// fr: 'Droit d'Angleterre et du pays de Galles, tribunaux d'Angleterre et du pays de Galles. Si vous êtes un consommateur, vous gardez la protection des règles impératives de votre pays de résidence.'
 	String get droitApplicable => 'Droit d\'Angleterre et du pays de Galles, tribunaux d\'Angleterre et du pays de Galles. Si vous êtes un consommateur, vous gardez la protection des règles impératives de votre pays de résidence.';
 
-	/// fr: '(one) {Droit de rétractation : vous pouvez annuler dans un délai de {jours} jour à compter du paiement, sans donner de raison. Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.} (other) {Droit de rétractation : vous pouvez annuler dans un délai de {jours} jours à compter du paiement, sans donner de raison. Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.}'
+	/// fr: '(one) {Droit de rétractation : vous pouvez annuler dans un délai de {jours} jour à compter de votre premier paiement, sans donner de raison. Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.} (other) {Droit de rétractation : vous pouvez annuler dans un délai de {jours} jours à compter de votre premier paiement, sans donner de raison. Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.}'
 	String confirmationConseil({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
-		one: 'Droit de rétractation : vous pouvez annuler dans un délai de ${jours} jour à compter du paiement, sans donner de raison. Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.',
-		other: 'Droit de rétractation : vous pouvez annuler dans un délai de ${jours} jours à compter du paiement, sans donner de raison. Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.',
+		one: 'Droit de rétractation : vous pouvez annuler dans un délai de ${jours} jour à compter de votre premier paiement, sans donner de raison. Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.',
+		other: 'Droit de rétractation : vous pouvez annuler dans un délai de ${jours} jours à compter de votre premier paiement, sans donner de raison. Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.',
 	);
 
-	/// fr: 'Droit de rétractation : vous pouvez annuler pendant le délai de rétractation, qui court à compter du paiement, sans donner de raison. Sa durée est celle de la politique tarifaire en vigueur (page Tarifs). Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.'
-	String get confirmationConseilSansDuree => 'Droit de rétractation : vous pouvez annuler pendant le délai de rétractation, qui court à compter du paiement, sans donner de raison. Sa durée est celle de la politique tarifaire en vigueur (page Tarifs). Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.';
+	/// fr: 'Droit de rétractation : vous pouvez annuler pendant le délai de rétractation, qui court à compter de votre premier paiement, sans donner de raison. Sa durée est celle de la politique tarifaire en vigueur (page Tarifs). Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.'
+	String get confirmationConseilSansDuree => 'Droit de rétractation : vous pouvez annuler pendant le délai de rétractation, qui court à compter de votre premier paiement, sans donner de raison. Sa durée est celle de la politique tarifaire en vigueur (page Tarifs). Si les cours ont commencé à votre demande pendant ce délai, la part déjà suivie reste due.';
 
 	/// fr: 'Le remboursement se fait sur le moyen de paiement utilisé, dans les 14 jours qui suivent votre demande.'
 	String get remboursementModalites => 'Le remboursement se fait sur le moyen de paiement utilisé, dans les 14 jours qui suivent votre demande.';
@@ -31616,11 +31626,8 @@ class Traductions$apprendre$bibliotheque$fr {
 	/// fr: 'Pour aller plus loin'
 	String get rayonPlusLoin => 'Pour aller plus loin';
 
+	late final Traductions$apprendre$bibliotheque$aVenir$fr aVenir = Traductions$apprendre$bibliotheque$aVenir$fr.internal(_root);
 	late final Traductions$apprendre$bibliotheque$rayonCoursVide$fr rayonCoursVide = Traductions$apprendre$bibliotheque$rayonCoursVide$fr.internal(_root);
-
-	/// fr: 'D'autres documents arriveront ici'
-	String get rayonPlusLoinVide => 'D\'autres documents arriveront ici';
-
 	late final Traductions$apprendre$bibliotheque$affichage$fr affichage = Traductions$apprendre$bibliotheque$affichage$fr.internal(_root);
 	late final Traductions$apprendre$bibliotheque$filtres$fr filtres = Traductions$apprendre$bibliotheque$filtres$fr.internal(_root);
 	late final Traductions$apprendre$bibliotheque$type$fr type = Traductions$apprendre$bibliotheque$type$fr.internal(_root);
@@ -33443,8 +33450,8 @@ class Traductions$onboarding$chemin$fr {
 	/// fr: 'La rigueur fait partie du cours.'
 	String get rigueurTitre => 'La rigueur fait partie du cours.';
 
-	/// fr: 'Trois séances par semaine, toujours avec le même enseignant. Une absence se rattrape seul, avant la séance suivante, avec les outils que l'académie met à disposition : la lecture enregistrée du programme et les documents de la Bibliothèque.'
-	String get rigueur => 'Trois séances par semaine, toujours avec le même enseignant. Une absence se rattrape seul, avant la séance suivante, avec les outils que l\'académie met à disposition : la lecture enregistrée du programme et les documents de la Bibliothèque.';
+	/// fr: 'Trois séances par semaine, toujours avec le même enseignant. Une absence se rattrape seul, avant la séance suivante, avec les documents de la Bibliothèque.'
+	String get rigueur => 'Trois séances par semaine, toujours avec le même enseignant. Une absence se rattrape seul, avant la séance suivante, avec les documents de la Bibliothèque.';
 
 	/// fr: 'Les cours se donnent en classe, avec d'autres élèves. Après l'acceptation, vous choisissez un créneau parmi ceux qui sont ouverts.'
 	String get horaires => 'Les cours se donnent en classe, avec d\'autres élèves. Après l\'acceptation, vous choisissez un créneau parmi ceux qui sont ouverts.';
@@ -39074,6 +39081,30 @@ class Traductions$livresClasse$titres$fr {
 
 	/// fr: 'Les invocations quotidiennes'
 	String get invocations => 'Les invocations quotidiennes';
+}
+
+// Path: livresClasse.descriptions
+class Traductions$livresClasse$descriptions$fr {
+	Traductions$livresClasse$descriptions$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Al-Fatiha et le dernier juz du Coran, en grands mots, avec peu de lignes par page.'
+	String get coran => 'Al-Fatiha et le dernier juz du Coran, en grands mots, avec peu de lignes par page.';
+
+	/// fr: 'Des lettres jusqu'à la lecture dans le Coran, leçon par leçon. Chaque ligne a son numéro.'
+	String get apprendre => 'Des lettres jusqu\'à la lecture dans le Coran, leçon par leçon. Chaque ligne a son numéro.';
+
+	/// fr: 'Les gestes des ablutions, dans l'ordre : un dessin et une phrase par page.'
+	String get ablutions => 'Les gestes des ablutions, dans l\'ordre : un dessin et une phrase par page.';
+
+	/// fr: 'Les gestes de la prière, dans l'ordre : un dessin, et ce qu'on dit.'
+	String get priere => 'Les gestes de la prière, dans l\'ordre : un dessin, et ce qu\'on dit.';
+
+	/// fr: 'Les paroles de tous les jours, du réveil au coucher : une par page.'
+	String get invocations => 'Les paroles de tous les jours, du réveil au coucher : une par page.';
 }
 
 // Path: livresClasse.parties
@@ -49411,8 +49442,8 @@ class Traductions$admin$finance$pol$fr {
 	/// fr: 'Délai de rétractation'
 	String get retractation => 'Délai de rétractation';
 
-	/// fr: 'Pendant ce délai, compté à partir du paiement, la famille est remboursée de ce qu'elle a payé, moins les séances suivies. Le texte Annulation et remboursement affiche cette valeur.'
-	String get retractationDetail => 'Pendant ce délai, compté à partir du paiement, la famille est remboursée de ce qu\'elle a payé, moins les séances suivies. Le texte Annulation et remboursement affiche cette valeur.';
+	/// fr: 'Pendant ce délai, compté à partir du premier paiement, la famille est remboursée de ce qu'elle a payé, moins les séances suivies. Le texte Annulation et remboursement affiche cette valeur.'
+	String get retractationDetail => 'Pendant ce délai, compté à partir du premier paiement, la famille est remboursée de ce qu\'elle a payé, moins les séances suivies. Le texte Annulation et remboursement affiche cette valeur.';
 
 	/// fr: 'Saisissez un délai de 0 à 60 jours.'
 	String get erreurRetractation => 'Saisissez un délai de 0 à 60 jours.';
@@ -54571,8 +54602,8 @@ class Traductions$tc$classe$rappel$fr {
 
 	// Translations
 
-	/// fr: 'Le professeur vous appelle'
-	String get recu => 'Le professeur vous appelle';
+	/// fr: 'L'enseignant vous appelle'
+	String get recu => 'L\'enseignant vous appelle';
 
 	/// fr: 'Le rappel est resté sans réponse du réseau. Réessayez dans un instant.'
 	String get echec => 'Le rappel est resté sans réponse du réseau. Réessayez dans un instant.';
@@ -60238,7 +60269,8 @@ class Traductions$juridique$conditions$s1$fr {
 	List<String> get blocs => [
 		'Rewayah Academy propose des cours de Coran en visio. Chaque élève est placé dans une Classe : un petit nombre d\'élèves, un horaire récurrent et un enseignant attitré.',
 		'Il y a deux formules : la formule enfant, de 6 à 17 ans, et la formule adulte, à partir de 18 ans. Aucun mineur n\'est placé dans une Classe d\'adultes.',
-		'Une Classe ouvre quand assez d\'élèves sont inscrits. Avant, vous êtes en liste d\'attente et rien n\'est facturé.',
+		'Un cours individuel se donne à un seul élève, sur demande. Sa durée, son rythme et son prix sont écrits avant que vous payiez, et vous payez une fois l\'enseignant trouvé.',
+		'Pour une Classe, vous choisissez les jours et l\'heure, puis vous payez le premier mois. La Classe ouvre quand assez d\'élèves sont inscrits. Si elle n\'ouvre pas, ou si vous retirez votre demande avant le premier cours, le premier mois vous est rendu en entier.',
 	];
 }
 
@@ -60272,7 +60304,7 @@ class Traductions$juridique$conditions$s3$fr {
 
 	List<String> get blocs => [
 		'Les séances ont lieu à heure fixe, avec le même enseignant. Être présent et à l\'heure fait partie de l\'engagement.',
-		'Une séance écourtée reste due si l\'élève a été présent assez longtemps. Une séance annulée par l\'académie ou par l\'enseignant est reportée à une autre date.',
+		'Une séance écourtée compte comme une séance entière si l\'élève a été présent assez longtemps : elle n\'est pas remboursée. Une séance annulée par l\'académie ou par l\'enseignant est reportée à une autre date.',
 		'Un contrôleur qualité peut assister aux séances sans être vu, et un cours peut être enregistré. Si l\'enregistrement devient réel, nous vous le disons avant.',
 		'Le parent peut observer en silence la séance de son enfant.',
 	];
@@ -60290,10 +60322,10 @@ class Traductions$juridique$conditions$s4$fr {
 	String get titre => '4. Prix et paiement';
 
 	List<String> get blocs => [
-		'Les prix figurent sur la page Tarifs et dans l\'application, au moment de choisir une formule. Ils sont en dollars américains et hors taxes.',
+		'Les prix figurent sur la page Tarifs et dans l\'application, au moment de choisir une formule. Ils sont en dollars américains. Aujourd\'hui, aucune taxe n\'est ajoutée : le prix affiché est le prix que vous payez. Si une taxe devait s\'ajouter dans votre pays, elle serait affichée avant que vous payiez.',
 		'Chaque mois est un achat à part : vous le payez vous-même dans l\'application. Les remises sont calculées par le système sur la facture du foyer.',
 		'Le paiement passe par un prestataire de paiement.',
-		'Il n\'y a pas d\'essai gratuit. Pendant le délai de rétractation, qui court à partir du paiement, vous êtes remboursé de ce que vous avez payé, sauf les séances déjà suivies (voir le texte Annulation et remboursement).',
+		'Il n\'y a pas d\'essai gratuit. Pendant le délai de rétractation, qui court à partir de votre premier paiement, vous êtes remboursé de ce que vous avez payé, sauf les séances déjà suivies (voir le texte Annulation et remboursement).',
 		'Sans paiement, l\'élève n\'a plus accès aux séances ni aux ressources. Son espace reste ouvert pour voir son profil, son historique et payer.',
 		'Pour arrêter, être remboursé ou payer en retard, voir le texte Annulation et remboursement.',
 	];
@@ -60358,14 +60390,14 @@ class Traductions$juridique$annulation$s1$fr {
 	/// fr: '1. Délai de rétractation'
 	String get titre => '1. Délai de rétractation';
 
-	/// fr: '(one) {Le délai de rétractation est de {jours} jour à compter du paiement, selon la politique tarifaire en vigueur (page Tarifs).} (other) {Le délai de rétractation est de {jours} jours à compter du paiement, selon la politique tarifaire en vigueur (page Tarifs).}'
+	/// fr: '(one) {Le délai de rétractation est de {jours} jour à compter de votre premier paiement, selon la politique tarifaire en vigueur (page Tarifs).} (other) {Le délai de rétractation est de {jours} jours à compter de votre premier paiement, selon la politique tarifaire en vigueur (page Tarifs).}'
 	String delai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
-		one: 'Le délai de rétractation est de ${jours} jour à compter du paiement, selon la politique tarifaire en vigueur (page Tarifs).',
-		other: 'Le délai de rétractation est de ${jours} jours à compter du paiement, selon la politique tarifaire en vigueur (page Tarifs).',
+		one: 'Le délai de rétractation est de ${jours} jour à compter de votre premier paiement, selon la politique tarifaire en vigueur (page Tarifs).',
+		other: 'Le délai de rétractation est de ${jours} jours à compter de votre premier paiement, selon la politique tarifaire en vigueur (page Tarifs).',
 	);
 
-	/// fr: 'Le délai de rétractation court à compter du paiement. Sa durée est celle de la politique tarifaire en vigueur (page Tarifs).'
-	String get delaiSansDuree => 'Le délai de rétractation court à compter du paiement. Sa durée est celle de la politique tarifaire en vigueur (page Tarifs).';
+	/// fr: 'Le délai de rétractation court à compter de votre premier paiement. Sa durée est celle de la politique tarifaire en vigueur (page Tarifs).'
+	String get delaiSansDuree => 'Le délai de rétractation court à compter de votre premier paiement. Sa durée est celle de la politique tarifaire en vigueur (page Tarifs).';
 
 	List<String> get blocs => [
 		'Il n\'y a pas d\'essai gratuit. À la place, vous pouvez arrêter pendant le délai de rétractation si le cours ne convient pas.',
@@ -60405,8 +60437,8 @@ class Traductions$juridique$annulation$s3$fr {
 
 	List<String> get blocs => [
 		'Une séance manquée n\'est pas remboursée : la place de l\'élève reste réservée dans une Classe fixe.',
-		'Une séance annulée par l\'académie ou par l\'enseignant est reportée à une autre date.',
-		'Si la Classe n\'ouvre pas faute d\'inscrits, rien n\'est facturé.',
+		'Une séance annulée par l\'académie ou par l\'enseignant est reportée à une autre date ; passé le délai de rétractation, elle n\'est pas remboursée. Si la famille arrête d\'elle-même avant cette date, la séance n\'est ni reportée ni remboursée.',
+		'Si la Classe n\'ouvre pas, ou si vous retirez votre demande avant le premier cours, le premier mois vous est rendu en entier.',
 	];
 }
 
@@ -60460,7 +60492,7 @@ class Traductions$juridique$annulation$litige$fr {
 	List<String> get blocs => [
 		'Si vous contestez un paiement auprès de votre banque, le prestataire de paiement reprend l\'argent à l\'académie dès le début de l\'examen. L\'accès des élèves concernés est alors suspendu pendant l\'examen.',
 		'Si la banque donne raison à l\'académie, l\'accès revient.',
-		'Si la banque vous donne raison, le paiement est traité comme un remboursement total. Les frais que le prestataire de paiement facture à l\'académie pour la contestation sont ajoutés au solde de votre foyer.',
+		'Si la banque vous donne raison, le paiement est traité comme un remboursement total. Les frais que le prestataire de paiement facture à l\'académie pour la contestation sont ajoutés à ce que votre foyer doit payer.',
 		'Avant de contester, écrivez-nous : une demande de remboursement auprès de l\'académie ne coûte rien.',
 	];
 }
@@ -60477,7 +60509,7 @@ class Traductions$juridique$annulation$s6$fr {
 	String get titre => '7. Faire une demande';
 
 	List<String> get blocs => [
-		'Pour arrêter ou demander un remboursement, écrivez-nous en donnant le nom du compte et la raison.',
+		'Pour arrêter ou demander un remboursement, écrivez-nous en donnant le nom du compte. Vous n\'avez pas à dire pourquoi.',
 	];
 }
 
@@ -62774,6 +62806,33 @@ class Traductions$apprendre$bibliotheque$classeErreur$fr {
 
 	/// fr: 'Touchez Réessayer dans un instant.'
 	String get invitation => 'Touchez Réessayer dans un instant.';
+}
+
+// Path: apprendre.bibliotheque.aVenir
+class Traductions$apprendre$bibliotheque$aVenir$fr {
+	Traductions$apprendre$bibliotheque$aVenir$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Enfants'
+	String get enfants => 'Enfants';
+
+	/// fr: 'Jeunes'
+	String get jeunes => 'Jeunes';
+
+	/// fr: 'Adultes'
+	String get adultes => 'Adultes';
+
+	/// fr: 'Familles'
+	String get familles => 'Familles';
+
+	/// fr: 'Bientôt'
+	String get bientot => 'Bientôt';
+
+	/// fr: 'Bientôt. Ces livres sont en préparation.'
+	String get phrase => 'Bientôt. Ces livres sont en préparation.';
 }
 
 // Path: apprendre.bibliotheque.rayonCoursVide

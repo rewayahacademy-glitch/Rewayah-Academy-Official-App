@@ -13,6 +13,8 @@ import unittest.mock
 from datetime import date
 from pathlib import Path
 
+import balises
+
 SITE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SITE))
 SPEC = importlib.util.spec_from_file_location("langues", SITE / "langues.py")
@@ -69,8 +71,7 @@ def textes_lus(langue: str) -> dict[str, str]:
     """Ce qu'une personne lit sur chaque page : ni balise, ni script, ni style. Sans les articles, signes du directeur : on ne
     corrige pas ces textes d'ici (pilote, 23/12/2026). Sans les avis : une famille ecrit comme elle veut, on n'y touche jamais."""
     pages = {c: p for c, p in site_entier()[1][langue].items() if "/articles/" not in c}
-    sans = {c: re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->|<article class=\"avis-carte.*?</article>", " ", p, flags=re.S) for c, p in pages.items()}
-    return {c: html.unescape(re.sub(r"<[^>]+>", " ", p)) for c, p in sans.items()}
+    return {c: balises.texte(re.sub(r'<article class="avis-carte.*?</article>', " ", p, flags=re.S)) for c, p in pages.items()}
 
 
 class Base(unittest.TestCase):
