@@ -2795,6 +2795,8 @@ class _Traductions$choixCours$ar extends Traductions$choixCours$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get aChoisir => 'اختاروا أحد الخيارين للمتابعة.';
+	@override late final _Traductions$choixCours$direction$ar direction = _Traductions$choixCours$direction$ar._(_root);
 	@override String titre({required Object dePrenom}) => 'دروس ⁨${dePrenom}⁩';
 	@override String get titreMoi => 'دروسكم';
 	@override String dit({required Object prenom}) => 'في الفصل يتعلّم ⁨${prenom}⁩ مع عدد قليل من الطلاب في مثل سنّه.';
@@ -16419,6 +16421,18 @@ class _Traductions$reprisesAdmin$etat$ar extends Traductions$reprisesAdmin$etat$
 	// Translations
 	@override String get aExaminer => 'بانتظار الدراسة';
 	@override String get refuseeParTitulaire => 'رفضه صاحب الحساب';
+}
+
+// Path: choixCours.direction
+class _Traductions$choixCours$direction$ar extends Traductions$choixCours$direction$fr {
+	_Traductions$choixCours$direction$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get classe => 'الاختيار: الدراسة في فصل';
+	@override String get individuel => 'الاختيار: درس فردي';
+	@override String get aucun => 'لم يُحدَّد الاختيار بعد: فصل أم درس فردي';
 }
 
 // Path: choixCours.suivi
