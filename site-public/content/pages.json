@@ -2140,7 +2140,7 @@
       "title": "Mentions légales | Rewayah Academy",
       "description": "Qui exploite Rewayah Academy et comment la joindre.",
       "h1": "Mentions légales",
-      "intro": "Version 2026-10-v1, texte du 18 octobre 2026. Voici qui exploite Rewayah Academy et comment la joindre.",
+      "intro": "Version 2026-12-v1, texte du 24 décembre 2026. Voici qui exploite Rewayah Academy et comment la joindre.",
       "sections": [
         {
           "id": "s1",
@@ -2173,7 +2173,7 @@
           "id": "images",
           "title": "Les images du site",
           "paragraphs": [
-            "Les images de ce site sont des illustrations, sauf les photos des fondateurs.",
+            "Les photos de ce site sont celles des fondateurs de l’académie.",
             "Les écrans de l’application sont de vraies captures ; les prénoms, les classes et les horaires qu’on y lit servent à la démonstration."
           ]
         },

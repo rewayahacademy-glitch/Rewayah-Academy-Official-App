@@ -68,7 +68,7 @@
      "id": "fonctionnement",
      "title": "Um horário fixo, sempre a mesma turma.",
      "paragraphs": [
-      "A aplicação mostra-lhe as vagas, na hora da sua cidade. A partir daí, a turma mantém os dias, a hora e o professor."
+      "A aplicação mostra-lhe as vagas, na hora da sua cidade. Depois de começar, a turma mantém os dias, a hora e o professor."
      ],
      "links": [
       {
@@ -175,7 +175,7 @@
      "id": "profils",
      "title": "Cada filho com o seu perfil",
      "paragraphs": [
-      "Cada criança entra na sessão a partir do seu aparelho. À vez, basta um único tablet.",
+      "Cada criança entra na sessão a partir do seu aparelho. Se entrarem à vez, basta um só tablet.",
       "É o encarregado de educação que a inscreve e controla o seu acesso às aulas."
      ],
      "points": [
@@ -202,7 +202,7 @@
      "id": "organisation",
      "title": "Escolha os dias e a hora",
      "paragraphs": [
-      "Três dias por semana, à mesma hora e sempre na hora da sua cidade. A aplicação mostra-lhe as vagas para o seu filho.",
+      "Três dias por semana, à mesma hora, sempre segundo a hora da sua cidade. A aplicação mostra-lhe as vagas para o seu filho.",
       "Escolher um horário ainda não é uma reserva: confirmamos a turma, designamos o professor e escrevemos-lhe em cada passo."
      ],
      "links": [
@@ -311,7 +311,7 @@
      "id": "methode",
      "title": "Aprender com um professor",
      "paragraphs": [
-      "O aluno ouve, depois lê ou recita quando chega a sua vez, e o professor corrige-o. Sai a saber o que tem de preparar para a sessão seguinte.",
+      "O aluno ouve, depois lê ou recita quando chega a sua vez, e o professor corrige-o. No fim, sabe o que tem de preparar para a sessão seguinte.",
       "A par do Alcorão, cada turma tem cinco livros preparados pela academia: «Juz ’Amma em letra grande», «Aprender a ler», «As abluções», «A oração» e «As invocações diárias». O professor abre-os no ecrã e o aluno volta a encontrá-los na aplicação. O primeiro está em árabe; as explicações dos outros quatro estão em francês. A aula é dada na língua que escolhe na inscrição.",
       "O compromisso é dos dois lados: o aluno que falta a uma sessão põe-se em dia antes da seguinte, e a sessão que a academia cancela é remarcada para outra data.",
       "Escolhemos os nossos professores e professoras entre centenas de candidaturas, e dão aulas em várias línguas. Cada turma tem o seu professor ou a sua professora, que a acompanha de sessão em sessão."
@@ -1730,7 +1730,7 @@
      "id": "inscription",
      "title": "Como me inscrevo?",
      "paragraphs": [
-      "Na aplicação Rewayah: algumas perguntas sobre o aluno, cerca de dois minutos, e depois o seu e-mail. Lemos todos os pedidos e respondemos-lhe."
+      "Na aplicação Rewayah: responde a algumas perguntas sobre o aluno, em cerca de dois minutos, e deixa o seu e-mail. Lemos todos os pedidos e respondemos-lhe."
      ],
      "links": [
       {
@@ -1748,9 +1748,9 @@
     },
     {
      "id": "en-classe",
-     "title": "O aluno está sozinho com o professor?",
+     "title": "As aulas são individuais?",
      "paragraphs": [
-      "Não. Aprende numa turma: {enfants} alunos, no máximo, para as crianças e {adultes}, no máximo, para os adultos. Cada um lê ou recita na sua vez, e o professor corrige-o."
+      "Não. Aprende-se em turmas pequenas: {enfants} alunos, no máximo, nas de crianças e {adultes} nas de adultos. Cada um lê ou recita na sua vez, e o professor corrige-o."
      ]
     },
     {
@@ -1924,7 +1924,7 @@
      "title": "A sua candidatura",
      "paragraphs": [
       "Apresenta-se na aplicação: na primeira pergunta, escolha ensinar. Conte-nos o que memorizou e estudou, e em que línguas ensina.",
-      "Lemos todas as candidaturas. Contactamos uma pessoa quando precisamos dela, conforme os alunos inscritos e as línguas das turmas."
+      "Lemos todas as candidaturas. Entramos em contacto quando precisamos de alguém, conforme os alunos inscritos e as línguas das turmas."
      ]
     },
     {
@@ -2117,7 +2117,7 @@
    "title": "Aviso legal | Rewayah Academy",
    "description": "Quem gere a Rewayah Academy e como a contactar.",
    "h1": "Aviso legal",
-   "intro": "Versão 2026-10-v1, de 18 de outubro de 2026. Quem gere a Rewayah Academy e como a contactar.",
+   "intro": "Versão 2026-12-v1, de 24 de dezembro de 2026. Quem gere a Rewayah Academy e como a contactar.",
    "sections": [
     {
      "id": "s1",
@@ -2150,7 +2150,7 @@
      "id": "images",
      "title": "As imagens do site",
      "paragraphs": [
-      "As imagens deste site são ilustrações, exceto as fotografias dos fundadores.",
+      "As fotografias deste site são as dos fundadores da academia.",
       "Os ecrãs da aplicação são capturas reais; os nomes, as turmas e os horários que neles aparecem são de demonstração."
      ]
     },

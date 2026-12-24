@@ -149,7 +149,7 @@ TEXTES: dict[str, dict] = {
                       "compruebe su conexión e inténtelo de nuevo."],
         },
         "lignes": {"type": "Documento", "nom": "Persona", "role": "Función", "matricule": "Matrícula", "emis_le": "Emitido el",
-                   "valable": "Válido hasta", "empreinte": "Huella", "annule": "Anulado el", "remplace": "Reemplazado el"},
+                   "valable": "Válido hasta", "empreinte": "Huella digital", "annule": "Anulado el", "remplace": "Reemplazado el"},
         "types": {"carte_membre": "Carné de miembro", "certificat_inscription": "Certificado de inscripción",
                   "attestation_activite": "Constancia de actividad", "attestation_niveau": "Constancia de nivel",
                   "releve_seances": "Registro de sesiones", "engagement_signe": "Compromiso firmado",
@@ -161,7 +161,7 @@ TEXTES: dict[str, dict] = {
     },
     "pt": {
         "titre": "Verificar um documento",
-        "intro": "Certificado, recibo, contrato ou cartão de membro: escreva o código que está no documento, ou leia o seu código quadrado.",
+        "intro": "Certificado, recibo, contrato ou cartão de membro: escreva o código que está no documento, ou leia o seu código QR.",
         "champ": "Código do documento", "aide": "12 letras e algarismos, por exemplo 7K2M-9QXR-4TBD",
         "bouton": "Verificar", "attente": "A verificar", "incomplet": "Um código tem 12 letras e algarismos. Copie-o por inteiro.",
         "sans_js": "Esta página precisa de JavaScript para ler o código. Sem ele, escreva-nos a partir da página de contacto.",
@@ -359,13 +359,13 @@ PLUS: dict[str, dict] = {
     },
     "es": {
         "scan": {
-            "bouton": 'Escanear el código cuadrado',
-            "consigne": 'Coloque el código cuadrado del documento dentro del marco.',
+            "bouton": 'Escanear el código QR',
+            "consigne": 'Coloque el código QR del documento dentro del marco.',
             "photo": 'Elegir una foto',
             "fermer": 'Cerrar la cámara',
-            "refus": 'No se pudo abrir la cámara. Autorícela para este sitio, o elija una foto del código cuadrado.',
-            "rien": 'No hay ningún código cuadrado legible en esta foto. Tómela de más cerca y bien recta.',
-            "autre": 'Este código cuadrado no lleva a Rewayah Academy: este documento no viene de nosotros. Ante la duda, escríbanos.',
+            "refus": 'No se pudo abrir la cámara. Autorícela para este sitio, o elija una foto del código QR.',
+            "rien": 'No hay ningún código QR legible en esta foto. Tómela de más cerca y bien recta.',
+            "autre": 'Este código QR no lleva a Rewayah Academy: este documento no viene de nosotros. Ante la duda, escríbanos.',
         },
         "lignes": {
             "academie": 'Firmado en nombre de la academia por',
@@ -389,7 +389,7 @@ PLUS: dict[str, dict] = {
             "paye_le": 'Pagado el',
             "sans_fin": 'Sin fecha de fin',
             "verifie_le": 'Verificado el',
-            "empreinte": 'Huella del texto',
+            "empreinte": 'Huella digital',
         },
         "rythme": '{n} × {minutes} minutos por semana',
         "sortes": {
@@ -412,13 +412,13 @@ PLUS: dict[str, dict] = {
     },
     "pt": {
         "scan": {
-            "bouton": 'Ler o código quadrado',
-            "consigne": 'Coloque o código quadrado do documento dentro da moldura.',
+            "bouton": 'Ler o código QR',
+            "consigne": 'Coloque o código QR do documento dentro da moldura.',
             "photo": 'Escolher uma fotografia',
             "fermer": 'Fechar a câmara',
-            "refus": 'Não foi possível abrir a câmara. Autorize-a para este site, ou escolha uma fotografia do código quadrado.',
-            "rien": 'Nenhum código quadrado legível nesta fotografia. Tire-a de mais perto e bem direita.',
-            "autre": 'Este código quadrado não leva à Rewayah Academy: este documento não vem de nós. Em caso de dúvida, escreva-nos.',
+            "refus": 'Não foi possível abrir a câmara. Autorize-a para este site, ou escolha uma fotografia do código QR.',
+            "rien": 'Nenhum código QR legível nesta fotografia. Tire-a de mais perto e bem direita.',
+            "autre": 'Este código QR não leva à Rewayah Academy: este documento não vem de nós. Em caso de dúvida, escreva-nos.',
         },
         "lignes": {
             "academie": 'Assinado pela academia por',
@@ -442,7 +442,7 @@ PLUS: dict[str, dict] = {
             "paye_le": 'Pago em',
             "sans_fin": 'Sem data de fim',
             "verifie_le": 'Verificado em',
-            "empreinte": 'Impressão digital do texto',
+            "empreinte": 'Impressão digital',
         },
         "rythme": '{n} × {minutes} minutos por semana',
         "sortes": {

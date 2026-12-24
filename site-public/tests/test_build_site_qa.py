@@ -264,8 +264,9 @@ class GeneratedSiteQA(unittest.TestCase):
         self.assertNotIn('4 août 2025', "\n".join(path.read_text(encoding="utf-8") for path in self.output.rglob("*.html")))
 
     def test_every_illustration_is_described_and_declared_once(self) -> None:
-        # Decision du directeur du 22/10/2026 (registre de marque, M-30) : pas de legende sous chaque illustration ;
-        # une seule mention, dans les mentions legales ; chaque image garde un texte alternatif qui la decrit.
+        # Decision du directeur du 22/10/2026 (registre de marque, M-30) : pas de legende sous chaque image ; une seule mention,
+        # dans les mentions legales ; chaque image garde un texte alternatif qui la decrit. Depuis le 24/12/2026 (M-37), le site
+        # n'a plus d'illustration : la mention ne dit plus qu'il y en a.
         images = json.loads((SITE / "content" / "images.json").read_text(encoding="utf-8"))
         for route in self.pages:
             source = self.page_file(route).read_text(encoding="utf-8")
@@ -277,7 +278,9 @@ class GeneratedSiteQA(unittest.TestCase):
                         self.assertGreaterEqual(len(alt), 20)
                 self.assertNotIn(">Illustration<", source)
         mentions = self.page_file("/fr/legal/mentions").read_text(encoding="utf-8").replace("\u00a0", " ")
-        self.assertIn("Les images de ce site sont des illustrations, sauf les photos des fondateurs.", mentions)
+        self.assertIn("Les photos de ce site sont celles des fondateurs de l’académie.", mentions)
+        self.assertIn("Les écrans de l’application sont de vraies captures", mentions)
+        self.assertNotIn("illustrations", mentions)
         # Les captures de l'application sont vraies, leurs donnees ne le sont pas : la page qui les montre le dit.
         for route in ("/fr/", "/fr/cours", "/fr/familles", "/fr/comment-ca-marche"):
             page = self.page_file(route).read_text(encoding="utf-8").replace("\u00a0", " ")
