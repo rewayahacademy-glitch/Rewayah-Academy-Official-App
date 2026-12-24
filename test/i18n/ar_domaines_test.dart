@@ -204,6 +204,8 @@ const Map<String, int> _domaines = <String, int>{
   'h18': 32,
   // SUPPORTS-BIBLIOTHEQUE : les livres de classe, arabe des l'origine.
   'livresClasse': 40,
+  // Les cartes « Le rendez-vous » et « Le chemin », arabe des l'origine.
+  'cartesEleve': 60,
 };
 
 /// Un domaine en sort quand sa tranche arabe entre dans [_domaines].
