@@ -39,7 +39,7 @@ export const demarrer = async ({ contents = serieEntiere(), alias = {}, taille =
   const navs = [], adresse = `http://127.0.0.1:${serveur.address().port}/`;
   const page = async () => {
     const nav = await chromium.launch({ args: ["--force-color-profile=srgb", "--disable-lcd-text", "--hide-scrollbars"] }); navs.push(nav);
-    const p = await nav.newPage({ viewport: taille, deviceScaleFactor: echelle }), soucis = []; p.on("pageerror", (e) => soucis.push(e.message)); p.on("response", (x) => x.status() >= 400 && soucis.push(`introuvable : ${x.url()}`));
+    const p = await nav.newPage({ viewport: taille, deviceScaleFactor: echelle }), soucis = []; p.on("pageerror", (e) => soucis.push(String(e.stack ?? e.message).split("\n").slice(0, 4).join("\n"))); p.on("response", (x) => x.status() >= 400 && soucis.push(`introuvable : ${x.url()}`));
     await p.goto(adresse); await p.waitForFunction(() => window.__liste, null, { timeout: 30000 }).catch(() => { throw new Error(soucis.join("\n") || "la page ne démarre pas"); });
     const cdp = await p.context().newCDPSession(p), entendu = [];
     return { entendu, taille: (l, h) => p.setViewportSize({ width: l, height: h }), liste: await p.evaluate(() => window.__liste), photo: async (id, f, quality = 96) => { const sons = await p.evaluate(([i, n]) => window.__image(i, n), [id, f]); if (sons?.length) entendu.push([f, sons]); if (soucis.length) throw new Error(soucis.join("\n")); const { data } = await cdp.send("Page.captureScreenshot", { format: "jpeg", quality, optimizeForSpeed: true }); return Buffer.from(data, "base64"); } };
