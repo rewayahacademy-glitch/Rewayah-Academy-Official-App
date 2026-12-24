@@ -108,6 +108,9 @@ DO $postflight$
 DECLARE
   v_f text;
 BEGIN
+  -- Un remboursement arrive pendant l'installation du premier morceau.
+  PERFORM private.rch_accorder_mois_rendus(x.id)
+     FROM (SELECT DISTINCT rp.commande_id AS id FROM public.remboursements_paiement rp) x;
   FOREACH v_f IN ARRAY ARRAY['private.rch_accorder_mois_rendus(uuid)', 'private.rch_commande_payable(uuid)',
                              'private.rch_mois_avance_pris(date,jsonb)', 'private.rch_solde_libre(uuid)',
                              'private.rch_options(uuid)', 'private.rch_limite(uuid)',
@@ -132,11 +135,11 @@ BEGIN
   END LOOP;
 END
 $postflight$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '83f617d2d9e925be914138f940e2bc78' THEN RAISE EXCEPTION 'morceau 2 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> 'fba67bdc0f6dbbea56cab1479de17ef4' THEN RAISE EXCEPTION 'morceau 3 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.rch_commande_payable(uuid)') IS NULL THEN
-  RAISE EXCEPTION 'morceau 2 : le morceau 1 n''est pas installe, rien n''est installe'; END IF;
+  RAISE EXCEPTION 'morceau 3 : le morceau 2 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.rch_solde_libre(uuid)') IS NOT NULL THEN
-  RAISE EXCEPTION 'morceau 2 : deja installe, rien n''est refait'; END IF;
+  RAISE EXCEPTION 'morceau 3 : deja installe, rien n''est refait'; END IF;
 DECLARE o text := $outil$CREATE OR REPLACE FUNCTION pg_temp.remplacer(p_fonction regprocedure, p_ancre text, p_neuf text)
 RETURNS void LANGUAGE plpgsql AS $$
 DECLARE
@@ -162,6 +165,6 @@ BEGIN
 END;
 $$;
 $outil$; BEGIN
-  IF pg_catalog.md5(o) <> '886ece17e562f5db402d3568bbbdbda1' THEN RAISE EXCEPTION 'morceau 2 : outil abime, rien n''est installe'; END IF;
+  IF pg_catalog.md5(o) <> '886ece17e562f5db402d3568bbbdbda1' THEN RAISE EXCEPTION 'morceau 3 : outil abime, rien n''est installe'; END IF;
   EXECUTE o; END;
 EXECUTE t; END $m$;

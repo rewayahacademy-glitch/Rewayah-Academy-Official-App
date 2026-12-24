@@ -3,10 +3,12 @@ DO $m$ DECLARE t text := $charge$-- PAIEMENT S1a (24/12/2026) : « un mois paye 
 -- est la somme due et la somme debitee (24/12/2026).
 --
 --   1. La memoire. Tout mois date et paye s'ecrit dans engagements_prepaiement, prix special et bourse compris, une
---      seule fois (contrainte). Un mois rendu en entier porte annule_le : il redevient payable. Si la banque refuse ce
---      remboursement, ou si une contestation est gagnee, il redevient paye.
+--      seule fois (contrainte). L'argent rendu sort d'abord des mois d'avance, le plus lointain le premier : un mois rendu
+--      en entier redevient payable, les autres restent payes. Si la banque refuse ce remboursement, ou si une
+--      contestation est gagnee, il redevient paye.
 --   2. Le verrou. Un foyer n'a qu'un paiement ouvert (index unique), et la commande est relue au moment ou le
 --      formulaire de carte s'ouvre. recharge_payer nomme a la fonction Edge les autres paiements du foyer a fermer.
+--      Un paiement differe refuse par la banque libere le foyer, meme si le menage est deja passe.
 --   3. Les offres. Pas d'accumulation au-dela de paiement.mois_max ; un solde qui couvre deja le mois : rien a payer.
 --   4. Le remboursement propose. L'argent encore au solde qui ne paie aucun mois se propose en entier ; la direction
 --      decide toujours.
@@ -14,13 +16,18 @@ DO $m$ DECLARE t text := $charge$-- PAIEMENT S1a (24/12/2026) : « un mois paye 
 --
 -- Fonctions retouchees par ancre exacte, sur leur derniere definition : une ancre absente ou en double arrete tout.
 -- rch_options n'est jamais recopiee en entier (20261226370800 la retouche aussi).
--- Aucune donnee de personne ecrite, aucune facture recalculee. Mots d'effacement : aucun.
+-- DONNEES ECRITES : engagements_prepaiement seulement. Les mois payes d'avance deja rendus a la famille avant ce lot
+-- recoivent annule_le (la date de leur remboursement) ; un paiement de plusieurs mois rendu en partie garde les mois
+-- encore payes. Au plus une ligne par paiement d'avance deja rembourse ; le nombre se lit avant (requete dans la PR).
+-- Aucune ligne effacee, aucun solde, aucune facture, aucun paiement touche.
 -- Rejouable : oui. A installer apres 20261226370800 en entier, et APRES la fonction Edge recharge-payer de ce lot.
 -- Must-pass : supabase/tests/scenarios_s1a_mois_paye.sql.
 
 -- ---------------------------------------------------------------------------
 -- 0. Controle d'arret
 -- ---------------------------------------------------------------------------
+-- Une table occupee plus de 5 secondes : tout s'arrete, rien n'est installe, on relance le meme morceau.
+SET LOCAL lock_timeout = '5s';
 DO $preflight$
 DECLARE
   v_n integer;
@@ -36,15 +43,6 @@ BEGIN
      WHERE c.etat = 'awaiting_confirmation' GROUP BY c.household_id HAVING count(*) > 1) x;
   IF v_n > 0 THEN
     RAISE EXCEPTION 'S1a : % foyer(s) ont deux paiements ouverts en meme temps ; attendre 35 minutes que le menage les close, puis recommencer', v_n;
-  END IF;
-  SELECT count(*) INTO v_n
-    FROM public.engagements_prepaiement a
-    JOIN public.engagements_prepaiement b ON b.profile_id = a.profile_id AND b.id > a.id
-     AND a.mois_debut < (b.mois_debut + pg_catalog.make_interval(months => b.nb_mois))::date
-     AND b.mois_debut < (a.mois_debut + pg_catalog.make_interval(months => a.nb_mois))::date
-   WHERE pg_catalog.to_jsonb(a) ->> 'annule_le' IS NULL AND pg_catalog.to_jsonb(b) ->> 'annule_le' IS NULL;
-  IF v_n > 0 THEN
-    RAISE EXCEPTION 'S1a : % mois note(s) paye(s) deux fois pour le meme eleve ; la direction rend d''abord le double, puis recommencer', v_n;
   END IF;
 END
 $preflight$;
@@ -80,7 +78,73 @@ $$;
 -- ---------------------------------------------------------------------------
 ALTER TABLE public.engagements_prepaiement ADD COLUMN IF NOT EXISTS annule_le timestamptz;
 COMMENT ON COLUMN public.engagements_prepaiement.annule_le IS
-  'S1a (24/12/2026) : le paiement de ces mois a ete rendu en entier ; ils ne comptent plus comme payes.';
+  'S1a (24/12/2026) : ces mois ont ete rendus a la famille (date du remboursement) ; ils ne comptent plus comme payes.';
+-- Les mois d'avance qu'un paiement paie encore. L'argent rendu (net de ce que la banque a renvoye et des contestations
+-- gagnees) sort d'abord de l'avance, le mois le plus lointain le premier ; le mois du ne redevient a payer que par sa
+-- facture (fac_rouvrir_si_negatif). Un mois rendu en partie reste paye : sa facture demandera la difference. Un mois
+-- revenu mais repris entre-temps par un autre paiement ne se note pas deux fois : l'argent reste au solde de l'eleve.
+CREATE OR REPLACE FUNCTION private.rch_accorder_mois_rendus(p_commande uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
+DECLARE
+  r record;
+  v_n integer;
+BEGIN
+  FOR r IN
+    SELECT e.id, e.annule_le, e.nb_mois AS note, coalesce(a.nb_mois, e.nb_mois)::integer AS nb,
+           a.montant_mineur - a.dette_mineur AS total,
+           a.montant_mineur - a.dette_mineur
+           - coalesce((SELECT sum(w.amount_minor) FROM public.wallet_entries w
+                        WHERE w.refund_of_entry_id = a.entry_id AND w.reference_type = 'refund'), 0)
+           + coalesce((SELECT sum(x.montant_repris_mineur) FROM public.remboursements_echecs x
+                        WHERE x.commande_id = a.commande_id AND x.profile_id = a.profile_id), 0)
+           + coalesce((SELECT sum(rp.montant_mineur) FROM public.remboursements_paiement rp
+                         JOIN public.litiges_paiement l ON l.id = rp.litige_id AND l.statut = 'gagne'
+                        WHERE rp.commande_id = a.commande_id AND rp.profile_id = a.profile_id), 0) AS garde,
+           (SELECT max(rp.cree_le) FROM public.remboursements_paiement rp
+             WHERE rp.commande_id = a.commande_id AND rp.profile_id = a.profile_id) AS rendu_le
+      FROM public.engagements_prepaiement e
+      JOIN public.commandes_recharge_allocations a ON a.commande_id = e.commande_id AND a.profile_id = e.profile_id
+     WHERE e.commande_id = p_commande AND a.montant_mineur > a.dette_mineur
+  LOOP
+    v_n := CASE WHEN r.garde <= 0 THEN 0
+                ELSE least(r.nb, pg_catalog.ceil(r.garde::numeric / greatest(r.total / r.nb, 1)))::integer END;
+    IF v_n = 0 AND r.annule_le IS NULL THEN
+      UPDATE public.engagements_prepaiement
+         SET annule_le = coalesce(r.rendu_le, pg_catalog.clock_timestamp()) WHERE id = r.id;
+    ELSIF v_n > 0 AND (r.annule_le IS NOT NULL OR v_n <> r.note) THEN
+      BEGIN
+        UPDATE public.engagements_prepaiement
+           SET annule_le = NULL, nb_mois = v_n,
+               total_mineur = CASE WHEN v_n = r.nb THEN r.total ELSE (r.total / r.nb) * v_n END,
+               formule = CASE WHEN v_n >= 12 THEN 'annuel' WHEN v_n >= 3 THEN 'trimestriel' ELSE 'avance' END
+         WHERE id = r.id;
+      EXCEPTION WHEN exclusion_violation THEN
+        NULL;
+      END;
+    END IF;
+  END LOOP;
+END;
+$f$;
+REVOKE ALL ON FUNCTION private.rch_accorder_mois_rendus(uuid) FROM public, anon, authenticated, service_role;
+
+-- Les remboursements d'avant ce lot, puis le controle : un mois encore paye deux fois arrete tout.
+DO $avant$
+DECLARE
+  v_n integer;
+BEGIN
+  PERFORM private.rch_accorder_mois_rendus(x.id)
+     FROM (SELECT DISTINCT rp.commande_id AS id FROM public.remboursements_paiement rp) x;
+  SELECT count(*) INTO v_n
+    FROM public.engagements_prepaiement a
+    JOIN public.engagements_prepaiement b ON b.profile_id = a.profile_id AND b.id > a.id
+     AND a.mois_debut < (b.mois_debut + pg_catalog.make_interval(months => b.nb_mois))::date
+     AND b.mois_debut < (a.mois_debut + pg_catalog.make_interval(months => a.nb_mois))::date
+   WHERE a.annule_le IS NULL AND b.annule_le IS NULL;
+  IF v_n > 0 THEN
+    RAISE EXCEPTION 'S1a : % mois paye(s) deux fois pour le meme eleve et pas encore rendu(s) ; la direction rend le double en entier, puis recommencer', v_n;
+  END IF;
+END
+$avant$;
 DO $contrainte$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint
@@ -94,45 +158,11 @@ BEGIN
 END
 $contrainte$;
 
--- Un paiement rendu en entier annule ses mois ; un remboursement refuse par la banque ou une contestation gagnee les
--- retablit, sauf si un autre paiement les a pris entre-temps (l'argent reste alors au solde de l'eleve).
-CREATE OR REPLACE FUNCTION private.rch_accorder_mois_rendus(p_commande uuid) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
-DECLARE
-  r record;
-BEGIN
-  FOR r IN
-    SELECT e.id, e.profile_id, e.mois_debut, e.nb_mois, e.annule_le, a.montant_mineur
-           - coalesce((SELECT sum(w.amount_minor) FROM public.wallet_entries w
-                        WHERE w.refund_of_entry_id = a.entry_id AND w.reference_type = 'refund'), 0)
-           + coalesce((SELECT sum(x.montant_repris_mineur) FROM public.remboursements_echecs x
-                        WHERE x.commande_id = a.commande_id AND x.profile_id = a.profile_id), 0)
-           + coalesce((SELECT sum(rp.montant_mineur) FROM public.remboursements_paiement rp
-                         JOIN public.litiges_paiement l ON l.id = rp.litige_id AND l.statut = 'gagne'
-                        WHERE rp.commande_id = a.commande_id AND rp.profile_id = a.profile_id), 0) AS garde
-      FROM public.engagements_prepaiement e
-      JOIN public.commandes_recharge_allocations a ON a.commande_id = e.commande_id AND a.profile_id = e.profile_id
-     WHERE e.commande_id = p_commande
-  LOOP
-    IF r.annule_le IS NULL AND r.garde <= 0 THEN
-      UPDATE public.engagements_prepaiement SET annule_le = pg_catalog.clock_timestamp() WHERE id = r.id;
-    ELSIF r.annule_le IS NOT NULL AND r.garde > 0 THEN
-      BEGIN
-        UPDATE public.engagements_prepaiement SET annule_le = NULL WHERE id = r.id;
-      EXCEPTION WHEN exclusion_violation THEN
-        NULL;
-      END;
-    END IF;
-  END LOOP;
-END;
-$f$;
-REVOKE ALL ON FUNCTION private.rch_accorder_mois_rendus(uuid) FROM public, anon, authenticated, service_role;
-
 SELECT pg_temp.remplacer('private.fac_rendre_commande(uuid,bigint,text,text,text,uuid)',
 $a$  END LOOP;
   RETURN v_rendu;$a$,
 $b$  END LOOP;
-  -- S1a (FN-115, 01/11/2026) : un mois rendu en entier n'est plus paye, il redevient payable.
+  -- S1a (FN-115, 01/11/2026) : un mois rendu n'est plus paye, il redevient payable.
   PERFORM private.rch_accorder_mois_rendus(p_commande);
   RETURN v_rendu;$b$);
 SELECT pg_temp.remplacer('public.remboursement_echec_stripe(text,text,text,text,text,bigint,text,text,text)',
@@ -156,87 +186,16 @@ SELECT pg_temp.remplacer('public.recharge_evenement_stripe(text,text,text,uuid,t
 $a$                  a.prix_mensuel_mineur);$a$,
 $b$                  a.prix_mensuel_mineur)
           ON CONFLICT DO NOTHING;$b$);
+-- Le remboursement propose part de la somme payee, meme quand des mois ont deja ete rendus.
+SELECT pg_temp.remplacer('private.fn115c_montant_propose(uuid,uuid)',
+$a$      v_montant := GREATEST(v_e.total_mineur - v_mois$a$,
+$b$      v_montant := GREATEST(v_a.montant_mineur - v_a.dette_mineur - v_mois$b$);
 -- La formule porte son vrai nom (« Un mois paye d'avance »).
 SELECT pg_temp.remplacer('private.rch_prix_avance(uuid,date,integer)',
 $a$    v_formule := 'libre';$a$,
 $b$    v_formule := CASE WHEN p_nb >= 12 THEN 'annuel' WHEN p_nb >= 3 THEN 'trimestriel' ELSE 'avance' END;$b$);
 
--- ---------------------------------------------------------------------------
--- 2. Le verrou : un foyer, un paiement ouvert, relu a l'ouverture
--- ---------------------------------------------------------------------------
-ALTER TABLE public.commandes_recharge ADD COLUMN IF NOT EXISTS session_ouverte_le timestamptz;
-COMMENT ON COLUMN public.commandes_recharge.session_ouverte_le IS
-  'S1a (24/12/2026) : quand le formulaire de carte en cours a ete ouvert (une reprise en ouvre un neuf, 30 minutes).';
-CREATE UNIQUE INDEX IF NOT EXISTS commandes_recharge_un_paiement_ouvert
-  ON public.commandes_recharge (household_id) WHERE etat = 'awaiting_confirmation';
-
--- Une commande est encore payable quand chacune de ses parts est encore une offre du serveur, au meme montant.
-CREATE OR REPLACE FUNCTION private.rch_commande_payable(p_commande uuid) RETURNS boolean
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT NOT EXISTS (SELECT 1 FROM public.commandes_recharge_allocations a
-                      WHERE a.commande_id = p_commande
-                        AND NOT private.rch_ligne_valide(a.profile_id, a.montant_mineur, a.nb_mois, a.dette_mineur, a.mois_debut))
-     AND NOT EXISTS (SELECT 1 FROM public.commandes_recharge c
-                       JOIN public.dettes_famille d ON d.id = ANY (c.dettes_famille_ids)
-                      WHERE c.id = p_commande AND d.reglee_le IS NOT NULL);
-$f$;
-REVOKE ALL ON FUNCTION private.rch_commande_payable(uuid) FROM public, anon, authenticated, service_role;
-
--- La relecture vient APRES l'UPDATE qui prend l'index : elle lit l'etat le plus recent du foyer.
-SELECT pg_temp.remplacer('public.recharge_attacher_session(uuid,uuid,text,text,text)',
-$a$         etat = 'awaiting_confirmation'
-   WHERE$a$,
-$b$         etat = 'awaiting_confirmation', session_ouverte_le = pg_catalog.clock_timestamp()
-   WHERE$b$);
-SELECT pg_temp.remplacer('public.recharge_attacher_session(uuid,uuid,text,text,text)',
-$a$    RAISE EXCEPTION 'commande introuvable ou deja partie' USING ERRCODE = 'P0002';
-  END IF;$a$,
-$b$    RAISE EXCEPTION 'commande introuvable ou deja partie' USING ERRCODE = 'P0002';
-  END IF;
-  -- S1a : relue avant que le formulaire de carte sorte.
-  IF NOT private.rch_commande_payable(p_commande) THEN
-    RAISE EXCEPTION 'le montant a changé, vérifiez à nouveau' USING ERRCODE = '22023';
-  END IF;$b$);
-SELECT pg_temp.remplacer('public.recharge_remplacer_session(uuid,uuid,text,text,text,text)',
-$a$     SET session_prestataire = p_session, url_paiement = p_url, environnement = p_environnement
-   WHERE id = p_commande AND titulaire = p_titulaire
-     AND etat = 'awaiting_confirmation' AND session_prestataire = p_ancienne;$a$,
-$b$     SET session_prestataire = p_session, url_paiement = p_url, environnement = p_environnement,
-         -- S1a : l'avis « expiree » de l'ancienne session peut arriver avant ce remplacement.
-         etat = 'awaiting_confirmation', motif = NULL, session_ouverte_le = pg_catalog.clock_timestamp()
-   WHERE id = p_commande AND titulaire = p_titulaire
-     AND etat IN ('awaiting_confirmation', 'stale') AND session_prestataire = p_ancienne;$b$);
-SELECT pg_temp.remplacer('public.recharge_remplacer_session(uuid,uuid,text,text,text,text)',
-$a$    RAISE EXCEPTION 'commande introuvable ou deja partie' USING ERRCODE = 'P0002';
-  END IF;$a$,
-$b$    RAISE EXCEPTION 'commande introuvable ou deja partie' USING ERRCODE = 'P0002';
-  END IF;
-  -- S1a : relue avant que le formulaire de carte sorte.
-  IF NOT private.rch_commande_payable(p_commande) THEN
-    RAISE EXCEPTION 'le montant a changé, vérifiez à nouveau' USING ERRCODE = '22023';
-  END IF;$b$);
-
--- recharge_payer nomme les autres paiements du foyer dont Stripe n'a pas confirme la fermeture ; la fonction Edge les
--- ferme avant d'en ouvrir un.
-SELECT pg_temp.remplacer('public.recharge_payer(uuid,uuid)',
-$a$    'urlPaiement', CASE WHEN v_c.etat = 'awaiting_confirmation' THEN v_c.url_paiement END,$a$,
-$b$    'urlPaiement', CASE WHEN v_c.etat = 'awaiting_confirmation' THEN v_c.url_paiement END,
-    'ouvertes', coalesce((SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
-                             'commandeId', o.id, 'session', o.session_prestataire) ORDER BY o.cree_le DESC)
-                   FROM public.commandes_recharge o
-                  WHERE o.household_id = v_c.household_id AND o.id <> v_c.id AND o.session_prestataire IS NOT NULL
-                    AND (o.etat = 'awaiting_confirmation'
-                         OR (o.etat = 'stale' AND NOT EXISTS (
-                               SELECT 1 FROM public.paiement_webhooks w
-                                WHERE w.commande_id = o.id AND w.type = 'checkout.session.expired'
-                                  AND w.recu_le >= coalesce(o.session_ouverte_le, o.cree_le))))), '[]'::jsonb),$b$);
-
--- Le menage compte depuis l'ouverture du formulaire, plus depuis la creation de la commande.
-SELECT pg_temp.remplacer('private.recharge_clore_abandonnees()',
-$a$     AND c.cree_le < CASE WHEN$a$,
-$b$     AND coalesce(c.session_ouverte_le, c.cree_le) < CASE WHEN$b$);
-
-$charge$; BEGIN IF pg_catalog.md5(t) <> '6c7cc63eb271cace3d8241d468e82192' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF;
-IF pg_catalog.to_regprocedure('private.rch_commande_payable(uuid)') IS NOT NULL THEN
+$charge$; BEGIN IF pg_catalog.md5(t) <> '26e8c71a84b61c5d5e0640b3443c4793' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF;
+IF pg_catalog.to_regprocedure('private.rch_accorder_mois_rendus(uuid)') IS NOT NULL THEN
   RAISE EXCEPTION 'morceau 1 : deja installe, rien n''est refait'; END IF;
 EXECUTE t; END $m$;

@@ -2,14 +2,16 @@
 --   1. la memoire du mois, a tous les prix ;             5. les offres : pas d'accumulation, solde qui couvre le mois ;
 --   2. un seul paiement ouvert par foyer ;               6. le mois paye garde son prix ;
 --   3. la commande relue a l'ouverture et a la reprise ; 7. le remboursement propose ;
---   4. le mois rendu, puis retabli ;                     8. le menage et les droits.
+--   4. le mois rendu, puis retabli ;                     8. le menage et les droits ;
+--   9. un paiement differe refuse, en retard ou contredit ; 10. du et avance ensemble, plusieurs mois ;
+--  11. les remboursements d'avant l'installation.
 -- Rejoue sur une base neuve, apres stub_auth.sql et toutes les migrations. Tout est annule a la fin.
 \set ON_ERROR_STOP 1
 \o /dev/null
 BEGIN;
 SET LOCAL client_min_messages = warning;
 \ir _paiement_fixtures.sql
-SELECT essai.creer_foyer(n) FROM generate_series(1,30) n;
+SELECT essai.creer_foyer(n) FROM generate_series(1,40) n;
 CREATE FUNCTION pg_temp.paye(n int, p_mois date) RETURNS boolean LANGUAGE sql AS $$
   SELECT EXISTS (SELECT 1 FROM public.engagements_prepaiement e WHERE e.profile_id = essai.eleve(n) AND e.annule_le IS NULL
                    AND p_mois >= e.mois_debut AND p_mois < (e.mois_debut + make_interval(months => e.nb_mois))::date) $$;
@@ -208,6 +210,102 @@ SELECT essai.vrai(NOT has_function_privilege(r, f, 'EXECUTE'), '8 : '||f||' ferm
   FROM unnest(ARRAY['anon','authenticated','service_role']) r,
        unnest(ARRAY['private.rch_accorder_mois_rendus(uuid)','private.rch_commande_payable(uuid)',
                     'private.rch_mois_avance_pris(date,jsonb)','private.rch_solde_libre(uuid)']) f;
+
+-- ------------------------------------------------------------------
+-- 9. Un paiement differe que la banque refuse
+-- ------------------------------------------------------------------
+SELECT essai.creer_eleve(n,1,'a_jour','ordinaire') FROM generate_series(23,24) n;
+INSERT INTO o SELECT n,1,(essai.ouvrir(n, essai.recap(n,essai.choix(n)),'cs_9_'||n)).c,NULL FROM generate_series(23,24) n;
+CREATE FUNCTION pg_temp.etat(p_n int) RETURNS text LANGUAGE sql AS $$
+  SELECT etat||coalesce(':'||motif,'') FROM public.commandes_recharge WHERE id = (SELECT c FROM o WHERE n = p_n AND i = 1) $$;
+CREATE FUNCTION pg_temp.neuve(p_n int) RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.ouvertes(p_n, essai.commande(p_n, essai.recap(p_n, essai.choix(p_n)))) $$;
+UPDATE public.commandes_recharge SET session_ouverte_le = clock_timestamp() - interval '40 minutes', cree_le = clock_timestamp() - interval '40 minutes'
+ WHERE id IN (SELECT c FROM o WHERE n IN (23,24));
+SELECT private.recharge_clore_abandonnees();
+SELECT essai.vrai(pg_temp.etat(23) = 'stale:session_expiree' AND jsonb_array_length(pg_temp.neuve(23)) = 1,
+  '9 : le menage passe, la banque n''a pas repondu : ce paiement compte encore');
+SELECT essai.vrai(essai.evenement((SELECT c FROM o WHERE n=23),'checkout.session.async_payment_failed','cs_9_23') = 'echec'
+  AND pg_temp.etat(23) = 'failed:paiement_refuse' AND pg_temp.neuve(23) = '[]'::jsonb,
+  '9 : la banque refuse apres le menage : dit refuse, le foyer peut payer autrement');
+SELECT essai.vrai(essai.evenement((SELECT c FROM o WHERE n=23),'checkout.session.async_payment_succeeded','cs_9_23') = 'credite'
+  AND pg_temp.paye(23, essai.suivant()) AND essai.debits(23) = '1 debit(s), 55.00 $', '9 : un succes apres le refus se credite');
+SELECT essai.vrai(essai.evenement((SELECT c FROM o WHERE n=23),'checkout.session.async_payment_failed','cs_9_23','evt_refus_tardif') = 'etat_completed'
+  AND essai.debits(23) = '1 debit(s), 55.00 $', '9 : un refus en retard ne defait pas un paiement credite');
+-- Un refus recu avant ce lot sur une commande perimee : l'etat n'a pas bouge, l'avis suffit a liberer le foyer.
+SELECT essai.evenement((SELECT c FROM o WHERE n=24),'checkout.session.async_payment_failed','cs_9_24');
+UPDATE public.commandes_recharge SET etat = 'stale', motif = 'session_expiree' WHERE id = (SELECT c FROM o WHERE n=24);
+SELECT essai.vrai(pg_temp.neuve(24) = '[]'::jsonb, '9 : un refus deja recu ne bloque plus');
+
+-- ------------------------------------------------------------------
+-- 10. Un mois du et une avance dans le meme paiement ; plusieurs mois d'avance
+-- ------------------------------------------------------------------
+UPDATE public.app_config SET value = '2'::jsonb WHERE key = 'paiement.mois_max';
+SELECT essai.creer_eleve(n,1,'doit','ordinaire') FROM generate_series(25,28) n;
+SELECT essai.creer_eleve(29,1,'a_jour','ordinaire');
+CREATE FUNCTION pg_temp.payer_nb(p_n int, p_nb int) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE a record;
+BEGIN
+  SELECT * INTO a FROM essai.ouvrir(p_n, essai.recap(p_n, essai.choix(p_n,1,p_nb)), 'cs_10_'||p_n);
+  PERFORM essai.payer(a.c, 'cs_10_'||p_n); INSERT INTO p VALUES (p_n, a.c, (SELECT total_mineur FROM public.commandes_recharge WHERE id = a.c));
+END $$;
+SELECT pg_temp.payer_nb(n, 1) FROM generate_series(25,28) n;
+SELECT essai.vrai(m = 11000 AND pg_temp.paye(n, essai.suivant()) AND essai.solde(n) = 5500, '10 : le du et l''avance payes ensemble, eleve '||n)
+  FROM p WHERE n BETWEEN 25 AND 28;
+CREATE FUNCTION pg_temp.du(p_n int) RETURNS text LANGUAGE sql AS $$
+  SELECT string_agg(to_char(mois,'YYYY-MM')||' '||statut, ', ' ORDER BY mois) FROM public.factures_mensuelles
+   WHERE profile_id = essai.eleve(p_n) AND total_mineur > 0 AND statut <> 'annulee' $$;
+-- L'avance rendue : le mois du reste paye, le mois suivant est de nouveau propose.
+SELECT essai.vrai(essai.rembourser(c, 5500, '10a') = 'rembourse', '10 : l''avis est lu, eleve 25') FROM p WHERE n = 25;
+SELECT essai.vrai(NOT pg_temp.paye(25, essai.suivant()) AND essai.solde(25) = 0
+  AND pg_temp.du(25) = to_char(essai.mois(),'YYYY-MM')||' financee'
+  AND essai.offre(25) LIKE '1 mois ('||to_char(essai.suivant(),'YYYY-MM')||') = 55.00%', '10 : l''avance rendue redevient payable, elle seule') FROM p WHERE n = 25;
+-- La banque refuse ce remboursement : l'avance est de nouveau payee.
+SELECT essai.vrai(pg_temp.echec(c, 5500) LIKE 'echec_%', '10 : l''avis est lu, eleve 25') FROM p WHERE n = 25;
+SELECT essai.vrai(pg_temp.paye(25, essai.suivant()) AND essai.solde(25) = 5500, '10 : rendu refuse par la banque') FROM p WHERE n = 25;
+-- Rendue en partie : le mois reste paye, sa facture demandera la difference.
+SELECT essai.vrai(essai.rembourser(c, 2000, '10b') = 'rembourse', '10 : l''avis est lu, eleve 26') FROM p WHERE n = 26;
+SELECT essai.vrai(pg_temp.paye(26, essai.suivant()) AND essai.solde(26) = 3500, '10 : rendue en partie') FROM p WHERE n = 26;
+SELECT private.fac_emettre_facture(essai.eleve(26), essai.suivant(), NULL);
+SELECT essai.vrai(private.rch_dette(essai.eleve(26)) ->> 'totalMineur' = '2000', '10 : il manque exactement ce qui a ete rendu');
+SELECT essai.vrai(essai.rembourser(c, 5500, '10c') = 'rembourse', '10 : l''avis est lu, eleve 26') FROM p WHERE n = 26;
+SELECT essai.vrai(NOT EXISTS (SELECT 1 FROM public.engagements_prepaiement WHERE profile_id = essai.eleve(26) AND annule_le IS NULL)
+  AND private.rch_dette(essai.eleve(26)) ->> 'totalMineur' = '5500', '10 : puis le reste de l''avance') FROM p WHERE n = 26;
+-- Plus que l'avance : elle sort d'abord, puis la facture du mois du se rouvre ; les deux mois redeviennent a payer.
+SELECT essai.vrai(essai.rembourser(c, 8000, '10d') = 'rembourse', '10 : l''avis est lu, eleve 27') FROM p WHERE n = 27;
+SELECT essai.vrai(NOT pg_temp.paye(27, essai.suivant())
+  AND pg_temp.du(27) = to_char(essai.mois(),'YYYY-MM')||' a_financer' AND private.rch_dette(essai.eleve(27)) ->> 'totalMineur' = '2500',
+  '10 : l''avance et une part du mois du rendues') FROM p WHERE n = 27;
+SELECT essai.vrai(essai.rembourser(c, m, '10e') = 'rembourse', '10 : l''avis est lu, eleve 28') FROM p WHERE n = 28;
+SELECT essai.vrai(NOT pg_temp.paye(28, essai.suivant())
+  AND private.rch_dette(essai.eleve(28)) ->> 'totalMineur' = '5500', '10 : tout rendu, tout redevient a payer') FROM p WHERE n = 28;
+-- Deux mois d'avance, un seul rendu : le plus lointain redevient payable, le premier garde son prix.
+SELECT pg_temp.payer_nb(29, 2);
+SELECT essai.vrai(essai.rembourser(c, 5500, '10f') = 'rembourse', '10 : l''avis est lu, eleve 29') FROM p WHERE n = 29;
+SELECT essai.vrai(pg_temp.paye(29, essai.suivant())
+  AND NOT pg_temp.paye(29, (essai.suivant() + interval '1 month')::date)
+  AND essai.offre(29) LIKE '1 mois ('||to_char(essai.suivant() + interval '1 month','YYYY-MM')||') = 55.00%'
+  AND essai.rendu(c,29) LIKE '55.00%' AND essai.facture_a_venir(29) = 5500, '10 : un mois sur deux rendu') FROM p WHERE n = 29;
+UPDATE public.commandes_recharge SET confirme_le = confirme_le - interval '40 days', cree_le = cree_le - interval '40 days' WHERE id = (SELECT c FROM p WHERE n = 29);
+SELECT essai.vrai(essai.rendu(c,29) LIKE '55.00%', '10 : apres le delai, le mois encore a venir reste proposable en entier') FROM p WHERE n = 29;
+SELECT essai.vrai(pg_temp.echec(c, 5500) LIKE 'echec_%', '10 : l''avis est lu, eleve 29') FROM p WHERE n = 29;
+SELECT essai.vrai(pg_temp.paye(29, (essai.suivant() + interval '1 month')::date)
+  AND (SELECT nb_mois = 2 AND total_mineur = 11000 AND formule = 'avance' FROM public.engagements_prepaiement WHERE profile_id = essai.eleve(29)),
+  '10 : rendu refuse par la banque, les deux mois sont de nouveau payes') FROM p WHERE n = 29;
+UPDATE public.app_config SET value = '1'::jsonb WHERE key = 'paiement.mois_max';
+
+-- ------------------------------------------------------------------
+-- 11. Un mois rendu avant l'installation : la migration le marque a la date du remboursement
+-- ------------------------------------------------------------------
+SELECT essai.creer_eleve(30,1,'a_jour','ordinaire');
+INSERT INTO p SELECT 30, essai.regler(30,'cs_11_30'), 5500;
+SELECT essai.rembourser(c, m, '11a') FROM p WHERE n = 30;
+UPDATE public.remboursements_paiement SET cree_le = cree_le - interval '3 days' WHERE commande_id = (SELECT c FROM p WHERE n = 30);
+UPDATE public.engagements_prepaiement SET annule_le = NULL WHERE profile_id = essai.eleve(30);
+SELECT private.rch_accorder_mois_rendus(c) FROM p WHERE n = 30;
+SELECT essai.vrai((SELECT e.annule_le = r.cree_le FROM public.engagements_prepaiement e JOIN public.remboursements_paiement r ON r.commande_id = e.commande_id
+    WHERE e.profile_id = essai.eleve(30)) AND essai.offre(30) LIKE '1 mois ('||to_char(essai.suivant(),'YYYY-MM')||')%',
+  '11 : marque a la date du remboursement, de nouveau payable');
 \o
 SELECT 'S1a MOIS PAYE : scenarios verts' AS resultat;
 ROLLBACK;
