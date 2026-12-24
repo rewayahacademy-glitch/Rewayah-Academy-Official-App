@@ -55,6 +55,7 @@ Le contenu et le plan d'« Apprendre à lire » sont refaits par un autre agent 
 | Ce qui est décidé sur les livres | `docs/current/SUPPORTS-BIBLIOTHEQUE/DECISIONS-2026-12-23.md` |
 | Les livres dans l'application | `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md` ; code : `lib/core/livres_classe/`, `lib/features/livres_classe/` |
 | La Bibliothèque | `lib/core/apprendre/corps_documents.dart` (le corps commun), `lib/features/apprendre/`, `lib/features/tc_catalogue/` |
+| **Le moteur** : ce qui existe, la chaîne de chaque geste, les lots | `docs/current/BIBLIOTHEQUE-VIVANTE/MOTEUR.md` |
 | La place de la classe, le travail, le rattrapage : les règles | `docs/current/pedagogie/CHARTE-ACADEMIE.md`, `MOTEUR-DE-SUIVI.md`, `SCENARIOS-ELEVES.md` (4) |
 | Les livres payants | `docs/current/CANAL-SUPPORTS/00-LIRE-D-ABORD.md` |
 

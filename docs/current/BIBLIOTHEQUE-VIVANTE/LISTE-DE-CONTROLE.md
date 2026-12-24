@@ -59,5 +59,8 @@ Dernière ronde : 24/12/2026, 14 h 45 UTC.
 | C | **C'est le moment** : le soir, la Bibliothèque montre la page « avant de dormir » ; au réveil, celle du réveil | On ouvre au bon endroit sans chercher. Seulement les pages déjà relues par le directeur | Un appui sur une ligne | petit | **Oui**, juste après ; seulement des pages déjà relues par le directeur ; s'il n'y en a aucune, la ligne ne s'affiche pas |
 | D | **Pour le parent qui ne lit pas l'arabe** : quoi faire lire ce soir, et ce qu'il doit entendre | Le parent aide sans savoir lire. C'est la feuille « À dire » de l'enseignant, dite pour lui | Un bouton à côté de la leçon | moyen | **Oui**, « la plus forte pour les familles » : second morceau, avec le travail à préparer |
 | E | **Imprimer cette page** : une feuille pour le mur | On révise sans écran ; le téléphone reste au parent | Un bouton | petit | Après |
+| F | **« Je veux demander »** : l'élève marque une ligne, l'enseignant la voit avant le cours | Celui qui n'ose pas lever la main est quand même aidé | Un appui long sur la ligne | petit | |
+| G | **Trois lignes à relire** : chaque jour, trois lignes déjà vues, de plus en plus anciennes | On n'oublie plus. Deux minutes, sans note ni compte | Un bouton | moyen | |
+| H | **Le livre du prochain cours, déjà là** : gardé sur l'appareil sans rien demander | On révise dans le bus, sans réseau | Aucun | petit | |
 
 Décisions du pilote : 24/12/2026, 12 h 42 UTC. « Continue d'en proposer à chaque lot. »
