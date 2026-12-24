@@ -178,7 +178,7 @@ const hochement = (t: number, graine: number) => {
 
 // ───────────────────────── Le visage ─────────────────────────
 
-const Oeil: React.FC<{ T: Tete; cote: number; v: Visage; ferme: number; regard: Pt; femme: boolean; id: string }> = ({ T, cote, v, ferme, regard, femme, id }) => {
+const Oeil: React.FC<{ T: Tete; cote: number; v: Visage; ferme: number; regard: Pt; femme: boolean; id: string; relief?: boolean }> = ({ T, cote, v, ferme, regard, femme, id, relief }) => {
   const X = cote * 44, Y = -27;
   const o = T.p(X, Y, 1);
   const sx = T.ech(X, Y);
@@ -201,7 +201,8 @@ const Oeil: React.FC<{ T: Tete; cote: number; v: Visage; ferme: number; regard: 
         <g clipPath={`url(#p-o-${id})`}>
           <path d={ouverture} fill={BLANC_OEIL} />
           <circle cx={ix} cy={iy} r={femme ? 11.6 : 11} fill={SOMBRE} />
-          <circle cx={ix + 4} cy={iy - 4.8} r={3.6} fill="#FFFFFF" />
+          <circle cx={ix + 4} cy={iy - 4.8} r={relief ? 4.4 : 3.6} fill="#FFFFFF" />
+          {relief && <circle cx={ix - 4.6} cy={iy + 4.6} r={1.9} fill="#FFFFFF" opacity={0.75} />}
           <path d={courbe(haut.map((q) => ({ x: q.x, y: q.y + 2.2 })))} stroke={rgba(SOMBRE, 0.22)} strokeWidth={5} fill="none" />
         </g>
       )}
@@ -413,7 +414,7 @@ const AvantBras: React.FC<{ c: Pt; w: Pt; T: Teintes; femme: boolean }> = ({ c, 
 // ───────────────────────── Le personnage ─────────────────────────
 
 export const Presentateur: React.FC<Etat> = ({
-  qui, x, y, taille, t, lacet, tangage, roulis, regard, visage: v, bouche, force, ecoute, geste, penche = 0, opacite = 1,
+  qui, x, y, taille, t, lacet, tangage, roulis, regard, visage: v, bouche, force, ecoute, geste, penche = 0, opacite = 1, relief, paupieres = 0,
 }) => {
   const femme = qui === "k";
   const graine = femme ? 3.7 : 1.3;
@@ -430,7 +431,7 @@ export const Presentateur: React.FC<Etat> = ({
   const lac = borne(lacet + Math.sin(t * 0.83 + graine) * 0.03 * parle + Math.sin(t * 0.31 + graine * 2) * 0.012, -1.15, 1.15);
   const tan = borne(tangage - (force - 0.35) * 0.13 * parle + hoche * 0.34 + souffle * 0.012, -1.3, 1.3);
   const roule = roulis + v.tete * 0.7 + Math.sin(t * 1.07 + graine * 2) * 0.7 * parle + Math.sin(t * 0.47 + graine) * 0.35 + ecoute * 1.2 * (femme ? 1 : -1);
-  const cligne = clignement(t, graine, ecoute);
+  const cligne = Math.max(clignement(t, graine, ecoute), paupieres);
   const oeilleres = saccade(t, graine);
   const vue = { x: regard.x + oeilleres.x, y: regard.y + oeilleres.y };
   const g0 = geste ? borne(geste.k) : 0;
@@ -665,12 +666,22 @@ export const Presentateur: React.FC<Etat> = ({
             )}
           </g>
           {!femme && [oreille(-1, true), oreille(1, true)]}
+          {relief && (() => {
+            const j = [-1, 1].map((cote) => T.p(cote * (femme ? 66 : 70), (femme ? 44 : 34) - v.rieurs * 5, 2)), n = T.p(4, 36, 15);
+            return (
+              <g clipPath={`url(#p-t-${id})`}>
+                {j.map((q, i) => <ellipse key={i} cx={n1(q.x)} cy={n1(q.y)} rx={n1(26 * T.ech((i ? 1 : -1) * 66, 40))} ry={femme ? 16 : 13} fill="#C0664E" opacity={0.24} />)}
+                <ellipse cx={n1(n.x)} cy={n1(n.y)} rx={8} ry={6} fill={PEAU_LUMIERE} opacity={0.75} />
+                {!femme && <path d={lentille(arc(0), arc(17))} fill={PEAU_OMBRE} opacity={0.55} />}
+              </g>
+            );
+          })()}
           <BoucheDessin T={T} v={v} b={bouche} femme={femme} id={id} />
           {!femme && <path d={moustache(T, v, bouche)} fill={SOMBRE} />}
           <Nez T={T} lacetDeg={lacetDeg} femme={femme} />
           <g clipPath={`url(#p-t-${id})`}>
-            <Oeil T={T} cote={-1} v={v} ferme={cligne} regard={vue} femme={femme} id={`${id}g`} />
-            <Oeil T={T} cote={1} v={v} ferme={Math.max(cligne, v.clin)} regard={vue} femme={femme} id={`${id}d`} />
+            <Oeil T={T} cote={-1} v={v} ferme={cligne} regard={vue} femme={femme} id={`${id}g`} relief={relief} />
+            <Oeil T={T} cote={1} v={v} ferme={Math.max(cligne, v.clin)} regard={vue} femme={femme} id={`${id}d`} relief={relief} />
             <Sourcil T={T} cote={-1} v={v} femme={femme} force={force} />
             <Sourcil T={T} cote={1} v={v} femme={femme} force={force} />
           </g>
@@ -694,6 +705,7 @@ export const Presentateur: React.FC<Etat> = ({
 
         {khimar && (
           <>
+            {relief && <path d={khimar.trou} fill="none" stroke={PEAU_OMBRE} strokeWidth={26} opacity={0.42} />}
             <path d={`${khimar.plein} ${khimar.trou}`} fillRule="evenodd" fill={KHIMAR} />
             <g fill="none" strokeLinecap="round" strokeLinejoin="round">
               {khimar.plis.map((d, i) => <path key={i} d={d} stroke={KHIMAR_FOND} strokeWidth={4.5} opacity={0.9} />)}

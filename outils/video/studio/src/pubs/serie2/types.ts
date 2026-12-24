@@ -58,4 +58,8 @@ export type Etat = {
   /** Degrés : le buste penche. */
   penche?: number;
   opacite?: number;
+  /** Image fixe vue de très près (les vignettes) : joues, ombre de la coiffe, lumières. Absent dans les vidéos : rien n'y change. */
+  relief?: boolean;
+  /** Image fixe : 0 … 1, les paupières baissées (il lit). */
+  paupieres?: number;
 };
