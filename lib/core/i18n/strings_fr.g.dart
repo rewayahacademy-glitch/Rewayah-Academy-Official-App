@@ -53387,6 +53387,9 @@ class Traductions$tc$coran$navigation$fr {
 	/// fr: 'Le Coran compte 114 sourates.'
 	String get sourateHorsBornes => 'Le Coran compte 114 sourates.';
 
+	/// fr: 'Versets proches'
+	String get versetsProches => 'Versets proches';
+
 	/// fr: 'Aucun verset ne contient ce mot. Les plus proches :'
 	String get prochesMot => 'Aucun verset ne contient ce mot. Les plus proches :';
 

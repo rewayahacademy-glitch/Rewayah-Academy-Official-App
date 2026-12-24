@@ -8,6 +8,7 @@ import '../../core/coran/sommaire_sourates.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/tc_bibliotheque/contenu_arabe.dart';
 import '../../core/tc_coran/corpus_service_coran.dart'
     show CorpusDepuisServiceCoran;
 import '../../core/tc_coran/navigation_coran.dart';
@@ -101,6 +102,9 @@ class FeuilleNavigationCoran extends ConsumerStatefulWidget {
 
   /// La cle du nombre de versets trouves.
   static const Key nombreKey = ValueKey<String>('mushaf-aller-a-nombre');
+
+  /// La cle du nom du groupe des versets proches.
+  static const Key prochesKey = ValueKey<String>('mushaf-versets-proches');
 
   /// La cle de « Voir la suite ».
   static const Key suiteKey = ValueKey<String>('mushaf-aller-a-suite');
@@ -407,29 +411,40 @@ class _FeuilleNavigationCoranEtat
         s.numero: s,
     };
     final int versets = resultats
-        .where((ResultatRechercheCoran r) => r.texte != null)
+        .where((ResultatRechercheCoran r) => r.texte != null && !r.approchant)
         .length;
-    final bool approchants = resultats.any(
+    final int premierProche = resultats.indexWhere(
       (ResultatRechercheCoran r) => r.approchant,
     );
-    return <Widget>[
-      if (versets > 1 || approchants) ...<Widget>[
-        Text(
-          approchants
-              ? (_derniere.trim().contains(' ')
-                    ? t.tc.coran.navigation.prochesMots
-                    : t.tc.coran.navigation.prochesMot)
-              : t.tc.coran.navigation.versetsTrouves(n: versets),
-          key: FeuilleNavigationCoran.nombreKey,
-          style: palette.inkMuted.applyTo(
-            AppTypography.tabulaire(textes.bodySmall ?? const TextStyle()),
-          ),
+    Widget legende(String texte, {Key? key}) => Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Text(
+        texte,
+        key: key,
+        style: palette.inkMuted.applyTo(
+          AppTypography.tabulaire(textes.bodySmall ?? const TextStyle()),
         ),
-        const SizedBox(height: AppSpacing.md),
-      ],
-      for (final ResultatRechercheCoran resultat in resultats.take(
-        _montres,
-      )) ...<Widget>[
+      ),
+    );
+    return <Widget>[
+      if (versets > 1)
+        legende(
+          t.tc.coran.navigation.versetsTrouves(n: versets),
+          key: FeuilleNavigationCoran.nombreKey,
+        ),
+      for (final (int i, ResultatRechercheCoran resultat)
+          in resultats.take(_montres).indexed) ...<Widget>[
+        // Un verset proche ne se donne jamais pour un verset trouve : son
+        // groupe porte son nom, meme quand il est seul.
+        if (i == premierProche)
+          legende(
+            versets > 0 || !contientArabe(_derniere)
+                ? t.tc.coran.navigation.versetsProches
+                : _derniere.trim().contains(' ')
+                ? t.tc.coran.navigation.prochesMots
+                : t.tc.coran.navigation.prochesMot,
+            key: FeuilleNavigationCoran.prochesKey,
+          ),
         _LigneResultat(
           key: FeuilleNavigationCoran.cleResultat(
             resultat.ayah == null
@@ -635,7 +650,7 @@ class _ListeMarquePages extends ConsumerWidget {
           ),
         const SizedBox(height: AppSpacing.sm),
         // Dit vrai : dans le compte, ou encore sur cet appareil seulement.
-        if (dansLeCompte != null)
+        if (dansLeCompte != null && marques.isNotEmpty)
           Text(
             dansLeCompte
                 ? t.tc.coran.marquePages.dansLeCompte

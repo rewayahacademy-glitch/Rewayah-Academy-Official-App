@@ -36,12 +36,14 @@ abstract final class CleArabe {
 
   /// La cle proche : sans voyelles, alifs suscrits rendus, ecritures d'une meme
   /// lettre reunies.
-  static String proche(String texte) => texte
+  ///
+  /// [dague] : la lettre mise pour un alif suscrit.
+  static String proche(String texte, {String dague = 'ا'}) => texte
       // « ٱلَّيْل » s'ecrit avec un seul lam dans le mushaf.
       .replaceAll(_nuit, 'الليل')
       .replaceAll(_dagueFinale, 'ي')
-      .replaceAll(_dagueSurLettre, 'ا')
-      .replaceAll('\u0670', 'ا')
+      .replaceAll(_dagueSurLettre, dague)
+      .replaceAll('\u0670', dague)
       .replaceAll('\u06E7', 'ي')
       .replaceAll('\u06E8', 'ن')
       .replaceAll('\u0654', 'ئ')
@@ -67,6 +69,53 @@ abstract final class CleArabe {
       .replaceAll(RegExp(r'ي(?= |$)'), '')
       .replaceAll(_espaces, ' ')
       .trim();
+}
+
+/// Le mot tape est-il celui du mushaf ? La cle large confond des mots
+/// differents (« سلمان » et « أَسْلَمْنَا ») parce qu'elle oublie tous les alifs.
+/// Ici, seul un alif suscrit peut manquer d'un cote : « الرحمن » s'ecrit sans
+/// lui, le mushaf le note au-dessus. Un alif ecrit en toutes lettres compte.
+abstract final class _MemeMot {
+  /// La lettre qui tient la place de l'alif suscrit : arabe, et d'aucun mot du
+  /// Coran.
+  static const String dague = '\u063B';
+
+  static String _reduit(String mot) => mot
+      .replaceAll('ؤ', 'و')
+      .replaceAll('ئ', 'ي')
+      .replaceAll('ء', '')
+      .replaceAll(RegExp('ي+'), 'ي')
+      .replaceAll(RegExp('و+'), 'و')
+      .replaceAll(RegExp('ا+'), 'ا')
+      .replaceFirst(RegExp(r'ي$'), '');
+
+  static bool _pareils(String verset, String tape) {
+    final StringBuffer motif = StringBuffer('^');
+    for (final String c in _reduit(verset).split('')) {
+      motif.write(c == dague ? 'ا?' : c);
+    }
+    return RegExp('$motif\$').hasMatch(_reduit(tape));
+  }
+
+  /// Vrai quand [tapes] se suivent dans [verset] ; « و », « ف », « ب », « ك »
+  /// peuvent etre colles au premier.
+  static bool suite(List<String> verset, List<String> tapes) {
+    for (int i = 0; i + tapes.length <= verset.length; i++) {
+      final String premier = verset[i];
+      final bool debut =
+          _pareils(premier, tapes.first) ||
+          (premier.length > 1 &&
+              'وفبك'.contains(premier[0]) &&
+              _pareils(premier.substring(1), tapes.first));
+      if (!debut) continue;
+      int k = 1;
+      while (k < tapes.length && _pareils(verset[i + k], tapes[k])) {
+        k++;
+      }
+      if (k == tapes.length) return true;
+    }
+    return false;
+  }
 }
 
 /// Un verset et ses cles.
@@ -149,39 +198,60 @@ class RechercheTexteCoran {
   /// En dessous, un debut de mot ne se cherche pas : trop de versets.
   static const int _lettresDebutDeMot = 3;
 
-  /// Les versets ou se trouve [requete], dans l'ordre du mushaf ; aucun, les
-  /// plus proches, dits comme tels.
+  /// Les versets ou se trouve [requete], dans l'ordre du mushaf, et ceux qui
+  /// s'en approchent, dits comme tels.
   Future<VersetsTrouves> chercher(String requete) async {
-    final List<VersetCorpus> exacts = _contenant(requete);
-    if (exacts.isNotEmpty) return VersetsTrouves.exacts(exacts);
-    return VersetsTrouves.proches(
-      await _aUneFautePres(CleArabe.large(CleArabe.proche(requete))),
-    );
-  }
-
-  List<VersetCorpus> _contenant(String requete) {
     final String proche = CleArabe.proche(requete);
-    if (proche.isEmpty) return const <VersetCorpus>[];
-    final List<VersetCorpus> exacts = _phrase(
+    if (proche.isEmpty) return const VersetsTrouves();
+    final List<VersetCorpus> ecrits = _phrase(
       proche,
       (_VersetIndexe v) => v.proche,
-    );
-    if (exacts.isNotEmpty) return exacts;
+    ).expand((List<VersetCorpus> r) => r).toList();
+    if (ecrits.isNotEmpty) return VersetsTrouves(exacts: ecrits);
     final String large = CleArabe.large(proche);
-    if (large.isEmpty) return const <VersetCorpus>[];
-    final List<VersetCorpus> larges = _phrase(
+    if (large.isEmpty) return const VersetsTrouves();
+    // La cle large confond des mots differents (« سلمان », « أسلمنا ») : elle ne
+    // vaut que pour des mots entiers.
+    final List<List<VersetCorpus>> larges = _phrase(
       large,
       (_VersetIndexe v) => v.large,
     );
-    if (larges.isNotEmpty) return larges;
+    final List<String> tapes = proche.split(' ');
+    final List<VersetCorpus> memes = <VersetCorpus>[];
+    final List<VersetCorpus> bouts = <VersetCorpus>[];
+    for (final VersetCorpus v in <VersetCorpus>[...larges[0], ...larges[1]]) {
+      (_MemeMot.suite(_motsMarques(v), tapes) ? memes : bouts).add(v);
+    }
+    bouts.addAll(<VersetCorpus>[...larges[2], ...larges[3]]);
+    if (memes.isNotEmpty) {
+      return VersetsTrouves(exacts: memes, proches: bouts);
+    }
     final List<String> mots = large.split(' ');
-    if (mots.length < 2) return const <VersetCorpus>[];
-    final List<VersetCorpus> suite = _surDeuxVersets(large);
-    if (suite.isNotEmpty) return suite;
-    return _tousLesMots(mots);
+    if (mots.length > 1) {
+      final List<VersetCorpus> suite = _surDeuxVersets(large);
+      if (suite.isNotEmpty) return VersetsTrouves(exacts: suite);
+      final List<VersetCorpus> tous = <VersetCorpus>[
+        for (final VersetCorpus v in _tousLesMots(mots))
+          if (tapes.every(
+            (String m) => _MemeMot.suite(_motsMarques(v), <String>[m]),
+          ))
+            v,
+      ];
+      if (tous.isNotEmpty) return VersetsTrouves(exacts: tous);
+    }
+    return VersetsTrouves(
+      proches: bouts.isNotEmpty ? bouts : await _aUneFautePres(large),
+    );
   }
 
-  List<VersetCorpus> _phrase(String cle, String Function(_VersetIndexe) lire) {
+  static List<String> _motsMarques(VersetCorpus v) =>
+      CleArabe.proche(_sansBasmala(v), dague: _MemeMot.dague).split(' ');
+
+  /// Les versets qui portent [cle], par rang ([_rang]).
+  List<List<VersetCorpus>> _phrase(
+    String cle,
+    String Function(_VersetIndexe) lire,
+  ) {
     final List<List<VersetCorpus>> rangs = <List<VersetCorpus>>[
       <VersetCorpus>[],
       <VersetCorpus>[],
@@ -199,7 +269,7 @@ class RechercheTexteCoran {
           (pour != null && ' $texte'.contains(pour) ? 2 : null);
       if (rang != null) rangs[rang].add(v.verset);
     }
-    return <VersetCorpus>[for (final List<VersetCorpus> r in rangs) ...r];
+    return rangs;
   }
 
   /// 0 : des mots entiers (pour un seul mot, « و », « ف », « ب », « ك » colles

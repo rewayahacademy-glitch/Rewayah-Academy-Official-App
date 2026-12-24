@@ -21528,6 +21528,7 @@ class _Traductions$tc$coran$navigation$ar extends Traductions$tc$coran$navigatio
 	@override String get echec => 'تعذّر البحث';
 	@override String get echecDetail => 'لم نتمكّن من قراءة نص القرآن على هذا الجهاز. أعد المحاولة بعد قليل.';
 	@override String get sourateHorsBornes => 'عدد سور القرآن 114 سورة.';
+	@override String get versetsProches => 'آيات قريبة';
 	@override String get prochesMot => 'لا توجد آية فيها هذه الكلمة. أقرب الآيات إليها:';
 	@override String get prochesMots => 'لا توجد آية فيها هذه الكلمات. أقرب الآيات إليها:';
 	@override String get endroitIllisible => 'تعذّر فتح هذا الموضع من المصحف. أعد المحاولة بعد قليل.';

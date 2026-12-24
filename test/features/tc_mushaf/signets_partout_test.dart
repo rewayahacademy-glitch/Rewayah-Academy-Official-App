@@ -19,6 +19,9 @@ class _Compte implements PortSignets {
   final List<int> envois = <int>[];
   bool enPanne = false;
 
+  /// Le reglage du serveur (`mushaf.signets_max`).
+  int maximum = 50;
+
   @override
   Future<List<GesteSignet>?> echanger(List<GesteSignet> gestes) async {
     if (enPanne) throw StateError('hors ligne');
@@ -28,6 +31,17 @@ class _Compte implements PortSignets {
       if (ici == null || g.le.isAfter(ici.le)) {
         _gestes[g.cle] = g.marque(aEnvoyer: false);
       }
+    }
+    final List<GesteSignet> poses =
+        _gestes.values.where((GesteSignet g) => g.pose).toList()
+          ..sort((GesteSignet a, GesteSignet b) => b.le.compareTo(a.le));
+    for (final GesteSignet g in poses.skip(maximum)) {
+      _gestes[g.cle] = GesteSignet(
+        page: g.page,
+        verset: g.verset,
+        pose: false,
+        le: DateTime.now().toUtc(),
+      );
     }
     return _gestes.values.toList();
   }
@@ -157,6 +171,26 @@ void main() {
     expect(await _lus(ordinateur, compte), <String>['50']);
   });
 
+  test(
+    'hors ligne, rien n attend : ils sont toujours dans le compte',
+    () async {
+      await _ouvrir(telephone, compte, (
+        ControleurPreferencesMushaf s,
+        _,
+      ) async {
+        s.basculer(page50);
+      });
+      compte.enPanne = true;
+      await _ouvrir(telephone, compte, (
+        _,
+        PreferencesMushaf Function() etat,
+      ) async {
+        expect(etat().pageMarquee(50), isTrue);
+        expect(etat().dansLeCompte, isTrue);
+      });
+    },
+  );
+
   test('les signets d avant ce lot entrent dans le compte, dans leur '
       'ordre', () async {
     telephone.valeurs['mushaf.marquePages.p1'] = '293,42|2:255,7';
@@ -202,16 +236,19 @@ void main() {
     expect(autre.envois, <int>[0]);
   });
 
-  test('au dela de cinquante, le plus ancien sort partout', () async {
+  test('au dela du nombre regle au serveur, le plus ancien sort '
+      'partout', () async {
+    compte.maximum = 3;
     await _ouvrir(telephone, compte, (ControleurPreferencesMushaf s, _) async {
-      for (int p = 1; p <= 51; p++) {
+      for (int p = 1; p <= 4; p++) {
         s.basculer(MarquePageMushaf(page: p));
         await Future<void>.delayed(const Duration(milliseconds: 1));
       }
     });
     final List<String> lus = await _lus(ordinateur, compte);
-    expect(lus, hasLength(marquePagesMaximum));
+    expect(lus, hasLength(3));
     expect(lus, isNot(contains('1')));
+    expect(await _lus(telephone, compte), hasLength(3));
   });
 
   test('un texte illisible garde ne casse rien', () async {
