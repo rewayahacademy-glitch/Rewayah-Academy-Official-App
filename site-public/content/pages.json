@@ -252,7 +252,7 @@
           "id": "observer",
           "title": "Écouter une séance",
           "paragraphs": [
-            "Quand la classe est ouverte à l’observation, vous pouvez y entrer en silence : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Une visite quittée avant la fin compte.",
+            "Quand la classe est ouverte à l’observation, vous pouvez y entrer en silence : {visites}. Une visite quittée avant la fin compte.",
             "Votre micro et votre caméra restent coupés. Votre enfant et l’enseignant sont prévenus ; les autres élèves ne voient rien."
           ]
         },
@@ -1539,7 +1539,7 @@
           "paragraphs": [
             "C’est sur ce principe que Rewayah Academy a construit ses classes. Chaque élève rejoint une classe stable, avec le même enseignant et le même horaire chaque semaine. La classe progresse ensemble, étape par étape, et chaque étape a une durée prévue et une date limite : le programme avance, il ne s’étire pas sans fin.",
             "Pour les enfants et les adolescents, de 6 à 17 ans : trois séances d’une heure par semaine, dont cinq minutes de pause, dans une classe de {ouverture} à {enfants} élèves. Pour les adultes : trois séances d’une heure trente par semaine, dont dix minutes de pause, dans une classe de {ouverture} à {adultes} élèves. Une classe ouvre dès {ouverture} inscrits.",
-            "Le débutant commence par les bases : les lettres, la lecture avec les voyelles, la lecture dans le Coran, puis les sourates courtes, d’Al-Fatiha à Az-Zalzalah. Pour un enfant, le parent peut entrer dans la séance en observateur silencieux, lorsque la classe est ouverte à l’observation : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Il reçoit après chaque séance le compte rendu de l’enseignant.",
+            "Le débutant commence par les bases : les lettres, la lecture avec les voyelles, la lecture dans le Coran, puis les sourates courtes, d’Al-Fatiha à Az-Zalzalah. Pour un enfant, le parent peut entrer dans la séance en observateur silencieux, lorsque la classe est ouverte à l’observation : {visites}. Il reçoit après chaque séance le compte rendu de l’enseignant.",
             "Si cette manière ne vous convient pas, d’autres existent, tenues par d’autres personnes."
           ],
           "links": [
@@ -2229,7 +2229,7 @@
             "Les séances ont lieu à heure fixe, avec le même enseignant. Être présent et à l'heure fait partie de l'engagement.",
             "Une séance écourtée compte comme une séance entière si l'élève a été présent assez longtemps : elle n'est pas remboursée. Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
             "Un contrôleur qualité peut assister aux séances sans être vu. Les cours ne sont pas enregistrés aujourd'hui ; si cela change, nous vous le dirons avant.",
-            "Le parent peut observer en silence la séance de son enfant, lorsque la classe est ouverte à l'observation : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Une visite quittée avant la fin compte. L'enfant et l'enseignant sont prévenus ; les autres élèves ne voient rien."
+            "Le parent peut observer en silence la séance de son enfant, lorsque la classe est ouverte à l'observation : {visites}. Une visite quittée avant la fin compte. L'enfant et l'enseignant sont prévenus ; les autres élèves ne voient rien."
           ]
         },
         {

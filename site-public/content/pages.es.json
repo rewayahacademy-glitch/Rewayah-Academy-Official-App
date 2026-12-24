@@ -229,7 +229,7 @@
      "id": "observer",
      "title": "Asistir a una sesión como oyente",
      "paragraphs": [
-      "Si la clase admite oyentes, puede entrar en silencio: dos visitas por sesión como máximo, de hasta dos minutos cada una, es decir, cuatro minutos en total como máximo. La visita cuenta aunque se vaya antes.",
+      "Si la clase admite oyentes, puede entrar en silencio: {visites}. La visita cuenta aunque se vaya antes.",
       "Su micrófono y su cámara permanecen apagados. Avisamos a su hijo y al profesor; los demás alumnos no ven nada."
      ]
     },
@@ -1516,7 +1516,7 @@
      "paragraphs": [
       "Sobre este principio construyó Rewayah Academy sus clases. Cada alumno se une a una clase estable, con el mismo profesor y el mismo horario cada semana. La clase avanza unida, etapa por etapa, y cada etapa tiene una duración prevista y una fecha límite: el programa avanza, no se alarga sin fin.",
       "Para niños y adolescentes, de 6 a 17 años: tres sesiones de una hora por semana, con cinco minutos de pausa, en una clase de {ouverture} a {enfants} alumnos. Para adultos: tres sesiones de una hora y media por semana, con diez minutos de pausa, en una clase de {ouverture} a {adultes} alumnos. Una clase se abre a partir de {ouverture} inscritos.",
-      "El principiante empieza por las bases: las letras, la lectura con las vocales, la lectura en el Corán y, después, las suras cortas, de Al-Fatiha a Az-Zalzalah. En el caso de un niño, el padre o la madre puede entrar en la sesión como observador silencioso, cuando la clase está abierta a la observación: dos visitas de dos minutos como máximo por sesión, es decir, cuatro minutos como máximo. Después de cada sesión, recibe el informe del profesor.",
+      "El principiante empieza por las bases: las letras, la lectura con las vocales, la lectura en el Corán y, después, las suras cortas, de Al-Fatiha a Az-Zalzalah. En el caso de un niño, el padre o la madre puede entrar en la sesión como observador silencioso, cuando la clase está abierta a la observación: {visites_article}. Después de cada sesión, recibe el informe del profesor.",
       "Si esta manera no le conviene, existen otras, a cargo de otras personas."
      ],
      "links": [
@@ -2206,7 +2206,7 @@
       "Las sesiones se celebran a una hora fija, con el mismo profesor. Asistir y llegar puntual forma parte del compromiso.",
       "Una sesión que termina antes de lo previsto cuenta como una sesión completa si el alumno estuvo presente el tiempo suficiente: no se reembolsa. Una sesión cancelada por la academia o por el profesor se aplaza a otra fecha.",
       "Un supervisor de calidad puede asistir a las sesiones sin ser visto. Por ahora, las clases no se graban; si eso cambia, se lo diremos antes.",
-      "El padre, la madre o el tutor legal puede asistir en silencio a la sesión del niño si la clase admite oyentes: dos visitas por sesión como máximo, de hasta dos minutos cada una, es decir, cuatro minutos en total como máximo. La visita cuenta aunque se vaya antes. Se avisa al niño y al profesor; los demás alumnos no ven nada."
+      "El padre, la madre o el tutor legal puede asistir en silencio a la sesión del niño si la clase admite oyentes: {visites}. La visita cuenta aunque se vaya antes. Se avisa al niño y al profesor; los demás alumnos no ven nada."
      ]
     },
     {

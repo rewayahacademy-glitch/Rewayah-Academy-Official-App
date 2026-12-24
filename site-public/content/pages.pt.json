@@ -229,7 +229,7 @@
      "id": "observer",
      "title": "Assistir a uma sessão como ouvinte",
      "paragraphs": [
-      "Quando a turma aceita ouvintes, pode entrar em silêncio: até duas visitas por sessão, de dois minutos no máximo cada uma, ou seja, nunca mais de quatro minutos. Uma visita interrompida antes do fim também conta.",
+      "Quando a turma aceita ouvintes, pode entrar em silêncio: {visites}. Uma visita interrompida antes do fim também conta.",
       "O seu microfone e a sua câmara ficam desligados. Avisamos o seu filho e o professor; os outros alunos não veem nada."
      ]
     },
@@ -1516,7 +1516,7 @@
      "paragraphs": [
       "Foi sobre este princípio que a Rewayah Academy construiu as suas turmas. Cada aluno entra numa turma estável, com o mesmo professor e o mesmo horário todas as semanas. A turma avança em conjunto, etapa a etapa, e cada etapa tem uma duração prevista e uma data-limite: o programa avança, não se arrasta sem fim.",
       "Para crianças e adolescentes, dos 6 aos 17 anos: três sessões de uma hora por semana, com cinco minutos de pausa, numa turma de {ouverture} a {enfants} alunos. Para adultos: três sessões de uma hora e meia por semana, com dez minutos de pausa, numa turma de {ouverture} a {adultes} alunos. Uma turma abre a partir de {ouverture} inscritos.",
-      "O principiante começa pelas bases: as letras, a leitura com as vogais, a leitura no Alcorão e, depois, as suratas curtas, de Al-Fatiha a Az-Zalzalah. No caso de uma criança, o pai ou a mãe pode entrar na sessão como observador silencioso, quando a turma está aberta à observação: duas visitas de dois minutos, no máximo, por sessão, ou seja, quatro minutos no máximo. Depois de cada sessão, recebe o relatório do professor.",
+      "O principiante começa pelas bases: as letras, a leitura com as vogais, a leitura no Alcorão e, depois, as suratas curtas, de Al-Fatiha a Az-Zalzalah. No caso de uma criança, o pai ou a mãe pode entrar na sessão como observador silencioso, quando a turma está aberta à observação: {visites_article}. Depois de cada sessão, recebe o relatório do professor.",
       "Se esta forma não lhe convier, existem outras, mantidas por outras pessoas."
      ],
      "links": [
@@ -2206,7 +2206,7 @@
       "As sessões realizam-se a uma hora fixa, com o mesmo professor. Estar presente e chegar a horas faz parte do compromisso.",
       "Uma sessão encurtada conta como uma sessão completa se o aluno tiver estado presente durante tempo suficiente: não é reembolsada. Uma sessão cancelada pela academia ou pelo professor é remarcada para outra data.",
       "Um responsável pelo controlo de qualidade pode assistir às sessões sem ser visto. Por agora, as aulas não são gravadas; se isso mudar, avisamos antes.",
-      "O pai, a mãe ou o encarregado de educação pode assistir em silêncio à sessão da criança quando a turma aceita ouvintes: até duas visitas por sessão, de dois minutos no máximo cada uma, ou seja, nunca mais de quatro minutos. Uma visita interrompida antes do fim também conta. A criança e o professor são avisados; os outros alunos não veem nada."
+      "O pai, a mãe ou o encarregado de educação pode assistir em silêncio à sessão da criança quando a turma aceita ouvintes: {visites}. Uma visita interrompida antes do fim também conta. A criança e o professor são avisados; os outros alunos não veem nada."
      ]
     },
     {

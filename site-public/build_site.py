@@ -41,6 +41,8 @@ def _load_module(name: str):
 
 # Prix lus dans la base au build (public.tarifs_publics), repli sur la decision.
 tarifs_mod = _load_module("bloc_tarifs")
+# Combien de fois et combien de temps un parent peut ecouter une seance : les reglages, dits dans chaque langue.
+visites_mod = _load_module("bloc_visites")
 # Les images du site : de vrais ecrans de l'application sur l'arche de la marque (cadres.py), une composition par emplacement.
 cadres_mod = _load_module("cadres")
 # Combien de temps durent les bases, par age (content/programme.json, compare a REGLAGES.md par les tests).
@@ -260,9 +262,14 @@ def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 def poser_valeurs(tarifs: dict) -> None:
-    """Les nombres d'une classe, lus une fois dans les tarifs, pour les phrases de toutes les langues (langues.VALEURS)."""
+    """Les nombres que la direction regle (une classe, les visites d'un parent), lus une fois dans les tarifs, pour les phrases
+    de toutes les langues (langues.VALEURS et VALEURS_LANGUES)."""
     c = tarifs_mod.politique_affichee(tarifs)["classes"]
-    langues_mod.poser_valeurs(c["ouvertureMinimum"], c["tailleEnfant"], c["tailleAdulte"], tarifs_mod.offre_individuelle(tarifs))
+    regle = tarifs_mod.regle_visites(tarifs)
+    langues_mod.poser_valeurs(c["ouvertureMinimum"], c["tailleEnfant"], c["tailleAdulte"], tarifs_mod.offre_individuelle(tarifs),
+                              {l: {"visites": visites_mod.clause(regle, l), "visites_article": visites_mod.clause(regle, l, article=True)}
+                               for l in langues_mod.NOMS})
+    tarifs_mod.CLAUSES_VISITES = tuple(visites_mod.clause(r, "fr") for r in (tarifs_mod.VISITES_DECISION, regle))
 
 
 poser_valeurs(tarifs_mod.tarifs_depuis_fichier())   # avant toute construction (tests, apercu d'une page) : ceux du depot
@@ -1224,9 +1231,8 @@ QUESTIONS_ACCUEIL = (
     ("Faut-il un ordinateur ?",
      "Une tablette ou un ordinateur, de préférence : la page du Coran s’y lit mieux. Un téléphone convient aussi."),
     ("Puis-je écouter une séance de mon enfant ?",
-     "Oui, deux visites de deux minutes au plus par séance, soit quatre minutes au plus, lorsque la classe est ouverte"
-     " à l’observation. Une visite quittée avant la fin compte. Votre micro et votre caméra restent coupés. Votre enfant"
-     " et l’enseignant sont prévenus ; les autres élèves ne voient rien."),
+     "Oui, {visites}, lorsque la classe est ouverte à l’observation. Une visite quittée avant la fin compte. Votre micro et"
+     " votre caméra restent coupés. Votre enfant et l’enseignant sont prévenus ; les autres élèves ne voient rien."),
     ("Puis-je m’inscrire pour moi-même ?",
      "Oui, dès {age_adulte} ans, dans une classe d’adultes. Vous vous inscrivez dans l’application, comme pour un enfant."),
     ("Payons-nous avant l’ouverture de la classe ?",
@@ -2130,7 +2136,7 @@ def charger_pages_langue(langue: str, pages_fr: dict[str, dict]) -> dict[str, di
     """Les pages d'une autre langue : memes routes que le francais (en cles), memes sections (memes identifiants, dans le
     meme ordre) : une langue n'existe que complete, jamais de page a moitie traduite. Un article a paraitre, absent du
     francais de cette construction, l'est aussi ici (sa page et les liens qui y menent)."""
-    data = langues_mod.remplir(json.loads(langues_mod.fichier_pages(langue).read_text(encoding="utf-8"), object_pairs_hook=_unique_object))
+    data = langues_mod.remplir(json.loads(langues_mod.fichier_pages(langue).read_text(encoding="utf-8"), object_pairs_hook=_unique_object), langue)
     toutes = data.get("pages")
     if not isinstance(toutes, dict):
         raise ValueError(f"pages.{langue}.json needs a pages object")
