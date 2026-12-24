@@ -51,8 +51,9 @@ espagnol ni en portugais : ces pages montrent l'écran anglais, et la mention so
 6. Relire `site-public/content/images.json` (« captures ») : le texte de remplacement dit ce que l'image montre, dans les cinq langues.
 7. `python3 site-public/partage.py` si la salle a changé : elle est sur l'image envoyée avec un lien. Puis `python3 -m unittest test_films test_cadres` depuis `site-public/tests/`.
 
-**Savoir si un écran a changé, sans rien regarder** : la même application donne les mêmes images, au point près. Si `git status` ne montre rien après l'étape 3, tout est à jour (vérifié
-le 24/12 après #1113 : 4 532 images, aucune différente).
+**Savoir si un écran a changé, sans rien regarder** : la même application donne les mêmes images. Après les étapes 3 et 4, si `git status` ne montre que des `.webm`, rien n'a changé : les
+images fixes et les `.mp4` se refont à l'octet près, un `.webm` porte un numéro tiré au hasard ; ne pas l'enregistrer. Seule la Bibliothèque peut bouger d'une nuance invisible (vérifié le 24/12
+après #1113 et #1121 : 4 532 images, aucune différence qu'on puisse voir).
 
 Dans trois films, un fondu relie deux moments que la vie sépare : les jours avant l'ouverture (`classe`), la réponse de la direction (`attente`), la demande qui avance (`demande`). Dans
 `rejoindre`, les minutes passent plus vite qu'en vrai. Chaque écran, lui, est le vrai.
