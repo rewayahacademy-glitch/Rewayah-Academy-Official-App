@@ -1,7 +1,7 @@
-// Une annonce generale de l'academie figure une seule fois dans la liste d'un
-// tuteur qui a deux Classes. Faux client : deux Classes, une annonce generale A
-// (renvoyee deux fois par la RPC, comme un doublon serveur), une annonce de
-// Classe par Classe.
+// La page d'une Classe ne montre que SES annonces (directeur, 24/12/2026 :
+// « dis-moi pourquoi les annonces ici ? »). Faux client d'un tuteur : deux
+// Classes, une annonce par Classe, et une annonce de toute l'academie que le
+// serveur rendrait si on la lui demandait. Elle a sa place, la cloche.
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/communications/communications_supabase.dart';
@@ -54,8 +54,7 @@ class _Libelles implements LibellesCommunication {
 }
 
 void main() {
-  // Le serveur rend l'annonce generale deux fois (doublon) et les annonces
-  // de Classe telles quelles ; le compteur dit combien d'appels partent.
+  // Le compteur dit quels appels partent.
   late List<String> appels;
   Future<Object?> serveur(String f, Map<String, dynamic> p) async {
     appels.add('$f ${p['p_groupe_id']}');
@@ -104,51 +103,25 @@ void main() {
 
   setUp(() => appels = <String>[]);
 
-  test('deux Classes : l annonce generale A figure une fois par liste, '
-      'avec les annonces de chaque Classe', () async {
+  test('deux Classes : chacune montre ses annonces, jamais celle de toute '
+      'l academie', () async {
     final AnnoncesSupabase port = AnnoncesSupabase(
       serveur,
       libelles: const _Libelles(),
     );
-
     final AnnoncesDeLaClasse premiere = await port.annoncesDeClasse(_classe1);
     final AnnoncesDeLaClasse seconde = await port.annoncesDeClasse(_classe2);
-
-    // Une liste sans doublon, la plus recente d'abord : A, puis l'annonce
-    // de la Classe.
-    expect(premiere.annonces.map((AnnonceClasse a) => a.id), <String>[
-      _generale,
-      _b1,
-    ]);
-    expect(seconde.annonces.map((AnnonceClasse a) => a.id), <String>[
-      _generale,
-      _b2,
-    ]);
-    // A est rendue dans le contexte de la Classe demandee.
-    expect(premiere.annonces.first.classe.id, _classe1);
-    expect(seconde.annonces.first.classe.id, _classe2);
+    expect(premiere.annonces.map((AnnonceClasse a) => a.id), <String>[_b1]);
+    expect(seconde.annonces.map((AnnonceClasse a) => a.id), <String>[_b2]);
+    expect(premiere.annonces.single.classe.id, _classe1);
+    expect(seconde.annonces.single.classe.id, _classe2);
   });
 
-  test('une seule RPC de l academie par lecture de Classe', () async {
+  test('une seule lecture par Classe, celle de la Classe', () async {
     await AnnoncesSupabase(
       serveur,
       libelles: const _Libelles(),
     ).annoncesDeClasse(_classe1);
-    expect(appels, <String>[
-      'com_annonces_de_classe $_classe1',
-      'com_annonces_academie $_classe1',
-    ]);
-  });
-
-  test('une annonce generale presente deux fois ne se rend qu une fois, '
-      'sans perdre les annonces de Classe', () async {
-    final AnnoncesDeLaClasse v = await AnnoncesSupabase(
-      serveur,
-      libelles: const _Libelles(),
-    ).annoncesDeClasse(_classe2);
-    final List<String> ids = v.annonces.map((AnnonceClasse a) => a.id).toList();
-    expect(ids.where((String id) => id == _generale), hasLength(1));
-    expect(ids, contains(_b2));
-    expect(ids.toSet(), hasLength(ids.length));
+    expect(appels, <String>['com_annonces_de_classe $_classe1']);
   });
 }
