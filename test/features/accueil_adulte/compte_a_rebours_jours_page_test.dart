@@ -60,7 +60,7 @@ void main() {
       expect(
         find.textContaining(
           langue == AppLocale.fr
-              ? RegExp(r'^dans [45] jours$')
+              ? RegExp(r'^dans\s[45]\sjours$')
               : RegExp('أيام'),
         ),
         findsOneWidget,

@@ -37,6 +37,7 @@ import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
 import 'package:rewayah_academy/core/suivi/ma_progression.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/capacite_lecture_coran.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
@@ -1211,6 +1212,11 @@ void main() {
       WidgetTester tester,
     ) async {
       List<Override> lues(ReponsePoint reponse) => <Override>[
+        // Le bouton suit l'adresse du lecteur, quelle qu'elle soit : une page
+        // deja ouverte au parent tient ici sa place.
+        cheminLectureCoranProvider.overrideWithValue(
+          Routes.tuteurNotifications,
+        ),
         maProgressionProvider(_a1).overrideWith(
           (Ref _) async => progressionFactice(validees: 5, page: 603),
         ),
@@ -1254,7 +1260,9 @@ void main() {
         expect(find.text(t.tuteur.accueil.derniereSeance), findsNothing);
         if (dossierCapture != null) await capturerVue(tester, 'parent-$nom');
         await _toucher(tester, find.text(c.ouvrirPage));
-        expect(_lieu(routeur), Routes.tcMushaf);
+        expect(_lieu(routeur), Routes.tuteurNotifications);
+        // Empile : le retour rend l'accueil.
+        expect(routeur.canPop(), isTrue);
         await tester.pumpWidget(const SizedBox());
       }
     });
