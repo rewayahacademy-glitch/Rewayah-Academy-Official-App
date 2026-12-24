@@ -24,7 +24,7 @@ Relevé du 24/12/2026, 19 h 01 UTC. Il se met à jour à chaque fusion et à cha
 | Le site au téléphone | #1119, fiche `15` | Au téléphone aussi, les titres se lèvent et les images s'ouvrent sous les yeux ; la page défile sans à-coup | **En ligne** depuis le 24/12, 17 h 54 UTC ; le site servi est identique à `main`, 302 fichiers sur 302. Pas vu sur un vrai téléphone |
 | Vérifier un document | #1122, fiche `16` | Un seul cadre : elle montre le papier, la réponse prend la place de la caméra | **En ligne** depuis le 24/12 à 19 h 01 UTC ; le site servi est identique à `main`, 302 fichiers sur 302 |
 | Écrans animés, l'accueil | #1124, fiche `17` | Elle voit l'application servir, en quelques secondes, dans sa langue | **En ligne** depuis le 24/12 à 19 h 33 UTC ; le site servi est identique à `main`, 326 fichiers sur 326. Pas vu sur un vrai téléphone |
-| Écrans animés, tous les autres | `claude/site-ecrans-suite`, fiche `17` | Chaque écran du site montre ce qu'on y fait : choisir une place, répondre à une question, relire un compte rendu, tourner une page | À relire par le pilote, demande en brouillon |
+| Écrans animés, tous les autres | #1137, `claude/site-ecrans-suite`, fiche `17` | Chaque écran du site montre ce qu'on y fait : choisir une place, répondre à une question, relire un compte rendu, tourner une page | À relire par le pilote, demande en brouillon |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
 | 7. Présence extérieure | #1114, fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun, et une page privée pour le directeur, qui a deux réponses à donner. Rien n'est envoyé |
 

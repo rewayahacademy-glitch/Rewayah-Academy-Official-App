@@ -1,6 +1,6 @@
 # Les écrans animés : chaque écran du site montre une action
 
-**L'accueil (trois écrans) est en ligne depuis le 24/12/2026 à 19 h 33 UTC (#1124). Tous les autres sont prêts dans la demande suivante, à relire par le pilote.**
+**L'accueil (trois écrans) est en ligne depuis le 24/12/2026 à 19 h 33 UTC (#1124). Tous les autres sont prêts dans la demande #1137, à relire par le pilote.**
 Mots du directeur : « Ces écrans pourraient être animés, montrer quelque chose, quelques actions, peut-être de 3 à 4 secondes ou 5, en format GIF ou bien au format que tu penses être
 meilleur pour les sites. »
 
