@@ -1,6 +1,6 @@
 # Le site public : où en est chaque lot
 
-Relevé du 24/12/2026, 14 h 50 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
+Relevé du 24/12/2026, 15 h 40 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
 
 ## D'abord, ce qui est encore faux ou pas prouvé
 
@@ -20,9 +20,9 @@ Relevé du 24/12/2026, 14 h 50 UTC. Il se met à jour à chaque fusion et à cha
 | 1 à 5 : lire, convaincre, langues, être trouvé (les images : ligne suivante) | #1110, `claude/site-lots-1-a-5`, qui remplace #1062, #1069, #1073, #1077 et #1081 | Des textes lisibles, des réponses avant de s'inscrire, un arabe et un anglais écrits dans leur langue, des pages deux fois plus légères | **En ligne** depuis le 24/12 à 14 h 16 UTC, vérifié fichier par fichier (fiches `09` et `13`) |
 | Plus aucun personnage sur le site | Dans #1110 aussi | Elle voit la vraie application partout où une image aide à comprendre, et rien ailleurs | **En ligne** depuis le 24/12, sur ordre du directeur et du pilote (fiche `12`) |
 | Pages juridiques, et huit retouches | Dans #1110 aussi ; remplace #1068 et #1078 pour le site | Des Conditions vraies et claires, version 2026-12-v1 du 24/12, écrites dans chaque langue d'après le contrat des familles | **En ligne** depuis le 24/12 (fiche `11`) |
-| Les visites lues dans les réglages, l'image des lettres, les autres langues relues | #1111, `claude/site-visites-et-lettres` | Le site dira toujours la vraie règle des visites, même si la direction la change ; l'anglais, l'espagnol et le portugais se lisent comme écrits sur place ; les lettres aux organisations montrent la vraie classe | **En brouillon** : le pilote la passe prête ; l'image attend l'accord du directeur (fiche `13`) |
+| Les visites lues dans les réglages, l'image des lettres, les autres langues relues | #1111, `claude/site-visites-et-lettres` | Le site dira toujours la vraie règle des visites, même si la direction la change ; l'anglais, l'espagnol et le portugais se lisent comme écrits sur place ; les lettres aux organisations montrent la vraie classe | **En ligne** depuis le 24/12 à 15 h 24 UTC, vérifié fichier par fichier ; l'image des lettres attend l'accord du directeur (fiche `13`) |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
-| 7. Présence extérieure | Fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun. Rien n'est envoyé, le pilote décide |
+| 7. Présence extérieure | #1114, fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun, et une page privée pour le directeur, qui a deux réponses à donner. Rien n'est envoyé |
 
 ## Arbitré par le pilote, le 24/12
 
@@ -43,8 +43,7 @@ Les 14 jours partent du premier paiement (article 7) ; aucune taxe n'est ajouté
 ## À reprendre plus tard
 
 - **Le jour où la taxe s'allume** (réglage `paiement.taxe_stripe_active`) : la phrase sous les prix (`phrase_monnaie`), les Conditions, partie 4, et le contrat changent ensemble.
-- **Quand la version de la fiche `13` est en ligne** : faire ajouter la clé `observation` à la fonction publique des tarifs. Jamais avant : une clé inconnue fait garder au site les
-  prix du dépôt.
+- **La clé `observation` de la fonction publique des tarifs** : le site l'accepte depuis le 24/12 ; elle est à ajouter à la base, avec la liste blanche de son contrôle (fiche `13`).
 - **Le jour où la règle des visites change** : la phrase des Conditions suit toute seule, leur date de version non. La changer aussi.
 - **Le jour où l'application permet de demander un cours individuel à l'inscription** : passer `demande_individuel` à `inscription` dans
   `content/direction.json`, et changer dans le même lot la phrase près des boutons.
