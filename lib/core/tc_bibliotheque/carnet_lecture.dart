@@ -144,8 +144,14 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
   }
 
   /// Relit le compte : a l'ouverture de la Bibliotheque. Rien ne s'ecrit, sinon
-  /// une lecture deja faite qui n'avait pas pu partir.
-  Future<void> relire() => _echanger(_tour);
+  /// une lecture deja faite qui n'avait pas pu partir. Un ecran l'appelle en se
+  /// construisant ou en partant : rien ne change avant qu'il ait fini.
+  Future<void> relire() async {
+    // Le carnet s'ouvre : il lit le compte de lui-meme.
+    if (!_appareil.isCompleted) return _premiere.future;
+    await _appareil.future;
+    await _echanger(_tour);
+  }
 
   /// La personne vient de lire a cet endroit : sa place est sur l'appareil tout
   /// de suite, sur le compte apres [AppDelais.envoiDeLaPlace] sans autre page.

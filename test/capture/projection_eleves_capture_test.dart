@@ -46,7 +46,11 @@ class _Port implements PortProjectionsEleves {
           IntentionPedagogique.aRevoir,
         ],
       ),
-      'e2': LigneProjectionEleve(studentId: 'e2', pageReprise: 7),
+      'e2': LigneProjectionEleve(
+        studentId: 'e2',
+        pageReprise: 7,
+        avecUnParent: true,
+      ),
     };
   }
 }

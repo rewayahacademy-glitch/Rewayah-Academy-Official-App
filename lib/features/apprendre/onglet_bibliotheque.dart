@@ -24,6 +24,8 @@ import '../../core/tc_bibliotheque/carnet_lecture.dart';
 import '../../core/tc_bibliotheque/library_resource.dart'
     show RayonBibliotheque;
 import '../../core/tc_bibliotheque/ma_lecture.dart' show PlaceLecture;
+import '../../core/tc_bibliotheque/ouvrir_ressource.dart'
+    show aSonLecteurProvider;
 import '../../core/tc_telechargement/port_etat_offline.dart' show EtatOffline;
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state.dart';
@@ -162,9 +164,31 @@ class _OngletEtat extends ConsumerState<OngletBibliotheque> {
           lecture: pageEnMots(ref, places[ressourceDuDocument(d)]),
         ),
     ];
+    final bool sansReseau = ref.watch(horsLigneProvider).value ?? false;
+    // Un document qui a son lecteur s'ouvre aussi sans reseau ; un fichier, s'il
+    // est garde sur l'appareil. Sinon la carte dit pourquoi.
+    bool ouvrable(DocumentPlanche d) =>
+        !sansReseau ||
+        switch (d.ouverture) {
+          OuvrirDansLApplication(version: String()) =>
+            ref.watch(aSonLecteurProvider)(d.id) ||
+                etats[d.id] == EtatOffline.telecharge ||
+                etats[d.id] == EtatOffline.enCache,
+          _ => true,
+        };
     return PlancheDocuments(
-      tete: (Future<void> Function(DocumentPlanche) ouvrir) =>
-          BlocReprendre(documents: habilles, ouvrir: ouvrir),
+      tete: (Future<void> Function(DocumentPlanche) ouvrir) => BlocReprendre(
+        documents: <DocumentPlanche>[
+          for (final DocumentPlanche d in habilles)
+            ouvrable(d)
+                ? d
+                : d.avec(
+                    raisonIndisponible:
+                        t.tc.bibliotheque.message.horsLigneNonTelecharge,
+                  ),
+        ],
+        ouvrir: ouvrir,
+      ),
       rubriqueClasse: rubrique,
       rayons:
           ref.watch(rayonsApprendreProvider).value ??

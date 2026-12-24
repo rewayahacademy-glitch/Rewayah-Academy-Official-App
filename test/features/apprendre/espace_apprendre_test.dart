@@ -1094,6 +1094,7 @@ void main() {
     List<Override> catalogue(
       List<LibraryResource> ressources, {
       LibraryResource? aReprendre,
+      FauxMaLecture? compte,
       Map<String, EtatOffline> etats = const <String, EtatOffline>{},
     }) => <Override>[
       portCatalogueProvider.overrideWithValue(
@@ -1101,14 +1102,15 @@ void main() {
       ),
       portEtatOfflineProvider.overrideWithValue(EtatsFixes(etats)),
       portMaLectureProvider.overrideWithValue(
-        FauxMaLecture(
-          moi: LectureDe(
-            places: placesDe(<PlaceLecture>[
-              if (aReprendre != null)
-                PlaceLecture(ressource: aReprendre.id, le: DateTime.now()),
-            ]),
-          ),
-        ),
+        compte ??
+            FauxMaLecture(
+              moi: LectureDe(
+                places: placesDe(<PlaceLecture>[
+                  if (aReprendre != null)
+                    PlaceLecture(ressource: aReprendre.id, le: DateTime.now()),
+                ]),
+              ),
+            ),
       ),
     ];
 
@@ -1178,12 +1180,9 @@ void main() {
       await monterApprendre(
         tester,
         profil: ProfilApprendre.mineurGuide,
-        autres: <Override>[
-          ...catalogue(<LibraryResource>[ressource('livre')]),
-          portMaLectureProvider.overrideWithValue(
-            FauxMaLecture()..panne = true,
-          ),
-        ],
+        autres: catalogue(<LibraryResource>[
+          ressource('livre'),
+        ], compte: FauxMaLecture()..panne = true),
       );
       expect(carte, findsNothing);
       expect(find.byKey(PlancheDocuments.cleDocument('livre')), findsOneWidget);

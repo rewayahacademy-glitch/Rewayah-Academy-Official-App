@@ -31,6 +31,9 @@ import '../../support/livres_du_site.dart';
 
 late StockagePreferencesMemoire _appareil;
 
+/// Le livre est ouvert, ou l'on est revenu a la Bibliotheque.
+final ValueNotifier<bool> _livreOuvert = ValueNotifier<bool>(true);
+
 PlaceLecture _arrete(LivreClasse livre, int page) {
   final VoletLivre volet = const ReglageLivre().plan(livre).voletDe(page);
   return PlaceLecture(
@@ -52,9 +55,15 @@ Future<void> _ouvrir(
   bool attendre = true,
 }) async {
   fixerVueCapture(tester, const Size(390, 844), 1);
+  _livreOuvert.value = true;
   await tester.pumpWidget(
     hoteCapture(
-      LecteurLivrePage(livre: livre, onRetour: () {}),
+      ValueListenableBuilder<bool>(
+        valueListenable: _livreOuvert,
+        builder: (BuildContext _, bool ouvert, Widget? _) => ouvert
+            ? LecteurLivrePage(livre: livre, onRetour: () {})
+            : const SizedBox.shrink(),
+      ),
       surcharges: <Override>[
         feuilleEnseignantPermiseProvider.overrideWithValue(false),
         accesLivreClasseProvider.overrideWith(
@@ -156,10 +165,12 @@ void main() {
     await _suivante(tester);
     await tester.pump(AppDelais.pageLue);
     // Le livre se ferme : la place part sans attendre.
-    await tester.pumpWidget(const SizedBox.shrink());
+    _livreOuvert.value = false;
+    await tester.pump();
     await tester.pump();
     expect(_gardee(compte, LivreClasse.priere), 3);
 
+    await tester.pumpWidget(const SizedBox.shrink());
     _appareil = StockagePreferencesMemoire();
     await _ouvrir(tester, LivreClasse.priere, compte);
     expect(_page(tester).numero, 3);
