@@ -14778,7 +14778,8 @@
   "argent": {
     "transparence": {
       "titre": "Nos prix, en toute transparence",
-      "lien": "Nos prix, en toute transparence",
+      "lien": "Voir nos prix, en toute transparence",
+      "base": "Ces pourcentages sont calculés pour {total} élèves. Nous n'y sommes pas encore\u00a0: aujourd'hui, l'académie n'est pas rentable.",
       "intro": "Voici ce que devient chaque paiement d'un élève, poste par poste, en pourcentages.",
       "repartitionTitre": "Où va chaque paiement",
       "version": "Estimation pour les prix en vigueur à partir du {date}.",
@@ -14799,8 +14800,21 @@
         "impotSocietes": "Impôt sur les sociétés",
         "benefice": "Bénéfice de l'académie"
       },
+      "enseignantParPublic": "{enfant}\u00a0% pour un élève enfant, {adulte}\u00a0% pour un élève adulte\u00a0; {moyenne}\u00a0% en moyenne",
+      "details": {
+        "fraisCarteChange": "Stripe, qui reçoit les paiements par carte",
+        "fraisEnvoiPaie": "Wise, qui verse la paie des enseignants",
+        "visioconference": "La salle vidéo des cours (LiveKit)",
+        "applicationHebergement": "Base de données, comptes et messages (Supabase)\u00a0; hébergement de l'application et du site, offre payante (Vercel)\u00a0; assistant IA (Claude, d'Anthropic)\u00a0; nom du site\u00a0; frais de banque",
+        "emails": "Courriels de l'application (Resend) et courriels de l'académie (Google Workspace)",
+        "stockage": "Les fichiers de l'application (Cloudflare)",
+        "comptabilite": "La tenue des comptes de l'académie",
+        "developpement": "La construction et l'entretien de l'application",
+        "administration": "La gestion de l'académie\u00a0; la société à Londres, son adresse et sa déclaration annuelle\u00a0; le numéro de téléphone (Telnyx)"
+      },
       "posteSemantique": "{poste}\u00a0: {part} du paiement de l'élève",
-      "estimation": "Ces pourcentages sont une estimation, calculée pour {enfants} enfants et {adultes} adultes, chacun au plein tarif et présent à chaque séance. Ils sont revus à chaque nouvelle version des prix.",
+      "rangement": "Ces parts sont une estimation. La société à Londres, le numéro de téléphone et les courriels de l'académie sont rangés dans la ligne la plus proche.",
+      "estimation": "Le calcul compte {enfants} enfants et {adultes} adultes, chacun au plein tarif et présent à chaque séance. Il est revu à chaque nouvelle version des prix.",
       "magasinsTitre": "Pourquoi l'application n'est pas sur l'App Store ni sur Google Play",
       "magasinsPhrase": "Ces magasins prennent de 15 à 30\u00a0% de chaque paiement. L'académie ne peut pas supporter ces frais sans augmenter ses prix. Le paiement se fait donc sur le web.",
       "taxesTitre": "Les taxes",
@@ -14808,7 +14822,7 @@
       "hausseTitre": "Les prix peuvent augmenter",
       "haussePhrase": "Nos prix dépendent du coût des services que nous utilisons et de l'inflation. Si ces coûts augmentent, l'académie devra ajuster ses prix. Elle vous préviendra avant le paiement suivant, et vous pourrez arrêter si le nouveau prix ne vous convient pas.",
       "montantsTitre": "Les montants exacts",
-      "montantsPhrase": "Cette page ne donne que des pourcentages\u00a0: les montants changent chaque mois avec le nombre d'élèves. Qui veut les montants exacts les demande à l'administration.",
+      "montantsPhrase": "Cette page ne donne que des pourcentages\u00a0: les montants changent chaque mois avec le nombre d'élèves. Qui veut les montants exacts les demande à la direction.",
       "indisponibleTitre": "La répartition des prix ne peut pas être lue",
       "indisponiblePhrase": "Elle sera affichée ici dès qu'elle sera disponible.",
       "erreurTitre": "La répartition des prix n'a pas pu être lue",

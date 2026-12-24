@@ -14790,7 +14790,8 @@
   "argent": {
     "transparence": {
       "titre": "Our prices, in full transparency",
-      "lien": "Our prices, in full transparency",
+      "lien": "See our prices, in full transparency",
+      "base": "These percentages are based on {total} students. We are not there yet: today, the academy is not profitable.",
       "intro": "Here is what becomes of each student payment, item by item, in percentages.",
       "repartitionTitre": "Where each payment goes",
       "version": "Estimate for the prices in force from {date}.",
@@ -14811,8 +14812,21 @@
         "impotSocietes": "Corporate tax",
         "benefice": "Academy profit"
       },
+      "enseignantParPublic": "{enfant}% for a child, {adulte}% for an adult; {moyenne}% on average",
+      "details": {
+        "fraisCarteChange": "Stripe, which takes card payments",
+        "fraisEnvoiPaie": "Wise, which pays our teachers",
+        "visioconference": "The video classroom (LiveKit)",
+        "applicationHebergement": "Database, accounts and messages (Supabase); paid hosting for the app and the website (Vercel); the AI assistant (Claude, by Anthropic); the website's name; bank fees",
+        "emails": "Emails from the app (Resend) and from the academy (Google Workspace)",
+        "stockage": "The app's files (Cloudflare)",
+        "comptabilite": "Keeping the academy's books",
+        "developpement": "Building the app and keeping it running",
+        "administration": "Running the academy; the London company, with its address and annual filing; the phone number (Telnyx)"
+      },
       "posteSemantique": "{poste}: {part} of the student's payment",
-      "estimation": "These percentages are an estimate, calculated for {enfants} children and {adultes} adults, each at full price and present at every session. They are reviewed with each new version of the prices.",
+      "rangement": "These shares are an estimate. The London company, the phone number and the academy's emails are counted under the closest item.",
+      "estimation": "We counted {enfants} children and {adultes} adults, each paying full price and attending every session. We go over the figures again whenever our prices change.",
       "magasinsTitre": "Why the app is not on the App Store or Google Play",
       "magasinsPhrase": "Those stores take 15 to 30% of every payment. The academy cannot bear these fees without raising its prices. Payment is therefore made on the web.",
       "taxesTitre": "Taxes",
@@ -14820,7 +14834,7 @@
       "hausseTitre": "Prices may rise",
       "haussePhrase": "Our prices depend on the cost of the services we use and on inflation. If these costs rise, the academy will have to adjust its prices. It will warn you before the next payment, and you may stop if the new price does not suit you.",
       "montantsTitre": "The exact amounts",
-      "montantsPhrase": "This page gives percentages only: amounts change every month with the number of students. Anyone who wants the exact amounts can ask the administration.",
+      "montantsPhrase": "This page gives percentages only: amounts change every month with the number of students. Anyone who wants the exact amounts can ask the management.",
       "indisponibleTitre": "The price breakdown cannot be read",
       "indisponiblePhrase": "It will be shown here as soon as it is available.",
       "erreurTitre": "The price breakdown could not be read",

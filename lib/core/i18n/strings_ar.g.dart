@@ -14072,16 +14072,20 @@ class _Traductions$argent$transparence$ar extends Traductions$argent$transparenc
 
 	// Translations
 	@override String get titre => 'أسعارنا بكل شفافية';
-	@override String get lien => 'أسعارنا بكل شفافية';
-	@override String get intro => 'هكذا يتوزع كل دفعة يدفعها الطالب، بندًا بندًا، بالنسب المئوية.';
+	@override String get lien => 'اطّلع على أسعارنا بكل شفافية';
+	@override String base({required Object total}) => 'حُسبت هذه النسب على أساس ⁨${total}⁩ طالب. ولم نبلغ هذا العدد بعد، فالأكاديمية لا تحقّق ربحًا إلى اليوم.';
+	@override String get intro => 'هكذا تتوزّع كل دفعة يدفعها الطالب، بندًا بندًا، بالنسب المئوية.';
 	@override String get repartitionTitre => 'أين تذهب كل دفعة';
 	@override String version({required Object date}) => 'تقدير للأسعار المعمول بها ابتداءً من ⁨${date}⁩.';
-	@override String part({required Object valeur}) => '⁨${valeur}⁩ ٪';
+	@override String part({required Object valeur}) => '⁨${valeur}⁩ ٪';
 	@override String get virgule => '٫';
 	@override String get total => 'المجموع';
 	@override late final _Traductions$argent$transparence$postes$ar postes = _Traductions$argent$transparence$postes$ar._(_root);
+	@override String enseignantParPublic({required Object enfant, required Object adulte, required Object moyenne}) => '⁨${enfant}⁩ ٪ عن الطالب الطفل، ⁨${adulte}⁩ ٪ عن الطالب من الكبار، والمتوسط ⁨${moyenne}⁩ ٪';
+	@override late final _Traductions$argent$transparence$details$ar details = _Traductions$argent$transparence$details$ar._(_root);
 	@override String posteSemantique({required Object poste, required Object part}) => '⁨${poste}⁩: ⁨${part}⁩ من دفعة الطالب';
-	@override String estimation({required Object enfants, required Object adultes}) => 'هذه النسب تقدير، محسوب على أساس ⁨${enfants}⁩ طفلًا و⁨${adultes}⁩ بالغًا، كلٌّ منهم بالسعر الكامل وحاضر في كل حصة. وتُراجَع مع كل إصدار جديد للأسعار.';
+	@override String get rangement => 'هذه النسب تقديرية. وقد أدرجنا الشركة في لندن ورقم الهاتف وبريد الأكاديمية ضمن أقرب بند إليها.';
+	@override String estimation({required Object enfants, required Object adultes}) => 'بُني الحساب على ⁨${enfants}⁩ من الأطفال و⁨${adultes}⁩ من الكبار، يدفع كلٌّ منهم السعر الكامل ويحضر كل الحصص. ونراجعه كلما تغيّرت الأسعار.';
 	@override String get magasinsTitre => 'لماذا لا يوجد التطبيق على App Store ولا على Google Play';
 	@override String get magasinsPhrase => 'تأخذ هذه المتاجر من 15 إلى 30 ٪ من كل دفعة. ولا تستطيع الأكاديمية تحمّل هذه الرسوم دون رفع أسعارها. لذلك يتم الدفع عبر الويب.';
 	@override String get taxesTitre => 'الضرائب';
@@ -30004,7 +30008,7 @@ class _Traductions$argent$transparence$postes$ar extends Traductions$argent$tran
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get enseignant => 'معلّم الصف';
+	@override String get enseignant => 'معلّم الفصل';
 	@override String get fraisCarteChange => 'رسوم الدفع بالبطاقة وتحويل العملة';
 	@override String get fraisEnvoiPaie => 'رسوم إرسال أجور المعلّمين';
 	@override String get visioconference => 'الاتصال المرئي';
@@ -30016,6 +30020,24 @@ class _Traductions$argent$transparence$postes$ar extends Traductions$argent$tran
 	@override String get administration => 'إدارة الأكاديمية';
 	@override String get impotSocietes => 'ضريبة الشركات';
 	@override String get benefice => 'ربح الأكاديمية';
+}
+
+// Path: argent.transparence.details
+class _Traductions$argent$transparence$details$ar extends Traductions$argent$transparence$details$fr {
+	_Traductions$argent$transparence$details$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get fraisCarteChange => 'تستلم ⁨Stripe⁩ المدفوعات بالبطاقة';
+	@override String get fraisEnvoiPaie => 'تصل أجور المعلّمين عن طريق ⁨Wise⁩';
+	@override String get visioconference => 'قاعة الدروس بالفيديو (⁨LiveKit⁩)';
+	@override String get applicationHebergement => 'قاعدة البيانات والحسابات والرسائل (⁨Supabase⁩)، واستضافة التطبيق والموقع باشتراك مدفوع (⁨Vercel⁩)، والمساعد الذكي (⁨Claude⁩ من ⁨Anthropic⁩)، واسم الموقع، ورسوم البنك';
+	@override String get emails => 'رسائل التطبيق (⁨Resend⁩) وبريد الأكاديمية (⁨Google Workspace⁩)';
+	@override String get stockage => 'حفظ ملفات التطبيق (⁨Cloudflare⁩)';
+	@override String get comptabilite => 'مسك حسابات الأكاديمية';
+	@override String get developpement => 'بناء التطبيق وصيانته';
+	@override String get administration => 'تسيير شؤون الأكاديمية، والشركة في لندن بعنوانها وتصريحها السنوي، ورقم الهاتف (⁨Telnyx⁩)';
 }
 
 // Path: juridique.mentions.s1
