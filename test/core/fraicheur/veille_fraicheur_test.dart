@@ -282,40 +282,42 @@ void main() {
 
   // Relecteur de la PR 1116 : « La derniere fois », la page et le chemin
   // restaient figes jusqu'a la relance.
-  test('« La derniere fois », la page et le chemin suivent une seance, et le '
-      'retour dans l application', () async {
-    int historiques = 0;
-    int progressions = 0;
-    final ProviderContainer app = ProviderContainer(
-      overrides: <Override>[
-        portVisibiliteProvider.overrideWithValue(visibilite),
-        sourceSessionProvider.overrideWithValue(_SourcePilotee(session)),
-        portVeilleProvider.overrideWithValue(veille),
-        serviceReseauProvider.overrideWithValue(reseau),
-        historiqueSeancesProvider('e1').overrideWith((Ref _) async {
-          historiques++;
-          return null;
-        }),
-        maProgressionProvider('e1').overrideWith((Ref _) async {
-          progressions++;
-          return null;
-        }),
-      ],
-    );
-    addTearDown(app.dispose);
-    app
-      ..listen(sessionProvider, (_, _) {})
-      ..listen(veilleFraicheurProvider, (_, _) {})
-      ..listen(historiqueSeancesProvider('e1'), (_, _) {})
-      ..listen(maProgressionProvider('e1'), (_, _) {});
-    await connecter('p1');
-    final (int h, int p) = (historiques, progressions);
-    for (final StreamController<SignalVeille> ecoute in veille.ecoutes) {
-      ecoute.add(const ChangementTable('sessions'));
-    }
-    await pumpEventQueue();
-    expect((historiques, progressions), (h + 1, p + 1));
-  });
+  test(
+    '« La derniere fois », la page et le chemin suivent une seance',
+    () async {
+      int historiques = 0;
+      int progressions = 0;
+      final ProviderContainer app = ProviderContainer(
+        overrides: <Override>[
+          portVisibiliteProvider.overrideWithValue(visibilite),
+          sourceSessionProvider.overrideWithValue(_SourcePilotee(session)),
+          portVeilleProvider.overrideWithValue(veille),
+          serviceReseauProvider.overrideWithValue(reseau),
+          historiqueSeancesProvider('e1').overrideWith((Ref _) async {
+            historiques++;
+            return null;
+          }),
+          maProgressionProvider('e1').overrideWith((Ref _) async {
+            progressions++;
+            return null;
+          }),
+        ],
+      );
+      addTearDown(app.dispose);
+      app
+        ..listen(sessionProvider, (_, _) {})
+        ..listen(veilleFraicheurProvider, (_, _) {})
+        ..listen(historiqueSeancesProvider('e1'), (_, _) {})
+        ..listen(maProgressionProvider('e1'), (_, _) {});
+      await connecter('p1');
+      final (int h, int p) = (historiques, progressions);
+      for (final StreamController<SignalVeille> ecoute in veille.ecoutes) {
+        ecoute.add(const ChangementTable('sessions'));
+      }
+      await pumpEventQueue();
+      expect((historiques, progressions), (h + 1, p + 1));
+    },
+  );
 
   // Appareil appaire : l'accueil de l'eleve en Interface guidee suit lui aussi
   // les classes et les seances.

@@ -1353,6 +1353,36 @@ void main() {
     });
   });
 
+  // La carte de l'accueil ne dit plus le rang, le public ni la duree : ils se
+  // lisent sur la page de la classe (essais et captures P6, 24/12/2026).
+  testWidgets('la page de la classe dit le rang, le public et la duree de la '
+      'seance', (WidgetTester tester) async {
+    final DateTime debut = instantServeurFige.add(const Duration(days: 2));
+    await _monter(
+      tester,
+      depart: Routes.classePour('classe-a', eleveId: _a1),
+      taille: const Size(390, 3000),
+      seances: <SeanceFamille>[
+        SeanceFamille(
+          seanceId: 's14',
+          eleveId: _a1,
+          debutUtc: debut,
+          finPrevueUtc: debut.add(const Duration(minutes: 45)),
+          enseignant: const EnseignantSeance(prenom: 'Enseignant X'),
+          heureFoyer: heureRendue('Europe/Paris', 'Paris', '18:00'),
+          numero: 14,
+        ),
+      ],
+    );
+    expect(find.byKey(ClesSeance.numero), findsOneWidget);
+    expect(find.byKey(ClesSeance.public), findsWidgets);
+    expect(find.text(LibellesGroupe.dureeLibelle), findsOneWidget);
+    expect(
+      find.text(LibellesGroupe.dureeSeule(const Duration(minutes: 45))),
+      findsOneWidget,
+    );
+  });
+
   group('Le rendez-vous : les liens que la carte remplace', () {
     final HistoriqueSeances? passee = HistoriqueSeances.depuisLecture(
       <String, Object?>{

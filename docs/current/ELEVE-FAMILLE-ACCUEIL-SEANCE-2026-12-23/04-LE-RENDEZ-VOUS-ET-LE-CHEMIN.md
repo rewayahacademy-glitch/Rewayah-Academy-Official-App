@@ -14,9 +14,11 @@ Suite du constat de la PR #1072. Dessins 1, 2 et 5 retenus par le pilote le 24/1
 | Ligne | Quand elle s'affiche |
 | :-- | :-- |
 | La classe et l'enseignant, l'heure en grand, « dans 4 min » | Toujours. Demain : « Demain à 18:00 » ; plus tard : « Lundi à 18:00 », « dans 4 jours » |
+| « Heure de Paris », ou « Heure de cet appareil » | Toujours : le jour et l'heure viennent de la même source, le serveur |
+| « Séance en direct », sinon « C'est l'heure du cours » | Une fois l'heure passée ; « en direct » seulement si l'enseignant est là |
 | « Votre enseignant est en classe. » | Quand le serveur le dit |
 | « La dernière fois, lundi 5 octobre : Karim a suivi » (parent) | Quand l'enseignant a envoyé son point. S'il a noté « à renforcer » : « Relire ce qui a été vu », jamais un reproche |
-| « On reprend : page 602, Quraych », « Ouvrir la page » | Quand la page est connue |
+| « On reprend : page 602 », « Ouvrir la page » | Quand la page est connue. Le nom de la sourate seulement si la page n'en porte qu'une |
 | « À revoir avant le cours », « Réviser » | Quand un passage est donné |
 | « Votre premier cours » et la première étape | Avant la première séance |
 
@@ -40,7 +42,10 @@ Une ligne sans fait ne s'affiche pas. Le parent ne lit jamais un autre enfant de
 
 Ne bougent pas : « Rejoindre », sa couleur et sa place ; la lumière violette de la carte de l'enfant à l'heure du cours ; la barre de navigation.
 
-## 4. Quand ça ne marche pas
+## 4. Quand ça se met à jour, et quand ça ne marche pas
+
+La dernière fois, la page et le chemin se relisent quand une séance change, au retour dans l'application et quand on tire la page. Un point de fin de
+séance qui n'écrit rien dans les séances n'est vu qu'au retour ou au geste.
 
 Si la dernière séance, la page ou le chemin ne se lisent pas, leur ligne ou leur carte manque ; l'heure et « Rejoindre » restent. Aucune
 migration : tout vient de lectures qui existent déjà.
