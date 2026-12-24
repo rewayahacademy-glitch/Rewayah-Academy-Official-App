@@ -238,7 +238,9 @@ void main() {
         _surcharges(),
         direction: TextDirection.rtl,
       );
-      expect(find.text('Le Coran'), findsOneWidget);
+      // Le serveur n'a que le titre francais ; le Coran se nomme en arabe.
+      expect(find.text('Le Coran'), findsNothing);
+      expect(find.text(t.apprendre.bibliotheque.coran.titre), findsWidgets);
       expect(find.text(t.tc.bibliotheque.type.audio), findsWidgets);
       expect(t.tc.bibliotheque.type.audio, 'صوت');
       expect(_textes(tester).where(_motSupport.hasMatch), isEmpty);
@@ -453,11 +455,17 @@ void main() {
       final GoRouter r = await monterEnseignant(tester, _surcharges());
       await tester.tap(
         find.bySemanticsLabel(
-          t.tc.bibliotheque.action.details(titre: 'Le Coran'),
+          t.tc.bibliotheque.action.details(titre: 'Le livre de lecture'),
         ),
       );
       await stabiliser(tester);
-      expect(chemin(r), '${Routes.tcBibliotheque}/coran');
+      expect(chemin(r), '${Routes.tcBibliotheque}/pdf');
+      // Le Coran n'a pas ce second bouton (sa couverture l'ouvre) ; sa page
+      // reste a son adresse.
+      r.go('${Routes.tcBibliotheque}/coran');
+      await stabiliser(tester);
+      expect(find.text('Le Coran'), findsWidgets);
+      expect(find.text(t.tc.bibliotheque.offline.indisponible), findsNothing);
       final RegExp technique = RegExp('pageable|searchable|madina|hafs-604');
       expect(_textes(tester).where(technique.hasMatch), isEmpty);
       expect(

@@ -254,49 +254,43 @@ class _Corps extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    dirigerContenuArabe(
+                    // Le titre de la ressource : un cran sous le titre d'ecran
+                    // de la page, jamais a la meme taille.
+                    TexteContenu(
                       r.title,
+                      style: palette.surfaceRaised.applyTo(
+                        textes.titleLarge ?? const TextStyle(),
+                      ),
+                    ),
+                    if (enPlusDe(r) case final String enPlus) ...<Widget>[
+                      Ecart.vXs,
                       Text(
-                        r.title,
-                        // Le titre de la ressource : un cran sous le titre
-                        // d'ecran de la page, jamais a la meme taille. Un titre
-                        // arabe (contenu) se rend dans la police du Coran.
-                        style: styleContenuArabe(
-                          r.title,
-                          palette.surfaceRaised.applyTo(
-                            textes.titleLarge ?? const TextStyle(),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Ecart.vXs,
-                    Text(
-                      _sousTitre(r),
-                      style: palette.inkMuted.applyTo(
-                        textes.bodySmall ?? const TextStyle(),
-                      ),
-                    ),
-                    if ((r.description ?? '').trim().isNotEmpty) ...<Widget>[
-                      Ecart.vSm,
-                      dirigerContenuArabe(
-                        r.description!,
-                        Text(
-                          r.description!.trim(),
-                          style: styleContenuArabe(
-                            r.description!,
-                            textes.bodyMedium,
-                          ),
+                        enPlus,
+                        style: palette.inkMuted.applyTo(
+                          textes.bodySmall ?? const TextStyle(),
                         ),
                       ),
                     ],
-                    Ecart.vSm,
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: StatusPill(
-                        libelle: libelleOffline(detail.etatOffline),
-                        ton: CarteRessource.tonDe(detail.etatOffline),
+                    if ((r.description ?? '').trim().isNotEmpty) ...<Widget>[
+                      Ecart.vSm,
+                      TexteContenu(
+                        r.description!.trim(),
+                        style: textes.bodyMedium ?? const TextStyle(),
                       ),
-                    ),
+                    ],
+                    // « Indisponible » n'aide personne : la page dit deja
+                    // comment lire le document.
+                    if (detail.etatOffline !=
+                        EtatOffline.indisponible) ...<Widget>[
+                      Ecart.vSm,
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: StatusPill(
+                          libelle: libelleOffline(detail.etatOffline),
+                          ton: CarteRessource.tonDe(detail.etatOffline),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -402,11 +396,4 @@ class _Corps extends StatelessWidget {
   }
 
   static final RegExp _codeInterne = RegExp(r'^[A-Z][A-Z0-9_-]*$');
-
-  /// Le type et la rubrique, comme sur la carte. Le code de l'edition et celui
-  /// de la langue sont pour la machine : ils ne s'affichent pas.
-  static String _sousTitre(LibraryResource r) => <String>[
-    libelleTypeRessource(r.resourceType),
-    if (r.category.isNotEmpty) r.category,
-  ].join(' · ');
 }

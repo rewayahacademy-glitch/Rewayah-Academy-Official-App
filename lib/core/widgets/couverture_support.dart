@@ -72,6 +72,9 @@ class CouvertureSupport extends StatelessWidget {
   /// Le rapport largeur sur hauteur : celui d'un livre, jamais un carre.
   static const double rapport = 3 / 4;
 
+  /// En dessous, une couverture est petite (une ligne de liste).
+  static const double largeurPetite = 96;
+
   /// La part du blanc reprise par le dos et le filet de l'academie.
   static const double opaciteFilet = 0.36;
 

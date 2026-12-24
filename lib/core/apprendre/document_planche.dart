@@ -10,6 +10,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '../tc_bibliotheque/couverture_ressource.dart';
+import '../tc_bibliotheque/couvertures_livres.dart' show MotsDocument;
 import '../widgets/status_pill.dart' show TonEtat;
 
 /// Les types que l'eleve peut filtrer (charte, partie 11 : document, audio,
@@ -39,8 +40,8 @@ enum RayonPlanche {
   /// de nombre. Le Coran en est un.
   documentsDesCours,
 
-  /// En bas : « Pour aller plus loin ». Rien n'y est vendu : on prepare la
-  /// place, sans prix.
+  /// En bas : « Pour aller plus loin ». Rien n'y est vendu : apres ses
+  /// documents, les emplacements des livres a venir, sans prix ni date.
   pourAllerPlusLoin,
 }
 
@@ -63,6 +64,13 @@ class OuvrirDansLApplication extends OuvertureDocument {
 
   /// L'adresse du routeur.
   final String chemin;
+}
+
+/// Un livre a venir : rien ne s'ouvre, un appui dit « Bientôt ».
+@immutable
+class Bientot extends OuvertureDocument {
+  /// Cree l'ouverture.
+  const Bientot();
 }
 
 /// L'etat hors ligne d'un document, tel que le dit la Bibliotheque une : un
@@ -94,6 +102,8 @@ class DocumentPlanche {
     this.couverture,
     this.aVignetteDeposee = false,
     this.horsLigne,
+    this.raisonIndisponible,
+    this.motsDeLApplication = false,
   });
 
   /// Son identifiant, stable (cle des widgets et des tests).
@@ -104,6 +114,11 @@ class DocumentPlanche {
 
   /// Sa description, ou `null` : jamais inventee.
   final String? description;
+
+  /// Vrai quand le titre et la description sont ecrits par l'application, dans
+  /// la langue de la personne : ils gardent la police et le sens de
+  /// l'interface. Faux : c'est le contenu du document.
+  final bool motsDeLApplication;
 
   /// Son type.
   final TypeDocumentPlanche type;
@@ -126,20 +141,31 @@ class DocumentPlanche {
   /// (telecharge, en cours, en cache), ou `null` : rien a dire.
   final HorsLigneDocument? horsLigne;
 
-  /// Ce document avec sa vignette complete et/ou son etat hors ligne.
-  DocumentPlanche avec({Widget? vignette, HorsLigneDocument? horsLigne}) =>
-      DocumentPlanche(
-        id: id,
-        titre: titre,
-        type: type,
-        rayon: rayon,
-        ouverture: ouverture,
-        description: description,
-        vignette: vignette ?? this.vignette,
-        couverture: couverture,
-        aVignetteDeposee: aVignetteDeposee,
-        horsLigne: horsLigne ?? this.horsLigne,
-      );
+  /// Pourquoi le document ne s'ouvre pas maintenant, en une phrase ; `null` :
+  /// il s'ouvre.
+  final String? raisonIndisponible;
+
+  /// Ce document avec ses mots dans la langue de la personne, sa vignette
+  /// complete, son etat hors ligne et ce qui l'empeche de s'ouvrir.
+  DocumentPlanche avec({
+    MotsDocument? mots,
+    Widget? vignette,
+    HorsLigneDocument? horsLigne,
+    String? raisonIndisponible,
+  }) => DocumentPlanche(
+    id: id,
+    titre: mots?.titre ?? titre,
+    type: type,
+    rayon: rayon,
+    ouverture: ouverture,
+    description: mots == null ? description : mots.description,
+    motsDeLApplication: mots?.deLApplication ?? motsDeLApplication,
+    vignette: vignette ?? this.vignette,
+    couverture: couverture,
+    aVignetteDeposee: aVignetteDeposee,
+    horsLigne: horsLigne ?? this.horsLigne,
+    raisonIndisponible: raisonIndisponible ?? this.raisonIndisponible,
+  );
 
   /// La couverture calculee d'un document, pour la vignette par defaut d'un
   /// livre (le Coran garde la sienne). `null` : la vignette par defaut du type

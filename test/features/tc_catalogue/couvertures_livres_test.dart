@@ -10,6 +10,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/contenu_arabe.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/couverture_ressource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/couvertures_livres.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
@@ -32,7 +33,7 @@ Future<void> _lire(
 ) => tester.runAsync(() async {
   for (final CouvertureLivre c in livres) {
     final Completer<void> lue = Completer<void>();
-    ResizeImage(FileImage(_fichier(c)), width: pixels.ceil())
+    ResizeImage(FileImage(_fichier(c)), width: ImageLivre.palier(pixels))
         .resolve(ImageConfiguration.empty)
         .addListener(
           ImageStreamListener(
@@ -129,6 +130,45 @@ void main() {
     expect(de('x'), isNull);
   });
 
+  test(
+    'les six livres ont leurs mots dans la langue de la personne ; en '
+    'francais, ceux du serveur ; tout autre document garde les siens',
+    () async {
+      for (final AppLocale langue in AppLocale.values) {
+        await LocaleSettings.setLocale(langue);
+        for (final CouvertureLivre c in CouvertureLivre.values) {
+          final int? n = c.numero;
+          final MotsDocument mots = motsDuDocument(
+            id: n == null ? 'x' : _id(n),
+            type: n == null ? TypeRessource.quran : TypeRessource.lecon,
+            titre: 'Titre du serveur',
+            description: 'Texte du serveur.',
+          );
+          final bool francais = langue == AppLocale.fr;
+          final String raison = '$langue, ${c.name}';
+          expect(mots.deLApplication, !francais, reason: raison);
+          expect(mots.titre == 'Titre du serveur', francais, reason: raison);
+          expect(
+            mots.description == 'Texte du serveur.',
+            francais,
+            reason: raison,
+          );
+          for (final String texte in <String>[mots.titre, mots.description!]) {
+            expect(
+              commenceParArabe(texte),
+              langue == AppLocale.ar,
+              reason: raison,
+            );
+          }
+        }
+        expect(
+          motsDuDocument(id: 'x', type: TypeRessource.pdf, titre: 'Un livret'),
+          (titre: 'Un livret', description: null, deLApplication: false),
+        );
+      }
+    },
+  );
+
   testWidgets('assez large : le nom est dans la bande, sur une ligne', (
     WidgetTester tester,
   ) async {
@@ -149,6 +189,19 @@ void main() {
       );
     }
     expect(tester.takeException(), isNull);
+  });
+
+  test('de la grille a la liste, la meme image decodee : passer de l une a '
+      'l autre ne la recharge pas', () {
+    for (final double densite in <double>[1, 2, 3]) {
+      final int liste = ImageLivre.palier(64 * densite);
+      // La largeur d'une couverture de la grille : telephone, tablette,
+      // ordinateur.
+      for (final double grille in <double>[128, 171, 240]) {
+        if (grille * densite > 512) continue;
+        expect(ImageLivre.palier(grille * densite), liste);
+      }
+    }
   });
 
   testWidgets('petite carte : l image sans nom', (WidgetTester tester) async {

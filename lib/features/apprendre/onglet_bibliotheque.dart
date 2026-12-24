@@ -20,8 +20,6 @@ import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
-import '../../core/tc_bibliotheque/couverture_ressource.dart';
-import '../../core/tc_bibliotheque/couvertures_livres.dart';
 import '../../core/tc_bibliotheque/library_resource.dart'
     show LibraryResource, RayonBibliotheque, TypeRessource;
 import '../../core/tc_telechargement/port_etat_offline.dart' show EtatOffline;
@@ -30,8 +28,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../tc_catalogue/carte_ressource.dart';
-import '../tc_catalogue/libelles_bibliotheque.dart' show libelleOffline;
-import '../tc_catalogue/vignette_ressource.dart';
+import '../tc_catalogue/document_habille.dart';
 
 /// Les cles des tests.
 abstract final class ClesBibliotheque {
@@ -151,7 +148,7 @@ class OngletBibliotheque extends ConsumerWidget {
             if (!dansLaClasse.contains(d.id))
               d.id == idDocumentCoran ? documentCoran() : d,
         ])
-          _habiller(d, etats),
+          habillerDocument(d, etats[d.id]),
       ],
     );
     final RepriseApprendre? reprise = ref.watch(repriseApprendreProvider).value;
@@ -218,38 +215,6 @@ class _Continuer extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// La vignette de la Bibliotheque une pour [d] : la meme couverture que les
-/// cartes de la liste d'origine (par defaut selon le type, ou la vignette
-/// deposee par-dessus). Une seule couverture pour un document.
-DocumentPlanche _habiller(DocumentPlanche d, Map<String, EtatOffline> etats) {
-  final CouvertureRessource? couverture = d.couverture;
-  // L'etat hors ligne d'un document gardé sur l'appareil, avec les mots et
-  // les tons de la Bibliotheque une ; « a telecharger » et « indisponible »
-  // ne disent rien ici (la planche n'est pas un gestionnaire de copies).
-  final EtatOffline? etat = etats[d.id];
-  final HorsLigneDocument? horsLigne =
-      etat == null ||
-          etat == EtatOffline.aTelecharger ||
-          etat == EtatOffline.indisponible
-      ? null
-      : HorsLigneDocument(
-          libelle: libelleOffline(etat),
-          ton: CarteRessource.tonDe(etat),
-        );
-  return d.avec(
-    horsLigne: horsLigne,
-    vignette: couverture == null
-        ? null
-        : VignetteRessource(
-            couverture: couverture,
-            livre: CouvertureLivre.de(id: d.id, type: couverture.type),
-            image: d.aVignetteDeposee
-                ? ImageVignetteDeposee(resourceId: d.id)
-                : null,
-          ),
-  );
 }
 
 /// La rubrique « Pour cette classe » quand elle attend ou ne s'affiche pas :

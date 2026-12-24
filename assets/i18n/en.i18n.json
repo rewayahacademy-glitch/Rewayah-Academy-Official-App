@@ -19124,11 +19124,18 @@
         "invitation": "Tap Try again in a moment."
       },
       "rayonPlusLoin": "To go further",
+      "aVenir": {
+        "enfants": "Children",
+        "jeunes": "Teens",
+        "adultes": "Adults",
+        "familles": "Families",
+        "bientot": "Coming soon",
+        "phrase": "Coming soon. These books are being prepared."
+      },
       "rayonCoursVide": {
         "message": "Course documents will arrive here",
         "invitation": "They appear as soon as the academy publishes them."
       },
-      "rayonPlusLoinVide": "More documents will arrive here",
       "affichage": {
         "libelle": "Document display",
         "grille": "Grid",
@@ -24156,6 +24163,13 @@
       "ablutions": "The ablutions",
       "priere": "The prayer",
       "invocations": "Daily invocations"
+    },
+    "descriptions": {
+      "coran": "Al-Fatihah and the last juz of the Quran, in large print, with few lines per page.",
+      "apprendre": "From the letters to reading in the Quran, lesson by lesson. Every line has its number.",
+      "ablutions": "The steps of the ablutions, in order: one drawing and one sentence per page.",
+      "priere": "The movements of the prayer, in order: a drawing, and what we say.",
+      "invocations": "The words of every day, from waking up to going to sleep: one per page."
     },
     "parties": {
       "lettres": "The letters",

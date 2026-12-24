@@ -680,9 +680,12 @@ bool _teachingCoreAutorise(String chemin, AppRole role) {
         role == AppRole.teacher;
   }
   if (_dansLeSousArbre(chemin, Routes.tcMushaf)) {
-    // L'enseignant lit le Coran hors de la salle ; l'eleve garde `/eleve/coran`
-    // (la redirection ci-dessus).
-    return role == AppRole.student || role == AppRole.teacher;
+    // L'enseignant, le parent et la direction lisent le Coran hors de la salle ;
+    // l'eleve garde `/eleve/coran` (la redirection ci-dessus).
+    return role == AppRole.student ||
+        role == AppRole.guardian ||
+        role == AppRole.teacher ||
+        role == AppRole.admin;
   }
   if (_dansLeSousArbre(chemin, '/tc/observation')) {
     return role == AppRole.guardian ||

@@ -80,3 +80,44 @@ enum CouvertureLivre {
     };
   }
 }
+
+/// Les mots d'un document, dans la langue de la personne. Le serveur ne les
+/// porte qu'en francais, ou la direction les ecrit : ils y priment. En anglais
+/// et en arabe, les six livres de l'academie ont les leurs ; tout autre document
+/// garde les siens.
+typedef MotsDocument = ({
+  String titre,
+  String? description,
+
+  /// Vrai quand ces mots sont ceux de l'application, pas un contenu depose.
+  bool deLApplication,
+});
+
+/// Les mots du document [id].
+MotsDocument motsDuDocument({
+  required String id,
+  required TypeRessource type,
+  required String titre,
+  String? description,
+}) {
+  final CouvertureLivre? livre = LocaleSettings.currentLocale == AppLocale.fr
+      ? null
+      : CouvertureLivre.de(id: id, type: type);
+  final noms = t.livresClasse.titres;
+  final textes = t.livresClasse.descriptions;
+  final coran = t.apprendre.bibliotheque.coran;
+  final (String, String?)? mots = switch (livre) {
+    null => null,
+    CouvertureLivre.moushaf => (coran.titre, coran.edition),
+    CouvertureLivre.amma => (noms.coran, textes.coran),
+    CouvertureLivre.apprendre => (noms.apprendre, textes.apprendre),
+    CouvertureLivre.ablutions => (noms.ablutions, textes.ablutions),
+    CouvertureLivre.priere => (noms.priere, textes.priere),
+    CouvertureLivre.invocations => (noms.invocations, textes.invocations),
+  };
+  return (
+    titre: mots?.$1 ?? titre,
+    description: mots == null ? description : mots.$2,
+    deLApplication: mots != null,
+  );
+}
