@@ -489,6 +489,41 @@ void main() {
     expect(m.points[0].taille.valeur, within(distance: 0.5, from: rayon));
   });
 
+  testWidgets('un point porte jusqu\'au bord de l\'ecran reste entier, et ne '
+      'tremble pas', (WidgetTester tester) async {
+    for (final String ecran in <String>['telephone', 'ordinateur-1280']) {
+      await _ouvrir(tester, age: AgeLivre.adolescents, ecran: ecran);
+      await _jusquaSeul(tester);
+      await _passer(tester, 900);
+      final MoteurPoints m = _moteur(tester);
+      final Offset origine = tester.getTopLeft(find.byType(ScenePoints));
+      final Rect tout = Offset.zero & m.plan.taille;
+      final TestGesture g = await tester.startGesture(
+        origine + m.plan.maison(0),
+        kind: ecran == 'telephone'
+            ? PointerDeviceKind.touch
+            : PointerDeviceKind.mouse,
+      );
+      for (final Offset coin in <Offset>[
+        tout.topLeft + const Offset(1, 1),
+        tout.bottomRight - const Offset(1, 1),
+      ]) {
+        await g.moveTo(origine + coin);
+        await _passer(tester, 900);
+        final Offset la = m.points[0].place;
+        final Rect r = Rect.fromCircle(
+          center: la,
+          radius: m.points[0].taille.valeur,
+        );
+        expect(tout.expandToInclude(r), tout, reason: '$ecran, $coin');
+        await _passer(tester, 200);
+        expect(m.points[0].place, within(distance: 0.5, from: la));
+      }
+      await g.up();
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('l\'eternuement : les points rebondissent, rien ne sort de '
       'l\'ecran', (WidgetTester tester) async {
     for (final String ecran in _ecrans.keys) {
@@ -787,6 +822,15 @@ void main() {
     for (int i = 0; i < 3; i++) {
       await _remplir(tester, i);
       expect(_bulle(tester), isNull, reason: 'pas de bravo a chaque lettre');
+      // Faite, une lettre n'a plus de place ou poser, au clavier non plus.
+      expect(
+        find.byKey(ValueKey<String>('jeu-points-dessus-$i')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(ValueKey<String>('jeu-points-dessous-${i + 1}')),
+        i < 2 ? findsOneWidget : findsNothing,
+      );
     }
     await _passer(tester, 2000);
     expect(find.byType(PharePoints), findsNothing);
@@ -846,6 +890,16 @@ void main() {
     // La main ne passe pas : la place s'eclaire.
     expect(m.geste, isNull);
     expect(m.vise, (lettre: 0, zone: ZonePoints.dessous));
+    // L'ecran tourne : tout est a sa place des l'image suivante.
+    final (Size couche, EdgeInsets marges) = _ecrans['couche']!;
+    final (Size debout, EdgeInsets autour) = _ecrans['telephone']!;
+    fixerVueCapture(tester, couche, 1, zoneSure: marges);
+    await tester.pump();
+    expect(m.plan.forme, FormePoints.telephoneCouche);
+    expect(m.repos, isTrue);
+    expect(m.points[0].place, m.plan.maison(0));
+    fixerVueCapture(tester, debout, 1, zoneSure: autour);
+    await tester.pumpAndSettle();
     for (int i = 0; i < 3; i++) {
       await _remplir(tester, i, doigt: true);
       await tester.pump(const Duration(milliseconds: 1800));

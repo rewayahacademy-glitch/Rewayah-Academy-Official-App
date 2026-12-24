@@ -301,8 +301,7 @@ class MoteurPoints extends ChangeNotifier {
   set plan(PlanPoints p) {
     if (identical(p, _plan)) return;
     _plan = p;
-    _viser();
-    notifyListeners();
+    _bouger();
   }
 
   /// Vrai quand rien ne bouge : l'horloge peut s'arreter.
@@ -531,8 +530,15 @@ class MoteurPoints extends ChangeNotifier {
   }
 
   /// Un point au doigt se voit au-dessus du doigt ; sous une souris, dessous.
-  Offset _sousLeDoigt(Offset doigt, {required bool souris}) =>
-      souris ? doigt : doigt - Offset(0, _plan.rayon + 14);
+  /// Au bord de l'ecran, il reste entier.
+  Offset _sousLeDoigt(Offset doigt, {required bool souris}) {
+    final Offset ou = souris ? doigt : doigt - Offset(0, _plan.rayon + 14);
+    final double r = _plan.rayon * grossi + 2;
+    return Offset(
+      ou.dx.clamp(r, _plan.taille.width - r).toDouble(),
+      ou.dy.clamp(r, _plan.taille.height - r).toDouble(),
+    );
+  }
 
   /// La lettre pas finie, et le cote, sous [p].
   PosePoint? zoneSous(Offset p) {
@@ -729,7 +735,7 @@ class MoteurPoints extends ChangeNotifier {
       for (final Ressort r in p._ressorts) {
         r.avancer(pas);
       }
-      if (pose == null) _rebondir(p);
+      if (pose == null && p.rang != tenu) _rebondir(p);
       // Attache a une lettre entiere, il fait corps avec elle.
       if (pose != null &&
           (entieres || partie.finie(pose.lettre)) &&

@@ -487,6 +487,9 @@ class HistoirePoints extends ChangeNotifier {
       );
     } else {
       _taire();
+      // Meme sans un mot : au clavier, une lettre faite n'a plus de place ou
+      // poser.
+      notifyListeners();
     }
     if (moteur.partie.terminee) unawaited(_jouer(_finir));
   }
