@@ -14,6 +14,13 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
+- **LE CONTRAT DE LA FAMILLE, VERSION 2026-12-24** (directeur, 24/12/2026 : « tu promets de rembourser un cours manqué du
+  côté de l'académie alors que normalement on le reprogramme » ; « la séance reste due, pas d'argent rendu ») : À LIVRER,
+  branche `claude/contrat-famille-report`, **trois migrations** `20261226370100` à `370300`. Une séance annulée reste due et
+  se reporte ; passé les 14 jours, son prix n'est pas rendu. Le cours individuel y figure, avec les réglages `individuel.*`.
+  La version du 23/12, qui portait la phrase fausse, est en vigueur depuis le 24/12 à 10 h 29 : installer ne la remplace pas,
+  c'est la direction qui signe la nouvelle (Configuration, Contrats). Le contrat de l'enseignant ne bouge pas. **Reste** : le
+  site dit encore « remplacée » (`site-public/content/pages.json`, `tarifs.json` et traductions) ; le copier du contrat.
 - **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : À LIVRER, branche
   `claude/enseignant-effectif-eleve`, **une migration** : `20261226340000_enseignant_effectif_eleve.sql`. Quand un
   remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de
@@ -123,7 +130,8 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 - **SITE PUBLIC** (directeur, 23/12/2026 : « Il doit regarder tous les domaines du site : SEO, performance, backlinks, rapidité,
   conformité avec l'application, tout ») : **LIVRÉ** : « en classe » et le cours individuel (#1088, 23/12) ; Contact, « Autres
   chemins », le titre lu par Google et les cinq livres de classe (#1092, 24/12) ; le paiement d'avance et l'accueil anglais
-  corrigés (#1099, avec cette ligne). **À LIVRER, sur l'ordre du pilote seulement**, cinq lots écrits et empilés, dans cet
+  corrigés (#1099, 24/12). **À LIVRER** : la séance annulée « reportée à une autre date » et le cours individuel dans les
+  Conditions (`claude/site-seance-reportee`, en brouillon). **À LIVRER, sur l'ordre du pilote seulement**, cinq lots écrits et empilés, dans cet
   ordre : #1062 `claude/site-lecture`, #1069 `claude/site-images` (attend l'accord du directeur sur les images), #1073
   `claude/site-textes`, #1077 `claude/site-dans-sa-langue`, #1081 `claude/site-trouver`. Tous en conflit avec `main` depuis
   #1088. **Ne pas fusionner** : #1078 `claude/site-juridique`, un simple relevé de défauts.

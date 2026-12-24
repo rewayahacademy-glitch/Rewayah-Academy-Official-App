@@ -106,6 +106,37 @@ class VeriteDesTextes(unittest.TestCase):
             prix = next(s for s in pages_ecrites["/fr/"]["sections"] if s["id"] == "tarifs")
             self.assertIn(self.MOIS_PAR_MOIS[langue], prix["paragraphs"][0], langue or ".fr")
 
+    # Directeur, 24/12/2026 (relayé par le pilote) : une séance annulée par l'académie ou par l'enseignant « reste due : elle est
+    # reportée à une autre date » ; son prix n'est jamais rendu passé les 14 jours. Le site disait « est remplacée » ; l'arabe
+    # disait « تُعوَّض », qui se lit aussi « est dédommagée ».
+    REPORTEE = {"fr": "est reportée à une autre date", "en": "is moved to another date", "ar": "إلى موعد آخر",
+                "es": "se aplaza a otra fecha", "pt": "é remarcada para outra data"}
+    PAS_REPORTEE = {"fr": r"annulée par[^.]{0,60}(?:remplacée|remboursée|rendue?)", "en": r"cancelled by[^.]{0,60}(?:replaced|refunded)",
+                    "ar": r"(?:تلغيها|ألغت)[^.]{0,60}(?:تُعوَّض|عوّضتها|تُردّ|رُدّت)", "es": r"cancelada por[^.]{0,60}(?:sustituye|reembolsa|devuelve)",
+                    "pt": r"cancelada pel[^.]{0,60}(?:substituída|reembolsada|devolvida)"}
+
+    def test_une_seance_annulee_est_reportee_a_une_autre_date(self) -> None:
+        for langue, dite in self.REPORTEE.items():
+            for nom in ("index", "tarifs", "legal/conditions", "legal/annulation-remboursement"):
+                texte = re.sub(r"<[^>]+>", "", (sortie() / langue / f"{nom}.html").read_text(encoding="utf-8")).replace("\u00a0", " ")
+                self.assertEqual(texte.count(dite), 1, f"{langue}/{nom}")
+            for page in sorted((sortie() / langue).rglob("*.html")):
+                texte = re.sub(r"<[^>]+>", "", page.read_text(encoding="utf-8")).replace("\u00a0", " ")
+                self.assertNotRegex(texte, self.PAS_REPORTEE[langue], str(page.relative_to(sortie())))
+
+    def test_un_texte_juridique_porte_la_meme_version_dans_les_cinq_langues(self) -> None:
+        # Le site promet une nouvelle version et une nouvelle date a chaque changement (Mentions). Un texte change dans une
+        # langue sans les autres se verrait ici ; ni le numero ni la date ne sont recopies, ils peuvent donc changer librement.
+        for route in ("conditions", "annulation-remboursement", "confidentialite"):
+            entetes = {}
+            for suffixe in self.AVANCE:
+                pages_ecrites = json.loads((SITE / "content" / f"pages{suffixe}.json").read_text(encoding="utf-8"))["pages"]
+                intro = pages_ecrites[f"/fr/legal/{route}"]["intro"]
+                version = re.search(r"\b\d{4}-\d{2}-v\d+\b", intro)
+                jour, annee = re.search(r"(?<!\d)(\d{1,2})(?!\d)\D+(\d{4})", intro[version.end():]).groups()
+                entetes[suffixe or ".fr"] = (version.group(0), jour, annee)
+            self.assertEqual(len(set(entetes.values())), 1, f"{route} : {entetes}")
+
     def test_l_accueil_ne_dit_pas_au_parent_qu_il_n_y_arrive_plus(self) -> None:
         # « You can no longer keep up the pace on your own » et « Vous ne tenez plus le rythme seul » (24/12/2026) : l'anglais disait
         # le contraire de ce qu'on voulait dire, le français se lisait des deux façons.
