@@ -192,7 +192,10 @@ class AccueilAccessibilite extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        const CheminDeLEnfant(ecartApres: Ecart.vXl),
+        if (enfantAvecChemin(ref) case final String eleve) ...<Widget>[
+          CheminDeLEnfant(eleveId: eleve),
+          Ecart.vXl,
+        ],
         _CoranEtAide(onCoran: onCoran, onAide: onAide),
       ],
     );
