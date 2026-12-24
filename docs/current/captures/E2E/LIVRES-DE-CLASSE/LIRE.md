@@ -18,6 +18,8 @@ personnes inventées. Rien n'est prouvé en production. Ce qui change, et ce qui
 | 23 | La même page après un toucher (ou après quelques secondes) : la capsule et la barre se rangent, la page ne bouge pas, rien ne la couvre |
 | 21 | Ce que voit l'élève pendant le cours : la vidéo de l'enseignant se pose au-dessus de la page, jamais sur une ligne |
 | 24 | L'enseignant sort de la salle pendant un livre : la page reste, l'annonce se pose au-dessus et ne cache aucun mot |
+| 25 | « Les sourates courtes » : la leçon 13, la même page que dans Juz 'Amma ; le fond violet dit où un tanwin rencontre la lettre suivante |
+| 26, 27 | « Aller à » s'ouvre à la leçon en cours, marquée « Vous êtes ici », au téléphone et dans la salle |
 | 22 | La fiche d'un livre, côté direction : « Ouvrir le livre », et l'interrupteur |
 
 Refaire ces images : `CAPTURE_DIR=<dossier> flutter test test/features/livres_classe`.

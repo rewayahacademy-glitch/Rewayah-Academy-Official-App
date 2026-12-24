@@ -93,6 +93,44 @@ class SupportLivreClasse extends SupportDeSalle {
     );
   }
 
+  /// La version a retenir pour la Classe avec la page [page] : l'endroit la
+  /// suit, pour le retrouver le jour ou le livre aura d'autres pages. Un livre
+  /// pas encore lu ne dit que sa version ; un livre dessine aussi : ses pages
+  /// sont les memes dans tout reglage, et son endroit (le moment) en compte
+  /// plusieurs.
+  Future<String> versionRetenue(
+    int page,
+    Future<LivreLu> Function(String fichier) lire,
+  ) async {
+    if (livre.dessine) return version;
+    final VoletLivre volet = plan.voletDe(page);
+    try {
+      final LieuLivre l = (await lire(volet.fichier))
+          .page(reglage.version(livre), page - volet.etat.premier + 1)
+          .lieu;
+      return '$version@${volet.partie.name}.${l.chapitre}.${l.debut}.${l.fin}';
+    } on Object {
+      return version;
+    }
+  }
+
+  /// Vrai quand la page retenue avec [garde] porte le meme numero ici.
+  bool memesPages(String garde) => garde.split('@').first == version;
+
+  /// L'endroit retenu avec une page ([versionRetenue]) ; `null` s'il n'y est
+  /// pas.
+  static ({PartieLivre partie, LieuLivre lieu})? endroitDe(String garde) {
+    final List<String> p = garde.split('@').last.split('.');
+    final PartieLivre? partie = PartieLivre.values
+        .where((PartieLivre x) => x.name == p.first)
+        .firstOrNull;
+    final List<int> n = <int>[
+      for (final String x in p.skip(1)) ?int.tryParse(x),
+    ];
+    if (partie == null || n.length != 3) return null;
+    return (partie: partie, lieu: LieuLivre(n[0], n[1], n[2]));
+  }
+
   @override
   int borner(int numero) => plan.borner(numero);
 
@@ -248,14 +286,25 @@ Future<int> pageAuMemeEndroit(
   final int ici = avant.borner(page);
   if (livre.dessine || de.age == vers.age) return apres.borner(ici);
   final VoletLivre volet = avant.voletDe(ici);
-  final VoletLivre la = apres.volets.firstWhere(
-    (VoletLivre v) => v.partie == volet.partie,
-  );
   final LieuLivre lieu = (await lire(volet.fichier))
       .page(de.version(livre), ici - volet.etat.premier + 1)
       .lieu;
-  return la.etat.premier +
-      (await lire(la.fichier)).pageDe(lieu, vers.version(livre)) -
+  return pageDuLieu(livre, vers, (partie: volet.partie, lieu: lieu), lire);
+}
+
+/// La page de [livre], dans [reglage], qui montre [endroit].
+Future<int> pageDuLieu(
+  LivreClasse livre,
+  ReglageLivre reglage,
+  ({PartieLivre partie, LieuLivre lieu}) endroit,
+  Future<LivreLu> Function(String fichier) lire,
+) async {
+  final VoletLivre volet = reglage
+      .plan(livre)
+      .ouverts
+      .firstWhere((VoletLivre v) => v.partie == endroit.partie);
+  return volet.etat.premier +
+      (await lire(volet.fichier)).pageDe(endroit.lieu, reglage.version(livre)) -
       1;
 }
 
@@ -268,16 +317,21 @@ typedef RetenueLivre = ({
   ReglageLivre reglage,
 });
 
-/// La page ou rouvrir un livre dont la taille a change depuis : le meme
-/// endroit.
+/// La page ou rouvrir un livre dont la taille, ou la mise en page, a change
+/// depuis : le meme endroit.
 final FutureProviderFamily<int, RetenueLivre> pageRetenueLivreProvider =
-    FutureProvider.family<int, RetenueLivre>(
-      (Ref ref, RetenueLivre r) => pageAuMemeEndroit(
-        r.livre,
-        de: SupportLivreClasse.reglageDe(r.version, sinon: r.reglage),
-        vers: r.reglage,
-        page: r.page,
-        lire: (String fichier) => ref.watch(livreLuProvider(fichier).future),
-      ),
-      retry: (int _, Object _) => null,
-    );
+    FutureProvider.family<int, RetenueLivre>((Ref ref, RetenueLivre r) {
+      Future<LivreLu> lire(String fichier) =>
+          ref.watch(livreLuProvider(fichier).future);
+      final ({PartieLivre partie, LieuLivre lieu})? endroit =
+          SupportLivreClasse.endroitDe(r.version);
+      return endroit != null
+          ? pageDuLieu(r.livre, r.reglage, endroit, lire)
+          : pageAuMemeEndroit(
+              r.livre,
+              de: SupportLivreClasse.reglageDe(r.version, sinon: r.reglage),
+              vers: r.reglage,
+              page: r.page,
+              lire: lire,
+            );
+    }, retry: (int _, Object _) => null);

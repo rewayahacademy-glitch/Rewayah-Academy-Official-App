@@ -6919,6 +6919,9 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Tout l'alphabet'
 	String get toutAlphabet => 'Tout l\'alphabet';
 
+	/// fr: 'Les dix-sept sourates'
+	String get toutesSourates => 'Les dix-sept sourates';
+
 	/// fr: 'Règle'
 	String get regle => 'Règle';
 
@@ -38856,6 +38859,9 @@ class Traductions$livresClasse$parties$fr {
 
 	/// fr: 'Lire dans le Coran'
 	String get lecture => 'Lire dans le Coran';
+
+	/// fr: 'Les sourates courtes'
+	String get sourates => 'Les sourates courtes';
 }
 
 // Path: livresClasse.tailles
@@ -59780,7 +59786,7 @@ class Traductions$juridique$conditions$s3$fr {
 
 	List<String> get blocs => [
 		'Les séances ont lieu à heure fixe, avec le même enseignant. Être présent et à l\'heure fait partie de l\'engagement.',
-		'Une séance écourtée reste due si l\'élève a été présent assez longtemps. Une séance annulée par l\'académie ou par l\'enseignant est remplacée.',
+		'Une séance écourtée reste due si l\'élève a été présent assez longtemps. Une séance annulée par l\'académie ou par l\'enseignant est reportée à une autre date.',
 		'Un contrôleur qualité peut assister aux séances sans être vu, et un cours peut être enregistré. Si l\'enregistrement devient réel, nous vous le disons avant.',
 		'Le parent peut observer en silence la séance de son enfant.',
 	];
@@ -59913,7 +59919,7 @@ class Traductions$juridique$annulation$s3$fr {
 
 	List<String> get blocs => [
 		'Une place manquée n\'est pas remboursée : elle est réservée pour l\'élève dans une Classe fixe.',
-		'Une séance annulée par l\'académie ou par l\'enseignant est remplacée.',
+		'Une séance annulée par l\'académie ou par l\'enseignant est reportée à une autre date.',
 		'Si la Classe n\'ouvre pas faute d\'inscrits, rien n\'est facturé.',
 	];
 }

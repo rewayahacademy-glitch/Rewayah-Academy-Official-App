@@ -6,7 +6,7 @@ You are {nom}, registration number {matricule}. The students you are enrolling a
 
 2. What we provide
 We provide live online Quran lessons in our app, covering reading, recitation and memorisation, with the basic rules of tajwid.
-A children's class (ages 6 to 17) has {seances_semaine} a week of {duree_enfant} each, with no more than {capacite_enfant} students. An adult class (ages 18 and over) has {seances_semaine} a week of {duree_adulte} each, with no more than {capacite_adulte} students. These times include the break. Private lessons are for one student, and their length, frequency and price are confirmed in writing before you pay.
+A children's class (ages 6 to 17) has {seances_semaine} a week of {duree_enfant} each, with no more than {capacite_enfant} students. An adult class (ages 18 and over) has {seances_semaine} a week of {duree_adulte} each, with no more than {capacite_adulte} students. These times include the break. Private lessons are for one student, on request: up to {individuel_seances} a week of {individuel_duree} each. Their days, time and price are confirmed in writing before you pay.
 Each class keeps the same days, time and teacher. If the teacher is away or late, a teacher we have vetted takes the session.
 Our programme is taught in stages. We cannot promise that a student will reach a particular level by a particular date, as that also depends on their own work.
 
@@ -19,7 +19,7 @@ You choose the days and time, then pay for the first month within {premier_paiem
 If no class starts, or if you withdraw your request before the first lesson, we refund the first month in full.
 
 5. Price
-The price is {prix_enfant} a month for a child and {prix_adulte} a month for an adult, in {devise}. No tax is currently added, so the price you see is the price you pay. If tax ever has to be added in your country, we will show it before you pay. Your bank may apply its own exchange rate and charges.
+In a class, the price is {prix_enfant} a month for a child and {prix_adulte} a month for an adult. For private lessons, it is {individuel_prix_enfant} a month for a child and {individuel_prix_adulte} a month for an adult. All prices are in {devise}. No tax is currently added, so the price you see is the price you pay. If tax ever has to be added in your country, we will show it before you pay. Your bank may apply its own exchange rate and charges.
 Within one family, the second student enrolled receives a discount of {remise_2}, and each further student a discount of {remise_3}. The management may agree a reduced price, which is then shown in your account.
 If a student starts partway through a month, you pay only for the sessions that remain.
 
@@ -42,7 +42,7 @@ A break lasts one full calendar month. Ask the management at least {pause_preavi
 
 10. Missed sessions, cancellations and closures
 We do not refund sessions the student misses, because their place in the class has been kept for them. They catch up on their own from what the class covered.
-If we or the teacher cancel a session, we move it to another date. If that is not possible, we refund the price of that session.
+If we or the teacher cancel a session, we still owe it to the student: we move it to another date for as long as they are enrolled. Once the {retractation} in clause 7 have passed, we do not refund its price. If you choose to stop before the new date, the session is neither moved nor refunded.
 The academy closes for up to {fermeture_ramadan} at the end of Ramadan and for Eid al-Fitr, and for up to {fermeture_aid} around Eid al-Adha. We announce the dates in advance.
 
 11. What we ask of students and families

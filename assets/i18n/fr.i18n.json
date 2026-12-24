@@ -17323,7 +17323,7 @@
         "titre": "3. Les séances",
         "blocs": [
           "Les séances ont lieu à heure fixe, avec le même enseignant. Être présent et à l'heure fait partie de l'engagement.",
-          "Une séance écourtée reste due si l'élève a été présent assez longtemps. Une séance annulée par l'académie ou par l'enseignant est remplacée.",
+          "Une séance écourtée reste due si l'élève a été présent assez longtemps. Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
           "Un contrôleur qualité peut assister aux séances sans être vu, et un cours peut être enregistré. Si l'enregistrement devient réel, nous vous le disons avant.",
           "Le parent peut observer en silence la séance de son enfant."
         ]
@@ -17387,7 +17387,7 @@
         "titre": "3. Absences et séances annulées",
         "blocs": [
           "Une place manquée n'est pas remboursée\u00a0: elle est réservée pour l'élève dans une Classe fixe.",
-          "Une séance annulée par l'académie ou par l'enseignant est remplacée.",
+          "Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
           "Si la Classe n'ouvre pas faute d'inscrits, rien n'est facturé."
         ]
       },
@@ -24149,7 +24149,8 @@
     "parties": {
       "lettres": "Les lettres",
       "voyelles": "Lire avec les voyelles",
-      "lecture": "Lire dans le Coran"
+      "lecture": "Lire dans le Coran",
+      "sourates": "Les sourates courtes"
     },
     "tailles": {
       "enfants": "6 à 13 ans",
@@ -24162,6 +24163,7 @@
     "lecon": "Leçon {numero}",
     "revision": "Révision {numero}",
     "toutAlphabet": "Tout l'alphabet",
+    "toutesSourates": "Les dix-sept sourates",
     "regle": "Règle",
     "sourate": "Sourate {numero}",
     "verset": "{sourate}, verset {numero}",

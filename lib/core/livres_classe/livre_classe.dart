@@ -49,8 +49,12 @@ enum PartieLivre {
   /// Etape 2 des bases : les voyelles, jusqu'a la chadda.
   voyelles,
 
-  /// Etape 3 des bases : la fin du livre de lecture.
+  /// Etape 3 des bases : lire dans le Coran.
   lecture,
+
+  /// Etape 4 des bases : les sourates courtes, d'Al-Masad a Az-Zalzalah. La page
+  /// d'une sourate est celle du Coran en grands mots, ligne pour ligne.
+  sourates,
 
   /// Un geste par page.
   ablutions,
@@ -74,6 +78,7 @@ enum LivreClasse {
     PartieLivre.lettres,
     PartieLivre.voyelles,
     PartieLivre.lecture,
+    PartieLivre.sourates,
   ]),
 
   /// Les ablutions.

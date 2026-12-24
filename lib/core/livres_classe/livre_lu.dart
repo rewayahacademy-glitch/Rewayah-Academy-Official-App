@@ -356,6 +356,7 @@ class ChapitreLivre {
     this.code,
     this.titre = '',
     this.arabe = '',
+    this.versets,
   });
 
   /// La page ou il commence.
@@ -363,6 +364,10 @@ class ChapitreLivre {
 
   /// Le numero de la sourate (le Coran seulement).
   final int? numero;
+
+  /// Le premier et le dernier verset d'une lecon qui apprend une sourate ; sa
+  /// ligne 1 est le premier. `null` ailleurs.
+  final ({int premier, int dernier})? versets;
 
   /// Le code de la lecon : `L3`, `R2`, `N8` (un livre de lecture seulement).
   final String? code;
@@ -471,6 +476,21 @@ class LivreLu {
           final int page,
         ] =>
           ChapitreLivre(page: page, code: code, titre: titre, arabe: lettres),
+        <Object?>[
+          final String code,
+          final String nom,
+          final String arabe,
+          final int page,
+          final int premier,
+          final int dernier,
+        ] =>
+          ChapitreLivre(
+            page: page,
+            code: code,
+            titre: nom,
+            arabe: arabe,
+            versets: (premier: premier, dernier: dernier),
+          ),
         <Object?>[final String moment, final int page] => ChapitreLivre(
           page: page,
           titre: moment,
@@ -541,15 +561,19 @@ class LivreLu {
   List<ChapitreLivre> chapitres(String version) =>
       _chapitres[version] ?? _chapitres.values.first;
 
-  /// La page (depuis 1) qui montre le lieu [lieu] : en changeant de taille, on
-  /// garde l'endroit, pas le numero de la page.
+  /// La page (depuis 1) qui montre le lieu [lieu] : en changeant de taille, ou
+  /// quand le livre a ete remis en page, on garde l'endroit, pas le numero de
+  /// la page. Un verset ou une ligne qui n'y est plus : la fin de sa lecon.
   int pageDe(LieuLivre lieu, String version) {
     final List<PageLue> P = pages(version);
+    int fin = 0;
     for (int i = 0; i < P.length; i++) {
       final LieuLivre l = P[i].lieu;
-      if (l.chapitre == lieu.chapitre && l.fin >= lieu.debut) return i + 1;
+      if (l.chapitre != lieu.chapitre) continue;
+      fin = i + 1;
+      if (l.fin >= lieu.debut) return fin;
     }
-    return 1;
+    return fin == 0 ? 1 : fin;
   }
 
   /// Ce que la page dit, dans l'ordre : pour un lecteur d'ecran.

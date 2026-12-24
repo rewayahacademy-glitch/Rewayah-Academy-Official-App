@@ -417,7 +417,7 @@
       "Cada mês é pago à parte. Nada é cobrado automaticamente, e pode parar quando quiser.",
       "Uma inscrição a meio do mês paga apenas as sessões que faltam.",
       "Uma sessão a que o aluno falta não é reembolsada: o lugar continua reservado numa turma fixa.",
-      "Uma sessão cancelada pela academia é substituída."
+      "Uma sessão cancelada pela academia é remarcada para outra data."
      ],
      "paragraphs": [
       "Os preços são em dólares americanos. As condições de venda completas estão na página Condições.",
@@ -2090,7 +2090,7 @@
    "title": "Condições de utilização e de venda | Rewayah Academy",
    "description": "As regras de utilização do serviço e de venda dos cursos da Rewayah Academy.",
    "h1": "Condições de utilização e de venda",
-   "intro": "Versão 2026-11-v2, texto de 6 de novembro de 2026. Estas condições aplicam-se a partir do momento em que cria uma conta ou inscreve um aluno. Leia-as na íntegra: são curtas.",
+   "intro": "Versão 2026-12-v1, texto de 24 de dezembro de 2026. Estas condições aplicam-se a partir do momento em que cria uma conta ou inscreve um aluno. Leia-as na íntegra: são curtas.",
    "sections": [
     {
      "id": "s1",
@@ -2098,6 +2098,7 @@
      "paragraphs": [
       "A Rewayah Academy oferece aulas de Alcorão por videochamada. Cada aluno é colocado numa Turma: um pequeno número de alunos, um horário recorrente e um professor fixo.",
       "Há duas fórmulas: a fórmula para crianças, dos 6 aos 17 anos, e a fórmula para adultos, a partir dos 18 anos. Nenhum menor é colocado numa Turma de adultos.",
+      "A aula individual é para um só aluno e é dada a pedido. A duração, a frequência e o preço são indicados por escrito antes de pagar.",
       "Uma Turma abre quando há alunos inscritos suficientes. Até lá, fica em lista de espera e nada é cobrado."
      ]
     },
@@ -2120,7 +2121,7 @@
      "title": "As sessões",
      "paragraphs": [
       "As sessões decorrem a horário fixo, com o mesmo professor. Estar presente e chegar a horas faz parte do compromisso.",
-      "Uma sessão encurtada continua a ser devida se o aluno esteve presente tempo suficiente. Uma sessão cancelada pela academia ou pelo professor é substituída.",
+      "Uma sessão encurtada continua a ser devida se o aluno esteve presente tempo suficiente. Uma sessão cancelada pela academia ou pelo professor é remarcada para outra data.",
       "Um responsável pelo controlo de qualidade pode assistir às sessões sem ser visto. Atualmente, as aulas não são gravadas; se isso mudar, avisá-lo-emos antes.",
       "O pai ou a mãe pode observar em silêncio a sessão do seu filho, quando a turma está aberta à observação: duas visitas de dois minutos, no máximo, por sessão, ou seja, quatro minutos no máximo. Uma visita interrompida antes do fim conta. A criança e o professor são avisados; os outros alunos não veem nada."
      ]
@@ -2186,7 +2187,7 @@
    "title": "Cancelamento e reembolso | Rewayah Academy",
    "description": "Parar, ser reembolsado, e o que acontece se um pagamento não chegar.",
    "h1": "Cancelamento e reembolso",
-   "intro": "Versão 2026-11-v2, texto de 6 de novembro de 2026. Pode parar quando quiser. Eis o que é reembolsado, o que não é, e o que acontece se um pagamento não chegar.",
+   "intro": "Versão 2026-12-v1, texto de 24 de dezembro de 2026. Pode parar quando quiser. Eis o que é reembolsado, o que não é, e o que acontece se um pagamento não chegar.",
    "sections": [
     {
      "id": "s1",
@@ -2211,7 +2212,7 @@
      "title": "Faltas e sessões canceladas",
      "paragraphs": [
       "Um lugar não utilizado não é reembolsado: está reservado para o aluno numa Turma fixa.",
-      "Uma sessão cancelada pela academia ou pelo professor é substituída.",
+      "Uma sessão cancelada pela academia ou pelo professor é remarcada para outra data.",
       "Se a Turma não abrir por falta de inscritos, nada é cobrado."
      ]
     },

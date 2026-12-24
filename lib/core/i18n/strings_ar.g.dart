@@ -3708,6 +3708,7 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String lecon({required Object numero}) => 'الدرس ⁨${numero}⁩';
 	@override String revision({required Object numero}) => 'المراجعة ⁨${numero}⁩';
 	@override String get toutAlphabet => 'الحروف كلّها';
+	@override String get toutesSourates => 'السور السبع عشرة';
 	@override String get regle => 'قاعدة';
 	@override String sourate({required Object numero}) => 'السورة ⁨${numero}⁩';
 	@override String verset({required Object sourate, required Object numero}) => '⁨${sourate}⁩، الآية ⁨${numero}⁩';
@@ -19569,6 +19570,7 @@ class _Traductions$livresClasse$parties$ar extends Traductions$livresClasse$part
 	@override String get lettres => 'الحروف';
 	@override String get voyelles => 'القراءة بالحركات';
 	@override String get lecture => 'القراءة في المصحف';
+	@override String get sourates => 'السور القصيرة';
 }
 
 // Path: livresClasse.tailles
@@ -30252,7 +30254,7 @@ class _Traductions$juridique$conditions$s3$ar extends Traductions$juridique$cond
 	@override String get titre => '٣. الحصص';
 	@override List<String> get blocs => [
 		'تُعقد الحصص في موعد ثابت مع المعلم نفسه. والحضور في الوقت جزء من الالتزام.',
-		'تبقى الحصة المختصرة مستحقة إذا حضر الطالب مدة كافية. أما الحصة التي تلغيها الأكاديمية أو المعلم فتُعوَّض.',
+		'تبقى الحصة المختصرة مستحقة إذا حضر الطالب مدة كافية. أما الحصة التي تلغيها الأكاديمية أو المعلم فتُنقل إلى موعد آخر.',
 		'قد يحضر مراقب الجودة الحصص دون أن يراه أحد، وقد يُسجَّل الدرس. وإذا صار التسجيل فعليًا فسنخبركم قبل ذلك.',
 		'يمكن لوليّ الأمر أن يتابع حصة ابنه بصمت.',
 	];
@@ -30364,7 +30366,7 @@ class _Traductions$juridique$annulation$s3$ar extends Traductions$juridique$annu
 	@override String get titre => '٣. الغياب والحصص الملغاة';
 	@override List<String> get blocs => [
 		'المقعد الذي فاتَ لا يُسترد ثمنه: فهو محجوز للطالب في فصل ثابت.',
-		'الحصة التي تلغيها الأكاديمية أو المعلم تُعوَّض.',
+		'الحصة التي تلغيها الأكاديمية أو المعلم تُنقل إلى موعد آخر.',
 		'إذا لم يُفتح الفصل لقلة المسجّلين فلا يُفوتَر أي مبلغ.',
 	];
 }

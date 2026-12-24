@@ -14,20 +14,15 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
-- **L'ACCUEIL DU COLLÈGUE, L'ESPAGNOL DES CANDIDATS, SIX SCÉNARIOS DE BASE** (pilote, 24/12/2026) : À LIVRER, branche
-  `claude/accueil-preparation-et-scenarios`, **deux migrations** : `20261226350000_espagnol_candidats.sql` (sans elle
-  l'espagnol ne paraît pas ; la version du questionnaire ne change pas, sinon chaque dossier déjà envoyé deviendrait
-  périmé) et `20261226360000_empreinte_offres_remplacement.sql` (la note d'une fonction, rien d'autre). L'accueil du
-  collègue écrit « Remplacement en préparation » dès que l'enseignant d'une séance n'est pas dans sa salle. Captures :
-  `docs/current/captures/E2E/accueil-preparation/`. Scénarios : `photo_candidature_figee`, `photo_lecture_courante` (la
-  page « Nos enseignants » ouvre la photo d'affichage aux familles) et `cl_s3` (un remplacement demande un élève qui peut
-  entrer) étaient périmés ; `priere_serveur` rencontrait les séances créées d'avance par ses classes d'essai ; `cy_s1`
-  mesurait la vitesse sans statistiques ; `contrats_remplacements` disait vrai (note périmée en base).
-  **Reste** : la vitrine des familles est lente en production, 2,1 s en moyenne et 6,8 s au pire sur 132 lectures
-  (`vitrine_pour_eleve`, cumul depuis le 15/11, versions anciennes comprises) ; vingt autres fonctions portent une note d'empreinte périmée ;
-  pour le même jour, l'urgence dit « aujourd'hui à 18:00 » et la préparation « lundi 28 septembre 18:00 », à harmoniser. Rien n'est prouvé en production.
-- **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : FUSIONNÉ (#1100),
-  migration `20261226340000_enseignant_effectif_eleve.sql` installée. Quand un
+- **LE CONTRAT DE LA FAMILLE, VERSION 2026-12-24** (directeur, 24/12/2026 : « tu promets de rembourser un cours manqué du
+  côté de l'académie alors que normalement on le reprogramme » ; « la séance reste due, pas d'argent rendu ») : À LIVRER,
+  branche `claude/contrat-famille-report`, **trois migrations** `20261226370100` à `370300`. Une séance annulée reste due et
+  se reporte ; passé les 14 jours, son prix n'est pas rendu. Le cours individuel y figure, avec les réglages `individuel.*`.
+  La version du 23/12, qui portait la phrase fausse, est en vigueur depuis le 24/12 à 10 h 29 : installer ne la remplace pas,
+  c'est la direction qui signe la nouvelle (Configuration, Contrats). Le contrat de l'enseignant ne bouge pas. **Reste** : le
+  site dit encore « remplacée » (`site-public/content/pages.json`, `tarifs.json` et traductions) ; le copier du contrat.
+- **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : À LIVRER, branche
+  `claude/enseignant-effectif-eleve`, **une migration** : `20261226340000_enseignant_effectif_eleve.sql`. Quand un
   remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de
   la famille le nomment. Le message WhatsApp « absence » n'est plus proposé pour un cours que l'enseignant n'a pas tenu ou
   arrêté par une panne. Tant que personne n'a pris le remplacement, l'écran nomme encore l'enseignant prévu. Les
@@ -36,8 +31,8 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   lit plus « 1 cours donné aujourd'hui ». Le cahier ne lit plus la présence comptée tant qu'une séance qui se prolonge est
   en cours. Remplacement rejoué de bout en bout sur la pile locale, avec captures :
   `docs/current/captures/E2E/remplacement-bout-en-bout/LIRE.md`. Rien n'est prouvé en production.
-  **Reste, hors de ce lot** : (1) l'accueil du collègue pour une absence
-  non annoncée : fait par le lot « L'ACCUEIL DU COLLÈGUE » ci-dessus ; (2) la décision du 07/11 dit « J'accepte », les
+  **Reste, hors de ce lot** : (1) absence non annoncée, l'accueil du collègue ne montre rien : ajouter l'état « préparation »
+  aux offres urgentes de la journée, texte « Remplacement en préparation » ; (2) la décision du 07/11 dit « J'accepte », les
   boutons s'appellent « Assurer ce remplacement » et « Je suis prêt » et gardent ces noms (pilote, 24/12) ; (3) limite
   connue : si l'enseignant de la classe entre le premier alors que le serveur dit « remplaçant confirmé », son cours n'est
   pas compté dans sa journée ; (4) à surveiller : `veille_fraicheur.dart` relit les séances à chaque notification.
@@ -69,13 +64,22 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   flèche de retour avant d'observer. Non prouvé : rien sur un vrai téléphone ; les noms des couvertures ne sont pas relus
   par le directeur. Captures : `docs/current/captures/E2E/MOUSHAF-2312/`.
 - **LIVRES DE CLASSE** (directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme le Moussaf actuel » ;
-  « les supports doivent être en ligne illico ») : À LIVRER, PR #1096 en brouillon, branche
-  `claude/supports-bibliotheque`, alignée sur `main` du 24/12 (3 h 34 UTC). Cinq livres (Juz 'Amma en grands mots, Apprendre à lire, Les ablutions, La prière, Les invocations quotidiennes),
-  trois tailles, la feuille « À dire » de l'enseignant. Migrations `20261226280000` (cinq livres, fermés ; après la mise en
-  ligne), `20261226280100` (ouverts aux inscrits ; après un regard de la direction) et `20261226280200` (directeur,
-  24/12/2026 : « Oui, Juz 'Amma reste ouvert comme le Coran complet », même sans accès payé). **Non prouvé** sur un vrai
-  téléphone. « Lire avec les voyelles » et l'anglais des livres dessinés restent fermés jusqu'à leur relecture.
+  « les supports doivent être en ligne illico ») : LIVRÉ (#1096, fusionnée le 24/12/2026 à 5 h 18 UTC, `7e5a13251`), **ouverts
+  aux inscrits depuis 5 h 52 UTC** (directeur, 24/12/2026 : « Ouvre les cinq livres aux inscrits maintenant »). Cinq livres
+  (Juz 'Amma en grands mots, Apprendre à lire, Les ablutions, La prière, Les invocations quotidiennes), trois tailles, la
+  feuille « À dire » de l'enseignant. Les trois migrations sont installées et vérifiées par le pilote : `20261226280000` (cinq
+  livres, fermés), `20261226280200` (directeur, 24/12/2026 : « Oui, Juz 'Amma reste ouvert comme le Coran complet », même sans
+  accès payé), `20261226280100` (ouverts aux inscrits). **Non prouvé** sur un vrai téléphone. « Lire avec les voyelles » et
+  l'anglais des livres dessinés restent fermés jusqu'à leur relecture.
   Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
+- **LES SOURATES COURTES**, quatrième partie d'« Apprendre à lire » (pilote, 23/12/2026, 23 h 31 : « seulement ensuite : sourates
+  courtes ») : À LIVRER, branche `claude/sourates-courtes`, PR #1098, avec l'accord du pilote (24/12/2026, 5 h 29 UTC).
+  Quatorze leçons, sept révisions, deux règles (déplacées de « Lire dans le Coran ») ; « Aller à » s'ouvre à la leçon en
+  cours ; un livre corrigé se rouvre au même verset ; dans Juz 'Amma en grands mots, « quand… » garde sa réponse, sauf dans
+  81:1 à 14 et 91:1 à 9, trop longs pour une page. Aucun exercice ne lit une sourate à rebours, « Lire dans le Coran » compris
+  (pilote, 24/12/2026, 07 h 06). Les documents du programme portent les réponses du directeur du 23/12 (prière, ablutions) et la
+  révision des 28 lettres à la fin de l'étape 1. Aucune migration. **Non prouvé** : aucun enseignant ne l'a relue, rien sur
+  un vrai téléphone. Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
 - **LIVRAISONS DU 22/12/2026 (dernière passe avant le lancement).** Livraison 1 : LIVRÉ (#1047), migration `20261222010000` installée. Livraison 2 (liens de promotion, appareils des enfants, messages, carte de membre, cours individuel) : LIVRÉ (#1049), six migrations installées, empreintes identiques aux fichiers. Livraison 3 (Mes documents, papiers de l'académie, lecture globale LG, WhatsApp officiel) : LIVRÉ (#1050), deux migrations installées (`20261222700000`, `20261222800000`), empreintes identiques aux fichiers. **Non prouvé** : aucun reçu (il faut un premier vrai paiement), le premier cours sur la salle corrigée. **Remis à plus tard, avec sa raison** : le candidat qui lit et supprime ses données (LG-11 : étude juridique) ; le Studio des invités (maquettes à valider par le directeur).
 - **LIVRAISON 4 DU 22/12/2026** (branche `claude/livraison-4-1222`) : ménage du code (165 déclarations mortes, environ
   10 000 lignes de commentaires), premier chargement (`PREMIER-CHARGEMENT-2026-12-22.md`), l'application se surveille
@@ -120,7 +124,8 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 - **SITE PUBLIC** (directeur, 23/12/2026 : « Il doit regarder tous les domaines du site : SEO, performance, backlinks, rapidité,
   conformité avec l'application, tout ») : **LIVRÉ** : « en classe » et le cours individuel (#1088, 23/12) ; Contact, « Autres
   chemins », le titre lu par Google et les cinq livres de classe (#1092, 24/12) ; le paiement d'avance et l'accueil anglais
-  corrigés (#1099, avec cette ligne). **À LIVRER, sur l'ordre du pilote seulement**, cinq lots écrits et empilés, dans cet
+  corrigés (#1099, 24/12). **À LIVRER** : la séance annulée « reportée à une autre date » et le cours individuel dans les
+  Conditions (`claude/site-seance-reportee`, en brouillon). **À LIVRER, sur l'ordre du pilote seulement**, cinq lots écrits et empilés, dans cet
   ordre : #1062 `claude/site-lecture`, #1069 `claude/site-images` (attend l'accord du directeur sur les images), #1073
   `claude/site-textes`, #1077 `claude/site-dans-sa-langue`, #1081 `claude/site-trouver`. Tous en conflit avec `main` depuis
   #1088. **Ne pas fusionner** : #1078 `claude/site-juridique`, un simple relevé de défauts.
