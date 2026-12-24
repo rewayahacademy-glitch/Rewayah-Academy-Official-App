@@ -93,3 +93,33 @@ En cours : #1091 (Moushaf, corrigée après relecture indépendante) et sa suite
 Questions ouvertes au directeur : « hors taxes » alors qu'aucune taxe ne s'ajoute ; offre d'hébergement payante ; cahier d'écriture, sens des sourates, page pour les parents ; adhân et iqâma pour les filles.
 
 À ne pas refaire : poser au directeur une question déjà tranchée (un livre ou trois) ; annoncer une relance que le garde-fou interdit.
+
+## Nuit du 23 au 24/12/2026 (UTC)
+
+Décisions du directeur :
+- Page des prix : des pourcentages seulement ; elle dit que l'académie n'est pas rentable avant cent élèves ; la phrase reste (« l'hébergement passera à 20 […] tu dois en tenir compte dès maintenant »).
+- « Juz 'Amma reste ouvert comme le Coran complet. »
+- Moushaf : en-tête de la proposition 3, « le conteneur du nom doit avoir la même largeur pour toutes les sourates ». Le pilote a retenu la rosace pour les numéros de verset.
+- « Ouvre les cinq livres aux inscrits maintenant. » (05 h 50)
+- Film des parents : aimé ; à ajouter le catalogue des supports, un livre feuilleté, un jeu montré brièvement, le site public puis un appel clair, le résumé final avec humour, le paiement (Stripe, cartes, Google Pay, Apple Pay) ; rires retirés ; versions écrites en arabe (dialecte saoudien), anglais, espagnol, jamais traduites ; animations du téléphone à pousser beaucoup plus loin, avec l'effort le plus haut.
+- Vignettes : « Vignettes ok » (un seul style pour toutes les vidéos et le film).
+- « Alors tu tranches » : le pilote ne pose plus une question qu'il peut décider.
+- « N'oublie pas de recadrer les chantiers, tous les chantiers. »
+
+Fait et vérifié en production :
+- #1094 (page des prix) fusionnée ; 20261226310000 installée.
+- #1095 (recherche et signets du Moushaf, couvertures, corrections de la salle) fusionnée ; 20261226290000 puis 20261226320000 installées.
+- #1096 (cinq livres de classe, Bibliothèque et salle) fusionnée ; 20261226280000 (livres fermés), 20261226280200 (Juz 'Amma ouvert), puis 20261226280100 (ouverts aux inscrits) installées dans cet ordre.
+- Chaque fichier : lu en entier, 0 DELETE/DROP/TRUNCATE, installé mot pour mot, empreintes et droits relus après.
+- Rien n'est prouvé sur un vrai téléphone : les essais sont donnés au directeur.
+
+En cours, un ordre par session (recadrage de 05 h 55) :
+- Enseignant, Moushaf, salle : #1097 (ornements retenus, présence dite pareil partout, 20261226330000) en relecture indépendante ; puis l'enseignant réel sur l'accueil de l'élève ; puis l'essai du remplacement de bout en bout.
+- Supports : quatrième partie d'« Apprendre à lire » en PR à part ; ornements de Juz 'Amma alignés sur le Moushaf ; puis les versions jouées.
+- Film : essai de vingt secondes des nouvelles animations ; montage français ; puis les trois autres langues ; puis quatre dialogues courts.
+- Vidéos : vignettes posées avant chaque départ ; essai de la vignette en première image.
+- Site : #1092 à relire puis fusionner.
+
+Fait à retenir : aucun dossier d'enseignant ne déclare l'espagnol ; le film en espagnol ne le promet pas.
+
+À ne pas refaire : enchaîner la fusion avec une autre commande (le garde-fou la refuse ; la commande de fusion se lance seule) ; écrire dans un film une langue de cours qu'aucun dossier ne montre.
