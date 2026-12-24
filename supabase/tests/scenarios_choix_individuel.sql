@@ -196,11 +196,11 @@ DO $cas$ DECLARE f uuid; e uuid; aine uuid; g uuid; ens uuid; pris uuid; r jsonb
   VALUES (g, 'https://fcm.googleapis.com/fcm/send/choix', repeat('A', 87), repeat('A', 22));
   INSERT INTO public.push_sortants (notification_id, destinataire, evenement, destination)
   SELECT n.id, g, n.evenement, coalesce(n.destination, '/tuteur') FROM public.notifications n
-   WHERE n.destinataire = g AND n.evenement = 'classe_validee' ON CONFLICT DO NOTHING;
+   WHERE n.destinataire = g AND n.evenement = 'tout_est_pret' ON CONFLICT DO NOTHING;
   PERFORM set_config('session_replication_role', 'origin', true);
   PERFORM pg_temp.verifier((SELECT bool_and(x ->> 'format' = 'individuel') FROM jsonb_array_elements(public.push_reserver(100)) x
-    WHERE x ->> 'evenement' = 'classe_validee'), '5 : l''alerte du telephone porte le format');
-  PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM public.notifications n WHERE n.destinataire = g AND n.evenement = 'classe_validee'
+    WHERE x ->> 'evenement' = 'tout_est_pret'), '5 : l''alerte du telephone porte le format');
+  PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM public.notifications n WHERE n.destinataire = g AND n.evenement = 'tout_est_pret'
     AND n.params ->> 'format' = 'individuel'), '5 : la famille est prevenue, avec le mot juste');
   r := public.creer_cours_individuel_depuis_demande(d.id, ens, NULL, NULL, 'enseignante trouvee', k);
   PERFORM pg_temp.verifier((r ->> 'rejoue')::boolean AND (SELECT count(*) = 1 FROM public.groupes WHERE format = 'individuel'), '5 : rejoue, un seul cours');

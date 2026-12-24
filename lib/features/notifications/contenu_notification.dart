@@ -12,6 +12,7 @@ import '../../core/calendrier/port_calendrier.dart' show jourDepuisSql;
 import '../../core/capacites/notifications_supabase.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
 import '../../core/i18n/elision.dart';
+import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/magasin/version_magasin.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
@@ -206,6 +207,16 @@ NotificationContenu contenuNotificationPour(
   if (VersionMagasin.active) {
     final String? neutre = _titreSansArgent(evenement, gestion: gestion);
     if (neutre != null) return NotificationContenu(titre: neutre);
+  }
+
+  // Un cours individuel ne se dit jamais « classe ».
+  if (params['format'] == 'individuel') {
+    final NotificationContenu? seul = _coursIndividuel(
+      evenement,
+      params,
+      portee,
+    );
+    if (seul != null) return seul;
   }
 
   // L'annonce de la direction, son titre et son debut tels que la direction les
@@ -734,6 +745,48 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
     },
     _ => t.notifications.evenements.inconnu,
   };
+}
+
+/// Les avis d'une classe, dits d'un cours individuel ; `null` quand la phrase
+/// ordinaire convient deja. L'enseignant lit avec qui, quels jours et a quelle
+/// heure chez lui, quand le serveur les donne.
+NotificationContenu? _coursIndividuel(
+  String evenement,
+  Map<String, dynamic> params,
+  String portee,
+) {
+  final k = t.notifications.evenements.individuel;
+  final String? creneau = creneauDeNotification(params['creneau']);
+  final String prenom = '${params['eleve_prenom'] ?? ''}'.trim();
+  if ((evenement, portee) case ('enseignant_affecte', 'classe')) {
+    return NotificationContenu(
+      titre: k.confie,
+      texte: creneau == null
+          ? null
+          : prenom.isEmpty
+          ? k.confieCreneau(creneau: creneau)
+          : k.confieAvec(prenom: isolerSens(prenom), creneau: creneau),
+    );
+  }
+  // Un changement d'heure du pays a deja sa phrase, qui dit « votre cours ».
+  final String? titre = switch ((evenement, portee)) {
+    ('enseignant_affecte', 'soi') => k.affecteSoi,
+    ('enseignant_affecte', 'foyer') => k.affecteFoyer,
+    ('enseignant_change', 'classe') => k.enseignantChangeEnseignant,
+    ('enseignant_change', _) => k.enseignantChange,
+    ('eleve_inscrit', 'soi') => k.inscritSoi,
+    ('eleve_inscrit', 'foyer') => k.inscritFoyer,
+    ('eleve_inscrit', 'classe') => k.inscritEnseignant,
+    ('eleve_retire', 'soi') => k.retireSoi,
+    ('eleve_retire', 'foyer') => k.retireFoyer,
+    ('eleve_retire', 'classe') => k.retireEnseignant,
+    ('creneau_change', _) when params['motif'] == null => k.creneauChange,
+    ('classe_supprimee', 'soi') => k.arreteSoi,
+    ('classe_supprimee', 'foyer') => k.arreteFoyer,
+    ('classe_supprimee', 'classe') => k.arreteEnseignant,
+    _ => null,
+  };
+  return titre == null ? null : NotificationContenu(titre: titre);
 }
 
 /// « Mardi, jeudi, samedi a 19:00 » depuis le creneau d'une

@@ -109,12 +109,13 @@ class PrixAccorde {
   }
 }
 
-/// Le choix d'un eleve, sa demande individuelle en cours et le prix que la
-/// direction lui a accorde.
+/// Le choix d'un eleve, sa demande individuelle en cours, celles qui sont
+/// fermees et le prix que la direction lui a accorde.
 typedef FormatEleve = ({
   FormatCours format,
   DemandeIndividuelle? demande,
   PrixAccorde? accorde,
+  Set<String> fermees,
 });
 
 /// Les choix lus dans la reponse de `formats_cours_foyer()`, par eleve.
@@ -127,6 +128,10 @@ Map<String, FormatEleve> formatsDepuisJson(Object? reponse) =>
               format: FormatCours.depuisSql(l['format']),
               demande: DemandeIndividuelle.depuisJson(l['demande']),
               accorde: PrixAccorde.depuisJson(l['prix_accorde']),
+              fermees: <String>{
+                if (l['demandes_fermees'] case final List<Object?> ids)
+                  ...ids.whereType<String>(),
+              },
             ),
     };
 

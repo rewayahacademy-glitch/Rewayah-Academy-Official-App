@@ -986,7 +986,8 @@ Deno.test('H25 : le remplacant retenu lit la seance, et La Mecque faute de fusea
 Deno.test('un cours individuel pret : jamais « classe », dans les cinq langues ; une classe garde ses mots', () => {
   const CLASSE: Record<string, RegExp> = { fr: /\bclasse/i, en: /\bclass\b/i, ar: /فصل/, pt: /\bturma/i }
   for (const l of ['fr', 'en', 'ar', 'es', 'pt']) {
-    for (const [modele, portee] of [['classe_validee', undefined], ['tout_est_pret', 'soi'], ['tout_est_pret', 'foyer']]) {
+    for (const [modele, portee] of [['classe_validee', undefined], ['tout_est_pret', 'soi'], ['tout_est_pret', 'foyer'],
+      ['creneau_change', 'foyer']]) {
       const dire = (donnees: Record<string, unknown>) => {
         const c = rendre({ modele: modele as string, categorie: 'inscription', essentielle: true,
           donnees: { prenom: 'Awa', portee, classe: 'Les bases', ...donnees } }, l).contenu
