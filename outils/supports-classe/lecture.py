@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lire dans le Coran : la troisieme partie d'« Apprendre a lire », l'etape 3 du programme, seances 1 a 15 (dix lecons, cinq revisions). Ensuite, la classe lit dans le Coran aux grands mots. La quatrieme partie : sourates.py.
+"""Les chapitres 6 et 7 d'« Apprendre a lire » : les regles de la recitation, l'ecriture du Mushaf et celle de tous les jours (onze lecons, cinq revisions) ; et ou un long verset va a la ligne, dans tous les livres.
 
 Les lignes sont dans `lecture.json`, qui fait foi ; on les corrige la, a la main. Une fois le livre en service, une ligne ne change plus jamais de numero.
 
@@ -7,14 +7,15 @@ Les lignes sont dans `lecture.json`, qui fait foi ; on les corrige la, a la main
 
 Les pages des trois tailles, et ou un long verset va a la ligne, se composent dans le navigateur (outils/supports-vivants/page/composer.mjs), avec ce que coute chaque place (couts.py, `COUPES`).
 
-« =mot » : un mot copie du Mushaf de l'application, au signe pres. « ۝12 » : le signe de fin de verset, avec son numero. Le reste : nos syllabes. L'ordre est celui de PROGRAMME-SEANCE-PAR-SEANCE.md. Les regles :
- 1. rien avant sa lecon (`niveau`) ; un signe que l'etape n'enseigne pas, fusion ou signe d'arret, n'y est jamais ; avant la lecon 5, aucun verset ne finit par un tanwin : l'eleve ne sait pas encore s'y arreter ;
- 2. presque tout est un verset entier, ou une phrase entiere du Coran, jusqu'a la fin de son verset ; jamais un groupe de mots pris dans un verset (versets.py) ;
- 3. chaque lecon montre ce qu'elle enseigne, dans neuf lignes au moins ; sa derniere ligne est une ligne d'avant ;
- 4. jamais deux fois le meme verset ; sauf a la lecon 10 et en revision 5, faites de passages : des versets deja lus seuls y reviennent, a leur place, avec leurs voisins. Un passage commence toujours sa page ;
-    ailleurs, un verset d'une autre sourate ne porte jamais le numero juste apres : on croirait une suite ;
- 5. « le mot, a l'arret » : la syllabe ecrite est bien la fin du mot, telle qu'on la lit en s'arretant (`a_l_arret`) ; « seul, dans la suite » : le meme mot ; « epais, fin » : la voyelle d'avant le veut ;
- 6. quinze lignes par seance ; la plus longue tient en cinq rangees sur la page d'un enfant. Une rangee ne finit ni ne commence jamais n'importe ou (`mal_coupe`, et `COUPES`, choisies a la main).
+« =mot » : un mot copie du Mushaf de l'application, au signe pres. « ۝12 » : le signe de fin de verset, avec son numero. « ۩ » : le signe de prosternation. « ~mot » : l'ecriture de tous les jours. Le reste : nos syllabes.
+Ce qu'une page a le droit de montrer (rien avant sa lecon) : `progression.py`, pour tout le livre. Les regles d'ici :
+ 1. le plan : `PLAN`, dans l'ordre de docs/current/SUPPORTS-BIBLIOTHEQUE/STRUCTURE-METHODE-LECTURE-2026-12-24.md ;
+ 2. ce qui se suit dans le Mushaf est un verset entier, ou une phrase entiere, d'un signe d'arret a l'autre (lecon 44) ; jamais un groupe de mots pris dans un verset (versets.py) ;
+ 3. jamais deux fois le meme verset, sauf dans une revision faite de passages. Un passage a trois versets au moins, dans l'ordre, et commence sa page ; ailleurs, un verset d'une autre sourate ne porte jamais le
+    numero juste apres celui d'avant : on croirait une suite ;
+ 4. chaque lecon de regle montre sa regle, et la bonne : « clair » et « fondu » a la lecon 39, « change » et « cache » a la lecon 40 (regles.py) ; « le mot, puis sa fin quand on s'arrete » : la syllabe ecrite est bien
+    celle qu'on lit en s'arretant (`a_l_arret`) ; le lam du nom d'Allah est epais puis fin parce que la voyelle d'avant le veut ; un mot du Mushaf et son ecriture de tous les jours sont le meme mot ;
+ 5. la plus longue ligne tient en cinq rangees sur la page d'un enfant. Une rangee ne finit ni ne commence jamais n'importe ou (`mal_coupe`, et `COUPES`, choisies a la main).
 Ce qu'aucun programme ne voit : le sens. Chaque verset se relit donc a la main, avec celui d'avant et celui d'apres.
 """
 import json, os, sys, unicodedata
@@ -22,15 +23,14 @@ from collections import Counter
 
 import regles
 from versets import ARRETS, Versets, coupes, nu, os_de, rang
-from voyelles import A, AN, C, I, IN, S, U, UN, DEBUT, FIN, niveau_syllabe as syllabe_d_avant
+from voyelles import A, AN, C, I, IN, S, U, UN, DEBUT, FIN
 
 OUVERTS = {"\u08f0": AN, "\u08f2": IN, "\u08f1": UN}  # le tanwin en escalier : devant une lettre qui le change. A la fin d'un verset, on s'arrete : il se lit comme l'autre
 PETIT_ALIF, MADDA, ROND, PETIT_WAW, PETIT_YA, LIAISON = "\u0670", "\u0653", "\u0652", "\u06e5", "\u06e6", "ٱ"
 SIGNES = {A, I, U, S, C, AN, IN, UN, *OUVERTS, PETIT_ALIF, MADDA, ROND, PETIT_WAW, PETIT_YA, "\u0654", "\u0655"}
 SOLEIL = set("تثدذرزسشصضطظلن")  # devant elles, le lam de l'article se tait
-SEANCES = "L1 L2 R1 L3 L4 R2 L5 L6 R3 L7 L8 R4 L9 L10 R5".split()
+PLAN = "C6 L37 L38 L39 L40 L41 R7 L42 L43 R8 F6 C7 L44 L45 L46 L47 R9 R10 R11 F7".split()
 AGES = ("enfants", "adolescents", "adultes")
-PASSAGES = {"L10", "R5"}
 VERBES = {"ٱصۡبِرۡ", "ٱهۡدِنَا"}  # commencer par un verbe : l'etape ne l'enseigne pas ; ces deux-la seulement, dits par l'enseignant (« isbir », « ihdina »). Al-'Alaq, lue juste apres le livre, commence par « iqra' »
 MOTS, FINS, SUFFIXES = set(), A + I + U + AN + IN + UN + "\u08f0\u08f1\u08f2", {"ه", "ها", "هم", "هما", "هن", "ك", "كم", "كن", "نا"}  # tous les mots du Mushaf, sans leur derniere voyelle (`renfort`)
 
@@ -112,20 +112,6 @@ def niveau(m, premier=True, dernier=False):
     return 7 if os_de(m).lstrip("وفتب") in ("الله", "لله", "اللهم") else k
 
 
-def niveau_syllabe(x):
-    """La premiere lecon ou ce morceau, ecrit par nous, se lit ; 0 : l'etape 2."""
-    s = set(x)
-    if s & {PETIT_ALIF, PETIT_WAW, PETIT_YA} or x[-1] == "ى":
-        return 3
-    if MADDA in s:
-        return 4
-    L = lettres_de(x)
-    if len(L) == 3 and L[1][0] in "اوي" and not L[1][1] and L[2][1] == {S}:
-        return 5  # une longue, puis l'arret
-    n = syllabe_d_avant(x)
-    return None if n is None else 0
-
-
 def a_l_arret(m):
     """La derniere syllabe d'un mot du Mushaf, telle qu'on la lit en s'arretant : un soukoun ; « an » lu « a » long ; le ta marbouta lu « h ». Un petit alif s'ecrit en grand, et le waw qui le porte ne se lit pas."""
     L = []
@@ -146,15 +132,12 @@ def fine(m):
     return bool(avant) and I in avant[-1]
 
 
-# Ou un long verset peut aller a la ligne : entre deux groupes de sens, choisis a la main (« 2:43 » : apres le 2e mot, le 4e ou le 5e). Une fin de rangee n'est pas un arret, mais un enfant y reprend
+# Ou un long verset peut aller a la ligne : entre deux groupes de sens, choisis a la main (« 2:43 » : apres le 2e mot ou le 4e). Une fin de rangee n'est pas un arret, mais un enfant y reprend
 # souvent son souffle : jamais la ou ce qu'on vient de lire, ou ce qu'on va lire, dirait autre chose que le Coran ; et jamais la ou `mal_coupe` le refuse.
-CHOIX = dict(x.split("=") for x in """16:16=1 55:10=1,2 55:6=2 26:79=3 20:25=4 56:74=1,3 26:9=3 21:20=1,3 87:15=3 26:220=2 23:1=2 85:1=1 106:3=1 55:7=2 37:109=1 37:110=1,2 91:3=1 91:4=1 53:43=2 37:181=1 2:138=2 14:40=1,2 20:8=1,2
-2:5=1 37:100=3 15:49=2,4 1:6=2 69:22=2 78:8=1 78:10=1,2 78:11=1,2 55:5=2 1:5=2 26:182=1,2 78:6=2,3 78:9=2 98:8=1,3 12:76=4 68:4=3 19:12=2 98:5=1 74:56=3 89:4=1 26:90=2 79:3=1 51:3=1 93:11=3
-17:65=2 54:49=4 44:51=2 89:27=2 73:8=3,5 1:1=2,3 1:2=2 2:153=2 3:134=1,2 4:79=2 3:123=2 37:159=2 7:54=2 3:132=2,3 3:122=2,3 2:214=4 64:18=2,3 3:2=5 9:108=1,2 37:182=2 71:19=3 42:5=3,4 3:159=2,3
-3:144=2 22:41=1 2:210=2 51:58=2,4 4:122=2 30:17=2,4 2:242=3,4,5 37:180=2,4 2:256=1,2 16:31=3 5:76=2 49:13=2 42:53=3 2:105=1,3 4:125=2 45:36=2,4,6 9:120=2,4 2:189=2 47:30=2 27:9=1,4 16:98=3,4,5,7
-13:28=3 3:9=4 22:78=2 2:285=2 94:6=3 15:9=4,5 19:96=3,4,5,6,7,8 67:14=4,6 2:222=2,4,5 33:56=3,5 14:41=3,5,7 2:43=2,4,5 10:62=4,7 10:63=2 6:162=3,4,5,6,7 23:2=2,4 23:3=2,4 23:4=2,3 55:8=2 55:9=2,3,5
-23:8=3 23:9=2,4 23:10=1 23:11=2,3,5 26:78=2 26:80=2 26:81=2 75:16=4
-75:17=2,3 75:18=2 75:19=3""".split())
+CHOIX = dict(x.split("=") for x in """1:1=2,3 1:2=2 2:2=2,5 2:43=2,4 3:163=4 10:65=3,7 12:76=4 14:41=3,5,7 15:9=4 19:96=3,5 20:25=4 20:29=2 23:1=2 23:2=2,4 23:3=2,4 23:4=2,3 23:8=3 23:9=2,4 23:10=1 23:11=3,5
+26:78=2 26:79=3 26:80=2 26:81=2 33:56=3,5 36:57=3 36:73=2,3,4 37:180=2,4 37:181=1 37:182=2 44:51=2 50:34=2 52:22=2 53:43=2 54:15=3 54:49=4 55:5=2 55:6=2 55:7=2 55:8=2 55:9=2,3,5 55:19=2
+68:4=3 75:16=4 75:17=2,3 75:18=2 75:19=3 77:41=2 78:6=2,3 78:8=1 78:9=2 78:10=1,2 78:11=1,2 85:1=1 88:17=2,4 88:18=2 88:19=2 88:20=2 90:8=3 94:1=3 94:5=3 94:6=3 95:4=3 97:1=2 97:5=2 99:7=2,4
+108:1=2 113:1=2""".split())
 COUPES = {k: set(map(int, v.split(","))) for k, v in CHOIX.items()}
 
 
@@ -198,104 +181,97 @@ def couts(fichier, coupes_=COUPES, cas_de=lambda u, i: None):
     return R
 
 
+def os_simple(m):
+    """Les consonnes d'un mot, sans hamza, sans alif, sans le waw ou le ya qui portent une petite lettre : ce qui reste le meme dans le Mushaf et dans l'ecriture de tous les jours."""
+    L = [c for c, s in lettres_de(m) if not (c in "وىي\u0640" and s & {PETIT_ALIF}) and not (c in "وي" and s & {"\u0654"}) and c not in "اأإآٱءؤئى\u0640"]
+    return "".join(c for c in L if "\u0621" <= c <= "\u064a").replace("ة", "ه").replace("لل", "ل")  # « al-layl » : le Mushaf n'ecrit qu'un lam
+
+
 def controler(fichier, points):
-    U_ = json.load(open(fichier, encoding="utf8"))["unites"]
+    U = json.load(open(fichier, encoding="utf8"))["unites"]
     boites, M, F, vus, sortes = json.load(open(points, encoding="utf8"))["boites"], Versets(), [], {}, Counter()
-    mots = {m for X in M.V.values() for m in X}
+    mots, par = {m for X in M.V.values() for m in X}, {u["code"]: u for u in U}
     dit = lambda u, t: F.append(f"{u['code']} (seance {u['seance']}) : {t}")
-    if [u["code"] for u in U_] != SEANCES or [u["seance"] for u in U_] != list(range(1, len(U_) + 1)):
-        F.append("l'ordre des seances n'est pas celui du programme")
-    for u in U_:
-        lecon, n = u["code"][0] == "L", int(u["code"][1:])
-        jusque, L, N, avant = n if lecon else 2 * n, [l.split(" ") for l in u["lignes"]], [], None
-        if len(L) != 15:
-            dit(u, f"{len(L)} lignes au lieu de quinze")
+    if [u["code"] for u in U] != PLAN or [u["seance"] for u in U] != list(range(1, len(PLAN) + 1)):
+        F.append("le plan des chapitres n'est plus le meme, ou une place a bouge")
+    for u in U:
+        L, lieux, avant, debuts, suite, passage = [l.split(" ") for l in u["lignes"]], M.lieux(u["lignes"]), None, [], 1, 0
         if len(set(u["lignes"])) != len(L):
             dit(u, "une ligne revient deux fois")
-        suite, debuts, lieux = 1, [], M.lieux(u["lignes"])
         for i, l in enumerate(L, 1):
-            W = [x[1:] for x in l]
-            mushaf = all(x[0] == "=" for x in l)
-            lieu = lieux[i - 1]
-            verset = bool(M.phrase(l))
-            K = [0 if x[0] == "۝" and jusque >= 4 else niveau(x[1:], not verset or j == 0, not verset or j == len(l) - 1) if x[0] == "=" else niveau_syllabe(x) if x[0] != "۝" else None for j, x in enumerate(l)]
-            N.append(max(k if k is not None else 99 for k in K))
-            for x, k in zip(l, K):
+            W, lieu, verset = [x.lstrip("=~") for x in l], lieux[i - 1], bool(M.phrase(l))
+            for x in l:
                 if x[0] == "=" and x[1:] not in mots:
                     dit(u, f"ligne {i} : {x[1:]} n'est pas dans le Mushaf")
-                if k is None or k > jusque:
-                    dit(u, f"ligne {i} : {x.lstrip('=')} arrive trop tot, ou porte un signe que l'etape n'enseigne pas ({k})")
-                if x[0] != "۝" and x not in boites:
+                if x[0] not in "~۝۩" and x not in boites:
                     dit(u, f"ligne {i} : {x} n'est pas encore mesure ; relancer points.py")
-            if set("".join(W)) & ARRETS:
+            if set("".join(W)) & ARRETS and not (verset and u["code"] in ("L44", "R9", "R10")):
                 dit(u, f"ligne {i} : un signe d'arret")
             if verset:
                 sortes[lieu[0]] += 1
-                (s, v), de, a = lieu[1], lieu[2], lieu[3]
-                if a != len(M.V[(s, v)]):
-                    dit(u, f"ligne {i} : cette phrase ne finit pas avec son verset ({s}:{v})")
-                if jusque < 5 and set(nu(W[-1])) & {AN, IN, UN, *OUVERTS}:
-                    dit(u, f"ligne {i} : le verset finit par un tanwin avant la lecon 5")
-                for x, y in zip(W, W[1:]):
-                    if set(x[-2:]) & {AN, IN, UN} and y[0] == LIAISON:
-                        dit(u, f"ligne {i} : un tanwin devant la hamza de liaison, {x} {y}")
+                (s, v), de = lieu[1], lieu[2]
                 for f in M.fautes(W, lieu, avant):
                     dit(u, f"ligne {i}, « {' '.join(W)} » ({s}:{v}) : {f}")
-                if u["code"] not in PASSAGES:
-                    if (s, v) in vus:
-                        dit(u, f"ligne {i} : {s}:{v} est deja a la {vus[(s, v)]}")
-                    vus[(s, v)] = f"{u['code']}, ligne {i}"
                 suite = suite + 1 if avant == (s, v - 1) and de == 1 else 1
                 if suite == 1:
+                    if "passages" in u and debuts and passage < 3:
+                        dit(u, f"ligne {i} : le passage d'avant n'a que {passage} versets")
                     debuts.append(i)
-                    if avant and v == avant[1] + 1 and u["seance"] >= 5 and i not in u.get("passages", ()):
+                    if avant and v == avant[1] + 1 and i not in u.get("passages", ()):
                         dit(u, f"ligne {i} : le numero {v} vient juste apres le {avant[1]} d'une autre sourate")
-                if u["code"] in PASSAGES and suite == 1 and i > 1 and passage < 3:
-                    dit(u, f"ligne {i} : le passage d'avant n'a que {passage} versets")
+                if (s, v) in vus and "passages" not in u and "passages" not in par[vus[(s, v)][0]]:
+                    dit(u, f"ligne {i} : {s}:{v} est deja a la {vus[(s, v)][0]}, ligne {vus[(s, v)][1]}")
+                vus.setdefault((s, v), (u["code"], i))
                 passage, avant = suite, (s, v)
             else:
                 avant = None
-                sortes["mots seuls"] += 1
+                sortes["mots"] += 1
                 if lieu:
                     dit(u, f"ligne {i} : « {' '.join(W)} » se suit dans le Mushaf ({lieu[1][0]}:{lieu[1][1]}) sans etre un verset ni une phrase entiere")
-                elif mushaf:
+                elif all(x[0] == "=" for x in l):
                     for f in M.fautes_liste(W):
                         dit(u, f"ligne {i}, « {' '.join(W)} » : {f}")
-                if u["code"] in PASSAGES:
+                if "passages" in u:
                     dit(u, f"ligne {i} : un passage est fait de versets entiers")
-        if u["code"] in PASSAGES and passage < 3:
-            dit(u, f"le dernier passage n'a que {passage} versets")
-        if u.get("passages", []) != (debuts if u["code"] in PASSAGES else []):
-            dit(u, f"les passages commencent aux lignes {debuts}")
-        if lecon and n < 9:
-            neuf = 5 if n == 6 else 7 if n == 8 else n
-            montre = sum(k == neuf or neuf == 5 and M.phrase(l) is not None and nu(l[-1][1:])[-1] not in "اىوي" for k, l in zip(N, L))
-            if montre < 9:
-                dit(u, f"ce qu'elle enseigne n'est que dans {montre} lignes")
-            if N[-1] >= neuf:
-                dit(u, "la derniere ligne doit etre une ligne d'avant")
-        if "colonnes" in u:
-            de, a = u["colonnes"]
-            for i in range(de, a + 1):
-                x, y = L[i - 1] if len(L[i - 1]) == 2 else ("", "")
-                juste = {"à l'arrêt": lambda: a_l_arret(x[1:]) == y, "dans la suite": lambda: y[2:] == x[1:] or y[3:] == x[1:], "fin": lambda: fine(y[1:]) and not fine(x[1:])}[u["entete"][1]]
-                if not x or not juste():
-                    dit(u, f"ligne {i} : {x.lstrip('=')} et {y.lstrip('=')} ne vont pas ensemble ({u['entete'][1]})")
+        if "passages" in u and (u["passages"] != debuts or passage < 3):
+            dit(u, f"les passages commencent aux lignes {debuts}, et le dernier a {passage} versets")
+    # 4. Chaque lecon montre sa regle, et la bonne.
+    lignes = lambda c, a, b: [(i, [x[1:] if x[0] in "=~" else x for x in par[c]["lignes"][i - 1].split(" ")]) for i in range(a, b + 1)]
+    for c, a, b, veut, jamais in (("L39", 3, 4, {"clair"}, {"mim", "cache", "nasal", "sans"}), ("L39", 5, 8, {"nasal", "sans"}, {"mim", "cache"}), ("L40", 2, 4, {"mim"}, set()), ("L40", 5, 8, {"cache"}, {"mim"})):
+        lieux = M.lieux(par[c]["lignes"])
+        for i, W in lignes(c, a, b):
+            verset = bool(M.phrase(["=" + w for w in W]))
+            cas = {p[4] for X in ([W] if verset else [[w] for w in W]) for p in regles.places(X) if p[3] == 8}
+            suivi = verset and i < b and lieux[i] and lieux[i][1] == (lieux[i - 1][1][0], lieux[i - 1][1][1] + 1)  # le verset d'avant, dont celui qui montre la regle a besoin
+            if cas & jamais or not cas & veut and not suivi:
+                dit(par[c], f"ligne {i} : on y entend {sorted(cas)}, il faudrait {sorted(veut)}")
+    for i, (mot, fin) in lignes("L38", 6, 9):
+        if a_l_arret(mot) != fin:
+            dit(par["L38"], f"ligne {i} : en s'arretant sur {mot}, on lit {a_l_arret(mot)}")
+    for i, (gros, fin) in lignes("L43", 8, 10):
+        if fine(gros) or not fine(fin):
+            dit(par["L43"], f"ligne {i} : {gros}, puis {fin} : le lam n'est pas epais, puis fin")
+    for c in ("L45", "L46", "L47"):
+        for i, (mushaf, jour) in lignes(c, 1, len(par[c]["lignes"])):
+            if os_simple(mushaf) != os_simple(jour):
+                dit(par[c], f"ligne {i} : {mushaf} et {jour} ne sont pas le meme mot")
     livres = os.path.join(os.path.dirname(os.path.abspath(fichier)), "livres")
     for age in AGES:
         P = json.load(open(os.path.join(livres, f"lecture-{age}.json"), encoding="utf8"))
-        if [(s, i) for s, a, b in P["donnees"] for i in range(a, b + 1)] != [(u["seance"], i) for u in U_ for i in range(1, len(u["lignes"]) + 1)]:
+        if [(s, i) for s, a, b in P["donnees"] for i in range(a, b + 1)] != [(u["seance"], i) for u in U for i in range(1, max(1, len(u["lignes"])) + 1)]:  # une page d'annonce n'a pas de ligne
             F.append(f"{age} : une ligne manque, ou n'est pas a sa place ; relancer page/composer.mjs")
         for s, a, b in P["donnees"]:
-            if any(a < p <= b for p in U_[s - 1].get("passages", ())):
+            if any(a < p <= b for p in U[s - 1].get("passages", ())):
                 F.append(f"{age} : la page de la seance {s}, lignes {a} a {b}, melange deux passages")
         for cle, c in P["rangees"].items():
             s, i = map(int, cle.split(":"))
-            X = [x[1:] for x in U_[s - 1]["lignes"][i - 1].split(" ")] if s <= len(U_) and i <= len(U_[s - 1]["lignes"]) else []
+            if U[s - 1]["lignes"][i - 1][0] == "~":
+                continue  # une phrase a nous
+            X = [x[1:] for x in U[s - 1]["lignes"][i - 1].split(" ")] if s <= len(U) and i <= len(U[s - 1]["lignes"]) else []
             if len(c) > 4 or sorted(set(c)) != c or not X or c[0] < 1 or c[-1] >= len(X):
                 F.append(f"{age} : la seance {s}, ligne {i}, ne se coupe pas ainsi {c}")
                 continue
-            _, (a, v), *_ = M.lieux(U_[s - 1]["lignes"])[i - 1]
+            _, (a, v), *_ = M.lieux(U[s - 1]["lignes"])[i - 1]
             for k in c:
                 if mal_coupe(X, k):
                     F.append(f"{age} : la seance {s}, ligne {i} : {mal_coupe(X, k)}")
@@ -304,9 +280,9 @@ def controler(fichier, points):
             for a, b in zip([0] + c, c + [len(X)]):
                 if b - a == 1 and os_de(X[a]) == "والله":
                     F.append(f"{age} : la seance {s}, ligne {i} : une rangee faite du seul « {X[a]} » : arretee la, elle dit le serment")
-    lus = {"%d:%d" % l[1] for u in U_ for l in M.lieux(u["lignes"]) if l}
+    lus = {"%d:%d" % l[1] for u in U for l in M.lieux(u["lignes"]) if l}
     F += [f"COUPES : {k} n'est plus dans le livre" for k in COUPES if k not in lus]
-    print("\n".join(F) or f"TOUT PASSE : {len(SEANCES)} seances, {sum(len(u['lignes']) for u in U_)} lignes ; {sortes['verset']} versets entiers, {sortes['phrase']} phrases entieres, {sortes['mots seuls']} lignes de mots ou de syllabes")
+    print("\n".join(F) or f"TOUT PASSE : {len(U)} unites, {sum(len(u['lignes']) for u in U)} lignes ; {sortes['verset']} versets entiers, {sortes['phrase']} phrases entieres, {sortes['mots']} lignes de mots, de syllabes ou de nos phrases")
     return not F
 
 

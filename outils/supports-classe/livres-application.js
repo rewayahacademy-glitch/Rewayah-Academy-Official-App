@@ -3,19 +3,20 @@
  * Les livres de classe, pour l'application : un petit fichier par partie de livre et par taille, que le moteur des livres (`lib/core/livres/`) sert et garde sur l'appareil.
  * L'application redessine chaque page à l'identique (`lib/features/supports_classe/`). Le texte est celui des pages contrôlées ; aucun calcul de mise en page n'est refait.
  *
- *   NODE_PATH=/opt/node22/lib/node_modules node livres-application.js <adresse de la page> <web/livres> [--catalogue <catalogue_classe.g.dart>] [--livre coran] [--fermees voyelles] [--langues fr] [--verifier <dossier des différences>] [--pas 6]
+ *   NODE_PATH=/opt/node22/lib/node_modules node livres-application.js <adresse de la page> <web/livres> [--catalogue <catalogue_classe.g.dart>] [--livre lettres,voyelles] [--fermees voyelles] [--langues fr] [--verifier <dossier des différences>] [--pas 6]
  *
- * `--fermees` : les parties pas encore ouvertes (`voyelles`, tant que le directeur ne l'a pas relue). Leurs pages comptent dans la numérotation du livre, mais aucun fichier n'est écrit : personne ne peut les lire, même en connaissant l'adresse.
+ * `--livre` : seulement ces parties, ou ces fichiers (`lettres-enfants`). Le catalogue garde alors, mot pour mot, ce qu'il dit des autres.
+ * `--fermees` : les parties pas encore ouvertes. Leurs pages comptent dans la numérotation du livre, mais aucun fichier n'est écrit : personne ne peut les lire, même en connaissant l'adresse.
  * `--langues` : `fr` seulement, tant que l'anglais n'est pas relu (pilote, 23/12/2026) ; puis `fr,en`.
- * `--catalogue` : écrit le catalogue de l'application (empreinte, taille, nombre de pages de chaque fichier).
+ * `--catalogue` : écrit le catalogue de l'application (empreinte, taille, nombre de pages de chaque fichier), et où se lit maintenant une place gardée avant que le plan du livre change (`places.json`). Puis `dart format` sur ce fichier.
  * `--verifier` : redessine chaque page depuis le fichier écrit, dans une toile du navigateur, et la compare à la page d'origine.
  */
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), crypto = require("crypto");
-const [, , adresse, dossier, ...reste] = process.argv, option = (o) => (reste.includes(o) ? reste[reste.indexOf(o) + 1] : null), seul = option("--livre"), verif = option("--verifier"), catalogue = option("--catalogue"), FERMEES = (option("--fermees") ?? "").split(",").filter(Boolean);
+const [, , adresse, dossier, ...reste] = process.argv, option = (o) => (reste.includes(o) ? reste[reste.indexOf(o) + 1] : null), seul = option("--livre")?.split(","), verif = option("--verifier"), catalogue = option("--catalogue"), FERMEES = (option("--fermees") ?? "").split(",").filter(Boolean);
 const LARGE = 1000, HAUT = 1700, AGES = ["enfants", "adolescents", "adultes"], LECTURE = ["coran", "lettres", "voyelles", "lecture", "sourates"], DESSINES = ["ablutions", "priere", "invocations"];
 /** Un fichier par livre et par taille ; pour un livre dessiné, un par taille et par personne (`h` : garçon, homme ; `f` : fille, femme), avec ses versions du texte : sans et avec la lecture et le sens, dans chaque langue. */
-const LANGUES = (option("--langues") ?? "fr").split(","), FICHIERS = [...LECTURE.flatMap((l) => AGES.map((a) => ({ livre: l, age: a, nom: `${l}-${a}`, versions: [["", {}]] }))),
-  ...DESSINES.flatMap((l) => AGES.flatMap((a) => ["h", "f"].map((q) => ({ livre: l, age: a, femme: q === "f", nom: `${l}-${a}-${q}`, versions: LANGUES.flatMap((langue) => [[langue, { langue }], [`${langue}-lecture`, { langue, lecture: true }]]) }))))].filter((f) => !seul || f.livre === seul || f.nom === seul);
+const LANGUES = (option("--langues") ?? "fr").split(","), TOUS = [...LECTURE.flatMap((l) => AGES.map((a) => ({ livre: l, age: a, nom: `${l}-${a}`, versions: [["", {}]] }))),
+  ...DESSINES.flatMap((l) => AGES.flatMap((a) => ["h", "f"].map((q) => ({ livre: l, age: a, femme: q === "f", nom: `${l}-${a}-${q}`, versions: LANGUES.flatMap((langue) => [[langue, { langue }], [`${langue}-lecture`, { langue, lecture: true }]]) }))))], FICHIERS = TOUS.filter((f) => !seul || seul.includes(f.livre) || seul.includes(f.nom));
 
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: LARGE, height: HAUT } })).newPage(); p.on("pageerror", (e) => { console.log("ERREUR", e.message.slice(0, 300)); process.exitCode = 1; });
@@ -35,7 +36,7 @@ const LANGUES = (option("--langues") ?? "fr").split(","), FICHIERS = [...LECTURE
         for (L.i = 0; L.i < L.total; L.i++) { z.textContent = ""; const f = L.dessiner(W, H); z.append(f); const r = refs(); pages.push({ l: lieu(), ...(r.length ? { v: r } : {}), o: X.page(f) }); }
         versions[nom] = { pages, ...(L.illustre ? { chapitres: L.moments.map(([i, m]) => [m, i + 1]) } : {}) };
       }
-      const chapitres = L.illustre ? undefined : L.genre === "coran" ? Object.entries(L.T.debuts).map(([s, d]) => { const S = L.coran.find((x) => x.s === Number(s)); return [Number(s), d, S.nom, S.titre]; }).sort((a, b) => b[0] === 1 ? 1 : a[0] === 1 ? -1 : a[1] - b[1]) : L.unites.map((u) => (u.sourate ? [u.code, L.C.noms[u.sourate], L.coran.find((x) => x.s === u.sourate).titre, L.PL.debuts[u.s], ...u.versets] : [u.code, "AS".includes(u.code) ? "" : u.titre ?? "", u.lettres ?? "", L.PL.debuts[u.s]]));
+      const chapitres = L.illustre ? undefined : L.genre === "coran" ? Object.entries(L.T.debuts).map(([s, d]) => { const S = L.coran.find((x) => x.s === Number(s)); return [Number(s), d, S.nom, S.titre]; }).sort((a, b) => b[0] === 1 ? 1 : a[0] === 1 ? -1 : a[1] - b[1]) : L.unites.map((u) => (L.nomDansLaTable(u) ? [L.nomDansLaTable(u), L.PL.debuts[u.s]] : u.sourate ? [u.code, L.C.noms[u.sourate], L.coran.find((x) => x.s === u.sourate).titre, L.PL.debuts[u.s], ...u.versets] : [u.code, "AS".includes(u.code) ? "" : u.titre ?? "", u.lettres ?? "", L.PL.debuts[u.s]]));
       return { format: 1, livre: F.livre, age: F.age, ...(F.livre in L.C.illustres.livres ? { personne: F.femme ? "f" : "h" } : {}), l: W, h: H, ...X.resultat(), ...(chapitres ? { chapitres } : {}), versions };
     }, [F, LARGE, HAUT]);
     const texte = JSON.stringify(D), emp = crypto.createHash("sha256").update(texte).digest("hex"), nom = `classe-${F.nom}-${emp.slice(0, 8)}.json`;
@@ -43,7 +44,7 @@ const LANGUES = (option("--langues") ?? "fr").split(","), FICHIERS = [...LECTURE
     fs.writeFileSync(path.join(dossier, nom), texte); const pages = Object.values(D.versions)[0].pages.length; total += texte.length; bilan.push({ nom: F.nom, fichier: nom, empreinte: emp, taille: Buffer.byteLength(texte), premier: suite[0], pages, livre: F.livre, age: F.age, ...(D.personne ? { personne: D.personne } : {}) });
     let ecart = ""; if (verif) ecart = await verifier(p, D, F, verif); console.log(`${F.nom} : ${pages} pages, ${Math.round(texte.length / 1024)} Ko, ${D.formes.length} dessins partagés${ecart}`);
   }
-  if (catalogue) fs.writeFileSync(catalogue, dart(bilan)); console.log(`EN TOUT ${bilan.length} fichiers, ${Math.round(total / 1024)} Ko`); await b.close();
+  if (catalogue) fs.writeFileSync(catalogue, dart(bilan, await p.evaluate(() => { const L = window.__classe; return Object.fromEntries(["lettres", "voyelles", "lecture", "sourates"].map((p) => { L.genre = p; return [p, L.unites.map((u) => u.code)]; })); }))); console.log(`EN TOUT ${bilan.length} fichiers, ${Math.round(total / 1024)} Ko`); await b.close();
 })().catch((e) => { console.log("ECHEC", e.stack.slice(0, 900)); process.exit(1); });
 
 /** Redessine depuis le fichier, compare à la page d'origine : la part des points qui diffèrent nettement. */
@@ -61,19 +62,34 @@ async function verifier(p, D, F, sortie) {
   return ` ; ${n} pages comparées, le plus grand écart : ${(pire[0] * 100).toFixed(3)} % des points (${pire[1] || "aucun"})`;
 }
 
-/** Le catalogue de l'application : une ligne par fichier. */
-function dart(B) {
-  return `// GENERE par outils/supports-classe/livres-application.js : ne pas modifier a la main.
-// Fichiers : web/livres/classe-*.json. Empreintes, tailles et nombres de pages
-// relus sur les fichiers par test/core/livres_classe/catalogue_classe_test.dart.
+/** Où se lit maintenant une leçon de l'ancien plan : [partie, rang] vers [partie, rang], depuis `places.json`, qui les dit par leur code. */
+function places(codes) {
+  const P = JSON.parse(fs.readFileSync(path.join(__dirname, "places.json"), "utf8")), lieu = (code) => { const p = Object.keys(codes).filter((k) => codes[k].includes(code) && k !== "sourates"); if (p.length !== 1) throw new Error(`places.json : ${code} est dans ${p.length} parties`); return `(PartieLivre.${p[0]}, ${codes[p[0]].indexOf(code) + 1})`; };
+  return `
+/// Une place gardee dans « Apprendre a lire » avant le plan du 24/12/2026 : la
+/// partie et le rang de son ancienne lecon dans la table, puis ceux de la
+/// nouvelle. On ouvre la premiere page de la nouvelle : le meme sujet, jamais
+/// plus loin que ce que l'eleve a deja lu. Une partie absente n'a pas change de
+/// rangs, ou n'avait aucune page ouverte.
+const Map<PartieLivre, Map<int, (PartieLivre, int)>> placesDuPlanDAvant =
+    <PartieLivre, Map<int, (PartieLivre, int)>>{
+${Object.entries(P.avant).map(([p, L]) => `  PartieLivre.${p}: <int, (PartieLivre, int)>{
+${Object.values(L).map((c, i) => `    ${i + 1}: ${lieu(c)},`).join("\n")}
+  },`).join("\n")}
+};
 
-import '../livres/ressource_livre.dart';
-import 'livre_classe.dart' show FichierLivre;
+/// Le debut de l'empreinte des fichiers de ce plan-la, comme une place la
+/// retient (« lettres-enfants@2dbb948e »).
+const Set<String> empreintesDuPlanDAvant = <String>{
+${Object.values(P.empreintes).flat().map((e) => `  '${e}',`).join("\n")}
+};
+`;
+}
 
-/// Les fichiers des livres de classe : un par partie et par taille ; pour un
-/// livre dessine, un par taille et par personne.
-const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
-${B.map((f) => f.fichier ? `  '${f.nom}': FichierLivre(
+/** Le catalogue de l'application : une ligne par fichier. Un fichier qu'on n'a pas refait garde la sienne, telle qu'elle est. */
+function dart(B, codes) {
+  const avant = seul && fs.existsSync(catalogue) ? Object.fromEntries([...fs.readFileSync(catalogue, "utf8").matchAll(/^  '([a-z-]+)': FichierLivre\((?:[^\n]*\)|\n[\s\S]*?\n  \)),$/gm)].map((m) => [m[1], m[0]])) : {}, faits = new Map(B.map((f) => [f.nom, f]));
+  const ligne = ({ nom }) => { const f = faits.get(nom); if (!f) { if (!avant[nom]) throw new Error(`le catalogue ne dit rien de ${nom}`); return avant[nom]; } return f.fichier ? `  '${f.nom}': FichierLivre(
     premier: ${f.premier},
     pages: ${f.pages},
     ressource: RessourceLivre(
@@ -84,7 +100,18 @@ ${B.map((f) => f.fichier ? `  '${f.nom}': FichierLivre(
           '${f.empreinte}',
       taille: ${f.taille},
     ),
-  ),` : `  '${f.nom}': FichierLivre(premier: ${f.premier}, pages: ${f.pages}),`).join("\n")}
+  ),` : `  '${f.nom}': FichierLivre(premier: ${f.premier}, pages: ${f.pages}),`; };
+  return `// GENERE par outils/supports-classe/livres-application.js : ne pas modifier a la main.
+// Fichiers : web/livres/classe-*.json. Empreintes, tailles et nombres de pages
+// relus sur les fichiers par test/core/livres_classe/catalogue_classe_test.dart.
+
+import '../livres/ressource_livre.dart';
+import 'livre_classe.dart' show FichierLivre, PartieLivre;
+
+/// Les fichiers des livres de classe : un par partie et par taille ; pour un
+/// livre dessine, un par taille et par personne.
+const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
+${TOUS.map(ligne).join("\n")}
 };
-`;
+${places(codes)}`;
 }

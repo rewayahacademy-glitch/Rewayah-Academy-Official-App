@@ -1,6 +1,6 @@
 # Le moteur : « tout doit se souvenir, tout doit savoir, tout doit communiquer »
 
-Écrit le 24/12/2026 par la session des supports, avant tout code (règle 2 de `CLAUDE.md` : la chaîne d'abord). Lu sur `main` (`da282297f`), compté en base le même jour. **Rien de ce document n'est encore construit.** Les décisions de la partie 5 attendent le pilote.
+Écrit le 24/12/2026 par la session des supports, avant tout code (règle 2 de `CLAUDE.md` : la chaîne d'abord). Lu sur `main` (`da282297f`), compté en base le même jour. Construit au 24/12, 17 h : une seule chose, le tableau des anciennes places (partie 6). Les sept points de la partie 5 sont décidés.
 
 ## 1. L'essentiel
 
@@ -53,25 +53,35 @@
 
 L'endroit s'écrit partout de la même façon : la partie, la leçon (ou la sourate), la première et la dernière ligne (ou les versets). La page s'en déduit : elle change avec la taille des mots.
 
-## 5. À trancher (ma proposition d'abord)
+## 5. Décidé par le pilote (24/12/2026, 14 h 40) : oui à tout
 
-1. **L'endroit, c'est la leçon et la ligne**, pas la page. La charte dit « document, page, ligne » ; le 23/12 dit « leçon 3, ligne 5 ». Le 24/12, Juz 'Amma est passé de 142 à 139 pages dans la journée.
-2. **Une place par classe et par livre** (le code), pas une seule par classe (la charte) : sinon un livre efface la page du Coran. On montre d'abord le dernier livre ouvert.
-3. **« C'est fait » appartient à l'élève ou à son parent.** La base ne l'autorise aujourd'hui qu'à l'enseignant.
-4. **Le remplaçant** note la place et donne à préparer, pour sa séance du jour seulement.
-5. **Chez un parent, la place est celle de l'enfant**, la même que sur le compte de l'enfant. Une rangée « Moi · Aïcha · Bilal » quand il y a le choix.
-6. **Une migration dès le premier lot**, en ajouts seulement : sans elle, l'affichage et la ligne ne suivent pas la personne d'un appareil à l'autre.
-7. **Les pages des livres dessinés** (la prière, les ablutions, les invocations) sont refaites pour que chaque âge se voie dès la première page. Les textes ne changent pas.
+1. **L'endroit, c'est la leçon et la ligne** (ou le verset), jamais la page. Le 24/12, Juz 'Amma est passé de 142 à 139 pages dans la journée, et « Apprendre à lire » de 275 à 193.
+2. **Une place par classe et par livre**, pas une seule par classe : sinon un livre efface la page du Coran. On montre d'abord le dernier livre ouvert. La charte est corrigée dans le même lot, en une phrase datée.
+3. **Deux états, bien distincts** : « C'est fait » (l'élève, ou son parent quand il est petit) et « Vu par l'enseignant ». Le premier ne vaut jamais le second. La phrase sur l'objet dit qui et quand. L'âge où l'élève répond seul n'est pas écrit en dur : chercher d'abord le réglage qui existe (l'interface guidée, le compte de l'enfant), sinon proposer le réglage avant de coder.
+4. **Le remplaçant** note la place et donne à préparer, pour sa séance du jour seulement ; son nom est écrit sur l'objet.
+5. **Chez un parent, la place est celle de l'enfant**, la même que sur le compte de l'enfant. Une rangée « Moi · Aïcha · Bilal » seulement quand il y a le choix.
+6. **Une migration dès le premier lot**, en ajouts seulement : aucun effacement, garde à l'entrée, tables et fonctions fermées, comme « Écrire à la classe ». Donner les empreintes d'avant et d'après, et dire ce qui arrive quand un compte est supprimé. Le pilote la fait relire et l'installe. Numéros : `20261226400000` et suivants (les précédents sont pris).
+7. **Les pages des livres dessinés** (la prière, les ablutions, les invocations) sont refaites pour que chaque âge se voie dès la première page. Aucun mot ne change, aucun texte relu n'est touché.
+
+« Rien de transmis n'est inventé ; aucune promesse de guérison ; pas de sur-fabrication : chaque geste doit se comprendre sans mode d'emploi. »
 
 ## 6. Les lots
 
-**Premier lot : chacun retrouve sa place.** Points 1, 5 (la page), 6, 7 (la place), A ; les idées A et B. Fichiers : `lib/features/livres_classe/` (le lecteur, ses feuilles, sa mémoire), `lib/core/apprendre/` et `lib/features/tc_catalogue/` (la carte, les couvertures), l'adresse du Coran avec sa page, une migration d'ajouts, et les pages des livres dessinés. Rien sur la classe, rien qui engage quelqu'un.
+**Premier lot : chacun retrouve sa place.** Points 1, 5 (la page), 6, 7 (la place), A ; les idées A, B et H. Fichiers : `lib/features/livres_classe/` (le lecteur, ses feuilles, sa mémoire), `lib/core/apprendre/` et `lib/features/tc_catalogue/` (la carte, les couvertures), l'adresse du Coran avec sa page, une migration d'ajouts, et les pages des livres dessinés. Rien sur la classe, rien qui engage quelqu'un. À y ajouter, trouvé depuis :
+- **La place lue dans le Coran n'est pas retenue pour le parent, l'enseignant ni la direction** : l'écriture va dans une table réservée aux élèves, et le refus est silencieux. La migration le règle ; d'ici là, l'écran ne promet rien.
+- **Le choix grille ou liste** suit le compte, plus l'appareil.
+- **Au téléphone, changer d'âge** ramène à la page où l'on avait ouvert le livre : on reste à la même leçon, à la même ligne.
+- **Le livre du prochain cours** (idée H) : seulement ses pages, jamais un téléphone rempli ; le plafond se lit dans un réglage.
 
-**Second lot : la classe et la maison.** Points 2, 3, 4, 8, 9 ; l'idée D. Une migration : deux petites tables, les fonctions qui écrivent et qui lisent, leurs droits. Écrans : « Ma classe », le suivi du parent, l'accueil de chacun, le point de fin de séance, la salle, la notification.
+**Déjà fait, avant ce lot** (24/12, dans la PR #1101) : une place gardée dans l'ancien « Apprendre à lire » se rouvre à la leçon qui enseigne la même chose (`placesDuPlanDAvant`), pour l'élève et pour la classe. Plus tard, l'ancienne place aurait été remplacée dès la première page tournée.
 
-**Ensuite.** Point 10, la recherche dans un livre, le chemin leçon par leçon (`outils/supports-classe/livres/plages.json` : ce que chaque séance du programme ouvre), les idées C et E.
+**Second lot : la classe et la maison.** Points 2, 3, 4, 8, 9 ; les idées D et F. L'idée C vient juste après le premier lot, l'idée G après le second. Une migration : deux petites tables, les fonctions qui écrivent et qui lisent, leurs droits. Écrans : « Ma classe », le suivi du parent, l'accueil de chacun, le point de fin de séance, la salle, la notification.
 
-## 7. Trois idées de plus
+**Ensuite.** Point 10, la recherche dans un livre, le chemin leçon par leçon (ce que chaque séance du programme ouvre : à refaire avec le programme, `../SUPPORTS-BIBLIOTHEQUE/PLAN-APPRENDRE-A-LIRE-2026-12-24.md`), l'idée E.
+
+## 7. Trois idées de plus, acceptées le 24/12 à 14 h 40
+
+F : une marque sur une ligne, vue par l'enseignant avant le cours ; ni fil, ni réponse écrite ; l'élève peut l'enlever. G : ni note, ni série de jours. Les suivantes sont en bas de `LISTE-DE-CONTROLE.md`.
 
 | | L'idée | Ce qu'on y gagne | Le geste | Coût |
 |---|---|---|---|---|

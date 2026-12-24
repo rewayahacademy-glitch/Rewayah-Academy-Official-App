@@ -24,6 +24,17 @@ Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme 
 - **La petite vidéo de l'enseignant ne cache pas la page.** Chez l'élève, au téléphone, elle se pose dans la bande vide, au-dessus de la page d'un livre ; devant le Coran, qui remplit l'écran, elle reste en bas, comme avant. Chez l'enseignant, sa capsule se range seule après quelques secondes, ou d'un toucher sur la page, qui ne bouge pas (captures 20, 21 et 23). Réserver une marge fixe à la capsule aurait rendu tous les mots plus petits, d'un dixième environ.
 - **L'enseignant sort de la salle pendant un livre** : la page reste à l'écran, à la même place. L'annonce « Votre enseignant n'est plus dans la salle » se pose dans la bande vide et ne cache aucun mot (capture 24) ; sur un petit écran, elle passe quelques secondes sur le haut de la page, comme devant le Coran. Il revient : sa vidéo reprend sa place. Un élève qui attend encore la réponse du serveur voit la page dès que l'enseignant ouvre le livre, sans attendre les vingt secondes.
 
+## Le nouveau plan d'« Apprendre à lire » (PR #1115, en brouillon)
+
+Directeur, 24/12/2026 : « Il n'est pas bien de partager les chapitres, ils ne sont pas là. […] Je veux exactement la même structure que Nourul Bayan. » **Quand cette PR sera fusionnée, cette section prévaut** sur ce que le reste de la page dit de l'ancien plan.
+
+- **Sept chapitres**, dans l'ordre de la méthode : 47 leçons, 11 révisions, 10 petits textes, une page d'ouverture, une page d'annonce et une page de fin par chapitre. Puis « Les sourates courtes », les mêmes qu'avant.
+- **Quatre parties, toutes ouvertes** : « Les lettres et les voyelles brèves », « De l'allongement à la chadda », « Les règles de récitation et l'écriture du Mushaf », « Les sourates courtes ». 193 pages chez les enfants, 175 chez les adolescents, 156 chez les adultes.
+- **Une place gardée dans l'ancien plan** ouvrirait, sans le dire, une autre leçon : la table qui donne la leçon du même sujet est écrite à côté du catalogue (`placesDuPlanDAvant`, `empreintesDuPlanDAvant`). Le lecteur doit la lire avant la fusion.
+- **La page à ouvrir à chaque séance** (`plages.json`, dernière section de cette page) n'existe plus : elle suivait l'ancien plan. Elle se refait quand la répartition des 312 séances est décidée ; la proposition est dans le plan.
+
+Le plan entier : `PLAN-APPRENDRE-A-LIRE-2026-12-24.md`. La structure et ses sources : `STRUCTURE-METHODE-LECTURE-2026-12-24.md`. Ce que le directeur relit : `A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md`.
+
 ## La quatrième partie, « Les sourates courtes »
 
 **Aucun enseignant ne l'a encore relue** ; un second agent l'a relue le 24/12/2026, et ses remarques sont appliquées.
@@ -33,6 +44,7 @@ Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme 
 - **Deux couleurs de fond, rien de plus** : violet là où un noun sans voyelle ou un tanwin rencontre la lettre suivante, vert là où l'allongement est long. Le texte, lui, reste noir. Le bas de la page dit ce que veut dire chaque couleur.
 - 40 pages chez les enfants, 36 chez les adolescents, 29 chez les adultes.
 - **Les deux règles ont changé de partie.** Elles étaient les dernières pages de « Lire dans le Coran », en ligne le 24/12/2026 au matin. Elles sont maintenant dans « Les sourates courtes », à leur place dans le programme : les allongements longs après la leçon d'Al-Kâfirûn, le noun sans voyelle et le tanwin après celle d'Al-Fîl. « Lire dans le Coran » compte donc moins de pages (51 au lieu de 57 chez les enfants). Une personne arrêtée sur une de ces deux règles la retrouve.
+- **Aucun exercice ne lit une sourate à rebours** (pilote, 24/12/2026, 07 h 06 ; le directeur confirme sur sa page) : dans une leçon ou une révision, deux versets d'une même sourate gardent l'ordre du Mushaf. Quatre révisions et la page du noun ont changé ici ; quatre leçons et trois révisions aussi dans « Lire dans le Coran », déjà en ligne, où la même faute se trouvait. Ce sont les mêmes lignes, dans un autre ordre. Deux exceptions : dans la page du noun, Al-Kâfirûn 4 remplace Al-Fîl 5 ; les leçons 7 et 8 de « Lire dans le Coran » échangent leur dernière ligne. Chez les adultes, « Lire dans le Coran » fait 36 pages au lieu de 37. Aucune classe n'avait encore partagé ce livre (lu en base, le 24/12/2026, vers 08 h 25 UTC).
 
 ## Des fichiers publics, sans donnée personnelle
 
@@ -62,6 +74,7 @@ Le code neuf : `lib/core/livres_classe/`, `lib/features/livres_classe/`. Les ess
 - **les coupes qui trompent sans en avoir l'air** (relecture du 24/12) : « Abî Lahab » jamais coupé, « adorateur » jamais loin de « je ne suis pas » (109:3 à 5), « personne » avec son verbe (89:25, 90:5…), le nom d'Allah jamais en tête de ligne après une lettre qui rend son lam fin (110:2), une page jamais finie juste avant « sauf ceux qui croient » (95:5, 103:2). Une seule est gardée, chez les enfants : « ahad », seul sur la dernière ligne d'Al-Ikhlâs ; la feuille « À dire » le dit ;
 - **« quant à celui qui… »** : une page ne finit jamais là sans la réponse (« alors… ») : 79:37 à 41, 80:5, 84:7, 92:5, 101:6 ;
 - **« quand… »** (relecture du pilote, 24/12) : une page ne finit pas entre un « quand » et sa réponse, ni au milieu d'une suite de serments. 79:34 à 37, 80:33 à 37, 81:15 à 19, 82:1 à 5, 84:16 à 19 tiennent chacun sur une page. **Deux suites sont trop longues pour une page et restent coupées** : les quatorze versets d'At-Takwîr (81:1 à 14, aux trois tailles : la page tourne après le sixième « quand », et la réponse vient avec les huit autres) et les serments d'Ach-Chams (91:1 à 9, chez les enfants et les adolescents : après le cinquième verset). L'essai les nomme ; elles sont sur la page que relit le directeur ;
+- **l'ordre des versets** : dans une leçon, les versets d'une même sourate gardent l'ordre du Mushaf ; aucune sourate ne se lit à rebours ;
 - **« Les sourates courtes »** : chaque sourate est celle de Juz 'Amma, mot pour mot et ligne pour ligne ; une révision ne montre jamais le verset à réciter ;
 - **les petits mots en attente** (« de », « que », « comment », « certes, il ») : 10 lignes d'enfants, 3 d'adolescents et 1 d'adultes finissent encore sur l'un d'eux. Elles sont nommées une par une dans l'essai : une de plus le fait échouer.
 

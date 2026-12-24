@@ -1,7 +1,8 @@
 /**
- * La page « À relire par le directeur ». En tête, ce qui attend encore : l'adhân, l'iqâma et la prosternation de récitation, qu'il a demandés ; les paroles d'après la prière (pilote, 24/12/2026) ; les groupes de mots du livre des voyelles, par paquets de vingt (pilote, 23/12/2026), et les textes ajoutés depuis sa relecture.
- * Puis ce qui est décidé : ses réponses du 23/12/2026, mot pour mot, et celles du pilote, à sa demande (« le reste tu arbitres pour le bien des élèves »). Puis, repliés, tous les textes des trois livres illustrés, chacun avec
- * son dessin et sa source, et le sens en anglais, qui reste fermé dans l'application.
+ * La page « À relire par le directeur ». En tête, ce qui est nouveau dans « Apprendre à lire » (pilote, 24/12/2026, 16 h ; voir relire-lecture.mjs). Puis, repliés, les autres textes qui attendent : l'adhân, l'iqâma
+ * et la prosternation de récitation, qu'il a demandés ; les paroles d'après la prière ; les points des sourates courtes ; les textes ajoutés depuis sa relecture ; des lignes de Juz 'Amma.
+ * Puis ce qui est décidé : ses réponses du 23/12/2026, mot pour mot, et celles du pilote, à sa demande (« le reste tu arbitres pour le bien des élèves »). Puis tous les textes des trois livres illustrés, chacun avec
+ * son dessin et sa source, et le sens en anglais, qui reste fermé dans l'application. Les 160 groupes de mots du livre des voyelles n'y sont plus : ils ne sont plus dans le livre.
  *   node page/a-relire.mjs <dossier de sortie>
  * Aucun texte arabe n'est écrit ici : tout vient de `outils/supports-classe/illustres.json` (qui copie les documents), de CONTENU-PRIERE-ET-ABLUTIONS.md, des livres de lecture et du Mushaf de l'application ;
  * un texte introuvable arrête la construction.
@@ -11,6 +12,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { mushaf, nomsLatins } from "./donnees.mjs";
+import { relireLecture } from "./relire-lecture.mjs";
 const ici = dirname(fileURLToPath(import.meta.url)), racine = join(ici, ".."), depot = join(racine, "../.."), [sortie = join(racine, "sortie-relire")] = process.argv.slice(2);
 const { paroles: R, livres, attente: AT, en: EN } = JSON.parse(readFileSync(join(depot, "outils/supports-classe/illustres.json"), "utf8")), contenu = readFileSync(join(depot, "docs/current/pedagogie/CONTENU-PRIERE-ET-ABLUTIONS.md"), "utf8"), liste = readFileSync(join(depot, "docs/current/SUPPORTS-BIBLIOTHEQUE/INVOCATIONS-QUOTIDIENNES.md"), "utf8"), references = ["REFERENCES-LECONS-VIVANTES", "APPEL-ET-PROSTERNATION", "APRES-LA-PRIERE"].map((x) => readFileSync(join(depot, `docs/current/SUPPORTS-BIBLIOTHEQUE/${x}.md`), "utf8")).join("\n");
 
@@ -32,14 +34,15 @@ const bloc = (debut) => { const l = contenu.split("\n").find((x) => x.startsWith
 const entier = (...noms) => noms.map((n) => R[n].ar).join("، ");
 
 // ───────── Ce qui est décidé : ses mots à lui, puis les décisions du pilote ─────────
-const dc = join(depot, "outils/supports-classe"), lisUnites = (l) => JSON.parse(readFileSync(join(dc, `${l}.json`), "utf8")).unites, U = ["lettres", "voyelles", "lecture", "sourates"].flatMap(lisUnites), regles = U.filter((u) => u.regle), finYa = U.find((u) => u.titre?.startsWith("Le ya")).lignes.find((l) => l.startsWith("=")).split(" ").map((x) => x.slice(1));
+const dc = join(depot, "outils/supports-classe"), lisUnites = (l) => JSON.parse(readFileSync(join(dc, `${l}.json`), "utf8")).unites, U = ["lettres", "voyelles", "lecture", "sourates"].flatMap(lisUnites), regles = U.filter((u) => u.regle), finYa = lisUnites("voyelles").find((u) => u.code === "L17").lignes[3].split(" ").map((x) => x.slice(1));
 const allonges = U.find((u) => u.code === "N9").lignes.find((l) => l.startsWith("=")).split(" ").map((x) => x.slice(1)), alifs = [R["tachahhoud-4"].ar.split(" ").find((m) => /^إِلَ\u0670ه/.test(m)), R.basmala.ar.split(" ")[2]], six = contenu.split("\n").find((l) => l.startsWith("> " + R.pardon.ar + "،"))?.slice(2);
-if (regles.length !== 9 || finYa.some((m) => !/ي$/.test(m)) || allonges?.length !== 2 || alifs.some((m) => !m?.includes("\u0670")) || six?.split("،").length !== 6 || R["inv-2"].ar.split(" ").length !== 5 || ["inv-18", "inv-19"].some((x) => R[x].ar[1] !== "\u064e" || R[x].ar[2] === "\u0651")) throw new Error("une réponse du directeur n'est plus dans les textes");
-// Ce que les enfants ont sous les yeux : les pages qui finissent dans un verset, et les deux versets de « Lire dans le Coran » dont une fin de rangée est nouvelle (pilote, 24/12/2026).
+if (regles.map((u) => u.code).join() !== "N9,N8" || finYa.some((m) => !/ي$/.test(m)) || allonges?.length !== 2 || alifs.some((m) => !m?.includes("\u0670")) || six?.split("،").length !== 6 || R["inv-2"].ar.split(" ").length !== 5 || ["inv-18", "inv-19"].some((x) => R[x].ar[1] !== "\u064e" || R[x].ar[2] === "\u0651")) throw new Error("une réponse du directeur n'est plus dans les textes");
+// Ce que les enfants ont sous les yeux : les pages qui finissent dans un verset, et les versets posés sur trois rangées (pilote, 24/12/2026).
 const lisLivre = (n) => JSON.parse(readFileSync(join(dc, "livres", n), "utf8")), V0 = (s, v) => mushaf()[`${s}:${v}`].split(" ").filter((m) => m !== "\u06de");
 const finsDePage = lisLivre("grands-mots-enfants.json").donnees.flatMap(([s, , L]) => { const [v, , b] = L.at(-1).slice(-3), W = V0(s, v); return b < W.length ? [`${s}:${v} ${W.slice(Math.max(0, b - 3), b).join(" ")}`] : []; });
 if (finsDePage.map((x) => x.split(" ")[0]).join() !== "78:38,85:9,89:23,98:8" || ["adolescents", "adultes"].some((a) => lisLivre(`grands-mots-${a}.json`).donnees.some(([s, , L]) => { const [v, , b] = L.at(-1).slice(-3); return b < V0(s, v).length; }))) throw new Error("les pages qui finissent dans un verset ont changé : revoir la phrase"); finsDePage.forEach((x, i) => (finsDePage[i] = x.replace(/^\S+ /, "")));
-const finsDeRangee = [["L9", 7], ["R4", 15]].flatMap(([code, l]) => { const u = lisUnites("lecture").find((x) => x.code === code), X = u.lignes[l - 1].split(" ").map((x) => x.slice(1)), c = [0, ...lisLivre("lecture-enfants.json").rangees[`${u.seance}:${l}`], X.length]; return c.slice(1).map((b, i) => X.slice(c[i], b).join(" ")); });
+const surTrois = lisUnites("lecture").flatMap((u) => u.lignes.map((l, i) => [u, i + 1, l.split(" ").map((x) => x.slice(1)), lisLivre("lecture-enfants.json").rangees[`${u.seance}:${i + 1}`] ?? []])).filter(([, , , c]) => c.length === 2), rangeesDe = ([, , X, c]) => [X.slice(0, c[0]), X.slice(c[0], c[1]), X.slice(c[1])].map((x) => x.join(" "));
+if (surTrois.map(([u, i]) => `${u.code}:${i}`).join() !== "L44:4,R10:6,R10:8,R10:9") throw new Error("les versets sur trois rangées ont changé : revoir la phrase");
 /** [le nom, le sujet, la réponse, ce qui est fait, l'arabe] */
 const VOUS = [
   ["tawwabin", "Après l'attestation, l'autre parole", "Oui, dès le début", "C'est une page de plus aux ablutions.", R.tawwabin.ar],
@@ -50,19 +53,17 @@ const VOUS = [
   ["salut", "Le salut, pour les plus petits", "Le salut entier, pour tous", "La page le disait déjà.", R["inv-4"].ar],
   ["khubuth", "Avant d'entrer aux toilettes", "« khubuth », comme sur la page", "La page ne change pas.", R["inv-11"].ar.split(" ").slice(-3).join(" ")],
   ["prie", "« Prie sur Muhammad »", "Garder « prie sur »", "La phrase ne change pas."],
-  ["noms", "Les noms arabes des neuf règles", "Oui, tous", "Les pages ne changent pas."],
+  ["noms", "Les noms arabes des neuf règles", "Oui, tous", "Le nouveau livre n'a plus de page pour chaque règle : il garde le nom des deux dernières. Où écrire les sept autres : le pilote le tranche."],
 ], PILOTE = [
-  ["revision", "La révision des 28 lettres, dès 10 ans", "À la fin de l'étape", "Avant, elle venait quand la classe n'avait pas encore appris toutes les lettres."],
-  ["plage", "La page à ouvrir, séance par séance", "Plus tard", "Nous l'écrirons dans le programme quand le livre des voyelles sera relu."],
+  ["programme", "Le programme, séance par séance", "Pas encore changé", "« Apprendre à lire » suit un nouvel ordre. La nouvelle répartition des 312 séances est écrite, pas appliquée : c'est au pilote de la trancher."],
   ["precisions", "Deux précisions sur la prière", "Écrites", "« Allâhu akbar » avant de s'asseoir pour le tachahhoud ; et, à la dernière assise, le tachahhoud d'abord."],
-  ["ordre", "L'ordre des voyelles", "Celui du programme", "Le livre est écrit dans cet ordre."],
-  ["ya", "Le ya à la fin d'un mot", "Sans points dans le Coran, avec ses deux points ailleurs", "Dans le Coran, on garde l'écriture du Mushaf. Dans les lettres, les syllabes, la prière et les invocations, il a ses deux points. Le livre le dit.", finYa.join("، ")],
-  ["signes", "Trois ajouts dans « Lire dans le Coran »", "Gardés", "Commencer par un verbe, les dix chiffres arabes, la hamza posée sur une lettre."],
+  ["ya", "Le ya à la fin d'un mot", "Sans points dans le Coran, avec ses deux points ailleurs", "Dans le Coran, on garde l'écriture du Mushaf. Dans nos phrases, la prière et les invocations, il a ses deux points. La leçon 18 montre les deux.", finYa.join("، ")],
+  ["signes", "Deux ajouts au programme", "Gardés", "Les dix chiffres arabes, leçon 38 ; la hamza posée sur une lettre, leçon 46."],
   ["bayyina", "Al-Bayyina, verset 4", "Laissé entier", "Il tient sur une seule page, en deux ou trois lignes. Une fin de ligne n'est pas un arrêt.", mushaf()["98:4"]],
   ["pauses", "Quatre pages qui finissent dans un verset", "À un signe d'arrêt du Mushaf", "Juz 'Amma en grands mots, chez les enfants : An-Naba' 38, Al-Burûj 9, Al-Fajr 23, Al-Bayyina 8. Partout ailleurs, une page finit avec un verset.", finsDePage.join("، ")],
-  ["rangees", "Deux longs versets, sur deux ou trois rangées", "Aux endroits montrés ici", "Dans « Lire dans le Coran » : Maryam 96 et An-Nahl 98. Une fin de rangée n'est pas un arrêt.", finsDeRangee.join("، ")],
-  ["aucun-rebours", "Les versets d'une même sourate, dans un exercice", "Toujours dans l'ordre du Mushaf", `Décidé par le pilote, à confirmer par vous. Aucun exercice ne fait lire une sourate à rebours : treize leçons et révisions d'« Apprendre à lire » ont changé (${reponse(13851, "Réponse 13851")}).`],
-  ["voisines", "Une menace juste à côté d'une louange, dans un exercice", "Séparées par une autre ligne", "Décidé par le pilote, à confirmer par vous. Dans la révision 1, le verset 5 d'Al-Fatiha touchait le verset 3 d'Al-Masad. De même Al-Qadr 1 et Al-Fîl 4 ; At-Takâthur 6 et Al-Kawthar 1 ; Al-Humaza 4 et Quraysh 3. Un contrôle en a trouvé treize en tout, dans « Apprendre à lire » : presque toujours les mêmes versets, dans un autre ordre. L'application les reçoit à la prochaine mise à jour. L'avis du pilote : « pour les lignes voisines où une menace suit ou précède une louange, sépare-les par une autre ligne ».", [mushaf()["1:5"], mushaf()["111:3"]]],
+  ["rangees", "Les plus longs versets, sur trois rangées", "Coupés comme ici, Maryam 96", "De même Yoûnous 65, Ibrâhîm 41 et la fin d'Al-Ahzâb 56. Une fin de rangée n'est pas un arrêt.", rangeesDe(surTrois[2])],
+  ["aucun-rebours", "Les versets d'une même sourate, dans un exercice", "Toujours dans l'ordre du Mushaf", `Décidé par le pilote, à confirmer par vous. Aucun exercice d'« Apprendre à lire » ne fait lire une sourate à rebours, et un contrôle le vérifie (${reponse(13851, "Réponse 13851")}).`],
+  ["voisines", "Une menace juste à côté d'une louange, dans un exercice", "Séparées par une autre ligne", "Décidé par le pilote, à confirmer par vous. Dans la révision 1, le verset 5 d'Al-Fatiha touchait le verset 3 d'Al-Masad. De même Al-Qadr 1 et Al-Fîl 4 ; At-Takâthur 6 et Al-Kawthar 1 ; Al-Humaza 4 et Quraysh 3. Un contrôle en a trouvé treize en tout, dans « Apprendre à lire » : presque toujours les mêmes versets, dans un autre ordre. L'application les reçoit avec le nouveau livre. L'avis du pilote : « pour les lignes voisines où une menace suit ou précède une louange, sépare-les par une autre ligne ».", [mushaf()["1:5"], mushaf()["111:3"]]],
   ["eternuement", "Le jeu « Les points » : Bilal éternue", "Sans parole religieuse pour l'instant", "Décidé par le pilote, à confirmer par vous. Dans le jeu, Bilal éternue, les points s'envolent, et personne ne dit rien de plus : aucune invocation dans un jeu sans votre accord. Si vous le voulez, Bilal dira « Al-hamdu lillâh », Khadija lui répondra « Yarhamuka-llâh », et Bilal finira par la parole écrite ici, qui est dans le livre des invocations (al-Bukhârî 6224).", R["inv-7"].ar],
   ["maoun", "Al-Mâ'ûn, verset 7, dans la liste des règles", "Enlevé", "Le mot porte un mim, pas un noun : il était compté par erreur."],
   ["anglais", "Les classes en anglais", "Fermées pour l'instant", "Seul le français s'ouvre. L'anglais attend une relecture."],
@@ -101,25 +102,9 @@ const sources = Object.fromEntries([...liste.matchAll(/^\| (\d+) \| (.+) \|$/gm)
 /** La référence seule : la citation qui la suit est dans la liste. */
 const court = (s) => s.replace(/\*\*/g, "").replace(/\. À une femme : .*$/, "").replace(/ : «[^»]*»/, "").replace(/ : Allah est satisfait.*$/, "").replace(/\.$/, "");
 const invocations = livres.invocations.pages.map((p) => { const k = p.parole.slice(4), s = sources[k]; if (!s) throw new Error("source absente : " + k); return texte({ id: p.parole, quand: p.geste.replace(/\u00a0/g, " ").replace(/, on dit :$/, "").replace(/ :$/, ""), ar: R[p.parole].ar, sens: R[p.parole].fr.replace(/\u00a0/g, " ") + ".", source: fr(court(s)) + "." }); });
-// ───────── Les mots pris dans un verset : ni un verset entier, ni une phrase coupée à un signe d'arrêt (outils/supports-classe/versets.py) ─────────
-const M = mushaf(), S = nomsLatins(), ARRET = /[\u06d6\u06d7\u06d8\u06da]/, { morceaux } = JSON.parse(readFileSync(join(dc, "livres/morceaux.json"), "utf8")), groupes = new Map(), compte = { voyelles: { verset: 0, phrase: 0 }, lecture: { verset: 0, phrase: 0 }, sourates: { verset: 0, phrase: 0 } };
-const place = (m) => `${m.code[0] === "L" ? "leçon" : "révision"} ${m.code.slice(1)}, ligne ${m.ligne}`, grand = (t) => t[0].toUpperCase() + t.slice(1);
-for (const m of morceaux) {
-  if (m.sorte !== "mots") { compte[m.livre][m.sorte]++; continue; }
-  if (m.livre !== "voyelles") throw new Error("un groupe de mots dans un autre livre : ranger les lots par livre");
-  const X = M[m.verset].split(" ").filter((x) => x !== "\u06de"), i = m.de - 1, j = m.a, id = `v-${m.verset.replace(":", "-")}-${m.de}-${m.a}`; if (X.slice(i, j).join(" ") !== m.mots) throw new Error("relancer versets.py : " + m.mots);
-  if (groupes.has(id)) { groupes.get(id).ou.push(place(m)); continue; }
-  // Le verset autour : la phrase, d'un signe d'arrêt à l'autre ; sept mots de chaque côté suffisent, sauf quand un petit mot plus haut a demandé une relecture.
-  let a = i, b = j; while (a > 0 && !ARRET.test(X[a - 1])) a--; while (b < X.length && !ARRET.test(X[b - 1])) b++; const A = m.porte ? a : Math.max(a, i - 7), B = m.porte ? b : Math.min(b, j + 7), n = +m.code.slice(1);
-  groupes.set(id, { id, mots: m.mots, ou: [place(m)], avant: (A > a ? "… " : "") + X.slice(A, i).join(" "), apres: X.slice(j, B).join(" ") + (B < b ? " …" : ""), ref: `${S[+m.verset.split(":")[0]]}, ${m.verset}`, fin: j === X.length, porte: m.porte, lot: m.porte ? 0 : m.code[0] === "L" ? Math.ceil(n / 2) : n });
-}
-const attrOu = (ref, x) => h(`${ref}, ${{ enfants: "6 à 13 ans", adolescents: "14 à 17 ans", adultes: "adultes" }[x.age]}`).replace(/"/g, "&quot;");
-const noir = (t) => h(t).replace(/…/g, "<i>…</i>");
-const groupe = (g) => `<li><p class="ar" lang="ar">${noir(g.avant)} <b>${h(g.mots)}</b> ${noir(g.apres)}</p><button type="button" class="signal" aria-pressed="false" data-id="${g.id}" data-mots="${h(g.mots)}" data-ou="${g.ou[0]}" aria-label="À corriger : ${g.ou[0]}">${CRAYON}</button>${g.porte ? `<p class="porte-m">${fr(grand(g.porte))}.</p>` : ""}<p class="source">${grand(g.ou.join(", et "))}. ${fr(g.ref)}${g.fin ? ", fin du verset" : ""}.</p></li>`;
-/** Ce qu'il a déjà relu le 23/12/2026 : les groupes « à regarder d'abord » (lot 0), et ceux des leçons 9 et 10 et de la révision 5 (lot 5). Le reste, par paquets de vingt, dans l'ordre du livre. */
-const RELUS = [0, 5], G = [...groupes.values()], relus = G.filter((g) => RELUS.includes(g.lot)), reste = G.filter((g) => !RELUS.includes(g.lot)), PAR = 20, paquets = Array.from({ length: Math.ceil(reste.length / PAR) }, (_, i) => reste.slice(i * PAR, (i + 1) * PAR));
-const paquet = (X, i) => `<details class="lot" id="paquet-${i + 1}" data-n="${X.length}"${i ? "" : " open"}><summary><b>${i * PAR + 1} à ${i * PAR + X.length}</b><span>${X.length} groupes<em></em></span></summary><ul class="mots">${X.map(groupe).join("\n")}</ul><button type="button" class="suite" aria-pressed="false" data-id="paquet-${i + 1}">${i < paquets.length - 1 ? "C'est relu, ouvrir la suite" : "C'est relu"}</button></details>`;
-const lecture = `<section id="mots"><h2>Les mots du livre des voyelles</h2><p>${fr(`${reste.length} groupes de deux ou trois mots, pris dans un verset. En noir, ce que l'élève lit ; en gris, le verset autour. Ces mots font dire autre chose au Coran ? Touchez le crayon`)} ${CRAYON} ${fr("et dites pourquoi. Sinon, ne touchez rien.")}</p><p>${fr("Le livre des voyelles s'ouvre aux élèves quand ils sont relus.")}</p>${paquets.map(paquet).join("\n")}<details class="plie"><summary><b>Déjà relus</b><span>${relus.length} groupes</span></summary><ul class="mots">${relus.map(groupe).join("\n")}</ul></details></section>`;
+// ───────── « Apprendre à lire » : ce qui est nouveau, en tête ─────────
+const M = mushaf(), S = nomsLatins(), lire = relireLecture({ depot, M, S, fr, h, crayon: CRAYON });
+const attrOu = (ref, x) => h(`${ref}, ${{ enfants: "6 à 13 ans", adolescents: "14 à 17 ans", adultes: "adultes" }[x.age]}`).replace(/"/g, "&quot;"), noir = (t) => h(t).replace(/…/g, "<i>…</i>");
 // ───────── Ce qui est nouveau depuis sa relecture ─────────
 const COMITE = liste.match(/\[fatwa 15503\]\((\S+)\)/)[1], dite = (k) => livres.invocations.pages.find((p) => p.parole === `inv-${k}`).noteAr;
 const nouveau = `<section id="nouveau"><h2>Deux paroles dites à une femme</h2><p>${fr("Vos pages les écrivaient seulement en lettres latines. Les voici en arabe, sous l'autre forme. Une seule voyelle change.")}</p>${[
@@ -218,9 +203,9 @@ const POINTS = [
 ];
 if (!M["100:9"].startsWith("\u06de") || POINTS.some(([, , , , ar]) => [ar].flat().includes(""))) throw new Error("un mot des sourates courtes a bougé");
 const points = `<section id="sourates-courtes"><h2>Les sourates courtes</h2><p>${fr("La quatrième partie d'« Apprendre à lire » est dans l'application depuis ce matin, 24 décembre. Voici ce que la feuille de l'enseignant et les pages y disent. C'est juste ? Ne touchez rien. Sinon, touchez le crayon")} ${CRAYON}${fr(".")}</p><ul class="decisions">${POINTS.map(decision("les sourates courtes")).join("\n")}</ul>${fin("relu-sourates", "J'ai relu ces points")}</section>`;
-const decisions = `<section id="decide"><h2>Ce qui est décidé</h2><p>${fr("C'est appliqué. Une décision ne vous va pas ? Touchez le crayon, et dites ce que vous voulez.")}</p><h3>Vos réponses du 23 décembre</h3><ul class="decisions">${VOUS.map(decision("sa réponse")).join("\n")}</ul><h3>Ce que le pilote a tranché, à votre demande</h3><ul class="decisions">${PILOTE.map(decision("décision du pilote")).join("\n")}</ul></section>`;
+const decisions = `<section id="decide"><h2>Ce qui est décidé</h2><p>${fr("Une décision ne vous va pas ? Touchez le crayon, et dites ce que vous voulez.")}</p><h3>Vos réponses du 23 décembre</h3><ul class="decisions">${VOUS.map(decision("sa réponse")).join("\n")}</ul><h3>Ce que le pilote a tranché, à votre demande</h3><ul class="decisions">${PILOTE.map(decision("décision du pilote")).join("\n")}</ul></section>`;
 /** Un livre illustré, replié : tous ses textes, avec leurs sources. */
-const livre = (titre, etat, phrase, X, id, bouton) => `<details class="plie livre" id="${id.replace("relu-", "")}"><summary><b>${titre}</b><span>${fr(etat)}</span></summary><p>${phrase.includes("<a") ? phrase.replace(/ (?=[»?!:;])/g, "\u00a0") : fr(phrase)}</p>${X.join("\n")}${fin(id, bouton)}</details>`;
+const livre = (titre, etat, phrase, X, id, bouton) => `<details class="plie livre" id="${id.replace("relu-", "")}"><summary><b>${titre}</b><span>${fr(etat)}<em></em></span></summary><p>${phrase.includes("<a") ? phrase.replace(/ (?=[»?!:;])/g, "\u00a0") : fr(phrase)}</p>${X.join("\n")}${fin(id, bouton)}</details>`;
 const textes = `<section id="textes"><h2>Tous les textes, avec leurs sources</h2>${[
   livre("Les ablutions", "pas encore marquées relues", "Trois paroles et neuf gestes. Tout vient des réponses du cheikh Ibn Baz, comparé une seconde fois le 23 décembre.", ablutions, "relu-ablutions", "J'ai relu les ablutions"),
   livre("La prière", "relue le 23 décembre", `Tout vient du <a href="${LIVRET}">livret du cheikh Ibn Baz</a> sur la prière ; le numéro du point est sous chaque texte.`, priere, "relu-priere", "J'ai relu la prière"),
@@ -229,6 +214,11 @@ const textes = `<section id="textes"><h2>Tous les textes, avec leurs sources</h2
 ].join("\n")}</section>`;
 
 let html = readFileSync(join(ici, "a-relire.html"), "utf8"); const met = (a, b) => { if (!html.includes(a)) throw new Error(a); html = html.replaceAll(a, () => b); };
-met("<!--SECTIONS-->", [appel, apres, points, lecture, ablutionsPlus, nouveau, lignes, decisions, textes].join("\n")); met("<!--RESTE-->", String(reste.length));
+/** Une section entière, repliée sous son titre : la page reste courte, et ce qu'il a déjà relu se voit sans ouvrir. */
+const replier = (section, combien) => { const m = section.match(/^<section id="([^"]+)"><h2>(.*?)<\/h2>([\s\S]*)<\/section>$/); if (!m) throw new Error("section à replier : " + section.slice(0, 60)); return `<details class="plie" id="${m[1]}"><summary><b>${m[2]}</b><span>${fr(combien)}<em></em></span></summary>${m[3]}</details>`; };
+const cartes = (x) => (x.match(/<article /g) ?? []).length, attend = `<section id="attend"><h2>Ce qui attend aussi votre relecture</h2><p>${fr("Chaque titre s'ouvre d'un toucher.")}</p>${[
+  replier(appel, `${cartes(appel)} textes et une question`), replier(apres, `${cartes(apres)} textes`), replier(points, `${POINTS.length} points`), replier(ablutionsPlus, `${cartes(ablutionsPlus)} textes et une question`), replier(nouveau, `${cartes(nouveau)} textes`), replier(lignes, "à voir"),
+].join("\n")}</section>`;
+met("<!--SECTIONS-->", [lire.html, attend, textes.replace(/(<h2>)[^<]*(<\/h2>)/, (_, a, b) => `${a}${fr("Ce qui est décidé, et tous les textes")}${b}${replier(decisions, `${VOUS.length + PILOTE.length} réponses`)}`)].join("\n")); met("<!--RESTE-->", String(lire.nombre));
 mkdirSync(join(sortie, "polices"), { recursive: true }); for (const f of ["UthmanicHafs-v-3.0.ttf", "UthmanTahaNaskh-Regular.otf"]) copyFileSync(join(depot, "assets/fonts", f), join(sortie, "polices", f)); writeFileSync(join(sortie, "index.html"), html);
-console.log("À RELIRE", n, "textes,", VOUS.length + PILOTE.length, "décisions,", reste.length, "groupes de mots à relire sur", groupes.size + ",", sensEn.size, "sens en anglais,", Math.round(html.length / 1024), "Ko");
+console.log("À RELIRE", n, "textes,", VOUS.length + PILOTE.length, "décisions,", lire.nombre, "choses à trancher dans « Apprendre à lire »,", lire.total, "lignes repliées,", sensEn.size, "sens en anglais,", Math.round(html.length / 1024), "Ko");

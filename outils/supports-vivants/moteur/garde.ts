@@ -9,9 +9,9 @@ type Age = "enfants" | "adolescents" | "adultes";
 /** Pour chaque livre : ce qu'il y a dedans, ce qui attend la relecture (`relire`) ou ce que le directeur a relu (`relu`), et la clé de lecture s'il en faut une (elle s'écrit sur le fond dont elle parle). */
 export const GARDES: Record<string, { titre: string; sous: string; cle?: string } & ({ relire: () => string; relu?: undefined } | { relu: string; relire?: undefined })> = {
   coran: { titre: "Juz 'Amma en grands mots", sous: "Al-Fatiha, puis d'An-Naba' à An-Nâs", relire: () => "la fin des lignes et des pages" },
-  lettres: { titre: "Apprendre à lire", sous: "1. Les lettres : tout l'alphabet, seize leçons, huit révisions", relire: () => "le choix et l'ordre des lignes" },
-  voyelles: { titre: "Apprendre à lire", sous: "2. Lire avec les voyelles : vingt-huit leçons, quatorze révisions", relire: () => "le choix des lignes et des mots", cle: "Sur ce fond : une phrase entière du Coran. Sans fond : des mots, à lire un par un." },
-  lecture: { titre: "Apprendre à lire", sous: "3. Lire dans le Coran : dix leçons, cinq révisions", relire: () => "le choix des versets et des mots", cle: "Sur un fond de couleur : une phrase entière du Coran. Dans un tableau : des mots, à lire un par un." },
+  lettres: { titre: "Apprendre à lire", sous: "1. Les lettres et les voyelles brèves : chapitre 1", relire: () => "le choix des mots et des phrases" },
+  voyelles: { titre: "Apprendre à lire", sous: "2. De l'allongement à la chadda : chapitres 2 à 5", relire: () => "le choix des mots, des phrases et des textes", cle: "Sur ce fond : un verset entier. Sans fond : des mots, ou une phrase écrite pour la lecture." },
+  lecture: { titre: "Apprendre à lire", sous: "3. Les règles de récitation et l'écriture du Mushaf : chapitres 6 et 7", relire: () => "le choix des versets, des mots et des phrases", cle: "Sur un fond de couleur : du texte du Coran. Sur un fond blanc : des mots, ou une phrase écrite pour la lecture." },
   sourates: { titre: "Apprendre à lire", sous: "4. Les sourates courtes : quatorze leçons, sept révisions, deux règles", relire: () => "les endroits surlignés et les versets des révisions" },
   ablutions: { titre: "Les ablutions", sous: "Un geste par page, dans l'ordre", relire: () => "les gestes, les phrases et les paroles" },
   priere: { titre: "La prière", sous: "Du début jusqu'au salut", relu: "le 23 décembre 2026" },

@@ -45,13 +45,13 @@ Et le 23/12 : « normalement on clique sur une couverture et c'est ouvert ».
 5. **Le reste des douze points**, et les idées acceptées. Les ornements des livres (#1107) après le premier morceau du moteur.
 6. Ensuite : les versions jouées des autres livres ; l'adab, les invocations du matin et du soir, les neuf règles.
 
-Le contenu et le plan d'« Apprendre à lire » sont refaits par un autre agent (branche `claude/apprendre-a-lire-refonte`) : ici, on n'y touche pas.
+Le contenu et le plan d'« Apprendre à lire » sont refaits par un autre agent (#1115, branche `claude/apprendre-a-lire-refonte`) : ici, on n'y touche pas. Entre le jeu et le moteur : les corrections de la tablette et de l'ordinateur (pilote, 24/12, 13 h 45).
 
 ## 5. Où sont les choses
 
 | Quoi | Où |
 |---|---|
-| Les lignes des livres, les contrôles, le générateur | Branche `claude/supports-vivants`, `outils/supports-classe/LISEZ-MOI.md`. Sur `main`, il n'y a que le résultat |
+| Les lignes des livres, les contrôles, le générateur | `outils/supports-classe/LISEZ-MOI.md`, sur la branche `claude/supports-vivants` ; et sur `main` dès que #1115 y sera |
 | Ce qui est décidé sur les livres | `docs/current/SUPPORTS-BIBLIOTHEQUE/DECISIONS-2026-12-23.md` |
 | Les livres dans l'application | `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md` ; code : `lib/core/livres_classe/`, `lib/features/livres_classe/` |
 | La Bibliothèque | `lib/core/apprendre/corps_documents.dart` (le corps commun), `lib/features/apprendre/`, `lib/features/tc_catalogue/` |
