@@ -347,6 +347,35 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
         !compte.any((GesteSignet g) => g.le.isAfter(rendu.le));
   }
 
+  /// Les gestes faits a l'instant que le compte n'a pas retenus, parce que
+  /// l'horloge de cet appareil retarde sur la sienne : ils repartent, dates
+  /// juste apres celui que le compte garde. Un geste d'avant une coupure n'en
+  /// est pas : le plus recent l'emporte.
+  List<GesteSignet> _depasses(
+    Iterable<GesteSignet> envoyes,
+    List<GesteSignet> compte,
+  ) {
+    final Map<String, GesteSignet> gardes = <String, GesteSignet>{
+      for (final GesteSignet g in compte) g.cle: g,
+    };
+    return <GesteSignet>[
+      for (final GesteSignet g in envoyes)
+        if (_aLInstant.contains(g) && !(_gestes[g.cle]?.aEnvoyer ?? false))
+          if (gardes[g.cle] case final GesteSignet garde
+              when garde.pose != g.pose && garde.le.isAfter(g.le))
+            GesteSignet(
+              page: g.page,
+              verset: g.verset,
+              pose: g.pose,
+              le: DateTime.fromMicrosecondsSinceEpoch(
+                garde.le.microsecondsSinceEpoch + 1000,
+                isUtc: true,
+              ),
+              aEnvoyer: true,
+            ),
+    ];
+  }
+
   void _garder() =>
       unawaited(_ecrire(_cleSignets, GesteSignet.ecrire(_gestes.values)));
 
@@ -381,11 +410,16 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
         }
       }
       final bool sorti = _plusAncienSorti(envoyes.values, compte);
+      final List<GesteSignet> depasses = _depasses(envoyes.values, compte);
       _aLInstant.removeAll(envoyes.values);
       for (final GesteSignet g in compte) {
         final GesteSignet? ici = _gestes[g.cle];
         // Un geste fait ici pendant l'echange attend son tour.
         if (ici == null || !ici.aEnvoyer) _gestes[g.cle] = g;
+      }
+      for (final GesteSignet g in depasses) {
+        _gestes[g.cle] = g;
+        _aRefaire = true;
       }
       _montrer();
       state = state.avec(dansLeCompte: _enAttente.isEmpty);

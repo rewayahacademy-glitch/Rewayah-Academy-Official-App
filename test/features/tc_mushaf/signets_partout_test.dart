@@ -68,6 +68,11 @@ SessionState _session(String profil) => SessionState(
   lectureProfil: LectureProfil.presente,
 );
 
+/// Le geste que le compte garde pour la page [page], fait [dans] cette duree
+/// selon l'horloge du compte.
+GesteSignet _garde(int page, {required bool pose, required Duration dans}) =>
+    GesteSignet(page: page, pose: pose, le: DateTime.now().toUtc().add(dans));
+
 /// Ouvre le Moushaf sur [appareil], pour [profil] ; le ferme a la fin.
 Future<T> _ouvrir<T>(
   _Appareil appareil,
@@ -227,6 +232,52 @@ void main() {
       s.basculer(kursi);
     });
     expect(await _lus(ordinateur, compte), <String>['42|2:255']);
+  });
+
+  // L'horloge de cet appareil retarde de dix minutes ; un autre appareil a
+  // change le signet depuis l'ouverture.
+  for (final bool pose in <bool>[true, false]) {
+    test('horloge en retard : ${pose ? 'poser' : 'retirer'} a l instant '
+        'n est pas efface en silence', () async {
+      if (!pose) {
+        await _ouvrir(telephone, compte, (
+          ControleurPreferencesMushaf s,
+          _,
+        ) async {
+          s.basculer(page50);
+        });
+      }
+      await _ouvrir(telephone, compte, (
+        ControleurPreferencesMushaf s,
+        PreferencesMushaf Function() etat,
+      ) async {
+        compte._gestes['50|'] = _garde(
+          50,
+          pose: !pose,
+          dans: const Duration(minutes: 10),
+        );
+        s.basculer(page50);
+        await pumpEventQueue();
+        expect(etat().marquePages, pose ? <Object>[page50] : isEmpty);
+      });
+      expect(await _lus(ordinateur, compte), pose ? <String>['50'] : isEmpty);
+    });
+  }
+
+  test('un geste d avant une coupure, plus vieux que celui du compte, ne '
+      'l emporte pas', () async {
+    compte.enPanne = true;
+    await _ouvrir(telephone, compte, (ControleurPreferencesMushaf s, _) async {
+      s.basculer(page50);
+    });
+    compte
+      ..enPanne = false
+      .._gestes['50|'] = _garde(
+        50,
+        pose: false,
+        dans: const Duration(minutes: 10),
+      );
+    expect(await _lus(telephone, compte), isEmpty);
   });
 
   test('un autre compte sur le meme appareil ne voit ni n envoie rien '
