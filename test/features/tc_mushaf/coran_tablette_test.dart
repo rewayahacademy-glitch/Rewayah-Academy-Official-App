@@ -6,6 +6,7 @@
 // navigation prend sa place), avec les vraies polices.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -13,14 +14,17 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/fil_ariane.dart' show planFilPour;
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/tc_coran/etat_lecture_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/page_mushaf_vm.dart';
 import 'package:rewayah_academy/core/widgets/bouton_icone.dart';
 import 'package:rewayah_academy/features/tc_mushaf/cadre_ornement.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
+import 'package:rewayah_academy/features/tc_mushaf/vue_page_mushaf.dart';
 
-import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
+import '../../capture/outil_capture.dart'
+    show chargerPolicesDuDepot, fixerVueCapture, hoteCapture;
 import '../../router/support_routeur.dart';
 import '../../support/aucun_mot_coupe.dart';
 import '../../support/ecrans_larges.dart';
@@ -35,7 +39,10 @@ Future<void> _ouvrir(
   Size taille, {
   ModeRenduCoran? mode,
   int page = 293,
+  double texte = 1,
 }) async {
+  tester.platformDispatcher.textScaleFactorTestValue = texte;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   final SessionState session = sessionActive(AppRole.student);
   await monterRouteur(
     tester,
@@ -85,6 +92,28 @@ void main() {
     });
   }
 
+  // La demonstration d'accessibilite montre la meme page : elle garde sa regle.
+  testWidgets('hors du lecteur, deux pages ne s ouvrent que si aucune ne '
+      'rapetisse', (WidgetTester tester) async {
+    for (final (bool lecteur, Size place, List<int> pages)
+        in const <(bool, Size, List<int>)>[
+          (false, Size(860, 768), <int>[293]),
+          (true, Size(860, 768), <int>[293, 294]),
+          (false, Size(1024, 688), <int>[293, 294]),
+        ]) {
+      fixerVueCapture(tester, place, 1);
+      await tester.pumpWidget(
+        hoteCapture(
+          Scaffold(body: VuePageMushaf(lecteur: lecteur)),
+          surcharges: surchargesMadina15(page: 293),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(_pages(tester), pages, reason: '$place, lecteur $lecteur');
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
   // Les lignes du mushaf n'ont pas la meme longueur naturelle d'une page a
   // l'autre : 93 et 94 different de 37 %, et l'ouverture montrait deux cadres
   // inegaux. Le texte, lui, ne s'etire pas : il garde sa largeur, au milieu.
@@ -128,17 +157,28 @@ void main() {
     }
   }
 
-  for (final (Size taille, bool enMots) in const <(Size, bool)>[
-    (tabletteDebout, false),
-    (tabletteCouchee, false),
-    (ordinateur, false),
-    (grandOrdinateur, true),
-  ]) {
-    testWidgets('$taille, lecture agrandie : chaque choix tient sur une ligne, '
-        'le reglage de taille lui laisse la place', (
+  for (final (Size taille, double texte, bool enMots)
+      in const <(Size, double, bool)>[
+        (Size(600, 960), 1, false),
+        (Size(600, 960), 1.25, false),
+        (Size(744, 1133), 1, false),
+        (Size(744, 1133), 1.25, false),
+        (tabletteDebout, 1, false),
+        (tabletteDebout, 1.25, false),
+        (tabletteCouchee, 1, false),
+        (ordinateur, 1, false),
+        (grandOrdinateur, 1, true),
+      ]) {
+    testWidgets('$taille, texte $texte, lecture agrandie : chaque choix tient '
+        'sur une ligne, le reglage de taille lui laisse la place', (
       WidgetTester tester,
     ) async {
-      await _ouvrir(tester, taille, mode: ModeRenduCoran.versetAgrandi);
+      await _ouvrir(
+        tester,
+        taille,
+        mode: ModeRenduCoran.versetAgrandi,
+        texte: texte,
+      );
       final Finder choix = find.byKey(MushafPage.choixModeKey);
       verifierAucunMotCoupe(tester, choix);
       // Une rangee de cibles : jamais un libelle sur deux lignes.
@@ -189,6 +229,44 @@ void main() {
       await tester.tap(find.bySemanticsLabel(t.eleve.coran.pagePrecedente));
       await tester.pumpAndSettle();
       expect(entete(), contains('293'));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  // Relu le 24/12/2026 dans les livres de classe : deux touchers rapproches ne
+  // tournaient qu'une page. Le Coran, lui, suit chaque toucher.
+  for (final (Size taille, ModeRenduCoran mode, int pas)
+      in const <(Size, ModeRenduCoran, int)>[
+        (tabletteDebout, ModeRenduCoran.mushaf, 1),
+        (tabletteCouchee, ModeRenduCoran.mushaf, 2),
+        (tabletteDebout, ModeRenduCoran.versetAgrandi, 1),
+        (tabletteCouchee, ModeRenduCoran.versetAgrandi, 1),
+      ]) {
+    testWidgets('$taille, ${mode.name} : chaque toucher rapproche tourne sa '
+        'page', (WidgetTester tester) async {
+      for (final int ecart in const <int>[16, 30, 60, 100, 150, 200, 300]) {
+        await _ouvrir(tester, taille, mode: mode);
+        Future<void> toucher(String libelle) async {
+          await tester.tap(find.bySemanticsLabel(libelle));
+          await tester.pump();
+          await tester.pump(Duration(milliseconds: ecart));
+        }
+
+        int page() =>
+            ProviderScope.containerOf(tester.element(find.byType(MushafPage)))
+                .read(lectureCoranProvider)
+                .page;
+        final int depart = page();
+        await toucher(t.eleve.coran.pageSuivante);
+        await toucher(t.eleve.coran.pageSuivante);
+        await tester.pumpAndSettle();
+        expect(page(), depart + 2 * pas, reason: '$ecart ms');
+        await toucher(t.eleve.coran.pageSuivante);
+        await toucher(t.eleve.coran.pagePrecedente);
+        await tester.pumpAndSettle();
+        expect(page(), depart + 2 * pas, reason: '$ecart ms, retour');
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
       expect(tester.takeException(), isNull);
     });
   }

@@ -2091,7 +2091,9 @@ class TetePageConfiee extends InheritedWidget {
 
 /// Pour la liste d'une page qui porte son propre defilement : prendre la tete de
 /// la page ([PageShell.teteAvecLaListe]) et la poser en premier element
-/// ([tetePage]), pour qu'elle defile avec elle.
+/// ([tetePage]), pour qu'elle defile avec elle. Une seule liste la recoit : elle
+/// porte une cle globale et ne se monte jamais a deux endroits ; une seconde
+/// attend que la premiere la rende.
 mixin PreneuseDeTete<T extends StatefulWidget> on State<T> {
   /// Le relais de la page ou la liste s'est declaree preneuse.
   RelaisTetePage? _relaisDeTete;
