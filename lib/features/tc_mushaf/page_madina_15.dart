@@ -17,6 +17,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/rosace_verset.dart';
 import 'cadre_ornement.dart';
+import 'essai_ornements.dart';
 
 /// La cle de la ligne [numero] d'une page (tests, captures).
 ValueKey<String> cleLigneMadina15(int numero) =>
@@ -878,6 +879,20 @@ class _Element extends StatelessWidget {
   }
 
   Widget _dessin() {
+    if (element.numeroRosace != null && essaiOrnement > 0) {
+      return SizedBox(
+        width: element.largeur,
+        height: element.largeur,
+        child: OverflowBox(
+          maxHeight: element.largeur * 1.4,
+          child: MarqueVersetEssai(
+            numero: element.numeroRosace!,
+            cote: element.largeur,
+            encre: palette.surfacePrimary.background,
+          ),
+        ),
+      );
+    }
     if (element.numeroRosace != null) {
       return SizedBox(
         width: element.largeur,
@@ -937,11 +952,31 @@ class _CadreSourate extends StatelessWidget {
           final double reserve = FiletsCartoucheMushaf.reserve(
             contraintes.maxHeight,
           );
+          final TextStyle style = AppTypography.mushaf15L(
+            taille: corps * 1.1,
+            interligne: 1.2,
+          );
+          final double largeurNom = (TextPainter(
+            text: TextSpan(text: ReperesMadina15.sourate(nom), style: style),
+            textDirection: TextDirection.rtl,
+          )..layout()).width;
           return DecoratedBox(
-            decoration: BoxDecoration(color: palette.washAccent.background),
+            decoration: BoxDecoration(
+              color: essaiOrnement > 0 ? null : palette.washAccent.background,
+            ),
             child: Stack(
               children: <Widget>[
-                Positioned.fill(child: FiletsCartoucheMushaf(couleur: couleur)),
+                Positioned.fill(
+                  child: essaiOrnement == 0
+                      ? FiletsCartoucheMushaf(couleur: couleur)
+                      : CustomPaint(
+                          painter: PeintreCartoucheEssai(
+                            couleur: couleur,
+                            fond: palette.washAccent.background,
+                            largeurNom: largeurNom,
+                          ),
+                        ),
+                ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: reserve),
                   child: Center(
