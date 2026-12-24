@@ -280,11 +280,15 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
               ),
               aEnvoyer: true,
             );
+      _aLInstant.add(_gestes[neuf.cle]!);
     }
     _montrer();
     _garder();
     unawaited(_echanger());
   }
+
+  /// Les gestes faits a l'instant, jamais encore envoyes.
+  final Set<GesteSignet> _aLInstant = Set<GesteSignet>.identity();
 
   List<GesteSignet> get _enAttente => <GesteSignet>[
     for (final GesteSignet g in _gestes.values)
@@ -321,6 +325,12 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
     List<GesteSignet> compte,
   ) {
     if (!envoyes.any((GesteSignet g) => g.pose)) return false;
+    // Un geste rejoue apres une coupure n'en dit rien : la liste a pu changer
+    // ailleurs entre-temps.
+    if (!envoyes.every(_aLInstant.contains)) return false;
+    int nombre(Iterable<GesteSignet> gestes) =>
+        gestes.where((GesteSignet g) => g.pose).length;
+    if (nombre(compte) > nombre(_gestes.values) - nombre(envoyes)) return false;
     final Set<String> demandes = <String>{
       for (final GesteSignet g in envoyes) g.cle,
     };
@@ -371,6 +381,7 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
         }
       }
       final bool sorti = _plusAncienSorti(envoyes.values, compte);
+      _aLInstant.removeAll(envoyes.values);
       for (final GesteSignet g in compte) {
         final GesteSignet? ici = _gestes[g.cle];
         // Un geste fait ici pendant l'echange attend son tour.
@@ -388,6 +399,7 @@ class ControleurPreferencesMushaf extends Notifier<PreferencesMushaf> {
       // Hors ligne : ce que le compte a deja recu y est toujours.
       if (ref.mounted) state = state.avec(dansLeCompte: _enAttente.isEmpty);
       _aRefaire = false;
+      _aLInstant.clear();
     } finally {
       _echange = false;
     }

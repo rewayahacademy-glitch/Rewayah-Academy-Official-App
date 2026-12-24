@@ -129,30 +129,33 @@ String _sansAccents(String s) => s
 ///
 /// [fins] : « 3 », « 7 », « 9 » et « q » restent tels quels, « th » devient « Q »
 /// (« fath » se lit t puis h, « thalatha » non).
-String _entendre(String tape, {bool fins = false}) => _sansAccents(tape)
-    .replaceAllMapped(
-      RegExp(r'([bcdfgjklmnqrstwz])e(?=[\s-]|$)'),
-      (Match m) => m.group(1)!,
-    )
-    .replaceAll(RegExp('c(?=[eiy])'), 's')
-    .replaceAll('ph', 'f')
-    .replaceAll('dj', 'j')
-    .replaceAll(RegExp('ch|sh'), 'S')
-    .replaceAll(RegExp('kh|5'), 'X')
-    .replaceAll('gh', 'G')
-    .replaceAll('th', fins ? 'Q' : 't')
-    .replaceAll('dh', 'd')
-    .replaceAll(RegExp('ou|oo'), 'u')
-    .replaceAll('ee', 'i')
-    .replaceAll('c', 'k')
-    .replaceAll('q', '9')
-    .replaceAll('7', fins ? '7' : 'h')
-    .replaceAll('9', fins ? '9' : 'k')
-    .replaceAll('3', fins ? '3' : '')
-    .replaceAll('w', 'u')
-    .replaceAll(RegExp('[ye]'), 'i')
-    .replaceAll('o', 'u')
-    .replaceAll(RegExp('[^bdfghijklmnrstzuaXSGQ379]'), '');
+String _entendre(String tape, {bool fins = false}) =>
+    // Le « e » muet se retire avant les accents : « café » finit par un son.
+    _sansAccents(
+          tape.toLowerCase().replaceAllMapped(
+            RegExp(r'([bcdfgjklmnqrstwz])e(?=[\s-]|$)'),
+            (Match m) => m.group(1)!,
+          ),
+        )
+        .replaceAll(RegExp('c(?=[eiy])'), 's')
+        .replaceAll('ph', 'f')
+        .replaceAll('dj', 'j')
+        .replaceAll(RegExp('ch|sh'), 'S')
+        .replaceAll(RegExp('kh|5'), 'X')
+        .replaceAll('gh', 'G')
+        .replaceAll('th', fins ? 'Q' : 't')
+        .replaceAll('dh', 'd')
+        .replaceAll(RegExp('ou|oo'), 'u')
+        .replaceAll('ee', 'i')
+        .replaceAll('c', 'k')
+        .replaceAll('q', '9')
+        .replaceAll('7', fins ? '7' : 'h')
+        .replaceAll('9', fins ? '9' : 'k')
+        .replaceAll('3', fins ? '3' : '')
+        .replaceAll('w', 'u')
+        .replaceAll(RegExp('[ye]'), 'i')
+        .replaceAll('o', 'u')
+        .replaceAll(RegExp('[^bdfghijklmnrstzuaXSGQ379]'), '');
 
 /// Le nombre de lettres a changer, ajouter ou retirer.
 int ecartDeLettres(String a, String b) {
@@ -248,7 +251,12 @@ class _Piste {
 /// debut, puis apres « wa », « fa », « bi », « li », « ka » ou l'article qui s'y
 /// collent.
 class _MotEntendu {
-  const _MotEntendu(this.sons, this.debuts, {this.allah = false});
+  const _MotEntendu(
+    this.sons,
+    this.debuts, {
+    this.allah = false,
+    this.lettresNommees = false,
+  });
 
   factory _MotEntendu.de(String mot, Set<String> mots) {
     final List<int> lettres = <int>[];
@@ -284,6 +292,9 @@ class _MotEntendu {
   final List<int> debuts;
   final bool allah;
 
+  /// Les lettres d'ouverture, dites par leur nom : « ya sin » s'y coupe.
+  final bool lettresNommees;
+
   static final RegExp _allah = RegExp(
     '^(?:ٱ|ب\u0650ٱ|)ل[\u0650]?ل\u0651?\u064E?\u0651?ه[\u064B-\u0652]?',
   );
@@ -303,6 +314,18 @@ class _MotEntendu {
 /// l'exige.
 class _Saisie {
   factory _Saisie(String requete) {
+    final List<_Saisie> mots = <_Saisie>[
+      for (final String m in requete.trim().split(RegExp(r'[\s-]+')))
+        if (_entendre(m, fins: true).isNotEmpty) _Saisie._mot(m),
+    ];
+    return _Saisie._(
+      _serrer(_entendre(requete, fins: true)).length,
+      const <RegExp>[],
+      mots: mots,
+    );
+  }
+
+  factory _Saisie._mot(String requete) {
     final String sons = _serrer(_entendre(requete, fins: true));
     String un(String c) => switch (c) {
       'h' => '[h7T]',
@@ -329,13 +352,28 @@ class _Saisie {
       return r.toString();
     }
 
-    return _Saisie._(sons.length, <RegExp>[
-      RegExp(motif(finCourte: false)),
-      RegExp(motif(finCourte: true)),
-    ]);
+    return _Saisie._(
+      sons.length,
+      <RegExp>[RegExp(motif(finCourte: false)), RegExp(motif(finCourte: true))],
+      premier: sons[0],
+      dernier: sons[sons.length - 1],
+    );
   }
 
-  const _Saisie._(this.longueur, this._motifs);
+  const _Saisie._(
+    this.longueur,
+    this._motifs, {
+    this.mots = const <_Saisie>[],
+    this.premier = '',
+    this.dernier = '',
+  });
+
+  /// Les mots tapes, un a un.
+  final List<_Saisie> mots;
+
+  /// Le premier et le dernier son.
+  final String premier;
+  final String dernier;
 
   /// Le nombre de sons tapes.
   final int longueur;
@@ -351,18 +389,27 @@ class _Saisie {
 
 /// Un verset, mot a mot : ses sons fins, et ou chaque mot commence et finit.
 class _Verset {
-  _Verset(List<_MotEntendu> mots) {
+  _Verset(this.mots) {
     final StringBuffer r = StringBuffer();
     for (final _MotEntendu m in mots) {
       debuts.addAll(<int>[for (final int d in m.debuts) r.length + d]);
       r.write(m.sons);
       if (m.allah) nomDAllah.add(finsDeMot.length);
+      coupes.addAll(<int>[
+        for (final int d in m.debuts) r.length - m.sons.length + d,
+        if (m.lettresNommees)
+          for (int k = 0; k < m.sons.length; k++) r.length - m.sons.length + k,
+      ]);
       finsDeMot.add(r.length);
     }
     texte = r.toString();
   }
 
+  final List<_MotEntendu> mots;
   late final String texte;
+
+  /// Les places ou un espace tape peut tomber.
+  final Set<int> coupes = <int>{};
   final List<int> debuts = <int>[];
   final List<int> finsDeMot = <int>[];
 
@@ -388,6 +435,46 @@ class _Verset {
   /// feminin, un pronom (« moumin », « mouminoun »).
   bool termine(int fin) =>
       _terminaison.hasMatch(texte.substring(fin, finsDeMot[motDe(fin - 1)]));
+
+  /// Ou finit la phrase [mots] commencee en [debut] ; `null` : pas ici. Chaque
+  /// espace tape tombe entre deux mots, ou apres un prefixe colle ; la voyelle de
+  /// cas d'un mot peut se taire. Le dernier mot est entier, a sa terminaison
+  /// pres.
+  int? phrase(List<_Saisie> mots, int debut, [int k = 0]) {
+    for (final int fin in mots[k].fins(texte, debut)) {
+      if (k == mots.length - 1) {
+        // Un mot tres court ne se prolonge pas : « il a » n'est pas « ٱلْـَٰٔنَ ».
+        final bool unSeul =
+            mots[k].longueur > 2 && motDe(debut) == motDe(fin - 1);
+        if (entier(fin) || (unSeul && termine(fin))) return fin;
+        continue;
+      }
+      for (final int suite in _suites(fin, mots[k], mots[k + 1])) {
+        if (phrase(mots, suite, k + 1) case final int f) return f;
+      }
+    }
+    return null;
+  }
+
+  Iterable<int> _suites(int fin, _Saisie avant, _Saisie apres) sync* {
+    // « ash shamsi » : le meme son, tape deux fois.
+    if (avant.dernier == apres.premier && coupes.contains(fin - 1)) {
+      yield fin - 1;
+    }
+    int q = fin;
+    while (q < texte.length) {
+      if (coupes.contains(q)) yield q;
+      // « bismi llah » : la hamza de liaison ne se dit pas.
+      if (texte[q] == 'W' && coupes.contains(q)) yield q + 1;
+      if (!'3WA'.contains(texte[q])) break;
+      q++;
+    }
+    final int bout = finsDeMot[motDe(fin - 1)];
+    if (bout > q && bout < texte.length && entier(fin)) {
+      yield bout;
+      if (texte[bout] == 'W') yield bout + 1;
+    }
+  }
 
   /// Vrai quand rien ne reste du mot apres [fin], sinon sa voyelle de cas.
   bool entier(int fin) =>
@@ -468,7 +555,9 @@ class RechercheAuSon {
   /// Les lettres d'ouverture d'une sourate, dites par leur nom.
   static _MotEntendu? _ouverture(VersetCorpus v, int i, String mot) {
     final String? dit = _nomDesLettres(v, i, mot);
-    return dit == null ? null : _MotEntendu(dit, const <int>[0]);
+    return dit == null
+        ? null
+        : _MotEntendu(dit, const <int>[0], lettresNommees: true);
   }
 
   static String? _nomDesLettres(VersetCorpus v, int i, String mot) =>
@@ -516,7 +605,9 @@ class RechercheAuSon {
       if (laisserPasser(i, pas: 1500) case final Future<void> pause) {
         await pause;
       }
-      final int? rang = _rang(_entendus[i], saisie, unMot: unMot);
+      final int? rang = unMot
+          ? _rang(_entendus[i], saisie.mots.first)
+          : _rangPhrase(_entendus[i], saisie.mots);
       if (rang != null) rangs[i] = rang;
     }
     if (unMot) {
@@ -525,7 +616,8 @@ class RechercheAuSon {
       }
     } else if (rangs.isEmpty) {
       for (int i = 0; i + 1 < _entendus.length; i++) {
-        if (_surLaSuite(i, saisie)) rangs[i] = 0;
+        if (i % 300 == 0) await Future<void>.delayed(Duration.zero);
+        if (_surLaSuite(i, saisie.mots)) rangs[i] = 0;
       }
     }
     final Map<int, double> notes = <int, double>{};
@@ -567,46 +659,55 @@ class RechercheAuSon {
     );
   }
 
-  /// Le verset contient-il la saisie ? `null` : non. Elle commence toujours au
-  /// debut d'un mot. Un seul mot tape est un mot entier, a sa terminaison pres
-  /// quand il est assez long (« moumin », « mouminoun »). Le
-  /// plus petit rang d'abord : mot entier, puis debut de verset, puis ailleurs.
-  static int? _rang(_Verset v, _Saisie saisie, {required bool unMot}) {
+  /// Le verset contient-il le mot tape ? `null` : non. Un mot entier, a sa
+  /// terminaison pres quand il est assez long (« moumin », « mouminoun »). Le
+  /// plus petit rang d'abord : le mot entier.
+  static int? _rang(_Verset v, _Saisie saisie) {
     int? meilleur;
     for (final int d in v.debuts) {
       for (final int fin in saisie.fins(v.texte, d)) {
         final bool entier = v.entier(fin);
-        if (unMot) {
-          final int dernier = v.motDe(fin - 1);
-          if (v.motDe(d) == dernier) {
-            if (!entier &&
-                (saisie.longueur < _sonsDansUnMot || !v.termine(fin))) {
-              continue;
-            }
-          } else if (!entier || !v.nomDAllah.contains(dernier)) {
-            // « tomate » n'est pas « thumma'tou » : seul le nom d'Allah s'ecrit
-            // attache aux mots d'avant (« bismillah », « inchallah »).
+        final int dernier = v.motDe(fin - 1);
+        if (v.motDe(d) == dernier) {
+          if (!entier &&
+              (saisie.longueur < _sonsDansUnMot || !v.termine(fin))) {
             continue;
           }
+        } else if (!entier || !v.nomDAllah.contains(dernier)) {
+          // « tomate » n'est pas « thumma'tou » : seul le nom d'Allah s'ecrit
+          // attache aux mots d'avant (« bismillah », « inchallah »).
+          continue;
         }
-        final int rang = unMot ? (entier ? 0 : 1) : (d == 0 ? 0 : 1);
-        if (meilleur == null || rang < meilleur) meilleur = rang;
+        if (entier) return 0;
+        meilleur = 1;
       }
-      if (meilleur == 0) break;
     }
     return meilleur;
   }
 
-  /// Une phrase recitee d'un trait court sur deux a quatre versets.
-  bool _surLaSuite(int i, _Saisie saisie) {
-    final _Verset premier = _entendus[i];
-    final StringBuffer suite = StringBuffer(premier.texte);
-    for (int k = 1; k < 4 && i + k < _entendus.length; k++) {
-      if (_versets[i + k].sourate != _versets[i].sourate) break;
-      suite.write(_entendus[i + k].texte);
+  /// Le verset contient-il la phrase tapee ? 0 : il commence par elle.
+  static int? _rangPhrase(_Verset v, List<_Saisie> mots) {
+    for (final int d in v.debuts) {
+      if (v.phrase(mots, d) != null) return d == 0 ? 0 : 1;
     }
-    final String texte = suite.toString();
-    return premier.debuts.any((int d) => saisie.fins(texte, d).isNotEmpty);
+    return null;
+  }
+
+  /// Une phrase recitee d'un trait court sur deux a quatre versets.
+  bool _surLaSuite(int i, List<_Saisie> mots) {
+    final _Verset premier = _entendus[i];
+    final List<int> debuts = <int>[
+      for (final int d in premier.debuts)
+        if (mots.first.fins(premier.texte, d).isNotEmpty) d,
+    ];
+    if (debuts.isEmpty) return false;
+    final _Verset suite = _Verset(<_MotEntendu>[
+      ...premier.mots,
+      for (int k = 1; k < 4 && i + k < _entendus.length; k++)
+        if (_versets[i + k].sourate == _versets[i].sourate)
+          ..._entendus[i + k].mots,
+    ]);
+    return debuts.any((int d) => suite.phrase(mots, d) != null);
   }
 
   List<String> _motsDe(VersetCorpus v) => _sansBasmala(v).split(' ');
