@@ -21999,6 +21999,9 @@ class Traductions$classe$enseignantEnClasse$fr {
 
 	// Translations
 
+	/// fr: '{nomme} assure cette séance.'
+	String seanceRemplacee({required Object nomme}) => '${nomme} assure cette séance.';
+
 	/// fr: 'Votre enseignant est en classe.'
 	String get present => 'Votre enseignant est en classe.';
 

@@ -177,6 +177,48 @@ void _coranEtAideRestent() {
 }
 
 void main() {
+  testWidgets('un remplacant donne la prochaine seance : la carte le nomme', (
+    WidgetTester tester,
+  ) async {
+    const PortAccueilAccessibilite port = PortAccueilAccessibiliteDemo(
+      eleve: EleveDemoAccessibilite.mariam,
+    );
+    final DonneesAccueilAccessibilite lu = await port.lire();
+    final String seance =
+        lu.espace!.identite.prochaineSeance?.sessionId ??
+        lu.espace!.identite.horloge!.sessionId!;
+    final DateTime debut = DateTime.now().add(const Duration(hours: 1));
+    await _monter(
+      tester,
+      port: port,
+      surcharges: <Override>[
+        seancesProvider.overrideWith(
+          (Ref _) async => <Seance>[
+            Seance.depuisJson(<String, dynamic>{
+              'session_id': seance,
+              'started_at': debut.toUtc().toIso8601String(),
+              'ended_at': debut
+                  .add(const Duration(hours: 1))
+                  .toUtc()
+                  .toIso8601String(),
+              'status': 'planned',
+              'teacher_id': 'p1',
+              'teacher_first_name': 'Ibrahim',
+              'remplacant_id': 'p2',
+              'remplacant_first_name': 'Salma',
+              'remplacant_titre': 'sayyida',
+            }),
+          ],
+        ),
+      ],
+    );
+    expect(
+      find.text(t.accessibilite.accueil.avec(nomme: 'Sayyida Salma')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Ibrahim'), findsNothing);
+  });
+
   group('K-07 : l eleve en Mode Accessibilite ouvre l application', () {
     testWidgets('il arrive sur l Accueil du mode, a /eleve, hors '
         'demonstration ; port neutre : « pas encore disponible »', (
@@ -349,10 +391,7 @@ void main() {
         ),
       );
       expect(find.byType(OfflineBanner), findsOneWidget);
-      expect(
-        find.text(t.reseau.horsLigne),
-        findsNothing,
-      );
+      expect(find.text(t.reseau.horsLigne), findsNothing);
       expect(
         find.text(t.accessibilite.accueil.salutation(prenom: 'Mariam')),
         findsOneWidget,
@@ -378,10 +417,7 @@ void main() {
           }),
         ],
       );
-      expect(
-        find.text(t.reseau.horsLigne),
-        findsNothing,
-      );
+      expect(find.text(t.reseau.horsLigne), findsNothing);
       final Iterable<ActionPrincipale> actions = tester
           .widgetList<ActionPrincipale>(find.byType(ActionPrincipale));
       expect(actions, isNotEmpty);
@@ -422,10 +458,7 @@ void main() {
           eleve: EleveDemoAccessibilite.mariam,
         ),
       );
-      expect(
-        find.text(t.reseau.horsLigne),
-        findsNothing,
-      );
+      expect(find.text(t.reseau.horsLigne), findsNothing);
       expect(
         find.widgetWithText(ActionPrincipale, t.classe.entree.reessayer),
         findsOneWidget,
@@ -480,10 +513,7 @@ void main() {
       suivi.erreurAJeter = StateError('mes_seances_v injoignable');
       reseau.add(true);
       await stabiliser(tester);
-      expect(
-        find.text(t.reseau.horsLigne),
-        findsNothing,
-      );
+      expect(find.text(t.reseau.horsLigne), findsNothing);
       final Finder voir = find.byKey(AccueilAccessibilite.cleVoirClasse);
       expect(voir, findsOneWidget);
       await tester.ensureVisible(voir);
@@ -580,10 +610,7 @@ void main() {
             find.text(t.accessibilite.accueil.salutation(prenom: 'Mariam')),
             findsOneWidget,
           );
-          expect(
-            find.text(t.reseau.horsLigne),
-            findsNothing,
-          );
+          expect(find.text(t.reseau.horsLigne), findsNothing);
         }
         _coranEtAideRestent();
         expect(tester.takeException(), isNull);

@@ -6,6 +6,7 @@ import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
+import '../../core/salle_attente/ligne_remplacant_seance.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -284,6 +285,14 @@ class _CarteSessionState extends State<CarteSession> {
             tutoiement: widget.tutoiement,
             annulee: emplacement.etat == EtatEntree.annulee,
           ),
+          // Le remplacant du jour, sous les heures. Quand la carte porte
+          // l'identite ([identite], Mode Accessibilite), elle le nomme deja.
+          if (widget.identite == null && emplacement.etat != EtatEntree.annulee)
+            LigneRemplacantSeance(
+              seanceId:
+                  espace.identite.horloge?.sessionId ??
+                  espace.identite.prochaineSeance?.sessionId,
+            ),
           // Une seance annulee dit pourquoi. Le serveur ne rend pas encore le
           // motif : la ligne le dit, elle n'en invente pas.
           if (emplacement.etat == EtatEntree.annulee) ...<Widget>[

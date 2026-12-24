@@ -14,23 +14,34 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
-- **L'ÉLÈVE VOIT L'ENSEIGNANT EFFECTIF QUAND UN REMPLAÇANT DONNE LE COURS** (pilote, 24/12/2026) : À FAIRE, lot serveur,
-  pas commencé. Aujourd'hui l'accueil de l'élève lit « Avec » suivi du nom du titulaire même quand un remplaçant donne le
-  cours, parce que `mes_seances_v` rend toujours l'enseignant prévu (`sessions.teacher_id`). À rendre par le serveur :
-  l'enseignant qui donne vraiment la séance, avec son titre ; l'écran le lit ensuite (`_AvecEnseignant`,
-  `lib/features/accueil_eleve/accueil_eleve_page.dart`), et tout écran qui lit la même vue est à relire.
+- **L'ÉLÈVE ET SA FAMILLE LISENT L'ENSEIGNANT QUI DONNE LE COURS** (pilote, 24/12/2026) : À LIVRER, branche
+  `claude/enseignant-effectif-eleve`, **une migration** : `20261226340000_enseignant_effectif_eleve.sql`. Quand un
+  remplaçant donne la séance, `mes_seances_v` le rend avec son titre ; l'accueil de l'élève, son suivi et l'historique de
+  la famille le nomment. Le message WhatsApp « absence » n'est plus proposé pour un cours que l'enseignant n'a pas tenu ou
+  arrêté par une panne. Tant que personne n'a pris le remplacement, l'écran nomme encore l'enseignant prévu. Les
+  cartes de séance du parent et de l'élève adulte (accueil, « Ma classe », page de la classe) écrivent « Sayyid Salim assure
+  cette séance. » ; la salle ne donne plus à un remplaçant le nom de l'enseignant de la classe ; l'enseignant absent ne
+  lit plus « 1 cours donné aujourd'hui ». Le cahier ne lit plus la présence comptée tant qu'une séance qui se prolonge est
+  en cours. Remplacement rejoué de bout en bout sur la pile locale, avec captures :
+  `docs/current/captures/E2E/remplacement-bout-en-bout/LIRE.md`. Rien n'est prouvé en production.
+  **Reste, hors de ce lot** : (1) absence non annoncée, l'accueil du collègue ne montre rien : ajouter l'état « préparation »
+  aux offres urgentes de la journée, texte « Remplacement en préparation » ; (2) la décision du 07/11 dit « J'accepte », les
+  boutons s'appellent « Assurer ce remplacement » et « Je suis prêt » et gardent ces noms (pilote, 24/12) ; (3) limite
+  connue : si l'enseignant de la classe entre le premier alors que le serveur dit « remplaçant confirmé », son cours n'est
+  pas compté dans sa journée ; (4) à surveiller : `veille_fraicheur.dart` relit les séances à chaque notification.
 - **UNE SÉANCE FINIE SE LIT PAR SA PRÉSENCE, LA MÊME PHRASE PARTOUT** (pilote, 24/12/2026, trois défauts vus sur la version
-  en ligne) : À LIVRER avec #1097, **une migration** à installer : `20261226330000_retard_apres_la_seance.sql`. « Avec
+  en ligne) : FUSIONNÉ (#1097), migration
+  `20261226330000_retard_apres_la_seance.sql` installée. « Avec
   Sayyid Idris » sur l'accueil de l'élève ; « Dernière séance » du parent dit la présence, plus l'état du lien ; le retard
   reste écrit une fois l'élève sorti (seuil : `presence.seuil_retard_secondes`). Lecture unique :
   `lib/core/presence/presence_finie.dart` (accueil, historique, suivi, enseignant, cahier, et la fiche de l'élève lue par la direction ou partagée). « Revenus » de
   l'enseignant emploie les mêmes mots. Une présence corrigée se lit par l'état corrigé, suivi de « corrigé par la
   direction » ou « corrigé par l'enseignant » (l'exception du cahier est écrite par l'enseignant). Rien n'est prouvé en production.
-- **MOUSHAF, RETOUCHES DE RELECTURE** (pilote, 24/12/2026) : À LIVRER, branche `claude/moushaf-retouches` (#1097).
+- **MOUSHAF, RETOUCHES DE RELECTURE** (pilote, 24/12/2026) : FUSIONNÉ (#1097).
   Une autre recherche ne laisse plus les anciens versets touchables ; un signet posé ou retiré à l'instant n'est plus
   perdu quand l'horloge de l'appareil retarde.
 - **MOUSHAF, EN-TÊTE DE SOURATE ET NUMÉRO DE VERSET** (directeur, 24/12/2026 : « L'entête de la 3 mais le conteneur du nom
-  doit avoir la même largeur pour toutes les sourates avec n'importe quel nom ») : À LIVRER avec #1097. Médaillon d'une
+  doit avoir la même largeur pour toutes les sourates avec n'importe quel nom ») : FUSIONNÉ (#1097). Médaillon d'une
   seule largeur ; rosace pour les versets (choix du pilote). En « Lecture agrandie », deux numéros d'une même ligne
   n'échangent plus leur place. Fiche : `docs/current/captures/E2E/MOUSHAF-ORNEMENTS-2412/LIRE.md`.
 - **SIX DÉFAUTS VUS DANS LA VRAIE APPLICATION, DEUX SCÉNARIOS** (pilote, 24/12/2026) : FUSIONNÉ (#1095), migration

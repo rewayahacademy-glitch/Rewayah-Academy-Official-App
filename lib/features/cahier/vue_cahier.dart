@@ -172,9 +172,12 @@ class VueCahier {
   }
 
   /// La seance est-elle finie ? Avant, une presence encore en train de se
-  /// compter dirait « partielle » ou « absente » d'un eleve qui est la.
+  /// compter dirait « partielle » ou « absente » d'un eleve qui est la. Une
+  /// seance encore en cours ne l'est pas, meme passe son heure de fin (elle se
+  /// prolonge).
   static bool seanceFinie(BrouillonCahier? brouillon, DateTime maintenant) =>
       brouillon != null &&
+      brouillon.statut != StatutSeance.enCours &&
       (brouillon.statut == StatutSeance.terminee ||
           !maintenant.isBefore(brouillon.fin));
 

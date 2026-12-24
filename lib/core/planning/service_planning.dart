@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../domain/enums.dart';
 import '../seance_annulee/motif_annulation.dart';
 import '../session/session_controleur.dart';
+import '../tc_groupe/group_summary_vm.dart' show EnseignantVM, TitreEnseignant;
 import 'fenetre_seances.dart';
 
 /// Une case de la grille hebdomadaire.
@@ -104,6 +105,7 @@ class Seance {
     required this.enseignantIdentifiant,
     this.minutesInterruption = 0,
     this.enseignantPays,
+    this.enseignantTitre,
     this.numero,
     this.classePublic,
     this.classeGenre,
@@ -152,12 +154,19 @@ class Seance {
     eleveId: json['student_id'] as String? ?? '',
     elevePrenom: json['student_first_name'] as String? ?? '',
     eleveIdentifiant: json['student_immutable_id'] as String? ?? '',
-    enseignantId: json['teacher_id'] as String? ?? '',
-    enseignantPrenom: json['teacher_first_name'] as String? ?? '',
-    enseignantIdentifiant: json['teacher_immutable_id'] as String? ?? '',
+    // L'enseignant qui donne la seance : le remplacant quand il y en a un,
+    // sinon l'enseignant prevu.
+    enseignantId: _enseignant(json, 'id'),
+    enseignantPrenom: _enseignant(json, 'first_name'),
+    enseignantIdentifiant: _enseignant(json, 'immutable_id'),
+    enseignantTitre: _remplacee(json)
+        ? TitreEnseignant.depuisSql(json['remplacant_titre'] as String?)
+        : null,
     minutesInterruption: (json['prayer_pause_minutes'] as num?)?.toInt() ?? 0,
     // Lu des que `mes_seances_v` l'expose, nul avant.
-    enseignantPays: json['teacher_country'] as String?,
+    enseignantPays: _remplacee(json)
+        ? null
+        : json['teacher_country'] as String?,
     groupeId: json['groupe_id'] as String?,
     numero: numeroDeSeance(json['seance_numero']),
     classePublic: json['groupe_type_public'] as String?,
@@ -169,6 +178,15 @@ class Seance {
       code: json['motif_annulation_code'],
     ),
   );
+
+  /// Un remplacant donne la seance (`remplacant_id`, 20261226340000).
+  static bool _remplacee(Map<String, dynamic> json) =>
+      json['remplacant_id'] is String;
+
+  static String _enseignant(Map<String, dynamic> json, String champ) =>
+      json['${_remplacee(json) ? 'remplacant' : 'teacher'}_$champ']
+          as String? ??
+      '';
 
   /// Lit une ligne de la vue, ou rend `null` si elle est illisible.
   ///
@@ -219,7 +237,7 @@ class Seance {
   /// Identifiant immuable de l'eleve, celui que l'enseignant voit.
   final String eleveIdentifiant;
 
-  /// Identifiant du profil enseignant.
+  /// Identifiant du profil de l'enseignant qui donne la seance.
   final String enseignantId;
 
   /// Prenom de l'enseignant.
@@ -227,6 +245,20 @@ class Seance {
 
   /// Identifiant immuable de l'enseignant.
   final String enseignantIdentifiant;
+
+  /// Le titre du remplacant qui donne la seance ; `null` quand l'enseignant
+  /// prevu la donne (son titre vient de sa classe) ou sans titre connu.
+  final TitreEnseignant? enseignantTitre;
+
+  /// Le remplacant qui donne la seance ; `null` sinon.
+  EnseignantVM? get remplacant => switch (enseignantTitre) {
+    null => null,
+    final TitreEnseignant titre => EnseignantVM(
+      enseignantId: enseignantId,
+      titre: titre,
+      nomAffichage: enseignantPrenom,
+    ),
+  };
 
   /// Minutes d'interruption consignees, prieres comprises.
   final int minutesInterruption;
@@ -428,3 +460,17 @@ final FutureProvider<List<Seance>> seancesProvider =
       final String? eleveId = ref.watch(profilCourantProvider);
       return ref.watch(servicePlanningProvider).seances(eleveId: eleveId);
     }, retry: (int retryCount, Object error) => null);
+
+/// Le remplacant qui donne la seance, avec son titre ; `null` quand l'enseignant
+/// de la classe la donne, quand la seance n'est pas lue, ou sans titre connu.
+/// Toute surface d'une famille qui nomme l'enseignant d'**une** seance passe par
+/// ici : le nom de la classe est celui de l'enseignant habituel.
+final remplacantDeSeanceProvider = Provider.autoDispose
+    .family<EnseignantVM?, String?>((Ref ref, String? seanceId) {
+      if (seanceId == null) return null;
+      for (final Seance s
+          in ref.watch(seancesProvider).value ?? const <Seance>[]) {
+        if (s.id == seanceId) return s.remplacant;
+      }
+      return null;
+    });
