@@ -784,9 +784,8 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     );
     final Widget individuel = CarteSurDemande(
       sujet: _sujetCours(c),
-      aChoisir: true,
       retenue: _touche == FormatCours.individuel,
-      onDemander: () => toucher(FormatCours.individuel),
+      onChoisir: () => toucher(FormatCours.individuel),
     );
     return PageParcours(
       numero: c.numero,

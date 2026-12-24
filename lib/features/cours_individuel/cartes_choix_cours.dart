@@ -211,10 +211,10 @@ class CarteSurDemande extends ConsumerWidget {
   /// Cree la carte.
   const CarteSurDemande({
     required this.sujet,
-    required this.onDemander,
+    this.onDemander,
     super.key,
     this.retenue = false,
-    this.aChoisir = false,
+    this.onChoisir,
   });
 
   /// Le lien (tests).
@@ -226,15 +226,15 @@ class CarteSurDemande extends ConsumerWidget {
   /// L'eleve.
   final SujetCours sujet;
 
-  /// Ouvrir la page du cours individuel, ou le retenir ([aChoisir]).
-  final VoidCallback onDemander;
+  /// Ouvrir la page du cours individuel ; nul : le lien ne se montre pas.
+  final VoidCallback? onDemander;
 
   /// Vrai quand le cours individuel est le choix en cours.
   final bool retenue;
 
-  /// Vrai quand la carte entiere est un choix, a cote de la classe : un appui
-  /// la retient, et le lien « Demander » ne s'y redit pas.
-  final bool aChoisir;
+  /// Retenir le cours individuel d'un appui sur la carte, a cote de la classe ;
+  /// nul : la carte se lit seulement.
+  final VoidCallback? onChoisir;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -248,9 +248,9 @@ class CarteSurDemande extends ConsumerWidget {
     final TextStyle discret = AppPalette.of(context).inkMuted
         .applyTo(textes.bodyMedium ?? const TextStyle());
     return AppCard(
-      key: aChoisir ? cleCarte : null,
+      key: cleCarte,
       selectionnee: retenue,
-      onPress: aChoisir ? onDemander : null,
+      onPress: onChoisir,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -269,9 +269,9 @@ class CarteSurDemande extends ConsumerWidget {
             accorde: sujet.accorde,
             format: FormatCours.individuel,
           ),
-          if (!aChoisir) ...<Widget>[
+          if (onDemander case final VoidCallback demander) ...<Widget>[
             Ecart.vSm,
-            LienFleche(key: cleLien, libelle: c.demander, onPress: onDemander),
+            LienFleche(key: cleLien, libelle: c.demander, onPress: demander),
           ],
         ],
       ),
