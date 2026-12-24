@@ -11,6 +11,9 @@
 // Le contenu a deja son controle (`outils/supports-classe/progression.py`), ou
 // il est ecrit. Celui-ci ne lui reprend rien : il relit chaque mot dessine,
 // lettre par lettre.
+//
+// Les noms arabes des regles suivent la meme loi, comme un titre. Un seul y
+// echappe, nomme ci-dessous ([_titreSeul]).
 
 import 'dart:convert';
 import 'dart:io';
@@ -67,6 +70,40 @@ const Map<String, int> _lecons = <String, int>{
   'une lettre ecrite qui ne se dit pas': 45,
   'la hamza posee sur un waw ou un ya': 46,
 };
+
+/// La seule exception, nommee (pilote, 24/12/2026 : « le nom arabe d'une regle
+/// est un titre, pas un exercice de lecture ») : le nom arabe du point de sortie
+/// des lettres, au-dessus de la ligne 8 de la lecon 4. Il est la pour
+/// l'enseignant, avant que l'eleve sache le lire ; les huit autres noms viennent
+/// quand l'eleve sait les lire.
+const (PartieLivre, String) _titreSeul = (PartieLivre.lettres, 'L4');
+
+/// Ce qu'il demande trop tot : trois signes (la kasra, la damma, le soukoun), et
+/// ce qu'ils font lire. Rien de plus.
+const Set<String> _demandesDuTitreSeul = <String>{
+  'la kasra',
+  'la damma',
+  'le soukoun de tous les jours',
+  'un mot de plusieurs syllabes',
+  'l alif qui allonge',
+  'le waw qui allonge',
+  'l alif de liaison de tous les jours',
+};
+
+/// Son texte, lu dans la liste fermee des noms de regles : le seul nom dont la
+/// place est dans la premiere partie du livre.
+final String _nomSeul = <String>[
+  for (final Object? n
+      in (jsonDecode(
+            File('outils/supports-classe/noms-des-regles.json')
+                .readAsStringSync(),
+          ) as Map<String, Object?>)['noms']!
+          as List<Object?>)
+    if (((n! as Map<String, Object?>)['ici']! as List<Object?>).any(
+      (Object? p) => (p! as List<Object?>).first == _titreSeul.$1.name,
+    ))
+      (n as Map<String, Object?>)['nom']! as String,
+].single;
 
 /// Un signe que le livre n'apprend nulle part.
 const int _jamais = 1000;
@@ -293,9 +330,10 @@ Iterable<OrdreTexte> _textes(List<OrdreDessin> ordres) sync* {
 
 final RegExp _arabe = RegExp('[\u0621-\u06FF\u08F0-\u08F2\u200D]+');
 
-/// Tout ce qu'une page ecrit en arabe, mot par mot, et si c'est l'ecriture de
-/// tous les jours. Le numero de la page, tout en bas, n'est pas a lire.
-List<({String mot, bool jours})> _mots(LivreLu lu, PageLue page) {
+/// Tout ce qu'une page ecrit en arabe, mot par mot, la ligne d'ou il vient, et si
+/// c'est l'ecriture de tous les jours. Le numero de la page, tout en bas, n'est
+/// pas a lire.
+List<({String mot, bool jours, String ligne})> _mots(LivreLu lu, PageLue page) {
   final List<OrdreTexte> textes = _textes(page.ordres).toList();
   final List<OrdreTexte> chiffres = <OrdreTexte>[
     for (final OrdreTexte o in textes)
@@ -304,13 +342,14 @@ List<({String mot, bool jours})> _mots(LivreLu lu, PageLue page) {
   final OrdreTexte numero = chiffres.reduce(
     (OrdreTexte x, OrdreTexte y) => y.ancre.dy > x.ancre.dy ? y : x,
   );
-  return <({String mot, bool jours})>[
+  return <({String mot, bool jours, String ligne})>[
     for (final OrdreTexte o in textes)
       if (!identical(o, numero))
         for (final RegExpMatch m in _arabe.allMatches(o.texte))
           (
             mot: m[0]!,
             jours: lu.polices[lu.styles[o.style].police] != 'UthmanicHafs',
+            ligne: o.texte,
           ),
   ];
 }
@@ -399,6 +438,7 @@ void main() {
         final List<String> fautes = <String>[];
         final Map<String, int> dAbord = <String, int>{};
         final Map<String, int> sortes = <String, int>{};
+        final Set<String> duTitreSeul = <String>{};
         int apprise = 0;
         int pages = 0;
         for (final PartieLivre partie in _parties) {
@@ -429,8 +469,17 @@ void main() {
                 ? 'ouverture'
                 : code[0];
             sortes[sorte] = (sortes[sorte] ?? 0) + 1;
-            for (final (:String mot, :bool jours) in _mots(lu, page)) {
+            for (final (:String mot, :bool jours, :String ligne) in _mots(
+              lu,
+              page,
+            )) {
+              final bool titreSeul =
+                  (partie, code) == _titreSeul && ligne == _nomSeul;
               _demandes(mot, jours: jours).forEach((String chose, int lecon) {
+                if (titreSeul) {
+                  if (lecon > permis) duTitreSeul.add(chose);
+                  return;
+                }
                 dAbord.putIfAbsent(chose, () => permis);
                 if (lecon > permis) {
                   fautes.add(
@@ -451,6 +500,8 @@ void main() {
           }
         }
         expect(fautes, isEmpty);
+        // L'exception sert, et ne couvre que ce qu'elle dit.
+        expect(duTitreSeul, _demandesDuTitreSeul);
         // Tout le livre a ete relu : ses 47 lecons, et chaque sorte de page.
         expect(apprise, 47);
         expect(pages, greaterThan(120));

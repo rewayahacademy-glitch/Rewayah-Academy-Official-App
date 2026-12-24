@@ -9,6 +9,8 @@ Aucune page ne montre un signe que l'eleve n'a pas encore appris : ni une lecon,
 L'ordre des lecons est celui de la methode de reference (docs/current/SUPPORTS-BIBLIOTHEQUE/STRUCTURE-METHODE-LECTURE-2026-12-24.md). L'application refait la meme verification sur les pages telles qu'elles sont
 dessinees (test/core/livres_classe/progression_apprendre_test.dart), sans rien reprendre d'ici.
 
+Le nom arabe d'une regle est un titre, a cote du titre francais (`regle`, dans noms-des-regles.json) : il suit la regle de fer comme tout ce qu'une page ecrit. Un seul nom fait exception, et il est nomme ici : `TITRE_SEUL`.
+
 Trois ecritures : `=mot`, un mot copie du Mushaf ; `~mot`, l'ecriture de tous les jours (`_` : une espace dans la meme case ; une ligne faite d'un seul `~a_b` est une phrase ecrite par nous) ; le reste, nos lettres et nos syllabes.
 """
 import json, os, sys, unicodedata
@@ -34,6 +36,11 @@ LECON = {
     "le petit mim": 40, "le noun sans signe, cache": 40, "le tanwin en escalier, cache": 40, "le mim sans signe": 41, "deux lettres pareilles ou proches": 42, "le nom d'Allah": 43,
     "un signe d'arret": 44, "la prosternation": 44, "une lettre ecrite qu'on ne dit pas": 45, "le waw qui porte un petit alif": 45, "la hamza sur le waw ou le ya": 46,
 }
+
+# « Makharij al-hurouf », le point de sortie des lettres : le petit titre de la ligne 8, a la lecon 4 (pilote, 24/12/2026). C'est la premiere regle des bases, et son nom porte trois signes que l'eleve n'a pas encore appris.
+# C'est un titre pour l'enseignant, pas une lecture : jamais une ligne numerotee, une revision ni un petit texte (noms_regles.py). Le directeur l'a sur sa liste. Aucun autre nom n'a ce droit.
+TITRE_SEUL = ("lettres", "L4", 8)
+SES_SIGNES = {"la kasra", "la damma", "le soukoun"}  # le nombre que dit la liste du directeur ; il porte aussi deux allongements
 
 
 class Inconnu(Exception):
@@ -218,7 +225,7 @@ def arabes(texte):
 
 
 def textes(x):
-    """Tout ce qu'une page ecrit en dehors de ses lignes : ses titres, ses consignes, ses colonnes, le contenu d'une page seule."""
+    """Tout ce qu'une page ecrit en dehors de ses lignes : ses titres, ses consignes, ses colonnes, le contenu d'une page seule. Les noms arabes des regles sont a part (`noms_regles.poses`)."""
     if isinstance(x, str):
         yield x
     elif isinstance(x, (list, tuple)):
@@ -226,7 +233,7 @@ def textes(x):
             yield from textes(y)
     elif isinstance(x, dict):
         for k, y in x.items():
-            if k not in ("code", "lettres", "lignes"):
+            if k not in ("code", "lettres", "lignes", "regle"):
                 yield from textes(y)
 
 
@@ -246,8 +253,9 @@ def niveaux(unites, avant=0):
 
 
 def controler(dit=print):
+    from noms_regles import poses
     from versets import Versets
-    M, F, k, N, vus = Versets(), [], 0, [], {}
+    M, F, k, N, vus, seul = Versets(), [], 0, [], {}, set()
     for livre in LIVRES:
         U_ = json.load(open(os.path.join(ICI, f"{livre}.json"), encoding="utf8"))["unites"]
         for u, jusque in niveaux(U_, k):
@@ -258,6 +266,12 @@ def controler(dit=print):
                         pire = max(pire, (LECON[d], d, m))
                         if LECON[d] > jusque:
                             F.append(f"{livre}, {u['code']}, « {x} » : {m} demande {d}, qui s'apprend a la lecon {LECON[d]}")
+            for ligne, _, nom in poses(u):
+                trop = {d: m for m in nom.split(" ") for d in signes(m, jours=True) if LECON[d] > jusque}
+                if (livre, u["code"], ligne) == TITRE_SEUL:
+                    seul = set(trop)
+                else:
+                    F += [f"{livre}, {u['code']}, le nom {nom} : {m} demande {d}, qui s'apprend a la lecon {LECON[d]}" for d, m in trop.items()]
             for n, l in enumerate(u["lignes"], 1):
                 verset = bool(M.phrase(l.split(" ")))
                 try:
@@ -280,8 +294,11 @@ def controler(dit=print):
             F.append(f"« {d} » s'apprend a la lecon {l}, mais on le voit d'abord en {vus[d]}")
         if d not in vus:
             F.append(f"« {d} » ne se voit nulle part dans le livre")
+    allongements = {"l'alif qui allonge", "le waw qui allonge"}
+    if seul != SES_SIGNES | allongements | {"un mot entier", "le soukoun de tous les jours", "l'alif de liaison, tous les jours"}:
+        F.append(f"« makharij al-hurouf », {' '.join(map(str, TITRE_SEUL))} : ce que ce nom demande de plus que sa lecon a change ({', '.join(sorted(seul)) or 'plus rien'}) ; l'exception et la liste du directeur sont a revoir")
     genres = {g: sum(n[1][0] in c for n in N) for g, c in (("lecons", "L"), ("revisions", "R"), ("textes", "T"), ("pages d'ouverture, d'annonce et de fin", "OCFA"))}
-    dit("\n".join(F) or f"TOUT PASSE : {', '.join(f'{n} {g}' for g, n in genres.items())} ; {len(LECON)} choses a apprendre, chacune vue d'abord dans sa lecon")
+    dit("\n".join(F) or f"TOUT PASSE : {', '.join(f'{n} {g}' for g, n in genres.items())} ; {len(LECON)} choses a apprendre, chacune vue d'abord dans sa lecon\nUNE EXCEPTION, NOMMEE : « makharij al-hurouf », petit titre de la lecon 4, porte {len(SES_SIGNES)} signes pas encore appris ({', '.join(sorted(SES_SIGNES))}) ; un titre pour l'enseignant, pas une lecture")
     return F, N
 
 

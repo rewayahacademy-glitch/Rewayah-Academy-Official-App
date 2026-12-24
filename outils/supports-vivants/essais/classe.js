@@ -5,7 +5,7 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
 (async () => {
   const b = await chromium.launch(); let n = 0; const dit = (oui, t) => { console.log(oui ? "  oui " : "  NON ", t); if (!oui) n++; };
   const p = await (await b.newContext({ viewport: { width: 1000, height: 1700 } })).newPage(); p.on("pageerror", (e) => { n++; console.log("ERREUR", e.message.slice(0, 300)); }); await p.goto(process.argv[2]); await p.waitForFunction(() => window.__classe);
-  const R = await p.evaluate((MARQUES) => {
+  const R = await p.evaluate(([MARQUES, NOMS]) => {
     const L = window.__classe, D = window.__DONNEES, z = document.createElement("div"), F = [], B = {}, faute = (ou, t) => { if (F.length < 400) F.push(`${ou} : ${t}`); }; z.style.cssText = "position:fixed;left:0;top:0;width:1000px"; document.body.append(z);
     const toile = document.createElement("canvas").getContext("2d"), vus = new Map(), chiffre = (t) => Number([...t].map((x) => "٠١٢٣٤٥٦٧٨٩".indexOf(x)).join(""));
     /** L'encre d'un texte, de part et d'autre de son milieu et de sa ligne, en cadratins : mesurée ici, sans rien demander à la page. */
@@ -51,12 +51,23 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
       if (au !== attendu.length) faute(`Coran ${age}`, `il manque ${attendu.length - au} mots`); B[`Coran ${age}`] = `${L.total} pages, ${lig} lignes, de ${min} à ${max} par page, ${au} mots, ${traits} allongés`; mots = attendu = null;
     }
 
+    /** Les neuf noms arabes des règles (noms-des-regles.json) : chacun à côté de son titre français, dans l'écriture de tous les jours, et nulle part ailleurs (pilote, 24/12/2026). Combien il y en a sur la page. */
+    const nomsDeRegle = (ou, { T }, u, a, fin) => {
+      const G = (u.groupes ?? []).filter(([d], i, X) => d <= fin && (d >= a || !X[i + 1] || X[i + 1][0] > a)), veut = [...(a === 1 && u.regle ? [[u.titre, u.regle, true]] : []), ...G.filter((g) => g[2]).map((g) => [g[1], g[2], false])], a_ = T.filter((x) => NOMS.includes(x.t));
+      if (a_.map((x) => x.t).sort().join() !== veut.map((x) => x[1]).sort().join()) { faute(ou, `les noms de règles « ${a_.map((x) => x.t).join(" ; ")} », au lieu de « ${veut.map((x) => x[1]).join(" ; ")} »`); return 0; }
+      for (const [titre, nom, tete] of veut) {
+        const x = a_.find((y) => y.t === nom), F = T.filter((y) => !y.arabe && (tete ? y.Y < 200 && y.Y > x.Y && Math.abs(y.b[2] - x.b[2]) < 14 && titre.startsWith(y.t.split(" · ")[0]) : y.t === titre && Math.abs(y.Y - x.Y) < 6 && x.b[0] > y.b[2] && x.b[0] - y.b[2] < 60));
+        if (x.police !== "Taha" || x.mot || x.traits) faute(ou, `le nom « ${nom} » n'est pas dans l'écriture de tous les jours`); if (F.length !== 1) faute(ou, `le nom « ${nom} » n'est pas à côté de « ${titre} »`);
+      }
+      return veut.length;
+    };
+
     // ───────── Apprendre à lire ─────────
     for (const age of ["enfants", "adolescents", "adultes"]) {
       let suite = 1; for (const genre of ["lettres", "voyelles", "lecture", "sourates"]) {
-        L.genre = genre; L.age = age; if (L.premier !== suite) faute(`${genre} ${age}`, "les pages ne se suivent pas d'une partie à l'autre"); suite += L.total; let phrases = 0, vues = [], seuls = 0, fonds = 0, autres = 0; const notre = (l) => /^~[^ ]*_[^ ]*$/.test(l), mots = (l) => (notre(l) ? l.slice(1).split("_") : l.split(" ").map((x) => x.slice(1))), suivi = genre === "lecture" || genre === "sourates";
+        L.genre = genre; L.age = age; if (L.premier !== suite) faute(`${genre} ${age}`, "les pages ne se suivent pas d'une partie à l'autre"); suite += L.total; let phrases = 0, vues = [], seuls = 0, fonds = 0, autres = 0, nommes = 0; const notre = (l) => /^~[^ ]*_[^ ]*$/.test(l), mots = (l) => (notre(l) ? l.slice(1).split("_") : l.split(" ").map((x) => x.slice(1))), suivi = genre === "lecture" || genre === "sourates";
         for (L.i = 0; L.i < L.total; L.i++) {
-          const [q, a, fin] = L.PL.P[L.i], u = L.unites.find((x) => x.s === q), ou = `${genre} ${age} page ${L.i + 1} (${u.code}, ${a} à ${fin})`, P = lire(), N = lignes(P); propre(ou, P); vues.push(...u.lignes.slice(a - 1, fin)); const num = P.T.find((x) => /^[٠-٩]+$/.test(x.t) && x.Y > 1600); if (!num || chiffre(num.t) !== L.premier + L.i) faute(ou, "pas le bon numéro de page");
+          const [q, a, fin] = L.PL.P[L.i], u = L.unites.find((x) => x.s === q), ou = `${genre} ${age} page ${L.i + 1} (${u.code}, ${a} à ${fin})`, P = lire(), N = lignes(P); propre(ou, P); vues.push(...u.lignes.slice(a - 1, fin)); const num = P.T.find((x) => /^[٠-٩]+$/.test(x.t) && x.Y > 1600); if (!num || chiffre(num.t) !== L.premier + L.i) faute(ou, "pas le bon numéro de page"); nommes += nomsDeRegle(ou, P, u, a, fin);
           // Les pages qui ne sont pas des leçons : l'ouverture, l'annonce d'un chapitre, sa fin. Chacun de leurs mots y est, avec le bon « tu » ou le bon « vous », et rien d'arabe que le signe du chapitre.
           if (/^(O|[CF]\d+)$/.test(u.code)) {
             const lu = P.T.filter((x) => !x.arabe).map((x) => x.t).join(" ").replace(/[\s\u00a0]+/g, " "), veut = [], prendre = (x, cle) => { if (cle === "signe") return; if (typeof x === "string") veut.push(x); else if (Array.isArray(x)) x.forEach((y) => prendre(y)); else if (x && "tu" in x) prendre(age === "enfants" ? x.tu : x.vous); else if (x) for (const [k, y] of Object.entries(x)) prendre(y, k); };
@@ -88,11 +99,11 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
           // Chaque ligne est là, avec son numéro ; ce qui n'est pas un verset se lit de droite à gauche, un par un.
           for (let k = a; k <= fin; k++) if (!P.T.some((x) => x.t === String(k))) faute(ou, `le numéro de la ligne ${k} manque`); let j = 0;
           for (const k of V) { const M = mots(u.lignes[k - 1]), dites = [], nous = notre(u.lignes[k - 1]); let r = []; phrases++; while (dites.length < M.length && j < N.length) { if (N[j].X.some((x) => (x.police === "Taha") !== nous)) faute(ou, `ligne ${k} : ce n'est pas la bonne écriture`); dites.push(...N[j].X.map((x) => x.mot)); r = N[j].r; if (N[j].X.length === 1) seuls++; j++; } if (dites.join(" ") !== M.join(" ")) faute(ou, `ligne ${k} : « ${dites.join(" ")} »`); const v = !nous && (genre === "sourates" || (genre === "lecture" && q >= 3)) ? Number(u.phrases[k].split(":")[1]) : 0, num = r.length ? P.T.find((x) => /^[٠-٩]+$/.test(x.t) && Math.hypot((x.b[0] + x.b[2]) / 2 - r[0][0], (x.b[1] + x.b[3]) / 2 - r[0][1]) < 4) : null; if ((num ? chiffre(num.t) : 0) !== v) faute(ou, `ligne ${k} : pas le bon numéro de verset`); }
-          const W = u.lignes.slice(a - 1, fin).flatMap((l, k) => (V.includes(a + k) ? [] : l.split(" "))).map((x) => (x[0] === "=" ? x.slice(1) : x[0] === "~" ? x.slice(1).replaceAll("_", " ") : x[0] === "۝" ? null : x)).filter(Boolean), S = P.T.filter((x) => x.arabe && !x.mot && x.Y > 170 && x.Y < 1600 && !/^[٠-٩]+$/.test(x.t) && x.t !== u.regle && !(u.groupes ?? []).some(([, y]) => y.split(" ").includes(x.t))); if (S.map((x) => x.t).sort().join(" ") !== W.sort().join(" ")) faute(ou, `il manque un mot, ou une lettre (${S.length} au lieu de ${W.length}) : ${S.filter((x) => !W.includes(x.t)).map((x) => `${x.t} à ${Math.round(x.X)}, ${Math.round(x.Y)}`).join(" ; ")}`);
+          const W = u.lignes.slice(a - 1, fin).flatMap((l, k) => (V.includes(a + k) ? [] : l.split(" "))).map((x) => (x[0] === "=" ? x.slice(1) : x[0] === "~" ? x.slice(1).replaceAll("_", " ") : x[0] === "۝" ? null : x)).filter(Boolean), S = P.T.filter((x) => x.arabe && !x.mot && x.Y > 170 && x.Y < 1600 && !/^[٠-٩]+$/.test(x.t) && x.t !== u.regle && !(u.groupes ?? []).some(([, y, r]) => r === x.t || y.split(" ").includes(x.t))); if (S.map((x) => x.t).sort().join(" ") !== W.sort().join(" ")) faute(ou, `il manque un mot, ou une lettre (${S.length} au lieu de ${W.length}) : ${S.filter((x) => !W.includes(x.t)).map((x) => `${x.t} à ${Math.round(x.X)}, ${Math.round(x.Y)}`).join(" ; ")}`);
           const E = Object.keys(genre === "sourates" ? MARQUES.lignes : {}).filter((k) => { const [s, l] = k.split(":").map(Number); return s === q && l >= a && l <= fin; }).length, vus = P.svg.querySelectorAll(`rect[fill="var(--p-${u.code === "N9" ? "long" : "regle"})"]`).length; if ((E > 0) !== (vus > 0) || vus < E) faute(ou, `${vus} endroits surlignés, pour ${E} lignes`);
           if (u.passages && V.length) { const C = V.map((k) => u.phrases[k].split(":").map(Number)); if (C.some((x, i) => i && (x[0] !== C[i - 1][0] || x[1] !== C[i - 1][1] + 1))) faute(ou, "le passage n'est pas d'un seul tenant"); }
         }
-        if (vues.join("/") !== L.unites.flatMap((u) => u.lignes).join("/")) faute(`${genre} ${age}`, "une ligne manque, ou n'est pas à sa place"); B[`${genre} ${age}`] = `${L.total} pages, ${vues.length} lignes, ${phrases} versets ou phrases entières, ${autres} pages d'ouverture, d'annonce, de fin et de texte, ${seuls} rangées d'un seul mot${fonds ? `, ${fonds} fonds dans les sourates` : ""}`;
+        if (vues.join("/") !== L.unites.flatMap((u) => u.lignes).join("/")) faute(`${genre} ${age}`, "une ligne manque, ou n'est pas à sa place"); B[`${genre} ${age}`] = `${L.total} pages, ${vues.length} lignes, ${phrases} versets ou phrases entières, ${autres} pages d'ouverture, d'annonce, de fin et de texte, ${seuls} rangées d'un seul mot${fonds ? `, ${fonds} fonds dans les sourates` : ""}${nommes ? `, ${nommes} noms de règles` : ""}`;
       }
     }
 
@@ -110,7 +121,7 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
       }
     }
     L.langue = "fr"; L.femme = false; B["pages illustrées"] = `${dessins}, le plus petit dessin haut de ${Math.round(petit)}`; z.remove(); return { F, B };
-  }, JSON.parse(fs.readFileSync(path.join(dc, "livres/marques.json"), "utf8")));
+  }, [JSON.parse(fs.readFileSync(path.join(dc, "livres/marques.json"), "utf8")), JSON.parse(fs.readFileSync(path.join(dc, "noms-des-regles.json"), "utf8")).noms.map((x) => x.nom)]);
   for (const [k, v] of Object.entries(R.B ?? {})) console.log("      ", k, ":", v); dit(!R.F.length, `chaque page : le texte entier, des lignes pleines, rien ne se touche${R.F.length ? ` ; ${R.F.length} fautes` : ""}`); const par = {}; for (const f of R.F) { const k = f.replace(/^[^:]*page \d+[^:]* : |^[^:]* : /, "").replace(/«[^»]*»|\d+/g, "…"); (par[k] ??= []).push(f); } for (const [k, v] of Object.entries(par).sort((a, b) => b[1].length - a[1].length)) console.log(`      ${v.length} × ${k}\n         ${v.slice(0, 3).join("\n         ")}`);
   console.log(n ? `${n} DÉFAUT(S)` : "TOUT PASSE"); await b.close(); process.exit(n ? 1 : 0);
 })().catch((e) => { console.log("ECHEC", e.message.slice(0, 900)); process.exit(1); });

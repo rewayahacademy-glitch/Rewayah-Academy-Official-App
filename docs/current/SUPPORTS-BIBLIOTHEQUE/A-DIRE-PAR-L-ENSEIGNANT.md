@@ -31,7 +31,8 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 **Leçon 4 : les lettres qui se ressemblent.**
 - À l'œil, on compte les points et on dit où ils sont. À l'oreille, l'élève répète la ligne sans la regarder.
 - Deux lettres voisines ici ne sortent pas du même endroit : أ et ه viennent du fond de la gorge, ع et ح du milieu (lignes 12 et 13).
-- Deux règles reçoivent leur nom : « Le point de sortie des lettres » et « Lettres épaisses et lettres fines ». Sept lettres sont épaisses : خ ص ض غ ط ق ظ. On n'interroge pas sur un nom de règle, on l'entend dans la lecture.
+- Nom de la règle, au-dessus de la ligne 8 : « Le point de sortie des lettres », مَخَارِجُ الْحُرُوفِ. Il est là pour l'enseignant : l'élève n'a pas encore appris à le lire.
+- Sept lettres sont épaisses : خ ص ض غ ط ق ظ. La règle « Lettres épaisses et lettres fines » reçoit son nom à la leçon 43. On n'interroge pas sur un nom de règle, on l'entend dans la lecture.
 
 **Leçon 6 et révision 1 : de petites phrases.**
 - Ce ne sont pas des versets : le fond blanc et l'autre écriture le disent. On peut demander ce que la phrase raconte.
@@ -101,10 +102,12 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - Dans le Mushaf, le ي en fin de mot s'écrit sans points ; dans nos syllabes et dans l'écriture de tous les jours, il en a deux. C'est la même lettre.
 
 **Leçon 37 : l'allongement de deux temps.**
+- Nom de la règle, en haut de la page : « Brève ou longue », الْمَدُّ الطَّبِيعِيُّ.
 - Les petites lettres durent autant que les grandes (ligne 3).
 - Lignes 4 à 6, « c'est Lui » : Allah, nommé juste avant dans la sourate.
 
 **Leçon 38 : les allongements longs, et l'arrêt.**
+- Noms des règles : « Les allongements longs », الْمَدُّ الْفَرْعِيُّ (en haut de la page) ; « S'arrêter en fin de verset », الْوَقْفُ (au-dessus de la ligne 6).
 - ٓ : on tient plus longtemps, quatre temps devant une hamza, la même longueur à chaque hamza. Devant une lettre doublée, six temps (ligne 5).
 - Lignes 6 à 9 : on dit le mot entier, puis sa fin.
 - ة se dit « t » quand on continue, « h » quand on s'arrête. « An » devient « â ». Mais ةࣰ devient « h » : c'est la seule exception.
@@ -113,6 +116,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - Lignes 10 et 11 : le signe de la fin d'un verset ne se lit pas. Il porte son numéro.
 
 **Leçon 39 : clair, ou fondu.**
+- Nom de la règle, en haut de la page : « Le noun sans voyelle et le tanwin », النُّونُ السَّاكِنَةُ وَالتَّنْوِينُ.
 - Les deux traits du tanwin sont l'un sur l'autre : clair. En escalier : il change (ligne 2).
 - Fondu devant ل ou ر, la chadda le dit, et rien ne passe par le nez (ligne 6). Fondu devant و ou ي, au mot suivant, sans chadda : le son passe par le nez, deux temps (lignes 7 et 8).
 
@@ -121,6 +125,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - Caché : on ne dit pas « n ». Le son passe par le nez, deux temps, puis la lettre d'après (lignes 5 à 8).
 
 **Leçon 41 : le mim, et la nasalisation.**
+- Nom de la règle, au-dessus de la ligne 1 : « La chadda et la nasalisation », الشَّدَّةُ وَالْغُنَّةُ.
 - Ligne 3 : le mim reste clair, on ne le tient pas.
 - Ligne 5, « wa-lahoum-mâ » : deux mims se suivent. On n'en dit qu'un, par le nez, deux temps.
 
@@ -132,6 +137,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - Lignes 4 et 5 : le dal ne se dit pas, il se fond dans le ta ; la chadda le montre. Il ne rebondit donc pas.
 
 **Leçon 43 et révision 8 : la qalqala, le ra, le lam du nom d'Allah.**
+- Noms des règles, à la leçon 43 : « La qalqala », الْقَلْقَلَةُ (au-dessus de la ligne 1) ; « Lettres épaisses et lettres fines », التَّفْخِيمُ وَالتَّرْقِيقُ (ligne 5) ; « Le lam du nom d'Allah », لَامُ لَفْظِ الْجَلَالَةِ (ligne 8).
 - ق ط ب ج د rebondissent, et plus fort à l'arrêt.
 - Le ra, épais ou fin : on l'imite, on ne l'exige pas.
 - Le lam du Nom est épais après « a » et après « ou », fin après « i ». C'est la voyelle d'avant qui compte, pas celle du Nom. Seul ce lam est épais.
@@ -205,6 +211,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - Ligne 1 : Al-Fatiha ; 2 : Al-Ikhlâs ; 3 : Al-Falaq ; 4 : Al-Kawthar ; 5 : Quraysh ; 6 : An-Nâs ; 7 : Az-Zalzalah ; 8 : Al-Mâ'ûn ; 9 : Al-Fîl ; 10 : Al-'Âdiyât ; 11 : Al-Humaza ; 12 : Al-'Asr ; 13 : Al-Kâfirûn ; 14 : At-Takâthur ; 15 : Al-Qâri'a ; 16 : Al-Masad ; 17 : An-Nasr.
 
 **Règle 9, les allongements longs.**
+- Nom de la règle, en haut de la page : « Les allongements longs », الْمَدُّ الْفَرْعِيُّ.
 - Lignes 1 à 3 : deux temps, puis quatre, pour faire entendre la différence.
 - Quand on continue, le signe ٓ le dit toujours. Si l'on s'arrête sur ce mot, et que la hamza est au mot suivant, l'allongement redevient ordinaire : deux temps (Al-'Alaq, 6 à 8).
 - Devant une hamza, quatre temps, à chaque hamza. Cinq est juste aussi ; l'académie garde quatre partout. Un élève habitué à la lecture de Warch allonge plus : c'est une autre lecture, pas une faute.
@@ -214,6 +221,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - Ligne 10 : un « ou » long, écrit d'un tout petit waw. Dans les 17 sourates, un seul est devant une hamza : « mâlahoû akhladah » (Al-Humaza, 3) ; les autres durent deux temps. « Quel excellent serviteur » : c'est Soulaymân.
 
 **Règle 8, le noun sans voyelle et le tanwin.** Le Mushaf écrit ce qu'il faut faire.
+- Nom de la règle, en haut de la page : « Le noun sans voyelle et le tanwin », النُّونُ السَّاكِنَةُ وَالتَّنْوِينُ.
 - Lignes 1 et 2 : on montre les signes, on ne les lit pas. Un noun seul n'a pas de son.
 - Le noun porte son soukoun, ou les deux traits du tanwin sont l'un sur l'autre : on l'entend, clair. Pour « oun », le signe clair est une damma bouclée ; celui qui change, deux dammas côte à côte (ligne 2).
 - Le noun n'a pas de signe, ou les deux traits sont en escalier : il change. Une chadda sur la lettre d'après dit qu'il s'y fond. Devant و et ي, au mot suivant, il se fond aussi, sans chadda (lignes 8 et 9). Dans un seul mot, il reste clair : « ad-dounyâ ».
