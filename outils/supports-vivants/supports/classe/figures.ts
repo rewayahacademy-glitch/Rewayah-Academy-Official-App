@@ -141,6 +141,11 @@ export const APPEL = ["appel", "appel-droite", "appel-gauche"] as const;
 export const VUE_APPEL: [number, number, number, number] = [190, 30, 620, 888];
 export const appel = (n: (typeof APPEL)[number], q: Qui): string => { const h = { ...q, femme: false }; return tapisPose() + aSaTaille(n === "appel" ? deFace(h, "appel") : appelDeDos(h, n === "appel-droite" ? 1 : -1), h); };
 export const personne = (q: Qui, x: number, y: number, k: number): string => `<g transform="translate(${x} ${y}) scale(${k}) translate(-500 -862)">${deFace(q, "debout")}</g>`;
+/**
+ * Le signe d'un âge, en haut du livre (directeur, 24/12/2026 : « un petit icône en haut qui désigne l'enfant ou l'adulte ») : la personne des pages, vue dans un cadre qui ne bouge pas, comme sur un mur où l'on marque les
+ * tailles. Un enfant n'arrive qu'à mi-hauteur ; un adulte remplit le cadre. Le cadre : 370 sur 370, assez grand pour qu'on voie toujours des épaules.
+ */
+export const portrait = (q: Qui): string => `<g transform="translate(185 774) scale(${corpsDeLAge(q)[0]}) translate(-500 -862)">${deFace(q, "debout")}</g>`;
 /** Ce qu'on montre de chaque posture. */
 export const VUES: Record<Pose, [number, number, number, number]> = { debout: [190, 80, 620, 838], leve: [190, 80, 620, 838], poitrine: [190, 80, 620, 838], incline: [240, 250, 600, 660], prosterne: [290, 400, 680, 510], assis: [230, 280, 540, 630], doigt: [230, 280, 540, 630], droite: [240, 190, 520, 725], gauche: [240, 190, 520, 725] };
 /** La même chose à la taille d'un âge : au-dessus d'un enfant, un peu moins de vide. */

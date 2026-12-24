@@ -11,6 +11,7 @@ import { icone } from "./icones";
 import { Endroit, Lu, nomUnite, pageCoran, pageIllustree, pageLue, seule } from "./feuilles";
 import { GARDES, pageDeGarde } from "./garde";
 import { HAUT, Illustres, imageDe, Langue, Livre3, livreEn } from "./illustre";
+import { portrait } from "../supports/classe/figures";
 import { retenir, retenu } from "./memoire";
 import { ajouterPoints, Boite, ecrit, lettreRonde } from "./scene";
 
@@ -92,6 +93,8 @@ export class Livre {
     const [q, a, b] = this.PL.P[this.i], u = this.unite(q); if (u.sourate) { const [em, L] = this.PL.coran![`${q}:${a}`]; return pageCoran(this.coran.find((x) => x.s === u.sourate)!, L, { em, debut: L[0][0] === 1, n: this.premier + this.i, lecon: `${nomUnite(u)} · ${this.C.noms[u.sourate]}`, marques: this.lecteur.duCoran }); }
     return pageLue(this.genre as Lu, this.age, u, a, b, { n: this.premier + this.i, rangees: this.PL.rangees, tailles: this.PL.tailles, marques: this.lecteur.marques, sansPoints: this.lecteur.sansPoints, versets: this.versets() });
   }
+  /** Le signe d'un âge, en haut du livre dans l'application (`figures-application.js`) : 370 sur 370. */
+  signe(age: Age, femme: boolean): HTMLElement { const z = el("div", ""); z.innerHTML = `<svg viewBox="0 0 370 370" width="370" height="370">${portrait({ femme, enfant: age !== "adultes", ado: age === "adolescents" })}</svg>`; return z; }
   /** La page, dans une place de `W` sur `H`, aussi grande que possible. Les polices doivent être prêtes (`polices`). */
   dessiner(W: number, H: number): HTMLElement {
     const w = Math.min(W, (H * 1000) / HAUT); if (this.i < 0) return this.garde(w);
