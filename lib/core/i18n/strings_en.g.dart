@@ -1981,6 +1981,7 @@ class _Traductions$remboursement$en extends Traductions$remboursement$fr {
 	@override String get erreur => 'We could not load what can be refunded. Try again.';
 	@override String get erreurSuivi => 'We could not load the status of your refunds. Try again.';
 	@override String get sansDonnees => 'We could not load what can be refunded';
+	@override late final _Traductions$remboursement$journal$en journal = _Traductions$remboursement$journal$en._(_root);
 	@override late final _Traductions$remboursement$suivi$en suivi = _Traductions$remboursement$suivi$en._(_root);
 	@override late final _Traductions$remboursement$demande$en demande = _Traductions$remboursement$demande$en._(_root);
 }
@@ -13246,6 +13247,17 @@ class _Traductions$argent$acces$en extends Traductions$argent$acces$fr {
 	@override String get suspenduPaiementAdulte => 'This month\'s payment has not been received. You can no longer join your sessions. Your space stays open to see your profile, your history and to pay.';
 	@override String get pastilleSuspendu => 'Suspended';
 	@override String get pastilleReactive => 'Reactivated';
+}
+
+// Path: remboursement.journal
+class _Traductions$remboursement$journal$en extends Traductions$remboursement$journal$fr {
+	_Traductions$remboursement$journal$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get offert => 'Covered by the academy';
+	@override String get offertAnnule => 'No longer covered by the academy';
 }
 
 // Path: remboursement.suivi

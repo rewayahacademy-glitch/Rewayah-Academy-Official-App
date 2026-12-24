@@ -15019,6 +15019,10 @@
     "erreur": "We could not load what can be refunded. Try again.",
     "erreurSuivi": "We could not load the status of your refunds. Try again.",
     "sansDonnees": "We could not load what can be refunded",
+    "journal": {
+      "offert": "Covered by the academy",
+      "offertAnnule": "No longer covered by the academy"
+    },
     "suivi": {
       "demandee": "Refund requested on {date}. The management is reviewing your request and will decide.",
       "demandeeMontant": "Refund of {montant} requested on {date}. The management is reviewing your request and will decide.",

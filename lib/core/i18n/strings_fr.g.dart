@@ -3769,6 +3769,7 @@ class Traductions$remboursement$fr {
 	/// fr: 'Ce qui peut être rendu n'a pas pu être chargé'
 	String get sansDonnees => 'Ce qui peut être rendu n\'a pas pu être chargé';
 
+	late final Traductions$remboursement$journal$fr journal = Traductions$remboursement$journal$fr.internal(_root);
 	late final Traductions$remboursement$suivi$fr suivi = Traductions$remboursement$suivi$fr.internal(_root);
 	late final Traductions$remboursement$demande$fr demande = Traductions$remboursement$demande$fr.internal(_root);
 }
@@ -27921,6 +27922,21 @@ class Traductions$argent$acces$fr {
 
 	/// fr: 'Réactivé'
 	String get pastilleReactive => 'Réactivé';
+}
+
+// Path: remboursement.journal
+class Traductions$remboursement$journal$fr {
+	Traductions$remboursement$journal$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Offert par l'académie'
+	String get offert => 'Offert par l\'académie';
+
+	/// fr: 'Part offerte annulée'
+	String get offertAnnule => 'Part offerte annulée';
 }
 
 // Path: remboursement.suivi

@@ -15007,6 +15007,10 @@
     "erreur": "Ce qui peut être rendu n'a pas pu être lu. Réessayez.",
     "erreurSuivi": "Le suivi de vos remboursements n'a pas pu être lu. Réessayez.",
     "sansDonnees": "Ce qui peut être rendu n'a pas pu être chargé",
+    "journal": {
+      "offert": "Offert par l'académie",
+      "offertAnnule": "Part offerte annulée"
+    },
     "suivi": {
       "demandee": "Remboursement demandé le {date}. La direction lit votre demande et décide.",
       "demandeeMontant": "Remboursement de {montant} demandé le {date}. La direction lit votre demande et décide.",

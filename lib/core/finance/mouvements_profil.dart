@@ -151,6 +151,7 @@ class MouvementProfil {
     this.periode,
     this.recu,
     this.remboursement,
+    this.geste = false,
   });
 
   /// L'identifiant.
@@ -179,6 +180,11 @@ class MouvementProfil {
   /// Le remboursement de ce paiement, quand il en existe un (H1-SUITE R2) ;
   /// `null` sinon : la ligne reste celle d'avant.
   final RemboursementPaiement? remboursement;
+
+  /// Vrai quand l'academie offre cette somme : l'argent est rendu et le mois
+  /// reste paye. Un avoir l'offre ; une correction l'annule, quand la banque a
+  /// refuse le remboursement.
+  final bool geste;
 }
 
 /// Un mouvement du foyer : le mouvement d'un profil, avec le profil qu'il

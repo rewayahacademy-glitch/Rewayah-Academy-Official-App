@@ -280,6 +280,22 @@ class SuiviDemandes {
     );
   }
 
+  /// Les lit seulement si l'un de ces [mouvements] est un paiement : une
+  /// demande ne concerne rien d'autre.
+  factory SuiviDemandes.pourMouvements(
+    WidgetRef ref,
+    Iterable<MouvementProfil> mouvements,
+  ) =>
+      mouvements.any(
+        (MouvementProfil m) => m.nature == NatureMouvement.recharge,
+      )
+      ? SuiviDemandes.de(ref)
+      : const SuiviDemandes._(
+          disponible: false,
+          illisible: false,
+          parPaiement: <String, DemandeRemboursement>{},
+        );
+
   /// Vrai quand la personne paie et que la base sait rendre un paiement.
   final bool disponible;
 

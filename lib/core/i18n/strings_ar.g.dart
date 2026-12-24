@@ -2074,6 +2074,7 @@ class _Traductions$remboursement$ar extends Traductions$remboursement$fr {
 	@override String get erreur => 'تعذّرت قراءة ما يمكن ردّه. أعد المحاولة.';
 	@override String get erreurSuivi => 'تعذّرت قراءة حالة طلبات الاسترداد. أعد المحاولة.';
 	@override String get sansDonnees => 'تعذّر تحميل ما يمكن ردّه';
+	@override late final _Traductions$remboursement$journal$ar journal = _Traductions$remboursement$journal$ar._(_root);
 	@override late final _Traductions$remboursement$suivi$ar suivi = _Traductions$remboursement$suivi$ar._(_root);
 	@override late final _Traductions$remboursement$demande$ar demande = _Traductions$remboursement$demande$ar._(_root);
 }
@@ -14344,6 +14345,17 @@ class _Traductions$argent$soldes$ar extends Traductions$argent$soldes$fr {
 	@override String get profilsFinances => 'الملفات الممولة';
 	@override String profilsFinancesValeur({required Object n, required Object total}) => '⁨${n}⁩ من ⁨${total}⁩';
 	@override String get paiements => 'مدفوعات الشهر';
+}
+
+// Path: remboursement.journal
+class _Traductions$remboursement$journal$ar extends Traductions$remboursement$journal$fr {
+	_Traductions$remboursement$journal$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get offert => 'تحمّلته الأكاديمية';
+	@override String get offertAnnule => 'أُلغي ما تحمّلته الأكاديمية';
 }
 
 // Path: remboursement.suivi

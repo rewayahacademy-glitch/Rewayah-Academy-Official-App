@@ -595,6 +595,331 @@
    }
   }
  ],
+ "comptes": {
+  "geste": {
+   "demandes": [
+    {
+     "classe": "choisir",
+     "decideLe": "2026-12-24T21:01:50.325957+00:00",
+     "demandeLe": "2026-12-24T21:01:50.160327+00:00",
+     "echecLe": null,
+     "eleveId": "e0000001-0000-4000-8000-000000000001",
+     "envoyeLe": null,
+     "etat": "remboursee",
+     "finLe": null,
+     "id": "196b25b3-adc9-4f54-a93d-24c712dda323",
+     "montant": {
+      "devise": "USD",
+      "mineur": 2000
+     },
+     "mot": "Nous avons un imprevu.",
+     "motif": null,
+     "moyen": "carte",
+     "paiementId": "335",
+     "prenom": "Eleve1_1",
+     "raison": "autre",
+     "rembourseLe": "2026-12-24T21:01:50.344076+00:00",
+     "sortiLe": null
+    }
+   ],
+   "mouvements": [
+    {
+     "date": "2026-12-24T21:01:50.160327+00:00",
+     "demandeRemboursement": "196b25b3-adc9-4f54-a93d-24c712dda323",
+     "geste": true,
+     "id": "338",
+     "montant": {
+      "devise": "USD",
+      "mineur": 2000
+     },
+     "nature": "avoir",
+     "periode": null,
+     "recu": null,
+     "statut": "enregistre"
+    },
+    {
+     "date": "2026-12-24T21:01:50.341965+00:00",
+     "id": "337",
+     "montant": {
+      "devise": "USD",
+      "mineur": -2000
+     },
+     "nature": "remboursement",
+     "periode": null,
+     "recu": null,
+     "statut": "enregistre"
+    },
+    {
+     "date": "2026-12-24T21:01:50.160327+00:00",
+     "id": "336",
+     "montant": {
+      "devise": "USD",
+      "mineur": -5500
+     },
+     "nature": "debit",
+     "periode": null,
+     "recu": null,
+     "statut": "enregistre"
+    },
+    {
+     "date": "2026-12-24T21:01:50.268513+00:00",
+     "id": "335",
+     "montant": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "nature": "recharge",
+     "periode": null,
+     "recu": null,
+     "remboursement": {
+      "demandeLe": "2026-12-24T21:01:50.330909+00:00",
+      "echecLe": null,
+      "envoyeLe": "2026-12-24T21:01:50.344076+00:00",
+      "etat": "envoye",
+      "montant": {
+       "devise": "USD",
+       "mineur": 2000
+      }
+     },
+     "statut": "enregistre"
+    }
+   ]
+  },
+  "geste_refuse": {
+   "demandes": [
+    {
+     "classe": "choisir",
+     "decideLe": "2026-12-24T21:01:50.325957+00:00",
+     "demandeLe": "2026-12-24T21:01:50.160327+00:00",
+     "echecLe": "2026-12-24T21:01:50.363592+00:00",
+     "eleveId": "e0000001-0000-4000-8000-000000000001",
+     "envoyeLe": null,
+     "etat": "echec",
+     "finLe": null,
+     "id": "196b25b3-adc9-4f54-a93d-24c712dda323",
+     "montant": {
+      "devise": "USD",
+      "mineur": 2000
+     },
+     "mot": "Nous avons un imprevu.",
+     "motif": null,
+     "moyen": "carte",
+     "paiementId": "335",
+     "prenom": "Eleve1_1",
+     "raison": "autre",
+     "rembourseLe": null,
+     "sortiLe": null
+    }
+   ],
+   "mouvements": [
+    {
+     "date": "2026-12-24T21:01:50.160327+00:00",
+     "demandeRemboursement": "196b25b3-adc9-4f54-a93d-24c712dda323",
+     "geste": true,
+     "id": "340",
+     "montant": {
+      "devise": "USD",
+      "mineur": -2000
+     },
+     "nature": "correction",
+     "periode": null,
+     "recu": null,
+     "statut": "enregistre"
+    },
+    {
+     "date": "2026-12-24T21:01:50.362219+00:00",
+     "id": "339",
+     "montant": {
+      "devise": "USD",
+      "mineur": 2000
+     },
+     "nature": "avoir",
+     "periode": null,
+     "recu": null,
+     "statut": "enregistre"
+    },
+    {
+     "date": "2026-12-24T21:01:50.160327+00:00",
+     "demandeRemboursement": "196b25b3-adc9-4f54-a93d-24c712dda323",
+     "geste": true,
+     "id": "338",
+     "montant": {
+      "devise": "USD",
+      "mineur": 2000
+     },
+     "nature": "avoir",
+     "periode": null,
+     "recu": null,
+     "statut": "enregistre"
+    },
+    {
+     "date": "2026-12-24T21:01:50.341965+00:00",
+     "id": "337",
+     "montant": {
+      "devise": "USD",
+      "mineur": -2000
+     },
+     "nature": "remboursement",
+     "periode": null,
+     "recu": null,
+     "statut": "enregistre"
+    },
+    {
+     "date": "2026-12-24T21:01:50.160327+00:00",
+     "id": "336",
+     "montant": {
+      "devise": "USD",
+      "mineur": -5500
+     },
+     "nature": "debit",
+     "periode": null,
+     "recu": null,
+     "statut": "enregistre"
+    },
+    {
+     "date": "2026-12-24T21:01:50.268513+00:00",
+     "id": "335",
+     "montant": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "nature": "recharge",
+     "periode": null,
+     "recu": null,
+     "remboursement": {
+      "demandeLe": "2026-12-24T21:01:50.330909+00:00",
+      "echecLe": "2026-12-24T21:01:50.363592+00:00",
+      "envoyeLe": null,
+      "etat": "echec",
+      "montant": {
+       "devise": "USD",
+       "mineur": 2000
+      }
+     },
+     "statut": "enregistre"
+    }
+   ]
+  },
+  "sortie": {
+   "demandes": [
+    {
+     "classe": "sort",
+     "decideLe": "2026-12-24T21:01:50.431024+00:00",
+     "demandeLe": "2026-12-24T21:01:50.160327+00:00",
+     "echecLe": null,
+     "eleveId": "e0000001-0000-4000-8000-000000000002",
+     "envoyeLe": null,
+     "etat": "remboursee",
+     "finLe": null,
+     "id": "31e9603e-70e5-41af-93f0-a7c16a70614d",
+     "montant": {
+      "devise": "USD",
+      "mineur": 4654
+     },
+     "mot": null,
+     "motif": null,
+     "moyen": "carte",
+     "paiementId": "341",
+     "prenom": "Eleve2_1",
+     "raison": "retractation",
+     "rembourseLe": "2026-12-24T21:01:50.452392+00:00",
+     "sortiLe": "2026-12-24T21:01:50.438042+00:00"
+    }
+   ],
+   "mouvements": [
+    {
+     "date": "2026-12-24T21:01:50.160327+00:00",
+     "id": "345",
+     "montant": {
+      "devise": "USD",
+      "mineur": -846
+     },
+     "nature": "debit",
+     "periode": null,
+     "recu": null,
+     "statut": "enregistre"
+    },
+    {
+     "date": "2026-12-24T21:01:50.160327+00:00",
+     "id": "344",
+     "montant": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "nature": "avoir",
+     "periode": null,
+     "recu": null,
+     "statut": "enregistre"
+    },
+    {
+     "date": "2026-12-24T21:01:50.450982+00:00",
+     "id": "343",
+     "montant": {
+      "devise": "USD",
+      "mineur": -4654
+     },
+     "nature": "remboursement",
+     "periode": null,
+     "recu": null,
+     "statut": "enregistre"
+    },
+    {
+     "date": "2026-12-24T21:01:50.160327+00:00",
+     "id": "342",
+     "montant": {
+      "devise": "USD",
+      "mineur": -5500
+     },
+     "nature": "debit",
+     "periode": null,
+     "recu": null,
+     "statut": "enregistre"
+    },
+    {
+     "date": "2026-12-24T21:01:50.41026+00:00",
+     "id": "341",
+     "montant": {
+      "devise": "USD",
+      "mineur": 5500
+     },
+     "nature": "recharge",
+     "periode": null,
+     "recu": null,
+     "remboursement": {
+      "demandeLe": "2026-12-24T21:01:50.441683+00:00",
+      "echecLe": null,
+      "envoyeLe": "2026-12-24T21:01:50.452392+00:00",
+      "etat": "envoye",
+      "montant": {
+       "devise": "USD",
+       "mineur": 4654
+      }
+     },
+     "statut": "enregistre"
+    }
+   ],
+   "paiements": [
+    {
+     "date": "2026-12-24T21:01:50.41026+00:00",
+     "devise": "USD",
+     "id": "341",
+     "justificatifDisponible": false,
+     "montantMineur": 5500,
+     "remboursement": {
+      "demandeLe": "2026-12-24T21:01:50.441683+00:00",
+      "echecLe": null,
+      "envoyeLe": "2026-12-24T21:01:50.452392+00:00",
+      "etat": "envoye",
+      "montant": {
+       "devise": "USD",
+       "mineur": 4654
+      }
+     },
+     "statut": "confirme"
+    }
+   ]
+  }
+ },
  "demandes": [
   {
    "classe": "choisir",
