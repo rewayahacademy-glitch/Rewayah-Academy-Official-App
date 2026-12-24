@@ -1,6 +1,8 @@
 # Les livres de classe dans l'application
 
-État au 24/12/2026. **Codé et contrôlé, pas en ligne** : branche `claude/supports-bibliotheque`, PR #1096, en brouillon, alignée sur `main` du 24/12 (3 h 34 UTC : le Moushaf, ses signets et les corrections de la salle y sont déjà). Personne ne l'a encore essayé sur un vrai téléphone.
+État au 24/12/2026. **En ligne depuis 5 h 18 UTC (PR #1096, `7e5a13251`), les cinq livres encore fermés** : la direction les voit, personne d'autre, jusqu'au regard du directeur. Personne ne les a encore essayés sur un vrai téléphone.
+
+**Pas encore en ligne** : la quatrième partie d'« Apprendre à lire », « Les sourates courtes », et « Aller à » qui s'ouvre à la leçon en cours (branche `claude/sourates-courtes`, PR en brouillon). Cette page les décrit déjà.
 
 Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme le Moussaf actuel » ; « normalement on clique sur une couverture et c'est ouvert ».
 
@@ -23,7 +25,7 @@ Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme 
 
 ## La quatrième partie, « Les sourates courtes »
 
-Elle suit #1096, sur la branche `claude/sourates-courtes`. **Aucun enseignant ne l'a encore relue** ; un second agent l'a relue le 24/12/2026, et ses remarques sont appliquées.
+**Aucun enseignant ne l'a encore relue** ; un second agent l'a relue le 24/12/2026, et ses remarques sont appliquées.
 
 - **Quatorze leçons**, une par sourate, d'Al-Masad à Az-Zalzalah (Al-'Âdiyât en prend deux : versets 1 à 6, puis 7 à 11) ; **sept révisions**, où on lit un verset puis on récite la suite ; **deux règles**, les allongements longs, puis le noun sans voyelle et le tanwin ; et, au début, les dix-sept sourates sur une page.
 - **Une sourate a la même page que dans Juz 'Amma en grands mots**, ligne pour ligne : l'élève qui l'a apprise ici la retrouve là-bas à la même place. L'essai de l'application le vérifie, mot par mot.
@@ -73,12 +75,12 @@ Le texte, la mise en page et leurs contrôles sont sur la branche `claude/suppor
 
 ## La base : trois migrations, dans cet ordre
 
-1. `20261226280000_livres_de_classe.sql` : cinq documents de plus, **fermés**. À installer après la mise en ligne de l'application : avant, la direction verrait cinq fiches sans page à ouvrir.
-2. `20261226280100_livres_de_classe_ouverts.sql` : elle les ouvre d'un coup aux inscrits. À installer une fois les livres regardés. La direction peut aussi les ouvrir un par un, sans elle.
+1. `20261226280000_livres_de_classe.sql`, **installée le 24/12/2026** : cinq documents de plus, **fermés**.
+2. `20261226280100_livres_de_classe_ouverts.sql`, **pas installée** : elle les ouvre d'un coup aux inscrits. À installer une fois les livres regardés par le directeur. La direction peut aussi les ouvrir un par un, sans elle.
 
-3. `20261226280200_juz_amma_ouvert.sql` : Juz 'Amma en grands mots se lit comme le Coran complet, même sans accès payé. **Décision du directeur, 24/12/2026 : « Oui, Juz 'Amma reste ouvert comme le Coran complet. »** Elle suit la première et ne dépend pas de la deuxième : un livre encore fermé par la direction reste fermé à tous. Son en-tête dit encore « en attente de la décision » : le fichier est livré tel qu'il a été relu, sans retouche, et la décision est ici.
+3. `20261226280200_juz_amma_ouvert.sql`, **installée le 24/12/2026** : Juz 'Amma en grands mots se lit comme le Coran complet, même sans accès payé. **Décision du directeur, 24/12/2026 : « Oui, Juz 'Amma reste ouvert comme le Coran complet. »** Elle suit la première et ne dépend pas de la deuxième : un livre encore fermé par la direction reste fermé à tous. Son en-tête dit encore « en attente de la décision » : le fichier est livré tel qu'il a été relu, sans retouche, et la décision est ici.
 
-Les deux premières ne changent aucune fonction, aucune politique, aucun droit existant. La troisième change **un seul passage**, celui de l'exception du Coran, dans la fonction de la liste (`private.n4_ressource_lisible`) et dans la politique `library_resource_lecture` ; ni `private.coran_id()`, ni les quatre autres livres, ni l'âge, ni l'achat. Si l'un des deux passages a été réécrit entre-temps, elle s'arrête sans rien changer. Empreintes, avant puis après : fonction `06c5c11b…` puis `bcacdfcf…`, politique `392b9dd1…` puis `fc5286eb…` ; celles d'avant sont celles de la production, relues le 24/12/2026 à 04 h 43 UTC.
+Les deux premières ne changent aucune fonction, aucune politique, aucun droit existant. La troisième change **un seul passage**, celui de l'exception du Coran, dans la fonction de la liste (`private.n4_ressource_lisible`) et dans la politique `library_resource_lecture` ; ni `private.coran_id()`, ni les quatre autres livres, ni l'âge, ni l'achat. Si l'un des deux passages a été réécrit entre-temps, elle s'arrête sans rien changer. Empreintes, avant puis après : fonction `06c5c11b…` puis `bcacdfcf…`, politique `392b9dd1…` puis `fc5286eb…` ; celles d'avant étaient celles de la production, celles d'après y ont été vérifiées par le pilote à l'installation.
 
 Toutes : 0 DELETE, 0 DROP, 0 TRUNCATE, rejouables. Leurs essais, `scenarios_livres_classe.sql` et `scenarios_juz_amma_ouvert.sql`, sont dans la liste que le contrôle automatique rejoue (`supabase/tests/scenarios_rattrapes.txt`).
 
