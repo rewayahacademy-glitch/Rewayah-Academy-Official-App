@@ -61,6 +61,14 @@ void main() {
       }).titre,
       t.notifications.evenements.toutEstPretSoi,
     );
+    // Un cours individuel n'est pas une classe.
+    expect(
+      contenuNotificationPour('tout_est_pret', const <String, dynamic>{
+        'portee': 'soi',
+        'format': 'individuel',
+      }).titre,
+      t.notifications.evenements.toutEstPretSoiIndividuel,
+    );
     // Sans prenom (ancienne ligne) : la phrase generale, sans nom invente.
     expect(
       contenuNotificationPour('tout_est_pret', const <String, dynamic>{

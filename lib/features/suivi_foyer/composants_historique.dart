@@ -574,8 +574,11 @@ class LigneHistorique extends StatelessWidget {
 
   /// Les parts des trois colonnes de la table (L7), communes aux lignes et a
   /// l'en-tete pour que tout reste aligne.
-  static const int _flexDate = 3;
-  static const int _flexClasse = 4;
+  ///
+  /// L'etat a autant de place que la classe : « Presence partielle · 23 min »
+  /// tient sur une ligne sur une tablette debout.
+  static const int _flexDate = 2;
+  static const int _flexClasse = 3;
   static const int _flexStatut = 3;
 
   /// La largeur de ligne a partir de laquelle la pastille tient a droite.

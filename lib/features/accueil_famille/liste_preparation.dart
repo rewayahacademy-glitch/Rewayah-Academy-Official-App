@@ -10,6 +10,7 @@ import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/section_header.dart' show TitreEtLien;
 import '../../core/widgets/skeleton.dart';
 
 /// L'en-tete d'une section de l'Accueil : icone d'accent, titre, et lien
@@ -39,49 +40,148 @@ class EnteteSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
     // Telephone : titre `titleSmall` et icone de 20, pour que titre et lien
     // tiennent sur une ligne a 390 comme sur la maquette V1.
-    final bool compact = AppGabarit.de(context) == Gabarit.mobile;
+    final bool mobile = AppGabarit.de(context) == Gabarit.mobile;
+    final String? libelle = onLien == null ? null : lien;
+    if (!mobile && libelle != null) {
+      return LayoutBuilder(
+        builder: (BuildContext contexte, BoxConstraints contraintes) =>
+            _selonPlace(contexte, libelle, contraintes.maxWidth),
+      );
+    }
     return Row(
       children: <Widget>[
-        ExcludeSemantics(
-          child: IconTheme(
-            data: palette.inkAccent.asIconTheme(
-              size: compact ? AppSpacing.xl : AppSpacing.xxl,
-            ),
-            child: Icon(icone.repos),
-          ),
-        ),
-        if (compact) Ecart.hSm else Ecart.hMd,
+        _icone(context, compact: mobile),
+        if (mobile) Ecart.hSm else Ecart.hMd,
         // Titre et lien partagent la ligne tant qu'ils tiennent ; sinon le
-        // lien passe dessous (texte agrandi, colonne etroite), sans rien
-        // couper.
+        // lien passe dessous (texte agrandi), sans rien couper.
         Expanded(
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: AppSpacing.sm,
             children: <Widget>[
-              Semantics(
-                header: true,
-                child: Text(
-                  titre,
-                  style: palette.inkStrong.applyTo(
-                    (compact ? textes.titleSmall : textes.titleMedium) ??
-                        const TextStyle(),
-                  ),
-                ),
-              ),
-              if (lien != null && onLien != null)
-                LienFleche(libelle: lien!, onPress: onLien),
+              _titre(context, compact: mobile),
+              if (libelle != null)
+                LienFleche(libelle: libelle, onPress: onLien),
             ],
           ),
         ),
       ],
     );
   }
+
+  /// Des 600 points, la section peut vivre dans la colonne etroite de la page
+  /// (302 points sur une tablette couchee) : titre, lien et fleche restent sur
+  /// une ligne, sans que rien ne disparaisse a une largeur. Quand la place
+  /// manque, les ecarts se resserrent d'abord, le titre et son icone prennent
+  /// la taille du telephone ensuite. Quand rien ne tient (texte agrandi), le
+  /// lien passe sous le titre, au meme bord que lui.
+  Widget _selonPlace(BuildContext context, String libelle, double largeur) {
+    for (final (:bool compact, :double ecartIcone, :double ecartLien)
+        in const <({bool compact, double ecartIcone, double ecartLien})>[
+          (compact: false, ecartIcone: AppSpacing.md, ecartLien: AppSpacing.sm),
+          (compact: false, ecartIcone: AppSpacing.sm, ecartLien: AppSpacing.xs),
+          (compact: true, ecartIcone: AppSpacing.sm, ecartLien: AppSpacing.sm),
+          (compact: true, ecartIcone: AppSpacing.xs, ecartLien: AppSpacing.xs),
+        ]) {
+      final double place =
+          _tailleIcone(compact) +
+          ecartIcone +
+          _largeurTexte(context, titre, _styleTitre(context, compact)) +
+          ecartLien +
+          // Le lien : son retrait de debut, son mot, puis sa fleche.
+          AppSpacing.xs +
+          _largeurTexte(
+            context,
+            libelle,
+            Theme.of(context).textTheme.labelLarge,
+          ) +
+          AppSpacing.xs +
+          AppSpacing.lg;
+      if (place <= largeur) {
+        return TitreEtLien(
+          ecart: ecartLien,
+          titre: Row(
+            children: <Widget>[
+              _icone(context, compact: compact),
+              SizedBox(width: ecartIcone),
+              Expanded(child: _titre(context, compact: compact)),
+            ],
+          ),
+          lien: LienFleche(
+            libelle: libelle,
+            alignerEnFin: true,
+            onPress: onLien,
+          ),
+        );
+      }
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _icone(context),
+        Ecart.hMd,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              _titre(context),
+              LienFleche(
+                libelle: libelle,
+                alignerEnDebut: true,
+                onPress: onLien,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  static double _tailleIcone(bool compact) =>
+      compact ? AppSpacing.xl : AppSpacing.xxl;
+
+  static TextStyle? _styleTitre(BuildContext context, bool compact) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    return compact ? textes.titleSmall : textes.titleMedium;
+  }
+
+  static double _largeurTexte(
+    BuildContext context,
+    String texte,
+    TextStyle? style,
+  ) {
+    final TextPainter mesure = TextPainter(
+      text: TextSpan(text: texte, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final double largeur = mesure.width.ceilToDouble();
+    mesure.dispose();
+    return largeur;
+  }
+
+  Widget _icone(BuildContext context, {bool compact = false}) =>
+      ExcludeSemantics(
+        child: IconTheme(
+          data: AppPalette.of(context).inkAccent
+              .asIconTheme(size: _tailleIcone(compact)),
+          child: Icon(icone.repos),
+        ),
+      );
+
+  Widget _titre(BuildContext context, {bool compact = false}) => Semantics(
+    header: true,
+    child: Text(
+      titre,
+      style: AppPalette.of(context).inkStrong
+          .applyTo(_styleTitre(context, compact) ?? const TextStyle()),
+    ),
+  );
 }
 
 /// « Avant le prochain cours » : au plus trois actions, puis le lien vers le

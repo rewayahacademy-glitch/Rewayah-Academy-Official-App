@@ -689,6 +689,8 @@ const Set<String> motsNotification = <String>{
   // Le delai laisse au titulaire pour entrer (reglage).
   'minutes',
   'classe',
+  // « individuel » : le cours pret est un cours individuel, pas une classe.
+  'format',
   // Le Travail a preparer, seulement si la regle de partage l'ouvre.
   'travail',
   'travail_etat',

@@ -1078,3 +1078,13 @@ Deno.test('H28 : le jour et l\'heure en espagnol et en portugais, La Mecque comp
     }
   }
 })
+
+Deno.test('un cours individuel pret se dit comme tel sur le telephone ; sans format, le texte d\'avant', () => {
+  for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {
+    const seul = texteDuPush('classe_validee', null, l, 1, null, null, false, null, 'individuel').texte
+    assertNotEquals(seul, texteDuPush('classe_validee', null, l, 1).texte)
+    assert(!/classe|\bclass\b|فصل|turma/i.test(seul), seul)
+    assertEquals(texteDuPush('classe_validee', null, l, 1, null, null, false, null, 'groupe').texte,
+      texteDuPush('classe_validee', null, l, 1).texte)
+  }
+})

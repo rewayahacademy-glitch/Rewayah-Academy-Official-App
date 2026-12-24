@@ -64,6 +64,7 @@ String libelleEtapeEntonnoir(String etape) {
     'q_detail' => l.qDetail,
     'q_objectif' => l.qObjectif,
     'q_depart' => l.qDepart,
+    'q_format' => l.qFormat,
     'q_langue' => l.qLangue,
     'q_langue_secours' => l.qLangueSecours,
     'q_chemin' => l.qChemin,

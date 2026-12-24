@@ -13,11 +13,17 @@
 // visible, commandes masquees ;
 // - ordinateur 1280 et 1440 : la colonne et la barre ne changent ni de place ni
 // de largeur (la phrase entiere peut allonger la barre vers le bas, dans la
-// colonne).
+// colonne) ;
+// - l'heure passee, de 390 a 1280 : la barre « La seance est finie » a la meme
+// place et la meme largeur pour l'eleve qui etait deja la et pour celui qui
+// entre, ou recharge, apres (revue de la PR 1113 : 480 pour l'un, 200 pour
+// l'autre).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/theme/app_gabarit.dart';
+import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/bandeau_attention.dart';
 import 'package:rewayah_academy/core/widgets/ile_liquide.dart';
 import 'package:rewayah_academy/features/salle/fin_seance_salle.dart';
@@ -31,6 +37,9 @@ final DateTime _avant = finDecompte.subtract(const Duration(minutes: 5));
 final DateTime _reference = coupureDecompte.subtract(
   const Duration(seconds: 70),
 );
+
+/// Trois secondes apres l'heure de fin : la barre dit « La seance est finie ».
+final DateTime _finie = finDecompte.add(const Duration(seconds: 3));
 
 /// Vrai si aucune opacite au-dessus de [cible] ne la cache.
 bool _visible(WidgetTester tester, Finder cible) {
@@ -237,6 +246,77 @@ void main() {
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());
       });
+    }
+  }
+
+  for (final Size cadre in const <Size>[
+    Size(390, 844),
+    Size(844, 390),
+    Size(768, 1024),
+    Size(1024, 768),
+    Size(1120, 800),
+    Size(1199, 800),
+    Size(1280, 800),
+  ]) {
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      for (final bool page in <bool>[true, false]) {
+        testWidgets(
+          '${cadre.width.toInt()} ${langue.name}, '
+          '${page ? 'une page presentee' : 'aucune page'} : la seance finie a '
+          'une seule largeur, deja la ou arrive apres',
+          (WidgetTester tester) async {
+            await tester.runAsync(() => LocaleSettings.setLocale(langue));
+            Rect barre() {
+              expect(
+                find.descendant(
+                  of: capsuleBarre(),
+                  matching: find.text(t.salle.finSeance.finieTitre),
+                ),
+                findsOneWidget,
+              );
+              return tester.getRect(capsuleBarre());
+            }
+
+            final (
+              _,
+              void Function(DateTime) regler,
+            ) = await monterSalleDecompte(
+              tester,
+              'student',
+              cadre: cadre,
+              densite: 1,
+              page: page,
+            );
+            await allerA(tester, regler, _avant, _finie);
+            final Rect dejaLa = barre();
+            await tester.pumpWidget(const SizedBox());
+
+            await monterSalleDecompte(
+              tester,
+              'student',
+              cadre: cadre,
+              densite: 1,
+              page: page,
+              arrivee: _finie,
+            );
+            await tester.pump(const Duration(seconds: 3));
+            await tester.pump(const Duration(seconds: 1));
+            final Rect arriveApres = barre();
+
+            expect(arriveApres, dejaLa);
+            // Toute la largeur utile au telephone ; des la tablette couchee,
+            // jamais d'un bord a l'autre de l'ecran.
+            if (cadre.width == 390) {
+              expect(dejaLa.width, 390 - 2 * AppSpacing.lg);
+            }
+            if (cadre.width >= AppGabarit.seuilEtendu) {
+              expect(dejaLa.width, inInclusiveRange(240, 480));
+            }
+            expect(tester.takeException(), isNull);
+            await tester.pumpWidget(const SizedBox());
+          },
+        );
+      }
     }
   }
 }
