@@ -86,6 +86,17 @@ String lieuDeLaPage(
       : t.livresClasse.dansLaPartie(partie: volet, lieu: lieu);
 }
 
+/// Ce qu'une lecon contient, dans la table du livre. Une sourate apprise en deux
+/// lecons (Al-'Adiyat) dit ses versets : sans eux, les deux lignes auraient le
+/// meme nom.
+String detailDansLaTable(ChapitreLivre c, List<ChapitreLivre> table) {
+  if (c.versets case (:final int premier, :final int dernier)
+      when table.where((ChapitreLivre x) => x.titre == c.titre).length > 1) {
+    return _versets(c.titre, premier, dernier);
+  }
+  return c.titre;
+}
+
 String _versets(String sourate, int debut, int fin) => debut == fin
     ? t.livresClasse.verset(sourate: sourate, numero: debut)
     : t.livresClasse.versets(sourate: sourate, debut: debut, fin: fin);

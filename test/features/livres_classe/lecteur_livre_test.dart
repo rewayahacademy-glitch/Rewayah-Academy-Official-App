@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/coran/sommaire_sourates.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart'
     show SourceWeb;
@@ -149,6 +150,30 @@ void main() {
     );
     await capturerLivre(tester, 'lecteur_390_a_dire_light');
 
+    // Loin dans le livre, la table s'ouvre au milieu : « A dire » reste en haut.
+    Navigator.of(tester.element(find.byType(FeuilleADire))).pop();
+    await tester.pumpAndSettle();
+    final VoletLivre sourates = _volet(
+      const ReglageLivre().plan(LivreClasse.apprendre),
+      PartieLivre.sourates,
+    );
+    await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+    await _toucher(
+      tester,
+      find.byKey(FeuilleAllerALivre.cleEntree(sourates.etat.premier)),
+    );
+    await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+    expect(
+      find.byKey(FeuilleAllerALivre.aDireKey).hitTestable(),
+      findsOneWidget,
+    );
+    expect(
+      find
+          .byKey(FeuilleAllerALivre.cleEntree(sourates.etat.premier))
+          .hitTestable(),
+      findsOneWidget,
+    );
+
     // Un livre dessine dit tout sur sa page : pas de feuille.
     await _ouvrir(tester, LivreClasse.priere);
     await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
@@ -243,6 +268,34 @@ void main() {
     expect(_entete(tester), contains(versets));
     await capturerLivre(tester, 'lecteur_390_sourates_light');
 
+    // La table s'ouvre a cette lecon, et la marque : elle est loin du debut.
+    final int ici = _pages(tester).single;
+    await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+    final Finder ligne = find.byKey(FeuilleAllerALivre.cleEntree(ici));
+    expect(ligne.hitTestable(), findsOneWidget);
+    expect(
+      find.descendant(
+        of: ligne,
+        matching: find.text(t.tc.coran.sommaire.ici(page: '$ici')),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(t.tc.coran.sommaire.ici(page: '$ici')), findsOneWidget);
+    expect(
+      find.byKey(FeuilleAllerALivre.cleEntree(1)).hitTestable(),
+      findsNothing,
+    );
+    // Al-'Adiyat s'apprend en deux lecons : chacune dit ses versets, une autre
+    // sourate garde son seul nom.
+    expect(
+      find.descendant(of: ligne, matching: find.text(versets)),
+      findsOneWidget,
+    );
+    expect(find.text('Al-Masad'), findsOneWidget);
+    await capturerLivre(tester, 'lecteur_390_aller_a_ici_light');
+    Navigator.of(tester.element(find.byType(FeuilleAllerALivre))).pop();
+    await tester.pumpAndSettle();
+
     await _toucher(tester, find.byKey(LecteurLivrePage.reglagesKey));
     await tester.tap(find.text(t.livresClasse.tailles.adultes));
     await tester.pumpAndSettle();
@@ -328,12 +381,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('le Coran en grands mots : la table des sourates', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('le Coran en grands mots : la table des sourates, puis la meme, '
+      'ouverte a la sourate en cours', (WidgetTester tester) async {
     await _ouvrir(tester, LivreClasse.coran);
     await capturerLivre(tester, 'lecteur_390_coran_light');
     await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+    await _toucher(tester, find.byKey(SommaireSourates.cleLigne(99)));
+    final int ici = _pages(tester).single;
+    expect(ici, greaterThan(1));
+    await _toucher(tester, find.byKey(LecteurLivrePage.allerAKey));
+    final Finder ligne = find.byKey(SommaireSourates.cleLigne(99));
+    expect(ligne.hitTestable(), findsOneWidget);
+    expect(
+      find.descendant(
+        of: ligne,
+        matching: find.text(t.tc.coran.sommaire.ici(page: '$ici')),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

@@ -324,6 +324,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
             context,
             livre: _livre,
             reglage: _reglage!,
+            pageEnCours: _page,
             onChoisir: _allerA,
             onADire:
                 aUneFeuilleADire(_livre) &&

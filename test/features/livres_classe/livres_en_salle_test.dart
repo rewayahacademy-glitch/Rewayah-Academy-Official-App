@@ -478,6 +478,25 @@ void main() {
         find.byKey(FeuilleAllerALivre.cleEntree(lecture.etat.premier)),
       );
       expect(envoye().page, lecture.etat.premier);
+
+      // La table se rouvre a cette lecon, marquee, comme celle du Coran.
+      await _toucher(tester, find.byKey(TiroirCommandesTelephone.cleAllerA));
+      final Finder ici = find.byKey(
+        FeuilleAllerALivre.cleEntree(lecture.etat.premier),
+      );
+      expect(ici.hitTestable(), findsOneWidget);
+      await capturerLivre(tester, 'salle_1440_enseignant_aller_a_ici_light');
+      expect(
+        find.descendant(
+          of: ici,
+          matching: find.text(
+            t.tc.coran.sommaire.ici(page: '${lecture.etat.premier}'),
+          ),
+        ),
+        findsOneWidget,
+      );
+      Navigator.of(tester.element(find.byType(FeuilleAllerALivre))).pop();
+      await tester.pumpAndSettle();
       // La page d'avant saute la partie pas encore ouverte.
       await tester.tap(
         find.bySemanticsLabel(t.salle.seance.pagePrecedente).last,

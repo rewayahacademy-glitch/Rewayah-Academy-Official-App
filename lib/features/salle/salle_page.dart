@@ -3995,6 +3995,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     context,
     livre: ouvert.livre,
     reglage: ouvert.reglage,
+    pageEnCours: lue.page,
     onChoisir: (int page) {
       if (page != lue.page) unawaited(_tournerLue(lue, classe, ouvert, page));
     },

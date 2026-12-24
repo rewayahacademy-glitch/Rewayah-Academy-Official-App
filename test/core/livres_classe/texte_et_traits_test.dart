@@ -98,6 +98,25 @@ String? coupeInterdite(String avant, String apres) {
   // En 86:4, `لما` veut dire « sauf que ».
   if (_os(avant) == 'نفس' && _os(apres) == 'لما') return 'devant « sauf »';
   if (_negations.contains(_os(avant))) return 'sur une negation';
+  return _coupeTrompeuse(_os(avant), _os(apres), avant);
+}
+
+/// Les fins de ligne qui trompent sans finir sur un petit mot (relecture du
+/// 24/12/2026, sourates 89 a 111).
+String? _coupeTrompeuse(String avant, String apres, String mot) {
+  // « Que perissent les deux mains de mon pere », pour Abi Lahab (111:1).
+  if (avant.startsWith('أب') && avant.length == 3 && apres == 'لهب') {
+    return 'au milieu d un nom';
+  }
+  // « Adorateur de ce que vous avez adore », sans son « ne… pas » (109:3 a 5).
+  if (apres == 'عابد' || apres == 'عبدون') return 'devant « adorateur »';
+  // « Personne » est le sujet : sans lui, le verbe en aurait un autre.
+  if (apres == 'أحد') return 'devant « personne »';
+  if (avant == 'لأحد') return 'apres « personne n a »';
+  // Le lam du nom d'Allah, fin apres une kasra, s'epaissirait (110:2).
+  if (apres == 'ٱلله' && mot.endsWith('\u0650')) {
+    return 'devant le nom d Allah';
+  }
   return null;
 }
 
@@ -113,6 +132,19 @@ bool avantSonSauf(List<String> verset, int fin) {
   if (sauf >= verset.length) return false;
   for (int i = fin; i >= 0 && !arret(verset[i]); i--) {
     if (_negations.contains(_os(verset[i]))) return true;
+  }
+  return false;
+}
+
+/// Vrai quand, au bout du dernier de ces [versets], « quant a celui dont la
+/// balance sera lourde… » attend encore son « alors… » (101:6).
+bool attendSonAlors(List<List<String>> versets) {
+  for (final List<String> v in versets.reversed) {
+    final bool tete = const <String>{'أما', 'فأما', 'وأما'}.contains(_os(v[0]));
+    if (v.skip(tete ? 1 : 0).any((String m) => m.startsWith('\u0641\u064E'))) {
+      return false;
+    }
+    if (tete) return true;
   }
   return false;
 }
@@ -218,6 +250,13 @@ void main() {
       expect(coupeInterdite('كَلَّا', 'لَا'), isNull);
       expect(coupeInterdite('أَلَيۡسَ', 'ٱللَّهُ'), 'sur une negation');
       expect(coupeInterdite('كَيۡفَ', 'نُصِبَتۡ'), isNull);
+      expect(coupeInterdite('أَبِي', 'لَهَبࣲ'), 'au milieu d un nom');
+      expect(coupeInterdite('أَنَا۠', 'عَابِدࣱ'), 'devant « adorateur »');
+      expect(coupeInterdite('أَنتُمۡ', 'عَٰبِدُونَ'), 'devant « adorateur »');
+      expect(coupeInterdite('عَلَيۡهِ', 'أَحَدࣱ'), 'devant « personne »');
+      expect(coupeInterdite('لِأَحَدٍ', 'عِندَهُۥ'), 'apres « personne n a »');
+      expect(coupeInterdite('دِينِ', 'ٱللَّهِ'), 'devant le nom d Allah');
+      expect(coupeInterdite('نَصۡرُ', 'ٱللَّهِ'), isNull);
       expect(enAttente('كَيۡفَ'), isTrue);
       expect(enAttente('إِلَّآ'), isTrue);
       expect(enAttente('ثُمَّ'), isTrue);
@@ -291,6 +330,13 @@ void main() {
       AgeLivre.adultes: <String>['98:4 إِلَّا'],
     };
 
+    /// La seule coupe gardee malgre les regles : chez les enfants, le dernier
+    /// mot d'Al-Ikhlas est seul sur la derniere ligne. L'enseignant le lit dans
+    /// « A dire ».
+    const Map<AgeLivre, List<String>> gardees = <AgeLivre, List<String>>{
+      AgeLivre.enfants: <String>['112:4 كُفُوًا : devant « personne »'],
+    };
+
     for (final AgeLivre age in AgeLivre.values) {
       test(age.name, () {
         final LivreLu lu = LivreLu.depuisJson(_brut('coran-${age.name}'));
@@ -330,8 +376,25 @@ void main() {
               continue;
             }
             lignes++;
-            if (m.fin) continue;
             final String ou = '$s:${m.verset} ${m.mot}';
+            if (m.fin) {
+              // « L'homme est en perdition », et la suite, « sauf ceux qui
+              // croient », sur la page d'apres (95:5, 103:2) ; « malheur a ceux
+              // qui prient » (107:4).
+              final bool sauf =
+                  au[s]! < texte.length &&
+                  _sauf.contains(_os(texte[au[s]!].mot));
+              if (finDePage && (sauf || (s == 107 && m.verset == 4))) {
+                fautes.add('$ou : la page finit sans la suite');
+              }
+              if (finDePage &&
+                  attendSonAlors(<List<String>>[
+                    for (int v = 1; v <= m.verset; v++) mushaf[(s, v)]!,
+                  ])) {
+                fautes.add('$ou : « quant a celui qui » sans « alors »');
+              }
+              continue;
+            }
             if (finDePage && !m.mot.contains(RegExp('[$_arrets]'))) {
               fautes.add('$ou : une page finit au milieu du verset');
             }
@@ -343,7 +406,7 @@ void main() {
             }
           }
         }
-        expect(fautes, isEmpty);
+        expect(fautes, gardees[age] ?? const <String>[]);
         expect(attendent, relues[age]);
         expect(lignes, greaterThan(500));
         // Tout le texte y est.

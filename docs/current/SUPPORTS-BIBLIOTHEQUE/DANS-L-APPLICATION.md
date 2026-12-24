@@ -14,11 +14,21 @@ Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme 
 
 - **Trois tailles** : 6 à 13 ans, 14 à 17 ans, adultes. En salle, une classe d'adultes s'ouvre en « Adultes », les autres en « 6 à 13 ans » : la classe ne dit pas si ses élèves ont 14 ans. L'enseignant change la taille d'un toucher, une fois pour toutes dans cette classe ; on reste au même verset, à la même leçon.
 - **Les dessins** des ablutions et de la prière : une fille ou une femme dans une classe de filles ou de femmes, un garçon ou un homme sinon ; ils se changent au même endroit.
-- **« Apprendre à lire » est un seul livre**, ses pages comptées du début à la fin. La partie « Lire avec les voyelles » est fermée : ses pages comptent dans la numérotation, mais aucun fichier n'existe, et la table le dit.
+- **« Apprendre à lire » est un seul livre**, en quatre parties, ses pages comptées du début à la fin (275 pages chez les enfants, 263 chez les adolescents, 182 chez les adultes). La partie « Lire avec les voyelles » est fermée : ses pages comptent dans la numérotation, mais aucun fichier n'existe, et la table le dit.
+- **« Aller à » s'ouvre à la leçon en cours**, marquée « Vous êtes ici », comme la table du Coran : avec quatre parties, la table est longue, et un enseignant qui en est aux sourates n'a plus à la descendre. La ligne « À dire » reste au-dessus.
 - **Sans réseau**, un livre déjà ouvert sur l'appareil se relit.
 - L'anglais des livres dessinés est fermé tant qu'il n'est pas relu.
 - **La petite vidéo de l'enseignant ne cache pas la page.** Chez l'élève, au téléphone, elle se pose dans la bande vide, au-dessus de la page d'un livre ; devant le Coran, qui remplit l'écran, elle reste en bas, comme avant. Chez l'enseignant, sa capsule se range seule après quelques secondes, ou d'un toucher sur la page, qui ne bouge pas (captures 20, 21 et 23). Réserver une marge fixe à la capsule aurait rendu tous les mots plus petits, d'un dixième environ.
 - **L'enseignant sort de la salle pendant un livre** : la page reste à l'écran, à la même place. L'annonce « Votre enseignant n'est plus dans la salle » se pose dans la bande vide et ne cache aucun mot (capture 24) ; sur un petit écran, elle passe quelques secondes sur le haut de la page, comme devant le Coran. Il revient : sa vidéo reprend sa place. Un élève qui attend encore la réponse du serveur voit la page dès que l'enseignant ouvre le livre, sans attendre les vingt secondes.
+
+## La quatrième partie, « Les sourates courtes »
+
+Elle suit #1096, sur la branche `claude/sourates-courtes`. **Aucun enseignant ne l'a encore relue** ; un second agent l'a relue le 24/12/2026, et ses remarques sont appliquées.
+
+- **Quatorze leçons**, une par sourate, d'Al-Masad à Az-Zalzalah (Al-'Âdiyât en prend deux : versets 1 à 6, puis 7 à 11) ; **sept révisions**, où on lit un verset puis on récite la suite ; **deux règles**, les allongements longs, puis le noun sans voyelle et le tanwin ; et, au début, les dix-sept sourates sur une page.
+- **Une sourate a la même page que dans Juz 'Amma en grands mots**, ligne pour ligne : l'élève qui l'a apprise ici la retrouve là-bas à la même place. L'essai de l'application le vérifie, mot par mot.
+- **Deux couleurs de fond, rien de plus** : violet là où un noun sans voyelle ou un tanwin rencontre la lettre suivante, vert là où l'allongement est long. Le texte, lui, reste noir. Le bas de la page dit ce que veut dire chaque couleur.
+- 40 pages chez les enfants, 36 chez les adolescents, 29 chez les adultes.
 
 ## Des fichiers publics, sans donnée personnelle
 
@@ -45,6 +55,9 @@ Le code neuf : `lib/core/livres_classe/`, `lib/features/livres_classe/`. Les ess
 - **les traits** : chaque trait est entre deux lettres du même mot, jamais après une lettre qui ne se lie pas, jamais devant un signe, jamais dans le nom d'Allah, jamais entre un tanwîn et son alif, jamais trop long ;
 - **le texte** : les 38 sourates, mot pour mot, signe pour signe ; chaque verset annoncé dans « Lire dans le Coran » ; ce qui est écrit comme le Coran dans les livres dessinés ;
 - **les coupes** : une ligne ne finit jamais sur une négation, ni devant un « sauf » ; une page finit avec un verset, ou à un signe d'arrêt ;
+- **les coupes qui trompent sans en avoir l'air** (relecture du 24/12) : « Abî Lahab » jamais coupé, « adorateur » jamais loin de « je ne suis pas » (109:3 à 5), « personne » avec son verbe (89:25, 90:5…), le nom d'Allah jamais en tête de ligne après une lettre qui rend son lam fin (110:2), une page jamais finie juste avant « sauf ceux qui croient » (95:5, 103:2). Une seule est gardée, chez les enfants : « ahad », seul sur la dernière ligne d'Al-Ikhlâs ; la feuille « À dire » le dit ;
+- **« quant à celui qui… »** : une page ne finit jamais là sans la réponse (« alors… ») : 79:37 à 41, 80:5, 84:7, 92:5, 101:6 ;
+- **« Les sourates courtes »** : chaque sourate est celle de Juz 'Amma, mot pour mot et ligne pour ligne ; une révision ne montre jamais le verset à réciter ;
 - **les petits mots en attente** (« de », « que », « comment », « certes, il ») : 10 lignes d'enfants, 3 d'adolescents et 1 d'adultes finissent encore sur l'un d'eux. Elles sont nommées une par une dans l'essai : une de plus le fait échouer.
 
 Sans le Mushaf, l'essai échoue ; il ne dit jamais « tout passe » sans avoir rien lu.
@@ -58,12 +71,16 @@ Le texte, la mise en page et leurs contrôles sont sur la branche `claude/suppor
 
 **Ces fichiers ne se corrigent jamais à la main.** Leurs deux noms en `.g.dart` n'ont pas de fichier source du même nom, exprès : sinon le générateur de code de l'application les efface.
 
-## La base : deux migrations, dans cet ordre
+## La base : trois migrations, dans cet ordre
 
 1. `20261226280000_livres_de_classe.sql` : cinq documents de plus, **fermés**. À installer après la mise en ligne de l'application : avant, la direction verrait cinq fiches sans page à ouvrir.
 2. `20261226280100_livres_de_classe_ouverts.sql` : elle les ouvre d'un coup aux inscrits. À installer une fois les livres regardés. La direction peut aussi les ouvrir un par un, sans elle.
 
-Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 DROP, 0 TRUNCATE. Rejouables.
+3. `20261226280200_juz_amma_ouvert.sql` : Juz 'Amma en grands mots se lit comme le Coran complet, même sans accès payé. **Décision du directeur, 24/12/2026 : « Oui, Juz 'Amma reste ouvert comme le Coran complet. »** Elle suit la première et ne dépend pas de la deuxième : un livre encore fermé par la direction reste fermé à tous. Son en-tête dit encore « en attente de la décision » : le fichier est livré tel qu'il a été relu, sans retouche, et la décision est ici.
+
+Les deux premières ne changent aucune fonction, aucune politique, aucun droit existant. La troisième change **un seul passage**, celui de l'exception du Coran, dans la fonction de la liste (`private.n4_ressource_lisible`) et dans la politique `library_resource_lecture` ; ni `private.coran_id()`, ni les quatre autres livres, ni l'âge, ni l'achat. Si l'un des deux passages a été réécrit entre-temps, elle s'arrête sans rien changer. Empreintes, avant puis après : fonction `06c5c11b…` puis `bcacdfcf…`, politique `392b9dd1…` puis `fc5286eb…` ; celles d'avant sont celles de la production, relues le 24/12/2026 à 04 h 43 UTC.
+
+Toutes : 0 DELETE, 0 DROP, 0 TRUNCATE, rejouables. Leurs essais, `scenarios_livres_classe.sql` et `scenarios_juz_amma_ouvert.sql`, sont dans la liste que le contrôle automatique rejoue (`supabase/tests/scenarios_rattrapes.txt`).
 
 ## Ce qui bouge par rapport à l'application actuelle
 
@@ -71,8 +88,10 @@ Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 D
 |---|---|---|
 | Bibliothèque, « Apprendre », étagère de la salle | Le Coran et les documents déposés ; puis cinq livres de plus | « que l'enseignant puisse les partager en classe comme le Moussaf actuel » (23/12) |
 | Toucher la couverture d'un livre | Sans objet ; il s'ouvre, sans page intermédiaire | « on clique sur une couverture et c'est ouvert » (23/12) |
+| « Aller à », dans un livre de classe | La table s'ouvrait tout en haut ; elle s'ouvre à la leçon en cours, marquée « Vous êtes ici » | Aucune : choix de l'agent, avec quatre parties la table est longue. C'est ce que fait déjà la table du Coran |
 | Panneau du document ouvert, en salle | « Aller à », « Cacher la page », « Ranger » ; pour un livre, s'ajoutent la taille des mots et « À dire » | « des caractères adaptés aux différents âges » (23/12) ; la feuille de l'enseignant (pilote, 23/12, 22 h 21) |
 | Étagère de la salle, sous une couverture dessinée (le Coran compris) | Le nom se lisait sur la couverture seulement, en petit ; il s'écrit aussi dessous, à la taille des textes | Aucune : choix de l'agent, sur un téléphone le nom de la couverture ne se lit pas. Une ligne à retirer si le directeur n'en veut pas |
+| Bibliothèque d'une famille en retard de paiement, ou suspendue | Le Coran seul ; le Coran et Juz 'Amma en grands mots | « Oui, Juz 'Amma reste ouvert comme le Coran complet. » (24/12) |
 | Fiche d'un livre, côté direction | « Ouvrir » un fichier ; « Ouvrir le livre », et l'interrupteur | « chaque livre s'ouvre ou se retient à part » (pilote, 23/12) |
 | Salle de l'élève, au téléphone, devant une page aux proportions fixes (un livre, la page d'un document) | La vidéo de l'enseignant partait du bas, sur la dernière ligne ; elle part du haut quand elle y couvre moins la page. L'élève la déplace toujours du doigt. Devant le Coran, rien ne change | « la page du livre garde une marge où la capsule se pose, ou la capsule se range d'un toucher ; dis-moi ce que tu choisis » (pilote, 24/12, 02 h 30) |
 
@@ -83,8 +102,7 @@ Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 D
 - Rien n'a été vu sur un vrai téléphone ni en production.
 - Les titres des cartes viennent de la base, en français dans toutes les langues ; les couvertures, elles, s'écrivent dans la langue de la personne.
 - Un livre retenu dans l'application reste lisible à son adresse exacte (voir « Des fichiers publics »). C'est pour cela que « Lire avec les voyelles » n'a aucun fichier.
-- Un livre demande un accès payé, comme tout document des cours ; seul le Coran complet reste ouvert sans paiement (règle du 04/11/2026). Aujourd'hui, donc, une famille en retard de paiement, ou suspendue, ne voit plus aucun des cinq livres. Juz 'Amma est du Coran : faut-il la même exception ? La question est chez le directeur. Rien n'a été changé ; la petite migration est prête à part, sans être proposée.
-- `scenarios_livres_classe.sql` n'est pas dans la liste de l'intégration continue (`.github/` est fermé aux agents).
+- Les quatre autres livres demandent un accès payé, comme tout document des cours : une famille en retard de paiement, ou suspendue, garde le Coran et Juz 'Amma en grands mots, et rien d'autre (règles du 04/11/2026 et du 24/12/2026).
 
 ## Ensuite, dans la base (un lot à part)
 
