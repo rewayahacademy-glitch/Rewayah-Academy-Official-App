@@ -106,10 +106,14 @@ class VeriteDesTextes(unittest.TestCase):
             prix = next(s for s in pages_ecrites["/fr/"]["sections"] if s["id"] == "tarifs")
             self.assertIn(self.MOIS_PAR_MOIS[langue], prix["paragraphs"][0], langue or ".fr")
 
-    def test_l_accueil_anglais_ne_dit_pas_au_parent_qu_il_n_y_arrive_plus(self) -> None:
-        # « You can no longer keep up the pace on your own » (24/12/2026) : le contraire de ce que la phrase veut dire.
-        phrase = json.loads((SITE / "content" / "ui.en.json").read_text(encoding="utf-8"))["Vous ne tenez plus le rythme seul."]
-        self.assertNotRegex(phrase, r"(?i)\bcan(?:not|'t|’t| no longer)\b")
+    def test_l_accueil_ne_dit_pas_au_parent_qu_il_n_y_arrive_plus(self) -> None:
+        # « You can no longer keep up the pace on your own » et « Vous ne tenez plus le rythme seul » (24/12/2026) : l'anglais disait
+        # le contraire de ce qu'on voulait dire, le français se lisait des deux façons.
+        enonce = {langue: re.sub(r"<[^>]+>", "", re.search(r'<p class="enonce__texte".*?</p>', (sortie() / langue / "index.html")
+                  .read_text(encoding="utf-8"), re.S).group(0)).replace("\u00a0", " ") for langue in ("fr", "en")}
+        self.assertIn("Le rythme ne repose plus sur vous.", enonce["fr"])
+        self.assertNotRegex(enonce["fr"], r"ne tenez plus")
+        self.assertNotRegex(enonce["en"], r"(?i)\bcan(?:not|'t|’t| no longer)\b")
 
 
 if __name__ == "__main__":

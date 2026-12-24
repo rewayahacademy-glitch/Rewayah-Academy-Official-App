@@ -11,8 +11,6 @@ Cinq lots sont écrits et contrôlés, mais aucune famille ne les voit. En atten
   plus juste.
 - **Des mots qui se touchent** dans tout le texte courant, sauf en arabe. C'est la première cause des textes difficiles à lire. Corrigé
   dans le lot 1.
-- **« Vous ne tenez plus le rythme seul »**, sur l'accueil français : la phrase se lit de deux façons, dont « vous n'y arrivez plus ». Le
-  lot 1 la remplace par « Le rythme ne repose plus sur vous ». Les quatre autres langues sont claires.
 
 ## Les lots
 
@@ -20,7 +18,7 @@ Cinq lots sont écrits et contrôlés, mais aucune famille ne les voit. En atten
 | :--- | :--- | :--- | :--- |
 | En classe, et le cours individuel | #1088, `claude/site-classe` | Elle sait qu'elle demande une place en classe ; le cours individuel vient après, avec son prix | **En ligne** depuis le 23/12 (fiche `06`) |
 | La suite, et les cinq livres | #1092, `claude/site-individuel-suite` | Contact nomme la demande d'un cours individuel ; « Autres chemins » dit que Rewayah en propose ; Cours nomme les cinq livres | **En ligne** depuis le 24/12, 6 h 48 UTC, lu en ligne par le pilote (fiche `07`) |
-| Deux phrases fausses | #1099, `claude/site-registre` | L'accueil et Google n'annoncent plus « le paiement d'avance » : on paie mois par mois (H22, 18/12). L'accueil anglais ne dit plus au parent qu'il n'arrive plus à suivre | Livré avec cette page |
+| Deux phrases fausses | #1099, `claude/site-registre` | L'accueil et Google n'annoncent plus « le paiement d'avance » : on paie mois par mois (H22, 18/12). L'accueil ne laisse plus croire au parent qu'il n'arrive plus à suivre, en anglais et en français | Livré avec cette page |
 | 1. Lire sans effort, ne rien promettre de faux | #1062, `claude/site-lecture` | Des textes lisibles, plus aucune promesse fausse | Écrit, en brouillon. Attend l'ordre du pilote |
 | 2. Les images | #1069, `claude/site-images` | Des images qui disent ce que dit la page, et de vrais écrans de l'application | Écrit, en brouillon. Attend **l'accord du directeur** sur les images |
 | 3. Convaincre | #1073, `claude/site-textes` | Combien de temps, qui enseigne, comment suivre son enfant, ce que coûte une séance | Écrit, en brouillon. Attend l'ordre du pilote |
