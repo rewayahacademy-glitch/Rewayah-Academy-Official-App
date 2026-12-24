@@ -59,12 +59,16 @@ Le texte, la mise en page et leurs contrôles sont sur la branche `claude/suppor
 
 **Ces fichiers ne se corrigent jamais à la main.** Leurs deux noms en `.g.dart` n'ont pas de fichier source du même nom, exprès : sinon le générateur de code de l'application les efface.
 
-## La base : deux migrations, dans cet ordre
+## La base : trois migrations, dans cet ordre
 
 1. `20261226280000_livres_de_classe.sql` : cinq documents de plus, **fermés**. À installer après la mise en ligne de l'application : avant, la direction verrait cinq fiches sans page à ouvrir.
 2. `20261226280100_livres_de_classe_ouverts.sql` : elle les ouvre d'un coup aux inscrits. À installer une fois les livres regardés. La direction peut aussi les ouvrir un par un, sans elle.
 
-Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 DROP, 0 TRUNCATE. Rejouables. Leur essai, `scenarios_livres_classe.sql`, est dans la liste que le contrôle automatique rejoue (`supabase/tests/scenarios_rattrapes.txt`).
+3. `20261226280200_juz_amma_ouvert.sql` : Juz 'Amma en grands mots se lit comme le Coran complet, même sans accès payé. **Décision du directeur, 24/12/2026 : « Oui, Juz 'Amma reste ouvert comme le Coran complet. »** Elle suit la première et ne dépend pas de la deuxième : un livre encore fermé par la direction reste fermé à tous. Son en-tête dit encore « en attente de la décision » : le fichier est livré tel qu'il a été relu, sans retouche, et la décision est ici.
+
+Les deux premières ne changent aucune fonction, aucune politique, aucun droit existant. La troisième change **un seul passage**, celui de l'exception du Coran, dans la fonction de la liste (`private.n4_ressource_lisible`) et dans la politique `library_resource_lecture` ; ni `private.coran_id()`, ni les quatre autres livres, ni l'âge, ni l'achat. Si l'un des deux passages a été réécrit entre-temps, elle s'arrête sans rien changer. Empreintes, avant puis après : fonction `06c5c11b…` puis `bcacdfcf…`, politique `392b9dd1…` puis `fc5286eb…` ; celles d'avant sont celles de la production, relues le 24/12/2026 à 04 h 43 UTC.
+
+Toutes : 0 DELETE, 0 DROP, 0 TRUNCATE, rejouables. Leurs essais, `scenarios_livres_classe.sql` et `scenarios_juz_amma_ouvert.sql`, sont dans la liste que le contrôle automatique rejoue (`supabase/tests/scenarios_rattrapes.txt`).
 
 ## Ce qui bouge par rapport à l'application actuelle
 
@@ -74,6 +78,7 @@ Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 D
 | Toucher la couverture d'un livre | Sans objet ; il s'ouvre, sans page intermédiaire | « on clique sur une couverture et c'est ouvert » (23/12) |
 | Panneau du document ouvert, en salle | « Aller à », « Cacher la page », « Ranger » ; pour un livre, s'ajoutent la taille des mots et « À dire » | « des caractères adaptés aux différents âges » (23/12) ; la feuille de l'enseignant (pilote, 23/12, 22 h 21) |
 | Étagère de la salle, sous une couverture dessinée (le Coran compris) | Le nom se lisait sur la couverture seulement, en petit ; il s'écrit aussi dessous, à la taille des textes | Aucune : choix de l'agent, sur un téléphone le nom de la couverture ne se lit pas. Une ligne à retirer si le directeur n'en veut pas |
+| Bibliothèque d'une famille en retard de paiement, ou suspendue | Le Coran seul ; le Coran et Juz 'Amma en grands mots | « Oui, Juz 'Amma reste ouvert comme le Coran complet. » (24/12) |
 | Fiche d'un livre, côté direction | « Ouvrir » un fichier ; « Ouvrir le livre », et l'interrupteur | « chaque livre s'ouvre ou se retient à part » (pilote, 23/12) |
 | Salle de l'élève, au téléphone, devant une page aux proportions fixes (un livre, la page d'un document) | La vidéo de l'enseignant partait du bas, sur la dernière ligne ; elle part du haut quand elle y couvre moins la page. L'élève la déplace toujours du doigt. Devant le Coran, rien ne change | « la page du livre garde une marge où la capsule se pose, ou la capsule se range d'un toucher ; dis-moi ce que tu choisis » (pilote, 24/12, 02 h 30) |
 
@@ -84,7 +89,7 @@ Aucune fonction, aucune politique, aucun droit existant ne change. 0 DELETE, 0 D
 - Rien n'a été vu sur un vrai téléphone ni en production.
 - Les titres des cartes viennent de la base, en français dans toutes les langues ; les couvertures, elles, s'écrivent dans la langue de la personne.
 - Un livre retenu dans l'application reste lisible à son adresse exacte (voir « Des fichiers publics »). C'est pour cela que « Lire avec les voyelles » n'a aucun fichier.
-- Un livre demande un accès payé, comme tout document des cours ; seul le Coran complet reste ouvert sans paiement (règle du 04/11/2026). Aujourd'hui, donc, une famille en retard de paiement, ou suspendue, ne voit plus aucun des cinq livres. Juz 'Amma est du Coran : faut-il la même exception ? La question est chez le directeur. Rien n'a été changé ; la petite migration est prête à part, sans être proposée.
+- Les quatre autres livres demandent un accès payé, comme tout document des cours : une famille en retard de paiement, ou suspendue, garde le Coran et Juz 'Amma en grands mots, et rien d'autre (règles du 04/11/2026 et du 24/12/2026).
 
 ## Ensuite, dans la base (un lot à part)
 
