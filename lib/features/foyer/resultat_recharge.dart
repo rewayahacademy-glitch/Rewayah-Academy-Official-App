@@ -48,13 +48,24 @@
 part of 'invitation_conjoint.dart';
 
 /// L'etat d'une commande, relu a chaque « Actualiser ». Aucune relance
-/// automatique : une capacite absente ne revient pas en insistant.
+/// automatique : une capacite absente ne revient pas en insistant. Apres un
+/// paiement envoye, une lecture sans reponse compte comme manquee : la suivante
+/// part. Un paiement envoye par le formulaire n'est jamais « perime » : il
+/// attend sa confirmation.
 final suiviRechargeProvider = FutureProvider.autoDispose
-    .family<SuiviPaiement, String>(
-      (Ref ref, String commandeId) =>
-          ref.watch(portRechargeFoyerProvider).suivre(commandeId),
-      retry: (int retryCount, Object error) => null,
-    );
+    .family<SuiviPaiement, String>((Ref ref, String commandeId) async {
+      final bool envoye = ref
+          .read(paiementsEnvoyesProvider)
+          .contains(commandeId);
+      final Future<SuiviPaiement> lecture = ref
+          .watch(portRechargeFoyerProvider)
+          .suivre(commandeId);
+      if (!envoye) return lecture;
+      final SuiviPaiement lu = await lecture.timeout(
+        AppDelais.lectureConfirmationMax,
+      );
+      return lu.etat == EtatPaiement.perime ? lu.enAttente() : lu;
+    }, retry: (int retryCount, Object error) => null);
 
 /// Le formulaire integre de [commandeId], tant que la source le garde.
 final formulairePaiementProvider = Provider.autoDispose
@@ -870,8 +881,7 @@ class _ReprendrePaiement extends ConsumerStatefulWidget {
 
 class _ReprendrePaiementState extends ConsumerState<_ReprendrePaiement> {
   bool _envoi = false;
-  bool _precedentOuvert = false;
-  bool _echec = false;
+  String? _message;
 
   Future<void> _reprendre() async {
     final PortRechargeFoyer port = ref.read(portRechargeFoyerProvider);
@@ -879,23 +889,28 @@ class _ReprendrePaiementState extends ConsumerState<_ReprendrePaiement> {
     final SourceFormulairePaiement source = port as SourceFormulairePaiement;
     setState(() {
       _envoi = true;
-      _precedentOuvert = false;
-      _echec = false;
+      _message = null;
     });
-    bool precedent = false;
-    bool echec = false;
+    String? message;
     try {
       await source.rouvrirFormulaire(widget.commandeId);
     } on PaiementPrecedentOuvert {
-      precedent = true;
+      message =
+          '${t.payUx.precedentOuvertTitre}. ${t.payUx.precedentOuvertPhrase}';
+    } on MontantChange {
+      message =
+          '${t.adulte.recharge.montantChangeTitre}. '
+          '${t.adulte.recharge.montantChangePhrase}';
+    } on PaiementRefuse catch (e) {
+      final ({String titre, String phrase}) refus = _phraseRefus(e.cause);
+      message = '${refus.titre} ${refus.phrase}';
     } on Object {
-      echec = true;
+      message = t.adulte.recharge.paiementEchecPhrase;
     }
     if (!mounted) return;
     setState(() {
       _envoi = false;
-      _precedentOuvert = precedent;
-      _echec = echec;
+      _message = message;
     });
     // Le formulaire neuf (ou l'etat a jour) se relit chez la source.
     ref
@@ -907,11 +922,7 @@ class _ReprendrePaiementState extends ConsumerState<_ReprendrePaiement> {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final String? message = _precedentOuvert
-        ? '${t.payUx.precedentOuvertTitre}. ${t.payUx.precedentOuvertPhrase}'
-        : _echec
-        ? t.adulte.recharge.paiementEchecPhrase
-        : null;
+    final String? message = _message;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,

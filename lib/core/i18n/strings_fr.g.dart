@@ -25893,6 +25893,18 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Rien n'a été payé. Si cela continue, écrivez à la direction : elle regardera ce qui bloque.'
 	String get refusPhrase => 'Rien n\'a été payé. Si cela continue, écrivez à la direction : elle regardera ce qui bloque.';
 
+	/// fr: 'Votre session a expiré.'
+	String get refusSessionTitre => 'Votre session a expiré.';
+
+	/// fr: 'Rien n'a été payé. Reconnectez-vous, puis payez.'
+	String get refusSessionPhrase => 'Rien n\'a été payé. Reconnectez-vous, puis payez.';
+
+	/// fr: 'Ce compte ne peut pas payer pour le foyer.'
+	String get refusTitulaireTitre => 'Ce compte ne peut pas payer pour le foyer.';
+
+	/// fr: 'Rien n'a été payé. Seul le titulaire du foyer peut payer.'
+	String get refusTitulairePhrase => 'Rien n\'a été payé. Seul le titulaire du foyer peut payer.';
+
 	late final Traductions$adulte$recharge$explication$fr explication = Traductions$adulte$recharge$explication$fr.internal(_root);
 
 	/// fr: 'Revenir aux paiements du foyer'

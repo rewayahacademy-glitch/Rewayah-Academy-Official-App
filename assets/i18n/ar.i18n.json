@@ -14701,11 +14701,15 @@
       "fraisDusRetenus": "الرسوم المستحقة المختارة: \u2068{montant}\u2069",
       "fraisDusAnnuler": "عدم تسديد الرسوم المستحقة",
       "montantChangeTitre": "تغيّر المبلغ",
-      "montantChangePhrase": "تغيّرت فاتورة أو شهر منذ تحقّقكم. لم يُدفع أي مبلغ. تحقّقوا من جديد قبل الدفع.",
+      "montantChangePhrase": "تغيّرت فاتورة أو شهر بعد أن راجعت المبلغ. لم يُدفع شيء. تحقّق من جديد قبل الدفع.",
       "montantChangeAction": "تحقّق من جديد",
       "montantChangeAJour": "هذا هو المبلغ الحالي. لم يُدفع شيء.",
       "refusTitre": "لا يمكن دفع هذا المبلغ الآن.",
       "refusPhrase": "لم يُدفع شيء. إن تكرّر ذلك، راسل الإدارة لتنظر في السبب.",
+      "refusSessionTitre": "انتهت جلستك.",
+      "refusSessionPhrase": "لم يُدفع شيء. سجّل الدخول من جديد، ثم ادفع.",
+      "refusTitulaireTitre": "لا يمكن الدفع عن الأسرة من هذا الحساب.",
+      "refusTitulairePhrase": "لم يُدفع شيء. صاحب حساب الأسرة وحده يستطيع الدفع.",
       "explication": {
         "libelleDette": "⁨{montant}⁩: المبلغ المستحق",
         "libelleMois(plural, param=n)": {

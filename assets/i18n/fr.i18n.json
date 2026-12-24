@@ -13962,6 +13962,10 @@
       "montantChangeAJour": "Voici le montant à jour. Rien n'a été payé.",
       "refusTitre": "Ce montant ne peut pas être payé pour l'instant.",
       "refusPhrase": "Rien n'a été payé. Si cela continue, écrivez à la direction\u00a0: elle regardera ce qui bloque.",
+      "refusSessionTitre": "Votre session a expiré.",
+      "refusSessionPhrase": "Rien n'a été payé. Reconnectez-vous, puis payez.",
+      "refusTitulaireTitre": "Ce compte ne peut pas payer pour le foyer.",
+      "refusTitulairePhrase": "Rien n'a été payé. Seul le titulaire du foyer peut payer.",
       "explication": {
         "libelleDette": "{montant}\u00a0: ce qui est dû",
         "libelleMois(plural, param=n)": {

@@ -12294,11 +12294,15 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	@override String fraisDusRetenus({required Object montant}) => 'الرسوم المستحقة المختارة: ⁨${montant}⁩';
 	@override String get fraisDusAnnuler => 'عدم تسديد الرسوم المستحقة';
 	@override String get montantChangeTitre => 'تغيّر المبلغ';
-	@override String get montantChangePhrase => 'تغيّرت فاتورة أو شهر منذ تحقّقكم. لم يُدفع أي مبلغ. تحقّقوا من جديد قبل الدفع.';
+	@override String get montantChangePhrase => 'تغيّرت فاتورة أو شهر بعد أن راجعت المبلغ. لم يُدفع شيء. تحقّق من جديد قبل الدفع.';
 	@override String get montantChangeAction => 'تحقّق من جديد';
 	@override String get montantChangeAJour => 'هذا هو المبلغ الحالي. لم يُدفع شيء.';
 	@override String get refusTitre => 'لا يمكن دفع هذا المبلغ الآن.';
 	@override String get refusPhrase => 'لم يُدفع شيء. إن تكرّر ذلك، راسل الإدارة لتنظر في السبب.';
+	@override String get refusSessionTitre => 'انتهت جلستك.';
+	@override String get refusSessionPhrase => 'لم يُدفع شيء. سجّل الدخول من جديد، ثم ادفع.';
+	@override String get refusTitulaireTitre => 'لا يمكن الدفع عن الأسرة من هذا الحساب.';
+	@override String get refusTitulairePhrase => 'لم يُدفع شيء. صاحب حساب الأسرة وحده يستطيع الدفع.';
 	@override late final _Traductions$adulte$recharge$explication$ar explication = _Traductions$adulte$recharge$explication$ar._(_root);
 	@override String get revenirPaiements => 'العودة إلى مدفوعات الأسرة';
 	@override String get revenirMesPaiements => 'العودة إلى مدفوعاتك';

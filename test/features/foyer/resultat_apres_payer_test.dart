@@ -241,6 +241,60 @@ void main() {
     expect(_etat(EtatPaiement.termine), findsOneWidget);
   });
 
+  testWidgets('une lecture qui ne repond pas ne bloque rien : elle compte comme '
+      'manquee, la suivante confirme', (WidgetTester tester) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    serveur.attenteSuivi = Completer<void>();
+    await _payerDansLeFormulaire(tester);
+    expect(serveur.suivis, 1);
+    serveur
+      ..attenteSuivi = null
+      ..crediter();
+    await _attendre(tester, AppDelais.lectureConfirmationMax);
+    await _attendre(tester, AppDelais.confirmationPaiement.first);
+    expect(serveur.suivis, 2);
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
+
+  testWidgets('paye, mais la commande est deja perimee : jamais « rien n a ete '
+      'paye » ni « Payer de nouveau »', (WidgetTester tester) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    serveur.etat = 'stale';
+    await _payerDansLeFormulaire(tester);
+    expect(_etat(EtatPaiement.attenteConfirmation), findsOneWidget);
+    expect(find.text(r.perimePhrase), findsNothing);
+    expect(find.byKey(ResultatRechargePage.recommencerKey), findsNothing);
+    _aucuneReprise();
+    serveur.chezStripe = 'payee';
+    await _attendre(tester, AppDelais.confirmationPaiement.first);
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
+
+  testWidgets('commande perimee, page rechargee, Stripe ne repond pas : la '
+      'page dit qu elle ne sait pas', (WidgetTester tester) async {
+    final (Paiement app, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    final String resultat = app.lieu.toString();
+    await toucher(tester, find.byKey(ResultatRechargePage.sansPayerKey));
+    serveur
+      ..etat = 'stale'
+      ..chezStripe = Exception('stripe ne repond pas');
+    app.routeur.go(resultat);
+    await stabiliser(tester);
+    expect(find.text(r.lectureEchecTitre), findsOneWidget);
+    expect(find.text(r.perimePhrase), findsNothing);
+
+    // Stripe repond : rien n'a ete paye, et cela peut se dire.
+    serveur.chezStripe = 'expired';
+    await toucher(tester, find.text(t.commun.etats.actions.reessayer));
+    expect(_etat(EtatPaiement.perime), findsOneWidget);
+  });
+
   testWidgets('formulaire quitte sans payer : la question et « Reprendre », '
       'aucune relecture automatique', (WidgetTester tester) async {
     final (Paiement app, ServeurPaiement serveur) = await _jusquAuFormulaire(

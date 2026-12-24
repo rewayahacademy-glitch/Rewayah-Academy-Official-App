@@ -89,6 +89,10 @@ abstract final class AppDelais {
     Duration(seconds: 8),
   ];
 
+  /// La duree d'une de ces lectures, au plus : sans reponse, elle compte comme
+  /// manquee et la suivante part. Valeur proposee, non mesuree.
+  static const Duration lectureConfirmationMax = Duration(seconds: 8);
+
   /// Revue finale (04/12, point F) : apres « Reessayer », l'echec reste
   /// affiche tant que l'attente n'a pas depasse ce seuil. Un refus rendu tout
   /// de suite ne fait pas clignoter l'ecran (echec, vide, echec). (Duree

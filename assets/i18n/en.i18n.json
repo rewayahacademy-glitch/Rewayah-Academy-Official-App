@@ -13974,6 +13974,10 @@
       "montantChangeAJour": "Here is the current amount. Nothing was paid.",
       "refusTitre": "This amount cannot be paid right now.",
       "refusPhrase": "Nothing was paid. If this continues, write to the management: they will look into it.",
+      "refusSessionTitre": "Your session has expired.",
+      "refusSessionPhrase": "Nothing was paid. Sign in again, then pay.",
+      "refusTitulaireTitre": "This account cannot pay for the household.",
+      "refusTitulairePhrase": "Nothing was paid. Only the account holder of the household can pay.",
       "explication": {
         "libelleDette": "{montant}: what is due",
         "libelleMois(plural, param=n)": {

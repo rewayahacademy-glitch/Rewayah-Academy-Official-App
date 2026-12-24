@@ -12224,6 +12224,10 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	@override String get montantChangeAJour => 'Here is the current amount. Nothing was paid.';
 	@override String get refusTitre => 'This amount cannot be paid right now.';
 	@override String get refusPhrase => 'Nothing was paid. If this continues, write to the management: they will look into it.';
+	@override String get refusSessionTitre => 'Your session has expired.';
+	@override String get refusSessionPhrase => 'Nothing was paid. Sign in again, then pay.';
+	@override String get refusTitulaireTitre => 'This account cannot pay for the household.';
+	@override String get refusTitulairePhrase => 'Nothing was paid. Only the account holder of the household can pay.';
 	@override late final _Traductions$adulte$recharge$explication$en explication = _Traductions$adulte$recharge$explication$en._(_root);
 	@override String get revenirPaiements => 'Back to the household payments';
 	@override String get revenirMesPaiements => 'Back to your payments';

@@ -62,9 +62,33 @@ enum _EchecRecharge {
   precedentOuvert,
   montantChange,
 
-  /// Le serveur refuse les choix qu'il vient lui-meme de proposer.
+  /// Le serveur refuse les choix qu'il vient lui-meme de proposer, ou un
+  /// recapitulatif qui n'est plus valable.
   refuse,
+
+  /// La session a pris fin avant « Payer ».
+  session,
+
+  /// Le compte n'est pas celui du titulaire du foyer.
+  titulaire,
 }
+
+/// Ce que dit un paiement refuse : une phrase vraie par cause. Rien n'est paye.
+({String titre, String phrase}) _phraseRefus(CausePaiementRefuse cause) =>
+    switch (cause) {
+      CausePaiementRefuse.session => (
+        titre: t.adulte.recharge.refusSessionTitre,
+        phrase: t.adulte.recharge.refusSessionPhrase,
+      ),
+      CausePaiementRefuse.titulaire => (
+        titre: t.adulte.recharge.refusTitulaireTitre,
+        phrase: t.adulte.recharge.refusTitulairePhrase,
+      ),
+      CausePaiementRefuse.recapitulatif => (
+        titre: t.adulte.recharge.refusTitre,
+        phrase: t.adulte.recharge.refusPhrase,
+      ),
+    };
 
 /// La recharge du foyer, pour le titulaire seulement.
 class RechargeFoyerPage extends ConsumerStatefulWidget {
@@ -291,13 +315,18 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   String? _dependanceVerif;
   RecapitulatifRecharge? _recapitulatif;
 
-  /// Les choix que le serveur a refuses : ils ne repartent jamais de cette
-  /// page, quel que soit le geste.
+  /// Les choix que le serveur a refuses : ils ne repartent pas tout seuls, ni
+  /// en changeant les cases. « Verifier a nouveau » les renvoie une fois : la
+  /// cause a pu passer.
   final Set<String> _refuses = <String>{};
 
-  /// Le serveur a refuse des choix, et la liste relue en propose d'autres : le
-  /// total a jour porte « Le montant a change » jusqu'au geste suivant.
+  /// Le total a change sans geste (des choix refuses, ou la liste relue pendant
+  /// que la page etait ouverte) : il porte « Le montant a change » jusqu'au
+  /// geste suivant.
   bool _montantMisAJour = false;
+
+  /// Le dernier total montre pour les choix en cours ; `null` apres un geste.
+  String? _totalVu;
 
   /// Le moyen de paiement retenu : le seul rendu au lancement.
   RailPaiement _rail = RailPaiement.webStripe;
@@ -435,6 +464,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   void _choisir(VoidCallback geste) {
     setState(() {
       _montantMisAJour = false;
+      _totalVu = null;
       geste();
     });
     _actualiser();
@@ -515,6 +545,10 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     if (!mounted || demande != _demande) return;
     setState(() {
       _verifEnCours = false;
+      if (_totalVu case final String vu when vu != recapitulatif.total) {
+        _montantMisAJour = true;
+      }
+      _totalVu = recapitulatif.total;
       _recapitulatif = recapitulatif;
       _cle = const Uuid().v4();
     });
@@ -532,6 +566,13 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       _recapitulatif = null;
     });
     _invaliderListe();
+  }
+
+  /// « Verifier a nouveau » apres un refus : la liste se relit, et ce qu'elle
+  /// propose repart une fois, meme si c'est ce qui venait d'etre refuse.
+  void _verifierDeNouveau() {
+    _refuses.clear();
+    _relireListe();
   }
 
   /// Le montant a change : l'echec s'efface, les offres se relisent (un montant
@@ -573,6 +614,12 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       echec = _EchecRecharge.precedentOuvert;
     } on MontantChange {
       echec = _EchecRecharge.montantChange;
+    } on PaiementRefuse catch (e) {
+      echec = switch (e.cause) {
+        CausePaiementRefuse.session => _EchecRecharge.session,
+        CausePaiementRefuse.titulaire => _EchecRecharge.titulaire,
+        CausePaiementRefuse.recapitulatif => _EchecRecharge.refuse,
+      };
     } on Object {
       echec = _EchecRecharge.reseau;
     }
@@ -1409,20 +1456,22 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       // Une lecture manquee : rien n'a ete paye, les choix restent.
       _EchecRecharge.reseau ||
       _EchecRecharge.precedentOuvert ||
+      _EchecRecharge.session ||
+      _EchecRecharge.titulaire ||
       _EchecRecharge.montantChange => EtatSysteme(
         nature: NatureEtat.echecServeur,
         titre: t.adulte.recharge.verificationEchecTitre,
         phrase: t.adulte.recharge.verificationEchecPhrase,
         onAction: _actualiser,
       ),
-      // Le serveur refuse ce qu'il propose lui-meme : seule une autre lecture
-      // peut changer la reponse, jamais les memes choix renvoyes.
+      // Le serveur refuse ce qu'il propose lui-meme : une nouvelle lecture, sur
+      // un geste, peut changer la reponse.
       _EchecRecharge.refuse => EtatSysteme(
         nature: NatureEtat.echecServeur,
         titre: t.adulte.recharge.refusTitre,
         phrase: t.adulte.recharge.refusPhrase,
         libelleAction: t.adulte.recharge.montantChangeAction,
-        onAction: _relireListe,
+        onAction: _verifierDeNouveau,
       ),
       _EchecRecharge.indisponible => EtatSysteme(
         nature: NatureEtat.indisponible,
@@ -1443,7 +1492,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       // La dette ou les mois ont change depuis la verification ; rien n'est
       // parti chez le prestataire, on relit les offres et on verifie de
       // nouveau.
-      (_EchecRecharge.montantChange || _EchecRecharge.refuse, _) => EtatSysteme(
+      (_EchecRecharge.montantChange, _) => EtatSysteme(
         key: const ValueKey<String>('recharge-montant-change'),
         nature: NatureEtat.echecServeur,
         titre: t.adulte.recharge.montantChangeTitre,
@@ -1451,6 +1500,32 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         libelleAction: t.adulte.recharge.montantChangeAction,
         onAction: _relireApresChangement,
       ),
+      // Le serveur a repondu non : ce n'est pas une coupure, et rien n'est
+      // paye. Un recapitulatif perime se refait ; les deux autres causes
+      // demandent une nouvelle connexion ou un autre compte.
+      (
+        _EchecRecharge.refuse ||
+            _EchecRecharge.session ||
+            _EchecRecharge.titulaire,
+        _,
+      ) =>
+        switch (_phraseRefus(switch (_echecPaiement) {
+          _EchecRecharge.session => CausePaiementRefuse.session,
+          _EchecRecharge.titulaire => CausePaiementRefuse.titulaire,
+          _ => CausePaiementRefuse.recapitulatif,
+        })) {
+          (:final String titre, :final String phrase) => EtatSysteme(
+            nature: NatureEtat.echecServeur,
+            titre: titre,
+            phrase: phrase,
+            libelleAction: _echecPaiement == _EchecRecharge.refuse
+                ? t.adulte.recharge.montantChangeAction
+                : null,
+            onAction: _echecPaiement == _EchecRecharge.refuse
+                ? _verifierDeNouveau
+                : null,
+          ),
+        },
       // Le formulaire ouvert avant n'a pas pu etre ferme ; rien n'est paye deux
       // fois, aucun nouveau formulaire ne s'ouvre.
       (_EchecRecharge.precedentOuvert, _) => EtatSysteme(
