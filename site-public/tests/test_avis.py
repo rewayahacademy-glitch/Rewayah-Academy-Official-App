@@ -16,6 +16,9 @@ import unittest.mock
 from datetime import date
 from pathlib import Path
 import os as _os
+
+import balises
+
 _os.environ.setdefault("RA_LANGUES", "fr")   # ces tests portent sur le site francais ; tests/test_langues.py construit les autres langues
 
 SITE = Path(__file__).resolve().parents[1]
@@ -509,16 +512,17 @@ class AvisEnDirect(unittest.TestCase):
         self.construire(cle)
         for route in ("fr/avis", "fr/index", "fr/cours", "fr/familles", "fr/tarifs", "en/avis"):
             page = (OUTPUT / f"{route}.html").read_text(encoding="utf-8")
-            bloc = re.search(r'<script type="application/json" id="avis-direct">(.*?)</script>', page, re.S)
-            self.assertIsNotNone(bloc, route)
-            self.assertNotIn("<", bloc.group(1), route)            # rien ne peut fermer la balise script
-            reglages = json.loads(bloc.group(1))
+            blocs = balises.contenus(page, "script", type="application/json", id="avis-direct")
+            self.assertEqual(len(blocs), 1, route)
+            self.assertNotIn("<", blocs[0], route)                 # rien ne peut fermer la balise script
+            reglages = json.loads(blocs[0])
             self.assertEqual(reglages["url"], "https://abc.supabase.co/rest/v1/rpc/avis_publics")
             self.assertEqual(reglages["cle"], cle)
             self.assertEqual(reglages["signature"], AVIS.signature(n_avis(2, texte="Un texte assez long pour un avis </script><script>alert(1)</script>.")))
             self.assertIn('/fr/assets/avis.js" defer', page)
             self.assertNotIn("<script>alert(1)</script>", page)    # le texte d'un avis est toujours echappe
-        self.assertEqual(json.loads(re.search(r'id="avis-direct">(.*?)</script>', (OUTPUT / "en" / "avis.html").read_text(encoding="utf-8"), re.S).group(1))["langue"], "en")
+        anglais = (OUTPUT / "en" / "avis.html").read_text(encoding="utf-8")
+        self.assertEqual(json.loads(balises.contenus(anglais, "script", id="avis-direct")[0])["langue"], "en")
         for route in ("fr/aide", "fr/legal/mentions", "fr/articles"):
             self.assertNotIn("avis-direct", (OUTPUT / f"{route}.html").read_text(encoding="utf-8"), route)
 

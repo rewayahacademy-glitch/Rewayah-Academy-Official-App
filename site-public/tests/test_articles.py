@@ -13,6 +13,9 @@ import unittest
 from datetime import date
 from pathlib import Path
 import os as _os
+
+import balises
+
 _os.environ.setdefault("RA_LANGUES", "fr")   # ces tests portent sur le site francais ; tests/test_langues.py construit les autres langues
 
 SITE = Path(__file__).resolve().parents[1]
@@ -146,7 +149,7 @@ class Page(unittest.TestCase):
         for route in ROUTES:
             with self.subTest(route=route):
                 html = self.lire(route)
-                blocs = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html)
+                blocs = balises.contenus(html, "script", type="application/ld+json")
                 self.assertEqual(len(blocs), 1)
                 graphe = json.loads(blocs[0])["@graph"]
                 self.assertEqual([x["@type"] for x in graphe], ["BreadcrumbList", "Article"])
