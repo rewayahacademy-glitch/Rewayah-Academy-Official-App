@@ -306,6 +306,19 @@ class DefilementLegerDeLAccueil(unittest.TestCase):
         self.assertEqual(re.findall(r"<figure[^>]*data-attenue", accueil), [])
 
 
+class AucuneLevre(unittest.TestCase):
+    def test_aucune_barre_de_couleur_sur_un_seul_cote(self) -> None:
+        """Directeur, 03/12/2026 (DECISION-ANTI-GENERIQUE) : jamais une bordure de couleur sur un seul cote d'une carte, d'une
+        citation ou d'un bandeau. Les chevrons dessines par deux bords (::before, ::after) n'en sont pas."""
+        un_cote = re.compile(r"(?<![\w-])border-(?:inline-(?:start|end)|left|right)\s*:\s*(?:[2-9]|\d{2,}|1\.\d)[\d.]*px"
+                             r"|inset\s+-?(?:[2-9]|\d{2,})px\s+0(?:px)?\s+0")
+        for feuille in sorted((SITE / "styles").glob("*.css")):
+            css = re.sub(r"/\*.*?\*/", "", feuille.read_text(encoding="utf-8"), flags=re.S)
+            for selecteur, corps in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+                if "::before" not in selecteur and "::after" not in selecteur:
+                    self.assertIsNone(un_cote.search(corps), f"{feuille.name} : {selecteur.strip()}")
+
+
 class AvisRepliablesEtParPaquets(unittest.TestCase):
     JS = (SITE / "styles" / "avis-plus.js").read_text(encoding="utf-8")
     ATTENDUS = {

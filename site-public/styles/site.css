@@ -568,6 +568,8 @@ li, dd { text-wrap: wrap; }
 .entete-page--sobre { min-height: 0; padding-bottom: var(--e-12); background: var(--fond); }
 .entete-page--sobre h1 { max-width: 22ch; }
 .entete-page__ornement { position: absolute; inset-inline-end: 6vw; top: 50%; translate: 0 -46%; width: clamp(120px, 16vw, 240px); opacity: .14; pointer-events: none; }
+/* Sans la place a cote du texte, le contour passerait derriere les mots. */
+@media (max-width: 1023px) { .entete-page__ornement { display: none; } }
 @media (min-width: 840px) {
   .entete-page { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--e-6); padding-inline: max(var(--marge), calc((100vw - var(--contenu)) / 2)); min-height: min(100svh, 940px); align-items: end; }
   .entete-page__texte { grid-column: 1 / span 6; grid-row: 1; align-self: center; }
@@ -1917,7 +1919,8 @@ html[lang="ar"] .pied-societe address span:not(:last-child)::after { content: 'Ø
    autres ; a droite le texte et le lien, puis les deux autres fondateurs en grand. Les deux colonnes finissent ensemble. */
 .panneau__fondateurs { max-width: calc(624px + 2 * var(--marge)); }
 .panneau__fondateurs .mot__nom { font-size: var(--t-corps); }
-@media (max-width: 599px) { .panneau__fondateurs .mot__nom { min-height: 2lh; } }
+/* En arabe, les deux noms tiennent chacun sur une ligne. */
+@media (max-width: 599px) { html:not([lang="ar"]) .panneau__fondateurs .mot__nom { min-height: 2lh; } }
 @media (min-width: 840px) {
   .panneau__in, .panneau__photo { grid-row: 1; }
   .panneau > .panneau__fondateurs { grid-column: 2; grid-row: 2; max-width: 624px; padding: 0; column-gap: var(--e-6); }
@@ -2486,9 +2489,10 @@ html[lang="ar"] .pied-societe address span:not(:last-child)::after { content: 'Ø
 }
 
 /* === Articles (directeur, 03/11/2026) : signature sous le titre, liste du hub en cartes ===================== */
-/* Citation arabe d'un article : le texte original suit le paragraphe qui le cite en francais. Un filet d'accent a son
-   debut (a droite, sens de l'arabe), l'arabe grand et aere pour ses voyelles, la legende en francais, discrete. */
-.citation-arabe { margin: var(--e-6) 0 var(--e-8); padding: var(--e-5) var(--e-5) var(--e-4); border-radius: var(--r-md); border-inline-end: 3px solid var(--marque); background: var(--avant); }
+/* Citation arabe d'un article : le texte original suit le paragraphe qui le cite en francais, sur une carte blanche ; l'arabe
+   grand et aere pour ses voyelles, la legende en francais, discrete. Aucune barre de couleur sur un seul cote (directeur,
+   03/12/2026, DECISION-ANTI-GENERIQUE). */
+.citation-arabe { margin: var(--e-6) 0 var(--e-8); padding: var(--e-5) var(--e-5) var(--e-4); border-radius: var(--r-md); background: var(--avant); }
 .citation-arabe blockquote { margin: 0; text-align: right; color: var(--encre); }
 .citation-arabe blockquote p { margin: 0; font-family: var(--police-coran); font-size: clamp(25px, 1.1vw + 20px, 32px); line-height: 2.05; letter-spacing: 0; word-spacing: .06em; }
 .citation-arabe--hadith blockquote p, .citation-arabe--texte blockquote p { font-family: var(--police-arabe-texte); font-size: clamp(23px, .9vw + 19px, 29px); line-height: 1.95; }

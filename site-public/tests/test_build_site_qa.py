@@ -361,7 +361,7 @@ class GeneratedSiteQA(unittest.TestCase):
                     # qui porte le libelle de l'action.
                     fin_page = re.split(rf'class="appel [^"]*appel--{fin["forme"]}[^"]*"', source, maxsplit=1)[1].split("</section>", 1)[0]
                     titre = re.search(r'<h2 id="appel-titre" class="appel__titre"[^>]*>(.*?)</h2>', fin_page, re.S).group(1)
-                    self.assertEqual(re.sub(r"<[^>]+>", "", titre).replace("\u00a0", " ").strip(), fin["titre"])
+                    self.assertEqual(re.sub(r"<[^>]+>", "", titre).replace("\u00a0", " ").replace("\u2060", "").strip(), fin["titre"])
                     self.assertIn(f'href="{fin.get("href", self.pages[route]["cta"]["href"])}"', fin_page)
                     self.assertIn(fin.get("label", self.pages[route]["cta"]["label"]), fin_page.replace("&#x27;", "'"))
                     continue
@@ -370,7 +370,7 @@ class GeneratedSiteQA(unittest.TestCase):
                 self.assertIsNotNone(titre)
                 self.assertEqual(titre.group(1), fin.get("href", self.pages[route]["cta"]["href"]))
                 visible = re.sub(r'<span class="sr-only">.*?</span>', "", titre.group(2))
-                self.assertEqual(re.sub(r"<[^>]+>", "", visible).replace("\u00a0", " ").strip(), fin["titre"])
+                self.assertEqual(re.sub(r"<[^>]+>", "", visible).replace("\u00a0", " ").replace("\u2060", "").strip(), fin["titre"])
                 label = fin.get("label", self.pages[route]["cta"]["label"])
                 if label.rstrip(".").casefold() != fin["titre"].rstrip(".").casefold():
                     self.assertIn(f'<span class="sr-only"> ({label})</span>', titre.group(2))
