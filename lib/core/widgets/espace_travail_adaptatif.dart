@@ -19,7 +19,8 @@
 // position de lecture).
 //
 // - Une colonne : une surface a la fois (liste OU contenu) ; le contexte
-// s'ouvre en feuille temporaire (`AppBottomSheet`).
+// s'ouvre en feuille temporaire (`AppBottomSheet`). C'est aussi une tablette
+// debout quand le texte est agrandi : deux colonnes y seraient ecrasees.
 // - Deux colonnes : liste et contenu (maitre-detail) ; sans liste, contenu et
 // contexte ; le contexte qui n'a pas de place s'ouvre en feuille.
 // - Trois colonnes : liste, contenu, contexte.
@@ -33,12 +34,15 @@
 // retrait de 16 (`retraitFilet`) : rien ne touche le filet. L'espace porte ces
 // ecarts ; les ecrans n'en ajoutent pas. Le contexte ne prend une colonne que
 // si le contenu garde au moins `largeurContenuMin` ; sinon il s'ouvre en
-// feuille.
+// feuille. Une liste plus large que cette part (360 pour les conversations) se
+// resserre sur une tablette debout : le contenu garde plus de place qu'elle.
 //
 // Avec `barreDansEntete`, le retour a la liste et l'ouverture du contexte ne
 // forment plus une rangee a part au-dessus du contenu ; l'en-tete du contenu
 // les pose dans sa propre rangee ([RangeeEnteteEspace]), et ils defilent avec
 // lui quand il defile.
+
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -49,6 +53,7 @@ import '../theme/app_palette.dart';
 import '../theme/app_spacing.dart';
 import 'app_bottom_sheet.dart';
 import 'bouton_icone.dart';
+import 'page_immersive.dart';
 
 /// La surface montree quand une seule colonne tient.
 enum SurfaceMobile {
@@ -64,11 +69,17 @@ enum SurfaceMobile {
 /// Fonction pure, testee seule, sur la classe de largeur d'`AppGabarit` :
 /// compacte, une colonne ; moyenne, deux ; etendue et large, trois. Au plus
 /// bas de chaque classe, le contenu garde au moins 328 (840 - 2 x 256).
-int colonnesPour(double largeur) => switch (AppGabarit.classe(largeur)) {
-  ClasseLargeur.compacte => 1,
-  ClasseLargeur.moyenne => 2,
-  ClasseLargeur.etendue || ClasseLargeur.large => 3,
-};
+///
+/// A deux colonnes, un texte agrandi ([echelle]) demande d'autant plus de place :
+/// une surface a la fois vaut mieux que deux colonnes ecrasees. Dans un ecran,
+/// passer par [EspaceTravailAdaptatif.colonnesDe].
+int colonnesPour(double largeur, [double echelle = 1]) =>
+    switch (AppGabarit.classe(largeur)) {
+      ClasseLargeur.compacte => 1,
+      ClasseLargeur.moyenne =>
+        largeur / math.max(1, echelle) < AppGabarit.seuilTablette ? 1 : 2,
+      ClasseLargeur.etendue || ClasseLargeur.large => 3,
+    };
 
 /// L'espace de travail adaptatif (`ResponsiveWorkspaceShell`).
 ///
@@ -89,7 +100,7 @@ class EspaceTravailAdaptatif extends StatefulWidget {
     this.contexteOuvertInitial = true,
     this.onContexteBascule,
     this.barreDansEntete = false,
-    this.largeurListeFixe,
+    this.largeurListeVoulue,
   });
 
   /// Le contenu : toujours present.
@@ -111,10 +122,10 @@ class EspaceTravailAdaptatif extends StatefulWidget {
   /// aucun bouton de retour n'est rendu (le retour de la page suffit).
   final VoidCallback? onRetourListe;
 
-  /// Une largeur fixe pour la colonne de liste (360 pour les conversations), la
-  /// conversation prenant le reste ; `null` : la largeur proportionnelle de
-  /// [largeurListePour].
-  final double? largeurListeFixe;
+  /// La largeur voulue pour la colonne de liste (360 pour les conversations), le
+  /// contenu prenant le reste ; `null` : la largeur proportionnelle de
+  /// [largeurListePour]. Sur une tablette debout, [partListeMax] la borne.
+  final double? largeurListeVoulue;
 
   /// Le contexte est-il ouvert a l'arrivee (bureau) ?
   final bool contexteOuvertInitial;
@@ -141,6 +152,12 @@ class EspaceTravailAdaptatif extends StatefulWidget {
   /// admin (1088 recus).
   static const double partListe = 0.3;
 
+  /// La part de la largeur recue qu'une liste de largeur voulue ne depasse pas :
+  /// le contenu garde toujours plus de place qu'elle. Une tablette debout recoit
+  /// 616 (744) a 706 (834) : une liste de 360 y laissait 232 a 322 au contenu,
+  /// moins qu'un telephone.
+  static const double partListeMax = 0.45;
+
   /// L'ecart entre deux colonnes, avant le filet.
   static const double ecartColonnes = AppSpacing.xxl;
 
@@ -148,14 +165,24 @@ class EspaceTravailAdaptatif extends StatefulWidget {
   /// filet (R-10).
   static const double retraitFilet = AppSpacing.lg;
 
-  /// La largeur que le contenu garde au moins quand le contexte prend une
-  /// colonne ; en dessous, le contexte s'ouvre en feuille.
+  /// La largeur que le contenu garde au moins a cote de ses voisines, celle d'un
+  /// petit telephone : le contexte qui ne la laisse pas s'ouvre en feuille, la
+  /// liste de largeur voulue se resserre.
   static const double largeurContenuMin =
       AppGabarit.largeurBarreLaterale + AppSpacing.respiration;
 
   /// La largeur de la liste pour une largeur recue [largeur].
   static double largeurListePour(double largeur) =>
       (largeur * partListe).clamp(largeurListe, largeurListeLarge);
+
+  /// Le nombre de colonnes de l'ecran de [context] quand l'espace recoit
+  /// [largeur], au texte de l'usager. Un telephone couche ne change pas.
+  static int colonnesDe(BuildContext context, double largeur) => colonnesPour(
+    largeur,
+    PageImmersive.telephonePaysage(context)
+        ? 1
+        : MediaQuery.textScalerOf(context).scale(16) / 16,
+  );
 
   /// La largeur de la colonne de contexte (256).
   static const double largeurContexte = AppGabarit.largeurBarreLaterale;
@@ -241,10 +268,31 @@ class _EspaceTravailAdaptatifState extends State<EspaceTravailAdaptatif> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints contraintes) {
-      final int colonnes = colonnesPour(contraintes.maxWidth);
-      return _disposer(context, colonnes, contraintes.maxWidth);
+      final double largeur = contraintes.maxWidth;
+      return _disposer(
+        context,
+        EspaceTravailAdaptatif.colonnesDe(context, largeur),
+        largeur,
+      );
     },
   );
+
+  double _largeurListe(BuildContext context, double largeur) {
+    final double? voulue = widget.largeurListeVoulue;
+    if (voulue == null) return EspaceTravailAdaptatif.largeurListePour(largeur);
+    // Un telephone couche garde la sienne.
+    if (PageImmersive.telephonePaysage(context)) return voulue;
+    final double auPlus = math.min(
+      largeur * EspaceTravailAdaptatif.partListeMax,
+      largeur -
+          EspaceTravailAdaptatif.ecartColonnes -
+          EspaceTravailAdaptatif.largeurContenuMin,
+    );
+    return math.min(
+      voulue,
+      math.max(EspaceTravailAdaptatif.largeurListe, auPlus),
+    );
+  }
 
   Widget _disposer(BuildContext context, int colonnes, double largeur) {
     final Widget? liste = widget.liste;
@@ -264,9 +312,7 @@ class _EspaceTravailAdaptatifState extends State<EspaceTravailAdaptatif> {
     // ouvert ; sinon il passe en feuille.
     final bool uneColonne = colonnes == 1;
     final bool avecListe = !uneColonne && liste != null;
-    final double largeurListe =
-        widget.largeurListeFixe ??
-        EspaceTravailAdaptatif.largeurListePour(largeur);
+    final double largeurListe = _largeurListe(context, largeur);
     const double ecart = EspaceTravailAdaptatif.ecartColonnes;
     // Le contexte n'a une colonne que s'il en reste une ET que le contenu
     // garde sa largeur minimale a cote (R-10) ; sinon il passe en feuille.
