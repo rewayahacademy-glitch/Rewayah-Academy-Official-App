@@ -548,6 +548,213 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tablette, une page debout, deux pages couchee : on tourne au '
+      'doigt ; les fleches et la place gardee suivent', (
+    WidgetTester tester,
+  ) async {
+    for (final (Size ecran, int parOuverture) in const <(Size, int)>[
+      (Size(768, 1024), 1),
+      (Size(1024, 768), 2),
+    ]) {
+      _appareil = StockagePreferencesMemoire();
+      await _ouvrir(tester, LivreClasse.apprendre, taille: ecran);
+      final String raison = '$ecran';
+      List<int> ouverture(int rang) => <int>[
+        for (int i = 1; i <= parOuverture; i++) rang * parOuverture + i,
+      ];
+      expect(_pages(tester)..sort(), ouverture(0), reason: raison);
+
+      // Un livre arabe : la suite vient de la gauche, sous le doigt.
+      await tester.fling(find.byType(PageView), const Offset(300, 0), 1200);
+      await tester.pumpAndSettle();
+      expect(_pages(tester)..sort(), ouverture(1), reason: raison);
+      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1200);
+      await tester.pumpAndSettle();
+      expect(_pages(tester)..sort(), ouverture(0), reason: raison);
+
+      // Les fleches tournent les memes pages.
+      final Finder suivante = find.bySemanticsLabel(t.eleve.coran.pageSuivante);
+      await tester.tap(suivante);
+      await tester.pumpAndSettle();
+      await tester.tap(suivante);
+      await tester.pumpAndSettle();
+      expect(_pages(tester)..sort(), ouverture(2), reason: raison);
+
+      // Un doigt pose pendant le tour d'une fleche le ramene : le numero du bas
+      // et la page montree disent la meme chose.
+      await tester.tap(suivante);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      final TestGesture doigt = await tester.startGesture(
+        tester.getCenter(find.byType(PageView)),
+      );
+      await doigt.moveBy(const Offset(-120, 0));
+      await tester.pump();
+      await doigt.moveBy(const Offset(-120, 0));
+      await tester.pump();
+      await doigt.up();
+      await tester.pumpAndSettle();
+      final List<int> la = _pages(tester)..sort();
+      expect(la, ouverture(2), reason: raison);
+      expect(
+        find.textContaining(parOuverture == 1 ? '${la.first}' : '${la.last}'),
+        findsWidgets,
+        reason: raison,
+      );
+
+      // La page lue se retrouve.
+      await tester.pump(const Duration(seconds: 1));
+      await _ouvrir(tester, LivreClasse.apprendre, taille: ecran);
+      expect(_pages(tester)..sort(), ouverture(2), reason: raison);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  // Relu le 24/12/2026 : deux touchers rapproches ne tournaient qu'une page, et
+  // « precedente » juste apres « suivante » se perdait.
+  for (final (Size ecran, int parOuverture) in const <(Size, int)>[
+    (Size(768, 1024), 1),
+    (Size(1024, 768), 2),
+  ]) {
+    Future<void> suivante(WidgetTester x) =>
+        x.tap(find.bySemanticsLabel(t.eleve.coran.pageSuivante));
+    Future<void> precedente(WidgetTester x) =>
+        x.tap(find.bySemanticsLabel(t.eleve.coran.pagePrecedente));
+    Future<void> touche(WidgetTester x) =>
+        x.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    Future<void> doigt(WidgetTester x) =>
+        x.fling(find.byType(PageView), const Offset(300, 0), 1200);
+
+    /// Les pages de l'ouverture [rang], et ce que dit le bas de l'ecran.
+    void verifier(WidgetTester tester, int rang, String raison) {
+      final List<int> pages = <int>[
+        for (int i = 1; i <= parOuverture; i++) rang * parOuverture + i,
+      ];
+      final int total = const ReglageLivre()
+          .plan(LivreClasse.apprendre)
+          .dernier;
+      expect(_pages(tester)..sort(), pages, reason: raison);
+      expect(
+        find.text(
+          parOuverture == 1
+              ? t.commun.formats.pageSur(page: pages.first, total: total)
+              : t.livresClasse.pagesSur(
+                  debut: pages.first,
+                  fin: pages.last,
+                  total: total,
+                ),
+        ),
+        findsOneWidget,
+        reason: raison,
+      );
+    }
+
+    for (final (
+          String nom,
+          List<Future<void> Function(WidgetTester)> gestes,
+          int rang,
+        )
+        in <(String, List<Future<void> Function(WidgetTester)>, int)>[
+          (
+            'deux fois suivante',
+            <Future<void> Function(WidgetTester)>[suivante, suivante],
+            2,
+          ),
+          (
+            'quatre fois suivante',
+            <Future<void> Function(WidgetTester)>[
+              suivante,
+              suivante,
+              suivante,
+              suivante,
+            ],
+            4,
+          ),
+          (
+            'suivante puis precedente',
+            <Future<void> Function(WidgetTester)>[suivante, precedente],
+            0,
+          ),
+          (
+            'deux touches du clavier',
+            <Future<void> Function(WidgetTester)>[touche, touche],
+            2,
+          ),
+          (
+            'le doigt puis suivante',
+            <Future<void> Function(WidgetTester)>[doigt, suivante],
+            2,
+          ),
+          (
+            'le doigt puis precedente',
+            <Future<void> Function(WidgetTester)>[doigt, precedente],
+            0,
+          ),
+        ]) {
+      testWidgets('$ecran : $nom, sans attendre la fin du tour', (
+        WidgetTester tester,
+      ) async {
+        for (final int ecart in <int>[
+          // Un doigt ne passe pas de la page a la fleche plus vite.
+          if (gestes.first != doigt) ...<int>[16, 30, 60],
+          100,
+          150,
+          200,
+          300,
+          400,
+        ]) {
+          _appareil = StockagePreferencesMemoire();
+          await _ouvrir(tester, LivreClasse.apprendre, taille: ecran);
+          for (final Future<void> Function(WidgetTester) geste in gestes) {
+            await geste(tester);
+            await tester.pump();
+            await tester.pump(Duration(milliseconds: ecart));
+          }
+          await tester.pumpAndSettle();
+          verifier(tester, rang, '$ecart ms');
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets(
+      '$ecran : une page choisie dans « Aller a », puis suivante sans '
+      'attendre',
+      (WidgetTester tester) async {
+        _appareil = StockagePreferencesMemoire();
+        await _ouvrir(tester, LivreClasse.apprendre, taille: ecran);
+        await suivante(tester);
+        await tester.pump();
+        await tester.tap(find.byKey(LecteurLivrePage.allerAKey));
+        await tester.pumpAndSettle();
+        final int rang = 40 ~/ parOuverture;
+        tester
+            .widget<FeuilleAllerALivre>(find.byType(FeuilleAllerALivre))
+            .onChoisir(41);
+        Navigator.of(tester.element(find.byType(FeuilleAllerALivre))).pop();
+        await tester.pumpAndSettle();
+        verifier(tester, rang, 'choisie');
+        await suivante(tester);
+        await tester.pump(const Duration(milliseconds: 30));
+        await suivante(tester);
+        await tester.pumpAndSettle();
+        verifier(tester, rang + 2, 'puis suivante');
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('ordinateur : pas de glisser a la souris, les fleches tournent', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(tester, LivreClasse.coran, taille: _ordinateur);
+    expect(find.byType(PageView), findsNothing);
+    await tester.tap(find.bySemanticsLabel(t.eleve.coran.pageSuivante));
+    await tester.pumpAndSettle();
+    expect(_pages(tester)..sort(), <int>[3, 4]);
+  }, variant: TargetPlatformVariant.desktop());
+
   testWidgets('un livre que la direction retient ne montre aucune page', (
     WidgetTester tester,
   ) async {
