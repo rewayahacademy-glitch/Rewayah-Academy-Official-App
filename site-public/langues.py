@@ -18,7 +18,7 @@ CONFIG = ROOT / "content" / "langues.json"
 
 # Nom de chaque langue ecrit dans sa propre ecriture (W3C : https://www.w3.org/International/questions/qa-navigation-select).
 NOMS = {"fr": "Français", "ar": "العربية", "en": "English", "es": "Español", "pt": "Português"}
-LOCALES = {"fr": "fr_FR", "ar": "ar_AR", "en": "en_US", "es": "es_ES", "pt": "pt_PT"}
+LOCALES = {"fr": "fr_FR", "ar": "ar_AR", "en": "en_GB", "es": "es_ES", "pt": "pt_PT"}
 DIRECTION = {"fr": "ltr", "ar": "rtl", "en": "ltr", "es": "ltr", "pt": "ltr"}
 # Libelle accessible du selecteur, dans la langue de la page.
 LIBELLE_SELECTEUR = {"fr": "Choisir la langue", "ar": "اختيار اللغة", "en": "Choose language", "es": "Elegir idioma", "pt": "Escolher idioma"}
@@ -111,6 +111,8 @@ def textes_js(langue: str) -> dict[str, str]:
 
 
 _CONNUS: dict[str, tuple[str, dict[str, bool]]] = {}
+# Les textes qu'un module porte deja dans chaque langue ({langue: {cle: texte}}), poses par build_site (les avis).
+TEXTES_DES_MODULES: list[dict[str, dict[str, str]]] = []
 
 
 def deja_traduit(texte: str, langue: str) -> bool:
@@ -134,6 +136,8 @@ def deja_traduit(texte: str, langue: str) -> bool:
         if fichier_pages(langue).exists():
             tous(remplir(json.loads(fichier_pages(langue).read_text(encoding="utf-8")).get("pages")))
         tous(list(textes_code(langue).values()))
+        for textes in TEXTES_DES_MODULES:
+            tous(list(textes.get(langue, {}).values()))
         _CONNUS[langue] = ("\n" + "\n".join(morceaux) + "\n", {})
     tout, cache = _CONNUS[langue]
     cle = _cle(texte.replace("**", ""))
@@ -141,10 +145,17 @@ def deja_traduit(texte: str, langue: str) -> bool:
         tout_code = tout + "\n" + LIBELLE_SELECTEUR[langue] + "\n" + LIBELLE_PIED[langue] + "\n"
 
         def connu(bout: str) -> bool:
-            return re.search(r"(?<![\w’'])" + re.escape(bout) + r"(?![\w’'])", tout_code) is not None
+            """Le morceau s'y trouve, en mots entiers (une recherche simple, cent fois plus rapide qu'une expression)."""
+            i = tout_code.find(bout)
+            while i >= 0:
+                autour = tout_code[i - 1:i] + tout_code[i + len(bout):i + len(bout) + 1]
+                if not any(c.isalnum() or c in "_’'" for c in autour):
+                    return True
+                i = tout_code.find(bout, i + 1)
+            return False
         # Une phrase assemblee par le code (« Publie le » + une date, un nom + « · » + une duree, une citation entre
         # guillemets, deux paragraphes colles) : chaque morceau, entre deux signes de ponctuation, est deja de cette langue.
-        bouts = [b.strip() for b in re.split(r"[·“”«»():;,.!?]|\d+\S*", cle)]
+        bouts = [b.strip() for b in re.split(r"[·“”«»():;,.!?$€£]|\d+\S*", cle)]
         bouts = [b for b in bouts if re.search(r"[A-Za-zÀ-ÿ]{3,}", b) and not re.fullmatch(r"[A-Za-z]{1,3}", b)]   # « min », « h »
         if len(bouts) > 0 and not connu(cle) and all(connu(b) for b in bouts):
             cache[cle] = True
@@ -172,8 +183,10 @@ def selecteur(langue: str, route_fr: str, disponibles: list[str], en_pied: bool 
         f'<li><a class="langue__lien" href="{route_langue(route_fr, l)}" hreflang="{l}" lang="{l}" dir="{DIRECTION[l]}"'
         f'{" aria-current=" + chr(34) + "true" + chr(34) if l == langue else ""}><span class="langue__nom">{NOMS[l]}</span>{COCHE if l == langue else ""}</a></li>'
         for l in disponibles)
-    return (f'<details class="langue" data-langue><summary class="langue__bouton" aria-label="{LIBELLE_SELECTEUR[langue]}">{GLOBE}'
-            f'<span class="langue__code" aria-hidden="true">{langue.upper()}</span></summary>'
+    # Le nom lu contient le code affiche (« Choisir la langue, FR ») : qui commande a la voix dit ce qu'il voit (WCAG 2.5.3).
+    return (f'<details class="langue" data-langue><summary class="langue__bouton" '
+            f'aria-label="{LIBELLE_SELECTEUR[langue]}{"، " if langue == "ar" else ", "}{langue.upper()}">{GLOBE}'
+            f'<span class="langue__code">{langue.upper()}</span></summary>'
             f'<ul class="langue__liste">{items}</ul></details>')
 
 
@@ -223,7 +236,7 @@ def localiser(page_html: str, langue: str, route_fr: str, origin: str, disponibl
         if langue == "ar":   # l'academie se cherche en arabe : son nom arabe dans le partage aussi
             h = h.replace('property="og:site_name" content="Rewayah Academy"', 'property="og:site_name" content="أكاديمية الرواية"', 1)
         if langue == "ar":   # la police arabe (37 Ko) n'est annoncee que sur les pages arabes
-            h = h.replace('<link rel="stylesheet"', '<link rel="preload" href="/fr/assets/noto-sans-arabic-site.woff2" as="font" type="font/woff2" crossorigin>\n  <link rel="preload" href="/fr/assets/reem-kufi-titres.woff2" as="font" type="font/woff2" crossorigin>\n  <link rel="stylesheet"', 1)
+            h = h.replace('<link rel="stylesheet"', '<link rel="preload" href="/fr/assets/noto-sans-arabic-site.woff2" as="font" type="font/woff2" crossorigin>\n  <link rel="stylesheet"', 1)
     else:
         h = h.replace('<html lang="fr"', '<html lang="fr" dir="ltr"', 1)
     if langue != "fr":
@@ -238,7 +251,10 @@ def localiser(page_html: str, langue: str, route_fr: str, origin: str, disponibl
     return h
 
 
-_SEGMENTS = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->|<[^>]+>)", re.S | re.I)
+# Une carte d'avis passe entiere, comme un script : ses mentions sont deja dans la langue de la page, et les mots de la famille
+# restent les siens, jamais traduits ni comptes comme un oubli (DECISION-AVIS-2026-10-19).
+_CARTE_AVIS = '<article class="avis-carte'
+_SEGMENTS = re.compile(rf'({_CARTE_AVIS}.*?</article>|<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->|<[^>]+>)', re.S | re.I)
 _ATTRIBUTS = re.compile(r'(\b(?:alt|aria-label|title)=")([^"]*)(")')
 _PHRASE = re.compile(r"[A-Za-zÀ-ÿ]{2,}")
 
@@ -278,7 +294,7 @@ def traduire_noeuds(page_html: str, dictionnaire: dict[str, str], manques: set[s
     morceaux = _SEGMENTS.split(page_html)
     for i, m in enumerate(morceaux):
         if i % 2:
-            if m.startswith("<") and not m.lower().startswith(("<script", "<style", "<!--")):
+            if m.startswith("<") and not m.lower().startswith(("<script", "<style", "<!--", _CARTE_AVIS)):
                 morceaux[i] = _ATTRIBUTS.sub(lambda a: a.group(1) + _html.escape(une(a.group(2), True), quote=True) + a.group(3), m)
         else:
             morceaux[i] = une(m)

@@ -6,7 +6,12 @@ const sim = require(path.join(__dirname, '..', 'styles', 'site.js'));
 
 const { donnees, cas } = JSON.parse(fs.readFileSync(0, 'utf8'));
 const sortie = cas.map((c) => {
-  if (c.montant !== undefined) return { texte: sim.formaterMontant(donnees, c.montant) };
+  if (c.montant !== undefined) {
+    if (c.langue) global.document = { documentElement: { lang: c.langue } };
+    const texte = c.pourMille ? sim.formaterPourMille(donnees, c.montant) : sim.formaterMontant(donnees, c.montant);
+    delete global.document;
+    return { texte };
+  }
   const options = { paiement: c.paiement, parrainage: c.parrainage };
   if (c.fourchette) return sim.fourchette(donnees, c.eleves, options);
   return sim.calculer(donnees, c.eleves, options);
