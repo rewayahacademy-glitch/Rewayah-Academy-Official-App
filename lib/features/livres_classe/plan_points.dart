@@ -606,6 +606,21 @@ class PlanPoints {
   /// Le milieu de la tour du phare.
   double get tour => phare.left + phare.width * _phareMilieu / phareLarge;
 
+  /// Le rayon du soleil de la maquette.
+  double get rayonSoleil => 150 * em / 330;
+
+  /// La hauteur du soleil quand il a fait la part [k] de sa course : il finit
+  /// derriere la mer. Sur un telephone couche, la consigne se lit dans le ciel :
+  /// il part plus bas, jamais derriere elle.
+  double soleil(double k) {
+    final double u = em / 330;
+    double debut = horizon - 230 * u;
+    if (forme == FormePoints.telephoneCouche) {
+      debut = math.min(horizon, math.max(debut, texte.bottom + rayonSoleil));
+    }
+    return debut + (horizon + 100 * u - debut) * k;
+  }
+
   /// L'echelle de la main qui montre.
   double get main => (em / 330).clamp(0.36, 0.72).toDouble();
 

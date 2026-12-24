@@ -306,6 +306,23 @@ void main() {
         }
       });
 
+      test('le soleil descend derriere la mer, jamais derriere un mot', () {
+        for (final String lecon in lettresDuJeu.keys) {
+          final PlanPoints plan = planDe(lecon);
+          final double r = plan.rayonSoleil;
+          expect(plan.soleil(0), lessThan(plan.soleil(1)));
+          expect(plan.soleil(1) - r, lessThan(plan.horizon));
+          expect(plan.soleil(1), greaterThan(plan.horizon));
+          if (plan.forme != FormePoints.telephoneCouche || h < 300) continue;
+          // La consigne se lit dans le ciel, au-dessus de lui.
+          expect(
+            plan.soleil(0) - r,
+            greaterThanOrEqualTo(plan.texte.bottom - 0.5),
+            reason: lecon,
+          );
+        }
+      });
+
       test('la main qui montre, une fois posee, laisse lire la consigne', () {
         for (final String lecon in lettresDuJeu.keys) {
           final PlanPoints plan = planDe(lecon);

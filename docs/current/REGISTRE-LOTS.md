@@ -66,7 +66,7 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   l'anglais des livres dessinés restent fermés jusqu'à leur relecture.
   Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
 - **LES SOURATES COURTES**, quatrième partie d'« Apprendre à lire » (pilote, 23/12/2026, 23 h 31 : « seulement ensuite : sourates
-  courtes ») : À LIVRER, branche `claude/sourates-courtes`, PR #1098, avec l'accord du pilote (24/12/2026, 5 h 29 UTC).
+  courtes ») : FUSIONNÉ (#1098, le 24/12/2026 à 10 h 44 UTC, `c8e2c0895`).
   Quatorze leçons, sept révisions, deux règles (déplacées de « Lire dans le Coran ») ; « Aller à » s'ouvre à la leçon en
   cours ; un livre corrigé se rouvre au même verset ; dans Juz 'Amma en grands mots, « quand… » garde sa réponse, sauf dans
   81:1 à 14 et 91:1 à 9, trop longs pour une page. Aucun exercice ne lit une sourate à rebours, « Lire dans le Coran » compris

@@ -2,7 +2,7 @@
 
 État au 24/12/2026. **En ligne depuis 5 h 18 UTC (PR #1096, `7e5a13251`), et ouverts aux inscrits depuis 5 h 52 UTC**, sur l'ordre du directeur : « Ouvre les cinq livres aux inscrits maintenant ». Personne ne les a encore essayés devant nous sur un vrai téléphone, et aucun enseignant ne les a relus en entier.
 
-**Arrive avec la PR #1098** : la quatrième partie d'« Apprendre à lire », « Les sourates courtes » ; « Aller à » qui s'ouvre à la leçon en cours ; un livre corrigé qui se rouvre au même verset ; dans Juz 'Amma en grands mots, « quand… » gardé avec sa réponse. Cette page les décrit déjà.
+**Avec la PR #1098, fusionnée le 24/12/2026 à 10 h 44 UTC** : la quatrième partie d'« Apprendre à lire », « Les sourates courtes » ; « Aller à » qui s'ouvre à la leçon en cours ; un livre corrigé qui se rouvre au même verset ; dans Juz 'Amma en grands mots, « quand… » gardé avec sa réponse.
 
 Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme le Moussaf actuel » ; « normalement on clique sur une couverture et c'est ouvert ».
 

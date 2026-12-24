@@ -611,13 +611,9 @@ class DecorPoints extends CustomPainter {
     final double t = moteur?.temps ?? 0;
     final double u = plan.em / 330;
     final double sol = plan.sol, mer = plan.horizon;
-    // Le soleil de la maquette : il descend derriere la mer.
     canvas.drawCircle(
-      Offset(
-        tout.left + tout.width * 0.76,
-        mer - 230 * u + 330 * u * (moteur?.soleil ?? 0),
-      ),
-      150 * u,
+      Offset(tout.left + tout.width * 0.76, plan.soleil(moteur?.soleil ?? 0)),
+      plan.rayonSoleil,
       Paint()..color = c[3],
     );
     final double clair = moteur?.nuages ?? 1;
