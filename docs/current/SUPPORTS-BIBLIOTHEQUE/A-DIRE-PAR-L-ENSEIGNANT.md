@@ -121,9 +121,7 @@ Ces pages attendent la relecture du directeur. La source de chaque ligne est dan
 ## Juz 'Amma en grands mots
 
 **Dans tout le livre.**
-- Une fin de rangée n'est pas un arrêt. Si l'élève y reprend son souffle, il repart quelques mots plus haut.
-
-**Quand les lignes vont d'un bord à l'autre** (attend la nouvelle mise en page ; pas encore dans l'application).
+- Une fin de rangée n'est pas un arrêt. Les versets se suivent, comme dans un Moushaf : la couleur change avec le verset, et son numéro le ferme. Si l'élève reprend son souffle au bout d'une rangée, il repart quelques mots plus haut.
 - Un trait plus long ne change pas la lecture. Pour que chaque ligne aille d'un bord à l'autre, certains traits entre deux lettres sont allongés, comme dans un Moushaf imprimé. On ne tient pas la voix plus longtemps.
 
 **Sourate 80, 'Abasa.**
@@ -139,5 +137,5 @@ Ces pages attendent la relecture du directeur. La source de chaque ligne est dan
 - « La-fî khousr » (verset 2) : le « la » affirme, on le dit très court. Allongé, « lâ » voudrait dire « pas ».
 
 **Sourate 109, Al-Kâfiroûn.**
-- Dans le livre des enfants (versets 2 à 5) et celui des 14 à 17 ans (versets 3 et 5), la rangée finit sur « je n'adore pas » ou « vous n'êtes pas adorateurs ». La suivante, « mâ a'boud », lue seule, pourrait dire « je n'adore pas ». On ne s'arrête jamais là ;
+- Dans le livre des enfants (versets 3 et 5), la rangée finit sur « vous n'êtes pas adorateurs ». La suivante, « mâ a'boud », lue seule, pourrait dire « je n'adore pas ». On ne s'arrête jamais là ;
   l'élève reprend le verset entier.

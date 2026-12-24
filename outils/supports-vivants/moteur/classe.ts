@@ -6,7 +6,7 @@
  * les lignes et les pages : `composer.ts`, puis `outils/supports-classe/livres`.
  */
 import { el } from "./base";
-import { ORNEMENT, polices, styleDe } from "./dessin";
+import { c, COULEURS, ORNEMENT, polices, rect, styleDe } from "./dessin";
 import { icone } from "./icones";
 import { Endroit, Lu, nomUnite, pageCoran, pageIllustree, pageLue } from "./feuilles";
 import { GARDES, pageDeGarde } from "./garde";
@@ -42,8 +42,8 @@ export class Livre {
   genre: "coran" | Lu | Livre3 = "coran"; age: Age = "enfants"; /** La page ouverte, en comptant depuis zéro ; -1 : la page de garde. */ i = 0;
   /** Les pages illustrées : la version (homme ou garçon, femme ou fille), et la parole en lettres latines avec son sens. Celle-ci est cachée aux enfants et aux adolescents, qui apprennent à lire l'arabe, tant qu'on ne la demande pas. */
   langue: Langue = "fr"; femme = false; lecture: Record<Age, boolean> = { enfants: false, adolescents: false, adultes: true };
-  /** Sur un écran sombre. */
-  sombre = false;
+  /** Sur un écran sombre ; et les couleurs des deux pages, par leur rôle. */
+  sombre = false; readonly couleurs = COULEURS;
   get illustre(): Livre3 | null { return this.genre in this.C.illustres.livres ? (this.genre as Livre3) : null; }
   /** Le livre de lecture ouvert. */
   get lecteur() { return this.genre === "voyelles" ? this.C.voyelles : this.genre === "lecture" ? this.C.lecture : this.C.lettres; }
@@ -86,7 +86,7 @@ export class Livre {
   dessiner(W: number, H: number): HTMLElement {
     const w = Math.min(W, (H * 1000) / HAUT); if (this.i < 0) return this.garde(w);
     const z = el("article", `feuille-p ${this.genre} ${this.age}`); z.style.cssText = `width:${w}px;height:${(w * HAUT) / 1000}px;${styleDe(this.sombre)}`; z.lang = this.illustre ? this.langue : this.genre === "coran" ? "ar" : "fr";
-    z.innerHTML = `<svg viewBox="0 0 1000 ${HAUT}" role="img" aria-label="${this.lieu}">${this.dessin()}</svg>`; return z;
+    z.innerHTML = `<svg viewBox="0 0 1000 ${HAUT}" role="img" aria-label="${this.lieu}">${rect(0, 0, 1000, HAUT, c.fond)}${this.dessin()}</svg>`; return z;
   }
   /** L'endroit du livre, en mots. */
   get lieu() { if (this.illustre) return this.PI[this.i].moment; if (this.genre === "coran") { const [s, , L] = this.T.P[this.i]; return `Sourate ${this.coran.find((x) => x.s === s)!.nom}, versets ${L[0][0]} à ${L.at(-1)!.at(-3)}`; } const [q, a, b] = this.PL.P[this.i], u = this.unite(q); return u.code === "A" ? u.titre! : `${nomUnite(u)}, lignes ${a} à ${b}`; }

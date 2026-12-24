@@ -20,23 +20,22 @@ const LANGUES = (option("--langues") ?? "fr").split(","), FICHIERS = [...LECTURE
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: LARGE, height: HAUT } })).newPage(); p.on("pageerror", (e) => { console.log("ERREUR", e.message.slice(0, 300)); process.exitCode = 1; });
   await p.goto(adresse); await p.waitForFunction(() => window.__classe);
-  await p.evaluate(async () => { const F = [["40px UthmanicHafs", "ب"], ["40px Taha", "\uFDFA"], ...[700, 800].map((g) => [`${g} 40px 'DM Sans'`, "a"]), ...[400, 500, 600, 700].map((g) => [`${g} 40px 'Plus Jakarta Sans'`, "a"])]; for (const [f, x] of F) { await document.fonts.load(f, x); if (!document.fonts.check(f, x)) throw new Error("police absente : " + f); } });
   await p.addScriptTag({ path: path.join(__dirname, "decrire.js") });
-  await p.evaluate(() => { const s = document.createElement("style"); s.textContent = "#sortie{position:fixed;inset:0;z-index:99999;background:#fff}#sortie>*{border-radius:0!important;box-shadow:none!important;margin:0!important}"; const z = document.createElement("div"); z.id = "sortie"; document.head.append(s); document.body.append(z); });
+  await p.evaluate(() => { const s = document.createElement("style"); s.textContent = "#sortie{position:fixed;inset:0;z-index:99999;background:#fff}#sortie>*{border-radius:0!important;margin:0!important}#sortie>*::after{display:none!important}"; const z = document.createElement("div"); z.id = "sortie"; document.head.append(s); document.body.append(z); });
   fs.mkdirSync(dossier, { recursive: true }); let total = 0; const bilan = [];
   for (const F of FICHIERS) {
     const suite = await p.evaluate(([l, a]) => { const L = window.__classe; L.genre = l; L.age = a; return [L.premier, L.total]; }, [F.livre, F.age]);
     if (FERMEES.includes(F.livre)) { for (const x of fs.readdirSync(dossier)) if (x.startsWith(`classe-${F.nom}-`)) fs.rmSync(path.join(dossier, x)); bilan.push({ nom: F.nom, premier: suite[0], pages: suite[1], livre: F.livre, age: F.age }); console.log(`${F.nom} : fermée, ${suite[1]} pages comptées, aucun fichier`); continue; }
     const D = await p.evaluate(([F, W, H]) => {
-      const L = window.__classe, z = document.querySelector("#sortie"), X = window.__decrire; X.vide(); L.genre = F.livre; L.age = F.age; L.femme = !!F.femme; const versions = {};
-      const lieu = () => { const i = L.i; if (L.illustre) return [L.moments.filter(([k]) => k <= i).length - 1]; if (L.genre === "coran") { const [s, l] = L.T.P[i]; return [s, l[0][0], l.at(-1).at(-3)]; } return L.PL.P[i]; };
-      const refs = () => { if (L.illustre || L.genre === "coran") return []; const [q, a, b] = L.PL.P[L.i], P = L.unites[q - 1].phrases ?? {}, G = []; for (let i = a; i <= b; i++) if (P[i]) { const [s, v] = P[i].split(":").map(Number), d = G.at(-1); if (d && d[0] === s && d[2] === v - 1) d[2] = v; else G.push([s, v, v]); } return G; };
+      const L = window.__classe, z = document.querySelector("#sortie"), X = window.__decrire; X.vide(L.couleurs); L.genre = F.livre; L.age = F.age; L.femme = !!F.femme; const versions = {};
+      const lieu = () => { const i = L.i; if (L.illustre) return [L.moments.filter(([k]) => k <= i).length - 1]; if (L.genre === "coran") { const [s, , l] = L.T.P[i]; return [s, l[0][0], l.at(-1).at(-3)]; } const [q, a, b] = L.PL.P[i]; return [L.unites.findIndex((u) => u.s === q) + 1, a, b]; };
+      const refs = () => { if (L.illustre || L.genre === "coran") return []; const [q, a, b] = L.PL.P[L.i], P = L.unite(q).phrases ?? {}, G = []; for (let i = a; i <= b; i++) if (P[i]) { const [s, v] = P[i].split(":").map(Number), d = G.at(-1); if (d && d[0] === s && d[2] === v - 1) d[2] = v; else G.push([s, v, v]); } return G; };
       for (const [nom, o] of F.versions) {
         L.langue = o.langue ?? "fr"; L.lecture[F.age] = !!o.lecture; const pages = [];
         for (L.i = 0; L.i < L.total; L.i++) { z.textContent = ""; const f = L.dessiner(W, H); z.append(f); const r = refs(); pages.push({ l: lieu(), ...(r.length ? { v: r } : {}), o: X.page(f) }); }
         versions[nom] = { pages, ...(L.illustre ? { chapitres: L.moments.map(([i, m]) => [m, i + 1]) } : {}) };
       }
-      const chapitres = L.illustre ? undefined : L.genre === "coran" ? Object.entries(L.T.debuts).map(([s, d]) => { const S = L.coran.find((x) => x.s === Number(s)); return [Number(s), d, S.nom, S.titre]; }).sort((a, b) => b[0] === 1 ? 1 : a[0] === 1 ? -1 : a[1] - b[1]) : L.unites.map((u) => [u.code, u.titre ?? "", u.lettres ?? "", L.PL.debuts[u.s]]);
+      const chapitres = L.illustre ? undefined : L.genre === "coran" ? Object.entries(L.T.debuts).map(([s, d]) => { const S = L.coran.find((x) => x.s === Number(s)); return [Number(s), d, S.nom, S.titre]; }).sort((a, b) => b[0] === 1 ? 1 : a[0] === 1 ? -1 : a[1] - b[1]) : L.unites.map((u) => [u.code, u.code === "A" ? "" : u.titre ?? "", u.lettres ?? "", L.PL.debuts[u.s]]);
       return { format: 1, livre: F.livre, age: F.age, ...(F.livre in L.C.illustres.livres ? { personne: F.femme ? "f" : "h" } : {}), l: W, h: H, ...X.resultat(), ...(chapitres ? { chapitres } : {}), versions };
     }, [F, LARGE, HAUT]);
     const texte = JSON.stringify(D), emp = crypto.createHash("sha256").update(texte).digest("hex"), nom = `classe-${F.nom}-${emp.slice(0, 8)}.json`;
