@@ -46,6 +46,10 @@ cloche »). Les règles communes du canevas valent aussi.
 9. **États obligatoires**, à 390, 1280 et 1440, clair et sombre, fr et ar : fermé, ouvert, chargement (squelette), vide
    (une phrase par onglet), erreur (cause et « إعادة المحاولة »), hors ligne, page suivante en cours, élément fermé
    (disparition animée, « تراجع » pendant 5 s), tout lu.
+10. **La page d'une classe ne montre que les annonces publiées pour cette classe** (directeur, 24/12/2026 : « Ça fait
+    plus de 10 fois que je demande de rectifier cette page, dis-moi pourquoi les annonces ici ? »). Les annonces de toute
+    l'académie ont une seule place, la cloche. Sans annonce de la classe : ni titre, ni compteur, ni phrase ; qui peut
+    publier garde « Publier une annonce », les autres ne voient rien. Vaut pour l'enseignant, l'élève et le parent.
 10. **Rien d'étiré sur ordinateur** ; largeur de lecture 800 au plus pour la page complète.
 
 ## 2. Le contrat (serveur vers écrans)

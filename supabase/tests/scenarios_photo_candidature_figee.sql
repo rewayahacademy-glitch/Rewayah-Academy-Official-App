@@ -161,8 +161,22 @@ SELECT pg_temp.vrai(pg_temp.vus(pg_temp.p('02'), 'teacher', pg_temp.p('01')) = 0
   'd1 : un AUTRE candidat ne voit aucun fichier du dossier d''un candidat');
 SELECT pg_temp.vrai(pg_temp.vus(pg_temp.p('03'), 'teacher', pg_temp.p('01')) = 0,
   'd2 : un AUTRE enseignant (actif, sans lien) ne voit aucun fichier du dossier d''un candidat');
-SELECT pg_temp.vrai(pg_temp.vus(pg_temp.p('07'), 'guardian', pg_temp.p('01')) = 0,
-  'd3 : un tuteur sans lien ne voit aucun fichier du dossier d''un candidat');
+-- « Nos enseignants » (directeur, 03/12/2026, 20261212100000) : une famille voit la photo d'affichage d'un candidat en
+-- cours ; jamais celle, figee, de son dossier quand elle est differente.
+CREATE FUNCTION pg_temp.voit(p_id uuid, p_role text, p_nom text) RETURNS boolean
+LANGUAGE plpgsql AS $$
+DECLARE v boolean;
+BEGIN
+  PERFORM pg_temp.qui(p_id, p_role);
+  EXECUTE 'SET LOCAL ROLE authenticated';
+  SELECT EXISTS (SELECT 1 FROM storage.objects WHERE bucket_id = 'photos_enseignants' AND name = p_nom) INTO v;
+  EXECUTE 'RESET ROLE';
+  RETURN v;
+END $$;
+SELECT pg_temp.vrai(pg_temp.vus(pg_temp.p('07'), 'guardian', pg_temp.p('01')) = 1
+  AND pg_temp.voit(pg_temp.p('07'), 'guardian', pg_temp.p('01') || '/2.jpg')
+  AND NOT pg_temp.voit(pg_temp.p('07'), 'guardian', pg_temp.p('01') || '/1.jpg'),
+  'd3 : un tuteur sans lien voit la photo d''affichage du candidat, jamais la photo figee de son dossier');
 SELECT pg_temp.vrai(pg_temp.vus(pg_temp.p('01'), 'teacher', pg_temp.p('01')) = 2,
   'd4 : le candidat voit ses propres fichiers (photo du dossier et photo d''affichage)');
 -- FAIT CONNU, non modifie par cette migration : la lecture du SEAU par la

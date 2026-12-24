@@ -10,14 +10,12 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
-import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/section_header.dart';
-import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/vue_etat_communication.dart';
 import 'carte_annonce_classe.dart';
 import 'port_annonces.dart';
@@ -34,15 +32,15 @@ import 'port_annonces.dart';
 ///
 /// **Ce que l'emplacement rend, etat par etat** (COM-ANN-1) :
 ///
-/// - chargement : la section et un squelette d'une carte (revue COM-R,
-///   R-24) : l'emplacement ne surgit pas d'un coup quand la lecture arrive ;
+/// - chargement : rien. Presque aucune Classe n'a d'annonce : un titre qui
+///   parait puis s'en va est pire qu'une annonce qui arrive ;
 /// - capacite indisponible (port neutre de production, COM-BR-10) : rien.
 ///   Aucune source d'annonces n'existe avant BR-1 : l'Espace Classe ne
 ///   promet pas d'annonces et ne montre pas de faux vide ;
 /// - echec de lecture : la section et son erreur, avec « Reessayer » ; hors
 ///   ligne (`horsLigneProvider`, suivi), l'etat hors ligne a la place ;
 /// - aucune annonce : rien pour qui ne peut que lire ; pour qui peut publier,
-///   la section, la phrase du vide et « Publier une annonce » ;
+///   « Publier une annonce » seul, sans titre, compteur ni phrase ;
 /// - des annonces : la section et une carte par annonce
 ///   (`CarteAnnonceClasse`, sans « Ouvrir la Classe » : on y est deja).
 ///
@@ -76,11 +74,6 @@ class AnnoncesDeClasse extends ConsumerStatefulWidget {
   /// La cle de la section, pour les tests.
   static const ValueKey<String> cleSection = ValueKey<String>(
     'annonces-de-classe',
-  );
-
-  /// La cle du squelette de chargement, pour les tests.
-  static const ValueKey<String> cleChargement = ValueKey<String>(
-    'annonces-de-classe-chargement',
   );
 
   /// La cle du lien « Publier une annonce ».
@@ -253,48 +246,23 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
         ],
       );
     }
-    // Chargement : la section et la forme d'une carte.
-    return Column(
-      key: AnnoncesDeClasse.cleChargement,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        SectionHeader(titre: a.section),
-        Ecart.vMd,
-        Semantics(
-          label: t.com.socle.composants.etats.chargement,
-          child: const ExcludeSemantics(child: Skeleton.liste(lignes: 1)),
-        ),
-      ],
-    );
+    return null;
   }
 
   Widget? _annonces(BuildContext context, AnnoncesDeLaClasse vue) {
     final a = t.com.annonces;
     final bool publier = vue.peut(CapaciteAnnonces.publier);
     if (vue.annonces.isEmpty && !publier) return null;
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
     final String? retour = _retour;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        SectionHeader(
-          titre: a.section,
-          compteur: vue.annonces.isEmpty ? null : vue.annonces.length,
-        ),
-        Ecart.vMd,
-        if (vue.annonces.isEmpty)
-          Text(
-            a.videPublier,
-            style: palette.inkMuted.applyTo(
-              textes.bodyMedium ?? const TextStyle(),
-            ),
-          ),
         // Des annonces independantes : des cartes detachees, separees de 16
         // (K-55), jamais collees.
-        if (vue.annonces.isNotEmpty)
+        if (vue.annonces.isNotEmpty) ...<Widget>[
+          SectionHeader(titre: a.section, compteur: vue.annonces.length),
+          Ecart.vMd,
           PileCartes(
             children: <Widget>[
               for (final AnnonceClasse annonce in vue.annonces)
@@ -306,12 +274,13 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
                 ),
             ],
           ),
+        ],
         if (retour != null) ...<Widget>[
           Ecart.vSm,
           LocalFeedback(message: retour, nature: NatureAvis.echec),
         ],
         if (publier) ...<Widget>[
-          Ecart.vSm,
+          if (vue.annonces.isNotEmpty) Ecart.vSm,
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: LienFleche(

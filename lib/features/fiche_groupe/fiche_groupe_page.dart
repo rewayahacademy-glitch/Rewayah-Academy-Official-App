@@ -309,6 +309,7 @@ class _CorpsState extends ConsumerState<_Corps> {
       emplacement: SlotBibliotheque(groupeId: groupe.id),
       titre: t.enseignant.ficheGroupe.ressourcesTitre,
       limite: 3,
+      ecartAvant: Ecart.vSection,
     );
     // Rendue seulement quand le serveur (ou la demonstration) la fournit.
     final ProgressionCompacte? avancement = ref.watch(
@@ -385,7 +386,6 @@ class _CorpsState extends ConsumerState<_Corps> {
         Ecart.vSection,
         _ProgressionClasse(valeur: avancement),
       ],
-      Ecart.vSection,
       ressources,
       // Les emplacements des Communications (annonces de la Classe, entree des
       // Messages), vides tant que leurs voies ne les remplissent pas ; en fin
