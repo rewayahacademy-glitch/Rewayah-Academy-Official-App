@@ -94,6 +94,32 @@ Future<void> _suivante(WidgetTester tester) async {
 int? _gardee(FauxMaLecture compte, LivreClasse livre) =>
     PlaceLivre.depuis(compte.moi.places[livre.ressourceId]?.endroit)?.page;
 
+/// Ce que la carte dit de chaque place : sa page, et l'endroit en mots.
+Future<List<(String?, String?)>> _cartes(
+  WidgetTester tester,
+  FauxMaLecture compte,
+  List<PlaceLecture> places,
+) async {
+  List<(String?, String?)> dits = const <(String?, String?)>[];
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pumpWidget(
+    hoteCapture(
+      Consumer(
+        builder: (BuildContext _, WidgetRef ref, Widget? _) {
+          dits = <(String?, String?)>[
+            for (final PlaceLecture p in places)
+              (pageEnMots(ref, p), endroitEnMots(ref, p)),
+          ];
+          return const SizedBox.shrink();
+        },
+      ),
+      surcharges: lecteurConnecte(compte: compte, appareil: _appareil),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return dits;
+}
+
 void main() {
   servirLeTexteDuCoran();
   setUp(() => _appareil = StockagePreferencesMemoire());
@@ -347,45 +373,22 @@ void main() {
         await _ouvrir(tester, livre, compte);
         expect(_page(tester).numero, ici);
 
-        // Ce que dit la carte : la page d'aujourd'hui, et son moment.
-        String? dite;
-        String? endroit;
-        await tester.pumpWidget(
-          hoteCapture(
-            Consumer(
-              builder: (BuildContext _, WidgetRef ref, Widget? _) {
-                dite = pageEnMots(ref, garde);
-                endroit = endroitEnMots(ref, garde);
-                return const SizedBox.shrink();
-              },
-            ),
-            surcharges: lecteurConnecte(compte: compte, appareil: _appareil),
-          ),
+        // Ce que dit la carte : la page d'aujourd'hui, et le meme endroit que
+        // pour une place d'aujourd'hui.
+        final List<(String?, String?)> dits = await _cartes(
+          tester,
+          compte,
+          <PlaceLecture>[garde, _arrete(livre, ici)],
         );
-        await tester.pumpAndSettle();
         expect(
-          dite,
+          dits.first.$1,
           t.commun.formats.pageSur(
             page: ici,
             total: const ReglageLivre().plan(livre).dernier,
           ),
         );
-        expect(endroit, isNotEmpty);
-        // Une place d'aujourd'hui, a la meme page, dit le meme endroit.
-        String? temoin;
-        await tester.pumpWidget(
-          hoteCapture(
-            Consumer(
-              builder: (BuildContext _, WidgetRef ref, Widget? _) {
-                temoin = endroitEnMots(ref, _arrete(livre, ici));
-                return const SizedBox.shrink();
-              },
-            ),
-            surcharges: lecteurConnecte(compte: compte, appareil: _appareil),
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(endroit, temoin);
+        expect(dits.first.$2, isNotEmpty);
+        expect(dits.first, dits.last);
       });
     }
 
