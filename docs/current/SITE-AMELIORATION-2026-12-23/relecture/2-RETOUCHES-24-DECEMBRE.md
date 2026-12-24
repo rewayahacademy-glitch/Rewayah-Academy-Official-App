@@ -84,7 +84,9 @@ Contact, Avis, Articles (la liste), Autres chemins, Protection des enfants, Acce
 | código quadrado | código QR | Page « Vérifier un document » : personne ne dit « code carré » en portugais |
 | Impressão digital do texto | Impressão digital | Même page |
 
-## Une phrase française, en passant
+## Deux mots français, en passant
+
+Sur « Vérifier un document », « code carré » devient « QR code » : c'est le mot de l'application (« Scanner le QR code »), et celui des quatre autres langues.
 
 Sur « Annulation et remboursement » : « Une place manquée n'est pas remboursée : elle est réservée pour l'élève dans une Classe fixe » devient « Une séance manquée n'est pas
 remboursée : la place reste réservée à l'élève dans une Classe fixe ». On manque une séance, pas une place. La règle ne change pas : les quatre autres langues et la page Tarifs le

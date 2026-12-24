@@ -25,7 +25,7 @@ TEXTES: dict[str, dict] = {
     "fr": {
         "titre": "Vérifier un document",
         "intro": "Certificat, reçu, contrat ou carte de membre : saisissez le code écrit sur le document, "
-                 "ou scannez son code carré.",
+                 "ou scannez son QR code.",
         "champ": "Code du document", "aide": "12 lettres et chiffres, par exemple 7K2M-9QXR-4TBD",
         "bouton": "Vérifier", "attente": "Vérification", "incomplet": "Un code a 12 lettres et chiffres. Recopiez-le en entier.",
         "sans_js": "Cette page a besoin de JavaScript pour lire le code. Sans lui, écrivez-nous depuis la page Contact.",
@@ -127,7 +127,7 @@ TEXTES: dict[str, dict] = {
     "es": {
         "titre": "Verificar un documento",
         "intro": "Certificado, recibo, contrato o carné de miembro: escriba el código que figura en el documento, o escanee su código "
-                 "cuadrado.",
+                 "QR.",
         "champ": "Código del documento", "aide": "12 letras y cifras, por ejemplo 7K2M-9QXR-4TBD",
         "bouton": "Verificar", "attente": "Verificando", "incomplet": "Un código tiene 12 letras y cifras. Cópielo entero.",
         "sans_js": "Esta página necesita JavaScript para leer el código. Sin él, escríbanos desde la página de contacto.",
@@ -200,13 +200,13 @@ TEXTES: dict[str, dict] = {
 PLUS: dict[str, dict] = {
     "fr": {
         "scan": {
-            "bouton": 'Scanner le code carré',
-            "consigne": 'Placez le code carré du document dans le cadre.',
+            "bouton": 'Scanner le QR code',
+            "consigne": 'Placez le QR code du document dans le cadre.',
             "photo": 'Choisir une photo',
             "fermer": 'Fermer la caméra',
-            "refus": 'La caméra n’a pas pu s’ouvrir. Autorisez-la pour ce site, ou choisissez une photo du code carré.',
-            "rien": 'Aucun code carré lisible sur cette photo. Prenez-la de plus près, bien droite.',
-            "autre": 'Ce code carré ne mène pas à Rewayah Academy : ce document ne vient pas de nous. Au moindre doute, écrivez-nous.',
+            "refus": 'La caméra n’a pas pu s’ouvrir. Autorisez-la pour ce site, ou choisissez une photo du QR code.',
+            "rien": 'Aucun QR code lisible sur cette photo. Prenez-la de plus près, bien droite.',
+            "autre": 'Ce QR code ne mène pas à Rewayah Academy : ce document ne vient pas de nous. Au moindre doute, écrivez-nous.',
         },
         "lignes": {
             "academie": 'Signé pour l’académie par',

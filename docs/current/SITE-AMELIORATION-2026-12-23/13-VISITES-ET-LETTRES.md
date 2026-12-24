@@ -1,6 +1,6 @@
-# La règle des visites lue dans les réglages, et l'image des lettres sans personnage
+# La suite des lots 1 à 5 : les visites, l'image des lettres, les autres langues
 
-Deux demandes du pilote, le 24/12/2026, après les lots 1 à 5 (#1110) ; plus une alerte du contrôle de sécurité et un petit défaut d'image trouvés en chemin.
+Les demandes du pilote du 24/12/2026, après la fusion de #1110. Une alerte du contrôle de sécurité, un défaut d'image et une phrase devenue fausse ont été trouvés en chemin.
 
 ## D'abord, ce qui est faux, bloqué ou pas prouvé
 
@@ -9,7 +9,7 @@ Deux demandes du pilote, le 24/12/2026, après les lots 1 à 5 (#1110) ; plus un
 2. **L'ordre compte : le site d'abord, la base ensuite.** La version du site qui est en ligne aujourd'hui refuse toute clé qu'elle ne connaît pas dans la réponse des
    tarifs, et reprendrait son fichier de prix de secours. La clé ne s'installe qu'une fois cette version en ligne.
 3. **La nouvelle image des lettres attend l'accord du directeur.** Aucune lettre ne la montre, aucun envoi n'est préparé.
-4. **Personne d'arabophone n'a relu** les nouvelles phrases arabes de la règle (celles d'aujourd'hui n'ont pas changé d'un mot).
+4. **Aucune personne dont c'est la langue n'a relu** l'arabe, l'anglais, l'espagnol ni le portugais.
 
 ## 1. Les visites d'un parent pendant une séance
 
@@ -19,7 +19,7 @@ Le jour où la direction aurait changé ce réglage, le site aurait menti dans c
 | | Avant | Maintenant |
 | :-- | :-- | :-- |
 | D'où viennent les nombres | Écrits à la main, 25 fois | Des réglages de la direction, lus à chaque mise en ligne du site |
-| Ce que lit une famille aujourd'hui | « deux visites de deux minutes au plus par séance, soit quatre minutes au plus » | La même phrase, au mot près, dans les cinq langues |
+| Ce que lit une famille aujourd'hui | « deux visites de deux minutes au plus par séance, soit quatre minutes au plus » | La même phrase, au mot près ; en anglais, une tournure plus légère, le même sens |
 | Si la direction passe à trois visites d'une minute | Rien ne change, le site a tort | « trois visites d'une minute au plus par séance, soit trois minutes au plus », sur les cinq pages et dans les cinq langues |
 | Si la direction ferme l'observation | Rien ne change, le site a tort | « quelques minutes par séance », sans aucun nombre, toujours après « quand la classe est ouverte à l'observation » |
 
@@ -73,16 +73,46 @@ analyseur (`tests/balises.py`), et un essai refuse qu'on en réécrive une.
 À certaines largeurs, un trait gris apparaissait entre l'écran et le socle de l'ordinateur, sur l'accueil et sur Cours. Il a disparu aux 132 largeurs et aux cinq finesses
 d'écran essayées.
 
+## 5. L'anglais, l'espagnol et le portugais relus phrase par phrase
+
+Une cinquantaine de phrases réécrites, chacune avec l'avant, l'après et la raison : `relecture/2-RETOUCHES-24-DECEMBRE.md`. Le plus important : en espagnol et en portugais, la
+question « L'élève est-il seul avec l'enseignant ? » s'entendait comme une inquiétude pour l'enfant. Elle demande maintenant si les cours sont individuels. Les articles du
+directeur n'ont pas été relus, exprès.
+
+## 6. Une mention légale redevenue vraie
+
+Les mentions légales disaient que les images du site sont des illustrations. Il n'y en a plus depuis #1110. Elles disent maintenant, dans les cinq langues, que les photos sont celles
+des fondateurs et que les écrans sont de vraies captures de l'application (version 2026-12-v1, registre de marque M-30 et M-37).
+
+## 7. Le site réel, comparé aux planches de #1110
+
+**Il est identique.** Ce qui diffère des planches envoyées au pilote : les cinq vrais avis à la place des avis inventés pour la mise en page. Rien d'autre.
+
+| Contrôle, le 24/12 | Résultat |
+| :-- | :-- |
+| Les 301 fichiers de la version fusionnée, lus un par un sur le domaine (14 h 19 UTC) | 299 identiques octet pour octet, aucun différent. Les deux autres, la page d'erreur et les réglages de l'hébergeur, n'ont pas d'adresse : c'est normal |
+| Les 120 pages de cette version, à 360, 1280 et 1440 points | Aucun débordement, aucune image manquante |
+| Le vrai site ouvert depuis un autre réseau que le mien : les cinq accueils au format téléphone, l'arabe à 1280, le français à 1440 (14 h 36 UTC) | Tout s'ouvre, aux mêmes dimensions que mes planches, au point près |
+
+**À savoir.** Le navigateur automatique qui prend mes vues est maintenant refusé par l'hébergeur : un écran blanc, « Point de contrôle de sécurité Vercel ». Il a ouvert des centaines
+de pages en deux jours. Je n'ai pas cherché à passer outre. À la même minute, un client simple passe depuis la même adresse, et un navigateur passe depuis un autre réseau : la barrière
+vise mon robot, pas les visiteurs. Ce n'est pas prouvé sur un vrai téléphone. Si une famille dit avoir vu cet écran, il faut nous le dire tout de suite.
+
 ## Ce qui bouge par rapport au site actuel
 
 | Page | Ce qui bouge | Pourquoi |
 | :-- | :-- | :-- |
 | Accueil et Cours, cinq langues | Le trait gris de l'ordinateur disparaît | Un défaut |
-| Toutes les autres pages | Rien | |
+| Vingt-trois pages en anglais, en espagnol et en portugais | Des phrases, jamais leur place | Elles suivaient l'ordre du français |
+| Vérifier un document, en français, en espagnol et en portugais | « Code carré » devient « QR code » (« código QR ») | Le mot de l'application, et le seul que l'on emploie |
+| Mentions légales, cinq langues | Une phrase et la date de version | Elle était devenue fausse |
+| Annulation et remboursement, en français | « Une place manquée » devient « une séance manquée » | On manque une séance ; les autres langues le disaient |
+| Tout le reste, dont le français et l'arabe | Rien | |
 
 ## Preuves
 
-- Avec la règle d'aujourd'hui, le site construit est identique octet pour octet à celui de #1110, au trait gris près (dix pages).
+- Avant la relecture des langues, le site construit était identique octet pour octet à celui de #1110, au trait gris près (dix pages) : lire la règle dans les réglages ne change
+  aucun mot.
 - Avec trois visites d'une minute, puis l'observation fermée : 25 pages changent, les bonnes, dans les cinq langues, et aucune ne garde l'ancienne phrase.
 - La version en ligne refuse bien la clé, la nouvelle l'accepte : essayé sur les deux.
 - L'image des lettres a été montée dans la vraie lettre, avec le gabarit des courriels de l'application, à l'ordinateur et au téléphone, avant et après.
