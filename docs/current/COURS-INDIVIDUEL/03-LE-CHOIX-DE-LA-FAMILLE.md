@@ -115,5 +115,5 @@ nombre manquant : aucun nombre. Les prix et les droits ne changent pas ; l'appli
 La règle : un avis se vérifie après la validation de l'opération, quand il part vraiment (`scenarios_avis_cours_individuel.sql`). Le premier lot ne
 regardait pas jusque-là, et disait à tort que l'enseignant ne recevait rien.
 
-Migration `20261226371000_avis_cours_individuel.sql`, md5 `347930001602fe3293935be1a1f1b232`, après les deux précédentes. 0 DELETE, 0 DROP, 0 TRUNCATE ;
+Migration en deux morceaux qui se vérifient, après toutes les précédentes : `20261226371000_avis_cours_individuel_01.sql` (md5 `ce09826f38d5ceacb481b1efbcccac25`), puis `20261226371005_avis_cours_individuel_02.sql` (md5 `2bfa60ddef7c7ad84dbcefecf9050696`). 0 DELETE, 0 DROP, 0 TRUNCATE ;
 cinq fonctions réécrites, chacune comparée à celle attendue. Remettre en ligne ensuite les fonctions `push` et `courriel`.
