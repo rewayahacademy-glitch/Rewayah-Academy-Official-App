@@ -31,18 +31,20 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
   une seule flèche de retour avant d'observer. Non prouvé : rien sur un vrai téléphone ; les noms des couvertures ne sont
   pas relus par le directeur. Captures : `docs/current/captures/E2E/MOUSHAF-2312/`.
 - **LIVRES DE CLASSE** (directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme le Moussaf actuel » ;
-  « les supports doivent être en ligne illico ») : LIVRÉ (#1096, fusionnée le 24/12/2026 à 5 h 18 UTC, `7e5a13251`), **les
-  livres encore fermés** : la direction les voit, personne d'autre. Cinq livres (Juz 'Amma en grands mots, Apprendre à lire,
-  Les ablutions, La prière, Les invocations quotidiennes), trois tailles, la feuille « À dire » de l'enseignant. Migrations
-  installées et vérifiées par le pilote : `20261226280000` (cinq livres, fermés) et `20261226280200` (directeur, 24/12/2026 :
-  « Oui, Juz 'Amma reste ouvert comme le Coran complet », même sans accès payé). **Pas installée** : `20261226280100`, qui les
-  ouvre d'un coup aux inscrits, après le regard du directeur. **Non prouvé** sur un vrai téléphone. « Lire avec les voyelles »
-  et l'anglais des livres dessinés restent fermés jusqu'à leur relecture.
+  « les supports doivent être en ligne illico ») : LIVRÉ (#1096, fusionnée le 24/12/2026 à 5 h 18 UTC, `7e5a13251`), **ouverts
+  aux inscrits depuis 5 h 52 UTC** (directeur, 24/12/2026 : « Ouvre les cinq livres aux inscrits maintenant »). Cinq livres
+  (Juz 'Amma en grands mots, Apprendre à lire, Les ablutions, La prière, Les invocations quotidiennes), trois tailles, la
+  feuille « À dire » de l'enseignant. Les trois migrations sont installées et vérifiées par le pilote : `20261226280000` (cinq
+  livres, fermés), `20261226280200` (directeur, 24/12/2026 : « Oui, Juz 'Amma reste ouvert comme le Coran complet », même sans
+  accès payé), `20261226280100` (ouverts aux inscrits). **Non prouvé** sur un vrai téléphone. « Lire avec les voyelles » et
+  l'anglais des livres dessinés restent fermés jusqu'à leur relecture.
   Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
 - **LES SOURATES COURTES**, quatrième partie d'« Apprendre à lire » (pilote, 23/12/2026, 23 h 31 : « seulement ensuite : sourates
-  courtes ») : À LIVRER, branche `claude/sourates-courtes`, PR en brouillon, avec l'accord du pilote (24/12/2026, 5 h 29 UTC).
-  Quatorze leçons, sept révisions, deux règles ; « Aller à » s'ouvre à la leçon en cours. Aucune migration. **Non prouvé** :
-  aucun enseignant ne l'a relue, rien sur un vrai téléphone. Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
+  courtes ») : À LIVRER, branche `claude/sourates-courtes`, PR #1098, avec l'accord du pilote (24/12/2026, 5 h 29 UTC).
+  Quatorze leçons, sept révisions, deux règles (déplacées de « Lire dans le Coran ») ; « Aller à » s'ouvre à la leçon en
+  cours ; un livre corrigé se rouvre au même verset ; dans Juz 'Amma en grands mots, « quand… » garde sa réponse, sauf dans
+  81:1 à 14 et 91:1 à 9, trop longs pour une page. Aucune migration. **Non prouvé** : aucun enseignant ne l'a relue, rien sur
+  un vrai téléphone. Voir `docs/current/SUPPORTS-BIBLIOTHEQUE/DANS-L-APPLICATION.md`.
 - **LIVRAISONS DU 22/12/2026 (dernière passe avant le lancement).** Livraison 1 : LIVRÉ (#1047), migration `20261222010000` installée. Livraison 2 (liens de promotion, appareils des enfants, messages, carte de membre, cours individuel) : LIVRÉ (#1049), six migrations installées, empreintes identiques aux fichiers. Livraison 3 (Mes documents, papiers de l'académie, lecture globale LG, WhatsApp officiel) : LIVRÉ (#1050), deux migrations installées (`20261222700000`, `20261222800000`), empreintes identiques aux fichiers. **Non prouvé** : aucun reçu (il faut un premier vrai paiement), le premier cours sur la salle corrigée. **Remis à plus tard, avec sa raison** : le candidat qui lit et supprime ses données (LG-11 : étude juridique) ; le Studio des invités (maquettes à valider par le directeur).
 - **LIVRAISON 4 DU 22/12/2026** (branche `claude/livraison-4-1222`) : ménage du code (165 déclarations mortes, environ
   10 000 lignes de commentaires), premier chargement (`PREMIER-CHARGEMENT-2026-12-22.md`), l'application se surveille

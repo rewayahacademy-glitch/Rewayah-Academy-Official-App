@@ -10,38 +10,38 @@ import 'livre_classe.dart' show FichierLivre;
 const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
   'coran-enfants': FichierLivre(
     premier: 1,
-    pages: 141,
+    pages: 139,
     ressource: RessourceLivre(
       id: 'classe/coran-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-enfants-47618cd4.json'),
+      source: SourceWeb('livres/classe-coran-enfants-d5318a0a.json'),
       empreinte:
-          '47618cd45558927e6ea856820656ba9def38e0d8b62229ac0c7eaac2d83019c5',
-      taille: 239984,
+          'd5318a0ad4cccde2c70d1bcae5409a674040970124c3ff56d622cdcb7485402a',
+      taille: 239280,
     ),
   ),
   'coran-adolescents': FichierLivre(
     premier: 1,
-    pages: 114,
+    pages: 113,
     ressource: RessourceLivre(
       id: 'classe/coran-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-adolescents-53963503.json'),
+      source: SourceWeb('livres/classe-coran-adolescents-d4b3a402.json'),
       empreinte:
-          '53963503c21144a8be6c5ec8d2a7b35c308ec4c798064077218fd4639f883088',
-      taille: 227157,
+          'd4b3a4024fbe323e85d46d7f563e7c59601c58b7744e671896d024bad5c80dcb',
+      taille: 226814,
     ),
   ),
   'coran-adultes': FichierLivre(
     premier: 1,
-    pages: 74,
+    pages: 75,
     ressource: RessourceLivre(
       id: 'classe/coran-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-coran-adultes-2341aed7.json'),
+      source: SourceWeb('livres/classe-coran-adultes-0ec47b97.json'),
       empreinte:
-          '2341aed74a97cb6ecb081fcb37067227c4458c13c53bcd4c38660dcb4d91bafe',
-      taille: 216245,
+          '0ec47b974b854ed8b85e99f811746eca31e5e0295eff49ad8c44a64b9c4fd9f7',
+      taille: 216436,
     ),
   ),
   'lettres-enfants': FichierLivre(

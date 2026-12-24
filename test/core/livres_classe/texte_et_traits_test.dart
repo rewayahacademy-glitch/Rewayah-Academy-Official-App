@@ -149,6 +149,65 @@ bool attendSonAlors(List<List<String>> versets) {
   return false;
 }
 
+/// Ce qui reste en suspens d'un verset a l'autre : la sourate, le premier
+/// verset, celui qui repond. Une page ne finit pas entre les deux (relecture du
+/// pilote, 24/12/2026 : « quand viendra la catastrophe », 79:34).
+///
+/// « Quand… » d'abord ; en 84:5, la reponse est seulement entendue. Puis les
+/// serments, jusqu'a ce qu'ils jurent ; et « celui qui empeche / un serviteur
+/// qui prie » (96:9).
+const List<(int, int, int)> _enSuspens = <(int, int, int)>[
+  (79, 34, 37),
+  (80, 33, 37),
+  (81, 1, 14),
+  (82, 1, 5),
+  (84, 1, 5),
+  (89, 21, 23),
+  (99, 1, 4),
+  (100, 9, 11),
+  (110, 1, 3),
+  (81, 15, 19),
+  (84, 16, 19),
+  (85, 1, 4),
+  (86, 1, 4),
+  (86, 11, 13),
+  (89, 1, 5),
+  (90, 1, 4),
+  (91, 1, 9),
+  (92, 1, 4),
+  (93, 1, 3),
+  (95, 1, 4),
+  (96, 9, 10),
+  (100, 1, 6),
+  (103, 1, 2),
+];
+
+/// Les « quand » qui ont leur reponse dans leur verset : « quand tu es libre,
+/// leve-toi » (94:7) ; et le `إذا` qui dit « et voici » (79:14).
+const Set<(int, int)> _quandEntiers = <(int, int)>{
+  (79, 14),
+  (83, 3),
+  (83, 13),
+  (83, 30),
+  (83, 31),
+  (83, 32),
+  (84, 21),
+  (94, 7),
+};
+
+/// Vrai quand, au bout du verset [verset], une condition ou un serment attend
+/// encore sa reponse.
+bool attendSaReponse(int sourate, int verset) => _enSuspens.any(
+  ((int, int, int) x) => x.$1 == sourate && x.$2 <= verset && verset < x.$3,
+);
+
+/// Vrai quand le verset s'ouvre sur « quand » (`إذا`), seul ou apres « Non ! ».
+bool ouvreSurQuand(List<String> verset) {
+  bool quand(String m) => _mots('إذا وإذا فإذا').contains(_os(m));
+  return quand(verset[0]) ||
+      (_os(verset[0]) == 'كلا' && verset.length > 1 && quand(verset[1]));
+}
+
 /// Vrai quand la ligne finit sur un petit mot qui attend la suite. `ثَمَّ`
 /// (« la-bas », 81:21) et `بَعۡدُ` (« apres cela », 95:7) sont entiers.
 bool enAttente(String mot) => switch (_os(mot)) {
@@ -337,6 +396,36 @@ void main() {
       AgeLivre.enfants: <String>['112:4 كُفُوًا : devant « personne »'],
     };
 
+    /// Les pages qui finissent avant la reponse, parce que la suite est trop
+    /// longue pour une page : quatorze versets « quand… » (81:1 a 14), huit
+    /// serments (91:1 a 8). Elles sont sur la page que relit le directeur.
+    const Map<AgeLivre, List<String>> tropLongues = <AgeLivre, List<String>>{
+      AgeLivre.enfants: <String>['81:6', '91:5'],
+      AgeLivre.adolescents: <String>['81:6', '91:5'],
+      AgeLivre.adultes: <String>['81:6'],
+    };
+
+    test('chaque « quand » a sa reponse connue', () {
+      final List<String> oublies = <String>[
+        for (final MapEntry<(int, int), List<String>> v in mushaf.entries)
+          if ((v.key.$1 == 1 || v.key.$1 >= 78) &&
+              ouvreSurQuand(v.value) &&
+              !_quandEntiers.contains(v.key) &&
+              !_enSuspens.any(
+                ((int, int, int) x) =>
+                    x.$1 == v.key.$1 && x.$2 <= v.key.$2 && v.key.$2 < x.$3,
+              ))
+            '${v.key.$1}:${v.key.$2}',
+      ];
+      expect(oublies, isEmpty);
+      expect(attendSaReponse(79, 33), isFalse);
+      expect(attendSaReponse(79, 34), isTrue);
+      expect(attendSaReponse(79, 36), isTrue);
+      expect(attendSaReponse(79, 37), isFalse);
+      expect(ouvreSurQuand(mushaf[(89, 21)]!), isTrue);
+      expect(ouvreSurQuand(mushaf[(79, 35)]!), isFalse);
+    });
+
     for (final AgeLivre age in AgeLivre.values) {
       test(age.name, () {
         final LivreLu lu = LivreLu.depuisJson(_brut('coran-${age.name}'));
@@ -353,6 +442,7 @@ void main() {
         }
         final List<String> fautes = <String>[];
         final List<String> attendent = <String>[];
+        final List<String> suspens = <String>[];
         final Map<int, int> au = <int, int>{};
         int lignes = 0;
         final List<PageLue> pages = lu.pages('');
@@ -393,6 +483,9 @@ void main() {
                   ])) {
                 fautes.add('$ou : « quant a celui qui » sans « alors »');
               }
+              if (finDePage && attendSaReponse(s, m.verset)) {
+                suspens.add('$s:${m.verset}');
+              }
               continue;
             }
             if (finDePage && !m.mot.contains(RegExp('[$_arrets]'))) {
@@ -408,6 +501,7 @@ void main() {
         }
         expect(fautes, gardees[age] ?? const <String>[]);
         expect(attendent, relues[age]);
+        expect(suspens, tropLongues[age]);
         expect(lignes, greaterThan(500));
         // Tout le texte y est.
         for (final int s in au.keys) {

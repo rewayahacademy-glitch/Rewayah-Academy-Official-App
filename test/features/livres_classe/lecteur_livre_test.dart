@@ -17,8 +17,10 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart'
     show SourceWeb;
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
@@ -92,6 +94,36 @@ int _pageDuChapitre(VoletLivre volet, String code) {
       .cast<List<Object?>>()
       .firstWhere((List<Object?> c) => c.first == code);
   return chapitre[3]! as int;
+}
+
+/// Le lieu de la page [numero], et le nom de sa lecon, lus dans le fichier.
+(LieuLivre, String) _endroit(PlanLivre plan, int numero) {
+  final VoletLivre volet = plan.voletDe(numero);
+  final SourceWeb source = volet.etat.ressource!.source as SourceWeb;
+  final LivreLu lu = _lus[volet.fichier] ??= LivreLu.depuisJson(
+    jsonDecode(utf8.decode(fichiersDuSite[source.chemin]!))
+        as Map<String, Object?>,
+  );
+  final LieuLivre lieu = lu.page('', numero - volet.etat.premier + 1).lieu;
+  return (
+    lieu,
+    volet.partie == PartieLivre.coran
+        ? ''
+        : lu.chapitres('')[lieu.chapitre - 1].titre,
+  );
+}
+
+final Map<String, LivreLu> _lus = <String, LivreLu>{};
+
+/// Ouvre la page [numero] comme « Aller a » le fait, puis attend qu'elle soit
+/// retenue.
+Future<void> _tournerJusqua(WidgetTester tester, int numero) async {
+  final PageView feuillets = tester.widget<PageView>(find.byType(PageView));
+  feuillets.controller!.jumpToPage(numero - 1);
+  await tester.pumpAndSettle();
+  await tester.pump(AppMouvement.preparationPagesVoisines);
+  await tester.pumpAndSettle();
+  expect(_pages(tester), <int>[numero]);
 }
 
 /// Ce que l'en-tete dit de l'endroit.
@@ -357,6 +389,91 @@ void main() {
           .age,
       AgeLivre.adultes,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('un livre corrige depuis se rouvre au meme verset, a la meme '
+      'ligne, pas au meme numero de page', (WidgetTester tester) async {
+    // Ce que l'appareil avait garde avant le 24/12/2026 : la partie, le
+    // fichier, la page ; puis la lecon et ses lignes, ou la sourate et ses
+    // versets.
+    for (final (LivreClasse livre, AgeLivre age, String garde, String nom)
+        in <(LivreClasse, AgeLivre, String, String)>[
+          for (final (String page, String versets) in <(String, String)>[
+            ('101', '94|6|8'),
+            ('108', '97|1|3'),
+            ('114', '98|7|8'),
+            ('142', '114|5|6'),
+          ])
+            (
+              LivreClasse.coran,
+              AgeLivre.enfants,
+              'coran|coran-enfants|$page|$versets',
+              '',
+            ),
+          (
+            LivreClasse.coran,
+            AgeLivre.adultes,
+            'coran|coran-adultes|60|100|10|11',
+            '',
+          ),
+          // Les deux regles ont change de partie.
+          for (final (AgeLivre age, String page, String lignes)
+              in <(AgeLivre, String, String)>[
+                (AgeLivre.enfants, '237', '16|5|8'),
+                (AgeLivre.adolescents, '228', '16|1|6'),
+                (AgeLivre.adultes, '154', '16|1|6'),
+              ])
+            (
+              LivreClasse.apprendre,
+              age,
+              'lecture|lecture-${age.name}|$page|$lignes',
+              'Les allongements longs',
+            ),
+          for (final (AgeLivre age, String page, String lignes)
+              in <(AgeLivre, String, String)>[
+                (AgeLivre.enfants, '240', '17|6|10'),
+                (AgeLivre.adolescents, '232', '17|11|15'),
+                (AgeLivre.adultes, '158', '17|11|15'),
+              ])
+            (
+              LivreClasse.apprendre,
+              age,
+              'lecture|lecture-${age.name}|$page|$lignes',
+              'Le noun sans voyelle et le tanwin',
+            ),
+        ]) {
+      final MemoireLivresClasse memoire = MemoireLivresClasse(_appareil, 'moi');
+      await memoire.garderReglage(ReglageLivre(age: age));
+      await _appareil.ecrire('livresClasse.place.${livre.name}.moi', garde);
+      await _ouvrir(tester, livre);
+      final (LieuLivre la, String titre) = _endroit(
+        ReglageLivre(age: age).plan(livre),
+        _pages(tester).single,
+      );
+      final List<int> avant = garde.split('|').skip(3).map(int.parse).toList();
+      if (nom.isEmpty) expect(la.chapitre, avant[0], reason: garde);
+      expect(titre, contains(nom), reason: garde);
+      expect(la.debut, lessThanOrEqualTo(avant[1]), reason: garde);
+      expect(la.fin, greaterThanOrEqualTo(avant[1]), reason: garde);
+    }
+
+    // Tant que le livre garde ses pages, c'est la page meme qui se retrouve :
+    // deux pages peuvent montrer le meme long verset.
+    const ReglageLivre enfants = ReglageLivre();
+    await MemoireLivresClasse(_appareil, 'moi').garderReglage(enfants);
+    final PlanLivre plan = enfants.plan(LivreClasse.coran);
+    final int seconde = <int>[
+      for (int p = 2; p <= plan.dernier; p++)
+        if (_endroit(plan, p).$1.chapitre ==
+                _endroit(plan, p - 1).$1.chapitre &&
+            _endroit(plan, p).$1.debut == _endroit(plan, p - 1).$1.fin)
+          p,
+    ].first;
+    await _ouvrir(tester, LivreClasse.coran);
+    await _tournerJusqua(tester, seconde);
+    await _ouvrir(tester, LivreClasse.coran);
+    expect(_pages(tester), <int>[seconde]);
     expect(tester.takeException(), isNull);
   });
 
