@@ -6,6 +6,7 @@
 --   2. Un reste qu'une carte refuse (moins de 0,50 $) n'est ni relance, ni cause de coupure : il s'ajoute au mois suivant.
 --
 --   3. Un acces deja coupe pour un mois a venir, ou pour ce petit reste, est rendu a la passe de nuit suivante.
+--   4. Un mois d'avance que l'argent rendu ne couvre plus redevient payable, sans attendre sa facture.
 --
 -- Fonctions retouchees par ancre exacte ; une ancre absente ou en double arrete tout. Aucune donnee ecrite, aucune
 -- facture recalculee a l'installation. Mots d'effacement : aucun. Rejouable : oui.
@@ -156,11 +157,88 @@ $b$  SELECT CASE WHEN f.statut <> 'a_financer' THEN f.statut
               WHEN f.mois > p_jour THEN 'a_venir' ELSE f.statut END
     INTO v_statut FROM public.factures_mensuelles f WHERE f.id = s.facture_id;$b$);
 
+-- ---------------------------------------------------------------------------
+-- 4. Les mois payes d'avance suivent l'argent qui reste
+-- ---------------------------------------------------------------------------
+-- a. Les centimes d'arrondi d'un paiement de plusieurs mois ne comptent pas pour un mois de plus.
+-- b. Le mois du et l'avance payes separement : si l'argent rendu laisse un mois d'avance sans rien pour le couvrir, ce
+--    mois redevient payable, le plus lointain d'abord. Si l'argent revient, il est de nouveau paye.
+CREATE OR REPLACE FUNCTION private.rch_argent_libre(p_profil uuid) RETURNS bigint
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT (private.fac_solde_profil(p_profil)
+    - coalesce((SELECT sum(f.total_mineur) FROM public.factures_mensuelles f
+                 WHERE f.profile_id = p_profil AND f.statut = 'a_financer'), 0)
+    - coalesce((SELECT sum(private.fac_part_engagement(e, m::date)) FROM public.engagements_prepaiement e
+                 CROSS JOIN LATERAL pg_catalog.generate_series(e.mois_debut::timestamp,
+                   e.mois_debut + pg_catalog.make_interval(months => e.nb_mois - 1), interval '1 month') m
+                 WHERE e.profile_id = p_profil AND e.annule_le IS NULL AND m::date > private.fac_mois_courant()
+                   AND NOT EXISTS (SELECT 1 FROM public.factures_mensuelles f
+                                    WHERE f.profile_id = p_profil AND f.mois = m::date AND f.statut <> 'annulee')), 0))::bigint;
+$$;
+REVOKE ALL ON FUNCTION private.rch_argent_libre(uuid) FROM PUBLIC, anon, authenticated;
+COMMENT ON FUNCTION private.rch_argent_libre(uuid) IS
+  'S1c : le solde moins ce qui est du et les mois d''avance pas encore factures ; negatif, il manque de l''argent.';
+
+SELECT pg_temp.remplacer('private.rch_accorder_mois_rendus(uuid)',
+$a$SELECT e.id, e.annule_le, e.nb_mois AS note,$a$,
+$b$SELECT e.id, e.annule_le, e.commande_id, e.profile_id, e.nb_mois AS note,$b$);
+SELECT pg_temp.remplacer('private.rch_accorder_mois_rendus(uuid)',
+$a$     WHERE e.commande_id = p_commande AND a.montant_mineur > a.dette_mineur
+  LOOP
+    v_n := CASE WHEN r.garde <= 0 THEN 0
+                ELSE least(r.nb, pg_catalog.ceil(r.garde::numeric / greatest(r.total / r.nb, 1)))::integer END;
+$a$,
+$b$     WHERE (e.commande_id = p_commande  -- S1c : et les avances des autres paiements de ces eleves
+            OR e.profile_id IN (SELECT x.profile_id FROM public.commandes_recharge_allocations x
+                                 WHERE x.commande_id = p_commande))
+       AND a.montant_mineur > a.dette_mineur
+     ORDER BY (e.commande_id = p_commande) DESC, e.mois_debut
+  LOOP
+    -- S1c : une avance d'un autre paiement ne revient que si de l'argent libre la couvre.
+    CONTINUE WHEN r.commande_id <> p_commande AND private.rch_argent_libre(r.profile_id) <= 0;
+    -- S1c : sans les centimes d'arrondi.
+    v_n := CASE WHEN r.garde <= r.total % r.nb THEN 0
+                ELSE least(r.nb, pg_catalog.ceil((r.garde - r.total % r.nb)::numeric / greatest(r.total / r.nb, 1)))::integer END;
+$b$);
+SELECT pg_temp.remplacer('private.rch_accorder_mois_rendus(uuid)',
+$a$        NULL;
+      END;
+    END IF;
+  END LOOP;
+$a$,
+$b$        NULL;
+      END;
+    END IF;
+  END LOOP;
+  -- S1c : un mois d'avance pas encore facture que plus aucun argent ne couvre redevient payable.
+  LOOP
+    SELECT e.id, e.nb_mois AS nb, e.total_mineur AS total INTO r FROM public.engagements_prepaiement e
+     CROSS JOIN LATERAL (SELECT (e.mois_debut + pg_catalog.make_interval(months => e.nb_mois - 1))::date AS mois) d
+     WHERE e.annule_le IS NULL AND d.mois > private.fac_mois_courant()
+       AND e.profile_id IN (SELECT x.profile_id FROM public.commandes_recharge_allocations x WHERE x.commande_id = p_commande)
+       AND NOT EXISTS (SELECT 1 FROM public.factures_mensuelles f
+                        WHERE f.profile_id = e.profile_id AND f.mois = d.mois AND f.statut <> 'annulee')
+       AND private.fac_part_engagement(e, d.mois) > 0
+       AND -private.rch_argent_libre(e.profile_id) >= private.fac_part_engagement(e, d.mois)
+     ORDER BY d.mois DESC LIMIT 1;
+    EXIT WHEN NOT FOUND;
+    IF r.nb = 1 THEN
+      UPDATE public.engagements_prepaiement SET annule_le = pg_catalog.clock_timestamp() WHERE id = r.id;
+    ELSE
+      UPDATE public.engagements_prepaiement
+         SET nb_mois = r.nb - 1, total_mineur = (r.total / r.nb) * (r.nb - 1),
+             formule = CASE WHEN r.nb > 12 THEN 'annuel' WHEN r.nb > 3 THEN 'trimestriel' ELSE 'avance' END
+       WHERE id = r.id;
+    END IF;
+  END LOOP;
+$b$);
+
 DO $postflight$
 DECLARE
   v_f text;
 BEGIN
-  FOREACH v_f IN ARRAY ARRAY['private.fac_manque_jusqu_a(uuid,date)', 'private.fac_mois_rendu(uuid)', 'private.fac_rouvrir_si_negatif(uuid,text)',
+  FOREACH v_f IN ARRAY ARRAY['private.fac_manque_jusqu_a(uuid,date)', 'private.fac_mois_rendu(uuid)', 'private.rch_argent_libre(uuid)', 'private.fac_rouvrir_si_negatif(uuid,text)',
                              'private.fac_traiter_relances(date)'] LOOP
     IF pg_catalog.has_function_privilege('anon', v_f, 'EXECUTE')
        OR pg_catalog.has_function_privilege('authenticated', v_f, 'EXECUTE') THEN
