@@ -16,8 +16,8 @@
 /// de quitter l'application. La planche n'a aucun chemin de sortie qui lui soit
 /// propre.
 /// - **La page defile, la planche ne defile pas** : un seul defilement par
-/// ecran. Les rangees de la grille sont des `Row` de cellules egales, jamais
-/// une grille a hauteur fixe qui deborde a 200 % de texte.
+/// ecran. La grille se range en colonnes selon la place recue
+/// (`GrilleCartes`), jamais a une hauteur fixe qui deborde a 200 % de texte.
 /// - Mouvement : les huit premieres cellules apparaissent en decale
 /// (`ElementEchelonne`), le mouvement reduit est respecte par les briques.
 library;
@@ -45,6 +45,7 @@ import '../widgets/app_card.dart';
 import '../widgets/bouton_icone.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/filter_pill.dart';
+import '../widgets/pile_cartes.dart';
 import '../widgets/pressable.dart';
 import '../widgets/puce_filtre_actif.dart';
 import '../widgets/rangee_filtres.dart';
@@ -452,8 +453,13 @@ class _CorpsRayon extends StatelessWidget {
   final int premierRang;
   final Future<void> Function(DocumentPlanche) ouvrir;
 
-  /// La largeur minimale d'une tuile : a 320, deux colonnes tiennent.
+  /// La largeur minimale d'une tuile au telephone : a 320, deux colonnes
+  /// tiennent.
   static const double largeurMiniTuile = 128;
+
+  /// La largeur minimale d'une tuile des la tablette : une couverture reste une
+  /// couverture, elle ne remplit pas l'ecran.
+  static const double largeurMiniTuileLarge = 200;
 
   @override
   Widget build(BuildContext context) {
@@ -488,101 +494,47 @@ class _CorpsRayon extends StatelessWidget {
       for (final DocumentPlanche d in documents)
         if (d.type == TypeDocumentPlanche.lienExterne) d,
     ];
-    return LayoutBuilder(
-      builder: (BuildContext contexte, BoxConstraints c) {
-        final Gabarit gabarit = AppGabarit.de(contexte);
-        final int voulues = switch (gabarit) {
-          Gabarit.mobile => 2,
-          Gabarit.tablette => 3,
-          Gabarit.desktop => 4,
-        };
-        final int tiennent =
-            ((c.maxWidth + AppSpacing.lg) / (largeurMiniTuile + AppSpacing.lg))
-                .floor();
-        final int colonnesTuiles = voulues < tiennent ? voulues : tiennent;
-        final int colonnesLiens = switch (gabarit) {
-          Gabarit.mobile => 1,
-          Gabarit.tablette => 2,
-          Gabarit.desktop => 3,
-        };
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            if (tuiles.isNotEmpty)
-              _Grille(
-                colonnes: colonnesTuiles < 1 ? 1 : colonnesTuiles,
-                cellules: <Widget>[
-                  for (final (int i, DocumentPlanche d) in tuiles.indexed)
-                    ElementEchelonne(
-                      key: PlancheDocuments.cleDocument(d.id),
-                      index: premierRang + i,
-                      child: _AvecDetails(
-                        document: d,
-                        details: details,
-                        enCours: enOuverture == d.id,
-                        surCouverture: true,
-                        child: _TuileDocument(document: d, ouvrir: ouvrir),
-                      ),
-                    ),
-                ],
-              ),
-            if (tuiles.isNotEmpty && liens.isNotEmpty) Ecart.vXl,
-            if (liens.isNotEmpty)
-              _Grille(
-                colonnes: colonnesLiens,
-                cellules: <Widget>[
-                  for (final (int i, DocumentPlanche d) in liens.indexed)
-                    ElementEchelonne(
-                      key: PlancheDocuments.cleDocument(d.id),
-                      index: premierRang + tuiles.length + i,
-                      child: _CarteLien(document: d, ouvrir: ouvrir),
-                    ),
-                ],
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// Des rangees de [colonnes] cellules egales, la derniere completee.
-///
-/// Des `Row` d'`Expanded`, pas un `GridView` : chaque cellule prend la hauteur
-/// de son contenu, a 200 % de texte comme a 100 %, sans debordement et sans
-/// second defilement.
-class _Grille extends StatelessWidget {
-  const _Grille({required this.colonnes, required this.cellules});
-
-  final int colonnes;
-  final List<Widget> cellules;
-
-  @override
-  Widget build(BuildContext context) {
-    final List<Widget> rangees = <Widget>[];
-    for (int debut = 0; debut < cellules.length; debut += colonnes) {
-      final List<Widget> rangee = <Widget>[];
-      for (int j = 0; j < colonnes; j++) {
-        if (j > 0) rangee.add(Ecart.hLg);
-        final int index = debut + j;
-        rangee.add(
-          Expanded(
-            child: index < cellules.length
-                ? cellules[index]
-                : const SizedBox.shrink(),
-          ),
-        );
-      }
-      rangees.add(
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: rangee),
-      );
-    }
+    final bool telephone = !AppGabarit.de(context).estLarge;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      spacing: AppSpacing.xl,
-      children: rangees,
+      children: <Widget>[
+        if (tuiles.isNotEmpty)
+          GrilleCartes(
+            largeurMinimale: telephone
+                ? largeurMiniTuile
+                : largeurMiniTuileLarge,
+            colonnesMax: telephone ? 2 : 4,
+            ecartRangees: AppSpacing.xl,
+            suitTexte: false,
+            children: <Widget>[
+              for (final (int i, DocumentPlanche d) in tuiles.indexed)
+                ElementEchelonne(
+                  key: PlancheDocuments.cleDocument(d.id),
+                  index: premierRang + i,
+                  child: _AvecDetails(
+                    document: d,
+                    details: details,
+                    enCours: enOuverture == d.id,
+                    surCouverture: true,
+                    child: _TuileDocument(document: d, ouvrir: ouvrir),
+                  ),
+                ),
+            ],
+          ),
+        if (tuiles.isNotEmpty && liens.isNotEmpty) Ecart.vXl,
+        if (liens.isNotEmpty)
+          GrilleCartes(
+            children: <Widget>[
+              for (final (int i, DocumentPlanche d) in liens.indexed)
+                ElementEchelonne(
+                  key: PlancheDocuments.cleDocument(d.id),
+                  index: premierRang + tuiles.length + i,
+                  child: _CarteLien(document: d, ouvrir: ouvrir),
+                ),
+            ],
+          ),
+      ],
     );
   }
 }
