@@ -45,14 +45,14 @@ class TextesTest(unittest.TestCase):
         modele = verifier.TEXTES["fr"]
         for langue, t in verifier.TEXTES.items():
             self.assertEqual(set(t), set(modele), langue)
-            for groupe in ("etats", "lignes", "types", "sortes", "scan", "etats_contrat", "phrases"):
+            for groupe in ("etats", "lignes", "types", "sortes", "scan", "etats_contrat"):
                 self.assertEqual(set(t[groupe]), set(modele[groupe]), f"{langue} {groupe}")
             for cle, valeur in modele["scan"].items():
                 if isinstance(valeur, list):
                     self.assertEqual(len(t["scan"][cle]), len(valeur), f"{langue} {cle}")
             # Les memes faits dans chaque langue : qui, quand, jusqu'a quand.
-            for etat, phrase in modele["phrases"].items():
-                self.assertEqual(sorted(re.findall(r"\{\w+\}", t["phrases"][etat])), sorted(re.findall(r"\{\w+\}", phrase)), f"{langue} {etat}")
+            for etat, (_, phrase) in modele["etats"].items():
+                self.assertEqual(re.findall(r"\[[^\[\]]*\{(\w+)\}[^\[\]]*\]", t["etats"][etat][1]), re.findall(r"\{(\w+)\}", phrase), f"{langue} {etat}")
             self.assertLessEqual(set(modele["roles"]), set(t["roles"]), langue)
 
     def test_les_six_reponses_et_les_quatre_empechements_disent_quoi_faire(self):
@@ -189,7 +189,18 @@ class GesteTest(unittest.TestCase):
         self.assertIn("addEventListener('visibilitychange',function(){if(d.hidden&&flux){eteindre();", s)   # la page n'est plus vue
         self.assertIn("if(d.hidden){eteindre();return}", s)                                         # ni si elle s'ouvre trop tard
         self.assertIn("F.onsubmit=function(e){e.preventDefault();eteindre();", s)
-        self.assertIn("$('.visee .fermer').onclick=function(){eteindre();", s)
+        self.assertIn("function fermer(){eteindre();", s)                                           # la croix, et Echap
+        self.assertIn("$('.visee .fermer').onclick=fermer;", s)
+        self.assertIn("d.addEventListener('keydown',function(e){if(e.key==='Escape'&&flux)fermer()});", s)
+
+    def test_au_clavier_le_foyer_suit_ce_qui_se_passe(self):
+        s = verifier.SCRIPT
+        self.assertIn("montrer('visee');C.scrollIntoView({block:'nearest'});$('.visee .fermer').focus(", s)   # la camera ouverte : la croix
+        self.assertIn("function fermer(){eteindre();accueil(1)}", s)                                # fermee : « Scanner »
+        self.assertIn("Z.querySelector('h2').focus({preventScroll:true})", s)                       # la reponse : son titre
+        self.assertIn('<h2 tabindex="-1">', self.pages["fr"])
+        self.assertIn("then(function(l){if(!l.some(function(x){return x.kind==='videoinput'})){depart='sans';if(vue.classList.contains('invite'))avis('sans')}", s,
+                      "a l'arrivee, rien ne prend le foyer")
 
     def test_la_lampe_et_la_croix(self):
         self.assertIn("L.hidden=!(piste.getCapabilities&&piste.getCapabilities().torch)", verifier.SCRIPT)
@@ -222,11 +233,26 @@ class GesteTest(unittest.TestCase):
         # Du nom, la page ne lit que le prenom et l'initiale.
         self.assertEqual(sorted(set(re.findall(r"\br\.(\w*nom\w*|initiale)\b", verifier.SCRIPT))), ["initiale", "prenom"])
 
-    def test_la_phrase_nomme_seulement_si_le_papier_porte_un_nom(self):
-        modele = verifier.TEXTES["fr"]["phrases"]["authentique"]
-        corps = re.search(r"modele=modele\.replace\(.*?\);", verifier.SCRIPT).group(0)
-        dits = self._node("function f(modele,v){%sreturn modele}console.log(JSON.stringify([f(%s,{nom:'A'}),f(%s,{nom:''})]))" % (corps, json.dumps(modele), json.dumps(modele)))
-        self.assertEqual(dits, ["Rewayah Academy a délivré ce document à {nom} le {emis}.", "Rewayah Academy a délivré ce document le {emis}."])
+    def test_la_phrase_ne_dit_que_ce_que_le_serveur_donne(self):
+        corps = re.search(r"modele=modele\.replace\(.*?\}\);", verifier.SCRIPT).group(0)
+        etats = verifier.TEXTES["fr"]["etats"]
+        def dire(etat, valeurs):
+            return self._node("function f(modele,v){%sreturn modele}console.log(JSON.stringify(f(%s,%s)))" % (corps, json.dumps(etats[etat][1]), json.dumps(valeurs)))
+        self.assertEqual(dire("authentique", {"nom": "A", "emis": "B"}), "Rewayah Academy a délivré ce document à {nom} le {emis}.")
+        self.assertEqual(dire("authentique", {"nom": "", "emis": "B"}), "Rewayah Academy a délivré ce document le {emis}.")
+        self.assertEqual(dire("expire", {"nom": "", "emis": None, "fin": None}), "Rewayah Academy a délivré ce document. Demandez à la personne son document à jour.")
+        self.assertEqual(dire("annule", {}), "Rewayah Academy a annulé ce document. Ne l’acceptez pas.")
+
+    def test_l_heure_s_ecrit_comme_dans_la_langue(self):
+        corps = "".join(re.search(rf"function {nom}\(\w\)\{{.*?\n(?: .*\n)*", verifier.SCRIPT).group(0) for nom in ("date", "moment"))
+        dits = self._node("var T,o={},M=%s;%sfor(var l in M){T=M[l];o[l]=[moment(new Date(2026,11,24,17,58)),moment(new Date(2027,0,1,8,5))]}console.log(JSON.stringify(o))" % (
+            json.dumps({l: {"dates": t["dates"], "moment": t["moment"]} for l, t in verifier.TEXTES.items()}), corps))
+        dits = {l: [x.replace("\u00a0", " ") for x in v] for l, v in dits.items()}
+        self.assertEqual(dits["fr"], ["24 décembre 2026 à 17 h 58", "1er janvier 2027 à 8 h 05"])
+        self.assertEqual(dits["en"], ["24 December 2026 at 17:58", "1 January 2027 at 08:05"])
+        self.assertEqual(dits["es"], ["24 de diciembre de 2026 a las 17:58", "1 de enero de 2027 a las 8:05"])
+        self.assertEqual(dits["pt"], ["24 de dezembro de 2026 às 17:58", "1 de janeiro de 2027 às 8:05"])
+        self.assertEqual(dits["ar"], ["24 ديسمبر 2026، الساعة 17:58", "1 يناير 2027، الساعة 8:05"])
 
     def test_le_premier_du_mois(self):
         corps = re.search(r"function date\(s\)\{.*?\n.*?\n", verifier.SCRIPT).group(0)

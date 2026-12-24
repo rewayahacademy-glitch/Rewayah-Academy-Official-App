@@ -27,6 +27,7 @@ DIRECTION = {"ar": "rtl"}
 TONS = {"authentique": "oui", "expire": "attention", "remplace": "attention", "annule": "non", "altere": "non",
         "inconnu": "non", "ailleurs": "non", "trop": "attention", "panne": "attention", "hors": "attention"}
 
+# Une reponse : son titre, puis qui, quoi, quand, et quoi faire. Ce qui est entre crochets ne se dit que si le serveur le donne (un nom, une date).
 TEXTES: dict[str, dict] = {
     "fr": {
         "titre": "Vérifier un document",
@@ -37,14 +38,10 @@ TEXTES: dict[str, dict] = {
         "sans_js": "Cette page a besoin de JavaScript pour lire le code. Sans lui, écrivez-nous depuis la page Contact.",
         "accueil": "Rewayah Academy, accueil", "contact": "Nous écrire", "langues": "Langue de la page",
         "etats": {
-            "authentique": ["Document authentique", "Rewayah Academy a émis ce document. Comparez-le avec ces lignes : à la moindre "
-                            "différence, ne l’acceptez pas et écrivez-nous. Du nom de famille, nous ne montrons que l’initiale."],
-            "expire": ["Document échu", "Rewayah Academy a émis ce document, mais sa date est passée. Demandez à la personne son "
-                       "document à jour."],
-            "annule": ["Document annulé", "Rewayah Academy a annulé ce document. Ne l’acceptez pas, et demandez à la personne "
-                       "un document valable."],
-            "remplace": ["Document remplacé", "Un document plus récent a pris la place de celui-ci. Demandez à la personne de "
-                         "vous montrer le nouveau."],
+            "authentique": ["Document authentique", "Rewayah Academy a délivré ce document[ à {nom}][ le {emis}]."],
+            "expire": ["Document échu", "Rewayah Academy a délivré ce document[ à {nom}][ le {emis}].[ Il était valable jusqu’au {fin}.] Demandez à la personne son document à jour."],
+            "annule": ["Document annulé", "Rewayah Academy a annulé ce document[ le {clos}]. Ne l’acceptez pas."],
+            "remplace": ["Document remplacé", "Un document plus récent a pris sa place[ le {clos}]. Demandez à la personne de vous le montrer."],
             "altere": ["Document altéré", "Ce code existe, mais son contenu ne correspond plus au sceau de Rewayah Academy. "
                        "Ne l’acceptez pas, et écrivez-nous."],
             "inconnu": ["Code inconnu", "Aucun document de Rewayah Academy ne porte ce code. Relisez-le signe par signe ; s’il "
@@ -63,6 +60,7 @@ TEXTES: dict[str, dict] = {
                   "enseignante": "Enseignante", "equipe": "Équipe", "comptable": "Comptable", "controleur": "Contrôleur",
                   "controleuse": "Contrôleuse", "direction": "Direction"},
         "dates": "fr-FR",
+        "moment": "{jour} à {h}\u00a0h\u00a0{mm}",
     },
     "en": {
         "titre": "Verify a document",
@@ -72,14 +70,10 @@ TEXTES: dict[str, dict] = {
         "sans_js": "This page needs JavaScript to check a code. If you cannot turn it on, contact us from the Contact page.",
         "accueil": "Rewayah Academy, home", "contact": "Contact us", "langues": "Page language",
         "etats": {
-            "authentique": ["Genuine document", "Rewayah Academy issued this document. Check it against the details below. If anything "
-                            "differs, do not accept it, and contact us. We show only the first letter of the surname."],
-            "expire": ["Expired document", "Rewayah Academy issued this document, but it has expired. Ask the holder for an "
-                       "up-to-date one."],
-            "annule": ["Cancelled document", "Rewayah Academy has cancelled this document. Do not accept it. Ask the holder for a "
-                       "valid one."],
-            "remplace": ["Replaced document", "This document has been replaced by a newer one. Ask the holder to show you the "
-                         "latest version."],
+            "authentique": ["Genuine document", "Rewayah Academy issued this document[ to {nom}][ on {emis}]."],
+            "expire": ["Expired document", "Rewayah Academy issued this document[ to {nom}][ on {emis}].[ It was valid until {fin}.] Ask the holder for an up-to-date one."],
+            "annule": ["Cancelled document", "Rewayah Academy cancelled this document[ on {clos}]. Do not accept it."],
+            "remplace": ["Replaced document", "A newer document replaced this one[ on {clos}]. Ask the holder to show it to you."],
             "altere": ["Altered document", "This code exists, but the document no longer matches Rewayah Academy's seal. Do not "
                        "accept it, and contact us."],
             "inconnu": ["Unknown code", "No Rewayah Academy document has this code. Check that you have entered it correctly. If you "
@@ -98,6 +92,7 @@ TEXTES: dict[str, dict] = {
                   "enseignante": "Teacher", "equipe": "Team", "comptable": "Accountant", "controleur": "Reviewer",
                   "controleuse": "Reviewer", "direction": "Management"},
         "dates": "en-GB",
+        "moment": "{jour} at {hh}:{mm}",
     },
     "ar": {
         "titre": "التحقق من وثيقة",
@@ -107,12 +102,10 @@ TEXTES: dict[str, dict] = {
         "sans_js": "لا تعمل هذه الصفحة إلا بتفعيل JavaScript. وإن تعذّر ذلك، فراسلونا من صفحة التواصل.",
         "accueil": "أكاديمية الرواية، الصفحة الرئيسية", "contact": "راسلونا", "langues": "لغة الصفحة",
         "etats": {
-            "authentique": ["وثيقة صحيحة", "هذه الوثيقة صادرة عن أكاديمية الرواية. قارنوها بالبيانات أدناه، فإن وجدتم أي اختلاف فلا "
-                            "تقبلوها وراسلونا. ولا يظهر من اسم العائلة إلا حرفه الأول."],
-            "expire": ["وثيقة منتهية الصلاحية", "هذه الوثيقة صادرة عن أكاديمية الرواية، لكن مدة صلاحيتها انتهت. اطلبوا من صاحبها "
-                       "وثيقة سارية."],
-            "annule": ["وثيقة ملغاة", "ألغت أكاديمية الرواية هذه الوثيقة. لا تقبلوها، واطلبوا من صاحبها وثيقة سارية."],
-            "remplace": ["وثيقة حلّت محلّها أخرى", "صدرت وثيقة أحدث بدلًا من هذه. اطلبوا من صاحبها أن يطلعكم على الوثيقة الأحدث."],
+            "authentique": ["وثيقة صحيحة", "أصدرت أكاديمية الرواية هذه الوثيقة[ باسم {nom}][ في {emis}]."],
+            "expire": ["وثيقة منتهية الصلاحية", "أصدرت أكاديمية الرواية هذه الوثيقة[ باسم {nom}][ في {emis}][، وكانت صالحة حتى {fin}]. اطلبوا من صاحبها وثيقة سارية."],
+            "annule": ["وثيقة ملغاة", "ألغت أكاديمية الرواية هذه الوثيقة[ في {clos}]. لا تقبلوها."],
+            "remplace": ["وثيقة حلّت محلّها أخرى", "حلّت محلّها وثيقة أحدث[ في {clos}]. اطلبوا من صاحبها أن يطلعكم عليها."],
             "altere": ["وثيقة مُعدَّلة", "الرمز صحيح، لكن محتوى الوثيقة لا يطابق ختم أكاديمية الرواية. لا تقبلوها وراسلونا."],
             "inconnu": ["رمز غير معروف", "لا توجد وثيقة صادرة عن أكاديمية الرواية بهذا الرمز. تأكّدوا من إدخاله كما هو، فإن كان "
                         "صحيحًا فالوثيقة ليست صادرة عنّا."],
@@ -129,6 +122,7 @@ TEXTES: dict[str, dict] = {
                   "equipe": "الفريق", "comptable": "محاسب", "controleur": "مراقب", "controleuse": "مراقبة",
                   "direction": "الإدارة"},
         "dates": "ar-u-ca-gregory-nu-latn",
+        "moment": "{jour}، الساعة {h}:{mm}",
     },
     "es": {
         "titre": "Verificar un documento",
@@ -139,13 +133,10 @@ TEXTES: dict[str, dict] = {
         "sans_js": "Esta página necesita JavaScript para leer el código. Sin él, escríbanos desde la página de contacto.",
         "accueil": "Rewayah Academy, inicio", "contact": "Escribirnos", "langues": "Idioma de la página",
         "etats": {
-            "authentique": ["Documento auténtico", "Rewayah Academy emitió este documento. Compárelo con estas líneas: ante la menor "
-                            "diferencia, no lo acepte y escríbanos. Del apellido solo mostramos la inicial."],
-            "expire": ["Documento caducado", "Rewayah Academy emitió este documento, pero su fecha ha pasado. Pida a la persona su "
-                       "documento actualizado."],
-            "annule": ["Documento anulado", "Rewayah Academy anuló este documento. No lo acepte, y pida a la persona uno válido."],
-            "remplace": ["Documento reemplazado", "Un documento más reciente ocupa el lugar de este. Pida a la persona que le "
-                         "muestre el nuevo."],
+            "authentique": ["Documento auténtico", "Rewayah Academy emitió este documento[ a nombre de {nom}][ el {emis}]."],
+            "expire": ["Documento caducado", "Rewayah Academy emitió este documento[ a nombre de {nom}][ el {emis}].[ Era válido hasta el {fin}.] Pida a la persona su documento actualizado."],
+            "annule": ["Documento anulado", "Rewayah Academy anuló este documento[ el {clos}]. No lo acepte."],
+            "remplace": ["Documento reemplazado", "Un documento más reciente ocupó su lugar[ el {clos}]. Pida a la persona que se lo muestre."],
             "altere": ["Documento alterado", "Este código existe, pero su contenido ya no corresponde al sello de Rewayah Academy. "
                        "No lo acepte, y escríbanos."],
             "inconnu": ["Código desconocido", "Ningún documento de Rewayah Academy lleva este código. Revíselo signo por signo; si "
@@ -164,6 +155,7 @@ TEXTES: dict[str, dict] = {
                   "enseignante": "Profesora", "equipe": "Equipo", "comptable": "Contable", "controleur": "Supervisor",
                   "controleuse": "Supervisora", "direction": "Dirección"},
         "dates": "es-ES",
+        "moment": "{jour} a las {h}:{mm}",
     },
     "pt": {
         "titre": "Verificar um documento",
@@ -173,13 +165,10 @@ TEXTES: dict[str, dict] = {
         "sans_js": "Esta página precisa de JavaScript para ler o código. Sem ele, escreva-nos a partir da página de contacto.",
         "accueil": "Rewayah Academy, início", "contact": "Escrever-nos", "langues": "Idioma da página",
         "etats": {
-            "authentique": ["Documento autêntico", "A Rewayah Academy emitiu este documento. Compare-o com estas linhas: à mínima "
-                            "diferença, não o aceite e escreva-nos. Do apelido, mostramos apenas a inicial."],
-            "expire": ["Documento caducado", "A Rewayah Academy emitiu este documento, mas a sua data passou. Peça à pessoa o "
-                       "documento atualizado."],
-            "annule": ["Documento anulado", "A Rewayah Academy anulou este documento. Não o aceite, e peça à pessoa um documento "
-                       "válido."],
-            "remplace": ["Documento substituído", "Um documento mais recente tomou o lugar deste. Peça à pessoa que lhe mostre o novo."],
+            "authentique": ["Documento autêntico", "A Rewayah Academy emitiu este documento[ em nome de {nom}][ em {emis}]."],
+            "expire": ["Documento caducado", "A Rewayah Academy emitiu este documento[ em nome de {nom}][ em {emis}].[ Era válido até {fin}.] Peça à pessoa o documento atualizado."],
+            "annule": ["Documento anulado", "A Rewayah Academy anulou este documento[ em {clos}]. Não o aceite."],
+            "remplace": ["Documento substituído", "Um documento mais recente tomou o seu lugar[ em {clos}]. Peça à pessoa que lho mostre."],
             "altere": ["Documento alterado", "Este código existe, mas o seu conteúdo já não corresponde ao selo da Rewayah Academy. "
                        "Não o aceite, e escreva-nos."],
             "inconnu": ["Código desconhecido", "Nenhum documento da Rewayah Academy tem este código. Reveja-o sinal a sinal; se "
@@ -199,19 +188,13 @@ TEXTES: dict[str, dict] = {
                   "enseignante": "Professora", "equipe": "Equipa", "comptable": "Contabilista", "controleur": "Supervisor",
                   "controleuse": "Supervisora", "direction": "Direção"},
         "dates": "pt-PT",
+        "moment": "{jour} às {h}:{mm}",
     },
 }
 
 # Ce que dit la page de plus : le code carre lu par la camera, les faits propres a chaque sorte de document, l'emetteur.
 PLUS: dict[str, dict] = {
     "fr": {
-        # Qui, quoi, quand. Entre crochets : seulement si le papier porte un nom.
-        "phrases": {
-            "authentique": 'Rewayah Academy a délivré ce document[ à {nom}] le {emis}.',
-            "expire": 'Rewayah Academy a délivré ce document[ à {nom}] le {emis}. Il était valable jusqu’au {fin} : demandez à la personne son document à jour.',
-            "annule": 'Rewayah Academy a annulé ce document le {clos}. Ne l’acceptez pas.',
-            "remplace": 'Un document plus récent a pris sa place le {clos}. Demandez à la personne de vous le montrer.',
-        },
         "etats_page": {
             "ailleurs": ['Ce n’est pas le bon QR code', 'Celui de nos papiers mène à cette page. S’il n’y en a pas d’autre sur ce papier, il ne vient pas de nous. Au moindre doute, écrivez-nous.'],
             "hors": ['Pas de connexion', 'Nous n’avons pas pu vérifier ce code. Cela ne dit rien du papier. Nous réessayons dès que votre connexion revient.'],
@@ -286,12 +269,6 @@ PLUS: dict[str, dict] = {
         "registre": 'Voir le registre officiel britannique',
     },
     "en": {
-        "phrases": {
-            "authentique": 'Rewayah Academy issued this document[ to {nom}] on {emis}.',
-            "expire": 'Rewayah Academy issued this document[ to {nom}] on {emis}. It was valid until {fin}: ask the holder for an up-to-date one.',
-            "annule": 'Rewayah Academy cancelled this document on {clos}. Do not accept it.',
-            "remplace": 'A newer document replaced this one on {clos}. Ask the holder to show it to you.',
-        },
         "etats_page": {
             "ailleurs": ['This is not the right QR code', 'The one on our documents leads to this page. If there is no other QR code on this paper, it did not come from us. If in doubt, contact us.'],
             "hors": ['No connection', 'We could not check this code. That says nothing about the paper itself. We will try again as soon as you are back online.'],
@@ -366,12 +343,6 @@ PLUS: dict[str, dict] = {
         "registre": 'View the official UK register',
     },
     "ar": {
-        "phrases": {
-            "authentique": 'أصدرت أكاديمية الرواية هذه الوثيقة[ باسم {nom}] في {emis}.',
-            "expire": 'أصدرت أكاديمية الرواية هذه الوثيقة[ باسم {nom}] في {emis}، وكانت صالحة حتى {fin}. اطلبوا من صاحبها وثيقة سارية.',
-            "annule": 'ألغت أكاديمية الرواية هذه الوثيقة في {clos}. لا تقبلوها.',
-            "remplace": 'حلّت محلّها وثيقة أحدث في {clos}. اطلبوا من صاحبها أن يطلعكم عليها.',
-        },
         "etats_page": {
             "ailleurs": ['ليس هذا هو الرمز المطلوب', 'رمز QR في وثائقنا يقود إلى هذه الصفحة. فإن لم يكن على الورقة رمز غيره فهي ليست صادرة عنّا. وإن ساوركم شك فراسلونا.'],
             "hors": ['لا يوجد اتصال بالإنترنت', 'لم نتمكّن من التحقّق من الرمز، ولا يدلّ ذلك على شيء في شأن الورقة. سنعيد المحاولة فور عودة الاتصال.'],
@@ -446,12 +417,6 @@ PLUS: dict[str, dict] = {
         "registre": 'السجل البريطاني الرسمي',
     },
     "es": {
-        "phrases": {
-            "authentique": 'Rewayah Academy emitió este documento[ a nombre de {nom}] el {emis}.',
-            "expire": 'Rewayah Academy emitió este documento[ a nombre de {nom}] el {emis}. Era válido hasta el {fin}: pida a la persona su documento actualizado.',
-            "annule": 'Rewayah Academy anuló este documento el {clos}. No lo acepte.',
-            "remplace": 'Un documento más reciente ocupó su lugar el {clos}. Pida a la persona que se lo muestre.',
-        },
         "etats_page": {
             "ailleurs": ['Este no es el código QR correcto', 'El de nuestros documentos lleva a esta página. Si en el papel no hay otro, no viene de nosotros. Ante la menor duda, escríbanos.'],
             "hors": ['Sin conexión', 'No hemos podido verificar este código. Eso no dice nada del papel. Volveremos a intentarlo en cuanto recupere la conexión.'],
@@ -526,12 +491,6 @@ PLUS: dict[str, dict] = {
         "registre": 'Ver el registro oficial británico',
     },
     "pt": {
-        "phrases": {
-            "authentique": 'A Rewayah Academy emitiu este documento[ em nome de {nom}] em {emis}.',
-            "expire": 'A Rewayah Academy emitiu este documento[ em nome de {nom}] em {emis}. Era válido até {fin}: peça à pessoa o documento atualizado.',
-            "annule": 'A Rewayah Academy anulou este documento em {clos}. Não o aceite.',
-            "remplace": 'Um documento mais recente tomou o seu lugar em {clos}. Peça à pessoa que lho mostre.',
-        },
         "etats_page": {
             "ailleurs": ['Este não é o código QR certo', 'O dos nossos documentos leva a esta página. Se não houver outro no papel, este não vem de nós. Em caso de dúvida, escreva-nos.'],
             "hors": ['Sem ligação', 'Não conseguimos verificar este código. Isso nada diz sobre o papel. Voltamos a tentar assim que a ligação regressar.'],
@@ -667,7 +626,8 @@ button[aria-busy=true] .i{animation:tour .8s linear infinite}
 .coins path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .billet .coins{inset-block:-12px;inset-inline-end:-12px;width:132px;height:calc(100%% + 24px);transition:width .4s}
 .attente .coins{width:calc(100%% + 24px)}
-.attente p{min-height:118px;padding-top:12px;overflow:clip}
+.attente{padding-bottom:0}
+.attente p{margin-top:-14px;min-height:148px;display:grid;align-content:center;overflow:clip}
 .tourne{position:absolute;inset:0;width:100%%;height:100%%}
 .tourne path{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-dasharray:22 78;animation:court 1.4s linear infinite}
 /* La camera, au meme endroit. */
@@ -749,7 +709,9 @@ h1{font-size:min(5.5vw,clamp(3rem,5.4vw,4.5rem));line-height:1.04}
 .intro{margin-top:16px;font-size:1.25rem;max-width:32ch}
 form{max-width:480px;margin-top:16px}
 .arche{padding:96px 40px 40px;gap:20px;align-content:center}
-.attente p{font-size:1.1875rem}
+.invite,.attente{align-content:start;padding-top:clamp(84px,calc(var(--h)/2 - 150px),150px)}
+.attente{grid-template-rows:auto 1fr;align-content:stretch;padding-bottom:0}
+.attente p{margin-top:-20px;font-size:1.1875rem}
 .visee{padding:0}.visee .coins{width:260px}.barre{padding-block:16px;padding-inline:32px 24px}
 .message p{font-size:1.125rem}
 .verdict{min-height:calc(var(--h)*.6);padding:56px 40px 32px}.verdict h2{font-size:2.125rem}.verdict p{font-size:1.125rem}
@@ -757,6 +719,7 @@ form{max-width:480px;margin-top:16px}
 }
 @media(min-width:1100px){
 input{flex-basis:15.5rem;height:4rem;font-size:1.375rem;padding-inline:28px}.saisie button{min-height:4rem;padding-inline:32px;flex-grow:0}
+.attente p{margin-top:-32px}
 .billet{width:min(372px,100%%);border-radius:18px;margin-bottom:12px}.billet>div{padding-inline-start:22px;gap:6px}
 .billet b{font-size:19px}.billet span{font-size:20px}.billet .qr{margin:14px;padding:10px}.billet .qr svg{width:104px;height:104px}
 .billet .coins{inset-block:-16px;inset-inline-end:-16px;width:184px;height:calc(100%% + 32px)}.attente .coins{width:calc(100%% + 32px)}
@@ -800,6 +763,9 @@ function lire(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'').rep
 function grouper(c){return c.replace(/(.{4})(?=.)/g,'$1-')}
 function date(s){var p=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');if(!p)return null;
  return new Intl.DateTimeFormat(T.dates,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(+p[1],p[2]-1,+p[3]))).replace(/^1 (?=[a-zé]+ \d)/,'1er ').replace(/ /g,'\u00a0')}
+// « 24 decembre 2026 a 17 h 58 » : le jour et l'heure de l'appareil, ecrits comme dans la langue de la page.
+function moment(x){function z(n){return('0'+n).slice(-2)}var h=x.getHours();
+ return T.moment.replace('{jour}',date(x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate()))).replace('{hh}',z(h)).replace('{h}',h).replace('{mm}',z(x.getMinutes()))}
 function role(r){var k=r.fait==='equipe'&&r.fonction&&T.roles[r.fonction]?r.fonction:r.fait;
  var f=r.genre==='female'&&{eleve:'eleveFille',tuteur:'tutrice',enseignant:'enseignante',comptable:'comptableFemme',controleur:'controleuse'}[k];
  return T.roles[f]||T.roles[k]}
@@ -820,14 +786,14 @@ function attendre(){var W=montrer('attente'),l=W.clientWidth-6,h=W.clientHeight-
  W.querySelector('path').setAttribute('d','M3 '+(h-22)+'V'+(3+r)+'a'+r+' '+r+' 0 0 1 '+r+' '+-r+'h'+(l-2*r)+'a'+r+' '+r+' 0 0 1 '+r+' '+r+'V'+(h-22)+'a25 25 0 0 1 -25 25H28a25 25 0 0 1 -25 -25z');return W}
 function monter(el,mot){var x=d.createElement('span');x.className='monte';x.textContent=mot;el.replaceChildren(x)}
 function annoncer(mot){A.textContent=mot}
-// Un modele de phrase : ses valeurs en gras, jamais du HTML ; ce qui est entre crochets ne se dit que si le papier porte un nom.
+// Un modele de phrase : ses valeurs en gras, jamais du HTML ; ce qui est entre crochets ne se dit que si le serveur le donne.
 function phrase(el,modele,v){
- modele=modele.replace(/\[([^\]]*)\]/,v.nom?'$1':'');el.textContent='';
+ modele=modele.replace(/\[(.*?\{(\w+)\}.*?)\]/g,function(_,x,k){return v[k]?x:''});el.textContent='';
  modele.split(/(\{\w+\})/).forEach(function(x){var k=/^\{(\w+)\}$/.exec(x);if(!k){el.append(x);return}var b=d.createElement('b');b.dir='auto';b.textContent=v[k[1]];el.append(b)})}
 function dessiner(etat,r){
  var ton=R.tons[etat],t=T.etats[etat],N=T.lignes,lignes=[],f=r&&r.faits||{},nom=r&&r.prenom?r.prenom+(r.initiale?'\u00a0'+r.initiale+'.':''):'';
- var v={nom:nom,emis:r&&date(r.emis_le),clos:r&&date(r.clos_le),fin:r&&date(r.valable_jusqu_au)},m=T.phrases[etat],p=Z.querySelector('.phrase'),sujet=Z.querySelector('.sujet');
- if(m&&(m.replace(/\[.*?\]/,'').match(/\{\w+\}/g)||[]).every(function(k){return v[k.slice(1,-1)]}))phrase(p,m,v);else p.textContent=t[1];
+ var v={nom:nom,emis:r&&date(r.emis_le),clos:r&&date(r.clos_le),fin:r&&date(r.valable_jusqu_au)},sujet=Z.querySelector('.sujet');
+ phrase(Z.querySelector('.phrase'),t[1],v);
  if(r&&r.type){
   var n=function(k){return[N[k],date(f[k])]};
   if(nom)lignes.push([N.nom,nom],[N.role,role(r)],[N.matricule,r.matricule,1]);
@@ -843,7 +809,7 @@ function dessiner(etat,r){
   if(N[etat]&&v.clos)lignes.push([N[etat],v.clos]);
   // L'empreinte telle que le papier la porte ; un papier qui n'en porte pas n'a pas cette ligne.
   if(f.empreinte_texte)lignes.push([N.empreinte,f.empreinte_texte,2]);
-  lignes.push([N.verifie_le,new Intl.DateTimeFormat(T.dates,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date())]);
+  lignes.push([N.verifie_le,moment(new Date())]);
  }
  // Sous le titre : la sorte de papier, ou le code qu'on a lu, isole de gauche a droite.
  sujet.textContent=r&&r.type?T.sortes[f.sorte]||T.types[r.type]:etat==='ailleurs'?'':grouper(dernier);sujet.dir=r&&r.type?'auto':'ltr';sujet.hidden=!sujet.textContent;
@@ -874,10 +840,10 @@ function verifier(c){
  .catch(function(){return pause(400).then(function(){dessiner(navigator.onLine===false?'hors':'panne')})})
  .then(function(){occupe=0;clearTimeout(fin);minuteurs.forEach(clearTimeout);B.removeAttribute('aria-busy')})}
 // Un empechement : la phrase, et les gestes qui restent.
-function avis(k){
+function avis(k,foyer){
  var W=montrer('message'),large=k==='sans'&&matchMedia('(min-width:840px)').matches,t=large?X.ordinateur:X[k];
  W.querySelector('h2').textContent=t[0];W.querySelector('p').textContent=t[1];
- W.querySelector('.encore').hidden=k==='sans'||k==='rien';W.querySelector('.qr').hidden=!large;annoncer(t[0]+'. '+t[1])}
+ W.querySelector('.encore').hidden=k==='sans'||k==='rien';W.querySelector('.qr').hidden=!large;annoncer(t[0]+'. '+t[1]);if(foyer)viser(W)}
 // Le code carre d'un document : l'adresse de cette page et son code. Tout autre code carre n'est pas de nous.
 function duCode(x){try{var u=new URL(x);return/(^|\.)rewayahacademy\.com$/.test(u.hostname)&&/\/verifier(\.html)?$/.test(u.pathname)?lire(u.searchParams.get('c')).slice(0,12):''}
  catch(e){return lire(x).length===12?lire(x):''}}
@@ -889,24 +855,27 @@ function preparer(){return lecteur=lecteur||('BarcodeDetector' in window?Barcode
   .then(function(){return function(source,l,h,cote){var e=Math.min(1,(cote||1000)/Math.max(l,h)),k=d.createElement('canvas');k.width=l*e;k.height=h*e;
    var g=k.getContext('2d',{willReadFrequently:true});g.drawImage(source,0,0,k.width,k.height);return Promise.resolve(window.lireQr(g.getImageData(0,0,k.width,k.height)))}})})}
 function eteindre(){clearTimeout(tour);V.pause();if(flux)flux.getTracks().forEach(function(p){p.stop()});flux=null;L.hidden=true}
-function accueil(){d.title=titre;if(depart==='invite')montrer('invite');else avis(depart)}
+function viser(W){W.querySelector('button:not([hidden])').focus({preventScroll:true})}
+function accueil(foyer){d.title=titre;if(depart==='invite')montrer('invite');else avis(depart);if(foyer)viser(vue)}
 function trouve(x){eteindre();if(navigator.vibrate)navigator.vibrate(40);var c=duCode(x);if(c.length===12)verifier(c);else dessiner('ailleurs')}
 function regarder(lit){if(!flux)return;(V.videoWidth?lit(V,V.videoWidth,V.videoHeight):Promise.resolve()).catch(function(){}).then(function(x){if(!flux)return;if(x)trouve(x);else tour=setTimeout(regarder,120,lit)})}
 function ouvrir(){
  if(flux||ouvrant)return;ouvrant=1;S.setAttribute('aria-busy','true');
  Promise.all([preparer(),navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1280}}})])
  .then(function(r){flux=r[1];if(d.hidden){eteindre();return}
-  V.srcObject=flux;return V.play().then(function(){montrer('visee');C.scrollIntoView({block:'nearest'});annoncer(X.consigne);
+  V.srcObject=flux;return V.play().then(function(){montrer('visee');C.scrollIntoView({block:'nearest'});$('.visee .fermer').focus({preventScroll:true});annoncer(X.consigne);
    var piste=flux.getVideoTracks()[0];L.hidden=!(piste.getCapabilities&&piste.getCapabilities().torch);L.setAttribute('aria-pressed','false');L.setAttribute('aria-label',X.lampe);regarder(r[0])})})
- .catch(function(e){eteindre();avis({NotAllowedError:'refus',SecurityError:'refus',NotReadableError:'prise',AbortError:'prise',coupe:'coupe'}[e&&e.name]||'sans')})
+ .catch(function(e){eteindre();avis({NotAllowedError:'refus',SecurityError:'refus',NotReadableError:'prise',AbortError:'prise',coupe:'coupe'}[e&&e.name]||'sans',1)})
  .then(function(){ouvrant=0;S.removeAttribute('aria-busy')})}
 function lirePhoto(f){if(!f||occupe)return;eteindre();var W=attendre();W.querySelector('.billet span').textContent='';monter(W.querySelector('p'),X.lecture);annoncer(X.lecture);
  Promise.all([preparer(),Promise.resolve(f).then(function(f){return createImageBitmap(f)}),pause(500)]).then(function(r){
   return[1000,1800,3000,600].reduce(function(p,k){return p.then(function(x){return x||r[0](r[1],r[1].width,r[1].height,k)})},Promise.resolve())})
- .then(function(x){if(x)trouve(x);else avis('rien')}).catch(function(e){avis(e&&e.name==='coupe'?'coupe':'rien')})}
-S.onclick=ouvrir;$('.visee .fermer').onclick=function(){eteindre();accueil();S.focus()};
+ .then(function(x){if(x)trouve(x);else avis('rien',1)}).catch(function(e){avis(e&&e.name==='coupe'?'coupe':'rien',1)})}
+function fermer(){eteindre();accueil(1)}
+S.onclick=ouvrir;$('.visee .fermer').onclick=fermer;
+d.addEventListener('keydown',function(e){if(e.key==='Escape'&&flux)fermer()});
 $('.message .encore').onclick=ouvrir;Z.querySelector('.encore').onclick=function(){verifier(dernier)};
-$('.autre').onclick=function(){I.value=dernier='';history.replaceState(null,'',location.pathname);accueil();scrollTo({top:0});S.focus({preventScroll:true})};
+$('.autre').onclick=function(){I.value=dernier='';history.replaceState(null,'',location.pathname);accueil(1);scrollTo({top:0})};
 L.onclick=function(){var oui=L.getAttribute('aria-pressed')!=='true';flux.getVideoTracks()[0].applyConstraints({advanced:[{torch:oui}]}).then(function(){L.setAttribute('aria-pressed',oui);L.setAttribute('aria-label',oui?X.eteindre:X.lampe)},function(){})};
 d.querySelectorAll('.choisir').forEach(function(b){b.onclick=function(){P.click()}});
 P.onchange=function(){lirePhoto(P.files[0]);P.value=''};
@@ -959,7 +928,7 @@ def page(langue: str, disponibles: list[str], source: dict | None, assets: str) 
     dits = ("attente", "lecture", "coupe", "refus", "prise", "sans", "ordinateur", "rien", "consigne", "lampe", "eteindre")
     reglages = {"url": source["url"] if source else "", "entetes": entetes, "tons": TONS, "signes": SIGNES,
                 "lecteur": f"{assets}/lecteur-qr.js",
-                "textes": {**{k: t[k] for k in ("etats", "phrases", "lignes", "types", "roles", "dates", "sortes", "rythme", "etats_contrat", "periode")},
+                "textes": {**{k: t[k] for k in ("etats", "lignes", "types", "roles", "dates", "moment", "sortes", "rythme", "etats_contrat", "periode")},
                            "scan": {k: x[k] for k in dits}}}
     donnees = json.dumps(reglages, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     marque = "أكاديمية الرواية" if langue == "ar" else "Rewayah Academy"
