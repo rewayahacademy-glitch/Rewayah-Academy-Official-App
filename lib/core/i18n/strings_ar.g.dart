@@ -2841,6 +2841,7 @@ class _Traductions$choixCours$ar extends Traductions$choixCours$fr {
 	@override String get recapSeances => 'الحصص';
 	@override String get recapPrix => 'الرسوم';
 	@override String get suiteCree => 'وُجد المعلّم';
+	@override late final _Traductions$choixCours$suivi$ar suivi = _Traductions$choixCours$suivi$ar._(_root);
 	@override String get recapFormat => 'الدروس';
 	@override String get recapIndividuel => 'فردي، عند الطلب';
 }
@@ -3161,6 +3162,7 @@ class _Traductions$cy$ar extends Traductions$cy$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$cy$individuel$ar individuel = _Traductions$cy$individuel$ar._(_root);
 	@override late final _Traductions$cy$sources$ar sources = _Traductions$cy$sources$ar._(_root);
 	@override String get barre => 'طلبات المواعيد';
 	@override String get titre => 'طلبات المواعيد';
@@ -3872,6 +3874,7 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String pauseRepondueRefuseeAdulte({required Object mois}) => 'لم يُقبل توقفك لمدة شهر في ⁨${mois}⁩. السبب في التطبيق.';
 	@override String get demandeRecue => 'تم استلام طلب موعد جديد.';
 	@override String get demandePresentation => 'تم استلام طلب عرض قياسي.';
+	@override String get coursIndividuelPret => 'وُجد المعلّم، والدرس الفردي جاهز.';
 	@override String get classeValidee => 'الفصل جاهز.';
 	@override String get enseignantAffecte => 'تم تعيين معلم للفصل.';
 	@override String get demandeClose => 'أُغلق طلب الموعد.';
@@ -16248,6 +16251,25 @@ class _Traductions$reprisesAdmin$etat$ar extends Traductions$reprisesAdmin$etat$
 	@override String get refuseeParTitulaire => 'رفضه صاحب الحساب';
 }
 
+// Path: choixCours.suivi
+class _Traductions$choixCours$suivi$ar extends Traductions$choixCours$suivi$fr {
+	_Traductions$choixCours$suivi$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get recherche => 'البحث عن معلّم';
+	@override String get confirme => 'تأكيد الدرس';
+	@override String get cherche => 'تبحث الإدارة عن معلّم متفرّغ في أيامكم وساعتكم. ولا تدفعون شيئًا في الوقت الحاضر.';
+	@override String get chercheTu => 'تبحث الإدارة عن معلّم متفرّغ في أيامك وساعتك.';
+	@override String get trouve => 'وُجد المعلّم.';
+	@override String get confirmeFait => 'تأكّد درسكم الفردي.';
+	@override String get confirmeFaitTu => 'تأكّد درسك الفردي.';
+	@override String get confirmeAVenir => 'يتأكّد الدرس عند إيجاد المعلّم.';
+	@override String get enseignantAVenir => 'يظهر اسمه هنا فور تأكيد الدرس.';
+	@override String get pretFait => 'المعلّم وموعد الدرس الأول معروفان.';
+}
+
 // Path: onboarding.chapitres
 class _Traductions$onboarding$chapitres$ar extends Traductions$onboarding$chapitres$fr {
 	_Traductions$onboarding$chapitres$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -17410,6 +17432,31 @@ class _Traductions$vitrine$refus$ar extends Traductions$vitrine$refus$fr {
 	@override String get langueInconnue => 'لغة الدرس غير معروفة. عدّل إجاباتك ثم اختر من جديد.';
 	@override String get creneauManquant => 'اختر ثلاثة أيام وساعة، ثم ابحث من جديد.';
 	@override String get autre => 'هذا المقعد لم يعد متاحًا. اختر مقعدًا آخر.';
+}
+
+// Path: cy.individuel
+class _Traductions$cy$individuel$ar extends Traductions$cy$individuel$fr {
+	_Traductions$cy$individuel$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get filtre => 'الدروس الفردية';
+	@override String attendent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا طلبات لدروس فردية',
+		one: 'طلب واحد لدرس فردي',
+		two: 'طلبان لدروس فردية',
+		few: '⁨${n}⁩ طلبات لدروس فردية',
+		many: '⁨${n}⁩ طلبًا لدروس فردية',
+		other: '⁨${n}⁩ طلب لدروس فردية',
+	);
+	@override String get creer => 'إنشاء الدرس الفردي';
+	@override String get fait => 'أُنشئ الدرس الفردي';
+	@override String get prixMontre => 'السعر الذي اطّلعت عليه الأسرة';
+	@override String get contexte => 'يُنشأ الدرس في الأيام والساعة المطلوبة، ويُسجَّل فيه الطالب، وتُخطَر الأسرة.';
+	@override String get choisir => 'اختاروا المعلّم.';
+	@override String get motif => 'درس فردي أُنشئ من طلب الأسرة';
+	@override String get succes => 'أُنشئ الدرس الفردي وأُخطرت الأسرة.';
 }
 
 // Path: cy.sources

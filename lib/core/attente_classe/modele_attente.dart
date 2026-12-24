@@ -21,6 +21,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../offres/format_cours.dart';
 import '../offres/port_suivi_demandes.dart' show CreneauDemande, MotifCloture;
 
 export '../offres/port_suivi_demandes.dart'
@@ -194,6 +195,7 @@ class SuiviAttente {
     CarteEnseignantAttente? enseignant,
     this.peutChoisirAutreCreneau = false,
     this.visibleAccueil = true,
+    this.individuel = false,
     AudienceAttente? audience,
   }) : audience =
            audience ??
@@ -210,6 +212,39 @@ class SuiviAttente {
          _rangees(etapes).length == nombreEtapesAttente,
          'cinq etapes, toujours les memes',
        );
+
+  /// Vrai pour un cours individuel : on cherche un enseignant, on ne reunit pas
+  /// une classe.
+  final bool individuel;
+
+  /// Le meme suivi, dit avec les mots du cours individuel.
+  SuiviAttente enIndividuel() => _copie(audience: audience, individuel: true);
+
+  SuiviAttente _copie({
+    required AudienceAttente audience,
+    required bool individuel,
+  }) => SuiviAttente(
+    demandeId: demandeId,
+    eleveId: eleveId,
+    prenom: prenom,
+    fuseauIana: fuseauIana,
+    cas: cas,
+    etapes: etapes,
+    typePublic: typePublic,
+    versionSimple: versionSimple,
+    motif: motif,
+    creneau: creneau,
+    delai: delai,
+    classe: classe,
+    premierCours: premierCours,
+    premierCoursPasse: premierCoursPasse,
+    creneauChangeLe: creneauChangeLe,
+    enseignant: enseignant,
+    peutChoisirAutreCreneau: peutChoisirAutreCreneau,
+    visibleAccueil: visibleAccueil,
+    individuel: individuel,
+    audience: audience,
+  );
 
   /// L'identifiant de la demande.
   final String demandeId;
@@ -285,28 +320,9 @@ class SuiviAttente {
         : typePublic == 'enfant'
         ? AudienceAttente.mineur
         : AudienceAttente.adulte;
-    if (voulue == audience) return this;
-    return SuiviAttente(
-      demandeId: demandeId,
-      eleveId: eleveId,
-      prenom: prenom,
-      fuseauIana: fuseauIana,
-      cas: cas,
-      etapes: etapes,
-      typePublic: typePublic,
-      versionSimple: versionSimple,
-      motif: motif,
-      creneau: creneau,
-      delai: delai,
-      classe: classe,
-      premierCours: premierCours,
-      premierCoursPasse: premierCoursPasse,
-      creneauChangeLe: creneauChangeLe,
-      enseignant: enseignant,
-      peutChoisirAutreCreneau: peutChoisirAutreCreneau,
-      visibleAccueil: visibleAccueil,
-      audience: voulue,
-    );
+    return voulue == audience
+        ? this
+        : _copie(audience: voulue, individuel: individuel);
   }
 
   /// L'etape en cours, nulle quand tout est fait ou que la demande est close.
@@ -352,7 +368,17 @@ final StreamProvider<List<SuiviAttente>> suivisAttenteProvider =
     StreamProvider<List<SuiviAttente>>((Ref ref) {
       final PortSuiviAttente? port = ref.watch(portSuiviAttenteProvider);
       if (port == null) return Stream<List<SuiviAttente>>.value(const []);
-      return port.suivre();
+      // Pas lus, les suivis gardent les mots de la classe.
+      final Future<Map<String, FormatEleve>> formats = ref.watch(
+        formatsFoyerProvider.future,
+      );
+      return port.suivre().asyncMap((List<SuiviAttente> suivis) async {
+        final Map<String, FormatEleve> lus = await formats;
+        return <SuiviAttente>[
+          for (final SuiviAttente s in suivis)
+            lus[s.eleveId]?.demande?.id == s.demandeId ? s.enIndividuel() : s,
+        ];
+      });
     });
 
 /// Ce qu'un enseignant a regle pour les familles de ses classes (S4).

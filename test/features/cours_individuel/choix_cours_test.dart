@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';
+import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';
 import 'package:rewayah_academy/core/auth/service_auth.dart'
     show serviceAuthProvider;
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -24,6 +25,7 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart'
     show sourceSessionProvider;
 import 'package:rewayah_academy/core/widgets/champ_heure.dart';
+import 'package:rewayah_academy/features/attente_classe/libelles_attente.dart';
 import 'package:rewayah_academy/features/cours_individuel/cartes_choix_cours.dart';
 import 'package:rewayah_academy/features/inscription/questionnaire/memoire_appareil.dart';
 import 'package:rewayah_academy/features/inscription/questionnaire/onboarding_donnees.dart';
@@ -34,6 +36,7 @@ import 'package:rewayah_academy/features/parcours_offres/choisir_classe_page.dar
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, dossierCapture, masquerRubanDebug;
 import '../../parcours/faux_service_offres.dart';
+import '../../support/attente_donnees.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
 
@@ -110,10 +113,12 @@ class _Formats implements PortFormatCours {
   final List<VoeuVitrine> demandes = <VoeuVitrine>[];
   final List<String> cles = <String>[];
   Object? echec;
+  DemandeIndividuelle? demande;
+  String eleve = 'e1';
 
   @override
   Future<Map<String, FormatEleve>> lire() async => <String, FormatEleve>{
-    'e1': (format: format, demande: null),
+    eleve: (format: format, demande: demande),
   };
 
   @override
@@ -502,6 +507,54 @@ void main() {
       expect(
         find.byKey(const ValueKey<String>('vitrine-format')),
         findsNothing,
+      );
+    });
+  });
+
+  group('le suivi de la demande', () {
+    test('un cours individuel cherche un enseignant : jamais une classe qui se '
+        'forme, jamais un delai', () {
+      final SuiviAttente classe = suiviDeTest();
+      final SuiviAttente s = classe.enIndividuel();
+      expect(classe.individuel, isFalse);
+      expect(s.demandeId, classe.demandeId);
+      final String dit = <String?>[
+        for (final EtapeAttente e in s.etapes) ...<String?>[
+          nomEtape(e.numero, individuel: s.individuel),
+          phraseEtape(s, e),
+        ],
+        ...phrasesDelai(s),
+      ].join(' ');
+      expect(dit, contains(t.choixCours.suivi.recherche));
+      expect(dit.toLowerCase(), isNot(contains('classe')));
+      // Le meme suivi, dans l'espace de l'enfant, reste individuel.
+      expect(s.pourEspace(espaceEnfant: true).individuel, isTrue);
+    });
+
+    test('seule la demande individuelle change de mots', () async {
+      final SuiviAttente un = suiviDeTest();
+      final ProviderContainer c = ProviderContainer(
+        overrides: <Override>[
+          portSuiviAttenteProvider.overrideWithValue(
+            PortSuiviAttenteFaux(<SuiviAttente>[un]),
+          ),
+          portFormatCoursProvider.overrideWithValue(
+            _Formats(FormatCours.individuel)
+              ..demande = DemandeIndividuelle(
+                id: un.demandeId,
+                dureeMinutes: 45,
+                seancesSemaine: 3,
+                prixMineur: 7900,
+              )
+              ..eleve = un.eleveId,
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(suivisAttenteProvider, (_, _) {});
+      expect(
+        (await c.read(suivisAttenteProvider.future)).single.individuel,
+        isTrue,
       );
     });
   });

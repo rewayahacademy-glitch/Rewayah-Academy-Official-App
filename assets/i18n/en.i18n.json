@@ -11247,6 +11247,7 @@
       "pauseRepondueRefuseeAdulte": "Your one-month pause for {mois} is not accepted. The reason is in the app.",
       "demandeRecue": "A new time slot request has been received.",
       "demandePresentation": "A standard display request has been received.",
+      "coursIndividuelPret": "We have found a teacher: your private lessons are ready.",
       "classeValidee": "The class is ready.",
       "enseignantAffecte": "A teacher has been assigned to the class.",
       "demandeClose": "A time slot request has been closed.",
@@ -19714,6 +19715,18 @@
     "recapSeances": "Sessions",
     "recapPrix": "Price",
     "suiteCree": "Teacher found",
+    "suivi": {
+      "recherche": "Looking for a teacher",
+      "confirme": "Lessons confirmed",
+      "cherche": "We are looking for a teacher who is free on your days, at your time. There is nothing to pay for now.",
+      "chercheTu": "We are looking for a teacher who is free on your days, at your time.",
+      "trouve": "A teacher has been found.",
+      "confirmeFait": "Your private lessons are confirmed.",
+      "confirmeFaitTu": "Your private lessons are confirmed.",
+      "confirmeAVenir": "Lessons are confirmed once a teacher has been found.",
+      "enseignantAVenir": "The teacher's name appears here as soon as lessons are confirmed.",
+      "pretFait": "The teacher and the first lesson are known."
+    },
     "recapFormat": "Lessons",
     "recapIndividuel": "Private, on request"
   },
@@ -22402,6 +22415,17 @@
     }
   },
   "cy": {
+    "individuel": {
+      "filtre": "Private lessons",
+      "attendent(param=n)": {"one": "{n} request for private lessons", "other": "{n} requests for private lessons"},
+      "creer": "Set up private lessons",
+      "fait": "Private lessons set up",
+      "prixMontre": "Price shown to the family",
+      "contexte": "Lessons are set up on the days and at the time requested. The student is placed and the family is told.",
+      "choisir": "Choose the teacher.",
+      "motif": "Private lessons set up from the family's request",
+      "succes": "Private lessons set up. The family has been told."
+    },
     "sources": {
       "personnalisee": "A place in the showcase",
       "offre": "A published slot",

@@ -5203,6 +5203,8 @@ class Traductions$choixCours$fr {
 	/// fr: 'Enseignant trouvé'
 	String get suiteCree => 'Enseignant trouvé';
 
+	late final Traductions$choixCours$suivi$fr suivi = Traductions$choixCours$suivi$fr.internal(_root);
+
 	/// fr: 'Cours'
 	String get recapFormat => 'Cours';
 
@@ -5898,6 +5900,7 @@ class Traductions$cy$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$cy$individuel$fr individuel = Traductions$cy$individuel$fr.internal(_root);
 	late final Traductions$cy$sources$fr sources = Traductions$cy$sources$fr.internal(_root);
 
 	/// fr: 'Demandes de créneaux'
@@ -21128,6 +21131,9 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Une demande de présentation standard a été reçue.'
 	String get demandePresentation => 'Une demande de présentation standard a été reçue.';
 
+	/// fr: 'Un enseignant est trouvé : votre cours individuel est prêt.'
+	String get coursIndividuelPret => 'Un enseignant est trouvé : votre cours individuel est prêt.';
+
 	/// fr: 'La classe est prête.'
 	String get classeValidee => 'La classe est prête.';
 
@@ -32526,6 +32532,45 @@ class Traductions$pause$refus$fr {
 	String get inconnu => 'La demande n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
 }
 
+// Path: choixCours.suivi
+class Traductions$choixCours$suivi$fr {
+	Traductions$choixCours$suivi$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Recherche d'un enseignant'
+	String get recherche => 'Recherche d\'un enseignant';
+
+	/// fr: 'Cours confirmé'
+	String get confirme => 'Cours confirmé';
+
+	/// fr: 'La direction cherche un enseignant libre à vos jours et à votre heure. Vous ne payez rien pour l'instant.'
+	String get cherche => 'La direction cherche un enseignant libre à vos jours et à votre heure. Vous ne payez rien pour l\'instant.';
+
+	/// fr: 'La direction cherche un enseignant libre à tes jours et à ton heure.'
+	String get chercheTu => 'La direction cherche un enseignant libre à tes jours et à ton heure.';
+
+	/// fr: 'Un enseignant est trouvé.'
+	String get trouve => 'Un enseignant est trouvé.';
+
+	/// fr: 'Votre cours individuel est confirmé.'
+	String get confirmeFait => 'Votre cours individuel est confirmé.';
+
+	/// fr: 'Ton cours individuel est confirmé.'
+	String get confirmeFaitTu => 'Ton cours individuel est confirmé.';
+
+	/// fr: 'Le cours est confirmé quand un enseignant est trouvé.'
+	String get confirmeAVenir => 'Le cours est confirmé quand un enseignant est trouvé.';
+
+	/// fr: 'Son nom s'affiche ici dès que le cours est confirmé.'
+	String get enseignantAVenir => 'Son nom s\'affiche ici dès que le cours est confirmé.';
+
+	/// fr: 'L'enseignant et le premier cours sont connus.'
+	String get pretFait => 'L\'enseignant et le premier cours sont connus.';
+}
+
 // Path: onboarding.chapitres
 class Traductions$onboarding$chapitres$fr {
 	Traductions$onboarding$chapitres$fr.internal(this._root);
@@ -34844,6 +34889,45 @@ class Traductions$vitrine$refus$fr {
 
 	/// fr: 'Cette place n'est plus proposée. Choisissez une autre place.'
 	String get autre => 'Cette place n\'est plus proposée. Choisissez une autre place.';
+}
+
+// Path: cy.individuel
+class Traductions$cy$individuel$fr {
+	Traductions$cy$individuel$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Cours individuels'
+	String get filtre => 'Cours individuels';
+
+	/// fr: '(one) {{n} cours individuel demandé} (other) {{n} cours individuels demandés}'
+	String attendent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} cours individuel demandé',
+		other: '${n} cours individuels demandés',
+	);
+
+	/// fr: 'Créer le cours individuel'
+	String get creer => 'Créer le cours individuel';
+
+	/// fr: 'Cours individuel créé'
+	String get fait => 'Cours individuel créé';
+
+	/// fr: 'Prix montré à la famille'
+	String get prixMontre => 'Prix montré à la famille';
+
+	/// fr: 'Le cours est créé aux jours et à l'heure de la demande, l'élève y est placé et la famille est prévenue.'
+	String get contexte => 'Le cours est créé aux jours et à l\'heure de la demande, l\'élève y est placé et la famille est prévenue.';
+
+	/// fr: 'Choisissez l'enseignant.'
+	String get choisir => 'Choisissez l\'enseignant.';
+
+	/// fr: 'Cours individuel créé depuis la demande de la famille'
+	String get motif => 'Cours individuel créé depuis la demande de la famille';
+
+	/// fr: 'Cours individuel créé. La famille est prévenue.'
+	String get succes => 'Cours individuel créé. La famille est prévenue.';
 }
 
 // Path: cy.sources

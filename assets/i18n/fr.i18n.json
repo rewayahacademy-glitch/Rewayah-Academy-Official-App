@@ -11244,6 +11244,7 @@
       "pauseRepondueRefuseeAdulte": "Votre pause d'un mois pour {mois} n'est pas acceptée. Le motif est dans l'application.",
       "demandeRecue": "Une nouvelle demande de créneau a été reçue.",
       "demandePresentation": "Une demande de présentation standard a été reçue.",
+      "coursIndividuelPret": "Un enseignant est trouvé\u00a0: votre cours individuel est prêt.",
       "classeValidee": "La classe est prête.",
       "enseignantAffecte": "Un enseignant a été affecté à la classe.",
       "demandeClose": "Une demande de créneau a été clôturée.",
@@ -19702,6 +19703,18 @@
     "recapSeances": "Séances",
     "recapPrix": "Prix",
     "suiteCree": "Enseignant trouvé",
+    "suivi": {
+      "recherche": "Recherche d'un enseignant",
+      "confirme": "Cours confirmé",
+      "cherche": "La direction cherche un enseignant libre à vos jours et à votre heure. Vous ne payez rien pour l'instant.",
+      "chercheTu": "La direction cherche un enseignant libre à tes jours et à ton heure.",
+      "trouve": "Un enseignant est trouvé.",
+      "confirmeFait": "Votre cours individuel est confirmé.",
+      "confirmeFaitTu": "Ton cours individuel est confirmé.",
+      "confirmeAVenir": "Le cours est confirmé quand un enseignant est trouvé.",
+      "enseignantAVenir": "Son nom s'affiche ici dès que le cours est confirmé.",
+      "pretFait": "L'enseignant et le premier cours sont connus."
+    },
     "recapFormat": "Cours",
     "recapIndividuel": "Individuel, sur demande"
   },
@@ -22390,6 +22403,17 @@
     }
   },
   "cy": {
+    "individuel": {
+      "filtre": "Cours individuels",
+      "attendent(param=n)": {"one": "{n} cours individuel demandé", "other": "{n} cours individuels demandés"},
+      "creer": "Créer le cours individuel",
+      "fait": "Cours individuel créé",
+      "prixMontre": "Prix montré à la famille",
+      "contexte": "Le cours est créé aux jours et à l'heure de la demande, l'élève y est placé et la famille est prévenue.",
+      "choisir": "Choisissez l'enseignant.",
+      "motif": "Cours individuel créé depuis la demande de la famille",
+      "succes": "Cours individuel créé. La famille est prévenue."
+    },
     "sources": {
       "personnalisee": "Une place de la vitrine",
       "offre": "Un créneau publié",

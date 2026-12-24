@@ -168,6 +168,17 @@ class FauxDemandesCreneaux implements PortDemandesCreneaux {
     appels.add('creer:${demandes.join(',')}:$enseignant');
     return const ReponseGeste(ok: true, code: 'fait');
   }
+
+  @override
+  Future<ReponseGeste> creerCoursIndividuel(
+    String demande, {
+    required String enseignant,
+    required String motif,
+    required String cle,
+  }) async {
+    appels.add('individuel:$demande:$enseignant');
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
 }
 
 class FauxEnseignantsCreneaux implements PortEnseignantsClasse {

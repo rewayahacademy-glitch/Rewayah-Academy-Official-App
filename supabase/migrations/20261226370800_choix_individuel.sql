@@ -1143,7 +1143,7 @@ DECLARE
   v_familles jsonb;
 BEGIN
   PERFORM private.moteur_garde('classes.voir');
-  IF v_etat NOT IN ('a_traiter', 'prise_en_charge', 'contre_proposee', 'vivantes', 'placee', 'fermee', 'toutes')
+  IF v_etat NOT IN ('a_traiter', 'prise_en_charge', 'contre_proposee', 'vivantes', 'placee', 'fermee', 'toutes', 'individuelles')
      OR p_taille IS NULL OR p_taille NOT BETWEEN 1 AND 100 THEN
     RAISE EXCEPTION 'DemandesParametresInvalides' USING ERRCODE = '22023';
   END IF;
@@ -1163,6 +1163,8 @@ BEGIN
            'placee', pg_catalog.count(*) FILTER (WHERE b.etat_cy = 'placee'),
            'fermee', pg_catalog.count(*) FILTER (WHERE b.etat_cy = 'fermee'),
            'toutes', pg_catalog.count(*),
+           'individuelles', pg_catalog.count(*) FILTER (WHERE b.etat_cy IN ('a_traiter', 'prise_en_charge', 'contre_proposee')
+                                 AND b.id IN (SELECT d.id FROM public.demandes_horaires_famille d WHERE d.format = 'individuel')),
            'avant_vitrine', pg_catalog.count(*) FILTER (WHERE b.origine = 'avant_vitrine' AND b.etat_cy = 'a_traiter'),
            'attente_depassee', pg_catalog.count(*) FILTER (WHERE b.etat_cy = 'a_traiter'
                                  AND b.cree_le < pg_catalog.now() - pg_catalog.make_interval(hours => v_alerte)))
@@ -1175,7 +1177,9 @@ BEGIN
     FROM (SELECT b.id, b.origine, b.cree_le
             FROM private.cy_base() b
            WHERE (v_etat = 'toutes' OR b.etat_cy = v_etat
-                  OR (v_etat = 'vivantes' AND b.etat_cy IN ('a_traiter', 'prise_en_charge', 'contre_proposee')))
+                  OR (v_etat = 'vivantes' AND b.etat_cy IN ('a_traiter', 'prise_en_charge', 'contre_proposee'))
+                  OR (v_etat = 'individuelles' AND b.etat_cy IN ('a_traiter', 'prise_en_charge', 'contre_proposee')
+                      AND b.id IN (SELECT d.id FROM public.demandes_horaires_famille d WHERE d.format = 'individuel')))
              AND (v_c_le IS NULL OR (b.cree_le, b.id) > (v_c_le, v_c_id))
            ORDER BY b.cree_le, b.id
            LIMIT p_taille + 1) q;
@@ -1218,7 +1222,8 @@ BEGIN
                'format', d.format,
                'individuel', CASE WHEN d.format = 'individuel' THEN pg_catalog.jsonb_build_object(
                   'duree_minutes', d.duree_minutes, 'seances_semaine', d.seances_semaine,
-                  'prix_mineur', d.prix_mineur) END,
+                  'prix_mineur', d.prix_mineur,
+                  'devise', (private.fac_politique_au(pg_catalog.now()::date)).devise) END,
                'source_mots', CASE WHEN d.format = 'individuel' THEN 'Un cours individuel' ELSE CASE d.source
                   WHEN 'personnalisee' THEN U&'Une place de la vitrine'
                   WHEN 'offre' THEN U&'Un cr\00E9neau publi\00E9'
@@ -2858,7 +2863,7 @@ $function$;
 REVOKE ALL ON FUNCTION public.demander_cours_individuel(uuid, text, uuid, jsonb) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.demander_cours_individuel(uuid, text, uuid, jsonb) TO authenticated;
 
--- Ce que la famille a choisi, eleve par eleve, et sa demande individuelle en cours. Lecture seule.
+-- Ce que la famille a choisi, eleve par eleve, et sa demande individuelle vivante (en attente, ou devenue un cours). Lecture seule.
 CREATE FUNCTION public.formats_cours_foyer()
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -2886,7 +2891,7 @@ BEGIN
       FROM public.profiles p
       JOIN public.student_profiles sp ON sp.profile_id = p.id AND sp.deleted_at IS NULL
       LEFT JOIN public.demandes_horaires_famille d
-        ON d.eleve_id = p.id AND d.etat = 'envoyee' AND d.format = 'individuel'
+        ON d.eleve_id = p.id AND d.etat IN ('envoyee', 'classe_validee', 'enseignant_affecte') AND d.format = 'individuel'
      WHERE p.deleted_at IS NULL
        AND ((public.app_role() = 'student' AND p.id = auth.uid())
             OR (public.app_role() = 'guardian' AND p.household_id IS NOT NULL

@@ -258,6 +258,8 @@ NotificationContenu contenuNotificationPour(
         t.d1ter.notifications.messageEnfant(prenom: prenom),
       _ => t.d1ter.notifications.message,
     },
+    'classe_validee' when params['format'] == 'individuel' =>
+      evenements.coursIndividuelPret,
     'classe_validee' => evenements.classeValidee,
     'enseignant_affecte' => selonPortee(
       soi: evenements.enseignantAffecteSoi,

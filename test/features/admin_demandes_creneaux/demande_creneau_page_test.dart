@@ -28,7 +28,12 @@ import 'package:rewayah_academy/features/admin_demandes_creneaux/routes_demandes
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../capture/outil_capture.dart'
-    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
+    show
+        capturerVue,
+        chargerPolicesDuDepot,
+        dossierCapture,
+        masquerRubanDebug,
+        sautSansCapture;
 import '../../support/faux_demandes_creneaux.dart';
 import '../../support/faux_whatsapp_direction.dart';
 import '../../support/garde_interface.dart';
@@ -153,6 +158,75 @@ void main() {
       );
       expect(_cle('cy-detail-contact-reserve'), findsOneWidget);
       expect(find.textContaining('example.org'), findsNothing);
+    });
+
+    testWidgets('un cours individuel : ce que la famille a lu, jamais un '
+        'creneau partage ; un enseignant choisi, et le cours se cree', (
+      WidgetTester tester,
+    ) async {
+      if (dossierCapture != null) {
+        await tester.runAsync(chargerPolicesDuDepot);
+        masquerRubanDebug();
+      }
+      final FauxDemandesCreneaux port = FauxDemandesCreneaux();
+      await _monter(
+        tester,
+        port: port,
+        entiere: FauxDemandeEntiere(
+          demandes: <String, Map<String, Object?>>{
+            'd1': <String, Object?>{
+              ...demandeEntiereJson(
+                'd1',
+                etat: 'prise_en_charge',
+                avecGroupe: false,
+                creerPossible: false,
+                gestes: <Object?>[
+                  'contre_proposer',
+                  'fermer_demande',
+                  'creer_cours_individuel_depuis_demande',
+                ],
+              ),
+              'source_mots': 'Un cours individuel',
+              'format': 'individuel',
+              'individuel': <String, Object?>{
+                'duree_minutes': 45,
+                'seances_semaine': 3,
+                'prix_mineur': 7900,
+                'devise': 'USD',
+              },
+            },
+          },
+        ),
+      );
+      expect(_cle('cy-detail-individuel'), findsOneWidget);
+      // Le titre de la carte, et l'origine de la demande.
+      expect(find.text(t.choixCours.individuel), findsNWidgets(2));
+      expect(_cle('cy-detail-groupe'), findsNothing);
+      expect(
+        find.text(t.choixCours.seances(n: 3, minutes: 45)),
+        findsOneWidget,
+      );
+      if (dossierCapture != null) {
+        await capturerVue(tester, 'direction-01-demande');
+      }
+      await _toucher(tester, _cle('cy-detail-principal-creerIndividuel'));
+      final Finder envoyer = _cle('cy-envoyer-individuel');
+      // Sans enseignant, rien ne part.
+      await _toucher(tester, envoyer);
+      expect(port.appels.where((String x) => x.startsWith('ind')), isEmpty);
+      await _toucher(tester, _cle('cy-individuel-enseignant'));
+      if (dossierCapture != null) {
+        await capturerVue(tester, 'direction-02-enseignant');
+      }
+      await tester.tap(find.text('Maryam Fictive').last);
+      await tester.pumpAndSettle();
+      await _toucher(tester, envoyer);
+      expect(
+        port.appels.where((String x) => x.startsWith('individuel:d1:')),
+        hasLength(1),
+      );
+      expect(find.text(t.cy.individuel.succes), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 10));
     });
 
     testWidgets('un creneau a la minute : la phrase qui dit qu\'il ne se '

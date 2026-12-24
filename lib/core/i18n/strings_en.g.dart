@@ -2758,6 +2758,7 @@ class _Traductions$choixCours$en extends Traductions$choixCours$fr {
 	@override String get recapSeances => 'Sessions';
 	@override String get recapPrix => 'Price';
 	@override String get suiteCree => 'Teacher found';
+	@override late final _Traductions$choixCours$suivi$en suivi = _Traductions$choixCours$suivi$en._(_root);
 	@override String get recapFormat => 'Lessons';
 	@override String get recapIndividuel => 'Private, on request';
 }
@@ -3062,6 +3063,7 @@ class _Traductions$cy$en extends Traductions$cy$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$cy$individuel$en individuel = _Traductions$cy$individuel$en._(_root);
 	@override late final _Traductions$cy$sources$en sources = _Traductions$cy$sources$en._(_root);
 	@override String get barre => 'Slot requests';
 	@override String get titre => 'Slot requests';
@@ -10177,6 +10179,7 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String pauseRepondueRefuseeAdulte({required Object mois}) => 'Your one-month pause for ${mois} is not accepted. The reason is in the app.';
 	@override String get demandeRecue => 'A new time slot request has been received.';
 	@override String get demandePresentation => 'A standard display request has been received.';
+	@override String get coursIndividuelPret => 'We have found a teacher: your private lessons are ready.';
 	@override String get classeValidee => 'The class is ready.';
 	@override String get enseignantAffecte => 'A teacher has been assigned to the class.';
 	@override String get demandeClose => 'A time slot request has been closed.';
@@ -15597,6 +15600,25 @@ class _Traductions$pause$refus$en extends Traductions$pause$refus$fr {
 	@override String get inconnu => 'The request is not confirmed: it may not have reached Rewayah. Try again in a moment.';
 }
 
+// Path: choixCours.suivi
+class _Traductions$choixCours$suivi$en extends Traductions$choixCours$suivi$fr {
+	_Traductions$choixCours$suivi$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get recherche => 'Looking for a teacher';
+	@override String get confirme => 'Lessons confirmed';
+	@override String get cherche => 'We are looking for a teacher who is free on your days, at your time. There is nothing to pay for now.';
+	@override String get chercheTu => 'We are looking for a teacher who is free on your days, at your time.';
+	@override String get trouve => 'A teacher has been found.';
+	@override String get confirmeFait => 'Your private lessons are confirmed.';
+	@override String get confirmeFaitTu => 'Your private lessons are confirmed.';
+	@override String get confirmeAVenir => 'Lessons are confirmed once a teacher has been found.';
+	@override String get enseignantAVenir => 'The teacher\'s name appears here as soon as lessons are confirmed.';
+	@override String get pretFait => 'The teacher and the first lesson are known.';
+}
+
 // Path: onboarding.chapitres
 class _Traductions$onboarding$chapitres$en extends Traductions$onboarding$chapitres$fr {
 	_Traductions$onboarding$chapitres$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -16713,6 +16735,27 @@ class _Traductions$vitrine$refus$en extends Traductions$vitrine$refus$fr {
 	@override String get langueInconnue => 'The course language is not known. Edit your answers, then choose again.';
 	@override String get creneauManquant => 'Choose three days and a time, then search again.';
 	@override String get autre => 'This place is no longer offered. Choose another place.';
+}
+
+// Path: cy.individuel
+class _Traductions$cy$individuel$en extends Traductions$cy$individuel$fr {
+	_Traductions$cy$individuel$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get filtre => 'Private lessons';
+	@override String attendent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} request for private lessons',
+		other: '${n} requests for private lessons',
+	);
+	@override String get creer => 'Set up private lessons';
+	@override String get fait => 'Private lessons set up';
+	@override String get prixMontre => 'Price shown to the family';
+	@override String get contexte => 'Lessons are set up on the days and at the time requested. The student is placed and the family is told.';
+	@override String get choisir => 'Choose the teacher.';
+	@override String get motif => 'Private lessons set up from the family\'s request';
+	@override String get succes => 'Private lessons set up. The family has been told.';
 }
 
 // Path: cy.sources

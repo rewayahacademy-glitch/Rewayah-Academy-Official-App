@@ -98,6 +98,11 @@ DO $cas$ DECLARE f uuid; e uuid; g uuid; ids uuid[] := '{}'; x uuid; i integer; 
     AND r -> 'demandes_meme_creneau' = 'null'::jsonb AND r -> 'gestes' ? 'creer_cours_individuel_depuis_demande'
     AND NOT r -> 'gestes' ? 'creer_classe_depuis_demandes' AND (r -> 'creneau_famille' ->> 'duree')::int = d.duree_minutes,
     '3 : la direction lit « individuel » et son geste : ' || (r -> 'gestes')::text);
+  r := public.demandes_creneaux_direction('individuelles');
+  PERFORM pg_temp.verifier((r -> 'compteurs' ->> 'individuelles')::int = jsonb_array_length(r -> 'lignes')
+    AND EXISTS (SELECT 1 FROM jsonb_array_elements(r -> 'lignes') l WHERE l ->> 'id' = d.id::text)
+    AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(r -> 'lignes') l WHERE l ->> 'format' <> 'individuel'),
+    '3 : le filtre ne rend que les demandes individuelles : ' || (r -> 'compteurs')::text);
   r := public.demande_creneau_direction(ids[1]);
   PERFORM pg_temp.verifier(r ->> 'format' = 'classe' AND (r ->> 'demandes_meme_creneau')::int = 4, '3 : une demande de classe en compte quatre');
   r := public.creer_classe_depuis_demandes(ids[1:3] || d.id, NULL, NULL, 'essai de melange', gen_random_uuid());
