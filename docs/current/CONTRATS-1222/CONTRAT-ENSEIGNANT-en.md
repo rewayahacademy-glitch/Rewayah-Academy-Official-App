@@ -1,6 +1,6 @@
 # Teaching services agreement
 
-*Version 2026-12-23, ready but not yet in force. Figures as set on 22/12/2026.*
+*Version 2026-12-23, in force since 24/12/2026. Figures as set on 24/12/2026.*
 
 ## Key points
 
@@ -201,7 +201,7 @@ Families in your classes can see your name and photo. We will not use either in 
 
 Families are enrolled with the academy. You must not agree prices with them or accept any money from them.
 
-While this agreement is in force and for 6 months after it ends, you must not offer paid lessons outside the academy to any student or family you met through us. This does not apply to anyone else: you remain free to teach whoever you like, wherever you like. The management may agree to an exception in writing.
+While this agreement is in force and for 12 months after it ends, you must not offer paid lessons outside the academy to any student or family you met through us. This does not apply to anyone else: you remain free to teach whoever you like, wherever you like. The management may agree to an exception in writing.
 
 ### 22. Ending this agreement
 

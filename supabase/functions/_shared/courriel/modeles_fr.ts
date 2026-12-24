@@ -441,8 +441,8 @@ export const MODELES: Record<string, Fabrique> = {
   remplacement_inutile: (d) => avis(d, 'Le remplacement n’est plus nécessaire', 'Le remplacement n’est plus nécessaire',
     'L’enseignant de la classe est arrivé. Merci d’avoir été prêt.',
     'Voir les remplacements', '/enseignant/journee/remplacements'),
-  titulaire_en_retard: (d) => avis(d, 'Le professeur titulaire n’est pas dans la salle', 'Le professeur titulaire n’est pas dans la salle',
-    d.portee === 'direction' ? 'Un professeur titulaire n’est pas dans sa salle. Un remplaçant est recherché.' : 'L’académie cherche un remplaçant : restez dans la salle.',
+  titulaire_en_retard: (d) => avis(d, 'L’enseignant de la classe n’est pas dans la salle', 'L’enseignant de la classe n’est pas dans la salle',
+    d.portee === 'direction' ? 'Un enseignant n’est pas dans sa salle. Un remplaçant est recherché.' : 'L’académie cherche un remplaçant : restez dans la salle.',
     'Ouvrir l’application', '/tuteur'),
   // A3-bis (02/11/2026) : ni le titulaire ni un remplaçant n’est dans la salle ; pour la direction.
   // SNT (03/11/2026) : seance non tenue a T+30, reportee.

@@ -91,8 +91,12 @@ enum TexteJuridique {
   };
 }
 
-/// La version et la date des textes. Une seule pour les six : ils se publient
-/// et se relisent ensemble. Meme version sur le site public.
+/// La version et la date des textes. Meme version sur le site public.
+///
+/// Deux versions depuis le 24/12/2026 : les conditions et l'annulation disent
+/// qu'une seance annulee est reportee, et le cours individuel ; les quatre
+/// autres textes n'ont pas change. La confidentialite garde la sienne : un
+/// candidat l'accepte, et le serveur la controle.
 abstract final class VersionsJuridiques {
   /// La version affichee. 2026-11-v1 : remboursement sauf les seances suivies,
   /// contestation bancaire, acces sans paiement. Le reglage serveur
@@ -103,6 +107,20 @@ abstract final class VersionsJuridiques {
 
   /// La date du texte.
   static final DateTime date = DateTime(2026, 11, 20);
+
+  /// La version des conditions et de l'annulation.
+  static const String versionVente = '2026-12-v1';
+
+  /// La date des conditions et de l'annulation.
+  static final DateTime dateVente = DateTime(2026, 12, 24);
+
+  /// La version et la date de [texte].
+  static ({String version, DateTime date}) de(TexteJuridique texte) =>
+      switch (texte) {
+        TexteJuridique.conditions ||
+        TexteJuridique.annulation => (version: versionVente, date: dateVente),
+        _ => (version: version, date: date),
+      };
 }
 
 /// Ce que seule la direction peut donner.

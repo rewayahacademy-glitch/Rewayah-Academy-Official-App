@@ -478,8 +478,8 @@ class Traductions$salle$fr {
 	late final Traductions$salle$gestes$fr gestes = Traductions$salle$gestes$fr.internal(_root);
 	late final Traductions$salle$arrivee$fr arrivee = Traductions$salle$arrivee$fr.internal(_root);
 
-	/// fr: 'Votre professeur n'est pas encore arrivé'
-	String get seulEnseignant => 'Votre professeur n\'est pas encore arrivé';
+	/// fr: 'Votre enseignant n'est pas encore arrivé'
+	String get seulEnseignant => 'Votre enseignant n\'est pas encore arrivé';
 
 	/// fr: 'Restez sur cet écran : la séance commence dès que votre enseignant entre.'
 	String get seulEnseignantDetail => 'Restez sur cet écran : la séance commence dès que votre enseignant entre.';
@@ -21241,11 +21241,11 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Le remplacement n'est plus nécessaire : l'enseignant de la classe est arrivé. Merci d'avoir été prêt.'
 	String get remplacementInutile => 'Le remplacement n\'est plus nécessaire : l\'enseignant de la classe est arrivé. Merci d\'avoir été prêt.';
 
-	/// fr: 'Le professeur titulaire n'est pas dans la salle. L'académie cherche un remplaçant : restez dans la salle.'
-	String get titulaireEnRetard => 'Le professeur titulaire n\'est pas dans la salle. L\'académie cherche un remplaçant : restez dans la salle.';
+	/// fr: 'L'enseignant de la classe n'est pas dans la salle. L'académie cherche un remplaçant : restez dans la salle.'
+	String get titulaireEnRetard => 'L\'enseignant de la classe n\'est pas dans la salle. L\'académie cherche un remplaçant : restez dans la salle.';
 
-	/// fr: 'Un professeur titulaire n'est pas dans sa salle. Un remplaçant est recherché : voir le planning.'
-	String get titulaireEnRetardDirection => 'Un professeur titulaire n\'est pas dans sa salle. Un remplaçant est recherché : voir le planning.';
+	/// fr: 'Un enseignant n'est pas dans sa salle. Un remplaçant est recherché : voir le planning.'
+	String get titulaireEnRetardDirection => 'Un enseignant n\'est pas dans sa salle. Un remplaçant est recherché : voir le planning.';
 
 	/// fr: 'Un remplaçant arrive : restez dans la salle.'
 	String get remplacantArrive => 'Un remplaçant arrive : restez dans la salle.';
@@ -54091,8 +54091,8 @@ class Traductions$tc$classe$rappel$fr {
 
 	// Translations
 
-	/// fr: 'Le professeur vous appelle'
-	String get recu => 'Le professeur vous appelle';
+	/// fr: 'L'enseignant vous appelle'
+	String get recu => 'L\'enseignant vous appelle';
 
 	/// fr: 'Le rappel est resté sans réponse du réseau. Réessayez dans un instant.'
 	String get echec => 'Le rappel est resté sans réponse du réseau. Réessayez dans un instant.';
@@ -59758,6 +59758,7 @@ class Traductions$juridique$conditions$s1$fr {
 	List<String> get blocs => [
 		'Rewayah Academy propose des cours de Coran en visio. Chaque élève est placé dans une Classe : un petit nombre d\'élèves, un horaire récurrent et un enseignant attitré.',
 		'Il y a deux formules : la formule enfant, de 6 à 17 ans, et la formule adulte, à partir de 18 ans. Aucun mineur n\'est placé dans une Classe d\'adultes.',
+		'Un cours individuel se donne à un seul élève, sur demande. Sa durée, son rythme et son prix sont écrits avant que vous payiez.',
 		'Une Classe ouvre quand assez d\'élèves sont inscrits. Avant, vous êtes en liste d\'attente et rien n\'est facturé.',
 	];
 }

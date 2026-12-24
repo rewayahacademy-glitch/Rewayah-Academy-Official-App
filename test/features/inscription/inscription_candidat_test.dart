@@ -1103,10 +1103,14 @@ void main() {
           hote.candidat.appels.single.versionConfidentialite,
           VersionsJuridiques.version,
         );
+        // Le reglage du serveur (`candidatures.confidentialite_version`) : une
+        // nouvelle version des conditions ne change pas celle-ci, sinon toute
+        // candidature serait refusee.
         expect(
           hote.candidat.appels.single.versionConfidentialite,
           '2026-11-v2',
         );
+        expect(VersionsJuridiques.versionVente, isNot('2026-11-v2'));
       },
     );
 

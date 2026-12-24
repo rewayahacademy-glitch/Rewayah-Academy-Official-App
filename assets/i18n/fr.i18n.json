@@ -1281,7 +1281,7 @@
       "enLecture": "Un instant, la classe s'affiche.",
       "imageArrive": "L'image et le son arrivent dans un instant."
     },
-    "seulEnseignant": "Votre professeur n'est pas encore arrivé",
+    "seulEnseignant": "Votre enseignant n'est pas encore arrivé",
     "seulEnseignantDetail": "Restez sur cet écran\u00a0: la séance commence dès que votre enseignant entre.",
     "seulEnseignantTutoie": "Ton enseignant n'est pas encore arrivé",
     "seulEnseignantDetailTutoie": "Reste sur cet écran\u00a0: la séance commence dès que ton enseignant entre.",
@@ -11320,8 +11320,8 @@
       },
       "remplacementPreAlerte": "Un remplacement se prépare\u00a0: un enseignant n'est pas encore dans sa salle. Déclarez-vous prêt dans Remplacements.",
       "remplacementInutile": "Le remplacement n'est plus nécessaire\u00a0: l'enseignant de la classe est arrivé. Merci d'avoir été prêt.",
-      "titulaireEnRetard": "Le professeur titulaire n'est pas dans la salle. L'académie cherche un remplaçant\u00a0: restez dans la salle.",
-      "titulaireEnRetardDirection": "Un professeur titulaire n'est pas dans sa salle. Un remplaçant est recherché\u00a0: voir le planning.",
+      "titulaireEnRetard": "L'enseignant de la classe n'est pas dans la salle. L'académie cherche un remplaçant\u00a0: restez dans la salle.",
+      "titulaireEnRetardDirection": "Un enseignant n'est pas dans sa salle. Un remplaçant est recherché\u00a0: voir le planning.",
       "remplacantArrive": "Un remplaçant arrive\u00a0: restez dans la salle.",
       "classeSupprimee": "La classe est fermée.",
       "classeSupprimeeSoi": "Votre classe est fermée.",
@@ -13432,7 +13432,7 @@
         "contexte": "Ouvrir le contexte"
       },
       "rappel": {
-        "recu": "Le professeur vous appelle",
+        "recu": "L'enseignant vous appelle",
         "echec": "Le rappel est resté sans réponse du réseau. Réessayez dans un instant.",
         "echecDroit": "Votre accès à cette séance ne permet pas d'appeler un élève",
         "cooldown": "Déjà appelé. À nouveau dans {secondes} s"
@@ -17311,6 +17311,7 @@
         "blocs": [
           "Rewayah Academy propose des cours de Coran en visio. Chaque élève est placé dans une Classe\u00a0: un petit nombre d'élèves, un horaire récurrent et un enseignant attitré.",
           "Il y a deux formules\u00a0: la formule enfant, de 6 à 17 ans, et la formule adulte, à partir de 18 ans. Aucun mineur n'est placé dans une Classe d'adultes.",
+          "Un cours individuel se donne à un seul élève, sur demande. Sa durée, son rythme et son prix sont écrits avant que vous payiez.",
           "Une Classe ouvre quand assez d'élèves sont inscrits. Avant, vous êtes en liste d'attente et rien n'est facturé."
         ]
       },
