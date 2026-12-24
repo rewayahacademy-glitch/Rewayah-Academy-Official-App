@@ -1,0 +1,494 @@
+// Un livre de classe dans la Bibliotheque, par le vrai routeur : un toucher sur
+// sa couverture l'ouvre, pour l'enseignant, l'eleve et la famille (directeur,
+// 23/12/2026 : « normalement on clique sur une couverture et c'est ouvert »).
+// La direction l'ouvre depuis sa fiche, meme quand elle le retient, et choisit
+// livre par livre s'il est ouvert aux inscrits (pilote, 23/12/2026).
+//
+// Captures seulement avec CAPTURE_DIR.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/admin/modeles_bibliotheque_admin.dart';
+import 'package:rewayah_academy/core/admin/port_bibliotheque_admin.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
+import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
+    show StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/reseau/service_reseau.dart'
+    show horsLigneProvider;
+import 'package:rewayah_academy/core/router/redirection.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/catalogue_local.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/donnees_catalogue.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/ouvreur_onglet.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
+import 'package:rewayah_academy/core/widgets/image_livre.dart';
+import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
+import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
+import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
+import 'package:rewayah_academy/features/tc_catalogue/detail_ressource_page.dart';
+
+import '../../capture/outil_capture.dart' hide stabiliser;
+import '../../router/support_routeur.dart';
+import '../../support/captures_livres.dart';
+import '../../support/demo/bibliotheque_admin_demo.dart';
+import '../../support/harnais.dart' hide FauxServiceReseau;
+import '../../support/livres_du_site.dart';
+import '../../support/monter_admin_demo.dart' as direction;
+import '../../teaching_core/b/faux/faux_ports_b.dart';
+
+const LivreClasse _livre = LivreClasse.apprendre;
+
+final List<LibraryResource> _catalogue = <LibraryResource>[
+  ressource(
+    id: _livre.ressourceId,
+    titre: 'Apprendre a lire',
+    description: 'Des lettres au Coran.',
+  ),
+  ressource(id: 'pdf', titre: 'Un autre document', type: TypeRessource.pdf),
+];
+
+List<Override> _bibliotheque({
+  List<LibraryResource>? ressources,
+  bool horsLigne = false,
+}) {
+  final List<LibraryResource> r = ressources ?? _catalogue;
+  final ArtefactsLocaux artefacts = ArtefactsLocaux();
+  return <Override>[
+    portCatalogueProvider.overrideWithValue(CatalogueLocal(ressources: r)),
+    portVersionsRessourceProvider.overrideWithValue(
+      VersionsLocales(
+        parRessource: <String, List<ResourceVersion>>{
+          for (final LibraryResource x in r)
+            x.id: <ResourceVersion>[version(id: 'v-${x.id}', resourceId: x.id)],
+        },
+      ),
+    ),
+    portTelechargementProvider.overrideWithValue(artefacts),
+    lecteurArtefactProvider.overrideWithValue(artefacts),
+    depotOctetsProvider.overrideWithValue(FauxCacheMedia()),
+    horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(horsLigne)),
+    // Un livre n'a pas de fichier : rien ne s'ouvre dans un autre onglet.
+    ouvreurOngletProvider.overrideWithValue((Uri _) => fail('un onglet')),
+    portCapaciteEleveProvider.overrideWithValue(
+      const PortCapaciteEleveFactice(autonomes: <String>{}),
+    ),
+  ];
+}
+
+Future<GoRouter> _monter(
+  WidgetTester tester,
+  AppRole role,
+  String adresse,
+  List<Override> surcharges, {
+  Size taille = const Size(1200, 2600),
+}) => monterRouteur(
+  tester,
+  adresse,
+  source: FausseSourceSession(sessionActive(role)),
+  taille: taille,
+  surcharges: surcharges,
+);
+
+/// Le rayon tel que la migration le seme : le Coran, puis les cinq livres.
+final List<LibraryResource> _rayon = <LibraryResource>[
+  ressource(id: 'coran', titre: 'Coran', type: TypeRessource.quran),
+  for (final (LivreClasse l, String titre) in const <(LivreClasse, String)>[
+    (LivreClasse.coran, "Juz 'Amma en grands mots"),
+    (LivreClasse.apprendre, 'Apprendre à lire'),
+    (LivreClasse.ablutions, 'Les ablutions'),
+    (LivreClasse.priere, 'La prière'),
+    (LivreClasse.invocations, 'Les invocations quotidiennes'),
+  ])
+    ressource(id: l.ressourceId, titre: titre),
+];
+
+String _chemin(GoRouter r) => r.routerDelegate.currentConfiguration.uri.path;
+
+/// La bibliotheque de la direction, avec un livre de classe que l'on ouvre et
+/// que l'on ferme.
+class _Direction extends BibliothequeAdminDemo {
+  _Direction({this.visibilite = PolitiqueAcces.admin, this.attribue = 0});
+
+  PolitiqueAcces visibilite;
+
+  /// Le nombre de classes a qui le livre est attribue.
+  int attribue;
+  int _revision = 1;
+
+  /// Un autre membre de la direction, sur un autre appareil : il attribue le
+  /// livre a des classes. Le serveur augmente la revision.
+  void attribuerAilleurs(int classes) {
+    attribue = classes;
+    _revision++;
+  }
+
+  @override
+  Future<FicheSupport> fiche(String supportId) async {
+    if (supportId != _livre.ressourceId) return super.fiche(supportId);
+    final FicheSupport f = await super.fiche('demo-support-003');
+    return FicheSupport(
+      support: SupportAdmin(
+        id: supportId,
+        titre: 'Apprendre à lire',
+        type: TypeRessource.lecon,
+        langue: 'fr',
+        categorie: 'Cours',
+        niveau: null,
+        numeroVersion: 1,
+        statutVersion: StatutVersionRessource.publiee,
+        revueDroits: RevueDroits.approuve,
+        visibilite: visibilite,
+        modifieLeUtc: f.support.modifieLeUtc,
+        retire: false,
+      ),
+      revision: _revision,
+      versions: f.versions,
+      droits: f.droits,
+      historique: f.historique,
+      capacites: f.capacites,
+      classesServies: attribue,
+    );
+  }
+
+  @override
+  Future<ResultatEcriture> mettreAJour({
+    required String supportId,
+    required ModificationSupport modification,
+    required int revisionAttendue,
+  }) async {
+    if (panneEcriture) throw const BibliothequeHorsLigne();
+    if (revisionAttendue != _revision) return const EcritureEnConflit();
+    // Seul l'acces change : le nom, le rayon et les droits restent.
+    expect(modification.titre, isNull);
+    visibilite = modification.visibilite!;
+    return EcritureFaite(revision: ++_revision);
+  }
+}
+
+Finder _cle(String k) => find.byKey(ValueKey<String>(k));
+
+void main() {
+  setUpAll(() async {
+    servirLeTexteDuCoran();
+    if (dossierCapture == null) return;
+    await chargerPolicesDuDepot();
+    vraiesCouverturesPourCapturer();
+  });
+
+  group('captures', skip: sautSansCapture, () {
+    for (final (String nom, AppRole role, String adresse, Size taille)
+        in const <(String, AppRole, String, Size)>[
+          (
+            'bibliotheque_390_enseignant_light',
+            AppRole.teacher,
+            Routes.tcBibliotheque,
+            Size(390, 844),
+          ),
+          (
+            'bibliotheque_1280_enseignant_light',
+            AppRole.teacher,
+            Routes.tcBibliotheque,
+            Size(1280, 800),
+          ),
+          (
+            'bibliotheque_390_eleve_light',
+            AppRole.student,
+            Routes.eleveApprendre,
+            Size(390, 844),
+          ),
+        ]) {
+      testWidgets(nom, (WidgetTester tester) async {
+        await _monter(
+          tester,
+          role,
+          adresse,
+          _bibliotheque(ressources: _rayon),
+          taille: taille,
+        );
+        await capturerLivre(tester, nom);
+      });
+    }
+  });
+
+  final String adresse = '${Routes.tcBibliotheque}/${_livre.ressourceId}';
+
+  for (final AppRole role in <AppRole>[AppRole.teacher, AppRole.guardian]) {
+    testWidgets('${role.name} : un toucher sur la couverture ouvre le livre', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter r = await _monter(
+        tester,
+        role,
+        Routes.tcBibliotheque,
+        _bibliotheque(),
+      );
+      // Sa couverture dessinee, pas celle que l'application compose.
+      expect(find.byType(ImageLivre), findsOneWidget);
+      await tester.tap(find.text('Apprendre a lire'));
+      await stabiliser(tester);
+      expect(_chemin(r), adresse);
+      expect(find.byType(LecteurLivrePage), findsOneWidget);
+      expect(find.byType(DetailRessourcePage), findsNothing);
+      expect(find.byKey(PageLivreClasse.contenuKey), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('hors ligne, la couverture d un livre s ouvre quand meme : ses '
+      'pages sont gardees sur l appareil', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      AppRole.teacher,
+      Routes.tcBibliotheque,
+      _bibliotheque(horsLigne: true),
+    );
+    await tester.tap(find.text('Apprendre a lire'));
+    await stabiliser(tester);
+    expect(find.byType(LecteurLivrePage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('eleve : depuis Apprendre, un toucher aussi', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      AppRole.student,
+      Routes.eleveApprendre,
+      _bibliotheque(),
+    );
+    await tester.tap(find.text('Apprendre a lire'));
+    await stabiliser(tester);
+    expect(find.byType(LecteurLivrePage), findsOneWidget);
+    expect(find.byType(DetailRessourcePage), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('un livre que la direction retient : ni carte, ni page, meme par '
+      'son adresse', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      AppRole.student,
+      adresse,
+      _bibliotheque(ressources: <LibraryResource>[_catalogue.last]),
+    );
+    expect(find.byType(LecteurLivrePage), findsOneWidget);
+    expect(find.byKey(PageLivreClasse.contenuKey), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('un autre document garde sa page', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      AppRole.student,
+      '${Routes.tcBibliotheque}/pdf',
+      _bibliotheque(),
+    );
+    expect(find.byType(DetailRessourcePage), findsOneWidget);
+    expect(find.byType(LecteurLivrePage), findsNothing);
+  });
+
+  test('qui ouvre l adresse d un livre : la direction aussi, et elle '
+      'seulement un livre', () {
+    String? decision(AppRole role, String chemin) => deciderRedirection(
+      session: sessionActive(role),
+      cheminDemande: chemin,
+      maintenant: DateTime.utc(2026, 12, 24, 12),
+    );
+    for (final LivreClasse l in LivreClasse.values) {
+      final String page = '${Routes.tcBibliotheque}/${l.ressourceId}';
+      for (final AppRole role in <AppRole>[
+        AppRole.student,
+        AppRole.guardian,
+        AppRole.teacher,
+        AppRole.admin,
+      ]) {
+        expect(decision(role, page), isNull, reason: '${role.name} ${l.name}');
+      }
+      for (final AppRole role in <AppRole>[
+        AppRole.accountant,
+        AppRole.controller,
+      ]) {
+        expect(
+          decision(role, page),
+          isNotNull,
+          reason: '${role.name} ${l.name}',
+        );
+      }
+    }
+    expect(decision(AppRole.admin, Routes.tcBibliotheque), isNotNull);
+    expect(decision(AppRole.admin, '${Routes.tcBibliotheque}/pdf'), isNotNull);
+  });
+
+  group('la fiche de la direction', () {
+    Future<void> monter(
+      WidgetTester tester,
+      _Direction port, {
+      List<Override> plus = const <Override>[],
+    }) => direction.monterAdminDemo(
+      tester,
+      route: Routes.adminPedagogieSupport(_livre.ressourceId),
+      bibliotheque: port,
+      plus: plus,
+    );
+
+    Switch interrupteur(WidgetTester tester) =>
+        tester.widget<Switch>(_cle('fiche-livre-ouvert'));
+
+    Future<void> toucher(WidgetTester tester, String cle) async {
+      await tester.ensureVisible(_cle(cle));
+      await direction.stabiliser(tester, fois: 2);
+      await tester.tap(_cle(cle));
+      await direction.stabiliser(tester);
+    }
+
+    testWidgets('elle dit qu il n y a pas de fichier, ouvre le livre aux '
+        'inscrits, puis le referme', (WidgetTester tester) async {
+      final _Direction port = _Direction();
+      await monter(tester, port);
+      expect(find.text(t.livresClasse.sansFichier), findsOneWidget);
+      expect(interrupteur(tester).value, isFalse);
+
+      await toucher(tester, 'fiche-livre-ouvert');
+      expect(port.visibilite, PolitiqueAcces.inscrits);
+      expect(interrupteur(tester).value, isTrue);
+      expect(find.text(t.livresClasse.ouvertFait), findsOneWidget);
+      Scrollable.of(tester.element(_cle('fiche-livre-ouvert'))).position
+          .jumpTo(0);
+      await capturerLivre(tester, 'direction_1440_fiche_light');
+
+      await toucher(tester, 'fiche-livre-ouvert');
+      expect(port.visibilite, PolitiqueAcces.admin);
+      expect(interrupteur(tester).value, isFalse);
+      expect(find.text(t.livresClasse.fermeFait), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'un livre reserve a des classes : ferme puis rouvert, il revient '
+      'a elles seules ; « L ouvrir a tous » est un geste a part',
+      (WidgetTester tester) async {
+        final _Direction port = _Direction(
+          visibilite: PolitiqueAcces.groupeAssigne,
+          attribue: 2,
+        );
+        final StockagePreferencesMemoire appareil =
+            StockagePreferencesMemoire();
+        final List<Override> memoire = <Override>[
+          memoireLivresClasseProvider.overrideWithValue(
+            MemoireLivresClasse(appareil, 'direction'),
+          ),
+        ];
+        await monter(tester, port, plus: memoire);
+        expect(interrupteur(tester).value, isTrue);
+        expect(find.text(t.livresClasse.ouvertAuxClasses), findsOneWidget);
+        expect(find.text(t.livresClasse.ouvertAuxInscritsDetail), findsNothing);
+
+        await toucher(tester, 'fiche-livre-ouvert');
+        expect(port.visibilite, PolitiqueAcces.admin);
+        expect(find.text(t.livresClasse.fermeFait), findsOneWidget);
+        expect(_cle('fiche-livre-a-tous'), findsNothing);
+
+        await toucher(tester, 'fiche-livre-ouvert');
+        expect(port.visibilite, PolitiqueAcces.groupeAssigne);
+        expect(find.text(t.livresClasse.ouvertAuxClassesFait), findsOneWidget);
+
+        await toucher(tester, 'fiche-livre-a-tous');
+        expect(port.visibilite, PolitiqueAcces.inscrits);
+        expect(find.text(t.livresClasse.ouvertFait), findsOneWidget);
+        expect(_cle('fiche-livre-a-tous'), findsNothing);
+
+        // Ouvert a tous, ferme, rouvert : a tous, meme s'il a des classes.
+        await toucher(tester, 'fiche-livre-ouvert');
+        await toucher(tester, 'fiche-livre-ouvert');
+        expect(port.visibilite, PolitiqueAcces.inscrits);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'ferme ici, attribue a des classes ailleurs : rouvert, il ne s ouvre '
+      'qu a elles',
+      (WidgetTester tester) async {
+        final _Direction port = _Direction(visibilite: PolitiqueAcces.inscrits);
+        final StockagePreferencesMemoire appareil =
+            StockagePreferencesMemoire();
+        final List<Override> memoire = <Override>[
+          memoireLivresClasseProvider.overrideWithValue(
+            MemoireLivresClasse(appareil, 'direction'),
+          ),
+        ];
+        await monter(tester, port, plus: memoire);
+        await toucher(tester, 'fiche-livre-ouvert');
+        expect(port.visibilite, PolitiqueAcces.admin);
+
+        port.attribuerAilleurs(1);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await monter(tester, port, plus: memoire);
+        await toucher(tester, 'fiche-livre-ouvert');
+        expect(port.visibilite, PolitiqueAcces.groupeAssigne);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('reserve a l enseignant : la fiche ne dit pas « ouvert aux '
+        'eleves », et le livre revient a lui seul', (
+      WidgetTester tester,
+    ) async {
+      final _Direction port = _Direction(
+        visibilite: PolitiqueAcces.enseignantSeul,
+        attribue: 1,
+      );
+      await monter(
+        tester,
+        port,
+        plus: <Override>[
+          memoireLivresClasseProvider.overrideWithValue(
+            MemoireLivresClasse(StockagePreferencesMemoire(), 'direction'),
+          ),
+        ],
+      );
+      expect(interrupteur(tester).value, isTrue);
+      expect(find.text(t.livresClasse.ouvertAuxInscrits), findsNothing);
+      await toucher(tester, 'fiche-livre-ouvert');
+      await toucher(tester, 'fiche-livre-ouvert');
+      expect(port.visibilite, PolitiqueAcces.enseignantSeul);
+      expect(find.text(t.livresClasse.ouvertFait), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('sans reponse du serveur, l interrupteur ne ment pas', (
+      WidgetTester tester,
+    ) async {
+      final _Direction port = _Direction();
+      await monter(tester, port);
+      port.panneEcriture = true;
+      await toucher(tester, 'fiche-livre-ouvert');
+      expect(interrupteur(tester).value, isFalse);
+      expect(find.text(t.livresClasse.ouvertFait), findsNothing);
+      expect(_cle('fiche-echec-enregistrer'), findsOneWidget);
+    });
+
+    testWidgets('« Ouvrir le livre » montre ses pages, puis le retour ramene a '
+        'la fiche', (WidgetTester tester) async {
+      await monter(tester, _Direction(), plus: _bibliotheque());
+      await toucher(tester, 'fiche-ouvrir-livre');
+      expect(find.byType(LecteurLivrePage), findsOneWidget);
+      expect(find.byKey(PageLivreClasse.contenuKey), findsWidgets);
+      tester
+          .widget<LecteurLivrePage>(find.byType(LecteurLivrePage))
+          .onRetour!();
+      await direction.stabiliser(tester);
+      expect(find.byType(LecteurLivrePage), findsNothing);
+      expect(_cle('fiche-livre-ouvert'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

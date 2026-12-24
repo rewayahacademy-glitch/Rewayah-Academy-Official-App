@@ -25467,5 +25467,64 @@
       "suiteTitre": "ما زال تسجيلكم قائمًا",
       "suiteDetail": "يمكنكم طلب حذف الحساب، وستراسلكم الإدارة بشأن التسجيل."
     }
+  },
+  "livresClasse": {
+    "titres": {
+      "coran": "جزء عمّ بخطّ كبير",
+      "apprendre": "تعلّم القراءة",
+      "ablutions": "الوضوء",
+      "priere": "الصلاة",
+      "invocations": "الأذكار اليومية"
+    },
+    "parties": {
+      "lettres": "الحروف",
+      "voyelles": "القراءة بالحركات",
+      "lecture": "القراءة في المصحف"
+    },
+    "tailles": {
+      "enfants": "من 6 إلى 13 سنة",
+      "adolescents": "من 14 إلى 17 سنة",
+      "adultes": "الكبار"
+    },
+    "partieNumero": "\u2068{numero}\u2069. \u2068{nom}\u2069",
+    "pasOuverte": "لم يُفتح هذا الجزء بعد.",
+    "dansLaPartie": "\u2068{partie}\u2069 · \u2068{lieu}\u2069",
+    "lecon": "الدرس \u2068{numero}\u2069",
+    "revision": "المراجعة \u2068{numero}\u2069",
+    "toutAlphabet": "الحروف كلّها",
+    "regle": "قاعدة",
+    "sourate": "السورة \u2068{numero}\u2069",
+    "verset": "\u2068{sourate}\u2069، الآية \u2068{numero}\u2069",
+    "versets": "\u2068{sourate}\u2069، الآيات من \u2068{debut}\u2069 إلى \u2068{fin}\u2069",
+    "ligne": "\u2068{partie}\u2069، السطر \u2068{numero}\u2069",
+    "lignes": "\u2068{partie}\u2069، السطور من \u2068{debut}\u2069 إلى \u2068{fin}\u2069",
+    "illisible": "لم تصل هذه الصفحة.",
+    "illisibleDetail": "أعد المحاولة بعد قليل.",
+    "pagesSur": "الصفحتان \u2068{debut}\u2069 و\u2068{fin}\u2069 من \u2068{total}\u2069",
+    "allerA": "الذهاب إلى: \u2068{partie}\u2069، الصفحة \u2068{page}\u2069",
+    "sansFichier": "هذا الكتاب من تأليف الأكاديمية: صفحاته داخل التطبيق، ولا حاجة إلى رفع أي ملف.",
+    "ouvrirLivre": "افتح الكتاب",
+    "ouvertAuxInscrits": "مفتوح للطلاب والمعلمين",
+    "ouvertAuxInscritsDetail": "عند إغلاقه لا يراه إلا الإدارة.",
+    "ouvertFait": "الكتاب مفتوح للطلاب والمعلمين.",
+    "fermeFait": "الكتاب مغلق. لا يراه إلا الإدارة.",
+    "ouvertAuxClasses": "مفتوح فقط للفصول المخصّص لها.",
+    "ouvrirATous": "افتحه للجميع",
+    "ouvertAuxClassesFait": "الكتاب مفتوح للفصول المخصّص لها.",
+    "aDire": "ما يُقال",
+    "aDireTitre": "ما يقوله المعلم",
+    "aDireStatut": "لا يرى الصف هذه الورقة على الشاشة. وما زال على معلم أن يراجعها.",
+    "aDireRien": "لا شيء خاص يقال في هذه الصفحة.",
+    "aDireTout": "عرض الورقة كاملة",
+    "aDireEchec": "لم تصل الورقة.",
+    "tailleDesMots": "حجم الكلمات",
+    "tailleEtDessins": "الحجم والرسوم",
+    "lectureEtSens": "القراءة والمعنى",
+    "lectureEtSensDetail": "تحت كلّ ذكر: كيف يُقرأ، وما معناه.",
+    "dessins": "الرسوم",
+    "garcon": "ولد",
+    "fille": "بنت",
+    "homme": "رجل",
+    "femme": "امرأة"
   }
 }

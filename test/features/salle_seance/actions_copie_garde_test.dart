@@ -24,8 +24,10 @@ Set<String> _constructeur(String source) =>
         .map((RegExpMatch m) => m.group(1)!)
         .toSet();
 
+/// Tous les champs, pas seulement les rappels `onXxx` : une liste de gestes
+/// (celle du document ouvert) se perdrait dans la copie de la meme facon.
 Set<String> _champs(String source) => RegExp(
-  r'^\s*final\s+[^;(=]*?\b(on\w+)\s*;',
+  r'^  final\s+[^;(=]*?\b(\w+)\s*;',
   multiLine: true,
 ).allMatches(source).map((RegExpMatch m) => m.group(1)!).toSet();
 

@@ -61,8 +61,9 @@ class CarteRessource extends StatelessWidget {
   /// La ressource presentee.
   final LibraryResource ressource;
 
-  /// Son etat hors ligne.
-  final EtatOffline etatOffline;
+  /// Son etat hors ligne, ou `null` : un document qui a son lecteur dans
+  /// l'application garde ses pages lui-meme, la carte n'en dit rien.
+  final EtatOffline? etatOffline;
 
   /// L'action au tap. `null` quand la ressource ne peut pas s'ouvrir.
   final VoidCallback? onPress;
@@ -178,9 +179,10 @@ class CarteRessource extends StatelessWidget {
   /// jamais annonce.
   String get libelleSemantique {
     final String? description = _description;
+    final EtatOffline? etat = etatOffline;
     final String base =
-        '${ressource.title}, ${libelleTypeRessource(ressource.resourceType)}, '
-        '${libelleOffline(etatOffline)}'
+        '${ressource.title}, ${libelleTypeRessource(ressource.resourceType)}'
+        '${etat == null ? '' : ', ${libelleOffline(etat)}'}'
         '${description == null ? '' : '. $description'}';
     final String? reprise = pointDeReprise;
     final String avecReprise = reprise == null ? base : '$base. $reprise';
@@ -256,14 +258,13 @@ class CarteRessource extends StatelessWidget {
             ),
           ),
         ],
-        Ecart.vSm,
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: StatusPill(
-            libelle: libelleOffline(etatOffline),
-            ton: tonDe(etatOffline),
+        if (etatOffline case final EtatOffline etat) ...<Widget>[
+          Ecart.vSm,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: StatusPill(libelle: libelleOffline(etat), ton: tonDe(etat)),
           ),
-        ),
+        ],
         if (raisonIndisponible != null) ...<Widget>[
           Ecart.vSm,
           Text(

@@ -403,20 +403,24 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque> {
     LibraryResource r,
     ContentPosition? positionDemandee,
   ) {
-    final bool ouvrable = vue.ouvrable(r);
+    // Un document qui a son lecteur (un livre de classe) s'ouvre aussi sans
+    // reseau : ses pages deja lues sont sur l'appareil, et le lecteur dit
+    // lui-meme quand elles n'y sont pas.
+    final bool aSonLecteur = ref.watch(aSonLecteurProvider)(r.id);
+    final bool ouvrable = vue.ouvrable(r) || (aSonLecteur && r.publiee);
     // Un support range s'ouvre a son point de reprise, sauf si la recherche
     // demande un autre endroit.
     final RepriseEnSeance? reprise = _repriseDe(r);
     final ContentPosition? position = positionDemandee ?? reprise?.position;
     return CarteRessource(
       ressource: r,
-      etatOffline: vue.etatOffline(r.id),
+      etatOffline: aSonLecteur ? null : vue.etatOffline(r.id),
       pointDeReprise: reprise?.libelle,
       enCours: widget.enOuverture == r.id,
       onDetails:
           widget.onDetails == null ||
               !ouvrable ||
-              ref.watch(aSonLecteurProvider)(r.id) ||
+              aSonLecteur ||
               !(r.resourceType == TypeRessource.quran ||
                   lisibleParLien(r.resourceType))
           ? null

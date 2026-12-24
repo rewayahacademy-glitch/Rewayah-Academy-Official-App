@@ -156,6 +156,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$documentsAttestes$ar documentsAttestes = _Traductions$documentsAttestes$ar._(_root);
 	@override late final _Traductions$studio$ar studio = _Traductions$studio$ar._(_root);
 	@override late final _Traductions$magasin$ar magasin = _Traductions$magasin$ar._(_root);
+	@override late final _Traductions$livresClasse$ar livresClasse = _Traductions$livresClasse$ar._(_root);
 }
 
 // Path: notifications
@@ -3689,6 +3690,58 @@ class _Traductions$magasin$ar extends Traductions$magasin$fr {
 	@override late final _Traductions$magasin$controle$ar controle = _Traductions$magasin$controle$ar._(_root);
 	@override String get retraitDemande => 'لن تتابع الإدارة هذا الطلب، ويمكنكم اختيار موعد آخر متى شئتم.';
 	@override late final _Traductions$magasin$suppression$ar suppression = _Traductions$magasin$suppression$ar._(_root);
+}
+
+// Path: livresClasse
+class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
+	_Traductions$livresClasse$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$livresClasse$titres$ar titres = _Traductions$livresClasse$titres$ar._(_root);
+	@override late final _Traductions$livresClasse$parties$ar parties = _Traductions$livresClasse$parties$ar._(_root);
+	@override late final _Traductions$livresClasse$tailles$ar tailles = _Traductions$livresClasse$tailles$ar._(_root);
+	@override String partieNumero({required Object numero, required Object nom}) => '⁨${numero}⁩. ⁨${nom}⁩';
+	@override String get pasOuverte => 'لم يُفتح هذا الجزء بعد.';
+	@override String dansLaPartie({required Object partie, required Object lieu}) => '⁨${partie}⁩ · ⁨${lieu}⁩';
+	@override String lecon({required Object numero}) => 'الدرس ⁨${numero}⁩';
+	@override String revision({required Object numero}) => 'المراجعة ⁨${numero}⁩';
+	@override String get toutAlphabet => 'الحروف كلّها';
+	@override String get regle => 'قاعدة';
+	@override String sourate({required Object numero}) => 'السورة ⁨${numero}⁩';
+	@override String verset({required Object sourate, required Object numero}) => '⁨${sourate}⁩، الآية ⁨${numero}⁩';
+	@override String versets({required Object sourate, required Object debut, required Object fin}) => '⁨${sourate}⁩، الآيات من ⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String ligne({required Object partie, required Object numero}) => '⁨${partie}⁩، السطر ⁨${numero}⁩';
+	@override String lignes({required Object partie, required Object debut, required Object fin}) => '⁨${partie}⁩، السطور من ⁨${debut}⁩ إلى ⁨${fin}⁩';
+	@override String get illisible => 'لم تصل هذه الصفحة.';
+	@override String get illisibleDetail => 'أعد المحاولة بعد قليل.';
+	@override String pagesSur({required Object debut, required Object fin, required Object total}) => 'الصفحتان ⁨${debut}⁩ و⁨${fin}⁩ من ⁨${total}⁩';
+	@override String allerA({required Object partie, required Object page}) => 'الذهاب إلى: ⁨${partie}⁩، الصفحة ⁨${page}⁩';
+	@override String get sansFichier => 'هذا الكتاب من تأليف الأكاديمية: صفحاته داخل التطبيق، ولا حاجة إلى رفع أي ملف.';
+	@override String get ouvrirLivre => 'افتح الكتاب';
+	@override String get ouvertAuxInscrits => 'مفتوح للطلاب والمعلمين';
+	@override String get ouvertAuxInscritsDetail => 'عند إغلاقه لا يراه إلا الإدارة.';
+	@override String get ouvertFait => 'الكتاب مفتوح للطلاب والمعلمين.';
+	@override String get fermeFait => 'الكتاب مغلق. لا يراه إلا الإدارة.';
+	@override String get ouvertAuxClasses => 'مفتوح فقط للفصول المخصّص لها.';
+	@override String get ouvrirATous => 'افتحه للجميع';
+	@override String get ouvertAuxClassesFait => 'الكتاب مفتوح للفصول المخصّص لها.';
+	@override String get aDire => 'ما يُقال';
+	@override String get aDireTitre => 'ما يقوله المعلم';
+	@override String get aDireStatut => 'لا يرى الصف هذه الورقة على الشاشة. وما زال على معلم أن يراجعها.';
+	@override String get aDireRien => 'لا شيء خاص يقال في هذه الصفحة.';
+	@override String get aDireTout => 'عرض الورقة كاملة';
+	@override String get aDireEchec => 'لم تصل الورقة.';
+	@override String get tailleDesMots => 'حجم الكلمات';
+	@override String get tailleEtDessins => 'الحجم والرسوم';
+	@override String get lectureEtSens => 'القراءة والمعنى';
+	@override String get lectureEtSensDetail => 'تحت كلّ ذكر: كيف يُقرأ، وما معناه.';
+	@override String get dessins => 'الرسوم';
+	@override String get garcon => 'ولد';
+	@override String get fille => 'بنت';
+	@override String get homme => 'رجل';
+	@override String get femme => 'امرأة';
 }
 
 // Path: notifications.cloche
@@ -19489,6 +19542,44 @@ class _Traductions$magasin$suppression$ar extends Traductions$magasin$suppressio
 	// Translations
 	@override String get suiteTitre => 'ما زال تسجيلكم قائمًا';
 	@override String get suiteDetail => 'يمكنكم طلب حذف الحساب، وستراسلكم الإدارة بشأن التسجيل.';
+}
+
+// Path: livresClasse.titres
+class _Traductions$livresClasse$titres$ar extends Traductions$livresClasse$titres$fr {
+	_Traductions$livresClasse$titres$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get coran => 'جزء عمّ بخطّ كبير';
+	@override String get apprendre => 'تعلّم القراءة';
+	@override String get ablutions => 'الوضوء';
+	@override String get priere => 'الصلاة';
+	@override String get invocations => 'الأذكار اليومية';
+}
+
+// Path: livresClasse.parties
+class _Traductions$livresClasse$parties$ar extends Traductions$livresClasse$parties$fr {
+	_Traductions$livresClasse$parties$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get lettres => 'الحروف';
+	@override String get voyelles => 'القراءة بالحركات';
+	@override String get lecture => 'القراءة في المصحف';
+}
+
+// Path: livresClasse.tailles
+class _Traductions$livresClasse$tailles$ar extends Traductions$livresClasse$tailles$fr {
+	_Traductions$livresClasse$tailles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get enfants => 'من 6 إلى 13 سنة';
+	@override String get adolescents => 'من 14 إلى 17 سنة';
+	@override String get adultes => 'الكبار';
 }
 
 // Path: commun.etats.recharge1

@@ -7,6 +7,7 @@
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/icons/app_icons.dart';
 import 'bibliotheque_seance.dart';
 import 'vue_seance.dart';
 
@@ -16,6 +17,15 @@ enum OutilEnseignement { pointeur, ecrire, marquer, masquer }
 /// Le geste de bascule, qui rend la phrase de l'echec ou `null` (un nom de type
 /// : l'analyse de [ActionsSeance] lit les champs).
 typedef GesteChangerCamera = Future<String?> Function();
+
+/// Un geste propre au document ouvert (« Taille des mots », « A dire ») : sa
+/// cle, son icone, son nom, et ce qu'il fait.
+typedef GesteDocument = ({
+  Key cle,
+  AppIcon icone,
+  String libelle,
+  VoidCallback onPress,
+});
 
 /// Les rappels d'une salle de seance.
 @immutable
@@ -54,6 +64,7 @@ class ActionsSeance {
     this.onPresenter,
     this.onRanger,
     this.onAllerA,
+    this.gestesDocument = const <GesteDocument>[],
     this.onEffacerNotes,
     this.onAutoriserEcrire,
     this.onPause,
@@ -86,9 +97,14 @@ class ActionsSeance {
   /// reversible). `null` : l'entree n'est pas rendue (Classe Live avant TB-BR).
   final VoidCallback? onRanger;
 
-  /// Aller ailleurs dans le Coran ouvert (sourate, verset, recherche, signet) ;
-  /// `null` quand le document ouvert n'est pas le Coran.
+  /// Aller ailleurs dans le document ouvert : dans le Coran (sourate, verset,
+  /// recherche, signet), dans un livre de classe (sa table) ; `null` pour un
+  /// document sans table.
   final VoidCallback? onAllerA;
+
+  /// Les gestes propres au document ouvert, a cote d'« Aller a » (la taille des
+  /// mots d'un livre de classe, ce que l'enseignant a a dire) ; vide sans eux.
+  final List<GesteDocument> gestesDocument;
 
   /// Efface les notes de la surface montree (la page du support, ou le tableau
   /// libre), APRES la confirmation de la salle. `null` : l'entree n'est pas
@@ -221,6 +237,7 @@ class ActionsSeance {
     onPresenter: onPresenter,
     onRanger: onRanger,
     onAllerA: onAllerA,
+    gestesDocument: gestesDocument,
     onEffacerNotes: onEffacerNotes,
     onAutoriserEcrire: onAutoriserEcrire,
     onTableau: onTableau,

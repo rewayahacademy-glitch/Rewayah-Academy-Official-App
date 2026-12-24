@@ -750,12 +750,20 @@ class _EtatTiroir extends ConsumerState<TiroirCommandesTelephone> {
         supports: media?.supports ?? const <SupportBibliotheque>[],
         entete: <Widget>[
           if (avecPartage ||
+              actions.gestesDocument.isNotEmpty ||
               tableau != null ||
               ranger != null ||
               changerCamera != null) ...<Widget>[
             CarteLignes(
               lignes: <Widget>[
                 ...lignesGestePartage(partage),
+                for (final GesteDocument g in actions.gestesDocument)
+                  SettingRow(
+                    key: g.cle,
+                    icon: g.icone,
+                    title: g.libelle,
+                    onPress: g.onPress,
+                  ),
                 // Camera ouverte seulement ; la phrase d'un echec reste sous le
                 // titre, jamais un bouton grise.
                 if (changerCamera != null)

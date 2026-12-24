@@ -1,0 +1,102 @@
+# Les livres de classe dans l'application
+
+État au 24/12/2026. **Codé et contrôlé, pas en ligne** : branche `claude/supports-bibliotheque`, PR #1096, en brouillon, alignée sur `main` du 24/12 (3 h 34 UTC : le Moushaf, ses signets et les corrections de la salle y sont déjà). Personne ne l'a encore essayé sur un vrai téléphone.
+
+Directeur, 23/12/2026 : « que l'enseignant puisse les partager en classe comme le Moussaf actuel » ; « normalement on clique sur une couverture et c'est ouvert ».
+
+## Ce que chacun voit
+
+| Qui | Ce qu'il voit |
+|---|---|
+| L'enseignant | Les cinq livres dans la Bibliothèque, après le Coran. Un toucher sur la couverture : le livre s'ouvre, à la dernière page lue. En salle, un toucher sur l'étagère : la classe voit la page. À côté de « Aller à » : « Taille des mots » (ou « Taille et dessins »), et « À dire », la feuille de l'enseignant |
+| L'élève, sa famille | Les mêmes livres, dans « Apprendre » ou la Bibliothèque, quand la direction les a ouverts. En salle, la page de l'enseignant, à la même taille. Jamais la feuille « À dire » |
+| La direction | Les cinq livres, même fermés. Sur la fiche de chacun : « Ouvrir le livre », et l'interrupteur « Ouvert aux élèves et aux enseignants ». Un livre retenu ne se voit de personne d'autre. Un livre attribué à certaines classes ne se voit que d'elles : éteint puis rallumé, il revient à ces classes seules ; pour l'ouvrir à tous, un bouton le dit, « L'ouvrir à tous » |
+
+- **Trois tailles** : 6 à 13 ans, 14 à 17 ans, adultes. En salle, une classe d'adultes s'ouvre en « Adultes », les autres en « 6 à 13 ans » : la classe ne dit pas si ses élèves ont 14 ans. L'enseignant change la taille d'un toucher, une fois pour toutes dans cette classe ; on reste au même verset, à la même leçon.
+- **Les dessins** des ablutions et de la prière : une fille ou une femme dans une classe de filles ou de femmes, un garçon ou un homme sinon ; ils se changent au même endroit.
+- **« Apprendre à lire » est un seul livre**, ses pages comptées du début à la fin. La partie « Lire avec les voyelles » est fermée : ses pages comptent dans la numérotation, mais aucun fichier n'existe, et la table le dit.
+- **Sans réseau**, un livre déjà ouvert sur l'appareil se relit.
+- L'anglais des livres dessinés est fermé tant qu'il n'est pas relu.
+- **La petite vidéo de l'enseignant ne cache pas la page.** Chez l'élève, au téléphone, elle se pose dans la bande vide, au-dessus de la page d'un livre ; devant le Coran, qui remplit l'écran, elle reste en bas, comme avant. Chez l'enseignant, sa capsule se range seule après quelques secondes, ou d'un toucher sur la page, qui ne bouge pas (captures 20, 21 et 23). Réserver une marge fixe à la capsule aurait rendu tous les mots plus petits, d'un dixième environ.
+- **L'enseignant sort de la salle pendant un livre** : la page reste à l'écran, à la même place. L'annonce « Votre enseignant n'est plus dans la salle » se pose dans la bande vide et ne cache aucun mot (capture 24) ; sur un petit écran, elle passe quelques secondes sur le haut de la page, comme devant le Coran. Il revient : sa vidéo reprend sa place. Un élève qui attend encore la réponse du serveur voit la page dès que l'enseignant ouvre le livre, sans attendre les vingt secondes.
+
+## Des fichiers publics, sans donnée personnelle
+
+Les pages des livres (`web/livres/classe-*.json`) et la feuille de l'enseignant (`web/livres/a-dire-*.json`) sont des **fichiers publics** : qui connaît leur adresse exacte peut les lire, même quand la direction a fermé un livre, comme pour les pages du Coran. Ils ne portent aucune donnée personnelle : ni nom, ni classe, ni date, ni rien d'un élève ou d'un enseignant. La feuille a été relue en entier le 24/12/2026 : elle ne parle que de lecture, et un parent peut la lire. L'application dit donc : « La classe ne voit pas cette feuille à l'écran », jamais « Pour vous seul » (pilote, 24/12/2026, 02 h 30).
+
+## Rien en double
+
+| Ce qui existait | Ce qu'on en fait |
+|---|---|
+| La table des documents et ses droits (`library_resource`) | Un livre est une ligne de plus. Le serveur dit qui le voit, comme pour tout document |
+| Le moteur des livres (`lib/core/livres/`), celui du Coran | Il va chercher les pages (`web/livres/classe-*.json`), les vérifie par leur empreinte, les garde sur l'appareil |
+| Le partage de la salle (`SupportDeSalle`) | Un livre est un support de plus : même message, même pointeur, même écriture, même place retenue par classe |
+| Les couvertures du directeur (`couvertures_livres.dart`) | Prises telles quelles : les cinq identifiants sont les mêmes |
+| La feuille « Aller à » et l'étagère | Les mêmes, avec la table de chaque livre |
+
+**Une page n'est jamais recomposée par l'application** : elle est peinte, mot par mot, aux places calculées et contrôlées avant (`peintre_page_livre.dart`). La même page, donc, sur un téléphone et sur un ordinateur, et « ligne 5 » est la même pour tous.
+
+Le code neuf : `lib/core/livres_classe/`, `lib/features/livres_classe/`. Les essais : `test/core/livres_classe/`, `test/features/livres_classe/`, `test/features/salle_seance/coins_devant_la_page_test.dart`, `supabase/tests/scenarios_livres_classe.sql`. Les captures : `docs/current/captures/E2E/LIVRES-DE-CLASSE/`.
+
+## Ce que les essais de l'application relisent dans les fichiers
+
+`test/core/livres_classe/texte_et_traits_test.dart` ouvre les fichiers livrés et les compare au Mushaf de l'application, avec ses propres règles, sans rien demander aux programmes qui les écrivent :
+
+- **les traits** : chaque trait est entre deux lettres du même mot, jamais après une lettre qui ne se lie pas, jamais devant un signe, jamais dans le nom d'Allah, jamais entre un tanwîn et son alif, jamais trop long ;
+- **le texte** : les 38 sourates, mot pour mot, signe pour signe ; chaque verset annoncé dans « Lire dans le Coran » ; ce qui est écrit comme le Coran dans les livres dessinés ;
+- **les coupes** : une ligne ne finit jamais sur une négation, ni devant un « sauf » ; une page finit avec un verset, ou à un signe d'arrêt ;
+- **les coupes qui trompent sans en avoir l'air** (relecture du 24/12) : « Abî Lahab » jamais coupé, « adorateur » jamais loin de « je ne suis pas » (109:3 à 5), « personne » avec son verbe (89:25, 90:5…), le nom d'Allah jamais en tête de ligne après une lettre qui rend son lam fin (110:2), une page jamais finie juste avant « sauf ceux qui croient » (95:5, 103:2). Une seule est gardée, chez les enfants : « ahad », seul sur la dernière ligne d'Al-Ikhlâs ; la feuille « À dire » le dit ;
+- **les petits mots en attente** (« de », « que », « comment », « certes, il ») : 10 lignes d'enfants, 3 d'adolescents et 1 d'adultes finissent encore sur l'un d'eux. Elles sont nommées une par une dans l'essai : une de plus le fait échouer.
+
+Sans le Mushaf, l'essai échoue ; il ne dit jamais « tout passe » sans avoir rien lu.
+
+## Refaire les pages
+
+Le texte, la mise en page et leurs contrôles sont sur la branche `claude/supports-vivants` (`outils/supports-classe/LISEZ-MOI.md`), qui n'est jamais fusionnée. Deux programmes écrivent dans l'application :
+
+- `livres-application.js` : `web/livres/classe-*.json` et `lib/core/livres_classe/catalogue_classe.g.dart` ;
+- `a-dire.py` : `web/livres/a-dire-*.json` et `lib/core/livres_classe/feuille_enseignant_donnees.g.dart`.
+
+**Ces fichiers ne se corrigent jamais à la main.** Leurs deux noms en `.g.dart` n'ont pas de fichier source du même nom, exprès : sinon le générateur de code de l'application les efface.
+
+## La base : trois migrations, dans cet ordre
+
+1. `20261226280000_livres_de_classe.sql` : cinq documents de plus, **fermés**. À installer après la mise en ligne de l'application : avant, la direction verrait cinq fiches sans page à ouvrir.
+2. `20261226280100_livres_de_classe_ouverts.sql` : elle les ouvre d'un coup aux inscrits. À installer une fois les livres regardés. La direction peut aussi les ouvrir un par un, sans elle.
+
+3. `20261226280200_juz_amma_ouvert.sql` : Juz 'Amma en grands mots se lit comme le Coran complet, même sans accès payé. **Décision du directeur, 24/12/2026 : « Oui, Juz 'Amma reste ouvert comme le Coran complet. »** Elle suit la première et ne dépend pas de la deuxième : un livre encore fermé par la direction reste fermé à tous. Son en-tête dit encore « en attente de la décision » : le fichier est livré tel qu'il a été relu, sans retouche, et la décision est ici.
+
+Les deux premières ne changent aucune fonction, aucune politique, aucun droit existant. La troisième change **un seul passage**, celui de l'exception du Coran, dans la fonction de la liste (`private.n4_ressource_lisible`) et dans la politique `library_resource_lecture` ; ni `private.coran_id()`, ni les quatre autres livres, ni l'âge, ni l'achat. Si l'un des deux passages a été réécrit entre-temps, elle s'arrête sans rien changer. Empreintes, avant puis après : fonction `06c5c11b…` puis `bcacdfcf…`, politique `392b9dd1…` puis `fc5286eb…` ; celles d'avant sont celles de la production, relues le 24/12/2026 à 04 h 43 UTC.
+
+Toutes : 0 DELETE, 0 DROP, 0 TRUNCATE, rejouables. Leurs essais, `scenarios_livres_classe.sql` et `scenarios_juz_amma_ouvert.sql`, sont dans la liste que le contrôle automatique rejoue (`supabase/tests/scenarios_rattrapes.txt`).
+
+## Ce qui bouge par rapport à l'application actuelle
+
+| Écran | Avant, puis après | La phrase qui le demande |
+|---|---|---|
+| Bibliothèque, « Apprendre », étagère de la salle | Le Coran et les documents déposés ; puis cinq livres de plus | « que l'enseignant puisse les partager en classe comme le Moussaf actuel » (23/12) |
+| Toucher la couverture d'un livre | Sans objet ; il s'ouvre, sans page intermédiaire | « on clique sur une couverture et c'est ouvert » (23/12) |
+| Panneau du document ouvert, en salle | « Aller à », « Cacher la page », « Ranger » ; pour un livre, s'ajoutent la taille des mots et « À dire » | « des caractères adaptés aux différents âges » (23/12) ; la feuille de l'enseignant (pilote, 23/12, 22 h 21) |
+| Étagère de la salle, sous une couverture dessinée (le Coran compris) | Le nom se lisait sur la couverture seulement, en petit ; il s'écrit aussi dessous, à la taille des textes | Aucune : choix de l'agent, sur un téléphone le nom de la couverture ne se lit pas. Une ligne à retirer si le directeur n'en veut pas |
+| Bibliothèque d'une famille en retard de paiement, ou suspendue | Le Coran seul ; le Coran et Juz 'Amma en grands mots | « Oui, Juz 'Amma reste ouvert comme le Coran complet. » (24/12) |
+| Fiche d'un livre, côté direction | « Ouvrir » un fichier ; « Ouvrir le livre », et l'interrupteur | « chaque livre s'ouvre ou se retient à part » (pilote, 23/12) |
+| Salle de l'élève, au téléphone, devant une page aux proportions fixes (un livre, la page d'un document) | La vidéo de l'enseignant partait du bas, sur la dernière ligne ; elle part du haut quand elle y couvre moins la page. L'élève la déplace toujours du doigt. Devant le Coran, rien ne change | « la page du livre garde une marge où la capsule se pose, ou la capsule se range d'un toucher ; dis-moi ce que tu choisis » (pilote, 24/12, 02 h 30) |
+
+**Ne bougent pas** : le lecteur du Coran, la barre de navigation, les boutons de la salle, les autres documents.
+
+## Ce qui n'est pas fait, ou pas prouvé
+
+- Rien n'a été vu sur un vrai téléphone ni en production.
+- Les titres des cartes viennent de la base, en français dans toutes les langues ; les couvertures, elles, s'écrivent dans la langue de la personne.
+- Un livre retenu dans l'application reste lisible à son adresse exacte (voir « Des fichiers publics »). C'est pour cela que « Lire avec les voyelles » n'a aucun fichier.
+- Les quatre autres livres demandent un accès payé, comme tout document des cours : une famille en retard de paiement, ou suspendue, garde le Coran et Juz 'Amma en grands mots, et rien d'autre (règles du 04/11/2026 et du 24/12/2026).
+
+## Ensuite, dans la base (un lot à part)
+
+Pour que l'élève révise à l'endroit exact où sa classe s'est arrêtée, il manque trois choses :
+
+1. **Le point de fin de séance retient l'arrêt exact** : le document, sa page et sa ligne ; pour le Coran, la sourate et le verset. Aujourd'hui, il ne connaît que les pages 1 à 604 du Mushaf.
+2. **L'envoi et la lecture les portent** : `point_seance_envoyer`, l'état du point, et ce que lisent l'élève et sa famille.
+3. **L'élève lit où sa classe s'est arrêtée**, sans jamais écrire. C'est cette lecture qui ouvrira « Réviser » et « Rattraper ce cours ».
+
+La page à ouvrir à chaque séance (quatre étapes, quatre tranches d'âge, 312 séances) est déjà prête : `outils/supports-classe/livres/plages.json`, sur l'autre branche.

@@ -192,6 +192,46 @@ const double largeurVignetteTelephone = AppSpacing.respiration * 1.5;
 double largeurCadreBande(GeometrieEleve geometrie) =>
     math.max(0, geometrie.bande - 2 * AppSpacing.lg);
 
+/// Les coins de la video de l'enseignant devant une page qui garde l'ecran
+/// (telephone et tablette en portrait) ; le premier est celui du depart.
+///
+/// Devant le Coran, en bas : ni l'en-tete de la sourate ni la premiere ligne ne
+/// sont cachees. Une page aux proportions fixes ([SupportPageFixe.ratioFixe],
+/// un livre de classe) laisse des bandes vides au-dessus et au-dessous d'elle :
+/// la video part du coin ou elle en couvre le moins, et ne cache plus la
+/// derniere ligne quand le haut est libre (pilote, 24/12/2026). [haut], [bas] :
+/// les marges de ces coins ; [hauteur] : celle de la video.
+List<CoinVignette> coinsDevantLaPage(
+  SupportPageFixe? support, {
+  required Rect zone,
+  required Size ecran,
+  required double haut,
+  required double bas,
+  required double hauteur,
+}) {
+  const List<CoinVignette> enBas = <CoinVignette>[
+    CoinVignette.basFin,
+    CoinVignette.hautFin,
+  ];
+  if (support == null || !support.ratioFixe) return enBas;
+  final EdgeInsets marges = margesPageSalle(zone.size);
+  final Size page = applyBoxFit(
+    BoxFit.contain,
+    Size(
+      support.largeurCanonique.toDouble(),
+      support.hauteurCanonique.toDouble(),
+    ),
+    marges.deflateSize(zone.size),
+  ).destination;
+  final double milieu = zone.center.dy;
+  final double couvertEnHaut = haut + hauteur - (milieu - page.height / 2);
+  final double couvertEnBas =
+      milieu + page.height / 2 - (ecran.height - bas - hauteur);
+  return math.max(0, couvertEnHaut) < math.max(0, couvertEnBas)
+      ? enBas.reversed.toList(growable: false)
+      : enBas;
+}
+
 /// La cle de la grille qui part vers le ruban (tests).
 const Key cleGrilleSortante = ValueKey<String>('grille-sortante');
 
@@ -1731,25 +1771,31 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     final EdgeInsets zoneSure = MediaQuery.paddingOf(context);
     final bool cote = geometrie.cote;
     final VueSeance vue = widget.vue;
+    final double haut = zoneSure.top + AppSpacing.lg;
+    // Hors des bandes de cote, la barre d'appel passe par-dessus la page : le
+    // coin du bas se pose AU-DESSUS d'elle.
+    final double bas = cote
+        ? zoneSure.bottom + AppSpacing.lg
+        : zoneSure.bottom +
+              AppSpacing.lg +
+              diametreBoutonAppel(context) +
+              2 * AppSpacing.sm +
+              AppSpacing.lg;
     return VignetteAimantee(
       vue: vue,
       largeur: cote ? largeurCadreBande(geometrie) : largeurVignetteTelephone,
-      haut: zoneSure.top + AppSpacing.lg,
-      // Hors des bandes de cote, la barre d'appel passe par-dessus la page : le
-      // coin du bas se pose AU-DESSUS d'elle.
-      bas: cote
-          ? zoneSure.bottom + AppSpacing.lg
-          : zoneSure.bottom +
-                AppSpacing.lg +
-                diametreBoutonAppel(context) +
-                2 * AppSpacing.sm +
-                AppSpacing.lg,
+      haut: haut,
+      bas: bas,
       coinsPermis: cote
           ? const <CoinVignette>[CoinVignette.hautFin, CoinVignette.basDebut]
-          // Au depart, en bas (au-dessus de la barre) : ni l'en-tete de la
-          // sourate ni la premiere ligne ne sont cachees ; le haut reste
-          // permis, au doigt.
-          : const <CoinVignette>[CoinVignette.basFin, CoinVignette.hautFin],
+          : coinsDevantLaPage(
+              vue.supportPresente,
+              zone: geometrie.page,
+              ecran: MediaQuery.sizeOf(context),
+              haut: haut,
+              bas: bas,
+              hauteur: largeurVignetteTelephone / MesuresVignette.ratio,
+            ),
       // Sur les cotes, la languette vit au bord de la bande, hors de la page.
       // En Interface guidee (rangees), l'enfant garde toujours le visage de son
       // enseignant : pas de rangement.

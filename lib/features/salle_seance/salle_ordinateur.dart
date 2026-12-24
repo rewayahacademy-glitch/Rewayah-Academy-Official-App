@@ -312,6 +312,13 @@ class _EtatSalleOrdinateur extends ConsumerState<SalleOrdinateur> {
           libelle: t.tc.coran.navigation.titre,
           onPress: allerA,
         ),
+      for (final GesteDocument g in actions.gestesDocument)
+        ActionDocument(
+          cle: g.cle,
+          icone: g.icone,
+          libelle: g.libelle,
+          onPress: g.onPress,
+        ),
       if (geste != null)
         ActionDocument(
           cle: const ValueKey<String>('tiroir-geste-partage'),
