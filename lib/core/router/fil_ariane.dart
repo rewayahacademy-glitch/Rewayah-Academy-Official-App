@@ -304,6 +304,10 @@ PlanFil? planFilPour(SessionState session) {
         voitDirection: session.peutVoirDirection,
       ))
         if (d.chemin case final String chemin) chemin: d.libelle,
+      // Le lecteur du Coran, ouvert depuis la Bibliotheque de la direction :
+      // une page de premier niveau, comme pour l'enseignant et le parent plus
+      // bas (FIN-04). Plein ecran, retour par le disque : pas de fil.
+      Routes.tcMushaf: AdminDomaine.pedagogie.libelle,
     };
     final Map<String, String> libelles = <String, String>{
       for (final ({String libelle, String chemin}) o
