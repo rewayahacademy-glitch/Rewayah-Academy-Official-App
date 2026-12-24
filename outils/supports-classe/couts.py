@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Ce que coute une ligne qui finit sur chaque mot, et une page : la part du sens dans la composition des pages (moteur/composer.ts fait le reste, dans le navigateur qui dessine).
+
+    python3 couts.py ../.. couts.json
+
+Une fin de ligne n'est pas un arret, mais un eleve y reprend son souffle : ce qu'il vient de lire, ou ce qu'il va lire, ne doit pas dire autre chose (versets.py, `coupes`). La ou deux mots ne se separent pas (`separe`, 12 et plus), la ligne ne finit jamais : -1.
+Une page finit avec un verset, ou a un signe d'arret du Mushaf ; jamais ailleurs (-1).
+"""
+import json, os, sys
+
+import lecture
+from grands_mots import FIN_DE_PAGE, colles, liee, lire
+from versets import ATTEND, separe
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+
+
+def lignes(v, souffles=()):
+    """Ce que coute une ligne qui finit sur chaque mot d'un verset ; -1 : jamais. La ou le cheikh al-Minshawi reprend son souffle, elle est un peu meilleure."""
+    return [-1 if separe(a, b)[0] >= 12 else max(0, c - (0.6 if i in souffles else 0)) for i, (a, b, c) in enumerate(zip(v, v[1:], colles(v)))] + [0]
+
+
+def parole(ar):
+    """Une parole qui n'est pas du Coran : les memes regles, ses mots ecrits comme le Mushaf les ecrit, le temps de les comparer. Une virgule est une pause : la ligne y finit de preference."""
+    W = ar.split(" ")
+    M = [("ٱ" + w[1:] if w.startswith("ال") else w).rstrip("،").replace("\u0652", "\u06e1") for w in W]
+    attend = [m.removeprefix("وَ") in ATTEND or m == "أَيُّهَا" for m in M]  # « et sur… », « ô toi… » : le mot suivant ne va pas a la ligne
+    return [-0.8 if w.endswith("،") else max(c * (2 if 0 < c < 5 else 1), 6 * a) for w, c, a in zip(W, lignes(M), attend)]
+
+
+def couts(depot):
+    V, _ = lire(depot)
+    L = json.load(open(os.path.join(depot, "outils/supports-vivants/lecons/lecteur-mesures.json"), encoding="utf8"))["coran"]
+    souffles = {int(a): {int(b): set(x) for b, x in d.get("p", {}).items()} for a, d in L.items()}
+    coran = {}
+    for s, versets in V.items():
+        l, p = [], []
+        for k, v in enumerate(versets, 1):
+            l.append(lignes(v, souffles.get(s, {}).get(k, ())))
+            fin = liee(s, k, versets)
+            p.append([min((c_ for signe, c_ in FIN_DE_PAGE.items() if signe in m), default=-1) for m in v[:-1]] + [-1 if fin >= 1e6 else fin])
+        coran[s] = {"l": l, "p": p}
+    # Les livres de lecture : dans les voyelles, un verset tient presque toujours d'un trait ; dans « Lire dans le Coran », ou il va a la ligne est choisi a la main (lecture.py).
+    phrases = {"voyelles": {f"{u['seance']}:{i}": lignes([x[1:] for x in t.split(" ")]) for u in json.load(open(os.path.join(ICI, "voyelles.json"), encoding="utf8"))["unites"] for i, t in enumerate(u["lignes"], 1) if all(x[0] == "=" for x in t.split(" "))},
+               "lecture": lecture.couts(os.path.join(ICI, "lecture.json"))}
+    return {"coran": coran, "phrases": phrases, "paroles": {n: parole(p["ar"]) for n, p in json.load(open(os.path.join(ICI, "illustres.json"), encoding="utf8"))["paroles"].items()}}
+
+
+if __name__ == "__main__":
+    json.dump(couts(sys.argv[1]), open(sys.argv[2], "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))

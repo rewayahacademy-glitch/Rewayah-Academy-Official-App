@@ -6,6 +6,7 @@ import { SUPPORTS, NomSupport } from "../supports";
 import { Coran } from "../supports/coran/lecon";
 import { borne, el } from "./base";
 import { Classe, poserClasse } from "./classe";
+import { polices } from "./dessin";
 import { poserDemo } from "./demo";
 import { direct } from "./direct";
 import { icone } from "./icones";
@@ -90,7 +91,7 @@ document.querySelectorAll<HTMLButtonElement>("[data-vers]").forEach((b) => b.add
 etats();
 
 // ───────── L'élève et l'enseignant, et le studio du lecteur ─────────
-son.planche = true; void document.fonts.load("40px UthmanicHafs", "ب").catch(() => {}).then(() => { (window as any).__classe = poserClasse($("#classe"), DONNEES.classe, DONNEES.coran); poserDemo($("#demo"), DONNEES, (s, t, d, f) => { dernier = document.activeElement as HTMLElement; void ouvrir(s, t, d, f); }); poserTrouvees($("#trouvees"), DONNEES); poserStudio($("#studio"), DONNEES); });
+son.planche = true; void polices().then(() => { (window as any).__classe = poserClasse($("#classe"), DONNEES.classe, DONNEES.coran); poserDemo($("#demo"), DONNEES, (s, t, d, f) => { dernier = document.activeElement as HTMLElement; void ouvrir(s, t, d, f); }); poserTrouvees($("#trouvees"), DONNEES); poserStudio($("#studio"), DONNEES); });
 
 // ───────── Son avis : gardé avec la page, relu par Claude ─────────
 type Avis = { choix?: string; note?: string; le?: string };

@@ -82,43 +82,11 @@ def marques(W, regle, cas):
     return [p for p in places(W) if p[3] == regle and CAS.get(p[4], p[4]) == cas]
 
 
-def pinceau():
-    """La largeur d'un texte, et jusqu'ou va un mot apres ses `n` premieres lettres, depuis sa droite ; en cadratins. La police n'est pas ouverte : on mesure le debut du mot, en gardant ses lettres attachees (un
-    liant invisible)."""
-    import os
-    from PIL import ImageFont
-    f = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/fonts/UthmanicHafs-v-3.0.ttf"), 500, layout_engine=ImageFont.Layout.RAQM)
-    large = lambda t: f.getlength(t, direction="rtl", language="ar") / 500
-
-    def jusque(m, n):
-        T = unicodedata.normalize("NFD", m)
-        k = ([i for i, c in enumerate(T) if not (i and (unicodedata.category(c) == "Mn" or c in "\u06e5\u06e6"))] + [len(T)])[n]
-        return 0 if not k else large(m) if k == len(T) else large(unicodedata.normalize("NFC", T[:k]) + "\u200d")
-    return large, jusque
-
-
-BORD = 0.05  # ce que la couleur depasse de chaque cote
-
-
-def surligne(W, regle, cas, rangees, P):
-    """[(la rangee, a gauche, a droite)] pour un verset, en cadratins depuis le milieu de la rangee ; `rangees` : les rangs des mots qui en commencent une. `P` : ce que rend `pinceau`.
-    On surligne ce qui se rencontre : le noun et la lettre suivante ; la longue, avec la lettre qui la porte, et la hamza. Un fond, jamais un trait ni un signe : rien ne doit se confondre avec l'ecriture du Mushaf."""
-    large, jusque = P
-    R, bornes = [], list(zip([0] + rangees, rangees + [len(W)]))
-    for i, j, ou, *_ in marques(W, regle, cas):
-        r, (a, b) = next((r, x) for r, x in enumerate(bornes) if x[0] <= i < x[1])
-        droite = large(" ".join(W[a:b])) / 2 - (large(" ".join(W[a:i]) + " ") if i > a else 0)  # le bord droit du mot
-        if ou == "entre":
-            assert i + 1 < b, f"{' '.join(W)} : la ligne se coupe la ou la regle s'entend ({W[i]} / {W[i + 1]})"
-            gauche = droite - large(W[i] + " ") - jusque(W[i + 1], 1)
-        else:
-            gauche = droite - jusque(W[i], j + 2)
-        g, d = round(gauche - BORD, 2), round(droite - jusque(W[i], j - (regle == 9 and j > 0)) + BORD, 2)
-        if R and R[-1][0] == r and R[-1][1] - d < 0.08:
-            R[-1][1] = g  # deux endroits qui se touchent n'en font qu'un
-        else:
-            R.append([r, g, d])
-    return R
+def endroits(W, regle, cas):
+    """[(mot, tant de lettres, mot, tant de lettres)] : ce que la page surligne dans un verset, ou dans des mots, d'apres quelle lettre a apres quelle lettre. La page mesure les mots elle-meme, avec leurs traits
+    allonges (moteur/feuilles.ts). On surligne ce qui se rencontre : le noun et la lettre suivante ; la longue, avec la lettre qui la porte, et la hamza. Un fond, jamais un trait ni un signe : rien ne doit se
+    confondre avec l'ecriture du Mushaf."""
+    return [(i, j - (regle == 9 and j > 0), i + 1, 1) if ou == "entre" else (i, j - (regle == 9 and j > 0), i, j + 2) for i, j, ou, *_ in marques(W, regle, cas)]
 
 
 if __name__ == "__main__":

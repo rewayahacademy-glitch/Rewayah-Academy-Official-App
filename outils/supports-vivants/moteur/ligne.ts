@@ -10,7 +10,7 @@
  */
 const TRAIT = "\u0640";
 /** Les lettres qui se lient à la suivante, et après lesquelles on peut allonger. Ni alif, dâl, dhâl, râ, zây, wâw, tâ marboûta, hamza ; ni kâf ; ni l'alif maqsoura, qu'on laisse tranquille. */
-const LIENT = new Set("بتثجحخسشصضطظعغفقلمنهيئ"), DESSOUS = new Set("جحخ"), LONG = 6;
+const LIENT = new Set("بتثجحخسشصضطظعغفقلمنهيئ"), DESSOUS = new Set("جحخ"), LONG = 9;
 const ALIFS = "اٱأإآ", DENTS = new Set("بتثنيئ");
 const signe = (c: string) => /\p{M}/u.test(c) || (c >= "\u06d6" && c <= "\u06ed" && c !== "\u06de" && c !== "\u06e9");
 const petite = (c: string) => "\u0670\u06e5\u06e6\u06e7\u06e8".includes(c);
@@ -45,15 +45,17 @@ export const mesurer = (t: string): Mot => { if (!police) throw new Error("prepa
 
 /** Ce qui se pose sur une ligne : un mot, ou autre chose de large (`w`), comme la marque de fin de verset, qui reste près du mot qu'elle ferme (`pres`). */
 export type Element = { mot?: string; w?: number; pres?: boolean; libre?: boolean };
-/** Un élément placé : `x`, son bord droit, en cadratins depuis le bord gauche de la ligne ; `n`, les traits ajoutés au dessin, à la place `j`. */
-export type Place = Element & { x: number; n: number; j: number; texte?: string; large: number };
+/** Un élément placé : `x`, son bord droit, en cadratins depuis le bord gauche de la ligne ; `T`, les traits ajoutés au dessin : [après quel signe du mot, combien]. */
+export type Place = Element & { x: number; T: [number, number][]; texte?: string; large: number };
+/** Un mot avec ses traits. Le texte gardé, lui, n'en a jamais. */
+export const allonger = (mot: string, T: [number, number][]) => { let s = "", i = 0; for (const [j, n] of T) { s += mot.slice(i, j) + TRAIT.repeat(n); i = j; } return s + mot.slice(i); };
 
-const MINI = 0.2, BEAU = 0.34, ROSACE = 0.16;
+const MINI = 0.2, BEAU = 0.34, ROSACE = 0.16, LARGE = 0.8;
 /**
  * Remplit une ligne large de `large` cadratins. On cherche le partage le plus calme : peu de mots allongés, des traits courts, des espaces réguliers. `traits` : le plus long trait permis ;
- * 0 : seulement l'espace entre les mots. Rend aussi l'espace trouvé entre deux mots.
+ * 0 : seulement l'espace entre les mots. Si les blancs restent trop larges (deux mots courts sur une ligne), les traits s'allongent, et un mot peut en porter deux : `fort`. Rend aussi l'espace entre deux mots.
  */
-export const remplir = (E: Element[], large: number, traits = 3): { P: Place[]; blanc: number; traits: number } => {
+export const remplir = (E: Element[], large: number, traits = 3): { P: Place[]; blanc: number; traits: number; fort: boolean } => {
   const M = E.map((e) => (e.mot ? mesurer(e.mot) : null)), W = E.map((e, i) => M[i]?.w ?? e.w!), N = E.length, premier = M[0]?.avant ?? 0, dernier = M[N - 1]?.apres ?? 0;
   const joints = E.slice(1).map((e) => (e.pres ? 0 : 1)), n = joints.reduce((a: number, b) => a + b, 0), fixe = (N - 1 - n) * ROSACE;
   const reste = large - W.reduce((a, b) => a + b, 0) + premier + dernier - fixe; // ce que se partagent les espaces et les traits
@@ -66,9 +68,17 @@ export const remplir = (E: Element[], large: number, traits = 3): { P: Place[]; 
     if (k === S.length) { const b = n ? (reste - pris) / n : 0; if (n && b < MINI && pris) return; const c = cout + (n ? n * (b > BEAU ? 26 * (b - BEAU) ** 2 : 60 * (b - BEAU) ** 2) : 40 * Math.abs(reste - pris)); if (c < mieux.cout) mieux = { cout: c, T: [...T] }; return; }
     for (let t = 0; t <= Math.min(traits, LONG); t++) chercher(k + 1, [...T, t], pris + gagne(S[k].p, t), cout + (t ? 0.35 + 0.3 * S[k].p.prix + 0.16 * t * t : 0));
   };
-  chercher(0, [], 0, 0); const T = new Map(S.map((s, k) => [s.i, mieux.T[k] ?? 0])), pris = S.reduce((a, s) => a + gagne(s.p, T.get(s.i)!), 0), somme = [...T.values()].reduce((a, b) => a + b, 0), blanc = n ? (reste - pris) / n : 0;
-  let x = large + premier; const P: Place[] = E.map((e, i) => {
-    if (i) x -= joints[i - 1] ? blanc : ROSACE; const t = T.get(i) ?? 0, j = M[i]?.places[0]?.j ?? 0, l = W[i] + (t ? gagne(M[i]!.places[0], t) : 0), p: Place = { ...e, x, n: t, j, large: l, texte: e.mot && (t ? e.mot.slice(0, j) + TRAIT.repeat(t) + e.mot.slice(j) : e.mot) }; x -= l; return p;
-  });
-  return { P, blanc, traits: somme };
+  chercher(0, [], 0, 0); const T: [number, number][][] = E.map(() => []); S.forEach((s, k) => { if (mieux.T[k]) T[s.i] = [[s.p.j, mieux.T[k]]]; }); let pris = S.reduce((a, s, k) => a + gagne(s.p, mieux.T[k] ?? 0), 0), fort = false;
+  const vide = () => (n ? (reste - pris) / n : reste - pris);
+  if (!n) { const p = S[0]?.p, k = Math.min(traits, 3); if (p) { let t = 0; while (t < k && gagne(p, t + 1) <= reste) t++; T[S[0].i] = t ? [[p.j, t]] : []; pris = gagne(p, t); } } // un mot seul : à peine allongé, jamais jusqu'au bord
+  if (traits && n && vide() > LARGE) {
+    // Un trait après l'autre, là où il se voit le moins : jamais plus de deux places dans un mot, jamais plus de neuf traits à une place.
+    fort = true; const Q = M.flatMap((m, i) => (m && !E[i].libre ? m.places.slice(0, 2).map((p) => ({ i, p, t: T[i].find(([j]) => j === p.j)?.[1] ?? 0 })) : [])), but = 0.55;
+    for (;;) { const X = Q.filter((q) => q.t < LONG && vide() > but).map((q) => ({ q, c: q.p.prix * 0.5 + 0.32 * (2 * q.t + 1) * 0.5 + (q.t ? 0 : 0.6) })).sort((a, b) => a.c - b.c); if (!X.length) break; const { q } = X[0]; pris += gagne(q.p, q.t + 1) - gagne(q.p, q.t); q.t++; }
+    T.forEach((_, i) => { T[i] = Q.filter((q) => q.i === i && q.t).map((q): [number, number] => [q.p.j, q.t]).sort((a, b) => a[0] - b[0]); });
+  }
+  // La vraie largeur de chaque mot, traits compris : deux places dans un mot ne s'ajoutent pas tout à fait.
+  const X = E.map((e, i) => (T[i].length ? allonger(e.mot!, T[i]) : e.mot)), V = X.map((x, i) => (T[i].length ? brute(x!) : null)), l = W.map((w, i) => V[i]?.[0] ?? w), a0 = V[0]?.[1] ?? premier, a1 = V[N - 1]?.[2] ?? dernier, place = large - l.reduce((a, b) => a + b, 0) + a0 + a1 - fixe, blanc = n ? place / n : 0;
+  let x = large + a0; const P: Place[] = E.map((e, i) => { if (i) x -= joints[i - 1] ? blanc : ROSACE; const p: Place = { ...e, x, T: T[i], large: l[i], texte: X[i] }; x -= l[i]; return p; });
+  return { P, blanc: n ? blanc : place, traits: T.flat().reduce((a, [, t]) => a + t, 0), fort };
 };

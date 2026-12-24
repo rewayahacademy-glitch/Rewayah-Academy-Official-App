@@ -4,11 +4,19 @@ Les pages ne portent que ce qu'on lit. Ce qui suit se dit, ou se montre ; cela n
 
 **À relire par un enseignant** : ces remarques viennent des relectures du 23/12/2026, pas encore d'une personne qui enseigne.
 
+**Cette page est la source de l'application** (pilote, 23/12/2026, 22 h 19) : `outils/supports-classe/a-dire.py` en fait la feuille « À dire », que l'enseignant et la direction sont seuls à voir. Un titre en gras dit où la remarque se lit : une leçon,
+une révision, une règle, une sourate, ou « Dans tout le livre ». Après un changement ici, relancer le programme.
+
 ## Les lettres
 
+**Leçon 1.**
 - L'alif seul n'a pas de son : on dit son nom.
+
+**Leçon 8.**
 - Le ḍâd n'est pas un « d » épais : il a son propre point de sortie.
-- Révision 7 : une ligne n'est pas toujours un seul point de sortie. Qâf et kâf sont voisins, pas ensemble.
+
+**Révision 7.**
+- Une ligne n'est pas toujours un seul point de sortie. Qâf et kâf sont voisins, pas ensemble.
 
 ## Les voyelles
 
@@ -66,9 +74,9 @@ Les pages ne portent que ce qu'on lit. Ce qui suit se dit, ou se montre ; cela n
 - La page dit la sourate et ses versets, en haut. On s'arrête à chaque verset.
 - Révision 5, ligne 1, « et ceux qui… » : c'est la suite du passage de la leçon 10. Redire d'abord « les croyants ont réussi ».
 
-**Un « la » court.** Dans « la-houwa », « la-hâfizoûn », « la-'alâ », le « la » affirme : il se dit très court. Allongé, « lâ » voudrait dire « pas » (révision 1, ligne 14 ; leçon 6, ligne 11 ; révision 3, ligne 6 ; leçon 9, ligne 6).
+**Dans tout le livre : un « la » court.** Dans « la-houwa », « la-hâfizoûn », « la-'alâ », le « la » affirme : il se dit très court. Allongé, « lâ » voudrait dire « pas » (révision 1, ligne 14 ; leçon 6, ligne 11 ; révision 3, ligne 6 ; leçon 9, ligne 6).
 
-**Qui parle ?** Quelques versets sont la parole de quelqu'un. On le dit si l'élève le demande.
+**Dans tout le livre : qui parle ?** Quelques versets sont la parole de quelqu'un. On le dit si l'élève le demande.
 - Ibrâhîm : révision 1, ligne 11 ; révision 2, lignes 9 et 13 ; leçon 9, ligne 11 ; révision 5, lignes 5 à 8.
 - Moûssâ : révision 1, ligne 12 ; leçon 4, ligne 12.
 - Noûh : leçon 8, ligne 5. Chou'ayb : leçon 5, ligne 15 ; et la ligne 9 de la règle du noun.
@@ -78,16 +86,16 @@ Les pages ne portent que ce qu'on lit. Ce qui suit se dit, ou se montre ; cela n
 
 La première s'ouvre le jour d'Al-Kâfiroûn, la seconde le jour d'Al-Fîl (étape 4). L'élève les applique déjà, par imitation : ce jour-là, elles reçoivent leur nom. On n'interroge jamais dessus. Ce qui est surligné, c'est l'endroit où la règle s'entend.
 
-**Les allongements longs.**
+**Règle 9, les allongements longs.**
 - Lignes 1 à 3 : on dit la courte, puis la longue, pour faire entendre la différence.
 - Quand on continue, le signe ٓ le dit toujours. Si l'on s'arrête sur ce mot, et que la hamza est au mot suivant, l'allongement redevient ordinaire : deux temps (Al-'Alaq, 6 à 8).
-- Devant une hamza, quatre ou cinq temps. Les deux sont justes : en choisir un, et le garder à chaque hamza (le directeur dira lequel). Un élève habitué à la lecture de Warch allonge plus : c'est une autre lecture, pas une faute.
+- Devant une hamza, quatre temps, à chaque hamza. Cinq est juste aussi ; l'académie garde quatre partout. Un élève habitué à la lecture de Warch allonge plus : c'est une autre lecture, pas une faute.
 - Devant une lettre doublée, dans le même mot, six temps. Entre deux mots, la longue disparaît : « wala-ddâllîn », dans Al-Fatiha.
 - Ligne 7, « yâ ayyouhâ » : deux mots, que le Mushaf écrit attachés.
 - Ligne 8 : on ne s'arrête jamais après « lâ a'boudou », « je n'adore pas ». Le verset se dit d'un trait.
 - Ligne 10 : un « ou » long, écrit d'un tout petit waw. Dans les 17 sourates, il n'y en a qu'un : « mâlahoû akhladah » (Al-Houmaza, 3). « Quel excellent serviteur » : c'est Soulaymân.
 
-**Le noun sans voyelle et le tanwin.** Le Mushaf écrit ce qu'il faut faire.
+**Règle 8, le noun sans voyelle et le tanwin.** Le Mushaf écrit ce qu'il faut faire.
 - Lignes 1 et 2 : on montre les signes, on ne les lit pas. Un noun seul n'a pas de son.
 - Le noun porte son soukoun, ou les deux traits du tanwin sont l'un sur l'autre : on l'entend, clair. Pour « oun », le signe clair est une damma bouclée ; celui qui change, deux dammas côte à côte (ligne 2).
 - Le noun n'a pas de signe, ou les deux traits sont en escalier : il change. Une chadda sur la lettre d'après dit qu'il s'y fond. Devant و et ي, au mot suivant, il se fond aussi, sans chadda (lignes 9 et 10). Dans un seul mot, il reste clair : « ad-dounyâ ».
@@ -110,10 +118,26 @@ Ces pages attendent la relecture du directeur. La source de chaque ligne est dan
 - On ne répond pas au muezzin pendant sa propre prière.
 - Quand un élève lit un verset de prosternation : l'enseignant se prosterne, et les élèves avec lui. S'il ne le fait pas, il n'y a pas de mal. L'élève qui répète le verset pour l'apprendre se prosterne la première fois ; cela suffit.
 
-## Le Coran aux grands mots
+## Juz 'Amma en grands mots
 
-- **Un trait plus long ne change pas la lecture.** Pour que chaque ligne aille d'un bord à l'autre, certains traits entre deux lettres sont allongés, comme dans un Moushaf imprimé. On ne tient pas la voix plus longtemps.
-- Le même « la » court ouvre parfois une rangée : « la-fî khousr » (Al-'Asr, 2), « la-chahîd » et « la-chadîd » (Al-'Âdiyât, 7 et 8), « la-chattâ » (Al-Layl, 4). On le dit court.
+**Dans tout le livre.**
 - Une fin de rangée n'est pas un arrêt. Si l'élève y reprend son souffle, il repart quelques mots plus haut.
-- Al-Kâfiroûn, versets 2 à 5 dans le livre des enfants, 3 et 5 dans celui des 14 à 17 ans : la rangée finit sur « je n'adore pas » ou « vous n'êtes pas adorateurs ». La suivante, « mâ a'boud », lue seule, pourrait dire « je n'adore pas ».
-  On ne s'arrête jamais là ; l'élève reprend le verset entier. De même, chez les enfants, « mâ amarah » ('Abasa, 23) : « ce qu'Il lui a commandé ».
+
+**Quand les lignes vont d'un bord à l'autre** (attend la nouvelle mise en page ; pas encore dans l'application).
+- Un trait plus long ne change pas la lecture. Pour que chaque ligne aille d'un bord à l'autre, certains traits entre deux lettres sont allongés, comme dans un Moushaf imprimé. On ne tient pas la voix plus longtemps.
+
+**Sourate 80, 'Abasa.**
+- Dans le livre des enfants, « mâ amarah » (verset 23) commence une rangée. Lu seul, il pourrait dire « Il ne lui a pas commandé » ; le verset dit « ce qu'Il lui a commandé ». L'élève reprend le verset entier.
+
+**Sourate 92, Al-Layl.**
+- « La-chattâ » (verset 4) : le « la » affirme, on le dit très court. Allongé, « lâ » voudrait dire « pas ».
+
+**Sourate 100, Al-'Âdiyât.**
+- « La-chahîd » et « la-chadîd » (versets 7 et 8) : le « la » affirme, on le dit très court. Allongé, « lâ » voudrait dire « pas ».
+
+**Sourate 103, Al-'Asr.**
+- « La-fî khousr » (verset 2) : le « la » affirme, on le dit très court. Allongé, « lâ » voudrait dire « pas ».
+
+**Sourate 109, Al-Kâfiroûn.**
+- Dans le livre des enfants (versets 2 à 5) et celui des 14 à 17 ans (versets 3 et 5), la rangée finit sur « je n'adore pas » ou « vous n'êtes pas adorateurs ». La suivante, « mâ a'boud », lue seule, pourrait dire « je n'adore pas ». On ne s'arrête jamais là ;
+  l'élève reprend le verset entier.
