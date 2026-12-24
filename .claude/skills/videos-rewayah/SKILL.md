@@ -271,5 +271,10 @@ L'image qu'on voit avant de lancer la vidéo. Elle se dessine **en même temps q
   `curl -s -o /dev/null -w "%{redirect_url}" https://huggingface.co/datasets/rewayah/voix-rewayah/resolve/main/serie-2026-12/vignettes/v40.png` ; 3. `updateScheduledPost` avec **tout** l'objet
   d'origine et, en plus, `videoThumbnailUrl` ; garder `videoCoverMilliseconds`, qui sert à TikTok ; 4. relire la publication : même texte, même heure, même fichier, mêmes réseaux. L'image peut aussi arriver
   sur TikTok si le compte y est « professionnel » ; sinon Metricool l'ignore, sans le dire.
-- **Un film déjà programmé ne se touche pas** (pilote, 24/12). **Pour un film qu'on monte ou qu'on programme ensuite** : la vignette en toute première image, le temps d'un clin d'œil ; c'est elle que Facebook montre, et TikTok
-  peut la prendre (`videoCoverMilliseconds` à 0).
+- **Un film déjà programmé ne se touche pas** (pilote, 24/12), sauf l'essai de la 74 ci-dessous. **Pour un film qu'on monte ou qu'on programme ensuite** : la vignette en toute première image, le temps d'un clin d'œil :
+  `bash outils/video/vignettes/ouvrir.sh <film.mp4> <vignette.png> <sortie.mp4>` (deux images remplacées ; même durée, même son au bit près ; il se contrôle lui-même). TikTok peut la prendre aussi
+  (`videoCoverMilliseconds` à 0). Ces films vont dans le dépôt privé, `serie-2026-12/films-avec-vignette/`.
+- **L'essai de la 74** (dimanche 27/12, 18 h 30 ; Buffer, Facebook seulement) : montrera si Facebook prend bien cette première image avec Buffer. Avant de remplacer : le oui du pilote sur le film, et le « Je garde » du
+  directeur sur la vignette 74. Les neuf autres (18, 43, 26, 55, 15, 46, 28, 42, 14) attendent ce résultat.
+- **Facebook seul, par Metricool** : `python3 publication/preparer.py --facebook v14 2027-01-01T09:00` rend l'objet complet, avec la vignette (adresses bonnes une heure). Metricool ne **publie** que vingt fois par mois sur
+  l'offre gratuite, un réseau comptant pour une fois. Après avoir créé et relu la publication, retirer celle de Buffer pour le même réseau : jamais deux fois la même vidéo.
