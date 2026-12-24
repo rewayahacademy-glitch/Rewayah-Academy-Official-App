@@ -2317,7 +2317,7 @@
           "id": "s3",
           "title": "Absences et séances annulées",
           "paragraphs": [
-            "Une place manquée n'est pas remboursée : elle est réservée pour l'élève dans une Classe fixe.",
+            "Une séance manquée n'est pas remboursée : la place reste réservée à l'élève dans une Classe fixe.",
             "Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date ; passé le délai de rétractation, elle n'est pas remboursée. Si la famille arrête d'elle-même avant cette date, la séance n'est ni reportée ni remboursée.",
             "Si la Classe n'ouvre pas, ou si vous retirez votre demande avant le premier cours, le premier mois vous est rendu en entier."
           ]

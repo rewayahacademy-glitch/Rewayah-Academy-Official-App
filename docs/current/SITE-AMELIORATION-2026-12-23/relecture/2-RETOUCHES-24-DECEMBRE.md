@@ -58,6 +58,9 @@ Contact, Avis, Articles (la liste), Autres chemins, Protection des enfants, Acce
 | código cuadrado | código QR | Page « Vérifier un document » : personne ne dit « code carré » en espagnol |
 | Huella del texto | Huella digital | Même page |
 | Al-Fátiha | Al-Fatiha | Le reste du site espagnol écrit « Al-Fatiha », et l'application aussi : un seul nom partout |
+| ¿Cómo dejamos las clases? | ¿Cómo puedo dejar las clases? | Les autres questions de la page sont à la première personne |
+| ¿Cómo contactamos con ustedes? | ¿Cómo puedo contactar con ustedes? | Même raison |
+| sin cobros automáticos, y lo deja cuando quiera | sin cobros automáticos, y puede dejarlo cuando quiera | La même phrase que sur la page des prix |
 
 ## Portugais
 
@@ -77,8 +80,15 @@ Contact, Avis, Articles (la liste), Autres chemins, Protection des enfants, Acce
 | Na aplicação Rewayah: algumas perguntas sobre o aluno, cerca de dois minutos, e depois o seu e-mail. | Na aplicação Rewayah: responde a algumas perguntas sobre o aluno, em cerca de dois minutos, e deixa o seu e-mail. | Des morceaux de phrase à la suite |
 | mediante pedido escrito. As vagas são limitadas. | mediante pedido escrito. O número de bolsas é limitado. | Ce sont les bourses qui sont limitées, pas les places |
 | à mesma hora e sempre na hora da sua cidade. | à mesma hora, sempre segundo a hora da sua cidade. | Mot à mot |
+| na primeira pergunta, escolha ensinar. | na primeira pergunta, escolha a opção de ensinar. | « Choisissez enseigner » sans guillemets ne se comprenait pas ; l'espagnol le disait déjà bien |
 | código quadrado | código QR | Page « Vérifier un document » : personne ne dit « code carré » en portugais |
 | Impressão digital do texto | Impressão digital | Même page |
+
+## Une phrase française, en passant
+
+Sur « Annulation et remboursement » : « Une place manquée n'est pas remboursée : elle est réservée pour l'élève dans une Classe fixe » devient « Une séance manquée n'est pas
+remboursée : la place reste réservée à l'élève dans une Classe fixe ». On manque une séance, pas une place. La règle ne change pas : les quatre autres langues et la page Tarifs le
+disaient déjà ainsi.
 
 ## Une phrase devenue fausse, dans les cinq langues
 
