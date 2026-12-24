@@ -247,6 +247,11 @@ const MODELES: Record<string, Fabrique> = {
       return avis(d, 'The time of your class changes', 'The time of your class changes', annonce,
         'View my schedule', '/tuteur')
     }
+    if (d.format === 'individuel') {
+      return avis(d, 'The time of the private lessons is changing', 'The time of the private lessons is changing',
+        'The time of the private lessons is changing. The new time is in the app.',
+        'View the new schedule', '/tuteur')
+    }
     return avis(d, 'The class schedule is changing', 'The class schedule is changing',
       'The class schedule is changing. The new schedule is in the app.',
       'View the new schedule', '/tuteur')

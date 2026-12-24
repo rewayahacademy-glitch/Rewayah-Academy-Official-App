@@ -276,3 +276,5 @@ isole scenarios_contrats_remplacements.sql
 scenarios_espagnol_candidats.sql
 # Choix « en classe » ou « cours individuel » (24/12, #1084) : la demande, le cours créé, les compteurs.
 scenarios_choix_individuel.sql
+# Les avis d'un cours individuel (24/12) : un seul à l'enseignant, le mot juste à tous.
+scenarios_avis_cours_individuel.sql

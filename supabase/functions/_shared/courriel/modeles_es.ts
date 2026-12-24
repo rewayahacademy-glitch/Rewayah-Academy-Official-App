@@ -248,6 +248,11 @@ const MODELES: Record<string, Fabrique> = {
       return avis(d, 'La hora de su clase cambia', 'La hora de su clase cambia', annonce,
         'Ver mi horario', '/tuteur')
     }
+    if (d.format === 'individuel') {
+      return avis(d, 'El horario de las clases individuales cambia', 'El horario de las clases individuales cambia',
+        'El horario de las clases individuales cambia. El nuevo horario está en la aplicación.',
+        'Ver el nuevo horario', '/tuteur')
+    }
     return avis(d, 'El horario de la clase cambia', 'El horario de la clase cambia',
       'El horario de la clase cambia. El nuevo horario está en la aplicación.',
       'Ver el nuevo horario', '/tuteur')

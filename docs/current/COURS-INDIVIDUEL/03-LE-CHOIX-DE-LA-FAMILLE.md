@@ -9,7 +9,7 @@ chaîne : PR #1084. Décisions du pilote du 24/12/2026.
   pas, l'application demande au serveur s'il reçoit les cours individuels, lit que non, et ne propose que la classe, même si le prix est déjà public.
 - Les messages hors de l'application (courriel, notification du téléphone) ne parlent d'un cours individuel qu'après la mise en ligne des
   fonctions `push` et `courriel`. L'ordre avec la migration est sans importance : à défaut, l'ancien texte part.
-- **L'enseignant ne reçoit aucun avis quand un cours individuel est créé.** Constaté, pas corrigé ici.
+- Les avis de l'enseignant et de la famille à la création du cours : corrigés par le lot suivant (§7).
 - **La paie de l'enseignant en individuel attend la réponse du directeur.** Rien ici ne la fixe, ne la change ni ne la montre.
 - **Aucun avis automatique si la recherche d'un enseignant dure.** La direction voit depuis combien de temps chaque demande attend ; la famille
   lit « Recherche d'un enseignant », sans délai promis. L'avis demande un délai, donc un réglage à décider.
@@ -101,3 +101,27 @@ qu'elle appelle sont dans le même morceau, sinon une inscription échouerait en
 0 TRUNCATE. Le site lit combien de visites et de secondes sont permises, dans les réglages de la direction. Observation fermée, ou un
 nombre manquant : aucun nombre. Les prix et les droits ne changent pas ; l'application ignore cette clé. Contrôle :
 `scenarios_pub_tarifs_publics.sql`, partie 4 bis.
+
+## 7. Le lot suivant : le prix sur les places, et les avis (24/12/2026)
+
+- **Une place montre le prix de la famille** quand la direction lui en a accordé un, le même que sur la page du choix.
+- **L'enseignant reçoit un seul avis** : « Un cours individuel vous est confié », avec l'élève, les jours et l'heure chez lui. Dans la cloche et
+  sur le téléphone, sans courriel ; sur l'écran verrouillé, sans le prénom (pilote, 24/12/2026).
+- **La famille en reçoit un seul** quand le cours est créé : « Tout est prêt pour … », aussi par courriel. S'il ne peut pas partir (aucune
+  séance à venir), « votre cours individuel est prêt ».
+- Tous les avis d'un cours individuel le disent : enseignant, horaire, élève inscrit ou parti, arrêt. Les classes gardent leurs mots.
+- Une demande individuelle fermée garde ses mots dans le suivi de la famille.
+- La demande part aussi avec le prix accordé que la famille a lu : s'il a changé, elle relit et confirme.
+- La liste des enseignants compare une séance ponctuelle à la minute : une séance finie à la demie ne rend plus l'enseignant « déjà en cours ».
+
+La règle : un avis se vérifie après la validation de l'opération, quand il part vraiment (`scenarios_avis_cours_individuel.sql`). Le premier lot ne
+regardait pas jusque-là, et disait à tort que l'enseignant ne recevait rien.
+
+Migration en trois morceaux qui se vérifient, après toutes les précédentes. 0 DELETE, 0 DROP, 0 TRUNCATE ; sept fonctions réécrites, chacune
+comparée à celle attendue. Les fonctions `push` et `courriel` se remettent en ligne seules à la fusion.
+
+| Fichier | md5 du fichier |
+| :-- | :-- |
+| `20261226371000_avis_cours_individuel_01.sql` | `0a667ea0e5d5094b4a8bb15aa8c68edd` |
+| `20261226371005_avis_cours_individuel_02.sql` | `459d4a8a688e5b705822b741439adbd9` |
+| `20261226371010_avis_cours_individuel_03.sql` | `91e77b91931192644b5d9ab22179d486` |
