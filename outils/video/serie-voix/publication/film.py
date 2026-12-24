@@ -1,0 +1,38 @@
+"""Prépare la sortie d'un petit film du film des parents : textes, image, réglages. Tout vient de sortie-film-parents.json.
+
+Usage : python3 film.py metricool bien tiktok 2100      l'objet `info` de Metricool (createScheduledPost, blogId 7521895) ; 2100 : l'instant de la couverture TikTok, en millisecondes
+        python3 film.py metricool argent facebook       la même chose pour Facebook, avec notre image
+        python3 film.py buffer bien                     ce que demande Buffer pour YouTube : adresse du film (upload_asset), texte, titre, réglages
+Les films et leurs images sont dans le dépôt privé, serie-2026-12/courts-parents/ ; leurs adresses ne marchent qu'une heure, il faut donc créer la publication sans attendre.
+"""
+import json, os, re, sys
+from preparer import passagere
+ICI = os.path.dirname(os.path.abspath(__file__))
+DEPOT = "https://huggingface.co/datasets/rewayah/voix-rewayah/resolve/main/serie-2026-12/courts-parents/"
+FILMS = {f["film"]: f for f in json.load(open(ICI + "/sortie-film-parents.json", encoding="utf-8"))["films"]}
+MOTS = re.compile(r"\s(#\w+( #\w+)*)$")
+
+
+def metricool(film, reseau, couverture=None):
+    f = FILMS[film]; heure = re.match(r"\d\d:\d\d", f[reseau]).group(); court = f["titre"].strip("« »").strip()
+    d = {"autoPublish": True, "draft": False, "firstCommentText": "", "hasNotReadNotes": False, "descendants": [], "shortener": False, "media": [passagere(DEPOT + f["fichier"], film)], "mediaAltText": [],
+         "providers": [{"network": reseau}], "publicationDate": {"dateTime": f"{f['jour']}T{heure}:00", "timezone": "Africa/Conakry"}, "text": f["textes"][reseau]}
+    if reseau == "facebook":
+        d["videoThumbnailUrl"] = passagere(DEPOT + f["vignette"], f["vignette"]); d["facebookData"] = {"type": "REEL", "title": court}
+    else:
+        assert couverture, "TikTok : donner l'instant de la couverture, en millisecondes"
+        d["videoCoverMilliseconds"] = int(couverture)
+        d["tiktokData"] = {"disableComment": False, "disableDuet": False, "disableStitch": False, "privacyOption": "PUBLIC_TO_EVERYONE", "commercialContentThirdParty": False, "commercialContentOwnBrand": True, "title": court,
+                           "autoAddMusic": False, "photoCoverIndex": 0, "isAigc": True}
+    return d
+
+
+def buffer(film):
+    f = FILMS[film]; heure = re.match(r"\d\d:\d\d", f["youtube"]).group(); t = f["textes"]; mots = MOTS.search(t["tiktok"]).group(1)
+    return {"url": passagere(DEPOT + f["fichier"], film), "name": f"{film}.mp4", "dueAt": f"{f['jour']}T{heure}:00+00:00", "text": t["facebook"].replace("rewayahacademy.com", "https://rewayahacademy.com") + "\n\n" + mots,
+            "youtube": {"type": "short", "title": t["titre_youtube"][:100], "categoryId": "27", "privacy": "public", "madeForKids": False, "isAiGenerated": True}}
+
+
+if __name__ == "__main__":
+    quoi, film, *reste = sys.argv[1:]
+    print(json.dumps(metricool(film, *reste) if quoi == "metricool" else buffer(film), ensure_ascii=False, indent=1))

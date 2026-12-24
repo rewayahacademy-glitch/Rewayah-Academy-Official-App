@@ -278,7 +278,7 @@ L'image qu'on voit avant de lancer la vidéo. Elle se dessine **en même temps q
 - **Un film déjà programmé ne se touche pas** (pilote, 24/12), sauf l'essai de la 74 ci-dessous. **Pour un film qu'on monte ou qu'on programme ensuite** : la vignette en toute première image, le temps d'un clin d'œil :
   `bash outils/video/vignettes/ouvrir.sh <film.mp4> <vignette.png> <sortie.mp4>` (deux images remplacées ; même durée, même son au bit près ; il se contrôle lui-même). TikTok peut la prendre aussi
   (`videoCoverMilliseconds` à 0). Ces films vont dans le dépôt privé, `serie-2026-12/films-avec-vignette/`.
-- **L'essai de la 74** (dimanche 27/12, 18 h 30 ; Buffer, Facebook seulement) : montrera si Facebook prend bien cette première image avec Buffer. Film remplacé le 24/12 à 9 h 21
+- **L'essai de la 74** (dimanche 27/12, 9 h ; Buffer, Facebook seulement) : montrera si Facebook prend bien cette première image avec Buffer. Film remplacé le 24/12 à 9 h 21
   (`upload_asset`, puis `edit_post` avec les seuls `assets`), relu. Les neuf autres (18, 43, 26, 55, 15, 46, 28, 42, 14) attendent ce résultat.
 - **Facebook seul, par Metricool** : `python3 publication/preparer.py --facebook v14 2027-01-01T09:00` rend l'objet complet, avec la vignette (adresses bonnes une heure). Metricool ne **publie** que vingt fois par mois sur
   l'offre gratuite, un réseau comptant pour une fois. Après avoir créé et relu la publication, retirer celle de Buffer pour le même réseau : jamais deux fois la même vidéo.

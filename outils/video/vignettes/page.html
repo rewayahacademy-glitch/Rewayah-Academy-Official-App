@@ -77,18 +77,18 @@ dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-
 </div></div>
 <div class="l">
 <section class="part"><h2>Ce qui part tout seul</h2>
-<h3>Six vidéos, jusqu'à dimanche matin</h3>
+<h3>Six vidéos, jusqu'au 3 janvier</h3>
 <p>Leur image est déjà jointe à la publication Facebook, qui partira à l'heure prévue. À chaque sortie, je vais voir ce que Facebook montre vraiment, et je l'écris sous l'image.</p>
 <div class="bande" id="bande"></div>
-<h3>Dix vidéos, de dimanche soir au 1er janvier</h3>
-<p>L'outil qui les envoie n'accepte pas d'image pour Facebook. On essaie autre chose avec la première, dimanche à 18 h 30 : un film qui commence par sa vignette, le temps d'un clin d'œil. Si Facebook la montre, les neuf autres suivront. Sinon, elles rejoindront la liste du haut.</p>
+<h3>Dix vidéos, du 26 décembre au 3 janvier</h3>
+<p>L'outil qui les envoie n'accepte pas d'image pour Facebook. On essaie autre chose avec la 74, dimanche à 9 h : un film qui commence par sa vignette, le temps d'un clin d'œil. Si Facebook la montre, les suivantes feront pareil. Sinon, elles rejoindront la liste du haut.</p>
 <h3>Douze vidéos, en janvier et en février</h3>
 <p>Elles ne sont pas encore programmées : leur image partira avec elles.</p></section>
 <section><h2>Les trente-deux</h2>
 <p class="intro">Vous pouvez encore changer d'avis : touchez « À revoir » et dites-moi quoi.</p>
 <details id="tout" style="margin-top:16px"><summary>Voir les trente-deux vignettes</summary>
-<h3>Jusqu'à dimanche matin</h3><div class="six" id="six"></div>
-<h3>De dimanche soir au 1er janvier</h3><div class="six" id="dix"></div>
+<h3>Les six dont l'image part avec la vidéo</h3><div class="six" id="six"></div>
+<h3>Les dix du 26 décembre au 3 janvier</h3><div class="six" id="dix"></div>
 <h3>Les douze gardées le 23 décembre, et la 2</h3><div class="six" id="suite"></div>
 <h3>Les trois premières, avant et après</h3><div class="trio" id="trio"></div></details></section>
 <section><h2>Ce qui n'est pas prouvé</h2>
@@ -107,33 +107,33 @@ const V=[["36","Votre premier mot","On montre le mot, sans dire comment il se li
 ["75","C'est pour qui ?","La maman qui attend que tout le monde dorme pour essayer de lire.","La nuit, Khadija regarde de côté derrière un livre ouvert : Tout le monde dort."]];
 const P=[["40","Encore un écran ?","Jeudi 24, 18 h 30","Khadija regarde le téléphone de travers : la phrase de tous les parents.","Khadija regarde un téléphone de travers : Il en a déjà trop !"],
 ["66","La chaîne","Vendredi 25, 9 h","Une place vide, en pointillés : on se demande qui.","Bilal regarde une place vide en pointillés : Il manque quelqu’un."],
-["71","Au bout du fil","Vendredi 25, 18 h 30","La grand-mère appelle : la phrase sort du téléphone.","Bilal regarde un téléphone où Mamie appelle : Passe-moi le petit."],
-["65","Ne dites rien","Samedi 26, 9 h","Elle se retient de le corriger. L'enfant est hors de l'image.","Khadija, une main sur la bouche : Il se trompe."],
-["50","On tremblera ensemble","Samedi 26, 18 h 30","Le sourcil levé de Bilal répond à la peur d'être moqué.","Bilal lève un sourcil : Qui va se moquer ?"],
-["24","J'arrête","Dimanche 27, 9 h","Elle n'y croit plus ; une voix la retient.","Khadija, la joue sur le poing : J’arrête. Attends !"]];
+["71","Au bout du fil","Vendredi 1er janvier, 18 h 30","La grand-mère appelle : la phrase sort du téléphone.","Bilal regarde un téléphone où Mamie appelle : Passe-moi le petit."],
+["65","Ne dites rien","Samedi 2 janvier, 9 h","Elle se retient de le corriger. L'enfant est hors de l'image.","Khadija, une main sur la bouche : Il se trompe."],
+["50","On tremblera ensemble","Samedi 2 janvier, 18 h 30","Le sourcil levé de Bilal répond à la peur d'être moqué.","Bilal lève un sourcil : Qui va se moquer ?"],
+["24","J'arrête","Dimanche 3 janvier, 9 h","Elle n'y croit plus ; une voix la retient.","Khadija, la joue sur le poing : J’arrête. Attends !"]];
 const T=[["02","Cœur ou chien ?","Jeudi 24, 9 h","Le cœur et le chien sont dessinés ; les mots posent la question.","Khadija stupéfaite entre deux cartes, un cœur et un chien : Une seule lettre ?"],
-["86","Dis, ou mange ?","Le 10 janvier","Le sourcil de Bilal, et un mot qu'on voudrait savoir lire.","Bilal lève un sourcil à côté d'un mot arabe : Vous dites « mange »."],
-["97","Tu ne prononceras jamais bien","Le 13 janvier","Elle baisse les yeux. On veut savoir ce qu'on lui a dit.","Khadija baisse les yeux, la nuit : Tout bas. Vingt ans."],
-["91","Dix fois par jour","Le 20 janvier","Un mot que tout le monde dit, et que peu savent lire.","Khadija sourit à côté du mot arabe : Dix fois par jour ?"],
-["34","Le parfum","Le 21 janvier","Un flacon, un sourcil levé : quel rapport avec ses amis ?","Bilal regarde un flacon de parfum : Ce qu’il sent ?"],
-["99","J'ai crié","Le 22 janvier","Un aveu, les yeux dans les nôtres.","Khadija, la nuit, l'air désolé : J’ai crié sur mon fils."],
-["100","Je n'ai plus envie","Le 25 janvier","Bilal, pour une fois, ne sourit pas.","Bilal détourne les yeux : J’ai honte de le dire."],
-["112","Dix-huit versets reçus","Le 30 janvier","Le téléphone compte, son sourire avoue.","Bilal gêné à côté d'un téléphone, dix-huit messages : J’en ai lu… zéro."],
-["92","Le mot que vous dites le plus","Le 1er février","Le mot est dans un cadre, au mur ; on ne le montre pas.","Bilal regarde un cadre où trois points remplacent le mot : Plus souvent que votre prénom."],
-["98","Deux cent douze cœurs","Le 2 février","Prise sur le fait, derrière son téléphone.","Khadija filme, l'air coupable : Combien de cœurs ?"],
-["107","Il y a une réponse","Le 3 février","Elle lève les yeux. Rien d'autre : le sujet est grave.","Khadija lève les yeux : Et si on vous répondait ?"],
-["90","Guider, ou se perdre ?","Le 6 février","Elle a reconnu la coupable : la lettre qu'on n'arrive jamais à dire.","Khadija regarde une lettre arabe de travers : C’est elle !"],
-["07","Sept versets","Le 7 février","Tout le monde dit oui ; elle a pourtant l'air d'en savoir plus.","Khadija lève un sourcil en souriant : Tu connais la Fatiha ?"]];
-const X=[["74","Je dors","Dimanche 27, 18 h 30","Elle attend qu'on la convainque. Nous aussi.","Khadija, pas convaincue : Donne-moi envie."],
+["86","Dis, ou mange ?","Le 12 janvier","Le sourcil de Bilal, et un mot qu'on voudrait savoir lire.","Bilal lève un sourcil à côté d'un mot arabe : Vous dites « mange »."],
+["97","Tu ne prononceras jamais bien","Le 15 janvier","Elle baisse les yeux. On veut savoir ce qu'on lui a dit.","Khadija baisse les yeux, la nuit : Tout bas. Vingt ans."],
+["91","Dix fois par jour","Le 22 janvier","Un mot que tout le monde dit, et que peu savent lire.","Khadija sourit à côté du mot arabe : Dix fois par jour ?"],
+["34","Le parfum","Le 23 janvier","Un flacon, un sourcil levé : quel rapport avec ses amis ?","Bilal regarde un flacon de parfum : Ce qu’il sent ?"],
+["99","J'ai crié","Le 24 janvier","Un aveu, les yeux dans les nôtres.","Khadija, la nuit, l'air désolé : J’ai crié sur mon fils."],
+["100","Je n'ai plus envie","Le 27 janvier","Bilal, pour une fois, ne sourit pas.","Bilal détourne les yeux : J’ai honte de le dire."],
+["112","Dix-huit versets reçus","Le 1er février","Le téléphone compte, son sourire avoue.","Bilal gêné à côté d'un téléphone, dix-huit messages : J’en ai lu… zéro."],
+["92","Le mot que vous dites le plus","Le 3 février","Le mot est dans un cadre, au mur ; on ne le montre pas.","Bilal regarde un cadre où trois points remplacent le mot : Plus souvent que votre prénom."],
+["98","Deux cent douze cœurs","Le 4 février","Prise sur le fait, derrière son téléphone.","Khadija filme, l'air coupable : Combien de cœurs ?"],
+["107","Il y a une réponse","Le 5 février","Elle lève les yeux. Rien d'autre : le sujet est grave.","Khadija lève les yeux : Et si on vous répondait ?"],
+["90","Guider, ou se perdre ?","Le 9 février","Elle a reconnu la coupable : la lettre qu'on n'arrive jamais à dire.","Khadija regarde une lettre arabe de travers : C’est elle !"],
+["07","Sept versets","Le 10 février","Tout le monde dit oui ; elle a pourtant l'air d'en savoir plus.","Khadija lève un sourcil en souriant : Tu connais la Fatiha ?"]];
+const X=[["43","Il a déjà arrêté","Samedi 26, 9 h","Le mois s'arrête au milieu.","Khadija regarde un calendrier à moitié vide : Trois semaines, plus rien !"],
+["74","Je dors","Dimanche 27, 9 h","Elle attend qu'on la convainque. Nous aussi.","Khadija, pas convaincue : Donne-moi envie."],
 ["18","Une seule erreur","Lundi 28, 9 h","Les reproches pleuvent : c'est ce que vit un enfant.","Bilal grimace sous quatre « Non ! » : Récite. Recommence !"],
-["43","Il a déjà arrêté","Lundi 28, 18 h 30","Le mois s'arrête au milieu.","Khadija regarde un calendrier à moitié vide : Trois semaines, plus rien !"],
 ["26","Le berger","Mardi 29, 9 h","Elle cherche la réponse. Et vous, vous la connaissez ?","Khadija cherche, les yeux en l'air : Sa dernière sourate ?"],
-["55","Il a quinze ans","Mardi 29, 18 h 30","Un jeune, son casque sur les oreilles. Bilal a compris.","Bilal à côté d'un jeune au casque, de dos : Il ne vous le dira pas."],
 ["15","Dix ans sans un ouf","Mercredi 30, 9 h","Le défi du soir ; son soupir à elle est déjà parti.","Khadija soupire : Pas un seul « ouf »."],
 ["46","Dix-huit heures","Mercredi 30, 18 h 30","Dix minutes de retard, et personne ne prévient.","Bilal regarde l'horloge, dix-huit heures dix : Dix minutes… Personne."],
 ["28","En lettres françaises","Jeudi 31, 9 h","Derrière un seul h, deux lettres arabes.","Khadija regarde de côté une carte h qui cache deux lettres arabes : Elles cachent quelque chose."],
 ["42","Moi, je ne sais pas lire","Jeudi 31, 18 h 30","L'enfant a son livre ; son papa n'ose pas le dire.","Bilal regarde un enfant qui lit : Comment l’aider ?"],
-["14","Pas une punition","Vendredi 1er janvier, 9 h","La voix vient d'à côté, elle grimace.","Khadija grimace sous une bulle : Va réciter ta sourate !"]];
+["14","Pas une punition","Vendredi 1er janvier, 9 h","La voix vient d'à côté, elle grimace.","Khadija grimace sous une bulle : Va réciter ta sourate !"],
+["55","Il a quinze ans","Dimanche 3 janvier, 18 h 30","Un jeune, son casque sur les oreilles. Bilal a compris.","Bilal à côté d'un jeune au casque, de dos : Il ne vous le dira pas."]];
 const colle=s=>s.replace(/« /g,"«\u00a0").replace(/ ([»:;?!])/g,"\u00a0$1").replace(/(\d) h\b/g,"$1\u00a0h").replace(/\bh (\d)/g,"h\u00a0$1");
 const TOUT=[...V,...P,...X,...T],$=i=>document.getElementById(i);
 const img=(n,q,alt)=>`<button class="v" data-g="${q==="avant"?`images/avant-${n}.jpg`:`grandes/${n}.png`}" aria-label="Voir en grand : ${alt}"><img src="images/${q}-${n}.jpg" alt="${alt}" width="${q==="avant"?540:720}" height="${q==="avant"?960:1280}" ${q==="apres"?'loading="lazy"':""}></button>`;
@@ -143,7 +143,7 @@ const carte=([n,t,q,d,a])=>`<article id="v${n}" data-n="${n}">${img(n,"apres",a)
 $("six").innerHTML=P.map(carte).join("");$("dix").innerHTML=X.map(carte).join("");$("suite").innerHTML=T.map(carte).join("");
 $("trio").innerHTML=V.map(([n,t,d,a])=>`<article id="v${n}" data-n="${n}"><div class="paire"><figure><figcaption>Avant</figcaption>${img(n,"avant",`ancienne image de la vidéo ${n}`)}</figure><figure><figcaption>Après</figcaption>${img(n,"apres",a)}</figure></div><h3>${t}</h3><p>${d}</p>${choix}${suite(n)}</article>`).join("");
 /* les sorties, à l'heure de Guinée : Facebook, puis YouTube. Les liens connus ; les suivants arrivent par la collection « publie » */
-const S={36:["2026-12-22T18:30","2026-12-22T18:30"],69:["2026-12-23T09:00","2026-12-23T18:30"],75:["2026-12-23T18:30","2026-12-30T18:30"],"02":["2026-12-24T09:00","2026-12-24T18:30"],40:["2026-12-24T18:30","2026-12-28T18:30"],66:["2026-12-25T09:00","2026-12-25T18:30"],71:["2026-12-25T18:30","2026-12-26T18:30"],65:["2026-12-26T09:00","2026-12-29T18:30"],50:["2026-12-26T18:30","2026-12-31T18:30"],24:["2026-12-27T09:00","2026-12-27T18:30"],74:["2026-12-27T18:30","2027-01-01T18:30"],18:["2026-12-28T09:00","2027-01-02T18:30"],43:["2026-12-28T18:30","2027-01-03T18:30"],26:["2026-12-29T09:00","2027-01-04T18:30"],55:["2026-12-29T18:30","2027-01-05T18:30"],15:["2026-12-30T09:00","2027-01-06T18:30"],46:["2026-12-30T18:30","2027-01-07T18:30"],28:["2026-12-31T09:00","2027-01-08T18:30"],42:["2026-12-31T18:30","2027-01-09T18:30"],14:["2027-01-01T09:00","2027-01-10T18:30"]};
+const S={36:["2026-12-22T18:30","2026-12-22T18:30"],69:["2026-12-23T09:00","2026-12-23T18:30"],75:["2026-12-23T18:30","2026-12-30T18:30"],"02":["2026-12-24T09:00","2026-12-24T18:30"],40:["2026-12-24T18:30","2027-01-04T18:30"],66:["2026-12-25T09:00","2027-01-01T18:30"],43:["2026-12-26T09:00","2027-01-06T18:30"],74:["2026-12-27T09:00","2027-01-07T18:30"],18:["2026-12-28T09:00","2027-01-08T18:30"],26:["2026-12-29T09:00","2027-01-09T18:30"],15:["2026-12-30T09:00","2027-01-10T18:30"],46:["2026-12-30T18:30","2027-01-11T18:30"],28:["2026-12-31T09:00","2027-01-12T18:30"],42:["2026-12-31T18:30","2027-01-13T18:30"],14:["2027-01-01T09:00","2027-01-14T18:30"],71:["2027-01-01T18:30","2027-01-02T18:30"],65:["2027-01-02T09:00","2027-01-05T18:30"],50:["2027-01-02T18:30","2026-12-31T18:30"],24:["2027-01-03T09:00","2027-01-03T18:30"],55:["2027-01-03T18:30","2027-01-15T18:30"]};
 const sansImage=new Set(["36","69","75","02"]),posees=P.map(p=>p[0]),titre=Object.fromEntries(TOUT.map(v=>[v[0],v[1]])),mots=Object.fromEntries(TOUT.map(v=>[v[0],v.at(-1)]));
 const publie={36:{facebook:"https://facebook.com/reel/1425975942739263",youtube:"https://www.youtube.com/shorts/0oWfvAEl-5o"},69:{facebook:"https://facebook.com/reel/3543978569100249",youtube:"https://www.youtube.com/shorts/j32mH3cwi-0"},75:{facebook:"https://facebook.com/reel/1834322635359813"},"02":{facebook:"https://facebook.com/reel/1230742392950213"}},faits={};
 const R=["facebook","youtube"],quand=(n,r)=>Date.parse(S[n][R.indexOf(r)]+":00Z"),jour=t=>new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"UTC"}).replace(/^1 /,"1er ");
