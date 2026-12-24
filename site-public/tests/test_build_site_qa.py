@@ -185,6 +185,11 @@ class GeneratedSiteQA(unittest.TestCase):
                 "courriel-prospection-fr.png",
                 "courriel-prospection-en.png",
                 "courriel-prospection-ar.png",
+                # La meme, sans personnage dessine (directeur, 24/12/2026 ; image_lettre.py). Les trois d'avant restent servies : des
+                # lettres deja recues les affichent.
+                "courriel-organisations-fr.png",
+                "courriel-organisations-en.png",
+                "courriel-organisations-ar.png",
                 # Apercu de partage et icone d'ecran d'accueil (directeur, 06/11) : une carte de marque 1200 x 630 en JPEG par
                 # langue (partage.py) ; copie de web/icons/Icon-192.png (fichier deja produit, jamais rasterise par un agent).
                 # partage.jpg : la carte d'avant le 23/12, gardee pour les liens deja envoyes et pour pouvoir y revenir.
