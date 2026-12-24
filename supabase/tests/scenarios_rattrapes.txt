@@ -243,6 +243,7 @@ scenarios_studio.sql
 scenarios_seance_eleves_a_savoir.sql
 # Contrats : mise en vigueur, lecture, signature, exemplaire, papiers pour les démarches ; compte toute la base.
 isole scenarios_contrats.sql
+scenarios_contrat_douze_mois.sql
 scenarios_supports_payants.sql
 # « Écrire à la classe » (23/12) : l'enseignant de la séance seul écrit ; participants, famille et direction relisent.
 scenarios_ecrire_a_la_classe.sql
