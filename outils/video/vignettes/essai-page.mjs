@@ -1,16 +1,33 @@
-// La page avec une fausse base : une réponse, « Je garde les six », le téléchargement, et la relecture après rechargement
+// La page avec une fausse base et une fausse horloge : la liste à changer à la main, « C'est fait », les liens, le téléchargement, « À revoir », et la relecture
+//   node essai-page.mjs <dossier de la page>
 import { createRequire } from "node:module"; import http from "node:http"; import { readFileSync, existsSync } from "node:fs"; import path from "node:path";
 const { chromium } = createRequire("/opt/node22/lib/node_modules/")("playwright"), dossier = process.argv[2], T = { html: "text/html;charset=utf-8", jpg: "image/jpeg", png: "image/png", woff2: "font/woff2" };
 const s = http.createServer((q, r) => { const f = path.join(dossier, q.url.split("?")[0].replace(/\/$/, "/index.html")); if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": T[f.split(".").pop()] }); r.end(readFileSync(f)); }).listen(0);
-const nav = await chromium.launch(), c = await nav.newContext({ viewport: { width: 390, height: 844 } }); await c.addInitScript(() => {
-  const lire = () => JSON.parse(localStorage.getItem("avis") || "{}"), ecoute = [], dire = () => { const d = lire(); for (const f of ecoute) f({ docs: Object.entries(d).map(([id, x]) => ({ id, data: () => x })) }); };
-  window.sauves = []; window.claude = { use: async (n) => n === "db" ? { doc: (p) => ({ set: async (x) => { const d = lire(); d[p.split("/")[1]] = x; localStorage.setItem("avis", JSON.stringify(d)); dire(); } }), collection: () => ({ onSnapshot: (f) => { ecoute.push(f); dire(); } }) } : n === "downloads" ? { save: async (x) => { window.sauves.push([x.filename, x.data.size]); return "saved"; } } : null };
-});
-const p = await c.newPage(), soucis = []; p.on("pageerror", (e) => soucis.push(e.message)); const u = `http://127.0.0.1:${s.address().port}/`, avis = () => p.evaluate(() => JSON.parse(localStorage.getItem("avis") || "{}")); const v = (n, x) => console.log(x ? "vrai " : "FAUX ", n);
-await p.goto(u); v("29 cartes à juger et trois avant/après", await p.locator("article").count() === 32);
-await p.click("#v66 [data-c=revoir]"); await p.fill("#mot66", "Plus grand"); await p.click("#v66 .envoi"); await p.waitForTimeout(100); v("« À revoir » et sa remarque", (await avis()).v66?.choix === "revoir" && (await avis()).v66.note === "Plus grand");
-await p.click(".tout[data-z=six]"); await p.waitForTimeout(500); const d = await avis(); v("« Je garde les six » ne touche pas à la 66", d.v66.choix === "revoir" && ["v40", "v71", "v65", "v50", "v24"].every((k) => d[k]?.choix === "garder") && Object.keys(d).length === 6);
-v("la phrase sous la 40", (await p.textContent("#v40 .etat")).includes("Facebook"));
-await p.click("#v40 .prendre"); await p.waitForTimeout(400); v("télécharger la 40", (await p.evaluate(() => window.sauves))[0]?.[0] === "vignette-40.png" && (await p.evaluate(() => window.sauves))[0][1] > 100000);
-await p.reload(); await p.waitForTimeout(300); v("tout est là après rechargement", await p.getAttribute("#v40 [data-c=garder]", "aria-pressed") === "true" && await p.inputValue("#mot66") === "Plus grand" && await p.isVisible("#v66 form"));
-v("aucune erreur", soucis.length === 0); if (soucis.length) console.log(soucis); await nav.close(); s.close();
+const u = `http://127.0.0.1:${s.address().port}/`, nav = await chromium.launch(), soucis = []; let faux = 0; const v = (n, x) => { if (!x) faux++; console.log(x ? "vrai " : "FAUX ", n); };
+const base = () => { // une base de poche : toutes les collections, gardées d'un chargement à l'autre
+  const lire = () => JSON.parse(localStorage.getItem("base") || "{}"), ecoute = [], dire = () => { const d = lire(); for (const [c, f] of ecoute) f({ docs: Object.entries(d).filter(([k]) => k.startsWith(c + "/")).map(([k, x]) => ({ id: k.split("/")[1], data: () => x })) }); };
+  window.ecrire = (k, x) => { const d = lire(); d[k] = x; localStorage.setItem("base", JSON.stringify(d)); dire(); }; window.lire = lire; window.sauves = [];
+  window.claude = { use: async (n) => n === "db" ? { doc: (p) => ({ set: async (x) => { if (window.panne) throw Error("panne"); window.ecrire(p, x); } }), collection: (c) => ({ onSnapshot: (f) => { ecoute.push([c, f]); dire(); } }) } : n === "downloads" ? { save: async (x) => { window.sauves.push([x.filename, x.data.size]); return "saved"; } } : null };
+};
+const ouvrir = async (quand, avec = true) => { const c = await nav.newContext({ viewport: { width: 390, height: 844 } }); if (avec) await c.addInitScript(base); const p = await c.newPage(); p.on("pageerror", (e) => soucis.push(e.message)); await p.clock.setFixedTime(new Date(quand)); await p.goto(u); await p.waitForTimeout(200); return p; };
+const vues = (p, r) => p.$$eval(`#liste-${r} .ligne:not([hidden])`, (l) => l.map((x) => x.dataset.n).join(" ")), texte = async (p, q) => (await p.textContent(q)).replace(/\u00a0/g, " ");
+await Promise.all([
+  (async () => {
+    const p = await ouvrir("2026-12-24T09:30:00Z");
+    v("Facebook : 36, 69, 75 et 2", await vues(p, "facebook") === "36 69 75 02"); v("YouTube : 36 et 69 ce matin", await vues(p, "youtube") === "36 69"); v("le compte et la prochaine", (await texte(p, "#reste-youtube")) === "2 images à changer, au téléphone ou sur un ordinateur. La prochaine y sort le 24 décembre, à 18 h 30." && (await texte(p, "#reste-facebook")) === "4 images à changer, sur un ordinateur.");
+    v("les liens mènent à la bonne vidéo", await p.getAttribute("#facebook-02 a", "href") === "https://facebook.com/reel/1230742392950213" && await p.getAttribute("#youtube-36 a", "href") === "https://studio.youtube.com/video/0oWfvAEl-5o/edit");
+    await p.click("#facebook-36 .prendre"); await p.waitForTimeout(300); const x = await p.evaluate(() => window.sauves); v("télécharger la 36", x[0]?.[0] === "vignette-36.png" && x[0][1] > 100000 && (await texte(p, "#facebook-36 .etat")) === "Image téléchargée.");
+    await p.click("#facebook-36 .fait"); await p.waitForTimeout(100); v("« C'est fait » se voit et s'enregistre", (await texte(p, "#facebook-36 .fait")) === "Fait" && !(await p.isVisible("#facebook-36 .prendre")) && (await texte(p, "#reste-facebook")) === "3 images à changer, sur un ordinateur." && (await p.evaluate(() => window.lire()))["faits/facebook-36"]?.fait === true); v("mais pas sur YouTube", (await texte(p, "#youtube-36 .fait")) === "C'est fait");
+    await p.reload(); await p.waitForTimeout(300); v("toujours fait après rechargement", (await texte(p, "#facebook-36 .fait")) === "Fait"); await p.click("#facebook-36 .fait"); await p.waitForTimeout(100); v("et on peut revenir en arrière", (await texte(p, "#reste-facebook")) === "4 images à changer, sur un ordinateur.");
+    await p.evaluate(() => { window.panne = true; }); await p.click("#facebook-69 .fait"); await p.waitForTimeout(100); v("une panne se dit, et la case revient", (await texte(p, "#facebook-69 .etat")).startsWith("Pas enregistré") && (await texte(p, "#facebook-69 .fait")) === "C'est fait"); await p.evaluate(() => { window.panne = false; });
+    await p.click("#tout summary"); v("32 vignettes à revoir", await p.locator("article").count() === 32); await p.click("#v66 [data-c=revoir]"); await p.fill("#mot66", "Plus grand"); await p.click("#v66 .envoi"); await p.waitForTimeout(100); const d = (await p.evaluate(() => window.lire()))["avis/v66"]; v("« À revoir » et sa remarque", d?.choix === "revoir" && d.note === "Plus grand");
+    await p.click("#facebook-02 button.v"); v("voir en grand", await p.isVisible("#grand img")); await p.click("#fermer"); v("et refermer", !(await p.isVisible("#grand")));
+  })(),
+  (async () => {
+    const p = await ouvrir("2026-12-25T19:00:00Z"); v("le lendemain soir, YouTube en a deux de plus", await vues(p, "youtube") === "36 69 02 66"); v("sans lien connu, on ouvre YouTube Studio", (await texte(p, "#youtube-66 a")) === "Ouvrir YouTube Studio");
+    await p.evaluate(() => { window.ecrire("publie/v66", { youtube: "https://www.youtube.com/shorts/abcdefghijk", image: "oui" }); window.ecrire("publie/v40", { facebook: "https://facebook.com/reel/123456789", image: "non" }); window.ecrire("publie/v02", { facebook: "https://exemple.test/piege" }); }); await p.waitForTimeout(100);
+    v("un lien arrivé par la base", await p.getAttribute("#youtube-66 a", "href") === "https://studio.youtube.com/video/abcdefghijk/edit"); v("la 40 rejoint la liste si Facebook ne montre pas l'image", await vues(p, "facebook") === "36 69 75 02 40" && (await texte(p, "#vue-40")) === "À changer à la main" && (await texte(p, "#vue-66")) === "Vue sur Facebook"); v("un lien étranger n'est jamais suivi", await p.getAttribute("#facebook-02 a", "href") === "https://www.facebook.com/rewayahacademy");
+  })(),
+  (async () => { const p = await ouvrir("2026-12-24T09:30:00Z", false); await p.click("#facebook-36 .fait"); await p.waitForTimeout(100); v("sans base ni téléchargement, la page le dit", (await texte(p, "#facebook-36 .etat")).startsWith("Pas enregistré") && !(await p.isVisible("#facebook-36 .prendre")) && (await texte(p, "#youtube-36 .etat")).startsWith("Touchez l'image")); })(),
+]);
+v("aucune erreur", soucis.length === 0); if (soucis.length) console.log(soucis); await nav.close(); s.close(); process.exit(faux ? 1 : 0);

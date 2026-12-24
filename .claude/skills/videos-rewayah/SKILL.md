@@ -262,15 +262,19 @@ L'image qu'on voit avant de lancer la vidéo. Elle se dessine **en même temps q
 - **après publication**, l'image se change à la main sur YouTube (n'importe quand) et sur Facebook (ordinateur seulement) ; sur TikTok, ce n'est pas sûr. **Avant**, Metricool accepte notre
   image pour Facebook (`videoThumbnailUrl`) ; Buffer ne prend qu'un moment du film. Rien ne change en ligne sans le directeur.
 
-**Style gardé par le directeur le 24/12/2026, à 5 h 29 (UTC)** : « Je garde » sous les trois premières (36, 69, 75). Ces trois images ne bougent plus ; les suivantes leur ressemblent.
+**Style gardé par le directeur le 24/12/2026** : « Je garde » sous les trois premières à 5 h 29 (UTC), puis sous les vingt-neuf autres à 5 h 51 (« Vignettes ok »). Aucune de ces trente-deux images ne bouge plus ; les suivantes leur ressemblent.
 
-- **Sa page** : « Vos vignettes, avant et après », https://claude.ai/artifact/RYxDQBZevKDYGCMHRuRiF8 (source `outils/video/vignettes/page.html` ; collection `avis`, un document par vidéo : `choix`, `note`).
-  Une vignette n'est posée nulle part avant son « Je garde ». Une image gardée ne se redessine pas.
+- **Sa page** : « Vos vignettes, avant et après », https://claude.ai/artifact/RYxDQBZevKDYGCMHRuRiF8 (source `outils/video/vignettes/page.html`). Collections : `avis` (`vNN` : `choix`, `note`), `faits` (`facebook-NN`, `youtube-NN` : ce
+  qu'il a changé lui-même), `publie`. **Après chaque sortie, écrire dans `publie/vNN`** : `facebook` et `youtube` (les adresses `https://facebook.com/reel/…` et `https://www.youtube.com/shorts/…`), et, pour une vidéo partie avec son image,
+  `image` : `oui` si `voir.py` et l'œil montrent notre image sur Facebook, `non` sinon (elle rejoint alors toute seule la liste à changer à la main). Une vignette n'est posée nulle part avant son « Je garde ». Une image gardée ne se redessine pas.
 - **Les images** : dépôt Hugging Face privé, `serie-2026-12/vignettes/vNN.png` (`sauver.sh <dossier> vignettes`).
 - **Poser une vignette sur Facebook avant le départ** (Metricool seulement ; accord du pilote, 24/12) : 1. `getScheduledPosts`, garder l'objet entier ; 2. l'adresse de l'image, bonne une heure :
   `curl -s -o /dev/null -w "%{redirect_url}" https://huggingface.co/datasets/rewayah/voix-rewayah/resolve/main/serie-2026-12/vignettes/v40.png` ; 3. `updateScheduledPost` avec **tout** l'objet
   d'origine et, en plus, `videoThumbnailUrl` ; garder `videoCoverMilliseconds`, qui sert à TikTok ; 4. relire la publication : même texte, même heure, même fichier, mêmes réseaux. L'image peut aussi arriver
   sur TikTok si le compte y est « professionnel » ; sinon Metricool l'ignore, sans le dire.
+- **Ne jamais attendre la dernière heure** : changer une publication programmée peut demander une approbation dans l'application du directeur, et la nuit personne ne la donne. Le 24/12, la 2 est sortie sans son image pour cette raison :
+  demande à 6 h 02, session arrêtée jusqu'à 9 h 12. Le faire la veille, quand il est là, et prévenir avant que la demande arrive.
+- **Sans image donnée, Facebook choisit lui-même** : la première image du film pour la 36, la 69 et la 75, un moment du milieu pour la 2.
 - **Un film déjà programmé ne se touche pas** (pilote, 24/12), sauf l'essai de la 74 ci-dessous. **Pour un film qu'on monte ou qu'on programme ensuite** : la vignette en toute première image, le temps d'un clin d'œil :
   `bash outils/video/vignettes/ouvrir.sh <film.mp4> <vignette.png> <sortie.mp4>` (deux images remplacées ; même durée, même son au bit près ; il se contrôle lui-même). TikTok peut la prendre aussi
   (`videoCoverMilliseconds` à 0). Ces films vont dans le dépôt privé, `serie-2026-12/films-avec-vignette/`.

@@ -5,18 +5,21 @@
 Pour chaque adresse : en ligne ou absente, l'heure de sortie, les réactions quand la page les donne, et l'instant du film montré en couverture (si `studio/out/vNN-fini.mp4` est là).
 L'adresse TikTok à donner est `publicUrl`, quand Metricool dit `PUBLISHED`. Tant qu'il dit `AWAITING_CONFIRMATION`, le numéro qu'il montre est provisoire : sa page répond « item doesn't
 exist » alors que la vidéo est en ligne sous un autre (la 75, le 23/12/2026). L'adresse `oembed` de TikTok répond oui même pour un numéro inventé : elle ne prouve rien.
+Facebook choisit lui-même sa couverture quand on ne lui donne pas d'image : la première image du film pour la 36, la 69 et la 75, un moment du milieu (21,5 s) pour la 2 (24/12/2026).
 Code de sortie : 0 si toutes sont en ligne, 1 sinon.
 """
-import html, io, json, os, re, subprocess, sys, tempfile
+import html, io, json, os, re, subprocess, sys, tempfile, threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 ICI = os.path.dirname(os.path.abspath(__file__)); SORTIES = ICI + "/../../studio/out"
 NAVIGATEUR = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
-BISCUITS = tempfile.NamedTemporaryFile(suffix=".txt").name       # TikTok ne donne la couverture qu'à celui qui vient de lire la page
+FIL = threading.local()       # un fichier de cookies par adresse : TikTok ne donne la couverture qu'à celui qui vient de lire la page
 heure = lambda t: datetime.fromtimestamp(int(t), timezone.utc).strftime("%d/%m à %H h %M")
 
 
 def lire(adresse, *plus):
-    return subprocess.run(["curl", "-s", "-L", "-m", "30", "-A", NAVIGATEUR, "-H", "Accept-Language: fr", "-H", "Accept: text/html,*/*", "-H", "Sec-Fetch-Mode: navigate", "-b", BISCUITS, "-c", BISCUITS, *plus, adresse], capture_output=True).stdout
+    if not hasattr(FIL, "cookies"): FIL.cookies = tempfile.NamedTemporaryFile(suffix=".txt").name
+    return subprocess.run(["curl", "-s", "-L", "-m", "30", "-A", NAVIGATEUR, "-H", "Accept-Language: fr", "-H", "Accept: text/html,*/*", "-H", "Sec-Fetch-Mode: navigate", "-b", FIL.cookies, "-c", FIL.cookies, *plus, adresse], capture_output=True).stdout
 
 
 def instant(video, image):
@@ -63,9 +66,10 @@ def youtube(v, a):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or not all(re.match(r"v\d+=https://", x) for x in sys.argv[1:]): sys.exit(__doc__)
-    tout = True
-    for x in sys.argv[1:]:
+    def une(x):
         v, a = x.split("=", 1); nom, f = next(((n, f) for n, f in (("TikTok", tiktok), ("Facebook", facebook), ("YouTube", youtube)) if n.lower().replace("youtube", "youtu") in a), (None, None))
-        ok, mot = f(v, a) if f else (None, "réseau inconnu"); tout &= ok is True
-        print(f"{v} {nom or '?'} : {'EN LIGNE' if ok else 'ABSENTE' if ok is False else 'INCONNU'} · {mot}")
-    sys.exit(0 if tout else 1)
+        ok, mot = f(v, a) if f else (None, "réseau inconnu")
+        return ok is True, f"{v} {nom or '?'} : {'EN LIGNE' if ok else 'ABSENTE' if ok is False else 'INCONNU'} · {mot}"
+    with ThreadPoolExecutor(4) as tous: R = list(tous.map(une, sys.argv[1:]))       # quatre adresses à la fois
+    for _, ligne in R: print(ligne)
+    sys.exit(0 if all(ok for ok, _ in R) else 1)

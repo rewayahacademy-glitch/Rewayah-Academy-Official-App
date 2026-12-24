@@ -10,7 +10,7 @@ node faire.mjs <dossier> v36 v75    # quelques-unes ; « SOUCIS » si un mot sor
 
 Une vignette se décrit dans `vignettes.tsx` ; ce qui est commun est dans `base.tsx` : visage, arche, cadre et bulle, logo, et les objets déjà dessinés (carte
 avec un mot arabe, téléphone de face, téléphone qui filme, main sur la bouche, poing sous la joue, cadre au mur, flacon,
-mois, horloge, jeune au casque, enfant qui lit, soupir, rafale de bulles). `page.html` est la page où le directeur choisit ; `node essai-page.mjs <dossier de la page>` en essaie tous les gestes (sept « vrai »). Le visage est
+mois, horloge, jeune au casque, enfant qui lit, soupir, rafale de bulles). `page.html` est la page du directeur : en tête, les images qu'il faut changer à la main (télécharger, ouvrir la vidéo, « C'est fait »), puis ce qui part tout seul, puis les trente-deux ; `node essai-page.mjs <dossier de la page>` en essaie tous les gestes (vingt et un « vrai »). Le visage est
 celui des vidéos (`studio/src/composants/Presentateur.tsx`), avec un peu plus de relief (`relief`) : les vidéos, elles, n'ont pas changé.
 
 ## La règle de la maison
@@ -52,8 +52,17 @@ rognée de y = 240 à y = 1680, et à côté des trois précédentes : même mai
 
 | Réseau | Après publication | Pour une vidéo pas encore publiée |
 | :--- | :--- | :--- |
-| YouTube (Shorts compris) | oui, avec notre image, quand on veut ; le compte doit être vérifié par téléphone | à la main, après la mise en ligne |
+| YouTube (Shorts compris) | oui, avec notre image, quand on veut, au téléphone comme sur un ordinateur ; le compte doit être vérifié par téléphone (youtube.com/verify) | à la main, après la mise en ligne |
 | Facebook (Reel de la page) | oui, avec notre image, depuis un ordinateur seulement | image acceptée par Metricool ; pas par Buffer |
 | TikTok | pas sûr : l'aide officielle ne parle que du choix avant publication ; des guides récents disent « 7 jours, une fois par jour, un moment du film » | un moment du film (Buffer et Metricool) ; une image à part seulement pour un compte professionnel |
+
+**Sans image donnée, Facebook choisit lui-même** (relevé du 24/12/2026, `voir.py`) : la toute première image du film pour la 36, la 69 et la 75, un moment du milieu (21,5 s) pour la 2. Un film qui commence par sa
+vignette n'est donc pas une garantie ; le seul moyen sûr est de donner l'image avant (Metricool) ou de la changer après, à la main.
+
+Les noms exacts des boutons, relus dans les aides officielles en français le 24/12/2026 (à relire si quelqu'un ne les trouve plus) :
+
+- **Facebook, sur un ordinateur** : photo de profil, « Voir tous les profils », la page ; la vidéo, les trois points, « Modifier la publication » ; « Options de vidéo », « Modifier la miniature », « Importer une image » ; « Enregistrer ».
+- **YouTube, au téléphone** (application YouTube Studio) : « Contenu », le Short, « Modifier », « Modifier la miniature », « Importer », « Sélectionner », « Mettre à jour ». **Sur un ordinateur** : `studio.youtube.com/video/<numéro>/edit`,
+  sous « Miniature », « Importer un fichier », « Enregistrer ». YouTube limite le nombre d'images par jour et met un moment à montrer la nouvelle.
 
 Sources : aide de YouTube (support.google.com/youtube/answer/72431), aide de Facebook (facebook.com/help/569371393126980).

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vos vignettes, avant et après</title>
-<meta name="claude:search" content="Vignettes de vidéos courtes d'une académie de Coran, à garder ou à faire revoir. En tête, les six vidéos qui partent dans les prochains jours, puis treize autres, puis trois images avant et après. Un bouton télécharge l'image gardée, et une liste dit sur quels réseaux on peut encore la changer. Fond lavande, visages dessinés en grand.">
+<meta name="claude:search" content="Vignettes de vidéos courtes d'une académie de Coran. En tête, la liste des images à changer à la main sur Facebook et sur YouTube : un bouton télécharge l'image, un autre ouvre la vidéo, une case dit que c'est fait, et la marche à suivre est à côté. Puis ce qui part tout seul, et les trente-deux vignettes à revoir. Fond lavande, visages dessinés en grand.">
 <style>
 @font-face{font-family:DM;src:url(polices/dm.woff2);font-weight:100 1000;font-display:swap}
 @font-face{font-family:PJ;src:url(polices/pj.woff2);font-weight:200 800;font-display:swap}
@@ -30,60 +30,74 @@ article h3{margin-top:14px}article p{margin-top:4px;color:var(--doux);flex:1}
 .choix button,.envoi{min-height:48px;border-radius:14px;border:1.5px solid var(--trait);background:none;color:var(--ink);font:650 16px/20px PJ,sans-serif;cursor:pointer}
 .choix button[aria-pressed=true],.envoi{background:var(--violet);border-color:var(--violet);color:#fff}
 .mot{margin-top:12px}.mot label{display:block;font-weight:600}.mot textarea{display:block;width:100%;margin:6px 0 10px;border-radius:14px;border:1.5px solid var(--trait);background:var(--bg);color:var(--ink);font:16px/1.5 PJ,sans-serif;padding:12px;min-height:92px;resize:vertical}.envoi{width:100%}
-.tout{min-height:48px;padding:0 22px;margin-top:16px;border:0;border-radius:14px;background:var(--violet);color:#fff;font:650 16px/20px PJ,sans-serif;cursor:pointer}.tout[disabled]{opacity:.6;cursor:default}.prendre{margin-top:12px;min-height:48px;width:100%;border:0;border-radius:14px;background:light-dark(#E4D6FF,#3A2766);color:var(--ink);font:650 16px/20px PJ,sans-serif;cursor:pointer}.six .prendre{grid-column:1/-1}a{color:var(--lien)}.etat{font-size:15px;margin-top:10px!important;flex:none!important}.etat:empty{display:none}
+.prendre{margin-top:12px;min-height:48px;width:100%;border:0;border-radius:14px;background:light-dark(#E4D6FF,#3A2766);color:var(--ink);font:650 16px/20px PJ,sans-serif;cursor:pointer}.six .prendre{grid-column:1/-1}a{color:var(--lien)}.etat{font-size:15px;margin-top:10px!important;flex:none!important}.etat:empty{display:none}
 :focus-visible{outline:3px solid var(--violet);outline-offset:3px}
 section{padding:44px 0 4px}
-.grilles{display:grid;gap:24px;margin-top:20px}@media(min-width:760px){.grilles{grid-template-columns:1fr 1fr;gap:40px}}
-.grilles b{display:block;font:650 17px/24px DM,sans-serif;margin-bottom:8px}.compte{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;max-width:372px;border-radius:14px;overflow:hidden}
-.compte img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
-dl{margin-top:18px;border-top:1.5px solid var(--trait)}dl>div{padding:18px 0;border-bottom:1.5px solid var(--trait);display:grid;gap:4px 28px}
-@media(min-width:760px){dl>div{grid-template-columns:230px 1fr}dd+dd{grid-column:2}}
-dt{font-weight:700;font-size:20px;line-height:1.25}dt span{display:block;color:var(--lien)}dd{max-width:66ch}.pour{color:var(--doux);font-size:15px}
+.pour{color:var(--doux);font-size:15px}
 ul{list-style:none;margin-top:14px;display:grid;gap:12px;max-width:68ch}li{padding-left:22px;position:relative}li::before{content:"";position:absolute;left:0;top:8px;width:9px;height:12px;border-radius:5px 5px 0 0;background:var(--violet)}
+.reseau{display:grid;gap:22px;margin-top:26px}.reseau+.reseau{margin-top:40px}@media(min-width:980px){.reseau{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px}}
+.reste{font-weight:650;margin-top:4px}.liste{display:grid;gap:12px;margin-top:14px}@media(min-width:680px){.liste{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ligne{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 14px;align-items:start;background:var(--carte);border-radius:20px;padding:12px}.ligne[hidden],.gestes [hidden]{display:none}.ligne button.v,.ligne button.v img{border-radius:12px}
+.ligne h4{font:700 18px/23px DM,system-ui,sans-serif;margin:0}.ligne .quand{color:var(--doux);font-size:15px;line-height:20px;margin:2px 0 10px}.gestes{display:grid;gap:8px}
+.gestes button,.gestes a{display:grid;place-items:center;min-height:46px;border-radius:13px;border:1.5px solid transparent;padding:0 10px;font:650 15px/19px PJ,sans-serif;text-align:center;cursor:pointer;color:var(--ink);text-decoration:none;background:none}
+.gestes .prendre{margin:0;width:auto;background:light-dark(#E4D6FF,#3A2766)}.gestes a{border-color:var(--trait)}.gestes .fait{border-color:var(--trait)}.gestes .fait[aria-pressed=true]{background:var(--violet);border-color:var(--violet);color:#fff}.finie .prendre,.finie a{display:none}
+.marche h4{font:700 17px/23px DM,system-ui,sans-serif;margin:18px 0 0}.marche h4:first-child{margin-top:0}ol{list-style:none;counter-reset:p;margin:10px 0 0;padding:0;display:grid;gap:9px;max-width:60ch}ol li{counter-increment:p;padding-left:30px}ol li::before{content:counter(p);background:none;width:auto;height:auto;border-radius:0;top:0;font:750 18px/25px DM,sans-serif;color:var(--lien)}.marche .pour{margin-top:12px;max-width:60ch}
+.bande{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:16px 0 0}@media(min-width:760px){.bande{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}}.bande figcaption{font-size:14px;line-height:19px;margin:7px 0 0;font-weight:500;color:var(--doux)}.bande b{display:block;color:var(--ink);font-weight:650}
+.part h3{margin-top:26px}.part p{max-width:66ch;margin-top:4px}summary{display:flex;align-items:center;justify-content:center;min-height:52px;max-width:420px;padding:0 20px;border-radius:14px;background:light-dark(#E4D6FF,#3A2766);font:650 16px/21px PJ,sans-serif;cursor:pointer;text-align:center;list-style:none}summary::-webkit-details-marker{display:none}details h3{margin-top:34px}
 footer{padding:36px 0 56px;color:var(--doux);font-size:15px}
 dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#110E20}dialog img{display:block;width:100%;height:100%;object-fit:contain}
 #fermer{position:fixed;right:14px;top:14px;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:#fff;color:#110E20;font:650 16px/20px PJ,sans-serif;cursor:pointer}
 </style></head><body>
 <div class="haut"><div class="l">
 <h1>Vos vignettes</h1>
-<p class="intro">Vous avez gardé les trois premières. Voici les six vidéos qui partent d'ici dimanche matin, à l'heure de Guinée. Touchez « Je garde » sous celles qui vous plaisent : je pose l'image sur Facebook avant le départ. Rien ne change en ligne sans vous.</p>
-<button class="tout" data-z="six">Je garde les six</button>
-<div class="six" id="six"></div>
+<p class="intro">Vous avez gardé les trente-deux. Certaines partent toutes seules, avec leur vidéo. Les autres se changent à la main, depuis vos comptes : tout est prêt ici.</p>
+<div class="reseau" id="changer">
+<div><h2>Facebook</h2><p class="reste" id="reste-facebook" role="status"></p><div class="liste" id="liste-facebook"></div></div>
+<div class="marche"><h4>La marche à suivre</h4>
+<ol><li>Téléchargez l'image avec son bouton.</li>
+<li>Sur facebook.com, cliquez sur votre photo de profil, en haut à droite, puis « Voir tous les profils », et choisissez la page de l'académie.</li>
+<li>Ouvrez la vidéo avec son bouton, ou descendez jusqu'à elle sur la page. Les trois points, puis « Modifier la publication ».</li>
+<li>« Options de vidéo », « Modifier la miniature », « Importer une image » : prenez celle que vous venez de télécharger.</li>
+<li>« Enregistrer ».</li></ol>
+<p class="pour">Facebook ne le propose pas au téléphone. Si un bouton a changé de place : <a href="https://www.facebook.com/help/569371393126980">l'aide de Facebook</a>.</p></div>
+</div>
+<div class="reseau">
+<div><h2>YouTube</h2><p class="reste" id="reste-youtube" role="status"></p><div class="liste" id="liste-youtube"></div></div>
+<div class="marche"><h4>Au téléphone, dans YouTube Studio</h4>
+<ol><li>Téléchargez l'image avec son bouton.</li>
+<li>Dans l'application YouTube Studio : « Contenu », puis la vidéo.</li>
+<li>« Modifier » (le crayon), puis « Modifier la miniature ».</li>
+<li>« Importer », « Sélectionner », puis « Mettre à jour ».</li></ol>
+<h4>Ou sur un ordinateur</h4>
+<ol><li>Téléchargez l'image, puis « Ouvrir la vidéo ».</li>
+<li>Sous « Miniature », « Importer un fichier », puis « Enregistrer ».</li></ol>
+<p class="pour">Une vidéo y sort chaque soir : une fois par semaine suffit, toutes d'un coup. Si YouTube refuse l'image, le compte doit d'abord être vérifié par téléphone, sur <a href="https://www.youtube.com/verify">youtube.com/verify</a>. Et voici <a href="https://support.google.com/youtube/answer/72431?hl=fr">l'aide de YouTube</a>.</p></div>
+</div>
+<p class="intro" style="margin-top:34px"><b>Sur TikTok, rien à faire :</b> on n'y met qu'un moment du film, pas notre image.</p>
 </div></div>
 <div class="l">
-<section><h2>Les dix suivantes, jusqu'au 1er janvier</h2>
-<p class="intro">Sur Facebook, l'outil qui envoie ces dix-là n'accepte pas d'image : elle se changera après le départ, à la main.</p>
-<button class="tout" data-z="dix">Je garde les dix</button>
-<div class="six" id="dix"></div></section>
-<section><h2>Les douze vidéos gardées hier, et la 2</h2>
-<p class="intro">La 2 part ce matin à 9 h : son image se changera à la main, après. Les douze autres sortent en janvier et en février, et leur vignette partira avec elles.</p>
-<button class="tout" data-z="suite">Je garde les treize</button>
-<div class="six" id="suite"></div></section>
-<section><h2>Vos trois premières, avant et après</h2>
-<p class="intro">Ces vidéos sont déjà en ligne : l'image se change à la main. Téléchargez-la, puis suivez <a href="#changer">la marche, plus bas</a>.</p>
-<div class="trio" id="trio"></div></section>
-<section><h2>En tout petit, comme sur la page du compte</h2>
-<p class="intro">Sur un téléphone, une vignette fait deux centimètres de large. La même règle pour toutes : un visage en grand, quelques mots de la vidéo, le mot qui compte dans son cadre, le logo toujours au même endroit.</p>
-<div class="grilles"><div><b>Aujourd'hui</b><div class="compte" id="av"></div></div><div><b>Avec les vignettes</b><div class="compte" id="ap"></div><p class="pour" style="margin-top:10px;max-width:372px">La dernière ligne : les trois propositions pour le film des parents. Elles suivent la même règle.</p></div></div></section>
-<section id="changer"><h2>Peut-on encore changer l'image d'une vidéo déjà publiée ?</h2>
-<dl>
-<div><dt>YouTube <span>Oui, quand on veut</span></dt><dd>Avec notre image, au téléphone ou sur ordinateur. Dans YouTube Studio : la vidéo, le crayon, la vignette. Le compte doit avoir été vérifié par téléphone ; d'ici, je ne peux pas le voir.</dd><dd class="pour">Vidéos 36 et 69. La 75 y sort le 30 décembre.</dd></div>
-<div><dt>Facebook <span>Oui, sur un ordinateur</span></dt><dd>Avec notre image. Sur la page : la vidéo, « Modifier la publication », « Options de la vidéo », « Changer la miniature ». Ce n'est pas possible depuis un téléphone.</dd><dd class="pour">Vidéos 36, 69 et 75.</dd></div>
-<div><dt>TikTok <span>Pas sûr, et le temps compte</span></dt><dd>L'aide de TikTok ne parle que du choix avant de publier. Des guides récents disent qu'on peut encore changer la couverture pendant sept jours, une fois par jour, et seulement avec un moment du film. À regarder sur le téléphone : la vidéo, les trois points, « Modifier ».</dd><dd class="pour">Vidéo 36 : avant le 29 décembre au soir. Vidéo 69 : avant le 30 au matin. Vidéo 75 : avant le 30 au soir.</dd></div>
-</dl></section>
-<section><h2>Et pour les vidéos qui arrivent</h2>
-<ul>
-<li>Pour les six du haut, je pose l'image sur Facebook avant leur départ, seulement si vous la gardez.</li>
-<li>Ensuite, c'est l'autre outil, qui ne l'accepte pas pour Facebook : elle se changera à la main, sur un ordinateur, après la publication.</li>
-<li>Sur YouTube, elle se pose à la main, une fois la vidéo en ligne.</li>
-<li>Sur TikTok, l'image est toujours un moment du film. Les vidéos déjà programmées ne changent pas ; les prochaines commenceront par leur vignette, le temps d'un clin d'œil.</li>
-</ul></section>
+<section class="part"><h2>Ce qui part tout seul</h2>
+<h3>Six vidéos, jusqu'à dimanche matin</h3>
+<p>Leur image est déjà jointe à la publication Facebook, qui partira à l'heure prévue. À chaque sortie, je vais voir ce que Facebook montre vraiment, et je l'écris sous l'image.</p>
+<div class="bande" id="bande"></div>
+<h3>Dix vidéos, de dimanche soir au 1er janvier</h3>
+<p>L'outil qui les envoie n'accepte pas d'image pour Facebook. On essaie autre chose avec la première, dimanche à 18 h 30 : un film qui commence par sa vignette, le temps d'un clin d'œil. Si Facebook la montre, les neuf autres suivront. Sinon, elles rejoindront la liste du haut.</p>
+<h3>Douze vidéos, en janvier et en février</h3>
+<p>Elles ne sont pas encore programmées : leur image partira avec elles.</p></section>
+<section><h2>Les trente-deux</h2>
+<p class="intro">Vous pouvez encore changer d'avis : touchez « À revoir » et dites-moi quoi.</p>
+<details id="tout" style="margin-top:16px"><summary>Voir les trente-deux vignettes</summary>
+<h3>Jusqu'à dimanche matin</h3><div class="six" id="six"></div>
+<h3>De dimanche soir au 1er janvier</h3><div class="six" id="dix"></div>
+<h3>Les douze gardées le 23 décembre, et la 2</h3><div class="six" id="suite"></div>
+<h3>Les trois premières, avant et après</h3><div class="trio" id="trio"></div></details></section>
 <section><h2>Ce qui n'est pas prouvé</h2>
 <ul>
-<li>Combien de vues elles apportent : personne ne peut le promettre. Dans le fil, les vidéos démarrent toutes seules ; la vignette compte surtout sur la page du compte, dans les recherches et sur YouTube.</li>
-<li>Je les ai regardées en grand, en tout petit et au milieu d'autres vidéos, mais pas encore sur un vrai compte.</li>
+<li>Ce que Facebook montrera. Sans image jointe, il choisit lui-même : la première image du film pour la 36, la 69 et la 75, un moment du milieu pour la 2.</li>
+<li>Les deux marches à suivre : elles viennent des aides officielles, relues le 24 décembre. Je n'ai pas pu les essayer, je n'entre pas dans vos comptes.</li>
+<li>Combien de vues ces images apportent : personne ne peut le promettre. Dans le fil, les vidéos démarrent toutes seules ; la vignette compte surtout sur la page du compte, dans les recherches et sur YouTube.</li>
 </ul></section>
-<footer>Page privée, préparée le 24 décembre 2026. Dessins faits avec les personnages de vos vidéos : aucun visage réel, aucune page du Coran.</footer>
+<footer>Page privée, préparée le 24 décembre 2026. Dessins faits avec les personnages de vos vidéos : aucun visage réel, aucune page du Coran.</footer>
 </div>
 <dialog id="grand" aria-label="Vignette en grand"><img alt=""><button id="fermer">Fermer</button></dialog>
 <script>
@@ -120,6 +134,7 @@ const X=[["74","Je dors","Dimanche 27, 18 h 30","Elle attend qu'on la convainque
 ["28","En lettres françaises","Jeudi 31, 9 h","Derrière un seul h, deux lettres arabes.","Khadija regarde de côté une carte h qui cache deux lettres arabes : Elles cachent quelque chose."],
 ["42","Moi, je ne sais pas lire","Jeudi 31, 18 h 30","L'enfant a son livre ; son papa n'ose pas le dire.","Bilal regarde un enfant qui lit : Comment l’aider ?"],
 ["14","Pas une punition","Vendredi 1er janvier, 9 h","La voix vient d'à côté, elle grimace.","Khadija grimace sous une bulle : Va réciter ta sourate !"]];
+const colle=s=>s.replace(/« /g,"«\u00a0").replace(/ ([»:;?!])/g,"\u00a0$1").replace(/(\d) h\b/g,"$1\u00a0h").replace(/\bh (\d)/g,"h\u00a0$1");
 const TOUT=[...V,...P,...X,...T],$=i=>document.getElementById(i);
 const img=(n,q,alt)=>`<button class="v" data-g="${q==="avant"?`images/avant-${n}.jpg`:`grandes/${n}.png`}" aria-label="Voir en grand : ${alt}"><img src="images/${q}-${n}.jpg" alt="${alt}" width="${q==="avant"?540:720}" height="${q==="avant"?960:1280}" ${q==="apres"?'loading="lazy"':""}></button>`;
 const choix=`<div class="choix"><button data-c="garder" aria-pressed="false">Je garde</button><button data-c="revoir" aria-pressed="false">À revoir</button></div>`;
@@ -127,9 +142,20 @@ const suite=n=>`<form class="mot" hidden><label for="mot${n}">Ce qu'il faut chan
 const carte=([n,t,q,d,a])=>`<article id="v${n}" data-n="${n}">${img(n,"apres",a)}<div><h3>${t}</h3><p class="quand">${q}</p><p>${d}</p>${choix}</div>${suite(n)}</article>`;
 $("six").innerHTML=P.map(carte).join("");$("dix").innerHTML=X.map(carte).join("");$("suite").innerHTML=T.map(carte).join("");
 $("trio").innerHTML=V.map(([n,t,d,a])=>`<article id="v${n}" data-n="${n}"><div class="paire"><figure><figcaption>Avant</figcaption>${img(n,"avant",`ancienne image de la vidéo ${n}`)}</figure><figure><figcaption>Après</figcaption>${img(n,"apres",a)}</figure></div><h3>${t}</h3><p>${d}</p>${choix}${suite(n)}</article>`).join("");
-const petite=(f,a)=>`<img src="images/${f}.jpg" alt="${a}" loading="lazy">`;
-$("av").innerHTML=["75","69","36"].map(n=>petite("avant-"+n,"Vidéo "+n)).join("");
-$("ap").innerHTML=["24","50","65","71","66","40","02","75","69"].map(n=>petite("apres-"+n,"Vidéo "+n)).join("")+[1,2,3].map(n=>petite("film-"+n,"Film des parents, proposition "+n)).join("");
+/* les sorties, à l'heure de Guinée : Facebook, puis YouTube. Les liens connus ; les suivants arrivent par la collection « publie » */
+const S={36:["2026-12-22T18:30","2026-12-22T18:30"],69:["2026-12-23T09:00","2026-12-23T18:30"],75:["2026-12-23T18:30","2026-12-30T18:30"],"02":["2026-12-24T09:00","2026-12-24T18:30"],40:["2026-12-24T18:30","2026-12-28T18:30"],66:["2026-12-25T09:00","2026-12-25T18:30"],71:["2026-12-25T18:30","2026-12-26T18:30"],65:["2026-12-26T09:00","2026-12-29T18:30"],50:["2026-12-26T18:30","2026-12-31T18:30"],24:["2026-12-27T09:00","2026-12-27T18:30"],74:["2026-12-27T18:30","2027-01-01T18:30"],18:["2026-12-28T09:00","2027-01-02T18:30"],43:["2026-12-28T18:30","2027-01-03T18:30"],26:["2026-12-29T09:00","2027-01-04T18:30"],55:["2026-12-29T18:30","2027-01-05T18:30"],15:["2026-12-30T09:00","2027-01-06T18:30"],46:["2026-12-30T18:30","2027-01-07T18:30"],28:["2026-12-31T09:00","2027-01-08T18:30"],42:["2026-12-31T18:30","2027-01-09T18:30"],14:["2027-01-01T09:00","2027-01-10T18:30"]};
+const sansImage=new Set(["36","69","75","02"]),posees=P.map(p=>p[0]),titre=Object.fromEntries(TOUT.map(v=>[v[0],v[1]])),mots=Object.fromEntries(TOUT.map(v=>[v[0],v.at(-1)]));
+const publie={36:{facebook:"https://facebook.com/reel/1425975942739263",youtube:"https://www.youtube.com/shorts/0oWfvAEl-5o"},69:{facebook:"https://facebook.com/reel/3543978569100249",youtube:"https://www.youtube.com/shorts/j32mH3cwi-0"},75:{facebook:"https://facebook.com/reel/1834322635359813"},"02":{facebook:"https://facebook.com/reel/1230742392950213"}},faits={};
+const R=["facebook","youtube"],quand=(n,r)=>Date.parse(S[n][R.indexOf(r)]+":00Z"),jour=t=>new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"long",timeZone:"UTC"}).replace(/^1 /,"1er ");
+const ligne=(n,r)=>`<div class="ligne" id="${r}-${n}" data-n="${n}" data-r="${r}" hidden>${img(n,"apres",mots[n])}<div><h4>${titre[n]}</h4><p class="quand">Vidéo ${+n}, en ligne depuis le ${jour(quand(n,r))}</p><div class="gestes"><button class="prendre" hidden>Télécharger l'image</button><a></a><button class="fait" aria-pressed="false">C'est fait</button></div><p class="etat" role="status"></p></div></div>`;
+for(const r of R)$("liste-"+r).innerHTML=Object.keys(S).sort((a,b)=>quand(a,r)-quand(b,r)).map(n=>ligne(n,r)).join("");
+$("bande").innerHTML=P.map(([n,,q,,a])=>`<figure>${img(n,"apres",a)}<figcaption><b>${q}</b><span id="vue-${n}">Image prête</span></figcaption></figure>`).join("");
+/* un lien qui vient de la base n'est suivi que s'il mène bien à Facebook ou à YouTube */
+const adresse=(n,r)=>{const a=String(publie[n]?.[r]||"");if(r==="facebook")return/^https:\/\/(www\.)?facebook\.com\/reel\/\d+$/.test(a)?[a,"Ouvrir la vidéo"]:["https://www.facebook.com/rewayahacademy","Ouvrir la page"];const m=a.match(/^https:\/\/www\.youtube\.com\/shorts\/([\w-]{11})$/);return m?[`https://studio.youtube.com/video/${m[1]}/edit`,"Ouvrir la vidéo"]:["https://studio.youtube.com/","Ouvrir YouTube Studio"]};
+const voir=()=>{for(const r of R){let reste=0,vues=0;for(const l of $("liste-"+r).children){const n=l.dataset.n,ici=quand(n,r)+3e5<=Date.now()&&(r==="youtube"||sansImage.has(n)||publie[n]?.image==="non"),fini=!!faits[l.id],a=l.querySelector("a"),[u,m]=adresse(n,r),f=l.querySelector(".fait");l.hidden=!ici;l.classList.toggle("finie",fini);if(a.getAttribute("href")!==u)a.href=u;if(a.textContent!==m)a.textContent=m;f.setAttribute("aria-pressed",String(fini));f.textContent=fini?"Fait":"C'est fait";if(ici){vues++;if(!fini)reste++}}
+ const suite=r==="youtube"&&Object.keys(S).filter(n=>quand(n,r)+3e5>Date.now()).sort((a,b)=>quand(a,r)-quand(b,r))[0];
+ const mot=(reste?`${reste} image${reste>1?"s":""} à changer, ${r==="facebook"?"sur un ordinateur":"au téléphone ou sur un ordinateur"}.`:vues?"Tout est fait.":"Rien à changer pour l'instant.")+(suite?` La prochaine y sort le ${jour(quand(suite,r))}, à 18 h 30.`:"");if($("reste-"+r).textContent!==colle(mot))$("reste-"+r).textContent=colle(mot)}
+ for(const n of posees){const v=publie[n]?.image,m=v==="oui"?"Vue sur Facebook":v==="non"?"À changer à la main":"Image prête";if($("vue-"+n).textContent!==m)$("vue-"+n).textContent=m}};
 
 /* voir en grand */
 const D=$("grand"),I=D.querySelector("img");
@@ -138,16 +164,21 @@ $("fermer").onclick=()=>D.close();I.onclick=()=>D.close();
 
 /* les réponses : un document par vidéo, gardé sur la page */
 const prend=async n=>{try{return window.claude?await claude.use(n):null}catch(e){return null}},base=prend("db"),sauve=prend("downloads");
-const partent=new Set(P.map(p=>"v"+p[0]));
 const montre=(a,d)=>{for(const b of a.querySelectorAll("[data-c]"))b.setAttribute("aria-pressed",String(d?.choix===b.dataset.c));const f=a.querySelector("form"),t=f.querySelector("textarea");f.hidden=d?.choix!=="revoir";if(document.activeElement!==t&&d&&typeof d.note==="string"&&d.note)t.value=d.note;sauve.then(s=>{a.querySelector(".prendre").hidden=!(s&&d?.choix==="garder")})};
-const garde=async(a,d)=>{const e=a.querySelector(".etat");e.textContent="J'enregistre…";const b=await base;if(!b){e.textContent="Votre réponse n'est pas enregistrée : ouvrez la page dans Claude, connecté.";return}try{await b.doc("avis/"+a.id).set({...d,quand:new Date().toISOString()});e.textContent=d.choix==="garder"?(partent.has(a.id)?"C'est noté : je la pose sur Facebook avant le départ.":"C'est noté : on la garde."):d.note?"C'est noté, je la reprends.":"C'est noté. Dites-moi ce qu'il faut changer."}catch(x){e.textContent="Pas enregistré. Touchez encore une fois."}};
+const garde=async(a,d)=>{const e=a.querySelector(".etat");e.textContent="J'enregistre…";const b=await base;if(!b){e.textContent="Votre réponse n'est pas enregistrée : ouvrez la page dans Claude, connecté.";return}try{await b.doc("avis/"+a.id).set({...d,quand:new Date().toISOString()});e.textContent=d.choix==="garder"?"C'est noté : on la garde.":d.note?"C'est noté, je la reprends.":"C'est noté. Dites-moi ce qu'il faut changer."}catch(x){e.textContent="Pas enregistré. Touchez encore une fois."}};
+const prends=async(n,e)=>{const s=await sauve;try{e.textContent="Je prépare l'image…";const r=await fetch(`grandes/${n}.png`);await s.save({filename:`vignette-${n}.png`,data:await r.blob()});e.textContent="Image téléchargée."}catch(x){e.textContent=x?.code==="declined"?"":"Le téléchargement n'a pas marché. Touchez encore une fois."}};
 for(const a of document.querySelectorAll("article")){
  for(const b of a.querySelectorAll("[data-c]"))b.onclick=()=>{const d={choix:b.dataset.c,note:a.querySelector("textarea").value.trim()};montre(a,d);garde(a,d)};
  a.querySelector("form").onsubmit=e=>{e.preventDefault();garde(a,{choix:"revoir",note:a.querySelector("textarea").value.trim()})};
- a.querySelector(".prendre").onclick=async()=>{const e=a.querySelector(".etat"),s=await sauve;try{e.textContent="Je prépare l'image…";const r=await fetch(`grandes/${a.dataset.n}.png`);await s.save({filename:`vignette-${a.dataset.n}.png`,data:await r.blob()});e.textContent="Image téléchargée."}catch(x){e.textContent=x?.code==="declined"?"":"Le téléchargement n'a pas marché. Touchez encore une fois."}};
+ a.querySelector(".prendre").onclick=()=>prends(a.dataset.n,a.querySelector(".etat"));
 }
-for(const t of document.querySelectorAll(".tout"))t.onclick=async()=>{t.disabled=true;for(const a of $(t.dataset.z).querySelectorAll("article"))if(!a.querySelector("[aria-pressed=true]")){const d={choix:"garder",note:""};montre(a,d);await garde(a,d)}t.disabled=false};
+for(const l of document.querySelectorAll(".ligne")){const e=l.querySelector(".etat");l.querySelector(".prendre").onclick=()=>prends(l.dataset.n,e);
+ l.querySelector(".fait").onclick=async()=>{const oui=!faits[l.id],b=await base;if(!b){e.textContent="Pas enregistré : ouvrez la page dans Claude, connecté.";return}faits[l.id]=oui;e.textContent="";voir();try{await b.doc("faits/"+l.id).set({fait:oui,quand:new Date().toISOString()})}catch(x){faits[l.id]=!oui;voir();e.textContent="Pas enregistré. Touchez encore une fois."}}}
+sauve.then(s=>{for(const l of document.querySelectorAll(".ligne")){l.querySelector(".prendre").hidden=!s;if(!s)l.querySelector(".etat").textContent="Touchez l'image, puis gardez le doigt dessus pour l'enregistrer."}});
+base.then(b=>{if(!b)return;b.collection("faits").onSnapshot(s=>{for(const d of s.docs)faits[d.id]=!!d.data().fait;voir()},()=>{});b.collection("publie").onSnapshot(s=>{for(const d of s.docs){const n=d.id.replace(/^v/,"");if(S[n])publie[n]={...publie[n],...d.data()}}voir()},()=>{})});
+voir();const minute=setInterval(voir,6e4);
 base.then(b=>b&&b.collection("avis").onSnapshot(s=>{for(const d of s.docs){const a=$(d.id);if(a)montre(a,d.data())}},()=>{}));
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)?2:1});while(w.nextNode()){const x=w.currentNode,c=colle(x.data);if(c!==x.data)x.data=c}}
 const h=window.claude?.hot;h?.snapshot?.(()=>({m:Object.fromEntries(TOUT.map(v=>[v[0],$("mot"+v[0]).value]).filter(x=>x[1]))}));h?.ready?.(d=>{if(d?.m&&!Array.isArray(d.m))for(const n in d.m){const t=$("mot"+n);if(t&&!t.value)t.value=d.m[n]}});
 }
 </script></body></html>
