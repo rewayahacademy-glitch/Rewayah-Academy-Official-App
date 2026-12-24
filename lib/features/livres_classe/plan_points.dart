@@ -16,9 +16,10 @@ import '../../core/theme/app_gabarit.dart';
 /// Partout, les lettres et leurs points passent d'abord (pilote, 24/12/2026) :
 /// les points attendent en bas, entre Khadija et Bilal, a portee du doigt.
 enum FormePoints {
-  /// Telephone debout : Khadija et Bilal, petits, dans les coins du bas, les
-  /// points entre eux ; ce qu'on lit juste au-dessus ; tout le reste, plus des
-  /// deux tiers de l'ecran, va aux lettres.
+  /// Telephone debout, et petite tablette : Khadija et Bilal, petits, dans les
+  /// coins du bas, les points entre eux ; ce qu'on lit juste au-dessus, d'un
+  /// bord a l'autre ; tout le reste, plus des deux tiers de l'ecran, va aux
+  /// lettres.
   telephone,
 
   /// Telephone couche : ce qu'on lit passe dans la barre du haut, les deux
@@ -31,8 +32,9 @@ enum FormePoints {
   tabletteDebout,
 
   /// Tablette couchee, ordinateur : la mer va d'un bord a l'autre ; Khadija et
-  /// Bilal se tiennent chacun d'un cote, leur bulle au-dessus d'eux ; la
-  /// consigne, en grand dans la barre du haut, ne quitte jamais l'ecran.
+  /// Bilal se tiennent chacun d'un cote. En haut, en grand, la consigne ; ou,
+  /// quand elle n'y est pas, ce qu'ils racontent. Un mot, une reponse courte,
+  /// dans une bulle au-dessus d'eux.
   large,
 }
 
@@ -104,6 +106,10 @@ class ReservePoints {
     );
   }
 }
+
+/// Un nuage du fond : son point de depart, sa taille, et la duree d'un aller et
+/// retour.
+typedef NuagePoints = ({Offset place, double echelle, double periode});
 
 /// Ou s'ecrit le nom d'une lettre.
 @immutable
@@ -177,7 +183,7 @@ class PlanPoints {
         ? (h < AppGabarit.hauteurMinEpingle * 0.9
               ? FormePoints.telephoneCouche
               : FormePoints.large)
-        : l < AppGabarit.seuilTablette
+        : l < _pleineTablette
         ? FormePoints.telephone
         : FormePoints.tabletteDebout;
     return switch (forme) {
@@ -196,9 +202,16 @@ class PlanPoints {
   /// et ce que son trait prend au-dessus d'elle.
   static const double _mains = 65 / 470, _trait = 35 / 470;
 
+  /// En dessous, entre Khadija et Bilal, on lirait en colonne : une petite
+  /// tablette se tient comme un telephone, avec des choses plus grandes.
+  static const double _pleineTablette = 700;
+
   static PlanPoints _telephone(Size t, double bas, EtenduePoints lettres) {
     final double l = t.width, h = t.height;
-    final double arche = (h * 0.165).clamp(100, 140).toDouble();
+    final bool tablette = l >= AppGabarit.seuilTablette;
+    final double arche = (h * 0.165)
+        .clamp(100, tablette ? 176 : 140)
+        .toDouble();
     final double large = arche * rapportArche;
     final double bord = large * _mains + 4;
     final double cote = bord + large + 8;
@@ -206,7 +219,7 @@ class PlanPoints {
     final ReservePoints gros = ReservePoints(
       lettres.points,
       largeur: l - 2 * cote,
-      rayon: 20,
+      rayon: tablette ? 26 : 20,
     );
     final ReservePoints points = gros.rangs < 3
         ? gros
@@ -217,22 +230,27 @@ class PlanPoints {
       arche - bas + large * _trait + 10,
       math.max(points.hauteur + 16, 120),
     );
-    final double lire = (h * 0.125).clamp(84, 104).toDouble();
+    final double lire = (h * 0.125).clamp(84, tablette ? 132 : 104).toDouble();
     final double sol = h - pied - lire;
+    final double barre = tablette ? 72 : 56, marge = tablette ? 20 : 8;
     return _composer(
       forme: FormePoints.telephone,
       taille: t,
       bas: bas,
       lettres: lettres,
-      barre: 56,
+      barre: barre,
       sol: sol,
-      zone: Rect.fromLTRB(8, 56, l - 8, sol - 10),
+      zone: Rect.fromLTRB(marge, barre, l - marge, sol - 10),
       points: points,
       reserve: Offset(l / 2, h - pied / 2 - 2),
       khadija: Rect.fromLTWH(bord, h + bas - arche, large, arche),
       bilal: Rect.fromLTWH(l - bord - large, h + bas - arche, large, arche),
       texte: Rect.fromLTRB(12, sol + 6, l - 12, sol + lire),
-      corpsTexte: l < 380 ? 17 : 19,
+      corpsTexte: tablette
+          ? 26
+          : l < 380
+          ? 17
+          : 19,
       boutons: Rect.fromLTRB(cote - 4, h - pied, l - cote + 4, h - 4),
     );
   }
@@ -361,9 +379,11 @@ class PlanPoints {
           : l < 1600
           ? 32
           : 38,
-      corpsBulle: l < 1200
+      // Selon sa colonne, pas selon l'ecran : une fenetre large et basse a des
+      // colonnes etroites.
+      corpsBulle: colonne < 240
           ? 21
-          : l < 1600
+          : colonne < 300
           ? 25
           : 30,
       boutons: Rect.fromCenter(
@@ -385,6 +405,10 @@ class PlanPoints {
 
   /// Un point pose sur une lettre seule, a cote de ceux qui attendent.
   static const double _pose = 1.15;
+
+  /// L'air entre une lettre seule et celles qui attendent, a la taille de
+  /// celles-ci : en colonne a sa gauche, ou en rang au-dessus d'elle.
+  static const double _airACoteDuLarge = 0.28, _airSousLeLarge = 0.16;
 
   static PlanPoints _composer({
     required FormePoints forme,
@@ -433,19 +457,29 @@ class PlanPoints {
     // sans qu'on voie sa taille changer.
     final double emLoin = colonne
         ? em * 0.44
-        : math.min(em * 0.36, zone.width / (3 * (2 * lettres.cote + 0.3)));
+        : <double>[
+            em * 0.36,
+            zone.width / (3 * (2 * lettres.cote + 0.3)),
+            // Une fenetre carree n'a pas de hauteur a leur donner.
+            zone.height * 0.16,
+          ].reduce(math.min);
     // Debout, de l'air de chaque cote : elle ne se colle pas au bord.
     final double air = colonne ? 0 : zone.width * 0.05;
+    // Et loin de celles qui attendent : cote a cote, deux lettres arabes trop
+    // proches se lisent comme une seule.
+    final double loinDelle =
+        math.max(12, emLoin * (colonne ? _airACoteDuLarge : _airSousLeLarge)) +
+        2;
     final Rect libre = colonne
         ? Rect.fromLTRB(
-            zone.left + 2 * lettres.cote * emLoin + 14,
+            zone.left + 2 * lettres.cote * emLoin + loinDelle,
             zone.top + 2,
             zone.right,
             zone.bottom,
           )
         : Rect.fromLTRB(
             zone.left + air,
-            zone.top + lettres.corpsJuste * emLoin + 10,
+            zone.top + lettres.corpsJuste * emLoin + loinDelle,
             zone.right - air,
             zone.bottom,
           );
@@ -584,6 +618,41 @@ class PlanPoints {
   /// La bulle de Bilal.
   final Rect? bulleBilal;
 
+  /// En haut d'un grand ecran, a la place de la consigne : ce qu'ils racontent.
+  /// [seule] : une lettre est devant, en grand, et monte jusque sous la barre ;
+  /// sinon la phrase peut descendre jusqu'aux lettres.
+  Rect paroleEnHaut({required bool seule}) => Rect.fromLTRB(
+    texte.left,
+    texte.top,
+    texte.right,
+    seule ? texte.bottom : math.max(texte.bottom, _cime - 10),
+  );
+
+  /// La [bulle] de celui qui parle a la fin : le phare lui laisse plus de place
+  /// que les lettres.
+  Rect jusquAuPhare(Rect bulle) {
+    final Rect p = phare;
+    return bulle.center.dx > taille.width / 2
+        ? Rect.fromLTRB(
+            math.min(bulle.left, p.left + p.width * _phareBord + 14),
+            bulle.top,
+            bulle.right,
+            bulle.bottom,
+          )
+        : Rect.fromLTRB(
+            bulle.left,
+            bulle.top,
+            math.max(bulle.right, p.left - 14),
+            bulle.bottom,
+          );
+  }
+
+  /// Vrai : la main d'un telephone. Une petite tablette se tient comme lui, mais
+  /// se lit de plus loin.
+  bool get surTelephone =>
+      forme == FormePoints.telephoneCouche ||
+      taille.width < AppGabarit.seuilTablette;
+
   /// La taille de la consigne.
   final double corpsTexte;
 
@@ -600,6 +669,9 @@ class PlanPoints {
   /// Ce que prend le phare dans son dessin : les noms de ses etages, puis la
   /// tour ; et son milieu, depuis la gauche.
   static const double phareLarge = 414, phareHaut = 400, _phareMilieu = 246;
+
+  /// Ou finit sa tour, a droite : au-dela, il n'y a que la nuit.
+  static const double _phareBord = 380 / phareLarge;
 
   /// Le phare de la fin, aussi grand que la place le permet : sur le sol, sous
   /// la barre d'un telephone, ou il y a le titre ou une bulle ; ailleurs,
@@ -666,8 +738,63 @@ class PlanPoints {
     );
   }
 
-  /// L'echelle de la main qui montre.
-  double get main => (em / 330).clamp(0.36, 0.72).toDouble();
+  /// Un nuage dans son dessin ; et ce qu'il derive, de chaque cote.
+  static const Rect cadreNuage = Rect.fromLTRB(-1, -83, 228, 31);
+  static const double deriveNuage = 40;
+
+  /// Les nuages, sur un fond de [large] points qui commence a [gauche]. Ils
+  /// passent a cote des lettres ou au-dessus, jamais derriere : une pointe de
+  /// lettre ou un point blanc s'y perdrait.
+  List<NuagePoints> nuages({required double gauche, required double large}) {
+    final double u = em / 330;
+    final double haut = barre + 44 * u;
+    final double bord = lettres.largeurSur(rangs) * em / 2 + 12;
+    NuagePoints nuage(double x, double y, double k, double periode) =>
+        (place: Offset(x, y), echelle: k * u, periode: periode);
+    if (!_enColonne(forme)) {
+      // Des lettres qui montent jusqu'a la barre ont tout le ciel.
+      if (_cime < haut + 74 * u) return const <NuagePoints>[];
+      return <NuagePoints>[
+        nuage(gauche + large * 0.05, haut + 40 * u, 1, 46),
+        nuage(gauche + large * 0.52, haut, 0.7, 60),
+      ];
+    }
+    final bool telephone = forme == FormePoints.telephoneCouche;
+    final double grand = telephone ? 0.8 : 0.9;
+    final double debut = gauche + large * (telephone ? 0.015 : 0.03);
+    final double place = zone.center.dx - bord - debut - deriveNuage * u;
+    return <NuagePoints>[
+      nuage(
+        debut,
+        haut + 40 * u,
+        math.min(grand, math.max(0, place) / (cadreNuage.right * u)),
+        46,
+      ),
+      nuage(
+        math.max(
+          gauche + large * 0.86,
+          zone.center.dx + bord + (deriveNuage + 1) * u,
+        ),
+        haut + (telephone ? 20 : 60) * u,
+        grand,
+        58,
+      ),
+    ];
+  }
+
+  /// L'echelle de la main qui montre ; couchee, elle tient encore entre la place
+  /// d'un point, sous une lettre seule, et la consigne.
+  double get main {
+    final double voulue = (em / 330).clamp(0.36, 0.72).toDouble();
+    final double place =
+        texte.center.dy -
+        0.65 * corpsTexte -
+        seule.dy -
+        (lettres.bas - FormeLettre.rayon) * emSeule;
+    return place <= 0
+        ? voulue
+        : math.max(0.36, math.min(voulue, place / profondeurMain(math.pi / 4)));
+  }
 
   /// De combien la main se couche, en radians, quand son doigt se pose a la
   /// hauteur [bout] : droite, elle couvrirait la consigne, juste dessous.

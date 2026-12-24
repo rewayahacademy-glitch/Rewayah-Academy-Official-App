@@ -309,16 +309,34 @@ class _JeuEtat extends State<_Jeu> {
     final Map<int, String> mentions = fin && !enfant
         ? _mentions(h)
         : const <int, String>{};
-    // Sur un grand ecran, la consigne a sa place en haut et y reste ; ailleurs,
-    // elle laisse la sienne a celui qui parle.
+    final AppColorPair couleurs = r?.qui == QuiPoints.khadija
+        ? palette.khadija
+        : palette.bilal;
+    final PlaceParole? parole = r == null
+        ? null
+        : PlaceParole(
+            context,
+            plan,
+            r,
+            paire: couleurs,
+            consigne: h.consigne != null,
+            phare: phare,
+            seule: moteur.arrangement == ArrangementPoints.seule,
+          );
     final bool consigne =
-        h.consigne != null && (r == null || plan.bulleKhadija != null);
+        h.consigne != null && (parole == null || parole.laisseLaConsigne);
     final bool sousLeCiel = telephoneCouche || plan.forme == FormePoints.large;
-    final Widget? bulle = r == null
+    final Widget? bulle = parole == null
         ? null
         : Positioned.fromRect(
-            rect: _placeBulle(plan, r.qui),
-            child: _bulle(plan, r, h, textes),
+            rect: parole.boite,
+            child: BullePoints(
+              replique: r!,
+              place: parole,
+              paire: couleurs,
+              libelleSuite: t.commun.continuer,
+              onSuite: r.touche ? h.suite : null,
+            ),
           );
     return <Widget>[
       Positioned.fill(
@@ -468,61 +486,6 @@ class _JeuEtat extends State<_Jeu> {
     ].join('. ');
   }
 
-  Rect _placeBulle(PlanPoints plan, QuiPoints qui) =>
-      (qui == QuiPoints.khadija ? plan.bulleKhadija : plan.bulleBilal) ??
-      plan.texte;
-
-  Widget _bulle(
-    PlanPoints plan,
-    RepliquePoints r,
-    HistoirePoints h,
-    Traductions$livresClasse$jeuPoints$fr textes,
-  ) {
-    final bool khadija = r.qui == QuiPoints.khadija;
-    final Rect arche = khadija ? plan.khadija : plan.bilal;
-    final Rect place = _placeBulle(plan, r.qui);
-    // Du cote ou il se tient : la scene ne se retourne pas avec la langue.
-    final double cote = (arche.center.dx - place.center.dx).sign;
-    final (
-      PointeBulle pointe,
-      double vers,
-      Alignment ou,
-    ) = switch (plan.forme) {
-      // Elle se colle du cote de celui qui parle : sa pointe tombe sur lui.
-      FormePoints.telephone => (
-        PointeBulle.bas,
-        arche.center.dx - place.left,
-        Alignment(cote, 1),
-      ),
-      FormePoints.telephoneCouche => (
-        PointeBulle.aucune,
-        0.0,
-        Alignment.center,
-      ),
-      // Entre eux deux, contre celui qui parle : la pointe le touche presque.
-      FormePoints.tabletteDebout => (
-        khadija ? PointeBulle.gauche : PointeBulle.droite,
-        arche.top + arche.height * 0.42 - place.top,
-        Alignment(cote, 0),
-      ),
-      FormePoints.large => (
-        PointeBulle.bas,
-        arche.center.dx - place.left,
-        Alignment.bottomCenter,
-      ),
-    };
-    return BullePoints(
-      replique: r,
-      paire: khadija ? widget.palette.khadija : widget.palette.bilal,
-      corps: plan.corpsBulle,
-      pointe: pointe,
-      vers: vers,
-      alignement: ou,
-      libelleSuite: t.commun.continuer,
-      onSuite: r.touche ? h.suite : null,
-    );
-  }
-
   /// « J'ai bien regarde », puis « Rejouer » : le seul bouton plein du jeu.
   static ActionPrincipale _principal(
     PlanPoints plan,
@@ -546,9 +509,7 @@ class _JeuEtat extends State<_Jeu> {
   /// Un bouton garde sa hauteur, plus que celle d'un doigt : c'est son texte
   /// qui se resserre quand la place manque.
   Widget _boutons(PlanPoints plan, List<ActionPrincipale> boutons) {
-    final bool petit =
-        plan.forme == FormePoints.telephone ||
-        plan.forme == FormePoints.telephoneCouche;
+    final bool petit = plan.surTelephone;
     final MediaQueryData ecran = MediaQuery.of(context);
     final double texte = ecran.textScaler.scale(1).clamp(1, 1.4).toDouble();
     final bool colonne = plan.boutonsEnColonne;
@@ -612,7 +573,7 @@ class _JeuEtat extends State<_Jeu> {
     final String? lecon = widget.lecon;
     final bool titre = plan.forme != FormePoints.telephoneCouche;
     // Une tablette, un ordinateur se lisent de plus loin.
-    final bool petit = plan.forme == FormePoints.telephone;
+    final bool petit = plan.surTelephone;
     final TextStyle grand = ciel.applyTo(
       (petit ? styles.titleMedium : styles.headlineSmall) ?? const TextStyle(),
     );

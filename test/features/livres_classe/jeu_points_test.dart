@@ -55,6 +55,8 @@ const Map<String, (Size, EdgeInsets)> _ecrans = <String, (Size, EdgeInsets)>{
   'tablette-768': (Size(768, 1024), EdgeInsets.only(top: 20)),
   'tablette-couchee': (Size(1180, 820), EdgeInsets.only(top: 24, bottom: 20)),
   'tablette-1024': (Size(1024, 768), EdgeInsets.only(top: 20)),
+  'petite-tablette': (Size(600, 960), EdgeInsets.zero),
+  'fenetre-basse': (Size(1280, 620), EdgeInsets.zero),
   'ordinateur-1280': (Size(1280, 800), EdgeInsets.zero),
   'ordinateur-1440': (Size(1440, 900), EdgeInsets.zero),
 };
@@ -1566,5 +1568,15 @@ void _boutonsEntiers(WidgetTester tester, List<Key> cles) {
       find.descendant(of: find.byKey(cle), matching: find.byType(RichText)),
     );
     expect(_lignes(mots), 1, reason: '$cle : ses mots sur une ligne');
+    // Sur une tablette, un ordinateur : au moins aussi gros qu'au telephone.
+    final Size ecran = _moteur(tester).plan.taille;
+    if (ecran.shortestSide >= 560) {
+      final TextStyle style = (mots.text as TextSpan).style!;
+      expect(
+        mots.textScaler.scale(style.fontSize!),
+        greaterThanOrEqualTo(16),
+        reason: '$cle, sur ${ecran.width} x ${ecran.height}',
+      );
+    }
   }
 }

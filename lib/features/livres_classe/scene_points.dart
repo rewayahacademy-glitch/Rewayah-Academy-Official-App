@@ -432,12 +432,14 @@ class _PeintreScene extends CustomPainter {
       l.taille.valeur,
       seule: seule,
     );
-    // Un mot s'ecrit sous l'un d'eux : s'il n'a pas sa place, tous la lui font.
-    final double hauteur =
-        p.hauteur -
-        (mentions.isNotEmpty && moteur.plan.nomsSerres
-            ? EtenduePoints.hauteurMention * l.taille.valeur
-            : 0);
+    // Un mot s'ecrit sous l'un d'eux : s'il n'a pas sa place, tous la lui font,
+    // et il reste plus petit qu'eux, sans descendre sous une taille qui se lit.
+    final bool serre = mentions.isNotEmpty && moteur.plan.nomsSerres;
+    final double pleine = EtenduePoints.hauteurMention * l.taille.valeur;
+    final double sous = serre
+        ? math.max(pleine * 0.75, math.min(pleine, 22))
+        : pleine;
+    final double hauteur = p.hauteur - (serre ? sous : 0);
     final double k = math.min(hauteur / t.height, p.permis / t.width);
     _ecrire(
       canvas,
@@ -449,10 +451,7 @@ class _PeintreScene extends CustomPainter {
     final String? mention = mentions[l.rang];
     if (mention == null) return;
     final TextPainter m = ecritures.nom(mention, palette.lettre);
-    final double km = math.min(
-      EtenduePoints.hauteurMention * l.taille.valeur / m.height,
-      p.permis / m.width,
-    );
+    final double km = math.min(sous / m.height, p.permis / m.width);
     _ecrire(canvas, m, p.ancre + Offset(-m.width * km / 2, hauteur), km);
   }
 
@@ -634,33 +633,18 @@ class DecorPoints extends CustomPainter {
       Paint()..color = c[3].withValues(alpha: debout ? clair : 1),
     );
     final Paint nuage = Paint()..color = c[4].withValues(alpha: clair);
-    void nuages(double x, double y, double k, double periode) {
-      final double pas = math.sin(t * 2 * math.pi / periode) * 40 * u;
+    for (final NuagePoints n in plan.nuages(
+      gauche: tout.left,
+      large: tout.width,
+    )) {
+      final double derive =
+          math.sin(t * 2 * math.pi / n.periode) * PlanPoints.deriveNuage * u;
       canvas
         ..save()
-        ..translate(tout.left + tout.width * x + pas, y)
-        ..scale(k * u)
+        ..translate(n.place.dx + derive, n.place.dy)
+        ..scale(n.echelle)
         ..drawPath(_nuage, nuage)
         ..restore();
-    }
-
-    final double haut = plan.barre + 44 * u;
-    switch (plan.forme) {
-      // Sur deux rangs, les lettres ont tout le ciel.
-      case FormePoints.telephone when plan.rangs == 2:
-        break;
-      case FormePoints.telephone:
-      case FormePoints.tabletteDebout:
-        nuages(0.05, haut + 40 * u, 1, 46);
-        nuages(0.52, haut, 0.7, 60);
-      case FormePoints.telephoneCouche:
-        nuages(0.015, haut + 40 * u, 0.8, 46);
-        nuages(0.86, haut + 20 * u, 0.8, 58);
-      // Le milieu est aux lettres et a la consigne : les nuages restent de
-      // cote, jamais derriere un point.
-      case FormePoints.large:
-        nuages(0.03, haut + 40 * u, 0.9, 46);
-        nuages(0.86, haut + 60 * u, 0.9, 58);
     }
     void vague(double y, double a, double l, Color couleur, double periode) {
       final double decalage = -(t / periode % 1) * l * u;

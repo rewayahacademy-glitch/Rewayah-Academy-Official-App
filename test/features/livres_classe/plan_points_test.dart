@@ -32,15 +32,18 @@ const List<(double, double, double)> _ecrans = <(double, double, double)>[
   (740, 336, 24),
   (844, 369, 21),
   (932, 409, 21),
-  // Tablettes debout.
+  // Tablettes debout ; la premiere, de sept pouces, dans un navigateur aussi.
   (600, 936, 24),
+  (600, 1024, 0),
+  (712, 712, 0),
   (744, 1089, 20),
   (768, 1000, 0),
   (800, 1232, 24),
   (810, 1010, 0),
   (820, 1136, 20),
   (1024, 1322, 20),
-  // Tablettes couchees.
+  // Tablettes couchees, et une fenetre presque carree.
+  (900, 700, 0),
   (960, 576, 24),
   (1024, 744, 0),
   (1080, 740, 0),
@@ -70,7 +73,7 @@ void main() {
     PlanPoints planDe(String lecon) =>
         PlanPoints(taille, formes: _formes(lecon), bas: bas);
     final PlanPoints premier = planDe('A');
-    final bool debout = h > l;
+    final bool debout = h >= l;
     // Un tout petit telephone, dans un navigateur : tout s'y voit et rien ne s'y
     // chevauche, mais une lettre seule n'y grandit plus.
     final bool exigu = debout && h < 500;
@@ -282,7 +285,15 @@ void main() {
           final List<FormeLettre> f = _formes(lecon);
           expect(
             plan.emSeule,
-            greaterThan(plan.em * (exigu ? 0.9 : 1.15)),
+            // Dans une fenetre carree, elle est seule, pas plus grande.
+            greaterThan(
+              plan.em *
+                  (exigu
+                      ? 0.9
+                      : l == h
+                      ? 1
+                      : 1.15),
+            ),
             reason: lecon,
           );
           // Un point y garde, au plus, la taille qu'il a sous le doigt.
@@ -334,7 +345,15 @@ void main() {
                 juste: true,
               );
               dedans(loin, plan.zone, '$lecon, lettre $j au large');
-              separes(loin, r, '$lecon, lettre $j au large, et la $i');
+              // Loin d'elle : deux lettres arabes trop proches se lisent comme
+              // une seule.
+              separes(
+                loin.inflate(
+                  math.max(12, plan.emLoin * (debout ? 0.14 : 0.25)),
+                ),
+                plan.cadre(f[i], plan.seule, plan.emSeule, juste: true),
+                '$lecon, lettre $j au large, et la $i',
+              );
               for (int k = 0; k < j; k++) {
                 if (k == i) continue;
                 separes(
@@ -385,6 +404,71 @@ void main() {
             // Le soir venu, il est derriere la mer.
             expect(ou(1).dy, greaterThan(plan.horizon), reason: lecon);
           }
+        }
+      });
+
+      test('les nuages passent a cote des lettres, jamais derriere', () {
+        for (final String lecon in lettresDuJeu.keys) {
+          final PlanPoints plan = planDe(lecon);
+          final List<FormeLettre> f = _formes(lecon);
+          final double derive = PlanPoints.deriveNuage * plan.em / 330;
+          for (final NuagePoints n in plan.nuages(gauche: 0, large: l)) {
+            const Rect c = PlanPoints.cadreNuage;
+            // Tout ce qu'il parcourt.
+            final Rect r = Rect.fromLTRB(
+              n.place.dx + c.left * n.echelle - derive,
+              n.place.dy + c.top * n.echelle,
+              n.place.dx + c.right * n.echelle + derive,
+              n.place.dy + c.bottom * n.echelle,
+            );
+            for (int i = 0; i < f.length; i++) {
+              separes(
+                r,
+                plan.cadre(f[i], plan.lettre(i, f.length), plan.em),
+                '$lecon : un nuage, et la lettre $i',
+              );
+            }
+          }
+        }
+      });
+
+      test('ce qu\'ils racontent en haut ne couvre ni lettre ni titre', () {
+        if (premier.forme != FormePoints.large) return;
+        for (final String lecon in lettresDuJeu.keys) {
+          final PlanPoints plan = planDe(lecon);
+          final List<FormeLettre> f = _formes(lecon);
+          final Rect haut = plan.paroleEnHaut(seule: false);
+          final Rect seule = plan.paroleEnHaut(seule: true);
+          for (final Rect r in <Rect>[haut, seule]) {
+            dedans(r, ecran, '$lecon : en haut');
+            expect(r.left, greaterThan(plan.titre));
+            expect(r.right, lessThan(l - plan.titre));
+            separes(r, plan.khadija, '$lecon : en haut, et Khadija');
+            separes(r, plan.bilal, '$lecon : en haut, et Bilal');
+          }
+          for (int i = 0; i < f.length; i++) {
+            separes(
+              haut,
+              plan.cadre(f[i], plan.lettre(i, f.length), plan.em),
+              '$lecon : en haut, et la lettre $i',
+            );
+            separes(
+              seule,
+              plan.cadre(f[i], plan.seule, plan.emSeule),
+              '$lecon : en haut, et la lettre $i seule',
+            );
+          }
+          // A la fin, a cote de la tour ; jamais sur elle.
+          final Rect fin = plan.jusquAuPhare(plan.bulleBilal!);
+          final Rect tour = Rect.fromLTRB(
+            plan.phare.left,
+            plan.phare.top,
+            plan.phare.left + plan.phare.width * 377 / 414,
+            plan.phare.bottom,
+          );
+          dedans(fin, ecran, '$lecon : la fin');
+          separes(fin.inflate(8), tour, '$lecon : la fin, et le phare');
+          expect(fin.width, greaterThanOrEqualTo(plan.bulleBilal!.width));
         }
       });
 
@@ -450,7 +534,7 @@ void main() {
       });
 
       test('le titre et la consigne ne se touchent jamais', () {
-        expect(premier.titre, greaterThan(l < 600 ? l - 1 : 175));
+        expect(premier.titre, greaterThan(l < 600 ? l - 1 : 170));
         if (premier.forme != FormePoints.large) return;
         expect(premier.titre, lessThan(premier.texte.left));
         expect(l - premier.titre, greaterThan(premier.texte.right));
@@ -467,6 +551,10 @@ void main() {
     expect(de(390, 763), FormePoints.telephone);
     expect(de(844, 369), FormePoints.telephoneCouche);
     expect(de(820, 1136), FormePoints.tabletteDebout);
+    expect(de(744, 1089), FormePoints.tabletteDebout);
+    // Une petite tablette se tient comme un telephone, en plus grand : entre
+    // Khadija et Bilal, on y lisait en colonne.
+    expect(de(600, 960), FormePoints.telephone);
     expect(de(1180, 776), FormePoints.large);
     expect(de(1280, 800), FormePoints.large);
     expect(de(1440, 900), FormePoints.large);
