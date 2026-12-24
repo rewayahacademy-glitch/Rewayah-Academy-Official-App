@@ -3568,15 +3568,6 @@ class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
 		many: 'بعد ⁨${n}⁩ يومًا',
 		other: 'بعد ⁨${n}⁩ يوم',
 	);
-	@override String depuis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'بدأت الآن',
-		one: 'بدأت منذ دقيقة',
-		two: 'بدأت منذ دقيقتين',
-		few: 'بدأت منذ ⁨${n}⁩ دقائق',
-		many: 'بدأت منذ ⁨${n}⁩ دقيقة',
-		other: 'بدأت منذ ⁨${n}⁩ دقيقة',
-	);
-	@override String get maintenant => 'الآن';
 	@override String demainA({required Object heure}) => 'غدًا الساعة ⁨${heure}⁩';
 	@override String jourA({required Object jour, required Object heure}) => '⁨${jour}⁩ الساعة ⁨${heure}⁩';
 	@override String aLaMecque({required Object heure}) => '⁨${heure}⁩ بتوقيت مكة المكرمة';
@@ -3588,13 +3579,12 @@ class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
 	@override String ensemble({required Object intention}) => '⁨${intention}⁩ معًا قبل الحصة';
 	@override String get reviser => 'مراجعة';
 	@override String derniereFois({required Object jour}) => 'آخر حصة، ⁨${jour}⁩';
-	@override String aSuivi({required Object prenom}) => 'تابَع ⁨${prenom}⁩ الدرس';
+	@override String aSuivi({required Object prenom}) => '⁨${prenom}⁩: تمّت متابعة الدرس';
 	@override String get revoirVu => 'إعادة قراءة ما دُرس';
 	@override String get voir => 'عرض';
 	@override String get voirLecteur => 'عرض آخر حصة';
 	@override String get premierCours => 'حصتكم الأولى';
 	@override String premiereEtape({required Object etape}) => 'تبدؤون بمرحلة «⁨${etape}⁩».';
-	@override String get prochainCours => 'الحصة القادمة';
 	@override String get votreChemin => 'مسيرتكم';
 	@override String cheminDe({required Object dePrenom}) => 'مسيرة ⁨${dePrenom}⁩';
 	@override String get tonChemin => 'مسيرتك';

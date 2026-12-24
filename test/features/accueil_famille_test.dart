@@ -43,6 +43,7 @@ import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_horloge/horloge_vivante.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
+import 'package:rewayah_academy/core/tc_outils/intention_pedagogique.dart';
 import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
@@ -379,6 +380,13 @@ void main() {
       expect(find.text(LibellesGroupe.salleOuverteCourt), findsNothing);
       expect(find.text(t.cartesEleve.dansMinutes(n: 10)), findsOneWidget);
       expect(find.text('18:10'), findsOneWidget);
+      // La ville de cette heure, comme avant la carte.
+      expect(
+        find.textContaining(
+          t.tuteur.accueil.heureDe(deVille: deDevant('Paris')),
+        ),
+        findsOneWidget,
+      );
 
       await _toucher(tester, find.text(t.tuteur.accueil.voirLaClasse));
       expect(_lieu(routeur), Routes.classePour('classe-a', eleveId: _a1));
@@ -1111,7 +1119,14 @@ void main() {
           find.text(present ? t.tc.groupe.temps.enDirect : t.etat.cestLHeure),
           findsOneWidget,
         );
-        expect(find.text(t.cartesEleve.depuis(n: 10)), findsOneWidget);
+        // La carte : « Séance en direct » seulement s'il est la, sinon « C'est
+        // l'heure du cours ».
+        final e = t.classe.entree;
+        expect(
+          find.text(present ? e.enDirect : e.heureDuCours),
+          findsOneWidget,
+        );
+        expect(find.text(present ? e.heureDuCours : e.enDirect), findsNothing);
       });
     }
 
@@ -1289,6 +1304,101 @@ void main() {
         expect(_lieu(routeur), Routes.tuteurAccueil);
         await tester.pumpWidget(const SizedBox());
       }
+    });
+  });
+
+  group('Le rendez-vous : jour et heure de la meme source', () {
+    // Foyer a Paris, telephone ailleurs : 22:00 UTC, c'est minuit a Paris, le
+    // lendemain. L'appareil de l'essai est a une autre heure que Paris.
+    final DateTime debut = DateTime.utc(2026, 9, 21, 22);
+    SeanceFamille minuit() => seanceFictive(
+      eleveId: _a1,
+      debutUtc: debut,
+      heureFoyer: heureRendue(
+        'Europe/Paris',
+        'Paris',
+        '00:00',
+        date: 'Mardi 22 septembre',
+      ),
+    );
+    final String ville = t.tuteur.accueil.heureDe(deVille: deDevant('Paris'));
+
+    testWidgets('foyer a Paris, telephone ailleurs : le jour de Paris, et la '
+        'ville', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        maintenant: debut.subtract(const Duration(hours: 5)),
+        seances: <SeanceFamille>[minuit()],
+      );
+      expect(
+        find.text(
+          LibellesGroupe.insecable(t.cartesEleve.demainA(heure: '00:00')),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining(ville), findsOneWidget);
+    });
+
+    testWidgets('juste apres minuit : demain, et dans combien de minutes', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        maintenant: debut.subtract(const Duration(minutes: 20)),
+        seances: <SeanceFamille>[minuit()],
+      );
+      expect(find.text(t.cartesEleve.dansMinutes(n: 20)), findsOneWidget);
+    });
+  });
+
+  group('Le rendez-vous : les liens que la carte remplace', () {
+    final HistoriqueSeances? passee = HistoriqueSeances.depuisLecture(
+      <String, Object?>{
+        'seances': <Object?>[
+          <String, Object?>{
+            'session_id': 's-passee',
+            'debut': '2026-09-19T16:00:00Z',
+            'presence': 'presente',
+            'reponse': ReponsePoint.aSuivi.code,
+          },
+        ],
+      },
+    );
+    Future<GoRouter> monter(WidgetTester tester) => _monter(
+      tester,
+      depart: Routes.tuteurAccueil,
+      travail: const _FauxTravail(<SlotAction>[
+        SlotAction(
+          id: 't1',
+          libelle: 'Al-Maun, versets 1 à 7',
+          intention: IntentionPedagogique.aRevoir,
+        ),
+      ]),
+      autres: <Override>[
+        historiqueSeancesProvider(_a1).overrideWith((Ref _) async => passee),
+      ],
+    );
+
+    testWidgets('« Voir l historique » reste a portee', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await monter(tester);
+      await _toucher(tester, find.text(t.tuteur.accueil.voirHistorique));
+      expect(_lieu(routeur), startsWith(Routes.tuteurSuivi));
+      expect(_lieu(routeur), contains(_a1));
+    });
+
+    testWidgets('« Reviser » ouvre le travail donne', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await monter(tester);
+      await _toucher(tester, find.text(t.cartesEleve.reviser));
+      expect(
+        _lieu(routeur),
+        startsWith(Routes.classeSousPage('classe-a', 'travail')),
+      );
     });
   });
 

@@ -23,12 +23,16 @@ import 'package:rewayah_academy/core/communications/visibilite_onglet.dart';
 import 'package:rewayah_academy/core/fraicheur/port_veille.dart';
 import 'package:rewayah_academy/core/fraicheur/veille_fraicheur.dart';
 import 'package:rewayah_academy/core/observabilite/supervision.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart'
+    show historiqueSeancesProvider;
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/session/source_session.dart';
+import 'package:rewayah_academy/core/suivi/ma_progression.dart'
+    show maProgressionProvider;
 import 'package:rewayah_academy/features/foyer/foyer_page.dart'
     show classesMembreProvider;
 
@@ -275,6 +279,43 @@ void main() {
       expect(classes.lectures, classesAvant);
     },
   );
+
+  // Relecteur de la PR 1116 : « La derniere fois », la page et le chemin
+  // restaient figes jusqu'a la relance.
+  test('« La derniere fois », la page et le chemin suivent une seance, et le '
+      'retour dans l application', () async {
+    int historiques = 0;
+    int progressions = 0;
+    final ProviderContainer app = ProviderContainer(
+      overrides: <Override>[
+        portVisibiliteProvider.overrideWithValue(visibilite),
+        sourceSessionProvider.overrideWithValue(_SourcePilotee(session)),
+        portVeilleProvider.overrideWithValue(veille),
+        serviceReseauProvider.overrideWithValue(reseau),
+        historiqueSeancesProvider('e1').overrideWith((Ref _) async {
+          historiques++;
+          return null;
+        }),
+        maProgressionProvider('e1').overrideWith((Ref _) async {
+          progressions++;
+          return null;
+        }),
+      ],
+    );
+    addTearDown(app.dispose);
+    app
+      ..listen(sessionProvider, (_, _) {})
+      ..listen(veilleFraicheurProvider, (_, _) {})
+      ..listen(historiqueSeancesProvider('e1'), (_, _) {})
+      ..listen(maProgressionProvider('e1'), (_, _) {});
+    await connecter('p1');
+    final (int h, int p) = (historiques, progressions);
+    for (final StreamController<SignalVeille> ecoute in veille.ecoutes) {
+      ecoute.add(const ChangementTable('sessions'));
+    }
+    await pumpEventQueue();
+    expect((historiques, progressions), (h + 1, p + 1));
+  });
 
   // Appareil appaire : l'accueil de l'eleve en Interface guidee suit lui aussi
   // les classes et les seances.

@@ -27,8 +27,44 @@ import '../tc_catalogue/vignette_ressource.dart';
 String _enTete(String mot) =>
     mot.isEmpty ? mot : mot[0].toUpperCase() + mot.substring(1);
 
-/// L'heure du cours en grand, et dans combien de temps ; puis, discrete,
-/// l'heure de La Mecque. Tout est a l'heure de la personne.
+/// Le debut [utc] a l'heure murale que le serveur a rendue ([heure], [date]) :
+/// l'heure et le jour viennent ainsi de la meme source, jamais de l'appareil.
+/// `null` quand l'heure ne se lit pas.
+@visibleForTesting
+DateTime? debutMural(DateTime utc, {required String heure, String? date}) {
+  final RegExpMatch? m = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(heure);
+  if (m == null) return null;
+  final DateTime u = utc.toUtc();
+  // Un fuseau va de -12 h a +14 h : un seul jour convient, ou deux, que le
+  // numero du jour rendu departage.
+  final List<DateTime> possibles =
+      <DateTime>[
+        for (final int d in const <int>[0, 1, -1])
+          DateTime.utc(
+            u.year,
+            u.month,
+            u.day + d,
+            int.parse(m.group(1)!),
+            int.parse(m.group(2)!),
+          ),
+      ]..removeWhere((DateTime x) {
+        final int minutes = x.difference(u).inMinutes;
+        return minutes < -12 * 60 || minutes > 14 * 60;
+      });
+  if (possibles.isEmpty) return null;
+  final int? numero = int.tryParse(
+    RegExp(r'\d{1,2}').firstMatch(date ?? '')?.group(0) ?? '',
+  );
+  return possibles.where((DateTime x) => x.day == numero).firstOrNull ??
+      possibles.reduce(
+        (DateTime a, DateTime b) =>
+            b.difference(u).abs() < a.difference(u).abs() ? b : a,
+      );
+}
+
+/// L'heure du cours en grand, et dans combien de temps ; puis, discrets, le
+/// lieu de cette heure et celle de La Mecque. Le jour et l'heure viennent de la
+/// meme source.
 class EnTeteRendezVous extends StatelessWidget {
   /// Cree l'en-tete.
   const EnTeteRendezVous({
@@ -36,7 +72,10 @@ class EnTeteRendezVous extends StatelessWidget {
     required this.debutUtc,
     required this.maintenantUtc,
     required this.heure,
+    required this.lieu,
     super.key,
+    this.date,
+    this.enCours,
     this.annulee = false,
     this.finie = false,
     this.focusNode,
@@ -54,8 +93,19 @@ class EnTeteRendezVous extends StatelessWidget {
   /// L'heure du debut chez la personne, telle que le serveur la rend.
   final String heure;
 
+  /// Le jour du debut, de la meme source que [heure].
+  final String? date;
+
+  /// Ou il est cette heure : « Heure de Paris », ou « Heure de cet appareil ».
+  final String lieu;
+
   /// L'instant du serveur ; nul : aucun compte a rebours n'est dit.
   final DateTime? maintenantUtc;
+
+  /// Ce qui se dit une fois l'heure passee, d'apres le serveur : « Séance en
+  /// direct » si l'enseignant est la, sinon « C'est l'heure du cours ». Nul :
+  /// rien ; la carte ne dit jamais d'elle-meme que le cours a commence.
+  final String? enCours;
 
   /// Le cours est annule : l'heure est barree.
   final bool annulee;
@@ -72,42 +122,45 @@ class EnTeteRendezVous extends StatelessWidget {
     final AppPalette palette = AppPalette.of(context);
     final TextDirection sens = Directionality.of(context);
     final c = t.cartesEleve;
-    final DateTime debut = chezMoi(debutUtc);
-    final DateTime? ici = maintenantUtc == null
+    final DateTime? debut = debutMural(debutUtc, heure: heure, date: date);
+    // Maintenant, au meme decalage que l'heure affichee.
+    final DateTime? ici = debut == null || maintenantUtc == null
         ? null
-        : chezMoi(maintenantUtc!);
+        : maintenantUtc!.toUtc().add(debut.difference(debutUtc.toUtc()));
     final int jours = ici == null
         ? 0
         : DateTime.utc(
-            debut.year,
+            debut!.year,
             debut.month,
             debut.day,
           ).difference(DateTime.utc(ici.year, ici.month, ici.day)).inDays;
     final bool aujourdhui = ici != null && jours == 0;
-    final String grand = aujourdhui
+    final String jour = debut == null
+        ? (date ?? '')
+        : ici != null && jours > 1 && jours < 7
+        ? _enTete(t.disponibilites.joursLongs[debut.weekday - 1])
+        : _enTete(
+            t.historiqueSeances.date(
+              jour: t.disponibilites.joursLongs[debut.weekday - 1],
+              numero: '${debut.day}',
+              mois: t.commun.dates.mois[debut.month - 1],
+            ),
+          );
+    final String grand = aujourdhui || jour.isEmpty
         ? heure
         : LibellesGroupe.insecable(
             jours == 1
                 ? c.demainA(heure: heure)
-                : c.jourA(
-                    jour: _enTete(
-                      ici != null && jours > 1 && jours < 7
-                          ? t.disponibilites.joursLongs[debut.weekday - 1]
-                          : t.historiqueSeances.date(
-                              jour: t
-                                  .disponibilites
-                                  .joursLongs[debut.weekday - 1],
-                              numero: '${debut.day}',
-                              mois: t.commun.dates.mois[debut.month - 1],
-                            ),
-                    ),
-                    heure: heure,
-                  ),
+                : c.jourA(jour: jour, heure: heure),
           );
-    final String? reste = annulee || finie || ici == null || jours == 1
+    final String? reste = annulee || finie || ici == null
         ? null
-        : _reste(ici, debut, jours);
-    final String? mecque = heureMecqueSiDifferente(debutUtc);
+        : _reste(debut!.difference(ici).inSeconds, jours);
+    // La Mecque en second, sauf quand l'heure affichee est deja la sienne.
+    final String? mecque = switch (heureMecqueSiDifferente(debutUtc)) {
+      final String m when !annulee && m != heure => c.aLaMecque(heure: m),
+      _ => null,
+    };
     final TextStyle chiffres =
         (aujourdhui ? textes.displayMedium : textes.headlineSmall) ??
         const TextStyle();
@@ -153,25 +206,25 @@ class EnTeteRendezVous extends StatelessWidget {
             ),
           ),
         ),
-        if (mecque != null && !annulee)
-          Text(
-            c.aLaMecque(heure: mecque),
-            style: palette.inkMuted.applyTo(
-              textes.bodySmall ?? const TextStyle(),
-            ),
+        Ecart.vXs,
+        Text(
+          LibellesGroupe.joindre(lieu, mecque),
+          style: palette.inkMuted.applyTo(
+            textes.bodySmall ?? const TextStyle(),
           ),
+        ),
       ],
     );
   }
 
-  static String _reste(DateTime ici, DateTime debut, int jours) {
+  String? _reste(int secondes, int jours) {
     final c = t.cartesEleve;
+    if (secondes <= 0) return enCours;
     if (jours > 1) return c.dansJours(n: jours);
-    final int secondes = debut.difference(ici).inSeconds;
-    if (secondes <= -60) return c.depuis(n: -secondes ~/ 60);
-    if (secondes <= 0) return c.maintenant;
     final int minutes = (secondes / 60).ceil();
     if (minutes < 60) return c.dansMinutes(n: minutes);
+    // « Demain a 18:00 » suffit ; juste apres minuit, les minutes se disent.
+    if (jours == 1) return null;
     return LibellesGroupe.insecable(
       c.dansHeures(
         heures: minutes ~/ 60,
@@ -225,16 +278,13 @@ class LigneRendezVous {
   final VoidCallback? onLien;
 }
 
-/// La page ou l'on reprend et le nom de sa sourate ; nulle quand le serveur
+/// La page ou l'on reprend et le nom de sa sourate, si elle n'en porte qu'une ; nulle quand le serveur
 /// n'en rend pas.
 ({int page, String? sourate})? repriseDe(MaProgression? progression) {
   final int? page = progression?.suivi?.pageReprise;
   if (page == null) return null;
-  // La sourate qui commence sur cette page, sinon celle qui s'y poursuit.
-  final int commence = pagesDeDepartDesSourates.indexOf(page);
-  final int numero = commence >= 0
-      ? commence + 1
-      : pagesDeDepartDesSourates.lastIndexWhere((int p) => p < page) + 1;
+  // Le nom seulement quand la page ne porte qu'une sourate : jamais devine.
+  final int? numero = seuleSourateDeLaPage(page);
   return (
     page: page,
     sourate: progression!.chemin

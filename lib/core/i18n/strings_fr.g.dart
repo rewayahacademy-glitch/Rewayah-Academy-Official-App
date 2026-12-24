@@ -6727,15 +6727,6 @@ class Traductions$cartesEleve$fr {
 		other: 'dans ${n} jours',
 	);
 
-	/// fr: '(one) {depuis {n} min} (other) {depuis {n} min}'
-	String depuis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: 'depuis ${n} min',
-		other: 'depuis ${n} min',
-	);
-
-	/// fr: 'maintenant'
-	String get maintenant => 'maintenant';
-
 	/// fr: 'Demain à {heure}'
 	String demainA({required Object heure}) => 'Demain à ${heure}';
 
@@ -6786,9 +6777,6 @@ class Traductions$cartesEleve$fr {
 
 	/// fr: 'Vous commencez par l'étape « {etape} ».'
 	String premiereEtape({required Object etape}) => 'Vous commencez par l\'étape « ${etape} ».';
-
-	/// fr: 'Prochain cours'
-	String get prochainCours => 'Prochain cours';
 
 	/// fr: 'Votre chemin'
 	String get votreChemin => 'Votre chemin';

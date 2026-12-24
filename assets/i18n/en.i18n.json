@@ -23488,11 +23488,6 @@
       "one": "in {n} day",
       "other": "in {n} days"
     },
-    "depuis(param=n)": {
-      "one": "started {n} min ago",
-      "other": "started {n} min ago"
-    },
-    "maintenant": "now",
     "demainA": "Tomorrow at {heure}",
     "jourA": "{jour} at {heure}",
     "aLaMecque": "{heure} in Makkah",
@@ -23510,7 +23505,6 @@
     "voirLecteur": "View the last session",
     "premierCours": "Your first class",
     "premiereEtape": "You start with the step “{etape}”.",
-    "prochainCours": "Next class",
     "votreChemin": "Your journey",
     "cheminDe": "{dePrenom}'s journey",
     "tonChemin": "Your journey",

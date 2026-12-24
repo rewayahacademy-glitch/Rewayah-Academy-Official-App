@@ -21,6 +21,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/accessibilite/age_eleve.dart';
 import '../../core/accessibilite/port_accueil_accessibilite.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/capacites/capacite_indisponible.dart';
@@ -51,6 +52,7 @@ import '../../core/widgets/skeleton.dart';
 import '../acces_finance/acces_finance.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
+import '../cartes_eleve/carte_chemin.dart';
 import '../cartes_eleve/ouvrir_coran.dart';
 import '../tc_espace_groupe/carte_session.dart';
 import '../tc_espace_groupe/emplacements_groupe.dart';
@@ -193,7 +195,12 @@ class AccueilAccessibilite extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (enfantAvecChemin(ref) case final String eleve) ...<Widget>[
-          CheminDeLEnfant(eleveId: eleve),
+          // Un adulte est vouvoye, ici aussi.
+          if (tutoiement ??
+              ref.read(portAgeEleveProvider).ageDeLEleve().tutoiement)
+            CheminDeLEnfant(eleveId: eleve)
+          else
+            CarteChemin(eleveId: eleve, grille: true),
           Ecart.vXl,
         ],
         _CoranEtAide(onCoran: onCoran, onAide: onAide),

@@ -3457,11 +3457,6 @@ class _Traductions$cartesEleve$en extends Traductions$cartesEleve$fr {
 		one: 'in ${n} day',
 		other: 'in ${n} days',
 	);
-	@override String depuis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'started ${n} min ago',
-		other: 'started ${n} min ago',
-	);
-	@override String get maintenant => 'now';
 	@override String demainA({required Object heure}) => 'Tomorrow at ${heure}';
 	@override String jourA({required Object jour, required Object heure}) => '${jour} at ${heure}';
 	@override String aLaMecque({required Object heure}) => '${heure} in Makkah';
@@ -3479,7 +3474,6 @@ class _Traductions$cartesEleve$en extends Traductions$cartesEleve$fr {
 	@override String get voirLecteur => 'View the last session';
 	@override String get premierCours => 'Your first class';
 	@override String premiereEtape({required Object etape}) => 'You start with the step “${etape}”.';
-	@override String get prochainCours => 'Next class';
 	@override String get votreChemin => 'Your journey';
 	@override String cheminDe({required Object dePrenom}) => '${dePrenom}\'s journey';
 	@override String get tonChemin => 'Your journey';

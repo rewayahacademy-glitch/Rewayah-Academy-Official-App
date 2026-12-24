@@ -163,20 +163,16 @@ void main() {
   group('l enseignant est en classe', () {
     final p = t.classe.enseignantEnClasse;
     testWidgets(
-      'dit sur la carte, avec le temps ecoule ; jamais « Séance en direct » '
-      'sans lui',
+      'dit sur la carte ; « Séance en direct » seulement s il est la',
       (WidgetTester tester) async {
         await _monter(tester, etat: EtatDemoClasse.enDirect, enseignant: true);
         expect(find.text(p.present), findsOneWidget);
-        expect(
-          find.textContaining(RegExp(r'^depuis \d+.min$')),
-          findsOneWidget,
-        );
+        expect(find.textContaining(t.classe.entree.enDirect), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
         await _monter(tester, etat: EtatDemoClasse.enDirect, enseignant: false);
         expect(find.text(p.pasEncore), findsOneWidget);
         expect(
-          find.textContaining(RegExp(r'^depuis \d+.min$')),
+          find.textContaining(t.classe.entree.heureDuCours),
           findsOneWidget,
         );
         expect(find.textContaining(t.classe.entree.enDirect), findsNothing);

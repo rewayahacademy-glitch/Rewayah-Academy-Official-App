@@ -141,6 +141,27 @@ const List<int> pagesDeDepartDesSourates = <int>[
   604,
 ];
 
+/// Les pages ou commence une sourate et qui n'en portent aucune autre : elle
+/// ouvre la page et rien d'une voisine ne s'y lit. Tirees du meme corpus ; le
+/// meme test les relit.
+const Set<int> _pagesOuvertesParUneSeule = <int>{
+  1, 2, 50, 77, 128, 151, 177, 187, 208, 249, 262, 282, 305, 322, 332, 342, //
+  350, 367, 377, 411, 415, 418, 428, 446, 453, 477, 483, 496, 499, 507, 511, //
+  518, 526, 542, 549, 553, 556, 558, 560, 562, 572, 574, 582, 585, 586, 590, //
+  593, //
+};
+
+/// La sourate de [page] quand la page n'en porte qu'une ; `null` quand elle en
+/// porte plusieurs (602, 603 et 604 en portent trois), ou hors du Coran.
+int? seuleSourateDeLaPage(int page) {
+  if (page < 1 || page > 604) return null;
+  final int commence = pagesDeDepartDesSourates.indexOf(page);
+  if (commence < 0) {
+    return pagesDeDepartDesSourates.lastIndexWhere((int p) => p < page) + 1;
+  }
+  return _pagesOuvertesParUneSeule.contains(page) ? commence + 1 : null;
+}
+
 /// La page ou commence la sourate [numero] (1 a 114), ou `null` hors bornes.
 int? pageDeDepartDeLaSourate(int numero) =>
     numero < 1 || numero > pagesDeDepartDesSourates.length
