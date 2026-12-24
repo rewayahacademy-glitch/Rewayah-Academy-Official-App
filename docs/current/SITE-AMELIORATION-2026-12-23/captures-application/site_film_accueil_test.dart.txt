@@ -1,0 +1,216 @@
+// Captures pour le site public : l'accueil du parent et le compte rendu d'une
+// séance, sur le vrai routeur. Données de démonstration, aucune vraie personne.
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/appairage/service_appairage.dart';
+import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
+import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/presence/service_presence.dart';
+import 'package:rewayah_academy/core/suivi/service_suivi.dart';
+import 'package:rewayah_academy/core/router/app_router.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
+import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
+import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
+import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
+import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
+import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/features/suivi_foyer/donnees_historique.dart';
+import '../fixtures/ped_apres/faux_partage_pedagogique.dart';
+import '../fixtures/tuteur/faux_classes_foyer.dart';
+import '../fixtures/tuteur/faux_seances_famille.dart' hide seanceFictive;
+import '../router/support_routeur.dart' hide stabiliser;
+import '../support/harnais.dart';
+import 'outil_capture.dart';
+import 'package:rewayah_academy/core/pause_seance/port_pause_seance.dart';
+import 'package:rewayah_academy/core/profil/service_profil_enseignant.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/tc_horloge/chrono_seance.dart';
+import 'package:rewayah_academy/core/tc_observation/port_annonce_observation.dart';
+import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
+import 'package:rewayah_academy/core/video/pre_vol.dart';
+import 'package:rewayah_academy/core/video/service_video.dart';
+import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/features/salle/annuaire_seance.dart' show CamaradeSeance;
+import 'package:rewayah_academy/features/salle/camarades_salle.dart';
+import 'package:rewayah_academy/features/salle_seance/bornes_salle.dart';
+import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart' show horlogeChronoProvider;
+import '../support/mushaf_15l.dart' show surchargesMadina15;
+import '../support/pellicule.dart';
+import '../teaching_core/e/faux/faux_classe.dart';
+
+class _Mots {
+  const _Mots(this.yusuf, this.maryam, this.ibrahim, this.classe, this.ville, this.fuseau, this.heure, this.jour, this.heurePassee, this.jourPasse,
+    this.travaille, this.appreciation, this.renforcer, this.preparer, this.actions);
+  final String yusuf, maryam, ibrahim, classe, ville, fuseau, heure, jour, heurePassee, jourPasse, travaille, appreciation;
+  final List<String> renforcer, preparer, actions;
+}
+
+const Map<String, _Mots> _mots = <String, _Mots>{
+  'fr': _Mots('Adam', 'Maryam', 'Ibrahim', 'Classe An-Nour', 'Paris', 'Europe/Paris', '18:00', 'Lundi 11 janvier', '18:00', 'Samedi 9 janvier',
+    'Al-Fatiha, versets 1 à 4', 'Lecture plus sûre : il prend le temps de chaque lettre.', <String>['La lettre ح dans « ar-Rahman »'],
+    <String>['Réciter les versets 1 à 4 chaque jour', 'Relire la page des lettres'], <String>['À revoir : Al-Fatiha, versets 1 à 4', 'À préparer : Al-Fatiha, versets 5 à 7']),
+  'en': _Mots('Adam', 'Maryam', 'Ibrahim', 'An-Nour class', 'London', 'Europe/London', '18:00', 'Monday 11 January', '18:00', 'Saturday 9 January',
+    'Al-Fatihah, verses 1 to 4', 'Reading with more confidence. He takes his time over every letter.', <String>['The letter ح in “ar-Rahman”'],
+    <String>['Recite verses 1 to 4 every day', 'Go over the letters page again'], <String>['Review: Al-Fatihah, verses 1 to 4', 'Prepare: Al-Fatihah, verses 5 to 7']),
+  'ar': _Mots('آدم', 'مريم', 'إبراهيم', 'فصل النور', 'الرياض', 'Asia/Riyadh', '18:00', 'الاثنين 11 يناير', '18:00', 'السبت 9 يناير',
+    'سورة الفاتحة، من الآية 1 إلى 4', 'صارت قراءته أثبت، ويعطي كل حرف حقه.', <String>['نطق الحاء في «الرحمن»'],
+    <String>['تلاوة الآيات من 1 إلى 4 كل يوم', 'مراجعة صفحة الحروف'], <String>['مراجعة: الفاتحة، من الآية 1 إلى 4', 'تحضير: الفاتحة، من الآية 5 إلى 7']),
+};
+
+class _Travail implements PortTravailAVenir {
+  const _Travail(this.actions);
+  final List<String> actions;
+  @override
+  Future<List<SlotAction>> avantProchainCours({required String groupeId, String? studentId}) async =>
+    <SlotAction>[for (final (int i, String a) in actions.indexed) SlotAction(id: 'a$i', libelle: a)];
+}
+
+/// Le même cours, à 18:00 dans la ville de la page (Paris, Riyad, Londres) : le même horaire que sur les écrans de l'inscription.
+final int _heureUtc = <String, int>{'fr': 17, 'ar': 15, 'en': 18}[Platform.environment['SITE_LANGUE'] ?? 'fr']!;
+final DateTime _maintenant = DateTime.utc(2027, 1, 11, _heureUtc).subtract(const Duration(minutes: 4));
+
+SeanceFamille _seance(String id, String eleve, DateTime debut, _Mots m, String heure, String jour, StatutSeance statut) => SeanceFamille(
+  seanceId: id, eleveId: eleve, groupeId: 'g1', debutUtc: debut, finPrevueUtc: debut.add(const Duration(minutes: 60)), statutServeur: statut,
+  fenetre: FenetreSeance(debutUtc: debut, finPrevueUtc: debut.add(const Duration(minutes: 60)), fenetreAcces: const Duration(minutes: 15), graceApresFin: const Duration(minutes: 15)),
+  heureFoyer: HorlogeAffichee(fuseauIana: m.fuseau, libelleVille: m.ville, heureLocaleRendue: heure, dateLocaleRendue: jour),
+  enseignant: EnseignantSeance(prenom: m.ibrahim, titre: TitreEnseignant.sayyid));
+
+/// `serviceVideo` et `servicePresence` sont a leurs places 13 et 12 dans `surchargesRouteur` : la salle donne les siens.
+List<Override> _sansSalle(List<Override> tous) => <Override>[for (final (int i, Override o) in tous.indexed) if (i != 11 && i != 12) o];
+List<Override> _salle(_Mots m, bool ar) => <Override>[
+  servicePreVolProvider.overrideWithValue(FauxServicePreVol()),
+  serviceVideoProvider.overrideWithValue(FauxServiceVideo(acces0: AccesSalle(urlServeur: 'wss://exemple.invalid', jeton: 'jeton.signe',
+    nomSalle: 'r_0123456789abcdef0123456789abcdef', fournisseur: FournisseurVideo.cloud, role: 'student',
+    capacites: const CapacitesSalle(peutPublier: true, peutPublierVideo: true, peutPublierDonnees: false, peutRecevoir: true, invisible: false, peutModerer: false),
+    expireLe: DateTime.now().add(const Duration(minutes: 10))))),
+  moteurSalleProvider.overrideWithValue(_moteur),
+  servicePresenceProvider.overrideWithValue(FauxServicePresence(lignes: <PresenceParticipant>[_ligne('t1', m.ibrahim, 'teacher'), _ligne('e1', m.yusuf, 'student')])),
+  portAnnonceObservationEnfantProvider.overrideWithValue(FauxAnnonceObservationEnfant(observe: false)),
+  portAnnonceObservationProvider.overrideWithValue(FauxAnnonceObservation(lignes: const <AnnonceObservation>[])),
+  ...surchargesMadina15(page: 1),
+  profilEnseignantParIdProvider.overrideWith((Ref _, String id) async => id == 't1' ? ProfilEnseignant(prenom: m.ibrahim, identifiant: 'RA-26-t1', titre: ar ? null : 'sayyid') : null),
+  bornesSalleProvider.overrideWith((Ref _, CleBornesSalle _) => BornesChrono(debutUtc: _debut, finPrevueUtc: _debut.add(const Duration(minutes: 60)))),
+  pauseSeanceProvider.overrideWith((Ref _, String _) async => PauseSeance(statut: StatutPause.programmee, dureePrevueMinutes: 10, debutPrevuUtc: _debut.add(const Duration(minutes: 30)), peutPiloter: false)),
+  portCamaradesSalleProvider.overrideWithValue(_Camarades(ar)),
+  horlogeChronoProvider.overrideWithValue(() => _maintenant.add(_film.ecoule)),
+];
+final DateTime _debut = DateTime.utc(2027, 1, 11, _heureUtc);
+late Pellicule _film;
+final FauxMoteurSalle _moteur = FauxMoteurSalle();
+ParticipantSalle _p(String id, String role, {bool local = false}) => ParticipantSalle(
+  identite: id, nom: '', role: role, estLocal: local, micro: false, camera: false, parle: false, qualite: QualiteLien.bonne);
+class _Camarades implements PortCamaradesSalle {
+  const _Camarades(this.ar);
+  final bool ar;
+  @override
+  Future<List<CamaradeSeance>> camarades() async => <CamaradeSeance>[
+    (id: 'e2', prenom: ar ? 'يوسف' : 'Yusuf'), (id: 'e3', prenom: ar ? 'إلياس' : 'Ilyes'), (id: 'e4', prenom: ar ? 'إدريس' : 'Idris')];
+}
+PresenceParticipant _ligne(String id, String prenom, String role) => PresenceParticipant(seanceId: 's1', profilId: id, role: role, prenom: prenom,
+  identifiantImmuable: 'RA-26-$id', etat: EtatPresence.presente, consolide: false, entreLe: DateTime.now());
+
+void main() {
+  group('Capture : site, famille', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+    for (final AppLocale langue in <AppLocale>[AppLocale.values.byName(Platform.environment['SITE_LANGUE'] ?? 'fr')]) {
+      final String l = langue.languageCode;
+      final _Mots m = _mots[l]!;
+      Future<GoRouter> monter(WidgetTester tester, Size vue, double densite, EdgeInsets zone, String depart, {DateTime? maintenant}) async {
+        fixerVueCapture(tester, vue, densite, zoneSure: zone);
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        late GoRouter routeur;
+        final List<EleveDuFoyer> foyer = <EleveDuFoyer>[
+          EleveDuFoyer(id: 'e1', prenom: m.yusuf, identifiantImmuable: 'RA-26-4817', mode: InterfaceMode.standard, camera: CameraPolicy.allowed),
+          EleveDuFoyer(id: 'e2', prenom: m.maryam, identifiantImmuable: 'RA-26-2093', mode: InterfaceMode.standard, camera: CameraPolicy.allowed),
+        ];
+        final GroupSummaryVM classe = GroupSummaryVM(
+          groupeId: 'g1', libelle: m.classe, couleurJeton: const JetonCouleurGroupe(index: 0, codeStable: 'g0'),
+          enseignant: EnseignantVM(enseignantId: 't1', titre: TitreEnseignant.sayyid, nomAffichage: m.ibrahim),
+          nombreMembres: 4, seuilMax: 5, typePublic: TypePublicGroupeVM.enfant, actif: true);
+        final DateTime debut = DateTime.utc(2027, 1, 11, _heureUtc);
+        final DateTime passe = DateTime.utc(2027, 1, 9, _heureUtc);
+        await tester.pumpWidget(ProviderScope(
+          overrides: <Override>[
+            ..._sansSalle(surchargesRouteur(FausseSourceSession(sessionActive(AppRole.guardian)), appairage: FauxServiceAppairage()
+              ..elevesRendus = foyer
+              ..appareilsRendus = <AppareilAppaire>[for (final EleveDuFoyer e in foyer) AppareilAppaire(id: 'd${e.id}', profilId: e.id, prenom: e.prenom, plateforme: 'web', appaireA: DateTime.utc(2027, 1, 4), derniereUtilisation: DateTime.utc(2027, 1, 9))])),
+            ..._salle(m, l == 'ar'),
+            portSeancesFamilleProvider.overrideWithValue(FauxSeancesFamille(maintenant: maintenant ?? _maintenant, seances: <SeanceFamille>[
+              _seance('s1', 'e1', debut, m, m.heure, m.jour, StatutSeance.planifiee),
+              _seance('s0', 'e1', passe, m, m.heurePassee, m.jourPasse, StatutSeance.terminee),
+              _seance('s2', 'e2', debut.add(const Duration(days: 1)), m, m.heure, m.jour, StatutSeance.planifiee),
+            ])),
+            portClassesFoyerProvider.overrideWithValue(FauxClassesFoyer(classes: <ClasseFoyer>[
+              ClasseFoyer(eleveId: 'e1', classe: classe), ClasseFoyer(eleveId: 'e2', classe: classe)])),
+            nomsClassesDesSeancesProvider.overrideWithValue(<String, String>{'s0': m.classe}),
+            classesCourantesProvider.overrideWithValue(<String, GroupSummaryVM>{'g1': classe}),
+            classeDesSeancesProvider.overrideWithValue(const <String, String>{'s0': 'g1'}),
+            portTravailAVenirProvider.overrideWithValue(_Travail(m.actions)),
+            portPartagePedagogiqueProvider.overrideWithValue(FauxPartagePedagogique()
+              ..rapports[('s0', 'e1')] = RapportSim(contenu: CompteRenduFamille(etat: EtatCompteRendu.partage, travaille: m.travaille,
+                appreciation: m.appreciation, aRenforcer: m.renforcer, aPreparer: m.preparer))),
+          ],
+          child: TranslationProvider(child: RepaintBoundary(key: cadreCapture, child: Consumer(
+            builder: (BuildContext context, WidgetRef ref, Widget? _) {
+              routeur = ref.read(routeurProvider);
+              return MaterialApp.router(
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+                locale: TranslationProvider.of(context).flutterLocale,
+                supportedLocales: AppLocaleUtils.supportedLocales,
+                localizationsDelegates: GlobalMaterialLocalizations.delegates,
+                routerConfig: routeur);
+            }))),
+        ));
+        await stabiliser(tester);
+        final FauxServiceSuivi suivi = ProviderScope.containerOf(tester.element(find.byType(Navigator).first)).read(serviceSuiviProvider) as FauxServiceSuivi;
+        final Seance s = Seance(id: 's0', debut: passe, fin: passe.add(const Duration(minutes: 60)), statut: StatutSeance.terminee, eleveId: 'e1',
+          elevePrenom: m.yusuf, eleveIdentifiant: 'RA-26-4817', enseignantId: 't1', enseignantPrenom: m.ibrahim, enseignantIdentifiant: 'RA-26-1001', minutesInterruption: 0);
+        suivi
+          ..seancesRendues = <Seance>[s]
+          ..presencesRendues = <PresenceParticipant>[PresenceParticipant(seanceId: 's0', profilId: 'e1', role: 'student', prenom: m.yusuf,
+            identifiantImmuable: 'RA-26-4817', etat: EtatPresence.presente, consolide: true, entreLe: passe, debutSeance: passe)];
+        routeur.go(depart);
+        await stabiliser(tester);
+        await stabiliser(tester);
+        return routeur;
+      }
+
+      testWidgets('film_accueil_$l', (WidgetTester tester) async {
+        _film = Pellicule(tester, 'accueil_$l');
+        await monter(tester, const Size(390, 844), 3, const EdgeInsets.only(top: 47, bottom: 34), Routes.tuteurAccueil);
+        debugDisableShadows = false;
+        try {
+          await tester.pump(); await _film.image();                     // l'image fixe
+          _film.repere.add('suite ${_film.n}');
+          await _film.toucher(find.text(t.classe.seance.rejoindreAvec(prenom: m.yusuf)));
+          await _film.tourner(1122);
+          await _film.toucher(find.text(t.avantSalle.rejoindre));
+          // L'enseignant et la classe sont deja la : ils se publient des que l'eleve est entre.
+          final List<ParticipantSalle> tous = <ParticipantSalle>[_p('t1', 'teacher'), _p('e1', 'student', local: true), _p('e2', 'student'), _p('e3', 'student'), _p('e4', 'student')];
+          for (int i = 0; i < 5; i++) { _moteur.publier(tous); _moteur.publierQualite(QualiteLien.bonne); await _film.tourner(33); }
+          await _film.tourner(627);
+          tous[0] = ParticipantSalle(identite: 't1', nom: '', role: 'teacher', estLocal: false, micro: true, camera: false, parle: true, qualite: QualiteLien.bonne);
+          _moteur.publier(tous);
+          await _film.tourner(1254);
+          debugPrint('TEXTES2 ${tester.widgetList<Text>(find.byType(Text)).map((Text x) => x.data ?? x.textSpan?.toPlainText()).join(' | ')}');
+          await _film.finir();
+        } finally { debugDisableShadows = true; }
+        await tester.pump(const Duration(seconds: 2));
+      });
+    }
+  });
+}

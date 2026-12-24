@@ -170,6 +170,14 @@ class _BlocBibliothequeState extends ConsumerState<BlocBibliotheque> {
     final Widget entete = SectionHeader(
       titre: widget.titre ?? LibellesGroupe.bibliotheque,
     );
+    // A grande taille de texte, le titre prend toute la largeur et le lien
+    // passe dessous, au bord de debut : un titre borne aux deux tiers se
+    // couperait au milieu d'un mot.
+    final bool empile =
+        MediaQuery.textScalerOf(context).scale(1) >=
+        AppGabarit.seuilTexteColonne;
+    // Des 600 points, le lien finit au bord des couvertures.
+    final bool auBord = !empile && AppGabarit.de(context) != Gabarit.mobile;
     final Widget? voirTout = onVoirTout == null
         ? null
         : IntrinsicWidth(
@@ -177,25 +185,22 @@ class _BlocBibliothequeState extends ConsumerState<BlocBibliotheque> {
               libelle: LibellesGroupe.bibliothequeVoirTout,
               niveau: NiveauAction.tertiaire,
               pleineLargeur: false,
+              margeHorizontaleReduite: auBord,
+              affleurantEnFin: auBord,
               onPress: onVoirTout,
             ),
           );
-    // A grande taille de texte, le titre prend toute la largeur et le lien
-    // passe dessous, au bord de debut : un titre borne aux deux tiers se
-    // couperait au milieu d'un mot.
-    final bool empile =
-        MediaQuery.textScalerOf(context).scale(1) >=
-        AppGabarit.seuilTexteColonne;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         ?widget.ecartAvant,
-        // Deux dispositions. Texte agrandi (`empile`) : titre sur toute la
-        // largeur, « Voir tout » dessous, au bord de debut, comme dans
-        // `EnteteVoirTout`. Sinon : une rangee, titre au debut et « Voir
-        // tout » au bord de fin. Dans les deux cas, `IntrinsicWidth` donne au
-        // lien sa largeur naturelle, bornee par la place restante.
+        // Texte agrandi (`empile`) : titre sur toute la largeur, « Voir tout »
+        // dessous, au bord de debut, comme dans `EnteteVoirTout`. Des 600
+        // points : le titre prend ce que le lien lui laisse (`TitreEtLien`),
+        // et tient sur une ligne. Au telephone : une rangee, titre au debut et
+        // « Voir tout » au bord de fin. `IntrinsicWidth` donne au lien sa
+        // largeur naturelle, bornee par la place restante.
         if (empile) ...<Widget>[
           // Le titre garde la taille des autres titres de section et passe a
           // la ligne entre les mots : `SectionHeader` le rend en
@@ -208,7 +213,9 @@ class _BlocBibliothequeState extends ConsumerState<BlocBibliotheque> {
             Ecart.vSm,
             Align(alignment: AlignmentDirectional.centerStart, child: voirTout),
           ],
-        ] else
+        ] else if (auBord && voirTout != null)
+          TitreEtLien(titre: entete, lien: voirTout)
+        else
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[

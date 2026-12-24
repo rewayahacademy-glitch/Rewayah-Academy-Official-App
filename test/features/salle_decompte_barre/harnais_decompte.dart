@@ -53,8 +53,8 @@ AccesSalle _acces(String role) => AccesSalle(
 );
 
 /// Monte la vraie salle de [role] (`teacher`, `student`), cinq minutes avant
-/// la fin prevue (la barre repliee) ; rend le moteur et le reglage de
-/// l'horloge.
+/// la fin prevue (la barre repliee), ou a [arrivee] (qui entre, ou recharge,
+/// plus tard) ; rend le moteur et le reglage de l'horloge.
 Future<(FauxMoteurSalle, void Function(DateTime))> monterSalleDecompte(
   WidgetTester tester,
   String role, {
@@ -62,8 +62,10 @@ Future<(FauxMoteurSalle, void Function(DateTime))> monterSalleDecompte(
   double densite = 3,
   double echelleTexte = 1,
   bool page = true,
+  DateTime? arrivee,
 }) async {
-  DateTime maintenant = finDecompte.subtract(const Duration(minutes: 5));
+  DateTime maintenant =
+      arrivee ?? finDecompte.subtract(const Duration(minutes: 5));
   final FauxMoteurSalle moteur = await monterSalleChrono(
     tester,
     role: role,

@@ -102,3 +102,40 @@ class SectionHeader extends StatelessWidget {
     );
   }
 }
+
+/// Un titre et le lien de sa section (« Voir tout ») sur une seule ligne, des
+/// 600 points : le titre prend toute la place que le lien lui laisse, et le
+/// lien finit au bord de fin de la carte, comme son contenu.
+///
+/// Le lien est celui de la section, range en fin : `LienFleche(alignerEnFin:
+/// true)` ou `ActionPrincipale(affleurantEnFin: true)`.
+///
+/// La ligne ne choisit pas a la place de l'ecran : sous 600 points et a grande
+/// taille de texte, l'ecran garde sa propre disposition.
+class TitreEtLien extends StatelessWidget {
+  /// Cree la ligne.
+  const TitreEtLien({
+    required this.titre,
+    required this.lien,
+    super.key,
+    this.ecart = AppSpacing.sm,
+  });
+
+  /// Le titre, dans le style de sa section.
+  final Widget titre;
+
+  /// Le lien, dans le composant de sa section.
+  final Widget lien;
+
+  /// L'espace entre le titre et le lien, en plus de la marge du lien.
+  final double ecart;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: <Widget>[
+      Expanded(child: titre),
+      SizedBox(width: ecart),
+      lien,
+    ],
+  );
+}

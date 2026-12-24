@@ -16,6 +16,9 @@ class TarifsFaux implements PortTarifsPublics {
   final int adulte;
 
   @override
+  Future<bool> coursIndividuelOuvert() async => false;
+
+  @override
   Future<Object?> lire() async => <String, Object?>{
     'courante': <String, Object?>{
       'devise': 'USD',

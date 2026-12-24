@@ -93,7 +93,12 @@ class SelecteurPersonne extends StatefulWidget {
     this.maximumAffiche = 6,
     this.obligatoire = false,
     this.aide,
+    this.vide,
   });
+
+  /// Pourquoi la liste est vide, quand l'appelant la restreint (un genre, une
+  /// langue). Nul : la phrase generale de la sorte.
+  final ({String titre, String detail})? vide;
 
   /// Vrai : le titre porte la marque des champs obligatoires (le point de
   /// [PointRappel], fixe), lue « Champ obligatoire » au lecteur d'ecran.
@@ -213,8 +218,8 @@ class _SelecteurPersonneEtat extends State<SelecteurPersonne> {
           ),
           vide: EtatSysteme(
             nature: NatureEtat.aucunResultat,
-            titre: mots.videTitre,
-            phrase: mots.videDetail,
+            titre: widget.vide?.titre ?? mots.videTitre,
+            phrase: widget.vide?.detail ?? mots.videDetail,
           ),
           construire: _liste,
         ),

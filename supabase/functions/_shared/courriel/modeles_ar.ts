@@ -247,7 +247,11 @@ const MODELES: Record<string, Fabrique> = {
   demande_presentation: (d) => avis(d, 'وصل طلب تعريفي', 'وصل طلب تعريفي',
     'وصل طلب تعريفي. هو في انتظارك في التطبيق.',
     'فتح الطلب', '/tuteur/demandes'),
-  classe_validee: (d) => avis(d, 'فصلك جاهز', 'فصلك جاهز',
+  classe_validee: (d) => d.format === 'individuel'
+    ? avis(d, 'دروسك الفردية جاهزة', 'دروسك الفردية جاهزة',
+      'وجدنا المعلّم، ودروسك الفردية جاهزة. تجد اسمه والموعد في التطبيق.',
+      'عرض الدروس', '/tuteur/demandes')
+    : avis(d, 'فصلك جاهز', 'فصلك جاهز',
     'الفصل المطابق لطلبك جاهز. سنُعلمك بكل خطوة تالية.',
     'عرض الفصل', '/tuteur/demandes'),
   // SUIVI-ATTENTE (12/11/2026) : courriel de l'enseignant a l'affectation.
@@ -285,14 +289,21 @@ const MODELES: Record<string, Fabrique> = {
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_AR
+    // Un cours individuel n'a pas de nom de classe a dire.
+    const seul = d.format === 'individuel'
+    const dit = precisions(seul ? { ...d, classe: undefined } : d, P, { premiere: true })
     if (d.portee === 'soi') {
       return avis(d, 'كل شيء جاهز لحصتك الأولى', 'كل شيء جاهز',
-        avec('كل شيء جاهز: فصلك ومعلمك وموعدك مؤكَّدة.', precisions(d, P, { premiere: true }))
+        avec(seul
+          ? 'كل شيء جاهز: دروسك الفردية ومعلمك وموعدك مؤكَّدة.'
+          : 'كل شيء جاهز: فصلك ومعلمك وموعدك مؤكَّدة.', dit)
           + ' تابع التفاصيل في التطبيق.',
         'عرض المتابعة', '/eleve')
     }
     return avis(d, 'كل شيء جاهز للحصة الأولى', 'كل شيء جاهز',
-      avec('كل شيء جاهز: الفصل والمعلم والموعد مؤكَّدة.', precisions(d, P, { premiere: true }))
+      avec(seul
+          ? 'كل شيء جاهز: الدروس الفردية والمعلم والموعد مؤكَّدة.'
+          : 'كل شيء جاهز: الفصل والمعلم والموعد مؤكَّدة.', dit)
         + ' تابع التفاصيل في التطبيق.',
       'عرض المتابعة', '/tuteur/demandes')
   },
@@ -347,6 +358,11 @@ const MODELES: Record<string, Fabrique> = {
     if (annonce) {
       return avis(d, 'يتغيّر موعد حصتكم', 'يتغيّر موعد حصتكم', annonce,
         'عرض جدولي', '/tuteur')
+    }
+    if (d.format === 'individuel') {
+      return avis(d, 'يتغيّر موعد الدروس الفردية', 'يتغيّر موعد الدروس الفردية',
+        'يتغيّر موعد الدروس الفردية. الموعد الجديد في التطبيق.',
+        'عرض الموعد الجديد', '/tuteur')
     }
     return avis(d, 'يتغيّر موعد الفصل', 'يتغيّر موعد الفصل',
       'يتغيّر موعد الفصل. الموعد الجديد في التطبيق.',

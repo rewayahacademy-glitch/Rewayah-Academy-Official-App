@@ -18,6 +18,9 @@
 
   var reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
   var large = window.matchMedia('(min-width: 840px)');
+  // Au telephone, le navigateur fait suivre le decor au pouce lui-meme (animations liees au defilement) : aucun script a chaque
+  // image. Un navigateur qui ne sait pas le faire garde le meme decor, immobile. Voir site.css, « Au telephone ».
+  var natif = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()') && CSS.supports('animation-range: 0px 100px') && CSS.supports('height: 1dvh'));
   var borne = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
   var adoucie = function (t) { return 1 - Math.pow(1 - t, 3); };
 
@@ -54,34 +57,169 @@
     elements.forEach(function (el) { vue.observe(el); });
   }
 
-  /* Titres ligne a ligne : le texte reste le meme, on l'entoure seulement. */
-  function decouper(titre) {
-    var texte = titre.getAttribute('data-texte') || titre.textContent;
-    titre.setAttribute('data-texte', texte);
-    titre.textContent = '';
-    var mots = texte.split(/[ \t\n\r]+/).filter(Boolean); // l'espace insecable reste dans le mot
-    var spans = mots.map(function (mot, i) {
-      var s = document.createElement('span');
-      s.textContent = mot + (i < mots.length - 1 ? ' ' : '');
-      titre.appendChild(s);
-      return s;
+  /* Au telephone (sous 840 px), les memes blocs entrent un par un, sous les yeux (directeur, 24/12/2026 : « sur le telephone, il
+     n'y a pas d'effet »). Jusque-la, un bloc s'animait des que son premier point touchait le bas de l'ecran, en 220 ms, sur
+     16 px, pendant que la page en parcourait 139 : on en voyait le quart. Dans une liste empilee, tous partaient avec le premier.
+     Et les deux scenes de l'ordinateur (la porte, les chapitres), coupees sous 840 px, n'avaient rien a leur place.
+     Trois gestes, ceux du premier ecran : un titre se leve ligne par ligne, une image s'ouvre comme une porte, de bas en haut, le
+     reste monte. Chacun une seule fois ; ensuite l'element redevient ordinaire. Ce qui est a l'ecran depuis un instant se montre
+     de toute facon : jamais un vide au repos. [retour] : le telephone, tourne, revient debout ; ce qui est a l'ecran ou au-dessus a
+     deja ete vu et ne bouge plus, la suite de la page garde ses entrees. */
+  var CADRES = '.scene__cadre, .portrait__cadre';
+  var SANS_ENTREE = '.porte .rassurance, .porte__phrase, .porte__halqa, .chapitre__image-mobile, .chapitre__texte, .simulator--page, .appel--sobre, .lecture__sommaire';
+  var gestes = null;
+
+  function preparerGestes(retour) {
+    if (gestes || large.matches || reduit.matches || !('IntersectionObserver' in window)) return;
+    var h = window.innerHeight;
+    var liste = [], pris = new Set();
+    var peint = function (el) { var cs = getComputedStyle(el); return cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none'; };
+    var choisir = function (el) {
+      if (pris.has(el) || !el.getClientRects().length) return;   // deja vu, ou cache (la composition d'un ordinateur)
+      if (retour && el.getBoundingClientRect().top < h) return;
+      pris.add(el);
+      var geste = 'monte', dedans = false;
+      if (el.matches(CADRES)) geste = 'porte';
+      else if ((el.tagName === 'H2' && !el.firstElementChild) || el.matches('.porte__phrase')) geste = 'lignes';
+      else if (peint(el)) dedans = el.offsetHeight > h * 0.7;   // une carte entre d'un seul bloc ; plus haute que l'ecran, ce qu'elle porte entre aussi
+      else if (el.querySelector('h2, [data-revele], [data-revele-enfants], ' + CADRES)) {
+        Array.prototype.forEach.call(el.children, choisir);
+        return;
+      }
+      liste.push({ el: el, geste: geste });
+      if (dedans) Array.prototype.forEach.call(el.children, choisir);
+      else el.querySelectorAll('*').forEach(function (e) { pris.add(e); });
+    };
+    document.querySelectorAll('.site-main [data-revele], .site-main [data-revele-enfants] > *').forEach(choisir);
+    document.querySelectorAll(SANS_ENTREE).forEach(function (el) {
+      // Ceux-la etaient deja peints : ce qui est a l'ecran, ou au-dessus, ne disparait pas pour rejouer son entree.
+      if (el.getBoundingClientRect().top < h) return;
+      choisir(el);
     });
-    var lignes = [];
-    var haut = null;
-    spans.forEach(function (s) {
-      if (haut === null || Math.abs(s.offsetTop - haut) > 4) { lignes.push([]); haut = s.offsetTop; }
-      lignes[lignes.length - 1].push(s.textContent);
+    gestes = { liste: liste, vues: [] };
+    liste.forEach(function (g) { g.el.setAttribute('data-geste', g.geste); });
+    racine.classList.add('gestes');
+    var titres = liste.filter(function (g) { return g.geste === 'lignes'; }).map(function (g) { return g.el; });
+    var couper = function () {
+      if (!gestes) return;
+      var prets = titres.filter(function (t) { return t.hasAttribute('data-geste') && !t.hasAttribute('data-vu'); });
+      prets.forEach(function (t) { t.__avant = t.innerHTML; });
+      decouper(prets);
+      prets.forEach(function (t) { t.setAttribute('data-coupe', ''); });
+    };
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(couper); else couper();
+
+    var montrer = function (el, rang) {
+      if (!el.hasAttribute('data-geste') || el.hasAttribute('data-vu')) return;
+      el.style.setProperty('--rang', String(Math.min(rang, 3)));
+      if (el.getAttribute('data-geste') === 'porte') {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty('--ouvre', Math.min(100, Math.max(0, (window.innerHeight - r.top) / r.height * 100) + 24).toFixed(1) + '%');
+        getComputedStyle(el).clipPath;   // la porte prend cette place avant de s'ouvrir
+      }
+      el.setAttribute('data-vu', '');
+      oublier(el);
+      setTimeout(function () { finirGeste(el); }, 800);
+    };
+    // Une porte fermee est decoupee jusqu'a rien : le navigateur la croit hors de l'ecran. C'est sa figure qu'on surveille.
+    var repere = function (el) { return el.getAttribute('data-geste') === 'porte' || !el.hasAttribute('data-geste') && el.matches(CADRES) ? el.parentElement : el; };
+    var portes = new Map();
+    var oublier = function (el) { gestes.vues.forEach(function (v) { v.unobserve(repere(el)); }); };
+    var observer = function (marge, suite) {
+      var v = new IntersectionObserver(function (entrees) {
+        var arrivees = [];
+        entrees.forEach(function (e) {
+          var el = portes.get(e.target) || e.target;
+          if (e.isIntersecting) arrivees.push([e.boundingClientRect.top, el]);
+          // Deja au-dessus de l'ecran (page rouverte plus bas, lien vers une section) : a sa place, sans mouvement.
+          else if (e.boundingClientRect.bottom < 0) { oublier(el); finirGeste(el); }
+        });
+        arrivees.sort(function (a, b) { return a[0] - b[0]; }).forEach(function (a, i) { suite(a[1], i); });
+      }, { rootMargin: marge });
+      gestes.vues.push(v);
+      return v;
+    };
+    // Une porte fermee cache son image au navigateur, qui ne la demandait qu'a l'ouverture : le cadre s'ouvrait vide. On la demande
+    // un ecran et demi a l'avance, et la porte attend qu'elle soit prete, d'ou que vienne l'ordre de s'ouvrir : sur un reseau lent,
+    // l'image arrive avec sa porte. Une image qui ne vient pas (coupure) ouvre la porte aussitot ; une qui traine, apres quatre
+    // secondes : le reste de la page se lit pendant ce temps.
+    var pretes = new WeakMap();
+    var preparer = function (el) {
+      if (!pretes.has(el)) pretes.set(el, Promise.all(Array.prototype.map.call(el.querySelectorAll('img'), function (img) {
+        img.loading = 'eager';
+        return img.decode ? img.decode().catch(function () {}) : null;
+      })));
+      return pretes.get(el);
+    };
+    var ouvrir = function (el, rang) {
+      if (el.getAttribute('data-geste') !== 'porte') return montrer(el, rang);
+      Promise.race([preparer(el), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () { montrer(el, rang); });
+    };
+    // Un texte part quand son haut a passe le bas de l'ecran de 14 % ; une image, de 34 % : il faut en voir assez pour la voir s'ouvrir.
+    var texte = observer('0px 0px -14% 0px', montrer), image = observer('0px 0px -34% 0px', ouvrir);
+    var proche = observer('0px 0px 150% 0px', preparer);
+    var repos = observer('0px', function (el) { setTimeout(function () { ouvrir(el, 0); }, 450); });
+    liste.forEach(function (g) {
+      var r = repere(g.el);
+      if (g.geste === 'porte') { portes.set(r, g.el); image.observe(r); proche.observe(r); } else texte.observe(r);
+      repos.observe(r);
     });
-    titre.textContent = '';
-    lignes.forEach(function (ligne, i) {
-      var l = document.createElement('span');
-      l.className = 'ligne';
-      var dedans = document.createElement('span');
-      dedans.className = 'ligne__in';
-      dedans.style.setProperty('--rang', String(i));
-      dedans.textContent = ligne.join('');
-      l.appendChild(dedans);
-      titre.appendChild(l);
+  }
+
+  function finirGeste(el) {
+    if (el.hasAttribute('data-coupe')) { el.innerHTML = el.__avant; el.removeAttribute('data-texte'); }
+    ['data-geste', 'data-vu', 'data-coupe'].forEach(function (a) { el.removeAttribute(a); });
+    el.style.removeProperty('--rang');
+    el.style.removeProperty('--ouvre');
+  }
+
+  // L'ecran s'elargit (telephone tourne) : tout ce qui attendait se montre, et la page prend les entrees de l'ordinateur.
+  function quitterGestes() {
+    if (!gestes) return;
+    gestes.vues.forEach(function (v) { v.disconnect(); });
+    gestes.liste.forEach(function (g) { finirGeste(g.el); });
+    document.querySelectorAll('[data-revele], [data-revele-enfants]').forEach(function (el) { el.classList.add('est-visible'); });
+    racine.classList.remove('gestes');
+    gestes = null;
+  }
+
+  /* Titres ligne a ligne : le texte reste le meme, on l'entoure seulement. Pour plusieurs titres : tous les mots s'ecrivent,
+     puis toutes les hauteurs se lisent, puis toutes les lignes s'ecrivent ; la page ne se remet en forme qu'une fois. */
+  function decouper(titres) {
+    titres.map(function (titre) {
+      if (titre.matches('.porte__phrase')) {   // ses deux lignes sont deja ecrites
+        return { titre: titre, spans: Array.prototype.slice.call(titre.querySelectorAll('span')) };
+      }
+      var texte = titre.getAttribute('data-texte') || titre.textContent;
+      titre.setAttribute('data-texte', texte);
+      titre.textContent = '';
+      var mots = texte.split(/[ \t\n\r]+/).filter(Boolean); // l'espace insecable reste dans le mot
+      return { titre: titre, spans: mots.map(function (mot, i) {
+        var s = document.createElement('span');
+        s.textContent = mot + (i < mots.length - 1 ? ' ' : '');
+        titre.appendChild(s);
+        return s;
+      }) };
+    }).map(function (t) {
+      var lignes = [];
+      var haut = null;
+      t.spans.forEach(function (s) {
+        if (haut === null || Math.abs(s.offsetTop - haut) > 4) { lignes.push([]); haut = s.offsetTop; }
+        lignes[lignes.length - 1].push(s.textContent);
+      });
+      return { titre: t.titre, lignes: lignes };
+    }).forEach(function (t) {
+      t.titre.textContent = '';
+      t.lignes.forEach(function (ligne, i) {
+        var l = document.createElement('span');
+        l.className = 'ligne';
+        var dedans = document.createElement('span');
+        dedans.className = 'ligne__in';
+        dedans.style.setProperty('--rang', String(i));
+        dedans.textContent = ligne.join('');
+        l.appendChild(dedans);
+        t.titre.appendChild(l);
+      });
     });
   }
 
@@ -93,7 +231,7 @@
     var trop_tard = false;
     var faire = function () {
       if (trop_tard) return;
-      titres.forEach(decouper);
+      decouper(titres);
       requestAnimationFrame(function () {
         requestAnimationFrame(function () { titres.forEach(function (t) { t.classList.add('est-dit'); }); });
       });
@@ -108,7 +246,7 @@
       if (window.innerWidth === derniereLargeur) return;
       derniereLargeur = window.innerWidth;
       clearTimeout(attente);
-      attente = setTimeout(function () { titres.forEach(decouper); titres.forEach(function (t) { t.classList.add('est-dit'); }); }, 150);
+      attente = setTimeout(function () { decouper(titres); titres.forEach(function (t) { t.classList.add('est-dit'); }); }, 150);
     });
   }
 
@@ -133,11 +271,14 @@
     porte.style.setProperty('--z', z.toFixed(4));
     porte.style.setProperty('--z2', (z * z).toFixed(4));
     porte.style.setProperty('--c', c.toFixed(4));
+    var passee = porte.hasAttribute('data-passee');
     if (z > 0.28) porte.setAttribute('data-passee', ''); else porte.removeAttribute('data-passee');
+    if (passee !== z > 0.28) deciderFilms();
     if (c > 0.3) porte.setAttribute('data-cercle', ''); else porte.removeAttribute('data-cercle');
     if (c > 0.98) porte.setAttribute('data-plein', ''); else porte.removeAttribute('data-plein');
   }
 
+  var chapitreMontre = 0;
   function sceneChapitres(h) {
     if (!chapitres || !large.matches || !textesChapitres.length) return;
     // Les chapitres se collent sous l'en-tete, leur texte au milieu de l'arche epinglee, et le suivant monte par-dessus.
@@ -155,6 +296,7 @@
     imagesChapitres.forEach(function (img, j) {
       img.style.setProperty('--o', j === courante ? '1' : '0');
     });
+    if (courante !== chapitreMontre) { chapitreMontre = courante; deciderFilms(); }
     Array.prototype.forEach.call(textesChapitres, function (t, i) {
       var bloc = t.querySelector('.chapitre__texte') || t;
       var sortie = i + 1 < restes.length ? borne((restes[i + 1] - course * 0.5) / (course * 0.5)) : 1;
@@ -206,6 +348,36 @@
     if (!menuOuvert && (piedVisible || (!reduit.matches && y > 480 && y > dernierY + 4))) entete.setAttribute('data-cache', '');
     else if (!piedVisible && (y < dernierY - 4 || y <= 480 || menuOuvert || reduit.matches)) entete.removeAttribute('data-cache');
     dernierY = y;
+  }
+
+  /* Au telephone, l'en-tete suit le sens du pouce, sans rien lire a chaque image : il s'efface en descendant, revient des qu'on
+     remonte. Les memes regles qu'enteteSuit : toujours la sur les 480 premiers px, jamais menu ouvert, efface devant le pied. */
+  function preparerEnteteAuPouce() {
+    if (!entete || !contenu || !('IntersectionObserver' in window)) return function () {};
+    var haut = true, sommet = true, pied = false, descend = false, y0 = null, dernier = window.scrollY;
+    var poser = function () {
+      if (large.matches) return;
+      entete.toggleAttribute('data-flotte', !sommet);
+      entete.toggleAttribute('data-cache', !entete.querySelector('details[open]') && (pied || (descend && !haut && !reduit.matches)));
+    };
+    var repere = function (hauteur, suite) {
+      var r = document.createElement('span');
+      r.className = 'repere-haut';
+      r.setAttribute('aria-hidden', 'true');
+      r.style.height = hauteur + 'px';
+      document.body.insertBefore(r, document.body.firstChild);
+      new IntersectionObserver(function (e) { suite(e[e.length - 1].isIntersecting); poser(); }).observe(r);
+    };
+    repere(8, function (vu) { sommet = vu; });
+    repere(480, function (vu) { haut = vu; });
+    var bas = document.querySelector('.site-footer');
+    if (bas) new IntersectionObserver(function (e) { pied = e[e.length - 1].isIntersecting; poser(); }, { rootMargin: '0px 0px -40px 0px' }).observe(bas);
+    var sens = function (d) { if (Math.abs(d) < 12) return false; descend = d > 0; poser(); return true; };
+    window.addEventListener('touchstart', function (e) { y0 = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchmove', function (e) { var y = e.touches[0].clientY; if (y0 !== null && sens(y0 - y)) y0 = y; }, { passive: true });
+    window.addEventListener('wheel', function (e) { sens(e.deltaY); }, { passive: true });
+    window.addEventListener('scrollend', function () { var y = window.scrollY; sens(y - dernier); dernier = y; }, { passive: true });
+    return poser;
   }
 
   function image() {
@@ -392,7 +564,15 @@
     bout.setAttribute('class', 'chemin-fil__bout');
     fil.appendChild(trace);
     fil.appendChild(bout);
-    contenu.parentNode.insertBefore(fil, contenu);
+    // Trois boites autour du fil : a l'ordinateur elles n'existent pas (display: contents) ; au telephone, une fenetre fixe
+    // decouvre le fil jusqu'a la ligne de lecture, et le navigateur le fait glisser dessous.
+    var fenetre = document.createElement('div'), glisse = document.createElement('div'), pointe = document.createElement('span');
+    fenetre.className = 'fil';
+    glisse.className = 'fil__defile';
+    pointe.className = 'fil__pointe';
+    [fenetre, pointe].forEach(function (e) { e.setAttribute('aria-hidden', 'true'); contenu.parentNode.insertBefore(e, contenu); });
+    fenetre.appendChild(glisse);
+    glisse.appendChild(fil);
     var panneau = contenu.querySelector(':scope > .panneau');
     if (panneau) {
       var lueur = document.createElement('span');
@@ -406,7 +586,8 @@
         return { el: el, vitesse: [0.06, 0.14, 0.22, 0.32][i], depart: [-0.3, 0.18, 0.62, 0.92][i], h: 0 };
       }),
       arches: Array.prototype.slice.call(contenu.querySelectorAll(':scope > :is(.panneau, .appel--porte, .appel--centre)')),
-      blocs: [], points: [], longueur: 0, attenues: [], debut: 0, fin: 0, y0: 0, l: 0, couleur: '', mesure: false
+      blocs: [], points: [], longueur: 0, attenues: [], debut: 0, fin: 0, y0: 0, l: 0, couleur: '', mesure: false,
+      passages: [], style: null, teintes: null, tour: 0, largeur: racine.clientWidth
     };
     racine.classList.add('voyage-actif');
     // Allègement (H8, 17/12/2026) : la mesure complète du fil (zones occupées, échantillonnage du tracé, titres qui
@@ -419,20 +600,104 @@
       clearTimeout(attente);
       attente = setTimeout(function () {
         if (document.readyState !== 'complete') return; // l'évènement « load » rappelle remesurer
+        if (!large.matches) { voyageAuPouce(); return; }
+        racine.classList.remove('voyage-natif', 'fil-pret');
         mesurerVoyage();
         auDefilement();
       }, 120);
     };
+    voyage.refaire = remesurer;
     if ('ResizeObserver' in window) new ResizeObserver(remesurer).observe(contenu);
-    window.addEventListener('resize', remesurer, { passive: true });
+    // Au telephone, la barre d'adresse qui se cache ou revient est annoncee comme un changement de taille : la page, elle, n'a
+    // pas change. La remesurer la bloquait jusqu'a 440 ms en plein defilement (mesure du 24/12/2026).
+    window.addEventListener('resize', function () {
+      if (!large.matches && racine.clientWidth === voyage.largeur) return;
+      voyage.largeur = racine.clientWidth;
+      remesurer();
+    }, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(remesurer);
     window.addEventListener('load', remesurer);
   }
 
+  /* Au telephone : la teinte change quand une section arrive, et tout le reste est ecrit une fois pour toutes dans des
+     animations que le navigateur attache au defilement (site.css, « Au telephone »). */
+  function voyageAuPouce() {
+    var v = voyage, tour = ++v.tour;
+    var plusTard = window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 30); };
+    teinterAuPouce();
+    if (!natif || reduit.matches) racine.classList.remove('voyage-natif');
+    // La page se mesure par morceaux de 6 ms, quand elle est au repos : jamais un blocage.
+    var zones = lireZones();
+    var morceau = function () {
+      if (tour !== v.tour || large.matches) return;
+      var fin = performance.now() + 6;
+      while (performance.now() < fin) if (zones.lire(12)) { plusTard(tracer); return; }
+      plusTard(morceau);
+    };
+    var tracer = function () {
+      if (tour !== v.tour || large.matches) return;
+      mesurerVoyage(false, zones.fusion());
+      if (natif && !reduit.matches) { ecrireAnimations(); racine.classList.add('voyage-natif'); }
+      racine.classList.add('fil-pret');
+    };
+    plusTard(morceau);
+  }
+
+  // La teinte de la section qui a passe 70 % de la hauteur de l'ecran ; le fondu est une transition de la feuille.
+  function teinterAuPouce() {
+    var v = voyage;
+    if (v.teintes) v.teintes.disconnect();
+    if (!('IntersectionObserver' in window)) return;
+    var passees = v.blocs.map(function () { return false; });
+    v.teintes = new IntersectionObserver(function (entrees) {
+      if (large.matches) return;
+      entrees.forEach(function (e) {
+        var k = v.blocs.findIndex(function (b) { return b.el === e.target; });
+        passees[k] = e.isIntersecting || e.boundingClientRect.bottom < 0;
+      });
+      var b = v.blocs[Math.max(0, passees.lastIndexOf(true))];
+      v.couleur = 'rgb(' + b.c.join(' ') + ')';
+      v.couche.style.setProperty('--voyage', v.couleur);
+    }, { rootMargin: '0px 0px -30% 0px' });
+    v.blocs.forEach(function (b) { v.teintes.observe(b.el); });
+  }
+
+  /* Les animations du decor, ecrites d'apres la mesure. Une image cle par evenement du fil (un depart, une traversee, sa fin), sur
+     une regle de 100 000 px : 1 % vaut 1 000 px de page. La traversee du fil est une courbe dont la forme, ecrite en vitesse,
+     est exactement cubic-bezier(.5, 0, .5, 1) : la pointe reste sur le trait. */
+  var REGLE = 100000;
+  function ecrireAnimations() {
+    var v = voyage, W = racine.clientWidth, h = window.innerHeight;
+    var pc = function (px) { return (Math.min(REGLE, Math.max(0, px)) / REGLE * 100).toFixed(4) + '%'; };
+    var courbe = 'animation-timing-function:cubic-bezier(.5,0,.5,1)';
+    var x0 = v.passages.length ? v.passages[0].x : v.xFin;
+    var pointe = [[0, x0, 0, 0], [v.debut, x0, 0, 0], [v.debut + 24, x0, 0, 1]];
+    var lumiere = [[0, x0, 0], [v.debut, x0, 0], [v.debut + 200, x0, 1]];
+    var css = '@keyframes fil-pointe{';
+    var ligneP = function (y, x, dy, o, fin) { return pc(y) + '{transform:translate(' + x.toFixed(1) + 'px,' + dy.toFixed(0) + 'px);opacity:' + o + (fin ? ';' + fin : '') + '}'; };
+    var large_ = function (x) { return W / 2 + (x - W / 2) * 0.45; };
+    var ligneL = function (y, x, o, fin) { return pc(y) + '{transform:translateX(' + x.toFixed(1) + 'px);opacity:' + o + (fin ? ';' + fin : '') + '}'; };
+    css += pointe.map(function (p) { return ligneP(p[0], p[1], p[2], p[3]); }).join('');
+    v.passages.forEach(function (p) { css += ligneP(p.a, p.x, 0, 1, courbe) + ligneP(p.b, p.nx, 0, 1); });
+    css += ligneP(v.fin, v.xFin, 0, 1) + ligneP(REGLE, v.xFin, v.fin - REGLE, 1) + '}@keyframes fil-lumiere{';
+    css += lumiere.map(function (p) { return ligneL(p[0], large_(p[1]), p[2]); }).join('');
+    v.passages.forEach(function (p) { if (p.a > v.debut + 200) css += ligneL(p.a, large_(p.x), 1, courbe) + ligneL(p.b, large_(p.nx), 1); });
+    css += ligneL(v.fin, large_(v.xFin), 1) + ligneL(v.fin + h * 0.3, W / 2, 1) + ligneL(REGLE, W / 2, 1) + '}';
+    // Les quatre lumieres : elles montent a leur vitesse, sortent par le haut, reviennent par le bas.
+    v.lumieres.forEach(function (l, i) {
+      var periode = h + l.h + h * 0.4, y = ((l.depart * h + l.h) % periode + periode) % periode - l.h, sortie = (y + l.h) / periode * 100;
+      css += '@keyframes lumiere-' + (i + 1) + '{0%,100%{transform:translateY(' + y.toFixed(0) + 'px)}' + sortie.toFixed(3) + '%{transform:translateY(' + (-l.h) + 'px)}' +
+        (sortie + 0.001).toFixed(3) + '%{transform:translateY(' + (h * 1.4).toFixed(0) + 'px)}}' +
+        '.voyage-natif .voyage__lumiere--' + (i + 1) + '{animation-name:lumiere-' + (i + 1) + ';animation-iteration-count:' + (REGLE * l.vitesse / periode).toFixed(4) + '}';
+    });
+    if (!v.style) { v.style = document.createElement('style'); document.head.appendChild(v.style); }
+    if (v.style.textContent !== css) v.style.textContent = css;
+  }
+
   /* Les zones occupees de la page, sur toute sa largeur : un texte, une image, un champ, une surface peinte. Un element colle
      (sticky) occupe toute la hauteur ou il peut glisser. */
-  function zonesOccupees(sy) {
-    var zones = [];
+  function lireZones() {
+    var zones = [], sy = window.scrollY;
     var collants = new Map();
     var colle = function (el) {
       if (collants.has(el)) return collants.get(el);
@@ -441,15 +706,24 @@
       collants.set(el, r);
       return r;
     };
+    // Au telephone, un bloc qui attend son tour est dessine plus bas que sa place : on compte sa place.
+    var decales = new Map();
+    var decale = function (el) {
+      var g = gestes && el.closest('[data-geste="monte"]:not([data-vu])');
+      if (!g) return 0;
+      if (!decales.has(g)) { var t = getComputedStyle(g).transform.split(','); decales.set(g, t.length === 6 ? parseFloat(t[5]) : 0); }
+      return decales.get(g);
+    };
     // Une bande qui coupe ce qui deborde (overflow) borne ce qu'elle contient : la lueur du panneau ne deborde pas.
     var bornes = new Map();
     Array.prototype.forEach.call(contenu.children, function (bloc) {
       var o = getComputedStyle(bloc).overflowY;
-      if (o !== 'visible') { var rb = bloc.getBoundingClientRect(); bornes.set(bloc, [rb.top, rb.bottom]); }
+      if (o !== 'visible') { var rb = bloc.getBoundingClientRect(); bornes.set(bloc, [rb.top + sy, rb.bottom + sy]); }
     });
-    contenu.querySelectorAll('*').forEach(function (el) {
+    var tous = contenu.querySelectorAll('*'), rang = 0;
+    var lireUn = function (el) {
       if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') return;
-      var r = el.getBoundingClientRect();
+      var r = el.classList.contains('ligne__in') ? el.parentElement.getBoundingClientRect() : el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2) return; // ni vide, ni texte reserve aux lecteurs d'ecran (1 px)
       var cs = getComputedStyle(el);
       if (cs.visibility === 'hidden') return;
@@ -461,31 +735,42 @@
         for (var n = el.firstChild; n; n = n.nextSibling) { if (n.nodeType === 3 && n.textContent.trim()) { visuel = true; break; } }
       }
       if (!visuel) return;
-      var haut = r.top, bas = r.bottom;
+      var plusBas = decale(el), haut = r.top - plusBas, bas = r.bottom - plusBas;
       var c = colle(el);
       if (c) { haut = Math.min(haut, c.getBoundingClientRect().top); bas = Math.max(bas, c.parentElement.getBoundingClientRect().bottom); }
       var bloc = el;
       while (bloc.parentElement && bloc.parentElement !== contenu) bloc = bloc.parentElement;
       var lim = bornes.get(bloc);
-      if (lim) { haut = Math.max(haut, lim[0]); bas = Math.min(bas, lim[1]); if (bas <= haut) return; }
+      if (lim) { haut = Math.max(haut, lim[0] - sy); bas = Math.min(bas, lim[1] - sy); if (bas <= haut) return; }
       // 24 px au-dessus : un texte qui n'est pas encore entre est 24 px plus bas que sa place (il monte en entrant).
       zones.push([haut + sy - 24, bas + sy + 8]);
-    });
-    zones.sort(function (a, b) { return a[0] - b[0]; });
-    var fusion = [];
-    zones.forEach(function (z) {
-      var der = fusion[fusion.length - 1];
-      if (der && z[0] <= der[1]) der[1] = Math.max(der[1], z[1]); else fusion.push([z[0], z[1]]);
-    });
-    return fusion;
+    };
+    return {
+      // Lit au plus n elements ; vrai quand tout est lu. La page a pu defiler entre deux morceaux : sa position se relit.
+      lire: function (n) {
+        sy = window.scrollY;
+        for (; n > 0 && rang < tous.length; n--) lireUn(tous[rang++]);
+        return rang >= tous.length;
+      },
+      fusion: function () {
+        zones.sort(function (a, b) { return a[0] - b[0]; });
+        var fusion = [];
+        zones.forEach(function (z) {
+          var der = fusion[fusion.length - 1];
+          if (der && z[0] <= der[1]) der[1] = Math.max(der[1], z[1]); else fusion.push([z[0], z[1]]);
+        });
+        return fusion;
+      }
+    };
   }
+  function zonesOccupees() { var z = lireZones(); z.lire(Infinity); return z.fusion(); }
 
   // Pas d'échantillonnage du tracé (px) : 16 au lieu de 6 ; le point suit le tracé par interpolation, l'écart à la courbe
   // reste sous 0,3 px sur les courbes du fil, et la mesure appelle 2,7 fois moins getPointAtLength.
   var PAS_ECHANTILLON = 16;
 
-  function mesurerVoyage(rapide) {
-    var v = voyage;
+  function mesurerVoyage(rapide, zones) {
+    var v = voyage, pouce = !large.matches;
     var sy = window.scrollY, vh = window.innerHeight, W = racine.clientWidth;
     var y0 = contenu.getBoundingClientRect().top + sy;
     v.y0 = y0;
@@ -510,7 +795,7 @@
     var petit = W < 600;
     var vide = petit ? 56 : 64, pas = vh * 0.35;
     var libres = [];
-    var occupees = zonesOccupees(sy);
+    var occupees = zones || zonesOccupees();
     var y = debut;
     occupees.forEach(function (z) { if (z[0] > y) libres.push([y, z[0]]); y = Math.max(y, z[1]); });
     if (y < finBloc) libres.push([y, finBloc]);
@@ -527,6 +812,7 @@
     }
     if (arche && !arrivee) finBloc = Math.min(finBloc, appel.haut + 80);
     var x = gauche, d = 'M ' + x.toFixed(1) + ' ' + (debut - y0).toFixed(1), dernierPassage = debut;
+    v.passages = [];
     libres.forEach(function (g) {
       if (arrivee && g[0] >= arrivee[0]) return;
       var h = g[1] - g[0];
@@ -535,6 +821,7 @@
       var ya = g[0] + (h - course) / 2, yb = ya + course, nx = x === gauche ? droite : gauche;
       d += ' L ' + x.toFixed(1) + ' ' + (ya - y0).toFixed(1) +
         ' C ' + x.toFixed(1) + ' ' + ((ya + yb) / 2 - y0).toFixed(1) + ', ' + nx.toFixed(1) + ' ' + ((ya + yb) / 2 - y0).toFixed(1) + ', ' + nx.toFixed(1) + ' ' + (yb - y0).toFixed(1);
+      v.passages.push({ a: ya, b: yb, x: x, nx: nx });
       x = nx;
       dernierPassage = yb;
     });
@@ -544,29 +831,39 @@
       finY = ya2 + ca;
       d += ' L ' + x.toFixed(1) + ' ' + (ya2 - y0).toFixed(1) +
         ' C ' + x.toFixed(1) + ' ' + ((ya2 + finY) / 2 - y0).toFixed(1) + ', ' + (W / 2).toFixed(1) + ' ' + ((ya2 + finY) / 2 - y0).toFixed(1) + ', ' + (W / 2).toFixed(1) + ' ' + (finY - y0).toFixed(1);
+      v.passages.push({ a: ya2, b: finY, x: x, nx: W / 2 });
+      x = W / 2;
     } else {
       finY = Math.max(finBloc, dernierPassage + 40);
       d += ' L ' + x.toFixed(1) + ' ' + (finY - y0).toFixed(1);
     }
     v.trace.setAttribute('d', d);
+    v.xFin = x;
     var H = Math.max(contenu.offsetHeight, finY - y0 + 20);
     v.fil.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     v.fil.setAttribute('width', W);
     v.fil.setAttribute('height', H);
     v.fil.style.height = H + 'px';
-    v.longueur = v.trace.getTotalLength();
-    v.trace.style.strokeDasharray = v.longueur + ' ' + (v.longueur + 2);
-    // Le fil, echantillonne : sa hauteur ne fait que croitre le long du trace, on y cherche la pointe par dichotomie.
     v.points = [];
-    for (var l = 0; l <= v.longueur; l += PAS_ECHANTILLON) { var p = v.trace.getPointAtLength(l); v.points.push([l, p.x, p.y + y0]); }
-    var pf = v.trace.getPointAtLength(v.longueur);
-    v.points.push([v.longueur, pf.x, pf.y + y0]);
+    if (pouce) {   // une fenetre fixe le decouvre : rien a mesurer le long du trace
+      v.trace.style.removeProperty('stroke-dasharray');
+      v.trace.style.removeProperty('stroke-dashoffset');
+      v.bout.setAttribute('r', '0');
+    } else {
+      v.longueur = v.trace.getTotalLength();
+      v.trace.style.strokeDasharray = v.longueur + ' ' + (v.longueur + 2);
+      // Le fil, echantillonne : sa hauteur ne fait que croitre le long du trace, on y cherche la pointe par dichotomie.
+      for (var l = 0; l <= v.longueur; l += PAS_ECHANTILLON) { var p = v.trace.getPointAtLength(l); v.points.push([l, p.x, p.y + y0]); }
+      var pf = v.trace.getPointAtLength(v.longueur);
+      v.points.push([v.longueur, pf.x, pf.y + y0]);
+    }
     v.debut = debut;
     v.fin = finY;
     v.l = -1;
     // Ce qui s'attenue loin de la pointe : les titres de section et les illustrations, hors de l'en-tete de page et des cartes.
     v.attenues.forEach(function (a) { a.el.removeAttribute('data-attenue'); a.el.style.removeProperty('--eclat'); });
     v.attenues = [];
+    if (pouce && !natif) { v.mesure = true; return; }
     contenu.querySelectorAll('h2').forEach(function (el) {
       if (premier.el.contains(el) || el.closest('a, .article-carte, .avis-carte, .fiche, .individuel, summary, figure figure')) return;
       if (el.tagName.toLowerCase() === 'figure' && el.parentElement.closest('figure, .bande-image')) return;
@@ -687,18 +984,134 @@
     menu.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
   }
 
-  preparerEntrees();
-  preparerLangue();
-  preparerVoyage();
-  preparerArches();
-  preparerHalo();
-  preparerTitres();
-  preparerSommaire();
-  preparerTuiles();
-  preparerSchemas();
-  window.addEventListener('scroll', auDefilement, { passive: true });
-  window.addEventListener('resize', auDefilement, { passive: true });
-  reduit.addEventListener('change', auDefilement);
-  large.addEventListener('change', auDefilement);
-  image();
+  /* Les films (directeur, 24/12/2026 : « ces ecrans pourraient etre animes, montrer quelque chose, quelques actions »). L'image reste ;
+     un film tourne dans la vraie application, dont la premiere image est la meme, se pose dessus pendant qu'on la regarde.
+     Rien ne se demande avant : la page est chargee, et l'ecran est aux deux tiers visible depuis un instant. Il s'arrete des qu'on
+     passe. Aucun film si les animations sont reduites, si les donnees sont comptees, ou si l'appareil refuse : l'image suffit. */
+  var films = [];
+  var deciderFilms = function () {};
+  function preparerFilms() {
+    var places = document.querySelectorAll('[data-film]');
+    var reseau = navigator.connection || {};
+    if (!places.length || films.length || reduit.matches || reseau.saveData || /2g/.test(reseau.effectiveType || '') || !('IntersectionObserver' in window)) return;
+    var arretes = false;
+    try { arretes = sessionStorage.getItem('films') === 'non'; } catch (e) { /* navigation privee */ }
+
+    var creer = function (f) {
+      var v = f.video = document.createElement('video');
+      v.className = 'ecran__film';
+      v.muted = true;   // la propriete, et l'attribut : un iPhone lit l'un, les autres lisent l'autre
+      v.setAttribute('muted', '');
+      v.setAttribute('playsinline', '');
+      v.setAttribute('aria-hidden', 'true');   // l'image dessous garde sa description
+      v.disablePictureInPicture = v.disableRemotePlayback = true;
+      v.tabIndex = -1;
+      v.loop = !f.chapitre;
+      (/Apple/.test(navigator.vendor) ? ['mp4', 'webm'] : ['webm', 'mp4']).forEach(function (type) {
+        var s = document.createElement('source');
+        s.src = f.place.getAttribute('data-film') + '.' + type;
+        s.type = 'video/' + type;
+        v.appendChild(s);
+      });
+      // Il ne se montre qu'une fois sa premiere image peinte : jamais un cadre noir ni un saut.
+      var peint = function () { v.setAttribute('data-peint', ''); if (f.bouton) f.bouton.hidden = false; };
+      v.addEventListener('playing', function () { if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(peint); else requestAnimationFrame(peint); }, { once: true });
+      v.lastChild.addEventListener('error', function () { retirer(f); });
+      f.place.querySelector('img').after(v);
+    };
+    var poserBouton = function (f) {
+      if (f.chapitre || f.bouton) return;   // dans l'arche epinglee, il joue une fois par chapitre : rien a arreter
+      var b = f.bouton = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ecran__pause';
+      b.hidden = !arretes;   // il vient avec le film ; arrete, il est la pour le relancer
+      b.addEventListener('click', function () {
+        arretes = !arretes;   // un geste arrete tous les films du site, jusqu'a ce qu'on les relance
+        try { sessionStorage.setItem('films', arretes ? 'non' : 'oui'); } catch (e) { /* navigation privee */ }
+        deciderFilms();
+      });
+      f.place.after(b);
+    };
+    var retirer = function (f) {
+      f.refuse = true;
+      if (f.video) f.video.remove();
+      if (f.bouton) f.bouton.remove();
+      f.video = f.bouton = null;
+    };
+    deciderFilms = function () {
+      films.forEach(function (f) {
+        // Dans l'arche epinglee, le chapitre montre ; sur la porte, tant qu'on ne l'a pas passee (la classe la couvre ensuite).
+        var montre = f.vu && !document.hidden && !f.refuse && (!f.chapitre || imagesChapitres[chapitreMontre] === f.chapitre)
+          && !(f.porte && large.matches && porte.hasAttribute('data-passee'));
+        if (montre) poserBouton(f);
+        if (f.bouton) {
+          f.bouton.setAttribute('aria-label', f.place.getAttribute(arretes ? 'data-relancer' : 'data-arreter'));
+          f.bouton.toggleAttribute('data-arrete', arretes);
+        }
+        if (!montre) f.joue = false;
+        if (montre && !arretes) {
+          if (!f.video) { creer(f); deciderFilms(); return; }
+          if (f.joue) return;
+          f.joue = true;
+          if (f.chapitre) f.video.currentTime = 0;
+          // Refuse (economie d'energie d'un iPhone) : l'image reste, sans bouton.
+          var essai = f.video.play();
+          if (essai) essai.catch(function (e) { if (e.name === 'NotAllowedError' || e.name === 'NotSupportedError') retirer(f); });
+        } else if (f.video) { f.joue = false; f.video.pause(); }
+      });
+    };
+    var vue = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (e) {
+        var f = films.find(function (x) { return x.place === e.target; });
+        clearTimeout(f.attente);
+        if (e.intersectionRatio >= 0.6) f.attente = setTimeout(function () { f.vu = true; deciderFilms(); }, 300);
+        else if (e.intersectionRatio < 0.3) { f.vu = false; deciderFilms(); }
+      });
+    }, { threshold: [0, 0.3, 0.6] });
+    places.forEach(function (place) {
+      films.push({ place: place, chapitre: place.closest('[data-chapitre-image]'), porte: porte && place.closest('.porte__scene') });
+      vue.observe(place);
+    });
+    document.addEventListener('visibilitychange', deciderFilms);
+    quitterFilms = function () { vue.disconnect(); document.removeEventListener('visibilitychange', deciderFilms); films.forEach(retirer); films = []; deciderFilms = quitterFilms = function () {}; };
+  }
+  var quitterFilms = function () {};
+
+  /* La page n'est ecoutee pendant qu'elle defile qu'a l'ordinateur, pour ses deux grandes scenes. Au telephone, ecouter suffisait
+     a faire attendre chaque image du defilement : 93 images sautees et 249 en retard sur 1 137, contre 0 et 11 sans ecoute
+     (accueil, processeur ralenti quatre fois, 24/12/2026). */
+  var ecoute = false;
+  function ecouter() {
+    if (large.matches !== ecoute) {
+      ecoute = large.matches;
+      if (ecoute) window.addEventListener('scroll', auDefilement, { passive: true });
+      else window.removeEventListener('scroll', auDefilement);
+    }
+    if (ecoute) auDefilement(); else poserEntete();
+  }
+
+  var poserEntete = function () {};
+  try {
+    preparerGestes();
+    preparerEntrees();
+    preparerLangue();
+    preparerVoyage();
+    preparerArches();
+    preparerHalo();
+    preparerTitres();
+    preparerSommaire();
+    preparerTuiles();
+    preparerSchemas();
+    poserEntete = preparerEnteteAuPouce();
+    if (document.readyState === 'complete') preparerFilms(); else window.addEventListener('load', preparerFilms);
+    window.addEventListener('resize', function () { if (ecoute) auDefilement(); }, { passive: true });
+    reduit.addEventListener('change', function () { if (reduit.matches) { quitterGestes(); quitterFilms(); } else { preparerGestes(true); preparerFilms(); } if (voyage) voyage.refaire(); ecouter(); });
+    large.addEventListener('change', function () { if (large.matches) quitterGestes(); else preparerGestes(true); if (voyage) voyage.refaire(); ecouter(); });
+    if (large.matches) image();
+    ecouter();
+  } catch (e) {
+    // Quoi qu'il arrive au script, aucun texte ne reste cache.
+    racine.classList.remove('js', 'gestes');
+    throw e;
+  }
 })();

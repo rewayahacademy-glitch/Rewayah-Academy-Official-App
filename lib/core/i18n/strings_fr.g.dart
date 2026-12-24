@@ -130,6 +130,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$journalSorties$fr journalSorties = Traductions$journalSorties$fr.internal(_root);
 	late final Traductions$calendrier$fr calendrier = Traductions$calendrier$fr.internal(_root);
 	late final Traductions$pause$fr pause = Traductions$pause$fr.internal(_root);
+	late final Traductions$choixCours$fr choixCours = Traductions$choixCours$fr.internal(_root);
 	late final Traductions$onboarding$fr onboarding = Traductions$onboarding$fr.internal(_root);
 	late final Traductions$whatsapp$fr whatsapp = Traductions$whatsapp$fr.internal(_root);
 	late final Traductions$ge$fr ge = Traductions$ge$fr.internal(_root);
@@ -5108,6 +5109,131 @@ class Traductions$pause$fr {
 	late final Traductions$pause$refus$fr refus = Traductions$pause$refus$fr.internal(_root);
 }
 
+// Path: choixCours
+class Traductions$choixCours$fr {
+	Traductions$choixCours$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les cours {dePrenom}'
+	String titre({required Object dePrenom}) => 'Les cours ${dePrenom}';
+
+	/// fr: 'Vos cours'
+	String get titreMoi => 'Vos cours';
+
+	/// fr: 'En classe, {prenom} apprend avec quelques élèves de son âge.'
+	String dit({required Object prenom}) => 'En classe, ${prenom} apprend avec quelques élèves de son âge.';
+
+	/// fr: 'En classe, {prenom} apprend avec quelques élèves de son âge.'
+	String ditElle({required Object prenom}) => 'En classe, ${prenom} apprend avec quelques élèves de son âge.';
+
+	/// fr: 'En classe, vous apprenez avec quelques autres élèves.'
+	String get ditMoi => 'En classe, vous apprenez avec quelques autres élèves.';
+
+	/// fr: 'En classe'
+	String get enClasse => 'En classe';
+
+	/// fr: '{prix} par mois'
+	String prixMois({required Object prix}) => '${prix} par mois';
+
+	/// fr: 'Votre prix jusqu'à fin {mois}. Ensuite, le prix public : {prix} par mois.'
+	String prixAccordePuis({required Object mois, required Object prix}) => 'Votre prix jusqu\'à fin ${mois}. Ensuite, le prix public : ${prix} par mois.';
+
+	/// fr: 'Accès offert jusqu'à fin {mois}. Ensuite, le prix public : {prix} par mois.'
+	String prixOffertPuis({required Object mois, required Object prix}) => 'Accès offert jusqu\'à fin ${mois}. Ensuite, le prix public : ${prix} par mois.';
+
+	/// fr: 'Le prix a changé : {prix} par mois. Vérifiez, puis envoyez de nouveau.'
+	String prixChange({required Object prix}) => 'Le prix a changé : ${prix} par mois. Vérifiez, puis envoyez de nouveau.';
+
+	/// fr: 'Le cours individuel a changé depuis votre lecture. Relisez-le, puis envoyez de nouveau.'
+	String get offreChangee => 'Le cours individuel a changé depuis votre lecture. Relisez-le, puis envoyez de nouveau.';
+
+	/// fr: 'Le même enseignant à chaque séance'
+	String get memeEnseignant => 'Le même enseignant à chaque séance';
+
+	/// fr: 'Cours individuel'
+	String get individuel => 'Cours individuel';
+
+	/// fr: 'Sur demande'
+	String get surDemande => 'Sur demande';
+
+	/// fr: 'Un enseignant pour {prenom}, sans autre élève'
+	String seul({required Object prenom}) => 'Un enseignant pour ${prenom}, sans autre élève';
+
+	/// fr: 'Une enseignante pour {prenom}, sans autre élève'
+	String seulElle({required Object prenom}) => 'Une enseignante pour ${prenom}, sans autre élève';
+
+	/// fr: 'Un enseignant pour vous, sans autre élève'
+	String get seulMoi => 'Un enseignant pour vous, sans autre élève';
+
+	/// fr: '(one) {{n} séance de {minutes} minutes par semaine} (other) {{n} séances de {minutes} minutes par semaine}'
+	String seances({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} séance de ${minutes} minutes par semaine',
+		other: '${n} séances de ${minutes} minutes par semaine',
+	);
+
+	/// fr: 'Demander un cours individuel'
+	String get demander => 'Demander un cours individuel';
+
+	/// fr: 'Un cours individuel pour {prenom}'
+	String titreIndividuel({required Object prenom}) => 'Un cours individuel pour ${prenom}';
+
+	/// fr: 'Un cours individuel pour vous'
+	String get titreIndividuelMoi => 'Un cours individuel pour vous';
+
+	/// fr: 'La classe reste ouverte : vous pourrez y revenir quand vous voulez.'
+	String get ditIndividuel => 'La classe reste ouverte : vous pourrez y revenir quand vous voulez.';
+
+	/// fr: 'Aux jours et à l'heure que vous proposez'
+	String get vosJours => 'Aux jours et à l\'heure que vous proposez';
+
+	/// fr: 'La direction cherche un enseignant libre'
+	String get cherche => 'La direction cherche un enseignant libre';
+
+	/// fr: 'Aucun délai n'est promis. Vous ne payez rien avec la demande : seulement quand l'enseignant est trouvé.'
+	String get chercheDetail => 'Aucun délai n\'est promis. Vous ne payez rien avec la demande : seulement quand l\'enseignant est trouvé.';
+
+	/// fr: 'Rester en classe'
+	String get rester => 'Rester en classe';
+
+	/// fr: 'Vous demandez un cours individuel. Après l'acceptation, vous proposez vos jours et votre heure, puis la direction cherche un enseignant.'
+	String get apres => 'Vous demandez un cours individuel. Après l\'acceptation, vous proposez vos jours et votre heure, puis la direction cherche un enseignant.';
+
+	/// fr: '(one) {Proposez {n} jour} (other) {Proposez {n} jours}'
+	String vosJoursQuestion({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Proposez ${n} jour',
+		other: 'Proposez ${n} jours',
+	);
+
+	/// fr: 'La direction cherche un enseignant libre à ces jours et à la même heure.'
+	String get vosJoursRaison => 'La direction cherche un enseignant libre à ces jours et à la même heure.';
+
+	/// fr: '(one) {{n} jour au plus : retirez-le pour en changer.} (other) {{n} jours au plus : retirez-en un pour en changer.}'
+	String joursMax({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} jour au plus : retirez-le pour en changer.',
+		other: '${n} jours au plus : retirez-en un pour en changer.',
+	);
+
+	/// fr: 'Séances'
+	String get recapSeances => 'Séances';
+
+	/// fr: 'Prix'
+	String get recapPrix => 'Prix';
+
+	/// fr: 'Enseignant trouvé'
+	String get suiteCree => 'Enseignant trouvé';
+
+	late final Traductions$choixCours$suivi$fr suivi = Traductions$choixCours$suivi$fr.internal(_root);
+
+	/// fr: 'Cours'
+	String get recapFormat => 'Cours';
+
+	/// fr: 'Individuel, sur demande'
+	String get recapIndividuel => 'Individuel, sur demande';
+}
+
 // Path: onboarding
 class Traductions$onboarding$fr {
 	Traductions$onboarding$fr.internal(this._root);
@@ -5795,6 +5921,7 @@ class Traductions$cy$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$cy$individuel$fr individuel = Traductions$cy$individuel$fr.internal(_root);
 	late final Traductions$cy$sources$fr sources = Traductions$cy$sources$fr.internal(_root);
 
 	/// fr: 'Demandes de créneaux'
@@ -21102,6 +21229,11 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Une demande de présentation standard a été reçue.'
 	String get demandePresentation => 'Une demande de présentation standard a été reçue.';
 
+	/// fr: 'Un enseignant est trouvé : votre cours individuel est prêt.'
+	String get coursIndividuelPret => 'Un enseignant est trouvé : votre cours individuel est prêt.';
+
+	late final Traductions$notifications$evenements$individuel$fr individuel = Traductions$notifications$evenements$individuel$fr.internal(_root);
+
 	/// fr: 'La classe est prête.'
 	String get classeValidee => 'La classe est prête.';
 
@@ -21179,6 +21311,9 @@ class Traductions$notifications$evenements$fr {
 
 	/// fr: 'Tout est prêt : votre classe, votre enseignant et votre premier cours sont confirmés.'
 	String get toutEstPretSoi => 'Tout est prêt : votre classe, votre enseignant et votre premier cours sont confirmés.';
+
+	/// fr: 'Tout est prêt : votre cours individuel, votre enseignant et votre première séance sont confirmés.'
+	String get toutEstPretSoiIndividuel => 'Tout est prêt : votre cours individuel, votre enseignant et votre première séance sont confirmés.';
 
 	/// fr: 'Tout est prêt pour {prenom} : consultez le suivi de la demande.'
 	String toutEstPretPour({required Object prenom}) => 'Tout est prêt pour ${prenom} : consultez le suivi de la demande.';
@@ -32618,6 +32753,45 @@ class Traductions$pause$refus$fr {
 	String get inconnu => 'La demande n\'est pas confirmée : il est possible qu\'elle ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
 }
 
+// Path: choixCours.suivi
+class Traductions$choixCours$suivi$fr {
+	Traductions$choixCours$suivi$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Recherche d'un enseignant'
+	String get recherche => 'Recherche d\'un enseignant';
+
+	/// fr: 'Cours confirmé'
+	String get confirme => 'Cours confirmé';
+
+	/// fr: 'La direction cherche un enseignant libre à vos jours et à votre heure. Vous ne payez rien pour l'instant.'
+	String get cherche => 'La direction cherche un enseignant libre à vos jours et à votre heure. Vous ne payez rien pour l\'instant.';
+
+	/// fr: 'La direction cherche un enseignant libre à tes jours et à ton heure.'
+	String get chercheTu => 'La direction cherche un enseignant libre à tes jours et à ton heure.';
+
+	/// fr: 'Un enseignant est trouvé.'
+	String get trouve => 'Un enseignant est trouvé.';
+
+	/// fr: 'Votre cours individuel est confirmé.'
+	String get confirmeFait => 'Votre cours individuel est confirmé.';
+
+	/// fr: 'Ton cours individuel est confirmé.'
+	String get confirmeFaitTu => 'Ton cours individuel est confirmé.';
+
+	/// fr: 'Le cours est confirmé quand un enseignant est trouvé.'
+	String get confirmeAVenir => 'Le cours est confirmé quand un enseignant est trouvé.';
+
+	/// fr: 'Son nom s'affiche ici dès que le cours est confirmé.'
+	String get enseignantAVenir => 'Son nom s\'affiche ici dès que le cours est confirmé.';
+
+	/// fr: 'L'enseignant et le premier cours sont connus.'
+	String get pretFait => 'L\'enseignant et le premier cours sont connus.';
+}
+
 // Path: onboarding.chapitres
 class Traductions$onboarding$chapitres$fr {
 	Traductions$onboarding$chapitres$fr.internal(this._root);
@@ -33829,6 +34003,12 @@ class Traductions$ge$codes$fr {
 	/// fr: 'La classe n'est pas créée : le serveur l'a refusée. Rechargez la liste et vérifiez les demandes.'
 	String get creation_impossible => 'La classe n\'est pas créée : le serveur l\'a refusée. Rechargez la liste et vérifiez les demandes.';
 
+	/// fr: 'Le cours n'est pas créé : le serveur l'a refusé. Rouvrez la demande et vérifiez-la.'
+	String get cours_impossible => 'Le cours n\'est pas créé : le serveur l\'a refusé. Rouvrez la demande et vérifiez-la.';
+
+	/// fr: 'Cet enseignant a déjà un cours à cet horaire. Choisissez-en un autre.'
+	String get enseignant_occupe => 'Cet enseignant a déjà un cours à cet horaire. Choisissez-en un autre.';
+
 	/// fr: 'Aucun autre créneau n'est proposé pour cette demande.'
 	String get aucune_contre_proposition => 'Aucun autre créneau n\'est proposé pour cette demande.';
 
@@ -34876,6 +35056,56 @@ class Traductions$vitrine$refus$fr {
 
 	/// fr: 'Cette place n'est plus proposée. Choisissez une autre place.'
 	String get autre => 'Cette place n\'est plus proposée. Choisissez une autre place.';
+}
+
+// Path: cy.individuel
+class Traductions$cy$individuel$fr {
+	Traductions$cy$individuel$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Cours individuels'
+	String get filtre => 'Cours individuels';
+
+	/// fr: '(one) {{n} cours individuel demandé} (other) {{n} cours individuels demandés}'
+	String attendent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} cours individuel demandé',
+		other: '${n} cours individuels demandés',
+	);
+
+	/// fr: 'Créer le cours individuel'
+	String get creer => 'Créer le cours individuel';
+
+	/// fr: 'Cours individuel créé'
+	String get fait => 'Cours individuel créé';
+
+	/// fr: 'Prix du cours'
+	String get prixCours => 'Prix du cours';
+
+	/// fr: 'Le cours est créé aux jours et à l'heure de la demande, l'élève y est placé et la famille est prévenue.'
+	String get contexte => 'Le cours est créé aux jours et à l\'heure de la demande, l\'élève y est placé et la famille est prévenue.';
+
+	/// fr: 'Du genre de l'élève et parlant la langue du cours. Ceux qui sont libres à cet horaire viennent d'abord.'
+	String get aideEnseignant => 'Du genre de l\'élève et parlant la langue du cours. Ceux qui sont libres à cet horaire viennent d\'abord.';
+
+	/// fr: 'Aucun enseignant pour ce cours'
+	String get videTitre => 'Aucun enseignant pour ce cours';
+
+	/// fr: 'Aucun enseignant actif n'est du genre de l'élève et ne parle la langue du cours. Accueillez-en un, ou parlez à la famille.'
+	String get videDetail => 'Aucun enseignant actif n\'est du genre de l\'élève et ne parle la langue du cours. Accueillez-en un, ou parlez à la famille.';
+
+	/// fr: 'Cet enseignant a déjà « {classe} » le {jour} à {heure} ({ville}). Choisissez-en un autre.'
+	String occupe({required Object classe, required Object jour, required Object heure, required Object ville}) => 'Cet enseignant a déjà « ${classe} » le ${jour} à ${heure} (${ville}). Choisissez-en un autre.';
+
+	late final Traductions$cy$individuel$etats$fr etats = Traductions$cy$individuel$etats$fr.internal(_root);
+
+	/// fr: 'Cours individuel créé depuis la demande de la famille'
+	String get motif => 'Cours individuel créé depuis la demande de la famille';
+
+	/// fr: 'Cours individuel créé. La famille est prévenue.'
+	String get succes => 'Cours individuel créé. La famille est prévenue.';
 }
 
 // Path: cy.sources
@@ -50834,6 +51064,9 @@ class Traductions$admin$chiffres$entonnoirEtapes$fr {
 	/// fr: 'Point de départ'
 	String get qDepart => 'Point de départ';
 
+	/// fr: 'Classe ou cours individuel'
+	String get qFormat => 'Classe ou cours individuel';
+
 	/// fr: 'Langue des explications'
 	String get qLangue => 'Langue des explications';
 
@@ -52096,6 +52329,63 @@ class Traductions$compte$tuteur$pageLegal$fr {
 
 	/// fr: 'Conditions et confidentialité'
 	String get textes => 'Conditions et confidentialité';
+}
+
+// Path: notifications.evenements.individuel
+class Traductions$notifications$evenements$individuel$fr {
+	Traductions$notifications$evenements$individuel$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un cours individuel vous est confié.'
+	String get confie => 'Un cours individuel vous est confié.';
+
+	/// fr: '{prenom} · {creneau}'
+	String confieAvec({required Object prenom, required Object creneau}) => '${prenom} · ${creneau}';
+
+	/// fr: 'Un enseignant est affecté à votre cours individuel.'
+	String get affecteSoi => 'Un enseignant est affecté à votre cours individuel.';
+
+	/// fr: 'Un enseignant est affecté au cours individuel d'un élève de votre foyer.'
+	String get affecteFoyer => 'Un enseignant est affecté au cours individuel d\'un élève de votre foyer.';
+
+	/// fr: 'L'enseignant du cours individuel a changé.'
+	String get enseignantChange => 'L\'enseignant du cours individuel a changé.';
+
+	/// fr: 'L'enseignant d'un de vos cours individuels a changé.'
+	String get enseignantChangeEnseignant => 'L\'enseignant d\'un de vos cours individuels a changé.';
+
+	/// fr: 'Vous êtes inscrit à un cours individuel.'
+	String get inscritSoi => 'Vous êtes inscrit à un cours individuel.';
+
+	/// fr: 'Un élève de votre foyer est inscrit à un cours individuel.'
+	String get inscritFoyer => 'Un élève de votre foyer est inscrit à un cours individuel.';
+
+	/// fr: 'Un élève est inscrit à un de vos cours individuels.'
+	String get inscritEnseignant => 'Un élève est inscrit à un de vos cours individuels.';
+
+	/// fr: 'Vous ne suivez plus ce cours individuel.'
+	String get retireSoi => 'Vous ne suivez plus ce cours individuel.';
+
+	/// fr: 'Un élève de votre foyer ne suit plus son cours individuel.'
+	String get retireFoyer => 'Un élève de votre foyer ne suit plus son cours individuel.';
+
+	/// fr: 'Un élève ne suit plus un de vos cours individuels.'
+	String get retireEnseignant => 'Un élève ne suit plus un de vos cours individuels.';
+
+	/// fr: 'L'horaire du cours individuel a changé.'
+	String get creneauChange => 'L\'horaire du cours individuel a changé.';
+
+	/// fr: 'Votre cours individuel est arrêté.'
+	String get arreteSoi => 'Votre cours individuel est arrêté.';
+
+	/// fr: 'Le cours individuel d'un élève de votre foyer est arrêté.'
+	String get arreteFoyer => 'Le cours individuel d\'un élève de votre foyer est arrêté.';
+
+	/// fr: 'Un de vos cours individuels est arrêté.'
+	String get arreteEnseignant => 'Un de vos cours individuels est arrêté.';
 }
 
 // Path: tuteur.accueil.autreAppareilFeuille
@@ -66510,6 +66800,27 @@ class Traductions$nomsDoubles$verif$lien$fr {
 
 	/// fr: 'frère ou sœur'
 	String get frereSoeur => 'frère ou sœur';
+}
+
+// Path: cy.individuel.etats
+class Traductions$cy$individuel$etats$fr {
+	Traductions$cy$individuel$etats$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Libre à cet horaire'
+	String get libre => 'Libre à cet horaire';
+
+	/// fr: 'N'a pas déclaré ces heures : demandez-lui avant de créer le cours'
+	String get horsDisponibilites => 'N\'a pas déclaré ces heures : demandez-lui avant de créer le cours';
+
+	/// fr: 'Déjà en cours à cet horaire'
+	String get pris => 'Déjà en cours à cet horaire';
+
+	/// fr: 'Ses heures de la semaine sont pleines'
+	String get heuresPleines => 'Ses heures de la semaine sont pleines';
 }
 
 // Path: cy.detail.genres

@@ -12,6 +12,7 @@ import '../../../core/domain/enums.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/i18n/villes_fuseau.dart';
 import '../../../core/magasin/version_magasin.dart';
+import '../../../core/offres/format_cours.dart';
 import '../../../core/offres/offre_horaire.dart';
 import '../../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../../core/theme/app_mouvement.dart';
@@ -508,7 +509,16 @@ CoquilleOnboarding interludeChemin(
                   style: textes.bodyMedium,
                 ),
                 Ecart.vSm,
-                Text(ch.horaires, style: textes.bodyMedium),
+                // Tous en cours individuel : la famille propose ses jours.
+                Text(
+                  q.apprenants.every(
+                        (ApprenantQuestionnaire a) =>
+                            a.format == FormatCours.individuel,
+                      )
+                      ? t.choixCours.apres
+                      : ch.horaires,
+                  style: textes.bodyMedium,
+                ),
               ],
             ),
           ),
@@ -901,6 +911,12 @@ class _FicheRecap extends StatelessWidget {
               ObjectifOnboarding.indecis => r.objectifs.indecis,
               null => '',
             },
+          ),
+          _LigneRecap(
+            gauche: t.choixCours.recapFormat,
+            droite: a.format == FormatCours.individuel
+                ? t.choixCours.recapIndividuel
+                : t.choixCours.enClasse,
             dernier: true,
           ),
         ],
