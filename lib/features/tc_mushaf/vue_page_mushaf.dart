@@ -69,7 +69,10 @@ class VuePageMushaf extends ConsumerWidget {
 
   /// Vrai dans le lecteur `/tc/mushaf` : la page sur son papier clair, cadre
   /// ferme, bornes dans la marge sur grand ecran ; le choix « Une page · Deux
-  /// pages » s'applique. Faux ailleurs : rien ne change.
+  /// pages » s'applique, et deux pages s'ouvrent des qu'elles gardent
+  /// [partMinimaleDoublePage] de leur taille. Faux ailleurs (le lecteur de la
+  /// demonstration d'accessibilite) : deux pages seulement si aucune ne
+  /// rapetisse.
   final bool lecteur;
 
   /// Un verset touche (le menu du verset) ; `null` : la page ne reagit pas au
@@ -99,15 +102,18 @@ class VuePageMushaf extends ConsumerWidget {
   static const double largeurMaximaleALaLargeur = AppPage.largeurLecture;
 
   /// Vrai quand la place tient deux pages lisibles en vis-a-vis.
-  static bool deuxPagesTiennent(BoxConstraints contraintes, Gabarit gabarit) =>
-      PlancheMushafVM.tientEnDoublePage(
-        largeurDisponible: contraintes.maxWidth - gabarit.gouttiere * 2,
-        hauteurDisponible: contraintes.maxHeight,
-        ecartEntrePages: AppSpacing.lg,
-        gabaritLarge: gabarit.estLarge,
-        partMinimale: partMinimaleDoublePage,
-        hauteurMinimale: hauteurMinimaleDoublePage,
-      );
+  static bool deuxPagesTiennent(
+    BoxConstraints contraintes,
+    Gabarit gabarit, {
+    double partMinimale = partMinimaleDoublePage,
+  }) => PlancheMushafVM.tientEnDoublePage(
+    largeurDisponible: contraintes.maxWidth - gabarit.gouttiere * 2,
+    hauteurDisponible: contraintes.maxHeight,
+    ecartEntrePages: AppSpacing.lg,
+    gabaritLarge: gabarit.estLarge,
+    partMinimale: partMinimale,
+    hauteurMinimale: hauteurMinimaleDoublePage,
+  );
 
   /// Vrai quand l'ouverture montre deux pages : elles tiennent, et la personne
   /// n'a pas choisi « Une page » ([affichage]).
@@ -118,9 +124,10 @@ class VuePageMushaf extends ConsumerWidget {
     BoxConstraints contraintes,
     Gabarit gabarit, {
     AffichagePagesMushaf? affichage,
+    double partMinimale = partMinimaleDoublePage,
   }) =>
       affichage != AffichagePagesMushaf.unePage &&
-      deuxPagesTiennent(contraintes, gabarit);
+      deuxPagesTiennent(contraintes, gabarit, partMinimale: partMinimale);
 
   /// Vrai quand une page seule se pose a la largeur de l'ecran et defile
   /// (telephone couche).
@@ -147,7 +154,12 @@ class VuePageMushaf extends ConsumerWidget {
       builder: (BuildContext context, BoxConstraints contraintes) {
         final bool doublePage =
             deuxPages ??
-            doublePageDans(contraintes, gabarit, affichage: affichage);
+            doublePageDans(
+              contraintes,
+              gabarit,
+              affichage: affichage,
+              partMinimale: lecteur ? partMinimaleDoublePage : 1,
+            );
 
         return _Feuilleteur(
           // Changer de forme d'ouverture change la numerotation des feuillets :

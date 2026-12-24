@@ -641,9 +641,23 @@ class _OuverturesAuDoigt extends StatefulWidget {
 }
 
 class _OuverturesAuDoigtEtat extends State<_OuverturesAuDoigt> {
-  late final PageController _feuillets = PageController(initialPage: _rang);
+  late final PageController _feuillets;
+
+  /// L'ouverture ou le feuilletage est, ou va.
+  late int _but;
+
+  /// Vrai pendant que [_suivre] prend la main : le tour qu'il interrompt finit
+  /// alors, et cette fin n'est pas un geste du doigt.
+  bool _prendLaMain = false;
 
   int get _rang => widget.debuts.indexOf(widget.debut);
+
+  @override
+  void initState() {
+    super.initState();
+    _but = _rang;
+    _feuillets = PageController(initialPage: _but);
+  }
 
   @override
   void didUpdateWidget(_OuverturesAuDoigt ancien) {
@@ -660,12 +674,14 @@ class _OuverturesAuDoigtEtat extends State<_OuverturesAuDoigt> {
     super.dispose();
   }
 
+  /// Rejoint le numero demande, meme au milieu d'un tour : deux touchers
+  /// rapproches tournent deux pages.
   void _suivre() {
-    if (!mounted || !_feuillets.hasClients) return;
-    final double ici = _feuillets.page!;
-    if (ici.round() == _rang) return;
+    if (!mounted || !_feuillets.hasClients || _but == _rang) return;
+    _but = _rang;
     final Duration duree = AppMouvement.duree(context, AppMouvement.navigation);
-    if ((_rang - ici).abs() > 1 || duree == Duration.zero) {
+    _prendLaMain = true;
+    if ((_rang - _feuillets.page!).abs() > 1 || duree == Duration.zero) {
       _feuillets.jumpToPage(_rang);
     } else {
       unawaited(
@@ -676,11 +692,14 @@ class _OuverturesAuDoigtEtat extends State<_OuverturesAuDoigt> {
         ),
       );
     }
+    _prendLaMain = false;
   }
 
   /// Le doigt a change d'ouverture : le numero et les fleches le disent.
   void _dire(int rang) {
-    if (rang != _rang) widget.onAller(widget.debuts[rang]);
+    if (_prendLaMain || rang == _rang) return;
+    _but = rang;
+    widget.onAller(widget.debuts[rang]);
   }
 
   @override
