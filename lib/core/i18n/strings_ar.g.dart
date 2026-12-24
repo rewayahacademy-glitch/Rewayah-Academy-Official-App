@@ -20536,20 +20536,20 @@ class _Traductions$enseignant$journee$sesEleves$ar extends Traductions$enseignan
 	@override String get pasArrivee => 'لم تصل بعد';
 	@override String get onReprend => 'نستأنف من';
 	@override String page({required Object page}) => 'الصفحة ⁨${page}⁩';
-	@override String pageSourate({required Object page, required Object sourate}) => 'الصفحة ⁨${page}⁩، ${sourate}';
+	@override String pageSourate({required Object page, required Object sourate}) => 'الصفحة ⁨${page}⁩، ⁨${sourate}⁩';
 	@override String get vuAujourdhui => 'آخر مرة: اليوم';
-	@override String vuJour({required Object jour}) => 'آخر مرة: ${jour}';
-	@override String vuDate({required Object jour, required Object mois}) => 'آخر مرة: ⁨${jour}⁩ ${mois}';
+	@override String vuJour({required Object jour}) => 'آخر مرة: ⁨${jour}⁩';
+	@override String vuDate({required Object jour, required Object mois}) => 'آخر مرة: ⁨${jour}⁩ ⁨${mois}⁩';
 	@override String get commence => 'بدأ درسك.';
 	@override String depuis({required Object duree}) => 'منذ ⁨${duree}⁩';
 	@override String get aRenforcerElle => 'تحتاج إلى تقوية';
 	@override String attendent({required num n, required Object prenoms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: '${prenoms}',
-		one: '${prenoms} ينتظرك.',
-		two: '${prenoms} ينتظرانك.',
-		few: '${prenoms} ينتظرونك.',
-		many: '${prenoms} ينتظرونك.',
-		other: '${prenoms} ينتظرونك.',
+		zero: '⁨${prenoms}⁩',
+		one: '⁨${prenoms}⁩ ينتظرك.',
+		two: '⁨${prenoms}⁩ ينتظرانك.',
+		few: '⁨${prenoms}⁩ ينتظرونك.',
+		many: '⁨${prenoms}⁩ ينتظرونك.',
+		other: '⁨${prenoms}⁩ ينتظرونك.',
 	);
 	@override String attendentNombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا أحد ينتظرك.',
