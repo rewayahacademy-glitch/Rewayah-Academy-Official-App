@@ -424,6 +424,16 @@ const Set<String> _motsLatinsAdmis = <String>{
   'GDPR',
   'ICO',
   'Stripe',
+  // Les services payes, nommes sous chaque depense de « Nos prix » (directeur,
+  // 23/12/2026 : « il faut lister tout ce qu'on paie »).
+  'Wise',
+  'LiveKit',
+  'Supabase',
+  'Vercel',
+  'Cloudflare',
+  'Resend',
+  'Workspace',
+  'Telnyx',
   // Les fournisseurs d'IA nommes par la politique de confidentialite
   // (juridique.confidentialite.s6), gardes en lettres latines dans toutes les
   // langues.

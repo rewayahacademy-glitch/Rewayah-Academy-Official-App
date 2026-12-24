@@ -12981,7 +12981,8 @@ class _Traductions$argent$transparence$en extends Traductions$argent$transparenc
 
 	// Translations
 	@override String get titre => 'Our prices, in full transparency';
-	@override String get lien => 'Our prices, in full transparency';
+	@override String get lien => 'See our prices, in full transparency';
+	@override String base({required Object total}) => 'These percentages are based on ${total} students. We are not there yet: today, the academy is not profitable.';
 	@override String get intro => 'Here is what becomes of each student payment, item by item, in percentages.';
 	@override String get repartitionTitre => 'Where each payment goes';
 	@override String version({required Object date}) => 'Estimate for the prices in force from ${date}.';
@@ -12989,6 +12990,8 @@ class _Traductions$argent$transparence$en extends Traductions$argent$transparenc
 	@override String get virgule => '.';
 	@override String get total => 'Total';
 	@override late final _Traductions$argent$transparence$postes$en postes = _Traductions$argent$transparence$postes$en._(_root);
+	@override String enseignantParPublic({required Object enfant, required Object adulte, required Object moyenne}) => '${enfant}% for a child, ${adulte}% for an adult; ${moyenne}% on average';
+	@override late final _Traductions$argent$transparence$details$en details = _Traductions$argent$transparence$details$en._(_root);
 	@override String posteSemantique({required Object poste, required Object part}) => '${poste}: ${part} of the student\'s payment';
 	@override String estimation({required Object enfants, required Object adultes}) => 'These percentages are an estimate, calculated for ${enfants} children and ${adultes} adults, each at full price and present at every session. They are reviewed with each new version of the prices.';
 	@override String get magasinsTitre => 'Why the app is not on the App Store or Google Play';
@@ -27062,6 +27065,24 @@ class _Traductions$argent$transparence$postes$en extends Traductions$argent$tran
 	@override String get administration => 'Academy administration';
 	@override String get impotSocietes => 'Corporate tax';
 	@override String get benefice => 'Academy profit';
+}
+
+// Path: argent.transparence.details
+class _Traductions$argent$transparence$details$en extends Traductions$argent$transparence$details$fr {
+	_Traductions$argent$transparence$details$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get fraisCarteChange => 'Stripe, which takes card payments';
+	@override String get fraisEnvoiPaie => 'Wise, which pays our teachers';
+	@override String get visioconference => 'The video classroom (LiveKit)';
+	@override String get applicationHebergement => 'Database, accounts and messages (Supabase); paid hosting for the app and the website (Vercel); the website\'s name';
+	@override String get emails => 'Emails from the app (Resend) and from the academy (Google Workspace)';
+	@override String get stockage => 'The app\'s files (Cloudflare)';
+	@override String get comptabilite => 'Keeping the academy\'s books';
+	@override String get developpement => 'Building the app and keeping it running';
+	@override String get administration => 'Running the academy; the London company, with its address and annual filing; the phone number (Telnyx)';
 }
 
 // Path: com.socle.composants

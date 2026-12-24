@@ -1,6 +1,6 @@
 // TRANSPARENCE : « Nos prix, en toute transparence ». La repartition vient du
 // port (jamais ecrite dans l'ecran), en pourcentages seulement ; les cinq etats
-// ; le lien depuis le Foyer ; deux captures (390 et 1366) quand CAPTURE_DIR est
+// ; le lien depuis le Foyer ; les captures (390, 1280, 1440) quand CAPTURE_DIR est
 // donne.
 
 import 'dart:async';
@@ -48,10 +48,14 @@ Future<void> _monter(
   WidgetTester tester,
   PortPolitiqueFamille port, {
   bool horsLigne = false,
+  TextDirection direction = TextDirection.ltr,
 }) async {
   await tester.pumpWidget(
     hote(
-      NosPrixPage(onRetour: () {}),
+      Directionality(
+        textDirection: direction,
+        child: NosPrixPage(onRetour: () {}),
+      ),
       surcharges: <Override>[
         sansPersonneConnectee(),
         portPolitiqueFamilleProvider.overrideWithValue(port),
@@ -68,6 +72,13 @@ Future<void> _monter(
 void main() {
   final PolitiqueFamille demo = DonneesFinanceDemo.politiqueFamille;
 
+  // Les langues se chargent hors de l'horloge simulee d'un `testWidgets`.
+  setUpAll(() async {
+    await LocaleSettings.setLocale(AppLocale.ar);
+    await LocaleSettings.setLocale(AppLocale.en);
+    await LocaleSettings.setLocale(AppLocale.fr);
+  });
+
   test('une part en pour mille se dit au dixieme', () {
     expect(partEnPourcent(470), '47 %');
     expect(partEnPourcent(11), '1,1 %');
@@ -81,8 +92,52 @@ void main() {
     for (final PartPoste p in r.postes) {
       expect(find.text(libellePoste(p.poste)), findsOneWidget);
     }
-    expect(find.text('47 %'), findsOneWidget);
-    expect(find.text('14,9 %'), findsOneWidget);
+    // La moyenne servie ; dessous, la part pour un enfant et pour un adulte.
+    expect(find.text('46 %'), findsOneWidget);
+    expect(
+      find.text(
+        t.argent.transparence.enseignantParPublic(
+          enfant: '45',
+          adulte: '47',
+          moyenne: '46',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        '45 % pour un élève enfant, 47 % pour un élève adulte ; '
+        '46 % en moyenne',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('15,9 %'), findsOneWidget);
+    // Chaque depense nomme ce qui est paye ; le benefice et l'impot n'ont que
+    // leur ligne.
+    for (final PartPoste p in r.postes) {
+      final String? detail = detailPoste(p, r);
+      if (p.poste == PosteRepartition.benefice ||
+          p.poste == PosteRepartition.impotSocietes) {
+        expect(detail, isNull);
+      } else {
+        expect(find.text(detail!), findsOneWidget, reason: '${p.poste}');
+      }
+    }
+    for (final String nom in <String>[
+      'LiveKit',
+      'Supabase',
+      'Vercel',
+      'Cloudflare',
+      'Resend',
+      'Google Workspace',
+      'Telnyx',
+      'Stripe',
+      'Wise',
+    ]) {
+      expect(find.textContaining(nom), findsOneWidget, reason: nom);
+    }
+    // En tete : la base du calcul, et la verite sur la rentabilite.
+    expect(find.text(t.argent.transparence.base(total: 100)), findsOneWidget);
     expect(find.text(t.argent.transparence.total), findsOneWidget);
     expect(find.text('100 %'), findsOneWidget);
     expect(
@@ -123,7 +178,11 @@ void main() {
     );
     await _monter(tester, _Port(() async => autre));
     expect(find.text('50 %'), findsNWidgets(2));
-    expect(find.text('47 %'), findsNothing);
+    expect(find.text('46 %'), findsNothing);
+    // Le serveur ne rend pas encore la part par public : la page ne l'invente
+    // pas.
+    final RepartitionPaiement rendue = autre.repartition!;
+    expect(detailPoste(rendue.postes.first, rendue), isNull);
     expect(
       find.text(t.argent.transparence.estimation(enfants: 30, adultes: 70)),
       findsOneWidget,
@@ -202,11 +261,30 @@ void main() {
     expect(ouvertures, 1);
   });
 
+  testWidgets('etroit, arabe, texte double : rien ne deborde, un seul '
+      'defilement', (WidgetTester tester) async {
+    LocaleSettings.setLocaleSync(AppLocale.ar);
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _monter(
+      tester,
+      _Port(() async => demo),
+      direction: TextDirection.rtl,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(Scrollable), findsOneWidget);
+  });
+
   group('captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     for (final (String nom, Size taille) in <(String, Size)>[
       ('390', const Size(390, 1900)),
-      ('1366', const Size(1366, 1300)),
+      ('1280', const Size(1280, 1700)),
+      ('1440', const Size(1440, 1700)),
     ]) {
       testWidgets('capture $nom', (WidgetTester tester) async {
         masquerRubanDebug();
@@ -216,6 +294,25 @@ void main() {
         await _monter(tester, _Port(() async => demo));
         await tester.pumpAndSettle();
         await capturerVue(tester, 'nos-prix-$nom');
+      });
+    }
+    for (final AppLocale langue in <AppLocale>[AppLocale.ar, AppLocale.en]) {
+      testWidgets('capture 390 ${langue.name}', (WidgetTester tester) async {
+        LocaleSettings.setLocaleSync(langue);
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+        masquerRubanDebug();
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(390, 1900);
+        addTearDown(tester.view.reset);
+        await _monter(
+          tester,
+          _Port(() async => demo),
+          direction: langue == AppLocale.ar
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+        );
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'nos-prix-390-${langue.name}');
       });
     }
   });
