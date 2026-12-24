@@ -99,7 +99,7 @@ Mesuré sur une base neuve, avec toutes les autres migrations de `main` d'abord 
 
 - Analyse et vérificateurs verts ; textes et code généré refaits sans écart.
 - **Essais des dossiers touchés** (la salle, les livres, la Bibliothèque, l'accès, les textes, les outils), sur `main` `84e83518b` : 393 fichiers, 6 948 essais passent, 0 échec ; 844 sautés d'office, ce sont ceux qui prennent des images. Ceux des livres, de la Bibliothèque et des outils, rejoués sur `157edf198` : 1 404 passent, 0 échec. La dernière tête, `1d5879061`, n'ajoute que la migration de Juz 'Amma, son essai et les écrits.
-- **Le reste de la suite** (1 700 fichiers), lancé juste avant la correction des pages : encore en cours à 4 h 56 UTC, 1 160 fichiers joués, 0 échec. Le résultat complet s'écrira ici.
+- **Tout le reste de la suite** : 1 700 fichiers, 21 164 essais passent, 0 échec ; 11 802 sautés d'office, presque tous des prises d'images. Lancé sur `fa9b12fa2`, juste avant la correction des pages de Juz 'Amma ; les essais des livres ont été rejoués après.
 - **Base, comme le contrôle automatique** : 827 migrations sur une base neuve, puis les 290 scénarios nommés et les 230 de la liste, tous verts, ceux des livres et de Juz 'Amma compris. `scenarios_livres_classe.sql` et `scenarios_juz_amma_ouvert.sql` sont ajoutés à la liste que le contrôle automatique rejoue (`supabase/tests/scenarios_rattrapes.txt`).
 - Pages : une page sur dix-sept, peinte par l'application, est comparée à l'original (0,56 % de points différents au plus) ; chaque caractère de chaque page existe dans sa police.
 
