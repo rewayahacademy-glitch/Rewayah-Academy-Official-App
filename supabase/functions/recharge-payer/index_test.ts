@@ -1,8 +1,16 @@
 // GAINS (06/11/2026) : la chauffe ne cree rien ; l'appelant se lit dans un
 // jeton dont la signature est verifiee (`auth.getClaims`), jamais decode seul.
 
-import { assertEquals } from 'jsr:@std/assert@1'
-import { gerer, identiteVerifiee, parametresRattrapage, signalementLisible } from './index.ts'
+import { assertEquals, assertRejects } from 'jsr:@std/assert@1'
+import {
+  autresPaiementsOuverts,
+  fermerAutrePaiement,
+  gerer,
+  identiteVerifiee,
+  parametresFermeture,
+  parametresRattrapage,
+  signalementLisible,
+} from './index.ts'
 
 type Reponse = { data: { claims: { sub?: unknown; email?: unknown } } | null; error: unknown }
 
@@ -113,3 +121,47 @@ Deno.test('H1 signalement : etape et message obligatoires, bornes, caracteres de
   assertEquals(signalementLisible({ commandeId: 'pas un uuid', etape: 'e', message: 'm' })!.commande, '')
 })
 
+
+Deno.test('S1a : une base d avant le lot ne nomme aucun autre paiement', () => {
+  assertEquals(autresPaiementsOuverts(undefined), [])
+  assertEquals(autresPaiementsOuverts(null), [])
+  assertEquals(autresPaiementsOuverts([{ commandeId: 'c1', session: 'cs_live_a' }, { commandeId: 'c2' }, null]), [
+    { commandeId: 'c1', session: 'cs_live_a' },
+  ])
+})
+
+Deno.test('S1a : une session inconnue de Stripe compte comme fermee ; une panne remonte', async () => {
+  const refuse = (code?: string) => ({
+    retrieve: () => Promise.reject(Object.assign(new Error('refus'), code ? { code } : {})),
+    expire: () => Promise.resolve(null),
+  })
+  assertEquals(await fermerAutrePaiement(refuse('resource_missing'), 'cs_test_a'), 'remplacer')
+  await assertRejects(() => fermerAutrePaiement(refuse(), 'cs_live_a'))
+})
+
+Deno.test('S1a : un autre paiement deja paye n est pas ferme, un paiement ouvert l est', async () => {
+  const expirees: string[] = []
+  const sessions = (status: string, payment_status: string) => ({
+    retrieve: () => Promise.resolve({ status, payment_status }),
+    expire: (id: string) => {
+      expirees.push(id)
+      return Promise.resolve(null)
+    },
+  })
+  assertEquals(await fermerAutrePaiement(sessions('complete', 'paid'), 'cs_live_a'), 'payee')
+  assertEquals(await fermerAutrePaiement(sessions('complete', 'unpaid'), 'cs_live_b'), 'en_cours')
+  assertEquals(expirees, [])
+  assertEquals(await fermerAutrePaiement(sessions('open', 'unpaid'), 'cs_live_c'), 'remplacer')
+  assertEquals(expirees, ['cs_live_c'])
+})
+
+Deno.test('S1a : la fermeture notee ne credite rien et porte le mode de la session', () => {
+  const p = parametresFermeture({ commandeId: 'c1', session: 'cs_live_a' })
+  assertEquals([p.p_type, p.p_environnement, p.p_montant, p.p_statut_paiement], [
+    'checkout.session.expired',
+    'live',
+    null,
+    null,
+  ])
+  assertEquals(parametresFermeture({ commandeId: 'c1', session: 'cs_test_a' }).p_environnement, 'test')
+})
