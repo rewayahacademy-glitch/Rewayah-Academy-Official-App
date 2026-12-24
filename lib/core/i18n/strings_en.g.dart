@@ -12993,7 +12993,8 @@ class _Traductions$argent$transparence$en extends Traductions$argent$transparenc
 	@override String enseignantParPublic({required Object enfant, required Object adulte, required Object moyenne}) => '${enfant}% for a child, ${adulte}% for an adult; ${moyenne}% on average';
 	@override late final _Traductions$argent$transparence$details$en details = _Traductions$argent$transparence$details$en._(_root);
 	@override String posteSemantique({required Object poste, required Object part}) => '${poste}: ${part} of the student\'s payment';
-	@override String estimation({required Object enfants, required Object adultes}) => 'These percentages are an estimate, calculated for ${enfants} children and ${adultes} adults, each at full price and present at every session. They are reviewed with each new version of the prices.';
+	@override String get rangement => 'These shares are an estimate. The London company, the phone number and the academy\'s emails are counted under the closest item.';
+	@override String estimation({required Object enfants, required Object adultes}) => 'We counted ${enfants} children and ${adultes} adults, each paying full price and attending every session. We go over the figures again whenever our prices change.';
 	@override String get magasinsTitre => 'Why the app is not on the App Store or Google Play';
 	@override String get magasinsPhrase => 'Those stores take 15 to 30% of every payment. The academy cannot bear these fees without raising its prices. Payment is therefore made on the web.';
 	@override String get taxesTitre => 'Taxes';
@@ -13001,7 +13002,7 @@ class _Traductions$argent$transparence$en extends Traductions$argent$transparenc
 	@override String get hausseTitre => 'Prices may rise';
 	@override String get haussePhrase => 'Our prices depend on the cost of the services we use and on inflation. If these costs rise, the academy will have to adjust its prices. It will warn you before the next payment, and you may stop if the new price does not suit you.';
 	@override String get montantsTitre => 'The exact amounts';
-	@override String get montantsPhrase => 'This page gives percentages only: amounts change every month with the number of students. Anyone who wants the exact amounts can ask the administration.';
+	@override String get montantsPhrase => 'This page gives percentages only: amounts change every month with the number of students. Anyone who wants the exact amounts can ask the management.';
 	@override String get indisponibleTitre => 'The price breakdown cannot be read';
 	@override String get indisponiblePhrase => 'It will be shown here as soon as it is available.';
 	@override String get erreurTitre => 'The price breakdown could not be read';
@@ -27077,7 +27078,7 @@ class _Traductions$argent$transparence$details$en extends Traductions$argent$tra
 	@override String get fraisCarteChange => 'Stripe, which takes card payments';
 	@override String get fraisEnvoiPaie => 'Wise, which pays our teachers';
 	@override String get visioconference => 'The video classroom (LiveKit)';
-	@override String get applicationHebergement => 'Database, accounts and messages (Supabase); paid hosting for the app and the website (Vercel); the website\'s name';
+	@override String get applicationHebergement => 'Database, accounts and messages (Supabase); paid hosting for the app and the website (Vercel); the AI assistant (Claude, by Anthropic); the website\'s name; bank fees';
 	@override String get emails => 'Emails from the app (Resend) and from the academy (Google Workspace)';
 	@override String get stockage => 'The app\'s files (Cloudflare)';
 	@override String get comptabilite => 'Keeping the academy\'s books';

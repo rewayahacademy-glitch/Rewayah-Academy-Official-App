@@ -27379,8 +27379,11 @@ class Traductions$argent$transparence$fr {
 	/// fr: '{poste} : {part} du paiement de l'élève'
 	String posteSemantique({required Object poste, required Object part}) => '${poste} : ${part} du paiement de l\'élève';
 
-	/// fr: 'Ces pourcentages sont une estimation, calculée pour {enfants} enfants et {adultes} adultes, chacun au plein tarif et présent à chaque séance. Ils sont revus à chaque nouvelle version des prix.'
-	String estimation({required Object enfants, required Object adultes}) => 'Ces pourcentages sont une estimation, calculée pour ${enfants} enfants et ${adultes} adultes, chacun au plein tarif et présent à chaque séance. Ils sont revus à chaque nouvelle version des prix.';
+	/// fr: 'Ces parts sont une estimation. La société à Londres, le numéro de téléphone et les courriels de l'académie sont rangés dans la ligne la plus proche.'
+	String get rangement => 'Ces parts sont une estimation. La société à Londres, le numéro de téléphone et les courriels de l\'académie sont rangés dans la ligne la plus proche.';
+
+	/// fr: 'Le calcul compte {enfants} enfants et {adultes} adultes, chacun au plein tarif et présent à chaque séance. Il est revu à chaque nouvelle version des prix.'
+	String estimation({required Object enfants, required Object adultes}) => 'Le calcul compte ${enfants} enfants et ${adultes} adultes, chacun au plein tarif et présent à chaque séance. Il est revu à chaque nouvelle version des prix.';
 
 	/// fr: 'Pourquoi l'application n'est pas sur l'App Store ni sur Google Play'
 	String get magasinsTitre => 'Pourquoi l\'application n\'est pas sur l\'App Store ni sur Google Play';
@@ -55490,8 +55493,8 @@ class Traductions$argent$transparence$details$fr {
 	/// fr: 'La salle vidéo des cours (LiveKit)'
 	String get visioconference => 'La salle vidéo des cours (LiveKit)';
 
-	/// fr: 'Base de données, comptes et messages (Supabase) ; hébergement de l'application et du site, offre payante (Vercel) ; nom du site'
-	String get applicationHebergement => 'Base de données, comptes et messages (Supabase) ; hébergement de l\'application et du site, offre payante (Vercel) ; nom du site';
+	/// fr: 'Base de données, comptes et messages (Supabase) ; hébergement de l'application et du site, offre payante (Vercel) ; assistant IA (Claude, d'Anthropic) ; nom du site ; frais de banque'
+	String get applicationHebergement => 'Base de données, comptes et messages (Supabase) ; hébergement de l\'application et du site, offre payante (Vercel) ; assistant IA (Claude, d\'Anthropic) ; nom du site ; frais de banque';
 
 	/// fr: 'Courriels de l'application (Resend) et courriels de l'académie (Google Workspace)'
 	String get emails => 'Courriels de l\'application (Resend) et courriels de l\'académie (Google Workspace)';

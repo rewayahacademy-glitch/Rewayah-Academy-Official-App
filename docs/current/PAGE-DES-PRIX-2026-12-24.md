@@ -26,11 +26,13 @@ parts exactes sont écrites dessous.
 
 | Personne | Lien « Voir nos prix, en toute transparence » |
 | :--- | :--- |
-| Parent, téléphone | Foyer, sous les soldes (nouveau) ; Compte, section Paiements (nouveau) |
-| Parent, tablette et ordinateur | Foyer, sous « Vue financière du foyer » (existant) ; Compte, section Paiements (nouveau) |
+| Parent, téléphone | Foyer, sous les soldes (nouveau), **absent d'un Foyer sans élève** ; Compte, section Paiements (nouveau) |
+| Parent, tablette et ordinateur | Foyer, sous « Vue financière du foyer » (existant), **seulement si les finances sont lisibles** ; Compte, section Paiements (nouveau) |
 | Élève adulte | « Mes paiements », en bas (existant) ; Compte, section Paiements (nouveau) |
-| Enfant | Aucun |
+| Enfant | Aucun ; l'adresse directe le ramène à son accueil |
 | Version des magasins (Google Play, App Store) | Aucun, et l'adresse reste fermée : règle des magasins et décision du 23/12 (`MAGASINS/00-LIRE-D-ABORD.md`). Ce blocage n'est pas levé |
+
+Le Compte couvre les deux cas où le Foyer ne montre pas le lien : sa ligne ne dépend ni des élèves, ni des finances.
 
 ## Chaque chose payée, et sa ligne
 
@@ -41,12 +43,19 @@ Aucune ligne n'est ajoutée : chaque nom est rattaché à une ligne qui a déjà
 | Frais de paiement par carte et de change | Stripe |
 | Frais d'envoi de la paie | Wise |
 | Visioconférence | LiveKit |
-| Application et hébergement | Supabase, Vercel (offre payante), nom du site |
+| Application et hébergement | Supabase, Vercel (offre payante), assistant IA (Claude, d'Anthropic), nom du site, frais de banque : le contenu de cette ligne dans la source du directeur (`sources-directeur-2026-10/OFFRE_ET_TARIFS_2026-10-18.md`) |
 | E-mails | Resend, Google Workspace |
 | Stockage des fichiers | Cloudflare |
 | Comptabilité, Développement | Une phrase, aucun fournisseur |
 | Administration | Gestion, société à Londres (adresse, déclaration annuelle), numéro de téléphone (Telnyx) |
 | Impôt, Bénéfice | Leur ligne seule |
+
+Sous la liste, la page dit que ces parts sont une estimation, et que la société à Londres, le numéro de téléphone et les
+courriels de l'académie sont rangés dans la ligne la plus proche.
+
+**À qui demander les montants exacts** : à la direction, dans les trois langues (« la direction », « the management »,
+« الإدارة »). Le français et l'anglais disaient « l'administration » ; l'arabe disait déjà « الإدارة », le mot de
+l'application pour la direction.
 
 ## Non prouvé, à décider
 
@@ -65,6 +74,7 @@ Aucune ligne n'est ajoutée : chaque nom est rattaché à une ligne qui a déjà
 | Lien vers les prix, Foyer au téléphone | absent → sous les soldes | « Ça doit être facile pour elles de la voir » |
 | Lien vers les prix, Compte | absent → section Paiements | la même |
 | Phrase en tête de la page | absente → deux phrases | « tu dis que tant qu'on n'a pas atteint 100 élèves, on n'est pas rentable » |
+| Phrase sous la liste | estimation seule → estimation, et ce qui est rangé dans la ligne la plus proche | la même que ci-dessous |
 | Texte sous chaque dépense | absent → ce qui est payé | « il faut lister tout ce qu'on paie » |
 
 Rien d'autre ne se déplace. Captures : `captures/E2E/PAGE-DES-PRIX/`.

@@ -4,9 +4,12 @@
 // aucun (`docs/current/MAGASINS/00-LIRE-D-ABORD.md`).
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/magasin/version_magasin.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
@@ -17,9 +20,15 @@ import 'package:rewayah_academy/features/foyer/nos_prix_page.dart';
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
-import '../../router/support_routeur.dart' show lieu, stabiliser;
+import '../../router/support_routeur.dart';
+import '../../support/demo/finance_demo.dart';
+import '../../support/harnais.dart';
 import '../accueil_adulte/support_accueil_adulte_route.dart';
 import '../compte/support_compte.dart';
+
+final Override _finances = portPaiementsFoyerProvider.overrideWithValue(
+  const PaiementsFoyerFinanceDemo(JeuFoyerFinance.tousFinances),
+);
 
 void main() {
   tearDown(VersionMagasin.poserPourEssai);
@@ -102,6 +111,57 @@ void main() {
     expect(lieu(routeur), Routes.tuteurCompte);
   });
 
+  for (final InterfaceMode interface in <InterfaceMode>[
+    InterfaceMode.standard,
+    InterfaceMode.enfant,
+  ]) {
+    testWidgets('enfant (${interface.name}) : aucune ligne dans son Compte, '
+        'les adresses directes le ramenent a son accueil', (
+      WidgetTester tester,
+    ) async {
+      Future<GoRouter> ouvrir(String? depart) => monterRouteur(
+        tester,
+        depart,
+        source: FausseSourceSession(
+          sessionActive(AppRole.student, mode: interface),
+        ),
+        taille: const Size(390, 2400),
+        interface: interface,
+      );
+      final GoRouter routeur = await ouvrir(null);
+      await stabiliser(tester);
+      final String accueil = lieu(routeur);
+      expect(accueil, startsWith(Routes.eleve));
+
+      routeur.go(Routes.compte);
+      await stabiliser(tester);
+      expect(lieu(routeur), Routes.compte);
+      expect(find.byKey(cleLigneNosPrix), findsNothing);
+      expect(find.text(t.argent.transparence.lien), findsNothing);
+
+      for (final String adresse in <String>[
+        Routes.eleveFinancesPrix,
+        Routes.tuteurFoyerPrix,
+      ]) {
+        routeur.go(adresse);
+        await stabiliser(tester);
+        expect(find.byType(NosPrixPage), findsNothing, reason: adresse);
+        expect(lieu(routeur), accueil, reason: adresse);
+      }
+    });
+  }
+
+  testWidgets('ordinateur, Foyer : le lien est sous « Vue financiere » quand '
+      'les finances sont lisibles', (WidgetTester tester) async {
+    await monterCompte(
+      tester,
+      depart: Routes.tuteurFoyer,
+      taille: const Size(1280, 900),
+      surcharges: <Override>[_finances],
+    );
+    expect(find.text(t.argent.transparence.lien), findsOneWidget);
+  });
+
   testWidgets('version des magasins : aucun lien vers les prix', (
     WidgetTester tester,
   ) async {
@@ -125,12 +185,17 @@ void main() {
     ]) {
       for (final Size taille in <Size>[
         const Size(390, 1300),
-        const Size(1280, 900),
+        const Size(1280, 1100),
       ]) {
         final String cas = 'lien-$nom-${taille.width.toInt()}';
         testWidgets(cas, (WidgetTester tester) async {
           masquerRubanDebug();
-          await monterCompte(tester, depart: depart, taille: taille);
+          await monterCompte(
+            tester,
+            depart: depart,
+            taille: taille,
+            surcharges: <Override>[_finances],
+          );
           await capturerVue(tester, cas);
         });
       }

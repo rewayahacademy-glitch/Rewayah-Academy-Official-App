@@ -247,6 +247,8 @@ class _Contenu extends StatelessWidget {
           ),
         ),
         Ecart.vSm,
+        Text(t.argent.transparence.rangement, style: note),
+        Ecart.vXs,
         TexteToutLire.portion(
           t.argent.transparence.estimation(
             enfants: repartition.baseElevesEnfants,

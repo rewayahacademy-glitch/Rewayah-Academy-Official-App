@@ -14084,7 +14084,8 @@ class _Traductions$argent$transparence$ar extends Traductions$argent$transparenc
 	@override String enseignantParPublic({required Object enfant, required Object adulte, required Object moyenne}) => '⁨${enfant}⁩ ٪ عن الطالب الطفل، ⁨${adulte}⁩ ٪ عن الطالب من الكبار، والمتوسط ⁨${moyenne}⁩ ٪';
 	@override late final _Traductions$argent$transparence$details$ar details = _Traductions$argent$transparence$details$ar._(_root);
 	@override String posteSemantique({required Object poste, required Object part}) => '⁨${poste}⁩: ⁨${part}⁩ من دفعة الطالب';
-	@override String estimation({required Object enfants, required Object adultes}) => 'هذه النسب تقديرية، حُسبت على أساس ⁨${enfants}⁩ من الأطفال و⁨${adultes}⁩ من الكبار، يدفع كلٌّ منهم السعر الكامل ويحضر كل الحصص. ونراجعها كلما تغيّرت الأسعار.';
+	@override String get rangement => 'هذه النسب تقديرية. وقد أدرجنا الشركة في لندن ورقم الهاتف وبريد الأكاديمية ضمن أقرب بند إليها.';
+	@override String estimation({required Object enfants, required Object adultes}) => 'بُني الحساب على ⁨${enfants}⁩ من الأطفال و⁨${adultes}⁩ من الكبار، يدفع كلٌّ منهم السعر الكامل ويحضر كل الحصص. ونراجعه كلما تغيّرت الأسعار.';
 	@override String get magasinsTitre => 'لماذا لا يوجد التطبيق على App Store ولا على Google Play';
 	@override String get magasinsPhrase => 'تأخذ هذه المتاجر من 15 إلى 30 ٪ من كل دفعة. ولا تستطيع الأكاديمية تحمّل هذه الرسوم دون رفع أسعارها. لذلك يتم الدفع عبر الويب.';
 	@override String get taxesTitre => 'الضرائب';
@@ -30031,7 +30032,7 @@ class _Traductions$argent$transparence$details$ar extends Traductions$argent$tra
 	@override String get fraisCarteChange => 'تستلم ⁨Stripe⁩ المدفوعات بالبطاقة';
 	@override String get fraisEnvoiPaie => 'تصل أجور المعلّمين عن طريق ⁨Wise⁩';
 	@override String get visioconference => 'قاعة الدروس بالفيديو (⁨LiveKit⁩)';
-	@override String get applicationHebergement => 'قاعدة البيانات والحسابات والرسائل (⁨Supabase⁩)، واستضافة التطبيق والموقع باشتراك مدفوع (⁨Vercel⁩)، واسم الموقع';
+	@override String get applicationHebergement => 'قاعدة البيانات والحسابات والرسائل (⁨Supabase⁩)، واستضافة التطبيق والموقع باشتراك مدفوع (⁨Vercel⁩)، والمساعد الذكي (⁨Claude⁩ من ⁨Anthropic⁩)، واسم الموقع، ورسوم البنك';
 	@override String get emails => 'رسائل التطبيق (⁨Resend⁩) وبريد الأكاديمية (⁨Google Workspace⁩)';
 	@override String get stockage => 'حفظ ملفات التطبيق (⁨Cloudflare⁩)';
 	@override String get comptabilite => 'مسك حسابات الأكاديمية';

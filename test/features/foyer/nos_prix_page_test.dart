@@ -136,6 +136,8 @@ void main() {
     ]) {
       expect(find.textContaining(nom), findsOneWidget, reason: nom);
     }
+    expect(find.textContaining('Anthropic'), findsOneWidget);
+    expect(find.text(t.argent.transparence.rangement), findsOneWidget);
     // En tete : la base du calcul, et la verite sur la rentabilite.
     expect(find.text(t.argent.transparence.base(total: 100)), findsOneWidget);
     expect(find.text(t.argent.transparence.total), findsOneWidget);
