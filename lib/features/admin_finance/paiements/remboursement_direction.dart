@@ -27,11 +27,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/admin/personnes_modifiees.dart';
+import '../../../core/capacites/capacite_indisponible.dart';
 import '../../../core/capacites/port_demandes_remboursement.dart';
 import '../../../core/capacites/port_remboursements_direction.dart';
 import '../../../core/capacites/port_validations_finance.dart';
 import '../../../core/finance/format_montant.dart';
 import '../../../core/finance/montant.dart';
+import '../../../core/fraicheur/avis_ephemere.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/reseau/service_reseau.dart';
 import '../../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -434,6 +436,13 @@ class RemboursementDirect extends GesteRemboursement {
       change = true;
     } on RefusRemboursement catch (e) {
       await _refuserSansRaison(e, paiement);
+    } on CapaciteIndisponible {
+      // Sans demande enregistree, rien n'a pu partir.
+      if (_envoiSansRaison == null) {
+        message = t.remboursement.direction.manque.panne;
+      } else {
+        inconnue = true;
+      }
     } on Object {
       inconnue = true;
     } finally {
@@ -442,7 +451,33 @@ class RemboursementDirect extends GesteRemboursement {
       if (!libere) {
         if (!inconnue) auRepos();
         notifyListeners();
+      } else {
+        _direEnHaut(paiement);
       }
+    }
+  }
+
+  /// La feuille s'est fermee pendant l'envoi : l'issue se dit en haut de
+  /// l'ecran. Quand elle est inconnue, « Reessayer » n'est plus la : la phrase
+  /// dit ou regarder, elle ne promet pas de reprise.
+  void _direEnHaut(PaiementRemboursable paiement) {
+    final p = t.admin.finance.pai;
+    final AvisEphemereControleur avis = _portee.read(
+      avisEphemereProvider.notifier,
+    );
+    switch (issueSansRaison) {
+      case IssueRemboursement.envoye || IssueRemboursement.rembourse:
+        avis.reussite('${p.rembEnvoyeTitre}. ${p.rembEnvoyePhrase}');
+      case IssueRemboursement.refuse:
+        avis.echec('${p.rembRefuseTitre}. ${p.rembRefusePhrase}');
+      case null:
+        avis.echec(
+          message ??
+              p.rembInconnuFerme(
+                montant: formaterMontant(paiement.propose),
+                prenom: prenom,
+              ),
+        );
     }
   }
 
