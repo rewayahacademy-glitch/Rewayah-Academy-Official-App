@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres_classe/lignes_page.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
@@ -13,7 +14,8 @@ import '../../core/widgets/etat_de_page.dart';
 import '../../core/widgets/skeleton.dart';
 import '../tc_mushaf/police_mushaf.dart';
 import 'libelles_livre_classe.dart';
-import 'peintre_page_livre.dart';
+import 'page_peinte.dart';
+import 'regard_page.dart';
 
 /// Une page d'un livre de classe : la meme dans la Bibliotheque et dans la
 /// salle, pour l'enseignant et pour l'eleve.
@@ -28,6 +30,9 @@ class PageLivreClasse extends ConsumerWidget {
     required this.reglage,
     required this.numero,
     super.key,
+    this.voisine,
+    this.regard,
+    this.onRegard,
   });
 
   /// Le livre.
@@ -38,6 +43,16 @@ class PageLivreClasse extends ConsumerWidget {
 
   /// Le numero de la page dans le livre, celui qui est ecrit en bas.
   final int numero;
+
+  /// La page d'a cote, quand deux sont sous les yeux.
+  final int? voisine;
+
+  /// Comment la personne regarde la page, dans son lecteur ; `null` en salle : on
+  /// la regarde ensemble, elle ne repond pas au doigt.
+  final RegardPage? regard;
+
+  /// Change ce regard ; `null` pour une page qui attend son tour.
+  final ChangerLeRegard? onRegard;
 
   /// La cle de l'attente (tests, captures).
   static const Key chargementKey = ValueKey<String>('page-livre-chargement');
@@ -76,7 +91,20 @@ class PageLivreClasse extends ConsumerWidget {
       key: contenuKey,
       container: true,
       label: lieuDeLaPage(ref, volet.partie, lu, version, page),
-      child: _PagePeinte(livre: lu, page: page),
+      child: PagePeinte(
+        livre: lu,
+        page: page,
+        vue: switch (regard) {
+          final RegardPage regard => (
+            aLire: PageALire.de(livre, lu, version, page),
+            numero: numero,
+            voisine: voisine,
+            regard: regard,
+            changer: onRegard,
+          ),
+          null => null,
+        },
+      ),
     );
   }
 }
@@ -121,69 +149,6 @@ class PagePasArrivee extends ConsumerWidget {
       },
       pleineLargeur: false,
       niveau: NiveauAction.secondaire,
-    ),
-  );
-}
-
-/// La page peinte, et ce qu'elle dit pour un lecteur d'ecran. Elle garde ses
-/// textes composes le temps d'etre a l'ecran.
-class _PagePeinte extends StatefulWidget {
-  const _PagePeinte({required this.livre, required this.page});
-
-  final LivreLu livre;
-  final PageLue page;
-
-  @override
-  State<_PagePeinte> createState() => _PagePeinteEtat();
-}
-
-class _PagePeinteEtat extends State<_PagePeinte> {
-  final TextesPageLivre _textes = TextesPageLivre();
-
-  bool _sombre = false;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Une page sans couleurs sombres reste claire : rien a recomposer.
-    final bool sombre =
-        widget.livre.sombres != null &&
-        Theme.of(context).brightness == Brightness.dark;
-    if (sombre != _sombre) _textes.liberer();
-    _sombre = sombre;
-  }
-
-  @override
-  void didUpdateWidget(_PagePeinte ancien) {
-    super.didUpdateWidget(ancien);
-    if (!identical(ancien.page, widget.page)) _textes.liberer();
-  }
-
-  @override
-  void dispose() {
-    _textes.liberer();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: AspectRatio(
-      aspectRatio: widget.livre.largeur / widget.livre.hauteur,
-      child: Semantics(
-        label: widget.livre.texteDe(widget.page),
-        textDirection: TextDirection.rtl,
-        child: RepaintBoundary(
-          child: CustomPaint(
-            isComplex: true,
-            painter: PeintrePageLivre(
-              livre: widget.livre,
-              page: widget.page,
-              textes: _textes,
-              sombre: _sombre,
-            ),
-          ),
-        ),
-      ),
     ),
   );
 }

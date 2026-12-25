@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../core/livres_classe/lignes_page.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/theme/app_typography.dart';
 
@@ -17,10 +18,14 @@ class PeintrePageLivre extends CustomPainter {
     required this.page,
     required this.textes,
     this.sombre = false,
+    this.sans = const <OrdreDessin>{},
   });
 
   /// Vrai sur un ecran sombre ([LivreLu.sombres]).
   final bool sombre;
+
+  /// Ce qui ne se peint pas ici : les mots que [PeintrePassages] cache.
+  final Set<OrdreDessin> sans;
 
   /// Le livre : ses couleurs, ses styles, ses dessins partages.
   final LivreLu livre;
@@ -33,23 +38,35 @@ class PeintrePageLivre extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas
-      ..save()
-      ..clipRect(Offset.zero & size)
-      ..scale(size.width / livre.largeur, size.height / livre.hauteur);
-    _suite(canvas, page.ordres);
+    _aLaPage(canvas, size);
+    _suite(
+      canvas,
+      sans.isEmpty
+          ? page.ordres
+          : page.ordres.where((OrdreDessin o) => !sans.contains(o)),
+    );
     canvas.restore();
   }
+
+  /// Compte dans les unites de la page, jusqu'au `restore`.
+  void _aLaPage(Canvas canvas, Size size) => canvas
+    ..save()
+    ..clipRect(Offset.zero & size)
+    ..scale(size.width / livre.largeur, size.height / livre.hauteur);
 
   @override
   bool shouldRepaint(PeintrePageLivre ancien) =>
       !identical(ancien.page, page) ||
       !identical(ancien.livre, livre) ||
+      !identical(ancien.sans, sans) ||
       ancien.sombre != sombre;
 
   late final List<Color> _couleurs = livre.couleursDe(sombre: sombre);
 
-  void _suite(Canvas canvas, List<OrdreDessin> ordres) {
+  /// La couleur du papier : le premier ordre est le fond de la page.
+  Color get papier => _couleurs[(page.ordres.first as OrdreRect).peinture.fond];
+
+  void _suite(Canvas canvas, Iterable<OrdreDessin> ordres) {
     for (final OrdreDessin o in ordres) {
       switch (o) {
         case OrdreForme():
@@ -187,6 +204,133 @@ class PeintrePageLivre extends CustomPainter {
   }
 }
 
+/// Peint ce qui se recite dans une page, chaque passage plus ou moins visible.
+/// D'un mot cache, il reste un trait a sa place : on voit combien il y en a, pas
+/// lesquels.
+class PeintrePassages extends CustomPainter {
+  /// Cree le peintre ; [visible] dit, de 0 a 1, ou en est chaque passage.
+  PeintrePassages({
+    required this.peintre,
+    required this.passages,
+    required this.visible,
+    required this.trait,
+    required Listenable anime,
+  }) : super(repaint: anime);
+
+  /// Le peintre de la page : ses textes, ses couleurs.
+  final PeintrePageLivre peintre;
+
+  /// Les passages de la page.
+  final List<PassageLu> passages;
+
+  /// De 0, cache, a 1, montre.
+  final double Function(int rang) visible;
+
+  /// La couleur d'un trait.
+  final Color trait;
+
+  /// Le trait, en parts de la taille du mot : sous sa ligne d'ecriture.
+  static const double _sousLeMot = 0.08;
+  static const double _epaisseur = 0.05;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    peintre._aLaPage(canvas, size);
+    for (final (int i, PassageLu p) in passages.indexed) {
+      final double v = visible(i);
+      if (v < 1) _traits(canvas, p, 1 - v);
+      if (v > 0) {
+        if (v < 1) {
+          canvas.saveLayer(null, Paint()..color = trait.withValues(alpha: v));
+        }
+        peintre._suite(canvas, p.ordres);
+        if (v < 1) canvas.restore();
+      }
+    }
+    canvas.restore();
+  }
+
+  void _traits(Canvas canvas, PassageLu p, double force) {
+    for (final OrdreTexte mot in <OrdreTexte>[...p.mots, ...p.lecture]) {
+      final double taille = peintre.livre.styles[mot.style].taille;
+      final double large = peintre.textes.largeur(
+        peintre.livre,
+        mot,
+        peintre._couleurs,
+      );
+      final Offset milieu = mot.ancre + Offset(0, taille * _sousLeMot);
+      final Offset demi = Offset((large - taille * _epaisseur) / 2, 0);
+      canvas.drawLine(
+        milieu - demi,
+        milieu + demi,
+        Paint()
+          ..color = trait.withValues(alpha: trait.a * force)
+          ..strokeWidth = taille * _epaisseur
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(PeintrePassages ancien) =>
+      !identical(ancien.passages, passages) ||
+      ancien.trait != trait ||
+      ancien.peintre.shouldRepaint(peintre);
+}
+
+/// Le voile d'une ligne a la fois : la page s'efface un peu, sauf la ligne
+/// claire.
+class PeintreVoile extends CustomPainter {
+  /// Cree le peintre.
+  PeintreVoile({
+    required this.voile,
+    required this.largeur,
+    required this.papier,
+    required Listenable anime,
+  }) : super(repaint: anime);
+
+  /// Ou en est le voile, de 0 a 1 : hors de la ligne claire, et sur elle.
+  final ({double dehors, double dedans, RRect? claire}) Function() voile;
+
+  /// La largeur de la page, dans ses unites.
+  final double largeur;
+
+  /// La couleur du papier.
+  final Color papier;
+
+  /// Assez pour ne plus attirer l'oeil ; on devine encore la page.
+  static const double force = 0.76;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final (:double dehors, :double dedans, :RRect? claire) = voile();
+    if (dehors == 0 && dedans == 0) return;
+    final double k = size.width / largeur;
+    final RRect page = RRect.fromRectAndRadius(
+      Offset.zero & (size / k),
+      Radius.zero,
+    );
+    canvas
+      ..save()
+      ..scale(k);
+    if (claire == null) {
+      canvas.drawRRect(page, _encre(dehors));
+    } else {
+      canvas
+        ..drawDRRect(page, claire, _encre(dehors))
+        ..drawRRect(claire, _encre(dedans));
+    }
+    canvas.restore();
+  }
+
+  Paint _encre(double part) =>
+      Paint()..color = papier.withValues(alpha: force * part);
+
+  @override
+  bool shouldRepaint(PeintreVoile ancien) =>
+      ancien.papier != papier || ancien.largeur != largeur;
+}
+
 /// Les textes composes d'une page, liberes avec elle.
 class TextesPageLivre {
   final Map<(String, int), TextPainter> _composes =
@@ -208,13 +352,7 @@ class TextesPageLivre {
     OrdreTexte o,
     List<Color> couleurs,
   ) {
-    final String dessine = o.dessine;
-    final TextPainter t = _composes[(dessine, o.style)] ??= _composer(
-      livre,
-      dessine,
-      livre.styles[o.style],
-      couleurs,
-    );
+    final TextPainter t = _compose(livre, o, couleurs);
     t.paint(
       canvas,
       o.ancre -
@@ -222,6 +360,20 @@ class TextesPageLivre {
             t.width / 2,
             t.computeDistanceToActualBaseline(TextBaseline.alphabetic),
           ),
+    );
+  }
+
+  /// La largeur de [o], dans les unites de la page.
+  double largeur(LivreLu livre, OrdreTexte o, List<Color> couleurs) =>
+      _compose(livre, o, couleurs).width;
+
+  TextPainter _compose(LivreLu livre, OrdreTexte o, List<Color> couleurs) {
+    final String dessine = o.dessine;
+    return _composes[(dessine, o.style)] ??= _composer(
+      livre,
+      dessine,
+      livre.styles[o.style],
+      couleurs,
     );
   }
 

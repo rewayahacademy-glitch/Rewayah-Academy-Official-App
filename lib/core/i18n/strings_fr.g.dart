@@ -7316,6 +7316,30 @@ class Traductions$livresClasse$fr {
 
 	/// fr: 'Une femme'
 	String get femme => 'Une femme';
+
+	/// fr: 'Réciter'
+	String get reciter => 'Réciter';
+
+	/// fr: 'Cacher les mots pour réciter'
+	String get reciterDetail => 'Cacher les mots pour réciter';
+
+	/// fr: 'Montrer'
+	String get montrer => 'Montrer';
+
+	/// fr: 'Montrer tous les mots'
+	String get montrerDetail => 'Montrer tous les mots';
+
+	/// fr: 'Un appui montre le verset'
+	String get reciterVersets => 'Un appui montre le verset';
+
+	/// fr: 'Un appui montre la parole'
+	String get reciterParoles => 'Un appui montre la parole';
+
+	/// fr: 'Verset {numero}, caché'
+	String versetCache({required Object numero}) => 'Verset ${numero}, caché';
+
+	/// fr: 'Parole cachée'
+	String get paroleCachee => 'Parole cachée';
 }
 
 // Path: reprendre

@@ -3770,6 +3770,14 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get fille => 'A girl';
 	@override String get homme => 'A man';
 	@override String get femme => 'A woman';
+	@override String get reciter => 'Recite';
+	@override String get reciterDetail => 'Hide the words to recite';
+	@override String get montrer => 'Show';
+	@override String get montrerDetail => 'Show all the words';
+	@override String get reciterVersets => 'Tap to show the verse';
+	@override String get reciterParoles => 'Tap to show the words';
+	@override String versetCache({required Object numero}) => 'Verse ${numero}, hidden';
+	@override String get paroleCachee => 'Hidden words';
 }
 
 // Path: reprendre

@@ -576,11 +576,16 @@ class LivreLu {
     return fin == 0 ? 1 : fin;
   }
 
-  /// Ce que la page dit, dans l'ordre : pour un lecteur d'ecran.
-  String texteDe(PageLue page) {
+  /// Ce que la page dit, dans l'ordre : pour un lecteur d'ecran. [sans] : ce qui
+  /// est cache, et ne se lit pas.
+  String texteDe(
+    PageLue page, {
+    Set<OrdreDessin> sans = const <OrdreDessin>{},
+  }) {
     final List<String> mots = <String>[];
     void lire(List<OrdreDessin> suite) {
       for (final OrdreDessin o in suite) {
+        if (sans.contains(o)) continue;
         switch (o) {
           case OrdreTexte(:final String texte):
             mots.add(texte);

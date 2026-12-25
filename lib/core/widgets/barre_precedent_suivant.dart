@@ -40,11 +40,16 @@ class BarrePrecedentSuivant extends StatelessWidget {
     this.etendue = true,
     this.actives = true,
     this.encrePosition,
+    this.action,
     super.key,
   });
 
   /// La position courante, au centre (« 12 / 604 »).
   final String position;
+
+  /// Un geste de la page ouverte, a cote de la position (« Jouer » dans un
+  /// livre de lettres). `null` : rien ne change.
+  final Widget? action;
 
   /// Ce que le lecteur d'ecran annonce pour la position (« Page 12 sur 604 »).
   /// Par defaut, [position].
@@ -128,7 +133,16 @@ class BarrePrecedentSuivant extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: centre,
+              child: action == null
+                  ? centre
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Flexible(child: centre),
+                        Ecart.hMd,
+                        action!,
+                      ],
+                    ),
             ),
           )
         else

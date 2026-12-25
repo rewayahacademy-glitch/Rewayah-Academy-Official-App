@@ -24565,7 +24565,15 @@
     "garcon": "A boy",
     "fille": "A girl",
     "homme": "A man",
-    "femme": "A woman"
+    "femme": "A woman",
+    "reciter": "Recite",
+    "reciterDetail": "Hide the words to recite",
+    "montrer": "Show",
+    "montrerDetail": "Show all the words",
+    "reciterVersets": "Tap to show the verse",
+    "reciterParoles": "Tap to show the words",
+    "versetCache": "Verse {numero}, hidden",
+    "paroleCachee": "Hidden words"
   },
   "reprendre": {
     "titre": "Resume",

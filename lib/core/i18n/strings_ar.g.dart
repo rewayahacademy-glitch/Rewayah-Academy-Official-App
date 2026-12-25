@@ -3905,6 +3905,14 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get fille => 'بنت';
 	@override String get homme => 'رجل';
 	@override String get femme => 'امرأة';
+	@override String get reciter => 'تسميع';
+	@override String get reciterDetail => 'إخفاء الكلمات للتسميع';
+	@override String get montrer => 'إظهار';
+	@override String get montrerDetail => 'إظهار كلّ الكلمات';
+	@override String get reciterVersets => 'المسْ لتظهر الآية';
+	@override String get reciterParoles => 'المسْ ليظهر الذكر';
+	@override String versetCache({required Object numero}) => 'الآية ⁨${numero}⁩، مخفيّة';
+	@override String get paroleCachee => 'ذكر مخفيّ';
 }
 
 // Path: reprendre

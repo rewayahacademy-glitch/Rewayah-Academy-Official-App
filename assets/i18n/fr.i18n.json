@@ -24553,7 +24553,15 @@
     "garcon": "Un garçon",
     "fille": "Une fille",
     "homme": "Un homme",
-    "femme": "Une femme"
+    "femme": "Une femme",
+    "reciter": "Réciter",
+    "reciterDetail": "Cacher les mots pour réciter",
+    "montrer": "Montrer",
+    "montrerDetail": "Montrer tous les mots",
+    "reciterVersets": "Un appui montre le verset",
+    "reciterParoles": "Un appui montre la parole",
+    "versetCache": "Verset {numero}, caché",
+    "paroleCachee": "Parole cachée"
   },
   "reprendre": {
     "titre": "Reprendre",

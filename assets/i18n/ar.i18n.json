@@ -25936,7 +25936,15 @@
     "garcon": "ولد",
     "fille": "بنت",
     "homme": "رجل",
-    "femme": "امرأة"
+    "femme": "امرأة",
+    "reciter": "تسميع",
+    "reciterDetail": "إخفاء الكلمات للتسميع",
+    "montrer": "إظهار",
+    "montrerDetail": "إظهار كلّ الكلمات",
+    "reciterVersets": "المسْ لتظهر الآية",
+    "reciterParoles": "المسْ ليظهر الذكر",
+    "versetCache": "الآية ⁨{numero}⁩، مخفيّة",
+    "paroleCachee": "ذكر مخفيّ"
   },
   "reprendre": {
     "titre": "متابعة القراءة",
