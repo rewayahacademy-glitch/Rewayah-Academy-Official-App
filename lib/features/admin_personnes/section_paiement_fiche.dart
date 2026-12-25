@@ -213,7 +213,11 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
   Widget build(BuildContext context) {
     final p = t.admin.ficheEleve.paiement;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    final (String, TonEtat) etat = _etat(_p.etat);
+    // Un paiement a verifier passe avant « À payer », que la section dessous
+    // contredirait ; clos, il rend l'etat du serveur.
+    final (String, TonEtat) etat = _enVerification
+        ? (p.aVerifier.pastille, TonEtat.avertissement)
+        : _etat(_p.etat);
     final String? facture = _valeurFacture();
     final String? remise = _valeurRemise();
     Widget ligne(String cle, String valeur) => Padding(

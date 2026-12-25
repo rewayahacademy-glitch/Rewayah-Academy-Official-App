@@ -36878,6 +36878,7 @@ class _Traductions$admin$ficheEleve$paiement$aVerifier$ar extends Traductions$ad
 
 	// Translations
 	@override String get titre => 'دفعات بحاجة إلى التحقق';
+	@override String get pastille => 'بحاجة إلى التحقق';
 	@override String ouvert({required Object reference, required Object depuis, required Object recu, required Object demande}) => 'الدفعة ⁨${reference}⁩ بحاجة إلى التحقق منذ ⁨${depuis}⁩: وصل ⁨${recu}⁩ والمطلوب ⁨${demande}⁩.';
 	@override String ouvertSansSomme({required Object reference, required Object depuis, required Object demande}) => 'الدفعة ⁨${reference}⁩ بحاجة إلى التحقق منذ ⁨${depuis}⁩: المبلغ الذي وصل لا يطابق المطلوب، وهو ⁨${demande}⁩.';
 	@override String get essai => 'دفعة تجريبية، بلا مال حقيقي.';

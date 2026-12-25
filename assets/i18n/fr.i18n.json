@@ -8186,6 +8186,7 @@
         "rienPhrase": "Aucune facture ne reste à payer ce mois-ci.",
         "aVerifier": {
           "titre": "Paiements à vérifier",
+          "pastille": "À vérifier",
           "ouvert": "Paiement {reference} à vérifier depuis le {depuis}\u00a0: {recu} reçus au lieu de {demande}.",
           "ouvertSansSomme": "Paiement {reference} à vérifier depuis le {depuis}\u00a0: la somme reçue ne correspond pas aux {demande} demandés.",
           "essai": "Paiement d'essai, sans argent réel.",

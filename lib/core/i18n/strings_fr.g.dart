@@ -71072,6 +71072,9 @@ class Traductions$admin$ficheEleve$paiement$aVerifier$fr {
 	/// fr: 'Paiements à vérifier'
 	String get titre => 'Paiements à vérifier';
 
+	/// fr: 'À vérifier'
+	String get pastille => 'À vérifier';
+
 	/// fr: 'Paiement {reference} à vérifier depuis le {depuis} : {recu} reçus au lieu de {demande}.'
 	String ouvert({required Object reference, required Object depuis, required Object recu, required Object demande}) => 'Paiement ${reference} à vérifier depuis le ${depuis} : ${recu} reçus au lieu de ${demande}.';
 

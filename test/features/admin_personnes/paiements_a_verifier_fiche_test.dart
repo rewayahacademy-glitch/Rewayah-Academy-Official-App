@@ -18,6 +18,7 @@ import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/widgets/status_pill.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/feuille_confirmation.dart';
 import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
@@ -374,6 +375,37 @@ void main() {
       expect(find.text(v.demandePhrase), findsOneWidget);
       expect(find.text(t.admin.ficheEleve.paiement.rienPhrase), findsNothing);
     });
+
+    for (final (String cas, Map<String, dynamic> change, bool ouvert)
+        in <(String, Map<String, dynamic>, bool)>[
+          ('ouvert', const <String, dynamic>{}, true),
+          (
+            'clos',
+            const <String, dynamic>{
+              'clos_le': '2026-12-25T10:00:00Z',
+              'clos_comment': 'motif',
+            },
+            false,
+          ),
+        ]) {
+      testWidgets('l etat du paiement ne contredit pas la section : $cas', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          _Port(<Map<String, dynamic>>[
+            <String, dynamic>{..._ouvert, ...change},
+          ]),
+        );
+        final StatusPill pastille = tester.widget<StatusPill>(
+          find.byKey(SectionPaiementFiche.cleEtat),
+        );
+        expect(
+          pastille.libelle,
+          ouvert ? 'À vérifier' : t.admin.ficheEleve.paiement.aPayer,
+        );
+      });
+    }
 
     testWidgets('regarder n ecrit rien', (WidgetTester tester) async {
       final _Port port = _Port(<Map<String, dynamic>>[_ouvert]);

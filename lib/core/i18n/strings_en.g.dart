@@ -35459,6 +35459,7 @@ class _Traductions$admin$ficheEleve$paiement$aVerifier$en extends Traductions$ad
 
 	// Translations
 	@override String get titre => 'Payments to check';
+	@override String get pastille => 'To check';
 	@override String ouvert({required Object reference, required Object depuis, required Object recu, required Object demande}) => 'Payment ${reference} to check since ${depuis}: ${recu} received; the amount due was ${demande}.';
 	@override String ouvertSansSomme({required Object reference, required Object depuis, required Object demande}) => 'Payment ${reference} to check since ${depuis}: the amount received does not match the ${demande} due.';
 	@override String get essai => 'Test payment, no real money.';
