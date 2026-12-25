@@ -52,6 +52,7 @@ import 'languette_reprise.dart';
 import 'menu_verset_mushaf.dart';
 import 'navigation_coran_feuille.dart';
 import 'preferences_mushaf.dart';
+import 'sous_titre_lecture.dart';
 import 'textes_lecteur_coran.dart';
 import 'vue_focus_classe.dart';
 import 'vue_page_mushaf.dart';
@@ -402,11 +403,12 @@ class _MushafPageEtat extends ConsumerState<MushafPage>
   void _asseoir(PositionLecture place) {
     if (!mounted) return;
     final int? sue = _positionPersonnelle?.page;
-    if (place.page == sue) return;
+    final int ici = ref.read(lectureCoranProvider).page;
+    // Elle y est deja : ce qu'on lui propose reste.
+    if (place.page == sue || sue != null && place.page == ici) return;
     final ControleurLectureCoran lecture = ref.read(
       lectureCoranProvider.notifier,
     );
-    final int ici = ref.read(lectureCoranProvider).page;
     setState(() {
       _positionPersonnelle = place;
       if (_demandee || widget.sessionId != null) {
@@ -556,6 +558,8 @@ class _MushafPageEtat extends ConsumerState<MushafPage>
       EtatLectureCoran apres,
     ) {
       if (avant?.page == apres.page && avant?.origine == apres.origine) return;
+      // Celle qu'on quitte ne se garde pas a la place de celle qui arrive.
+      if (avant?.page != apres.page) _lue = null;
       if (apres.origine == OrigineNavigation.personnelle) _surPageTournee();
     });
     final EtatLectureCoran etat = ref.watch(lectureCoranProvider);
@@ -649,6 +653,10 @@ class _MushafPageEtat extends ConsumerState<MushafPage>
           _planifierEnregistrement();
         }
 
+        // En seance, chacun suit la classe : rien ne change.
+        final String? enfant = widget.sessionId == null
+            ? _lecture.enfant
+            : null;
         final Widget commandes = _Commandes(
           key: MushafPage.commandesKey,
           compact: compact,
@@ -670,6 +678,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage>
               : _avecRetour(
                   _Entete(
                     key: MushafPage.enteteKey,
+                    enfant: enfant,
                     vue: vue,
                     mode: mode,
                     deuxPages: deuxOffertes,
@@ -691,6 +700,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage>
                 _avecRetour(
                   _EnteteCompact(
                     key: MushafPage.enteteKey,
+                    enfant: enfant,
                     vue: vue,
                     mode: mode,
                     deuxPages: deuxOffertes,
@@ -1025,6 +1035,7 @@ String? plageVersets(PageMushafVM? vue) {
 /// de place a l'ecran.
 class _Entete extends ConsumerWidget {
   const _Entete({
+    required this.enfant,
     required this.vue,
     required this.mode,
     required this.deuxPages,
@@ -1036,6 +1047,9 @@ class _Entete extends ConsumerWidget {
     this.onMarquePage,
     super.key,
   });
+
+  /// Voir [LectureCoran.enfant].
+  final String? enfant;
 
   /// Vrai quand « Deux pages » est offert ([MushafPage.deuxPagesOffertes]).
   final bool deuxPages;
@@ -1082,8 +1096,9 @@ class _Entete extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        Text(
-          <String>[
+        SousTitreDeLecture(
+          enfant: enfant,
+          lieu: <String>[
             t.commun.formats.pageSur(
               page: '${vue?.numero ?? 1}',
               total: '${vue?.nombrePages ?? pagesMushafMedine}',
@@ -1093,10 +1108,7 @@ class _Entete extends ConsumerWidget {
             // Les rendus a versets : la reference passe ici, plus devant chaque
             // verset.
             if (mode != ModeRenduCoran.mushaf) ?plageVersets(vue),
-          ].join(' . '),
-          style: palette.inkMuted.applyTo(
-            AppTypography.tabulaire(textes.bodySmall ?? const TextStyle()),
-          ),
+          ].join(enfant == null ? ' . ' : SousTitreDeLecture.entre),
         ),
       ],
     );
@@ -1201,6 +1213,7 @@ class _Entete extends ConsumerWidget {
 /// nom de la sourate. Taille plafonnee ([MushafPage.plafonner]).
 class _EnteteCompact extends StatefulWidget {
   const _EnteteCompact({
+    required this.enfant,
     required this.vue,
     required this.mode,
     required this.deuxPages,
@@ -1214,6 +1227,8 @@ class _EnteteCompact extends StatefulWidget {
     super.key,
   });
 
+  /// Voir [LectureCoran.enfant].
+  final String? enfant;
   final PageMushafVM? vue;
   final ModeRenduCoran mode;
 
@@ -1274,21 +1289,25 @@ class _EnteteCompactEtat extends State<_EnteteCompact> {
             Row(
               children: <Widget>[
                 Expanded(
-                  // Le nom de la sourate, sur une ligne, jamais coupe : au plus
-                  // etroit il se reduit.
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        sourate?.nom ?? t.eleve.coran.titre,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: palette.inkStrong.applyTo(
-                          textes.titleMedium ?? const TextStyle(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      // Le nom de la sourate, sur une ligne, jamais coupe : au
+                      // plus etroit il se reduit.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          sourate?.nom ?? t.eleve.coran.titre,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: palette.inkStrong.applyTo(
+                            textes.titleMedium ?? const TextStyle(),
+                          ),
                         ),
                       ),
-                    ),
+                      SousTitreDeLecture(enfant: widget.enfant),
+                    ],
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),

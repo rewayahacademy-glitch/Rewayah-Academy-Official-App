@@ -29,6 +29,8 @@ class PlaceLecture {
     this.zoom,
     this.avecUnParent = false,
     this.aEnvoyer = false,
+    this.vue,
+    this.ailleurs,
   });
 
   /// Relit une place, du serveur ou de l'appareil ; `null` si elle est
@@ -50,6 +52,7 @@ class PlaceLecture {
       zoom: (brut['zoom'] as num?)?.toDouble(),
       avecUnParent: brut['avec_un_parent'] == true,
       aEnvoyer: brut['a_envoyer'] == true,
+      vue: PlaceLecture.depuis(brut['vue']),
     );
   }
 
@@ -80,6 +83,19 @@ class PlaceLecture {
 
   /// Vrai tant que le compte ne l'a pas recue.
   final bool aEnvoyer;
+
+  /// Pour une place qui attend ([aEnvoyer]) : celle que le compte gardait, telle
+  /// que la personne la connaissait quand elle a tourne cette page ; `null` : elle
+  /// n'en connaissait aucune.
+  final PlaceLecture? vue;
+
+  /// Pour une place qui attend : celle que le compte garde, lue ailleurs depuis,
+  /// et qu'elle effacerait. Elle ne part pas tant que la personne n'a pas tourne
+  /// une page en la connaissant. L'appareil ne la garde pas, le compte la redit.
+  final PlaceLecture? ailleurs;
+
+  /// La place du compte dans ce document, la derniere qu'on lui connaisse.
+  PlaceLecture? get duCompte => aEnvoyer ? ailleurs ?? vue : this;
 
   /// Vrai quand [autre] dit le meme endroit.
   bool memeEndroitQue(PlaceLecture autre) =>
@@ -112,6 +128,7 @@ class PlaceLecture {
     'zoom': ?zoom,
     if (avecUnParent) 'avec_un_parent': true,
     if (aEnvoyer) 'a_envoyer': true,
+    'vue': ?vue?.enJson(),
   };
 
   /// La meme place, a un autre moment, ou recue par le compte ; [page] et [zoom]
@@ -133,6 +150,26 @@ class PlaceLecture {
     avecUnParent: avecUnParent ?? this.avecUnParent,
     aEnvoyer: aEnvoyer ?? this.aEnvoyer,
   );
+
+  /// La meme place, qui attend de partir. La personne connaissait [vue] ; le
+  /// compte garde [compte] : lu ailleurs depuis, il ne s'efface pas ([ailleurs]).
+  PlaceLecture enAttente({PlaceLecture? vue, PlaceLecture? compte}) {
+    final bool cache =
+        compte != null && !memeEndroitQue(compte) && compte.luDepuis(vue);
+    return PlaceLecture(
+      ressource: ressource,
+      le: le,
+      endroit: endroit,
+      sourate: sourate,
+      verset: verset,
+      page: page,
+      zoom: zoom,
+      avecUnParent: avecUnParent,
+      aEnvoyer: true,
+      vue: vue,
+      ailleurs: cache ? compte : null,
+    );
+  }
 }
 
 /// La lecture d'une personne : ses places, et comment elle lit.

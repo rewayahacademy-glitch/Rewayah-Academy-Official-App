@@ -32,6 +32,7 @@ import '../../core/widgets/entete_page.dart' show DisqueRetour;
 import '../../core/widgets/page_immersive.dart';
 import '../tc_mushaf/fleches_page_mushaf.dart';
 import '../tc_mushaf/languette_reprise.dart';
+import '../tc_mushaf/sous_titre_lecture.dart';
 import 'acces_livres_classe.dart';
 import 'endroit_du_lecteur.dart';
 import 'feuille_a_dire.dart';
@@ -127,6 +128,9 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   /// Celui que propose la languette, en haut de la page, le temps de la voir.
   PlaceLivre? _propose;
   Timer? _languette;
+
+  /// Ou en est la personne, telle que le carnet le sait maintenant.
+  PlaceLivre? get _place => PlaceLivre.depuis(_lecture.place?.endroit);
 
   /// Les fichiers regardes jusqu'ici, tous suivis ([_fichier]).
   final Map<String, ProviderSubscription<AsyncValue<LivreLu>>> _fichiers =
@@ -226,9 +230,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
           femme: lecture.femme ?? false,
           lecture: taille == AgeLivre.adultes,
         );
-    final PlaceLivre? place = PlaceLivre.depuis(
-      lecture.places[_livre.ressourceId]?.endroit,
-    );
+    final PlaceLivre? place = _place;
     PlaceLivre? quittee;
     setState(() {
       _choisi = garde != null || lecture.femme != null;
@@ -269,7 +271,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   void _proposerAilleurs(PlaceLecture lue) {
     final PlaceLivre? place = PlaceLivre.depuis(lue.endroit);
     if (!mounted || place == null) return;
-    _connue = place.garde;
+    _connue = _place?.garde;
     _proposer(place);
   }
 
@@ -278,7 +280,15 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   void _proposer(PlaceLivre place) {
     setState(() => _avantLeSaut = _propose = place);
     _languette?.cancel();
-    _languette = Timer(AppMouvement.ilePassage, _fermerLanguette);
+    _languette = null;
+    _minuter();
+  }
+
+  /// La languette s'efface apres un temps, qui commence quand la page est a
+  /// l'ecran : elle ne s'en va pas sans avoir ete vue.
+  void _minuter() {
+    if (_propose == null || !_ouvert || _ici?.page == null) return;
+    _languette ??= Timer(AppMouvement.ilePassage, _fermerLanguette);
   }
 
   void _fermerLanguette() {
@@ -326,6 +336,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     final EndroitDuLecteur ici = _ici!;
     final ReglageLivre avant = ici.reglage;
     setState(geste);
+    _minuter();
     if (_aGarder || ici.reglage != avant) _retenirPlace();
   }
 
@@ -502,13 +513,6 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     final EndroitDuLecteur? ici = _ouvert && !refuse && !panne ? _ici : null;
     final int? page = ici?.page;
     final String? enfant = _lecture.enfant;
-    final String avec = enfant == null
-        ? ''
-        : ref.watch(
-            carnetLectureProvider.select(
-              (CarnetLecture c) => c.de(enfant).prenom,
-            ),
-          );
     ref.listen<bool?>(
       carnetLectureProvider.select((CarnetLecture c) => c.de(enfant).femme),
       (bool? _, bool? femme) => _dessiner(femme),
@@ -531,7 +535,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
         reglage: ici?.reglage,
         demande: ici?.demande,
         page: page,
-        avec: avec.isEmpty ? null : avec,
+        enfant: enfant,
         onRetour: widget.onRetour,
         choixOuvert: _choixOuvert,
         onReglages: _basculerChoix,
@@ -723,15 +727,15 @@ class _Entete extends ConsumerWidget {
     required this.choixOuvert,
     required this.onReglages,
     required this.onAllerA,
-    this.avec,
+    required this.enfant,
     this.onRetour,
     super.key,
   });
 
   final LivreClasse livre;
 
-  /// Le prenom de l'enfant avec qui un parent lit, ou `null`.
-  final String? avec;
+  /// L'enfant avec qui un parent lit, ou `null`.
+  final String? enfant;
 
   /// `null` tant que le livre n'est pas ouvert : ni lieu, ni commandes.
   final ReglageLivre? reglage;
@@ -768,10 +772,6 @@ class _Entete extends ConsumerWidget {
             version,
             lu.page(version, page! - volet.etat.premier + 1),
           );
-    final String sousTitre = <String>[
-      if (avec case final String prenom) t.eleve.accueil.avec(prenom: prenom),
-      if (lieu.isNotEmpty) lieu,
-    ].join(' · ');
     return Row(
       children: <Widget>[
         if (onRetour != null) ...<Widget>[
@@ -795,16 +795,7 @@ class _Entete extends ConsumerWidget {
                   ),
                 ),
               ),
-              if (sousTitre.isNotEmpty)
-                TexteSansCoupure(
-                  sousTitre,
-                  maxLignes: 2,
-                  style: palette.inkMuted.applyTo(
-                    AppTypography.tabulaire(
-                      textes.bodySmall ?? const TextStyle(),
-                    ),
-                  ),
-                ),
+              SousTitreDeLecture(enfant: enfant, lieu: lieu),
             ],
           ),
         ),

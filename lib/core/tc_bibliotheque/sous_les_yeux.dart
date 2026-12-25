@@ -18,8 +18,8 @@ mixin SousLesYeux<T extends StatefulWidget> on State<T> {
   ValueListenable<TickerModeData>? _scene;
   bool _vu = true;
 
-  /// Ce qui s'est appris pendant qu'on ne le voyait pas.
-  VoidCallback? _auRetour;
+  /// Ce qui s'est appris pendant qu'on ne le voyait pas, dans l'ordre.
+  final List<VoidCallback> _auRetour = <VoidCallback>[];
 
   /// La personne ne le voit plus : ce qu'elle lisait se garde.
   @protected
@@ -32,7 +32,7 @@ mixin SousLesYeux<T extends StatefulWidget> on State<T> {
   /// Montre quelque chose a la personne : maintenant, ou quand elle retrouve le
   /// document. Une page proposee derriere un autre onglet n'a ete vue de personne.
   @protected
-  void montrer(VoidCallback geste) => _vu ? geste() : _auRetour = geste;
+  void montrer(VoidCallback geste) => _vu ? geste() : _auRetour.add(geste);
 
   @override
   void initState() {
@@ -72,8 +72,10 @@ mixin SousLesYeux<T extends StatefulWidget> on State<T> {
     _vu = vu;
     if (!vu) return surQuitte();
     surRetrouve();
-    final VoidCallback? appris = _auRetour;
-    _auRetour = null;
-    appris?.call();
+    final List<VoidCallback> appris = _auRetour.toList();
+    _auRetour.clear();
+    for (final VoidCallback geste in appris) {
+      geste();
+    }
   }
 }

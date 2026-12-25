@@ -2964,6 +2964,7 @@ class _Traductions$vitrine$en extends Traductions$vitrine$fr {
 	// Translations
 	@override String elevesAuPlus({required Object n}) => '${n} students at most';
 	@override String get avecAutres => 'In a class, with other students';
+	@override String get peutEtreMixte => 'may be mixed';
 	@override String get titre => 'Choose a slot';
 	@override String get publicGarcons => 'Boys';
 	@override String get publicFilles => 'Girls';
@@ -7639,7 +7640,6 @@ class _Traductions$dossiers$decision$en extends Traductions$dossiers$decision$fr
 	@override String get verifierResultat => 'Check the result';
 	@override String get dejaTraite => 'This file has already been handled.';
 	@override String get conflit => 'This file was handled by another team member.';
-	@override String nomComplet({required Object prenom, required Object nom}) => '${prenom} ${nom}';
 }
 
 // Path: dossiers.accesKyc
@@ -16166,7 +16166,7 @@ class _Traductions$onboarding$genre$en extends Traductions$onboarding$genre$fr {
 	@override String get femme => 'A woman';
 	@override String get garcon => 'A boy';
 	@override String get fille => 'A girl';
-	@override String get reponse => 'Thank you. Classes are formed by gender.';
+	@override String get reponse => 'Thank you, got it.';
 }
 
 // Path: onboarding.famille

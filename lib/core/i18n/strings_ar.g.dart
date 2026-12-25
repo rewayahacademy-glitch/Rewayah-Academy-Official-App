@@ -3047,6 +3047,7 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	// Translations
 	@override String elevesAuPlus({required Object n}) => 'لا يزيد عدد الطلاب على ⁨${n}⁩';
 	@override String get avecAutres => 'في فصل مع طلاب آخرين';
+	@override String get peutEtreMixte => 'قد يكون مختلطًا';
 	@override String get titre => 'اختيار موعد';
 	@override String get publicGarcons => 'أولاد';
 	@override String get publicFilles => 'بنات';
@@ -5770,7 +5771,7 @@ class _Traductions$salle$seance$ar extends Traductions$salle$seance$fr {
 	@override String get commandesAppel => 'عناصر التحكم في المكالمة';
 	@override String get afficherCommandesAppel => 'إظهار عناصر التحكم في المكالمة';
 	@override String compteurEleves({required Object connectes, required Object inscrits}) => 'الطلاب ⁦⁨${connectes}⁩/⁨${inscrits}⁩⁩';
-	@override String enseignantTitre({required Object titre, required Object prenom}) => '⁨${titre}⁩ ⁨${prenom}⁩';
+	@override String enseignantTitre({required Object titre, required Object prenom}) => '⁧⁨${titre}⁩ ⁨${prenom}⁩⁩';
 	@override String get parler => 'تحدّث';
 	@override String get agrandir => 'تكبير';
 	@override String get reduire => 'تصغير';
@@ -13020,7 +13021,6 @@ class _Traductions$dossiers$decision$ar extends Traductions$dossiers$decision$fr
 	@override String get verifierResultat => 'التحقق من النتيجة';
 	@override String get dejaTraite => 'عولج هذا الملف من قبل.';
 	@override String get conflit => 'عالج هذا الملف عضو آخر في الفريق.';
-	@override String nomComplet({required Object prenom, required Object nom}) => '⁨${prenom}⁩ ⁨${nom}⁩';
 }
 
 // Path: dossiers.accesKyc
@@ -16051,7 +16051,7 @@ class _Traductions$suiviAttente$enseignant$ar extends Traductions$suiviAttente$e
 	@override String get sayyid => 'سيّد';
 	@override String get sayyida => 'سيّدة';
 	@override String nomPlein({required Object prenom}) => '⁨${prenom}⁩';
-	@override String nomAvecTitre({required Object titre, required Object prenom}) => '⁨${titre}⁩ ⁨${prenom}⁩';
+	@override String nomAvecTitre({required Object titre, required Object prenom}) => '⁧⁨${titre}⁩ ⁨${prenom}⁩⁩';
 	@override String get langue => 'لغة الدرس';
 	@override String get origine => 'بلد الأصل';
 	@override String get residence => 'بلد الإقامة';
@@ -16737,7 +16737,7 @@ class _Traductions$onboarding$accueil$ar extends Traductions$onboarding$accueil$
 
 	// Translations
 	@override String get dit => 'السلام عليكم، أنا براكسيس، مساعد الإدارة. بضعة أسئلة، في دقيقتين تقريبًا، لنحضّر قدومك.';
-	@override String get titre => 'أهلًا بك في أكاديمية رواية';
+	@override String get titre => 'أهلًا بك في أكاديمية الرواية';
 	@override String get sous => 'دروس القرآن مباشرة، في فصل صغير، مع المعلّم نفسه.';
 	@override String get commencer => 'لنبدأ';
 	@override String get dejaCompte => 'لديّ حساب';
@@ -16845,7 +16845,7 @@ class _Traductions$onboarding$genre$ar extends Traductions$onboarding$genre$fr {
 	@override String get femme => 'امرأة';
 	@override String get garcon => 'ولد';
 	@override String get fille => 'بنت';
-	@override String get reponse => 'شكرًا. تتكوّن الفصول حسب الجنس.';
+	@override String get reponse => 'شكرًا لك، وصلتنا إجابتك.';
 }
 
 // Path: onboarding.famille
@@ -19778,7 +19778,7 @@ class _Traductions$studio$bienvenue$ar extends Traductions$studio$bienvenue$fr {
 	// Translations
 	@override String titre({required Object prenom}) => 'مرحبًا ⁨${prenom}⁩';
 	@override String get sansNom => 'مرحبًا بك';
-	@override String get invite => 'إدارة أكاديمية رواية تعتمد عليك.';
+	@override String get invite => 'إدارة أكاديمية الرواية تعتمد عليك.';
 	@override String get mission => 'مهمتك';
 	@override String get pas => 'خطواتك الثلاث الأولى';
 	@override String get guide => 'قراءة الدليل';

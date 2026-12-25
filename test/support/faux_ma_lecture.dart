@@ -54,6 +54,12 @@ class FauxMaLecture implements PortMaLecture {
   /// Ce que la reponse attend, quand il est pose.
   Completer<void>? attente;
 
+  /// Ce qu'attend la reponse a un envoi, quand il est pose.
+  Completer<void>? attenteDEnvoi;
+
+  /// Vrai quand un envoi arrive, mais que sa reponse se perd.
+  bool perdreLaReponse = false;
+
   @override
   Future<ReponseLecture?> echanger({
     List<PlaceLecture> places = const <PlaceLecture>[],
@@ -68,6 +74,7 @@ class FauxMaLecture implements PortMaLecture {
       lecteur: lecteur,
     ));
     await attente?.future;
+    if (places.isNotEmpty) await attenteDEnvoi?.future;
     if (panne) throw StateError('hors ligne');
     LectureDe garde(LectureDe l) => l.avec(
       mode: mode,
@@ -85,6 +92,12 @@ class FauxMaLecture implements PortMaLecture {
       },
     );
     this.bibliotheque = bibliotheque ?? this.bibliotheque;
+    if (places.isNotEmpty && perdreLaReponse) {
+      lecteur == null
+          ? moi = garde(moi)
+          : enfants[lecteur] = garde(enfants[lecteur]!);
+      throw StateError('reponse perdue');
+    }
     if (lecteur != null) {
       return (
         lecture: enfants[lecteur] = garde(enfants[lecteur]!),

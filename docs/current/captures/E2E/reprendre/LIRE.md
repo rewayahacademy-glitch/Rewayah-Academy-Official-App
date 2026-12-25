@@ -29,9 +29,11 @@ dernière visite, et où reprendre […] retenir le dernier document ouvert. »
 | 11 | Changer de taille, fermer le livre, le rouvrir, revenir à sa taille | On pouvait revenir une page plus tôt : au milieu d'une sourate, ou quand un long verset tient sur deux pages. → On revient à sa page, la même. Essayé pour chaque page de chaque taille du Coran en grands mots et d'« Apprendre à lire » | Trouvé en relisant #1128, le 25/12 | le geste ne se voit pas sur une image |
 | 12 | Quitter un livre, ou le Coran, juste après avoir tourné une page | La page tournée se perdait si on partait dans la seconde (dans les trois secondes pour le Coran). → C'est là qu'on s'arrête : elle se garde | Demandé par le pilote, le 25/12 | rien à voir |
 | 13 | Lire sur deux appareils | Ouvrir un livre ici, sans rien tourner, pouvait effacer la page lue plus loin sur la tablette. → Ouvrir n'écrit rien, et le compte se relit à chaque ouverture : en ouvrant le livre, en revenant à l'application, en revenant à l'onglet | Demandé par le pilote, le 25/12 | rien à voir |
-| 14 | Le compte répond tard | Le Coran restait page 1 sans rien dire, puis la page suivante effaçait la sienne. → Rien n'est tourné : le livre ou le Coran va à sa page. Une page est déjà tournée : il ne bouge pas, et une petite bande propose « Revenir page 9 » quelques secondes ; « Aller à » la garde. La page lue ailleurs ne s'efface pas tant qu'elle n'a pas été montrée | Demandé par le pilote, le 25/12 | `livre-lu-ailleurs-*` |
+| 14 | Le compte répond tard | Le Coran restait page 1 sans rien dire, puis la page suivante effaçait la sienne. → Rien n'est tourné : le livre ou le Coran va à sa page. Une page est déjà tournée : il ne bouge pas, et une petite bande propose « Revenir page 9 » quelques secondes ; « Aller à » (le signet, dans le Coran) la garde. La page lue ailleurs ne s'efface pas tant qu'elle n'a pas été montrée | Demandé par le pilote, le 25/12 | `livre-lu-ailleurs-*` |
 | 15 | La carte d'une sourate, sur l'accueil de l'élève | Elle ouvrait le Coran à la dernière page lue, pas à la sourate. → Il s'ouvre à la sourate et y reste ; la dernière page lue est à un geste | Trouvé en écrivant les essais, le 25/12 | rien à voir |
 | 16 | Un parent, quand le compte n'a pas encore dit qui sont ses enfants | Ce qu'il lisait avec sa fille avançait sa place à lui. → Rien ne s'écrit avant que le compte l'ait nommée ; ensuite, c'est à elle | Demandé par le pilote, le 25/12 | rien à voir |
+| 17 | Le réseau coupe, une seule fois | La page tournée sans réseau partait dès son retour, et effaçait celle lue sur la tablette. → L'appareil demande d'abord au compte ce qu'il garde. S'il y a mieux ailleurs, la petite bande le propose ; la page d'ici reste ici, et part avec la page suivante | Demandé par le pilote, le 25/12 (seconde relecture) | `livre-lu-ailleurs-*` |
+| 18 | Le Coran, quand un parent lit avec son enfant | Rien ne le disait : arrivé par le suivi ou par un lien, un parent croyait lire pour lui et faisait avancer la place de sa fille. → « Avec Aïcha », sous le titre, comme dans un livre : même endroit, même texte. Au téléphone, l'en-tête ne grandit pas. On change de lecteur dans la Bibliothèque (« Qui lit ? »), comme pour un livre | Demandé par le pilote, le 25/12 (seconde relecture) | `coran-avec-aicha-*`, `livre-avec-aicha-*` |
 
 Rien d'autre ne change de place : la carte s'ajoute au-dessus, et part avec la page quand on descend.
 
@@ -40,8 +42,9 @@ Rien d'autre ne change de place : la carte s'ajoute au-dessus, et part avec la p
 - **Regarder n'écrit rien.** Une page compte quand on l'a tournée ou choisie, et qu'elle est restée sous les yeux (une
   seconde dans un livre, trois dans le Coran), ou quand on quitte dessus. Celles qu'on passe ne comptent pas ; ouvrir un
   livre, changer la taille des lettres, ouvrir la Bibliothèque ou une carte non plus.
-- **La lecture la plus récente gagne, mais rien ne s'efface sans avoir été montré.** Avant d'écrire, on demande au compte
-  où en est la personne. Sans réseau, la place attend sur l'appareil et part ensuite.
+- **La lecture la plus récente gagne, mais rien ne s'efface sans avoir été montré.** Avant chaque envoi, on demande au
+  compte où en est la personne, sans rien lui envoyer. Une page lue ailleurs se propose ; celle d'ici reste sur l'appareil,
+  et rien ne part tant qu'une page n'a pas été tournée après cela. Sans réseau, la place attend sur l'appareil.
 - **Sur un appareil partagé, ni le prénom ni l'identifiant d'un enfant ne sont écrits.** Un autre compte ne voit rien.
 
 ## Pour l'installation
@@ -53,9 +56,9 @@ L'application se met en ligne, et les deux migrations s'installent aussitôt (pi
   la fiche de l'élève et le point de fin de séance montrent les mêmes mots, avec ou sans les deux fonctions. Le jour où elles
   sont là, la page de l'appareil part au compte (`test/features/tc_catalogue/sans_les_deux_fonctions_test.dart`).
 - **Trois élèves ont déjà une page du Coran gardée sur leur compte.** Sans la fonction, l'application ne peut pas la lire :
-  leur Coran s'ouvre au début. Regarder ne l'efface pas : après l'installation, il s'ouvre à leur page. Tourner une page et s'y
-  arrêter la remplace, comme après une lecture sans réseau. La mise en ligne prend quelques minutes : installer pendant ce
-  temps-là, et personne ne passe par cet état.
+  leur Coran s'ouvre au début. Leur page ne s'efface pas, même s'ils en tournent d'autres entre-temps : après
+  l'installation, leur Coran la propose. Essayé, en regardant et en tournant une page. La mise en ligne prend quelques
+  minutes : installer pendant ce temps-là, et personne ne passe par cet état.
 - **Lu en production le 25/12/2026 à 8 h 35 UTC, sans rien écrire.** `private.cahier_c1_peut_lire_classe(uuid)` :
   `2d884d815e696c98f82ff2aeb0adb9a1` ; `public.mes_donnees_export()` : `e965dc9ae2a2f61881ec701f60537e0b`. Ce sont les deux
   empreintes que la première migration attend ; la phrase où elle s'accroche y est une seule fois. Aucun des objets à créer
@@ -63,12 +66,11 @@ L'application se met en ligne, et les deux migrations s'installent aussitôt (pi
 
 ## À savoir, pas corrigé ici
 
-- Deux appareils qui lisent le même document à moins de cinq minutes d'écart : la dernière page tournée gagne, sans que l'autre
-  ait été montrée.
+- Deux appareils qui envoient une page du même document à la même seconde : la dernière tournée gagne, sans que l'autre ait
+  été montrée. L'appareil demande juste avant d'envoyer ; seule la base pourrait fermer cette seconde-là.
+- Une horloge en retard : les pages lues sans réseau sur cet appareil-là passent pour plus anciennes que celles des autres.
 - Au téléphone, si une taille arrive pendant qu'une page glisse sous le doigt, le glissement s'arrête : on reste à la page
   d'avant, et on recommence le geste. Rien ne se perd.
-- Une page tournée avant la réponse du compte attend cette réponse (trente secondes au plus, sur un réseau perdu). Si
-  l'application est fermée de force avant, cette page-là se perd ; celle d'avant reste.
 - Sans réseau, un parent qui lit avec un enfant que le compte n'a pas encore nommé : la place attend, et se perd si
   l'application se ferme avant le retour du réseau.
 - Quelqu'un qui change la taille des lettres sans tourner de page : la Bibliothèque dit encore le numéro de page de

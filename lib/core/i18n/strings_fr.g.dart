@@ -5619,6 +5619,9 @@ class Traductions$vitrine$fr {
 	/// fr: 'En classe, avec d'autres élèves'
 	String get avecAutres => 'En classe, avec d\'autres élèves';
 
+	/// fr: 'peut être mixte'
+	String get peutEtreMixte => 'peut être mixte';
+
 	/// fr: 'Choisir un créneau'
 	String get titre => 'Choisir un créneau';
 
@@ -15277,9 +15280,6 @@ class Traductions$dossiers$decision$fr {
 
 	/// fr: 'Ce dossier a été traité par un autre membre de l'équipe.'
 	String get conflit => 'Ce dossier a été traité par un autre membre de l\'équipe.';
-
-	/// fr: '{prenom} {nom}'
-	String nomComplet({required Object prenom, required Object nom}) => '${prenom} ${nom}';
 }
 
 // Path: dossiers.accesKyc
@@ -33540,8 +33540,8 @@ class Traductions$onboarding$genre$fr {
 	/// fr: 'Une fille'
 	String get fille => 'Une fille';
 
-	/// fr: 'Merci. Les classes sont formées par genre.'
-	String get reponse => 'Merci. Les classes sont formées par genre.';
+	/// fr: 'Merci, c'est noté.'
+	String get reponse => 'Merci, c\'est noté.';
 }
 
 // Path: onboarding.famille

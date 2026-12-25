@@ -219,6 +219,9 @@ class _FausseLecture implements LectureCoran {
   bool _tournee = false;
 
   @override
+  String? get enfant => null;
+
+  @override
   Future<PositionLecture?> get place =>
       _navigation.dernierePositionPersonnelle();
 

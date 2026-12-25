@@ -300,6 +300,61 @@ void main() {
       await capturerLivre(tester, 'aller-a-revenir-390');
     });
 
+    // Le meme parent, avec Aicha, dans le Coran : l'en-tete dit avec qui, comme
+    // dans le livre (pilote, 25/12/2026).
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      for (final Size taille in const <Size>[
+        Size(390, 844),
+        Size(740, 360),
+        Size(768, 1024),
+        Size(1280, 800),
+      ]) {
+        for (final bool coran in <bool>[true, false]) {
+          final String nom =
+              '${coran ? 'coran' : 'livre'}-avec-aicha-'
+              '${taille.width.toInt()}-${langue.languageCode}';
+          testWidgets(nom, (WidgetTester tester) async {
+            final FauxMaLecture compte = _parent();
+            if (coran) {
+              final LectureDe elle = compte.enfants[_aicha]!;
+              compte.enfants[_aicha] = elle.avec(
+                places: placesDe(<PlaceLecture>[
+                  _coran(18, 5, 294, const Duration(hours: 3)),
+                ]),
+              );
+            }
+            await _ouvrir(
+              tester,
+              AppRole.guardian,
+              compte,
+              taille,
+              langue: langue,
+              surcharges: surchargesMadina15(
+                page: 294,
+                origine: OrigineNavigation.ouverture,
+              ),
+            );
+            await tester.ensureVisible(find.text('Aïcha'));
+            await stabiliser(tester);
+            await tester.tap(find.text('Aïcha'));
+            await stabiliser(tester);
+            await tester.ensureVisible(find.byKey(BlocReprendre.carteKey));
+            await stabiliser(tester);
+            await tester.tap(find.byKey(BlocReprendre.carteKey));
+            // La languette « Revenir page 1 » s'efface.
+            for (int i = 0; i < 9; i++) {
+              await stabiliser(tester);
+            }
+            expect(
+              find.textContaining(t.eleve.accueil.avec(prenom: 'Aïcha')),
+              findsOneWidget,
+            );
+            await capturerLivre(tester, nom);
+          });
+        }
+      }
+    }
+
     // Le reseau est lent, elle tourne une page ; le compte dit alors ou elle en
     // etait sur sa tablette.
     for (final Size taille in const <Size>[Size(390, 844), Size(1024, 768)]) {

@@ -4920,8 +4920,7 @@
     "decision": {
       "verifierResultat": "Check the result",
       "dejaTraite": "This file has already been handled.",
-      "conflit": "This file was handled by another team member.",
-      "nomComplet": "{prenom} {nom}"
+      "conflit": "This file was handled by another team member."
     },
     "inscritDepuis(param=jours)": {
       "one": "Registered for {jours} day",
@@ -20365,7 +20364,7 @@
       "femme": "A woman",
       "garcon": "A boy",
       "fille": "A girl",
-      "reponse": "Thank you. Classes are formed by gender."
+      "reponse": "Thank you, got it."
     },
     "famille": {
       "ditEncore": "Here is {prenom}. Let's move on to the next child.",
@@ -22776,6 +22775,7 @@
   "vitrine": {
     "elevesAuPlus": "{n} students at most",
     "avecAutres": "In a class, with other students",
+    "peutEtreMixte": "may be mixed",
     "titre": "Choose a slot",
     "publicGarcons": "Boys",
     "publicFilles": "Girls",
