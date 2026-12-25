@@ -6,7 +6,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
+import 'package:rewayah_academy/core/fraicheur/lectures_vivantes.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/bloc_asynchrone.dart';
@@ -98,6 +100,7 @@ void main() {
             },
           ),
         ),
+        avis: true,
       ),
     );
     await tester.pumpAndSettle();
@@ -107,6 +110,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('le contenu'), findsOneWidget);
     expect(find.byKey(LectureAncienne.cle), findsNothing);
+    final Rect place = tester.getRect(find.byType(TextField));
     // Une relecture ratee par minute : le compte part de la premiere.
     for (int i = 0; i < 3; i++) {
       await tester.pump(const Duration(minutes: 1));
@@ -116,6 +120,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(AppDelais.lectureAncienne, const Duration(minutes: 3));
     expect(find.byKey(LectureAncienne.cle), findsOneWidget);
+    expect(tester.getRect(find.byType(TextField)), place);
     // Ce que la personne ecrit n'est pas perdu quand la ligne arrive.
     expect(find.text('ce que je tape'), findsOneWidget);
     final int avant = lectures;
@@ -131,5 +136,156 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('le contenu'), findsNothing);
     expect(find.text(t.commun.reessayer), findsOneWidget);
+  });
+
+  group('la ligne « Lu a »', () {
+    late Object? erreur;
+    late Completer<void>? porte;
+    late FutureProvider<int> source;
+    late WidgetRef lecteur;
+
+    setUp(() {
+      erreur = null;
+      porte = null;
+      int lectures = 0;
+      source = FutureProvider<int>((Ref _) async {
+        lectures++;
+        await porte?.future;
+        final Object? e = erreur;
+        // ignore: only_throw_errors
+        if (e != null) throw e;
+        return lectures;
+      }, retry: (int _, Object _) => null);
+    });
+
+    // Une page qui mesure ses enfants avant de les poser.
+    Future<void> monter(WidgetTester tester) async {
+      await tester.pumpWidget(
+        hote(
+          Scaffold(
+            body: Consumer(
+              builder: (BuildContext _, WidgetRef ref, Widget? _) {
+                lecteur = ref;
+                return IntrinsicHeight(
+                  child: Row(
+                    children: <Widget>[
+                      LectureAncienne(
+                        valeurs: <AsyncValue<Object?>>[ref.watch(source)],
+                        onReessayer: () => ref.invalidate(source),
+                        child: const Text('page'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+          avis: true,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+    }
+
+    LigneAncienne ligne(WidgetTester tester) =>
+        PorteeAvis.lecturesDe(tester.element(find.text('page')))!.lignes.single;
+
+    Future<void> relire(WidgetTester tester) async {
+      final Completer<void> p = porte = Completer<void>();
+      lecteur.invalidate(source);
+      await tester.pump();
+      p.complete();
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('dit l heure de la derniere valeur, pas celle de la relecture '
+        'qui rate', (WidgetTester tester) async {
+      final Completer<void> premiere = porte = Completer<void>();
+      await monter(tester);
+      premiere.complete();
+      await tester.pump();
+      await tester.pump();
+      final DateTime lue = DateTime.now();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
+      erreur = TimeoutException('reseau');
+      await relire(tester);
+      await tester.pump(AppDelais.lectureAncienne);
+      await tester.pump();
+      expect(ligne(tester).exacte, isTrue);
+      expect(ligne(tester).quand.isAfter(lue), isFalse);
+      expect(tester.takeException(), isNull);
+
+      // Une valeur nouvelle, elle, change l'heure.
+      erreur = null;
+      await relire(tester);
+      erreur = TimeoutException('reseau');
+      await relire(tester);
+      await tester.pump(AppDelais.lectureAncienne);
+      expect(ligne(tester).quand.isAfter(lue), isTrue);
+    });
+
+    testWidgets('une valeur deja la a l ouverture : « lu avant »', (
+      WidgetTester tester,
+    ) async {
+      final ProviderContainer c = ProviderContainer();
+      addTearDown(c.dispose);
+      c.listen(source, (_, _) {});
+      await c.read(source.future);
+      final AsyncValue<int> deja = c.read(source);
+      erreur = TimeoutException('reseau');
+      c.invalidate(source);
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pump();
+      final AsyncValue<int> ratee = c.read(source);
+      expect(ratee.hasError && ratee.hasValue, isTrue);
+      for (final AsyncValue<int> v in <AsyncValue<int>>[deja, ratee]) {
+        await tester.pumpWidget(
+          hote(
+            LectureAncienne(
+              valeurs: <AsyncValue<Object?>>[v],
+              onReessayer: null,
+              child: const Text('page'),
+            ),
+            avis: true,
+          ),
+        );
+      }
+      await tester.pump(AppDelais.lectureAncienne);
+      await tester.pump();
+      expect(ligne(tester).exacte, isFalse);
+      expect(find.text(t.commun.reessayer), findsNothing);
+    });
+
+    testWidgets('apres un geste, une relecture ratee se dit tout de suite ; '
+        'fermee, elle ne revient qu au geste suivant', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester);
+      erreur = TimeoutException('reseau');
+      await relire(tester);
+      await tester.pumpAndSettle();
+      expect(find.byKey(LectureAncienne.cle), findsNothing);
+
+      tirageDePage.signaler();
+      await relire(tester);
+      await tester.pumpAndSettle();
+      expect(find.byKey(LectureAncienne.cle), findsOneWidget);
+
+      await tester.tap(find.byKey(AvisFlottant.cleFermer));
+      await tester.pumpAndSettle();
+      expect(find.byKey(LectureAncienne.cle), findsNothing);
+      await relire(tester);
+      await tester.pump(AppDelais.lectureAncienne);
+      await tester.pumpAndSettle();
+      expect(find.byKey(LectureAncienne.cle), findsNothing);
+
+      tirageDePage.signaler();
+      await relire(tester);
+      await tester.pumpAndSettle();
+      expect(find.byKey(LectureAncienne.cle), findsOneWidget);
+    });
   });
 }

@@ -28,7 +28,7 @@ Future<void> panneGardeRefusRemplace(
   required void Function(ProviderContainer conteneur) relire,
 }) async {
   Future<void> laisserFaire() async {
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
   }

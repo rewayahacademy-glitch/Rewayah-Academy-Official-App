@@ -237,6 +237,7 @@ Future<GoRouter> _monter(
   List<Override> autres = const <Override>[],
   PortHorlogeSeance? horloges,
   double echelle = 1,
+  bool avis = false,
   TextDirection? direction,
   ThemeMode theme = ThemeMode.light,
   // Un faux des offres et du parcours fourni par le test.
@@ -290,7 +291,7 @@ Future<GoRouter> _monter(
               themeMode: theme,
               // Sans echelle ni sens demandes, l'application reste telle quelle.
               builder: echelle == 1 && direction == null
-                  ? null
+                  ? (avis ? coucheAvisDeTest : null)
                   : (BuildContext c, Widget? app) => MediaQuery(
                       data: MediaQuery.of(c)
                           .copyWith(textScaler: TextScaler.linear(echelle)),
@@ -1054,7 +1055,7 @@ void main() {
 
     testWidgets('une relecture en panne garde la seance, un refus la '
         'remplace', (WidgetTester tester) async {
-      await _monter(tester, depart: Routes.tuteurAccueil);
+      await _monter(tester, depart: Routes.tuteurAccueil, avis: true);
       final FauxSeancesFamille faux = ProviderScope.containerOf(
         tester.element(find.byType(AccueilFamillePage)),
       ).read(portSeancesFamilleProvider) as FauxSeancesFamille;

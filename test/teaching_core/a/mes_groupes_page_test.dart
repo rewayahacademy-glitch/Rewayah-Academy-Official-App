@@ -1,12 +1,13 @@
 import 'dart:io' show SocketException;
 
 import 'package:flutter/widgets.dart'
-    show Directionality, Size, SizedBox, TextDirection;
+    show Directionality, Size, SizedBox, TextDirection, Widget;
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderContainer, ProviderScope, Ref;
 // `Override` n'est pas exporte par l'entree principale de Riverpod 3.
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -19,6 +20,7 @@ import 'package:rewayah_academy/core/tc_horloge/demonstration_horloge.dart';
 import 'package:rewayah_academy/core/tc_horloge/horloge_vivante.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
@@ -39,9 +41,10 @@ import 'support/hote_tc_a.dart';
 Future<void> _poser(
   WidgetTester tester, {
   List<Override> surcharges = const <Override>[],
+  bool avis = false,
 }) async {
   await tester.pumpWidget(
-    hoteTcA(const MesGroupesPage(), surcharges: surcharges),
+    hoteTcA(const MesGroupesPage(), surcharges: surcharges, avis: avis),
   );
   await tester.pump();
   await tester.pump();
@@ -104,6 +107,7 @@ void main() {
     await avecLargeur(tester, largeurMobile, () async {
       await _poser(
         tester,
+        avis: true,
         surcharges: <Override>[
           ...surchargesDemonstration(),
           mesGroupesProvider.overrideWith((Ref _) async {
@@ -147,7 +151,10 @@ void main() {
                 textDirection: langue == AppLocale.ar
                     ? TextDirection.rtl
                     : TextDirection.ltr,
-                child: const MesGroupesPage(),
+                child: const CoucheAvis(
+                  avis: <Widget>[],
+                  child: MesGroupesPage(),
+                ),
               ),
               surcharges: <Override>[
                 ...surchargesDemonstration(),
@@ -169,6 +176,8 @@ void main() {
         await tester.pump(AppDelais.lectureAncienne);
         await tester.pump();
         await tester.pump();
+        await tester.pump(AppMouvement.avisEntree);
+        await tester.pump(AppMouvement.avisEntree);
         expect(find.byKey(LectureAncienne.cle), findsOneWidget);
         await capturerVue(tester, 'lu-a-390-${langue.languageCode}');
       });

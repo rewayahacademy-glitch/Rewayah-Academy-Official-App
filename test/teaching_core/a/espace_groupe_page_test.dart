@@ -35,6 +35,7 @@ Future<void> _poser(
   String groupeId = GroupesDemonstration.alFatiha,
   RoleEspaceGroupe role = RoleEspaceGroupe.eleve,
   List<Override>? surcharges,
+  bool avis = false,
   void Function(dynamic groupe)? onReprendre,
   void Function(GroupSummaryVM groupe)? onRejoindre,
 }) async {
@@ -49,6 +50,7 @@ Future<void> _poser(
             : (_) => onReprendre(null),
       ),
       surcharges: surcharges ?? surchargesDemonstration(),
+      avis: avis,
     ),
   );
   await tester.pump();
@@ -104,6 +106,7 @@ void main() {
     await avecLargeur(tester, largeurMobile, () async {
       await _poser(
         tester,
+        avis: true,
         surcharges: <Override>[
           ...surchargesDemonstration(),
           groupeProvider.overrideWith((Ref _, String groupeId) async {

@@ -265,6 +265,7 @@ Future<void> _ouvrir(
   FauxServiceReseau? reseau,
   DateTime? maintenant,
   Size taille = const Size(390, 2400),
+  bool avis = false,
   List<Override> autres = const <Override>[],
 }) async {
   _fenetre(tester, taille);
@@ -282,6 +283,7 @@ Future<void> _ouvrir(
         ),
         ...autres,
       ],
+      avis: avis,
     ),
   );
   await tester.pumpAndSettle();
@@ -1336,7 +1338,7 @@ void main() {
       final FauxServiceEnseignant enseignant = _avecUneSeance(
         FauxServiceEnseignant(),
       );
-      await _ouvrir(tester, enseignant: enseignant);
+      await _ouvrir(tester, enseignant: enseignant, avis: true);
       await panneGardeRefusRemplace(
         tester,
         page: find.byType(JourneePage),

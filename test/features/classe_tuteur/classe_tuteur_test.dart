@@ -61,7 +61,7 @@ import 'package:rewayah_academy/features/tc_observation_ui/entree_observation_pa
 import '../../fixtures/tuteur/faux_observation.dart';
 import '../../fixtures/tuteur/faux_seances_famille.dart';
 import '../../router/support_routeur.dart';
-import '../../support/harnais.dart' show hoteRoutant;
+import '../../support/harnais.dart' show coucheAvisDeTest, hoteRoutant;
 import '../../support/relecture_ratee.dart';
 import 'support_classe.dart';
 
@@ -84,6 +84,7 @@ Future<GoRouter> _monter(
   bool horsLigne = false,
   bool seancesIndisponibles = false,
   Size taille = const Size(390, 844),
+  bool avis = false,
   List<Override> autres = const <Override>[],
 }) async {
   tester.view.physicalSize = taille;
@@ -110,6 +111,7 @@ Future<GoRouter> _monter(
             routeur = ref.read(routeurProvider);
             return MaterialApp.router(
               theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+              builder: avis ? coucheAvisDeTest : null,
               routerConfig: routeur,
             );
           },
@@ -162,7 +164,11 @@ String _lieu(GoRouter routeur) => routeur.state.uri.toString();
 void main() {
   testWidgets('une relecture en panne garde la seance de la classe, un refus '
       'la remplace', (WidgetTester tester) async {
-    await _monter(tester, depart: Routes.classePour(_classe, eleveId: _a1));
+    await _monter(
+      tester,
+      depart: Routes.classePour(_classe, eleveId: _a1),
+      avis: true,
+    );
     final FauxSeancesFamille faux = ProviderScope.containerOf(
       tester.element(find.byType(ClasseTuteurPage)),
     ).read(portSeancesFamilleProvider) as FauxSeancesFamille;

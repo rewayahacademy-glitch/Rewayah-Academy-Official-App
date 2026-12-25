@@ -346,6 +346,7 @@ void main() {
         hote(
           const FicheGroupePage(groupeId: _groupeId),
           surcharges: _surcharges(enseignant),
+          avis: true,
         ),
       );
       await tester.pumpAndSettle();

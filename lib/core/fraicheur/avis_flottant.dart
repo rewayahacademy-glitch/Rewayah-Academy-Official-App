@@ -33,6 +33,7 @@ import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/bouton_icone.dart';
+import 'ecran_garde.dart' show AvisLectureAncienne, LecturesAnciennes;
 
 /// La couche des avis : [child] (toute l'application) et, par-dessus, en
 /// haut, les [avis]. Rien ne prend de place dans la page.
@@ -60,8 +61,12 @@ class _CoucheAvisState extends State<CoucheAvis> {
   /// de la salle), mesure par [RepereNavigationHaut] ; 0 sans barre.
   final BasNavigationHaut _bas = BasNavigationHaut();
 
+  /// Les lectures anciennes des pages a l'ecran (`LectureAncienne`).
+  final LecturesAnciennes _lectures = LecturesAnciennes();
+
   @override
   void dispose() {
+    _lectures.dispose();
     _bas.dispose();
     super.dispose();
   }
@@ -70,6 +75,7 @@ class _CoucheAvisState extends State<CoucheAvis> {
   @override
   Widget build(BuildContext context) => PorteeAvis(
     bas: _bas,
+    lectures: _lectures,
     child: Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -109,7 +115,10 @@ class _CoucheAvisState extends State<CoucheAvis> {
                       mainAxisSize: MainAxisSize.min,
                       // Chaque avis est large comme son texte, centre.
                       spacing: AppSpacing.sm,
-                      children: widget.avis,
+                      children: <Widget>[
+                        ...widget.avis,
+                        AvisLectureAncienne(lectures: _lectures),
+                      ],
                     ),
                   ),
                 ),
@@ -496,10 +505,17 @@ class _PointAccent extends StatelessWidget {
 /// contenu. Absente (tests isoles, galerie), le retour reste a sa place.
 class PorteeAvis extends InheritedWidget {
   /// Cree la marque.
-  const PorteeAvis({required super.child, this.bas, super.key});
+  const PorteeAvis({required super.child, this.bas, this.lectures, super.key});
 
   /// Le bas de la barre du haut de l'application (`RepereNavigationHaut`).
   final BasNavigationHaut? bas;
+
+  /// Les lectures anciennes des pages (`LectureAncienne`).
+  final LecturesAnciennes? lectures;
+
+  /// Ou une page dit que sa lecture est ancienne ; `null` sans couche.
+  static LecturesAnciennes? lecturesDe(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<PorteeAvis>()?.lectures;
 
   /// Vrai si la couche des avis est au-dessus de [context].
   static bool presente(BuildContext context) =>
