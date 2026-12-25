@@ -5152,6 +5152,9 @@ class Traductions$choixCours$fr {
 	/// fr: 'Le prix a changé : {prix} par mois. Vérifiez, puis envoyez de nouveau.'
 	String prixChange({required Object prix}) => 'Le prix a changé : ${prix} par mois. Vérifiez, puis envoyez de nouveau.';
 
+	/// fr: 'Votre prix vaut maintenant jusqu'à fin {mois}. Vérifiez, puis envoyez de nouveau.'
+	String accordRaccourci({required Object mois}) => 'Votre prix vaut maintenant jusqu\'à fin ${mois}. Vérifiez, puis envoyez de nouveau.';
+
 	/// fr: 'Le cours individuel a changé depuis votre lecture. Relisez-le, puis envoyez de nouveau.'
 	String get offreChangee => 'Le cours individuel a changé depuis votre lecture. Relisez-le, puis envoyez de nouveau.';
 
@@ -21335,8 +21338,8 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'La séance du {quand} vous est confiée en remplacement.'
 	String remplacementConfieQuand({required Object quand}) => 'La séance du ${quand} vous est confiée en remplacement.';
 
-	/// fr: 'La séance vous est confiée : entrez dans la salle maintenant, la classe vous attend.'
-	String get remplacementConfieMaintenant => 'La séance vous est confiée : entrez dans la salle maintenant, la classe vous attend.';
+	/// fr: 'La séance vous est confiée : entrez dans la salle maintenant, le cours a commencé.'
+	String get remplacementConfieMaintenant => 'La séance vous est confiée : entrez dans la salle maintenant, le cours a commencé.';
 
 	/// fr: 'Une classe vient d'être créée.'
 	String get classeCreee => 'Une classe vient d\'être créée.';
@@ -21455,11 +21458,11 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Un remplacement se prépare : un enseignant n'est pas encore dans sa salle. Déclarez-vous prêt dans Remplacements.'
 	String get remplacementPreAlerte => 'Un remplacement se prépare : un enseignant n\'est pas encore dans sa salle. Déclarez-vous prêt dans Remplacements.';
 
-	/// fr: 'Le remplacement n'est plus nécessaire : l'enseignant de la classe est arrivé. Merci d'avoir été prêt.'
-	String get remplacementInutile => 'Le remplacement n\'est plus nécessaire : l\'enseignant de la classe est arrivé. Merci d\'avoir été prêt.';
+	/// fr: 'Le remplacement n'est plus nécessaire : l'enseignant du cours est arrivé. Merci d'avoir été prêt.'
+	String get remplacementInutile => 'Le remplacement n\'est plus nécessaire : l\'enseignant du cours est arrivé. Merci d\'avoir été prêt.';
 
-	/// fr: 'L'enseignant de la classe n'est pas dans la salle. L'académie cherche un remplaçant : restez dans la salle.'
-	String get titulaireEnRetard => 'L\'enseignant de la classe n\'est pas dans la salle. L\'académie cherche un remplaçant : restez dans la salle.';
+	/// fr: 'L'enseignant n'est pas dans la salle. L'académie cherche un remplaçant : restez dans la salle.'
+	String get titulaireEnRetard => 'L\'enseignant n\'est pas dans la salle. L\'académie cherche un remplaçant : restez dans la salle.';
 
 	/// fr: 'Un enseignant n'est pas dans sa salle. Un remplaçant est recherché : voir le planning.'
 	String get titulaireEnRetardDirection => 'Un enseignant n\'est pas dans sa salle. Un remplaçant est recherché : voir le planning.';

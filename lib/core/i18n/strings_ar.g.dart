@@ -2807,6 +2807,7 @@ class _Traductions$choixCours$ar extends Traductions$choixCours$fr {
 	@override String prixAccordePuis({required Object mois, required Object prix}) => 'سعركم حتى نهاية ⁨${mois}⁩. وبعد ذلك السعر المعتاد: ⁨${prix}⁩ في الشهر.';
 	@override String prixOffertPuis({required Object mois, required Object prix}) => 'لا تدفعون شيئًا حتى نهاية ⁨${mois}⁩. وبعد ذلك السعر المعتاد: ⁨${prix}⁩ في الشهر.';
 	@override String prixChange({required Object prix}) => 'تغيّر السعر: ⁨${prix}⁩ في الشهر. تحقّقوا منه ثم أرسلوا الطلب من جديد.';
+	@override String accordRaccourci({required Object mois}) => 'يسري سعركم الآن حتى نهاية ⁨${mois}⁩. تحقّقوا منه ثم أرسلوا الطلب من جديد.';
 	@override String get offreChangee => 'تغيّرت الدروس الفردية منذ أن اطّلعتم عليها. راجعوها ثم أرسلوا الطلب من جديد.';
 	@override String get memeEnseignant => 'المعلّم نفسه في كل حصة';
 	@override String get individuel => 'الدرس الفردي';
@@ -3929,7 +3930,7 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String remplacementPrisQuand({required Object quand}) => 'سيتولى معلم بديل حصة ⁨${quand}⁩.';
 	@override String get remplacementConfie => 'أُسندت إليك حصة بديلة.';
 	@override String remplacementConfieQuand({required Object quand}) => 'أُسندت إليك الحصة البديلة يوم ⁨${quand}⁩.';
-	@override String get remplacementConfieMaintenant => 'أُسندت إليك الحصة: ادخل القاعة الآن، الفصل بانتظارك.';
+	@override String get remplacementConfieMaintenant => 'أُسندت إليك الحصة: ادخل القاعة الآن، فقد بدأ الدرس.';
 	@override String get classeCreee => 'تم إنشاء فصل.';
 	@override String get classeCreeeSoi => 'تم إنشاء فصلك. موعده في التطبيق.';
 	@override String get classeCreeeFoyer => 'تم إنشاء فصل لأحد طلاب أسرتك.';
@@ -3975,7 +3976,7 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 		other: 'لستم في القاعة. ادخلوا خلال ⁨${minutes}⁩ دقائق: وإلا فقدتم الوصول إلى حصة اليوم.',
 	);
 	@override String get remplacementPreAlerte => 'يجري التحضير لاستبدال: أحد المعلمين لم يدخل قاعته بعد. أعلنوا استعدادكم في صفحة الاستبدالات.';
-	@override String get remplacementInutile => 'لم يعد الاستبدال ضروريًا: وصل معلم الفصل. شكرًا لاستعدادكم.';
+	@override String get remplacementInutile => 'لم يعد الاستبدال ضروريًا: وصل المعلم. شكرًا لاستعدادكم.';
 	@override String get titulaireEnRetard => 'المعلم الأصلي ليس في القاعة. تبحث الأكاديمية عن بديل: ابقوا في القاعة.';
 	@override String get titulaireEnRetardDirection => 'معلم أصلي ليس في قاعته. يجري البحث عن بديل: انظروا الجدول.';
 	@override String get remplacantArrive => 'بديل في الطريق: ابقوا في القاعة.';

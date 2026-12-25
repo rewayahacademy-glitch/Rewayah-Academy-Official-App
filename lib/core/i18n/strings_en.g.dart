@@ -2736,6 +2736,7 @@ class _Traductions$choixCours$en extends Traductions$choixCours$fr {
 	@override String prixAccordePuis({required Object mois, required Object prix}) => 'Your price until the end of ${mois}. After that, the standard price: ${prix} a month.';
 	@override String prixOffertPuis({required Object mois, required Object prix}) => 'Nothing to pay until the end of ${mois}. After that, the standard price: ${prix} a month.';
 	@override String prixChange({required Object prix}) => 'The price has changed: ${prix} a month. Check it, then resend.';
+	@override String accordRaccourci({required Object mois}) => 'Your price now runs until the end of ${mois}. Check it, then resend.';
 	@override String get offreChangee => 'The private lessons have changed since you read them. Check them again, then resend.';
 	@override String get memeEnseignant => 'The same teacher every session';
 	@override String get individuel => 'Private lessons';
@@ -10259,7 +10260,7 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String remplacementPrisQuand({required Object quand}) => 'The session of ${quand} will be taken by a replacement teacher.';
 	@override String get remplacementConfie => 'A session is assigned to you as a replacement.';
 	@override String remplacementConfieQuand({required Object quand}) => 'The session of ${quand} is assigned to you as a replacement.';
-	@override String get remplacementConfieMaintenant => 'The session is assigned to you: enter the room now, the class is waiting for you.';
+	@override String get remplacementConfieMaintenant => 'The session is assigned to you: enter the room now, the lesson has started.';
 	@override String get classeCreee => 'A class has just been created.';
 	@override String get classeCreeeSoi => 'Your class is created. Its schedule is in the app.';
 	@override String get classeCreeeFoyer => 'A class is created for a student in your household.';
@@ -10301,8 +10302,8 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 		other: 'You are not in the room. Join within ${minutes} minutes: otherwise you lose access to today\'s session.',
 	);
 	@override String get remplacementPreAlerte => 'A replacement is being prepared: a teacher is not yet in their room. Declare yourself ready in Replacements.';
-	@override String get remplacementInutile => 'The replacement is no longer needed: the class teacher has arrived. Thank you for being ready.';
-	@override String get titulaireEnRetard => 'The class teacher is not in the room. The academy is looking for a replacement: stay in the room.';
+	@override String get remplacementInutile => 'The replacement is no longer needed: the teacher has arrived. Thank you for being ready.';
+	@override String get titulaireEnRetard => 'The teacher is not in the room. The academy is looking for a replacement: stay in the room.';
 	@override String get titulaireEnRetardDirection => 'A class teacher is not in their room. A replacement is being sought: see the schedule.';
 	@override String get remplacantArrive => 'A replacement is arriving: stay in the room.';
 	@override String get classeSupprimee => 'The class is closed.';

@@ -269,13 +269,13 @@ const MODELES: Record<string, Fabrique> = {
   seance_deplacee: (d) => {
     const quand = quandSeance(d, 'pt-PT', 'às')
     return avis(d, 'Uma sessão foi adiada', 'Uma sessão foi adiada',
-      quand ? `Uma sessão passa para ${quand}.` : 'Uma sessão da turma passa para outro horário. O novo horário está na aplicação.',
+      quand ? `Uma sessão passa para ${quand}.` : 'Uma sessão passa para outro horário. O novo horário está na aplicação.',
       'Ver o novo horário', '/tuteur')
   },
   enseignante_absente: (d) => {
     const quand = quandSeance(d, 'pt-PT', 'às')
     return avis(d, 'O professor está ausente numa sessão', 'O professor está ausente numa sessão',
-      (quand ? `O professor está ausente na sessão de ${quand}.` : 'O professor está ausente numa sessão da turma.')
+      (quand ? `O professor está ausente na sessão de ${quand}.` : 'O professor está ausente numa sessão.')
         + ' A direção mantém-no informado.',
       'Ver o planeamento', '/tuteur')
   },
@@ -287,7 +287,7 @@ const MODELES: Record<string, Fabrique> = {
     'Um professor ainda não está na sua sala. Indique que está pronto em Substituições.',
     'Ver as substituições', '/enseignant/journee/remplacements'),
   remplacement_inutile: (d) => avis(d, 'A substituição já não é necessária', 'A substituição já não é necessária',
-    'O professor da turma chegou. Obrigado por ter estado pronto.',
+    'O professor chegou. Obrigado por ter estado pronto.',
     'Ver as substituições', '/enseignant/journee/remplacements'),
   titulaire_en_retard: (d) => avis(d, 'O professor titular não está na sala', 'O professor titular não está na sala',
     d.portee === 'direction' ? 'Um professor titular não está na sua sala. Procura-se um substituto.' : 'A academia procura um substituto: fiquem na sala.',
@@ -297,7 +297,7 @@ const MODELES: Record<string, Fabrique> = {
   seance_reportee: (d) => {
     const quand = quandSeance(d, 'pt-PT', 'às')
     return avis(d, 'Uma sessão é adiada', 'Uma sessão é adiada',
-      (quand ? `A sessão de ${quand} não se realizou: é adiada.` : 'Uma sessão da turma não se realizou: é adiada.')
+      (quand ? `A sessão de ${quand} não se realizou: é adiada.` : 'Uma sessão não se realizou: é adiada.')
         + ' A nova data será indicada na aplicação.',
       'Ver o planeamento', '/tuteur')
   },
@@ -355,7 +355,7 @@ const MODELES: Record<string, Fabrique> = {
   // H17 (18/12/2026) : a frase própria do substituto (ver modeles_fr.ts).
   remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
     ? avis(d, 'A sessão é-lhe confiada', 'A sessão é-lhe confiada',
-      'A sessão é-lhe confiada como substituto: entre na sala agora, a turma está à espera.',
+      'A sessão é-lhe confiada como substituto: entre na sala agora, a sessão já começou.',
       'Ver o meu dia', '/enseignant/journee')
     : d.portee === 'remplacant'
       ? avis(d, 'É-lhe confiada uma sessão', 'É-lhe confiada uma sessão',

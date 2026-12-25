@@ -77,27 +77,27 @@ export const TEXTES: Record<string, Ligne> = {
   // commence ; « remplacant » : elle est a venir) ; l'equipe garde la phrase generale.
   remplacement_pris: {
     fr: (p) => p === 'remplacant_maintenant'
-      ? 'La séance vous est confiée : entrez dans la salle maintenant, la classe vous attend.'
+      ? 'La séance vous est confiée : entrez dans la salle maintenant, le cours a commencé.'
       : p === 'remplacant'
         ? 'Une séance vous est confiée en remplacement : consultez votre journée dans l\'application.'
         : 'Le remplacement est attribué : consultez votre journée dans l\'application.',
     ar: (p) => p === 'remplacant_maintenant'
-      ? 'أُسندت إليكم الحصة: ادخلوا القاعة الآن، الفصل بانتظاركم.'
+      ? 'أُسندت إليكم الحصة: ادخلوا القاعة الآن، فقد بدأ الدرس.'
       : p === 'remplacant'
         ? 'أُسندت إليكم حصة تعويض: اطّلعوا على يومكم في التطبيق.'
         : 'أُسند التعويض: اطّلعوا على يومكم في التطبيق.',
     en: (p) => p === 'remplacant_maintenant'
-      ? 'The session is assigned to you: enter the room now, the class is waiting for you.'
+      ? 'The session is assigned to you: enter the room now, the lesson has started.'
       : p === 'remplacant'
       ? 'A session is assigned to you as a replacement: see your day in the app.'
       : 'The replacement is assigned: see your day in the app.',
     es: (p) => p === 'remplacant_maintenant'
-      ? 'Se le confía la sesión: entre en la sala ahora, la clase le espera.'
+      ? 'Se le confía la sesión: entre en la sala ahora, la sesión ya ha empezado.'
       : p === 'remplacant'
       ? 'Se le confía una sesión como sustituto: consulte su jornada en la aplicación.'
       : 'La sustitución ha sido asignada: consulte su jornada en la aplicación.',
     pt: (p) => p === 'remplacant_maintenant'
-      ? 'A sessão é-lhe confiada: entre na sala agora, a turma está à espera.'
+      ? 'A sessão é-lhe confiada: entre na sala agora, a sessão já começou.'
       : p === 'remplacant'
       ? 'É-lhe confiada uma sessão como substituto: consulte o seu dia na aplicação.'
       : 'A substituição foi atribuída: consulte o seu dia na aplicação.',

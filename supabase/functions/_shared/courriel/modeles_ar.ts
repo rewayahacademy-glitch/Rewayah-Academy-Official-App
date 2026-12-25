@@ -379,13 +379,13 @@ const MODELES: Record<string, Fabrique> = {
   seance_deplacee: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
     return avis(d, 'تم نقل حصة', 'تم نقل حصة',
-      quand ? `تم نقل حصة إلى ${quand}.` : 'تم نقل إحدى حصص الفصل. الموعد الجديد في التطبيق.',
+      quand ? `تم نقل حصة إلى ${quand}.` : 'تم نقل إحدى الحصص. الموعد الجديد في التطبيق.',
       'عرض الموعد الجديد', '/tuteur')
   },
   enseignante_absente: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
     return avis(d, 'المعلم غائب عن حصة', 'المعلم غائب عن حصة',
-      (quand ? `المعلم غائب عن حصة ${quand}.` : 'المعلم غائب عن إحدى حصص الفصل.')
+      (quand ? `المعلم غائب عن حصة ${quand}.` : 'المعلم غائب عن إحدى الحصص.')
         + ' الإدارة تُبقيكم على اطلاع.',
       'عرض الجدول', '/tuteur')
   },
@@ -397,7 +397,7 @@ const MODELES: Record<string, Fabrique> = {
     'أحد المعلمين لم يدخل قاعته بعد. أعلنوا استعدادكم في صفحة الاستبدالات.',
     'عرض الاستبدالات', '/enseignant/journee/remplacements'),
   remplacement_inutile: (d) => avis(d, 'لم يعد الاستبدال ضروريًا', 'لم يعد الاستبدال ضروريًا',
-    'وصل معلم الفصل. شكرًا لاستعدادكم.',
+    'وصل المعلم. شكرًا لاستعدادكم.',
     'عرض الاستبدالات', '/enseignant/journee/remplacements'),
   titulaire_en_retard: (d) => avis(d, 'المعلم الأصلي ليس في القاعة', 'المعلم الأصلي ليس في القاعة',
     d.portee === 'direction' ? 'معلم أصلي ليس في قاعته. يجري البحث عن بديل.' : 'تبحث الأكاديمية عن بديل: ابقوا في القاعة.',
@@ -407,7 +407,7 @@ const MODELES: Record<string, Fabrique> = {
   seance_reportee: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
     return avis(d, 'أُجّلت حصة', 'أُجّلت حصة',
-      (quand ? `لم تُعقد حصة ${quand}: لقد أُجّلت.` : 'لم تُعقد إحدى حصص الفصل: لقد أُجّلت.')
+      (quand ? `لم تُعقد حصة ${quand}: لقد أُجّلت.` : 'لم تُعقد إحدى الحصص: لقد أُجّلت.')
         + ' سيُعلَن الموعد الجديد في التطبيق.',
       'عرض الجدول', '/tuteur')
   },
@@ -465,7 +465,7 @@ const MODELES: Record<string, Fabrique> = {
   // H17 (18/12/2026) : جملة المعلم البديل (انظر modeles_fr.ts).
   remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
     ? avis(d, 'أُسندت إليكم الحصة', 'أُسندت إليكم الحصة',
-      'أُسندت إليكم الحصة تعويضًا: ادخلوا القاعة الآن، الفصل بانتظاركم.',
+      'أُسندت إليكم الحصة تعويضًا: ادخلوا القاعة الآن، فقد بدأ الدرس.',
       'عرض يومي', '/enseignant/journee')
     : d.portee === 'remplacant'
       ? avis(d, 'أُسندت إليكم حصة', 'أُسندت إليكم حصة',

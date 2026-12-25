@@ -1011,9 +1011,9 @@ Deno.test('H28 : le remplacement et l\'annulation en espagnol et en portugais, l
     assertEquals(ligne.es !== undefined, H28_ES_PT.includes(e), `${e} : es/pt hors de la liste du lot`)
   }
   assertEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'es', 1).texte,
-    'Se le confía la sesión: entre en la sala ahora, la clase le espera.')
+    'Se le confía la sesión: entre en la sala ahora, la sesión ya ha empezado.')
   assertEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'pt', 1).texte,
-    'A sessão é-lhe confiada: entre na sala agora, a turma está à espera.')
+    'A sessão é-lhe confiada: entre na sala agora, a sessão já começou.')
   assertEquals(texteDuPush('seance_annulee', null, 'es', 1).texte,
     'Una sesión está anulada: consulte el calendario en la aplicación.')
   // Les autres evenements, et les push regroupes, restent en francais.

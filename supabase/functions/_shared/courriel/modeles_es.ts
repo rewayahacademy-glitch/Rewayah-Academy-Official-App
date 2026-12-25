@@ -268,13 +268,13 @@ const MODELES: Record<string, Fabrique> = {
   seance_deplacee: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     return avis(d, 'Una sesión se traslada', 'Una sesión se traslada',
-      quand ? `Una sesión se traslada al ${quand}.` : 'Una sesión de la clase se traslada. El nuevo horario está en la aplicación.',
+      quand ? `Una sesión se traslada al ${quand}.` : 'Una sesión se traslada. El nuevo horario está en la aplicación.',
       'Ver el nuevo horario', '/tuteur')
   },
   enseignante_absente: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     return avis(d, 'El profesor está ausente en una sesión', 'El profesor está ausente en una sesión',
-      (quand ? `El profesor está ausente en la sesión del ${quand}.` : 'El profesor está ausente en una sesión de la clase.')
+      (quand ? `El profesor está ausente en la sesión del ${quand}.` : 'El profesor está ausente en una sesión.')
         + ' La dirección le mantiene informado.',
       'Ver la planificación', '/tuteur')
   },
@@ -286,7 +286,7 @@ const MODELES: Record<string, Fabrique> = {
     'Un profesor todavía no está en su sala. Indique que está listo en Reemplazos.',
     'Ver los reemplazos', '/enseignant/journee/remplacements'),
   remplacement_inutile: (d) => avis(d, 'El reemplazo ya no es necesario', 'El reemplazo ya no es necesario',
-    'El profesor de la clase ha llegado. Gracias por estar listo.',
+    'El profesor ha llegado. Gracias por estar listo.',
     'Ver los reemplazos', '/enseignant/journee/remplacements'),
   titulaire_en_retard: (d) => avis(d, 'El profesor titular no está en la sala', 'El profesor titular no está en la sala',
     d.portee === 'direction' ? 'Un profesor titular no está en su sala. Se busca un reemplazo.' : 'La academia busca un reemplazo: quédense en la sala.',
@@ -296,7 +296,7 @@ const MODELES: Record<string, Fabrique> = {
   seance_reportee: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     return avis(d, 'Una sesión se aplaza', 'Una sesión se aplaza',
-      (quand ? `La sesión del ${quand} no tuvo lugar: se aplaza.` : 'Una sesión de la clase no tuvo lugar: se aplaza.')
+      (quand ? `La sesión del ${quand} no tuvo lugar: se aplaza.` : 'Una sesión no tuvo lugar: se aplaza.')
         + ' La nueva fecha se indicará en la aplicación.',
       'Ver la planificación', '/tuteur')
   },
@@ -354,7 +354,7 @@ const MODELES: Record<string, Fabrique> = {
   // H17 (18/12/2026) : la frase propia del sustituto (ver modeles_fr.ts).
   remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
     ? avis(d, 'Se le confía la sesión', 'Se le confía la sesión',
-      'Se le confía la sesión como sustituto: entre en la sala ahora, la clase le espera.',
+      'Se le confía la sesión como sustituto: entre en la sala ahora, la sesión ya ha empezado.',
       'Ver mi jornada', '/enseignant/journee')
     : d.portee === 'remplacant'
       ? avis(d, 'Se le confía una sesión', 'Se le confía una sesión',
@@ -363,7 +363,7 @@ const MODELES: Record<string, Fabrique> = {
           : 'Se le confía una sesión como sustituto.') + ' La encontrará en su jornada.',
         'Ver mi jornada', '/enseignant/journee')
       : avis(d, 'La sustitución ha sido asignada', 'La sustitución ha sido asignada',
-        'La sustitución de la clase ha sido asignada.',
+        'La sustitución ha sido asignada.',
         'Ver mi jornada', '/enseignant/journee/remplacements'),
   controle_mission_attribuee: (d) => avis(d, 'Se le ha asignado una misión de control', 'Nueva misión de control',
     'Se le ha asignado una misión de control.', 'Abrir la misión', '/controleur'),

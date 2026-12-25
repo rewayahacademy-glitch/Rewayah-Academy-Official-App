@@ -12,6 +12,8 @@ import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';
 import 'package:rewayah_academy/core/auth/service_auth.dart'
     show serviceAuthProvider;
+import 'package:rewayah_academy/core/calendrier/libelles_calendrier.dart'
+    show moisEnMots;
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
@@ -853,12 +855,36 @@ void main() {
       expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
     });
 
-    PrixAccorde accord(int individuel) => PrixAccorde(
+    PrixAccorde accord(int individuel, {int fin = 3}) => PrixAccorde(
       classe: const Montant(4000, 'USD'),
       individuel: Montant(individuel, 'USD'),
       offert: false,
-      dernierMois: DateTime(2027, 3),
+      dernierMois: DateTime(2027, fin),
     );
+    testWidgets(
+      'un prix accorde raccourci au meme prix : la date de fin se dit',
+      (WidgetTester tester) async {
+        final _Formats f = _Formats(FormatCours.individuel)
+          ..accorde = accord(6000)
+          ..refus = RefusChoixVitrine.offreChangee;
+        await _creneaux(tester, f);
+        await _joursEtHeure(tester);
+        await _toucher(tester, find.text(t.commun.continuer));
+        f.accorde = accord(6000, fin: 1);
+        await _toucher(tester, find.text(t.vitrine.envoyer));
+        expect(
+          find.text(
+            t.choixCours.accordRaccourci(mois: moisEnMots(DateTime(2027))),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(t.choixCours.offreChangee), findsNothing);
+        f.refus = null;
+        await _toucher(tester, find.text(t.vitrine.envoyer));
+        expect(f.lues.last.accorde, (mineur: 6000, fin: DateTime(2027)));
+      },
+    );
+
     for (final (String cas, PrixAccorde? avant, PrixAccorde? apres)
         in <(String, PrixAccorde?, PrixAccorde?)>[
           ('apparait', null, accord(6000)),
