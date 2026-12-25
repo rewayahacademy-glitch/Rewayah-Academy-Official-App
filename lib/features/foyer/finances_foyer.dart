@@ -12,8 +12,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/capacites/permission_insuffisante.dart';
+import '../../core/capacites/port_dette_famille.dart';
 import '../../core/capacites/port_paiements_foyer.dart';
 import '../../core/capacites/port_politique_famille.dart';
+import '../../core/capacites/port_recharge_foyer.dart';
+import '../../core/finance/dette_famille.dart';
 import '../../core/finance/finances_profil.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/periode_a_financer.dart';
@@ -80,11 +84,44 @@ bool aRecharger(FinancesProfil p) => switch (p.etat) {
 bool financesDisponibles(AsyncValue<FinancesFoyer> lecture) =>
     !(lecture.hasError && lecture.error is CapaciteIndisponible);
 
+/// Vrai quand « Payer » a quelque chose a regler pour [f], faux quand il n'y a
+/// rien, `null` tant que la source ne l'a pas dit. Des qu'une facture existe, ses
+/// finances repondent ([resteAPayer]). Sinon, et dans ce seul cas, la liste des
+/// profils a payer : elle seule sait qu'un acces est offert avant sa premiere
+/// facture.
+bool? aPayer(WidgetRef ref, FinancesProfil f) =>
+    resteAPayer(f) ??
+    paiementPropose(
+      ref.watch(beneficiairesRechargeProvider),
+      profilId: f.profilId,
+    );
+
 /// Vrai quand « Recharger plusieurs profils » est pose : les finances sont
-/// rendues. C'est alors lui le seul bouton plein du Foyer ; sinon (production,
-/// chargement, erreur), « Ajouter un profil eleve » est le bouton plein.
-bool rechargePosee(AsyncValue<FinancesFoyer> lecture) =>
-    lecture.hasValue && !lecture.hasError;
+/// rendues et le foyer a de quoi payer. C'est alors lui le seul bouton plein du
+/// Foyer ; sinon (production, chargement, erreur, rien a payer), « Ajouter un
+/// profil eleve » est le bouton plein.
+///
+/// De quoi payer : un eleve ([aPayer]), les frais dus par la famille (ou une
+/// dette qui n'a pas pu etre lue), ou le premier mois d'un eleve dont les
+/// finances ne sont pas encore rendues.
+bool rechargePosee(WidgetRef ref, AsyncValue<FinancesFoyer> lecture) {
+  if (!lecture.hasValue || lecture.hasError) return false;
+  final FinancesFoyer foyer = lecture.requireValue;
+  if (foyer.profils.any((FinancesProfil f) => aPayer(ref, f) ?? false)) {
+    return true;
+  }
+  // Lue comme sa carte la lit : sans source ou sans ce droit, ce n'est ni un
+  // echec ni une dette.
+  final AsyncValue<DetteFamille> dette = ref.watch(detteFamilleProvider);
+  if (dette.hasError
+      ? dette.error is! CapaciteIndisponible &&
+            dette.error is! PermissionInsuffisante
+      : dette.value?.ouverte ?? false) {
+    return true;
+  }
+  return foyer.profils.length < foyer.synthese.profils &&
+      (paiementPropose(ref.watch(beneficiairesRechargeProvider)) ?? false);
+}
 
 /// La synthese « Soldes et paiements » en tete du Foyer : chargement, contenu,
 /// erreur et hors ligne ; rien du tout quand la source n'existe pas
@@ -117,8 +154,12 @@ class SyntheseSoldesFoyer extends ConsumerWidget {
     // Lot (B), UX-025 : un foyer qui n'a encore jamais paye n'a pas de
     // porte-monnaie ; il doit pourtant pouvoir payer depuis le Foyer.
     // « Recharger » en action secondaire : « Ajouter un profil eleve » reste
-    // le seul bouton plein de la page sans finances rendues (K-56).
+    // le seul bouton plein de la page sans finances rendues (K-56). Rien a payer
+    // (acces offert des l'arrivee) : aucun bouton.
     if (erreur is FinancesNonOuvertes) {
+      final bool propose =
+          paiementPropose(ref.watch(beneficiairesRechargeProvider)) ?? false;
+      if (!propose) return const SizedBox.shrink();
       return Padding(
         padding: const EdgeInsets.only(bottom: AppSpacing.xl),
         child: Align(
@@ -153,6 +194,7 @@ class SyntheseSoldesFoyer extends ConsumerWidget {
       corps = const Skeleton.liste(lignes: 2);
     } else {
       final bool mobile = AppGabarit.de(context) == Gabarit.mobile;
+      final bool posee = rechargePosee(ref, lecture);
       // Le seul bouton plein du Foyer : « Ajouter un profil eleve » passe en
       // secondaire tant qu'il est pose. Pleine largeur sur telephone ; compact
       // ailleurs, en tete du 4e bloc de la rangee, jamais un bouton etire sur
@@ -165,7 +207,9 @@ class SyntheseSoldesFoyer extends ConsumerWidget {
       );
       corps = ResumeSoldes(
         synthese: lecture.requireValue.synthese,
-        action: mobile
+        action: !posee
+            ? null
+            : mobile
             ? bouton
             : Align(
                 alignment: AlignmentDirectional.centerStart,

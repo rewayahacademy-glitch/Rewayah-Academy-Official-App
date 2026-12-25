@@ -3,8 +3,9 @@
 // remises), et chaque geste ouvre la feuille qui existait deja dans la Finance
 // (`tarifs_particuliers.dart`) ou fait l'unique appel nouveau, « Demander
 // maintenant ». Quatre gestes : Prix special, Exonerer, Reporter (le meme acces
-// offert, pose en un choix) et Demander maintenant ; « Retirer la remise »
-// apparait quand une remise est en cours.
+// offert, pose en un choix) et Demander maintenant. Une remise en cours
+// remplace les trois premiers, que le serveur refuserait, par « Retirer la
+// remise » ; une personne exoneree n'a pas de demande de paiement.
 //
 // Une seule carte de lecture, une seule carte de gestes, separees (K-55).
 // Chaque geste dit ce qu'il fait avant qu'on le choisisse (K-58). Un echec dit
@@ -271,38 +272,48 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
           Ecart.vLg,
           CarteLignes(
             lignes: <Widget>[
-              SettingRow(
-                key: SectionPaiementFiche.cleGeste('prix'),
-                title: p.prixSpecial,
-                description: p.prixSpecialAide,
-                lien: true,
-                onPress: () => _ouvrirTarif(nature: NatureTarif.prixSpecial),
-              ),
-              SettingRow(
-                key: SectionPaiementFiche.cleGeste('exonerer'),
-                title: p.exonerer,
-                description: p.exonererAide,
-                lien: true,
-                onPress: () => _ouvrirTarif(nature: NatureTarif.accesOffert),
-              ),
-              SettingRow(
-                key: SectionPaiementFiche.cleGeste('reporter'),
-                title: p.reporter,
-                description: p.reporterAide,
-                lien: true,
-                onPress: () =>
-                    _ouvrirTarif(nature: NatureTarif.accesOffert, report: true),
-              ),
-              SettingRow(
-                key: SectionPaiementFiche.cleGeste('demander'),
-                title: p.demander,
-                description: p.demanderAide,
-                lien: true,
-                // Une demande de paiement (argent) attend le serveur, attente
-                // visible.
-                enCours: _enCours,
-                onPress: _demander,
-              ),
+              // Le serveur n'accepte qu'une remise par eleve : quand une est en
+              // cours (dite plus haut), ces trois gestes seraient refuses ;
+              // « Retirer la remise » les rend.
+              if (_p.remise == null) ...<Widget>[
+                SettingRow(
+                  key: SectionPaiementFiche.cleGeste('prix'),
+                  title: p.prixSpecial,
+                  description: p.prixSpecialAide,
+                  lien: true,
+                  onPress: () => _ouvrirTarif(nature: NatureTarif.prixSpecial),
+                ),
+                SettingRow(
+                  key: SectionPaiementFiche.cleGeste('exonerer'),
+                  title: p.exonerer,
+                  description: p.exonererAide,
+                  lien: true,
+                  onPress: () => _ouvrirTarif(nature: NatureTarif.accesOffert),
+                ),
+                SettingRow(
+                  key: SectionPaiementFiche.cleGeste('reporter'),
+                  title: p.reporter,
+                  description: p.reporterAide,
+                  lien: true,
+                  onPress: () => _ouvrirTarif(
+                    nature: NatureTarif.accesOffert,
+                    report: true,
+                  ),
+                ),
+              ],
+              // Une personne exoneree ne paie rien : aucune demande de paiement
+              // (directeur, 24/12/2026).
+              if (_p.etat != EtatPaiementEleve.exonere)
+                SettingRow(
+                  key: SectionPaiementFiche.cleGeste('demander'),
+                  title: p.demander,
+                  description: p.demanderAide,
+                  lien: true,
+                  // Une demande de paiement (argent) attend le serveur, attente
+                  // visible.
+                  enCours: _enCours,
+                  onPress: _demander,
+                ),
               ?(_p.remise == null
                   ? null
                   : SettingRow(

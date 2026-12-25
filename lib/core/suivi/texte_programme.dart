@@ -55,3 +55,18 @@ String texteProgramme(String francais) {
   final int i = _sources.indexOf(_nu(francais));
   return i < 0 ? francais : _textes(t)[i];
 }
+
+/// Le nom d'une etape dans la langue de l'application, par son [code]
+/// (`BASES-1` a `BASES-4`) et jamais par son nom francais. En francais, et pour
+/// un code inconnu, [francais] : le nom que le serveur donne.
+String nomEtape(String? code, String francais) {
+  if (LocaleSettings.currentLocale == AppLocale.fr) return francais;
+  final p = t.programmeBases;
+  return switch (code) {
+    'BASES-1' => p.bases1.nom,
+    'BASES-2' => p.bases2.nom,
+    'BASES-3' => p.bases3.nom,
+    'BASES-4' => p.bases4.nom,
+    _ => texteProgramme(francais),
+  };
+}

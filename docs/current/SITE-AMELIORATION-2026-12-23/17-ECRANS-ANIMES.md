@@ -25,7 +25,7 @@ meilleur pour les sites. »
 | Accueil | Étape 1, une place | On touche une place, elle est choisie | 3,1 s | 55 Ko |
 | Accueil | Étape 2, la demande | L'élève entre dans la classe, puis les cours ont commencé | 3,8 s | 66 Ko |
 | Accueil | Étape 3, le cours | Dans quatre minutes, trois, deux, « Cours imminent » ; on touche, « Avant la classe » s'ouvre | 3,9 s | 101 Ko |
-| Cours | Ce que l'élève apprend | La Bibliothèque passe de la grille à la liste ; en français, « Apprendre à lire » s'ouvre et la page tourne | 5,0 s | 174 Ko |
+| Cours | Ce que l'élève apprend | La Bibliothèque passe de la grille à la liste, puis revient | 4,0 s | 149 Ko |
 | Cours | Apprendre avec un enseignant | À l'ordinateur : l'élève ouvre son micro, récite, l'enseignant répond | 4,4 s | 40 Ko |
 | Cours | Enfants et adultes | On répond, la question suivante arrive | 3,8 s | 96 Ko |
 | Cours | Trois séances par semaine | Le mercredi ne va plus, ce sera le jeudi ; à l'ordinateur, on touche ensuite une place | 3,5 et 3,1 s | 57 et 55 Ko |
@@ -62,7 +62,7 @@ des jours passent entre deux écrans.
 | Aujourd'hui | Maintenant | Pourquoi |
 | :--- | :--- | :--- |
 | Seize écrans fixes sur l'accueil, Cours, Familles, Comment ça marche, L'académie et Recrutement | Les mêmes images ; un film se pose dessus quand on les regarde, et sa première image est la même | Ordre du directeur (24/12) ; rien ne saute |
-| Cours, « Ce que l'élève apprend » : un morceau de l'accueil, où la Bibliothèque n'est qu'une carte | La Bibliothèque elle-même, sur un téléphone, avec ses couvertures. Ses fichiers changent de nom (`bibliotheque`) : le navigateur garde une image un jour, un visiteur de la veille aurait vu l'ancienne, rognée | On y voit les livres de la classe ; c'est là qu'on change la grille en liste et qu'une page tourne, comme demandé |
+| Cours, « Ce que l'élève apprend » : un morceau de l'accueil, où la Bibliothèque n'est qu'une carte | La Bibliothèque elle-même, sur un téléphone, avec ses couvertures. Ses fichiers changent de nom (`bibliotheque`) : le navigateur garde une image un jour, un visiteur de la veille aurait vu l'ancienne, rognée | On y voit les livres de la classe ; c'est là qu'on change la grille en liste, comme demandé. La page qui tourne a été retirée le 25/12 (voir « Les règles ») |
 | Comment ça marche, étape 2 : la carte « Votre demande est en cours » | Le même écran, avec son titre « Votre compte » | La réponse de la direction ouvre un autre écran : il lui faut la place |
 | Les autres images fixes, prises un autre jour que les films | Refaites d'une seule prise avec leur film ; pareilles à l'œil (le choix des jours, en français, perd 4 points en bas) | Rien ne saute quand un film démarre |
 
@@ -78,7 +78,9 @@ Rien d'autre ne change de place ni d'aspect. Le petit rond qui arrête tous les 
 - **L'image reste, sans film ni bouton**, si les animations sont réduites, si l'appareil refuse de jouer (un iPhone qui économise sa batterie), sur un réseau 2G, ou si l'économie de données est
   activée dans un navigateur qui le dit aux sites (Chrome et ses cousins sur Android).
 - **Les films se chargent quand même** en 3G, et dans Safari et Firefox même si la famille économise ses données : ces navigateurs ne le disent pas aux sites.
-- **Un livre ne s'ouvre qu'en français** : les cinq livres n'existent qu'avec des explications en français. En arabe et en anglais, la Bibliothèque passe à la liste, puis revient.
+- **Aucun livre ne s'ouvre** : la Bibliothèque passe à la liste, puis revient. Jusqu'au 25/12, « Apprendre à lire » s'ouvrait dans le film français ; l'en-tête d'un livre montre depuis #1128 un
+  petit personnage à côté de l'âge, et le site n'en montre aucun (directeur, 24/12 ; pilote, 25/12 : « pas de petit personnage, même deux secondes »). En arabe et en anglais, il ne s'ouvrait déjà
+  pas : les cinq livres n'existent qu'avec des explications en français.
 - **Praxis reste** (pilote, 24/12) : « c'est le vrai écran, et il est le visage de l'académie ». Il se voit sur « Avant la classe », et il accueille le candidat.
 
 ## Ce que cela coûte

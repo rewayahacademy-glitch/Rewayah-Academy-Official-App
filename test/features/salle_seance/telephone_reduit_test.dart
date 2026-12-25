@@ -37,7 +37,8 @@ import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
 import '../../support/mushaf_15l.dart'
     show chargerPoliceMadina15, surchargesMadina15;
-import '../../support/scene_salle.dart' show commandesVisibles;
+import '../../support/scene_salle.dart'
+    show commandesVisibles, ramenerCommandes;
 import '../../teaching_core/e/faux/faux_classe.dart';
 
 AccesSalle _acces(String role, {bool donnees = true}) => AccesSalle(
@@ -222,8 +223,7 @@ Future<void> _toucher(WidgetTester tester) async {
   final double haut = rangee.evaluate().isEmpty
       ? 0
       : tester.getRect(rangee).bottom;
-  await tester.tapAt(Offset(10, haut + 10));
-  await tester.pumpAndSettle();
+  await ramenerCommandes(tester, Offset(10, haut + 10));
 }
 
 /// Ouvre le tiroir (« Plus », dans la barre, au toucher).

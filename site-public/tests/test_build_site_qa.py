@@ -505,6 +505,11 @@ class GeneratedSiteQA(unittest.TestCase):
         self.assertIn("UthmanTahaNaskh-Regular.otf", titres)   # le fichier du Complexe du Roi Fahd, tel quel
         self.assertIn("--police-titre-arabe: 'Titres arabes'", css)
         self.assertNotIn("Reem Kufi Titres", css)              # la koufi reste aux arches de Cours (M-31)
+        # Elle arrive en dernier : Noto, un peu plus petite, tient sa place, et la page ne saute pas d'une ligne (25/12/2026).
+        attente = re.search(r"@font-face \{ font-family: 'Titres arabes en attendant';[^}]*\}", css).group(0)
+        self.assertIn("noto-sans-arabic-site.woff2", attente)
+        self.assertIn("size-adjust: 95%", attente)
+        self.assertIn("--police-titre-arabe: 'Titres arabes', 'Titres arabes en attendant'", css)
         corps = css.split("\nbody {", 1)[1].split("}", 1)[0]
         self.assertIn("word-spacing: .07em;", corps)
         self.assertIn('html[lang="ar"] body { line-height: 1.85; word-spacing: 0; }', css)
