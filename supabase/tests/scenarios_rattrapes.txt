@@ -90,6 +90,7 @@ isole scenarios_ge_socle.sql
 scenarios_gestes_du_serveur.sql
 scenarios_guide_avis.sql
 scenarios_guide_commentaires.sql
+scenarios_historique_du_mois.sql
 scenarios_horaires_minutes.sql
 scenarios_horaires_minutes_classes.sql
 scenarios_horaires_minutes_fin.sql
