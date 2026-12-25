@@ -2205,8 +2205,8 @@ class Traductions$vide$fr {
 	/// fr: 'Aucun créneau disponible pour le moment'
 	String get aucunCreneau => 'Aucun créneau disponible pour le moment';
 
-	/// fr: 'Aucun cahier de transmission pour l'instant'
-	String get aucunRapport => 'Aucun cahier de transmission pour l\'instant';
+	/// fr: 'Aucun point de fin de séance pour l'instant'
+	String get aucunRapport => 'Aucun point de fin de séance pour l\'instant';
 
 	/// fr: 'Aucun appareil appairé'
 	String get aucunAppareil => 'Aucun appareil appairé';
@@ -6508,8 +6508,8 @@ class Traductions$cahierEleve$fr {
 
 	// Translations
 
-	/// fr: 'Cahier de la séance'
-	String get titre => 'Cahier de la séance';
+	/// fr: 'Point de fin de séance'
+	String get titre => 'Point de fin de séance';
 
 	late final Traductions$cahierEleve$etats$fr etats = Traductions$cahierEleve$etats$fr.internal(_root);
 
@@ -6581,11 +6581,11 @@ class Traductions$cahierEleve$fr {
 	/// fr: 'Aucun passage noté'
 	String get sansPassage => 'Aucun passage noté';
 
-	/// fr: 'Envoyer le cahier'
-	String get envoyer => 'Envoyer le cahier';
+	/// fr: 'Envoyer le point'
+	String get envoyer => 'Envoyer le point';
 
-	/// fr: 'Tant que ce cahier manque, la paie du mois attend.'
-	String get paieAttend => 'Tant que ce cahier manque, la paie du mois attend.';
+	/// fr: 'Tant que ce point manque, la paie du mois attend.'
+	String get paieAttend => 'Tant que ce point manque, la paie du mois attend.';
 
 	/// fr: 'Document'
 	String get document => 'Document';
@@ -8953,8 +8953,8 @@ class Traductions$salle$sortie$fr {
 	/// fr: 'Si vous quittez, vos élèves restent dans la salle sans vous. Réduisez plutôt la salle : la classe continue de vous entendre, et vous revenez d'un appui sur « Retourner dans la salle ».'
 	String get conduiteReduire => 'Si vous quittez, vos élèves restent dans la salle sans vous. Réduisez plutôt la salle : la classe continue de vous entendre, et vous revenez d\'un appui sur « Retourner dans la salle ».';
 
-	/// fr: 'Si vous quittez, vos élèves restent dans la salle sans vous. Vous passerez ensuite au cahier de transmission.'
-	String get conduite => 'Si vous quittez, vos élèves restent dans la salle sans vous. Vous passerez ensuite au cahier de transmission.';
+	/// fr: 'Si vous quittez, vos élèves restent dans la salle sans vous. Vous passerez ensuite au point de fin de séance.'
+	String get conduite => 'Si vous quittez, vos élèves restent dans la salle sans vous. Vous passerez ensuite au point de fin de séance.';
 
 	/// fr: 'Vous sortez de l'appel. Vous pouvez revenir tant que la séance est ouverte. Pour entendre la classe sur un autre écran, réduisez plutôt la salle.'
 	String get eleveReduire => 'Vous sortez de l\'appel. Vous pouvez revenir tant que la séance est ouverte. Pour entendre la classe sur un autre écran, réduisez plutôt la salle.';
@@ -9578,11 +9578,11 @@ class Traductions$salle$seance$fr {
 	/// fr: 'Illustration du document'
 	String get illustration => 'Illustration du document';
 
-	/// fr: 'Vous passerez ensuite au cahier de transmission.'
-	String get quitterCahierConsequence => 'Vous passerez ensuite au cahier de transmission.';
+	/// fr: 'Vous passerez ensuite au point de fin de séance.'
+	String get quitterCahierConsequence => 'Vous passerez ensuite au point de fin de séance.';
 
-	/// fr: 'Quitter et ouvrir le cahier de transmission'
-	String get quitterCahier => 'Quitter et ouvrir le cahier de transmission';
+	/// fr: 'Quitter et écrire le point de fin de séance'
+	String get quitterCahier => 'Quitter et écrire le point de fin de séance';
 
 	/// fr: 'Rester'
 	String get rester => 'Rester';
@@ -9727,8 +9727,8 @@ class Traductions$salle$apresFin$fr {
 
 	// Translations
 
-	/// fr: 'Le cahier de transmission vous attend'
-	String get titreEnseignant => 'Le cahier de transmission vous attend';
+	/// fr: 'Le point de fin de séance vous attend'
+	String get titreEnseignant => 'Le point de fin de séance vous attend';
 
 	/// fr: 'Il est prêt avec les informations de la séance.'
 	String get detailEnseignant => 'Il est prêt avec les informations de la séance.';
@@ -23105,11 +23105,11 @@ class Traductions$enseignant$classes$fr {
 	/// fr: 'Remplacement'
 	String get remplacement => 'Remplacement';
 
-	/// fr: 'Un cahier de transmission reste à valider'
-	String get rappelCahier => 'Un cahier de transmission reste à valider';
+	/// fr: 'Un point de fin de séance reste à écrire'
+	String get rappelCahier => 'Un point de fin de séance reste à écrire';
 
-	/// fr: 'Cahier de transmission à valider'
-	String get cahierAValider => 'Cahier de transmission à valider';
+	/// fr: 'Point de fin de séance à écrire'
+	String get cahierAValider => 'Point de fin de séance à écrire';
 
 	/// fr: 'Classe {nom}'
 	String titreClasse({required Object nom}) => 'Classe ${nom}';
@@ -23241,8 +23241,8 @@ class Traductions$enseignant$eleve$fr {
 	/// fr: 'Noté le {numero} {mois} {annee}'
 	String renforcerNotees({required Object numero, required Object mois, required Object annee}) => 'Noté le ${numero} ${mois} ${annee}';
 
-	/// fr: 'Rien de noté à renforcer dans les cahiers de transmission de cette classe'
-	String get renforcerAucun => 'Rien de noté à renforcer dans les cahiers de transmission de cette classe';
+	/// fr: 'Rien de noté à renforcer dans les points de fin de séance de cette classe'
+	String get renforcerAucun => 'Rien de noté à renforcer dans les points de fin de séance de cette classe';
 
 	/// fr: 'Les points à renforcer n'ont pas pu être lus. Réessayez.'
 	String get renforcerIllisible => 'Les points à renforcer n\'ont pas pu être lus. Réessayez.';
@@ -23586,8 +23586,8 @@ class Traductions$enseignant$journee$fr {
 	/// fr: 'Les horaires de prière et vos pauses n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour : elles n'en dépendent pas. Réessayez dans un instant.'
 	String get erreurPartielle => 'Les horaires de prière et vos pauses n\'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vos séances affichées sont à jour : elles n\'en dépendent pas. Réessayez dans un instant.';
 
-	/// fr: 'Les horaires de prière, vos pauses et vos cahiers de transmission à terminer n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour : elles n'en dépendent pas. Réessayez dans un instant.'
-	String get erreurPartielleTout => 'Les horaires de prière, vos pauses et vos cahiers de transmission à terminer n\'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vos séances affichées sont à jour : elles n\'en dépendent pas. Réessayez dans un instant.';
+	/// fr: 'Les horaires de prière, vos pauses et vos points de fin de séance à écrire n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour : elles n'en dépendent pas. Réessayez dans un instant.'
+	String get erreurPartielleTout => 'Les horaires de prière, vos pauses et vos points de fin de séance à écrire n\'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vos séances affichées sont à jour : elles n\'en dépendent pas. Réessayez dans un instant.';
 
 	/// fr: '{eleve} n'a pas encore rejoint la salle.'
 	String pasEncoreRejoint({required Object eleve}) => '${eleve} n\'a pas encore rejoint la salle.';
@@ -23634,23 +23634,23 @@ class Traductions$enseignant$journee$fr {
 	/// fr: 'À terminer'
 	String get aTerminer => 'À terminer';
 
-	/// fr: 'Tous vos cahiers de transmission sont terminés.'
-	String get aTerminerVide => 'Tous vos cahiers de transmission sont terminés.';
+	/// fr: 'Tous vos points de fin de séance sont envoyés.'
+	String get aTerminerVide => 'Tous vos points de fin de séance sont envoyés.';
 
-	/// fr: 'Les cahiers de transmission à terminer n'ont pas pu être lus.'
-	String get aTerminerSansDonnees => 'Les cahiers de transmission à terminer n\'ont pas pu être lus.';
+	/// fr: 'Les points de fin de séance à écrire n'ont pas pu être lus.'
+	String get aTerminerSansDonnees => 'Les points de fin de séance à écrire n\'ont pas pu être lus.';
 
-	/// fr: 'Les cahiers de transmission à terminer n'ont pas pu être lus. Réessayez dans un instant.'
-	String get aTerminerErreur => 'Les cahiers de transmission à terminer n\'ont pas pu être lus. Réessayez dans un instant.';
+	/// fr: 'Les points de fin de séance à écrire n'ont pas pu être lus. Réessayez dans un instant.'
+	String get aTerminerErreur => 'Les points de fin de séance à écrire n\'ont pas pu être lus. Réessayez dans un instant.';
 
-	/// fr: 'Le cahier de transmission aide vos élèves et vous permet d'ajuster le prochain cours.'
-	String get aTerminerAide => 'Le cahier de transmission aide vos élèves et vous permet d\'ajuster le prochain cours.';
+	/// fr: 'Le point de fin de séance aide vos élèves et vous permet d'ajuster le prochain cours.'
+	String get aTerminerAide => 'Le point de fin de séance aide vos élèves et vous permet d\'ajuster le prochain cours.';
 
-	/// fr: 'Des cahiers de transmission attendent d'être terminés'
-	String get rappelCahier => 'Des cahiers de transmission attendent d\'être terminés';
+	/// fr: 'Des points de fin de séance attendent d'être écrits'
+	String get rappelCahier => 'Des points de fin de séance attendent d\'être écrits';
 
-	/// fr: 'Cahier de transmission {classe}'
-	String cahierLigne({required Object classe}) => 'Cahier de transmission ${classe}';
+	/// fr: 'Point de fin de séance {classe}'
+	String cahierLigne({required Object classe}) => 'Point de fin de séance ${classe}';
 
 	/// fr: 'Séance du {jour} {numero} {mois} à {heure}'
 	String cahierDetail({required Object jour, required Object numero, required Object mois, required Object heure}) => 'Séance du ${jour} ${numero} ${mois} à ${heure}';
@@ -23712,23 +23712,23 @@ class Traductions$enseignant$journee$fr {
 	/// fr: 'Rejoindre la salle de la classe {classe}'
 	String rejoindreSalleLecteur({required Object classe}) => 'Rejoindre la salle de la classe ${classe}';
 
-	/// fr: 'Remplir le cahier de transmission'
-	String get remplirCahier => 'Remplir le cahier de transmission';
+	/// fr: 'Écrire le point de fin de séance'
+	String get remplirCahier => 'Écrire le point de fin de séance';
 
-	/// fr: 'Remplir le cahier de transmission de la classe {classe}'
-	String remplirCahierLecteur({required Object classe}) => 'Remplir le cahier de transmission de la classe ${classe}';
+	/// fr: 'Écrire le point de fin de séance de la classe {classe}'
+	String remplirCahierLecteur({required Object classe}) => 'Écrire le point de fin de séance de la classe ${classe}';
 
-	/// fr: 'Obligatoire : le cahier de transmission {classe} se remplit une fois par semaine pour chaque élève.'
-	String cahierObligatoire({required Object classe}) => 'Obligatoire : le cahier de transmission ${classe} se remplit une fois par semaine pour chaque élève.';
+	/// fr: 'Obligatoire : le point de fin de séance {classe} s'écrit une fois par semaine pour chaque élève.'
+	String cahierObligatoire({required Object classe}) => 'Obligatoire : le point de fin de séance ${classe} s\'écrit une fois par semaine pour chaque élève.';
 
-	/// fr: 'Obligatoire : le cahier de transmission {classe} se remplit après chaque séance, pour chaque élève.'
-	String cahierObligatoireSeance({required Object classe}) => 'Obligatoire : le cahier de transmission ${classe} se remplit après chaque séance, pour chaque élève.';
+	/// fr: 'Obligatoire : le point de fin de séance {classe} s'écrit après chaque séance, pour chaque élève.'
+	String cahierObligatoireSeance({required Object classe}) => 'Obligatoire : le point de fin de séance ${classe} s\'écrit après chaque séance, pour chaque élève.';
 
-	/// fr: 'Voir le cahier de transmission {classe}'
-	String voirCahier({required Object classe}) => 'Voir le cahier de transmission ${classe}';
+	/// fr: 'Voir le point de fin de séance {classe}'
+	String voirCahier({required Object classe}) => 'Voir le point de fin de séance ${classe}';
 
-	/// fr: 'Voir le cahier de transmission de la classe {classe}'
-	String voirCahierLecteur({required Object classe}) => 'Voir le cahier de transmission de la classe ${classe}';
+	/// fr: 'Voir le point de fin de séance de la classe {classe}'
+	String voirCahierLecteur({required Object classe}) => 'Voir le point de fin de séance de la classe ${classe}';
 
 	/// fr: 'Voir la classe'
 	String get voirClasse => 'Voir la classe';
@@ -23748,13 +23748,13 @@ class Traductions$enseignant$journee$fr {
 	late final Traductions$enseignant$journee$absence$fr absence = Traductions$enseignant$journee$absence$fr.internal(_root);
 	late final Traductions$enseignant$journee$remplacement$fr remplacement = Traductions$enseignant$journee$remplacement$fr.internal(_root);
 
-	/// fr: 'Vos cahiers de transmission à terminer n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour : elles n'en dépendent pas. Réessayez dans un instant.'
-	String get erreurPartielleCahiers => 'Vos cahiers de transmission à terminer n\'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vos séances affichées sont à jour : elles n\'en dépendent pas. Réessayez dans un instant.';
+	/// fr: 'Vos points de fin de séance à écrire n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Vos séances affichées sont à jour : elles n'en dépendent pas. Réessayez dans un instant.'
+	String get erreurPartielleCahiers => 'Vos points de fin de séance à écrire n\'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Vos séances affichées sont à jour : elles n\'en dépendent pas. Réessayez dans un instant.';
 
-	/// fr: '(one) {{n} cahier de transmission envoyé} (other) {{n} cahiers de transmission envoyés}'
+	/// fr: '(one) {{n} point de fin de séance envoyé} (other) {{n} points de fin de séance envoyés}'
 	String cahiersEnvoyes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} cahier de transmission envoyé',
-		other: '${n} cahiers de transmission envoyés',
+		one: '${n} point de fin de séance envoyé',
+		other: '${n} points de fin de séance envoyés',
 	);
 
 	late final Traductions$enseignant$journee$sesEleves$fr sesEleves = Traductions$enseignant$journee$sesEleves$fr.internal(_root);
@@ -23933,11 +23933,11 @@ class Traductions$enseignant$cahier$fr {
 
 	// Translations
 
-	/// fr: 'Le cahier de transmission est bien envoyé, mais la page où reprendre n'est pas enregistrée. Notez-la à la prochaine séance.'
-	String get repriseNonEnregistree => 'Le cahier de transmission est bien envoyé, mais la page où reprendre n\'est pas enregistrée. Notez-la à la prochaine séance.';
+	/// fr: 'Le point de fin de séance est bien envoyé, mais la page où reprendre n'est pas enregistrée. Notez-la à la prochaine séance.'
+	String get repriseNonEnregistree => 'Le point de fin de séance est bien envoyé, mais la page où reprendre n\'est pas enregistrée. Notez-la à la prochaine séance.';
 
-	/// fr: 'Cahier de transmission'
-	String get titre => 'Cahier de transmission';
+	/// fr: 'Point de fin de séance'
+	String get titre => 'Point de fin de séance';
 
 	/// fr: 'Obligatoire'
 	String get obligatoire => 'Obligatoire';
@@ -23972,11 +23972,11 @@ class Traductions$enseignant$cahier$fr {
 	/// fr: 'Rien à signaler'
 	String get nominaux => 'Rien à signaler';
 
-	/// fr: 'Le niveau et le programme sont ceux de l'académie : ils ne se modifient pas depuis le cahier de transmission.'
-	String get curriculumFige => 'Le niveau et le programme sont ceux de l\'académie : ils ne se modifient pas depuis le cahier de transmission.';
+	/// fr: 'Le niveau et le programme sont ceux de l'académie : ils ne se modifient pas depuis le point de fin de séance.'
+	String get curriculumFige => 'Le niveau et le programme sont ceux de l\'académie : ils ne se modifient pas depuis le point de fin de séance.';
 
-	/// fr: 'Valider le cahier de transmission'
-	String get valider => 'Valider le cahier de transmission';
+	/// fr: 'Envoyer le point'
+	String get valider => 'Envoyer le point';
 
 	/// fr: 'Tout est conforme, valider'
 	String get validerTout => 'Tout est conforme, valider';
@@ -23990,8 +23990,8 @@ class Traductions$enseignant$cahier$fr {
 	/// fr: 'Le constat n'a pas pu être déduit'
 	String get vide => 'Le constat n\'a pas pu être déduit';
 
-	/// fr: 'Aucune présence et aucun événement n'ont été relevés pour cette séance. Vous pouvez tout de même déposer le cahier de transmission.'
-	String get videDetail => 'Aucune présence et aucun événement n\'ont été relevés pour cette séance. Vous pouvez tout de même déposer le cahier de transmission.';
+	/// fr: 'Aucune présence et aucun événement n'ont été relevés pour cette séance. Vous pouvez tout de même envoyer le point de fin de séance.'
+	String get videDetail => 'Aucune présence et aucun événement n\'ont été relevés pour cette séance. Vous pouvez tout de même envoyer le point de fin de séance.';
 
 	/// fr: 'Séance introuvable'
 	String get introuvable => 'Séance introuvable';
@@ -24002,20 +24002,20 @@ class Traductions$enseignant$cahier$fr {
 	/// fr: 'Le constat n'a pas pu être lu.'
 	String get erreur => 'Le constat n\'a pas pu être lu.';
 
-	/// fr: 'Réessayez, ou déposez le cahier de transmission sans le constat.'
-	String get erreurDetail => 'Réessayez, ou déposez le cahier de transmission sans le constat.';
+	/// fr: 'Réessayez, ou envoyez le point de fin de séance sans le constat.'
+	String get erreurDetail => 'Réessayez, ou envoyez le point de fin de séance sans le constat.';
 
 	/// fr: 'L'envoi n'a pas été confirmé. Vérifiez avant de réessayer.'
 	String get echecEnvoi => 'L\'envoi n\'a pas été confirmé. Vérifiez avant de réessayer.';
 
-	/// fr: 'Le cahier de transmission de cette séance est déjà déposé.'
-	String get dejaDepose => 'Le cahier de transmission de cette séance est déjà déposé.';
+	/// fr: 'Le point de fin de cette séance est déjà envoyé.'
+	String get dejaDepose => 'Le point de fin de cette séance est déjà envoyé.';
 
-	/// fr: 'Un cahier de transmission ne se dépose qu'une fois, et il ne se supprime pas d'ici.'
-	String get dejaDeposeDetail => 'Un cahier de transmission ne se dépose qu\'une fois, et il ne se supprime pas d\'ici.';
+	/// fr: 'Un point de fin de séance ne s'envoie qu'une fois, et il ne se supprime pas d'ici.'
+	String get dejaDeposeDetail => 'Un point de fin de séance ne s\'envoie qu\'une fois, et il ne se supprime pas d\'ici.';
 
-	/// fr: 'Cahier de transmission enregistré'
-	String get depose => 'Cahier de transmission enregistré';
+	/// fr: 'Point de fin de séance enregistré'
+	String get depose => 'Point de fin de séance enregistré';
 
 	/// fr: 'L'académie l'a reçu.'
 	String get deposeDetail => 'L\'académie l\'a reçu.';
@@ -24023,14 +24023,14 @@ class Traductions$enseignant$cahier$fr {
 	/// fr: 'En attente d'envoi'
 	String get enFileTitre => 'En attente d\'envoi';
 
-	/// fr: 'Le cahier de transmission sera envoyé lorsque la connexion reviendra.'
-	String get enFile => 'Le cahier de transmission sera envoyé lorsque la connexion reviendra.';
+	/// fr: 'Le point de fin de séance sera envoyé lorsque la connexion reviendra.'
+	String get enFile => 'Le point de fin de séance sera envoyé lorsque la connexion reviendra.';
 
-	/// fr: 'Le cahier de transmission sera envoyé lorsque la connexion reviendra.'
-	String get enFileDetail => 'Le cahier de transmission sera envoyé lorsque la connexion reviendra.';
+	/// fr: 'Le point de fin de séance sera envoyé lorsque la connexion reviendra.'
+	String get enFileDetail => 'Le point de fin de séance sera envoyé lorsque la connexion reviendra.';
 
-	/// fr: 'Sans réseau, le cahier de transmission reste sur cet appareil et part dès que le réseau revient. Vous pouvez enchaîner sur votre cours suivant.'
-	String get enFileDetailHorsLigne => 'Sans réseau, le cahier de transmission reste sur cet appareil et part dès que le réseau revient. Vous pouvez enchaîner sur votre cours suivant.';
+	/// fr: 'Sans réseau, le point de fin de séance reste sur cet appareil et part dès que le réseau revient. Vous pouvez enchaîner sur votre cours suivant.'
+	String get enFileDetailHorsLigne => 'Sans réseau, le point de fin de séance reste sur cet appareil et part dès que le réseau revient. Vous pouvez enchaîner sur votre cours suivant.';
 
 	/// fr: 'Ajuster · {eleve}'
 	String ajusterPour({required Object eleve}) => 'Ajuster · ${eleve}';
@@ -24122,14 +24122,14 @@ class Traductions$enseignant$cahier$fr {
 	/// fr: 'Enregistrement…'
 	String get exceptionEnCours => 'Enregistrement…';
 
-	/// fr: 'Exception consignée. Elle partira avec le cahier de transmission.'
-	String get exceptionSucces => 'Exception consignée. Elle partira avec le cahier de transmission.';
+	/// fr: 'Exception consignée. Elle partira avec le point de fin de séance.'
+	String get exceptionSucces => 'Exception consignée. Elle partira avec le point de fin de séance.';
 
 	/// fr: 'L'exception n'a pas pu être consignée.'
 	String get exceptionErreur => 'L\'exception n\'a pas pu être consignée.';
 
-	/// fr: 'Sans réseau, une exception ne peut pas être confirmée. Le cahier de transmission, lui, part quand même.'
-	String get exceptionHorsLigne => 'Sans réseau, une exception ne peut pas être confirmée. Le cahier de transmission, lui, part quand même.';
+	/// fr: 'Sans réseau, une exception ne peut pas être confirmée. Le point de fin de séance, lui, part quand même.'
+	String get exceptionHorsLigne => 'Sans réseau, une exception ne peut pas être confirmée. Le point de fin de séance, lui, part quand même.';
 
 	/// fr: 'Regardez d'abord l'élève signalé, puis validez.'
 	String get premierException => 'Regardez d\'abord l\'élève signalé, puis validez.';
@@ -24140,8 +24140,8 @@ class Traductions$enseignant$cahier$fr {
 	/// fr: 'Indiquez d'abord où la classe s'est arrêtée, puis validez.'
 	String get premierReprise => 'Indiquez d\'abord où la classe s\'est arrêtée, puis validez.';
 
-	/// fr: 'Tout est prêt : validez le cahier de transmission.'
-	String get premierValider => 'Tout est prêt : validez le cahier de transmission.';
+	/// fr: 'Tout est prêt : envoyez le point.'
+	String get premierValider => 'Tout est prêt : envoyez le point.';
 
 	/// fr: 'Présents {nombre}'
 	String statutPresents({required Object nombre}) => 'Présents ${nombre}';
@@ -24272,8 +24272,8 @@ class Traductions$enseignant$cahier$fr {
 	/// fr: 'La liste des sourates n'a pas pu être lue'
 	String get repriseSansListe => 'La liste des sourates n\'a pas pu être lue';
 
-	/// fr: 'Fermez cette feuille : le cahier de transmission vous laisse écrire la position, ou réessayez.'
-	String get repriseSansListeFeuille => 'Fermez cette feuille : le cahier de transmission vous laisse écrire la position, ou réessayez.';
+	/// fr: 'Fermez cette feuille : le point de fin de séance vous laisse écrire la position, ou réessayez.'
+	String get repriseSansListeFeuille => 'Fermez cette feuille : le point de fin de séance vous laisse écrire la position, ou réessayez.';
 
 	/// fr: 'La liste des sourates n'a pas pu être lue : écrivez la position de reprise, par exemple « Sourate 18, verset 10 ».'
 	String get repriseSansListeDetail => 'La liste des sourates n\'a pas pu être lue : écrivez la position de reprise, par exemple « Sourate 18, verset 10 ».';
@@ -24281,8 +24281,8 @@ class Traductions$enseignant$cahier$fr {
 	/// fr: 'Ce que vous écrivez ici engage votre parole. Les hommes ne peuvent pas le vérifier, mais Allah voit tout.'
 	String get integrite => 'Ce que vous écrivez ici engage votre parole. Les hommes ne peuvent pas le vérifier, mais Allah voit tout.';
 
-	/// fr: 'Corriger le cahier de transmission'
-	String get corriger => 'Corriger le cahier de transmission';
+	/// fr: 'Corriger le point de fin de séance'
+	String get corriger => 'Corriger le point de fin de séance';
 
 	/// fr: 'Corrigé le {date}'
 	String corrigeLe({required Object date}) => 'Corrigé le ${date}';
@@ -24422,8 +24422,8 @@ class Traductions$enseignant$profil$fr {
 	/// fr: 'Me déconnecter maintenant'
 	String get deconnexionConfirmer => 'Me déconnecter maintenant';
 
-	/// fr: 'Votre journée, vos créneaux et vos cahiers de transmission restent enregistrés. Il faudra un nouveau lien de connexion pour revenir.'
-	String get deconnexionConsequence => 'Votre journée, vos créneaux et vos cahiers de transmission restent enregistrés. Il faudra un nouveau lien de connexion pour revenir.';
+	/// fr: 'Votre journée, vos créneaux et vos points de fin de séance restent enregistrés. Il faudra un nouveau lien de connexion pour revenir.'
+	String get deconnexionConsequence => 'Votre journée, vos créneaux et vos points de fin de séance restent enregistrés. Il faudra un nouveau lien de connexion pour revenir.';
 
 	/// fr: 'Votre profil n'a pas pu être lu. Réessayez dans un instant.'
 	String get erreur => 'Votre profil n\'a pas pu être lu. Réessayez dans un instant.';
@@ -24808,8 +24808,8 @@ class Traductions$enseignant$ficheGroupe$fr {
 	/// fr: 'À préparer'
 	String get preparationTitre => 'À préparer';
 
-	/// fr: 'Dernier cahier de transmission'
-	String get cahierTitre => 'Dernier cahier de transmission';
+	/// fr: 'Dernier point de fin de séance'
+	String get cahierTitre => 'Dernier point de fin de séance';
 
 	/// fr: 'Envoyé'
 	String get cahierEnvoye => 'Envoyé';
@@ -24925,8 +24925,8 @@ class Traductions$enseignant$revenus$fr {
 	/// fr: 'Les séances payées, hors attentes et hors autres revenus.'
 	String get aRecevoirDetail => 'Les séances payées, hors attentes et hors autres revenus.';
 
-	/// fr: 'En attente du cahier de transmission : {montant}. Remplissez le cahier de transmission de la semaine pour le débloquer.'
-	String attenteCahierTotal({required Object montant}) => 'En attente du cahier de transmission : ${montant}. Remplissez le cahier de transmission de la semaine pour le débloquer.';
+	/// fr: 'En attente du point de fin de séance : {montant}. Écrivez le point de fin de séance de la semaine pour le débloquer.'
+	String attenteCahierTotal({required Object montant}) => 'En attente du point de fin de séance : ${montant}. Écrivez le point de fin de séance de la semaine pour le débloquer.';
 
 	/// fr: 'Heures assurées'
 	String get heuresAssurees => 'Heures assurées';
@@ -25105,11 +25105,11 @@ class Traductions$enseignant$revenus$fr {
 	/// fr: 'Total de la séance'
 	String get montantSeance => 'Total de la séance';
 
-	/// fr: 'En attente du cahier de transmission de la semaine'
-	String get attenteCahier => 'En attente du cahier de transmission de la semaine';
+	/// fr: 'En attente du point de fin de séance de la semaine'
+	String get attenteCahier => 'En attente du point de fin de séance de la semaine';
 
-	/// fr: 'Rien ne vous est versé pour cette séance tant que le cahier de transmission de la semaine manque. Une fois ce cahier de transmission déposé, ce montant vous est versé.'
-	String get attenteCahierDetail => 'Rien ne vous est versé pour cette séance tant que le cahier de transmission de la semaine manque. Une fois ce cahier de transmission déposé, ce montant vous est versé.';
+	/// fr: 'Rien ne vous est versé pour cette séance tant que le point de fin de séance de la semaine manque. Une fois ce point envoyé, ce montant vous est versé.'
+	String get attenteCahierDetail => 'Rien ne vous est versé pour cette séance tant que le point de fin de séance de la semaine manque. Une fois ce point envoyé, ce montant vous est versé.';
 
 	/// fr: 'En attente de la direction'
 	String get attenteDirection => 'En attente de la direction';
@@ -31994,8 +31994,8 @@ class Traductions$push1$evenements$fr {
 
 	late final Traductions$push1$evenements$remboursementEchecCause$fr remboursementEchecCause = Traductions$push1$evenements$remboursementEchecCause$fr.internal(_root);
 
-	/// fr: 'Le cahier de transmission d'une séance attend vos informations.'
-	String get cahierEnRetard => 'Le cahier de transmission d\'une séance attend vos informations.';
+	/// fr: 'Le point de fin d'une séance attend vos réponses.'
+	String get cahierEnRetard => 'Le point de fin d\'une séance attend vos réponses.';
 }
 
 // Path: push1.gestes
@@ -32030,8 +32030,8 @@ class Traductions$push1$gestes$fr {
 	/// fr: 'Voir le remboursement'
 	String get voirRemboursement => 'Voir le remboursement';
 
-	/// fr: 'Remplir le cahier de transmission'
-	String get remplirCahier => 'Remplir le cahier de transmission';
+	/// fr: 'Écrire le point'
+	String get remplirCahier => 'Écrire le point';
 
 	/// fr: 'Rejoindre la salle'
 	String get rejoindreSalle => 'Rejoindre la salle';
@@ -52857,10 +52857,10 @@ class Traductions$compte$tuteur$deconnexion$fr {
 	/// fr: 'Se déconnecter quand même ?'
 	String get rapportsQuestion => 'Se déconnecter quand même ?';
 
-	/// fr: '(one) {{n} point ou cahier de séance n'est pas envoyé. Se déconnecter le perdra.} (other) {{n} points ou cahiers de séance ne sont pas envoyés. Se déconnecter les perdra.}'
+	/// fr: '(one) {{n} point de fin de séance n'est pas envoyé. Se déconnecter le perdra.} (other) {{n} points de fin de séance ne sont pas envoyés. Se déconnecter les perdra.}'
 	String rapportsConsequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} point ou cahier de séance n\'est pas envoyé. Se déconnecter le perdra.',
-		other: '${n} points ou cahiers de séance ne sont pas envoyés. Se déconnecter les perdra.',
+		one: '${n} point de fin de séance n\'est pas envoyé. Se déconnecter le perdra.',
+		other: '${n} points de fin de séance ne sont pas envoyés. Se déconnecter les perdra.',
 	);
 
 	/// fr: 'Se déconnecter quand même'

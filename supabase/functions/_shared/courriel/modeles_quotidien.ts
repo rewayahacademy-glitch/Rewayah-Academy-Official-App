@@ -97,12 +97,12 @@ export const QUOTIDIEN: Record<string, Entree> = {
   cahier_en_retard: {
     repli: '/enseignant/journee',
     textes: {
-      fr: { x: ['Un cahier de transmission vous attend', 'Un cahier de transmission vous attend',
-        'Le cahier de transmission d’une séance attend vos informations.', 'Remplir le cahier'] },
-      en: { x: ['A handover notebook is waiting for you', 'A handover notebook is waiting for you',
-        'The handover notebook of a session is waiting for your information.', 'Fill in the notebook'] },
-      ar: { x: ['دفتر المتابعة ينتظرك', 'دفتر المتابعة ينتظرك',
-        'دفتر المتابعة لإحدى الحصص ينتظر معلوماتك.', 'ملء الدفتر'] },
+      fr: { x: ['Un point de fin de séance vous attend', 'Un point de fin de séance vous attend',
+        'Le point de fin d’une séance attend vos réponses.', 'Écrire le point'] },
+      en: { x: ['An end-of-session check is waiting for you', 'An end-of-session check is waiting for you',
+        'The check for one of your sessions is waiting for your answers.', 'Write the check'] },
+      ar: { x: ['ملخّص إحدى حصصك بانتظارك', 'ملخّص إحدى حصصك بانتظارك',
+        'ملخّص نهاية إحدى حصصك بانتظار إجاباتك.', 'كتابة الملخّص'] },
       es: { x: ['Un cuaderno de seguimiento le espera', 'Un cuaderno de seguimiento le espera',
         'El cuaderno de seguimiento de una sesión espera su información.', 'Completar el cuaderno'] },
       pt: { x: ['Um caderno de acompanhamento espera por si', 'Um caderno de acompanhamento espera por si',
