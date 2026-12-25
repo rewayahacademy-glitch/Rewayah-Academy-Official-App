@@ -28107,7 +28107,7 @@ class _Traductions$remboursement$direction$etapes$en extends Traductions$rembour
 	@override String get acceptee => 'Accepted, not confirmed as sent yet';
 	@override String get accepteePhrase => 'Send the refund: the money only goes out once, even if you try again.';
 	@override String get incertain => 'Refund to be checked';
-	@override String get incertainPhrase => 'The payment provider did not reply, so the money may already have gone out. Check the refund: if it has not gone out, it will be sent now, and only once.';
+	@override String get incertainPhrase => 'The payment provider\'s answer did not arrive, so the money may already have gone out. Check the refund: if it has not gone out, it will be sent now, and only once.';
 	@override String get envoyee => 'Refund sent';
 	@override String get envoyeePhrase => 'The family will see it on their statement in about 5 to 10 business days, depending on their bank.';
 	@override String get remboursee => 'Refunded';

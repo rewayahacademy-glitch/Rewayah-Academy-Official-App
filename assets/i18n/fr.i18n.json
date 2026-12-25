@@ -15356,7 +15356,7 @@
         "acceptee": "Accepté, envoi pas encore confirmé",
         "accepteePhrase": "Envoyez le remboursement\u00a0: l'argent ne part qu'une fois, même si vous recommencez.",
         "incertain": "Envoi à vérifier",
-        "incertainPhrase": "Le prestataire de paiement n'a pas répondu\u00a0: l'argent est peut-être déjà parti. Vérifiez l'envoi\u00a0: s'il n'est pas parti, il partira, une seule fois.",
+        "incertainPhrase": "La réponse du prestataire de paiement n'est pas arrivée\u00a0: l'argent est peut-être déjà parti. Vérifiez l'envoi\u00a0: s'il n'est pas parti, il partira, une seule fois.",
         "envoyee": "Remboursement envoyé",
         "envoyeePhrase": "La famille le verra sur son relevé sous 5 à 10 jours ouvrés environ, selon sa banque.",
         "remboursee": "Remboursé",

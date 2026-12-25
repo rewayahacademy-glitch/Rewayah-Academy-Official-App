@@ -31134,7 +31134,7 @@ class _Traductions$remboursement$direction$etapes$ar extends Traductions$rembour
 	@override String get acceptee => 'قُبل، ولم يتأكد إرساله بعد';
 	@override String get accepteePhrase => 'أرسل المبلغ: لا يُرسَل إلا مرة واحدة، ولو أعدت المحاولة.';
 	@override String get incertain => 'الإرسال يحتاج إلى تحقّق';
-	@override String get incertainPhrase => 'لم يرد مزوّد الدفع، وقد يكون المال قد أُرسل بالفعل. تحقّق من الإرسال: إن لم يُرسَل بعد، فسيُرسَل مرة واحدة فقط.';
+	@override String get incertainPhrase => 'لم يصل رد مزوّد الدفع، وقد يكون المال قد أُرسل بالفعل. تحقّق من الإرسال: إن لم يُرسَل بعد، فسيُرسَل مرة واحدة فقط.';
 	@override String get envoyee => 'أُرسل المبلغ';
 	@override String get envoyeePhrase => 'تراه الأسرة في كشف حسابها خلال 5 إلى 10 أيام عمل تقريبًا، حسب مصرفها.';
 	@override String get remboursee => 'رُد المبلغ';

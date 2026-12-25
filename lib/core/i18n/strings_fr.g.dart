@@ -57380,8 +57380,8 @@ class Traductions$remboursement$direction$etapes$fr {
 	/// fr: 'Envoi à vérifier'
 	String get incertain => 'Envoi à vérifier';
 
-	/// fr: 'Le prestataire de paiement n'a pas répondu : l'argent est peut-être déjà parti. Vérifiez l'envoi : s'il n'est pas parti, il partira, une seule fois.'
-	String get incertainPhrase => 'Le prestataire de paiement n\'a pas répondu : l\'argent est peut-être déjà parti. Vérifiez l\'envoi : s\'il n\'est pas parti, il partira, une seule fois.';
+	/// fr: 'La réponse du prestataire de paiement n'est pas arrivée : l'argent est peut-être déjà parti. Vérifiez l'envoi : s'il n'est pas parti, il partira, une seule fois.'
+	String get incertainPhrase => 'La réponse du prestataire de paiement n\'est pas arrivée : l\'argent est peut-être déjà parti. Vérifiez l\'envoi : s\'il n\'est pas parti, il partira, une seule fois.';
 
 	/// fr: 'Remboursement envoyé'
 	String get envoyee => 'Remboursement envoyé';
