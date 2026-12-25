@@ -12,6 +12,8 @@ import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';
 import 'package:rewayah_academy/core/auth/service_auth.dart'
     show serviceAuthProvider;
+import 'package:rewayah_academy/core/calendrier/libelles_calendrier.dart'
+    show moisEnMots;
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
@@ -633,6 +635,31 @@ void main() {
       expect(find.text(t.choixCours.individuel), findsNothing);
     });
 
+    // « Où en est Bilal » se demandait « ou se trouve Bilal » en anglais et en
+    // arabe (pilote, 24/12/2026).
+    for (final (AppLocale langue, String question)
+        in const <(AppLocale, String)>[
+          (AppLocale.fr, 'aujourd'),
+          (AppLocale.en, 'What level is'),
+          (AppLocale.ar, 'ما مستوى'),
+        ]) {
+      testWidgets('la question du niveau, ${langue.languageCode}', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        await _questionnaire(
+          tester,
+          etape: 'niveau-0',
+          direction: langue == AppLocale.ar ? TextDirection.rtl : null,
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.textContaining(question), findsOneWidget);
+        if (dossierCapture != null) {
+          await capturerVue(tester, 'niveau-${langue.languageCode}-390');
+        }
+      });
+    }
+
     for (final (String nom, AppLocale langue, Size taille, double echelle)
         in <(String, AppLocale, Size, double)>[
           ('1440', AppLocale.fr, const Size(1440, 1000), 1),
@@ -835,7 +862,7 @@ void main() {
       expect(f.lues.single.prixMineur, 7900);
       expect(f.lues.single.dureeMinutes, 45);
       // Aucun prix accorde : lu, et dit au serveur.
-      expect(f.lues.single.accorde, (mineur: null));
+      expect(f.lues.single.accorde, (mineur: null, fin: null));
       expect(
         find.text(
           t.choixCours.prixChange(
@@ -853,12 +880,39 @@ void main() {
       expect(find.text(t.vitrine.envoyeeTitre), findsOneWidget);
     });
 
-    PrixAccorde accord(int individuel) => PrixAccorde(
+    PrixAccorde accord(int individuel, {int fin = 3}) => PrixAccorde(
       classe: const Montant(4000, 'USD'),
       individuel: Montant(individuel, 'USD'),
       offert: false,
-      dernierMois: DateTime(2027, 3),
+      dernierMois: DateTime(2027, fin),
     );
+    testWidgets(
+      'un prix accorde raccourci au meme prix : la date de fin se dit',
+      (WidgetTester tester) async {
+        final _Formats f = _Formats(FormatCours.individuel)
+          ..accorde = accord(6000)
+          ..refus = RefusChoixVitrine.offreChangee;
+        await _creneaux(tester, f);
+        await _joursEtHeure(tester);
+        await _toucher(tester, find.text(t.commun.continuer));
+        f.accorde = accord(6000, fin: 1);
+        await _toucher(tester, find.text(t.vitrine.envoyer));
+        expect(
+          find.text(
+            t.choixCours.accordRaccourci(mois: moisEnMots(DateTime(2027))),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(t.choixCours.offreChangee), findsNothing);
+        if (dossierCapture != null) {
+          await capturerVue(tester, 'accord-raccourci-390');
+        }
+        f.refus = null;
+        await _toucher(tester, find.text(t.vitrine.envoyer));
+        expect(f.lues.last.accorde, (mineur: 6000, fin: DateTime(2027)));
+      },
+    );
+
     for (final (String cas, PrixAccorde? avant, PrixAccorde? apres)
         in <(String, PrixAccorde?, PrixAccorde?)>[
           ('apparait', null, accord(6000)),
@@ -879,7 +933,13 @@ void main() {
           ..attente = () =>
               Future<void>.delayed(const Duration(milliseconds: 300));
         await _toucher(tester, find.text(t.vitrine.envoyer));
-        expect(f.lues.single.accorde, (mineur: avant?.individuel.mineur));
+        if (dossierCapture != null && apres != null && avant != null) {
+          await capturerVue(tester, 'accord-relire-390');
+        }
+        expect(f.lues.single.accorde, (
+          mineur: avant?.individuel.mineur,
+          fin: avant?.dernierMois,
+        ));
         expect(find.text(t.choixCours.offreChangee), findsOneWidget);
         expect(
           find.text(
@@ -893,7 +953,10 @@ void main() {
           ..attente = null
           ..refus = null;
         await _toucher(tester, find.text(t.vitrine.envoyer));
-        expect(f.lues.last.accorde, (mineur: apres?.individuel.mineur));
+        expect(f.lues.last.accorde, (
+          mineur: apres?.individuel.mineur,
+          fin: apres?.dernierMois,
+        ));
       });
     }
 

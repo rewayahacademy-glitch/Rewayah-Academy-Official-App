@@ -34,6 +34,21 @@ void main() {
     }
   });
 
+  test('une page ne nomme sa sourate que si elle n en porte qu une : les 604 '
+      'pages du corpus', () {
+    final Map<int, Set<int>> corpus = souratesParPageDuCorpus();
+    expect(corpus, hasLength(604));
+    corpus.forEach((int page, Set<int> sourates) {
+      expect(
+        seuleSourateDeLaPage(page),
+        sourates.length == 1 ? sourates.single : null,
+        reason: 'page $page',
+      );
+    });
+    expect(seuleSourateDeLaPage(0), isNull);
+    expect(seuleSourateDeLaPage(605), isNull);
+  });
+
   test('le corpus du depot : 114 sourates, 6 236 versets, et pour chaque '
       'sourate le nombre de versets qu elle declare', () {
     final List<Sourate> sourates = souratesDuCorpus();

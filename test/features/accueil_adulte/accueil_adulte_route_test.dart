@@ -25,6 +25,8 @@ import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart
 import 'package:rewayah_academy/features/accueil_adulte/historique_seances_adulte_page.dart';
 import 'package:rewayah_academy/features/accueil_adulte/routes_accueil_adulte.dart';
 import 'package:rewayah_academy/features/accueil_eleve/accueil_eleve_page.dart';
+import 'package:rewayah_academy/features/classe_tuteur/travail_classe_page.dart'
+    show TravailAdultePage;
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../router/support_routeur.dart' show lieu, stabiliser;
@@ -169,6 +171,22 @@ void main() {
       await stabiliserTest(tester);
       expect(lieu(routeur), Routes.eleveAdulte);
       expect(find.byType(AccueilAdultePage), findsOneWidget);
+    });
+
+    testWidgets('le travail a preparer a son adresse, le retour ramene a '
+        'l\'Accueil', (WidgetTester tester) async {
+      final GoRouter routeur = await monterAccueilAdulteReel(
+        tester,
+        surcharges: surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
+        depart: Routes.eleveAdulteTravail,
+      );
+      expect(lieu(routeur), Routes.eleveAdulteTravail);
+      expect(find.byType(TravailAdultePage), findsOneWidget);
+      expect(titreDePage(t.classe.travail), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byType(DisqueRetour));
+      await stabiliserTest(tester);
+      expect(lieu(routeur), Routes.eleveAdulte);
     });
 
     testWidgets('contre-epreuve, production : sans source, /eleve garde '

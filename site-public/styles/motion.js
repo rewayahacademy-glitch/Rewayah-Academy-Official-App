@@ -155,8 +155,8 @@
       if (el.getAttribute('data-geste') !== 'porte') return montrer(el, rang);
       Promise.race([preparer(el), new Promise(function (r) { setTimeout(r, 4000); })]).then(function () { montrer(el, rang); });
     };
-    // Un texte part quand son haut a passe le bas de l'ecran de 14 % ; une image, de 34 % : il faut en voir assez pour la voir s'ouvrir.
-    var texte = observer('0px 0px -14% 0px', montrer), image = observer('0px 0px -34% 0px', ouvrir);
+    // Un texte part quand son haut a passe le bas de l'ecran de 18 % ; une image, de 34 % : il faut en voir assez pour la voir s'ouvrir.
+    var texte = observer('0px 0px -18% 0px', montrer), image = observer('0px 0px -34% 0px', ouvrir);
     var proche = observer('0px 0px 150% 0px', preparer);
     var repos = observer('0px', function (el) { setTimeout(function () { ouvrir(el, 0); }, 450); });
     liste.forEach(function (g) {
@@ -1013,7 +1013,7 @@
       v.loop = s.films.length === 1 && !s.chapitre;
       (/Apple/.test(navigator.vendor) ? ['mp4', 'webm'] : ['webm', 'mp4']).forEach(function (type) {
         var source = document.createElement('source');
-        source.src = f.place.getAttribute('data-film') + '.' + type;
+        source.src = f.place.getAttribute('data-film') + '.' + type + '?v=' + f.place.getAttribute('data-version');   // un film refait change d'adresse
         source.type = 'video/' + type;
         v.appendChild(source);
       });

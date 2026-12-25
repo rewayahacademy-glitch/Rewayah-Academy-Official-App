@@ -146,13 +146,14 @@ Future<void> _accueilAdulte(
   WidgetTester tester,
   Size taille, {
   double echelle = 1,
+  EcranDemoAdulte ecran = EcranDemoAdulte.accueil,
 }) async {
   fixerVueCapture(tester, taille, 1);
   await monterEcranRouteur(
     tester,
     routeur: (WidgetRef _) => GoRouter(
       initialLocation: adresseDemoAdulte(
-        EcranDemoAdulte.accueil,
+        ecran,
         seance: EtatDemoClasse.fenetreOuverte,
       ),
       routes: routesDemoAdulte('dev'),
@@ -504,10 +505,12 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      // L'accueil montre depuis le 24/12/2026 la carte « Le rendez-vous », sans
+      // ligne « Duree » : la carte de la seance vit sur la page de la classe.
       testWidgets('$taille : la duree a la hauteur de sa valeur', (
         WidgetTester tester,
       ) async {
-        await _accueilAdulte(tester, taille);
+        await _accueilAdulte(tester, taille, ecran: EcranDemoAdulte.maClasse);
         expect(
           tester.getCenter(find.text(LibellesGroupe.dureeLibelle)).dy,
           closeTo(

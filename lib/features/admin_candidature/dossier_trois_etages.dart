@@ -1550,7 +1550,7 @@ class _EcartVilleDossier extends ConsumerWidget {
         ville: nomDeLaVilleEcart(e),
         paysVille: nomDuPays(pays),
         paysDeclare: nomDuPays(declare),
-        date: dateDansLaPhrase('${dateDeLAppareil(local)} ${local.year}'),
+        date: dateAnneeDansLaPhrase(local),
       );
     } else if (parLaVille) {
       phrase = h.ecartDirection(

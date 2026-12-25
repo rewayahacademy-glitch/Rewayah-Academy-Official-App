@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
+import 'package:rewayah_academy/features/accueil_famille/carte_classe_seance.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 
 import '../support/harnais.dart';
@@ -82,6 +83,14 @@ void main() {
           const EtatAttenteSalle(
             situation: SituationAttente.annulee,
             motif: MotifAnnulation(texte: 'Fermeture exceptionnelle'),
+          ),
+          false,
+        ),
+        // Un cours individuel ne se dit jamais « classe » (24/12/2026).
+        'cours_arrete': (
+          const EtatAttenteSalle(
+            situation: SituationAttente.annulee,
+            motif: MotifAnnulation(code: CodeMotifAnnulation.coursArrete),
           ),
           false,
         ),
@@ -189,14 +198,14 @@ void main() {
                   constraints: const BoxConstraints(maxWidth: 560),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
-                    child: BlocSeance(affichage: affichage),
+                    child: RendezVousFamille(surtitre: 'Yanis', maintenantUtc: base, affichage: affichage,),
                   ),
                 ),
               ),
             ),
           );
           await tester.pumpAndSettle();
-          expect(find.byKey(BlocSeance.motifKey), findsOneWidget);
+          expect(find.byKey(ClesSeance.motif), findsOneWidget);
           debugPrint('PNG ${await capturer(tester, nomFamille)}');
         });
       }

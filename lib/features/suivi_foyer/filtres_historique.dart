@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/planning/service_planning.dart';
@@ -434,7 +435,7 @@ String dateCompacte(DateTime instant, DateTime maintenant) =>
 /// « mercredi 23 septembre 2026 ».
 String dateLongueHistorique(DateTime instant) => enTeteArabe(
   t.historique.dateLongue(
-    jourSemaine: t.commun.dates.jours[instant.weekday - 1].toLowerCase(),
+    jourSemaine: jourDansLaPhrase(instant.weekday),
     jour: instant.day,
     mois: t.commun.dates.mois[instant.month - 1],
     annee: instant.year,
@@ -443,7 +444,7 @@ String dateLongueHistorique(DateTime instant) => enTeteArabe(
 
 /// « lundi 21 sept. 2026 » : le sous-titre des details, sur une ligne.
 String dateMoyenne(DateTime instant) =>
-    '${t.commun.dates.jours[instant.weekday - 1].toLowerCase()} '
+    '${jourDansLaPhrase(instant.weekday)} '
     '${dateCourte(instant)}';
 
 /// « 18:00 - 19:00 ».

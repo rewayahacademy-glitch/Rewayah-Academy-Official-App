@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/accessibilite/signaler_manque.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -23,6 +24,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/skeleton.dart';
+import '../cartes_eleve/carte_rendez_vous.dart';
 
 /// La Session Card : le bloc dominant de l'Espace Classe.
 ///
@@ -55,7 +57,12 @@ class CarteSession extends StatefulWidget {
     this.refusEntree,
     this.numero,
     this.boutonEpingle = false,
+    this.rendezVous,
   });
+
+  /// Les accueils de l'eleve : l'heure en grand, puis ce qui se prepare. Nul :
+  /// la carte de l'Espace Classe, inchangee.
+  final RendezVousSeance? rendezVous;
 
   /// Vrai quand l'ecran porte « Rejoindre » lui-meme, epingle au-dessus de la
   /// barre du bas (telephone) : la carte garde la ligne d'etat, sans un second
@@ -251,6 +258,19 @@ class _CarteSessionState extends State<CarteSession> {
     required bool retire,
   }) {
     final GroupHomeVM espace = widget.espace;
+    final RendezVousSeance? rendezVous = widget.rendezVous;
+    final bool annulee = emplacement.etat == EtatEntree.annulee;
+    // L'heure en grand dit deja quand : la ligne « Cours dans 4 min » ne la
+    // redit pas. Les autres etats (hors ligne, fini, dans la salle) restent.
+    final bool quandDit =
+        rendezVous != null &&
+        switch (emplacement.etat) {
+          EtatEntree.aVenir ||
+          EtatEntree.fenetreOuverte ||
+          EtatEntree.enDirect ||
+          EtatEntree.preparation => true,
+          _ => false,
+        };
     return AppCard(
       dominante: true,
       // Une seance annulee attenue la carte par sa surface, jamais par une
@@ -258,33 +278,60 @@ class _CarteSessionState extends State<CarteSession> {
       surface: emplacement.etat == EtatEntree.annulee
           ? surfaceCarteSeance(AppPalette.of(context), annulee: true)
           : null,
-      entete: Focus(
-        focusNode: _focusTitre,
-        child: Semantics(
-          header: true,
-          child: Text(
-            isolerDansInterface(
-              horloge.horlogeUtilisateur.dateLocaleRendue,
-              Directionality.of(context),
+      entete: rendezVous != null
+          ? null
+          : Focus(
+              focusNode: _focusTitre,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  isolerDansInterface(
+                    horloge.horlogeUtilisateur.dateLocaleRendue,
+                    Directionality.of(context),
+                  ),
+                  key: const ValueKey<String>('carte-seance-titre'),
+                  style: textes.titleMedium ?? const TextStyle(),
+                ),
+              ),
             ),
-            key: const ValueKey<String>('carte-seance-titre'),
-            style: textes.titleMedium ?? const TextStyle(),
-          ),
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (widget.identite != null) ...<Widget>[widget.identite!, Ecart.vLg],
-          HeuresSeance(
-            groupeId: espace.identite.groupeId,
-            horloge: horloge,
-            duree: occurrence.duree,
-            numero: widget.numero,
-            tutoiement: widget.tutoiement,
-            annulee: emplacement.etat == EtatEntree.annulee,
-          ),
+          if (rendezVous != null)
+            EnTeteRendezVous(
+              surtitre: rendezVous.surtitre,
+              debutUtc: horloge.debutUtc,
+              maintenantUtc: horloge.calculeeAUtc,
+              heure: horloge.horlogeUtilisateur.heureLocaleRendue,
+              date: horloge.horlogeUtilisateur.dateLocaleRendue,
+              lieu: horloge.horlogeUtilisateur.libelleVille.isEmpty
+                  ? t.tuteur.accueil.heureAppareil
+                  : t.tuteur.accueil.heureDe(
+                      deVille: deDevant(
+                        horloge.horlogeUtilisateur.libelleVille,
+                      ),
+                    ),
+              classe: horloge.horlogeContrepartie,
+              // « Séance en direct » ou « C'est l'heure du cours », et le temps
+              // restant ou « Temps prévu écoulé ».
+              enCours: emplacement.etat == EtatEntree.enDirect
+                  ? emplacement.detail
+                  : null,
+              annulee: annulee,
+              finie: horloge.phase == PhaseSeance.terminee,
+              focusNode: _focusTitre,
+            )
+          else
+            HeuresSeance(
+              groupeId: espace.identite.groupeId,
+              horloge: horloge,
+              duree: occurrence.duree,
+              numero: widget.numero,
+              tutoiement: widget.tutoiement,
+              annulee: emplacement.etat == EtatEntree.annulee,
+            ),
           // Le remplacant du jour, sous les heures. Quand la carte porte
           // l'identite ([identite], Mode Accessibilite), elle le nomme deja.
           if (widget.identite == null && emplacement.etat != EtatEntree.annulee)
@@ -303,7 +350,11 @@ class _CarteSessionState extends State<CarteSession> {
             Ecart.vMd,
             NoticeChangementHeure(texte: emplacement.avisDst!),
           ],
-          if (espace.afficheConseilAppareil) ...<Widget>[
+          // Sur un accueil, le conseil ne sert plus le jour du cours.
+          if (espace.afficheConseilAppareil &&
+              (rendezVous == null ||
+                  horloge.debutUtc.difference(horloge.calculeeAUtc) >
+                      const Duration(days: 1))) ...<Widget>[
             Ecart.vMd,
             const _ConseilAppareil(),
           ],
@@ -329,14 +380,16 @@ class _CarteSessionState extends State<CarteSession> {
               tutoie: widget.tutoiement,
             ),
           // Le bouton se pose 16 sous le contenu qu'il confirme (R20).
-          if (!retire) ...<Widget>[
-            Ecart.vLg,
+          if (!retire && !(quandDit && widget.boutonEpingle)) ...<Widget>[
+            if (!quandDit || emplacement.estBouton) Ecart.vLg,
             EmplacementEntreeVue(
               emplacement: emplacement,
               // Le tuteur ne rejoint pas la classe de son enfant : il
               // l'observe. Son emplacement reste une ligne d'etat.
               sansBouton: espace.role == RoleEspaceGroupe.tuteur,
-              partie: widget.boutonEpingle
+              partie: quandDit
+                  ? PartieEntree.boutonAnnonce
+                  : widget.boutonEpingle
                   ? PartieEntree.etat
                   : PartieEntree.tout,
               onEntrer: widget.onRejoindre,
@@ -355,6 +408,8 @@ class _CarteSessionState extends State<CarteSession> {
             Ecart.vLg,
             widget.actionHorsEntree!,
           ],
+          if (rendezVous != null && !annulee)
+            LignesRendezVous(lignes: rendezVous.lignes),
         ],
       ),
     );
@@ -469,6 +524,26 @@ enum PartieEntree {
 
   /// Le bouton seul (et ce qu'il repond), epingle.
   bouton,
+
+  /// Le bouton et l'annonce des changements d'etat, sans la ligne : l'heure
+  /// en grand la dit deja. Sans bouton, l'annonce seule.
+  boutonAnnonce,
+}
+
+/// Ce que la carte d'un accueil d'eleve ajoute a la seance.
+@immutable
+class RendezVousSeance {
+  /// Cree la presentation.
+  const RendezVousSeance({
+    required this.surtitre,
+    this.lignes = const <LigneRendezVous>[],
+  });
+
+  /// « An-Nour · Sayyid Idris ».
+  final String surtitre;
+
+  /// Ce qui se prepare, dans l'ordre.
+  final List<LigneRendezVous> lignes;
 }
 
 /// L'emplacement d'entree unique (R4) : une ligne d'etat ou un bouton, au meme
@@ -585,7 +660,10 @@ class _EmplacementEntreeVueState extends State<EmplacementEntreeVue> {
     final String? detail = e.detail;
 
     final List<Widget> contenu;
-    if (bouton && widget.partie == PartieEntree.etat) {
+    if (widget.partie == PartieEntree.boutonAnnonce &&
+        (!bouton || entrer == null)) {
+      contenu = const <Widget>[];
+    } else if (bouton && widget.partie == PartieEntree.etat) {
       // Le bouton est epingle ailleurs : seule la ligne d'etat reste ici.
       contenu = <Widget>[
         if (detail != null)

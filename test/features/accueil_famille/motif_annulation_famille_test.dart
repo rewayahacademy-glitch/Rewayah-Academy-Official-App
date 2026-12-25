@@ -13,6 +13,7 @@ import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/pastille_etat_seance.dart';
 import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
+import 'package:rewayah_academy/features/accueil_famille/carte_classe_seance.dart';
 import 'package:rewayah_academy/features/classe_tuteur/carte_seance_classe.dart'
     show bandeauSeance;
 
@@ -105,13 +106,15 @@ void main() {
   ) async {
     await _monter(
       tester,
-      BlocSeance(
+      RendezVousFamille(
+        surtitre: 'Yanis',
+        maintenantUtc: null,
         affichage: _affichage(
           _seance(statut: StatutSeance.annulee, motif: libre),
         ),
       ),
     );
-    final Finder motif = find.byKey(BlocSeance.motifKey);
+    final Finder motif = find.byKey(ClesSeance.motif);
     expect(motif, findsOneWidget);
     expect(
       find.descendant(
@@ -127,13 +130,15 @@ void main() {
   ) async {
     await _monter(
       tester,
-      BlocSeance(
+      RendezVousFamille(
+        surtitre: 'Yanis',
+        maintenantUtc: null,
         affichage: _affichage(
           _seance(statut: StatutSeance.planifiee, motif: libre),
         ),
       ),
     );
-    expect(find.byKey(BlocSeance.motifKey), findsNothing);
+    expect(find.byKey(ClesSeance.motif), findsNothing);
   });
 
   group('LigneRaisonSeance repliable (regle 7)', () {
