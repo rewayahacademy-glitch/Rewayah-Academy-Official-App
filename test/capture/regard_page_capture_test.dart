@@ -67,8 +67,6 @@ Future<void> _ouvrir(
     ),
   );
   fixerVueCapture(tester, ecran, 1);
-  tester.platformDispatcher.textScaleFactorTestValue = texte;
-  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   await tester.pumpWidget(
     hoteCapture(
       LecteurLivrePage(livre: livre, onRetour: () {}),
@@ -79,6 +77,7 @@ Future<void> _ouvrir(
         ...lecteurConnecte(appareil: appareil),
       ],
       themeMode: theme,
+      echelleTexte: texte,
     ),
   );
   await tester.pumpAndSettle();
