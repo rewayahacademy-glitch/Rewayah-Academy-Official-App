@@ -142,12 +142,23 @@ class _Validations implements PortValidationsFinance {
   _Validations(this.liste);
 
   final List<DemandeValidation> liste;
-  final List<FiltreDemandesValidation> filtres = <FiltreDemandesValidation>[];
+  final List<FiltreDemandesValidation> _filtres = <FiltreDemandesValidation>[];
+
+  /// Les lectures des paiements saisis ; la page lit aussi les remboursements a
+  /// traiter.
+  List<FiltreDemandesValidation> get filtres => <FiltreDemandesValidation>[
+    for (final FiltreDemandesValidation f in _filtres)
+      if (f.nature != NatureDemandeValidation.remboursement) f,
+  ];
 
   @override
   Future<List<DemandeValidation>> demandes(FiltreDemandesValidation filtre) {
-    filtres.add(filtre);
-    return Future<List<DemandeValidation>>.value(liste);
+    _filtres.add(filtre);
+    // Comme la base : une nature demandee ne rend que la sienne.
+    return Future<List<DemandeValidation>>.value(<DemandeValidation>[
+      for (final DemandeValidation d in liste)
+        if (filtre.nature == null || d.nature == filtre.nature) d,
+    ]);
   }
 
   @override
