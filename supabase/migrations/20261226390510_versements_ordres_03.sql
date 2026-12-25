@@ -255,14 +255,21 @@ BEGIN
   FOR r IN SELECT * FROM (VALUES
     ('public.finance_validation_decider(uuid,text,text,uuid)',
      $ancre$  PERFORM public.log_sensitive_access('validation_finance_decidee'$ancre$,
-     $ajout$  -- VERSEMENTS (24/12/2026) : l'ordre suit la décision, dans la même transaction.
+     $neuf$  -- VERSEMENTS (24/12/2026) : l'ordre suit la décision, dans la même transaction.
   IF v.nature = 'versement' THEN
     PERFORM private.versement_ordre_decider(v.id, p_decision);
   END IF;
-$ajout$),
+  PERFORM public.log_sensitive_access('validation_finance_decidee'$neuf$),
     ('private.cpt_anonymiser_suite(uuid)',
-     $ancre$  -- Les courriels déjà partis (ou annulés)$ancre$,
-     $ajout$  -- VERSEMENTS (24/12/2026) : les références de ses comptes chez les prestataires.
+     $ancre$                               v.adresse_ligne, v.code_postal, v.adresse_etat) IS NOT NULL);
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  v_total := v_total + v_n;
+$ancre$,
+     $neuf$                               v.adresse_ligne, v.code_postal, v.adresse_etat) IS NOT NULL);
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  v_total := v_total + v_n;
+
+  -- VERSEMENTS (24/12/2026) : les références de ses comptes chez les prestataires.
   UPDATE public.versement_beneficiaires b
      SET reference_prestataire = NULL, reference_moyen = NULL, pays = NULL, devise = NULL, quatre_derniers = NULL,
          actif = false, retire_le = coalesce(b.retire_le, pg_catalog.clock_timestamp())
@@ -270,15 +277,14 @@ $ajout$),
      AND (b.actif OR coalesce(b.reference_prestataire, b.reference_moyen, b.pays, b.devise, b.quatre_derniers) IS NOT NULL);
   GET DIAGNOSTICS v_n = ROW_COUNT;
   v_total := v_total + v_n;
-
-$ajout$)) AS x(fonction, ancre, ajout)
+$neuf$)) AS x(fonction, ancre, neuf)
   LOOP
     v_def := pg_catalog.pg_get_functiondef(r.fonction::pg_catalog.regprocedure);
     IF pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, r.ancre, ''))
        <> pg_catalog.length(r.ancre) THEN
       RAISE EXCEPTION 'versements : % a change, rien n''est installe', r.fonction;
     END IF;
-    EXECUTE pg_catalog.replace(v_def, r.ancre, r.ajout || r.ancre);
+    EXECUTE pg_catalog.replace(v_def, r.ancre, r.neuf);
   END LOOP;
   -- F86 : l'empreinte écrite dans le commentaire suit la fonction.
   EXECUTE pg_catalog.format('COMMENT ON FUNCTION public.finance_validation_decider(uuid,text,text,uuid) IS %L',
@@ -312,7 +318,7 @@ BEGIN
   END IF;
 END;
 $postflight$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '80211af04cf826f46c066218adbcb537' THEN RAISE EXCEPTION 'morceau 3 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '7cfcd6dd944bb15cac826bcab68dbef9' THEN RAISE EXCEPTION 'morceau 3 : texte abime, rien n''est installe'; END IF;
 IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('private.versement_ordre_json(uuid)')) IS DISTINCT FROM '0a42d7ff9dab0e9c6b24e6148fcdfdf9' THEN
   RAISE EXCEPTION 'morceau 3 : le morceau 2 n''est pas installe, rien n''est installe'; END IF;
 IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('public.versement_export_wise(date)')) = 'aeb9c251f522f36252a2224d03a9bd2e' THEN

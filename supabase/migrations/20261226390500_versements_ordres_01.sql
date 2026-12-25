@@ -11,8 +11,9 @@ DO $m$ DECLARE t text := $charge$-- VERSEMENTS AUX ENSEIGNANTS, LOT 1 : la base 
 -- versement_journal, app_config et son historique, versement_direction, bf1_fuseau_comptable, bf1_montant, h1s_nom.
 -- Paiement des familles inchangé : mêmes contraintes pour « paiement_recu », même branche dans la décision.
 -- Cinq contraintes CHECK réécrites (quatre de finance_validations, une de versement_journal). Aucune ligne existante
--- modifiée ni retirée. S'arrête, sans rien installer, si une fonction remplacée n'est pas celle qui a été lue. S'installe
--- en morceaux : tout ce que la suite retouche se vérifie dès le premier, et chaque fonction naît avec ses droits.
+-- modifiée ni retirée. S'arrête, sans rien installer, si une fonction remplacée n'est pas celle qui a été lue ; elle se
+-- compare par son code : la base en ligne n'a pas tous les commentaires du dépôt. S'installe en morceaux : tout ce que
+-- la suite retouche se vérifie dès le premier, et chaque fonction naît avec ses droits.
 
 DO $preflight$
 DECLARE
@@ -23,15 +24,18 @@ BEGIN
   IF pg_catalog.to_regclass('public.versement_ordres') IS NOT NULL THEN
     RAISE EXCEPTION 'versements : deja installe';
   END IF;
-  SELECT pg_catalog.md5(p.prosrc) INTO v_md5 FROM pg_catalog.pg_proc p
-   WHERE p.oid = pg_catalog.to_regprocedure('public.versement_export_wise(date)');
-  IF v_md5 IS DISTINCT FROM '732198d8ca0e300f8cc6e7a4037fb8c0' THEN
+  SELECT pg_catalog.md5(pg_catalog.regexp_replace(pg_catalog.regexp_replace(p.prosrc, '--[^\n]*', '', 'g'), '\s+', '', 'g'))
+    INTO v_md5 FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('public.versement_export_wise(date)');
+  IF v_md5 IS DISTINCT FROM '5374d67fac56fc18df885f0266011301' THEN
     RAISE EXCEPTION 'versements : versement_export_wise a change (%), rien n''est installe', v_md5;
   END IF;
   FOR r IN SELECT * FROM (VALUES
     ('public.finance_validation_decider(uuid,text,text,uuid)',
      $ancre$  PERFORM public.log_sensitive_access('validation_finance_decidee'$ancre$),
-    ('private.cpt_anonymiser_suite(uuid)', $ancre$  -- Les courriels déjà partis (ou annulés)$ancre$)) AS x(fonction, ancre)
+    ('private.cpt_anonymiser_suite(uuid)', $ancre$                               v.adresse_ligne, v.code_postal, v.adresse_etat) IS NOT NULL);
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  v_total := v_total + v_n;
+$ancre$)) AS x(fonction, ancre)
   LOOP
     v_def := coalesce(pg_catalog.pg_get_functiondef(pg_catalog.to_regprocedure(r.fonction)), '');
     IF pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, r.ancre, ''))
@@ -289,4 +293,4 @@ ALTER TABLE public.finance_validations
 ALTER TABLE public.finance_validations
   DROP CONSTRAINT finance_validations_check,
   ADD CONSTRAINT finance_validations_check CHECK ((etat IN ('en_attente', 'annulee')) = (decideur IS NULL));
-$charge$; BEGIN IF pg_catalog.md5(t) <> '122373c084bdf6c47e38cea63e46b9a5' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF; EXECUTE t; END $m$;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '94540a49b301e9bbe38d0ae403ec4118' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF; EXECUTE t; END $m$;

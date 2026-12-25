@@ -81,13 +81,14 @@ SELECT pg_temp.vrai(
     WHERE p.prosrc ~* '(insert\s+into|update|delete\s+from)\s+(only\s+)?(public\.)?versements_paie\M')
     = ARRAY['private.versement_paie_annuler(uuid,text)',
             'private.versement_paie_noter(uuid,bigint,text,date,text,text,date,text,uuid)']
-  AND (SELECT array_agg(pg_catalog.md5(p.prosrc) ORDER BY p.proname) FROM pg_catalog.pg_proc p
+  AND (SELECT array_agg(pg_catalog.md5(regexp_replace(regexp_replace(p.prosrc, '--[^\n]*', '', 'g'), '\s+', '', 'g'))
+                        ORDER BY p.proname) FROM pg_catalog.pg_proc p
         WHERE p.pronamespace = 'private'::regnamespace AND p.proname IN ('versement_paie_annuler', 'versement_paie_noter'))
-    = ARRAY['d31099e915ae3f2d3d6490c39d04e6a1', '96832399715b713bae34c0813bd26ebf']
+    = ARRAY['4468715d73eac8c978ccd50b1c7aaf81', '5eea48393514d12ab608a60f7290338f']
   AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc p, unnest(ARRAY['anon', 'authenticated', 'service_role', 'agent_ro']) r
                    WHERE p.pronamespace = 'private'::regnamespace AND p.proname LIKE 'versement\_%'
                      AND pg_catalog.has_function_privilege(r, p.oid, 'EXECUTE')),
-  '1.2 deux fonctions seulement écrivent un versement, au mot près celles d''avant, et personne ne les appelle directement');
+  '1.2 deux fonctions seulement écrivent un versement, le même code qu''avant, et personne ne les appelle directement');
 SELECT pg_temp.vrai(
   (SELECT bool_and(p.prosecdef AND p.proconfig = ARRAY['search_path=""']) AND count(*) >= 6 FROM pg_catalog.pg_proc p
     WHERE p.pronamespace IN ('public'::regnamespace, 'private'::regnamespace)

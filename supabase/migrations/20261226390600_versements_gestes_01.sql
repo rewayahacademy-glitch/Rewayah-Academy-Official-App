@@ -11,8 +11,9 @@ DO $m$ DECLARE t text := $charge$-- VERSEMENTS AUX ENSEIGNANTS, LOT 2 : les gest
 -- historique, log_sensitive_access. « public » garde deux gestes du même nom, mêmes paramètres, même réponse : ils
 -- regardent d'abord les ordres et ce qui reste dû.
 -- Aucune ligne existante modifiée ni retirée, aucune contrainte réécrite, paie calculée et export Wise inchangés.
--- S'arrête, sans rien installer, si une fonction reprise n'est pas celle qui a été lue. S'installe en morceaux : tout ce
--- que la suite retouche se vérifie dès le premier, et chaque fonction naît avec ses droits.
+-- S'arrête, sans rien installer, si une fonction reprise n'est pas celle qui a été lue (son code, sans les commentaires).
+-- S'installe en morceaux : tout ce que la suite retouche se vérifie dès le premier, et chaque fonction naît avec ses
+-- droits.
 
 DO $preflight$
 DECLARE
@@ -27,16 +28,16 @@ BEGIN
     RAISE EXCEPTION 'versements : deja installe';
   END IF;
   FOR r IN SELECT * FROM (VALUES
-    ('public.versement_paie_noter(uuid,bigint,text,date,text,text,date,text,uuid)', '96832399715b713bae34c0813bd26ebf'),
-    ('public.versement_paie_annuler(uuid,text)', 'd31099e915ae3f2d3d6490c39d04e6a1'),
-    ('public.versement_ordre_annuler(uuid,text)', '2847b8940878b3578d4f9d6a8a5e7b8b'),
-    ('private.versement_destination(public.versement_ordres)', 'bef11768f887dd046c73f6f8d5dc4bf6'),
-    ('private.versement_ordre_controler(public.versement_ordres)', 'dc40f5fda1a01440d4ee9dfc18a33b06'),
-    ('private.versement_ordre_json(uuid)', '0a42d7ff9dab0e9c6b24e6148fcdfdf9'),
-    ('public.versement_export_wise(date)', 'aeb9c251f522f36252a2224d03a9bd2e')) AS x(fonction, empreinte)
+    ('public.versement_paie_noter(uuid,bigint,text,date,text,text,date,text,uuid)', '5eea48393514d12ab608a60f7290338f'),
+    ('public.versement_paie_annuler(uuid,text)', '4468715d73eac8c978ccd50b1c7aaf81'),
+    ('public.versement_ordre_annuler(uuid,text)', 'a2967a08068ffa9c9b55a409a5582229'),
+    ('private.versement_destination(public.versement_ordres)', 'f0d54a1d9b6286295a1eae6a896801d0'),
+    ('private.versement_ordre_controler(public.versement_ordres)', '00d915e63fe3bc626f563f6241916eb5'),
+    ('private.versement_ordre_json(uuid)', 'c70e60ddab5a346b9100bded24a07722'),
+    ('public.versement_export_wise(date)', '262bd5a7db474d90171bd9c3e99fde96')) AS x(fonction, empreinte)
   LOOP
-    SELECT pg_catalog.md5(p.prosrc) INTO v_md5 FROM pg_catalog.pg_proc p
-     WHERE p.oid = pg_catalog.to_regprocedure(r.fonction);
+    SELECT pg_catalog.md5(pg_catalog.regexp_replace(pg_catalog.regexp_replace(p.prosrc, '--[^\n]*', '', 'g'), '\s+', '', 'g'))
+      INTO v_md5 FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure(r.fonction);
     IF v_md5 IS DISTINCT FROM r.empreinte THEN
       RAISE EXCEPTION 'versements : % a change (%), rien n''est installe', r.fonction, v_md5;
     END IF;
@@ -273,4 +274,4 @@ AS $function$
                         WHERE j.ordre_id = o.id AND j.etat_ordre = 'a_confirmer' ORDER BY j.le DESC LIMIT 1) d ON true
    WHERE o.id = p_id;
 $function$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '81513db2127d3c90d034574186cf1b07' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF; EXECUTE t; END $m$;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '6bd0d9cc3a2bb047fcd8047004743823' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF; EXECUTE t; END $m$;
