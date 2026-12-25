@@ -164,12 +164,39 @@ class PagesDuSite(unittest.TestCase):
         self.assertNotRegex(texte, r"[Ee]nfants et adolescents")
 
     def test_un_adulte_sait_avant_de_s_inscrire_que_sa_classe_peut_etre_mixte(self) -> None:
-        # Pilote, 25/12/2026 : une femme doit le savoir avant de payer. L'application le dit avant l'envoi de la demande ; le site aussi.
-        mots = {"fr": "des hommes et des femmes : l’application vous le dit avant", "ar": "رجالًا ونساءً", "en": "both men and women: the app tells you before",
-                "es": "a hombres y mujeres: la aplicación se lo indica antes", "pt": "homens e mulheres: a aplicação indica-lho antes"}
+        # Pilote, 25/12/2026 : une femme doit le savoir avant de payer. L'application le dit avant l'envoi de la demande (« Classe mixte » pour une
+        # classe ouverte, « peut être mixte » pour un horaire dont la classe n'est pas ouverte) ; le site aussi, avec le même mot.
+        mots = {"fr": "peut être mixte, hommes et femmes : l’application vous le dit avant", "ar": "مختلطًا، رجالًا ونساءً",
+                "en": "may be mixed, with men and women: the app tells you before", "es": "puede ser mixta, de hombres y mujeres: la aplicación se lo indica antes",
+                "pt": "pode ser mista, com homens e mulheres: a aplicação indica-lho antes"}
         for l, phrase in mots.items():
             with self.subTest(langue=l):
                 self.assertIn(phrase, self.texte(l, ADULTES))
+
+    def test_la_photo_d_un_adulte_est_facultative_et_l_on_sait_qui_la_voit(self) -> None:
+        # Le serveur ne l'exige que d'un enfant (private.moteur_prerequis), et la montre aussi au foyer (private.photo_visible_par).
+        mots = {"fr": ("Vous pouvez en ajouter une, si vous le souhaitez.", "votre foyer et la direction la voient."),
+                "ar": ("لكم أن تضيفوا صورة إن شئتم", "وأسرتكم وإدارة الأكاديمية."), "en": ("You can add one if you like.", "your household and the academy can see it."),
+                "es": ("Puede añadir una si lo desea.", "su familia y la dirección."), "pt": ("Pode acrescentar uma, se quiser.", "pela sua família e pela direção.")}
+        for l, phrases in mots.items():
+            for phrase in phrases:
+                with self.subTest(langue=l, phrase=phrase):
+                    self.assertIn(phrase, self.texte(l, ADULTES))
+
+    def test_un_prix_dit_toujours_en_quelle_monnaie_et_ce_qu_il_en_est_des_taxes(self) -> None:
+        # « 55 $ » se lit en dollars canadiens au Canada : toute page qui montre un prix porte la phrase de la page Tarifs.
+        phrase = B.tarifs_mod.phrase_monnaie(B.tarifs_mod.politique_affichee(self.tarifs))
+        for l in LANGUES:
+            attendue = phrase if l == "fr" else json.loads((SITE / "content" / f"ui.{l}.json").read_text(encoding="utf-8"))[phrase]
+            avec_prix = set()
+            for fichier in sorted((self.sortie / l).rglob("*.html")):
+                route = "/fr/" + fichier.relative_to(self.sortie / l).as_posix().removesuffix(".html")
+                texte = self.texte(l, route)
+                if re.search(r"\d ?\$|\$ ?\d", texte):
+                    avec_prix.add(route[4:])
+                    with self.subTest(langue=l, page=route[4:]):
+                        self.assertIn(attendue, texte)
+            self.assertLessEqual({"index", "tarifs", "cours", "familles", "adultes"}, avec_prix)
 
     def test_la_page_en_poular_dit_des_cours_et_jamais_une_traduction(self) -> None:
         # Pilote, 25/12/2026 : « en disant clairement que ce sont des cours expliques en poular, pas une traduction du Coran ».

@@ -703,7 +703,9 @@ def rendre_tarifs_section(nom: str, tarifs: dict, aujourdhui: date) -> str:
             # Le montant s'ecrit comme partout ailleurs dans la langue de la page : « 55 $ », « $55 » en anglais.
             entier, _, centimes = re.sub(r"[^\d,]", "", m[1]).partition(",")
             montant = fmt_montant(int(entier) * 100 + int((centimes + "00")[:2]), p["devise"])
-            return f'<li class="fiche__prix"><span class="fiche__montant">{esc(montant)}</span> {esc(lie(m[2]))}</li>'
+            # Juste sous le prix, la phrase de la page Tarifs : de quels dollars il s'agit, et les taxes (pilote, 25/12/2026).
+            return (f'<li class="fiche__prix"><span class="fiche__montant">{esc(montant)}</span> {esc(lie(m[2]))}'
+                    f'<span class="fiche__monnaie">{esc(phrase_monnaie(p))}</span></li>')
 
         def lignes(texte: str) -> str:
             phrases = re.split(r"(?<=\.) (?=[A-ZÀ-Ý0-9])", texte)

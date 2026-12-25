@@ -1,12 +1,13 @@
 # Le site public : où en est chaque lot
 
-Relevé du 25/12/2026, 8 h 45 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
+Relevé du 25/12/2026, 11 h UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
 
 ## D'abord, ce qui est encore faux ou pas prouvé
 
 - **La nouvelle image des lettres aux organisations attend l'accord du directeur** (fiche `13`) : aucune lettre ne la montre encore.
 - **Aucune personne dont c'est la langue n'a relu** l'arabe, l'anglais, l'espagnol ni le portugais, et rien n'a été vu sur un vrai téléphone. Pour le directeur : la fiche `14`, vingt
   pages à ouvrir.
+- **Depuis le 25/12 à 10 h, l'hébergeur refuse nos lectures automatiques du site.** Ce qui part en ligne se vérifie à l'œil, par une personne, sur son téléphone, en attendant la fiche `29`.
 
 ## Les lots
 
@@ -31,9 +32,10 @@ Relevé du 25/12/2026, 8 h 45 UTC. Il se met à jour à chaque fusion et à chaq
 | Le nouvel accueil des familles | #1148, `claude/site-rendez-vous`, fiche `22` | Elle voit sur le site l'accueil qu'elle trouvera dans l'application : la dernière fois, la page où l'on reprend, le passage à revoir ensemble. Une image refaite se voit tout de suite | **En ligne** depuis le 25/12 à 2 h 47 UTC ; le site servi est identique à `main`, 422 fichiers sur 422, et sur sept pages les 86 images et les 39 films servis sont les bons. Pas vu sur un vrai téléphone |
 | « Le chemin » de l'enfant | #1150, `claude/site-le-chemin`, fiche `23` | L'image à côté de « Toute la famille dans un seul compte » montre enfin où en est chaque enfant : 5 sourates sur 17, ou l'étape 1 sur 4 | **En ligne** depuis le 25/12 à 7 h 10 UTC ; le site servi est identique à `main`, 446 fichiers comparés, et sur neuf pages les 96 images et les 44 films servis sont les bons. Pas vu sur un vrai téléphone |
 | Le haut des pages | #1150 aussi, fiche `24` | Au téléphone, l'image du haut arrive plus tôt et pour moins d'octets ; en arabe, la page ne saute plus pendant qu'elle se charge ; un lecteur d'écran retrouve toujours le bouton d'inscription | **En ligne**, avec « Le chemin » |
-| Les sourates dans les articles en anglais | `claude/site-sourates-anglais`, fiche `19` | Cinq sourates s'y écrivent comme dans l'application | À relire |
-| Les enseignants et les enseignantes | Dans la même demande, fiche `26` | Le site dit qui l'académie choisit, et n'annonce plus qui donne cours : cela change avec les classes ouvertes | Accord du pilote du 25/12 |
-| 6. Trois pages de recherche | `claude/site-nouvelles-pages`, fiche `28` (plan et textes : #1162) | Un adulte qui débute, celui qui demande « combien de temps », celui qui veut des explications en poular trouvent chacun leur page | À relire par le pilote. En ligne **seulement après** la correction de l'application sur les classes mixtes |
+| Les sourates dans les articles en anglais | #1160, `claude/site-sourates-anglais`, fiche `19` | Cinq sourates s'y écrivent comme dans l'application | **En ligne** depuis le 25/12 à 10 h 17 UTC (#1160). Sur le vrai site, une page lue sur les 24 changées, identique à la construction ; **les 23 autres ne sont pas vérifiées**, l'hébergeur a refusé |
+| Les enseignants et les enseignantes | Dans la même demande, fiche `26` | Le site dit qui l'académie choisit, et n'annonce plus qui donne cours : cela change avec les classes ouvertes | **En ligne**, avec les sourates ; vérifié sur une seule page, L'académie en arabe |
+| 6. Trois pages de recherche | #1166, `claude/site-nouvelles-pages`, fiche `28` (plan et textes : #1162) | Un adulte qui débute, celui qui demande « combien de temps », celui qui veut des explications en poular trouvent chacun leur page | Relue par le pilote le 25/12, ses retouches sont faites. En ligne **seulement après** la correction de l'application sur les classes mixtes (#1164) |
+| Le site en ligne se vérifie tout seul | #1168, fiche `29` | Rien à voir pour elle : on sait tout de suite si le site montre bien la nouvelle version | En brouillon. L'outil attend sa ligne dans `.github/`, que seul le directeur pose |
 | 7. Présence extérieure | #1114, fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun, et une page privée pour le directeur, qui a deux réponses à donner. Rien n'est envoyé |
 
 ## Arbitré par le pilote, le 24/12
@@ -74,6 +76,6 @@ Tranché par le pilote, le 25/12 : pas de bouton WhatsApp près des prix. WhatsA
 - Une image de partage par langue porte le titre de l'accueil et la salle de classe : si l'un ou l'autre change, `python3 site-public/partage.py`.
 - L'image des lettres aux organisations : `python3 site-public/image_lettre.py`. Un nombre que la direction règle s'écrit par un jeton (`{ouverture}`, `{enfants}`, `{adultes}`,
   `{visites}`), jamais à la main.
-- Le site en ligne se compare à une construction faite comme en production, fichier par fichier : les pages doivent être identiques, octet pour octet. Une requête à la fois :
-  l'hébergeur refuse les rafales (403). Et pas de navigateur automatique en boucle sur le vrai site : il finit par être refusé pour de bon. On ouvre la construction, qui est identique.
+- **Ne plus relire le vrai site en masse**, ni par un navigateur automatique : le 25/12, l'hébergeur a fini par refuser toutes nos lectures. On ouvre la construction, faite comme en production ; pour le vrai site, une
+  personne ouvre les pages changées, ou la mise en ligne se compare elle-même (fiche `29`). Un refus se dit « non vérifié » ; on ne le contourne pas.
 - **Aucun personnage ni objet dessiné sur le site** (décision M-37). Une image = un vrai écran de l'application (`cadres.py`, `captures-application/LIRE.md`).

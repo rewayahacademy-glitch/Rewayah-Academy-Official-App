@@ -1739,6 +1739,8 @@ html[lang="ar"] .pied-societe address span:not(:last-child)::after { content: 'Ø
    les autres lignes a droite, sur la ligne de la septieme colonne. */
 .fiches-bloc .fiches:has(.fiche + .fiche) { grid-template-columns: minmax(0, 1fr); }
 .fiche__lignes li.fiche__prix { padding-inline-start: 0; font-family: inherit; font-size: var(--t-corps); font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+.fiche__monnaie { display: block; margin-top: var(--e-2); max-width: 46ch; font-weight: 400; font-size: var(--t-petit); line-height: 1.5; color: var(--encre-douce); text-wrap: pretty; }
+html[lang="ar"] .fiche__monnaie { line-height: 1.8; }
 .fiche__montant { display: block; margin-bottom: var(--e-2); font-family: var(--police-titre); font-size: var(--t-affiche); line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 @media (min-width: 840px) {
   .fiches-bloc .fiche__lignes { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-6); grid-auto-flow: row dense; align-items: start; }
@@ -3176,7 +3178,7 @@ html[lang="ar"] .duree__prevues { font-family: var(--police-titre-arabe); letter
 .etapes-table tbody th { font-weight: 500; line-height: 1.3; }
 .etapes-table tbody td { font-family: var(--police-titre); font-weight: 600; font-size: clamp(20px, 1.8vw, 26px); }
 .etapes-table tbody tr { border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
-.etapes-table .etapes__total { border-top: 2px solid #8652E6; }
+.etapes-table .etapes__total { border-top-color: color-mix(in srgb, currentColor 45%, transparent); }
 .etapes-table .etapes__total th { font-weight: 700; }
 .etapes-table .etapes__total td { font-size: clamp(24px, 2.4vw, 34px); color: #6538E4; }
 .etapes-table .etapes__note :is(th, td) { font-family: inherit; font-size: var(--t-petit); font-weight: 500; color: var(--encre-douce); }

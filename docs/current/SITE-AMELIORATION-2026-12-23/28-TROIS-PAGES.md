@@ -12,8 +12,9 @@ Les trois existent dans les cinq langues, chacune écrite dans sa langue.
 
 ## D'abord, ce qui n'est pas prouvé
 
-- **La page des adultes dit que l'application annonce une classe mixte avant l'envoi de la demande.** C'est vrai d'une classe déjà ouverte. Pour un horaire dont la classe n'est pas encore ouverte,
-  l'application ne le dit pas encore : elle est corrigée d'abord, **les trois pages ne passent en ligne qu'après**.
+- **La page des adultes dit que l'application annonce une classe mixte avant l'envoi de la demande.** Lu dans le code : ce sera vrai dans tous les cas une fois #1164 en ligne (« Classe mixte » pour une classe
+  ouverte, « peut être mixte » pour un horaire dont la classe n'est pas ouverte). **Les trois pages ne passent en ligne qu'après.** Deux choses arrivent après l'envoi et ne sont annoncées nulle part : une classe
+  que la direction rend mixte plus tard, et un autre horaire proposé par la direction.
 - **Les durées sont prévues, pas constatées** ; les pages le disent. Les totaux sont décidés (14/10) ; la répartition entre les étapes est un arbitrage (12/11).
 - « Poular, pulaar, peul, fulfulde : une même langue » n'a été relu par aucun enseignant.
 - Personne dont c'est la langue n'a relu l'arabe, l'anglais, l'espagnol ni le portugais. Aucun vrai téléphone, pas de Safari.
@@ -31,6 +32,7 @@ Les trois existent dans les cinq langues, chacune écrite dans sa langue.
 | `rewayahacademy.com/adultes` et `/poular`, sans la langue | L'application répond qu'elle ne connaît pas l'adresse | La page, dans la langue du navigateur | Une adresse qu'on dit à voix haute (fiche `21`) |
 | Le poular, en anglais et en arabe (Cours, et la fiche des tarifs) | « Pular (Fula) », « الفولانية (البولارية) » | « Pulaar (Fula) », « الفولانية (البولار) » | Le mot que l'application montre à celui qui s'inscrit |
 | L'académie, en arabe : la phrase en grand | Interligne d'une langue latine | L'interligne des autres titres arabes : 11 points de haut de plus au téléphone, 25 à l'ordinateur | Sur deux lignes, comme sur la page des adultes, les lettres se touchaient |
+| Familles et Cours, sous le prix d'une classe | « 55 $ par mois. », sans dire de quels dollars il s'agit | Juste dessous, la phrase de la page Tarifs : « Prix en dollars américains. Aujourd'hui, aucune taxe n'est ajoutée : le prix affiché est le prix que vous payez. » | Relecture du pilote. Au Canada, « 55 $ » se lit en dollars canadiens |
 
 Le menu, le pied de page et tout le reste ne bougent pas.
 
@@ -42,6 +44,21 @@ Le menu, le pied de page et tout le reste ne bougent pas.
 3. Poular : « Elle vous demande aussi une deuxième langue, si vous le voulez. Cette langue ne sert que si aucun enseignant n'est disponible en poular. » L'application pose vraiment cette question.
 4. Durée : la dernière colonne du tableau s'appelle « Adultes », et l'article commence par « Un article de Rewayah Academy ».
 
+Puis, à la relecture de la demande (25/12, 10 h 32 UTC) :
+
+5. Adultes, la photo : « L'application vous en demande une » était faux. Le serveur ne l'exige que d'un enfant. La page dit : « Vous pouvez en ajouter une, si vous le souhaitez. Votre enseignant, les élèves de votre
+   classe, votre foyer et la direction la voient. » Qui la voit : la règle du serveur, lue en production.
+6. Adultes, la classe : « peut être mixte, hommes et femmes », le mot de l'application.
+7. Adultes, Familles et Cours : les dollars et les taxes, sous le prix. Pas « hors taxes » : le contrat des familles ne le dit plus depuis le 24/12, et un essai le refuse.
+8. Durée : le trait au-dessus du total est neutre, plus violet.
+9. Poular, en arabe : le titre devient « دروس القرآن مشروحةً بالفولانية ».
+
+## À transmettre à la session de l'application
+
+- **« سيد إبراهيم » se lit sans article** dans l'accueil et la salle en arabe (`assets/i18n/ar.i18n.json`, clé `sayyid`) : devant un nom, l'arabe écrit « السيد إبراهيم », comme l'application le fait déjà ailleurs. Le jour où
+  elle change, les images et les films arabes du site qui montrent ce nom se refont.
+- **Sur un appareil réglé en espagnol ou en portugais, l'application s'ouvre en français.** La langue de l'interface attend un ordre du directeur (lot du 07/11).
+
 ## Ce qu'on y voit
 
 ![Les adultes, au téléphone, cinq langues](captures/trois-pages/1-adultes-telephone.webp)
@@ -51,6 +68,8 @@ Le menu, le pied de page et tout le reste ne bougent pas.
 ![Le poular, au téléphone, cinq langues](captures/trois-pages/3-poular-telephone.webp)
 
 ![À l'ordinateur : les adultes, la durée, et le poular en arabe](captures/trois-pages/4-ordinateur.webp)
+
+![Le prix et ses dollars : Adultes, Familles, Adultes en arabe, au téléphone ; Familles, à l'ordinateur](captures/trois-pages/5-le-prix-et-ses-dollars.webp)
 
 Quatre écrans de l'application, et leurs films (fiche `17`) : l'accueil d'un élève adulte, sa salle, la question du niveau, la langue des explications. Vrais écrans, prénoms inventés, aucun visage,
 aucune page du Coran. Tournés sur l'application du 25/12, 10 h UTC.
@@ -64,7 +83,9 @@ aucune page du Coran. Tournés sur l'application du 25/12, 10 h UTC.
 
 ## Ce qui a été essayé
 
-- Toute la suite du site, avec la vraie base puis sans : 379 essais.
+- Toute la suite du site, avec la vraie base puis sans : 381 essais. Une page qui montre un prix sans dire en quelle monnaie, un trait de couleur en haut ou en bas d'un bloc, la photo de nouveau « exigée » d'un adulte :
+  un essai tombe.
+- Les images de l'inscription ne changent pas avec #1164 : 1 532 comparées avant et après, dans les trois langues de l'application, aucune différence.
 - Les trois pages dans les cinq langues, à 320, 360, 390 et 1280 de large : rien ne déborde, les âges du tableau ne se touchent pas.
 - Les films dans la vraie page, en français, en arabe et en portugais, téléphone et ordinateur : ils jouent, un seul geste à la fois, s'arrêtent quand on passe ; 110 contrôles sur 110.
 
