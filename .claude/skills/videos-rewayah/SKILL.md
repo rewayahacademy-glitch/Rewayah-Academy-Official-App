@@ -119,15 +119,16 @@ langues : poular, malinké, français, anglais, portugais et d'autres ; classes 
   La voix dit la traduction de l'article, mot pour mot ou raccourcie sans rien changer au sens.
 - La voix ne prononce jamais l'arabe coranique. `ﷺ` s'écrit après « le Prophète » ; la voix dit « paix et salut sur lui » tout seule.
 - **Plus sévère depuis le 24/12/2026** (écrit par le directeur à sa session des réseaux, lu dans ses notes) : « Le Coran, une invocation ou le nom d'Allah ne sont jamais dits par une voix de synthèse. » Donc, pour toute nouvelle vidéo, la
-  traduction d'un verset se lit à l'écran et la voix se tait. La 24 (« J'arrête ») a été corrigée ainsi par cette session-là, sur les trois réseaux : ne jamais remettre l'ancienne. Les autres vidéos faites où la voix dit
-  un verset traduit ou le nom d'Allah (relevé du 24/12 sur les textes, refait le 25/12) : 3, 8, 12, 19, 20, 23, 25, 30, 31, 32, 33, 67, 84, 86, 88, 92, 93, 94, 96, 97, 98, 100, 107 ; aucune n'est programmée.
+  traduction d'un verset se lit à l'écran et la voix se tait. **Vingt vidéos sont refaites ainsi le 25/12** : 3, 8, 12, 19, 20, 23, 24, 25, 30, 31, 32, 33, 67, 86, 92, 93, 97, 98, 100, 107. Elles attendent le « Je garde » du directeur sur la page
+  « La voix se tait devant le verset » (adresse dans la passation) ; aucune n'a de date, sauf la 24, dont la version de la session des réseaux reste prévue le 3 janvier tant qu'il n'a pas gardé la nouvelle. Restent à refaire si elles reviennent un jour : 84, 88, 94, 96 (mises de côté).
   Le pilote, 25/12, 9 h 05 : « la voix se tait à cet endroit, le texte reste assez longtemps pour être lu à voix basse » ; la traduction affichée est exacte et porte sa référence ; la 67 d'abord, à lui montrer avant de toucher aux
   autres ; « le plan ne promet que ce qui peut sortir » : les 19 qui avaient une date n'en ont plus (`SILENCE`, dans `page-videos/listes.py`). On n'ôte un nom de `SILENCE` qu'une fois la vidéo corrigée et vue par lui.
   **Comment faire** : 1. `python3 traductions.py c54_17` lit la traduction publiée dans deux éditions (Muhammad Hamidullah ; Saheeh International pour l'anglais) et refuse de l'écrire si elles diffèrent ; un extrait (`--fr`, `--en`) doit
   s'y trouver mot pour mot ; puis `python3 sources.py`. 2. Dans le texte de la vidéo, la phrase devient `{"id": "l10", "qui": "b", "muet": "c54_17", "texte": <fr de la banque>, "en": <en de la banque>}`, sous une image `citation` de la même
   source, titre « Le Coran · à lire en silence ». 3. `rendre` calcule le temps de lecture (0,42 s par mot), met l'ancienne voix à l'abri, ferme les bouches, et mesure sur le film fini que le silence est vrai (`muet.py`, `controle.py`).
   `verifier.py` refuse une voix qui dit le nom d'Allah, et une traduction qui n'est pas celle de la banque. **Ne jamais raccourcir une traduction sans le dire** : la 67 montrait le verset sans « En effet, ».
-  Le modèle à suivre est la 67 (25/12), pas « J'arrête » : là, la bouche bouge encore pendant le silence.
+  Le modèle à suivre est la 67 (25/12). Une partie de phrase peut se lire sans être dite : `"tait": 3` tait les trois derniers mots (« qu'Allah l'agrée »). Couper une réplique déjà enregistrée : `muet.py --garder v08:h6 "Oh… | Et soudain, on parle de soi."`
+  (l'originale est mise à l'abri). Le Coran de la banque vient du Mushaf du dépôt (`mushaf.py`) ; `sources.py` le recopie, on ne le retape jamais.
 - **« Paix et salut sur lui » est permis** (le directeur, 25/12/2026) : « Oui une voix de synthèse peut le dire tant que c'est bien prononcé. » Donc, avant de rendre : `bash usine.sh formule v15 …`, qui mesure chaque
   réplique où la voix le dit (un silence de plus de 0,3 s au milieu, un son de trop, un mot mal lu). Les 27 répliques des 26 vidéos sont vérifiées ; seule la 15 avait un trou de 0,7 s (« paix… et salut sur lui »), corrigée le 25/12.
   **Un silence de trop ne demande pas une nouvelle prise** : couper le milieu du silence dans la réplique (fondu de 10 ms), l'enregistrer sous un nom libre (`lN.p90.wav`), le nommer dans `choix.json`, puis `studio_voix.py`, `caler2.py` et `rendre`. Les autres répliques ne bougent pas.
@@ -136,7 +137,7 @@ langues : poular, malinké, français, anglais, portugais et d'autres ; classes 
 - **Une particularité du Prophète ﷺ ne sert jamais d'argument pour excuser ou rassurer quelqu'un** (« lui non plus ne savait pas lire ») : chez
   lui c'était un signe, pas un manque ; des savants l'ont réprouvé. On prend le verset, pas la comparaison (vidéo 12, réécrite le 22/12/2026).
   On peut dire ce qu'il a fait et enseigné (« il a allégé la prière »), avec un mot respectueux : « a enseigné », jamais « la recette ».
-- Une parole d'Allah ne se met jamais dans une arche ni à côté d'une oreille, d'un œil ou d'une main dessinés : des cartes ou du texte.
+- Une parole d'Allah ne se met jamais dans une arche **qui représente quelqu'un** (un `duel`, un personnage), ni à côté d'une oreille, d'un œil ou d'une main dessinés. Le cadre `citation`, où un verset ou un hadith se lit, est un cadre : il est permis.
 - Un compagnon nommé : « qu'Allah l'agrée ».
 - Pendant une parole : visages `grave` ou `touche`, jamais de rire ni de clin d'œil.
 - Femmes voilées ; un homme et une femme ne se touchent jamais ; aucun Coran par terre ; ni musique, ni chant, ni cloche.
