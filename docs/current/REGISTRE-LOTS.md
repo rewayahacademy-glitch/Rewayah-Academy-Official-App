@@ -14,6 +14,13 @@ Relevé fait par E le 11/11/2026 vers 12 h UTC, sur `main` `b86dbc9d9`, avec `to
 
 ## D'abord : ce qui est faux, bloqué ou non prouvé
 
+- **« LA SALLE EST OUVERTE », SUR TOUTES LES PAGES** (pilote, 25/12/2026) : À LIVRER, branche `claude/avis-salle-ouverte`,
+  posée sur #1194, aucune migration. Un avis en haut, avec « Rejoindre », pour l'élève de tout âge, l'enseignant, le
+  remplaçant et la famille (« Adam : la salle est ouverte » ; deux enfants, un seul avis et le choix). Une fois quand la
+  salle ouvre (5 minutes avant pour l'élève, 20 pour l'enseignant), une fois au début du cours. Il part seul quand la
+  personne entre, ici ou sur un autre appareil. Rien dans la salle, pendant un paiement, ni quand l'accès est fermé. Aucun
+  push. **Limites** : recharger la page le montre de nouveau ; au téléphone il couvre le titre tant qu'on ne le ferme pas.
+  **Reste** : la preuve en production.
 - **UNE RELECTURE QUI RATE NE REMPLACE PLUS UN ÉCRAN JUSTE** (pilote, 25/12/2026) : À LIVRER, branche
   `claude/relecture-ratee`, aucune migration, avant #1174. **Le plus grave, en ligne avant ce lot** : une seule relecture ratée faisait disparaître « Rejoindre la salle » chez la famille et chez l'élève adulte. Neuf écrans (mes classes, la classe chez la famille, l'élève et
   l'enseignant, la journée de l'enseignant, l'accueil de la famille, celui de l'élève adulte, « Ma classe » de l'élève) gardent ce qu'ils montrent quand le réseau manque, « Rejoindre » compris ; un

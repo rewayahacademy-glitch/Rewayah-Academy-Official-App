@@ -42,6 +42,8 @@ import '../../core/tc_groupe/concierge_seance.dart' show refusEntreeProvider;
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
     show depassementClasseProvider;
+import '../../core/theme/app_gabarit.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/groupe_reglages.dart';
@@ -150,6 +152,10 @@ class AvisSalleOuverte extends ConsumerStatefulWidget {
 }
 
 class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
+  /// La place d'un bouton de l'en-tete au telephone (le retour, la cloche), marge
+  /// comprise : l'avis, qui reste, ne les couvre pas.
+  static const double _boutonDeTete = AppSpacing.respiration;
+
   final Set<String> _fermes = <String>{};
   final Set<String> _entres = <String>{};
   bool _enRoute = false;
@@ -409,9 +415,10 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
       for (final _Ouverte o in ouvertes) ?o.prenom,
     ];
     final String qui = prenomsEnPhrase(prenoms);
-    return AvisFlottant(
+    final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
+    final Widget avis = AvisFlottant(
       key: AvisSalleOuverte.cle,
-      icone: AppIcons.cours.repos,
+      icone: telephone ? null : AppIcons.cours.repos,
       message: switch ((prenoms.isEmpty, commence)) {
         (true, false) => t.avisSalle.ouverte,
         (true, true) => t.avisSalle.commence,
@@ -439,6 +446,13 @@ class _EtatAvisSalle extends ConsumerState<AvisSalleOuverte> {
           ),
         ),
       ],
+    );
+    if (!telephone) return avis;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.sizeOf(context).width - 2 * _boutonDeTete,
+      ),
+      child: avis,
     );
   }
 

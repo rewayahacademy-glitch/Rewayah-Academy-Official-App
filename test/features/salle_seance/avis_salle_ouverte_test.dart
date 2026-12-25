@@ -388,6 +388,24 @@ void main() {
     expect(_avis, findsNothing);
   });
 
+  testWidgets('au telephone, le retour et la cloche restent libres', (
+    WidgetTester tester,
+  ) async {
+    for (final double largeur in <double>[360, 390]) {
+      final _Banc b = _Banc(_m4)
+        ..enfants = <ProfilEleveFoyer>[
+          _enfant('e1', 'Abderrahmane'),
+          _enfant('e2', 'Lina'),
+        ];
+      await b.monter(tester, AppRole.guardian, taille: Size(largeur, 844));
+      final Rect avis = tester.getRect(_avis);
+      expect(avis.left, greaterThanOrEqualTo(64));
+      expect(avis.right, lessThanOrEqualTo(largeur - 64));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('la direction ne recoit rien', (WidgetTester tester) async {
     final _Banc b = _Banc(_m4);
     await b.monter(tester, AppRole.admin);
