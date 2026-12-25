@@ -914,9 +914,7 @@ class _Sections extends ConsumerWidget {
                 LigneRendezVous(
                   cle: 'premier-cours',
                   titre: t.cartesEleve.premierCours,
-                  valeur: t.cartesEleve.premiereEtape(
-                    etape: isolerSens(etape),
-                  ),
+                  valeur: t.cartesEleve.premiereEtape(etape: isolerSens(etape)),
                 ),
             ],
           ),
