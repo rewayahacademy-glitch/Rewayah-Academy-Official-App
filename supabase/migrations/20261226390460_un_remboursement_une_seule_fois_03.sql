@@ -76,12 +76,14 @@ $b$  v_exces bigint;
 BEGIN$b$);
 
 SELECT pg_temp.remplacer('public.remboursement_evenement_stripe(text,text,text,text,bigint,text,text,text,bigint,uuid)',
-$a$    -- quel que soit l'ordre d'arrivee des evenements.
+$a$    SELECT coalesce(sum(montant_mineur), 0) INTO v_deja FROM public.remboursements_paiement
+     WHERE commande_id = v_c.id AND origine = 'remboursement';
 $a$,
-$b$    -- quel que soit l'ordre d'arrivee des evenements.
-    -- S2c : d'abord la part de chaque demande reconnue, a son eleve ; le cumul ne sert qu'au reste.
+$b$    -- S2c : d'abord la part de chaque demande reconnue, a son eleve ; le cumul ne sert qu'au reste.
     SELECT x.p_profil, x.p_ecrit, x.p_en_route INTO p_profil, v_vise, v_en_route
       FROM private.fac_ecrire_vises(v_c.id, p_montant, p_evenement, p_profil) x;
+    SELECT coalesce(sum(montant_mineur), 0) INTO v_deja FROM public.remboursements_paiement
+     WHERE commande_id = v_c.id AND origine = 'remboursement';
 $b$);
 
 SELECT pg_temp.remplacer('public.remboursement_evenement_stripe(text,text,text,text,bigint,text,text,text,bigint,uuid)',
@@ -159,7 +161,7 @@ BEGIN
   END LOOP;
 END
 $postflight$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> 'f0164d8ce1fd9e85662326f821f6b30c' THEN RAISE EXCEPTION 'morceau 3 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '8c154105f836ae843cab7c724ff869b7' THEN RAISE EXCEPTION 'morceau 3 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('public.remboursement_envoi_incertain(uuid,text)') IS NULL THEN
   RAISE EXCEPTION 'morceau 3 : le morceau 2 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.vt_remboursement_revenu()') IS NOT NULL THEN

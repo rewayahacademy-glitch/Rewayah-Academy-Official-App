@@ -177,6 +177,9 @@ BEGIN
                  WHERE e ->> 'id' IS NULL OR coalesce(e ->> 'montant', '') !~ '^[0-9]{1,15}$') THEN
     RAISE EXCEPTION 'avis illisible' USING ERRCODE = '22023';
   END IF;
+  -- Une commande refusee se reserve aussi, avant toute autre, comme le font les autres avis.
+  PERFORM 1 FROM public.commandes_recharge WHERE paiement_prestataire = p_paiement AND environnement = p_environnement
+     AND etat = 'failed' FOR UPDATE;
   -- Un seul avis a la fois pour ce paiement ; un avis deja traite ne refait rien.
   PERFORM 1 FROM public.commandes_recharge WHERE paiement_prestataire = p_paiement AND environnement = p_environnement
      AND etat = 'completed' AND devise = pg_catalog.upper(coalesce(p_devise, '')) FOR UPDATE;
@@ -210,7 +213,7 @@ BEGIN
 END;
 $f$;
 REVOKE ALL ON FUNCTION public.remboursement_charge_stripe(text, text, text, text, jsonb) FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '52d4fcbce22f3d981413d8a4b8670e42' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '542e6495f397d277be4b9bdfd34c4a9a' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('public.remboursement_charge_stripe(text,text,text,text,jsonb)') IS NOT NULL THEN
   RAISE EXCEPTION 'morceau 1 : deja installe, rien n''est refait'; END IF;
 EXECUTE t; END $m$;
