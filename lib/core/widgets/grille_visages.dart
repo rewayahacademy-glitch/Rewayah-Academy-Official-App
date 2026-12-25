@@ -337,6 +337,10 @@ class _Pose {
   _Pose(this.cle, this.cadre, {required this.attendre});
 
   final Key cle;
+
+  /// Le cadre passe d'une grille a des pages (telephone tourne, un depart) avec
+  /// son image, sans la recreer.
+  final GlobalKey cleImage = GlobalKey();
   Widget cadre;
   bool attendre;
 
@@ -364,9 +368,14 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
   /// La derniere place connue : quand elle change, rien ne s'anime.
   Size? _dernierePlace;
 
-  /// La page affichee, quand il y en a plusieurs.
-  int _page = 0;
-  final PageController _pages = PageController();
+  /// Le premier cadre de la page affichee, quand il y en a plusieurs. Il reste
+  /// quand la grille se decoupe autrement : on revient a ceux qu'on regardait.
+  int _premier = 0;
+  PageController _pages = PageController();
+
+  /// Les pages de l'image d'avant ; une seule : pas de pages a l'ecran.
+  int _pagesAvant = 1;
+  int _parPageAvant = 0;
 
   @override
   void didUpdateWidget(GrilleVisages ancien) {
@@ -456,6 +465,7 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
     final Animation<double> anim =
         arrivee ?? depart ?? const AlwaysStoppedAnimation<double>(1);
     return AnimatedBuilder(
+      key: p.cleImage,
       animation: anim,
       child: cadre,
       builder: (BuildContext _, Widget? enfant) {
@@ -520,6 +530,7 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
           pagesSurLeCote: widget.pagesSurLeCote,
         );
         if (d.pages <= 1) {
+          _pagesAvant = 1;
           final List<Rect> rects = rectsGrille(
             d,
             _poses.length,
@@ -549,6 +560,18 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
     );
   }
 
+  /// Les pages reapparaissent, ou se decoupent autrement : elles s'ouvrent tout
+  /// de suite sur la page annoncee (recalees a l'image suivante, les cadres
+  /// qu'on regardait quitteraient l'ecran un instant).
+  void _recalerPages(DispositionGrille d, int page) {
+    if (_pagesAvant == d.pages && _parPageAvant == d.parPage) return;
+    _pagesAvant = d.pages;
+    _parPageAvant = d.parPage;
+    final PageController ancien = _pages;
+    _pages = PageController(initialPage: page);
+    WidgetsBinding.instance.addPostFrameCallback((_) => ancien.dispose());
+  }
+
   /// Plus de monde que de place : des pages entieres et leur barre.
   Widget _paginee(
     BuildContext context,
@@ -557,7 +580,8 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
     TextDirection sens, {
     required bool reduit,
   }) {
-    final int page = _page.clamp(0, d.pages - 1);
+    final int page = (_premier ~/ d.parPage).clamp(0, d.pages - 1);
+    _recalerPages(d, page);
     final bool surLeCote = widget.pagesSurLeCote;
     final Size zone = _placeDesPages(place, surLeCote: surLeCote);
     final Duration duree = AppMouvement.duree(
@@ -565,7 +589,7 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
       AppMouvement.deplacementEntree,
     );
     void aller(int p) {
-      setState(() => _page = p);
+      setState(() => _premier = p * d.parPage);
       if (duree == Duration.zero) {
         _pages.jumpToPage(p);
       } else {
@@ -589,8 +613,9 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
         SizedBox.fromSize(
           size: zone,
           child: PageView(
+            key: ObjectKey(_pages),
             controller: _pages,
-            onPageChanged: (int p) => setState(() => _page = p),
+            onPageChanged: (int p) => setState(() => _premier = p * d.parPage),
             children: <Widget>[
               for (int p = 0; p < d.pages; p++)
                 Builder(

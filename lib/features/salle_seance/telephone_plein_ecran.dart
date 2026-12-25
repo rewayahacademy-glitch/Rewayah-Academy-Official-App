@@ -1440,30 +1440,32 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           // l'ile prend toute la largeur, et le panneau s'ouvre dessous.
           final bool comptePresse =
               (panneau || eleves) && PorteeFinSeance.presse(context);
+          // Ce qui reste en haut au-dessus d'un menu ouvert (l'ile de la fin, un
+          // bandeau), sans jamais prendre au menu sa hauteur minimale.
+          double sansPrendreAuMenu(double haut) => haut.clamp(
+            0,
+            math.max(
+              0,
+              hauteurLibre -
+                  PanneauSeance.hauteurMinimale(
+                    context,
+                    forme: FormePanneau.feuille,
+                  ),
+            ),
+          );
+          const double sousLaMention = hauteurMentionSalle + AppSpacing.sm;
           final double hautColonne = !capsule
               ? 0
               : couchee
               ? marges.top +
-                    hauteurMentionSalle +
-                    AppSpacing.sm +
                     (comptePresse
-                        ? (_hauteurAlertes ?? 0) + (_hauteurIle ?? 0)
-                        : 0)
+                        ? sousLaMention + (_hauteurIle ?? 0)
+                        : sansPrendreAuMenu(
+                            sousLaMention + (_hauteurAlertes ?? 0),
+                          ))
               : MediaQuery.paddingOf(context).top +
                     (capsuleCede
-                        // Ce qui reste en haut (l'ile de la fin, un bandeau),
-                        // sans jamais prendre au menu sa hauteur minimale.
-                        ? (_hauteurHautEns ?? 0).clamp(
-                            0,
-                            math.max(
-                              0,
-                              hauteurLibre -
-                                  PanneauSeance.hauteurMinimale(
-                                    context,
-                                    forme: FormePanneau.feuille,
-                                  ),
-                            ),
-                          )
+                        ? sansPrendreAuMenu(_hauteurHautEns ?? 0)
                         : math.max(placeCapsule, _hauteurHautEns ?? 0));
           // Le telephone de l'enseignant, sous 600 points ; la tablette ne
           // change pas.
@@ -1577,7 +1579,12 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
-                        children: alertes,
+                        // La derniere minute, le compte a rebours passe devant
+                        // les messages : a 200 %, ils le poussaient sous la
+                        // barre.
+                        children: PorteeFinSeance.presse(context)
+                            ? const <Widget>[]
+                            : alertes,
                       ),
                     ),
                     Align(

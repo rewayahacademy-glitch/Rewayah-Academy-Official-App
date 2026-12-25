@@ -74,6 +74,33 @@ Future<FauxMoteurSalle> _classe(
   return moteur;
 }
 
+/// L'enseignant touche « Camera », et elle ne s'allume pas.
+Future<void> _refuserLaCamera(
+  WidgetTester tester,
+  FauxMoteurSalle moteur,
+  Size taille,
+) async {
+  Future<void> commandes() async {
+    await tester.pump(const Duration(milliseconds: 500));
+    if (!commandesVisibles(tester)) {
+      await ramenerCommandes(tester, Offset(4, taille.height / 2));
+    }
+  }
+
+  moteur.erreurCamera = StateError('NotReadableError');
+  await commandes();
+  await tester.tap(
+    find
+        .descendant(
+          of: find.byType(BarreCommandesTelephone),
+          matching: find.bySemanticsLabel(RegExp(t.salle.ouvrirCamera)),
+        )
+        .first,
+  );
+  await tester.pump();
+  await commandes();
+}
+
 final Finder _grille = find.byKey(GrilleVisages.cle);
 final Finder _visages = find.descendant(
   of: _grille,
@@ -320,28 +347,12 @@ void main() {
         eleves: 8,
         echelle: echelle,
       );
-      moteur
-        ..erreurCamera = StateError('NotReadableError')
-        ..publier(<ParticipantSalle>[
-          _personne('t1', local: true, camera: false),
-          for (int i = 1; i <= 8; i++) _personne('e$i'),
-        ]);
+      moteur.publier(<ParticipantSalle>[
+        _personne('t1', local: true, camera: false),
+        for (int i = 1; i <= 8; i++) _personne('e$i'),
+      ]);
       await tester.pumpAndSettle();
-      if (!commandesVisibles(tester)) {
-        await ramenerCommandes(tester, Offset(4, taille.height / 2));
-      }
-      await tester.tap(
-        find
-            .descendant(
-              of: find.byType(BarreCommandesTelephone),
-              matching: find.bySemanticsLabel(RegExp(t.salle.ouvrirCamera)),
-            )
-            .first,
-      );
-      await tester.pumpAndSettle();
-      if (!commandesVisibles(tester)) {
-        await ramenerCommandes(tester, Offset(4, taille.height / 2));
-      }
+      await _refuserLaCamera(tester, moteur, taille);
       expect(find.text(t.salle.cameraEchec), findsOneWidget);
       if (dossierCapture != null) {
         await capturerVue(tester, 'camera-${taille.width.toInt()}-x$echelle');
@@ -359,9 +370,61 @@ void main() {
       for (final Rect r in poses) {
         expect(r.overlaps(barre), isFalse, reason: '$r sous $barre');
       }
+      // A 200 %, le message prend la hauteur : aucun visage ici, ils attendent
+      // qu'on le ferme.
+      expect(_rects(tester), echelle == 2 ? isEmpty : isNotEmpty);
       for (final Rect r in _rects(tester)) {
         expect(r.width, greaterThanOrEqualTo(CadreVisage.seuilNom));
       }
+      // « Plus » s'ouvre sous le message, jamais dessus, quand il y a la place.
+      await tester.tap(find.byKey(BarreCommandesTelephone.clePlus));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(tester.getRect(find.byType(BarreCommandesTelephone)), barre);
+      if (echelle == 1) {
+        expect(
+          tester
+              .getRect(find.text(t.salle.cameraEchec))
+              .overlaps(
+                tester.getRect(find.byKey(TiroirCommandesTelephone.cle)),
+              ),
+          isFalse,
+        );
+      }
+    });
+  }
+
+  for (final Size taille in const <Size>[Size(568, 320), Size(740, 360)]) {
+    testWidgets('${taille.width.toInt()}, texte x2, message de la camera et '
+        'derniere minute : le compte se lit et la barre reste entiere', (
+      WidgetTester tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final SalleFin salle = await monterFin(
+        tester,
+        personne: enseignantFin,
+        maintenant: coupureDemo.subtract(const Duration(seconds: 40)),
+        taille: taille,
+        seul: false,
+      );
+      await _refuserLaCamera(tester, salle.moteur, taille);
+      for (final bool panneau in const <bool>[false, true]) {
+        if (panneau) {
+          await tester.tap(find.byKey(BarreCommandesTelephone.clePlus));
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        expect(tester.takeException(), isNull);
+        final Rect barre = tester.getRect(find.byType(BarreCommandesTelephone));
+        expect((Offset.zero & taille).expandToInclude(barre).size, taille);
+        final Rect compte = tester.getRect(
+          find.text(t.salle.finSeance.fermeDansMoinsUneMinute),
+        );
+        expect(compte.overlaps(barre), isFalse);
+        expect(compte.top, greaterThan(0));
+      }
+      await tester.pumpWidget(const SizedBox());
     });
   }
 
@@ -414,6 +477,120 @@ void main() {
       expect(images().containsAll(avant), isTrue, reason: 'couche, tour $i');
     }
     expect(tester.takeException(), isNull);
+  });
+
+  // Seconde relecture : couche et debout ne decoupent pas la classe pareil. Les
+  // visages qui restent a l'ecran gardent leur image, et la page annoncee est
+  // celle qu'on voit.
+  Map<String, Element> images() {
+    final Map<String, Element> lues = <String, Element>{};
+    for (int i = 0; i < _prenoms.length; i++) {
+      final Finder cadre = find.descendant(
+        of: find.descendant(
+          of: _grille,
+          matching: find.byKey(ValueKey<String>('e${i + 1}')),
+        ),
+        matching: find.byType(CadreVisage),
+      );
+      if (cadre.evaluate().isNotEmpty) {
+        lues[_prenoms[i]] = cadre.evaluate().first;
+      }
+    }
+    return lues;
+  }
+
+  void memesImages(Map<String, Element> avant, Map<String, Element> apres) {
+    for (final String p in avant.keys) {
+      if (apres.containsKey(p)) {
+        expect(identical(avant[p], apres[p]), isTrue, reason: 'image de $p');
+      }
+    }
+  }
+
+  for (final (Size couche, int eleves) in const <(Size, int)>[
+    (Size(800, 360), 9),
+    (Size(800, 360), 12),
+    (Size(812, 375), 9),
+    (Size(812, 375), 12),
+    (Size(568, 320), 4),
+  ]) {
+    for (final bool depuisDebout in const <bool>[false, true]) {
+      testWidgets('${couche.width.toInt()}, $eleves eleves, '
+          '${depuisDebout ? 'depuis debout' : 'depuis couche'} : tourner garde '
+          'les images et la page', (WidgetTester tester) async {
+        final Size debout = Size(couche.height, couche.width);
+        final Size depart = depuisDebout ? debout : couche;
+        await _classe(tester, taille: depart, eleves: eleves);
+        final Finder suivant = find.byKey(
+          const ValueKey<String>('nav-suivant'),
+        );
+        if (suivant.evaluate().isNotEmpty) {
+          await tester.tap(suivant);
+          await tester.pumpAndSettle();
+        }
+        final Set<String> vus = images().keys.toSet();
+        for (int i = 0; i < 2; i++) {
+          for (final Size taille in <Size>[
+            if (depuisDebout) couche else debout,
+            depart,
+          ]) {
+            final Map<String, Element> avant = images();
+            tester.view.physicalSize = taille;
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+            final Map<String, Element> apres = images();
+            memesImages(avant, apres);
+            // Personne ne se perd : il en reste de ceux qu'on regardait.
+            expect(
+              avant.keys.toSet().intersection(apres.keys.toSet()),
+              isNotEmpty,
+            );
+          }
+          // Revenu au depart : la meme page, et ses fleches justes.
+          expect(images().keys.toSet(), vus);
+          if (!commandesVisibles(tester)) {
+            await ramenerCommandes(tester, Offset(4, depart.height / 2));
+          }
+          final bool derniere = vus.contains(_prenoms[eleves - 1]);
+          expect(suivant.evaluate().isEmpty, derniere);
+        }
+      });
+    }
+  }
+
+  testWidgets('un eleve part et revient : la page annoncee est celle qu on '
+      'voit', (WidgetTester tester) async {
+    final FauxMoteurSalle moteur = await _classe(
+      tester,
+      taille: const Size(812, 375),
+      eleves: 9,
+    );
+    Future<void> publier(int n) async {
+      moteur.publier(<ParticipantSalle>[
+        _personne('t1', local: true),
+        for (int i = 1; i <= n; i++) _personne('e$i'),
+      ]);
+      for (int i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+    }
+
+    await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
+    await tester.pumpAndSettle();
+    expect(images().keys, contains(_prenoms[8]));
+    await publier(8);
+    expect(images(), hasLength(8));
+    final Map<String, Element> avant = images();
+    await publier(9);
+    memesImages(avant, images());
+    final String numero = tester
+        .widget<Text>(find.byKey(const ValueKey<String>('nav-position')))
+        .data!;
+    expect(numero.startsWith('2'), images().containsKey(_prenoms[8]));
+    expect(
+      find.byKey(const ValueKey<String>('nav-suivant')).evaluate().isEmpty,
+      images().containsKey(_prenoms[8]),
+    );
   });
 
   // Relecture de #1158 (M3) : l'ile s'efface avec la barre quand elle ne porte
@@ -474,6 +651,56 @@ void main() {
       await tester.pump(const Duration(seconds: 12));
       expect(opacite(tester), 1);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('reste quand la pause est proposee (Oui, Non), puis avec sa '
+        'marque', (WidgetTester tester) async {
+      await _classe(
+        tester,
+        taille: const Size(740, 360),
+        eleves: 2,
+        moderer: true,
+        pause: () => PauseSeance(
+          statut: StatutPause.programmee,
+          dureePrevueMinutes: 10,
+          debutPrevuUtc: DateTime.now().toUtc().subtract(
+            const Duration(minutes: 1),
+          ),
+          proposerAUtc: DateTime.now().toUtc().subtract(
+            const Duration(minutes: 1),
+          ),
+          peutPiloter: true,
+        ),
+      );
+      final d = t.salle.dynamique;
+      await tester.pump(AppMouvement.masquageSalle);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(d.oui), findsOneWidget);
+      expect(find.text(d.non), findsOneWidget);
+      expect(opacite(tester), 1);
+      await tester.pump(AppMouvement.propositionPause);
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.text(d.oui), findsNothing);
+      expect(commandesVisibles(tester), isFalse);
+      expect(opacite(tester), 1);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('reste pendant la fin', (WidgetTester tester) async {
+      final SalleFin salle = await monterFin(
+        tester,
+        personne: enseignantFin,
+        maintenant: coupureDemo.subtract(const Duration(seconds: 50)),
+        taille: const Size(740, 360),
+        seul: false,
+      );
+      for (int i = 0; i < 12; i++) {
+        await avancer(tester, salle, const Duration(seconds: 1));
+      }
+      expect(commandesVisibles(tester), isFalse);
+      expect(opacite(tester), 1);
+      await tester.pumpWidget(const SizedBox());
     });
   });
 
