@@ -1,80 +1,52 @@
 # Les vidéos courtes : où on en est (page pour le directeur)
 
-Mise à jour : 23/12/2026. Vous avez dit : « Les vidéos, elles sont confirmées. […] Il faut commencer à publier dès maintenant. […]
-Là on a trouvé notre bon filon. […] Donc on l'exploite à fond. »
+Mise à jour : 25/12/2026, au soir.
 
-## Une seule chose à faire
+## Ce que vous avez à regarder, dans cet ordre
 
-**Cinq vidéos vous attendent tout en haut de votre page** : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Sous chacune, il y a mon avis. Touchez l'image pour regarder, puis « Je garde ». Trois minutes en tout.
-Vous en avez déjà jugé sept le 23 décembre : merci. Six partiront en janvier. « Il manque un mot », où vous avez écrit « Rien compris », est retirée.
+1. **Les vidéos corrigées, moins de cinq minutes** : https://claude.ai/artifact/75Q6CL1dYRsGJ1f7oiqAtr. Quand un verset arrive, plus personne ne parle : il se lit. Un bouton montre tous les passages à la suite. Puis
+   « Je garde » ou « À revoir ». Aucune n'est programmée avant votre réponse.
+2. **Quatre passages à écouter, une minute, avant mardi 29 décembre à 9 h** : https://claude.ai/artifact/96ZVp3S63AkHLGEPKrPXJe. La voix y dit « paix et salut sur lui ». Vous l'avez permis si c'est bien prononcé : c'est à
+   votre oreille de le dire. Sans réponse, ces vidéos sortent aux dates prévues.
+3. **« Une seule sourate » (35)** : la phrase d'avant, ou la phrase corrigée. C'est tout en haut de votre page des vidéos : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH.
 
 ## Ce qui est vrai en premier
 
-- **La carte est débitée dès la demande** : vous l'avez décidé le 22 décembre, « sinon on peut pas affecter un prof ». Le mois est rendu en entier si la classe
-  n'ouvre pas. **Le site le dit enfin**, dans les cinq langues, et la page Contact donne le WhatsApp (en ligne depuis le 22 décembre au soir). Il reste deux
-  phrases dans les conditions de vente : elles seront corrigées sur le site et dans l'application en une fois, par une autre session. Vous n'avez rien à faire.
-- **Votre public Facebook d'aujourd'hui vit surtout en Guinée** (61 sur 100). Les familles que l'académie cherche vivent surtout ailleurs. Vos
-  vidéos auront peut-être beaucoup de vues avant d'amener des inscriptions : il faut regarder les deux chiffres.
-- **Seize vidéos sont mises de côté.** Huit parlent de maman, comme la mini-série : elles sortiront avec elle. Quatre parlent d'une bourse ou
-  d'élèves avancés, que le site ne propose pas encore. Quatre ont un texte ou un dessin à reprendre. La raison est écrite sur votre page, tout en bas du plan.
-- **Je n'entends pas les voix comme vous.** Une machine vérifie chaque mot, pas le ton.
+- **Personne n'a encore écouté les vidéos corrigées.** Un programme vérifie chaque mot et chaque silence. Il n'entend pas le ton comme vous.
+- **La voix redit encore un ou deux mots d'un verset dans cinq vidéos**, par exemple « lis », et **dit encore un hadith dans plusieurs autres**, sans le nom d'Allah. Votre règle du 24 décembre parle du Coran, des
+  invocations et du Nom. Si elle vaut aussi pour les hadiths, dites-le : je les passe en lecture.
+- **Aucun chiffre ne dit encore que ces vidéos amènent des inscriptions.** Les premiers liens suivis partent avec le film des parents.
+- **Votre public Facebook d'aujourd'hui vit surtout en Guinée.** Les familles que l'académie cherche vivent surtout ailleurs : beaucoup de vues ne veut pas dire beaucoup d'inscriptions.
 
-## Ce qui part tout seul
+## Le film des parents
 
-| Réseau | Par jour | Heure de la Guinée | Programmé jusqu'au |
-| :--- | :--- | :--- | :--- |
-| TikTok | 2 vidéos | 9 h et 18 h 30 | 1er janvier 2027, le matin |
-| Facebook | les 2 mêmes | 9 h et 18 h 30 | 1er janvier 2027, le matin |
-| YouTube | 1 vidéo | 18 h 30 | 31 décembre 2026, le soir |
+**Le grand film est en ligne depuis vendredi 25 décembre au soir** : [Facebook](https://facebook.com/122255872862282837/posts/1509759047781559) à 18 h 07, [YouTube](https://www.youtube.com/watch?v=1vP5l5Q5-Rk) à 18 h 33. **TikTok l'a
+reçu à 18 h, mais l'examinait encore à 18 h 35** : un visiteur ne pouvait pas le voir.
 
-**Et toutes les autres ?** Vous l'avez demandé le 22 au soir. Les outils gratuits ne prennent pas tout d'un coup : dix vidéos d'avance par réseau. On les recharge tous les
-quatre jours, et ils finissent par tout publier. À ce rythme, cent vidéos vont **jusqu'au 10 février** sur TikTok et Facebook, et **jusqu'au 31 mars** sur YouTube. Chacune a
-sa date, sur votre page, bouton « Le plan ». Vous n'avez rien à télécharger.
+Quatre petits films le suivent, un par soir, du 26 au 29 décembre. Ils partent tout seuls. Les messages privés à envoyer, avec le lien déjà dedans : https://claude.ai/artifact/6L22oiGqr77m6HYKzTE8BT.
 
-- **Le matin**, une vidéo utile. **Le soir**, quand les familles sont là, une vidéo d'inscription.
-- « Au prochain Ramadan » et « Quatre pages » sortent juste avant le Ramadan (vers le 8 février). « Décembre 2027 » sort le soir du 1er janvier.
-- **Ce qui peut arrêter ce plan** : une vidéo nouvelle sans votre « Je garde » (une autre prend sa place) ; et personne pour recharger les outils. Un rappel ramène cette session le
-  30 décembre.
+## Ce qui part tout seul ensuite
+
+- **Deux vidéos par jour sur TikTok et Facebook**, une utile le matin à 9 h, une d'inscription le soir (heure de Guinée). **Une par jour sur YouTube**, le soir.
+- Tout est programmé jusqu'au 4 janvier au matin sur TikTok et Facebook, jusqu'au 5 janvier au soir sur YouTube. La suite se remet le 30 décembre : un rappel ramène cette session ce jour-là.
+- Quatre-vingt-une vidéos ont une date. Le plan va jusqu'au 3 février sur TikTok et Facebook, jusqu'au 17 mars sur YouTube. Vous n'avez rien à télécharger.
+- « Au prochain Ramadan » et « Quatre pages » sortent juste avant le Ramadan.
+
+## Ce qui n'a pas de date, et pourquoi
+
+- **Les dix-neuf vidéos corrigées** : elles reviennent dans le plan quand vous les gardez.
+- **Deux anciennes versions restent programmées** : « Pas une punition » (14) le 1er janvier et « J'arrête » (24) le 3 janvier. Si vous gardez les nouvelles, je les échange.
+- **Huit parlent de maman**, comme la mini-série : elles sortiront avec elle. **Quatre** parlent d'une bourse ou d'élèves avancés, que le site ne propose pas encore. **Quatre** ont un texte ou un dessin à reprendre.
+  La raison est écrite sur votre page, tout en bas du plan.
 
 ## Où sont vos vidéos
 
-- **Votre page** : https://claude.ai/artifact/Vimhks78oU8bAtEiAPQuoH. Trois boutons : « Le plan » (la date de chacune), « Les vidéos » (regarder, garder, et tout pour publier : le
-  texte, les mots-dièse, le titre, le fichier), « Répondre » (une famille vous écrit « Il est timide » : voilà la vidéo à lui envoyer).
-- **Votre Drive** (compte de l'académie), dossier « Rewayah · Vidéos courtes » : onze sujets ; dans chacun, les vidéos et un document avec les textes à copier ; et un tableau de toutes les
-  vidéos. Depuis le téléphone : ouvrir la vidéo, « Envoyer une copie », choisir WhatsApp, TikTok ou Facebook.
-- **Pas dans Drive** : neuf vidéos trop lourdes pour cet accès (1, 3, 4, 6, 11, 33, 105, 110, 115). Elles se téléchargent sur votre page. À vous de dire si une copie un peu plus
-  légère vous convient.
-- Pour confier le dossier à quelqu'un, partagez-le avec **son adresse**, pas avec un lien ouvert à tous.
-
-## Ce que j'ai fait de vos remarques
-
-- **« À exploiter »** : 38 nouvelles vidéos qui creusent les sujets que vous avez aimés. Elles forment des séries, avec leur nom et leur numéro en haut
-  de l'écran.
-- **Bilal et Khadija ont une vie** : ils sont frère et sœur. Khadija a deux enfants, Bilal prépare une ijaza. Leur mère récite par cœur mais ne sait pas
-  lire : sept épisodes racontent comment elle apprend (79 à 85). On peut les suivre.
-- **On ose** : dix vidéos parlent de ce que personne ne dit (le papa qui ne vient jamais, « j'ai crié sur mon enfant », payer pour apprendre le Coran…).
-- **La 7** ne va plus trop vite : ils sont deux, avec des silences. **La 34** utilise le hadith que tout le monde connaît. **La 56** encourage au lieu de
-  décourager. **La 2** montre un vrai cœur et un vrai chien.
-- **Les mots-dièse** : des mots français que cherchent les musulmans. Vous avez raison de les attirer d'abord. J'évite les mots anglais et les noms de
-  villes : ils amènent des gens qui ne comprennent pas le français.
-- **Les supports de cours** : une nouvelle session y travaille, avec vos consignes. Elle a commencé par lire l'ancienne.
-
-## Ce que vous avez demandé le 22 au soir
-
-- **Une mini-série animée**, avec des personnages entiers, une histoire qu'on suit et du suspense : une nouvelle session y travaille. Elle vous montrera d'abord **un seul
-  épisode fini**, les personnages redessinés et la saison en dix lignes. La fin sera cachée derrière un bouton : vous choisirez de la lire ou d'attendre comme tout le monde.
-- **Vos « J'adore »** : je les prends pour un oui. « Je reprendrai lundi », « Ne regardez pas cette vidéo » et « Ton prénom » partiront au début de janvier. « Elle triche ! »
-  dévoile la fin de la mini-série : elle sortira après le dernier épisode.
-
-## Ce que vous devez faire
-
-1. **Regarder les cinq premières** : elles sont en haut de votre page. Les suivantes viennent quand vous avez fini. Une remarque seule ne suffit pas : touchez aussi « Je garde ».
-2. **Relire les paroles religieuses** des vidéos 86, 98 et 107 : elles sont écrites sous la vidéo, avec leur source.
-3. **Sur YouTube, une seule fois** : ajoutez l'adresse du site dans les liens du profil de la chaîne. Sous une vidéo courte, on ne peut pas toucher les liens.
-
-**Instagram** est relié à Metricool, qui permet vingt vidéos gratuites par mois, remises à zéro le 1er janvier : dites oui, et les mêmes vidéos y sortent aussi.
+- **Votre page** : le plan (la date de chacune), les vidéos (regarder, garder, et tout pour publier), et « Répondre » (une famille vous écrit « Il est timide » : voilà la vidéo à lui envoyer).
+- **Votre Drive** (compte de l'académie), dossier « Rewayah · Vidéos courtes » : onze sujets, les textes à copier, et un tableau de toutes les vidéos. Neuf vidéos trop lourdes pour cet accès n'y sont pas ; elles se
+  téléchargent sur votre page. Pour confier le dossier à quelqu'un, partagez-le avec **son adresse**, pas avec un lien ouvert à tous.
 
 ## Ce que j'ai décidé seul (vous pouvez le changer)
 
-- Dans la 93, on promet de lire un prénom choisi dans les commentaires. Si vous la gardez, il faudra tenir la promesse.
+- Dans « Ton prénom » (93), on promet de lire un prénom choisi dans les commentaires. Si vous la gardez, il faudra tenir la promesse.
+- La référence d'un verset ou d'un hadith se lit maintenant dès que l'arche s'ouvre. Avant, elle n'arrivait qu'à la fin.
 - Aucun prix, aucune promesse de durée, aucun témoignage inventé, aucune musique, comme avant.
