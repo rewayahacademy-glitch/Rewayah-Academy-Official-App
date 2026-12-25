@@ -662,6 +662,58 @@ void main() {
       });
     }
 
+    // Pilote, 25/12/2026 : la fin de 11:90, de 22:75 et de 38:30 « passent pour
+    // entiers a cause du numero ».
+    for (final PartieLivre partie in <PartieLivre>[
+      PartieLivre.lecture,
+      PartieLivre.sourates,
+    ]) {
+      for (final AgeLivre age in AgeLivre.values) {
+        test('${partie.name}, ${age.name} : un numero ferme un verset entier, '
+            'ou la page dit que ce n en est que la fin', () {
+          final LivreLu lu = LivreLu.depuisJson(
+            _brut('${partie.name}-${age.name}'),
+          );
+          int entiers = 0;
+          int fins = 0;
+          final List<PageLue> pages = lu.pages('');
+          for (int p = 0; p < pages.length; p++) {
+            final List<OrdreTexte> suite = <OrdreTexte>[];
+            int attendues = 0;
+            int dites = 0;
+            for (final OrdreTexte o in _textes(pages[p].ordres)) {
+              if (o.texte == 'la fin du verset') dites++;
+              if (_mot(lu, o)) suite.add(o);
+              // Le numero est sur la ligne du dernier mot.
+              if (!RegExp(r'^[٠-٩]+$').hasMatch(o.texte) ||
+                  suite.isEmpty ||
+                  (o.ancre.dy - suite.last.ancre.dy).abs() > 60) {
+                continue;
+              }
+              final int numero = int.parse(
+                String.fromCharCodes(<int>[
+                  for (final int c in o.texte.codeUnits) c - 0x0660 + 0x30,
+                ]),
+              );
+              final String lus = ' ${suite.map((m) => m.texte).join(' ')}';
+              mushaf.entries.any(
+                    (MapEntry<(int, int), List<String>> v) =>
+                        v.key.$2 == numero &&
+                        lus.endsWith(' ${v.value.join(' ')}'),
+                  )
+                  ? entiers++
+                  : attendues++;
+              suite.clear();
+            }
+            expect(dites, attendues, reason: 'page ${p + 1}');
+            fins += dites;
+          }
+          expect(entiers, greaterThan(40));
+          expect(fins, partie == PartieLivre.sourates ? 3 : 0);
+        });
+      }
+    }
+
     // En 17:24, la chadda du premier « rabbi » vient du mot d'avant (« wa qul »).
     // L'invocation commence a « rabbi » : elle ne la porte pas.
     String sansLiaisonAuDebut(String m) =>

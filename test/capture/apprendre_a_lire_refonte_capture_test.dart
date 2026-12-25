@@ -198,6 +198,7 @@ void main() {
           in const <(String, PartieLivre, String, int)>[
             ('15-lecon-4-le-premier-nom', PartieLivre.lettres, 'L4', 8),
             ('16-lecon-43-deux-noms', PartieLivre.lecture, 'L43', 8),
+            ('23-la-fin-du-verset', PartieLivre.sourates, 'N8', 9),
           ]) {
         await ouvrirA(
           tester,

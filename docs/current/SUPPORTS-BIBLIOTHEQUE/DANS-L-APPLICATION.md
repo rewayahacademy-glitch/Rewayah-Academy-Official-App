@@ -87,7 +87,7 @@ Sans le Mushaf, l'essai échoue ; il ne dit jamais « tout passe » sans avoir r
 Le texte, la mise en page et leurs contrôles sont sur la branche `claude/supports-vivants` (`outils/supports-classe/LISEZ-MOI.md`), qui n'est jamais fusionnée. Deux programmes écrivent dans l'application :
 
 - `livres-application.js` : `web/livres/classe-*.json` et `lib/core/livres_classe/catalogue_classe.g.dart` ;
-- `a-dire.py` : `web/livres/a-dire-*.json` et `lib/core/livres_classe/feuille_enseignant_donnees.g.dart`.
+- `a-dire.py` : `web/livres/a-dire-*.json` et `lib/core/livres_classe/feuille_enseignant_donnees.g.dart`. **Un verset changé dans le livre oblige à relire sa phrase « À dire »** (pilote, 25/12/2026) : le programme s'arrête, et l'essai `a_dire_relu_test.dart` échoue, tant que la leçon n'a pas été relue (`--relu`).
 
 **Ces fichiers ne se corrigent jamais à la main.** Leurs deux noms en `.g.dart` n'ont pas de fichier source du même nom, exprès : sinon le générateur de code de l'application les efface.
 

@@ -22,7 +22,7 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 | `plages.py` | **Hors de la chaîne depuis le 24/12/2026** : il suivait l'ancien plan. À reprendre avec le programme (« Quelle page, à quelle séance », plus bas) |
 | `points.py`, `points.json` | La place des points ronds de chaque lettre et de chaque syllabe, mesurée sur une image. La police n'est ni ouverte ni modifiée |
 | `livres-application.js`, `decrire.js`, `redessiner.js` | **Les livres pour l'application** : chaque page en quelques milliers d'ordres simples (un mot, un trait, un fond), sans image. Le dernier la redessine et la compare à l'original |
-| `a-dire.py` | La feuille « À dire » de l'enseignant, pour l'application |
+| `a-dire.py` | La feuille « À dire » de l'enseignant, pour l'application. Une ligne du livre a changé : il s'arrête, et montre ce que la feuille en dit. On relit, on corrige, puis `--relu` le note dans `a-dire-relu.json` |
 | `exporter.js` | Des pages en images, pour une vidéo ou un document |
 
 | Pages | 6 à 13 ans | 14 à 17 ans | Adultes |
@@ -199,7 +199,7 @@ python3 sourates.py controler points.json                    # relit les règles
 ```
 
 La quatrième et dernière partie d'« Apprendre à lire » : l'étape 4 du programme. L'élève sait lire ; il apprend par cœur les treize sourates d'Al-Masad (111) à Az-Zalzalah (99), en quatorze leçons et sept révisions, dans l'ordre de
-`PROGRAMME-SEANCE-PAR-SEANCE.md`. **Aucun mot n'est tapé ici.** Leurs numéros continuent ceux du livre : leçons 48 à 61, révisions 12 à 18 (pilote, 25/12/2026) ; la leçon 1 de l'étape 4 du programme est donc la leçon 48 du livre.
+`PROGRAMME-SEANCE-PAR-SEANCE.md`. **Aucun mot n'est tapé ici.** Dans les deux pages de règles, trois lignes ne sont que la fin d'un long verset (11:90, 22:75, 38:30) : la page l'écrit sous le numéro du verset, « la fin du verset » (pilote, 25/12/2026). Leurs numéros continuent ceux du livre : leçons 48 à 61, révisions 12 à 18 (pilote, 25/12/2026) ; la leçon 1 de l'étape 4 du programme est donc la leçon 48 du livre.
 
 - **La page d'une sourate est celle de « Juz 'Amma en grands mots », ligne pour ligne.** On apprend par cœur avec ses yeux aussi : un verset est à la même place dans les deux livres. Al-'Âdiyât s'apprend en deux leçons ; son verset 7 ouvre donc
   une page, dans les deux livres (`OUVRE`, dans `moteur/composer.ts`).
