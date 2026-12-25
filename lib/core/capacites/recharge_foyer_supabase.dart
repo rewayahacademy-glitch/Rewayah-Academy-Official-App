@@ -335,6 +335,9 @@ BeneficiaireRecharge beneficiaireRechargeJson(Object? brut) {
     tarif: montantNullableJson(j['tarif'], 'tarif'),
     rang: j['rang'] is int ? j['rang'] as int : null,
     limite: j['limite'] == null ? null : limiteRechargeJson(j['limite']),
+    aVerifier: j['aVerifier'] == null
+        ? null
+        : paiementAVerifierJson(j['aVerifier']),
     montantsProposes: <Montant>[
       for (final Object? m in listeJson(j['montantsProposes'], 'montants'))
         montantJson(m, 'montantPropose'),
@@ -355,6 +358,17 @@ BeneficiaireRecharge beneficiaireRechargeJson(Object? brut) {
               ))
                 m: texte,
           },
+  );
+}
+
+/// Le paiement a verifier d'un profil rendu par le serveur.
+PaiementAVerifier paiementAVerifierJson(Object? brut) {
+  final Map<String, dynamic> j = objetJson(brut, 'aVerifier');
+  return PaiementAVerifier(
+    reference: texteJson(j, 'reference'),
+    depuis: instantJson(j['depuis'], 'depuis'),
+    demande: montantJson(j['demande'], 'demande'),
+    recu: montantNullableJson(j['recu'], 'recu'),
   );
 }
 

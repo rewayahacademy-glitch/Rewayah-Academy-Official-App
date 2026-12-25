@@ -10,6 +10,8 @@ import '../communications/communications_supabase.dart' show estUuid;
 import '../comptable/modeles_comptable.dart';
 import '../comptable/statuts_comptable.dart';
 import '../i18n/strings.g.dart';
+import 'paiements_saisis_supabase.dart' show motifAVerifier;
+import 'port_paiements_saisis.dart' show MotifRefusPaiement, RefusPaiement;
 import 'port_validations_finance.dart';
 import 'rpc_finance_supabase.dart';
 
@@ -98,6 +100,11 @@ class ValidationsFinanceSupabase implements PortValidationsFinance {
         ),
         'RV002' => const RefusDecision(MotifRefusDecision.motifObligatoire),
         'RV003' => const RefusDecision(MotifRefusDecision.dejaDecidee),
+        // Valider une saisie compte son argent : le refus dit sa vraie cause.
+        '22023' => switch (motifAVerifier(e.message)) {
+          final MotifRefusPaiement m => RefusPaiement(m),
+          null => e,
+        },
         _ => e,
       };
     }

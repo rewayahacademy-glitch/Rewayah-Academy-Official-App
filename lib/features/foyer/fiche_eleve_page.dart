@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/appairage/service_appairage.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_accents_profils.dart';
+import '../../core/capacites/port_recharge_foyer.dart' show PaiementAVerifier;
 import '../../core/domain/enums.dart';
 import '../../core/finance/finances_profil.dart';
 import '../../core/foyer/selection_eleve.dart';
@@ -39,6 +40,7 @@ import '../acces_finance/acces_finance.dart' show accesEnPauseMagasin;
 import '../appareils/liste_appareils_eleve.dart' show EncartAppareils;
 import '../carte_membre/ligne_carte_membre.dart';
 import '../compte/ligne_matricule.dart';
+import 'bandeau_a_verifier.dart' show paiementAVerifierDe;
 import 'finances_foyer.dart';
 import 'foyer_page.dart';
 import 'ligne_membre.dart';
@@ -681,6 +683,7 @@ class ParametresEleve extends ConsumerWidget {
             if (legendeFinances(
                   ref.watch(financesFoyerProvider),
                   profil.eleveId,
+                  aVerifier: paiementAVerifierDe(ref, profil.eleveId),
                 )
                 case final ({String? legende}) finances)
               LigneRubrique(
@@ -779,18 +782,22 @@ String? legendeCouleur(
 /// n'est lu et quand la source n'existe pas (`CapaciteIndisponible` :
 /// production, second adulte) ; sinon sa legende, l'etat financier lu, ou
 /// `null` quand la lecture a echoue ou ne rend pas ce profil (la sous-page
-/// dit pourquoi).
+/// dit pourquoi). Un paiement a verifier ([aVerifier]) passe avant l'etat, qui
+/// compte encore le mois comme du.
 ({String? legende})? legendeFinances(
   AsyncValue<FinancesFoyer> lecture,
-  String profilId,
-) {
+  String profilId, {
+  PaiementAVerifier? aVerifier,
+}) {
   if (lecture.hasError) {
     return lecture.error is CapaciteIndisponible ? null : (legende: null);
   }
   if (!lecture.hasValue) return null;
   final FinancesProfil? finance = financesParProfil(lecture)[profilId];
   return (
-    legende: finance == null
+    legende: aVerifier != null
+        ? t.adulte.recharge.aVerifier.pastille
+        : finance == null
         ? null
         : PastilleFinanciere.libelleDe(finance.etat),
   );

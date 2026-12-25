@@ -8187,6 +8187,48 @@
         "demandePhrase": "La facture du mois est émise et la famille est prévenue.",
         "rienTitre": "Rien à payer",
         "rienPhrase": "Aucune facture ne reste à payer ce mois-ci.",
+        "aVerifier": {
+          "titre": "Paiements à vérifier",
+          "pastille": "À vérifier",
+          "ouvert": "Paiement {reference} à vérifier depuis le {depuis}\u00a0: {recu} reçus au lieu de {demande}.",
+          "ouvertSansSomme": "Paiement {reference} à vérifier depuis le {depuis}\u00a0: la somme reçue ne correspond pas aux {demande} demandés.",
+          "essai": "Paiement d'essai, sans argent réel.",
+          "traite": "Déjà rendu\u00a0: {rendu}. Déjà compté\u00a0: {compte}. Reste\u00a0: {reste}.",
+          "traiteSansReste": "Déjà rendu\u00a0: {rendu}. Déjà compté\u00a0: {compte}. Reste inconnu.",
+          "rendu": "Paiement {reference} remboursé en entier le {le}.",
+          "compte": "Paiement {reference} compté sur le solde par {par}, le {le}.",
+          "compteSansNom": "Paiement {reference} compté sur le solde le {le}.",
+          "motif": "Paiement {reference} clos par {par}, le {le}\u00a0: {motif}",
+          "motifSansNom": "Paiement {reference} clos le {le}\u00a0: {motif}",
+          "rouvert": "La banque a refusé le remboursement le {le}.",
+          "conteste": "La famille conteste ce paiement auprès de sa banque depuis le {le} ({montant}).",
+          "contestePerdu": "Contestation perdue le {le}\u00a0: la banque a repris {montant}. Aucun solde n'a été changé.",
+          "contesteGagne": "Contestation gagnée le {le}.",
+          "enquete": "La banque pose une question sur ce paiement depuis le {le} ({montant}).",
+          "enqueteClose": "La question de la banque est close depuis le {le}.",
+          "doublePossible": "Remboursé en entier, et {montant} saisis pour cette famille sans la référence de ce paiement. Vérifier que ce n'est pas le même argent, puis clore.",
+          "double": "{montant} comptés sur le solde et remboursés aussi. À reprendre, puis à clore.",
+          "compter": "Compter sur le solde",
+          "compterAide": "Ajouter au solde ce qui reste de ce paiement\u00a0: {reste}.",
+          "reste": "Reste de ce paiement",
+          "referencePaiement": "Référence du paiement",
+          "montantAide": "Prérempli avec ce qui reste de ce paiement.",
+          "clore": "Clore avec un motif",
+          "cloreAide": "Le mois redevient à payer. Rien n'est remboursé ni ajouté au solde.",
+          "cloreAideDouble": "Dire comment c'est réglé. Rien n'est remboursé ni ajouté au solde.",
+          "cloreFait": "Ce paiement est clos.",
+          "demandePhrase": "Un paiement est à vérifier\u00a0: la famille n'est pas relancée.",
+          "refus": {
+            "droits": "Seule la direction peut clore ce paiement.",
+            "motif": "Écrivez un motif, de 5 à 500 caractères.",
+            "introuvable": "Ce paiement n'est plus à vérifier.",
+            "autreFamille": "Cette référence est celle d'une autre famille.",
+            "dejaVerifie": "Ce paiement est déjà vérifié.",
+            "autreDevise": "Ce paiement est arrivé dans une autre devise\u00a0: rendez-le, puis clôturez avec un motif.",
+            "plusQueReste": "Il reste {reste} de ce paiement.",
+            "plusQueResteInconnu": "C'est plus que ce qui reste de ce paiement. La direction lit le reste dans le dossier de l'élève."
+          }
+        },
         "echecTitre": "Demande non confirmée",
         "echecPhrase": "Nous n'avons pas pu confirmer la demande. Cela vient souvent de la connexion. Vérifiez la facture dans Finance avant de réessayer."
       }
@@ -11329,6 +11371,8 @@
       "accesSuspenduPaiement": "Un accès est suspendu\u00a0: le paiement du mois n'est pas reçu.",
       "accesRetabliPaiement": "L'accès est rétabli\u00a0: le paiement est reçu.",
       "paiementRecu": "Le paiement est reçu. Le solde est à jour.",
+      "paiementAVerifier": "Votre paiement est à vérifier. Ne payez pas une seconde fois\u00a0: la direction s'en occupe.",
+      "paiementVerifie": "La vérification de votre paiement est terminée. Le solde est à jour.",
       "accesSuspenduRemboursement": "Un accès est suspendu\u00a0: un paiement a été remboursé, le mois n'est plus payé.",
       "accesSuspenduLitige": "Un accès est suspendu\u00a0: un paiement est contesté auprès de la banque.",
       "remboursementEffectue": "Un remboursement est fait. Le solde est à jour.",
@@ -14215,6 +14259,13 @@
       "ajouter": "Ajouter {prenom} au paiement",
       "regularisationDe": "{prenom}\u00a0: {message}",
       "commandeRendue": "Le paiement est envoyé. Ne payez pas une seconde fois\u00a0: suivez son état.",
+      "aVerifier": {
+        "pastille": "À vérifier",
+        "somme": "Nous avons reçu {recu} au lieu de {demande}. Ne payez pas une seconde fois\u00a0: la direction vérifie.",
+        "reference": "Référence {reference} · depuis le {date}",
+        "fraisTitre": "Frais de votre famille",
+        "fraisPhrase": "Ces frais sont dans un paiement que la direction vérifie."
+      },
       "suivrePaiement": "Suivre le paiement",
       "resultat": {
         "formulaireTitre": "Payez ici, sans quitter l'application",
@@ -23496,6 +23547,14 @@
       "souciTaches": "Un travail automatique de l'application échoue depuis une heure (courriels, alertes ou annonces). À faire vérifier aujourd'hui.",
       "souciCourriels": "Courriels qui ne partent pas\u00a0: {nombre}. À faire vérifier aujourd'hui.",
       "souciPaiements": "Un paiement annoncé par Stripe n'a pas pu être rattaché à une famille. Vérifiez-le dans Stripe et dans Finance.",
+      "souciVerification": {
+        "aVerifier": "Un paiement reçu n'est pas de la somme demandée. À vérifier dans le dossier.",
+        "aVerifierComptable": "Un paiement reçu n'est pas de la somme demandée. La direction le vérifie.",
+        "renduEtCompte": "Un paiement est à la fois compté et remboursé. À vérifier dans le dossier.",
+        "renduEtCompteComptable": "Un paiement est à la fois compté et remboursé. La direction le vérifie.",
+        "renduPeutEtreCompte": "Un paiement a été remboursé, et la même somme a été saisie pour cette famille. À vérifier dans le dossier.",
+        "renduPeutEtreCompteComptable": "Un paiement a été remboursé, et la même somme a été saisie pour cette famille. La direction le vérifie."
+      },
       "souciNotifications": "Notifications qui n'ont pas pu être écrites depuis hier\u00a0: {nombre}. À faire vérifier aujourd'hui.",
       "souciVisio": "Les cours du mois ont déjà utilisé {nombre}\u00a0% des minutes de visio du forfait. Une fois le forfait épuisé, plus personne n'entre en classe\u00a0: vérifiez-le."
     }

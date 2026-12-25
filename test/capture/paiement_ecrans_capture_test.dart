@@ -15,9 +15,15 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/fiche_eleve_direction.dart';
+import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
+import 'package:rewayah_academy/core/capacites/port_dette_famille.dart';
+import 'package:rewayah_academy/core/capacites/port_mes_finances.dart';
+import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_tarifs_particuliers.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
+import 'package:rewayah_academy/core/finance/dette_famille.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/formulaire_paiement.dart';
 import 'package:rewayah_academy/core/finance/formulaire_stripe.dart';
@@ -27,19 +33,26 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/atterrissage_adulte.dart';
+import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/bloc_asynchrone.dart'
     show relanceBornee;
 import 'package:rewayah_academy/features/admin_finance/paiements/tarifs_particuliers.dart';
 import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
+import 'package:rewayah_academy/features/admin_personnes/paiements_a_verifier_fiche.dart';
 import 'package:rewayah_academy/features/admin_personnes/section_paiement_fiche.dart';
 import 'package:rewayah_academy/features/foyer/fiche/finances_page.dart';
 import 'package:rewayah_academy/features/foyer/foyer_page.dart'
     show horlogeFoyerProvider;
 import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart';
+import 'package:rewayah_academy/features/notifications/cloche/annonces_cloche.dart';
+import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
+import 'package:rewayah_academy/features/notifications/notifications_page.dart';
 
 import '../features/foyer/support_serveur_paiement.dart';
+import '../features/notifications/support_cloche.dart';
 import '../support/demo/finance_demo.dart';
 import '../support/harnais.dart' show FauxServiceReseau;
 import '../support/tarifs_faux.dart';
@@ -61,6 +74,12 @@ class _PortFiche implements PortFicheEleveDirection {
   @override
   Future<ResultatDemandePaiement> demanderPaiement(String eleveId) async =>
       ResultatDemandePaiement.demandee;
+
+  @override
+  Future<bool> clorePaiementAVerifier({
+    required String commandeId,
+    required String motif,
+  }) => throw UnimplementedError();
 }
 
 FicheEleveDirection _fiche(Map<String, dynamic> paiement) =>
@@ -181,6 +200,7 @@ Future<void> _direction(
   String nom, {
   required Size taille,
   String? geste,
+  Key? touche,
   List<(Key, String)> saisies = const <(Key, String)>[],
   bool envoyer = false,
   PortTarifsParticuliers tarifs = const _Tarifs(),
@@ -215,8 +235,10 @@ Future<void> _direction(
     ]),
   );
   await stabiliser(tester);
-  if (geste != null) {
-    final Finder bouton = find.byKey(SectionPaiementFiche.cleGeste(geste));
+  if (geste != null || touche != null) {
+    final Finder bouton = find.byKey(
+      touche ?? SectionPaiementFiche.cleGeste(geste!),
+    );
     await tester.ensureVisible(bouton);
     await tester.tap(bouton);
     await stabiliser(tester);
@@ -339,6 +361,9 @@ Future<void> _famille(
   bool horsLigne = false,
   Future<void> Function()? gestes,
   Finder? montrer,
+  List<Override> surcharges = const <Override>[],
+  String base = Routes.tuteurFoyer,
+  AppRole role = AppRole.guardian,
 }) async {
   final bool tel = taille.width < 600;
   fixerVueCapture(
@@ -354,10 +379,12 @@ Future<void> _famille(
       overrides: <Override>[
         ...surchargesPaiement(
           serveur,
+          role: role,
           finances: finances,
           horsLigne: () => Stream<bool>.value(horsLigne),
         ),
         horlogeFoyerProvider.overrideWithValue(() => DateTime(2026, 12, 24)),
+        ...surcharges,
       ],
       child: TranslationProvider(
         child: RepaintBoundary(
@@ -380,9 +407,9 @@ Future<void> _famille(
     ),
   );
   await stabiliser(tester);
-  routeur.go(Routes.tuteurFoyer);
+  routeur.go(base);
   await stabiliser(tester);
-  if (depart != Routes.tuteurFoyer) {
+  if (depart != base) {
     unawaited(routeur.push(depart));
     await stabiliser(tester);
   }
@@ -402,6 +429,129 @@ Future<void> _toucher(WidgetTester tester, Finder f) async {
   await tester.tap(f);
   await stabiliser(tester);
 }
+
+/// Trois paiements a verifier : ouvert, rendu en partie et conteste, clos.
+final FicheEleveDirection _aVerifier = _fiche(<String, dynamic>{
+  'etat': 'a_payer',
+  'deja_paye': false,
+  'a_verifier': <Object>[
+    _cas('c1', 'RWY-TEST-7'),
+    _cas('c2', 'RWY-TEST-8', <String, dynamic>{
+      'rendu_mineur': 1500,
+      'reste_mineur': 2500,
+      'contestation': <String, dynamic>{
+        'statut': 'ouvert',
+        'montant_mineur': 2500,
+        'devise': 'USD',
+        'ouvert_le': '2026-12-24T12:00:00Z',
+        'clos_le': null,
+      },
+    }),
+    _cas('c3', 'RWY-TEST-5', <String, dynamic>{
+      'clos_le': '2026-12-23T10:00:00Z',
+      'clos_comment': 'motif',
+      'clos_par': 'Salma Idrissi',
+      'clos_motif': 'Vu avec la famille : elle refait le paiement.',
+      'reste_mineur': 0,
+    }),
+  ],
+});
+
+Map<String, dynamic> _cas(
+  String id,
+  String reference, [
+  Map<String, dynamic> change = const <String, dynamic>{},
+]) => <String, dynamic>{
+  'commande_id': id,
+  'reference': reference,
+  'depuis': '2026-12-22T10:00:00Z',
+  'essai': false,
+  'demande_mineur': 5500,
+  'devise': 'USD',
+  'recu_mineur': 4000,
+  'recu_devise': 'USD',
+  'rendu_mineur': 0,
+  'compte_mineur': 0,
+  'reste_mineur': 4000,
+  ...change,
+};
+
+/// Mariam a un paiement a verifier, Ibrahim doit son mois.
+ServeurPaiement _serveurAVerifier() => ServeurPaiement(<ProfilServeur>[
+  ProfilServeur(_mariam, 'Mariam', aVerifier: aVerifierJson()),
+  ProfilServeur(_ibrahim, 'Ibrahim', du: 5500),
+]);
+
+/// Des frais de famille dans un paiement a verifier, rien d'autre n'est du.
+class _FraisAVerifier implements PortDetteFamille {
+  const _FraisAVerifier();
+
+  @override
+  Future<DetteFamille> lire() async =>
+      DetteFamille.depuisJson(const <String, Object?>{
+        'ouverte': false,
+        'total_mineur': 0,
+        'lignes': <Object>[],
+        'a_verifier': true,
+      });
+}
+
+/// L'acces de Mariam, ferme faute de paiement.
+class _AccesFerme implements PortAccesFoyer {
+  const _AccesFerme();
+
+  @override
+  Future<List<AccesBeneficiaire>> acces() async => <AccesBeneficiaire>[
+    AccesBeneficiaire(
+      eleveId: _mariam,
+      prenom: 'Mariam',
+      etatAffiche: EtatAccesAffiche.sansEcheance,
+      seancesPayantesOuvertes: false,
+      place: EtatPlace.suspenduPaiement,
+      datePlace: DateTime(2026, 12, 22),
+    ),
+  ];
+}
+
+/// Les avis du serveur, dans la langue de l'ecran.
+List<Override> _avis(List<(String, Map<String, dynamic>, String)> avis) =>
+    <Override>[
+      portNotificationsProvider.overrideWithValue(
+        FauxNotifsCloche(<NotificationTuteur>[
+          for (final (int i, (String e, Map<String, dynamic> p, String d))
+              in avis.indexed)
+            NotificationTuteur(
+              id: 'n$i',
+              titre: contenuNotificationPour(e, p).titre,
+              texte: contenuNotificationPour(e, p).texte,
+              date: instantCloche.subtract(Duration(minutes: 8 + 50 * i)),
+              destination: d,
+              lue: i > 0,
+              evenement: e,
+            ),
+        ]),
+      ),
+      sourceAnnoncesClocheProvider.overrideWithValue(
+        FausseSourceAnnonces(const <AnnonceCloche>[]),
+      ),
+      horlogeNotificationsProvider.overrideWithValue(() => instantCloche),
+    ];
+
+final FinancesProfil _karim = DonneesFinanceDemo.financesAdulte(
+  profilId: 'p-guardian',
+  prenom: 'Karim',
+);
+
+/// L'eleve adulte inscrit « pour moi », un paiement a verifier.
+List<Override> _adulte() => <Override>[
+  portCapaciteEleveProvider.overrideWithValue(
+    const PortCapaciteEleveFactice(autonomes: <String>{'p-guardian'}),
+  ),
+  usageTitulaireProvider.overrideWith(
+    (Ref _, String _) async => UsageTitulaire.moi,
+  ),
+  portMesFinancesProvider.overrideWithValue(MesFinancesDemo(_karim)),
+];
 
 void main() {
   setUpAll(chargerPolicesDuDepot);
@@ -811,6 +961,173 @@ void main() {
             montrer: find.byKey(FinancesElevePage.detailKey),
           );
         });
+
+        for (final (String ecran, String depart) in <(String, String)>[
+          ('paiement', Routes.tuteurFoyerRecharge),
+          ('foyer', Routes.tuteurFoyer),
+          ('finances', Routes.ficheEleveSousPage(_mariam, 'finances')),
+          ('compte', Routes.tuteurCompte),
+          ('compte_paiements', Routes.compteTuteurSousPage('paiements')),
+        ]) {
+          testWidgets('8 a verifier, $ecran, $nom', (
+            WidgetTester tester,
+          ) async {
+            await _famille(
+              tester,
+              '8_a_verifier_${ecran}_${l}_$nom',
+              taille: taille,
+              serveur: _serveurAVerifier(),
+              finances: const PaiementsFoyerFinanceDemo(
+                JeuFoyerFinance.aucunPaiement,
+              ),
+              depart: depart,
+            );
+          });
+        }
+
+        for (final (String ecran, String depart) in <(String, String)>[
+          ('finances', Routes.eleveFinances),
+          // L'adresse des avis : le routeur le mene a la recharge de son espace.
+          ('paiement', Routes.tuteurFoyerRecharge),
+        ]) {
+          testWidgets('9 eleve adulte, $ecran, $nom', (
+            WidgetTester tester,
+          ) async {
+            await _famille(
+              tester,
+              '9_eleve_adulte_${ecran}_${l}_$nom',
+              taille: taille,
+              serveur: ServeurPaiement(<ProfilServeur>[
+                ProfilServeur(
+                  _karim.profilId,
+                  _karim.prenom,
+                  aVerifier: aVerifierJson(),
+                ),
+              ]),
+              base: depart,
+              depart: depart,
+              surcharges: _adulte(),
+            );
+          });
+        }
+
+        for (final (String ecran, String depart) in <(String, String)>[
+          ('finances', Routes.ficheEleveSousPage(_mariam, 'finances')),
+          ('foyer', Routes.tuteurFoyer),
+        ]) {
+          testWidgets('9 payer attend, $ecran, $nom', (
+            WidgetTester tester,
+          ) async {
+            await _famille(
+              tester,
+              '9_payer_attend_${ecran}_${l}_$nom',
+              taille: taille,
+              serveur: _serveurAVerifier()..attente = Completer<void>(),
+              finances: const PaiementsFoyerFinanceDemo(
+                JeuFoyerFinance.aucunPaiement,
+              ),
+              depart: depart,
+              montrer: ecran == 'finances'
+                  ? find.byKey(FinancesElevePage.rechargerKey)
+                  : null,
+            );
+          });
+        }
+
+        testWidgets('9 frais de famille, $nom', (WidgetTester tester) async {
+          await _famille(
+            tester,
+            '9_frais_famille_${l}_$nom',
+            taille: taille,
+            serveur: ServeurPaiement(<ProfilServeur>[
+              ProfilServeur(_mariam, 'Mariam', suivant: 5500),
+            ]),
+            finances: _decembre(<FinancesProfil>[_mariamPaye]),
+            depart: Routes.tuteurFoyer,
+            surcharges: <Override>[
+              portDetteFamilleProvider.overrideWithValue(
+                const _FraisAVerifier(),
+              ),
+            ],
+          );
+        });
+
+        testWidgets('9 accueil, acces suspendu, $nom', (
+          WidgetTester tester,
+        ) async {
+          await _famille(
+            tester,
+            '9_accueil_suspendu_${l}_$nom',
+            taille: taille,
+            serveur: _serveurAVerifier(),
+            base: '${Routes.tuteurAccueil}?eleve=$_mariam',
+            depart: '${Routes.tuteurAccueil}?eleve=$_mariam',
+            surcharges: <Override>[
+              portAccesFoyerProvider.overrideWithValue(const _AccesFerme()),
+            ],
+          );
+        });
+
+        testWidgets('9 cloche, famille, $nom', (WidgetTester tester) async {
+          const Map<String, dynamic> foyer = <String, dynamic>{
+            'portee': 'foyer',
+            'commande_id': 'c1',
+          };
+          await _famille(
+            tester,
+            '9_cloche_famille_${l}_$nom',
+            taille: taille,
+            serveur: _serveurAVerifier(),
+            depart: Routes.tuteurFoyer,
+            surcharges: _avis(<(String, Map<String, dynamic>, String)>[
+              ('paiement_a_verifier', foyer, Routes.tuteurFoyerRecharge),
+              ('paiement_verifie', foyer, Routes.tuteurFoyerRecharge),
+            ]),
+            gestes: () => ouvrirLaCloche(tester),
+          );
+        });
+
+        testWidgets('9 cloche, direction, $nom', (WidgetTester tester) async {
+          await _famille(
+            tester,
+            '9_cloche_direction_${l}_$nom',
+            taille: taille,
+            serveur: _serveurAVerifier(),
+            role: AppRole.admin,
+            base: Routes.adminNotifications,
+            depart: Routes.adminNotifications,
+            surcharges: _avis(<(String, Map<String, dynamic>, String)>[
+              for (final String sujet in <String>[
+                'paiement_a_verifier',
+                'paiement_rendu_et_compte',
+                'paiement_rendu_peut_etre_compte',
+              ])
+                (
+                  'application_souci',
+                  <String, dynamic>{'portee': 'direction', 'sujet': sujet},
+                  Routes.adminPersonnesElevePour(_mariam),
+                ),
+            ]),
+          );
+        });
+
+        for (final (String ecran, Key? touche) in <(String, Key?)>[
+          ('dossier', null),
+          ('compter', PaiementsAVerifierFiche.cleCompter('c1')),
+          ('clore', PaiementsAVerifierFiche.cleClore('c1')),
+        ]) {
+          testWidgets('8 a verifier, direction $ecran, $nom', (
+            WidgetTester tester,
+          ) async {
+            await _direction(
+              tester,
+              _aVerifier,
+              '8_direction_${ecran}_${l}_$nom',
+              taille: taille,
+              touche: touche,
+            );
+          });
+        }
 
         testWidgets('7 famille sans rien a payer, $nom', (
           WidgetTester tester,

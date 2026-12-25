@@ -12,7 +12,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../finance/finances_profil.dart';
+import '../finance/format_montant.dart';
 import '../finance/montant.dart';
+import '../i18n/isolat_bidi.dart';
+import '../i18n/strings.g.dart';
 import 'capacite_indisponible.dart';
 
 /// Un eleve que la saisie peut viser.
@@ -107,6 +110,34 @@ enum MotifRefusPaiement {
 
   /// Aucun prix publie pour le mois demande.
   sansPolitique,
+
+  /// La reference est celle du paiement d'une autre famille.
+  autreFamille,
+
+  /// Le paiement de cette reference est deja verifie.
+  dejaVerifie,
+
+  /// Le paiement de cette reference est arrive dans une autre devise.
+  autreDevise,
+
+  /// La somme depasse ce qui reste du paiement de cette reference.
+  plusQueReste,
+}
+
+/// La vraie cause d'un refus lie a un paiement a verifier, ou `null` pour un
+/// autre refus. [reste] : ce qui reste du paiement, quand l'ecran le connait.
+String? phraseRefusAVerifier(MotifRefusPaiement? motif, {Montant? reste}) {
+  final r = t.admin.ficheEleve.paiement.aVerifier.refus;
+  return switch (motif) {
+    MotifRefusPaiement.autreFamille => r.autreFamille,
+    MotifRefusPaiement.dejaVerifie => r.dejaVerifie,
+    MotifRefusPaiement.autreDevise => r.autreDevise,
+    MotifRefusPaiement.plusQueReste =>
+      reste == null
+          ? r.plusQueResteInconnu
+          : r.plusQueReste(reste: sansAncre(formaterMontant(reste))),
+    _ => null,
+  };
 }
 
 /// La source a refuse la saisie : rien n'a ete enregistre.

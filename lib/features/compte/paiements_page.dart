@@ -20,8 +20,10 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../documents_attestes/section_attestes.dart' show ouvertureDuRecu;
+import '../foyer/bandeau_a_verifier.dart' show BandeauxAVerifierFoyer;
 import '../foyer/fiche/mouvements_page.dart' show phraseRemboursement;
-import '../foyer/finances_foyer.dart' show financesFoyerProvider, rechargePosee;
+import '../foyer/finances_foyer.dart'
+    show financesFoyerProvider, rechargeEnAttente, rechargePosee;
 import 'carte_rubriques.dart';
 import 'donnees_compte.dart';
 
@@ -142,18 +144,25 @@ class PaiementsComptePage extends ConsumerWidget {
     // Sans recharge (second adulte rattache), les finances du foyer ne sont
     // jamais lues, meme pour etre ignorees.
     if (recharger == null) return historique;
+    const Widget aVerifier = BandeauxAVerifierFoyer(ecartBas: AppSpacing.xxl);
     if (!rechargePosee(ref, ref.watch(financesFoyerProvider))) {
-      return historique;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[aVerifier, historique],
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        aVerifier,
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: ActionPrincipale(
             key: rechargerKey,
             libelle: t.adulte.paiements.recharger,
+            enCours: rechargeEnAttente(ref, ref.watch(financesFoyerProvider)),
             onPress: recharger,
             pleineLargeur: false,
           ),
