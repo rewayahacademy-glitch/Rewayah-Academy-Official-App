@@ -763,6 +763,25 @@ void main() {
     expect(find.text(p.refusMontant(dePrenom: 'de Bilal')), findsOneWidget);
   });
 
+  testWidgets('un prix qu une carte refuse : le refus dit quoi faire', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final _Tarifs tarifs = _Tarifs(refus: MotifRefusTarif.montantTropBas);
+    await tester.pumpWidget(_hote(tarifs));
+    await tester.pumpAndSettle();
+    await _ouvrirTarifBilal(tester);
+    await _toucher(tester, find.text(p.choixPrix));
+    await tester.enterText(_champ(FeuilleTarifParticulier.cleMontant), '0,20');
+    await tester.enterText(_champ(FeuilleTarifParticulier.cleRaison), 'Aide');
+    await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+    expect(find.text(p.refusTitre), findsOneWidget);
+    expect(find.text(p.refusTropBas), findsOneWidget);
+    expect(p.refusTropBas, contains(p.choixOffert));
+  });
+
   testWidgets('la liste dit un prix par mois en montant', (
     WidgetTester tester,
   ) async {
@@ -954,6 +973,7 @@ void main() {
             ('22023', MotifRefusTarif.invalide),
             ('BO002', MotifRefusTarif.dejaActive),
             ('BO003', MotifRefusTarif.montantTropHaut),
+            ('BO004', MotifRefusTarif.montantTropBas),
           ]) {
         final TarifsParticuliersSupabase port =
             TarifsParticuliersSupabase.avecAppel(

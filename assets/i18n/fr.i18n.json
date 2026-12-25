@@ -9384,6 +9384,7 @@
         "refusInvalide": "Une valeur a été refusée\u00a0: vérifiez la réduction, le mois et la raison.",
         "refusDejaActive": "{prenom} a déjà un accès offert, un prix spécial ou une bourse. Retirez-le d'abord.",
         "refusMontant": "Ce prix n'est pas inférieur au prix normal {dePrenom}. Entrez un prix plus bas, ou choisissez «\u00a0Accès offert\u00a0».",
+        "refusTropBas": "Le mois coûterait trop peu pour être payé par carte. Entrez un prix plus haut ou une réduction plus petite, ou choisissez «\u00a0Accès offert\u00a0».",
         "inconnuTitre": "Réponse non reçue",
         "inconnuPhrase": "Nous ne savons pas si c'est enregistré. Rouvrez la liste avant de réessayer.",
         "retirerTitre": "Retirer pour {prenom}",
@@ -14009,6 +14010,7 @@
           "bourse": "Bourse",
           "prixSpecial": "Prix spécial",
           "accesOffert": "Accès offert",
+          "solde": "Déjà sur le solde",
           "total": "Total à payer"
         },
         "nonAppliquee": {

@@ -33,6 +33,8 @@ import 'package:rewayah_academy/features/admin_finance/a_valider/formulaire_remb
 import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/remboursement_direction.dart';
 import 'package:rewayah_academy/features/foyer/demande_remboursement.dart';
+import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart'
+    show RechargeFoyerPage;
 import 'package:rewayah_academy/features/foyer/remboursement_paiement.dart';
 import 'package:rewayah_academy/features/notifications/cloche/annonces_cloche.dart';
 import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
@@ -41,6 +43,8 @@ import 'package:rewayah_academy/features/notifications/notifications_page.dart';
 import '../features/admin_finance/a_valider/support_remboursement_direction.dart';
 import '../features/compte/support_compte.dart' show surchargesCompte;
 import '../features/foyer/support_remboursement.dart';
+import '../features/foyer/support_serveur_paiement.dart'
+    show ProfilServeur, ServeurPaiement, surchargesPaiement;
 import '../features/notifications/support_cloche.dart';
 import '../fixtures/tuteur/faux_capacites.dart';
 import '../router/support_routeur.dart' hide stabiliser;
@@ -53,6 +57,9 @@ const Size _tel = Size(390, 844);
 const Size _bureau = Size(1280, 800);
 const Size _large = Size(1440, 900);
 const EdgeInsets _zone = EdgeInsets.only(top: 47, bottom: 34);
+
+/// L'eleve dont une part du mois est deja versee.
+const String _nour = 'p-nour';
 
 /// La hauteur d'un clavier de telephone.
 const double _clavier = 300;
@@ -666,6 +673,25 @@ void main() {
           await capturer(tester, '18_avis_${l}_$ou');
           expect(tester.takeException(), isNull);
         });
+        testWidgets(
+          '19 une part du mois est deja versee, $ou',
+          (WidgetTester tester) => _application(
+            tester,
+            '19_solde_${l}_$ou',
+            taille: taille.width < 600 ? const Size(390, 1500) : taille,
+            depart: Routes.rechargePour(const <String>[_nour]),
+            surcharges: surchargesPaiement(
+              ServeurPaiement(<ProfilServeur>[
+                ProfilServeur(_nour, prenom, suivant: 5500, verse: 1000),
+              ]),
+              horsLigne: () => Stream<bool>.value(false),
+            ),
+            gestes: () => _toucher(
+              tester,
+              find.byKey(RechargeFoyerPage.detailLienDe(_nour)),
+            ),
+          ),
+        );
       }
       testWidgets(
         '14 telephone, clavier ouvert',
@@ -778,7 +804,7 @@ void main() {
           () => ServeurDirection(
             demandes: demandesDirection(prenom: _prenom(langue)),
           ),
-          fenetre: Size(taille.width, tel ? 2700 : 2000),
+          fenetre: Size(taille.width, tel ? 2200 : 2000),
         );
         decision('21_annulation', demandeDirection(annulation));
         decision(

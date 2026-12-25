@@ -316,6 +316,8 @@ String? _cleLigne(LigneOption l, OptionPaiement o) {
     'bourse' => ligne.bourse,
     'prix_special' => ligne.prixSpecial,
     'acces_offert' => ligne.accesOffert,
+    // L'argent deja verse, deduit du mois : la derniere ligne avant le total.
+    'solde' => ligne.solde,
     _ => null,
   };
 }

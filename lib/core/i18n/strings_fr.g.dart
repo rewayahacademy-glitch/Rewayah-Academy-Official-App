@@ -50643,6 +50643,9 @@ class Traductions$admin$finance$tarifs$fr {
 	/// fr: 'Ce prix n'est pas inférieur au prix normal {dePrenom}. Entrez un prix plus bas, ou choisissez « Accès offert ».'
 	String refusMontant({required Object dePrenom}) => 'Ce prix n\'est pas inférieur au prix normal ${dePrenom}. Entrez un prix plus bas, ou choisissez « Accès offert ».';
 
+	/// fr: 'Le mois coûterait trop peu pour être payé par carte. Entrez un prix plus haut ou une réduction plus petite, ou choisissez « Accès offert ».'
+	String get refusTropBas => 'Le mois coûterait trop peu pour être payé par carte. Entrez un prix plus haut ou une réduction plus petite, ou choisissez « Accès offert ».';
+
 	/// fr: 'Réponse non reçue'
 	String get inconnuTitre => 'Réponse non reçue';
 
@@ -73284,6 +73287,9 @@ class Traductions$adulte$recharge$explication$ligne$fr {
 
 	/// fr: 'Accès offert'
 	String get accesOffert => 'Accès offert';
+
+	/// fr: 'Déjà sur le solde'
+	String get solde => 'Déjà sur le solde';
 
 	/// fr: 'Total à payer'
 	String get total => 'Total à payer';

@@ -25578,6 +25578,7 @@ class _Traductions$admin$finance$tarifs$ar extends Traductions$admin$finance$tar
 	@override String get refusInvalide => 'رُفضت قيمة: تحققوا من التخفيض والشهر والسبب.';
 	@override String refusDejaActive({required Object prenom}) => 'لدى ⁨${prenom}⁩ بالفعل وصول مجاني أو سعر خاص أو منحة. أزيلوه أولًا.';
 	@override String refusMontant({required Object dePrenom}) => 'هذا السعر ليس أقل من السعر العادي لـ⁨${dePrenom}⁩. أدخلوا سعرًا أقل، أو اختاروا «وصول مجاني».';
+	@override String get refusTropBas => 'هذا السعر أقل من أدنى مبلغ يمكن دفعه بالبطاقة. أدخلوا سعرًا أعلى أو تخفيضًا أقل، أو اختاروا «وصول مجاني».';
 	@override String get inconnuTitre => 'لم يصل الرد';
 	@override String get inconnuPhrase => 'لا نعرف إن تم التسجيل. أعيدوا فتح القائمة قبل المحاولة من جديد.';
 	@override String retirerTitre({required Object prenom}) => 'إزالة لـ⁨${prenom}⁩';
@@ -37716,6 +37717,7 @@ class _Traductions$adulte$recharge$explication$ligne$ar extends Traductions$adul
 	@override String get bourse => 'منحة';
 	@override String get prixSpecial => 'سعر خاص';
 	@override String get accesOffert => 'وصول مجاني';
+	@override String get solde => 'مدفوع من الرصيد';
 	@override String get total => 'المبلغ الإجمالي المستحق';
 }
 

@@ -24495,6 +24495,7 @@ class _Traductions$admin$finance$tarifs$en extends Traductions$admin$finance$tar
 	@override String get refusInvalide => 'A value was refused: check the discount, the month and the reason.';
 	@override String refusDejaActive({required Object prenom}) => '${prenom} already has free access, a special price or a scholarship. Remove it first.';
 	@override String refusMontant({required Object dePrenom}) => 'This price is not lower than ${dePrenom}\'s normal price. Enter a lower price, or choose "Free access".';
+	@override String get refusTropBas => 'The month would cost too little to be paid by card. Enter a higher price or a smaller discount, or choose "Free access".';
 	@override String get inconnuTitre => 'Answer not received';
 	@override String get inconnuPhrase => 'We do not know whether it is recorded. Reopen the list before trying again.';
 	@override String retirerTitre({required Object prenom}) => 'Remove for ${prenom}';
@@ -36582,6 +36583,7 @@ class _Traductions$adulte$recharge$explication$ligne$en extends Traductions$adul
 	@override String get bourse => 'Scholarship';
 	@override String get prixSpecial => 'Special price';
 	@override String get accesOffert => 'Free access';
+	@override String get solde => 'Paid from the balance';
 	@override String get total => 'Total to pay';
 }
 
