@@ -26025,6 +26025,12 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Rien n'a été payé. Seul le titulaire du foyer peut payer.'
 	String get refusTitulairePhrase => 'Rien n\'a été payé. Seul le titulaire du foyer peut payer.';
 
+	/// fr: 'Aucun nouveau paiement n'a été ouvert. Regardez où en est celui-ci avant de payer de nouveau.'
+	String get repriseRefusee => 'Aucun nouveau paiement n\'a été ouvert. Regardez où en est celui-ci avant de payer de nouveau.';
+
+	/// fr: 'Reconnectez-vous, puis revenez ici pour voir où en est ce paiement.'
+	String get repriseSession => 'Reconnectez-vous, puis revenez ici pour voir où en est ce paiement.';
+
 	late final Traductions$adulte$recharge$explication$fr explication = Traductions$adulte$recharge$explication$fr.internal(_root);
 
 	/// fr: 'Revenir aux paiements du foyer'

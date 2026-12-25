@@ -4392,6 +4392,8 @@
   "adulte.recharge.refusTitulairePhrase": "PAIEMENT-ECRANS (relecture du 24/12/2026 : un refus de la fonction de paiement a une phrase vraie par cause, jamais celle d'une coupure)",
   "adulte.recharge.refusTitulaireTitre": "PAIEMENT-ECRANS (relecture du 24/12/2026 : un refus de la fonction de paiement a une phrase vraie par cause, jamais celle d'une coupure)",
   "adulte.recharge.repartition": "guide Finance V4 du directeur (02/10), §5.3 « Recharge multi-profils » et maquettes 04 / 07, etape FI-7 (« Un seul paiement sera effectué » ; « pas de solde commun »)",
+  "adulte.recharge.repriseRefusee": "PAIEMENT-ECRANS (relecture du 25/12/2026 : la reprise refusee n'affirme pas que rien n'a ete paye)",
+  "adulte.recharge.repriseSession": "PAIEMENT-ECRANS (relecture du 25/12/2026 : la reprise refusee n'affirme pas que rien n'a ete paye)",
   "adulte.recharge.resultat.actualiser": "guide Finance V4 du directeur (02/10), §1.6 et §5.4 « États de paiement », maquette 01 (paiement confirmé), etape FI-8",
   "adulte.recharge.resultat.allocationPhrase": "guide V4 §5.4 « Allocation » mot pour mot (« Mise à jour des soldes... »), etape FI-8",
   "adulte.recharge.resultat.annulePhrase": "guide Finance V4 §1.6 et §5.4, phrase K-59 / D5 (ce qui manque, cause, quoi faire ; « non confirmé »), libelle provisoire D4, etape FI-8",

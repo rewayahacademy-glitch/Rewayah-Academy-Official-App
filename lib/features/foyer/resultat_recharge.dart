@@ -51,7 +51,8 @@ part of 'invitation_conjoint.dart';
 /// automatique : une capacite absente ne revient pas en insistant. Apres un
 /// paiement envoye, une lecture sans reponse compte comme manquee : la suivante
 /// part. De meme si le serveur dit perimee une commande dont le formulaire
-/// vient d'accepter le paiement : on ne sait pas, et la page ne conclut rien.
+/// vient d'accepter le paiement, ou se dit indisponible : on ne sait pas, et la
+/// page ne conclut rien.
 final suiviRechargeProvider = FutureProvider.autoDispose
     .family<SuiviPaiement, String>((Ref ref, String commandeId) async {
       final bool envoye = ref
@@ -61,17 +62,15 @@ final suiviRechargeProvider = FutureProvider.autoDispose
           .watch(portRechargeFoyerProvider)
           .suivre(commandeId);
       if (!envoye) return lecture;
-      final SuiviPaiement lu = await lecture.timeout(
-        AppDelais.lectureConfirmationMax,
-      );
-      if (lu.etat == EtatPaiement.perime) throw const _SuiviContredit();
+      final SuiviPaiement lu;
+      try {
+        lu = await lecture.timeout(AppDelais.lectureConfirmationMax);
+      } on CapaciteIndisponible {
+        throw const SuiviIncertain();
+      }
+      if (lu.etat == EtatPaiement.perime) throw const SuiviIncertain();
       return lu;
     }, retry: (int retryCount, Object error) => null);
-
-/// Le serveur dit perimee une commande dont le paiement vient d'etre envoye.
-class _SuiviContredit implements Exception {
-  const _SuiviContredit();
-}
 
 /// Le formulaire integre de [commandeId], tant que la source le garde.
 final formulairePaiementProvider = Provider.autoDispose
@@ -190,10 +189,14 @@ class ResultatRechargePage extends ConsumerStatefulWidget {
 
 class _ResultatRechargePageState extends ConsumerState<ResultatRechargePage> {
   /// Apres un paiement envoye : la relecture automatique qui attend, le nombre
-  /// de celles deja parties, et la fin de la derniere.
+  /// de celles deja parties, la borne du guet entier, et sa fin.
   Timer? _prochaine;
+  Timer? _borne;
   int _relectures = 0;
   bool _guetFini = false;
+
+  /// La borne est passee pendant une lecture : la page ne l'attend plus.
+  bool _lectureAbandonnee = false;
 
   @override
   void didUpdateWidget(ResultatRechargePage ancien) {
@@ -202,6 +205,7 @@ class _ResultatRechargePageState extends ConsumerState<ResultatRechargePage> {
     _suspendre();
     _relectures = 0;
     _guetFini = false;
+    _lectureAbandonnee = false;
   }
 
   @override
@@ -213,9 +217,28 @@ class _ResultatRechargePageState extends ConsumerState<ResultatRechargePage> {
   void _suspendre() {
     _prochaine?.cancel();
     _prochaine = null;
+    _borne?.cancel();
+    _borne = null;
   }
 
   void _relire() => ref.invalidate(suiviRechargeProvider(widget.commandeId));
+
+  /// « Actualiser » et « Reessayer » : la personne attend cette lecture-la.
+  void _actualiser() {
+    if (_lectureAbandonnee) setState(() => _lectureAbandonnee = false);
+    _relire();
+  }
+
+  void _finirLeGuet() {
+    _borne = null;
+    if (!mounted) return;
+    setState(() {
+      _guetFini = true;
+      _lectureAbandonnee = ref
+          .read(suiviRechargeProvider(widget.commandeId))
+          .isLoading;
+    });
+  }
 
   /// Guette la confirmation d'un paiement envoye : programme la relecture
   /// suivante quand [lue] est finie, et rend vrai tant que la page se met a jour
@@ -242,9 +265,11 @@ class _ResultatRechargePageState extends ConsumerState<ResultatRechargePage> {
       _suspendre();
       return false;
     }
+    _borne ??= Timer(AppDelais.guetConfirmationMax, _finirLeGuet);
     if (lue.isLoading) return true;
     if (_relectures >= AppDelais.confirmationPaiement.length) {
       _guetFini = true;
+      _suspendre();
       return false;
     }
     _prochaine ??= Timer(AppDelais.confirmationPaiement[_relectures], () {
@@ -292,8 +317,14 @@ class _ResultatRechargePageState extends ConsumerState<ResultatRechargePage> {
       // Une lecture coupee pendant que la page guette n'alarme pas qui vient de
       // payer : l'etat deja lu reste, la suivante part toute seule. A la
       // derniere, l'echec se dit.
+      final bool abandonnee = _lectureAbandonnee && lue.isLoading;
       final AsyncValue<SuiviPaiement> lecture = switch (lue.value) {
-        final SuiviPaiement s when guette => AsyncData<SuiviPaiement>(s),
+        final SuiviPaiement s when guette || abandonnee =>
+          AsyncData<SuiviPaiement>(s),
+        null when abandonnee => const AsyncError<SuiviPaiement>(
+          SuiviIncertain(),
+          StackTrace.empty,
+        ),
         _ => lue,
       };
       final Object? erreur = lecture.hasError ? lecture.error : null;
@@ -323,12 +354,15 @@ class _ResultatRechargePageState extends ConsumerState<ResultatRechargePage> {
           onAction: onRevenir,
         );
       } else if (erreur != null && horsLigne) {
-        corps = EtatSysteme(nature: NatureEtat.horsLigne, onAction: _relire);
+        corps = EtatSysteme(
+          nature: NatureEtat.horsLigne,
+          onAction: _actualiser,
+        );
       } else {
         corps = BlocAsynchrone<SuiviPaiement>(
           valeur: lecture,
           squelette: const Skeleton.liste(),
-          onReessayer: _relire,
+          onReessayer: _actualiser,
           // Une lecture manquee ne dit jamais que rien n'est paye.
           erreurVersEtat: (Object _, VoidCallback? reessayer) => EtatSysteme(
             nature: NatureEtat.echecServeur,
@@ -341,8 +375,8 @@ class _ResultatRechargePageState extends ConsumerState<ResultatRechargePage> {
             horsLigne: horsLigne,
             envoye: envoye,
             guette: guette,
-            enLecture: guette || lue.isLoading,
-            onActualiser: _relire,
+            enLecture: guette || (lue.isLoading && !abandonnee),
+            onActualiser: _actualiser,
             onRevenir: onRevenir,
             onReprendre: widget.onReprendre,
           ),
@@ -479,8 +513,8 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
             libelleRefus: t.payUx.refus,
             libelleTotal: t.payUx.total,
             libelleEnvoiImpossible: t.payUx.envoiImpossible,
-            onSignaler: (String etape, String message) => _source
-                ?.signalerFormulaire(widget.commandeId, etape, message),
+            onSignaler: (String etape, String message) =>
+                _source?.signalerFormulaire(widget.commandeId, etape, message),
           ),
         Ecart.vLg,
         Align(
@@ -889,6 +923,8 @@ class _ReprendrePaiementState extends ConsumerState<_ReprendrePaiement> {
   bool _envoi = false;
   String? _message;
 
+  /// Ce paiement-ci a pu etre fait : un refus de la reprise n'affirme jamais
+  /// que rien n'a ete paye.
   Future<void> _reprendre() async {
     final PortRechargeFoyer port = ref.read(portRechargeFoyerProvider);
     if (port is! SourceFormulairePaiement) return;
@@ -906,10 +942,19 @@ class _ReprendrePaiementState extends ConsumerState<_ReprendrePaiement> {
     } on MontantChange {
       message =
           '${t.adulte.recharge.montantChangeTitre}. '
-          '${t.adulte.recharge.montantChangePhrase}';
+          '${t.adulte.recharge.repriseRefusee}';
     } on PaiementRefuse catch (e) {
-      final ({String titre, String phrase}) refus = _phraseRefus(e.cause);
-      message = '${refus.titre} ${refus.phrase}';
+      message = switch (e.cause) {
+        CausePaiementRefuse.session =>
+          '${t.adulte.recharge.refusSessionTitre} '
+              '${t.adulte.recharge.repriseSession}',
+        CausePaiementRefuse.titulaire =>
+          '${t.adulte.recharge.refusTitulaireTitre} '
+              '${t.adulte.recharge.repriseRefusee}',
+        CausePaiementRefuse.recapitulatif =>
+          '${t.adulte.recharge.refusTitre} '
+              '${t.adulte.recharge.repriseRefusee}',
+      };
     } on Object {
       message = t.adulte.recharge.paiementEchecPhrase;
     }

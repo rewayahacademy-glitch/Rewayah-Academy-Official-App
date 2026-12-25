@@ -12387,18 +12387,18 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	@override String get total => 'المجموع المستحق';
 	@override String payer({required Object montant}) => 'دفع ⁨${montant}⁩';
 	@override String get conditionsRemboursement => 'الاسترداد والاعتراض: اقرأ الشروط';
-	@override String get fraisContestation => 'إذا اعترضتم على دفعة لدى بنككم وحكم لصالحكم، تُضاف رسوم الاعتراض إلى المبلغ المستحق على أسرتكم.';
-	@override String get pourquoiPayer => 'نتلقى كثيرًا من الحسابات الوهمية والرسائل المزعجة وعمليات الاحتيال. ولا يمكننا حجز مقعد في فصل لحساب جاء من باب الفضول. والدفع قبل الحصة الأولى يُظهر لنا أنكم جادّون.';
+	@override String get fraisContestation => 'إذا اعترضت على دفعة لدى بنكك وحكم لصالحك، تُضاف رسوم الاعتراض إلى المبلغ المستحق على أسرتك.';
+	@override String get pourquoiPayer => 'نتلقى كثيرًا من الحسابات الوهمية والرسائل المزعجة وعمليات الاحتيال. ولا يمكننا حجز مقعد في فصل لحساب جاء من باب الفضول. والدفع قبل الحصة الأولى يُظهر لنا أنك جادّ.';
 	@override String annulerDansDelai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(jours,
-		zero: 'يمكنكم الإلغاء خلال الأيام التي تلي دفعتكم الأولى: نرد ما لم تتابعوه.',
-		one: 'يمكنكم الإلغاء خلال يوم واحد من دفعتكم الأولى: نرد ما لم تتابعوه.',
-		two: 'يمكنكم الإلغاء خلال يومين من دفعتكم الأولى: نرد ما لم تتابعوه.',
-		few: 'يمكنكم الإلغاء خلال ⁨${jours}⁩ أيام من دفعتكم الأولى: نرد ما لم تتابعوه.',
-		many: 'يمكنكم الإلغاء خلال ⁨${jours}⁩ يومًا من دفعتكم الأولى: نرد ما لم تتابعوه.',
-		other: 'يمكنكم الإلغاء خلال ⁨${jours}⁩ يوم من دفعتكم الأولى: نرد ما لم تتابعوه.',
+		zero: 'يمكنك الإلغاء خلال الأيام التي تلي دفعتك الأولى: نرد ما لم تتابعه.',
+		one: 'يمكنك الإلغاء خلال يوم واحد من دفعتك الأولى: نرد ما لم تتابعه.',
+		two: 'يمكنك الإلغاء خلال يومين من دفعتك الأولى: نرد ما لم تتابعه.',
+		few: 'يمكنك الإلغاء خلال ⁨${jours}⁩ أيام من دفعتك الأولى: نرد ما لم تتابعه.',
+		many: 'يمكنك الإلغاء خلال ⁨${jours}⁩ يومًا من دفعتك الأولى: نرد ما لم تتابعه.',
+		other: 'يمكنك الإلغاء خلال ⁨${jours}⁩ يوم من دفعتك الأولى: نرد ما لم تتابعه.',
 	);
-	@override String get annulerSansDuree => 'يمكنكم الإلغاء خلال الأيام التي تلي دفعتكم الأولى: نرد ما لم تتابعوه. ومدتها هي مدة سياسة الأسعار المعمول بها (صفحة الأسعار).';
-	@override String get prixEtTaxes => 'الأسعار بالدولار الأمريكي، ويحوّل مصرفكم المبلغ عند الحاجة. لا تُضاف أي ضريبة: المبلغ المعروض هو المبلغ المدفوع.';
+	@override String get annulerSansDuree => 'يمكنك الإلغاء خلال الأيام التي تلي دفعتك الأولى: نرد ما لم تتابعه. ومدتها هي مدة سياسة الأسعار المعمول بها (صفحة الأسعار).';
+	@override String get prixEtTaxes => 'الأسعار بالدولار الأمريكي، ويحوّل مصرفك المبلغ عند الحاجة. لا تُضاف أي ضريبة: المبلغ المعروض هو المبلغ المدفوع.';
 	@override String get horsLignePayer => 'أنت غير متصل. يمكنك الدفع عند عودة الاتصال.';
 	@override String get paiementEchecTitre => 'لم يُؤكَّد الدفع.';
 	@override String get paiementEchecPhrase => 'تحقّق قبل إعادة المحاولة.';
@@ -12406,7 +12406,7 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	@override String get paiementIndisponiblePhrase => 'لم يُجرَ أي دفع. الدفع عبر الإنترنت غير مفتوح في التطبيق بعد.';
 	@override late final _Traductions$adulte$recharge$formules$ar formules = _Traductions$adulte$recharge$formules$ar._(_root);
 	@override String get detteFamilleLigne => 'رسوم مستحقة على الأسرة';
-	@override String fraisDusPhrase({required Object montant}) => 'تدين أسرتكم بمبلغ ⁨${montant}⁩. لا يمكن دفع أي شهر مقدّمًا حاليًا: يمكنكم تسديد هذه الرسوم وحدها.';
+	@override String fraisDusPhrase({required Object montant}) => 'تدين أسرتك بمبلغ ⁨${montant}⁩. لا يمكن دفع أي شهر مقدّمًا حاليًا: يمكنك تسديد هذه الرسوم وحدها.';
 	@override String fraisDusRegler({required Object montant}) => 'تسديد الرسوم المستحقة (⁨${montant}⁩)';
 	@override String fraisDusRetenus({required Object montant}) => 'الرسوم المستحقة المختارة: ⁨${montant}⁩';
 	@override String get fraisDusAnnuler => 'عدم تسديد الرسوم المستحقة';
@@ -12420,6 +12420,8 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	@override String get refusSessionPhrase => 'لم يُدفع شيء. سجّل الدخول من جديد، ثم ادفع.';
 	@override String get refusTitulaireTitre => 'لا يمكن الدفع عن الأسرة من هذا الحساب.';
 	@override String get refusTitulairePhrase => 'لم يُدفع شيء. صاحب حساب الأسرة وحده يستطيع الدفع.';
+	@override String get repriseRefusee => 'لم تُفتح دفعة جديدة. تأكّد من حالة هذه الدفعة قبل أن تدفع من جديد.';
+	@override String get repriseSession => 'سجّل الدخول من جديد، ثم عُد إلى هنا لترى حالة هذه الدفعة.';
 	@override late final _Traductions$adulte$recharge$explication$ar explication = _Traductions$adulte$recharge$explication$ar._(_root);
 	@override String get revenirPaiements => 'العودة إلى مدفوعات الأسرة';
 	@override String get revenirMesPaiements => 'العودة إلى مدفوعاتك';
@@ -37397,29 +37399,29 @@ class _Traductions$adulte$recharge$explication$synthese$ar extends Traductions$a
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String detteSeule({required Object montant, required Object mois}) => 'تدفعون ⁨${montant}⁩، وهو المبلغ المستحق (⁨${mois}⁩).';
+	@override String detteSeule({required Object montant, required Object mois}) => 'تدفع ⁨${montant}⁩، وهو المبلغ المستحق (⁨${mois}⁩).';
 	@override String detteEtAvance({required num n, required Object dette, required Object moisDus, required Object moisCouverts, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'تدفعون أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
-		one: 'تدفعون أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم شهرًا واحدًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
-		other: 'تدفعون أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
-		two: 'تدفعون أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم شهرين مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
-		few: 'تدفعون أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ أشهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
-		many: 'تدفعون أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ شهرًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
+		zero: 'تدفع أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
+		one: 'تدفع أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم شهرًا واحدًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
+		other: 'تدفع أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
+		two: 'تدفع أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم شهرين مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
+		few: 'تدفع أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ أشهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
+		many: 'تدفع أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ شهرًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
 	);
 	@override String avanceSeule({required num n, required Object moisCouverts, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'تدفعون ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
-		one: 'تدفعون شهرًا واحدًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
-		other: 'تدفعون ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
-		two: 'تدفعون شهرين مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
-		few: 'تدفعون ⁨${n}⁩ أشهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
-		many: 'تدفعون ⁨${n}⁩ شهرًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
+		zero: 'تدفع ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
+		one: 'تدفع شهرًا واحدًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
+		other: 'تدفع ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
+		two: 'تدفع شهرين مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
+		few: 'تدفع ⁨${n}⁩ أشهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
+		many: 'تدفع ⁨${n}⁩ شهرًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
 	);
-	@override String moisSansDate({required Object montant}) => 'تدفعون شهرًا واحدًا، ⁨${montant}⁩. ويُحتسب منذ بداية حصصكم.';
-	@override String get aucunCreneau => 'لا يمكن الدفع حاليًا. اختاروا موعدًا أولًا، ثم يمكنكم الدفع.';
+	@override String moisSansDate({required Object montant}) => 'تدفع شهرًا واحدًا، ⁨${montant}⁩. ويُحتسب منذ بداية حصصك.';
+	@override String get aucunCreneau => 'لا يمكن الدفع حاليًا. اختر موعدًا أولًا، ثم يمكنك الدفع.';
 	@override String get rienAPayer => 'لا يوجد مبلغ مستحق حاليًا.';
 	@override String get avantPremierMois => 'قبل بدء الحصص، يمكن دفع شهر واحد فقط.';
-	@override String limiteBourse({required Object mois}) => 'ينتهي تسعيركم الخاص في ⁨${mois}⁩: يمكنكم الدفع حتى ⁨${mois}⁩ دون تجاوزه.';
-	@override String limiteAccesOffert({required Object mois}) => 'الوصول مجاني لكم حتى ⁨${mois}⁩: لا شيء تدفعونه إلى ذلك الحين.';
+	@override String limiteBourse({required Object mois}) => 'ينتهي تسعيرك الخاص في ⁨${mois}⁩: يمكنك الدفع حتى ⁨${mois}⁩ دون تجاوزه.';
+	@override String limiteAccesOffert({required Object mois}) => 'الوصول مجاني لك حتى ⁨${mois}⁩: لا شيء تدفعه إلى ذلك الحين.';
 }
 
 // Path: adulte.recharge.explication.mois

@@ -563,7 +563,7 @@ void main() {
             find.byKey(RechargeFoyerPage.explicationDe(_mariam)),
             findsOneWidget,
           );
-          expect(_texte('تدفعون أولًا'), findsOneWidget);
+          expect(_texte('تدفع أولًا'), findsOneWidget);
           expect(_texte('ديسمبر'), findsWidgets);
           if (taille.width >= 1280) {
             final Size explication = tester.getSize(

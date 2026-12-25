@@ -1015,24 +1015,20 @@ void main() {
       _aucunSucces();
     });
 
-    testWidgets('« Reprendre » refuse : une phrase vraie par cause, celle de la '
-        'coupure pour la coupure seule', (WidgetTester tester) async {
+    testWidgets('« Reprendre » refuse : une phrase par cause, et jamais « rien '
+        'n a ete paye » : ce paiement-ci a pu etre fait', (
+      WidgetTester tester,
+    ) async {
       final _PortFormulaire port = _PortFormulaire()..formulaires.clear();
       await _monter(tester, depart: c1, port: port);
       final a = t.adulte.recharge;
       for (final (Exception refus, String phrase) in <(Exception, String)>[
-        (const MontantChange(), a.montantChangePhrase),
-        (
-          const PaiementRefuse(CausePaiementRefuse.session),
-          a.refusSessionPhrase,
-        ),
-        (
-          const PaiementRefuse(CausePaiementRefuse.titulaire),
-          a.refusTitulairePhrase,
-        ),
+        (const MontantChange(), a.repriseRefusee),
+        (const PaiementRefuse(CausePaiementRefuse.session), a.repriseSession),
+        (const PaiementRefuse(CausePaiementRefuse.titulaire), a.repriseRefusee),
         (
           const PaiementRefuse(CausePaiementRefuse.recapitulatif),
-          a.refusPhrase,
+          a.repriseRefusee,
         ),
         (Exception('coupure'), a.paiementEchecPhrase),
       ]) {

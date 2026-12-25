@@ -102,3 +102,11 @@ class SuiviPaiement {
   /// `null`.
   final String? motif;
 }
+
+/// L'etat d'un paiement n'a pas pu etre etabli : il est peut-etre fait. Une
+/// lecture manquee comme une autre, qui se refait ; jamais « rien n'est paye »,
+/// ni « le paiement n'est pas disponible ».
+class SuiviIncertain implements Exception {
+  /// Cree l'erreur.
+  const SuiviIncertain();
+}

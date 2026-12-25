@@ -482,7 +482,7 @@ void main() {
       );
       await LocaleSettings.setLocale(AppLocale.ar);
       final String ar = phraseSynthese(b, b.options[1]);
-      expect(ar, contains('تدفعون أولًا'));
+      expect(ar, contains('تدفع أولًا'));
       expect(ar, contains('ديسمبر'));
       expect(ar, contains('يناير'));
       expect(ar, isNot(contains('{')));

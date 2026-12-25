@@ -14094,6 +14094,8 @@
       "refusSessionPhrase": "Nothing was paid. Sign in again, then pay.",
       "refusTitulaireTitre": "This account cannot pay for the household.",
       "refusTitulairePhrase": "Nothing was paid. Only the account holder of the household can pay.",
+      "repriseRefusee": "No new payment was opened. Check where this one stands before you pay again.",
+      "repriseSession": "Sign in again, then come back here to see where this payment stands.",
       "explication": {
         "libelleDette": "{montant}: what is due",
         "libelleMois(plural, param=n)": {

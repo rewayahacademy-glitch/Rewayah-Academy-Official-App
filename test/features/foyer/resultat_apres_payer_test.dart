@@ -10,6 +10,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/finance/formulaire_stripe.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -241,22 +242,25 @@ void main() {
     expect(_etat(EtatPaiement.termine), findsOneWidget);
   });
 
-  testWidgets('une lecture qui ne repond pas ne bloque rien : elle compte comme '
-      'manquee, la suivante confirme', (WidgetTester tester) async {
-    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
-      tester,
-    );
-    serveur.attenteSuivi = Completer<void>();
-    await _payerDansLeFormulaire(tester);
-    expect(serveur.suivis, 1);
-    serveur
-      ..attenteSuivi = null
-      ..crediter();
-    await _attendre(tester, AppDelais.lectureConfirmationMax);
-    await _attendre(tester, AppDelais.confirmationPaiement.first);
-    expect(serveur.suivis, 2);
-    expect(_etat(EtatPaiement.termine), findsOneWidget);
-  });
+  testWidgets(
+    'une lecture qui ne repond pas ne bloque rien : elle compte comme '
+    'manquee, la suivante confirme',
+    (WidgetTester tester) async {
+      final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+        tester,
+      );
+      serveur.attenteSuivi = Completer<void>();
+      await _payerDansLeFormulaire(tester);
+      expect(serveur.suivis, 1);
+      serveur
+        ..attenteSuivi = null
+        ..crediter();
+      await _attendre(tester, AppDelais.lectureConfirmationMax);
+      await _attendre(tester, AppDelais.confirmationPaiement.first);
+      expect(serveur.suivis, 2);
+      expect(_etat(EtatPaiement.termine), findsOneWidget);
+    },
+  );
 
   testWidgets('paye, mais la commande est deja perimee : jamais « rien n a ete '
       'paye » ni « Payer de nouveau »', (WidgetTester tester) async {
@@ -299,6 +303,59 @@ void main() {
     expect(find.text(r.perimePhrase), findsNothing);
     expect(find.byKey(ResultatRechargePage.recommencerKey), findsNothing);
     _aucuneReprise();
+  });
+
+  testWidgets('paye, commande perimee, et la fonction de paiement ne repond '
+      'pas (503, 404) : les relectures continuent, puis la page dit qu elle ne '
+      'sait pas ; jamais « indisponible »', (WidgetTester tester) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    serveur
+      ..etat = 'stale'
+      ..chezStripe = const CapaciteIndisponible('fonction');
+    await _payerDansLeFormulaire(tester);
+    expect(find.text(r.envoyePhrase), findsOneWidget);
+    await _toutAttendre(tester);
+    expect(serveur.suivis, 1 + AppDelais.confirmationPaiement.length);
+    expect(find.text(r.lectureEchecTitre), findsOneWidget);
+    expect(find.text(r.indisponiblePhrase), findsNothing);
+    expect(find.text(r.perimePhrase), findsNothing);
+
+    serveur.chezStripe = 'payee';
+    await toucher(tester, find.text(t.commun.etats.actions.reessayer));
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
+
+  testWidgets('aucune lecture ne repond : le guet entier s arrete a sa borne, '
+      'et la page rend la main', (WidgetTester tester) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    serveur.attenteSuivi = Completer<void>();
+    await _payerDansLeFormulaire(tester);
+    const Duration seconde = Duration(seconds: 1);
+    for (
+      Duration d = seconde;
+      d < AppDelais.guetConfirmationMax;
+      d += seconde
+    ) {
+      await tester.pump(seconde);
+      expect(find.text(r.lectureEchecTitre), findsNothing, reason: '$d');
+    }
+    await tester.pump(seconde);
+    await tester.pump(seconde);
+    expect(find.text(r.lectureEchecTitre), findsOneWidget);
+    final int lues = serveur.suivis;
+    await _attendre(tester, const Duration(minutes: 2));
+    expect(serveur.suivis, lues);
+    expect(find.text(r.lectureEchecTitre), findsOneWidget);
+
+    serveur
+      ..attenteSuivi = null
+      ..crediter();
+    await toucher(tester, find.text(t.commun.etats.actions.reessayer));
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
   });
 
   testWidgets('commande perimee, page rechargee, Stripe ne repond pas : la '
