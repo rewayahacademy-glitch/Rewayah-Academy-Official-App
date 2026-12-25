@@ -33,6 +33,7 @@ import '../../core/widgets/entete_page.dart' show DisqueRetour;
 import '../../core/widgets/page_immersive.dart';
 import '../tc_mushaf/fleches_page_mushaf.dart';
 import '../tc_mushaf/languette_reprise.dart';
+import '../tc_mushaf/sous_titre_lecture.dart';
 import 'acces_livres_classe.dart';
 import 'endroit_du_lecteur.dart';
 import 'etats_livre_classe.dart';
@@ -143,6 +144,9 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   PlaceLivre? _propose;
   Timer? _languette;
 
+  /// Ou en est la personne, telle que le carnet le sait maintenant.
+  PlaceLivre? get _place => PlaceLivre.depuis(_lecture.place?.endroit);
+
   /// Les fichiers regardes jusqu'ici, tous suivis ([_fichier]).
   final Map<String, ProviderSubscription<AsyncValue<LivreLu>>> _fichiers =
       <String, ProviderSubscription<AsyncValue<LivreLu>>>{};
@@ -241,9 +245,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
           femme: lecture.femme ?? false,
           lecture: taille == AgeLivre.adultes,
         );
-    final PlaceLivre? place = PlaceLivre.depuis(
-      lecture.places[_livre.ressourceId]?.endroit,
-    );
+    final PlaceLivre? place = _place;
     PlaceLivre? quittee;
     setState(() {
       _choisi = garde != null || lecture.femme != null;
@@ -284,7 +286,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   void _proposerAilleurs(PlaceLecture lue) {
     final PlaceLivre? place = PlaceLivre.depuis(lue.endroit);
     if (!mounted || place == null) return;
-    _connue = place.garde;
+    _connue = _place?.garde;
     _proposer(place);
   }
 
@@ -293,7 +295,15 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   void _proposer(PlaceLivre place) {
     setState(() => _avantLeSaut = _propose = place);
     _languette?.cancel();
-    _languette = Timer(AppMouvement.ilePassage, _fermerLanguette);
+    _languette = null;
+    _minuter();
+  }
+
+  /// La languette s'efface apres un temps, qui commence quand la page est a
+  /// l'ecran : elle ne s'en va pas sans avoir ete vue.
+  void _minuter() {
+    if (_propose == null || !_ouvert || _ici?.page == null) return;
+    _languette ??= Timer(AppMouvement.ilePassage, _fermerLanguette);
   }
 
   void _fermerLanguette() {
@@ -341,6 +351,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     final EndroitDuLecteur ici = _ici!;
     final ReglageLivre avant = ici.reglage;
     setState(geste);
+    _minuter();
     if (_aGarder || ici.reglage != avant) _retenirPlace();
   }
 
@@ -532,13 +543,6 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     final EndroitDuLecteur? ici = _ouvert && !refuse && !panne ? _ici : null;
     final int? page = ici?.page;
     final String? enfant = _lecture.enfant;
-    final String avec = enfant == null
-        ? ''
-        : ref.watch(
-            carnetLectureProvider.select(
-              (CarnetLecture c) => c.de(enfant).prenom,
-            ),
-          );
     ref.listen<bool?>(
       carnetLectureProvider.select((CarnetLecture c) => c.de(enfant).femme),
       (bool? _, bool? femme) => _dessiner(femme),
@@ -564,9 +568,9 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
         reglage: ici?.reglage,
         demande: ici?.demande,
         page: page,
+        enfant: enfant,
         // Telephone couche : pas de barre en bas, « Jouer » monte ici.
         onJouer: couche ? jouer : null,
-        avec: avec.isEmpty ? null : avec,
         onRetour: widget.onRetour,
         choixOuvert: _choixOuvert,
         onReglages: _basculerChoix,
@@ -778,7 +782,7 @@ class _Entete extends ConsumerWidget {
     required this.choixOuvert,
     required this.onReglages,
     required this.onAllerA,
-    this.avec,
+    required this.enfant,
     this.onRetour,
     this.onJouer,
     super.key,
@@ -787,8 +791,8 @@ class _Entete extends ConsumerWidget {
   final VoidCallback? onJouer;
   final LivreClasse livre;
 
-  /// Le prenom de l'enfant avec qui un parent lit, ou `null`.
-  final String? avec;
+  /// L'enfant avec qui un parent lit, ou `null`.
+  final String? enfant;
 
   /// `null` tant que le livre n'est pas ouvert : ni lieu, ni commandes.
   final ReglageLivre? reglage;
@@ -816,19 +820,15 @@ class _Entete extends ConsumerWidget {
         ? null
         : ref.watch(livreLuProvider(volet.fichier)).value;
     final String version = r?.version(livre) ?? '';
-    final String lieu = lu == null
-        ? ''
-        : lieuDeLaPage(
+    final List<String> lieux = lu == null
+        ? const <String>['']
+        : lieuxDeLaPage(
             ref,
             volet!.partie,
             lu,
             version,
             lu.page(version, page! - volet.etat.premier + 1),
           );
-    final String sousTitre = <String>[
-      if (avec case final String prenom) t.eleve.accueil.avec(prenom: prenom),
-      if (lieu.isNotEmpty) lieu,
-    ].join(' · ');
     return Row(
       children: <Widget>[
         if (onRetour != null) ...<Widget>[
@@ -840,28 +840,16 @@ class _Entete extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              // Deux lignes au plus, aucun mot coupe : l'en-tete reste au-dessus
-              // de la page, il ne lui prend pas l'ecran en tres grand texte.
               Semantics(
                 header: true,
-                child: TexteSansCoupure(
+                child: _Titre(
                   titreLivreClasse(livre),
-                  maxLignes: 2,
                   style: palette.inkStrong.applyTo(
                     textes.titleMedium ?? const TextStyle(),
                   ),
                 ),
               ),
-              if (sousTitre.isNotEmpty)
-                TexteSansCoupure(
-                  sousTitre,
-                  maxLignes: 2,
-                  style: palette.inkMuted.applyTo(
-                    AppTypography.tabulaire(
-                      textes.bodySmall ?? const TextStyle(),
-                    ),
-                  ),
-                ),
+              SousTitreDeLecture(enfant: enfant, lieux: lieux),
             ],
           ),
         ),
@@ -889,6 +877,38 @@ class _Entete extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Le titre : sur une ligne des qu'il y tient, un peu reduit s'il le faut
+/// (« Apprendre a lire » au plus petit telephone) ; sinon deux lignes au plus,
+/// aucun mot coupe : l'en-tete ne prend pas l'ecran a la page.
+class _Titre extends StatelessWidget {
+  const _Titre(this.titre, {required this.style});
+
+  final String titre;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints c) {
+      // Qui agrandit son texte garde un titre agrandi, sur deux lignes.
+      final bool reduit =
+          MediaQuery.textScalerOf(context).scale(1) <= 1 &&
+          largeurMotLePlusLong(
+                context,
+                titre.replaceAll(' ', '\u00A0'),
+                style,
+                const TextScaler.linear(echelleMinimaleLisible),
+              ) <=
+              c.maxWidth;
+      return TexteSansCoupure(
+        titre,
+        maxLignes: reduit ? 1 : 2,
+        plancher: reduit ? echelleMinimaleLisible : 1,
+        style: style,
+      );
+    },
+  );
 }
 
 /// Une page, posee comme une feuille : un filet, un petit arrondi.

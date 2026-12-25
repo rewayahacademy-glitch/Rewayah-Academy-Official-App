@@ -34,13 +34,15 @@ import 'package:rewayah_academy/core/widgets/raccourci_tactile.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/accueil_eleve/accueil_eleve_page.dart';
 
-import '../capture/outil_capture.dart' show chargerPolicesDuDepot;
+import '../capture/outil_capture.dart'
+    show capturerVue, chargerPolicesDuDepot, dossierCapture, masquerRubanDebug;
 import '../support/annonces.dart';
 import '../support/aucun_mot_coupe.dart';
 import '../support/demo/classe_demo.dart';
 import '../support/fausse_presence_enseignant.dart';
 import '../support/harnais.dart';
 import '../support/hors_ligne_une_fois.dart';
+import '../support/ordre_des_mots.dart';
 
 const String _enseignantId = 't1';
 
@@ -177,6 +179,62 @@ void main() {
   });
 
   group('ELV-02 : les six etats du bloc principal', () {
+    for (final String prenom in <String>['إدريس', 'Idris']) {
+      testWidgets(
+        'en arabe, « avec le titre et $prenom » se lit dans l ordre',
+        (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          tester.view.physicalSize = const Size(390, 844);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final DateTime debut = _maintenant.add(const Duration(minutes: 25));
+          await tester.pumpWidget(
+            hote(
+              Directionality(textDirection: TextDirection.rtl, child: _ecran()),
+              surcharges: _surcharges(
+                planning: FauxServicePlanning()
+                  ..seancesRendues = <Seance>[
+                    Seance(
+                      id: 's1',
+                      debut: debut,
+                      fin: debut.add(const Duration(minutes: 60)),
+                      statut: StatutSeance.planifiee,
+                      eleveId: 'e1',
+                      elevePrenom: 'Yasmine',
+                      eleveIdentifiant: '',
+                      enseignantId: _enseignantId,
+                      enseignantPrenom: prenom,
+                      enseignantIdentifiant: '',
+                      enseignantTitre: TitreEnseignant.sayyid,
+                    ),
+                  ],
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          if (dossierCapture != null) {
+            masquerRubanDebug();
+            await tester.runAsync(chargerPolicesDuDepot);
+            await tester.pumpAndSettle();
+            await capturerVue(
+              tester,
+              prenom == 'Idris' ? 'prenom-latin' : 'prenom-arabe',
+            );
+          }
+          final String phrase = tester
+              .widget<Text>(find.textContaining(prenom))
+              .data!;
+          final List<String> mots = <String>[
+            'مع',
+            t.tc.groupe.enseignant.sayyid,
+            prenom,
+          ];
+          expect(motsDeDroiteAGauche(phrase, mots), mots);
+        },
+      );
+    }
+
     testWidgets('un cours plus tard annonce le temps qui reste, et le prenom', (
       WidgetTester tester,
     ) async {

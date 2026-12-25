@@ -1,5 +1,5 @@
 {
- "quoi": "Une place gardee dans « Apprendre a lire » avant le plan du 24/12/2026 : l'ancienne lecon, dans l'ordre de l'ancienne table, et la nouvelle, qui parle de la meme chose, jamais plus loin que ce que l'eleve a deja lu. On ouvre la premiere page de la nouvelle. « Lire avec les voyelles » etait fermee : personne n'y a de place. « Les sourates courtes » ne change pas. `empreintes` : le debut de celle des fichiers d'avant, comme une place la retient ; ceux de main, puis ceux de la branche des ornements (#1107), au cas ou elle entrerait avant.",
+ "quoi": "Une place gardee dans « Apprendre a lire » avant le plan du 24/12/2026 : l'ancienne lecon, dans l'ordre de l'ancienne table, et la nouvelle, qui parle de la meme chose, jamais plus loin que ce que l'eleve a deja lu, sauf pour les anciennes lecons 15 et 16 et la revision 8 : la lettre dans le mot, les lettres qui se ressemblent ont leurs lecons, la 3 et la 4 (pilote, 25/12/2026). On ouvre la premiere page de la nouvelle. « Lire avec les voyelles » etait fermee : personne n'y a de place. « Les sourates courtes » n'ont pas change, sauf leur annonce, une page en tete : chaque lecon y a avance d'un rang, et la place garde ses lignes. `empreintes` : le debut de celle des fichiers d'avant, comme une place la retient ; ceux de main, puis ceux de la branche des ornements (#1107), au cas ou elle entrerait avant.",
  "avant": {
   "lettres": {
    "A": "A",
@@ -24,9 +24,9 @@
    "L13": "L1",
    "L14": "L1",
    "R7": "L1",
-   "L15": "L2",
-   "L16": "L2",
-   "R8": "L2"
+   "L15": "L3",
+   "L16": "L4",
+   "R8": "L4"
   },
   "lecture": {
    "L1": "L26",
@@ -59,6 +59,11 @@
    "f3f32609",
    "a19199c5",
    "3a08cffa"
+  ],
+  "sourates": [
+   "01c58a68",
+   "a7d16647",
+   "528bc951"
   ]
  }
 }

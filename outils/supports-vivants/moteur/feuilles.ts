@@ -74,15 +74,17 @@ const MESURES: Record<Lu, Record<Age, { em: number; h: number; neuves: number }>
 const mesure = (livre: Lu, age: Age, u: Unite) => MESURES[livre === "lettres" && u.lignes.some((l) => /[=~]|\p{M}/u.test(l)) ? "voyelles" : livre][age];
 /** Un rang de la page. `n` : le numéro de la ligne. Des cases : un tableau. Des mots : chacun sur sa bande. Une phrase : un verset entier, ou une phrase entière du Coran, sur une seule bande, en une rangée ou plus ; `f` : une phrase à nous, dans l'écriture de tous les jours, jamais sur le fond du Coran. */
 type Cases = { h: number; s: "cases" | "mots"; n: number; X: string[]; vue?: boolean };
-type Rang = Cases | ({ h: number } & ({ s: "neuves"; n: number; X: string[] } | { s: "phrase"; n: number; v: string; f?: Ecriture; em: number; R: [number, number][]; X: string[] } | { s: "entete"; X: string[] } | { s: "groupe"; t: string; r?: string }));
+type Rang = Cases | ({ h: number } & ({ s: "neuves"; n: number; X: string[] } | { s: "phrase"; n: number; v: string; f?: Ecriture; em: number; R: [number, number][]; X: string[]; fin?: boolean } | { s: "entete"; X: string[] } | { s: "groupe"; t: string; r?: string }));
 const ENTETE = 50, GROUPE = 56;
+/** Une phrase qui finit un long verset porte son numéro, comme un verset entier : la page dit, juste dessous, que ce n'en est que la fin (pilote, 25/12/2026). Le texte du Coran ne change pas. `PLACE_FIN` : la hauteur de ces mots. */
+const FIN = "la fin du verset", PLACE_FIN = 40;
 /** Les lettres et les syllabes : un tableau. Du texte du Coran : des bandes. */
 export const enTable = (l: Lu) => l === "lettres" || l === "voyelles";
 /** L'écriture d'un verset va d'un bord à l'autre de sa bande, à gauche du numéro de la ligne. */
 export const PHRASE: Record<"table" | "bande", [number, number]> = { table: [G + 22, 844], bande: [G, 868] };
 /** Combien de lettres nouvelles ouvrent la leçon, une par ligne. */
 export const nouvelles = (livre: Lu, u: Unite) => (livre === "lettres" && u.code[0] === "L" ? u.lignes.findIndex((l) => l.includes(" ") || l.replace(/\u200d/g, "").length > 1) : 0);
-/** Les rangs d'une page : les lignes `a` à `b` d'une leçon. `rangees` : où un long verset va à la ligne ; `tailles` : celle de chaque verset. */
+/** Les rangs d'une page : les lignes `a` à `b` d'une leçon. `rangees` : où un long verset va à la ligne ; `tailles` : celle de chaque verset. Une phrase d'une seule rangée a une carte assez haute pour toute son encre. */
 export const rangs = (livre: Lu, age: Age, u: Unite, a: number, b: number, rangees: Record<string, number[]>, tailles: Record<string, number>): Rang[] => {
   const m = mesure(livre, age, u), R: Rang[] = [], neuves = nouvelles(livre, u); let i = a;
   if (u.consigne) R.push({ s: "groupe", t: u.consigne, h: GROUPE });
@@ -90,7 +92,7 @@ export const rangs = (livre: Lu, age: Age, u: Unite, a: number, b: number, range
   for (; i <= b; i++) {
     if (u.colonnes && i === Math.max(a, u.colonnes[0]) && i <= u.colonnes[1]) R.push({ s: "entete", X: u.entete ?? ["au début", "au milieu", "à la fin"], h: ENTETE });
     const X = u.lignes[i - 1].split(" "), g = u.groupes?.filter(([d]) => d <= i).at(-1); if (g && (g[0] === i || i === a)) R.push({ s: "groupe", t: g[1], r: g[2], h: GROUPE });
-    const v = u.phrases?.[i], N = notre(u.lignes[i - 1]); if (v || N) { const M = N ?? X.map((x) => x.slice(1)), k = rangees[`${u.s}:${i}`] ?? [], corps = tailles[`${u.s}:${i}`] ?? CORAN[age]; R.push({ s: "phrase", n: i, v: v ?? "", ...(N ? { f: COURANTE as Ecriture } : {}), em: corps, X: M, R: [0, ...k].map((d, j) => [d, k[j] ?? M.length]), h: (k.length + 1) * 1.6 * corps + 6 }); continue; }
+    const v = u.phrases?.[i], N = notre(u.lignes[i - 1]), fin = u.fins?.includes(i); if (v || N) { const M = N ?? X.map((x) => x.slice(1)), k = rangees[`${u.s}:${i}`] ?? [], corps = tailles[`${u.s}:${i}`] ?? CORAN[age], f = N ? COURANTE : ARABE, seule_ = k.length ? 0 : (Math.max(...M.map((x) => boite(x, f).h)) + Math.max(...M.map((x) => boite(x, f).b))) * corps + 20; R.push({ s: "phrase", n: i, v: v ?? "", ...(N ? { f: COURANTE as Ecriture } : {}), em: corps, X: M, R: [0, ...k].map((d, j) => [d, k[j] ?? M.length]), h: Math.max((k.length + 1) * 1.6 * corps + 6, seule_) + (fin ? PLACE_FIN : 0), ...(fin ? { fin } : {}) }); continue; }
     const mots = !enTable(livre) && X.every((x) => x[0] === "=") && !(u.colonnes && i >= u.colonnes[0] && i <= u.colonnes[1]); R.push({ s: mots ? "mots" : "cases", n: i, X, h: m.h, vue: neuves > 0 && X.some((x) => !u.lignes.slice(0, neuves).includes(x)) });
   }
   return R;
@@ -147,10 +149,20 @@ const etirer = (R: Rang[], place: number, e: number, aere = false) => {
 type Reste = { n: number; rangees: Record<string, number[]>; tailles: Record<string, number>; marques?: Record<string, Endroit[]>; sansPoints?: [number, number]; versets?: string };
 /** Ce qui se dit une fois, au bas de la page où on le voit la première fois : [leçon, ligne]. */
 const dire = (ou: [number, number] | undefined, u: Unite, a: number, b: number) => ou?.[0] === u.s && ou[1] >= a && ou[1] <= b;
+/**
+ * Les lignes d'écriture d'une phrase dans sa carte. Un signe d'arrêt est tout en haut d'un mot, et c'est lui qu'on apprend à voir (leçon 44) : il ne colle pas au bord (pilote, 25/12/2026). Toutes les rangées
+ * descendent ensemble, ou montent, tant qu'il reste de l'air de l'autre côté ; après, la première seule se rapproche des autres. Dans une carte trop basse, l'encre est au milieu.
+ */
+const AIR = 26;
+const assises = (X: string[], R: [number, number][], y: number, H1: number, em: number, f: Ecriture = ARABE) => {
+  const n = R.length, p = H1 / n, a = assiette(X, p, em, f), encre = (j: number) => X.slice(...R[j]).map((x) => boite(x, f)), h = Math.max(...encre(0).map((b) => b.h)) * em, d = Math.max(...encre(n - 1).map((b) => b.b)) * em;
+  let B = R.map((_, j) => y + (j + 0.5) * p + a), haut = B[0] - h - y - AIR, bas = y + H1 - AIR - B[n - 1] - d; if (n === 1 && haut + bas < 0) return [B[0] + (bas - haut) / 2];
+  const s = haut < 0 && bas > 0 ? Math.min(-haut, bas) : bas < 0 && haut > 0 ? -Math.min(-bas, haut) : 0; B = B.map((b) => b + s); haut += s; bas -= s; return n === 1 ? B : B.map((b, j) => b + Math.max(0, -haut) * (1 - j / (n - 1)) - Math.max(0, -bas) * (j / (n - 1)));
+};
 /** Un petit titre, au milieu de la page. Quand sa règle a un nom arabe, il est juste à côté, sur la même ligne, dans l'écriture de tous les jours : un titre pour l'enseignant, jamais une ligne à lire. */
-const petitTitre = (g: { t: string; r?: string }, y: number, taille: number) => {
-  if (!g.r) return t(g.t, 500, y, taille, c.surLavis, { g: 700 }); const e = 32, A = 40, a = largeur(g.r, A, COURANTE), k = Math.min(taille, (taille * (DR - G - e - a)) / largeur(g.t, taille, TEXTE, 700)), w = largeur(g.t, k, TEXTE, 700), x = 500 - (w + e + a) / 2;
-  return t(g.t, x, y, k, c.surLavis, { a: "start", g: 700 }) + t(g.r, x + w + e + a, y + 2, A, c.surLavis, { f: COURANTE, a: "start" });
+const petitTitre = (g: { t: string; r?: string }, y: number, taille: number, place = 1e4) => {
+  if (!g.r) return t(g.t, 500, y, taille, c.surLavis, { g: 700 }); const e = 32, A = Math.min(40, place / haute(g.r.split(" "), COURANTE)), a = largeur(g.r, A, COURANTE), k = Math.min(taille, (taille * (DR - G - e - a)) / largeur(g.t, taille, TEXTE, 700)), w = largeur(g.t, k, TEXTE, 700), x = 500 - (w + e + a) / 2;
+  return t(g.t, x, y, k, c.surLavis, { a: "start", g: 700 }) + t(g.r, x + w + e + a, place > 1e3 ? y + 2 : milieu(y - 38 + (GROUPE - place) / 2, place, A, g.r.split(" "), COURANTE), A, c.surLavis, { f: COURANTE, a: "start" });
 };
 /** Une page des lettres ou des voyelles : un seul tableau, le numéro de chaque ligne dans sa colonne, à droite. */
 const pageTable = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste) => {
@@ -161,16 +173,16 @@ const pageTable = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste
   R.forEach((r, k) => {
     const H1 = h(r), ligne = k ? trait(G, y, DR, y, c.filet, 2.4) : "";
     if (r.s === "entete") s += ligne + r.X.map((x, i) => t(x, M - ((i + 0.5) * (M - G)) / r.X.length, y + 34, 25, c.doux, { g: 700 })).join("");
-    else if (r.s === "groupe") s += rect(G, y, DR - G, H1, c.lavis) + ligne + petitTitre(r, y + 38, 27);
+    else if (r.s === "groupe") s += rect(G, y, DR - G, H1, c.lavis) + ligne + petitTitre(r, y + 38, 27, H1 - 10);
     else if (r.s === "neuves") { const l = (M - G) / r.X.length, em = Math.min((H1 * 0.86) / haute(r.X), ...r.X.map((x) => (l * 0.72) / large(x)), m.em * 2.1); r.X.forEach((x, i) => { const d = M - i * l; s += lettre(x, d - l / 2, milieu(y, H1, em, r.X), em) + (i ? trait(d, y, d, y + H1, c.filet, 2.4) + coins(d - 47, y, 46, 44, [0, 0, 0, 14], c.lavis) + t(String(i + 1), d - 24, y + 32, 25, c.surLavis, { g: 700 }) : ""); }); s += t("1", (M + DR) / 2, y + H1 / 2 + 11, 31, c.surLavis, { g: 700 }); }
     else {
-      if (r.s === "phrase") { const [x0, x1] = PHRASE.table; s += (r.f ? "" : rect(G, y, M - G, H1, c.bande)) + ligne; r.R.forEach((q, j) => { const p = H1 / r.R.length, em = r.em, X = poser(r, q, 0, x0, x1, traitsDe(livre)), base = y + (j + 0.5) * p + assiette(r.X, p, em, r.f ?? ARABE); s += surligner(o.marques?.[`${u.s}:${r.n}`] ?? [], X, x0, base, em) + posee(X, x0, base, em, r.f); }); }
+      if (r.s === "phrase") { const [x0, x1] = PHRASE.table; s += (r.f ? "" : rect(G, y, M - G, H1, c.bande)) + ligne; const B1 = assises(r.X, r.R, y, H1, r.em, r.f); r.R.forEach((q, j) => { const em = r.em, X = poser(r, q, 0, x0, x1, traitsDe(livre)), base = B1[j]; s += surligner(o.marques?.[`${u.s}:${r.n}`] ?? [], X, x0, base, em) + posee(X, x0, base, em, r.f); }); }
       else { if (r.vue) { s += rect(G, y, M - G, H1, c.autre); vues = true; } s += ligne + cases(r, G, M, y, H1, lettres.includes(r) ? em1 : em2, o.marques?.[`${u.s}:${r.n}`]); }
       s += t(String(r.n), (M + DR) / 2, y + H1 / 2 + 11, 31, c.surLavis, { g: 700 });
     }
     y += H1;
   });
-  s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" }); return s + pied(o.n, undefined, dire(o.sansPoints, u, a, b));
+  s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" }); return s + pied(o.n, undefined, dire(o.sansPoints, u, a, b), true);
 };
 
 /** Une page des chapitres 6 et 7. Une syllabe est dans une case ; un mot du Coran a sa bande à lui ; un verset entier est d'un trait, sur une seule bande ; une phrase à nous est sur un fond blanc. */
@@ -187,8 +199,8 @@ const pageBandes = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Rest
       // Chaque mot sur sa bande, d'autant plus large que le mot est long ; la première porte aussi le numéro de la ligne.
       const W = r.X.map((x) => large(x.slice(1)) * em2), reste = (libre(r) - W.reduce((n, w) => n + w, 0)) / W.length, base = milieu(y, H1, em2, r.X.map((x) => x.slice(1))); let x1 = B; r.X.forEach((x, i) => { const l = W[i] + reste, d = i ? x1 : BD; s += coins(x1 - l, y, d - x1 + l, H1, [26, 26, 26, 26], coul) + surMot(x.slice(1), i, E, x1 - l / 2, base, em2, fondR) + lettre(x, x1 - l / 2, base, em2); x1 -= l + P.e; }); s += numero(r.n, N, y + H1 / 2, sur);
     } else if (r.s === "phrase") {
-      const [x0, x1] = PHRASE.bande, em = r.em, p = H1 / r.R.length; s += (r.f ? rect(BG, y, BD - BG, H1, c.fond, 30, `stroke="${c.filet}" stroke-width="2.4"`) : rect(BG, y, BD - BG, H1, coul, 30)) + numero(r.n, N, y + H1 / 2, r.f ? c.surLavis : sur);
-      r.R.forEach((q, j) => { const X = poser(r, q, finVerset(livre, u, r.v), x0, x1, traitsDe(livre)), base = y + (j + 0.5) * p + assiette(r.X, p, em, r.f ?? ARABE); s += surligner(E, X, x0, base, em, fondR) + posee(X, x0, base, em, r.f); });
+      const [x0, x1] = PHRASE.bande, em = r.em, B1 = assises(r.X, r.R, y, H1 - (r.fin ? PLACE_FIN : 0), em, r.f); s += (r.f ? rect(BG, y, BD - BG, H1, c.fond, 30, `stroke="${c.filet}" stroke-width="2.4"`) : rect(BG, y, BD - BG, H1, coul, 30)) + numero(r.n, N, y + H1 / 2, r.f ? c.surLavis : sur);
+      r.R.forEach((q, j) => { const X = poser(r, q, finVerset(livre, u, r.v), x0, x1, traitsDe(livre)), base = B1[j]; s += surligner(E, X, x0, base, em, fondR) + posee(X, x0, base, em, r.f); }); if (r.fin) s += t(FIN, x0 + 8, y + H1 - 24, 27, sur, { a: "start", g: 600 });
     }
     y += H1 + P.e;
   }
@@ -200,10 +212,10 @@ const pageAlphabet = (u: Unite, n: number) => {
   const y0 = 108, T = 62, h = 203, l = (DR - G) / 4, Z = "\u200d", R = u.lignes.map((x) => x.split(" ")), em = Math.min(118, ...R.map((X) => (142 * 0.9) / haute(X))), formes = (x: string) => ("ادذرزو".includes(x) ? [x, Z + x, Z + x] : [x + Z, Z + x + Z, Z + x]);
   let s = cadre() + reperes(endroit("lettres", u), u.titre!) + coins(G, y0, DR - G, T + 7 * h, [16, 16, 16, 16], c.fond) + coins(G, y0, DR - G, T, [16, 16, 0, 0], c.lavis) + t("La lettre, puis au début, au milieu et à la fin d'un mot", 500, y0 + 41, 28, c.surLavis, { g: 700 });
   for (let i = 0; i < 7; i++) s += trait(G, y0 + T + i * h, DR, y0 + T + i * h, c.filet); for (let i = 1; i < 4; i++) s += trait(G + i * l, y0 + T, G + i * l, y0 + T + 7 * h, c.filet);
-  R.forEach((X, r) => X.forEach((x, k) => { const cx = DR - (k + 0.5) * l, y = y0 + T + r * h; s += lettre(x, cx, milieu(y + 2, 142, em, X), em) + trait(cx - 82, y + 144, cx + 82, y + 144, c.filet, 1.6) + formes(x).map((f, j) => lettre(f, cx + 64 - j * 64, y + 174, 50, c.accent)).join(""); }));
+  R.forEach((X, r) => X.forEach((x, k) => { const cx = DR - (k + 0.5) * l, y = y0 + T + r * h; s += lettre(x, cx, milieu(y + 2, 134, em, X), em) + formes(x).map((f, j) => lettre(f, cx + 64 - j * 64, y + 174, 50, c.accent)).join(""); }));
   return s + rect(G, y0, DR - G, T + 7 * h, "none", 16, `stroke="${c.violet}" stroke-width="3"`) + pied(n);
 };
-/** La première page des sourates courtes : les dix-sept sourates des bases, dans l'ordre où on les apprend. L'enseignant en montre une, l'élève la récite. */
+/** Après l'annonce des sourates courtes : les dix-sept sourates des bases, dans l'ordre où on les apprend. L'enseignant en montre une, l'élève la récite. */
 const pageNoms = (u: Unite, n: number) => {
   const y0 = 108, T = 62, h = 237, l = (DR - G) / 3, N = u.noms!, em = Math.min(84, ...N.map(([, x]) => (l * 0.78) / large(x)));
   let s = cadre() + reperes(NOM.sourates, u.titre!) + coins(G, y0, DR - G, T + 6 * h, [16, 16, 16, 16], c.fond) + coins(G, y0, DR - G, T, [16, 16, 0, 0], c.lavis) + t("L'enseignant montre une sourate, l'élève la récite", 500, y0 + 41, 28, c.surLavis, { g: 700 });

@@ -1,10 +1,11 @@
 // Le carnet : ce que l'application sait de la lecture de chacun, la meme chose
 // pour les livres, le Coran, la carte « Reprendre » et les couvertures.
 //
-// Tout s'ecrit d'abord sur l'appareil, puis sur le compte. La lecture la plus
-// recente gagne. Sans reseau, une place attend ici et part a la prochaine
-// occasion. Regarder n'ecrit rien : seul un document ouvert ([LectureOuverte])
-// garde une place, et c'est lui qui dit quand.
+// Tout s'ecrit d'abord sur l'appareil, puis sur le compte, qui dit toujours avant
+// ce qu'il garde : une page lue ailleurs ne s'efface pas sans avoir ete vue. La
+// lecture la plus recente gagne. Sans reseau, une place attend ici et part a la
+// prochaine occasion. Regarder n'ecrit rien : seul un document ouvert
+// ([LectureOuverte]) garde une place, et c'est lui qui dit quand.
 
 import 'dart:async';
 import 'dart:convert';
@@ -90,10 +91,6 @@ final Provider<String?> _compteProvider = Provider<String?>((Ref ref) {
 /// y a 3 jours ».
 final DateTime placeSansDate = DateTime.utc(2026, 12, 24);
 
-/// L'heure de l'appareil, fixee par les essais.
-final Provider<DateTime Function()> horlogeDuCarnetProvider =
-    Provider<DateTime Function()>((Ref _) => DateTime.now);
-
 /// Porte le carnet, le garde sur l'appareil et l'echange avec le compte.
 class ControleurCarnet extends Notifier<CarnetLecture> {
   String? _compte;
@@ -108,28 +105,33 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
 
   bool _bibliothequeAEnvoyer = false;
 
+  /// La derniere place partie d'ici, par personne et par document : que le compte
+  /// la rende ne dit rien de neuf, meme si sa reponse s'etait perdue.
+  final Map<(String?, String), PlaceLecture> _parties =
+      <(String?, String), PlaceLecture>{};
+
   /// Les documents ouverts, et ceux qui se sont fermes sur une page qu'on ne
   /// peut pas encore ecrire.
   final List<LectureOuverte> _ouvertes = <LectureOuverte>[];
 
-  /// Le rang du dernier echange parti avec le compte.
+  /// Le rang du dernier echange commence avec le compte.
   int _rang = 0;
-
-  /// Quand le compte a repondu, ou s'est tu, pour la derniere fois.
-  DateTime? _entendu;
   bool _aRefaire = false;
   Future<void>? _echanges;
   Timer? _envoi;
+
+  /// Fini quand l'appareil a dit ce qu'il garde.
   Completer<void> _appareil = Completer<void>();
+  bool _aGarder = false;
 
   @override
   CarnetLecture build() {
     _compte = ref.watch(_compteProvider);
     final int tour = ++_tour;
     _sansNom.clear();
-    _bibliothequeAEnvoyer = _aRefaire = false;
+    _parties.clear();
+    _bibliothequeAEnvoyer = _aRefaire = _aGarder = false;
     _echanges = null;
-    _entendu = null;
     final Completer<void> appareil = _appareil = Completer<void>();
     ref.onDispose(() {
       _envoi?.cancel();
@@ -149,20 +151,12 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
 
   bool _nomme(String? enfant) => state.nomme(enfant);
 
-  /// Vrai quand ce que le compte a dit date : la personne a pu lire ailleurs
-  /// depuis.
-  bool get _aRedemander =>
-      _entendu == null ||
-      ref.read(horlogeDuCarnetProvider)().difference(_entendu!) >
-          AppDelais.nouvellesDuCompte;
-
   /// Un document s'ouvre, pour la personne qu'on a choisie
   /// ([choixDuLecteurProvider]) ; le compte se relit. Les regles :
   /// [LectureOuverte].
   ///
   /// [asseoir] : on en sait plus, et rien n'est tourne ; l'ecran va ou en est la
-  /// personne. [proposer] : une page est deja tournee, celle-ci a ete lue
-  /// ailleurs.
+  /// personne. [proposer] : il reste a sa page, et celle-ci a ete lue ailleurs.
   LectureOuverte ouvrir(
     String ressource, {
     void Function()? asseoir,
@@ -181,6 +175,7 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
       if (!avant._fermee || !avant._memeQue(lecture)) continue;
       lecture
         .._retenue = avant._retenue
+        .._sansVoir = avant._sansVoir
         .._mode = avant._mode;
       _ouvertes.remove(avant);
     }
@@ -201,22 +196,25 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
 
   /// La personne vient de lire a cet endroit : sa place est sur l'appareil tout
   /// de suite, sur le compte apres [AppDelais.envoiDeLaPlace] sans autre page.
-  /// [lecteur] : l'enfant avec qui un parent lit. Un ecran ne l'appelle pas :
+  /// [lecteur] : l'enfant avec qui un parent lit. [sansVoir] : elle n'avait pas vu
+  /// ce que le compte garde ; il se montre d'abord. Un ecran ne l'appelle pas :
   /// [LectureOuverte.garder] sait quand une page peut s'ecrire.
   @visibleForTesting
-  void noter(PlaceLecture place, {String? lecteur}) {
+  void noter(PlaceLecture place, {String? lecteur, bool sansVoir = false}) {
     final LectureDe lecture = state.de(lecteur);
-    final DateTime? avant = lecture.places[place.ressource]?.le;
+    final PlaceLecture? avant = lecture.places[place.ressource];
     final DateTime lue = place.le.toUtc();
-    final PlaceLecture neuve = place.avec(
-      // Sur un appareil dont l'horloge retarde, cette lecture reste la plus
-      // recente.
-      le: avant == null || lue.isAfter(avant)
-          ? lue
-          : avant.add(const Duration(microseconds: 1000)),
-      avecUnParent: lecteur != null,
-      aEnvoyer: true,
-    );
+    final PlaceLecture? compte = avant?.duCompte;
+    final PlaceLecture neuve = place
+        .avec(
+          // Sur un appareil dont l'horloge retarde, cette lecture reste la plus
+          // recente.
+          le: avant == null || lue.isAfter(avant.le)
+              ? lue
+              : avant.le.add(const Duration(microseconds: 1000)),
+          avecUnParent: lecteur != null,
+        )
+        .enAttente(vue: sansVoir ? avant?.vue : compte, compte: compte);
     state = state._poser(
       lecture.avec(
         places: <String, PlaceLecture>{
@@ -311,6 +309,7 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
     }
     if (!_vaut(tour)) return;
     if (!_appareil.isCompleted) _appareil.complete();
+    if (_aGarder) _garder();
     await relire();
   }
 
@@ -368,8 +367,10 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
   }
 
   void _garder() {
+    // Ce qu'il garde se lit d'abord : ecrire maintenant l'effacerait.
+    _aGarder = !_appareil.isCompleted;
     final StockagePreferences? stockage = _stockage;
-    if (stockage == null || _compte == null) return;
+    if (_aGarder || stockage == null || _compte == null) return;
     Map<String, Object?> garde(LectureDe l) => <String, Object?>{
       'places': <Map<String, Object?>>[
         for (final PlaceLecture p in l.places.values) p.enGarde(),
@@ -399,62 +400,77 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
 
   // Avec le compte ------------------------------------------------------------
 
-  /// Envoie ce qui attend et recoit ce que le compte garde, aussi souvent qu'on
+  /// Recoit ce que le compte garde et envoie ce qui attend, aussi souvent qu'on
   /// l'a demande, un echange a la fois.
   Future<void> _echanger(int tour) async {
     await _appareil.future;
     while (_aRefaire && _vaut(tour)) {
       _aRefaire = false;
       await _unEchange(tour, ++_rang);
-      if (_vaut(tour)) _entendu = ref.read(horlogeDuCarnetProvider)();
     }
     if (tour == _tour) _echanges = null;
   }
 
+  /// Le compte dit d'abord ce qu'il garde ; ce qui attend ne part qu'apres, et
+  /// jamais une page qui effacerait celle lue ailleurs ([PlaceLecture.ailleurs]).
   /// Un echec ne perd rien et ne dit rien : la lecture n'est jamais coupee.
   Future<void> _unEchange(int tour, int rang) async {
     _envoi?.cancel();
-    final PortMaLecture port = ref.read(portMaLectureProvider);
-    final String? rangement = _bibliothequeAEnvoyer ? state.bibliotheque : null;
-    final _Envoi mien = _Envoi.de(state.moi);
-    final ReponseLecture? rendu;
-    try {
-      rendu = _compte == null
-          ? null
-          : await port.echanger(
-              places: mien.places,
-              mode: mien.mode,
-              bibliotheque: rangement,
-            );
-    } on Object catch (erreur) {
-      journalDev('lecture non echangee avec le compte : $erreur');
+    if (_compte == null) return _recevoir(rang, null, const _Envoi.rien(null));
+    if (!await _demander(tour, rang, const _Envoi.rien(null))) {
       if (!_vaut(tour)) return;
       for (final LectureOuverte l in _ouvertes.toList()) {
         l._renoncer(rang);
       }
       return;
     }
-    if (!_vaut(tour)) return;
-    if (rendu != null && state.bibliotheque == rangement) {
+    for (final String? lecteur in <String?>[
+      null,
+      for (final LectureDe e in state.enfants) e.id,
+    ]) {
+      final _Envoi envoi = _Envoi.de(
+        state.de(lecteur),
+        bibliotheque: lecteur == null && _bibliothequeAEnvoyer
+            ? state.bibliotheque
+            : null,
+      );
+      if (envoi.vide) continue;
+      await _demander(tour, rang, envoi);
+      if (!_vaut(tour)) return;
+    }
+  }
+
+  /// Envoie [envoi] et garde la reponse. Faux quand le compte n'a pas repondu, ou
+  /// que ce n'est pas lui.
+  Future<bool> _demander(int tour, int rang, _Envoi envoi) async {
+    final ReponseLecture? rendu;
+    for (final PlaceLecture p in envoi.places) {
+      _parties[(envoi.lecteur, p.ressource)] = p;
+    }
+    try {
+      rendu = await ref
+          .read(portMaLectureProvider)
+          .echanger(
+            places: envoi.places,
+            mode: envoi.mode,
+            bibliotheque: envoi.bibliotheque,
+            lecteur: envoi.lecteur,
+          );
+      if (rendu?.lecture.id case final String id
+          when id != (envoi.lecteur ?? _compte)) {
+        throw StateError("la lecture d'un autre");
+      }
+    } on Object catch (erreur) {
+      journalDev('lecture non echangee avec le compte : $erreur');
+      return false;
+    }
+    if (!_vaut(tour)) return false;
+    if (envoi.bibliotheque != null &&
+        state.bibliotheque == envoi.bibliotheque) {
       _bibliothequeAEnvoyer = false;
     }
-    _recevoir(rang, rendu, mien);
-    for (final LectureDe enfant in state.enfants) {
-      final _Envoi envoi = _Envoi.de(enfant);
-      if (envoi.vide) continue;
-      try {
-        final ReponseLecture? sien = await port.echanger(
-          places: envoi.places,
-          mode: envoi.mode,
-          lecteur: enfant.id,
-        );
-        if (!_vaut(tour)) return;
-        _recevoir(rang, sien, envoi);
-      } on Object catch (erreur) {
-        journalDev("lecture d'un enfant non echangee : $erreur");
-        if (!_vaut(tour)) return;
-      }
-    }
+    _recevoir(rang, rendu, envoi);
+    return rendu != null;
   }
 
   /// Garde la reponse a l'echange [rang], et la dit a chaque document ouvert ;
@@ -497,7 +513,7 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
   }
 
   /// Ce que le compte garde, avec ce qui n'est pas encore parti d'ici.
-  static LectureDe _reunir(LectureDe ici, LectureDe compte, _Envoi envoi) {
+  LectureDe _reunir(LectureDe ici, LectureDe compte, _Envoi envoi) {
     final bool modeAttend = ici.modeAEnvoyer && ici.mode != envoi.mode;
     return LectureDe(
       id: envoi.lecteur,
@@ -519,7 +535,7 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
 
   /// De la place d'ici et de celle du compte, la lecture la plus recente. Celle
   /// d'ici est arrivee quand il rend le meme endroit ; sinon elle attend encore.
-  static PlaceLecture _laPlusRecente(
+  PlaceLecture _laPlusRecente(
     PlaceLecture? ici,
     PlaceLecture compte,
     _Envoi envoi,
@@ -527,7 +543,11 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
     if (ici == null) return compte;
     final bool meme = ici.memeEndroitQue(compte);
     final bool arrivee = meme && envoi.porte(ici);
-    if (ici.aEnvoyer && !arrivee && ici.le.isAfter(compte.le)) return ici;
+    if (ici.aEnvoyer && !arrivee && ici.le.isAfter(compte.le)) {
+      final PlaceLecture? partie = _parties[(envoi.lecteur, compte.ressource)];
+      final bool dIci = partie?.memeEndroitQue(compte) ?? false;
+      return ici.enAttente(vue: dIci ? compte : ici.vue, compte: compte);
+    }
     // On en sait parfois plus que lui : la page du Coran d'un adulte.
     return meme ? compte.avec(page: ici.page, zoom: ici.zoom) : compte;
   }
@@ -535,18 +555,18 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
 
 /// Un document ouvert, un livre ou le Coran, sous les yeux d'une personne : ce
 /// qui s'ecrit de sa lecture, et quand. Quatre regles, posees ici et nulle part
-/// ailleurs (pilote, 25/12/2026, apres trois relectures qui trouvaient encore une
+/// ailleurs (pilote, 25/12/2026, apres quatre relectures qui trouvaient encore une
 /// place perdue) :
 ///
 /// 1. **Ouvrir n'ecrit rien.** Une place s'ecrit quand la personne a tourne ou
 ///    choisi une page ([tourner]) et s'y est arretee ([garder]). Regarder,
 ///    fermer, changer la taille, revenir a l'application : non.
-/// 2. **Le compte est relu a chaque ouverture**, et quand sa derniere reponse
-///    date ([AppDelais.nouvellesDuCompte]). Rien ne s'ecrit avant la suivante, ou
-///    son echec : la page tournee entre-temps attend.
+/// 2. **Le compte parle d'abord.** Il est relu a chaque ouverture, et avant chaque
+///    envoi. La page tournee est sur l'appareil tout de suite ; sans reponse, elle
+///    y attend.
 /// 3. **Une page lue ailleurs ne s'efface pas sans avoir ete vue.** Rien n'est
-///    tourne : on y va. Sinon elle se propose, et seule une page tournee apres
-///    cela s'ecrit.
+///    tourne : on y va. Sinon elle se propose, et la page d'ici reste ici ; rien ne
+///    part avant qu'une page soit tournee apres cela.
 /// 4. **Tout reste a la personne de l'ouverture** : au compte connecte alors, et a
 ///    l'enfant que son parent avait choisi. Tant que le compte ne l'a pas nomme,
 ///    rien ne s'ecrit, ni pour lui ni pour son parent.
@@ -579,11 +599,22 @@ class LectureOuverte {
   /// de lui-meme.
   bool _tournee = false;
 
-  /// Vrai quand elle l'a ete depuis la derniere page lue ailleurs : elle s'ecrit.
+  /// Vrai quand la page sous ses yeux est a garder : elle l'a tournee, en lisant
+  /// pour la personne de l'ouverture.
   bool _compte = false;
+
+  /// Vrai quand elle l'est deja.
+  bool _gardee = false;
+
+  /// Vrai quand elle l'a tournee sans avoir vu ce qui a ete lu ailleurs.
+  bool _sansVoir = false;
+
+  /// Quand a ete lue ailleurs la derniere page qu'on lui a montree.
+  DateTime? _montree;
   bool _fermee = false;
 
-  /// La page a ecrire, et l'affichage choisi, des qu'on le peut.
+  /// La page lue avec un enfant que le compte n'a pas encore nomme, et
+  /// l'affichage choisi : a ecrire des qu'il l'a fait.
   PlaceLecture? _retenue;
   String? _mode;
 
@@ -621,18 +652,27 @@ class LectureOuverte {
     );
   }
 
-  /// La personne vient de tourner, ou de choisir, une page.
-  void tourner() {
+  /// L'ecran vient de lui montrer [place], que l'appareil savait deja du compte.
+  void montree(PlaceLecture place) {
+    if (!place.aEnvoyer) _montree = place.le;
+  }
+
+  /// La personne vient de tourner, ou de choisir, une page. [sansVoir] : l'ecran
+  /// n'a pas encore pu lui montrer ou elle en etait.
+  void tourner({bool sansVoir = false}) {
     _tournee = _compte = true;
-    _redemander();
+    _gardee = false;
+    // Le carnet connait peut-etre deja une page lue ailleurs ; pas elle.
+    final PlaceLecture? la = _sue?.ailleurs;
+    _sansVoir = sansVoir || la != null && la.le != _montree;
   }
 
   /// Elle s'est arretee a [place]. Faux quand rien n'est tourne : rien ne se
   /// garde.
   bool garder(PlaceLecture place) {
     if (!_compte || !_vit) return false;
-    _redemander();
     _retenue = place;
+    _gardee = true;
     _ecrire();
     // Le compte ne repondait pas : on lui redemande qui est cet enfant.
     if (_retenue != null && _attendu == null) _carnet._planifier();
@@ -670,67 +710,65 @@ class LectureOuverte {
     });
   }
 
-  /// Le document est peut-etre reste sous ses yeux pendant qu'elle lisait
-  /// ailleurs : on ne garde rien sur une vieille reponse.
-  void _redemander() {
-    if (_vit && _attendu == null && _carnet._aRedemander) _relire();
-  }
-
   void _relire() {
     _attendu = _carnet._rang + 1;
     unawaited(_carnet.relire());
   }
 
-  /// Le compte vient de repondre a l'echange [rang] ; [avant] : la place qu'on
-  /// connaissait jusque-la.
-  void _apprendre(int rang, PlaceLecture? avant) {
-    final bool enOuvrant = _attendu != null;
-    PlaceLecture? connue = avant;
+  /// Le compte vient de repondre pendant l'echange [rang] ; [connue] : la place
+  /// qu'on connaissait jusque-la.
+  void _apprendre(int rang, PlaceLecture? connue) {
+    final bool aller = _attendu != null && !_tournee;
+    PlaceLecture? avant = connue;
     if (rang >= (_attendu ?? 0)) {
       _attendu = null;
       if (!_nomme) {
         // Il ne lit pas pour cet enfant : la personne lit pour elle-meme, et ce
         // qu'elle croyait lire avec lui n'est a personne.
         _enfant = _mode = null;
-        connue = _retenue = null;
+        avant = _retenue = null;
         _compte = false;
       }
     }
+    // Une page lue ailleurs : plus recente que celle d'ici, ou celle d'ici attend
+    // qu'on l'ait vue.
     final PlaceLecture? sue = _sue;
-    final bool ailleurs = sue != null && sue.luDepuis(connue);
-    if (ailleurs) {
-      _compte = false;
-      _retenue = null;
+    final PlaceLecture? la = sue?.ailleurs ?? sue;
+    final bool neuve =
+        la != null &&
+        la.le != _montree &&
+        (!identical(la, sue) || la.luDepuis(avant));
+    if (neuve) {
+      _montree = la.le;
+      _sansVoir = true;
+      _compte = _compte && _tournee && !_gardee;
     }
     _ecrire();
     _finir();
     if (_fermee) return _oublier();
-    if (enOuvrant && !_tournee) {
-      _asseoir?.call();
-    } else if (ailleurs) {
-      _proposer?.call(sue);
-    }
+    if (aller) _asseoir?.call();
+    // C'est peut-etre la qu'il vient d'aller.
+    if (neuve && !(aller && identical(la, _sue))) _proposer?.call(la);
   }
 
   /// Le compte n'a pas repondu a l'echange [rang] : on ne l'attend plus.
   void _renoncer(int rang) {
     if (rang < (_attendu ?? 0)) return;
     _attendu = null;
-    _ecrire();
     _finir();
     if (_fermee) _oublier();
   }
 
-  /// Ecrit ce qui attend, quand on sait ce que le compte garde, et pour qui.
+  /// Ecrit ce qui attend, quand on sait pour qui.
   void _ecrire() {
     if (!_nomme) return;
     if (_mode case final String mode) {
       _mode = null;
       _carnet.choisirMode(mode, lecteur: _enfant);
     }
-    if (_retenue case final PlaceLecture place when _attendu == null) {
+    if (_retenue case final PlaceLecture place) {
       _retenue = null;
-      _carnet.noter(place, lecteur: _enfant);
+      _carnet.noter(place, lecteur: _enfant, sansVoir: _sansVoir);
     }
   }
 
@@ -748,27 +786,27 @@ class LectureOuverte {
 /// connectee.
 @immutable
 class _Envoi {
-  const _Envoi._(this.lecteur, this.places, this.mode);
+  /// Ce qui attend pour [l] ; une page qui en effacerait une autre reste.
+  _Envoi.de(LectureDe l, {this.bibliotheque})
+    : lecteur = l.id,
+      places = l.places.values
+          .where((PlaceLecture p) => p.aEnvoyer && p.ailleurs == null)
+          .take(MaLectureSupabase.placesParEnvoi)
+          .toList(),
+      mode = l.modeAEnvoyer ? l.mode : null;
 
-  _Envoi.de(LectureDe l)
-    : this._(
-        l.id,
-        l.places.values
-            .where((PlaceLecture p) => p.aEnvoyer)
-            .take(MaLectureSupabase.placesParEnvoi)
-            .toList(),
-        l.modeAEnvoyer ? l.mode : null,
-      );
-
-  /// Rien n'est parti pour [lecteur].
-  const _Envoi.rien(String? lecteur)
-    : this._(lecteur, const <PlaceLecture>[], null);
+  /// Rien ne part pour [lecteur] : on demande ce que le compte garde.
+  const _Envoi.rien(this.lecteur)
+    : places = const <PlaceLecture>[],
+      mode = null,
+      bibliotheque = null;
 
   final String? lecteur;
   final List<PlaceLecture> places;
   final String? mode;
+  final String? bibliotheque;
 
-  bool get vide => places.isEmpty && mode == null;
+  bool get vide => places.isEmpty && mode == null && bibliotheque == null;
 
   /// Vrai quand [place] elle-meme est partie, pas une plus recente.
   bool porte(PlaceLecture place) =>

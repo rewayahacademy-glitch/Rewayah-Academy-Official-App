@@ -637,13 +637,13 @@
 "seance": 7,
 "code": "R7",
 "ligne": 8,
-"mots": "وَفَوۡقَ كُلِّ ذِي عِلۡمٍ عَلِيمࣱ",
-"sorte": "phrase",
-"verset": "12:76",
-"de": 29,
-"a": 33,
-"sur": 33,
-"avant": "دَرَجَٰتࣲ مَّن نَّشَآءُۗ",
+"mots": "عَلَّمَ ٱلۡإِنسَٰنَ مَا لَمۡ يَعۡلَمۡ",
+"sorte": "verset",
+"verset": "96:5",
+"de": 1,
+"a": 5,
+"sur": 5,
+"avant": "",
 "apres": ""
 },
 {
@@ -1313,13 +1313,13 @@
 "seance": 18,
 "code": "R10",
 "ligne": 9,
-"mots": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ صَلُّواْ عَلَيۡهِ وَسَلِّمُواْ تَسۡلِيمًا",
-"sorte": "phrase",
-"verset": "33:56",
-"de": 7,
-"a": 13,
-"sur": 13,
-"avant": "يُصَلُّونَ عَلَى ٱلنَّبِيِّۚ",
+"mots": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ ٱذۡكُرُواْ ٱللَّهَ ذِكۡرࣰا كَثِيرࣰا",
+"sorte": "verset",
+"verset": "33:41",
+"de": 1,
+"a": 7,
+"sur": 7,
+"avant": "",
 "apres": ""
 },
 {
@@ -1353,7 +1353,7 @@
 {
 "livre": "sourates",
 "seance": 1,
-"code": "L1",
+"code": "L48",
 "ligne": 1,
 "mots": "تَبَّتۡ يَدَآ أَبِي لَهَبࣲ وَتَبَّ",
 "sorte": "verset",
@@ -1367,7 +1367,7 @@
 {
 "livre": "sourates",
 "seance": 1,
-"code": "L1",
+"code": "L48",
 "ligne": 2,
 "mots": "مَآ أَغۡنَىٰ عَنۡهُ مَالُهُۥ وَمَا كَسَبَ",
 "sorte": "verset",
@@ -1381,7 +1381,7 @@
 {
 "livre": "sourates",
 "seance": 1,
-"code": "L1",
+"code": "L48",
 "ligne": 3,
 "mots": "سَيَصۡلَىٰ نَارࣰا ذَاتَ لَهَبࣲ",
 "sorte": "verset",
@@ -1395,7 +1395,7 @@
 {
 "livre": "sourates",
 "seance": 1,
-"code": "L1",
+"code": "L48",
 "ligne": 4,
 "mots": "وَٱمۡرَأَتُهُۥ حَمَّالَةَ ٱلۡحَطَبِ",
 "sorte": "verset",
@@ -1409,7 +1409,7 @@
 {
 "livre": "sourates",
 "seance": 1,
-"code": "L1",
+"code": "L48",
 "ligne": 5,
 "mots": "فِي جِيدِهَا حَبۡلࣱ مِّن مَّسَدِۭ",
 "sorte": "verset",
@@ -1423,7 +1423,7 @@
 {
 "livre": "sourates",
 "seance": 2,
-"code": "L2",
+"code": "L49",
 "ligne": 1,
 "mots": "إِذَا جَآءَ نَصۡرُ ٱللَّهِ وَٱلۡفَتۡحُ",
 "sorte": "verset",
@@ -1437,7 +1437,7 @@
 {
 "livre": "sourates",
 "seance": 2,
-"code": "L2",
+"code": "L49",
 "ligne": 2,
 "mots": "وَرَأَيۡتَ ٱلنَّاسَ يَدۡخُلُونَ فِي دِينِ ٱللَّهِ أَفۡوَاجࣰا",
 "sorte": "verset",
@@ -1451,7 +1451,7 @@
 {
 "livre": "sourates",
 "seance": 2,
-"code": "L2",
+"code": "L49",
 "ligne": 3,
 "mots": "فَسَبِّحۡ بِحَمۡدِ رَبِّكَ وَٱسۡتَغۡفِرۡهُۚ إِنَّهُۥ كَانَ تَوَّابَۢا",
 "sorte": "verset",
@@ -1465,7 +1465,7 @@
 {
 "livre": "sourates",
 "seance": 3,
-"code": "R1",
+"code": "R12",
 "ligne": 1,
 "mots": "قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ",
 "sorte": "verset",
@@ -1480,7 +1480,7 @@
 {
 "livre": "sourates",
 "seance": 3,
-"code": "R1",
+"code": "R12",
 "ligne": 2,
 "mots": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ",
 "sorte": "verset",
@@ -1495,7 +1495,7 @@
 {
 "livre": "sourates",
 "seance": 3,
-"code": "R1",
+"code": "R12",
 "ligne": 3,
 "mots": "قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
 "sorte": "verset",
@@ -1510,7 +1510,7 @@
 {
 "livre": "sourates",
 "seance": 3,
-"code": "R1",
+"code": "R12",
 "ligne": 4,
 "mots": "إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ نَسۡتَعِينُ",
 "sorte": "verset",
@@ -1524,7 +1524,7 @@
 {
 "livre": "sourates",
 "seance": 3,
-"code": "R1",
+"code": "R12",
 "ligne": 5,
 "mots": "وَرَأَيۡتَ ٱلنَّاسَ يَدۡخُلُونَ فِي دِينِ ٱللَّهِ أَفۡوَاجࣰا",
 "sorte": "verset",
@@ -1538,7 +1538,7 @@
 {
 "livre": "sourates",
 "seance": 3,
-"code": "R1",
+"code": "R12",
 "ligne": 6,
 "mots": "تَبَّتۡ يَدَآ أَبِي لَهَبࣲ وَتَبَّ",
 "sorte": "verset",
@@ -1552,7 +1552,7 @@
 {
 "livre": "sourates",
 "seance": 4,
-"code": "L3",
+"code": "L50",
 "ligne": 1,
 "mots": "قُلۡ يَٰٓأَيُّهَا ٱلۡكَٰفِرُونَ",
 "sorte": "verset",
@@ -1567,7 +1567,7 @@
 {
 "livre": "sourates",
 "seance": 4,
-"code": "L3",
+"code": "L50",
 "ligne": 2,
 "mots": "لَآ أَعۡبُدُ مَا تَعۡبُدُونَ",
 "sorte": "verset",
@@ -1581,7 +1581,7 @@
 {
 "livre": "sourates",
 "seance": 4,
-"code": "L3",
+"code": "L50",
 "ligne": 3,
 "mots": "وَلَآ أَنتُمۡ عَٰبِدُونَ مَآ أَعۡبُدُ",
 "sorte": "verset",
@@ -1595,7 +1595,7 @@
 {
 "livre": "sourates",
 "seance": 4,
-"code": "L3",
+"code": "L50",
 "ligne": 4,
 "mots": "وَلَآ أَنَا۠ عَابِدࣱ مَّا عَبَدتُّمۡ",
 "sorte": "verset",
@@ -1609,7 +1609,7 @@
 {
 "livre": "sourates",
 "seance": 4,
-"code": "L3",
+"code": "L50",
 "ligne": 5,
 "mots": "وَلَآ أَنتُمۡ عَٰبِدُونَ مَآ أَعۡبُدُ",
 "sorte": "verset",
@@ -1623,7 +1623,7 @@
 {
 "livre": "sourates",
 "seance": 4,
-"code": "L3",
+"code": "L50",
 "ligne": 6,
 "mots": "لَكُمۡ دِينُكُمۡ وَلِيَ دِينِ",
 "sorte": "verset",
@@ -1722,7 +1722,7 @@
 {
 "livre": "sourates",
 "seance": 6,
-"code": "L4",
+"code": "L51",
 "ligne": 1,
 "mots": "إِنَّآ أَعۡطَيۡنَٰكَ ٱلۡكَوۡثَرَ",
 "sorte": "verset",
@@ -1736,7 +1736,7 @@
 {
 "livre": "sourates",
 "seance": 6,
-"code": "L4",
+"code": "L51",
 "ligne": 2,
 "mots": "فَصَلِّ لِرَبِّكَ وَٱنۡحَرۡ",
 "sorte": "verset",
@@ -1750,7 +1750,7 @@
 {
 "livre": "sourates",
 "seance": 6,
-"code": "L4",
+"code": "L51",
 "ligne": 3,
 "mots": "إِنَّ شَانِئَكَ هُوَ ٱلۡأَبۡتَرُ",
 "sorte": "verset",
@@ -1764,7 +1764,7 @@
 {
 "livre": "sourates",
 "seance": 7,
-"code": "R2",
+"code": "R13",
 "ligne": 1,
 "mots": "قُلۡ يَٰٓأَيُّهَا ٱلۡكَٰفِرُونَ",
 "sorte": "verset",
@@ -1779,7 +1779,7 @@
 {
 "livre": "sourates",
 "seance": 7,
-"code": "R2",
+"code": "R13",
 "ligne": 2,
 "mots": "قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ",
 "sorte": "verset",
@@ -1794,7 +1794,7 @@
 {
 "livre": "sourates",
 "seance": 7,
-"code": "R2",
+"code": "R13",
 "ligne": 3,
 "mots": "لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ",
 "sorte": "verset",
@@ -1808,7 +1808,7 @@
 {
 "livre": "sourates",
 "seance": 7,
-"code": "R2",
+"code": "R13",
 "ligne": 4,
 "mots": "وَرَأَيۡتَ ٱلنَّاسَ يَدۡخُلُونَ فِي دِينِ ٱللَّهِ أَفۡوَاجࣰا",
 "sorte": "verset",
@@ -1822,7 +1822,7 @@
 {
 "livre": "sourates",
 "seance": 7,
-"code": "R2",
+"code": "R13",
 "ligne": 5,
 "mots": "وَلَآ أَنَا۠ عَابِدࣱ مَّا عَبَدتُّمۡ",
 "sorte": "verset",
@@ -1836,7 +1836,7 @@
 {
 "livre": "sourates",
 "seance": 7,
-"code": "R2",
+"code": "R13",
 "ligne": 6,
 "mots": "إِنَّآ أَعۡطَيۡنَٰكَ ٱلۡكَوۡثَرَ",
 "sorte": "verset",
@@ -1850,7 +1850,7 @@
 {
 "livre": "sourates",
 "seance": 8,
-"code": "L5",
+"code": "L52",
 "ligne": 1,
 "mots": "أَرَءَيۡتَ ٱلَّذِي يُكَذِّبُ بِٱلدِّينِ",
 "sorte": "verset",
@@ -1864,7 +1864,7 @@
 {
 "livre": "sourates",
 "seance": 8,
-"code": "L5",
+"code": "L52",
 "ligne": 2,
 "mots": "فَذَٰلِكَ ٱلَّذِي يَدُعُّ ٱلۡيَتِيمَ",
 "sorte": "verset",
@@ -1878,7 +1878,7 @@
 {
 "livre": "sourates",
 "seance": 8,
-"code": "L5",
+"code": "L52",
 "ligne": 3,
 "mots": "وَلَا يَحُضُّ عَلَىٰ طَعَامِ ٱلۡمِسۡكِينِ",
 "sorte": "verset",
@@ -1892,7 +1892,7 @@
 {
 "livre": "sourates",
 "seance": 8,
-"code": "L5",
+"code": "L52",
 "ligne": 4,
 "mots": "فَوَيۡلࣱ لِّلۡمُصَلِّينَ",
 "sorte": "verset",
@@ -1906,7 +1906,7 @@
 {
 "livre": "sourates",
 "seance": 8,
-"code": "L5",
+"code": "L52",
 "ligne": 5,
 "mots": "ٱلَّذِينَ هُمۡ عَن صَلَاتِهِمۡ سَاهُونَ",
 "sorte": "verset",
@@ -1920,7 +1920,7 @@
 {
 "livre": "sourates",
 "seance": 8,
-"code": "L5",
+"code": "L52",
 "ligne": 6,
 "mots": "ٱلَّذِينَ هُمۡ يُرَآءُونَ",
 "sorte": "verset",
@@ -1934,7 +1934,7 @@
 {
 "livre": "sourates",
 "seance": 8,
-"code": "L5",
+"code": "L52",
 "ligne": 7,
 "mots": "وَيَمۡنَعُونَ ٱلۡمَاعُونَ",
 "sorte": "verset",
@@ -1948,7 +1948,7 @@
 {
 "livre": "sourates",
 "seance": 9,
-"code": "L6",
+"code": "L53",
 "ligne": 1,
 "mots": "لِإِيلَٰفِ قُرَيۡشٍ",
 "sorte": "verset",
@@ -1962,7 +1962,7 @@
 {
 "livre": "sourates",
 "seance": 9,
-"code": "L6",
+"code": "L53",
 "ligne": 2,
 "mots": "إِۦلَٰفِهِمۡ رِحۡلَةَ ٱلشِّتَآءِ وَٱلصَّيۡفِ",
 "sorte": "verset",
@@ -1976,7 +1976,7 @@
 {
 "livre": "sourates",
 "seance": 9,
-"code": "L6",
+"code": "L53",
 "ligne": 3,
 "mots": "فَلۡيَعۡبُدُواْ رَبَّ هَٰذَا ٱلۡبَيۡتِ",
 "sorte": "verset",
@@ -1990,7 +1990,7 @@
 {
 "livre": "sourates",
 "seance": 9,
-"code": "L6",
+"code": "L53",
 "ligne": 4,
 "mots": "ٱلَّذِيٓ أَطۡعَمَهُم مِّن جُوعࣲ وَءَامَنَهُم مِّنۡ خَوۡفِۭ",
 "sorte": "verset",
@@ -2004,7 +2004,7 @@
 {
 "livre": "sourates",
 "seance": 10,
-"code": "R3",
+"code": "R14",
 "ligne": 1,
 "mots": "فَذَٰلِكَ ٱلَّذِي يَدُعُّ ٱلۡيَتِيمَ",
 "sorte": "verset",
@@ -2018,7 +2018,7 @@
 {
 "livre": "sourates",
 "seance": 10,
-"code": "R3",
+"code": "R14",
 "ligne": 2,
 "mots": "لَآ أَعۡبُدُ مَا تَعۡبُدُونَ",
 "sorte": "verset",
@@ -2032,7 +2032,7 @@
 {
 "livre": "sourates",
 "seance": 10,
-"code": "R3",
+"code": "R14",
 "ligne": 3,
 "mots": "ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ",
 "sorte": "verset",
@@ -2046,7 +2046,7 @@
 {
 "livre": "sourates",
 "seance": 10,
-"code": "R3",
+"code": "R14",
 "ligne": 4,
 "mots": "لِإِيلَٰفِ قُرَيۡشٍ",
 "sorte": "verset",
@@ -2060,7 +2060,7 @@
 {
 "livre": "sourates",
 "seance": 10,
-"code": "R3",
+"code": "R14",
 "ligne": 5,
 "mots": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ",
 "sorte": "verset",
@@ -2075,7 +2075,7 @@
 {
 "livre": "sourates",
 "seance": 10,
-"code": "R3",
+"code": "R14",
 "ligne": 6,
 "mots": "فَلۡيَعۡبُدُواْ رَبَّ هَٰذَا ٱلۡبَيۡتِ",
 "sorte": "verset",
@@ -2089,7 +2089,7 @@
 {
 "livre": "sourates",
 "seance": 11,
-"code": "L7",
+"code": "L54",
 "ligne": 1,
 "mots": "أَلَمۡ تَرَ كَيۡفَ فَعَلَ رَبُّكَ بِأَصۡحَٰبِ ٱلۡفِيلِ",
 "sorte": "verset",
@@ -2103,7 +2103,7 @@
 {
 "livre": "sourates",
 "seance": 11,
-"code": "L7",
+"code": "L54",
 "ligne": 2,
 "mots": "أَلَمۡ يَجۡعَلۡ كَيۡدَهُمۡ فِي تَضۡلِيلࣲ",
 "sorte": "verset",
@@ -2117,7 +2117,7 @@
 {
 "livre": "sourates",
 "seance": 11,
-"code": "L7",
+"code": "L54",
 "ligne": 3,
 "mots": "وَأَرۡسَلَ عَلَيۡهِمۡ طَيۡرًا أَبَابِيلَ",
 "sorte": "verset",
@@ -2131,7 +2131,7 @@
 {
 "livre": "sourates",
 "seance": 11,
-"code": "L7",
+"code": "L54",
 "ligne": 4,
 "mots": "تَرۡمِيهِم بِحِجَارَةࣲ مِّن سِجِّيلࣲ",
 "sorte": "verset",
@@ -2145,7 +2145,7 @@
 {
 "livre": "sourates",
 "seance": 11,
-"code": "L7",
+"code": "L54",
 "ligne": 5,
 "mots": "فَجَعَلَهُمۡ كَعَصۡفࣲ مَّأۡكُولِۭ",
 "sorte": "verset",
@@ -2341,7 +2341,7 @@
 {
 "livre": "sourates",
 "seance": 13,
-"code": "L8",
+"code": "L55",
 "ligne": 1,
 "mots": "وَيۡلࣱ لِّكُلِّ هُمَزَةࣲ لُّمَزَةٍ",
 "sorte": "verset",
@@ -2355,7 +2355,7 @@
 {
 "livre": "sourates",
 "seance": 13,
-"code": "L8",
+"code": "L55",
 "ligne": 2,
 "mots": "ٱلَّذِي جَمَعَ مَالࣰا وَعَدَّدَهُۥ",
 "sorte": "verset",
@@ -2369,7 +2369,7 @@
 {
 "livre": "sourates",
 "seance": 13,
-"code": "L8",
+"code": "L55",
 "ligne": 3,
 "mots": "يَحۡسَبُ أَنَّ مَالَهُۥٓ أَخۡلَدَهُۥ",
 "sorte": "verset",
@@ -2383,7 +2383,7 @@
 {
 "livre": "sourates",
 "seance": 13,
-"code": "L8",
+"code": "L55",
 "ligne": 4,
 "mots": "كَلَّاۖ لَيُنۢبَذَنَّ فِي ٱلۡحُطَمَةِ",
 "sorte": "verset",
@@ -2397,7 +2397,7 @@
 {
 "livre": "sourates",
 "seance": 13,
-"code": "L8",
+"code": "L55",
 "ligne": 5,
 "mots": "وَمَآ أَدۡرَىٰكَ مَا ٱلۡحُطَمَةُ",
 "sorte": "verset",
@@ -2411,7 +2411,7 @@
 {
 "livre": "sourates",
 "seance": 13,
-"code": "L8",
+"code": "L55",
 "ligne": 6,
 "mots": "نَارُ ٱللَّهِ ٱلۡمُوقَدَةُ",
 "sorte": "verset",
@@ -2425,7 +2425,7 @@
 {
 "livre": "sourates",
 "seance": 13,
-"code": "L8",
+"code": "L55",
 "ligne": 7,
 "mots": "ٱلَّتِي تَطَّلِعُ عَلَى ٱلۡأَفۡـِٔدَةِ",
 "sorte": "verset",
@@ -2439,7 +2439,7 @@
 {
 "livre": "sourates",
 "seance": 13,
-"code": "L8",
+"code": "L55",
 "ligne": 8,
 "mots": "إِنَّهَا عَلَيۡهِم مُّؤۡصَدَةࣱ",
 "sorte": "verset",
@@ -2453,7 +2453,7 @@
 {
 "livre": "sourates",
 "seance": 13,
-"code": "L8",
+"code": "L55",
 "ligne": 9,
 "mots": "فِي عَمَدࣲ مُّمَدَّدَةِۭ",
 "sorte": "verset",
@@ -2467,7 +2467,7 @@
 {
 "livre": "sourates",
 "seance": 14,
-"code": "R4",
+"code": "R15",
 "ligne": 1,
 "mots": "أَلَمۡ تَرَ كَيۡفَ فَعَلَ رَبُّكَ بِأَصۡحَٰبِ ٱلۡفِيلِ",
 "sorte": "verset",
@@ -2481,7 +2481,7 @@
 {
 "livre": "sourates",
 "seance": 14,
-"code": "R4",
+"code": "R15",
 "ligne": 2,
 "mots": "وَيۡلࣱ لِّكُلِّ هُمَزَةࣲ لُّمَزَةٍ",
 "sorte": "verset",
@@ -2495,7 +2495,7 @@
 {
 "livre": "sourates",
 "seance": 14,
-"code": "R4",
+"code": "R15",
 "ligne": 3,
 "mots": "وَأَرۡسَلَ عَلَيۡهِمۡ طَيۡرًا أَبَابِيلَ",
 "sorte": "verset",
@@ -2509,7 +2509,7 @@
 {
 "livre": "sourates",
 "seance": 14,
-"code": "R4",
+"code": "R15",
 "ligne": 4,
 "mots": "وَمَآ أَدۡرَىٰكَ مَا ٱلۡحُطَمَةُ",
 "sorte": "verset",
@@ -2523,7 +2523,7 @@
 {
 "livre": "sourates",
 "seance": 14,
-"code": "R4",
+"code": "R15",
 "ligne": 5,
 "mots": "مَآ أَغۡنَىٰ عَنۡهُ مَالُهُۥ وَمَا كَسَبَ",
 "sorte": "verset",
@@ -2537,7 +2537,7 @@
 {
 "livre": "sourates",
 "seance": 14,
-"code": "R4",
+"code": "R15",
 "ligne": 6,
 "mots": "فَصَلِّ لِرَبِّكَ وَٱنۡحَرۡ",
 "sorte": "verset",
@@ -2551,7 +2551,7 @@
 {
 "livre": "sourates",
 "seance": 15,
-"code": "L9",
+"code": "L56",
 "ligne": 1,
 "mots": "وَٱلۡعَصۡرِ",
 "sorte": "verset",
@@ -2565,7 +2565,7 @@
 {
 "livre": "sourates",
 "seance": 15,
-"code": "L9",
+"code": "L56",
 "ligne": 2,
 "mots": "إِنَّ ٱلۡإِنسَٰنَ لَفِي خُسۡرٍ",
 "sorte": "verset",
@@ -2579,7 +2579,7 @@
 {
 "livre": "sourates",
 "seance": 15,
-"code": "L9",
+"code": "L56",
 "ligne": 3,
 "mots": "إِلَّا ٱلَّذِينَ ءَامَنُواْ وَعَمِلُواْ ٱلصَّٰلِحَٰتِ وَتَوَاصَوۡاْ بِٱلۡحَقِّ وَتَوَاصَوۡاْ بِٱلصَّبۡرِ",
 "sorte": "verset",
@@ -2593,7 +2593,7 @@
 {
 "livre": "sourates",
 "seance": 16,
-"code": "L10",
+"code": "L57",
 "ligne": 1,
 "mots": "أَلۡهَىٰكُمُ ٱلتَّكَاثُرُ",
 "sorte": "verset",
@@ -2607,7 +2607,7 @@
 {
 "livre": "sourates",
 "seance": 16,
-"code": "L10",
+"code": "L57",
 "ligne": 2,
 "mots": "حَتَّىٰ زُرۡتُمُ ٱلۡمَقَابِرَ",
 "sorte": "verset",
@@ -2621,7 +2621,7 @@
 {
 "livre": "sourates",
 "seance": 16,
-"code": "L10",
+"code": "L57",
 "ligne": 3,
 "mots": "كَلَّا سَوۡفَ تَعۡلَمُونَ",
 "sorte": "verset",
@@ -2635,7 +2635,7 @@
 {
 "livre": "sourates",
 "seance": 16,
-"code": "L10",
+"code": "L57",
 "ligne": 4,
 "mots": "ثُمَّ كَلَّا سَوۡفَ تَعۡلَمُونَ",
 "sorte": "verset",
@@ -2649,7 +2649,7 @@
 {
 "livre": "sourates",
 "seance": 16,
-"code": "L10",
+"code": "L57",
 "ligne": 5,
 "mots": "كَلَّا لَوۡ تَعۡلَمُونَ عِلۡمَ ٱلۡيَقِينِ",
 "sorte": "verset",
@@ -2663,7 +2663,7 @@
 {
 "livre": "sourates",
 "seance": 16,
-"code": "L10",
+"code": "L57",
 "ligne": 6,
 "mots": "لَتَرَوُنَّ ٱلۡجَحِيمَ",
 "sorte": "verset",
@@ -2677,7 +2677,7 @@
 {
 "livre": "sourates",
 "seance": 16,
-"code": "L10",
+"code": "L57",
 "ligne": 7,
 "mots": "ثُمَّ لَتَرَوُنَّهَا عَيۡنَ ٱلۡيَقِينِ",
 "sorte": "verset",
@@ -2691,7 +2691,7 @@
 {
 "livre": "sourates",
 "seance": 16,
-"code": "L10",
+"code": "L57",
 "ligne": 8,
 "mots": "ثُمَّ لَتُسۡـَٔلُنَّ يَوۡمَئِذٍ عَنِ ٱلنَّعِيمِ",
 "sorte": "verset",
@@ -2705,7 +2705,7 @@
 {
 "livre": "sourates",
 "seance": 17,
-"code": "R5",
+"code": "R16",
 "ligne": 1,
 "mots": "أَلۡهَىٰكُمُ ٱلتَّكَاثُرُ",
 "sorte": "verset",
@@ -2719,7 +2719,7 @@
 {
 "livre": "sourates",
 "seance": 17,
-"code": "R5",
+"code": "R16",
 "ligne": 2,
 "mots": "أَرَءَيۡتَ ٱلَّذِي يُكَذِّبُ بِٱلدِّينِ",
 "sorte": "verset",
@@ -2733,7 +2733,7 @@
 {
 "livre": "sourates",
 "seance": 17,
-"code": "R5",
+"code": "R16",
 "ligne": 3,
 "mots": "كَلَّا لَوۡ تَعۡلَمُونَ عِلۡمَ ٱلۡيَقِينِ",
 "sorte": "verset",
@@ -2747,7 +2747,7 @@
 {
 "livre": "sourates",
 "seance": 17,
-"code": "R5",
+"code": "R16",
 "ligne": 4,
 "mots": "يَحۡسَبُ أَنَّ مَالَهُۥٓ أَخۡلَدَهُۥ",
 "sorte": "verset",
@@ -2761,7 +2761,7 @@
 {
 "livre": "sourates",
 "seance": 17,
-"code": "R5",
+"code": "R16",
 "ligne": 5,
 "mots": "ثُمَّ لَتَرَوُنَّهَا عَيۡنَ ٱلۡيَقِينِ",
 "sorte": "verset",
@@ -2775,7 +2775,7 @@
 {
 "livre": "sourates",
 "seance": 17,
-"code": "R5",
+"code": "R16",
 "ligne": 6,
 "mots": "وَٱلۡعَصۡرِ",
 "sorte": "verset",
@@ -2789,7 +2789,7 @@
 {
 "livre": "sourates",
 "seance": 18,
-"code": "L11",
+"code": "L58",
 "ligne": 1,
 "mots": "ٱلۡقَارِعَةُ",
 "sorte": "verset",
@@ -2803,7 +2803,7 @@
 {
 "livre": "sourates",
 "seance": 18,
-"code": "L11",
+"code": "L58",
 "ligne": 2,
 "mots": "مَا ٱلۡقَارِعَةُ",
 "sorte": "verset",
@@ -2817,7 +2817,7 @@
 {
 "livre": "sourates",
 "seance": 18,
-"code": "L11",
+"code": "L58",
 "ligne": 3,
 "mots": "وَمَآ أَدۡرَىٰكَ مَا ٱلۡقَارِعَةُ",
 "sorte": "verset",
@@ -2831,7 +2831,7 @@
 {
 "livre": "sourates",
 "seance": 18,
-"code": "L11",
+"code": "L58",
 "ligne": 4,
 "mots": "يَوۡمَ يَكُونُ ٱلنَّاسُ كَٱلۡفَرَاشِ ٱلۡمَبۡثُوثِ",
 "sorte": "verset",
@@ -2845,7 +2845,7 @@
 {
 "livre": "sourates",
 "seance": 18,
-"code": "L11",
+"code": "L58",
 "ligne": 5,
 "mots": "وَتَكُونُ ٱلۡجِبَالُ كَٱلۡعِهۡنِ ٱلۡمَنفُوشِ",
 "sorte": "verset",
@@ -2859,7 +2859,7 @@
 {
 "livre": "sourates",
 "seance": 18,
-"code": "L11",
+"code": "L58",
 "ligne": 6,
 "mots": "فَأَمَّا مَن ثَقُلَتۡ مَوَٰزِينُهُۥ",
 "sorte": "verset",
@@ -2873,7 +2873,7 @@
 {
 "livre": "sourates",
 "seance": 18,
-"code": "L11",
+"code": "L58",
 "ligne": 7,
 "mots": "فَهُوَ فِي عِيشَةࣲ رَّاضِيَةࣲ",
 "sorte": "verset",
@@ -2887,7 +2887,7 @@
 {
 "livre": "sourates",
 "seance": 18,
-"code": "L11",
+"code": "L58",
 "ligne": 8,
 "mots": "وَأَمَّا مَنۡ خَفَّتۡ مَوَٰزِينُهُۥ",
 "sorte": "verset",
@@ -2901,7 +2901,7 @@
 {
 "livre": "sourates",
 "seance": 18,
-"code": "L11",
+"code": "L58",
 "ligne": 9,
 "mots": "فَأُمُّهُۥ هَاوِيَةࣱ",
 "sorte": "verset",
@@ -2915,7 +2915,7 @@
 {
 "livre": "sourates",
 "seance": 18,
-"code": "L11",
+"code": "L58",
 "ligne": 10,
 "mots": "وَمَآ أَدۡرَىٰكَ مَا هِيَهۡ",
 "sorte": "verset",
@@ -2929,7 +2929,7 @@
 {
 "livre": "sourates",
 "seance": 18,
-"code": "L11",
+"code": "L58",
 "ligne": 11,
 "mots": "نَارٌ حَامِيَةُۢ",
 "sorte": "verset",
@@ -2943,7 +2943,7 @@
 {
 "livre": "sourates",
 "seance": 19,
-"code": "L12",
+"code": "L59",
 "ligne": 1,
 "mots": "وَٱلۡعَٰدِيَٰتِ ضَبۡحࣰا",
 "sorte": "verset",
@@ -2957,7 +2957,7 @@
 {
 "livre": "sourates",
 "seance": 19,
-"code": "L12",
+"code": "L59",
 "ligne": 2,
 "mots": "فَٱلۡمُورِيَٰتِ قَدۡحࣰا",
 "sorte": "verset",
@@ -2971,7 +2971,7 @@
 {
 "livre": "sourates",
 "seance": 19,
-"code": "L12",
+"code": "L59",
 "ligne": 3,
 "mots": "فَٱلۡمُغِيرَٰتِ صُبۡحࣰا",
 "sorte": "verset",
@@ -2985,7 +2985,7 @@
 {
 "livre": "sourates",
 "seance": 19,
-"code": "L12",
+"code": "L59",
 "ligne": 4,
 "mots": "فَأَثَرۡنَ بِهِۦ نَقۡعࣰا",
 "sorte": "verset",
@@ -2999,7 +2999,7 @@
 {
 "livre": "sourates",
 "seance": 19,
-"code": "L12",
+"code": "L59",
 "ligne": 5,
 "mots": "فَوَسَطۡنَ بِهِۦ جَمۡعًا",
 "sorte": "verset",
@@ -3013,7 +3013,7 @@
 {
 "livre": "sourates",
 "seance": 19,
-"code": "L12",
+"code": "L59",
 "ligne": 6,
 "mots": "إِنَّ ٱلۡإِنسَٰنَ لِرَبِّهِۦ لَكَنُودࣱ",
 "sorte": "verset",
@@ -3027,7 +3027,7 @@
 {
 "livre": "sourates",
 "seance": 20,
-"code": "R6",
+"code": "R17",
 "ligne": 1,
 "mots": "أَلَمۡ يَجۡعَلۡ كَيۡدَهُمۡ فِي تَضۡلِيلࣲ",
 "sorte": "verset",
@@ -3041,7 +3041,7 @@
 {
 "livre": "sourates",
 "seance": 20,
-"code": "R6",
+"code": "R17",
 "ligne": 2,
 "mots": "وَٱلۡعَٰدِيَٰتِ ضَبۡحࣰا",
 "sorte": "verset",
@@ -3055,7 +3055,7 @@
 {
 "livre": "sourates",
 "seance": 20,
-"code": "R6",
+"code": "R17",
 "ligne": 3,
 "mots": "يَوۡمَ يَكُونُ ٱلنَّاسُ كَٱلۡفَرَاشِ ٱلۡمَبۡثُوثِ",
 "sorte": "verset",
@@ -3069,7 +3069,7 @@
 {
 "livre": "sourates",
 "seance": 20,
-"code": "R6",
+"code": "R17",
 "ligne": 4,
 "mots": "نَارُ ٱللَّهِ ٱلۡمُوقَدَةُ",
 "sorte": "verset",
@@ -3083,7 +3083,7 @@
 {
 "livre": "sourates",
 "seance": 20,
-"code": "R6",
+"code": "R17",
 "ligne": 5,
 "mots": "لَتَرَوُنَّ ٱلۡجَحِيمَ",
 "sorte": "verset",
@@ -3097,7 +3097,7 @@
 {
 "livre": "sourates",
 "seance": 20,
-"code": "R6",
+"code": "R17",
 "ligne": 6,
 "mots": "وَمَآ أَدۡرَىٰكَ مَا هِيَهۡ",
 "sorte": "verset",
@@ -3111,7 +3111,7 @@
 {
 "livre": "sourates",
 "seance": 21,
-"code": "L13",
+"code": "L60",
 "ligne": 1,
 "mots": "وَإِنَّهُۥ عَلَىٰ ذَٰلِكَ لَشَهِيدࣱ",
 "sorte": "verset",
@@ -3125,7 +3125,7 @@
 {
 "livre": "sourates",
 "seance": 21,
-"code": "L13",
+"code": "L60",
 "ligne": 2,
 "mots": "وَإِنَّهُۥ لِحُبِّ ٱلۡخَيۡرِ لَشَدِيدٌ",
 "sorte": "verset",
@@ -3139,7 +3139,7 @@
 {
 "livre": "sourates",
 "seance": 21,
-"code": "L13",
+"code": "L60",
 "ligne": 3,
 "mots": "أَفَلَا يَعۡلَمُ إِذَا بُعۡثِرَ مَا فِي ٱلۡقُبُورِ",
 "sorte": "verset",
@@ -3153,7 +3153,7 @@
 {
 "livre": "sourates",
 "seance": 21,
-"code": "L13",
+"code": "L60",
 "ligne": 4,
 "mots": "وَحُصِّلَ مَا فِي ٱلصُّدُورِ",
 "sorte": "verset",
@@ -3167,7 +3167,7 @@
 {
 "livre": "sourates",
 "seance": 21,
-"code": "L13",
+"code": "L60",
 "ligne": 5,
 "mots": "إِنَّ رَبَّهُم بِهِمۡ يَوۡمَئِذࣲ لَّخَبِيرُۢ",
 "sorte": "verset",
@@ -3181,7 +3181,7 @@
 {
 "livre": "sourates",
 "seance": 22,
-"code": "L14",
+"code": "L61",
 "ligne": 1,
 "mots": "إِذَا زُلۡزِلَتِ ٱلۡأَرۡضُ زِلۡزَالَهَا",
 "sorte": "verset",
@@ -3195,7 +3195,7 @@
 {
 "livre": "sourates",
 "seance": 22,
-"code": "L14",
+"code": "L61",
 "ligne": 2,
 "mots": "وَأَخۡرَجَتِ ٱلۡأَرۡضُ أَثۡقَالَهَا",
 "sorte": "verset",
@@ -3209,7 +3209,7 @@
 {
 "livre": "sourates",
 "seance": 22,
-"code": "L14",
+"code": "L61",
 "ligne": 3,
 "mots": "وَقَالَ ٱلۡإِنسَٰنُ مَا لَهَا",
 "sorte": "verset",
@@ -3223,7 +3223,7 @@
 {
 "livre": "sourates",
 "seance": 22,
-"code": "L14",
+"code": "L61",
 "ligne": 4,
 "mots": "يَوۡمَئِذࣲ تُحَدِّثُ أَخۡبَارَهَا",
 "sorte": "verset",
@@ -3237,7 +3237,7 @@
 {
 "livre": "sourates",
 "seance": 22,
-"code": "L14",
+"code": "L61",
 "ligne": 5,
 "mots": "بِأَنَّ رَبَّكَ أَوۡحَىٰ لَهَا",
 "sorte": "verset",
@@ -3251,7 +3251,7 @@
 {
 "livre": "sourates",
 "seance": 22,
-"code": "L14",
+"code": "L61",
 "ligne": 6,
 "mots": "يَوۡمَئِذࣲ يَصۡدُرُ ٱلنَّاسُ أَشۡتَاتࣰا لِّيُرَوۡاْ أَعۡمَٰلَهُمۡ",
 "sorte": "verset",
@@ -3265,7 +3265,7 @@
 {
 "livre": "sourates",
 "seance": 22,
-"code": "L14",
+"code": "L61",
 "ligne": 7,
 "mots": "فَمَن يَعۡمَلۡ مِثۡقَالَ ذَرَّةٍ خَيۡرࣰا يَرَهُۥ",
 "sorte": "verset",
@@ -3279,7 +3279,7 @@
 {
 "livre": "sourates",
 "seance": 22,
-"code": "L14",
+"code": "L61",
 "ligne": 8,
 "mots": "وَمَن يَعۡمَلۡ مِثۡقَالَ ذَرَّةࣲ شَرࣰّا يَرَهُۥ",
 "sorte": "verset",
@@ -3293,7 +3293,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 1,
 "mots": "ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ",
 "sorte": "verset",
@@ -3307,7 +3307,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 2,
 "mots": "ٱللَّهُ ٱلصَّمَدُ",
 "sorte": "verset",
@@ -3321,7 +3321,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 3,
 "mots": "قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ",
 "sorte": "verset",
@@ -3336,7 +3336,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 4,
 "mots": "إِنَّآ أَعۡطَيۡنَٰكَ ٱلۡكَوۡثَرَ",
 "sorte": "verset",
@@ -3350,7 +3350,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 5,
 "mots": "فَلۡيَعۡبُدُواْ رَبَّ هَٰذَا ٱلۡبَيۡتِ",
 "sorte": "verset",
@@ -3364,7 +3364,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 6,
 "mots": "قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
 "sorte": "verset",
@@ -3379,7 +3379,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 7,
 "mots": "يَوۡمَئِذࣲ يَصۡدُرُ ٱلنَّاسُ أَشۡتَاتࣰا لِّيُرَوۡاْ أَعۡمَٰلَهُمۡ",
 "sorte": "verset",
@@ -3393,7 +3393,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 8,
 "mots": "أَرَءَيۡتَ ٱلَّذِي يُكَذِّبُ بِٱلدِّينِ",
 "sorte": "verset",
@@ -3407,7 +3407,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 9,
 "mots": "تَرۡمِيهِم بِحِجَارَةࣲ مِّن سِجِّيلࣲ",
 "sorte": "verset",
@@ -3421,7 +3421,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 10,
 "mots": "وَإِنَّهُۥ لِحُبِّ ٱلۡخَيۡرِ لَشَدِيدٌ",
 "sorte": "verset",
@@ -3435,7 +3435,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 11,
 "mots": "كَلَّاۖ لَيُنۢبَذَنَّ فِي ٱلۡحُطَمَةِ",
 "sorte": "verset",
@@ -3449,7 +3449,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 12,
 "mots": "وَٱلۡعَصۡرِ",
 "sorte": "verset",
@@ -3463,7 +3463,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 13,
 "mots": "وَلَآ أَنَا۠ عَابِدࣱ مَّا عَبَدتُّمۡ",
 "sorte": "verset",
@@ -3477,7 +3477,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 14,
 "mots": "لَتَرَوُنَّ ٱلۡجَحِيمَ",
 "sorte": "verset",
@@ -3491,7 +3491,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 15,
 "mots": "وَتَكُونُ ٱلۡجِبَالُ كَٱلۡعِهۡنِ ٱلۡمَنفُوشِ",
 "sorte": "verset",
@@ -3505,7 +3505,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 16,
 "mots": "تَبَّتۡ يَدَآ أَبِي لَهَبࣲ وَتَبَّ",
 "sorte": "verset",
@@ -3519,7 +3519,7 @@
 {
 "livre": "sourates",
 "seance": 23,
-"code": "R7",
+"code": "R18",
 "ligne": 17,
 "mots": "إِذَا جَآءَ نَصۡرُ ٱللَّهِ وَٱلۡفَتۡحُ",
 "sorte": "verset",

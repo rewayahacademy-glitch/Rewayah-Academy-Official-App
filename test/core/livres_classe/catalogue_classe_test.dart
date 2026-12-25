@@ -1,6 +1,7 @@
 // Les fichiers des livres de classe : chaque ligne du catalogue dit la verite
-// sur son fichier, une partie retenue n'a aucun fichier, et le texte du Coran y
-// est celui du Mushaf de Medine, mot pour mot et signe pour signe.
+// sur son fichier, aucun livre servi n'a de trou, chaque chapitre s'annonce, et
+// le texte du Coran est celui du Mushaf de Medine, mot pour mot et signe pour
+// signe.
 
 import 'dart:convert';
 import 'dart:io';
@@ -17,6 +18,7 @@ import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 
+import '../../support/livres_du_site.dart' show fichiersDAvant;
 import '../../support/mushaf_15l.dart' show layoutMadina15DesTests;
 
 String _chemin(RessourceLivre r) => 'web/${(r.source as SourceWeb).chemin}';
@@ -29,6 +31,23 @@ LivreLu _lire(String nom) => LivreLu.depuisJson(
   ) as Map<String, Object?>,
 );
 
+/// « Les sourates courtes » avant leur annonce, apres la page des dix-sept
+/// sourates : l'ordre de la table, tel que l'appareil a pu le garder.
+final List<String> _souratesDAvant =
+    'L1 L2 R1 L3 N9 L4 R2 L5 L6 R3 L7 N8 L8 R4 L9 L10 R5 L11 L12 R6 L13 L14 R7'
+        .split(' ');
+
+/// Le meme endroit, avec son numero d'aujourd'hui : les lecons et les revisions
+/// continuent la suite du livre (pilote, 25/12/2026).
+String _numeroDAujourdHui(String code) {
+  final int n = int.parse(code.substring(1));
+  return switch (code[0]) {
+    'L' => 'L${n + 47}',
+    'R' => 'R${n + 11}',
+    _ => code,
+  };
+}
+
 /// Tous les reglages qui changent un fichier.
 Iterable<(LivreClasse, ReglageLivre)> _tous() sync* {
   for (final LivreClasse l in LivreClasse.values) {
@@ -37,6 +56,25 @@ Iterable<(LivreClasse, ReglageLivre)> _tous() sync* {
       if (l.dessine) yield (l, ReglageLivre(age: a, femme: true));
     }
   }
+}
+
+/// Le numero ecrit au bas de [page], en chiffres arabes ; `null` : aucun, ou
+/// plusieurs.
+int? _numeroEcrit(PageLue page) {
+  final List<int> lus = <int>[];
+  void lire(List<OrdreDessin> ordres) {
+    for (final OrdreDessin o in ordres) {
+      if (o is OrdreGroupe) lire(o.suite);
+      if (o is! OrdreTexte || o.ancre.dy < 1600) continue;
+      if (!RegExp(r'^[\u0660-\u0669]+$').hasMatch(o.texte)) continue;
+      lus.add(
+        o.texte.runes.fold<int>(0, (int n, int c) => 10 * n + c - 0x0660),
+      );
+    }
+  }
+
+  lire(page.ordres);
+  return lus.length == 1 ? lus.single : null;
 }
 
 void main() {
@@ -78,25 +116,134 @@ void main() {
         <String>{
           for (final FichierLivre f in fichiersLivresClasse.values)
             if (f.ressource != null) _chemin(f.ressource!),
+          for (final String f in fichiersDAvant)
+            if (f.startsWith('web/livres/classe-')) f,
         },
       );
     });
 
-    // Le livre sautait des lettres nues aux versets : sa deuxieme partie etait
-    // ecrite, et fermee (directeur, 24/12/2026).
-    test('« Apprendre a lire » : ses quatre parties sont ouvertes, dans chaque '
-        'taille, sans un trou dans les pages', () {
-      for (final AgeLivre a in AgeLivre.values) {
-        final PlanLivre plan = ReglageLivre(age: a).plan(LivreClasse.apprendre);
-        expect(plan.ouverts.map((VoletLivre v) => v.partie), <PartieLivre>[
-          PartieLivre.lettres,
-          PartieLivre.voyelles,
-          PartieLivre.lecture,
-          PartieLivre.sourates,
-        ]);
-        expect(plan.pages, plan.dernier);
+    // Pilote, 25/12/2026 : une application restee ouverte ce soir-la lirait
+    // sinon « Cette page n'est pas arrivee ».
+    test('les fichiers d avant sont la, entiers, et l application d aujourd '
+        'hui n en demande aucun', () {
+      final Set<String> demandes = <String>{
+        for (final FichierLivre f in fichiersLivresClasse.values)
+          if (f.ressource != null) _chemin(f.ressource!),
+        'web/${(feuilleEnseignantClasse.source as SourceWeb).chemin}',
+      };
+      expect(fichiersDAvant, isNotEmpty);
+      for (final String f in fichiersDAvant) {
+        final String empreinte = sha256
+            .convert(File(f).readAsBytesSync())
+            .toString();
+        expect(f, endsWith('-${empreinte.substring(0, 8)}.json'));
+        expect(demandes, isNot(contains(f)));
       }
     });
+
+    // « Apprendre a lire » sautait de la page 29 a la page 118 : sa deuxieme
+    // partie comptait dans les numeros, sans fichier pour l'ouvrir (directeur,
+    // 25/12/2026). Une partie pas encore prete ne se sert pas : elle se voit ici.
+    test('aucun livre servi n a de trou : chaque page s ouvre, en avancant, en '
+        'reculant et par son numero, et porte ce numero', () {
+      for (final (LivreClasse l, ReglageLivre r) in _tous()) {
+        final PlanLivre plan = r.plan(l);
+        final String ou = '${l.name}, ${r.garde}';
+        for (final VoletLivre v in plan.volets) {
+          expect(
+            v.etat.ressource,
+            isNotNull,
+            reason:
+                '$ou : ${v.fichier}, pages ${v.etat.premier} a '
+                '${v.etat.dernier}, sans fichier',
+          );
+        }
+        final int fin = plan.dernier;
+        expect((plan.premier, plan.pages), (1, fin), reason: ou);
+        expect((plan.avant(1), plan.apres(fin)), (null, null), reason: ou);
+        for (int n = 1; n <= fin; n++) {
+          final String page = '$ou, page $n';
+          if (n < fin) expect(plan.apres(n), n + 1, reason: page);
+          if (n > 1) expect(plan.avant(n), n - 1, reason: page);
+          expect(plan.contient(n), isTrue, reason: page);
+          expect(plan.numero(plan.rang(n)), n, reason: page);
+        }
+        for (final VoletLivre v in plan.volets) {
+          final LivreLu lu = _lire(v.fichier);
+          for (final String version
+              in l.dessine ? <String>['fr', 'fr-lecture'] : <String>['']) {
+            for (final (int i, PageLue p) in lu.pages(version).indexed) {
+              final int n = v.etat.premier + i;
+              expect(_numeroEcrit(p), n, reason: '$ou $version, page $n');
+            }
+          }
+        }
+      }
+    });
+
+    // Directeur, 25/12/2026 : « j'avais aussi demande d'annoncer chaque chapitre
+    // avec une page design avant de rentrer dans le vif du sujet ».
+    test('« Apprendre a lire » : chacun des huit chapitres s annonce sur une '
+        'page a lui, avant sa premiere lecon', () {
+      for (final AgeLivre a in AgeLivre.values) {
+        final List<(String, String?, int)> table = <(String, String?, int)>[
+          for (final VoletLivre v in ReglageLivre(
+            age: a,
+          ).plan(LivreClasse.apprendre).volets)
+            for (final ChapitreLivre c in _lire(v.fichier).chapitres(''))
+              (c.titre, c.code, v.etat.premier + c.page - 1),
+        ];
+        final List<int> annonces = <int>[
+          for (final (int i, (String titre, _, _)) in table.indexed)
+            if (titre.startsWith('Chapitre ')) i,
+        ];
+        expect(table.first.$1, 'Avant de commencer');
+        expect(annonces.first, 1, reason: 'le chapitre 1, puis sa lecon 1');
+        expect(annonces, hasLength(8), reason: a.name);
+        for (final (int n, int i) in annonces.indexed) {
+          expect(table[i].$1, startsWith('Chapitre ${n + 1} : '));
+          // Une page, et une seule ; puis ce qu'on apprend.
+          expect(table[i + 1].$3, table[i].$3 + 1, reason: table[i].$1);
+          expect(table[i + 1].$2, isNotNull, reason: table[i].$1);
+          // Le chapitre d'avant a fini juste avant.
+          if (n > 0) {
+            expect(table[i - 1].$1, 'Fin du chapitre $n');
+            expect(table[i - 1].$3, table[i].$3 - 1);
+          }
+        }
+      }
+    });
+
+    // Pilote, 25/12/2026 : « Lecon 1 » et « Revision 1 » recommencaient apres la
+    // lecon 47. « Ouvrez la lecon 12 » ne dit qu'un endroit du livre.
+    test(
+      'un numero de lecon, ou de revision, n est qu a un endroit du livre, et '
+      'ils se suivent d une partie a l autre',
+      () {
+        for (final AgeLivre a in AgeLivre.values) {
+          final List<String> codes = <String>[
+            for (final VoletLivre v in ReglageLivre(
+              age: a,
+            ).plan(LivreClasse.apprendre).volets)
+              for (final ChapitreLivre c in _lire(v.fichier).chapitres(''))
+                if (c.code case final String code when code.length > 1) code,
+          ];
+          for (final (String lettre, int combien) in const <(String, int)>[
+            ('L', 61),
+            ('R', 18),
+          ]) {
+            expect(
+              <String>[
+                for (final String c in codes)
+                  if (c.startsWith(lettre)) c,
+              ],
+              <String>[for (int n = 1; n <= combien; n++) '$lettre$n'],
+              reason: a.name,
+            );
+          }
+        }
+      },
+    );
 
     // Une place gardee avant le 24/12/2026 dit un rang de l'ancien plan. La
     // table la mene a la lecon qui enseigne la meme chose ; sans elle, le
@@ -119,11 +266,13 @@ void main() {
       expect(placesDuPlanDAvant[PartieLivre.lecture]!.keys, <int>[
         for (int n = 1; n <= 15; n++) n,
       ]);
-      // Tout l'alphabet ; les lettres par leur nom ; la fatha.
+      // Tout l'alphabet ; les lettres par leur nom ; la lettre dans le mot ;
+      // celles qui se ressemblent, puis toute l'etape.
       expect(codes(PartieLivre.lettres), <String>[
         'A',
         for (int n = 2; n <= 22; n++) 'L1',
-        for (int n = 23; n <= 25; n++) 'L2',
+        'L3',
+        for (int n = 24; n <= 25; n++) 'L4',
       ]);
       // L'article ; les petites lettres ; les signes ; l'arret ; le lam du nom
       // d'Allah ; les phrases ; les passages.
@@ -136,6 +285,15 @@ void main() {
         'R10',
         for (int n = 14; n <= 15; n++) 'R8',
       ]);
+      // « Les sourates courtes » ont gagne leur annonce, en tete, et rien
+      // d'autre : chaque lecon d'avant est au rang d'apres (`dansLePlanDuJour`).
+      expect(
+        <String?>[
+          for (final ChapitreLivre c in _lire('sourates-enfants').chapitres(''))
+            c.code,
+        ],
+        <String?>[null, 'S', ..._souratesDAvant.map(_numeroDAujourdHui)],
+      );
       // Une place gardee par le livre d'aujourd'hui n'est jamais deplacee.
       expect(
         empreintesDuPlanDAvant.intersection(<String>{
@@ -144,17 +302,6 @@ void main() {
         }),
         isEmpty,
       );
-    });
-
-    test('dans chaque livre, les pages se suivent d une partie a l autre', () {
-      for (final (LivreClasse l, ReglageLivre r) in _tous()) {
-        int suivante = 1;
-        for (final VoletLivre v in r.plan(l).volets) {
-          expect(v.etat.premier, suivante, reason: v.fichier);
-          expect(v.etat.pages, greaterThan(0));
-          suivante = v.etat.dernier + 1;
-        }
-      }
     });
   });
 

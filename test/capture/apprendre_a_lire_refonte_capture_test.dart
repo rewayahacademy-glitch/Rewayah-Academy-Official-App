@@ -22,6 +22,7 @@ import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart'
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
+import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 
 import '../support/captures_livres.dart';
@@ -56,6 +57,12 @@ const List<(String, PartieLivre, String)> _pagesACapturer =
       ('11-revision', PartieLivre.lettres, 'R1'),
       ('12-petit-texte', PartieLivre.voyelles, 'Texte à lire : Notre maison'),
       ('13-fin-du-chapitre-1', PartieLivre.lettres, 'Fin du chapitre 1'),
+      (
+        '18-annonce-du-chapitre-8',
+        PartieLivre.sourates,
+        'Chapitre 8 : Les sourates courtes',
+      ),
+      ('21-lecon-48-la-suite', PartieLivre.sourates, 'L48'),
     ];
 
 void main() {
@@ -106,11 +113,10 @@ void main() {
     await carnetSurAppareil(
       appareil,
       LectureDe(
-        mode: const ReglageLivre().garde,
         places: placesDe(<PlaceLecture>[
           PlaceLecture(
             ressource: LivreClasse.apprendre.ressourceId,
-            le: DateTime.now().toUtc(),
+            le: DateTime.now(),
             endroit: place.garde,
           ),
         ]),
@@ -123,10 +129,13 @@ void main() {
         LecteurLivrePage(livre: LivreClasse.apprendre, onRetour: () {}),
         surcharges: <Override>[
           feuilleEnseignantPermiseProvider.overrideWithValue(true),
+          memoireLivresClasseProvider.overrideWithValue(
+            MemoireLivresClasse(appareil, 'moi'),
+          ),
+          ...lecteurConnecte(appareil: appareil),
           accesLivreClasseProvider.overrideWith(
             (Ref _, LivreClasse livre) async => true,
           ),
-          ...lecteurConnecte(appareil: appareil),
         ],
         themeMode: theme,
       ),
@@ -174,6 +183,28 @@ void main() {
       }
     });
 
+    // L'en-tete tient sur une ligne : au petit telephone, il en prenait sept.
+    testWidgets('au petit telephone', (WidgetTester tester) async {
+      for (final (String nom, PartieLivre partie, String ligne)
+          in const <(String, PartieLivre, String)>[
+            ('19-petit-telephone-lecon', PartieLivre.lecture, 'L39'),
+            (
+              '20-petit-telephone-annonce',
+              PartieLivre.lecture,
+              "Chapitre 7 : L'écriture du Mushaf et l'écriture de tous les "
+                  'jours',
+            ),
+          ]) {
+        await ouvrirA(
+          tester,
+          placeDe(partie, ligne),
+          const Size(320, 568),
+          ThemeMode.light,
+        );
+        await capturerLivre(tester, '$nom-320');
+      }
+    });
+
     // Les noms arabes des regles, a cote de leur titre francais ; et les memes
     // dans la feuille de l'enseignant.
     testWidgets('les noms arabes des regles', (WidgetTester tester) async {
@@ -181,6 +212,7 @@ void main() {
           in const <(String, PartieLivre, String, int)>[
             ('15-lecon-4-le-premier-nom', PartieLivre.lettres, 'L4', 8),
             ('16-lecon-43-deux-noms', PartieLivre.lecture, 'L43', 8),
+            ('23-la-fin-du-verset', PartieLivre.sourates, 'N8', 9),
           ]) {
         await ouvrirA(
           tester,

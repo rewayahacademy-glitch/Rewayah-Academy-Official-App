@@ -16,7 +16,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show ProviderContainer, Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart'
@@ -32,8 +33,9 @@ import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
-import 'package:rewayah_academy/core/livres_classe/place_livre.dart'
-    show EndroitLivre;
+import 'package:rewayah_academy/core/livres_classe/livres_classe_providers.dart'
+    show livreLuProvider;
+import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
@@ -176,6 +178,7 @@ Future<FauxMoteurSalle> _monter(
   ThemeMode theme = ThemeMode.light,
   bool enseignantLa = true,
   PortSalleAttente? attente,
+  Future<LivreLu> Function(String fichier)? lire,
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
   await tester.pump();
@@ -234,6 +237,8 @@ Future<FauxMoteurSalle> _monter(
         portRepriseSupportProvider.overrideWithValue(reprise ?? _Reprise()),
         if (attente != null)
           portSalleAttenteProvider.overrideWithValue(attente),
+        if (lire != null)
+          livreLuProvider.overrideWith((Ref _, String f) => lire(f)),
       ],
       themeMode: theme,
     ),
@@ -846,68 +851,6 @@ void main() {
       expect(priere.memesPages(priere.version), isTrue);
     });
 
-    test(
-      'une page retenue dans l ancien plan se rouvre a la lecon qui '
-      'enseigne la meme chose ; une page d aujourd hui ne bouge pas',
-      () async {
-        const ReglageLivre enfants = ReglageLivre();
-        final SupportLivreClasse livre = SupportLivreClasse(
-          LivreClasse.apprendre,
-          enfants,
-        );
-        // Trois parties ouvertes alors, chacune par le debut de son empreinte.
-        for (final String avant in <String>['2dbb488901c5', '2dbbf3f3c763']) {
-          final EndroitLivre la = SupportLivreClasse.endroitDe(
-            'enfants-$avant@lecture.4.3.6',
-          )!;
-          expect(la.partie, PartieLivre.voyelles);
-          final int page = await pageDuLieu(
-            LivreClasse.apprendre,
-            enfants,
-            la,
-            _lire,
-          );
-          final VoletLivre volet = livre.plan.voletDe(page);
-          final LivreLu lu = await _lire(volet.fichier);
-          final LieuLivre ici = lu.page('', page - volet.etat.premier + 1).lieu;
-          expect(lu.chapitres('')[ici.chapitre - 1].code, 'L15');
-          expect(ici.debut, 1);
-        }
-        // Les sourates courtes n'ont pas change de rang, ni un livre d'aujourd'hui.
-        for (final (String garde, PartieLivre partie, List<int> ou)
-            in <(String, PartieLivre, List<int>)>[
-              (
-                'enfants-2dbb488901c5@sourates.6.5.8',
-                PartieLivre.sourates,
-                <int>[6, 5, 8],
-              ),
-              (
-                '${livre.version}@lecture.4.3.6',
-                PartieLivre.lecture,
-                <int>[4, 3, 6],
-              ),
-            ]) {
-          final EndroitLivre la = SupportLivreClasse.endroitDe(garde)!;
-          expect(la.partie, partie, reason: garde);
-          expect(
-            <int>[la.lieu.chapitre, la.lieu.debut, la.lieu.fin],
-            ou,
-            reason: garde,
-          );
-        }
-        // Aucun fichier d'aujourd'hui ne commence comme un fichier d'avant.
-        final Set<String> avant = <String>{
-          for (final String e in empreintesDuPlanDAvant) e.substring(0, 4),
-        };
-        for (final FichierLivre f in fichiersLivresClasse.values) {
-          expect(
-            avant,
-            isNot(contains(f.ressource?.empreinte.substring(0, 4))),
-          );
-        }
-      },
-    );
-
     // Les livres dessines dont le plan a change : la Classe rouvre la page ou
     // elle s'etait arretee, a son nouveau numero.
     for (final MapEntry<
@@ -946,6 +889,194 @@ void main() {
         },
       );
     }
+
+    test('une page retenue dans l ancien plan se rouvre a la lecon qui '
+        'enseigne la meme chose ; une page d aujourd hui ne bouge pas', () async {
+      const ReglageLivre enfants = ReglageLivre();
+      final SupportLivreClasse livre = SupportLivreClasse(
+        LivreClasse.apprendre,
+        enfants,
+      );
+      // Trois parties ouvertes alors, chacune par le debut de son empreinte.
+      for (final String avant in <String>['2dbb488901c5', '2dbbf3f3c763']) {
+        final EndroitLivre la = SupportLivreClasse.endroitDe(
+          'enfants-$avant@lecture.4.3.6',
+        )!;
+        expect(la.partie, PartieLivre.voyelles);
+        final int page = await pageDuLieu(
+          LivreClasse.apprendre,
+          enfants,
+          la,
+          _lire,
+        );
+        final VoletLivre volet = livre.plan.voletDe(page);
+        final LivreLu lu = await _lire(volet.fichier);
+        final LieuLivre ici = lu.page('', page - volet.etat.premier + 1).lieu;
+        expect(lu.chapitres('')[ici.chapitre - 1].code, 'L15');
+        expect(ici.debut, 1);
+      }
+      // Les sourates courtes ont avance d'un rang, avec les memes versets ; un
+      // livre d'aujourd'hui ne bouge pas.
+      for (final (String garde, PartieLivre partie, List<int> ou)
+          in <(String, PartieLivre, List<int>)>[
+            (
+              'enfants-2dbb488901c5@sourates.6.5.8',
+              PartieLivre.sourates,
+              <int>[7, 5, 8],
+            ),
+            (
+              '${livre.version}@sourates.6.5.8',
+              PartieLivre.sourates,
+              <int>[6, 5, 8],
+            ),
+            (
+              '${livre.version}@lecture.4.3.6',
+              PartieLivre.lecture,
+              <int>[4, 3, 6],
+            ),
+          ]) {
+        final EndroitLivre la = SupportLivreClasse.endroitDe(garde)!;
+        expect(la.partie, partie, reason: garde);
+        expect(
+          <int>[la.lieu.chapitre, la.lieu.debut, la.lieu.fin],
+          ou,
+          reason: garde,
+        );
+      }
+      // Aucun fichier d'aujourd'hui ne commence comme un fichier d'avant.
+      final Set<String> avant = <String>{
+        for (final String e in empreintesDuPlanDAvant) e.substring(0, 4),
+      };
+      for (final FichierLivre f in fichiersLivresClasse.values) {
+        expect(avant, isNot(contains(f.ressource?.empreinte.substring(0, 4))));
+      }
+    });
+
+    // Pilote, 25/12/2026 : l'ancienne page 41 (les lettres) ouvrait la lecon 15.
+    // Sans son endroit, un numero ne vaut que dans les pages d'ou il vient.
+    group(
+      'retenue sans son endroit, dans des pages que l application n a plus',
+      () {
+        const String avant = 'enfants-2dbb488901c5';
+
+        Future<int?> ouvre(LivreClasse livre, String version, ReglageLivre r) {
+          final ProviderContainer c = ProviderContainer(
+            overrides: <Override>[
+              livreLuProvider.overrideWith((Ref _, String f) => _lire(f)),
+            ],
+          );
+          addTearDown(c.dispose);
+          final RetenueLivre cle = (
+            livre: livre,
+            version: version,
+            page: 41,
+            reglage: r,
+          );
+          c.listen(pageRetenueLivreProvider(cle), (_, _) {});
+          return c.read(pageRetenueLivreProvider(cle).future);
+        }
+
+        test('l endroit n est pas connu, dans chaque taille ; un numero qui '
+            'vaut encore, et un livre dessine, ne bougent pas', () async {
+          for (final AgeLivre age in AgeLivre.values) {
+            final ReglageLivre r = ReglageLivre(age: age);
+            expect(await ouvre(LivreClasse.apprendre, avant, r), isNull);
+            expect(
+              await ouvre(LivreClasse.apprendre, '$avant@lettres.4.x', r),
+              isNull,
+            );
+            final SupportLivreClasse ici = SupportLivreClasse(
+              LivreClasse.apprendre,
+              r,
+            );
+            expect(await ouvre(LivreClasse.apprendre, ici.version, r), 41);
+            expect(
+              await ouvre(LivreClasse.apprendre, '$avant@lettres.4.1.3', r),
+              isNot(anyOf(null, 1, 41)),
+            );
+          }
+          expect(
+            await ouvre(
+              LivreClasse.priere,
+              'enfants-h-0000',
+              const ReglageLivre(femme: true),
+            ),
+            const ReglageLivre().plan(LivreClasse.priere).borner(41),
+          );
+        });
+
+        for (final (String quand, Future<LivreLu> Function(String) lire)
+            in <(String, Future<LivreLu> Function(String))>[
+              (
+                'n arrive pas encore',
+                (String _) => Completer<LivreLu>().future,
+              ),
+              (
+                'n arrive pas du tout',
+                (String _) => Future<LivreLu>.error(StateError('sans reseau')),
+              ),
+            ]) {
+          testWidgets('avec son endroit, mais son fichier $quand : le livre '
+              's ouvre au debut et le dit, jamais a l ancien numero', (
+            WidgetTester tester,
+          ) async {
+            await _monter(
+              tester,
+              role: 'teacher',
+              taille: _ordinateur,
+              lire: lire,
+              reprise: _Reprise(<String, PageRetenue>{
+                LivreClasse.apprendre.ressourceId: (
+                  page: 41,
+                  version: '$avant@lettres.4.1.3',
+                ),
+              }),
+            );
+            expect(find.text(t.salle.etagere.reprise(page: 41)), findsNothing);
+            expect(find.text(t.salle.etagere.reprise(page: 1)), findsNothing);
+            expect(find.text(t.salle.etagere.auDebut), findsWidgets);
+          });
+        }
+
+        testWidgets('le livre s ouvre au debut, et le dit', (
+          WidgetTester tester,
+        ) async {
+          final FauxMoteurSalle moteur = await _monter(
+            tester,
+            role: 'teacher',
+            taille: _ordinateur,
+            reprise: _Reprise(<String, PageRetenue>{
+              LivreClasse.apprendre.ressourceId: (page: 41, version: avant),
+            }),
+          );
+          expect(find.text(t.salle.etagere.reprise(page: 41)), findsNothing);
+          expect(find.text(t.salle.etagere.reprise(page: 1)), findsNothing);
+          expect(find.text(t.salle.etagere.auDebut), findsWidgets);
+          await capturerLivre(
+            tester,
+            '22-salle-le-livre-s-ouvre-au-debut-1280',
+          );
+          await _toucher(tester, _reprendre(LivreClasse.apprendre));
+          expect(moteur.contenusPresentesDemandes.last.page, 1);
+          expect(find.text(t.salle.etagere.auDebut), findsNothing);
+        });
+
+        testWidgets('un livre dessine garde sa page, et la dit', (
+          WidgetTester tester,
+        ) async {
+          await _monter(
+            tester,
+            role: 'teacher',
+            taille: _ordinateur,
+            reprise: _Reprise(<String, PageRetenue>{
+              LivreClasse.priere.ressourceId: (page: 7, version: 'enfants-h-0'),
+            }),
+          );
+          expect(find.text(t.salle.etagere.reprise(page: 7)), findsWidgets);
+          expect(find.text(t.salle.etagere.auDebut), findsNothing);
+        });
+      },
+    );
 
     testWidgets('au telephone, le tiroir porte les livres et « Taille des '
         'mots »', (WidgetTester tester) async {

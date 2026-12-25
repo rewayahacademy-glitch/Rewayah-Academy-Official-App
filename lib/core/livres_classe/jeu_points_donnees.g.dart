@@ -53,7 +53,10 @@ const Map<String, FormeLettre> formesDesLettres = <String, FormeLettre>{
     dessus: (-0.022, -0.381),
     dessous: (0.006, 0.146),
     seuil: 0.04,
-    trous: <(double, double, double, double)>[(-0.139, -0.452, 0.097, -0.308), (-0.104, -0.555, 0.028, -0.452)],
+    trous: <(double, double, double, double)>[
+      (-0.139, -0.452, 0.097, -0.308),
+      (-0.104, -0.555, 0.028, -0.452),
+    ],
   ),
   'ج': FormeLettre(
     nombre: 1,
@@ -134,7 +137,10 @@ const Map<String, FormeLettre> formesDesLettres = <String, FormeLettre>{
     dessus: (0.191, -0.368),
     dessous: (-0.005, 0.39),
     seuil: 0.005,
-    trous: <(double, double, double, double)>[(0.073, -0.44, 0.309, -0.296), (0.108, -0.543, 0.24, -0.44)],
+    trous: <(double, double, double, double)>[
+      (0.073, -0.44, 0.309, -0.296),
+      (0.108, -0.543, 0.24, -0.44),
+    ],
   ),
   'ص': FormeLettre(
     nombre: 0,

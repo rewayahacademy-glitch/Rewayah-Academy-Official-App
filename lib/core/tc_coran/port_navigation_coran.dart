@@ -84,6 +84,9 @@ typedef PageArretee = ({PositionLecture position, OrigineNavigation origine});
 /// Le Coran ouvert par une personne : ou elle en est, et ce qui s'en garde. Les
 /// memes regles qu'un livre (`LectureOuverte`, du carnet).
 abstract class LectureCoran {
+  /// L'enfant avec qui un parent lit ; `null` : la personne connectee.
+  String? get enfant;
+
   /// Ou elle en est, des qu'on en sait assez pour ouvrir ; `null` : elle n'a rien
   /// commence.
   Future<PositionLecture?> get place;
@@ -112,8 +115,8 @@ abstract class PortNavigationCoran {
   Future<int?> pageDe(CibleCoran cible);
 
   /// Ouvre le Coran pour la personne qui lit. [asseoir] : on sait ou elle en est,
-  /// et elle n'a rien tourne ; l'ecran y va. [proposer] : elle a deja tourne une
-  /// page, celle-ci a ete lue ailleurs.
+  /// et elle n'a rien tourne ; l'ecran y va. [proposer] : il reste a sa page, et
+  /// celle-ci a ete lue ailleurs.
   LectureCoran ouvrir({
     void Function(PositionLecture place)? asseoir,
     void Function(PositionLecture place)? proposer,

@@ -450,11 +450,12 @@ Ils sont écrits en arabe, pas traduits. Ils attendent votre oreille.
 - Révision 8, ligne 13 (page 133) : verset 37 : 182, entier.
 - Leçon 44, ligne 3 (page 136) : verset 3 : 163, entier.
 - Leçon 44, ligne 4 (page 137) : verset 10 : 65, entier.
-- Révision 10, ligne 8 (page 149) : verset 19 : 96, entier.
+- Révision 10, ligne 8 (page 150) : verset 19 : 96, entier.
+- Révision 10, ligne 9 (page 150) : verset 33 : 41, entier.
 
 **Un nom de règle, avant que l'élève sache le lire.** Leçon 4, au-dessus de la ligne 8 (page 14) : مَخَارِجُ الْحُرُوفِ, « Le point de sortie des lettres ». Ce nom porte trois signes que l'élève n'a pas encore appris ; c'est un titre pour l'enseignant, pas une lecture. Les huit autres noms arabes des règles viennent quand l'élève sait les lire (leçons 37, 38, 39, 41 et 43). Tous les neuf sont ceux que vous avez validés le 23 décembre, sans un signe changé.
 
-**Plus aucun morceau de verset.** Les 160 groupes de mots qui attendaient votre relecture ne sont plus dans le livre. Dans ces sept chapitres, une ligne du Coran est un mot seul, ou un verset entier. Deux lignes seulement s'arrêtent à un signe d'arrêt du Mushaf ; elles étaient déjà dans l'ancien livre : révision 7, ligne 8 (la fin du verset 12 : 76), et révision 10, ligne 9 (la fin du verset 33 : 56).
+**Plus aucun morceau de verset.** Les 160 groupes de mots qui attendaient votre relecture ne sont plus dans le livre. Dans ces sept chapitres, une ligne du Coran est un mot seul, ou un verset entier. Les deux dernières exceptions, qui venaient de l'ancien livre, sont parties le 25 décembre : la fin du verset 12 : 76 (révision 7, ligne 8) et la fin du verset 33 : 56 (révision 10, ligne 9). À leur place, deux versets courts, entiers : 96 : 5 et 33 : 41.
 
 **Des mots seuls dont Allah est le sujet dans le Coran.** Le livre les montre comme des mots à lire, sans phrase ; aucun n'est un nom d'Allah. Chapitre 1 : فَتَحَ (leçon 5, ligne 4), خَلَقَ (leçon 5, ligne 5), كَتَبَ (leçon 5, ligne 7), وَعَدَ (leçon 5, ligne 9), سَمِعَ (leçon 8, ligne 6), حَفِظَ (leçon 8, ligne 8), رَضِيَ (leçon 8, ligne 9), جَعَلَهُ (leçon 11, ligne 10). Chapitre 2 : خَلَقَهُۥ (leçon 23, ligne 5), ءَاتَىٰكَ (révision 2, ligne 8). Chapitre 3 : أَنۡعَمۡتَ, dit à Allah (leçon 25, ligne 9), فَأَسۡقَيۡنَٰكُمُوهُ (leçon 27, ligne 10). Chapitre 5 : نَزَّلَ et سَخَّرَ (leçon 32, ligne 7), نُفَصِّلُ (leçon 34, ligne 5), يُدَبِّرُ (leçon 34, ligne 6), يُحِبُّ (leçon 35, ligne 3). Chapitre 7 : بَدَأَ (leçon 47, ligne 5), يَبۡدَؤُاْ (leçon 47, ligne 7). خَلَقَ, كَتَبَ et أَنۡعَمۡتَ reviennent dans les révisions 1, 3 et 6.
 

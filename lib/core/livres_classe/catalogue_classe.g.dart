@@ -50,10 +50,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/lettres-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lettres-enfants-b372da69.json'),
+      source: SourceWeb('livres/classe-lettres-enfants-e0bee9dd.json'),
       empreinte:
-          'b372da69b2f64bcacc773897cc10626a91aaea9d97126ada03cd4be3c0e16df6',
-      taille: 104909,
+          'e0bee9dd17216390d7b38e8e22a292110d7d02af0f391e16e10ab6cd498af81e',
+      taille: 103921,
     ),
   ),
   'lettres-adolescents': FichierLivre(
@@ -62,10 +62,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/lettres-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lettres-adolescents-157d86bc.json'),
+      source: SourceWeb('livres/classe-lettres-adolescents-0cae3a7e.json'),
       empreinte:
-          '157d86bcdb40841726d02c1760684660f9e7dbff1a9b9721cbaa9e270b8b2b5a',
-      taille: 102278,
+          '0cae3a7ef0998bdd1622d623857f20d76ab12cba56891db6007c18a945900a03',
+      taille: 101237,
     ),
   ),
   'lettres-adultes': FichierLivre(
@@ -74,10 +74,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/lettres-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lettres-adultes-b35ebd73.json'),
+      source: SourceWeb('livres/classe-lettres-adultes-4b3fd398.json'),
       empreinte:
-          'b35ebd737688ccc197ad2636fada20dd9ee8a12ae7a818f31666c5f267ef02ca',
-      taille: 97734,
+          '4b3fd39833bc9efbfe4185dddde90eacd189adcdd1dd7698b7e4c72c029baab4',
+      taille: 96768,
     ),
   ),
   'voyelles-enfants': FichierLivre(
@@ -86,10 +86,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/voyelles-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-voyelles-enfants-f3e0eec2.json'),
+      source: SourceWeb('livres/classe-voyelles-enfants-fd690659.json'),
       empreinte:
-          'f3e0eec290d3cc1c7d9a38becb4d49d00d58906342d860b003fcedde3ac43e02',
-      taille: 170566,
+          'fd690659279b361f82e55b7f9d533e8e54ee086ceec522b850f2ad27cd999ea9',
+      taille: 169564,
     ),
   ),
   'voyelles-adolescents': FichierLivre(
@@ -98,10 +98,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/voyelles-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-voyelles-adolescents-0ed7b414.json'),
+      source: SourceWeb('livres/classe-voyelles-adolescents-7ad5142b.json'),
       empreinte:
-          '0ed7b414fe78c35c7e85b52bfcfaf4959ff3f96487e21a63159b6a2ac111e949',
-      taille: 164050,
+          '7ad5142b8ce7b53e4d4e2ea9bb73cf240bdb3432b3d73200be112241d661986c',
+      taille: 163130,
     ),
   ),
   'voyelles-adultes': FichierLivre(
@@ -110,10 +110,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/voyelles-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-voyelles-adultes-1b656e29.json'),
+      source: SourceWeb('livres/classe-voyelles-adultes-3ad93565.json'),
       empreinte:
-          '1b656e2966f4289169695c64f99a493ad57452d039cb9b8d804b7e760d41e100',
-      taille: 158884,
+          '3ad93565c61f3eb5afbb6c896deb405f14a7c80884320f092a2aae3a93fd1c27',
+      taille: 158508,
     ),
   ),
   'lecture-enfants': FichierLivre(
@@ -122,10 +122,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/lecture-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lecture-enfants-9ca7e9db.json'),
+      source: SourceWeb('livres/classe-lecture-enfants-36ce9b24.json'),
       empreinte:
-          '9ca7e9db7fb9d92526a3545c38e9fc695c6eab50ecff07bbf147af823c5fbeb1',
-      taille: 78193,
+          '36ce9b24aead60940a300380d5de38fdba0c8aea1b4b6ee8e3216d9c79d612eb',
+      taille: 78294,
     ),
   ),
   'lecture-adolescents': FichierLivre(
@@ -134,58 +134,58 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/lecture-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lecture-adolescents-5c26c8cc.json'),
+      source: SourceWeb('livres/classe-lecture-adolescents-9d51c1c2.json'),
       empreinte:
-          '5c26c8cc799af2215da9f94f248fb738cee44063b08843e30d02080c3b4025ca',
-      taille: 77769,
+          '9d51c1c2abe59d9dbfe9e89b900ab4ee1374cf595f3f1d0de619ae8eaa89ec8a',
+      taille: 77843,
     ),
   ),
   'lecture-adultes': FichierLivre(
     premier: 95,
-    pages: 33,
+    pages: 34,
     ressource: RessourceLivre(
       id: 'classe/lecture-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lecture-adultes-58a13971.json'),
+      source: SourceWeb('livres/classe-lecture-adultes-c90d16df.json'),
       empreinte:
-          '58a13971e42094fd6c5c6ca98370601d9c78472200f0623ebeef0fb277f2cbae',
-      taille: 76252,
+          'c90d16dfbf05d1fdb553c710058b656c59501adb1246b860380dfdea3fd266d0',
+      taille: 76647,
     ),
   ),
   'sourates-enfants': FichierLivre(
     premier: 154,
-    pages: 40,
+    pages: 41,
     ressource: RessourceLivre(
       id: 'classe/sourates-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-sourates-enfants-f218659e.json'),
+      source: SourceWeb('livres/classe-sourates-enfants-6cee8ba0.json'),
       empreinte:
-          'f218659ed9f3aa5e575bf9b4d02c8e9854389b78dd8c771b224ded7ba54ab51b',
-      taille: 82394,
+          '6cee8ba0420366c63dc938aee832cddcdfc1502bf5d620f80b451e95eabacc1b',
+      taille: 85342,
     ),
   ),
   'sourates-adolescents': FichierLivre(
     premier: 140,
-    pages: 36,
+    pages: 37,
     ressource: RessourceLivre(
       id: 'classe/sourates-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-sourates-adolescents-383cf841.json'),
+      source: SourceWeb('livres/classe-sourates-adolescents-5b10d4bb.json'),
       empreinte:
-          '383cf8413959607abb7be155e6dfd71efe11acbab3153d789d40cdbe1d89f96d',
-      taille: 79673,
+          '5b10d4bbedff4688fa8bb2610c3cf350bbad74ac823f7d34ac87b4f10b3ebaa6',
+      taille: 82581,
     ),
   ),
   'sourates-adultes': FichierLivre(
-    premier: 128,
-    pages: 29,
+    premier: 129,
+    pages: 30,
     ressource: RessourceLivre(
       id: 'classe/sourates-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-sourates-adultes-9741c7cf.json'),
+      source: SourceWeb('livres/classe-sourates-adultes-877f9378.json'),
       empreinte:
-          '9741c7cf2151a6042e53bf9d18959de65deb41f4613b923b8be17c8afa2df2eb',
-      taille: 77196,
+          '877f93782a62ef6b30c996bfde6c765e7dd80c8cc87051bbdd61edbae8b7c832',
+      taille: 80405,
     ),
   ),
   'ablutions-enfants-h': FichierLivre(
@@ -410,6 +410,14 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
   ),
 };
 
+/// Un livre dessine dont le plan a change : ses pages ont garde leur dessin et
+/// leurs mots, pas leur numero. Pour chaque partie : le debut de l'empreinte de
+/// ses fichiers d'avant, comme une place la retient
+/// (« ablutions-enfants-h@e358d53f »), et la page d'aujourd'hui de chacune de
+/// ses pages d'avant ; `pages[0]` est celle de l'ancienne page 1.
+const Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>
+pagesDAvant = <PartieLivre, ({Set<String> empreintes, List<int> pages})>{};
+
 /// Une place gardee dans « Apprendre a lire » avant le plan du 24/12/2026 : la
 /// partie et le rang de son ancienne lecon dans la table, puis ceux de la
 /// nouvelle. On ouvre la premiere page de la nouvelle : le meme sujet, jamais
@@ -440,9 +448,9 @@ const Map<PartieLivre, Map<int, (PartieLivre, int)>> placesDuPlanDAvant =
         20: (PartieLivre.lettres, 3),
         21: (PartieLivre.lettres, 3),
         22: (PartieLivre.lettres, 3),
-        23: (PartieLivre.lettres, 4),
-        24: (PartieLivre.lettres, 4),
-        25: (PartieLivre.lettres, 4),
+        23: (PartieLivre.lettres, 6),
+        24: (PartieLivre.lettres, 7),
+        25: (PartieLivre.lettres, 7),
       },
       PartieLivre.lecture: <int, (PartieLivre, int)>{
         1: (PartieLivre.voyelles, 21),
@@ -475,12 +483,7 @@ const Set<String> empreintesDuPlanDAvant = <String>{
   'f3f32609',
   'a19199c5',
   '3a08cffa',
+  '01c58a68',
+  'a7d16647',
+  '528bc951',
 };
-
-/// Un livre dessine dont le plan a change : ses pages ont garde leur dessin et
-/// leurs mots, pas leur numero. Pour chaque partie : le debut de l'empreinte de
-/// ses fichiers d'avant, comme une place la retient
-/// (« ablutions-enfants-h@e358d53f »), et la page d'aujourd'hui de chacune de
-/// ses pages d'avant ; `pages[0]` est celle de l'ancienne page 1.
-const Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>
-pagesDAvant = <PartieLivre, ({Set<String> empreintes, List<int> pages})>{};

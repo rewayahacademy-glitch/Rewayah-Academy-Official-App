@@ -35,7 +35,15 @@ typedef EndroitLivre = ({PartieLivre partie, LieuLivre lieu});
 /// chose, jamais plus loin que ce que l'eleve a deja lu ([placesDuPlanDAvant]).
 /// Sans cela, le livre ouvrirait, sans le dire, la lecon qui porte aujourd'hui
 /// le meme rang. Un endroit que le nouveau plan n'a pas deplace reste le meme.
+/// « Les sourates courtes » n'ont gagne que leur annonce, en tete : chaque lecon
+/// y a avance d'un rang, avec les memes lignes.
 EndroitLivre dansLePlanDuJour(PartieLivre partie, LieuLivre lieu) {
+  if (partie == PartieLivre.sourates) {
+    return (
+      partie: partie,
+      lieu: LieuLivre(lieu.chapitre + 1, lieu.debut, lieu.fin),
+    );
+  }
   final (PartieLivre, int)? ici = placesDuPlanDAvant[partie]?[lieu.chapitre];
   return ici == null
       ? (partie: partie, lieu: lieu)

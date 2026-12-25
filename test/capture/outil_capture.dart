@@ -121,7 +121,9 @@ void fixerVueCapture(
   tester.view.physicalSize = logique * densite;
   tester.view.devicePixelRatio = densite;
   final FakeViewPadding zone = FakeViewPadding(
+    left: zoneSure.left * densite,
     top: zoneSure.top * densite,
+    right: zoneSure.right * densite,
     bottom: zoneSure.bottom * densite,
   );
   tester.view.padding = zone;

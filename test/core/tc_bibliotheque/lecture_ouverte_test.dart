@@ -30,11 +30,14 @@ import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart'
     show VersetCorpus;
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
+import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
+import 'package:rewayah_academy/features/tc_mushaf/sous_titre_lecture.dart';
 
-import '../../capture/outil_capture.dart' show fixerVueCapture, hoteCapture;
+import '../../capture/outil_capture.dart'
+    show chargerPolicesDuDepot, fixerVueCapture, hoteCapture;
 import '../../support/faux_ma_lecture.dart';
 import '../../support/livres_du_site.dart';
 import '../../teaching_core/c/faux/faux_corpus_coran.dart';
@@ -53,6 +56,7 @@ class _Lecteur {
     required this.place,
     required this.numero,
     required this.montrees,
+    required this.rappeler,
   });
 
   final String nom;
@@ -67,6 +71,10 @@ class _Lecteur {
 
   /// Les pages a l'ecran : une, ou deux cote a cote.
   final Set<int> Function(WidgetTester tester) montrees;
+
+  /// Rappelle la page proposee : dans « Aller a » pour un livre, par le signet
+  /// pour le Coran. Ce qu'il faut toucher pour y aller.
+  final Future<Finder> Function(WidgetTester tester) rappeler;
 
   /// La page a l'ecran.
   int montree(WidgetTester tester) => montrees(tester).single;
@@ -99,6 +107,11 @@ final List<_Lecteur> _lecteurs = <_Lecteur>[
       ))
         p.numero,
     },
+    rappeler: (WidgetTester tester) async {
+      await tester.tap(find.byKey(LecteurLivrePage.allerAKey));
+      await _laisser(tester, const Duration(milliseconds: 600));
+      return find.byKey(FeuilleAllerALivre.revenirKey);
+    },
   ),
   _Lecteur(
     nom: 'le Coran',
@@ -120,6 +133,11 @@ final List<_Lecteur> _lecteurs = <_Lecteur>[
       ProviderScope.containerOf(tester.element(find.byType(MushafPage)))
           .read(lectureCoranProvider)
           .page,
+    },
+    rappeler: (WidgetTester tester) async {
+      await tester.tap(find.byKey(MushafPage.signetRepriseKey));
+      await _laisser(tester, Duration.zero);
+      return _revenir(5);
     },
   ),
 ];
@@ -161,9 +179,6 @@ late ValueNotifier<bool> _ouvert;
 /// montrer (`StatefulShellRoute.indexedStack`, chez l'eleve).
 late ValueNotifier<bool> _derriereUnOnglet;
 
-/// Le temps passe depuis le debut de l'essai, en plus du vrai.
-Duration _plusTard = Duration.zero;
-
 /// Une reponse depasse les deux secondes que la page attend.
 const Duration _tard = Duration(milliseconds: 2600);
 
@@ -198,9 +213,6 @@ Future<void> _lancer(
       surcharges: <Override>[
         sessionProvider.overrideWith(() => _session = _Session('moi')),
         portMaLectureProvider.overrideWithValue(_Serveur()),
-        horlogeDuCarnetProvider.overrideWithValue(
-          () => DateTime.now().add(_plusTard),
-        ),
         stockageMushafProvider.overrideWithValue(_appareil),
         feuilleEnseignantPermiseProvider.overrideWithValue(false),
         accesLivreClasseProvider.overrideWith(
@@ -247,10 +259,10 @@ Future<void> _fermer(WidgetTester tester) async {
   await _laisser(tester, Duration.zero);
 }
 
-final Finder _suivante = find.byKey(const ValueKey<String>('nav-suivant'));
-
 Future<void> _tourner(WidgetTester tester) async {
-  await tester.tap(_suivante);
+  await tester.tap(
+    find.bySemanticsLabel(t.eleve.coran.pageSuivante).hitTestable().first,
+  );
   await _laisser(tester, Duration.zero);
 }
 
@@ -264,6 +276,10 @@ Future<void> _repondre(WidgetTester tester) async {
   await _laisser(tester, Duration.zero);
 }
 
+/// Le parent lit de nouveau pour lui-meme.
+void choisirPourSoi(WidgetTester tester) =>
+    _conteneur(tester).read(selectionEleveProvider.notifier).effacer();
+
 Finder _revenir(int page) =>
     find.text(t.salle.coranEleve.revenirPage(page: page)).hitTestable();
 
@@ -272,10 +288,11 @@ Future<String> _disque([String profil = 'moi']) async =>
     await _appareil.lire('lecture.carnet.$profil') ?? '';
 
 void main() {
+  // L'en-tete se mesure avec les vraies polices : « Avec Aicha » y tient.
+  setUpAll(chargerPolicesDuDepot);
   servirLeTexteDuCoran();
   setUp(() {
     _appareil = StockagePreferencesMemoire();
-    _plusTard = Duration.zero;
     _comptes = <String, FauxMaLecture>{
       'moi': FauxMaLecture(),
       'un autre': FauxMaLecture(),
@@ -499,6 +516,128 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      // Pilote, 25/12/2026 : « la regle 3 tombe des que le compte echoue une seule
+      // fois ». La tablette en est a la page 5 ; ce telephone ne le sait pas.
+      testWidgets('la demande echoue, une page se tourne, le reseau revient : '
+          'la page lue ailleurs se propose, elle ne s efface pas', (
+        WidgetTester tester,
+      ) async {
+        ailleurs(5, age: const Duration(hours: 1));
+        _compte.panne = true;
+        await _lancer(tester, l);
+        await _ouvrir(tester);
+        expect(l.montree(tester), 1);
+        await _tourner(tester);
+        await _laisser(tester, const Duration(seconds: 4));
+        _compte.panne = false;
+        await _laisser(tester, const Duration(seconds: 5));
+        expect(gardee(), 5);
+        expect(l.montree(tester), 2, reason: 'la page ne bouge pas');
+        expect(_revenir(5), findsOneWidget);
+        await _laisser(tester, _longtemps);
+        expect(_compte.envois, isEmpty);
+
+        // La suite se tourne en le sachant : elle se garde.
+        await _tourner(tester);
+        await _laisser(tester, _longtemps);
+        expect(gardee(), 3);
+        await _fermer(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      for (final bool relance in <bool>[false, true]) {
+        testWidgets('lue sans reseau, puis fermee : a l ouverture suivante'
+            '${relance ? ', l application relancee' : ''}, elle est la, et la '
+            'page lue ailleurs se propose avant tout envoi', (
+          WidgetTester tester,
+        ) async {
+          ailleurs(5, age: const Duration(hours: 1));
+          _compte.panne = true;
+          await _lancer(tester, l);
+          await _ouvrir(tester);
+          await _tourner(tester);
+          await _laisser(tester, _longtemps);
+          await _fermer(tester);
+          await _laisser(tester, _longtemps);
+
+          _compte.panne = false;
+          if (relance) {
+            await tester.pumpWidget(const SizedBox.shrink());
+            await _lancer(tester, l);
+            await _laisser(tester, _longtemps);
+            expect(gardee(), 5, reason: 'la Bibliotheque ouverte');
+          }
+          for (int fois = 0; fois < 2; fois++) {
+            await _ouvrir(tester);
+            await _laisser(tester, const Duration(milliseconds: 600));
+            expect(l.montree(tester), 2);
+            expect(_revenir(5), findsOneWidget);
+            await _laisser(tester, _longtemps);
+            await _fermer(tester);
+            await _laisser(tester, _longtemps);
+            expect(gardee(), 5);
+          }
+          expect(_compte.envois, isEmpty);
+
+          await _ouvrir(tester);
+          await _tourner(tester);
+          await _laisser(tester, _longtemps);
+          expect(gardee(), 3);
+          await _fermer(tester);
+          expect(tester.takeException(), isNull);
+        });
+      }
+
+      testWidgets('la page lue ailleurs, proposee, reste a un geste quand la '
+          'languette s est effacee, meme en revenant a l application', (
+        WidgetTester tester,
+      ) async {
+        ailleurs(5, age: const Duration(hours: 1));
+        _compte.panne = true;
+        await _lancer(tester, l);
+        await _ouvrir(tester);
+        await _tourner(tester);
+        _compte.panne = false;
+        await _laisser(tester, const Duration(seconds: 9));
+        expect(_revenir(5), findsOneWidget);
+        await _laisser(tester, _longtemps);
+        expect(_revenir(5), findsNothing);
+        for (int fois = 0; fois < 2; fois++) {
+          _derriere(tester);
+          await _laisser(tester, Duration.zero);
+          _devant(tester);
+          await _laisser(tester, const Duration(milliseconds: 600));
+          expect(l.montree(tester), 2);
+          expect(_revenir(5), findsNothing, reason: 'une fois suffit');
+        }
+        await tester.tap(await l.rappeler(tester));
+        await _laisser(tester, _longtemps);
+        expect(l.montree(tester), 5);
+        expect(gardee(), 5);
+        await _fermer(tester);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('lu a l instant sur la tablette : la page tournee ici '
+          'n efface pas celle de la, on le dit', (WidgetTester tester) async {
+        ailleurs(2, age: const Duration(days: 2));
+        await _lancer(tester, l);
+        await _ouvrir(tester);
+        await _tourner(tester);
+        await _laisser(tester, _longtemps);
+        expect(gardee(), 3);
+        ailleurs(6);
+        await _tourner(tester);
+        await _laisser(tester, _longtemps);
+        expect(l.montree(tester), 4);
+        expect(gardee(), 6);
+        await _tourner(tester);
+        await _laisser(tester, _longtemps);
+        expect(gardee(), 5);
+        await _fermer(tester);
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('tourner une page et partir aussitot : elle se garde, '
           'ferme, ou passe derriere une autre application', (
         WidgetTester tester,
@@ -608,7 +747,6 @@ void main() {
           await _laisser(tester, _longtemps);
           expect(gardee(), 3);
 
-          _plusTard = const Duration(minutes: 20);
           ailleurs(6);
           _faireAttendre();
           if (tournee) {
@@ -646,6 +784,40 @@ void main() {
         });
       }
 
+      testWidgets('derriere un autre onglet, le compte repond deux fois : au '
+          'retour, la page est la, et celle lue ailleurs se propose', (
+        WidgetTester tester,
+      ) async {
+        await _lancer(tester, l);
+        await _ouvrir(tester);
+        ailleurs(5, age: const Duration(hours: 1));
+        await _tourner(tester);
+        // L'onglet part, revient, repart : deux demandes, l'une apres l'autre.
+        final Completer<void> une = _compte.attente = Completer<void>();
+        final Completer<void> deux = Completer<void>();
+        for (final bool parti in <bool>[true, false, true]) {
+          _derriereUnOnglet.value = parti;
+          await _laisser(tester, Duration.zero);
+        }
+        _compte.attente = deux;
+        une.complete();
+        await _laisser(tester, Duration.zero);
+        _compte.attente = null;
+        deux.complete();
+        await _laisser(tester, _longtemps);
+
+        _derriereUnOnglet.value = false;
+        await _laisser(tester, Duration.zero);
+        expect(l.montree(tester), 2);
+        expect(_revenir(5), findsOneWidget);
+        await _laisser(tester, _longtemps);
+        await _fermer(tester);
+        await _laisser(tester, _longtemps);
+        expect(gardee(), 5);
+        expect(_compte.envois, isEmpty);
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('reste sous les yeux pendant qu on lit plus loin ailleurs : '
           'la page qu on y tourne ensuite n efface rien, on le dit', (
         WidgetTester tester,
@@ -657,11 +829,10 @@ void main() {
         await _laisser(tester, _longtemps);
         expect(gardee(), 3);
 
-        // Vingt minutes sur le telephone ; l'ordinateur montre toujours la 3.
-        _plusTard = const Duration(minutes: 20);
+        // La suite sur le telephone ; l'ordinateur montre toujours la 3.
         ailleurs(6);
         await _tourner(tester);
-        await _laisser(tester, const Duration(seconds: 2));
+        await _laisser(tester, const Duration(seconds: 8));
         expect(l.montree(tester), 4, reason: 'la page ne bouge pas');
         expect(_revenir(6), findsOneWidget);
         await _laisser(tester, _longtemps);
@@ -676,6 +847,28 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets(
+        'deux pages lues ailleurs, proposees l une apres l autre : la '
+        'seconde languette s efface seule, comme la premiere',
+        (WidgetTester tester) async {
+          ailleurs(2, age: const Duration(days: 2));
+          await _lancer(tester, l);
+          await _ouvrir(tester);
+          await _tourner(tester);
+          await _laisser(tester, _longtemps);
+          for (final int page in <int>[5, 6]) {
+            ailleurs(page);
+            await _tourner(tester);
+            await _laisser(tester, const Duration(seconds: 8));
+            expect(_revenir(page), findsOneWidget);
+            await _laisser(tester, _longtemps);
+            expect(_revenir(page), findsNothing, reason: '$page');
+          }
+          await _fermer(tester);
+          expect(tester.takeException(), isNull);
+        },
+      );
+
       testWidgets('lire d affilee ne demande rien de plus au compte', (
         WidgetTester tester,
       ) async {
@@ -684,12 +877,11 @@ void main() {
         await _ouvrir(tester);
         final int avant = _compte.appels.length;
         for (int i = 0; i < 3; i++) {
-          _plusTard += const Duration(minutes: 3);
           await _tourner(tester);
           await _laisser(tester, _longtemps);
         }
         expect(gardee(), 5);
-        expect(_compte.appels, hasLength(avant + 3));
+        expect(_compte.appels, hasLength(avant + 6));
         await _fermer(tester);
         expect(tester.takeException(), isNull);
       });
@@ -738,6 +930,44 @@ void main() {
           expect(tester.takeException(), isNull);
         });
 
+        // Pilote, 25/12/2026 : « le meme « Avec … » dans l'en-tete du Coran, au
+        // meme endroit et avec le meme composant que dans le livre ».
+        for (final Size ecran in const <Size>[
+          Size(390, 844),
+          Size(740, 360),
+          Size(768, 1024),
+          Size(1280, 800),
+        ]) {
+          testWidgets('${ecran.width.toInt()} : l en-tete dit avec qui on lit, '
+              'des que le compte la nomme', (WidgetTester tester) async {
+            final Finder avec = find
+                .textContaining(t.eleve.accueil.avec(prenom: 'Aïcha'))
+                .hitTestable();
+            foyer(3);
+            _faireAttendre();
+            await _lancer(tester, l, avec: _aicha, ecran: ecran);
+            await _ouvrir(tester, _tard);
+            expect(avec, findsNothing);
+            await _repondre(tester);
+            expect(avec, findsOneWidget);
+            expect(
+              find.ancestor(
+                of: avec,
+                matching: find.byType(SousTitreDeLecture),
+              ),
+              findsOneWidget,
+            );
+            await _fermer(tester);
+
+            // Pour elle-meme, personne d'autre n'est nomme.
+            choisirPourSoi(tester);
+            await _ouvrir(tester);
+            expect(avec, findsNothing);
+            await _fermer(tester);
+            expect(tester.takeException(), isNull);
+          });
+        }
+
         testWidgets('tant que le compte ne l a pas nommee, rien ne s ecrit : '
             'ni sa place a elle, ni celle du parent', (
           WidgetTester tester,
@@ -764,6 +994,36 @@ void main() {
           expect(_compte.envois, isEmpty);
           expect(tester.takeException(), isNull);
         });
+
+        testWidgets(
+          'pas encore nommee, le livre se ferme et se rouvre : la page '
+          'tournee est la',
+          (WidgetTester tester) async {
+            foyer(5);
+            _compte.panne = true;
+            await _lancer(tester, l, avec: _aicha);
+            await _ouvrir(tester, _tard);
+            await _tourner(tester);
+            await _tourner(tester);
+            await _laisser(tester, _longtemps);
+            await _fermer(tester);
+            await _ouvrir(tester, _tard);
+            expect(l.montree(tester), 3);
+
+            // Le reseau revient : la sienne, plus loin, se propose.
+            _compte.panne = false;
+            _derriere(tester);
+            _devant(tester);
+            await _laisser(tester, const Duration(milliseconds: 600));
+            expect(l.montree(tester), 3);
+            expect(_revenir(5), findsOneWidget);
+            await _fermer(tester);
+            await _laisser(tester, _longtemps);
+            expect((gardee(), gardee('moi', _aicha)), (2, 5));
+            expect(_compte.envois, isEmpty);
+            expect(tester.takeException(), isNull);
+          },
+        );
 
         testWidgets(
           'le compte la nomme tard, et elle etait plus loin : la page '

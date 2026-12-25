@@ -75,6 +75,9 @@ class _LectureDemo implements LectureCoran {
   const _LectureDemo();
 
   @override
+  String? get enfant => null;
+
+  @override
   Future<PositionLecture?> get place async => null;
 
   @override

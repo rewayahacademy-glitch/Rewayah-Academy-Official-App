@@ -1,7 +1,8 @@
 // Les vrais ecrans, un livre et le Coran, au telephone et sur une tablette : des
-// suites de gestes tirees au hasard pendant qu'on lit aussi ailleurs. Chaque fois
-// que le compte recoit une page, on regarde ce que l'ecran a montre : personne ne
-// l'a tournee, ou elle efface une page qu'on n'a pas vue, c'est une faute.
+// suites de gestes tirees au hasard pendant qu'on lit aussi ailleurs, et que le
+// reseau tarde ou manque. Chaque fois que le compte recoit une page, on regarde ce
+// que l'ecran a montre : personne ne l'a tournee, ou elle efface une page qu'on
+// n'a pas vue, c'est une faute.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -117,7 +118,6 @@ class _Suite {
   final FauxMaLecture compte = FauxMaLecture();
   final ValueNotifier<bool> ouvert = ValueNotifier<bool>(false);
   final ValueNotifier<bool> derriere = ValueNotifier<bool>(false);
-  Duration plusTard = Duration.zero;
 
   /// La page lue ailleurs que l'ecran n'a encore ni montree ni proposee.
   int? pasVue;
@@ -192,9 +192,6 @@ class _Suite {
             compte: compte,
             appareil: StockagePreferencesMemoire(),
           ),
-          horlogeDuCarnetProvider.overrideWithValue(
-            () => DateTime.now().add(plusTard),
-          ),
           feuilleEnseignantPermiseProvider.overrideWithValue(false),
           accesLivreClasseProvider.overrideWith(
             (Ref _, LivreClasse _) async => true,
@@ -227,10 +224,8 @@ class _Suite {
     tournees.addAll(apres.difference(avant));
   }
 
-  /// La personne lit ailleurs. Ici, le lecteur n'est pas sous ses yeux, ou elle
-  /// n'y revient que plus tard. La page ou elle en etait deja, on la connait.
+  /// La personne lit ailleurs. La page ou elle en etait deja, on la connait.
   void ailleurs() {
-    if (visible) plusTard += const Duration(minutes: 20);
     final int page = 1 + hasard.nextInt(_derniere);
     if (page != lecteur.numero(compte.moi.places[lecteur.ressource])) {
       pasVue = page;
@@ -248,7 +243,7 @@ class _Suite {
     await lancer();
     Completer<void>? attente;
     for (int i = 0; i < 24; i++) {
-      switch (hasard.nextInt(12)) {
+      switch (hasard.nextInt(13)) {
         case 0 || 1 when !ouvert.value:
           gestes.add('ouvre');
           ouvert.value = true;
@@ -287,14 +282,32 @@ class _Suite {
           }
           // Le temps que l'ecran y aille, et qu'on le voie.
           await laisser(const Duration(seconds: 1));
+        case 11:
+          compte.panne = !compte.panne;
+          gestes.add(compte.panne ? 'plus de reseau' : 'le reseau revient');
         default:
           await laisser(Duration(seconds: 1 + hasard.nextInt(9)));
       }
       expect(tester.takeException(), isNull, reason: gestes.join('\n'));
     }
-    compte.attente = null;
+    compte
+      ..attente = null
+      ..panne = false;
     attente?.complete();
     await laisser(const Duration(seconds: 9));
+    ouvert.value = derriere.value = false;
+    await laisser(const Duration(seconds: 9));
+    // Elle rouvre, et tourne une page : tout ce qui restait a voir l'a ete, et
+    // rien ne reste retenu.
+    gestes.add('rouvre');
+    ouvert.value = true;
+    await laisser(const Duration(seconds: 3));
+    final int avant = ecrites;
+    for (int i = 0; i < 6 && ecrites == avant; i++) {
+      await tourner(enAvant: i.isOdd);
+      await laisser(const Duration(seconds: 9));
+    }
+    expect(ecrites, greaterThan(avant), reason: gestes.join('\n'));
     ouvert.value = false;
     await laisser(const Duration(seconds: 9));
     await tester.pumpWidget(const SizedBox.shrink());

@@ -151,6 +151,14 @@ Future<void> _tournerJusqua(WidgetTester tester, int numero) async {
   expect(_pages(tester), <int>[numero]);
 }
 
+/// Ce que la page montree dit d'elle-meme, en haut et au lecteur d'ecran : sa
+/// partie, et l'endroit.
+String _page(WidgetTester tester) => tester
+    .widgetList<Semantics>(find.byKey(PageLivreClasse.contenuKey).hitTestable())
+    .single
+    .properties
+    .label!;
+
 /// Ce que l'en-tete dit de l'endroit.
 String _entete(WidgetTester tester) => tester
     .widgetList<Text>(
@@ -247,7 +255,7 @@ void main() {
       ),
     );
     await _ouvrir(tester, LivreClasse.apprendre, onJouer: jouer);
-    expect(_entete(tester), contains(t.livresClasse.parties.lecture));
+    expect(_entete(tester), contains('Chapitre 6'));
     expect(bouton, findsNothing);
   });
 
@@ -316,7 +324,7 @@ void main() {
     expect(_pages(tester), <int>[1]);
     expect(find.byKey(PageLivreClasse.contenuKey), findsWidgets);
     expect(_entete(tester), contains(t.livresClasse.titres.apprendre));
-    expect(_entete(tester), contains(t.livresClasse.parties.lettres));
+    expect(_page(tester), contains(t.livresClasse.parties.lettres));
     await capturerLivre(tester, 'lecteur_390_apprendre_light');
 
     // Un livre arabe : la page suivante vient de la gauche.
@@ -361,7 +369,14 @@ void main() {
         'Texte à lire : Notre maison',
         'Fin du chapitre 7',
       ]) {
-        expect(find.text(nom), findsOneWidget, reason: nom);
+        expect(
+          find.descendant(
+            of: find.byType(FeuilleAllerALivre),
+            matching: find.text(nom),
+          ),
+          findsOneWidget,
+          reason: nom,
+        );
       }
       await capturerLivre(tester, 'lecteur_390_aller_a_light');
       await _toucher(
@@ -369,7 +384,7 @@ void main() {
         find.byKey(FeuilleAllerALivre.cleEntree(lecture.etat.premier)),
       );
       expect(_pages(tester), <int>[lecture.etat.premier]);
-      expect(_entete(tester), contains(t.livresClasse.parties.lecture));
+      expect(_page(tester), contains(t.livresClasse.parties.lecture));
       await tester.tap(_precedente);
       await tester.pumpAndSettle();
       expect(_pages(tester), <int>[
@@ -432,8 +447,8 @@ void main() {
     },
   );
 
-  testWidgets('« Les sourates courtes » : les dix-sept sourates d abord, puis '
-      'une lecon, dite comme dans le Coran ; la taille garde le verset', (
+  testWidgets('« Les sourates courtes » : leur annonce, les dix-sept sourates, '
+      'puis une lecon, dite comme dans le Coran ; la taille garde le verset', (
     WidgetTester tester,
   ) async {
     await _ouvrir(tester, LivreClasse.apprendre);
@@ -447,11 +462,14 @@ void main() {
     }
 
     await aller(sourates.etat.premier);
-    expect(_entete(tester), contains(t.livresClasse.parties.sourates));
+    expect(_page(tester), contains(t.livresClasse.parties.sourates));
+    expect(_page(tester), contains('Chapitre 8 : Les sourates courtes'));
+    expect(_entete(tester), contains('Chapitre 8'));
+    await aller(sourates.etat.premier + 1);
     expect(_entete(tester), contains(t.livresClasse.toutesSourates));
 
-    // La lecon 13 : Al-'Adiyat, a partir du verset 7.
-    await aller(sourates.etat.premier + _pageDuChapitre(sourates, 'L13') - 1);
+    // La lecon 60 : Al-'Adiyat, a partir du verset 7.
+    await aller(sourates.etat.premier + _pageDuChapitre(sourates, 'L60') - 1);
     final String versets = t.livresClasse.versets(
       sourate: "Al-'Âdiyât",
       debut: 7,
@@ -664,7 +682,9 @@ void main() {
         in <(PartieLivre, int, String)>[
           (PartieLivre.lettres, 1, 'A'),
           (PartieLivre.lettres, 14, 'L1'),
-          (PartieLivre.lettres, 25, 'L2'),
+          (PartieLivre.lettres, 23, 'L3'),
+          (PartieLivre.lettres, 24, 'L4'),
+          (PartieLivre.lettres, 25, 'L4'),
           (PartieLivre.lecture, 2, 'L26'),
           (PartieLivre.lecture, 4, 'L15'),
           (PartieLivre.lecture, 7, 'L38'),
@@ -677,7 +697,6 @@ void main() {
           '@${avant[partie]![age]}',
           '',
         ]) {
-          // Ce que l'appareil gardait avant le carnet (24/12/2026).
           _appareil = StockagePreferencesMemoire();
           await _appareil.ecrire(
             'livresClasse.reglage.moi',
@@ -712,8 +731,11 @@ void main() {
         1;
     await _ouvrir(tester, LivreClasse.apprendre);
     await _tournerJusqua(tester, ici);
-    final String garde = (await _appareil.lire('lecture.carnet.moi'))!;
-    expect(garde, contains('|4|'), reason: 'le rang de la petite lettre');
+    expect(
+      await _appareil.lire('lecture.carnet.moi'),
+      contains('|$ici|4|'),
+      reason: 'le rang de la petite lettre',
+    );
     await _ouvrir(tester, LivreClasse.apprendre);
     expect(_pages(tester), <int>[ici]);
     expect(tester.takeException(), isNull);

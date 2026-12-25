@@ -161,11 +161,10 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - يَبۡدَؤُاْ « yabda'ou », ٱمۡرُؤٌاْ « imrou'oun » : ni le waw ni l'alif ne se lisent (leçon 47, lignes 7 et 8).
 - ٱقۡرَأۡ et ٱمۡرُؤٌاْ commencent par « i » : l'enseignant les dit le premier (leçon 47, lignes 6 et 8).
 
-**Révision 10 : des versets et des phrases.**
+**Révision 10 : des versets entiers.**
 - Ligne 1, « et ceux qui… » : c'est la suite du passage de la révision 9. Redire d'abord « les croyants ont réussi ».
 - Ligne 6, « rabbana-ghfir lî » : le « â » devient court.
 - Ligne 8 : l'élève qui reprend son souffle repart à « sa-yaj'alou ».
-- Ligne 9, « priez sur lui » : c'est le Prophète ﷺ, nommé juste avant dans le verset.
 
 **Révision 11 : l'écriture de tous les jours.**
 - Ce ne sont pas des versets. À la virgule, une petite pause ; au point, on s'arrête.
@@ -181,33 +180,33 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 
 **Dans tout le livre.**
 - La page d'une sourate est la même que dans « Juz 'Amma en grands mots » : l'élève retrouve chaque verset à sa place. On révise dans l'un ou dans l'autre.
-- Un fond de couleur montre où deux règles s'entendent : l'allongement long, et le noun ou le tanwin. L'élève les imite depuis la leçon 1. Elles reçoivent leur nom après les leçons 3 et 7. On n'interroge jamais dessus.
+- Un fond de couleur montre où deux règles s'entendent : l'allongement long, et le noun ou le tanwin. L'élève les imite depuis le début. Elles reçoivent leur nom après Al-Kâfirûn, puis après Al-Fîl. On n'interroge jamais dessus.
 - Quand la couleur va d'un mot à l'autre, la règle s'entend si l'élève continue. S'il reprend son souffle entre les deux mots, elle ne s'entend pas.
 - À la fin d'un verset, on s'arrête : « oun » et « in » ne se disent pas, « an » devient « â ». L'escalier et le petit mim ne servent qu'à celui qui continue.
 - Aux révisions, l'élève lit le verset, puis récite la suite, jusqu'à ce que l'enseignant l'arrête. On ne l'arrête pas après « malheur à ceux qui prient » (Al-Mâ'ûn, 4), ni après « l'homme est certes en perdition » (Al-'Asr, 2) : la suite en change le sens.
 
 **Les dix-sept sourates.**
-- C'est la première page : toutes les sourates des bases, dans l'ordre où on les apprend. L'enseignant en montre une, l'élève la récite. On y revient à la dernière séance.
+- Juste après l'annonce du chapitre : toutes les sourates des bases, dans l'ordre où on les apprend. L'enseignant en montre une, l'élève la récite. On y revient à la dernière séance.
 
-**Révision 1.**
+**Révision 12.**
 - Ligne 1 : Al-Falaq ; 2 : Al-Ikhlâs ; 3 : An-Nâs ; 4 : Al-Fatiha ; 5 : An-Nasr ; 6 : Al-Masad.
 
-**Révision 2.**
+**Révision 13.**
 - Ligne 1 : Al-Kâfirûn ; 2 : Al-Falaq ; 3 : Al-Ikhlâs ; 4 : An-Nasr ; 5 : Al-Kâfirûn ; 6 : Al-Kawthar.
 
-**Révision 3.**
+**Révision 14.**
 - Ligne 1 : Al-Mâ'ûn ; 2 : Al-Kâfirûn ; 3 : Al-Fatiha ; 4 : Quraysh ; 5 : Al-Ikhlâs ; 6 : Quraysh.
 
-**Révision 4.**
+**Révision 15.**
 - Ligne 1 : Al-Fîl ; 2 : Al-Humaza ; 3 : Al-Fîl ; 4 : Al-Humaza ; 5 : Al-Masad ; 6 : Al-Kawthar.
 
-**Révision 5.**
+**Révision 16.**
 - Ligne 1 : At-Takâthur ; 2 : Al-Mâ'ûn ; 3 : At-Takâthur ; 4 : Al-Humaza ; 5 : At-Takâthur ; 6 : Al-'Asr.
 
-**Révision 6.**
+**Révision 17.**
 - Ligne 1 : Al-Fîl ; 2 : Al-'Âdiyât ; 3 : Al-Qâri'a ; 4 : Al-Humaza ; 5 : At-Takâthur ; 6 : Al-Qâri'a.
 
-**Révision 7.**
+**Révision 18.**
 - Ligne 1 : Al-Fatiha ; 2 : Al-Ikhlâs ; 3 : Al-Falaq ; 4 : Al-Kawthar ; 5 : Quraysh ; 6 : An-Nâs ; 7 : Az-Zalzalah ; 8 : Al-Mâ'ûn ; 9 : Al-Fîl ; 10 : Al-'Âdiyât ; 11 : Al-Humaza ; 12 : Al-'Asr ; 13 : Al-Kâfirûn ; 14 : At-Takâthur ; 15 : Al-Qâri'a ; 16 : Al-Masad ; 17 : An-Nasr.
 
 **Règle 9, les allongements longs.**
@@ -218,7 +217,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - Devant une lettre doublée, dans le même mot, six temps. Entre deux mots, la longue disparaît : « wala-ddâllîn », dans Al-Fatiha.
 - Ligne 7, « yâ ayyouhâ » : deux mots, que le Mushaf écrit attachés.
 - Ligne 8 : on ne s'arrête jamais après « lâ a'boudou », « je n'adore pas ». Le verset se dit d'un trait.
-- Ligne 10 : un « ou » long, écrit d'un tout petit waw. Dans les 17 sourates, un seul est devant une hamza : « mâlahoû akhladah » (Al-Humaza, 3) ; les autres durent deux temps. « Quel excellent serviteur » : c'est Soulaymân.
+- Ligne 10 : un « ou » long, écrit d'un tout petit waw. Dans les 17 sourates, un seul est devant une hamza : « mâlahoû akhladah » (Al-Humaza, 3) ; les autres durent deux temps. « Quel excellent serviteur » : c'est Soulaymân. C'est la fin du verset 30 de Sâd ; la page le dit.
 
 **Règle 8, le noun sans voyelle et le tanwin.** Le Mushaf écrit ce qu'il faut faire.
 - Nom de la règle, en haut de la page : « Le noun sans voyelle et le tanwin », النُّونُ السَّاكِنَةُ وَالتَّنْوِينُ.
@@ -230,7 +229,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - Un verset montre parfois deux cas ; un seul est surligné. Ligne 10, « koufouwan ahad » est clair. Ligne 13, « bi-hijâratim-min » est fondu.
 - Ligne 13, « tarmîhim bi- » : ce mim aussi passe par le nez, deux temps. On le fait imiter, sans le nommer.
 - Ligne 6, « alors il sera… » : c'est la suite du verset 6 d'Al-Qâri'a, « celui dont la balance sera lourde ».
-- Ligne 9 : c'est Chou'ayb qui parle.
+- Ligne 9 : c'est Chou'ayb qui parle. C'est la fin du verset 90 de Hoûd ; ligne 11, la fin du verset 75 d'Al-Hajj. La page le dit.
 
 ## L'adhân, l'iqâma, la prosternation de récitation
 

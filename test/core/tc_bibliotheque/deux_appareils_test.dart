@@ -1,8 +1,9 @@
 // Une personne lit sur deux appareils, ou un parent avec ses enfants, sur un
 // reseau rapide, lent ou coupe : des milliers de suites tirees au hasard. Chaque
-// fois qu'une page s'ecrit, on regarde ce que l'ecran avait montre avant : une
-// page lue ailleurs ne s'efface pas sans avoir ete vue, rien ne s'ecrit avant la
-// reponse du compte, et rien ne passe d'une personne a une autre.
+// fois que le compte recoit une page, on regarde ce que l'ecran avait montre
+// avant : une page lue ailleurs ne s'efface pas sans avoir ete vue, que le reseau
+// ait manque ou non (pilote, 25/12/2026). Une page gardee ici ne se perd pas non
+// plus, et rien ne passe d'une personne a une autre.
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -51,10 +52,6 @@ class _Page {
   final bool apresReponse;
 
   bool ecrite = false;
-
-  /// Vrai quand elle s'est ecrite sans reponse du compte : son echec etait dit,
-  /// et la plus recente gagne.
-  bool sansReponse = false;
 }
 
 class _Monde {
@@ -65,10 +62,14 @@ class _Monde {
   final List<String> suite = <String>[];
   final Map<int, _Page> pages = <int, _Page>{};
   final List<String> fautes = <String>[];
-  int montrees = 0, proposees = 0, ecrites = 0, _tic = 0;
+  int montrees = 0, proposees = 0, ecrites = 0, croisees = 0, _tic = 0;
 
-  /// Ce que le serveur garde.
+  /// Ce que le serveur garde, et le rang de l'envoi qui l'a apporte.
   final Map<_Qui, PlaceLecture> places = <_Qui, PlaceLecture>{};
+  final Map<_Qui, int> apportee = <_Qui, int>{};
+
+  /// Combien de demandes le serveur a traitees.
+  int traitees = 0;
 
   /// Deux gestes ne tombent jamais au meme instant.
   DateTime get maintenant =>
@@ -86,26 +87,39 @@ class _Monde {
   /// `ma_lecture` : la plus recente gagne, une date du futur est ramenee a
   /// maintenant, les enfants ne vont qu'avec soi-meme.
   ReponseLecture traiter(
-    String compte,
+    _Appareil appareil,
     List<PlaceLecture> recues,
     String? lecteur,
   ) {
+    traitees++;
     if (lecteur != null && lecteur != _aicha) throw StateError('42501');
+    final String compte = appareil.compte;
     final _Qui qui = (compte, lecteur);
     final DateTime la = maintenant;
     for (final PlaceLecture p in recues) {
       final PlaceLecture? avant = places[qui];
       final DateTime le = p.le.isAfter(la) ? la : p.le;
       if (avant != null && !le.isAfter(avant.le)) continue;
-      dire('   le compte recoit ${_numero(p)}, avait ${_numero(avant)}, $qui');
-      places[qui] = p.avec(le: le, avecUnParent: lecteur != null);
+      final int n = _numero(p)!;
+      final int? m = _numero(avant);
+      dire('   le compte recoit $n, avait $m, $qui');
+      if (m != null && m != n && !savait(n, m)) {
+        // Arrivee pendant que celle-ci partait : l'appareil venait de demander.
+        apportee[qui]! > (appareil.dit[qui] ?? 0)
+            ? croisees++
+            : faute('$m s efface sans avoir ete vue ($n)');
+      }
+      places[qui] = p.avec(
+        le: le,
+        avecUnParent: lecteur != null,
+        aEnvoyer: false,
+      );
+      apportee[qui] = traitees;
     }
     LectureDe de(String? enfant) => LectureDe(
       id: enfant,
       prenom: enfant == null ? '' : 'Aïcha',
-      places: placesDe(<PlaceLecture>[
-        ?places[(compte, enfant)]?.avec(aEnvoyer: false),
-      ]),
+      places: placesDe(<PlaceLecture>[?places[(compte, enfant)]]),
     );
     return (
       lecture: de(lecteur),
@@ -119,8 +133,7 @@ class _Monde {
   bool savait(int n, int autre, [Set<int>? deja]) {
     final _Page? page = pages[n];
     if (page == null || !(deja ??= <int>{}).add(n)) return false;
-    return page.sansReponse ||
-        page.vues.contains(autre) ||
+    return page.vues.contains(autre) ||
         page.vues.any((int v) => savait(v, autre, deja));
   }
 }
@@ -128,7 +141,7 @@ class _Monde {
 /// L'ecran d'un livre, comme les deux vrais : il va ou on lui dit tant que rien
 /// n'est tourne, propose sinon, et garde la page ou l'on s'arrete.
 class _Ecran {
-  _Ecran(this.appareil, this.qui) : ouvertA = appareil.partis {
+  _Ecran(this.appareil, this.qui) {
     lecture = appareil.carnet.ouvrir(
       _livre,
       asseoir: asseoir,
@@ -145,7 +158,6 @@ class _Ecran {
   final _Appareil appareil;
   final _Qui qui;
   late final LectureOuverte lecture;
-  int ouvertA;
 
   int? page;
   int? connue;
@@ -155,10 +167,6 @@ class _Ecran {
   bool aGarder = false;
   bool ferme = false;
   final Set<int> vues = <int>{};
-
-  /// Le compte a repondu a cette ouverture ; ou elle n'aura pas de reponse.
-  bool repondu = false;
-  bool sansReponse = false;
 
   /// Le compte a repondu une fois : on sait pour qui on lit.
   bool saitQuiLit = false;
@@ -181,10 +189,11 @@ class _Ecran {
 
   void proposer(PlaceLecture place) {
     if (ferme) return;
-    connue = _numero(place);
-    vues.add(connue!);
+    final int la = _numero(place)!;
+    connue = _numero(lecture.place);
+    if (!vues.add(la) && la == page) monde.faute('$la se propose, on y est');
     monde
-      ..dire('   ${appareil.nom} propose $connue')
+      ..dire('   ${appareil.nom} propose $la')
       ..proposees += 1;
   }
 
@@ -200,14 +209,9 @@ class _Ecran {
   /// La page est restee sous les yeux ; ou la meme, dans une autre taille.
   void arreter() {
     if (page == null || !lecture.garder(_place())) return;
+    if (_numero(lecture.place) != page) monde.faute('$page ne se garde pas');
     aGarder = false;
     connue = page;
-  }
-
-  void rouvrir() {
-    repondu = sansReponse = false;
-    ouvertA = appareil.partis;
-    lecture.rouvrir();
   }
 
   void fermer() {
@@ -231,10 +235,12 @@ class _Appareil implements PortMaLecture {
   _Ecran? ecran;
   final List<_Ecran> ecrans = <_Ecran>[];
 
-  /// Ce qu'on sait depuis la derniere reponse : la page du compte, ou celle d'ici
-  /// quand elle attend encore et qu'elle est plus recente.
-  Map<_Qui, int?> su = <_Qui, int?>{};
-  int partis = 0;
+  /// La derniere demande dont il a recu la reponse, par personne : ce qui etait
+  /// arrive au compte avant elle, il le sait.
+  final Map<_Qui, int> dit = <_Qui, int>{};
+
+  /// Ou en est chacun, d'apres lui.
+  final Map<_Qui, PlaceLecture?> ici = <_Qui, PlaceLecture?>{};
   String reseau = 'rapide';
   final List<void Function({required bool perdue})> enRoute =
       <void Function({required bool perdue})>[];
@@ -246,7 +252,7 @@ class _Appareil implements PortMaLecture {
     app?.dispose();
     ecran = null;
     ecrans.clear();
-    su = <_Qui, int?>{};
+    ici.clear();
     app = ProviderContainer(
       overrides: [
         sessionProvider.overrideWith(() => SessionFixe(compte)),
@@ -277,42 +283,33 @@ class _Appareil implements PortMaLecture {
     enRoute.removeAt(0)(perdue: perdue);
   }
 
-  /// Ce que l'appareil garde de [qui], meme d'un enfant que le compte n'a pas
-  /// encore nomme : le livre ouvert le sait.
-  PlaceLecture? _ici(_Qui qui) =>
-      app!.read(carnetLectureProvider).de(qui.$2).places[_livre] ??
-      ecrans
-          .where((_Ecran e) => e.qui == qui)
-          .lastOrNull
-          ?.lecture
-          .lecture
-          .places[_livre];
-
-  /// Une page s'ecrit ici.
+  /// Le carnet change ici.
   void _surCarnet(CarnetLecture c) {
     for (final String? enfant in <String?>[null, _aicha]) {
-      final PlaceLecture? place = c.de(enfant).places[_livre];
-      final _Page? page = monde.pages[_numero(place)];
-      if (page == null || page.ecrite || !ecrans.contains(page.ecran)) continue;
-      page
-        ..ecrite = true
-        ..sansReponse = page.ecran.sansReponse;
-      monde
-        ..dire('   $nom ecrit ${page.numero}')
-        ..ecrites += 1;
       final _Qui qui = (compte, enfant);
+      final PlaceLecture? place = c.de(enfant).places[_livre];
+      final int? n = _numero(place);
+      final PlaceLecture? avant = ici[qui];
+      ici[qui] = place;
+      final _Page? page = monde.pages[n];
+      final bool tourneeIci = page != null && ecrans.contains(page.ecran);
+      // Une page gardee ici y reste, jusqu'a la suivante, ou une plus recente.
+      if (avant != null &&
+          avant.aEnvoyer &&
+          n != _numero(avant) &&
+          !(tourneeIci && n! > _numero(avant)!) &&
+          !(place != null && !place.aEnvoyer && place.le.isAfter(avant.le))) {
+        monde.faute('${_numero(avant)} se perd ici, pour $n');
+      }
+      if (page == null || page.ecrite || !tourneeIci) continue;
+      page.ecrite = true;
+      monde
+        ..dire('   $nom ecrit $n')
+        ..ecrites += 1;
       if (page.ecran.qui.$2 == _inconnu
           ? qui.$2 != null || !page.apresReponse
           : page.ecran.qui != qui) {
-        monde.faute('${page.numero} chez $qui, lue par ${page.ecran.qui}');
-      }
-      if (page.sansReponse) continue;
-      if (!page.ecran.repondu) {
-        monde.faute('${page.numero} s ecrit avant la reponse');
-      }
-      final int? la = su[qui];
-      if (la != null && !monde.savait(page.numero, la)) {
-        monde.faute('$la s efface sans avoir ete vue (${page.numero})');
+        monde.faute('$n chez $qui, lue par ${page.ecran.qui}');
       }
     }
   }
@@ -324,50 +321,35 @@ class _Appareil implements PortMaLecture {
     String? bibliotheque,
     String? lecteur,
   }) {
-    final String de = compte;
-    final int rang = ++partis;
     final Completer<ReponseLecture?> c = Completer<ReponseLecture?>();
     // Le serveur traite la demande quand elle part, ou quand elle arrive.
     ReponseLecture? rendu;
     Object? refus;
-    Map<_Qui, PlaceLecture?> dit = <_Qui, PlaceLecture?>{};
+    int rang = 0;
     void traiter() {
       try {
-        rendu = monde.traiter(de, places, lecteur);
+        rendu = monde.traiter(this, places, lecteur);
       } on StateError catch (e) {
         refus = e;
       }
-      // La reponse sur un enfant ne dit rien de son parent.
-      dit = <_Qui, PlaceLecture?>{
-        for (final String? e in <String?>[if (lecteur == null) null, _aicha])
-          (de, e): monde.places[(de, e)],
-      };
+      rang = monde.traitees;
     }
 
+    final String de = compte;
     void conclure({required bool perdue}) {
+      if (perdue || refus != null) {
+        return c.completeError(refus ?? StateError('hors ligne'));
+      }
       if (lecteur == null) {
         for (final _Ecran e in ecrans) {
-          if (e.ouvertA >= rang) continue;
-          e
-            ..repondu |= !perdue
-            ..saitQuiLit |= !perdue
-            ..sansReponse = perdue;
+          e.saitQuiLit = true;
         }
       }
-      if (!perdue) {
-        for (final MapEntry<_Qui, PlaceLecture?>(key: _Qui qui, value: compte)
-            in dit.entries) {
-          final PlaceLecture? ici = _ici(qui);
-          final bool attend =
-              ici != null &&
-              ici.aEnvoyer &&
-              (compte == null || ici.le.isAfter(compte.le));
-          su[qui] = _numero(attend ? ici : compte);
-        }
+      // La reponse sur un enfant ne dit rien de son parent.
+      for (final String? e in <String?>[if (lecteur == null) null, _aicha]) {
+        dit[(de, e)] = rang;
       }
-      perdue || refus != null
-          ? c.completeError(refus ?? StateError('hors ligne'))
-          : c.complete(rendu);
+      c.complete(rendu);
     }
 
     switch (reseau) {
@@ -388,117 +370,155 @@ class _Appareil implements PortMaLecture {
   }
 }
 
-int _montrees = 0, _proposees = 0, _ecrites = 0;
+int _montrees = 0, _proposees = 0, _ecrites = 0, _croisees = 0, _tenues = 0;
 
 /// Une suite de soixante gestes, puis tout s'arrange : les livres se ferment, le
 /// reseau revient, et chaque appareil se rouvre ou l'on en est.
-void _jouer(int graine, {required bool enfants}) =>
-    fakeAsync((FakeAsync async) {
-      final math.Random hasard = math.Random(graine);
-      final _Monde monde = _Monde(hasard, async)..dire('graine $graine');
-      final List<_Appareil> tous = <_Appareil>[
-        for (final String nom in <String>['A', 'B'])
-          _Appareil(
-            monde,
-            nom,
-            avance: hasard.nextInt(3) == 0
-                ? Duration(minutes: hasard.nextInt(240) - 120)
-                : Duration.zero,
-          )..lancer(),
-      ];
-      for (int pas = 0; pas < 60; pas++) {
-        final _Appareil a = tous[hasard.nextInt(2)];
-        final _Ecran? ecran = a.ecran;
-        switch (hasard.nextInt(16)) {
-          case 0 || 1 || 2 when ecran == null:
-            a.ouvrir(
-              enfants
-                  ? <String?>[null, _aicha, _aicha, _inconnu][hasard.nextInt(4)]
-                  : null,
-            );
-          case 3 || 4 || 5 || 6 when ecran != null && ecran.pret:
-            ecran.tourner();
-            monde.dire('${a.nom} tourne ${ecran.page}');
-          case 7 || 8 when ecran != null:
-            async.elapse(AppDelais.pageLue);
-            monde.dire('${a.nom} s arrete a ${ecran.page}');
-            ecran.arreter();
-          case 9 when ecran != null:
-            a.fermer();
-          case 10 when ecran != null:
-            monde.dire('${a.nom} passe derriere, et revient');
-            if (ecran.aGarder) ecran.arreter();
-            ecran.lecture.envoyer();
-            async.elapse(Duration(seconds: hasard.nextInt(20)));
-            ecran.rouvrir();
-          case 11:
-            a.reseau = const <String>[
-              'rapide',
-              'lent',
-              'lent',
-              'lent',
-              'coupe',
-            ][hasard.nextInt(5)];
-            monde.dire('${a.nom} : reseau ${a.reseau}');
-          case 12 || 13 when a.enRoute.isNotEmpty:
-            a.repondre(perdue: hasard.nextInt(4) == 0);
-          case 14 when hasard.nextInt(3) == 0:
-            a.enRoute.clear();
-            if (hasard.nextInt(3) == 0) {
-              a.compte = a.compte == 'parent' ? 'autre' : 'parent';
-            }
-            monde.dire('${a.nom} : l application se relance, ${a.compte}');
-            a.lancer();
-          default:
-            async.elapse(Duration(milliseconds: hasard.nextInt(9000)));
-        }
-        async.flushMicrotasks();
-      }
-      for (final _Appareil a in tous) {
-        a
-          ..reseau = 'rapide'
-          ..fermer();
-        async.flushMicrotasks();
-        while (a.enRoute.isNotEmpty) {
-          a.repondre();
-          async.flushMicrotasks();
-        }
-      }
-      for (int tour = 0; tour < 2; tour++) {
-        for (final _Appareil a in tous) {
-          unawaited(a.carnet.relire());
-          async.elapse(const Duration(minutes: 1));
-        }
-      }
-      expect(monde.fautes, isEmpty, reason: monde.raison('ecrit a tort'));
-      final Map<_Qui, PlaceLecture> avant = Map<_Qui, PlaceLecture>.of(
-        monde.places,
-      );
-      for (final _Appareil a in tous) {
-        a.ouvrir(null);
-        async.elapse(const Duration(minutes: 1));
-        expect(
-          a.ecran!.page,
-          _numero(monde.places[(a.compte, null)]),
-          reason: monde.raison('${a.nom} ne s ouvre pas ou l on en est'),
+void _jouer(int graine, {required bool enfants}) => fakeAsync((
+  FakeAsync async,
+) {
+  final math.Random hasard = math.Random(graine);
+  final _Monde monde = _Monde(hasard, async)..dire('graine $graine');
+  final List<_Appareil> tous = <_Appareil>[
+    for (final String nom in <String>['A', 'B'])
+      _Appareil(
+        monde,
+        nom,
+        avance: hasard.nextInt(3) == 0
+            ? Duration(minutes: hasard.nextInt(240) - 120)
+            : Duration.zero,
+      )..lancer(),
+  ];
+  for (int pas = 0; pas < 60; pas++) {
+    final _Appareil a = tous[hasard.nextInt(2)];
+    final _Ecran? ecran = a.ecran;
+    switch (hasard.nextInt(16)) {
+      case 0 || 1 || 2 when ecran == null:
+        a.ouvrir(
+          enfants
+              ? <String?>[null, _aicha, _aicha, _inconnu][hasard.nextInt(4)]
+              : null,
         );
-        a.ecran!.arreter();
-        async.elapse(const Duration(minutes: 1));
+      case 3 || 4 || 5 || 6 when ecran != null && ecran.pret:
+        ecran.tourner();
+        monde.dire('${a.nom} tourne ${ecran.page}');
+      case 7 || 8 when ecran != null:
+        async.elapse(AppDelais.pageLue);
+        monde.dire('${a.nom} s arrete a ${ecran.page}');
+        ecran.arreter();
+      case 9 when ecran != null:
         a.fermer();
-        async.elapse(const Duration(minutes: 1));
+      case 10 when ecran != null:
+        monde.dire('${a.nom} passe derriere, et revient');
+        if (ecran.aGarder) ecran.arreter();
+        ecran.lecture.envoyer();
+        async.elapse(Duration(seconds: hasard.nextInt(20)));
+        ecran.lecture.rouvrir();
+      case 11:
+        a.reseau = const <String>[
+          'rapide',
+          'lent',
+          'lent',
+          'lent',
+          'coupe',
+        ][hasard.nextInt(5)];
+        monde.dire('${a.nom} : reseau ${a.reseau}');
+      case 12 || 13 when a.enRoute.isNotEmpty:
+        a.repondre(perdue: hasard.nextInt(4) == 0);
+      case 14 when hasard.nextInt(3) == 0:
+        a.enRoute.clear();
+        if (hasard.nextInt(3) == 0) {
+          a.compte = a.compte == 'parent' ? 'autre' : 'parent';
+        }
+        monde.dire('${a.nom} : l application se relance, ${a.compte}');
+        a.lancer();
+      default:
+        async.elapse(Duration(milliseconds: hasard.nextInt(9000)));
+    }
+    async.flushMicrotasks();
+  }
+  for (final _Appareil a in tous) {
+    a
+      ..reseau = 'rapide'
+      ..fermer();
+    async.flushMicrotasks();
+    while (a.enRoute.isNotEmpty) {
+      a.repondre();
+      async.flushMicrotasks();
+    }
+  }
+  for (int tour = 0; tour < 2; tour++) {
+    for (final _Appareil a in tous) {
+      unawaited(a.carnet.relire());
+      async.elapse(const Duration(minutes: 1));
+    }
+  }
+  expect(monde.fautes, isEmpty, reason: monde.raison('ecrit a tort'));
+  final Map<_Qui, PlaceLecture> avant = Map<_Qui, PlaceLecture>.of(
+    monde.places,
+  );
+  final List<String?> lecteurs = <String?>[null, if (enfants) _aicha];
+  for (final _Appareil a in tous) {
+    for (final String? enfant in lecteurs) {
+      a.ouvrir(enfant);
+      async.elapse(const Duration(minutes: 1));
+      final PlaceLecture? ici = a.ici[(a.compte, enfant)];
+      final int? la = _numero(monde.places[(a.compte, enfant)]);
+      expect(
+        a.ecran!.page,
+        _numero(ici),
+        reason: monde.raison('${a.nom} ne s ouvre pas ou l on en est'),
+      );
+      if (ici?.aEnvoyer ?? false) {
+        // Une page d'ici, que l'autre ne connaissait pas : elle le dit.
+        expect(
+          a.ecran!.vues,
+          contains(la),
+          reason: monde.raison('${a.nom} ne propose pas $la'),
+        );
+        _tenues++;
+      } else {
+        expect(_numero(ici), la, reason: monde.raison('${a.nom} se trompe'));
       }
-      expect(monde.places, avant, reason: monde.raison('ouvrir a ecrit'));
-      for (final _Appareil a in tous) {
-        a.app!.dispose();
-      }
-      _montrees += monde.montrees;
-      _proposees += monde.proposees;
-      _ecrites += monde.ecrites;
-    });
+      a.ecran!.arreter();
+      async.elapse(const Duration(minutes: 1));
+      a.fermer();
+      async.elapse(const Duration(minutes: 1));
+    }
+  }
+  expect(monde.places, avant, reason: monde.raison('ouvrir a ecrit'));
+  // Rien ne reste retenu : la page suivante part.
+  for (final _Appareil a in tous) {
+    for (final String? enfant in lecteurs) {
+      a.ouvrir(enfant);
+      async.elapse(const Duration(minutes: 1));
+      a.ecran!
+        ..tourner()
+        ..arreter();
+      final int? page = a.ecran!.page;
+      async.elapse(const Duration(minutes: 1));
+      a.fermer();
+      async.elapse(const Duration(minutes: 1));
+      expect(
+        _numero(monde.places[(a.compte, enfant)]),
+        page,
+        reason: monde.raison('${a.nom} retient sa page'),
+      );
+    }
+  }
+  expect(monde.fautes, isEmpty, reason: monde.raison('ecrit a tort'));
+  for (final _Appareil a in tous) {
+    a.app!.dispose();
+  }
+  _montrees += monde.montrees;
+  _proposees += monde.proposees;
+  _ecrites += monde.ecrites;
+  _croisees += monde.croisees;
+});
 
 void main() {
   setUp(() {
-    _montrees = _proposees = _ecrites = 0;
+    _montrees = _proposees = _ecrites = _croisees = _tenues = 0;
     // Des milliers de coupures de reseau : le journal les dirait toutes.
     final DebugPrintCallback journal = debugPrint;
     debugPrint = (String? _, {int? wrapWidth}) {};
@@ -515,7 +535,10 @@ void main() {
       }
       expect(_ecrites, greaterThan(2000));
       expect(_montrees, greaterThan(1000));
-      expect(_proposees, greaterThan(50));
+      expect(_proposees, greaterThan(500));
+      expect(_tenues, greaterThan(100));
+      // Deux appareils a la meme seconde : rare, et rien d'autre ne passe.
+      expect(_croisees, lessThan(_ecrites ~/ 50));
     });
   }
 

@@ -44,11 +44,6 @@ abstract final class AppDelais {
   /// La place lue part au compte apres ce temps sans autre page tournee.
   static const Duration envoiDeLaPlace = Duration(seconds: 5);
 
-  /// Ce que le compte a dit de la lecture d'une personne vaut ce temps. Au-dela,
-  /// elle a pu lire ailleurs : avant de garder la page qu'elle tourne, on le lui
-  /// redemande.
-  static const Duration nouvellesDuCompte = Duration(minutes: 5);
-
   /// Au-dela, une requete sans reponse est tenue pour perdue : l'ecran passe a
   /// l'etat d'echec et propose de reessayer, une fois, jamais en boucle.
   ///

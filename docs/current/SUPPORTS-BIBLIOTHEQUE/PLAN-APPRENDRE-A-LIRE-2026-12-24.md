@@ -21,10 +21,12 @@ Chaque chapitre a sa page d'annonce.
 | **5. La chadda** | La lettre doublée, avec chaque voyelle, avec les allongements, avec le tanwin ; le lam que l'on n'entend pas | 5 | Deux révisions et quatre petits textes. On annonce les règles |
 | **6. Les règles de la récitation** | Les allongements longs, le noun sans voyelle et le tanwin, le mim, la qalqala, le ra, le lam du nom d'Allah, l'arrêt en fin de verset | 7 | Deux révisions, avec des versets entiers. On annonce le dernier chapitre |
 | **7. L'écriture du Mushaf et l'écriture de tous les jours** | Les signes du Mushaf, les lettres que l'on dit sans les écrire, la hamza au milieu et à la fin du mot | 4 | Trois révisions. On annonce les sourates courtes |
+| **8. Les sourates courtes** | Treize sourates, d'Al-Masad à Az-Zalzalah, et deux règles là où on les entend | 14 (48 à 61) | Sept révisions (12 à 18), une par semaine : on lit un verset, on récite la suite |
 
-En tout : 47 leçons, 11 révisions, 10 petits textes. Puis « Les sourates courtes », qui ne changent pas.
+Dans les sept premiers : 47 leçons, 11 révisions, 10 petits textes. « Les sourates courtes » ne changent pas ; elles ont
+leur page d'annonce depuis le 25 décembre (vous : « annoncer chaque chapitre avec une page design »).
 
-Le livre des enfants passe de 275 à 193 pages, celui des adolescents de 263 à 175, celui des adultes de 182 à 156. Toutes
+Le livre des enfants passe de 275 à 194 pages, celui des adolescents de 263 à 176, celui des adultes de 182 à 158. Toutes
 ses parties sont ouvertes.
 
 ## Les quatre parties, dans les trois langues
@@ -37,7 +39,7 @@ de sa liste, `A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md`.
 | 1 | 1 | Les lettres et les voyelles brèves | Letters and short vowels | الحروف والحركات |
 | 2 | 2 à 5 | De l'allongement à la chadda | From long vowels to doubled letters | من المدّ إلى الشدّة |
 | 3 | 6 et 7 | Les règles de récitation et l'écriture du Mushaf | Recitation rules and Mushaf script | أحكام التلاوة ورسم المصحف |
-| 4 | | Les sourates courtes | The short surahs | السور القصيرة |
+| 4 | 8 | Les sourates courtes | The short surahs | السور القصيرة |
 
 ## À savoir
 
@@ -45,7 +47,7 @@ de sa liste, `A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md`.
   lit quand il connaît tous les signes.
 - **Les petits textes** sont écrits par nous, en arabe simple : la maison, l'école, le jardin, le voyage. Chaque page dit
   que ce n'est pas du Coran. Il leur faut l'œil d'un arabophone.
-- **Plus aucun morceau de verset** dans les sept chapitres : un mot seul, ou un verset entier. Les 160 groupes de mots qui
+- **Plus aucun morceau de verset** dans les sept premiers chapitres : un mot seul, ou un verset entier. Les 160 groupes de mots qui
   attendaient une relecture ne sont plus dans le livre.
 - **Les textes des pages** (titres, consignes, règles) restent en français, comme dans tout le livre. L'application, elle,
   dit les parties, « Leçon 5 » et « Révision 2 » dans la langue de la personne.
@@ -123,7 +125,8 @@ ouvrirait sans le dire la leçon qui porte aujourd'hui le même rang.
 | :--- | :--- |
 | Lettres : tout l'alphabet | Tout l'alphabet, avant la leçon 3 |
 | Lettres : leçons 1 à 14, révisions 1 à 7 (lettres sans voyelle) | Leçon 1 |
-| Lettres : leçons 15 et 16, révision 8 | Leçon 2 |
+| Lettres : leçon 15 (au début, au milieu, à la fin) | Leçon 3 : la même matière (pilote, 25/12/2026) |
+| Lettres : leçon 16 (les lettres qui se ressemblent), révision 8 | Leçon 4 : la même matière (pilote, 25/12/2026) |
 | Lire dans le Coran : leçons 1 et 2, révision 1 (l'article) | Leçon 26 |
 | Lire dans le Coran : leçon 3 (la petite lettre) | Leçon 15 |
 | Lire dans le Coran : leçon 4, révision 2 (l'écriture du Mushaf) | Leçon 45 |
