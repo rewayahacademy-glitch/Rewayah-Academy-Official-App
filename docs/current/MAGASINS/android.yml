@@ -1,0 +1,43 @@
+name: Application Android
+on:
+  workflow_dispatch:
+    inputs:
+      geste:
+        description: Que faire ?
+        type: choice
+        options:
+          - Mise a jour silencieuse
+          - Nouveau fichier a installer
+  schedule:
+    - cron: '41 21 * * *'
+concurrency: application-android
+jobs:
+  android:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GESTE: ${{ inputs.geste }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - id: etat
+        run: bash tool/android/publier.sh etat
+      - if: steps.etat.outputs.faire != 'rien'
+        uses: shorebirdtech/setup-shorebird@2735756df02d15fa193960618e941c3d2f22d867
+        with:
+          flutter-version: 3.47.9
+      - if: steps.etat.outputs.faire != 'rien'
+        run: bash tool/android/publier.sh construire
+        env:
+          FAIRE: ${{ steps.etat.outputs.faire }}
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+          ANDROID_SIGNATURE_BASE64: ${{ secrets.ANDROID_SIGNATURE_BASE64 }}
+          ANDROID_SIGNATURE_MOT_DE_PASSE: ${{ secrets.ANDROID_SIGNATURE_MOT_DE_PASSE }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SENTRY_DSN_FLUTTER: ${{ secrets.SENTRY_DSN_FLUTTER }}
