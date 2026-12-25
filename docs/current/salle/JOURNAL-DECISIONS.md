@@ -2327,7 +2327,8 @@ ou un ordinateur ») ; la phrase est retirée.
   faible » s'écrit dans une place toujours réservée sous le temps, à la taille du reste du texte. Sur le tableau, la phrase
   entière se lit huit secondes sous les outils ; **sur une page du Coran, rien ne se pose** : les deux mots suffisent, le
   lecteur d'écran lit la phrase. Quand « Visite de contrôle possible. » ne tient pas à côté (texte doublé), les deux mots la
-  remplacent le temps de le dire, comme la pause ; une visite en cours, elle, reste écrite et le réseau n'a que son point.
+  remplacent à l'écran le temps de le dire, et le lecteur d'écran la lit toujours. **Une visite en cours reste toujours
+  écrite**, pendant la pause aussi ; le réseau n'a alors que son point.
   Le texte de la mention ne se raccourcit jamais (ADR-011). Le message de la caméra a un fond opaque.
 - **Ce qui se dit** (caméra, connexion) se pose sous les outils. La carte du trait aussi ; à 320 de large, elle passe sur la
   barre le temps du choix. « X récite » et la pause s'ouvrent depuis le temps et couvrent le haut du tableau huit secondes.

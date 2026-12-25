@@ -8,6 +8,8 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/pause_seance/port_pause_seance.dart'
+    show PauseSeance, StatutPause;
 import 'package:rewayah_academy/core/tc_outils/annotation_layer.dart';
 import 'package:rewayah_academy/core/tc_outils/etat_outils.dart';
 import 'package:rewayah_academy/core/tc_outils/operations_personnelles.dart';
@@ -24,6 +26,7 @@ import 'package:rewayah_academy/features/salle_seance/palette_tableau.dart';
 import 'package:rewayah_academy/features/salle_seance/salle_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart';
 import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart';
+import 'package:rewayah_academy/features/salle_seance/vue_seance.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/harnais.dart';
@@ -390,7 +393,11 @@ void main() {
                 tester.getRect(mot).bottom,
                 lessThanOrEqualTo(page.top + 0.5),
               );
-              expect(find.bySemanticsLabel(entier), findsOneWidget);
+              // Suivie de la mention, quand les deux mots la remplacent.
+              expect(
+                find.bySemanticsLabel(RegExp('^${RegExp.escape(entier)}')),
+                findsOneWidget,
+              );
               if (surface == Surface.coran) {
                 expect(phrase, findsNothing);
               } else {
@@ -423,6 +430,129 @@ void main() {
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox.shrink());
             await tester.pump(const Duration(seconds: 1));
+          }
+        }
+      }
+    }
+  });
+
+  testWidgets('320, chaque langue : la rangee des eleves reste, reseau bon ou '
+      'coupe ; la mention se lit toujours', (WidgetTester tester) async {
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.en,
+      AppLocale.ar,
+    ]) {
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      for (final double echelle in <double>[1, 2]) {
+        final FauxMoteurSalle moteur = await ouvrirCouchee(
+          tester,
+          taille: const Size(320, 568),
+          surface: Surface.tableau,
+          echelle: echelle,
+        );
+        final Rect page = tester.getRect(_page);
+        final Rect eleves = tester.getRect(find.byKey(cleElevesDebout));
+        expect(eleves.height, greaterThanOrEqualTo(2 * 48), reason: '$langue');
+        final Finder mention = find.bySemanticsLabel(
+          RegExp(RegExp.escape(t.salle.bandeauPermanent)),
+        );
+        if (find.text(t.salle.bandeauPermanent).evaluate().isEmpty) {
+          fail('$langue x$echelle : la mention manque');
+        }
+        moteur.poser(EtatSalle.reconnexion);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(mention, findsWidgets, reason: '$langue x$echelle');
+        expect(tester.getRect(_page), page);
+        expect(tester.getRect(find.byKey(cleElevesDebout)), eleves);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 1));
+      }
+    }
+  });
+
+  testWidgets('une visite en cours : ecrite en entier dans sa place, reseau '
+      'bon ou faible, pause comprise', (WidgetTester tester) async {
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.en,
+      AppLocale.ar,
+    ]) {
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      for (final double largeur in <double>[288, 328, 358, 398]) {
+        for (final int n in <int>[1, 2, 3, 11]) {
+          for (final bool pause in <bool>[false, true]) {
+            final VueSeance vue = VueSeance(
+              role: RoleSeance.enseignant,
+              nomClasse: 'Classe',
+              nomEnseignant: 'Sayyida Amina',
+              initialesEnseignant: 'SA',
+              connexion: pause
+                  ? ConnexionSeance.enLigne
+                  : ConnexionSeance.reseauFaible,
+              reseauDansIle: true,
+              enregistrementConfirme: true,
+              visite: VisiteSeance(
+                prenomEnfant: '',
+                concerneMoi: false,
+                nombre: n,
+              ),
+              pause: pause
+                  ? const PauseSeance(
+                      statut: StatutPause.enCours,
+                      dureePrevueMinutes: 5,
+                    )
+                  : null,
+            );
+            expect(LigneEtatSalle.aDire(vue), isTrue);
+            late double place;
+            await tester.pumpWidget(
+              hoteCapture(
+                MediaQuery(
+                  data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+                  child: Scaffold(
+                    body: Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: Builder(
+                        builder: (BuildContext context) {
+                          place = LigneEtatSalle.hauteurReservee(
+                            context,
+                            vue,
+                            largeur,
+                          );
+                          return SizedBox(
+                            width: largeur,
+                            height: place,
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: LigneEtatSalle(
+                                vue: vue,
+                                largeurReservee: largeur,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await tester.pump(const Duration(seconds: 1));
+            final RenderParagraph notice = tester.renderObject<RenderParagraph>(
+              find.descendant(
+                of: find.text(vue.texteNotice!),
+                matching: find.byType(RichText),
+              ),
+            );
+            expect(
+              notice.getMinIntrinsicHeight(notice.size.width),
+              lessThanOrEqualTo(place),
+              reason: '$langue $largeur, $n visites, pause $pause',
+            );
+            expect(tester.takeException(), isNull);
           }
         }
       }

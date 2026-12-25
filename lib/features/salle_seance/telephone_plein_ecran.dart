@@ -2511,7 +2511,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
     const double rangeeEleves = 2 * AppTouchTarget.standard;
     final double entier = math.min(libre, ecran.width * 9 / 16);
     final double manque = rangeeEleves - (libre - entier);
-    final double hautTableau = manque > 0 && manque <= AppSpacing.xxl
+    final double hautTableau = manque > 0 && manque <= AppTouchTarget.standard
         ? entier - manque
         : entier;
     final Size place = Size(ecran.width, tableau ? hautTableau : libre);

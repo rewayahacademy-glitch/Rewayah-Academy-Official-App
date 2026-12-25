@@ -414,7 +414,11 @@ void main() {
                       child: Builder(
                         builder: (BuildContext context) => SizedBox(
                           width: 288,
-                          height: LigneEtatSalle.hauteurReservee(context, 288),
+                          height: LigneEtatSalle.hauteurReservee(
+                            context,
+                            vue,
+                            288,
+                          ),
                           child: LigneEtatSalle(vue: vue, largeurReservee: 288),
                         ),
                       ),

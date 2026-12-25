@@ -1147,25 +1147,24 @@ class LigneEtatSalle extends StatelessWidget {
   static const double _pointSeul =
       StatusPill.diametrePastille + 2 * AppSpacing.sm + AppSpacing.md;
 
-  /// La hauteur reservee dans [largeur], au texte choisi : la pilule, la
-  /// mention ou la notice de visite, la plus haute. Elle ne depend pas de ce
-  /// qui est a dire : rien ne pousse la page quand cela change.
-  static double hauteurReservee(BuildContext context, double largeur) {
+  /// La hauteur reservee dans [largeur], au texte choisi : la pilule, ou ce que
+  /// la ligne ecrit (la mention, la notice d'une visite avec le point du
+  /// reseau). Elle ne depend pas du reseau : rien ne bouge quand il tombe.
+  static double hauteurReservee(
+    BuildContext context,
+    VueSeance vue,
+    double largeur,
+  ) {
     final TextTheme textes = Theme.of(context).textTheme;
+    final String? notice = vue.texteNotice;
     return <double>[
       _mesurer(context, t.salle.reseau.faible, textes.labelMedium).height +
           2 * AppSpacing.xs,
       _mesurer(
         context,
-        t.salle.bandeauPermanent,
+        notice ?? t.salle.bandeauPermanent,
         textes.bodySmall,
-        largeur - _point,
-      ).height,
-      _mesurer(
-        context,
-        t.salle.seance.parentsObservent(n: 2),
-        textes.bodySmall,
-        largeur - _point - _pointSeul,
+        largeur - _point - (notice == null ? 0 : _pointSeul),
       ).height,
     ].reduce(math.max).ceilToDouble();
   }
@@ -1190,8 +1189,13 @@ class LigneEtatSalle extends StatelessWidget {
 
   /// La ligne a-t-elle quelque chose a dire ? Sinon elle n'est pas posee.
   static bool aDire(VueSeance vue) =>
-      !(vue.connexion.etablie && !vue.reseauADire) ||
-      (vue.texteMention != null && vue.pause?.statut != StatutPause.enCours);
+      !(vue.connexion.etablie && !vue.reseauADire) || _mentionADire(vue);
+
+  /// Pendant la pause, la mention n'a rien a dire ; une visite en cours, elle,
+  /// n'est jamais cachee.
+  static bool _mentionADire(VueSeance vue) =>
+      vue.texteMention != null &&
+      (vue.pause?.statut != StatutPause.enCours || vue.texteNotice != null);
 
   @override
   Widget build(BuildContext context) {
@@ -1199,9 +1203,7 @@ class LigneEtatSalle extends StatelessWidget {
     // Quand le lien tient et que rien n'est a dire, ni point vert ni « En ligne
     // » ; la ligne ne parle que d'une situation (reconnexion, image coupee).
     final bool nominal = vue.connexion.etablie && !vue.reseauADire;
-    // Pendant la pause, la mention n'a rien a dire.
-    final bool mention =
-        vue.texteMention != null && vue.pause?.statut != StatutPause.enCours;
+    final bool mention = _mentionADire(vue);
     final double? largeur = largeurReservee;
     final bool courte = largeur != null;
     final bool serre =
@@ -1213,7 +1215,12 @@ class LigneEtatSalle extends StatelessWidget {
       liveRegion: true,
       // Le mot d'etat est LA pastille du produit (`StatusPill`), la meme que
       // partout ailleurs ; plus de point et de texte poses a la main.
-      label: courte ? mot : null,
+      // La mention que les deux mots remplacent se lit toujours.
+      label: !courte
+          ? null
+          : serre && !visite
+          ? '$mot ${vue.texteMention}'
+          : mot,
       excludeSemantics: courte,
       child: FonduLiquide(
         cle: court,
@@ -1343,7 +1350,7 @@ class ZoneChrono extends StatelessWidget {
           ligne: avecLigneEtat && ligneReservee
               ? SizedBox(
                   width: l,
-                  height: LigneEtatSalle.hauteurReservee(context, l),
+                  height: LigneEtatSalle.hauteurReservee(context, vue, l),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: LigneEtatSalle(vue: vue, largeurReservee: l),
