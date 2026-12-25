@@ -3659,7 +3659,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           // La page retenue au serveur se dit « On reprend page N », pour le
           // titulaire comme pour le remplacant qui entre dans la salle.
           : t.cahierC1.onReprendPage(page: retenue),
-      couverture: CouvertureRessource.coran(t.salle.supports.coran),
+      couverture: const CouvertureRessource.coran(),
       pageArret: arret,
       // Dans l'etagere, toucher la couverture ouvre ET partage, une seule
       // action (pas d'apercu a part).

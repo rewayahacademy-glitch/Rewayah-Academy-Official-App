@@ -175,14 +175,6 @@ class DatesEcoleFixes implements PortDatesEcole {
   Future<List<DateEcole>> pourEleve(String eleveId) async => dates;
 }
 
-/// La couverture d'un document de test.
-CouvertureRessource couvertureDe(String titre) => CouvertureRessource(
-  indexTeinte: 1 + titre.length % 10,
-  motif: MotifCouverture.lignes,
-  monogramme: titre.substring(0, 1),
-  type: TypeRessource.lecon,
-);
-
 /// Un document de test.
 DocumentPlanche documentDe(
   String id,
@@ -200,20 +192,20 @@ DocumentPlanche documentDe(
   ouverture: ouverture ?? OuvrirDansLApplication(cheminFicheDocument(id)),
   couverture: type == TypeDocumentPlanche.document
       ? (id == idDocumentCoran
-            ? CouvertureRessource.coran(titre)
-            : couvertureDe(titre))
+            ? const CouvertureRessource.coran()
+            : const CouvertureRessource(type: TypeRessource.lecon))
       : null,
 );
 
 /// Le Coran, premier document de l'academie.
-DocumentPlanche coranDemo() => DocumentPlanche(
+DocumentPlanche coranDemo() => const DocumentPlanche(
   id: idDocumentCoran,
   titre: 'Le Coran',
   description: 'Édition de Médine',
   type: TypeDocumentPlanche.document,
   rayon: RayonPlanche.documentsDesCours,
-  ouverture: const OuvrirDansLApplication(Routes.eleveCoran),
-  couverture: CouvertureRessource.coran('Le Coran'),
+  ouverture: OuvrirDansLApplication(Routes.eleveCoran),
+  couverture: CouvertureRessource.coran(),
 );
 
 /// Un lien externe publie par l'academie.

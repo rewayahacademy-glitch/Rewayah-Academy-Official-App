@@ -101,7 +101,7 @@ DocumentPlanche documentCoran() {
     type: TypeDocumentPlanche.document,
     rayon: RayonPlanche.documentsDesCours,
     ouverture: const OuvrirDansLApplication(Routes.eleveCoran),
-    couverture: CouvertureRessource.coran(titre),
+    couverture: const CouvertureRessource.coran(),
   );
 }
 

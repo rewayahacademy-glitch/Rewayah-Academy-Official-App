@@ -47,14 +47,8 @@ class SupportLivreClasse extends SupportDeSalle {
         pages: reglage.plan(livre).dernier,
         largeurPage: 1000,
         hauteurPage: 1700,
-        // Ce qu'on voit tant que la couverture dessinee n'est pas la : elle se
-        // reconnait a l'identifiant du document.
-        couverture: CouvertureRessource(
-          indexTeinte: 1 + livre.index,
-          motif: MotifCouverture.lignes,
-          monogramme: '',
-          type: TypeRessource.lecon,
-        ),
+        // La couverture dessinee se reconnait a l'identifiant du document.
+        couverture: const CouvertureRessource(type: TypeRessource.lecon),
         page: (BuildContext _, int numero) => PageLivreClasse(
           key: ValueKey<String>('${livre.name}-${reglage.garde}-$numero'),
           livre: livre,
