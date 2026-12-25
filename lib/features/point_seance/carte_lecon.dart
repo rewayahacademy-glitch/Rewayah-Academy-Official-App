@@ -39,6 +39,26 @@ import '../tc_mushaf/textes_lecteur_coran.dart';
 import 'cartes_cahier.dart' show libelleRemarquePoint;
 import 'piece_passage.dart';
 
+/// « Revise aujourd'hui », « Lina a revise le 24 decembre » avec [prenom], ou le
+/// jour ou le cours manque a ete rattrape.
+String reviseeLeEnPhrase(LeconDuJour lecon, DateTime le, {String? prenom}) {
+  final String numero = '${le.day}';
+  final String mois = t.commun.dates.mois[le.month - 1];
+  if (lecon.aRattraper) return t.lecon.rattrapeLe(numero: numero, mois: mois);
+  return switch ((_ceJour(le), prenom)) {
+    (true, null) => t.lecon.reviseAujourdhui,
+    (true, final String p) => t.lecon.reviseAujourdhuiDe(prenom: p),
+    (false, null) => t.lecon.reviseLe(numero: numero, mois: mois),
+    (false, final String p) => t.lecon.reviseLeDe(
+      prenom: p,
+      numero: numero,
+      mois: mois,
+    ),
+  };
+}
+
+bool _ceJour(DateTime d) => DateUtils.isSameDay(d, DateTime.now());
+
 /// La carte de la lecon d'un eleve.
 class CarteLecon extends ConsumerStatefulWidget {
   /// Cree la carte. [prenom] : sa famille la lit ; `null` : l'eleve lui-meme.
@@ -173,7 +193,7 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
     ref
         .read(avisEphemereProvider.notifier)
         .reussite(
-          _faiteLe(lecon, DateTime.now()),
+          reviseeLeEnPhrase(lecon, DateTime.now(), prenom: widget.prenom),
           libelleAnnuler: t.commun.annuler,
           onAnnuler: () {
             if (mounted && _eleveId == eleve) {
@@ -265,26 +285,6 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
         : null;
   }
 
-  /// « Revise aujourd'hui ».
-  String _faiteLe(LeconDuJour lecon, DateTime le) {
-    final String numero = '${le.day}';
-    final String mois = t.commun.dates.mois[le.month - 1];
-    if (lecon.aRattraper) return t.lecon.rattrapeLe(numero: numero, mois: mois);
-    final String? p = widget.prenom;
-    return switch ((_ceJour(le), p)) {
-      (true, null) => t.lecon.reviseAujourdhui,
-      (true, final String p) => t.lecon.reviseAujourdhuiDe(prenom: p),
-      (false, null) => t.lecon.reviseLe(numero: numero, mois: mois),
-      (false, final String p) => t.lecon.reviseLeDe(
-        prenom: p,
-        numero: numero,
-        mois: mois,
-      ),
-    };
-  }
-
-  static bool _ceJour(DateTime d) => DateUtils.isSameDay(d, DateTime.now());
-
   /// Le libelle du geste ; `null` quand il n'y a rien a dire : deja dit
   /// aujourd'hui, cours deja rattrape, ou la revision d'un autre.
   String? _geste(LeconDuJour lecon) {
@@ -325,7 +325,7 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
             spacing: AppSpacing.sm,
             children: <Widget>[
               Text(
-                _faiteLe(lecon, le),
+                reviseeLeEnPhrase(lecon, le, prenom: widget.prenom),
                 key: CarteLecon.cleFaite,
                 style: fond.applyTo(textes.bodyMedium!),
               ),

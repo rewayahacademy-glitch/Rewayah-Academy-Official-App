@@ -17,9 +17,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/formulaires/motifs_proposes.dart';
+import '../../core/i18n/dates_appareil.dart' show jourDuCours;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/point_seance/lecon_du_jour.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/suivi/port_suivi_pedagogique.dart';
 import '../../core/suivi/texte_programme.dart';
@@ -37,6 +39,7 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/selecteur_motif.dart';
 import '../../core/widgets/zone_saisie.dart';
 import '../foyer/photo_eleve.dart';
+import '../point_seance/carte_lecon.dart' show reviseeLeEnPhrase;
 import '../point_seance/historique_seances.dart';
 import '../protection_enfants/notice_securite_enfant.dart';
 import 'etape_eleve.dart';
@@ -136,7 +139,7 @@ Future<void> Function(SignalementBesoin)? envoiSignalement(
 }
 
 /// La fiche d'un eleve hors seance, une seule colonne.
-class FicheEleveEnseignant extends StatelessWidget {
+class FicheEleveEnseignant extends ConsumerWidget {
   /// Cree la fiche.
   const FicheEleveEnseignant({
     required this.eleve,
@@ -153,11 +156,20 @@ class FicheEleveEnseignant extends StatelessWidget {
   /// La cle de l'action « Signaler un besoin ».
   static const Key signalerKey = ValueKey<String>('fiche-eleve-signaler');
 
+  /// La cle de la ligne « … a revise ».
+  static const Key revisionKey = ValueKey<String>('fiche-eleve-revision');
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final MembreSeance membre = eleve.membre;
+    // Rien tant que l'eleve ne l'a pas dit : l'absence du geste ne prouve pas
+    // qu'il n'a pas revise.
+    final LeconDuJour? lecon = eleve.groupeId == null
+        ? null
+        : ref.watch(leconDuJourProvider(membre.studentId)).value;
+    final DateTime? reviseeLe = lecon?.reviseeLe;
     final ProjectionEleve? p = eleve.projection;
     // La lecture du serveur (`groupe_roster_enseignant`) ne remplit que la
     // reprise et le travail a preparer : une lecture en echec les dit « Non
@@ -233,6 +245,17 @@ class FicheEleveEnseignant extends StatelessWidget {
               libelle: t.admin.groupes.cahiers.rubriqueTravail,
               legende: texte(p?.travailAPreparer, siVide: vide),
             ),
+            if (lecon != null && reviseeLe != null)
+              LigneRubrique(
+                cle: revisionKey,
+                icone: AppIcons.succes,
+                libelle: reviseeLeEnPhrase(
+                  lecon,
+                  reviseeLe,
+                  prenom: eleve.prenom,
+                ),
+                legende: t.lecon.coursDu(date: jourDuCours(lecon.debut)),
+              ),
             // La projection n'a pas de date de derniere seance (EN-RC) : le
             // dernier point travaille garde son propre intitule.
             if (dernierPoint != null && dernierPoint.isNotEmpty)
