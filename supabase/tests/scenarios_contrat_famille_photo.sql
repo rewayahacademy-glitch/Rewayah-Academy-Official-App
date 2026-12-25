@@ -1,6 +1,6 @@
 -- CONTRAT DE LA FAMILLE, LE PRÉNOM ET LA PHOTO (migrations 20261226398900 et 399000, 25/12/2026) : l'article 14 dit ce que les
 -- élèves d'une classe voient les uns des autres : le prénom, la photo, et l'image de celui qui récite ou qui a la parole.
--- 1. elle refuse d'écrire si la version 2026-12-24 est en vigueur, signée, ou d'un autre texte ; 2. une phrase change, et
+-- 1. elle refuse d'écrire si la version 2026-12-24 est en vigueur, signée, ou d'un autre texte ; 2. un passage change, et
 -- rien d'autre ; 3. ce que la famille lit, avant et après, dans les trois langues ; 4. la page de la direction, restée
 -- ouverte, ne signe plus une version remplacée ; 5. rejouées, elles ne changent rien.
 -- À lancer depuis la racine du dépôt. Données fictives. Tout est annulé à la fin.
@@ -31,12 +31,15 @@ CREATE FUNCTION pg_temp.etat() RETURNS text LANGUAGE sql AS $$
           || (SELECT jsonb_agg(to_jsonb(m) ORDER BY m.sorte, m.version, m.langue) FROM private.contrats_modeles m)::text) $$;
 CREATE TEMP TABLE phrases (langue text PRIMARY KEY, avant text, apres text);
 INSERT INTO phrases VALUES
-  ('fr', 'Dans une classe, les élèves voient le prénom des autres.',
-   'Dans une classe, les élèves voient le prénom et la photo des autres, et l''image de celui qui récite ou qui a la parole.'),
-  ('en', 'Within a class, students see one another''s first names.',
-   'Within a class, students see one another''s first names and photos, and the live video of whoever is reciting or has the floor.'),
-  ('ar', 'ولا يرى طلاب الفصل من زملائهم إلا الاسم الأول.',
-   'ويرى طلاب الفصل الاسم الأول لكل زميل وصورته، ويرون عبر الكاميرا من يتلو أو من أُعطي الكلمة.');
+  ('fr', 'Les informations d''un enfant ne sont jamais publiques, ni montrées aux autres familles. Dans une classe, les élèves voient le prénom des autres.',
+   'Les informations d''un enfant ne sont jamais publiques. Les autres familles ne les voient pas, sauf dans sa classe : '
+   'les élèves y voient le prénom et la photo des autres, et l''image de celui qui récite ou qui a la parole.'),
+  ('en', 'We never make a child''s information public or show it to other families. Within a class, students see one another''s first names.',
+   'We never make a child''s information public. Other families do not see it, except in class, '
+   'where students see one another''s first names and photos, and the live video of whoever is reciting or has the floor.'),
+  ('ar', 'ولا تُنشر بيانات الطفل ولا تُعرض على أسر أخرى. ولا يرى طلاب الفصل من زملائهم إلا الاسم الأول.',
+   'ولا تُنشر بيانات الطفل أبدًا. ولا تطّلع عليها أسر أخرى إلا في حدود فصله، '
+   'حيث يرى الطلاب الاسم الأول لكل زميل وصورته، ويرون عبر الكاميرا من يتلو أو من أُعطي الكلمة.');
 
 INSERT INTO auth.users (id, email) SELECT pg_temp.u(x), 'ph-' || x || '@test.invalid' FROM unnest(ARRAY['adm', 'mere', 'e1']) x;
 SELECT set_config('session_replication_role', 'replica', true);
@@ -98,7 +101,7 @@ SELECT pg_temp.vrai((SELECT count(*) FROM private.contrats_modeles WHERE sorte =
   '1. la veille, elle pose les trois langues');
 ROLLBACK TO SAVEPOINT posee;
 
--- 2. Ce qui est posé : une phrase par langue, et rien d'autre. La direction voit la bonne version, prête.
+-- 2. Ce qui est posé : un passage par langue, et rien d'autre. La direction voit la bonne version, prête.
 SELECT pg_temp.vrai((SELECT string_agg(version || CASE WHEN en_vigueur_le IS NOT NULL THEN ' en vigueur' WHEN remplacee_le IS NOT NULL
       THEN ' remplacee' ELSE ' prete' END, ', ' ORDER BY version) FROM private.contrats_versions WHERE sorte = 'family_service_contract')
   = '2026-12-22 remplacee, 2026-12-23 prete, 2026-12-24 remplacee, 2026-12-25 prete', '2. l''état des versions de la famille');
@@ -106,7 +109,7 @@ SELECT pg_temp.vrai((SELECT string_agg(version, ', ' ORDER BY version) FROM priv
    WHERE sorte = 'teacher_service_contract' AND remplacee_le IS NULL) = '2026-12-23', '2. le contrat de l''enseignant ne bouge pas');
 SELECT pg_temp.vrai(count(*) = 3 AND bool_and(pg_temp.fois(a.corps, p.avant) = 1 AND n.corps = replace(a.corps, p.avant, p.apres)
       AND pg_temp.fois(n.corps, p.apres) = 1 AND pg_temp.fois(n.corps, p.avant) = 0 AND n.points = a.points),
-    '2. une phrase change dans chaque langue, et rien d''autre')
+    '2. un passage change dans chaque langue, et rien d''autre')
   FROM phrases p
   JOIN private.contrats_modeles a ON a.sorte = 'family_service_contract' AND a.version = '2026-12-24' AND a.langue = p.langue
   JOIN private.contrats_modeles n ON n.sorte = a.sorte AND n.version = '2026-12-25' AND n.langue = p.langue;

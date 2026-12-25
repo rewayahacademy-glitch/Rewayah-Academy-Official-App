@@ -112,7 +112,7 @@ We use your data and the student's to provide lessons, follow progress, issue in
 
 Taking Quran lessons may reveal a family's religion, which the law treats as especially sensitive information. We ask for your consent to this separately when you sign. You may withdraw it at any time, but we will then no longer be able to provide lessons.
 
-We never make a child's information public or show it to other families. Within a class, students see one another's first names and photos, and the live video of whoever is reciting or has the floor.
+We never make a child's information public. Other families do not see it, except in class, where students see one another's first names and photos, and the live video of whoever is reciting or has the floor.
 
 You may ask to see, correct, erase or restrict the use of this data, and we will reply within one month. You may also complain to the data protection authority in your country or, in the UK, to the ICO. We keep invoices and payment records for 6 years, as UK accounting law requires. The "Privacy" page explains the rest.
 

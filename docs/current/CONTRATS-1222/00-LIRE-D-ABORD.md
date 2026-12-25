@@ -12,9 +12,10 @@ reçu une demande de signature, à signer avant le 07/01/2027.
 **Le même jour, le contrat de la famille a une nouvelle version (2026-12-24)** : la séance annulée est reportée, jamais
 remboursée passé les 14 jours, et le cours individuel y figure. Celui de l'enseignant ne change pas.
 
-**Le 25/12, une phrase du contrat de la famille est corrigée (version 2026-12-25, article 14)** : dans une classe, les élèves
-voient le prénom et la photo des autres, et l'image de celui qui récite ou qui a la parole. Le texte ne parlait que du
-prénom. Rien d'autre ne change. La version 2026-12-24 n'a jamais servi : **c'est la 2026-12-25 que vous signez**.
+**Le 25/12, un passage du contrat de la famille est corrigé (version 2026-12-25, article 14)** : les autres familles ne voient
+pas les informations d'un enfant, sauf dans sa classe, où les élèves voient le prénom et la photo des autres, et l'image de
+celui qui récite ou qui a la parole. Le texte ne parlait que du prénom. Rien d'autre ne change. La version 2026-12-24 n'a
+jamais servi : **c'est la 2026-12-25 que vous signez**.
 
 **Une seule demande à la fois** : quand vous signez une nouvelle version, une personne qui n'avait pas encore signé ne garde
 que la nouvelle demande, avec la nouvelle date limite. L'ancienne est rangée, jamais effacée. Une personne qui avait signé

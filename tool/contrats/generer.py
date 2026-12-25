@@ -35,19 +35,23 @@ VERSION_ENSEIGNANT = "2026-12-23"
 # Ce que la direction a signe, par version : le jour ou elle est entree en vigueur.
 EN_VIGUEUR = {VERSION_ENSEIGNANT: "24/12/2026"}
 LANGUES = ("fr", "en", "ar")
-# Une correction courte (25/12/2026) : une phrase par langue, et rien d'autre. Un texte pose ne se modifie jamais
+# Une correction courte (25/12/2026) : un passage par langue, et rien d'autre. Un texte pose ne se modifie jamais
 # (private.contrats_garde) : la version nouvelle se copie de la precedente, que personne n'a signee, et la precedente est dite
 # remplacee. Sans retouche ({}), la version nouvelle se pose entiere, en morceaux.
 PRECEDENTE = "2026-12-24"
 RETOUCHE = "20261226399000_contrat_famille_prenom_et_photo.sql"
 RETOUCHES = {
-    "fr": ("Dans une classe, les élèves voient le prénom des autres.",
-           "Dans une classe, les élèves voient le prénom et la photo des autres, et l'image de celui qui récite ou qui a la parole."),
-    "en": ("Within a class, students see one another's first names.",
-           "Within a class, students see one another's first names and photos, and the live video of whoever is reciting or has the "
-           "floor."),
-    "ar": ("ولا يرى طلاب الفصل من زملائهم إلا الاسم الأول.",
-           "ويرى طلاب الفصل الاسم الأول لكل زميل وصورته، ويرون عبر الكاميرا من يتلو أو من أُعطي الكلمة."),
+    "fr": ("Les informations d'un enfant ne sont jamais publiques, ni montrées aux autres familles. Dans une classe, les élèves "
+           "voient le prénom des autres.",
+           "Les informations d'un enfant ne sont jamais publiques. Les autres familles ne les voient pas, sauf dans sa classe : les "
+           "élèves y voient le prénom et la photo des autres, et l'image de celui qui récite ou qui a la parole."),
+    "en": ("We never make a child's information public or show it to other families. Within a class, students see one another's "
+           "first names.",
+           "We never make a child's information public. Other families do not see it, except in class, where students see one "
+           "another's first names and photos, and the live video of whoever is reciting or has the floor."),
+    "ar": ("ولا تُنشر بيانات الطفل ولا تُعرض على أسر أخرى. ولا يرى طلاب الفصل من زملائهم إلا الاسم الأول.",
+           "ولا تُنشر بيانات الطفل أبدًا. ولا تطّلع عليها أسر أخرى إلا في حدود فصله، حيث يرى الطلاب الاسم الأول لكل زميل وصورته، "
+           "ويرون عبر الكاميرا من يتلو أو من أُعطي الكلمة."),
 }
 JETON = re.compile(r"\{([a-z_0-9]+)\}")
 
@@ -338,9 +342,10 @@ $controle$;
 SQL_RETOUCHE = """\
 -- Contrat de la famille, version @apres@ : ce que les eleves d'une classe voient les uns des autres (article 14).
 --
--- La phrase ne parlait que du prenom ; en arabe, elle disait meme « rien que le prenom ». Or, depuis le 12/11/2026
--- (directeur), ils voient aussi la photo, et l'image de celui qui recite ou qui a la parole. Une phrase change dans chaque
--- langue, et rien d'autre.
+-- Le texte ne parlait que du prenom ; en arabe, il disait meme « rien que le prenom ». Or, depuis le 12/11/2026 (directeur),
+-- ils voient aussi la photo, et l'image de celui qui recite ou qui a la parole. Il disait aussi que rien n'est montre aux
+-- autres familles, juste avant de dire ce que les eleves voient : l'exception est maintenant dans la meme phrase. Ce passage
+-- change dans chaque langue, et rien d'autre.
 --
 -- Un texte pose ne se modifie jamais (private.contrats_garde) : la version @avant@, prete mais que personne n'a signee, se
 -- copie en @apres@ avec la phrase juste, puis elle est dite remplacee. Aucune autre version ne bouge. Poser une version ne

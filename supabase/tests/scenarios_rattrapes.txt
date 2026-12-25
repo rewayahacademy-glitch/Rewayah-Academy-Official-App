@@ -278,3 +278,6 @@ scenarios_espagnol_candidats.sql
 scenarios_choix_individuel.sql
 # Les avis d'un cours individuel (24/12) : un seul à l'enseignant, le mot juste à tous.
 scenarios_avis_cours_individuel.sql
+# Contrats (25/12, #1172) : ce que la famille lit avant et après, une version remplacée ne se signe plus ; une seule cloche.
+isole scenarios_contrat_famille_photo.sql
+isole scenarios_contrat_une_cloche.sql

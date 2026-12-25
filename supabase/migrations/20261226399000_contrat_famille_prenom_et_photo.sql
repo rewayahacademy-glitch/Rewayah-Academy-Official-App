@@ -1,8 +1,9 @@
 -- Contrat de la famille, version 2026-12-25 : ce que les eleves d'une classe voient les uns des autres (article 14).
 --
--- La phrase ne parlait que du prenom ; en arabe, elle disait meme « rien que le prenom ». Or, depuis le 12/11/2026
--- (directeur), ils voient aussi la photo, et l'image de celui qui recite ou qui a la parole. Une phrase change dans chaque
--- langue, et rien d'autre.
+-- Le texte ne parlait que du prenom ; en arabe, il disait meme « rien que le prenom ». Or, depuis le 12/11/2026 (directeur),
+-- ils voient aussi la photo, et l'image de celui qui recite ou qui a la parole. Il disait aussi que rien n'est montre aux
+-- autres familles, juste avant de dire ce que les eleves voient : l'exception est maintenant dans la meme phrase. Ce passage
+-- change dans chaque langue, et rien d'autre.
 --
 -- Un texte pose ne se modifie jamais (private.contrats_garde) : la version 2026-12-24, prete mais que personne n'a signee, se
 -- copie en 2026-12-25 avec la phrase juste, puis elle est dite remplacee. Aucune autre version ne bouge. Poser une version ne
@@ -46,20 +47,20 @@ BEGIN
 
   FOR c IN SELECT * FROM (VALUES
       ('fr',
-       $avant$Dans une classe, les élèves voient le prénom des autres.$avant$,
-       $apres$Dans une classe, les élèves voient le prénom et la photo des autres, et l'image de celui qui récite ou qui a la parole.$apres$,
+       $avant$Les informations d'un enfant ne sont jamais publiques, ni montrées aux autres familles. Dans une classe, les élèves voient le prénom des autres.$avant$,
+       $apres$Les informations d'un enfant ne sont jamais publiques. Les autres familles ne les voient pas, sauf dans sa classe : les élèves y voient le prénom et la photo des autres, et l'image de celui qui récite ou qui a la parole.$apres$,
        '3eb2ab01d56a3ad49722fe3b2dc04b10' || 'c6103e4458e910766ffbff914e475ed8',
-       'cc4d4f22c27cecae0a1b2b7c20ac1683' || '8aa96c8a7c09807597fe92c2c09d8dce'),
+       'b0dc16ea91694f0ded7787b9c4dae738' || '500612d370e3336dee949653dddf09e4'),
       ('en',
-       $avant$Within a class, students see one another's first names.$avant$,
-       $apres$Within a class, students see one another's first names and photos, and the live video of whoever is reciting or has the floor.$apres$,
+       $avant$We never make a child's information public or show it to other families. Within a class, students see one another's first names.$avant$,
+       $apres$We never make a child's information public. Other families do not see it, except in class, where students see one another's first names and photos, and the live video of whoever is reciting or has the floor.$apres$,
        '643fabdec84519b4189e8f1ee17e4d1f' || '9fb9900aaecebab77d3f7ee7ee679726',
-       'f678bc5dd309960a4e7fb2c5f659383b' || '6f03a685b577e40dbe820ce66f8f5bee'),
+       'bae3947a24b1f883d9a60c010def6c66' || '673b05a865601abd87070539f1db68c8'),
       ('ar',
-       $avant$ولا يرى طلاب الفصل من زملائهم إلا الاسم الأول.$avant$,
-       $apres$ويرى طلاب الفصل الاسم الأول لكل زميل وصورته، ويرون عبر الكاميرا من يتلو أو من أُعطي الكلمة.$apres$,
+       $avant$ولا تُنشر بيانات الطفل ولا تُعرض على أسر أخرى. ولا يرى طلاب الفصل من زملائهم إلا الاسم الأول.$avant$,
+       $apres$ولا تُنشر بيانات الطفل أبدًا. ولا تطّلع عليها أسر أخرى إلا في حدود فصله، حيث يرى الطلاب الاسم الأول لكل زميل وصورته، ويرون عبر الكاميرا من يتلو أو من أُعطي الكلمة.$apres$,
        'b641a33472a5ca6d513eaa69fb8d4b82' || '056dd5bf8fe8279fa9adfba3383396df',
-       'f33200164168f6672d5aeabc91e05a0f' || '0cb0623cbd00a56485512310d6bf543d')
+       'bbe95b566d6128a1d5fea8d83e68a55b' || '1f5d4833093d3ab013ac5f5f90dadfe3')
     ) x(langue, avant, apres, empreinte_avant, empreinte_apres) LOOP
     IF v_neuve THEN
       v_corps := (SELECT m.corps FROM private.contrats_modeles m
