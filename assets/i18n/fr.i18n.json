@@ -20447,7 +20447,7 @@
       "femme": "Une femme",
       "garcon": "Un garçon",
       "fille": "Une fille",
-      "reponse": "Merci. Les classes sont formées par genre."
+      "reponse": "Merci, c'est noté."
     },
     "famille": {
       "ditEncore": "Voici {prenom}. Passons à l’enfant suivant.",
@@ -22858,6 +22858,7 @@
   "vitrine": {
     "elevesAuPlus": "{n} élèves au plus",
     "avecAutres": "En classe, avec d'autres élèves",
+    "peutEtreMixte": "peut être mixte",
     "titre": "Choisir un créneau",
     "publicGarcons": "Garçons",
     "publicFilles": "Filles",
