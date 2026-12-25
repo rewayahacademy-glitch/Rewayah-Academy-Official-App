@@ -85,6 +85,13 @@ class CommandesMasquables extends StatefulWidget {
           ?.visibles ??
       true;
 
+  /// Vrai tant qu'elles se voient, effacement compris.
+  static bool _touchables(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_VisibiliteCommandes>()
+          ?.touchables ??
+      true;
+
   /// La part maximale de la hauteur que la marge de lecture peut prendre.
   static const double partMaxMarge = 1 / 3;
 
@@ -226,6 +233,24 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
 
   /// Le contenu garde son etat quand les commandes changent de place.
   final GlobalKey _cleContenu = GlobalKey();
+  /// Les commandes ont fini de s'effacer. Tant qu'elles se voient encore, leurs
+  /// boutons repondent, et le toucher annule l'effacement ; cachees tout a
+  /// fait, elles ne recoivent plus rien (pilote, 25/12/2026 : « un bouton qu'on
+  /// voit encore doit repondre »).
+  bool _parties = false;
+
+  /// Masque les commandes : elles s'effacent, puis [_surEffacees].
+  void _masquer() => setState(() {
+    _visibles = false;
+    // Sans mouvement, elles disparaissent d'un coup.
+    if (Mouvement.reduit(context)) _parties = true;
+  });
+
+  /// L'effacement (ou le retour) est fini.
+  void _surEffacees() {
+    if (mounted && !_visibles && !_parties) setState(() => _parties = true);
+  }
+
   Timer? _minuteur;
 
   ControleurBarreBasse? _barre;
@@ -410,7 +435,7 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
       if (!mounted || _toujoursVisibles(context) || _contacts.isNotEmpty) {
         return;
       }
-      setState(() => _visibles = false);
+      _masquer();
       _synchroniserBarre();
     });
   }
@@ -463,7 +488,7 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
       }
     }
     if (_toujoursVisibles(context)) return;
-    setState(() => _visibles = false);
+    _masquer();
     _synchroniserBarre();
   }
 
@@ -510,6 +535,11 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
   Widget build(BuildContext context) {
     final bool toujours = _toujoursVisibles(context);
     final bool visibles = _visibles || toujours;
+    // Remis a faux quand elles se peignent, jamais au seul rappel : ramenees
+    // puis masquees sans un cadre entre les deux (onglet au second plan),
+    // elles ne s'effacent pas et restent sans reponse.
+    if (visibles) _parties = false;
+    final bool touchables = !_parties;
     if (widget.placeReservee && toujours) {
       // Jamais fermees : dans le flux, sous le contenu.
       return Column(
@@ -583,9 +613,10 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
         // zones ([ZoneCommandes]) portent une action, qui les ramene : voir la
         // pile de [build].
         child: IgnorePointer(
-          ignoring: !visibles,
+          ignoring: !touchables,
           child: AnimatedOpacity(
             opacity: visibles ? 1 : 0,
+            onEnd: _surEffacees,
             duration: Mouvement.reduit(context)
                 ? Duration.zero
                 : Mouvement.moyen,
@@ -623,6 +654,7 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
               recouvrement: _recouvrement,
               child: _VisibiliteCommandes(
                 visibles: visibles,
+                touchables: touchables,
                 child: _RegistreZones(
                   etat: this,
                   actif: false,
@@ -635,7 +667,7 @@ class _CommandesMasquablesState extends State<CommandesMasquables> {
         ],
       ),
     );
-    final bool noeuds = !visibles && libelleAfficher != null;
+    final bool noeuds = !touchables && libelleAfficher != null;
     // Masquees, une action par zone ([ZoneCommandes] : la barre, l'ile), bornee
     // a son rectangle. Hors de ces zones, le contenu (la page, les outils)
     // garde ses touchers et ses noeuds : sur le web, un noeud qui couvrait tout
@@ -783,13 +815,20 @@ enum _Partie { contenu, commandes }
 /// surimpression et qui doit disparaitre avec elles
 /// ([CommandesMasquables.visiblesDe], [MasqueAvecCommandes]).
 class _VisibiliteCommandes extends InheritedWidget {
-  const _VisibiliteCommandes({required this.visibles, required super.child});
+  const _VisibiliteCommandes({
+    required this.visibles,
+    required this.touchables,
+    required super.child,
+  });
 
   final bool visibles;
 
+  /// Vrai tant qu'elles se voient encore, effacement compris.
+  final bool touchables;
+
   @override
   bool updateShouldNotify(_VisibiliteCommandes ancien) =>
-      ancien.visibles != visibles;
+      ancien.visibles != visibles || ancien.touchables != touchables;
 }
 
 /// Standard des commandes d'appel : une surimpression du contenu (la palette du
@@ -812,9 +851,10 @@ class MasqueAvecCommandes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool visibles = retenir || CommandesMasquables.visiblesDe(context);
+    final bool touchables = visibles || CommandesMasquables._touchables(context);
     final _RegistreZones? registre = _RegistreZones.de(context);
     return IgnorePointer(
-      ignoring: !visibles,
+      ignoring: !touchables,
       child: AnimatedOpacity(
         opacity: visibles ? 1 : 0,
         duration: Mouvement.reduit(context) ? Duration.zero : Mouvement.moyen,
