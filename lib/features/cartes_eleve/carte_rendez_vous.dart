@@ -166,9 +166,7 @@ class EnTeteRendezVous extends StatelessWidget {
         ? (date ?? '')
         : ici != null && jours > 1 && jours < 7
         ? _enTete(t.disponibilites.joursLongs[debut.weekday - 1])
-        : _enTete(
-            jourDuCours(debut),
-          );
+        : _enTete(jourDuCours(debut));
     final String grand = aujourdhui || jour.isEmpty
         ? heure
         : LibellesGroupe.insecable(
