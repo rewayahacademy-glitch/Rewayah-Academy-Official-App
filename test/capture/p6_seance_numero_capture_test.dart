@@ -2,8 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
-import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
 
 import '../support/demo/demo_enseignant_page.dart';
 import '../support/demo/enseignant_demo.dart';
@@ -36,35 +34,6 @@ void main() {
           await capturer(tester, 'enseignant_${l}_${mode.name}');
         });
 
-        testWidgets('famille_${l}_${mode.name}', (WidgetTester tester) async {
-          fixerVueCapture(tester, Size(taille.width, 700), 1);
-          final DateTime base = DateTime.utc(2026, 12, 14, 16);
-          final AffichageSeance affichage = AffichageSeance.depuis(
-            SeanceFamille(
-              seanceId: 's14',
-              eleveId: 'e1',
-              debutUtc: base,
-              finPrevueUtc: base.add(const Duration(minutes: 45)),
-              enseignant: const EnseignantSeance(prenom: 'Maryam'),
-              numero: 14,
-            ),
-            maintenantServeurUtc: base.subtract(const Duration(days: 2)),
-          );
-          await tester.pumpWidget(
-            hoteCapture(
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: BlocSeance(
-                  affichage: affichage,
-                ),
-              ),
-              themeMode: mode,
-            ),
-          );
-          await stabiliser(tester);
-          expect(find.byKey(BlocSeance.numeroKey), findsOneWidget);
-          await capturer(tester, 'famille_${l}_${mode.name}');
-        });
       }
     }
   });

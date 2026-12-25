@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // dans `misc.dart`, alors que `ProviderContainer.overrides` en attend une liste.
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_range.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
 import 'package:rewayah_academy/core/tc_outils/intention_pedagogique.dart';
 import 'package:rewayah_academy/core/tc_outils/learning_assignment.dart';
+import 'package:rewayah_academy/core/tc_parcours/libelles_parcours.dart';
 import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/tc_parcours/source_contenu_seance.dart';
 
@@ -15,6 +17,12 @@ import 'faux/faux_ports_externes.dart';
 
 const String _groupe = 'g1';
 const String _coran = 'res-coran';
+
+/// « À renforcer », dans [langue].
+Future<String> _mot(AppLocale langue) async {
+  await LocaleSettings.setLocale(langue);
+  return libelleIntentionParcours(IntentionPedagogique.aRenforcer);
+}
 
 LearningAssignment _travail({
   required String id,
@@ -105,6 +113,37 @@ void main() {
       );
     });
 
+    test('le travail se lit dans la langue de la personne : la sourate par son '
+        'nom, les deux-points sans espace hors du francais', () async {
+      addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+      for (final (AppLocale langue, String attendu) in <(AppLocale, String)>[
+        (
+          AppLocale.fr,
+          'À renforcer\u00a0: Sourate Al-Baqara, versets 255 à 257',
+        ),
+        (
+          AppLocale.en,
+          '${await _mot(AppLocale.en)}: Surah Al-Baqara, verses 255 to 257',
+        ),
+        (AppLocale.ar, '${await _mot(AppLocale.ar)}: سورة \u2068البقرة\u2069'),
+      ]) {
+        await LocaleSettings.setLocale(langue);
+        final List<SlotAction> actions = await TravailAVenir(
+          FauxAssignations(
+            travaux: <LearningAssignment>[
+              _travail(
+                id: 't1',
+                intention: IntentionPedagogique.aRenforcer,
+                plage: _versets(),
+              ),
+            ],
+          ),
+          const ContenuSeanceIndisponible(),
+        ).avantProchainCours(groupeId: _groupe);
+        expect(actions.single.libelle, startsWith(attendu));
+      }
+    });
+
     test('une tache portant un range Coran se lit en clair', () async {
       final TravailAVenir travail = TravailAVenir(
         FauxAssignations(
@@ -123,7 +162,7 @@ void main() {
         groupeId: _groupe,
       );
 
-      expect(actions.single.libelle, contains('Sourate 2'));
+      expect(actions.single.libelle, contains('Sourate Al-Baqara'));
       expect(actions.single.libelle, contains('255'));
       expect(actions.single.libelle, contains('257'));
       expect(actions.single.intention, IntentionPedagogique.aRenforcer);
@@ -250,7 +289,7 @@ void main() {
       );
 
       expect(actions.first.id, 'tc.parcours.reprendre');
-      expect(actions.first.libelle, contains('Sourate 2'));
+      expect(actions.first.libelle, contains('Sourate Al-Baqara'));
       expect(actions.first.libelle, contains('255'));
       expect(
         actions.first.intention,

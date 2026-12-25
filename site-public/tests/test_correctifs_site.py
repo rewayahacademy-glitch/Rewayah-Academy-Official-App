@@ -242,6 +242,57 @@ class RacineChoisitLaLangue(unittest.TestCase):
             B.build(Path(dossier), ORIGINE, False)
             self.assertIn('content="noindex,nofollow"', (Path(dossier) / "langue.html").read_text(encoding="utf-8"))
 
+    def test_une_adresse_qui_finit_par_une_barre_mene_a_la_page(self) -> None:
+        # rewayahacademy.com/fr/cours/ repondait « page introuvable » (25/12/2026) ; un annuaire ou un message l'ecrit souvent ainsi.
+        regle = next(r for r in B.aiguillage_domaine(("fr", "ar", "en", "es", "pt")) if r["source"].startswith("/:langue("))
+        self.assertEqual((regle["destination"], regle["permanent"]), ("/:langue/:page", True))
+        self.assertEqual([h["value"] for h in regle["has"]], [B.DOMAINE_SITE])   # ni l'application, ni un apercu
+        motif = re.compile(re.sub(r":(\w+)\(", r"(?P<\1>", regle["source"]) + "$")
+        pages = [f"/{f.relative_to(sortie()).as_posix()[:-5]}" for l in ("fr", "ar", "en", "es", "pt")
+                 for f in (sortie() / l).rglob("*.html") if f.name != "index.html"]
+        self.assertGreater(len(pages), 100)
+        for page in pages:
+            self.assertEqual(motif.match(page + "/").expand(r"/\g<langue>/\g<page>"), page)
+            self.assertIsNone(motif.match(page), "l'adresse exacte ne se redirige pas")
+        for autre in ("/fr", "/fr/", "/ar/", "/connexion/", "/langue"):
+            self.assertIsNone(motif.match(autre), autre)
+
+    def test_une_page_demandee_sans_sa_langue_mene_a_la_page(self) -> None:
+        # rewayahacademy.com/tarifs, dit a voix haute, partait vers l'application, qui repondait « page introuvable » (25/12/2026).
+        regles = [r for r in B.aiguillage_domaine(("fr", "ar", "en", "es", "pt")) if r["has"][0]["value"] == B.DOMAINE_SITE]
+
+        def arrivee(chemin: str, langues: str | None = None) -> str:
+            """La premiere regle qui convient, puis la suivante sur la nouvelle adresse, comme sur Vercel."""
+            for _ in range(4):
+                for regle in regles:
+                    trouve = re.fullmatch(re.sub(r":(\w+)\(", r"(?P<\1>", regle["source"]), chemin)
+                    entete = next((h["value"] for h in regle["has"] if h["type"] == "header"), None)
+                    if trouve and (entete is None or (langues and re.fullmatch(entete, langues))):
+                        break
+                else:
+                    return chemin
+                chemin = re.sub(r":(\w+)", lambda m: trouve.groupdict().get(m.group(1)) or m.group(0), regle["destination"])
+                if chemin.startswith("https"):
+                    return chemin
+            raise AssertionError(f"une boucle : {chemin}")
+
+        for page in B.PAGES_SANS_LANGUE:
+            for langue in ("fr", "ar", "en", "es", "pt"):
+                self.assertTrue((sortie() / langue / f"{page}.html").is_file(), f"{langue}/{page}")
+                self.assertEqual(arrivee(f"/{page}", f"{langue}-XX,{langue};q=0.9,en;q=0.8"), f"/{langue}/{page}")
+            self.assertEqual(arrivee(f"/{page}/", "ar"), f"/ar/{page}")
+        for langues, attendue in (("de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7", "en"),   # une langue que le site n'a pas : la suivante
+                                  ("nl-BE,nl;q=0.9,fr;q=0.8,en;q=0.7", "fr"), ("wo,fr;q=0.8", "fr"), ("ca-ES,ca;q=0.9,es;q=0.8,en;q=0.7", "es"),
+                                  ("arn,es;q=0.8", "es"), ("tr-TR", "fr"), ("*", "fr"), (None, "fr")):
+            self.assertEqual(arrivee("/tarifs", langues), f"/{attendue}/tarifs", langues)
+        # Une liste exacte : les adresses de l'application (relevees dans son routeur le 25/12/2026) et tout le reste partent chez elle.
+        for chemin in ("/connexion", "/avis", "/inscription", "/inscription/", "/eleve", "/enseignant", "/tuteur", "/salle", "/tc", "/admin", "/compte", "/lire",
+                       "/juridique", "/bienvenue", "/commencer", "/installer", "/recherche", "/ville", "/attente", "/tarifs2", "/tarifs/autre", "/contacts"):
+            self.assertEqual(arrivee(chemin, "fr"), B.ORIGINE_APP + chemin)
+        self.assertNotIn("avis", B.PAGES_SANS_LANGUE)
+        # Jamais pour de bon : un appareil peut changer de langue.
+        self.assertFalse(any(r["permanent"] for r in regles if "|".join(B.PAGES_SANS_LANGUE) in r["source"]))
+
     def test_la_racine_mene_a_la_page_de_choix_dans_la_configuration_generee(self) -> None:
         config = json.loads(lire("vercel.json"))
         racine = [r for r in config["redirects"] if r["source"] == "/" and any(h["value"] == B.DOMAINE_SITE for h in r["has"])]

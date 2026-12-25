@@ -985,6 +985,15 @@ const H28_ES_PT = [
   'seance_reportee_sans_date',
 ]
 
+Deno.test('nouvelle date (25/12/2026) : l\'enseignant et la direction lisent chacun leur geste, dans les cinq langues', () => {
+  for (const l of ['fr', 'ar', 'en', 'es', 'pt'] as const) {
+    const texte = TEXTES['seance_reportee_sans_date'][l]
+    assert(typeof texte === 'function', l)
+    assert(texte('classe') !== texte('direction'), l)
+    assertEquals(texte(null), texte('direction'), l)
+  }
+})
+
 Deno.test('H28 : le remplacement et l\'annulation en espagnol et en portugais, les deux ensemble', () => {
   for (const e of H28_ES_PT) {
     assert(TEXTES[e]?.es !== undefined && TEXTES[e]?.pt !== undefined, `${e} sans es ou pt`)
@@ -1011,9 +1020,9 @@ Deno.test('H28 : le remplacement et l\'annulation en espagnol et en portugais, l
     assertEquals(ligne.es !== undefined, H28_ES_PT.includes(e), `${e} : es/pt hors de la liste du lot`)
   }
   assertEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'es', 1).texte,
-    'Se le confía la sesión: entre en la sala ahora, la clase le espera.')
+    'Se le confía la sesión: entre en la sala ahora, la sesión ya ha empezado.')
   assertEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'pt', 1).texte,
-    'A sessão é-lhe confiada: entre na sala agora, a turma está à espera.')
+    'A sessão é-lhe confiada: entre na sala agora, a sessão já começou.')
   assertEquals(texteDuPush('seance_annulee', null, 'es', 1).texte,
     'Una sesión está anulada: consulte el calendario en la aplicación.')
   // Les autres evenements, et les push regroupes, restent en francais.
@@ -1115,4 +1124,14 @@ Deno.test('paiement a verifier : la famille lit de ne pas payer deux fois, sans 
   assert(texteDuPush('paiement_a_verifier', 'foyer', 'fr', 1).texte.includes('ne payez pas une seconde fois'))
   // Espagnol et portugais : le francais, comme les autres avis de paiement.
   assertEquals(texteDuPush('paiement_a_verifier', 'foyer', 'es', 1), texteDuPush('paiement_a_verifier', 'foyer', 'fr', 1))
+})
+
+Deno.test('cours individuel : une seance annulee dit pourquoi sans jamais dire « classe »', () => {
+  const dit = (l: string, code: string) => texteDuPush('seance_annulee', 'foyer', l, 1, null, null, false, code, 'individuel').texte
+  assertEquals(dit('fr', 'cours_arrete'), 'Une séance est annulée : le cours individuel est arrêté.')
+  for (const code of ['cours_arrete', 'acces_suspendu', 'aucun_eleve']) {
+    for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {
+      assert(!/\bclasse|\bclass\b|الفصل|\bla clase\b|turma/i.test(dit(l, code)), `${l}/${code} : ${dit(l, code)}`)
+    }
+  }
 })

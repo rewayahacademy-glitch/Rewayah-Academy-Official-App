@@ -14,6 +14,7 @@ import '../../core/attente_classe/modele_attente.dart'
 import '../../core/fraicheur/avis_ephemere.dart' show avisEphemereProvider;
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
 import '../../core/gestion_eleves/reponse_geste.dart';
+import '../../core/i18n/dates_appareil.dart' show dateDansLaPhrase;
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/contre_proposition_famille.dart';
 import '../../core/offres/port_frise_demande.dart' show frisesDemandesProvider;
@@ -181,11 +182,11 @@ class _EtatBloc extends ConsumerState<BlocContreProposition> {
 
 /// Les jours et les heures proposes, au milieu d'une phrase.
 String creneauPropose(ContrePropositionFamille c) {
-  final String s = creneauEnMots(<JourHeure>[
-    for (int i = 0; i < c.jours.length; i++)
-      JourHeure(jour: c.jours[i], heure: c.heures[i], minute: c.minuteAu(i)),
-  ]);
   // Un nom de jour prend une minuscule en francais, pas en anglais.
-  if (LocaleSettings.currentLocale != AppLocale.fr || s.isEmpty) return s;
-  return s[0].toLowerCase() + s.substring(1);
+  return dateDansLaPhrase(
+    creneauEnMots(<JourHeure>[
+      for (int i = 0; i < c.jours.length; i++)
+        JourHeure(jour: c.jours[i], heure: c.heures[i], minute: c.minuteAu(i)),
+    ]),
+  );
 }

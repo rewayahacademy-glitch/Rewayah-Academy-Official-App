@@ -234,7 +234,10 @@ class _CommunautePageState extends ConsumerState<CommunautePage> {
       encartBasDansLeCorps: true,
       child: LayoutBuilder(
         builder: (BuildContext context, BoxConstraints contraintes) {
-          _colonnes = colonnesPour(contraintes.maxWidth);
+          _colonnes = EspaceTravailAdaptatif.colonnesDe(
+            context,
+            contraintes.maxWidth,
+          );
           return PopScope(
             canPop: !_retourInterne,
             onPopInvokedWithResult: (bool fait, Object? _) {

@@ -864,15 +864,17 @@ class EtatAvantSalle extends ConsumerState<AvantSalle> {
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Expanded(child: heure),
-                        Ecart.hLg,
-                        Expanded(child: praxis),
-                      ],
-                    ),
+                  // Chaque carte a sa propre hauteur. Jamais d'`IntrinsicHeight`
+                  // ici : les lignes de « Avant de rentrer » ne se mesurent pas
+                  // ainsi, la carte devenait trop courte et « Rejoindre », hors
+                  // d'elle, ne repondait plus au clic (25/12/2026).
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Expanded(child: heure),
+                      Ecart.hLg,
+                      Expanded(child: praxis),
+                    ],
                   ),
                   if (essai != null) ...<Widget>[Ecart.vLg, essai],
                 ],

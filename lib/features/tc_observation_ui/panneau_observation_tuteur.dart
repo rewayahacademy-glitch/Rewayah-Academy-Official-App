@@ -536,7 +536,7 @@ class _Vignette extends StatelessWidget {
                 // cercle, nom centre dessous ; « Camera fermee » est lu, la
                 // tuile parle dans son coin.
                 : TuileSansImage(
-                    prenom: nom,
+                    prenom: p.prenomSeul.trim().isEmpty ? nom : p.prenomSeul,
                     nom: nom,
                     // La photo de la personne par son id (l'identite LiveKit
                     // est son identifiant de profil).

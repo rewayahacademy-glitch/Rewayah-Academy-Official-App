@@ -22,6 +22,7 @@ import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/port_compteurs.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart'
     show nombreDemandesCreneauxATraiterProvider;
+import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -622,7 +623,7 @@ class _AFaireEleves extends ConsumerWidget {
 /// « lundi 5 octobre 2026 » : la date du jour de l'en-tete.
 String _dateDuJour(DateTime jour) => enTeteArabe(
   t.historique.dateLongue(
-    jourSemaine: t.commun.dates.jours[jour.weekday - 1].toLowerCase(),
+    jourSemaine: jourDansLaPhrase(jour.weekday),
     jour: jour.day,
     mois: t.commun.dates.mois[jour.month - 1],
     annee: jour.year,

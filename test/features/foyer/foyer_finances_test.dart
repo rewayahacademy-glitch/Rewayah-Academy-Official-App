@@ -14,13 +14,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
+import 'package:rewayah_academy/core/capacites/port_dette_famille.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_politique_famille.dart';
 import 'package:rewayah_academy/core/capacites/port_politiques_commerciales.dart';
 import 'package:rewayah_academy/core/capacites/port_recharge_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/finance/dette_famille.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/format_montant.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -28,6 +31,7 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/pastille_financiere.dart';
+import 'package:rewayah_academy/features/compte/paiements_page.dart';
 import 'package:rewayah_academy/features/foyer/finances_foyer.dart';
 import 'package:rewayah_academy/features/foyer/foyer_page.dart';
 import 'package:rewayah_academy/features/foyer/invitation_conjoint.dart';
@@ -36,6 +40,7 @@ import 'package:rewayah_academy/features/foyer/ligne_membre.dart';
 import '../../router/support_routeur.dart';
 import '../../support/demo/finance_demo.dart';
 import '../../support/harnais.dart';
+import 'support_serveur_paiement.dart' show FinancesAccesOffert, ListeAPayer;
 
 /// Le 4 octobre 2026 a midi, dans le mois de reference de la demonstration.
 final DateTime _maintenant = DateTime(2026, 10, 4, 12);
@@ -65,6 +70,8 @@ Future<GoRouter> _monter(
   PortPaiementsFoyer? paiements,
   Size taille = const Size(390, 2400),
   double echelle = 1,
+  PortDetteFamille? dette,
+  PortRechargeFoyer? recharge,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -78,6 +85,7 @@ Future<GoRouter> _monter(
           appairage: _foyer(jeu),
         ),
         horlogeFoyerProvider.overrideWithValue(() => _maintenant),
+        if (dette != null) portDetteFamilleProvider.overrideWithValue(dette),
         if (avecFinances) ...<Override>[
           portPaiementsFoyerProvider.overrideWithValue(
             paiements ?? PaiementsFoyerFinanceDemo(jeu),
@@ -89,7 +97,7 @@ Future<GoRouter> _monter(
             const PolitiqueFamilleDemo(),
           ),
           portRechargeFoyerProvider.overrideWithValue(
-            RechargeFoyerFinanceDemo(jeu),
+            recharge ?? RechargeFoyerFinanceDemo(jeu),
           ),
         ],
       ],
@@ -159,7 +167,167 @@ class _SansPorteMonnaie extends PaiementsFoyerFinanceDemo {
       Future<FinancesFoyer>.error(const FinancesNonOuvertes());
 }
 
+/// La dette de la famille, rendue par [lecture].
+class _Dette implements PortDetteFamille {
+  const _Dette(this.lecture);
+
+  final Future<DetteFamille> Function() lecture;
+
+  @override
+  Future<DetteFamille> lire() => lecture();
+}
+
 void main() {
+  // R4 du directeur (24/12/2026) : qui n'a rien a payer n'a aucun « Payer ».
+  group('Foyer sans rien a payer', () {
+    final Finder payer = find.byKey(SyntheseSoldesFoyer.rechargerKey);
+    final Finder ajouter = find.byKey(FoyerPage.ajouterKey);
+    Future<DetteFamille> frais() async => DetteFamille(
+      lignes: <LigneDetteFamille>[
+        LigneDetteFamille(
+          montant: DonneesFinanceDemo.usd(15),
+          motif: MotifDetteFamille.fraisContestationPerdue,
+          creeLe: DateTime(2026, 9, 24),
+        ),
+      ],
+      total: DonneesFinanceDemo.usd(15),
+    );
+
+    for (final (String cas, PortDetteFamille? dette)
+        in <(String, PortDetteFamille?)>[
+          ('sans source de dette', null),
+          ('sans dette', _Dette(() async => DetteFamille.aucune)),
+        ]) {
+      testWidgets('acces offert, $cas : ni au Foyer ni dans ses paiements', (
+        WidgetTester tester,
+      ) async {
+        final GoRouter routeur = await _monter(
+          tester,
+          jeu: JeuFoyerFinance.unProfil,
+          paiements: const FinancesAccesOffert(),
+          dette: dette,
+        );
+        expect(find.byKey(SyntheseSoldesFoyer.cle), findsOneWidget);
+        expect(payer, findsNothing);
+        expect(_liensRecharger, findsNothing);
+        // Le seul bouton plein redevient l'ajout d'un profil, a sa place.
+        expect(
+          tester.widget<ActionPrincipale>(ajouter).niveau,
+          NiveauAction.principale,
+        );
+        routeur.go(Routes.compteTuteurSousPage('paiements'));
+        await stabiliser(tester);
+        expect(find.byType(PaiementsComptePage), findsOneWidget);
+        expect(find.byKey(PaiementsComptePage.rechargerKey), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final (String cas, int profils, PortDetteFamille? dette)
+        in <(String, int, PortDetteFamille?)>[
+          ('la famille doit des frais', 1, _Dette(frais)),
+          (
+            'la dette n a pas pu etre lue',
+            1,
+            _Dette(() async => throw TimeoutException('coupure')),
+          ),
+          ('un autre enfant n a pas encore de finances', 2, null),
+        ]) {
+      testWidgets('acces offert, mais $cas : « Payer » reste', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          jeu: JeuFoyerFinance.unProfil,
+          paiements: FinancesAccesOffert(profils: profils),
+          dette: dette,
+        );
+        expect(payer, findsOneWidget);
+        expect(
+          tester.widget<ActionPrincipale>(ajouter).niveau,
+          NiveauAction.secondaire,
+        );
+      });
+    }
+
+    // L'acces est souvent offert avant la premiere facture : aucune finance ne
+    // le dit encore, et le serveur ne propose rien a payer.
+    final Finder premier = find.byKey(SyntheseSoldesFoyer.rechargerPremiereKey);
+    final String eleve = DonneesFinanceDemo.profils(JeuFoyerFinance.unProfil)
+        .single
+        .profilId;
+    for (final (String cas, PortPaiementsFoyer paiements, Finder bouton)
+        in <(String, PortPaiementsFoyer, Finder)>[
+          (
+            'jamais paye',
+            const _SansPorteMonnaie(JeuFoyerFinance.unProfil),
+            premier,
+          ),
+          (
+            'un eleve sans finances',
+            const FinancesAccesOffert(profils: 2),
+            payer,
+          ),
+        ]) {
+      testWidgets('$cas, rien de propose : aucun « Payer »', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          jeu: JeuFoyerFinance.unProfil,
+          paiements: paiements,
+          recharge: ListeAPayer.propose(eleve, const <Montant>[]),
+        );
+        expect(payer, findsNothing);
+        expect(premier, findsNothing);
+        expect(
+          tester.widget<ActionPrincipale>(ajouter).niveau,
+          NiveauAction.principale,
+        );
+        expect(tester.takeException(), isNull);
+      });
+
+      for (final (String liste, ListeAPayer Function() recharge)
+          in <(String, ListeAPayer Function())>[
+            (
+              'un premier mois propose',
+              () => ListeAPayer.propose(eleve, <Montant>[
+                DonneesFinanceDemo.politiqueLancement.tarifEnfant,
+              ]),
+            ),
+            (
+              'liste illisible',
+              () => ListeAPayer(() async => throw TimeoutException('coupure')),
+            ),
+          ]) {
+        testWidgets('$cas, $liste : « Payer » reste', (
+          WidgetTester tester,
+        ) async {
+          await _monter(
+            tester,
+            jeu: JeuFoyerFinance.unProfil,
+            paiements: paiements,
+            recharge: recharge(),
+          );
+          expect(bouton, findsOneWidget);
+        });
+      }
+    }
+
+    testWidgets('acces expire sans facture, rien de propose : sa carte ouvre '
+        'le detail, jamais « Payer »', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        jeu: JeuFoyerFinance.unProfil,
+        paiements: const FinancesAccesOffert(facture: false),
+        recharge: ListeAPayer.propose(eleve, const <Montant>[]),
+      );
+      expect(payer, findsNothing);
+      expect(_liensRecharger, findsNothing);
+      expect(find.byKey(FoyerPage.voirDetailKey(eleve)), findsOneWidget);
+    });
+  });
+
   testWidgets('lot B, UX-025 : sans porte-monnaie, « Recharger » reste '
       'visible et ouvre la recharge', (WidgetTester tester) async {
     final GoRouter routeur = await _monter(
