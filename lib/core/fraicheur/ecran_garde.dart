@@ -64,9 +64,13 @@ class LectureAncienne extends StatefulWidget {
 
 /// Une lecture suivie : quand sa valeur est arrivee.
 class _Suivie {
-  _Suivie(this.vue, this.quand);
+  _Suivie(this.vue, this.quand) : _lue = vue.hasValue, _valeur = vue.value;
 
   AsyncValue<Object?> vue;
+
+  /// La derniere valeur arrivee, [_lue] faux tant qu'il n'y en a pas.
+  bool _lue;
+  Object? _valeur;
 
   /// L'heure d'arrivee de la valeur ; [exacte] faux : elle est arrivee avant.
   DateTime quand;
@@ -78,16 +82,17 @@ class _Suivie {
   /// Prend [v]. L'heure ne change que si une valeur nouvelle est arrivee,
   /// chargement fini ; jamais au depart d'une relecture ni a son echec.
   void suivre(AsyncValue<Object?> v, {required bool visible}) {
-    final AsyncValue<Object?> avant = vue;
     vue = v;
     if (v.isLoading) {
       attendue = visible;
       return;
     }
-    if (v.hasError || !v.hasValue || identical(avant, v)) return;
-    final bool memeValeur =
-        !avant.isLoading && !avant.hasError && identical(avant.value, v.value);
-    if (memeValeur) return;
+    if (v.hasError || !v.hasValue) return;
+    // La meme valeur redonnee n'est pas une lecture : hors ligne, une relecture
+    // ratee revient sans son erreur (`lectureHorsLigne`).
+    if (_lue && identical(_valeur, v.value)) return;
+    _lue = true;
+    _valeur = v.value;
     quand = DateTime.now();
     exacte = attendue;
     attendue = false;

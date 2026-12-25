@@ -10,6 +10,8 @@ import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/fraicheur/lectures_vivantes.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/reseau/etat_sans_donnees.dart'
+    show lectureHorsLigne;
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/bloc_asynchrone.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
@@ -225,6 +227,41 @@ void main() {
       await relire(tester);
       await tester.pump(AppDelais.lectureAncienne);
       expect(ligne(tester).quand.isAfter(lue), isTrue);
+    });
+
+    testWidgets('hors ligne, la meme valeur redonnee sans erreur ne change pas '
+        'l heure', (WidgetTester tester) async {
+      Future<void> montrer(AsyncValue<Object?> v) async {
+        await tester.pumpWidget(
+          hote(
+            LectureAncienne(
+              valeurs: <AsyncValue<Object?>>[v],
+              onReessayer: null,
+              child: const Text('page'),
+            ),
+            avis: true,
+          ),
+        );
+        await tester.pump();
+      }
+
+      final AsyncValue<int> ratee = (await tester.runAsync(
+        () => _ratee(TimeoutException('reseau')),
+      ))!;
+      await montrer(const AsyncLoading<int>());
+      await montrer(AsyncData<int>(ratee.requireValue));
+      final DateTime lue = DateTime.now();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
+      // ignore: invalid_use_of_internal_member
+      await montrer(const AsyncLoading<int>().copyWithPrevious(ratee));
+      await montrer(lectureHorsLigne<int>(ratee, horsLigne: true));
+      await montrer(ratee);
+      await tester.pump(AppDelais.lectureAncienne);
+      await tester.pump();
+      expect(ligne(tester).exacte, isTrue);
+      expect(ligne(tester).quand.isAfter(lue), isFalse);
     });
 
     testWidgets('une valeur deja la a l ouverture : « lu avant »', (
