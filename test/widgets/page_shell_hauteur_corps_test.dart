@@ -766,6 +766,54 @@ void main() {
       });
     }
 
+    // Autre chose que lui prend de la hauteur a la page : un bandeau de 48
+    // points la ramenait au champ, loin de ce qu'on lisait (pilote, 25/12/2026).
+    testWidgets('ouvert, un bandeau qui arrive laisse la page ou on la lit', (
+      WidgetTester tester,
+    ) async {
+      vue(tester, const Size(390, 844), EdgeInsets.zero);
+      final ValueNotifier<double> bandeau = ValueNotifier<double>(0);
+      addTearDown(bandeau.dispose);
+      await tester.pumpWidget(
+        hotePage(
+          PageShell(
+            titre: 'Mon compte',
+            bandeauHorsLigne: ValueListenableBuilder<double>(
+              valueListenable: bandeau,
+              builder: (BuildContext _, double hauteur, Widget? _) =>
+                  SizedBox(height: hauteur),
+            ),
+            child: Column(
+              key: cleCorps,
+              children: <Widget>[
+                const TextField(),
+                for (int i = 0; i < 40; i++)
+                  SizedBox(height: 40, child: Text('ligne $i')),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      await ouvrirClavier(tester, 300);
+      final ScrollPosition page = defileurPage(tester);
+      await tester.drag(find.text('ligne 5'), const Offset(0, -900));
+      await tester.pumpAndSettle();
+      final double lecture = page.pixels;
+      expect(lecture, greaterThan(800));
+      final double hauteur = page.viewportDimension;
+
+      bandeau.value = 48;
+      for (int i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(page.viewportDimension, hauteur - 48);
+      expect(page.pixels, lecture);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('rouvert pendant qu une animation tourne, la page ne change '
         'pas de forme', (WidgetTester tester) async {
       await toucherLeChamp(tester, ligne: const LinearProgressIndicator());

@@ -968,6 +968,9 @@ class _BasculeState extends State<_Bascule> {
   /// La hauteur de la vue du dernier rendu.
   double _hauteurVue = 0;
 
+  /// La hauteur du clavier au dernier rendu.
+  double _clavier = 0;
+
   /// Le mode mesure ([_modeMesure]) du dernier rendu.
   _Mode _modeAuRendu = _Mode.teteFixe;
 
@@ -1275,11 +1278,14 @@ class _BasculeState extends State<_Bascule> {
               : corps;
         }
 
-        if (contraintes.maxHeight < _hauteurVue &&
-            View.of(context).viewInsets.bottom > 0) {
+        // Lui seul : un bandeau qui arrive prend aussi de la hauteur, et
+        // ramenait au champ une page qu'on lisait plus bas.
+        final double clavier = View.of(context).viewInsets.bottom;
+        if (contraintes.maxHeight < _hauteurVue && clavier > _clavier) {
           _suivreLeChamp();
         }
         _hauteurVue = contraintes.maxHeight;
+        _clavier = clavier;
         final _Mode mesure = _modeMesure(contraintes.maxHeight);
         _modeAuRendu = mesure;
         final bool teteDefilante =
