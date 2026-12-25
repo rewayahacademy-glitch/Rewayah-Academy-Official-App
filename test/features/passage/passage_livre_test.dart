@@ -626,15 +626,120 @@ void main() {
           tester.getRect(find.byType(SurfaceDuPassage)).top,
           inInclusiveRange(0, 60),
         );
+        final double fin = carte.defilement.offset;
+        expect(fin, isNot(closeTo(depart, 20)));
         await lever(tester, doigt);
         expect(carte.donnes, <Passage>[
           passage(LivreClasse.priere, ('debout', 1), ('debout', 1)),
         ]);
-        final double fin = carte.defilement.offset;
         await tester.pump(const Duration(seconds: 1));
-        expect(carte.defilement.offset, closeTo(fin, 20));
+        expect(
+          carte.defilement.offset,
+          closeTo(fin, 20),
+          reason: 'le doigt leve, la liste reste ou il l\'a menee',
+        );
         await tester.pumpWidget(const SizedBox());
       }
+    });
+
+    for (final LivreClasse livre in const <LivreClasse>[
+      LivreClasse.ablutions,
+      LivreClasse.priere,
+      LivreClasse.invocations,
+    ]) {
+      testWidgets(
+        '${livre.name} : le rond du dernier geste se reprend, celui du '
+        'premier aussi',
+        (WidgetTester tester) async {
+          final List<String> codes = codesDesPages[livre.parties.single]!;
+          final Passage entier = passage(
+            livre,
+            (codes.first, 1),
+            (codes.last, 1),
+          );
+          final EtatCarte carte = await ouvrir(
+            tester,
+            entier,
+            taille: const Size(320, 900),
+          );
+          // Le doigt se pose partout sur le rond, et sous lui, puis va a la ligne
+          // d'a cote.
+          for (final (Bout bout, String ici, String la, int sens)
+              in <(Bout, String, String, int)>[
+                (Bout.fin, codes.last, codes[codes.length - 2], -1),
+                (Bout.debut, codes.first, codes[1], 1),
+              ]) {
+            for (final Offset prise in const <Offset>[
+              Offset(0, 2),
+              Offset(0, 16),
+              Offset(-11, 16),
+              Offset(11, 16),
+              Offset(0, 30),
+              Offset(0, 46),
+            ]) {
+              carte.donner(entier);
+              await tester.pump();
+              final ScrollPosition liste = carte.defilement.position;
+              liste.jumpTo(
+                bout == Bout.fin
+                    ? liste.maxScrollExtent
+                    : liste.minScrollExtent,
+              );
+              await tester.pump();
+              final double depart = liste.pixels;
+              final double pas = bandes(tester, l(ici, 1)).single.height;
+              final TestGesture doigt = await tester.startGesture(
+                tester.getRect(rondDe(bout)).topCenter + prise,
+              );
+              await tester.pump();
+              for (int i = 0; i < 12; i++) {
+                await doigt.moveBy(Offset(0, sens * pas / 12));
+                await tester.pump(const Duration(milliseconds: 16));
+              }
+              expect(liste.pixels, depart, reason: 'la page ne defile pas');
+              await lever(tester, doigt);
+              final Passage p = carte.garde;
+              expect(
+                bout == Bout.fin ? p.fin : p.debut,
+                l(la, 1),
+                reason: '${bout.name}, pris a $prise',
+              );
+            }
+          }
+        },
+      );
+    }
+
+    testWidgets('le geste annule pendant que la liste avance : elle revient ou '
+        'elle etait', (WidgetTester tester) async {
+      final EtatCarte carte = await ouvrir(
+        tester,
+        passage(LivreClasse.priere, ('debout', 1), ('takbir', 1)),
+        taille: const Size(320, 568),
+      );
+      carte.defilement.jumpTo(
+        carte.defilement.offset +
+            bandes(tester, l('takbir', 1)).single.center.dy -
+            284,
+      );
+      await tester.pump();
+      final double depart = carte.defilement.offset;
+      final TestGesture doigt = await tirer(
+        tester,
+        Bout.fin,
+        const Offset(160, 556),
+      );
+      for (int i = 0; i < 60; i++) {
+        await tester.pump(const Duration(milliseconds: 34));
+      }
+      expect(carte.defilement.offset, greaterThan(depart + 200));
+      await doigt.cancel();
+      await tester.pump();
+      expect(carte.defilement.offset, depart);
+      expect(passageDe(tester).fin, l('takbir', 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(carte.defilement.offset, depart, reason: 'rien ne defile encore');
+      expect(carte.donnes, isEmpty);
     });
 
     testWidgets('l\'eleve lit lequel des gestes du meme nom', (

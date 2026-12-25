@@ -530,49 +530,59 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
 
   Widget _lesGestes() {
     final AppPalette palette = AppPalette.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        for (final MapEntry<String?, GlobalKey> geste in _gestes.entries)
-          // Chaque geste se lit seul, au lecteur d'ecran.
-          Semantics(
-            container: true,
-            child: DecoratedBox(
-              key: geste.value,
-              decoration: BoxDecoration(
-                border: Border(bottom: palette.borderHairline.asBorderSide()),
-              ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: AppTouchTarget.standard,
+    return Padding(
+      // La place des ronds, au bord des lignes et sous la derniere : hors de la
+      // piece, le doigt ferait defiler la page.
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        SurfaceDuPassage.sousLaDerniereLigne,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final MapEntry<String?, GlobalKey> geste in _gestes.entries)
+            // Chaque geste se lit seul, au lecteur d'ecran.
+            Semantics(
+              container: true,
+              child: DecoratedBox(
+                key: geste.value,
+                decoration: BoxDecoration(
+                  border: Border(bottom: palette.borderHairline.asBorderSide()),
                 ),
-                child: Padding(
-                  // Les ronds sont aux deux bords.
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xxxl,
-                    vertical: AppSpacing.sm,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: AppTouchTarget.standard,
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Text(
-                        passage.borneEnMots(Borne(1, ou: geste.key)),
-                        textAlign: TextAlign.center,
-                        style: palette.inkStrong.applyTo(
-                          Theme.of(context).textTheme.titleSmall!,
+                  child: Padding(
+                    // Les ronds sont aux deux bords.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xl,
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Text(
+                          passage.borneEnMots(Borne(1, ou: geste.key)),
+                          textAlign: TextAlign.center,
+                          style: palette.inkStrong.applyTo(
+                            Theme.of(context).textTheme.titleSmall!,
+                          ),
                         ),
-                      ),
-                      _detail(
-                        Borne(1, ou: geste.key),
-                        palette.inkStrong.applyTo,
-                      ),
-                    ],
+                        _detail(
+                          Borne(1, ou: geste.key),
+                          palette.inkStrong.applyTo,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
