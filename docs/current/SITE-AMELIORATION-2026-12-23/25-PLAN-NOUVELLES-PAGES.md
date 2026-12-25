@@ -2,6 +2,9 @@
 
 25/12/2026, demandé par le pilote. Aujourd'hui, aucune page du site ne répond à ces recherches.
 
+**Réponse du pilote (25/12, 8 h 48 UTC)** : les pages 2, 3 et 4, oui, dans une seule demande, textes et images montrés d'abord : [`27-TROIS-PAGES-TEXTES.md`](27-TROIS-PAGES-TEXTES.md). L'article 3 est
+signé par l'académie. La page 1 attend la réponse du directeur : rien n'est construit.
+
 ## D'abord, ce qui n'est pas prouvé
 
 - **Les mots sont vrais, leur nombre est inconnu.** Ce sont ceux que Google propose quand on commence à taper, relevés le 25/12 pour la France, la Belgique, le Canada, le Sénégal et la
