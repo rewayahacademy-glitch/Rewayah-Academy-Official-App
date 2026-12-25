@@ -374,10 +374,10 @@ class _Corps extends ConsumerWidget {
     final AsyncValue<List<PointAFaire>> lecturePoints = ref.watch(
       pointsAFaireProvider,
     );
-    final List<PointAFaire> points =
-        lecturePoints.value ?? const <PointAFaire>[];
+    final Set<String> recus = ref.watch(pointsRecusProvider);
+    final List<PointAFaire> points = pointsRestants(lecturePoints, recus);
     final List<CahierEnRetard> aTerminer = sansPointAEcrire(
-      retards.value ?? const <CahierEnRetard>[],
+      cahiersRestants(retards, recus),
       points,
     );
 
@@ -1662,7 +1662,9 @@ class _MaJournee extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final EtatsPoints etats =
-        ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible;
+        (ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible).avec(
+          ref.watch(pointsRecusProvider),
+        );
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     final List<EntreeJournee> cours = journee
@@ -1957,10 +1959,11 @@ class ListeATerminerPage extends ConsumerWidget {
     final AsyncValue<List<PointAFaire>> lecturePoints = ref.watch(
       pointsAFaireProvider,
     );
-    final List<PointAFaire> points =
-        lecturePoints.value ?? const <PointAFaire>[];
+    final Set<String> recus = ref.watch(pointsRecusProvider);
+    final List<PointAFaire> points = pointsRestants(lecturePoints, recus);
     final bool pointsIllisibles =
         lecturePoints.hasError && !lecturePoints.hasValue;
+    final List<CahierEnRetard> cahiers = cahiersRestants(lecture, recus);
     final Widget corps;
     if (!lecture.hasValue && lecture.isLoading) {
       corps = const Skeleton.liste(lignes: 3);
@@ -1973,9 +1976,7 @@ class ListeATerminerPage extends ConsumerWidget {
         quoiHorsLigne: t.enseignant.journee.aTerminerSansDonnees,
         onReessayer: () => ref.invalidate(cahiersEnRetardProvider),
       );
-    } else if (lecture.requireValue.isEmpty &&
-        points.isEmpty &&
-        !pointsIllisibles) {
+    } else if (cahiers.isEmpty && points.isEmpty && !pointsIllisibles) {
       corps = EmptyState(
         key: const ValueKey<String>('a-terminer-vide'),
         message: t.enseignant.journee.aTerminerVide,
@@ -1984,9 +1985,7 @@ class ListeATerminerPage extends ConsumerWidget {
     } else {
       corps = _LignesATerminer(
         // Relue au retour d'un cahier : une ligne validee disparait.
-        cahiers: trierCahiersATerminer(
-          sansPointAEcrire(lecture.requireValue, points),
-        ),
+        cahiers: trierCahiersATerminer(sansPointAEcrire(cahiers, points)),
         points: points,
         pointsIllisibles: pointsIllisibles,
         enFile: ref.watch(cahiersEnFileProvider).value ?? const <String>{},

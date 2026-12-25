@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/accessibilite/texte_sans_coupure.dart';
 import 'package:rewayah_academy/core/coran/service_coran.dart'
     show pagesMushafMedine;
 import 'package:rewayah_academy/core/passage/passage.dart';
@@ -552,6 +553,26 @@ void main() {
     expect(find.byKey(SurfaceDuPassage.cleRond(Bout.fin)), findsOneWidget);
   });
 
+  // La place de la carte sur un telephone de 320.
+  testWidgets('le nom de la sourate ne se coupe pas', (
+    WidgetTester tester,
+  ) async {
+    await ouvrir(
+      tester,
+      passage(v(2, 17), v(2, 22)),
+      taille: const Size(280, 1100),
+    );
+    final String titre = tester
+        .widget<Text>(
+          find.descendant(
+            of: find.byKey(CadreDuPassage.cleTitre),
+            matching: find.byType(Text),
+          ),
+        )
+        .data!;
+    expect(titre, contains('Al-\u2060Baqara'));
+  });
+
   testWidgets('une autre sourate : le passage y recommence, il reste a toucher '
       'la fin', (WidgetTester tester) async {
     final EtatCarte carte = await ouvrir(tester, lecon);
@@ -586,7 +607,9 @@ void main() {
       // On marque : la page de la fin, son rond dessous, ses mots dans la case.
       await ouvrir(tester, p);
       expect(
-        tester.widget<Text>(find.byKey(CadreDuPassage.cleTitre)).data,
+        tester
+            .widget<TexteSansCoupure>(find.byKey(CadreDuPassage.cleTitre))
+            .texte,
         startsWith(nomFin),
       );
       expect(
@@ -601,7 +624,9 @@ void main() {
       expect(bandes(tester, p.debut), isNotEmpty);
       if (debut != fin) {
         expect(
-          tester.widget<Text>(find.byKey(CadreDuPassage.cleTitre)).data,
+          tester
+              .widget<TexteSansCoupure>(find.byKey(CadreDuPassage.cleTitre))
+              .texte,
           startsWith(nomDebut),
         );
         await tester.tap(find.bySemanticsLabel('Page suivante'));

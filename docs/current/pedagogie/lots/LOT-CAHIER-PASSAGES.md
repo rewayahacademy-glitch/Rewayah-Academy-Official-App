@@ -163,3 +163,5 @@ chez l'enseignant, avis et courriel compris. Les écrans de la direction ne chan
 
 **Pas encore** : choisir un document, un audio ou une vidéo comme leçon (s'ils sont proposés par le serveur, ils se disent et
 s'envoient, sans page à ouvrir) ; le calendrier de l'élève (étape 5) ; le ménage de l'ancien formulaire (étape 6).
+
+**Après l'envoi, et pour l'enseignant** (pilote, 25/12/2026, suite de #1192) : le point confirmé par le serveur fait quitter « À terminer » à la séance tout de suite, sur l'accueil, la liste et « Classes », même si la relecture rate ; un envoi non confirmé ne change rien. Le même envoi rejoué ne s'écrit pas deux fois, et un autre appareil ne recouvre rien (scénarios 3.4 à 3.6). La fiche de l'élève dit à l'enseignant « Mariam a révisé aujourd'hui », avec le jour du cours ; rien tant que l'élève ne l'a pas dit.

@@ -7,10 +7,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 
+import '../enseignant/modeles_enseignant.dart' show CahierEnRetard;
 import '../enseignant/service_enseignant.dart'
     show cahiersEnRetardProvider, seancesEnseignantProvider;
 import '../passage/passage.dart';
 import '../presence/service_presence.dart' show CorrigePar;
+import '../session/session_controleur.dart';
+import '../session/session_state.dart';
 import 'lectures_cahier.dart';
 import 'passage_cahier.dart';
 
@@ -361,6 +364,18 @@ class EtatsPoints {
         : EtatPoint.inconnu;
   }
 
+  /// Le meme etat, ou les seances de [recus] ont leur point.
+  EtatsPoints avec(Set<String> recus) => recus.isEmpty
+      ? this
+      : EtatsPoints(
+          debut: debut,
+          lue: lue,
+          seances: <String, EtatPoint>{
+            ...seances,
+            for (final String s in recus) s: EtatPoint.envoye,
+          },
+        );
+
   /// Lit la reponse de `mes_etats_points_seance()`.
   static EtatsPoints depuisLecture(Object? lecture) {
     if (lecture is! Map) return illisible;
@@ -636,6 +651,44 @@ final FutureProviderFamily<PointSeance?, String> pointSeanceProvider =
       if (port == null) return Future<PointSeance?>.value();
       return lirePointGarde(ref, port, seanceId);
     }, retry: (int _, Object _) => null);
+
+/// Les seances dont le serveur a confirme le point pendant cette ouverture. Un
+/// point recu ne redevient jamais a ecrire : la seance quitte « A terminer »
+/// tout de suite, meme si la relecture rate.
+class PointsRecus extends Notifier<Set<String>> {
+  @override
+  Set<String> build() {
+    ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+    return const <String>{};
+  }
+
+  /// Le serveur a recu le point de [seanceId].
+  void retenir(String seanceId) => state = <String>{...state, seanceId};
+}
+
+/// Les points recus.
+final NotifierProvider<PointsRecus, Set<String>> pointsRecusProvider =
+    NotifierProvider<PointsRecus, Set<String>>(PointsRecus.new);
+
+/// Les points de [lecture] qui restent a ecrire, sans ceux de [recus].
+List<PointAFaire> pointsRestants(
+  AsyncValue<List<PointAFaire>> lecture,
+  Set<String> recus,
+) => <PointAFaire>[
+  for (final PointAFaire p in lecture.value ?? const <PointAFaire>[])
+    if (!recus.contains(p.seanceId)) p,
+];
+
+/// Les cahiers de [lecture] ; tant qu'elle date d'avant (relecture en cours ou
+/// ratee), sans ceux des seances de [recus].
+List<CahierEnRetard> cahiersRestants(
+  AsyncValue<List<CahierEnRetard>> lecture,
+  Set<String> recus,
+) => <CahierEnRetard>[
+  for (final CahierEnRetard c in lecture.value ?? const <CahierEnRetard>[])
+    if (!(lecture.isLoading || lecture.hasError) || !recus.contains(c.seanceId))
+      c,
+];
 
 /// Les points a faire de l'enseignant connecte ; vide sans port.
 final FutureProvider<List<PointAFaire>> pointsAFaireProvider =

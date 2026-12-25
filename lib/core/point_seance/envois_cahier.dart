@@ -352,6 +352,7 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
         _effacer(rayon, envoi);
         return EnvoiRecu(recu);
       }
+      ref.read(pointsRecusProvider.notifier).retenir(envoi.seanceId);
       // La page gardee pour le hors ligne dirait encore « a envoyer ».
       unawaited(ref.read(lecturesCahierProvider).retenir(envoi.seanceId, null));
       if (seul) {
@@ -371,6 +372,7 @@ class EnvoisCahier extends Notifier<Map<String, EnvoiCahier>> {
         brouillonsPointProvider.notifier,
       );
       if (e.refus == RefusPoint.dejaEnvoye) {
+        ref.read(pointsRecusProvider.notifier).retenir(envoi.seanceId);
         rendu = await brouillons.proposerEnCorrection(
           envoi.seanceId,
           envoi.versBrouillon(),

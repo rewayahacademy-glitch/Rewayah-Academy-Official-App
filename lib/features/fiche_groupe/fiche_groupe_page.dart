@@ -725,10 +725,9 @@ class _Preparation extends ConsumerWidget {
     // Tant que son etat n'est pas connu, la ligne se tait.
     final EtatPoint point = derniere == null
         ? EtatPoint.horsRegle
-        : (ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible).pour(
-            derniere.id,
-            derniere.debut,
-          );
+        : (ref.watch(etatsPointsProvider).value ?? EtatsPoints.illisible)
+              .avec(ref.watch(pointsRecusProvider))
+              .pour(derniere.id, derniere.debut);
     final bool parPoint =
         point == EtatPoint.aEcrire || point == EtatPoint.envoye;
     final String? transmission = derniere == null || point == EtatPoint.inconnu

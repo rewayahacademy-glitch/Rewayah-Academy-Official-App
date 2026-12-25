@@ -269,10 +269,15 @@ class MesClassesPage extends ConsumerWidget {
       final List<SeanceEnseignant> seances =
           ref.watch(seancesEnseignantProvider).value ??
           const <SeanceEnseignant>[];
-      final List<CahierEnRetard> cahiers =
-          ref.watch(cahiersEnRetardProvider).value ?? const <CahierEnRetard>[];
-      final List<PointAFaire> points =
-          ref.watch(pointsAFaireProvider).value ?? const <PointAFaire>[];
+      final Set<String> recus = ref.watch(pointsRecusProvider);
+      final List<CahierEnRetard> cahiers = cahiersRestants(
+        ref.watch(cahiersEnRetardProvider),
+        recus,
+      );
+      final List<PointAFaire> points = pointsRestants(
+        ref.watch(pointsAFaireProvider),
+        recus,
+      );
       final Map<String, DetailClasse> details = ref.watch(
         detailsClassesProvider,
       );

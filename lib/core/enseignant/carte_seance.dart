@@ -41,16 +41,22 @@ carteSeanceEnseignantProvider = Provider.autoDispose
         // Le point ou le cahier : la regle vient du serveur. Pas encore lue ou
         // illisible, le bouton mene au point, jamais a un cahier inutile.
         final AsyncValue<EtatsPoints> lecture = ref.watch(etatsPointsProvider);
-        final EtatsPoints etats = lecture.value ?? EtatsPoints.illisible;
+        final Set<String> recus = ref.watch(pointsRecusProvider);
+        final EtatsPoints etats = (lecture.value ?? EtatsPoints.illisible).avec(
+          recus,
+        );
         EtatPoint pointDe(SeanceEnseignant s) => etats.pour(s.id, s.debut);
         // Ce que « A terminer » montre deja, sur la meme page.
         final Set<String> aTerminer = <String>{
-          for (final PointAFaire p
-              in ref.watch(pointsAFaireProvider).value ?? const <PointAFaire>[])
+          for (final PointAFaire p in pointsRestants(
+            ref.watch(pointsAFaireProvider),
+            recus,
+          ))
             p.seanceId,
-          for (final CahierEnRetard c
-              in ref.watch(cahiersEnRetardProvider).value ??
-                  const <CahierEnRetard>[])
+          for (final CahierEnRetard c in cahiersRestants(
+            ref.watch(cahiersEnRetardProvider),
+            recus,
+          ))
             c.seanceId,
         };
         final SeanceEnseignant? seance = seanceDeLaCarte(

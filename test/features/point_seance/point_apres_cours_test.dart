@@ -129,6 +129,43 @@ void main() {
     expect(find.byType(PointSeancePage), findsOneWidget);
   });
 
+  for (final bool recu in <bool>[true, false]) {
+    testWidgets(
+      recu
+          ? 'envoi confirme, relecture ratee : la seance quitte « A terminer »'
+          : 'envoi non confirme : elle y reste',
+      (WidgetTester tester) async {
+        final FauxPointSeance port = FauxPointSeance(
+          point: pointAFaireBrut(),
+          aFaireRendus: <PointAFaire>[
+            PointAFaire(
+              seanceId: 's1',
+              classe: 'An-Nour',
+              debut: _debut,
+              groupeId: 'g1',
+            ),
+          ],
+          etatsRendus: _etats(<String, EtatPoint>{'s1': EtatPoint.aEcrire}),
+        );
+        await _accueil(tester, port, _service());
+        final Finder ligne = find.byKey(
+          const ValueKey<String>('a-terminer-point-s1'),
+        );
+        expect(ligne, findsOneWidget);
+        await tester.tap(ligne);
+        await stabiliser(tester);
+        await repondre(tester, 'e1', ReponsePoint.acquis);
+        port.erreurListe = true;
+        if (!recu) port.refus = RefusPoint.reseau;
+        await envoyerLeCahier(tester);
+        await stabiliser(tester);
+        expect(find.byType(JourneePage), findsOneWidget);
+        expect(ligne, recu ? findsNothing : findsOneWidget);
+        expect(ecrire, recu ? findsNothing : findsWidgets);
+      },
+    );
+  }
+
   testWidgets('etats illisibles : le bouton mene au point, jamais au cahier', (
     WidgetTester tester,
   ) async {
