@@ -92,16 +92,6 @@ Future<bool> ouvrirVersion(
   String versionId, {
   required String ressource,
 }) async {
-  final ControleurCarnet carnet = ref.read(carnetLectureProvider.notifier);
-  final String? lecteur = ref.read(lecteurProvider);
-  bool reussi() {
-    carnet.noter(
-      PlaceLecture(ressource: ressource, le: DateTime.now()),
-      lecteur: lecteur,
-    );
-    return true;
-  }
-
   final OuvreurOnglet? ouvreur = ref.read(ouvreurOngletProvider);
   final PortTelechargement port = ref.read(portTelechargementProvider);
   if (ouvreur == null || !port.lienLectureServi) return false;
@@ -114,6 +104,14 @@ Future<bool> ouvrirVersion(
   if (ref.read(horsLigneProvider).value ?? false) {
     return rate(EchecOuverture.horsLigne);
   }
+  final LectureOuverte lecture = ref
+      .read(carnetLectureProvider.notifier)
+      .ouvrir(ressource);
+  bool reussi() {
+    lecture.tourner();
+    return true;
+  }
+
   // Sous le doigt, avant toute attente.
   final OngletEnAttente? onglet = ref.read(ongletEnAttenteProvider)();
   try {
@@ -129,5 +127,8 @@ Future<bool> ouvrirVersion(
   } on Object {
     onglet?.fermer();
     return rate(EchecOuverture.echec);
+  } finally {
+    // Rien ne se garde s'il ne s'est pas ouvert.
+    lecture.fermer(PlaceLecture(ressource: ressource, le: DateTime.now()));
   }
 }

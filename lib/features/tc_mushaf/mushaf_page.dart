@@ -16,6 +16,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres/moteur_livres.dart' show prechargerLivresALaLecture;
 import '../../core/session/session_controleur.dart';
+import '../../core/tc_bibliotheque/sous_les_yeux.dart';
 import '../../core/tc_coran/etat_lecture_coran.dart';
 import '../../core/tc_coran/layout_lignes_indisponible.dart';
 import '../../core/tc_coran/layout_madina_15.dart';
@@ -25,14 +26,12 @@ import '../../core/tc_coran/navigation_coran.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_layout_mushaf.dart';
 import '../../core/tc_coran/port_navigation_coran.dart';
-import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_contour.dart';
 import '../../core/theme/app_defilement.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
-import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/action_principale.dart';
@@ -40,7 +39,6 @@ import '../../core/widgets/barre_precedent_suivant.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/entete_page.dart' show DisqueRetour;
-import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/page_immersive.dart';
 import '../../core/widgets/selecteur_section.dart';
@@ -50,6 +48,7 @@ import '../accueil_eleve/coran_accessibilite.dart'
     show AttributionCoranCompacte;
 import 'a_propos_edition.dart';
 import 'fleches_page_mushaf.dart';
+import 'languette_reprise.dart';
 import 'menu_verset_mushaf.dart';
 import 'navigation_coran_feuille.dart';
 import 'preferences_mushaf.dart';
@@ -199,7 +198,8 @@ class MushafPage extends ConsumerStatefulWidget {
   ConsumerState<MushafPage> createState() => _MushafPageEtat();
 }
 
-class _MushafPageEtat extends ConsumerState<MushafPage> {
+class _MushafPageEtat extends ConsumerState<MushafPage>
+    with SousLesYeux<MushafPage> {
   /// Le delai avant d'ecrire la position, une fois la page posee.
   ///
   /// Repris de l'ecran actuel : assez long pour qu'un feuilletage rapide
@@ -211,8 +211,23 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   PositionLecture? _positionPersonnelle;
   PositionLecture? _positionDeGroupe;
 
+  /// Le Coran ouvert : ou en est la personne, et ce qui s'en garde.
+  late final LectureCoran _lecture;
+
+  /// Vrai quand une page tournee n'est pas encore gardee.
+  bool _aGarder = false;
+
+  /// La page sous les yeux, et qui l'a tournee ; `null` tant qu'elle n'est pas
+  /// lue.
+  PageArretee? _lue;
+
+  /// Vrai quand le Coran s'est ouvert a une page demandee : la derniere page lue
+  /// ne la remplace pas, elle se propose.
+  bool _demandee = false;
+
   /// Hors seance, la page que propose la languette : le debut quand le Coran
-  /// s'est ouvert plus loin, puis celle qu'on a quittee par « Aller a ».
+  /// s'est ouvert plus loin, celle qu'on a quittee par « Aller a », ou celle
+  /// qu'on a lue sur un autre appareil.
   int? _pageQuittee;
 
   /// La page ou ramene la languette, ou `null`.
@@ -224,7 +239,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   /// quelques secondes. ») : la bande de reprise se pose par-dessus le haut
   /// de la page, sans la pousser, le temps de [AppMouvement.ilePassage],
   /// puis s'efface ; le signet de l'en-tete la rappelle d'un appui.
-  bool _repriseVisible = true;
+  bool _repriseVisible = false;
   Timer? _repriseMinuterie;
 
   void _montrerReprise() {
@@ -332,18 +347,45 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(_lirePositions());
+    _demandee = ref.read(lectureCoranProvider.notifier).prendreLaDemande();
+    _lecture = ref
+        .read(portNavigationCoranProvider)
+        .ouvrir(
+          asseoir: (PositionLecture ici) => montrer(() => _asseoir(ici)),
+          proposer: (PositionLecture la) => montrer(() => _proposer(la)),
+        );
+    if (widget.sessionId case final String session) {
+      unawaited(_lirePositionDeGroupe(session));
+    }
     // La page ouverte arrive seule (sa tranche) ; le reste du Coran suit en
     // tache de fond, au bon moment (sans effet dans les tests).
     prechargerLivresALaLecture(ref);
   }
 
   @override
+  void surQuitte() {
+    _enregistrer();
+    _lecture.envoyer();
+  }
+
+  @override
+  void surRetrouve() {
+    // Une page demandee pendant que le Coran attendait derriere un autre onglet :
+    // celle ou l'on en est reste a un geste.
+    _demandee = ref.read(lectureCoranProvider.notifier).prendreLaDemande();
+    if (_demandee) {
+      if (_positionPersonnelle case final PositionLecture place) {
+        setState(() => _pageQuittee = place.page);
+        _montrerReprise();
+      }
+    }
+    _lecture.rouvrir();
+  }
+
+  @override
   void dispose() {
-    // Une minuterie annulable, et annulee : un `Future.delayed` qui ecrirait
-    // apres la sortie de l'ecran enregistrerait une page que plus personne ne
-    // lit.
-    _enregistrement?.cancel();
+    // La page qu'on vient de tourner est celle ou l'on s'arrete.
+    _lecture.fermer(_prendre());
     _repriseMinuterie?.cancel();
     if (_versetTrouve?.isActive ?? false) {
       _versetTrouve?.cancel();
@@ -354,52 +396,53 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     super.dispose();
   }
 
-  Future<void> _lirePositions() async {
-    final PortNavigationCoran navigation = ref.read(
-      portNavigationCoranProvider,
-    );
-    // Deja ouvert plus loin que le debut : on le sait depuis la premiere image.
-    if (widget.sessionId == null) {
-      final EtatLectureCoran etat = ref.read(lectureCoranProvider);
-      if (etat.origine == OrigineNavigation.ouverture && etat.page != 1) {
-        _pageQuittee = 1;
-      }
-    }
-    final PositionLecture? personnelle = await navigation
-        .dernierePositionPersonnelle();
-    final String? session = widget.sessionId;
-    final PositionLecture? groupe = session == null
-        ? null
-        : await navigation.positionDeGroupe(session);
-    if (!mounted) {
-      return;
-    }
+  /// Rien n'est tourne : le Coran s'ouvre ou en est la personne ([place]), comme
+  /// un livre. Le debut, ou la page qu'elle voyait, reste a un geste. En seance, il
+  /// ne bouge pas de lui-meme ; une page demandee reste.
+  void _asseoir(PositionLecture place) {
+    if (!mounted) return;
+    final int? sue = _positionPersonnelle?.page;
+    if (place.page == sue) return;
     final ControleurLectureCoran lecture = ref.read(
       lectureCoranProvider.notifier,
     );
+    final int ici = ref.read(lectureCoranProvider).page;
     setState(() {
-      _positionPersonnelle = personnelle;
-      _positionDeGroupe = groupe;
-      // Le Coran s'ouvre a la derniere page lue, comme un livre ; le debut
-      // reste a un geste. En seance, il ne bouge pas de lui-meme. Une page
-      // deja tournee, ou demandee, reste.
-      if (session == null &&
-          personnelle != null &&
-          ref.read(lectureCoranProvider).origine !=
-              OrigineNavigation.personnelle) {
-        lecture.allerA(personnelle.page, origine: OrigineNavigation.ouverture);
-        _pageQuittee = personnelle.page == 1 ? null : 1;
+      _positionPersonnelle = place;
+      if (_demandee || widget.sessionId != null) {
+        _pageQuittee = place.page;
+        return;
       }
+      _pageQuittee = sue == null ? (place.page == 1 ? null : 1) : ici;
+      lecture.allerA(place.page, origine: OrigineNavigation.ouverture);
     });
+    // Le grossissement voyage avec la position depuis les `0007` : un lecteur qui
+    // a grossi son texte le retrouve grossi.
+    lecture.definirZoom(place.zoom);
     _montrerReprise();
-    if (personnelle != null) {
-      // Le grossissement voyage avec la position depuis les `0007` : un
-      // lecteur qui a grossi son texte le retrouve grossi.
-      lecture.definirZoom(personnelle.zoom);
-    }
   }
 
-  /// Une page choisie dans « Aller a » : celle qu'on quitte reste a un geste.
+  /// Une page est deja tournee, et celle-ci a ete lue ailleurs : elle se propose.
+  void _proposer(PositionLecture place) {
+    if (!mounted) return;
+    setState(() {
+      _positionPersonnelle = place;
+      _pageQuittee = place.page;
+    });
+    _montrerReprise();
+  }
+
+  Future<void> _lirePositionDeGroupe(String session) async {
+    final PositionLecture? groupe = await ref
+        .read(portNavigationCoranProvider)
+        .positionDeGroupe(session);
+    if (!mounted || groupe == null) return;
+    setState(() => _positionDeGroupe = groupe);
+    _montrerReprise();
+  }
+
+  /// Une page choisie dans « Aller a », celle ou l'on est comprise : celle qu'on
+  /// quitte reste a un geste.
   void _sauterA(int page) {
     final int ici = ref.read(lectureCoranProvider).page;
     if (page != ici) {
@@ -407,6 +450,7 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
       _montrerReprise();
     }
     _allerA(page, origine: OrigineNavigation.personnelle);
+    _surPageTournee();
   }
 
   void _allerA(int page, {required OrigineNavigation origine}) =>
@@ -432,37 +476,33 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
     });
   }
 
-  void _planifierEnregistrement() {
-    _enregistrement?.cancel();
-    _enregistrement = Timer(_delaiEnregistrement, () {
-      unawaited(_enregistrer());
-    });
+  /// La personne a tourne une page : elle se garde si elle y reste, ou si elle
+  /// part.
+  void _surPageTournee() {
+    _lecture.tourner();
+    _planifierEnregistrement();
   }
 
-  Future<void> _enregistrer() async {
-    final EtatLectureCoran etat = ref.read(lectureCoranProvider);
-    // Deux barrieres, et les deux comptent. Ouvrir le Coran ne doit pas ecraser
-    // le marque-page par la page d'accueil ; et une page tournee par la classe
-    // ne doit jamais ecrire la position personnelle (invariant J2). La seconde
-    // est aussi tenue par le port, qui refuse d'ecrire : celle-ci evite l'appel
-    // inutile, elle ne le remplace pas.
-    if (etat.origine != OrigineNavigation.personnelle) {
-      return;
-    }
-    final PageMushafVM? vue = ref.read(pageMushafProvider(etat.page)).value;
-    if (vue == null || !vue.aDuTexte) {
-      return;
-    }
-    final PositionLecture position = positionDe(vue).avecZoom(etat.zoomLocal);
-    await ref
-        .read(portNavigationCoranProvider)
-        .memoriserPositionPersonnelle(
-          position,
-          origine: OrigineNavigation.personnelle,
-        );
-    if (mounted) {
-      setState(() => _positionPersonnelle = position);
-    }
+  void _planifierEnregistrement() {
+    _aGarder = true;
+    _enregistrement?.cancel();
+    _enregistrement = Timer(_delaiEnregistrement, _enregistrer);
+  }
+
+  /// La page a garder, s'il y en a une : elle est lue, et pas encore gardee.
+  PageArretee? _prendre() {
+    _enregistrement?.cancel();
+    return _aGarder ? _lue : null;
+  }
+
+  /// Ouvrir le Coran ne doit pas ecraser le marque-page par la page d'accueil, et
+  /// une page tournee par la classe ne doit jamais ecrire la position personnelle
+  /// (invariant J2) : c'est [LectureCoran.garder] qui le tient, pas l'ecran.
+  void _enregistrer() {
+    final PageArretee? page = _prendre();
+    if (page == null || !_lecture.garder(page)) return;
+    _aGarder = false;
+    setState(() => _positionPersonnelle = page.position);
   }
 
   /// Le tutoiement de l'eleve devant l'ecran : la meme regle que l'Accueil et
@@ -515,9 +555,8 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
       EtatLectureCoran? avant,
       EtatLectureCoran apres,
     ) {
-      if (avant?.page != apres.page || avant?.origine != apres.origine) {
-        _planifierEnregistrement();
-      }
+      if (avant?.page == apres.page && avant?.origine == apres.origine) return;
+      if (apres.origine == OrigineNavigation.personnelle) _surPageTournee();
     });
     final EtatLectureCoran etat = ref.watch(lectureCoranProvider);
     final ModeRenduCoran mode = modeRenduOffert(etat.mode);
@@ -525,6 +564,15 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
       pageMushafProvider(etat.page),
     );
     final PageMushafVM? vue = page.hasValue ? page.value : null;
+    final bool attendue = _lue == null;
+    _lue = vue == null || !vue.aDuTexte
+        ? null
+        : (
+            position: positionDe(vue).avecZoom(etat.zoomLocal),
+            origine: etat.origine,
+          );
+    // La page tournee arrive : son temps commence.
+    if (attendue && _lue != null && _aGarder) _planifierEnregistrement();
     // Une reprise qui mene ailleurs que la page ouverte (voir [_Reprises]).
     final int? retour = _retour;
     final bool aReprise =
@@ -695,7 +743,11 @@ class _MushafPageEtat extends ConsumerState<MushafPage> {
                                 pageAffichee: etat.page,
                                 onReprendre: (int p) {
                                   _repriseMinuterie?.cancel();
-                                  setState(() => _repriseVisible = false);
+                                  // Le signet ramene d'ou l'on part.
+                                  setState(() {
+                                    _repriseVisible = false;
+                                    _pageQuittee = etat.page;
+                                  });
                                   _allerA(
                                     p,
                                     origine: OrigineNavigation.personnelle,
@@ -1492,7 +1544,7 @@ class _Reprises extends StatelessWidget {
       // La reprise ne se propose que si elle mene ailleurs : un bouton qui
       // ramene a la page deja ouverte est une promesse vide.
       if (personnelle case final int page when page != pageAffichee)
-        _LanguetteReprise(
+        LanguetteReprise(
           cle: MushafPage.languettePersonnelleKey,
           libelle: t.salle.coranEleve.revenirPage(page: page),
           libelleFermer: t.salle.coranEleve.fermerReprise(page: page),
@@ -1500,7 +1552,7 @@ class _Reprises extends StatelessWidget {
           onFermer: onFermer,
         ),
       if (groupe != null && groupe!.page != pageAffichee)
-        _LanguetteReprise(
+        LanguetteReprise(
           cle: MushafPage.languetteClasseKey,
           libelle: t.salle.coranEleve.revenirPageClasse(page: groupe!.page),
           libelleFermer: t.salle.coranEleve.fermerReprise(page: groupe!.page),
@@ -1524,50 +1576,6 @@ class _Reprises extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: AppSpacing.sm,
         children: languettes,
-      ),
-    );
-  }
-}
-
-/// Une languette de reprise, sur une ligne : « Revenir page 30 » et une croix.
-/// Elle propose, elle ne teleporte pas ; la croix la ferme tout de suite.
-class _LanguetteReprise extends StatelessWidget {
-  const _LanguetteReprise({
-    required this.cle,
-    required this.libelle,
-    required this.libelleFermer,
-    required this.onPress,
-    required this.onFermer,
-  });
-
-  final Key cle;
-  final String libelle;
-  final String libelleFermer;
-  final VoidCallback onPress;
-  final VoidCallback onFermer;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette palette = AppPalette.of(context);
-    final AppColorPair surface = palette.surfaceRaised;
-
-    return DecoratedBox(
-      decoration: surface.decoration(
-        borderRadius: AppRadius.arrondiFull,
-        side: palette.borderResting.asBorderSide(),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Flexible(
-            child: LienFleche(key: cle, libelle: libelle, onPress: onPress),
-          ),
-          BoutonIcone(
-            icone: AppIcons.fermer,
-            libelle: libelleFermer,
-            onPress: onFermer,
-          ),
-        ],
       ),
     );
   }

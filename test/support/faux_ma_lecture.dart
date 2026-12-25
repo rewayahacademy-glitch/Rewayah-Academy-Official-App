@@ -44,6 +44,13 @@ class FauxMaLecture implements PortMaLecture {
   /// Vrai quand rien ne repond (hors ligne).
   bool panne = false;
 
+  /// Les documents que la personne ne voit pas aujourd'hui : leur place est
+  /// ignoree, sans rien dire.
+  final Set<String> refuses = <String>{};
+
+  /// L'heure du serveur, quand elle est posee : une date d'apres y est ramenee.
+  DateTime? maintenant;
+
   /// Ce que la reponse attend, quand il est pose.
   Completer<void>? attente;
 
@@ -67,9 +74,14 @@ class FauxMaLecture implements PortMaLecture {
       places: <String, PlaceLecture>{
         ...l.places,
         for (final PlaceLecture p in places)
-          if (l.places[p.ressource] == null ||
-              p.le.isAfter(l.places[p.ressource]!.le))
-            p.ressource: p.avec(avecUnParent: lecteur != null, aEnvoyer: false),
+          if (!refuses.contains(p.ressource) &&
+              (l.places[p.ressource] == null ||
+                  p.le.isAfter(l.places[p.ressource]!.le)))
+            p.ressource: p.avec(
+              le: maintenant?.isBefore(p.le) ?? false ? maintenant : p.le,
+              avecUnParent: lecteur != null,
+              aEnvoyer: false,
+            ),
       },
     );
     this.bibliotheque = bibliotheque ?? this.bibliotheque;

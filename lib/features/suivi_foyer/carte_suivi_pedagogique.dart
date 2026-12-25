@@ -181,7 +181,7 @@ class CarteSuiviPedagogique extends ConsumerWidget {
                   libelle: s.etape,
                   legende: attente
                       ? phraseAttente
-                      : texteProgramme(suivi.etapeNom),
+                      : suivi.etapeNomAffiche,
                 ),
               if (sourates != null)
                 LigneRubrique(
@@ -319,7 +319,7 @@ class CarteSuiviPedagogique extends ConsumerWidget {
                       StatutEtape.enCours => AppIcons.pointeur,
                       StatutEtape.aVenir => AppIcons.attente,
                     },
-                    libelle: texteProgramme(e.nom),
+                    libelle: e.nomAffiche,
                     legende: <String>[
                       libelleStatutEtape(e, avecDate: dates),
                       if (dates &&

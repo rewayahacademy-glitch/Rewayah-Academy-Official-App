@@ -178,6 +178,49 @@ void main() {
       },
     );
 
+    testWidgets('il le dit tard, une page est deja tournee : le livre ne le '
+        'demande plus, les dessins sont les siens, la page reste', (
+      WidgetTester tester,
+    ) async {
+      final Completer<void> reponse = Completer<void>();
+      final FauxMaLecture compte = FauxMaLecture(
+        moi: LectureDe(age: AgeLivre.enfants.name, femme: true),
+      )..attente = reponse;
+      await _ouvrir(tester, LivreClasse.priere, compte, attendre: false);
+      await tester.pump(AppDelais.placeDuCompte);
+      await tester.pumpAndSettle();
+      expect(find.byKey(LecteurLivrePage.choixDessinsKey), findsOneWidget);
+      await _suivante(tester);
+
+      reponse.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(LecteurLivrePage.choixDessinsKey), findsNothing);
+      expect(_page(tester).reglage.femme, isTrue);
+      expect(_page(tester).numero, 2);
+      await tester.pump(const Duration(seconds: 12));
+      expect(compte.moi.mode, isNull, reason: 'elle n a rien choisi');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('elle a choisi avant qu il le dise : son choix reste', (
+      WidgetTester tester,
+    ) async {
+      final Completer<void> reponse = Completer<void>();
+      final FauxMaLecture compte = FauxMaLecture(
+        moi: LectureDe(age: AgeLivre.enfants.name, femme: true),
+      )..attente = reponse;
+      await _ouvrir(tester, LivreClasse.priere, compte, attendre: false);
+      await tester.pump(AppDelais.placeDuCompte);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.livresClasse.garcon).last);
+      await tester.pumpAndSettle();
+      await _suivante(tester);
+      reponse.complete();
+      await tester.pumpAndSettle();
+      expect(_page(tester).reglage.femme, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('ce que la personne a choisi passe avant son profil', (
       WidgetTester tester,
     ) async {
@@ -241,8 +284,8 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('le compte ne repond pas : le livre s ouvre quand meme, et sa '
-      'premiere page n efface pas la place qu on n a pas pu lire', (
+  testWidgets('le compte ne repond pas : le livre s ouvre quand meme, sa '
+      'premiere page n efface pas la place, et sa reponse y mene', (
     WidgetTester tester,
   ) async {
     final FauxMaLecture compte = FauxMaLecture(
@@ -256,27 +299,21 @@ void main() {
     expect(_page(tester).numero, 1);
     await tester.pump(AppDelais.pageLue * 3);
 
-    // Il repond enfin : rien n'a ete ecrit par-dessus.
+    // Il repond enfin : rien n'a ete ecrit par-dessus, et rien n'est tourne.
     compte.attente!.complete();
     compte.attente = null;
     await tester.pumpAndSettle();
     await tester.pump(AppDelais.envoiDeLaPlace);
     await tester.pumpAndSettle();
     expect(_gardee(compte, LivreClasse.priere), 9);
-    expect(
-      _page(tester).numero,
-      1,
-      reason:
-          'la page ne saute pas sous les '
-          'yeux',
-    );
+    expect(_page(tester).numero, 9);
 
     // Une page tournee est lue : c'est elle, maintenant.
     await _suivante(tester);
     await tester.pump(AppDelais.pageLue);
     await tester.pump(AppDelais.envoiDeLaPlace);
     await tester.pumpAndSettle();
-    expect(_gardee(compte, LivreClasse.priere), 2);
+    expect(_gardee(compte, LivreClasse.priere), 10);
   });
 
   testWidgets('une page qu on ne fait que passer ne se garde pas', (
@@ -472,6 +509,59 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('choisir dans « Aller a » la page ou l on est deja, c est dire '
+      'qu on en est la', (WidgetTester tester) async {
+    final Completer<void> reponse = Completer<void>();
+    final FauxMaLecture compte = FauxMaLecture(
+      moi: LectureDe(
+        mode: const ReglageLivre().garde,
+        places: placesDe(<PlaceLecture>[_arrete(LivreClasse.priere, 9)]),
+      ),
+    )..attente = reponse;
+    await _ouvrir(tester, LivreClasse.priere, compte, attendre: false);
+    await tester.pump(AppDelais.placeDuCompte);
+    await tester.pumpAndSettle();
+    Future<void> choisir(Finder entree) async {
+      await tester.tap(find.byKey(LecteurLivrePage.allerAKey));
+      await tester.pumpAndSettle();
+      await tester.tap(entree.hitTestable());
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> lire() async {
+      await tester.pump(AppDelais.pageLue);
+      await tester.pump(AppDelais.envoiDeLaPlace);
+      await tester.pumpAndSettle();
+    }
+
+    // Une page choisie avant la reponse : la place du compte reste.
+    await choisir(
+      find
+          .byWidgetPredicate(
+            (Widget w) => switch (w.key) {
+              ValueKey<String>(:final String value) =>
+                value.startsWith('livre-classe-entree-') &&
+                    w.key != FeuilleAllerALivre.cleEntree(1) &&
+                    w.key != FeuilleAllerALivre.cleEntree(9),
+              _ => false,
+            },
+          )
+          .first,
+    );
+    final int ici = _page(tester).numero;
+    reponse.complete();
+    await tester.pumpAndSettle();
+    await lire();
+    expect(_page(tester).numero, ici);
+    expect(_gardee(compte, LivreClasse.priere), 9);
+    // Choisie de nouveau, elle est la sienne.
+    await choisir(find.byKey(FeuilleAllerALivre.cleEntree(ici)));
+    await lire();
+    expect(_page(tester).numero, ici);
+    expect(_gardee(compte, LivreClasse.priere), ici);
+    expect(tester.takeException(), isNull);
+  });
+
   // Un livre dessine dont le plan a change : les vraies tables, le jour ou un
   // livre en a une (les regles, sur une table inventee, sont dans
   // `place_livre_test.dart`).
@@ -547,14 +637,15 @@ void main() {
         ),
       );
       await _ouvrir(tester, livre, compte);
+      await _suivante(tester);
       await tester.pump(AppDelais.pageLue);
       await tester.pump(AppDelais.envoiDeLaPlace);
       await tester.pumpAndSettle();
       final PlaceLivre neuve = PlaceLivre.depuis(
         compte.moi.places[livre.ressourceId]!.endroit,
       )!;
-      expect(neuve.page, e.value.pages[1]);
-      expect(neuve.numero(livre)?.page, e.value.pages[1]);
+      expect(neuve.page, e.value.pages[1] + 1);
+      expect(neuve.numero(livre)?.page, e.value.pages[1] + 1);
       expect(neuve.pages, isNot(contains(e.value.empreintes.first)));
     });
   }

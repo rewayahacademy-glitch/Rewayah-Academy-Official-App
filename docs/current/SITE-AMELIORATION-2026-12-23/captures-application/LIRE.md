@@ -15,8 +15,10 @@ Les sourates s'écrivent comme dans l'application, langue par langue (`tc.coran.
 | Nom sur le site | Écran de l'application | Où sur le site |
 | :-- | :-- | :-- |
 | `accueil` | Accueil du parent, la salle de l'enfant est ouverte | Accueil, premier écran ; Familles, haut de page |
-| `profils` | Même écran, la rangée des profils | Accueil, « Toute la famille dans un seul compte » ; L'académie |
-| `travail` | Même écran : la page où l'on reprend, le passage à revoir ensemble | Accueil, même image ; L'académie |
+| `profils` | Même écran, la rangée des profils, Adam choisi | L'académie |
+| `travail` | Même écran : la page où l'on reprend, le passage à revoir ensemble | L'académie, même image |
+| `profils-maryam` | Même écran, la rangée des profils, Maryam choisie | Accueil, « Toute la famille dans un seul compte » |
+| `chemin` | Même écran, la carte « Le chemin » : cinq sourates sur dix-sept, puis la première étape d'Adam | Accueil, même image |
 | `bibliotheque` | La Bibliothèque de l'élève : le Coran et les livres de classe | Cours, « Ce que l'élève apprend » |
 | `rejoindre` | Accueil du parent sur un petit téléphone, défilé jusqu'au cours | Accueil, étape 3 ; Familles, « Un profil pour chaque élève » |
 | `compte-rendu` | Compte rendu d'une séance, le cadre seul | Accueil, « Vous savez où en est votre enfant » ; Familles ; L'académie |
@@ -47,7 +49,8 @@ espagnol ni en portugais : ces pages montrent l'écran anglais, et la mention so
    Ils ne restent pas dans `test/` : ils ne servent qu'ici.
 2. Tourner, une fois par langue (`fr` et `Europe/Paris`, `ar` et `Asia/Riyadh`, `en` et `Europe/London`), environ deux minutes :
    `SITE_LANGUE=fr TZ=Europe/Paris CAPTURE_DIR=/chemin/prises flutter test --no-pub test/capture/site_film_famille_test.dart test/capture/site_film_inscription_test.dart test/capture/site_film_salle_test.dart`.
-   Une prise est un dossier : ses images, et `repere.txt`, qui dit où est le doigt.
+   Une prise est un dossier : ses images, et `repere.txt`, qui dit où est le doigt, et ce que la découpe fait quand une carte change de place : elle la suit (`suivre`), saute avec elle
+   (`sauter`), ou fond une carte dans l'autre, sur place (`fondre`).
 3. Les images fixes : `python3 decouper.py /chemin/prises [écrans...]`. Découpe, réduit, écrit dans `site-public/assets/` et reporte les tailles dans
    `site-public/content/images.json`. Un écran qui a bougé demande de revoir son cadre dans `ECRANS`, langue par langue.
 4. Les films : `python3 monter.py /chemin/prises fr [écrans...]`, puis `ar` et `en`. Même découpe ; pose le doigt, ferme la boucle, écrit les deux formats, et dit l'écart avec l'image
@@ -69,10 +72,10 @@ Dans trois films, un fondu relie deux moments que la vie sépare : les jours ava
 
 - **« Demande envoyée »** : l'application y annonce encore « Premier mois à payer : à venir » après l'enseignant, alors que le premier mois se paie avec la demande.
 - **« Votre chemin »** (la courbe des semaines prévues) : ses deux libellés se posent sur la courbe et se lisent mal.
-- **« Programme »** : les noms des étapes y restent en français, même en arabe et en anglais.
+- **« Programme »** : jusqu'au 25/12, ses étapes restaient en français, même en arabe et en anglais. Elles sont traduites depuis #1149 : il peut se montrer un jour.
 - **« Nos enseignants »** : des drapeaux, que le directeur ne veut pas.
 - **Tout écran avec un prix** : il change, et le site le lit dans la base. **Toute page du Coran** : aucun verset sur une image du site.
 - **Praxis** : les images fixes de l'inscription sont découpées sous lui. Dans les films, il se voit en entier quand l'écran où il est s'ouvre (« Avant la classe », la candidature) :
   « c'est le vrai écran, et il est le visage de l'académie » (pilote, 24/12).
-- **Un livre de classe en arabe ou en anglais** : les cinq livres n'existent qu'avec des explications en français. Il ne s'ouvre que dans le film français ; dans les deux autres
-  langues, la Bibliothèque passe de la grille à la liste, puis revient.
+- **Un livre de classe ouvert** : son en-tête montre un petit personnage à côté de l'âge (« 6 à 13 ans »), et le site n'en montre aucun (directeur, 24/12 ; pilote, 25/12). Ses explications
+  n'existent aussi qu'en français. Le film passe de la grille à la liste, puis revient.

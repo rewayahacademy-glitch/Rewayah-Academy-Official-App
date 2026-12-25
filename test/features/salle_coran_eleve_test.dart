@@ -44,7 +44,8 @@ import '../support/garde_interface.dart';
 import '../support/harnais.dart';
 import '../support/mushaf_15l.dart'
     show chargerPoliceMadina15, surchargesMadina15;
-import '../support/scene_salle.dart' show commandesVisibles;
+import '../support/scene_salle.dart'
+    show commandesVisibles, ramenerCommandes;
 import '../teaching_core/e/faux/faux_classe.dart';
 
 AccesSalle _acces(String role) => AccesSalle(
@@ -215,10 +216,10 @@ Future<void> _toucher(WidgetTester tester) async {
   final double haut = rangee.evaluate().isEmpty
       ? 0
       : tester.getRect(rangee.first).bottom;
-  await tester.tapAt(
+  await ramenerCommandes(
+    tester,
     Offset(AppSpacing.xs, haut + AppSpacing.respiration + AppSpacing.xs),
   );
-  await tester.pumpAndSettle();
 }
 
 /// Le repos : la mention de l'entree replie l'ile, les commandes se masquent

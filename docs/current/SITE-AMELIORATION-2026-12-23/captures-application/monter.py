@@ -50,7 +50,7 @@ def monter(prises, nom, l):
     haut = round((y1 - y0) * k)
     haut += haut % 2   # un film a des côtés pairs
     lignes = [v.split() for v in (d / "repere.txt").read_text().splitlines() if v]
-    suivis = [(int(v[2]), float(v[3]), v[0]) for v in lignes if v[0] in ("suivre", "sauter") and v[1] == nom]
+    suivis = [(int(v[2]), float(v[3]), v[0]) for v in lignes if v[0] in ("suivre", "sauter", "fondre") and v[1] == nom]
     fondus = {int(v[1]) for v in lignes if v[0] == "fondu"}
     doigts = {int(v[1]): (float(v[2]), float(v[3])) for v in lignes if v[0] == "doigt" and int(v[1]) < len(fichiers)}
 
@@ -61,6 +61,10 @@ def monter(prises, nom, l):
         return avant
 
     def lire(i):
+        # « fondre » : une carte en remplace une autre, pas à la même place ; elles se fondent sans glisser, chacune bien cadrée
+        for n, _, genre in suivis:
+            if genre == "fondre" and n <= i < n + 7:
+                return Image.blend(lire(n - 1), lire(n + 7), doux((i - n + 1) / 8))
         dy = decalage(i)
         im = Image.open(fichiers[i]).convert("RGB").crop(tuple(round(v * dens) for v in (x0, y0 + dy, x1, y1 + dy)))
         return im.resize((larg, haut), Image.LANCZOS)

@@ -278,6 +278,11 @@
     if (c > 0.98) porte.setAttribute('data-plein', ''); else porte.removeAttribute('data-plein');
   }
 
+  // Au clavier, on revient sur un bouton du premier ecran, qui ne se voit plus : la page remonte le montrer.
+  if (porte) porte.addEventListener('focusin', function (e) {
+    if (large.matches && porte.hasAttribute('data-passee') && e.target.closest('.porte__texte')) window.scrollTo(0, 0);
+  });
+
   var chapitreMontre = 0;
   function sceneChapitres(h) {
     if (!chapitres || !large.matches || !textesChapitres.length) return;
@@ -1028,7 +1033,7 @@
       }, { once: true });
       v.addEventListener('ended', function () { f.fini = true; if (duTour(s).every(function (x) { return x.fini; })) suivant(s); });
       v.lastChild.addEventListener('error', function () { retirer(s); });
-      f.place.querySelector('img').after(v);
+      f.place.appendChild(v);
     };
     var jouer = function (s) {
       duTour(s).forEach(function (f) {

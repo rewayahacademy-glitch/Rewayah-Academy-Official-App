@@ -15,6 +15,7 @@ import '../../core/livres_classe/place_livre.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_bibliotheque/carnet_lecture.dart';
 import '../../core/tc_bibliotheque/ma_lecture.dart';
+import '../../core/tc_bibliotheque/sous_les_yeux.dart';
 import '../../core/theme/app_defilement.dart';
 import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -30,6 +31,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/entete_page.dart' show DisqueRetour;
 import '../../core/widgets/page_immersive.dart';
 import '../tc_mushaf/fleches_page_mushaf.dart';
+import '../tc_mushaf/languette_reprise.dart';
 import 'acces_livres_classe.dart';
 import 'endroit_du_lecteur.dart';
 import 'feuille_a_dire.dart';
@@ -82,6 +84,9 @@ class LecteurLivrePage extends ConsumerStatefulWidget {
   /// La cle du choix des dessins, montre a la premiere ouverture.
   static const Key choixDessinsKey = ValueKey<String>('livre-classe-dessins');
 
+  /// La cle de la languette « Revenir page N ».
+  static const Key languetteKey = ValueKey<String>('livre-classe-languette');
+
   /// L'espace entre deux pages cote a cote.
   static const double entrePages = AppSpacing.md;
 
@@ -89,10 +94,17 @@ class LecteurLivrePage extends ConsumerStatefulWidget {
   ConsumerState<LecteurLivrePage> createState() => _LecteurLivrePageEtat();
 }
 
-class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
-  /// Ou l'on en est dans le livre ; `null` tant que l'appareil n'a pas dit ce
-  /// qu'il a retenu.
+class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
+    with SousLesYeux<LecteurLivrePage> {
+  /// Le livre ouvert : ce que l'on sait de la personne, et ce qui s'en garde.
+  late final LectureOuverte _lecture;
+
+  /// Ou l'on en est dans le livre ; `null` tant qu'on ne sait pas ou l'ouvrir.
   EndroitDuLecteur? _ici;
+
+  /// La derniere place de la personne dans ce livre que l'ecran connaisse : celle
+  /// ou il s'est ouvert, ou la derniere gardee.
+  String? _connue;
 
   /// Vrai une fois le livre ouvert a la personne : ses pages se demandent.
   bool _ouvert = false;
@@ -105,16 +117,16 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
   bool _choisi = true;
   bool _dejaOuvert = false;
 
-  /// L'enfant avec qui un parent lit, ou `null` : on lit pour soi.
-  LectureDe? _avec;
+  /// La taille a montrer quand le compte ne dit pas l'age.
+  AgeLivre _repli = AgeLivre.enfants;
 
-  /// L'endroit quitte par « Aller a », et ses mots : on y revient d'un geste.
-  ({PlaceLivre place, String lieu})? _avantLeSaut;
+  /// L'endroit quitte par « Aller a », ou lu sur un autre appareil : on y revient
+  /// d'un geste.
+  PlaceLivre? _avantLeSaut;
 
-  late final ControleurCarnet _carnet = ref.read(
-    carnetLectureProvider.notifier,
-  );
-  late final AppLifecycleListener _cycle;
+  /// Celui que propose la languette, en haut de la page, le temps de la voir.
+  PlaceLivre? _propose;
+  Timer? _languette;
 
   /// Les fichiers regardes jusqu'ici, tous suivis ([_fichier]).
   final Map<String, ProviderSubscription<AsyncValue<LivreLu>>> _fichiers =
@@ -129,22 +141,32 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
   @override
   void initState() {
     super.initState();
-    // L'application passe derriere : la place part sans attendre.
-    _cycle = AppLifecycleListener(
-      onHide: () {
-        if (_aGarder) _garder();
-        _carnet.envoyer();
-      },
-    );
+    _lecture = ref
+        .read(carnetLectureProvider.notifier)
+        .ouvrir(
+          _livre.ressourceId,
+          asseoir: () => montrer(_asseoir),
+          proposer: (PlaceLecture lue) => montrer(() => _proposerAilleurs(lue)),
+        );
     unawaited(_seSouvenir());
   }
 
   @override
+  void surQuitte() {
+    // La place part sans attendre.
+    _garder();
+    _lecture.envoyer();
+  }
+
+  @override
+  void surRetrouve() => _lecture.rouvrir();
+
+  @override
   void dispose() {
-    _cycle.dispose();
-    _retenir?.cancel();
+    _languette?.cancel();
     // La page qu'on vient de tourner est celle ou l'on s'arrete.
-    _carnet.fermer(_aGarder ? _placeLue : null, lecteur: _avec?.id);
+    final PlaceLivre? derniere = _prendre();
+    _lecture.fermer(derniere == null ? null : _lue(derniere));
     for (final ProviderSubscription<AsyncValue<LivreLu>> f
         in _fichiers.values) {
       f.close();
@@ -166,36 +188,102 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
 
   /// Ce que l'on sait de la personne, puis le livre.
   Future<void> _seSouvenir() async {
-    await _carnet.pour(null);
+    await _lecture.prete;
     if (!mounted) return;
-    final String? lecteur = ref.read(lecteurProvider);
-    final CarnetLecture carnet = ref.read(carnetLectureProvider);
-    final LectureDe lecture = carnet.de(lecteur);
-    final ReglageLivre? garde = ReglageLivre.depuis(lecture.mode);
-    final PlaceLivre? place = PlaceLivre.depuis(
-      lecture.places[_livre.ressourceId]?.endroit,
-    );
     final bool ouvert = await ref
         .read(memoireLivresClasseProvider)
         .dejaOuvert(_livre);
-    final ReglageLivre reglage = garde ?? await _reglageDeDepart(lecture);
     if (!mounted) return;
-    setState(() {
-      _avec = lecteur == null ? null : lecture;
-      _choisi = garde != null || lecture.femme != null;
-      _dejaOuvert = ouvert;
-      _ici = EndroitDuLecteur(
-        livre: _livre,
-        reglage: reglage,
-        fichier: _fichier,
-        redemander: _redemander,
-        place: place,
-        sur: carnet.sur,
-      );
-      // Ouvrir un livre le dit lu aujourd'hui, avec ses pages d'aujourd'hui.
-      _aGarder = true;
-    });
+    final LectureDe lecture = _lecture.lecture;
+    final AgeLivre repli = lecture.age == null && lecture.mode == null
+        ? await _tailleDuProfil()
+        : _repli;
+    if (!mounted) return;
+    _dejaOuvert = ouvert;
+    _repli = repli;
+    _asseoir(ouvrir: true);
     _ouvrir(ref.read(accesLivreClasseProvider(_livre)).value);
+  }
+
+  /// Rien n'est tourne : le livre s'ouvre ou en est la personne, dans sa taille et
+  /// avec ses dessins, tels qu'on les sait maintenant. Une reponse qui arrive
+  /// apres y mene, et la page qu'on voyait reste a un geste.
+  ///
+  /// La premiere fois, l'age et la personne sont ceux du profil, sans rien
+  /// redemander ; pour un adulte, la lecture et le sens sous l'arabe (un enfant
+  /// apprend a lire l'arabe, il les demande).
+  void _asseoir({bool ouvrir = false}) {
+    if (!mounted || (_ici == null && !ouvrir)) return;
+    final LectureDe lecture = _lecture.lecture;
+    final ReglageLivre? garde = ReglageLivre.depuis(lecture.mode);
+    final AgeLivre taille =
+        AgeLivre.depuis(lecture.age) ??
+        (lecture.id == null ? _repli : AgeLivre.enfants);
+    final ReglageLivre reglage =
+        garde ??
+        ReglageLivre(
+          age: taille,
+          femme: lecture.femme ?? false,
+          lecture: taille == AgeLivre.adultes,
+        );
+    final PlaceLivre? place = PlaceLivre.depuis(
+      lecture.places[_livre.ressourceId]?.endroit,
+    );
+    PlaceLivre? quittee;
+    setState(() {
+      _choisi = garde != null || lecture.femme != null;
+      if (_ouvert) {
+        final EndroitDuLecteur ici = _ici!;
+        if (reglage != (ici.demande ?? ici.reglage)) ici.choisir(reglage);
+        if (place != null && place.garde != _connue) {
+          quittee = ici.place;
+          ici.reprendre(place);
+        }
+      } else {
+        _ici = EndroitDuLecteur(
+          livre: _livre,
+          reglage: reglage,
+          fichier: _fichier,
+          redemander: _redemander,
+          place: place,
+        );
+      }
+      _connue = place?.garde;
+    });
+    if (quittee case final PlaceLivre place) _proposer(place);
+  }
+
+  /// Le compte dit tard si c'est un garcon ou une fille, une page est deja
+  /// tournee : on ne le demande plus, les dessins sont les siens, et la page ne
+  /// bouge pas.
+  void _dessiner(bool? femme) {
+    final EndroitDuLecteur? ici = _ici;
+    if (femme == null || _choisi || ici == null) return;
+    _changer(() {
+      _choisi = true;
+      ici.choisir((ici.demande ?? ici.reglage).avec(femme: femme));
+    });
+  }
+
+  /// Une page est deja tournee, et celle-ci a ete lue ailleurs : elle se propose.
+  void _proposerAilleurs(PlaceLecture lue) {
+    final PlaceLivre? place = PlaceLivre.depuis(lue.endroit);
+    if (!mounted || place == null) return;
+    _connue = place.garde;
+    _proposer(place);
+  }
+
+  /// « Revenir page N », en haut de la page ; elle s'efface seule, et « Aller a »
+  /// la garde.
+  void _proposer(PlaceLivre place) {
+    setState(() => _avantLeSaut = _propose = place);
+    _languette?.cancel();
+    _languette = Timer(AppMouvement.ilePassage, _fermerLanguette);
+  }
+
+  void _fermerLanguette() {
+    _languette?.cancel();
+    if (mounted) setState(() => _propose = null);
   }
 
   /// Le livre s'ouvre, une fois que le serveur a dit oui, ou qu'il l'avait dit
@@ -210,14 +298,10 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
     });
   }
 
-  /// La premiere fois : l'age et la personne que dit le profil, sans rien
-  /// redemander ; pour un adulte, la lecture et le sens sous l'arabe (un enfant
-  /// apprend a lire l'arabe, il les demande).
-  Future<ReglageLivre> _reglageDeDepart(LectureDe lecture) async {
-    final AgeLivre? connu = AgeLivre.depuis(lecture.age);
-    AgeEleve age = connu == null && lecture.id == null
-        ? ref.read(portAgeEleveProvider).ageDeLEleve()
-        : AgeEleve.mineur;
+  /// La taille de la personne connectee, d'apres l'age de son profil ; pas lu, la
+  /// plus grande.
+  Future<AgeLivre> _tailleDuProfil() async {
+    AgeEleve age = ref.read(portAgeEleveProvider).ageDeLEleve();
     if (age == AgeEleve.inconnu) {
       try {
         final String? profil = ref.read(sessionProvider).profileId;
@@ -225,16 +309,10 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
           age = await ref.read(ageEleveProvider(profil).future);
         }
       } on Object {
-        // Age pas lu : la plus grande taille.
+        // Age pas lu.
       }
     }
-    final AgeLivre taille =
-        connu ?? (age == AgeEleve.adulte ? AgeLivre.adultes : AgeLivre.enfants);
-    return ReglageLivre(
-      age: taille,
-      femme: lecture.femme ?? false,
-      lecture: taille == AgeLivre.adultes,
-    );
+    return age == AgeEleve.adulte ? AgeLivre.adultes : AgeLivre.enfants;
   }
 
   /// Un fichier du livre est arrive, ou manque.
@@ -242,7 +320,8 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
     if (mounted) _changer(_ici!.avancer);
   }
 
-  /// Applique [geste]. Une page montree dans une autre taille se garde aussi.
+  /// Applique [geste]. La page tournee qui se montre dans une autre taille s'y
+  /// garde.
   void _changer(VoidCallback geste) {
     final EndroitDuLecteur ici = _ici!;
     final ReglageLivre avant = ici.reglage;
@@ -255,81 +334,100 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
   bool _allerA(int page, ReglageLivre dans) {
     if (!_ici!.aller(page, dans: dans)) return false;
     setState(() => _choixOuvert = false);
-    _retenirPlace();
+    _surPageTournee();
     return true;
   }
 
-  /// Une page choisie dans la table : celle d'ou l'on part reste a un geste.
+  /// Une page choisie dans la table, celle ou l'on est comprise : celle d'ou l'on
+  /// part reste a un geste.
   void _sauterA(int page, ReglageLivre dans) {
-    final ({PlaceLivre place, String lieu})? avant = _iciEnMots;
-    if (_allerA(page, dans)) _avantLeSaut = avant;
+    final PlaceLivre? avant = _ici!.place;
+    if (_allerA(page, dans)) {
+      _avantLeSaut = avant;
+    } else {
+      _surPageTournee();
+    }
   }
 
-  /// Revient a l'endroit quitte par « Aller a ».
+  /// Revient a l'endroit quitte, ou lu ailleurs.
   void _revenir() {
-    final PlaceLivre? place = _avantLeSaut?.place;
+    final PlaceLivre? place = _avantLeSaut;
     if (place == null) return;
     setState(() {
-      _avantLeSaut = _iciEnMots;
+      _avantLeSaut = _ici!.place;
       _choixOuvert = false;
       _ici!.reprendre(place);
     });
-    _retenirPlace();
+    _fermerLanguette();
+    _surPageTournee();
   }
 
-  /// La page montree, et ou elle est, en mots ; `null` tant qu'elle n'est pas
-  /// lue.
-  ({PlaceLivre place, String lieu})? get _iciEnMots {
-    final EndroitDuLecteur ici = _ici!;
-    final PlaceLivre? place = ici.place;
-    if (place == null) return null;
-    final LivreLu lu = _fichier(ici.volet.fichier).value!;
-    final String version = ici.reglage.version(_livre);
-    return (
-      place: place,
-      lieu: lieuDeLaPage(
-        ref,
-        place.partie,
-        lu,
-        version,
-        lu.page(version, place.page - ici.volet.etat.premier + 1),
-      ),
+  /// Le livre a [place], dans la taille montree.
+  EndroitDuLecteur _livreA(PlaceLivre place) => EndroitDuLecteur(
+    livre: _livre,
+    reglage: _ici!.reglage,
+    fichier: _fichier,
+    redemander: _redemander,
+    place: place,
+  );
+
+  /// [place] en mots : la lecon et ses lignes, la sourate et ses versets.
+  String _enMots(PlaceLivre place) {
+    final EndroitDuLecteur la = _livreA(place);
+    final LivreLu? lu = _fichier(la.volet.fichier).value;
+    final int? page = la.page;
+    if (lu == null || page == null) return nomDuVolet(place.partie) ?? '';
+    final String version = la.reglage.version(_livre);
+    return lieuDeLaPage(
+      ref,
+      place.partie,
+      lu,
+      version,
+      lu.page(version, page - la.volet.etat.premier + 1),
     );
+  }
+
+  /// La personne a tourne une page, ou l'a choisie.
+  void _surPageTournee() {
+    _lecture.tourner();
+    _retenirPlace();
   }
 
   /// Garde la page restee sous les yeux ([AppDelais.pageLue]), ou celle ou l'on
   /// quitte le livre : pas celles qu'on ne fait que passer. Une page pas encore
-  /// lue se gardera en arrivant ; d'ici la, ce qui etait garde reste.
+  /// lue se gardera en arrivant ; d'ici la, ce qui etait garde reste. Sans page
+  /// tournee, rien ne se garde ([LectureOuverte.garder]).
   void _retenirPlace() {
     _aGarder = true;
     _retenir?.cancel();
     _retenir = Timer(AppDelais.pageLue, _garder);
   }
 
-  void _garder() {
+  /// La page a garder, s'il y en a une ; `null` tant qu'elle n'est pas lue.
+  PlaceLivre? _prendre() {
     _retenir?.cancel();
-    final PlaceLecture? place = _placeLue;
-    if (place == null) return;
-    _aGarder = false;
-    _carnet.noter(place, lecteur: _avec?.id);
+    return _aGarder ? _ici?.place : null;
   }
 
-  /// La page sous les yeux, a garder ; `null` tant qu'elle n'est pas lue.
-  PlaceLecture? get _placeLue => switch (_ici?.place) {
-    final PlaceLivre place => PlaceLecture(
-      ressource: _livre.ressourceId,
-      le: DateTime.now(),
-      endroit: place.garde,
-    ),
-    null => null,
-  };
+  void _garder() {
+    final PlaceLivre? place = _prendre();
+    if (place == null || !_lecture.garder(_lue(place))) return;
+    _aGarder = false;
+    _connue = place.garde;
+  }
+
+  PlaceLecture _lue(PlaceLivre place) => PlaceLecture(
+    ressource: _livre.ressourceId,
+    le: DateTime.now(),
+    endroit: place.garde,
+  );
 
   /// Un choix de la personne : il vaut la prochaine fois aussi. La page montree
   /// reste jusqu'a ce que la nouvelle soit lue : rien ne clignote.
   void _choisir(ReglageLivre reglage) {
     // La page qu'on lisait se garde avant d'en changer.
-    if (_aGarder) _garder();
-    _carnet.choisirMode(reglage.garde, lecteur: _avec?.id);
+    _garder();
+    _lecture.choisirMode(reglage.garde);
     _changer(() {
       _choisi = true;
       _ici!.choisir(reglage);
@@ -360,7 +458,10 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
         reglage: reglage,
         pageEnCours: page,
         onChoisir: (int choisie) => _sauterA(choisie, reglage),
-        avantLeSaut: _avantLeSaut?.lieu,
+        avantLeSaut: switch (_avantLeSaut) {
+          null => null,
+          final PlaceLivre place => _enMots(place),
+        },
         onRevenir: _revenir,
         onADire:
             page != null &&
@@ -400,6 +501,24 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
     final bool panne = acces.hasError && !acces.isLoading && !_dejaOuvert;
     final EndroitDuLecteur? ici = _ouvert && !refuse && !panne ? _ici : null;
     final int? page = ici?.page;
+    final String? enfant = _lecture.enfant;
+    final String avec = enfant == null
+        ? ''
+        : ref.watch(
+            carnetLectureProvider.select(
+              (CarnetLecture c) => c.de(enfant).prenom,
+            ),
+          );
+    ref.listen<bool?>(
+      carnetLectureProvider.select((CarnetLecture c) => c.de(enfant).femme),
+      (bool? _, bool? femme) => _dessiner(femme),
+    );
+    // La page ou ramene la languette, dans la taille montree ; pas celle qu'on
+    // voit deja.
+    final int? retour = switch (_propose) {
+      final PlaceLivre place when page != null => _livreA(place).page,
+      _ => null,
+    };
     final bool telephone =
         !AppGabarit.de(context).estLarge || _telephoneCouche(context);
 
@@ -412,7 +531,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
         reglage: ici?.reglage,
         demande: ici?.demande,
         page: page,
-        avec: _avec?.prenom,
+        avec: avec.isEmpty ? null : avec,
         onRetour: widget.onRetour,
         choixOuvert: _choixOuvert,
         onReglages: _basculerChoix,
@@ -463,34 +582,76 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
                       ),
                     )
                   : null,
-              pages: page == null
-                  ? _Cherchee(
-                      fichier: ici.volet.fichier,
-                      onReessayer: () =>
-                          _changer(() => ici.choisir(ici.reglage)),
-                    )
-                  : telephone
-                  ? _Feuilletage(
-                      // Un livre dessine a les memes pages a tout age : le
-                      // feuilletage ne repart pas a sa premiere page.
-                      key: ValueKey<String>(
-                        'feuillets-'
-                        '${_livre.dessine ? _livre.name : ici.reglage.age.name}',
+              pages: _SousLaLanguette(
+                languette: retour == null || retour == page
+                    ? null
+                    : LanguetteReprise(
+                        cle: LecteurLivrePage.languetteKey,
+                        libelle: t.salle.coranEleve.revenirPage(page: retour),
+                        libelleFermer: t.salle.coranEleve.fermerReprise(
+                          page: retour,
+                        ),
+                        onPress: _revenir,
+                        onFermer: _fermerLanguette,
                       ),
-                      livre: _livre,
-                      reglage: ici.reglage,
-                      page: page,
-                      onAller: _allerA,
-                    )
-                  : _PagesEncadrees(
-                      livre: _livre,
-                      reglage: ici.reglage,
-                      page: page,
-                      onAller: _allerA,
-                    ),
+                pages: page == null
+                    ? _Cherchee(
+                        fichier: ici.volet.fichier,
+                        onReessayer: () =>
+                            _changer(() => ici.choisir(ici.reglage)),
+                      )
+                    : telephone
+                    ? _Feuilletage(
+                        // Un livre dessine a les memes pages a tout age : le
+                        // feuilletage ne repart pas a sa premiere page.
+                        key: ValueKey<String>(
+                          'feuillets-'
+                          '${_livre.dessine ? _livre.name : ici.reglage.age.name}',
+                        ),
+                        livre: _livre,
+                        reglage: ici.reglage,
+                        page: page,
+                        onAller: _allerA,
+                      )
+                    : _PagesEncadrees(
+                        livre: _livre,
+                        reglage: ici.reglage,
+                        page: page,
+                        onAller: _allerA,
+                      ),
+              ),
             ),
     );
   }
+}
+
+/// Les pages, et par-dessus leur haut la languette « Revenir page N », quand il y
+/// en a une, au milieu comme dans le Coran : elle ne les pousse pas.
+class _SousLaLanguette extends StatelessWidget {
+  const _SousLaLanguette({required this.pages, required this.languette});
+
+  final Widget pages;
+  final Widget? languette;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: <Widget>[
+      Positioned.fill(child: pages),
+      PositionedDirectional(
+        top: AppSpacing.sm,
+        start: AppSpacing.lg,
+        end: AppSpacing.lg,
+        child: AnimatedSwitcher(
+          duration: AppMouvement.duree(context, AppMouvement.apparition),
+          layoutBuilder: (Widget? ici, List<Widget> avant) => Stack(
+            alignment: Alignment.topCenter,
+            children: <Widget>[...avant, ?ici],
+          ),
+          child: languette,
+        ),
+      ),
+    ],
+  );
 }
 
 /// Un telephone couche : bas, et plus large que haut.
@@ -933,8 +1094,11 @@ class _FeuilletageEtat extends State<_Feuilletage> {
                   controller: _feuillets,
                   allowImplicitScrolling: true,
                   itemCount: plan.pages,
-                  onPageChanged: (int rang) =>
-                      onAller(plan.numero(rang), reglage),
+                  onPageChanged: (int rang) {
+                    // La page demandee d'ailleurs, rejointe : personne ne l'a
+                    // tournee.
+                    if (rang != _rang) onAller(plan.numero(rang), reglage);
+                  },
                   itemBuilder: (BuildContext context, int rang) {
                     final Widget feuille = Directionality(
                       textDirection: sens,

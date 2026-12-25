@@ -9,6 +9,8 @@
 //   CAPTURE_DIR=<dossier> flutter test --no-pub \
 //     test/capture/reprendre_capture_test.dart
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -297,5 +299,33 @@ void main() {
       await stabiliser(tester);
       await capturerLivre(tester, 'aller-a-revenir-390');
     });
+
+    // Le reseau est lent, elle tourne une page ; le compte dit alors ou elle en
+    // etait sur sa tablette.
+    for (final Size taille in const <Size>[Size(390, 844), Size(1024, 768)]) {
+      final String nom = 'livre-lu-ailleurs-${taille.width.toInt()}';
+      testWidgets(nom, (WidgetTester tester) async {
+        final FauxMaLecture compte = _eleve();
+        final Completer<void> reponse = compte.attente = Completer<void>();
+        await _ouvrir(
+          tester,
+          AppRole.guardian,
+          compte,
+          taille,
+          adresse: '${Routes.tcBibliotheque}/${LivreClasse.priere.ressourceId}',
+        );
+        for (int i = 0; i < 3; i++) {
+          await stabiliser(tester);
+        }
+        await tester.tap(
+          find.bySemanticsLabel(t.eleve.coran.pageSuivante).first,
+        );
+        await stabiliser(tester);
+        reponse.complete();
+        await stabiliser(tester);
+        expect(find.byKey(LecteurLivrePage.languetteKey), findsOneWidget);
+        await capturerLivre(tester, nom);
+      });
+    }
   });
 }

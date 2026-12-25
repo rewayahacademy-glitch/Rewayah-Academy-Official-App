@@ -6,6 +6,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -325,6 +326,46 @@ void main() {
     expect(find.byTooltip(t.eleve.coran.pagePrecedente), findsOneWidget);
     expect(place, findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('apres une touche du clavier puis un toucher, la barre cachee ne '
+      'tourne pas la page (820x1100)', (WidgetTester tester) async {
+    await _taille(tester, const Size(820, 1100));
+    await tester.pumpWidget(
+      _hote(
+        EcranAccessibiliteDemo(
+          eleve: EleveDemoAccessibilite.mariam,
+          destinationInitiale: EcranAccessibiliteDemo.indexCoran,
+          surchargesCoran: corpus(
+            personnelle: const PositionLecture(page: 1, sourate: 1, verset: 1),
+          ),
+        ),
+      ),
+    );
+    await poser(tester);
+    await tester.tap(find.byKey(_principale));
+    await poser(tester);
+    final ProviderContainer c = ProviderScope.containerOf(
+      tester.element(find.byType(LecteurCoranAccessibilite)),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.shiftLeft);
+    await poser(tester);
+    await tester.tapAt(const Offset(400, 500));
+    await poser(tester);
+    await tester.pump(const Duration(seconds: 6));
+    await poser(tester);
+    final int page = c.read(lectureCoranProvider).page;
+    final Finder suivante = find.byKey(
+      const ValueKey<String>('coran-ma-page-suivante'),
+    );
+    final Offset ou = tester.getCenter(suivante);
+    await tester.tapAt(ou);
+    await poser(tester);
+    expect(c.read(lectureCoranProvider).page, page);
+    // Revenue, elle repond.
+    await tester.tapAt(tester.getCenter(suivante));
+    await poser(tester);
+    expect(c.read(lectureCoranProvider).page, page + 1);
   });
 
   // A 390 px et texte x2, en-tete, commandes et attribution restent sous 30 %

@@ -59,7 +59,6 @@ import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/suivi/ma_progression.dart';
-import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/concierge_seance.dart' show refusEntreeProvider;
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
@@ -879,7 +878,7 @@ class _Sections extends ConsumerWidget {
         // « Reprendre le cours a… » : la ligne « On reprend » le dit deja.
         if (a != travail && (reprise == null || a.intention != null)) a,
     ];
-    final String? etape = progression?.suivi?.etapeNom;
+    final String? etape = progression?.suivi?.etapeNomAffiche;
     final EnseignantVM enseignant = espace.identite.enseignant;
     final List<SeancePasseeAdulte> passees = vue.dernieresSeances
         .take(AccueilAdultePage.limite)
@@ -915,9 +914,7 @@ class _Sections extends ConsumerWidget {
                 LigneRendezVous(
                   cle: 'premier-cours',
                   titre: t.cartesEleve.premierCours,
-                  valeur: t.cartesEleve.premiereEtape(
-                    etape: isolerSens(texteProgramme(etape)),
-                  ),
+                  valeur: t.cartesEleve.premiereEtape(etape: isolerSens(etape)),
                 ),
             ],
           ),

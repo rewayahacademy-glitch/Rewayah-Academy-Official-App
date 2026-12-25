@@ -100,8 +100,7 @@ void main() {
   setUpAll(servirLeTexteDuCoran);
 
   test(
-    'une place dont la partie n est pas ouverte : le livre s ouvre au debut, '
-    'et ne l efface pas',
+    'une place dont la partie n est pas ouverte : le livre s ouvre au debut',
     () {
       final ReglageLivre enfants = _tailles.first;
       final _Reseau reseau = _Reseau()..arriver('coran-enfants');
@@ -118,10 +117,7 @@ void main() {
         ),
       )..choisir(enfants);
       expect(ici.page, 1);
-      expect(ici.place, isNull);
-      // La personne choisit cette page : elle est a elle, meme la premiere.
-      expect(ici.aller(1, dans: enfants), isTrue);
-      expect(ici.place!.page, 1);
+      expect(ici.aller(1, dans: enfants), isFalse);
       ici.aller(2, dans: enfants);
       expect(ici.place!.page, 2);
     },

@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../coran/pages_depart_sourates.dart';
 import '../coran/service_coran.dart';
-import '../session/session_controleur.dart';
 import '../tc_bibliotheque/carnet_lecture.dart';
 import '../tc_bibliotheque/content_position.dart';
 import '../tc_bibliotheque/ma_lecture.dart';
@@ -15,28 +17,23 @@ import 'port_navigation_coran.dart';
 ///
 /// Elle ne lit **aucune** table elle-meme : le corpus passe par
 /// [PortCorpusCoran], la position personnelle par le carnet de lecture
-/// ([ControleurCarnet]), et la position de groupe par [PortEtatPartage]. Trois
-/// sources, trois
-/// responsabilites, et surtout **deux stockages de position qui ne se touchent
-/// jamais** (invariant J2 de la migration `0007`).
+/// ([LectureOuverte]), et la position de groupe par [PortEtatPartage]. Trois
+/// sources, trois responsabilites, et surtout **deux stockages de position qui ne
+/// se touchent jamais** (invariant J2 de la migration `0007`).
 class NavigationCoran implements PortNavigationCoran {
   /// Cree la navigation.
   const NavigationCoran({
     required this.corpus,
-    required this.lirePlace,
-    required this.garderPlace,
+    required this.carnet,
     this.etatPartage,
   });
 
   /// L'acces au corpus, en lecture seule.
   final PortCorpusCoran corpus;
 
-  /// La place du lecteur dans le Coran, ou `null` : la sienne, ou celle de
-  /// l'enfant avec qui un parent lit.
-  final Future<PlaceLecture?> Function() lirePlace;
-
-  /// Garde cette place ; faux sans personne connectee.
-  final bool Function(PlaceLecture place) garderPlace;
+  /// Le carnet : la place de la personne, ou celle de l'enfant avec qui un parent
+  /// lit.
+  final ControleurCarnet Function() carnet;
 
   /// `null` tant qu'Agent F n'a pas livre son implementation.
   ///
@@ -64,15 +61,29 @@ class NavigationCoran implements PortNavigationCoran {
   }
 
   @override
-  Future<PositionLecture?> dernierePositionPersonnelle() async {
-    final PlaceLecture? place = await lirePlace();
+  LectureCoran ouvrir({
+    void Function(PositionLecture place)? asseoir,
+    void Function(PositionLecture place)? proposer,
+  }) => _CoranDuCarnet(this, asseoir, proposer);
+
+  /// [place] en position du mushaf ; `null` : aucune, ou sa page ne se sait pas.
+  Future<PositionLecture?> _enPosition(PlaceLecture? place) async {
     final int? sourate = place?.sourate;
     final int? verset = place?.verset;
     if (place == null || sourate == null || verset == null) return null;
     // Le compte garde le verset ; la page, seulement pour un eleve.
-    final int? page =
-        place.page ??
-        (await corpus.pageDeAyah(sourate: sourate, ayah: verset))?.numero;
+    int? page = place.page;
+    try {
+      page ??= (await corpus.pageDeAyah(
+        sourate: sourate,
+        ayah: verset,
+      ))?.numero;
+    } on Object {
+      // Le texte n'est pas la.
+    }
+    // On sait encore ou commence sa sourate : elle y retrouve son verset, et sa
+    // place ne s'efface pas sans avoir ete montree.
+    page ??= pageDeDepartDeLaSourate(sourate);
     return page == null
         ? null
         : PositionLecture(
@@ -82,32 +93,6 @@ class NavigationCoran implements PortNavigationCoran {
             zoom: place.zoom ?? 1,
             misAJourLe: place.le,
           );
-  }
-
-  @override
-  Future<bool> memoriserPositionPersonnelle(
-    PositionLecture position, {
-    required OrigineNavigation origine,
-  }) async {
-    // La barriere, et elle est ici plutot que dans l'ecran : un ecran se
-    // reecrit, une regle posee au point d'ecriture ne se contourne pas par
-    // distraction.
-    if (origine != OrigineNavigation.personnelle) {
-      return false;
-    }
-    return garderPlace(
-      PlaceLecture(
-        ressource: ressourceCoran,
-        le: DateTime.now(),
-        sourate: position.sourate,
-        verset: position.verset,
-        page: position.page,
-        zoom: position.zoom.clamp(
-          PositionLecture.zoomMin,
-          PositionLecture.zoomMax,
-        ),
-      ),
-    );
   }
 
   @override
@@ -177,22 +162,95 @@ class NavigationCoran implements PortNavigationCoran {
   }
 }
 
+/// Le Coran ouvert, dans le carnet de la personne.
+class _CoranDuCarnet implements LectureCoran {
+  _CoranDuCarnet(this._navigation, this._asseoir, this._proposer) {
+    _lecture = _navigation.carnet().ouvrir(
+      ressourceCoran,
+      asseoir: () => unawaited(_dire()),
+      proposer: (PlaceLecture _) => unawaited(_dire(ailleurs: true)),
+    );
+    // Ce que l'appareil sait deja, sans attendre le compte.
+    unawaited(_dire());
+  }
+
+  final NavigationCoran _navigation;
+  final void Function(PositionLecture place)? _asseoir;
+  final void Function(PositionLecture place)? _proposer;
+  late final LectureOuverte _lecture;
+
+  /// Combien de places dont on cherche encore la page (celle d'un adulte : le
+  /// compte garde le verset seul). D'ici la, une page tournee l'a ete sans avoir
+  /// vu cette place : elle ne compte pas encore.
+  int _cherchees = 0;
+  bool _tourneeSansVoir = false;
+
+  Future<void> _dire({bool ailleurs = false}) async {
+    _cherchees++;
+    await _lecture.surAppareil;
+    final PositionLecture? place = await _navigation._enPosition(
+      _lecture.place,
+    );
+    if (--_cherchees > 0) return;
+    if (place == null) {
+      if (_tourneeSansVoir) _lecture.tourner();
+    } else if (ailleurs || _tourneeSansVoir) {
+      _proposer?.call(place);
+    } else {
+      _asseoir?.call(place);
+    }
+    _tourneeSansVoir = false;
+  }
+
+  @override
+  Future<PositionLecture?> get place async {
+    await _lecture.prete;
+    return _navigation._enPosition(_lecture.place);
+  }
+
+  @override
+  void tourner() =>
+      _cherchees > 0 ? _tourneeSansVoir = true : _lecture.tourner();
+
+  @override
+  bool garder(PageArretee page) {
+    final PlaceLecture? place = _enPlace(page);
+    return place != null && _lecture.garder(place);
+  }
+
+  @override
+  void envoyer() => _lecture.envoyer();
+
+  @override
+  void rouvrir() => _lecture.rouvrir();
+
+  @override
+  void fermer([PageArretee? derniere]) => _lecture.fermer(_enPlace(derniere));
+
+  /// La barriere, et elle est ici plutot que dans l'ecran : un ecran se reecrit,
+  /// une regle posee au point d'ecriture ne se contourne pas par distraction.
+  static PlaceLecture? _enPlace(PageArretee? page) =>
+      page == null || page.origine != OrigineNavigation.personnelle
+      ? null
+      : PlaceLecture(
+          ressource: ressourceCoran,
+          le: DateTime.now(),
+          sourate: page.position.sourate,
+          verset: page.position.verset,
+          page: page.position.page,
+          zoom: page.position.zoom.clamp(
+            PositionLecture.zoomMin,
+            PositionLecture.zoomMax,
+          ),
+        );
+}
+
 /// La navigation employee par l'application.
 final Provider<PortNavigationCoran> portNavigationCoranProvider =
     Provider<PortNavigationCoran>(
       (Ref ref) => NavigationCoran(
         corpus: ref.watch(portCorpusCoranProvider),
-        lirePlace: () async {
-          await ref.read(carnetLectureProvider.notifier).pour(null);
-          return ref.read(lectureProvider).places[ressourceCoran];
-        },
-        garderPlace: (PlaceLecture place) {
-          if (ref.read(sessionProvider).profileId == null) return false;
-          ref
-              .read(carnetLectureProvider.notifier)
-              .noter(place, lecteur: ref.read(lecteurProvider));
-          return true;
-        },
+        carnet: () => ref.read(carnetLectureProvider.notifier),
         etatPartage: ref.watch(portEtatPartageCoranProvider),
       ),
     );

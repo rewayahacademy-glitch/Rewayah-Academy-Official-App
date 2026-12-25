@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/coran/pages_depart_sourates.dart';
+import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/suivi/ma_progression.dart';
@@ -166,11 +167,7 @@ class EnTeteRendezVous extends StatelessWidget {
         : ici != null && jours > 1 && jours < 7
         ? _enTete(t.disponibilites.joursLongs[debut.weekday - 1])
         : _enTete(
-            t.historiqueSeances.date(
-              jour: t.disponibilites.joursLongs[debut.weekday - 1],
-              numero: '${debut.day}',
-              mois: t.commun.dates.mois[debut.month - 1],
-            ),
+            jourDuCours(debut),
           );
     final String grand = aujourdhui || jour.isEmpty
         ? heure
