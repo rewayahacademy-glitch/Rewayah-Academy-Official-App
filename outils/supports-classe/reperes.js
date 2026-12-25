@@ -14,17 +14,21 @@ const [, , adresse, racine, ...reste] = process.argv, neuve = reste.includes("--
 const FAMILLES = { apprendre: "lire", ablutions: "ablutions", priere: "priere", invocations: "invocations" }, PARTIES = ["lettres", "voyelles", "lecture", "sourates"], AGES = ["enfants", "adolescents", "adultes"];
 /** Un livre dessiné : une page, un code. La parole de la page le nomme, sinon son dessin ; ici, les pages que ni l'un ni l'autre ne suffit à reconnaître. */
 const NOMMEES = { priere: { "Debout|poitrine|amin": "fatiha", "Debout|poitrine|": "sourate", "La prosternation|prosterne|sujud": "sujud-2", "La deuxième unité|unite|": "deuxieme-unite", "S'il reste des unités|leve|takbir": "unites-suivantes", "Le salut|droite|salut": "salut-droite", "Le salut|gauche|salut": "salut-gauche", "Les cinq prières|unites|": "cinq-prieres" } };
-const codeDe = (livre, p) => NOMMEES[livre]?.[`${p.moment}|${p.dessin}|${p.parole ?? ""}`] ?? (livre === "invocations" ? p.dessin : p.parole || p.dessin);
+const nommee = (livre, p) => NOMMEES[livre]?.[`${p.moment}|${p.dessin}|${p.parole ?? ""}`], codeDe = (livre, p) => nommee(livre, p) ?? (livre === "invocations" ? p.dessin : p.parole || p.dessin);
+/** Huit pages de suite s'appellent « Debout » : ce qui distingue une page des autres du même moment. Sa parole, en lettres latines, ou sa phrase, telles que le livre les écrit ; sans « on dit : », qui annonce la parole. */
+const phraseDe = (geste) => !/:$/.test(geste) ? geste : /[.] /.test(geste) ? geste.replace(/(?<=[.]) [^.]*:$/, "") : geste.replace(/(, (et )?on dit( encore)?)?\s*:$/, "");
+const detailDe = (livre, p) => (p.lit && livre !== "invocations" && !nommee(livre, p) ? p.lit : phraseDe(p.geste));
 const stop = (t) => { console.log("ARRÊT : " + t); process.exit(1); };
 
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); await p.goto(adresse); await p.waitForFunction(() => window.__classe);
-  const { U, S, T, I } = await p.evaluate(([PARTIES, AGES]) => { const L = window.__classe, U = {}, S = {}, T = {}; for (const g of PARTIES) for (const a of AGES) { L.genre = g; L.age = a; U[`${g} ${a}`] = L.unites.map((u) => [u.code, u.lignes.length]); if (a === "enfants") for (const u of L.unites) { if (u.sourate) S[u.code] = [u.sourate, u.versets[0]]; if (/^T\d+$/.test(u.code)) T[u.code] = u.titre; } } return { U, S, T, I: Object.fromEntries(Object.entries(L.C.illustres.livres).map(([k, v]) => [k, v.pages.map(({ moment, dessin, parole }) => ({ moment, dessin, parole }))])) }; }, [PARTIES, AGES]); await b.close();
+  const { U, S, T, I } = await p.evaluate(([PARTIES, AGES]) => { const L = window.__classe, U = {}, S = {}, T = {}; for (const g of PARTIES) for (const a of AGES) { L.genre = g; L.age = a; U[`${g} ${a}`] = L.unites.map((u) => [u.code, u.lignes.length]); if (a === "enfants") for (const u of L.unites) { if (u.sourate) S[u.code] = [u.sourate, u.versets[0]]; if (/^T\d+$/.test(u.code)) T[u.code] = u.titre; } } return { U, S, T, I: Object.fromEntries(Object.entries(L.C.illustres.livres).map(([k, v]) => [k, v.pages.map(({ moment, dessin, parole, geste }) => ({ moment, dessin, parole, geste, lit: L.C.illustres.paroles[parole]?.lit }))])) }; }, [PARTIES, AGES]); await b.close();
   for (const g of PARTIES) for (const a of AGES) if (JSON.stringify(U[`${g} ${a}`]) !== JSON.stringify(U[`${g} enfants`])) stop(`« ${g} » n'a pas les mêmes leçons ou les mêmes lignes en ${a}`);
   /** Une ouverture, une annonce, une fin de chapitre ne se donnent pas à lire. Un petit texte (T), le tableau des lettres (A) et celui des sourates (S) se prennent entiers. */
   const lecons = PARTIES.flatMap((g) => U[`${g} enfants`]).filter(([, n]) => n > 0).map(([c, n]) => [c, /^(T\d+|A|S)$/.test(c) ? 1 : n]);
   const jour = { apprendre: lecons, ...Object.fromEntries(Object.entries(I).map(([l, P]) => [l, P.map((x) => [codeDe(l, x), 1])])) };
   for (const [l, R] of Object.entries(jour)) { const C = R.map(([c]) => c); if (new Set(C).size !== C.length) stop(`« ${l} » : deux repères ont le même code (${C.filter((c, i) => C.indexOf(c) !== i)})`); for (const [c, n] of R) if (!/^[A-Za-z0-9-]{1,24}$/.test(c) || !(n >= 1)) stop(`« ${l} » : repère illisible, ${c} ${n}`); }
+  for (const [l, P] of Object.entries(I)) { const D = P.map((x) => `${x.moment} : ${detailDe(l, x)}`), deux = D.filter((d, i) => D.indexOf(d) !== i); if (deux.length) stop(`« ${l} » : deux pages se disent de la même façon (${deux})`); }
   const garde = fs.existsSync(GARDE) ? JSON.parse(fs.readFileSync(GARDE, "utf8")) : {};
   for (const [l, R] of Object.entries(jour)) {
     const E = (garde[l] ??= []), d = E.at(-1); if (d && JSON.stringify(d.reperes) === JSON.stringify(R)) continue;
@@ -71,6 +75,11 @@ ${Object.entries(T).map(([c, x]) => `  '${c}': ${mot(x)},\n`).join("")}};
 /// Le moment de chaque page d'un livre dessine, tel que le livre l'ecrit.
 const Map<PartieLivre, List<String>> momentsDesPages = <PartieLivre, List<String>>{
 ${Object.keys(I).map((l) => `  PartieLivre.${l}: <String>[${liste(I[l], (x) => mot(x.moment))}],\n`).join("")}};
+
+/// Ce qui distingue une page des autres du meme moment : sa parole, en lettres
+/// latines, ou le debut de sa phrase, tels que le livre les ecrit.
+const Map<PartieLivre, List<String>> detailsDesPages = <PartieLivre, List<String>>{
+${Object.keys(I).map((l) => `  PartieLivre.${l}: <String>[${liste(I[l], (x) => mot(detailDe(l, x)))}],\n`).join("")}};
 `);
   fs.writeFileSync(path.join(racine, "tool/reperes_des_livres.csv"), "famille,edition,ordre,ou,rangs\n" + Object.entries(garde).flatMap(([l, E]) => E.flatMap((e) => e.reperes.map(([c, n], i) => `${FAMILLES[l]},${e.edition},${i + 1},${c},${n}\n`))).join(""));
   console.log(Object.entries(garde).map(([l, E]) => `${l} : édition ${E.at(-1).edition}, ${E.at(-1).reperes.length} repères, ${E.at(-1).reperes.reduce((s, [, n]) => s + n, 0)} rangs`).join(" ; "));
