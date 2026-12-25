@@ -1,0 +1,169 @@
+// La vraie `/salle`, l'enseignant, son telephone couche, le tableau ouvert ou
+// l'ecriture sur la page du Coran.
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/accessibilite/commandes_masquables.dart';
+import 'package:rewayah_academy/core/tc_outils/etat_outils.dart';
+import 'package:rewayah_academy/core/tc_outils/port_dock_hote.dart'
+    show OutilDock;
+import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/features/salle_seance/bande_ecriture.dart';
+import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
+import 'package:rewayah_academy/features/salle_seance/salle_seance.dart';
+import 'package:rewayah_academy/features/salle_seance/telephone_enseignant.dart';
+
+import '../../support/harnais.dart';
+import '../../support/salle_chrono.dart';
+import '../../support/scene_salle.dart';
+
+/// Les tailles du lot : largeur, puis encoche et barre du systeme.
+const List<(Size, EdgeInsets)> taillesCouchees = <(Size, EdgeInsets)>[
+  (Size(568, 320), EdgeInsets.zero),
+  (Size(740, 360), EdgeInsets.only(left: 24)),
+  (Size(844, 390), EdgeInsets.only(left: 47, right: 47, bottom: 21)),
+  (Size(932, 430), EdgeInsets.only(left: 59, right: 59, bottom: 21)),
+];
+
+/// Ce que l'enseignant a devant lui.
+enum Surface { tableau, coran, classe }
+
+/// Les gestes de la salle montee.
+SalleSeance salleMontee(WidgetTester tester) =>
+    tester.widget<SalleSeance>(find.byType(SalleSeance));
+
+/// Ouvre la salle couchee avec quatre eleves, sur [surface].
+Future<FauxMoteurSalle> ouvrirCouchee(
+  WidgetTester tester, {
+  required Size taille,
+  required Surface surface,
+  EdgeInsets zone = EdgeInsets.zero,
+  double echelle = 1,
+  double densite = 1,
+  bool ecrire = true,
+  int eleves = 4,
+}) async {
+  final List<String> prenoms = const <String>[
+    'Yasmine', 'Ilyes', 'Mariam', 'Adam', 'Khadija', 'Yusuf', 'Safiya', //
+    'Bilal',
+  ].take(eleves).toList();
+  final FauxMoteurSalle moteur = await monterSalleChrono(
+    tester,
+    role: 'teacher',
+    taille: taille,
+    zoneSure: zone,
+    echelleTexte: echelle,
+    densite: densite,
+    page: surface == Surface.coran,
+    prenoms: prenoms,
+  );
+  ParticipantSalle p(String id, {bool local = false}) => ParticipantSalle(
+    identite: id,
+    nom: '',
+    role: local ? 'teacher' : 'student',
+    estLocal: local,
+    micro: false,
+    camera: true,
+    parle: false,
+    qualite: QualiteLien.bonne,
+  );
+  moteur.publier(<ParticipantSalle>[
+    p('t1', local: true),
+    for (int i = 1; i <= prenoms.length; i++) p('e$i'),
+  ]);
+  await tester.pumpAndSettle();
+  if (surface == Surface.tableau) {
+    salleMontee(tester).actions.onTableau!();
+    await tester.pumpAndSettle();
+  }
+  if (ecrire && surface != Surface.classe) {
+    ProviderScope.containerOf(tester.element(find.byType(SalleSeance)))
+        .read(etatOutilsProvider.notifier)
+        .choisirOutil(OutilDock.stylet);
+    await tester.pumpAndSettle();
+  }
+  // Rien a ramener quand les commandes ont leur place a cote de la page.
+  if (find.byType(CommandesMasquables).evaluate().isNotEmpty &&
+      !commandesVisibles(tester)) {
+    await ramenerCommandes(tester, Offset(4, taille.height / 2));
+  }
+  return moteur;
+}
+
+/// Un geste de l'enseignant : « Plus », la carte du trait, les eleves (par
+/// « Plus »), le Pointeur (par « Plus »), le temps.
+Future<void> toucherCouche(WidgetTester tester, String geste) async {
+  Future<void> toucher(Key cle) async {
+    await tester.ensureVisible(find.byKey(cle).first);
+    await tester.tap(find.byKey(cle).first);
+    await tester.pumpAndSettle();
+  }
+
+  switch (geste) {
+    case 'trait':
+      await toucher(BandeEcriture.cleTrait);
+    case 'temps':
+      await toucher(DynamiqueChrono.cleDeplier);
+    default:
+      await toucher(BarreCommandesTelephone.clePlus);
+      if (geste == 'eleves') await toucher(BarreCommandesTelephone.cleEleves);
+      if (geste == 'pointeur') {
+        await toucher(BarreCommandesTelephone.clePointeur);
+      }
+  }
+}
+
+/// L'eleve, son telephone couche, devant ce que l'enseignant a ouvert : pour le
+/// tableau, les paquets que la vraie salle de l'enseignant a emis.
+Future<void> ouvrirEleveCouche(
+  WidgetTester tester, {
+  required Size taille,
+  required Surface surface,
+  EdgeInsets zone = EdgeInsets.zero,
+  double densite = 1,
+}) async {
+  // Deux salles l'une apres l'autre : la seconde relit le reseau (greffon).
+  const MethodChannel reseau = MethodChannel(
+    'dev.fluttercommunity.plus/connectivity',
+  );
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    reseau,
+    (MethodCall _) async => <String>['wifi'],
+  );
+  final List<PaquetDonnees> paquets = <PaquetDonnees>[];
+  if (surface == Surface.tableau) {
+    final FauxMoteurSalle enseignant = await ouvrirCouchee(
+      tester,
+      taille: taille,
+      zone: zone,
+      surface: surface,
+    );
+    paquets.addAll(enseignant.donneesPubliees);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+  }
+  final FauxMoteurSalle moteur = await monterSalleChrono(
+    tester,
+    role: 'student',
+    taille: taille,
+    zoneSure: zone,
+    densite: densite,
+    page: surface == Surface.coran,
+  );
+  for (final PaquetDonnees p in paquets) {
+    moteur.recevoirDonnees(
+      PaquetDonnees(
+        sujet: p.sujet,
+        charge: p.charge,
+        fiable: p.fiable,
+        emetteurIdentite: 't1',
+      ),
+    );
+  }
+  await tester.pumpAndSettle();
+  if (!commandesVisibles(tester)) {
+    await ramenerCommandes(tester, Offset(4, taille.height / 2));
+  }
+}

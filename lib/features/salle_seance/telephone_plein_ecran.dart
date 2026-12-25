@@ -47,6 +47,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/languette_bord.dart';
+import '../../core/widgets/pressable.dart';
 import '../salle/pilote_fin_seance.dart' show PorteeFinSeance;
 import '../salle/scene_classe.dart' show SceneClasse;
 import '../salle/vue_salle.dart' show VueSalle;
@@ -54,7 +55,9 @@ import '../tc_mushaf/fleches_page_mushaf.dart';
 import '../tc_mushaf/page_madina_15.dart' show ratioHauteurPageMadina15;
 import 'actions_seance.dart';
 import 'annonce_geste.dart' show EviteParAnnonce;
+import 'bande_ecriture.dart';
 import 'commandes_pedagogiques.dart';
+import 'composition_salle.dart';
 import 'dock_seance.dart';
 import 'dynamique_chrono.dart';
 import 'glisser_page.dart';
@@ -89,10 +92,25 @@ bool telephonePleinEcran(BuildContext context) =>
 bool salleTelephoneEnseignant(BuildContext context, VueSeance vue) =>
     pleinEcranSalle(context) &&
     vue.conduitLaSeance &&
-    MediaQuery.sizeOf(context).width < AppGabarit.seuilEtendu;
+    (MediaQuery.sizeOf(context).width < AppGabarit.seuilEtendu ||
+        telephoneCouche(context));
 
-/// L'enseignant, son telephone couche sous 840 points de large : la hauteur
-/// manque a la classe.
+/// Un telephone couche, quelle que soit sa largeur (568 a 960 environ) : c'est
+/// la hauteur qui manque. Un grand telephone de 844 ou 932 points de large
+/// recevait la mise en page de l'ordinateur, et le tableau 280 points
+/// (directeur, 25/12/2026). Une seule composition pour tous. Une tablette ou une
+/// fenetre d'ordinateur est plus haute, ou plus large.
+bool telephoneCouche(BuildContext context) {
+  final Size ecran = MediaQuery.sizeOf(context);
+  return ecran.width > ecran.height &&
+      ecran.width < largeurMaxTelephoneCouche &&
+      ecran.height < CompositionSalle.seuilHauteurCourte;
+}
+
+/// Le plus long telephone couche (environ 1000 points), jamais une tablette.
+const double largeurMaxTelephoneCouche = 1024;
+
+/// L'enseignant, son telephone couche : la hauteur manque a la classe.
 bool classeEnseignantCouchee(BuildContext context, VueSeance vue) =>
     telephonePleinEcran(context) &&
     salleTelephoneEnseignant(context, vue) &&
@@ -252,6 +270,9 @@ const Key cleGrilleSortante = ValueKey<String>('grille-sortante');
 
 /// La cle du voile qui fait arriver la page en fondu.
 const Key cleVoilePage = ValueKey<String>('voile-page');
+
+/// Telephone couche : la page derriere un menu ouvert, qui le referme.
+const Key cleVoileMenuCouche = ValueKey<String>('voile-menu-couche');
 
 /// La cle du cadre du recitant dans la bande de cote.
 const Key cleRecitantBande = ValueKey<String>('bande-cadre-recitant');
@@ -1121,6 +1142,13 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                 : ModeScene.document,
             laScene,
           );
+          // L'enseignant, son telephone couche, devant le tableau ou une page :
+          // une bande de chaque cote, rien sur la page.
+          if (enseignant && surface != null && !scene) {
+            if (classeEnseignantCouchee(context, vue)) {
+              return _composerCouchee(context, ecran, media);
+            }
+          }
           final AlignmentGeometry placeRuban = enseignant
               ? Alignment.topCenter
               : AlignmentDirectional.topEnd;
@@ -1515,7 +1543,9 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                         : math.max(placeCapsule, _hauteurHautEns ?? 0));
           // Le telephone de l'enseignant, sous 600 points ; la tablette ne
           // change pas.
-          final bool reduit = enseignant && !large;
+          // Couche, le tableau et l'ecriture y ont leur place : la ligne du
+          // Tableau est dans le tiroir.
+          final bool reduit = enseignant && !large && !telephoneCouche(context);
           // Fiche 1, ligne 2 : la capsule (ou le profil deplie) en haut au
           // centre. La capsule ne se rend pas tant que la Dynamique chrono est
           // depliee par-dessus ; elle revient quand la barre se replie.
@@ -2094,6 +2124,211 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           );
         },
       ),
+    );
+  }
+
+  /// La carte du trait (couleur, epaisseur) est ouverte.
+  bool _trait = false;
+
+  /// L'ile passe de sa case au haut de la page quand la fin a quelque chose a
+  /// dire, sans etre recreee (son compte, son signal sonore).
+  final GlobalKey _cleIleCouchee = GlobalKey();
+
+  /// Telephone couche, l'enseignant devant le tableau ou une page (directeur,
+  /// 25/12/2026). Au debut, comme la colonne de l'ordinateur : le temps, le
+  /// recitant quand la place existe, micro, camera, « Plus », quitter. A la fin
+  /// : l'ecriture seule. Au milieu, la page, sur toute la hauteur ; elle ne
+  /// change jamais de taille. « Plus » et les eleves s'ouvrent contre la bande
+  /// du debut ; la bande de l'ecriture s'efface alors.
+  Widget _composerCouchee(
+    BuildContext context,
+    Size ecran,
+    PorteeMediaSalle? media,
+  ) {
+    // La grille qui part n'a pas de ruban ou aller ici.
+    _grilleSortante = null;
+    final AppPalette palette = AppPalette.of(context);
+    final PlacesCouchees places = PlacesCouchees(
+      ecran: ecran,
+      zoneSure: MediaQuery.paddingOf(context),
+      sens: Directionality.of(context),
+      mention: hauteurMentionSalle,
+    );
+    final bool commandes = vue.panneau == PanneauOuvert.commandes;
+    final bool eleves = vue.panneau == PanneauOuvert.eleves;
+    final bool panneau = commandes || eleves;
+    final bool ecriture =
+        vue.ecritureProposee &&
+        context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
+            null;
+    final bool trait = _trait && ecriture && !panneau;
+    final bool fin = PorteeFinSeance.aDire(context);
+    final Widget? page = pageSalle(
+      context,
+      vue: vue,
+      zoom: local.zoom,
+      ecran: places.page,
+      // Une page a la place de ses fleches a cote d'elle : en ecrivant, le doigt
+      // ne la tourne plus. Le tableau, lui, prend toute sa place.
+      telephone: vue.supportPresente == null,
+    );
+    final Widget? ile = !widget.chronoFlottant
+        ? null
+        : ZoneChrono(
+            key: _cleIleCouchee,
+            vue: vue,
+            largeur: fin ? places.page.width : AppTouchTarget.standard,
+            largeurDepliee: fin ? null : places.page.width,
+            onPause: actions.onPause,
+            microOuvert: _microOuvertEntendu,
+            avecLigneEtat: false,
+          );
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        PositionedDirectional(
+          start: places.debutPage,
+          end: places.finPage,
+          top: places.haut,
+          bottom: places.bas,
+          child: Center(child: page),
+        ),
+        // La page arrive en fondu, comme ailleurs.
+        if (_voilePage)
+          Positioned.fill(
+            child: PassageVisages(
+              key: ValueKey<String>('voile-page-$_passage'),
+              jouer: true,
+              facon: FaconVisages.sortie,
+              duree: AppMouvement.fonduEntree,
+              onFini: () {
+                if (mounted) setState(() => _voilePage = false);
+              },
+              child: DecoratedBox(
+                key: cleVoilePage,
+                decoration: palette.surfaceCanvas.decoration(),
+              ),
+            ),
+          ),
+        // « Visite de controle possible. » reste toujours lisible.
+        if (widget.chronoFlottant)
+          PositionedDirectional(
+            top: MediaQuery.paddingOf(context).top,
+            start: places.debutPage,
+            end: places.finPage,
+            height: hauteurMentionSalle,
+            child: Align(
+              key: cleLigneMentionSalle,
+              alignment: AlignmentDirectional.centerStart,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: LigneEtatSalle(vue: vue),
+              ),
+            ),
+          ),
+        PositionedDirectional(
+          start: places.debut,
+          width: largeurBandeCouchee,
+          top: places.haut,
+          bottom: places.bas,
+          child: Center(
+            child: _BandeAppel(
+              vue: vue,
+              actions: actions,
+              local: local,
+              hauteur: places.hauteur,
+              ile: fin ? null : ile,
+              gardeIle: ile != null,
+            ),
+          ),
+        ),
+        if (ecriture && !panneau)
+          PositionedDirectional(
+            end: places.fin,
+            width: largeurBandeCouchee,
+            top: places.haut,
+            bottom: places.bas,
+            child: Center(
+              child: BandeEcriture(
+                vue: vue,
+                hauteur: places.hauteur,
+                traitOuvert: trait,
+                onTrait: () => setState(() => _trait = !trait),
+              ),
+            ),
+          ),
+        // Un message, une panne ou la fin de la seance : le temps qu'ils ont a
+        // dire, en haut de la page.
+        PositionedDirectional(
+          start: places.debutPage,
+          end: places.finPage,
+          top: places.haut,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
+              ?media?.alerte,
+              if (fin) ?ile,
+            ],
+          ),
+        ),
+        // Un menu ouvert : toucher la page le referme, sans y laisser un trait.
+        if (panneau || trait)
+          PositionedDirectional(
+            start: places.debutPage,
+            end: 0,
+            top: 0,
+            bottom: 0,
+            child: Pressable(
+              key: cleVoileMenuCouche,
+              onPress: trait
+                  ? () => setState(() => _trait = false)
+                  : _fermerPanneau,
+              libelleSemantique: t.salle.seance.fermerPanneau,
+              respecterCibleTactile: false,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        if (trait)
+          PositionedDirectional(
+            end: places.finPage,
+            top: places.haut,
+            bottom: places.bas,
+            child: Center(
+              child: CarteTrait(onChoisi: () => setState(() => _trait = false)),
+            ),
+          ),
+        if (panneau)
+          PositionedDirectional(
+            key: _clePanneau,
+            start: places.debutPage,
+            top: places.haut,
+            bottom: places.bas,
+            width: math.min(
+              places.page.width,
+              largeurPanneauPour(context, places.page.width),
+            ),
+            child: Align(
+              alignment: AlignmentDirectional.bottomStart,
+              child: eleves
+                  ? FeuilleElevesTelephone(
+                      vue: vue,
+                      actions: actions,
+                      hauteur: places.hauteur,
+                    )
+                  : TiroirCommandesTelephone(
+                      vue: vue,
+                      actions: actions,
+                      local: local,
+                      hauteur: places.hauteur,
+                      court: true,
+                      couche: true,
+                    ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -2942,6 +3177,78 @@ class _BarreEnseignant extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// La bande de l'appel d'un telephone couche, devant le tableau ou une page :
+/// le temps, l'eleve qui recite (ou le Pointeur en main), puis micro, camera,
+/// « Plus » et quitter. L'enseignant ne s'y voit pas.
+class _BandeAppel extends ConsumerWidget {
+  const _BandeAppel({
+    required this.vue,
+    required this.actions,
+    required this.local,
+    required this.hauteur,
+    required this.ile,
+    required this.gardeIle,
+  });
+
+  final VueSeance vue;
+  final ActionsSeance actions;
+  final EtatLocalSeance local;
+  final double hauteur;
+
+  /// Le temps restant, ou `null` quand il est en haut de la page ; [gardeIle] :
+  /// sa case reste, rien ne glisse.
+  final Widget? ile;
+  final bool gardeIle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bool pointeur =
+        ref.watch(etatOutilsProvider.select((EtatOutils e) => e.outilActif)) ==
+        OutilDock.pointeur;
+    final String? recitant = PorteeMediaSalle.de(context)?.identiteRecitant;
+    final double ecart = ecartBandeCouchee(hauteur);
+    return FondBandeCouchee(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: ecart,
+        children: <Widget>[
+          if (gardeIle) SizedBox(height: AppTouchTarget.standard, child: ile),
+          // La sixieme case : le Pointeur en main (la barre la porte), sinon
+          // l'eleve qui recite, sinon rien. Sa place reste, rien ne glisse.
+          if (!pointeur)
+            SizedBox(
+              height: AppTouchTarget.standard,
+              child: recitant == null
+                  ? null
+                  : Center(
+                      child: VignetteVideo(
+                        vue: vue,
+                        largeur: AppTouchTarget.standard,
+                        identite: recitant,
+                        nom: vue.recitantPrenom ?? '',
+                        touchable: false,
+                        avecSignal: false,
+                        avecNom: false,
+                        cleCadre: cleRecitantBande,
+                      ),
+                    ),
+            ),
+          BarreCommandesTelephone(
+            vue: vue,
+            actions: actions,
+            local: local,
+            onPlus: _declencheur(actions, vue),
+            enColonne: true,
+            ecart: ecart,
+            pointeurTenu: pointeur,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Au repos (commandes masquees), le Pointeur tenu : seul, a sa place dans

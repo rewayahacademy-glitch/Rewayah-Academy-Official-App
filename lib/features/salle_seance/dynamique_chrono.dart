@@ -90,8 +90,14 @@ class DynamiqueChrono extends StatefulWidget {
     this.ligne,
     this.enPlace = false,
     this.finEnColonne = false,
+    this.largeurDepliee,
     super.key,
   });
+
+  /// Dans la bande etroite d'un telephone couche : repliee, la barre n'a que
+  /// ses chiffres ; depliee, elle passe par-dessus le contenu, large de ceci au
+  /// plus. `null` partout ailleurs.
+  final double? largeurDepliee;
 
   final VueSeance vue;
 
@@ -509,6 +515,7 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
                   ? t.salle.ile.replierEtat
                   : t.salle.ile.deplierEtat,
               signes: <Widget>[?micro],
+              bref: widget.largeurDepliee != null,
             )
           // Sans chrono (Interface guidee, bornes inconnues) : les marques en
           // clair, une ile vide ne dirait rien.
@@ -546,6 +553,9 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
             ),
     );
 
+    // La bande etroite d'un telephone couche, au repos.
+    final bool serree = widget.largeurDepliee != null && !deplie && !fin;
+
     Widget capsule(
       Widget enfant, {
       Key? cle,
@@ -567,8 +577,8 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
           : fond.decoration(borderRadius: AppRadius.arrondiLg),
       alignement: AlignmentDirectional.topStart,
       padding: EdgeInsetsDirectional.only(
-        start: AppSpacing.md,
-        end: AppSpacing.md,
+        start: serree ? AppSpacing.xs : AppSpacing.md,
+        end: serree ? AppSpacing.xs : AppSpacing.md,
         top: avecChrono ? 0 : AppSpacing.md,
         // Dans la colonne de l'ordinateur, une alerte de passage seule (sans
         // depli au toucher) n'ajoute pas la marge du bas : la colonne n'en a
@@ -914,6 +924,7 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
     if (parDessus &&
         alerte != null &&
         !deplieAuToucher &&
+        widget.largeurDepliee == null &&
         MediaQuery.sizeOf(context).width < AppGabarit.seuilEtendu) {
       final RenderObject? rendu = context.findRenderObject();
       if (rendu is RenderBox && rendu.hasSize && rendu.attached) {
@@ -973,7 +984,8 @@ class _DynamiqueChronoEtat extends State<DynamiqueChrono> {
                 followerAnchor: ancre,
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: math.max(largeur, pleine ?? 0),
+                    maxWidth:
+                        widget.largeurDepliee ?? math.max(largeur, pleine ?? 0),
                   ),
                   child: Material(
                     type: MaterialType.transparency,
@@ -1133,8 +1145,12 @@ class ZoneChrono extends StatelessWidget {
     this.avecChrono = true,
     this.avecLigneEtat = true,
     this.cleBarre = const ValueKey<String>('ligne-etat-telephone'),
+    this.largeurDepliee,
     super.key,
   });
+
+  /// Voir [DynamiqueChrono.largeurDepliee].
+  final double? largeurDepliee;
 
   /// Faux : le mot d'etat et la mention sont poses ailleurs, dans une autre
   /// rangee reservee (colonne de l'ordinateur trop serree).
@@ -1189,6 +1205,7 @@ class ZoneChrono extends StatelessWidget {
           microOuvert: microOuvert,
           enPlace: enPlace,
           finEnColonne: finEnColonne,
+          largeurDepliee: largeurDepliee,
           ligne: avecLigneEtat && LigneEtatSalle.aDire(vue)
               ? LigneEtatSalle(vue: vue)
               : null,
