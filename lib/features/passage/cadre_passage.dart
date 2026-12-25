@@ -263,7 +263,7 @@ class CadreDuPassage extends StatelessWidget {
               : Center(
                   child: Pressable(
                     onPress: onTitre,
-                    libelleSemantique: t.passage.autreSourate,
+                    libelleSemantique: t.passage.autreEndroit,
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.sm),
                       child: Row(

@@ -334,6 +334,45 @@ void main() {
     expect(tester.getRect(find.byType(PageMadina15)), avant);
   });
 
+  // De chaque verset de la page a chaque autre : le rond suit le doigt, meme quand
+  // les noms des deux cases s'allongent.
+  for (final double largeur in <double>[320, 390]) {
+    testWidgets('chaque verset de la page se prend en glissant, $largeur', (
+      WidgetTester tester,
+    ) async {
+      final Passage p = passage(v(113, 2), v(113, 3));
+      final EtatCarte carte = await ouvrir(
+        tester,
+        p,
+        taille: Size(largeur, 1100),
+      );
+      final List<Borne> versets = <Borne>[
+        for (final ZoneDePage z in zones(tester)) z.borne,
+      ];
+      expect(versets, hasLength(15));
+      for (final (int i, Borne b) in versets.indexed) {
+        final bool avant = i <= versets.indexOf(p.debut);
+        final Bout bout = avant ? Bout.debut : Bout.fin;
+        carte.donner(p);
+        await tester.pump();
+        final Rect page = tester.getRect(find.byType(PageMadina15));
+        final TestGesture doigt = await tirer(
+          tester,
+          bout,
+          dessous(tester, bout, b),
+        );
+        expect(tester.getRect(find.byType(PageMadina15)), page, reason: '$b');
+        await doigt.up();
+        await tester.pump();
+        expect(
+          carte.garde,
+          avant ? passage(b, p.fin) : passage(p.debut, b),
+          reason: 'le doigt etait sous $b',
+        );
+      }
+    });
+  }
+
   testWidgets('un nom long ne pousse pas la page sous le doigt', (
     WidgetTester tester,
   ) async {
