@@ -206,10 +206,7 @@ class VueCatalogue {
                   id: id,
                   ressources: switch (id) {
                     IdSectionCatalogue.pourCeGroupe => pourGroupe,
-                    IdSectionCatalogue.recents =>
-                      tous.length > longueListe
-                          ? recents.take(recentsMontres).toList()
-                          : const <LibraryResource>[],
+                    IdSectionCatalogue.recents => recents,
                     IdSectionCatalogue.tousLesSupports => tous,
                     IdSectionCatalogue.resultats => const <LibraryResource>[],
                   },
@@ -226,13 +223,6 @@ class VueCatalogue {
       contexte: contexte,
     );
   }
-
-  /// Au-dela, la liste ne se lit plus d'un regard : les derniers documents
-  /// ouverts viennent devant. En dessous, ils seraient deux fois a l'ecran.
-  static const int longueListe = 10;
-
-  /// Combien de documents « Recents » se montrent.
-  static const int recentsMontres = 3;
 
   /// L'ordre de decouverte du contexte.
   ///

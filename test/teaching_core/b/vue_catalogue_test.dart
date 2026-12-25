@@ -67,13 +67,10 @@ void main() {
       ressource(id: 'r2'),
       ressource(id: 'r3'),
     ];
-    final List<LibraryResource> onze = <LibraryResource>[
-      for (int i = 1; i <= 11; i++) ressource(id: 'r$i'),
-    ];
 
     test('hors classe : ce groupe, puis tous les supports', () {
       final VueCatalogue v = vue(
-        tous: onze,
+        tous: trois,
         recents: <LibraryResource>[trois[1]],
         pourGroupe: <LibraryResource>[trois[0]],
       );
@@ -87,7 +84,7 @@ void main() {
     test('en classe : recents d abord (spec section 6.2)', () {
       final VueCatalogue v = vue(
         contexte: ContexteDecouverte.enClasse,
-        tous: onze,
+        tous: trois,
         recents: <LibraryResource>[trois[1]],
         pourGroupe: <LibraryResource>[trois[0]],
       );
@@ -118,13 +115,11 @@ void main() {
     });
   });
 
-  group('Recents : en classe seulement, et quand la liste est longue', () {
-    List<LibraryResource> liste(int n) => <LibraryResource>[
-      for (int i = 1; i <= n; i++) ressource(id: 'r$i'),
-    ];
-
+  group('Recents : en classe seulement, comme avant « Reprendre »', () {
     List<String>? montres(int n, ContexteDecouverte contexte) {
-      final List<LibraryResource> tous = liste(n);
+      final List<LibraryResource> tous = <LibraryResource>[
+        for (int i = 1; i <= n; i++) ressource(id: 'r$i'),
+      ];
       return vue(
             contexte: contexte,
             tous: tous,
@@ -137,19 +132,14 @@ void main() {
           .toList();
     }
 
-    test(
-      'dix documents se lisent d un regard : rien n est montre deux fois',
-      () {
-        expect(montres(10, ContexteDecouverte.enClasse), isNull);
-      },
-    );
-
-    test('au dela, les trois derniers ouverts viennent devant', () {
-      expect(montres(11, ContexteDecouverte.enClasse), <String>[
-        'r11',
-        'r10',
-        'r9',
+    // Rien ne change en seance (pilote, 24/12/2026).
+    test('en classe, tous les derniers ouverts, meme d une courte liste', () {
+      expect(montres(3, ContexteDecouverte.enClasse), <String>[
+        'r3',
+        'r2',
+        'r1',
       ]);
+      expect(montres(11, ContexteDecouverte.enClasse), hasLength(11));
     });
 
     test('hors classe, la carte « Reprendre » en tient lieu', () {
