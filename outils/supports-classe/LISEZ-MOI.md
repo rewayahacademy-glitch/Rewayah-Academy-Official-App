@@ -31,7 +31,7 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 | Les lettres et les voyelles brèves (chapitre 1) | 32 | 28 | 27 |
 | De l'allongement à la chadda (chapitres 2 à 5) | 79 | 73 | 67 |
 | Les règles de récitation et l'écriture du Mushaf (chapitres 6 et 7) | 42 | 38 | 33 |
-| Les sourates courtes | 40 | 36 | 29 |
+| Les sourates courtes (chapitre 8) | 41 | 37 | 30 |
 
 ## Refaire les livres
 
@@ -59,7 +59,7 @@ cd <application> && dart format lib/core/livres_classe/catalogue_classe.g.dart l
 flutter test test/core/livres_classe test/features/livres_classe
 ```
 
-`--fermees <partie>` ferme encore une partie dans l'application. Aucune ne l'est : « Les voyelles » attendait la relecture de 160 groupes de mots, et ces groupes ne sont plus dans le livre.
+`--fermees <partie>` ferme encore une partie, pour un essai. **Un livre servi n'en a jamais** : le lecteur sauterait ses pages (directeur, 25/12/2026 : « il saute de la page 29 à 118 »), et l'essai du catalogue de l'application échoue.
 
 `livres-application.js … --verifier <dossier> --pas 17` redessine une page sur dix-sept avec les seuls ordres de l'application, et compte les points qui changent : 0,04 % au plus pour le Coran, 0,56 % ailleurs (la forme d'un titre).
 
@@ -149,7 +149,7 @@ python3 versets.py controler                              # après toute correct
 déjà dans l'ancien livre (12:76 et 33:56). La règle a servi avant cela : elle avait trouvé « yakûnu lî », dont le verset dit « comment serait-il pour moi ? » (3:40) ; « iyyâhu ta'budûn », dont le verset dit « si c'est Lui que vous adorez »
 (2:172) ; « na'budu nasta'în », qui sautait « wa iyyâka » (1:5).
 
-## « Apprendre à lire » : sept chapitres, dans trois fichiers
+## « Apprendre à lire » : les sept premiers chapitres, dans trois fichiers
 
 Refait le 24/12/2026 (directeur : « Je veux exactement la même structure que Nourul Bayan »). **L'ordre et ses sources** : `docs/current/SUPPORTS-BIBLIOTHEQUE/STRUCTURE-METHODE-LECTURE-2026-12-24.md`. **Le plan** : `PLAN-APPRENDRE-A-LIRE-2026-12-24.md`, même dossier.
 47 leçons, 11 révisions, 10 petits textes. `lettres.json` : le chapitre 1. `voyelles.json` : les chapitres 2 à 5. `lecture.json` : les chapitres 6 et 7. Les noms des fichiers n'ont pas changé, parce que l'application les connaît.
@@ -203,7 +203,8 @@ La quatrième et dernière partie d'« Apprendre à lire » : l'étape 4 du prog
 
 - **La page d'une sourate est celle de « Juz 'Amma en grands mots », ligne pour ligne.** On apprend par cœur avec ses yeux aussi : un verset est à la même place dans les deux livres. Al-'Âdiyât s'apprend en deux leçons ; son verset 7 ouvre donc
   une page, dans les deux livres (`OUVRE`, dans `moteur/composer.ts`).
-- **La première page montre les dix-sept sourates** des bases, dans l'ordre où on les apprend : l'enseignant en montre une, l'élève la récite. On y revient à la dernière séance.
+- **L'annonce du chapitre** (`annonce`, dans `sourates.json`), comme aux sept autres. Son mot arabe, « سُورَةٌ », est copié du Mushaf (24:1) : `donnees.mjs` refuse un mot qui n'y est pas.
+- **La page d'après montre les dix-sept sourates** des bases, dans l'ordre où on les apprend : l'enseignant en montre une, l'élève la récite. On y revient à la dernière séance.
 - **Un fond de couleur, derrière les lettres, montre où s'entendent les deux dernières règles** : le noun sans voyelle et le tanwin, l'allongement long. Une couleur chacune, dite au bas de la page. Les 42 et 18 endroits que relève `regles.py`,
   ni plus ni moins. Rien d'autre n'est en couleur.
 - **Une révision par semaine** : des versets entiers, les sourates mélangées. L'élève lit le verset, puis récite la suite. Deux versets d'une même sourate gardent l'ordre du Mushaf (`versets.py`, règle 6). Le programme refuse un verset qui se lirait à deux endroits des dix-sept sourates, un verset qui finit sa sourate, une sourate pas

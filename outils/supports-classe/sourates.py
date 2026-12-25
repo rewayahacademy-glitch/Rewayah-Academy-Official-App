@@ -52,8 +52,9 @@ COUPES = {k: set(map(int, v.split(","))) for k, v in (x.split("=") for x in """1
 
 
 def ecrire():
-    """Le livre : chaque verset copie du Mushaf. Les deux pages de regle, ecrites a la main, restent comme elles sont."""
-    M, G = Versets(), {u["code"]: u for u in json.load(open(FICHIER if os.path.exists(FICHIER) else os.path.join(ICI, "lecture.json"), encoding="utf8"))["unites"] if u["code"] in REGLES}
+    """Le livre : chaque verset copie du Mushaf. L'annonce du chapitre et les deux pages de regle, ecrites a la main, restent comme elles sont."""
+    ancien = json.load(open(FICHIER, encoding="utf8"))
+    M, G = Versets(), {u["code"]: u for u in ancien["unites"] if u["code"] in REGLES}
     ligne, U, lecons = lambda s, v: " ".join("=" + m for m in M.V[(s, v)]), [], {l[0]: l[1:] for l in LECONS}
     for n, c in enumerate(SEANCES, 1):
         if c in lecons:
@@ -65,7 +66,7 @@ def ecrire():
             k = int(c[1:])
             U.append({"seance": n, "code": c, "titre": f"Leçons {2 * k - 1} et {2 * k}" if c != "R7" else "Les dix-sept sourates", "lecons": [2 * k - 1, 2 * k], "consigne": CONSIGNE.get(c, "On lit le verset, puis on récite la suite."),
                       "lignes": [ligne(*map(int, x.split(":"))) for x in REVISIONS[c].split()]})
-    json.dump({"quoi": "Les sourates courtes : l'étape 4 du programme (quatorze leçons, sept révisions), avec la page des deux dernières règles, le jour où elles reçoivent leur nom (N9, N8). Une ligne d'une leçon, c'est un verset. « = » : un mot copié du Mushaf, au signe près. Écrit par sourates.py ; les pages N9 et N8 se corrigent ici, à la main. À RELIRE PAR UN ENSEIGNANT.", "unites": U},
+    json.dump({"quoi": "Les sourates courtes : l'étape 4 du programme (quatorze leçons, sept révisions), avec la page des deux dernières règles, le jour où elles reçoivent leur nom (N9, N8). Une ligne d'une leçon, c'est un verset. « = » : un mot copié du Mushaf, au signe près. Écrit par sourates.py ; « annonce », la page qui ouvre le chapitre, et les pages N9 et N8 se corrigent ici, à la main. À RELIRE PAR UN ENSEIGNANT.", "annonce": ancien["annonce"], "unites": U},
               open(FICHIER, "w", encoding="utf8"), ensure_ascii=False, indent=1)
     print(len(U), "seances ou pages de regle,", sum(len(u["lignes"]) for u in U), "lignes")
 
@@ -222,7 +223,7 @@ def controler(points):
     F += liste_du_programme(E["coran"], M)
     for age in AGES:
         livre, G = (json.load(open(os.path.join(ICI, f"livres/{x}-{age}.json"), encoding="utf8")) for x in ("sourates", "grands-mots"))
-        livre["donnees"] = [x for x in livre["donnees"] if x[0]]  # la premiere page, la liste des dix-sept sourates, n'est pas une lecon
+        livre["donnees"] = [x for x in livre["donnees"] if x[0] > 0]  # l'annonce et la liste des dix-sept sourates ne sont pas des lecons
         if [(s, i) for s, a, b in livre["donnees"] for i in range(a, b + 1)] != [(u["seance"], i) for u in U for i in range(1, len(u["lignes"]) + 1)]:
             F.append(f"{age} : une ligne manque, ou n'est pas a sa place ; relancer page/composer.mjs")
         for s, a, b in livre["donnees"]:

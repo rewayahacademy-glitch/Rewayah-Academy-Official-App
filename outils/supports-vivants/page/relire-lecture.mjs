@@ -3,6 +3,10 @@
  * le sujet, chaque ligne avec sa page, l'arabe et le sens en français, et pour chacune « Je garde » ou « À changer ». Courte en haut, le détail se déplie »).
  * Le soir même, les neuf noms arabes des règles sont revenus dans le livre : un cinquième titre, le seul que l'élève ne sait pas encore lire.
  *
+ * Le 25/12/2026, « Avant la sortie », tout en haut de la page (pilote : « Une seule petite liste, dix minutes au plus au téléphone », puis « juste après les 10 petits textes, nos phrases de deux à quatre mots des
+ * leçons, avec le français en face, en un seul bloc et une seule réponse « Tout est bon » (plus « À changer » par phrase) […] Commence par le plus court ») : les quatre titres, les dix textes du plus court au plus long,
+ * nos phrases. Rien d'autre ne retient la sortie : les mots seuls et les versets copiés restent plus bas, dans « le reste du livre ».
+ *
  * La liste est A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md, écrite par `outils/supports-classe/a_relire.py`. Aucun mot arabe n'est écrit ici : chaque ligne de la liste est cherchée dans le livre, à sa page, et dans le
  * Mushaf quand c'est un verset. Une ligne qui n'y est plus arrête la construction.
  */
@@ -44,7 +48,7 @@ export function relireLecture({ depot, M, S, fr, h, crayon, clef }) {
   const mot = (A, f, coran = true) => `${arabe(A, coran)}<p class="dit">${fr(f)}</p>`, grand = (t) => t[0].toUpperCase() + t.slice(1);
 
   // 1. Les quatre titres
-  const titres = partie("## 1.").map((l) => l.match(/^\| (\d) \| (.+?) \| (.+?) \|$/)).filter(Boolean).map(([, n, ar, f]) => choix({ id: clef("al-titre", ar, f), dit: f, lieu: `${["Première", "Deuxième", "Troisième", "Quatrième"][n - 1]} partie, à partir de la page ${DEBUT[PARTIES[n - 1]]}`, corps: mot([ar], f, false) }));
+  const lettresDe = (L) => nu(L.join("")).replace(/[^\u0621-\u064a]/g, "").length, titres = partie("## 1.").map((l) => l.match(/^\| (\d) \| (.+?) \| (.+?) \|$/)).filter(Boolean).map(([, n, ar, f]) => choix({ id: clef("al-titre", ar, f), dit: f, lieu: `${["Première", "Deuxième", "Troisième", "Quatrième"][n - 1]} partie, à partir de la page ${DEBUT[PARTIES[n - 1]]}`, corps: mot([ar], f, false) }));
 
   /**
    * Les neuf noms arabes des règles, qu'il a validés le 23/12/2026 : chacun à sa place dans le livre, signe pour signe. Un seul arrive avant que l'élève sache le lire (progression.py, `TITRE_SEUL`) : la liste le
@@ -53,16 +57,17 @@ export function relireLecture({ depot, M, S, fr, h, crayon, clef }) {
   const REGLES = lis("noms-des-regles.json").noms.map(({ nom, francais, ici }) => ({ nom, francais, places: ici.filter(([p]) => p !== "sourates").map(([, c, i]) => { const { u } = unite(c); if ((i ? u.groupes.find((g) => g.de === i) : u)?.regle !== nom) refuse(`« ${francais} » n'est plus à ${c}, ligne ${i}`); return [c, i]; }) }));
   const [, nL, nI, nP, nA, nF] = partie("## 3.").join("\n").match(/^\*\*Un nom de règle, avant que l'élève sache le lire\.\*\* Leçon (\d+), au-dessus de la ligne (\d+) \(page (\d+)\) : ([^,]+), « (.+?) »\. Ce nom porte trois signes que l'élève n'a pas encore appris/m) ?? refuse("le nom que l'élève ne sait pas encore lire n'est plus dans la liste");
   if (REGLES.length !== 9 || !REGLES.some((r) => r.nom === nA && r.francais === nF && r.places.join() === `L${nL},${nI}`) || pageDe(`L${nL}`, +nI) !== +nP) refuse("le nom de la leçon 4 a changé");
-  titres.push(choix({ id: clef("al-regle", nA, nF), dit: `Le nom d'une règle : ${nF}`, lieu: `Leçon ${nL}, au-dessus de la ligne ${nI}, page ${nP}`, corps: mot([nA], `Le nom d'une règle : « ${nF} ». Vous l'avez validé. Mais l'élève ne sait pas encore lire trois de ses signes : ici, c'est un titre pour l'enseignant.`, false) }));
+  const regle = [choix({ id: clef("al-regle", nA, nF), dit: `Le nom d'une règle : ${nF}`, lieu: `Leçon ${nL}, au-dessus de la ligne ${nI}, page ${nP}`, corps: mot([nA], `Le nom d'une règle : « ${nF} ». Vous l'avez validé. Mais l'élève ne sait pas encore lire trois de ses signes : ici, c'est un titre pour l'enseignant.`, false) })];
 
-  // 2. Les dix petits textes, entiers, phrase par phrase
+  // 2. Les dix petits textes, entiers, phrase par phrase ; le plus court d'abord
   const suite = partie("## 2."), textes = [];
   suite.forEach((l, i) => {
     const m = l.match(/^\*\*Texte à lire : (.+?), « (.+?) »\*\* \(page (\d+)\)$/); if (!m) return;
     const [, ar, f, p] = m, T = [...U.values()].find(({ u }) => u.code[0] === "T" && u.titre === f) ?? refuse(`texte absent : ${f}`), L = []; for (let k = i + 4; /^\| /.test(suite[k] ?? ""); k++) L.push(suite[k].match(/^\| (.+?) \| (.+?) \|$/).slice(1));
     if (clair(T.u.page.arabe) !== ar || T.P[0][0] !== +p || L.length !== T.u.lignes.length || L.some(([a], k) => a !== clair(T.u.lignes[k]))) refuse(`le texte « ${f} » a changé`);
-    textes.push(choix({ id: clef("al-texte", ar, f, L.flat()), dit: f, lieu: `Page ${p}`, corps: `<h4><span lang="ar">${h(ar)}</span>${fr(f)}</h4><ol class="recit">${L.map(([a, s]) => `<li>${arabe([a])}<p>${fr(s)}</p></li>`).join("")}</ol>` }));
+    textes.push([lettresDe(L.map(([a]) => a)), choix({ id: clef("al-texte", ar, f, L.flat()), dit: f, lieu: `Page ${p}`, corps: `<h4><span lang="ar">${h(ar)}</span>${fr(f)}</h4><ol class="recit">${L.map(([a, s]) => `<li>${arabe([a])}<p>${fr(s)}</p></li>`).join("")}</ol>` })]);
   });
+  textes.sort(([a], [b]) => a - b);
 
   // 3. Les lignes où paraît le Nom d'Allah : des versets entiers, ou le Nom seul
   const nom = partie("## 3.").map((l) => l.match(/^- (Leçon|Révision) (\d+), ligne (\d+) \(page (\d+)\) : (?:verset (\d+) : (\d+), entier|le Nom)/)).filter(Boolean).map(([, q, n, i, p, s, v]) => {
@@ -77,11 +82,11 @@ export function relireLecture({ depot, M, S, fr, h, crayon, clef }) {
     const c = code(q, n), A = x.match(/[\u0620-\u06ed]+/g) ?? refuse(`aucun mot à ${c}, ligne ${i}`);
     return A.map((ar) => { if (!mots(c, +i).includes(ar)) refuse(`${ar} n'est plus à ${c}, ligne ${i}`); const f = SENS.get(nu(ar)) ?? DEJA[`${c}:${i}`] ?? refuse(`${ar} n'a pas son sens`); return choix({ id: clef("al-mot", ar, f), dit: f, lieu: ou(c, +i), corps: mot([ar], f) }); });
   });
-  if (titres.length !== 5 || textes.length !== 10 || nom.length !== 9 || seuls.length !== 19) refuse(`${titres.length} titres, ${textes.length} textes, ${nom.length} lignes, ${seuls.length} mots`);
+  if (titres.length !== 4 || regle.length !== 1 || textes.length !== 10 || nom.length !== 9 || seuls.length !== 19) refuse(`${titres.length} titres, ${textes.length} textes, ${nom.length} lignes, ${seuls.length} mots`);
 
   // ───────── Tout ce que le livre ajoute, chapitre par chapitre : replié ─────────
   const lignes = (c, i, sorte, A, f, d = "") => `<li>${arabe(A, sorte !== "n")}<button type="button" class="signal" aria-pressed="false" data-id="${clef("al-" + sorte, A, f || d)}" data-mots="${h(f || d).replace(/"/g, "&quot;")}" data-ou="${ou(c, i)}" aria-label="À corriger : ${ou(c, i)}">${crayon}</button>${f ? `<p class="porte-m">${fr(f)}</p>` : ""}<p class="source">${fr(`${d ? `${d}. ` : ""}${ou(c, i)}.`)}</p></li>`;
-  const chapitres = []; let k = null, genre = "";
+  const chapitres = [], phrases = []; let k = null, genre = "";
   for (const l of suite) {
     const c = l.match(/^### Chapitre (\d) : (.+) \(page (\d+)\)$/); if (c) { chapitres.push((k = { n: +c[1], titre: c[2], page: +c[3], m: [], v: [], n_: [] })); if (pageDe(`C${c[1]}`, 1) !== k.page || unite(`C${c[1]}`).u.titre !== k.titre) refuse(`le chapitre ${c[1]} a changé`); continue; }
     if (l.startsWith("**Des mots du Coran**")) genre = "m"; else if (l.startsWith("**Nos mots et nos phrases**")) genre = "n_"; else if (l.startsWith("**Texte à lire")) genre = "";
@@ -89,22 +94,30 @@ export function relireLecture({ depot, M, S, fr, h, crayon, clef }) {
     if (V) for (const bloc of V[1].split(" ; ")) { const [, q, n] = bloc.match(/^(leçon|révision) (\d+)/); for (const [, i, s, v] of bloc.matchAll(/ligne (\d+) \((\d+) : (\d+)\)/g)) { const x = code(q, n); if (mots(x, +i).join(" ") !== verset(s, v)) refuse(`${x}, ligne ${i} n'est plus le verset ${s}:${v}`); k.v.push(lignes(x, +i, "v", [verset(s, v)], "", `${S[s]}, ${v}`)); } }
     const r = genre && l.match(/^\| (Leçon|Révision) (\d+), ligne (\d+) \| (.+?) \| (.+?) \|$/); if (!r) continue;
     const [, q, n, i, ar, f] = r, x = code(q, n), A = ar.split(" · "), dans = mots(x, +i); if (A.some((a) => !dans.includes(a) && dans.join(" ") !== a)) refuse(`${x}, ligne ${i} : ${ar}`);
-    k[genre].push(lignes(x, +i, genre[0], A, f));
+    if (genre === "n_" && A.length === 1 && / /.test(A[0])) phrases.push({ c: x, i: +i, ar: A[0], f, id: clef("al-n", A, f) }); else k[genre].push(lignes(x, +i, genre[0], A, f));
   }
   if (chapitres.length !== 7) refuse(`${chapitres.length} chapitres`);
+  // 5. Nos phrases, celles que les leçons font lire : un seul bloc, une seule réponse, et « À changer » à côté de chacune. Leçon par leçon, dans l'ordre du livre.
+  if (phrases.length !== 44) refuse(`${phrases.length} phrases`);
+  const parLecon = [...new Set(phrases.map((x) => x.c))].map((c) => { const L = phrases.filter((x) => x.c === c), P = [...new Set(L.map((x) => pageDe(c, x.i)))]; return `<h4>${fr(`${c[0] === "L" ? "Leçon" : "Révision"} ${c.slice(1)}, page${P.length > 1 ? "s" : ""} ${P.join(" et ")}`)}</h4><ul class="nos">${L.map((x) => `<li>${arabe([x.ar], false)}<p>${fr(x.f)}</p><button type="button" class="signal" aria-pressed="false" data-id="${x.id}" data-mots="${h(x.f).replace(/"/g, "&quot;")}" data-ou="${ou(c, x.i)}" data-nom="À changer" aria-label="À changer : ${h(x.f).replace(/"/g, "&quot;")}">À changer</button></li>`).join("\n")}</ul>`; }).join("\n");
+  const bloc44 = `<li data-id="${clef("al-phrases", phrases.map((x) => [x.ar, x.f]))}" data-mots="Nos ${phrases.length} phrases" data-ou="${fr("Avant la sortie, « Apprendre à lire »")}">${parLecon}<div class="deux un" role="group" aria-label="Nos ${phrases.length} phrases"><button type="button" aria-pressed="false" data-v="garde">Tout est bon</button></div></li>`;
   const combien = (n, un, des) => (n ? [`${n} ${n > 1 ? des : un}`] : []), bloc = (titre, L) => (L.length ? `<h4>${fr(titre)}</h4><ul class="mots">${L.join("\n")}</ul>` : "");
-  const chapitre = (c) => `<details class="plie"><summary><b>${fr(`${c.n}. ${c.titre}`)}</b><span>${combien(c.m.length + c.v.length + c.n_.length, "ligne", "lignes")}<em></em></span></summary>${bloc("Des mots du Coran", c.m)}${bloc("Des versets entiers", c.v)}${bloc("Nos mots et nos phrases", c.n_)}</details>`;
+  const chapitre = (c) => `<details class="plie"><summary><b>${fr(`${c.n}. ${c.titre}`)}</b><span>${combien(c.m.length + c.v.length + c.n_.length, "ligne", "lignes")}<em></em></span></summary>${bloc("Des mots du Coran", c.m)}${bloc("Des versets entiers", c.v)}${bloc("Nos mots", c.n_)}</details>`;
   /** Un paragraphe de la liste : son titre en gras, l'arabe dans son écriture. */
   const dire = (l) => { const [, t = "", x] = l.match(/^(?:\*\*(.+?)\*\* ?)?(.*)$/); return `<p>${t ? `<b>${fr(t)}</b> ` : ""}${fr(x).replace(/[\u0620-\u06ed]+(?: [\u0620-\u06ed]+)*/g, '<span class="dedans" lang="ar">$&</span>')}</p>`; };
   const savoir = [...partie("## 3.").filter((l) => /^\*\*(Plus aucun|Des noms ordinaires|Les prénoms|La feuille)/.test(l)), "**Laissé hors du livre.** " + partie("## 4.").filter(Boolean).join(" ")]; if (savoir.length !== 5) refuse("les remarques ont changé");
   const total = chapitres.reduce((a, c) => a + c.m.length + c.v.length + c.n_.length, 0);
 
-  const groupe = (id, titre, phrase1, L) => `<details class="lot" id="${id}"${id === "lire-titres" ? " open" : ""}><summary><b>${fr(titre)}</b><span><em></em></span></summary><p>${fr(phrase1)}</p><ul class="choisir${{ "lire-titres": " deux-c", "lire-textes": " deux-c", "lire-mots": " mots-c" }[id] ?? ""}">${L.join("\n")}</ul><button type="button" class="suite">Je garde tout</button></details>`;
+  const groupe = (id, titre, phrase1, L) => `<details class="lot" id="${id}"${id === "lire-titres" ? " open" : ""}><summary><b>${fr(titre)}</b><span><em></em></span></summary><p>${fr(phrase1)}</p><ul class="choisir${{ "lire-titres": " deux-c", "lire-textes": " deux-c", "lire-mots": " mots-c", "lire-phrases": " seule" }[id] ?? ""}">${L.join("\n")}</ul><button type="button" class="suite">Je garde tout</button></details>`;
   return {
-    regles: REGLES, nombre: titres.length + textes.length + nom.length + seuls.length, total,
-    html: `<section id="lire"><h2>Apprendre à lire</h2><p>${fr("Le livre est refait, dans l'ordre de Nour\u00a0al-Bayân : une page ne montre jamais un signe que l'élève n'a pas encore appris. Aujourd'hui, 24 décembre, les élèves ont encore l'ancien livre. Touchez « Je garde » ou « À changer ». Les pages sont celles du livre des enfants.")}</p>${[
-      groupe("lire-titres", "Cinq titres en arabe", "Les quatre premiers ouvrent les parties du livre. Ils sont écrits en arabe, pas traduits du français : sont-ils justes et naturels ? Le cinquième est le nom d'une règle : peut-il rester à cet endroit ?", titres),
-      groupe("lire-textes", "Les dix petits textes", "Ils sont écrits par nous. Chaque page dit que ce n'est pas du Coran. L'arabe est-il juste et naturel ? Une phrase peut-elle être prise pour du Coran ?", textes),
+    regles: REGLES, avant: titres.length + textes.length + 1, phrases: phrases.length, nombre: regle.length + nom.length + seuls.length, total,
+    sortie: `<section id="sortie"><h2>${fr("Avant la sortie d'« Apprendre à lire »")}</h2><p>${fr("Voici l'arabe que nous avons écrit nous-mêmes dans le nouveau livre : il ne sort pas sans votre lecture. Dix minutes au plus ; chaque réponse est gardée tout de suite. En attendant, les élèves ont encore l'ancien livre, celui qui saute des pages.")}</p>${[
+      groupe("lire-titres", "Les quatre titres des parties", "Ils sont écrits en arabe, pas traduits du français. Sont-ils justes et naturels ? Les pages dites ici sont celles du livre des enfants.", titres),
+      groupe("lire-textes", "Les dix petits textes", "Du plus court au plus long. Chaque page dit que ce n'est pas du Coran. L'arabe est-il juste et naturel ? Une phrase peut-elle être prise pour du Coran ?", textes.map(([, t]) => t)),
+      groupe("lire-phrases", "Nos phrases dans les leçons", "Elles sont courtes, et une seule réponse suffit, tout en bas. Une phrase ne va pas ? Touchez « À\u00a0changer » à côté d'elle.", [bloc44]),
+    ].join("\n")}<p class="a-savoir rappel" id="sortie-fin" role="status" hidden></p></section>`,
+    html: `<section id="lire"><h2>${fr("« Apprendre à lire », le reste du livre")}</h2><p>${fr("Rien ici ne retient la sortie : ce sont surtout des mots et des versets copiés du Mushaf, et comparés signe par signe. Le livre est refait dans l'ordre de Nour\u00a0al-Bayân : une page ne montre jamais un signe que l'élève n'a pas encore appris.")}</p>${[
+      groupe("lire-regle", "Le nom d'une règle, un peu tôt", "Peut-il rester à cet endroit ?", regle),
       groupe("lire-nom", "Les neuf lignes où paraît le Nom d'Allah", `Il ne paraît pas avant la leçon 43, qui apprend à le lire. Rien n'est ajouté par nous : ce sont des versets entiers, copiés du Mushaf, ou le Nom seul. Le sens des versets est celui de la traduction de ${VERSETS.traduction}.`, nom),
       groupe("lire-mots", "Dix-neuf mots seuls, dont Allah est le sujet dans le Coran", "La page montre le mot seul, à lire, sans dire qui. Aucun n'est un nom d'Allah. Trois reviennent dans une révision. Peut-on les laisser seuls ?", seuls),
     ].join("\n")}<details class="plie" id="lire-tout"><summary><b>Tout ce que le livre ajoute</b><span>${total} lignes, chapitre par chapitre</span></summary><p>${fr("Rien à faire si tout vous va. Un mot, un sens, une phrase vous gêne ? Touchez le crayon")} ${crayon}${fr(". « (de…) » : le mot attend sa suite.")}</p>${chapitres.map(chapitre).join("\n")}<details class="plie"><summary><b>Bon à savoir</b><span>Cinq remarques</span></summary><div class="remarques">${savoir.map(dire).join("")}</div></details></details></section>`,
