@@ -41,15 +41,22 @@ class BoutonDuMode extends StatelessWidget {
   /// hauteur d'un bouton.
   static const double _signeSousUnNom = AppSpacing.xxl + AppSpacing.xs;
 
+  /// Sur un telephone plus etroit, ou en texte plus grand, le nom prendrait la
+  /// place du titre du livre.
+  static const double _largeurPourLeNom = 360;
+  static const double _texteAgrandiAuTelephone = 1.15;
+
   @override
   Widget build(BuildContext context) {
     // A cote du signe quand l'ecran est large, dessous sur un telephone. En tres
     // grand texte, le titre du livre garde la place : le signe reste, et le nom
     // est lu.
     final bool large = AppGabarit.de(context).estLarge;
-    final bool nomme =
-        MediaQuery.textScalerOf(context).scale(1) <=
-        AppContour.seuilTexteAgrandi;
+    final double texte = MediaQuery.textScalerOf(context).scale(1);
+    final bool nomme = large
+        ? texte <= AppContour.seuilTexteAgrandi
+        : texte <= _texteAgrandiAuTelephone &&
+              MediaQuery.sizeOf(context).width >= _largeurPourLeNom;
     return BoutonDeplier(
       signe: SigneDeLAge(
         age: reglage.age,

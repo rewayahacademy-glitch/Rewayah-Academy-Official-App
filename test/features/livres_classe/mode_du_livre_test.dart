@@ -30,6 +30,7 @@ import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/signe_age.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/aucun_mot_coupe.dart';
 import '../../support/livres_du_site.dart';
 
 const Size _telephone = Size(390, 844);
@@ -61,10 +62,11 @@ Future<void> _ouvrir(
   LivreClasse livre, {
   Size ecran = _telephone,
   double texte = 1,
+  EdgeInsets zoneSure = EdgeInsets.zero,
   List<Override> surcharges = const <Override>[],
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
-  fixerVueCapture(tester, ecran, 1);
+  fixerVueCapture(tester, ecran, 1, zoneSure: zoneSure);
   await tester.pumpWidget(
     hoteCapture(
       Builder(
@@ -101,7 +103,9 @@ Future<void> _arrete(
       partie: volet.partie,
       pages: PlaceLivre.pagesDe(livre, volet),
       page: page,
-      lieu: const LieuLivre(1),
+      lieu: _lire(volet.fichier)
+          .page(reglage.version(livre), page - volet.etat.premier + 1)
+          .lieu,
     ),
   );
 }
@@ -363,6 +367,72 @@ void main() {
       expect(tester.takeException(), isNull, reason: '$ecran');
     }
   });
+
+  // Relu le 25/12/2026 : a 360 et 130 %, le nom de l'age coupait le titre au
+  // milieu des mots ; a 320 et 200 %, le choix ouvert debordait et ne laissait
+  // rien de la page.
+  for (final AppLocale langue in AppLocale.values) {
+    testWidgets('petit telephone, texte agrandi (${langue.languageCode}) : le '
+        'titre garde ses mots, rien ne deborde, la page reste assez grande '
+        'pour se voir', (WidgetTester tester) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      for (final Size ecran in const <Size>[Size(320, 568), Size(360, 640)]) {
+        for (final double texte in <double>[1, 1.3, 2]) {
+          for (final LivreClasse livre in LivreClasse.values) {
+            final String raison = '$ecran, $texte, ${livre.name}';
+            await _memoire.garderReglage(
+              const ReglageLivre(age: AgeLivre.adolescents),
+            );
+            await _ouvrir(
+              tester,
+              livre,
+              ecran: ecran,
+              texte: texte,
+              zoneSure: const EdgeInsets.only(top: 24, bottom: 48),
+            );
+            final Finder page = find.byType(PageLivreClasse).hitTestable();
+            final Rect fermee = tester.getRect(page);
+            await _toucher(tester, _bouton);
+            for (final Key k in <Key>[
+              LecteurLivrePage.enteteKey,
+              LecteurLivrePage.modeKey,
+            ]) {
+              expect(
+                motsCoupes(tester, find.byKey(k), traitDUnionPermis: true),
+                isEmpty,
+                reason: raison,
+              );
+            }
+            expect(
+              tester
+                  .getSize(
+                    find.byType(PageLivreClasse, skipOffstage: false).first,
+                  )
+                  .height,
+              greaterThan(200),
+              reason: raison,
+            );
+            // La page peut commencer plus bas : on y descend.
+            await tester.drag(
+              find.byType(CustomScrollView),
+              const Offset(0, -900),
+            );
+            await tester.pumpAndSettle();
+            expect(page, findsOneWidget, reason: raison);
+            await tester.drag(
+              find.byType(CustomScrollView),
+              const Offset(0, 900),
+            );
+            await tester.pumpAndSettle();
+            await _toucher(tester, _bouton);
+            expect(tester.getRect(page), fermee, reason: raison);
+            expect(tester.takeException(), isNull, reason: raison);
+          }
+        }
+      }
+    });
+  }
 
   group('« A dire » : un signe ecrit seul se pose sur une lettre', () {
     test('l allongement sur un alif, un tanwin sur un ba', () {

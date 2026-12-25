@@ -5,6 +5,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/age_eleve.dart';
+import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres_classe/livre_classe.dart';
@@ -91,9 +92,9 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
   /// Vrai quand le choix du mode est ouvert sous l'en-tete.
   bool _choixOuvert = false;
 
-  /// L'endroit lu avant de changer de taille. Une page d'adulte porte plusieurs
-  /// pages d'enfant : on revient a la sienne, pas a la premiere d'entre elles.
-  /// Il s'oublie des qu'on tourne une page.
+  /// L'endroit lu, garde en ouvrant le livre et en changeant de taille. Une page
+  /// d'adulte porte plusieurs pages d'enfant : on revient a la sienne, pas a la
+  /// premiere d'entre elles. Il s'oublie des qu'on tourne une page.
   ({PartieLivre partie, LieuLivre lieu})? _ancre;
 
   /// Vrai quand la personne a deja choisi (taille ou dessins) sur cet appareil.
@@ -104,6 +105,8 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
   int _page = 1;
 
   /// Ou aller quand la partie sera lue : le lieu d'avant, dans une autre taille.
+  /// Il reste tant qu'elle ne l'est pas, meme si elle n'arrive pas : « Reessayer »
+  /// y mene. D'ici la, aucune page ne se montre, et aucune ne se garde.
   ({PartieLivre partie, LieuLivre lieu})? _voulu;
 
   PageController? _feuillets;
@@ -151,11 +154,16 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
       if (volet == null) return;
       if (place.memesPages(_livre, volet)) {
         _page = plan.borner(place.page);
+        _ancre = (partie: place.partie, lieu: place.lieu);
       } else {
         _page = volet.etat.premier;
         _voulu = (partie: place.partie, lieu: place.lieu);
       }
     });
+    // Un livre qui n'etait pas arrive se redemande en l'ouvrant.
+    if (_lire(_volet.fichier) case final Future<LivreLu?> lecture) {
+      unawaited(lecture);
+    }
     _feuilleter();
   }
 
@@ -179,7 +187,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
   }
 
   /// Pose le feuilletage du reglage courant ; dans une autre taille, attend la
-  /// partie et y retrouve le lieu.
+  /// partie et y retrouve le lieu, des la premiere fois ou apres « Reessayer ».
   void _feuilleter() {
     _lecture?.close();
     _lecture = null;
@@ -194,19 +202,17 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
       livreLuProvider(volet.fichier),
       (AsyncValue<LivreLu>? _, AsyncValue<LivreLu> suivant) {
         final LivreLu? lu = suivant.value;
-        if (_voulu == null || !mounted || (lu == null && !suivant.hasError)) {
-          return;
-        }
+        if (lu == null || _voulu != voulu || !mounted) return;
         setState(() {
           _voulu = null;
-          if (lu != null) {
-            _page =
-                volet.etat.premier +
-                lu.pageDe(voulu.lieu, _reglage!.version(_livre)) -
-                1;
-          }
+          _ancre = voulu;
+          _page =
+              volet.etat.premier +
+              lu.pageDe(voulu.lieu, _reglage!.version(_livre)) -
+              1;
         });
         _placer();
+        _retenirPlace();
       },
       fireImmediately: true,
     );
@@ -227,7 +233,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
 
   void _allerA(int page) {
     final int cible = _plan.borner(page);
-    if (cible == _page) return;
+    if (cible == _page && _voulu == null) return;
     setState(() => _tourner(cible));
     _placer();
     _retenirPlace();
@@ -236,6 +242,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
   /// Une autre page : on lit de nouveau, le choix du mode se referme.
   void _tourner(int page) {
     _page = page;
+    _voulu = null;
     _ancre = null;
     _choixOuvert = false;
   }
@@ -258,12 +265,26 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
         .lieu;
   }
 
-  /// Garde la page une fois le tour fini : pas celles qu'on ne fait que passer.
+  /// L'endroit ou l'on est : celui qu'on cherche encore, celui qu'on lisait, ou
+  /// celui de la page montree ; `null` tant que rien ne le dit.
+  ({PartieLivre partie, LieuLivre lieu})? get _endroit {
+    final ({PartieLivre partie, LieuLivre lieu})? garde = _voulu ?? _ancre;
+    if (garde != null) return garde;
+    final LieuLivre? lieu = _lieu;
+    return lieu == null ? null : (partie: _volet.partie, lieu: lieu);
+  }
+
+  /// Vrai quand on saurait retrouver l'endroit dans une autre taille. La premiere
+  /// page d'une partie l'est dans toutes.
+  bool get _endroitConnu => _endroit != null || _page == _volet.etat.premier;
+
+  /// Garde la page une fois le tour fini : pas celles qu'on ne fait que passer,
+  /// ni celle d'une partie pas arrivee ; ce qui etait garde reste.
   void _retenirPlace() {
     _retenir?.cancel();
     _retenir = Timer(AppMouvement.preparationPagesVoisines, () {
-      final LieuLivre? lieu = mounted ? _ancre?.lieu ?? _lieu : null;
-      if (lieu == null) return;
+      if (!mounted || _voulu != null || _lieu == null) return;
+      final LieuLivre lieu = _ancre?.lieu ?? _lieu!;
       final VoletLivre volet = _volet;
       unawaited(
         ref
@@ -297,39 +318,57 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
     }
   }
 
+  /// Le fichier [nom], tout de suite quand il est lu ; `null` s'il n'arrive pas.
+  /// Un fichier qui n'etait pas arrive se redemande.
+  FutureOr<LivreLu?> _lire(String nom) {
+    if (ref.read(livreLuProvider(nom)) case AsyncValue<LivreLu>(
+      hasError: true,
+      isLoading: false,
+    )) {
+      ref.invalidate(livreLuProvider(nom));
+    }
+    final LivreLu? lu = ref.read(livreLuProvider(nom)).value;
+    if (lu != null) return lu;
+    return ref
+        .read(livreLuProvider(nom).future)
+        .then<LivreLu?>((LivreLu x) => x, onError: (Object _) => null);
+  }
+
   /// Un choix de la personne : il vaut la prochaine fois aussi. La page montree
   /// reste jusqu'a ce que la nouvelle soit lue : rien ne clignote. De deux choix
-  /// rapproches, le dernier reste.
+  /// rapproches, le dernier reste. Si elle change de partie en attendant, c'est
+  /// celle ou elle est qui compte.
   Future<void> _regler(ReglageLivre reglage) async {
-    final PartieLivre partie = _volet.partie;
     setState(() {
       _demande = reglage;
       _choisi = true;
     });
     unawaited(ref.read(memoireLivresClasseProvider).garderReglage(reglage));
-    final AsyncValue<LivreLu> lecture = ref.read(
-      livreLuProvider(reglage.fichier(_livre, partie)),
-    );
-    LivreLu? lu = lecture.value;
-    if (lu == null) {
-      try {
-        lu = await ref.read(
-          livreLuProvider(reglage.fichier(_livre, partie)).future,
-        );
-      } on Object {
-        // Pas arrivee : la page le dit, avec « Reessayer ».
+    LivreLu? lu;
+    PartieLivre? partie;
+    while (partie != _volet.partie) {
+      partie = _volet.partie;
+      // La page d'ou l'on vient dit l'endroit ; la nouvelle, son numero.
+      for (final String nom in <String>[
+        if (!_endroitConnu) _volet.fichier,
+        reglage.fichier(_livre, partie),
+      ]) {
+        final FutureOr<LivreLu?> lecture = _lire(nom);
+        lu = lecture is Future<LivreLu?> ? await lecture : lecture;
+        if (!mounted || _demande != reglage) return;
       }
-      if (!mounted || _demande != reglage) return;
     }
     _montrer(reglage, lu);
   }
 
   /// Montre [reglage] au meme endroit. Un livre dessine a les memes pages a tout
-  /// age ; ailleurs, on garde la ligne, pas le numero de la page.
+  /// age ; ailleurs, on garde la ligne, pas le numero de la page. Une partie qui
+  /// n'est pas arrivee ([lu] est `null`) le dit, et garde l'endroit a retrouver.
   void _montrer(ReglageLivre reglage, LivreLu? lu) {
     final PartieLivre partie = _volet.partie;
     final bool autresPages = reglage.age != _reglage!.age && !_livre.dessine;
-    final LieuLivre? lieu = _ancre?.lieu ?? _lieu;
+    final ({PartieLivre partie, LieuLivre lieu})? ici = _endroit;
+    final bool connu = _endroitConnu;
     setState(() {
       _demande = null;
       _reglage = reglage;
@@ -339,12 +378,13 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
           .etat
           .premier;
       _page = premier;
-      if (lieu == null || lu == null) return;
-      _ancre = (partie: partie, lieu: lieu);
-      _page = premier + lu.pageDe(lieu, reglage.version(_livre)) - 1;
+      _voulu = lu == null ? ici : null;
+      _ancre = ici;
+      if (ici == null || lu == null) return;
+      _page = premier + lu.pageDe(ici.lieu, reglage.version(_livre)) - 1;
     });
-    if (autresPages) _feuilleter();
-    _retenirPlace();
+    if (autresPages || _voulu != null) _feuilleter();
+    if (connu) _retenirPlace();
   }
 
   @override
@@ -416,57 +456,55 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
               libelleAction: t.tc.bibliotheque.indisponible.action,
               onAction: () => ref.invalidate(accesLivreClasseProvider(_livre)),
             )
-          : reglage == null || !ouvert || _voulu != null
+          : reglage == null || !ouvert
           ? const _Attente()
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                if (_choixOuvert)
-                  BandeDuMode(
-                    key: LecteurLivrePage.modeKey,
-                    livre: _livre,
-                    reglage: _demande ?? reglage,
-                    onChange: _choisir,
-                  )
-                else if (_livre.dessine && !_choisi)
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: AppPage.largeurEtatVide,
-                      ),
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: AppGabarit.de(context).gouttiere,
-                          end: AppGabarit.de(context).gouttiere,
-                          bottom: AppSpacing.md,
+          : _ChoixPuisPages(
+              choix: _choixOuvert
+                  ? BandeDuMode(
+                      key: LecteurLivrePage.modeKey,
+                      livre: _livre,
+                      reglage: _demande ?? reglage,
+                      onChange: _choisir,
+                    )
+                  : _livre.dessine && !_choisi
+                  ? Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: AppPage.largeurEtatVide,
                         ),
-                        child: ChoixDessins(
-                          key: LecteurLivrePage.choixDessinsKey,
-                          reglage: reglage,
-                          onChange: _choisir,
-                          aChoisir: true,
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: AppGabarit.de(context).gouttiere,
+                            end: AppGabarit.de(context).gouttiere,
+                            bottom: AppSpacing.md,
+                          ),
+                          child: ChoixDessins(
+                            key: LecteurLivrePage.choixDessinsKey,
+                            reglage: reglage,
+                            onChange: _choisir,
+                            aChoisir: true,
+                          ),
                         ),
                       ),
+                    )
+                  : null,
+              pages: _voulu != null
+                  ? _Cherchee(fichier: _volet.fichier)
+                  : telephone
+                  ? _Feuilletage(
+                      livre: _livre,
+                      reglage: reglage,
+                      controleur: _feuillets!,
+                      page: _page,
+                      onGlisse: _glisse,
+                      onAller: _allerA,
+                    )
+                  : _PagesEncadrees(
+                      livre: _livre,
+                      reglage: reglage,
+                      page: _page,
+                      onAller: _allerA,
                     ),
-                  ),
-                Expanded(
-                  child: telephone
-                      ? _Feuilletage(
-                          livre: _livre,
-                          reglage: reglage,
-                          controleur: _feuillets!,
-                          page: _page,
-                          onGlisse: _glisse,
-                          onAller: _allerA,
-                        )
-                      : _PagesEncadrees(
-                          livre: _livre,
-                          reglage: reglage,
-                          page: _page,
-                          onAller: _allerA,
-                        ),
-                ),
-              ],
             ),
     );
   }
@@ -475,6 +513,43 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage> {
 /// Un telephone couche : bas, et plus large que haut.
 bool _telephoneCouche(BuildContext context) =>
     PageImmersive.telephonePaysage(context);
+
+/// Le choix ouvert, puis les pages, qui prennent la place qui reste.
+///
+/// Quand elle ne suffit plus (petit telephone, tres grand texte), les pages
+/// gardent de quoi se voir et l'ensemble defile : le choix ne reste pas colle
+/// au-dessus d'une page ecrasee. Ferme, rien ne defile, rien ne bouge.
+class _ChoixPuisPages extends StatelessWidget {
+  const _ChoixPuisPages({required this.choix, required this.pages});
+
+  /// `null` : les pages seules.
+  final Widget? choix;
+  final Widget pages;
+
+  /// La hauteur des pages, au moins, sous un choix ouvert : la page et ses
+  /// fleches ; sur un telephone couche, ou la page defile deja, un peu d'elle.
+  static const double _debout = AppSpacing.respiration * 5;
+  static const double _couche = AppSpacing.respiration * 2;
+
+  @override
+  Widget build(BuildContext context) => CustomScrollView(
+    primary: false,
+    slivers: <Widget>[
+      SliverToBoxAdapter(child: choix),
+      SliverFillRemaining(
+        hasScrollBody: false,
+        child: SizedBox(
+          height: choix == null
+              ? 0
+              : _telephoneCouche(context)
+              ? _couche
+              : _debout,
+          child: pages,
+        ),
+      ),
+    ],
+  );
+}
 
 /// L'en-tete : le retour, le titre et l'endroit, le mode, « Aller a ».
 class _Entete extends ConsumerWidget {
@@ -533,18 +608,22 @@ class _Entete extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
+              // Deux lignes au plus, aucun mot coupe : l'en-tete reste au-dessus
+              // de la page, il ne lui prend pas l'ecran en tres grand texte.
               Semantics(
                 header: true,
-                child: Text(
+                child: TexteSansCoupure(
                   titreLivreClasse(livre),
+                  maxLignes: 2,
                   style: palette.inkStrong.applyTo(
                     textes.titleMedium ?? const TextStyle(),
                   ),
                 ),
               ),
               if (lieu.isNotEmpty)
-                Text(
+                TexteSansCoupure(
                   lieu,
+                  maxLignes: 2,
                   style: palette.inkMuted.applyTo(
                     AppTypography.tabulaire(
                       textes.bodySmall ?? const TextStyle(),
@@ -578,15 +657,16 @@ class _Entete extends ConsumerWidget {
 
 /// Une page, posee comme une feuille : un filet, un petit arrondi.
 class _Feuille extends StatelessWidget {
-  const _Feuille({
-    required this.livre,
-    required this.reglage,
-    required this.numero,
-  });
+  const _Feuille({required this.child});
 
-  final LivreClasse livre;
-  final ReglageLivre reglage;
-  final int numero;
+  /// La page [numero] de [livre].
+  _Feuille.page({
+    required LivreClasse livre,
+    required ReglageLivre reglage,
+    required int numero,
+  }) : child = PageLivreClasse(livre: livre, reglage: reglage, numero: numero);
+
+  final Widget child;
 
   /// Largeur sur hauteur, la meme pour tous les livres.
   static const double rapport = 1000 / 1700;
@@ -603,14 +683,7 @@ class _Feuille extends StatelessWidget {
             border: Border.fromBorderSide(palette.contourCarte.asBorderSide()),
             borderRadius: AppRadius.arrondiXs,
           ),
-          child: ClipRRect(
-            borderRadius: AppRadius.arrondiXs,
-            child: PageLivreClasse(
-              livre: livre,
-              reglage: reglage,
-              numero: numero,
-            ),
-          ),
+          child: ClipRRect(borderRadius: AppRadius.arrondiXs, child: child),
         ),
       ),
     );
@@ -822,7 +895,7 @@ class _Feuilletage extends StatelessWidget {
                         padding: EdgeInsets.symmetric(
                           horizontal: couche ? gouttiere : AppSpacing.xs,
                         ),
-                        child: _Feuille(
+                        child: _Feuille.page(
                           livre: livre,
                           reglage: reglage,
                           numero: plan.numero(rang),
@@ -910,7 +983,7 @@ class _PagesEncadrees extends StatelessWidget {
   }
 
   Widget _moitie(int numero) =>
-      _Feuille(livre: livre, reglage: reglage, numero: numero);
+      _Feuille.page(livre: livre, reglage: reglage, numero: numero);
 
   Widget _ouverture(PlanLivre plan, int numero, {required bool deux}) {
     final (:int debut, :int fin) = _bornes(plan, numero, deux: deux);
@@ -1018,6 +1091,23 @@ class _PagesEncadrees extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// L'endroit ou l'on lisait se cherche : la feuille attend sa partie, ou dit
+/// qu'elle n'est pas arrivee. Ni fleche ni numero : on ne sait pas encore ou l'on
+/// est.
+class _Cherchee extends ConsumerWidget {
+  const _Cherchee({required this.fichier});
+
+  final String fichier;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<LivreLu> lecture = ref.watch(livreLuProvider(fichier));
+    return lecture.hasError && !lecture.isLoading
+        ? _Feuille(child: PagePasArrivee(fichier: fichier))
+        : const _Attente();
   }
 }
 
