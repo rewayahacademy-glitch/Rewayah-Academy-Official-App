@@ -175,12 +175,12 @@ salleOuverteDuFoyerProvider = Provider.autoDispose
 /// sinon par l'horloge de la Classe. Le meme que les boutons de l'Accueil ;
 /// la feuille « En ce moment » du halo vert l'appelle. Un refus du concierge
 /// se lit sous le bouton de l'Accueil : [versAccueil] y mene alors.
-void rejoindreSalleDeLEleve(
+Future<void> rejoindreSalleDeLEleve(
   BuildContext context, {
   required ProfilEleveFoyer eleve,
   required SalleDeLEleve salle,
   required VoidCallback versAccueil,
-}) {
+}) async {
   final SeanceFamille? seance = salle.seance;
   if (salle.parSeance && seance != null) {
     entrerAvecEleve(context, seance, eleve);
@@ -188,23 +188,20 @@ void rejoindreSalleDeLEleve(
   }
   final String? groupeId = salle.groupeId;
   if (salle.parClasse && groupeId != null) {
-    unawaited(
-      rejoindreClasseAvecEleve(
-        context,
-        groupeId: groupeId,
-        sessionId: salle.horlogeClasse?.sessionId,
-        eleve: eleve,
-      ).then((_) {
-        final bool refuse =
-            context.mounted &&
-            ProviderScope.containerOf(
-                  context,
-                  listen: false,
-                ).read(refusEntreeProvider)[groupeId] !=
-                null;
-        if (refuse) versAccueil();
-      }),
+    await rejoindreClasseAvecEleve(
+      context,
+      groupeId: groupeId,
+      sessionId: salle.horlogeClasse?.sessionId,
+      eleve: eleve,
     );
+    if (!context.mounted) return;
+    final bool refuse =
+        ProviderScope.containerOf(
+          context,
+          listen: false,
+        ).read(refusEntreeProvider)[groupeId] !=
+        null;
+    if (refuse) versAccueil();
     return;
   }
   versAccueil();

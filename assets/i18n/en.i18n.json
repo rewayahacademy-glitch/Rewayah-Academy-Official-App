@@ -23354,6 +23354,13 @@
     "lire": "Read the guide",
     "relire": "Read the guide again"
   },
+  "avisSalle": {
+    "ouverte": "The room is open",
+    "ouvertePour": "{prenoms}: the room is open",
+    "commence": "The class has started",
+    "commencePour": "{prenoms}: the class has started",
+    "choisir": "Who is joining?"
+  },
   "avantSalle": {
     "debutA": "Starts at {heure}",
     "debutDans": "Starts at {heure}, in {duree}",

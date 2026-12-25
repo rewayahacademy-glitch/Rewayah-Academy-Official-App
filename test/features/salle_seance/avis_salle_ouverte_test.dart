@@ -1,0 +1,451 @@
+// « La salle est ouverte », sur toutes les pages (pilote, 25/12/2026).
+//
+// CAPTURE_DIR=... : l'avis de chaque role, a 360, 390 et 1280 de large.
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/enseignant/eleves_a_savoir.dart';
+import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
+import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
+import 'package:rewayah_academy/core/foyer/selection_eleve.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/planning/cours_du_moment.dart';
+import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/presence/service_presence.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/billet_salle.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart';
+import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
+import 'package:rewayah_academy/core/video/service_video.dart';
+import 'package:rewayah_academy/features/acces_finance/acces_finance.dart';
+import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart'
+    show classeDeLEleveProvider;
+import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart';
+import 'package:rewayah_academy/features/journee/journee_page.dart'
+    show maintenantJourneeProvider;
+import 'package:rewayah_academy/features/journee/ses_eleves.dart'
+    show prenomsEnPhrase;
+import 'package:rewayah_academy/features/salle_seance/avis_salle_ouverte.dart';
+
+import '../../capture/outil_capture.dart' hide stabiliser;
+import '../../fixtures/tuteur/faux_seances_famille.dart';
+import '../../router/support_routeur.dart';
+import '../../support/harnais.dart';
+
+final DateTime _debut = DateTime.utc(2026, 11, 11, 18);
+const String _moi = 'p-student';
+
+ProfilEleveFoyer _enfant(String id, String prenom) => ProfilEleveFoyer(
+  eleveId: id,
+  prenom: prenom,
+  nature: NatureProfilEleve.membreDuFoyer,
+  mode: InterfaceMode.standard,
+  camera: CameraPolicy.allowed,
+);
+
+Seance _seance({StatutSeance statut = StatutSeance.planifiee}) => Seance(
+  id: 's1',
+  debut: _debut,
+  fin: _debut.add(const Duration(hours: 1)),
+  statut: statut,
+  eleveId: _moi,
+  elevePrenom: 'Adam',
+  eleveIdentifiant: 'RA-DEMO-001',
+  enseignantId: 't1',
+  enseignantPrenom: 'Idris',
+  enseignantIdentifiant: 'RA-DEMO-002',
+  groupeId: 'g1',
+);
+
+class _MoiEnSalle implements LectureElevesASavoir {
+  bool enSalle = false;
+
+  @override
+  Future<bool> jeSuisEnSalle(String seanceId) async => enSalle;
+
+  @override
+  Future<ElevesASavoir> lire(String seanceId) => throw UnimplementedError();
+}
+
+/// L'application reduite a une page de lecture, un paiement et la salle.
+class _Banc {
+  _Banc(this.avant);
+
+  /// Le temps qui reste avant le debut.
+  Duration avant;
+  final FauxServicePresence presence = FauxServicePresence(
+    lignes: <PresenceParticipant>[],
+  );
+  final _MoiEnSalle moi = _MoiEnSalle();
+  Object? panne;
+  AccesBeneficiaire? acces;
+  List<ProfilEleveFoyer> enfants = <ProfilEleveFoyer>[_enfant('e1', 'Adam')];
+  BilletSalle? billet;
+  late GoRouter routeur;
+  late ProviderContainer conteneur;
+
+  DateTime get heure => _debut.subtract(avant);
+
+  Future<void> monter(
+    WidgetTester tester,
+    AppRole role, {
+    Size taille = const Size(390, 844),
+    TextDirection sens = TextDirection.ltr,
+  }) async {
+    tester.view.physicalSize = taille;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget page(String nom) => Scaffold(
+      appBar: AppBar(title: Text(nom)),
+      body: const Padding(padding: EdgeInsets.all(16), child: Text('page')),
+    );
+    routeur = GoRouter(
+      initialLocation: '/lecture',
+      routes: <RouteBase>[
+        for (final String c in <String>[
+          '/lecture',
+          Routes.tuteurFoyerRecharge,
+          Routes.tuteurAccueil,
+        ])
+          GoRoute(path: c, builder: (BuildContext _, _) => page(c)),
+        GoRoute(
+          path: Routes.salle,
+          builder: (BuildContext _, GoRouterState e) {
+            billet = e.extra as BilletSalle?;
+            return page('salle');
+          },
+        ),
+      ],
+    );
+    addTearDown(routeur.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: <Override>[
+          sourceSessionProvider.overrideWithValue(
+            FausseSourceSession(sessionActive(role)),
+          ),
+          serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
+          serviceEnseignantProvider.overrideWithValue(FauxServiceEnseignant()),
+          serviceVideoProvider.overrideWithValue(FauxServiceVideo()),
+          moteurSalleProvider.overrideWithValue(FauxMoteurSalle()),
+          horlogeAppareilProvider.overrideWithValue(() => heure),
+          maintenantJourneeProvider.overrideWithValue(() => heure),
+          ancreServeurMesureeProvider.overrideWith(
+            (Ref _) async => AncreServeur(serveurUtc: _debut, appareil: _debut),
+          ),
+          servicePresenceProvider.overrideWithValue(presence),
+          lectureElevesASavoirProvider.overrideWithValue(moi),
+          accesAppelantProvider.overrideWith(
+            (Ref _) => AsyncData<AccesBeneficiaire?>(acces),
+          ),
+          seancesProvider.overrideWith((Ref _) async {
+            final Object? e = panne;
+            // ignore: only_throw_errors
+            if (e != null) throw e;
+            return <Seance>[_seance()];
+          }),
+          coursDuMomentProvider.overrideWith(
+            (Ref _) async => const <Map<String, dynamic>>[],
+          ),
+          seancesEnseignantProvider.overrideWith(
+            (Ref _) async => <SeanceEnseignant>[
+              seanceDeTest(debut: _debut, groupeId: 'g1'),
+            ],
+          ),
+          depassementClasseProvider.overrideWith(
+            (Ref _, _) => const Duration(minutes: 10),
+          ),
+          profilsElevesFoyerProvider.overrideWith((Ref _) async => enfants),
+          for (final String e in <String>['e1', 'e2', 'p-guardian']) ...[
+            prochaineSeanceProvider(e).overrideWith(
+              (Ref _) async => seanceFictive(
+                seanceId: 's-$e',
+                eleveId: e,
+                debutUtc: _debut,
+                statut: null,
+              ),
+            ),
+            classeDeLEleveProvider(e).overrideWith((Ref _) async => null),
+            accesEleveProvider(e)
+                .overrideWith((Ref _) => AsyncData<AccesBeneficiaire?>(acces)),
+          ],
+        ],
+        child: TranslationProvider(
+          child: Consumer(
+            builder: (BuildContext _, WidgetRef ref, Widget? _) {
+              conteneur = ProviderScope.containerOf(ref.context);
+              ref.watch(sessionProvider);
+              return MaterialApp.router(
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+                routerConfig: routeur,
+                builder: (BuildContext _, Widget? app) => Directionality(
+                  textDirection: sens,
+                  child: Overlay.wrap(
+                    child: CoucheAvis(
+                      avis: <Widget>[AvisSalleOuverte(routeur: routeur)],
+                      child: app!,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await poser(tester);
+  }
+
+  Future<void> poser(WidgetTester tester) async {
+    for (int i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  /// L'heure avance, et la minute pleine passe.
+  Future<void> avancer(WidgetTester tester, Duration nouveau) async {
+    avant = nouveau;
+    await tester.pump(const Duration(minutes: 1));
+    await poser(tester);
+  }
+}
+
+final Finder _avis = find.byKey(AvisSalleOuverte.cle);
+final Finder _bouton = find.byKey(AvisSalleOuverte.cleRejoindre);
+const Duration _m4 = Duration(minutes: 4);
+
+void main() {
+  tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+  testWidgets('l eleve : rien pendant l essai, la salle ouverte a cinq '
+      'minutes, puis une fois au debut ; « Rejoindre » entre', (
+    WidgetTester tester,
+  ) async {
+    final _Banc b = _Banc(const Duration(minutes: 10));
+    await b.monter(tester, AppRole.student);
+    expect(_avis, findsNothing, reason: 'l essai seulement');
+    final Rect page = tester.getRect(find.text('page'));
+
+    await b.avancer(tester, _m4);
+    expect(find.text('La salle est ouverte'), findsOneWidget);
+    expect(tester.getRect(find.text('page')), page, reason: 'rien ne bouge');
+
+    await tester.tap(find.byKey(AvisFlottant.cleFermer));
+    await b.poser(tester);
+    expect(_avis, findsNothing);
+    await b.avancer(tester, const Duration(minutes: 2));
+    expect(_avis, findsNothing, reason: 'fermee, elle ne revient pas');
+
+    await b.avancer(tester, Duration.zero);
+    expect(find.text('Le cours a commencé'), findsOneWidget);
+    await tester.tap(_bouton);
+    await b.poser(tester);
+    expect(b.billet?.sessionId, 's1');
+    expect(_avis, findsNothing, reason: 'rien dans la salle');
+
+    b.routeur.go('/lecture');
+    await b.poser(tester);
+    await tester.tap(find.byKey(AvisFlottant.cleFermer));
+    await b.poser(tester);
+    await b.avancer(tester, const Duration(minutes: -5));
+    expect(_avis, findsNothing, reason: 'une seule fois au debut');
+  });
+
+  testWidgets('la fin du cours, l entree sur un autre appareil, un acces '
+      'ferme : plus d avis', (WidgetTester tester) async {
+    final _Banc b = _Banc(_m4);
+    await b.monter(tester, AppRole.student);
+    expect(_avis, findsOneWidget);
+    b.presence.lignes = <PresenceParticipant>[
+      PresenceParticipant(
+        profilId: _moi,
+        role: 'student',
+        prenom: 'Adam',
+        identifiantImmuable: 'RA-DEMO-001',
+        etat: EtatPresence.presente,
+        consolide: false,
+        entreLe: _debut,
+      ),
+    ];
+    await tester.pump(cadencePresence);
+    await b.poser(tester);
+    expect(_avis, findsNothing, reason: 'entre ailleurs');
+    // Une fois entre, plus rien n'est relu.
+    final int lues = b.presence.demandes.length;
+    await tester.pump(cadencePresence * 3);
+    expect(b.presence.demandes.length, lues);
+
+    await tester.pumpWidget(const SizedBox());
+    final _Banc fin = _Banc(_m4);
+    await fin.monter(tester, AppRole.student);
+    expect(_avis, findsOneWidget);
+    await fin.avancer(tester, const Duration(minutes: -61));
+    expect(_avis, findsNothing, reason: 'cours fini');
+
+    await tester.pumpWidget(const SizedBox());
+    final _Banc ferme = _Banc(_m4)
+      ..acces = const AccesBeneficiaire(
+        eleveId: _moi,
+        prenom: 'Adam',
+        etatAffiche: EtatAccesAffiche.sansEcheance,
+        seancesPayantesOuvertes: false,
+        essaisUtilises: 2,
+        essaisMax: 2,
+      );
+    await ferme.monter(tester, AppRole.student);
+    expect(_avis, findsNothing, reason: 'acces ferme');
+  });
+
+  testWidgets('une relecture en panne garde l avis, un refus le retire', (
+    WidgetTester tester,
+  ) async {
+    final _Banc b = _Banc(_m4);
+    await b.monter(tester, AppRole.student);
+    b.panne = TimeoutException('reseau');
+    b.conteneur.invalidate(seancesProvider);
+    await b.poser(tester);
+    expect(_avis, findsOneWidget);
+    b.panne = StateError('refus');
+    b.conteneur.invalidate(seancesProvider);
+    await b.poser(tester);
+    expect(_avis, findsNothing);
+  });
+
+  testWidgets('la famille : le prenom d abord ; deux enfants, un seul avis et '
+      'le choix ; rien pendant un paiement', (WidgetTester tester) async {
+    final _Banc b = _Banc(_m4);
+    await b.monter(tester, AppRole.guardian);
+    expect(
+      find.text(
+        t.avisSalle.ouvertePour(prenoms: prenomsEnPhrase(<String>['Adam'])),
+      ),
+      findsOneWidget,
+    );
+    b.routeur.go(Routes.tuteurFoyerRecharge);
+    await b.poser(tester);
+    expect(_avis, findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    final _Banc deux = _Banc(_m4)
+      ..enfants = <ProfilEleveFoyer>[
+        _enfant('e1', 'Adam'),
+        _enfant('e2', 'Lina'),
+      ];
+    await deux.monter(tester, AppRole.guardian);
+    expect(_avis, findsOneWidget);
+    expect(
+      find.text(
+        t.avisSalle.ouvertePour(
+          prenoms: prenomsEnPhrase(<String>['Adam', 'Lina']),
+        ),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(_bouton);
+    await deux.poser(tester);
+    await tester.tap(find.text(t.classe.seance.rejoindreAvec(prenom: 'Lina')));
+    await deux.poser(tester);
+    expect(deux.billet?.sessionId, 's-e2');
+    expect(deux.billet?.eleveId, 'e2');
+  });
+
+  testWidgets('le titulaire qui suit ses cours n est pas nomme', (
+    WidgetTester tester,
+  ) async {
+    final _Banc b = _Banc(_m4)
+      ..enfants = <ProfilEleveFoyer>[_enfant('p-guardian', 'Salma')];
+    await b.monter(tester, AppRole.guardian);
+    expect(find.text('La salle est ouverte'), findsOneWidget);
+  });
+
+  testWidgets('l enseignant (et le remplacant) : des vingt minutes ; deja en '
+      'salle ailleurs, rien', (WidgetTester tester) async {
+    final _Banc b = _Banc(const Duration(minutes: 25));
+    await b.monter(tester, AppRole.teacher);
+    expect(_avis, findsNothing);
+    await b.avancer(tester, const Duration(minutes: 19));
+    expect(find.text('La salle est ouverte'), findsOneWidget);
+    await tester.tap(_bouton);
+    await b.poser(tester);
+    expect(b.billet?.sessionId, 's1');
+
+    await tester.pumpWidget(const SizedBox());
+    final _Banc ailleurs = _Banc(Duration.zero)..moi.enSalle = true;
+    await ailleurs.monter(tester, AppRole.teacher);
+    expect(_avis, findsNothing);
+  });
+
+  testWidgets('la direction ne recoit rien', (WidgetTester tester) async {
+    final _Banc b = _Banc(_m4);
+    await b.monter(tester, AppRole.admin);
+    expect(_avis, findsNothing);
+  });
+
+  group('captures', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    final Map<String, (AppRole, List<ProfilEleveFoyer>, Duration)> cas =
+        <String, (AppRole, List<ProfilEleveFoyer>, Duration)>{
+          'eleve': (AppRole.student, <ProfilEleveFoyer>[], _m4),
+          'eleve-debut': (AppRole.student, <ProfilEleveFoyer>[], Duration.zero),
+          'famille': (
+            AppRole.guardian,
+            <ProfilEleveFoyer>[_enfant('e1', 'Adam')],
+            _m4,
+          ),
+          'famille-deux': (
+            AppRole.guardian,
+            <ProfilEleveFoyer>[_enfant('e1', 'Adam'), _enfant('e2', 'Lina')],
+            _m4,
+          ),
+          'enseignant': (AppRole.teacher, <ProfilEleveFoyer>[], _m4),
+        };
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      for (final Size taille in const <Size>[
+        Size(360, 640),
+        Size(390, 844),
+        Size(1280, 800),
+      ]) {
+        for (final MapEntry<String, (AppRole, List<ProfilEleveFoyer>, Duration)>
+            c
+            in cas.entries) {
+          final String nom =
+              '${c.key}-${taille.width.toInt()}-${langue.languageCode}';
+          testWidgets(nom, (WidgetTester tester) async {
+            await tester.runAsync(() => LocaleSettings.setLocale(langue));
+            final _Banc b = _Banc(c.value.$3)..enfants = c.value.$2;
+            await b.monter(
+              tester,
+              c.value.$1,
+              taille: taille,
+              sens: langue == AppLocale.ar
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+            );
+            expect(_avis, findsOneWidget);
+            await capturerVue(tester, nom);
+            if (c.key == 'famille-deux') {
+              await tester.tap(_bouton);
+              await b.poser(tester);
+              await capturerVue(tester, 'choix-$nom');
+            }
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+    }
+  });
+}

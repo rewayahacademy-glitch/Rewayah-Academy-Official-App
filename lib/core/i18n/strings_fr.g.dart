@@ -140,6 +140,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$cy$fr cy = Traductions$cy$fr.internal(_root);
 	late final Traductions$chargementPraxis$fr chargementPraxis = Traductions$chargementPraxis$fr.internal(_root);
 	late final Traductions$guideCandidat$fr guideCandidat = Traductions$guideCandidat$fr.internal(_root);
+	late final Traductions$avisSalle$fr avisSalle = Traductions$avisSalle$fr.internal(_root);
 	late final Traductions$avantSalle$fr avantSalle = Traductions$avantSalle$fr.internal(_root);
 	late final Traductions$videoSobre$fr videoSobre = Traductions$videoSobre$fr.internal(_root);
 	late final Traductions$nosEnseignants$fr nosEnseignants = Traductions$nosEnseignants$fr.internal(_root);
@@ -6162,6 +6163,30 @@ class Traductions$guideCandidat$fr {
 
 	/// fr: 'Relire le guide'
 	String get relire => 'Relire le guide';
+}
+
+// Path: avisSalle
+class Traductions$avisSalle$fr {
+	Traductions$avisSalle$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'La salle est ouverte'
+	String get ouverte => 'La salle est ouverte';
+
+	/// fr: '{prenoms} : la salle est ouverte'
+	String ouvertePour({required Object prenoms}) => '${prenoms} : la salle est ouverte';
+
+	/// fr: 'Le cours a commencé'
+	String get commence => 'Le cours a commencé';
+
+	/// fr: '{prenoms} : le cours a commencé'
+	String commencePour({required Object prenoms}) => '${prenoms} : le cours a commencé';
+
+	/// fr: 'Qui rejoint la salle ?'
+	String get choisir => 'Qui rejoint la salle ?';
 }
 
 // Path: avantSalle

@@ -30,6 +30,7 @@ import 'core/widgets/bandeau_observation.dart';
 import 'core/widgets/selection_racine.dart';
 import 'features/compte/correction_nom.dart';
 import 'features/salle/passage_second_appareil.dart' show CoucheAutreAppareil;
+import 'features/salle_seance/avis_salle_ouverte.dart';
 import 'features/salle_seance/barre_seance_en_direct.dart';
 import 'features/salle_seance/hors_salle.dart';
 
@@ -167,6 +168,7 @@ class RewayahApp extends ConsumerWidget {
                         ecoute: ecouteSeance(routeur.routerDelegate),
                         child: CoucheAvis(
                           avis: <Widget>[
+                            AvisSalleOuverte(routeur: routeur),
                             const BandeauAvisEphemere(),
                             // Le son bloque, salle reduite.
                             BandeauSonBloqueHorsSalle(routeur: routeur),

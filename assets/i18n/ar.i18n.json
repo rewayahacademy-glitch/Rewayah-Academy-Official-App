@@ -24642,6 +24642,13 @@
     "lire": "اقرأ الدليل",
     "relire": "أعد قراءة الدليل"
   },
+  "avisSalle": {
+    "ouverte": "القاعة مفتوحة",
+    "ouvertePour": "\u2068{prenoms}\u2069: القاعة مفتوحة",
+    "commence": "بدأ الدرس",
+    "commencePour": "\u2068{prenoms}\u2069: بدأ الدرس",
+    "choisir": "من سيدخل القاعة؟"
+  },
   "avantSalle": {
     "debutA": "تبدأ الحصة في ⁨{heure}⁩",
     "debutDans": "تبدأ الحصة في ⁨{heure}⁩، بعد ⁨{duree}⁩",

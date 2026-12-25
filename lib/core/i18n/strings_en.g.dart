@@ -138,6 +138,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$cy$en cy = _Traductions$cy$en._(_root);
 	@override late final _Traductions$chargementPraxis$en chargementPraxis = _Traductions$chargementPraxis$en._(_root);
 	@override late final _Traductions$guideCandidat$en guideCandidat = _Traductions$guideCandidat$en._(_root);
+	@override late final _Traductions$avisSalle$en avisSalle = _Traductions$avisSalle$en._(_root);
 	@override late final _Traductions$avantSalle$en avantSalle = _Traductions$avantSalle$en._(_root);
 	@override late final _Traductions$videoSobre$en videoSobre = _Traductions$videoSobre$en._(_root);
 	@override late final _Traductions$nosEnseignants$en nosEnseignants = _Traductions$nosEnseignants$en._(_root);
@@ -3185,6 +3186,20 @@ class _Traductions$guideCandidat$en extends Traductions$guideCandidat$fr {
 	@override String get pasLu => 'Not read yet';
 	@override String get lire => 'Read the guide';
 	@override String get relire => 'Read the guide again';
+}
+
+// Path: avisSalle
+class _Traductions$avisSalle$en extends Traductions$avisSalle$fr {
+	_Traductions$avisSalle$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouverte => 'The room is open';
+	@override String ouvertePour({required Object prenoms}) => '${prenoms}: the room is open';
+	@override String get commence => 'The class has started';
+	@override String commencePour({required Object prenoms}) => '${prenoms}: the class has started';
+	@override String get choisir => 'Who is joining?';
 }
 
 // Path: avantSalle

@@ -23342,6 +23342,13 @@
     "lire": "Lire le guide",
     "relire": "Relire le guide"
   },
+  "avisSalle": {
+    "ouverte": "La salle est ouverte",
+    "ouvertePour": "{prenoms}\u00a0: la salle est ouverte",
+    "commence": "Le cours a commencé",
+    "commencePour": "{prenoms}\u00a0: le cours a commencé",
+    "choisir": "Qui rejoint la salle\u00a0?"
+  },
   "avantSalle": {
     "debutA": "Début à {heure}",
     "debutDans": "Début à {heure}, dans {duree}",

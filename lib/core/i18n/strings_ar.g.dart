@@ -138,6 +138,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$cy$ar cy = _Traductions$cy$ar._(_root);
 	@override late final _Traductions$chargementPraxis$ar chargementPraxis = _Traductions$chargementPraxis$ar._(_root);
 	@override late final _Traductions$guideCandidat$ar guideCandidat = _Traductions$guideCandidat$ar._(_root);
+	@override late final _Traductions$avisSalle$ar avisSalle = _Traductions$avisSalle$ar._(_root);
 	@override late final _Traductions$avantSalle$ar avantSalle = _Traductions$avantSalle$ar._(_root);
 	@override late final _Traductions$videoSobre$ar videoSobre = _Traductions$videoSobre$ar._(_root);
 	@override late final _Traductions$nosEnseignants$ar nosEnseignants = _Traductions$nosEnseignants$ar._(_root);
@@ -3284,6 +3285,20 @@ class _Traductions$guideCandidat$ar extends Traductions$guideCandidat$fr {
 	@override String get pasLu => 'لم يُقرأ بعد';
 	@override String get lire => 'اقرأ الدليل';
 	@override String get relire => 'أعد قراءة الدليل';
+}
+
+// Path: avisSalle
+class _Traductions$avisSalle$ar extends Traductions$avisSalle$fr {
+	_Traductions$avisSalle$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ouverte => 'القاعة مفتوحة';
+	@override String ouvertePour({required Object prenoms}) => '⁨${prenoms}⁩: القاعة مفتوحة';
+	@override String get commence => 'بدأ الدرس';
+	@override String commencePour({required Object prenoms}) => '⁨${prenoms}⁩: بدأ الدرس';
+	@override String get choisir => 'من سيدخل القاعة؟';
 }
 
 // Path: avantSalle

@@ -17,6 +17,10 @@ import '../widgets/lien_fleche.dart';
 import 'invitation_push.dart';
 import 'port_push.dart';
 
+/// Vrai tant que « La salle est ouverte » est a l'ecran : la demande des
+/// notifications attend son tour.
+final ValueNotifier<bool> avisSalleAffiche = ValueNotifier<bool>(false);
+
 /// La fenetre de la demande des notifications : une phrase qui dit pourquoi
 /// maintenant, puis le geste qui convient a l'appareil (« Activer », «
 /// Installer l'application », « Compris ») et « Plus tard ». Rien tant qu'il
@@ -63,8 +67,12 @@ class BandeauInvitationPush extends ConsumerWidget {
     final GoRouter? r = routeur;
     if (r == null) return _Fenetre(etat: etat, routeur: null);
     return ListenableBuilder(
-      listenable: r.routerDelegate,
-      builder: (BuildContext _, Widget? _) => pageSansInvitation(r)
+      listenable: Listenable.merge(<Listenable>[
+        r.routerDelegate,
+        avisSalleAffiche,
+      ]),
+      builder: (BuildContext _, Widget? _) =>
+          avisSalleAffiche.value || pageSansInvitation(r)
           ? const SizedBox.shrink()
           : _Fenetre(etat: etat, routeur: r),
     );

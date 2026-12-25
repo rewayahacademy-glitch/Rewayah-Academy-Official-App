@@ -327,7 +327,7 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                       prochain: prochain,
                       // Le motif de la seance annulee du jour, a « tu »
                       // pour l'enfant (mineur ou Interface guidee, la
-                      // regle de `_entrerEnSalle`).
+                      // regle de `entrerEnSalleEleve`).
                       motifAnnulee: annulee?.motifAnnulation?.phrase(
                         pour:
                             AppMetriques.of(context).estEnfant ||
@@ -575,7 +575,7 @@ class _CoursAVenir extends StatelessWidget {
             joignable: joignable,
             accesEnLecture: accesEnLecture,
             paire: paire,
-            onRejoindre: () => _entrerEnSalle(context, seance),
+            onRejoindre: () => unawaited(entrerEnSalleEleve(context, seance)),
           ),
         ],
       ],
@@ -586,7 +586,7 @@ class _CoursAVenir extends StatelessWidget {
 /// Entre dans la salle du cours [seance]. Le billet passe par `extra`, jamais
 /// par l'URL. Un cours sans seance en base passe d'abord par le concierge, qui
 /// la cree ; un refus se dit sous le bouton (K-59).
-void _entrerEnSalle(BuildContext context, Seance seance) {
+Future<void> entrerEnSalleEleve(BuildContext context, Seance seance) async {
   final GoRouter routeur = GoRouter.of(context);
   // La regle du tutoiement de l'Accueil de l'eleve (mineur ou Interface guidee)
   // passe dans le billet ; l'avant-salle tutoie comme cet ecran.
@@ -610,14 +610,12 @@ void _entrerEnSalle(BuildContext context, Seance seance) {
     entrer(seance.id);
     return;
   }
-  unawaited(
-    rejoindreClasse(
-      context,
-      groupeId: groupe,
-      sessionId: null,
-      entrer: entrer,
-      tutoiement: tutoiement,
-    ),
+  await rejoindreClasse(
+    context,
+    groupeId: groupe,
+    sessionId: null,
+    entrer: entrer,
+    tutoiement: tutoiement,
   );
 }
 
@@ -726,7 +724,7 @@ class _CoursEnDirect extends ConsumerWidget {
             joignable: joignable,
             accesEnLecture: accesEnLecture,
             paire: paire,
-            onRejoindre: () => _entrerEnSalle(context, seance),
+            onRejoindre: () => unawaited(entrerEnSalleEleve(context, seance)),
           ),
           if (!joignable && !accesEnLecture) ...<Widget>[
             Ecart.vSm,
