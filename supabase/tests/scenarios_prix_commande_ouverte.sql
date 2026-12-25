@@ -262,6 +262,28 @@ SELECT essai.vrai(pg_temp.lu4(31) LIKE '7900 sans date true true%', '5 : trois j
 SELECT essai.vrai(pg_temp.lu4(32)='7900 '||essai.mois()||' false false', '5 : cinq jours, elle ne retient plus : '||pg_temp.lu4(32));
 SELECT essai.vrai(pg_temp.lu4(33) LIKE '7900 sans date true true%', '5 : paiement en route : '||pg_temp.lu4(33));
 
+-- 6. Le prix d'une classe ne se laisse pas dater : l'emission du mois continue, et la direction l'apprend
+SELECT essai.creer_foyer(n), essai.creer_eleve(n,1,'attente_classe','ordinaire') FROM generate_series(36,37) n;
+UPDATE public.groupes SET format='individuel', seuil_max=1 WHERE id IN (essai.classe(36), essai.classe(37));
+SELECT pg_temp.ouvrir(n), pg_temp.avis(n,'checkout.session.completed'), pg_temp.fixer(n,9900) FROM generate_series(36,37) n;
+CREATE FUNCTION pg_temp.panne() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'panne d''essai' USING ERRCODE='XX001'; END $$;
+DO $$ BEGIN EXECUTE format('CREATE TRIGGER panne BEFORE UPDATE ON private.prix_cours_individuel FOR EACH ROW WHEN (OLD.groupe_id = %L) EXECUTE FUNCTION pg_temp.panne()', essai.classe(36)); END $$;
+INSERT INTO auth.users(id,email) SELECT essai.prof(n), 'po'||n||'@test.invalid' FROM generate_series(36,37) n;
+INSERT INTO public.profiles(id,immutable_id,role,first_name,last_name,account_status,gender,created_at)
+SELECT essai.prof(n),'ES-ENS-91'||n,'teacher','Prof','ES','provisional_active','female',now()-interval '100 days' FROM generate_series(36,37) n;
+UPDATE public.groupes g SET teacher_id=essai.prof(n), etat='active' FROM generate_series(36,37) n WHERE g.id=essai.classe(n);
+SELECT essai.vrai(NOT EXISTS (SELECT 1 FROM private.sante_constats(clock_timestamp()) WHERE sujet='notifications'), '6 : rien a signaler avant');
+DO $$ BEGIN PERFORM private.fac_emettre_factures_du_mois(pg_temp.dans(1), NULL);
+EXCEPTION WHEN OTHERS THEN RAISE EXCEPTION 'ROUGE : 6 : toute l''emission s''arrete (%)', SQLERRM; END $$;
+SELECT essai.vrai(pg_temp.f(n,1)='7900 financee', '6 : la facture sort, '||n||' : '||coalesce(pg_temp.f(n,1),'-')) FROM generate_series(36,37) n;
+SELECT essai.vrai(pg_temp.prix(37,2)=9900, '6 : l''autre classe a son nouveau prix');
+SELECT essai.vrai(pg_temp.lu4(36)='7900 '||pg_temp.dans(2)||' false false 9900', '6 : le nouveau prix attend toujours : '||pg_temp.lu4(36));
+SELECT essai.vrai((SELECT count(*)=1 AND bool_and(e.etat_sql='XX001' AND f.profile_id=essai.eleve(36)) FROM private.notifications_echecs e
+  JOIN public.factures_mensuelles f ON f.id::text=e.source_id WHERE e.evenement='prix_a_dater'), '6 : la trace dit quelle facture');
+SELECT essai.vrai((SELECT nombre FROM private.sante_constats(clock_timestamp()) WHERE sujet='notifications')=1, '6 : la surveillance le voit');
+SELECT private.sante_passer(clock_timestamp());
+SELECT essai.vrai(EXISTS (SELECT 1 FROM public.notifications WHERE evenement='application_souci' AND params->>'sujet'='notifications'), '6 : la direction est prevenue');
+
 \o
 SELECT 'PRIX D''UNE COMMANDE OUVERTE : scenarios verts' AS resultat;
 ROLLBACK;

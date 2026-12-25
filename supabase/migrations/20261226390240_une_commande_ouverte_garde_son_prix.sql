@@ -5,11 +5,11 @@
 --      Premier mois sans date (la classe attend son enseignant), page ouverte ou payee : le nouveau prix part apres la
 --      premiere facture, et la direction ne lit aucun mois tant qu'il n'est pas connu.
 --   2. Un mois d'avance d'un autre paiement ne redevient paye que si l'argent libre couvre ses mois a venir en entier.
---   3. refund.failed reserve la commande, puis le numero du remboursement, comme les autres avis de Stripe.
--- Aucune donnee de personne ecrite. Mots d'effacement : aucun. Rejouable : oui. Avant ou apres les remboursements S2.
+--   3. refund.failed reserve la commande, puis le numero du remboursement.
+-- Aucune donnee de personne ecrite. Rejouable. Avant ou apres les remboursements S2.
 -- A installer apres 20261226390235. Must-pass : supabase/tests/scenarios_prix_commande_ouverte.sql.
 
--- Une ressource occupee plus de 5 secondes : rien n'est installe, on relance.
+-- Occupee plus de 5 secondes : rien n'est installe, on relance.
 SET LOCAL lock_timeout = '5s';
 DO $preflight$
 BEGIN
@@ -21,7 +21,7 @@ BEGIN
 END
 $preflight$;
 
--- Outil de la migration, le meme que 20261203000000.
+-- Le meme outil que 20261203000000.
 CREATE OR REPLACE FUNCTION pg_temp.remplacer(p_fonction regprocedure, p_ancre text, p_neuf text)
 RETURNS void LANGUAGE plpgsql AS $$
 DECLARE
@@ -149,6 +149,9 @@ BEGIN
       UPDATE private.prix_cours_individuel x SET effet_le = v_mois WHERE x.groupe_id = r.groupe_id AND x.effet_le = 'infinity';
     END IF;
   END LOOP;
+  RETURN NULL;
+EXCEPTION WHEN OTHERS THEN  -- la facture sort ; la surveillance previent la direction
+  PERFORM private.push1_journaliser('prix_a_dater', NEW.id::text, SQLSTATE);
   RETURN NULL;
 END;
 $f$;
