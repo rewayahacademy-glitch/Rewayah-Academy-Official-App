@@ -904,6 +904,9 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(t.choixCours.offreChangee), findsNothing);
+        if (dossierCapture != null) {
+          await capturerVue(tester, 'accord-raccourci-390');
+        }
         f.refus = null;
         await _toucher(tester, find.text(t.vitrine.envoyer));
         expect(f.lues.last.accorde, (mineur: 6000, fin: DateTime(2027)));
