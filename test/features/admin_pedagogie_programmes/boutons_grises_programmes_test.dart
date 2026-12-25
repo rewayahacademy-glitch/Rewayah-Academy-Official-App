@@ -10,6 +10,7 @@ import 'package:rewayah_academy/core/admin/service_programme.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_programmes/programmes_page.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../support/annonces.dart';
 import '../../support/harnais.dart';
@@ -31,6 +32,9 @@ class _FauxProgramme implements ServiceProgramme {
 
   final int niveauxRendus;
   int publications = 0;
+
+  /// Le refus du serveur a la publication, ou `null`.
+  String? refus;
 
   @override
   Future<List<VersionProgramme>> versions() async => <VersionProgramme>[
@@ -74,6 +78,7 @@ class _FauxProgramme implements ServiceProgramme {
     required String versionId,
     required String motif,
   }) async {
+    if (refus case final String r) throw PostgrestException(message: r);
     publications++;
   }
 }
@@ -161,5 +166,33 @@ void main() {
     await tester.tap(publier);
     await tester.pumpAndSettle();
     expect(service.publications, 1);
+  });
+
+  testWidgets('en anglais, le refus nomme l etape dans la langue lue', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.en));
+    final _FauxProgramme service = await _monter(tester, 2)
+      ..refus = 'programme_incomplet: Lire dans le Coran';
+    final Finder ouvrir = find.widgetWithText(
+      ActionPrincipale,
+      t.admin.programmes.publierVersion,
+    );
+    await tester.ensureVisible(ouvrir);
+    await tester.tap(ouvrir);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Reviewed');
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(
+        ActionPrincipale,
+        t.admin.programmes.publierVersionEnvoyer,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(service.publications, 0);
+    expect(find.textContaining(t.programmeBases.bases3.nom), findsOneWidget);
+    expect(find.textContaining('Lire dans le Coran'), findsNothing);
   });
 }

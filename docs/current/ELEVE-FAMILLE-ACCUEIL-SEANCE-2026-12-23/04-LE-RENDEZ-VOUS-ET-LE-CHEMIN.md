@@ -29,10 +29,11 @@ Une ligne sans fait ne s'affiche pas. Le parent ne lit jamais un autre enfant de
 
 - Les 17 sourates des bases, un rond par sourate : validée, la prochaine, à venir. Avant les sourates : l'étape en cours sur le total.
 - L'enfant lit « Tu as validé 5 sourates » et ouvre la prochaine. L'adulte et le parent lisent le nombre et la prochaine.
-- Une étape se nomme par son code, une sourate par son numéro : jamais par le nom brut du serveur. `ma_progression` ne donne le code que de
-  l'étape en cours ; celui des autres se déduit de leur rang dans « Les bases » (`BASES-1` à `BASES-4`, accepté par le pilote le 25/12/2026).
-  Hors des bases, le nom du serveur reste. Une étape renommée en français garde son ancien nom en anglais et en arabe tant que
-  `programmeBases` n'est pas réécrit.
+- Une étape se nomme par son texte, reconnu et traduit ; s'il n'est pas reconnu, par son code ; sinon le nom du serveur reste.
+  `ma_progression` ne donne le code que de l'étape en cours. Celui des autres ne se déduit pas de leur rang : la direction peut échanger
+  deux étapes ou en insérer une, et la carte dirait un mauvais nom (relecture de #1153). Une étape en cours renommée en français garde son
+  ancien nom en anglais et en arabe tant que `programmeBases` n'est pas réécrit ; les autres montrent le nouveau français.
+- Une sourate se nomme par son numéro, jamais par le nom brut du serveur.
 - Le serveur dit ce qui est validé ; l'application ne calcule rien. Ni date, ni score, ni comparaison.
 
 ## 3. Ce qui bouge par rapport à l'application actuelle

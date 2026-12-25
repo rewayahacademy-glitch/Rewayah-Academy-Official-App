@@ -217,16 +217,6 @@ class MaProgression {
     );
   }
 
-  /// Le code de l'etape de rang [ordre]. Le serveur ne donne que celui de
-  /// l'etape en cours ([enCours]) : les autres etapes du meme cycle portent le
-  /// meme prefixe et leur rang.
-  static String? _codeEtape(Object? recu, String? enCours, int ordre) {
-    if (recu is String && recu.trim().isNotEmpty) return recu.trim();
-    return enCours != null && enCours.startsWith('BASES-')
-        ? 'BASES-$ordre'
-        : null;
-  }
-
   static EtapeDuCycle? _etapeDuCycle(
     Map<Object?, Object?> e,
     String? codeEnCours,
@@ -241,7 +231,10 @@ class MaProgression {
     return EtapeDuCycle(
       ordre: ordre.toInt(),
       nom: nom,
-      code: _codeEtape(e['code'], codeEnCours, ordre.toInt()),
+      // Le serveur ne donne que le code de l'etape en cours. Celui des autres ne
+      // se deduit pas de leur rang : la direction peut en echanger ou en
+      // inserer une.
+      code: statut == StatutEtape.enCours ? codeEnCours : e['code'] as String?,
       statut: statut,
       atteinteLe: DateTime.tryParse('${e['atteinte_le']}'),
       objectifs: <String>[
