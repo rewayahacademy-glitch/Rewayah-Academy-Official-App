@@ -101,9 +101,9 @@ List<String> phrasesPaiementAVerifier(PaiementAVerifierFiche p) {
           rendu != null &&
           rendu.mineur > 0 &&
           compte != null)
-        // Conteste, l'argent compte a quitte le solde : « encore sur le solde »
-        // serait faux.
-        if (!p.conteste)
+        // Conteste ou perdu, l'argent compte a quitte le solde : « encore sur le
+        // solde » serait faux.
+        if (_soldeConteste(p) == null)
           v.compteRendu(rendu: _m(rendu), compte: _m(compte))
         else if (reste != null)
           v.traite(rendu: _m(rendu), compte: _m(compte), reste: _m(reste)),
@@ -237,6 +237,8 @@ class PaiementsAVerifierFiche extends ConsumerWidget {
   String _cloreAide(PaiementAVerifierFiche p) {
     final v = t.admin.ficheEleve.paiement.aVerifier;
     if (!p.ouvert) return v.cloreAideDouble;
+    // Contestation perdue : le mois est deja a payer, clore n'y change rien.
+    if (p.contestation?.statut == 'perdu') return v.cloreAideSansDette;
     // La somme que l'eleve doit, quand le serveur la donne ; sinon son etat.
     final bool redevient = switch (p.situation.aJour) {
       null => redevientAPayer,

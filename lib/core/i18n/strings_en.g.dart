@@ -10367,8 +10367,8 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get litigeOuvertAVerifierDirection => 'A family is disputing a payment that is being checked. See the student\'s file.';
 	@override String get litigeClosGagne => 'The dispute is closed: the bank ruled in the academy\'s favour.';
 	@override String get litigeClosPerdu => 'The dispute is closed: the payment is refunded, the fees go to the household balance.';
-	@override String get litigeClosAVerifier => 'The dispute is closed: the bank took back the money from this payment.';
-	@override String get litigeClosAVerifierFrais => 'The dispute is closed: the bank took back the money from this payment, and the fees go to the household balance.';
+	@override String get litigeClosAVerifier => 'The dispute is closed: the bank took back money from this payment.';
+	@override String get litigeClosAVerifierFrais => 'The dispute is closed: the bank took back money from this payment, and the fees go to the household balance.';
 	@override String get litigeClosDirection => 'A payment dispute is closed.';
 	@override String get litigeClosAVerifierDirection => 'The dispute over a payment being checked is closed. See the student\'s file.';
 	@override String get enseignantAffecteSoi => 'A teacher has been assigned to your class.';
@@ -27608,7 +27608,8 @@ class _Traductions$adulte$recharge$resultat$en extends Traductions$adulte$rechar
 	@override String get verifieTitre => 'This payment has been checked';
 	@override String get verifieCompte => 'This payment has been added to your balance.';
 	@override String get verifieRendu => 'This payment has been refunded to you.';
-	@override String get verifieReprise => 'Your bank took back the money from this payment.';
+	@override String get verifieReprise => 'Your bank took back money from this payment.';
+	@override String get repriseTitre => 'The dispute over this payment is closed';
 	@override String get contesteTitre => 'This payment is being disputed with the bank';
 	@override String get contestePhrase => 'It is not added to your balance while the bank is deciding.';
 	@override String get annuleTitre => 'Payment cancelled';
@@ -36062,7 +36063,7 @@ class _Traductions$admin$ficheEleve$paiement$aVerifier$en extends Traductions$ad
 	@override String get soldeInchange => 'No balance was changed.';
 	@override String get sortiDuSolde => 'That money is no longer on the balance.';
 	@override String get compterConteste => 'Until the bank has decided, it can be neither added to the balance nor closed.';
-	@override String get comptePerdu => 'The bank took this money back, so it can no longer be added to the balance.';
+	@override String get comptePerdu => 'After a lost dispute, this payment can no longer be added to the balance.';
 	@override String get compterInconnu => 'The amount received is unknown, so it cannot be added to the balance.';
 	@override String contesteGagne({required Object le}) => 'Dispute won on ${le}.';
 	@override String enquete({required Object le, required Object montant}) => 'The bank has been asking about this payment since ${le} (${montant}).';
@@ -39384,7 +39385,7 @@ class _Traductions$admin$ficheEleve$paiement$aVerifier$refus$en extends Traducti
 	// Translations
 	@override String get droits => 'Only the management can close this payment.';
 	@override String get motif => 'Write a reason, 5 to 500 characters long.';
-	@override String get contestation => 'The family is disputing this payment with its bank, or the bank took the money back, so it cannot be added to the balance.';
+	@override String get contestation => 'The family is disputing this payment with its bank, or the bank took money back from it, so it cannot be added to the balance.';
 	@override String get clotureContestee => 'The family is disputing this payment: wait for the bank\'s decision, then close it.';
 	@override String get introuvable => 'This payment no longer needs checking.';
 	@override String get autreFamille => 'This reference belongs to another family.';

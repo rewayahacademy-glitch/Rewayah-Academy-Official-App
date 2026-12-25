@@ -899,6 +899,70 @@ void main() {
       expect(find.byKey(PaiementsAVerifierFiche.cleClore('c1')), findsNothing);
     });
 
+    testWidgets('perdue pour une partie, cas ouvert : « Clore » reste, pas « '
+        'Compter » ; seule la somme reprise est dite', (
+      WidgetTester tester,
+    ) async {
+      final Map<String, dynamic> cas = <String, dynamic>{
+        ..._ouvert,
+        'issue': 'contestation_perdue',
+        'peut_etre_compte': false,
+        'refus_compte': 'contestation',
+        'a_jour': false,
+        'reste_a_payer_mineur': 5500,
+        'reste_a_payer_devise': 'USD',
+        'contestation': const <String, dynamic>{
+          'statut': 'perdu',
+          'montant_mineur': 1500,
+          'devise': 'USD',
+          'ouvert_le': '2026-12-24T10:00:00Z',
+          'clos_le': '2026-12-25T10:00:00Z',
+        },
+      };
+      await _monter(tester, _Port(<Map<String, dynamic>>[cas]));
+      expect(
+        find.byKey(PaiementsAVerifierFiche.cleClore('c1')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(PaiementsAVerifierFiche.cleCompter('c1')),
+        findsNothing,
+      );
+      expect(find.text(v.cloreAideSansDette), findsOneWidget);
+      expect(
+        phrasesPaiementAVerifier(PaiementAVerifierFiche.depuisJson(cas)!)
+            .join('\n'),
+        allOf(
+          matches(RegExp(r'la banque a repris 15\D')),
+          contains(v.comptePerdu),
+          isNot(contains("a repris l'argent")),
+          isNot(contains('cet argent')),
+          isNot(contains('rembours')),
+        ),
+      );
+    });
+
+    test('perdue pour une partie, clos avec un motif : le motif reste dit', () {
+      expect(
+        _phrases(const <String, dynamic>{
+          'clos_le': '2026-12-25T10:00:00Z',
+          'clos_comment': 'motif',
+          'clos_motif': 'Vu avec la famille',
+          'issue': 'contestation_perdue',
+          'contestation': <String, dynamic>{
+            'statut': 'perdu',
+            'montant_mineur': 1500,
+            'devise': 'USD',
+            'ouvert_le': '2026-12-24T10:00:00Z',
+          },
+        }),
+        allOf(
+          contains('Vu avec la famille'),
+          isNot(contains("a repris l'argent")),
+        ),
+      );
+    });
+
     testWidgets('une question devenue contestation : le dossier relu ne garde '
         'ni l ancienne phrase ni « Clore »', (WidgetTester tester) async {
       Map<String, dynamic> cas(String statut) => <String, dynamic>{

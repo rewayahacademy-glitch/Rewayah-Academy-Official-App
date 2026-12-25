@@ -740,7 +740,11 @@ class _ContenuResultat extends ConsumerWidget {
           EtatPaiement.verifie => (
             icone: AppIcons.succes,
             ton: TonEtat.accent,
-            titre: r.verifieTitre,
+            // Perdue pour une partie, la direction n'a pas toujours clos : la
+            // verification n'est pas dite terminee.
+            titre: suivi.verification?.issue == 'contestation_perdue'
+                ? r.repriseTitre
+                : r.verifieTitre,
             phrase: _phraseVerifie(suivi.verification),
           ),
           EtatPaiement.annule => (

@@ -701,6 +701,10 @@ void main() {
     await _taper(tester, find.byKey(ResultatRechargePage.actualiserKey));
     expect(find.text(r.contesteTitre), findsNothing);
     expect(find.textContaining(r.verifieReprise), findsOneWidget);
+    // Peut-etre une partie seulement, et le cas encore ouvert chez la direction.
+    expect(r.verifieReprise, contains("de l'argent sur ce paiement"));
+    expect(find.text(r.repriseTitre), findsOneWidget);
+    expect(find.text(r.verifieTitre), findsNothing);
     expect(find.byKey(ResultatRechargePage.actualiserKey), findsNothing);
   });
 

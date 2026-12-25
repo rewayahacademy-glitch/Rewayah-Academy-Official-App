@@ -21561,11 +21561,11 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'La contestation est close : le paiement est remboursé, les frais vont au solde du foyer.'
 	String get litigeClosPerdu => 'La contestation est close : le paiement est remboursé, les frais vont au solde du foyer.';
 
-	/// fr: 'La contestation est close : la banque a repris l'argent de ce paiement.'
-	String get litigeClosAVerifier => 'La contestation est close : la banque a repris l\'argent de ce paiement.';
+	/// fr: 'La contestation est close : la banque a repris de l'argent sur ce paiement.'
+	String get litigeClosAVerifier => 'La contestation est close : la banque a repris de l\'argent sur ce paiement.';
 
-	/// fr: 'La contestation est close : la banque a repris l'argent de ce paiement, et les frais vont au solde du foyer.'
-	String get litigeClosAVerifierFrais => 'La contestation est close : la banque a repris l\'argent de ce paiement, et les frais vont au solde du foyer.';
+	/// fr: 'La contestation est close : la banque a repris de l'argent sur ce paiement, et les frais vont au solde du foyer.'
+	String get litigeClosAVerifierFrais => 'La contestation est close : la banque a repris de l\'argent sur ce paiement, et les frais vont au solde du foyer.';
 
 	/// fr: 'Une contestation de paiement est close.'
 	String get litigeClosDirection => 'Une contestation de paiement est close.';
@@ -56440,8 +56440,11 @@ class Traductions$adulte$recharge$resultat$fr {
 	/// fr: 'Ce paiement vous a été remboursé.'
 	String get verifieRendu => 'Ce paiement vous a été remboursé.';
 
-	/// fr: 'Votre banque a repris l'argent de ce paiement.'
-	String get verifieReprise => 'Votre banque a repris l\'argent de ce paiement.';
+	/// fr: 'Votre banque a repris de l'argent sur ce paiement.'
+	String get verifieReprise => 'Votre banque a repris de l\'argent sur ce paiement.';
+
+	/// fr: 'La contestation de ce paiement est terminée'
+	String get repriseTitre => 'La contestation de ce paiement est terminée';
 
 	/// fr: 'Ce paiement est contesté auprès de la banque'
 	String get contesteTitre => 'Ce paiement est contesté auprès de la banque';
@@ -72236,8 +72239,8 @@ class Traductions$admin$ficheEleve$paiement$aVerifier$fr {
 	/// fr: 'Tant que la banque n'a pas tranché, il ne se compte pas sur le solde et ne se clôt pas.'
 	String get compterConteste => 'Tant que la banque n\'a pas tranché, il ne se compte pas sur le solde et ne se clôt pas.';
 
-	/// fr: 'La banque a repris cet argent : il ne se compte plus sur le solde.'
-	String get comptePerdu => 'La banque a repris cet argent : il ne se compte plus sur le solde.';
+	/// fr: 'Après une contestation perdue, ce paiement ne se compte plus sur le solde.'
+	String get comptePerdu => 'Après une contestation perdue, ce paiement ne se compte plus sur le solde.';
 
 	/// fr: 'La somme reçue est inconnue : elle ne se compte pas sur le solde.'
 	String get compterInconnu => 'La somme reçue est inconnue : elle ne se compte pas sur le solde.';
@@ -78402,8 +78405,8 @@ class Traductions$admin$ficheEleve$paiement$aVerifier$refus$fr {
 	/// fr: 'Écrivez un motif, de 5 à 500 caractères.'
 	String get motif => 'Écrivez un motif, de 5 à 500 caractères.';
 
-	/// fr: 'La famille conteste ce paiement auprès de sa banque, ou la banque a repris l'argent : il ne se compte pas sur le solde.'
-	String get contestation => 'La famille conteste ce paiement auprès de sa banque, ou la banque a repris l\'argent : il ne se compte pas sur le solde.';
+	/// fr: 'La famille conteste ce paiement auprès de sa banque, ou la banque a repris de l'argent dessus : il ne se compte pas sur le solde.'
+	String get contestation => 'La famille conteste ce paiement auprès de sa banque, ou la banque a repris de l\'argent dessus : il ne se compte pas sur le solde.';
 
 	/// fr: 'La famille conteste ce paiement : attendez la décision de la banque, puis clôturez.'
 	String get clotureContestee => 'La famille conteste ce paiement : attendez la décision de la banque, puis clôturez.';

@@ -4050,8 +4050,8 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String get litigeOuvertAVerifierDirection => 'أسرة تعترض على دفعة بحاجة إلى التحقق. راجعوا ملف الطالب.';
 	@override String get litigeClosGagne => 'أُغلق الاعتراض: حكم البنك لصالح الأكاديمية.';
 	@override String get litigeClosPerdu => 'أُغلق الاعتراض: استُردت الدفعة، وتُضاف الرسوم إلى رصيد الأسرة.';
-	@override String get litigeClosAVerifier => 'أُغلق الاعتراض: استعاد البنك مال هذه الدفعة.';
-	@override String get litigeClosAVerifierFrais => 'أُغلق الاعتراض: استعاد البنك مال هذه الدفعة، وتُضاف الرسوم إلى رصيد الأسرة.';
+	@override String get litigeClosAVerifier => 'أُغلق الاعتراض: استعاد البنك مالا من هذه الدفعة.';
+	@override String get litigeClosAVerifierFrais => 'أُغلق الاعتراض: استعاد البنك مالا من هذه الدفعة، وتُضاف الرسوم إلى رصيد الأسرة.';
 	@override String get litigeClosDirection => 'أُغلق اعتراض على دفعة.';
 	@override String get litigeClosAVerifierDirection => 'أُغلق الاعتراض على دفعة بحاجة إلى التحقق. راجعوا ملف الطالب.';
 	@override String get enseignantAffecteSoi => 'تم تعيين معلم لفصلك.';
@@ -29381,7 +29381,8 @@ class _Traductions$adulte$recharge$resultat$ar extends Traductions$adulte$rechar
 	@override String get verifieTitre => 'انتهى التحقق من هذه الدفعة';
 	@override String get verifieCompte => 'أُضيفت هذه الدفعة إلى رصيدك.';
 	@override String get verifieRendu => 'رُدّت إليك هذه الدفعة.';
-	@override String get verifieReprise => 'استعاد بنكك مال هذه الدفعة.';
+	@override String get verifieReprise => 'استعاد بنكك مالا من هذه الدفعة.';
+	@override String get repriseTitre => 'انتهى الاعتراض على هذه الدفعة';
 	@override String get contesteTitre => 'هذه الدفعة محل اعتراض لدى البنك';
 	@override String get contestePhrase => 'لا تُضاف إلى رصيدك ما دام البنك لم يحسم الاعتراض.';
 	@override String get annuleTitre => 'أُلغيت الدفعة';
@@ -37489,7 +37490,7 @@ class _Traductions$admin$ficheEleve$paiement$aVerifier$ar extends Traductions$ad
 	@override String get soldeInchange => 'لم يتغير أي رصيد.';
 	@override String get sortiDuSolde => 'لم يعد هذا المال في الرصيد.';
 	@override String get compterConteste => 'ما دام البنك لم يحسم الاعتراض، لا تُضاف هذه الدفعة إلى الرصيد ولا يُغلق ملفها.';
-	@override String get comptePerdu => 'استعاد البنك هذا المال، فلا يُضاف إلى الرصيد.';
+	@override String get comptePerdu => 'بعد خسارة الاعتراض، لا تُضاف هذه الدفعة إلى الرصيد.';
 	@override String get compterInconnu => 'المبلغ الذي وصل غير معروف، فلا يُضاف إلى الرصيد.';
 	@override String contesteGagne({required Object le}) => 'حُسم الاعتراض لصالحنا في ⁨${le}⁩.';
 	@override String enquete({required Object le, required Object montant}) => 'يستفسر البنك عن هذه الدفعة منذ ⁨${le}⁩ (⁨${montant}⁩).';
@@ -40574,7 +40575,7 @@ class _Traductions$admin$ficheEleve$paiement$aVerifier$refus$ar extends Traducti
 	// Translations
 	@override String get droits => 'الإدارة وحدها تغلق ملف هذه الدفعة.';
 	@override String get motif => 'اكتبوا سببا من 5 إلى 500 حرف.';
-	@override String get contestation => 'تعترض الأسرة على هذه الدفعة لدى بنكها، أو استعاد البنك المال، فلا تُضاف إلى الرصيد.';
+	@override String get contestation => 'تعترض الأسرة على هذه الدفعة لدى بنكها، أو استعاد البنك مالا منها، فلا تُضاف إلى الرصيد.';
 	@override String get clotureContestee => 'تعترض الأسرة على هذه الدفعة: انتظروا قرار البنك، ثم أغلقوا الملف.';
 	@override String get introuvable => 'لم تعد هذه الدفعة بحاجة إلى التحقق.';
 	@override String get autreFamille => 'هذا المرجع يخص أسرة أخرى.';
