@@ -1,11 +1,13 @@
 import 'dart:io' show SocketException;
 
-import 'package:flutter/widgets.dart' show Size, SizedBox;
+import 'package:flutter/widgets.dart'
+    show Directionality, Size, SizedBox, TextDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderContainer, ProviderScope, Ref;
 // `Override` n'est pas exporte par l'entree principale de Riverpod 3.
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_groupe/demonstration_groupes.dart';
@@ -16,6 +18,7 @@ import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
 import 'package:rewayah_academy/core/tc_horloge/demonstration_horloge.dart';
 import 'package:rewayah_academy/core/tc_horloge/horloge_vivante.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
@@ -120,6 +123,56 @@ void main() {
         relire: (ProviderContainer c) => c.invalidate(mesGroupesProvider),
       );
     });
+  });
+
+  // CAPTURE_DIR=... : la panne qui dure, « Lu à 14:05 » et « Réessayer ».
+  group('captures, relecture ratee', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      testWidgets('lu a, ${langue.languageCode}', (WidgetTester tester) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        bool panne = false;
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: langue == AppLocale.ar
+                ? TextDirection.rtl
+                : TextDirection.ltr,
+            child: hoteTcA(
+              Directionality(
+                textDirection: langue == AppLocale.ar
+                    ? TextDirection.rtl
+                    : TextDirection.ltr,
+                child: const MesGroupesPage(),
+              ),
+              surcharges: <Override>[
+                ...surchargesDemonstration(),
+                mesGroupesProvider.overrideWith((Ref _) async {
+                  if (panne) throw const SocketException('reseau');
+                  return GroupesDemonstrationLocale().mesGroupes();
+                }),
+              ],
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        panne = true;
+        ProviderScope.containerOf(tester.element(find.byType(MesGroupesPage)))
+            .invalidate(mesGroupesProvider);
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(AppDelais.lectureAncienne);
+        await tester.pump();
+        await tester.pump();
+        expect(find.byKey(LectureAncienne.cle), findsOneWidget);
+        await capturerVue(tester, 'lu-a-390-${langue.languageCode}');
+      });
+    }
   });
 
   testWidgets('la liste montre les groupes du jeu de demonstration', (
