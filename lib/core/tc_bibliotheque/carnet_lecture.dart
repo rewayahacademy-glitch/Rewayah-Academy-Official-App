@@ -146,6 +146,9 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
     return const CarnetLecture();
   }
 
+  /// Fini quand l'appareil a dit ce qu'il garde.
+  Future<void> get surAppareil => _appareil.future;
+
   bool _vaut(int tour) =>
       ref.mounted && tour == _tour && ref.read(_compteProvider) == _compte;
 
@@ -639,7 +642,7 @@ class LectureOuverte {
       autre.ressource == ressource && autre._enfant == _enfant;
 
   /// Fini quand l'appareil a dit ce qu'il garde.
-  Future<void> get surAppareil => _carnet._appareil.future;
+  Future<void> get surAppareil => _carnet.surAppareil;
 
   /// Fini quand on en sait assez pour ouvrir : le compte a repondu, ou l'attente
   /// a dure ce qu'elle peut. Courte quand l'appareil sait deja ou l'on en est.

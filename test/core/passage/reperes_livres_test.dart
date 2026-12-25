@@ -1,0 +1,110 @@
+// Les reperes de nos livres sont ceux des pages : chaque page de chaque livre,
+// dans les trois tailles, dit une lecon et des lignes qui existent, et aucune
+// ligne ne manque. La table recopiee en base est la meme.
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/livres/ressource_livre.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
+import 'package:rewayah_academy/core/passage/reperes_livres.g.dart';
+
+import '../../support/livres_du_site.dart';
+
+LivreLu _lu(VoletLivre v) => LivreLu.depuisJson(
+  jsonDecode(
+    utf8.decode(
+      fichiersDuSite[(v.etat.ressource!.source as SourceWeb).chemin]!,
+    ),
+  ) as Map<String, Object?>,
+);
+
+void main() {
+  for (final AgeLivre age in AgeLivre.values) {
+    test('« Apprendre a lire », ${age.name} : chaque ligne de chaque page', () {
+      final ReglageLivre reglage = ReglageLivre(age: age);
+      final Map<String, Set<int>> vues = <String, Set<int>>{};
+      final List<String> ordre = <String>[];
+      for (final VoletLivre v in reglage.plan(LivreClasse.apprendre).ouverts) {
+        final LivreLu lu = _lu(v);
+        final List<String> codes = codesDesLecons[v.partie]!;
+        expect(codes, hasLength(lu.chapitres('').length));
+        for (int n = 1; n <= v.etat.pages; n++) {
+          final LieuLivre l = lu.page('', n).lieu;
+          final String code = codes[l.chapitre - 1];
+          // Le code imprime dans la table du livre, quand il y en a un.
+          final String? imprime = lu.chapitres('')[l.chapitre - 1].code;
+          if (imprime != null) expect(imprime, code, reason: '$v page $n');
+          if (ordre.lastOrNull != code) ordre.add(code);
+          vues.putIfAbsent(code, () => <int>{}).addAll(<int>[
+            for (int i = l.debut; i <= l.fin; i++) i,
+          ]);
+        }
+      }
+      final List<Repere> reperes =
+          reperesDesLivres[LivreClasse.apprendre]!.values.last;
+      // Le meme ordre que les pages, sans les annonces ni les fins de chapitre.
+      expect(
+        <String>[
+          for (final String c in ordre)
+            if (!RegExp(r'^(O|[CF]\d+)$').hasMatch(c)) c,
+        ],
+        <String>[for (final (String ou, _) in reperes) ou],
+      );
+      for (final (String ou, int rangs) in reperes) {
+        if (rangs == 1 && vues[ou]!.length > 1) {
+          // Il se prend entier : le tableau des lettres, celui des sourates, un
+          // petit texte.
+          expect(ou, matches(r'^(A|S|T\d+)$'));
+          continue;
+        }
+        expect(vues[ou], <int>{for (int i = 1; i <= rangs; i++) i}, reason: ou);
+      }
+    });
+  }
+
+  test('un livre dessine : un repere par page, le meme a tout age', () {
+    for (final LivreClasse livre in LivreClasse.values.where(
+      (LivreClasse l) => l.dessine,
+    )) {
+      final PartieLivre partie = livre.parties.single;
+      final List<Repere> reperes = reperesDesLivres[livre]!.values.last;
+      expect(codesDesPages[partie], <String>[
+        for (final (String ou, _) in reperes) ou,
+      ]);
+      for (final AgeLivre age in AgeLivre.values) {
+        for (final bool femme in <bool>[false, true]) {
+          expect(
+            ReglageLivre(age: age, femme: femme).plan(livre).pages,
+            reperes.length,
+            reason: '${livre.name} ${age.name}',
+          );
+        }
+      }
+      expect(momentsDesPages[partie], hasLength(reperes.length));
+    }
+  });
+
+  test('la table de la base est la meme', () {
+    const Map<String, LivreClasse> familles = <String, LivreClasse>{
+      'lire': LivreClasse.apprendre,
+      'ablutions': LivreClasse.ablutions,
+      'priere': LivreClasse.priere,
+      'invocations': LivreClasse.invocations,
+    };
+    final List<String> lignes = File('tool/reperes_des_livres.csv')
+        .readAsLinesSync();
+    expect(lignes.first, 'famille,edition,ordre,ou,rangs');
+    expect(lignes.skip(1).toList(), <String>[
+      for (final MapEntry<String, LivreClasse> f in familles.entries)
+        for (final MapEntry<int, List<Repere>> e
+            in reperesDesLivres[f.value]!.entries)
+          for (final (int i, (String ou, int rangs)) in e.value.indexed)
+            '${f.key},${e.key},${i + 1},$ou,$rangs',
+    ]);
+    // Le juz 'Amma en grands mots a les reperes du Coran.
+    expect(reperesDesLivres.containsKey(LivreClasse.coran), isFalse);
+  });
+}

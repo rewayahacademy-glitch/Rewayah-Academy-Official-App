@@ -214,26 +214,19 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   /// apres y mene, et la page qu'on voyait reste a un geste.
   ///
   /// La premiere fois, l'age et la personne sont ceux du profil, sans rien
-  /// redemander ; pour un adulte, la lecture et le sens sous l'arabe (un enfant
-  /// apprend a lire l'arabe, il les demande).
+  /// redemander ([reglageDeLaLecture]).
   void _asseoir({bool ouvrir = false}) {
     if (!mounted || (_ici == null && !ouvrir)) return;
     final LectureDe lecture = _lecture.lecture;
-    final ReglageLivre? garde = ReglageLivre.depuis(lecture.mode);
-    final AgeLivre taille =
-        AgeLivre.depuis(lecture.age) ??
-        (lecture.id == null ? _repli : AgeLivre.enfants);
-    final ReglageLivre reglage =
-        garde ??
-        ReglageLivre(
-          age: taille,
-          femme: lecture.femme ?? false,
-          lecture: taille == AgeLivre.adultes,
-        );
+    final ReglageLivre reglage = reglageDeLaLecture(
+      lecture,
+      repli: lecture.id == null ? _repli : AgeLivre.enfants,
+    );
     final PlaceLivre? place = _place;
     PlaceLivre? quittee;
     setState(() {
-      _choisi = garde != null || lecture.femme != null;
+      _choisi =
+          ReglageLivre.depuis(lecture.mode) != null || lecture.femme != null;
       if (_ouvert) {
         final EndroitDuLecteur ici = _ici!;
         if (reglage != (ici.demande ?? ici.reglage)) ici.choisir(reglage);

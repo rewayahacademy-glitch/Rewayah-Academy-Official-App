@@ -405,6 +405,30 @@ class AppPalette extends ThemeExtension<AppPalette> {
     ),
   );
 
+  /// Le passage d'un eleve, colorie sur la page (cahier par eleve, maquette
+  /// validee par le directeur le 25/12/2026) : le ton de l'interieur. L'encre du
+  /// texte y garde plus de 7:1 dans les deux themes.
+  AppColorPair get passage => estSombre
+      ? const AppColorPair(
+          background: Color(0xFF453A6B),
+          onBackground: Color(0xFFF5F2FA),
+        )
+      : const AppColorPair(
+          background: Color(0xFFD5BEFF),
+          onBackground: Color(0xFF110E20),
+        );
+
+  /// Son premier et son dernier endroit, plus soutenus que [passage].
+  AppColorPair get passageBout => estSombre
+      ? const AppColorPair(
+          background: Color(0xFF6A53AB),
+          onBackground: Color(0xFFF5F2FA),
+        )
+      : const AppColorPair(
+          background: Color(0xFFB790FF),
+          onBackground: Color(0xFF110E20),
+        );
+
   /// La bulle d'un message de soi, un violet de marque assez profond pour que
   /// le texte clair n'y « reflete » pas (effet de halo d'un blanc pur sur un
   /// violet vif), le texte etant un blanc legerement casse, jamais `#FFFFFF`.

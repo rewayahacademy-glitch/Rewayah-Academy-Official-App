@@ -6,7 +6,24 @@ import '../../core/preferences/preferences_locales.dart'
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/tc_bibliotheque/library_resource.dart' show PolitiqueAcces;
+import '../../core/tc_bibliotheque/ma_lecture.dart' show LectureDe;
 import '../tc_mushaf/preferences_mushaf.dart' show stockageMushafProvider;
+
+/// La taille et les dessins de [lecture] : ceux que la personne a choisis, ou ceux
+/// de son profil, [repli] quand il ne dit pas son age. Pour un adulte, la lecture
+/// et le sens sous l'arabe ; un enfant apprend a lire l'arabe, il les demande.
+ReglageLivre reglageDeLaLecture(
+  LectureDe lecture, {
+  AgeLivre repli = AgeLivre.enfants,
+}) {
+  final AgeLivre taille = AgeLivre.depuis(lecture.age) ?? repli;
+  return ReglageLivre.depuis(lecture.mode) ??
+      ReglageLivre(
+        age: taille,
+        femme: lecture.femme ?? false,
+        lecture: taille == AgeLivre.adultes,
+      );
+}
 
 /// Ce que l'appareil retient des livres de classe pour la personne connectee :
 /// les livres que le serveur lui a deja ouverts (pour les relire sans reseau),
