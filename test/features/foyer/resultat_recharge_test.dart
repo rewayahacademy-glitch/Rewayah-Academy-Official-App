@@ -245,7 +245,7 @@ void _aucunSucces() {
 void main() {
   final String c1 = Routes.resultatRechargePour('c1');
 
-  group('les huit etats, tels que le port les rend', () {
+  group('les neuf etats, tels que le port les rend', () {
     for (final EtatPaiement etat in EtatPaiement.values) {
       testWidgets(etat.name, (WidgetTester tester) async {
         await _monter(
@@ -407,6 +407,11 @@ void main() {
               find.byKey(ResultatRechargePage.changerMoyenKey),
               findsOneWidget,
             );
+            expect(find.byKey(ResultatRechargePage.revenirKey), findsOneWidget);
+            _aucunSucces();
+          case EtatPaiement.aVerifier:
+            expect(find.text(r.aVerifierTitre), findsOneWidget);
+            expect(find.byKey(ResultatRechargePage.reessayerKey), findsNothing);
             expect(find.byKey(ResultatRechargePage.revenirKey), findsOneWidget);
             _aucunSucces();
           case EtatPaiement.annule:
@@ -760,15 +765,19 @@ void main() {
   });
 
   group('production, hors ligne, erreur, vide', () {
-    testWidgets('production : le suivi se dit indisponible', (
+    testWidgets('aucun service de paiement, une commande dans l adresse : une '
+        'lecture manquee, jamais « aucun paiement »', (
       WidgetTester tester,
     ) async {
       await _monter(tester, depart: c1, avecFinances: false);
       final EtatSysteme e = tester.widget<EtatSysteme>(
         find.byType(EtatSysteme),
       );
-      expect(e.nature, NatureEtat.indisponible);
-      expect(e.dependance, 'FI-BR-06');
+      expect(e.nature, NatureEtat.echecServeur);
+      expect(
+        find.text(t.adulte.recharge.resultat.lectureEchecPhrase),
+        findsOneWidget,
+      );
       _aucunSucces();
     });
 

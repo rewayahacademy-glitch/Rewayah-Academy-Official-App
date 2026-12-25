@@ -120,3 +120,54 @@ abstract interface class SourceFormulairePaiement {
   /// personne.
   void signalerFormulaire(String commandeId, String etape, String message);
 }
+
+/// Ce qu'on sait d'un paiement presse dans le formulaire de Stripe.
+enum IssueConfirmation {
+  /// Stripe a accepte le paiement.
+  paye,
+
+  /// Stripe a repondu et refuse : rien n'est paye.
+  refuse,
+
+  /// Rien n'est parti chez Stripe : rien n'est paye.
+  nonEnvoye,
+
+  /// La demande est partie, sa reponse manque : le paiement est peut-etre fait.
+  incertain,
+}
+
+/// Presse « Payer » : [preparer], puis [confirmer] chez Stripe. Une erreur
+/// avant le depart ne coute rien ; une erreur apres ne prouve rien, et ne se dit
+/// jamais « rien n'a ete paye ».
+Future<({IssueConfirmation issue, String? message, Object? erreur})>
+confirmerPaiement({
+  required Future<void> Function() preparer,
+  required Future<({String? type, String? message})> Function() confirmer,
+}) async {
+  final Future<({String? type, String? message})> reponse;
+  try {
+    await preparer();
+    // Une erreur levee ici, avant toute attente, n'a rien envoye.
+    reponse = confirmer();
+  } on Object catch (e) {
+    return (issue: IssueConfirmation.nonEnvoye, message: null, erreur: e);
+  }
+  try {
+    final ({String? type, String? message}) r = await reponse;
+    return switch (r.type) {
+      'success' => (issue: IssueConfirmation.paye, message: null, erreur: null),
+      'error' => (
+        issue: IssueConfirmation.refuse,
+        message: r.message,
+        erreur: null,
+      ),
+      _ => (
+        issue: IssueConfirmation.incertain,
+        message: null,
+        erreur: 'reponse inconnue : ${r.type}',
+      ),
+    };
+  } on Object catch (e) {
+    return (issue: IssueConfirmation.incertain, message: null, erreur: e);
+  }
+}

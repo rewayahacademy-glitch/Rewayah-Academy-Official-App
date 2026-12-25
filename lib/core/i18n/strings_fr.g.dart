@@ -26004,8 +26004,8 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Vérifier à nouveau'
 	String get montantChangeAction => 'Vérifier à nouveau';
 
-	/// fr: 'Voici le montant à jour. Rien n'a été payé.'
-	String get montantChangeAJour => 'Voici le montant à jour. Rien n\'a été payé.';
+	/// fr: 'Voici le montant à jour.'
+	String get montantChangeAJour => 'Voici le montant à jour.';
 
 	/// fr: 'Ce montant ne peut pas être payé pour l'instant.'
 	String get refusTitre => 'Ce montant ne peut pas être payé pour l\'instant.';
@@ -55811,6 +55811,12 @@ class Traductions$adulte$recharge$resultat$fr {
 	/// fr: 'Changer de moyen de paiement'
 	String get changerMoyen => 'Changer de moyen de paiement';
 
+	/// fr: 'Votre paiement est à vérifier'
+	String get aVerifierTitre => 'Votre paiement est à vérifier';
+
+	/// fr: 'Ne payez pas une seconde fois : la direction vérifie ce paiement.'
+	String get aVerifierPhrase => 'Ne payez pas une seconde fois : la direction vérifie ce paiement.';
+
 	/// fr: 'Paiement annulé'
 	String get annuleTitre => 'Paiement annulé';
 
@@ -55837,12 +55843,6 @@ class Traductions$adulte$recharge$resultat$fr {
 
 	/// fr: 'Cette adresse ne désigne aucune commande. Revenez aux paiements du foyer pour retrouver vos recharges.'
 	String get videPhrase => 'Cette adresse ne désigne aucune commande. Revenez aux paiements du foyer pour retrouver vos recharges.';
-
-	/// fr: 'Suivi du paiement pas encore disponible'
-	String get indisponibleTitre => 'Suivi du paiement pas encore disponible';
-
-	/// fr: 'L'état des paiements n'est pas encore disponible dans l'application. Aucun paiement n'a été effectué ici.'
-	String get indisponiblePhrase => 'L\'état des paiements n\'est pas encore disponible dans l\'application. Aucun paiement n\'a été effectué ici.';
 
 	/// fr: 'L'état du paiement n'a pas pu être lu.'
 	String get lectureEchecTitre => 'L\'état du paiement n\'a pas pu être lu.';
@@ -72878,8 +72878,8 @@ class Traductions$adulte$recharge$source$motifs$fr {
 	/// fr: 'Le paiement a été refusé par la banque ou la carte. Rien n'a été prélevé.'
 	String get paiementRefuse => 'Le paiement a été refusé par la banque ou la carte. Rien n\'a été prélevé.';
 
-	/// fr: 'Le montant reçu ne correspond pas au montant demandé. Rien n'a été enregistré : la direction vérifie avec le prestataire.'
-	String get montantIncoherent => 'Le montant reçu ne correspond pas au montant demandé. Rien n\'a été enregistré : la direction vérifie avec le prestataire.';
+	/// fr: 'Le montant reçu ne correspond pas au montant demandé.'
+	String get montantIncoherent => 'Le montant reçu ne correspond pas au montant demandé.';
 
 	/// fr: 'La page de paiement a expiré avant le paiement. Rien n'a été prélevé.'
 	String get sessionExpiree => 'La page de paiement a expiré avant le paiement. Rien n\'a été prélevé.';

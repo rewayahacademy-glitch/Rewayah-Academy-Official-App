@@ -30,6 +30,10 @@ enum EtatPaiement {
   /// Le paiement a echoue (`failed`) : la selection est gardee.
   echec,
 
+  /// L'argent est arrive, mais pas le montant demande (`failed`,
+  /// `montant_incoherent`) : la direction verifie, et rien ne se repaie.
+  aVerifier,
+
   /// Le paiement a ete annule (`cancelled`).
   annule,
 
