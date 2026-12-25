@@ -13296,6 +13296,8 @@
         "integrite": "Le fichier reçu n'est pas celui attendu\u00a0; il n'a pas été utilisé. Réessaie\u00a0; si rien ne change, dis-le à ton enseignant.",
         "serveurEleveVous": "L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, dites-le à votre enseignant.",
         "integriteEleveVous": "Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.",
+        "serveurEnseignant": "L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.",
+        "integriteEnseignant": "Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.",
         "inconnue": "Réessaie.",
         "inconnueVous": "Réessayez.",
         "horsLigne": "Les pages déjà ouvertes restent lisibles. Celle-ci s'ouvrira d'elle-même quand le réseau reviendra.",
@@ -24943,6 +24945,12 @@
     "fin": "Fin",
     "bout": "{bout}\u00a0: {ou}",
     "aideVersets": "Glissez un des deux ronds, ou touchez un verset.",
-    "aideLignes": "Glissez un des deux ronds, ou touchez une ligne."
+    "aideLignes": "Glissez un des deux ronds, ou touchez une ligne.",
+    "aCommence": "A commencé à",
+    "sEstArrete": "S'est arrêté à",
+    "finVerset": "Touchez le verset où l'élève s'est arrêté.",
+    "finLigne": "Touchez la ligne où l'élève s'est arrêté.",
+    "autreSourate": "Choisir une autre sourate",
+    "ouCommence": "Où l'élève a-t-il commencé ?"
   }
 }

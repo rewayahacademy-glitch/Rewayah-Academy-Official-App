@@ -28,7 +28,7 @@ extension MotsDuPassage on Passage {
                 premier: debut.rang,
                 dernier: fin.rang,
               ),
-      _ when lieu.isEmpty => _majuscule(plage),
+      _ when lieu.isEmpty => enTeteDePhrase(plage),
       _ when plage.isEmpty => lieu,
       _ => '$lieu, $plage',
     };
@@ -82,6 +82,11 @@ extension MotsDuPassage on Passage {
       _Unite.page => t.passage.page(n: n),
     };
   }
+
+  /// Un bout de ce passage : comme [borneEnMots], avec son lieu quand le passage
+  /// va d'un lieu a l'autre : « Sourate An-Naba', verset 40 ».
+  String boutEnMots(Borne bout) =>
+      _croise(fin ?? debut) ? _entier(bout) : borneEnMots(bout);
 
   /// Vrai quand on choisit des versets ; faux : des lignes, des pages.
   bool get enVersets => _unite(debut) == _Unite.verset;
@@ -159,7 +164,8 @@ extension MotsDuPassage on Passage {
   }
 }
 
-String _majuscule(String s) =>
+/// [s] en tete de phrase : « Verset 6 ».
+String enTeteDePhrase(String s) =>
     s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
 enum _Nature { coran, lire, dessine, document }

@@ -20,7 +20,9 @@ import 'cadre_ornement.dart';
 
 /// La cle de la ligne [numero] d'une page (tests, captures).
 ValueKey<String> cleLigneMadina15(int numero) =>
-    ValueKey<String>('madina15-ligne-$numero');
+    ValueKey<String>('$_prefixeLigne$numero');
+
+const String _prefixeLigne = 'madina15-ligne-';
 
 /// Le corps de police sur lequel toute la page est composee, puis mise a
 /// l'echelle du cadre. Une page est un dessin : sa taille vient de la largeur
@@ -362,6 +364,7 @@ class PageMadina15 extends StatefulWidget {
     this.papier = false,
     this.bornesEnMarge = false,
     this.onVerset,
+    this.reperee = false,
     this.signet = false,
     this.enFace,
     super.key,
@@ -391,6 +394,10 @@ class PageMadina15 extends StatefulWidget {
   /// Un verset touche, avec le rectangle du mot touche (a l'ecran) ; `null` :
   /// la page ne reagit pas au toucher (salle).
   final void Function(String verset, Rect ancre)? onVerset;
+
+  /// Vrai : la page dit ou sont ses versets ([bandesDesVersets]), sans rien
+  /// faire du toucher. Vrai d'office avec [onVerset].
+  final bool reperee;
 
   /// S0.2d : la page prend TOUTE la [hauteur] donnee (salle au telephone, « une
   /// page A4 = un ecran de smartphone ») : l'interligne absorbe le reste, sans
@@ -613,7 +620,8 @@ class _EtatPageMadina15 extends State<PageMadina15> {
                                 palette: palette,
                                 encre: encre,
                                 surlignes: widget.versetsSurlignes,
-                                onVerset: widget.onVerset,
+                                reperee:
+                                    widget.reperee || widget.onVerset != null,
                               ),
                             },
                           ),
@@ -766,6 +774,75 @@ class _VersetTouche {
   final String verset;
 }
 
+/// Ou sont les versets de la page posee sous [page] ([PageMadina15.reperee]),
+/// dans le repere de [repere], son ancetre : pour chacun (`sourate:rang`), dans
+/// l'ordre de lecture, une bande par ligne ou il passe.
+///
+/// Une bande a la hauteur de sa ligne, et deux versets voisins se partagent
+/// l'espace qui les separe : aucun trou entre eux, ni pour le doigt ni pour la
+/// couleur. Se lit sur la page posee, jamais par un second calcul.
+Map<String, List<Rect>> bandesDesVersets(
+  BuildContext page, {
+  required RenderBox repere,
+}) {
+  final Map<String, List<Rect>> bandes = <String, List<Rect>>{};
+  Rect place(Element e) {
+    final RenderBox boite = e.renderObject! as RenderBox;
+    return MatrixUtils.transformRect(
+      boite.getTransformTo(repere),
+      Offset.zero & boite.size,
+    );
+  }
+
+  void ligne(Element e) {
+    final Rect toute = place(e);
+    final List<({String verset, Rect place})> versets =
+        <({String verset, Rect place})>[];
+    void mot(Element m) {
+      if (m.widget case MetaData(
+        metaData: _VersetTouche(:final String verset),
+      )) {
+        final Rect ici = place(m);
+        if (versets.isNotEmpty && versets.last.verset == verset) {
+          final Rect avant = versets.removeLast().place;
+          versets.add((verset: verset, place: avant.expandToInclude(ici)));
+        } else {
+          versets.add((verset: verset, place: ici));
+        }
+        return;
+      }
+      m.visitChildren(mot);
+    }
+
+    e.visitChildren(mot);
+    for (int i = 0; i < versets.length; i++) {
+      final Rect ici = versets[i].place;
+      // De droite a gauche : le verset d'avant est a droite.
+      final double droite = i == 0
+          ? ici.right
+          : (versets[i - 1].place.left + ici.right) / 2;
+      final double gauche = i == versets.length - 1
+          ? ici.left
+          : (ici.left + versets[i + 1].place.right) / 2;
+      bandes
+          .putIfAbsent(versets[i].verset, () => <Rect>[])
+          .add(Rect.fromLTRB(gauche, toute.top, droite, toute.bottom));
+    }
+  }
+
+  void visiter(Element e) {
+    final Key? cle = e.widget.key;
+    if (cle is ValueKey<String> && cle.value.startsWith(_prefixeLigne)) {
+      ligne(e);
+    } else {
+      e.visitChildren(visiter);
+    }
+  }
+
+  (page as Element).visitChildren(visiter);
+  return bandes;
+}
+
 /// Le rapport hauteur sur largeur d'une page sans hauteur imposee : il ne sert
 /// qu'a calibrer l'epaisseur du cadre (une page de Medine est environ deux
 /// fois plus haute que large).
@@ -787,10 +864,11 @@ class _LigneTexte extends StatelessWidget {
     required this.palette,
     required this.encre,
     required this.surlignes,
-    this.onVerset,
+    required this.reperee,
   });
 
-  final void Function(String verset, Rect ancre)? onVerset;
+  /// Vrai : chaque mot porte son verset ([PageMadina15.reperee]).
+  final bool reperee;
 
   final LigneMesureeMadina15 mesure;
   final double largeurLogique;
@@ -832,7 +910,7 @@ class _LigneTexte extends StatelessWidget {
           style: style,
           palette: palette,
           surligne: surlignes.contains(e.verset),
-          onVerset: onVerset,
+          repere: reperee,
         ),
     ];
     final Widget rangee = SizedBox(
@@ -866,10 +944,10 @@ class _Element extends StatelessWidget {
     required this.style,
     required this.palette,
     required this.surligne,
-    this.onVerset,
+    required this.repere,
   });
 
-  final void Function(String verset, Rect ancre)? onVerset;
+  final bool repere;
 
   final ElementLigneMadina15 element;
   final TextStyle style;
@@ -879,8 +957,7 @@ class _Element extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Widget dessin = _dessin();
-    final void Function(String verset, Rect ancre)? surVerset = onVerset;
-    if (surVerset == null) return dessin;
+    if (!repere) return dessin;
     // Le mot porte son verset ; le toucher est lu par la page
     // ([_EtatPageMadina15._surToucher]), une seule ecoute pour cent mots.
     return MetaData(

@@ -7459,6 +7459,24 @@ class Traductions$passage$fr {
 
 	/// fr: 'Glissez un des deux ronds, ou touchez une ligne.'
 	String get aideLignes => 'Glissez un des deux ronds, ou touchez une ligne.';
+
+	/// fr: 'A commencé à'
+	String get aCommence => 'A commencé à';
+
+	/// fr: 'S'est arrêté à'
+	String get sEstArrete => 'S\'est arrêté à';
+
+	/// fr: 'Touchez le verset où l'élève s'est arrêté.'
+	String get finVerset => 'Touchez le verset où l\'élève s\'est arrêté.';
+
+	/// fr: 'Touchez la ligne où l'élève s'est arrêté.'
+	String get finLigne => 'Touchez la ligne où l\'élève s\'est arrêté.';
+
+	/// fr: 'Choisir une autre sourate'
+	String get autreSourate => 'Choisir une autre sourate';
+
+	/// fr: 'Où l'élève a-t-il commencé ?'
+	String get ouCommence => 'Où l\'élève a-t-il commencé ?';
 }
 
 // Path: commun.langue
@@ -54586,6 +54604,12 @@ class Traductions$tc$coran$echecPage$fr {
 
 	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.'
 	String get integriteEleveVous => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, dites-le à votre enseignant.';
+
+	/// fr: 'L'académie a reçu votre demande mais n'a pas pu donner la page. Ce n'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.'
+	String get serveurEnseignant => 'L\'académie a reçu votre demande mais n\'a pas pu donner la page. Ce n\'est pas votre réseau. Réessayez dans un instant ; si rien ne change, prévenez la direction.';
+
+	/// fr: 'Le fichier reçu n'est pas celui attendu ; il n'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.'
+	String get integriteEnseignant => 'Le fichier reçu n\'est pas celui attendu ; il n\'a pas été utilisé. Réessayez ; si rien ne change, prévenez la direction.';
 
 	/// fr: 'Réessaie.'
 	String get inconnue => 'Réessaie.';

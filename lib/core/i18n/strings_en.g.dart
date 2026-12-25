@@ -3841,6 +3841,12 @@ class _Traductions$passage$en extends Traductions$passage$fr {
 	@override String bout({required Object bout, required Object ou}) => '${bout}: ${ou}';
 	@override String get aideVersets => 'Drag either of the two dots, or tap a verse.';
 	@override String get aideLignes => 'Drag either of the two dots, or tap a line.';
+	@override String get aCommence => 'Started at';
+	@override String get sEstArrete => 'Stopped at';
+	@override String get finVerset => 'Tap the verse where the student stopped.';
+	@override String get finLigne => 'Tap the line where the student stopped.';
+	@override String get autreSourate => 'Choose another surah';
+	@override String get ouCommence => 'Where did the student start?';
 }
 
 // Path: commun.langue
@@ -26655,6 +26661,8 @@ class _Traductions$tc$coran$echecPage$en extends Traductions$tc$coran$echecPage$
 	@override String get integrite => 'The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.';
 	@override String get serveurEleveVous => 'The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell your teacher.';
 	@override String get integriteEleveVous => 'The file received is not the expected one; it was not used. Try again; if nothing changes, tell your teacher.';
+	@override String get serveurEnseignant => 'The academy received your request but could not provide the page. It is not your network. Try again in a moment; if nothing changes, tell the management.';
+	@override String get integriteEnseignant => 'The file received is not the expected one; it was not used. Try again; if nothing changes, tell the management.';
 	@override String get inconnue => 'Try again.';
 	@override String get inconnueVous => 'Try again.';
 	@override String get horsLigne => 'Pages already opened stay readable. This one will open by itself when the network comes back.';
