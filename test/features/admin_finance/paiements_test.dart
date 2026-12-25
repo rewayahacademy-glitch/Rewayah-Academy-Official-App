@@ -58,6 +58,15 @@ const ElevePourPaiement _yasmine = ElevePourPaiement(
   resteAPayer: Montant(0, 'USD'),
 );
 
+const ElevePourPaiement _salma = ElevePourPaiement(
+  profilId: 'e3',
+  prenom: 'Salma',
+  nom: 'F2',
+  matricule: 'RA-26-7755',
+  resteAPayer: Montant(5500, 'USD'),
+  aVerifier: true,
+);
+
 /// L'etat financier rendu par le serveur.
 Map<String, dynamic> _finance({
   required String etat,
@@ -294,6 +303,31 @@ void main() {
   final p = t.admin.finance.pai;
 
   group('liste', () {
+    testWidgets('un paiement a verifier : ni « a regulariser » ni la somme, et '
+        'la saisie dit de donner sa reference', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _hote(
+          _Port(liste: const <ElevePourPaiement>[_bilal, _salma, _yasmine]),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final v = t.admin.ficheEleve.paiement.aVerifier;
+      final Finder ligne = find.byKey(PaiementsBloc.cleEleve('e3'));
+      expect(
+        find.descendant(of: ligne, matching: find.text(v.pastille)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: ligne, matching: find.textContaining('55')),
+        findsOneWidget,
+        reason: 'le matricule seul, jamais la somme',
+      );
+      // Le titre de sa section, puis sa ligne.
+      expect(find.text(v.pastille), findsNWidgets(2));
+      await _toucher(tester, ligne);
+      expect(find.text(v.saisieLibre), findsOneWidget);
+    });
+
     testWidgets('a regulariser puis a jour, montants rendus par la source', (
       WidgetTester tester,
     ) async {

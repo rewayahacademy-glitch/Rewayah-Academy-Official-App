@@ -12,6 +12,7 @@ RefusCloture? refusClotureDe(PostgrestException e) => switch (e.code) {
   '42501' => const RefusCloture(MotifRefusCloture.droits),
   '22023' => const RefusCloture(MotifRefusCloture.motif),
   'P0002' => const RefusCloture(MotifRefusCloture.introuvable),
+  'PV001' => const RefusCloture(MotifRefusCloture.contestation),
   _ => null,
 };
 

@@ -50,6 +50,9 @@ const Map<String, dynamic> _ouvert = <String, dynamic>{
   'clos_comment': null,
   'clos_par': null,
   'clos_motif': null,
+  'peut_etre_compte': true,
+  'refus_compte': null,
+  'issue': null,
 };
 
 PaiementAVerifierFiche _p([
@@ -63,7 +66,17 @@ String _phrases([Map<String, dynamic> change = const <String, dynamic>{}]) =>
     phrasesPaiementAVerifier(_p(change)).join('\n');
 
 class _Port implements PortFicheEleveDirection {
-  _Port(this.liste, {this.refus, this.attente});
+  _Port(
+    this.liste, {
+    this.refus,
+    this.attente,
+    this.etat = 'a_payer',
+    this.tranche = 'enfant',
+  });
+
+  final String tranche;
+
+  final String etat;
 
   final List<Map<String, dynamic>>? liste;
   final Object? refus;
@@ -75,18 +88,18 @@ class _Port implements PortFicheEleveDirection {
   Future<FicheEleveDirection?> lire(String eleveId) async {
     lectures++;
     return FicheEleveDirection.depuisJson(<String, dynamic>{
-      'identite': const <String, dynamic>{
+      'identite': <String, dynamic>{
         'id': 'e1',
         'matricule': 'RA-26-4817',
         'prenom': 'Yasmine',
         'nom': 'Benali',
-        'tranche': 'enfant',
+        'tranche': tranche,
         'etat_compte': 'active',
       },
       'classes': const <Object>[],
       'presences': const <String, dynamic>{'total': 0, 'dernieres': <Object>[]},
       'paiement': <String, dynamic>{
-        'etat': 'a_payer',
+        'etat': etat,
         'deja_paye': false,
         'a_verifier': ?liste,
       },
@@ -302,6 +315,184 @@ void main() {
       );
     });
 
+    test('clos avec un motif : la somme n est ni rendue ni comptee', () {
+      const Map<String, dynamic> clos = <String, dynamic>{
+        'clos_le': '2026-12-25T10:00:00Z',
+        'clos_comment': 'motif',
+        'clos_motif': 'Vu avec la famille',
+      };
+      expect(
+        _phrases(clos),
+        allOf(contains('40'), contains('ni rendus ni comptés')),
+      );
+      // Une part rendue se dit, puis ce que le reste est devenu.
+      expect(
+        _phrases(<String, dynamic>{
+          ...clos,
+          'rendu_mineur': 1500,
+          'reste_mineur': 2500,
+        }),
+        allOf(contains('Déjà rendu'), contains(v.motifSansReste)),
+      );
+      // Reste inconnu : jamais zero, jamais passe sous silence.
+      expect(
+        _phrases(<String, dynamic>{...clos, 'reste_mineur': null}),
+        contains(v.motifSansReste),
+      );
+      for (final Map<String, dynamic> autre in <Map<String, dynamic>>[
+        <String, dynamic>{...clos, 'reste_mineur': 0},
+        <String, dynamic>{...clos, 'clos_comment': 'rendu'},
+        <String, dynamic>{...clos, 'clos_comment': 'compte'},
+        const <String, dynamic>{},
+      ]) {
+        expect(_phrases(autre), isNot(contains('ni compté')));
+      }
+    });
+
+    test('la banque tient l argent : il ne se compte pas, et le dossier dit '
+        'pourquoi', () {
+      Map<String, dynamic> litige(String statut) => <String, dynamic>{
+        'contestation': <String, dynamic>{
+          'statut': statut,
+          'montant_mineur': 4000,
+          'devise': 'USD',
+          'ouvert_le': '2026-12-24T10:00:00Z',
+        },
+      };
+      expect(_p(litige('ouvert')).aCompter, isNull);
+      expect(_phrases(litige('ouvert')), contains(v.compterConteste));
+      expect(_p(litige('ouvert')).aClore, isFalse);
+      expect(_p(litige('perdu')).aClore, isTrue);
+      expect(_p(litige('perdu')).aCompter, isNull);
+      expect(_phrases(litige('perdu')), contains(v.comptePerdu));
+      for (final String libre in <String>[
+        'gagne',
+        'enquete',
+        'enquete_close',
+      ]) {
+        expect(_p(litige(libre)).aCompter, isNotNull, reason: libre);
+        expect(
+          _phrases(litige(libre)),
+          isNot(anyOf(contains(v.compterConteste), contains(v.comptePerdu))),
+          reason: libre,
+        );
+      }
+    });
+
+    test('compter : jamais sans l accord du serveur ; son refus se dit', () {
+      expect(
+        _p(const <String, dynamic>{'peut_etre_compte': false}).aCompter,
+        isNull,
+      );
+      expect(
+        _p(const <String, dynamic>{'peut_etre_compte': null}).aCompter,
+        isNull,
+      );
+      for (final (String refus, String phrase) in <(String, String)>[
+        ('contestation', v.refus.contestation),
+        ('devise', v.refus.autreDevise),
+        ('somme_inconnue', v.compterInconnu),
+      ]) {
+        final Map<String, dynamic> change = <String, dynamic>{
+          'peut_etre_compte': false,
+          'refus_compte': refus,
+        };
+        expect(_phrases(change), contains(phrase), reason: refus);
+        // Clos : il n'y a plus rien a compter, la raison se tait.
+        expect(
+          _phrases(<String, dynamic>{
+            ...change,
+            'clos_le': '2026-12-25T10:00:00Z',
+            'issue': 'motif',
+          }),
+          isNot(contains(phrase)),
+          reason: refus,
+        );
+      }
+    });
+
+    test('clos : ce que l eleve doit encore, dit par le serveur seul', () {
+      const Map<String, dynamic> clos = <String, dynamic>{
+        'clos_le': '2026-12-25T10:00:00Z',
+        'issue': 'motif',
+        'clos_comment': 'motif',
+      };
+      expect(
+        _phrases(<String, dynamic>{
+          ...clos,
+          'a_jour': false,
+          'reste_a_payer_mineur': 5500,
+          'reste_a_payer_devise': 'USD',
+          'date_limite': '2027-01-10',
+        }),
+        contains('au plus tard le 10 janvier 2027'),
+      );
+      expect(
+        _phrases(<String, dynamic>{...clos, 'a_jour': true}),
+        contains(v.aJourEleve),
+      );
+      expect(
+        _phrases(<String, dynamic>{
+          ...clos,
+          'a_jour': false,
+          'reste_a_payer_mineur': 0,
+          'reste_a_payer_devise': 'USD',
+          'frais_mineur': 1500,
+        }),
+        allOf(contains('sans date limite'), isNot(contains(v.aJourEleve))),
+      );
+      expect(
+        _phrases(clos),
+        isNot(anyOf(contains(v.aJourEleve), contains('Reste à payer'))),
+      );
+    });
+
+    test('clos parce que la banque a repris l argent', () {
+      expect(
+        _phrases(const <String, dynamic>{
+          'clos_le': '2026-12-25T10:00:00Z',
+          'clos_comment': 'conteste',
+        }),
+        allOf(
+          contains('la banque a repris'),
+          isNot(contains('ni rendu')),
+          isNot(contains('null')),
+        ),
+      );
+    });
+
+    test('peut-etre le meme argent : ouvert, avant de compter ; clos, avant '
+        'de clore', () {
+      const Map<String, dynamic> double = <String, dynamic>{
+        'double_possible_mineur': 4000,
+      };
+      expect(
+        _phrases(double),
+        allOf(
+          contains('avant de compter'),
+          isNot(contains('Remboursé en entier')),
+        ),
+      );
+      expect(
+        _phrases(const <String, dynamic>{
+          ...double,
+          'clos_le': '2026-12-25T10:00:00Z',
+          'clos_comment': 'rendu',
+        }),
+        contains('Remboursé en entier'),
+      );
+      // Clos par compte : « remboursé » serait faux.
+      expect(
+        _phrases(const <String, dynamic>{
+          ...double,
+          'clos_le': '2026-12-25T10:00:00Z',
+          'clos_comment': 'compte',
+          'issue': 'compte',
+        }),
+        allOf(contains('même argent'), isNot(contains('Remboursé'))),
+      );
+    });
+
     test('essai, banque, contestation et double se disent', () {
       Map<String, dynamic> litige(String statut) => <String, dynamic>{
         'contestation': <String, dynamic>{
@@ -407,6 +598,142 @@ void main() {
       });
     }
 
+    for (final (String etat, bool redevient) in <(String, bool)>[
+      ('a_payer', true),
+      ('en_retard', true),
+      ('paye', false),
+      ('exonere', false),
+    ]) {
+      testWidgets('clore : « redevient a payer » seulement si c est vrai : '
+          '$etat', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          _Port(<Map<String, dynamic>>[_ouvert], etat: etat),
+        );
+        expect(
+          find.text(v.cloreAide),
+          redevient ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.text(v.cloreAideSansDette),
+          redevient ? findsNothing : findsOneWidget,
+        );
+        await _toucher(
+          tester,
+          find.byKey(PaiementsAVerifierFiche.cleClore('c1')),
+        );
+        expect(
+          find.descendant(
+            of: find.byType(FeuilleConfirmation),
+            matching: find.text(redevient ? v.cloreAide : v.cloreAideSansDette),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+
+    for (final (int reste, bool redevient) in <(int, bool)>[
+      (5500, true),
+      (0, false),
+    ]) {
+      testWidgets(
+        'clore : la somme due dite par le serveur passe avant l etat : '
+        '$reste',
+        (WidgetTester tester) async {
+          await _monter(
+            tester,
+            _Port(<Map<String, dynamic>>[
+              <String, dynamic>{
+                ..._ouvert,
+                'a_jour': reste == 0,
+                'reste_a_payer_mineur': reste,
+                'reste_a_payer_devise': 'USD',
+              },
+            ], etat: redevient ? 'paye' : 'a_payer'),
+          );
+          expect(
+            find.text(v.cloreAide),
+            redevient ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+
+    testWidgets('conteste : ni « Compter » ni « Clore », la raison a leur '
+        'place', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        _Port(<Map<String, dynamic>>[
+          <String, dynamic>{
+            ..._ouvert,
+            'contestation': const <String, dynamic>{
+              'statut': 'ouvert',
+              'montant_mineur': 4000,
+              'devise': 'USD',
+              'ouvert_le': '2026-12-24T10:00:00Z',
+            },
+          },
+        ]),
+      );
+      expect(
+        find.byKey(PaiementsAVerifierFiche.cleCompter('c1')),
+        findsNothing,
+      );
+      expect(find.text(v.compterConteste), findsOneWidget);
+      expect(find.byKey(PaiementsAVerifierFiche.cleClore('c1')), findsNothing);
+    });
+
+    testWidgets('peut-etre le meme argent : la fiche le dit avant d envoyer, '
+        'et se tait sans double', (WidgetTester tester) async {
+      for (final int mineur in <int>[4000, 0]) {
+        await _monter(
+          tester,
+          _Port(<Map<String, dynamic>>[
+            <String, dynamic>{..._ouvert, 'double_possible_mineur': mineur},
+          ]),
+          saisie: _Saisie(),
+        );
+        await _toucher(
+          tester,
+          find.byKey(PaiementsAVerifierFiche.cleCompter('c1')),
+        );
+        expect(
+          find.byKey(FeuillePaiement.cleDouble),
+          mineur > 0 ? findsOneWidget : findsNothing,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    });
+
+    for (final (String cas, bool? sans, String tranche, String? phrase)
+        in <(String, bool?, String, String?)>[
+          ('enfant', true, 'enfant', v.sansGarantieEnfant),
+          ('adulte', true, 'adulte', v.sansGarantieEleve),
+          ('faux', false, 'enfant', null),
+          ('absent', null, 'enfant', null),
+        ]) {
+      testWidgets('sans classe : la fiche « Compter » le dit avant le geste, '
+          '$cas', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          _Port(<Map<String, dynamic>>[
+            <String, dynamic>{..._ouvert, 'sans_garantie': ?sans},
+          ], tranche: tranche),
+          saisie: _Saisie(),
+        );
+        expect(find.textContaining('pas encore de classe'), findsNothing);
+        await _toucher(
+          tester,
+          find.byKey(PaiementsAVerifierFiche.cleCompter('c1')),
+        );
+        expect(
+          find.textContaining('pas encore de classe'),
+          phrase == null ? findsNothing : findsOneWidget,
+        );
+        if (phrase != null) expect(find.text(phrase), findsOneWidget);
+      });
+    }
+
     testWidgets('regarder n ecrit rien', (WidgetTester tester) async {
       final _Port port = _Port(<Map<String, dynamic>>[_ouvert]);
       final _Saisie saisie = _Saisie();
@@ -471,6 +798,7 @@ void main() {
         in <(MotifRefusCloture, String)>[
           (MotifRefusCloture.droits, v.refus.droits),
           (MotifRefusCloture.introuvable, v.refus.introuvable),
+          (MotifRefusCloture.contestation, v.refus.clotureContestee),
         ]) {
       testWidgets('clore refuse, ${motif.name} : la vraie cause', (
         WidgetTester tester,
@@ -515,6 +843,7 @@ void main() {
           motifAVerifier('ce paiement est deja verifie'),
           motifAVerifier('paiement recu dans une autre devise'),
           motifAVerifier('plus que ce qui reste de ce paiement'),
+          motifAVerifier("paiement d'essai : aucun argent recu"),
           motifAVerifier('montant invalide'),
         ],
         <MotifRefusPaiement?>[
@@ -522,6 +851,7 @@ void main() {
           MotifRefusPaiement.dejaVerifie,
           MotifRefusPaiement.autreDevise,
           MotifRefusPaiement.plusQueReste,
+          MotifRefusPaiement.essai,
           null,
         ],
       );
@@ -531,9 +861,11 @@ void main() {
           MotifRefusPaiement.dejaVerifie,
           MotifRefusPaiement.autreDevise,
           MotifRefusPaiement.plusQueReste,
+          MotifRefusPaiement.contestation,
+          MotifRefusPaiement.essai,
         ])
           phraseRefusAVerifier(m),
-      }, hasLength(4));
+      }, hasLength(6));
       expect(phraseRefusAVerifier(MotifRefusPaiement.invalide), isNull);
     });
 
@@ -543,6 +875,7 @@ void main() {
       expect(de('42501'), MotifRefusCloture.droits);
       expect(de('22023'), MotifRefusCloture.motif);
       expect(de('P0002'), MotifRefusCloture.introuvable);
+      expect(de('PV001'), MotifRefusCloture.contestation);
       expect(de('57014'), isNull);
     });
 
@@ -553,6 +886,19 @@ void main() {
         'ce paiement est deja verifie',
         'paiement recu dans une autre devise',
         'plus que ce qui reste de ce paiement',
+        "paiement d''essai : aucun argent recu",
+        "ERRCODE = 'PV001'",
+        "'peut_etre_compte'",
+        "'refus_compte'",
+        "'sans_garantie'",
+        "'reste_a_payer_mineur'",
+        "'reste_a_payer_devise'",
+        "'date_limite'",
+        "'frais_mineur'",
+        "'contestation_perdue'",
+        "'verification'",
+        "'aVerifier', x.id",
+        "'paiement_peut_etre_compte_deux_fois'",
       ]) {
         expect(_migrations(), contains(m), reason: m);
       }

@@ -15,6 +15,7 @@ import '../../core/admin/fiche_eleve_direction.dart';
 import '../../core/capacites/port_paiements_saisis.dart' show ElevePourPaiement;
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
+import '../../core/finance/situation_paiement.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_palette.dart';
@@ -63,8 +64,12 @@ List<String> phrasesPaiementAVerifier(PaiementAVerifierFiche p) {
             ? v.traiteSansReste(rendu: _m(rendu), compte: _m(compte))
             : v.traite(rendu: _m(rendu), compte: _m(compte), reste: _m(reste)),
       if (p.rouvertLe case final DateTime le) v.rouvert(le: dateLongue(le)),
-    ] else
-      switch (p.closComment) {
+    ] else ...<String>[
+      switch (p.issueLue) {
+        'contestation_perdue' => v.closBanque(
+          reference: reference,
+          le: dateLongue(closLe),
+        ),
         'rendu' => v.rendu(reference: reference, le: dateLongue(closLe)),
         'compte' when par != null => v.compte(
           reference: reference,
@@ -87,10 +92,69 @@ List<String> phrasesPaiementAVerifier(PaiementAVerifierFiche p) {
           motif: isolerSens(p.closMotif ?? ''),
         ),
       },
+      ..._apresMotif(p, traite: traite),
+      ..._situation(p.situation),
+    ],
     if (p.essai) v.essai,
     ?_contestation(p.contestation),
+    if (p.ouvert) ?_sansCompter(p),
     if (p.enDouble case final Montant m) v.double(montant: _m(m)),
-    if (p.doublePossible case final Montant m) v.doublePossible(montant: _m(m)),
+    if (p.doublePossible case final Montant m)
+      switch (p.issueLue) {
+        null when p.ouvert => v.doubleOuvert(montant: _m(m)),
+        'rendu' => v.doublePossible(montant: _m(m)),
+        _ => v.doubleAutre(montant: _m(m)),
+      },
+  ];
+}
+
+/// Clos avec un motif : ce que cet argent est devenu, que le motif ne dit pas.
+/// Rien quand la banque l'a repris, sa phrase le dit.
+List<String> _apresMotif(PaiementAVerifierFiche p, {required bool traite}) {
+  final v = t.admin.ficheEleve.paiement.aVerifier;
+  final Montant? reste = p.reste;
+  if (p.issueLue != 'motif' ||
+      p.contestation?.statut == 'perdu' ||
+      (reste != null && reste.mineur <= 0)) {
+    return const <String>[];
+  }
+  return <String>[
+    if (traite && p.rendu != null && p.compte != null && reste != null)
+      v.traite(rendu: _m(p.rendu!), compte: _m(p.compte!), reste: _m(reste)),
+    reste == null || traite ? v.motifSansReste : v.motifReste(reste: _m(reste)),
+  ];
+}
+
+/// Pourquoi ce paiement ouvert ne se compte pas, quand le serveur le dit.
+/// `essai` a deja sa phrase.
+String? _sansCompter(PaiementAVerifierFiche p) {
+  final v = t.admin.ficheEleve.paiement.aVerifier;
+  if (p.conteste) return v.compterConteste;
+  if (p.contestation?.statut == 'perdu') return v.comptePerdu;
+  return switch (p.refusCompte) {
+    'contestation' => v.refus.contestation,
+    'devise' => v.refus.autreDevise,
+    'somme_inconnue' => v.compterInconnu,
+    _ => null,
+  };
+}
+
+/// Ce que l'eleve du dossier doit encore, une fois le paiement clos ; rien
+/// quand le serveur ne le dit pas.
+List<String> _situation(SituationPaiement s) {
+  final v = t.admin.ficheEleve.paiement.aVerifier;
+  return <String>[
+    ?switch ((s.reste, s.avant, s.aJour)) {
+      (final Montant m, final DateTime d, _) => v.resteEleveAvant(
+        reste: _m(m),
+        date: dateLongue(d),
+      ),
+      (final Montant m, null, _) => v.resteEleve(reste: _m(m)),
+      (null, _, true) => v.aJourEleve,
+      _ => null,
+    },
+    if (s.frais case final Montant f)
+      t.adulte.recharge.situation.frais(frais: _m(f)),
   ];
 }
 
@@ -118,6 +182,8 @@ class PaiementsAVerifierFiche extends ConsumerWidget {
     required this.paiements,
     required this.peutAgir,
     required this.onRelire,
+    this.redevientAPayer = false,
+    this.enfant = false,
     super.key,
   });
 
@@ -135,6 +201,23 @@ class PaiementsAVerifierFiche extends ConsumerWidget {
 
   /// Relit le dossier.
   final VoidCallback onRelire;
+
+  /// Vrai quand quelque chose redevient a payer une fois le paiement clos.
+  final bool redevientAPayer;
+
+  /// Vrai pour un enfant, faux pour un adulte ou quand l'age est inconnu.
+  final bool enfant;
+
+  String _cloreAide(PaiementAVerifierFiche p) {
+    final v = t.admin.ficheEleve.paiement.aVerifier;
+    if (!p.ouvert) return v.cloreAideDouble;
+    // La somme que l'eleve doit, quand le serveur la donne ; sinon son etat.
+    final bool redevient = switch (p.situation.aJour) {
+      null => redevientAPayer,
+      _ => p.situation.reste != null,
+    };
+    return redevient ? v.cloreAide : v.cloreAideSansDette;
+  }
 
   /// La phrase du paiement [commandeId].
   static Key clePhrase(String commandeId) =>
@@ -158,6 +241,13 @@ class PaiementsAVerifierFiche extends ConsumerWidget {
       context,
       ElevePourPaiement(profilId: eleveId, prenom: prenom, resteAPayer: reste),
       reference: p.reference,
+      doublePossible: p.doublePossible,
+      precision: switch (p.sansGarantie) {
+        true when enfant =>
+          t.admin.ficheEleve.paiement.aVerifier.sansGarantieEnfant,
+        true => t.admin.ficheEleve.paiement.aVerifier.sansGarantieEleve,
+        false => null,
+      },
     );
     if (change && context.mounted) onRelire();
   }
@@ -177,7 +267,7 @@ class PaiementsAVerifierFiche extends ConsumerWidget {
     await FeuilleConfirmation.ouvrir(
       context,
       titre: v.clore,
-      phrase: p.ouvert ? v.cloreAide : v.cloreAideDouble,
+      phrase: _cloreAide(p),
       libelleAction: v.clore,
       fait: v.cloreFait,
       onConfirmer: (String motif, String _) async {
@@ -195,6 +285,7 @@ class PaiementsAVerifierFiche extends ConsumerWidget {
             MotifRefusCloture.droits => v.refus.droits,
             MotifRefusCloture.motif => v.refus.motif,
             MotifRefusCloture.introuvable => v.refus.introuvable,
+            MotifRefusCloture.contestation => v.refus.clotureContestee,
           });
         }
       },
@@ -253,7 +344,7 @@ class PaiementsAVerifierFiche extends ConsumerWidget {
                 SettingRow(
                   key: cleClore(p.commandeId),
                   title: v.clore,
-                  description: p.ouvert ? v.cloreAide : v.cloreAideDouble,
+                  description: _cloreAide(p),
                   lien: true,
                   onPress: () => _clore(context, ref, p),
                 ),
