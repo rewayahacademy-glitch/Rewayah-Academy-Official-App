@@ -82,6 +82,7 @@ DECLARE
   v_passages jsonb := coalesce(p_passages, '{}'::jsonb);
   v_remarques jsonb := coalesce(p_remarques, '{}'::jsonb);
   v_page integer;
+  v_avant smallint := (SELECT x.page_arret FROM public.point_seance x WHERE x.session_id = p_session_id);
   r record;
 BEGIN
   IF NOT coalesce(v_user IS NOT NULL AND p_session_id IS NOT NULL AND public.app_account_valid()
@@ -125,7 +126,7 @@ BEGIN
   -- Chaque passage est vérifié (il existe, et ne finit pas avant de commencer), avant toute écriture.
   PERFORM private.passage_lu(y.value)
      FROM pg_catalog.jsonb_each(v_passages) x, pg_catalog.jsonb_array_elements(x.value) y;
-  -- Où la classe s'est arrêtée : une voix par élève, la page où finit sa leçon dans le Coran (une révision ne compte pas),
+  -- Où la classe s'est arrêtée : une voix par élève, la page où finit sa leçon dans le Coran (jamais une révision),
   -- d'après les passages reçus, ou ceux qu'il garde quand l'envoi ne parle pas de lui : corriger un élève ne déplace pas les
   -- autres. La page la plus fréquente ; à égalité, la plus loin. L'ancienne page ne reste que si aucun passage ne l'avait
   -- donnée.
@@ -133,13 +134,15 @@ BEGIN
                   (SELECT x.page_arret FROM public.point_seance x
                     WHERE x.session_id = p_session_id
                       AND NOT EXISTS (SELECT 1 FROM public.point_seance_passages q
-                                       WHERE q.session_id = p_session_id AND q.actif AND q.famille = 'coran')))
+                                       WHERE q.session_id = p_session_id AND q.actif AND NOT q.revision
+                                         AND q.famille = 'coran')))
     INTO v_page
     FROM (SELECT 1) un
     LEFT JOIN LATERAL (
       SELECT z.page
         FROM (SELECT private.passages_page(ARRAY(SELECT private.passage_lu(y.value)
                                                    FROM pg_catalog.jsonb_array_elements(x.value) WITH ORDINALITY y(value, n)
+                                                  WHERE NOT (private.passage_lu(y.value)).revision
                                                   ORDER BY y.n)) AS page
                 FROM pg_catalog.jsonb_each(v_passages) x
               UNION ALL
@@ -153,6 +156,13 @@ BEGIN
        LIMIT 1) l ON true;
 
   PERFORM public.point_seance_envoyer(p_session_id, p_reponses, p_note, v_page);
+  -- La page a été retirée : la reprise en salle ne garde pas l'ancienne. Elle revient à l'arrêt d'avant, ou au début ; une
+  -- séance plus récente qui l'a fixée ne bouge pas.
+  IF v_page IS NULL AND v_avant IS NOT NULL THEN
+    UPDATE public.classe_position_reprise c
+       SET page = coalesce(private.point_seance_page_depart(p_session_id), 1), presentee_le = pg_catalog.now()
+     WHERE c.session_id = p_session_id;
+  END IF;
 
   -- Un passage ou une remarque pour quelqu'un qui n'est pas au point (absent, autre classe) : tout est refusé.
   IF EXISTS (SELECT 1 FROM (SELECT k FROM pg_catalog.jsonb_object_keys(v_passages) k
@@ -167,13 +177,13 @@ BEGIN
                   pg_catalog.jsonb_array_elements(x.value) WITH ORDINALITY AS y(value, n)
   LOOP
     INSERT INTO public.point_seance_passages AS q
-      (session_id, student_id, rang, support, famille, edition, debut_ou, debut_rang, fin_ou, fin_rang)
+      (session_id, student_id, rang, support, famille, edition, debut_ou, debut_rang, fin_ou, fin_rang, revision)
     VALUES (p_session_id, r.eleve, r.rang, (r.p).support, (r.p).famille, (r.p).edition,
-            (r.p).debut_ou, (r.p).debut_rang, (r.p).fin_ou, (r.p).fin_rang)
+            (r.p).debut_ou, (r.p).debut_rang, (r.p).fin_ou, (r.p).fin_rang, (r.p).revision)
     ON CONFLICT (session_id, student_id, rang) DO UPDATE
       SET support = EXCLUDED.support, famille = EXCLUDED.famille, edition = EXCLUDED.edition,
           debut_ou = EXCLUDED.debut_ou, debut_rang = EXCLUDED.debut_rang,
-          fin_ou = EXCLUDED.fin_ou, fin_rang = EXCLUDED.fin_rang,
+          fin_ou = EXCLUDED.fin_ou, fin_rang = EXCLUDED.fin_rang, revision = EXCLUDED.revision,
           actif = true, maj_le = pg_catalog.now();
   END LOOP;
   UPDATE public.point_seance_passages q SET actif = false, maj_le = pg_catalog.now()

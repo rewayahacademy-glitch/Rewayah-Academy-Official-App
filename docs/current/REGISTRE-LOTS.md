@@ -9,6 +9,9 @@ Chaque ligne a **un seul statut et sa preuve** :
   elles, l'envoi passe par l'ancien chemin). Le cahier s'ouvre tout seul à la fin de la séance ; chaque geste est gardé
   sur l'appareil ; réseau coupé, il part tout seul au retour, une seule fois. Règles :
   `docs/current/pedagogie/lots/LOT-CAHIER-PASSAGES.md`, images : `captures/E2E/CAHIER-FIABLE/`. **Reste** : l'étape 2.
+- **LE CAHIER PAR ÉLÈVE, L'ÉLÈVE PRÉSENT EN PARTIE** (pilote, 25/12/2026) : À LIVRER, branche `claude/cahier-en-partie`,
+  posée sur la suivante, **une migration** `20261226399840`. L'enseignant peut ajouter la carte d'un élève arrivé tard ou
+  parti tôt ; ni sa présence ni la paie ne changent. **Reste** : le bouton, avec les cartes (étape 2).
 - **LE CAHIER PAR ÉLÈVE, ÉTAPE 1, LE SERVEUR** (directeur, 25/12/2026, demande n° 1, maquette validée à 14 h 16 UTC) : À
   LIVRER, branche `claude/cahier-moteur`, **cinq migrations** `20261226399800` à `399830`, à installer dans l'ordre,
   après `20261226398920` (l'historique du mois)

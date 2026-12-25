@@ -42,10 +42,16 @@ Refus nouveaux : `point_seance_deja_envoye` (un autre appareil l'a envoyé), `ca
 
 - L'élève présent moins de la moitié du cours n'est pas au point (règle existante) : il reçoit la leçon de la classe, comme
   un absent. Un élève arrivé en retard mais présent la moitié du cours a sa carte.
+- **Leçon ou révision** (pilote, 25/12/2026) : un passage est une leçon ; `"revision": true`, à côté du passage, dit le
+  contraire. Rien d'autre ne les distingue. Seule la leçon dit où l'élève et la classe se sont arrêtés, ce qui est proposé
+  la fois d'après, et ce que l'absent rattrape. « Même passage pour toute la classe » copie aussi ce mot.
 - La page d'arrêt de la classe : une voix par élève, la page où finit sa leçon dans le Coran (ses morceaux qui se suivent
-  comptent ensemble ; une révision ne compte pas ; un document placé avant n'empêche rien), telle qu'elle est gardée une
-  fois l'envoi écrit : corriger un élève ne déplace pas les autres. La page la plus fréquente ; à égalité, la plus loin.
-  Plus aucun passage : plus de page, sauf celle écrite à la main.
+  comptent ensemble ; un document placé avant n'empêche rien), telle qu'elle est gardée une fois l'envoi écrit : corriger un
+  élève ne déplace pas les autres. La page la plus fréquente ; à égalité, la plus loin. Aucune leçon dans le Coran : pas de
+  page, sauf celle écrite à la main.
+- La page retirée (tout est vidé) : la reprise en salle revient à l'arrêt d'avant, ou au début du Coran s'il n'y en a pas ;
+  une séance plus récente qui l'a fixée ne bouge pas.
+- L'absent reçoit la leçon entière, tous ses morceaux (2:6-2:60).
 - Le dernier arrêt d'un élève suit ses passages qui se suivent (2:6-2:10 puis 2:11-2:20 : il repart à 2:21).
 - L'application déjà ouverte, qui corrige un point sans connaître les passages, ne les perd pas.
 
@@ -76,6 +82,8 @@ appelé ; il reste à le voir marcher à la première séance où un livre est m
 **Ordre d'installation** : `20261226398920` (l'historique du mois) d'abord, puis `399800` à `399830`. Rejouer `398920` après
 elles retire les passages de l'historique : rejouer alors `399820`.
 
-**Pas encore permis** : un passage pour un élève **présent en partie**. Le serveur le refuse (`point_seance_eleve_absent`) ;
-l'écran ne le propose pas tant que la seconde demande du serveur ne l'a pas ouvert (« Arrivé tard ou parti tôt », pilote,
-25/12/2026), sans toucher à la présence ni à la paie.
+**L'élève présent en partie** (« Arrivé tard ou parti tôt », pilote, 25/12/2026 ; migration `20261226399840`, à installer
+après les cinq) : `cahier_lire` le rend dans `a_ajouter`, avec son dernier arrêt et une proposition ; l'enseignant ajoute sa
+carte s'il l'a écouté, et `cahier_envoyer` l'accepte, au premier envoi ou pendant le délai. Il n'est jamais l'élève tiré. Sa
+présence reste « présent en partie » et la paie ne lit pas les cartes. Sans carte, il reçoit la leçon de la classe, comme un
+absent. Une carte envoyée se corrige, elle ne se retire pas. Un absent reste refusé.
