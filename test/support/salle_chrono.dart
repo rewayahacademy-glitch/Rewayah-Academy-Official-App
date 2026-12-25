@@ -90,6 +90,8 @@ List<Override> surchargesSalleChrono(
   List<Override> autres = const <Override>[],
   bool moderer = false,
   AccesSalle? acces,
+  // Les eleves presents (e1, e2...), a la place de la seule Yasmine.
+  List<String>? prenoms,
 }) {
   final DateTime t0 = (maintenant ?? DateTime.now().toUtc()).subtract(
     const Duration(minutes: 52),
@@ -115,7 +117,11 @@ List<Override> surchargesSalleChrono(
       FauxServicePresence(
         lignes: <PresenceParticipant>[
           _ligne('t1', 'Amina', 'teacher'),
-          _ligne('e1', 'Yasmine', 'student', etat: etatEleve),
+          if (prenoms == null)
+            _ligne('e1', 'Yasmine', 'student', etat: etatEleve)
+          else
+            for (final (int i, String prenom) in prenoms.indexed)
+              _ligne('e${i + 1}', prenom, 'student'),
         ],
       ),
     ),
@@ -181,6 +187,8 @@ Future<FauxMoteurSalle> monterSalleChrono(
   DateTime? maintenant,
   bool moderer = false,
   AccesSalle? acces,
+  // Les eleves presents (e1, e2...), a la place de la seule Yasmine.
+  List<String>? prenoms,
 }) async {
   fixerVueCapture(tester, taille, densite, zoneSure: zoneSure);
   final FauxMoteurSalle moteur = FauxMoteurSalle();
@@ -204,6 +212,7 @@ Future<FauxMoteurSalle> monterSalleChrono(
         maintenant: maintenant,
         moderer: moderer,
         acces: acces,
+        prenoms: prenoms,
       ),
       themeMode: theme,
       echelleTexte: echelleTexte,

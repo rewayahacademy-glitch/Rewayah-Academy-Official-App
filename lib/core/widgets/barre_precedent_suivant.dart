@@ -38,6 +38,7 @@ class BarrePrecedentSuivant extends StatelessWidget {
     this.garderPlace = true,
     this.onSuivant,
     this.etendue = true,
+    this.colonne = false,
     this.actives = true,
     this.encrePosition,
     super.key,
@@ -71,6 +72,11 @@ class BarrePrecedentSuivant extends StatelessWidget {
   /// Vrai : la barre prend toute la largeur offerte, la position au centre.
   /// Faux : la barre se resserre autour de son contenu (pastille de la salle).
   final bool etendue;
+
+  /// Vrai : l'une sous l'autre, la position entre les deux (la colonne des
+  /// pages d'un telephone couche). Quand la hauteur manque, la position cede sa
+  /// place aux fleches ; le lecteur d'ecran la dit toujours.
+  final bool colonne;
 
   /// Faux : la commande est momentanement inactive (reconnexion, envoi en
   /// cours). Une fleche qui a un rappel reste PRESENTE, inerte et attenuee : la
@@ -108,7 +114,8 @@ class BarrePrecedentSuivant extends StatelessWidget {
         ),
       ),
     );
-    return Row(
+    return Flex(
+      direction: colonne ? Axis.vertical : Axis.horizontal,
       key: const ValueKey<String>('nav-precedent-suivant'),
       mainAxisSize: etendue ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -124,7 +131,29 @@ class BarrePrecedentSuivant extends StatelessWidget {
             retourne: !arabe,
             cote: cible,
           ),
-        if (etendue)
+        if (colonne)
+          Flexible(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) {
+                final double ligne =
+                    MediaQuery.textScalerOf(context).scale(AppSpacing.xl) +
+                    2 * AppSpacing.sm;
+                return c.maxHeight < ligne
+                    ? Semantics(
+                        label: positionSemantique ?? position,
+                        liveRegion: true,
+                        child: SizedBox(height: c.maxHeight),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.sm,
+                        ),
+                        child: centre,
+                      );
+              },
+            ),
+          )
+        else if (etendue)
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
