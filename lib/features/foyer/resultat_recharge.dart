@@ -98,10 +98,21 @@ class PaiementsEnvoyes extends Notifier<Set<String>> {
   final Set<String> _incertains = <String>{};
 
   /// Note le paiement de [commandeId] ; [incertain] : la demande est partie, sa
-  /// reponse manque.
+  /// reponse manque. Une reponse sure efface un doute d'avant.
   void noter(String commandeId, {bool incertain = false}) {
-    if (incertain) _incertains.add(commandeId);
+    if (incertain) {
+      _incertains.add(commandeId);
+    } else {
+      _incertains.remove(commandeId);
+    }
     state = <String>{...state, commandeId};
+  }
+
+  /// Le paiement note pour [commandeId] n'a pas eu lieu : refuse, jamais parti,
+  /// ou ferme par le serveur avant d'ouvrir un formulaire neuf.
+  void oublier(String commandeId) {
+    _incertains.remove(commandeId);
+    state = <String>{...state}..remove(commandeId);
   }
 
   /// Vrai quand on ne sait pas si le paiement de [commandeId] est passe.
@@ -215,10 +226,27 @@ class _ResultatRechargePageState extends ConsumerState<ResultatRechargePage> {
   void didUpdateWidget(ResultatRechargePage ancien) {
     super.didUpdateWidget(ancien);
     if (ancien.commandeId == widget.commandeId) return;
+    _guetNeuf();
+  }
+
+  void _guetNeuf() {
     _suspendre();
     _relectures = 0;
     _guetFini = false;
     _lectureAbandonnee = false;
+  }
+
+  /// Le reseau se perd, formulaire ouvert : il est quitte, et ne se remonte pas
+  /// au retour. L'etat se relit alors chez la source.
+  void _quitterLeFormulaire() {
+    final PortRechargeFoyer port = ref.read(portRechargeFoyerProvider);
+    if (port is! SourceFormulairePaiement) return;
+    final SourceFormulairePaiement source = port as SourceFormulairePaiement;
+    if (source.formulairePour(widget.commandeId) == null) return;
+    source.oublierFormulaire(widget.commandeId);
+    ref
+      ..invalidate(formulairePaiementProvider(widget.commandeId))
+      ..invalidate(suiviRechargeProvider(widget.commandeId));
   }
 
   @override
@@ -299,6 +327,12 @@ class _ResultatRechargePageState extends ConsumerState<ResultatRechargePage> {
     final String? libelleRevenir = widget.libelleRevenir;
     final VoidCallback onRevenir = widget.onRevenir;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    ref.listen<AsyncValue<bool>>(horsLigneProvider, (
+      _,
+      AsyncValue<bool> coupe,
+    ) {
+      if (coupe.value ?? false) _quitterLeFormulaire();
+    });
     final Widget corps;
     if (commandeId.isEmpty) {
       // Le vide : une adresse sans commande ne montre rien d'invente.
@@ -312,6 +346,8 @@ class _ResultatRechargePageState extends ConsumerState<ResultatRechargePage> {
       );
     } else if (ref.watch(formulairePaiementProvider(commandeId))
         case final FormulairePaiement formulaire) {
+      // Un formulaire ouvert, c'est un nouvel envoi : son guet repart a zero.
+      _guetNeuf();
       corps = horsLigne
           ? const EtatSysteme(nature: NatureEtat.horsLigne)
           : _PaiementIntegre(
@@ -452,6 +488,17 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
   /// Chaque nouvel essai remonte un formulaire neuf.
   int _essai = 0;
 
+  /// La demande part : si la page se ferme avant la reponse (reseau perdu,
+  /// retour du systeme), le doute est deja note. Un refus lu page fermee ne
+  /// l'efface pas : le formulaire detruit ne prouve rien.
+  void _enRoute(bool enRoute) {
+    if (!mounted) return;
+    final PaiementsEnvoyes envois = ref.read(paiementsEnvoyesProvider.notifier);
+    enRoute
+        ? envois.noter(widget.commandeId, incertain: true)
+        : envois.oublier(widget.commandeId);
+  }
+
   void _termine({bool incertain = false}) {
     // Le formulaire a fini : l'etat se relit chez la source (FI9), jamais
     // deduit ici.
@@ -511,6 +558,7 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
             formulaire: widget.formulaire,
             onTermine: _termine,
             onIncertain: () => _termine(incertain: true),
+            onEnRoute: _enRoute,
             onEchec: () {
               if (mounted) setState(() => _echec = true);
             },
@@ -684,8 +732,13 @@ class _ContenuResultat extends ConsumerWidget {
       EtatPaiement.attenteConfirmation when rouvrable => BandeauAttention(
         key: ResultatRechargePage.bandeauKey,
         ton: TonEtat.accent,
-        titre: t.payUx.repriseTitre,
-        message: t.payUx.reprisePhrase,
+        // Qui a presse « Payer » n'a pas « quitte sans payer ».
+        titre: incertain
+            ? t.payUx.repriseIncertaineTitre
+            : t.payUx.repriseTitre,
+        message: incertain
+            ? t.payUx.repriseIncertainePhrase
+            : t.payUx.reprisePhrase,
         action: actualiser,
       ),
       EtatPaiement.attenteConfirmation => BandeauAttention(
@@ -959,7 +1012,11 @@ class _ReprendrePaiementState extends ConsumerState<_ReprendrePaiement> {
     });
     String? message;
     try {
-      await source.rouvrirFormulaire(widget.commandeId);
+      // Le serveur a ferme l'ancien, non paye, avant d'en ouvrir un neuf.
+      if (await source.rouvrirFormulaire(widget.commandeId) != null &&
+          mounted) {
+        ref.read(paiementsEnvoyesProvider.notifier).oublier(widget.commandeId);
+      }
     } on PaiementPrecedentOuvert {
       message =
           '${t.payUx.precedentOuvertTitre}. ${t.payUx.precedentOuvertPhrase}';

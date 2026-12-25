@@ -139,21 +139,31 @@ enum IssueConfirmation {
 /// Presse « Payer » : [preparer], puis [confirmer] chez Stripe. Une erreur
 /// avant le depart ne coute rien ; une erreur apres ne prouve rien, et ne se dit
 /// jamais « rien n'a ete paye ».
+///
+/// [enRoute] dit `true` juste avant le depart : des cet instant, la page peut
+/// se fermer sans qu'on sache si le paiement passe. Il dit `false` quand la
+/// reponse est un refus, ou que rien n'est parti.
 Future<({IssueConfirmation issue, String? message, Object? erreur})>
 confirmerPaiement({
   required Future<void> Function() preparer,
   required Future<({String? type, String? message})> Function() confirmer,
+  required void Function(bool) enRoute,
 }) async {
   final Future<({String? type, String? message})> reponse;
+  bool parti = false;
   try {
     await preparer();
+    parti = true;
+    enRoute(true);
     // Une erreur levee ici, avant toute attente, n'a rien envoye.
     reponse = confirmer();
   } on Object catch (e) {
+    if (parti) enRoute(false);
     return (issue: IssueConfirmation.nonEnvoye, message: null, erreur: e);
   }
   try {
     final ({String? type, String? message}) r = await reponse;
+    if (r.type == 'error') enRoute(false);
     return switch (r.type) {
       'success' => (issue: IssueConfirmation.paye, message: null, erreur: null),
       'error' => (

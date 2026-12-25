@@ -4504,6 +4504,12 @@ class Traductions$payUx$fr {
 	/// fr: 'Reprenez le paiement : un formulaire neuf s'ouvre. Si le paiement était déjà passé, rien n'est payé deux fois ; actualisez pour voir son état.'
 	String get reprisePhrase => 'Reprenez le paiement : un formulaire neuf s\'ouvre. Si le paiement était déjà passé, rien n\'est payé deux fois ; actualisez pour voir son état.';
 
+	/// fr: 'Nous ne savons pas encore si votre paiement est passé.'
+	String get repriseIncertaineTitre => 'Nous ne savons pas encore si votre paiement est passé.';
+
+	/// fr: 'Actualisez d'abord pour voir son état. S'il n'est pas passé, vous pouvez le reprendre : rien n'est payé deux fois.'
+	String get repriseIncertainePhrase => 'Actualisez d\'abord pour voir son état. S\'il n\'est pas passé, vous pouvez le reprendre : rien n\'est payé deux fois.';
+
 	/// fr: 'Reprendre le paiement'
 	String get reprendre => 'Reprendre le paiement';
 
@@ -4525,14 +4531,14 @@ class Traductions$payUx$fr {
 	/// fr: 'Paiement en cours'
 	String get enCours => 'Paiement en cours';
 
-	/// fr: 'Le paiement n'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ». Rien n'a été payé.'
-	String get refus => 'Le paiement n\'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ». Rien n\'a été payé.';
+	/// fr: 'Le paiement n'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ».'
+	String get refus => 'Le paiement n\'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ».';
 
 	/// fr: 'Total à payer'
 	String get total => 'Total à payer';
 
-	/// fr: 'Le paiement n'a pas pu être envoyé. Rien n'a été payé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.'
-	String get envoiImpossible => 'Le paiement n\'a pas pu être envoyé. Rien n\'a été payé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.';
+	/// fr: 'Le paiement n'a pas pu être envoyé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.'
+	String get envoiImpossible => 'Le paiement n\'a pas pu être envoyé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.';
 }
 
 // Path: cahierC1
@@ -26183,8 +26189,8 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Paiement pas encore disponible'
 	String get paiementIndisponibleTitre => 'Paiement pas encore disponible';
 
-	/// fr: 'Aucun paiement n'a été effectué. Le paiement en ligne n'est pas encore ouvert dans l'application.'
-	String get paiementIndisponiblePhrase => 'Aucun paiement n\'a été effectué. Le paiement en ligne n\'est pas encore ouvert dans l\'application.';
+	/// fr: 'Le paiement en ligne n'est pas encore ouvert dans l'application.'
+	String get paiementIndisponiblePhrase => 'Le paiement en ligne n\'est pas encore ouvert dans l\'application.';
 
 	late final Traductions$adulte$recharge$formules$fr formules = Traductions$adulte$recharge$formules$fr.internal(_root);
 
@@ -26206,8 +26212,8 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Le montant a changé'
 	String get montantChangeTitre => 'Le montant a changé';
 
-	/// fr: 'Une facture ou un mois a changé depuis votre vérification. Rien n'a été payé. Vérifiez à nouveau avant de payer.'
-	String get montantChangePhrase => 'Une facture ou un mois a changé depuis votre vérification. Rien n\'a été payé. Vérifiez à nouveau avant de payer.';
+	/// fr: 'Une facture ou un mois a changé depuis votre vérification, ou vient d'être payé. Vérifiez à nouveau avant de payer.'
+	String get montantChangePhrase => 'Une facture ou un mois a changé depuis votre vérification, ou vient d\'être payé. Vérifiez à nouveau avant de payer.';
 
 	/// fr: 'Vérifier à nouveau'
 	String get montantChangeAction => 'Vérifier à nouveau';
@@ -26218,20 +26224,20 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Ce montant ne peut pas être payé pour l'instant.'
 	String get refusTitre => 'Ce montant ne peut pas être payé pour l\'instant.';
 
-	/// fr: 'Rien n'a été payé. Si cela continue, écrivez à la direction : elle regardera ce qui bloque.'
-	String get refusPhrase => 'Rien n\'a été payé. Si cela continue, écrivez à la direction : elle regardera ce qui bloque.';
+	/// fr: 'Si cela continue, écrivez à la direction : elle regardera ce qui bloque.'
+	String get refusPhrase => 'Si cela continue, écrivez à la direction : elle regardera ce qui bloque.';
 
 	/// fr: 'Votre session a expiré.'
 	String get refusSessionTitre => 'Votre session a expiré.';
 
-	/// fr: 'Rien n'a été payé. Reconnectez-vous, puis payez.'
-	String get refusSessionPhrase => 'Rien n\'a été payé. Reconnectez-vous, puis payez.';
+	/// fr: 'Reconnectez-vous, puis vérifiez à nouveau avant de payer.'
+	String get refusSessionPhrase => 'Reconnectez-vous, puis vérifiez à nouveau avant de payer.';
 
 	/// fr: 'Ce compte ne peut pas payer pour le foyer.'
 	String get refusTitulaireTitre => 'Ce compte ne peut pas payer pour le foyer.';
 
-	/// fr: 'Rien n'a été payé. Seul le titulaire du foyer peut payer.'
-	String get refusTitulairePhrase => 'Rien n\'a été payé. Seul le titulaire du foyer peut payer.';
+	/// fr: 'Seul le titulaire du foyer peut payer.'
+	String get refusTitulairePhrase => 'Seul le titulaire du foyer peut payer.';
 
 	/// fr: 'Aucun nouveau paiement n'a été ouvert. Regardez où en est celui-ci avant de payer de nouveau.'
 	String get repriseRefusee => 'Aucun nouveau paiement n\'a été ouvert. Regardez où en est celui-ci avant de payer de nouveau.';
@@ -56110,8 +56116,8 @@ class Traductions$adulte$recharge$resultat$fr {
 	/// fr: 'Le formulaire de paiement ne s'est pas affiché.'
 	String get formulaireEchecTitre => 'Le formulaire de paiement ne s\'est pas affiché.';
 
-	/// fr: 'Réessayez dans un instant. Rien n'a été payé par ce formulaire.'
-	String get formulaireEchecPhrase => 'Réessayez dans un instant. Rien n\'a été payé par ce formulaire.';
+	/// fr: 'Réessayez dans un instant.'
+	String get formulaireEchecPhrase => 'Réessayez dans un instant.';
 
 	/// fr: 'Revenir aux soldes sans payer'
 	String get formulaireSansPayer => 'Revenir aux soldes sans payer';

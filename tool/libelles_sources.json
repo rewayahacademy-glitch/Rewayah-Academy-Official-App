@@ -12241,6 +12241,8 @@
   "payUx.rassurance": "PAY-UX (pilote, 02/11/2026 ; constats du directeur en production sur la page de paiement)",
   "payUx.refus": "LINK-CHOIX (directeur, 06/11/2026 : « donner le choix aux users » ; garde-cap, transfert de la page de paiement)",
   "payUx.reprendre": "PAY-UX (pilote, 02/11/2026 ; constats du directeur en production sur la page de paiement)",
+  "payUx.repriseIncertainePhrase": "PAIEMENT-ECRANS (relecture du 25/12/2026 de la PR 1139 : qui a presse Payer ne lit pas « quitte sans payer »)",
+  "payUx.repriseIncertaineTitre": "PAIEMENT-ECRANS (relecture du 25/12/2026 de la PR 1139 : qui a presse Payer ne lit pas « quitte sans payer »)",
   "payUx.reprisePhrase": "PAY-UX (pilote, 02/11/2026 ; constats du directeur en production sur la page de paiement)",
   "payUx.repriseTitre": "PAY-UX (pilote, 02/11/2026 ; constats du directeur en production sur la page de paiement)",
   "payUx.total": "H1 PAIEMENT (harmonisation du 17/12/2026, pilote : « celui qui doit payer puisse payer » ; Stripe exige que le total soit montre avant la confirmation) ; libelle redige par l'agent, a relire par le directeur",

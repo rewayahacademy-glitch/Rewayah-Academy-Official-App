@@ -2344,6 +2344,8 @@ class _Traductions$payUx$ar extends Traductions$payUx$fr {
 	// Translations
 	@override String get repriseTitre => 'هل غادرت النموذج دون أن تدفع؟';
 	@override String get reprisePhrase => 'تابع الدفع: يُفتح نموذج جديد. إن كان الدفع قد تمّ من قبل، فلا يُدفع شيء مرتين؛ حدّث الصفحة لترى حالته.';
+	@override String get repriseIncertaineTitre => 'لم يتبيّن لنا بعد هل تمّت دفعتك.';
+	@override String get repriseIncertainePhrase => 'أعد التحميل أولًا لترى حالتها. فإن لم تكن قد تمّت، يمكنك متابعة الدفع، ولن تدفع مرتين.';
 	@override String get reprendre => 'متابعة الدفع';
 	@override String get rassurance => 'تتولّى شركة سترايب معالجة الدفع. تذهب بيانات بطاقتك مباشرة إلى سترايب: لا تراها Rewayah Academy ولا تحتفظ بها.';
 	@override String get precedentOuvertTitre => 'تعذّر إغلاق عملية الدفع التي بدأت قبل قليل';
@@ -2351,9 +2353,9 @@ class _Traductions$payUx$ar extends Traductions$payUx$fr {
 	@override String get payer => 'ادفع';
 	@override String get ouCarte => 'أو ادفع بالبطاقة';
 	@override String get enCours => 'جارٍ الدفع';
-	@override String get refus => 'لم يتمّ الدفع: لعلّ إحدى بيانات البطاقة ناقصة أو مرفوضة. تحقّق منها، ثم اضغط «ادفع» من جديد. لم يُدفع شيء.';
+	@override String get refus => 'لم يتمّ الدفع: لعلّ إحدى بيانات البطاقة ناقصة أو مرفوضة. تحقّق منها، ثم اضغط «ادفع» من جديد.';
 	@override String get total => 'المبلغ الإجمالي';
-	@override String get envoiImpossible => 'تعذّر إرسال الدفعة. لم يُدفع شيء. اضغط «ادفع» من جديد؛ وإن تكرّر ذلك، فأعد تحميل الصفحة أو راسل الإدارة.';
+	@override String get envoiImpossible => 'تعذّر إرسال الدفعة. اضغط «ادفع» من جديد؛ وإن تكرّر ذلك، فأعد تحميل الصفحة أو راسل الإدارة.';
 }
 
 // Path: cahierC1
@@ -12512,7 +12514,7 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	@override String get paiementEchecTitre => 'لم يُؤكَّد الدفع.';
 	@override String get paiementEchecPhrase => 'تحقّق قبل إعادة المحاولة.';
 	@override String get paiementIndisponibleTitre => 'الدفع غير متاح بعد';
-	@override String get paiementIndisponiblePhrase => 'لم يُجرَ أي دفع. الدفع عبر الإنترنت غير مفتوح في التطبيق بعد.';
+	@override String get paiementIndisponiblePhrase => 'الدفع عبر الإنترنت غير مفتوح في التطبيق بعد.';
 	@override late final _Traductions$adulte$recharge$formules$ar formules = _Traductions$adulte$recharge$formules$ar._(_root);
 	@override String get detteFamilleLigne => 'رسوم مستحقة على الأسرة';
 	@override String fraisDusPhrase({required Object montant}) => 'تدين أسرتك بمبلغ ⁨${montant}⁩. لا يمكن دفع أي شهر مقدّمًا حاليًا: يمكنك تسديد هذه الرسوم وحدها.';
@@ -12520,15 +12522,15 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	@override String fraisDusRetenus({required Object montant}) => 'الرسوم المستحقة المختارة: ⁨${montant}⁩';
 	@override String get fraisDusAnnuler => 'عدم تسديد الرسوم المستحقة';
 	@override String get montantChangeTitre => 'تغيّر المبلغ';
-	@override String get montantChangePhrase => 'تغيّرت فاتورة أو شهر بعد أن راجعت المبلغ. لم يُدفع شيء. تحقّق من جديد قبل الدفع.';
+	@override String get montantChangePhrase => 'تغيّرت فاتورة أو شهر بعد أن راجعت المبلغ، أو دُفع الشهر للتوّ. تحقّق من جديد قبل الدفع.';
 	@override String get montantChangeAction => 'تحقّق من جديد';
 	@override String get montantChangeAJour => 'هذا هو المبلغ الحالي.';
 	@override String get refusTitre => 'لا يمكن دفع هذا المبلغ الآن.';
-	@override String get refusPhrase => 'لم يُدفع شيء. إن تكرّر ذلك، راسل الإدارة لتنظر في السبب.';
+	@override String get refusPhrase => 'إن تكرّر ذلك، راسل الإدارة لتنظر في السبب.';
 	@override String get refusSessionTitre => 'انتهت جلستك.';
-	@override String get refusSessionPhrase => 'لم يُدفع شيء. سجّل الدخول من جديد، ثم ادفع.';
+	@override String get refusSessionPhrase => 'سجّل الدخول من جديد، ثم تحقّق من المبلغ قبل الدفع.';
 	@override String get refusTitulaireTitre => 'لا يمكن الدفع عن الأسرة من هذا الحساب.';
-	@override String get refusTitulairePhrase => 'لم يُدفع شيء. صاحب حساب الأسرة وحده يستطيع الدفع.';
+	@override String get refusTitulairePhrase => 'صاحب حساب الأسرة وحده يستطيع الدفع.';
 	@override String get repriseRefusee => 'لم تُفتح دفعة جديدة. تأكّد من حالة هذه الدفعة قبل أن تدفع من جديد.';
 	@override String get repriseSession => 'سجّل الدخول من جديد، ثم عُد إلى هنا لترى حالة هذه الدفعة.';
 	@override late final _Traductions$adulte$recharge$explication$ar explication = _Traductions$adulte$recharge$explication$ar._(_root);
@@ -29218,7 +29220,7 @@ class _Traductions$adulte$recharge$resultat$ar extends Traductions$adulte$rechar
 	@override String get formulaireTitre => 'ادفع هنا دون مغادرة التطبيق';
 	@override String get formulairePhrase => 'أدخل بيانات الدفع أدناه. لا تتغيّر الأرصدة إلا بعد تأكيد الدفع.';
 	@override String get formulaireEchecTitre => 'لم يظهر نموذج الدفع.';
-	@override String get formulaireEchecPhrase => 'أعد المحاولة بعد قليل. لم يُدفع أي مبلغ عبر هذا النموذج.';
+	@override String get formulaireEchecPhrase => 'أعد المحاولة بعد قليل.';
 	@override String get formulaireSansPayer => 'العودة إلى الأرصدة دون دفع';
 	@override String get preparationTitre => 'الدفعة قيد الإعداد';
 	@override String get preparationPhrase => 'تحقّق من التوزيع قبل الدفع.';

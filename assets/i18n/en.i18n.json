@@ -14082,7 +14082,7 @@
       "paiementEchecTitre": "The payment was not confirmed.",
       "paiementEchecPhrase": "Check before trying again.",
       "paiementIndisponibleTitre": "Payment not available yet",
-      "paiementIndisponiblePhrase": "No payment was made. Online payment is not yet open in the app.",
+      "paiementIndisponiblePhrase": "Online payment is not yet open in the app.",
       "formules": {
         "trimestriel": "{montant} for 3 months, paid in advance",
         "annuel": "{montant} for 12 months, paid in advance"
@@ -14093,15 +14093,15 @@
       "fraisDusRetenus": "Fees owed selected: {montant}",
       "fraisDusAnnuler": "Do not settle the fees owed",
       "montantChangeTitre": "The amount has changed",
-      "montantChangePhrase": "An invoice or a month changed since you checked. Nothing was paid. Check again before paying.",
+      "montantChangePhrase": "An invoice or a month changed since you checked, or has just been paid. Check again before paying.",
       "montantChangeAction": "Check again",
       "montantChangeAJour": "Here is the current amount.",
       "refusTitre": "This amount cannot be paid right now.",
-      "refusPhrase": "Nothing was paid. If this continues, write to the management: they will look into it.",
+      "refusPhrase": "If this continues, write to the management: they will look into it.",
       "refusSessionTitre": "Your session has expired.",
-      "refusSessionPhrase": "Nothing was paid. Sign in again, then pay.",
+      "refusSessionPhrase": "Sign in again, then check the amount before paying.",
       "refusTitulaireTitre": "This account cannot pay for the household.",
-      "refusTitulairePhrase": "Nothing was paid. Only the account holder of the household can pay.",
+      "refusTitulairePhrase": "Only the account holder of the household can pay.",
       "repriseRefusee": "No new payment was opened. Check where this one stands before you pay again.",
       "repriseSession": "Sign in again, then come back here to see where this payment stands.",
       "explication": {
@@ -14236,7 +14236,7 @@
         "formulaireTitre": "Pay here, without leaving the app",
         "formulairePhrase": "Enter your payment details below. Balances only change after the payment is confirmed.",
         "formulaireEchecTitre": "The payment form did not appear.",
-        "formulaireEchecPhrase": "Try again in a moment. Nothing was paid through this form.",
+        "formulaireEchecPhrase": "Try again in a moment.",
         "formulaireSansPayer": "Back to balances without paying",
         "preparationTitre": "Payment being prepared",
         "preparationPhrase": "Check the breakdown before paying.",
@@ -18788,6 +18788,8 @@
   "payUx": {
     "repriseTitre": "Did you leave the form without paying?",
     "reprisePhrase": "Resume the payment: a new form opens. If the payment already went through, nothing is paid twice; reload to see its status.",
+    "repriseIncertaineTitre": "We don't know yet whether your payment went through.",
+    "repriseIncertainePhrase": "Reload first to see its status. If it did not go through, you can resume it: nothing is paid twice.",
     "reprendre": "Resume payment",
     "rassurance": "Payment is processed by Stripe. Your card details go directly to Stripe: Rewayah Academy does not see them and does not keep them.",
     "precedentOuvertTitre": "The payment started earlier could not be closed",
@@ -18795,9 +18797,9 @@
     "payer": "Pay",
     "ouCarte": "Or pay by card",
     "enCours": "Payment in progress",
-    "refus": "The payment did not go through: some card information is probably incomplete or refused. Check it, then press \"Pay\" again. Nothing was paid.",
+    "refus": "The payment did not go through: some card information is probably incomplete or refused. Check it, then press \"Pay\" again.",
     "total": "Total to pay",
-    "envoiImpossible": "The payment could not be sent. Nothing was paid. Press \"Pay\" again; if it keeps happening, reload the page or write to the management."
+    "envoiImpossible": "The payment could not be sent. Press \"Pay\" again; if it keeps happening, reload the page or write to the management."
   },
   "cahierC1": {
     "onReprendPage": "We pick up again at page {page}"

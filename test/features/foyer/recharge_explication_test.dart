@@ -527,7 +527,10 @@ void main() {
       await _taper(tester, find.byKey(RechargeFoyerPage.caseDe(_mariam)));
       await _taper(tester, find.byKey(RechargeFoyerPage.payerKey));
       expect(_texte('Le montant a changé'), findsOneWidget);
-      expect(_texte('Rien n\'a été payé'), findsOneWidget);
+      // Le mois vient peut-etre d'etre paye ailleurs : la phrase ne dit pas le
+      // contraire.
+      expect(_texte('ou vient d\'être payé'), findsOneWidget);
+      expect(_texte('Rien n\'a été payé'), findsNothing);
       final int avant = port.envois.length;
       await _taper(tester, find.text('Vérifier à nouveau'));
       expect(port.envois.length, greaterThan(avant));
