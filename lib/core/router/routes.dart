@@ -201,6 +201,9 @@ abstract final class Routes {
   /// seances de l'Accueil adulte (D6).
   static const String eleveAdulteSeances = '/eleve/adulte/seances';
 
+  /// Le travail a preparer de l'eleve adulte (« Réviser » de son Accueil).
+  static const String eleveAdulteTravail = '/eleve/adulte/travail';
+
   /// Le suivi de ses demandes de creneau : l'eleve adulte autonome voit
   /// lui-meme sa frise.
   static const String eleveAdulteDemandes = '/eleve/adulte/demandes';

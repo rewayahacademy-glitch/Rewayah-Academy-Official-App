@@ -161,6 +161,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$studio$fr studio = Traductions$studio$fr.internal(_root);
 	late final Traductions$magasin$fr magasin = Traductions$magasin$fr.internal(_root);
 	late final Traductions$livresClasse$fr livresClasse = Traductions$livresClasse$fr.internal(_root);
+	late final Traductions$programmeBases$fr programmeBases = Traductions$programmeBases$fr.internal(_root);
 }
 
 // Path: commun
@@ -6794,8 +6795,8 @@ class Traductions$cartesEleve$fr {
 	/// fr: 'Ton chemin'
 	String get tonChemin => 'Ton chemin';
 
-	/// fr: 'Les sourates courtes'
-	String get sourates => 'Les sourates courtes';
+	/// fr: 'Les {total} sourates'
+	String sourates({required Object total}) => 'Les ${total} sourates';
 
 	/// fr: 'sur {total}'
 	String sur({required Object total}) => 'sur ${total}';
@@ -7314,6 +7315,23 @@ class Traductions$livresClasse$fr {
 
 	/// fr: 'Une femme'
 	String get femme => 'Une femme';
+}
+
+// Path: programmeBases
+class Traductions$programmeBases$fr {
+	Traductions$programmeBases$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les bases'
+	String get niveau => 'Les bases';
+
+	late final Traductions$programmeBases$bases1$fr bases1 = Traductions$programmeBases$bases1$fr.internal(_root);
+	late final Traductions$programmeBases$bases2$fr bases2 = Traductions$programmeBases$bases2$fr.internal(_root);
+	late final Traductions$programmeBases$bases3$fr bases3 = Traductions$programmeBases$bases3$fr.internal(_root);
+	late final Traductions$programmeBases$bases4$fr bases4 = Traductions$programmeBases$bases4$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -30942,11 +30960,11 @@ class Traductions$snt$planning$fr {
 	/// fr: 'Séances reportées'
 	String get section => 'Séances reportées';
 
-	/// fr: 'Aucun enseignant n'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance : elle se tiendra avec l'enseignant de la classe.'
-	String get intro => 'Aucun enseignant n\'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance : elle se tiendra avec l\'enseignant de la classe.';
+	/// fr: 'Aucun enseignant n'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance : elle se tiendra avec l'enseignant du cours.'
+	String get intro => 'Aucun enseignant n\'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance : elle se tiendra avec l\'enseignant du cours.';
 
-	/// fr: 'Séance reportée de la classe {classe}'
-	String ligne({required Object classe}) => 'Séance reportée de la classe ${classe}';
+	/// fr: 'Séance reportée : {classe}'
+	String ligne({required Object classe}) => 'Séance reportée : ${classe}';
 
 	/// fr: 'Prévue le {quand}'
 	String ligneQuand({required Object quand}) => 'Prévue le ${quand}';
@@ -30960,14 +30978,14 @@ class Traductions$snt$planning$fr {
 	/// fr: 'Fixer la nouvelle date'
 	String get feuilleTitre => 'Fixer la nouvelle date';
 
-	/// fr: 'Classe {classe}, séance prévue le {quand}'
-	String feuilleSeance({required Object classe, required Object quand}) => 'Classe ${classe}, séance prévue le ${quand}';
+	/// fr: '{classe}, séance prévue le {quand}'
+	String feuilleSeance({required Object classe, required Object quand}) => '${classe}, séance prévue le ${quand}';
 
-	/// fr: 'La nouvelle séance se tient avec {enseignant}, l'enseignant de la classe, et dure {minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.'
-	String feuilleContexte({required Object enseignant, required Object minutes}) => 'La nouvelle séance se tient avec ${enseignant}, l\'enseignant de la classe, et dure ${minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.';
+	/// fr: 'La nouvelle séance se tient avec {enseignant}, l'enseignant du cours, et dure {minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.'
+	String feuilleContexte({required Object enseignant, required Object minutes}) => 'La nouvelle séance se tient avec ${enseignant}, l\'enseignant du cours, et dure ${minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.';
 
-	/// fr: 'La nouvelle séance se tient avec l'enseignant de la classe et dure {minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.'
-	String feuilleContexteSansNom({required Object minutes}) => 'La nouvelle séance se tient avec l\'enseignant de la classe et dure ${minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.';
+	/// fr: 'La nouvelle séance se tient avec l'enseignant du cours et dure {minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.'
+	String feuilleContexteSansNom({required Object minutes}) => 'La nouvelle séance se tient avec l\'enseignant du cours et dure ${minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.';
 
 	/// fr: 'Jour de la nouvelle séance'
 	String get jour => 'Jour de la nouvelle séance';
@@ -30987,14 +31005,14 @@ class Traductions$snt$planning$fr {
 	/// fr: 'Connexion absente : la date sera fixée une fois l'appareil reconnecté.'
 	String get horsLigne => 'Connexion absente : la date sera fixée une fois l\'appareil reconnecté.';
 
-	/// fr: 'Nouvelle date fixée : {quand}. La classe est prévenue.'
-	String fixee({required Object quand}) => 'Nouvelle date fixée : ${quand}. La classe est prévenue.';
+	/// fr: 'Nouvelle date fixée et annoncée : {quand}.'
+	String fixee({required Object quand}) => 'Nouvelle date fixée et annoncée : ${quand}.';
 
 	/// fr: 'La date n'est pas fixée : l'enseignant a déjà une séance à ce moment. Choisissez une autre heure ou un autre jour.'
 	String get refusChevauchement => 'La date n\'est pas fixée : l\'enseignant a déjà une séance à ce moment. Choisissez une autre heure ou un autre jour.';
 
-	/// fr: 'La date n'est pas fixée : l'enseignant a déjà une séance de la classe {classe} le {quand}. Choisissez une autre heure ou un autre jour.'
-	String refusChevauchementNomme({required Object classe, required Object quand}) => 'La date n\'est pas fixée : l\'enseignant a déjà une séance de la classe ${classe} le ${quand}. Choisissez une autre heure ou un autre jour.';
+	/// fr: 'La date n'est pas fixée : l'enseignant a déjà une séance ({classe}) le {quand}. Choisissez une autre heure ou un autre jour.'
+	String refusChevauchementNomme({required Object classe, required Object quand}) => 'La date n\'est pas fixée : l\'enseignant a déjà une séance (${classe}) le ${quand}. Choisissez une autre heure ou un autre jour.';
 
 	/// fr: 'La date n'est pas fixée : l'enseignant a déjà une séance le {quand}. Choisissez une autre heure ou un autre jour.'
 	String refusChevauchementDate({required Object quand}) => 'La date n\'est pas fixée : l\'enseignant a déjà une séance le ${quand}. Choisissez une autre heure ou un autre jour.';
@@ -31005,8 +31023,8 @@ class Traductions$snt$planning$fr {
 	/// fr: 'La nouvelle date de cette séance est déjà fixée, peut-être depuis un autre appareil. Fermez cette fenêtre : la séance est dans le planning.'
 	String get refusDejaFixee => 'La nouvelle date de cette séance est déjà fixée, peut-être depuis un autre appareil. Fermez cette fenêtre : la séance est dans le planning.';
 
-	/// fr: 'La date n'est pas fixée : la classe est close. Aucune séance ne peut plus y être prévue.'
-	String get refusClasseClose => 'La date n\'est pas fixée : la classe est close. Aucune séance ne peut plus y être prévue.';
+	/// fr: 'La date n'est pas fixée : ce cours est terminé. Aucune séance ne peut plus y être prévue.'
+	String get refusClasseClose => 'La date n\'est pas fixée : ce cours est terminé. Aucune séance ne peut plus y être prévue.';
 
 	/// fr: 'La date n'est pas fixée : ce compte ne peut pas fixer de date. Connectez-vous avec un compte de la direction.'
 	String get refusNonAutorisee => 'La date n\'est pas fixée : ce compte ne peut pas fixer de date. Connectez-vous avec un compte de la direction.';
@@ -37769,23 +37787,23 @@ class Traductions$h18$enseignant$fr {
 	/// fr: 'Connexion absente : reconnectez l'appareil pour fixer la nouvelle date.'
 	String get horsLigne => 'Connexion absente : reconnectez l\'appareil pour fixer la nouvelle date.';
 
-	/// fr: 'Nouvelle date fixée par vous : {quand}. La classe est prévenue.'
-	String fixee({required Object quand}) => 'Nouvelle date fixée par vous : ${quand}. La classe est prévenue.';
+	/// fr: 'Nouvelle date fixée par vous et annoncée : {quand}.'
+	String fixee({required Object quand}) => 'Nouvelle date fixée par vous et annoncée : ${quand}.';
 
-	/// fr: 'La nouvelle séance se tient avec vous et dure {minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.'
-	String feuilleContexte({required Object minutes}) => 'La nouvelle séance se tient avec vous et dure ${minutes} minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.';
+	/// fr: 'La nouvelle séance se tient avec vous et dure {minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.'
+	String feuilleContexte({required Object minutes}) => 'La nouvelle séance se tient avec vous et dure ${minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.';
 
-	/// fr: 'Choisissez un moment au moins {heures} heures après maintenant : la classe doit être prévenue à temps.'
-	String preavis({required Object heures}) => 'Choisissez un moment au moins ${heures} heures après maintenant : la classe doit être prévenue à temps.';
+	/// fr: 'Choisissez un moment au moins {heures} heures après maintenant : les élèves et les familles doivent être prévenus à temps.'
+	String preavis({required Object heures}) => 'Choisissez un moment au moins ${heures} heures après maintenant : les élèves et les familles doivent être prévenus à temps.';
 
-	/// fr: 'La date n'est pas fixée : ce moment est trop proche. Choisissez-en un au moins {heures} heures après maintenant, pour que la classe soit prévenue à temps.'
-	String refusTropProche({required Object heures}) => 'La date n\'est pas fixée : ce moment est trop proche. Choisissez-en un au moins ${heures} heures après maintenant, pour que la classe soit prévenue à temps.';
+	/// fr: 'La date n'est pas fixée : ce moment est trop proche. Choisissez-en un au moins {heures} heures après maintenant, pour que les élèves et les familles soient prévenus à temps.'
+	String refusTropProche({required Object heures}) => 'La date n\'est pas fixée : ce moment est trop proche. Choisissez-en un au moins ${heures} heures après maintenant, pour que les élèves et les familles soient prévenus à temps.';
 
-	/// fr: 'La date n'est pas fixée : ce moment est trop proche pour prévenir la classe à temps. Choisissez un jour plus lointain.'
-	String get refusTropProcheSansHeures => 'La date n\'est pas fixée : ce moment est trop proche pour prévenir la classe à temps. Choisissez un jour plus lointain.';
+	/// fr: 'La date n'est pas fixée : ce moment est trop proche pour prévenir les élèves et les familles à temps. Choisissez un jour plus lointain.'
+	String get refusTropProcheSansHeures => 'La date n\'est pas fixée : ce moment est trop proche pour prévenir les élèves et les familles à temps. Choisissez un jour plus lointain.';
 
-	/// fr: 'La date n'est pas fixée : vous n'enseignez plus cette classe. La direction fixera la nouvelle date.'
-	String get refusNonAutorise => 'La date n\'est pas fixée : vous n\'enseignez plus cette classe. La direction fixera la nouvelle date.';
+	/// fr: 'La date n'est pas fixée : vous ne donnez plus ce cours. La direction fixera la nouvelle date.'
+	String get refusNonAutorise => 'La date n\'est pas fixée : vous ne donnez plus ce cours. La direction fixera la nouvelle date.';
 
 	/// fr: 'Vos séances reportées n'ont pas pu être lues : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
 	String get erreurLecture => 'Vos séances reportées n\'ont pas pu être lues : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
@@ -39443,6 +39461,118 @@ class Traductions$livresClasse$tailles$fr {
 
 	/// fr: 'Adultes'
 	String get adultes => 'Adultes';
+}
+
+// Path: programmeBases.bases1
+class Traductions$programmeBases$bases1$fr {
+	Traductions$programmeBases$bases1$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les lettres'
+	String get nom => 'Les lettres';
+
+	/// fr: 'Les lettres de l'alphabet, seules et dans le mot.'
+	String get description => 'Les lettres de l\'alphabet, seules et dans le mot.';
+
+	List<String> get objectifs => [
+		'Reconnaît chaque lettre dans le désordre',
+		'Prononce chaque lettre depuis son point de sortie',
+		'Distingue les lettres qui se ressemblent',
+		'Reconnaît une lettre au début, au milieu et à la fin d\'un mot',
+	];
+
+	/// fr: 'Le livre de lecture de Rewayah : les lettres'
+	String get matierePrincipale => 'Le livre de lecture de Rewayah : les lettres';
+}
+
+// Path: programmeBases.bases2
+class Traductions$programmeBases$bases2$fr {
+	Traductions$programmeBases$bases2$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lire avec les voyelles'
+	String get nom => 'Lire avec les voyelles';
+
+	/// fr: 'Jusqu'à la chadda.'
+	String get description => 'Jusqu\'à la chadda.';
+
+	List<String> get objectifs => [
+		'Lit une lettre avec chacune des trois voyelles',
+		'Lit les voyelles longues et le soukoun',
+		'Lit le tanwin',
+		'Lit la chadda',
+		'Lit un mot de plusieurs syllabes sans épeler',
+	];
+
+	/// fr: 'Le livre de lecture de Rewayah : les voyelles, jusqu'à la chadda'
+	String get matierePrincipale => 'Le livre de lecture de Rewayah : les voyelles, jusqu\'à la chadda';
+}
+
+// Path: programmeBases.bases3
+class Traductions$programmeBases$bases3$fr {
+	Traductions$programmeBases$bases3$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lire dans le Coran'
+	String get nom => 'Lire dans le Coran';
+
+	/// fr: 'La fin du livre, puis le Mushaf.'
+	String get description => 'La fin du livre, puis le Mushaf.';
+
+	List<String> get objectifs => [
+		'Lit les dernières pages du livre sans épeler',
+		'Lit une page du Mushaf en suivant ses signes',
+		'Lit d\'un rythme régulier, sans revenir en arrière',
+	];
+
+	/// fr: 'La fin du livre de lecture, puis le Mushaf'
+	String get matierePrincipale => 'La fin du livre de lecture, puis le Mushaf';
+
+	/// fr: 'Al-Fatiha, puis An-Nâs, Al-Falaq et Al-Ikhlâs, puis les paroles de la prière et les ablutions, puis les autres invocations'
+	String get matiereSecondaireEnfant => 'Al-Fatiha, puis An-Nâs, Al-Falaq et Al-Ikhlâs, puis les paroles de la prière et les ablutions, puis les autres invocations';
+
+	/// fr: 'Al-Fatiha dès la première semaine, puis An-Nâs, Al-Falaq et Al-Ikhlâs, puis les paroles de la prière et les ablutions, puis les autres invocations'
+	String get matiereSecondaire => 'Al-Fatiha dès la première semaine, puis An-Nâs, Al-Falaq et Al-Ikhlâs, puis les paroles de la prière et les ablutions, puis les autres invocations';
+}
+
+// Path: programmeBases.bases4
+class Traductions$programmeBases$bases4$fr {
+	Traductions$programmeBases$bases4$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les sourates courtes, d'Al-Masad à Az-Zalzalah'
+	String get nom => 'Les sourates courtes, d\'Al-Masad à Az-Zalzalah';
+
+	/// fr: 'Les 13 sourates, d'Al-Masad (111) à Az-Zalzalah (99) ; les 17 sourates des bases comptent à toute étape.'
+	String get description => 'Les 13 sourates, d\'Al-Masad (111) à Az-Zalzalah (99) ; les 17 sourates des bases comptent à toute étape.';
+
+	List<String> get objectifs => [
+		'Récite chaque sourate de l\'étape de mémoire, sans erreur de mot',
+		'Récite en respectant les voyelles et les lettres longues',
+		'S\'arrête aux fins de versets',
+		'Garde les sourates déjà apprises',
+	];
+
+	/// fr: 'Le Coran : les sourates courtes, d'Al-Masad à Az-Zalzalah'
+	String get matierePrincipale => 'Le Coran : les sourates courtes, d\'Al-Masad à Az-Zalzalah';
+
+	/// fr: 'La suite des sourates commencées (An-Nâs, Al-Falaq, Al-Ikhlâs), puis les paroles de la prière et les ablutions, puis les invocations ; avec la révision de la lecture et l'adab'
+	String get matiereSecondaireEnfant => 'La suite des sourates commencées (An-Nâs, Al-Falaq, Al-Ikhlâs), puis les paroles de la prière et les ablutions, puis les invocations ; avec la révision de la lecture et l\'adab';
+
+	/// fr: 'Les paroles de la prière et les ablutions tant qu'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l'adab'
+	String get matiereSecondaire => 'Les paroles de la prière et les ablutions tant qu\'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l\'adab';
 }
 
 // Path: commun.etats.recharge1
@@ -60683,7 +60813,7 @@ class Traductions$juridique$annulation$s3$fr {
 	String get titre => '3. Absences et séances annulées';
 
 	List<String> get blocs => [
-		'Une place manquée n\'est pas remboursée : elle est réservée pour l\'élève dans une Classe fixe.',
+		'Une séance manquée n\'est pas remboursée : la place de l\'élève reste réservée dans une Classe fixe.',
 		'Une séance annulée par l\'académie ou par l\'enseignant est reportée à une autre date ; passé le délai de rétractation, elle n\'est pas remboursée. Si la famille arrête d\'elle-même avant cette date, la séance n\'est ni reportée ni remboursée.',
 		'Si la Classe n\'ouvre pas, ou si vous retirez votre demande avant le premier cours, le premier mois vous est rendu en entier.',
 	];

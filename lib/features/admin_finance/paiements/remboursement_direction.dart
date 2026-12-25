@@ -54,11 +54,9 @@ final paiementsRemboursablesProvider = FutureProvider.autoDispose
     );
 
 /// La date d'un paiement au fil de la phrase (« Paiement du lundi 2
-/// novembre ») : la date de l'appareil, sans majuscule initiale.
-String _datePaiement(DateTime quand) {
-  final String d = dateDeLAppareil(quand.toLocal());
-  return d.isEmpty ? d : d[0].toLowerCase() + d.substring(1);
-}
+/// novembre ») : la date de l'appareil, sans majuscule initiale en francais.
+String _datePaiement(DateTime quand) =>
+    dateDansLaPhrase(dateDeLAppareil(quand.toLocal()));
 
 /// Ouvre la feuille ; vrai si un remboursement est parti.
 Future<bool> ouvrirRemboursement(
