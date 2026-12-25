@@ -1276,6 +1276,8 @@
       "readmettreEchecTitre": "Retour en salle non confirmé pour {prenom}",
       "pageEchecTitre": "La page n'a pas tourné pour la classe",
       "pageEchec": "La classe est restée sur la page d'avant. Essayez de nouveau dans un instant.",
+      "tailleEchecTitre": "Ces pages ne sont pas arrivées",
+      "tailleEchec": "La page et la taille n'ont pas changé. Réessayez dans un instant.",
       "partageEchecTitre": "La page n'est pas partagée",
       "partageEchec": "La classe ne voit pas encore la page. Réessayez dans un instant.",
       "cacherEchecTitre": "La page est toujours visible",

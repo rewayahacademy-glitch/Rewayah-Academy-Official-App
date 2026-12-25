@@ -4952,6 +4952,8 @@ class _Traductions$salle$gestes$en extends Traductions$salle$gestes$fr {
 	@override String readmettreEchecTitre({required Object prenom}) => 'Letting ${prenom} back in is not confirmed';
 	@override String get pageEchecTitre => 'The page did not turn for the class';
 	@override String get pageEchec => 'The class stayed on the previous page. Try again in a moment.';
+	@override String get tailleEchecTitre => 'These pages did not load';
+	@override String get tailleEchec => 'The page and its size have not changed. Try again in a moment.';
 	@override String get partageEchecTitre => 'The page is not shared';
 	@override String get partageEchec => 'The class cannot see the page yet. Try again in a moment.';
 	@override String get cacherEchecTitre => 'The page is still visible';

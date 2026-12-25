@@ -5880,6 +5880,8 @@ class _Traductions$salle$gestes$ar extends Traductions$salle$gestes$fr {
 	@override String readmettreEchecTitre({required Object prenom}) => 'لم تتأكد إعادة ⁨${prenom}⁩ إلى القاعة';
 	@override String get pageEchecTitre => 'لم تتغير الصفحة عند الفصل';
 	@override String get pageEchec => 'بقي الفصل على الصفحة السابقة. أعد المحاولة بعد لحظة.';
+	@override String get tailleEchecTitre => 'لم تصل هذه الصفحات';
+	@override String get tailleEchec => 'لم تتغير الصفحة ولا حجمها. أعد المحاولة بعد لحظة.';
 	@override String get partageEchecTitre => 'لم تُشارَك الصفحة';
 	@override String get partageEchec => 'لا يرى الفصل الصفحة بعد. أعد المحاولة بعد لحظة.';
 	@override String get cacherEchecTitre => 'ما زالت الصفحة ظاهرة';
