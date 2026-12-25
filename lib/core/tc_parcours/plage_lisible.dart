@@ -1,11 +1,12 @@
+import '../coran/noms_sourates.dart';
 import '../i18n/strings.g.dart';
 import '../tc_bibliotheque/content_position.dart';
 import '../tc_bibliotheque/content_range.dart';
 
 /// Comment une position se dit a un humain.
 ///
-/// **Le lot H ne rend jamais un `ContentPosition` brut a l'ecran.** « Sourate 2,
-/// verset 255 » se lit, `ayah(2, 255)` ne se lit pas, et un eleve de sept ans
+/// **Le lot H ne rend jamais un `ContentPosition` brut a l'ecran.** « Sourate
+/// Al-Baqara, verset 255 » se lit, `ayah(2, 255)` ne se lit pas, et un eleve de sept ans
 /// encore moins. La conversion vit ici et nulle part ailleurs : le bloc
 /// « Avant le prochain cours », le post-cours et la carte de reprise en
 /// dependent tous les trois, et trois formulations differentes du meme endroit
@@ -45,9 +46,9 @@ String plageLisible(ContentRange plage) {
     case TypeAncrage.ayah:
       if (plage.debut.sourate != plage.fin.sourate) {
         return t.tc.parcours.plage.versetsCroisee(
-          sourateDebut: plage.debut.sourate ?? 0,
+          sourateDebut: _nomSourate(plage.debut.sourate),
           versetDebut: plage.debut.ayah ?? 0,
-          sourateFin: plage.fin.sourate ?? 0,
+          sourateFin: _nomSourate(plage.fin.sourate),
           versetFin: plage.fin.ayah ?? 0,
         );
       }
@@ -75,9 +76,19 @@ String _plageVersets({
   required int premier,
   required int dernier,
 }) => premier == dernier
-    ? t.tc.parcours.plage.versetUnique(sourate: sourate, premier: premier)
+    ? t.tc.parcours.plage.versetUnique(
+        sourate: _nomSourate(sourate),
+        premier: premier,
+      )
     : t.tc.parcours.plage.versets(
-        sourate: sourate,
+        sourate: _nomSourate(sourate),
         premier: premier,
         dernier: dernier,
       );
+
+/// Le nom de la sourate dans la langue de la personne, jamais son numero ; un
+/// numero illisible reste ce qu'il est.
+String _nomSourate(int? numero) =>
+    numero != null && numero >= 1 && numero <= 114
+    ? nomDeSourate(numero)
+    : '${numero ?? 0}';

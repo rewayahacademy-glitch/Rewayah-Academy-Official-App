@@ -9,6 +9,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/message_serveur.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -167,8 +168,10 @@ class _Corps extends StatelessWidget {
               ),
               ColonneDonnees<EleveProgression>(
                 titre: t.admin.progression.colonneNiveau,
-                texte: (EleveProgression e) =>
-                    e.niveauNomHumain ?? t.admin.progression.sansNiveau,
+                texte: (EleveProgression e) => switch (e.niveauNomHumain) {
+                  final String nom => texteProgramme(nom),
+                  null => t.admin.progression.sansNiveau,
+                },
               ),
               ColonneDonnees<EleveProgression>(
                 titre: t.admin.progression.colonneDepuis,
