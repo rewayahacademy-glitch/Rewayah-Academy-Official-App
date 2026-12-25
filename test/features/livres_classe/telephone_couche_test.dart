@@ -39,7 +39,8 @@ import '../../support/livres_du_site.dart';
 const double _marge = 0.049;
 
 /// Un telephone couche, tel que l'application y pose le livre : le menu de cote
-/// (80), ou celui du bas sur le plus petit (76), et la gouttiere du livre.
+/// (80), ou rien sur le plus petit, dont la barre du bas s'efface tant que le
+/// livre est ouvert ; et la gouttiere du livre.
 const List<(Size, double)> _telephones = <(Size, double)>[
   (Size(568, 320), 16),
   (Size(600, 340), 24),
@@ -112,12 +113,7 @@ void main() {
     await tester.pumpWidget(
       hoteCapture(
         ecran.width < 600
-            ? Column(
-                children: <Widget>[
-                  Expanded(child: lecteur),
-                  const SizedBox(height: 76),
-                ],
-              )
+            ? lecteur
             : Row(
                 children: <Widget>[
                   const SizedBox(width: 80),
