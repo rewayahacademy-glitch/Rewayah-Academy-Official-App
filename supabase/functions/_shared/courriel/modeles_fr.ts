@@ -558,18 +558,14 @@ export const MODELES: Record<string, Fabrique> = {
     'Régler le paiement', '/tuteur/foyer/recharge'),
   acces_retabli_paiement: (d) => avis(d, 'L’accès est rétabli', 'L’accès est rétabli',
     'Le paiement est reçu : l’accès à la classe est rétabli.', 'Ouvrir l’application', '/tuteur/foyer/recharge'),
+  // PAIEMENT A VERIFIER (25/12/2026) : la somme recue n'est pas celle demandee ; puis la verification est terminee.
+  paiement_a_verifier: (d) => avis(d, 'Votre paiement est à vérifier', 'Votre paiement est à vérifier',
+    'La somme reçue n’est pas celle qui était demandée. Ne payez pas une seconde fois : la direction vérifie ce paiement et vous prévient.',
+    'Ouvrir l’application', '/tuteur/foyer/recharge'),
+  paiement_verifie: (d) => avis(d, 'La vérification de votre paiement est terminée', 'La vérification de votre paiement est terminée',
+    'La direction a vérifié votre paiement. Le solde est à jour dans l’application.',
+    'Ouvrir l’application', '/tuteur/foyer/recharge'),
   paiement_recu: (d) => {
-    // PAIEMENT A VERIFIER (25/12/2026) : jamais « recu, solde a jour » tant que la direction verifie.
-    if (d.portee === 'a_verifier') {
-      return avis(d, 'Votre paiement est à vérifier', 'Votre paiement est à vérifier',
-        'La somme reçue n’est pas celle qui était demandée. Ne payez pas une seconde fois : la direction vérifie ce paiement et vous prévient.',
-        'Ouvrir l’application', '/tuteur/foyer/recharge')
-    }
-    if (d.portee === 'verifie') {
-      return avis(d, 'La vérification de votre paiement est terminée', 'La vérification de votre paiement est terminée',
-        'La direction a vérifié votre paiement. Le solde est à jour dans l’application.',
-        'Ouvrir l’application', '/tuteur/foyer/recharge')
-    }
     const m = montantLisible(d)
     return avis(d, 'Le paiement est reçu', 'Le paiement est reçu',
       m === null ? 'Le paiement est reçu. Le solde est à jour dans l’application.'

@@ -235,7 +235,7 @@ const EVENEMENTS = [
   'creneau_change', 'titulaire_en_retard', 'seance_reportee', 'classe_validee', 'classe_creee', 'classe_changee',
   'classe_supprimee', 'enseignant_affecte', 'tout_est_pret', 'premier_cours_demain', 'enseignant_change', 'eleve_inscrit', 'eleve_retire', 'demande_recue',
   'demande_close', 'demande_presentation', 'controle_mission_attribuee', 'controle_mission_non_controlee',
-  'paiement_relance', 'acces_suspendu_paiement', 'acces_retabli_paiement', 'paiement_recu', 'remboursement_effectue',
+  'paiement_relance', 'acces_suspendu_paiement', 'acces_retabli_paiement', 'paiement_recu', 'paiement_a_verifier', 'paiement_verifie', 'remboursement_effectue',
   'litige_ouvert', 'litige_clos', 'message_academie_eleve', ...NOUVEAUX, ...RECRUTEMENT, ...CYCLE_DIRECTION,
   ...CYCLE_FAMILLE.filter((e) => e !== 'premier_cours_demain'), ...ALERTES_SERVEUR, ...H13_PAIE, ...H16TER, ...H18_REPORTS,
   ...CONTRATS,
@@ -1107,12 +1107,12 @@ Deno.test('un cours individuel pret se dit comme tel sur le telephone ; sans for
 Deno.test('paiement a verifier : la famille lit de ne pas payer deux fois, sans nom ni montant', () => {
   for (const l of ['fr', 'ar', 'en']) {
     const recu = texteDuPush('paiement_recu', 'foyer', l, 1).texte
-    const verifier = texteDuPush('paiement_recu', 'a_verifier', l, 1).texte
-    const verifie = texteDuPush('paiement_recu', 'verifie', l, 1).texte
+    const verifier = texteDuPush('paiement_a_verifier', 'foyer', l, 1).texte
+    const verifie = texteDuPush('paiement_verifie', 'foyer', l, 1).texte
     assertEquals(new Set([recu, verifier, verifie]).size, 3, l)
     for (const t of [verifier, verifie]) assert(t.length <= 120 && !/[0-9$€_—]/.test(t), t)
   }
-  assert(texteDuPush('paiement_recu', 'a_verifier', 'fr', 1).texte.includes('ne payez pas une seconde fois'))
+  assert(texteDuPush('paiement_a_verifier', 'foyer', 'fr', 1).texte.includes('ne payez pas une seconde fois'))
   // Espagnol et portugais : le francais, comme les autres avis de paiement.
-  assertEquals(texteDuPush('paiement_recu', 'a_verifier', 'es', 1), texteDuPush('paiement_recu', 'a_verifier', 'fr', 1))
+  assertEquals(texteDuPush('paiement_a_verifier', 'foyer', 'es', 1), texteDuPush('paiement_a_verifier', 'foyer', 'fr', 1))
 })

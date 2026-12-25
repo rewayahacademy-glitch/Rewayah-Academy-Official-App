@@ -1,9 +1,9 @@
--- PAIEMENT A VERIFIER 1/3 (25/12/2026) : ce que Stripe a encaisse, et comment la direction en sort.
+-- PAIEMENT A VERIFIER 1/4 (25/12/2026) : ce que Stripe a encaisse, et comment la direction en sort.
 -- Stripe a encaisse une autre somme (ou une autre devise) que celle demandee : rien n'est credite. La somme recue etait
 -- perdue et rien ne fermait ce cas. La table garde ce qui est recu, rendu et compte. Le cas se ferme quand
 -- rendu + compte >= recu, ou quand la direction le clot avec un motif. Aucun argent ne sort ni ne s'ajoute tout seul.
 -- Aucune donnee de personne ecrite, sauf une ligne par commande deja dans ce cas. Mots d'effacement : aucun.
--- Rejouable : oui. A installer apres 20261226390205, avant 390225 (blocage) et 390230 (avis).
+-- Rejouable : oui. A installer apres 20261226390205, avant 390225 (blocage), 390230 (avis) et 390235 (suites).
 -- Must-pass : supabase/tests/scenarios_paiement_a_verifier.sql.
 
 -- Une ressource occupee plus de 5 secondes : tout s'arrete, rien n'est installe, on relance.
@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS public.paiements_a_verifier (
   rendu_mineur bigint NOT NULL DEFAULT 0 CHECK (rendu_mineur >= 0),
   compte_mineur bigint NOT NULL DEFAULT 0 CHECK (compte_mineur >= 0),
   exces_regle_mineur bigint NOT NULL DEFAULT 0 CHECK (exces_regle_mineur >= 0),
+  rouvert_le timestamptz,
   clos_le timestamptz,
   clos_comment text CHECK (clos_comment IN ('rendu', 'compte', 'motif')),
   clos_par uuid REFERENCES public.profiles(id),
@@ -70,6 +71,13 @@ INSERT INTO public.paiements_a_verifier (commande_id, vu_le)
 SELECT c.id, c.cree_le FROM public.commandes_recharge c WHERE c.etat = 'failed' AND c.motif = 'montant_incoherent'
 ON CONFLICT DO NOTHING;
 
+-- Ce qui reste a rendre ou a compter ; negatif : en double ; vide : la somme recue est inconnue. Une part en double deja
+-- reglee par la direction ne compte plus.
+CREATE OR REPLACE FUNCTION private.pav_reste(v public.paiements_a_verifier) RETURNS bigint
+LANGUAGE sql IMMUTABLE SET search_path = '' AS $f$
+  SELECT v.recu_mineur - v.rendu_mineur - v.compte_mineur + v.exces_regle_mineur;
+$f$;
+
 -- 2. Les gestes. Partout, la commande est reservee avant sa ligne : deux gestes au meme instant passent l'un apres l'autre.
 -- Rien a rendre ni a compter de plus : le cas se ferme. Une autre devise, ou une somme inconnue, ne se ferme que par un motif.
 CREATE OR REPLACE FUNCTION private.pav_fermer(p_commande uuid, p_comment text, p_par uuid) RETURNS void
@@ -78,7 +86,7 @@ LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $f$
      SET clos_le = pg_catalog.clock_timestamp(), clos_comment = p_comment, clos_par = p_par, clos_motif = NULL
     FROM public.commandes_recharge c
    WHERE v.commande_id = p_commande AND c.id = v.commande_id AND v.clos_le IS NULL
-     AND v.recu_devise = c.devise AND v.rendu_mineur + v.compte_mineur >= v.recu_mineur;
+     AND v.recu_devise = c.devise AND private.pav_reste(v) <= 0;
 $f$;
 
 -- Rendu : la direction rembourse dans Stripe, l'avis de Stripe l'ecrit. Rien n'avait ete credite : aucun solde ne bouge.
@@ -125,12 +133,19 @@ $b$  ELSIF v_c.etat = 'failed' AND p_type = 'charge.refunded' THEN  -- PAV
 -- La banque refuse ce remboursement : l'argent est revenu a l'academie, le cas se rouvre.
 CREATE OR REPLACE FUNCTION private.pav_refus() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
+DECLARE
+  v public.paiements_a_verifier;
 BEGIN
-  UPDATE public.paiements_a_verifier v SET rendu_mineur = greatest(v.rendu_mineur - NEW.montant_mineur, 0)
-   WHERE v.commande_id = NEW.commande_id;
-  UPDATE public.paiements_a_verifier v SET clos_le = NULL, clos_comment = NULL, clos_par = NULL, clos_motif = NULL
-   WHERE v.commande_id = NEW.commande_id AND v.clos_le IS NOT NULL
-     AND coalesce(v.rendu_mineur + v.compte_mineur < v.recu_mineur, true);
+  SELECT * INTO v FROM public.paiements_a_verifier WHERE commande_id = NEW.commande_id FOR UPDATE;
+  v.rendu_mineur := greatest(v.rendu_mineur - NEW.montant_mineur, 0);
+  IF v.clos_le IS NOT NULL AND coalesce(private.pav_reste(v) > 0, true) THEN
+    UPDATE public.paiements_a_verifier
+       SET rendu_mineur = v.rendu_mineur, clos_le = NULL, clos_comment = NULL, clos_par = NULL, clos_motif = NULL,
+           rouvert_le = pg_catalog.clock_timestamp()
+     WHERE commande_id = v.commande_id;
+  ELSE
+    UPDATE public.paiements_a_verifier SET rendu_mineur = v.rendu_mineur WHERE commande_id = v.commande_id;
+  END IF;
   RETURN NULL;
 END;
 $f$;
@@ -156,7 +171,7 @@ BEGIN
     RAISE EXCEPTION 'ce paiement est deja verifie' USING ERRCODE = '22023';
   ELSIF v.recu_devise IS DISTINCT FROM p_devise THEN
     RAISE EXCEPTION 'paiement recu dans une autre devise' USING ERRCODE = '22023';
-  ELSIF p_montant > v.recu_mineur - v.rendu_mineur - v.compte_mineur THEN
+  ELSIF p_montant > private.pav_reste(v) THEN
     RAISE EXCEPTION 'plus que ce qui reste de ce paiement' USING ERRCODE = '22023';
   END IF;
   UPDATE public.paiements_a_verifier SET compte_mineur = compte_mineur + p_montant WHERE commande_id = c.id;
@@ -173,8 +188,16 @@ $b$  PERFORM private.pav_compter(p_reference, p_profil, p_montant_mineur, p_devi
 -- Compte sur un solde, puis rendu quand meme : la part en double, a reprendre par la direction.
 CREATE OR REPLACE FUNCTION private.pav_exces(v public.paiements_a_verifier) RETURNS bigint
 LANGUAGE sql IMMUTABLE SET search_path = '' AS $f$
-  SELECT CASE WHEN v.compte_mineur > 0
-    THEN greatest(v.rendu_mineur + v.compte_mineur - coalesce(v.recu_mineur, 0) - v.exces_regle_mineur, 0) ELSE 0 END;
+  SELECT CASE WHEN v.compte_mineur > 0 THEN greatest(-private.pav_reste(v), 0) ELSE 0 END;
+$f$;
+-- Rendu en entier, alors qu'une saisie de la meme somme, sans la reference de ce paiement, a ete faite pour la famille
+-- depuis : peut-etre le meme argent. La direction regarde et clot avec un motif.
+CREATE OR REPLACE FUNCTION private.pav_double_possible(v public.paiements_a_verifier) RETURNS bigint
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT coalesce(max(s.montant_mineur), 0) FROM public.paiements_saisis s
+    JOIN public.profiles p ON p.id = s.profile_id JOIN public.commandes_recharge c ON c.household_id = p.household_id
+   WHERE c.id = v.commande_id AND v.clos_comment = 'rendu' AND s.saisi_le >= v.vu_le AND s.devise = v.recu_devise
+     AND s.montant_mineur = v.recu_mineur AND coalesce(s.reference, '') !~* 'RWY-[0-9A-F]{8}';
 $f$;
 
 -- Clos avec un motif : la direction seule. Sert aussi a dire regle un paiement a la fois compte et rendu.
@@ -196,7 +219,7 @@ BEGIN
     RAISE EXCEPTION 'paiement introuvable' USING ERRCODE = 'P0002';
   END IF;
   v_exces := private.pav_exces(v);
-  IF v.clos_le IS NOT NULL AND v_exces = 0 THEN
+  IF v.clos_le IS NOT NULL AND v_exces = 0 AND private.pav_double_possible(v) = 0 THEN
     RETURN pg_catalog.jsonb_build_object('nouveau', false, 'clos_le', v.clos_le);
   END IF;
   UPDATE public.paiements_a_verifier
@@ -209,7 +232,15 @@ BEGIN
   RETURN pg_catalog.jsonb_build_object('nouveau', true, 'clos_le', v.clos_le);
 END;
 $f$;
+-- L'avis de remboursement dit la devise rendue, qui peut etre une autre que celle de la commande.
+SELECT pg_temp.remplacer('private.fac_notifier_remboursement(uuid,text,jsonb)',
+$a$'devise', v_c.devise, 'portee', 'foyer'),$a$, $b$'devise', coalesce(p_params ->> 'devise', v_c.devise), 'portee', 'foyer'),$b$);
+SELECT pg_temp.remplacer('private.fac_notifier_remboursement(uuid,text,jsonb)',
+$a$'devise', v_c.devise,
+$a$, $b$'devise', coalesce(p_params ->> 'devise', v_c.devise),
+$b$);
 REVOKE ALL ON FUNCTION private.pav_fermer(uuid, text, uuid), private.pav_noter_rendu(uuid, bigint, text), private.pav_refus(),
   private.pav_compter(text, uuid, bigint, text, uuid), private.pav_exces(public.paiements_a_verifier),
+  private.pav_reste(public.paiements_a_verifier), private.pav_double_possible(public.paiements_a_verifier),
   public.paiement_a_verifier_clore(uuid, text) FROM public, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.paiement_a_verifier_clore(uuid, text) TO authenticated;

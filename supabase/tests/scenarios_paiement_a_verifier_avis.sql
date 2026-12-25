@@ -22,7 +22,7 @@ CREATE FUNCTION pg_temp.encaisser(p int) RETURNS text LANGUAGE sql AS $$
   SELECT essai.evenement(id,'checkout.session.completed','cs_w_'||p,'evt_w_'||p,100) FROM c WHERE n=p $$;
 CREATE FUNCTION pg_temp.famille(p int, p_portee text) RETURNS bigint LANGUAGE sql AS $$
   SELECT count(*) FROM public.notifications x JOIN c ON c.id::text = x.params->>'commande_id' AND c.n = p
-   WHERE x.evenement='paiement_recu' AND x.params->>'portee'=p_portee AND x.destinataire IN (essai.titulaire(p),essai.second(p)) $$;
+   WHERE x.evenement=CASE p_portee WHEN 'verifie' THEN 'paiement_verifie' ELSE 'paiement_a_verifier' END AND x.destinataire IN (essai.titulaire(p),essai.second(p)) $$;
 CREATE FUNCTION pg_temp.alertes(p int, p_sujet text DEFAULT 'paiement_a_verifier', p_qui uuid DEFAULT 'a0000000-0000-4000-8000-000000000001')
 RETURNS bigint LANGUAGE sql AS $$
   SELECT count(*) FROM public.notifications x JOIN c ON c.id::text = x.params->>'commande_id' AND c.n = p
@@ -39,9 +39,9 @@ SELECT pg_temp.encaisser(1);
 SELECT essai.vrai(pg_temp.famille(1,'a_verifier') = 2, '1 : les deux parents, une fois chacun');
 SELECT essai.vrai(count(*) = 0, '1 : jamais « votre paiement n''a pas abouti »') FROM public.notifications WHERE evenement='paiement_echoue';
 SELECT essai.vrai(bool_and(NOT x.params ?| ARRAY['montant_mineur','prenom','nom'] AND x.destination = '/tuteur/foyer/recharge'),
-  '1 : ni nom ni montant') FROM public.notifications x JOIN c ON c.id::text = x.params->>'commande_id' AND n=1 WHERE x.evenement='paiement_recu';
-SELECT essai.vrai((SELECT count(*) FROM public.push_sortants WHERE evenement='paiement_recu' AND destinataire=essai.titulaire(1))=1
-  AND (SELECT count(*) FROM public.courriels_sortants WHERE modele='paiement_recu' AND destinataire_profil IN (essai.titulaire(1),essai.second(1)))=2,
+  '1 : ni nom ni montant') FROM public.notifications x JOIN c ON c.id::text = x.params->>'commande_id' AND n=1 WHERE x.evenement='paiement_a_verifier';
+SELECT essai.vrai((SELECT count(*) FROM public.push_sortants WHERE evenement='paiement_a_verifier' AND destinataire=essai.titulaire(1))=1
+  AND (SELECT count(*) FROM public.courriels_sortants WHERE modele='paiement_a_verifier' AND destinataire_profil IN (essai.titulaire(1),essai.second(1)))=2,
   '1 : par push et par courriel');
 SELECT essai.vrai(pg_temp.alertes(1) = 1 AND pg_temp.alertes(1,'paiement_a_verifier','ac000000-0000-4000-8000-000000000001') = 1,
   '1 : la direction et la comptabilite, une fois');

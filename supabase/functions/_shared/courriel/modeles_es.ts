@@ -385,18 +385,14 @@ const MODELES: Record<string, Fabrique> = {
     'Realizar el pago', '/tuteur/foyer/recharge'),
   acces_retabli_paiement: (d) => avis(d, 'El acceso se ha restablecido', 'El acceso se ha restablecido',
     'Se ha recibido el pago: el acceso a la clase se ha restablecido.', 'Abrir la aplicación', '/tuteur/foyer/recharge'),
+  // PAIEMENT A VERIFIER (25/12/2026) : la somme recue n'est pas celle demandee ; puis la verification est terminee.
+  paiement_a_verifier: (d) => avis(d, 'Estamos comprobando su pago', 'Estamos comprobando su pago',
+    'El importe recibido no es el que correspondía. No pague otra vez: la dirección lo está comprobando y le avisará.',
+    'Abrir la aplicación', '/tuteur/foyer/recharge'),
+  paiement_verifie: (d) => avis(d, 'Su pago ya está comprobado', 'Su pago ya está comprobado',
+    'La dirección ha comprobado su pago. Su saldo está al día en la aplicación.',
+    'Abrir la aplicación', '/tuteur/foyer/recharge'),
   paiement_recu: (d) => {
-    // PAIEMENT A VERIFIER (25/12/2026) : jamais « recu, solde a jour » tant que la direction verifie.
-    if (d.portee === 'a_verifier') {
-      return avis(d, 'Estamos comprobando su pago', 'Estamos comprobando su pago',
-        'El importe recibido no es el que correspondía. No pague otra vez: la dirección lo está comprobando y le avisará.',
-        'Abrir la aplicación', '/tuteur/foyer/recharge')
-    }
-    if (d.portee === 'verifie') {
-      return avis(d, 'Su pago ya está comprobado', 'Su pago ya está comprobado',
-        'La dirección ha comprobado su pago. Su saldo está al día en la aplicación.',
-        'Abrir la aplicación', '/tuteur/foyer/recharge')
-    }
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'Se ha recibido el pago', 'Se ha recibido el pago',
       m === null ? 'Se ha recibido el pago. El saldo está al día en la aplicación.'

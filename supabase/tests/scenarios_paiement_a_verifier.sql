@@ -242,7 +242,9 @@ SELECT essai.vrai(EXISTS (SELECT 1 FROM public.engagements_prepaiement WHERE pro
 SELECT essai.vrai(pg_temp.clore(7, 'somme rendue') = 'clos' AND pg_temp.frais() = 1500, '7 : clos, ils sont de nouveau demandes');
 
 -- 8. La banque refuse, puis encaisse une autre somme
-SELECT pg_temp.ouvrir(9, essai.choix(9)), essai.evenement((SELECT id FROM c WHERE n=9), 'checkout.session.async_payment_failed', 'cs_v_9');
+SELECT pg_temp.ouvrir(9, essai.choix(9));
+SELECT essai.evenement(id, 'checkout.session.async_payment_failed', 'cs_v_9') FROM c WHERE n=9;
+SELECT essai.vrai(etat = 'failed', '8 : refuse par la banque') FROM public.commandes_recharge JOIN c USING (id) WHERE n=9;
 SELECT essai.vrai(essai.offre(9) <> 'rien a payer', '8 : refuse, le mois reste a payer');
 SELECT essai.vrai(pg_temp.encaisser(9, 100) = 'montant_incoherent', '8 : puis encaisse autrement');
 SELECT pg_temp.cas_est(9, 'recu 100, rendu 0, compte 0, ouvert', '8 : a verifier');

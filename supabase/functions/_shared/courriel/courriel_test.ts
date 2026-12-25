@@ -19,7 +19,7 @@ const EVENEMENTS = ['demande_recue', 'classe_validee', 'enseignant_affecte', 'to
   'remplacement_avertissement', 'remplacement_pre_alerte', 'remplacement_inutile',
   'titulaire_en_retard', 'remplacant_arrive',
   // Parcours 7 (03/11/2026, migration 20261103400000).
-  'paiement_recu',
+  'paiement_recu', 'paiement_a_verifier', 'paiement_verifie',
   // FN-115b (02/11/2026, migration 20261104300000).
   'remboursement_effectue', 'litige_ouvert', 'litige_clos',
   // SNT (03/11/2026, migration 20261106500001).
@@ -1004,11 +1004,11 @@ Deno.test('un cours individuel pret : jamais « classe », dans les cinq langues
 
 Deno.test('paiement a verifier : le courriel ne dit jamais que le solde est a jour, dans chaque langue', () => {
   for (const l of ['fr', 'ar', 'en', 'es', 'pt'] as const) {
-    const lire = (portee?: string) => JSON.stringify(contenuPour({ modele: 'paiement_recu', categorie: 'facturation',
-      essentielle: true, donnees: portee ? { portee } : {} }, l))
-    assert(new Set([lire(), lire('a_verifier'), lire('verifie')]).size === 3, l)
+    const lire = (modele: string) => JSON.stringify(contenuPour({ modele, categorie: 'facturation',
+      essentielle: true, donnees: { portee: 'foyer' } }, l))
+    assert(new Set([lire('paiement_recu'), lire('paiement_a_verifier'), lire('paiement_verifie')]).size === 3, l)
   }
-  const fr = JSON.stringify(contenuPour({ modele: 'paiement_recu', categorie: 'facturation', essentielle: true,
-    donnees: { portee: 'a_verifier' } }))
+  const fr = JSON.stringify(contenuPour({ modele: 'paiement_a_verifier', categorie: 'facturation', essentielle: true,
+    donnees: { portee: 'foyer' } }))
   assert(fr.includes('Ne payez pas une seconde fois') && !fr.includes('solde est à jour'), fr)
 })

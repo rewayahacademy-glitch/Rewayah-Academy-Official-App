@@ -1,4 +1,4 @@
--- PAIEMENT A VERIFIER 2/3 (25/12/2026) : un paiement a verifier ne se paie pas une seconde fois.
+-- PAIEMENT A VERIFIER 2/4 (25/12/2026) : un paiement a verifier ne se paie pas une seconde fois.
 -- Tant que le cas est ouvert : rien n'est propose a payer pour les enfants de ce paiement (page, verification, paiement,
 -- ouverture du formulaire) ; ni rappel ni coupure ; un acces deja coupe est rendu. Les autres enfants du foyer paient comme
 -- avant. Une fois clos, le mois redevient payable s'il reste du ; rappels et coupures attendent paiement.delai_jours.
@@ -63,13 +63,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
   SELECT EXISTS (SELECT 1 FROM public.paiements_a_verifier v JOIN public.commandes_recharge c ON c.id = v.commande_id
                   WHERE v.clos_le IS NULL AND c.dettes_famille_ids && p_ids);
 $f$;
-CREATE OR REPLACE FUNCTION private.pav_dette_restante(p_foyer uuid) RETURNS bigint
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT coalesce(sum(d.montant_mineur), 0)::bigint FROM public.dettes_famille d
-   WHERE d.household_id = p_foyer AND d.reglee_le IS NULL AND NOT private.pav_dettes(ARRAY[d.id]);
-$f$;
-REVOKE ALL ON FUNCTION private.pav_ouvert(uuid), private.pav_protege(uuid), private.pav_dettes(uuid[]),
-  private.pav_dette_restante(uuid)
+REVOKE ALL ON FUNCTION private.pav_ouvert(uuid), private.pav_protege(uuid), private.pav_dettes(uuid[])
   FROM public, anon, authenticated, service_role;
 
 -- 1. Rien a payer deux fois. Une seule source : tout ce qui propose, verifie ou ouvre un paiement lit rch_options.
@@ -92,13 +86,28 @@ SELECT pg_temp.remplacer('public.recharge_payer(uuid,uuid)',
 $a$            WHERE d.household_id = v_r.household_id AND d.reglee_le IS NULL) THEN$a$,
 $b$            WHERE d.household_id = v_r.household_id AND d.reglee_le IS NULL
               AND NOT private.pav_dettes(ARRAY[d.id])) THEN  -- PAV$b$);
--- Des frais deja verses, en cours de verification, ne bloquent ni un frere, ni une soeur, ni une demande.
-SELECT pg_temp.remplacer('private.dette_famille_bloque()',
-$a$coalesce(v_paye, 0) >= private.dette_famille_ouverte(v_foyer) THEN$a$,
-$b$coalesce(v_paye, 0) >= private.pav_dette_restante(v_foyer) THEN  -- PAV$b$);
-SELECT pg_temp.remplacer('private.dette_famille_bloque()',
-$a$v_foyer IS NOT NULL AND private.dette_famille_ouverte(v_foyer) > 0 THEN$a$,
-$b$v_foyer IS NOT NULL AND private.pav_dette_restante(v_foyer) > 0 THEN  -- PAV$b$);
+-- Des frais en cours de verification ne sont pas une dette : dite ici, la regle vaut pour l'achat, le choix d'une classe, le
+-- cours individuel, l'ajout ou le rattachement d'un enfant, et les prerequis d'un placement.
+SELECT pg_temp.remplacer('private.dette_famille_ouverte(uuid)',
+$a$d.reglee_le IS NULL;$a$,
+$b$d.reglee_le IS NULL
+     AND NOT private.pav_dettes(ARRAY[d.id]);  -- PAV$b$);
+SELECT pg_temp.remplacer('public.recharge_verifier_montants(jsonb)',
+$a$                             WHERE d.household_id = v_foyer AND d.reglee_le IS NULL AND d.devise <> v_devise) THEN$a$,
+$b$                             WHERE d.household_id = v_foyer AND d.reglee_le IS NULL AND d.devise <> v_devise
+                               AND NOT private.pav_dettes(ARRAY[d.id])) THEN  -- PAV$b$);
+SELECT pg_temp.remplacer('public.recharge_verifier_montants(jsonb)',
+$a$
+                WHERE d.household_id = v_foyer AND d.reglee_le IS NULL AND d.devise <> v_devise) THEN$a$,
+$b$
+                WHERE d.household_id = v_foyer AND d.reglee_le IS NULL AND d.devise <> v_devise
+                  AND NOT private.pav_dettes(ARRAY[d.id])) THEN  -- PAV$b$);
+-- Les listes de la direction : la famille n'y est pas « en dette » non plus.
+SELECT pg_temp.remplacer(x.f, x.a, pg_catalog.replace(x.a, 'df.reglee_le IS NULL', 'df.reglee_le IS NULL
+                        AND NOT private.pav_dettes(ARRAY[df.id])'))
+  FROM (VALUES ('private.ge_etat_famille(uuid,date)'::regprocedure, 'WHERE df.household_id = p_foyer AND df.reglee_le IS NULL'),
+               ('private.ge_familles_etats(date)', 'WHERE df.household_id = h.id AND df.reglee_le IS NULL'),
+               ('public.lister_familles(text,text,jsonb,text,integer)', 'WHERE df.household_id = x.id AND df.reglee_le IS NULL')) x(f, a);
 -- Pourquoi rien n'est propose : la page le dit, elle ne dit pas « rien a payer ».
 SELECT pg_temp.remplacer('private.rch_explication(uuid,text)',
 $a$    'limite', private.rch_limite(p_profil),$a$,
@@ -110,10 +119,11 @@ $b$    'limite', private.rch_limite(p_profil),
                     FROM public.paiements_a_verifier v JOIN public.commandes_recharge c ON c.id = v.commande_id
                    WHERE v.commande_id = private.pav_ouvert(p_profil)),$b$);
 SELECT pg_temp.remplacer('public.ma_dette_famille()',
-$a$    'total_mineur', private.dette_famille_ouverte(v_foyer),$a$,
-$b$    'total_mineur', private.dette_famille_ouverte(v_foyer),
+$a$                WHERE d.household_id = v_foyer AND d.reglee_le IS NULL), '[]'::jsonb));$a$,
+$b$                WHERE d.household_id = v_foyer AND d.reglee_le IS NULL
+                  AND NOT private.pav_dettes(ARRAY[d.id])), '[]'::jsonb),
     'a_verifier', private.pav_dettes(ARRAY(SELECT d.id FROM public.dettes_famille d  -- PAV
-                                            WHERE d.household_id = v_foyer AND d.reglee_le IS NULL)),$b$);
+                                            WHERE d.household_id = v_foyer AND d.reglee_le IS NULL)));$b$);
 
 -- 2. Ni rappel, ni coupure, ni demande de payer.
 SELECT pg_temp.remplacer('private.fac_paiement_en_attente(uuid)',
@@ -151,6 +161,9 @@ $b$  v_n := CASE WHEN v_statut = 'a_verifier' THEN 0  -- PAV
 CREATE OR REPLACE FUNCTION private.pav_rendre_acces() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
 BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.rouvert_le IS NOT DISTINCT FROM OLD.rouvert_le THEN
+    RETURN NULL;
+  END IF;
   PERFORM private.fac_retablir_acces(a.profile_id, private.fac_aujourdhui())
      FROM public.commandes_recharge_allocations a WHERE a.commande_id = NEW.commande_id;
   RETURN NULL;
@@ -160,5 +173,5 @@ EXCEPTION WHEN OTHERS THEN  -- le paiement recu est note quoi qu'il arrive ; la 
 END;
 $f$;
 REVOKE ALL ON FUNCTION private.pav_rendre_acces() FROM public, anon, authenticated, service_role;
-CREATE OR REPLACE TRIGGER pav_rendre_acces AFTER INSERT ON public.paiements_a_verifier
+CREATE OR REPLACE TRIGGER pav_rendre_acces AFTER INSERT OR UPDATE ON public.paiements_a_verifier
   FOR EACH ROW EXECUTE FUNCTION private.pav_rendre_acces();
