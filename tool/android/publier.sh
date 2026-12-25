@@ -60,7 +60,7 @@ verifier_secrets() {
   if [ -n "$manquants" ]; then arret "Secrets GitHub absents :$manquants (voir docs/current/MAGASINS/ANDROID-MISE-A-JOUR.md)"; fi
 }
 
-# Le jeton n'est donne qu'a Shorebird, pas aux autres outils de construction.
+# Le jeton n'est donne qu'a Shorebird (et a ce que Shorebird lance).
 avec_jeton() { SHOREBIRD_TOKEN="$SHOREBIRD_TOKEN" "$@"; }
 
 poser_signature() {

@@ -21,8 +21,8 @@ leur dernière version.
 ## Ce que le directeur fait, une fois
 
 1. **Compte Shorebird** : [console.shorebird.dev](https://console.shorebird.dev), offre gratuite. Réglages de l'organisation,
-   « Service accounts », en créer un nommé « GitHub » avec le rôle « App Manager », puis « Create key ». Durée : la plus longue
-   proposée (un an par défaut), et noter la date de fin : passé ce jour, les mises à jour s'arrêtent. La clé ne se montre
+   « Service accounts », en créer un nommé « GitHub » avec le rôle « App Manager », puis « Create key ». Durée : un an ;
+   noter la date de fin : passé ce jour, les mises à jour s'arrêtent jusqu'à une nouvelle clé. La clé ne se montre
    qu'une fois.
 2. **Signature**, sur l'ordinateur, une fois ce lot dans `main` : ouvrir PowerShell et coller cette ligne.
 
