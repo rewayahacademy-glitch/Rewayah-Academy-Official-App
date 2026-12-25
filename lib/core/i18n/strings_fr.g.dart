@@ -47130,6 +47130,12 @@ class Traductions$admin$groupes$individuel$fr {
 	/// fr: 'La famille a une page de paiement ouverte au prix actuel. Ce prix reste celui des mois qu'elle est en train de payer.'
 	String get pageOuverte => 'La famille a une page de paiement ouverte au prix actuel. Ce prix reste celui des mois qu\'elle est en train de payer.';
 
+	/// fr: 'Le nouveau prix s'applique après le premier mois de cours. Ce premier mois garde le prix actuel, que la famille a payé ou est en train de payer. La part de l'enseignant suit le prix du mois.'
+	String get changerIntroPremierMois => 'Le nouveau prix s\'applique après le premier mois de cours. Ce premier mois garde le prix actuel, que la famille a payé ou est en train de payer. La part de l\'enseignant suit le prix du mois.';
+
+	/// fr: 'Prix après le premier mois'
+	String get prixApresPremierMois => 'Prix après le premier mois';
+
 	/// fr: 'Enregistrer le prix'
 	String get enregistrer => 'Enregistrer le prix';
 

@@ -100,6 +100,10 @@ class CoursIndividuelSupabase implements PortCoursIndividuel {
     throw const FormatException('identifiant de classe invalide');
   });
 
+  /// Un mois ; nul si le serveur dit qu'il n'est pas encore connu.
+  static DateTime? _mois(Map<String, dynamic> j, String cle) =>
+      j[cle] == null ? null : DateTime.parse(texteJson(j, cle));
+
   /// Le cours rendu par le serveur.
   static CoursIndividuel decoder(Object? rendu) {
     final Map<String, dynamic> j = objetJson(rendu, 'cours_individuel');
@@ -108,15 +112,12 @@ class CoursIndividuelSupabase implements PortCoursIndividuel {
     final Object? heure = j['enseignant_heure_mineur'];
     return CoursIndividuel(
       prix: Montant(entierJson(j, 'prix_mineur'), devise),
-      effetLe: DateTime.parse(texteJson(j, 'effet_le')),
+      effetLe: _mois(j, 'effet_le'),
       // Absent d'un serveur d'avant.
       pageOuverte: j['page_ouverte'] == true,
       enseignantHeure: heure is int ? Montant(heure, devise) : null,
       suivant: suivant is int
-          ? (
-              prix: Montant(suivant, devise),
-              des: DateTime.parse(texteJson(j, 'prix_suivant_le')),
-            )
+          ? (prix: Montant(suivant, devise), des: _mois(j, 'prix_suivant_le'))
           : null,
     );
   }

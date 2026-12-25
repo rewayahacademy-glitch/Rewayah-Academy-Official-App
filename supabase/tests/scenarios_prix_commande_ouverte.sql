@@ -172,6 +172,96 @@ UPDATE public.app_config SET value = '1'::jsonb WHERE key = 'paiement.mois_max';
 -- 3. Le refus de la banque reserve la commande, puis le numero du remboursement, comme les autres avis
 SELECT essai.vrai((SELECT strpos(prosrc,'p_paiement IS NOT NULL FOR UPDATE') BETWEEN 1 AND strpos(prosrc,'remboursement_echec:') FROM pg_proc
   WHERE oid='public.remboursement_echec_stripe(text,text,text,text,text,bigint,text,text,text)'::regprocedure), '3 : la commande, puis le numero');
+-- 4. Premier mois sans date : la classe attend son enseignant. Le nouveau prix part apres la premiere facture.
+CREATE FUNCTION pg_temp.lu4(n int) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v jsonb;
+BEGIN
+  PERFORM essai.qui('a0000000-0000-4000-8000-000000000001','admin');
+  EXECUTE 'SET LOCAL ROLE authenticated'; v := public.cours_individuel(essai.classe(n)); EXECUTE 'RESET ROLE';
+  RETURN concat_ws(' ', v->>'prix_mineur', coalesce(v->>'effet_le','sans date'), v->>'apres_premier_mois', v->>'page_ouverte',
+                   v->>'prix_suivant_mineur', v->>'prix_suivant_le');
+END $$;
+-- L'enseignant arrive ; la premiere facture est celle du mois p_k.
+CREATE FUNCTION pg_temp.commencer(n int, p_k int) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  INSERT INTO auth.users(id,email) VALUES (essai.prof(n), 'po'||n||'@test.invalid');
+  INSERT INTO public.profiles(id,immutable_id,role,first_name,last_name,account_status,gender,created_at)
+  VALUES (essai.prof(n),'ES-ENS-91'||n,'teacher','Prof','ES','provisional_active','female',now()-interval '100 days');
+  UPDATE public.groupes SET teacher_id=essai.prof(n), etat='active' WHERE id=essai.classe(n);
+  PERFORM private.fac_emettre_facture(essai.eleve(n), pg_temp.dans(p_k), NULL), private.fac_financer_profil(essai.eleve(n));
+END $$;
+SELECT essai.creer_foyer(n), essai.creer_eleve(n,1,'attente_classe','ordinaire') FROM generate_series(21,29) n;
+UPDATE public.groupes SET format='individuel', seuil_max=1 WHERE id IN (SELECT essai.classe(n) FROM generate_series(21,29) n);
+SELECT pg_temp.ouvrir(n) FROM unnest(ARRAY[21,22,23,24,25,26,27,29]) n;
+-- 4a : page ouverte ; 4b : deja payee ; 4c : plus bas
+SELECT pg_temp.avis(22,'checkout.session.completed');
+SELECT pg_temp.fixer(21,9900), pg_temp.fixer(22,9900), pg_temp.fixer(23,6000);
+SELECT essai.vrai(pg_temp.lu4(21)='7900 sans date true true 9900', '4a : la direction ne lit aucun faux mois : '||pg_temp.lu4(21));
+SELECT essai.vrai(pg_temp.lu4(22)='7900 sans date true false 9900', '4b : payee, aucun faux mois : '||pg_temp.lu4(22));
+SELECT pg_temp.avis(21,'checkout.session.completed'), pg_temp.avis(23,'checkout.session.completed');
+SELECT essai.vrai(essai.offre(n)='rien a payer', '4 : rien de plus avant la classe, '||n||' : '||essai.offre(n)) FROM generate_series(21,23) n;
+SELECT pg_temp.commencer(n,1) FROM generate_series(21,23) n;
+SELECT essai.vrai(pg_temp.f(n,1)='7900 financee' AND essai.solde(n)=0, '4 : la premiere facture au prix de la page, '||n||' : '||coalesce(pg_temp.f(n,1),'-')) FROM generate_series(21,23) n;
+SELECT essai.vrai(pg_temp.prix(n,1)=7900 AND pg_temp.prix(n,2)=CASE n WHEN 23 THEN 6000 ELSE 9900 END, '4 : la paie lit 7900 puis le nouveau prix, '||n) FROM generate_series(21,23) n;
+SELECT essai.vrai(pg_temp.lu4(21)='7900 '||pg_temp.dans(2)||' false false 9900 '||pg_temp.dans(2), '4 : la premiere facture date le prix : '||pg_temp.lu4(21));
+-- 4d : la page expire sans paiement ; le prix pose de nouveau part de ce mois-ci
+SELECT pg_temp.fixer(24,9900), pg_temp.avis(24,'checkout.session.expired');
+SELECT essai.vrai(pg_temp.lu4(24)='7900 '||essai.mois()||' false false 9900', '4d : expiree : '||pg_temp.lu4(24));
+SELECT essai.vrai(pg_temp.fixer(24,9900)=essai.mois(), '4d : pose de nouveau, ce mois-ci');
+SELECT essai.vrai(pg_temp.prix(24,0)=9900 AND pg_temp.prix(24,1)=9900, '4d : pose de nouveau, 99 $');
+-- 4e : tout rendu, plus rien ne retient le prix ; un centime rendu ou une contestation gagnee le retient encore
+UPDATE public.commandes_recharge SET paiement_prestataire='pi_o'||c.n FROM c WHERE c.id=commandes_recharge.id AND c.n IN (25,26,27);
+SELECT pg_temp.avis(n,'checkout.session.completed') FROM generate_series(25,27) n;
+SELECT essai.rembourser(id, CASE n WHEN 25 THEN 7900 ELSE 1 END, 'o'||n) FROM c WHERE n IN (25,26);
+SELECT essai.vrai(pg_temp.lu4(25) LIKE '7900 '||essai.mois()||' false%', '4e : tout rendu : '||pg_temp.lu4(25));
+SELECT essai.vrai(pg_temp.lu4(26) LIKE '7900 sans date true%', '4e : un centime rendu : '||pg_temp.lu4(26));
+CREATE FUNCTION pg_temp.litige(n int, p_type text, p_statut text) RETURNS text LANGUAGE sql AS $$
+  SELECT public.remboursement_evenement_stripe('evt_l_'||n||p_type, p_type, environnement, paiement_prestataire, total_mineur, 'usd', 'dp_o'||n, p_statut, 0::bigint)
+    FROM public.commandes_recharge WHERE id=(SELECT id FROM c WHERE c.n=$1) $$;
+SELECT essai.vrai(pg_temp.litige(27,'charge.dispute.created','needs_response') LIKE 'litige%', '4e : contestation');
+SELECT essai.vrai(pg_temp.lu4(27) LIKE '7900 '||essai.mois()||' false%', '4e : contestation ouverte, l''argent est parti : '||pg_temp.lu4(27));
+SELECT essai.vrai(pg_temp.litige(27,'charge.dispute.closed','won')='litige_gagne', '4e : gagnee');
+SELECT essai.vrai(pg_temp.lu4(27) LIKE '7900 sans date true%', '4e : contestation gagnee : '||pg_temp.lu4(27));
+-- 4f : aucune page, aucun paiement : le prix change tout de suite
+SELECT essai.vrai(pg_temp.fixer(28,9900)=essai.mois(), '4f : sans page');
+SELECT essai.vrai(pg_temp.prix(28,0)=9900, '4f : sans page, 99 $');
+-- 4g : paiement a verifier : la famille a paye en lisant ce prix
+SELECT essai.evenement(id,'checkout.session.completed','cs_o_29',NULL,7800) FROM c WHERE n=29;
+SELECT pg_temp.fixer(29,9900);
+SELECT essai.vrai(pg_temp.lu4(29)='7900 sans date true false 9900', '4g : a verifier : '||pg_temp.lu4(29));
+UPDATE public.paiements_a_verifier SET clos_le=now(), clos_comment='rendu' WHERE commande_id=(SELECT id FROM c WHERE n=29);
+SELECT essai.vrai(pg_temp.lu4(29) LIKE '7900 '||essai.mois()||' false%', '4g : rendu, plus rien ne retient le prix : '||pg_temp.lu4(29));
+-- 4h : le meme paiement a verifier pour un mois du : ce mois garde son prix
+SELECT essai.creer_foyer(n), essai.creer_eleve(n,1,'a_jour','ordinaire') FROM generate_series(34,35) n;
+UPDATE public.groupes SET format='individuel', seuil_max=1 WHERE id IN (essai.classe(34), essai.classe(35));
+ALTER TABLE public.factures_mensuelles DISABLE TRIGGER USER;
+UPDATE public.factures_mensuelles SET statut='annulee', financee_le=NULL, annulee_le=now(), motif_annulation='essai' WHERE profile_id=essai.eleve(34);
+ALTER TABLE public.factures_mensuelles ENABLE TRIGGER USER;
+SELECT pg_temp.ouvrir(34);
+SELECT essai.evenement(id,'checkout.session.completed','cs_o_34',NULL,7800) FROM c WHERE n=34;
+SELECT essai.vrai(pg_temp.lu4(34) = '7900 '||pg_temp.dans(1)||' false false', '4h : a verifier, le mois prochain : '||pg_temp.lu4(34));
+-- 4i : trois mois d'avance payes, deux rendus : le prix part apres le seul mois encore paye
+INSERT INTO public.app_config(key,value) VALUES ('paiement.mois_max','3') ON CONFLICT (key) DO UPDATE SET value='3';
+INSERT INTO c SELECT 35, (essai.ouvrir(35, essai.recap(35, essai.choix(35,1,3)), 'cs_o_35')).c;
+UPDATE public.commandes_recharge SET paiement_prestataire='pi_o35' WHERE id=(SELECT id FROM c WHERE n=35);
+SELECT pg_temp.avis(35,'checkout.session.completed');
+SELECT essai.vrai(pg_temp.lu4(35) LIKE '7900 '||pg_temp.dans(4)||'%', '4i : trois mois payes : '||pg_temp.lu4(35));
+SELECT essai.rembourser(id, (SELECT montant_mineur*2/3 FROM public.commandes_recharge_allocations a WHERE a.commande_id=c.id), 'o35') FROM c WHERE n=35;
+SELECT essai.vrai(pg_temp.lu4(35) LIKE '7900 '||pg_temp.dans(2)||'%', '4i : deux rendus : '||pg_temp.lu4(35));
+
+-- 5. Une page dont l'avis d'expiration s'est perdu ne retient plus rien apres quatre jours
+SELECT essai.creer_foyer(n), essai.creer_eleve(n,1,'attente_classe','ordinaire') FROM generate_series(31,33) n;
+UPDATE public.groupes SET format='individuel', seuil_max=1 WHERE id IN (SELECT essai.classe(n) FROM generate_series(31,33) n);
+SELECT pg_temp.ouvrir(n) FROM generate_series(31,33) n;
+UPDATE public.commandes_recharge SET etat='stale', session_ouverte_le=now()-CASE c.n WHEN 31 THEN interval '3 days' ELSE interval '5 days' END
+  FROM c WHERE c.id=commandes_recharge.id AND c.n BETWEEN 31 AND 33;
+-- 33 : la famille a fini, sa banque n'a pas encore repondu
+INSERT INTO public.paiement_webhooks(prestataire,environnement,evenement_id,type,issue,commande_id)
+SELECT 'stripe','live','evt_o_33','checkout.session.completed','paiement_en_attente',id FROM c WHERE n=33;
+SELECT essai.vrai(pg_temp.lu4(31) LIKE '7900 sans date true true%', '5 : trois jours, l''avis peut encore arriver : '||pg_temp.lu4(31));
+SELECT essai.vrai(pg_temp.lu4(32)='7900 '||essai.mois()||' false false', '5 : cinq jours, elle ne retient plus : '||pg_temp.lu4(32));
+SELECT essai.vrai(pg_temp.lu4(33) LIKE '7900 sans date true true%', '5 : paiement en route : '||pg_temp.lu4(33));
+
 \o
 SELECT 'PRIX D''UNE COMMANDE OUVERTE : scenarios verts' AS resultat;
 ROLLBACK;

@@ -11,7 +11,7 @@
 SET LOCAL lock_timeout = '5s';
 DO $preflight$
 BEGIN
-  IF pg_catalog.to_regprocedure('private.rch_page_ouverte(public.commandes_recharge)') IS NULL THEN
+  IF pg_catalog.to_regprocedure('private.rch_paiement_tient(public.commandes_recharge,uuid)') IS NULL THEN
     RAISE EXCEPTION 'PRIX MONTRE : installer d''abord 20261226390240';
   END IF;
 END
@@ -77,24 +77,17 @@ $b$);
 -- La page qu'on ouvre en ce moment ne se protege pas elle-meme (session_ouverte_le) : elle relit le prix du jour et
 -- refuse s'il a change. Le tarif de depart doit etre le meme : une famille qui passe d'une classe a un cours individuel
 -- paie le cours individuel. Le premier mois sans date vaut pour la premiere facture seulement.
--- Rembourse, le mois perd ce prix ; il le garde si Stripe a refuse le remboursement (l'argent est revenu).
+-- Rendu en entier, le mois perd ce prix ; un refus de la banque ou une contestation gagnee le lui rend.
 CREATE OR REPLACE FUNCTION private.rch_plafond_montre(p_profil uuid, p_mois date, p_tarif bigint) RETURNS bigint
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
   SELECT min((a.mois_montre ->> 'total')::bigint)
     FROM public.commandes_recharge_allocations a JOIN public.commandes_recharge c ON c.id = a.commande_id
-    CROSS JOIN LATERAL (SELECT
-      coalesce((SELECT sum(r.montant_mineur) FROM public.remboursements_paiement r
-                 WHERE r.commande_id = c.id AND r.profile_id = p_profil), 0)
-      - coalesce((SELECT sum(e.montant_repris_mineur) FROM public.remboursements_echecs e
-                   WHERE e.commande_id = c.id AND e.profile_id = p_profil), 0) AS rendu) x
    WHERE a.profile_id = p_profil AND (a.mois_montre ->> 'tarif')::bigint = p_tarif
      AND CASE WHEN a.mois_montre ? 'mois' THEN (a.mois_montre ->> 'mois')::date = p_mois
               ELSE NOT EXISTS (SELECT 1 FROM public.factures_mensuelles f WHERE f.profile_id = p_profil
                                   AND f.mois <> p_mois AND f.statut <> 'annulee' AND f.emise_le >= c.cree_le) END
-     AND (c.etat = 'allocation_in_progress'
-          OR (c.etat = 'completed' AND x.rendu <= 0)
-          OR (c.etat IN ('awaiting_confirmation', 'stale') AND c.session_ouverte_le <= pg_catalog.now()
-              AND private.rch_page_ouverte(c)))
+     AND (private.rch_paiement_tient(c, p_profil)
+          OR (c.session_ouverte_le <= pg_catalog.now() AND private.rch_page_ouverte(c)))
 $f$;
 REVOKE ALL ON FUNCTION private.rch_plafond_montre(uuid, date, bigint) FROM public, anon, authenticated, service_role;
 SELECT pg_temp.remplacer('private.fac_mensualite(uuid,date,public.politiques_commerciales,integer,boolean)',
@@ -110,11 +103,35 @@ $b$  -- La page de paiement a montre ce mois moins cher : il ne coute pas plus ;
   RETURN pg_catalog.jsonb_build_object('lignes', v_lignes, 'total', v_base + v_prorata);
 $b$);
 
+-- Pour la direction, avant de retirer un prix accorde : « prixRetenu » dit ce que la page de paiement garde pour ce mois
+-- (ou pour le premier mois), si elle est ouverte ou deja payee. NULL : rien, ou la facture du mois est deja sortie.
+CREATE OR REPLACE FUNCTION private.rch_prix_retenu(p_profil uuid) RETURNS jsonb
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT pg_catalog.jsonb_build_object('montant', private.bf1_montant(z.total, p.devise),
+           'premierMois', NOT z.date, 'pageOuverte', z.page)
+    FROM private.fac_politique_au(private.fac_mois_courant()) p
+    CROSS JOIN LATERAL (SELECT private.rch_plafond_montre(p_profil, private.fac_mois_courant(),
+                                 private.fac_tarif_profil_au(p_profil, p, private.fac_mois_courant())) AS plafond) t
+    CROSS JOIN LATERAL (SELECT (a.mois_montre ->> 'total')::bigint AS total, a.mois_montre ? 'mois' AS date,
+                               private.rch_page_ouverte(c) AS page
+                          FROM public.commandes_recharge_allocations a JOIN public.commandes_recharge c ON c.id = a.commande_id
+                         WHERE a.profile_id = p_profil AND (a.mois_montre ->> 'total')::bigint = t.plafond
+                           AND (private.rch_page_ouverte(c) OR private.rch_paiement_tient(c, p_profil))
+                         ORDER BY 3 DESC, c.cree_le DESC LIMIT 1) z
+   WHERE NOT EXISTS (SELECT 1 FROM public.factures_mensuelles f
+                      WHERE f.profile_id = p_profil AND f.mois = private.fac_mois_courant() AND f.statut <> 'annulee')
+$f$;
+REVOKE ALL ON FUNCTION private.rch_prix_retenu(uuid) FROM public, anon, authenticated, service_role;
+SELECT pg_temp.remplacer('public.bourses_lister()',
+$a$             'motif', b.motif, 'nature', b.nature)$a$,
+$b$             'motif', b.motif, 'nature', b.nature, 'prixRetenu', private.rch_prix_retenu(b.profile_id))$b$);
+
 DO $postflight$
 DECLARE
   v_f text;
 BEGIN
-  FOREACH v_f IN ARRAY ARRAY['private.rch_mois_montre(uuid,integer,date)', 'private.rch_plafond_montre(uuid,date,bigint)'] LOOP
+  FOREACH v_f IN ARRAY ARRAY['private.rch_mois_montre(uuid,integer,date)', 'private.rch_plafond_montre(uuid,date,bigint)',
+                             'private.rch_prix_retenu(uuid)'] LOOP
     IF pg_catalog.has_function_privilege('anon', v_f, 'EXECUTE')
        OR pg_catalog.has_function_privilege('authenticated', v_f, 'EXECUTE') THEN
       RAISE EXCEPTION 'PRIX MONTRE : % executable par un client', v_f;

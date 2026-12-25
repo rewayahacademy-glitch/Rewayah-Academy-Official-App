@@ -75,6 +75,23 @@ class _FauxCours implements PortCoursIndividuel {
     enseignantHeure: cours.enseignantHeure,
   );
 
+  /// La page a expire sans paiement : le prix deja fixe attend toujours.
+  void expirerPagePaiement(DateTime effet) => cours = CoursIndividuel(
+    prix: cours.prix,
+    effetLe: effet,
+    enseignantHeure: cours.enseignantHeure,
+    suivant: cours.suivant,
+  );
+
+  /// La classe attend son enseignant, le premier mois est paye ou en train de
+  /// l'etre : le serveur ne donne aucun mois.
+  void attendreLePremierMois() => cours = CoursIndividuel(
+    prix: cours.prix,
+    effetLe: null,
+    pageOuverte: true,
+    enseignantHeure: cours.enseignantHeure,
+  );
+
   final List<({Montant prix, List<Creneau> creneaux, List<int?> durees})>
   crees = <({Montant prix, List<Creneau> creneaux, List<int?> durees})>[];
 
@@ -321,6 +338,23 @@ void main() {
         expect(cours.effetLe, DateTime(2027));
         expect(cours.pageOuverte, isTrue);
 
+        // Le premier mois n'a pas encore de date : aucun mois n'est invente.
+        final CoursIndividuel? attend = await port(
+          (_) => <String, Object?>{
+            'devise': 'USD',
+            'prix_mineur': 7900,
+            'effet_le': null,
+            'apres_premier_mois': true,
+            'page_ouverte': false,
+            'prix_suivant_mineur': 9900,
+            'prix_suivant_le': null,
+          },
+        ).lire(_id);
+        expect(attend!.effetLe, isNull);
+        expect(attend.suivant!.prix, const Montant(9900, 'USD'));
+        expect(attend.suivant!.des, isNull);
+        expect(attend.peutAvancer, isFalse);
+
         // Un serveur d'avant ne dit pas pourquoi : rien n'est affirme.
         final CoursIndividuel? avant = await port(
           (_) => <String, Object?>{
@@ -506,6 +540,46 @@ void main() {
       expect(find.text(i.prixSuivant(mois: 'avril 2027')), findsOneWidget);
     });
 
+    testWidgets(
+      'premier mois sans date : aucun mois n\'est annonce, ni avant ni '
+      'apres le geste',
+      (WidgetTester tester) async {
+        final _FauxCours cours = _FauxCours()..attendreLePremierMois();
+        await _ouvrirClasse(tester, cours);
+        await _presser(tester, find.byKey(PrixCoursIndividuel.cleChanger));
+        expect(find.text(i.changerIntroPremierMois), findsOneWidget);
+        expect(find.text(i.pageOuverte), findsNothing);
+        expect(find.textContaining('202'), findsNothing);
+        await _presser(tester, find.byKey(SelecteurEntier.clePuce(99)));
+        await _presser(tester, find.text(i.enregistrer));
+        expect(find.text(i.prixApresPremierMois), findsOneWidget);
+      },
+    );
+
+    testWidgets('la page de paiement a expire : le meme prix, pose de nouveau, '
+        'part plus tot', (WidgetTester tester) async {
+      final _FauxCours cours = _FauxCours()
+        ..ouvrirPagePaiement(DateTime(2027, 4));
+      await _ouvrirClasse(tester, cours);
+      await _presser(tester, find.byKey(PrixCoursIndividuel.cleChanger));
+      await _presser(tester, find.byKey(SelecteurEntier.clePuce(99)));
+      await _presser(tester, find.text(i.enregistrer));
+      expect(find.text(i.prixSuivant(mois: 'avril 2027')), findsOneWidget);
+
+      // Rien n'a bouge : le meme prix n'est pas envoye.
+      await _presser(tester, find.byKey(PrixCoursIndividuel.cleChanger));
+      await _presser(tester, find.text(i.enregistrer));
+      expect(find.text(i.rienAChanger), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      cours.expirerPagePaiement(DateTime(2027));
+      await _presser(tester, find.byKey(PrixCoursIndividuel.cleChanger));
+      await _presser(tester, find.text(i.enregistrer));
+      expect(find.text(i.rienAChanger), findsNothing);
+      expect(find.text(i.prixSuivant(mois: 'janvier 2027')), findsOneWidget);
+    });
+
     testWidgets('« Régler la classe » ne propose pas la capacite d\'un cours '
         'individuel', (WidgetTester tester) async {
       final r = t.admin.groupes.dossier.regler;
@@ -659,6 +733,30 @@ void main() {
         );
         await tester.pumpAndSettle();
         await capturerVue(tester, 'apres-$nom');
+      });
+      testWidgets('premier mois $nom', (WidgetTester tester) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        await _ouvrirClasse(
+          tester,
+          _FauxCours()..attendreLePremierMois(),
+          taille: taille,
+          direction: langue == AppLocale.ar ? TextDirection.rtl : null,
+        );
+        await _presser(tester, find.byKey(PrixCoursIndividuel.cleChanger));
+        await capturerVue(tester, 'premier-mois-avant-$nom');
+        await _presser(tester, find.byKey(SelecteurEntier.clePuce(99)));
+        await _presser(
+          tester,
+          find.text(t.admin.groupes.individuel.enregistrer),
+        );
+        await tester.runAsync(
+          () => Scrollable.ensureVisible(
+            tester.element(find.byKey(PrixCoursIndividuel.cleChanger)),
+            alignment: 0.6,
+          ),
+        );
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'premier-mois-apres-$nom');
       });
     }
   });

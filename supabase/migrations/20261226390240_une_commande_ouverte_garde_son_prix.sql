@@ -2,12 +2,14 @@
 --   1. Cours individuel : une page de paiement ouverte compte comme un paiement recu pour les mois qu'elle porte. Le
 --      nouveau prix part du mois d'apres ; facture et paie du mois lisent le meme prix. La page expire sans paiement :
 --      poser le prix de nouveau le fait partir du mois en cours. La direction lit ce mois, et pourquoi c'est lui.
+--      Premier mois sans date (la classe attend son enseignant), page ouverte ou payee : le nouveau prix part apres la
+--      premiere facture, et la direction ne lit aucun mois tant qu'il n'est pas connu.
 --   2. Un mois d'avance d'un autre paiement ne redevient paye que si l'argent libre couvre ses mois a venir en entier.
 --   3. refund.failed reserve la commande, puis le numero du remboursement, comme les autres avis de Stripe.
 -- Aucune donnee de personne ecrite. Mots d'effacement : aucun. Rejouable : oui. Avant ou apres les remboursements S2.
 -- A installer apres 20261226390235. Must-pass : supabase/tests/scenarios_prix_commande_ouverte.sql.
 
--- Une ressource occupee plus de 5 secondes : tout s'arrete, rien n'est installe, on relance.
+-- Une ressource occupee plus de 5 secondes : rien n'est installe, on relance.
 SET LOCAL lock_timeout = '5s';
 DO $preflight$
 BEGIN
@@ -19,7 +21,7 @@ BEGIN
 END
 $preflight$;
 
--- Outil de la migration (ne vit que le temps de la session), le meme que 20261203000000.
+-- Outil de la migration, le meme que 20261203000000.
 CREATE OR REPLACE FUNCTION pg_temp.remplacer(p_fonction regprocedure, p_ancre text, p_neuf text)
 RETURNS void LANGUAGE plpgsql AS $$
 DECLARE
@@ -49,32 +51,60 @@ $$;
 -- ---------------------------------------------------------------------------
 -- 1. Le nouveau prix d'un cours individuel
 -- ---------------------------------------------------------------------------
--- Une page de paiement ouverte : comme dans recharge_payer, tant que Stripe n'a pas dit « expiree » ou « refusee ».
+-- Une page de paiement ouverte : comme dans recharge_payer (en attente, ou perimee sans que Stripe ait dit « expiree »
+-- ou « refusee »), et depuis moins de quatre jours. Notre page vit 30 minutes et Stripe renvoie un avis pendant trois
+-- jours : au-dela, il s'est perdu. Sans limite si la famille a fini et que sa banque n'a pas encore repondu.
 CREATE OR REPLACE FUNCTION private.rch_page_ouverte(c public.commandes_recharge) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT c.session_prestataire IS NOT NULL
-     AND (c.etat = 'awaiting_confirmation'
-          OR (c.etat = 'stale' AND NOT EXISTS (
-                SELECT 1 FROM public.paiement_webhooks w
-                 WHERE w.commande_id = c.id
-                   AND w.type IN ('checkout.session.expired', 'checkout.session.async_payment_failed')
-                   AND w.recu_le >= coalesce(c.session_ouverte_le, c.cree_le))))
+  SELECT c.session_prestataire IS NOT NULL AND c.etat IN ('awaiting_confirmation', 'stale')
+     AND (c.etat = 'awaiting_confirmation' OR NOT EXISTS (
+            SELECT 1 FROM public.paiement_webhooks w
+             WHERE w.commande_id = c.id
+               AND w.type IN ('checkout.session.expired', 'checkout.session.async_payment_failed')
+               AND w.recu_le >= coalesce(c.session_ouverte_le, c.cree_le)))
+     AND (coalesce(c.session_ouverte_le, c.cree_le) > pg_catalog.now() - interval '4 days' OR EXISTS (
+            SELECT 1 FROM public.paiement_webhooks w
+             WHERE w.commande_id = c.id AND w.type = 'checkout.session.completed'
+               AND w.recu_le >= coalesce(c.session_ouverte_le, c.cree_le)))
 $f$;
-REVOKE ALL ON FUNCTION private.rch_page_ouverte(public.commandes_recharge) FROM public, anon, authenticated, service_role;
 
--- Le mois qui suit le dernier mois qu'une page ouverte porte pour cette classe : le mois ou elle est nee pour ce qui
--- est du, puis ses mois d'avance. NULL : aucune page ouverte.
-CREATE OR REPLACE FUNCTION private.ind_apres_page(p_classe uuid) RETURNS date
+-- La famille a paye en lisant ce prix, et l'argent de cet eleve n'est pas rendu en entier (net de ce que la banque a
+-- renvoye et des contestations gagnees, comme en S1a). Un paiement a verifier compte tant qu'il n'est pas rendu.
+CREATE OR REPLACE FUNCTION private.rch_paiement_tient(c public.commandes_recharge, p_profil uuid) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT max(greatest(CASE WHEN a.dette_mineur > 0 THEN (x.ne + interval '1 month')::date END,
-                      (coalesce(a.mois_debut, x.ne) + pg_catalog.make_interval(months => a.nb_mois))::date))
-    FROM public.commandes_recharge c
-    CROSS JOIN LATERAL (SELECT pg_catalog.date_trunc('month', c.cree_le AT TIME ZONE private.bf1_fuseau_comptable())::date AS ne) x
-    JOIN public.commandes_recharge_allocations a ON a.commande_id = c.id
-    JOIN public.groupe_membres m ON m.student_id = a.profile_id AND m.groupe_id = p_classe AND m.left_at IS NULL
-   WHERE c.etat IN ('awaiting_confirmation', 'stale') AND private.rch_page_ouverte(c)
+  SELECT CASE c.etat WHEN 'allocation_in_progress' THEN true
+    WHEN 'completed' THEN
+      (SELECT a.montant_mineur FROM public.commandes_recharge_allocations a WHERE a.commande_id = c.id AND a.profile_id = p_profil)
+      > coalesce((SELECT sum(r.montant_mineur) FROM public.remboursements_paiement r
+                    LEFT JOIN public.litiges_paiement l ON l.id = r.litige_id
+                   WHERE r.commande_id = c.id AND r.profile_id = p_profil AND l.statut IS DISTINCT FROM 'gagne'), 0)
+        - coalesce((SELECT sum(e.montant_repris_mineur) FROM public.remboursements_echecs e
+                     WHERE e.commande_id = c.id AND e.profile_id = p_profil), 0)
+    WHEN 'failed' THEN EXISTS (SELECT 1 FROM public.paiements_a_verifier v
+                                WHERE v.commande_id = c.id AND coalesce(v.clos_comment, 'compte') = 'compte')
+    ELSE false END
 $f$;
-REVOKE ALL ON FUNCTION private.ind_apres_page(uuid) FROM public, anon, authenticated, service_role;
+
+-- Le mois qui suit le dernier mois qu'une page ouverte (ou un paiement a verifier) porte pour cette classe : le mois ou
+-- elle est nee pour ce qui est du, puis ses mois d'avance. « infinity » : un premier mois sans date, page ouverte ou
+-- payee ; nul ne sait encore quand la classe commence. NULL : rien. « page » : c'est une page ouverte.
+CREATE OR REPLACE FUNCTION private.ind_tenu(p_classe uuid, OUT mois date, OUT page boolean)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  WITH d AS (
+    SELECT o.page, CASE WHEN a.nb_mois = 1 AND a.mois_debut IS NULL
+             THEN (SELECT 'infinity'::date WHERE NOT EXISTS (SELECT 1 FROM public.factures_mensuelles f
+                     WHERE f.profile_id = a.profile_id AND f.statut <> 'annulee' AND f.emise_le >= c.cree_le))
+             WHEN o.page OR c.etat = 'failed'
+             THEN greatest(CASE WHEN a.dette_mineur > 0 THEN (x.ne + interval '1 month')::date END,
+                           (coalesce(a.mois_debut, x.ne) + pg_catalog.make_interval(months => a.nb_mois))::date) END AS fin
+      FROM public.groupe_membres m
+      JOIN public.commandes_recharge_allocations a ON a.profile_id = m.student_id
+      JOIN public.commandes_recharge c ON c.id = a.commande_id
+      CROSS JOIN LATERAL (SELECT private.rch_page_ouverte(c) AS page) o
+      CROSS JOIN LATERAL (SELECT pg_catalog.date_trunc('month', c.cree_le AT TIME ZONE private.bf1_fuseau_comptable())::date AS ne) x
+     WHERE m.groupe_id = p_classe AND m.left_at IS NULL AND (o.page OR private.rch_paiement_tient(c, a.profile_id)))
+  SELECT max(d.fin), coalesce(bool_or(d.page AND d.fin = (SELECT max(y.fin) FROM d y)), false) FROM d
+$f$;
 
 CREATE OR REPLACE FUNCTION private.ind_effet(p_classe uuid) RETURNS date
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
@@ -86,15 +116,44 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
     (SELECT max((e.mois_debut + pg_catalog.make_interval(months => e.nb_mois))::date) FROM public.engagements_prepaiement e
        JOIN public.groupe_membres m ON m.student_id = e.profile_id AND m.groupe_id = p_classe AND m.left_at IS NULL
       WHERE e.annule_le IS NULL),
-    private.ind_apres_page(p_classe))
+    (SELECT t.mois FROM private.ind_tenu(p_classe) t))
 $f$;
-REVOKE ALL ON FUNCTION private.ind_effet(uuid) FROM public, anon, authenticated, service_role;
 SELECT pg_temp.remplacer('public.cours_individuel(uuid,bigint)',
 $a$    'effet_le', private.ind_effet(p_classe),
 $a$,
-$b$    'effet_le', private.ind_effet(p_classe),
-    'page_ouverte', coalesce(private.ind_apres_page(p_classe) = private.ind_effet(p_classe), false),
+$b$    'effet_le', nullif(private.ind_effet(p_classe), 'infinity'),
+    'apres_premier_mois', private.ind_effet(p_classe) = 'infinity',
+    'page_ouverte', coalesce((SELECT t.page AND t.mois = private.ind_effet(p_classe) FROM private.ind_tenu(p_classe) t), false),
 $b$);
+SELECT pg_temp.remplacer('public.cours_individuel(uuid,bigint)',
+$a$ THEN v_suivant.effet_le END,
+$a$,
+$b$ THEN nullif(v_suivant.effet_le, 'infinity') END,
+$b$);
+
+-- Le nouveau prix pose pendant qu'un premier mois attend sa date s'ecrit a « infinity » : facture, paie et offres lisent
+-- l'ancien. La premiere facture le date : le mois d'apres.
+CREATE OR REPLACE FUNCTION private.ind_dater_prix() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
+DECLARE
+  r record;
+  v_mois date;
+BEGIN
+  FOR r IN SELECT x.groupe_id, x.prix_mineur FROM private.prix_cours_individuel x
+             JOIN public.groupe_membres m ON m.groupe_id = x.groupe_id AND m.student_id = NEW.profile_id AND m.left_at IS NULL
+            WHERE x.effet_le = 'infinity' LOOP
+    v_mois := private.ind_effet(r.groupe_id);
+    CONTINUE WHEN v_mois = 'infinity';
+    UPDATE private.prix_cours_individuel x SET prix_mineur = r.prix_mineur WHERE x.groupe_id = r.groupe_id AND x.effet_le = v_mois;
+    IF NOT FOUND THEN
+      UPDATE private.prix_cours_individuel x SET effet_le = v_mois WHERE x.groupe_id = r.groupe_id AND x.effet_le = 'infinity';
+    END IF;
+  END LOOP;
+  RETURN NULL;
+END;
+$f$;
+CREATE OR REPLACE TRIGGER ind_dater_prix AFTER INSERT ON public.factures_mensuelles
+  FOR EACH ROW EXECUTE FUNCTION private.ind_dater_prix();
 
 -- Ouvrir la page et poser le prix au meme instant : la classe se reserve (cours_individuel_fixer_prix la prend FOR UPDATE).
 -- Le prix d'abord : la page lit le nouveau prix et refuse. La page d'abord : le prix la voit et part du mois d'apres.
@@ -109,7 +168,6 @@ BEGIN
    ORDER BY g.id FOR KEY SHARE;
 END;
 $f$;
-REVOKE ALL ON FUNCTION private.rch_reserver_classes(uuid) FROM public, anon, authenticated, service_role;
 SELECT pg_temp.remplacer(f::regprocedure,
 $a$  -- S1a : relue avant que le formulaire de carte sorte.
 $a$,
@@ -132,7 +190,6 @@ RETURNS bigint LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
    WHERE e.id = p_engagement AND NOT EXISTS (SELECT 1 FROM public.factures_mensuelles f
                       WHERE f.profile_id = e.profile_id AND f.mois = d.mois AND f.statut <> 'annulee')
 $f$;
-REVOKE ALL ON FUNCTION private.rch_cout_avance(uuid, bigint, integer, integer, integer) FROM public, anon, authenticated, service_role;
 SELECT pg_temp.remplacer('private.rch_accorder_mois_rendus(uuid)',
 $a$ / greatest(r.total / r.nb, 1)))::integer END;
 $a$,
@@ -148,8 +205,7 @@ $b$);
 -- ---------------------------------------------------------------------------
 -- 3. Un seul ordre : la commande, puis le numero du remboursement
 -- ---------------------------------------------------------------------------
--- Entre deux paiements d'un meme foyer, rien a ajouter : tout mouvement d'argent prend d'abord la caisse, puis l'eleve.
--- Reserver les eleves avant la caisse croiserait un paiement qui arrive.
+-- Entre deux paiements d'un foyer, rien a ajouter : tout mouvement d'argent prend la caisse, puis l'eleve.
 SELECT pg_temp.remplacer('public.remboursement_echec_stripe(text,text,text,text,text,bigint,text,text,text)',
 $a$    PERFORM pg_catalog.pg_advisory_xact_lock(
       pg_catalog.hashtextextended('remboursement_echec:' || p_remboursement, 0));
@@ -162,12 +218,27 @@ $b$    SELECT * INTO v_c FROM public.commandes_recharge
       pg_catalog.hashtextextended('remboursement_echec:' || p_remboursement, 0));
 $b$);
 
+REVOKE ALL ON FUNCTION private.rch_page_ouverte(public.commandes_recharge),
+  private.rch_paiement_tient(public.commandes_recharge, uuid),
+  private.ind_tenu(uuid),
+  private.ind_effet(uuid),
+  private.ind_dater_prix(),
+  private.rch_reserver_classes(uuid),
+  private.rch_cout_avance(uuid, bigint, integer, integer, integer)
+  FROM public, anon, authenticated, service_role;
+
 DO $postflight$
 DECLARE
   v_f text;
 BEGIN
-  FOREACH v_f IN ARRAY ARRAY['private.ind_effet(uuid)', 'private.ind_apres_page(uuid)', 'private.rch_page_ouverte(public.commandes_recharge)', 'private.rch_reserver_classes(uuid)',
-                             'private.rch_cout_avance(uuid,bigint,integer,integer,integer)', 'private.rch_accorder_mois_rendus(uuid)'] LOOP
+  FOREACH v_f IN ARRAY ARRAY['private.rch_page_ouverte(public.commandes_recharge)',
+    'private.rch_paiement_tient(public.commandes_recharge,uuid)',
+    'private.ind_tenu(uuid)',
+    'private.ind_effet(uuid)',
+    'private.ind_dater_prix()',
+    'private.rch_reserver_classes(uuid)',
+    'private.rch_cout_avance(uuid,bigint,integer,integer,integer)',
+    'private.rch_accorder_mois_rendus(uuid)'] LOOP
     IF pg_catalog.has_function_privilege('anon', v_f, 'EXECUTE')
        OR pg_catalog.has_function_privilege('authenticated', v_f, 'EXECUTE') THEN
       RAISE EXCEPTION 'PRIX OUVERT : % executable par un client', v_f;

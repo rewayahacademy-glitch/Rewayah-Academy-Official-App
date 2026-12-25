@@ -101,6 +101,40 @@ SELECT public.remboursement_echec_stripe('evt_m13e','refund.failed',(SELECT envi
   're_m13','pi_m13',500,'usd','failed','expired_card');
 SELECT essai.vrai(private.rch_plafond_montre(essai.eleve(13), essai.mois(), 5500)=500, '6 bis : refuse, 5 $ pour ce mois');
 
+-- 6 ter. Un centime rendu, une contestation gagnee, un paiement a verifier : la famille a paye en lisant 5 $
+SELECT essai.creer_foyer(n), essai.creer_eleve(n,1,'a_jour','special_500'), pg_temp.du_non_facture(n) FROM generate_series(17,21) n;
+-- La direction lit, avant de retirer, ce que la page garde.
+CREATE FUNCTION pg_temp.retenu(n int) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v jsonb;
+BEGIN
+  PERFORM essai.qui('a0000000-0000-4000-8000-000000000001','admin');
+  EXECUTE 'SET LOCAL ROLE authenticated'; v := public.bourses_lister(); EXECUTE 'RESET ROLE';
+  RETURN (SELECT coalesce(concat_ws(' ', x#>>'{prixRetenu,montant,mineur}', x#>>'{prixRetenu,premierMois}', x#>>'{prixRetenu,pageOuverte}'), '')
+            FROM jsonb_array_elements(v) x WHERE x->>'profilId' = essai.eleve(n)::text);
+END $$;
+SELECT essai.vrai(pg_temp.retenu(17)='', '6 ter : sans page, rien de retenu : '||pg_temp.retenu(17));
+SELECT pg_temp.ouvrir(n) FROM generate_series(17,21) n;
+SELECT essai.vrai(pg_temp.retenu(17)='500 false true', '6 ter : page ouverte, 5 $ ce mois : '||pg_temp.retenu(17));
+UPDATE public.commandes_recharge SET paiement_prestataire='pi_m'||c.n FROM c WHERE c.id=commandes_recharge.id AND c.n BETWEEN 17 AND 19;
+SELECT pg_temp.avis(17), pg_temp.avis(18);
+SELECT essai.vrai(pg_temp.retenu(17)='', '6 ter : facture sortie, rien a dire : '||pg_temp.retenu(17));
+SELECT essai.vrai(essai.rembourser((SELECT id FROM c WHERE n=17), 1, 'm17')='rembourse', '6 ter : un centime');
+CREATE FUNCTION pg_temp.litige(n int, p_type text, p_statut text) RETURNS text LANGUAGE sql AS $$
+  SELECT public.remboursement_evenement_stripe('evt_lm_'||n||p_type, p_type, environnement, paiement_prestataire, total_mineur, 'usd', 'dp_m'||n, p_statut, 0::bigint)
+    FROM public.commandes_recharge WHERE id=(SELECT id FROM c WHERE c.n=$1) $$;
+SELECT pg_temp.litige(18,'charge.dispute.created','needs_response');
+SELECT essai.vrai(private.rch_plafond_montre(essai.eleve(18), essai.mois(), 5500) IS NULL, '6 ter : contestation ouverte, l''argent est parti');
+SELECT pg_temp.litige(18,'charge.dispute.closed','won');
+SELECT essai.evenement(id,'checkout.session.completed','cs_m_19',NULL,400) FROM c WHERE n=19;
+SELECT pg_temp.retirer(n) FROM generate_series(17,19) n;
+SELECT essai.vrai(private.rch_plafond_montre(essai.eleve(n), essai.mois(), 5500)=500, '6 ter : 5 $ pour ce mois, '||n) FROM generate_series(17,19) n;
+SELECT essai.vrai(pg_temp.du(19)=500, '6 ter : a verifier, 5 $ dus et non 55 : '||pg_temp.du(19));
+-- 6 quater. Une page dont l'avis s'est perdu ne garde plus rien apres quatre jours
+UPDATE public.commandes_recharge SET etat='stale', session_ouverte_le=now()-CASE c.n WHEN 20 THEN interval '3 days' ELSE interval '5 days' END
+  FROM c WHERE c.id=commandes_recharge.id AND c.n IN (20,21);
+SELECT pg_temp.retirer(n) FROM generate_series(20,21) n;
+SELECT essai.vrai(pg_temp.du(20)=500 AND pg_temp.du(21)=5500, '6 quater : trois jours 5 $, cinq jours 55 $ : '||pg_temp.du(20)||' '||pg_temp.du(21));
+
 -- 7. Un prix plus bas s'applique tout de suite, l'argent en plus reste au solde
 SELECT essai.creer_eleve(7,1,'a_jour','ordinaire'), essai.creer_eleve(8,1,'doit','ordinaire');
 SELECT pg_temp.du_non_facture(7);
@@ -121,7 +155,9 @@ INSERT INTO public.groupes(id,teacher_id,type_public,seuil_max,libelle,weekday,h
 SELECT essai.classe(n),essai.prof(n),'enfant',CASE n WHEN 12 THEN 1 ELSE 5 END,'Classe essai m'||n,2,9,'Europe/Paris','active',
        CASE n WHEN 12 THEN 'individuel' ELSE 'groupe' END FROM generate_series(11,12) n;
 SELECT essai.creer_eleve(11,1,'demande','special_500'), essai.creer_eleve(12,1,'demande','ordinaire');
-SELECT pg_temp.ouvrir(11), pg_temp.retirer(11), pg_temp.avis(11), pg_temp.ouvrir(12), pg_temp.avis(12);
+SELECT pg_temp.ouvrir(11);
+SELECT essai.vrai(pg_temp.retenu(11)='500 true true', '9 : page ouverte, 5 $ le premier mois : '||pg_temp.retenu(11));
+SELECT pg_temp.retirer(11), pg_temp.avis(11), pg_temp.ouvrir(12), pg_temp.avis(12);
 SELECT essai.vrai(essai.offre(11)='rien a payer', '9 : rien de plus avant la classe : '||essai.offre(11));
 INSERT INTO public.groupe_membres(groupe_id,student_id,joined_at) SELECT essai.classe(n),essai.eleve(n),essai.mois()-interval '20 days' FROM generate_series(11,12) n;
 SELECT private.fac_emettre_facture(essai.eleve(n),essai.mois(),NULL), private.fac_financer_profil(essai.eleve(n)) FROM generate_series(11,12) n;

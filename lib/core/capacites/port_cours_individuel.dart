@@ -58,8 +58,9 @@ class CoursIndividuel {
   /// Le prix du mois en cours, hors taxes.
   final Montant prix;
 
-  /// Le mois a partir duquel un prix change maintenant s'appliquerait.
-  final DateTime effetLe;
+  /// Le mois a partir duquel un prix change maintenant s'appliquerait. Nul :
+  /// apres le premier mois de cours, dont nul ne connait encore la date.
+  final DateTime? effetLe;
 
   /// Vrai quand [effetLe] attend la fin des mois d'une page de paiement que la
   /// famille a ouverte au prix actuel.
@@ -68,8 +69,16 @@ class CoursIndividuel {
   /// Ce que l'enseignant recoit pour une heure donnee ; nul sans creneau.
   final Montant? enseignantHeure;
 
-  /// Le prix deja fixe pour un mois a venir.
-  final ({Montant prix, DateTime des})? suivant;
+  /// Le prix deja fixe pour un mois a venir ; `des` nul : apres le premier mois
+  /// de cours.
+  final ({Montant prix, DateTime? des})? suivant;
+
+  /// Vrai quand poser de nouveau le prix deja fixe le ferait partir plus tot (la
+  /// page de paiement qui le repoussait a expire).
+  bool get peutAvancer => switch ((effetLe, suivant)) {
+    (final DateTime effet, final s?) => s.des?.isAfter(effet) ?? true,
+    _ => false,
+  };
 }
 
 /// Le serveur a refuse le prix (hors de 10 a 1 000, en unites de la devise).

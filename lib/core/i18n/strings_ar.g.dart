@@ -26129,6 +26129,8 @@ class _Traductions$admin$groupes$individuel$ar extends Traductions$admin$groupes
 	@override String get changer => 'تغيير السعر';
 	@override String changerIntro({required Object mois}) => 'يسري السعر الجديد ابتداءً من ⁨${mois}⁩. الشهر الذي صدرت فاتورته يحتفظ بسعره، وحصة المعلّم تتبع سعر الشهر.';
 	@override String get pageOuverte => 'لدى الأسرة صفحة دفع مفتوحة بالسعر الحالي، والأشهر التي تدفعها الآن تبقى على هذا السعر.';
+	@override String get changerIntroPremierMois => 'يسري السعر الجديد بعد الشهر الأول من الدروس. أما الشهر الأول فيبقى بالسعر الحالي الذي دفعته الأسرة أو تدفعه الآن. وحصة المعلّم تتبع سعر الشهر.';
+	@override String get prixApresPremierMois => 'السعر بعد الشهر الأول';
 	@override String get enregistrer => 'حفظ السعر';
 	@override String get rienAChanger => 'لم يتغيّر شيء: اختاروا سعرًا آخر.';
 	@override String get prixRefuse => 'لم يُقبل هذا السعر. لم يتغيّر شيء.';

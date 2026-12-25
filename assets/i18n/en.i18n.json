@@ -6888,6 +6888,8 @@
         "changer": "Change the price",
         "changerIntro": "The new price applies from {mois}. A month already billed keeps its price, and the teacher's share follows the price of the month.",
         "pageOuverte": "The family has a payment page open at the current price. The months they are paying for now keep that price.",
+        "changerIntroPremierMois": "The new price applies after the first month of classes. That first month keeps the current price, which the family has paid or is paying now. The teacher's share follows the price of the month.",
+        "prixApresPremierMois": "Price after the first month",
         "enregistrer": "Save the price",
         "rienAChanger": "Nothing has changed: choose another price.",
         "prixRefuse": "This price was not accepted. Nothing has changed.",
