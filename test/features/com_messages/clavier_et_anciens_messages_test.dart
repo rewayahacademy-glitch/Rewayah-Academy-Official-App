@@ -5,12 +5,14 @@
 
 import 'dart:async';
 
+import 'package:flutter/gestures.dart' show PointerScrollEvent;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/widgets/fil_discussion.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
 import '../../support/demo/communications/demo_communications_page.dart';
+import '../../support/image_du_navigateur.dart';
 import 'support_messages.dart';
 import 'support_serveur_fiable.dart';
 
@@ -114,6 +116,35 @@ Future<void> _derouler(
     }
     await _images(tester, 1);
   }
+}
+
+/// La meme chose, rendue par un navigateur, une image toutes les [pas]
+/// millisecondes. Rend le nombre d'images ou la liste, au-dela de sa fin, ne
+/// montre rien.
+Future<int> _deroulerDansUnNavigateur(
+  WidgetTester tester, {
+  required double pleine,
+  required _Clavier clavier,
+  required int pas,
+  ServeurFiable? serveur,
+  int debutClavier = 0,
+  int? page,
+}) async {
+  int vides = 0;
+  for (int i = 0; i < 45; i++) {
+    final double? hauteur = clavier.hauteur(i - debutClavier, pleine);
+    if (hauteur != null) {
+      tester.view.viewInsets = FakeViewPadding(bottom: hauteur);
+    }
+    if (i == page) {
+      serveur!.pageSuspendue!.complete();
+      serveur.pageSuspendue = null;
+    }
+    await imageDuNavigateur(tester, Duration(milliseconds: i == 0 ? 16 : pas));
+    final ScrollPosition p = _position(tester);
+    if (p.pixels - p.maxScrollExtent >= p.viewportDimension) vides++;
+  }
+  return vides;
 }
 
 /// Le dernier message qui commence dans la fenetre, et ou il finit au-dessus
@@ -254,6 +285,153 @@ void main() {
             0,
             reason: 'la fin de la liste',
           );
+        });
+      }
+    });
+
+    for (final bool molette in <bool>[false, true]) {
+      testWidgets('$ecran : un message part, la liste descend, '
+          '${molette ? 'la molette' : 'un doigt'} l\'arrete ; elle reste la', (
+        WidgetTester tester,
+      ) async {
+        await _monter(tester, taille, pleine, _Clavier.immobile);
+        _position(tester).jumpTo(1500);
+        await _images(tester, 30);
+        await tester.tap(find.byKey(FilDiscussion.envoyerKey));
+        for (int i = 0; i < 4; i++) {
+          await imageDuNavigateur(tester, const Duration(milliseconds: 16));
+        }
+        final Offset milieu = tester.getCenter(_messages);
+        TestGesture? doigt;
+        if (molette) {
+          await tester.sendEventToBinding(
+            PointerScrollEvent(
+              position: milieu,
+              scrollDelta: const Offset(0, -100),
+            ),
+          );
+        } else {
+          doigt = await tester.startGesture(milieu);
+        }
+        final double place = _position(tester).pixels;
+        expect(place, greaterThan(1500));
+        expect(_position(tester).extentAfter, greaterThan(200));
+        for (int i = 0; i < 40; i++) {
+          await imageDuNavigateur(tester, const Duration(milliseconds: 16));
+        }
+        expect(_position(tester).pixels, place);
+        await doigt?.up();
+        await tester.pumpAndSettle();
+      });
+    }
+
+    testWidgets('$ecran : deux messages partent coup sur coup, le clavier '
+        's\'ouvre ; on voit le second', (WidgetTester tester) async {
+      await _monter(tester, taille, pleine, _Clavier.ouvre);
+      _position(tester).jumpTo(1500);
+      await _images(tester, 30);
+      await tester.tap(find.byKey(FilDiscussion.envoyerKey));
+      await _images(tester, 4);
+      const String second = 'Second envoi fictif';
+      await tester.enterText(_champ, second);
+      await _images(tester, 1);
+      await tester.tap(find.byKey(FilDiscussion.envoyerKey));
+      await _images(tester, 3);
+      expect(_position(tester).extentAfter, greaterThan(200));
+      tester.view.viewInsets = FakeViewPadding(bottom: pleine);
+      await _images(tester, 60);
+
+      expect(_message(second), findsOneWidget, reason: 'hors de la vue');
+      expect(_position(tester).extentAfter, 0);
+    });
+
+    group('$ecran : dans un navigateur, le clavier bouge, on lit', () {
+      for (final double dessous in <double>[0, 60]) {
+        for (final _Clavier clavier in <_Clavier>[
+          _Clavier.ouvre,
+          _Clavier.ferme,
+        ]) {
+          testWidgets('a $dessous points de la fin, clavier : '
+              '${clavier.name}', (WidgetTester tester) async {
+            await _monter(tester, taille, pleine, clavier);
+            _position(tester)
+                .jumpTo(_position(tester).maxScrollExtent - dessous);
+            await tester.pumpAndSettle();
+            final (String lu, double place) = _lu(tester);
+
+            final int vides = await _deroulerDansUnNavigateur(
+              tester,
+              pleine: pleine,
+              clavier: clavier,
+              pas: 16,
+            );
+
+            expect(
+              _message(lu),
+              findsOneWidget,
+              reason: 'le message lu a file',
+            );
+            expect(
+              tester.getRect(_messages).bottom -
+                  tester.getRect(_message(lu)).bottom,
+              moreOrLessEquals(place, epsilon: 1),
+              reason: 'le message lu a bouge',
+            );
+            expect(vides, lessThanOrEqualTo(1), reason: 'la liste reste vide');
+          });
+        }
+      }
+    });
+
+    group('$ecran : dans un navigateur qui peine, le message envoye se voit en '
+        'entier', () {
+      for (final (int pas, _Clavier clavier, int debut, int? page)
+          in <(int, _Clavier, int, int?)>[
+            for (final int pas in <int>[50, 100])
+              for (final _Clavier c in <_Clavier>[
+                _Clavier.immobile,
+                _Clavier.ouvre,
+                _Clavier.ferme,
+              ])
+                for (final int? page in <int?>[null, 2]) (pas, c, 0, page),
+            // Le clavier s'ouvre a l'image ou la liste arrive.
+            (50, _Clavier.ouvre, 1, null),
+            (50, _Clavier.ouvre, 3, null),
+            (50, _Clavier.ouvre, 3, 4),
+          ]) {
+        testWidgets('images de $pas ms, clavier : ${clavier.name} a l\'image '
+            '$debut, page a l\'image $page', (WidgetTester tester) async {
+          final ServeurFiable serveur = await _monter(
+            tester,
+            taille,
+            pleine,
+            clavier,
+          );
+          serveur.pageSuspendue = Completer<void>();
+          _position(tester).jumpTo(0);
+          await _images(tester, 30);
+
+          await tester.tap(find.byKey(FilDiscussion.envoyerKey));
+          final int vides = await _deroulerDansUnNavigateur(
+            tester,
+            serveur: serveur,
+            pleine: pleine,
+            clavier: clavier,
+            debutClavier: debut,
+            page: page,
+            pas: pas,
+          );
+
+          expect(_message(_envoi), findsOneWidget, reason: 'hors de la vue');
+          expect(
+            tester.getRect(_message(_envoi)).bottom,
+            lessThan(tester.getRect(_messages).bottom),
+          );
+          expect(_position(tester).extentAfter, 0);
+          expect(vides, lessThanOrEqualTo(1), reason: 'la liste reste vide');
+          // Une page demandee finit par arriver.
+          serveur.pageSuspendue?.complete();
+          await tester.pumpAndSettle();
         });
       }
     });

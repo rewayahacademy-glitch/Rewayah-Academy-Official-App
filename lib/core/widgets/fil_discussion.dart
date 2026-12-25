@@ -76,10 +76,10 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show FlutterView;
 
-import 'package:flutter/foundation.dart' show ValueListenable;
+import 'package:flutter/foundation.dart'
+    show ValueListenable, precisionErrorTolerance;
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart'
-    show RenderSliverMultiBoxAdaptor, ScrollDirection;
+import 'package:flutter/rendering.dart' show RenderSliverMultiBoxAdaptor;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -649,7 +649,7 @@ class FilDiscussion extends StatefulWidget {
   /// Le controleur de la liste des messages, quand l'ecran doit la suivre
   /// (garder la fin du fil visible a l'ouverture du clavier) ; `null` : le
   /// fil a le sien. Un controleur donne n'est jamais libere par le fil.
-  final ScrollController? defilement;
+  final DefilementFil? defilement;
 
   /// L'endroit du brouillon du champ, ou `null` : aucun brouillon. Le texte est
   /// garde a chaque frappe et remis a la reouverture, avec la phrase «
@@ -852,9 +852,9 @@ class _FilDiscussionState extends State<FilDiscussion>
   );
 
   TextEditingController? _proprio;
-  ScrollController? _defilementPropre;
-  ScrollController get _defilement =>
-      widget.defilement ?? (_defilementPropre ??= ScrollController());
+  DefilementFil? _defilementPropre;
+  DefilementFil get _defilement =>
+      widget.defilement ?? (_defilementPropre ??= DefilementFil());
 
   final List<_MessageLocal> _locaux = <_MessageLocal>[];
 
@@ -1165,8 +1165,8 @@ class _FilDiscussionState extends State<FilDiscussion>
           (_Ligne l) => l.message?.id == id,
         );
         if (liste == null || rang < 0 || !_defilement.hasClients) return;
+        if (_defilement.descend) return;
         final ScrollPosition p = _defilement.position;
-        if (p.glisseVersSaFin) return;
         double fin(RenderBox r) => liste.childScrollOffset(r)! + r.size.height;
         final RenderBox derniere = liste.lastChild!;
         final double hauteur =
@@ -1401,30 +1401,44 @@ class _FilDiscussionState extends State<FilDiscussion>
     // Liste inversee (plein ecran) : le bas est le point zero, sans estimation
     // a rattraper.
     final bool inverse = widget.pleinEcran;
-    final double fin = inverse ? 0 : _defilement.position.maxScrollExtent;
+    final DefilementFil liste = _defilement;
+    final double fin = inverse ? 0 : liste.position.maxScrollExtent;
     final Duration duree = Mouvement.duree(context, Mouvement.moyen);
     if (anime && duree > Duration.zero) {
-      _defilement
-          .animateTo(fin, duration: duree, curve: Mouvement.entree)
-          .whenComplete(() {
-            if (inverse || !mounted || !_defilement.hasClients) return;
-            final ScrollPosition p = _defilement.position;
-            // Arrivee la ou elle croyait finir, elle rejoint sa vraie fin ;
-            // arretee en route par le doigt, elle reste sous lui.
-            if (p.pixels >= math.min(fin, p.maxScrollExtent)) {
-              _allerEnBas(false);
-            }
-          });
+      // Arrivee la ou elle croyait finir, elle rejoint sa vraie fin ; arretee en
+      // route par le doigt, elle reste sous lui. On le note pendant qu'elle
+      // bouge : un navigateur ne dit l'animation finie qu'apres la mise en page,
+      // qui a parfois repousse la fin.
+      bool arrivee = false;
+      void noter() {
+        final ScrollPosition p = liste.position;
+        final double but = math.min(fin, p.maxScrollExtent);
+        arrivee = arrivee || p.pixels >= but - precisionErrorTolerance;
+      }
+
+      liste._descentes++;
+      liste
+        ..addListener(noter)
+        ..animateTo(fin, duration: duree, curve: Mouvement.entree).whenComplete(
+          () {
+            liste.removeListener(noter);
+            liste._descentes--;
+            if (inverse || !mounted || !liste.hasClients) return;
+            noter();
+            if (arrivee) _allerEnBas(false);
+          },
+        );
     } else {
-      _defilement.jumpTo(fin);
+      liste.jumpTo(fin);
       // La liste est paresseuse : sa fin est estimee tant que les derniers
-      // messages (cartes de pieces, lecteurs) ne sont pas mesures. On
-      // rejoint la vraie fin une fois ceux-ci poses.
+      // messages (cartes de pieces, lecteurs) ne sont pas mesures. On rejoint
+      // la vraie une fois ceux-ci poses, et d'un coup : sautee trop loin, la
+      // liste restait vide le temps d'y revenir en glissant.
       if (reprises > 0 && !inverse) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || !_defilement.hasClients) return;
           final ScrollPosition p = _defilement.position;
-          if (p.pixels < p.maxScrollExtent) _allerEnBas(false, reprises - 1);
+          if (p.pixels != p.maxScrollExtent) _allerEnBas(false, reprises - 1);
         });
       }
     }
@@ -2902,12 +2916,13 @@ class _SurFondDuFil extends StatelessWidget {
   );
 }
 
-/// La liste d'un fil qui bouge sans que personne la touche.
-extension GlissementDuFil on ScrollPosition {
-  /// Un message vient de partir ou d'arriver, elle descend jusqu'a lui : rien ne
-  /// l'arrete en route.
-  bool get glisseVersSaFin =>
-      isScrollingNotifier.value && userScrollDirection == ScrollDirection.idle;
+/// La liste des messages d'un fil.
+class DefilementFil extends ScrollController {
+  int _descentes = 0;
+
+  /// Un message vient de partir ou d'arriver, la liste descend jusqu'a lui :
+  /// rien ne l'arrete en route, sauf la personne.
+  bool get descend => _descentes > 0;
 }
 
 /// Une ligne du fil, calculee une fois (voir `_lignesDuFil`) : un message, un

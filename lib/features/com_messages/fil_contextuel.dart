@@ -224,7 +224,7 @@ class _FilContextuelState extends State<FilContextuel>
   /// La liste des messages du fil, donnee a `FilDiscussion`. Elle porte aussi
   /// l'en-tete du fil et, a texte agrandi, la tete de la page (R-02) : c'est la
   /// meme position.
-  final ScrollController _defilement = ScrollController();
+  final DefilementFil _defilement = DefilementFil();
 
   /// La barre compacte est repliee : le fil remonte vers les anciens messages.
   bool _barreRepliee = false;
@@ -335,7 +335,7 @@ class _FilContextuelState extends State<FilContextuel>
     final double lecture = _aLaFin
         ? position.maxScrollExtent
         : bornee(place + _hauteur - position.viewportDimension);
-    if (lecture != position.pixels && !position.glisseVersSaFin) {
+    if (lecture != position.pixels && !_defilement.descend) {
       position.jumpTo(lecture);
     }
     _place = position.pixels;
