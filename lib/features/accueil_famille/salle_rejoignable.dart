@@ -11,7 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderFamily;
 
 import '../../core/foyer/selection_eleve.dart';
-import '../../core/fraicheur/ecran_garde.dart' show erreurARemplacer;
+import '../../core/fraicheur/ecran_garde.dart'
+    show erreurARemplacer, valeurGardee;
 import '../../core/seance_famille/port_seances_famille.dart';
 import '../../core/seance_famille/seance_famille.dart';
 import '../../core/tc_groupe/concierge_seance.dart' show refusEntreeProvider;
@@ -107,11 +108,9 @@ final ProviderFamily<SalleDeLEleve, CleSalleEleve> salleDeLEleveProvider =
       final AsyncValue<SeanceFamille?> prochaine = ref.watch(
         prochaineSeanceProvider(eleveId),
       );
-      final String? groupeId = ref
-          .watch(classeDeLEleveProvider(eleveId))
-          .value
-          ?.classe
-          .groupeId;
+      final String? groupeId = valeurGardee(
+        ref.watch(classeDeLEleveProvider(eleveId)),
+      )?.classe.groupeId;
       final SeanceFamille? seance = prochaine.value;
       final bool parSeance =
           !accesFerme &&
@@ -125,7 +124,7 @@ final ProviderFamily<SalleDeLEleve, CleSalleEleve> salleDeLEleveProvider =
           );
       final SessionClockVM? horloge = groupeId == null || parSeance
           ? null
-          : ref.watch(horlogeClasseVivanteProvider(groupeId)).value;
+          : valeurGardee(ref.watch(horlogeClasseVivanteProvider(groupeId)));
       return SalleDeLEleve(
         parSeance: parSeance,
         parClasse:

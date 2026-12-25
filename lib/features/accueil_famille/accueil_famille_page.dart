@@ -886,6 +886,7 @@ class _CorpsAccueilA extends ConsumerWidget {
       ).toString(),
     );
     final Widget carte = CarteClasseSeance(
+      key: ValueKey<String>('carte-classe-$eleveId'),
       profil: profil,
       classe: classe,
       seance: seanceAffichee,

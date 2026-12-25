@@ -230,6 +230,7 @@ class _Seance extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => LectureAncienne(
+    source: profil.eleveId,
     valeurs: <AsyncValue<Object?>>[seance],
     onReessayer: onReessayer,
     child: _contenu(context, ref),

@@ -203,6 +203,7 @@ class _CorpsState extends ConsumerState<_Corps> {
 
   @override
   Widget build(BuildContext context) => LectureAncienne(
+    source: widget.groupeId,
     valeurs: <AsyncValue<Object?>>[
       ref.watch(groupesEnseignantProvider),
       ref.watch(membresGroupeEnseignantProvider(widget.groupeId)),
@@ -592,8 +593,12 @@ class _Seance extends ConsumerWidget {
     if (!flux.hasValue && !flux.hasError && !lue.hasValue && !lue.hasError) {
       return const SqueletteCarteSession();
     }
-    final SessionClockVM? tic = flux.value ?? lue.value;
-    if (tic == null && lue.hasError) {
+    // Un refus de l'horloge vivante ne se remplace pas par la lecture d'avant.
+    final bool refusee = flux.hasValue && erreurARemplacer(flux);
+    final SessionClockVM? tic = refusee
+        ? null
+        : flux.value ?? valeurGardee(lue);
+    if (tic == null && (refusee || lue.hasError)) {
       // La seance n'a pas pu etre lue : la carte le dit, et n'offre qu'une
       // relecture. Le reste de la fiche reste lisible.
       return AppCard(

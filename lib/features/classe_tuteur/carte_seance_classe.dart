@@ -157,6 +157,7 @@ class CarteSeanceClasse extends ConsumerWidget {
           _Enseignant(classe: contexte.classe.classe, compact: compact),
           Ecart.vLg,
           LectureAncienne(
+            source: contexte.eleve.eleveId,
             valeurs: <AsyncValue<Object?>>[seance],
             onReessayer: onReessayerSeance,
             child: Column(
@@ -201,9 +202,9 @@ class CarteSeanceClasse extends ConsumerWidget {
     final SeanceFamille? laSeance = seance.value;
     // Concierge (a), tuteur : l'horloge de la Classe, tiree des creneaux meme
     // sans seance, ouvre la porte que la seance connue ne dit pas encore.
-    final SessionClockVM? horlogeClasse = ref
-        .watch(horlogeClasseVivanteProvider(contexte.classeId))
-        .value;
+    final SessionClockVM? horlogeClasse = valeurGardee(
+      ref.watch(horlogeClasseVivanteProvider(contexte.classeId)),
+    );
     if (laSeance == null) {
       if (!accesFerme && classeRejoignableSansSeance(horlogeClasse)) {
         return <Widget>[
