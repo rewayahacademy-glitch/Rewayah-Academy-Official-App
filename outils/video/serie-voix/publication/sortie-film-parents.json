@@ -5,6 +5,7 @@
   {
    "film": "bien",
    "titre": "« C'était bien. »",
+   "public": "enfant",
    "jour": "2026-12-26",
    "facebook": "18:00 metricool, avec l'image",
    "tiktok": "18:00 metricool",
@@ -35,6 +36,7 @@
   {
    "film": "argent",
    "titre": "« Où va l'argent ? »",
+   "public": "tous",
    "jour": "2026-12-29",
    "facebook": "15:30 metricool, avec l'image",
    "tiktok": "18:00 metricool",
@@ -42,8 +44,8 @@
    "fichier": "tele-prix.mp4",
    "vignette": "vignette-argent.jpg",
    "textes": {
-    "facebook": "Vous payez un cours de Coran. Savez-vous où va chaque part ?\n\nChez nous, c'est écrit, ligne par ligne. Regardez, puis vérifiez vous-même.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465",
-    "tiktok": "Où va l'argent d'un cours de Coran ? On vous le montre, ligne par ligne. Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com #coran #coursdecoran #parentsmusulmans #apprendrelecoran #islam",
+    "facebook": "Vous payez un cours de Coran. Savez-vous où va chaque part ?\n\nChez nous, c'est écrit, ligne par ligne. Regardez, puis vérifiez vous-même.\n\nLes inscriptions sont ouvertes, pour enfants et adultes : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465",
+    "tiktok": "Où va l'argent d'un cours de Coran ? On vous le montre, ligne par ligne. Les inscriptions sont ouvertes, pour enfants et adultes : rewayahacademy.com #coran #coursdecoran #musulman #apprendrelecoran #islam",
     "titre_youtube": "Prix d'un cours de Coran en ligne : où va l'argent, ligne par ligne"
    },
    "programme": {
@@ -59,11 +61,13 @@
     "octets": 15765973,
     "empreinte": "f8ea3b90df2b8bf1"
    },
-   "deplace": "du 26 au 29 décembre, le 24/12 à 20 h 26, sur l'ordre du pilote : un seul film par soir, et YouTube n'accepte de Buffer qu'une vidéo par 24 heures"
+   "deplace": "du 26 au 29 décembre, le 24/12 à 20 h 26, sur l'ordre du pilote : un seul film par soir, et YouTube n'accepte de Buffer qu'une vidéo par 24 heures",
+   "texte_et_fin_a_changer": "Texte approuvé par le pilote le 25/12 à 20 h 29. Les publications déjà posées portent ENCORE l'ancien. La fabrique refait la dernière ligne à l'écran (« Inscrivez votre enfant », au-dessus de l'adresse), même voix, même durée : poser le texte et le film en UNE seule modification par publication, vérifier chaque copie, puis le dire au pilote. Dimanche 27 à midi, sans le film : le texte seul"
   },
   {
    "film": "malade",
    "titre": "« S'il tombe malade ? »",
+   "public": "tous",
    "jour": "2026-12-27",
    "facebook": "15:30 metricool, avec l'image",
    "tiktok": "18:00 metricool",
@@ -72,8 +76,8 @@
    "fichier": "tele-enseignants.mp4",
    "vignette": "vignette-malade.jpg",
    "textes": {
-    "facebook": "L'enseignant est malade. D'habitude, le cours saute, et la nouvelle date, c'est « on verra ».\n\nVoici ce qui se passe chez nous.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465",
-    "tiktok": "Et si l'enseignant est malade ce soir ? Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com #coran #coursdecoran #parentsmusulmans #apprendrelecoran #islam",
+    "facebook": "L'enseignant est malade. D'habitude, le cours saute, et la nouvelle date, c'est « on verra ».\n\nVoici ce qui se passe chez nous.\n\nLes inscriptions sont ouvertes, pour enfants et adultes : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465",
+    "tiktok": "Et si l'enseignant est malade ce soir ? Les inscriptions sont ouvertes, pour enfants et adultes : rewayahacademy.com #coran #coursdecoran #musulman #apprendrelecoran #islam",
     "titre_youtube": "Cours de Coran en ligne : et si l'enseignant est absent ?"
    },
    "programme": {
@@ -94,11 +98,13 @@
     "youtube": "25/12 à 7 h 22, copie relue d010796b2a4144b6",
     "tiktok": "25/12 à 8 h 12, copie relue d010796b2a4144b6",
     "facebook": "25/12 à 8 h 12, copie relue d010796b2a4144b6"
-   }
+   },
+   "texte_et_fin_a_changer": "Texte approuvé par le pilote le 25/12 à 20 h 29. Les publications déjà posées portent ENCORE l'ancien. La fabrique refait la dernière ligne à l'écran (« Inscrivez votre enfant », au-dessus de l'adresse), même voix, même durée : poser le texte et le film en UNE seule modification par publication, vérifier chaque copie, puis le dire au pilote. Dimanche 27 à midi, sans le film : le texte seul"
   },
   {
    "film": "lien",
    "titre": "« Et le lien ? »",
+   "public": "tous",
    "jour": "2026-12-28",
    "facebook": "15:30 metricool, avec l'image",
    "tiktok": "18:00 metricool",
@@ -106,8 +112,8 @@
    "fichier": "tele-liens.mp4",
    "vignette": "vignette-lien.jpg",
    "textes": {
-    "facebook": "« Le cours de ce soir : nouveau lien. » Vous avez déjà cherché le bon, à l'heure du cours ?\n\nEt ce n'est que le début de la visite.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465",
-    "tiktok": "Trois liens dans le groupe. Lequel est le bon ? Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com #coran #coursdecoran #parentsmusulmans #apprendrelecoran #islam",
+    "facebook": "« Le cours de ce soir : nouveau lien. » Vous avez déjà cherché le bon, à l'heure du cours ?\n\nEt ce n'est que le début de la visite.\n\nLes inscriptions sont ouvertes, pour enfants et adultes : rewayahacademy.com\nUne question ? WhatsApp : +44 20 4620 6465",
+    "tiktok": "Trois liens dans le groupe. Lequel est le bon ? Les inscriptions sont ouvertes, pour enfants et adultes : rewayahacademy.com #coran #coursdecoran #musulman #apprendrelecoran #islam",
     "titre_youtube": "Cours de Coran en ligne : et si on arrêtait de chercher le lien ?"
    },
    "programme": {
@@ -123,11 +129,13 @@
     "octets": 16625535,
     "empreinte": "d9abe1b00d690d7a"
    },
-   "voix": "Kyutai TTS (CC BY 4.0), Qwen3-TTS (Apache 2.0)"
+   "voix": "Kyutai TTS (CC BY 4.0), Qwen3-TTS (Apache 2.0)",
+   "texte_et_fin_a_changer": "Texte approuvé par le pilote le 25/12 à 20 h 29. Les publications déjà posées portent ENCORE l'ancien. La fabrique refait la dernière ligne à l'écran (« Inscrivez votre enfant », au-dessus de l'adresse), même voix, même durée : poser le texte et le film en UNE seule modification par publication, vérifier chaque copie, puis le dire au pilote. Dimanche 27 à midi, sans le film : le texte seul"
   },
   {
    "film": "film",
    "titre": "Le grand film",
+   "public": "tous",
    "jour": "2026-12-25",
    "facebook": "18:00 metricool, en vidéo (POST), avec l'image",
    "tiktok": "18:00 metricool",
@@ -145,7 +153,7 @@
     "facebook": "Avant de confier son enfant, un parent devrait pouvoir tout voir. Alors on vous ouvre la porte.\n\nLa classe, l'enseignant, les livres, le jour où quelqu'un manque, et où va chaque paiement : Khadija et Bilal vous font visiter, en trois minutes et demie.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\n\nIl vous reste une question ? Écrivez-la ici, on vous répond.",
     "tiktok": "Un parent devrait pouvoir tout voir avant de dire oui. La visite complète, avec Khadija et Bilal. Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com #coran #coursdecoran #parentsmusulmans #apprendrelecoran #islam",
     "youtube": "Avant de confier son enfant, un parent devrait pouvoir tout voir. Khadija et Bilal vous font visiter : la classe, l'enseignant, les livres, le jour où quelqu'un manque, et où va chaque paiement.\n\nLes inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com\nUne question ? Écrivez-la en commentaire, je vous réponds. WhatsApp : +44 20 4620 6465",
-    "titre_youtube": "Cours de Coran en ligne pour enfants : la visite complète, avec Khadija et Bilal"
+    "titre_youtube": "Cours de Coran en ligne pour enfants et adultes : la visite complète, avec Khadija et Bilal"
    },
    "titre_public": "La visite complète",
    "chapitres": [
@@ -259,7 +267,8 @@
      "adresse": "https://www.tiktok.com/@rewayah.academy/video/7723303748453369863",
      "vu": "TikTok Studio, 18 h 52 : « Tout le monde », 3 min 29, sans refus ni demande ; un visiteur ne le voyait pas encore à 19 h 21. Rien à renvoyer. La session des réseaux regarde à 20 h 30"
     }
-   }
+   },
+   "titre_decide": "Le directeur a changé lui-même ce titre sur YouTube le 25/12, vers 19 h 50 (« pour enfants » est devenu « pour enfants et adultes ») : ne jamais remettre l'ancien"
   }
  ],
  "deplacer": [
@@ -387,7 +396,7 @@
   "Buffer gratuit : dix publications en attente par réseau ; un court YouTube toutes les 24 heures au plus (aide de Buffer relue le 24/12 : au-delà, l'envoi échoue ; à la même heure chaque jour, il passe). Ordre du pilote : 24 heures et quelques minutes entre deux envois. D'où 18 h 33 le 25, 18 h 40 le 26, puis trois minutes de plus chaque jour, jusqu'à 19 h 10 le 5 janvier ; ensuite, la même heure",
   "Déplacer dans Buffer : edit_post avec mode customScheduled et dueAt, rien d'autre ; relire après. Dans Metricool : updateScheduledPost avec tout l'objet d'origine, la date seule change",
   "Un réel envoyé à Facebook par un outil ne dépasse pas 90 secondes ; une « vidéo » (facebookData.type POST) va d'une seconde à 240 minutes (aide de Metricool, mise à jour le 22/12/2026). Le grand film part donc en vidéo, avec son image ; à prouver le 25/12 à 18 h 05",
-  "Chaque texte finit par : « Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com » (pilote, 24/12). Jamais « les classes commencent en janvier » : aucune décision ne le dit, et une classe s'ouvre quand elle a assez d'élèves. Aucun nombre de places.",
+  "Chaque texte finit par une phrase, selon à qui parle la vidéo (`public`). À TOUS : « Les inscriptions sont ouvertes, pour enfants et adultes : rewayahacademy.com » (consigne du directeur, 25/12 : l'académie n'est pas que pour les enfants ; phrase et mot-dièse #musulman à la place de #parentsmusulmans, accord du pilote à 20 h 29). À un parent, à propos de SON enfant (« C'était bien. ») : « Les inscriptions sont ouvertes. Inscrivez votre enfant : rewayahacademy.com » (pilote, 24/12). film.py refuse la seconde quand la vidéo parle à tous. Jamais « les classes commencent en janvier » : aucune décision ne le dit, et une classe s'ouvre quand elle a assez d'élèves. Aucun nombre de places.",
   "Remplacer un film déjà programmé : dans Buffer, edit_post avec le seul `assets` ; dans Metricool, updateScheduledPost avec tout l'objet d'origine et la nouvelle adresse (le numéro de la publication change, son uuid reste). Recaler l'instant de la couverture TikTok, puis retélécharger la copie de Metricool et comparer l'empreinte.",
   "Le numéro d'une publication Metricool change à chaque modification ; son uuid reste : c'est lui qu'il faut noter et chercher",
   "Liens suivis (demande du directeur, 24/12) : https://rewayahacademy.com/l/<réseau>-<film> (yt-bien, fb-malade…) mène au site et compte la visite dans l'application. film.py les met tout seul pour YouTube et Facebook ; sur TikTok, un lien ne se touche pas",

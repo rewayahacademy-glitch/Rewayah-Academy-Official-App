@@ -20,6 +20,11 @@ def suivi(texte, reseau, film):      # demandé par le directeur le 24/12/2026 :
     return re.sub(r"(https://)?rewayahacademy\.com(?!/)", f"https://rewayahacademy.com/l/{reseau}-{film}", texte)
 
 
+def a_tous(film, texte):      # le directeur, 25/12/2026 : l'académie n'est pas que pour les enfants. Une vidéo qui parle à tous finit par « Les inscriptions sont ouvertes, pour enfants et adultes : … »
+    assert FILMS[film]["public"] == "enfant" or not re.search(r"inscri\w+ votre enfant", texte, re.I), f"{film} parle à tous, et son texte dit « Inscrivez votre enfant » : écrire « pour enfants et adultes » (regles, sortie-film-parents.json)"
+    return texte
+
+
 def metricool(film, reseau, couverture=None):
     f = FILMS[film]; heure = re.match(r"\d\d:\d\d", f[reseau]).group(); court = f.get("titre_public", f["titre"]).strip("« »").strip()
     d = {"autoPublish": True, "draft": False, "firstCommentText": "", "hasNotReadNotes": False, "descendants": [], "shortener": False, "media": [passagere(DEPOT + f["fichier"], film)], "mediaAltText": [],
@@ -32,6 +37,7 @@ def metricool(film, reseau, couverture=None):
         d["videoCoverMilliseconds"] = int(couverture)
         d["tiktokData"] = {"disableComment": False, "disableDuet": False, "disableStitch": False, "privacyOption": "PUBLIC_TO_EVERYONE", "commercialContentThirdParty": False, "commercialContentOwnBrand": True, "title": court,
                            "autoAddMusic": False, "photoCoverIndex": 0, "isAigc": True}
+    a_tous(film, d["text"])
     return d
 
 
@@ -39,12 +45,13 @@ def chapitres(f):      # « 0:31 Une petite classe… » : YouTube en fait des c
     return "".join(["\n\n" + "\n".join(f"{c['temps']} {c['titre']}" for c in f["chapitres"])] if f.get("chapitres") else [])
 
 
-LOGO = "Pour inscrire votre enfant : touchez notre logo juste au-dessus, puis le lien sous notre nom.\n\n"      # vidéo longue seulement : une adresse ne s'y touche pas tant que la chaîne n'est pas vérifiée (25/12/2026) ; dans un court, la phrase serait fausse
+LOGO = {"enfant": "Pour inscrire votre enfant", "tous": "Pour vous inscrire, vous ou votre enfant"}
+SUITE = " : touchez notre logo juste au-dessus, puis le lien sous notre nom.\n\n"      # vidéo longue seulement : une adresse ne s'y touche pas tant que la chaîne n'est pas vérifiée (25/12/2026) ; dans un court, la phrase serait fausse
 
 
 def buffer(film):
     f = FILMS[film]; heure = re.match(r"\d\d:\d\d", f["youtube"]).group(); t = f["textes"]; mots = MOTS.search(t["tiktok"]).group(1)
-    return {"url": passagere(DEPOT + f.get("fichier_youtube", f["fichier"]), film), "name": f"{film}.mp4", "dueAt": f"{f['jour']}T{heure}:00+00:00", "text": (LOGO if f.get("youtube_type") == "regularVideo" else "") + suivi(t.get("youtube", t["facebook"]), "yt", film) + chapitres(f) + "\n\n" + VOIX % f.get("voix", "Kyutai TTS (CC BY 4.0)") + "\n\n" + mots,
+    return {"url": passagere(DEPOT + f.get("fichier_youtube", f["fichier"]), film), "name": f"{film}.mp4", "dueAt": f"{f['jour']}T{heure}:00+00:00", "text": (LOGO[f["public"]] + SUITE if f.get("youtube_type") == "regularVideo" else "") + suivi(a_tous(film, t.get("youtube", t["facebook"])), "yt", film) + chapitres(f) + "\n\n" + VOIX % f.get("voix", "Kyutai TTS (CC BY 4.0)") + "\n\n" + mots,
             "youtube": {"type": f.get("youtube_type", "short"), "title": t["titre_youtube"][:100], "categoryId": "27", "privacy": "public", "madeForKids": False, "isAiGenerated": True}}
 
 

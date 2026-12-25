@@ -23,7 +23,12 @@ Mise à jour : 25/12/2026, au soir.
 **Le grand film est en ligne depuis vendredi 25 décembre au soir** : [Facebook](https://facebook.com/122255872862282837/posts/1509759047781559) à 18 h 07, [YouTube](https://www.youtube.com/watch?v=1vP5l5Q5-Rk) à 18 h 33. **TikTok l'a
 reçu à 18 h, mais l'examinait encore à 18 h 35** : un visiteur ne pouvait pas le voir.
 
-Quatre petits films le suivent, un par soir, du 26 au 29 décembre. Ils partent tout seuls. Les messages privés à envoyer, avec le lien déjà dedans : https://claude.ai/artifact/6L22oiGqr77m6HYKzTE8BT.
+Quatre petits films le suivent, un par soir, du 26 au 29 décembre. Ils partent tout seuls.
+
+**L'académie n'est pas que pour les enfants.** Trois de ces petits films parlent à tout le monde et finissaient par « Inscrivez votre enfant ». Ils diront « pour enfants et adultes », dans le texte et à l'écran, avant leur sortie. « C'était bien. » ne
+change pas : il parle d'un enfant.
+
+Les messages privés à envoyer, avec le lien déjà dedans : https://claude.ai/artifact/6L22oiGqr77m6HYKzTE8BT.
 
 ## Ce qui part tout seul ensuite
 
