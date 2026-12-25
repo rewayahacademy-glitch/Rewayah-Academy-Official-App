@@ -2069,7 +2069,7 @@ class _Traductions$remboursement$ar extends Traductions$remboursement$fr {
 	@override String voirPaiementSemantique({required Object date}) => 'عرض دفعة ⁨${date}⁩';
 	@override String get reponse => 'ردّ الإدارة';
 	@override String get votreMessage => 'رسالتك';
-	@override String classeQuittee({required Object date}) => 'انتهى التسجيل في الفصل بتاريخ ⁨${date}⁩.';
+	@override String classeQuittee({required Object date}) => 'توقّفت الدروس بتاريخ ⁨${date}⁩.';
 	@override String dernierJour({required Object date}) => 'آخر يوم للدروس: ⁨${date}⁩.';
 	@override String get pasPayeur => 'لا يطلب الاسترداد إلا من قام بالدفع.';
 	@override String get erreur => 'تعذّرت قراءة ما يمكن ردّه. أعد المحاولة.';
@@ -3941,7 +3941,7 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String get accesSuspenduPaiement => 'تم تعليق الوصول: لم تُستلم دفعة هذا الشهر.';
 	@override String get accesRetabliPaiement => 'أُعيد الوصول: تم استلام الدفعة.';
 	@override String get paiementRecu => 'وصلت الدفعة. الرصيد محدَّث.';
-	@override String get accesSuspenduRemboursement => 'أُعيد إليك مبلغ الشهر، فتوقّف الدخول إلى الفصل.';
+	@override String get accesSuspenduRemboursement => 'أُعيد إليك مبلغ الشهر، فتوقّف الدخول إلى الحصص.';
 	@override String get accesSuspenduLitige => 'عُلِّق دخول: دفعة معترَض عليها لدى البنك.';
 	@override String get remboursementEffectue => 'تمّ الاسترداد. الرصيد محدَّث.';
 	@override String get remboursementEffectueDirection => 'تمّ استرداد مبلغ لأسرة.';
@@ -30766,7 +30766,7 @@ class _Traductions$remboursement$demande$prevu$ar extends Traductions$remboursem
 	@override String deuxFois({required Object montant}) => 'لك بموجب العقد ⁨${montant}⁩: الدفعة الزائدة.';
 	@override String mauvaiseSomme({required Object montant}) => 'لك بموجب العقد ⁨${montant}⁩: الفرق بين المقتطع والسعر المتفق عليه.';
 	@override String arret({required Object montant}) => 'لك بموجب العقد ⁨${montant}⁩: رسوم الأشهر المدفوعة التي لم تبدأ.';
-	@override String get autre => 'اكتب ما حدث، فتقرؤه الإدارة ثم تقرّر المبلغ ومصير الفصل.';
+	@override String get autre => 'اكتب ما حدث، فتقرؤه الإدارة ثم تقرّر المبلغ واستمرار الدروس أو توقّفها.';
 }
 
 // Path: remboursement.demande.classe
@@ -30776,10 +30776,10 @@ class _Traductions$remboursement$demande$classe$ar extends Traductions$rembourse
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String sort({required Object prenom}) => 'ينتهي تسجيل ⁨${prenom}⁩ في الفصل فور موافقة الإدارة.';
-	@override String get sortMoi => 'ينتهي تسجيلك في الفصل فور موافقة الإدارة.';
-	@override String get sortSansClasse => 'ويُغلق كذلك أي طلب فصل ما زال مفتوحًا.';
-	@override String get reste => 'لا يتغيّر شيء في الفصل.';
+	@override String sort({required Object dePrenom}) => 'تتوقّف دروس ⁨${dePrenom}⁩ فور موافقة الإدارة.';
+	@override String get sortMoi => 'تتوقّف دروسك فور موافقة الإدارة.';
+	@override String get sortSansClasse => 'ويُغلق كذلك أي طلب موعد ما زال مفتوحًا.';
+	@override String get reste => 'لا يتغيّر شيء في الدروس.';
 	@override String fin({required Object date}) => 'تستمر الدروس إلى ⁨${date}⁩ ثم تتوقّف.';
 }
 
@@ -30802,7 +30802,7 @@ class _Traductions$remboursement$demande$boutons$ar extends Traductions$rembours
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get quitter => 'طلب الاسترداد ومغادرة الفصل';
+	@override String get quitter => 'طلب الاسترداد وإيقاف الدروس';
 	@override String arreter({required Object date}) => 'طلب الاسترداد وإيقاف الدروس في ⁨${date}⁩';
 	@override String get demander => 'طلب الاسترداد';
 	@override String get envoyer => 'إرسال الطلب';
@@ -30849,7 +30849,7 @@ class _Traductions$remboursement$demande$jamais$ar extends Traductions$rembourse
 
 	// Translations
 	@override String get seanceManquee => 'حصة غاب عنها الطالب';
-	@override String get seanceManqueePhrase => 'لا تُردّ قيمتها، لأن المقعد محجوز في فصل ثابت.';
+	@override String get seanceManqueePhrase => 'لا تُردّ قيمتها، لأن المقعد كان محجوزًا.';
 	@override String get seanceAnnulee => 'حصة ألغتها الأكاديمية';
 	@override String get seanceAnnuleePhrase => 'تُنقل إلى موعد آخر.';
 }
@@ -30920,7 +30920,7 @@ class _Traductions$remboursement$direction$classe$ar extends Traductions$rembour
 
 	// Translations
 	@override String get sort => 'يغادر الطالب فصله فور تأكيدك.';
-	@override String get sortSansClasse => 'يُغلق فور تأكيدك أي طلب فصل ما زال مفتوحًا.';
+	@override String get sortSansClasse => 'يُغلق فور تأكيدك أي طلب موعد ما زال مفتوحًا.';
 	@override String fin({required Object date}) => 'تستمر الدروس إلى ⁨${date}⁩، ثم يغادر الطالب فصله.';
 	@override String get finDuMois => 'تستمر الدروس إلى نهاية الشهر المدفوع، ثم يغادر الطالب فصله.';
 	@override String get parti => 'سبق أن غادر الطالب، فلا يتغيّر شيء في فصله.';

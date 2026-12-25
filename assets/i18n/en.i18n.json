@@ -15161,7 +15161,7 @@
     "voirPaiementSemantique": "See the payment of {date}",
     "reponse": "The management's answer",
     "votreMessage": "Your message",
-    "classeQuittee": "Left the class on {date}.",
+    "classeQuittee": "Lessons stopped on {date}.",
     "dernierJour": "Last day of lessons: {date}.",
     "pasPayeur": "Only the person who paid can request a refund.",
     "erreur": "We could not load what can be refunded. Try again.",
@@ -15209,13 +15209,13 @@
         "deuxFois": "{montant} under the agreement: the extra payment.",
         "mauvaiseSomme": "{montant} under the agreement: the difference from the agreed price.",
         "arret": "{montant} under the agreement: the months you paid for that have not started.",
-        "autre": "Tell us what happened. The management reads it, then decides on the amount and the class."
+        "autre": "Tell us what happened. The management reads it, then decides on the amount and whether lessons continue."
       },
       "classe": {
-        "sort": "{prenom} leaves the class as soon as the management accepts.",
-        "sortMoi": "You leave your class as soon as the management accepts.",
-        "sortSansClasse": "Any class request still open is closed as well.",
-        "reste": "Nothing changes for the class.",
+        "sort": "{dePrenom}'s lessons stop as soon as the management accepts.",
+        "sortMoi": "Your lessons stop as soon as the management accepts.",
+        "sortSansClasse": "Any time slot request still open is closed as well.",
+        "reste": "Nothing changes for the lessons.",
         "fin": "Lessons continue until {date}, then stop."
       },
       "mot": {
@@ -15224,7 +15224,7 @@
         "tropLong": "This message is too long: {n} characters at most."
       },
       "boutons": {
-        "quitter": "Request and leave the class",
+        "quitter": "Request and stop the lessons",
         "arreter": "Request and stop on {date}",
         "demander": "Request the refund",
         "envoyer": "Send the request",
@@ -15250,7 +15250,7 @@
       },
       "jamais": {
         "seanceManquee": "A session the student missed",
-        "seanceManqueePhrase": "It is not refunded: the place in the class was kept.",
+        "seanceManqueePhrase": "It is not refunded: the place was kept.",
         "seanceAnnulee": "A session cancelled by the academy",
         "seanceAnnuleePhrase": "It is moved to another date."
       },
@@ -15296,7 +15296,7 @@
       },
       "classe": {
         "sort": "The student leaves the class as soon as you confirm.",
-        "sortSansClasse": "Any class request still open is closed as soon as you confirm.",
+        "sortSansClasse": "Any time slot request still open is closed as soon as you confirm.",
         "fin": "Lessons continue until {date}, then the student leaves the class.",
         "finDuMois": "Lessons continue until the end of the paid month, then the student leaves the class.",
         "parti": "The student has already left: nothing changes for the class."

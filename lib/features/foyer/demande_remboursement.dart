@@ -1,11 +1,11 @@
 // Demander le remboursement d'un paiement. La personne choisit ce qu'elle
 // demande ; sous chaque choix, ce que son contrat prevoit : la somme, puis ce
-// qu'il advient de la classe. Ce qui ne vaut pas pour ce paiement dit pourquoi,
+// qu'il advient des cours. Ce qui ne vaut pas pour ce paiement dit pourquoi,
 // sans bouton. Directeur, 24/12/2026 : « Ce qui est paye est remboursable :
 // demande avec une raison, validee par la direction, visible par l'eleve, la
 // famille et la direction. »
 //
-// Le bouton dit la consequence (« Demander et quitter la classe »). Rien n'est
+// Le bouton dit la consequence (« Demander et arreter les cours »). Rien n'est
 // annonce avant la reponse du serveur. Une cle par feuille : un double appui, ou
 // « Verifier » apres une coupure, ne fait jamais deux demandes.
 //
@@ -22,6 +22,7 @@ import '../../core/capacites/port_demandes_remboursement.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/session/session_controleur.dart';
@@ -64,8 +65,8 @@ abstract final class ClesDemandeRemboursement {
 /// Le plus long message que le serveur enregistre.
 const int motRemboursementMax = 1000;
 
-/// Ouvre la demande du paiement de [prevision], deja lue. La feuille la relit :
-/// un cours donne entre-temps change ce que le contrat prevoit.
+/// Ouvre la demande du paiement de [prevision], deja lue. La feuille suit ce qui
+/// se relit : un cours donne entre-temps change ce que le contrat prevoit.
 Future<void> ouvrirDemandeRemboursement(
   BuildContext context,
   PrevisionRemboursement prevision,
@@ -302,8 +303,10 @@ String libelleRaison(RaisonRemboursement raison) {
   };
 }
 
-/// Ce que le contrat prevoit pour [c], en deux lignes : la somme, puis la
-/// classe. [pourSoi] : la personne qui lit est l'eleve.
+/// Ce que le contrat prevoit pour [c], en deux lignes : la somme, puis les
+/// cours. « Cours », jamais « classe » : le serveur ne dit pas ici si l'eleve
+/// suit une classe ou un cours individuel. [pourSoi] : la personne qui lit est
+/// l'eleve.
 String phrasePrevu(
   CasRemboursement c,
   PrevisionRemboursement p, {
@@ -316,7 +319,9 @@ String phrasePrevu(
     ?switch (c.classe) {
       EffetClasse.sort when !p.enClasse => d.classe.sortSansClasse,
       EffetClasse.sort =>
-        pourSoi ? d.classe.sortMoi : d.classe.sort(prenom: p.prenom),
+        pourSoi
+            ? d.classe.sortMoi
+            : d.classe.sort(dePrenom: deDevant(p.prenom)),
       EffetClasse.reste => d.classe.reste,
       EffetClasse.finDuMois =>
         fin == null ? null : d.classe.fin(date: dateEcheance(fin)),
@@ -612,15 +617,22 @@ class _Pied extends ConsumerWidget {
         final AppPalette palette = AppPalette.of(context);
         final TextStyle base =
             Theme.of(context).textTheme.bodyMedium ?? const TextStyle();
+        final PrevisionRemboursement p = etat.prevision;
         final CasRemboursement? cas = etat.cas;
         final String? message = etat.message;
         final String phrase =
             message ??
             (horsLigne
                 ? d.horsLigne
-                : cas == null
+                : cas != null
+                ? d.attend
+                : p.possibles.isNotEmpty
                 ? d.choisir
-                : d.attend);
+                // Tout vient d'etre rendu : il ne reste rien a choisir.
+                : phraseCause(p.impossibles.firstOrNull?.cause, prevision: p));
+        // « Verifier » reste sous la phrase qui le nomme, reseau ou non.
+        final bool agir =
+            cas != null && !etat.fermee && (!horsLigne || etat.inconnue);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -635,13 +647,11 @@ class _Pied extends ConsumerWidget {
                     : palette.inkAlert.applyTo(base),
               ),
             ),
-            if (cas != null && !horsLigne && !etat.fermee) ...<Widget>[
+            if (agir) ...<Widget>[
               Ecart.vMd,
               ActionPrincipale(
                 key: ClesDemandeRemboursement.envoyer,
-                libelle: etat.inconnue
-                    ? d.boutons.verifier
-                    : _verbe(cas, etat.prevision),
+                libelle: etat.inconnue ? d.boutons.verifier : _verbe(cas, p),
                 enCours: etat.enCours,
                 onPress: onEnvoyer,
               ),

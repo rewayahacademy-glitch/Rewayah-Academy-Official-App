@@ -5,8 +5,11 @@
 // l'eleve, la famille et la direction. »
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/capacites/port_demandes_remboursement.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
@@ -70,6 +73,7 @@ void main() {
     PaiementFoyer? paiement,
     Size taille = const Size(390, 2400),
     bool horsLigne = false,
+    Stream<bool>? reseau,
   }) => monterCompte(
     tester,
     depart: Routes.compteTuteurSousPage('paiements'),
@@ -81,7 +85,7 @@ void main() {
       portDocumentsAttestesProvider.overrideWithValue(
         FauxPortAttestes(const DocumentsPersonne()),
       ),
-      ...surchargesRemboursement(serveur, horsLigne: horsLigne),
+      ...surchargesRemboursement(serveur, horsLigne: horsLigne, reseau: reseau),
     ],
   );
 
@@ -89,14 +93,51 @@ void main() {
     WidgetTester tester,
     ServeurRemboursement serveur, {
     Size taille = const Size(390, 2400),
+    Stream<bool>? reseau,
   }) async {
-    await ouvrirPaiements(tester, serveur, taille: taille);
+    await ouvrirPaiements(tester, serveur, taille: taille, reseau: reseau);
     await toucher(tester, _ligne());
     await tester.pumpAndSettle();
     await toucher(tester, find.byKey(ClesRemboursement.demander));
     await tester.pumpAndSettle();
     expect(find.byKey(ClesDemandeRemboursement.phrase), findsOneWidget);
   }
+
+  // Un cours individuel ne se dit jamais « classe », et le serveur ne dit pas ici
+  // lequel des deux l'eleve suit : la famille lit « les cours ».
+  test('la famille ne lit jamais « classe », dans aucune langue', () {
+    const Map<String, String> mots = <String, String>{
+      'fr': 'classe',
+      'ar': 'فصل',
+      'en': 'class',
+    };
+    Iterable<String> textes(Object? noeud) sync* {
+      if (noeud is String) yield noeud;
+      if (noeud is Map<String, dynamic>) {
+        for (final Object? valeur in noeud.values) {
+          yield* textes(valeur);
+        }
+      }
+    }
+
+    for (final MapEntry<String, String> langue in mots.entries) {
+      final Map<String, dynamic> tout = objet(
+        jsonDecode(
+          File('assets/i18n/${langue.key}.i18n.json').readAsStringSync(),
+        ),
+      );
+      final Map<String, dynamic> famille = <String, dynamic>{
+        ...objet(tout['remboursement']),
+      }..remove('direction');
+      final List<String> lus = textes(famille).toList();
+      expect(lus, isNotEmpty);
+      expect(
+        lus.where((String x) => x.toLowerCase().contains(langue.value)),
+        isEmpty,
+        reason: langue.key,
+      );
+    }
+  });
 
   group('le paiement s ouvre sur son remboursement', () {
     testWidgets('ce qui est paye, pour quel eleve, et de quoi le demander', (
@@ -304,7 +345,7 @@ void main() {
       final String lu = _lu(tester, _raison(RaisonRemboursement.retractation));
       expect(lu, contains(r'46,54 $'));
       expect(lu, contains('2 séances'));
-      expect(lu, contains('Nour quitte sa classe'));
+      expect(lu, contains('Les cours de Nour s\'arrêtent'));
     });
 
     testWidgets('« Autre » : aucune somme, la direction decide', (
@@ -492,7 +533,7 @@ void main() {
       final Finder bouton = find.byKey(ClesDemandeRemboursement.envoyer);
       expect(
         tester.widget<ActionPrincipale>(bouton).libelle,
-        'Demander et quitter la classe',
+        'Demander et arrêter les cours',
       );
       expect(
         texteDe(tester, ClesDemandeRemboursement.phrase),
@@ -681,6 +722,62 @@ void main() {
       expect(envois, hasLength(2));
       expect(envois.first['p_cle'], envois.last['p_cle']);
       expect(envois.last['p_raison'], 'retractation');
+    });
+
+    testWidgets('sans reponse, puis sans reseau : « Verifier » reste sous la '
+        'phrase qui le nomme', (WidgetTester tester) async {
+      final StreamController<bool> reseau = StreamController<bool>()
+        ..add(false);
+      addTearDown(reseau.close);
+      await ouvrirDemande(
+        tester,
+        ServeurRemboursement()..echecDemande = refusBase('504'),
+        reseau: reseau.stream,
+      );
+      await toucher(tester, _raison(RaisonRemboursement.retractation));
+      await tester.pumpAndSettle();
+      final Finder bouton = find.byKey(ClesDemandeRemboursement.envoyer);
+      await toucher(tester, bouton);
+      await tester.pumpAndSettle();
+      reseau.add(true);
+      await tester.pumpAndSettle();
+      expect(
+        texteDe(tester, ClesDemandeRemboursement.phrase),
+        t.remboursement.demande.refus.inconnu,
+      );
+      expect(
+        tester.widget<ActionPrincipale>(bouton).libelle,
+        t.remboursement.demande.boutons.verifier,
+      );
+    });
+
+    testWidgets('tout vient d etre rendu, feuille ouverte : la cause se dit, '
+        'plus rien a choisir', (WidgetTester tester) async {
+      final ServeurRemboursement serveur = ServeurRemboursement();
+      await ouvrirDemande(tester, serveur);
+      final Map<String, dynamic> p = prevoir('dans_delai');
+      serveur.prevision = <String, dynamic>{
+        ...p,
+        'reste': <String, dynamic>{...objet(p['reste']), 'mineur': 0},
+        'raisons': <Map<String, dynamic>>[
+          for (final Object? r in p['raisons'] as List<Object?>)
+            <String, dynamic>{
+              ...objet(r),
+              'possible': false,
+              'cause': 'deja_rendu',
+            },
+        ],
+      };
+      ProviderScope.containerOf(
+        tester.element(find.byKey(ClesDemandeRemboursement.phrase)),
+      ).invalidate(previsionRemboursementProvider('174'));
+      await tester.pumpAndSettle();
+      expect(
+        texteDe(tester, ClesDemandeRemboursement.phrase),
+        t.remboursement.demande.causes.dejaRendu,
+      );
+      expect(find.byKey(ClesDemandeRemboursement.envoyer), findsNothing);
+      expect(find.byType(ChoiceCardGroup), findsNothing);
     });
 
     testWidgets('la feuille fermee pendant l envoi : le resultat se dit en '

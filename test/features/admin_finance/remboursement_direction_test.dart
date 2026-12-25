@@ -304,6 +304,8 @@ void main() {
     await tester.pumpAndSettle();
     await _oui(tester);
     expect(find.text(t.admin.finance.pai.rembErreur), findsOneWidget);
+    // Rien ne dit que la banque l'a refuse.
+    expect(find.text(t.admin.finance.pai.rembRefuseTitre), findsNothing);
     await tester.tap(find.byKey(FeuilleRemboursement.cleConfirmer));
     await tester.pumpAndSettle();
     // La demande deja confirmee repart sans seconde question.

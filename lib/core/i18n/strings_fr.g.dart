@@ -3752,8 +3752,8 @@ class Traductions$remboursement$fr {
 	/// fr: 'Votre message'
 	String get votreMessage => 'Votre message';
 
-	/// fr: 'Classe quittée le {date}.'
-	String classeQuittee({required Object date}) => 'Classe quittée le ${date}.';
+	/// fr: 'Cours arrêtés le {date}.'
+	String classeQuittee({required Object date}) => 'Cours arrêtés le ${date}.';
 
 	/// fr: 'Dernier jour des cours : {date}.'
 	String dernierJour({required Object date}) => 'Dernier jour des cours : ${date}.';
@@ -56731,8 +56731,8 @@ class Traductions$remboursement$demande$prevu$fr {
 	/// fr: '{montant} prévus par le contrat : les mois payés qui n'ont pas commencé.'
 	String arret({required Object montant}) => '${montant} prévus par le contrat : les mois payés qui n\'ont pas commencé.';
 
-	/// fr: 'Écrivez ce qui s'est passé : la direction lit, puis décide de la somme et de la classe.'
-	String get autre => 'Écrivez ce qui s\'est passé : la direction lit, puis décide de la somme et de la classe.';
+	/// fr: 'Écrivez ce qui s'est passé : la direction lit, puis décide de la somme et de la suite des cours.'
+	String get autre => 'Écrivez ce qui s\'est passé : la direction lit, puis décide de la somme et de la suite des cours.';
 }
 
 // Path: remboursement.demande.classe
@@ -56743,17 +56743,17 @@ class Traductions$remboursement$demande$classe$fr {
 
 	// Translations
 
-	/// fr: '{prenom} quitte sa classe dès que la direction accepte.'
-	String sort({required Object prenom}) => '${prenom} quitte sa classe dès que la direction accepte.';
+	/// fr: 'Les cours {dePrenom} s'arrêtent dès que la direction accepte.'
+	String sort({required Object dePrenom}) => 'Les cours ${dePrenom} s\'arrêtent dès que la direction accepte.';
 
-	/// fr: 'Vous quittez votre classe dès que la direction accepte.'
-	String get sortMoi => 'Vous quittez votre classe dès que la direction accepte.';
+	/// fr: 'Vos cours s'arrêtent dès que la direction accepte.'
+	String get sortMoi => 'Vos cours s\'arrêtent dès que la direction accepte.';
 
-	/// fr: 'Une demande de classe encore ouverte se ferme aussi.'
-	String get sortSansClasse => 'Une demande de classe encore ouverte se ferme aussi.';
+	/// fr: 'Une demande de créneau encore ouverte se ferme aussi.'
+	String get sortSansClasse => 'Une demande de créneau encore ouverte se ferme aussi.';
 
-	/// fr: 'Rien ne change pour la classe.'
-	String get reste => 'Rien ne change pour la classe.';
+	/// fr: 'Rien ne change pour les cours.'
+	String get reste => 'Rien ne change pour les cours.';
 
 	/// fr: 'Les cours continuent jusqu'au {date}, puis s'arrêtent.'
 	String fin({required Object date}) => 'Les cours continuent jusqu\'au ${date}, puis s\'arrêtent.';
@@ -56785,8 +56785,8 @@ class Traductions$remboursement$demande$boutons$fr {
 
 	// Translations
 
-	/// fr: 'Demander et quitter la classe'
-	String get quitter => 'Demander et quitter la classe';
+	/// fr: 'Demander et arrêter les cours'
+	String get quitter => 'Demander et arrêter les cours';
 
 	/// fr: 'Demander et arrêter le {date}'
 	String arreter({required Object date}) => 'Demander et arrêter le ${date}';
@@ -56872,8 +56872,8 @@ class Traductions$remboursement$demande$jamais$fr {
 	/// fr: 'Une séance manquée'
 	String get seanceManquee => 'Une séance manquée';
 
-	/// fr: 'Elle n'est pas remboursée : la place est gardée dans une classe fixe.'
-	String get seanceManqueePhrase => 'Elle n\'est pas remboursée : la place est gardée dans une classe fixe.';
+	/// fr: 'Elle n'est pas remboursée : la place était gardée.'
+	String get seanceManqueePhrase => 'Elle n\'est pas remboursée : la place était gardée.';
 
 	/// fr: 'Une séance annulée par l'académie'
 	String get seanceAnnulee => 'Une séance annulée par l\'académie';
@@ -56995,8 +56995,8 @@ class Traductions$remboursement$direction$classe$fr {
 	/// fr: 'L'élève quitte sa classe dès que vous confirmez.'
 	String get sort => 'L\'élève quitte sa classe dès que vous confirmez.';
 
-	/// fr: 'Une demande de classe encore ouverte se ferme dès que vous confirmez.'
-	String get sortSansClasse => 'Une demande de classe encore ouverte se ferme dès que vous confirmez.';
+	/// fr: 'Une demande de créneau encore ouverte se ferme dès que vous confirmez.'
+	String get sortSansClasse => 'Une demande de créneau encore ouverte se ferme dès que vous confirmez.';
 
 	/// fr: 'Les cours continuent jusqu'au {date}, puis l'élève quitte sa classe.'
 	String fin({required Object date}) => 'Les cours continuent jusqu\'au ${date}, puis l\'élève quitte sa classe.';

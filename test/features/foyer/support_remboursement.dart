@@ -230,13 +230,17 @@ final MonHorloge horlogeParis = MonHorloge.lire(const <String, Object?>{
   'moi': <String, Object?>{'fuseau': 'Europe/Paris', 'decalage_secondes': 3600},
 });
 
-/// Le serveur, en ligne ou non, et l'horloge de la personne.
+/// Le serveur, en ligne ou non, et l'horloge de la personne. [reseau] : le
+/// reseau qui se coupe ou revient pendant l'essai, a la place de [horsLigne].
 List<Override> surchargesRemboursement(
   ServeurRemboursement serveur, {
   bool horsLigne = false,
+  Stream<bool>? reseau,
 }) => <Override>[
   portDemandesRemboursementProvider.overrideWithValue(serveur.port),
-  horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(horsLigne)),
+  horsLigneProvider.overrideWith(
+    (Ref _) => reseau ?? Stream<bool>.value(horsLigne),
+  ),
   monHorlogeProvider.overrideWith((Ref _) async {
     poserMonHorlogePourTest(horlogeParis);
     return horlogeParis;

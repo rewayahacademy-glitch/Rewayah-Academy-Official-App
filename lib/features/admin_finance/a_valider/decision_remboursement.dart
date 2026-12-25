@@ -1250,7 +1250,10 @@ class PiedRemboursement extends ConsumerWidget {
         ? rendre != null
         : g.ouverte && lisible;
     final bool peutRefuser = decide && (r?.peutRefuser ?? false) && !bloque;
-    final _Agir? agir = bloque ? null : _agir(context, decide: decide);
+    // « Verifier » reste sous la phrase qui le nomme, reseau ou non.
+    final _Agir? agir = bloque && !g.inconnue
+        ? null
+        : _agir(context, decide: decide);
     final AppPalette palette = AppPalette.of(context);
     final TextStyle base =
         Theme.of(context).textTheme.bodyMedium ?? const TextStyle();

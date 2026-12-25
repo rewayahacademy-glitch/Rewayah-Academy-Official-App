@@ -348,7 +348,10 @@ class RemboursementDirect extends GesteRemboursement {
       erreurOuverture = t.remboursement.direction.rendre.demandeIllisible;
     } finally {
       enCours = false;
-      if (!libere) notifyListeners();
+      if (!libere) {
+        auRepos();
+        notifyListeners();
+      }
     }
     return null;
   }
@@ -888,9 +891,10 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
           ton: TonEtat.alerte,
         )
       else if (g.inconnue)
+        // Personne ne sait encore : ni « refuse », ni « envoye ».
         BandeauAttention(
-          titre: p.rembRefuseTitre,
-          message: p.rembErreur,
+          titre: p.rembErreur,
+          message: '',
           ton: TonEtat.avertissement,
         ),
     ];

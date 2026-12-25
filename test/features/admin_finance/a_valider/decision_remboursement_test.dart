@@ -56,6 +56,7 @@ void main() {
     Widget page = const AValiderBloc(),
     Size fenetre = const Size(390, 3200),
     bool horsLigne = false,
+    Stream<bool>? reseau,
     double echelle = 1,
     TextDirection sens = TextDirection.ltr,
   }) async {
@@ -64,6 +65,7 @@ void main() {
       hoteDirection(
         page,
         horsLigne: horsLigne,
+        reseau: reseau,
         echelle: echelle,
         sens: sens,
         surcharges: serveur.surcharges(),
@@ -77,6 +79,7 @@ void main() {
     WidgetTester tester,
     Map<String, dynamic> demande, {
     bool horsLigne = false,
+    Stream<bool>? reseau,
     Size fenetre = const Size(390, 3200),
     void Function(ServeurDirection s)? avant,
   }) async {
@@ -84,7 +87,13 @@ void main() {
       demandes: <Map<String, dynamic>>[demande],
     );
     avant?.call(serveur);
-    await monter(tester, serveur, horsLigne: horsLigne, fenetre: fenetre);
+    await monter(
+      tester,
+      serveur,
+      horsLigne: horsLigne,
+      reseau: reseau,
+      fenetre: fenetre,
+    );
     await tester.tap(
       find.byKey(AValiderBloc.cleDemande(demande['id'] as String)),
     );
@@ -380,7 +389,7 @@ void main() {
     expect(serveur.envois, <String>['envoi-1']);
     expect(luSous(tester, _etape), contains(d.etapes.envoyee));
     expect(_feuille(tester), isNot(contains(d.etapes.remboursee)));
-    expect(_feuille(tester), contains('Classe quittée le'));
+    expect(_feuille(tester), contains('Cours arrêtés le'));
     expect(_agir, findsNothing);
     expect(find.text(v.fermer), findsOneWidget);
 
@@ -768,6 +777,25 @@ void main() {
       expect(serveur.decisions, hasLength(2));
       expect(serveur.decisions.last, serveur.decisions.first);
       expect(luSous(tester, _etape), contains(d.etapes.remboursee));
+    });
+
+    testWidgets('sans reponse, puis sans reseau : « Verifier » reste sous la '
+        'phrase qui le nomme', (WidgetTester tester) async {
+      final StreamController<bool> reseau = StreamController<bool>()
+        ..add(false);
+      addTearDown(reseau.close);
+      await ouvrir(
+        tester,
+        demandeDirection(annulation),
+        reseau: reseau.stream,
+        avant: (ServeurDirection s) =>
+            s.echecDecision = TimeoutException('sans reponse'),
+      );
+      await accepter(tester);
+      reseau.add(true);
+      await tester.pumpAndSettle();
+      expect(phraseDuPied(tester), simple(d.manque.inconnu));
+      expect(libelleDuPied(tester), t.remboursement.demande.boutons.verifier);
     });
 
     testWidgets('la feuille fermee pendant l’attente : l’avis dit l’etape', (

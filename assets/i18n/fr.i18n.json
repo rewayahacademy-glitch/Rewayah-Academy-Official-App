@@ -15149,7 +15149,7 @@
     "voirPaiementSemantique": "Voir le paiement du {date}",
     "reponse": "Réponse de la direction",
     "votreMessage": "Votre message",
-    "classeQuittee": "Classe quittée le {date}.",
+    "classeQuittee": "Cours arrêtés le {date}.",
     "dernierJour": "Dernier jour des cours\u00a0: {date}.",
     "pasPayeur": "Seule la personne qui a payé peut demander un remboursement.",
     "erreur": "Ce qui peut être rendu n'a pas pu être lu. Réessayez.",
@@ -15197,13 +15197,13 @@
         "deuxFois": "{montant} prévus par le contrat\u00a0: le paiement en trop.",
         "mauvaiseSomme": "{montant} prévus par le contrat\u00a0: la différence avec le prix convenu.",
         "arret": "{montant} prévus par le contrat\u00a0: les mois payés qui n'ont pas commencé.",
-        "autre": "Écrivez ce qui s'est passé\u00a0: la direction lit, puis décide de la somme et de la classe."
+        "autre": "Écrivez ce qui s'est passé\u00a0: la direction lit, puis décide de la somme et de la suite des cours."
       },
       "classe": {
-        "sort": "{prenom} quitte sa classe dès que la direction accepte.",
-        "sortMoi": "Vous quittez votre classe dès que la direction accepte.",
-        "sortSansClasse": "Une demande de classe encore ouverte se ferme aussi.",
-        "reste": "Rien ne change pour la classe.",
+        "sort": "Les cours {dePrenom} s'arrêtent dès que la direction accepte.",
+        "sortMoi": "Vos cours s'arrêtent dès que la direction accepte.",
+        "sortSansClasse": "Une demande de créneau encore ouverte se ferme aussi.",
+        "reste": "Rien ne change pour les cours.",
         "fin": "Les cours continuent jusqu'au {date}, puis s'arrêtent."
       },
       "mot": {
@@ -15212,7 +15212,7 @@
         "tropLong": "Ce message est trop long\u00a0: {n} caractères au plus."
       },
       "boutons": {
-        "quitter": "Demander et quitter la classe",
+        "quitter": "Demander et arrêter les cours",
         "arreter": "Demander et arrêter le {date}",
         "demander": "Demander le remboursement",
         "envoyer": "Envoyer la demande",
@@ -15238,7 +15238,7 @@
       },
       "jamais": {
         "seanceManquee": "Une séance manquée",
-        "seanceManqueePhrase": "Elle n'est pas remboursée\u00a0: la place est gardée dans une classe fixe.",
+        "seanceManqueePhrase": "Elle n'est pas remboursée\u00a0: la place était gardée.",
         "seanceAnnulee": "Une séance annulée par l'académie",
         "seanceAnnuleePhrase": "Elle est reportée à une autre date."
       },
@@ -15284,7 +15284,7 @@
       },
       "classe": {
         "sort": "L'élève quitte sa classe dès que vous confirmez.",
-        "sortSansClasse": "Une demande de classe encore ouverte se ferme dès que vous confirmez.",
+        "sortSansClasse": "Une demande de créneau encore ouverte se ferme dès que vous confirmez.",
         "fin": "Les cours continuent jusqu'au {date}, puis l'élève quitte sa classe.",
         "finDuMois": "Les cours continuent jusqu'à la fin du mois payé, puis l'élève quitte sa classe.",
         "parti": "L'élève est déjà parti\u00a0: rien ne change pour sa classe."

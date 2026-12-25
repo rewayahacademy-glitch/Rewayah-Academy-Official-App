@@ -1976,7 +1976,7 @@ class _Traductions$remboursement$en extends Traductions$remboursement$fr {
 	@override String voirPaiementSemantique({required Object date}) => 'See the payment of ${date}';
 	@override String get reponse => 'The management\'s answer';
 	@override String get votreMessage => 'Your message';
-	@override String classeQuittee({required Object date}) => 'Left the class on ${date}.';
+	@override String classeQuittee({required Object date}) => 'Lessons stopped on ${date}.';
 	@override String dernierJour({required Object date}) => 'Last day of lessons: ${date}.';
 	@override String get pasPayeur => 'Only the person who paid can request a refund.';
 	@override String get erreur => 'We could not load what can be refunded. Try again.';
@@ -27755,7 +27755,7 @@ class _Traductions$remboursement$demande$prevu$en extends Traductions$remboursem
 	@override String deuxFois({required Object montant}) => '${montant} under the agreement: the extra payment.';
 	@override String mauvaiseSomme({required Object montant}) => '${montant} under the agreement: the difference from the agreed price.';
 	@override String arret({required Object montant}) => '${montant} under the agreement: the months you paid for that have not started.';
-	@override String get autre => 'Tell us what happened. The management reads it, then decides on the amount and the class.';
+	@override String get autre => 'Tell us what happened. The management reads it, then decides on the amount and whether lessons continue.';
 }
 
 // Path: remboursement.demande.classe
@@ -27765,10 +27765,10 @@ class _Traductions$remboursement$demande$classe$en extends Traductions$rembourse
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String sort({required Object prenom}) => '${prenom} leaves the class as soon as the management accepts.';
-	@override String get sortMoi => 'You leave your class as soon as the management accepts.';
-	@override String get sortSansClasse => 'Any class request still open is closed as well.';
-	@override String get reste => 'Nothing changes for the class.';
+	@override String sort({required Object dePrenom}) => '${dePrenom}\'s lessons stop as soon as the management accepts.';
+	@override String get sortMoi => 'Your lessons stop as soon as the management accepts.';
+	@override String get sortSansClasse => 'Any time slot request still open is closed as well.';
+	@override String get reste => 'Nothing changes for the lessons.';
 	@override String fin({required Object date}) => 'Lessons continue until ${date}, then stop.';
 }
 
@@ -27791,7 +27791,7 @@ class _Traductions$remboursement$demande$boutons$en extends Traductions$rembours
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get quitter => 'Request and leave the class';
+	@override String get quitter => 'Request and stop the lessons';
 	@override String arreter({required Object date}) => 'Request and stop on ${date}';
 	@override String get demander => 'Request the refund';
 	@override String get envoyer => 'Send the request';
@@ -27838,7 +27838,7 @@ class _Traductions$remboursement$demande$jamais$en extends Traductions$rembourse
 
 	// Translations
 	@override String get seanceManquee => 'A session the student missed';
-	@override String get seanceManqueePhrase => 'It is not refunded: the place in the class was kept.';
+	@override String get seanceManqueePhrase => 'It is not refunded: the place was kept.';
 	@override String get seanceAnnulee => 'A session cancelled by the academy';
 	@override String get seanceAnnuleePhrase => 'It is moved to another date.';
 }
@@ -27909,7 +27909,7 @@ class _Traductions$remboursement$direction$classe$en extends Traductions$rembour
 
 	// Translations
 	@override String get sort => 'The student leaves the class as soon as you confirm.';
-	@override String get sortSansClasse => 'Any class request still open is closed as soon as you confirm.';
+	@override String get sortSansClasse => 'Any time slot request still open is closed as soon as you confirm.';
 	@override String fin({required Object date}) => 'Lessons continue until ${date}, then the student leaves the class.';
 	@override String get finDuMois => 'Lessons continue until the end of the paid month, then the student leaves the class.';
 	@override String get parti => 'The student has already left: nothing changes for the class.';
