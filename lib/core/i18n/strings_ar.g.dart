@@ -160,6 +160,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$studio$ar studio = _Traductions$studio$ar._(_root);
 	@override late final _Traductions$magasin$ar magasin = _Traductions$magasin$ar._(_root);
 	@override late final _Traductions$livresClasse$ar livresClasse = _Traductions$livresClasse$ar._(_root);
+	@override late final _Traductions$reprendre$ar reprendre = _Traductions$reprendre$ar._(_root);
 	@override late final _Traductions$programmeBases$ar programmeBases = _Traductions$programmeBases$ar._(_root);
 }
 
@@ -3938,6 +3939,28 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get fille => 'بنت';
 	@override String get homme => 'رجل';
 	@override String get femme => 'امرأة';
+}
+
+// Path: reprendre
+class _Traductions$reprendre$ar extends Traductions$reprendre$fr {
+	_Traductions$reprendre$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'متابعة القراءة';
+	@override String get qui => 'من يقرأ؟';
+	@override String get moi => 'أنا';
+	@override String ilYa({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'اليوم',
+		one: 'منذ يوم واحد',
+		two: 'منذ يومين',
+		few: 'منذ ⁨${n}⁩ أيام',
+		many: 'منذ ⁨${n}⁩ يومًا',
+		other: 'منذ ⁨${n}⁩ يوم',
+	);
+	@override String get avecUnParent => 'قراءة مع أحد الوالدين';
+	@override String get revenir => 'العودة إلى حيث كنت';
 }
 
 // Path: programmeBases
@@ -22031,7 +22054,6 @@ class _Traductions$tc$bibliotheque$sections$ar extends Traductions$tc$bibliotheq
 
 	// Translations
 	@override String get groupe => 'الوثائق المعروضة';
-	@override String get continuer => 'متابعة';
 	@override String get pourCeGroupe => 'لهذا الفصل';
 	@override String get recents => 'المستخدمة مؤخرًا';
 	@override String get tousLesSupports => 'كل الوثائق';
@@ -22627,6 +22649,7 @@ class _Traductions$tc$classe$fiche$ar extends Traductions$tc$classe$fiche$fr {
 	@override String get presenceRecente => 'الحضور الأخير';
 	@override String get travailActuel => 'العمل الحالي';
 	@override String page({required Object page}) => 'بلغ الصفحة ⁨${page}⁩';
+	@override String pageAvecUnParent({required Object page}) => 'بلغ الصفحة ⁨${page}⁩ مع أحد الوالدين';
 	@override String pageClasse({required Object page}) => 'صفحة الفصل: ⁨${page}⁩';
 	@override String travailEnCours({required Object nombre}) => 'العناصر: ⁨${nombre}⁩';
 	@override String assiduite({required Object presences, required Object total}) => 'الدروس: ⁨${presences}⁩ من ⁨${total}⁩';

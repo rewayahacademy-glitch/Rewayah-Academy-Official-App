@@ -62,6 +62,37 @@ void main() {
     );
   });
 
+  testWidgets('la page que la feuille rappelle dit qu un parent lisait avec '
+      'l eleve', (WidgetTester tester) async {
+    final BrouillonCahier brouillon = DonneesEnseignantDemo.brouillonCahier();
+    final ParticipantBrouillon eleve = brouillon.participants.firstWhere(
+      (ParticipantBrouillon p) => p.position != null,
+    );
+    for (final bool avecUnParent in <bool>[true, false]) {
+      fixerVueCapture(tester, const Size(390, 3200), 1);
+      await tester.pumpWidget(
+        hoteCapture(
+          Scaffold(
+            body: SingleChildScrollView(
+              child: FeuilleAjusterCahier(
+                participant: eleve,
+                brouillon: brouillon,
+                decision: DecisionEleve(studentId: eleve.membre.studentId),
+                luAvecUnParent: avecUnParent,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining(t.reprendre.avecUnParent),
+        avecUnParent ? findsOneWidget : findsNothing,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
   for (final bool avecObjectifs in <bool>[true, false]) {
     testWidgets('la feuille de l eleve : objectifs de l etape '
         '${avecObjectifs ? 'proposes et rendus' : 'absents, aucun bloc'}', (

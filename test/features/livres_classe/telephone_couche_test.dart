@@ -14,8 +14,10 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart'
     show LieuLivre;
+import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
+import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart';
 import 'package:rewayah_academy/core/theme/app_metriques.dart';
 import 'package:rewayah_academy/core/widgets/barre_precedent_suivant.dart';
 import 'package:rewayah_academy/core/widgets/pressable.dart';
@@ -26,6 +28,7 @@ import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dar
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/faux_ma_lecture.dart';
 import '../../support/livres_du_site.dart';
 
 /// Ou commence le texte d'une page, en part de sa largeur : mesure sur chaque
@@ -70,20 +73,26 @@ void main() {
     int page = 1,
     double texte = 1,
   }) async {
-    final MemoireLivresClasse memoire = MemoireLivresClasse(
-      StockagePreferencesMemoire(),
-      'moi',
-    );
+    // Il y lisait la page [page].
+    final StockagePreferencesMemoire appareil = StockagePreferencesMemoire();
     const ReglageLivre reglage = ReglageLivre();
-    await memoire.garderReglage(reglage);
     final VoletLivre volet = reglage.plan(livre).voletDe(page);
-    await memoire.garderPlace(
-      livre,
-      PlaceLivre(
-        partie: volet.partie,
-        pages: PlaceLivre.pagesDe(livre, volet),
-        page: page,
-        lieu: const LieuLivre(1),
+    await carnetSurAppareil(
+      appareil,
+      LectureDe(
+        mode: reglage.garde,
+        places: placesDe(<PlaceLecture>[
+          PlaceLecture(
+            ressource: livre.ressourceId,
+            le: DateTime.utc(2026, 12, 25, 9),
+            endroit: PlaceLivre(
+              partie: volet.partie,
+              pages: PlaceLivre.pagesDe(livre, volet),
+              page: page,
+              lieu: const LieuLivre(1),
+            ).garde,
+          ),
+        ]),
       ),
     );
     fixerVueCapture(tester, ecran, 1);
@@ -106,10 +115,13 @@ void main() {
         echelleTexte: texte,
         surcharges: <Override>[
           feuilleEnseignantPermiseProvider.overrideWithValue(false),
-          memoireLivresClasseProvider.overrideWithValue(memoire),
+          memoireLivresClasseProvider.overrideWithValue(
+            MemoireLivresClasse(appareil, 'moi'),
+          ),
           accesLivreClasseProvider.overrideWith(
             (Ref _, LivreClasse _) async => true,
           ),
+          ...lecteurConnecte(appareil: appareil),
         ],
       ),
     );
