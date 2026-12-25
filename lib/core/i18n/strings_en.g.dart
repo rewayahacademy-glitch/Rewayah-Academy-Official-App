@@ -7620,7 +7620,6 @@ class _Traductions$dossiers$decision$en extends Traductions$dossiers$decision$fr
 	@override String get verifierResultat => 'Check the result';
 	@override String get dejaTraite => 'This file has already been handled.';
 	@override String get conflit => 'This file was handled by another team member.';
-	@override String nomComplet({required Object prenom, required Object nom}) => '${prenom} ${nom}';
 }
 
 // Path: dossiers.accesKyc
