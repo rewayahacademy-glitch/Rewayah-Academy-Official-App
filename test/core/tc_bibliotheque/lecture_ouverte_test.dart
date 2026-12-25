@@ -844,6 +844,28 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
+      testWidgets(
+        'deux pages lues ailleurs, proposees l une apres l autre : la '
+        'seconde languette s efface seule, comme la premiere',
+        (WidgetTester tester) async {
+          ailleurs(2, age: const Duration(days: 2));
+          await _lancer(tester, l);
+          await _ouvrir(tester);
+          await _tourner(tester);
+          await _laisser(tester, _longtemps);
+          for (final int page in <int>[5, 6]) {
+            ailleurs(page);
+            await _tourner(tester);
+            await _laisser(tester, const Duration(seconds: 8));
+            expect(_revenir(page), findsOneWidget);
+            await _laisser(tester, _longtemps);
+            expect(_revenir(page), findsNothing, reason: '$page');
+          }
+          await _fermer(tester);
+          expect(tester.takeException(), isNull);
+        },
+      );
+
       testWidgets('lire d affilee ne demande rien de plus au compte', (
         WidgetTester tester,
       ) async {

@@ -437,6 +437,47 @@ void main() {
       }
     }
 
+    testWidgets('$ou : changer de taille ne retient pas la languette : elle '
+        's efface six secondes apres s etre montree', (
+      WidgetTester tester,
+    ) async {
+      const LivreClasse livre = LivreClasse.coran;
+      final VoletLivre volet = _enfants.plan(livre).voletDe(lue);
+      final Completer<void> reponse = Completer<void>();
+      final FauxMaLecture compte = FauxMaLecture(
+        moi: LectureDe(
+          mode: _enfants.garde,
+          places: placesDe(<PlaceLecture>[
+            PlaceLecture(
+              ressource: livre.ressourceId,
+              le: DateTime.now().toUtc(),
+              endroit: PlaceLivre(
+                partie: volet.partie,
+                pages: PlaceLivre.pagesDe(livre, volet),
+                page: lue,
+                lieu: _lire(volet.fichier)
+                    .page('', lue - volet.etat.premier + 1)
+                    .lieu,
+              ).garde,
+            ),
+          ]),
+        ),
+      )..attente = reponse;
+      await _ouvrir(tester, livre, ecran: ecran, compte: compte);
+      expect(_pages(tester), contains(1));
+      reponse.complete();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 200));
+      final Finder revenir = find.text(t.salle.coranEleve.revenirPage(page: 1));
+      expect(revenir, findsOneWidget);
+      await _ouvrirLeChoix(tester);
+      await _choisir(tester, AgeLivre.adultes);
+      await _attendre(tester);
+      expect(_pages(tester), contains(adulte));
+      expect(revenir, findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('$ou : une taille qui n arrive pas se dit dans une feuille, '
         'pas sur tout l ecran, meme en tres grand texte', (
       WidgetTester tester,

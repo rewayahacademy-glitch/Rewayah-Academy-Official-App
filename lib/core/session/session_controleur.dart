@@ -110,9 +110,7 @@ class SessionControleur extends Notifier<SessionState> {
         avant.porte == PorteAcces.deconnecte && avant.profileId == null;
     final bool sansProfil = apres.porte == PorteAcces.inscription;
     if (etaitDehors || (sansProfil && avant.profileId == null)) {
-      ref
-          .read(portEntonnoirProvider)
-          .noter(EtapesEntonnoir.connexionReussie);
+      ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.connexionReussie);
     }
   }
 

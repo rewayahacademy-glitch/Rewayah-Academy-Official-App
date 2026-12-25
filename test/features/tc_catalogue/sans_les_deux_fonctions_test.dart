@@ -433,7 +433,7 @@ void main() {
 
     // Trois eleves ont deja une page du Coran sur leur compte (lu en production
     // le 25/12/2026).
-    for (final bool tournee in <bool>[false, true])
+    for (final bool tournee in <bool>[false, true]) {
       testWidgets('$nom : une place du compte, que l application ne peut pas '
           'encore lire, n est ni effacee ni oubliee, '
           '${tournee ? 'meme une page tournee ici' : 'par qui regarde'}', (
@@ -476,6 +476,7 @@ void main() {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump(const Duration(seconds: 1));
       });
+    }
   }
 
   // Les deux ecrans de l'enseignant qui disent la page de l'eleve.

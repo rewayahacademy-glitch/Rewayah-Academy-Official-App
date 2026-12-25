@@ -163,23 +163,26 @@ void main() {
     expect(conteneur.read(recitationProvider).actif, isNull);
   });
 
-  test('l enfant choisi par A n est pas celui de B, meme quand le serveur coupe '
-      'la session', () async {
-    await connecter('compte-a');
-    conteneur.read(selectionEleveProvider.notifier).choisir('enfant-de-a');
-    // Un rafraichissement du meme compte ne l'oublie pas.
-    await connecter('compte-a');
-    expect(conteneur.read(selectionEleveProvider), 'enfant-de-a');
+  test(
+    'l enfant choisi par A n est pas celui de B, meme quand le serveur coupe '
+    'la session',
+    () async {
+      await connecter('compte-a');
+      conteneur.read(selectionEleveProvider.notifier).choisir('enfant-de-a');
+      // Un rafraichissement du meme compte ne l'oublie pas.
+      await connecter('compte-a');
+      expect(conteneur.read(selectionEleveProvider), 'enfant-de-a');
 
-    await connecter(null);
-    expect(conteneur.read(selectionEleveProvider), isNull);
-    await connecter('compte-b');
-    expect(conteneur.read(selectionEleveProvider), isNull);
+      await connecter(null);
+      expect(conteneur.read(selectionEleveProvider), isNull);
+      await connecter('compte-b');
+      expect(conteneur.read(selectionEleveProvider), isNull);
 
-    conteneur.read(selectionEleveProvider.notifier).choisir('enfant-de-b');
-    await connecter('compte-a');
-    expect(conteneur.read(selectionEleveProvider), isNull);
-  });
+      conteneur.read(selectionEleveProvider.notifier).choisir('enfant-de-b');
+      await connecter('compte-a');
+      expect(conteneur.read(selectionEleveProvider), isNull);
+    },
+  );
 
   test(
     'la page de lecture et la cadence des rappels repartent neuves',
