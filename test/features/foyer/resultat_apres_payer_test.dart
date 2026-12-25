@@ -500,4 +500,114 @@ void main() {
     expect(find.text(r.envoyePhrase), findsOneWidget);
     _aucuneReprise();
   });
+
+  FormulaireStripe formulaire(WidgetTester tester) =>
+      tester.widget<FormulaireStripe>(find.byType(FormulaireStripe));
+
+  testWidgets('doute, reprise, puis paiement reussi : la page guette de '
+      'nouveau, et ne propose plus de reprendre', (WidgetTester tester) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    formulaire(tester).onIncertain();
+    await stabiliser(tester);
+    await _toutAttendre(tester);
+    // « Payer » a ete presse : la question « sans payer » serait fausse.
+    expect(find.text(t.payUx.repriseIncertaineTitre), findsOneWidget);
+    expect(find.text(t.payUx.repriseTitre), findsNothing);
+    await toucher(tester, _reprendre);
+    await _payerDansLeFormulaire(tester);
+    expect(find.text(r.envoyePhrase), findsOneWidget);
+    _aucuneReprise();
+    final int lues = serveur.suivis;
+    await _toutAttendre(tester);
+    expect(serveur.suivis, lues + AppDelais.confirmationPaiement.length);
+    expect(find.text(r.attenteBandeauTitre), findsOneWidget);
+    _aucuneReprise();
+  });
+
+  testWidgets('doute, reprise, puis paiement reussi sans formulaire neuf entre '
+      'les deux : le doute d avant ne reste pas', (WidgetTester tester) async {
+    final (Paiement _, ServeurPaiement _) = await _jusquAuFormulaire(tester);
+    formulaire(tester)
+      ..onEnRoute(true)
+      ..onTermine();
+    await stabiliser(tester);
+    expect(find.text(r.envoyePhrase), findsOneWidget);
+    await _toutAttendre(tester);
+    _aucuneReprise();
+  });
+
+  testWidgets('reseau perdu pendant la confirmation : au retour, l etat se '
+      'relit, le formulaire ne revient pas, jamais « Reessayer »', (
+    WidgetTester tester,
+  ) async {
+    final (Paiement app, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    formulaire(tester).onEnRoute(true);
+    app.reseau.add(true);
+    await stabiliser(tester);
+    expect(find.byType(FormulaireStripe), findsNothing);
+    _aucuneReprise();
+    app.reseau.add(false);
+    await stabiliser(tester);
+    expect(find.byType(FormulaireStripe), findsNothing);
+    expect(find.text(r.attenteBandeauTitre), findsOneWidget);
+    expect(find.text(r.attenteBandeauPhrase), findsOneWidget);
+    expect(find.text(r.formulaireEchecTitre), findsNothing);
+    _aucuneReprise();
+    serveur.crediter();
+    await _attendre(tester, AppDelais.confirmationPaiement.first);
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
+
+  testWidgets('page quittee pendant la confirmation : le doute reste, une '
+      'reponse tardive ne l efface pas', (WidgetTester tester) async {
+    final (Paiement app, ServeurPaiement _) = await _jusquAuFormulaire(tester);
+    final String resultat = app.lieu.toString();
+    final FormulaireStripe ouvert = formulaire(tester)..onEnRoute(true);
+    app.routeur.go(Routes.tuteurFoyer);
+    await stabiliser(tester);
+    ouvert.onEnRoute(false);
+    app.routeur.go(resultat);
+    await stabiliser(tester);
+    expect(find.byType(FormulaireStripe), findsNothing);
+    expect(find.text(r.attenteBandeauPhrase), findsOneWidget);
+    _aucuneReprise();
+  });
+
+  testWidgets('carte refusee, puis formulaire quitte : la question revient, '
+      'aucun guet', (WidgetTester tester) async {
+    final (Paiement app, ServeurPaiement _) = await _jusquAuFormulaire(tester);
+    final String resultat = app.lieu.toString();
+    formulaire(tester)
+      ..onEnRoute(true)
+      ..onEnRoute(false);
+    await toucher(tester, find.byKey(ResultatRechargePage.sansPayerKey));
+    app.routeur.go(resultat);
+    await stabiliser(tester);
+    expect(find.text(t.payUx.repriseTitre), findsOneWidget);
+    expect(_reprendre, findsOneWidget);
+  });
+
+  testWidgets('paye, et la lecture n existe pas sur ce serveur : les '
+      'relectures continuent, puis confirment', (WidgetTester tester) async {
+    final (Paiement _, ServeurPaiement serveur) = await _jusquAuFormulaire(
+      tester,
+    );
+    serveur.panneSuivi = const PostgrestException(
+      message: 'fonction absente',
+      code: 'PGRST202',
+    );
+    await _payerDansLeFormulaire(tester);
+    expect(find.text(r.envoyePhrase), findsOneWidget);
+    await _attendre(tester, AppDelais.confirmationPaiement.first);
+    expect(serveur.suivis, 2);
+    serveur
+      ..panneSuivi = null
+      ..crediter();
+    await _attendre(tester, AppDelais.confirmationPaiement[1]);
+    expect(_etat(EtatPaiement.termine), findsOneWidget);
+  });
 }

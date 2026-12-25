@@ -2356,6 +2356,8 @@ class _Traductions$payUx$en extends Traductions$payUx$fr {
 	// Translations
 	@override String get repriseTitre => 'Did you leave the form without paying?';
 	@override String get reprisePhrase => 'Resume the payment: a new form opens. If the payment already went through, nothing is paid twice; reload to see its status.';
+	@override String get repriseIncertaineTitre => 'We don\'t know yet whether your payment went through.';
+	@override String get repriseIncertainePhrase => 'Reload first to see its status. If it did not go through, you can resume it: nothing is paid twice.';
 	@override String get reprendre => 'Resume payment';
 	@override String get rassurance => 'Payment is processed by Stripe. Your card details go directly to Stripe: Rewayah Academy does not see them and does not keep them.';
 	@override String get precedentOuvertTitre => 'The payment started earlier could not be closed';
@@ -2363,9 +2365,9 @@ class _Traductions$payUx$en extends Traductions$payUx$fr {
 	@override String get payer => 'Pay';
 	@override String get ouCarte => 'Or pay by card';
 	@override String get enCours => 'Payment in progress';
-	@override String get refus => 'The payment did not go through: some card information is probably incomplete or refused. Check it, then press "Pay" again. Nothing was paid.';
+	@override String get refus => 'The payment did not go through: some card information is probably incomplete or refused. Check it, then press "Pay" again.';
 	@override String get total => 'Total to pay';
-	@override String get envoiImpossible => 'The payment could not be sent. Nothing was paid. Press "Pay" again; if it keeps happening, reload the page or write to the management.';
+	@override String get envoiImpossible => 'The payment could not be sent. Press "Pay" again; if it keeps happening, reload the page or write to the management.';
 }
 
 // Path: cahierC1
@@ -12328,7 +12330,7 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	@override String get paiementEchecTitre => 'The payment was not confirmed.';
 	@override String get paiementEchecPhrase => 'Check before trying again.';
 	@override String get paiementIndisponibleTitre => 'Payment not available yet';
-	@override String get paiementIndisponiblePhrase => 'No payment was made. Online payment is not yet open in the app.';
+	@override String get paiementIndisponiblePhrase => 'Online payment is not yet open in the app.';
 	@override late final _Traductions$adulte$recharge$formules$en formules = _Traductions$adulte$recharge$formules$en._(_root);
 	@override String get detteFamilleLigne => 'Fees owed by the family';
 	@override String fraisDusPhrase({required Object montant}) => 'Your family owes ${montant}. No month can be paid in advance for now: you can settle only these fees.';
@@ -12336,15 +12338,15 @@ class _Traductions$adulte$recharge$en extends Traductions$adulte$recharge$fr {
 	@override String fraisDusRetenus({required Object montant}) => 'Fees owed selected: ${montant}';
 	@override String get fraisDusAnnuler => 'Do not settle the fees owed';
 	@override String get montantChangeTitre => 'The amount has changed';
-	@override String get montantChangePhrase => 'An invoice or a month changed since you checked. Nothing was paid. Check again before paying.';
+	@override String get montantChangePhrase => 'An invoice or a month changed since you checked, or has just been paid. Check again before paying.';
 	@override String get montantChangeAction => 'Check again';
 	@override String get montantChangeAJour => 'Here is the current amount.';
 	@override String get refusTitre => 'This amount cannot be paid right now.';
-	@override String get refusPhrase => 'Nothing was paid. If this continues, write to the management: they will look into it.';
+	@override String get refusPhrase => 'If this continues, write to the management: they will look into it.';
 	@override String get refusSessionTitre => 'Your session has expired.';
-	@override String get refusSessionPhrase => 'Nothing was paid. Sign in again, then pay.';
+	@override String get refusSessionPhrase => 'Sign in again, then check the amount before paying.';
 	@override String get refusTitulaireTitre => 'This account cannot pay for the household.';
-	@override String get refusTitulairePhrase => 'Nothing was paid. Only the account holder of the household can pay.';
+	@override String get refusTitulairePhrase => 'Only the account holder of the household can pay.';
 	@override String get repriseRefusee => 'No new payment was opened. Check where this one stands before you pay again.';
 	@override String get repriseSession => 'Sign in again, then come back here to see where this payment stands.';
 	@override late final _Traductions$adulte$recharge$explication$en explication = _Traductions$adulte$recharge$explication$en._(_root);
@@ -27244,7 +27246,7 @@ class _Traductions$adulte$recharge$resultat$en extends Traductions$adulte$rechar
 	@override String get formulaireTitre => 'Pay here, without leaving the app';
 	@override String get formulairePhrase => 'Enter your payment details below. Balances only change after the payment is confirmed.';
 	@override String get formulaireEchecTitre => 'The payment form did not appear.';
-	@override String get formulaireEchecPhrase => 'Try again in a moment. Nothing was paid through this form.';
+	@override String get formulaireEchecPhrase => 'Try again in a moment.';
 	@override String get formulaireSansPayer => 'Back to balances without paying';
 	@override String get preparationTitre => 'Payment being prepared';
 	@override String get preparationPhrase => 'Check the breakdown before paying.';

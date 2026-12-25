@@ -95,6 +95,7 @@ class FormulaireStripe extends StatefulWidget {
     required this.formulaire,
     required this.onTermine,
     required this.onIncertain,
+    required this.onEnRoute,
     required this.onEchec,
     required this.onRevenir,
     required this.titre,
@@ -120,6 +121,10 @@ class FormulaireStripe extends StatefulWidget {
   /// La demande de paiement est partie, sa reponse manque : la page relit
   /// l'etat, sans rien affirmer.
   final VoidCallback onIncertain;
+
+  /// `true` : la demande de paiement part, sa reponse n'est pas encore la ;
+  /// `false` : elle est refusee, ou n'est pas partie.
+  final ValueChanged<bool> onEnRoute;
 
   /// Le formulaire n'a pas pu se monter.
   final VoidCallback onEchec;
@@ -171,6 +176,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
   JSObject? _page;
   JSObject? _style;
   JSFunction? _echap;
+  JSObject? _retour;
   bool _ferme = false;
 
   @override
@@ -267,7 +273,8 @@ class _FormulaireStripeState extends State<FormulaireStripe>
   }
 
   void _revenir() {
-    if (!_ferme) widget.onRevenir();
+    // Un paiement en route n'est pas « sans payer » : la sortie attend.
+    if (!_ferme && !_enCours) widget.onRevenir();
   }
 
   Future<void> _ouvrir() async {
@@ -359,6 +366,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
       ((JSAny _) => _revenir()).toJS,
     );
     barre.callMethod<JSAny?>('appendChild'.toJS, retour);
+    _retour = retour;
 
     final JSObject corps = _element(
       'div',
@@ -625,6 +633,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
   ) async {
     if (_enCours || _ferme) return;
     _enCours = true;
+    _montrerRetour(actif: false);
     (erreur['style']! as JSObject)['display'] = 'none'.toJS;
     payer
       ..['textContent'] = widget.libelleEnCours.toJS
@@ -644,6 +653,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
             // change).
             _totalDe(actions.callMethod<JSObject>('getSession'.toJS));
           },
+          enRoute: widget.onEnRoute,
           confirmer: () => actions
               .callMethod<JSPromise<JSObject>>('confirm'.toJS, options)
               .toDart
@@ -659,6 +669,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
         );
     _enCours = false;
     if (_ferme) return;
+    _montrerRetour(actif: true);
     // Le serveur garde la trace d'une erreur LEVEE ; la famille lit seulement
     // ce qui est su.
     if (r.erreur case final Object e) _signaler('confirmation', e);
@@ -678,6 +689,15 @@ class _FormulaireStripeState extends State<FormulaireStripe>
               : widget.libelleEnvoiImpossible,
         );
     }
+  }
+
+  /// La sortie « sans payer » s'efface pendant la confirmation.
+  void _montrerRetour({required bool actif}) {
+    final JSObject? retour = _retour;
+    if (retour == null) return;
+    retour['disabled'] = (!actif).toJS;
+    (retour['style']! as JSObject)['visibility'] =
+        (actif ? 'visible' : 'hidden').toJS;
   }
 
   /// Le paiement est parti : quoi qu'il arrive en fermant le formulaire, la page
@@ -742,10 +762,16 @@ class _FormulaireStripeState extends State<FormulaireStripe>
   void _fermerPage() {
     _actions = null;
     final JSObject? checkout = _checkout;
-    if (checkout != null && checkout.has('destroy')) {
-      checkout.callMethod<JSAny?>('destroy'.toJS);
-    }
     _checkout = null;
+    // Stripe peut refuser de se detruire : la page se retire quand meme.
+    try {
+      if (checkout != null && checkout.has('destroy')) {
+        checkout.callMethod<JSAny?>('destroy'.toJS);
+      }
+    } on Object catch (e) {
+      _signaler('fermeture', e);
+    }
+    _retour = null;
     _page?.callMethod<JSAny?>('remove'.toJS);
     _page = null;
     _style?.callMethod<JSAny?>('remove'.toJS);

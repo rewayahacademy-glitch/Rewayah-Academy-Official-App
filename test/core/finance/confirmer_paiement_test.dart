@@ -6,9 +6,11 @@ typedef _Reponse = ({String? type, String? message});
 Future<IssueConfirmation> _presser(
   Future<_Reponse> Function() confirmer, {
   Future<void> Function()? preparer,
+  void Function(bool)? enRoute,
 }) async => (await confirmerPaiement(
   preparer: preparer ?? () async {},
   confirmer: confirmer,
+  enRoute: enRoute ?? (bool _) {},
 )).issue;
 
 void main() {
@@ -21,6 +23,7 @@ void main() {
         await confirmerPaiement(
           preparer: () async {},
           confirmer: () async => (type: 'error', message: 'Carte refusée.'),
+          enRoute: (bool _) {},
         );
     expect(r.issue, IssueConfirmation.refuse);
     expect(r.message, 'Carte refusée.');
@@ -55,5 +58,50 @@ void main() {
         IssueConfirmation.incertain,
       );
     }
+  });
+
+  test('le doute commence avant le depart, et ne finit que sur un refus ou un '
+      'envoi manque', () async {
+    Future<List<Object>> suite(
+      Future<_Reponse> Function() confirmer, {
+      Future<void> Function()? preparer,
+    }) async {
+      final List<Object> vus = <Object>[];
+      await _presser(
+        () {
+          vus.add('depart');
+          return confirmer();
+        },
+        preparer: preparer,
+        enRoute: vus.add,
+      );
+      return vus;
+    }
+
+    expect(await suite(() async => (type: 'success', message: null)), <Object>[
+      true,
+      'depart',
+    ]);
+    expect(
+      await suite(() => Future<_Reponse>.error(StateError('coupure'))),
+      <Object>[true, 'depart'],
+    );
+    expect(await suite(() async => (type: 'error', message: null)), <Object>[
+      true,
+      'depart',
+      false,
+    ]);
+    expect(await suite(() => throw StateError('total jamais lu')), <Object>[
+      true,
+      'depart',
+      false,
+    ]);
+    expect(
+      await suite(
+        () async => (type: 'success', message: null),
+        preparer: () async => throw StateError('session illisible'),
+      ),
+      isEmpty,
+    );
   });
 }
