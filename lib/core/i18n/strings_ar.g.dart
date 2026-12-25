@@ -243,7 +243,7 @@ class _Traductions$historique$ar extends Traductions$historique$fr {
 	@override String plage({required Object debut, required Object fin}) => '⁨${debut}⁩ - ⁨${fin}⁩';
 	@override late final _Traductions$historique$duree$ar duree = _Traductions$historique$duree$ar._(_root);
 	@override String get fuseauListe => 'الساعات معروضة بتوقيت هذا الجهاز.';
-	@override String fuseauDetail({required Object decalage}) => 'الساعات معروضة بتوقيت هذا الجهاز (UTC⁨${decalage}⁩).';
+	@override String fuseauDetail({required Object decalage}) => 'الساعات معروضة بتوقيت هذا الجهاز (⁨UTC⁨${decalage}⁩⁩).';
 	@override String get classeInconnue => 'الفصل غير متاح';
 	@override late final _Traductions$historique$selecteur$ar selecteur = _Traductions$historique$selecteur$ar._(_root);
 	@override late final _Traductions$historique$filtres$ar filtres = _Traductions$historique$filtres$ar._(_root);
@@ -6813,7 +6813,7 @@ class _Traductions$enseignant$profil$ar extends Traductions$enseignant$profil$fr
 	@override String get videDetail => 'ليس لهذا الحساب ملف معلم. الأكاديمية وحدها يمكنها إنشاؤه.';
 	@override String get horsLigne => 'لا شبكة: لا يمكن تعديل شيء هنا الآن.';
 	@override String get fuseauAppareil => 'توقيت هذا الجهاز';
-	@override String fuseauValeur({required Object ville, required Object decalage}) => '⁨${ville}⁩ · UTC⁨${decalage}⁩';
+	@override String fuseauValeur({required Object ville, required Object decalage}) => '⁨${ville}⁩ · ⁨UTC⁨${decalage}⁩⁩';
 	@override String get modifierLangues => 'تعديل اللغات';
 	@override String get languesConsigne => 'حدّد اللغات التي يمكنك التدريس بها.';
 	@override String get langueDejaDeclaree => 'سبق التصريح بها في ملفك الشخصي';
@@ -8946,7 +8946,7 @@ class _Traductions$admin$observations$ar extends Traductions$admin$observations$
 	@override String get classeInconnue => 'الفصل غير متاح';
 	@override String plage({required Object entree, required Object sortie}) => '⁨${entree}⁩ - ⁨${sortie}⁩';
 	@override String ligne({required Object rang, required Object date, required Object tuteur, required Object eleve, required Object classe, required Object entree, required Object sortie, required Object duree, required Object statut}) => 'الزيارة ⁨${rang}⁩ في ⁨${date}⁩، ⁨${tuteur}⁩ لـ⁨${eleve}⁩، ⁨${classe}⁩، الدخول ⁨${entree}⁩، الخروج ⁨${sortie}⁩، المدة ⁨${duree}⁩، ⁨${statut}⁩';
-	@override String fuseau({required Object decalage}) => 'الساعات معروضة بتوقيت هذا الجهاز (UTC⁨${decalage}⁩).';
+	@override String fuseau({required Object decalage}) => 'الساعات معروضة بتوقيت هذا الجهاز (⁨UTC⁨${decalage}⁩⁩).';
 	@override String get indisponibleTitre => 'سجل المتابعات غير متاح';
 	@override String get indisponiblePhrase => 'قراءة زيارات المتابعة غير مفتوحة في التطبيق بعد.';
 	@override String get videTitre => 'لا زيارة مسجَّلة';

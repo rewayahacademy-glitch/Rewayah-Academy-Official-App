@@ -305,7 +305,7 @@
       "heuresMinutes": "⁨{h}⁩ س ⁨{m}⁩ د"
     },
     "fuseauListe": "الساعات معروضة بتوقيت هذا الجهاز.",
-    "fuseauDetail": "الساعات معروضة بتوقيت هذا الجهاز (UTC⁨{decalage}⁩).",
+    "fuseauDetail": "الساعات معروضة بتوقيت هذا الجهاز (⁨UTC⁨{decalage}⁩⁩).",
     "classeInconnue": "الفصل غير متاح",
     "selecteur": {
       "aucune": "لا حصة",
@@ -3081,7 +3081,7 @@
       "videDetail": "ليس لهذا الحساب ملف معلم. الأكاديمية وحدها يمكنها إنشاؤه.",
       "horsLigne": "لا شبكة: لا يمكن تعديل شيء هنا الآن.",
       "fuseauAppareil": "توقيت هذا الجهاز",
-      "fuseauValeur": "⁨{ville}⁩ · UTC⁨{decalage}⁩",
+      "fuseauValeur": "⁨{ville}⁩ · ⁨UTC⁨{decalage}⁩⁩",
       "modifierLangues": "تعديل اللغات",
       "languesConsigne": "حدّد اللغات التي يمكنك التدريس بها.",
       "langueDejaDeclaree": "سبق التصريح بها في ملفك الشخصي",
@@ -9651,7 +9651,7 @@
       "classeInconnue": "الفصل غير متاح",
       "plage": "⁨{entree}⁩ - ⁨{sortie}⁩",
       "ligne": "الزيارة ⁨{rang}⁩ في ⁨{date}⁩، ⁨{tuteur}⁩ لـ⁨{eleve}⁩، ⁨{classe}⁩، الدخول ⁨{entree}⁩، الخروج ⁨{sortie}⁩، المدة ⁨{duree}⁩، ⁨{statut}⁩",
-      "fuseau": "الساعات معروضة بتوقيت هذا الجهاز (UTC⁨{decalage}⁩).",
+      "fuseau": "الساعات معروضة بتوقيت هذا الجهاز (⁨UTC⁨{decalage}⁩⁩).",
       "indisponibleTitre": "سجل المتابعات غير متاح",
       "indisponiblePhrase": "قراءة زيارات المتابعة غير مفتوحة في التطبيق بعد.",
       "videTitre": "لا زيارة مسجَّلة",
