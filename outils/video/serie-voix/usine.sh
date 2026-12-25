@@ -4,7 +4,8 @@
 #   bash usine.sh mesurer v12 v13      coupe les répliques, choisit les prises, son de studio, cale les mots
 #   bash usine.sh rendre v12 v13       rend, finit le son, contrôle vite → studio/out/v12-fini.mp4
 #   bash usine.sh planche p.png v12 …  une rangée par vidéo, une image par phrase : à regarder avant de rendre
-#   bash usine.sh entendre v12 v13     réécoute les vidéos finies et compare avec le texte
+#   bash usine.sh pellicule p.png v24  les passages où la voix se tait, image par image, dans la vidéo finie (v97:l10 : une réplique précise)
+#   bash usine.sh entendre v12 v13     réécoute les vidéos finies et compare avec le texte ; dit si l'on entend le nom d'Allah
 #   bash usine.sh prononciation v12 …  les sons mal dits que `entendre` laisse passer (« pluss un bruit ») ; --prises v12:l6 : prise par prise
 #   bash usine.sh formule v12 …        « paix et salut sur lui » : bien prononcé, ou à refaire (condition du directeur, 25/12/2026) ; --prises v12:l6 aussi
 #   python3 traductions.py c54_17      la traduction publiée d'un verset, lue dans deux éditions ; puis python3 sources.py, et "muet": "c54_17" dans la phrase
@@ -42,6 +43,7 @@ rendre)
   done ;;
 planche)
   python3 "$ICI/index_autos.py" --tout > /dev/null; FILS="${FILS:-4}" node "$ICI/planche_serie.mjs" "$1" 200 "${@:2}" 2>&1 | grep "RATE\|images"; python3 "$ICI/index_autos.py" > /dev/null; echo "PLANCHE_OK $1" ;;
+pellicule) "$PY" "$ICI/pellicule.py" "$@" ;;
 entendre) FILS="${FILS:-4}" "$PY" "$ICI/controle.py" --entendre "$@"; echo "ENTENDU_OK" ;;
 prononciation|formule)
   command -v uv > /dev/null || export PATH="$PATH:/root/.local/bin"
@@ -52,5 +54,5 @@ page) python3 "$ICI/page-videos/faire.py" "$@" && echo "PAGE_OK $1" ;;
 file)
   i=0; while :; do i=$((i + 1)); while l="$(sed -n "${i}p" "$1")"; [ -z "$l" ]; do sleep 2; done
     [ "$l" = fin ] && break; echo "=== $(date -u +%H:%M:%S) $l"; bash "$ICI/usine.sh" $l; done; echo "=== FILE FINIE" ;;
-*) echo "voix | mesurer | planche | rendre | entendre | prononciation | formule | page | file"; exit 2 ;;
+*) echo "voix | mesurer | planche | rendre | pellicule | entendre | prononciation | formule | page | file"; exit 2 ;;
 esac
