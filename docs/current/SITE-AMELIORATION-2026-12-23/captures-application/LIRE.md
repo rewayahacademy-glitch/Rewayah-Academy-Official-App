@@ -32,7 +32,7 @@ Les sourates s'écrivent comme dans l'application, langue par langue (`tc.coran.
 | `demande` | Le suivi d'une demande | Accueil, étape 2 |
 | `attente` | « Votre demande est en cours », l'écran avec son titre | Comment ça marche, étape 2 |
 | `pour-qui` | Une question de l'inscription | Comment ça marche, étape 1 |
-| `niveau` | Une question de l'inscription | Cours, « Enfants et adultes » |
+| `question-niveau` | Une question de l'inscription | Cours, « Enfants et adultes » |
 | `apprendre-enseigner` | La première question de l'application | Recrutement, « Votre candidature » |
 
 Chaque écran existe en français (heure de Paris), en arabe (heure de Riyad) et en anglais (heure de Londres). L'application n'existe pas en
@@ -50,6 +50,7 @@ espagnol ni en portugais : ces pages montrent l'écran anglais, et la mention so
 4. Les films : `python3 monter.py /chemin/prises fr [écrans...]`, puis `ar` et `en`. Même découpe ; pose le doigt, ferme la boucle, écrit les deux formats, et dit l'écart avec l'image
    fixe : au-dessus de 3 en moyenne, ils ne montrent plus la même chose.
 5. **Regarder le film image par image**, dans les trois langues : un texte coupé, un écran vide pendant un passage, un bouton qui n'a rien à faire là ne se voient que comme cela.
+   Puis `python3 bords.py` : il nomme les films où du texte touche un bord. Le titre coupé de la question du niveau, en anglais, avait échappé à l'œil (25/12).
 6. Relire `site-public/content/images.json` (« captures ») : le texte de remplacement dit ce que l'image montre, dans les cinq langues.
    Une image dont le cadre ou le sujet change prend un nouveau nom : le navigateur la garde un jour, et montrerait l'ancienne, rognée, à un visiteur de la veille.
 7. `python3 site-public/partage.py` si la salle a changé : elle est sur l'image envoyée avec un lien. Puis `python3 -m unittest test_films test_cadres` depuis `site-public/tests/`.
@@ -73,9 +74,7 @@ Dans trois films, un fondu relie deux moments que la vie sépare : les jours ava
 - **Un livre de classe en arabe ou en anglais** : les cinq livres n'existent qu'avec des explications en français. Il ne s'ouvre que dans le film français ; dans les deux autres
   langues, la Bibliothèque passe de la grille à la liste, puis revient.
 
-## Deux défauts de l'application vus en faisant ces images
+## Un défaut de l'application vu en faisant ces images
 
-- **« Où en est Adam aujourd'hui ? »** se lit « Where is Adam today? » en anglais et « أين آدم اليوم؟ » en arabe : « où se trouve Adam ». Vu par la relecture du 24/12, pour la session de
-  l'application. Le jour où elle le corrige, refaire l'écran `niveau` en arabe et en anglais.
 - **Le rond vide.** Dans la salle, en arabe, le rond d'un enseignant qui a un titre (« سيد إبراهيم ») est vide : le texte arabe `salle.seance.enseignantTitre` entoure chaque mot
   de signes invisibles, et l'application prend le premier signe pour l'initiale. Sur nos images arabes, l'enseignant n'a donc pas de titre dans la salle.
