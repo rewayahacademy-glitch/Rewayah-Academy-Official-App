@@ -101,9 +101,9 @@ BEGIN
                              AND f.mois >= e.mois_debut
                              AND f.mois < e.mois_debut + pg_catalog.make_interval(months => e.nb_mois)))) INTO v_mois;
   END LOOP;
-  -- Un depart deja enregistre plus tot l'emporte.
+  -- Un depart deja enregistre plus tot l'emporte : sa date est le premier jour dehors, son dernier jour est la veille.
   RETURN least((v_mois + interval '1 month' - interval '1 day')::date,
-    (SELECT x.date_effet FROM public.eleve_departs x
+    (SELECT x.date_effet - 1 FROM public.eleve_departs x
       WHERE x.eleve_id = p.profile_id AND x.annule_le IS NULL AND x.reinscrit_le IS NULL));
 END;
 $f$;
@@ -227,7 +227,7 @@ BEGIN
 END;
 $f$;
 REVOKE ALL ON FUNCTION private.remb_cas(bigint, text, timestamptz) FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> 'b89205eabc1fe72705d97aacf97c423d' THEN RAISE EXCEPTION 'morceau 2 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '8e00a6e4f30e2aa9b4c0dace3d8ecd5c' THEN RAISE EXCEPTION 'morceau 2 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_saisi_propose(bigint)') IS NULL THEN
   RAISE EXCEPTION 'morceau 2 : le morceau 1 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_cas(bigint,text,timestamp with time zone)') IS NOT NULL THEN

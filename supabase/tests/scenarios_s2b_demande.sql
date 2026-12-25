@@ -263,10 +263,11 @@ INSERT INTO q SELECT 'g2', essai.regler(8,'cs_s2b_8b');
 INSERT INTO r SELECT 'd4g', essai.demander(8, essai.p('g2',8), 'arret');
 SELECT essai.vrai(essai.r('d4g') #>> '{montant,mineur}' = '5500' AND essai.demander(8, essai.p('g1',8), 'arret') ->> 'detail' = 'mois_commence', '4 : le mois a venir se rend, pas le mois commence');
 SELECT essai.vrai(essai.decider(essai.rid('d4g'), 'accepter', 5000) ->> 'refus' = 'RB006', '4 : la somme du contrat est due');
-SELECT essai.vrai(essai.decider(essai.rid('d4g'), 'accepter') ->> 'etat' = 'validee' AND essai.en_classe(8), '4 : la classe jusqu''a la fin du mois');
+-- Accepte le dernier soir, quand le jour de l'academie est deja le lendemain, il sort tout de suite (scenarios_s2e).
+SELECT essai.vrai(essai.decider(essai.rid('d4g'), 'accepter') ->> 'etat' = 'validee' AND essai.en_classe(8) = (private.jour_academie() <= essai.fin()), '4 : la classe jusqu''a la fin du mois');
 INSERT INTO r SELECT 'l4g', essai.lue(8,'d4g');
-SELECT essai.vrai((SELECT count(*) = 1 AND bool_and(date_effet = essai.fin() AND nature = 'depart_famille') FROM public.eleve_departs WHERE eleve_id = essai.eleve(8) AND annule_le IS NULL)
-  AND essai.r('l4g') ->> 'finLe' = essai.fin()::text AND essai.r('l4g') ->> 'classe' = 'fin_du_mois', '4 : le depart est enregistre a la fin du mois paye : ' || essai.r('l4g')::text);
+SELECT essai.vrai((SELECT count(*) = 1 AND bool_and(date_effet = essai.fin() + 1 AND nature = 'depart_famille') FROM public.eleve_departs WHERE eleve_id = essai.eleve(8) AND annule_le IS NULL)
+  AND essai.r('l4g') ->> 'finLe' = essai.fin()::text AND essai.r('l4g') ->> 'classe' = 'fin_du_mois', '4 : le depart est enregistre au lendemain du dernier jour paye : ' || essai.r('l4g')::text);
 SELECT essai.arrive(essai.c('g2'), 5500, 's2b8');
 SELECT private.fac_emettre_facture(essai.eleve(8), essai.suivant(), NULL);
 SELECT essai.vrai(essai.paye(8) AND NOT EXISTS (SELECT 1 FROM public.factures_mensuelles WHERE profile_id = essai.eleve(8) AND mois > essai.mois() AND statut <> 'annulee'), '4 : le mois commence reste paye, aucun mois apres : ' || essai.argent(8));
@@ -278,10 +279,10 @@ INSERT INTO q SELECT 'ar'||n||'a', essai.regler(n,'cs_s2b_'||n||'a') FROM genera
 SELECT essai.vieillir(essai.c('ar'||n||'a'), 40) FROM generate_series(23,24) n;
 INSERT INTO q SELECT 'ar'||n||'b', essai.regler(n,'cs_s2b_'||n||'b') FROM generate_series(23,24) n;
 SELECT essai.vrai(essai.direction(format('SELECT public.enregistrer_depart(%L,%L,''depart_famille'',''essai'',gen_random_uuid())', essai.eleve(n), v)) ->> 'ok' = 'true', '4 : fixture : depart ' || n)
-  FROM (VALUES (23, essai.fin()), (24, (essai.fin() + interval '20 days')::date)) x(n,v);
+  FROM (VALUES (23, essai.fin() + 1), (24, (essai.fin() + interval '20 days')::date)) x(n,v);
 INSERT INTO r SELECT 'ar'||n, essai.demander(n, essai.p('ar'||n||'b',n), 'arret') FROM generate_series(23,24) n;
 SELECT essai.vrai(essai.decider(essai.rid('ar'||n), 'accepter') ->> 'etat' = 'validee', '4 : arret accepte ' || n) FROM generate_series(23,24) n;
-SELECT essai.vrai((SELECT count(*) = 1 AND bool_and(date_effet = essai.fin()) FROM public.eleve_departs WHERE eleve_id = essai.eleve(n) AND annule_le IS NULL), '4 : un seul depart, a la fin du mois paye ' || n) FROM generate_series(23,24) n;
+SELECT essai.vrai((SELECT count(*) = 1 AND bool_and(date_effet = essai.fin() + 1) FROM public.eleve_departs WHERE eleve_id = essai.eleve(n) AND annule_le IS NULL), '4 : un seul depart, au lendemain du dernier jour paye ' || n) FROM generate_series(23,24) n;
 SELECT essai.vrai((SELECT count(*) = 1 FROM public.eleve_departs WHERE eleve_id = essai.eleve(23)), '4 : le depart deja enregistre n''est pas refait');
 SELECT essai.arrive(essai.c('ar24b'), 5500, 's2b24');
 SELECT private.fac_emettre_facture(essai.eleve(24), essai.suivant(), NULL);
@@ -371,7 +372,7 @@ VALUES (essai.eleve(14),essai.foyer(14),'depart_famille',private.jour_academie()
 SELECT essai.vrai((SELECT count(*) = 1 AND min(conseille_mineur) = 5500 AND min(entry_id) = essai.p('k2',14) FROM public.demandes_remboursement WHERE profile_id = essai.eleve(14) AND origine = 'depart' AND etat = 'ouverte'),
   '9 : un depart : une demande pour l''argent d''avance');
 SELECT essai.vrai(essai.famille(14,'SELECT public.mes_demandes_remboursement()') = '[]'::jsonb, '9 : la famille n''a rien demande, elle ne lit rien encore');
-SELECT essai.vrai(private.remb_parti(essai.eleve(14), essai.suivant()) AND NOT private.remb_parti(essai.eleve(14), essai.mois()), '9 : aucun mois apres le depart');
+SELECT essai.vrai(private.remb_parti(essai.eleve(14), essai.suivant()) AND private.remb_parti(essai.eleve(14), essai.mois()) = (private.jour_academie() <= essai.mois()), '9 : aucun mois apres le depart');
 INSERT INTO r SELECT 'd9', to_jsonb(d) FROM public.demandes_remboursement d WHERE d.profile_id = essai.eleve(14) AND origine = 'depart';
 SELECT essai.vrai(essai.decider(essai.rid('d9'), 'accepter') ->> 'etat' = 'validee', '9 : la direction accepte');
 SELECT essai.vrai(essai.avis(essai.titulaire(14),'acceptee') = 1, '9 : la direction accepte, la famille est prevenue');

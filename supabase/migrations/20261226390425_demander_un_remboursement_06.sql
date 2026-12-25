@@ -38,8 +38,8 @@ END;
 $f$;
 REVOKE ALL ON FUNCTION private.remb_sortir(uuid) FROM public, anon, authenticated, service_role;
 
--- Un arret accepte (art. 8) : le depart s'enregistre par la fonction existante, a la fin du dernier mois paye. Elle
--- previent la famille ; la tournee du jour dit sort l'eleve de sa classe. Un depart deja enregistre ne se double pas ;
+-- Un arret accepte (art. 8) : le depart s'enregistre par la fonction existante, au lendemain du dernier jour paye
+-- (« fin_le ») : sa date est le premier jour dehors. Elle previent la famille ; la tournee de ce jour sort l'eleve. Un depart deja enregistre ne se double pas ;
 -- prevu apres le dernier mois paye, il est avance, sinon le mois rendu redeviendrait a payer.
 CREATE OR REPLACE FUNCTION private.remb_arreter(p_id uuid) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
@@ -52,7 +52,7 @@ BEGIN
   SELECT * INTO d FROM public.demandes_remboursement WHERE id = p_id;
   SELECT x.date_effet INTO v_prevu FROM public.eleve_departs x
    WHERE x.eleve_id = d.profile_id AND x.annule_le IS NULL AND x.reinscrit_le IS NULL;
-  IF v_prevu <= d.fin_le THEN
+  IF v_prevu <= d.fin_le + 1 THEN
     RETURN;
   END IF;
   IF v_prevu IS NULL AND NOT private.ge_est_officiel(d.profile_id)
@@ -62,7 +62,7 @@ BEGIN
   END IF;
   -- Un depart ne s'enregistre que 92 jours a l'avance (public.enregistrer_depart). Plus loin, l'argent est rendu quand
   -- meme : la fin reste ecrite sur la demande, et la direction enregistre le depart plus tard.
-  IF d.fin_le > private.jour_academie() + 92 THEN
+  IF d.fin_le + 1 > private.jour_academie() + 92 THEN
     RETURN;
   END IF;
   IF v_prevu IS NOT NULL THEN
@@ -70,7 +70,7 @@ BEGIN
                                  pg_catalog.md5(p_id::text || 'avance')::uuid);
   END IF;
   IF coalesce((v_r ->> 'ok')::boolean, true) THEN
-    v_r := public.enregistrer_depart(d.profile_id, d.fin_le, 'depart_famille', 'Arrêt demandé par la famille.',
+    v_r := public.enregistrer_depart(d.profile_id, d.fin_le + 1, 'depart_famille', 'Arrêt demandé par la famille.',
                                      pg_catalog.md5(p_id::text || 'depart')::uuid);
   END IF;
   IF NOT coalesce((v_r ->> 'ok')::boolean, false) THEN
@@ -241,7 +241,7 @@ BEGIN
 END;
 $f$;
 REVOKE ALL ON FUNCTION public.remboursement_demande_decider(uuid, text, bigint, boolean, text, text, uuid) FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '8fe7378627e3c9503ef31de0e371c4ae' THEN RAISE EXCEPTION 'morceau 6 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '9d234c380af20e36825297b020a4cee9' THEN RAISE EXCEPTION 'morceau 6 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_lier()') IS NULL THEN
   RAISE EXCEPTION 'morceau 6 : le morceau 5 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('public.remboursement_demande_decider(uuid,text,bigint,boolean,text,text,uuid)') IS NOT NULL THEN

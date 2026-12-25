@@ -156,12 +156,12 @@ REVOKE ALL ON FUNCTION public.mes_demandes_remboursement() FROM public, anon, au
 -- ---------------------------------------------------------------------------
 -- 6. L'eleve sorti ou parti : rien ne reste a payer
 -- ---------------------------------------------------------------------------
--- Ce mois n'est plus facturable : un depart est enregistre avant lui, ou un remboursement accepte a sorti l'eleve, et
+-- Ce mois n'est plus facturable : un depart est enregistre au plus tard a son premier jour, ou un remboursement accepte a sorti l'eleve, et
 -- il n'est pas revenu.
 CREATE OR REPLACE FUNCTION private.remb_parti(p_profil uuid, p_mois date) RETURNS boolean
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
   SELECT EXISTS (SELECT 1 FROM public.eleve_departs d WHERE d.eleve_id = p_profil AND d.annule_le IS NULL
-                    AND d.reinscrit_le IS NULL AND d.date_effet < p_mois)
+                    AND d.reinscrit_le IS NULL AND d.date_effet <= p_mois)
       OR EXISTS (SELECT 1 FROM public.demandes_remboursement d WHERE d.profile_id = p_profil AND d.sorti_le IS NOT NULL
                     AND NOT EXISTS (SELECT 1 FROM public.groupe_membres m
                                      WHERE m.student_id = p_profil AND (m.left_at IS NULL OR m.joined_at > d.sorti_le)));
@@ -187,7 +187,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
       FROM public.remboursements_demandes r WHERE r.id = d.remboursement_id), false));
 $f$;
 REVOKE ALL ON FUNCTION private.remb_est_rendu(public.demandes_remboursement) FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '6984db5038b4878981a1d43f5973c9a0' THEN RAISE EXCEPTION 'morceau 4 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '7111c25f3a411887edc0a6d56b8825c6' THEN RAISE EXCEPTION 'morceau 4 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_prevenir_famille(uuid)') IS NULL THEN
   RAISE EXCEPTION 'morceau 4 : le morceau 3 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_est_rendu(public.demandes_remboursement)') IS NOT NULL THEN
