@@ -22,6 +22,8 @@ import '../domain/enums.dart';
 import '../enseignant/depot_cahiers.dart';
 import '../i18n/strings.g.dart';
 import '../observabilite/journal_dev.dart';
+import '../point_seance/coffre_cahiers.dart';
+import '../point_seance/envois_cahier.dart';
 import '../preferences/preferences_locales.dart'
     show oublierPreferencesDuCompte, stockagePreferencesProvider;
 import '../push/reglages_push.dart'
@@ -29,6 +31,7 @@ import '../push/reglages_push.dart'
 import '../theme/app_delais.dart';
 import '../widgets/confirm_destructive.dart';
 import 'session_controleur.dart';
+import 'session_state.dart';
 
 /// Remet toute la memoire de l'application a zero : la racine renouvelle sa
 /// `ProviderScope`, et chaque provider se reconstruit a sa prochaine lecture.
@@ -164,6 +167,23 @@ Future<int> rapportsRestantsApresEnvoi(
   return compter();
 }
 
+/// Les cahiers de fin de seance confirmes sans reseau ont, eux aussi, une
+/// derniere chance de partir, bornee. Un refus du serveur compte comme un cahier
+/// perdu : ses reponses sont encore sur l'appareil.
+Future<int> cahiersRestantsApresEnvoi(EnvoisCahier file) async {
+  await file.pret;
+  if (file.enAttente == 0) return 0;
+  int refuses = 0;
+  try {
+    refuses = (await file.reessayer().timeout(AppDelais.envoiAvantDeconnexion))
+        .refuses
+        .length;
+  } on Object catch (erreur) {
+    journalDev('Deconnexion : cahiers non partis, ${erreur.runtimeType}');
+  }
+  return file.enAttente + refuses;
+}
+
 /// La feuille « {n} cahiers de transmission ne sont pas envoyes. Se
 /// deconnecter les perdra. » : « Annuler » ou « Se deconnecter quand meme ».
 Future<bool> confirmerRapportsPerdus(BuildContext context, int restants) {
@@ -187,6 +207,16 @@ Future<bool> seDeconnecter(BuildContext context, WidgetRef ref) => ref
           confirmerRapportsPerdus(context, restants),
     );
 
+/// La session, ou `null` pour un ecran monte sans source de session (test,
+/// galerie) : il n'a aucune file a lire.
+SessionState? _personne(Ref ref) {
+  try {
+    return ref.read(sessionProvider);
+  } on Object {
+    return null;
+  }
+}
+
 /// La deconnexion employee par l'application. La base locale n'est lue qu'au
 /// moment du geste : un ecran monte sans base locale (test, galerie) ne
 /// l'ouvre jamais. Seule l'enseignante a des cahiers en file : pour les
@@ -195,21 +225,22 @@ final Provider<Deconnexion> deconnexionProvider = Provider<Deconnexion>(
   (Ref ref) => Deconnexion(
     auth: ref.watch(serviceAuthProvider),
     rapportsRestants: () async {
-      // Un ecran monte sans source de session (test, galerie) n'a aucune
-      // file a lire : une session illisible vaut « pas une enseignante ».
-      AppRole? role;
-      try {
-        role = ref.read(sessionProvider).role;
-      } on Object {
-        role = null;
-      }
-      if (role != AppRole.teacher) return 0;
-      return rapportsRestantsApresEnvoi(
-        ref.read(depotRapportsProvider),
-        () => ref.read(soumissionCahierProvider).rejouer,
-      );
+      if (_personne(ref)?.role != AppRole.teacher) return 0;
+      return await rapportsRestantsApresEnvoi(
+            ref.read(depotRapportsProvider),
+            () => ref.read(soumissionCahierProvider).rejouer,
+          ) +
+          await cahiersRestantsApresEnvoi(
+            ref.read(envoisCahierProvider.notifier),
+          );
     },
-    viderAppareil: () => viderTablesDeLaPersonne(ref.read(baseLocaleProvider)),
+    viderAppareil: () async {
+      final String? profil = _personne(ref)?.profileId;
+      await viderTablesDeLaPersonne(ref.read(baseLocaleProvider));
+      if (profil != null) {
+        await viderCoffreCahiers(ref.read(coffreCahiersProvider), profil);
+      }
+    },
     remiseAZero: ref.watch(remiseAZeroProvider),
     oublierAppareilPush: () => desactiverPushSiPossible(
       ref.read(navigateurPushProvider),

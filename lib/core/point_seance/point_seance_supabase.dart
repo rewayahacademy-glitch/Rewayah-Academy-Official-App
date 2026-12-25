@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../theme/app_delais.dart';
 import 'port_point_seance.dart';
 
 /// Le point de fin de seance servi par Supabase.
@@ -17,11 +18,22 @@ class PointSeanceSupabase implements PortPointSeance {
 
   @override
   Future<PointSeance?> lire(String seanceId) async {
-    final Object? lecture = await _client.rpc<Object?>(
-      'point_seance_lire',
-      params: <String, Object?>{'p_session_id': seanceId},
-    );
-    return PointSeance.depuisLecture(lecture);
+    try {
+      return PointSeance.depuisLecture(
+        await _client
+            .rpc<Object?>(
+              'point_seance_lire',
+              params: <String, Object?>{'p_session_id': seanceId},
+            )
+            .timeout(AppDelais.envoiMax),
+      );
+    } on PostgrestException catch (e) {
+      if (!passager(e.code)) rethrow;
+      throw const EchecPointSeance(RefusPoint.reseau);
+    } on Object {
+      // Rien n'est arrive du serveur : une panne, jamais un refus.
+      throw const EchecPointSeance(RefusPoint.reseau);
+    }
   }
 
   @override
@@ -30,21 +42,39 @@ class PointSeanceSupabase implements PortPointSeance {
     Map<String, ReponsePoint> reponses, {
     String? note,
     int? pageArret,
+    String? envoiId,
+    bool correction = false,
   }) async {
+    final Map<String, Object?> point = <String, Object?>{
+      'p_session_id': seanceId,
+      'p_reponses': <String, String>{
+        for (final MapEntry<String, ReponsePoint> e in reponses.entries)
+          e.key: e.value.code,
+      },
+      'p_note': note,
+      'p_page_arret': pageArret,
+    };
     try {
-      final Object? lecture = await _client.rpc<Object?>(
-        'point_seance_envoyer',
-        params: <String, Object?>{
-          'p_session_id': seanceId,
-          'p_reponses': <String, String>{
-            for (final MapEntry<String, ReponsePoint> e in reponses.entries)
-              e.key: e.value.code,
-          },
-          'p_note': note,
-          'p_page_arret': pageArret,
-        },
+      if (envoiId != null) {
+        try {
+          return PointSeance.depuisLecture(
+            await _client.rpc<Object?>(
+              'cahier_envoyer',
+              params: <String, Object?>{
+                ...point,
+                'p_envoi': envoiId,
+                'p_correction': correction,
+              },
+            ),
+          );
+        } on PostgrestException catch (e) {
+          // Le serveur n'a pas encore le cahier : l'envoi du point suffit.
+          if (e.code != 'PGRST202' && e.code != '42883') rethrow;
+        }
+      }
+      return PointSeance.depuisLecture(
+        await _client.rpc<Object?>('point_seance_envoyer', params: point),
       );
-      return PointSeance.depuisLecture(lecture);
     } on PostgrestException catch (e) {
       throw EchecPointSeance(refusDepuis(e.code, e.message));
     } on SocketException {
@@ -78,7 +108,23 @@ class PointSeanceSupabase implements PortPointSeance {
         message.contains('point_seance_reponse_inconnue')) {
       return RefusPoint.presentsChanges;
     }
-    return RefusPoint.reseau;
+    if (message.contains('point_seance_deja_envoye')) {
+      return RefusPoint.dejaEnvoye;
+    }
+    return passager(code) ? RefusPoint.reseau : RefusPoint.autre;
+  }
+
+  /// Une panne passagere (serveur occupe, connexion a sa base perdue, session
+  /// a renouveler), a l'inverse d'un refus : l'envoi repartira seul.
+  static bool passager(String? code) {
+    if (code == null || code.isEmpty) return true;
+    final int? http = int.tryParse(code);
+    if (http != null && code.length == 3) {
+      return http == 401 || http == 408 || http == 429 || http >= 500;
+    }
+    return code.startsWith('PGRST00') ||
+        code.startsWith('PGRST30') ||
+        const <String>['08', '40', '53', '55', '57', '58'].any(code.startsWith);
   }
 
   @override

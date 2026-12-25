@@ -37,6 +37,11 @@ abstract final class AppDelais {
   /// jusque-la.
   static const Duration envoiMax = Duration(seconds: 30);
 
+  /// L'attente entre deux essais d'un cahier de fin de seance garde sur
+  /// l'appareil : le retour du reseau et le reveil de l'application le font
+  /// partir tout de suite ; ceci couvre un serveur qui ne repondait pas.
+  static const Duration nouvelEssaiCahier = Duration(minutes: 1);
+
   /// Le temps laisse a la page pour partir (`pagehide`) apres un rechargement
   /// demande ; au-dela, l'ecran de mise a jour reste et dit « Le chargement est
   /// lent… » avec « Recharger » (il ne se retire jamais de lui-meme : le

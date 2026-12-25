@@ -67,6 +67,7 @@ import '../../core/livres/moteur_livres.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/planning/journee.dart';
 import '../../core/planning/service_planning.dart';
+import '../../core/point_seance/envois_cahier.dart';
 import '../../core/point_seance/phrase_point_envoye.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/presence/retard_en_direct.dart';
@@ -2187,6 +2188,10 @@ class _LignesATerminer extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Confirmes sans reseau : ils partiront seuls, la ligne reste jusque-la.
+    final Map<String, EnvoiCahier> enRoute = points.isEmpty
+        ? const <String, EnvoiCahier>{}
+        : ref.watch(envoisCahierProvider);
     return GroupeReglages(
       lignes: <LigneRubrique>[
         if (pointsIllisibles)
@@ -2204,12 +2209,14 @@ class _LignesATerminer extends ConsumerWidget {
             libelle: t.pointSeance.aFaireLigne(
               classe: deDevant(_nomClasse(point.classe)),
             ),
-            legende: t.enseignant.journee.cahierDetail(
-              jour: jourDansLaPhrase(chezMoi(point.debut).weekday),
-              numero: '${chezMoi(point.debut).day}',
-              mois: t.commun.dates.mois[chezMoi(point.debut).month - 1],
-              heure: _hhmm(point.debut),
-            ),
+            legende: enRoute.containsKey(point.seanceId)
+                ? t.pointSeance.enRouteLigne
+                : t.enseignant.journee.cahierDetail(
+                    jour: jourDansLaPhrase(chezMoi(point.debut).weekday),
+                    numero: '${chezMoi(point.debut).day}',
+                    mois: t.commun.dates.mois[chezMoi(point.debut).month - 1],
+                    heure: _hhmm(point.debut),
+                  ),
             onPress: () async {
               // `push` : au retour, la liste se relit et la ligne disparait.
               await GoRouter.of(context)

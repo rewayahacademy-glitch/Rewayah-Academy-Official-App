@@ -6653,6 +6653,27 @@ class Traductions$pointSeance$fr {
 	/// fr: 'Ce point revient à l'enseignant de la séance. Si c'est vous, reconnectez-vous puis réessayez.'
 	String get refusAcces => 'Ce point revient à l\'enseignant de la séance. Si c\'est vous, reconnectez-vous puis réessayez.';
 
+	/// fr: 'Ce point a déjà été envoyé d'un autre appareil. Corrigez-le ici si besoin.'
+	String get refusDejaEnvoye => 'Ce point a déjà été envoyé d\'un autre appareil. Corrigez-le ici si besoin.';
+
+	/// fr: 'Le serveur n'a pas accepté ce point. Vos réponses sont gardées : réessayez, ou écrivez à la direction.'
+	String get refusAutre => 'Le serveur n\'a pas accepté ce point. Vos réponses sont gardées : réessayez, ou écrivez à la direction.';
+
+	/// fr: 'Point gardé sur cet appareil. Il partira tout seul dès que le réseau revient.'
+	String get enRoute => 'Point gardé sur cet appareil. Il partira tout seul dès que le réseau revient.';
+
+	/// fr: 'En attente du réseau : il partira tout seul'
+	String get enRouteLigne => 'En attente du réseau : il partira tout seul';
+
+	/// fr: 'Un point de fin de séance n'est pas parti. Vos réponses sont gardées : ouvrez-le depuis « À terminer ».'
+	String get departRefuse => 'Un point de fin de séance n\'est pas parti. Vos réponses sont gardées : ouvrez-le depuis « À terminer ».';
+
+	/// fr: '(one) {Votre point de fin de séance est envoyé.} (other) {Vos {n} points de fin de séance sont envoyés.}'
+	String partis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Votre point de fin de séance est envoyé.',
+		other: 'Vos ${n} points de fin de séance sont envoyés.',
+	);
+
 	/// fr: 'L'envoi n'est pas confirmé. Envoyez de nouveau dans un instant.'
 	String get refusReseau => 'L\'envoi n\'est pas confirmé. Envoyez de nouveau dans un instant.';
 
@@ -52614,10 +52635,10 @@ class Traductions$compte$tuteur$deconnexion$fr {
 	/// fr: 'Se déconnecter quand même ?'
 	String get rapportsQuestion => 'Se déconnecter quand même ?';
 
-	/// fr: '(one) {{n} cahier de transmission n'est pas envoyé. Se déconnecter le perdra.} (other) {{n} cahiers de transmission ne sont pas envoyés. Se déconnecter les perdra.}'
+	/// fr: '(one) {{n} point ou cahier de séance n'est pas envoyé. Se déconnecter le perdra.} (other) {{n} points ou cahiers de séance ne sont pas envoyés. Se déconnecter les perdra.}'
 	String rapportsConsequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} cahier de transmission n\'est pas envoyé. Se déconnecter le perdra.',
-		other: '${n} cahiers de transmission ne sont pas envoyés. Se déconnecter les perdra.',
+		one: '${n} point ou cahier de séance n\'est pas envoyé. Se déconnecter le perdra.',
+		other: '${n} points ou cahiers de séance ne sont pas envoyés. Se déconnecter les perdra.',
 	);
 
 	/// fr: 'Se déconnecter quand même'

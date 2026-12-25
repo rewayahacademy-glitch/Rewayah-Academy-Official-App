@@ -1,13 +1,17 @@
 // Ce que l'enseignant a deja touche dans le point de fin de seance, tant que le
-// serveur ne l'a pas recu. Garde dans la memoire de l'application, comme les
-// brouillons de messages : la note parle d'un enfant, elle ne s'ecrit pas en
-// clair dans le stockage de l'appareil.
+// serveur ne l'a pas recu. Garde tout de suite dans le coffre chiffre de
+// l'appareil (`coffre_cahiers.dart`) : application fermee au milieu, il
+// retrouve ses gestes. La note parle d'un enfant, elle ne s'ecrit jamais en
+// clair.
+
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
+import 'coffre_cahiers.dart';
 import 'port_point_seance.dart';
 
 /// Le brouillon du point d'une seance : seulement ce que la personne a touche.
@@ -33,6 +37,33 @@ class BrouillonPoint {
 
   /// La page d'arret, telle qu'elle est dans le champ ; nulle : pas touchee.
   final String? page;
+
+  /// Relit un brouillon du coffre, ou `null`.
+  static BrouillonPoint? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? reponses = json['reponses'];
+    return BrouillonPoint(
+      correction: json['correction'] == true,
+      reponses: <String, ReponsePoint>{
+        if (reponses is Map)
+          for (final MapEntry<Object?, Object?> e in reponses.entries)
+            '${e.key}': ?ReponsePoint.depuis(e.value),
+      },
+      note: json['note'] as String?,
+      page: json['page'] as String?,
+    );
+  }
+
+  /// Le brouillon, pour le coffre.
+  Map<String, Object?> versJson() => <String, Object?>{
+    'correction': correction,
+    'reponses': <String, String>{
+      for (final MapEntry<String, ReponsePoint> e in reponses.entries)
+        e.key: e.value.code,
+    },
+    'note': ?note,
+    'page': ?page,
+  };
 
   /// Rien n'a ete touche.
   bool get vide => reponses.isEmpty && note == null && page == null;
@@ -67,8 +98,58 @@ Map<String, ReponsePoint> fusionnerReponses(
 class BrouillonsPoint extends Notifier<Map<String, BrouillonPoint>> {
   @override
   Map<String, BrouillonPoint> build() {
-    ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+    final String? profil = ref.watch(
+      sessionProvider.select((SessionState s) => s.profileId),
+    );
+    _touches.clear();
+    _rayon = profil == null
+        ? null
+        : RayonGarde(
+            ref.watch(coffreCahiersProvider),
+            profil,
+            RayonCahier.brouillons,
+          );
+    final RayonGarde? rayon = _rayon;
+    pret = rayon == null ? Future<void>.value() : _reprendre(rayon);
     return const <String, BrouillonPoint>{};
+  }
+
+  RayonGarde? _rayon;
+
+  /// Les seances touchees avant la fin de la lecture du coffre : ce que la
+  /// personne vient de faire l'emporte.
+  final Set<String> _touches = <String>{};
+
+  /// Les gestes gardes sur l'appareil sont relus.
+  late Future<void> pret;
+
+  Future<void> _reprendre(RayonGarde rayon) async {
+    final Map<String, Object?> lu = await rayon.lire();
+    if (!ref.mounted || !identical(rayon, _rayon) || lu.isEmpty) return;
+    state = <String, BrouillonPoint>{
+      for (final MapEntry<String, Object?> e in lu.entries)
+        if (!_touches.contains(e.key))
+          e.key: ?BrouillonPoint.depuisJson(e.value),
+      ...state,
+    };
+  }
+
+  void _poser(String seanceId, Map<String, BrouillonPoint> suite) {
+    _touches.add(seanceId);
+    state = suite;
+    // Apres la relecture du coffre : ecrire avant effacerait ce qu'il garde des
+    // autres seances.
+    final RayonGarde? rayon = _rayon;
+    if (rayon == null) return;
+    unawaited(
+      pret.then((_) {
+        if (!ref.mounted || !identical(rayon, _rayon)) return null;
+        return rayon.ecrire(<String, Object?>{
+          for (final MapEntry<String, BrouillonPoint> e in state.entries)
+            e.key: e.value.versJson(),
+        });
+      }),
+    );
   }
 
   /// Garde [brouillon] pour [seanceId] ; un brouillon vide s'efface.
@@ -77,13 +158,14 @@ class BrouillonsPoint extends Notifier<Map<String, BrouillonPoint>> {
       effacer(seanceId);
       return;
     }
-    state = <String, BrouillonPoint>{...state, seanceId: brouillon};
+    _poser(seanceId, <String, BrouillonPoint>{...state, seanceId: brouillon});
   }
 
   /// Oublie le brouillon de [seanceId] (point recu par le serveur).
   void effacer(String seanceId) {
+    _touches.add(seanceId);
     if (!state.containsKey(seanceId)) return;
-    state = <String, BrouillonPoint>{...state}..remove(seanceId);
+    _poser(seanceId, <String, BrouillonPoint>{...state}..remove(seanceId));
   }
 }
 
@@ -93,3 +175,15 @@ brouillonsPointProvider =
     NotifierProvider<BrouillonsPoint, Map<String, BrouillonPoint>>(
       BrouillonsPoint.new,
     );
+
+/// Vrai quand les gestes gardes sur l'appareil sont relus : la page du point
+/// attend cette lecture, pour ne jamais s'ouvrir sans eux.
+final FutureProvider<bool> brouillonsPretsProvider = FutureProvider<bool>((
+  Ref ref,
+) async {
+  ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+  // Le controleur existe avant qu'on lui demande.
+  ref.read(brouillonsPointProvider);
+  await ref.read(brouillonsPointProvider.notifier).pret;
+  return true;
+});

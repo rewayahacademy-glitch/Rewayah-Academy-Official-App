@@ -3406,6 +3406,15 @@ class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
 	@override String get refusDelai => 'The correction period is over. To change an answer, write to the management.';
 	@override String get refusPresents => 'The list of students present has changed. The page was reloaded: check your answers, then send again.';
 	@override String get refusAcces => 'This check belongs to the session\'s teacher. If that is you, sign in again, then try again.';
+	@override String get refusDejaEnvoye => 'This check was already sent from another device. Correct it here if needed.';
+	@override String get refusAutre => 'The server did not accept this check. Your answers are kept: try again, or write to the management.';
+	@override String get enRoute => 'Saved on this device. It will be sent on its own as soon as you are back online.';
+	@override String get enRouteLigne => 'Waiting for the network: it will send itself';
+	@override String get departRefuse => 'An end-of-session check could not be sent. Your answers are kept: open it from “To finish”.';
+	@override String partis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Your end-of-session check has been sent.',
+		other: 'Your ${n} end-of-session checks have been sent.',
+	);
 	@override String get refusReseau => 'Sending is not confirmed. Send again in a moment.';
 	@override String aFaireLigne({required Object classe}) => 'End-of-session check ${classe}';
 	@override String get aFaireIllisible => 'The end-of-session checks to write could not be read. Tap to reload.';
@@ -25618,8 +25627,8 @@ class _Traductions$compte$tuteur$deconnexion$en extends Traductions$compte$tuteu
 	@override String get echec => 'Signing out did not complete. Try again in a moment.';
 	@override String get rapportsQuestion => 'Sign out anyway?';
 	@override String rapportsConsequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} handover notebook is not sent. Signing out will lose it.',
-		other: '${n} handover notebooks are not sent. Signing out will lose them.',
+		one: '${n} end-of-session check or notebook is not sent. Signing out will lose it.',
+		other: '${n} end-of-session checks or notebooks are not sent. Signing out will lose them.',
 	);
 	@override String get rapportsConfirmer => 'Sign out anyway';
 	@override String get rapportsAnnuler => 'Cancel';

@@ -19,6 +19,7 @@ import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/point_seance/brouillon_point.dart';
+import '../../core/point_seance/envois_cahier.dart';
 import '../../core/point_seance/phrase_point_envoye.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/reseau/service_reseau.dart';
@@ -86,7 +87,11 @@ class PointSeancePage extends ConsumerWidget {
 
     final PointSeance? point = lecture.value;
     final Widget corps;
-    if (!lecture.hasValue && !lecture.hasError) {
+    // Les gestes gardes sur l'appareil se relisent avant que la page s'ouvre.
+    final bool prets =
+        ref.watch(brouillonsPretsProvider).hasValue &&
+        ref.watch(envoisPretsProvider).hasValue;
+    if (!prets || (!lecture.hasValue && !lecture.hasError)) {
       corps = const Skeleton.liste(
         key: ValueKey<String>('point-seance-chargement'),
         lignes: 4,
@@ -198,9 +203,10 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
   @override
   void initState() {
     super.initState();
-    final BrouillonPoint? garde = ref.read(
-      brouillonsPointProvider,
-    )[widget.point.seanceId];
+    // Ce qui est en train d'etre saisi, sinon ce qui attend de partir.
+    final BrouillonPoint? garde =
+        ref.read(brouillonsPointProvider)[widget.point.seanceId] ??
+        ref.read(envoisCahierProvider)[widget.point.seanceId]?.versBrouillon();
     final BrouillonPoint? repris =
         garde != null &&
             garde.correction == widget.point.envoye &&
@@ -322,11 +328,13 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     RefusPoint.aucunPresent => t.pointSeance.aucunPresent,
     RefusPoint.pageHorsCoran => t.pointSeance.pageInvalide,
     RefusPoint.refuse => t.pointSeance.refusAcces,
+    RefusPoint.dejaEnvoye => t.pointSeance.refusDejaEnvoye,
+    RefusPoint.autre => t.pointSeance.refusAutre,
     RefusPoint.reseau => t.pointSeance.refusReseau,
   };
 
   Future<void> _envoyer() async {
-    final PortPointSeance? port = ref.read(portPointSeanceProvider);
+    final bool sansPort = ref.read(portPointSeanceProvider) == null;
     // Lu avant l'attente : le point recu ne doit plus etre reclame, meme si la
     // personne a deja quitte la page.
     final ProviderContainer portee = ProviderScope.containerOf(
@@ -335,7 +343,7 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     );
     final String seanceId = widget.point.seanceId;
     final bool correction = widget.point.envoye;
-    if (port == null || _envoi || (correction && !_change)) return;
+    if (sansPort || _envoi || (correction && !_change)) return;
     final int? page = _pageSaisie;
     if (page == -1) {
       setState(() => _pageInvalide = true);
@@ -348,24 +356,31 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     });
     try {
       final String note = _note.text.trim();
-      final PointSeance? recu = await port.envoyer(
-        seanceId,
-        _reponses,
-        note: note.isEmpty ? null : note,
-        pageArret: page,
-      );
+      final SortEnvoi sort = await portee
+          .read(envoisCahierProvider.notifier)
+          .confirmer(
+            seanceId,
+            reponses: _reponses,
+            correction: correction,
+            note: note.isEmpty ? null : note,
+            page: page,
+          );
       _recu = true;
+      // L'envoi porte desormais ces gestes, recu ou garde sur l'appareil.
       portee.read(brouillonsPointProvider.notifier).effacer(seanceId);
       portee.invalidate(pointSeanceProvider(seanceId));
       relireApresPoint(portee.invalidate);
       final AvisEphemereControleur avis = portee.read(
         avisEphemereProvider.notifier,
       );
-      avis.reussite(
-        correction
-            ? t.pointSeance.corrige
-            : phrasePointEnvoye(recu?.envoyeLe, maintenant: DateTime.now()),
-      );
+      avis.reussite(switch (sort) {
+        EnvoiGarde() => t.pointSeance.enRoute,
+        EnvoiRecu() when correction => t.pointSeance.corrige,
+        EnvoiRecu(:final PointSeance? point) => phrasePointEnvoye(
+          point?.envoyeLe,
+          maintenant: DateTime.now(),
+        ),
+      });
       // La page se ferme, sauf si la personne est deja ailleurs.
       if (mounted &&
           cheminAffiche(GoRouter.of(context)) ==
@@ -373,6 +388,15 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
         widget.onFermer();
       }
     } on EchecPointSeance catch (e) {
+      // Un autre appareil l'a envoye : ce qui est ecrit la-bas fait foi.
+      if (e.refus == RefusPoint.dejaEnvoye) {
+        portee.read(brouillonsPointProvider.notifier).effacer(seanceId);
+        portee
+            .read(avisEphemereProvider.notifier)
+            .echec(t.pointSeance.refusDejaEnvoye);
+        portee.invalidate(pointSeanceProvider(seanceId));
+        relireApresPoint(portee.invalidate);
+      }
       if (!mounted) return;
       setState(() => _echec = _phraseRefus(e.refus));
       // La liste a change, ou le delai est passe : la page se relit.
@@ -406,10 +430,25 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     final TextStyle corps = Theme.of(context).textTheme.bodyLarge!;
     final TextStyle doux = AppPalette.of(context).inkMuted.applyTo(corps);
 
+    final bool enRoute = ref.watch(
+      envoisCahierProvider.select(
+        (Map<String, EnvoiCahier> e) => e.containsKey(point.seanceId),
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (enRoute && !_envoi) ...<Widget>[
+          BandeauAttention(
+            key: const ValueKey<String>('point-seance-en-route'),
+            ton: TonEtat.avertissement,
+            titre: t.enseignant.cahier.enFileTitre,
+            message: t.pointSeance.enRoute,
+          ),
+          Ecart.vXl,
+        ],
         if (point.envoye) ...<Widget>[
           BandeauAttention(
             key: const ValueKey<String>('point-seance-envoye'),

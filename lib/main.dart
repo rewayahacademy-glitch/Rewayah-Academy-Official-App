@@ -250,6 +250,7 @@ import 'core/pause_seance/port_pause_seance.dart';
 import 'core/photos/photo_personne.dart';
 import 'core/photos/photos_supabase.dart';
 import 'core/phrase_classe/port_phrase_classe.dart';
+import 'core/point_seance/coffre_cahiers.dart';
 import 'core/point_seance/point_seance_supabase.dart';
 import 'core/point_seance/port_point_seance.dart';
 import 'core/preferences/preferences_compte.dart' show portThemeCompteProvider;
@@ -608,6 +609,9 @@ List<Override> _surchargesAppReelle() => <Override>[
   portPointSeanceProvider.overrideWithValue(
     PointSeanceSupabase(Supabase.instance.client),
   ),
+  // Les gestes de l'enseignant et ses envois en attente, dans le coffre chiffre
+  // de l'appareil.
+  coffreCahiersProvider.overrideWithValue(const CoffreCahiersSysteme()),
   // Le reglage de la direction (heures de revision, repetitions estimees),
   // dans la feuille du contenu d'une etape.
   portReglagesProgressionProvider.overrideWithValue(

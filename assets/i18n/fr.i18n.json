@@ -10970,8 +10970,8 @@
         "echec": "La déconnexion n'a pas abouti. Réessayez dans un instant.",
         "rapportsQuestion": "Se déconnecter quand même\u00a0?",
         "rapportsConsequence(param=n)": {
-          "one": "{n} cahier de transmission n'est pas envoyé. Se déconnecter le perdra.",
-          "other": "{n} cahiers de transmission ne sont pas envoyés. Se déconnecter les perdra."
+          "one": "{n} point ou cahier de séance n'est pas envoyé. Se déconnecter le perdra.",
+          "other": "{n} points ou cahiers de séance ne sont pas envoyés. Se déconnecter les perdra."
         },
         "rapportsConfirmer": "Se déconnecter quand même",
         "rapportsAnnuler": "Annuler"
@@ -23734,6 +23734,15 @@
     "refusDelai": "Le délai de correction est passé. Pour changer une réponse, écrivez à la direction.",
     "refusPresents": "La liste des présents a changé. La page a été relue\u00a0: vérifiez vos réponses, puis envoyez de nouveau.",
     "refusAcces": "Ce point revient à l'enseignant de la séance. Si c'est vous, reconnectez-vous puis réessayez.",
+    "refusDejaEnvoye": "Ce point a déjà été envoyé d'un autre appareil. Corrigez-le ici si besoin.",
+    "refusAutre": "Le serveur n'a pas accepté ce point. Vos réponses sont gardées : réessayez, ou écrivez à la direction.",
+    "enRoute": "Point gardé sur cet appareil. Il partira tout seul dès que le réseau revient.",
+    "enRouteLigne": "En attente du réseau : il partira tout seul",
+    "departRefuse": "Un point de fin de séance n'est pas parti. Vos réponses sont gardées : ouvrez-le depuis « À terminer ».",
+    "partis(param=n)": {
+      "one": "Votre point de fin de séance est envoyé.",
+      "other": "Vos {n} points de fin de séance sont envoyés."
+    },
     "refusReseau": "L'envoi n'est pas confirmé. Envoyez de nouveau dans un instant.",
     "aFaireLigne": "Point de fin de séance {classe}",
     "aFaireIllisible": "Les points de fin de séance à écrire n'ont pas pu être lus. Touchez pour relire.",

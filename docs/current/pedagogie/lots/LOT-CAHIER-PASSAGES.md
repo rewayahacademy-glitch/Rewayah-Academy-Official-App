@@ -54,6 +54,23 @@ Refus nouveaux : `point_seance_deja_envoye` (un autre appareil l'a envoyé), `ca
 Aucune séance n'a eu lieu depuis leur mise en ligne le 24/12 : ce n'est pas une panne constatée. Le chemin est écrit et
 appelé ; il reste à le voir marcher à la première séance où un livre est montré.
 
+## Dans l'application : rien ne se perd (étape 1)
+
+- **Ouverture** : quand le serveur ferme la salle, l'enseignant arrive directement sur le cahier, si un élève est venu.
+  L'écran de fin ne reste que s'il n'y a rien à écrire.
+- **Chaque geste** est écrit tout de suite dans le coffre chiffré de l'appareil (`coffre_cahiers.dart`), une clé par
+  personne. Application fermée au milieu : tout est retrouvé.
+- **Envoyer** : le cahier entre dans une file, puis part (`envois_cahier.dart`). Une panne (réseau, serveur occupé, session
+  à renouveler) le laisse dans la file ; il repart au retour du réseau, au réveil de l'application, à sa réouverture, puis
+  chaque minute. Son identifiant ne change pas : le serveur ne le compte qu'une fois, même si sa réponse s'est perdue.
+- **Un refus** (liste des présents changée, délai passé) n'est jamais réessayé seul : il se dit, et les réponses reviennent
+  dans la page. Déjà envoyé d'un autre appareil : ce qui est là-bas fait foi.
+- **« À terminer »** garde la ligne jusqu'à l'envoi reçu ; elle dit alors « En attente du réseau : il partira tout seul ».
+- **Lire sans réseau** : la dernière lecture de la page est gardée (vingt séances au plus) et se relit au retour.
+  **Limite** : réseau coupé avant toute ouverture de la page, il n'y a pas d'élèves à montrer ; seul le serveur sait qui
+  était présent.
+- **Se déconnecter** : un dernier essai de trois secondes, puis le nombre de cahiers non partis est dit et la personne
+  choisit ; le coffre est vidé. Une session expirée ne vide rien. Un autre compte ne lit rien.
 **Ordre d'installation** : `20261226398920` (l'historique du mois) d'abord, puis `399800` à `399830`. Rejouer `398920` après
 elles retire les passages de l'historique : rejouer alors `399820`.
 

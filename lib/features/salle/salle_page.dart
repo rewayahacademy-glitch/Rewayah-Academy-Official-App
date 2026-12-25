@@ -1680,6 +1680,20 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       });
       return;
     }
+    // Le cahier s'ouvre tout seul (directeur, 25/12/2026) ; l'ecran de fin ne
+    // reste que s'il n'y a rien a ecrire, ou s'il ne peut pas s'ouvrir.
+    final bool aEcrire = _pointAEcrire(
+      ref.read(presenceSeanceProvider(widget.seanceId)).value,
+    );
+    if (aEcrire &&
+        cheminPointOuvrable(
+              GoRouter.of(context).configuration,
+              widget.seanceId,
+            ) !=
+            null) {
+      _ouvrirCahier();
+      return;
+    }
     final VueSeance? vue = DepuisSalle.vue(
       salle: VueSalle.depuis(
         materielPret: _materielPret,
@@ -1706,9 +1720,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
               bornes: _bornesLues(watch: false),
             )?.finPrevueUtc ??
             ref.read(horlogeChronoProvider)(),
-        cahierACompleter: _pointAEcrire(
-          ref.read(presenceSeanceProvider(widget.seanceId)).value,
-        ),
+        cahierACompleter: aEcrire,
       ),
     );
     if (vue != null) setState(() => _finEnseignant = vue);
