@@ -57002,8 +57002,8 @@ class Traductions$remboursement$demande$causes$fr {
 	/// fr: 'Ce paiement est déjà rendu.'
 	String get dejaRendu => 'Ce paiement est déjà rendu.';
 
-	/// fr: 'Ce paiement est contesté auprès de la banque : elle retient l'argent, et le remboursement attend sa réponse.'
-	String get contestee => 'Ce paiement est contesté auprès de la banque : elle retient l\'argent, et le remboursement attend sa réponse.';
+	/// fr: 'Ce paiement est contesté auprès de la banque, qui retient l'argent : rien ne peut être rendu avant sa réponse.'
+	String get contestee => 'Ce paiement est contesté auprès de la banque, qui retient l\'argent : rien ne peut être rendu avant sa réponse.';
 
 	/// fr: 'Un remboursement de ce paiement est déjà en route.'
 	String get enRoute => 'Un remboursement de ce paiement est déjà en route.';
@@ -57310,9 +57310,6 @@ class Traductions$remboursement$direction$refus$fr {
 
 	/// fr: 'Il ne reste rien à rendre sur ce paiement. Refusez la demande pour la fermer.'
 	String get rienARendre => 'Il ne reste rien à rendre sur ce paiement. Refusez la demande pour la fermer.';
-
-	/// fr: 'Ce paiement est contesté auprès de la banque, qui retient l'argent : rien ne peut être rendu avant sa réponse.'
-	String get contestee => 'Ce paiement est contesté auprès de la banque, qui retient l\'argent : rien ne peut être rendu avant sa réponse.';
 }
 
 // Path: remboursement.direction.boutons
@@ -57524,8 +57521,11 @@ class Traductions$remboursement$direction$manque$fr {
 	/// fr: 'Écrivez la somme à rendre.'
 	String get somme => 'Écrivez la somme à rendre.';
 
-	/// fr: 'Une autre somme vient d'être accordée sur ce paiement : la vôtre n'est pas enregistrée. S'il faut aussi la rendre, réessayez dans quelques minutes.'
-	String get autreSomme => 'Une autre somme vient d\'être accordée sur ce paiement : la vôtre n\'est pas enregistrée. S\'il faut aussi la rendre, réessayez dans quelques minutes.';
+	/// fr: 'Un remboursement vient d'être accordé sur ce paiement : votre décision n'est pas enregistrée. Relisez-le d'abord. S'il faut rendre une autre part, revenez dans quelques minutes.'
+	String get dejaAccorde => 'Un remboursement vient d\'être accordé sur ce paiement : votre décision n\'est pas enregistrée. Relisez-le d\'abord. S\'il faut rendre une autre part, revenez dans quelques minutes.';
+
+	/// fr: 'Pour que l'élève quitte seulement sa classe, passez par son dossier.'
+	String get classeSeule => 'Pour que l\'élève quitte seulement sa classe, passez par son dossier.';
 
 	/// fr: 'L'envoi n'a pas pu se faire cette fois. Réessayez dans un moment : l'argent ne partira qu'une fois.'
 	String get pasParti => 'L\'envoi n\'a pas pu se faire cette fois. Réessayez dans un moment : l\'argent ne partira qu\'une fois.';

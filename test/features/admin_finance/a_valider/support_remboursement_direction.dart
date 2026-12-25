@@ -336,6 +336,9 @@ class ServeurDirection {
     Map<String, dynamic> d,
   ) => d;
 
+  /// Ce qu'une autre personne de la direction vient d'accorder.
+  Map<String, dynamic>? _accorde;
+
   int _remboursements = 0;
 
   /// Ce que la direction a rendu d'elle-meme, par cle : une cle rejouee rend la
@@ -426,6 +429,16 @@ class ServeurDirection {
       case 'remboursement_rendre':
         await attente?.future;
         if (echecDecision case final Exception e) throw e;
+        if (_accorde case final Map<String, dynamic> a) {
+          // La meme decision est celle deja prise ; une autre est refusee.
+          final bool meme =
+              a['raison'] == p['p_raison'] &&
+              objet(a['montant'])['mineur'] == p['p_montant'] &&
+              objet(a['remboursement'])['resteEnClasse'] ==
+                  p['p_reste_en_classe'];
+          if (!meme) throw refusBase('RB013', a['id']);
+          return presente(copie(a));
+        }
         final Map<String, dynamic> rendu = _rendus[p['p_cle'] as String] ??=
             _rendre(p);
         if (reponsePerdue) {
@@ -435,6 +448,29 @@ class ServeurDirection {
         return presente(copie(rendu));
     }
     throw UnimplementedError(fonction);
+  }
+
+  /// Une autre personne de la direction vient de rendre [montant] sur le
+  /// paiement [paiement]. [parti] : l'argent est deja envoye.
+  void accorder(
+    RaisonRemboursement raison,
+    int montant, {
+    bool? reste,
+    bool parti = true,
+    String paiement = '166',
+  }) {
+    final Map<String, dynamic> d = _rendre(<String, dynamic>{
+      'p_paiement': paiement,
+      'p_raison': raison.code,
+      'p_montant': montant,
+      'p_reste_en_classe': reste,
+    });
+    if (parti) {
+      objet(d['remboursement'])
+        ..['etape'] = 'envoyee'
+        ..['aEnvoyer'] = false;
+    }
+    _accorde = d;
   }
 
   Map<String, dynamic> _prevue(String paiement) =>

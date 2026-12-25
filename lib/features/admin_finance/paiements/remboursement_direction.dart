@@ -290,6 +290,9 @@ class RemboursementDirect extends GesteRemboursement {
     _poserRaison(raison);
   }
 
+  @override
+  String get eleveId => profilId;
+
   /// Relit les paiements.
   void relirePaiements() =>
       _portee.invalidate(paiementsRemboursablesProvider(profilId));
@@ -302,7 +305,7 @@ class RemboursementDirect extends GesteRemboursement {
   }
 
   @override
-  Future<void> relirePaiement() async {
+  Future<void> relirePaiement({bool deZero = false}) async {
     final String? id = _suivi;
     if (id == null || libere) return;
     relirePaiements();
@@ -313,9 +316,9 @@ class RemboursementDirect extends GesteRemboursement {
       // relire, sous le refus du serveur.
       _perimee = true;
     }
-    if (!libere) {
-      _poserPrevision(_portee.read(previsionRemboursementProvider(id)));
-    }
+    if (libere) return;
+    if (deZero) _raison = null;
+    _poserPrevision(_portee.read(previsionRemboursementProvider(id)));
   }
 
   @override
@@ -344,17 +347,7 @@ class RemboursementDirect extends GesteRemboursement {
     erreurOuverture = null;
     notifyListeners();
     try {
-      final List<DemandeValidation> lues = await _portee
-          .read(portValidationsFinanceProvider)
-          .demandes(
-            FiltreDemandesValidation(
-              nature: NatureDemandeValidation.remboursement,
-              objetId: profilId,
-            ),
-          );
-      for (final DemandeValidation d in lues) {
-        if (d.id == id) return d;
-      }
+      if (await chercher(id) case final DemandeValidation d) return d;
       message = t.remboursement.direction.rendre.demandeDecidee;
       await relirePaiement();
     } on Object {

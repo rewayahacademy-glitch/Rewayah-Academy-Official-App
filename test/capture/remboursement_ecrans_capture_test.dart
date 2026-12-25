@@ -973,6 +973,28 @@ void main() {
             );
           },
         );
+        // Un collegue vient de rendre la meme somme, et l'eleve reste : ce
+        // remboursement prend la place de la decision refusee.
+        rendre(
+          '56_deja_accorde',
+          raison: RaisonRemboursement.academieArrete,
+          avant: (ServeurDirection s) => s
+            ..paiements = <Object?>[paiementDansLeDelai()]
+            ..accorder(RaisonRemboursement.academieArrete, 2000, reste: true),
+          gestes: (WidgetTester tester) async {
+            await tester.enterText(
+              find.byKey(ClesFormulaireRemboursement.somme),
+              '20',
+            );
+            await stabiliser(tester);
+            await _toucher(
+              tester,
+              find.byKey(ClesFormulaireRemboursement.quitte),
+            );
+            await _toucher(tester, find.byKey(ClesDecisionRemboursement.agir));
+            await _toucher(tester, find.text(t.admin.finance.pai.rembOui));
+          },
+        );
         rendre(
           '42_a_la_main',
           avant: (ServeurDirection s) => s

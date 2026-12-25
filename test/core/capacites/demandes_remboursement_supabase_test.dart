@@ -339,6 +339,10 @@ void main() {
       expect((await refus('RB014', '5500')).mineur, 5500);
       expect((await refus('RB010', 'un-id')).mineur, isNull);
       expect((await refus('RB013', 'un-id')).mineur, isNull);
+      // Le remboursement deja accorde, pour le montrer.
+      expect((await refus('RB013', 'un-id')).demandeId, 'un-id');
+      expect((await refus('RB013')).demandeId, isNull);
+      expect((await refus('RB010', 'un-id')).demandeId, isNull);
       expect(
         (await refus('RB002', 'contestation_ouverte')).cause,
         CauseImpossible.contestationOuverte,

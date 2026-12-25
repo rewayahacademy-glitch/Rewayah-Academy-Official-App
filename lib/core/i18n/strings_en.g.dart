@@ -27891,7 +27891,7 @@ class _Traductions$remboursement$demande$causes$en extends Traductions$rembourse
 	@override String moisCommence({required Object date}) => 'The month that was paid for has started, so it is not refunded. Lessons continue until ${date}.';
 	@override String get moisCommenceSansDate => 'The month that was paid for has started, so it is not refunded.';
 	@override String get dejaRendu => 'This payment has already been refunded.';
-	@override String get contestee => 'This payment is disputed with the bank: it is holding the money, and the refund waits for its answer.';
+	@override String get contestee => 'This payment is disputed with the bank, which is holding the money. Nothing can be refunded until it replies.';
 	@override String get enRoute => 'A refund of this payment is already on its way.';
 	@override String get rienARendre => 'The sessions attended are already worth what was paid.';
 	@override String get inconnue => 'This reason does not apply to this payment.';
@@ -28066,7 +28066,6 @@ class _Traductions$remboursement$direction$refus$en extends Traductions$rembours
 	@override String get lu => 'The family will read this answer.';
 	@override String get interdit => 'The agreement gives the family this right: this request cannot be declined.';
 	@override String get rienARendre => 'Nothing is left to refund on this payment. Decline the request to close it.';
-	@override String get contestee => 'This payment is disputed with the bank, which is holding the money. Nothing can be refunded until it replies.';
 }
 
 // Path: remboursement.direction.boutons
@@ -28179,7 +28178,8 @@ class _Traductions$remboursement$direction$manque$en extends Traductions$rembour
 	@override String tropHaut({required Object montant}) => 'At most ${montant} is left to refund on this payment. Enter that amount or less.';
 	@override String get plusRien => 'Nothing is left to refund on this payment.';
 	@override String get somme => 'Enter the amount to refund.';
-	@override String get autreSomme => 'Another refund has just been approved on this payment, so yours was not saved. If you still need to refund it, try again in a few minutes.';
+	@override String get dejaAccorde => 'A refund has just been approved on this payment, so your decision was not saved. Check it first. If more needs to be refunded, come back in a few minutes.';
+	@override String get classeSeule => 'If the student only needs to leave the class, do it from their file.';
 	@override String get pasParti => 'The refund could not be sent this time. Try again in a moment: the money will only go out once.';
 	@override String get verification => 'The check did not go through. Try again in a moment.';
 	@override String get sommeChangee => 'The suggested amount has just changed. Check it, then try again.';

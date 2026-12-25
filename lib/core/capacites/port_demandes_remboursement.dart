@@ -730,8 +730,9 @@ enum MotifRefusRemboursement {
   /// Cette raison ne laisse pas choisir pour la classe (RB012).
   choixClasseContraire('RB012'),
 
-  /// Une autre somme vient d'etre rendue sur ce paiement note a la main
-  /// (RB013).
+  /// Un remboursement vient d'etre accorde sur ce paiement, avec une autre
+  /// somme, une autre raison ou un autre choix pour la classe (RB013), voir
+  /// [RefusRemboursement.demandeId].
   dejaRenduALInstant('RB013'),
 
   /// Aucune somme n'est conseillee : la direction doit ecrire la sienne
@@ -776,7 +777,12 @@ enum MotifRefusRemboursement {
 /// Le serveur a refuse : rien n'a change.
 class RefusRemboursement implements Exception {
   /// Cree le refus.
-  const RefusRemboursement(this.motif, {this.cause, this.mineur});
+  const RefusRemboursement(
+    this.motif, {
+    this.cause,
+    this.mineur,
+    this.demandeId,
+  });
 
   /// Pourquoi.
   final MotifRefusRemboursement motif;
@@ -788,6 +794,10 @@ class RefusRemboursement implements Exception {
   /// Le minimum ou le maximum permis, en unites mineures, quand le serveur le
   /// dit (RB006, RB007, RB014).
   final int? mineur;
+
+  /// Le remboursement deja accorde qui a empeche celui-ci
+  /// ([MotifRefusRemboursement.dejaRenduALInstant]).
+  final String? demandeId;
 
   @override
   String toString() => 'RefusRemboursement(${motif.name})';

@@ -15236,7 +15236,7 @@
         "moisCommence": "Le mois payé a commencé\u00a0: il n'est pas rendu. Les cours continuent jusqu'au {date}.",
         "moisCommenceSansDate": "Le mois payé a commencé\u00a0: il n'est pas rendu.",
         "dejaRendu": "Ce paiement est déjà rendu.",
-        "contestee": "Ce paiement est contesté auprès de la banque\u00a0: elle retient l'argent, et le remboursement attend sa réponse.",
+        "contestee": "Ce paiement est contesté auprès de la banque, qui retient l'argent\u00a0: rien ne peut être rendu avant sa réponse.",
         "enRoute": "Un remboursement de ce paiement est déjà en route.",
         "rienARendre": "Les séances suivies valent déjà ce qui a été payé.",
         "inconnue": "Cette raison ne vaut pas pour ce paiement."
@@ -15337,8 +15337,7 @@
         "champ": "Pourquoi refusez-vous\u00a0?",
         "lu": "La famille lira cette réponse.",
         "interdit": "Le contrat donne ce droit à la famille\u00a0: cette demande ne se refuse pas.",
-        "rienARendre": "Il ne reste rien à rendre sur ce paiement. Refusez la demande pour la fermer.",
-        "contestee": "Ce paiement est contesté auprès de la banque, qui retient l'argent\u00a0: rien ne peut être rendu avant sa réponse."
+        "rienARendre": "Il ne reste rien à rendre sur ce paiement. Refusez la demande pour la fermer."
       },
       "boutons": {
         "noter": "Noter le remboursement de {montant}",
@@ -15406,7 +15405,8 @@
         "tropHaut": "Il reste au plus {montant} à rendre sur ce paiement. Écrivez cette somme ou moins.",
         "plusRien": "Il ne reste plus rien à rendre sur ce paiement.",
         "somme": "Écrivez la somme à rendre.",
-        "autreSomme": "Une autre somme vient d'être accordée sur ce paiement\u00a0: la vôtre n'est pas enregistrée. S'il faut aussi la rendre, réessayez dans quelques minutes.",
+        "dejaAccorde": "Un remboursement vient d'être accordé sur ce paiement\u00a0: votre décision n'est pas enregistrée. Relisez-le d'abord. S'il faut rendre une autre part, revenez dans quelques minutes.",
+        "classeSeule": "Pour que l'élève quitte seulement sa classe, passez par son dossier.",
         "pasParti": "L'envoi n'a pas pu se faire cette fois. Réessayez dans un moment\u00a0: l'argent ne partira qu'une fois.",
         "verification": "La vérification n'a pas abouti. Réessayez dans un moment.",
         "sommeChangee": "La somme conseillée vient de changer. Vérifiez-la, puis recommencez.",

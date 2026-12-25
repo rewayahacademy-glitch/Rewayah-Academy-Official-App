@@ -105,6 +105,13 @@ RefusRemboursement? refusRemboursement(PostgrestException e) {
       MotifRefusRemboursement.sommeRequise => int.tryParse('$detail'),
       _ => null,
     },
+    demandeId: switch (detail) {
+      final String id
+          when motif == MotifRefusRemboursement.dejaRenduALInstant &&
+              id.isNotEmpty =>
+        id,
+      _ => null,
+    },
   );
 }
 

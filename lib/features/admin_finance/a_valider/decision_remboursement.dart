@@ -77,6 +77,11 @@ abstract final class ClesDecisionRemboursement {
 
   /// La phrase au-dessus des boutons.
   static const Key phrase = ValueKey<String>('decision-remboursement-phrase');
+
+  /// Ou faire quitter sa classe a l'eleve sans rendre d'argent.
+  static const Key classeSeule = ValueKey<String>(
+    'decision-remboursement-classe-seule',
+  );
 }
 
 /// Ouvre [demande] : la decision tant qu'elle attend, puis ou elle en est. Rend
@@ -176,6 +181,15 @@ class GesteRemboursement extends ChangeNotifier {
   /// Vrai quand quelque chose a change au serveur.
   bool change = false;
 
+  /// Vrai quand la decision refusee faisait quitter sa classe a l'eleve.
+  bool _sortait = false;
+
+  /// Vrai quand le remboursement deja accorde laisse l'eleve dans sa classe,
+  /// alors que la direction voulait qu'il la quitte : cela se fait sans argent,
+  /// depuis son dossier.
+  bool get sortieSeule =>
+      _sortait && (_demande?.remboursement?.enClasse ?? false);
+
   /// Tant que l'issue est inconnue, rien ne change : la cle rejouee doit porter
   /// la meme decision.
   bool get verrouille => enCours || inconnue;
@@ -213,10 +227,14 @@ class GesteRemboursement extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// La direction rend d'elle-meme, et ce que la feuille montrait a change :
-  /// relit le paiement.
+  /// L'eleve dont l'argent est rendu.
   @protected
-  Future<void> relirePaiement() async {}
+  String? get eleveId => _demande?.objetId;
+
+  /// La direction rend d'elle-meme, et ce que la feuille montrait a change :
+  /// relit le paiement. [deZero] : la raison se choisit de nouveau.
+  @protected
+  Future<void> relirePaiement({bool deZero = false}) async {}
 
   /// Plus rien n'attend : ce qui s'est relu pendant le geste peut se poser.
   @protected
@@ -513,27 +531,59 @@ class GesteRemboursement extends ChangeNotifier {
     }
   }
 
+  /// La demande [id] de cet eleve, telle que le serveur la rend maintenant ;
+  /// `null` s'il n'y en a pas. Une lecture ratee remonte.
+  @protected
+  Future<DemandeValidation?> chercher(String id) async {
+    final List<DemandeValidation> lues = await _portee
+        .read(portValidationsFinanceProvider)
+        .demandes(
+          FiltreDemandesValidation(
+            nature: NatureDemandeValidation.remboursement,
+            objetId: eleveId,
+          ),
+        );
+    for (final DemandeValidation d in lues) {
+      if (d.id == id) return d;
+    }
+    return null;
+  }
+
   Future<_Relecture> _relire() async {
     final DemandeValidation? d = _demande;
     if (d == null) return _Relecture.ratee;
     try {
-      final List<DemandeValidation> lues = await _portee
-          .read(portValidationsFinanceProvider)
-          .demandes(
-            FiltreDemandesValidation(
-              nature: NatureDemandeValidation.remboursement,
-              objetId: d.objetId,
-            ),
-          );
-      for (final DemandeValidation lue in lues) {
-        if (lue.id != d.id) continue;
-        _recevoir(lue);
-        return _Relecture.lue;
-      }
-      return _Relecture.absente;
+      final DemandeValidation? lue = await chercher(d.id);
+      if (lue == null) return _Relecture.absente;
+      _recevoir(lue);
+      return _Relecture.lue;
     } on Object {
       return _Relecture.ratee;
     }
+  }
+
+  /// Le remboursement [id] vient d'etre accorde sur ce paiement : la feuille le
+  /// montre a la place de ce qui se preparait. S'il ne se lit pas, le paiement
+  /// est relu et tout se choisit de nouveau : la meme somme, renvoyee d'un appui
+  /// un peu plus tard, partirait une seconde fois.
+  Future<void> _montrerDejaAccorde(String? id) async {
+    final SaisieRemboursement? s = saisie;
+    _sortait =
+        s != null &&
+        (s.resteEnClasse == false || s.regle.classe == EffetClasse.sort);
+    DemandeValidation? accorde;
+    try {
+      if (id != null) accorde = await chercher(id);
+    } on Object {
+      // Le refus se dit de toute facon, au pied de la feuille.
+    }
+    if (accorde != null) {
+      _recevoir(accorde);
+      return;
+    }
+    relireRemboursements(_portee);
+    await relirePaiement(deZero: true);
+    if (!_libere) _saisie?.vider();
   }
 
   /// Le serveur a refuse : rien n'est enregistre. Chaque refus a sa phrase, sous
@@ -565,21 +615,22 @@ class GesteRemboursement extends ChangeNotifier {
           MotifRefusRemboursement.dejaDecidee => true,
           _ => false,
         };
+    final bool accorde = motif == MotifRefusRemboursement.dejaRenduALInstant;
     if (_demande == null) {
-      if (relire) await relirePaiement();
+      if (accorde) {
+        await _montrerDejaAccorde(e.demandeId);
+      } else if (relire) {
+        await relirePaiement();
+      }
     } else if (relire) {
-      final _Relecture lue = await _relire();
-      if (lue == _Relecture.absente) {
+      if (await _relire() == _Relecture.absente) {
         message = d.manque.fermee;
         fermee = true;
         return;
       }
-      // Une autre somme vient d'etre rendue : rien de nouveau ne part d'ici sur
-      // des montants qui n'ont pas pu se relire.
-      if (lue == _Relecture.ratee &&
-          motif == MotifRefusRemboursement.dejaRenduALInstant) {
-        fermee = true;
-      }
+      // Un remboursement vient d'etre accorde sur ce paiement : la direction le
+      // relit avant toute autre decision, et y revient ensuite.
+      if (accorde) fermee = true;
     }
     if (_libere) {
       message = _phraseRefus(e);
@@ -657,7 +708,7 @@ class GesteRemboursement extends ChangeNotifier {
       MotifRefusRemboursement.demandeEnAttente => m.demandeEnAttente,
       MotifRefusRemboursement.sortieImpossible => m.sortie,
       MotifRefusRemboursement.choixClasseContraire => m.classeContraire,
-      MotifRefusRemboursement.dejaRenduALInstant => m.autreSomme,
+      MotifRefusRemboursement.dejaRenduALInstant => m.dejaAccorde,
       MotifRefusRemboursement.sommeRequise => m.somme,
       MotifRefusRemboursement.demandeur =>
         t.comptable.validation.refusDemandeur,
@@ -1187,6 +1238,14 @@ class _EtatDemandeDecidee extends State<DemandeDecidee> {
           valeurEnFin: true,
         ),
       if (classe != null) ...<Widget>[Ecart.vSm, Text(classe, style: style)],
+      if (widget.geste.sortieSeule) ...<Widget>[
+        Ecart.vXs,
+        Text(
+          t.remboursement.direction.manque.classeSeule,
+          key: ClesDecisionRemboursement.classeSeule,
+          style: style,
+        ),
+      ],
       if (r.departAEnregistrer) ...<Widget>[
         Ecart.vXs,
         Text(t.remboursement.direction.depart.phrase, style: style),
@@ -1215,7 +1274,7 @@ class _EtatDemandeDecidee extends State<DemandeDecidee> {
         _SiConteste(
           paiementId: r.paiementId,
           attente: const Skeleton.texte(lignes: 2),
-          alors: Text(d.refus.contestee, style: fort),
+          alors: Text(t.remboursement.demande.causes.contestee, style: fort),
           sinon: Text(d.refus.rienARendre, style: fort),
         ),
       ];

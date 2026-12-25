@@ -30918,7 +30918,7 @@ class _Traductions$remboursement$demande$causes$ar extends Traductions$rembourse
 	@override String moisCommence({required Object date}) => 'بدأ الشهر المدفوع فلا تُردّ رسومه، وتستمر الدروس إلى ⁨${date}⁩.';
 	@override String get moisCommenceSansDate => 'بدأ الشهر المدفوع فلا تُردّ رسومه.';
 	@override String get dejaRendu => 'سبق ردّ هذه الدفعة.';
-	@override String get contestee => 'هذه الدفعة معترَض عليها لدى البنك، ومبلغها محتجز إلى أن يصل ردّه.';
+	@override String get contestee => 'هذه الدفعة معترَض عليها لدى البنك، ومبلغها محتجز عنده، فلا يمكن ردّ شيء منها قبل أن يصل ردّه.';
 	@override String get enRoute => 'استرداد هذه الدفعة جارٍ بالفعل.';
 	@override String get rienARendre => 'قيمة الحصص التي حُضرت تعادل ما دُفع.';
 	@override String get inconnue => 'لا ينطبق هذا السبب على هذه الدفعة.';
@@ -31093,7 +31093,6 @@ class _Traductions$remboursement$direction$refus$ar extends Traductions$rembours
 	@override String get lu => 'ستقرأ الأسرة هذا الرد.';
 	@override String get interdit => 'هذا حقّ للأسرة بموجب العقد، فلا يمكن رفض هذا الطلب.';
 	@override String get rienARendre => 'لم يبقَ من هذه الدفعة ما يُردّ. ارفض الطلب لإغلاقه.';
-	@override String get contestee => 'هذه الدفعة معترَض عليها لدى البنك، ومبلغها محتجز عنده، فلا يمكن ردّ شيء منها قبل أن يصل ردّه.';
 }
 
 // Path: remboursement.direction.boutons
@@ -31206,7 +31205,8 @@ class _Traductions$remboursement$direction$manque$ar extends Traductions$rembour
 	@override String tropHaut({required Object montant}) => 'أقصى ما بقي من هذه الدفعة ⁨${montant}⁩. اكتب هذا المبلغ أو أقل.';
 	@override String get plusRien => 'لم يبقَ من هذه الدفعة ما يُردّ.';
 	@override String get somme => 'اكتب المبلغ الذي تردّه.';
-	@override String get autreSomme => 'وافقت الإدارة قبل قليل على ردّ مبلغ آخر من هذه الدفعة، فلم يُسجَّل المبلغ الذي كتبته. إن وجب ردّه أيضًا، فأعد المحاولة بعد دقائق.';
+	@override String get dejaAccorde => 'وافقت الإدارة قبل قليل على ردّ مبلغ من هذه الدفعة، فلم يُسجَّل قرارك. راجع ما تقرّر أولًا، فإن وجب ردّ مبلغ آخر فعُد بعد دقائق.';
+	@override String get classeSeule => 'لإخراج الطالب من فصله فقط، افتح ملفه.';
 	@override String get pasParti => 'تعذّر الإرسال هذه المرة. أعد المحاولة بعد قليل: لن يُرسَل المال إلا مرة واحدة.';
 	@override String get verification => 'تعذّر التحقّق. أعد المحاولة بعد قليل.';
 	@override String get sommeChangee => 'تغيّر المبلغ المقترح للتوّ. راجعه، ثم أعد المحاولة.';

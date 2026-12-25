@@ -271,6 +271,17 @@ class SaisieRemboursement extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Oublie ce que la direction a choisi et ecrit : le meme geste ne doit plus
+  /// partir d'un seul appui.
+  void vider() {
+    _resteEnClasse = null;
+    somme.text = saisieDepuisMontant(_regle.conseille);
+    motif.clear();
+    reference.clear();
+    _effacer();
+    notifyListeners();
+  }
+
   /// L'eleve garde sa classe, ou la quitte.
   void choisir({required bool? reste}) {
     _resteEnClasse = reste;

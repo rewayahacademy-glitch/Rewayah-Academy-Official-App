@@ -15248,7 +15248,7 @@
         "moisCommence": "The month that was paid for has started, so it is not refunded. Lessons continue until {date}.",
         "moisCommenceSansDate": "The month that was paid for has started, so it is not refunded.",
         "dejaRendu": "This payment has already been refunded.",
-        "contestee": "This payment is disputed with the bank: it is holding the money, and the refund waits for its answer.",
+        "contestee": "This payment is disputed with the bank, which is holding the money. Nothing can be refunded until it replies.",
         "enRoute": "A refund of this payment is already on its way.",
         "rienARendre": "The sessions attended are already worth what was paid.",
         "inconnue": "This reason does not apply to this payment."
@@ -15349,8 +15349,7 @@
         "champ": "Why are you declining?",
         "lu": "The family will read this answer.",
         "interdit": "The agreement gives the family this right: this request cannot be declined.",
-        "rienARendre": "Nothing is left to refund on this payment. Decline the request to close it.",
-        "contestee": "This payment is disputed with the bank, which is holding the money. Nothing can be refunded until it replies."
+        "rienARendre": "Nothing is left to refund on this payment. Decline the request to close it."
       },
       "boutons": {
         "noter": "Record the {montant} refund",
@@ -15418,7 +15417,8 @@
         "tropHaut": "At most {montant} is left to refund on this payment. Enter that amount or less.",
         "plusRien": "Nothing is left to refund on this payment.",
         "somme": "Enter the amount to refund.",
-        "autreSomme": "Another refund has just been approved on this payment, so yours was not saved. If you still need to refund it, try again in a few minutes.",
+        "dejaAccorde": "A refund has just been approved on this payment, so your decision was not saved. Check it first. If more needs to be refunded, come back in a few minutes.",
+        "classeSeule": "If the student only needs to leave the class, do it from their file.",
         "pasParti": "The refund could not be sent this time. Try again in a moment: the money will only go out once.",
         "verification": "The check did not go through. Try again in a moment.",
         "sommeChangee": "The suggested amount has just changed. Check it, then try again.",

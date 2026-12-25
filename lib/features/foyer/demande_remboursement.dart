@@ -642,6 +642,8 @@ class _Pied extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
+            // En pleine fenetre, le corps s'arrete au ras du pied.
+            Ecart.vMd,
             Semantics(
               liveRegion: message != null,
               child: Text(

@@ -743,7 +743,7 @@ void main() {
         demandeOuverte('autre', 'choisir', conseille: 0, reste: 0),
       );
       expect(find.text(d.refus.rienARendre), findsOneWidget);
-      expect(find.text(d.refus.contestee), findsNothing);
+      expect(find.text(t.remboursement.demande.causes.contestee), findsNothing);
       expect(_somme, findsNothing);
       expect(_agir, findsNothing);
       expect(_refuser, findsOneWidget);
@@ -782,7 +782,10 @@ void main() {
       }
       lecture.complete();
       await tester.pumpAndSettle();
-      expect(find.text(d.refus.contestee), findsOneWidget);
+      expect(
+        find.text(t.remboursement.demande.causes.contestee),
+        findsOneWidget,
+      );
       expect(find.text(d.refus.rienARendre), findsNothing);
       expect(
         _feuille(tester),
@@ -1154,7 +1157,7 @@ void main() {
           ('RB010', null, () => d.manque.demandeEnAttente),
           ('RB011', 'placement_impossible', () => d.manque.sortie),
           ('RB012', null, () => d.manque.classeContraire),
-          ('RB013', 'une-demande', () => d.manque.autreSomme),
+          ('RB013', 'une-demande', () => d.manque.dejaAccorde),
           ('RB014', '5500', () => d.manque.somme),
           ('RV001', null, () => v.refusDemandeur),
           ('22023', null, () => d.manque.tropLong(n: 500)),
@@ -1289,23 +1292,30 @@ void main() {
       expect(serveur.envois, isEmpty);
     });
 
-    testWidgets('RB013 sans pouvoir relire les montants : plus rien ne part '
-        'de cette feuille', (WidgetTester tester) async {
-      final ServeurDirection serveur = await ouvrir(
-        tester,
-        demandeDirection(autreSansSomme),
-        avant: (ServeurDirection s) => s.echecDecision = refusBase('RB013'),
-      );
-      await tester.enterText(_somme, '10');
-      await toucher(tester, _garde);
-      await tester.enterText(_motif, 'Un geste.');
-      serveur.echecListe = Exception('coupe');
-      await accepter(tester);
-      expect(phraseDuPied(tester), simple(d.manque.autreSomme));
-      expect(_agir, findsNothing);
-      expect(_refuser, findsNothing);
-      expect(serveur.envois, isEmpty);
-    });
+    for (final bool relue in <bool>[true, false]) {
+      testWidgets('RB013, demande ${relue ? 'relue' : 'illisible'} : plus rien '
+          'ne part de cette feuille', (WidgetTester tester) async {
+        final ServeurDirection serveur = await ouvrir(
+          tester,
+          demandeDirection(autreSansSomme),
+          avant: (ServeurDirection s) => s.echecDecision = refusBase('RB013'),
+        );
+        await tester.enterText(_somme, '10');
+        await toucher(tester, _garde);
+        await tester.enterText(_motif, 'Un geste.');
+        if (!relue) serveur.echecListe = Exception('coupe');
+        final int lectures = serveur.recus('finance_validations_lister').length;
+        await accepter(tester);
+        expect(
+          serveur.recus('finance_validations_lister').length,
+          greaterThan(lectures),
+        );
+        expect(phraseDuPied(tester), simple(d.manque.dejaAccorde));
+        expect(_agir, findsNothing);
+        expect(_refuser, findsNothing);
+        expect(serveur.envois, isEmpty);
+      });
+    }
 
     testWidgets('RV003 : quelqu’un a deja decide, la feuille montre ou c’en '
         'est', (WidgetTester tester) async {
