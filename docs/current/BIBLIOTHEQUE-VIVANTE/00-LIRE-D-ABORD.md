@@ -72,6 +72,7 @@ Le contenu et le plan d'« Apprendre à lire » (#1115, branche `claude/apprendr
 **Avant de dire « fini » sur un écran :**
 
 - L'ai-je vu dans un vrai navigateur, pour chaque rôle, en français, en arabe et en anglais, sur téléphone, tablette et ordinateur ?
+- L'ai-je vu **dans l'application entière**, avec sa barre du bas, à 390 × 844 et à 320 × 568 ? Une page montrée seule cache ce qui flotte dessus. Le 25/12/2026, la barre couvrait les personnages du jeu et la fin de la liste des gestes ; les essais et les images de la page seule n'en disaient rien.
 - Que voit l'élève qui a manqué la séance ?
 - Y a-t-il un mot technique, ou un bloc vide ?
 - Le geste se voit-il tout de suite ?
