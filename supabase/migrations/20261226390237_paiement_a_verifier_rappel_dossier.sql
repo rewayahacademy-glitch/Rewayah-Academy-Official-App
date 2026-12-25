@@ -86,10 +86,6 @@ BEGIN
 END;
 $f$;
 SELECT pg_temp.remplacer('private.fac_traiter_relances(date)',
-$a$         OR (NOT private.fac_deja_paye(f.profile_id)$a$,
-$b$         OR private.pav_ni_coupure(f.id, p_jour)  -- PAV
-         OR (NOT private.fac_deja_paye(f.profile_id)$b$);
-SELECT pg_temp.remplacer('private.fac_traiter_relances(date)',
 $a$  RETURN pg_catalog.jsonb_build_object('jour', p_jour,$a$,
 $b$  v_relances := v_relances + private.pav_rappeler(p_jour);  -- PAV
   RETURN pg_catalog.jsonb_build_object('jour', p_jour,$b$);

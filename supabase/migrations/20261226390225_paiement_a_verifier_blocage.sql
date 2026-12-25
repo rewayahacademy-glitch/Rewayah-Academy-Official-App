@@ -170,6 +170,10 @@ SELECT pg_temp.remplacer('private.fac_paiement_en_attente(uuid)',
 $a$                    AND c.etat IN ('confirmed', 'allocation_in_progress'));$a$,
 $b$                    AND c.etat IN ('confirmed', 'allocation_in_progress'))
       OR private.pav_ouvert(p_profil) IS NOT NULL;  -- PAV$b$);
+SELECT pg_temp.remplacer('private.fac_traiter_relances(date)',
+$a$         OR (NOT private.fac_deja_paye(f.profile_id)$a$,
+$b$         OR private.pav_ni_coupure(f.id, p_jour)  -- PAV
+         OR (NOT private.fac_deja_paye(f.profile_id)$b$);
 SELECT pg_temp.remplacer('private.fac_etat_paiement(uuid)',
 $a$                        AND f.emise_le < pg_catalog.clock_timestamp()$a$,
 $b$                        AND NOT private.pav_ni_coupure(f.id, private.fac_aujourdhui())  -- PAV
