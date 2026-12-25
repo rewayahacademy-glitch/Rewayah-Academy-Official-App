@@ -650,11 +650,14 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
             ),
           ),
           Ecart.vSm,
-          LienFleche(
-            key: CartesCahier.cleRelire,
-            libelle: t.cahierEleve.relire,
-            alignerEnDebut: true,
-            onPress: () => _aller(1),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LienFleche(
+              key: CartesCahier.cleRelire,
+              libelle: t.cahierEleve.relire,
+              alignerEnDebut: true,
+              onPress: () => _aller(1),
+            ),
           ),
           Text(t.cahierEleve.paieAttend, style: doux),
         ] else
@@ -672,11 +675,14 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
           Ecart.vXl,
           Text(t.cahierEleve.enPartie, style: doux),
           for (final ElevePoint x in partiels)
-            LienFleche(
-              key: ValueKey<String>('cahier-ajouter-${x.eleveId}'),
-              libelle: t.cahierEleve.ajouterCarte(prenom: x.prenom),
-              alignerEnDebut: true,
-              onPress: () => _ajouterEleve(x),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                key: ValueKey<String>('cahier-ajouter-${x.eleveId}'),
+                libelle: t.cahierEleve.ajouterCarte(prenom: x.prenom),
+                alignerEnDebut: true,
+                onPress: () => _ajouterEleve(x),
+              ),
             ),
         ],
       ],
@@ -765,11 +771,16 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
           ),
           Ecart.vLg,
           if (sansReponse != null)
-            LienFleche(
-              key: const ValueKey<String>('point-seance-manque-tire'),
-              libelle: t.cahierEleve.manqueReponse(prenom: sansReponse.prenom),
-              alignerEnDebut: true,
-              onPress: () => _aller(_eleves.indexOf(sansReponse)),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                key: const ValueKey<String>('point-seance-manque-tire'),
+                libelle: t.cahierEleve.manqueReponse(
+                  prenom: sansReponse.prenom,
+                ),
+                alignerEnDebut: true,
+                onPress: () => _aller(_eleves.indexOf(sansReponse)),
+              ),
             )
           else if (!_point.envoye || _change)
             Align(
@@ -991,20 +1002,26 @@ class _CarteEleve extends ConsumerWidget {
               ),
           ],
           if (passages.isEmpty)
-            ActionPrincipale(
-              key: const ValueKey<String>('cahier-choisir-passage'),
-              libelle: t.cahierEleve.choisirPassage,
-              niveau: NiveauAction.secondaire,
-              onPress: () async => onPassages(<PassageCahier>[
-                PassageCahier(await _depart(ref)),
-              ]),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ActionPrincipale(
+                key: const ValueKey<String>('cahier-choisir-passage'),
+                libelle: t.cahierEleve.choisirPassage,
+                niveau: NiveauAction.secondaire,
+                onPress: () async => onPassages(<PassageCahier>[
+                  PassageCahier(await _depart(ref)),
+                ]),
+              ),
             )
           else if (passages.length < 6)
-            LienFleche(
-              key: const ValueKey<String>('cahier-ajouter-passage'),
-              libelle: t.cahierEleve.ajouterPassage,
-              alignerEnDebut: true,
-              onPress: () => _choisirAjout(context, ref),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                key: const ValueKey<String>('cahier-ajouter-passage'),
+                libelle: t.cahierEleve.ajouterPassage,
+                alignerEnDebut: true,
+                onPress: () => _choisirAjout(context, ref),
+              ),
             ),
           Ecart.vLg,
           Semantics(
@@ -1027,11 +1044,14 @@ class _CarteEleve extends ConsumerWidget {
           ),
           if (eleve.tire) ...<Widget>[
             Ecart.vMd,
-            FilterPill(
-              key: const ValueKey<String>('point-seance-pas-eu-le-temps'),
-              libelle: t.pointSeance.pasEcoute,
-              retenue: reponse == ReponsePoint.pasEcoute,
-              onPress: () => onReponse(ReponsePoint.pasEcoute),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FilterPill(
+                key: const ValueKey<String>('point-seance-pas-eu-le-temps'),
+                libelle: t.pointSeance.pasEcoute,
+                retenue: reponse == ReponsePoint.pasEcoute,
+                onPress: () => onReponse(ReponsePoint.pasEcoute),
+              ),
             ),
           ],
           if (reponse == ReponsePoint.aRenforcer) ...<Widget>[
@@ -1054,11 +1074,14 @@ class _CarteEleve extends ConsumerWidget {
           ],
           if (onPourTous case final VoidCallback pourTous) ...<Widget>[
             Ecart.vLg,
-            ActionPrincipale(
-              key: CartesCahier.clePourTous,
-              libelle: t.cahierEleve.pourTous,
-              niveau: NiveauAction.secondaire,
-              onPress: pourTous,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ActionPrincipale(
+                key: CartesCahier.clePourTous,
+                libelle: t.cahierEleve.pourTous,
+                niveau: NiveauAction.secondaire,
+                onPress: pourTous,
+              ),
             ),
           ],
         ],

@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/coran/service_coran.dart'
+    show pageDuVersetProvider;
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart'
     show avisEphemereProvider;
@@ -112,6 +114,8 @@ Future<GoRouter> _ouvrir(
       portPointSeanceProvider.overrideWithValue(port),
       horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
       ...surchargesMadina15(page: 4),
+      // 2:17 a 2:24 : la page 4.
+      pageDuVersetProvider.overrideWith((Ref _, _) async => 4),
       if (coffre != null) coffreCahiersProvider.overrideWithValue(coffre),
     ],
   );
@@ -328,7 +332,7 @@ void main() {
     for (final Size taille in const <Size>[
       Size(320, 1500),
       Size(390, 1500),
-      Size(1440, 1000),
+      Size(1440, 1500),
     ]) {
       for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
         final String nom = '${taille.width.toInt()}-${langue.languageCode}';
