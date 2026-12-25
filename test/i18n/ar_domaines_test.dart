@@ -212,6 +212,9 @@ const Map<String, int> _domaines = <String, int>{
   'programmeBases': 20,
   // Le choix entre une classe et un cours individuel, arabe des l'origine.
   'choixCours': 30,
+  // Demander un remboursement, le decider, lire ou il en est : arabe des
+  // l'origine.
+  'remboursement': 200,
 };
 
 /// Un domaine en sort quand sa tranche arabe entre dans [_domaines].
