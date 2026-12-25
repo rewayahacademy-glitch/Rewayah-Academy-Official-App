@@ -468,6 +468,111 @@ void main() {
     });
   });
 
+  test('une page deja recue, puis le compte en rend une plus ancienne : c est '
+      'lui qu on croit', () {
+    fakeAsync((FakeAsync async) {
+      compte.moi = LectureDe(places: placesDe(<PlaceLecture>[_place('b')]));
+      final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+      expect(endroit(c), 'b');
+      compte.moi = LectureDe(
+        places: placesDe(<PlaceLecture>[
+          _place('a', age: const Duration(days: 1)),
+        ]),
+      );
+      unawaited(carnet.relire());
+      async.flushMicrotasks();
+      expect(endroit(c), 'a');
+    });
+  });
+
+  test('le compte d un adulte garde le verset seul : sa page et sa taille, '
+      'sues ici, restent', () {
+    fakeAsync((FakeAsync async) {
+      final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+      final DateTime le = DateTime.now().toUtc();
+      PlaceLecture verset({int? page, double? zoom}) => PlaceLecture(
+        ressource: ressourceCoran,
+        le: le,
+        sourate: 18,
+        verset: 10,
+        page: page,
+        zoom: zoom,
+      );
+      carnet.noter(verset(page: 294, zoom: 1.4));
+      async.elapse(const Duration(minutes: 1));
+      compte.moi = LectureDe(places: placesDe(<PlaceLecture>[verset()]));
+      unawaited(carnet.relire());
+      async.flushMicrotasks();
+      final PlaceLecture sue = c
+          .read(carnetLectureProvider)
+          .moi
+          .places[ressourceCoran]!;
+      expect((sue.page, sue.zoom), (294, 1.4));
+    });
+  });
+
+  test(
+    'le meme livre ouvert deux fois : chacun garde les pages qu on y tourne',
+    () {
+      fakeAsync((FakeAsync async) {
+        final Completer<void> attente = compte.attente = Completer<void>();
+        final (_, ControleurCarnet carnet) = ouvrir(async);
+        final LectureOuverte dessous = carnet.ouvrir(_livre)
+          ..tourner()
+          ..garder(_place('a'));
+        final LectureOuverte dessus = carnet.ouvrir(_livre);
+        expect(dessus.place, isNull);
+        compte.attente = null;
+        attente.complete();
+        async.elapse(const Duration(minutes: 1));
+        expect(compte.moi.places[_livre]!.endroit, 'a');
+        dessous
+          ..tourner()
+          ..garder(_place('b'));
+        async.elapse(const Duration(minutes: 1));
+        expect(compte.moi.places[_livre]!.endroit, 'b');
+      });
+    },
+  );
+
+  test('rien n est tourne, on change la taille : une page lue ailleurs '
+      'entre-temps se propose, le livre ne saute pas', () {
+    fakeAsync((FakeAsync async) {
+      compte.moi = LectureDe(places: placesDe(<PlaceLecture>[_place('a')]));
+      final (_, ControleurCarnet carnet) = ouvrir(async);
+      final List<String?> dits = <String?>[];
+      final LectureOuverte livre = carnet.ouvrir(
+        _livre,
+        asseoir: () => dits.add('y va'),
+        proposer: (PlaceLecture p) => dits.add('propose ${p.endroit}'),
+      );
+      async.flushMicrotasks();
+      dits.clear();
+      compte.moi = LectureDe(places: placesDe(<PlaceLecture>[_place('b')]));
+      livre.choisirMode('en grand');
+      async.flushMicrotasks();
+      expect(dits, <String>['propose b']);
+    });
+  });
+
+  test('le compte finit par ne pas repondre : la page tournee pendant '
+      'l attente se garde ici, sans autre geste', () {
+    fakeAsync((FakeAsync async) {
+      final Completer<void> attente = compte.attente = Completer<void>();
+      final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+      carnet.ouvrir(_livre)
+        ..tourner()
+        ..garder(_place('a'));
+      async.elapse(const Duration(seconds: 20));
+      expect(endroit(c), isNull, reason: 'on attend encore sa reponse');
+      compte.panne = true;
+      attente.complete();
+      async.flushMicrotasks();
+      expect(endroit(c), 'a');
+      expect('${disque(async)}', contains('endroit: a'));
+    });
+  });
+
   test('pendant qu on attend le compte, les pages suivantes ne lui redemandent '
       'rien', () {
     fakeAsync((FakeAsync async) {
@@ -587,6 +692,45 @@ void main() {
         });
       }
     });
+
+    test(
+      'un enfant parti du foyer, connu de cet appareil : la page du parent se '
+      'propose, elle ne s efface pas sans avoir ete vue',
+      () {
+        fakeAsync((FakeAsync async) {
+          compte.enfants[_aicha] = LectureDe(
+            id: _aicha,
+            places: placesDe(<PlaceLecture>[_place('d elle')]),
+          );
+          ouvrir(async).$1.dispose();
+
+          compte.enfants.clear();
+          compte.moi = LectureDe(
+            places: placesDe(<PlaceLecture>[
+              _place('du parent', age: const Duration(days: 2)),
+            ]),
+          );
+          final Completer<void> attente = compte.attente = Completer<void>();
+          final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+          c.read(selectionEleveProvider.notifier).choisir(_aicha);
+          final List<String?> proposees = <String?>[];
+          final LectureOuverte livre = carnet.ouvrir(
+            _livre,
+            proposer: (PlaceLecture p) => proposees.add(p.endroit),
+          );
+          expect(
+            livre.place!.endroit,
+            'd elle',
+            reason: 'on le croit encore la',
+          );
+          livre.tourner();
+          compte.attente = null;
+          attente.complete();
+          async.elapse(const Duration(minutes: 1));
+          expect(proposees, <String>['du parent']);
+        });
+      },
+    );
 
     test('un enfant que le compte ne connait pas : la suite est au parent', () {
       fakeAsync((FakeAsync async) {

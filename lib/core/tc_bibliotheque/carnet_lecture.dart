@@ -162,13 +162,11 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
   ///
   /// [asseoir] : on en sait plus, et rien n'est tourne ; l'ecran va ou en est la
   /// personne. [proposer] : une page est deja tournee, celle-ci a ete lue
-  /// ailleurs. [avecPage] : faux pour un document qui s'ouvre hors de
-  /// l'application ; il n'a pas de page a retrouver, ni a perdre.
+  /// ailleurs.
   LectureOuverte ouvrir(
     String ressource, {
     void Function()? asseoir,
     void Function(PlaceLecture place)? proposer,
-    bool avecPage = true,
   }) {
     final LectureOuverte lecture = LectureOuverte._(
       this,
@@ -187,7 +185,7 @@ class ControleurCarnet extends Notifier<CarnetLecture> {
       _ouvertes.remove(avant);
     }
     _ouvertes.add(lecture);
-    if (avecPage || !lecture._nomme) lecture._relire();
+    lecture._relire();
     return lecture;
   }
 
@@ -608,9 +606,6 @@ class LectureOuverte {
 
   bool _memeQue(LectureOuverte autre) =>
       autre.ressource == ressource && autre._enfant == _enfant;
-
-  /// Vrai quand une page a ete tournee, ou choisie, depuis l'ouverture.
-  bool get tournee => _tournee;
 
   /// Fini quand l'appareil a dit ce qu'il garde.
   Future<void> get surAppareil => _carnet._appareil.future;

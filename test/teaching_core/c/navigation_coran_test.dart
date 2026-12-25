@@ -252,7 +252,10 @@ void main() {
         ),
       );
       final List<String> dits = <String>[];
-      final LectureCoran lecture = navigation().ouvrir(
+      final NavigationCoran bibliotheque = navigation();
+      // La Bibliotheque a deja lu le compte.
+      await pumpEventQueue();
+      final LectureCoran lecture = bibliotheque.ouvrir(
         asseoir: (PositionLecture p) => dits.add('asseoir ${p.page}'),
         proposer: (PositionLecture p) => dits.add('proposer ${p.page}'),
       )..tourner();
@@ -271,6 +274,38 @@ void main() {
       await pumpEventQueue();
       expect(compte.moi.places[ressourceCoran]!.page, 3);
     });
+
+    test(
+      'puis le Coran se retrouve : rien n est tourne depuis, il va ou l on en '
+      'est',
+      () async {
+        lue(
+          PlaceLecture(
+            ressource: ressourceCoran,
+            le: DateTime.utc(2026, 12, 24, 18),
+            sourate: 2,
+            verset: 17,
+          ),
+        );
+        final List<String> dits = <String>[];
+        final LectureCoran lecture = navigation().ouvrir(
+          asseoir: (PositionLecture p) => dits.add('asseoir ${p.page}'),
+          proposer: (PositionLecture p) => dits.add('proposer ${p.page}'),
+        )..tourner();
+        await pumpEventQueue();
+        lue(
+          PlaceLecture(
+            ressource: ressourceCoran,
+            le: DateTime.utc(2026, 12, 24, 19),
+            sourate: 2,
+            verset: 6,
+          ),
+        );
+        lecture.rouvrir();
+        await pumpEventQueue();
+        expect(dits, <String>['proposer 4', 'asseoir 3']);
+      },
+    );
 
     test('il n y en avait pas : elle compte', () async {
       final LectureCoran lecture = navigation().ouvrir()..tourner();

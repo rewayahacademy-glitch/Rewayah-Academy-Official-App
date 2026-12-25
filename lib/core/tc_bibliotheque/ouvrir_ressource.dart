@@ -106,11 +106,9 @@ Future<bool> ouvrirVersion(
   }
   final LectureOuverte lecture = ref
       .read(carnetLectureProvider.notifier)
-      .ouvrir(ressource, avecPage: false);
-  PlaceLecture? ouvert;
+      .ouvrir(ressource);
   bool reussi() {
     lecture.tourner();
-    ouvert = PlaceLecture(ressource: ressource, le: DateTime.now());
     return true;
   }
 
@@ -130,6 +128,7 @@ Future<bool> ouvrirVersion(
     onglet?.fermer();
     return rate(EchecOuverture.echec);
   } finally {
-    lecture.fermer(ouvert);
+    // Rien ne se garde s'il ne s'est pas ouvert.
+    lecture.fermer(PlaceLecture(ressource: ressource, le: DateTime.now()));
   }
 }

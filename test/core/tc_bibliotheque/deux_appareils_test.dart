@@ -169,7 +169,7 @@ class _Ecran {
       PlaceLecture(ressource: _livre, le: appareil.heure, endroit: '$page');
 
   void asseoir() {
-    if (ferme || lecture.tournee) return;
+    if (ferme) return;
     final int? sue = _numero(lecture.place);
     if (sue == null || sue == connue) return;
     monde

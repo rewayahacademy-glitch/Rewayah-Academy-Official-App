@@ -383,30 +383,40 @@ void main() {
         );
       }
 
-      testWidgets('le compte repond tard, une page est deja tournee : on y '
-          'reste, la page lue ailleurs se propose, et rien ne l efface', (
-        WidgetTester tester,
-      ) async {
-        ailleurs(5, age: const Duration(hours: 1));
-        _faireAttendre();
-        await _lancer(tester, l);
-        await _ouvrir(tester, _tard);
-        await _tourner(tester);
-        await _laisser(tester, _longtemps);
-        await _repondre(tester);
-        expect(l.montree(tester), 2);
-        expect(_revenir(5), findsOneWidget);
-        await _laisser(tester, _longtemps);
-        expect(_compte.envois, isEmpty);
-        expect(gardee(), 5);
+      for (final Duration lue in <Duration>[_longtemps, Duration.zero]) {
+        testWidgets(
+          'le compte repond tard, une page est deja tournee'
+          '${lue == Duration.zero ? ' a l instant' : ''} : on y reste, la page '
+          'lue ailleurs se propose, et rien ne l efface',
+          (WidgetTester tester) async {
+            ailleurs(5, age: const Duration(hours: 1));
+            _faireAttendre();
+            await _lancer(tester, l);
+            await _ouvrir(tester, _tard);
+            await _tourner(tester);
+            await _laisser(tester, lue);
+            await _repondre(tester);
+            expect(l.montree(tester), 2);
+            expect(_revenir(5), findsOneWidget);
+            await _laisser(tester, _longtemps);
+            expect(_compte.envois, isEmpty);
+            expect(gardee(), 5);
 
-        // La suite se tourne en le sachant : elle se garde.
-        await _tourner(tester);
-        await _laisser(tester, _longtemps);
-        expect(gardee(), 3);
-        await _fermer(tester);
-        expect(tester.takeException(), isNull);
-      });
+            // On l'a vue, et on reste ici : revenir a l'application n'y emmene pas.
+            _derriere(tester);
+            _devant(tester);
+            await _laisser(tester, const Duration(milliseconds: 600));
+            expect(l.montree(tester), 2);
+
+            // La suite se tourne en le sachant : elle se garde.
+            await _tourner(tester);
+            await _laisser(tester, _longtemps);
+            expect(gardee(), 3);
+            await _fermer(tester);
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
 
       testWidgets('un geste y mene', (WidgetTester tester) async {
         ailleurs(5, age: const Duration(hours: 1));
@@ -418,10 +428,13 @@ void main() {
         await tester.tap(_revenir(5));
         await _laisser(tester, const Duration(milliseconds: 600));
         expect(l.montree(tester), 5);
+        // Elle a servi : la page suivante ne la ramene pas.
+        await _tourner(tester);
         expect(_revenir(5), findsNothing);
+        expect(_revenir(2), findsNothing);
         await _fermer(tester);
         await _laisser(tester, _longtemps);
-        expect(gardee(), 5);
+        expect(gardee(), 6);
         expect(tester.takeException(), isNull);
       });
 
@@ -507,6 +520,30 @@ void main() {
         expect(gardee(), 5);
         expect(tester.takeException(), isNull);
       });
+
+      testWidgets(
+        'revenir a l application, rien de lu ailleurs : rien ne bouge, '
+        'et rien ne se propose',
+        (WidgetTester tester) async {
+          ailleurs(2, age: const Duration(days: 2));
+          await _lancer(tester, l);
+          await _ouvrir(tester);
+          await _tourner(tester);
+          await _laisser(tester, _longtemps);
+          expect(gardee(), 3);
+          _derriere(tester);
+          _devant(tester);
+          await _laisser(tester, const Duration(milliseconds: 600));
+          expect(l.montree(tester), 3);
+          await _tourner(tester);
+          for (int page = 1; page < 5; page++) {
+            expect(_revenir(page), findsNothing);
+          }
+          await _fermer(tester);
+          expect(gardee(), 4);
+          expect(tester.takeException(), isNull);
+        },
+      );
 
       testWidgets('revenir a l application, c est ouvrir de nouveau : la '
           'tablette est allee plus loin entre-temps', (
@@ -595,6 +632,13 @@ void main() {
             expect(l.montree(tester), 6);
             expect(_revenir(3), findsOneWidget);
           }
+          // Une seule fois.
+          await _laisser(tester, _longtemps);
+          _derriereUnOnglet.value = true;
+          await _laisser(tester, Duration.zero);
+          _derriereUnOnglet.value = false;
+          await _laisser(tester, const Duration(milliseconds: 600));
+          expect(_revenir(tournee ? 6 : 3), findsNothing);
           await _fermer(tester);
           await _laisser(tester, _longtemps);
           expect(gardee(), 6);
@@ -720,6 +764,25 @@ void main() {
           expect(_compte.envois, isEmpty);
           expect(tester.takeException(), isNull);
         });
+
+        testWidgets(
+          'le compte la nomme tard, et elle etait plus loin : la page '
+          'ne bouge pas sous leurs yeux, la sienne se propose',
+          (WidgetTester tester) async {
+            foyer(5);
+            _faireAttendre();
+            await _lancer(tester, l, avec: _aicha);
+            await _ouvrir(tester, _tard);
+            await _tourner(tester);
+            await _repondre(tester);
+            expect(l.montree(tester), 2);
+            expect(_revenir(5), findsOneWidget);
+            await _laisser(tester, _longtemps);
+            await _fermer(tester);
+            expect((gardee(), gardee('moi', _aicha)), (2, 5));
+            expect(tester.takeException(), isNull);
+          },
+        );
 
         testWidgets('le compte la nomme tard : ce qu ils viennent de lire est '
             'a elle', (WidgetTester tester) async {

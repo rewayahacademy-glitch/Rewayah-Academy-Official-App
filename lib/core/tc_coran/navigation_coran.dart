@@ -192,10 +192,9 @@ class _CoranDuCarnet implements LectureCoran {
       _lecture.place,
     );
     if (--_cherchees > 0) return;
-    final bool tournee = _tourneeSansVoir || _lecture.tournee;
     if (place == null) {
       if (_tourneeSansVoir) _lecture.tourner();
-    } else if (ailleurs || tournee) {
+    } else if (ailleurs || _tourneeSansVoir) {
       _proposer?.call(place);
     } else {
       _asseoir?.call(place);

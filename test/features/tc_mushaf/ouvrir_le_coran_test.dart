@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/carnet_lecture.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/ma_lecture.dart';
 import 'package:rewayah_academy/core/tc_coran/corpus_service_coran.dart';
 import 'package:rewayah_academy/core/tc_coran/etat_lecture_coran.dart';
@@ -69,7 +70,8 @@ final Map<int, Completer<void>> _lentes = <int, Completer<void>>{};
 
 /// L'accueil de l'eleve et le Coran, chacun dans son onglet, comme dans
 /// l'application ; l'onglet quitte reste monte.
-GoRouter _application() => GoRouter(
+GoRouter _application(String adresse) => GoRouter(
+  initialLocation: adresse,
   routes: <RouteBase>[
     StatefulShellRoute.indexedStack(
       builder:
@@ -120,16 +122,20 @@ GoRouter _application() => GoRouter(
   ],
 );
 
-Future<void> _lancer(WidgetTester tester) async {
+Future<void> _lancer(
+  WidgetTester tester, {
+  String adresse = '/',
+  StockagePreferencesMemoire? appareil,
+}) async {
   fixerVueCapture(tester, const Size(390, 844), 1);
-  final GoRouter routeur = _application();
+  final GoRouter routeur = _application(adresse);
   addTearDown(routeur.dispose);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         ...lecteurConnecte(
           compte: _compte,
-          appareil: StockagePreferencesMemoire(),
+          appareil: appareil ?? StockagePreferencesMemoire(),
         ),
         portCorpusCoranProvider.overrideWithValue(_CorpusLent()),
         portLayoutMushafProvider.overrideWithValue(
@@ -144,6 +150,11 @@ Future<void> _lancer(WidgetTester tester) async {
       ),
     ),
   );
+  if (adresse == '/') {
+    // L'accueil a lu le carnet, comme sa carte « Reprendre ».
+    ProviderScope.containerOf(tester.element(find.byType(Navigator).first))
+        .listen(carnetLectureProvider, (_, _) {});
+  }
   await _laisser(tester);
 }
 
@@ -200,6 +211,54 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('choisir dans « Aller a » la page ou l on est deja, c est dire '
+      'qu on en est la', (WidgetTester tester) async {
+    _ailleurs(5, age: const Duration(hours: 1));
+    final Completer<void> attente = _compte.attente = Completer<void>();
+    await _lancer(tester);
+    await _toucher(tester, 'reprendre');
+    await _tourner(tester);
+    attente.complete();
+    await _laisser(tester, _longtemps);
+    expect((_montree(tester), _gardee), (2, 5));
+    await tester.tap(find.byTooltip(t.tc.coran.navigation.ouvrir));
+    await _laisser(tester);
+    await tester.tap(find.textContaining(_corpus.sourates[1].nom).last);
+    await _laisser(tester, _longtemps);
+    expect((_montree(tester), _gardee), (2, 2));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('la taille du texte voyage avec la place, meme quand le compte '
+      'repond tard', (WidgetTester tester) async {
+    final PlaceLecture place = _place(3, const Duration(days: 1));
+    _compte.moi = LectureDe(
+      places: placesDe(<PlaceLecture>[
+        PlaceLecture(
+          ressource: ressourceCoran,
+          le: place.le,
+          sourate: place.sourate,
+          verset: place.verset,
+          page: 3,
+          zoom: 1.4,
+        ),
+      ]),
+    );
+    final Completer<void> attente = _compte.attente = Completer<void>();
+    await _lancer(tester);
+    await _toucher(tester, 'reprendre');
+    attente.complete();
+    await _laisser(tester);
+    expect(_montree(tester), 3);
+    expect(
+      ProviderScope.containerOf(tester.element(find.byType(MushafPage)))
+          .read(lectureCoranProvider)
+          .zoomLocal,
+      1.4,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('la page tournee a partir de la se garde', (
     WidgetTester tester,
   ) async {
@@ -236,6 +295,7 @@ void main() {
     await _lancer(tester);
     await _toucher(tester, 'reprendre');
     expect(_montree(tester), 3);
+    expect(_revenir(1), findsOneWidget);
     await _tourner(tester);
     await _toucher(tester, 'accueil');
     expect(_gardee, 4, reason: 'la page tournee se garde en partant');
@@ -278,6 +338,53 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'l application s ouvre sur le Coran : la page que l appareil garde, '
+    'sans attendre le compte',
+    (WidgetTester tester) async {
+      final PlaceLecture place = _place(3, const Duration(days: 1));
+      _compte.moi = LectureDe(places: placesDe(<PlaceLecture>[place]));
+      final StockagePreferencesMemoire appareil = StockagePreferencesMemoire();
+      await carnetSurAppareil(
+        appareil,
+        LectureDe(places: placesDe(<PlaceLecture>[place])),
+      );
+      final Completer<void> attente = _compte.attente = Completer<void>();
+      await _lancer(tester, adresse: Routes.eleveCoran, appareil: appareil);
+      expect(_montree(tester), 3);
+      attente.complete();
+      await _laisser(tester);
+      // Il dit la meme : rien ne bouge, et le debut reste a un geste.
+      expect(_montree(tester), 3);
+      expect(_revenir(1), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('l application s ouvre sur le Coran, puis le compte dit que la '
+      'tablette est allee plus loin : personne n a tourne de page, on y va', (
+    WidgetTester tester,
+  ) async {
+    _ailleurs(5, age: const Duration(hours: 1));
+    final StockagePreferencesMemoire appareil = StockagePreferencesMemoire();
+    await carnetSurAppareil(
+      appareil,
+      LectureDe(
+        places: placesDe(<PlaceLecture>[_place(3, const Duration(days: 1))]),
+      ),
+    );
+    final Completer<void> attente = _compte.attente = Completer<void>();
+    await _lancer(tester, adresse: Routes.eleveCoran, appareil: appareil);
+    expect(_montree(tester), 3);
+    attente.complete();
+    await _laisser(tester);
+    expect(_montree(tester), 5);
+    expect(_revenir(3), findsOneWidget);
+    await _laisser(tester, _longtemps);
+    expect(_compte.envois, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'la page tournee se fait attendre : elle se garde une fois la, et '
