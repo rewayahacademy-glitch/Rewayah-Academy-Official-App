@@ -7,6 +7,7 @@
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../gestion_eleves/page_curseur.dart';
 import 'permission_insuffisante.dart';
 import 'port_courriels.dart';
 import 'rpc_finance_supabase.dart';
@@ -70,19 +71,16 @@ class CourrielsSupabase implements PortCourriels {
   }
 
   @override
-  Future<List<CourrielSortant>> lister({
+  Future<PageCurseur<CourrielSortant>> page({
     StatutCourriel? statut,
-    int limite = 100,
-  }) async {
-    final Object? brut = await _appeler(
-      'admin_courriels_lister',
-      <String, dynamic>{'p_statut': statut?.sql, 'p_limite': limite},
-    );
-    return List<CourrielSortant>.unmodifiable(<CourrielSortant>[
-      for (final Object? ligne in _liste(brut, 'courriels'))
-        courrielDepuis(objetJson(ligne, 'courriel')),
-    ]);
-  }
+    String? curseur,
+  }) async => PageCurseur<CourrielSortant>.depuisJson(
+    await _appeler('admin_courriels_page', <String, dynamic>{
+      'p_statut': statut?.sql,
+      'p_curseur': curseur,
+    }),
+    courrielDepuis,
+  );
 
   @override
   Future<void> reessayer(String id) async {
@@ -107,7 +105,7 @@ class CourrielsSupabase implements PortCourriels {
 List<Object?> _liste(Object? brut, String cle) =>
     brut == null ? const <Object?>[] : listeJson(brut, cle);
 
-/// Une ligne de `admin_courriels_lister`. Pure, testee.
+/// Une ligne de `admin_courriels_page`. Pure, testee.
 CourrielSortant courrielDepuis(Map<String, dynamic> j) {
   final StatutCourriel? statut = StatutCourriel.depuisSql(
     texteJson(j, 'statut'),

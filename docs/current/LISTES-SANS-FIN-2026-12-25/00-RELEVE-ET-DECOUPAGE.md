@@ -45,7 +45,7 @@ les lignes reçues.
 | Famille, élève adulte | Messages de l'académie | S'arrêtait à 20 sans le dire, compteur compris ; écrit, à mettre en ligne | `suivi_foyer/carte_messages_academie.dart`, `messages_academie_page` | 4 |
 | Famille, élève, enseignant | Annonces de la classe | Sans fin ; écrit, à mettre en ligne | `com_annonces/annonces_de_classe.dart`, `com_annonces_classe_page` | 4 |
 | Enseignant | « À terminer » | Tout d'un coup, aucun total ; écrit, à mettre en ligne | `journee/journee_page.dart`, `enseignant_a_terminer_page` | 5 |
-| Direction | Courriels | Coupe muette à 100 | `admin_courriels/courriels_page.dart`, `admin_courriels_lister` | 6 |
+| Direction | E-mails, « Envois » | S'arrêtait à 100 sans le dire ; écrit, à mettre en ligne | `admin_courriels/courriels_page.dart`, `admin_courriels_page` | 6 |
 | Direction | Qualité | Tout était demandé, la plus ancienne d'abord : au-delà de 1 000 lignes, les plus récentes auraient manqué ; écrit, à mettre en ligne | `admin_pedagogie_qualite/qualite_page.dart`, `qualite_page` | 7 |
 | Contrôleur | Rapports | Sans fin | `controleur/historique_controleur_page.dart`, `controleur_lister_rapports` | 8 |
 | Contrôleur | Échanges | Sans fin, tous les messages de tous les fils d'un coup | `controleur/echanges_controleur_page.dart`, `controleur_lister_fils` | 8 |
@@ -95,7 +95,7 @@ contrôle renforcé ; puis 8, 9 et 10 (pilote, 25/12).
 | 3 | Observations de la famille : vingt séances à la fois, les filtres cherchent partout, les nombres sont ceux du serveur | Écrit et essayé, à mettre en ligne : installer 398945 avant l'application |
 | 4 | Annonces de la classe et messages de l'académie : trois à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398955 avant l'application |
 | 5 | « À terminer » de l'enseignant : vingt séances à la fois, avec le nombre de toutes | Écrit et essayé, à mettre en ligne : installer 398960 avant l'application |
-| 6 | Courriels de la direction | À faire |
+| 6 | E-mails de la direction : vingt envois à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398965 avant l'application |
 | 7 | Une seule règle pour la paie, « À terminer », Qualité et le tableau de bord ; Qualité vingt lignes à la fois, la plus récente d'abord | Écrit et essayé, à mettre en ligne : installer 398930, puis 398935 et 398940, avant l'application |
 | 8 | Rapports et échanges du contrôleur | À faire |
 | 9 | Mouvements et paiements de la famille | À faire |
@@ -196,6 +196,21 @@ Vingt séances à la fois, « 1-20 sur 46 », puis les flèches. L'accueil en mo
   la base et quinze dans l'écran, toutes refusées.
 
 Les trois anciennes lectures restent sur le serveur pour les applications déjà ouvertes.
+
+## Point 6 : les e-mails de la direction
+
+Dans « Envois », vingt e-mails à la fois, « 1-20 sur 156 », jusqu'au plus ancien. La page s'arrêtait à cent sans le dire.
+
+- **Chaque filtre dit son nombre** : « Non envoyés », « Annulés ». Changer de filtre repart de la première page.
+- **Remettre un e-mail en file** depuis la quatrième page : on y reste, et sa ligne dit « En file ».
+- **Une annonce met cinquante e-mails en file au même instant** : aucun ne se perd entre deux pages.
+- **Le droit et les colonnes n'ont pas changé** ; le texte d'un e-mail n'est toujours pas rendu.
+- **Le temps**, avec 60 000 e-mails : 11 ms au plus. Aucun index ajouté.
+- Scénario : `supabase/tests/scenarios_courriels.sql`, seize contrôles de plus. Dix-huit fautes posées dans la base et neuf dans
+  l'écran, toutes refusées.
+
+**Reste à trancher** : chaque e-mail est une carte de neuf lignes. Une page de vingt fait encore onze écrans de téléphone. Une
+ligne par e-mail, le détail au toucher, la rendrait courte ; c'est un changement d'aspect, qui n'a pas été fait ici.
 
 ## Points 11 et 12 : le calendrier des cours
 

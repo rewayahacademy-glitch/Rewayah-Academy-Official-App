@@ -51,6 +51,7 @@ Future<void> _monter(
   WidgetTester tester, {
   bool piedToujours = false,
   double avant = 120,
+  Widget? Function(Object erreur, VoidCallback? reessayer)? etatEchec,
 }) async {
   tester.view.physicalSize = const Size(390, 700);
   tester.view.devicePixelRatio = 1;
@@ -77,6 +78,7 @@ Future<void> _monter(
                           filtre: filtre,
                           piedToujours: piedToujours,
                           titreEchec: 'La liste n a pas pu etre lue',
+                          etatEchec: etatEchec,
                           tete: (PageCurseur<String>? p) =>
                               Text('Total ${p?.total ?? '...'}'),
                           vide: const Text('Rien'),
@@ -209,6 +211,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(_serveur.lues, <(String, String?)>[('a', '20')]);
     expect(find.text('Ligne 21'), findsOneWidget);
+  });
+
+  testWidgets('un echec qui a sa propre phrase la dit ; les autres, celle de '
+      'la liste', (WidgetTester tester) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(5)})
+      ..panne = ArgumentError('droit');
+    await _monter(
+      tester,
+      etatEchec: (Object e, VoidCallback? _) =>
+          e is ArgumentError ? const Text('La direction seulement') : null,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('La direction seulement'), findsOneWidget);
+    expect(find.text('La liste n a pas pu etre lue'), findsNothing);
+
+    _serveur
+      ..listes['b'] = _lignes(5)
+      ..panne = StateError('panne');
+    _filtre.value = 'b';
+    await tester.pumpAndSettle();
+    expect(find.text('La direction seulement'), findsNothing);
+    expect(find.text('La liste n a pas pu etre lue'), findsOneWidget);
   });
 
   testWidgets('un filtre qui change repart de la premiere page', (

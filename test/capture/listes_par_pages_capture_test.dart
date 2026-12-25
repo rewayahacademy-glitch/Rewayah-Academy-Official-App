@@ -14,6 +14,8 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/service_qualite.dart';
+import 'package:rewayah_academy/core/capacites/port_courriels.dart';
+import 'package:rewayah_academy/core/capacites/port_langues_communication.dart';
 import 'package:rewayah_academy/core/communications/modeles_communication.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
@@ -26,6 +28,8 @@ import 'package:rewayah_academy/core/tc_observation/port_historique_observations
 import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/com_annonces/port_annonces.dart';
+import 'package:rewayah_academy/features/demo/capacites/courriels_demonstration.dart';
+import 'package:rewayah_academy/features/demo/capacites/langues_communication_demonstration.dart';
 import 'package:rewayah_academy/features/suivi_foyer/donnees_historique.dart';
 
 import '../features/com_annonces/faux_annonces.dart';
@@ -35,6 +39,7 @@ import '../support/demo/mode_demonstration.dart';
 import '../support/harnais.dart'
     show FausseSourceSession, FauxServiceEnseignant;
 import '../support/listes_par_pages.dart';
+import '../support/selecteur_section.dart';
 import 'outil_capture.dart';
 
 Future<void> _direction(
@@ -288,6 +293,25 @@ class _Messages implements PortMessagesAcademie {
   }
 }
 
+/// 156 e-mails ; un rappel non envoye, un message ecrit a la main.
+List<CourrielSortant> _courriels() => <CourrielSortant>[
+  for (int i = 0; i < 156; i++)
+    CourrielSortant(
+      id: 'c$i',
+      categorie: i == 1 ? 'direction' : 'facturation',
+      modele: i == 1 ? 'message_libre' : 'paiement_relance',
+      sujet: i == 1 ? 'Votre classe commence lundi' : null,
+      destinataire: '${_enseignants[i % 7].toLowerCase()}@exemple.com',
+      origine: i == 1 ? OrigineCourriel.manuel : OrigineCourriel.auto,
+      statut: i == 2 ? StatutCourriel.echec : StatutCourriel.envoye,
+      tentatives: i == 2 ? 5 : 1,
+      derniereErreur: i == 2 ? 'mailbox full' : null,
+      creeLe: DateTime(2026, 12, 25 - i ~/ 9, 18 - i % 9, 12),
+      envoyeLe: i == 2 ? null : DateTime(2026, 12, 25 - i ~/ 9, 18 - i % 9, 13),
+      langue: i % 4 == 3 ? 'ar' : 'fr',
+    ),
+];
+
 /// Trois classes : 38 seances sans point, 8 sans eleve (leur cahier).
 List<LigneATerminer> _aTerminer({bool arabe = false}) {
   const List<String> latin = <String>['An-Nour', 'Al-Fajr', 'Al-Ikhlas'];
@@ -420,6 +444,29 @@ void main() {
           ('390_ar', const Size(390, 1960), AppLocale.ar),
           ('1440_fr', const Size(1440, 1700), AppLocale.fr),
         ]) {
+      testWidgets('courriels $nom', (WidgetTester tester) async {
+        await _direction(
+          tester,
+          route: Routes.adminOperationsCourriels,
+          taille: Size(taille.width, 1200),
+          langue: langue,
+          plus: <Override>[
+            portCourrielsProvider.overrideWithValue(
+              CourrielsDemonstration(courriels: _courriels()),
+            ),
+            portLanguesCommunicationProvider.overrideWithValue(
+              LanguesCommunicationDemonstration(),
+            ),
+          ],
+        );
+        await choisirSection(tester, t.courriels.admin.sections.file);
+        await stabiliser(tester);
+        await _png(tester, 'courriels_haut_$nom');
+        await tester.ensureVisible(pageSuivante);
+        await stabiliser(tester);
+        await _png(tester, 'courriels_bas_$nom');
+      });
+
       testWidgets('a terminer $nom', (WidgetTester tester) async {
         await _monter(
           tester,

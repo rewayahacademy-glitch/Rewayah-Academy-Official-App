@@ -26,11 +26,10 @@
 # Le serveur ne rend jamais plus de 1 000 lignes d'un coup, et ne le dit pas : « tout d'un coup » veut dire qu'au-delà, la fin
 # manque. Le plafond des dettes est passé de 9 à 36 le 25/12/2026, une seule fois, quand le contrôle a appris à voir les lectures
 # sans limite : ces listes existaient déjà.
-# plafond des dettes: 30
+# plafond des dettes: 29
 
 # À corriger : la liste grandit sans fin, ou se coupe sans le dire.
 lib/core/agent/questions_praxis.dart | 'p_limite': 100 | dette | Questions à Praxis (direction) : 100, le total rendu par le serveur n'est pas montré
-lib/core/capacites/courriels_supabase.dart | 'p_limite': limite | dette | Courriels (direction) : 100
 lib/core/capacites/mes_finances_supabase.dart | 'p_limite': 50 | dette | Mouvements de l'élève adulte : 50
 lib/core/capacites/notifications_supabase.dart | .limit(plafondNonLues) | dette | Notifications non lues : 100
 lib/core/capacites/notifications_supabase.dart | .limit(plafondAFaire) | dette | Notifications « À faire » : 50

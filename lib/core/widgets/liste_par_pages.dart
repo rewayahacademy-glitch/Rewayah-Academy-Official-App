@@ -40,6 +40,7 @@ class ListeParPages<P extends PageCurseur<Object?>>
     super.key,
     this.filtre,
     this.tete,
+    this.etatEchec,
     this.squelette = const Skeleton.liste(lignes: 5),
     this.piedToujours = false,
   });
@@ -55,6 +56,10 @@ class ListeParPages<P extends PageCurseur<Object?>>
 
   /// Ce qui se dit quand une page n'a pas pu etre lue, en une phrase.
   final String titreEchec;
+
+  /// Un echec qui a sa propre phrase (un droit refuse, une fonction absente) ;
+  /// `null`, ou un rendu nul : [titreEchec].
+  final Widget? Function(Object erreur, VoidCallback? reessayer)? etatEchec;
 
   /// Ce qui choisit les lignes (une vue, une classe, une periode). Quand il
   /// change, la liste repart de sa premiere page.
@@ -156,10 +161,14 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
             squelette: widget.squelette,
             titreEchec: widget.titreEchec,
             onReessayer: () => ref.invalidate(source),
-            erreurVersEtat: (Object _, VoidCallback? reessayer) =>
-                sansDonneesHorsLigne(lecture, horsLigne: horsLigne)
-                ? EtatSansDonnees(quoi: widget.titreEchec, onAction: reessayer)
-                : null,
+            erreurVersEtat: (Object erreur, VoidCallback? reessayer) =>
+                widget.etatEchec?.call(erreur, reessayer) ??
+                (sansDonneesHorsLigne(lecture, horsLigne: horsLigne)
+                    ? EtatSansDonnees(
+                        quoi: widget.titreEchec,
+                        onAction: reessayer,
+                      )
+                    : null),
             construire: (P page) =>
                 switch ((page.lignes.isEmpty, _curseurs.length > 1)) {
                   (false, _) => widget.construire(page),
