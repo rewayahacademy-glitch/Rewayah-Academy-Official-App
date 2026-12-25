@@ -84,13 +84,21 @@ class PageLivreClasse extends ConsumerWidget {
 /// Une page qui n'est pas arrivee : la phrase, et « Reessayer ».
 class PagePasArrivee extends ConsumerWidget {
   /// Cree l'etat pour une page de [fichier].
-  const PagePasArrivee({required this.fichier, super.key, this.numero});
+  const PagePasArrivee({
+    required this.fichier,
+    super.key,
+    this.numero,
+    this.onReessayer,
+  });
 
   /// Le fichier a redemander.
   final String fichier;
 
   /// Le numero de la page ; `null` tant qu'on ne sait pas laquelle.
   final int? numero;
+
+  /// Ce que « Reessayer » fait de plus.
+  final VoidCallback? onReessayer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => EtatDePage(
@@ -109,6 +117,7 @@ class PagePasArrivee extends ConsumerWidget {
         ref
           ..invalidate(policeMushafDisponibleProvider)
           ..invalidate(livreLuProvider(fichier));
+        onReessayer?.call();
       },
       pleineLargeur: false,
       niveau: NiveauAction.secondaire,
