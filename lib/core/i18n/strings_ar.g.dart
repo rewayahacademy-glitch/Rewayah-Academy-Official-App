@@ -29382,6 +29382,8 @@ class _Traductions$adulte$recharge$resultat$ar extends Traductions$adulte$rechar
 	@override String get verifieCompte => 'أُضيفت هذه الدفعة إلى رصيدك.';
 	@override String get verifieRendu => 'رُدّت إليك هذه الدفعة.';
 	@override String get verifieReprise => 'استعاد بنكك مال هذه الدفعة.';
+	@override String get contesteTitre => 'هذه الدفعة محل اعتراض لدى البنك';
+	@override String get contestePhrase => 'لا تُضاف إلى رصيدك ما دام البنك لم يحسم الاعتراض.';
 	@override String get annuleTitre => 'أُلغيت الدفعة';
 	@override String get annulePhrase => 'أُلغيت الدفعة قبل تأكيدها. لم يُدفع شيء. يمكنك البدء من جديد بالاختيار نفسه.';
 	@override String get perimeTitre => 'لم تكتمل هذه الدفعة';
@@ -35403,6 +35405,8 @@ class _Traductions$alertesServeur$notifications$souciVerification$ar extends Tra
 	@override String get renduPeutEtreCompteComptable => 'رُدّت دفعة، وسُجّل المبلغ نفسه لهذه الأسرة. الإدارة تتحقق من ذلك.';
 	@override String get deuxFois => 'ربما حُسب المال نفسه مرتين لإحدى الأسر. تحققوا من ذلك في الملف.';
 	@override String get deuxFoisComptable => 'ربما حُسب المال نفسه مرتين لإحدى الأسر. الإدارة تتحقق من ذلك.';
+	@override String get contestationSansReponse => 'لم يُبلغنا البنك بنتيجة اعتراض على دفعة. تحققوا منها في الملف.';
+	@override String get contestationSansReponseComptable => 'لم يُبلغنا البنك بنتيجة اعتراض على دفعة. الإدارة تتحقق منها.';
 }
 
 // Path: fichePartage.feuille.situations

@@ -194,6 +194,10 @@ String _souciVerification(Map<String, dynamic> params) {
       comptable ? s.renduPeutEtreCompteComptable : s.renduPeutEtreCompte,
     'paiement_peut_etre_compte_deux_fois' =>
       comptable ? s.deuxFoisComptable : s.deuxFois,
+    'contestation_sans_reponse' =>
+      comptable
+          ? s.contestationSansReponseComptable
+          : s.contestationSansReponse,
     _ => comptable ? s.aVerifierComptable : s.aVerifier,
   };
 }
@@ -532,7 +536,8 @@ NotificationContenu contenuNotificationPour(
       'paiement_a_verifier' ||
       'paiement_rendu_et_compte' ||
       'paiement_rendu_peut_etre_compte' ||
-      'paiement_peut_etre_compte_deux_fois' => _souciVerification(params),
+      'paiement_peut_etre_compte_deux_fois' ||
+      'contestation_sans_reponse' => _souciVerification(params),
       'notifications' => t.alertesServeur.notifications.souciNotifications(
         nombre: '${params['nombre'] ?? ''}',
       ),

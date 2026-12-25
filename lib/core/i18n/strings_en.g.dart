@@ -27609,6 +27609,8 @@ class _Traductions$adulte$recharge$resultat$en extends Traductions$adulte$rechar
 	@override String get verifieCompte => 'This payment has been added to your balance.';
 	@override String get verifieRendu => 'This payment has been refunded to you.';
 	@override String get verifieReprise => 'Your bank took back the money from this payment.';
+	@override String get contesteTitre => 'This payment is being disputed with the bank';
+	@override String get contestePhrase => 'It is not added to your balance while the bank is deciding.';
 	@override String get annuleTitre => 'Payment cancelled';
 	@override String get annulePhrase => 'The payment was cancelled before its confirmation. Nothing was paid. You can start again with the same selection.';
 	@override String get perimeTitre => 'This payment did not go through';
@@ -34028,6 +34030,8 @@ class _Traductions$alertesServeur$notifications$souciVerification$en extends Tra
 	@override String get renduPeutEtreCompteComptable => 'A payment was refunded, and the same amount was also entered for this family. The management is checking it.';
 	@override String get deuxFois => 'The same money may have been counted twice for a family. Check it in the file.';
 	@override String get deuxFoisComptable => 'The same money may have been counted twice for a family. The management is checking it.';
+	@override String get contestationSansReponse => 'The bank has not said how a dispute ended. Check it in the file.';
+	@override String get contestationSansReponseComptable => 'The bank has not said how a dispute ended. The management is checking it.';
 }
 
 // Path: fichePartage.feuille.situations

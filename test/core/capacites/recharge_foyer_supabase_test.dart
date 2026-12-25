@@ -400,6 +400,20 @@ void main() {
     expect(clos.verification!.situation.aJour, isFalse);
     expect(clos.verification!.situation.reste, const Montant(5500, 'USD'));
     expect(clos.verification!.situation.avant, DateTime(2027, 1, 10));
+    // Conteste aupres de la banque : plus « ne payez pas », ce qui reste se lit.
+    final SuiviPaiement conteste = lire(const <String, dynamic>{
+      'issue': 'contestation',
+      'a_jour': false,
+      'reste_a_payer_mineur': 5500,
+      'reste_a_payer_devise': 'USD',
+      'frais_mineur': 1500,
+      'date_limite': '2027-01-10',
+    });
+    expect(conteste.etat, EtatPaiement.verifie);
+    expect(conteste.verification!.issue, 'contestation');
+    expect(conteste.verification!.situation.reste, const Montant(5500, 'USD'));
+    expect(conteste.verification!.situation.frais, const Montant(1500, 'USD'));
+    expect(conteste.verification!.situation.avant, DateTime(2027, 1, 10));
     // a_jour absent : rien n'est affirme.
     final SituationPaiement muette = lire(const <String, dynamic>{
       'issue': 'compte',

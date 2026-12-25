@@ -69,13 +69,14 @@ class AllocationProfil {
   final Montant? nouveauSolde;
 }
 
-/// Ce qu'une verification terminee a donne.
+/// Ce qu'une verification a donne, ou la contestation qui la suspend.
 @immutable
 class VerificationPaiement {
   /// Cree la verification.
   const VerificationPaiement({required this.issue, required this.situation});
 
-  /// `compte`, `rendu`, `motif` ou `contestation_perdue`.
+  /// `compte`, `rendu`, `motif`, `contestation_perdue`, ou `contestation` : la
+  /// banque n'a pas encore tranche, rien n'est termine.
   final String issue;
 
   /// Ce qui reste a payer.

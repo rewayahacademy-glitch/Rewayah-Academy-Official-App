@@ -623,6 +623,10 @@ class _PaiementIntegreState extends ConsumerState<_PaiementIntegre> {
   }
 }
 
+/// Le paiement est conteste aupres de la banque : la verification n'est pas
+/// terminee, et l'eleve doit payer en attendant.
+bool _conteste(SuiviPaiement s) => s.verification?.issue == 'contestation';
+
 /// Ce que la verification a donne, puis ce qui reste a payer.
 String _phraseVerifie(VerificationPaiement? v) {
   final r = t.adulte.recharge.resultat;
@@ -631,6 +635,7 @@ String _phraseVerifie(VerificationPaiement? v) {
       'compte' => r.verifieCompte,
       'rendu' => r.verifieRendu,
       'contestation_perdue' => r.verifieReprise,
+      'contestation' => r.contestePhrase,
       _ => null,
     },
     phraseSituation(v?.situation ?? const SituationPaiement()),
@@ -726,6 +731,12 @@ class _ContenuResultat extends ConsumerWidget {
             titre: r.aVerifierTitre,
             phrase: r.aVerifierPhrase,
           ),
+          EtatPaiement.verifie when _conteste(suivi) => (
+            icone: AppIcons.avertissement,
+            ton: TonEtat.avertissement,
+            titre: r.contesteTitre,
+            phrase: _phraseVerifie(suivi.verification),
+          ),
           EtatPaiement.verifie => (
             icone: AppIcons.succes,
             ton: TonEtat.accent,
@@ -746,9 +757,12 @@ class _ContenuResultat extends ConsumerWidget {
           ),
         };
     final bool termine = etat == EtatPaiement.termine;
-    // Une verification se termine sans que cette page l'apprenne seule : elle se
-    // relit, sans etre guettee.
-    final bool enCours = _peutChanger(etat) || etat == EtatPaiement.aVerifier;
+    // Une verification ou une contestation se termine sans que cette page
+    // l'apprenne seule : elle se relit, sans etre guettee.
+    final bool enCours =
+        _peutChanger(etat) ||
+        etat == EtatPaiement.aVerifier ||
+        (etat == EtatPaiement.verifie && _conteste(suivi));
     // Verifie : rien a payer se dit seulement si le serveur l'a dit. Une somme
     // connue mene d'abord au paiement ; inconnue, le chemin reste offert.
     final SituationPaiement? situation = suivi.verification?.situation;

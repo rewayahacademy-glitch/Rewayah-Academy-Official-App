@@ -14344,6 +14344,8 @@
         "verifieCompte": "Ce paiement est compté sur votre solde.",
         "verifieRendu": "Ce paiement vous a été remboursé.",
         "verifieReprise": "Votre banque a repris l'argent de ce paiement.",
+        "contesteTitre": "Ce paiement est contesté auprès de la banque",
+        "contestePhrase": "Il n'est pas compté sur votre solde tant que la banque n'a pas tranché.",
         "annuleTitre": "Paiement annulé",
         "annulePhrase": "Le paiement a été annulé avant sa confirmation. Rien n'a été payé. Vous pouvez recommencer avec la même sélection.",
         "perimeTitre": "Ce paiement n'a pas abouti",
@@ -23886,7 +23888,9 @@
         "renduPeutEtreCompte": "Un paiement a été remboursé, et la même somme a été saisie pour cette famille. À vérifier dans le dossier.",
         "renduPeutEtreCompteComptable": "Un paiement a été remboursé, et la même somme a été saisie pour cette famille. La direction le vérifie.",
         "deuxFois": "Le même argent a peut-être été compté deux fois pour une famille. À vérifier dans le dossier.",
-        "deuxFoisComptable": "Le même argent a peut-être été compté deux fois pour une famille. La direction le vérifie."
+        "deuxFoisComptable": "Le même argent a peut-être été compté deux fois pour une famille. La direction le vérifie.",
+        "contestationSansReponse": "La banque n'a pas donné la fin d'une contestation. À vérifier dans le dossier.",
+        "contestationSansReponseComptable": "La banque n'a pas donné la fin d'une contestation. La direction le vérifie."
       },
       "souciNotifications": "Notifications qui n'ont pas pu être écrites depuis hier\u00a0: {nombre}. À faire vérifier aujourd'hui.",
       "souciVisio": "Les cours du mois ont déjà utilisé {nombre}\u00a0% des minutes de visio du forfait. Une fois le forfait épuisé, plus personne n'entre en classe\u00a0: vérifiez-le."

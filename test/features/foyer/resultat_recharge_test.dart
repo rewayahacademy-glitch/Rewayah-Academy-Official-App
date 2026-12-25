@@ -663,6 +663,62 @@ void main() {
     });
   }
 
+  testWidgets('conteste aupres de la banque : ni « ne payez pas », ni « '
+      'verification terminee » ; ce qui reste, « Payer », et la relecture', (
+    WidgetTester tester,
+  ) async {
+    final r = t.adulte.recharge.resultat;
+    final _PortEtat port = _PortEtat(EtatPaiement.verifie)
+      ..verification = VerificationPaiement(
+        issue: 'contestation',
+        situation: SituationPaiement(
+          aJour: false,
+          reste: DonneesFinanceDemo.usd(55),
+          avant: DateTime(2027, 1, 10),
+        ),
+      );
+    await _monter(tester, depart: c1, port: port);
+    expect(find.text(r.contesteTitre), findsOneWidget);
+    expect(find.textContaining(r.contestePhrase), findsOneWidget);
+    expect(
+      find.textContaining('au plus tard le 10 janvier 2027'),
+      findsOneWidget,
+    );
+    expect(find.text(r.verifieTitre), findsNothing);
+    expect(find.text(r.aVerifierPhrase), findsNothing);
+    expect(find.byKey(ResultatRechargePage.payerKey), findsOneWidget);
+    verifierUnSeulBoutonPlein(tester);
+    // La banque a donne raison a la famille : la page l'apprend en se relisant.
+    port.verification = const VerificationPaiement(
+      issue: 'contestation_perdue',
+      situation: SituationPaiement(aJour: true),
+    );
+    await _taper(tester, find.byKey(ResultatRechargePage.actualiserKey));
+    expect(find.text(r.contesteTitre), findsNothing);
+    expect(find.textContaining(r.verifieReprise), findsOneWidget);
+    expect(find.byKey(ResultatRechargePage.actualiserKey), findsNothing);
+  });
+
+  testWidgets('conteste, plus rien a payer : aucun « Payer », la page se relit '
+      'encore', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      depart: c1,
+      port: _PortEtat(EtatPaiement.verifie)
+        ..verification = const VerificationPaiement(
+          issue: 'contestation',
+          situation: SituationPaiement(aJour: true),
+        ),
+    );
+    expect(find.text(t.adulte.recharge.resultat.contesteTitre), findsOneWidget);
+    expect(
+      find.textContaining(t.adulte.recharge.situation.aJour),
+      findsOneWidget,
+    );
+    expect(find.byKey(ResultatRechargePage.payerKey), findsNothing);
+    expect(find.byKey(ResultatRechargePage.actualiserKey), findsOneWidget);
+  });
+
   testWidgets('R8-05 : la ligne Date ecrit « 1er novembre 2026 »', (
     WidgetTester tester,
   ) async {

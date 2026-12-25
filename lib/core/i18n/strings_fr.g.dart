@@ -56443,6 +56443,12 @@ class Traductions$adulte$recharge$resultat$fr {
 	/// fr: 'Votre banque a repris l'argent de ce paiement.'
 	String get verifieReprise => 'Votre banque a repris l\'argent de ce paiement.';
 
+	/// fr: 'Ce paiement est contesté auprès de la banque'
+	String get contesteTitre => 'Ce paiement est contesté auprès de la banque';
+
+	/// fr: 'Il n'est pas compté sur votre solde tant que la banque n'a pas tranché.'
+	String get contestePhrase => 'Il n\'est pas compté sur votre solde tant que la banque n\'a pas tranché.';
+
 	/// fr: 'Paiement annulé'
 	String get annuleTitre => 'Paiement annulé';
 
@@ -68637,6 +68643,12 @@ class Traductions$alertesServeur$notifications$souciVerification$fr {
 
 	/// fr: 'Le même argent a peut-être été compté deux fois pour une famille. La direction le vérifie.'
 	String get deuxFoisComptable => 'Le même argent a peut-être été compté deux fois pour une famille. La direction le vérifie.';
+
+	/// fr: 'La banque n'a pas donné la fin d'une contestation. À vérifier dans le dossier.'
+	String get contestationSansReponse => 'La banque n\'a pas donné la fin d\'une contestation. À vérifier dans le dossier.';
+
+	/// fr: 'La banque n'a pas donné la fin d'une contestation. La direction le vérifie.'
+	String get contestationSansReponseComptable => 'La banque n\'a pas donné la fin d\'une contestation. La direction le vérifie.';
 }
 
 // Path: fichePartage.feuille.situations

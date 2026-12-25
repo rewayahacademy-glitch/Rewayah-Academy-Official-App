@@ -945,6 +945,17 @@ void main() {
                 },
               ),
               (
+                'conteste',
+                <String, Object?>{
+                  'issue': 'contestation',
+                  'a_jour': false,
+                  'reste_a_payer_mineur': 5500,
+                  'reste_a_payer_devise': 'USD',
+                  'frais_mineur': 0,
+                  'date_limite': '2026-12-28',
+                },
+              ),
+              (
                 'a_jour',
                 <String, Object?>{
                   'issue': 'compte',
@@ -1265,6 +1276,7 @@ void main() {
                 'paiement_rendu_et_compte',
                 'paiement_rendu_peut_etre_compte',
                 'paiement_peut_etre_compte_deux_fois',
+                'contestation_sans_reponse',
               ])
                 (
                   'application_souci',

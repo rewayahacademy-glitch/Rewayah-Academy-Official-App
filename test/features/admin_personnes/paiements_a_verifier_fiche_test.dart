@@ -547,6 +547,27 @@ void main() {
           phrasesPaiementAVerifier(_p(litige(s))).last,
       };
       expect(dites, hasLength(5));
+      // Une contestation en cours : le dossier la dit, et un paiement deja clos
+      // garde comment il l'a ete.
+      final PaiementAVerifierFiche enCours = _p(<String, dynamic>{
+        ...litige('ouvert'),
+        'issue': 'contestation',
+      });
+      expect(enCours.issueLue, isNull);
+      expect(enCours.enVerification, isFalse);
+      expect(
+        phrasesPaiementAVerifier(enCours).join(' '),
+        contains('La famille conteste ce paiement'),
+      );
+      expect(
+        _p(<String, dynamic>{
+          ...litige('ouvert'),
+          'issue': 'contestation',
+          'clos_le': '2026-12-25T10:00:00Z',
+          'clos_comment': 'rendu',
+        }).issueLue,
+        'rendu',
+      );
       expect(
         _phrases(const <String, dynamic>{'double_mineur': 4000}),
         contains(v.double(montant: r'X').split('X').last),

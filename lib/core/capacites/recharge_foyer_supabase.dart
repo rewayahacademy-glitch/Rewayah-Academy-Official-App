@@ -584,8 +584,8 @@ SuiviPaiement _enAttente(SuiviPaiement s) => SuiviPaiement(
   moyen: s.moyen,
 );
 
-/// La verification terminee d'une commande, ou `null` : ouverte, aucune, ou une
-/// source qui ne la dit pas encore.
+/// La verification terminee d'une commande, ou contestee aupres de la banque ;
+/// `null` : ouverte, aucune, ou une source qui ne la dit pas encore.
 VerificationPaiement? _verification(Object? v) => switch (v) {
   final Map<String, dynamic> m && {'issue': final String issue}
       when issue.isNotEmpty =>

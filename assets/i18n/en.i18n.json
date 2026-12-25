@@ -14356,6 +14356,8 @@
         "verifieCompte": "This payment has been added to your balance.",
         "verifieRendu": "This payment has been refunded to you.",
         "verifieReprise": "Your bank took back the money from this payment.",
+        "contesteTitre": "This payment is being disputed with the bank",
+        "contestePhrase": "It is not added to your balance while the bank is deciding.",
         "annuleTitre": "Payment cancelled",
         "annulePhrase": "The payment was cancelled before its confirmation. Nothing was paid. You can start again with the same selection.",
         "perimeTitre": "This payment did not go through",
@@ -23898,7 +23900,9 @@
         "renduPeutEtreCompte": "A payment was refunded, and the same amount was also entered for this family. Check it in the file.",
         "renduPeutEtreCompteComptable": "A payment was refunded, and the same amount was also entered for this family. The management is checking it.",
         "deuxFois": "The same money may have been counted twice for a family. Check it in the file.",
-        "deuxFoisComptable": "The same money may have been counted twice for a family. The management is checking it."
+        "deuxFoisComptable": "The same money may have been counted twice for a family. The management is checking it.",
+        "contestationSansReponse": "The bank has not said how a dispute ended. Check it in the file.",
+        "contestationSansReponseComptable": "The bank has not said how a dispute ended. The management is checking it."
       },
       "souciNotifications": "Notifications that could not be written since yesterday: {nombre}. To be checked today.",
       "souciVisio": "This month's lessons have already used {nombre}% of the video minutes in the plan. Once the plan runs out, nobody can enter a class: check it."

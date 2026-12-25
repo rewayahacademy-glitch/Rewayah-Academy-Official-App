@@ -627,11 +627,15 @@ class PaiementAVerifierFiche {
   bool get conteste => contestation?.statut == 'ouvert';
 
   /// Comment il a ete clos : `compte`, `rendu`, `motif`, `contestation_perdue`,
-  /// ou `null` quand il est ouvert.
+  /// ou `null` quand il est ouvert. Une contestation en cours ne dit pas comment
+  /// il a ete clos : sa phrase est a part ([contestation]).
   String? get issueLue => ouvert
       ? null
-      : issue ??
-            (closComment == 'conteste' ? 'contestation_perdue' : closComment);
+      : switch (issue) {
+          null || 'contestation' =>
+            closComment == 'conteste' ? 'contestation_perdue' : closComment,
+          final String i => i,
+        };
 
   /// Vrai quand la direction a quelque chose a clore.
   bool get aClore =>
