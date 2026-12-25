@@ -125,25 +125,31 @@ BEGIN
   -- Chaque passage est vérifié (il existe, et ne finit pas avant de commencer), avant toute écriture.
   PERFORM private.passage_lu(y.value)
      FROM pg_catalog.jsonb_each(v_passages) x, pg_catalog.jsonb_array_elements(x.value) y;
-  -- Où la classe s'est arrêtée : une voix par élève, son passage principal (une révision ne compte pas) ; celui qu'il
-  -- garde quand l'envoi ne parle pas de lui (corriger un élève ne déplace pas les autres). La page la plus fréquente ; à
-  -- égalité, la plus loin.
+  -- Où la classe s'est arrêtée : une voix par élève, la page où finit sa leçon dans le Coran (une révision ne compte pas),
+  -- d'après les passages reçus, ou ceux qu'il garde quand l'envoi ne parle pas de lui : corriger un élève ne déplace pas les
+  -- autres. La page la plus fréquente ; à égalité, la plus loin. L'ancienne page ne reste que si aucun passage ne l'avait
+  -- donnée.
   SELECT coalesce(l.page, p_page_arret,
-                  (SELECT x.page_arret FROM public.point_seance x WHERE x.session_id = p_session_id))
+                  (SELECT x.page_arret FROM public.point_seance x
+                    WHERE x.session_id = p_session_id
+                      AND NOT EXISTS (SELECT 1 FROM public.point_seance_passages q
+                                       WHERE q.session_id = p_session_id AND q.actif AND q.famille = 'coran')))
     INTO v_page
     FROM (SELECT 1) un
     LEFT JOIN LATERAL (
-      SELECT pg_catalog.max(z.page) AS page, pg_catalog.count(*) AS n
-        FROM (SELECT private.passage_page(private.passage_lu(x.value -> 0)) AS page
+      SELECT z.page
+        FROM (SELECT private.passages_page(ARRAY(SELECT private.passage_lu(y.value)
+                                                   FROM pg_catalog.jsonb_array_elements(x.value) WITH ORDINALITY y(value, n)
+                                                  ORDER BY y.n)) AS page
                 FROM pg_catalog.jsonb_each(v_passages) x
-               WHERE pg_catalog.jsonb_array_length(x.value) > 0
               UNION ALL
-              SELECT private.passage_page(q)
-                FROM public.point_seance_passages q
-               WHERE q.session_id = p_session_id AND q.actif AND q.rang = 1
-                 AND NOT v_passages ? q.student_id::text) z
+              SELECT private.passages_page(private.passages_gardes(p_session_id, k.student_id))
+                FROM (SELECT DISTINCT q.student_id FROM public.point_seance_passages q
+                       WHERE q.session_id = p_session_id AND q.actif
+                         AND NOT v_passages ? q.student_id::text) k) z
+       WHERE z.page IS NOT NULL
        GROUP BY z.page
-       ORDER BY (z.page IS NULL), pg_catalog.count(*) DESC, z.page DESC
+       ORDER BY pg_catalog.count(*) DESC, z.page DESC
        LIMIT 1) l ON true;
 
   PERFORM public.point_seance_envoyer(p_session_id, p_reponses, p_note, v_page);

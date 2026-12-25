@@ -28,7 +28,7 @@ Demande n° 1 du directeur, maquette validée le 25/12/2026. Migrations `2026122
 | :--- | :--- | :--- |
 | `cahier_lire(séance)` | l'enseignant de la séance (remplaçant compris), la direction | le point, et par élève : `passages`, `remarques`, `dernier`, `propose` ; `passage_classe` |
 | `cahier_envoyer(séance, envoi, …)` | l'enseignant de la séance | le cahier relu |
-| `lecon_du_jour(élève)` | l'élève à tout âge, sa famille, l'enseignant, la direction | la dernière leçon ; `a_rattraper` pour un absent |
+| `lecon_du_jour(élève)` | l'élève à tout âge, sa famille, l'enseignant, la direction | la dernière leçon ; `a_rattraper` pour un absent. L'enfant de 6 à 9 ans, avec son compte, ne reçoit ni `reponse` ni `remarques` ; son tuteur, oui |
 | `historique_seances_eleve` et `historique_du_mois` (le calendrier) | comme avant (jamais l'enfant de 6 à 9 ans) | en plus, sur chaque cours : `passages`, `remarques`, `a_rattraper` ; écrits une fois, dans `private.historique_lignes` |
 | `seance_eleves_a_savoir` | comme avant | en plus : `arret` |
 
@@ -42,9 +42,10 @@ Refus nouveaux : `point_seance_deja_envoye` (un autre appareil l'a envoyé), `ca
 
 - L'élève présent moins de la moitié du cours n'est pas au point (règle existante) : il reçoit la leçon de la classe, comme
   un absent. Un élève arrivé en retard mais présent la moitié du cours a sa carte.
-- La page d'arrêt de la classe : une voix par élève, son passage principal (le premier de sa liste, jamais une révision),
-  tel qu'il est gardé une fois l'envoi écrit ; corriger un élève ne déplace donc pas les autres. La page la plus
-  fréquente ; à égalité, la plus loin.
+- La page d'arrêt de la classe : une voix par élève, la page où finit sa leçon dans le Coran (ses morceaux qui se suivent
+  comptent ensemble ; une révision ne compte pas ; un document placé avant n'empêche rien), telle qu'elle est gardée une
+  fois l'envoi écrit : corriger un élève ne déplace pas les autres. La page la plus fréquente ; à égalité, la plus loin.
+  Plus aucun passage : plus de page, sauf celle écrite à la main.
 - Le dernier arrêt d'un élève suit ses passages qui se suivent (2:6-2:10 puis 2:11-2:20 : il repart à 2:21).
 - L'application déjà ouverte, qui corrige un point sans connaître les passages, ne les perd pas.
 

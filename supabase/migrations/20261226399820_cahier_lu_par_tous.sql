@@ -4,8 +4,8 @@
 --     calendrier du mois (historique_du_mois) : elle porte les passages de l'élève (`passages`), ses remarques quand la réponse
 --     est « À renforcer » (`remarques`), et, pour un absent ou un présent en partie, la leçon de la classe
 --     (`a_rattraper`), calculée à la lecture ;
---   * lecon_du_jour (neuve) : la dernière leçon envoyée d'un élève. L'enfant de 6 à 9 ans la lit avec son compte ; son
---     historique lui reste fermé (charte, partie 10) ;
+--   * lecon_du_jour (neuve) : la dernière leçon envoyée d'un élève. L'enfant de 6 à 9 ans la lit avec son compte, sans la
+--     réponse ni les remarques ; son historique lui reste fermé (charte, partie 10) ;
 --   * seance_eleves_a_savoir : le dernier arrêt de chaque élève (`arret`), pour l'enseignant et le remplaçant.
 --
 -- Les corps en place sont repris par ancre ; un corps inattendu arrête le fichier. Aucune rubrique existante ne change.
@@ -60,26 +60,10 @@ RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $function$
 DECLARE
-  v_user uuid := auth.uid();
-  v_groupe uuid;
+  -- La même règle que l'historique, avec l'enfant en plus : il lit sa leçon.
+  v_lecteur text := private.historique_lecteur(p_eleve_id);
 BEGIN
-  SELECT m.groupe_id INTO v_groupe
-    FROM public.groupe_membres m
-    JOIN public.groupes g ON g.id = m.groupe_id AND g.ended_at IS NULL
-   WHERE m.student_id = p_eleve_id AND m.left_at IS NULL
-   ORDER BY m.joined_at DESC, m.groupe_id LIMIT 1;
-  -- L'élève (à tout âge), sa famille, et ceux qui lisent sa classe : les mêmes que l'historique, l'enfant en plus.
-  IF NOT coalesce(v_user IS NOT NULL AND p_eleve_id IS NOT NULL AND public.app_account_valid() AND (
-       (public.app_role() = 'student' AND p_eleve_id = v_user)
-       OR (public.app_role() = 'guardian' AND p_eleve_id = v_user
-           AND EXISTS (SELECT 1 FROM public.student_profiles sp
-                        WHERE sp.profile_id = v_user AND sp.titulaire_profile_id = v_user AND sp.deleted_at IS NULL))
-       OR (public.app_role() = 'guardian'
-           AND EXISTS (SELECT 1 FROM public.profiles p
-                        WHERE p.id = p_eleve_id AND p.role = 'student' AND p.deleted_at IS NULL
-                          AND p.household_id IS NOT NULL AND p.household_id = public.app_household_id()))
-       OR public.app_role() = 'admin'
-       OR (v_groupe IS NOT NULL AND private.cahier_c1_peut_lire_classe(v_groupe))), false) THEN
+  IF v_lecteur IS NULL THEN
     RAISE EXCEPTION 'lecon refusee' USING errcode = '42501';
   END IF;
   RETURN (
@@ -87,9 +71,11 @@ BEGIN
              'session_id', s.id,
              'debut', s.started_at,
              'classe', g.libelle,
-             'reponse', CASE WHEN e.reponse = 'a_renforcer' THEN 'a_renforcer'
+             -- L'enfant de 6 à 9 ans ne lit ni sa réponse ni ses remarques : son tuteur les lit (charte, partie 10).
+             'reponse', CASE WHEN v_lecteur = 'enfant' THEN NULL
+                             WHEN e.reponse = 'a_renforcer' THEN 'a_renforcer'
                              WHEN e.reponse IN ('a_suivi', 'acquis') THEN 'a_suivi' END,
-             'remarques', CASE WHEN e.reponse = 'a_renforcer' AND pg_catalog.cardinality(e.remarques) > 0
+             'remarques', CASE WHEN v_lecteur <> 'enfant' AND e.reponse = 'a_renforcer' AND pg_catalog.cardinality(e.remarques) > 0
                                THEN pg_catalog.to_jsonb(e.remarques) END,
              'a_rattraper', e.student_id IS NULL,
              'passages', CASE WHEN e.student_id IS NOT NULL THEN private.passages_eleve(s.id, p_eleve_id)

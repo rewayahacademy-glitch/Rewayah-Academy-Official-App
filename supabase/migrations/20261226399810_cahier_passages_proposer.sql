@@ -81,9 +81,9 @@ AS $function$
    LIMIT 1;
 $function$;
 
--- Le bout d'un passage : tant qu'un autre du même élève, à la même séance, le prolonge (2:6-2:10 puis 2:11-2:20), c'est ce
--- dernier. Chaque pas avance strictement : la boucle finit toujours.
-CREATE OR REPLACE FUNCTION private.passage_bout(p public.point_seance_passages)
+-- Le bout d'un passage : tant qu'un autre de [p_tous] (ceux du même élève à la même séance) le prolonge (2:6-2:10 puis
+-- 2:11-2:20), c'est ce dernier. Chaque pas avance strictement : la boucle finit toujours.
+CREATE OR REPLACE FUNCTION private.passage_bout(p public.point_seance_passages, p_tous public.point_seance_passages[])
 RETURNS public.point_seance_passages
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
 AS $function$
@@ -96,9 +96,8 @@ BEGIN
     v_apres := private.passage_apres(v.support, v.edition, v.fin_ou, v.fin_rang);
     EXIT WHEN v_apres IS NULL;
     SELECT q.* INTO v_suite
-      FROM public.point_seance_passages q
-     WHERE q.session_id = v.session_id AND q.student_id = v.student_id AND q.actif
-       AND q.famille = v.famille AND q.edition IS NOT DISTINCT FROM v.edition
+      FROM pg_catalog.unnest(p_tous) q
+     WHERE q.famille = v.famille AND q.edition IS NOT DISTINCT FROM v.edition
        AND q.debut_ou IS NOT DISTINCT FROM (v_apres ->> 'ou') AND q.debut_rang = (v_apres ->> 'rang')::integer
        AND private.passage_place(q.support, q.edition, q.fin_ou, q.fin_rang)
            > private.passage_place(v.support, v.edition, v.fin_ou, v.fin_rang)
@@ -110,12 +109,33 @@ BEGIN
 END;
 $function$;
 
+-- Les passages gardés d'un élève à une séance, pour private.passage_bout.
+CREATE OR REPLACE FUNCTION private.passages_gardes(p_session uuid, p_eleve uuid)
+RETURNS public.point_seance_passages[]
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $function$
+  SELECT ARRAY(SELECT q FROM public.point_seance_passages q
+                WHERE q.session_id = p_session AND q.student_id = p_eleve AND q.actif ORDER BY q.rang);
+$function$;
+
+-- La page du Coran où un élève s'est arrêté, d'après ses passages dans l'ordre : le bout du premier qui est dans le Coran
+-- (une révision, qui vient après, ne compte pas). NULL : aucun.
+CREATE OR REPLACE FUNCTION private.passages_page(p_tous public.point_seance_passages[])
+RETURNS integer
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $function$
+  SELECT private.passage_page(private.passage_bout(x.p, p_tous))
+    FROM (SELECT q AS p FROM pg_catalog.unnest(p_tous) WITH ORDINALITY AS u(session_id, student_id, rang, support, famille,
+            edition, debut_ou, debut_rang, fin_ou, fin_rang, actif, maj_le, n) , LATERAL (SELECT p_tous[u.n]) AS z(q)
+           WHERE u.famille = 'coran' ORDER BY u.n LIMIT 1) x;
+$function$;
+
 -- Le dernier arrêt d'un élève avant une séance : dans une famille, ou tous supports confondus (p_famille nul).
 CREATE OR REPLACE FUNCTION private.passage_dernier(p_eleve uuid, p_avant timestamptz, p_famille text DEFAULT NULL)
 RETURNS public.point_seance_passages
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $function$
-  SELECT private.passage_bout(p)
+  SELECT private.passage_bout(p, private.passages_gardes(p.session_id, p.student_id))
     FROM public.point_seance_passages p
     JOIN public.sessions s ON s.id = p.session_id AND s.deleted_at IS NULL
    WHERE p.student_id = p_eleve AND p.actif AND s.started_at < p_avant
@@ -171,7 +191,7 @@ BEGIN
               private.passage_place(p.support, p.edition, p.fin_ou, p.fin_rang) DESC NULLS LAST
      LIMIT 1;
     IF FOUND THEN
-      d := private.passage_bout(d);
+      d := private.passage_bout(d, private.passages_gardes(d.session_id, d.student_id));
     END IF;
   END IF;
   IF d.session_id IS NOT NULL THEN
@@ -205,7 +225,9 @@ DECLARE
 BEGIN
   FOREACH v_f IN ARRAY ARRAY[
     'private.passage_lu(jsonb)', 'private.passage_page(public.point_seance_passages)',
-    'private.passage_bout(public.point_seance_passages)', 'private.passages_eleve(uuid,uuid)', 'private.passage_classe(uuid)',
+    'private.passage_bout(public.point_seance_passages,public.point_seance_passages[])',
+    'private.passages_gardes(uuid,uuid)', 'private.passages_page(public.point_seance_passages[])',
+    'private.passages_eleve(uuid,uuid)', 'private.passage_classe(uuid)',
     'private.passage_dernier(uuid,timestamptz,text)', 'private.passage_propose(uuid,uuid)']::regprocedure[] LOOP
     EXECUTE pg_catalog.format('ALTER FUNCTION %s OWNER TO postgres', v_f);
     EXECUTE pg_catalog.format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', v_f);

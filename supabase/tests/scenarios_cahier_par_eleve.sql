@@ -485,6 +485,36 @@ SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '3'
 SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', pg_catalog.jsonb_build_object(
     'e2', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:61'))), NULL, true) = 'ok', '8.10 envoyé');
 SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '9', '8.10 quand la plupart ont changé, elle suit');
+-- L'enfant de 6 à 9 ans et son tuteur, sur la même leçon « À renforcer ».
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{"e2": "a_renforcer"}', '{}', NULL, true, '{"e2": ["lecture"]}') = 'ok', '8.14 e2 « À renforcer » à s1');
+RESET ROLE;
+UPDATE public.session_participants SET deleted_at = pg_catalog.now()
+ WHERE profile_id = pg_temp.u('e2') AND session_id <> pg_temp.u('s1');
+SELECT pg_temp.moi('e2', 'student', 'f1'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.dit(pg_temp.lecon('e2') #> '{passages,0}') = '2:6-2:61'
+  AND NOT pg_temp.lecon('e2') ? 'reponse' AND NOT pg_temp.lecon('e2') ? 'remarques',
+  '8.15 l''enfant lit sa leçon, jamais « À renforcer » ni la remarque');
+RESET ROLE;
+SELECT pg_temp.moi('t1', 'guardian', 'f1'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.lecon('e2') ->> 'reponse' = 'a_renforcer' AND pg_temp.lecon('e2') -> 'remarques' = '["lecture"]'::jsonb,
+  '8.16 son tuteur les lit');
+RESET ROLE;
+UPDATE public.session_participants SET deleted_at = NULL WHERE profile_id = pg_temp.u('e2');
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+-- La page de la classe : la leçon en deux morceaux, le Coran après un document, plus aucun passage.
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', (SELECT pg_catalog.jsonb_object_agg(k, pg_catalog.jsonb_build_array(
+    pg_temp.pa('coran', '2:6', '2:16'), pg_temp.pa('coran', '2:17', '2:60'), pg_temp.pa('coran', '114:1', '114:6')))
+  FROM pg_catalog.unnest(ARRAY['e1','e2','e3']) k), NULL, true) = 'ok', '8.17 une leçon en deux morceaux');
+SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '9', '8.18 la page est celle du dernier morceau');
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', (SELECT pg_catalog.jsonb_object_agg(k, pg_catalog.jsonb_build_array(
+    pg_temp.pa('doc', ':3', ':4'), pg_temp.pa('coran', '2:6', '2:16')))
+  FROM pg_catalog.unnest(ARRAY['e1','e2','e3']) k), NULL, true) = 'ok', '8.19 un document, puis le Coran');
+SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '3', '8.20 la page du Coran se lit quand même');
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', '{"e1": [], "e2": [], "e3": []}', NULL, true) = 'ok', '8.21 tout est retiré');
+SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') IS NULL, '8.22 l''ancienne page ne reste pas');
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', '{}', NULL, true, '{}', NULL, 7) = 'ok', '8.23 la page écrite à la main, sans passage');
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{"e3": "a_suivi"}', '{}', NULL, true) = 'ok', '8.24 une correction qui n''en parle pas');
+SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '7', '8.25 cette page-là reste');
 -- Deux passages qui se suivent ne font qu'un arrêt.
 SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', pg_catalog.jsonb_build_object(
     'e1', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:10'), pg_temp.pa('coran', '114:1', '114:6'),
