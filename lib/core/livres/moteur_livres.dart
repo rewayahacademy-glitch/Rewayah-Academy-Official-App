@@ -6,7 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderFamily;
 
 import '../config/env.dart';
+import '../livres_classe/place_livre.dart' show fichiersEnCours;
 import '../reseau/service_reseau.dart';
+import '../tc_bibliotheque/carnet_lecture.dart';
+import '../tc_bibliotheque/ma_lecture.dart' show LectureDe;
 import '../video/livekit_session_provider.dart' show moteurSalleProvider;
 import '../video/video_session_provider.dart' show EtatSalle;
 import 'catalogue_livres.dart';
@@ -16,6 +19,7 @@ import 'chargeur_livres.dart';
 import 'livre_tranches.dart';
 import 'polices_livres.dart';
 import 'prechargement_livres.dart';
+import 'ressource_livre.dart';
 
 /// Le chargeur des ressources lourdes : Cache Storage dans le navigateur.
 final Provider<ChargeurLivres> chargeurLivresProvider =
@@ -68,29 +72,38 @@ bool estEnAppel(EtatSalle etat) => switch (etat) {
   EtatSalle.retabli => true,
 };
 
-/// Le prechargement du Coran, au bon moment : ses polices, puis ses livres
-/// entiers (texte et mise en page, tranche par tranche), pour que toute page
-/// s'ouvre ensuite depuis l'appareil, hors ligne compris.
+/// Ce qu'il faut sur l'appareil avant un cours, pour que tout s'ouvre ensuite
+/// sans attendre, hors ligne compris : la police du Coran, les livres de classe
+/// que la personne lit ([fichiersEnCours], quelques fichiers), puis le Coran
+/// entier (texte et mise en page, tranche par tranche). Faux quand il en manque.
+Future<bool> prechargerPourUnCours(Ref ref) async {
+  final ChargeurLivres chargeur = ref.read(chargeurLivresProvider);
+  bool tout = await ref.read(policesLivresProvider).preparer(policesCoran);
+  await ref.read(carnetLectureProvider.notifier).pour(null);
+  final CarnetLecture carnet = ref.read(carnetLectureProvider);
+  for (final RessourceLivre fichier in fichiersEnCours(<LectureDe>[
+    carnet.moi,
+    ...carnet.enfants,
+  ])) {
+    try {
+      await chargeur.obtenir(fichier);
+    } on EchecLivre {
+      tout = false;
+    }
+  }
+  for (final LivreTranches livre in livresDuCoran(
+    madina15: Env.mushaf15LActif,
+  )) {
+    tout = await prechargerLivre(chargeur, livre) && tout;
+  }
+  return tout;
+}
+
+/// Le prechargement avant un cours, au bon moment ([prechargerPourUnCours]).
 final Provider<PrechargementLivres> prechargementLivresProvider =
     Provider<PrechargementLivres>((Ref ref) {
       final PrechargementLivres prechargement = PrechargementLivres(
-        precharger: () async {
-          final bool polices = await ref
-              .read(policesLivresProvider)
-              .preparer(policesCoran);
-          bool livres = true;
-          for (final LivreTranches livre in livresDuCoran(
-            madina15: Env.mushaf15LActif,
-          )) {
-            livres =
-                await prechargerLivre(
-                  ref.read(chargeurLivresProvider),
-                  livre,
-                ) &&
-                livres;
-          }
-          return polices && livres;
-        },
+        precharger: () => prechargerPourUnCours(ref),
         appelEnCours: () =>
             estEnAppel(ref.read(moteurSalleProvider).etatCourant),
         horsLigne: () => ref.read(horsLigneProvider).value ?? false,
@@ -100,10 +113,10 @@ final Provider<PrechargementLivres> prechargementLivresProvider =
       return prechargement;
     });
 
-/// A poser sur un ecran qui montre une seance prevue (Journee de
-/// l'enseignant, accueil de l'eleve) : le Coran (polices, texte, mise en
-/// page) se charge avant la seance, jamais pendant l'appel. Sans effet avant
-/// le premier ecran, donc dans les tests.
+/// A poser sur un ecran qui montre une seance prevue (Journee de l'enseignant,
+/// accueil de l'eleve, accueil de la famille) : les livres qu'on lit et le Coran
+/// se chargent avant la seance, jamais pendant l'appel. Sans effet avant le
+/// premier ecran, donc dans les tests.
 void prechargerLivresAvantSeance(WidgetRef ref) =>
     ref.read(prechargementLivresProvider).avantSeance();
 

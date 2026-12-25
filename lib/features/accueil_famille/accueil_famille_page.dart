@@ -25,6 +25,7 @@ import '../../core/gestion_eleves/classes_attente_foyer.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/livres/moteur_livres.dart' show prechargerLivresAvantSeance;
 import '../../core/magasin/version_magasin.dart';
 import '../../core/mouvement/bascule_etat.dart';
 import '../../core/offres/offre_horaire.dart';
@@ -564,6 +565,8 @@ class _CorpsAccueilA extends ConsumerWidget {
     final AsyncValue<SeanceFamille?> prochaine = ref.watch(
       prochaineSeanceProvider(eleveId),
     );
+    // L'enfant rejoint souvent son cours d'ici : ses livres y sont deja.
+    if (prochaine.value != null) prechargerLivresAvantSeance(ref);
     final AsyncValue<SeanceFamille?> derniere = ref.watch(
       derniereSeanceProvider(eleveId),
     );

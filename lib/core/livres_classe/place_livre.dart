@@ -1,8 +1,39 @@
 import 'package:flutter/foundation.dart';
 
+import '../livres/ressource_livre.dart';
+import '../tc_bibliotheque/ma_lecture.dart';
 import 'catalogue_classe.g.dart';
 import 'livre_classe.dart';
 import 'livre_lu.dart';
+
+/// Les fichiers des livres que ces personnes lisent, dans la taille de chacune :
+/// la partie ou elle en est, et celle d'apres. Un livre jamais ouvert n'en est
+/// pas : avant un cours, l'appareil recoit ces fichiers-la, et rien d'autre.
+Set<RessourceLivre> fichiersEnCours(Iterable<LectureDe> lectures) {
+  final Set<RessourceLivre> fichiers = <RessourceLivre>{};
+  for (final LectureDe l in lectures) {
+    final ReglageLivre reglage =
+        ReglageLivre.depuis(l.mode) ??
+        ReglageLivre(
+          age: AgeLivre.depuis(l.age) ?? AgeLivre.enfants,
+          femme: l.femme ?? false,
+        );
+    for (final PlaceLecture p in l.places.values) {
+      final LivreClasse? livre = LivreClasse.deRessource(p.ressource);
+      final PlaceLivre? place = PlaceLivre.depuis(p.endroit);
+      if (livre == null || place == null) continue;
+      fichiers.addAll(
+        reglage
+            .plan(livre)
+            .ouverts
+            .skipWhile((VoletLivre v) => v.partie != place.partie)
+            .take(2)
+            .map((VoletLivre v) => v.etat.ressource!),
+      );
+    }
+  }
+  return fichiers;
+}
 
 /// Les editions d'avant d'un livre dessine, par partie ([pagesDAvant]).
 typedef EditionsDAvant =

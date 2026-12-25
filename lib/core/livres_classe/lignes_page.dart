@@ -88,10 +88,7 @@ class PageALire {
     for (final OrdreDessin o in page.ordres) {
       // Le fond de la page, et son cadre orne, n'en sont pas.
       if (o is! OrdreRect || o.rect.height > livre.hauteur * 0.9) continue;
-      final int i = cadres.indexWhere(
-        (RRect c) =>
-            _pareil(c.top, o.rect.top) && _pareil(c.bottom, o.rect.bottom),
-      );
+      final int i = cadres.indexWhere((RRect c) => _seSuivent(c, o.rect));
       if (i < 0) {
         cadres.add(o.rect);
       } else {
@@ -102,6 +99,14 @@ class PageALire {
       ..removeWhere((RRect c) => c.width < livre.largeur * _presqueToute)
       ..sort((RRect a, RRect b) => a.height.compareTo(b.height));
   }
+
+  /// Vrai pour deux bandes d'une meme ligne : elles se touchent presque. Deux
+  /// marques de couleur, a ses deux bouts, n'en font pas une.
+  static bool _seSuivent(RRect a, RRect b) =>
+      _pareil(a.top, b.top) &&
+      _pareil(a.bottom, b.bottom) &&
+      a.left - b.right < _marge &&
+      b.left - a.right < _marge;
 
   static RRect _reunir(RRect a, RRect b) {
     final RRect g = a.left <= b.left ? a : b, d = a.right >= b.right ? a : b;
