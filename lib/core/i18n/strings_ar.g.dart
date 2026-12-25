@@ -2075,7 +2075,7 @@ class _Traductions$remboursement$ar extends Traductions$remboursement$fr {
 	@override String dernierJour({required Object date}) => 'آخر يوم للدروس: ⁨${date}⁩.';
 	@override String get pasPayeur => 'لا يطلب الاسترداد إلا من قام بالدفع.';
 	@override String get erreur => 'تعذّرت قراءة ما يمكن رده. أعد المحاولة.';
-	@override String get erreurSuivi => 'تعذّرت قراءة حالة طلبات الاسترداد. أعد المحاولة.';
+	@override String get erreurSuivi => 'تعذّر تحميل جزء من هذه الصفحة. أعد المحاولة.';
 	@override String get sansDonnees => 'تعذّر تحميل ما يمكن رده';
 	@override late final _Traductions$remboursement$journal$ar journal = _Traductions$remboursement$journal$ar._(_root);
 	@override late final _Traductions$remboursement$suivi$ar suivi = _Traductions$remboursement$suivi$ar._(_root);
@@ -25909,16 +25909,16 @@ class _Traductions$admin$finance$pai$ar extends Traductions$admin$finance$pai$fr
 	@override String get annuler => 'إلغاء';
 	@override String get fermer => 'إغلاق';
 	@override String get rembAucun => 'لا توجد دفعة قابلة للاسترداد لهذا الطالب.';
+	@override String get rembRienMaintenant => 'لا يوجد الآن ما يُرد: إحدى الدفعات رُدت بالفعل، أو يجري ردها، أو معترَض عليها لدى البنك.';
 	@override String get rembErreur => 'تعذّر تأكيد الاسترداد. أعد المحاولة: لن يُرسل إلا مرة واحدة.';
-	@override String get rembRefusePhrase => 'رفضه مزوّد الدفع: لم يُرسل شيء. يمكنك المحاولة مرة أخرى.';
-	@override String get rembRefuseTitre => 'رُفض الاسترداد';
+	@override String get rembRefusePhrase => 'رفضه مزوّد الدفع، أو لم يصل جوابه. افتح «استرداد المبلغ» من جديد بعد دقائق، وسيُحتسب فيه ما رُد بالفعل.';
+	@override String get rembRefuseTitre => 'لم يتأكد الاسترداد';
 	@override String get rembEnvoyePhrase => 'سيظهر في رصيد الطالب عندما يؤكده مزوّد الدفع.';
 	@override String get rembEnvoyeTitre => 'أُرسل الاسترداد';
 	@override String rembConfirmer({required Object montant}) => 'استرداد ⁨${montant}⁩';
 	@override String get rembOui => 'نعم، استرداد المبلغ';
 	@override String get rembSansRetour => 'يُرسَل المبلغ إلى مزوّد الدفع، ولا يمكن إلغاء هذا الاسترداد.';
 	@override String rembQuestion({required Object montant, required Object prenom}) => 'استرداد ⁨${montant}⁩ لصالح ⁨${prenom}⁩؟';
-	@override String get rembRien => 'لا شيء يُرد من هذه الدفعة.';
 	@override String get rembRegleGarantie => 'شهر أول مدفوع لطلب موعد ولم يُستعمل: يمكنك رده كاملًا.';
 	@override String get rembRegleInutilise => 'لم يُسدَّد بهذا المبلغ أي شهر بدأ. فإن كان مخصّصًا لشهر قادم، عاد ذلك الشهر مستحق الدفع.';
 	@override String get rembReglePasServi => 'لم يُستعمل هذا المبلغ بعد: يمكنك رده كاملًا.';
@@ -30941,7 +30941,7 @@ class _Traductions$remboursement$demande$prevu$ar extends Traductions$remboursem
 	@override String deuxFois({required Object montant}) => 'لك بموجب العقد ⁨${montant}⁩: الدفعة الزائدة.';
 	@override String mauvaiseSomme({required Object montant}) => 'لك بموجب العقد ⁨${montant}⁩: الفرق بين المقتطع والسعر المتفق عليه.';
 	@override String arret({required Object montant}) => 'لك بموجب العقد ⁨${montant}⁩: رسوم الأشهر المدفوعة التي لم تبدأ.';
-	@override String get autre => 'اكتب ما حدث، فتقرؤه الإدارة ثم تقرّر المبلغ واستمرار الدروس أو توقفها.';
+	@override String get autre => 'اكتب ما حدث، فتقرؤه الإدارة ثم تقرّر هل يُرد إليك مبلغ، وهل تستمر الدروس.';
 }
 
 // Path: remboursement.demande.classe

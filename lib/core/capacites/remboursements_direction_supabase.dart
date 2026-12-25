@@ -7,8 +7,8 @@
 //
 // **Aucun calcul** : le montant propose, son detail et le plafond de la
 // confirmation sont arretes par le serveur. Une RPC absente (migration pas
-// encore appliquee) se dit [CapaciteIndisponible] ; un refus (42501, 22023)
-// remonte tel quel.
+// encore appliquee) se dit [CapaciteIndisponible] ; un refus d'un geste
+// (42501, 22023) se dit `RefusRemboursement` : rien n'est enregistre.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -103,10 +103,9 @@ class RemboursementsDirectionSupabase implements PortRemboursementsDirection {
     required Montant montant,
     required String cle,
   }) async {
-    final Object? id = await appelerFinance(
+    final Object? id = await appelerRemboursement(
       _appel,
       'remboursement_confirmer',
-      _dependance,
       <String, dynamic>{
         'p_commande': commandeId,
         'p_profil': profilId,

@@ -241,7 +241,7 @@ void main() {
           contains(simple(d.calcul.libre)),
         );
         // Il reste une somme a rendre : « Rien a rendre » serait faux.
-        expect(_feuille(tester), isNot(contains(simple(p.rembRien))));
+        expect(_feuille(tester), isNot(contains('Rien à rendre')));
         await toucher(tester, _raison(RaisonRemboursement.autre));
         expect(_ecrit(tester, _somme), isEmpty);
       },
@@ -658,6 +658,77 @@ void main() {
       expect(_paiement('168'), findsNothing);
       expect(serveur.recus('remboursement_prevoir').single, <String, dynamic>{
         'p_paiement': 166,
+      });
+    });
+
+    // Il ne reste rien, et le serveur dit pourquoi : « Aucun paiement a
+    // rembourser » serait faux.
+    group('rien a rendre sur aucun paiement', () {
+      ServeurDirection sansReste(Map<String, dynamic> prevision) =>
+          ServeurDirection(demandes: <Map<String, dynamic>>[])
+            ..paiements = <Object?>[
+              paiementListe(
+                detail: <String, dynamic>{
+                  'deja_rendu_mineur': 5500,
+                  'reste_mineur': 0,
+                },
+              ),
+            ]
+            ..prevision = prevision;
+
+      Future<String> lire(WidgetTester tester, ServeurDirection serveur) async {
+        await ouvrir(tester, serveur);
+        final String lu = _feuille(tester);
+        expect(lu, contains('RWY-4A0AA78A'));
+        expect(lu, isNot(contains(simple(p.rembAucun))));
+        expect(find.byKey(FeuilleRemboursement.cleVide), findsNothing);
+        expect(_agir, findsNothing);
+        expect(find.byKey(FeuilleRemboursement.cleConfirmer), findsNothing);
+        expect(find.text(p.fermer), findsOneWidget);
+        return lu;
+      }
+
+      testWidgets('conteste : la banque retient l’argent, personne ne l’a '
+          'rendu', (WidgetTester tester) async {
+        final String lu = await lire(
+          tester,
+          sansReste(previsionDirection('direction_contestee')),
+        );
+        expect(lu, contains(simple(t.remboursement.demande.causes.contestee)));
+        expect(lu, isNot(contains(simple(p.rembDejaRendu))));
+      });
+
+      testWidgets('conteste, et la suite ne se lit pas : « Deja rendu » ne se '
+          'dit pas non plus', (WidgetTester tester) async {
+        final String lu = await lire(
+          tester,
+          sansReste(previsionDirection('direction_contestee'))
+            ..echecPrevision = Exception('coupe'),
+        );
+        expect(lu, contains(simple(t.remboursement.erreur)));
+        expect(lu, isNot(contains(simple(p.rembDejaRendu))));
+      });
+
+      testWidgets('deja rendu : dit, avec la somme', (
+        WidgetTester tester,
+      ) async {
+        final Map<String, dynamic> prevision = previsionDirection(
+          'direction',
+          champs: <String, dynamic>{
+            'paye': somme(5500),
+            'dejaRendu': somme(5500),
+            'reste': somme(0),
+          },
+        );
+        for (final Object? x in prevision['raisons'] as List<Object?>) {
+          objet(x)
+            ..['possible'] = false
+            ..['cause'] = 'deja_rendu'
+            ..['montant'] = somme(0);
+        }
+        final String lu = await lire(tester, sansReste(prevision));
+        expect(lu, contains(simple(t.remboursement.demande.causes.dejaRendu)));
+        expect(lu, contains('${simple(p.rembDejaRendu)}\n${_argent(5500)}'));
       });
     });
   });

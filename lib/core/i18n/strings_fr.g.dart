@@ -3766,8 +3766,8 @@ class Traductions$remboursement$fr {
 	/// fr: 'Ce qui peut être rendu n'a pas pu être lu. Réessayez.'
 	String get erreur => 'Ce qui peut être rendu n\'a pas pu être lu. Réessayez.';
 
-	/// fr: 'Le suivi de vos remboursements n'a pas pu être lu. Réessayez.'
-	String get erreurSuivi => 'Le suivi de vos remboursements n\'a pas pu être lu. Réessayez.';
+	/// fr: 'Une partie de cette page n'a pas pu être chargée. Réessayez.'
+	String get erreurSuivi => 'Une partie de cette page n\'a pas pu être chargée. Réessayez.';
 
 	/// fr: 'Ce qui peut être rendu n'a pas pu être chargé'
 	String get sansDonnees => 'Ce qui peut être rendu n\'a pas pu être chargé';
@@ -50995,14 +50995,17 @@ class Traductions$admin$finance$pai$fr {
 	/// fr: 'Aucun paiement à rembourser pour cet élève.'
 	String get rembAucun => 'Aucun paiement à rembourser pour cet élève.';
 
+	/// fr: 'Rien à rendre pour l'instant : un paiement est déjà rendu, en cours de remboursement, ou contesté auprès de la banque.'
+	String get rembRienMaintenant => 'Rien à rendre pour l\'instant : un paiement est déjà rendu, en cours de remboursement, ou contesté auprès de la banque.';
+
 	/// fr: 'Le remboursement n'a pas pu être confirmé. Réessayez : il ne partira qu'une fois.'
 	String get rembErreur => 'Le remboursement n\'a pas pu être confirmé. Réessayez : il ne partira qu\'une fois.';
 
-	/// fr: 'Le prestataire de paiement l'a refusé : rien n'est parti. Vous pouvez réessayer.'
-	String get rembRefusePhrase => 'Le prestataire de paiement l\'a refusé : rien n\'est parti. Vous pouvez réessayer.';
+	/// fr: 'Le prestataire de paiement l'a refusé, ou sa réponse n'est pas arrivée. Rouvrez « Rembourser » dans quelques minutes : ce qui est déjà rendu y sera compté.'
+	String get rembRefusePhrase => 'Le prestataire de paiement l\'a refusé, ou sa réponse n\'est pas arrivée. Rouvrez « Rembourser » dans quelques minutes : ce qui est déjà rendu y sera compté.';
 
-	/// fr: 'Remboursement refusé'
-	String get rembRefuseTitre => 'Remboursement refusé';
+	/// fr: 'Remboursement non confirmé'
+	String get rembRefuseTitre => 'Remboursement non confirmé';
 
 	/// fr: 'Il apparaîtra au solde de l'élève quand le prestataire de paiement l'aura confirmé.'
 	String get rembEnvoyePhrase => 'Il apparaîtra au solde de l\'élève quand le prestataire de paiement l\'aura confirmé.';
@@ -51021,9 +51024,6 @@ class Traductions$admin$finance$pai$fr {
 
 	/// fr: 'Rembourser {montant} à {prenom} ?'
 	String rembQuestion({required Object montant, required Object prenom}) => 'Rembourser ${montant} à ${prenom} ?';
-
-	/// fr: 'Rien à rendre sur ce paiement.'
-	String get rembRien => 'Rien à rendre sur ce paiement.';
 
 	/// fr: 'Premier mois payé pour une demande de créneau, jamais utilisé : vous pouvez le rendre en entier.'
 	String get rembRegleGarantie => 'Premier mois payé pour une demande de créneau, jamais utilisé : vous pouvez le rendre en entier.';
@@ -57018,8 +57018,8 @@ class Traductions$remboursement$demande$prevu$fr {
 	/// fr: '{montant} prévus par le contrat : les mois payés qui n'ont pas commencé.'
 	String arret({required Object montant}) => '${montant} prévus par le contrat : les mois payés qui n\'ont pas commencé.';
 
-	/// fr: 'Écrivez ce qui s'est passé : la direction lit, puis décide de la somme et de la suite des cours.'
-	String get autre => 'Écrivez ce qui s\'est passé : la direction lit, puis décide de la somme et de la suite des cours.';
+	/// fr: 'Écrivez ce qui s'est passé : la direction lit, puis décide si une somme est rendue, et si les cours continuent.'
+	String get autre => 'Écrivez ce qui s\'est passé : la direction lit, puis décide si une somme est rendue, et si les cours continuent.';
 }
 
 // Path: remboursement.demande.classe

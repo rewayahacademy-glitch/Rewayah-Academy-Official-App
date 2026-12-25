@@ -1982,7 +1982,7 @@ class _Traductions$remboursement$en extends Traductions$remboursement$fr {
 	@override String dernierJour({required Object date}) => 'Last day of lessons: ${date}.';
 	@override String get pasPayeur => 'Only the person who paid can request a refund.';
 	@override String get erreur => 'We could not load what can be refunded. Try again.';
-	@override String get erreurSuivi => 'We could not load the status of your refunds. Try again.';
+	@override String get erreurSuivi => 'Part of this page could not be loaded. Try again.';
 	@override String get sansDonnees => 'We could not load what can be refunded';
 	@override late final _Traductions$remboursement$journal$en journal = _Traductions$remboursement$journal$en._(_root);
 	@override late final _Traductions$remboursement$suivi$en suivi = _Traductions$remboursement$suivi$en._(_root);
@@ -24773,16 +24773,16 @@ class _Traductions$admin$finance$pai$en extends Traductions$admin$finance$pai$fr
 	@override String get annuler => 'Cancel';
 	@override String get fermer => 'Close';
 	@override String get rembAucun => 'No payment to refund for this student.';
+	@override String get rembRienMaintenant => 'Nothing to refund for now: a payment has already been refunded, is being refunded, or is disputed with the bank.';
 	@override String get rembErreur => 'The refund could not be confirmed. Try again: it will go out only once.';
-	@override String get rembRefusePhrase => 'The payment provider refused it: nothing went out. You can try again.';
-	@override String get rembRefuseTitre => 'Refund refused';
+	@override String get rembRefusePhrase => 'The payment provider refused it, or its answer did not arrive. Open “Refund” again in a few minutes: anything already refunded will be counted.';
+	@override String get rembRefuseTitre => 'Refund not confirmed';
 	@override String get rembEnvoyePhrase => 'It will appear in the student\'s balance once the payment provider has confirmed it.';
 	@override String get rembEnvoyeTitre => 'Refund sent';
 	@override String rembConfirmer({required Object montant}) => 'Refund ${montant}';
 	@override String get rembOui => 'Yes, refund';
 	@override String get rembSansRetour => 'The money goes to the payment provider, and this refund cannot be cancelled.';
 	@override String rembQuestion({required Object montant, required Object prenom}) => 'Refund ${montant} to ${prenom}?';
-	@override String get rembRien => 'Nothing to give back on this payment.';
 	@override String get rembRegleGarantie => 'First month paid for a slot request, never used: you can refund it in full.';
 	@override String get rembRegleInutilise => 'This money has not paid for any month that has started. If it was meant for a later month, that month will be due again.';
 	@override String get rembReglePasServi => 'This money has not been used yet: you can refund it in full.';
@@ -27914,7 +27914,7 @@ class _Traductions$remboursement$demande$prevu$en extends Traductions$remboursem
 	@override String deuxFois({required Object montant}) => '${montant} under the agreement: the extra payment.';
 	@override String mauvaiseSomme({required Object montant}) => '${montant} under the agreement: the difference from the agreed price.';
 	@override String arret({required Object montant}) => '${montant} under the agreement: the months you paid for that have not started.';
-	@override String get autre => 'Tell us what happened. The management reads it, then decides on the amount and whether lessons continue.';
+	@override String get autre => 'Tell us what happened. The management reads it, then decides whether anything is refunded and whether lessons continue.';
 }
 
 // Path: remboursement.demande.classe

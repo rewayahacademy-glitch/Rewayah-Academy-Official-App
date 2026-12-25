@@ -309,7 +309,8 @@ class SuiviDemandes {
 }
 
 /// Une lecture des demandes qui a manque se dit au-dessus des paiements, avec
-/// de quoi relire : sans elle, une demande en cours semblerait perdue.
+/// de quoi relire : sans elle, une demande en cours semblerait perdue. Presque
+/// personne n'en a une : la phrase ne parle pas de remboursement.
 class SuiviIllisible extends ConsumerWidget {
   /// Cree la phrase.
   const SuiviIllisible({super.key});

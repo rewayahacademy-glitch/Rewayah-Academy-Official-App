@@ -134,15 +134,16 @@ enum IssueRemboursement {
   /// Deja passe aux ecritures.
   rembourse,
 
-  /// Le prestataire a refuse ; rien n'est parti.
+  /// L'envoi est note comme refuse. Une base d'avant le note aussi quand la
+  /// reponse du prestataire s'est perdue.
   refuse,
 }
 
 /// Les remboursements decides par la direction.
 ///
-/// [decider] et [rendre] jettent `RefusRemboursement` quand le serveur refuse
-/// (rien n'a change) ; toute autre erreur laisse l'issue inconnue : la meme
-/// cle rend alors la meme demande.
+/// [confirmer], [decider] et [rendre] jettent `RefusRemboursement` quand le
+/// serveur refuse (rien n'a change) ; toute autre erreur laisse l'issue
+/// inconnue : la meme cle rend alors la meme demande.
 abstract interface class PortRemboursementsDirection {
   /// Les eleves qui ont au moins un paiement remboursable : la capacite du
   /// serveur qui montre « Rembourser » sur leur ligne.

@@ -299,6 +299,13 @@ class ServeurDirection {
   List<Object?> paiementsDAvant =
       reponsesServeur()['paiements_avant'] as List<Object?>;
 
+  /// Un compte du comptable : le serveur lui ferme tout ce qui rend de l'argent,
+  /// et sa liste de demandes est vide.
+  bool comptable = false;
+
+  /// Ce que lance `remboursement_confirmer`, ou `null`.
+  Exception? echecConfirmation;
+
   /// Ce que lance la prochaine lecture des demandes, ou `null`.
   Exception? echecListe;
 
@@ -391,12 +398,17 @@ class ServeurDirection {
       message: 'absente',
       code: 'PGRST202',
     );
+    if (comptable && fonction != 'finance_validations_lister') {
+      throw baseDAvant && p.containsKey('p_tout')
+          ? absente
+          : refusBase('42501');
+    }
     switch (fonction) {
       case 'finance_validations_lister':
         if (echecListe case final Exception e) throw e;
         return jsonDecode(
           jsonEncode(<Object?>[
-            if (!baseDAvant)
+            if (!baseDAvant && !comptable)
               for (final Map<String, dynamic> d in demandes)
                 if ((p['p_nature'] == null || p['p_nature'] == d['nature']) &&
                     (p['p_objet'] == null || p['p_objet'] == d['objetId']))
@@ -412,6 +424,7 @@ class ServeurDirection {
         if (echecPaiements case final Exception e) throw e;
         return jsonDecode(jsonEncode(baseDAvant ? paiementsDAvant : paiements));
       case 'remboursement_confirmer':
+        if (echecConfirmation case final Exception e) throw e;
         return 'r-avant';
     }
     if (baseDAvant) throw absente;

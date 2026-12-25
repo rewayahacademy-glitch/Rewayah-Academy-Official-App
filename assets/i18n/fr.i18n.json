@@ -9300,16 +9300,16 @@
         "annuler": "Annuler",
         "fermer": "Fermer",
         "rembAucun": "Aucun paiement à rembourser pour cet élève.",
+        "rembRienMaintenant": "Rien à rendre pour l'instant\u00a0: un paiement est déjà rendu, en cours de remboursement, ou contesté auprès de la banque.",
         "rembErreur": "Le remboursement n'a pas pu être confirmé. Réessayez\u00a0: il ne partira qu'une fois.",
-        "rembRefusePhrase": "Le prestataire de paiement l'a refusé\u00a0: rien n'est parti. Vous pouvez réessayer.",
-        "rembRefuseTitre": "Remboursement refusé",
+        "rembRefusePhrase": "Le prestataire de paiement l'a refusé, ou sa réponse n'est pas arrivée. Rouvrez «\u00a0Rembourser\u00a0» dans quelques minutes\u00a0: ce qui est déjà rendu y sera compté.",
+        "rembRefuseTitre": "Remboursement non confirmé",
         "rembEnvoyePhrase": "Il apparaîtra au solde de l'élève quand le prestataire de paiement l'aura confirmé.",
         "rembEnvoyeTitre": "Remboursement envoyé",
         "rembConfirmer": "Rembourser {montant}",
         "rembOui": "Oui, rembourser",
         "rembSansRetour": "L'argent part chez le prestataire de paiement, et ce remboursement ne s'annule pas.",
         "rembQuestion": "Rembourser {montant} à {prenom}\u00a0?",
-        "rembRien": "Rien à rendre sur ce paiement.",
         "rembRegleGarantie": "Premier mois payé pour une demande de créneau, jamais utilisé\u00a0: vous pouvez le rendre en entier.",
         "rembRegleInutilise": "Cet argent n'a encore payé aucun mois commencé. S'il était prévu pour un mois à venir, ce mois redeviendra à payer.",
         "rembReglePasServi": "Cet argent n'a pas encore servi\u00a0: vous pouvez le rendre en entier.",
@@ -15157,7 +15157,7 @@
     "dernierJour": "Dernier jour des cours\u00a0: {date}.",
     "pasPayeur": "Seule la personne qui a payé peut demander un remboursement.",
     "erreur": "Ce qui peut être rendu n'a pas pu être lu. Réessayez.",
-    "erreurSuivi": "Le suivi de vos remboursements n'a pas pu être lu. Réessayez.",
+    "erreurSuivi": "Une partie de cette page n'a pas pu être chargée. Réessayez.",
     "sansDonnees": "Ce qui peut être rendu n'a pas pu être chargé",
     "journal": {
       "offert": "Offert par l'académie",
@@ -15201,7 +15201,7 @@
         "deuxFois": "{montant} prévus par le contrat\u00a0: le paiement en trop.",
         "mauvaiseSomme": "{montant} prévus par le contrat\u00a0: la différence avec le prix convenu.",
         "arret": "{montant} prévus par le contrat\u00a0: les mois payés qui n'ont pas commencé.",
-        "autre": "Écrivez ce qui s'est passé\u00a0: la direction lit, puis décide de la somme et de la suite des cours."
+        "autre": "Écrivez ce qui s'est passé\u00a0: la direction lit, puis décide si une somme est rendue, et si les cours continuent."
       },
       "classe": {
         "sort": "Les cours {dePrenom} s'arrêtent dès que la direction accepte.",

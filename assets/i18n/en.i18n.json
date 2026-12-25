@@ -9207,16 +9207,16 @@
         "annuler": "Cancel",
         "fermer": "Close",
         "rembAucun": "No payment to refund for this student.",
+        "rembRienMaintenant": "Nothing to refund for now: a payment has already been refunded, is being refunded, or is disputed with the bank.",
         "rembErreur": "The refund could not be confirmed. Try again: it will go out only once.",
-        "rembRefusePhrase": "The payment provider refused it: nothing went out. You can try again.",
-        "rembRefuseTitre": "Refund refused",
+        "rembRefusePhrase": "The payment provider refused it, or its answer did not arrive. Open “Refund” again in a few minutes: anything already refunded will be counted.",
+        "rembRefuseTitre": "Refund not confirmed",
         "rembEnvoyePhrase": "It will appear in the student's balance once the payment provider has confirmed it.",
         "rembEnvoyeTitre": "Refund sent",
         "rembConfirmer": "Refund {montant}",
         "rembOui": "Yes, refund",
         "rembSansRetour": "The money goes to the payment provider, and this refund cannot be cancelled.",
         "rembQuestion": "Refund {montant} to {prenom}?",
-        "rembRien": "Nothing to give back on this payment.",
         "rembRegleGarantie": "First month paid for a slot request, never used: you can refund it in full.",
         "rembRegleInutilise": "This money has not paid for any month that has started. If it was meant for a later month, that month will be due again.",
         "rembReglePasServi": "This money has not been used yet: you can refund it in full.",
@@ -15169,7 +15169,7 @@
     "dernierJour": "Last day of lessons: {date}.",
     "pasPayeur": "Only the person who paid can request a refund.",
     "erreur": "We could not load what can be refunded. Try again.",
-    "erreurSuivi": "We could not load the status of your refunds. Try again.",
+    "erreurSuivi": "Part of this page could not be loaded. Try again.",
     "sansDonnees": "We could not load what can be refunded",
     "journal": {
       "offert": "Covered by the academy",
@@ -15213,7 +15213,7 @@
         "deuxFois": "{montant} under the agreement: the extra payment.",
         "mauvaiseSomme": "{montant} under the agreement: the difference from the agreed price.",
         "arret": "{montant} under the agreement: the months you paid for that have not started.",
-        "autre": "Tell us what happened. The management reads it, then decides on the amount and whether lessons continue."
+        "autre": "Tell us what happened. The management reads it, then decides whether anything is refunded and whether lessons continue."
       },
       "classe": {
         "sort": "{dePrenom}'s lessons stop as soon as the management accepts.",

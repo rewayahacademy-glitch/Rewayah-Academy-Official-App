@@ -6,7 +6,10 @@
 //   n'est calcule ici) ;
 // - un double toucher sur « Rembourser » ne confirme et n'envoie qu'une fois ;
 //   « Reessayer » apres une coupure rejoue la meme cle et la meme demande ;
-// - un paiement refuse par le prestataire le dit ;
+// - un envoi note comme refuse se dit sans affirmer que rien n'est parti, et ne
+//   se rejoue pas d'ici ;
+// - un refus du serveur dit pourquoi : la somme se relit, et « Rembourser 0 »
+//   n'existe pas ;
 // - l'adaptateur Supabase decode la reponse du serveur.
 
 import 'dart:async';
@@ -234,6 +237,52 @@ Future<void> _oui(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// L'adaptateur de l'application, branche sur [s].
+RemboursementsDirectionSupabase source(ServeurDirection s) =>
+    RemboursementsDirectionSupabase.avecAppels(s.appeler, s.envoyer);
+
+/// Un paiement tel que la base d'avant le rend : elle ne le nomme pas, et
+/// [rendu] y compte ensemble l'argent rendu et celui que la banque retient.
+Map<String, dynamic> _avant({
+  int propose = 4500,
+  int rendu = 0,
+  String commande = 'c1',
+  String payeLe = '2026-12-20T09:00:00+00:00',
+}) => <String, dynamic>{
+  'commande_id': commande,
+  'reference': 'RWY-ES000001',
+  'paye_le': payeLe,
+  'devise': 'USD',
+  'paye_mineur': 5500,
+  'montant_propose_mineur': propose,
+  'detail': <String, dynamic>{
+    'regle': 'delai',
+    'delai_jours': 14,
+    'politique': 'v2.2.0',
+    'devise': 'USD',
+    'paye_mineur': 5500,
+    'montant_mineur': propose,
+    'deja_rendu_mineur': rendu,
+    'en_cours_mineur': 0,
+    'mois_commences': 0,
+    'prix_mensuel_mineur': 5500,
+    'prix_seance_mineur': 0,
+    'seances_suivies': 0,
+    'seances_deduites_mineur': 0,
+    'jours_depuis_paiement': 0,
+  },
+};
+
+/// La base d'avant, avec ces [paiements].
+ServeurDirection _baseDAvant([List<Object?>? paiements]) =>
+    ServeurDirection(demandes: <Map<String, dynamic>>[])
+      ..baseDAvant = true
+      ..eleves = <String>['e2']
+      ..paiementsDAvant = paiements ?? <Object?>[_avant()];
+
+/// Un montant tel que l'ecran l'ecrit.
+String _argent(int mineur) => formaterMontant(Montant(mineur, 'USD'));
+
 void main() {
   testWidgets(
     'le menu « Rembourser » n existe que pour un eleve remboursable',
@@ -319,18 +368,219 @@ void main() {
     expect(find.byKey(FeuilleRemboursement.cleEnvoye), findsOneWidget);
   });
 
-  testWidgets('refuse par le prestataire : dit, rien n est parti', (
+  // La base note « refuse » aussi quand la reponse du prestataire s'est perdue ;
+  // et la meme cle y rend la meme demande, deja close : « Reessayer » ne ferait
+  // rien.
+  testWidgets('un envoi note comme refuse : ce qu on sait, et « Fermer » seul', (
     WidgetTester tester,
   ) async {
-    final _Remboursements port = _Remboursements(
-      issues: <Object>[IssueRemboursement.refuse],
-    );
-    await _monter(tester, _hote(_Port(), remboursements: port));
+    final p = t.admin.finance.pai;
+    final ServeurDirection serveur = _baseDAvant()
+      ..suites = <EnvoiServeur>[EnvoiServeur.refuse, EnvoiServeur.envoye];
+    await _monter(tester, _hote(_Port(), remboursements: source(serveur)));
     await _ouvrirFeuille(tester);
     await tester.tap(find.byKey(FeuilleRemboursement.cleConfirmer));
     await tester.pumpAndSettle();
     await _oui(tester);
-    expect(find.text(t.admin.finance.pai.rembRefusePhrase), findsOneWidget);
+    expect(find.byKey(FeuilleRemboursement.cleNonConfirme), findsOneWidget);
+    expect(find.text(p.rembRefuseTitre), findsOneWidget);
+    expect(find.text(p.rembRefusePhrase), findsOneWidget);
+    expect(find.byKey(FeuilleRemboursement.cleConfirmer), findsNothing);
+    expect(find.text(p.reessayer), findsNothing);
+    await tester.tap(find.text(p.fermer));
+    await tester.pumpAndSettle();
+    // Rouverte, la feuille relit les paiements et tire une autre cle : c'est un
+    // autre remboursement, que la direction confirme a son tour.
+    await _ouvrirFeuille(tester);
+    expect(find.byKey(FeuilleRemboursement.cleNonConfirme), findsNothing);
+    await tester.tap(find.byKey(FeuilleRemboursement.cleConfirmer));
+    await tester.pumpAndSettle();
+    await _oui(tester);
+    expect(find.byKey(FeuilleRemboursement.cleEnvoye), findsOneWidget);
+    expect(<Object?>{
+      for (final Map<String, dynamic> x in serveur.recus(
+        'remboursement_confirmer',
+      ))
+        x['p_cle'],
+    }, hasLength(2));
+  });
+
+  group('la base d’avant refuse de rendre : rien ne part, et c’est dit', () {
+    final m = t.remboursement.direction.manque;
+    final p = t.admin.finance.pai;
+    final Finder bouton = find.byKey(FeuilleRemboursement.cleConfirmer);
+
+    /// La direction dit oui, et le serveur refuse [code] ; la relecture rend
+    /// alors [ensuite], ou ce qu'elle rendait.
+    Future<ServeurDirection> refuser(
+      WidgetTester tester,
+      String code, {
+      List<Object?>? ensuite,
+      bool relectureCoupee = false,
+    }) async {
+      final ServeurDirection serveur = _baseDAvant();
+      await _monter(tester, _hote(_Port(), remboursements: source(serveur)));
+      await _ouvrirFeuille(tester);
+      await tester.tap(bouton);
+      await tester.pumpAndSettle();
+      serveur.echecConfirmation = refusBase(code);
+      if (ensuite != null) serveur.paiementsDAvant = ensuite;
+      if (relectureCoupee) serveur.echecPaiements = Exception('coupe');
+      await _oui(tester);
+      expect(serveur.envois, isEmpty);
+      // Le serveur a repondu : rien n'est « peut-etre » parti.
+      expect(find.text(p.rembErreur), findsNothing);
+      expect(find.text(p.reessayer), findsNothing);
+      return serveur;
+    }
+
+    testWidgets('la somme a change : la nouvelle se lit, et se confirme', (
+      WidgetTester tester,
+    ) async {
+      final ServeurDirection serveur = await refuser(
+        tester,
+        '22023',
+        ensuite: <Object?>[_avant(propose: 2000, rendu: 2500)],
+      );
+      expect(find.text(m.sommeChangee), findsOneWidget);
+      expect(find.text(p.rembConfirmer(montant: _argent(2000))), findsWidgets);
+      serveur.echecConfirmation = null;
+      await tester.tap(bouton);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(p.rembQuestion(montant: _argent(2000), prenom: 'Bilal')),
+        findsWidgets,
+      );
+      await _oui(tester);
+      expect(serveur.recus('remboursement_confirmer').last['p_montant'], 2000);
+      expect(serveur.envois, <String>['r-avant']);
+      expect(find.byKey(FeuilleRemboursement.cleEnvoye), findsOneWidget);
+      expect(find.text(m.sommeChangee), findsNothing);
+    });
+
+    testWidgets('il ne reste rien : dit, aucun « Rembourser 0 »', (
+      WidgetTester tester,
+    ) async {
+      await refuser(
+        tester,
+        '22023',
+        ensuite: <Object?>[_avant(propose: 0, rendu: 5500)],
+      );
+      expect(find.text(m.plusRien), findsOneWidget);
+      expect(bouton, findsNothing);
+      expect(find.text(p.fermer), findsOneWidget);
+      // Rendu, ou retenu par la banque : cette base ne le dit pas.
+      expect(find.text(p.rembDejaRendu), findsNothing);
+    });
+
+    testWidgets('la somme n’a pas change : rien n’est enregistre', (
+      WidgetTester tester,
+    ) async {
+      await refuser(tester, '22023');
+      expect(find.text(m.panne), findsOneWidget);
+      expect(find.text(p.rembConfirmer(montant: _argent(4500))), findsWidgets);
+    });
+
+    testWidgets('la relecture est coupee : rien n’est enregistre', (
+      WidgetTester tester,
+    ) async {
+      await refuser(tester, '22023', relectureCoupee: true);
+      expect(find.text(m.panne), findsOneWidget);
+      expect(bouton, findsOneWidget);
+    });
+
+    testWidgets('un compte qui n’en a plus le droit : dit, sans bouton', (
+      WidgetTester tester,
+    ) async {
+      await refuser(tester, '42501');
+      expect(find.text(m.acces), findsOneWidget);
+      expect(bouton, findsNothing);
+      expect(find.text(p.fermer), findsOneWidget);
+    });
+  });
+
+  testWidgets('une coupure pendant la confirmation : la meme cle repart', (
+    WidgetTester tester,
+  ) async {
+    final p = t.admin.finance.pai;
+    final ServeurDirection serveur = _baseDAvant()
+      ..echecConfirmation = TimeoutException('sans reponse');
+    await _monter(tester, _hote(_Port(), remboursements: source(serveur)));
+    await _ouvrirFeuille(tester);
+    final Finder bouton = find.byKey(FeuilleRemboursement.cleConfirmer);
+    await tester.tap(bouton);
+    await tester.pumpAndSettle();
+    await _oui(tester);
+    expect(find.text(p.rembErreur), findsOneWidget);
+    expect(find.text(p.reessayer), findsOneWidget);
+    expect(serveur.envois, isEmpty);
+    serveur.echecConfirmation = null;
+    await tester.tap(bouton);
+    await tester.pumpAndSettle();
+    await _oui(tester);
+    final List<Map<String, dynamic>> recus = serveur.recus(
+      'remboursement_confirmer',
+    );
+    expect(recus, hasLength(2));
+    expect(recus.last, recus.first);
+    expect(serveur.envois, <String>['r-avant']);
+  });
+
+  group('rien a rendre sur une base d’avant : dit, et « Fermer » seul', () {
+    for (final (String cas, List<Object?> paiements, String Function() dit)
+        in <(String, List<Object?>, String Function())>[
+          ('aucun paiement', <Object?>[], () => t.admin.finance.pai.rembAucun),
+          (
+            'le contrat ne prevoit rien',
+            <Object?>[_avant(propose: 0)],
+            () => t.admin.finance.pai.rembAucun,
+          ),
+          (
+            'deja rendu, ou conteste aupres de la banque',
+            <Object?>[_avant(propose: 0, rendu: 5500)],
+            () => t.admin.finance.pai.rembRienMaintenant,
+          ),
+        ]) {
+      testWidgets(cas, (WidgetTester tester) async {
+        final p = t.admin.finance.pai;
+        final ServeurDirection serveur = _baseDAvant(paiements);
+        await _monter(tester, _hote(_Port(), remboursements: source(serveur)));
+        await _ouvrirFeuille(tester);
+        expect(
+          find.descendant(
+            of: find.byKey(FeuilleRemboursement.cleVide),
+            matching: find.text(dit()),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(FeuilleRemboursement.cleConfirmer), findsNothing);
+        expect(find.text(p.rembDejaRendu), findsNothing);
+        expect(find.text(p.fermer), findsOneWidget);
+      });
+    }
+  });
+
+  testWidgets('plusieurs paiements sur une base d’avant : tous se montrent, le '
+      'plus recent d’abord choisi', (WidgetTester tester) async {
+    final ServeurDirection serveur = _baseDAvant(<Object?>[
+      for (int i = 1; i <= 6; i++)
+        _avant(
+          commande: 'c$i',
+          payeLe: '2026-${(13 - i).toString().padLeft(2, '0')}-02T09:00:00Z',
+        ),
+    ]);
+    await _monter(tester, _hote(_Port(), remboursements: source(serveur)));
+    await _ouvrirFeuille(tester);
+    for (int i = 1; i <= 6; i++) {
+      expect(find.byKey(FeuilleRemboursement.clePaiement('c$i')), findsOne);
+    }
+    expect(find.byKey(FeuilleRemboursement.clePlusAnciens), findsNothing);
+    for (final RaisonRemboursement x in RaisonRemboursement.values) {
+      expect(find.byKey(FeuilleRemboursement.cleRaison(x)), findsNothing);
+    }
+    // Ouvrir et lire n'a rien ecrit.
+    expect(serveur.recus('remboursement_confirmer'), isEmpty);
+    expect(serveur.envois, isEmpty);
   });
 
   testWidgets('sans « Oui, rembourser », aucun appel au serveur : Annuler '
@@ -591,9 +841,6 @@ void main() {
   });
 
   group('adaptateur, remboursements avec une raison', () {
-    RemboursementsDirectionSupabase source(ServeurDirection s) =>
-        RemboursementsDirectionSupabase.avecAppels(s.appeler, s.envoyer);
-
     test('tous les paiements sont demandes, notes a la main compris', () async {
       final ServeurDirection serveur = ServeurDirection();
       final RemboursementsDirectionSupabase a = source(serveur);

@@ -14,7 +14,8 @@
 // Une base d'avant ne connait pas les raisons : la direction y confirme la somme
 // que le serveur propose, puis l'application l'envoie, comme avant. Une cle par
 // feuille : un double toucher, ou « Reessayer » apres une coupure, ne rembourse
-// jamais deux fois.
+// jamais deux fois. Un envoi note comme refuse ne se rejoue pas d'ici : la meme
+// cle rendrait la meme demande, deja close.
 //
 // Etats : chargement, contenu, vide (« Aucun paiement a rembourser »), erreur,
 // hors ligne.
@@ -152,12 +153,22 @@ class RemboursementDirect extends GesteRemboursement {
   /// Les paiements, tels qu'ils se lisent.
   AsyncValue<List<PaiementRemboursable>> get paiementsLus => _lus;
 
-  /// Ceux dont il reste une somme a rendre, le plus recent d'abord.
-  List<PaiementRemboursable> get paiements => <PaiementRemboursable>[
-    for (final PaiementRemboursable x
-        in _lus.value ?? const <PaiementRemboursable>[])
-      if (x.remboursable) x,
-  ];
+  /// Ceux dont il reste une somme a rendre, le plus recent d'abord. Quand il n'y
+  /// en a aucun, ceux dont le serveur dit pourquoi : deja rendu, en route,
+  /// conteste aupres de la banque. Une base d'avant ne le dit pas.
+  List<PaiementRemboursable> get paiements {
+    final List<PaiementRemboursable> lus =
+        _lus.value ?? const <PaiementRemboursable>[];
+    final List<PaiementRemboursable> aRendre = <PaiementRemboursable>[
+      for (final PaiementRemboursable x in lus)
+        if (x.remboursable) x,
+    ];
+    if (aRendre.isNotEmpty) return aRendre;
+    return <PaiementRemboursable>[
+      for (final PaiementRemboursable x in lus)
+        if (x.paiementId != null) x,
+    ];
+  }
 
   String? _cleChoisie;
 
@@ -368,10 +379,13 @@ class RemboursementDirect extends GesteRemboursement {
   /// Vrai quand le serveur ne connait pas encore les raisons.
   bool get sansRaison => choisi != null && choisi!.paiementId == null;
 
-  /// Vrai quand cet envoi est parti.
-  bool get partiSansRaison =>
-      issueSansRaison == IssueRemboursement.envoye ||
-      issueSansRaison == IssueRemboursement.rembourse;
+  /// Vrai quand un appui a un sens sur une base d'avant : une somme a rendre, ou
+  /// une reponse qui n'est pas arrivee.
+  bool get peutRendreSansRaison =>
+      sansRaison &&
+      !fermee &&
+      issueSansRaison == null &&
+      (inconnue || choisi!.remboursable);
 
   /// Rend la somme que le serveur propose pour [paiement].
   ///
@@ -401,7 +415,9 @@ class RemboursementDirect extends GesteRemboursement {
     }
     enCours = true;
     inconnue = false;
-    issueSansRaison = null;
+    message = null;
+    // La feuille reste sur ce paiement, meme s'il n'y a plus rien a en rendre.
+    _cleChoisie = paiement.cle;
     notifyListeners();
     final PortRemboursementsDirection port = _portee.read(
       portRemboursementsDirectionProvider,
@@ -414,16 +430,47 @@ class RemboursementDirect extends GesteRemboursement {
         montant: paiement.propose,
         cle: _cleSansRaison,
       );
-      final IssueRemboursement issue = await port.envoyer(envoi);
-      issueSansRaison = issue;
+      issueSansRaison = await port.envoyer(envoi);
       change = true;
-      if (issue == IssueRemboursement.refuse) _envoiSansRaison = null;
+    } on RefusRemboursement catch (e) {
+      await _refuserSansRaison(e, paiement);
     } on Object {
       inconnue = true;
     } finally {
       enCours = false;
       relireRemboursements(_portee);
-      if (!libere) notifyListeners();
+      if (!libere) {
+        if (!inconnue) auRepos();
+        notifyListeners();
+      }
+    }
+  }
+
+  /// Le serveur a refuse de rendre [paiement] : rien n'est enregistre. La somme a
+  /// pu changer depuis l'ouverture : elle est relue, et rien ne part sans que la
+  /// direction l'ait lue.
+  Future<void> _refuserSansRaison(
+    RefusRemboursement e,
+    PaiementRemboursable paiement,
+  ) async {
+    final m = t.remboursement.direction.manque;
+    if (e.motif == MotifRefusRemboursement.acces) {
+      message = m.acces;
+      fermee = true;
+      return;
+    }
+    message = m.panne;
+    if (libere) return;
+    try {
+      final List<PaiementRemboursable> lus = await _portee.refresh(
+        paiementsRemboursablesProvider(profilId).future,
+      );
+      for (final PaiementRemboursable x in lus) {
+        if (x.cle != paiement.cle || x.propose == paiement.propose) continue;
+        message = x.remboursable ? m.sommeChangee : m.plusRien;
+      }
+    } on Object {
+      // La somme ne se relit pas non plus : « dans un moment » reste vrai.
     }
   }
 
@@ -451,6 +498,11 @@ class FeuilleRemboursement extends ConsumerStatefulWidget {
 
   /// La cle du bandeau « Remboursement envoye », sur une base d'avant.
   static const Key cleEnvoye = ValueKey<String>('remboursement-envoye');
+
+  /// La cle du bandeau d'un envoi note comme refuse, sur une base d'avant.
+  static const Key cleNonConfirme = ValueKey<String>(
+    'remboursement-non-confirme',
+  );
 
   /// La cle de l'etat vide.
   static const Key cleVide = ValueKey<String>('remboursement-vide');
@@ -538,9 +590,15 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
     }
     final PaiementRemboursable? choisi = g.choisi;
     if (choisi == null) {
+      final p = t.admin.finance.pai;
+      // Une base d'avant compte ensemble l'argent rendu et celui que la banque
+      // retient : la phrase vaut pour les deux.
+      final bool sorti = lus.requireValue.any(
+        (PaiementRemboursable x) => x.dejaRendu != null,
+      );
       return EmptyState(
         key: FeuilleRemboursement.cleVide,
-        message: t.admin.finance.pai.rembAucun,
+        message: sorti ? p.rembRienMaintenant : p.rembAucun,
         registre: RegistreVide.subi,
       );
     }
@@ -550,7 +608,7 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
       children: <Widget>[
         ..._cartes(g.paiements, choisi),
         ..._detail(context, choisi),
-        if (g.sansRaison) ...<Widget>[Ecart.vLg, ..._issue()] else ...<Widget>[
+        if (g.sansRaison) ...<Widget>[Ecart.vLg, ?_issue()] else ...<Widget>[
           Ecart.vXl,
           ..._prevision(context),
         ],
@@ -703,17 +761,20 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
   /// Ce qui est deja rendu ou en route. La liste compte ce qui est en route ; la
   /// prevision [lue], plus recente, connait ce qui vient d'etre rendu. Pour un
   /// paiement conteste, le serveur y compte l'argent que la banque retient :
-  /// personne ne l'a rendu, il ne se dit pas ici.
+  /// personne ne l'a rendu, il ne se dit pas ici. Tant que rien ne le distingue,
+  /// un paiement sans reste ne dit pas « deja rendu ».
   Montant? _dejaRendu(PaiementRemboursable x, PrevisionRemboursement? lue) {
     final Montant? liste = x.dejaRendu;
-    if (lue == null) return liste;
+    if (lue == null) return x.remboursable ? liste : null;
     if (lue.contestee) return null;
     return lue.dejaRendu.mineur > (liste?.mineur ?? 0) ? lue.dejaRendu : liste;
   }
 
-  /// Ce que cet argent a deja paye.
+  /// Ce que cet argent a deja paye. Sur une base d'avant, un paiement sans reste
+  /// n'est montre que sous le refus du serveur, qui le dit.
   String? _regle(PaiementRemboursable x) {
     final p = t.admin.finance.pai;
+    if (widget.geste.sansRaison && !x.remboursable) return null;
     return switch (x.regle) {
       RegleRemboursement.delai => LibellesGroupe.insecable(
         p.rembRegleDelai(jours: x.delaiJours ?? 0),
@@ -729,7 +790,7 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
       },
       // Le contrat ne prevoit rien, mais la direction peut encore choisir de
       // rendre : les raisons le disent.
-      _ => widget.geste.sansRaison ? p.rembRien : null,
+      _ => null,
     };
   }
 
@@ -891,32 +952,33 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
     ];
   }
 
-  /// Ce que l'envoi a donne sur une base d'avant.
-  List<Widget> _issue() {
+  /// Ce que l'envoi a donne sur une base d'avant ; `null` avant lui.
+  Widget? _issue() {
     final p = t.admin.finance.pai;
     final RemboursementDirect g = widget.geste;
-    return <Widget>[
-      if (g.partiSansRaison)
-        BandeauAttention(
-          key: FeuilleRemboursement.cleEnvoye,
-          titre: p.rembEnvoyeTitre,
-          message: p.rembEnvoyePhrase,
-          ton: TonEtat.succes,
-        )
-      else if (g.issueSansRaison == IssueRemboursement.refuse)
-        BandeauAttention(
-          titre: p.rembRefuseTitre,
-          message: p.rembRefusePhrase,
-          ton: TonEtat.alerte,
-        )
-      else if (g.inconnue)
-        // Personne ne sait encore : ni « refuse », ni « envoye ».
-        BandeauAttention(
-          titre: p.rembErreur,
-          message: '',
-          ton: TonEtat.avertissement,
-        ),
-    ];
+    return switch (g.issueSansRaison) {
+      IssueRemboursement.envoye ||
+      IssueRemboursement.rembourse => BandeauAttention(
+        key: FeuilleRemboursement.cleEnvoye,
+        titre: p.rembEnvoyeTitre,
+        message: p.rembEnvoyePhrase,
+        ton: TonEtat.succes,
+      ),
+      // Cette base note « refuse » aussi quand la reponse s'est perdue.
+      IssueRemboursement.refuse => BandeauAttention(
+        key: FeuilleRemboursement.cleNonConfirme,
+        titre: p.rembRefuseTitre,
+        message: p.rembRefusePhrase,
+        ton: TonEtat.avertissement,
+      ),
+      // Personne ne sait encore : ni « refuse », ni « envoye ».
+      null when g.inconnue => BandeauAttention(
+        titre: p.rembErreur,
+        message: '',
+        ton: TonEtat.avertissement,
+      ),
+      null => null,
+    };
   }
 }
 
@@ -954,8 +1016,7 @@ class _Pied extends ConsumerWidget {
     final RemboursementDirect g = geste;
     final PaiementRemboursable? x = g.choisi;
     final bool ouverte = g.demandeOuverte != null;
-    final bool aRendre = x != null && g.sansRaison && !g.partiSansRaison;
-    final bool attend = ouverte || aRendre;
+    final bool attend = ouverte || g.peutRendreSansRaison;
     final ({Key cle, String libelle, VoidCallback geste})? agir =
         horsLigne || !attend
         ? null
@@ -967,14 +1028,15 @@ class _Pied extends ConsumerWidget {
           )
         : (
             cle: FeuilleRemboursement.cleConfirmer,
-            libelle: g.inconnue || g.issueSansRaison != null
+            libelle: g.inconnue
                 ? p.reessayer
                 : p.rembConfirmer(montant: formaterMontant(x!.propose)),
             geste: () => unawaited(g.rendreSansRaison(context, x!)),
           );
     // Des montants a relire ne disent pas pourquoi : le refus du serveur, si.
     final String? erreur =
-        g.erreurOuverture ?? (g.montantsPerimes ? g.message : null);
+        g.erreurOuverture ??
+        (g.montantsPerimes || g.sansRaison ? g.message : null);
     final String? phrase = erreur ?? (horsLigne && attend ? p.horsLigne : null);
     final AppPalette palette = AppPalette.of(context);
     final TextStyle base =
