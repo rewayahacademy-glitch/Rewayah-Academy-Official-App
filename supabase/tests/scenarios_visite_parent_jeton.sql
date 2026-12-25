@@ -1,4 +1,4 @@
--- VISITE-PARENT-SERVEUR (25/12/2026), migration 20261226399000 : le jeton d'un
+-- VISITE-PARENT-SERVEUR (25/12/2026), migration 20261226399500 : le jeton d'un
 -- parent en visite, demande comme le fait `create-room-token`.
 -- Fixtures sans donnee personnelle ; tout est annule a la fin.
 begin;
