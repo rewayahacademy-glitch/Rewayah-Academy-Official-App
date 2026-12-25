@@ -78,6 +78,8 @@ import 'dart:ui' show FlutterView;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart'
+    show RenderSliverMultiBoxAdaptor, ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -897,9 +899,14 @@ class _FilDiscussionState extends State<FilDiscussion>
   bool _anciensEnCours = false;
   bool _anciensEchec = false;
 
-  /// PE-D1 : la longueur de la liste avant l'arrivee de la page precedente
-  /// (liste non inversee) : la lecture est recalee d'autant, sans saut.
-  double? _etendueAvantAnciens;
+  /// PE-D1 : la liste (non inversee), et ce qu'elle montre : ses rangees avant
+  /// les messages, puis ses lignes.
+  final GlobalKey _cleListe = GlobalKey(debugLabel: 'FilDiscussion.liste');
+  int _rangeesAvant = 0;
+  List<_Ligne> _lignesMontrees = const <_Ligne>[];
+
+  /// PE-D1 : la page precedente s'ajoute, le message lu est tenu a sa place.
+  bool _lectureTenue = false;
 
   /// Le panneau vocal occupe-t-il la saisie (R-04) ?
   bool _vocalOuvert = false;
@@ -1113,23 +1120,74 @@ class _FilDiscussionState extends State<FilDiscussion>
     for (int i = 0; i < rang; i++) {
       _presentsALOuverture.add(widget.messages[i].id);
     }
-    final double? etendue = _etendueAvantAnciens;
-    _etendueAvantAnciens = null;
-    if (widget.pleinEcran || etendue == null) return;
-    // Liste non inversee : ce qui s'ajoute en haut pousse la lecture vers le
-    // bas ; on la remonte d'autant. La liste est paresseuse : sa longueur se
-    // precise quand les nouvelles bulles se mesurent, d'ou quelques reprises.
-    void recaler(double reference, int reprises) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || !_defilement.hasClients) return;
-        final ScrollPosition p = _defilement.position;
-        final double ecart = p.maxScrollExtent - reference;
-        if (ecart != 0) p.jumpTo(math.max(0, p.pixels + ecart));
-        if (reprises > 0) recaler(p.maxScrollExtent, reprises - 1);
-      });
-    }
+    if (!widget.pleinEcran && !_lectureTenue) _tenirLaLecture();
+  }
 
-    recaler(etendue, 2);
+  RenderSliverMultiBoxAdaptor? get _liste =>
+      _cleListe.currentContext?.findRenderObject()
+          as RenderSliverMultiBoxAdaptor?;
+
+  /// Liste non inversee : ce qui s'ajoute en haut pousse la lecture vers le bas.
+  /// Le message lu, le dernier qui commence dans la fenetre, reste ou il est ;
+  /// une liste a sa fin y reste.
+  void _tenirLaLecture() {
+    final RenderSliverMultiBoxAdaptor? liste = _liste;
+    if (liste == null || !_defilement.hasClients) return;
+    final ScrollPosition p = _defilement.position;
+    if (p.pixels >= p.maxScrollExtent) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _allerEnBas(false));
+      return;
+    }
+    String? lu;
+    double fin = 0;
+    for (RenderBox? r = liste.lastChild; r != null; r = liste.childBefore(r)) {
+      final int rang = liste.indexOf(r) - _rangeesAvant;
+      final String? id = rang < 0 ? null : _lignesMontrees[rang].message?.id;
+      if (id == null) continue;
+      final double debut = liste.childScrollOffset(r)!;
+      (lu, fin) = (id, debut + r.size.height);
+      if (debut < p.pixels + p.viewportDimension) break;
+    }
+    if (lu != null) _ramener(lu, fin, 6);
+  }
+
+  /// Le message [id] finissait a [avant] dans la liste : il y revient. Elle est
+  /// paresseuse : la place d'une ligne qu'elle n'a pas posee n'est qu'une
+  /// estimation, reprise a l'image suivante ([images] au plus).
+  void _ramener(String id, double avant, int images) {
+    _lectureTenue = images > 0;
+    if (!_lectureTenue) return;
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        _lectureTenue = false;
+        final RenderSliverMultiBoxAdaptor? liste = mounted ? _liste : null;
+        final int rang = _lignesMontrees.indexWhere(
+          (_Ligne l) => l.message?.id == id,
+        );
+        if (liste == null || rang < 0 || !_defilement.hasClients) return;
+        final ScrollPosition p = _defilement.position;
+        if (p.glisseVersSaFin) return;
+        double fin(RenderBox r) => liste.childScrollOffset(r)! + r.size.height;
+        final RenderBox derniere = liste.lastChild!;
+        final double hauteur =
+            (fin(derniere) - liste.childScrollOffset(liste.firstChild!)!) /
+            liste.childCount;
+        final int apres = liste.indexOf(derniere) - _rangeesAvant - rang;
+        RenderBox? ligne = derniere;
+        for (int i = 0; i < apres && ligne != null; i++) {
+          ligne = liste.childBefore(ligne);
+        }
+        final bool posee = apres >= 0 && ligne != null;
+        final double ici = posee ? fin(ligne) : fin(derniere) - hauteur * apres;
+        final double place = p.pixels;
+        final double lecture = (place + ici - avant).clamp(
+          0,
+          p.maxScrollExtent,
+        );
+        if (lecture != place) p.jumpTo(lecture);
+        if (!posee) _ramener(id, avant + lecture - place, images - 1);
+      })
+      ..scheduleFrame();
   }
 
   /// PE-D1 (rapprochement par cle d'envoi) : une bulle locale dont la copie
@@ -1201,9 +1259,6 @@ class _FilDiscussionState extends State<FilDiscussion>
     final Future<void> Function()? charger = widget.onPlusAnciens;
     if (charger == null || !widget.plusAnciens || _anciensEnCours) return;
     if (_anciensEchec && !force) return;
-    _etendueAvantAnciens = _defilement.hasClients
-        ? _defilement.position.maxScrollExtent
-        : null;
     // Hors construction : la notification arrive pendant la mise en page.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -1216,7 +1271,6 @@ class _FilDiscussionState extends State<FilDiscussion>
           if (mounted) setState(() => _anciensEnCours = false);
         },
         onError: (Object _) {
-          _etendueAvantAnciens = null;
           if (!mounted) return;
           setState(() {
             _anciensEnCours = false;
@@ -1350,7 +1404,17 @@ class _FilDiscussionState extends State<FilDiscussion>
     final double fin = inverse ? 0 : _defilement.position.maxScrollExtent;
     final Duration duree = Mouvement.duree(context, Mouvement.moyen);
     if (anime && duree > Duration.zero) {
-      _defilement.animateTo(fin, duration: duree, curve: Mouvement.entree);
+      _defilement
+          .animateTo(fin, duration: duree, curve: Mouvement.entree)
+          .whenComplete(() {
+            if (inverse || !mounted || !_defilement.hasClients) return;
+            final ScrollPosition p = _defilement.position;
+            // Arrivee la ou elle croyait finir, elle rejoint sa vraie fin ;
+            // arretee en route par le doigt, elle reste sous lui.
+            if (p.pixels >= math.min(fin, p.maxScrollExtent)) {
+              _allerEnBas(false);
+            }
+          });
     } else {
       _defilement.jumpTo(fin);
       // La liste est paresseuse : sa fin est estimee tant que les derniers
@@ -2685,6 +2749,8 @@ class _FilDiscussionState extends State<FilDiscussion>
             enteteDefilante &&
             (widget.entete != null || widget.enteteCompacte != null);
         _saisieDansListe = saisieDansListe;
+        _rangeesAvant = debut.length;
+        _lignesMontrees = lignes;
         // Decision « Focus a 320 » : en Focus, a texte agrandi sur un
         // telephone etroit, la saisie dans la liste se reduit a une ligne
         // tant que le champ est vide et sans focus.
@@ -2723,6 +2789,7 @@ class _FilDiscussionState extends State<FilDiscussion>
                       // Les bulles se construisent au fil du defilement ;
                       // l'en-tete qui defile les precede.
                       SliverList.builder(
+                        key: _cleListe,
                         itemCount: debut.length + lignes.length,
                         itemBuilder: (BuildContext _, int i) => i < debut.length
                             ? Padding(
@@ -2833,6 +2900,14 @@ class _SurFondDuFil extends StatelessWidget {
     color: AppPalette.of(context).fondFil.background,
     child: child,
   );
+}
+
+/// La liste d'un fil qui bouge sans que personne la touche.
+extension GlissementDuFil on ScrollPosition {
+  /// Un message vient de partir ou d'arriver, elle descend jusqu'a lui : rien ne
+  /// l'arrete en route.
+  bool get glisseVersSaFin =>
+      isScrollingNotifier.value && userScrollDirection == ScrollDirection.idle;
 }
 
 /// Une ligne du fil, calculee une fois (voir `_lignesDuFil`) : un message, un

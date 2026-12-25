@@ -214,6 +214,13 @@ class _FilContextuelState extends State<FilContextuel>
   /// La hauteur du clavier logiciel au dernier releve, en points logiques.
   double _clavier = 0;
 
+  /// La place et la hauteur de la liste a la derniere image ou le clavier
+  /// bougeait, et si elle etait a sa fin ; les images encore a suivre.
+  double _place = 0;
+  double _hauteur = 0;
+  bool _aLaFin = false;
+  int _imagesASuivre = 0;
+
   /// La liste des messages du fil, donnee a `FilDiscussion`. Elle porte aussi
   /// l'en-tete du fil et, a texte agrandi, la tete de la page (R-02) : c'est la
   /// meme position.
@@ -288,50 +295,53 @@ class _FilContextuelState extends State<FilContextuel>
     if (!_defilement.hasClients) return;
     final ScrollPosition position = _defilement.position;
     if (!position.hasContentDimensions) return;
-    _garderLaLecture(
-      bas: position.pixels + position.viewportDimension,
-      // Elle y est, ou elle y glisse d'elle-meme : un message vient de partir
-      // ou d'arriver.
-      aLaFin:
-          position.pixels >= position.maxScrollExtent - 1 ||
-          position.isScrollingNotifier.value &&
-              position.userScrollDirection == ScrollDirection.idle,
-    );
+    _place = position.pixels;
+    _hauteur = position.viewportDimension;
+    _aLaFin = position.pixels >= position.maxScrollExtent - 1;
+    final bool suivie = _imagesASuivre > 0;
+    _imagesASuivre = 4;
+    if (!suivie) _suivreLaLecture();
   }
 
-  /// Le clavier s'ouvre ou se referme : ce qu'on lit au [bas] de la liste y
-  /// reste, et sa fin (dernier message, champ) reste a l'ecran si elle y etait.
-  /// On part de la hauteur de la liste, jamais de celle du clavier : la page en
-  /// prend sa part, et une liste qui grandit revient d'elle-meme a sa fin. Lui
-  /// retirer encore la hauteur du clavier faisait passer le champ sous l'ecran.
-  /// Deux [images] : quand la page est trop basse, la liste ne recoit sa
-  /// hauteur qu'a la seconde.
-  void _garderLaLecture({
-    required double bas,
-    required bool aLaFin,
-    int images = 2,
-  }) {
-    WidgetsBinding.instance
-      ..addPostFrameCallback((_) {
-        if (!mounted || !_defilement.hasClients) return;
-        final ScrollPosition position = _defilement.position;
-        // Le doigt fait defiler : la liste ne bouge que sous lui.
-        if (!position.hasContentDimensions ||
-            position.userScrollDirection != ScrollDirection.idle) {
-          return;
-        }
-        final double lecture = aLaFin
-            ? position.maxScrollExtent
-            : (bas - position.viewportDimension).clamp(
-                position.minScrollExtent,
-                position.maxScrollExtent,
-              );
-        if (lecture != position.pixels) position.jumpTo(lecture);
-        if (images > 1) {
-          _garderLaLecture(bas: bas, aLaFin: aLaFin, images: images - 1);
-        }
-      })
-      ..scheduleFrame();
+  void _suivreLaLecture() => WidgetsBinding.instance
+    ..addPostFrameCallback(_garderLaLecture)
+    ..scheduleFrame();
+
+  /// Le clavier s'ouvre ou se referme : ce qu'on lit au bas de la liste y reste,
+  /// et sa fin (dernier message, champ) reste a l'ecran si elle y etait. On part
+  /// de la hauteur de la liste, jamais de celle du clavier : la page en prend sa
+  /// part, et ne lui donne parfois la sienne qu'a la troisieme image. Chacune
+  /// ajoute ce que la liste vient de perdre ou de gagner, la ou elle est : une
+  /// place rejouee effacait celle que d'anciens messages lui avaient donnee, et
+  /// arretait un envoi qui glissait vers la fin.
+  void _garderLaLecture(Duration _) {
+    final ScrollPosition? position = mounted && _defilement.hasClients
+        ? _defilement.position
+        : null;
+    // Le doigt fait defiler : la liste ne bouge que sous lui.
+    if (position == null ||
+        !position.hasContentDimensions ||
+        position.userScrollDirection != ScrollDirection.idle) {
+      _imagesASuivre = 0;
+      return;
+    }
+    double bornee(double place) =>
+        place.clamp(position.minScrollExtent, position.maxScrollExtent);
+    // La mise en page ramene seule a sa fin une liste qui la depasse ; tout
+    // autre mouvement vient d'ailleurs, et reste.
+    final double posee = bornee(_place);
+    final double place = position.pixels == posee ? _place : position.pixels;
+    _aLaFin = _aLaFin && position.pixels >= posee;
+    final double lecture = _aLaFin
+        ? position.maxScrollExtent
+        : bornee(place + _hauteur - position.viewportDimension);
+    if (lecture != position.pixels && !position.glisseVersSaFin) {
+      position.jumpTo(lecture);
+    }
+    _place = position.pixels;
+    _hauteur = position.viewportDimension;
+    _imagesASuivre--;
+    if (_imagesASuivre > 0) _suivreLaLecture();
   }
 
   Future<void> _envoyer(String idLocal, String texte) =>
