@@ -807,7 +807,7 @@ class _ContenuClocheState extends ConsumerState<ContenuCloche> {
   String? _destination(NotificationTuteur n) => switch (n.destination) {
     final String d => adresseSelonEspace(
       d,
-      eleveAdulte: ref.watch(atterrissageAdulteProvider),
+      eleveAdulte: () => ref.watch(atterrissageAdulteProvider),
     ),
     null => null,
   };
