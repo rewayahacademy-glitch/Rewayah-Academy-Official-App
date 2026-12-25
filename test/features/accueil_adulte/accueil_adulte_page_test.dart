@@ -36,6 +36,7 @@ import 'package:rewayah_academy/core/widgets/status_pill.dart';
 import 'package:rewayah_academy/features/acces_finance/acces_finance.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
 import 'package:rewayah_academy/features/accueil_adulte/historique_seances_adulte_page.dart';
+import 'package:rewayah_academy/features/cartes_eleve/carte_rendez_vous.dart';
 import 'package:rewayah_academy/features/foyer/photo_eleve.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/carte_session.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/emplacements_groupe.dart';
@@ -159,7 +160,8 @@ void main() {
       find.text(t.adulte.accueil.salutation(prenom: 'Mamadou')),
       findsOneWidget,
     );
-    expect(find.text(t.adulte.accueil.prochaineSeance), findsOneWidget);
+    // L'heure du cours en grand ouvre la carte (cartes, 24/12/2026).
+    expect(find.byKey(EnTeteRendezVous.heureKey), findsOneWidget);
     expect(find.byType(CarteSession), findsOneWidget);
     // Avant le prochain cours : trois actions au plus, celles des donnees.
     expect(find.byType(EmplacementAvantProchainCours), findsOneWidget);

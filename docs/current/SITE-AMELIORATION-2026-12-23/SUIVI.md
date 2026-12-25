@@ -1,10 +1,11 @@
 # Le site public : où en est chaque lot
 
-Relevé du 24/12/2026, 19 h 01 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
+Relevé du 25/12/2026, 2 h 05 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
 
 ## D'abord, ce qui est encore faux ou pas prouvé
 
 - **La nouvelle image des lettres aux organisations attend l'accord du directeur** (fiche `13`) : aucune lettre ne la montre encore.
+- **Dans la Bibliothèque en anglais, un livre dit encore « Al-Fatihah »** : c'est l'application qui l'écrit (fiche `19`). Le jour où elle le corrige, refaire l'image et le film `bibliotheque`.
 - **Aucune personne dont c'est la langue n'a relu** l'arabe, l'anglais, l'espagnol ni le portugais, et rien n'a été vu sur un vrai téléphone. Pour le directeur : la fiche `14`, vingt
   pages à ouvrir.
 
@@ -16,7 +17,7 @@ Relevé du 24/12/2026, 19 h 01 UTC. Il se met à jour à chaque fusion et à cha
 | La suite, et les cinq livres | #1092 | Contact nomme la demande d'un cours individuel ; Cours nomme les cinq livres | **En ligne** depuis le 24/12 (fiche `07`) |
 | Deux phrases fausses | #1099 | L'accueil et Google n'annoncent plus « le paiement d'avance » | **En ligne** depuis le 24/12 |
 | Séance reportée | #1104 | Une séance annulée par l'académie est « reportée à une autre date » ; les Conditions nomment le cours individuel | **En ligne** depuis le 24/12 (fiche `08`) |
-| Le cours individuel se demande à l'inscription | #1138, `claude/site-individuel-inscription`, fiche `18` | Elle sait qu'elle peut le demander elle-même en s'inscrivant, et qu'elle ne paie rien avant qu'un enseignant soit trouvé | Ordre du pilote le 24/12 au soir, l'application le permet ; à relire, demande en brouillon |
+| Le cours individuel se demande à l'inscription | #1138, `claude/site-individuel-inscription`, fiche `18` | Elle sait qu'elle peut le demander elle-même en s'inscrivant, et qu'elle ne paie rien avant qu'un enseignant soit trouvé | **En ligne** depuis le 24/12 à 23 h 28 UTC ; le site servi est identique à `main`, 326 fichiers sur 326. Aucune vraie inscription n'a été faite |
 | 1 à 5 : lire, convaincre, langues, être trouvé (les images : ligne suivante) | #1110, `claude/site-lots-1-a-5`, qui remplace #1062, #1069, #1073, #1077 et #1081 | Des textes lisibles, des réponses avant de s'inscrire, un arabe et un anglais écrits dans leur langue, des pages deux fois plus légères | **En ligne** depuis le 24/12 à 14 h 16 UTC, vérifié fichier par fichier (fiches `09` et `13`) |
 | Plus aucun personnage sur le site | Dans #1110 aussi | Elle voit la vraie application partout où une image aide à comprendre, et rien ailleurs | **En ligne** depuis le 24/12, sur ordre du directeur et du pilote (fiche `12`) |
 | Pages juridiques, et huit retouches | Dans #1110 aussi ; remplace #1068 et #1078 pour le site | Des Conditions vraies et claires, version 2026-12-v1 du 24/12, écrites dans chaque langue d'après le contrat des familles | **En ligne** depuis le 24/12 (fiche `11`) |
@@ -24,7 +25,11 @@ Relevé du 24/12/2026, 19 h 01 UTC. Il se met à jour à chaque fusion et à cha
 | Le site au téléphone | #1119, fiche `15` | Au téléphone aussi, les titres se lèvent et les images s'ouvrent sous les yeux ; la page défile sans à-coup | **En ligne** depuis le 24/12, 17 h 54 UTC ; le site servi est identique à `main`, 302 fichiers sur 302. Pas vu sur un vrai téléphone |
 | Vérifier un document | #1122, fiche `16` | Un seul cadre : elle montre le papier, la réponse prend la place de la caméra | **En ligne** depuis le 24/12 à 19 h 01 UTC ; le site servi est identique à `main`, 302 fichiers sur 302 |
 | Écrans animés, l'accueil | #1124, fiche `17` | Elle voit l'application servir, en quelques secondes, dans sa langue | **En ligne** depuis le 24/12 à 19 h 33 UTC ; le site servi est identique à `main`, 326 fichiers sur 326. Pas vu sur un vrai téléphone |
-| Écrans animés, tous les autres | #1137, `claude/site-ecrans-suite`, fiche `17` | Chaque écran du site montre ce qu'on y fait : choisir une place, répondre à une question, relire un compte rendu, tourner une page | À relire par le pilote, demande en brouillon |
+| Écrans animés, tous les autres | #1137, `claude/site-ecrans-suite`, fiche `17` | Chaque écran du site montre ce qu'on y fait : choisir une place, répondre à une question, relire un compte rendu, tourner une page | **En ligne** depuis le 24/12 à 23 h 38 UTC ; le site servi est identique à `main`, 422 fichiers sur 422. Pas vu sur un vrai téléphone ni dans Safari |
+| Les écrans suivent l'application : les noms des sourates, la question du niveau | #1141, `claude/site-noms-des-sourates`, fiche `19` | Elle lit les mêmes mots sur le site et dans l'application ; deux titres coupés sont entiers | **En ligne** depuis le 25/12 à 1 h 32 UTC ; le site servi est identique à `main`, 422 fichiers sur 422 |
+| Deux défauts en ligne | #1142, fiche `20` | Sur une tablette, elle lit sur combien de séances le prix est calculé ; une adresse qui finit par une barre mène à la page | **En ligne** depuis le 25/12 à 0 h 58 UTC ; le site servi est identique à `main`, 422 fichiers sur 422, et `/fr/cours/` mène à la page. Pas vu sur une vraie tablette |
+| Une adresse sans la langue | #1145, `claude/site-adresses-sans-langue`, fiche `21` | `rewayahacademy.com/tarifs` ouvre la page des tarifs dans sa langue, au lieu d'une page introuvable | **En ligne** depuis le 25/12 à 2 h 00 UTC. Essayé sur le vrai site : les dix adresses, avec et sans barre, en arabe, en anglais, en espagnol et sans langue, 80 essais sur 80 ; `/connexion`, `/avis` et `/inscription` partent toujours vers l'application |
+| Le nouvel accueil des familles | `claude/site-rendez-vous`, fiche `22` | Elle voit sur le site l'accueil qu'elle trouvera dans l'application : la dernière fois, la page où l'on reprend, le passage à revoir ensemble. Une image refaite se voit tout de suite | Accord du pilote du 25/12 ; à relire |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
 | 7. Présence extérieure | #1114, fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun, et une page privée pour le directeur, qui a deux réponses à donner. Rien n'est envoyé |
 

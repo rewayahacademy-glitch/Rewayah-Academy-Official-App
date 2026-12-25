@@ -107,6 +107,7 @@ class Pressable extends StatefulWidget {
     this.coche,
     this.focusNode,
     this.lien = false,
+    this.repete = false,
     this.onDoubleTap,
     this.onLongPress,
   }) : constructeur = null;
@@ -130,6 +131,7 @@ class Pressable extends StatefulWidget {
     this.coche,
     this.focusNode,
     this.lien = false,
+    this.repete = false,
     this.onDoubleTap,
     this.onLongPress,
   }) : child = null;
@@ -179,6 +181,12 @@ class Pressable extends StatefulWidget {
   /// Annonce un lien (Semantics.link) plutot qu'un bouton : il mene a un
   /// endroit, il n'engage rien.
   final bool lien;
+
+  /// La zone repete un lien qu'elle contient deja (une carte entiere autour de
+  /// « Voir la classe » et d'autres boutons) : elle ne prend que l'appui. Ni
+  /// noeud pour le lecteur d'ecran, ni focus au clavier, ni enfoncement ;
+  /// chaque bouton de l'interieur garde son geste.
+  final bool repete;
 
   /// Le noeud de focus de la zone, pour qu'un ecran puisse y poser le focus
   /// ou que l'appelant le rende a cette zone (le bouton qui a ouvert un
@@ -359,6 +367,20 @@ class _PressableState extends State<Pressable>
           minHeight: metriques.cibleTactile,
         ),
         child: contenu,
+      );
+    }
+
+    if (widget.repete) {
+      return MouseRegion(
+        cursor: _pressable
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: _pressable && widget.onPress != null ? _declencher : null,
+          child: contenu,
+        ),
       );
     }
 

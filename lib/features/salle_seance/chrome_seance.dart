@@ -795,7 +795,8 @@ class _Identite extends StatelessWidget {
     // Le meme couple avatar + nom que partout (plus de cercle d'initiales
     // maison), le nom centre verticalement sur le cercle.
     return AvatarNom.enLigne(
-      prenom: compte.nom,
+      prenom: compte.prenom,
+      nom: compte.nom,
       personneId: compte.id,
       ajuste: true,
       styleNom: palette.inkStrong.applyTo(

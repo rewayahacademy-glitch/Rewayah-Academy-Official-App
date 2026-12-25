@@ -119,8 +119,13 @@ Future<void> _monterBloc(
           locale: AppLocale.fr.flutterLocale,
           supportedLocales: AppLocaleUtils.supportedLocales,
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: const Scaffold(
-            body: SingleChildScrollView(child: PersonnaliserSiAttendu()),
+          home: Scaffold(
+            body: Consumer(
+              builder: (BuildContext _, WidgetRef ref, Widget? _) =>
+                  ficheATerminer(ref)
+                  ? const CartePersonnaliserAdulte()
+                  : const SizedBox.shrink(),
+            ),
           ),
         ),
       ),
