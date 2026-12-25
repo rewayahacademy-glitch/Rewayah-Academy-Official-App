@@ -135,13 +135,14 @@ class BarrePrecedentSuivant extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               child: action == null
                   ? centre
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Flexible(child: centre),
-                        Ecart.hMd,
-                        action!,
-                      ],
+                  // Cote a cote ; l'une sous l'autre quand le texte agrandi ne
+                  // laisse plus sa largeur a la position.
+                  : Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.md,
+                      runSpacing: AppSpacing.sm,
+                      children: <Widget>[centre, action!],
                     ),
             ),
           )
