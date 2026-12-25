@@ -125,6 +125,14 @@ class MotsDuCoran extends StatelessWidget {
   );
 }
 
+/// Le trait d'un bout : sa place sur sa [ligne], et le milieu de son rond.
+typedef TraitDuRond = ({double x, Rect ligne, double rond});
+
+/// De combien un rond sort du texte : il tient dans la place du doigt, au bord des
+/// lignes, et dans la [marge] que la carte y ajoute.
+double margeDesRonds(double marge) =>
+    marge > 0 ? AppSpacing.lg : AppSpacing.md - 2;
+
 /// La page d'a cote, ou un bout peut aller : son nom, et le geste qui y mene.
 typedef PageAuBord = ({String nom, VoidCallback tourner});
 
@@ -133,9 +141,10 @@ typedef PageAuBord = ({String nom, VoidCallback tourner});
 ///
 /// Les regles du geste, les memes pour le Coran et pour nos livres :
 ///
-/// - deux ronds sous le texte, au premier et au dernier endroit ; un rond se
-///   prend des que le doigt s'y pose : la page ne defile pas, la carte ne glisse
-///   pas ;
+/// - un trait au premier et au dernier endroit ; son rond est dans la marge, le
+///   debut a droite, la fin a gauche : aucun mot n'est cache (pilote,
+///   25/12/2026) ; un rond se prend des que le doigt s'y pose : la page ne defile
+///   pas, la carte ne glisse pas ;
 /// - une bulle au-dessus du doigt dit ce qu'il montre ;
 /// - un bout ne traverse jamais l'autre ;
 /// - un toucher deplace le bout le plus proche ;
@@ -157,8 +166,13 @@ class SurfaceDuPassage extends StatefulWidget {
     this.onMontrer,
     this.onTenu,
     this.onAnnule,
+    this.margeDesRonds = 0,
     super.key,
   });
+
+  /// De combien les ronds sortent du texte. Zero : la page leur laisse deja leur
+  /// place a ses deux bords.
+  final double margeDesRonds;
 
   /// Le passage montre.
   final Passage passage;
@@ -232,6 +246,10 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
   /// Ou le doigt a pris le rond, tant qu'il n'a pas bouge.
   Offset? _prise;
 
+  /// Ou le doigt a pris un rond de la marge, peut-etre loin de son verset : rien ne
+  /// change avant un vrai mouvement.
+  Offset? _loin;
+
   @override
   void dispose() {
     _attente?.cancel();
@@ -281,19 +299,35 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
   static double _bord(Bout bout, Rect bande) =>
       bout == Bout.debut ? bande.right : bande.left;
 
-  Iterable<(double, Rect)> _traits() sync* {
+  Iterable<TraitDuRond> _traits() sync* {
     for (final Bout bout in Bout.values) {
       final Rect? bande = _bande(bout);
-      if (bande != null) yield (_bord(bout, bande), bande);
+      if (bande == null) continue;
+      yield (
+        x: _bord(bout, bande),
+        ligne: bande,
+        rond: _coteDuRond(bout, bande),
+      );
     }
   }
 
-  /// La cible de [bout] : 48 points, sous le bord droit du premier endroit, sous
-  /// le bord gauche du dernier.
+  /// Ou est le rond de [bout] : dans la marge, au bout de sa ligne.
+  double _coteDuRond(Bout bout, Rect bande) {
+    if (widget.margeDesRonds == 0) return _bord(bout, bande);
+    final Iterable<Rect> bandes = _zones().expand((ZoneDePage z) => z.bandes);
+    return switch (bout) {
+      Bout.debut =>
+        bandes.map((Rect b) => b.right).reduce(math.max) + widget.margeDesRonds,
+      Bout.fin =>
+        bandes.map((Rect b) => b.left).reduce(math.min) - widget.margeDesRonds,
+    };
+  }
+
+  /// La cible de [bout] : 48 points autour de son rond.
   Rect? _cible(Bout bout) {
     final Rect? b = _bande(bout);
     if (b == null) return null;
-    return Offset(_bord(bout, b) - _cote / 2, b.bottom - _remonte) &
+    return Offset(_coteDuRond(bout, b) - _cote / 2, b.bottom - _remonte) &
         const Size.square(_cote);
   }
 
@@ -325,10 +359,15 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
 
   void _prendre(Bout bout, Offset global) {
     final Rect b = _bande(bout)!;
-    // Six points dans le verset : le rond est a son bord.
-    _ecart =
-        _ici(global) -
-        Offset(_bord(bout, b) + (bout == Bout.debut ? -6 : 6), b.center.dy);
+    final Offset ici = _ici(global);
+    final bool marge = widget.margeDesRonds != 0;
+    // Le rond est au bord de son verset : six points dedans. Dans la marge, le
+    // doigt montre ce qui est au-dessus de lui.
+    _ecart = Offset(
+      marge ? 0 : ici.dx - (_bord(bout, b) + (bout == Bout.debut ? -6 : 6)),
+      ici.dy - b.center.dy,
+    );
+    _loin = marge ? global : null;
     _doigt.value = global;
     _prise = _surLeRond(bout, global) ? null : global;
     setState(() => _tenu = bout);
@@ -341,6 +380,10 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     if (_prise case final Offset prise
         when (global - prise).distance >= kTouchSlop) {
       _prise = null;
+    }
+    if (_loin case final Offset pris) {
+      if ((global - pris).distance < kTouchSlop) return;
+      _loin = null;
     }
     final Offset doigt = _ici(global), point = doigt - _ecart;
     _surveillerLeBord(doigt.dy);
@@ -755,7 +798,7 @@ class _Couleurs extends CustomPainter {
   final double densite;
 
   /// Le trait de chaque rond : sa place, et sa ligne.
-  final Iterable<(double, Rect)> Function()? traits;
+  final Iterable<TraitDuRond> Function()? traits;
 
   /// Ce qu'une ligne de texte laisse a sa voisine, et ce que la couleur depasse
   /// des mots.
@@ -813,8 +856,19 @@ class _Couleurs extends CustomPainter {
       }
     }
     // Le trait de chaque rond, haut comme sa ligne.
-    for (final (double x, Rect ligne)
-        in traits?.call() ?? const <(double, Rect)>[]) {
+    final Paint encre = Paint()..color = palette.inkAccent.asBorderSide().color;
+    for (final (:double x, :Rect ligne, :double rond)
+        in traits?.call() ?? const <TraitDuRond>[]) {
+      // Du trait au rond, entre deux lignes.
+      canvas.drawRect(
+        Rect.fromLTRB(
+          math.min(x, rond),
+          ligne.bottom,
+          math.max(x, rond),
+          ligne.bottom + 2,
+        ),
+        encre,
+      );
       canvas.drawRRect(
         RRect.fromLTRBR(
           x - 1.5,
@@ -823,7 +877,7 @@ class _Couleurs extends CustomPainter {
           ligne.bottom + 2,
           const Radius.circular(2),
         ),
-        Paint()..color = palette.inkAccent.asBorderSide().color,
+        encre,
       );
     }
   }

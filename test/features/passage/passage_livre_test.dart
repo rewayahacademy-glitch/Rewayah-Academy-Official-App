@@ -115,7 +115,10 @@ void main() {
         findsOneWidget,
       );
       final Rect ligne = bandes(tester, l('L12', 8)).single;
-      expect(rond(tester, Bout.fin).dx, closeTo(ligne.left, 0.5));
+      expect(
+        rond(tester, Bout.fin).dx,
+        closeTo(bordDuTexte(tester, Bout.fin) - 10, 0.5),
+      );
       expect(rond(tester, Bout.fin).dy, closeTo(ligne.bottom + 18, 0.5));
       // Le debut est sur la page d'avant.
       expect(zones(tester).map((ZoneDePage z) => z.borne.rang), <int>[
@@ -324,7 +327,10 @@ void main() {
           .firstWhere((ZoneDePage z) => z.borne == l('78', 38));
       expect(fin.commence, isFalse);
       expect(fin.finit, isTrue);
-      expect(rond(tester, Bout.fin).dx, closeTo(fin.bandes.last.left, 0.5));
+      expect(
+        rond(tester, Bout.fin).dx,
+        closeTo(bordDuTexte(tester, Bout.fin) - 10, 0.5),
+      );
       await tester.tap(find.bySemanticsLabel('Page précédente'));
       await stabiliser(tester);
       final ZoneDePage debut = zones(tester)
@@ -333,7 +339,7 @@ void main() {
       expect(debut.finit, isFalse);
       expect(
         rond(tester, Bout.debut).dx,
-        closeTo(debut.bandes.first.right, 0.5),
+        closeTo(bordDuTexte(tester, Bout.debut) + 10, 0.5),
       );
     });
 

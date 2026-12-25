@@ -264,7 +264,7 @@ void main() {
           await tester.tap(quitter);
         } else {
           final String confirmer = role == RoleSeance.enseignant
-              ? 'Quitter et ouvrir le cahier de transmission'
+              ? 'Quitter et écrire le point de fin de séance'
               : 'Quitter';
           await tester.tap(find.text(confirmer).last);
         }

@@ -38,8 +38,25 @@ class CadreDuPassage extends StatelessWidget {
     this.onTitre,
     this.onSuivante,
     this.onPrecedente,
+    this.marge = 0,
+    this.enTete,
+    this.aCote,
     super.key,
   });
+
+  /// Ce que la carte laisse a chaque bord : la page le prend, pour que le doigt
+  /// saisisse les ronds dans la marge ; le reste s'en ecarte.
+  final double marge;
+
+  /// Ce qui va avec la page (la reponse, le bouton) : en grand, dans la colonne
+  /// des commandes, sous elles ; `null` : l'ecran le met ailleurs.
+  final Widget? aCote;
+
+  /// Au-dessus des commandes, en grand : le nom de l'eleve.
+  final Widget? enTete;
+
+  /// Vrai quand [largeur] laisse la page a cote de ses commandes.
+  static bool enColonnes(double largeur) => largeur >= _deuxColonnes;
 
   /// Le passage.
   final Passage passage;
@@ -83,11 +100,17 @@ class CadreDuPassage extends StatelessWidget {
   /// large que cela, elle s'arrete a la hauteur de la fenetre.
   static const double _pageMin = 400;
 
+  /// A cote de ses commandes, elle tient plutot dans la fenetre.
+  static const double _pageMinACote = 340;
+
   /// La taille des mots d'une case, et la hauteur qu'ils y prennent.
   static const double _taille = 21, _interligne = 1.6;
 
   /// La colonne des commandes, a cote de la page, et la place qui la permet.
-  static const double _commandes = 300, _deuxColonnes = 740;
+  static const double _commandes = 380, _deuxColonnes = 780;
+
+  /// Ce que l'ecran garde au-dessus de la page, en grand : le titre et les eleves.
+  static const double _auDessus = 260;
 
   /// En dessous, les deux cases l'une sous l'autre : cote a cote, leurs mots se
   /// couperaient.
@@ -96,17 +119,23 @@ class CadreDuPassage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints place) {
-      final bool cote = marque && place.maxWidth >= _deuxColonnes;
+      final double large = place.maxWidth - 2 * marge;
+      final bool cote = marque && enColonnes(large);
       final double fenetre = MediaQuery.sizeOf(context).height;
-      final double largeur = math.min(
-        cote ? place.maxWidth - _commandes - AppSpacing.xxl : place.maxWidth,
-        math.max(_pageMin, (fenetre - (cote ? 80 : 160)) / ratio),
-      );
+      // Marges comprises.
+      final double largeur =
+          2 * marge +
+          math.min(
+            cote ? large - _commandes - AppSpacing.xxl : large,
+            cote
+                ? math.max(_pageMinACote, (fenetre - _auDessus) / ratio)
+                : math.max(_pageMin, (fenetre - 160) / ratio),
+          );
       final Widget bouts = _bouts(
         context,
         empiles:
-            cote ||
-            place.maxWidth < MediaQuery.textScalerOf(context).scale(_deuxCases),
+            (cote ? _commandes : large) <
+            MediaQuery.textScalerOf(context).scale(_deuxCases),
       );
       final Widget? pages =
           onTitre != null || onSuivante != null || onPrecedente != null
@@ -116,20 +145,30 @@ class CadreDuPassage extends StatelessWidget {
         return Row(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: AppSpacing.xxl,
           children: <Widget>[
             SizedBox(
               width: _commandes,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.md,
-                children: <Widget>[bouts, _aide(context), ?pages],
+                children: <Widget>[
+                  ?enTete,
+                  bouts,
+                  _aide(context),
+                  ?pages,
+                  ?aCote,
+                ],
               ),
             ),
+            SizedBox(width: math.max(0, AppSpacing.xxl - marge)),
             SizedBox(width: largeur, child: page(largeur)),
           ],
         );
       }
+      Widget borne(Widget child) => Padding(
+        padding: EdgeInsets.symmetric(horizontal: marge),
+        child: child,
+      );
       return Center(
         child: SizedBox(
           width: largeur,
@@ -139,18 +178,21 @@ class CadreDuPassage extends StatelessWidget {
             spacing: AppSpacing.sm,
             children: <Widget>[
               if (marque)
-                _Immobile(
-                  tenu: tenu,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: AppSpacing.sm,
-                    children: <Widget>[bouts, _aide(context)],
+                borne(
+                  _Immobile(
+                    tenu: tenu,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.sm,
+                      children: <Widget>[bouts, _aide(context)],
+                    ),
                   ),
                 )
               else
-                _legende(context),
+                borne(_legende(context)),
               page(largeur),
-              ?pages,
+              if (pages != null) borne(pages),
+              if (aCote case final Widget suite) borne(suite),
             ],
           ),
         ),

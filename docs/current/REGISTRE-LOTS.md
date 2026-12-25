@@ -4,6 +4,12 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
+- **LE CAHIER PAR ÉLÈVE, ÉTAPE 2, LES CARTES ET LA LEÇON COLORIÉE** (directeur, 25/12/2026, maquette validée à 14 h 16 UTC) :
+  À LIVRER, branche `claude/cahier-cartes`, après #1188, #1184 et #1186. L'enseignant confirme une carte par élève ; l'élève et
+  sa famille ouvrent la leçon déjà coloriée, l'absent la rattrape, « J'ai révisé » se voit par la famille. Migrations
+  `20261226399845` et `399860`. L'avis aux familles est écrit et coupé. Contrat et essais :
+  `docs/current/pedagogie/lots/LOT-CAHIER-PASSAGES.md`, images : `captures/E2E/CAHIER-CARTES/`. **Reste** : la preuve du
+  directeur en production, puis les étapes 5 et 6.
 - **LE CAHIER PAR ÉLÈVE, ÉTAPE 1, LA FIABILITÉ** (directeur, 25/12/2026 : « Il ne faudrait pas que ça marche seulement un
   jour sur 2 ») : À LIVRER, branche `claude/cahier-fiabilite`, posée sur la précédente (**#1183 et #1188
   s'installent avant sa fusion**). Le cahier s'ouvre tout seul à la fin de la séance ; chaque geste est gardé

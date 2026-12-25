@@ -38,8 +38,20 @@ class PassageLivre extends ConsumerStatefulWidget {
     required this.passage,
     this.onPassage,
     this.reglage,
+    this.marge = 0,
+    this.enTete,
+    this.aCote,
     super.key,
   });
+
+  /// Voir [CadreDuPassage.marge].
+  final double marge;
+
+  /// Voir [CadreDuPassage.aCote].
+  final Widget? aCote;
+
+  /// Voir [CadreDuPassage.enTete].
+  final Widget? enTete;
 
   /// Le passage montre ; son support est un de nos livres.
   final Passage passage;
@@ -358,6 +370,9 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
             ),
       onSuivante: suivante,
       onPrecedente: precedente,
+      marge: widget.marge,
+      enTete: widget.enTete,
+      aCote: widget.aCote,
       page: (double largeur) => _laPage(page, largeur),
     );
   }
@@ -385,9 +400,14 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
           ? PagePasArrivee(fichier: fichier)
           : const Skeleton.texte(lignes: 15);
     }
-    if (_enListe) return _surface(_lesGestes(), _zonesDesGestes);
+    if (_enListe) {
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: widget.marge),
+        child: _surface(_lesGestes(), _zonesDesGestes),
+      );
+    }
     // La place d'un doigt au bord des lignes.
-    final double marge = marque ? AppSpacing.md : 0;
+    final double marge = widget.marge + (marque ? AppSpacing.md : 0);
     final Widget laPage = Padding(
       padding: EdgeInsets.symmetric(horizontal: marge),
       child: SizedBox(
@@ -410,6 +430,7 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
             laPage,
             (RenderBox surface) => _zones(page, surface),
             bord: (Bout bout, int sens) => auBord(page, bout, sens),
+            margeDesRonds: margeDesRonds(widget.marge),
           );
   }
 
@@ -417,7 +438,9 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
     Widget child,
     List<ZoneDePage> Function(RenderBox surface) zones, {
     PageAuBord? Function(Bout bout, int sens)? bord,
+    double margeDesRonds = 0,
   }) => SurfaceDuPassage(
+    margeDesRonds: margeDesRonds,
     passage: passage,
     suite: suite,
     zones: zones,

@@ -101,13 +101,19 @@ void main() {
       find.text('Glissez un des deux ronds, ou touchez un verset.'),
       findsOneWidget,
     );
-    // Chaque rond est sous son verset : a droite du premier, a gauche du
-    // dernier.
+    // Chaque rond est dans la marge, au bout de sa ligne : le debut a droite, la
+    // fin a gauche. Aucun mot n'est cache.
     final Rect premier = bandes(tester, v(78, 6)).first;
     final Rect dernier = bandes(tester, v(78, 16)).last;
-    expect(rond(tester, Bout.debut).dx, closeTo(premier.right, 0.5));
+    expect(
+      rond(tester, Bout.debut).dx,
+      closeTo(bordDuTexte(tester, Bout.debut) + 10, 0.5),
+    );
     expect(rond(tester, Bout.debut).dy, closeTo(premier.bottom + 18, 0.5));
-    expect(rond(tester, Bout.fin).dx, closeTo(dernier.left, 0.5));
+    expect(
+      rond(tester, Bout.fin).dx,
+      closeTo(bordDuTexte(tester, Bout.fin) - 10, 0.5),
+    );
     expect(rond(tester, Bout.fin).dy, closeTo(dernier.bottom + 18, 0.5));
   });
 

@@ -34,6 +34,7 @@ import '../../core/offres/port_suivi_demandes.dart'
 import '../../core/offres/service_offres.dart'
     show parcoursFoyerProvider, reglesAcademieProvider;
 import '../../core/photos/photo_personne.dart' show photoPersonneProvider;
+import '../../core/point_seance/lecon_du_jour.dart' show leconDuJourProvider;
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/presence/vue_presence.dart';
@@ -963,8 +964,14 @@ class _CorpsAccueilA extends ConsumerWidget {
                 if (a != aRevoir && (reprise == null || a.intention != null)) a,
             ],
     );
+    // Jamais un titre seul : sans classe connue, rien a lire ; sans travail,
+    // quand la carte de la lecon dit deja quoi revoir, rien a ajouter.
+    final bool aucun = autres?.value?.isEmpty ?? false;
     final bool autresTravaux =
-        aRevoir == null || (autres?.value?.isNotEmpty ?? false);
+        autres != null &&
+        (aRevoir == null
+            ? !(aucun && ref.watch(leconDuJourProvider(eleveId)).value != null)
+            : autres.value?.isNotEmpty ?? false);
     final Widget preparation = ListePreparation(
       travail: autres,
       onVoirTout: ouvrirTravail,

@@ -1,6 +1,6 @@
 # Le cahier par élève : le contrat du serveur (étape 1, 25/12/2026)
 
-Demande n° 1 du directeur, maquette validée le 25/12/2026. Migrations `20261226399800` à `399830`. Essais :
+Demande n° 1 du directeur, maquette validée le 25/12/2026. Migrations `20261226399800` à `399860`. Essais :
 `supabase/tests/scenarios_cahier_par_eleve.sql`.
 
 ## Le passage
@@ -19,7 +19,7 @@ Demande n° 1 du directeur, maquette validée le 25/12/2026. Migrations `2026122
 - Un champ vide peut manquer dans une réponse du serveur : absent et `null` se lisent pareil.
 - Un passage enregistré a toujours ses deux bornes. Une proposition peut n'avoir qu'un début, ou que le support.
 - Le Coran se vérifie sur les versets déjà en base. Un livre se vérifie sur `passage_reperes` (famille, édition, ordre, `ou`,
-  nombre de rangs), vide tant que la session des supports ne l'a pas remplie : jusque-là, un passage de livre est refusé.
+  nombre de rangs), remplie par `399845` depuis `tool/reperes_des_livres.csv`, la même table que l'application.
 - Une édition publiée ne se modifie jamais ; une nouvelle s'ajoute.
 
 ## Les fonctions
@@ -30,6 +30,7 @@ Demande n° 1 du directeur, maquette validée le 25/12/2026. Migrations `2026122
 | `cahier_envoyer(séance, envoi, …)` | l'enseignant de la séance | le cahier relu |
 | `lecon_du_jour(élève)` | l'élève à tout âge, sa famille, l'enseignant, la direction | la dernière leçon ; `a_rattraper` pour un absent. L'enfant de 6 à 9 ans, avec son compte, ne reçoit ni `reponse` ni `remarques` ; son tuteur, oui |
 | `historique_seances_eleve` et `historique_du_mois` (le calendrier) | comme avant (jamais l'enfant de 6 à 9 ans) | en plus, sur chaque cours : `passages`, `remarques`, `a_rattraper` ; écrits une fois, dans `private.historique_lignes` |
+| `lecon_revisee(séance, élève)` | l'élève ; sa famille, seulement pour un cours manqué | « J'ai révisé », « J'ai rattrapé ce cours » : la leçon relue, avec `revisee_le` |
 | `seance_eleves_a_savoir` | comme avant | en plus : `arret` |
 
 `cahier_envoyer` : `p_envoi` est tiré une fois par l'application et repris à chaque nouvel essai. Un élève absent de
@@ -49,10 +50,10 @@ Refus nouveaux : `point_seance_deja_envoye` (un autre appareil l'a envoyé), `ca
   comptent ensemble ; un document placé avant n'empêche rien), telle qu'elle est gardée une fois l'envoi écrit : corriger un
   élève ne déplace pas les autres. La page la plus fréquente ; à égalité, la plus loin. Aucune leçon dans le Coran : pas de
   page, sauf celle écrite à la main.
-- **La page est celle que la classe voit** (pilote, 25/12/2026) : `verset.page_numero` donne 56 versets une page trop tôt (94:8 :
-  596 en base, 597 à l'écran). Le cahier ne le lit plus : `private.coran_page`, `coran_premier_verset`, `coran_dernier_verset`
-  (`399805`), tirés des fichiers de la page affichée. Les données de `verset` ne changent pas. Une fonction en ligne le lit
-  encore : `seance_eleves_a_savoir`, pour le nom de la sourate de la page de reprise.
+- **La page est celle que la classe voit** (pilote, 25/12/2026) : `verset.page_numero` se trompe d'une page pour 56 versets : 43 trop tôt
+  (94:8 : 596 en base, 597 à l'écran), 13 trop tard (5:77, 5:83, 5:90, 55:17…). Le cahier ne le lit plus : `private.coran_page`, `coran_premier_verset`, `coran_dernier_verset`
+  (`399805`), tirés des fichiers de la page affichée. Les données de `verset` ne changent pas. `seance_eleves_a_savoir`, qui le lisait
+  encore pour la sourate de la page de reprise, ne le lit plus (`399860`).
 - La page retirée (tout est vidé) : la reprise en salle revient à l'arrêt d'avant, ou au début du Coran s'il n'y en a pas ;
   une séance plus récente qui l'a fixée ne bouge pas.
 - L'absent reçoit la leçon entière, tous ses morceaux (2:6-2:60).
@@ -87,7 +88,7 @@ plus. Sans la fonction au serveur, un cahier est gardé et attend.
     donc **lisible par qui fouille ce navigateur** tant que l'enseignant y est connecté. Un chiffrement y rangeait sa clé à
     côté des données, et deux onglets neufs se la cassaient. **Session expirée jamais rouverte** : au-delà de 30 jours
     (`AppDelais.gardeNavigateurMax`), tout s'efface à la prochaine ouverture de l'application dans ce navigateur, quel que
-    soit le compte. Un point resté sans réseau plus de 30 jours est donc perdu.
+    soit le compte. Les gestes et les envois de la personne connectée restent, même si l'heure de l'appareil est fausse.
 - **Un autre compte** sur le même appareil ne voit ni n'efface ce qui attend pour le premier (session expirée). La
   déconnexion voulue efface tout ce qui est à la personne, et rien d'autre ; elle aboutit toujours, coffre abîmé ou muet.
 - **Envoyer** : le cahier entre dans une file, puis part (`envois_cahier.dart`). Une panne (réseau, serveur occupé, session
@@ -112,11 +113,43 @@ plus. Sans la fonction au serveur, un cahier est gardé et attend.
 - **Se déconnecter** : un dernier essai de trois secondes, puis le nombre de cahiers non partis est dit et la personne
   choisit ; puis tout ce qui est à elle est effacé de l'appareil. Une session expirée n'efface rien.
 
-**Ordre d'installation** : `20261226398920` (l'historique du mois) d'abord, puis `399800` à `399830`. Rejouer `398920` après
-elles retire les passages de l'historique : rejouer alors `399820`.
+**Ordre d'installation** : `20261226398920` (l'historique du mois), puis `399800`, `399805`, `399810`, `399815`, `399820`,
+`399830`, `399840`, puis `399845` et `399860` avant l'application de l'étape 2. Rejouer `398920` est refusé maintenant.
+Rejouer seule `399810`, `399815` ou `399820` après `399840` défait sans message une partie de `399840` (et de `399860` pour
+`399815` et `399820`) : rejouer `399840`, puis `399860`, répare.
 
 **L'élève présent en partie** (« Arrivé tard ou parti tôt », pilote, 25/12/2026 ; migration `20261226399840`, à installer
-après les cinq) : `cahier_lire` le rend dans `a_ajouter`, avec son dernier arrêt et une proposition ; l'enseignant ajoute sa
+après les six) : `cahier_lire` le rend dans `a_ajouter`, avec son dernier arrêt et une proposition ; l'enseignant ajoute sa
 carte s'il l'a écouté, et `cahier_envoyer` l'accepte, au premier envoi ou pendant le délai. Il n'est jamais l'élève tiré. Sa
 présence reste « présent en partie » et la paie ne lit pas les cartes. Sans carte, il reçoit la leçon de la classe, comme un
 absent. Une carte envoyée se corrige, elle ne se retire pas. Un absent reste refusé.
+
+- Une carte vide (ni réponse, ni passage, ni remarque) n'est rien : elle n'ajoute pas l'élève (colonne
+  `point_seance_eleves.ajoute`). Tant que sa carte n'a pas de passage, sa famille lit la leçon de la classe.
+- Sa leçon ne compte pour la page de la classe, ni pour ce que les absents rattrapent, que si aucun présent n'en a une.
+- Sa présence corrigée en « présent » après l'envoi : il peut être ajouté, et il a une voix.
+- Personne de présent : il n'est pas proposé.
+
+## Étape 2 : les cartes et la leçon coloriée
+
+**L'enseignant** (`cartes_cahier.dart`, à la place de l'ancien formulaire) : une carte par élève, déjà remplie ; « Confirmer,
+puis Bilal » ; tout relire ; « Envoyer le point ». « Même passage pour toute la classe » copie le passage et le mot
+« révision », jamais la réponse, et garde les cartes déjà confirmées en le disant. « Changer de document » passe du Coran à un
+de nos livres. Un seul élève : sa carte s'envoie directement (sa réponse, puis « Envoyer » : deux touchers au lieu d'un).
+
+**L'élève et sa famille** (`carte_lecon.dart`, un seul composant) : accueil de l'élève, accueil accessible, accueil de la
+famille pour l'enfant choisi. La leçon s'ouvre sur place, coloriée. Sans leçon, rien. L'historique dit, cours par cours, les
+passages, la remarque, et ce qui reste à rattraper.
+
+**« J'ai révisé »** : table `lecon_revisions`, une ligne par élève et par séance, le dernier toucher. Le geste se voit tout de
+suite ; s'il n'est pas enregistré, le bouton revient et le dit. La direction et l'enseignant le lisent au serveur
+(`lecon_du_jour`) ; aucun écran ne le leur montre encore.
+
+**L'avis « La leçon est prête »** : écrit, mais **coupé**. Il part quand `app_config` `cahier.avis_famille` vaut `true`
+(décision du directeur attendue). Un avis au plus par personne et par séance ; une panne de l'avis ne retient jamais le point.
+
+**Les mots** (pilote, 25/12/2026) : « Point de fin de séance » partout, en trois langues ; plus aucun « cahier de transmission »
+chez l'enseignant, avis et courriel compris. Les écrans de la direction ne changent pas ici.
+
+**Pas encore** : choisir un document, un audio ou une vidéo comme leçon (s'ils sont proposés par le serveur, ils se disent et
+s'envoient, sans page à ouvrir) ; le calendrier de l'élève (étape 5) ; le ménage de l'ancien formulaire (étape 6).

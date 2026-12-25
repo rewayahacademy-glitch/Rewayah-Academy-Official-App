@@ -31,6 +31,7 @@ import '../../core/tc_coran/moteur_mushaf.dart';
 import '../../core/tc_coran/page_mushaf_vm.dart';
 import '../../core/tc_coran/port_layout_mushaf.dart';
 import '../../core/tc_horloge/mon_horloge.dart' show chezMoi, heureChezMoi;
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -49,6 +50,7 @@ import '../../core/widgets/selecteur_profils.dart';
 import '../../core/widgets/status_pill.dart' show TonEtat;
 import '../../core/widgets/zone_saisie.dart';
 import '../livres_classe/libelles_livre_classe.dart';
+import '../passage/cadre_passage.dart' show CadreDuPassage;
 import '../passage/mots_du_passage.dart';
 import 'piece_passage.dart';
 
@@ -602,27 +604,10 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
     final bool seul = eleves.length == 1 && !_point.envoye;
     final TextStyle doux = AppPalette.of(context).inkMuted
         .applyTo(Theme.of(context).textTheme.bodyMedium!);
-    return Column(
+    final Widget suite = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        _CarteEleve(
-          eleve: e,
-          passages: passages,
-          pageMontree: _point.pageArret,
-          reponse: reponse,
-          remarques: _remarquesDe(e),
-          onPassages: (List<PassageCahier> p) => _poserPassages(e.eleveId, p),
-          onReponse: (ReponsePoint r) => _repondre(e.eleveId, r),
-          onRemarque: (RemarquePoint r) => _remarquer(e, r),
-          onPourTous:
-              eleves.length > 1 &&
-                  !_point.envoye &&
-                  passagesComplets(passages).isNotEmpty
-              ? () => _pourTous(e)
-              : null,
-        ),
-        Ecart.vLg,
         if (reponse == null)
           Text(
             t.cahierEleve.manqueReponse(prenom: e.prenom),
@@ -655,21 +640,58 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                 : t.cahierEleve.confirmerPuis(prenom: suivant.prenom),
             _confirmer,
           ),
-        if (partiels.isNotEmpty) ...<Widget>[
-          Ecart.vXl,
-          Text(t.cahierEleve.enPartie, style: doux),
-          for (final ElevePoint x in partiels)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: LienFleche(
-                key: ValueKey<String>('cahier-ajouter-${x.eleveId}'),
-                libelle: t.cahierEleve.ajouterCarte(prenom: x.prenom),
-                alignerEnDebut: true,
-                onPress: () => _ajouterEleve(x),
-              ),
-            ),
-        ],
       ],
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints place) {
+        // En grand, la reponse et le bouton sont a cote de la page : rien a
+        // aller chercher sous elle.
+        final bool grand =
+            passages.isNotEmpty &&
+            piecePassage(passages.last.passage) != null &&
+            CadreDuPassage.enColonnes(
+              place.maxWidth - 2 * _CarteEleve.margeDe(context),
+            );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            _CarteEleve(
+              eleve: e,
+              passages: passages,
+              pageMontree: _point.pageArret,
+              reponse: reponse,
+              remarques: _remarquesDe(e),
+              onPassages: (List<PassageCahier> p) =>
+                  _poserPassages(e.eleveId, p),
+              onReponse: (ReponsePoint r) => _repondre(e.eleveId, r),
+              onRemarque: (RemarquePoint r) => _remarquer(e, r),
+              onPourTous:
+                  eleves.length > 1 &&
+                      !_point.envoye &&
+                      passagesComplets(passages).isNotEmpty
+                  ? () => _pourTous(e)
+                  : null,
+              suite: grand ? suite : null,
+            ),
+            if (!grand) ...<Widget>[Ecart.vLg, suite],
+            if (partiels.isNotEmpty) ...<Widget>[
+              Ecart.vXl,
+              Text(t.cahierEleve.enPartie, style: doux),
+              for (final ElevePoint x in partiels)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: LienFleche(
+                    key: ValueKey<String>('cahier-ajouter-${x.eleveId}'),
+                    libelle: t.cahierEleve.ajouterCarte(prenom: x.prenom),
+                    alignerEnDebut: true,
+                    onPress: () => _ajouterEleve(x),
+                  ),
+                ),
+            ],
+          ],
+        );
+      },
     );
   }
 
@@ -726,6 +748,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
           Ecart.vXl,
         ],
         SectionHeader(titre: t.cahierEleve.relire),
+        Ecart.vMd,
         GroupeReglages(
           lignes: <LigneRubrique>[
             for (final ElevePoint e in _eleves)
@@ -837,7 +860,17 @@ class _CarteEleve extends ConsumerWidget {
     required this.onReponse,
     required this.onRemarque,
     required this.onPourTous,
+    this.suite,
   });
+
+  /// Ce qui suit la reponse, en grand : le bouton, dans la colonne de la carte.
+  final Widget? suite;
+
+  /// Ce que la carte laisse a ses bords.
+  static double margeDe(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < AppGabarit.seuilTablette
+      ? AppSpacing.xl
+      : AppSpacing.xxl;
 
   final ElevePoint eleve;
   final List<PassageCahier> passages;
@@ -1006,150 +1039,185 @@ class _CarteEleve extends ConsumerWidget {
     final List<ReponsePoint> choix = eleve.tire
         ? const <ReponsePoint>[ReponsePoint.acquis, ReponsePoint.aRenforcer]
         : const <ReponsePoint>[ReponsePoint.aSuivi, ReponsePoint.aRenforcer];
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(eleve.prenom, style: textes.titleLarge),
-          if (eleve.etape case final String etape)
-            Text(texteProgramme(etape), style: doux),
-          if (dernier != null)
-            Text(
-              t.cahierEleve.derniereFois(
-                ou: dernier.boutEnMots(dernier.fin ?? dernier.debut),
-              ),
-              key: const ValueKey<String>('cahier-derniere-fois'),
-              style: doux,
+    final double marge = margeDe(context);
+    Widget bord(Widget child) => Padding(
+      padding: EdgeInsets.symmetric(horizontal: marge),
+      child: child,
+    );
+    final Widget tete = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Text(eleve.prenom, style: textes.titleLarge),
+        if (eleve.etape case final String etape)
+          Text(texteProgramme(etape), style: doux),
+        if (dernier != null)
+          Text(
+            t.cahierEleve.derniereFois(
+              ou: dernier.boutEnMots(dernier.fin ?? dernier.debut),
             ),
-          if (eleve.tire) Text(t.cahierEleve.tire, style: doux),
-          Ecart.vLg,
-          for (final (int i, PassageCahier p) in passages.indexed) ...<Widget>[
-            if (i > 0 || p.revision) ...<Widget>[
-              if (i > 0) Ecart.vXl,
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      p.revision
-                          ? t.cahierEleve.revision
-                          : t.cahierEleve.suiteLecon,
-                      style: textes.titleMedium,
-                    ),
-                  ),
-                  ActionPrincipale(
-                    key: ValueKey<String>('cahier-retirer-$i'),
-                    libelle: t.cahierEleve.retirer,
-                    niveau: NiveauAction.tertiaire,
-                    compacte: true,
-                    pleineLargeur: false,
-                    onPress: () =>
-                        onPassages(<PassageCahier>[...passages]..removeAt(i)),
-                  ),
-                ],
-              ),
-              Ecart.vMd,
-            ],
-            piecePassage(
-                  p.passage,
-                  key: ValueKey<String>('cahier-passage-${eleve.eleveId}-$i'),
-                  onPassage: (Passage n) =>
-                      _remplacer(i, PassageCahier(n, revision: p.revision)),
-                ) ??
-                Text(
-                  '${_nomDuSupport(p.passage.support)}\n${p.passage.enMots}',
-                  style: textes.bodyLarge,
+            key: const ValueKey<String>('cahier-derniere-fois'),
+            style: doux,
+          ),
+        if (eleve.tire) Text(t.cahierEleve.tire, style: doux),
+      ],
+    );
+    final Widget reponses = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        if (passages.isEmpty)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ActionPrincipale(
+              key: const ValueKey<String>('cahier-choisir-passage'),
+              libelle: t.cahierEleve.choisirPassage,
+              niveau: NiveauAction.secondaire,
+              onPress: () => unawaited(_changerDocument(context, ref)),
+            ),
+          )
+        else
+          Wrap(
+            spacing: AppSpacing.xl,
+            children: <Widget>[
+              if (passages.length < 6)
+                LienFleche(
+                  key: const ValueKey<String>('cahier-ajouter-passage'),
+                  libelle: t.cahierEleve.ajouterPassage,
+                  alignerEnDebut: true,
+                  onPress: () => _choisirAjout(context, ref),
                 ),
-          ],
-          if (passages.isEmpty)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ActionPrincipale(
-                key: const ValueKey<String>('cahier-choisir-passage'),
-                libelle: t.cahierEleve.choisirPassage,
-                niveau: NiveauAction.secondaire,
-                onPress: () => unawaited(_changerDocument(context, ref)),
-              ),
-            )
-          else
-            Wrap(
-              spacing: AppSpacing.xl,
-              children: <Widget>[
-                if (passages.length < 6)
-                  LienFleche(
-                    key: const ValueKey<String>('cahier-ajouter-passage'),
-                    libelle: t.cahierEleve.ajouterPassage,
-                    alignerEnDebut: true,
-                    onPress: () => _choisirAjout(context, ref),
-                  ),
-                if (passages.length == 1)
-                  LienFleche(
-                    key: const ValueKey<String>('cahier-changer-document'),
-                    libelle: t.cahierEleve.changerDocument,
-                    alignerEnDebut: true,
-                    onPress: () =>
-                        unawaited(_changerDocument(context, ref, i: 0)),
+              if (passages.length == 1)
+                LienFleche(
+                  key: const ValueKey<String>('cahier-changer-document'),
+                  libelle: t.cahierEleve.changerDocument,
+                  alignerEnDebut: true,
+                  onPress: () =>
+                      unawaited(_changerDocument(context, ref, i: 0)),
+                ),
+            ],
+          ),
+        Ecart.vLg,
+        _Borne(
+          largeur: AppPage.largeurDialogue,
+          child: Semantics(
+            container: true,
+            label: t.pointSeance.reponseDe(prenom: eleve.prenom),
+            child: ControleSegmente<ReponsePoint?>(
+              key: ValueKey<String>('point-seance-choix-${eleve.eleveId}'),
+              segments: <Segment<ReponsePoint?>>[
+                for (final ReponsePoint r in choix)
+                  Segment<ReponsePoint?>(
+                    valeur: r,
+                    libelle: libelleReponsePoint(r),
                   ),
               ],
-            ),
-          Ecart.vLg,
-          _Borne(
-            largeur: AppPage.largeurDialogue,
-            child: Semantics(
-              container: true,
-              label: t.pointSeance.reponseDe(prenom: eleve.prenom),
-              child: ControleSegmente<ReponsePoint?>(
-                key: ValueKey<String>('point-seance-choix-${eleve.eleveId}'),
-                segments: <Segment<ReponsePoint?>>[
-                  for (final ReponsePoint r in choix)
-                    Segment<ReponsePoint?>(
-                      valeur: r,
-                      libelle: libelleReponsePoint(r),
-                    ),
-                ],
-                valeur: choix.contains(reponse) ? reponse : null,
-                onChange: (ReponsePoint? r) {
-                  if (r != null) onReponse(r);
-                },
-              ),
+              valeur: choix.contains(reponse) ? reponse : null,
+              onChange: (ReponsePoint? r) {
+                if (r != null) onReponse(r);
+              },
             ),
           ),
-          if (eleve.tire) ...<Widget>[
-            Ecart.vMd,
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FilterPill(
-                key: const ValueKey<String>('point-seance-pas-eu-le-temps'),
-                libelle: t.pointSeance.pasEcoute,
-                retenue: reponse == ReponsePoint.pasEcoute,
-                onPress: () => onReponse(ReponsePoint.pasEcoute),
-              ),
+        ),
+        if (eleve.tire) ...<Widget>[
+          Ecart.vMd,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilterPill(
+              key: const ValueKey<String>('point-seance-pas-eu-le-temps'),
+              libelle: t.pointSeance.pasEcoute,
+              retenue: reponse == ReponsePoint.pasEcoute,
+              onPress: () => onReponse(ReponsePoint.pasEcoute),
             ),
-          ],
-          if (reponse == ReponsePoint.aRenforcer) ...<Widget>[
-            Ecart.vLg,
-            Text(t.cahierEleve.quoiRenforcer, style: doux),
-            Ecart.vSm,
-            // Des reponses, pas des filtres : toutes restent visibles.
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              children: RemarquePoint.values.map(_puce).toList(),
-            ),
-          ],
-          if (onPourTous case final VoidCallback pourTous) ...<Widget>[
-            Ecart.vLg,
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: ActionPrincipale(
-                key: CartesCahier.clePourTous,
-                libelle: t.cahierEleve.pourTous,
-                niveau: NiveauAction.secondaire,
-                onPress: pourTous,
-              ),
-            ),
-          ],
+          ),
         ],
+        if (reponse == ReponsePoint.aRenforcer) ...<Widget>[
+          Ecart.vLg,
+          Text(t.cahierEleve.quoiRenforcer, style: doux),
+          Ecart.vSm,
+          // Des reponses, pas des filtres : toutes restent visibles.
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: RemarquePoint.values.map(_puce).toList(),
+          ),
+        ],
+        if (onPourTous case final VoidCallback pourTous) ...<Widget>[
+          Ecart.vLg,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ActionPrincipale(
+              key: CartesCahier.clePourTous,
+              libelle: t.cahierEleve.pourTous,
+              niveau: NiveauAction.secondaire,
+              onPress: pourTous,
+            ),
+          ),
+        ],
+        if (suite case final Widget suite) ...<Widget>[Ecart.vLg, suite],
+      ],
+    );
+    // La page va jusqu'aux bords de la carte : ses ronds sont dans la marge.
+    return AppCard(
+      marge: 0,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: marge),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (suite == null) ...<Widget>[bord(tete), Ecart.vLg],
+            for (final (int i, PassageCahier p)
+                in passages.indexed) ...<Widget>[
+              if (i > 0 || p.revision) ...<Widget>[
+                if (i > 0) Ecart.vXl,
+                bord(
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        p.revision
+                            ? t.cahierEleve.revision
+                            : t.cahierEleve.suiteLecon,
+                        style: textes.titleMedium,
+                      ),
+                      ActionPrincipale(
+                        key: ValueKey<String>('cahier-retirer-$i'),
+                        libelle: t.cahierEleve.retirer,
+                        niveau: NiveauAction.tertiaire,
+                        compacte: true,
+                        pleineLargeur: false,
+                        onPress: () => onPassages(
+                          <PassageCahier>[...passages]..removeAt(i),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Ecart.vMd,
+              ],
+              piecePassage(
+                    p.passage,
+                    key: ValueKey<String>('cahier-passage-${eleve.eleveId}-$i'),
+                    onPassage: (Passage n) =>
+                        _remplacer(i, PassageCahier(n, revision: p.revision)),
+                    marge: marge,
+                    enTete: suite != null && i == 0 ? tete : null,
+                    aCote: suite != null && i == passages.length - 1
+                        ? reponses
+                        : null,
+                  ) ??
+                  bord(
+                    Text(
+                      '${_nomDuSupport(p.passage.support)}\n${p.passage.enMots}',
+                      style: textes.bodyLarge,
+                    ),
+                  ),
+            ],
+            if (suite == null) bord(reponses),
+          ],
+        ),
       ),
     );
   }

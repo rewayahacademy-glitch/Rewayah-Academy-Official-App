@@ -12,6 +12,7 @@ import 'core/fraicheur/relecture_page.dart';
 import 'core/fraicheur/veille_fraicheur.dart';
 import 'core/i18n/strings.g.dart';
 import 'core/livres/chargeur_livres.dart' show economieDeDonneesAppareil;
+import 'core/point_seance/coffre_cahiers.dart' show menageCahiersProvider;
 import 'core/point_seance/envois_cahier.dart';
 import 'core/preferences/preferences_locales.dart';
 import 'core/push/bandeau_invitation_push.dart';
@@ -84,7 +85,9 @@ class RewayahApp extends ConsumerWidget {
     // elle).
     ref.watch(veilleMessagesProvider);
     // Un cahier confirme sans reseau part seul au retour.
-    ref.watch(veilleEnvoisCahierProvider);
+    ref
+      ..watch(veilleEnvoisCahierProvider)
+      ..watch(menageCahiersProvider);
     // La source gardee sur l'appareil part au serveur, une fois, des que la
     // personne est connectee.
     ref.watch(veilleSourceInscriptionProvider);

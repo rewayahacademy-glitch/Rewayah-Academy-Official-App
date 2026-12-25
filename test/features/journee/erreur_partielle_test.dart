@@ -160,13 +160,22 @@ void main() {
 
   test('chaque phrase nomme sa cause, jamais les autres', () {
     expect(t.enseignant.journee.erreurPartielle, contains('prière'));
-    expect(t.enseignant.journee.erreurPartielle, isNot(contains('cahiers')));
-    expect(t.enseignant.journee.erreurPartielleCahiers, contains('cahiers'));
+    expect(
+      t.enseignant.journee.erreurPartielle,
+      isNot(contains('points de fin de séance')),
+    );
+    expect(
+      t.enseignant.journee.erreurPartielleCahiers,
+      contains('points de fin de séance'),
+    );
     expect(
       t.enseignant.journee.erreurPartielleCahiers,
       isNot(contains('prière')),
     );
-    expect(t.enseignant.journee.erreurPartielleTout, contains('cahiers'));
+    expect(
+      t.enseignant.journee.erreurPartielleTout,
+      contains('points de fin de séance'),
+    );
     expect(t.enseignant.journee.erreurPartielleTout, contains('prière'));
   });
 

@@ -272,12 +272,12 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
     // actif qui disparaitrait ensuite serait une promesse retiree.
     final bool accesEnLecture = acces != null && accesEnAttente(acces);
 
-    final AsyncValue<LeconDuJour?>? lecture = switch (ref
-        .watch(sessionProvider)
-        .profileId) {
-      final String moi => ref.watch(leconDuJourProvider(moi)),
-      null => null,
-    };
+    final String? moi = ref.watch(portLeconProvider) == null
+        ? null
+        : ref.watch(sessionProvider).profileId;
+    final AsyncValue<LeconDuJour?>? lecture = moi == null
+        ? null
+        : ref.watch(leconDuJourProvider(moi));
     // Illisible, la carte le dit ; sans lecon, l'accueil ne change pas.
     final Widget? lecon =
         lecture == null || (!lecture.hasError && lecture.value == null)
