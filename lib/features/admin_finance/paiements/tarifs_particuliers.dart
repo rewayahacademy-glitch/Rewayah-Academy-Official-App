@@ -14,6 +14,8 @@
 // quand il en a deja une, la fiche dit laquelle et ouvre son retrait, au lieu
 // de laisser remplir ce qui sera refuse.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
@@ -315,6 +317,7 @@ class _FeuilleTarifParticulierState
   String? _erreurReduction;
   String? _erreurRaison;
   MotifRefusTarif? _refus;
+  final GlobalKey _cleIssue = GlobalKey();
 
   /// La remise accordee : celle que le serveur dit avoir enregistree, sinon
   /// celle qu'il vient d'accepter.
@@ -339,6 +342,11 @@ class _FeuilleTarifParticulierState
     }
     return null;
   }
+
+  /// Un prix trop bas se corrige dans la fiche : rien de ce qui est rempli ne
+  /// se perd, et l'acces offert reste a un geste.
+  bool get _aCorriger =>
+      _phase == _Phase.refusee && _refus == MotifRefusTarif.montantTropBas;
 
   /// Vrai quand la fiche demande le prix du mois.
   bool get _enMontant =>
@@ -440,6 +448,11 @@ class _FeuilleTarifParticulierState
         _refus = refus.motif;
         _phase = _Phase.refusee;
       });
+      // La phrase est au-dessus de ce qui est rempli : la montrer tout de suite.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final BuildContext? issue = _cleIssue.currentContext;
+        if (issue != null) unawaited(Scrollable.ensureVisible(issue));
+      });
     } on Object {
       if (!mounted) return;
       setState(() => _phase = _Phase.inconnue);
@@ -453,7 +466,8 @@ class _FeuilleTarifParticulierState
     final TextTheme textes = Theme.of(context).textTheme;
     final TarifParticulier? deja = _dejaActive();
     final bool saisie =
-        deja == null && (_phase == _Phase.saisie || _phase == _Phase.envoi);
+        deja == null &&
+        (_phase == _Phase.saisie || _phase == _Phase.envoi || _aCorriger);
     final TarifParticulier? r = widget.retrait;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     // Lue seulement quand l'eleve n'a aucune facture qui dise la devise.
@@ -466,6 +480,10 @@ class _FeuilleTarifParticulierState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (_aCorriger) ...<Widget>[
+          KeyedSubtree(key: _cleIssue, child: _issue().single),
+          Ecart.vLg,
+        ],
         if (saisie && r != null) ...<Widget>[
           Text(valeurTarif(r), style: textes.titleMedium ?? const TextStyle()),
           Ecart.vSm,
@@ -576,7 +594,7 @@ class _FeuilleTarifParticulierState
           Ecart.vLg,
           _apercu(devise),
         ],
-        ..._issue(),
+        if (!_aCorriger) ..._issue(),
         if (deja != null) ...<Widget>[
           if (_phase == _Phase.refusee) Ecart.vLg,
           Text(
@@ -750,7 +768,8 @@ class _FeuilleTarifParticulierState
     final pai = t.admin.finance.pai;
     final bool envoi = _phase == _Phase.envoi;
     final bool fini = _phase == _Phase.faite;
-    final bool saisie = deja == null && (_phase == _Phase.saisie || envoi);
+    final bool saisie =
+        deja == null && (_phase == _Phase.saisie || envoi || _aCorriger);
     // Ce que la fiche rend en se fermant : la liste des remises a change, ou
     // personne ne sait si elle a change.
     final bool aRelire =

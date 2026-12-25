@@ -102,9 +102,12 @@ FicheEleveDirection _fiche(Map<String, dynamic> paiement) =>
     })!;
 
 class _Tarifs implements PortTarifsParticuliers {
-  const _Tarifs([this.remises = const <TarifParticulier>[]]);
+  const _Tarifs([this.remises = const <TarifParticulier>[], this.refus]);
 
   final List<TarifParticulier> remises;
+
+  /// La raison pour laquelle le serveur refuse ; nulle : il accorde.
+  final MotifRefusTarif? refus;
 
   @override
   Future<List<TarifParticulier>> liste() async => remises;
@@ -117,7 +120,12 @@ class _Tarifs implements PortTarifsParticuliers {
     required String motif,
     int? pourMille,
     Montant? montant,
-  }) async => null;
+  }) async {
+    if (refus case final MotifRefusTarif motifRefus) {
+      throw RefusTarif(motifRefus);
+    }
+    return null;
+  }
 
   @override
   Future<void> retirer({
@@ -626,6 +634,25 @@ void main() {
             geste: 'prix',
             saisies: const <(Key, String)>[
               (FeuilleTarifParticulier.cleMontant, '5'),
+              (FeuilleTarifParticulier.cleRaison, 'Aide'),
+            ],
+            envoyer: true,
+          );
+        });
+
+        testWidgets('2 prix trop bas, $nom', (WidgetTester tester) async {
+          await _direction(
+            tester,
+            _sansFacture,
+            '2_trop_bas_${l}_$nom',
+            taille: taille,
+            geste: 'prix',
+            tarifs: const _Tarifs(
+              <TarifParticulier>[],
+              MotifRefusTarif.montantTropBas,
+            ),
+            saisies: const <(Key, String)>[
+              (FeuilleTarifParticulier.cleMontant, '0,20'),
               (FeuilleTarifParticulier.cleRaison, 'Aide'),
             ],
             envoyer: true,

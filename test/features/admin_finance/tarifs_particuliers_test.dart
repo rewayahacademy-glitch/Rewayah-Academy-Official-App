@@ -79,7 +79,7 @@ class _Tarifs implements PortTarifsParticuliers {
   final bool listeIllisible;
 
   List<TarifParticulier> remises;
-  final MotifRefusTarif? refus;
+  MotifRefusTarif? refus;
 
   /// La remise que le serveur dit avoir enregistree ; nulle : sa reponse ne le
   /// dit pas.
@@ -769,7 +769,7 @@ void main() {
   testWidgets('un prix qu une carte refuse : le refus dit quoi faire', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.physicalSize = const Size(390, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final _Tarifs tarifs = _Tarifs(refus: MotifRefusTarif.montantTropBas);
@@ -783,6 +783,21 @@ void main() {
     expect(find.text(p.refusTitre), findsOneWidget);
     expect(find.text(p.refusTropBas), findsOneWidget);
     expect(p.refusTropBas, contains(p.choixOffert));
+    // La phrase se voit sans defiler, meme envoyee depuis le bas de la fiche.
+    expect(find.text(p.refusTropBas).hitTestable(), findsOneWidget);
+    // La phrase est au-dessus du formulaire, qui garde ce qui est rempli.
+    final Finder montant = _champ(FeuilleTarifParticulier.cleMontant);
+    expect(
+      tester.getBottomLeft(find.text(p.refusTropBas)).dy,
+      lessThan(tester.getTopLeft(montant).dy),
+    );
+    expect(tester.widget<TextField>(montant).controller?.text, '0,20');
+    // L'acces offert part sans rien ressaisir.
+    tarifs.refus = null;
+    await _toucher(tester, find.text(p.choixOffert));
+    await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+    expect(find.text(p.refusTropBas), findsNothing);
+    expect(find.text(p.faitTitre), findsOneWidget);
   });
 
   testWidgets('la liste dit un prix par mois en montant', (
