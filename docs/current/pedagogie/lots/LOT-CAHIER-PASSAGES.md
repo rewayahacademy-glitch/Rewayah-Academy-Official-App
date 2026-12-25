@@ -63,6 +63,8 @@ appelé ; il reste à le voir marcher à la première séance où un livre est m
 **Ordre d'installation** : `20261226398920` (l'historique du mois) d'abord, puis `399800` à `399830`. Rejouer `398920` après
 elles retire les passages de l'historique : rejouer alors `399820`.
 
-**Pas encore permis** : un passage pour un élève **présent en partie**. Le serveur le refuse (`point_seance_eleve_absent`) ;
-l'écran ne le propose pas tant que la seconde demande du serveur ne l'a pas ouvert (« Arrivé tard ou parti tôt », pilote,
-25/12/2026), sans toucher à la présence ni à la paie.
+**L'élève présent en partie** (« Arrivé tard ou parti tôt », pilote, 25/12/2026 ; migration `20261226399840`, à installer
+après les cinq) : `cahier_lire` le rend dans `a_ajouter`, avec son dernier arrêt et une proposition ; l'enseignant ajoute sa
+carte s'il l'a écouté, et `cahier_envoyer` l'accepte, au premier envoi ou pendant le délai. Il n'est jamais l'élève tiré. Sa
+présence reste « présent en partie » et la paie ne lit pas les cartes. Sans carte, il reçoit la leçon de la classe, comme un
+absent. Une carte envoyée se corrige, elle ne se retire pas. Un absent reste refusé.

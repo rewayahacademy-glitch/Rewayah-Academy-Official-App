@@ -374,8 +374,8 @@ SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', pg_catalog.jsonb_bu
     ('support inconnu', pg_temp.pa('rien', ':1', ':2')),
     ('« révision » qui n''est ni oui ni non', pg_temp.pa('coran', '2:17', '2:20') || '{"revision": "114"}'),
     ('pas un objet', '"2:6"'::jsonb)) AS x(quoi, p);
-SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', pg_catalog.jsonb_build_object('e3',
-  pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:11', '2:16')))) = 'point_seance_eleve_absent', '4.2 ROUGE : pas de passage pour un présent en partie');
+SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', pg_catalog.jsonb_build_object('e9',
+  pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:11', '2:16')))) = 'point_seance_eleve_absent', '4.2 ROUGE : pas de passage pour l''élève d''une autre classe');
 SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', '{}', NULL, false, '{"e1": ["tajwid"]}') = 'cahier_remarque_inconnue', '4.3 ROUGE : remarque inconnue');
 SELECT pg_temp.vrai(pg_temp.cahier('s2', '{}') = 'point_seance_eleve_tire_sans_reponse', '4.4 ROUGE : l''élève tiré garde sa réponse obligatoire');
 SELECT pg_temp.vrai(pg_temp.cahier('s6', '{}') = 'point_seance_seance_non_tenue', '4.5 ROUGE : jamais pendant le cours');
@@ -392,6 +392,34 @@ SELECT pg_temp.vrai(pg_temp.dit(pg_temp.eleve('s2', 'e1') -> 'dernier') = '2:6-2
   AND pg_temp.dit(pg_temp.eleve('s2', 'e1') -> 'propose') = '2:17-2:'
       || (SELECT pg_catalog.max(v.numero) FROM public.verset v WHERE v.page_numero = 4)::text,
   '5.1 début après son dernier arrêt, fin au dernier verset de la page montrée');
+-- 12. L'élève présent en partie : au premier envoi, puis à la correction.
+SELECT pg_temp.vrai((SELECT pg_catalog.jsonb_array_length(c -> 'a_ajouter') = 1 AND (c #>> '{a_ajouter,0,student_id}') = pg_temp.u('e3')::text
+    AND pg_temp.dit(c #> '{a_ajouter,0,dernier}') = '2:6-2:10' AND (c #>> '{a_ajouter,0,propose,debut,rang}') = '11'
+    AND pg_catalog.jsonb_array_length(c -> 'hors_point') = 1
+  FROM public.cahier_lire(pg_temp.u('s2')) c), '12.1 arrivé tard ou parti tôt : proposé, avec son dernier arrêt');
+SAVEPOINT premier_envoi;
+SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis", "e3": "acquis"}') = 'point_seance_reponse_inconnue', '12.2 ROUGE : il n''est jamais l''élève tiré');
+SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis", "e3": "a_renforcer"}', pg_catalog.jsonb_build_object(
+    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:11', '2:16'))), 'partiel-1', false, '{"e3": ["lecture"]}') = 'ok', '12.3 sa carte part avec les autres');
+SELECT pg_temp.vrai(pg_temp.dit(pg_temp.eleve('s2', 'e3') #> '{passages,0}') = '2:11-2:16'
+  AND pg_temp.eleve('s2', 'e3') ->> 'reponse' = 'a_renforcer' AND (pg_temp.eleve('s2', 'e3') ->> 'tire') = 'false'
+  AND pg_catalog.jsonb_array_length(public.cahier_lire(pg_temp.u('s2')) -> 'a_ajouter') = 0
+  AND pg_catalog.jsonb_array_length(public.cahier_lire(pg_temp.u('s2')) -> 'hors_point') = 0, '12.4 l''enseignant la relit');
+SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', '{}', 'partiel-1') = 'ok', '12.5 le même envoi rejoué');
+RESET ROLE;
+SELECT pg_temp.vrai((SELECT statut FROM private.presence_temps_reel(pg_temp.u('s2'), pg_temp.u('e3'))) = 'partielle'
+  AND (SELECT pg_catalog.count(*) FROM public.point_seance_journal WHERE session_id = pg_temp.u('s2')) = 1
+  AND (SELECT reponses ->> pg_temp.u('e3')::text FROM public.point_seance_journal WHERE session_id = pg_temp.u('s2')) = 'a_renforcer',
+  '12.6 sa présence ne change pas ; le journal le dit');
+SELECT pg_temp.moi('t1', 'guardian', 'f1'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.dit(pg_temp.ligne(pg_temp.histo('e3'), 's2') #> '{passages,0}') = '2:11-2:16'
+  AND pg_temp.ligne(pg_temp.histo('e3'), 's2') ->> 'presence' = 'partielle'
+  AND NOT pg_temp.ligne(pg_temp.histo('e3'), 's2') ? 'a_rattraper', '12.7 sa famille lit sa leçon, « présent en partie » reste écrit');
+RESET ROLE;
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc p WHERE p.prosrc LIKE '%point_seance_eleves%'
+  AND p.proname ~ '(paie|revenu|versement|remuneration|montant|presence)'), '12.8 ni la paie ni la présence ne lisent les cartes');
+ROLLBACK TO SAVEPOINT premier_envoi;
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', pg_catalog.jsonb_build_object(
     'e1', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:17', '2:286')))) = 'ok', '5.2 un passage de plusieurs pages ; e2 sans passage : le cahier part');
 RESET ROLE;
@@ -562,6 +590,15 @@ UPDATE public.point_seance_passages SET actif = false
 UPDATE public.classe_position_reprise SET page = 4, session_id = pg_temp.u('s2') WHERE groupe_id = pg_temp.u('c1');
 SELECT pg_temp.vrai(pg_temp.dit(private.passage_propose(pg_temp.u('s2'), pg_temp.u('e2'))) LIKE '2:17-%',
   '8.13 sans arrêt à lui, il repart après la leçon de la classe, jamais après sa révision');
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', pg_catalog.jsonb_build_object(
+    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:11', '2:16'))), NULL, true) = 'ok', '12.9 ajouté après coup, pendant le délai');
+SELECT pg_temp.vrai(pg_temp.eleve('s2', 'e3') ->> 'reponse' = 'a_suivi', '12.10 « A suivi » par défaut');
+SELECT pg_temp.vrai(pg_temp.envoi('s2', pg_temp.rep('{"e1": "acquis"}')) = 'ok'
+  AND pg_temp.dit(pg_temp.eleve('s2', 'e3') #> '{passages,0}') = '2:11-2:16', '12.11 l''application déjà ouverte corrige sans perdre sa carte');
+SELECT pg_temp.vrai(pg_temp.cahier('s3', '{"e3": "acquis"}', pg_catalog.jsonb_build_object(
+    'e2', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '3:1', '3:9'))), NULL, true) = 'point_seance_eleve_absent', '12.12 ROUGE : un absent reste refusé');
+RESET ROLE;
 UPDATE public.point_seance SET envoye_le = pg_catalog.now() - interval '25 hours' WHERE session_id = pg_temp.u('s1');
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', '{}', 'tard', true) = 'point_seance_delai_depasse', '8.6 après le délai : refusé');
