@@ -25885,6 +25885,10 @@ class _Traductions$admin$finance$tarifs$ar extends Traductions$admin$finance$tar
 	@override String get inconnuPhrase => 'لا نعرف إن تم التسجيل. أعيدوا فتح القائمة قبل المحاولة من جديد.';
 	@override String retirerTitre({required Object prenom}) => 'إزالة لـ⁨${prenom}⁩';
 	@override String retirerPhrase({required Object dePrenom}) => 'ستعود فواتير ⁨${dePrenom}⁩ القادمة إلى السعر العادي. لا تتغير الفواتير الصادرة.';
+	@override String get gardePage => 'لدى الأسرة صفحة دفع مفتوحة، فيبقى السعر السابق لهذا الشهر.';
+	@override String get gardePagePremierMois => 'لدى الأسرة صفحة دفع مفتوحة، فيبقى السعر السابق للشهر الأول.';
+	@override String get gardePaye => 'سبق أن دفعت الأسرة، فيبقى السعر السابق لهذا الشهر.';
+	@override String get gardePayePremierMois => 'سبق أن دفعت الأسرة، فيبقى السعر السابق للشهر الأول.';
 	@override String get retirer => 'إزالة';
 	@override String get retireTitre => 'تمت الإزالة';
 	@override String reporterTitre({required Object dePrenom}) => 'تأجيل دفعة ⁨${dePrenom}⁩';

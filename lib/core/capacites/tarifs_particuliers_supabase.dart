@@ -113,5 +113,10 @@ TarifParticulier tarifParticulierJson(Object? brut) {
     montantMensuel: montantNullableJson(j['montantMensuel'], 'montantMensuel'),
     moisFin: dateJson(j['moisFin'], 'moisFin'),
     motif: texteJson(j, 'motif'),
+    prixGarde: switch (j['prixRetenu']) {
+      {'pageOuverte': final bool page, 'premierMois': final bool premier} =>
+        PrixGarde(pageOuverte: page, premierMois: premier),
+      _ => null,
+    },
   );
 }

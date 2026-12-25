@@ -216,6 +216,8 @@ Future<bool> ouvrirRetraitTarif(
     context,
     listen: false,
   );
+  // Une page de paiement a pu s'ouvrir depuis : la liste se relit juste avant.
+  portee.invalidate(tarifsParticuliersProvider);
   final bool? change = await AppBottomSheet.ouvrir<bool>(
     context,
     titre: t.admin.finance.tarifs.retirerTitre(prenom: r.prenom),
@@ -288,6 +290,9 @@ class FeuilleTarifParticulier extends ConsumerStatefulWidget {
   /// La cle de la phrase qui dit ce que l'eleve paiera.
   static const Key cleApercu = ValueKey<String>('tarif-apercu');
 
+  /// La cle de la phrase qui dit que l'ancien prix est garde ce mois.
+  static const Key clePrixGarde = ValueKey<String>('tarif-prix-garde');
+
   /// La cle du bouton qui ouvre le retrait de la remise deja active.
   static const Key cleRetirer = ValueKey<String>('tarif-retirer');
 
@@ -336,6 +341,30 @@ class _FeuilleTarifParticulierState
     if (!aDire) return null;
     for (final TarifParticulier r in remises ?? const <TarifParticulier>[]) {
       if (r.profilId == widget.profilId) return r;
+    }
+    return null;
+  }
+
+  /// Au retrait : ce que la famille garde de l'ancien prix, lu dans la liste
+  /// qui vient d'etre relue. Nulle : rien n'est garde, la liste ne le dit pas,
+  /// ou elle n'est pas (encore) lue.
+  String? _phrasePrixGarde() {
+    if (!_retrait) return null;
+    final AsyncValue<List<TarifParticulier>> remises = ref.watch(
+      tarifsParticuliersProvider,
+    );
+    if (remises.isLoading || remises.hasError) return null;
+    final p = t.admin.finance.tarifs;
+    for (final TarifParticulier r
+        in remises.value ?? const <TarifParticulier>[]) {
+      if (r.profilId != widget.profilId) continue;
+      return switch (r.prixGarde) {
+        null => null,
+        PrixGarde(pageOuverte: true, premierMois: false) => p.gardePage,
+        PrixGarde(pageOuverte: true) => p.gardePagePremierMois,
+        PrixGarde(premierMois: false) => p.gardePaye,
+        PrixGarde() => p.gardePayePremierMois,
+      };
     }
     return null;
   }
@@ -452,6 +481,7 @@ class _FeuilleTarifParticulierState
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final TarifParticulier? deja = _dejaActive();
+    final String? garde = _phrasePrixGarde();
     final bool saisie =
         deja == null && (_phase == _Phase.saisie || _phase == _Phase.envoi);
     final TarifParticulier? r = widget.retrait;
@@ -475,6 +505,14 @@ class _FeuilleTarifParticulierState
               textes.bodyMedium ?? const TextStyle(),
             ),
           ),
+          if (garde != null) ...<Widget>[
+            Ecart.vSm,
+            Text(
+              garde,
+              key: FeuilleTarifParticulier.clePrixGarde,
+              style: textes.bodyMedium ?? const TextStyle(),
+            ),
+          ],
           Ecart.vLg,
         ],
         if (saisie && r == null && widget.report) ...<Widget>[
@@ -576,7 +614,7 @@ class _FeuilleTarifParticulierState
           Ecart.vLg,
           _apercu(devise),
         ],
-        ..._issue(),
+        ..._issue(garde),
         if (deja != null) ...<Widget>[
           if (_phase == _Phase.refusee) Ecart.vLg,
           Text(
@@ -694,7 +732,7 @@ class _FeuilleTarifParticulierState
     },
   );
 
-  List<Widget> _issue() {
+  List<Widget> _issue(String? garde) {
     final p = t.admin.finance.tarifs;
     switch (_phase) {
       case _Phase.faite:
@@ -703,7 +741,10 @@ class _FeuilleTarifParticulierState
           BandeauAttention(
             titre: accordee == null ? p.retireTitre : p.faitTitre,
             message: accordee == null
-                ? p.retirerPhrase(dePrenom: deDevant(widget.prenom))
+                ? <String>[
+                    p.retirerPhrase(dePrenom: deDevant(widget.prenom)),
+                    ?garde,
+                  ].join(' ')
                 : p.faitPhrase(valeur: valeurTarif(accordee)),
             ton: TonEtat.succes,
           ),

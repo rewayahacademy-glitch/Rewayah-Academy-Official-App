@@ -24749,6 +24749,10 @@ class _Traductions$admin$finance$tarifs$en extends Traductions$admin$finance$tar
 	@override String get inconnuPhrase => 'We do not know whether it is recorded. Reopen the list before trying again.';
 	@override String retirerTitre({required Object prenom}) => 'Remove for ${prenom}';
 	@override String retirerPhrase({required Object dePrenom}) => '${dePrenom}\'s next invoices will return to the normal price. Invoices already issued do not change.';
+	@override String get gardePage => 'A payment page is still open, so the old price applies this month.';
+	@override String get gardePagePremierMois => 'A payment page is still open, so the old price applies to the first month.';
+	@override String get gardePaye => 'We have already received a payment, so the old price applies this month.';
+	@override String get gardePayePremierMois => 'We have already received a payment, so the old price applies to the first month.';
 	@override String get retirer => 'Remove';
 	@override String get retireTitre => 'Removed';
 	@override String reporterTitre({required Object dePrenom}) => 'Postpone ${dePrenom}\'s payment';

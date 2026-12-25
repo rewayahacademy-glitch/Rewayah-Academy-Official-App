@@ -51042,6 +51042,18 @@ class Traductions$admin$finance$tarifs$fr {
 	/// fr: 'Les prochaines factures {dePrenom} reprendront le prix normal. Les factures déjà émises ne changent pas.'
 	String retirerPhrase({required Object dePrenom}) => 'Les prochaines factures ${dePrenom} reprendront le prix normal. Les factures déjà émises ne changent pas.';
 
+	/// fr: 'Une page de paiement ouverte garde l'ancien prix ce mois.'
+	String get gardePage => 'Une page de paiement ouverte garde l\'ancien prix ce mois.';
+
+	/// fr: 'Une page de paiement ouverte garde l'ancien prix pour le premier mois.'
+	String get gardePagePremierMois => 'Une page de paiement ouverte garde l\'ancien prix pour le premier mois.';
+
+	/// fr: 'Le paiement déjà reçu garde l'ancien prix ce mois.'
+	String get gardePaye => 'Le paiement déjà reçu garde l\'ancien prix ce mois.';
+
+	/// fr: 'Le paiement déjà reçu garde l'ancien prix pour le premier mois.'
+	String get gardePayePremierMois => 'Le paiement déjà reçu garde l\'ancien prix pour le premier mois.';
+
 	/// fr: 'Retirer'
 	String get retirer => 'Retirer';
 

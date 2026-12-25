@@ -27,6 +27,7 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/tarifs_publics.dart';
+import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -76,7 +77,7 @@ class _Tarifs implements PortTarifsParticuliers {
   final bool coupure;
 
   /// Vrai : la liste des remises ne se lit pas.
-  final bool listeIllisible;
+  bool listeIllisible;
 
   List<TarifParticulier> remises;
   final MotifRefusTarif? refus;
@@ -826,6 +827,107 @@ void main() {
       'motif': 'Fin',
     });
     expect(find.text(p.retireTitre), findsOneWidget);
+  });
+
+  group('retirer un prix special : ce que la famille garde', () {
+    const Map<String, dynamic> avant = <String, dynamic>{
+      'profilId': 'e2',
+      'prenom': 'Bilal',
+      'pourMille': null,
+      'montantMensuel': <String, dynamic>{'mineur': 4000, 'devise': 'USD'},
+      'moisFin': '2027-06-01',
+      'motif': 'Ancien',
+      'nature': 'prix_special',
+    };
+    Map<String, dynamic> avec(Object? retenu) => <String, dynamic>{
+      ...avant,
+      'prixRetenu': retenu,
+    };
+    Map<String, dynamic> garde({required bool page, required bool premier}) =>
+        avec(<String, dynamic>{
+          'montant': <String, dynamic>{'mineur': 4000, 'devise': 'USD'},
+          'premierMois': premier,
+          'pageOuverte': page,
+        });
+
+    /// Ouvre le retrait : la liste affichee ne disait rien, [reponse] est ce
+    /// que le serveur dit quand la fiche s'ouvre.
+    Future<_Tarifs> ouvrir(
+      WidgetTester tester,
+      Map<String, dynamic> reponse, {
+      bool illisible = false,
+    }) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final _Tarifs tarifs = _Tarifs(
+        remises: <TarifParticulier>[tarifParticulierJson(avant)],
+      );
+      await tester.pumpWidget(_hote(tarifs));
+      await tester.pumpAndSettle();
+      tarifs
+        ..remises = <TarifParticulier>[tarifParticulierJson(reponse)]
+        ..listeIllisible = illisible;
+      await _toucher(tester, find.byKey(BlocTarifsParticuliers.cleLigne('e2')));
+      expect(find.text(p.retirerTitre(prenom: 'Bilal')), findsOneWidget);
+      return tarifs;
+    }
+
+    for (final (String cas, bool page, bool premier, String phrase)
+        in <(String, bool, bool, String)>[
+          ('page ouverte', true, false, p.gardePage),
+          ('page ouverte, premier mois', true, true, p.gardePagePremierMois),
+          ('deja paye', false, false, p.gardePaye),
+          ('deja paye, premier mois', false, true, p.gardePayePremierMois),
+        ]) {
+      testWidgets('$cas : une phrase avant le geste, et encore apres', (
+        WidgetTester tester,
+      ) async {
+        await ouvrir(tester, garde(page: page, premier: premier));
+        expect(
+          tester
+              .widget<Text>(find.byKey(FeuilleTarifParticulier.clePrixGarde))
+              .data,
+          phrase,
+        );
+        await tester.enterText(
+          _champ(FeuilleTarifParticulier.cleRaison),
+          'Fin',
+        );
+        await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+        expect(find.text(p.retireTitre), findsOneWidget);
+        expect(find.textContaining(phrase), findsOneWidget);
+      });
+    }
+
+    for (final (String cas, Map<String, dynamic> reponse, bool illisible)
+        in <(String, Map<String, dynamic>, bool)>[
+          ('serveur d avant', avant, false),
+          ('rien n est garde', avec(null), false),
+          ('forme inconnue', avec(<String, dynamic>{'autre': 1}), false),
+          ('liste illisible', garde(page: true, premier: false), true),
+        ]) {
+      testWidgets('$cas : aucune phrase, le retrait marche', (
+        WidgetTester tester,
+      ) async {
+        final _Tarifs tarifs = await ouvrir(
+          tester,
+          reponse,
+          illisible: illisible,
+        );
+        expect(find.byKey(FeuilleTarifParticulier.clePrixGarde), findsNothing);
+        await tester.enterText(
+          _champ(FeuilleTarifParticulier.cleRaison),
+          'Fin',
+        );
+        await _toucher(tester, find.byKey(FeuilleTarifParticulier.cleEnvoyer));
+        expect(tarifs.envois.single['retrait'], 'e2');
+        expect(
+          find.text(p.retirerPhrase(dePrenom: deDevant('Bilal'))),
+          findsOneWidget,
+        );
+      });
+    }
   });
 
   group('lectures pures', () {
