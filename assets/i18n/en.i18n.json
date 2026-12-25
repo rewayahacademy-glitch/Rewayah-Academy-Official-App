@@ -11054,7 +11054,8 @@
         "statutConfirme": "Confirmed",
         "statutEnConfirmation": "Being confirmed",
         "refusTitre": "Payments handled by the household account holder",
-        "refusPhrase": "Only the household account holder sees the payment history."
+        "refusPhrase": "Only the household account holder sees the payment history.",
+        "echec": "Your payments could not be loaded"
       },
       "pagePreferences": {
         "notifications": "Notifications",

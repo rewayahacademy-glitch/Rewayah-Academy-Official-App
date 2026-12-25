@@ -34,6 +34,7 @@ import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/finance/politique_commerciale.dart';
 import 'package:rewayah_academy/core/finance/suivi_paiement.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -75,9 +76,9 @@ class _MesFinancesEspion implements PortMesFinances {
   }
 
   @override
-  Future<List<MouvementProfil>> mouvements() async {
+  Future<PageCurseur<MouvementProfil>> mouvements({String? curseur}) async {
     lectures++;
-    return const <MouvementProfil>[];
+    return const PageCurseur<MouvementProfil>.vide();
   }
 }
 

@@ -13,6 +13,7 @@ import '../../../core/finance/mouvements_profil.dart';
 import '../../../core/finance/periode_a_financer.dart';
 import '../../../core/finance/politique_famille.dart';
 import '../../../core/foyer/selection_eleve.dart';
+import '../../../core/gestion_eleves/page_curseur.dart';
 import '../../../core/i18n/elision.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/icons/app_icons.dart';
@@ -255,10 +256,10 @@ class _HistoriqueProfil extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppPalette palette = AppPalette.of(context);
-    final AsyncValue<List<MouvementProfil>> lecture = ref.watch(
-      mouvementsProfilProvider(profil.eleveId),
-    );
-    void relire() => ref.invalidate(mouvementsProfilProvider(profil.eleveId));
+    final FutureProvider<PageCurseur<MouvementProfil>> source =
+        mouvementsProfilProvider((profilId: profil.eleveId, curseur: null));
+    final AsyncValue<PageCurseur<MouvementProfil>> lecture = ref.watch(source);
+    void relire() => ref.invalidate(source);
     final Object? erreur = lecture.hasError ? lecture.error : null;
     final Widget corps;
     if (erreur is CapaciteIndisponible) {
@@ -285,16 +286,15 @@ class _HistoriqueProfil extends ConsumerWidget {
             );
     } else if (!lecture.hasValue) {
       corps = const Skeleton.liste(lignes: nombreDernieresTransactions);
-    } else if (lecture.requireValue.isEmpty) {
+    } else if (lecture.requireValue.lignes.isEmpty) {
       corps = EtatSysteme(
         nature: NatureEtat.aucunResultat,
         titre: t.ficheEleve.mouvements.videTitre,
         phrase: t.ficheEleve.mouvements.videPhrase(prenom: profil.prenom),
       );
     } else {
-      final Iterable<MouvementProfil> derniers = lecture.requireValue.take(
-        nombreDernieresTransactions,
-      );
+      final Iterable<MouvementProfil> derniers = lecture.requireValue.lignes
+          .take(nombreDernieresTransactions);
       final SuiviDemandes suivi = SuiviDemandes.pourMouvements(ref, derniers);
       // Une seule carte a lignes fines : des contenus lies (K-55).
       corps = CarteGroupee(
@@ -964,8 +964,8 @@ class _BandeauFaits extends StatelessWidget {
 }
 
 /// « Télécharger le reçu » : le recu du dernier paiement de la famille, precede
-/// de son ecart. Rien tant qu'aucun paiement n'a de recu : le bouton ne promet
-/// que ce qui existe.
+/// de son ecart. Rien tant qu'aucun de ses vingt derniers paiements n'a de recu
+/// : le bouton ne promet que ce qui existe, et « Paiements » les a tous.
 class BoutonRecu extends ConsumerWidget {
   /// Cree le bouton.
   const BoutonRecu({required this.bureau, super.key});
@@ -976,7 +976,8 @@ class BoutonRecu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     for (final PaiementFoyer p
-        in ref.watch(paiementsFoyerProvider).value ?? const <PaiementFoyer>[]) {
+        in ref.watch(paiementsFoyerProvider(null)).value?.lignes ??
+            const <PaiementFoyer>[]) {
       if (ouvertureDuRecu(context, ref, p) case final VoidCallback ouvrir) {
         return Padding(
           padding: const EdgeInsets.only(top: AppSpacing.lg),

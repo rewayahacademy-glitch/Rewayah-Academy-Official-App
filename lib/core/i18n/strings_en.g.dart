@@ -25710,6 +25710,7 @@ class _Traductions$compte$tuteur$pagePaiements$en extends Traductions$compte$tut
 	@override String get statutEnConfirmation => 'Being confirmed';
 	@override String get refusTitre => 'Payments handled by the household account holder';
 	@override String get refusPhrase => 'Only the household account holder sees the payment history.';
+	@override String get echec => 'Your payments could not be loaded';
 }
 
 // Path: compte.tuteur.pagePreferences

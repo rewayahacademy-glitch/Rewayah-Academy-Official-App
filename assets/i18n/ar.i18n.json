@@ -3529,7 +3529,8 @@
         "statutConfirme": "مؤكَّد",
         "statutEnConfirmation": "قيد التأكيد",
         "refusTitre": "المدفوعات يتولاها صاحب حساب الأسرة",
-        "refusPhrase": "صاحب حساب الأسرة وحده يرى سجل المدفوعات."
+        "refusPhrase": "صاحب حساب الأسرة وحده يرى سجل المدفوعات.",
+        "echec": "تعذّر تحميل مدفوعاتك"
       },
       "pagePreferences": {
         "notifications": "الإشعارات",

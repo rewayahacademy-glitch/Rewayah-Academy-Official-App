@@ -4,6 +4,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_qualite.dart';
+import 'package:rewayah_academy/core/finance/montant.dart';
+import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/widgets/pied_de_liste.dart';
 
@@ -25,6 +27,18 @@ Finder get pageSuivante => find.byKey(const ValueKey<String>('nav-suivant'));
 /// Voir [pageSuivante].
 Finder get pagePrecedente =>
     find.byKey(const ValueKey<String>('nav-precedent'));
+
+/// [n] seances debitees, la plus recente d'abord, chacune a son montant : « −1 »
+/// pour la premiere, « −45 » pour la quarante-cinquieme.
+List<MouvementProfil> mouvementsEnNombre(int n) => <MouvementProfil>[
+  for (int i = 1; i <= n; i++)
+    MouvementProfil(
+      id: 'm-$i',
+      date: DateTime(2026, 10, 4, 18, 30).subtract(Duration(days: i)),
+      nature: NatureMouvement.debitSeance,
+      montant: Montant(-100 * i, 'USD'),
+    ),
+];
 
 /// La page Qualite du serveur, sur une liste donnee.
 class FauxServiceQualite implements ServiceQualite {

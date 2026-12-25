@@ -16,6 +16,7 @@ import 'package:rewayah_academy/core/capacites/port_support.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/profil/service_acceptations.dart';
 
 /// La progression, en memoire.
@@ -55,7 +56,8 @@ class FauxPaiementsFoyer implements PortPaiementsFoyer {
   SoldesFoyer lesSoldes;
 
   @override
-  Future<List<PaiementFoyer>> historique() async => paiements;
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) async =>
+      PageCurseur<PaiementFoyer>.enMemoire(paiements, curseur: curseur);
 
   @override
   Future<SoldesFoyer> soldes() async => lesSoldes;
@@ -65,10 +67,12 @@ class FauxPaiementsFoyer implements PortPaiementsFoyer {
       Future<FinancesFoyer>.error(const CapaciteIndisponible('FI-BR-03'));
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) =>
-      Future<List<MouvementProfil>>.error(
-        const CapaciteIndisponible('FI-BR-05'),
-      );
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) => Future<PageCurseur<MouvementProfil>>.error(
+    const CapaciteIndisponible('FI-BR-05'),
+  );
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) =>

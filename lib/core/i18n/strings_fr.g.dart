@@ -52814,6 +52814,9 @@ class Traductions$compte$tuteur$pagePaiements$fr {
 
 	/// fr: 'Seul le titulaire du foyer voit l'historique des paiements.'
 	String get refusPhrase => 'Seul le titulaire du foyer voit l\'historique des paiements.';
+
+	/// fr: 'Vos paiements n'ont pas pu être chargés'
+	String get echec => 'Vos paiements n\'ont pas pu être chargés';
 }
 
 // Path: compte.tuteur.pagePreferences

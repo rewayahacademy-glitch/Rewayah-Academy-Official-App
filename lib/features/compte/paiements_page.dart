@@ -8,6 +8,7 @@ import '../../core/capacites/port_demandes_remboursement.dart'
 import '../../core/capacites/port_paiements_foyer.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/retour_bureau.dart';
@@ -15,9 +16,9 @@ import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
-import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
+import '../../core/widgets/liste_par_pages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../foyer/finances_foyer.dart' show financesFoyerProvider, rechargePosee;
@@ -25,10 +26,10 @@ import '../foyer/remboursement_paiement.dart';
 import 'carte_rubriques.dart';
 import 'donnees_compte.dart';
 
-/// Les paiements du foyer (`/tuteur/compte/paiements`), lus par
-/// `paiements_foyer` (migration 20261017160100, DB-CPT-03) pour le titulaire
-/// du foyer seulement : le serveur refuse les autres (42501), et la page le
-/// dit en clair.
+/// Les paiements du foyer (`/tuteur/compte/paiements`), lus vingt a la fois par
+/// `paiements_foyer_page` (migration 20261226398970, DB-CPT-03) pour le
+/// titulaire du foyer seulement : le serveur refuse les autres (42501), et la
+/// page le dit en clair.
 ///
 /// Chaque paiement : son jour au fuseau du profil, le montant rendu par le
 /// serveur (unites mineures et devise, formate sans aucun calcul) et son
@@ -78,67 +79,62 @@ class PaiementsComptePage extends ConsumerWidget {
     // Le jour de chaque paiement est au fuseau du profil : la page se redessine
     // quand il arrive.
     ref.watch(monHorlogeProvider);
-    final AsyncValue<List<PaiementFoyer>> paiements = ref.watch(
-      paiementsFoyerProvider,
-    );
-    final Object? erreur = paiements.hasError ? paiements.error : null;
     final SuiviDemandes suivi = SuiviDemandes.de(ref);
 
-    final Widget historique = erreur is CapaciteIndisponible
-        ? EtatSysteme(
-            nature: NatureEtat.indisponible,
-            titre: t.compte.tuteur.pagePaiements.indisponibleTitre,
-            phrase: t.compte.tuteur.pagePaiements.indisponiblePhrase,
-            dependance: erreur.dependance,
-          )
+    final Widget historique = ListeParPages<PageCurseur<PaiementFoyer>>(
+      lecture: paiementsFoyerProvider.call,
+      squelette: const Skeleton.liste(lignes: 2),
+      titreEchec: t.compte.tuteur.pagePaiements.echec,
+      etatEchec: (Object erreur, VoidCallback? _) => switch (erreur) {
+        CapaciteIndisponible(:final String dependance) => EtatSysteme(
+          nature: NatureEtat.indisponible,
+          titre: t.compte.tuteur.pagePaiements.indisponibleTitre,
+          phrase: t.compte.tuteur.pagePaiements.indisponiblePhrase,
+          dependance: dependance,
+        ),
         // Le serveur refuse (42501) a qui n'est pas le titulaire du foyer
-        // (second adulte) ; un etat clair, jamais une panne ni un « Reessayer
-        // ».
-        : erreur is PostgrestException && erreur.code == '42501'
-        ? EtatSysteme(
-            nature: NatureEtat.accesRefuse,
-            titre: t.compte.tuteur.pagePaiements.refusTitre,
-            phrase: t.compte.tuteur.pagePaiements.refusPhrase,
-          )
-        : BlocAsynchrone<List<PaiementFoyer>>(
-            valeur: paiements,
-            squelette: const Skeleton.liste(lignes: 2),
-            onReessayer: () => ref.invalidate(paiementsFoyerProvider),
-            vide: EtatSysteme(
-              nature: NatureEtat.aucunResultat,
-              titre: t.compte.tuteur.pagePaiements.aucunTitre,
-              phrase: t.compte.tuteur.pagePaiements.aucunePhrase,
-            ),
-            construire: (List<PaiementFoyer> liste) {
-              final Widget lignes = GroupeReglages(
-                lignes: <LigneRubrique>[
-                  for (final PaiementFoyer p in liste)
-                    // Le montant rendu par le serveur, formate sans aucun
-                    // calcul ; le statut en mots ; le jour au fuseau du profil.
-                    // La ligne s'ouvre sur le recu quand le serveur en a un, et
-                    // sur le remboursement quand la personne paie.
-                    LigneRubrique(
-                      cle: ValueKey<String>('paiement-${p.id}'),
-                      icone: AppIcons.paiements,
-                      libelle: t.compte.tuteur.pagePaiements.paiementDu(
-                        date: dateLongue(jourChezMoi(p.date)),
-                      ),
-                      valeur: formaterMontant(
-                        Montant(p.montantMineur, p.devise),
-                      ),
-                      legende: legendePaiement(p, demande: suivi.pour(p.id)),
-                      onPress: ouvertureDuPaiement(context, ref, p, suivi),
-                    ),
-                ],
-              );
-              return suivi.illisible
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[const SuiviIllisible(), lignes],
-                    )
-                  : lignes;
-            },
-          );
+        // (second adulte) ; un etat clair, jamais une panne ni un «
+        // Reessayer ».
+        PostgrestException(code: '42501') => EtatSysteme(
+          nature: NatureEtat.accesRefuse,
+          titre: t.compte.tuteur.pagePaiements.refusTitre,
+          phrase: t.compte.tuteur.pagePaiements.refusPhrase,
+        ),
+        _ => null,
+      },
+      vide: EtatSysteme(
+        nature: NatureEtat.aucunResultat,
+        titre: t.compte.tuteur.pagePaiements.aucunTitre,
+        phrase: t.compte.tuteur.pagePaiements.aucunePhrase,
+      ),
+      construire: (PageCurseur<PaiementFoyer> page) {
+        final Widget lignes = GroupeReglages(
+          lignes: <LigneRubrique>[
+            for (final PaiementFoyer p in page.lignes)
+              // Le montant rendu par le serveur, formate sans aucun
+              // calcul ; le statut en mots ; le jour au fuseau du profil.
+              // La ligne s'ouvre sur le recu quand le serveur en a un, et
+              // sur le remboursement quand la personne paie.
+              LigneRubrique(
+                cle: ValueKey<String>('paiement-${p.id}'),
+                icone: AppIcons.paiements,
+                libelle: t.compte.tuteur.pagePaiements.paiementDu(
+                  date: dateLongue(jourChezMoi(p.date)),
+                ),
+                valeur: formaterMontant(Montant(p.montantMineur, p.devise)),
+                legende: legendePaiement(p, demande: suivi.pour(p.id)),
+                onPress: ouvertureDuPaiement(context, ref, p, suivi),
+              ),
+          ],
+        );
+        return suivi.illisible
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[const SuiviIllisible(), lignes],
+              )
+            : lignes;
+      },
+    );
 
     return PageShell(
       titre: titre ?? t.compte.tuteur.pagePaiements.titre,

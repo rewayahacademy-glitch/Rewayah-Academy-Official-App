@@ -111,7 +111,7 @@ class MesFinancesPage extends ConsumerWidget {
 }
 
 /// Mes mouvements : l'historique du seul profil de l'eleve adulte autonome.
-class MesMouvementsPage extends ConsumerWidget {
+class MesMouvementsPage extends StatelessWidget {
   /// Cree la page.
   const MesMouvementsPage({required this.onRetour, super.key});
 
@@ -119,13 +119,12 @@ class MesMouvementsPage extends ConsumerWidget {
   final VoidCallback onRetour;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return PageShell(
       titre: t.ficheEleve.mouvements.titre,
       onRetour: onRetour,
       child: HistoriqueMouvements(
-        lecture: ref.watch(mesMouvementsProvider),
-        onRelire: () => ref.invalidate(mesMouvementsProvider),
+        lecture: mesMouvementsProvider.call,
         textes: (
           contexte: t.adulte.finances.mouvementsContexte,
           indisponibleTitre: t.ficheEleve.mouvements.indisponibleTitre,

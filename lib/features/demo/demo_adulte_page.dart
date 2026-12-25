@@ -51,6 +51,7 @@ import '../../core/finance/suivi_paiement.dart';
 import '../../core/foyer/port_creation_profil_eleve.dart';
 import '../../core/foyer/profil_eleve_brouillon.dart';
 import '../../core/foyer/selection_eleve.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/mouvement.dart';
@@ -1054,9 +1055,9 @@ class CoquilleAdulteDemo extends StatelessWidget {
                     : Future<FinancesProfil?>.value(mesFinances),
               ),
               mesMouvementsProvider.overrideWith(
-                (Ref _) => reseauCoupe
-                    ? Future<List<MouvementProfil>>.error(_reseauCoupe)
-                    : MesFinancesDemo(mesFinances).mouvements(),
+                (Ref _, String? curseur) => reseauCoupe
+                    ? Future<PageCurseur<MouvementProfil>>.error(_reseauCoupe)
+                    : MesFinancesDemo(mesFinances).mouvements(curseur: curseur),
               ),
               portRechargeFoyerProvider.overrideWithValue(
                 RechargeAdulteDemo(mesFinances),
@@ -1601,9 +1602,9 @@ class CoquilleAdulteDemo extends StatelessWidget {
                 ),
         ),
         paiementsFoyerProvider.overrideWith(
-          (Ref _) => reseauCoupe
-              ? Future<List<PaiementFoyer>>.error(_reseauCoupe)
-              : paiements.historique(),
+          (Ref _, String? curseur) => reseauCoupe
+              ? Future<PageCurseur<PaiementFoyer>>.error(_reseauCoupe)
+              : paiements.historique(curseur: curseur),
         ),
         // L'invitation : rien n'est envoye (K-28).
         portInvitationConjointProvider.overrideWithValue(_InvitationDemo(etat)),

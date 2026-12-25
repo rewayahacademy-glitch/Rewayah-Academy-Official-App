@@ -21617,6 +21617,7 @@ class _Traductions$compte$tuteur$pagePaiements$ar extends Traductions$compte$tut
 	@override String get statutEnConfirmation => 'قيد التأكيد';
 	@override String get refusTitre => 'المدفوعات يتولاها صاحب حساب الأسرة';
 	@override String get refusPhrase => 'صاحب حساب الأسرة وحده يرى سجل المدفوعات.';
+	@override String get echec => 'تعذّر تحميل مدفوعاتك';
 }
 
 // Path: compte.tuteur.pagePreferences

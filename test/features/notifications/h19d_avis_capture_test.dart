@@ -19,6 +19,7 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/features/notifications/cloche/annonces_cloche.dart';
@@ -72,7 +73,10 @@ class _PaiementsRembourses implements PortPaiementsFoyer {
   );
 
   @override
-  Future<List<PaiementFoyer>> historique() async => <PaiementFoyer>[
+  Future<PageCurseur<PaiementFoyer>> historique({String? curseur}) async =>
+      PageCurseur<PaiementFoyer>.enMemoire(_paiements, curseur: curseur);
+
+  static final List<PaiementFoyer> _paiements = <PaiementFoyer>[
     PaiementFoyer(
       id: 'h19d-p-novembre',
       montantMineur: 6500,
@@ -101,8 +105,10 @@ class _PaiementsRembourses implements PortPaiementsFoyer {
   ];
 
   @override
-  Future<List<MouvementProfil>> mouvements(String profilId) =>
-      _demo.mouvements(profilId);
+  Future<PageCurseur<MouvementProfil>> mouvements(
+    String profilId, {
+    String? curseur,
+  }) => _demo.mouvements(profilId, curseur: curseur);
 
   @override
   Future<List<MouvementFoyer>> derniersMouvements({int limite = 3}) =>
@@ -211,7 +217,11 @@ void main() {
             ),
             horlogeNotificationsProvider.overrideWithValue(() => instantCloche),
             mesMouvementsProvider.overrideWith(
-              (Ref _) async => _mouvementsAdulte,
+              (Ref _, String? curseur) async =>
+                  PageCurseur<MouvementProfil>.enMemoire(
+                    _mouvementsAdulte,
+                    curseur: curseur,
+                  ),
             ),
           ],
         );

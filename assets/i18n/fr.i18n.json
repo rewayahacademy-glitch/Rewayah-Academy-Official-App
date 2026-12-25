@@ -11051,7 +11051,8 @@
         "statutConfirme": "Confirmé",
         "statutEnConfirmation": "En cours de confirmation",
         "refusTitre": "Paiements tenus par le titulaire du foyer",
-        "refusPhrase": "Seul le titulaire du foyer voit l'historique des paiements."
+        "refusPhrase": "Seul le titulaire du foyer voit l'historique des paiements.",
+        "echec": "Vos paiements n'ont pas pu être chargés"
       },
       "pagePreferences": {
         "notifications": "Notifications",

@@ -15,6 +15,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../finance/finances_profil.dart';
 import '../finance/montant.dart';
 import '../finance/mouvements_profil.dart';
+import '../gestion_eleves/page_curseur.dart';
 import 'capacite_indisponible.dart';
 
 /// Un appel RPC : le nom de la fonction et ses parametres. Injecte pour les
@@ -267,9 +268,20 @@ RemboursementPaiement? remboursementJson(Object? brut) {
   );
 }
 
-/// Une liste de mouvements, dans l'ordre rendu.
-List<MouvementProfil> mouvementsJson(Object? brut) =>
-    List<MouvementProfil>.unmodifiable(<MouvementProfil>[
-      for (final Object? m in listeJson(brut, 'mouvements'))
-        mouvementProfilJson(m),
-    ]);
+/// Une page d'ecritures, dans l'ordre rendu. Une forme inattendue est refusee
+/// comme partout ici : jamais une ligne d'argent sautee, jamais une page lue
+/// vide.
+PageCurseur<T> pageFinanceJson<T>(
+  Object? brut,
+  T Function(Object? ligne) ligne,
+) {
+  final Map<String, dynamic> j = objetJson(brut, 'page');
+  return PageCurseur<T>(
+    lignes: List<T>.unmodifiable(<T>[
+      for (final Object? l in listeJson(j['lignes'], 'lignes')) ligne(l),
+    ]),
+    total: entierJson(j, 'total'),
+    suivant: texteNullableJson(j, 'suivant'),
+    taille: entierJson(j, 'taille'),
+  );
+}
