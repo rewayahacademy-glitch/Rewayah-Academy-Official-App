@@ -545,6 +545,10 @@ abstract final class AppMouvement {
   /// court ne range rien.
   static const double elanRangement = 700;
 
+  /// La vitesse, en points par seconde, au-dela de laquelle un lancer change de
+  /// carte, meme avant le tiers de sa largeur.
+  static const double elanCarte = 300;
+
   /// Quand on change de profil, le contenu change par un fondu court, avec un
   /// leger glissement ; la duree tient largement sous [plafond]. Reduction du
   /// mouvement : instantane.

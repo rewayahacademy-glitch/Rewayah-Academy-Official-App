@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/isolat_bidi.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/matching/service_matching.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/retard_en_direct.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/priere/pause_prevue.dart';
@@ -1387,7 +1388,10 @@ void main() {
         tester.widget<Text>(message).data,
         t.enseignant.journee.erreurPartielleCahiers,
       );
-      expect(tester.widget<Text>(message).data, contains('cahiers'));
+      expect(
+        tester.widget<Text>(message).data,
+        contains('points de fin de séance'),
+      );
       expect(tester.widget<Text>(message).data, isNot(contains('prière')));
       expect(tester.widget<Text>(message).data, isNot(contains('pauses')));
       expect(
@@ -1412,7 +1416,10 @@ void main() {
         t.enseignant.journee.erreurPartielle,
       );
       expect(tester.widget<Text>(message).data, contains('prière'));
-      expect(tester.widget<Text>(message).data, isNot(contains('cahiers')));
+      expect(
+        tester.widget<Text>(message).data,
+        isNot(contains('points de fin de séance')),
+      );
     });
 
     testWidgets('priere et cahiers echouent : le texte dit les deux', (
@@ -1429,7 +1436,10 @@ void main() {
         t.enseignant.journee.erreurPartielleTout,
       );
       expect(tester.widget<Text>(message).data, contains('prière'));
-      expect(tester.widget<Text>(message).data, contains('cahiers'));
+      expect(
+        tester.widget<Text>(message).data,
+        contains('points de fin de séance'),
+      );
     });
 
     testWidgets('tout est lu : aucun message d echec', (
@@ -2763,15 +2773,21 @@ void main() {
       _cahier('d', 'Al-Ikhlas', 22),
     ];
     for (final int nombre in const <int>[2, 4]) {
-      for (final (double, double) cas in const <(double, double)>[
-        (320, 1),
-        (320, 2),
-        (390, 2),
-        (768, 1),
-        (768, 2),
+      // Les points de fin de seance, et les cahiers d'un cours sans present.
+      for (final (double, double, bool) cas in const <(double, double, bool)>[
+        (320, 1, false),
+        (320, 2, false),
+        (390, 2, false),
+        (768, 1, false),
+        (768, 2, false),
+        (320, 1, true),
+        (320, 2, true),
+        (390, 2, true),
+        (768, 2, true),
       ]) {
         for (final TextDirection sens in TextDirection.values) {
-          testWidgets('$nombre cahiers, ${cas.$1.toInt()} px, '
+          testWidgets('$nombre ${cas.$3 ? 'points' : 'cahiers'}, '
+              '${cas.$1.toInt()} px, '
               'texte x${cas.$2.toInt()}, ${sens.name}', (
             WidgetTester tester,
           ) async {
@@ -2781,12 +2797,27 @@ void main() {
                 luminosite: Brightness.light,
                 echelleTexte: cas.$2,
                 direction: sens,
-                surcharges: _surcharges(
-                  enseignant: FauxServiceEnseignant()
-                    ..groupesRendus = DonneesEnseignantDemo.groupes()
-                    ..seancesRendues = <SeanceEnseignant>[_anNour()]
-                    ..retardsRendus = quatre.take(nombre).toList(),
-                ),
+                surcharges: <Override>[
+                  ..._surcharges(
+                    enseignant: FauxServiceEnseignant()
+                      ..groupesRendus = DonneesEnseignantDemo.groupes()
+                      ..seancesRendues = <SeanceEnseignant>[_anNour()]
+                      ..retardsRendus = cas.$3
+                          ? const <CahierEnRetard>[]
+                          : quatre.take(nombre).toList(),
+                  ),
+                  if (cas.$3)
+                    pointsAFaireProvider.overrideWith(
+                      (Ref _) async => <PointAFaire>[
+                        for (final CahierEnRetard c in quatre.take(nombre))
+                          PointAFaire(
+                            seanceId: c.seanceId,
+                            classe: c.groupeLibelle!,
+                            debut: c.debut,
+                          ),
+                      ],
+                    ),
+                ],
               ),
             );
             await tester.pumpAndSettle();
@@ -2987,7 +3018,11 @@ void main() {
           expect(texte, cas.$4());
           // Ce qui n'a pas echoue n'est pas nomme.
           expect(texte.contains('prière'), cas.$2, reason: texte);
-          expect(texte.contains('cahiers'), cas.$3, reason: texte);
+          expect(
+            texte.contains('points de fin de séance'),
+            cas.$3,
+            reason: texte,
+          );
           expect(
             RegExp(
               'connexion|réseau|internet|service',

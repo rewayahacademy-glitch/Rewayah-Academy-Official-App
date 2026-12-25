@@ -274,6 +274,51 @@ void main() {
     }
   });
 
+  testWidgets(
+    'dit rattrape, puis un autre enfant avant la reponse : la mention '
+    'est la au retour',
+    (WidgetTester tester) async {
+      final FauxLecon port = FauxLecon(
+        leconBrute(reponse: null, aRattraper: true),
+      )..lenteur = Completer<void>();
+      final ValueNotifier<String> qui = ValueNotifier<String>('e1');
+      addTearDown(qui.dispose);
+      tester.view.physicalSize = const Size(390, 1500);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        hote(
+          Scaffold(
+            body: SingleChildScrollView(
+              child: ValueListenableBuilder<String>(
+                valueListenable: qui,
+                builder: (BuildContext _, String id, Widget? _) => CarteLecon(
+                  key: ValueKey<String>(id),
+                  eleveId: id,
+                  prenom: 'Ilyes',
+                ),
+              ),
+            ),
+          ),
+          surcharges: _serveur(port),
+        ),
+      );
+      await stabiliser(tester);
+      await tester.tap(find.byKey(CarteLecon.cleOuvrir));
+      await stabiliser(tester);
+      await tester.ensureVisible(find.byKey(CarteLecon.cleRevise));
+      await tester.tap(find.byKey(CarteLecon.cleRevise));
+      await tester.pump();
+      qui.value = 'e2';
+      await stabiliser(tester);
+      port.lenteur!.complete();
+      await stabiliser(tester);
+      qui.value = 'e1';
+      await stabiliser(tester);
+      expect(find.byKey(CarteLecon.cleFaite), findsOneWidget);
+    },
+  );
+
   testWidgets('une annulation qui ne passe pas : la revision reste dite, et '
       'l avis le dit', (WidgetTester tester) async {
     final FauxLecon port = FauxLecon(leconBrute(reviseeLe: DateTime.now()));

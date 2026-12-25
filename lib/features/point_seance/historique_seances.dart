@@ -29,6 +29,7 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
 import '../passage/mots_du_passage.dart';
 import 'cartes_cahier.dart' show libelleReponsePoint, phraseReponsePoint;
+import 'piece_passage.dart' show passageEnEntier;
 
 /// Le bloc « Historique des seances » de [eleveId], ou rien : sans port, pendant
 /// la lecture, ou quand le serveur ne l'ouvre pas a la personne connectee.
@@ -207,12 +208,14 @@ class BlocHistoriqueSeances extends ConsumerWidget {
                 // Sa lecon a lui ; la page de la classe ne se dit que sans elle.
                 for (final PassageCahier p in s.passages)
                   p.revision
-                      ? t.cahierEleve.revisionDe(quoi: p.passage.enMots)
-                      : enTeteDePhrase(p.passage.enMots),
+                      ? t.cahierEleve.revisionDe(
+                          quoi: passageEnEntier(p.passage),
+                        )
+                      : enTeteDePhrase(passageEnEntier(p.passage)),
                 if (s.reponse != null && s.remarques.isNotEmpty)
                   phraseReponsePoint(s.reponse!, s.remarques),
                 if (s.aRattraper case final PassageCahier p)
-                  h.aRattraper(quoi: p.passage.enMots)
+                  h.aRattraper(quoi: passageEnEntier(p.passage))
                 else if (s.passages.isEmpty)
                   if (s.pageArret case final int page) h.arret(page: '$page'),
                 if (s.tire) h.ecoute,

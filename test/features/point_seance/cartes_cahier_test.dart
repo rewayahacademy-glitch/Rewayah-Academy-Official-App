@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/features/passage/passage_coran.dart';
 import 'package:rewayah_academy/features/passage/passage_livre.dart';
+import 'package:rewayah_academy/features/passage/surface_passage.dart';
 import 'package:rewayah_academy/features/point_seance/cartes_cahier.dart';
 import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 
@@ -197,7 +198,11 @@ void main() {
       await tester.pumpAndSettle();
       await _poser(tester, 6, 10, rang: 1);
       await toucherVisible(tester, find.byKey(CartesCahier.clePourTous));
-      expect(_avis(tester), t.cahierEleve.pourTousSauf(prenoms: 'Bilal'));
+      expect(
+        _avis(tester),
+        '${t.cahierEleve.pourTousFait} '
+        '${t.cahierEleve.garde(prenom: 'Bilal')}',
+      );
       await envoyerLeCahier(tester);
       await stabiliser(tester);
       final List<PassageCahier> copie = <PassageCahier>[
@@ -288,9 +293,8 @@ void main() {
     expect(port.passagesRecus['e2'], <PassageCahier>[_passage(17, 22)]);
   });
 
-  testWidgets('un passage sans fin ne part pas, et se dit', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('un passage sans fin ne se confirme pas : on dit ce qui manque ; '
+      'retire, la carte avance', (WidgetTester tester) async {
     final Map<String, Object?> brut = cahierBrut();
     ((brut['eleves']! as List<Object?>).first!
         as Map<String, Object?>)['propose'] = _brut(
@@ -300,11 +304,232 @@ void main() {
     final FauxPointSeance port = FauxPointSeance(point: brut);
     await _ouvrir(tester, port);
     await repondre(tester, 'e1', ReponsePoint.acquis);
-    await relireLeCahier(tester);
+    await toucherVisible(tester, find.byKey(CartesCahier.cleConfirmer));
+    expect(find.byKey(CartesCahier.cleCarte('e1')), findsOneWidget);
+    expect(_avis(tester), t.cahierEleve.manqueFin(prenom: 'Aïcha'));
+    // Par les prenoms, on peut aller relire : cela se lit, et rien ne part.
+    await ouvrirCarte(tester, 'e2');
+    await toucherVisible(tester, find.byKey(CartesCahier.cleConfirmer));
+    await toucherVisible(tester, find.byKey(CartesCahier.cleConfirmer));
+    expect(find.byKey(CartesCahier.cleCarte('e1')), findsOneWidget);
+    await toucherVisible(tester, _cle('cahier-retirer-seul'));
+    await toucherVisible(tester, find.byKey(CartesCahier.cleConfirmer));
     expect(find.textContaining(t.cahierEleve.sansPassage), findsOneWidget);
     await envoyerLeCahier(tester);
     await stabiliser(tester);
     expect(port.passagesRecus['e1'], isEmpty);
+  });
+
+  testWidgets('« Meme passage » ne touche pas une carte deja changee, le dit, '
+      'et s annule', (WidgetTester tester) async {
+    final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+    await _ouvrir(tester, port);
+    await ouvrirCarte(tester, 'e2');
+    // Change, pas encore confirme.
+    await _poser(tester, 17, 19);
+    await ouvrirCarte(tester, 'e1');
+    await repondre(tester, 'e1', ReponsePoint.acquis);
+    await _poser(tester, 18, 21);
+    await toucherVisible(tester, find.byKey(CartesCahier.clePourTous));
+    expect(
+      _avis(tester),
+      '${t.cahierEleve.pourTousFait} ${t.cahierEleve.garde(prenom: 'Bilal')}',
+    );
+    // Il reste a confirmer la sienne.
+    expect(find.byKey(CartesCahier.cleCarte('e2')), findsOneWidget);
+    expect(
+      tester.widget<PassageCoran>(find.byType(PassageCoran)).passage,
+      _passage(17, 19).passage,
+    );
+    ProviderScope.containerOf(tester.element(find.byType(CartesCahier)))
+        .read(avisEphemereProvider.notifier)
+        .onAnnuler!();
+    await tester.pumpAndSettle();
+    expect(find.byKey(CartesCahier.cleCarte('e1')), findsOneWidget);
+    await ouvrirCarte(tester, 'e3');
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<PassageCoran>(find.byType(PassageCoran)).passage,
+      _passage(17, 24).passage,
+    );
+  });
+
+  testWidgets('un changement de passage s annule, un par un', (
+    WidgetTester tester,
+  ) async {
+    await _ouvrir(tester, FauxPointSeance(point: cahierBrut()));
+    expect(_cle('cahier-annuler-passage'), findsNothing);
+    await _poser(tester, 17, 22);
+    await _poser(tester, 18, 22);
+    await toucherVisible(tester, _cle('cahier-annuler-passage'));
+    expect(
+      tester.widget<PassageCoran>(find.byType(PassageCoran)).passage,
+      _passage(17, 22).passage,
+    );
+    await toucherVisible(tester, _cle('cahier-annuler-passage'));
+    expect(
+      tester.widget<PassageCoran>(find.byType(PassageCoran)).passage,
+      _passage(17, 24).passage,
+    );
+    expect(_cle('cahier-annuler-passage'), findsNothing);
+  });
+
+  group('dans de vraies hauteurs', () {
+    for (final Size taille in const <Size>[
+      Size(390, 844),
+      Size(320, 568),
+      Size(1280, 720),
+      Size(1440, 900),
+    ]) {
+      testWidgets('$taille : « Confirmer » est a portee, et on arrive en haut '
+          'de la carte suivante', (WidgetTester tester) async {
+        await _ouvrir(
+          tester,
+          FauxPointSeance(point: cahierBrut()),
+          taille: taille,
+        );
+        final Finder page = find.byType(Scrollable).hitTestable().first;
+        final ScrollableState defilement = Scrollable.of(
+          tester.element(find.byType(CartesCahier)),
+        );
+        expect(page, findsOneWidget);
+        // Sans reponse, le bouton le dit et mene aux reponses.
+        final Finder manque = _cle('point-seance-manque-tire');
+        expect(manque.hitTestable(), findsOneWidget);
+        await tester.tap(manque);
+        await tester.pumpAndSettle();
+        expect(_cle('point-seance-choix-e1').hitTestable(), findsOneWidget);
+        await tester.tap(find.text(t.pointSeance.acquis).hitTestable());
+        await tester.pump();
+        for (final String suivante in <String>['e2', 'e3', '']) {
+          defilement.position.jumpTo(defilement.position.maxScrollExtent);
+          await tester.pump();
+          final Finder confirmer = find.byKey(CartesCahier.cleConfirmer);
+          expect(confirmer.hitTestable(), findsOneWidget);
+          await tester.tap(confirmer);
+          await tester.pumpAndSettle();
+          final Finder carte = suivante.isEmpty
+              ? _cle('cahier-relecture')
+              : find.byKey(CartesCahier.cleCarte(suivante));
+          expect(carte, findsOneWidget);
+          expect(
+            tester.getTopLeft(carte).dy,
+            inInclusiveRange(0, taille.height / 2),
+            reason: 'le haut de $suivante',
+          );
+          if (suivante.isNotEmpty) {
+            expect(
+              find
+                  .descendant(
+                    of: carte,
+                    matching: find.text(prenomsDuPoint[suivante]!),
+                  )
+                  .hitTestable(),
+              findsOneWidget,
+            );
+            expect(confirmer.hitTestable(), findsOneWidget);
+          }
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('la carte suit le doigt', () {
+    for (final TextDirection sens in TextDirection.values) {
+      final double versLaSuite = sens == TextDirection.ltr ? -1 : 1;
+      testWidgets('$sens : elle suit, revient avant un tiers, change apres, '
+          'ou d un lancer', (WidgetTester tester) async {
+        if (sens == TextDirection.rtl) {
+          await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+        }
+        await _ouvrir(
+          tester,
+          FauxPointSeance(point: cahierBrut()),
+          taille: const Size(390, 844),
+          direction: sens,
+        );
+        final Finder e1 = find.byKey(CartesCahier.cleCarte('e1'));
+        final Finder e2 = find.byKey(CartesCahier.cleCarte('e2'));
+        final Finder nom = find.descendant(
+          of: e1,
+          matching: find.text('Aïcha'),
+        );
+        final double repos = tester.getTopLeft(nom).dx;
+        Future<void> glisser(double pas, {int fois = 6}) async {
+          final TestGesture doigt = await tester.startGesture(
+            tester.getCenter(nom),
+          );
+          for (int i = 0; i < fois; i++) {
+            await doigt.moveBy(Offset(versLaSuite * pas, 0));
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          // Le doigt s'arrete avant de se lever : aucun lancer.
+          await tester.pump(const Duration(milliseconds: 300));
+          if (fois == 6) {
+            expect(
+              (tester.getTopLeft(nom).dx - repos) * versLaSuite,
+              greaterThan(pas * 3),
+              reason: 'elle suit le doigt',
+            );
+            expect(e2, findsOneWidget, reason: 'la voisine se voit');
+          }
+          await doigt.up();
+          await tester.pumpAndSettle();
+        }
+
+        await glisser(16);
+        expect(e1, findsOneWidget);
+        expect(e2, findsNothing);
+        expect(tester.getTopLeft(nom).dx, repos);
+        await glisser(40);
+        expect(e1, findsNothing);
+        expect(e2, findsOneWidget);
+        // Un lancer normal revient a la premiere.
+        await tester.fling(
+          find.descendant(of: e2, matching: find.text('Bilal')),
+          Offset(-versLaSuite * 80, 0),
+          500,
+        );
+        await tester.pumpAndSettle();
+        expect(e1, findsOneWidget);
+        // Au bout, elle resiste et revient.
+        await tester.fling(nom, Offset(-versLaSuite * 80, 0), 500);
+        await tester.pumpAndSettle();
+        expect(e1, findsOneWidget);
+        expect(tester.getTopLeft(nom).dx, repos);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('jamais pendant un defilement, ni depuis un rond', (
+      WidgetTester tester,
+    ) async {
+      await _ouvrir(
+        tester,
+        FauxPointSeance(point: cahierBrut()),
+        taille: const Size(390, 844),
+      );
+      final Finder e1 = find.byKey(CartesCahier.cleCarte('e1'));
+      final double repos = tester.getTopLeft(e1).dx;
+      await tester.dragFrom(const Offset(195, 500), const Offset(60, -200));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(e1).dx, repos);
+      final Finder rond = find.byKey(SurfaceDuPassage.cleRond(Bout.debut));
+      await tester.ensureVisible(rond);
+      await tester.pumpAndSettle();
+      final TestGesture doigt = await tester.startGesture(
+        tester.getRect(rond).topCenter + const Offset(0, 16),
+      );
+      for (int i = 0; i < 8; i++) {
+        await doigt.moveBy(const Offset(-30, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(tester.getTopLeft(e1).dx, repos);
+      await doigt.up();
+      await tester.pumpAndSettle();
+      expect(e1, findsOneWidget);
+    });
   });
 
   testWidgets('deja envoye : la relecture ; un passage change propose la '
@@ -355,10 +580,13 @@ void main() {
   group('CAHIER-CARTES captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
+    // De vraies hauteurs d'ecran : a l'ouverture, en bas, sous le doigt, la
+    // suivante, puis la relecture.
     for (final Size taille in const <Size>[
-      Size(320, 2000),
-      Size(390, 1800),
-      Size(1440, 1700),
+      Size(320, 568),
+      Size(390, 844),
+      Size(1280, 720),
+      Size(1440, 900),
     ]) {
       for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
         final String nom = '${taille.width.toInt()}-${langue.languageCode}';
@@ -371,12 +599,35 @@ void main() {
             direction: langue == AppLocale.ar ? TextDirection.rtl : null,
           );
           await repondre(tester, 'e1', ReponsePoint.aRenforcer);
-          await toucherVisible(tester, _cle('cahier-remarque-prononciation'));
-          await stabiliser(tester);
-          await capturerVue(tester, 'carte-$nom', finesse: 2);
+          final ScrollPosition page = Scrollable.of(
+            tester.element(find.byType(CartesCahier)),
+          ).position;
+          Future<void> prendre(String quoi) async {
+            await stabiliser(tester);
+            await capturerVue(tester, 'carte-$quoi-$nom', finesse: 2);
+          }
+
+          page.jumpTo(0);
+          await prendre('1-ouverte');
+          page.jumpTo(page.maxScrollExtent);
+          await prendre('2-bas');
+          page.jumpTo(0);
+          await tester.pump();
+          final TestGesture doigt = await tester.startGesture(
+            tester.getCenter(find.text('Aïcha').last),
+          );
+          for (int i = 0; i < 8; i++) {
+            await doigt.moveBy(
+              Offset(taille.width / (langue == AppLocale.ar ? 20 : -20), 0),
+            );
+            await tester.pump(const Duration(milliseconds: 50));
+          }
+          await prendre('3-glisse');
+          await doigt.up();
+          await tester.pumpAndSettle();
+          await prendre('4-suivante');
           await relireLeCahier(tester);
-          await stabiliser(tester);
-          await capturerVue(tester, 'relire-$nom', finesse: 2);
+          await prendre('5-relire');
           expect(tester.takeException(), isNull);
         });
       }

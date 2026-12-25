@@ -122,10 +122,17 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
       _voulu = (seance: lecon.seanceId, revisee: revisee);
       _echec = null;
     });
-    _file = _file.then((_) => _envoyer(port, lecon, eleve, revisee, rang));
+    // Meme si la personne passe a un autre enfant avant la reponse, la lecon se
+    // relit.
+    final ProviderContainer app = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    _file = _file.then((_) => _envoyer(app, port, lecon, eleve, revisee, rang));
   }
 
   Future<void> _envoyer(
+    ProviderContainer app,
     PortLecon port,
     LeconDuJour lecon,
     String eleve,
@@ -134,9 +141,8 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
   ) async {
     try {
       await port.direRevisee(lecon.seanceId, eleve, revisee: revisee);
-      if (!mounted) return;
-      ref.invalidate(leconDuJourProvider(eleve));
-      if (rang != _rang) return;
+      app.invalidate(leconDuJourProvider(eleve));
+      if (!mounted || rang != _rang) return;
       if (revisee) _proposerAnnuler(port, lecon, eleve);
       await ref.read(leconDuJourProvider(eleve).future);
       if (mounted && rang == _rang) setState(() => _voulu = null);
@@ -402,11 +408,12 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
       ActionPrincipale(key: cle, libelle: libelle, onPress: geste);
 
   static String _autre(PassageCahier p) => p.revision
-      ? t.lecon.reviser(quoi: p.passage.enMots)
-      : enTeteDePhrase(p.passage.enMots);
+      ? t.lecon.reviser(quoi: passageEnEntier(p.passage))
+      : enTeteDePhrase(passageEnEntier(p.passage));
 
-  static String _lieu(Passage p) =>
-      p.lieuEnMots.isEmpty ? t.cahierEleve.document : p.lieuEnMots;
+  static String _lieu(Passage p) => p.lieuEnMots.isEmpty
+      ? t.cahierEleve.document
+      : avecSonLivre(p, p.lieuEnMots);
 
   Widget _ouverte(
     BuildContext context,
@@ -425,7 +432,10 @@ class _EtatCarteLecon extends ConsumerState<CarteLecon> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(_titre, style: textes.bodyLarge),
-          Text(enTeteDePhrase(ouvert.passage.enMots), style: textes.titleLarge),
+          Text(
+            enTeteDePhrase(passageEnEntier(ouvert.passage)),
+            style: textes.titleLarge,
+          ),
           Ecart.vMd,
           TextesLecteurCoran(
             vouvoiement: vous,

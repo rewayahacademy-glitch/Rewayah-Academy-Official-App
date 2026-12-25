@@ -447,6 +447,7 @@ class _Ligne extends StatelessWidget {
               TexteSansCoupure(
                 ligne.libelle,
                 key: const ValueKey<String>('groupe-reglages-libelle'),
+                nomsComposesEntiers: true,
                 // labelLarge : meme taille que bodyLarge dans les deux
                 // echelles, graisse 600 portee par le theme.
                 style:

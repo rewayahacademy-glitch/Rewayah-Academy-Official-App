@@ -612,7 +612,9 @@ abstract final class Routes {
       chemin == tuteurAjouterEnfant ||
       chemin.startsWith('$tuteurAppairer/') ||
       chemin.startsWith('$tuteurParcours/') ||
-      chemin == tuteurCompteConsentements;
+      chemin == tuteurCompteConsentements ||
+      // Le point de fin de seance : son bouton prend la place de la barre.
+      (chemin.startsWith('$enseignantSeance/') && chemin.endsWith('/point'));
 
   // --- Enseignant ---------------------------------------------------------
 

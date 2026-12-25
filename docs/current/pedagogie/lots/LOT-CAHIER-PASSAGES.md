@@ -148,6 +148,16 @@ suite ; s'il n'est pas enregistré, le bouton revient et le dit. La direction et
 **L'avis « La leçon est prête »** : écrit, mais **coupé**. Il part quand `app_config` `cahier.avis_famille` vaut `true`
 (décision du directeur attendue). Un avis au plus par personne et par séance ; une panne de l'avis ne retient jamais le point.
 
+**Les cartes sous le doigt** (relecture du pilote, 25/12/2026) : la carte suit le doigt et change au-delà d'un tiers de sa
+largeur ou d'un lancer ; en arabe, dans l'autre sens. En changeant de carte, on arrive en haut de la suivante. Le bouton
+reste au bas de l'écran ; au téléphone, il prend la place de la barre du bas. Un geste vertical qui part d'à côté d'un rond
+fait défiler la page ; sur le rond lui-même, il le déplace. « Annuler le changement » revient au passage d'avant.
+« Même passage pour toute la classe » ne touche pas une carte déjà changée, le dit, et s'annule. Un passage sans fin ne se
+confirme pas : l'avis dit ce qui manque.
+
+**L'ancien cahier** ne se montre que lorsque le serveur l'attend et refuse le point : aucun élève présent assez longtemps. Il
+garde là son ancien nom. Relevé en production le 25/12/2026 : aucune séance d'avant la règle n'attend de cahier.
+
 **Les mots** (pilote, 25/12/2026) : « Point de fin de séance » partout, en trois langues ; plus aucun « cahier de transmission »
 chez l'enseignant, avis et courriel compris. Les écrans de la direction ne changent pas ici.
 

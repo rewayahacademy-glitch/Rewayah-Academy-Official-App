@@ -209,6 +209,46 @@ void main() {
     expect(carte.garde, passage(v(78, 16), v(78, 16)));
   });
 
+  testWidgets(
+    'un defilement qui part d\'a cote d\'un rond ne deplace rien ; de '
+    'cote, il prend le rond',
+    (WidgetTester tester) async {
+      final EtatCarte carte = await ouvrir(
+        tester,
+        lecon,
+        taille: const Size(390, 700),
+      );
+      for (final Bout b in Bout.values) {
+        await tester.ensureVisible(rondDe(b));
+        carte.defilement.jumpTo(0);
+        await tester.pumpAndSettle();
+        final double avant = carte.defilement.offset;
+        final Rect cible = tester.getRect(rondDe(b));
+        // Dans la cible, sous le rond qui se voit.
+        final Offset bord = cible.topCenter + const Offset(0, 42);
+        await tester.dragFrom(bord, const Offset(4, -90));
+        await tester.pumpAndSettle();
+        expect(carte.defilement.offset, greaterThan(avant + 40), reason: '$b');
+        expect(carte.garde, lecon, reason: '$b');
+        expect(carte.donnes, isEmpty, reason: '$b');
+        expect(find.byKey(SurfaceDuPassage.cleBulle), findsNothing);
+      }
+      carte.defilement.jumpTo(0);
+      await tester.pumpAndSettle();
+      final TestGesture doigt = await tester.startGesture(
+        tester.getRect(rondDe(Bout.debut)).topCenter + const Offset(0, 42),
+      );
+      for (int i = 0; i < 6; i++) {
+        await doigt.moveBy(const Offset(-14, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(find.byKey(SurfaceDuPassage.cleBulle), findsOneWidget);
+      await doigt.up();
+      await tester.pumpAndSettle();
+      expect(carte.cartes.page, 0);
+    },
+  );
+
   testWidgets('la page ne defile pas pendant qu\'on tire, ni la carte', (
     WidgetTester tester,
   ) async {
