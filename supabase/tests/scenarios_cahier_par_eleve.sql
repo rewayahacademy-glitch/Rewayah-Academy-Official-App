@@ -353,6 +353,24 @@ SELECT pg_temp.vrai(pg_temp.dit(pg_temp.ligne(pg_temp.histo('e1'), 's1') #> '{pa
 RESET ROLE;
 
 -- ------------------------------------------------------------------
+-- 3 bis. La page du Coran que la classe voit (les 6 236 versets : test/tool/pages_medine_test.dart)
+-- ------------------------------------------------------------------
+SELECT pg_temp.vrai((SELECT pg_catalog.count(*) FROM public.verset v
+    WHERE private.coran_page(v.sourate_numero, v.numero) IS DISTINCT FROM v.page_numero) = 56
+  AND (SELECT pg_catalog.count(DISTINCT private.coran_page(v.sourate_numero, v.numero)) FROM public.verset v) = 604
+  AND private.coran_page(94, 8) = 597 AND private.coran_page(1, 1) = 1 AND private.coran_page(114, 6) = 604,
+  '3.13 94:8 est page 597, comme à l''écran');
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM pg_catalog.generate_series(1, 604) p, LATERAL private.coran_premier_verset(p) d,
+      LATERAL private.coran_dernier_verset(p) f
+    WHERE private.coran_page((d ->> 'ou')::integer, (d ->> 'rang')::integer) <> p
+       OR private.coran_page((f ->> 'ou')::integer, (f ->> 'rang')::integer) <> p
+       OR (p > 1 AND private.passage_apres('c0a4a000-0000-4000-8000-0000000c0a4a', NULL,
+             private.coran_dernier_verset(p - 1) ->> 'ou', (private.coran_dernier_verset(p - 1) ->> 'rang')::integer) <> d))
+  AND private.coran_dernier_verset(604) = '{"ou": "114", "rang": 6}'::jsonb
+  AND private.coran_premier_verset(0) IS NULL AND private.coran_premier_verset(605) IS NULL
+  AND private.coran_dernier_verset(605) IS NULL, '3.14 chaque page commence où la précédente finit');
+
+-- ------------------------------------------------------------------
 -- 4. Mutations rouges (s2 : e1 tiré, e2 présent, e3 présent en partie)
 -- ------------------------------------------------------------------
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
@@ -389,8 +407,7 @@ SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.point_seance WHERE session_
 UPDATE public.classe_position_reprise SET page = 4, session_id = pg_temp.u('s2') WHERE groupe_id = pg_temp.u('c1');
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.dit(pg_temp.eleve('s2', 'e1') -> 'dernier') = '2:6-2:16'
-  AND pg_temp.dit(pg_temp.eleve('s2', 'e1') -> 'propose') = '2:17-2:'
-      || (SELECT pg_catalog.max(v.numero) FROM public.verset v WHERE v.page_numero = 4)::text,
+  AND pg_temp.dit(pg_temp.eleve('s2', 'e1') -> 'propose') = '2:17-2:24',
   '5.1 début après son dernier arrêt, fin au dernier verset de la page montrée');
 -- 12. L'élève présent en partie : au premier envoi, puis à la correction.
 SELECT pg_temp.vrai((SELECT pg_catalog.jsonb_array_length(c -> 'a_ajouter') = 1 AND (c #>> '{a_ajouter,0,student_id}') = pg_temp.u('e3')::text
@@ -559,6 +576,14 @@ SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', (SELECT pg_catalog.jsonb_object_a
     pg_temp.rev('114:1', '114:6'), pg_temp.pa('doc', ':3', ':4'), pg_temp.pa('coran', '2:6', '2:16')))
   FROM pg_catalog.unnest(ARRAY['e1','e2','e3']) k), NULL, true) = 'ok', '8.20d la révision en premier, un document, la leçon');
 SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '3', '8.20e l''ordre ne trompe pas');
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', (SELECT pg_catalog.jsonb_object_agg(k, pg_catalog.jsonb_build_array(
+    pg_temp.pa('coran', '94:1', '94:8'))) FROM pg_catalog.unnest(ARRAY['e1','e2','e3']) k), NULL, true) = 'ok', '8.20f envoyé');
+SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '597', '8.20f 94:8 : la classe reprend page 597, où il se lit');
+RESET ROLE;
+UPDATE public.classe_position_reprise SET page = 597, session_id = pg_temp.u('s2') WHERE groupe_id = pg_temp.u('c1');
+SELECT pg_temp.vrai(pg_temp.dit(private.passage_propose(pg_temp.u('s2'), pg_temp.u('e1'))) = '95:1-96:12',
+  '8.20g la fin proposée est le dernier verset de la page montrée');
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 RESET ROLE;
 UPDATE public.classe_position_reprise SET page = 3, session_id = pg_temp.u('s1') WHERE groupe_id = pg_temp.u('c1');
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;

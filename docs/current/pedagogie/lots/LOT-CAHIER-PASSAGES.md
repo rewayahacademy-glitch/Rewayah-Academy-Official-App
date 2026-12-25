@@ -49,6 +49,10 @@ Refus nouveaux : `point_seance_deja_envoye` (un autre appareil l'a envoyé), `ca
   comptent ensemble ; un document placé avant n'empêche rien), telle qu'elle est gardée une fois l'envoi écrit : corriger un
   élève ne déplace pas les autres. La page la plus fréquente ; à égalité, la plus loin. Aucune leçon dans le Coran : pas de
   page, sauf celle écrite à la main.
+- **La page est celle que la classe voit** (pilote, 25/12/2026) : `verset.page_numero` donne 56 versets une page trop tôt (94:8 :
+  596 en base, 597 à l'écran). Le cahier ne le lit plus : `private.coran_page`, `coran_premier_verset`, `coran_dernier_verset`
+  (`399805`), tirés des fichiers de la page affichée. Les données de `verset` ne changent pas. Une fonction en ligne le lit
+  encore : `seance_eleves_a_savoir`, pour le nom de la sourate de la page de reprise.
 - La page retirée (tout est vidé) : la reprise en salle revient à l'arrêt d'avant, ou au début du Coran s'il n'y en a pas ;
   une séance plus récente qui l'a fixée ne bouge pas.
 - L'absent reçoit la leçon entière, tous ses morceaux (2:6-2:60).
