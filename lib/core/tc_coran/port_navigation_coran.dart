@@ -96,10 +96,10 @@ abstract class LectureCoran {
   /// ([OrigineNavigation]).
   bool garder(PageArretee page);
 
-  /// L'application passe derriere : ce qui attend part.
+  /// Elle le quitte des yeux : ce qui attend part.
   void envoyer();
 
-  /// Elle revient devant : c'est une nouvelle ouverture.
+  /// Elle le retrouve : c'est une nouvelle ouverture.
   void rouvrir();
 
   /// Le Coran se ferme sur [derniere].

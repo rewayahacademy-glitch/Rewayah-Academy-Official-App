@@ -468,6 +468,34 @@ void main() {
     });
   });
 
+  test('pendant qu on attend le compte, les pages suivantes ne lui redemandent '
+      'rien', () {
+    fakeAsync((FakeAsync async) {
+      Duration plusTard = Duration.zero;
+      final (_, ControleurCarnet carnet) = ouvrir(
+        async,
+        heure: () => DateTime.now().add(plusTard),
+      );
+      final LectureOuverte livre = carnet.ouvrir(_livre);
+      async.flushMicrotasks();
+      plusTard = const Duration(minutes: 20);
+      compte.appels.clear();
+      final Completer<void> attente = compte.attente = Completer<void>();
+      for (final String page in <String>['a', 'b', 'c']) {
+        livre
+          ..tourner()
+          ..garder(_place(page));
+        async.elapse(const Duration(seconds: 1));
+      }
+      compte.attente = null;
+      attente.complete();
+      async.flushMicrotasks();
+      expect(compte.appels, hasLength(1));
+      async.elapse(const Duration(minutes: 1));
+      expect(compte.envois.single.places.single.endroit, 'c');
+    });
+  });
+
   group('l affichage choisi', () {
     test('part au compte, et l autre appareil le retrouve', () {
       fakeAsync((FakeAsync async) {
@@ -558,6 +586,27 @@ void main() {
             ..appels.clear();
         });
       }
+    });
+
+    test('un enfant que le compte ne connait pas : la suite est au parent', () {
+      fakeAsync((FakeAsync async) {
+        final Completer<void> attente = compte.attente = Completer<void>();
+        final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+        c.read(selectionEleveProvider.notifier).choisir('un-autre-enfant');
+        final LectureOuverte livre = carnet.ouvrir(_livre)
+          ..tourner()
+          ..garder(_place('a'));
+        compte.attente = null;
+        attente.complete();
+        async.elapse(const Duration(minutes: 1));
+        expect(compte.moi.places, isEmpty, reason: 'lue avec un enfant');
+        expect(livre.enfant, isNull);
+        livre
+          ..tourner()
+          ..garder(_place('b'));
+        async.elapse(const Duration(minutes: 1));
+        expect(compte.moi.places[_livre]?.endroit, 'b');
+      });
     });
 
     test('le reseau revient pendant qu ils lisent : la page suivante demande '

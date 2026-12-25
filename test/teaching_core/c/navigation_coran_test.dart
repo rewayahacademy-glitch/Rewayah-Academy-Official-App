@@ -55,6 +55,15 @@ class _FauxEtatPartage implements PortEtatPartage {
       etatCourant(sessionId);
 }
 
+/// Un corpus qui ne sait pas ou est un verset : son sommaire n'est pas arrive.
+class _SansPage extends FauxCorpusCoran {
+  _SansPage(super.reference);
+
+  @override
+  Future<PageCorpus?> pageDeAyah({required int sourate, required int ayah}) =>
+      throw const EchecCorpusCoran('pas arrive');
+}
+
 void main() {
   late CorpusReference reference;
   late FauxServiceCoranGolden service;
@@ -182,6 +191,23 @@ void main() {
       'rien de lu : pas de position personnelle, jamais la page 1',
       () async {
         expect(await navigation().ouvrir().place, isNull);
+      },
+    );
+
+    test(
+      'sa page ne se trouve pas : le debut de sa sourate, jamais le debut du '
+      'Coran',
+      () async {
+        corpus = _SansPage(reference);
+        lue(
+          PlaceLecture(
+            ressource: ressourceCoran,
+            le: DateTime.utc(2026, 12, 24),
+            sourate: 18,
+            verset: 10,
+          ),
+        );
+        expect((await navigation().ouvrir().place)!.page, 293);
       },
     );
 

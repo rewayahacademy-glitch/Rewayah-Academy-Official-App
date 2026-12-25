@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../coran/pages_depart_sourates.dart';
 import '../coran/service_coran.dart';
 import '../tc_bibliotheque/carnet_lecture.dart';
 import '../tc_bibliotheque/content_position.dart';
@@ -78,9 +79,11 @@ class NavigationCoran implements PortNavigationCoran {
         ayah: verset,
       ))?.numero;
     } on Object {
-      // Le texte n'est pas la : la lecture commence au debut, et rien ne le dit.
-      return null;
+      // Le texte n'est pas la.
     }
+    // On sait encore ou commence sa sourate : elle y retrouve son verset, et sa
+    // place ne s'efface pas sans avoir ete montree.
+    page ??= pageDeDepartDeLaSourate(sourate);
     return page == null
         ? null
         : PositionLecture(
