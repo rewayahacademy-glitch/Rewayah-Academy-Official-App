@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/age_eleve.dart' show portAgeEleveProvider;
 import '../../core/domain/enums.dart';
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/planning/service_planning.dart';
@@ -20,7 +21,6 @@ import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/ligne_presence.dart';
@@ -90,8 +90,10 @@ class _SuiviElevePageEtat extends ConsumerState<SuiviElevePage> {
     final AsyncValue<List<PresenceParticipant>?> presences = ref.watch(
       presenceDuSuiviProvider,
     );
+    // Une relecture ratee ne remplace pas une liste deja juste ; un refus, oui.
+    final bool erreur = erreurARemplacer(seances);
     final VueSuiviFoyer vue = VueSuiviFoyer.depuis(
-      seances: seances.value ?? const <Seance>[],
+      seances: erreur ? const <Seance>[] : seances.value ?? const <Seance>[],
       presences: presences.value,
       maintenant: _maintenant,
       plafond: plafondSuiviFoyer * ref.watch(pagesSuiviProvider),
@@ -107,22 +109,25 @@ class _SuiviElevePageEtat extends ConsumerState<SuiviElevePage> {
       encartBasDansLeCorps: true,
       // Plus d'`Expanded` ici : `PageShell` borne desormais la hauteur de son
       // contenu en mode `defilante: false`.
-      child: _Corps(
-        vue: vue,
-        chargement: seances.isLoading,
-        erreur: seances.hasError,
-        // Lu seulement en echec : rien d'autre ne depend du reseau ici.
-        horsLigne:
-            seances.hasError && (ref.watch(horsLigneProvider).value ?? false),
-        maintenant: _maintenant,
-        // La raison d'une annulation, a « tu » pour l'enfant (mineur ou
-        // Interface guidee), la regle de l'Accueil de l'eleve.
-        lecteur:
-            AppMetriques.of(context).estEnfant ||
-                ref.read(portAgeEleveProvider).ageDeLEleve().tutoiement
-            ? LecteurMotif.enfant
-            : LecteurMotif.famille,
+      child: LectureAncienne(
+        valeurs: <AsyncValue<Object?>>[seances],
         onReessayer: _relire,
+        child: _Corps(
+          vue: vue,
+          chargement: seances.isLoading,
+          erreur: erreur,
+          // Lu seulement en echec : rien d'autre ne depend du reseau ici.
+          horsLigne: erreur && (ref.watch(horsLigneProvider).value ?? false),
+          maintenant: _maintenant,
+          // La raison d'une annulation, a « tu » pour l'enfant (mineur ou
+          // Interface guidee), la regle de l'Accueil de l'eleve.
+          lecteur:
+              AppMetriques.of(context).estEnfant ||
+                  ref.read(portAgeEleveProvider).ageDeLEleve().tutoiement
+              ? LecteurMotif.enfant
+              : LecteurMotif.famille,
+          onReessayer: _relire,
+        ),
       ),
     );
   }
@@ -186,7 +191,7 @@ class _Corps extends StatelessWidget {
       ],
     );
 
-    if (erreur && vue.total == 0) {
+    if (erreur) {
       return _VideDefilant(
         tete: tete,
         child: horsLigne
@@ -216,25 +221,6 @@ class _Corps extends StatelessWidget {
       );
     }
 
-    final Widget? erreurLecture = erreur
-        ? Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                Text(t.eleve.suivi.erreur),
-                Ecart.vSm,
-                ActionPrincipale(
-                  libelle: t.commun.reessayer,
-                  onPress: onReessayer,
-                  niveau: NiveauAction.tertiaire,
-                  pleineLargeur: false,
-                ),
-              ],
-            ),
-          )
-        : null;
-
     return DataCollection<LigneSuivi>(
       // « Messages de l'académie » de l'eleve qui lit, s'il y en a ; le serveur
       // ne rend rien a un mineur. Le bloc « Où j'en suis » au-dessus. Defile
@@ -243,15 +229,7 @@ class _Corps extends StatelessWidget {
       lignes: vue.lignes,
       cle: (LigneSuivi ligne) => ValueKey<String>(ligne.seance.id),
       colonnes: _colonnesSuiviEleve(maintenant: maintenant, lecteur: lecteur),
-      piedDePage: erreurLecture == null
-          ? _PiedDePage(vue: vue)
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                erreurLecture,
-                _PiedDePage(vue: vue),
-              ],
-            ),
+      piedDePage: _PiedDePage(vue: vue),
     );
   }
 }

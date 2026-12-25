@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -15,6 +16,7 @@ import 'package:rewayah_academy/features/suivi_eleve/suivi_eleve_page.dart';
 
 import '../router/support_routeur.dart' show sessionActive;
 import '../support/harnais.dart';
+import '../support/relecture_ratee.dart';
 
 final DateTime _maintenant = DateTime(2026, 9, 13, 10, 30);
 
@@ -63,7 +65,11 @@ PresenceParticipant _presence({
   corrigePar: par,
 );
 
-Future<void> _monter(WidgetTester tester, FauxServiceSuivi suivi) async {
+Future<void> _monter(
+  WidgetTester tester,
+  FauxServiceSuivi suivi, {
+  bool avis = false,
+}) async {
   await tester.pumpWidget(
     hote(
       SuiviElevePage(horloge: () => _maintenant),
@@ -71,6 +77,7 @@ Future<void> _monter(WidgetTester tester, FauxServiceSuivi suivi) async {
         serviceSuiviProvider.overrideWithValue(suivi),
         sansPersonneConnectee(),
       ],
+      avis: avis,
     ),
   );
   await tester.pumpAndSettle();
@@ -243,6 +250,23 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Rachid · TEACH-000001'), findsOneWidget);
+    });
+
+    testWidgets('une relecture en panne garde la liste, un refus la '
+        'remplace', (WidgetTester tester) async {
+      _fenetre(tester);
+      final FauxServiceSuivi suivi = FauxServiceSuivi()
+        ..seancesRendues = <Seance>[_seance(id: 's1', ilYAMinutes: 90)];
+      await _monter(tester, suivi, avis: true);
+      await panneGardeRefusRemplace(
+        tester,
+        page: find.byType(SuiviElevePage),
+        contenu: find.text('Rachid · TEACH-000001'),
+        erreur: find.text(t.eleve.suivi.erreur),
+        casser: (Object? e) => suivi.erreurAJeter = e,
+        relire: (ProviderContainer c) =>
+            c.invalidate(seancesDeMonSuiviProvider),
+      );
     });
   });
 

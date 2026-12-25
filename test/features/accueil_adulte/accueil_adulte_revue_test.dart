@@ -1,8 +1,8 @@
 // 1. (majeur, contre-revue) le routeur se reveille quand la capacite « accueil
 // adulte » est servie APRES la premiere navigation : le vrai parcours de
 // connexion, ou l'eleve arrive sur /eleve avant la lecture ;
-// 2. (mineur 1) une relecture en echec rend la capacite fausse, meme apres une
-// premiere lecture reussie ;
+// 2. (mineur 1) une relecture refusee rend la capacite fausse, meme apres une
+// premiere lecture reussie ; une panne la garde ;
 // 3. (mineur, contre-revue) les deux « Voir tout » voisins (dernieres seances,
 // ressources) sont places de la meme facon sur mobile ;
 // 4. (mineur 2) les hauteurs du squelette sont composees de jetons.
@@ -94,6 +94,35 @@ void main() {
     await stabiliserTest(tester);
     expect(lieu(routeur), Routes.eleveAdulte);
     expect(find.byType(AccueilElevePage), findsNothing);
+  });
+
+  testWidgets('relecture en panne : la capacite reste et l\'accueil adulte ne '
+      'cede pas la place', (WidgetTester tester) async {
+    bool panne = false;
+    final GoRouter routeur = await monterAccueilAdulteReel(
+      tester,
+      surcharges: <Override>[
+        ...surchargesAccueilAdulte(
+          historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
+        ),
+        accueilAdulteProvider.overrideWith(
+          (Ref _) => panne
+              ? Future<AccueilAdulteVM>.error(TimeoutException('reseau'))
+              : Future<AccueilAdulteVM>.value(accueilDemo()),
+        ),
+      ],
+      depart: Routes.eleve,
+    );
+    final ProviderContainer conteneur = ProviderScope.containerOf(
+      tester.element(find.byType(AccueilAdultePage)),
+    );
+    panne = true;
+    conteneur.invalidate(accueilAdulteProvider);
+    await stabiliserTest(tester);
+    expect(conteneur.read(accueilAdulteProvider).hasError, isTrue);
+    expect(conteneur.read(capaciteAccueilAdulteProvider), isTrue);
+    expect(lieu(routeur), Routes.eleveAdulte);
+    expect(find.byType(AccueilAdultePage), findsOneWidget);
   });
 
   testWidgets('mobile 390 : les deux « Voir tout » voisins sont sur la ligne '
