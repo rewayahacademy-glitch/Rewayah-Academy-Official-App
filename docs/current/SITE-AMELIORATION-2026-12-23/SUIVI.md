@@ -32,6 +32,7 @@ Relevé du 25/12/2026, 8 h 45 UTC. Il se met à jour à chaque fusion et à chaq
 | « Le chemin » de l'enfant | #1150, `claude/site-le-chemin`, fiche `23` | L'image à côté de « Toute la famille dans un seul compte » montre enfin où en est chaque enfant : 5 sourates sur 17, ou l'étape 1 sur 4 | **En ligne** depuis le 25/12 à 7 h 10 UTC ; le site servi est identique à `main`, 446 fichiers comparés, et sur neuf pages les 96 images et les 44 films servis sont les bons. Pas vu sur un vrai téléphone |
 | Le haut des pages | #1150 aussi, fiche `24` | Au téléphone, l'image du haut arrive plus tôt et pour moins d'octets ; en arabe, la page ne saute plus pendant qu'elle se charge ; un lecteur d'écran retrouve toujours le bouton d'inscription | **En ligne**, avec « Le chemin » |
 | Les sourates dans les articles en anglais | `claude/site-sourates-anglais`, fiche `19` | Cinq sourates s'y écrivent comme dans l'application | À relire |
+| Les enseignants et les enseignantes | Dans la même demande, fiche `26` | Le site dit qui l'académie choisit, et n'annonce plus qui donne cours : cela change avec les classes ouvertes | Accord du pilote du 25/12 |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
 | 7. Présence extérieure | #1114, fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun, et une page privée pour le directeur, qui a deux réponses à donner. Rien n'est envoyé |
 
@@ -63,6 +64,7 @@ Tranché par le pilote, le 25/12 : pas de bouton WhatsApp près des prix. WhatsA
 - **Le jour où la règle des visites change** : la phrase des Conditions suit toute seule, leur date de version non. La changer aussi.
 - **Le jour où la direction ouvre plusieurs mois** (réglage « Mois payables en une fois ») : la page Tarifs affiche les remises d'elle-même, et les tests passent
   (essayé le 24/12 avec une base simulée).
+- **Le jour où l'on veut dire que des enseignantes donnent cours** : le vérifier dans l'application, puis changer ensemble les quatre phrases de la fiche `26` et leur essai.
 - **Le jour où les cinq livres existent en anglais** : corriger la phrase sur leur langue dans les cinq fichiers et dans `tests/test_livres_de_classe.py`.
 
 ## Pour le prochain agent
