@@ -543,7 +543,8 @@ class _Ligne extends StatelessWidget {
           SizedBox(
             width: AppSpacing.respiration,
             child: VignetteRessource(
-              couverture: CouvertureRessource.coran(''),
+              titre: t.apprendre.bibliotheque.coran.titre,
+              couverture: const CouvertureRessource.coran(),
               compacte: true,
             ),
           ),
