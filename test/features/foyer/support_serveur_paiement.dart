@@ -467,9 +467,10 @@ List<Override> surchargesPaiement(
   ServeurPaiement serveur, {
   required Stream<bool> Function() horsLigne,
   PortPaiementsFoyer? finances,
+  AppRole role = AppRole.guardian,
 }) => <Override>[
   ...surchargesRouteur(
-    FausseSourceSession(sessionActive(AppRole.guardian)),
+    FausseSourceSession(sessionActive(role)),
     appairage: FauxServiceAppairage()
       ..elevesRendus = <EleveDuFoyer>[
         for (final ProfilServeur p in serveur.profils)
