@@ -791,6 +791,7 @@ void main() {
         void rendre(
           String nom, {
           RaisonRemboursement? raison,
+          Size? fenetre,
           bool horsLigne = false,
           void Function(ServeurDirection s)? avant,
           Future<void> Function(WidgetTester tester)? gestes,
@@ -801,6 +802,7 @@ void main() {
             avant?.call(s);
             return s;
           },
+          fenetre: fenetre,
           depart: Routes.adminFinancePaiements,
           horsLigne: horsLigne,
           gestes: (WidgetTester tester) async {
@@ -921,6 +923,7 @@ void main() {
         rendre(
           '41_academie_arrete',
           raison: RaisonRemboursement.academieArrete,
+          fenetre: Size(taille.width, tel ? 1960 : 1500),
           avant: (ServeurDirection s) =>
               s.paiements = <Object?>[paiementDansLeDelai()],
           gestes: (WidgetTester tester) async {
@@ -946,6 +949,7 @@ void main() {
         rendre(
           '55_mois_a_venir',
           raison: RaisonRemboursement.academieArrete,
+          fenetre: Size(taille.width, tel ? 1960 : 1500),
           avant: (ServeurDirection s) => s
             ..paiements = <Object?>[
               paiementListe(

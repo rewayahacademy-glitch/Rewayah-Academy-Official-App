@@ -227,6 +227,8 @@ class _Demande extends ChangeNotifier {
     } on Object {
       message = d.refus.inconnu;
       inconnue = true;
+      // Peut-etre enregistree : le paiement le dira, meme feuille fermee.
+      portee.invalidate(mesDemandesRemboursementProvider);
     } finally {
       enCours = false;
       if (_libere) {

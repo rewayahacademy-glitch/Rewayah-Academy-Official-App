@@ -738,6 +738,26 @@ void main() {
       expect(envois.last['p_raison'], 'retractation');
     });
 
+    testWidgets('sans reponse, feuille fermee : la demande enregistree se lit '
+        'quand meme sur le paiement', (WidgetTester tester) async {
+      final ServeurRemboursement serveur = ServeurRemboursement()
+        ..echecDemande = refusBase('504');
+      await ouvrirDemande(tester, serveur);
+      await toucher(tester, _raison(RaisonRemboursement.retractation));
+      await tester.pumpAndSettle();
+      // La base l'a ecrite, la reponse s'est perdue.
+      serveur.demandes = <Object?>[
+        <String, Object?>{...demandeA('demandee'), 'paiementId': '174'},
+      ];
+      await toucher(tester, find.byKey(ClesDemandeRemboursement.envoyer));
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.byKey(ClesDemandeRemboursement.phrase)))
+          .pop();
+      await tester.pumpAndSettle();
+      expect(find.byKey(ClesDemandeRemboursement.phrase), findsNothing);
+      expect(_lu(tester, _ligne()), contains('demandé'));
+    });
+
     testWidgets('sans reponse, puis sans reseau : « Verifier » reste sous la '
         'phrase qui le nomme', (WidgetTester tester) async {
       final StreamController<bool> reseau = StreamController<bool>()
