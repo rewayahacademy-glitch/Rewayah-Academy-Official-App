@@ -1,12 +1,11 @@
 # Le site public : où en est chaque lot
 
-Relevé du 24/12/2026, 23 h 41 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
+Relevé du 25/12/2026, 1 h 01 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
 
 ## D'abord, ce qui est encore faux ou pas prouvé
 
 - **La nouvelle image des lettres aux organisations attend l'accord du directeur** (fiche `13`) : aucune lettre ne la montre encore.
-- **La question du niveau, en arabe et en anglais**, demande où se trouve l'élève au lieu de demander où il en est : l'application la corrige, le site refait ses deux images
-  ensuite (fiche `19`).
+- **Dans la Bibliothèque en anglais, un livre dit encore « Al-Fatihah »** : c'est l'application qui l'écrit (fiche `19`). Le jour où elle le corrige, refaire l'image et le film `bibliotheque`.
 - **Aucune personne dont c'est la langue n'a relu** l'arabe, l'anglais, l'espagnol ni le portugais, et rien n'a été vu sur un vrai téléphone. Pour le directeur : la fiche `14`, vingt
   pages à ouvrir.
 
@@ -27,7 +26,9 @@ Relevé du 24/12/2026, 23 h 41 UTC. Il se met à jour à chaque fusion et à cha
 | Vérifier un document | #1122, fiche `16` | Un seul cadre : elle montre le papier, la réponse prend la place de la caméra | **En ligne** depuis le 24/12 à 19 h 01 UTC ; le site servi est identique à `main`, 302 fichiers sur 302 |
 | Écrans animés, l'accueil | #1124, fiche `17` | Elle voit l'application servir, en quelques secondes, dans sa langue | **En ligne** depuis le 24/12 à 19 h 33 UTC ; le site servi est identique à `main`, 326 fichiers sur 326. Pas vu sur un vrai téléphone |
 | Écrans animés, tous les autres | #1137, `claude/site-ecrans-suite`, fiche `17` | Chaque écran du site montre ce qu'on y fait : choisir une place, répondre à une question, relire un compte rendu, tourner une page | **En ligne** depuis le 24/12 à 23 h 38 UTC ; le site servi est identique à `main`, 422 fichiers sur 422. Pas vu sur un vrai téléphone ni dans Safari |
-| Les écrans suivent l'application : les noms des sourates | `claude/site-noms-des-sourates`, fiche `19` | Le nom d'une sourate est le même sur le site et dans l'application | Demande en brouillon ; elle attend la nouvelle question du niveau, pour ne passer le contrôle qu'une fois |
+| Les écrans suivent l'application : les noms des sourates, la question du niveau | #1141, `claude/site-noms-des-sourates`, fiche `19` | Elle lit les mêmes mots sur le site et dans l'application ; deux titres coupés sont entiers | À relire par le pilote |
+| Deux défauts en ligne | #1142, fiche `20` | Sur une tablette, elle lit sur combien de séances le prix est calculé ; une adresse qui finit par une barre mène à la page | **En ligne** depuis le 25/12 à 0 h 58 UTC ; le site servi est identique à `main`, 422 fichiers sur 422, et `/fr/cours/` mène à la page. Pas vu sur une vraie tablette |
+| Une adresse sans la langue | #1145, `claude/site-adresses-sans-langue`, fiche `21` | `rewayahacademy.com/tarifs` ouvre la page des tarifs dans sa langue, au lieu d'une page introuvable | Ordre du pilote du 25/12 ; à relire, demande en brouillon |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
 | 7. Présence extérieure | #1114, fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun, et une page privée pour le directeur, qui a deux réponses à donner. Rien n'est envoyé |
 
