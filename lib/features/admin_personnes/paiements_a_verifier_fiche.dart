@@ -219,7 +219,7 @@ class PaiementsAVerifierFiche extends ConsumerWidget {
         // Un paiement, une carte : ses faits, puis ses gestes.
         for (final (int i, PaiementAVerifierFiche p)
             in paiements.indexed) ...<Widget>[
-          if (i > 0) Ecart.vMd,
+          if (i > 0) Ecart.vLg,
           CarteLignes(
             lignes: <Widget>[
               FondDeLigne(
