@@ -74,8 +74,10 @@ const MESURES: Record<Lu, Record<Age, { em: number; h: number; neuves: number }>
 const mesure = (livre: Lu, age: Age, u: Unite) => MESURES[livre === "lettres" && u.lignes.some((l) => /[=~]|\p{M}/u.test(l)) ? "voyelles" : livre][age];
 /** Un rang de la page. `n` : le numéro de la ligne. Des cases : un tableau. Des mots : chacun sur sa bande. Une phrase : un verset entier, ou une phrase entière du Coran, sur une seule bande, en une rangée ou plus ; `f` : une phrase à nous, dans l'écriture de tous les jours, jamais sur le fond du Coran. */
 type Cases = { h: number; s: "cases" | "mots"; n: number; X: string[]; vue?: boolean };
-type Rang = Cases | ({ h: number } & ({ s: "neuves"; n: number; X: string[] } | { s: "phrase"; n: number; v: string; f?: Ecriture; em: number; R: [number, number][]; X: string[] } | { s: "entete"; X: string[] } | { s: "groupe"; t: string; r?: string }));
+type Rang = Cases | ({ h: number } & ({ s: "neuves"; n: number; X: string[] } | { s: "phrase"; n: number; v: string; f?: Ecriture; em: number; R: [number, number][]; X: string[]; fin?: boolean } | { s: "entete"; X: string[] } | { s: "groupe"; t: string; r?: string }));
 const ENTETE = 50, GROUPE = 56;
+/** Une phrase qui finit un long verset porte son numéro, comme un verset entier : la page dit, juste dessous, que ce n'en est que la fin (pilote, 25/12/2026). Le texte du Coran ne change pas. `PLACE_FIN` : la hauteur de ces mots. */
+const FIN = "la fin du verset", PLACE_FIN = 40;
 /** Les lettres et les syllabes : un tableau. Du texte du Coran : des bandes. */
 export const enTable = (l: Lu) => l === "lettres" || l === "voyelles";
 /** L'écriture d'un verset va d'un bord à l'autre de sa bande, à gauche du numéro de la ligne. */
@@ -90,7 +92,7 @@ export const rangs = (livre: Lu, age: Age, u: Unite, a: number, b: number, range
   for (; i <= b; i++) {
     if (u.colonnes && i === Math.max(a, u.colonnes[0]) && i <= u.colonnes[1]) R.push({ s: "entete", X: u.entete ?? ["au début", "au milieu", "à la fin"], h: ENTETE });
     const X = u.lignes[i - 1].split(" "), g = u.groupes?.filter(([d]) => d <= i).at(-1); if (g && (g[0] === i || i === a)) R.push({ s: "groupe", t: g[1], r: g[2], h: GROUPE });
-    const v = u.phrases?.[i], N = notre(u.lignes[i - 1]); if (v || N) { const M = N ?? X.map((x) => x.slice(1)), k = rangees[`${u.s}:${i}`] ?? [], corps = tailles[`${u.s}:${i}`] ?? CORAN[age], f = N ? COURANTE : ARABE, seule_ = k.length ? 0 : (Math.max(...M.map((x) => boite(x, f).h)) + Math.max(...M.map((x) => boite(x, f).b))) * corps + 20; R.push({ s: "phrase", n: i, v: v ?? "", ...(N ? { f: COURANTE as Ecriture } : {}), em: corps, X: M, R: [0, ...k].map((d, j) => [d, k[j] ?? M.length]), h: Math.max((k.length + 1) * 1.6 * corps + 6, seule_) }); continue; }
+    const v = u.phrases?.[i], N = notre(u.lignes[i - 1]), fin = u.fins?.includes(i); if (v || N) { const M = N ?? X.map((x) => x.slice(1)), k = rangees[`${u.s}:${i}`] ?? [], corps = tailles[`${u.s}:${i}`] ?? CORAN[age], f = N ? COURANTE : ARABE, seule_ = k.length ? 0 : (Math.max(...M.map((x) => boite(x, f).h)) + Math.max(...M.map((x) => boite(x, f).b))) * corps + 20; R.push({ s: "phrase", n: i, v: v ?? "", ...(N ? { f: COURANTE as Ecriture } : {}), em: corps, X: M, R: [0, ...k].map((d, j) => [d, k[j] ?? M.length]), h: Math.max((k.length + 1) * 1.6 * corps + 6, seule_) + (fin ? PLACE_FIN : 0), ...(fin ? { fin } : {}) }); continue; }
     const mots = !enTable(livre) && X.every((x) => x[0] === "=") && !(u.colonnes && i >= u.colonnes[0] && i <= u.colonnes[1]); R.push({ s: mots ? "mots" : "cases", n: i, X, h: m.h, vue: neuves > 0 && X.some((x) => !u.lignes.slice(0, neuves).includes(x)) });
   }
   return R;
@@ -197,8 +199,8 @@ const pageBandes = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Rest
       // Chaque mot sur sa bande, d'autant plus large que le mot est long ; la première porte aussi le numéro de la ligne.
       const W = r.X.map((x) => large(x.slice(1)) * em2), reste = (libre(r) - W.reduce((n, w) => n + w, 0)) / W.length, base = milieu(y, H1, em2, r.X.map((x) => x.slice(1))); let x1 = B; r.X.forEach((x, i) => { const l = W[i] + reste, d = i ? x1 : BD; s += coins(x1 - l, y, d - x1 + l, H1, [26, 26, 26, 26], coul) + surMot(x.slice(1), i, E, x1 - l / 2, base, em2, fondR) + lettre(x, x1 - l / 2, base, em2); x1 -= l + P.e; }); s += numero(r.n, N, y + H1 / 2, sur);
     } else if (r.s === "phrase") {
-      const [x0, x1] = PHRASE.bande, em = r.em, B1 = assises(r.X, r.R, y, H1, em, r.f); s += (r.f ? rect(BG, y, BD - BG, H1, c.fond, 30, `stroke="${c.filet}" stroke-width="2.4"`) : rect(BG, y, BD - BG, H1, coul, 30)) + numero(r.n, N, y + H1 / 2, r.f ? c.surLavis : sur);
-      r.R.forEach((q, j) => { const X = poser(r, q, finVerset(livre, u, r.v), x0, x1, traitsDe(livre)), base = B1[j]; s += surligner(E, X, x0, base, em, fondR) + posee(X, x0, base, em, r.f); });
+      const [x0, x1] = PHRASE.bande, em = r.em, B1 = assises(r.X, r.R, y, H1 - (r.fin ? PLACE_FIN : 0), em, r.f); s += (r.f ? rect(BG, y, BD - BG, H1, c.fond, 30, `stroke="${c.filet}" stroke-width="2.4"`) : rect(BG, y, BD - BG, H1, coul, 30)) + numero(r.n, N, y + H1 / 2, r.f ? c.surLavis : sur);
+      r.R.forEach((q, j) => { const X = poser(r, q, finVerset(livre, u, r.v), x0, x1, traitsDe(livre)), base = B1[j]; s += surligner(E, X, x0, base, em, fondR) + posee(X, x0, base, em, r.f); }); if (r.fin) s += t(FIN, x0 + 8, y + H1 - 24, 27, sur, { a: "start", g: 600 });
     }
     y += H1 + P.e;
   }

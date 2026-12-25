@@ -161,11 +161,10 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - يَبۡدَؤُاْ « yabda'ou », ٱمۡرُؤٌاْ « imrou'oun » : ni le waw ni l'alif ne se lisent (leçon 47, lignes 7 et 8).
 - ٱقۡرَأۡ et ٱمۡرُؤٌاْ commencent par « i » : l'enseignant les dit le premier (leçon 47, lignes 6 et 8).
 
-**Révision 10 : des versets et des phrases.**
+**Révision 10 : des versets entiers.**
 - Ligne 1, « et ceux qui… » : c'est la suite du passage de la révision 9. Redire d'abord « les croyants ont réussi ».
 - Ligne 6, « rabbana-ghfir lî » : le « â » devient court.
 - Ligne 8 : l'élève qui reprend son souffle repart à « sa-yaj'alou ».
-- Ligne 9, « priez sur lui » : c'est le Prophète ﷺ, nommé juste avant dans le verset.
 
 **Révision 11 : l'écriture de tous les jours.**
 - Ce ne sont pas des versets. À la virgule, une petite pause ; au point, on s'arrête.
@@ -218,7 +217,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - Devant une lettre doublée, dans le même mot, six temps. Entre deux mots, la longue disparaît : « wala-ddâllîn », dans Al-Fatiha.
 - Ligne 7, « yâ ayyouhâ » : deux mots, que le Mushaf écrit attachés.
 - Ligne 8 : on ne s'arrête jamais après « lâ a'boudou », « je n'adore pas ». Le verset se dit d'un trait.
-- Ligne 10 : un « ou » long, écrit d'un tout petit waw. Dans les 17 sourates, un seul est devant une hamza : « mâlahoû akhladah » (Al-Humaza, 3) ; les autres durent deux temps. « Quel excellent serviteur » : c'est Soulaymân.
+- Ligne 10 : un « ou » long, écrit d'un tout petit waw. Dans les 17 sourates, un seul est devant une hamza : « mâlahoû akhladah » (Al-Humaza, 3) ; les autres durent deux temps. « Quel excellent serviteur » : c'est Soulaymân. C'est la fin du verset 30 de Sâd ; la page le dit.
 
 **Règle 8, le noun sans voyelle et le tanwin.** Le Mushaf écrit ce qu'il faut faire.
 - Nom de la règle, en haut de la page : « Le noun sans voyelle et le tanwin », النُّونُ السَّاكِنَةُ وَالتَّنْوِينُ.
@@ -230,7 +229,7 @@ une révision, une règle, une sourate, ou « Dans tout le livre ». Après un c
 - Un verset montre parfois deux cas ; un seul est surligné. Ligne 10, « koufouwan ahad » est clair. Ligne 13, « bi-hijâratim-min » est fondu.
 - Ligne 13, « tarmîhim bi- » : ce mim aussi passe par le nez, deux temps. On le fait imiter, sans le nommer.
 - Ligne 6, « alors il sera… » : c'est la suite du verset 6 d'Al-Qâri'a, « celui dont la balance sera lourde ».
-- Ligne 9 : c'est Chou'ayb qui parle.
+- Ligne 9 : c'est Chou'ayb qui parle. C'est la fin du verset 90 de Hoûd ; ligne 11, la fin du verset 75 d'Al-Hajj. La page le dit.
 
 ## L'adhân, l'iqâma, la prosternation de récitation
 

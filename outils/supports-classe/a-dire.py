@@ -5,7 +5,12 @@ titre en gras par endroit (« Lecon 3 », « Lecon 1 et revision 1 », « Regle 
 puis les remarques. Les codes viennent des fichiers du contenu : une remarque sur une lecon qui n'existe pas arrete tout.
 Une partie pas encore ouverte n'est pas ecrite dans l'application (`--fermees`, aucune aujourd'hui).
 
-    python3 -I a-dire.py <document> <copie de l'application> [--fermees voyelles,lecture]
+    python3 -I a-dire.py <document> <copie de l'application> [--fermees voyelles,lecture] [--relu]
+
+**Un verset change dans le livre oblige a relire sa phrase** (pilote, 25/12/2026 : la feuille disait encore « priez sur
+lui » d'une ligne qui portait un autre verset). `a-dire-relu.json` garde l'empreinte de chaque ligne des lecons dont la
+feuille parle, au jour ou ses phrases ont ete relues en face du livre. Une ligne a change : le programme la montre, avec
+ce que la feuille en dit, et s'arrete. On relit, on corrige, puis `--relu` le note. L'application fait le meme controle.
 """
 import hashlib
 import json
@@ -112,6 +117,37 @@ for b in feuille["coran"]:
     elif codes:
         titre = f"Leçon{'s' if len(codes) > 1 else ''} {' et '.join(c[1:] for c in codes)} : {b['titre'].split(', ', 1)[1]}"
         feuille["sourates"].append({"ou": codes, "titre": propre(titre), "notes": b["notes"]})
+
+
+def relues():
+    """Refuse une lecon dont une ligne a change depuis que ses phrases ont ete relues."""
+    livre = {u["code"]: u["lignes"] for p in unites for u in unites[p] if re.match(r"[LRN]\d", u["code"])}
+    dites = {}
+    for p in unites:
+        for b in feuille[p]:
+            for note in b["notes"]:
+                nommees = re.findall(r"(leçon|révision)\s+(\d+),\s+lignes?\s", note, flags=re.I)
+                for c in {*b["ou"], *(("L" if mot.lower() == "leçon" else "R") + n for mot, n in nommees)} & livre.keys():
+                    dites.setdefault(c, []).append(note)
+    signe = {c: [hashlib.sha256(x.encode("utf-8")).hexdigest()[:8] for x in livre[c]] for c in sorted(dites, key=lambda c: (c[0], int(c[1:])))}
+    garde = ici / "a-dire-relu.json"
+    if "--relu" in sys.argv:
+        quoi = "L'empreinte de chaque ligne des lecons dont « A dire » parle, au jour ou ses phrases ont ete relues en face du livre. Ecrit par a-dire.py --relu, apres relecture."
+        lecons_relues = ",\n".join(f'  "{c}": {json.dumps(s)}' for c, s in signe.items())
+        garde.write_text(f'{{\n "quoi": {json.dumps(quoi, ensure_ascii=False)},\n "lecons": {{\n{lecons_relues}\n }}\n}}\n', encoding="utf-8")
+        return
+    avant, fautes = json.loads(garde.read_text(encoding="utf-8"))["lecons"], []
+    for c, s in signe.items():
+        a = avant.get(c, [])
+        changees = [i for i in range(max(len(a), len(s))) if a[i:i + 1] != s[i:i + 1]]
+        if changees:
+            fautes += [f"{c}, ligne {i + 1} : {livre[c][i] if i < len(s) else 'enlevee'}" for i in changees]
+            fautes += [f"      la feuille en dit : {n}" for n in dites[c]]
+    if fautes:
+        sys.exit("\n".join(["« A dire » est a relire en face du livre, puis relancer avec --relu :", *fautes]))
+
+
+relues()
 for p, blocs in feuille.items():
     connus = {"S", *(u["code"] for u in unites[p])} if p in unites else {str(n) for n in (1, *range(78, 115))}
     inconnus = [o for b in blocs for o in b["ou"] if o != "*" and o not in connus]
