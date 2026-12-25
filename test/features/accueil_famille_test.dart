@@ -28,6 +28,7 @@ import 'package:rewayah_academy/core/i18n/isolat_bidi.dart' show isolerSens;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
+import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/profil/service_acceptations.dart';
@@ -44,6 +45,7 @@ import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_horloge/horloge_vivante.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
+import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/tc_outils/intention_pedagogique.dart';
 import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -121,6 +123,52 @@ final List<SeanceFamille> _salleFermee = <SeanceFamille>[
   _prochaine(avant: const Duration(hours: 3)),
   _passee(),
 ];
+
+/// Un cours commence il y a dix minutes, tel que le planning le lit.
+final Seance _enCours = Seance(
+  id: 's1',
+  debut: instantServeurFige.subtract(const Duration(minutes: 10)),
+  fin: instantServeurFige.add(const Duration(minutes: 35)),
+  statut: StatutSeance.enCours,
+  eleveId: _a1,
+  elevePrenom: '',
+  eleveIdentifiant: '',
+  enseignantId: 'enseignant-x',
+  enseignantPrenom: 'Enseignant X',
+  enseignantIdentifiant: '',
+);
+
+/// Le serveur donne l'heure et la fenetre du cours [_enCours].
+class _HorlogeDuCours implements PortHorlogeSeance {
+  const _HorlogeDuCours();
+
+  @override
+  Future<SessionClockVM?> horlogeDe({
+    required String groupeId,
+    String? sessionId,
+  }) async => SessionClockVM.depuisFenetre(
+    fenetre: FenetreSeance(
+      debutUtc: _enCours.debut,
+      finPrevueUtc: _enCours.fin,
+      fenetreAcces: const Duration(minutes: 20),
+      graceApresFin: const Duration(minutes: 15),
+    ),
+    maintenantServeurUtc: instantServeurFige,
+    sessionId: 's1',
+    horlogeUtilisateur: heureRendue('Europe/Paris', 'Paris', '17:50'),
+  );
+
+  @override
+  Stream<SessionClockVM> suivre({
+    required String groupeId,
+    String? sessionId,
+  }) => Stream<SessionClockVM>.fromFuture(
+    horlogeDe(groupeId: groupeId).then((SessionClockVM? h) => h!),
+  );
+
+  @override
+  Future<DateTime> maintenantServeurUtc() async => instantServeurFige;
+}
 
 /// La derniere seance, tenue il y a deux jours.
 SeanceFamille _passee() => seanceFictive(
@@ -235,6 +283,8 @@ Future<GoRouter> _monter(
   Size taille = const Size(390, 844),
   List<Override> autres = const <Override>[],
   PortHorlogeSeance? horloges,
+  // Le port des seances de l'application, lu sur ce planning, au lieu du faux.
+  ServicePlanning? planning,
   double echelle = 1,
   TextDirection? direction,
   ThemeMode theme = ThemeMode.light,
@@ -264,8 +314,10 @@ Future<GoRouter> _monter(
           appairage: appairage,
           horloges: horloges ?? const PortHorlogeMuet(),
           offres: offres,
+          planning: planning,
         ),
-        portSeancesFamilleProvider.overrideWithValue(faux),
+        if (planning == null)
+          portSeancesFamilleProvider.overrideWithValue(faux),
         portClassesFoyerProvider.overrideWithValue(
           portClasses ??
               FauxClassesFoyer(
@@ -1132,6 +1184,50 @@ void main() {
       });
     }
 
+    // Le port des seances de l'application, sans double : l'heure du serveur
+    // arrive jusqu'a la carte.
+    for (final bool present in <bool>[true, false]) {
+      testWidgets('pendant le cours, port de l application, enseignant en '
+          'classe : $present ; l heure seule en grand et ce qui se passe', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          depart: Routes.tuteurAccueil,
+          planning: FauxServicePlanning()..seancesRendues = <Seance>[_enCours],
+          horloges: const _HorlogeDuCours(),
+          autres: <Override>[
+            portSalleAttenteProvider.overrideWithValue(
+              FaussePresenceEnseignant(present: present),
+            ),
+          ],
+        );
+        if (dossierCapture != null) {
+          // Les vraies polices, chargees pour la seule image.
+          masquerRubanDebug();
+          await tester.runAsync(chargerPolicesDuDepot);
+          await tester.pumpAndSettle();
+          await capturerVue(
+            tester,
+            '390-pendant-le-cours-${present ? 'enseignant-la' : 'sans'}',
+          );
+        }
+        expect(
+          tester.widget<Text>(find.byKey(EnTeteRendezVous.heureKey)).data,
+          contains('17:50'),
+        );
+        expect(
+          tester.widget<Text>(find.byKey(EnTeteRendezVous.heureKey)).data,
+          isNot(contains('21')),
+        );
+        final e = t.classe.entree;
+        expect(
+          find.text(present ? e.enDirect : e.heureDuCours),
+          findsOneWidget,
+        );
+      });
+    }
+
     testWidgets('sans horloge serveur : aucune salle ouverte ni compte a '
         'rebours, l heure est dite « de cet appareil »', (
       WidgetTester tester,
@@ -1807,7 +1903,10 @@ void main() {
           expect(zone.right, lessThanOrEqualTo(320));
           verifierAucunMotCoupe(tester, selecteur);
           if (dossierCapture != null) {
-            await capturerVue(tester, 'jours-ar-320-x${echelle.toInt()}-$jours');
+            await capturerVue(
+              tester,
+              'jours-ar-320-x${echelle.toInt()}-$jours',
+            );
           }
         });
       }

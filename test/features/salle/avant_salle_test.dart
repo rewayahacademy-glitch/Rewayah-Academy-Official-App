@@ -159,7 +159,7 @@ Future<void> _monter(
 Future<void> _monterAncree(
   WidgetTester tester, {
   required DateTime ouverture,
-  required AncreServeur? Function(DateTime appareil) lire,
+  required FutureOr<AncreServeur?> Function(DateTime appareil) lire,
   required Stream<bool> reseau,
   required DateTime Function() horloge,
 }) async {
@@ -748,6 +748,43 @@ void main() {
       find.byKey(const ValueKey<String>('avant-salle-hors-ligne')),
       findsNothing,
     );
+    expect(
+      find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  // L'heure du serveur se relit d'elle-meme : pendant qu'elle tarde, le bouton
+  // que la personne a sous les yeux ne part pas et ne revient pas.
+  testWidgets('l heure du serveur manque, puis tarde : « Demander a entrer » '
+      'reste a l ecran', (WidgetTester tester) async {
+    final Completer<AncreServeur?> tarde = Completer<AncreServeur?>();
+    int lectures = 0;
+    await _monterAncree(
+      tester,
+      ouverture: _maintenant.subtract(const Duration(minutes: 1)),
+      horloge: () => _maintenant,
+      reseau: Stream<bool>.value(false),
+      lire: (DateTime _) => ++lectures == 1 ? null : tarde.future,
+    );
+    final Finder demander = find.byKey(
+      const ValueKey<String>('avant-salle-demander'),
+    );
+    expect(demander, findsOneWidget);
+    ProviderScope.containerOf(tester.element(find.byType(AvantSalleAncree)))
+        .invalidate(ancreServeurMesureeProvider);
+    await tester.pump();
+    await tester.pump();
+    expect(lectures, 2);
+    expect(demander, findsOneWidget);
+    // L'heure arrive : la salle est ouverte, « Rejoindre » la remplace.
+    tarde.complete(
+      AncreServeur(serveurUtc: _maintenant, appareil: _maintenant),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(demander, findsNothing);
     expect(
       find.byKey(const ValueKey<String>('avant-salle-rejoindre')),
       findsOneWidget,

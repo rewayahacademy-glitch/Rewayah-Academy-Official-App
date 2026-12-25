@@ -11,6 +11,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../../core/observabilite/journal_dev.dart';
+import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_mouvement.dart';
 import 'fin_seance_salle.dart';
 
@@ -43,7 +44,10 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   /// : la cloche et ses marques ; [fermer] : la sortie locale du moteur (celle
   /// que la veille de fermeture emploie quand le serveur dit la seance finie) ;
   /// [heureConfirmee] : faux tant qu'un saut de l'horloge de l'appareil n'a pas
-  /// ete corrige par une relecture reussie de l'heure du serveur.
+  /// ete corrige par une relecture reussie de l'heure du serveur ;
+  /// [resteSelonServeur] : le temps que le serveur donne encore a la salle,
+  /// demande juste avant la sortie locale (`null` : elle est fermee ; une
+  /// erreur : il ne repond pas).
   PiloteFinSeance({
     required this._seanceId,
     required DateTime Function() maintenant,
@@ -52,6 +56,7 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     required this._memoire,
     required this._sonnees,
     this._fermer,
+    this._resteSelonServeur,
     bool Function()? heureConfirmee,
   }) : _horloge = maintenant,
        _heureConfirmee = heureConfirmee ?? _toujours {
@@ -68,12 +73,27 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   final MemoireCloches Function() _memoire;
   final Set<String> Function() _sonnees;
   final Future<void> Function()? _fermer;
+  final Future<Duration?> Function()? _resteSelonServeur;
 
   /// Les reactions de l'ecran a la sortie locale (la page de la salle, quand
   /// elle est montee) : appelees apres la sortie du moteur.
   final Set<VoidCallback> _apresCoupure = <VoidCallback>{};
 
-  FinDeSalle? _fin;
+  FinDeSalle? _finServie;
+
+  /// L'heure de fermeture que le serveur vient de dire, quand elle est plus
+  /// tard que celle servie a l'entree : elle la remplace.
+  DateTime? _coupureRepoussee;
+
+  FinDeSalle? get _fin {
+    final FinDeSalle? servie = _finServie;
+    final DateTime? repoussee = _coupureRepoussee;
+    final DateTime? coupure = servie?.coupureUtc;
+    if (servie == null || repoussee == null || coupure == null) return servie;
+    if (!repoussee.isAfter(coupure)) return servie;
+    return FinDeSalle(finPrevueUtc: servie.finPrevueUtc, coupureUtc: repoussee);
+  }
+
   bool _enseignant = false;
   bool _actif = false;
 
@@ -168,7 +188,7 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     if (_libere) return;
     final bool autreSeance = seanceId != _seanceId;
     if (!autreSeance &&
-        fin == _fin &&
+        fin == _finServie &&
         enseignant == _enseignant &&
         actif == _actif) {
       return;
@@ -178,12 +198,13 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
       _finieAnnoncee = false;
       _entreAvantFin = false;
       _coupureDemandee = false;
+      _coupureRepoussee = null;
       _phaseVue = null;
       _clocheMuette = false;
       _finieJusqua = null;
       _avertissementJusqua = null;
     }
-    _fin = fin;
+    _finServie = fin;
     _enseignant = enseignant;
     _actif = actif;
     evaluer();
@@ -374,6 +395,17 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _sortir() async {
+    // Jamais une sortie sur la seule heure de cet appareil quand le serveur
+    // repond : il peut avoir donne plus de temps depuis l'entree.
+    final String seance = _seanceId;
+    final Duration? reste = await _resteServeur();
+    if (_libere || seance != _seanceId) return;
+    if (reste != null && reste > Duration.zero) {
+      _coupureRepoussee = _maintenant().add(reste);
+      _coupureDemandee = false;
+      evaluer();
+      return;
+    }
     try {
       await _fermer?.call();
     } on Object catch (e) {
@@ -382,6 +414,18 @@ class PiloteFinSeance extends ChangeNotifier with WidgetsBindingObserver {
     if (_libere) return;
     for (final VoidCallback r in _apresCoupure.toList()) {
       r();
+    }
+  }
+
+  Future<Duration?> _resteServeur() async {
+    try {
+      return await _resteSelonServeur?.call().timeout(
+        AppDelais.heureServeurMax,
+      );
+    } on Object catch (e) {
+      // Porte fermee pour de bon, ou reseau coupe : la salle se quitte.
+      journalDev('aucun temps de plus donne par le serveur : $e');
+      return null;
     }
   }
 

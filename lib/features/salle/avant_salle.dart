@@ -238,7 +238,9 @@ class AvantSalleAncree extends ConsumerWidget {
     final AsyncValue<AncreServeur?> lue = ref.watch(
       ancreServeurMesureeProvider,
     );
-    final bool mesure = !lue.isLoading;
+    // Sans heure, une relecture qui tarde garde l'ecran tel quel : « Demander a
+    // entrer » ne part pas pour revenir.
+    final bool mesure = !lue.isLoading || (lue.hasValue && lue.value == null);
     final AncreServeur? ancre = mesure ? lue.value : null;
     // La salle est deja ouverte ; aucune heure a comparer, « Rejoindre la salle
     // » est la seule entree.

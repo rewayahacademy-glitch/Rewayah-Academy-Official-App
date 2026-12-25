@@ -127,6 +127,11 @@ abstract final class AppDelais {
 
   static const Duration relectureAncreMin = Duration(seconds: 5);
 
+  /// Au-dela, l'heure du serveur est tenue pour absente (elle se relit apres
+  /// [relectureAncreMin]), et une salle dont l'heure de fermeture est passee
+  /// n'attend plus la confirmation du serveur. Valeur proposee, non mesuree.
+  static const Duration heureServeurMax = Duration(seconds: 5);
+
   /// L'attente maximale entre deux relectures de l'heure du serveur.
   static const Duration relectureAncreMax = Duration(minutes: 2);
 

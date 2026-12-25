@@ -35,6 +35,7 @@ import '../../core/theme/app_delais.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/video/gestes_salle.dart';
 import '../../core/video/publication_differee.dart' show roleQuiConduit;
+import '../../core/video/service_video.dart';
 import '../../core/video/signal_rappel.dart';
 import '../../core/video/video_session_provider.dart';
 import '../../core/widgets/marque_staff.dart';
@@ -585,6 +586,14 @@ PiloteFinSeance creerPiloteFinSeance({
     cloche: () => lire(joueurClocheProvider),
     memoire: () => lire(memoireClochesProvider),
     sonnees: () => lire(clochesSonneesProvider),
+    resteSelonServeur: () async {
+      final ServiceVideo service = lire(serviceVideoProvider);
+      if (service case final VerificationSalle verification) {
+        final int? reste = await verification.verifierSalle(acces);
+        return reste == null ? null : Duration(seconds: reste);
+      }
+      return null;
+    },
     fermer: () async {
       if (moteur case final FermetureParLeServeur fermeture) {
         await fermeture.fermerLocalement();

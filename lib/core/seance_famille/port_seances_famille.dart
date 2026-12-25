@@ -11,7 +11,9 @@ import '../domain/enums.dart';
 import '../planning/service_planning.dart';
 import '../reseau/sondage_regulier.dart';
 import '../suivi/service_suivi.dart' show serviceSuiviProvider;
+import '../tc_horloge/port_horloge_seance.dart';
 import '../tc_horloge/session_clock_vm.dart';
+import '../theme/app_delais.dart';
 import 'seance_famille.dart';
 
 /// Les seances du foyer, vues par la famille (contrat K2).
@@ -286,7 +288,12 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
     if (lire == null) {
       return seance;
     }
-    return avecHorlogeServeur(seance, await lire(seance.seanceId));
+    try {
+      return avecHorlogeServeur(seance, await lire(seance.seanceId));
+    } on Object {
+      // L'horloge manque : la seance se montre quand meme, sans fenetre.
+      return seance;
+    }
   }
 
   /// La reference de choix : l'horloge serveur si elle repond, sinon celle de
@@ -305,18 +312,21 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
 
   @override
   Future<SeanceFamille?> prochaine(String eleveId) async {
+    // Ensemble, pour ne pas attendre l'heure apres les seances.
+    final Future<DateTime> reference = _reference();
     final SeanceFamille? retenue = prochaineParmi(
       await _toutes(),
       eleveId: eleveId,
-      referenceUtc: await _reference(),
+      referenceUtc: await reference,
     );
     return retenue == null ? null : _avecHorloge(retenue);
   }
 
   @override
   Future<SeanceFamille?> derniere(String eleveId) async {
+    final Future<DateTime> heure = _reference();
     final List<SeanceFamille> recentes = await _toutes();
-    final DateTime reference = await _reference();
+    final DateTime reference = await heure;
     // Un eleve en pause depuis longtemps garde sa derniere seance.
     final SeanceFamille? retenue =
         derniereParmi(recentes, eleveId: eleveId, referenceUtc: reference) ??
@@ -380,12 +390,17 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
     const CapaciteIndisponible('DB-CRS-03'),
   );
 
+  /// La lecture de l'heure en cours : les profils d'un foyer, lus ensemble, la
+  /// partagent.
+  Future<DateTime>? _heureEnVol;
+
   @override
-  Future<DateTime> maintenantServeurUtc() {
+  Future<DateTime> maintenantServeurUtc() =>
+      _heureEnVol ??= _lireHeure().whenComplete(() => _heureEnVol = null);
+
+  Future<DateTime> _lireHeure() async {
     final Future<DateTime> Function()? lire = _lireMaintenantServeur;
-    if (lire == null) {
-      return Future<DateTime>.error(const CapaciteIndisponible('DB-TRV-07'));
-    }
+    if (lire == null) throw const CapaciteIndisponible('DB-TRV-07');
     return lire();
   }
 
@@ -434,13 +449,11 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
 
 /// Le port des seances employe par l'application.
 ///
-/// **Horloge serveur non branchee sur cette base** (dependance DB-TRV-07) :
-/// l'adaptateur `HorlogeSeanceSupabase` n'existe que dans le commit `33503fe`,
-/// dont la reprise (point P8, phase 0a) n'etait pas commitee quand ce contrat
-/// a ete pose. Le coordinateur branche ici `lireMaintenantServeur` et
-/// `lireHorloge` sur l'adaptateur reel une fois la reprise integree, et
-/// **jamais** sur `HorlogeSeanceDemonstration`. D'ici la, toute seance dont le
-/// statut ne tranche pas est en `horaireIncertain`.
+/// L'heure et la fenetre d'une seance viennent du serveur
+/// ([portHorlogeSeanceProvider]), lues au moment de l'appel, et attendues au
+/// plus [AppDelais.heureServeurMax] : une heure qui tarde vaut une heure
+/// absente, elle ne retient ni l'accueil ni l'attente de la salle. Une reponse
+/// tardive ne peut que retarder l'heure lue, jamais l'avancer.
 final Provider<PortSeancesFamille> portSeancesFamilleProvider =
     Provider<PortSeancesFamille>((Ref ref) {
       final ServicePlanning planning = ref.watch(servicePlanningProvider);
@@ -448,6 +461,14 @@ final Provider<PortSeancesFamille> portSeancesFamilleProvider =
         lireSeances: planning.seances,
         lireHistorique: () => ref.read(serviceSuiviProvider).seances(),
         horlogeAppareilUtc: () => DateTime.now().toUtc(),
+        lireMaintenantServeur: () => ref
+            .read(portHorlogeSeanceProvider)
+            .maintenantServeurUtc()
+            .timeout(AppDelais.heureServeurMax),
+        lireHorloge: (String seanceId) => ref
+            .read(portHorlogeSeanceProvider)
+            .horlogeDe(groupeId: '', sessionId: seanceId)
+            .timeout(AppDelais.heureServeurMax),
       );
     });
 
