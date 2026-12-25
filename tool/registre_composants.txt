@@ -19,6 +19,7 @@ lib/core/widgets/bascule_theme.dart
 lib/core/widgets/bento_tile.dart
 lib/core/widgets/bloc_asynchrone.dart
 lib/core/widgets/bouton_couleur.dart
+lib/core/widgets/bouton_deplier.dart
 lib/core/widgets/bouton_icone.dart
 lib/core/widgets/bouton_outil.dart
 lib/core/widgets/brand_logo.dart

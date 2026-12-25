@@ -334,6 +334,62 @@ void main() {
     );
   });
 
+  test('l argent deja verse se deduit du mois, et la ligne le dit', () {
+    final BeneficiaireRecharge b = beneficiaireRechargeJson(
+      jsonDecode(
+        jsonEncode(<String, Object?>{
+          ..._profil(),
+          'dette': <String, Object?>{
+            'total': _montant(0),
+            'solde': _montant(0),
+            'mois': <Object?>[],
+          },
+          'options': <Object?>[
+            _option(
+              nb: 1,
+              formule: 'mois',
+              montant: 4500,
+              dette: 0,
+              avance: 4500,
+              couverts: <String, Object?>{
+                'debut': '2027-01-01',
+                'fin': '2027-01-01',
+                'nbMois': 1,
+              },
+              lignes: <Map<String, Object?>>[
+                <String, Object?>{
+                  'code': 'prix',
+                  'montant': _montant(5500),
+                  'nbMois': 1,
+                },
+                <String, Object?>{'code': 'solde', 'montant': _montant(-1000)},
+              ],
+            ),
+          ],
+        }),
+      ),
+    );
+    for (final (AppLocale langue, String mot) in <(AppLocale, String)>[
+      (AppLocale.fr, 'Déjà sur le solde'),
+      (AppLocale.ar, 'مدفوع من الرصيد'),
+      (AppLocale.en, 'Paid from the balance'),
+    ]) {
+      LocaleSettings.setLocaleSync(langue);
+      final ligne = t.adulte.recharge.explication.ligne;
+      expect(
+        <(String, String?)>[
+          for (final LigneExplication l in detailOption(b, b.options.single))
+            (l.cle, l.valeur),
+        ],
+        <(String, String?)>[
+          (ligne.prix(n: 1), _m(5500)),
+          (mot, _m(-1000)),
+          (ligne.total, _m(4500)),
+        ],
+      );
+    }
+  });
+
   test('un profil sans classe ni creneau : la phrase dit quoi faire', () {
     final BeneficiaireRecharge b = beneficiaireRechargeJson(
       jsonDecode(

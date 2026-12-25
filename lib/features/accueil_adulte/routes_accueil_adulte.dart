@@ -28,7 +28,8 @@ import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../attente_classe/suivi_attente_page.dart';
-import '../classe_tuteur/travail_classe_page.dart' show TravailAdultePage;
+import '../classe_tuteur/travail_classe_page.dart'
+    deferred as d_travail_classe_page;
 import '../com_messages/non_lus_messages.dart';
 import '../com_messages/port_messages_metier.dart' show NonLusFil;
 import '../foyer/nos_prix_page.dart';
@@ -40,14 +41,21 @@ import '../parcours_offres/parcours_offres_page.dart'
 import '../suivi_famille/suivi_famille_page.dart';
 import '../tc_mes_groupes/routes_tc_a.dart' show preparerSalleEleve;
 import 'accueil_adulte_page.dart';
-import 'historique_seances_adulte_page.dart';
+import 'historique_seances_adulte_page.dart'
+    deferred as d_historique_seances_adulte_page;
 import 'retour_accueil_famille.dart';
 
 const String _cleParcours = 'routes_accueil_adulte.d_parcours_offres_page';
+const String _cleSeances =
+    'routes_accueil_adulte.d_historique_seances_adulte_page';
+const String _cleTravail = 'routes_accueil_adulte.d_travail_classe_page';
 
-/// Le parcours de l'eleve adulte, charge a la demande.
+/// Le parcours, les seances passees et le travail de l'eleve adulte, charges a
+/// la demande.
 final List<MorceauDiffere> morceauxDifferesAccueilAdulte = <MorceauDiffere>[
   (_cleParcours, d_parcours_offres_page.loadLibrary),
+  (_cleSeances, d_historique_seances_adulte_page.loadLibrary),
+  (_cleTravail, d_travail_classe_page.loadLibrary),
 ];
 
 /// Ou mene `/eleve` : l'Accueil adulte quand la capacite est servie, sinon
@@ -145,14 +153,22 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
   ),
   GoRouteSure(
     path: Routes.eleveAdulteSeances,
-    builder: (BuildContext contexte, GoRouterState _) =>
-        HistoriqueSeancesAdultePage(
-          onRetour: () => GoRouter.of(contexte).go(Routes.eleveAdulte),
-        ),
+    builder: (BuildContext contexte, GoRouterState _) => PageDifferee(
+      cle: _cleSeances,
+      charger: d_historique_seances_adulte_page.loadLibrary,
+      construire: () =>
+          d_historique_seances_adulte_page.HistoriqueSeancesAdultePage(
+            onRetour: () => GoRouter.of(contexte).go(Routes.eleveAdulte),
+          ),
+    ),
   ),
   GoRouteSure(
     path: Routes.eleveAdulteTravail,
-    builder: (BuildContext _, GoRouterState _) => const TravailAdultePage(),
+    builder: (BuildContext _, GoRouterState _) => PageDifferee(
+      cle: _cleTravail,
+      charger: d_travail_classe_page.loadLibrary,
+      construire: () => d_travail_classe_page.TravailAdultePage(),
+    ),
   ),
   // L'eleve adulte autonome suit lui-meme ses demandes.
   GoRouteSure(
