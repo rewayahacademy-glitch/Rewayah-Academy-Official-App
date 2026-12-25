@@ -678,62 +678,42 @@ void main() {
   });
 
   group('PageShell : la gouttiere suit le gabarit', () {
-    Future<double> gouttiere(WidgetTester tester, double largeur) async {
+    const Key corps = ValueKey<String>('corps');
+
+    /// Ce que la page laisse libre a gauche et a droite de son corps, dans une
+    /// fenetre de [largeur] : lu a l'ecran, quel que soit le widget qui le pose.
+    Future<(double, double)> marges(WidgetTester tester, double largeur) async {
+      tester.view.physicalSize = Size(largeur, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        hoteComposant(
-          MediaQuery(
-            data: MediaQueryData(size: Size(largeur, 800)),
-            child: const PageShell(child: Text('corps')),
-          ),
-        ),
+        hoteComposant(const PageShell(child: SizedBox(key: corps, height: 40))),
       );
-      final Padding p = tester.widget(
-        find
-            .descendant(
-              of: find.byType(PageShell),
-              matching: find.byType(Padding),
-            )
-            .last,
-      );
-      return p.padding.resolve(TextDirection.ltr).left;
+      final Rect place = tester.getRect(find.byKey(corps));
+      return (place.left, largeur - place.right);
     }
 
     testWidgets('20 sur mobile, 32 sur tablette, 48 sur desktop', (
       WidgetTester tester,
     ) async {
-      tester.view.physicalSize = const Size(1440, 2000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-
-      expect(await gouttiere(tester, 390), AppPage.gouttiereMobile);
-      expect(await gouttiere(tester, 768), AppPage.gouttiereTablette);
-      expect(await gouttiere(tester, 1440), AppPage.gouttiereDesktop);
+      for (final (double largeur, double gouttiere) in <(double, double)>[
+        (390, AppPage.gouttiereMobile),
+        (768, AppPage.gouttiereTablette),
+        (AppPage.largeurMaxContenu, AppPage.gouttiereDesktop),
+      ]) {
+        expect(await marges(tester, largeur), (gouttiere, gouttiere));
+      }
     });
 
     testWidgets('la colonne se borne a 1200 et se centre', (
       WidgetTester tester,
     ) async {
-      tester.view.physicalSize = const Size(1920, 2000);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-
-      await tester.pumpWidget(
-        hoteComposant(
-          const MediaQuery(
-            data: MediaQueryData(size: Size(1920, 800)),
-            child: PageShell(child: Text('corps')),
-          ),
-        ),
-      );
-      final ConstrainedBox borne = tester.widget(
-        find
-            .descendant(
-              of: find.byType(PageShell),
-              matching: find.byType(ConstrainedBox),
-            )
-            .first,
-      );
-      expect(borne.constraints.maxWidth, AppPage.largeurMaxContenu);
+      for (final double largeur in <double>[1440, 1920]) {
+        final double cote =
+            (largeur - AppPage.largeurMaxContenu) / 2 +
+            AppPage.gouttiereDesktop;
+        expect(await marges(tester, largeur), (cote, cote));
+      }
     });
 
     testWidgets('SANS-BARRE-FIXE : l entete defile avec le contenu', (
