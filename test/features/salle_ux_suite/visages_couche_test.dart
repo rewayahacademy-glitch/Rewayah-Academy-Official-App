@@ -104,8 +104,9 @@ Future<void> _refuserLaCamera(
   await commandes();
 }
 
-/// La meme salle, dont la vue dit l'echec de la connexion.
-Future<void> _direLEchec(WidgetTester tester) async {
+/// La meme salle, dont la vue dit l'echec de la connexion : rien d'autre que son
+/// bloc ne change.
+void _greffer(WidgetTester tester) {
   final Element e = tester.element(find.byType(TelephonePleinEcran));
   final TelephonePleinEcran w = e.widget as TelephonePleinEcran;
   final ActionsSeance a = w.actions;
@@ -160,9 +161,24 @@ Future<void> _direLEchec(WidgetTester tester) async {
       ),
     );
   });
-  for (int i = 0; i < 4; i++) {
-    await tester.pump(const Duration(milliseconds: 200));
+}
+
+/// L'echec a l'ecran, « Reessayer » amene dans la vue. La vraie salle ne connait
+/// pas cet etat et l'efface des qu'elle se refait (une seconde du compte, un
+/// signal) : il est alors redit.
+Future<void> _direLEchec(WidgetTester tester) async {
+  final Finder reessayer = find.text(t.salle.secours.reessayer);
+  for (int essai = 0; essai < 20; essai++) {
+    _greffer(tester);
+    for (int i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    if (reessayer.evaluate().isEmpty) continue;
+    await tester.ensureVisible(reessayer);
+    await tester.pump();
+    if (reessayer.evaluate().isNotEmpty) return;
   }
+  fail("le bloc de l'echec ne reste pas a l'ecran");
 }
 
 final Finder _grille = find.byKey(GrilleVisages.cle);
@@ -531,8 +547,6 @@ void main() {
         // A 200 %, le bloc garde un cinquieme de l'ecran et defile en
         // lui-meme : « Reessayer » s'y atteint.
         final Finder reessayer = find.text(t.salle.secours.reessayer);
-        await tester.ensureVisible(reessayer);
-        await tester.pump();
         expect(reessayer.hitTestable(), findsOneWidget);
         final Rect compte = tester.getRect(
           find.text(t.salle.finSeance.fermeDansMoinsUneMinute),
