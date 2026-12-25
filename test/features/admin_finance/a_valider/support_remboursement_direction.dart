@@ -192,6 +192,46 @@ Map<String, dynamic> paiementDansLeDelai() => paiementListe(
   },
 );
 
+/// Un paiement tel que la base d'avant le rend, dans le delai : elle ne le nomme
+/// pas, et [rendu] y compte ensemble l'argent rendu et celui que la banque
+/// retient. Sans aucune seance suivie, elle donne un prix de seance nul.
+Map<String, dynamic> paiementDAvant({
+  int seances = 2,
+  int rendu = 0,
+  int? propose,
+  String regle = 'delai',
+  String commande = 'c1',
+  String payeLe = '2026-12-20T09:00:00+00:00',
+}) {
+  final int deduit = 423 * seances;
+  final int reste = 5500 - deduit - rendu;
+  final int montant = propose ?? (reste > 0 ? reste : 0);
+  return <String, dynamic>{
+    'commande_id': commande,
+    'reference': 'RWY-ES000001',
+    'paye_le': payeLe,
+    'devise': 'USD',
+    'paye_mineur': 5500,
+    'montant_propose_mineur': montant,
+    'detail': <String, dynamic>{
+      'regle': regle,
+      'delai_jours': 14,
+      'politique': 'v2.2.0',
+      'devise': 'USD',
+      'paye_mineur': 5500,
+      'montant_mineur': montant,
+      'deja_rendu_mineur': rendu,
+      'en_cours_mineur': 0,
+      'mois_commences': 0,
+      'prix_mensuel_mineur': 5500,
+      'prix_seance_mineur': seances == 0 ? 0 : 423,
+      'seances_suivies': seances,
+      'seances_deduites_mineur': deduit,
+      'jours_depuis_paiement': 0,
+    },
+  };
+}
+
 /// Les textes lus sous [parent], colles.
 String luSous(WidgetTester tester, Finder parent) => simple(
   tester
@@ -295,6 +335,10 @@ class ServeurDirection {
   /// La base d'avant : ni demandes, ni `p_tout`.
   bool baseDAvant = false;
 
+  /// La base d'avant, remise apres coup : ce qu'elle ne sert plus est ferme, et
+  /// non absent.
+  bool remise = false;
+
   /// Les paiements que rend cette base d'avant.
   List<Object?> paiementsDAvant =
       reponsesServeur()['paiements_avant'] as List<Object?>;
@@ -394,10 +438,9 @@ class ServeurDirection {
   ]) async {
     final Map<String, dynamic> p = params ?? <String, dynamic>{};
     appels.add((fonction: fonction, params: p));
-    const PostgrestException absente = PostgrestException(
-      message: 'absente',
-      code: 'PGRST202',
-    );
+    final PostgrestException absente = remise
+        ? refusBase('42501')
+        : const PostgrestException(message: 'absente', code: 'PGRST202');
     if (comptable && fonction != 'finance_validations_lister') {
       throw baseDAvant && p.containsKey('p_tout')
           ? absente

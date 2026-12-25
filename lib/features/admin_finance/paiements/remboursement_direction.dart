@@ -706,10 +706,14 @@ class _FeuilleRemboursementState extends ConsumerState<FeuilleRemboursement> {
       if (x.regle == RegleRemboursement.delai && x.prixSeance != null)
         LigneCleValeur(
           cle: p.rembSeances,
-          valeur: p.rembFois(
-            n: x.seancesSuivies,
-            prix: formaterMontant(x.prixSeance!),
-          ),
+          // Sans seance suivie, le serveur ne donne pas de prix : « 0 × 0 $ »
+          // dirait qu'une seance ne coute rien.
+          valeur: x.seancesSuivies == 0
+              ? '0'
+              : p.rembFois(
+                  n: x.seancesSuivies,
+                  prix: formaterMontant(x.prixSeance!),
+                ),
           chiffres: true,
         ),
       if (x.regle == RegleRemboursement.prepaiement &&

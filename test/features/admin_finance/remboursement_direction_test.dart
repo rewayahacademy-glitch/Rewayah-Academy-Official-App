@@ -33,6 +33,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/ligne_cle_valeur.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/remboursement_direction.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
@@ -241,44 +242,12 @@ Future<void> _oui(WidgetTester tester) async {
 RemboursementsDirectionSupabase source(ServeurDirection s) =>
     RemboursementsDirectionSupabase.avecAppels(s.appeler, s.envoyer);
 
-/// Un paiement tel que la base d'avant le rend : elle ne le nomme pas, et
-/// [rendu] y compte ensemble l'argent rendu et celui que la banque retient.
-Map<String, dynamic> _avant({
-  int propose = 4500,
-  int rendu = 0,
-  String commande = 'c1',
-  String payeLe = '2026-12-20T09:00:00+00:00',
-}) => <String, dynamic>{
-  'commande_id': commande,
-  'reference': 'RWY-ES000001',
-  'paye_le': payeLe,
-  'devise': 'USD',
-  'paye_mineur': 5500,
-  'montant_propose_mineur': propose,
-  'detail': <String, dynamic>{
-    'regle': 'delai',
-    'delai_jours': 14,
-    'politique': 'v2.2.0',
-    'devise': 'USD',
-    'paye_mineur': 5500,
-    'montant_mineur': propose,
-    'deja_rendu_mineur': rendu,
-    'en_cours_mineur': 0,
-    'mois_commences': 0,
-    'prix_mensuel_mineur': 5500,
-    'prix_seance_mineur': 0,
-    'seances_suivies': 0,
-    'seances_deduites_mineur': 0,
-    'jours_depuis_paiement': 0,
-  },
-};
-
 /// La base d'avant, avec ces [paiements].
 ServeurDirection _baseDAvant([List<Object?>? paiements]) =>
     ServeurDirection(demandes: <Map<String, dynamic>>[])
       ..baseDAvant = true
       ..eleves = <String>['e2']
-      ..paiementsDAvant = paiements ?? <Object?>[_avant()];
+      ..paiementsDAvant = paiements ?? <Object?>[paiementDAvant()];
 
 /// Un montant tel que l'ecran l'ecrit.
 String _argent(int mineur) => formaterMontant(Montant(mineur, 'USD'));
@@ -440,7 +409,7 @@ void main() {
       final ServeurDirection serveur = await refuser(
         tester,
         '22023',
-        ensuite: <Object?>[_avant(propose: 2000, rendu: 2500)],
+        ensuite: <Object?>[paiementDAvant(rendu: 2654)],
       );
       expect(find.text(m.sommeChangee), findsOneWidget);
       expect(find.text(p.rembConfirmer(montant: _argent(2000))), findsWidgets);
@@ -464,7 +433,7 @@ void main() {
       await refuser(
         tester,
         '22023',
-        ensuite: <Object?>[_avant(propose: 0, rendu: 5500)],
+        ensuite: <Object?>[paiementDAvant(rendu: 5500)],
       );
       expect(find.text(m.plusRien), findsOneWidget);
       expect(bouton, findsNothing);
@@ -478,7 +447,7 @@ void main() {
     ) async {
       await refuser(tester, '22023');
       expect(find.text(m.panne), findsOneWidget);
-      expect(find.text(p.rembConfirmer(montant: _argent(4500))), findsWidgets);
+      expect(find.text(p.rembConfirmer(montant: _argent(4654))), findsWidgets);
     });
 
     testWidgets('la relecture est coupee : rien n’est enregistre', (
@@ -526,18 +495,41 @@ void main() {
     expect(serveur.envois, <String>['r-avant']);
   });
 
+  // La base revenue en arriere garde `p_tout` et les demandes, mais les ferme :
+  // la direction rend encore, par le geste d'avant.
+  testWidgets('une base remise comme avant : le geste d’avant, en entier', (
+    WidgetTester tester,
+  ) async {
+    final ServeurDirection serveur = _baseDAvant()..remise = true;
+    await _monter(tester, _hote(_Port(), remboursements: source(serveur)));
+    expect(find.byKey(PaiementsBloc.cleMenuEleve('e2')), findsOneWidget);
+    await _ouvrirFeuille(tester);
+    for (final RaisonRemboursement x in RaisonRemboursement.values) {
+      expect(find.byKey(FeuilleRemboursement.cleRaison(x)), findsNothing);
+    }
+    await tester.tap(find.byKey(FeuilleRemboursement.cleConfirmer));
+    await tester.pumpAndSettle();
+    expect(serveur.recus('remboursement_confirmer'), isEmpty);
+    await _oui(tester);
+    expect(serveur.recus('remboursement_confirmer').single['p_montant'], 4654);
+    expect(serveur.envois, <String>['r-avant']);
+    expect(find.byKey(FeuilleRemboursement.cleEnvoye), findsOneWidget);
+  });
+
   group('rien a rendre sur une base d’avant : dit, et « Fermer » seul', () {
     for (final (String cas, List<Object?> paiements, String Function() dit)
         in <(String, List<Object?>, String Function())>[
           ('aucun paiement', <Object?>[], () => t.admin.finance.pai.rembAucun),
           (
             'le contrat ne prevoit rien',
-            <Object?>[_avant(propose: 0)],
+            <Object?>[
+              paiementDAvant(seances: 0, propose: 0, regle: 'hors_delai'),
+            ],
             () => t.admin.finance.pai.rembAucun,
           ),
           (
             'deja rendu, ou conteste aupres de la banque',
-            <Object?>[_avant(propose: 0, rendu: 5500)],
+            <Object?>[paiementDAvant(rendu: 5500)],
             () => t.admin.finance.pai.rembRienMaintenant,
           ),
         ]) {
@@ -560,11 +552,40 @@ void main() {
     }
   });
 
+  // Sans seance suivie, la base donne un prix de seance nul : « 0 x 0 $ » dirait
+  // qu'une seance ne coute rien.
+  for (final (int seances, String Function() dit) in <(int, String Function())>[
+    (0, () => '0'),
+    (2, () => t.admin.finance.pai.rembFois(n: 2, prix: _argent(423))),
+  ]) {
+    testWidgets('$seances seance suivie : la ligne le dit, sans prix nul', (
+      WidgetTester tester,
+    ) async {
+      final p = t.admin.finance.pai;
+      final ServeurDirection serveur = _baseDAvant(<Object?>[
+        paiementDAvant(seances: seances),
+      ]);
+      await _monter(tester, _hote(_Port(), remboursements: source(serveur)));
+      await _ouvrirFeuille(tester);
+      expect(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text(p.rembSeances),
+            matching: find.byType(LigneCleValeur),
+          ),
+          matching: find.text(dit()),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining(_argent(0)), findsNothing);
+    });
+  }
+
   testWidgets('plusieurs paiements sur une base d’avant : tous se montrent, le '
       'plus recent d’abord choisi', (WidgetTester tester) async {
     final ServeurDirection serveur = _baseDAvant(<Object?>[
       for (int i = 1; i <= 6; i++)
-        _avant(
+        paiementDAvant(
           commande: 'c$i',
           payeLe: '2026-${(13 - i).toString().padLeft(2, '0')}-02T09:00:00Z',
         ),

@@ -3,7 +3,7 @@
 // Depuis le 24/12/2026, `remboursement_demande_decider` et
 // `remboursement_rendre` decident une demande et rendent avec une raison ; la
 // liste demande tous les paiements (`p_tout`), et revient a la lecture d'avant
-// sur une base qui ne le connait pas encore.
+// sur une base qui ne le connait pas encore, ou qui ne l'ouvre plus.
 //
 // **Aucun calcul** : le montant propose, son detail et le plafond de la
 // confirmation sont arretes par le serveur. Une RPC absente (migration pas
@@ -55,7 +55,8 @@ class RemboursementsDirectionSupabase implements PortRemboursementsDirection {
       };
 
   /// Lit [fonction] pour tous les paiements, notes a la main compris ; sur une
-  /// base d'avant, la lecture d'avant.
+  /// base d'avant, la lecture d'avant. Une base remise comme avant garde `p_tout`,
+  /// mais ferme : la lecture d'avant dit alors si le compte a le droit.
   Future<Object?> _lireTout(
     String fonction, [
     Map<String, dynamic>? params,
@@ -68,6 +69,9 @@ class RemboursementsDirectionSupabase implements PortRemboursementsDirection {
         <String, dynamic>{...?params, 'p_tout': true},
       );
     } on CapaciteIndisponible {
+      return appelerFinance(_appel, fonction, _dependance, params);
+    } on PostgrestException catch (e) {
+      if (e.code != '42501') rethrow;
       return appelerFinance(_appel, fonction, _dependance, params);
     }
   }
