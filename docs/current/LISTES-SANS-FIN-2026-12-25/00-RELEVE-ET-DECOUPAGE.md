@@ -64,6 +64,25 @@ suivante par curseur, mais aucun total). Celles qui se coupent sans le dire sont
 Déjà bien faites, à prendre pour modèle : `nos_enseignants_page`, `admin_classes/classes_page`, `inscriptions_page`,
 `comptes_page`, `messages_page` (toutes avec `PiedDeListe`), et les notifications lues (« Voir plus »).
 
+## Le contrôle
+
+`test/garde/listes_bornees_test.dart` a d'abord laissé passer la page même que le directeur a critiquée (relecture du
+25/12). Il voit maintenant toute lecture sans page suivante, et tombe sur les deux lectures de cette ancienne page. Le
+registre, `tool/listes_bornees.txt`, dit pour chacune pourquoi elle a une fin, ou ce que la personne ne voit pas.
+
+En apprenant à voir, il a trouvé d'autres listes demandées tout d'un coup, qui ne sont pas dans le relevé ci-dessus. Aucune
+ne gêne aujourd'hui ; toutes grandissent avec l'académie :
+
+- **Direction** : comptes, classes (fermées comprises), élèves à placer, progression, diagnostics, dossiers en attente et à
+  valider, reprises de famille, demandes à regrouper, offres, lieux de prière, accès des agents, classes d'un filtre.
+- **Enseignant** : les travaux d'une classe, ses signalements.
+
+Comptes, classes et dossiers montrent déjà une page à la fois, mais l'application reçoit tout pour la montrer.
+
+**Ce qu'il ne voit toujours pas** : les fonctions du serveur d'avant le 25/12, quand l'application les appelle sans dire
+qu'elles rendent une liste. L'application en nomme 150 qui rendent des lignes sans curseur. La plupart ne peuvent pas grandir
+(les élèves d'une classe, un réglage) ; elles n'ont pas été relues une par une.
+
 ## Découpage
 
 Un commit par point. Une première demande porte 1, 2, 11 et 12 (#1185) ; une seconde, qui part d'elle, 7, 3, 4, 5, 6 et le
@@ -71,7 +90,7 @@ contrôle renforcé ; puis 8, 9 et 10 (pilote, 25/12).
 
 | Point | Ce qui change | État |
 | :-: | :--- | :--- |
-| 1 | La règle vaut pour tous les rôles ; un essai refuse une nouvelle lecture coupée par `.limit(n)` ou `p_limite`. **Il ne garde pas assez** (relecture du 25/12) : passé sur l'ancienne page Historique, il ne trouve rien ; ni une lecture sans limite, ni des bornes fixes (`.range(0, 199)`), ni une fonction du serveur sans limite ne le font tomber | Règle relue ; essai à renforcer dans la seconde demande |
+| 1 | La règle vaut pour tous les rôles ; un essai refuse une nouvelle lecture sans page suivante. Il tombe sur l'ancienne page Historique ; ce qu'il ne voit pas encore est écrit plus bas (« Le contrôle ») | Règle relue ; contrôle renforcé, à relire |
 | 2 | La lecture d'un mois et le nombre de cours par enfant, côté serveur (398920) ; les vues lentes corrigées (398910). Aucun effet à l'écran, sinon la vitesse | Écrit et essayé, à installer : 398920 avec l'application, 398910 seule, à une heure calme (`01-PROTECTION-DES-VUES.md`) |
 | 3 | Observations de la famille | À faire |
 | 4 | Annonces de la classe, puis messages de l'académie | À faire |

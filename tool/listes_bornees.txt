@@ -1,22 +1,34 @@
-# Les lectures qui s'arrêtent à un nombre fixe, sans page suivante dans le même appel.
-# Règle : DECISION-LISTES-2026-10-23.md, §5 quinquies (directeur, 25/12/2026). Une liste ne se coupe jamais sans le dire.
+# Les lectures de liste sans page suivante dans le même membre : pourquoi elles ont une fin, ou ce que la personne ne voit pas.
+# Règle : DECISION-LISTES-2026-10-23.md, §5 quinquies (directeur, 25/12/2026).
 # Vérifié par : flutter test test/garde/listes_bornees_test.dart
 #
-# Une ligne par lecture : chemin | limite telle qu'elle est écrite | sorte | ce que la personne voit.
-# Pour une fonction du serveur écrite depuis le 25/12/2026 : supabase:nom_de_la_fonction | LIMIT 200 | sorte | ...
+# Une ligne par lecture : chemin | lecture telle qu'elle est écrite | sorte | ce que la personne voit.
+#   .limit(20), 'p_limite': 50     un nombre fixe
+#   .range(0, 199)                 des bornes fixes
+#   lireParPages(table)            tous les paquets, en une seule liste
+#   .from('table') sans limite     toute la table que la personne a le droit de lire
+#   rpc('fonction') sans limite    toutes les lignes que le serveur rend
+# Pour une fonction du serveur écrite depuis le 25/12/2026 : supabase:fonction | LIMIT 200, ou sans LIMIT | sorte | ...
+# Deux lectures pareilles dans un fichier : la seconde finit par (2).
 #
 # Les sortes :
+#   borne    ne peut pas grandir, et la ligne dit pourquoi (les élèves d'une classe, une séance, un réglage)
 #   suite    la première page d'une liste qui a une suite (« Voir plus », flèches)
 #   extrait  quelques lignes choisies, avec un accès à toute la liste
 #   choix    les propositions d'un champ : la personne tape plus de lettres
 #   lot      un geste par paquets, pas une liste
 #   inerte   aucun écran ne la lit
-#   dette    coupée sans le dire : à corriger. Ces lignes ne font que partir, et le plafond baisse avec elles.
+#   dette    grandit sans fin, ou se coupe sans le dire : à corriger. Ces lignes ne font que partir, et le plafond baisse avec elles.
 #
-# Le plus souvent, la bonne réponse n'est pas d'ajouter une ligne ici : c'est de lire page par page (PiedDeListe) avec
-# un total rendu par le serveur. Une lecture qui suit ses pages n'a rien à écrire dans ce fichier.
-# plafond des dettes: 9
+# Le plus souvent, la bonne réponse n'est pas d'ajouter une ligne ici : c'est de lire page par page (ListeParPages), avec un
+# total rendu par le serveur. Une lecture qui suit ses pages n'a rien à écrire dans ce fichier.
+#
+# Le serveur ne rend jamais plus de 1 000 lignes d'un coup, et ne le dit pas : « tout d'un coup » veut dire qu'au-delà, la fin
+# manque. Le plafond des dettes est passé de 9 à 36 le 25/12/2026, une seule fois, quand le contrôle a appris à voir les lectures
+# sans limite : ces listes existaient déjà.
+# plafond des dettes: 36
 
+# À corriger : la liste grandit sans fin, ou se coupe sans le dire.
 lib/core/agent/questions_praxis.dart | 'p_limite': 100 | dette | Questions à Praxis (direction) : 100, le total rendu par le serveur n'est pas montré
 lib/core/capacites/courriels_supabase.dart | 'p_limite': limite | dette | Courriels (direction) : 100
 lib/core/capacites/mes_finances_supabase.dart | 'p_limite': 50 | dette | Mouvements de l'élève adulte : 50
@@ -26,24 +38,122 @@ lib/core/capacites/paiements_foyer_supabase.dart | 'p_limite': 50 | dette | Mouv
 lib/core/gestion_eleves/conseils_supabase.dart | 'p_taille': taille | dette | Enseignants possibles pour un créneau : 20
 lib/core/suivi/messages_academie_supabase.dart | .limit(20) | dette | Messages de l'académie : 20
 lib/core/tc_observation/historique_observations_supabase.dart | .limit(plafond) | dette | Observations de la famille : 200 visites, et « Période » ne cherche que dans ces 200
+lib/core/enseignant/service_enseignant.dart | rpc('mes_rapports_en_attente') sans limite | dette | « À terminer » de l'enseignant : tout d'un coup, sans total
+lib/core/enseignant/service_enseignant.dart | rpc('mes_cahiers_echeances') sans limite | dette | « À terminer » de l'enseignant : les échéances de ces lignes
+supabase:mes_rapports_en_attente | sans LIMIT | dette | « À terminer » de l'enseignant : tout d'un coup
+supabase:points_seance_a_faire | sans LIMIT | dette | « À terminer » de l'enseignant : tout d'un coup (la coupe muette à 200 a disparu)
+lib/core/tc_parcours/signalement_supabase.dart | rpc('mes_student_concerns') sans limite | dette | Signalements d'un enseignant : tous, depuis le début
+lib/core/tc_outils/assignations_supabase.dart | .from('learning_assignment') sans limite | dette | Travail d'une classe : tous les travaux, depuis le début
+lib/features/controleur/echanges_controleur_supabase.dart | rpc('controleur_lister_fils') sans limite | dette | Échanges du contrôleur : tous les messages de tous les fils
+lib/core/admin/service_comptes.dart | rpc('comptes_admin') sans limite | dette | Comptes (direction) : toutes les personnes d'un coup
+lib/core/admin/service_comptes.dart | rpc('comptes_admin_par_role') sans limite | dette | Comptes (direction) : toutes les personnes d'un coup
+lib/core/admin/service_groupes.dart | rpc('groupes_admin') sans limite | dette | Classes (direction) : toutes d'un coup, fermées comprises
+lib/core/admin/service_groupes.dart | rpc('groupes_admin_avec_minutes') sans limite | dette | Classes (direction) : toutes d'un coup, fermées comprises
+lib/core/admin/personnes_proposables.dart | rpc('eleves_proposables_classe') sans limite | dette | Élèves à ajouter dans une classe (direction) : tous d'un coup
+lib/core/admin/service_progression.dart | rpc('progression_admin') sans limite | dette | Progression (direction) : tous les élèves d'un coup
+lib/core/admin/service_diagnostics.dart | rpc('diagnostics_a_traiter') sans limite | dette | Diagnostics (direction) : tous les élèves sans étape d'un coup
+lib/core/admin/service_evaluations.dart | rpc('evaluations_admin') sans limite | dette | Évaluations (direction) : toutes d'un coup, depuis le début
+lib/core/dossier/service_validation.dart | rpc('dossiers_a_valider') sans limite | dette | Dossiers à valider (direction) : tous d'un coup
+lib/core/dossier/service_validation.dart | rpc('dossiers_en_attente') sans limite | dette | Dossiers en attente (direction) : tous d'un coup
+lib/core/dossier/service_validation.dart | rpc('dossiers_en_attente_references') sans limite | dette | Dossiers en attente (direction) : tous d'un coup
+lib/core/foyer/reprises_admin_supabase.dart | rpc('lister_reprises_admin') sans limite | dette | Reprises de famille à examiner (direction) : toutes d'un coup
+lib/core/offres/regroupements_c11bis_supabase.dart | rpc('regroupements_c11bis_admin') sans limite | dette | Demandes à regrouper (direction) : toutes d'un coup
+lib/core/offres/offres_admin_supabase.dart | .from('offres_horaires') sans limite | dette | Offres (direction) : toutes d'un coup, fermées comprises
+lib/core/priere/service_priere.dart | rpc('priere_enseignants_liste') sans limite | dette | Lieux de prière (direction) : tous les enseignants d'un coup
+lib/core/priere/service_priere.dart | rpc('priere_enseignants_vue') sans limite | dette | Lieux de prière (direction) : tous les enseignants d'un coup
+lib/core/priere/service_priere.dart | rpc('priere_incoherences_enseignants') sans limite | dette | Lieux de prière à revoir (direction) : tous d'un coup
+lib/core/agent/service_agent.dart | rpc('jetons_agent_actifs') sans limite | dette | Accès des agents IA (direction) : tous d'un coup, révoqués compris
+lib/core/agent/service_agent.dart | rpc('personnes_observables') sans limite | dette | Personnes proposées pour un accès d'agent (direction) : toutes d'un coup
+lib/features/admin_observations/annuaire_observations.dart | .from('groupes') sans limite (2) | dette | Classes proposées dans un filtre (direction) : toutes d'un coup
 
+# Une page suivante existe ailleurs.
 lib/core/capacites/notifications_supabase.dart | .limit(PortPagesNotifications.taillePage) | suite | Notifications lues : « Voir plus »
 lib/core/capacites/notifications_supabase.dart | .limit(limite) | suite | Notifications lues, pages suivantes
 lib/features/com_messages/messages_metier_supabase.dart | 'p_limite': PortPagesFils.taillePage | suite | Conversations : première page, puis PiedDeListe
 lib/features/com_messages/messages_metier_supabase.dart | 'p_limite': PortPagesFil.taillePage | suite | Messages d'une conversation : les plus anciens se lisent en remontant
+lib/core/capacites/notifications_supabase.dart | .from('notifications') sans limite | suite | La requête commune : chaque lecture y pose sa limite (lignes ci-dessus)
 
+# Un extrait, avec un accès à toute la liste.
 lib/core/capacites/paiements_foyer_supabase.dart | 'p_limite': limite | extrait | Trois derniers mouvements, lien vers tous
 lib/features/accueil_adulte/espace_adulte_supabase.dart | 'p_limite': limite | extrait | Trois dernières séances de l'élève adulte, « Voir tout » ouvre le mois
 lib/core/tc_bibliotheque/catalogue_supabase.dart | 'p_limite': limite.clamp(1, 50) | extrait | Derniers documents, la Bibliothèque les a tous
 lib/core/tc_outils/assignations_supabase.dart | 'p_limite': maximum | extrait | Trois travaux les plus urgents
 lib/core/tc_outils/assignations_supabase.dart | .limit(limite) | extrait | Travaux ouverts, sans limite quand la page les montre tous
 
+# Les propositions d'un champ.
 lib/core/lieu/lieu_supabase.dart | 'p_limite': 20 | choix | Villes proposées
 lib/core/lieu/ville_pays.dart | 'p_limite': 12 | choix | Villes d'un pays proposées
 lib/features/admin_observations/annuaire_observations.dart | .limit(propositions) | choix | Personnes proposées
 
+# Un geste par paquets.
 lib/core/candidature/invitations_personnelles_supabase.dart | 'p_limite': limite | lot | Un envoi, le nombre est dit avant et après
 lib/core/candidature/prevenir_candidats_supabase.dart | 'p_limite': limite | lot | Un envoi, le nombre est dit avant et après
 lib/core/journal/service_journal.dart | 'p_limite': limite | lot | Vérification de la chaîne du journal
 
+# Aucun écran ne la lit.
 lib/core/controle/service_controle.dart | .limit(plafondPlanningGlobal) | inerte | Lue par la démonstration seulement
+lib/core/admin/service_admin.dart | rpc('demandes_en_attente') sans limite | inerte | Lue par la démonstration seulement
+supabase:anomalies_qualite | sans LIMIT | inerte | Praxis et l'application d'avant ; l'écran lit qualite_page
+
+# Ne peut pas grandir.
+lib/core/planning/service_planning.dart | lireParPages(mes_seances_v) | borne | Trente jours passés et les séances à venir ; l'historique se lit par mois
+lib/core/enseignant/service_enseignant.dart | lireParPages(mes_seances_enseignant_v) | borne | Trente jours passés et les séances à venir
+supabase:historique_du_mois | sans LIMIT | borne | Un mois au plus, vérifié par le serveur
+supabase:indicateurs_admin | sans LIMIT | borne | Une seule ligne de nombres
+supabase:indicateurs_direction | sans LIMIT | borne | Une seule ligne de nombres
+lib/core/admin/service_admin.dart | rpc('indicateurs_admin') sans limite | borne | Une seule ligne de nombres
+lib/core/admin/service_admin.dart | rpc('indicateurs_direction') sans limite | borne | Une seule ligne de nombres
+lib/core/admin/service_configuration.dart | .from('app_config') sans limite | borne | Les réglages demandés par leur nom
+lib/core/admin/creneaux_classe_supabase.dart | .from('groupe_creneaux') sans limite | borne | Les jours d'une classe
+lib/core/admin/service_groupes.dart | rpc('groupe_detail') sans limite | borne | Les élèves d'une classe
+lib/core/admin/service_programme.dart | rpc('programme_versions_admin') sans limite | borne | Les versions du programme
+lib/core/admin/service_programme.dart | rpc('programme_niveaux_admin') sans limite | borne | Les étapes d'une version du programme
+lib/core/admin/service_programme.dart | rpc('programme_contenu_admin') sans limite | borne | Les étapes d'une version du programme
+lib/core/agent/service_agent.dart | rpc('creer_jeton_agent') sans limite | borne | Une seule ligne : l'accès qui vient d'être créé
+lib/features/admin_observations/annuaire_observations.dart | .from('profiles') sans limite | borne | Les noms des lignes montrées
+lib/features/admin_observations/annuaire_observations.dart | .from('groupes') sans limite | borne | Les classes des lignes montrées
+lib/core/regles/service_regles.dart | .from('regles_profil_v') sans limite | borne | Les réglages d'une personne
+lib/core/regles/service_regles.dart | .from('rule_overrides') sans limite | borne | Les réglages particuliers terminés d'une personne, posés un par un par la direction
+lib/core/profil/service_acceptations.dart | .from('contract_acceptances') sans limite | borne | Les signatures d'une personne : une par contrat et par version
+lib/core/offres/offres_admin_supabase.dart | .from('langues_cours') sans limite | borne | Les langues proposées
+lib/core/offres/service_offres.dart | .from('langues_cours') sans limite | borne | Les langues proposées
+lib/core/offres/service_offres.dart | rpc('langues_cours_publiques') sans limite | borne | Les langues proposées
+lib/core/offres/service_offres.dart | .from('cohortes_age') sans limite | borne | Les tranches d'âge
+lib/core/offres/service_offres.dart | .from('v_parcours_onboarding') sans limite | borne | Les parcours proposés à l'inscription
+lib/core/capacites/support_public.dart | rpc('canal_support_public') sans limite | borne | Les moyens de joindre l'académie
+lib/core/capacites/support_supabase.dart | rpc('canal_support') sans limite | borne | Les moyens de joindre l'académie
+lib/core/appairage/service_appairage.dart | .from('profils_du_foyer_v') sans limite | borne | Les membres d'une famille
+lib/core/appairage/service_appairage.dart | .from('mes_appareils_v') sans limite | borne | Les appareils d'une famille
+lib/core/appairage/service_appairage.dart | rpc('creer_code_appairage') sans limite | borne | Une seule ligne : le code qui vient d'être créé
+lib/core/appairage/statut_code_appairage.dart | .from('mes_codes_appairage_v') sans limite | borne | Les codes d'un enfant, valables quelques minutes
+lib/core/appairage/statut_code_appairage.dart | .from('mes_codes_appairage_v') sans limite (2) | borne | Les codes d'un enfant, valables quelques minutes
+lib/core/accessibilite/reponse_presentation_supabase.dart | rpc('lire_demandes_presentation_en_attente_avec_fuseau') sans limite | borne | Une demande en attente par enfant, au plus
+lib/core/attente_classe/attente_supabase.dart | rpc('ma_presentation_aux_familles') sans limite | borne | Une seule ligne
+lib/core/attente_classe/attente_supabase.dart | rpc('suivi_attente_foyer') sans limite | borne | Les demandes de classe d'une famille : une active par enfant
+lib/core/offres/demandes_suivi_supabase.dart | rpc('suivi_demandes_horaires_foyer') sans limite | borne | Les demandes de classe d'une famille : une active par enfant
+lib/core/offres/demandes_suivi_supabase.dart | rpc('suivi_demandes_horaires_foyer_v2') sans limite | borne | Les demandes de classe d'une famille : une active par enfant
+lib/core/offres/frise_demandes_supabase.dart | .from('demande_evenements_foyer_v') sans limite | borne | Les étapes des demandes de classe d'une famille
+lib/core/capacites/classes_foyer_supabase.dart | .from('groupe_membres') sans limite | borne | Les classes en cours d'un enfant
+lib/core/gestion_eleves/classes_attente_foyer.dart | rpc('classes_attente_enseignant_foyer') sans limite | borne | Les classes en cours d'une famille
+lib/core/planning/service_planning.dart | .from('weekly_availability') sans limite | borne | Les heures d'une semaine
+lib/core/planning/cours_du_moment.dart | rpc('cours_du_moment_mes_classes') sans limite | borne | Le cours du moment, une ligne par classe de la personne
+lib/core/suivi/service_suivi.dart | .from('mes_seances_v') sans limite | borne | Une seule séance
+lib/core/suivi/service_suivi.dart | .from('presence_seance_v') sans limite | borne | Les présences d'une séance
+lib/core/presence/service_presence.dart | .from('presence_seance_v') sans limite | borne | Les présences d'une séance
+lib/core/tc_observation/historique_observations_supabase.dart | .from('guardian_session_visit') sans limite | borne | Les visites pendant une séance
+lib/features/accueil_adulte/espace_adulte_supabase.dart | rpc('espace_eleve_adulte') sans limite | borne | Une seule ligne
+lib/features/accueil_adulte/espace_adulte_supabase.dart | rpc('participants_classe_eleve_adulte') sans limite | borne | Les élèves d'une classe
+lib/core/enseignant/service_enseignant.dart | .from('mes_groupes_v') sans limite | borne | Les classes en cours d'un enseignant
+lib/core/enseignant/service_enseignant.dart | rpc('mon_groupe_detail') sans limite | borne | Les élèves d'une classe
+lib/core/enseignant/service_enseignant.dart | .from('teacher_roster_v') sans limite | borne | Les élèves d'une séance
+lib/core/tc_classe/roster_enseignant.dart | .from('teacher_roster_v') sans limite | borne | Les élèves d'une séance
+lib/core/tc_classe/roster_enseignant.dart | .from('presence_seance_v') sans limite | borne | Les présences d'une séance
+lib/core/video/gestes_salle.dart | rpc('eleves_sortis_salle') sans limite | borne | Les élèves sortis d'une séance
+lib/core/journal_sorties/journal_sorties_supabase.dart | rpc('sorties_seance') sans limite | borne | Les sorties pendant une séance
+lib/core/tc_horloge/horloge_supabase.dart | rpc('horloge_classe') sans limite | borne | Une seule ligne : l'heure d'une classe
+lib/core/tc_horloge/horloge_supabase.dart | rpc('horloge_seance') sans limite | borne | Une seule ligne : l'heure d'une séance
+lib/core/priere/service_priere.dart | rpc('pause_prevue_seance') sans limite | borne | La pause d'une séance
+lib/core/priere/service_priere.dart | rpc('priere_horaires_jour') sans limite | borne | Les prières d'un jour
+lib/core/tc_outils/annotations_supabase.dart | .from('annotation_layer') sans limite | borne | Le calque d'un enseignant sur un document : un par séance
+lib/core/tc_outils/annotations_supabase.dart | .from('annotation_trait') sans limite | borne | Le dessin d'un document, montré entier
+lib/core/tc_outils/annotations_supabase.dart | .from('annotation_marqueur') sans limite | borne | Les marques d'un document, montrées entières
