@@ -11191,8 +11191,8 @@
       "terminee": "Ended",
       "nonRefermee": "Exit not recorded",
       "eleveInconnu": "Student",
-      "tronquee": "Only the most recent visits are shown.",
-      "ouvrir": "Observations on {date}, {classe}, {etat}"
+      "ouvrir": "Observations on {date}, {classe}, {etat}",
+      "echec": "Observations could not be loaded"
     },
     "seance": {
       "titreSansClasse": "Session on {date}",

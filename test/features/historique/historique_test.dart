@@ -388,6 +388,27 @@ void main() {
       expect(_ligneObs('s-a2', eleve: FoyersFictifs.a2.id), findsOneWidget);
     });
 
+    testWidgets('la classe d un enfant ne filtre pas son frere', (
+      WidgetTester tester,
+    ) async {
+      final FauxHistoriqueObservations faux = FauxHistoriqueObservations(
+        lignes: visitesFoyerA(),
+      )..classes = <String, String>{classeA.groupeId: 'Nom du serveur'};
+      await monterHistorique(tester, observations: faux);
+      await toucherDestination(tester, t.nav.tuteur.suivi);
+      await toucher(tester, _segment(t.historique.segments.observations));
+      await _filtrer(
+        tester,
+        t.historique.filtres.classe,
+        // Le nom de la classe en cours prime : celui des autres pages.
+        classeA.libelle,
+      );
+      expect(faux.demandes.last.$1.groupeId, classeA.groupeId);
+      await toucher(tester, _profil(FoyersFictifs.a2.prenom));
+      expect(faux.demandes.last.$1.groupeId, isNull);
+      expect(_ligneObs('s-a2', eleve: FoyersFictifs.a2.id), findsOneWidget);
+    });
+
     testWidgets('sur bureau : detail des observations touche', (
       WidgetTester tester,
     ) async {

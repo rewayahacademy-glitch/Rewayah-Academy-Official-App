@@ -161,7 +161,6 @@ class BarreFiltresHistorique<S> extends StatelessWidget {
 
   /// Le libelle d'un statut.
   static String libelleDe(Object? statut) => switch (statut) {
-    final StatutHistorique s => s.libelle,
     final StatutObservation s => s.libelle,
     _ => '',
   };

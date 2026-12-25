@@ -41,7 +41,7 @@ les lignes reçues.
 | Qui | Écran | Aujourd'hui | Où | Point |
 | :--- | :--- | :--- | :--- | :-: |
 | Famille, élève, adulte | Historique des cours | Sans fin par paquets, puis coupe à 200 ; écrit, à mettre en ligne | `suivi_foyer/cours_du_mois.dart` | 11, 12 |
-| Famille | Observations | Coupe muette à 200 visites ; « Période » ne cherche que dans ces 200 | `suivi_foyer/observations_page.dart`, `historique_observations_supabase.dart` | 3 |
+| Famille | Observations | S'arrêtait à 200 visites sans le dire, et « Période » ne cherchait que dans ces 200 ; écrit, à mettre en ligne | `suivi_foyer/observations_page.dart`, `mes_observations_page` | 3 |
 | Famille | Messages de l'académie | Coupe muette à 20, compteur compris | `carte_messages_academie.dart`, `messages_academie_supabase.dart` | 4 |
 | Famille, élève, enseignant | Annonces de la classe | Sans fin | `com_annonces/annonces_de_classe.dart`, `com_annonces_de_classe` | 4 |
 | Enseignant | « À terminer » | Tout d'un coup, aucun total. La coupe des points à 200 est retirée par le point 7 | `journee/journee_page.dart`, `points_seance_a_faire`, `mes_rapports_en_attente` | 5 |
@@ -92,7 +92,7 @@ contrôle renforcé ; puis 8, 9 et 10 (pilote, 25/12).
 | :-: | :--- | :--- |
 | 1 | La règle vaut pour tous les rôles ; un essai refuse une nouvelle lecture sans page suivante. Il tombe sur l'ancienne page Historique ; ce qu'il ne voit pas encore est écrit plus bas (« Le contrôle ») | Règle relue ; contrôle renforcé, à relire |
 | 2 | La lecture d'un mois et le nombre de cours par enfant, côté serveur (398920) ; les vues lentes corrigées (398910). Aucun effet à l'écran, sinon la vitesse | Écrit et essayé, à installer : 398920 avec l'application, 398910 seule, à une heure calme (`01-PROTECTION-DES-VUES.md`) |
-| 3 | Observations de la famille | À faire |
+| 3 | Observations de la famille : vingt séances à la fois, les filtres cherchent partout, les nombres sont ceux du serveur | Écrit et essayé, à mettre en ligne : installer 398945 avant l'application |
 | 4 | Annonces de la classe, puis messages de l'académie | À faire |
 | 5 | « À terminer » de l'enseignant | À faire |
 | 6 | Courriels de la direction | À faire |
@@ -148,6 +148,18 @@ les entretiens et les réunions n'y sont plus ; ce que la direction a marqué tr
 
 `ListeParPages` (`lib/core/widgets/liste_par_pages.dart`) tient la page, l'attente, l'échec, le retour et la page vidée, une
 fois pour toutes les listes : les points 3 à 10 s'en servent. Images : `docs/current/captures/E2E/listes-par-pages/`.
+
+## Point 3 : les observations de la famille
+
+- **Ce qui change pour un parent** : la page montre vingt séances observées, puis « 1-20 sur 47 » et les flèches. « Classe »,
+  « Période » et « Statut » cherchent dans toutes ses observations, plus seulement dans les 200 dernières visites.
+- **Une classe fermée garde son nom** ; elle s'affichait « Classe non disponible ».
+- **« 7 derniers jours » commence à minuit**, à l'heure que l'écran montre.
+- **La classe choisie pour un enfant ne filtre plus son frère** ; la période et le statut restent, comme avant.
+- **Chacun lit ses propres visites**, comme avant : ni celles de l'autre parent, ni celles d'un contrôleur.
+- Scénario : `supabase/tests/scenarios_observations_par_pages.sql`, 27 contrôles ; neuf fautes posées exprès sont refusées.
+
+Au 25/12/2026, aucune visite n'est encore enregistrée en production : rien à y vérifier avant la première.
 
 ## Points 11 et 12 : le calendrier des cours
 

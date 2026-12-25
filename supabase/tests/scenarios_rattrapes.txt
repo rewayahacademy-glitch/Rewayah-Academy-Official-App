@@ -193,6 +193,7 @@ scenarios_salle_20_enseignant.sql
 scenarios_salle_second_appareil.sql
 scenarios_seance_numero.sql
 scenarios_seances_a_terminer.sql
+scenarios_observations_par_pages.sql
 scenarios_sec1_praxis.sql
 scenarios_sec1_praxis_ar7.sql
 scenarios_sec_garde_4.sql

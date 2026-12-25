@@ -388,8 +388,8 @@
       "terminee": "منتهية",
       "nonRefermee": "الخروج غير مسجَّل",
       "eleveInconnu": "طالب",
-      "tronquee": "تُعرض أحدث الزيارات فقط.",
-      "ouvrir": "متابعات ⁨{date}⁩، ⁨{classe}⁩، ⁨{etat}⁩"
+      "ouvrir": "متابعات ⁨{date}⁩، ⁨{classe}⁩، ⁨{etat}⁩",
+      "echec": "تعذّر تحميل المتابعات"
     },
     "seance": {
       "titreSansClasse": "حصة ⁨{date}⁩",

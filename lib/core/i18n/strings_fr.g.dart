@@ -21148,11 +21148,11 @@ class Traductions$historique$observations$fr {
 	/// fr: 'Élève'
 	String get eleveInconnu => 'Élève';
 
-	/// fr: 'Seules les visites les plus récentes sont affichées.'
-	String get tronquee => 'Seules les visites les plus récentes sont affichées.';
-
 	/// fr: 'Observations du {date}, {classe}, {etat}'
 	String ouvrir({required Object date, required Object classe, required Object etat}) => 'Observations du ${date}, ${classe}, ${etat}';
+
+	/// fr: 'Les observations n'ont pas pu être chargées'
+	String get echec => 'Les observations n\'ont pas pu être chargées';
 }
 
 // Path: historique.seance

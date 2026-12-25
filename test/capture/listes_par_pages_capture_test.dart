@@ -18,14 +18,33 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/tc_observation/port_historique_observations.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/features/suivi_foyer/donnees_historique.dart';
 
+import '../fixtures/tuteur/faux_observation.dart';
 import '../support/demo/mode_demonstration.dart';
 import '../support/listes_par_pages.dart';
 import 'outil_capture.dart';
 
 Future<void> _direction(
   WidgetTester tester, {
+  required String route,
+  required Size taille,
+  AppLocale langue = AppLocale.fr,
+  List<Override> plus = const <Override>[],
+}) => _monter(
+  tester,
+  surchargesDemoAdmin(environnement: 'staging'),
+  route: route,
+  taille: taille,
+  langue: langue,
+  plus: plus,
+);
+
+Future<void> _monter(
+  WidgetTester tester,
+  List<Override> role, {
   required String route,
   required Size taille,
   AppLocale langue = AppLocale.fr,
@@ -38,10 +57,7 @@ Future<void> _direction(
   await tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
-      overrides: <Override>[
-        ...surchargesDemoAdmin(environnement: 'staging'),
-        ...plus,
-      ],
+      overrides: <Override>[...role, ...plus],
       child: TranslationProvider(
         child: RepaintBoundary(
           key: cadreCapture,
@@ -121,6 +137,37 @@ Override _qualite({bool arabe = false}) => pageQualiteProvider.overrideWith(
           .page(cle.vue, curseur: cle.curseur),
 );
 
+/// 47 seances observees par le parent, une tous les trois jours ; les plus
+/// anciennes dans une classe fermee.
+FauxHistoriqueObservations _observations({bool arabe = false}) =>
+    FauxHistoriqueObservations(
+      lignes: <Map<String, dynamic>>[
+        for (int i = 0; i < 47; i++)
+          for (int rang = 1; rang <= (i % 3 == 1 ? 2 : 1); rang++)
+            if (DateTime.now().subtract(
+                  Duration(days: 1 + i * 3, minutes: 90 - rang * 20),
+                )
+                case final DateTime entree)
+              ligneVisite(
+                id: 'o$i-$rang',
+                seanceId: 'o$i',
+                groupeId: i < 16
+                    ? DonneesDemo.classes[DonneesDemo.aichaId]!.groupeId
+                    : 'fermee',
+                enfantId: DonneesDemo.aichaId,
+                entree: entree.toUtc().toIso8601String(),
+                sortie: i == 3
+                    ? null
+                    : entree
+                          .add(Duration(seconds: 70 + i))
+                          .toUtc()
+                          .toIso8601String(),
+                duree: i == 3 ? null : 70 + i,
+                rang: rang,
+              ),
+      ],
+    )..classes = <String, String>{'fermee': arabe ? 'الفجر' : 'Al-Fajr'};
+
 void main() {
   group('Listes par pages', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -163,6 +210,31 @@ void main() {
       await stabiliser(tester);
       await _png(tester, 'qualite_traitees_1440_fr');
     });
+
+    for (final (String nom, Size taille, AppLocale langue)
+        in <(String, Size, AppLocale)>[
+          ('390_fr', const Size(390, 2620), AppLocale.fr),
+          ('390_ar', const Size(390, 2620), AppLocale.ar),
+          ('1440_fr', const Size(1440, 1860), AppLocale.fr),
+        ]) {
+      testWidgets('observations $nom', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          surchargesDemoTuteur(environnement: 'staging'),
+          route: Routes.tuteurSuiviObservations,
+          taille: taille,
+          langue: langue,
+          plus: <Override>[
+            pageObservationsProvider.overrideWith(
+              (Ref _, ({DemandeObservations demande, String? curseur}) cle) =>
+                  _observations(arabe: langue == AppLocale.ar)
+                      .page(cle.demande, curseur: cle.curseur),
+            ),
+          ],
+        );
+        await _png(tester, 'observations_$nom');
+      });
+    }
 
     for (final (String nom, Size taille, AppLocale langue)
         in <(String, Size, AppLocale)>[

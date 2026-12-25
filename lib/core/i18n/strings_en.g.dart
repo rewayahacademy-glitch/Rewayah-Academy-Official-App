@@ -10205,8 +10205,8 @@ class _Traductions$historique$observations$en extends Traductions$historique$obs
 	@override String get terminee => 'Ended';
 	@override String get nonRefermee => 'Exit not recorded';
 	@override String get eleveInconnu => 'Student';
-	@override String get tronquee => 'Only the most recent visits are shown.';
 	@override String ouvrir({required Object date, required Object classe, required Object etat}) => 'Observations on ${date}, ${classe}, ${etat}';
+	@override String get echec => 'Observations could not be loaded';
 }
 
 // Path: historique.seance

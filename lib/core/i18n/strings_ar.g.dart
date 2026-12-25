@@ -4373,8 +4373,8 @@ class _Traductions$historique$observations$ar extends Traductions$historique$obs
 	@override String get terminee => 'منتهية';
 	@override String get nonRefermee => 'الخروج غير مسجَّل';
 	@override String get eleveInconnu => 'طالب';
-	@override String get tronquee => 'تُعرض أحدث الزيارات فقط.';
 	@override String ouvrir({required Object date, required Object classe, required Object etat}) => 'متابعات ⁨${date}⁩، ⁨${classe}⁩، ⁨${etat}⁩';
+	@override String get echec => 'تعذّر تحميل المتابعات';
 }
 
 // Path: historique.seance

@@ -11188,8 +11188,8 @@
       "terminee": "Terminée",
       "nonRefermee": "Sortie non enregistrée",
       "eleveInconnu": "Élève",
-      "tronquee": "Seules les visites les plus récentes sont affichées.",
-      "ouvrir": "Observations du {date}, {classe}, {etat}"
+      "ouvrir": "Observations du {date}, {classe}, {etat}",
+      "echec": "Les observations n'ont pas pu être chargées"
     },
     "seance": {
       "titreSansClasse": "Séance du {date}",

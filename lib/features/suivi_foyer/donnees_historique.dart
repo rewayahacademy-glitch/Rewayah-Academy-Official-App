@@ -57,35 +57,48 @@ String prenomEleve(String? eleveId, List<ProfilEleveFoyer> profils) {
   return t.historique.observations.eleveInconnu;
 }
 
-/// Les filtres d'un segment de l'Historique, en memoire de session : ils
-/// survivent a l'ouverture d'un detail et au changement d'onglet, jamais au
-/// redemarrage (rien sur le disque d'un appareil partage).
-class FiltresControleur<S> extends Notifier<FiltresHistorique<S>> {
+/// Les filtres du segment Observations, en memoire de session : ils survivent
+/// a l'ouverture d'un detail, au changement d'onglet et d'enfant, jamais au
+/// redemarrage (rien sur le disque d'un appareil partage). Seule la classe ne
+/// suit pas un autre enfant : celle de l'un n'est pas celle de l'autre.
+class FiltresObservations
+    extends Notifier<FiltresHistorique<StatutObservation>> {
   @override
-  FiltresHistorique<S> build() => FiltresHistorique<S>();
+  FiltresHistorique<StatutObservation> build() {
+    ref.listen<String?>(
+      eleveSelectionneProvider.select(
+        (AsyncValue<ProfilEleveFoyer?> e) => e.value?.eleveId,
+      ),
+      (String? _, String? _) => state = state.avecClasse(null),
+    );
+    return const FiltresHistorique<StatutObservation>();
+  }
 
   /// Pose de nouveaux filtres.
-  void poser(FiltresHistorique<S> filtres) => state = filtres;
+  void poser(FiltresHistorique<StatutObservation> filtres) => state = filtres;
 }
 
 /// Les filtres du segment Observations.
 final NotifierProvider<
-  FiltresControleur<StatutObservation>,
+  FiltresObservations,
   FiltresHistorique<StatutObservation>
 >
 filtresObservationsProvider =
-    NotifierProvider<
-      FiltresControleur<StatutObservation>,
-      FiltresHistorique<StatutObservation>
-    >(FiltresControleur<StatutObservation>.new);
+    NotifierProvider<FiltresObservations, FiltresHistorique<StatutObservation>>(
+      FiltresObservations.new,
+    );
 
-/// Les visites de l'observateur connecte pour un eleve (port K4).
-final FutureProviderFamily<List<ObservationsSeance>, String?>
-mesObservationsProvider =
-    FutureProvider.family<List<ObservationsSeance>, String?>(
-      (Ref ref, String? enfantId) => ref
+/// Une page de seances observees par la personne connectee (port K4). Oubliee
+/// des qu'elle n'est plus montree : une visite faite entre-temps se voit.
+final FutureProviderFamily<
+  PageObservations,
+  ({DemandeObservations demande, String? curseur})
+>
+pageObservationsProvider = FutureProvider.autoDispose
+    .family<PageObservations, ({DemandeObservations demande, String? curseur})>(
+      (Ref ref, ({DemandeObservations demande, String? curseur}) cle) => ref
           .watch(portHistoriqueObservationsProvider)
-          .mesObservations(enfantId: enfantId),
+          .page(cle.demande, curseur: cle.curseur),
     );
 
 /// Les visites d'une seance pour un eleve (port K4).

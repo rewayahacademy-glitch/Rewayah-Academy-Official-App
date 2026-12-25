@@ -26,7 +26,7 @@
 # Le serveur ne rend jamais plus de 1 000 lignes d'un coup, et ne le dit pas : « tout d'un coup » veut dire qu'au-delà, la fin
 # manque. Le plafond des dettes est passé de 9 à 36 le 25/12/2026, une seule fois, quand le contrôle a appris à voir les lectures
 # sans limite : ces listes existaient déjà.
-# plafond des dettes: 36
+# plafond des dettes: 35
 
 # À corriger : la liste grandit sans fin, ou se coupe sans le dire.
 lib/core/agent/questions_praxis.dart | 'p_limite': 100 | dette | Questions à Praxis (direction) : 100, le total rendu par le serveur n'est pas montré
@@ -37,7 +37,6 @@ lib/core/capacites/notifications_supabase.dart | .limit(plafondAFaire) | dette |
 lib/core/capacites/paiements_foyer_supabase.dart | 'p_limite': 50 | dette | Mouvements d'un enfant : 50
 lib/core/gestion_eleves/conseils_supabase.dart | 'p_taille': taille | dette | Enseignants possibles pour un créneau : 20
 lib/core/suivi/messages_academie_supabase.dart | .limit(20) | dette | Messages de l'académie : 20
-lib/core/tc_observation/historique_observations_supabase.dart | .limit(plafond) | dette | Observations de la famille : 200 visites, et « Période » ne cherche que dans ces 200
 lib/core/enseignant/service_enseignant.dart | rpc('mes_rapports_en_attente') sans limite | dette | « À terminer » de l'enseignant : tout d'un coup, sans total
 lib/core/enseignant/service_enseignant.dart | rpc('mes_cahiers_echeances') sans limite | dette | « À terminer » de l'enseignant : les échéances de ces lignes
 supabase:mes_rapports_en_attente | sans LIMIT | dette | « À terminer » de l'enseignant : tout d'un coup

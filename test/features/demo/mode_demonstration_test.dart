@@ -325,11 +325,18 @@ void main() {
       final PortHistoriqueObservations historique = conteneur.read(
         portHistoriqueObservationsProvider,
       );
-      expect(await historique.mesObservations(), hasLength(2));
-      expect(
-        await historique.mesObservations(enfantId: DonneesDemo.aichaId),
-        hasLength(1),
-      );
+      for (final String eleveId in <String>[
+        DonneesDemo.aichaId,
+        DonneesDemo.yusufId,
+      ]) {
+        final PageObservations page = await historique.page((
+          enfantId: eleveId,
+          groupeId: null,
+          depuis: null,
+          ouvertes: null,
+        ));
+        expect(page.lignes.single.enfantId, eleveId);
+      }
     });
   });
 }
