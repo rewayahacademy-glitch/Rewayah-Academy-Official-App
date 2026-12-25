@@ -63,17 +63,19 @@ RETOUCHES_ENSEIGNANT = {
            "accord écrit.",
            "Dans l'application, les familles et les élèves voient votre prénom, l'initiale de votre nom et votre photo, sur la page "
            "« Nos enseignants » et dans vos classes. Votre fiche, sur cette page, montre aussi votre bio, vos langues, le pays de "
-           "votre fuseau horaire et votre parcours coranique ; vous pouvez la relire à tout moment. L'académie ne publie rien de "
-           "cela hors de l'application, et ne s'en sert pas pour sa publicité, sans votre accord écrit."),
+           "votre fuseau horaire, votre parcours coranique, les âges auxquels vous enseignez et votre expérience avec les "
+           "débutants ; vous pouvez la relire à tout moment. L'académie ne publie rien de cela hors de l'application, et ne s'en "
+           "sert pas pour sa publicité, sans votre accord écrit."),
     "en": ("Families in your classes can see your name and photo. We will not use either in our advertising without your written "
            "consent.",
            "In the app, families and students can see your first name, last initial and photo, on the \"Our teachers\" page and in "
-           "your classes. Your profile on that page also shows your bio, your languages, the country of your time zone and your "
-           "Quranic background; you can read it at any time. We will not publish any of this outside the app, or use it in our "
-           "advertising, without your written consent."),
+           "your classes. Your profile on that page also shows your bio, your languages, the country of your time zone, your "
+           "Quranic background, the ages you teach and your experience with beginners; you can read it at any time. We will not "
+           "publish any of this outside the app, or use it in our advertising, without your written consent."),
     "ar": ("ويظهر اسم المعلم وصورته لأسر فصوله، ولا تستعملهما الأكاديمية في إعلاناتها إلا بموافقته المكتوبة.",
            "وترى الأسر والطلاب داخل التطبيق الاسم الأول للمعلم والحرف الأول من اسم عائلته وصورته، في صفحة «معلّمونا» وفي فصوله. "
-           "وتتضمّن بطاقته في الصفحة نفسها نبذته التعريفية ولغاته وبلد منطقته الزمنية ومساره القرآني، وله أن يطّلع عليها متى شاء. "
+           "وتتضمّن بطاقته في الصفحة نفسها نبذته التعريفية ولغاته وبلد منطقته الزمنية ومساره القرآني والفئات العمرية التي يدرّسها "
+           "وخبرته في تعليم المبتدئين، وله أن يطّلع عليها متى شاء. "
            "ولا تنشر الأكاديمية شيئًا من ذلك خارج التطبيق، ولا تستعمله في إعلاناتها، إلا بموافقته المكتوبة."),
 }
 ANNEXES = ("code-conduite", "remuneration", "information-visites")
@@ -484,6 +486,9 @@ SQL_RETOUCHE_ENSEIGNANT = """\
 -- et ses trois annexes se recopient sans changement, parce qu'une annexe porte le numero du contrat. La version @avant@
 -- reste celle qui se lit et se signe, jusqu'a ce que la direction signe la nouvelle dans l'application. Aucune version ne
 -- bouge. Poser une version ne demande rien a personne.
+--
+-- A INSTALLER SEULEMENT quand la page « Mes demandes » de la famille ne montre plus que l'initiale du nom de l'enseignant, comme
+-- la regle ecrite (docs/current/HARMONISATION-2026-12-17/H21-FICHE-ENSEIGNANT.md) : avant, ce passage ne serait pas exact.
 --
 -- Fichier genere par tool/contrats/generer.py : corriger la-bas. Rejouable : une fois posee, un second passage ne change rien.
 

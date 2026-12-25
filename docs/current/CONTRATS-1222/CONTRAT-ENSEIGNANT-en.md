@@ -195,7 +195,7 @@ Our programme, documents and app belong to us. You may use them for your session
 
 Materials you create remain yours. By uploading them to the app, you allow us to use them with our students free of charge, including after this agreement ends. You may ask us to remove your name from them.
 
-In the app, families and students can see your first name, last initial and photo, on the "Our teachers" page and in your classes. Your profile on that page also shows your bio, your languages, the country of your time zone and your Quranic background; you can read it at any time. We will not publish any of this outside the app, or use it in our advertising, without your written consent.
+In the app, families and students can see your first name, last initial and photo, on the "Our teachers" page and in your classes. Your profile on that page also shows your bio, your languages, the country of your time zone, your Quranic background, the ages you teach and your experience with beginners; you can read it at any time. We will not publish any of this outside the app, or use it in our advertising, without your written consent.
 
 ### 21. Families
 

@@ -9,6 +9,9 @@
 -- reste celle qui se lit et se signe, jusqu'a ce que la direction signe la nouvelle dans l'application. Aucune version ne
 -- bouge. Poser une version ne demande rien a personne.
 --
+-- A INSTALLER SEULEMENT quand la page « Mes demandes » de la famille ne montre plus que l'initiale du nom de l'enseignant, comme
+-- la regle ecrite (docs/current/HARMONISATION-2026-12-17/H21-FICHE-ENSEIGNANT.md) : avant, ce passage ne serait pas exact.
+--
 -- Fichier genere par tool/contrats/generer.py : corriger la-bas. Rejouable : une fois posee, un second passage ne change rien.
 
 DO $phrase$
@@ -45,19 +48,19 @@ BEGIN
   FOR c IN SELECT * FROM (VALUES
       ('fr',
        $avant$Les familles de vos classes voient votre nom et votre photo. L'académie ne s'en sert pas pour sa publicité sans votre accord écrit.$avant$,
-       $apres$Dans l'application, les familles et les élèves voient votre prénom, l'initiale de votre nom et votre photo, sur la page « Nos enseignants » et dans vos classes. Votre fiche, sur cette page, montre aussi votre bio, vos langues, le pays de votre fuseau horaire et votre parcours coranique ; vous pouvez la relire à tout moment. L'académie ne publie rien de cela hors de l'application, et ne s'en sert pas pour sa publicité, sans votre accord écrit.$apres$,
+       $apres$Dans l'application, les familles et les élèves voient votre prénom, l'initiale de votre nom et votre photo, sur la page « Nos enseignants » et dans vos classes. Votre fiche, sur cette page, montre aussi votre bio, vos langues, le pays de votre fuseau horaire, votre parcours coranique, les âges auxquels vous enseignez et votre expérience avec les débutants ; vous pouvez la relire à tout moment. L'académie ne publie rien de cela hors de l'application, et ne s'en sert pas pour sa publicité, sans votre accord écrit.$apres$,
        '0b3866bd115f543e078000cfe3c52669' || 'cfaad9534a3c1d685323ef664796f19d',
-       'da34fe9b1a2f7f9c37af996aec71f9e1' || '04f7ee0cb883526f140d92646847800e'),
+       'ec3d1a1a3721a935d5edec3b6a5c976e' || '0b245762a293164a108348d660f73db9'),
       ('en',
        $avant$Families in your classes can see your name and photo. We will not use either in our advertising without your written consent.$avant$,
-       $apres$In the app, families and students can see your first name, last initial and photo, on the "Our teachers" page and in your classes. Your profile on that page also shows your bio, your languages, the country of your time zone and your Quranic background; you can read it at any time. We will not publish any of this outside the app, or use it in our advertising, without your written consent.$apres$,
+       $apres$In the app, families and students can see your first name, last initial and photo, on the "Our teachers" page and in your classes. Your profile on that page also shows your bio, your languages, the country of your time zone, your Quranic background, the ages you teach and your experience with beginners; you can read it at any time. We will not publish any of this outside the app, or use it in our advertising, without your written consent.$apres$,
        '0c966e3760b1e39a6c4ba8e77fbfe6a7' || '334a6c6b9104a97054eba7939b2af493',
-       'b5f5f73d8651e0e9f9a1758d6c05c92c' || 'c303b23e4d1cd32c3fbfb0a6322f1daf'),
+       '91f3892327fccb0495f3e07c3585dec7' || '6f9b100811e37018240cd3d16bc5a76a'),
       ('ar',
        $avant$ويظهر اسم المعلم وصورته لأسر فصوله، ولا تستعملهما الأكاديمية في إعلاناتها إلا بموافقته المكتوبة.$avant$,
-       $apres$وترى الأسر والطلاب داخل التطبيق الاسم الأول للمعلم والحرف الأول من اسم عائلته وصورته، في صفحة «معلّمونا» وفي فصوله. وتتضمّن بطاقته في الصفحة نفسها نبذته التعريفية ولغاته وبلد منطقته الزمنية ومساره القرآني، وله أن يطّلع عليها متى شاء. ولا تنشر الأكاديمية شيئًا من ذلك خارج التطبيق، ولا تستعمله في إعلاناتها، إلا بموافقته المكتوبة.$apres$,
+       $apres$وترى الأسر والطلاب داخل التطبيق الاسم الأول للمعلم والحرف الأول من اسم عائلته وصورته، في صفحة «معلّمونا» وفي فصوله. وتتضمّن بطاقته في الصفحة نفسها نبذته التعريفية ولغاته وبلد منطقته الزمنية ومساره القرآني والفئات العمرية التي يدرّسها وخبرته في تعليم المبتدئين، وله أن يطّلع عليها متى شاء. ولا تنشر الأكاديمية شيئًا من ذلك خارج التطبيق، ولا تستعمله في إعلاناتها، إلا بموافقته المكتوبة.$apres$,
        '2ad69421cf00b19d252beebcec11c44d' || 'b1c476aa0c36f6c04e1ec4552a6a2b21',
-       '0c97b210bf511b784a756d42476e1917' || 'c361c904530866cf8813363abe6e2b4e')
+       'b161316418cf4166d3a99474c3e77ad5' || '617c1afb5be5660700b2372647ac2e48')
     ) x(langue, avant, apres, empreinte_avant, empreinte_apres) LOOP
     IF v_neuve THEN
       v_corps := (SELECT m.corps FROM private.contrats_modeles m

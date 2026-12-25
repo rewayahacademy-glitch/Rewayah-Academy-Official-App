@@ -29,15 +29,18 @@ CREATE TEMP TABLE phrases (langue text PRIMARY KEY, avant text, apres text);
 INSERT INTO phrases VALUES
   ('fr', 'Les familles de vos classes voient votre nom et votre photo. L''académie ne s''en sert pas pour sa publicité sans votre accord écrit.',
    'Dans l''application, les familles et les élèves voient votre prénom, l''initiale de votre nom et votre photo, sur la page « Nos enseignants » et dans vos classes. '
-   'Votre fiche, sur cette page, montre aussi votre bio, vos langues, le pays de votre fuseau horaire et votre parcours coranique ; vous pouvez la relire à tout moment. '
+   'Votre fiche, sur cette page, montre aussi votre bio, vos langues, le pays de votre fuseau horaire, votre parcours coranique, '
+   'les âges auxquels vous enseignez et votre expérience avec les débutants ; vous pouvez la relire à tout moment. '
    'L''académie ne publie rien de cela hors de l''application, et ne s''en sert pas pour sa publicité, sans votre accord écrit.'),
   ('en', 'Families in your classes can see your name and photo. We will not use either in our advertising without your written consent.',
    'In the app, families and students can see your first name, last initial and photo, on the "Our teachers" page and in your classes. '
-   'Your profile on that page also shows your bio, your languages, the country of your time zone and your Quranic background; you can read it at any time. '
+   'Your profile on that page also shows your bio, your languages, the country of your time zone, your Quranic background, '
+   'the ages you teach and your experience with beginners; you can read it at any time. '
    'We will not publish any of this outside the app, or use it in our advertising, without your written consent.'),
   ('ar', 'ويظهر اسم المعلم وصورته لأسر فصوله، ولا تستعملهما الأكاديمية في إعلاناتها إلا بموافقته المكتوبة.',
    'وترى الأسر والطلاب داخل التطبيق الاسم الأول للمعلم والحرف الأول من اسم عائلته وصورته، في صفحة «معلّمونا» وفي فصوله. '
-   'وتتضمّن بطاقته في الصفحة نفسها نبذته التعريفية ولغاته وبلد منطقته الزمنية ومساره القرآني، وله أن يطّلع عليها متى شاء. '
+   'وتتضمّن بطاقته في الصفحة نفسها نبذته التعريفية ولغاته وبلد منطقته الزمنية ومساره القرآني '
+   'والفئات العمرية التي يدرّسها وخبرته في تعليم المبتدئين، وله أن يطّلع عليها متى شاء. '
    'ولا تنشر الأكاديمية شيئًا من ذلك خارج التطبيق، ولا تستعمله في إعلاناتها، إلا بموافقته المكتوبة.');
 
 INSERT INTO auth.users (id, email) SELECT pg_temp.u(x), 'ep-' || x || '@test.invalid' FROM unnest(ARRAY['adm', 'idris', 'bilal']) x;
