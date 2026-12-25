@@ -486,6 +486,8 @@ void main() {
           'cote': 'filles',
           'nb_demandes': 1,
           'enseignants_possibles': 0,
+          'enseignants_actifs': 0,
+          'candidats_a_recevoir': 0,
           'pret_a_ouvrir': false,
           'seuil_atteint': false,
           'familles': 1,
@@ -588,8 +590,11 @@ void main() {
       WidgetTester tester,
     ) async {
       await _monter(tester, FauxDemandesCreneaux(), conseils: conseilsAvec());
-      // La ligne : le nombre du serveur, en mots.
-      expect(find.text(phraseEnseignantsCreneau(1)), findsOneWidget);
+      // La ligne : les deux nombres du serveur, en mots, jamais leur somme.
+      expect(
+        find.text(phraseEnseignantsCreneau(1, candidats: 1)),
+        findsOneWidget,
+      );
       await ouvrirPremier(tester);
       expect(
         find.descendant(
@@ -604,6 +609,61 @@ void main() {
         phraseEnseignantsCreneau(1, candidats: 1),
         '1\u00a0enseignant libre, 1\u00a0candidat à recevoir',
       );
+    });
+
+    // CANDIDATS-A-RECEVOIR (25/12/2026) : quatre demandes, aucun enseignant
+    // actif, trois candidats prets. Le creneau n'est jamais dit « Prete ».
+    testWidgets('des candidats seuls : jamais « enseignants libres », jamais '
+        '« Prete a ouvrir », et ce qui manque est un enseignant', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        FauxDemandesCreneaux(
+          groupes: groupesCreneaux(
+            groupes: <Object?>[
+              <String, Object?>{
+                ...creneauPretDeTest(),
+                'enseignants_possibles': 3,
+                'enseignants_actifs': 0,
+                'candidats_a_recevoir': 3,
+              },
+            ],
+          ),
+        ),
+        conseils: conseilsAvec(),
+      );
+      const String phrase =
+          'Aucun enseignant libre, 3\u00a0candidats à recevoir';
+      expect(phraseEnseignantsCreneau(0, candidats: 3), phrase);
+      expect(find.text(phrase), findsOneWidget);
+      expect(find.text(t.cy.creneau.pret), findsNothing);
+      await ouvrirPremier(tester);
+      expect(find.text(phrase), findsOneWidget);
+      expect(find.text(t.cy.creneau.pret), findsNothing);
+      expect(find.text(t.cy.dossier.manqueEnseignant), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey<String>('cy-dossier-phrase')),
+            )
+            .data,
+        allOf(
+          contains('aucun enseignant libre'),
+          contains('candidats à recevoir'),
+        ),
+      );
+    });
+
+    test('un serveur qui ne separe pas les deux parts : le nombre entier', () {
+      final GroupeCreneau g = GroupeCreneau.depuisJson(
+        <String, dynamic>{...creneauPretDeTest()}
+          ..remove('enseignants_actifs')
+          ..remove('candidats_a_recevoir'),
+      );
+      expect(g.enseignantsActifs, 2);
+      expect(g.candidatsARecevoir, 0);
+      expect(g.pretAvecActif, isTrue);
     });
 
     testWidgets('le seuil vient du serveur (le reglage, 4) : « 1 sur 4 », '
@@ -900,6 +960,46 @@ void main() {
         await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
         await tester.pumpAndSettle();
         await capturerVue(tester, 'lot4_05_creneau_en_attente_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+
+      testWidgets('candidats a recevoir $nom', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          FauxDemandesCreneaux(
+            groupes: groupesCreneaux(
+              groupes: <Object?>[
+                <String, Object?>{
+                  ...creneauPretDeTest(),
+                  'enseignants_possibles': 1,
+                  'enseignants_actifs': 0,
+                  'candidats_a_recevoir': 1,
+                },
+                <String, Object?>{...creneauPretDeTest(), 'cle': cleAttente},
+              ],
+            ),
+          ),
+          // Le seul possible est un candidat.
+          conseils: FauxConseils(const <Conseil>[])
+            ..enseignantsCreneau = const EnseignantsDuCreneau(
+              lignes: <EnseignantPossible>[
+                EnseignantPossible(
+                  id: 'p2',
+                  prenom: 'Bilal',
+                  nom: 'Fictif',
+                  bande: BandeConseil.possible,
+                  dossier: 'a_recevoir_en_entretien',
+                ),
+              ],
+              aRecevoir: 1,
+            ),
+          largeur: largeur,
+          hauteur: hauteur,
+        );
+        await capturerVue(tester, 'car_01_par_creneau_$nom');
+        await tester.tap(find.byKey(const ValueKey<String>('cy-creneau-c1')));
+        await tester.pumpAndSettle();
+        await capturerVue(tester, 'car_02_dossier_$nom');
         await tester.pumpWidget(const SizedBox());
       });
 

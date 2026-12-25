@@ -93,6 +93,54 @@ void main() {
     );
   });
 
+  test('direction : aucun enseignant actif, des candidats a recevoir', () {
+    const String nb = '\u00a0';
+    expect(
+      _titre('creneaux_nouvelles_demandes', <String, dynamic>{
+        'actifs': 0,
+        'candidats': 3,
+      }),
+      'Une nouvelle demande de créneau est à traiter. Aucun enseignant actif '
+      'à cette heure$nb: 3${nb}candidats à recevoir.',
+    );
+    // Un actif, aucun candidat, ou des demandes regroupees : la phrase d'avant.
+    for (final Map<String, dynamic> p in <Map<String, dynamic>>[
+      <String, dynamic>{'actifs': 1, 'candidats': 3},
+      <String, dynamic>{'actifs': 0, 'candidats': 0},
+      <String, dynamic>{'candidats': 3},
+    ]) {
+      expect(_titre('creneaux_nouvelles_demandes', p), k.nouvelleDemande);
+    }
+    expect(
+      _titre('creneaux_nouvelles_demandes', <String, dynamic>{
+        'nb': 3,
+        'actifs': 0,
+        'candidats': 3,
+      }),
+      k.nouvellesDemandes(nb: '3'),
+    );
+    expect(
+      _titre('creneaux_classe_peut_ouvrir', <String, dynamic>{
+        'nb': 4,
+        'actifs': 0,
+        'candidats': 1,
+      }),
+      allOf(
+        contains('1${nb}candidat à recevoir'),
+        isNot(contains('peut ouvrir')),
+      ),
+    );
+    expect(
+      _titre('creneaux_resume_matin', <String, dynamic>{
+        'a_traiter': 4,
+        'nouvelles_24h': 2,
+        'eleves': <String, dynamic>{'aPlacer': 7, 'bloques': 1},
+        'creneaux_sans_actif': 2,
+      }),
+      endsWith('2${nb}créneaux sans enseignant actif.'),
+    );
+  });
+
   test('famille : prise en charge, autre creneau, places disponibles', () {
     expect(
       _titre('demande_prise_en_charge', <String, dynamic>{}),

@@ -36039,8 +36039,8 @@ class Traductions$cy$dossier$fr {
 	/// fr: 'Prête à ouvrir : {nb} sur {seuil} demandes, {ens}.'
 	String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Prête à ouvrir : ${nb} sur ${seuil} demandes, ${ens}.';
 
-	/// fr: 'Assez de demandes ({nb} sur {seuil}), aucun enseignant libre.'
-	String phraseSeuil({required Object nb, required Object seuil}) => 'Assez de demandes (${nb} sur ${seuil}), aucun enseignant libre.';
+	/// fr: 'Assez de demandes ({nb} sur {seuil}), {ens}.'
+	String phraseSeuil({required Object nb, required Object seuil, required Object ens}) => 'Assez de demandes (${nb} sur ${seuil}), ${ens}.';
 
 	/// fr: 'En attente d'autres demandes : {nb} sur {seuil}, {ens}.'
 	String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'En attente d\'autres demandes : ${nb} sur ${seuil}, ${ens}.';
@@ -36107,6 +36107,9 @@ class Traductions$cy$dossier$fr {
 		one: '${n} candidat conviendrait une fois admis : à recevoir en entretien.',
 		other: '${n} candidats conviendraient une fois admis : à recevoir en entretien.',
 	);
+
+	/// fr: 'aucun enseignant libre'
+	String get aucunEnseignantLibre => 'aucun enseignant libre';
 
 	/// fr: '(one) {{n} enseignant libre} (other) {{n} enseignants libres}'
 	String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
@@ -36262,6 +36265,18 @@ class Traductions$cy$notifications$fr {
 
 	/// fr: 'Une nouvelle demande de créneau est à traiter.'
 	String get nouvelleDemande => 'Une nouvelle demande de créneau est à traiter.';
+
+	/// fr: 'Une nouvelle demande de créneau est à traiter. Aucun enseignant actif à cette heure : {candidats}.'
+	String nouvelleDemandeSansActif({required Object candidats}) => 'Une nouvelle demande de créneau est à traiter. Aucun enseignant actif à cette heure : ${candidats}.';
+
+	/// fr: '{nb} demandes sur un même créneau, mais aucun enseignant actif à cette heure : {candidats}.'
+	String classePeutOuvrirSansActif({required Object nb, required Object candidats}) => '${nb} demandes sur un même créneau, mais aucun enseignant actif à cette heure : ${candidats}.';
+
+	/// fr: '(one) {{n} créneau sans enseignant actif.} (other) {{n} créneaux sans enseignant actif.}'
+	String resumeSansActif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} créneau sans enseignant actif.',
+		other: '${n} créneaux sans enseignant actif.',
+	);
 
 	/// fr: 'Un créneau a assez de demandes : la classe peut ouvrir.'
 	String get classePeutOuvrir => 'Un créneau a assez de demandes : la classe peut ouvrir.';

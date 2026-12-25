@@ -17356,7 +17356,7 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 	@override String get precedent => 'Previous time slot';
 	@override String get suivant => 'Next time slot';
 	@override String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Ready to open: ${nb} of ${seuil} requests, ${ens}.';
-	@override String phraseSeuil({required Object nb, required Object seuil}) => 'Enough requests (${nb} of ${seuil}), no free teacher.';
+	@override String phraseSeuil({required Object nb, required Object seuil, required Object ens}) => 'Enough requests (${nb} of ${seuil}), ${ens}.';
 	@override String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'Waiting for more requests: ${nb} of ${seuil}, ${ens}.';
 	@override String get ouverture => 'To open';
 	@override String get taille => 'Class size';
@@ -17385,6 +17385,7 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 		one: '${n} applicant would fit once accepted: to be interviewed.',
 		other: '${n} applicants would fit once accepted: to be interviewed.',
 	);
+	@override String get aucunEnseignantLibre => 'no free teacher';
 	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} free teacher',
 		other: '${n} free teachers',
@@ -17480,6 +17481,12 @@ class _Traductions$cy$notifications$en extends Traductions$cy$notifications$fr {
 	// Translations
 	@override String nouvellesDemandes({required Object nb}) => '${nb} new slot requests to handle.';
 	@override String get nouvelleDemande => 'A new slot request is waiting to be handled.';
+	@override String nouvelleDemandeSansActif({required Object candidats}) => 'A new slot request is waiting to be handled. No active teacher at that time: ${candidats}.';
+	@override String classePeutOuvrirSansActif({required Object nb, required Object candidats}) => '${nb} requests for the same slot, but no active teacher at that time: ${candidats}.';
+	@override String resumeSansActif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} slot has no active teacher.',
+		other: '${n} slots have no active teacher.',
+	);
 	@override String get classePeutOuvrir => 'A slot has enough requests: the class can open.';
 	@override String classePeutOuvrirNb({required Object nb}) => '${nb} requests for the same slot: the class can open.';
 	@override String demandeAttend({required Object heures}) => 'A request has been waiting to be taken on for more than ${heures} hours.';

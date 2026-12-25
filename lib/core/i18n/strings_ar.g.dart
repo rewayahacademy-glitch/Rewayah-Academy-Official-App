@@ -18105,7 +18105,7 @@ class _Traductions$cy$dossier$ar extends Traductions$cy$dossier$fr {
 	@override String get precedent => 'الموعد السابق';
 	@override String get suivant => 'الموعد التالي';
 	@override String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'جاهز لفتح الفصل: ⁨${nb}⁩ من ⁨${seuil}⁩، ⁨${ens}⁩.';
-	@override String phraseSeuil({required Object nb, required Object seuil}) => 'عدد الطلبات كافٍ (⁨${nb}⁩ من ⁨${seuil}⁩)، ولا يوجد معلم متاح.';
+	@override String phraseSeuil({required Object nb, required Object seuil, required Object ens}) => 'عدد الطلبات كافٍ (⁨${nb}⁩ من ⁨${seuil}⁩)، ⁨${ens}⁩.';
 	@override String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'في انتظار طلبات أخرى: ⁨${nb}⁩ من ⁨${seuil}⁩، ⁨${ens}⁩.';
 	@override String get ouverture => 'لفتح الفصل';
 	@override String get taille => 'حجم الفصل';
@@ -18146,6 +18146,7 @@ class _Traductions$cy$dossier$ar extends Traductions$cy$dossier$fr {
 		many: '⁨${n}⁩ مرشحًا سيناسبون بعد قبولهم: تجب مقابلتهم.',
 		other: '⁨${n}⁩ مرشح سيناسبون بعد قبولهم: تجب مقابلتهم.',
 	);
+	@override String get aucunEnseignantLibre => 'لا معلم متاح';
 	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا معلم متاح',
 		one: 'معلم واحد متاح',
@@ -18249,6 +18250,16 @@ class _Traductions$cy$notifications$ar extends Traductions$cy$notifications$fr {
 	// Translations
 	@override String nouvellesDemandes({required Object nb}) => 'طلبات مواعيد جديدة للمعالجة: ⁨${nb}⁩.';
 	@override String get nouvelleDemande => 'طلب موعد جديد بانتظار المعالجة.';
+	@override String nouvelleDemandeSansActif({required Object candidats}) => 'طلب موعد جديد بانتظار المعالجة. لا معلم من الأكاديمية في هذا الموعد: ⁨${candidats}⁩.';
+	@override String classePeutOuvrirSansActif({required Object nb, required Object candidats}) => 'الطلبات على الموعد نفسه ⁨${nb}⁩، ولا معلم من الأكاديمية فيه: ⁨${candidats}⁩.';
+	@override String resumeSansActif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لكل موعد معلمه.',
+		one: 'موعد واحد بلا معلم.',
+		two: 'موعدان بلا معلم.',
+		few: '⁨${n}⁩ مواعيد بلا معلم.',
+		many: '⁨${n}⁩ موعدًا بلا معلم.',
+		other: '⁨${n}⁩ موعد بلا معلم.',
+	);
 	@override String get classePeutOuvrir => 'لموعدٍ طلبات كافية: يمكن فتح الفصل.';
 	@override String classePeutOuvrirNb({required Object nb}) => 'طلبات على الموعد نفسه: ⁨${nb}⁩. يمكن فتح الفصل.';
 	@override String demandeAttend({required Object heures}) => 'طلب ينتظر التكفّل منذ أكثر من ⁨${heures}⁩ س.';

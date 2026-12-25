@@ -43,6 +43,7 @@ import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../parcours_offres/libelles_vitrine.dart' show joindre, majuscule;
 import 'libelles_demandes_creneaux.dart';
 
 /// Le projet de classe d'un creneau, tel que le moteur le lit
@@ -120,22 +121,28 @@ List<String> manquesDuCreneau(GroupeCreneau g) {
         ),
       ),
     if (g.familles != null && g.familles! <= 1) k.manqueFamille,
-    if (g.enseignantsPossibles <= 0) k.manqueEnseignant,
+    if (g.enseignantsActifs <= 0) k.manqueEnseignant,
   ];
 }
 
 /// Les enseignants d'un creneau en une phrase, la meme dans la ligne de la
 /// liste, le dossier du creneau et la page d'une demande : « 1 enseignant
-/// libre » (le nombre du serveur), puis, quand le moteur en a lu,
-/// « 1 candidat a recevoir ». Pure.
-String phraseEnseignantsCreneau(int libres, {int candidats = 0}) {
+/// libre » (les actifs seulement), puis « 1 candidat a recevoir », jamais l'un
+/// pour l'autre. Dans une phrase ([enTete] faux), elle commence en minuscule.
+/// Pure.
+String phraseEnseignantsCreneau(
+  int libres, {
+  int candidats = 0,
+  bool enTete = true,
+}) {
   final k = t.cy.dossier;
-  return LibellesGroupe.insecable(
-    <String>[
-      k.enseignantsLibres(n: libres),
+  final String phrase = LibellesGroupe.insecable(
+    joindre(<String>[
+      libres > 0 ? k.enseignantsLibres(n: libres) : k.aucunEnseignantLibre,
       if (candidats > 0) k.candidatsARecevoir(n: candidats),
-    ].join(', '),
+    ]),
   );
+  return enTete ? majuscule(phrase) : phrase;
 }
 
 /// La phrase d'etat du creneau, la meme que la pastille de la liste, dite en
@@ -146,14 +153,22 @@ String phraseEtatCreneau(GroupeCreneau g) {
   final String seuil = '${g.seuil}';
   // Le meme fait, la meme phrase : « 1 enseignant libre », comme la colonne
   // de la liste et la page d'une demande.
-  final String ens = t.cy.dossier.enseignantsLibres(n: g.enseignantsPossibles);
+  final String ens = phraseEnseignantsCreneau(
+    g.enseignantsActifs,
+    candidats: g.candidatsARecevoir,
+    enTete: false,
+  );
   return LibellesGroupe.insecable(switch (g) {
-    GroupeCreneau(pretAOuvrir: true, creerPossible: true) => k.phrasePret(
+    GroupeCreneau(pretAvecActif: true, creerPossible: true) => k.phrasePret(
       nb: nb,
       seuil: seuil,
       ens: ens,
     ),
-    GroupeCreneau(seuilAtteint: true) => k.phraseSeuil(nb: nb, seuil: seuil),
+    GroupeCreneau(seuilAtteint: true) => k.phraseSeuil(
+      nb: nb,
+      seuil: seuil,
+      ens: ens,
+    ),
     _ => k.phraseAttente(nb: nb, seuil: seuil, ens: ens),
   });
 }
@@ -233,14 +248,7 @@ class DossierCreneau extends ConsumerWidget {
         ),
       ],
     );
-    final Widget etat = _carteEtat(
-      context,
-      ref
-              .watch(enseignantsDuCreneauProvider(ProjetCreneau(groupe)))
-              .value
-              ?.aRecevoir ??
-          0,
-    );
+    final Widget etat = _carteEtat(context);
     final Widget eleves = _carteEleves(context);
     final Widget enseignants = _CarteEnseignants(groupe: groupe);
     final Widget? gestes = groupe.creerPossible ? _carteGestes() : null;
@@ -279,7 +287,7 @@ class DossierCreneau extends ConsumerWidget {
       AppPalette.of(c).inkMuted
           .applyTo(Theme.of(c).textTheme.bodyMedium ?? const TextStyle());
 
-  Widget _carteEtat(BuildContext context, int candidats) {
+  Widget _carteEtat(BuildContext context) {
     final k = t.cy.dossier;
     final GroupeCreneau g = groupe;
     final List<String> manques = manquesDuCreneau(g);
@@ -295,12 +303,12 @@ class DossierCreneau extends ConsumerWidget {
           Ecart.vSm,
           StatusPill(
             key: const ValueKey<String>('cy-dossier-pastille'),
-            libelle: g.pretAOuvrir
+            libelle: g.pretAvecActif
                 ? t.cy.creneau.pret
                 : g.seuilAtteint
                 ? t.cy.creneau.seuilAtteint
                 : t.cy.creneau.enAttente,
-            ton: g.pretAOuvrir
+            ton: g.pretAvecActif
                 ? TonEtat.succes
                 : g.seuilAtteint
                 ? TonEtat.avertissement
@@ -347,8 +355,8 @@ class DossierCreneau extends ConsumerWidget {
             key: const ValueKey<String>('cy-dossier-enseignants-phrase'),
             cle: t.cy.creneau.enseignants,
             valeur: phraseEnseignantsCreneau(
-              g.enseignantsPossibles,
-              candidats: candidats,
+              g.enseignantsActifs,
+              candidats: g.candidatsARecevoir,
             ),
           ),
           Ecart.vMd,

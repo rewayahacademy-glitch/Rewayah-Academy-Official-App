@@ -23169,7 +23169,7 @@
       "precedent": "Previous time slot",
       "suivant": "Next time slot",
       "phrasePret": "Ready to open: {nb} of {seuil} requests, {ens}.",
-      "phraseSeuil": "Enough requests ({nb} of {seuil}), no free teacher.",
+      "phraseSeuil": "Enough requests ({nb} of {seuil}), {ens}.",
       "phraseAttente": "Waiting for more requests: {nb} of {seuil}, {ens}.",
       "ouverture": "To open",
       "taille": "Class size",
@@ -23198,6 +23198,7 @@
         "one": "{n} applicant would fit once accepted: to be interviewed.",
         "other": "{n} applicants would fit once accepted: to be interviewed."
       },
+      "aucunEnseignantLibre": "no free teacher",
       "enseignantsLibres": {
         "one": "{n} free teacher",
         "other": "{n} free teachers"
@@ -23279,6 +23280,12 @@
     "notifications": {
       "nouvellesDemandes": "{nb} new slot requests to handle.",
       "nouvelleDemande": "A new slot request is waiting to be handled.",
+      "nouvelleDemandeSansActif": "A new slot request is waiting to be handled. No active teacher at that time: {candidats}.",
+      "classePeutOuvrirSansActif": "{nb} requests for the same slot, but no active teacher at that time: {candidats}.",
+      "resumeSansActif": {
+        "one": "{n} slot has no active teacher.",
+        "other": "{n} slots have no active teacher."
+      },
       "classePeutOuvrir": "A slot has enough requests: the class can open.",
       "classePeutOuvrirNb": "{nb} requests for the same slot: the class can open.",
       "demandeAttend": "A request has been waiting to be taken on for more than {heures} hours.",

@@ -704,12 +704,24 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
     final String s => int.tryParse(s),
     _ => null,
   };
+  // Aucun enseignant actif ne tient le creneau, seulement des candidats :
+  // « 1 candidat a recevoir ». `null` : le serveur ne le dit pas, ou un actif
+  // le tient.
+  final int candidats = entier('candidats') ?? 0;
+  final String? sansActif = entier('actifs') == 0 && candidats > 0
+      ? LibellesGroupe.insecable(t.cy.dossier.candidatsARecevoir(n: candidats))
+      : null;
   return switch (evenement) {
     'creneaux_nouvelles_demandes' => switch (entier('nb')) {
       final int nb when nb > 1 => k.nouvellesDemandes(nb: '$nb'),
+      _ when sansActif != null => k.nouvelleDemandeSansActif(
+        candidats: sansActif,
+      ),
       _ => k.nouvelleDemande,
     },
     'creneaux_classe_peut_ouvrir' => switch (entier('nb')) {
+      final int nb when nb > 0 && sansActif != null =>
+        k.classePeutOuvrirSansActif(nb: '$nb', candidats: sansActif),
       final int nb when nb > 0 => k.classePeutOuvrirNb(nb: '$nb'),
       _ => k.classePeutOuvrir,
     },
@@ -734,12 +746,16 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
     )) {
       (final int a, final int n, final int p, final int b) =>
         LibellesGroupe.insecable(
-          k.resumeMatinEleves(
-            aTraiter: '$a',
-            nouvelles: '$n',
-            aPlacer: '$p',
-            bloques: '$b',
-          ),
+          <String>[
+            k.resumeMatinEleves(
+              aTraiter: '$a',
+              nouvelles: '$n',
+              aPlacer: '$p',
+              bloques: '$b',
+            ),
+            if (entier('creneaux_sans_actif') case final int s when s > 0)
+              k.resumeSansActif(n: s),
+          ].join(' '),
         ),
       (final int a, final int n, _, _) => k.resumeMatin(
         aTraiter: '$a',

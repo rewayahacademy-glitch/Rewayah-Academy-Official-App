@@ -193,7 +193,7 @@ BEGIN
                        OR ((o.mins[r] - (s.mins[r] + s.mi)) % 10080 + 10080) % 10080 < s.duree)
   ),
   elig AS (
-    SELECT k.jeton, l.lang, k.pid
+    SELECT k.jeton, l.lang, k.pid, k.kind
       FROM ok k
       JOIN (SELECT pid, lang FROM cand_langs UNION ALL SELECT pid, lang FROM rec_langs) l ON l.pid = k.pid
       JOIN cartes c ON c.jeton = k.jeton
@@ -202,11 +202,18 @@ BEGIN
             OR EXISTS (SELECT 1 FROM rec_ok o WHERE o.pid = k.pid AND (o.place OR o.pid IS NOT DISTINCT FROM c.ens_carte)))
   ),
   cnt AS (
-    SELECT e.jeton, e.lang, pg_catalog.count(DISTINCT e.pid)::integer AS n FROM elig e GROUP BY e.jeton, e.lang
+    SELECT e.jeton, e.lang, pg_catalog.count(DISTINCT e.pid)::integer AS n,
+           pg_catalog.count(DISTINCT e.pid) FILTER (WHERE e.kind = 'rec')::integer AS nr,
+           pg_catalog.count(DISTINCT e.pid) FILTER (WHERE e.kind = 'cand')::integer AS nc
+      FROM elig e GROUP BY e.jeton, e.lang
   )
   SELECT coalesce(pg_catalog.jsonb_object_agg(c.jeton, pg_catalog.jsonb_build_object(
            'nb_enseignants', CASE WHEN c.langue IS NULL THEN NULL
                                   ELSE least(coalesce((SELECT n.n FROM cnt n WHERE n.jeton = c.jeton AND n.lang = c.langue), 0), 21) END,
+           'nb_actifs', CASE WHEN c.langue IS NOT NULL THEN
+              least(coalesce((SELECT n.nr FROM cnt n WHERE n.jeton = c.jeton AND n.lang = c.langue), 0), 21) END,
+           'nb_candidats', CASE WHEN c.langue IS NOT NULL THEN
+              least(coalesce((SELECT n.nc FROM cnt n WHERE n.jeton = c.jeton AND n.lang = c.langue), 0), 21) END,
            'nb_langues', (SELECT pg_catalog.count(*)::integer FROM cnt n WHERE n.jeton = c.jeton),
            'langues', coalesce((SELECT pg_catalog.jsonb_agg(n.lang ORDER BY n.lang) FROM cnt n WHERE n.jeton = c.jeton),
                                '[]'::jsonb))), '{}'::jsonb)

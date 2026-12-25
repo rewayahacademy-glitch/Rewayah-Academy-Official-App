@@ -18,6 +18,7 @@ import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
     show EnseignantDuCours;
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/router/routes.dart' show Routes;
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart'
     show LibellesGroupe;
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
@@ -78,6 +79,11 @@ Future<void> _monter(
           builder: (BuildContext _, GoRouterState etat) =>
               Text('temoin:${etat.uri.path}'),
         ),
+        GoRoute(
+          path: Routes.adminPersonnesCandidatures,
+          builder: (BuildContext _, GoRouterState etat) =>
+              Text('temoin:${etat.uri}'),
+        ),
       ],
       surcharges: <Override>[
         ...surchargesDemandesCreneaux(
@@ -91,6 +97,18 @@ Future<void> _monter(
   );
   await tester.pumpAndSettle();
 }
+
+/// Une demande que seuls des candidats tiendraient.
+FauxDemandeEntiere _sansActif() => FauxDemandeEntiere(
+  demandes: <String, Map<String, Object?>>{
+    'd1': <String, Object?>{
+      ...demandeEntiereJson('d1'),
+      'enseignants_disponibles': 3,
+      'enseignants_actifs': 0,
+      'candidats_a_recevoir': 3,
+    },
+  },
+);
 
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
 
@@ -370,6 +388,34 @@ void main() {
       await tester.pumpAndSettle();
       await _toucher(tester, _cle('cy-detail-dossier-famille'));
       expect(find.text('temoin:/admin/familles/foyer-1'), findsOneWidget);
+    });
+  });
+
+  // CANDIDATS-A-RECEVOIR (25/12/2026) : la cloche ouvre la demande, la demande
+  // mene aux entretiens quand aucun enseignant actif ne tient le creneau.
+  group('Candidats a recevoir', () {
+    testWidgets('aucun enseignant actif : la phrase vraie et « Entretiens a '
+        'faire en premier »', (WidgetTester tester) async {
+      await _monter(tester, entiere: _sansActif());
+      expect(
+        find.text('Aucun enseignant libre, 3\u00a0candidats à recevoir'),
+        findsOneWidget,
+      );
+      // Assez de demandes, mais jamais « la classe peut ouvrir ».
+      expect(find.text(t.cy.creneau.seuilAtteint), findsOneWidget);
+      expect(find.text(t.cy.detail.creerPossible), findsNothing);
+      await _toucher(tester, _cle('cy-detail-entretiens-premier'));
+      expect(
+        find.text('temoin:${Routes.adminPersonnesCandidatures}?vue=entretiens'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('un enseignant actif : aucun lien vers les entretiens', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester);
+      expect(_cle('cy-detail-entretiens-premier'), findsNothing);
     });
   });
 
@@ -722,6 +768,29 @@ void main() {
           ),
         );
         await capturerVue(tester, 'r07b_attente_depassee_fr_$nom');
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  });
+
+  group('captures CANDIDATS-A-RECEVOIR', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    for (final (String nom, double largeur, double hauteur)
+        in const <(String, double, double)>[
+          ('390', 390, 2300),
+          ('1440', 1440, 900),
+        ]) {
+      testWidgets('demande sans enseignant actif $nom', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          largeur: largeur,
+          hauteur: hauteur,
+          entiere: _sansActif(),
+        );
+        await capturerVue(tester, 'car_03_demande_$nom');
         await tester.pumpWidget(const SizedBox());
       });
     }
