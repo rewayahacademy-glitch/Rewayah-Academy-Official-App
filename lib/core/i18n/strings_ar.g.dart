@@ -3518,6 +3518,8 @@ class _Traductions$pointSeance$ar extends Traductions$pointSeance$fr {
 		many: 'أُرسل ⁨${n}⁩ ملخّصًا لنهاية الحصص.',
 		other: 'أُرسل ⁨${n}⁩ ملخّص لنهاية الحصص.',
 	);
+	@override String get finAilleurs => 'انتهت الحصة، وملخّصها بانتظارك.';
+	@override String get finAilleursOuvrir => 'كتابة الملخّص';
 	@override String get refusReseau => 'لم يتأكّد الإرسال. أرسل من جديد بعد لحظة.';
 	@override String aFaireLigne({required Object classe}) => 'ملخّص نهاية حصة ⁨${classe}⁩';
 	@override String get aFaireIllisible => 'تعذّرت قراءة ملخّصات نهاية الحصص المطلوبة. المس لإعادة القراءة.';

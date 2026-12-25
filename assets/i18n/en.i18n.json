@@ -23755,6 +23755,8 @@
       "one": "Your end-of-session check has been sent.",
       "other": "Your {n} end-of-session checks have been sent."
     },
+    "finAilleurs": "The session is over. Your end-of-session check is waiting.",
+    "finAilleursOuvrir": "Fill in the check",
     "refusReseau": "Sending is not confirmed. Send again in a moment.",
     "aFaireLigne": "End-of-session check {classe}",
     "aFaireIllisible": "The end-of-session checks to write could not be read. Tap to reload.",

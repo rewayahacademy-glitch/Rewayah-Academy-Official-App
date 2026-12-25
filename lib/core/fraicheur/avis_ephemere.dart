@@ -79,6 +79,10 @@ class AvisEphemereControleur extends Notifier<String?> {
   /// Ce qui defait le geste, ou `null`.
   VoidCallback? onAnnuler;
 
+  /// L'avis qui attend un geste ([attendre]) : un avis court passe devant lui,
+  /// puis il revient, jusqu'a ce qu'on le touche ou le ferme.
+  ({String message, String libelle, VoidCallback geste})? _attendu;
+
   @override
   String? build() {
     ref.onDispose(() {
@@ -157,6 +161,23 @@ class AvisEphemereControleur extends Notifier<String?> {
     duree: persistant ? null : AppMouvement.avisMaintien,
   );
 
+  /// Quelque chose attend la personne, sur la page ou elle est : [message], et
+  /// le bouton [libelle] qui y mene. Reste jusqu'a ce qu'elle l'ouvre ou le
+  /// ferme, meme si un avis court passe devant.
+  void attendre(
+    String message, {
+    required String libelle,
+    required VoidCallback geste,
+  }) {
+    _attendu = (message: message, libelle: libelle, geste: geste);
+    reussite(
+      message,
+      libelleAnnuler: libelle,
+      onAnnuler: geste,
+      persistant: true,
+    );
+  }
+
   /// Un geste a echoue : [message] dit ce qui manque, la cause et quoi faire.
   /// L'avis reste jusqu'a ce qu'on le ferme.
   void echec(String message) => _poser(
@@ -204,8 +225,12 @@ class AvisEphemereControleur extends Notifier<String?> {
     _minuteur = Timer(reste, effacer);
   }
 
-  /// Retire l'avis.
+  /// Retire l'avis ; celui qui attend un geste revient s'il etait derriere.
   void effacer() {
+    final ({String message, String libelle, VoidCallback geste})? attendu =
+        _attendu;
+    final bool lui = attendu != null && state == attendu.message;
+    if (lui) _attendu = null;
     _minuteur?.cancel();
     _minuteur = null;
     _reste = null;
@@ -215,6 +240,9 @@ class AvisEphemereControleur extends Notifier<String?> {
     libelleAnnuler = null;
     onAnnuler = null;
     state = null;
+    if (attendu != null && !lui) {
+      attendre(attendu.message, libelle: attendu.libelle, geste: attendu.geste);
+    }
   }
 }
 

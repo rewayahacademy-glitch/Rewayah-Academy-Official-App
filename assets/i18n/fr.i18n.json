@@ -23743,6 +23743,8 @@
       "one": "Votre point de fin de séance est envoyé.",
       "other": "Vos {n} points de fin de séance sont envoyés."
     },
+    "finAilleurs": "La séance est terminée. Votre cahier vous attend.",
+    "finAilleursOuvrir": "Remplir le cahier",
     "refusReseau": "L'envoi n'est pas confirmé. Envoyez de nouveau dans un instant.",
     "aFaireLigne": "Point de fin de séance {classe}",
     "aFaireIllisible": "Les points de fin de séance à écrire n'ont pas pu être lus. Touchez pour relire.",

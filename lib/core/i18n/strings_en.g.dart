@@ -3415,6 +3415,8 @@ class _Traductions$pointSeance$en extends Traductions$pointSeance$fr {
 		one: 'Your end-of-session check has been sent.',
 		other: 'Your ${n} end-of-session checks have been sent.',
 	);
+	@override String get finAilleurs => 'The session is over. Your end-of-session check is waiting.';
+	@override String get finAilleursOuvrir => 'Fill in the check';
 	@override String get refusReseau => 'Sending is not confirmed. Send again in a moment.';
 	@override String aFaireLigne({required Object classe}) => 'End-of-session check ${classe}';
 	@override String get aFaireIllisible => 'The end-of-session checks to write could not be read. Tap to reload.';

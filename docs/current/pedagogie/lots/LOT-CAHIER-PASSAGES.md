@@ -57,7 +57,8 @@ appelé ; il reste à le voir marcher à la première séance où un livre est m
 ## Dans l'application : rien ne se perd (étape 1)
 
 - **Ouverture** : quand le serveur ferme la salle, l'enseignant arrive directement sur le cahier, si un élève est venu.
-  L'écran de fin ne reste que s'il n'y a rien à écrire.
+  L'écran de fin ne reste que s'il n'y a rien à écrire. Salle réduite (il est sur une autre page) : rien ne l'arrache à ce
+  qu'il fait ; un avis reste en haut, « Remplir le cahier », jusqu'à ce qu'il l'ouvre ou le ferme.
 - **Chaque geste** est écrit tout de suite dans le coffre chiffré de l'appareil (`coffre_cahiers.dart`), une clé par
   personne. Application fermée au milieu : tout est retrouvé.
 - **Envoyer** : le cahier entre dans une file, puis part (`envois_cahier.dart`). Une panne (réseau, serveur occupé, session
@@ -71,6 +72,7 @@ appelé ; il reste à le voir marcher à la première séance où un livre est m
   était présent.
 - **Se déconnecter** : un dernier essai de trois secondes, puis le nombre de cahiers non partis est dit et la personne
   choisit ; le coffre est vidé. Une session expirée ne vide rien. Un autre compte ne lit rien.
+
 **Ordre d'installation** : `20261226398920` (l'historique du mois) d'abord, puis `399800` à `399830`. Rejouer `398920` après
 elles retire les passages de l'historique : rejouer alors `399820`.
 

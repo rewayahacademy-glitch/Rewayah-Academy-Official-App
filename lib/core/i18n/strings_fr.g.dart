@@ -6674,6 +6674,12 @@ class Traductions$pointSeance$fr {
 		other: 'Vos ${n} points de fin de séance sont envoyés.',
 	);
 
+	/// fr: 'La séance est terminée. Votre cahier vous attend.'
+	String get finAilleurs => 'La séance est terminée. Votre cahier vous attend.';
+
+	/// fr: 'Remplir le cahier'
+	String get finAilleursOuvrir => 'Remplir le cahier';
+
 	/// fr: 'L'envoi n'est pas confirmé. Envoyez de nouveau dans un instant.'
 	String get refusReseau => 'L\'envoi n\'est pas confirmé. Envoyez de nouveau dans un instant.';
 
