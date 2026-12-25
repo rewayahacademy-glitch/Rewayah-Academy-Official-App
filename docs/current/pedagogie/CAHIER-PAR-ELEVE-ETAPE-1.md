@@ -1,7 +1,10 @@
-# Le cahier par élève, étape 1 : proposition (25/12/2026)
+# Le cahier par élève : étapes 1 et 2 (25/12/2026)
 
-> **EN ATTENTE DE L'ACCORD DU DIRECTEUR SUR LA MAQUETTE. Rien n'est codé, rien ne se code avant.**
-> Demande n° 1 du directeur le 25/12/2026 (« depuis 3 mois »). Choix marqués « pilote » : arbitrages du pilote, le même jour.
+> **VALIDÉ PAR LE DIRECTEUR le 25/12/2026 à 14 h 16 UTC**, sur maquette : « Pour les maquettes, je valide. Le calendrier, c'est
+> joli aussi. Les cahiers, c'est juste un peu la sélection qui n'est pas intuitive. […] Il faut que ce soit facile avec des
+> gestes familiers. […] Il ne faudrait pas que ça marche seulement un jour sur 2. […] Ça doit marcher pour tout le monde, à
+> tout moment. Et apparaître quand c'est nécessaire. »
+> Demande n° 1 du directeur (« depuis 3 mois »). Choix marqués « pilote » : arbitrages du pilote, le même jour.
 
 ## Les mots du directeur (25/12/2026)
 
@@ -67,3 +70,27 @@ Une proposition se dit comme telle ; elle ne devient vraie qu'à l'envoi.
 
 Un envoi avec passages, relu par l'enseignant, la famille et la direction, refusé à toute autre personne ; un scénario par
 support ; l'application déjà ouverte, qui envoie sans passage, marche comme avant. Rien ne se voit à l'écran.
+
+## Fiabilité : critères d'acceptation, dès l'étape 1 (pilote, d'après les mots du directeur)
+
+- Le cahier s'ouvre tout seul à la fin de la séance, et reste dans « À terminer » tant qu'il n'est pas envoyé.
+- Chaque geste est gardé sur l'appareil tout de suite. Application fermée au milieu : on reprend à la même carte.
+- Réseau coupé : il part tout seul au retour, une seule fois.
+- Prévus et essayés : le remplaçant, l'élève arrivé en retard, l'élève absent, la classe d'un seul élève.
+- L'avis de fin de cours à l'enseignant dit le mot d'aujourd'hui (« point de fin de séance »), et ne part que si rien n'est
+  envoyé. Aujourd'hui il parle encore du « cahier de transmission », même quand le point est déjà parti (deux cas lus).
+
+## La sélection du passage : critères d'acceptation, étape 2 (maquette du pilote, 25/12/2026)
+
+- Le passage est déjà coloré, avec deux ronds sous le texte : début à droite, fin à gauche. On glisse un rond ; une bulle
+  au-dessus du doigt montre les mots du verset et son numéro ; une petite vibration à chaque verset.
+- Un toucher sur un verset déplace le bout le plus proche. Aucun mode « début » ou « fin » à choisir. Un bout ne traverse
+  jamais l'autre.
+- Cible de 48. Le doigt est sous le texte, on vise ce qui est au-dessus : le verset le plus proche est retenu, la distance
+  verticale comptant trois fois l'horizontale.
+- La page ne défile pas et la carte ne glisse pas pendant qu'on tire un rond.
+- Clavier et lecteur d'écran : les flèches, sur le rond.
+- Le toucher qui suit de tout près un glissement n'est jamais perdu : on prend l'appui et le relâcher (moins de 12 points
+  d'écart), pas le « clic ». Essai : glisser puis toucher aussitôt, cent gestes au hasard, zéro perdu.
+- Passage sur plusieurs pages : tirer un rond au bord de la page la tourne, doucement, après une courte attente ; les flèches
+  de page aussi. Livres : le même geste, sur les lignes.
