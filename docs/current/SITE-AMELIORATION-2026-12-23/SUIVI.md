@@ -1,6 +1,6 @@
 # Le site public : où en est chaque lot
 
-Relevé du 25/12/2026, 1 h 01 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
+Relevé du 25/12/2026, 2 h 05 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
 
 ## D'abord, ce qui est encore faux ou pas prouvé
 
@@ -26,9 +26,10 @@ Relevé du 25/12/2026, 1 h 01 UTC. Il se met à jour à chaque fusion et à chaq
 | Vérifier un document | #1122, fiche `16` | Un seul cadre : elle montre le papier, la réponse prend la place de la caméra | **En ligne** depuis le 24/12 à 19 h 01 UTC ; le site servi est identique à `main`, 302 fichiers sur 302 |
 | Écrans animés, l'accueil | #1124, fiche `17` | Elle voit l'application servir, en quelques secondes, dans sa langue | **En ligne** depuis le 24/12 à 19 h 33 UTC ; le site servi est identique à `main`, 326 fichiers sur 326. Pas vu sur un vrai téléphone |
 | Écrans animés, tous les autres | #1137, `claude/site-ecrans-suite`, fiche `17` | Chaque écran du site montre ce qu'on y fait : choisir une place, répondre à une question, relire un compte rendu, tourner une page | **En ligne** depuis le 24/12 à 23 h 38 UTC ; le site servi est identique à `main`, 422 fichiers sur 422. Pas vu sur un vrai téléphone ni dans Safari |
-| Les écrans suivent l'application : les noms des sourates, la question du niveau | #1141, `claude/site-noms-des-sourates`, fiche `19` | Elle lit les mêmes mots sur le site et dans l'application ; deux titres coupés sont entiers | À relire par le pilote |
+| Les écrans suivent l'application : les noms des sourates, la question du niveau | #1141, `claude/site-noms-des-sourates`, fiche `19` | Elle lit les mêmes mots sur le site et dans l'application ; deux titres coupés sont entiers | **En ligne** depuis le 25/12 à 1 h 32 UTC ; le site servi est identique à `main`, 422 fichiers sur 422 |
 | Deux défauts en ligne | #1142, fiche `20` | Sur une tablette, elle lit sur combien de séances le prix est calculé ; une adresse qui finit par une barre mène à la page | **En ligne** depuis le 25/12 à 0 h 58 UTC ; le site servi est identique à `main`, 422 fichiers sur 422, et `/fr/cours/` mène à la page. Pas vu sur une vraie tablette |
-| Une adresse sans la langue | #1145, `claude/site-adresses-sans-langue`, fiche `21` | `rewayahacademy.com/tarifs` ouvre la page des tarifs dans sa langue, au lieu d'une page introuvable | Ordre du pilote du 25/12 ; à relire, demande en brouillon |
+| Une adresse sans la langue | #1145, `claude/site-adresses-sans-langue`, fiche `21` | `rewayahacademy.com/tarifs` ouvre la page des tarifs dans sa langue, au lieu d'une page introuvable | **En ligne** depuis le 25/12 à 2 h 00 UTC. Essayé sur le vrai site : les dix adresses, avec et sans barre, en arabe, en anglais, en espagnol et sans langue, 80 essais sur 80 ; `/connexion`, `/avis` et `/inscription` partent toujours vers l'application |
+| Le nouvel accueil des familles | `claude/site-rendez-vous`, fiche `22` | Elle voit sur le site l'accueil qu'elle trouvera dans l'application : la dernière fois, la page où l'on reprend, le passage à revoir ensemble. Une image refaite se voit tout de suite | Accord du pilote du 25/12 ; à relire |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
 | 7. Présence extérieure | #1114, fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun, et une page privée pour le directeur, qui a deux réponses à donner. Rien n'est envoyé |
 
@@ -55,7 +56,6 @@ Le pilote a installé la clé à 19 h 43 UTC. Vérifié sur la mise en ligne de 
 
 ## À reprendre plus tard
 
-- **Le jour où l'accueil de la famille change dans l'application** (#1116, « Le rendez-vous » et « Le chemin ») : refaire l'image et le film `accueil` (`captures-application/LIRE.md`).
 - **Le jour où la taxe s'allume** (réglage `paiement.taxe_stripe_active`) : la phrase sous les prix (`phrase_monnaie`), les Conditions, partie 4, et le contrat changent ensemble.
 - **Le jour où la règle des visites change** : la phrase des Conditions suit toute seule, leur date de version non. La changer aussi.
 - **Le jour où la direction ouvre plusieurs mois** (réglage « Mois payables en une fois ») : la page Tarifs affiche les remises d'elle-même, et les tests passent

@@ -20,13 +20,13 @@ def partout(*cadre):
 # nom : (prise, pixels par point, cadre en points par langue ou None pour l'écran entier, largeurs publiées)
 ECRANS = {
     "accueil": ("accueil_{l}", 3, None, (390, 780)),
-    "rejoindre": ("rejoindre_{l}", 3, partout(10, 46, 380, 589), (370, 780)),
+    "rejoindre": ("rejoindre_{l}", 3, partout(10, 66, 380, 584), (370, 780)),
     "profils": ("famille_{l}", 3, {"fr": (4, 134, 236, 252), "en": (4, 134, 236, 252), "ar": (154, 134, 386, 252)}, (360, 696)),
-    "travail": ("famille_{l}", 3, {"fr": (6, 827, 384, 1040), "en": (6, 827, 384, 1040), "ar": (6, 796, 384, 1009)}, (380, 780)),
+    "travail": ("famille_{l}", 3, {"fr": (20, 471.3, 370, 661.3), "en": (20, 471.3, 370, 661.3), "ar": (20, 474.3, 370, 668.3)}, (380, 780)),   # dans le blanc de la carte
     "bibliotheque": ("bibliotheque_{l}", 3, partout(0, 0, 390, 746), (390, 780)),
     "compte-rendu": ("compte_rendu_{l}", 3, {"fr": (4, 232, 386, 578), "en": (4, 232, 386, 578), "ar": (4, 244, 386, 577)}, (380, 760)),
     "compte-rendu-page": ("compte_rendu_{l}", 3, None, (390, 780)),
-    "classe": ("annoncee_{l}", 3, {"fr": (6, 257, 384, 770), "en": (6, 257, 384, 770), "ar": (6, 258, 384, 759)}, (380, 740)),
+    "classe": ("annoncee_{l}", 3, {"fr": (6, 257, 384, 553), "en": (6, 257, 384, 553), "ar": (6, 258, 396, 540)}, (380, 740)),   # en arabe, un téléphone un peu plus large : l'heure tient sur une ligne
     "salle": ("classe_ordi_{l}", 2, None, (720, 1440)),
     "salle-parole": ("parole_ordi_{l}", 2, None, (720, 1440)),
     "salle-telephone": ("classe_tel_{l}", 3, partout(6, 231, 384, 609), (380, 740)),

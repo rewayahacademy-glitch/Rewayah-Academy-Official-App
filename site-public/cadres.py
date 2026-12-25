@@ -212,7 +212,7 @@ def _accueil_famille(d: Cadre) -> None:
     """Toute la famille dans un seul compte : les profils des enfants, et le travail de l'un d'eux."""
     d.fenetre(VIOLET)
     bas = d.carte("profils", 140, 142, 520)
-    d.carte("travail", 40, bas + 44, 720)
+    d.carte("travail", 40, bas + 44, 720, fond=BLANC)
 
 
 @scene("accueil-recitation", 800, 1000)
@@ -350,7 +350,7 @@ def _etape_places(d: Cadre) -> None:
 def _etape_classe(d: Cadre) -> None:
     """La classe est annoncee : l'enseignant, le jour, l'heure."""
     d.fenetre(LAVANDE)
-    d.carte("classe", 100, 956 - d.haut("classe", 600), 600)
+    d.carte("classe", 40, 590 - d.haut("classe", 720) / 2, 720)
 
 
 # --- Academie et recrutement ------------------------------------------------------------------------------------------------
@@ -359,7 +359,7 @@ def _academie_famille(d: Cadre) -> None:
     """L'espace familial : les profils et le travail d'un cote, le compte rendu de l'autre."""
     d.arcade(VIOLET, 2)
     bas = d.carte("profils", 100, 104, 400)
-    d.carte("travail", 45, bas + 32, 510)
+    d.carte("travail", 45, bas + 32, 510, fond=BLANC)
     d.carte("compte-rendu", 640, 166, 520, tour=1)
 
 
