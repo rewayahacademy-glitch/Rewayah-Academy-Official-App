@@ -6653,8 +6653,26 @@ class Traductions$pointSeance$fr {
 	/// fr: 'Ce point revient à l'enseignant de la séance. Si c'est vous, reconnectez-vous puis réessayez.'
 	String get refusAcces => 'Ce point revient à l\'enseignant de la séance. Si c\'est vous, reconnectez-vous puis réessayez.';
 
-	/// fr: 'Ce point a déjà été envoyé d'un autre appareil. Corrigez-le ici si besoin.'
-	String get refusDejaEnvoye => 'Ce point a déjà été envoyé d\'un autre appareil. Corrigez-le ici si besoin.';
+	/// fr: 'Ce point est déjà envoyé. Corrigez-le ici si besoin.'
+	String get refusDejaEnvoye => 'Ce point est déjà envoyé. Corrigez-le ici si besoin.';
+
+	/// fr: 'Rien n'est gardé sur cet appareil'
+	String get pasGardeTitre => 'Rien n\'est gardé sur cet appareil';
+
+	/// fr: 'Son stockage est plein ou bloqué. Envoyez le point avant de fermer cette page.'
+	String get pasGarde => 'Son stockage est plein ou bloqué. Envoyez le point avant de fermer cette page.';
+
+	/// fr: 'Votre point n'est pas encore envoyé, et cet appareil n'a pas pu le garder. Laissez l'application ouverte jusqu'au retour du réseau.'
+	String get pasGardeEnvoi => 'Votre point n\'est pas encore envoyé, et cet appareil n\'a pas pu le garder. Laissez l\'application ouverte jusqu\'au retour du réseau.';
+
+	/// fr: 'Pas encore envoyé : laissez l'application ouverte'
+	String get pasGardeLigne => 'Pas encore envoyé : laissez l\'application ouverte';
+
+	/// fr: 'Ce point attend depuis plusieurs jours. Relisez-le, puis envoyez-le.'
+	String get ancien => 'Ce point attend depuis plusieurs jours. Relisez-le, puis envoyez-le.';
+
+	/// fr: 'Préparé il y a plusieurs jours : ouvrez-le pour l'envoyer'
+	String get ancienLigne => 'Préparé il y a plusieurs jours : ouvrez-le pour l\'envoyer';
 
 	/// fr: 'Le serveur n'a pas accepté ce point. Vos réponses sont gardées : réessayez, ou écrivez à la direction.'
 	String get refusAutre => 'Le serveur n\'a pas accepté ce point. Vos réponses sont gardées : réessayez, ou écrivez à la direction.';

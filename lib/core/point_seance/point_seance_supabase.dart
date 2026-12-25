@@ -56,21 +56,16 @@ class PointSeanceSupabase implements PortPointSeance {
     };
     try {
       if (envoiId != null) {
-        try {
-          return PointSeance.depuisLecture(
-            await _client.rpc<Object?>(
-              'cahier_envoyer',
-              params: <String, Object?>{
-                ...point,
-                'p_envoi': envoiId,
-                'p_correction': correction,
-              },
-            ),
-          );
-        } on PostgrestException catch (e) {
-          // Le serveur n'a pas encore le cahier : l'envoi du point suffit.
-          if (e.code != 'PGRST202' && e.code != '42883') rethrow;
-        }
+        return PointSeance.depuisLecture(
+          await _client.rpc<Object?>(
+            'cahier_envoyer',
+            params: <String, Object?>{
+              ...point,
+              'p_envoi': envoiId,
+              'p_correction': correction,
+            },
+          ),
+        );
       }
       return PointSeance.depuisLecture(
         await _client.rpc<Object?>('point_seance_envoyer', params: point),
@@ -122,7 +117,11 @@ class PointSeanceSupabase implements PortPointSeance {
     if (http != null && code.length == 3) {
       return http == 401 || http == 408 || http == 429 || http >= 500;
     }
-    return code.startsWith('PGRST00') ||
+    // PGRST202, 42883 : le serveur n'a pas (encore) la fonction. L'ancien
+    // chemin recouvrirait sans le dire le cahier d'un autre appareil.
+    return code == 'PGRST202' ||
+        code == '42883' ||
+        code.startsWith('PGRST00') ||
         code.startsWith('PGRST30') ||
         const <String>['08', '40', '53', '55', '57', '58'].any(code.startsWith);
   }

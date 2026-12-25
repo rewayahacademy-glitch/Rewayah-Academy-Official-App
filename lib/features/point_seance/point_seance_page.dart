@@ -19,6 +19,7 @@ import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/point_seance/brouillon_point.dart';
+import '../../core/point_seance/coffre_cahiers.dart';
 import '../../core/point_seance/envois_cahier.dart';
 import '../../core/point_seance/phrase_point_envoye.dart';
 import '../../core/point_seance/port_point_seance.dart';
@@ -134,7 +135,9 @@ class PointSeancePage extends ConsumerWidget {
         key: ValueKey<String>('point-${point.seanceId}-${point.envoye}'),
         point: point,
         onRelire: relire,
-        onFermer: () => _retour(context),
+        onFermer: () {
+          if (context.mounted) _retour(context);
+        },
       );
     }
 
@@ -204,13 +207,20 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
   void initState() {
     super.initState();
     // Ce qui est en train d'etre saisi, sinon ce qui attend de partir.
+    final EnvoiCahier? envoi = ref.read(
+      envoisCahierProvider,
+    )[widget.point.seanceId];
     final BrouillonPoint? garde =
         ref.read(brouillonsPointProvider)[widget.point.seanceId] ??
-        ref.read(envoisCahierProvider)[widget.point.seanceId]?.versBrouillon();
+        envoi?.versBrouillon();
+    // Prepare comme neuf sur un point deja envoye d'ailleurs : ce qui est au
+    // serveur fait foi. Une correction, elle, se montre toujours.
     final BrouillonPoint? repris =
         garde != null &&
-            garde.correction == widget.point.envoye &&
-            widget.point.peutEnvoyer
+            widget.point.peutEnvoyer &&
+            (!widget.point.envoye ||
+                garde.correction ||
+                (envoi?.avant.isNotEmpty ?? false))
         ? garde
         : null;
     if (repris != null) _touchees.addAll(repris.reponses);
@@ -342,8 +352,13 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
       listen: false,
     );
     final String seanceId = widget.point.seanceId;
-    final bool correction = widget.point.envoye;
-    if (sansPort || _envoi || (correction && !_change)) return;
+    if (sansPort || _envoi || (widget.point.envoye && !_change)) return;
+    // La page peut dater d'avant un depart fait sans elle.
+    final bool correction =
+        widget.point.envoye ||
+        (ref.read(brouillonsPointProvider)[seanceId]?.correction ?? false);
+    final GoRouter routeur = GoRouter.of(context);
+    final VoidCallback fermer = widget.onFermer;
     final int? page = _pageSaisie;
     if (page == -1) {
       setState(() => _pageInvalide = true);
@@ -365,32 +380,37 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
             note: note.isEmpty ? null : note,
             page: page,
           );
-      _recu = true;
-      // L'envoi porte desormais ces gestes, recu ou garde sur l'appareil.
-      portee.read(brouillonsPointProvider.notifier).effacer(seanceId);
+      // Il reste des gestes que l'envoi ne porte pas, ou que l'appareil n'a pas
+      // pu garder : la page reste ouverte avec eux.
+      final bool reste = portee
+          .read(brouillonsPointProvider)
+          .containsKey(seanceId);
+      _recu = !reste;
       portee.invalidate(pointSeanceProvider(seanceId));
       relireApresPoint(portee.invalidate);
       final AvisEphemereControleur avis = portee.read(
         avisEphemereProvider.notifier,
       );
-      avis.reussite(switch (sort) {
-        EnvoiGarde() => t.pointSeance.enRoute,
-        EnvoiRecu() when correction => t.pointSeance.corrige,
-        EnvoiRecu(:final PointSeance? point) => phrasePointEnvoye(
-          point?.envoyeLe,
-          maintenant: DateTime.now(),
-        ),
-      });
+      switch (sort) {
+        case EnvoiGarde(surAppareil: false):
+          avis.echec(t.pointSeance.pasGardeEnvoi);
+        case EnvoiGarde():
+          avis.reussite(t.pointSeance.enRoute);
+        case EnvoiRecu() when correction:
+          avis.reussite(t.pointSeance.corrige);
+        case EnvoiRecu(:final PointSeance? point):
+          avis.reussite(
+            phrasePointEnvoye(point?.envoyeLe, maintenant: DateTime.now()),
+          );
+      }
       // La page se ferme, sauf si la personne est deja ailleurs.
-      if (mounted &&
-          cheminAffiche(GoRouter.of(context)) ==
-              Routes.pointSeancePour(seanceId)) {
-        widget.onFermer();
+      if (!reste &&
+          cheminAffiche(routeur) == Routes.pointSeancePour(seanceId)) {
+        fermer();
       }
     } on EchecPointSeance catch (e) {
-      // Un autre appareil l'a envoye : ce qui est ecrit la-bas fait foi.
+      // Deja envoye : ce que le serveur a fait foi.
       if (e.refus == RefusPoint.dejaEnvoye) {
-        portee.read(brouillonsPointProvider.notifier).effacer(seanceId);
         portee
             .read(avisEphemereProvider.notifier)
             .echec(t.pointSeance.refusDejaEnvoye);
@@ -430,22 +450,36 @@ class _FormulaireState extends ConsumerState<_Formulaire> {
     final TextStyle corps = Theme.of(context).textTheme.bodyLarge!;
     final TextStyle doux = AppPalette.of(context).inkMuted.applyTo(corps);
 
-    final bool enRoute = ref.watch(
+    final EnvoiCahier? enRoute = ref.watch(
       envoisCahierProvider.select(
-        (Map<String, EnvoiCahier> e) => e.containsKey(point.seanceId),
+        (Map<String, EnvoiCahier> e) => e[point.seanceId],
       ),
     );
+    final Set<PlaceCoffre> pasGardes = ref.watch(pasGardesProvider);
+    final String? attente = _envoi
+        ? null
+        : enRoute != null
+        ? pasGardes.contains((RayonCahier.envois, point.seanceId))
+              ? t.pointSeance.pasGardeEnvoi
+              : enRoute.ancien
+              ? t.pointSeance.ancien
+              : t.pointSeance.enRoute
+        : pasGardes.contains((RayonCahier.brouillons, point.seanceId))
+        ? t.pointSeance.pasGarde
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (enRoute && !_envoi) ...<Widget>[
+        if (attente != null) ...<Widget>[
           BandeauAttention(
             key: const ValueKey<String>('point-seance-en-route'),
             ton: TonEtat.avertissement,
-            titre: t.enseignant.cahier.enFileTitre,
-            message: t.pointSeance.enRoute,
+            titre: enRoute == null
+                ? t.pointSeance.pasGardeTitre
+                : t.enseignant.cahier.enFileTitre,
+            message: attente,
           ),
           Ecart.vXl,
         ],

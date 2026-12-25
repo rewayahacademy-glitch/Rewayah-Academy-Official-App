@@ -3488,6 +3488,66 @@ void main() {
       });
     }
 
+    // La seance finie ouvre le cahier ; un remplacant entre, un acces perdu, une
+    // seance annulee ou reportee ne l'ouvre pas.
+    for (final MotifServeurSalle motif in <MotifServeurSalle>[
+      MotifServeurSalle.terminee,
+      MotifServeurSalle.remplacantEntre,
+      MotifServeurSalle.accesPerdu,
+      MotifServeurSalle.annulee,
+      MotifServeurSalle.seanceReportee,
+    ]) {
+      testWidgets('CAHIER-FIABLE : connexion perdue apres l heure, refus '
+          '${motif.name}', (WidgetTester tester) async {
+        final DateTime fin = DateTime.now().toUtc().subtract(
+          const Duration(minutes: 20),
+        );
+        final FauxMoteurSalle moteur = FauxMoteurSalle();
+        final FauxServiceVideo video = FauxServiceVideo(
+          acces0: _acces('teacher'),
+        );
+        await _monterSalle(
+          tester,
+          surcharges: <Override>[
+            ..._surcharges(
+              video: video,
+              moteur: moteur,
+              preVol: FauxServicePreVol(),
+              role: AppRole.teacher,
+              presence: FauxServicePresence(
+                lignes: <PresenceParticipant>[
+                  _presence(
+                    EtatPresence.presente,
+                    profilId: 'e1',
+                    prenom: 'Yasmine',
+                    entreLe: DateTime.now(),
+                  ),
+                ],
+              ),
+            ),
+            bornesSalleProvider.overrideWith(
+              (Ref _, CleBornesSalle _) => BornesChrono(
+                debutUtc: fin.subtract(const Duration(hours: 1)),
+                finPrevueUtc: fin,
+              ),
+            ),
+          ],
+        );
+        moteur.poser(EtatSalle.connecte);
+        await tester.pumpAndSettle();
+        video
+          ..motifARefuser = MotifRefusSalle.acces
+          ..detailARefuser = DetailRefusSalle(motif: motif, finUtc: fin);
+        moteur.poser(EtatSalle.echec);
+        await tester.pumpAndSettle();
+        expect(video.demandes, hasLength(2));
+        expect(
+          find.text('cahier de s1'),
+          motif == MotifServeurSalle.terminee ? findsOneWidget : findsNothing,
+        );
+      });
+    }
+
     AccesSalle accesAvecCoupure({
       required DateTime finPrevue,
       required DateTime coupure,

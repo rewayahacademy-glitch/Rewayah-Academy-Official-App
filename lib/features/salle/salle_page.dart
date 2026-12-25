@@ -1656,10 +1656,12 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           _impasse != CauseImpasse.connexionPerdue) {
         return;
       }
-      final DateTime? fin = detail.motif == MotifServeurSalle.terminee
-          ? detail.finUtc
-          : null;
-      _montrerFin(role, fin);
+      final bool terminee = detail.motif == MotifServeurSalle.terminee;
+      _montrerFin(
+        role,
+        terminee ? detail.finUtc : null,
+        ouvrirCahier: terminee,
+      );
     } catch (erreur) {
       journalDev('verification de fin impossible : $erreur');
     } finally {
@@ -1671,7 +1673,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
   /// l'eleve ; pour l'enseignant, l'ecran de fin puis le cahier, comme apres «
   /// Quitter ». [fin] est l'instant du serveur quand il l'a donne ; l'heure se
   /// forme au dessin.
-  void _montrerFin(RoleSalle role, DateTime? fin) {
+  void _montrerFin(RoleSalle role, DateTime? fin, {bool ouvrirCahier = true}) {
     if (!mounted) return;
     if (role == RoleSalle.eleve) {
       setState(() {
@@ -1682,9 +1684,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
     }
     // Le cahier s'ouvre tout seul (directeur, 25/12/2026) ; l'ecran de fin ne
     // reste que s'il n'y a rien a ecrire, ou s'il ne peut pas s'ouvrir.
-    final bool aEcrire = _pointAEcrire(
-      ref.read(presenceSeanceProvider(widget.seanceId)).value,
-    );
+    // Un remplacant entre, un acces perdu, une seance annulee ou reportee n'est
+    // pas une fin de seance : l'ecran de fin seul.
+    final bool aEcrire =
+        ouvrirCahier &&
+        _pointAEcrire(ref.read(presenceSeanceProvider(widget.seanceId)).value);
     if (aEcrire &&
         cheminPointOuvrable(
               GoRouter.of(context).configuration,

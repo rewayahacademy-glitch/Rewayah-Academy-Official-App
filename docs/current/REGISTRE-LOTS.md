@@ -5,8 +5,8 @@ Ce registre recense tout lot qui existe hors de `main` : une branche distante, u
 Chaque ligne a **un seul statut et sa preuve** :
 
 - **LE CAHIER PAR ÉLÈVE, ÉTAPE 1, LA FIABILITÉ** (directeur, 25/12/2026 : « Il ne faudrait pas que ça marche seulement un
-  jour sur 2 ») : À LIVRER, branche `claude/cahier-fiabilite`, posée sur la précédente (ses migrations d'abord ; sans
-  elles, l'envoi passe par l'ancien chemin). Le cahier s'ouvre tout seul à la fin de la séance ; chaque geste est gardé
+  jour sur 2 ») : À LIVRER, branche `claude/cahier-fiabilite`, posée sur la précédente (**#1183 et #1188
+  s'installent avant sa fusion**). Le cahier s'ouvre tout seul à la fin de la séance ; chaque geste est gardé
   sur l'appareil ; réseau coupé, il part tout seul au retour, une seule fois. Règles :
   `docs/current/pedagogie/lots/LOT-CAHIER-PASSAGES.md`, images : `captures/E2E/CAHIER-FIABLE/`. **Reste** : l'étape 2.
 - **LE CAHIER PAR ÉLÈVE, ÉTAPE 1, LE SERVEUR** (directeur, 25/12/2026, demande n° 1, maquette validée à 14 h 16 UTC) : À

@@ -4,6 +4,7 @@
 // deconnexion.
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -341,15 +342,15 @@ void main() {
     expect(await cahiersRestantsApresEnvoi(file), 0);
     expect(port.envois, hasLength(1));
 
-    appareil.coffre.contenu['p/brouillons'] = '{}';
-    appareil.coffre.contenu['p/envois'] = '{}';
-    appareil.coffre.contenu['q/envois'] = '{}';
+    appareil.coffre.contenu['p/brouillons/s1'] = '{}';
+    appareil.coffre.contenu['p/envois/s1'] = '{}';
+    appareil.coffre.contenu['q/envois/s1'] = '{}';
     await viderCoffreCahiers(appareil.coffre, 'p');
     expect(
       appareil.coffre.contenu.keys.where((String k) => k.startsWith('p/')),
       isEmpty,
     );
-    expect(appareil.coffre.contenu, contains('q/envois'));
+    expect(appareil.coffre.contenu, contains('q/envois/s1'));
   });
 
   test('une panne se retente, un refus se dit', () {
@@ -360,6 +361,9 @@ void main() {
       '401',
       '57014',
       '40001',
+      // La fonction manque encore : jamais l'ancien chemin.
+      'PGRST202',
+      '42883',
     ]) {
       expect(
         PointSeanceSupabase.refusDepuis(c, 'x'),
@@ -418,6 +422,32 @@ void main() {
           unawaited(routeur.push<void>(Routes.pointSeancePour('s1')));
           await stabiliser(tester);
           await capturerVue(tester, 'en-attente-$nom');
+          // L'appareil n'a pas pu l'ecrire, puis un cahier garde trop longtemps.
+          _boite(tester)
+              .read(pasGardesProvider.notifier)
+              .noter((RayonCahier.envois, 's1'), ecrit: false);
+          await stabiliser(tester);
+          await capturerVue(tester, 'pas-garde-$nom');
+          _boite(tester)
+              .read(pasGardesProvider.notifier)
+              .noter((RayonCahier.envois, 's1'), ecrit: true);
+          final String cle = appareil.coffre.contenu.keys.singleWhere(
+            (String k) => k.contains('/envois/'),
+          );
+          final Map<String, Object?> garde =
+              jsonDecode(appareil.coffre.contenu[cle]!) as Map<String, Object?>;
+          appareil.coffre.contenu[cle] = jsonEncode(<String, Object?>{
+            ...garde,
+            'le': '2026-12-01T10:00:00Z',
+          });
+          await appareil.fermer(tester);
+          await appareil.ouvrir(
+            tester,
+            port,
+            taille: taille,
+            direction: langue == AppLocale.ar ? TextDirection.rtl : null,
+          );
+          await capturerVue(tester, 'ancien-$nom');
           expect(tester.takeException(), isNull);
         });
       }

@@ -42,6 +42,15 @@ abstract final class AppDelais {
   /// partir tout de suite ; ceci couvre un serveur qui ne repondait pas.
   static const Duration nouvelEssaiCahier = Duration(minutes: 1);
 
+  /// Le temps laisse au coffre de l'appareil pour lire ou ecrire. Au-dela,
+  /// l'ecran et l'envoi continuent sans lui.
+  static const Duration coffreAppareil = Duration(seconds: 2);
+
+  /// Au-dela, un cahier garde sur l'appareil ne part plus tout seul :
+  /// l'enseignant le relit et l'envoie. Il a pu etre fait ailleurs, ou change de
+  /// sens.
+  static const Duration departSeulMax = Duration(days: 3);
+
   /// Le temps laisse a la page pour partir (`pagehide`) apres un rechargement
   /// demande ; au-dela, l'ecran de mise a jour reste et dit « Le chargement est
   /// lent… » avec « Recharger » (il ne se retire jamais de lui-meme : le

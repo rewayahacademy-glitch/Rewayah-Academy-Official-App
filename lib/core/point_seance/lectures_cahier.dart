@@ -1,45 +1,61 @@
 // La derniere lecture de chaque cahier a faire, gardee dans le coffre de
 // l'appareil : reseau coupe a la fin du cours, la page s'ouvre quand meme.
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../reseau/service_reseau.dart' show horsLigneProvider;
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
+import '../theme/app_delais.dart';
 import 'coffre_cahiers.dart';
 import 'port_point_seance.dart';
 
 /// Combien de lectures l'appareil garde, les plus recentes.
 const int _maximum = 20;
 
-/// Les lectures gardees de la personne connectee.
+/// Les lectures gardees de la personne connectee. Un coffre muet n'attend
+/// jamais : la page se passe de lui.
 class LecturesCahier {
   LecturesCahier._(this._rayon);
 
   final RayonGarde? _rayon;
-  Map<String, Object?>? _tout;
-
-  Future<Map<String, Object?>> _lire() async =>
-      _tout ??= await _rayon?.lire() ?? <String, Object?>{};
 
   /// La derniere lecture de [seanceId], ou `null`.
-  Future<PointSeance?> derniere(String seanceId) async =>
-      PointSeance.depuisLecture((await _lire())[seanceId]);
+  Future<PointSeance?> derniere(String seanceId) async {
+    final Object? garde = (await _rayon?.lire().timeout(
+      AppDelais.coffreAppareil,
+      onTimeout: () => const <String, Object?>{},
+    ))?[seanceId];
+    return garde is Map ? PointSeance.depuisLecture(garde['lecture']) : null;
+  }
 
   /// Garde [point] tant qu'il reste a envoyer ; l'oublie ensuite.
   Future<void> retenir(String seanceId, PointSeance? point) async {
-    final Map<String, Object?> tout = await _lire();
-    final bool avant = tout.remove(seanceId) != null;
-    if (point != null && point.tenue && !point.envoye && point.peutEnvoyer) {
-      tout[seanceId] = point.lecture;
-      while (tout.length > _maximum) {
-        tout.remove(tout.keys.first);
-      }
-    } else if (!avant) {
+    final RayonGarde? rayon = _rayon;
+    if (rayon == null) return;
+    if (point == null || !point.tenue || point.envoye || !point.peutEnvoyer) {
+      await rayon.ecrire(seanceId, null);
       return;
     }
-    await _rayon?.ecrire(Map<String, Object?>.of(tout));
+    await rayon.ecrire(seanceId, <String, Object?>{
+      'le': DateTime.now().toUtc().toIso8601String(),
+      'lecture': point.lecture,
+    });
+    final List<MapEntry<String, Object?>> tout =
+        (await rayon.lire()).entries.toList()
+          ..sort((MapEntry<String, Object?> a, MapEntry<String, Object?> b) {
+            String le(Object? v) => v is Map ? '${v['le']}' : '';
+            return le(b.value).compareTo(le(a.value));
+          });
+    for (final MapEntry<String, Object?> e in tout.skip(_maximum)) {
+      await rayon.ecrire(e.key, null);
+    }
   }
+
+  /// La personne se deconnecte : plus rien ne s'ecrit sur l'appareil.
+  Future<void> fermer() async => _rayon?.fermer();
 }
 
 /// Les lectures gardees ; un autre compte repart de rien.
@@ -92,7 +108,7 @@ Future<PointSeance?> lirePointGarde(
   }
   try {
     final PointSeance? point = await port.lire(seanceId);
-    await gardees.retenir(seanceId, point);
+    unawaited(gardees.retenir(seanceId, point));
     return point;
   } on EchecPointSeance catch (e) {
     if (e.refus != RefusPoint.reseau) rethrow;
