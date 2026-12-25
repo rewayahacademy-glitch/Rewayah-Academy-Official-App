@@ -283,7 +283,7 @@ void main() {
       // Le garde reconnait ses brouillons marques dans la langue courante.
       final BrouillonMarqueDemo b = DonneesCommunauteDemo.brouillonAffilie;
       expect(b.texte, contains(DonneesCommunauteDemo.lienAffilieDemo));
-      expect(DonneesCommunauteDemo.soi.nomAffiche, 'سيد إبراهيم');
+      expect(DonneesCommunauteDemo.soi.nomAffiche, 'السيد إبراهيم');
     });
   });
 
