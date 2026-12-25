@@ -278,3 +278,5 @@ scenarios_espagnol_candidats.sql
 scenarios_choix_individuel.sql
 # Les avis d'un cours individuel (24/12) : un seul à l'enseignant, le mot juste à tous.
 scenarios_avis_cours_individuel.sql
+# Le nom de l'enseignant (25/12) : la famille lit le prénom et l'initiale, la direction le nom entier.
+scenarios_nom_enseignant_lecteur.sql
