@@ -3,6 +3,7 @@
 Directeur, 24/12/2026, devant le premier ecran : « Les personnages abstraits ici ne sont pas adaptes. » Aucune page ne montre plus
 ni personnage ni objet dessine ; les photos des fondateurs restent. cadres.relire refuse tout ce qui n'est pas une fenetre, un
 appareil ou une carte ; ces controles relisent aussi les pages construites, dans les cinq langues."""
+import hashlib
 import json
 import os
 import re
@@ -111,10 +112,24 @@ class PagesEtImages(unittest.TestCase):
         self.assertEqual({i: l for i, l in lieux.items() if len(l) > 1}, {})
         self.assertEqual({l[0] for l in lieux.values()}, PAGES_AVEC_ECRANS)
 
+    def test_une_page_ne_demande_pas_une_image_qu_elle_ne_montre_pas(self) -> None:
+        # Deux compositions en haut de page, l'ordinateur et le telephone : jusqu'au 25/12/2026, un telephone telechargeait aussi celle de
+        # l'ordinateur (46 Ko pour rien sur Familles), et la sienne en dernier. Paresseuse et cachee, une image n'est jamais demandee.
+        ailleurs = {"large": "(max-width: 599px)", "tel": "(min-width: 600px)"}
+        for fichier, source in self.pages.items():
+            for morceau in re.split(r'(?=<span class="scene__cadre)', source)[1:]:
+                sorte = re.match(r'<span class="scene__cadre scene__cadre--(large|tel)">', morceau)
+                for avant, balise in re.findall(r'(<picture><source [^>]*>)?(<img [^>]*>)', morceau) if sorte else []:
+                    if "assets/app-" in balise and 'loading="lazy"' not in balise:
+                        with self.subTest(page=str(fichier.relative_to(self.sortie)), sorte=sorte.group(1)):
+                            self.assertIn(f'media="{ailleurs[sorte.group(1)]}" srcset="data:image/gif', avant)
+        css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
+        self.assertIn("@media (max-width: 599px) { .ecran > .scene__cadre--tel { display: block; } .ecran > .scene__cadre--large { display: none; } }", css)
+
     def test_chaque_ecran_se_decrit_dans_la_langue_de_la_page(self) -> None:
         francais = {c["alt"] for c in self.images["captures"].values()}
         for fichier, source in self.pages.items():
-            for alt in re.findall(r'<span class="ecran__capture[^>]*><img [^>]*alt="([^"]*)"', source):
+            for alt in re.findall(r'<span class="ecran__capture[^>]*>(?:<picture><source [^>]*>)?<img [^>]*alt="([^"]*)"', source):
                 with self.subTest(page=str(fichier.relative_to(self.sortie)), alt=alt[:60]):
                     self.assertGreaterEqual(len(alt), 40)
                     if self.langue(fichier) in LANGUES[1:]:
@@ -147,6 +162,18 @@ class PagesEtImages(unittest.TestCase):
         for nom in attendus:
             with self.subTest(fichier=nom):
                 self.assertLess((SITE / "assets" / nom).stat().st_size, 60 * 1024)
+
+    def test_une_image_refaite_change_d_adresse(self) -> None:
+        # Un navigateur garde une image un jour, et peut la montrer encore une semaine : sous la meme adresse, un ecran refait restait l'ancien
+        # chez qui etait deja venu, et son film ne commencait plus sur la meme image.
+        vues = set()
+        for fichier, source in self.pages.items():
+            for nom, version in re.findall(r"/fr/assets/((?:app|scene)-[\w-]+\.webp)(?:\?v=(\w+))?", source):
+                vues.add(nom)
+                with self.subTest(page=str(fichier.relative_to(self.sortie)), image=nom):
+                    self.assertEqual(version, hashlib.sha256((self.sortie / "fr" / "assets" / nom).read_bytes()).hexdigest()[:10])
+        self.assertEqual({n for n in vues if n.startswith("app-")}, {f.name for f in (SITE / "assets").glob("app-*")})
+        self.assertTrue(any(n.startswith("scene-portrait-") for n in vues))
 
     def test_la_composition_du_telephone_remplace_celle_de_l_ordinateur_jamais_les_deux(self) -> None:
         doubles = {ident for ident, compositions in C.SCENES.items() if "tel" in compositions}

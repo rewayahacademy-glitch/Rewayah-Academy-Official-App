@@ -81,6 +81,9 @@ enum MotifRefusTarif {
 
   /// Le prix mensuel n'est pas inferieur au prix normal de l'eleve.
   montantTropHaut,
+
+  /// Le mois couterait moins que ce qu'une carte peut payer.
+  montantTropBas,
 }
 
 /// Le refus du serveur.
@@ -103,8 +106,9 @@ abstract interface class PortTarifsParticuliers {
   /// Accorde a [profilId] un acces offert ([pourMille] et [montant]
   /// ignores) ou un prix special (exactement un de [pourMille], de 1 a 999,
   /// et [montant], le prix du mois hors taxes) jusqu'a [moisFin], pour
-  /// [motif].
-  Future<void> accorder({
+  /// [motif]. Rend la remise telle que le serveur l'a enregistree, ou `null`
+  /// quand sa reponse ne la dit pas.
+  Future<TarifParticulier?> accorder({
     required String profilId,
     required NatureTarif nature,
     required DateTime moisFin,
@@ -129,14 +133,14 @@ class TarifsParticuliersIndisponibles implements PortTarifsParticuliers {
       );
 
   @override
-  Future<void> accorder({
+  Future<TarifParticulier?> accorder({
     required String profilId,
     required NatureTarif nature,
     required DateTime moisFin,
     required String motif,
     int? pourMille,
     Montant? montant,
-  }) => Future<void>.error(const CapaciteIndisponible('FAC-E-01'));
+  }) => Future<TarifParticulier?>.error(const CapaciteIndisponible('FAC-E-01'));
 
   @override
   Future<void> retirer({required String profilId, required String motif}) =>

@@ -3,16 +3,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/apprendre/corps_documents.dart';
+import 'package:rewayah_academy/core/apprendre/livres_a_venir.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart'
+    show avisEphemereProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/contenu_arabe.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/port_catalogue.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/vue_catalogue.dart';
 import 'package:rewayah_academy/core/tc_telechargement/download_asset.dart';
+import 'package:rewayah_academy/core/tc_telechargement/port_etat_offline.dart';
+import 'package:rewayah_academy/core/theme/app_typography.dart';
+import 'package:rewayah_academy/core/widgets/app_card.dart';
+import 'package:rewayah_academy/core/widgets/filter_pill.dart';
+import 'package:rewayah_academy/core/widgets/menu_filtre.dart';
+import 'package:rewayah_academy/core/widgets/pressable.dart';
 import 'package:rewayah_academy/features/tc_catalogue/bibliotheque_page.dart';
-import 'package:rewayah_academy/features/tc_catalogue/carte_ressource.dart';
 import 'package:rewayah_academy/features/tc_catalogue/detail_ressource_page.dart';
 import 'package:rewayah_academy/features/tc_catalogue/surface_bibliotheque.dart';
 import 'package:rewayah_academy/features/tc_catalogue/vignette_ressource.dart';
@@ -22,7 +32,6 @@ import '../../support/aucun_mot_coupe.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart' show attendreAvisEchec, hote, hoteRoutant;
 import '../../support/hors_ligne_une_fois.dart';
-
 import 'faux/faux_ports_b.dart';
 import 'support/hote_b.dart';
 
@@ -40,6 +49,19 @@ Widget surface({
   ),
 );
 
+/// Les documents montres, en grille ou en liste ; pas les emplacements des
+/// livres a venir.
+Finder _documents() => find.byWidgetPredicate(
+  (Widget w) =>
+      w.key is ValueKey<String> &&
+      (w.key! as ValueKey<String>).value.startsWith('planche-doc-') &&
+      !(w.key! as ValueKey<String>).value.startsWith('planche-doc-a-venir'),
+);
+
+/// L'emplacement d'un livre a venir.
+Finder _aVenir(String age) =>
+    find.byKey(ClesDocuments.document('a-venir-$age'));
+
 void main() {
   group('Bibliotheque : les etats de la liste', () {
     testWidgets('catalogue vide : un vide subi, sans bouton', (
@@ -54,33 +76,86 @@ void main() {
 
       expect(find.text(t.tc.bibliotheque.vide.message), findsOneWidget);
       expect(find.text(t.tc.bibliotheque.vide.invitation), findsOneWidget);
-      expect(find.byType(CarteRessource), findsNothing);
+      expect(_documents(), findsNothing);
+      // Rien a mettre en grille ou en liste : le choix n'est pas offert.
+      expect(find.byKey(ClesDocuments.grille), findsNothing);
     });
 
-    testWidgets('une ressource : une carte, sa couverture, son etat', (
+    testWidgets(
+      'une ressource : sa couverture et son titre, sans mot inutile',
+      (WidgetTester tester) async {
+        fenetreTelephone(tester);
+
+        await tester.pumpWidget(
+          hoteB(
+            surface(),
+            surcharges: surchargesCatalogue(
+              ressources: <LibraryResource>[
+                ressource(id: 'r1', titre: 'Alphabet arabe'),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(_documents(), findsOneWidget);
+        expect(find.text('Alphabet arabe'), findsOneWidget);
+        // La couverture est calculee, pas une icone generique partagee.
+        expect(find.byType(VignetteRessource), findsOneWidget);
+        // Ni le type, ni un etat hors ligne qui n'apprend rien.
+        expect(find.text(t.tc.bibliotheque.type.lecon), findsNothing);
+        expect(find.text(t.apprendre.bibliotheque.type.document), findsNothing);
+        expect(find.text(t.tc.bibliotheque.offline.aTelecharger), findsNothing);
+        expect(find.text(t.tc.bibliotheque.offline.indisponible), findsNothing);
+      },
+    );
+
+    testWidgets('une copie gardee sur l appareil se dit, en un mot', (
       WidgetTester tester,
     ) async {
       fenetreTelephone(tester);
-
       await tester.pumpWidget(
         hoteB(
           surface(),
           surcharges: surchargesCatalogue(
-            ressources: <LibraryResource>[
-              ressource(id: 'r1', titre: 'Alphabet arabe'),
-            ],
+            ressources: <LibraryResource>[ressource(id: 'r1')],
+            etats: <String, EtatOffline>{'r1': EtatOffline.telecharge},
           ),
         ),
       );
       await tester.pumpAndSettle();
-
-      expect(find.byType(CarteRessource), findsOneWidget);
-      expect(find.text('Alphabet arabe'), findsOneWidget);
-      // La couverture est calculee, pas une icone generique partagee.
-      expect(find.byType(VignetteRessource), findsOneWidget);
-      // L'etat hors ligne est un mot, pas seulement une couleur.
-      expect(find.text(t.tc.bibliotheque.offline.aTelecharger), findsWidgets);
+      expect(find.text(t.tc.bibliotheque.offline.telecharge), findsOneWidget);
     });
+
+    testWidgets(
+      'la grille par defaut, la liste d un geste, comme chez l eleve',
+      (WidgetTester tester) async {
+        fenetreTelephone(tester);
+        await tester.pumpWidget(
+          hoteB(
+            surface(),
+            surcharges: surchargesCatalogue(
+              ressources: <LibraryResource>[
+                ressource(id: 'r1', titre: 'Un'),
+                ressource(id: 'r2', titre: 'Deux'),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        Rect doc(String id) =>
+            tester.getRect(find.byKey(ClesDocuments.document(id)));
+        expect(doc('r1').top, doc('r2').top, reason: 'cote a cote');
+        expect(find.byType(AppCard), findsNothing);
+        await tester.tap(find.byKey(ClesDocuments.liste));
+        await tester.pumpAndSettle();
+        expect(doc('r1').left, doc('r2').left, reason: 'l un sous l autre');
+        expect(
+          find.descendant(of: _documents(), matching: find.byType(AppCard)),
+          findsNWidgets(2),
+        );
+      },
+    );
 
     testWidgets('couverture manquante : la vignette reste distincte', (
       WidgetTester tester,
@@ -160,13 +235,222 @@ void main() {
         );
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(ClesDocuments.liste));
+        await tester.pumpAndSettle();
         final int n = verifierAucuneCarteCollee(
           tester,
-          estCarte: (Widget w) => w is CarteRessource,
+          estCarte: (Widget w) => w is AppCard,
         );
-        expect(n, 3);
+        expect(n, 3 + livresAVenir().length);
       });
     }
+  });
+
+  group('Bibliotheque : dans la langue de la personne', () {
+    testWidgets('en arabe, un livre de l academie se nomme et se cherche en '
+        'arabe ; un contenu francais se lit de gauche a droite, aligne avec '
+        'le reste', (WidgetTester tester) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      fenetreHaute(tester);
+      const String priere = 'c1a55e00-0000-4000-8000-000000000004';
+      const String phrase = 'Une phrase.';
+      await tester.pumpWidget(
+        hoteB(
+          Directionality(textDirection: TextDirection.rtl, child: surface()),
+          surcharges: surchargesCatalogue(
+            ressources: <LibraryResource>[
+              ressource(
+                id: priere,
+                titre: 'La prière',
+                description: 'Les gestes.',
+              ),
+              ressource(id: 'r2', titre: 'Un livret', description: phrase),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final String nom = t.livresClasse.titres.priere;
+      expect(contientArabe(nom), isTrue);
+      for (final Key vue in <Key>[ClesDocuments.grille, ClesDocuments.liste]) {
+        await tester.tap(find.byKey(vue));
+        await tester.pumpAndSettle();
+        expect(find.text('La prière'), findsNothing);
+        expect(find.text('Les gestes.'), findsNothing);
+        expect(find.text(nom), findsOneWidget, reason: '$vue');
+        // Les mots de l'application gardent la police de l'interface.
+        expect(
+          tester.widget<Text>(find.text(nom)).style?.fontFamily,
+          isNot(AppFontFamily.arabeMushaf),
+        );
+        expect(
+          Directionality.of(tester.element(find.text(phrase))),
+          TextDirection.ltr,
+        );
+        // Le debut de la page est a droite : les deux textes y commencent.
+        expect(
+          tester.getRect(find.text(phrase)).right,
+          closeTo(tester.getRect(find.text('Un livret')).right, 0.5),
+        );
+      }
+      await tester.enterText(find.byType(TextField), nom);
+      await tester.pumpAndSettle();
+      expect(_documents(), findsOneWidget);
+      expect(find.byKey(ClesDocuments.document(priere)), findsOneWidget);
+    });
+  });
+
+  group('Bibliotheque : chaque ecran a sa mise en page', () {
+    testWidgets('la liste : une colonne, deux des la tablette ; les '
+        'couvertures : quatre a 1024 ; les livres a venir, jamais un seul a la '
+        'ligne', (WidgetTester tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final double largeur in <double>[390, 600, 768, 1024, 1180, 1440]) {
+        tester.view.physicalSize = Size(largeur, 4000);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          hoteB(
+            surface(),
+            surcharges: surchargesCatalogue(
+              ressources: <LibraryResource>[
+                for (int i = 0; i < 4; i++)
+                  ressource(id: 'r$i', titre: 'Le livre $i'),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        Map<double, int> rangees(Finder f) {
+          final Map<double, int> parHaut = <double, int>{};
+          for (final Element e in f.evaluate()) {
+            final double haut = tester
+                .getTopLeft(find.byWidget(e.widget))
+                .dy
+                .roundToDouble();
+            parHaut[haut] = (parHaut[haut] ?? 0) + 1;
+          }
+          return parHaut;
+        }
+
+        final Finder aVenir = find.byWidgetPredicate(
+          (Widget w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith(
+                'planche-doc-a-venir',
+              ),
+        );
+        await tester.tap(find.byKey(ClesDocuments.grille));
+        await tester.pumpAndSettle();
+        expect(
+          rangees(aVenir).values,
+          largeur < 600 ? <int>[2, 2] : <int>[4],
+          reason: 'grille, $largeur',
+        );
+        expect(
+          rangees(_documents()).values.first,
+          largeur < 768
+              ? 2
+              : largeur < 1024
+              ? 3
+              : 4,
+          reason: 'grille, $largeur',
+        );
+        await tester.tap(find.byKey(ClesDocuments.liste));
+        await tester.pumpAndSettle();
+        final int colonnes = largeur < 768 ? 1 : 2;
+        expect(rangees(_documents()).values.toSet(), <int>{
+          colonnes,
+        }, reason: 'liste, $largeur');
+        expect(rangees(aVenir).values.toSet(), <int>{
+          colonnes,
+        }, reason: 'liste, $largeur');
+      }
+    });
+  });
+
+  group('Bibliotheque : les livres a venir', () {
+    testWidgets('comme chez l eleve : apres les documents ; un appui dit qu '
+        'ils se preparent, et rien d autre', (WidgetTester tester) async {
+      fenetreHaute(tester);
+      int choisis = 0;
+      await tester.pumpWidget(
+        hoteB(
+          surface(
+            onChoisir: (LibraryResource _, ContentPosition? _) => choisis++,
+          ),
+          surcharges: surchargesCatalogue(
+            ressources: <LibraryResource>[
+              ressource(id: 'r1', titre: 'Un'),
+              ressource(id: 'r2', titre: 'Deux', rayon: codeRayonPlusLoin),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final c = t.apprendre.bibliotheque;
+      for (final Key vue in <Key>[ClesDocuments.grille, ClesDocuments.liste]) {
+        await tester.tap(find.byKey(vue));
+        await tester.pumpAndSettle();
+        expect(find.text(c.rayonCours), findsOneWidget);
+        expect(find.text(c.rayonPlusLoin), findsOneWidget);
+        double haut(Finder f) => tester.getTopLeft(f).dy;
+        final double cours = haut(find.text(c.rayonCours));
+        final double plusLoin = haut(find.text(c.rayonPlusLoin));
+        final double un = haut(find.byKey(ClesDocuments.document('r1')));
+        final double deux = haut(find.byKey(ClesDocuments.document('r2')));
+        expect(cours < un && un < plusLoin && plusLoin < deux, isTrue);
+        for (final String age in <String>[
+          'enfants',
+          'jeunes',
+          'adultes',
+          'familles',
+        ]) {
+          expect(haut(_aVenir(age)) >= deux, isTrue, reason: '$vue, $age');
+        }
+        await tester.tap(_aVenir('familles'));
+        await tester.pump();
+        expect(
+          ProviderScope.containerOf(
+            tester.element(find.byType(SurfaceBibliotheque)),
+          ).read(avisEphemereProvider),
+          c.aVenir.phrase,
+        );
+        await tester.pumpAndSettle(const Duration(seconds: 1));
+        expect(choisis, 0);
+      }
+    });
+
+    testWidgets('ni dans une recherche, ni dans la salle', (
+      WidgetTester tester,
+    ) async {
+      fenetreHaute(tester);
+      final List<LibraryResource> un = <LibraryResource>[
+        ressource(id: 'r1', titre: 'Alphabet arabe'),
+      ];
+      await tester.pumpWidget(
+        hoteB(surface(), surcharges: surchargesCatalogue(ressources: un)),
+      );
+      await tester.pumpAndSettle();
+      expect(_aVenir('enfants'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Alphabet');
+      await tester.pumpAndSettle();
+      expect(_documents(), findsOneWidget);
+      expect(_aVenir('enfants'), findsNothing);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        hoteB(
+          surface(contexte: ContexteDecouverte.enClasse),
+          surcharges: surchargesCatalogue(ressources: un),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Alphabet arabe'), findsOneWidget);
+      expect(_aVenir('enfants'), findsNothing);
+      expect(find.text(t.apprendre.bibliotheque.rayonPlusLoin), findsNothing);
+    });
   });
 
   group('Bibliotheque : recherche et filtres', () {
@@ -174,6 +458,10 @@ void main() {
       ressource(id: 'r1', titre: 'Alphabet arabe', type: TypeRessource.lecon),
       ressource(id: 'r2', titre: 'Règles du meem', type: TypeRessource.pdf),
       ressource(id: 'r3', titre: 'Le Coran', type: TypeRessource.quran),
+    ];
+    List<LibraryResource> avecUnAudio() => <LibraryResource>[
+      ...trois(),
+      ressource(id: 'r4', titre: 'Les lettres', type: TypeRessource.audio),
     ];
 
     testWidgets('une recherche sans resultat propose de tout reafficher', (
@@ -193,12 +481,12 @@ void main() {
         find.text(t.tc.bibliotheque.aucunResultat.message),
         findsOneWidget,
       );
-      expect(find.byType(CarteRessource), findsNothing);
+      expect(_documents(), findsNothing);
 
       await tester.tap(find.text(t.tc.bibliotheque.effacerRecherche).last);
       await tester.pumpAndSettle();
 
-      expect(find.byType(CarteRessource), findsNWidgets(3));
+      expect(_documents(), findsNWidgets(3));
     });
 
     testWidgets('une recherche accentuee trouve sans accent', (
@@ -214,25 +502,61 @@ void main() {
       await tester.enterText(find.byType(TextField), 'regles');
       await tester.pumpAndSettle();
 
-      expect(find.byType(CarteRessource), findsOneWidget);
+      expect(_documents(), findsOneWidget);
       expect(find.text('Règles du meem'), findsOneWidget);
     });
 
-    testWidgets('un filtre de type restreint la liste', (
-      WidgetTester tester,
-    ) async {
+    testWidgets('un filtre de type restreint la liste, un second geste le '
+        'relache', (WidgetTester tester) async {
       fenetreHaute(tester);
 
       await tester.pumpWidget(
-        hoteB(surface(), surcharges: surchargesCatalogue(ressources: trois())),
+        hoteB(
+          surface(),
+          surcharges: surchargesCatalogue(ressources: avecUnAudio()),
+        ),
       );
       await tester.pumpAndSettle();
+      final c = t.apprendre.bibliotheque.type;
+      Finder puce(String nom) => find.widgetWithText(FilterPill, nom);
 
-      await tester.tap(find.text(t.tc.bibliotheque.type.pdf).first);
+      await tester.tap(puce(c.audio));
       await tester.pumpAndSettle();
+      expect(_documents(), findsOneWidget);
+      expect(find.text('Les lettres'), findsOneWidget);
 
-      expect(find.byType(CarteRessource), findsOneWidget);
-      expect(find.text('Règles du meem'), findsOneWidget);
+      await tester.tap(puce(c.audio));
+      await tester.pumpAndSettle();
+      expect(_documents(), findsNWidgets(4));
+
+      // « Document » : tout ce qui n'est ni un son, ni une video, ni un lien.
+      await tester.tap(puce(c.document));
+      await tester.pumpAndSettle();
+      expect(_documents(), findsNWidgets(3));
+      expect(find.text('Les lettres'), findsNothing);
+    });
+
+    testWidgets('un filtre qui ne peut rien changer n est pas offert', (
+      WidgetTester tester,
+    ) async {
+      fenetreHaute(tester);
+      await tester.pumpWidget(
+        hoteB(
+          surface(),
+          surcharges: surchargesCatalogue(
+            ressources: trois(),
+            etats: <String, EtatOffline>{
+              for (final String id in <String>['r1', 'r2', 'r3'])
+                id: EtatOffline.indisponible,
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Trois documents, tous d'une sorte, aucun a garder sur l'appareil.
+      expect(find.byType(FilterPill), findsNothing);
+      expect(find.byType(MenuFiltre<EtatOffline>), findsNothing);
+      expect(find.byKey(ClesDocuments.grille), findsOneWidget);
     });
   });
 
@@ -253,18 +577,29 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(CarteRessource), findsOneWidget);
-        expect(
-          find.text(t.tc.bibliotheque.message.horsLigneNonTelecharge),
-          findsOneWidget,
-        );
-
-        // Et la carte ne mene nulle part : un geste qui ne peut pas aboutir
-        // n'est pas offert.
-        final CarteRessource carte = tester.widget<CarteRessource>(
-          find.byType(CarteRessource),
-        );
-        expect(carte.onPress, isNull);
+        // En grille comme en liste, et le document ne mene nulle part : un
+        // geste qui ne peut pas aboutir n'est pas offert.
+        for (final Key vue in <Key>[
+          ClesDocuments.grille,
+          ClesDocuments.liste,
+        ]) {
+          await tester.tap(find.byKey(vue));
+          await tester.pumpAndSettle();
+          expect(_documents(), findsOneWidget);
+          expect(
+            find.text(t.tc.bibliotheque.message.horsLigneNonTelecharge),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: _documents(),
+              matching: find.byWidgetPredicate(
+                (Widget w) => w is Pressable && w.onPress != null,
+              ),
+            ),
+            findsNothing,
+          );
+        }
       },
     );
 
@@ -286,7 +621,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(CarteRessource));
+      await tester.tap(_documents());
       await tester.pumpAndSettle();
 
       expect(choisie?.id, 'r1');
@@ -314,15 +649,127 @@ void main() {
 
       // La liste est paresseuse : sans cela, 400 couvertures seraient peintes
       // pour un ecran qui en montre six.
-      final int construites = tester
-          .widgetList<CarteRessource>(find.byType(CarteRessource))
-          .length;
-      expect(construites, greaterThan(0));
-      expect(construites, lessThan(40));
+      for (final Key vue in <Key>[ClesDocuments.grille, ClesDocuments.liste]) {
+        await tester.tap(find.byKey(vue));
+        await tester.pumpAndSettle();
+        final int construites = _documents().evaluate().length;
+        expect(construites, greaterThan(0));
+        expect(construites, lessThan(40));
+      }
+    });
+  });
+
+  group('Bibliotheque : le defilement ne refait rien', () {
+    testWidgets('cent documents, dix pas : les memes rangees ; une autre vue, '
+        'une autre largeur ou d autres documents les refont', (
+      WidgetTester tester,
+    ) async {
+      fenetreTelephone(tester);
+      // Seule la place change (le rail se replie) : la page, elle, ne se refait
+      // pas.
+      final ValueNotifier<double> place = ValueNotifier<double>(360);
+      addTearDown(place.dispose);
+      await tester.pumpWidget(
+        hoteB(
+          ValueListenableBuilder<double>(
+            valueListenable: place,
+            builder: (BuildContext _, double l, Widget? page) => Align(
+              alignment: AlignmentDirectional.topStart,
+              child: SizedBox(width: l, child: page),
+            ),
+            child: surface(),
+          ),
+          surcharges: surchargesCatalogue(
+            ressources: List<LibraryResource>.generate(
+              100,
+              (int i) => ressource(id: 'r$i', titre: 'Support $i'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Widget rangees() => tester.widget(find.byType(SliverList));
+      final Finder page = find.byType(CustomScrollView);
+      for (final Key vue in <Key>[ClesDocuments.grille, ClesDocuments.liste]) {
+        final Widget precedentes = rangees();
+        await tester.tap(find.byKey(vue));
+        await tester.pumpAndSettle();
+        if (vue == ClesDocuments.liste) {
+          expect(rangees(), isNot(same(precedentes)));
+        }
+        final Widget avant = rangees();
+        final Set<String> vues = <String>{};
+        for (int pas = 0; pas < 10; pas++) {
+          await tester.drag(page, const Offset(0, -300));
+          await tester.pump();
+          expect(rangees(), same(avant), reason: '$vue, pas $pas');
+          vues.addAll(
+            _documents().evaluate().map((Element e) => '${e.widget.key}'),
+          );
+        }
+        // La page a bien defile.
+        expect(vues.length, greaterThan(8), reason: '$vue');
+        await tester.fling(page, const Offset(0, 6000), 12000);
+        await tester.pumpAndSettle();
+      }
+      final Widget etroites = rangees();
+      place.value = 330;
+      await tester.pumpAndSettle();
+      final Widget larges = rangees();
+      expect(larges, isNot(same(etroites)));
+      await tester.enterText(find.byType(TextField), 'Support 42');
+      await tester.pumpAndSettle();
+      expect(rangees(), isNot(same(larges)));
+      expect(_documents(), findsOneWidget);
     });
   });
 
   group('Fiche : ce qui est possible, et ce qui ne l est pas', () {
+    testWidgets('en arabe, le Coran s y nomme dans la langue de la personne', (
+      WidgetTester tester,
+    ) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      fenetreHaute(tester);
+      await tester.pumpWidget(
+        hoteB(
+          const Directionality(
+            textDirection: TextDirection.rtl,
+            child: DetailRessourcePage(resourceId: 'coran'),
+          ),
+          surcharges: surchargesCatalogue(
+            ressources: <LibraryResource>[
+              ressource(
+                id: 'coran',
+                titre: 'Le Coran',
+                description: 'Le texte entier.',
+                type: TypeRessource.quran,
+              ),
+            ],
+            versions: <String, List<ResourceVersion>>{
+              'coran': <ResourceVersion>[version(id: 'v', resourceId: 'coran')],
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final String nom = t.apprendre.bibliotheque.coran.titre;
+      expect(contientArabe(nom), isTrue);
+      // Une fois sur la couverture, dans la police du Coran ; une fois a cote,
+      // dans celle de l'application.
+      expect(
+        tester
+            .widgetList<Text>(find.text(nom))
+            .where(
+              (Text x) => x.style?.fontFamily != AppFontFamily.arabeMushaf,
+            ),
+        hasLength(1),
+      );
+      expect(find.text(t.apprendre.bibliotheque.coran.edition), findsOneWidget);
+      expect(find.text('Le Coran'), findsNothing);
+      expect(find.text('Le texte entier.'), findsNothing);
+    });
+
     testWidgets('une ressource invisible pour l appelant est expliquee', (
       WidgetTester tester,
     ) async {
@@ -548,6 +995,89 @@ void main() {
           .dy;
 
       expect(yContinuer, lessThan(yGroupe));
+    });
+  });
+
+  // « Rien de gros ne reste colle au-dessus du contenu. Le titre, les filtres et
+  // les explications defilent avec la page » (directeur, 01/11/2026).
+  group('Bibliotheque : le titre defile avec les livres', () {
+    for (final Size ecran in const <Size>[
+      Size(390, 844),
+      Size(768, 1024),
+      Size(1280, 900),
+    ]) {
+      testWidgets('${ecran.width.round()} : il part, il revient a sa place, et '
+          'la page n a qu une barre de defilement', (
+        WidgetTester tester,
+      ) async {
+        tester.view.physicalSize = ecran;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          hoteB(
+            const BibliothequePage(),
+            surcharges: surchargesCatalogue(
+              ressources: List<LibraryResource>.generate(
+                100,
+                (int i) => ressource(id: 'r$i', titre: 'Support $i'),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final Finder titre = find.text(t.tc.bibliotheque.titre);
+        final Rect avant = tester.getRect(titre);
+        expect(avant.top, greaterThan(0));
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+        await tester.pumpAndSettle();
+        // Parti avec la page, et les documents prennent sa place.
+        expect(titre.hitTestable(), findsNothing);
+        expect(
+          _documents().evaluate().map(
+            (Element e) => tester.getRect(find.byWidget(e.widget)).top,
+          ),
+          contains(lessThan(avant.bottom)),
+        );
+        await tester.fling(
+          find.byType(CustomScrollView),
+          const Offset(0, 3000),
+          9000,
+        );
+        await tester.pumpAndSettle();
+        expect(tester.getRect(titre), avant);
+        expect(
+          find.byWidgetPredicate(
+            (Widget w) => w is Scrollable && w.axis == Axis.vertical,
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('sans document, en panne ou pendant le chargement, il est la', (
+      WidgetTester tester,
+    ) async {
+      fenetreTelephone(tester);
+      for (final PortCatalogue? catalogue in <PortCatalogue?>[
+        null,
+        CatalogueEnEchec(),
+      ]) {
+        await tester.pumpWidget(
+          hoteB(
+            const BibliothequePage(),
+            surcharges: surchargesCatalogue(catalogue: catalogue),
+          ),
+        );
+        await tester.pump();
+        expect(find.text(t.tc.bibliotheque.titre), findsOneWidget);
+        await tester.pumpAndSettle();
+        expect(
+          find.text(t.tc.bibliotheque.titre).hitTestable(),
+          findsOneWidget,
+        );
+        await tester.pumpWidget(const SizedBox());
+      }
     });
   });
 

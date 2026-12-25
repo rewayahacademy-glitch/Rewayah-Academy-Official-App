@@ -14,55 +14,15 @@ import 'package:rewayah_academy/features/fiche_groupe/sourates_classe.dart';
 import '../support/demo/enseignant_demo.dart';
 import 'outil_capture.dart';
 
-const List<(int, String)> _bases = <(int, String)>[
-  (1, 'Al-Fatiha'),
-  (114, 'An-Nas'),
-  (113, 'Al-Falaq'),
-  (112, 'Al-Ikhlas'),
-  (111, 'Al-Masad'),
-  (110, 'An-Nasr'),
-  (109, 'Al-Kafirun'),
-  (108, 'Al-Kawthar'),
-  (107, "Al-Ma'un"),
-  (106, 'Quraysh'),
-  (105, 'Al-Fil'),
-  (104, 'Al-Humaza'),
-  (103, "Al-'Asr"),
-  (102, 'At-Takathur'),
-  (101, "Al-Qari'a"),
-  (100, "Al-'Adiyat"),
-  (99, 'Az-Zalzalah'),
-];
-
-const List<String> _basesArabe = <String>[
-  'الفاتحة',
-  'الناس',
-  'الفلق',
-  'الإخلاص',
-  'المسد',
-  'النصر',
-  'الكافرون',
-  'الكوثر',
-  'الماعون',
-  'قريش',
-  'الفيل',
-  'الهمزة',
-  'العصر',
-  'التكاثر',
-  'القارعة',
-  'العاديات',
-  'الزلزلة',
+/// Les dix-sept sourates des bases, dans l'ordre d'etude.
+const List<int> _bases = <int>[
+  1, 114, 113, 112, 111, 110, 109, 108, 107, //
+  106, 105, 104, 103, 102, 101, 100, 99,
 ];
 
 List<SourateBases> _sourates() => <SourateBases>[
-  for (int i = 0; i < _bases.length; i++)
-    SourateBases(
-      ordre: i + 1,
-      numero: _bases[i].$1,
-      nom: _bases[i].$2,
-      nomArabe: _basesArabe[i],
-      validee: i < 3,
-    ),
+  for (final (int i, int numero) in _bases.indexed)
+    SourateBases(ordre: i + 1, numero: numero, validee: i < 3),
 ];
 
 void main() {

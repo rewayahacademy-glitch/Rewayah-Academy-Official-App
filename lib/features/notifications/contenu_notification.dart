@@ -10,8 +10,12 @@ import '../../core/calendrier/libelles_calendrier.dart'
     show jourEnMots, moisDepuisCle;
 import '../../core/calendrier/port_calendrier.dart' show jourDepuisSql;
 import '../../core/capacites/notifications_supabase.dart';
+import '../../core/finance/format_montant.dart';
+import '../../core/finance/montant.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
+import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
+import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/magasin/version_magasin.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
@@ -76,8 +80,8 @@ String? changementHeureDepuis(Map<String, dynamic> params, String portee) {
       return null;
     }
     lignes.add((
-      jourAvant: t.commun.dates.jours[j - 1].toLowerCase(),
-      jourApres: t.commun.dates.jours[ja - 1].toLowerCase(),
+      jourAvant: jourDansLaPhrase(j),
+      jourApres: jourDansLaPhrase(ja),
       avant: avant,
       apres: apres,
     ));
@@ -208,6 +212,16 @@ NotificationContenu contenuNotificationPour(
     if (neutre != null) return NotificationContenu(titre: neutre);
   }
 
+  // Un cours individuel ne se dit jamais « classe ».
+  if (params['format'] == 'individuel') {
+    final NotificationContenu? seul = _coursIndividuel(
+      evenement,
+      params,
+      portee,
+    );
+    if (seul != null) return seul;
+  }
+
   // L'annonce de la direction, son titre et son debut tels que la direction les
   // a ecrits.
   if (evenement == 'annonce_direction') {
@@ -258,6 +272,8 @@ NotificationContenu contenuNotificationPour(
         t.d1ter.notifications.messageEnfant(prenom: prenom),
       _ => t.d1ter.notifications.message,
     },
+    'classe_validee' when params['format'] == 'individuel' =>
+      evenements.coursIndividuelPret,
     'classe_validee' => evenements.classeValidee,
     'enseignant_affecte' => selonPortee(
       soi: evenements.enseignantAffecteSoi,
@@ -271,6 +287,8 @@ NotificationContenu contenuNotificationPour(
       portee,
       '${params['eleve_prenom'] ?? ''}'.trim(),
     )) {
+      ('soi', _) when params['format'] == 'individuel' =>
+        evenements.toutEstPretSoiIndividuel,
       ('soi', _) => evenements.toutEstPretSoi,
       (_, final String prenom) when prenom.isNotEmpty =>
         evenements.toutEstPretPour(prenom: prenom),
@@ -367,15 +385,23 @@ NotificationContenu contenuNotificationPour(
           ? t.snt.notifications.seanceReportee
           : t.snt.notifications.seanceReporteeQuand(quand: quand),
     // La nouvelle date d'une seance reportee est fixee (famille, eleve,
-    // enseignant) ; la direction, relancee quand l'application n'a trouve aucun
-    // moment libre.
+    // enseignant). Tant que personne ne l'a fixee a temps, l'enseignant de la
+    // classe et la direction sont relances ; la famille ne l'est jamais.
     'seance_reportee_fixee' =>
       quand == null
           ? t.h18.notifications.fixee
           : t.h18.notifications.fixeeQuand(quand: quand),
-    'seance_reportee_sans_date' => switch ('${params['classe'] ?? ''}'.trim()) {
-      '' => t.h18.notifications.sansDate,
-      final String classe => t.h18.notifications.sansDateClasse(classe: classe),
+    'seance_reportee_sans_date' => switch ((
+      portee,
+      '${params['classe'] ?? ''}'.trim(),
+    )) {
+      ('classe', '') => t.h18.notifications.sansDateEnseignant,
+      ('classe', final String classe) =>
+        t.h18.notifications.sansDateEnseignantClasse(classe: classe),
+      (_, '') => t.h18.notifications.sansDate,
+      (_, final String classe) => t.h18.notifications.sansDateClasse(
+        classe: classe,
+      ),
     },
     'enseignante_absente' =>
       quand == null
@@ -521,7 +547,11 @@ NotificationContenu contenuNotificationPour(
       gestion ? push1.paiementEchoueDirection : push1.paiementEchoue,
     'versement_coordonnees_a_valider' => push1.coordonneesAValider,
     'versement_coordonnees_validees' => push1.coordonneesValidees,
-    'remboursement_demande' => push1.remboursementDemande,
+    // La direction lit la demande ; celui qui a paye, la decision (`etat`).
+    'remboursement_demande' =>
+      portee == 'foyer' || params['etat'] != null
+          ? _remboursementDecide(params)
+          : push1.remboursementDemande,
     // Un remboursement refuse par Stripe apres son envoi ; la direction lit la
     // cause donnee par Stripe (failure_reason).
     'remboursement_echec' => switch (params['cause']) {
@@ -583,6 +613,27 @@ NotificationContenu contenuNotificationPour(
         ? raisonSeanceAnnuleeDepuis(params, portee: portee)
         : null,
   );
+}
+
+/// La decision de la direction, a celui qui a paye. Ni « votre demande » ni
+/// « vous avez demande » : la direction rend aussi d'elle-meme, et l'avis ne le
+/// dit pas. L'argent n'est pas dit arrive : son chemin se lit sur le paiement.
+String _remboursementDecide(Map<String, dynamic> params) {
+  final e = t.notifications.evenements;
+  return switch ((params['etat'], params['montant_mineur'], params['devise'])) {
+    ('acceptee', final int m, final String devise) when m > 0 =>
+      e.remboursementAccepte(montant: formaterMontant(Montant(m, devise))),
+    ('acceptee', _, _) => e.remboursementAccepteSansMontant,
+    // Le motif suit la decision : dans la cloche, une ligne de texte a part
+    // couperait le titre avant le mot « refuse ».
+    ('refusee', _, _) => switch (_texteParam(params, 'motif')) {
+      final String motif => e.remboursementRefuse(
+        motif: motif.replaceAll(RegExp(r'\s+'), ' '),
+      ),
+      null => e.remboursementRefuseSansMotif,
+    },
+    _ => e.inconnu,
+  };
 }
 
 /// Pourquoi une seance annulee, dans la cloche, avec la phrase des ecrans (H26,
@@ -730,6 +781,46 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
     },
     _ => t.notifications.evenements.inconnu,
   };
+}
+
+/// Les avis d'une classe, dits d'un cours individuel ; `null` quand la phrase
+/// ordinaire convient deja. L'enseignant lit avec qui, quels jours et a quelle
+/// heure chez lui, quand le serveur les donne.
+NotificationContenu? _coursIndividuel(
+  String evenement,
+  Map<String, dynamic> params,
+  String portee,
+) {
+  final k = t.notifications.evenements.individuel;
+  final String? creneau = creneauDeNotification(params['creneau']);
+  final String prenom = '${params['eleve_prenom'] ?? ''}'.trim();
+  if ((evenement, portee) case ('enseignant_affecte', 'classe')) {
+    return NotificationContenu(
+      titre: k.confie,
+      texte: creneau == null || prenom.isEmpty
+          ? creneau
+          : k.confieAvec(prenom: isolerSens(prenom), creneau: creneau),
+    );
+  }
+  // Un changement d'heure du pays a deja sa phrase, qui dit « votre cours ».
+  final String? titre = switch ((evenement, portee)) {
+    ('enseignant_affecte', 'soi') => k.affecteSoi,
+    ('enseignant_affecte', 'foyer') => k.affecteFoyer,
+    ('enseignant_change', 'classe') => k.enseignantChangeEnseignant,
+    ('enseignant_change', _) => k.enseignantChange,
+    ('eleve_inscrit', 'soi') => k.inscritSoi,
+    ('eleve_inscrit', 'foyer') => k.inscritFoyer,
+    ('eleve_inscrit', 'classe') => k.inscritEnseignant,
+    ('eleve_retire', 'soi') => k.retireSoi,
+    ('eleve_retire', 'foyer') => k.retireFoyer,
+    ('eleve_retire', 'classe') => k.retireEnseignant,
+    ('creneau_change', _) when params['motif'] == null => k.creneauChange,
+    ('classe_supprimee', 'soi') => k.arreteSoi,
+    ('classe_supprimee', 'foyer') => k.arreteFoyer,
+    ('classe_supprimee', 'classe') => k.arreteEnseignant,
+    _ => null,
+  };
+  return titre == null ? null : NotificationContenu(titre: titre);
 }
 
 /// « Mardi, jeudi, samedi a 19:00 » depuis le creneau d'une

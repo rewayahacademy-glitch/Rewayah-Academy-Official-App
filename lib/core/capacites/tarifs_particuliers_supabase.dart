@@ -33,29 +33,40 @@ class TarifsParticuliersSupabase implements PortTarifsParticuliers {
   ];
 
   @override
-  Future<void> accorder({
+  Future<TarifParticulier?> accorder({
     required String profilId,
     required NatureTarif nature,
     required DateTime moisFin,
     required String motif,
     int? pourMille,
     Montant? montant,
-  }) => _ecrire('accorder_tarif_particulier', <String, dynamic>{
-    'p_profil': profilId,
-    'p_nature': switch (nature) {
-      NatureTarif.accesOffert => 'acces_offert',
-      NatureTarif.prixSpecial => 'prix_special',
-      NatureTarif.bourse => throw ArgumentError.value(
-        nature,
-        'nature',
-        'une bourse de la politique ne s accorde pas ici',
-      ),
-    },
-    'p_pour_mille': pourMille,
-    'p_montant_mineur': montant?.mineur,
-    'p_mois_fin': _jour(moisFin),
-    'p_motif': motif,
-  });
+  }) async {
+    final Object? ligne = await _ecrire(
+      'accorder_tarif_particulier',
+      <String, dynamic>{
+        'p_profil': profilId,
+        'p_nature': switch (nature) {
+          NatureTarif.accesOffert => 'acces_offert',
+          NatureTarif.prixSpecial => 'prix_special',
+          NatureTarif.bourse => throw ArgumentError.value(
+            nature,
+            'nature',
+            'une bourse de la politique ne s accorde pas ici',
+          ),
+        },
+        'p_pour_mille': pourMille,
+        'p_montant_mineur': montant?.mineur,
+        'p_mois_fin': _jour(moisFin),
+        'p_motif': motif,
+      },
+    );
+    // La remise est enregistree : une ligne illisible n'est pas un echec.
+    try {
+      return tarifParticulierJson(ligne);
+    } on FormatException {
+      return null;
+    }
+  }
 
   @override
   Future<void> retirer({required String profilId, required String motif}) =>
@@ -64,15 +75,16 @@ class TarifsParticuliersSupabase implements PortTarifsParticuliers {
         'p_motif': motif,
       });
 
-  Future<void> _ecrire(String fonction, Map<String, dynamic> params) async {
+  Future<Object?> _ecrire(String fonction, Map<String, dynamic> params) async {
     try {
-      await appelerFinance(_appel, fonction, _dependance, params);
+      return await appelerFinance(_appel, fonction, _dependance, params);
     } on PostgrestException catch (e) {
       final MotifRefusTarif? motif = switch (e.code) {
         '42501' => MotifRefusTarif.droits,
         '22023' || 'P0002' => MotifRefusTarif.invalide,
         'BO002' => MotifRefusTarif.dejaActive,
         'BO003' => MotifRefusTarif.montantTropHaut,
+        'BO004' => MotifRefusTarif.montantTropBas,
         _ => null,
       };
       if (motif == null) rethrow;

@@ -334,12 +334,14 @@
     "seanceNonFacturee": "séance non facturée",
     "raisonEtSuite": "{raison} · {suite}",
     "motifs": {
-      "accesSuspenduEnseignant": "Aucun élève de la classe ne pouvait entrer (accès suspendu)\u00a0: pas de remplacement ni de report.",
-      "accesSuspenduFamille": "L'accès à cette classe était suspendu\u00a0: pas de remplacement ni de report.",
-      "accesSuspenduEnfant": "L'accès à cette classe était fermé\u00a0: il n'y a pas eu de cours. Ton tuteur peut gérer l'accès.",
-      "aucunEleve": "La classe n'avait aucun élève\u00a0: pas de remplacement ni de report.",
+      "accesSuspenduEnseignant": "Aucun élève ne pouvait entrer (accès suspendu)\u00a0: pas de remplacement ni de report.",
+      "accesSuspenduFamille": "L'accès aux cours était suspendu\u00a0: pas de remplacement ni de report.",
+      "accesSuspenduEnfant": "L'accès à tes cours était fermé\u00a0: il n'y a pas eu de cours. Ton tuteur peut gérer l'accès.",
+      "aucunEleve": "Aucun élève n'était inscrit\u00a0: pas de remplacement ni de report.",
       "classeFermee": "La classe est fermée.",
-      "classeFermeeAvec": "La classe est fermée\u00a0: {motif}"
+      "classeFermeeAvec": "La classe est fermée\u00a0: {motif}",
+      "coursArrete": "Le cours individuel est arrêté.",
+      "coursArreteAvec": "Le cours individuel est arrêté\u00a0: {motif}"
     }
   },
   "destructif": {
@@ -2629,6 +2631,7 @@
       "titre": "Soldes et paiements",
       "rechargerPlusieurs": "Payer pour plusieurs profils",
       "rechargerPour": "Payer pour {prenom}",
+      "rechargerMoisPour": "Payer {mois} pour {prenom}",
       "recharger": "Payer",
       "voirDetail": "Voir le détail",
       "voirDetailSemantique": "Voir le détail des finances {dePrenom}",
@@ -2817,6 +2820,8 @@
       "mensualite": "Mensualité",
       "mensualiteValeur": "{montant} / mois",
       "detailTitre": "Détail de la mensualité",
+      "moisPaye": "Mois {deMois}\u00a0: payé",
+      "moisRien": "Mois {deMois}\u00a0: rien à payer",
       "tarifEnfant": "Tarif enfant",
       "tarifAdulte": "Tarif adulte",
       "remiseRang": "Remise familiale",
@@ -2829,6 +2834,7 @@
       "avoir": "Avoir",
       "taxe": "Taxe applicable",
       "total": "Total à financer",
+      "totalPaye": "Payé",
       "regulariserTitre": "Accès à régulariser",
       "aFinancerTitre": "Prochaine période à financer",
       "expireTitre": "Accès expiré",
@@ -4914,8 +4920,7 @@
     "decision": {
       "verifierResultat": "Vérifier le résultat",
       "dejaTraite": "Ce dossier a déjà été traité.",
-      "conflit": "Ce dossier a été traité par un autre membre de l'équipe.",
-      "nomComplet": "{prenom} {nom}"
+      "conflit": "Ce dossier a été traité par un autre membre de l'équipe."
     },
     "inscritDepuis(param=jours)": {
       "one": "Inscrit depuis {jours} jour",
@@ -8165,7 +8170,7 @@
         "facPayee": "{montant} pour {mois}, payée",
         "remise": "Remise en cours",
         "prixSpecial": "Prix spécial",
-        "prixSpecialAide": "Fixer un prix réduit pour cet élève. Une raison et un mois de fin sont demandés.",
+        "prixSpecialAide": "Fixer la somme que cet élève paiera chaque mois. Une raison et un mois de fin sont demandés.",
         "exonerer": "Exonérer",
         "exonererAide": "Offrir l'accès\u00a0: plus rien à payer jusqu'au mois choisi. Un accès fermé faute de paiement est rendu tout de suite.",
         "reporter": "Reporter",
@@ -8173,7 +8178,7 @@
         "demander": "Demander maintenant",
         "demanderAide": "Émet la facture du mois et prévient la famille. À utiliser quand le paiement doit arriver avant le premier cours.",
         "retirer": "Retirer la remise",
-        "retirerAide": "Le prix normal s'applique de nouveau.",
+        "retirerAide": "Le prix normal s'applique de nouveau. Vous pouvez ensuite accorder un autre prix ou l'accès offert.",
         "demandeTitre": "Paiement demandé",
         "demandePhrase": "La facture du mois est émise et la famille est prévenue.",
         "rienTitre": "Rien à payer",
@@ -9293,19 +9298,20 @@
         "enregistrer": "Enregistrer le paiement {dePrenom}",
         "annuler": "Annuler",
         "fermer": "Fermer",
-        "rembChargement": "Lecture des paiements…",
         "rembAucun": "Aucun paiement à rembourser pour cet élève.",
+        "rembRienMaintenant": "Rien à rendre pour l'instant\u00a0: un paiement est déjà rendu, en cours de remboursement, ou contesté auprès de la banque.",
         "rembErreur": "Le remboursement n'a pas pu être confirmé. Réessayez\u00a0: il ne partira qu'une fois.",
-        "rembRefusePhrase": "Le prestataire de paiement l'a refusé\u00a0: rien n'est parti. Vous pouvez réessayer.",
-        "rembRefuseTitre": "Remboursement refusé",
+        "rembRefusePhrase": "Le prestataire de paiement l'a refusé, ou sa réponse n'est pas arrivée. Rouvrez «\u00a0Rembourser\u00a0» dans quelques minutes\u00a0: ce qui est déjà rendu y sera compté.",
+        "rembRefuseTitre": "Remboursement non confirmé",
         "rembEnvoyePhrase": "Il apparaîtra au solde de l'élève quand le prestataire de paiement l'aura confirmé.",
         "rembEnvoyeTitre": "Remboursement envoyé",
         "rembConfirmer": "Rembourser {montant}",
         "rembOui": "Oui, rembourser",
         "rembSansRetour": "L'argent part chez le prestataire de paiement, et ce remboursement ne s'annule pas.",
         "rembQuestion": "Rembourser {montant} à {prenom}\u00a0?",
-        "rembRien": "Rien à rendre sur ce paiement.",
-        "rembRegleGarantie": "Premier mois payé pour une demande de créneau, jamais utilisé\u00a0: il est rendu en entier.",
+        "rembRegleGarantie": "Premier mois payé pour une demande de créneau, jamais utilisé\u00a0: vous pouvez le rendre en entier.",
+        "rembRegleInutilise": "Cet argent n'a encore payé aucun mois commencé. S'il était prévu pour un mois à venir, ce mois redeviendra à payer.",
+        "rembReglePasServi": "Cet argent n'a pas encore servi\u00a0: vous pouvez le rendre en entier.",
         "rembReglePrepaiement": "Formule payée d'avance\u00a0: les mois commencés sont dus au prix mensuel normal, sans remise\u00a0; le reste est rendu.",
         "rembRegleDelai(param=jours)": {
           "one": "Payé il y a moins d'un jour\u00a0: on rend ce qui a été payé, moins les séances suivies.",
@@ -9343,21 +9349,27 @@
       },
       "tarifs": {
         "titre": "Accès offerts et prix spéciaux",
-        "phrase": "Un accès offert (rien à payer) ou un prix spécial (une réduction ou un prix par mois) s'accorde à un élève jusqu'au mois que vous choisissez, avec sa raison. Ouvrez un élève dans la liste ci-dessous, puis «\u00a0Accès offert ou prix spécial\u00a0». La facture du mois en tient compte.",
+        "phrase": "Un accès offert (rien à payer) ou un prix spécial (un prix par mois ou une réduction en\u00a0%) s'accorde à un élève jusqu'au mois que vous choisissez, avec sa raison. Ouvrez un élève dans la liste ci-dessous, puis «\u00a0Accès offert ou prix spécial\u00a0». La facture du mois en tient compte.",
         "vide": "Aucun accès offert ni prix spécial pour l'instant.",
         "accorder": "Accès offert ou prix spécial",
         "feuilleTitre": "Accès offert ou prix spécial pour {prenom}",
         "choixOffert": "Accès offert",
         "choixPrix": "Prix spécial",
         "offertAide": "{prenom} n'a rien à payer jusqu'à la fin du mois choisi. Son accès s'ouvre tout de suite.",
+        "dejaPhrase": "{prenom} a déjà cette remise. Retirez-la avant d'en accorder une autre.",
         "reduction": "Réduction (%)",
         "reductionAide": "Un nombre entier de 1 à 99. Le reste du prix se paie comme d'habitude.",
         "erreurReduction": "Entrez un nombre entier de 1 à 99.",
-        "choixPourcentage": "En pourcentage",
+        "choixPourcentage": "Réduction en\u00a0%",
         "choixMontant": "Prix par mois",
         "montant": "Prix par mois, hors taxes ({devise})",
         "montantAide": "Le prix que la famille paie chaque mois, hors taxes. Il doit être inférieur au prix normal de l'élève.",
+        "deviseTitre": "La devise des prix n'a pas pu être lue",
+        "devisePhrase": "Cela vient souvent de la connexion. Réessayez, ou choisissez «\u00a0Réduction en\u00a0%\u00a0».",
         "erreurMontant": "Entrez un montant supérieur à 0, par exemple 40 ou 42,50.",
+        "apercuMontant": "{prenom} paiera {montant} par mois, hors taxes, jusqu'à fin {mois}.",
+        "apercuReduction": "{prenom} paiera {reste}\u00a0% de son prix normal, jusqu'à fin {mois}.",
+        "apercuEntree": "Le mois de son entrée en classe peut coûter moins\u00a0: seules les séances qui restent se paient.",
         "moisFin": "Jusqu'à la fin de",
         "raison": "Raison",
         "raisonAide": "Elle reste dans le journal de la direction.",
@@ -9367,12 +9379,13 @@
         "valeurPrix": "Moins {pourcent} % jusqu'à fin {mois}",
         "valeurMontant": "{montant} par mois jusqu'à fin {mois}",
         "faitTitre": "C'est accordé",
-        "faitPhrase": "La facture {dePrenom} en tient compte à partir de ce mois.",
+        "faitPhrase": "{valeur}. Une facture déjà payée ne change pas. Une facture à payer est refaite seulement si elle baisse.",
         "refusTitre": "Rien n'a été accordé",
         "refusDroits": "Seule la direction accorde un accès offert ou un prix spécial.",
         "refusInvalide": "Une valeur a été refusée\u00a0: vérifiez la réduction, le mois et la raison.",
         "refusDejaActive": "{prenom} a déjà un accès offert, un prix spécial ou une bourse. Retirez-le d'abord.",
         "refusMontant": "Ce prix n'est pas inférieur au prix normal {dePrenom}. Entrez un prix plus bas, ou choisissez «\u00a0Accès offert\u00a0».",
+        "refusTropBas": "Le mois coûterait trop peu pour être payé par carte. Entrez un prix plus haut ou une réduction plus petite, ou choisissez «\u00a0Accès offert\u00a0».",
         "inconnuTitre": "Réponse non reçue",
         "inconnuPhrase": "Nous ne savons pas si c'est enregistré. Rouvrez la liste avant de réessayer.",
         "retirerTitre": "Retirer pour {prenom}",
@@ -9650,6 +9663,7 @@
         "qDetail": "Juz ou sourates",
         "qObjectif": "Objectif de l'apprenant",
         "qDepart": "Point de départ",
+        "qFormat": "Classe ou cours individuel",
         "qLangue": "Langue des explications",
         "qLangueSecours": "Langue de secours",
         "qChemin": "Votre chemin",
@@ -11280,6 +11294,25 @@
       "pauseRepondueRefuseeAdulte": "Votre pause d'un mois pour {mois} n'est pas acceptée. Le motif est dans l'application.",
       "demandeRecue": "Une nouvelle demande de créneau a été reçue.",
       "demandePresentation": "Une demande de présentation standard a été reçue.",
+      "coursIndividuelPret": "Un enseignant est trouvé\u00a0: votre cours individuel est prêt.",
+      "individuel": {
+        "confie": "Un cours individuel vous est confié.",
+        "confieAvec": "{prenom} · {creneau}",
+        "affecteSoi": "Un enseignant est affecté à votre cours individuel.",
+        "affecteFoyer": "Un enseignant est affecté au cours individuel d'un élève de votre foyer.",
+        "enseignantChange": "L'enseignant du cours individuel a changé.",
+        "enseignantChangeEnseignant": "L'enseignant d'un de vos cours individuels a changé.",
+        "inscritSoi": "Vous êtes inscrit à un cours individuel.",
+        "inscritFoyer": "Un élève de votre foyer est inscrit à un cours individuel.",
+        "inscritEnseignant": "Un élève est inscrit à un de vos cours individuels.",
+        "retireSoi": "Vous ne suivez plus ce cours individuel.",
+        "retireFoyer": "Un élève de votre foyer ne suit plus son cours individuel.",
+        "retireEnseignant": "Un élève ne suit plus un de vos cours individuels.",
+        "creneauChange": "L'horaire du cours individuel a changé.",
+        "arreteSoi": "Votre cours individuel est arrêté.",
+        "arreteFoyer": "Le cours individuel d'un élève de votre foyer est arrêté.",
+        "arreteEnseignant": "Un de vos cours individuels est arrêté."
+      },
       "classeValidee": "La classe est prête.",
       "enseignantAffecte": "Un enseignant a été affecté à la classe.",
       "demandeClose": "Une demande de créneau a été clôturée.",
@@ -11294,10 +11327,14 @@
       "accesSuspenduPaiement": "Un accès est suspendu\u00a0: le paiement du mois n'est pas reçu.",
       "accesRetabliPaiement": "L'accès est rétabli\u00a0: le paiement est reçu.",
       "paiementRecu": "Le paiement est reçu. Le solde est à jour.",
-      "accesSuspenduRemboursement": "Un accès est suspendu\u00a0: un paiement a été remboursé, le mois n'est plus payé.",
+      "accesSuspenduRemboursement": "Votre mois est remboursé\u00a0: l'accès est suspendu.",
       "accesSuspenduLitige": "Un accès est suspendu\u00a0: un paiement est contesté auprès de la banque.",
       "remboursementEffectue": "Un remboursement est fait. Le solde est à jour.",
       "remboursementEffectueDirection": "Un remboursement a été fait à une famille.",
+      "remboursementAccepte": "Remboursement de {montant} accepté.",
+      "remboursementAccepteSansMontant": "Remboursement accepté.",
+      "remboursementRefuse": "Remboursement refusé\u00a0: {motif}",
+      "remboursementRefuseSansMotif": "Remboursement refusé.",
       "litigeOuvert": "Un paiement est contesté auprès de la banque. L'accès est suspendu pendant l'examen.",
       "litigeOuvertDirection": "Une famille conteste un paiement auprès de sa banque.",
       "litigeClosGagne": "La contestation est close\u00a0: la banque a donné raison à l'académie.",
@@ -11306,12 +11343,13 @@
       "enseignantAffecteSoi": "Un enseignant a été affecté à votre classe.",
       "toutEstPret": "Tout est prêt\u00a0: consultez le suivi de votre demande.",
       "toutEstPretSoi": "Tout est prêt\u00a0: votre classe, votre enseignant et votre premier cours sont confirmés.",
+      "toutEstPretSoiIndividuel": "Tout est prêt\u00a0: votre cours individuel, votre enseignant et votre première séance sont confirmés.",
       "toutEstPretPour": "Tout est prêt pour {prenom}\u00a0: consultez le suivi de la demande.",
       "enseignantAffecteClasse": "Une classe vous est confiée.",
       "remplacementPrisQuand": "La séance du {quand} sera assurée par un enseignant remplaçant.",
       "remplacementConfie": "Une séance vous est confiée en remplacement.",
       "remplacementConfieQuand": "La séance du {quand} vous est confiée en remplacement.",
-      "remplacementConfieMaintenant": "La séance vous est confiée\u00a0: entrez dans la salle maintenant, la classe vous attend.",
+      "remplacementConfieMaintenant": "La séance vous est confiée\u00a0: entrez dans la salle maintenant, le cours a commencé.",
       "classeCreee": "Une classe vient d'être créée.",
       "classeCreeeSoi": "Votre classe est créée. Son horaire est dans l'application.",
       "classeCreeeFoyer": "Une classe est créée pour un élève de votre foyer.",
@@ -11353,8 +11391,8 @@
         "other": "Vous n'êtes pas dans la salle. Entrez dans les {minutes} minutes\u00a0: sans cela, vous perdez l'accès à la séance de ce jour."
       },
       "remplacementPreAlerte": "Un remplacement se prépare\u00a0: un enseignant n'est pas encore dans sa salle. Déclarez-vous prêt dans Remplacements.",
-      "remplacementInutile": "Le remplacement n'est plus nécessaire\u00a0: l'enseignant de la classe est arrivé. Merci d'avoir été prêt.",
-      "titulaireEnRetard": "L'enseignant de la classe n'est pas dans la salle. L'académie cherche un remplaçant\u00a0: restez dans la salle.",
+      "remplacementInutile": "Le remplacement n'est plus nécessaire\u00a0: l'enseignant du cours est arrivé. Merci d'avoir été prêt.",
+      "titulaireEnRetard": "L'enseignant n'est pas dans la salle. L'académie cherche un remplaçant\u00a0: restez dans la salle.",
       "titulaireEnRetardDirection": "Un enseignant n'est pas dans sa salle. Un remplaçant est recherché\u00a0: voir le planning.",
       "remplacantArrive": "Un remplaçant arrive\u00a0: restez dans la salle.",
       "classeSupprimee": "La classe est fermée.",
@@ -11537,7 +11575,7 @@
       "heureDe": "Heure {deVille}",
       "heureAppareil": "Heure de cet appareil",
       "dateEtFuseau": "{date} · {fuseau}",
-      "heureClasse": "Heure de la classe\u00a0: {heure} {ville}",
+      "heureClasse": "Heure du cours\u00a0: {heure} {ville}",
       "seanceTerminee": "Séance terminée",
       "seanceAnnulee": "Cette séance n'aura pas lieu.",
       "seanceNonTenue": "Cette séance n'a pas pu se tenir.",
@@ -11594,7 +11632,10 @@
         "salleOuverte": "Salle ouverte",
         "dansMinutes": "Dans {minutes} min",
         "dansHeures": "Dans {heures} h {minutes}",
-        "dansJours": "Dans {jours} j",
+        "dansJours(param=jours)": {
+          "one": "Dans {jours} j",
+          "other": "Dans {jours} j"
+        },
         "prevue": "Séance prévue",
         "annulee": "Séance annulée",
         "nonTenue": "Séance non tenue",
@@ -13078,7 +13119,7 @@
       "horloges": {
         "votreHeure": "Votre heure",
         "chezEnseignant": "Chez {nomme}",
-        "heureGroupe": "Heure de la classe",
+        "heureGroupe": "Heure du cours",
         "heureMecque": "Heure de La Mecque",
         "apercuClasse": "À l'heure de La Mecque, la classe aura lieu le {jour} à {heure}.",
         "apercuOuEnseignant": "Chez l'enseignant ({ville})",
@@ -13352,6 +13393,122 @@
           "marquePages": "Signets"
         }
       },
+      "nomsSourates": [
+        "Al-Fatiha",
+        "Al-Baqara",
+        "Âl 'Imrân",
+        "An-Nisâ'",
+        "Al-Mâ'ida",
+        "Al-An'âm",
+        "Al-A'râf",
+        "Al-Anfâl",
+        "At-Tawba",
+        "Yûnus",
+        "Hûd",
+        "Yûsuf",
+        "Ar-Ra'd",
+        "Ibrâhîm",
+        "Al-Hijr",
+        "An-Nahl",
+        "Al-Isrâ'",
+        "Al-Kahf",
+        "Maryam",
+        "Tâ-Hâ",
+        "Al-Anbiyâ'",
+        "Al-Hajj",
+        "Al-Mu'minûn",
+        "An-Nûr",
+        "Al-Furqân",
+        "Ash-Shu'arâ'",
+        "An-Naml",
+        "Al-Qasas",
+        "Al-'Ankabût",
+        "Ar-Rûm",
+        "Luqmân",
+        "As-Sajda",
+        "Al-Ahzâb",
+        "Saba'",
+        "Fâtir",
+        "Yâ-Sîn",
+        "As-Sâffât",
+        "Sâd",
+        "Az-Zumar",
+        "Ghâfir",
+        "Fussilat",
+        "Ash-Shûrâ",
+        "Az-Zukhruf",
+        "Ad-Dukhân",
+        "Al-Jâthiya",
+        "Al-Ahqâf",
+        "Muhammad",
+        "Al-Fath",
+        "Al-Hujurât",
+        "Qâf",
+        "Adh-Dhâriyât",
+        "At-Tûr",
+        "An-Najm",
+        "Al-Qamar",
+        "Ar-Rahmân",
+        "Al-Wâqi'a",
+        "Al-Hadîd",
+        "Al-Mujâdila",
+        "Al-Hashr",
+        "Al-Mumtahana",
+        "As-Saff",
+        "Al-Jumu'a",
+        "Al-Munâfiqûn",
+        "At-Taghâbun",
+        "At-Talâq",
+        "At-Tahrîm",
+        "Al-Mulk",
+        "Al-Qalam",
+        "Al-Hâqqa",
+        "Al-Ma'ârij",
+        "Nûh",
+        "Al-Jinn",
+        "Al-Muzzammil",
+        "Al-Muddaththir",
+        "Al-Qiyâma",
+        "Al-Insân",
+        "Al-Mursalât",
+        "An-Naba'",
+        "An-Nâzi'ât",
+        "'Abasa",
+        "At-Takwîr",
+        "Al-Infitâr",
+        "Al-Mutaffifîn",
+        "Al-Inshiqâq",
+        "Al-Burûj",
+        "At-Târiq",
+        "Al-A'lâ",
+        "Al-Ghâshiya",
+        "Al-Fajr",
+        "Al-Balad",
+        "Ash-Shams",
+        "Al-Layl",
+        "Ad-Duhâ",
+        "Ash-Sharh",
+        "At-Tîn",
+        "Al-'Alaq",
+        "Al-Qadr",
+        "Al-Bayyina",
+        "Az-Zalzalah",
+        "Al-'Âdiyât",
+        "Al-Qâri'a",
+        "At-Takâthur",
+        "Al-'Asr",
+        "Al-Humaza",
+        "Al-Fîl",
+        "Quraysh",
+        "Al-Mâ'ûn",
+        "Al-Kawthar",
+        "Al-Kâfirûn",
+        "An-Nasr",
+        "Al-Masad",
+        "Al-Ikhlâs",
+        "Al-Falaq",
+        "An-Nâs"
+      ],
       "sommaire": {
         "titre": "Sourates",
         "ici": "Vous êtes ici, page {page}",
@@ -13915,7 +14072,7 @@
       "paiementEchecTitre": "Le paiement n'a pas été confirmé.",
       "paiementEchecPhrase": "Vérifiez avant de réessayer.",
       "paiementIndisponibleTitre": "Paiement pas encore disponible",
-      "paiementIndisponiblePhrase": "Aucun paiement n'a été effectué. Le paiement en ligne n'est pas encore ouvert dans l'application.",
+      "paiementIndisponiblePhrase": "Le paiement en ligne n'est pas encore ouvert dans l'application.",
       "formules": {
         "trimestriel": "{montant} pour 3 mois, payés d'avance",
         "annuel": "{montant} pour 12 mois, payés d'avance"
@@ -13926,8 +14083,17 @@
       "fraisDusRetenus": "Frais dus retenus : {montant}",
       "fraisDusAnnuler": "Ne pas régler les frais dus",
       "montantChangeTitre": "Le montant a changé",
-      "montantChangePhrase": "Une facture ou un mois a changé depuis votre vérification. Rien n'a été payé. Vérifiez à nouveau avant de payer.",
+      "montantChangePhrase": "Une facture ou un mois a changé depuis votre vérification, ou vient d'être payé. Vérifiez à nouveau avant de payer.",
       "montantChangeAction": "Vérifier à nouveau",
+      "montantChangeAJour": "Voici le montant à jour.",
+      "refusTitre": "Ce montant ne peut pas être payé pour l'instant.",
+      "refusPhrase": "Si cela continue, écrivez à la direction\u00a0: elle regardera ce qui bloque.",
+      "refusSessionTitre": "Votre session a expiré.",
+      "refusSessionPhrase": "Reconnectez-vous, puis vérifiez à nouveau avant de payer.",
+      "refusTitulaireTitre": "Ce compte ne peut pas payer pour le foyer.",
+      "refusTitulairePhrase": "Seul le titulaire du foyer peut payer.",
+      "repriseRefusee": "Aucun nouveau paiement n'a été ouvert. Regardez où en est celui-ci avant de payer de nouveau.",
+      "repriseSession": "Reconnectez-vous, puis revenez ici pour voir où en est ce paiement.",
       "explication": {
         "libelleDette": "{montant}\u00a0: ce qui est dû",
         "libelleMois(plural, param=n)": {
@@ -13955,6 +14121,7 @@
           },
           "moisSansDate": "Vous payez un mois, {montant}. Il sera compté dès le début de vos cours.",
           "aucunCreneau": "Aucun paiement n'est possible pour le moment. Choisissez d'abord un créneau\u00a0: vous pourrez payer ensuite.",
+          "rienAPayer": "Rien à payer pour l'instant.",
           "avantPremierMois": "Avant le début des cours, un seul mois peut être payé.",
           "limiteBourse": "Votre tarif particulier s'arrête en {mois}\u00a0: vous pouvez payer jusqu'en {mois}, pas au-delà.",
           "limiteAccesOffert": "Votre accès est offert jusqu'en {mois}\u00a0: rien à payer d'ici là."
@@ -13990,6 +14157,7 @@
           "bourse": "Bourse",
           "prixSpecial": "Prix spécial",
           "accesOffert": "Accès offert",
+          "solde": "Déjà sur le solde",
           "total": "Total à payer"
         },
         "nonAppliquee": {
@@ -14058,7 +14226,7 @@
         "formulaireTitre": "Payez ici, sans quitter l'application",
         "formulairePhrase": "Saisissez vos coordonnées de paiement ci-dessous. Les soldes changent seulement après la confirmation du paiement.",
         "formulaireEchecTitre": "Le formulaire de paiement ne s'est pas affiché.",
-        "formulaireEchecPhrase": "Réessayez dans un instant. Rien n'a été payé par ce formulaire.",
+        "formulaireEchecPhrase": "Réessayez dans un instant.",
         "formulaireSansPayer": "Revenir aux soldes sans payer",
         "preparationTitre": "Paiement en préparation",
         "preparationPhrase": "Vérifiez la répartition avant de payer.",
@@ -14066,6 +14234,7 @@
         "attentePhrase": "Le prestataire de paiement n'a pas encore confirmé. Les soldes ne changent qu'après sa confirmation.",
         "attenteBandeauTitre": "Ne payez pas une seconde fois.",
         "attenteBandeauPhrase": "Ce paiement est peut-être déjà passé. Actualisez dans quelques instants pour voir son état.",
+        "envoyePhrase": "Votre paiement est envoyé. Cette page se met à jour toute seule dès sa confirmation.",
         "confirmeTitre": "Paiement confirmé",
         "confirmePhrase": "Le paiement est confirmé. Les soldes vont être mis à jour.",
         "allocationPhrase": "Mise à jour des soldes...",
@@ -14085,6 +14254,8 @@
         "echecMotif": "Motif",
         "reessayer": "Réessayer",
         "changerMoyen": "Changer de moyen de paiement",
+        "aVerifierTitre": "Votre paiement est à vérifier",
+        "aVerifierPhrase": "Ne payez pas une seconde fois\u00a0: la direction vérifie ce paiement.",
         "annuleTitre": "Paiement annulé",
         "annulePhrase": "Le paiement a été annulé avant sa confirmation. Rien n'a été payé. Vous pouvez recommencer avec la même sélection.",
         "perimeTitre": "Ce paiement n'a pas abouti",
@@ -14094,15 +14265,13 @@
         "horsLigne": "L'état affiché peut avoir changé depuis\u00a0: actualisez dès que la lecture est de nouveau possible.",
         "videTitre": "Aucun paiement à suivre",
         "videPhrase": "Cette adresse ne désigne aucune commande. Revenez aux paiements du foyer pour retrouver vos recharges.",
-        "indisponibleTitre": "Suivi du paiement pas encore disponible",
-        "indisponiblePhrase": "L'état des paiements n'est pas encore disponible dans l'application. Aucun paiement n'a été effectué ici.",
         "lectureEchecTitre": "L'état du paiement n'a pas pu être lu.",
         "lectureEchecPhrase": "Le paiement n'est pas annulé pour autant. Ne payez pas une seconde fois\u00a0: réessayez la lecture."
       },
       "source": {
         "motifs": {
           "paiementRefuse": "Le paiement a été refusé par la banque ou la carte. Rien n'a été prélevé.",
-          "montantIncoherent": "Le montant reçu ne correspond pas au montant demandé. Rien n'a été enregistré\u00a0: la direction vérifie avec le prestataire.",
+          "montantIncoherent": "Le montant reçu ne correspond pas au montant demandé.",
           "sessionExpiree": "La page de paiement a expiré avant le paiement. Rien n'a été prélevé."
         }
       }
@@ -14110,6 +14279,7 @@
     "paiements": {
       "beneficiaires": "Bénéficiaires",
       "recharger": "Payer",
+      "rechargerMois": "Payer {mois}",
       "recapitulatif": "Récapitulatif du foyer\u00a0: {valeur}. Chaque solde reste celui de son bénéficiaire.",
       "bientotEpuise": "Bientôt épuisé",
       "inactif": "Inactif",
@@ -14972,6 +15142,292 @@
       "suspenduPaiementAdulte": "Le paiement du mois n'est pas reçu. Vous ne pouvez plus rejoindre vos séances. Votre espace reste ouvert pour voir votre profil, votre historique et payer.",
       "pastilleSuspendu": "Suspendu",
       "pastilleReactive": "Réactivé"
+    }
+  },
+  "remboursement": {
+    "titre": "Remboursement",
+    "paye": "Payé",
+    "dejaRendu": "Déjà rendu",
+    "eleve": "Élève",
+    "demander": "Demander un remboursement",
+    "colonne": "Paiement",
+    "voirPaiement": "Voir le paiement",
+    "voirPaiementSemantique": "Voir le paiement du {date}",
+    "reponse": "Réponse de la direction",
+    "votreMessage": "Votre message",
+    "classeQuittee": "Cours arrêtés le {date}.",
+    "dernierJour": "Dernier jour des cours\u00a0: {date}.",
+    "pasPayeur": "Seule la personne qui a payé peut demander un remboursement.",
+    "erreur": "Ce qui peut être rendu n'a pas pu être lu. Réessayez.",
+    "erreurSuivi": "Une partie de cette page n'a pas pu être chargée. Réessayez.",
+    "sansDonnees": "Ce qui peut être rendu n'a pas pu être chargé",
+    "journal": {
+      "offert": "Offert par l'académie",
+      "offertAnnule": "Part offerte annulée"
+    },
+    "suivi": {
+      "demandee": "Remboursement demandé le {date}. La direction lit votre demande et décide.",
+      "demandeeMontant": "Remboursement de {montant} demandé le {date}. La direction lit votre demande et décide.",
+      "acceptee": "Demande acceptée le {date}\u00a0: {montant} vous seront rendus sur le moyen de paiement utilisé.",
+      "accepteeSansDate": "Demande acceptée\u00a0: {montant} vous seront rendus sur le moyen de paiement utilisé.",
+      "refusee": "Demande de remboursement refusée le {date}.",
+      "refuseeSansDate": "Demande de remboursement refusée.",
+      "refuseeMotif": "{phrase} {motif}",
+      "effectue": "Remboursement de {montant} effectué le {date}. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.",
+      "effectueSansDate": "Remboursement de {montant} effectué. Il apparaît sur votre relevé sous 5 à 10 jours ouvrés environ, selon votre banque.",
+      "rendu": "Remboursement de {montant} effectué le {date}.",
+      "renduSansDate": "Remboursement de {montant} effectué."
+    },
+    "demande": {
+      "delai": "Jusqu'au {date}, vous pouvez changer d'avis sans donner de raison.",
+      "question": "Que demandez-vous\u00a0?",
+      "attend": "Rien ne change avant la réponse de la direction.",
+      "choisir": "Choisissez d'abord ce que vous demandez.",
+      "envoyee": "Demande envoyée. La direction la lit et décide.",
+      "horsLigne": "Votre demande pourra partir dès que le réseau sera revenu.",
+      "raisons": {
+        "retractation": "J'annule mon inscription, sans donner de raison",
+        "pasCommence": "Aucun cours n'a commencé",
+        "deuxFois": "J'ai payé deux fois",
+        "mauvaiseSomme": "La somme débitée n'est pas la bonne",
+        "arret": "J'arrête les cours",
+        "autre": "Une autre raison"
+      },
+      "prevu": {
+        "retractation(param=n)": {
+          "one": "{montant} prévus par le contrat\u00a0: ce que vous avez payé, moins {n} séance suivie.",
+          "other": "{montant} prévus par le contrat\u00a0: ce que vous avez payé, moins {n} séances suivies."
+        },
+        "retractationEntier": "{montant} prévus par le contrat\u00a0: aucune séance n'a été suivie.",
+        "pasCommence": "{montant} prévus par le contrat\u00a0: le premier mois en entier.",
+        "deuxFois": "{montant} prévus par le contrat\u00a0: le paiement en trop.",
+        "mauvaiseSomme": "{montant} prévus par le contrat\u00a0: la différence avec le prix convenu.",
+        "arret": "{montant} prévus par le contrat\u00a0: les mois payés qui n'ont pas commencé.",
+        "autre": "Écrivez ce qui s'est passé\u00a0: la direction lit, puis décide si une somme est rendue, et si les cours continuent."
+      },
+      "classe": {
+        "sort": "Les cours {dePrenom} s'arrêtent dès que la direction accepte.",
+        "sortMoi": "Vos cours s'arrêtent dès que la direction accepte.",
+        "sortSansClasse": "Une demande de créneau encore ouverte se ferme aussi.",
+        "reste": "Rien ne change pour les cours.",
+        "fin": "Les cours continuent jusqu'au {date}, puis s'arrêtent."
+      },
+      "mot": {
+        "champ": "Votre message à la direction",
+        "requis": "Écrivez quelques mots pour la direction.",
+        "tropLong": "Ce message est trop long\u00a0: {n} caractères au plus."
+      },
+      "boutons": {
+        "quitter": "Demander et arrêter les cours",
+        "arreter": "Demander et arrêter le {date}",
+        "demander": "Demander le remboursement",
+        "envoyer": "Envoyer la demande",
+        "verifier": "Vérifier"
+      },
+      "ailleurs": {
+        "titre": "Ce qui ne s'applique pas à ce paiement",
+        "aide": "Si vous pensez que c'est une erreur, écrivez-le à la direction."
+      },
+      "causes": {
+        "delaiPasse": "Le délai pour changer d'avis a pris fin le {date}.",
+        "delaiPasseSansDate": "Le délai pour changer d'avis est passé.",
+        "coursCommences": "Un cours a déjà eu lieu.",
+        "unSeulPaiement": "Un seul paiement est enregistré.",
+        "paieUnMois": "Ce paiement règle un mois de cours\u00a0: il n'est pas en trop.",
+        "sommeConforme": "La somme débitée est bien le prix convenu.",
+        "moisCommence": "Le mois payé a commencé\u00a0: il n'est pas rendu. Les cours continuent jusqu'au {date}.",
+        "moisCommenceSansDate": "Le mois payé a commencé\u00a0: il n'est pas rendu.",
+        "dejaRendu": "Ce paiement est déjà rendu.",
+        "contestee": "Ce paiement est contesté auprès de la banque, qui retient l'argent\u00a0: rien ne peut être rendu avant sa réponse.",
+        "enRoute": "Un remboursement de ce paiement est déjà en route.",
+        "rienARendre": "Les séances suivies valent déjà ce qui a été payé.",
+        "inconnue": "Cette raison ne vaut pas pour ce paiement."
+      },
+      "jamais": {
+        "seanceManquee": "Une séance manquée",
+        "seanceManqueePhrase": "Elle n'est pas remboursée\u00a0: la place était gardée.",
+        "seanceAnnulee": "Une séance annulée par l'académie",
+        "seanceAnnuleePhrase": "Elle est reportée à une autre date."
+      },
+      "refus": {
+        "introuvable": "Ce paiement n'est plus enregistré. Revenez à la liste de vos paiements.",
+        "indisponible": "Cette demande ne peut pas encore se faire ici. Écrivez à la direction.",
+        "panne": "Votre demande n'a pas été enregistrée. Réessayez dans un moment.",
+        "inconnu": "Nous n'avons pas pu confirmer votre demande. Elle est peut-être déjà enregistrée\u00a0: «\u00a0Vérifier\u00a0» ne l'envoie pas deux fois."
+      }
+    },
+    "direction": {
+      "raisons": {
+        "retractation": "Inscription annulée",
+        "pasCommence": "Aucun cours n'a commencé",
+        "enDouble": "Payé deux fois",
+        "mauvaiseSomme": "La somme débitée n'est pas la bonne",
+        "arret": "Arrêt des cours",
+        "autre": "Une autre raison",
+        "academieArrete": "L'académie arrête les cours",
+        "depart": "L'élève est parti",
+        "nonPrecisee": "Aucune raison notée"
+      },
+      "raisonInconnue": "Cette version de l'application ne connaît pas cette raison. Rechargez l'application pour décider.",
+      "origine": {
+        "famille": "Demandée par la famille le {date}",
+        "direction": "Décidé par la direction, sans demande de la famille",
+        "depart": "Préparée par l'application au départ de l'élève, le {date}"
+      },
+      "message": "Message de la famille",
+      "note": "Note de la direction",
+      "reste": "Reste à rendre, au plus",
+      "seances": "Séances suivies",
+      "conseille": "Somme conseillée",
+      "minimum": "Minimum dû",
+      "dansDelai": "Demandé dans le délai pour changer d'avis.",
+      "calcul": {
+        "suivi": "Ce qui a été payé, moins les séances suivies et les sommes déjà rendues.",
+        "pasCommence": "Tout ce qui reste de ce paiement\u00a0: aucun cours n'a eu lieu.",
+        "enDouble": "Tout ce qui reste de ce paiement\u00a0: il a été fait en trop.",
+        "mauvaiseSomme": "La différence avec le prix convenu, moins les sommes déjà rendues.",
+        "inutilise": "L'argent qui n'a encore payé aucun mois commencé.",
+        "libre": "Le contrat ne prévoit aucune somme ici\u00a0: c'est vous qui choisissez.",
+        "aSaisir": "C'est vous qui choisissez la somme à rendre."
+      },
+      "faits": {
+        "suivies": "Séances suivies ce mois-ci",
+        "manquees": "Séances manquées ce mois-ci",
+        "restantes": "Séances encore prévues ce mois-ci",
+        "aVenir": "Déjà payé pour les mois à venir"
+      },
+      "credit": "Crédit de parrainage\u00a0: {montant} au plus. Il reste au compte et ne se rend pas en argent.",
+      "classe": {
+        "sort": "L'élève quitte sa classe dès que vous confirmez.",
+        "sortSansClasse": "Une demande de créneau encore ouverte se ferme dès que vous confirmez.",
+        "fin": "Les cours continuent jusqu'au {date}, puis l'élève quitte sa classe.",
+        "finDuMois": "Les cours continuent jusqu'à la fin du mois payé, puis l'élève quitte sa classe.",
+        "parti": "L'élève est déjà parti\u00a0: rien ne change pour sa classe."
+      },
+      "choix": {
+        "question": "L'élève garde-t-il sa classe\u00a0?",
+        "questionSansClasse": "L'élève reste-t-il inscrit\u00a0?",
+        "quitte": "L'élève quitte sa classe",
+        "quitteSansClasse": "L'élève s'arrête",
+        "garde": "L'élève garde sa classe",
+        "gardeSansClasse": "L'élève reste inscrit",
+        "rend": "Vous rendez {montant}.",
+        "quitteEffet": "Sa place se libère tout de suite, et aucun mois ne lui est plus demandé.",
+        "quitteEffetSansClasse": "Aucun mois ne lui est plus demandé.",
+        "gardeEffet": "Son accès reste ouvert.",
+        "offert": "L'académie prend {montant} à sa charge\u00a0: le mois commencé reste payé.",
+        "offertSomme": "L'académie prend cette somme à sa charge\u00a0: le mois commencé reste payé.",
+        "aVenir": "{montant} payaient un mois à venir\u00a0: ce mois redeviendra à payer.",
+        "aVenirDAbord": "L'argent rendu vient d'abord du mois à venir, qui redeviendra à payer. Au-delà, l'académie prend la différence à sa charge."
+      },
+      "somme": {
+        "champ": "Somme à rendre",
+        "auPlus": "Au plus {max}.",
+        "entre": "Au moins {min}, au plus {max}."
+      },
+      "motif": {
+        "champ": "Pourquoi rendre plus que la somme conseillée\u00a0?",
+        "champLibre": "Pourquoi rendez-vous cet argent\u00a0?",
+        "prive": "La famille ne lit pas cette phrase."
+      },
+      "reference": {
+        "dAbord": "Ce paiement a été noté à la main. Rendez d'abord l'argent vous-même, puis notez-le ici.",
+        "champ": "Référence du remboursement",
+        "aide": "Le numéro du virement ou du reçu."
+      },
+      "refus": {
+        "champ": "Pourquoi refusez-vous\u00a0?",
+        "lu": "La famille lira cette réponse.",
+        "interdit": "Le contrat donne ce droit à la famille\u00a0: cette demande ne se refuse pas.",
+        "rienARendre": "Il ne reste rien à rendre sur ce paiement. Refusez la demande pour la fermer."
+      },
+      "boutons": {
+        "noter": "Noter le remboursement de {montant}",
+        "noterQuestion": "Noter {montant} rendus à {eleve}\u00a0?",
+        "noterOui": "Oui, l'argent est rendu",
+        "envoyer": "Envoyer le remboursement",
+        "relancer": "Relancer l'envoi",
+        "verifierEnvoi": "Vérifier l'envoi"
+      },
+      "consequence": {
+        "sort": "L'élève quitte sa classe tout de suite.",
+        "garde": "L'élève garde sa classe.",
+        "main": "Ce remboursement s'écrit tout de suite sur le compte de la famille, et il ne s'annule pas."
+      },
+      "etapes": {
+        "acceptee": "Accepté, envoi pas encore confirmé",
+        "accepteePhrase": "Envoyez le remboursement\u00a0: l'argent ne part qu'une fois, même si vous recommencez.",
+        "incertain": "Envoi à vérifier",
+        "incertainPhrase": "La réponse du prestataire de paiement n'est pas arrivée\u00a0: l'argent est peut-être déjà parti. Vérifiez l'envoi\u00a0: s'il n'est pas parti, il partira, une seule fois.",
+        "envoyee": "Remboursement envoyé",
+        "envoyeePhrase": "La famille le verra sur son relevé sous 5 à 10 jours ouvrés environ, selon sa banque.",
+        "remboursee": "Remboursé",
+        "rembourseePhrase": "L'argent est rendu à la famille.",
+        "rembourseeMain": "Rendu hors de l'application, référence {reference}.",
+        "refusee": "Remboursement refusé",
+        "echec": "La banque a refusé l'envoi",
+        "echecPhrase": "L'argent n'est pas arrivé. Relancez l'envoi\u00a0: la famille ne sera remboursée qu'une fois.",
+        "echecSansReste": "L'argent n'est pas arrivé, et il ne reste rien à rendre sur ce paiement."
+      },
+      "pastilles": {
+        "aEnvoyer": "À envoyer",
+        "aVerifier": "À vérifier",
+        "envoye": "Envoyé",
+        "rembourse": "Remboursé",
+        "aRelancer": "À relancer",
+        "pasArrive": "Pas arrivé"
+      },
+      "depart": {
+        "aEnregistrer": "Départ à enregistrer",
+        "phrase": "Son départ n'est pas encore enregistré, car la date est trop loin. Enregistrez-le depuis son dossier, dans les trois mois qui précèdent cette date."
+      },
+      "offert": "Pris en charge par l'académie",
+      "sommeAChoisir": "Somme à choisir",
+      "aTraiter": "Remboursements à traiter",
+      "listeIllisible": "Les demandes de remboursement n'ont pas pu être chargées",
+      "rendre": {
+        "question": "Quelle est la raison\u00a0?",
+        "conseillee": "Somme conseillée\u00a0: {montant}.",
+        "choisirClasse": "Vous décidez si l'élève garde sa classe.",
+        "choisirSansClasse": "Vous décidez si l'élève reste inscrit.",
+        "reste": "{paye} payés, dont {reste} peuvent encore être rendus.",
+        "aLaMain": "Noté à la main",
+        "plusAnciens": "Voir les paiements plus anciens",
+        "demandeOuverte": "Une demande attend déjà votre décision pour ce paiement.",
+        "voirDemande": "Voir la demande",
+        "demandeDecidee": "Cette demande vient d'être décidée. Voici ce qui peut encore être rendu.",
+        "demandeIllisible": "La demande n'a pas pu être ouverte. Réessayez."
+      },
+      "manque": {
+        "raison": "Choisissez d'abord une raison.",
+        "raisonNonApplicable": "Cette raison ne vaut plus pour ce paiement. Choisissez-en une autre.",
+        "mot": "Écrivez pourquoi vous rendez cet argent.",
+        "enCours": "Un remboursement de ce paiement est déjà en route. Attendez sa confirmation avant d'en accorder un autre.",
+        "tropBas": "Le contrat prévoit au moins {montant}. Écrivez cette somme ou plus.",
+        "tropHaut": "Il reste au plus {montant} à rendre sur ce paiement. Écrivez cette somme ou moins.",
+        "plusRien": "Il ne reste plus rien à rendre sur ce paiement.",
+        "somme": "Écrivez la somme à rendre.",
+        "dejaAccorde": "Un remboursement vient d'être accordé sur ce paiement\u00a0: votre décision n'est pas enregistrée. Relisez-le d'abord. S'il faut rendre une autre part, revenez dans quelques minutes.",
+        "classeSeule": "Pour que l'élève quitte seulement sa classe, passez par son dossier.",
+        "pasParti": "L'envoi n'a pas pu se faire cette fois. Réessayez dans un moment\u00a0: l'argent ne partira qu'une fois.",
+        "verification": "La vérification n'a pas abouti. Réessayez dans un moment.",
+        "sommeChangee": "La somme conseillée vient de changer. Vérifiez-la, puis recommencez.",
+        "classe": "Choisissez d'abord ce que devient l'élève.",
+        "reference": "Écrivez la référence du remboursement que vous avez fait.",
+        "demandeEnAttente": "Une demande attend déjà votre décision pour ce paiement. Ouvrez-la pour décider.",
+        "sortie": "L'élève n'a pas pu quitter sa classe\u00a0: rien n'est enregistré. Réglez d'abord sa classe, puis recommencez.",
+        "classeContraire": "Cette raison décide déjà de la classe. Fermez, rouvrez, puis recommencez.",
+        "motif": "Écrivez pourquoi vous rendez plus que la somme conseillée.",
+        "motifRefus": "Écrivez pourquoi vous refusez.",
+        "dejaDecidee": "Cette demande a déjà été décidée\u00a0: voici où elle en est.",
+        "paiementIntrouvable": "Ce paiement n'est plus enregistré. Fermez, puis rouvrez la liste.",
+        "fermee": "Cette demande n'attend plus de décision. Fermez, puis rouvrez la liste.",
+        "tropLong": "Ce texte est trop long\u00a0: {n} caractères au plus.",
+        "acces": "Votre compte ne permet pas ce geste\u00a0: il est réservé à la direction.",
+        "panne": "Rien n'a été enregistré. Réessayez dans un moment.",
+        "indisponible": "Cette décision ne peut pas encore se prendre ici. Rien n'a changé.",
+        "inconnu": "Nous n'avons pas pu confirmer votre décision. Elle est peut-être déjà enregistrée\u00a0: «\u00a0Vérifier\u00a0» ne l'enregistre pas deux fois."
+      }
     }
   },
   "identiteProfil": {
@@ -16858,16 +17314,17 @@
       "detailTitre": "Obligation"
     },
     "validation": {
-      "sousTitre": "Les demandes du Comptable qui attendent la décision d'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.",
+      "sousTitre": "Les demandes qui attendent la décision d'une autre personne habilitée. Celui qui demande ne valide jamais sa propre demande.",
       "aDecider": "À décider",
       "decidees": "Décidées récemment",
       "videTitre": "Rien à valider",
-      "videPhrase": "Les prochaines demandes du Comptable apparaîtront ici.",
+      "videPhrase": "Les prochaines demandes apparaîtront ici.",
       "natures": {
         "payoutSensible": "Paiement sensible",
         "retraitReserve": "Retrait de la Réserve stratégique",
         "obligationAApprouver": "Obligation ponctuelle",
         "payoutDuComptable": "Paie du Comptable",
+        "remboursement": "Remboursement",
         "sortieCoffreProtege": "Sortie d'un coffre protégé",
         "paiementRecu": "Paiement reçu d'une famille"
       },
@@ -17464,7 +17921,7 @@
       "s3": {
         "titre": "3. Absences et séances annulées",
         "blocs": [
-          "Une place manquée n'est pas remboursée\u00a0: elle est réservée pour l'élève dans une Classe fixe.",
+          "Une séance manquée n'est pas remboursée\u00a0: la place de l'élève reste réservée dans une Classe fixe.",
           "Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date\u00a0; passé le délai de rétractation, elle n'est pas remboursée. Si la famille arrête d'elle-même avant cette date, la séance n'est ni reportée ni remboursée.",
           "Si la Classe n'ouvre pas, ou si vous retirez votre demande avant le premier cours, le premier mois vous est rendu en entier."
         ]
@@ -18261,32 +18718,32 @@
     },
     "salle": {
       "reporteeTitre": "Séance reportée",
-      "reportee": "Aucun enseignant n'a rejoint la salle à temps\u00a0: la séance est reportée. Nouvelle date à venir, la classe en sera prévenue."
+      "reportee": "Aucun enseignant n'a rejoint la salle à temps\u00a0: la séance est reportée. La nouvelle date sera annoncée dans l'application."
     },
     "planning": {
       "section": "Séances reportées",
-      "intro": "Aucun enseignant n'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance\u00a0: elle se tiendra avec l'enseignant de la classe.",
-      "ligne": "Séance reportée de la classe {classe}",
+      "intro": "Aucun enseignant n'a rejoint la salle à temps. Fixez la nouvelle date de chaque séance\u00a0: elle se tiendra avec l'enseignant du cours.",
+      "ligne": "Séance reportée\u00a0: {classe}",
       "ligneQuand": "Prévue le {quand}",
       "fixer": "Fixer la nouvelle date",
       "erreurLecture": "Les séances reportées n'ont pas pu être lues\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
       "feuilleTitre": "Fixer la nouvelle date",
-      "feuilleSeance": "Classe {classe}, séance prévue le {quand}",
-      "feuilleContexte": "La nouvelle séance se tient avec {enseignant}, l'enseignant de la classe, et dure {minutes}\u00a0minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.",
-      "feuilleContexteSansNom": "La nouvelle séance se tient avec l'enseignant de la classe et dure {minutes}\u00a0minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.",
+      "feuilleSeance": "{classe}, séance prévue le {quand}",
+      "feuilleContexte": "La nouvelle séance se tient avec {enseignant}, l'enseignant du cours, et dure {minutes}\u00a0minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.",
+      "feuilleContexteSansNom": "La nouvelle séance se tient avec l'enseignant du cours et dure {minutes}\u00a0minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.",
       "jour": "Jour de la nouvelle séance",
       "heure": "Heure",
       "quand": "{jour} à {heure}",
       "choixManquant": "Choisissez le jour et l'heure de la nouvelle séance.",
       "confirmer": "Fixer cette date",
       "horsLigne": "Connexion absente\u00a0: la date sera fixée une fois l'appareil reconnecté.",
-      "fixee": "Nouvelle date fixée\u00a0: {quand}. La classe est prévenue.",
+      "fixee": "Nouvelle date fixée et annoncée\u00a0: {quand}.",
       "refusChevauchement": "La date n'est pas fixée\u00a0: l'enseignant a déjà une séance à ce moment. Choisissez une autre heure ou un autre jour.",
-      "refusChevauchementNomme": "La date n'est pas fixée\u00a0: l'enseignant a déjà une séance de la classe {classe} le {quand}. Choisissez une autre heure ou un autre jour.",
+      "refusChevauchementNomme": "La date n'est pas fixée\u00a0: l'enseignant a déjà une séance ({classe}) le {quand}. Choisissez une autre heure ou un autre jour.",
       "refusChevauchementDate": "La date n'est pas fixée\u00a0: l'enseignant a déjà une séance le {quand}. Choisissez une autre heure ou un autre jour.",
       "refusDatePassee": "La date n'est pas fixée\u00a0: ce moment est déjà passé. Choisissez un jour et une heure à venir.",
       "refusDejaFixee": "La nouvelle date de cette séance est déjà fixée, peut-être depuis un autre appareil. Fermez cette fenêtre\u00a0: la séance est dans le planning.",
-      "refusClasseClose": "La date n'est pas fixée\u00a0: la classe est close. Aucune séance ne peut plus y être prévue.",
+      "refusClasseClose": "La date n'est pas fixée\u00a0: ce cours est terminé. Aucune séance ne peut plus y être prévue.",
       "refusNonAutorisee": "La date n'est pas fixée\u00a0: ce compte ne peut pas fixer de date. Connectez-vous avec un compte de la direction.",
       "erreur": "La date n'est pas confirmée\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
     }
@@ -18321,6 +18778,8 @@
   "payUx": {
     "repriseTitre": "Vous avez quitté le formulaire sans payer ?",
     "reprisePhrase": "Reprenez le paiement : un formulaire neuf s'ouvre. Si le paiement était déjà passé, rien n'est payé deux fois ; actualisez pour voir son état.",
+    "repriseIncertaineTitre": "Nous ne savons pas encore si votre paiement est passé.",
+    "repriseIncertainePhrase": "Actualisez d'abord pour voir son état. S'il n'est pas passé, vous pouvez le reprendre\u00a0: rien n'est payé deux fois.",
     "reprendre": "Reprendre le paiement",
     "rassurance": "Le paiement est traité par Stripe. Les données de votre carte vont directement chez Stripe : Rewayah Academy ne les voit pas et ne les garde pas.",
     "precedentOuvertTitre": "Le paiement commencé tout à l'heure n'a pas pu être fermé",
@@ -18328,9 +18787,9 @@
     "payer": "Payer",
     "ouCarte": "Ou payez par carte",
     "enCours": "Paiement en cours",
-    "refus": "Le paiement n'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ». Rien n'a été payé.",
+    "refus": "Le paiement n'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ».",
     "total": "Total à payer",
-    "envoiImpossible": "Le paiement n'a pas pu être envoyé. Rien n'a été payé. Pressez de nouveau «\u00a0Payer\u00a0»\u00a0; si cela se répète, rechargez la page ou écrivez à la direction."
+    "envoiImpossible": "Le paiement n'a pas pu être envoyé. Pressez de nouveau «\u00a0Payer\u00a0»\u00a0; si cela se répète, rechargez la page ou écrivez à la direction."
   },
   "cahierC1": {
     "onReprendPage": "On reprend page\u00a0{page}"
@@ -19191,11 +19650,18 @@
         "invitation": "Touchez Réessayer dans un instant."
       },
       "rayonPlusLoin": "Pour aller plus loin",
+      "aVenir": {
+        "enfants": "Enfants",
+        "jeunes": "Jeunes",
+        "adultes": "Adultes",
+        "familles": "Familles",
+        "bientot": "Bientôt",
+        "phrase": "Bientôt. Ces livres sont en préparation."
+      },
       "rayonCoursVide": {
         "message": "Les documents des cours arriveront ici",
         "invitation": "Ils apparaissent dès que l'académie les publie."
       },
-      "rayonPlusLoinVide": "D'autres documents arriveront ici",
       "affichage": {
         "libelle": "Affichage des documents",
         "grille": "Grille",
@@ -19748,6 +20214,65 @@
       "inconnu": "La demande n'est pas confirmée\u00a0: il est possible qu'elle ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
     }
   },
+  "choixCours": {
+    "aChoisir": "Choisissez l'un des deux pour continuer.",
+    "direction": {
+      "classe": "A choisi\u00a0: en classe",
+      "individuel": "A choisi\u00a0: un cours individuel",
+      "aucun": "N'a pas encore choisi\u00a0: classe ou cours individuel"
+    },
+    "titre": "Les cours {dePrenom}",
+    "titreMoi": "Vos cours",
+    "dit": "En classe, {prenom} apprend avec quelques élèves de son âge.",
+    "ditElle": "En classe, {prenom} apprend avec quelques élèves de son âge.",
+    "ditMoi": "En classe, vous apprenez avec quelques autres élèves.",
+    "enClasse": "En classe",
+    "prixMois": "{prix} par mois",
+    "prixAccordePuis": "Votre prix jusqu'à fin {mois}. Ensuite, le prix public\u00a0: {prix} par mois.",
+    "prixOffertPuis": "Accès offert jusqu'à fin {mois}. Ensuite, le prix public\u00a0: {prix} par mois.",
+    "prixChange": "Le prix a changé\u00a0: {prix} par mois. Vérifiez, puis envoyez de nouveau.",
+    "accordRaccourci": "Votre prix vaut maintenant jusqu'à fin {mois}. Vérifiez, puis envoyez de nouveau.",
+    "offreChangee": "Le cours individuel a changé depuis votre lecture. Relisez-le, puis envoyez de nouveau.",
+    "memeEnseignant": "Le même enseignant à chaque séance",
+    "individuel": "Cours individuel",
+    "surDemande": "Sur demande",
+    "seul": "Un enseignant pour {prenom}, sans autre élève",
+    "seulElle": "Une enseignante pour {prenom}, sans autre élève",
+    "seulMoi": "Un enseignant pour vous, sans autre élève",
+    "seances(param=n)": {
+      "one": "{n} séance de {minutes} minutes par semaine",
+      "other": "{n} séances de {minutes} minutes par semaine"
+    },
+    "demander": "Demander un cours individuel",
+    "titreIndividuel": "Un cours individuel pour {prenom}",
+    "titreIndividuelMoi": "Un cours individuel pour vous",
+    "ditIndividuel": "La classe reste ouverte\u00a0: vous pourrez y revenir quand vous voulez.",
+    "vosJours": "Aux jours et à l'heure que vous proposez",
+    "cherche": "La direction cherche un enseignant libre",
+    "chercheDetail": "Aucun délai n'est promis. Vous ne payez rien avec la demande\u00a0: seulement quand l'enseignant est trouvé.",
+    "rester": "Rester en classe",
+    "apres": "Vous demandez un cours individuel. Après l'acceptation, vous proposez vos jours et votre heure, puis la direction cherche un enseignant.",
+    "vosJoursQuestion(param=n)": {"one": "Proposez {n} jour", "other": "Proposez {n} jours"},
+    "vosJoursRaison": "La direction cherche un enseignant libre à ces jours et à la même heure.",
+    "joursMax(param=n)": {"one": "{n} jour au plus\u00a0: retirez-le pour en changer.", "other": "{n} jours au plus\u00a0: retirez-en un pour en changer."},
+    "recapSeances": "Séances",
+    "recapPrix": "Prix",
+    "suiteCree": "Enseignant trouvé",
+    "suivi": {
+      "recherche": "Recherche d'un enseignant",
+      "confirme": "Cours confirmé",
+      "cherche": "La direction cherche un enseignant libre à vos jours et à votre heure. Vous ne payez rien pour l'instant.",
+      "chercheTu": "La direction cherche un enseignant libre à tes jours et à ton heure.",
+      "trouve": "Un enseignant est trouvé.",
+      "confirmeFait": "Votre cours individuel est confirmé.",
+      "confirmeFaitTu": "Ton cours individuel est confirmé.",
+      "confirmeAVenir": "Le cours est confirmé quand un enseignant est trouvé.",
+      "enseignantAVenir": "Son nom s'affiche ici dès que le cours est confirmé.",
+      "pretFait": "L'enseignant et le premier cours sont connus."
+    },
+    "recapFormat": "Cours",
+    "recapIndividuel": "Individuel, sur demande"
+  },
   "onboarding": {
     "chapitres": {
       "quiApprend": "Qui apprend",
@@ -19916,25 +20441,6 @@
       "un": "1 choisi.",
       "plusieurs": "{n} choisis.",
       "juz": "Juz {n}"
-    },
-    "sourates": {
-      "fatiha": "Al-Fatiha",
-      "nas": "An-Nâs",
-      "falaq": "Al-Falaq",
-      "ikhlas": "Al-Ikhlâs",
-      "masad": "Al-Masad",
-      "nasr": "An-Nasr",
-      "kafirun": "Al-Kâfirûn",
-      "kawthar": "Al-Kawthar",
-      "maun": "Al-Mâ'ûn",
-      "quraysh": "Quraysh",
-      "fil": "Al-Fîl",
-      "humaza": "Al-Humaza",
-      "asr": "Al-'Asr",
-      "takathur": "At-Takâthur",
-      "qaria": "Al-Qâri'a",
-      "adiyat": "Al-'Âdiyât",
-      "zalzala": "Az-Zalzalah"
     },
     "objectif": {
       "dit": "Qu'aimeriez-vous atteindre en premier\u00a0?",
@@ -20944,6 +21450,8 @@
       "trop_de_demandes": "Une classe réunit au plus 6 demandes\u00a0: retirez-en.",
       "sous_minimum": "Une classe s'ouvre à partir de {minimum} élèves (réglage de la direction)\u00a0; demandes choisies\u00a0: {nb}.",
       "creation_impossible": "La classe n'est pas créée\u00a0: le serveur l'a refusée. Rechargez la liste et vérifiez les demandes.",
+      "cours_impossible": "Le cours n'est pas créé\u00a0: le serveur l'a refusé. Rouvrez la demande et vérifiez-la.",
+      "enseignant_occupe": "Cet enseignant a déjà un cours à cet horaire. Choisissez-en un autre.",
       "aucune_contre_proposition": "Aucun autre créneau n'est proposé pour cette demande.",
       "deja_repondu": "Vous avez déjà répondu à ce créneau.",
       "echeance_depassee": "Le délai pour répondre est passé. La direction en est prévenue.",
@@ -22433,6 +22941,26 @@
     }
   },
   "cy": {
+    "individuel": {
+      "filtre": "Cours individuels",
+      "attendent(param=n)": {"one": "{n} cours individuel demandé", "other": "{n} cours individuels demandés"},
+      "creer": "Créer le cours individuel",
+      "fait": "Cours individuel créé",
+      "prixCours": "Prix du cours",
+      "contexte": "Le cours est créé aux jours et à l'heure de la demande, l'élève y est placé et la famille est prévenue.",
+      "aideEnseignant": "Du genre de l'élève et parlant la langue du cours. Ceux qui sont libres à cet horaire viennent d'abord.",
+      "videTitre": "Aucun enseignant pour ce cours",
+      "videDetail": "Aucun enseignant actif n'est du genre de l'élève et ne parle la langue du cours. Accueillez-en un, ou parlez à la famille.",
+      "occupe": "Cet enseignant a déjà «\u00a0{classe}\u00a0» le {jour} à {heure} ({ville}). Choisissez-en un autre.",
+      "etats": {
+        "libre": "Libre à cet horaire",
+        "horsDisponibilites": "N'a pas déclaré ces heures\u00a0: demandez-lui avant de créer le cours",
+        "pris": "Déjà en cours à cet horaire",
+        "heuresPleines": "Ses heures de la semaine sont pleines"
+      },
+      "motif": "Cours individuel créé depuis la demande de la famille",
+      "succes": "Cours individuel créé. La famille est prévenue."
+    },
     "sources": {
       "personnalisee": "Une place de la vitrine",
       "offre": "Un créneau publié",
@@ -23382,6 +23910,55 @@
     "ligne": "Fiche de l'élève",
     "ligneDetail": "Horaire, niveau, présence, paiement\u00a0: à imprimer, à télécharger ou à envoyer."
   },
+  "cartesEleve": {
+    "dansMinutes(param=n)": {
+      "one": "dans {n} min",
+      "other": "dans {n} min"
+    },
+    "dansHeures": "dans {heures} h {minutes}",
+    "dansJours(param=n)": {
+      "one": "dans {n} jour",
+      "other": "dans {n} jours"
+    },
+    "demainA": "Demain à {heure}",
+    "jourA": "{jour} à {heure}",
+    "aLaMecque": "{heure} à La Mecque",
+    "onReprend": "On reprend",
+    "page": "Page {page}",
+    "ouvrirPage": "Ouvrir la page",
+    "ouvrirPageLecteur": "Ouvrir le Coran à la page {page}",
+    "avantLeCours": "{intention} avant le cours",
+    "ensemble": "{intention} ensemble avant le cours",
+    "reviser": "Réviser",
+    "derniereFois": "La dernière fois, {jour}",
+    "aSuivi": "{prenom} a suivi",
+    "revoirVu": "Relire ce qui a été vu",
+    "voir": "Voir",
+    "voirLecteur": "Voir la dernière séance",
+    "premierCours": "Votre premier cours",
+    "premiereEtape": "Vous commencez par l'étape «\u00a0{etape}\u00a0».",
+    "votreChemin": "Votre chemin",
+    "cheminDe": "Le chemin {dePrenom}",
+    "tonChemin": "Ton chemin",
+    "sourates": "Les {total} sourates",
+    "lesDixSept": "Les 17 sourates",
+    "sur": "sur {total}",
+    "validees(param=n)": {
+      "one": "{n} sourate validée",
+      "other": "{n} sourates validées"
+    },
+    "prochaine": "Prochaine\u00a0: {sourate}",
+    "etapeSur": "Étape {n} sur {total}",
+    "ensuite": "Ensuite\u00a0: {etape}",
+    "tesSourates": "Tes sourates",
+    "tuAsValide(param=n)": {
+      "one": "Tu as validé {n} sourate",
+      "other": "Tu as validé {n} sourates"
+    },
+    "laProchaine": "La prochaine",
+    "ouvrir": "Ouvrir",
+    "ouvrirSourate": "Ouvrir le Coran à la sourate {sourate}"
+  },
   "carteMembre": {
     "ligne": "Mes documents",
     "ligneDetail": "Carte de membre et autres documents à télécharger",
@@ -23604,7 +24181,7 @@
       "titre": "Séance reportée · Nouvelle date à venir",
       "titreFixee": "Séance reportée · Nouvelle date fixée",
       "aVenir": "La séance du {quand} n'a pas eu lieu\u00a0: aucun enseignant n'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu'elle sera fixée.",
-      "fixee": "La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant de la classe\u00a0: date fixée par {qui} le {le}.",
+      "fixee": "La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant du cours\u00a0: date fixée par {qui} le {le}.",
       "quiEnseignant": "l'enseignant",
       "quiDirection": "la direction",
       "quiApplication": "l'application",
@@ -23613,9 +24190,9 @@
     "enseignant": {
       "titre": "Séance reportée · Nouvelle date à venir",
       "proposee": "Date proposée\u00a0: {quand}.",
-      "echeance": "Sans réponse de votre part, l'application la fixera le {quand}.",
+      "echeance": "Confirmez-la ou choisissez-en une autre avant le {quand}\u00a0: rien n'est annoncé avant votre geste.",
       "sansProposition": "Aucun moment libre n'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines\u00a0: choisissez la nouvelle date.",
-      "relance": "L'application n'a pas trouvé de moment libre\u00a0: la direction est prévenue. Vous pouvez encore fixer la date vous-même.",
+      "relance": "La nouvelle date n'est toujours pas fixée\u00a0: la direction est prévenue, et vous pouvez encore la fixer vous-même.",
       "suite(plural, param=n)": {
         "one": "Voir l'autre séance",
         "other": "Voir les {n} autres"
@@ -23624,24 +24201,26 @@
       "autre": "Choisir une autre date",
       "choisir": "Choisir la nouvelle date",
       "horsLigne": "Connexion absente\u00a0: reconnectez l'appareil pour fixer la nouvelle date.",
-      "fixee": "Nouvelle date fixée par vous\u00a0: {quand}. La classe est prévenue.",
-      "feuilleContexte": "La nouvelle séance se tient avec vous et dure {minutes}\u00a0minutes, comme la séance reportée. La classe est prévenue de la nouvelle date.",
-      "preavis": "Choisissez un moment au moins {heures}\u00a0heures après maintenant\u00a0: la classe doit être prévenue à temps.",
-      "refusTropProche": "La date n'est pas fixée\u00a0: ce moment est trop proche. Choisissez-en un au moins {heures}\u00a0heures après maintenant, pour que la classe soit prévenue à temps.",
-      "refusTropProcheSansHeures": "La date n'est pas fixée\u00a0: ce moment est trop proche pour prévenir la classe à temps. Choisissez un jour plus lointain.",
-      "refusNonAutorise": "La date n'est pas fixée\u00a0: vous n'enseignez plus cette classe. La direction fixera la nouvelle date.",
+      "fixee": "Nouvelle date fixée par vous et annoncée\u00a0: {quand}.",
+      "feuilleContexte": "La nouvelle séance se tient avec vous et dure {minutes}\u00a0minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.",
+      "preavis": "Choisissez un moment au moins {heures}\u00a0heures après maintenant\u00a0: les élèves et les familles doivent être prévenus à temps.",
+      "refusTropProche": "La date n'est pas fixée\u00a0: ce moment est trop proche. Choisissez-en un au moins {heures}\u00a0heures après maintenant, pour que les élèves et les familles soient prévenus à temps.",
+      "refusTropProcheSansHeures": "La date n'est pas fixée\u00a0: ce moment est trop proche pour prévenir les élèves et les familles à temps. Choisissez un jour plus lointain.",
+      "refusNonAutorise": "La date n'est pas fixée\u00a0: vous ne donnez plus ce cours. La direction fixera la nouvelle date.",
       "erreurLecture": "Vos séances reportées n'ont pas pu être lues\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
     },
     "planning": {
-      "proposee": "L'application fixera le {quand} si personne ne le fait avant le {echeance}.",
+      "proposee": "Date proposée\u00a0: {quand}. L'enseignant a jusqu'au {echeance} pour la confirmer. Rien n'a encore été annoncé.",
       "proposeeSansEcheance": "Date proposée\u00a0: {quand}.",
-      "relance": "Aucun moment libre trouvé par l'application\u00a0: fixez la date vous-même."
+      "relance": "La nouvelle date n'a pas été fixée à temps\u00a0: fixez-la. Rien n'a encore été annoncé."
     },
     "notifications": {
       "fixee": "Séance reportée\u00a0: la nouvelle date est fixée.",
       "fixeeQuand": "Séance reportée\u00a0: la nouvelle date est fixée au {quand}.",
-      "sansDate": "Une séance reportée attend sa nouvelle date\u00a0: aucun moment libre trouvé. Fixez-la dans le planning.",
-      "sansDateClasse": "La séance reportée de la classe {classe} attend sa nouvelle date\u00a0: aucun moment libre trouvé. Fixez-la dans le planning.",
+      "sansDate": "Une séance reportée attend toujours sa nouvelle date\u00a0: fixez-la dans le planning.",
+      "sansDateClasse": "{classe}\u00a0: la séance reportée attend toujours sa nouvelle date. Fixez-la dans le planning.",
+      "sansDateEnseignant": "Votre séance reportée attend toujours sa nouvelle date\u00a0: fixez-la depuis Aujourd'hui.",
+      "sansDateEnseignantClasse": "{classe}\u00a0: votre séance reportée attend toujours sa nouvelle date. Fixez-la depuis Aujourd'hui.",
       "titulaireEnRetardFoyer": "L'enseignant n'est pas encore dans la salle\u00a0: un remplaçant est recherché.",
       "remplacantArriveFoyer": "Un remplaçant arrive pour donner le cours."
     }
@@ -24235,6 +24814,13 @@
       "priere": "La prière",
       "invocations": "Les invocations quotidiennes"
     },
+    "descriptions": {
+      "coran": "Al-Fatiha et le dernier juz du Coran, en grands mots, avec peu de lignes par page.",
+      "apprendre": "Des lettres jusqu'à la lecture dans le Coran, leçon par leçon. Chaque ligne a son numéro.",
+      "ablutions": "Les gestes des ablutions, dans l'ordre\u00a0: un dessin et une phrase par page.",
+      "priere": "Les gestes de la prière, dans l'ordre\u00a0: un dessin, et ce qu'on dit.",
+      "invocations": "Les paroles de tous les jours, du réveil au coucher\u00a0: une par page."
+    },
     "parties": {
       "lettres": "Les lettres et les voyelles brèves",
       "voyelles": "De l'allongement à la chadda",
@@ -24280,6 +24866,8 @@
     "aDireEchec": "La feuille n'est pas arrivée.",
     "tailleDesMots": "Taille des mots",
     "tailleEtDessins": "Taille et dessins",
+    "modeActuel": "{quoi}\u00a0: {choix}",
+    "ageEtPersonne": "{age} · {personne}",
     "lectureEtSens": "Lecture et sens",
     "lectureEtSensDetail": "Sous chaque parole\u00a0: comment elle se lit, et ce qu'elle veut dire.",
     "dessins": "Les dessins",
@@ -24287,5 +24875,56 @@
     "fille": "Une fille",
     "homme": "Un homme",
     "femme": "Une femme"
+  },
+  "programmeBases": {
+    "niveau": "Les bases",
+    "bases1": {
+      "nom": "Les lettres",
+      "description": "Les lettres de l'alphabet, seules et dans le mot.",
+      "objectifs": [
+        "Reconnaît chaque lettre dans le désordre",
+        "Prononce chaque lettre depuis son point de sortie",
+        "Distingue les lettres qui se ressemblent",
+        "Reconnaît une lettre au début, au milieu et à la fin d'un mot"
+      ],
+      "matierePrincipale": "Le livre de lecture de Rewayah\u00a0: les lettres"
+    },
+    "bases2": {
+      "nom": "Lire avec les voyelles",
+      "description": "Jusqu'à la chadda.",
+      "objectifs": [
+        "Lit une lettre avec chacune des trois voyelles",
+        "Lit les voyelles longues et le soukoun",
+        "Lit le tanwin",
+        "Lit la chadda",
+        "Lit un mot de plusieurs syllabes sans épeler"
+      ],
+      "matierePrincipale": "Le livre de lecture de Rewayah\u00a0: les voyelles, jusqu'à la chadda"
+    },
+    "bases3": {
+      "nom": "Lire dans le Coran",
+      "description": "La fin du livre, puis le Mushaf.",
+      "objectifs": [
+        "Lit les dernières pages du livre sans épeler",
+        "Lit une page du Mushaf en suivant ses signes",
+        "Lit d'un rythme régulier, sans revenir en arrière"
+      ],
+      "matierePrincipale": "La fin du livre de lecture, puis le Mushaf",
+      "matiereSecondaireEnfant": "Al-Fatiha, puis An-Nâs, Al-Falaq et Al-Ikhlâs, puis les paroles de la prière et les ablutions, puis les autres invocations",
+      "matiereSecondaire": "Al-Fatiha dès la première semaine, puis An-Nâs, Al-Falaq et Al-Ikhlâs, puis les paroles de la prière et les ablutions, puis les autres invocations"
+    },
+    "bases4": {
+      "nom": "Les sourates courtes, d'Al-Masad à Az-Zalzalah",
+      "description": "Les 13 sourates, d'Al-Masad (111) à Az-Zalzalah (99)\u00a0; les 17 sourates des bases comptent à toute étape.",
+      "objectifs": [
+        "Récite chaque sourate de l'étape de mémoire, sans erreur de mot",
+        "Récite en respectant les voyelles et les lettres longues",
+        "S'arrête aux fins de versets",
+        "Garde les sourates déjà apprises"
+      ],
+      "matierePrincipale": "Le Coran\u00a0: les sourates courtes, d'Al-Masad à Az-Zalzalah",
+      "matiereSecondaireEnfant": "La suite des sourates commencées (An-Nâs, Al-Falaq, Al-Ikhlâs), puis les paroles de la prière et les ablutions, puis les invocations\u00a0; avec la révision de la lecture et l'adab",
+      "matiereSecondaire": "Les paroles de la prière et les ablutions tant qu'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l'adab"
+    }
   }
 }

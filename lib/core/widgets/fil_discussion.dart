@@ -833,7 +833,8 @@ class FilDiscussion extends StatefulWidget {
   State<FilDiscussion> createState() => _FilDiscussionState();
 }
 
-class _FilDiscussionState extends State<FilDiscussion> {
+class _FilDiscussionState extends State<FilDiscussion>
+    with PreneuseDeTete<FilDiscussion> {
   /// Le compteur des identifiants locaux, commun a tous les fils ouverts
   /// pendant la session : deux bulles, meme de deux fils, n'ont jamais le
   /// meme identifiant (une cle d'idempotence ne passe jamais de l'une a
@@ -853,10 +854,6 @@ class _FilDiscussionState extends State<FilDiscussion> {
   ScrollController get _defilement =>
       widget.defilement ?? (_defilementPropre ??= ScrollController());
 
-  /// La tete de page prise par le fil : le relais de la page ou il s'est
-  /// declare, et la tete qu'elle lui confie.
-  RelaisTetePage? _relaisTete;
-  Widget? _teteDePage;
   final List<_MessageLocal> _locaux = <_MessageLocal>[];
 
   /// Les miniatures du fil, lues UNE fois (renouvelees a l'expiration, ou quand
@@ -997,39 +994,29 @@ class _FilDiscussionState extends State<FilDiscussion> {
     }
   }
 
+  /// R-02 : dans une page non defilante, le fil prend la tete de la page.
+  /// Quand la page la lui confie (texte agrandi sur telephone, vue basse), elle
+  /// defile avec les messages, avant l'en-tete du fil ; le premier ecran montre
+  /// la fin du fil et son champ. Seul un fil qui porte son propre en-tete
+  /// (Messages, Studio : [FilDiscussion.entete] ou
+  /// [FilDiscussion.enteteCompacte]) prend la tete de la page. Le fil du
+  /// Controleur n'en a pas : la page garde sa tete, compacte et fixe, au-dessus
+  /// du fil et de sa saisie.
+  @override
+  bool get prendLaTete =>
+      !widget.pleinEcran &&
+      widget.prendTeteDePage &&
+      (widget.entete != null || widget.enteteCompacte != null);
+
   @override
   void didChangeDependencies() {
+    final bool avait = tetePage != null;
     super.didChangeDependencies();
-    // R-02 : dans une page non defilante, le fil prend la tete de la page.
-    // Quand la page la lui confie (texte agrandi sur telephone, vue basse),
-    // elle defile avec les messages, avant l'en-tete du fil ; le premier ecran
-    // montre la fin du fil et son champ. Seul un fil qui porte son propre
-    // en-tete (Messages, Studio : [FilDiscussion.entete] ou
-    // [FilDiscussion.enteteCompacte]) prend la tete de la page. Le fil du
-    // Controleur n'en a pas : la page garde sa tete, compacte et fixe,
-    // au-dessus du fil et de sa saisie.
-    final bool preneur =
-        !widget.pleinEcran &&
-        widget.prendTeteDePage &&
-        (widget.entete != null || widget.enteteCompacte != null);
-    final TetePageConfiee? page = preneur ? TetePageConfiee.de(context) : null;
-    final RelaisTetePage? relais = page?.relais;
-    if (!identical(relais, _relaisTete)) {
-      _relaisTete?.rendre(this);
-      _relaisTete = relais?..prendre(this);
-    }
-    // Un seul preneur recoit la tete : elle porte une cle globale et ne se
-    // monte jamais a deux endroits. Un second fil sous la meme page attend que
-    // le premier la rende.
-    final Widget? tete = page != null && identical(page.titulaire, this)
-        ? page.tete
-        : null;
-    if ((tete == null) != (_teteDePage == null)) {
+    if ((tetePage != null) != avait) {
       // La liste gagne ou perd la tete en haut : la fin du fil reste a
       // l'ecran.
       WidgetsBinding.instance.addPostFrameCallback((_) => _allerEnBas(false));
     }
-    _teteDePage = tete;
     _preparerBrouillon();
   }
 
@@ -1302,7 +1289,6 @@ class _FilDiscussionState extends State<FilDiscussion> {
     _champ.removeListener(_auChangement);
     _arreterIssues?.call();
     _proprio?.dispose();
-    _relaisTete?.rendre(this);
     _defilementPropre?.dispose();
     _defilementSaisie.dispose();
     _noeudChamp
@@ -2015,7 +2001,7 @@ class _FilDiscussionState extends State<FilDiscussion> {
   /// debut de la ligne compacte, fixe.
   Widget _avecRetourCompacte(Widget ligne) {
     final VoidCallback? retour = widget.retourCompacte;
-    if (retour == null || _teteDePage == null) return ligne;
+    if (retour == null || tetePage == null) return ligne;
     final String libelle = t.com.socle.composants.espace.retourListe;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2677,7 +2663,7 @@ class _FilDiscussionState extends State<FilDiscussion> {
         // N-1 : quand l'en-tete defile, sa ligne compacte reste fixe ; le
         // reste de l'en-tete defile, apres la tete de la page.
         final bool compacteFixe = compacte != null && enteteDefilante;
-        final Widget? teteDePage = _teteDePage;
+        final Widget? teteDePage = tetePage;
         final List<Widget> debut = <Widget>[
           ?teteDePage,
           if (compacteFixe)

@@ -128,6 +128,13 @@ void main() {
     }
   });
 
+  test('un cours individuel pret se dit comme un cours individuel', () {
+    expect(
+      _titre('classe_validee', <String, dynamic>{'format': 'individuel'}),
+      isNot(_titre('classe_validee', const <String, dynamic>{})),
+    );
+  });
+
   test('un identifiant ou une liste d eleves ne traverse jamais', () {
     final Map<String, dynamic> vus = <String, dynamic>{};
     notificationDepuis(

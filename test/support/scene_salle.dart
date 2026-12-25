@@ -13,6 +13,7 @@ import 'package:rewayah_academy/core/profil/service_profil_enseignant.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/tc_observation/port_annonce_observation.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
@@ -282,4 +283,18 @@ bool commandesVisibles(WidgetTester tester) {
     return true;
   });
   return visibles;
+}
+
+/// Ramene les commandes masquees d'un toucher sur la page, en [ou].
+///
+/// Jamais `pumpAndSettle` ici : il avance tant que l'ecran bouge, et sur une
+/// machine chargee une animation de la salle peut le tenir plus longtemps que
+/// [AppMouvement.masquageSalle]. Les commandes se cachent alors de nouveau avant
+/// le geste suivant, qui ne fait que les ramener. L'attente est donc fixe et
+/// plus courte que ce delai.
+Future<void> ramenerCommandes(WidgetTester tester, Offset ou) async {
+  await tester.tapAt(ou);
+  await tester.pump();
+  await tester.pump(AppMouvement.masquageSalle ~/ 4);
+  expect(commandesVisibles(tester), isTrue, reason: 'le toucher les ramene');
 }

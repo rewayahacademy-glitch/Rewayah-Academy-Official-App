@@ -266,7 +266,10 @@ class _Suivi extends StatelessWidget {
             t.suiviAttente.etapeSurTotal(
               n: etapeResumee(suivi).numero,
               total: nombreEtapesAttente,
-              etape: nomEtape(etapeResumee(suivi).numero),
+              etape: nomEtape(
+                etapeResumee(suivi).numero,
+                individuel: suivi.individuel,
+              ),
             ),
             key: const ValueKey<String>('attente-resume'),
             style: detail,

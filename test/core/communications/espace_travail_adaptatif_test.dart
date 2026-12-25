@@ -89,6 +89,167 @@ void main() {
     );
   });
 
+  test('un texte agrandi : une surface a la fois plutot que deux ecrasees', () {
+    // Une tablette debout recoit 640 (768) ou 706 (834).
+    expect(colonnesPour(640, 1.06), 2);
+    expect(colonnesPour(640, 1.08), 1);
+    expect(colonnesPour(640, 1.3), 1);
+    expect(colonnesPour(706, 1.15), 2);
+    expect(colonnesPour(706, 1.3), 1);
+    // Un petit texte n'ajoute pas de colonne ; un espace large garde les siennes.
+    expect(colonnesPour(AppGabarit.seuilTablette - 1, 0.8), 1);
+    expect(colonnesPour(AppGabarit.seuilEtendu, 2), 3);
+  });
+
+  group('une liste de largeur voulue laisse sa place au contenu', () {
+    const double voulue = 360;
+
+    Future<void> monter(
+      WidgetTester tester,
+      Size taille, {
+      double echelle = 1,
+    }) async {
+      fixerVue(tester, taille);
+      await tester.pumpWidget(
+        hoteTheme(
+          const EspaceTravailAdaptatif(
+            liste: Center(child: Text(_texteListe)),
+            principal: Center(child: TextField(key: Key('brouillon'))),
+            largeurListeVoulue: voulue,
+          ),
+          defilant: false,
+          echelleTexte: echelle,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    double liste(WidgetTester tester) =>
+        _largeur(tester, EspaceTravailAdaptatif.cleListe);
+    double contenu(WidgetTester tester) =>
+        _largeur(tester, EspaceTravailAdaptatif.cleColonnePrincipale);
+
+    // Ce que recoit l'espace sur une tablette debout : 616 a 744, 640 a 768,
+    // 692 a 820, 706 a 834.
+    for (final double largeur in <double>[600, 616, 640, 692, 706, 799]) {
+      testWidgets('$largeur recus : le contenu a plus que la liste, et jamais '
+          'moins qu un petit telephone', (WidgetTester tester) async {
+        await monter(tester, Size(largeur, 1000));
+        expect(
+          contenu(tester),
+          greaterThanOrEqualTo(EspaceTravailAdaptatif.largeurContenuMin),
+        );
+        expect(contenu(tester), greaterThan(liste(tester)));
+        expect(
+          liste(tester),
+          inInclusiveRange(EspaceTravailAdaptatif.largeurListe, voulue),
+        );
+        expect(
+          liste(tester) +
+              EspaceTravailAdaptatif.ecartColonnes +
+              contenu(tester),
+          moreOrLessEquals(largeur),
+        );
+      });
+    }
+
+    for (final double largeur in <double>[896, 960, 1120]) {
+      testWidgets('$largeur recus : la largeur voulue', (
+        WidgetTester tester,
+      ) async {
+        await monter(tester, Size(largeur, 800));
+        expect(liste(tester), voulue);
+      });
+    }
+
+    // Resserree, la liste le sait : ses lignes montrent alors les noms en entier.
+    // Tourner la tablette rend la largeur voulue, et la liste le sait aussi.
+    testWidgets('la liste sait si elle est resserree', (
+      WidgetTester tester,
+    ) async {
+      late bool resserree;
+      fixerVue(tester, const Size(640, 896));
+      await tester.pumpWidget(
+        hoteTheme(
+          EspaceTravailAdaptatif(
+            liste: Builder(
+              builder: (BuildContext context) {
+                resserree = EspaceTravailAdaptatif.listeResserree(context);
+                return const SizedBox.shrink();
+              },
+            ),
+            principal: const SizedBox.shrink(),
+            largeurListeVoulue: voulue,
+            surfaceMobile: SurfaceMobile.liste,
+          ),
+          defilant: false,
+        ),
+      );
+      for (final (Size taille, bool attendu) in const <(Size, bool)>[
+        (Size(616, 1000), true),
+        (Size(706, 1000), true),
+        (Size(896, 640), false),
+        (Size(640, 896), true),
+        (Size(716, 390), false),
+        (Size(390, 844), false),
+      ]) {
+        tester.view.physicalSize = taille;
+        await tester.pump();
+        expect(resserree, attendu, reason: '$taille');
+      }
+    });
+
+    // Un telephone couche n'a pas la hauteur de deux colonnes resserrees : 844
+    // de large (716 recus) tient la liste et le contenu, 740 (612 recus) non.
+    for (final (double largeur, double echelle, int panneaux)
+        in const <(double, double, int)>[
+          (716, 1, 2),
+          (704, 1, 2),
+          (703, 1, 1),
+          (612, 1, 1),
+          (716, 1.3, 1),
+          (804, 1.3, 2),
+        ]) {
+      testWidgets('telephone couche, $largeur recus, texte x $echelle : '
+          '$panneaux colonnes, la liste jamais resserree', (
+        WidgetTester tester,
+      ) async {
+        await monter(tester, Size(largeur, 390), echelle: echelle);
+        expect(_panneaux(), panneaux);
+        if (panneaux == 2) {
+          expect(liste(tester), voulue);
+          expect(
+            contenu(tester),
+            greaterThanOrEqualTo(
+              EspaceTravailAdaptatif.largeurContenuMin * echelle,
+            ),
+          );
+        } else {
+          expect(contenu(tester), largeur);
+        }
+      });
+    }
+
+    testWidgets('le texte s agrandit : une surface, et le brouillon reste', (
+      WidgetTester tester,
+    ) async {
+      await monter(tester, const Size(640, 1000));
+      expect(_panneaux(), 2);
+      await tester.enterText(
+        find.byKey(const Key('brouillon')),
+        'Salam alaykoum',
+      );
+      final State etat = tester.state(find.byType(EditableText));
+
+      await monter(tester, const Size(640, 1000), echelle: 1.3);
+      expect(_panneaux(), 1);
+      expect(contenu(tester), 640);
+      expect(tester.state(find.byType(EditableText)), same(etat));
+      expect(find.text('Salam alaykoum'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('390 : une surface a la fois', () {
     testWidgets('le contenu seul, le contexte en feuille', (
       WidgetTester tester,

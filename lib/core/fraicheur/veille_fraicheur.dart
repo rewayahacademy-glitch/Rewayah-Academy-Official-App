@@ -57,6 +57,8 @@ import '../calendrier/port_calendrier.dart'
     show filePausesProvider, lecturePausesProvider;
 import '../candidature/entretien_candidat.dart' show monEntretienProvider;
 import '../capacites/consentements_supabase.dart' show accordsTitulaireProvider;
+import '../capacites/port_recharge_foyer.dart'
+    show beneficiairesRechargeProvider;
 import '../communications/visibilite_onglet.dart';
 import '../dossier/service_dossier.dart' show etatDossierProvider;
 import '../enseignant/eleves_a_savoir.dart';
@@ -85,7 +87,7 @@ import '../offres/service_offres.dart'
     show parcoursFoyerProvider, reglesAcademieProvider;
 import '../planning/service_planning.dart' show seancesProvider;
 import '../point_seance/port_point_seance.dart'
-    show etatsPointsProvider, pointsAFaireProvider;
+    show etatsPointsProvider, historiqueSeancesProvider, pointsAFaireProvider;
 import '../priere/service_priere.dart' show pausePrevueProvider;
 import '../reseau/service_reseau.dart';
 import '../salle_attente/port_salle_attente.dart'
@@ -94,6 +96,7 @@ import '../seance_famille/port_seances_famille.dart';
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import '../suivi/groupes_seances.dart';
+import '../suivi/ma_progression.dart' show maProgressionProvider;
 import '../suivi/service_suivi.dart';
 import '../tc_groupe/port_groupes.dart';
 import '../tc_horloge/port_horloge_seance.dart' show horlogeGroupeProvider;
@@ -136,6 +139,10 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     (Ref ref) => ref.invalidate(presenceDuSuiviProvider),
     (Ref ref) => ref.invalidate(prochaineSeanceProvider),
     (Ref ref) => ref.invalidate(derniereSeanceProvider),
+    // « La derniere fois », la page ou l'on reprend et le chemin : ce que le
+    // point de fin de seance ecrit.
+    (Ref ref) => ref.invalidate(historiqueSeancesProvider),
+    (Ref ref) => ref.invalidate(maProgressionProvider),
     (Ref ref) => ref.invalidate(planningClasseProvider),
     (Ref ref) => ref.invalidate(seancesProvider),
     (Ref ref) => ref.invalidate(seancesEnseignantProvider),
@@ -195,6 +202,9 @@ final List<void Function(Ref)> lecturesDuGeste = <void Function(Ref)>[
   (Ref ref) => ref.invalidate(accordsTitulaireProvider),
   (Ref ref) => ref.invalidate(accesFoyerProvider),
   (Ref ref) => ref.invalidate(reglesAcademieProvider),
+  // Paiement laisse ouvert : un mois a pu etre paye entre-temps, par l'autre
+  // parent ou sur un autre appareil ; il ne se repropose jamais.
+  (Ref ref) => ref.invalidate(beneficiairesRechargeProvider),
   // La Journee de l'enseignant : la pause de priere prevue d'une seance.
   (Ref ref) => ref.invalidate(pausePrevueProvider),
 ];

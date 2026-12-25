@@ -33,6 +33,7 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/suivi/ma_progression.dart';
 import '../../core/suivi/port_suivi_pedagogique.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_spacing.dart';
@@ -151,7 +152,7 @@ class CarteSuiviPedagogique extends ConsumerWidget {
     // Aucune date, la date d'entree comprise, quand l'eleve ne voit pas ses
     // dates (charte : l'enfant de 6 a 9 ans ne recoit aucune date).
     final DateTime? entree = dates && !attente ? suivi?.entreeLe : null;
-    final String niveau = suivi?.niveauNom ?? '';
+    final String niveau = texteProgramme(suivi?.niveauNom ?? '');
     final ReglageEtape? reglage = dates && !attente
         ? progression.reglage
         : null;
@@ -178,7 +179,9 @@ class CarteSuiviPedagogique extends ConsumerWidget {
                 LigneRubrique(
                   icone: AppIcons.coran,
                   libelle: s.etape,
-                  legende: attente ? phraseAttente : suivi.etapeNom,
+                  legende: attente
+                      ? phraseAttente
+                      : suivi.etapeNomAffiche,
                 ),
               if (sourates != null)
                 LigneRubrique(
@@ -223,21 +226,21 @@ class CarteSuiviPedagogique extends ConsumerWidget {
                 LigneRubrique(
                   icone: AppIcons.marqueur,
                   libelle: s.objectifs,
-                  legende: suivi.objectifs.join('\n'),
+                  legende: suivi.objectifs.map(texteProgramme).join('\n'),
                 ),
               if (suivi != null && !attente)
                 if (suivi.matierePrincipale case final String principale)
                   LigneRubrique(
                     icone: AppIcons.livreOuvert,
                     libelle: s.matierePrincipale,
-                    legende: principale,
+                    legende: texteProgramme(principale),
                   ),
               if (suivi != null && !attente)
                 if (suivi.matiereSecondaire case final String secondaire)
                   LigneRubrique(
                     icone: AppIcons.lecon,
                     libelle: s.matiereSecondaire,
-                    legende: secondaire,
+                    legende: texteProgramme(secondaire),
                   ),
               if (entree != null)
                 LigneRubrique(
@@ -316,7 +319,7 @@ class CarteSuiviPedagogique extends ConsumerWidget {
                       StatutEtape.enCours => AppIcons.pointeur,
                       StatutEtape.aVenir => AppIcons.attente,
                     },
-                    libelle: e.nom,
+                    libelle: e.nomAffiche,
                     legende: <String>[
                       libelleStatutEtape(e, avecDate: dates),
                       if (dates &&
@@ -328,7 +331,7 @@ class CarteSuiviPedagogique extends ConsumerWidget {
                             limite: '${e.dateLimiteSemaines}',
                           ),
                         ),
-                      ...e.objectifs,
+                      ...e.objectifs.map(texteProgramme),
                     ].join('\n'),
                   ),
               ],

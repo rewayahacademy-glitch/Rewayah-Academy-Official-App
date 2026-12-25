@@ -23,7 +23,7 @@ import '../parcours_offres/libelles_parcours.dart';
 /// Le nom d'une etape du parcours, tel que la carte le dit.
 String nomEtapeVitrine(EtapeVitrine e) => switch (e) {
   EtapeVitrine.genre => t.vitrine.etapes.genre,
-  EtapeVitrine.jours => t.vitrine.etapes.jours,
+  EtapeVitrine.format || EtapeVitrine.jours => t.vitrine.etapes.jours,
   EtapeVitrine.heure || EtapeVitrine.recherche => t.vitrine.etapes.heure,
   EtapeVitrine.places || EtapeVitrine.autres => t.vitrine.etapes.places,
   EtapeVitrine.photo => t.vitrine.etapes.photo,

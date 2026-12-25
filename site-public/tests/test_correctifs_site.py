@@ -9,6 +9,8 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
+import balises
+
 SITE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SITE))
 SPEC = importlib.util.spec_from_file_location("langues", SITE / "langues.py")
@@ -135,7 +137,7 @@ class ReferencementArabe(unittest.TestCase):
 
     def test_donnees_structurees_de_l_organisation(self) -> None:
         for dossier in ("fr", "ar"):
-            blocs = re.findall(r'<script type="application/ld\+json">(.*?)</script>', lire(f"{dossier}/index.html"), re.S)
+            blocs = balises.contenus(lire(f"{dossier}/index.html"), "script", type="application/ld+json")
             graphe = [n for b in blocs for n in json.loads(b).get("@graph", [])]
             org = next(n for n in graphe if n["@type"] == "EducationalOrganization")
             self.assertEqual(org["name"], "Rewayah Academy")
@@ -147,8 +149,7 @@ class ReferencementArabe(unittest.TestCase):
 
     @staticmethod
     def donnees(fichier: str) -> list[dict]:
-        bloc = re.search(r'<script type="application/ld\+json">(.*?)</script>', lire(fichier), re.S).group(1)
-        return json.loads(bloc)["@graph"]
+        return json.loads(balises.contenus(lire(fichier), "script", type="application/ld+json")[0])["@graph"]
 
     def test_la_racine_du_site_donne_son_nom_a_google(self) -> None:
         site = next(n for n in self.donnees("langue.html") if n["@type"] == "WebSite")
@@ -180,7 +181,7 @@ class ReferencementArabe(unittest.TestCase):
 class RacineChoisitLaLangue(unittest.TestCase):
     def test_la_page_de_la_racine_redirige_d_apres_navigator_languages(self) -> None:
         h = lire("langue.html")
-        script = re.search(r"<script>(.*?)</script>", h, re.S).group(1)
+        script = next(contenu for attributs, contenu in balises.elements(h, "script") if not attributs)
         self.assertIn("navigator.languages", script)
         self.assertIn("location.replace('/'+c+'/'+location.search)", script)
         self.assertIn("c='fr'", script)   # toute autre langue : le francais
@@ -220,7 +221,7 @@ class RacineChoisitLaLangue(unittest.TestCase):
 
     def test_la_page_suivante_se_charge_au_survol_dans_la_meme_langue_seulement(self) -> None:
         for langue in ("fr", "ar", "en", "es", "pt"):
-            regles = json.loads(re.search(r'<script type="speculationrules">(.*?)</script>', lire(f"{langue}/tarifs.html")).group(1))
+            regles = json.loads(balises.contenus(lire(f"{langue}/tarifs.html"), "script", type="speculationrules")[0])
             self.assertEqual(list(regles), ["prefetch"])   # charger, jamais ouvrir d'avance : aucun compteur ne compte une page non vue
             ou = regles["prefetch"][0]["where"]["and"]
             self.assertEqual(ou, [{"href_matches": f"/{langue}/*"}, {"not": {"href_matches": "/fr/assets/*"}}])
@@ -240,6 +241,57 @@ class RacineChoisitLaLangue(unittest.TestCase):
         with tempfile.TemporaryDirectory() as dossier, unittest.mock.patch.dict(os.environ, {"RA_LANGUES": ""}):
             B.build(Path(dossier), ORIGINE, False)
             self.assertIn('content="noindex,nofollow"', (Path(dossier) / "langue.html").read_text(encoding="utf-8"))
+
+    def test_une_adresse_qui_finit_par_une_barre_mene_a_la_page(self) -> None:
+        # rewayahacademy.com/fr/cours/ repondait « page introuvable » (25/12/2026) ; un annuaire ou un message l'ecrit souvent ainsi.
+        regle = next(r for r in B.aiguillage_domaine(("fr", "ar", "en", "es", "pt")) if r["source"].startswith("/:langue("))
+        self.assertEqual((regle["destination"], regle["permanent"]), ("/:langue/:page", True))
+        self.assertEqual([h["value"] for h in regle["has"]], [B.DOMAINE_SITE])   # ni l'application, ni un apercu
+        motif = re.compile(re.sub(r":(\w+)\(", r"(?P<\1>", regle["source"]) + "$")
+        pages = [f"/{f.relative_to(sortie()).as_posix()[:-5]}" for l in ("fr", "ar", "en", "es", "pt")
+                 for f in (sortie() / l).rglob("*.html") if f.name != "index.html"]
+        self.assertGreater(len(pages), 100)
+        for page in pages:
+            self.assertEqual(motif.match(page + "/").expand(r"/\g<langue>/\g<page>"), page)
+            self.assertIsNone(motif.match(page), "l'adresse exacte ne se redirige pas")
+        for autre in ("/fr", "/fr/", "/ar/", "/connexion/", "/langue"):
+            self.assertIsNone(motif.match(autre), autre)
+
+    def test_une_page_demandee_sans_sa_langue_mene_a_la_page(self) -> None:
+        # rewayahacademy.com/tarifs, dit a voix haute, partait vers l'application, qui repondait « page introuvable » (25/12/2026).
+        regles = [r for r in B.aiguillage_domaine(("fr", "ar", "en", "es", "pt")) if r["has"][0]["value"] == B.DOMAINE_SITE]
+
+        def arrivee(chemin: str, langues: str | None = None) -> str:
+            """La premiere regle qui convient, puis la suivante sur la nouvelle adresse, comme sur Vercel."""
+            for _ in range(4):
+                for regle in regles:
+                    trouve = re.fullmatch(re.sub(r":(\w+)\(", r"(?P<\1>", regle["source"]), chemin)
+                    entete = next((h["value"] for h in regle["has"] if h["type"] == "header"), None)
+                    if trouve and (entete is None or (langues and re.fullmatch(entete, langues))):
+                        break
+                else:
+                    return chemin
+                chemin = re.sub(r":(\w+)", lambda m: trouve.groupdict().get(m.group(1)) or m.group(0), regle["destination"])
+                if chemin.startswith("https"):
+                    return chemin
+            raise AssertionError(f"une boucle : {chemin}")
+
+        for page in B.PAGES_SANS_LANGUE:
+            for langue in ("fr", "ar", "en", "es", "pt"):
+                self.assertTrue((sortie() / langue / f"{page}.html").is_file(), f"{langue}/{page}")
+                self.assertEqual(arrivee(f"/{page}", f"{langue}-XX,{langue};q=0.9,en;q=0.8"), f"/{langue}/{page}")
+            self.assertEqual(arrivee(f"/{page}/", "ar"), f"/ar/{page}")
+        for langues, attendue in (("de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7", "en"),   # une langue que le site n'a pas : la suivante
+                                  ("nl-BE,nl;q=0.9,fr;q=0.8,en;q=0.7", "fr"), ("wo,fr;q=0.8", "fr"), ("ca-ES,ca;q=0.9,es;q=0.8,en;q=0.7", "es"),
+                                  ("arn,es;q=0.8", "es"), ("tr-TR", "fr"), ("*", "fr"), (None, "fr")):
+            self.assertEqual(arrivee("/tarifs", langues), f"/{attendue}/tarifs", langues)
+        # Une liste exacte : les adresses de l'application (relevees dans son routeur le 25/12/2026) et tout le reste partent chez elle.
+        for chemin in ("/connexion", "/avis", "/inscription", "/inscription/", "/eleve", "/enseignant", "/tuteur", "/salle", "/tc", "/admin", "/compte", "/lire",
+                       "/juridique", "/bienvenue", "/commencer", "/installer", "/recherche", "/ville", "/attente", "/tarifs2", "/tarifs/autre", "/contacts"):
+            self.assertEqual(arrivee(chemin, "fr"), B.ORIGINE_APP + chemin)
+        self.assertNotIn("avis", B.PAGES_SANS_LANGUE)
+        # Jamais pour de bon : un appareil peut changer de langue.
+        self.assertFalse(any(r["permanent"] for r in regles if "|".join(B.PAGES_SANS_LANGUE) in r["source"]))
 
     def test_la_racine_mene_a_la_page_de_choix_dans_la_configuration_generee(self) -> None:
         config = json.loads(lire("vercel.json"))
@@ -297,6 +349,18 @@ class DefilementLegerDeLAccueil(unittest.TestCase):
             self.assertIn('width="', img)
             self.assertIn("srcset=", img)
 
+    def test_le_premier_ecran_reste_lisible_pour_un_lecteur_d_ecran_et_au_clavier(self) -> None:
+        # Sur un ordinateur, une fois passe, son texte etait cache pour de bon : plus de titre principal ni de bouton d'inscription pour un
+        # lecteur d'ecran, et le clavier les sautait (25/12/2026). Il ne se voit plus, mais il est la, et la page remonte le montrer.
+        css = re.sub(r"/\*.*?\*/", "", (SITE / "styles" / "site.css").read_text(encoding="utf-8"), flags=re.S)
+        regles = [r for r in re.findall(r"[^{}]*\{[^{}]*\}", css) if ".porte__texte" in r.split("{")[0]]
+        self.assertTrue(any("[data-passee]" in r and "pointer-events: none" in r for r in regles))
+        for regle in regles:
+            self.assertNotRegex(regle, r"visibility:\s*hidden|display:\s*none")
+        retour = self.JS[self.JS.index("porte.addEventListener('focusin'"):][:260]
+        self.assertIn("e.target.closest('.porte__texte')", retour)
+        self.assertIn("window.scrollTo(0, 0)", retour)
+
     def test_pas_de_filtre_sur_les_illustrations_qui_s_attenuent(self) -> None:
         css = (SITE / "styles" / "site.css").read_text(encoding="utf-8")
         self.assertIn(".voyage-actif [data-attenue] { filter: opacity(var(--eclat, 1)); }", css)   # titres seulement, sans image
@@ -332,11 +396,10 @@ class AvisRepliablesEtParPaquets(unittest.TestCase):
     def test_les_boutons_sont_ecrits_dans_chaque_langue_de_la_page(self) -> None:
         for langue, (lire, reduire, plus) in self.ATTENDUS.items():
             h = lire_fichier(langue)
-            balise = re.search(r'<script src="/fr/assets/avis-plus.js" defer ([^>]*)>', h)
-            self.assertIsNotNone(balise, langue)
-            self.assertIn(f'data-lire="{lire}"', balise.group(1), langue)
-            self.assertIn(f'data-reduire="{reduire}"', balise.group(1), langue)
-            self.assertIn(f'data-plus="{plus}"', balise.group(1), langue)
+            scripts = [attributs for attributs, _ in balises.elements(h, "script", src="/fr/assets/avis-plus.js")]
+            self.assertEqual(len(scripts), 1, langue)
+            self.assertIn("defer", scripts[0], langue)
+            self.assertEqual([scripts[0].get(f"data-{cle}") for cle in ("lire", "reduire", "plus")], [lire, reduire, plus], langue)
             self.assertLess(h.index("avis-plus.js"), h.index("<body"), langue)
 
     def test_le_script_est_accessible_et_agit_au_clavier(self) -> None:
@@ -350,7 +413,7 @@ class AvisRepliablesEtParPaquets(unittest.TestCase):
         self.assertIn(".avis-texte[data-court] p { display: -webkit-box;", css)
         self.assertIn("-webkit-line-clamp: 4", css)
         self.assertIn(".avis-lire:focus-visible", css)
-        contenu = re.sub(r"<style>.*?</style>", "", lire("fr/avis.html"), flags=re.S)   # la feuille de la page n'est pas du contenu
+        contenu = balises.sans(lire("fr/avis.html"), "style")   # la feuille de la page n'est pas du contenu
         self.assertNotIn("data-court", contenu)   # sans JavaScript, tout est entier
 
     def test_les_avis_remis_a_jour_en_direct_repassent_par_le_script(self) -> None:

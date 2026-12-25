@@ -205,6 +205,21 @@ class _Remarque extends StatelessWidget {
   }
 }
 
+/// Un signe ecrit seul : ni lettre ni autre signe devant lui.
+final RegExp _signeSeul = RegExp(
+  r'(^|[^\u0621-\u06FF\u08A0-\u08FF])'
+  r'([\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u08D3-\u08FF]+)',
+);
+
+/// Un signe ecrit seul ne se lit presque pas : il se pose sur une lettre, la ou
+/// l'eleve le verra, l'allongement sur un alif, un autre sur un ba (pilote,
+/// 24/12/2026).
+@visibleForTesting
+String signesSurUneLettre(String texte) => texte.replaceAllMapped(
+  _signeSeul,
+  (Match m) => '${m[1]}${m[2]!.startsWith('\u0653') ? 'ا' : 'ب'}${m[2]}',
+);
+
 /// L'arabe d'une phrase francaise : la police du Mushaf, un peu plus grande que
 /// le texte qui l'entoure.
 final RegExp _arabe = RegExp(
@@ -216,7 +231,8 @@ final RegExp _arabe = RegExp(
 /// n'est que sur un alif ou un waw qu'on ne dit pas.
 final RegExp _tousLesJours = RegExp(r'[^\u0627\u0648]\u0652');
 
-TextSpan _mixte(String texte, TextStyle style) {
+TextSpan _mixte(String brut, TextStyle style) {
+  final String texte = signesSurUneLettre(brut);
   final TextStyle grand = AppTypography.document(
     taille: (style.fontSize ?? AppSpacing.lg) * 1.4,
     interligne: 1.4,

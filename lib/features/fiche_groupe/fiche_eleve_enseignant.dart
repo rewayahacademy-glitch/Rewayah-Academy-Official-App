@@ -22,6 +22,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/suivi/port_suivi_pedagogique.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_outils/fonction_indisponible.dart';
 import '../../core/tc_parcours/port_signalement.dart';
@@ -415,13 +416,13 @@ class BlocEtapeEleve extends ConsumerWidget {
         LigneRubrique(
           icone: AppIcons.coran,
           libelle: t.enseignant.eleve.etape,
-          legende: etape.nom,
+          legende: texteProgramme(etape.nom),
         ),
         if (etape.objectifs.isNotEmpty)
           LigneRubrique(
             icone: AppIcons.marqueur,
             libelle: t.enseignant.eleve.objectifsEtape,
-            legende: etape.objectifs.join('\n'),
+            legende: etape.objectifs.map(texteProgramme).join('\n'),
           ),
         if (aFinir != null)
           LigneRubrique(

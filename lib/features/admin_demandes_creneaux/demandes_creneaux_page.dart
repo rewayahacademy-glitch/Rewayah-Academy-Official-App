@@ -177,6 +177,7 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
     ref
       ..invalidate(demandesCreneauxProvider)
       ..invalidate(groupesCreneauxProvider)
+      ..invalidate(nombreCoursIndividuelsDemandesProvider)
       ..invalidate(nombreDemandesCreneauxATraiterProvider);
   }
 
@@ -327,6 +328,23 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
             }),
           ),
         ),
+        // La vue par creneau ne montre que les classes a former.
+        if (_vue == VueDemandes.parCreneau)
+          if (ref.watch(nombreCoursIndividuelsDemandesProvider).value
+              case final int n when n > 0) ...<Widget>[
+            Ecart.vSm,
+            LienFleche(
+              key: const ValueKey<String>('cy-individuels'),
+              libelle: t.cy.individuel.attendent(n: n),
+              alignerEnDebut: true,
+              onPress: () => setState(() {
+                _vue = VueDemandes.uneParUne;
+                _etat = FiltreEtatDemandes.individuelles;
+                _creneauOuvert = null;
+                _oublierSuite();
+              }),
+            ),
+          ],
         if (_vue == VueDemandes.uneParUne &&
             (file?.hasValue ?? false)) ...<Widget>[
           Ecart.vLg,
@@ -370,6 +388,7 @@ class _DemandesCreneauxPageEtat extends ConsumerState<DemandesCreneauxPage> {
           FiltreEtatDemandes.priseEnCharge: 'prise_en_charge',
           FiltreEtatDemandes.contreProposee: 'contre_proposee',
           FiltreEtatDemandes.vivantes: 'vivantes',
+          FiltreEtatDemandes.individuelles: 'individuelles',
           FiltreEtatDemandes.placee: 'placee',
           FiltreEtatDemandes.fermee: 'fermee',
           FiltreEtatDemandes.toutes: 'toutes',

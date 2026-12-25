@@ -122,7 +122,7 @@ class CarteRessource extends StatelessWidget {
             final bool aCote =
                 largeurMotLePlusLong(
                   contexte,
-                  ressource.title,
+                  _mots.titre,
                   textes.titleMedium,
                   MediaQuery.textScalerOf(contexte),
                 ) <=
@@ -157,7 +157,7 @@ class CarteRessource extends StatelessWidget {
             icone: AppIcons.info,
             forme: FormeBoutonIcone.nue,
             enCours: enCours,
-            libelle: t.tc.bibliotheque.action.details(titre: ressource.title),
+            libelle: t.tc.bibliotheque.action.details(titre: _mots.titre),
             infobulle: t.tc.bibliotheque.action.detailsCourt,
             onPress: details,
           ),
@@ -166,22 +166,35 @@ class CarteRessource extends StatelessWidget {
     );
   }
 
+  /// Le titre et la description, dans la langue de la personne.
+  MotsDocument get _mots => motsDuDocument(
+    id: ressource.id,
+    type: ressource.resourceType,
+    titre: ressource.title,
+    description: ressource.description,
+  );
+
   /// La description a montrer, ou `null` quand il n'y en a pas.
   String? get _description {
-    final String? d = ressource.description?.trim();
+    final String? d = _mots.description?.trim();
     return d == null || d.isEmpty ? null : d;
   }
 
+  /// L'etat hors ligne a dire : jamais « indisponible », qui n'aide personne.
+  EtatOffline? get _etatUtile =>
+      etatOffline == EtatOffline.indisponible ? null : etatOffline;
+
   /// Ce que lisent les technologies d'assistance.
   ///
-  /// Le titre, le type et l'etat, dans cet ordre : la pastille est marquee
-  /// `excludeSemantics`, donc sans cette phrase l'etat hors ligne ne serait
-  /// jamais annonce.
+  /// Le titre, ce qui aide a choisir et l'etat, dans cet ordre : la pastille
+  /// est marquee `excludeSemantics`, donc sans cette phrase l'etat hors ligne ne
+  /// serait jamais annonce.
   String get libelleSemantique {
     final String? description = _description;
-    final EtatOffline? etat = etatOffline;
+    final EtatOffline? etat = _etatUtile;
+    final String? enPlus = enPlusDe(ressource);
     final String base =
-        '${ressource.title}, ${libelleTypeRessource(ressource.resourceType)}'
+        '${_mots.titre}${enPlus == null ? '' : ', $enPlus'}'
         '${etat == null ? '' : ', ${libelleOffline(etat)}'}'
         '${description == null ? '' : '. $description'}';
     final String? reprise = pointDeReprise;
@@ -193,11 +206,6 @@ class CarteRessource extends StatelessWidget {
   Widget _texte(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final String sousTitre = <String>[
-      libelleTypeRessource(ressource.resourceType),
-      if (ressource.category.isNotEmpty) ressource.category,
-    ].join(' · ');
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -210,42 +218,32 @@ class CarteRessource extends StatelessWidget {
           padding: EdgeInsetsDirectional.only(
             end: onDetails == null ? 0 : AppSpacing.xxxl,
           ),
-          child: dirigerContenuArabe(
-            ressource.title,
-            TexteSansCoupure(
-              ressource.title,
-              // Un titre arabe (contenu du document) se rend dans la police du
-              // Coran ; l'arabe d'interface garde la sienne.
-              style: styleContenuArabe(
-                ressource.title,
-                palette.surfaceRaised.applyTo(
-                  textes.titleMedium ?? const TextStyle(),
-                ),
-              ),
+          child: TexteContenu(
+            _mots.titre,
+            deLApplication: _mots.deLApplication,
+            style: palette.surfaceRaised.applyTo(
+              textes.titleMedium ?? const TextStyle(),
             ),
           ),
         ),
-        Ecart.vXs,
-        TexteSansCoupure(
-          sousTitre,
-          style: palette.inkMuted.applyTo(
-            textes.bodySmall ?? const TextStyle(),
+        if (enPlusDe(ressource) case final String enPlus) ...<Widget>[
+          Ecart.vXs,
+          TexteSansCoupure(
+            enPlus,
+            style: palette.inkMuted.applyTo(
+              textes.bodySmall ?? const TextStyle(),
+            ),
           ),
-        ),
+        ],
         // La description courte du document : ce qu'on y trouve, avant de
         // l'ouvrir ; obligatoire pour un lien externe.
-        if (_description != null) ...<Widget>[
+        if (_description case final String description) ...<Widget>[
           Ecart.vXs,
-          dirigerContenuArabe(
-            _description!,
-            TexteSansCoupure(
-              _description!,
-              style: styleContenuArabe(
-                _description!,
-                palette.surfaceRaised.applyTo(
-                  textes.bodySmall ?? const TextStyle(),
-                ),
-              ),
+          TexteContenu(
+            description,
+            deLApplication: _mots.deLApplication,
+            style: palette.surfaceRaised.applyTo(
+              textes.bodySmall ?? const TextStyle(),
             ),
           ),
         ],
@@ -258,7 +256,7 @@ class CarteRessource extends StatelessWidget {
             ),
           ),
         ],
-        if (etatOffline case final EtatOffline etat) ...<Widget>[
+        if (_etatUtile case final EtatOffline etat) ...<Widget>[
           Ecart.vSm,
           Align(
             alignment: AlignmentDirectional.centerStart,

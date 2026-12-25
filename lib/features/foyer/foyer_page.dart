@@ -205,16 +205,16 @@ class FoyerPage extends ConsumerWidget {
     // qui reste en tete (planche 3.1, decision E6). Une seule action, un seul
     // endroit. CTA dominant « libelle + fleche » (03, section 3 point 3).
     //
-    // Avec les finances rendues, « Recharger plusieurs profils » est le seul
-    // bouton plein et l'ajout passe en secondaire, a sa place. Sans source de
-    // paiement (production), en chargement ou en erreur, « Ajouter un profil
-    // eleve » est le bouton plein.
+    // Avec de quoi payer, « Recharger plusieurs profils » est le seul bouton
+    // plein et l'ajout passe en secondaire, a sa place. Sans rien a payer, sans
+    // source de paiement (production), en chargement ou en erreur, « Ajouter un
+    // profil eleve » est le bouton plein.
     final AsyncValue<FinancesFoyer> finances = ref.watch(financesFoyerProvider);
     final bool avecFinances = financesDisponibles(finances);
     final Widget ajouter = ActionPrincipale(
       key: ajouterKey,
       libelle: t.foyer.ajouterProfil,
-      niveau: rechargePosee(finances)
+      niveau: rechargePosee(ref, finances)
           ? NiveauAction.secondaire
           : NiveauAction.principale,
       fleche: true,
@@ -552,60 +552,6 @@ class _ActionsUtiles extends ConsumerWidget {
   }
 }
 
-/// La largeur minimale d'une carte d'enfant en grille, a texte normal : le
-/// prenom, la legende, les pastilles et les lignes solde / prochain debit
-/// sans coupure. Multipliee par l'echelle du texte : a texte agrandi, moins
-/// de colonnes, jamais une carte plus etroite que son contenu.
-///
-/// 300 : deux colonnes des 632 px utiles (la tablette de 768, R1-04), trois
-/// a 1440.
-const double _largeurMinCarte = 300;
-
-/// Au plus trois cartes cote a cote (maquette 05).
-const int _colonnesMax = 3;
-
-/// Les cartes des enfants en grille : autant de colonnes que la largeur en
-/// tient, de une a trois. Une seule colonne : la pile d'avant.
-class _GrilleCartes extends StatelessWidget {
-  const _GrilleCartes(this.cartes);
-
-  final List<Widget> cartes;
-
-  @override
-  Widget build(BuildContext context) {
-    final double echelle = MediaQuery.textScalerOf(context).scale(1);
-    return LayoutBuilder(
-      builder: (BuildContext _, BoxConstraints contraintes) {
-        final int colonnes =
-            ((contraintes.maxWidth + AppSpacing.lg) /
-                    (_largeurMinCarte * echelle + AppSpacing.lg))
-                .floor()
-                .clamp(1, _colonnesMax);
-        if (colonnes == 1) return PileCartes(children: cartes);
-        // Des rangees de cartes separees de 16 dans les deux sens (K-55) ;
-        // la derniere rangee garde la largeur de colonne.
-        return PileCartes(
-          children: <Widget>[
-            for (int debut = 0; debut < cartes.length; debut += colonnes)
-              PileCartes(
-                axe: Axis.horizontal,
-                alignement: CrossAxisAlignment.start,
-                children: <Widget>[
-                  for (int i = debut; i < debut + colonnes; i++)
-                    Expanded(
-                      child: i < cartes.length
-                          ? cartes[i]
-                          : const SizedBox.shrink(),
-                    ),
-                ],
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
 /// L'identifiant de la personne connectee, ou `null` quand la session ne se
 /// lit pas (une demonstration sans session reelle) : rien n'est alors marque
 /// « Vous », rien n'est masque.
@@ -793,12 +739,13 @@ class _ListeMembres extends ConsumerWidget {
       );
       // Une action sous la carte, jamais dedans (aucun bouton dans un bouton :
       // toute la carte ouvre la fiche). « Recharger » quand le profil en a
-      // besoin, le meme flux que la recharge de plusieurs profils, l'enfant
-      // coche ; sinon « Voir le détail », sa fiche Finances. Le prenom est dans
-      // le nom lu, pas dans le libelle visible (R1-10).
+      // besoin et qu'il a de quoi payer, le meme flux que la recharge de
+      // plusieurs profils, l'enfant coche ; sinon « Voir le détail », sa fiche
+      // Finances. Le prenom est dans le nom lu, pas dans le libelle visible
+      // (R1-10).
       final LienFleche? action = finance == null
           ? null
-          : aRecharger(finance)
+          : aRecharger(finance) && (aPayer(ref, finance) ?? false)
           ? LienFleche(
               key: FoyerPage.rechargerPourKey(profil.eleveId),
               libelle: t.foyer.finances.recharger,
@@ -879,7 +826,9 @@ class _ListeMembres extends ConsumerWidget {
           ),
         ),
         Ecart.vSm,
-        if (grille) _GrilleCartes(cartes) else PileCartes(children: cartes),
+        // Une seule colonne au telephone, deux ou trois ensuite : le reglage
+        // commun des grilles (`GrilleCartes`).
+        GrilleCartes(children: cartes),
         if (classesIndisponibles) ...<Widget>[
           Ecart.vSm,
           Text(t.foyer.classesIndisponibles, style: note),

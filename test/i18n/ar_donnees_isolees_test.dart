@@ -54,11 +54,21 @@ RenderParagraph _paragraphe(WidgetTester tester, String motif) =>
           p.text.toPlainText(includeSemanticsLabels: false).contains(motif),
     );
 
+/// Les noms des sourates : la seule liste laissee de cote. Une Classe de la
+/// demonstration porte un de ces noms (« Al-Fatiha ») : c'est une donnee, pas un
+/// libelle reste en francais.
+const String _nomsSourates = 'tc.coran.nomsSourates';
+
 Map<String, String> _aplatir(Map<String, dynamic> carte, String prefixe) {
   final Map<String, String> sortie = <String, String>{};
   carte.forEach((String cle, dynamic valeur) {
     if (valeur is Map<String, dynamic>) {
       sortie.addAll(_aplatir(valeur, '$prefixe$cle.'));
+    } else if (valeur is List<dynamic>) {
+      if ('$prefixe$cle' == _nomsSourates) return;
+      for (final (int i, dynamic v) in valeur.indexed) {
+        sortie['$prefixe$cle.$i'] = v as String;
+      }
     } else {
       sortie['$prefixe$cle'] = valeur as String;
     }
@@ -112,6 +122,24 @@ void main() {
     expect(segmentsLatinsBrouilles('بقيت 32 دقيقة'), isEmpty);
     expect(segmentsLatinsBrouilles('درس · Bonnes manières'), isEmpty);
     expect(segmentsLatinsBrouilles('درس (les bonnes)'), isNotEmpty);
+  });
+
+  test('une liste de libelles se lit aussi ; seuls les noms des sourates sont '
+      'laisses de cote', () {
+    expect(
+      _aplatir(<String, dynamic>{
+        'jours': <String>['Lundi', 'Mardi'],
+        'coran': <String, dynamic>{
+          'nomsSourates': <String>['Al-Fatiha'],
+          'autres': <String>['Une liste'],
+        },
+      }, 'tc.'),
+      <String, String>{
+        'tc.jours.0': 'Lundi',
+        'tc.jours.1': 'Mardi',
+        'tc.coran.autres.0': 'Une liste',
+      },
+    );
   });
 
   for (final RoleSeance role in RoleSeance.values) {

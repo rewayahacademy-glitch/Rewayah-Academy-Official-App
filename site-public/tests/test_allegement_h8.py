@@ -18,6 +18,8 @@ import unittest
 import unittest.mock
 from pathlib import Path
 
+import balises
+
 SITE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SITE))
 SPEC = importlib.util.spec_from_file_location("build_site_h8", SITE / "build_site.py")
@@ -43,8 +45,9 @@ def pages() -> list[Path]:
 class Allegement(unittest.TestCase):
     def test_aucun_script_externe_ne_bloque_l_affichage(self) -> None:
         for page in pages():
-            for balise in re.findall(r"<script\b[^>]*\bsrc=[^>]*>", page.read_text(encoding="utf-8")):
-                self.assertRegex(balise, r"\b(defer|async)\b|type=\"module\"", f"{page.name} : {balise}")
+            for balise, _ in balises.elements(page.read_text(encoding="utf-8"), "script"):
+                if "src" in balise:
+                    self.assertTrue("defer" in balise or "async" in balise or balise.get("type") == "module", f"{page.name} : {balise}")
 
     def test_toute_image_est_dimensionnee(self) -> None:
         for page in pages():
@@ -83,8 +86,7 @@ class VeriteDesTextes(unittest.TestCase):
         """Ce qu'une famille lit, et ce que Google affiche (description) ; ni les scripts, ni leurs donnees."""
         brut = page.read_text(encoding="utf-8")
         description = re.search(r'<meta name="description" content="([^"]*)"', brut)
-        return html.unescape((description.group(1) if description else "") + "\n"
-                             + re.sub(r"<script\b.*?</script>|<[^>]+>", " ", brut, flags=re.S)).lower().replace("’", "'")
+        return (html.unescape(description.group(1) if description else "") + "\n" + balises.texte(brut)).lower().replace("’", "'")
 
     def test_un_seul_mois_a_la_fois_aucun_paiement_d_avance_annonce(self) -> None:
         # H22 (directeur, 18/12/2026) : « par defaut, il ne peut payer qu'un seul mois ». L'accueil et la description de Tarifs
@@ -105,6 +107,31 @@ class VeriteDesTextes(unittest.TestCase):
                                r"cientos de profesores|centenas de professores|contam-se às centenas|مئات\w* المعلّمين|معلّماتنا بالمئات)")
         for page in pages():
             self.assertIsNone(interdits.search(self.visible(page)), str(page.relative_to(sortie())))
+
+    def test_le_site_dit_qui_l_academie_choisit_pas_qui_donne_cours_en_ce_moment(self) -> None:
+        """Pilote, 25/12/2026. L'academie choisit des enseignants et des enseignantes, et le site le dit (directeur, 30/11/2026). Qui
+        donne cours en ce moment change avec les classes ouvertes : le site n'en sait rien, il ne l'annonce pas. La page « Autres
+        chemins » decrit d'autres instituts : elle n'est pas regardee."""
+        sans_voyelles = lambda t: re.sub("[\u064b-\u0652\u0670]", "", t)
+        elles = {"fr": "enseignantes", "ar": "معلمات", "en": "men and women", "es": "profesoras", "pt": "professoras"}
+        donnent = {"fr": r"donn\w+ (?:des )?cours|\benseignent\b|\baccompagnent\b", "ar": r"\b(?:و|ف)?[يت](?:درس|علم)(?:ون|ن)?\b",
+                   "en": r"\bteach\b|\bgive (?:classes|lessons)\b", "es": r"\bdan clases?\b|\benseñan\b|\bimparten\b",
+                   "pt": r"\bdão aulas?\b|\bensinam\b"}
+        une_par_classe = {"fr": "son enseignant ou son enseignante", "ar": "معلمه أو معلمته", "en": "his or her teacher",
+                          "es": "su profesor o su profesora", "pt": "o seu professor ou a sua professora"}
+        for page in pages():
+            langue = page.relative_to(sortie()).parts[0]
+            if langue not in elles or page.name == "autres-chemins.html":
+                continue
+            corps = page.read_text(encoding="utf-8").split("<main", 1)[1]
+            texte = " ".join(sans_voyelles(balises.texte("<main" + corps)).lower().split())
+            with self.subTest(page=str(page.relative_to(sortie()))):
+                # Un titre n'a pas de point : il se lit avec la phrase qui le suit (« Des enseignantes Ils enseignent… »).
+                fautives = [f for f in re.split(r"(?<=[.!?؟]) ", texte) if elles[langue] in f and re.search(donnent[langue], f)]
+                self.assertEqual(fautives, [])
+                self.assertNotIn(une_par_classe[langue], texte)
+                if page.name in ("index.html", "familles.html", "cours.html", "academie.html"):
+                    self.assertIn(elles[langue], texte)
 
     def test_aucun_delai_chiffre_promis_aux_candidats(self) -> None:
         interdits = re.compile(r"(sous|within|dans les|en moins de|less than|dentro de|em menos de|en menos de)\s*\d+\s*"

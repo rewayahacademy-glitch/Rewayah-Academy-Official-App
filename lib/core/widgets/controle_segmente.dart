@@ -21,7 +21,12 @@ class Segment<T> {
     this.compteur,
     this.libelleLu,
     this.compteurEntier = false,
+    this.cle,
   });
+
+  /// La cle de ce segment, pour le designer (une icone n'a pas de mot a
+  /// chercher).
+  final Key? cle;
 
   /// [compteur] est un total (un effectif), ecrit en entier dans sa pastille,
   /// jamais plafonne a « 9+ ».
@@ -46,6 +51,7 @@ class Segment<T> {
     compteur: compteur,
     libelleLu: libelleLu,
     compteurEntier: compteurEntier,
+    cle: cle,
   );
 
   /// Vrai quand une pastille de nombre est posee.
@@ -115,10 +121,10 @@ class ControleSegmente<T> extends StatelessWidget {
   static TextStyle styleMotCourt(BuildContext context) =>
       Theme.of(context).textTheme.labelMedium ?? const TextStyle();
 
-  /// Quand les mots ne tiennent pas, un segment **qui porte une icone** la
-  /// montre seule ; son nom reste dit au lecteur d'ecran et en infobulle. Un
-  /// segment sans icone garde son mot. Faux par defaut : rien ne change
-  /// ailleurs.
+  /// Quand les mots ne tiennent pas, un segment **qui porte une icone ou un
+  /// apercu** le montre seul ; son nom reste dit au lecteur d'ecran et en
+  /// infobulle. Un segment sans image garde son mot. Faux par defaut : rien ne
+  /// change ailleurs.
   final bool iconesSeules;
 
   /// Vrai : un petit rectangle a coins arrondis au lieu de la pilule, pour les
@@ -159,6 +165,7 @@ class ControleSegmente<T> extends StatelessWidget {
           for (final Segment<T> segment in segments)
             Expanded(
               child: _Segment<T>(
+                key: segment.cle,
                 segment: segment,
                 voisins: <String>[
                   for (final Segment<T> s in segments)
@@ -170,7 +177,9 @@ class ControleSegmente<T> extends StatelessWidget {
                     ? AppRadius.arrondiSm
                     : AppRadius.arrondiFull,
                 dense: dense,
-                iconeSeule: iconesSeules && segment.icone != null,
+                iconeSeule:
+                    iconesSeules &&
+                    (segment.icone != null || segment.apercu != null),
                 motCourt: iconesSeules && motsCourts && segment.icone != null
                     ? segment.libelleCourt
                     : null,
@@ -207,6 +216,7 @@ class _Segment<T> extends StatelessWidget {
     required this.dense,
     this.iconeSeule = false,
     this.motCourt,
+    super.key,
   });
 
   /// L'icone sans le mot ; le mot reste lu et en infobulle.
@@ -232,7 +242,7 @@ class _Segment<T> extends StatelessWidget {
 
     // Le segment deja choisi reste un bouton actif (sinon il serait annonce
     // « desactive ») ; le presser ne fait rien.
-    return Semantics(
+    final Widget bouton = Semantics(
       selected: selectionne,
       inMutuallyExclusiveGroup: true,
       child: Pressable.selon(
@@ -279,7 +289,7 @@ class _Segment<T> extends StatelessWidget {
                   children: <Widget>[
                     if (segment.apercu case final Widget apercu) ...<Widget>[
                       ExcludeSemantics(child: apercu),
-                      Ecart.vXs,
+                      if (!iconeSeule) Ecart.vXs,
                     ] else if (segment.icone != null) ...<Widget>[
                       ExcludeSemantics(
                         child: Row(
@@ -336,13 +346,11 @@ class _Segment<T> extends StatelessWidget {
                         ),
                       )
                     else if (iconeSeule)
-                      // Le nom, pour le lecteur d'ecran et au survol.
-                      Tooltip(
-                        message: segment.libelle,
-                        child: Semantics(
-                          label: segment.libelleLu ?? segment.libelle,
-                          child: const SizedBox.shrink(),
-                        ),
+                      // Le nom, pour le lecteur d'ecran ; au survol, c'est tout
+                      // le segment qui le dit.
+                      Semantics(
+                        label: segment.libelleLu ?? segment.libelle,
+                        child: const SizedBox.shrink(),
                       )
                     else if (segment.aUnCompteur)
                       // Le libelle et sa pastille sur UNE ligne, le libelle se
@@ -395,5 +403,12 @@ class _Segment<T> extends StatelessWidget {
         ),
       ),
     );
+    return iconeSeule && motCourt == null
+        ? Tooltip(
+            message: segment.libelle,
+            excludeFromSemantics: true,
+            child: bouton,
+          )
+        : bouton;
   }
 }

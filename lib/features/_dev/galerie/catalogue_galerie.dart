@@ -51,6 +51,7 @@ import '../../../core/widgets/barre_precedent_suivant.dart';
 import '../../../core/widgets/barre_selection.dart';
 import '../../../core/widgets/bento_tile.dart';
 import '../../../core/widgets/bouton_couleur.dart';
+import '../../../core/widgets/bouton_deplier.dart';
 import '../../../core/widgets/bouton_icone.dart';
 import '../../../core/widgets/bouton_outil.dart';
 import '../../../core/widgets/brand_logo.dart';
@@ -134,6 +135,7 @@ import '../../../core/widgets/proposition_courriel.dart';
 import '../../../core/widgets/puce_filtre_actif.dart';
 import '../../../core/widgets/qr_lien.dart';
 import '../../../core/widgets/raccourci_tactile.dart';
+import '../../../core/widgets/rangee_commandes.dart';
 import '../../../core/widgets/rangee_filtres.dart';
 import '../../../core/widgets/resume_soldes.dart';
 import '../../../core/widgets/rosace_verset.dart';
@@ -3085,6 +3087,62 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
       ),
     ],
   ),
+  // Les commandes d'une liste, sur une tablette et sur un ordinateur : chacune a
+  // sa largeur, ce qui ne tient pas passe entier a la rangee suivante.
+  EntreeGalerie(
+    nom: 'RangeeCommandes',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie(
+        'vues, recherche et action',
+        (BuildContext contexte) => _SousMaterial(
+          child: RangeeCommandes(
+            vues: const _VuesGalerie(),
+            recherche: _rechercheGalerie(),
+            largeurMinRecherche: _minRechercheGalerie(contexte),
+            actions: <Widget>[
+              LienFleche(libelle: t.galerie.composants, onPress: _rien),
+            ],
+          ),
+        ),
+      ),
+      EtatGalerie(
+        'avec les filtres',
+        (BuildContext contexte) => _SousMaterial(
+          child: RangeeCommandes(
+            vues: const _VuesGalerie(),
+            recherche: _rechercheGalerie(),
+            largeurMinRecherche: _minRechercheGalerie(contexte),
+            filtres: RangeeFiltres(
+              filtres: <Widget>[
+                for (int i = 0; i < 4; i++)
+                  FilterPill(
+                    libelle: t.galerie.composants,
+                    compteur: i,
+                    retenue: i == 1,
+                    onPress: _rien,
+                  ),
+              ],
+            ),
+            actions: <Widget>[
+              LienFleche(libelle: t.galerie.composants, onPress: _rien),
+            ],
+          ),
+        ),
+      ),
+      EtatGalerie(
+        'sans recherche : l action au bord de fin',
+        (BuildContext _) => _SousMaterial(
+          child: RangeeCommandes(
+            vues: const _VuesGalerie(),
+            actions: <Widget>[
+              LienFleche(libelle: t.galerie.composants, onPress: _rien),
+            ],
+          ),
+        ),
+      ),
+    ],
+  ),
   EntreeGalerie(
     nom: 'DataCollection',
     famille: FamilleComposant.composantEtat,
@@ -4396,6 +4454,22 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
   EntreeGalerie(
+    nom: 'BoutonDeplier',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie('ferme', (BuildContext _) => _deplier()),
+      EtatGalerie('ouvert', (BuildContext _) => _deplier(ouvert: true)),
+      EtatGalerie(
+        'le mot sous le signe, sur un telephone',
+        (BuildContext _) => _deplier(empile: true),
+      ),
+      EtatGalerie(
+        'le signe seul, en tres grand texte',
+        (BuildContext _) => _deplier(nom: null),
+      ),
+    ],
+  ),
+  EntreeGalerie(
     nom: 'BoutonIcone',
     famille: FamilleComposant.composantEtat,
     etats: <EtatGalerie>[
@@ -5072,6 +5146,34 @@ class _SurfaceDemonstration extends StatelessWidget {
   }
 }
 
+/// Le choix de vue d'une `RangeeCommandes`, a la largeur de ses mots.
+class _VuesGalerie extends StatelessWidget {
+  const _VuesGalerie();
+
+  @override
+  Widget build(BuildContext context) => const SelecteurSection<String>(
+    libelle: 'Sections de la page',
+    valeur: 'bulletins',
+    menuAuContenu: true,
+    epouseSegments: true,
+    sections: _sectionsLongues,
+    onChange: _segmentIgnore,
+  );
+}
+
+Widget _rechercheGalerie() => ChampRecherche(
+  controleur: TextEditingController(),
+  libelle: t.com.messages.recherche.champ,
+  aide: t.com.messages.recherche.aide,
+);
+
+double _minRechercheGalerie(BuildContext context) =>
+    ChampRecherche.largeurMinimale(
+      context,
+      t.com.messages.recherche.champ,
+      aide: t.com.messages.recherche.aide,
+    );
+
 /// L'ancetre `Material` que le harnais de galerie ne fournit pas.
 ///
 /// **Mesure, pas supposition** : `test/support/harnais.dart` monte l'enfant
@@ -5094,6 +5196,22 @@ class _SousMaterial extends StatelessWidget {
   Widget build(BuildContext context) =>
       Material(type: MaterialType.transparency, child: child);
 }
+
+Widget _deplier({
+  String? nom = '6 à 13 ans',
+  bool ouvert = false,
+  bool empile = false,
+}) => Align(
+  alignment: AlignmentDirectional.topStart,
+  child: BoutonDeplier(
+    signe: Icon(AppIcons.profil.repos),
+    nom: nom,
+    libelle: 'Taille des mots : 6 à 13 ans',
+    ouvert: ouvert,
+    empile: empile,
+    onPress: _rien,
+  ),
+);
 
 void _rien() {}
 

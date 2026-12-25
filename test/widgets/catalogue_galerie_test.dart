@@ -169,10 +169,15 @@ const List<String> composantsDuCatalogue = <String>[
   // La rangee unique de puces de filtre qui defile, sur tous les ecrans a
   // filtres.
   'RangeeFiltres',
+  // Les commandes d'une liste sur le moins de rangees possible, sur une
+  // tablette et sur un ordinateur (TABLETTE-2).
+  'RangeeCommandes',
   // Les composants partages du chantier Tuteur V1, sans cle i18n nouvelle.
   'EcranResultat',
   'LienFleche',
   'BoutonOutil',
+  // Un signe et son mot, qui ouvrent un choix juste au-dessous, sans voile.
+  'BoutonDeplier',
   'BoutonIcone',
   'RaccourciTactile',
   'LigneCleValeur',

@@ -10,8 +10,8 @@ import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/go_route_sure.dart';
 import '../../core/router/page_differee.dart';
 import '../../core/router/retour_bureau.dart';
-import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/tc_bibliotheque/capacite_lecture_coran.dart';
 import '../livres_classe/lecteur_livre_page.dart' deferred as d_lecteur_livre;
 import 'bibliotheque_page.dart';
 import 'detail_ressource_page.dart';
@@ -124,13 +124,25 @@ Widget _ressource(BuildContext context, String resourceId) {
 
 /// Le retour d'un livre, comme celui d'une fiche : l'ecran que l'adresse
 /// demande (`?retour=`, la bibliotheque d'une classe), sinon l'ecran d'en
-/// dessous, sinon la Bibliotheque.
+/// dessous, sinon la Bibliotheque de la personne.
 void _retourDuLivre(BuildContext context) {
   final String? retour = cheminRetourValide(
     adresseRouteurSur(context)?.queryParameters['retour'],
   );
   if (retour != null) return GoRouter.of(context).go(retour);
-  retourBureau(context, repli: Routes.tcBibliotheque);
+  final String bibliotheque = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(cheminBibliothequeProvider);
+  final GoRouter routeur = GoRouter.of(context);
+  // Sous un livre ouvert par son adresse, il y a la Bibliotheque de
+  // l'application : la direction n'y entre pas, elle finissait a son accueil.
+  if (bibliotheque != RoutesTcB.bibliotheque &&
+      routeur.routerDelegate.currentConfiguration.lastOrNull
+          is! ImperativeRouteMatch) {
+    return sansEntreeNouvelle(context, () => routeur.go(bibliotheque));
+  }
+  retourBureau(context, repli: bibliotheque);
 }
 
 /// Le lecteur des livres, charge a la demande.

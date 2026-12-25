@@ -194,8 +194,8 @@ void main() {
       expect(tester.getRect(rejoindre).bottom, lessThan(844 - _barre));
       // La carte garde sa phrase.
       expect(
-        find.textContaining('La salle est ouverte', skipOffstage: false),
-        findsWidgets,
+        find.textContaining(RegExp(r'^dans \d+.min$'), skipOffstage: false),
+        findsOneWidget,
       );
       await tester.tap(rejoindre);
       expect(entrees(), 1);

@@ -8,12 +8,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/offres/format_cours.dart';
 import '../../core/offres/vitrine.dart';
 
 /// Les etapes du parcours, dans l'ordre.
 enum EtapeVitrine {
   /// Fille ou garcon : seulement si le serveur ne connait pas le genre.
   genre,
+
+  /// En classe, ou un cours individuel (« Changer », sur la page des jours).
+  format,
 
   /// Les trois jours, un par un.
   jours,
@@ -52,6 +56,7 @@ class BrouillonVitrine {
     this.heure,
     this.minute = 0,
     this.genre,
+    this.format,
     this.choisie,
     this.curseurs = const <String>[],
     String? cle,
@@ -76,6 +81,9 @@ class BrouillonVitrine {
   /// Le genre touche a l'etape du genre (`female`, `male`), avant l'envoi.
   final String? genre;
 
+  /// Le choix fait ici ; `null` : celui que le serveur connait.
+  final FormatCours? format;
+
   /// La place choisie.
   final CarteVitrine? choisie;
 
@@ -88,8 +96,9 @@ class BrouillonVitrine {
   /// L'etape courante, ou `null` quand rien n'est commence.
   EtapeVitrine? get courante => pile.isEmpty ? null : pile.last;
 
-  /// Le voeu de la recherche : les trois jours a l'heure choisie.
-  VoeuVitrine? voeu(String fuseau) => jours.length == 3 && heure != null
+  /// Le voeu : les [attendus] jours a l'heure choisie (trois pour une classe).
+  VoeuVitrine? voeu(String fuseau, {int attendus = 3}) =>
+      jours.length == attendus && heure != null
       ? VoeuVitrine(
           creneaux: <CreneauVoeu>[
             for (final int j in List<int>.of(jours)..sort())
@@ -108,6 +117,7 @@ class BrouillonVitrine {
     Object? heure = _garder,
     int? minute,
     Object? genre = _garder,
+    FormatCours? format,
     Object? choisie = _garder,
     List<String>? curseurs,
     String? cle,
@@ -119,6 +129,7 @@ class BrouillonVitrine {
         ? (minute ?? this.minute)
         : 0,
     genre: identical(genre, _garder) ? this.genre : genre as String?,
+    format: format ?? this.format,
     choisie: identical(choisie, _garder)
         ? this.choisie
         : choisie as CarteVitrine?,

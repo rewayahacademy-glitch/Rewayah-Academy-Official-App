@@ -25,12 +25,14 @@ import '../../core/icons/app_icons.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/router/routes.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
     show depassementClasseProvider;
 import '../../core/theme/app_color_pair.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -43,6 +45,7 @@ import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
+import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/point_rappel.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/section_header.dart';
@@ -236,9 +239,11 @@ class MesClassesPage extends ConsumerWidget {
     );
     final VueClasses vue = ref.watch(vueClassesProvider);
 
-    final Widget corps;
+    // Les Classes, selon ce que chacune garde de large au moins : la mise en page
+    // le decide, a cote de « Commun » ou non.
+    final Widget Function(double largeurMin) corps;
     if (groupes.hasError && !groupes.hasValue) {
-      corps = EmptyState(
+      corps = (double _) => EmptyState(
         message: t.enseignant.classes.erreur,
         icone: AppIcons.avertissement,
         libelleAction: t.commun.reessayer,
@@ -247,12 +252,12 @@ class MesClassesPage extends ConsumerWidget {
     } else if (!groupes.hasValue) {
       // Le squelette prend la forme de la liste : une carte groupee de trois
       // lignes. Un seul noeud lu.
-      corps = Semantics(
+      corps = (double _) => Semantics(
         label: t.enseignant.classes.chargement,
         child: const ExcludeSemantics(child: Skeleton.liste(lignes: 3)),
       );
     } else if (groupes.requireValue.isEmpty) {
-      corps = EmptyState(
+      corps = (double _) => EmptyState(
         message: t.enseignant.classes.vide,
         invitation: t.enseignant.classes.videDetail,
         icone: AppIcons.classes,
@@ -284,16 +289,18 @@ class MesClassesPage extends ConsumerWidget {
       // debut, fin) et a chaque minute, sans recharger. T-5 a l'heure du
       // serveur, lue dans l'ancre (une seule lecture par session).
       final AncreServeur? ancre = ref.watch(ancreServeurMesureeProvider).value;
-      corps = CadenceSeance(
-        lire: ref.watch(maintenantJourneeProvider),
-        instants: <DateTime>[
-          for (final SeanceEnseignant s in seances)
-            ...basculesSeance(
-              s.debut,
-              s.fin,
-              grace: ref.watch(depassementClasseProvider(s.groupeId)),
-            ),
-        ],
+      final DateTime Function() lire = ref.watch(maintenantJourneeProvider);
+      final List<DateTime> bascules = <DateTime>[
+        for (final SeanceEnseignant s in seances)
+          ...basculesSeance(
+            s.debut,
+            s.fin,
+            grace: ref.watch(depassementClasseProvider(s.groupeId)),
+          ),
+      ];
+      corps = (double largeurMin) => CadenceSeance(
+        lire: lire,
+        instants: bascules,
         entreesServeur: <DateTime>[
           for (final SeanceEnseignant s in seances) entreeSeance(s.debut),
         ],
@@ -351,8 +358,10 @@ class MesClassesPage extends ConsumerWidget {
                             ),
                         ],
                       )
-                    : _GrilleClasses(
-                        cartes: <Widget>[
+                    : GrilleCartes(
+                        largeurMinimale: largeurMin,
+                        colonnesMax: colonnesMax,
+                        children: <Widget>[
                           // La Classe a la une : la meme carte, en premier.
                           if (une != null)
                             ClasseALaUne(
@@ -426,13 +435,24 @@ class MesClassesPage extends ConsumerWidget {
             MediaQuery.textScalerOf(contexte).scale(1),
           );
           if (contraintes.maxWidth / facteur >= seuilColonnes) {
+            // Deux Classes par rangee a cote de « Commun », a toute largeur :
+            // la colonne cede d'abord ses points, jusqu'a son minimum ; les
+            // cartes ensuite, jusqu'au leur (1024, et 1200 a 1279, ou une seule
+            // Classe prenait la rangee).
+            final double pourDeux =
+                (2 * AppGabarit.largeurMinCarte + AppSpacing.lg) * facteur;
+            final double commun =
+                (contraintes.maxWidth - AppSpacing.xxl - pourDeux).clamp(
+                  largeurCommunMin * facteur,
+                  largeurCommun * facteur,
+                );
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Expanded(child: corps),
+                Expanded(child: corps(largeurMinACote)),
                 Ecart.hXxl,
                 SizedBox(
-                  width: largeurCommun * facteur,
+                  width: commun,
                   child: Column(
                     key: const ValueKey<String>('classes-commun'),
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -460,7 +480,7 @@ class MesClassesPage extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   bibliotheque,
-                  corps,
+                  corps(AppGabarit.largeurMinCarte),
                   const EntreePresentationClasses(ecartAvant: Ecart.vSection),
                   const EntreeMessagesContexte(ecartAvant: Ecart.vSection),
                 ],
@@ -478,57 +498,19 @@ class MesClassesPage extends ConsumerWidget {
 
   /// La largeur de la colonne « Commun » sur ordinateur (maquette : 360).
   static const double largeurCommun = 360;
-}
 
-/// Les Classes en cartes : deux colonnes quand la place le permet (320 de
-/// large au moins par carte, texte agrandi compris), une seule sinon. Aucune
-/// hauteur fixe : chaque rangee prend la hauteur de ses cartes.
-class _GrilleClasses extends StatelessWidget {
-  const _GrilleClasses({required this.cartes});
+  /// Ce que la colonne « Commun » garde au moins : son titre sur une ligne.
+  static const double largeurCommunMin = 320;
 
-  final List<Widget> cartes;
+  /// Ce qu'une Classe garde au moins a cote de « Commun ». Des [seuilColonnes],
+  /// deux y tiennent (880 - 24 - 320 = 536, soit 260 chacune) : jamais une
+  /// rangee d'une seule entre deux largeurs qui en montrent deux.
+  static const double largeurMinACote = 256;
 
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext contexte, BoxConstraints contraintes) {
-      final double facteur = math.max(
-        1,
-        MediaQuery.textScalerOf(contexte).scale(1),
-      );
-      final int colonnes =
-          contraintes.maxWidth / facteur >= 2 * 320 + AppSpacing.lg ? 2 : 1;
-      final List<Widget> rangees = <Widget>[];
-      for (int i = 0; i < cartes.length; i += colonnes) {
-        rangees.add(
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                for (int j = 0; j < colonnes; j++) ...<Widget>[
-                  if (j > 0) Ecart.hLg,
-                  Expanded(
-                    child: i + j < cartes.length
-                        ? cartes[i + j]
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      }
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          for (final (int i, Widget r) in rangees.indexed) ...<Widget>[
-            if (i > 0) Ecart.vLg,
-            r,
-          ],
-        ],
-      );
-    },
-  );
+  /// Deux Classes par rangee au plus : la page s'arrete a
+  /// [AppPage.largeurMaxContenu], trop peu pour une troisieme a cote de «
+  /// Commun » qui garde [AppGabarit.largeurMinCarte].
+  static const int colonnesMax = 2;
 }
 
 /// L'etat du bouton d'une Classe a [maintenant] : le seuil d'ouverture est
@@ -562,7 +544,9 @@ String? _etape(ClasseListee l) {
   final int? ordre = l.detail.etapeOrdre;
   final String? nom = l.detail.etapeNom;
   if (ordre == null || nom == null || nom.trim().isEmpty) return null;
-  return isolerSens(t.enseignant.classes.etape(n: ordre, nom: nom));
+  return isolerSens(
+    t.enseignant.classes.etape(n: ordre, nom: texteProgramme(nom)),
+  );
 }
 
 /// La teinte d'identite d'une Classe : stable, prise parmi les teintes

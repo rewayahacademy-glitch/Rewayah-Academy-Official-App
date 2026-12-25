@@ -25,6 +25,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:uuid/uuid.dart';
 
 import '../../../core/admin/personnes_modifiees.dart';
+import '../../../core/capacites/capacite_indisponible.dart';
 import '../../../core/capacites/port_paiements_saisis.dart';
 import '../../../core/capacites/port_validations_finance.dart';
 import '../../../core/comptable/statuts_comptable.dart';
@@ -42,13 +43,14 @@ import '../../../core/widgets/bandeau_attention.dart';
 import '../../../core/widgets/carte_lignes.dart';
 import '../../../core/widgets/champ_etiquete.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/lien_fleche.dart';
 import '../../../core/widgets/ligne_cle_valeur.dart';
 import '../../../core/widgets/menu_actions.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/setting_row.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../a_valider/a_valider_page.dart'
-    show CarteDemandeValidation, demandesValidationProvider;
+    show CarteDemandeValidation, attendLaDirection, demandesValidationProvider;
 import '../a_valider/decision_validation.dart' show ouvrirDecisionValidation;
 import '../reserve_delegation/composants_politique.dart' show BlocPolitique;
 import 'factures_mois.dart';
@@ -77,6 +79,21 @@ final FutureProvider<List<DemandeValidation>> paiementsAValiderProvider =
           .demandes(
             const FiltreDemandesValidation(
               nature: NatureDemandeValidation.paiementRecu,
+            ),
+          ),
+      retry: (int _, Object _) => null,
+      dependencies: <ProviderOrFamily>[portValidationsFinanceProvider],
+    );
+
+/// Les remboursements que la direction decide, rendus par la source ; vide pour
+/// la comptabilite et sur une base qui ne les connait pas encore.
+final FutureProvider<List<DemandeValidation>> remboursementsAValiderProvider =
+    FutureProvider<List<DemandeValidation>>(
+      (Ref ref) => ref
+          .watch(portValidationsFinanceProvider)
+          .demandes(
+            const FiltreDemandesValidation(
+              nature: NatureDemandeValidation.remboursement,
             ),
           ),
       retry: (int _, Object _) => null,
@@ -162,6 +179,7 @@ class PaiementsBloc extends ConsumerWidget {
         // La paie des enseignants par fichier Wise, et les versements notes.
         const BlocPaieWise(),
         Ecart.vSection,
+        const _RemboursementsATraiter(),
         const _PaiementsAValider(),
         BlocPolitique<List<ElevePourPaiement>>(
           fournisseur: elevesPourPaiementProvider,
@@ -304,6 +322,67 @@ extension on _Liste {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Les remboursements qui attendent un geste de la direction : a decider, a
+/// envoyer ou a relancer. L'avis d'une demande ouvre cet onglet. Rien tant
+/// qu'il n'y en a pas ; une lecture ratee se dit, elle cacherait une demande.
+class _RemboursementsATraiter extends ConsumerWidget {
+  const _RemboursementsATraiter();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final d = t.remboursement.direction;
+    final AsyncValue<List<DemandeValidation>> lecture = ref.watch(
+      remboursementsAValiderProvider,
+    );
+    final List<DemandeValidation> aTraiter = <DemandeValidation>[
+      for (final DemandeValidation d
+          in lecture.value ?? const <DemandeValidation>[])
+        if (attendLaDirection(d)) d,
+    ];
+    if (aTraiter.isNotEmpty) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          SectionHeader(titre: d.aTraiter, compteur: aTraiter.length),
+          for (int i = 0; i < aTraiter.length; i++) ...<Widget>[
+            if (i > 0) Ecart.vLg,
+            CarteDemandeValidation(
+              key: PaiementsBloc.cleDemande(aTraiter[i].id),
+              demande: aTraiter[i],
+              onOuvrir: () => ouvrirDecisionValidation(context, aTraiter[i]),
+            ),
+          ],
+          Ecart.vSection,
+        ],
+      );
+    }
+    final bool ratee =
+        lecture.hasError && lecture.error is! CapaciteIndisponible;
+    // Hors ligne, le bandeau de la page et la liste des eleves le disent deja.
+    if (!ratee || (ref.watch(horsLigneProvider).value ?? false)) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        BandeauAttention(
+          titre: d.listeIllisible,
+          message: '',
+          action: LienFleche(
+            libelle: t.admin.finance.pai.reessayer,
+            fleche: false,
+            alignerEnDebut: true,
+            onPress: () => ref.invalidate(remboursementsAValiderProvider),
+          ),
+        ),
+        Ecart.vSection,
+      ],
     );
   }
 }

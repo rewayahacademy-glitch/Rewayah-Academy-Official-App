@@ -46,6 +46,7 @@ import '../fiche_eleve_page.dart';
 import '../finances_foyer.dart';
 import '../ligne_membre.dart' show dateEcheance;
 import '../photo_eleve.dart';
+import '../remboursement_paiement.dart';
 import '../transactions_foyer.dart' show nombreDernieresTransactions;
 import 'mouvements_page.dart';
 
@@ -59,7 +60,8 @@ import 'mouvements_page.dart';
 /// Etats : chargement, contenu, vide (aucune finance rendue pour ce profil),
 /// erreur, hors ligne, et production (`CapaciteIndisponible`), qui n'est ni un
 /// echec ni un vide. Un seul bouton plein, « Recharger {prenom} », qui ouvre la
-/// recharge avec ce profil coche ; le lien « Voir les mouvements » (ou, sur
+/// recharge avec ce profil coche, et qui n'existe que s'il reste quelque chose
+/// a payer ; le lien « Voir les mouvements » (ou, sur
 /// bureau, « Voir tout » de l'historique) mene a l'historique du profil. Sans
 /// source, ni onglets ni actions : l'etat de production.
 class FinancesElevePage extends ConsumerWidget {
@@ -176,6 +178,10 @@ class _CorpsFinances extends ConsumerWidget {
         libelleRecharger: t.foyer.finances.rechargerPour(
           prenom: finance.prenom,
         ),
+        libelleMoisSuivant: (String mois) => t.foyer.finances.rechargerMoisPour(
+          mois: mois,
+          prenom: finance.prenom,
+        ),
         // H19-G (famille S2-08) : la recharge sait d'ou elle part.
         onRecharger: () {
           final GoRouter routeur = GoRouter.of(context);
@@ -286,17 +292,30 @@ class _HistoriqueProfil extends ConsumerWidget {
         phrase: t.ficheEleve.mouvements.videPhrase(prenom: profil.prenom),
       );
     } else {
+      final Iterable<MouvementProfil> derniers = lecture.requireValue.take(
+        nombreDernieresTransactions,
+      );
+      final SuiviDemandes suivi = SuiviDemandes.pourMouvements(ref, derniers);
       // Une seule carte a lignes fines : des contenus lies (K-55).
       corps = CarteGroupee(
         sections: <Widget>[
-          for (final MouvementProfil m in lecture.requireValue.take(
-            nombreDernieresTransactions,
-          ))
-            LigneTransaction(
-              icone: iconeMouvement(m.nature),
-              libelle: libelleMouvement(m),
-              date: dateHeureMouvement(m.date),
-              montant: m.montant,
+          for (final MouvementProfil m in derniers)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                LigneTransaction(
+                  icone: iconeMouvement(m.nature),
+                  libelle: libelleMouvement(m),
+                  date: dateHeureMouvement(m.date),
+                  montant: m.montant,
+                ),
+                PhraseRemboursement(
+                  m.id,
+                  remboursement: m.remboursement,
+                  demande: suivi.pour(m.id),
+                ),
+              ],
             ),
         ],
       );
@@ -508,6 +527,7 @@ class VueFinancesProfil extends ConsumerWidget {
     required this.finance,
     required this.avatar,
     required this.libelleRecharger,
+    required this.libelleMoisSuivant,
     required this.onRecharger,
     required this.semantiqueMouvements,
     required this.onMouvements,
@@ -531,6 +551,9 @@ class VueFinancesProfil extends ConsumerWidget {
 
   /// Le libelle du bouton de recharge.
   final String libelleRecharger;
+
+  /// Son libelle quand le mois en cours est paye : il nomme le mois suivant.
+  final String Function(String mois) libelleMoisSuivant;
 
   /// Ouvre LA recharge, ce profil coche (un seul moteur, guide §4).
   final VoidCallback onRecharger;
@@ -626,6 +649,15 @@ class VueFinancesProfil extends ConsumerWidget {
     // Une mensualite ne se lit qu'avec ses lignes rendues : un essai n'en a
     // aucune, et un « 0 $ / mois » serait faux (aucun debit en essai).
     final bool avecMensualite = finance.lignesMensualite.isNotEmpty;
+    // Le mois en cours est regle : les lignes sont celles de sa facture. Elles
+    // disent ce qui est paye (ou offert), jamais une somme encore due.
+    final String? regle = switch (finance.periode) {
+      final PeriodeFinancee p when moisRegle(finance) => deDevant(
+        t.commun.dates.mois[p.debut.month - 1],
+      ),
+      _ => null,
+    };
+    final bool rien = finance.mensualite.mineur == 0;
     final Widget vue = KeyedSubtree(
       key: FinancesElevePage.vueKey,
       child: CarteGroupee(
@@ -688,7 +720,7 @@ class VueFinancesProfil extends ConsumerWidget {
                         ),
                   chiffres: debit != null,
                 ),
-              if (avecMensualite)
+              if (avecMensualite && regle == null)
                 LigneCleValeur(
                   cle: t.ficheEleve.finances.mensualite,
                   valeur: t.ficheEleve.finances.mensualiteValeur(
@@ -707,7 +739,11 @@ class VueFinancesProfil extends ConsumerWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    t.ficheEleve.finances.detailTitre,
+                    regle == null
+                        ? t.ficheEleve.finances.detailTitre
+                        : rien
+                        ? t.ficheEleve.finances.moisRien(deMois: regle)
+                        : t.ficheEleve.finances.moisPaye(deMois: regle),
                     style: titreCarte,
                   ),
                 ),
@@ -723,7 +759,11 @@ class VueFinancesProfil extends ConsumerWidget {
                     signe: l.nature == NatureLigneMensualite.taxe,
                   ),
                 LigneFinance(
-                  libelle: t.ficheEleve.finances.total,
+                  libelle: regle == null
+                      ? t.ficheEleve.finances.total
+                      : rien
+                      ? t.argent.soldes.aPayer
+                      : t.ficheEleve.finances.totalPaye,
                   montant: finance.mensualite,
                   total: true,
                 ),
@@ -736,11 +776,17 @@ class VueFinancesProfil extends ConsumerWidget {
     // NOUVEAUTES : « Nouveau » au coin du bouton, jusqu'au premier appui ou 14
     // jours apres la sortie ; le bouton est lu « Recharger ..., nouveau ».
     final bool rechargerNouveau = estNouveau(ref, CleNouveaute.moyenPaiement);
+    final String? moisSuivant = moisRegle(finance)
+        ? moisSuivantAPayer(finance)
+        : null;
+    final String libelle = moisSuivant == null
+        ? libelleRecharger
+        : libelleMoisSuivant(moisSuivant);
     final Widget boutonRecharger = ActionPrincipale(
       key: FinancesElevePage.rechargerKey,
-      libelle: libelleRecharger,
+      libelle: libelle,
       libelleSemantique: rechargerNouveau
-          ? libelleAvecNouveaute(libelleRecharger, true)
+          ? libelleAvecNouveaute(libelle, true)
           : null,
       // Sur bureau, jamais un bouton pleine largeur (contrat B) : au bord
       // de fin, largeur du contenu.
@@ -773,16 +819,17 @@ class VueFinancesProfil extends ConsumerWidget {
     // Revue 3 g : « Recharger {prenom} » d'abord, 16 sous la note, puis
     // « Voir les mouvements » 8 dessous. Sur bureau a trois colonnes,
     // l'historique porte « Voir tout » : pas de second lien.
+    final bool payable = aPayer(ref, finance) ?? false;
     final Widget actions = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Pendant une confirmation, payer encore serait payer deux fois :
-        // aucune recharge proposee.
-        if (finance.etat != EtatFinancier.enConfirmation)
+        // Rien a payer (mois regle et le suivant aussi, acces offert, paiement
+        // en confirmation) : aucune recharge proposee.
+        if (payable)
           Align(alignment: AlignmentDirectional.centerEnd, child: recharger),
         if (colonneHistorique == null) ...<Widget>[
-          if (finance.etat != EtatFinancier.enConfirmation) Ecart.vSm,
+          if (payable) Ecart.vSm,
           // L'historique du profil : un lien, jamais un second bouton plein
           // (K-56).
           Align(

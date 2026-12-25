@@ -76,11 +76,13 @@ export const PRECISIONS_FR: Precisions = {
 
 /// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
 export const MOTIF_ANNULATION_FR: MotsMotifAnnulation = {
-  accesSuspenduEnseignant: 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.',
-  accesSuspenduFamille: 'L’accès à cette classe était suspendu : pas de remplacement ni de report.',
-  aucunEleve: 'La classe n’avait aucun élève : pas de remplacement ni de report.',
+  accesSuspenduEnseignant: 'Aucun élève ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.',
+  accesSuspenduFamille: 'L’accès aux cours était suspendu : pas de remplacement ni de report.',
+  aucunEleve: 'Aucun élève n’était inscrit : pas de remplacement ni de report.',
   classeFermee: 'La classe est fermée.',
   classeFermeeAvec: (m) => `La classe est fermée : « ${m} ».`,
+  coursArrete: 'Le cours individuel est arrêté.',
+  coursArreteAvec: (m) => `Le cours individuel est arrêté : « ${m} ».`,
   libre: (m) => `Motif : « ${m} ».`,
   suite: 'Le motif entier se lit dans l’application.',
   lireLaSuite: 'Lire la suite',
@@ -288,7 +290,11 @@ export const MODELES: Record<string, Fabrique> = {
   demande_presentation: (d) => avis(d, 'Une demande de présentation est reçue', 'Demande de présentation reçue',
     'Une demande de présentation a été reçue. Elle vous attend dans l’application.',
     'Ouvrir la demande', '/tuteur/demandes'),
-  classe_validee: (d) => avis(d, 'Votre classe est prête', 'Votre classe est prête',
+  classe_validee: (d) => d.format === 'individuel'
+    ? avis(d, 'Votre cours individuel est prêt', 'Votre cours individuel est prêt',
+      'Un enseignant est trouvé : votre cours individuel est prêt. Son nom et l’horaire sont dans l’application.',
+      'Voir le cours', '/tuteur/demandes')
+    : avis(d, 'Votre classe est prête', 'Votre classe est prête',
     'La classe correspondant à votre demande est prête. Vous serez prévenu à chaque nouvelle étape.',
     'Voir la classe', '/tuteur/demandes'),
   // SUIVI-ATTENTE (12/11/2026) : a l'affectation, l'enseignant recoit son propre
@@ -321,22 +327,29 @@ export const MODELES: Record<string, Fabrique> = {
     if (d.portee === 'soi') {
       return avis(d, 'Votre premier cours a lieu demain', 'Votre premier cours a lieu demain',
         avec('C’est demain : votre premier cours.', precisions(d, P, { premiere: true })) + ' Pensez à vous connecter quelques minutes avant l’heure depuis l’application.',
-        'Voir ma classe', '/eleve')
+        d.format === 'individuel' ? 'Voir mon cours' : 'Voir ma classe', '/eleve')
     }
     return avis(d, 'Le premier cours a lieu demain', 'Le premier cours a lieu demain',
       avec('C’est demain : le premier cours.', precisions(d, P, { premiere: true })) + ' Pensez à vous connecter quelques minutes avant l’heure depuis l’application.',
-      'Voir la classe', '/tuteur')
+      d.format === 'individuel' ? 'Voir le cours' : 'Voir la classe', '/tuteur')
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_FR
+    // Un cours individuel n'a pas de nom de classe a dire.
+    const seul = d.format === 'individuel'
+    const dit = precisions(seul ? { ...d, classe: undefined } : d, P, { premiere: true })
     if (d.portee === 'soi') {
       return avis(d, 'Tout est prêt pour votre premier cours', 'Tout est prêt',
-        avec('Tout est prêt : votre classe, votre enseignant et votre horaire sont confirmés.', precisions(d, P, { premiere: true }))
+        avec(seul
+          ? 'Tout est prêt : votre cours individuel, votre enseignant et votre horaire sont confirmés.'
+          : 'Tout est prêt : votre classe, votre enseignant et votre horaire sont confirmés.', dit)
           + ' Retrouvez le suivi dans l’application.',
         'Voir le suivi', '/eleve')
     }
     return avis(d, 'Tout est prêt pour le premier cours', 'Tout est prêt',
-      avec('Tout est prêt : la classe, l’enseignant et l’horaire sont confirmés.', precisions(d, P, { premiere: true }))
+      avec(seul
+          ? 'Tout est prêt : le cours individuel, l’enseignant et l’horaire sont confirmés.'
+          : 'Tout est prêt : la classe, l’enseignant et l’horaire sont confirmés.', dit)
         + ' Retrouvez le suivi dans l’application.',
       'Voir le suivi', '/tuteur/demandes')
   },
@@ -407,6 +420,11 @@ export const MODELES: Record<string, Fabrique> = {
       return avis(d, 'L’heure de votre cours change', 'L’heure de votre cours change', annonce,
         'Voir mon planning', '/tuteur')
     }
+    if (d.format === 'individuel') {
+      return avis(d, 'L’horaire de votre cours individuel change', 'L’horaire de votre cours individuel change',
+        'L’horaire de votre cours individuel change. Le nouvel horaire est dans l’application.',
+        'Voir le nouvel horaire', '/tuteur')
+    }
     return avis(d, 'L’horaire de la classe change', 'L’horaire de la classe change',
       'L’horaire de la classe change. Le nouvel horaire est dans l’application.',
       'Voir le nouvel horaire', '/tuteur')
@@ -414,20 +432,20 @@ export const MODELES: Record<string, Fabrique> = {
   seance_annulee: (d) => {
     const quand = quandSeance(d)
     return avecMotifAnnulation(avis(d, 'Une séance est annulée', 'Une séance est annulée',
-      avec(quand ? `La séance du ${quand} est annulée.` : 'Une séance de la classe est annulée.',
+      avec(quand ? `La séance du ${quand} est annulée.` : d.format === 'individuel' ? 'Une séance est annulée.' : 'Une séance de la classe est annulée.',
         precisions(d, PRECISIONS_FR)),
       'Voir le planning', '/tuteur'), d, MOTIF_ANNULATION_FR, '/tuteur')
   },
   seance_deplacee: (d) => {
     const quand = quandSeance(d)
     return avis(d, 'Une séance est déplacée', 'Une séance est déplacée',
-      quand ? `Une séance est déplacée au ${quand}.` : 'Une séance de la classe est déplacée. Le nouvel horaire est dans l’application.',
+      quand ? `Une séance est déplacée au ${quand}.` : 'Une séance est déplacée. Le nouvel horaire est dans l’application.',
       'Voir le nouvel horaire', '/tuteur')
   },
   enseignante_absente: (d) => {
     const quand = quandSeance(d)
     return avis(d, 'L’enseignant est absent pour une séance', 'L’enseignant est absent pour une séance',
-      (quand ? `L’enseignant est absent pour la séance du ${quand}.` : 'L’enseignant est absent pour une séance de la classe.')
+      (quand ? `L’enseignant est absent pour la séance du ${quand}.` : 'L’enseignant est absent pour une séance.')
         + ' La direction vous tient informé.',
       'Voir le planning', '/tuteur')
   },
@@ -439,9 +457,9 @@ export const MODELES: Record<string, Fabrique> = {
     'Un enseignant n’est pas encore dans sa salle. Déclarez-vous prêt dans Remplacements.',
     'Voir les remplacements', '/enseignant/journee/remplacements'),
   remplacement_inutile: (d) => avis(d, 'Le remplacement n’est plus nécessaire', 'Le remplacement n’est plus nécessaire',
-    'L’enseignant de la classe est arrivé. Merci d’avoir été prêt.',
+    'L’enseignant du cours est arrivé. Merci d’avoir été prêt.',
     'Voir les remplacements', '/enseignant/journee/remplacements'),
-  titulaire_en_retard: (d) => avis(d, 'L’enseignant de la classe n’est pas dans la salle', 'L’enseignant de la classe n’est pas dans la salle',
+  titulaire_en_retard: (d) => avis(d, 'L’enseignant n’est pas dans la salle', 'L’enseignant n’est pas dans la salle',
     d.portee === 'direction' ? 'Un enseignant n’est pas dans sa salle. Un remplaçant est recherché.' : 'L’académie cherche un remplaçant : restez dans la salle.',
     'Ouvrir l’application', '/tuteur'),
   // A3-bis (02/11/2026) : ni le titulaire ni un remplaçant n’est dans la salle ; pour la direction.
@@ -449,11 +467,11 @@ export const MODELES: Record<string, Fabrique> = {
   seance_reportee: (d) => {
     const quand = quandSeance(d)
     return avis(d, 'Une séance est reportée', 'Une séance est reportée',
-      (quand ? `La séance du ${quand} n’a pas eu lieu : elle est reportée.` : 'Une séance de la classe n’a pas eu lieu : elle est reportée.')
+      (quand ? `La séance du ${quand} n’a pas eu lieu : elle est reportée.` : 'Une séance n’a pas eu lieu : elle est reportée.')
         + ' La nouvelle date vous sera donnée dans l’application.',
       'Voir le planning', '/tuteur')
   },
-  // H18 (18/12/2026) : la nouvelle date d'une seance reportee est fixee (par l'enseignant, la direction ou l'application).
+  // H18 (18/12/2026) : la nouvelle date d'une seance reportee est fixee (par l'enseignant ou la direction).
   seance_reportee_fixee: (d) => {
     const quand = quandSeance(d)
     return avis(d, 'La séance reportée a sa nouvelle date', 'La séance reportée a sa nouvelle date',
@@ -502,14 +520,14 @@ export const MODELES: Record<string, Fabrique> = {
     const quand = quandSeance(d)
     return avis(d, 'Un remplacement vous est proposé', 'Un remplacement vous est proposé',
       (quand ? `Un remplacement de cours vous est proposé pour la séance du ${quand}.` : 'Un remplacement de cours vous est proposé.')
-        + ' Répondez dans l’application pour que la classe soit assurée.',
+        + ' Répondez dans l’application pour que le cours soit assuré.',
       'Voir le remplacement', '/enseignant/journee/remplacements')
   },
   // H17 (18/12/2026) : le remplacant retenu (portee « remplacant_maintenant » ou « remplacant ») lit sa propre phrase ;
   // il ne recoit ce courriel qu'en repli, quand son push ne marche pas. L'equipe n'en recoit aucun (courriels.modeles_jamais).
   remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
     ? avis(d, 'La séance vous est confiée', 'La séance vous est confiée',
-      'La séance vous est confiée en remplacement : entrez dans la salle maintenant, la classe vous attend.',
+      'La séance vous est confiée en remplacement : entrez dans la salle maintenant, le cours a commencé.',
       'Voir ma journée', '/enseignant/journee')
     : d.portee === 'remplacant'
       // H25 (18/12/2026) : le jour et l'heure de la seance chez lui, quand le serveur les donne.

@@ -201,6 +201,9 @@ abstract final class Routes {
   /// seances de l'Accueil adulte (D6).
   static const String eleveAdulteSeances = '/eleve/adulte/seances';
 
+  /// Le travail a preparer de l'eleve adulte (« Réviser » de son Accueil).
+  static const String eleveAdulteTravail = '/eleve/adulte/travail';
+
   /// Le suivi de ses demandes de creneau : l'eleve adulte autonome voit
   /// lui-meme sa frise.
   static const String eleveAdulteDemandes = '/eleve/adulte/demandes';
@@ -1576,7 +1579,9 @@ abstract final class Routes {
   /// L'Espace Groupe d'un groupe donne (A).
   static String tcEspaceGroupe(String groupeId) => '$tcGroupes/$groupeId';
 
-  /// La Bibliotheque (B). Roles autorises : eleve, tuteur.
+  /// La Bibliotheque (B). Roles autorises : eleve (qui arrive dans Apprendre),
+  /// tuteur, enseignant ; la direction a la sienne
+  /// ([adminPedagogieBibliotheque]) et n'ouvre ici qu'un livre.
   static const String tcBibliotheque = '/tc/bibliotheque';
 
   /// Le moteur Coran hors classe (C). Route interne : la destination

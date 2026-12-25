@@ -9,6 +9,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/message_serveur.dart';
 import '../../core/suivi/ma_progression.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -505,13 +506,13 @@ class _Niveaux extends ConsumerWidget {
               titre: t.admin.programmes.titre,
               role: RoleColonne.identifiante,
               flex: 2,
-              texte: (NiveauProgramme n) => n.nomHumain,
+              texte: (NiveauProgramme n) => texteProgramme(n.nomHumain),
               rendu: (BuildContext context, NiveauProgramme n) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    n.nomHumain,
+                    texteProgramme(n.nomHumain),
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   Text(
@@ -557,7 +558,7 @@ class _Niveaux extends ConsumerWidget {
                 texte: (NiveauProgramme _) => '',
                 rendreMemeSiTexteVide: true,
                 rendu: (BuildContext _, NiveauProgramme n) => MenuActions(
-                  objet: n.nomHumain,
+                  objet: texteProgramme(n.nomHumain),
                   actions: <EntreeAction>[
                     EntreeAction(
                       libelle: t.admin.programmes.contenu.voir,
@@ -577,7 +578,7 @@ class _Niveaux extends ConsumerWidget {
                 texte: (NiveauProgramme _) => '',
                 rendreMemeSiTexteVide: true,
                 rendu: (BuildContext _, NiveauProgramme n) => MenuActions(
-                  objet: n.nomHumain,
+                  objet: texteProgramme(n.nomHumain),
                   actions: <EntreeAction>[
                     EntreeAction(
                       libelle: t.admin.programmes.contenu.ouvrir,
@@ -713,7 +714,9 @@ void _ouvrirModifierNiveau(
 ) {
   AppBottomSheet.ouvrir<void>(
     context,
-    titre: t.admin.programmes.modifierNiveauTitre(nom: niveau.nomHumain),
+    titre: t.admin.programmes.modifierNiveauTitre(
+      nom: texteProgramme(niveau.nomHumain),
+    ),
     constructeur: (BuildContext contexte) => _FeuilleNiveau(
       libelleEnvoyer: t.admin.programmes.modifierNiveauEnvoyer,
       avecCodeTechnique: false,
@@ -755,7 +758,9 @@ void _ouvrirSupprimerNiveau(
 ) {
   AppBottomSheet.ouvrir<void>(
     context,
-    titre: t.admin.programmes.supprimerNiveauTitre(nom: niveau.nomHumain),
+    titre: t.admin.programmes.supprimerNiveauTitre(
+      nom: texteProgramme(niveau.nomHumain),
+    ),
     constructeur: (BuildContext contexte) => _FeuilleMotif(
       libelleEnvoyer: t.admin.programmes.supprimerNiveauEnvoyer,
       onEnvoyer: (String motif) => ref
@@ -797,12 +802,12 @@ void _ouvrirPublication(
         const String incoherent = 'programme_incoherent: ';
         if (message.startsWith(marque)) {
           return t.admin.programmes.contenu.publierIncomplet(
-            etape: message.substring(marque.length),
+            etape: texteProgramme(message.substring(marque.length)),
           );
         }
         if (message.startsWith(incoherent)) {
           return t.admin.programmes.contenu.publierIncoherent(
-            niveau: message.substring(incoherent.length),
+            niveau: texteProgramme(message.substring(incoherent.length)),
           );
         }
         if (message.startsWith('programme_sans_bases')) {
@@ -823,7 +828,9 @@ void _ouvrirContenu(
 ) {
   AppBottomSheet.ouvrir<void>(
     context,
-    titre: t.admin.programmes.contenu.titre(nom: niveau.nomHumain),
+    titre: t.admin.programmes.contenu.titre(
+      nom: texteProgramme(niveau.nomHumain),
+    ),
     constructeur: (BuildContext contexte) => FeuilleContenuNiveau(
       niveau: niveau,
       modifiable: version.modifiable,

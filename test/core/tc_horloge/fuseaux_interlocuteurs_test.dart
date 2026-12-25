@@ -134,7 +134,7 @@ void main() {
       );
     });
 
-    test('fuseau de l enseignant vide : « Heure de la classe », sans pays', () {
+    test('fuseau de l enseignant vide : « Heure du cours », sans pays', () {
       final InterlocuteursClasse lus = InterlocuteursClasse.lire(
         <String, Object?>{
           'maintenant': '2026-10-20T06:00:00Z',

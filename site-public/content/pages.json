@@ -217,7 +217,7 @@
           "id": "suivi",
           "title": "Un compte rendu après chaque séance",
           "paragraphs": [
-            "L’enseignant vous dit ce qui a été travaillé, ce qu’il faut renforcer et ce qu’il faut préparer pour la suite. Vous le lisez dans l’application.",
+            "L’enseignant vous dit ce qui a été travaillé, ce qu’il faut renforcer et ce qu’il faut préparer pour la suite. Vous le lisez dans l’application. Avant le cours suivant, l’accueil vous rappelle la page où l’on reprend et ce qu’il faut revoir ensemble.",
             "Les informations des autres élèves de la classe ne vous sont jamais montrées."
           ]
         },
@@ -239,7 +239,7 @@
           "id": "enseignants",
           "title": "Des enseignants et des enseignantes",
           "paragraphs": [
-            "Nous les choisissons parmi des centaines de candidatures, et ils enseignent en plusieurs langues. De 6 à 13 ans, une classe peut réunir filles et garçons."
+            "Nous les choisissons parmi des centaines de candidatures, et nous faisons appel à eux selon les élèves inscrits et la langue de la classe. De 6 à 13 ans, une classe peut réunir filles et garçons."
           ],
           "links": [
             {
@@ -252,7 +252,7 @@
           "id": "observer",
           "title": "Écouter une séance",
           "paragraphs": [
-            "Quand la classe est ouverte à l’observation, vous pouvez y entrer en silence : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Une visite quittée avant la fin compte.",
+            "Quand la classe est ouverte à l’observation, vous pouvez y entrer en silence : {visites}. Une visite quittée avant la fin compte.",
             "Votre micro et votre caméra restent coupés. Votre enfant et l’enseignant sont prévenus ; les autres élèves ne voient rien."
           ]
         },
@@ -304,7 +304,7 @@
           "id": "objectifs",
           "title": "Ce que l’élève apprend",
           "paragraphs": [
-            "À la fin des bases, l’élève lit dans le Coran et récite Al-Fatiha et les sourates courtes, d’An-Nas à Az-Zalzalah. Un examen le confirme ; il choisit ensuite de mémoriser le Coran ou de le lire en entier.",
+            "À la fin des bases, l’élève lit dans le Coran et récite Al-Fatiha et les sourates courtes, d’An-Nâs à Az-Zalzalah. Un examen le confirme ; il choisit ensuite de mémoriser le Coran ou de le lire en entier.",
             "Les paroles de la prière et les invocations s’apprennent en matière secondaire, au fil des étapes."
           ],
           "points": [
@@ -337,7 +337,7 @@
             "L’élève écoute, lit ou récite à son tour, et l’enseignant le corrige. Avant la séance suivante, il a son travail à préparer.",
             "Avec le Coran, chaque classe a cinq livres préparés par l’académie : « Juz ’Amma en grands mots », « Apprendre à lire », « Les ablutions », « La prière » et « Les invocations quotidiennes ». L’enseignant les ouvre à l’écran, et l’élève les retrouve dans l’application. Le premier est en arabe ; les explications des quatre autres sont en français. Le cours, lui, se donne dans la langue choisie à l’inscription.",
             "La rigueur vaut dans les deux sens : l’élève qui manque une séance la rattrape avant la suivante ; une séance annulée par l’académie est reportée à une autre date.",
-            "Nos enseignants et nos enseignantes, choisis parmi des centaines de candidatures, donnent cours en plusieurs langues. Chaque classe a le sien, qui la suit d’une séance à l’autre."
+            "Nos enseignants et nos enseignantes sont choisis parmi des centaines de candidatures. Chaque classe a le sien, qui parle sa langue et la suit d’une séance à l’autre."
           ]
         },
         {
@@ -523,7 +523,7 @@
           "title": "Trois spécialistes du Coran",
           "paragraphs": [
             "Rewayah Academy a été fondée le 1er mai 2024 par trois spécialistes du Coran et des sciences islamiques : Abdoulaye Mouhidine Sow, son directeur, Mamadou Alimou Diallo et Ahmad Diallo.",
-            "Ils ne sont pas seuls à enseigner : à leurs côtés, des enseignants et des enseignantes, choisis parmi des centaines de candidatures, donnent cours en plusieurs langues.",
+            "Ils ne sont pas seuls : parmi des centaines de candidatures, des enseignants et des enseignantes sont choisis pour les prochaines classes.",
             "L’idée a été discutée pour la première fois à La Mecque, à la Mosquée sacrée.",
             "Notre logo raconte la transmission du Coran : un cercle, comme celui que forment les élèves autour de leur enseignant ; un livre, le Coran, dessiné en arche ; et dans ce livre, une porte ouverte, parce que cet enseignement est ouvert à chacun."
           ],
@@ -1539,7 +1539,7 @@
           "paragraphs": [
             "C’est sur ce principe que Rewayah Academy a construit ses classes. Chaque élève rejoint une classe stable, avec le même enseignant et le même horaire chaque semaine. La classe progresse ensemble, étape par étape, et chaque étape a une durée prévue et une date limite : le programme avance, il ne s’étire pas sans fin.",
             "Pour les enfants et les adolescents, de 6 à 17 ans : trois séances d’une heure par semaine, dont cinq minutes de pause, dans une classe de {ouverture} à {enfants} élèves. Pour les adultes : trois séances d’une heure trente par semaine, dont dix minutes de pause, dans une classe de {ouverture} à {adultes} élèves. Une classe ouvre dès {ouverture} inscrits.",
-            "Le débutant commence par les bases : les lettres, la lecture avec les voyelles, la lecture dans le Coran, puis les sourates courtes, d’Al-Fatiha à Az-Zalzalah. Pour un enfant, le parent peut entrer dans la séance en observateur silencieux, lorsque la classe est ouverte à l’observation : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Il reçoit après chaque séance le compte rendu de l’enseignant.",
+            "Le débutant commence par les bases : les lettres, la lecture avec les voyelles, la lecture dans le Coran, puis les sourates courtes, d’Al-Fatiha à Az-Zalzalah. Pour un enfant, le parent peut entrer dans la séance en observateur silencieux, lorsque la classe est ouverte à l’observation : {visites}. Il reçoit après chaque séance le compte rendu de l’enseignant.",
             "Si cette manière ne vous convient pas, d’autres existent, tenues par d’autres personnes."
           ],
           "links": [
@@ -2140,7 +2140,7 @@
       "title": "Mentions légales | Rewayah Academy",
       "description": "Qui exploite Rewayah Academy et comment la joindre.",
       "h1": "Mentions légales",
-      "intro": "Version 2026-10-v1, texte du 18 octobre 2026. Voici qui exploite Rewayah Academy et comment la joindre.",
+      "intro": "Version 2026-12-v1, texte du 24 décembre 2026. Voici qui exploite Rewayah Academy et comment la joindre.",
       "sections": [
         {
           "id": "s1",
@@ -2173,7 +2173,7 @@
           "id": "images",
           "title": "Les images du site",
           "paragraphs": [
-            "Les images de ce site sont des illustrations, sauf les photos des fondateurs.",
+            "Les photos de ce site sont celles des fondateurs de l’académie.",
             "Les écrans de l’application sont de vraies captures ; les prénoms, les classes et les horaires qu’on y lit servent à la démonstration."
           ]
         },
@@ -2229,7 +2229,7 @@
             "Les séances ont lieu à heure fixe, avec le même enseignant. Être présent et à l'heure fait partie de l'engagement.",
             "Une séance écourtée compte comme une séance entière si l'élève a été présent assez longtemps : elle n'est pas remboursée. Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date.",
             "Un contrôleur qualité peut assister aux séances sans être vu. Les cours ne sont pas enregistrés aujourd'hui ; si cela change, nous vous le dirons avant.",
-            "Le parent peut observer en silence la séance de son enfant, lorsque la classe est ouverte à l'observation : deux visites de deux minutes au plus par séance, soit quatre minutes au plus. Une visite quittée avant la fin compte. L'enfant et l'enseignant sont prévenus ; les autres élèves ne voient rien."
+            "Le parent peut observer en silence la séance de son enfant, lorsque la classe est ouverte à l'observation : {visites}. Une visite quittée avant la fin compte. L'enfant et l'enseignant sont prévenus ; les autres élèves ne voient rien."
           ]
         },
         {
@@ -2317,7 +2317,7 @@
           "id": "s3",
           "title": "Absences et séances annulées",
           "paragraphs": [
-            "Une place manquée n'est pas remboursée : elle est réservée pour l'élève dans une Classe fixe.",
+            "Une séance manquée n'est pas remboursée : la place reste réservée à l'élève dans une Classe fixe.",
             "Une séance annulée par l'académie ou par l'enseignant est reportée à une autre date ; passé le délai de rétractation, elle n'est pas remboursée. Si la famille arrête d'elle-même avant cette date, la séance n'est ni reportée ni remboursée.",
             "Si la Classe n'ouvre pas, ou si vous retirez votre demande avant le premier cours, le premier mois vous est rendu en entier."
           ]

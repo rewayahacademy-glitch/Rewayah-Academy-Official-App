@@ -1,0 +1,169 @@
+// Films pour le site public : l'espace du parent, sur le vrai routeur. Données de démonstration, aucune vraie personne.
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/capacites/port_support.dart';
+import 'package:rewayah_academy/core/capacites/support_public.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
+import 'package:rewayah_academy/core/dossier/service_dossier.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/video/video_session_provider.dart' show QualiteLien;
+import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart' show ancreServeurMesureeProvider;
+import 'package:rewayah_academy/features/accueil_famille/ligne_bibliotheque_classe.dart';
+import 'package:rewayah_academy/features/cartes_eleve/carte_chemin.dart';
+import 'package:rewayah_academy/features/dossier/apprenants_demande.dart';
+import '../fixtures/tuteur/faux_seances_famille.dart' show FauxSeancesFamille;
+import '../router/support_routeur.dart' show SourcePilotee, sessionActive;
+import '../support/bibliotheque_site.dart';
+import '../support/foyer_site.dart';
+import '../support/harnais.dart';
+import '../support/pellicule.dart';
+import '../support/salle_site.dart';
+import 'outil_capture.dart';
+
+void main() {
+  group('Film : site, famille', skip: sautSansCapture, () {
+    setUpAll(() async { await chargerPolicesDuDepot(); preparerBibliothequeSite(); });
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+
+    testWidgets('accueil', (WidgetTester tester) async {
+      final Pellicule film = Pellicule(tester, 'accueil_$langueSite');
+      final FauxMoteurSalle moteur = FauxMoteurSalle();
+      await monterFoyer(tester, vue: const Size(390, 844), sans: <int>{rangPresence, rangVideo}, plus: surchargesSalle(moteur, debut: coursUtc, horloge: () => quatreMinutesAvant.add(film.ecoule)));
+      await defiler(tester, 28);   // la carte se lit en entier au-dessus de « Rejoindre » : aucune ligne coupée
+      await filmer(tester, film.nom, film: film, (Pellicule f) async {
+        await f.toucher(find.text(t.classe.seance.rejoindreAvec(prenom: motsSite.adam)));
+        await f.tourner(1122);
+        await f.toucher(find.text(t.avantSalle.rejoindre));
+        // L'enseignant et la classe sont déjà là : ils se publient dès que l'élève est entré.
+        for (int i = 0; i < 5; i++) { moteur..publier(classeSite())..publierQualite(QualiteLien.bonne); await f.tourner(33); }
+        await f.tourner(627);
+        moteur.publier(classeSite(parle: 't1'));
+        await f.tourner(1254);
+      });
+    });
+
+    testWidgets('famille', (WidgetTester tester) async {
+      await monterFoyer(tester, vue: const Size(390, 1700));
+      await filmer(tester, 'famille_$langueSite', (Pellicule f) async {
+        final Finder travail = find.byKey(const ValueKey<String>('rendez-vous-reprise'));   // la page où l'on reprend, puis ce qui se révise
+        final double avant = tester.getTopLeft(travail).dy;
+        await f.toucher(find.text(motsSite.maryam).first);
+        final int bascule = f.n;
+        await f.tourner(1452);
+        f.repere.add('fondre travail $bascule ${tester.getTopLeft(travail).dy - avant}');   // chez Maryam, ces lignes sont un peu plus bas
+        await f.toucher(find.text(motsSite.adam).first);
+        f.repere.add('fondre travail ${f.n} 0');
+        await f.tourner(990);
+      });
+    });
+
+    // « Le chemin » : Maryam d'abord, puis Adam, qui commence, puis Maryam de nouveau.
+    testWidgets('chemin', (WidgetTester tester) async {
+      await monterFoyer(tester, vue: const Size(390, 1700));
+      await tester.tap(find.text(motsSite.maryam).first);
+      await stabiliser(tester); await stabiliser(tester);
+      await filmer(tester, 'chemin_$langueSite', (Pellicule f) async {
+        final Finder carte = find.byKey(CarteChemin.cleCarte);
+        final double centre = tester.getCenter(carte).dy;
+        await f.toucher(find.text(motsSite.adam).first);
+        final int bascule = f.n;
+        await f.tourner(1452);
+        f.repere.add('fondre chemin $bascule ${tester.getCenter(carte).dy - centre}');   // la carte d'Adam est plus haut, et plus courte : l'une se fond dans l'autre, chacune au milieu
+        await f.toucher(find.text(motsSite.maryam).first);
+        f.repere.add('fondre chemin ${f.n} 0');
+        await f.tourner(990);
+      });
+    });
+
+    testWidgets('compte_rendu', (WidgetTester tester) async {
+      await monterFoyer(tester, vue: const Size(390, 844), depart: '${Routes.seancePour('s0')}?eleve=e1');
+      await stabiliser(tester); await stabiliser(tester);
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -330));
+      await stabiliser(tester); await stabiliser(tester);
+      await filmer(tester, 'compte_rendu_$langueSite', (Pellicule f) async {
+        await f.glisser(const Offset(250, 300), const Offset(250, 640));
+        await f.tourner(660);
+        await f.glisser(const Offset(250, 620), const Offset(250, 270), ms: 660);
+        await f.tourner(990);
+      });
+    });
+
+    testWidgets('rejoindre', (WidgetTester tester) async {
+      final FauxSeancesFamille seances = seancesDuFoyer();
+      await monterFoyer(tester, vue: const Size(390, 667), zone: const EdgeInsets.only(top: 20), seances: seances);
+      await defiler(tester, 166);
+      await filmer(tester, 'rejoindre_$langueSite', (Pellicule f) async {
+        for (int reste = 3; reste > 0; reste--) { await avancerHorloge(tester, seances, coursUtc.subtract(Duration(minutes: reste))); await f.tourner(396); }
+        await f.toucher(find.text(t.classe.seance.rejoindreAvec(prenom: motsSite.adam)));
+        await f.tourner(1254);
+      });
+    });
+
+    testWidgets('classe', (WidgetTester tester) async {
+      final FauxSeancesFamille seances = seancesDuFoyer(maintenant: DateTime.utc(2027, 1, 8, 16, 30), nouvelle: true);
+      // En arabe, « le lundi à 18:00, dans 3 jours » ne tient sur une ligne qu'à partir de 402 points : un iPhone un peu plus large.
+      await monterFoyer(tester, vue: Size(langueSite == 'ar' ? 402 : 390, 1100), seances: seances, nouvelle: true);
+      await filmer(tester, 'annoncee_$langueSite', (Pellicule f) async {
+        final Finder dessous = find.byType(LigneBibliothequeClasse);
+        final double fin = tester.getTopLeft(dessous).dy + 6;          // la découpe s'arrête six points sous la carte
+        // Les jours passent, puis la salle ouvre : l'application refait ses phrases, le montage adoucit chaque passage.
+        for (final (Duration avant, int duree) in const <(Duration, int)>[(Duration(days: 2, minutes: 1), 528), (Duration(days: 1, minutes: 1), 528), (Duration(minutes: 4), 1452)]) {
+          await avancerHorloge(tester, seances, coursUtc.subtract(avant));
+          await f.passer(66);
+          // Le jour du cours, la carte raccourcit : la Bibliothèque entre toute entière, la découpe descend de ce qui manque.
+          final double manque = tester.getBottomLeft(dessous).dy - fin;
+          if (tester.getTopLeft(dessous).dy + 6 < fin && manque > 0) f.repere.add('suivre classe ${f.n} $manque');
+          await f.tourner(duree);
+        }
+      });
+    });
+
+    testWidgets('bibliotheque', (WidgetTester tester) async {
+      await monterFoyer(tester, vue: const Size(390, 844), depart: Routes.tcBibliotheque, plus: surchargesBibliotheque());
+      final Pellicule film = Pellicule(tester, 'bibliotheque_$langueSite');
+      // Les couvertures ont une taille en grille, une autre en liste : les deux sont là avant de filmer, comme à une deuxième visite.
+      for (final Finder choix in <Finder>[choixListe, choixGrille]) { await tester.tap(choix); await film.charger(); await tester.pump(const Duration(seconds: 1)); await film.charger(); }
+      await filmer(tester, film.nom, film: film, (Pellicule f) async {
+        // Aucun livre ne s'ouvre : l'en-tête d'un livre montre un petit personnage à côté de l'âge, et le site n'en montre aucun (directeur, 24/12/2026).
+        await f.toucher(choixListe); await f.tourner(1386);
+        await f.toucher(choixGrille); await f.tourner(1089);
+      });
+    });
+
+    testWidgets('attente', (WidgetTester tester) async {
+      const SessionState enAttente = SessionState(resolue: true, role: AppRole.guardian, profileId: 'p-guardian', householdId: 'h1',
+        accountStatus: AccountStatus.pendingKyc, lectureProfil: LectureProfil.presente);
+      final SourcePilotee source = SourcePilotee(enAttente);
+      await monterFoyer(tester, vue: const Size(390, 1000), depart: Routes.attente, source: source, enClasse: false, sans: <int>{rangDossier}, plus: <Override>[
+        serviceDossierProvider.overrideWithValue(FauxServiceDossier()
+          ..etatRendu = const EtatDossier(profilExiste: true, role: AppRole.guardian, statutCompte: AccountStatus.pendingKyc,
+            accuseSigne: true, contratSigne: true, codeConduiteSigne: true, pieceDeposee: false, usage: UsageTitulaire.famille)),
+        lectureApprenantsDemandeProvider.overrideWithValue(() async => <ApprenantDemande>[(prenom: motsSite.adam, age: 9, titulaire: false)]),
+        lectureDemandeFamilleProvider.overrideWithValue(() async => null),
+        lectureCanalSupportPublicProvider.overrideWithValue(() async => const CanalSupport(nature: NatureCanalSupport.courriel, adresse: 'support@rewayahacademy.com')),
+      ]);
+      await filmer(tester, 'attente_$langueSite', (Pellicule f) async {
+        source.emettre(sessionActive(AppRole.guardian));               // la direction a accepté : le compte s'ouvre
+        await f.passer(660);                                           // le temps que l'accueil arrive ne se filme pas
+        await f.tourner(2310);
+      });
+    });
+  });
+}
+
+/// La page de l'accueil remonte de [points], comme sous le pouce.
+Future<void> defiler(WidgetTester tester, double points) async {
+  tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(points);
+  await stabiliser(tester);
+}
+
+/// L'heure du serveur avance : l'application la relit et refait ses phrases, comme après une vraie minute.
+Future<void> avancerHorloge(WidgetTester tester, FauxSeancesFamille seances, DateTime maintenant) async {
+  seances.maintenant = maintenant;
+  ProviderScope.containerOf(tester.element(find.byType(Navigator).first)).invalidate(ancreServeurMesureeProvider);
+}

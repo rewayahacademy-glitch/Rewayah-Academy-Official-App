@@ -19,6 +19,8 @@
 //    (reprise apres une coupure : jamais deux paiements) : la page hebergee
 //    telle quelle, ou le secret client de la meme session integree, relu
 //    chez Stripe tant qu'elle est ouverte.
+//    S1a (24/12/2026) : avant d'ouvrir, les autres paiements ouverts du foyer
+//    sont fermes chez Stripe ; un foyer n'a qu'un formulaire payable.
 // 3. Sinon, la session Checkout s'ouvre chez Stripe, idempotente par
 //    l'identifiant de la commande, puis `recharge_attacher_session` (cle de
 //    service) la note sur la commande, qui attend alors la confirmation.
@@ -64,6 +66,7 @@ import {
   nomLigne,
   parametresSession,
   retourAutorise,
+  type SessionsCheckout,
   sessionIntegree,
 } from '../_shared/stripe.ts'
 
@@ -150,6 +153,92 @@ export function parametresRattrapage(
     p_statut_paiement: 'paid',
     p_montant: typeof session.amount_total === 'number' ? session.amount_total : null,
     p_devise: typeof session.currency === 'string' ? session.currency : null,
+  }
+}
+
+/// S1a : un autre paiement du meme foyer que Stripe peut encore encaisser.
+export interface AutrePaiement {
+  commandeId: string
+  session: string
+}
+
+/// Les autres paiements nommes par `recharge_payer` ; une base d'avant le lot n'en nomme aucun.
+export function autresPaiementsOuverts(v: unknown): AutrePaiement[] {
+  if (!Array.isArray(v)) return []
+  return v.filter((o): o is AutrePaiement =>
+    !!o && typeof o === 'object' && typeof o.commandeId === 'string' && typeof o.session === 'string'
+  )
+}
+
+/// Ferme un autre paiement du foyer. Une session que Stripe ne connait pas compte comme fermee.
+export async function fermerAutrePaiement(
+  sessions: SessionsCheckout,
+  sessionId: string,
+): Promise<'payee' | 'en_cours' | 'remplacer'> {
+  try {
+    return await fermerAncienneSession(sessions, sessionId)
+  } catch (e) {
+    if ((e as { code?: unknown }).code === 'resource_missing') return 'remplacer'
+    throw e
+  }
+}
+
+/// S1a : un paiement differe que la banque a refuse, lu chez Stripe quand son avis s'est perdu ; nul sinon.
+export function parametresRefus(
+  commandeId: string,
+  session: {
+    id: string
+    status: string | null
+    payment_status?: string | null
+    payment_intent?: string | { id: string; status?: string | null } | null
+    livemode: boolean
+  },
+): Record<string, unknown> | null {
+  if (session.status !== 'complete' || session.payment_status !== 'unpaid') return null
+  const pi = session.payment_intent
+  if (!pi || typeof pi === 'string' || !['requires_payment_method', 'canceled'].includes(String(pi.status))) return null
+  return {
+    p_evenement: `refus-${session.id}`,
+    p_type: 'checkout.session.async_payment_failed',
+    p_environnement: session.livemode ? 'live' : 'test',
+    p_commande: commandeId,
+    p_session: session.id,
+    p_paiement: pi.id,
+    p_statut_paiement: 'unpaid',
+    p_montant: null,
+    p_devise: null,
+  }
+}
+
+/// S1a : une session terminee chez Stripe et que la base croit encore ouverte. Payee, elle se credite par la meme porte
+/// que l'avis de Stripe (jamais deux fois) ; refusee par la banque, elle libere le foyer. Une panne remonte.
+export async function noterSessionTerminee(
+  retrouver: () => Promise<Parameters<typeof parametresRattrapage>[1]>,
+  noter: (p: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }>,
+  commandeId: string,
+): Promise<'payee' | 'en_cours' | 'refusee'> {
+  const session = await retrouver()
+  const paye = parametresRattrapage(commandeId, session)
+  const p = paye ?? parametresRefus(commandeId, session)
+  if (!p) return session.payment_status === 'unpaid' ? 'en_cours' : 'payee'
+  const { data: issue, error } = await noter(p)
+  if (error) throw new Error(error.message)
+  console.log('rattrapage stripe', { commandeId, issue })
+  return paye ? 'payee' : 'refusee'
+}
+
+/// La fermeture notee en base par la meme porte que l'avis de Stripe, avec un identifiant stable par session.
+export function parametresFermeture(o: AutrePaiement): Record<string, unknown> {
+  return {
+    p_evenement: `fermeture-${o.session}`,
+    p_type: 'checkout.session.expired',
+    p_environnement: o.session.startsWith('cs_live_') ? 'live' : 'test',
+    p_commande: o.commandeId,
+    p_session: o.session,
+    p_paiement: null,
+    p_statut_paiement: null,
+    p_montant: null,
+    p_devise: null,
   }
 }
 
@@ -272,6 +361,37 @@ export async function gerer(requete: Request): Promise<Response> {
   const commandeId = String(commande.commandeId)
   const etat = String(commande.etat)
 
+  const terminee = (id: string, session: string) =>
+    noterSessionTerminee(
+      () => clientStripe(cleSecrete).checkout.sessions.retrieve(session, { expand: ['payment_intent'] }),
+      (p) => clientService().rpc('recharge_evenement_stripe', p),
+      id,
+    )
+
+  // S1a (24/12/2026) : un foyer n'a qu'un paiement ouvert a la fois. Les autres se ferment chez Stripe d'abord ; si
+  // l'un d'eux est deja paye, il est credite et on montre ce paiement-la ; refuse par la banque, il ne bloque plus.
+  // Sur une base d'avant le lot, `ouvertes` est absent : rien ne change.
+  if (etat === 'preparing' || etat === 'awaiting_confirmation') {
+    for (const o of autresPaiementsOuverts(commande.ouvertes)) {
+      try {
+        const depart = await fermerAutrePaiement(clientStripe(cleSecrete).checkout.sessions, o.session)
+        if (depart !== 'remplacer') {
+          const fin = await terminee(o.commandeId, o.session)
+          if (fin === 'refusee') continue
+          return json({ commandeId: o.commandeId, url: null, payee: fin === 'payee' })
+        }
+      } catch (e) {
+        console.error('autre paiement non ferme', { commandeId, autre: o.commandeId, erreur: (e as Error).message })
+        return refus('ancienne session non fermee', 409)
+      }
+      const { error: cloture } = await clientService().rpc('recharge_evenement_stripe', parametresFermeture(o))
+      if (cloture) {
+        console.error('fermeture non notee', { commandeId, autre: o.commandeId, erreur: cloture.message })
+        return refus('paiement indisponible', 502)
+      }
+    }
+  }
+
   // La session a remplacer, pour un nouveau depart sur une commande deja en
   // attente du prestataire (formulaire integre seulement).
   let ancienne: string | null = null
@@ -286,9 +406,10 @@ export async function gerer(requete: Request): Promise<Response> {
       const depart = await fermerAncienneSession(clientStripe(cleSecrete).checkout.sessions, sessionId)
       if (depart !== 'remplacer') {
         // Deja payee, ou la banque n'a pas encore repondu : jamais d'expiration
-        // ni de nouvelle session ; la page de resultat relit l'etat (le webhook
-        // credite).
-        return json({ commandeId, url: null, payee: depart === 'payee' })
+        // ni de nouvelle session ; la page de resultat relit l'etat. S1a : payee
+        // et l'avis de Stripe perdu, elle est creditee ici.
+        const fin = await terminee(commandeId, sessionId)
+        return json({ commandeId, url: null, payee: fin === 'payee' })
       }
     } catch (e) {
       // Expiration refusee (la session vient d'etre payee, ou Stripe ne
@@ -317,6 +438,7 @@ export async function gerer(requete: Request): Promise<Response> {
   // COMMANDE_ID a la place de la commande, qu'elle ne connait pas encore.
   const retour = retourBase.replace(MARQUE_COMMANDE, commandeId)
 
+  const expireA = Math.floor(Date.now() / 1000) + DUREE_PAGE_S
   let session
   try {
     session = await creerSession(
@@ -328,16 +450,15 @@ export async function gerer(requete: Request): Promise<Response> {
         lignes,
         retour,
         libelle: (ligne) => nomLigne(ligne, langue),
-        expireA: Math.floor(Date.now() / 1000) + DUREE_PAGE_S,
+        expireA,
         taxe,
       }),
-      // Une seule cle par commande (P3) ; une nouvelle session apres
-      // l'expiration de [ancienne] a sa propre cle, stable : une reprise
-      // apres coupure rend la meme nouvelle session. La taxe est dans la cle :
+      // S1a : l'heure d'expiration fait partie du contenu envoye, donc de la cle (Stripe refuse une cle connue avec
+      // un autre contenu). Le secret du formulaire ne sort qu'une fois la session notee en base. La taxe est dans la cle :
       // allumer Stripe Tax ne rejoue jamais une session creee sans elle.
       ancienne !== null
-        ? `recharge-${commandeId}-elements${taxe ? '-taxe' : ''}-apres-${ancienne}`
-        : `recharge-${commandeId}-elements${taxe ? '-taxe' : ''}-v1`,
+        ? `recharge-${commandeId}-elements${taxe ? '-taxe' : ''}-apres-${ancienne}-${expireA}`
+        : `recharge-${commandeId}-elements${taxe ? '-taxe' : ''}-v1-${expireA}`,
     )
   } catch (e) {
     console.error('session stripe refusee', { commandeId, erreur: (e as Error).message })
@@ -362,6 +483,10 @@ export async function gerer(requete: Request): Promise<Response> {
     })
   if (attache) {
     console.error('session non attachee', { commandeId, erreur: attache.message })
+    // S1a : la porte de la base a refuse, le secret du formulaire ne sort pas. 23505 : un autre paiement du foyer
+    // vient de s'ouvrir ; 22023 : le mois vient d'etre paye, ou son prix a change.
+    if (attache.code === '23505') return refus('ancienne session non fermee', 409)
+    if (attache.code === '22023') return refus('le montant a changé, vérifiez à nouveau', 422)
     return refus('paiement indisponible', 502)
   }
   if (session.secretClient) {

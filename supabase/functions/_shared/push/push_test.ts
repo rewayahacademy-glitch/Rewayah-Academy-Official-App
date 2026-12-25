@@ -22,7 +22,7 @@ import {
   type Vapid,
   versBase64Url,
 } from './web_push.ts'
-import { GENERIQUE, MOTIFS_ANNULATION, nombreAr, quandDuPush, TEXTES, texteDuPush } from './textes.ts'
+import { GENERIQUE, MOTIFS_ANNULATION, nombreAr, quandDuPush, TEXTES, TEXTES_INDIVIDUEL, texteDuPush } from './textes.ts'
 import { chargeUtile, creerTravailleur, type LignePush, traiterLigne } from './travailleur.ts'
 import { repondreCle } from './cle.ts'
 
@@ -985,6 +985,15 @@ const H28_ES_PT = [
   'seance_reportee_sans_date',
 ]
 
+Deno.test('nouvelle date (25/12/2026) : l\'enseignant et la direction lisent chacun leur geste, dans les cinq langues', () => {
+  for (const l of ['fr', 'ar', 'en', 'es', 'pt'] as const) {
+    const texte = TEXTES['seance_reportee_sans_date'][l]
+    assert(typeof texte === 'function', l)
+    assert(texte('classe') !== texte('direction'), l)
+    assertEquals(texte(null), texte('direction'), l)
+  }
+})
+
 Deno.test('H28 : le remplacement et l\'annulation en espagnol et en portugais, les deux ensemble', () => {
   for (const e of H28_ES_PT) {
     assert(TEXTES[e]?.es !== undefined && TEXTES[e]?.pt !== undefined, `${e} sans es ou pt`)
@@ -1011,9 +1020,9 @@ Deno.test('H28 : le remplacement et l\'annulation en espagnol et en portugais, l
     assertEquals(ligne.es !== undefined, H28_ES_PT.includes(e), `${e} : es/pt hors de la liste du lot`)
   }
   assertEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'es', 1).texte,
-    'Se le confía la sesión: entre en la sala ahora, la clase le espera.')
+    'Se le confía la sesión: entre en la sala ahora, la sesión ya ha empezado.')
   assertEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'pt', 1).texte,
-    'A sessão é-lhe confiada: entre na sala agora, a turma está à espera.')
+    'A sessão é-lhe confiada: entre na sala agora, a sessão já começou.')
   assertEquals(texteDuPush('seance_annulee', null, 'es', 1).texte,
     'Una sesión está anulada: consulte el calendario en la aplicación.')
   // Les autres evenements, et les push regroupes, restent en francais.
@@ -1075,6 +1084,41 @@ Deno.test('H28 : le jour et l\'heure en espagnol et en portugais, La Mecque comp
           assertEquals(/Meca/.test(texte), mecque, texte)
         }
       }
+    }
+  }
+})
+
+Deno.test('les avis d\'un cours individuel : jamais « classe », cinq langues, 120 caracteres au plus ; l\'heure d\'ete garde sa phrase', () => {
+  for (const evenement of Object.keys(TEXTES_INDIVIDUEL)) {
+    for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {
+      for (const portee of ['soi', 'foyer', 'classe']) {
+        const seul = texteDuPush(evenement, portee, l, 1, null, null, false, null, 'individuel').texte
+        assertNotEquals(seul, texteDuPush(evenement, portee, l, 1).texte, `${evenement} ${l} ${portee}`)
+        assert(!/classe|\bclass\b|فصل|turma/i.test(seul), seul)
+        assert(seul.length <= 120, seul)
+      }
+    }
+  }
+  assertEquals(texteDuPush('creneau_change', 'heure_ete', 'fr', 1, null, null, false, null, 'individuel').texte,
+    texteDuPush('creneau_change', 'heure_ete', 'fr', 1).texte)
+})
+
+Deno.test('un cours individuel pret se dit comme tel sur le telephone ; sans format, le texte d\'avant', () => {
+  for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {
+    const seul = texteDuPush('classe_validee', null, l, 1, null, null, false, null, 'individuel').texte
+    assertNotEquals(seul, texteDuPush('classe_validee', null, l, 1).texte)
+    assert(!/classe|\bclass\b|فصل|turma/i.test(seul), seul)
+    assertEquals(texteDuPush('classe_validee', null, l, 1, null, null, false, null, 'groupe').texte,
+      texteDuPush('classe_validee', null, l, 1).texte)
+  }
+})
+
+Deno.test('cours individuel : une seance annulee dit pourquoi sans jamais dire « classe »', () => {
+  const dit = (l: string, code: string) => texteDuPush('seance_annulee', 'foyer', l, 1, null, null, false, code, 'individuel').texte
+  assertEquals(dit('fr', 'cours_arrete'), 'Une séance est annulée : le cours individuel est arrêté.')
+  for (const code of ['cours_arrete', 'acces_suspendu', 'aucun_eleve']) {
+    for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {
+      assert(!/\bclasse|\bclass\b|الفصل|\bla clase\b|turma/i.test(dit(l, code)), `${l}/${code} : ${dit(l, code)}`)
     }
   }
 })

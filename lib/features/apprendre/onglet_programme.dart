@@ -28,6 +28,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/suivi/ma_progression.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/empty_state.dart';
@@ -257,7 +258,7 @@ class _ProgrammeSansEtape extends ConsumerWidget {
           for (final CycleProgramme cycle in programme.cycles)
             if (cycle.etapes.isNotEmpty) ...<Widget>[
               Ecart.vXl,
-              SectionHeader(titre: cycle.nom),
+              SectionHeader(titre: texteProgramme(cycle.nom)),
               Ecart.vMd,
               GroupeReglages(
                 lignes: <LigneRubrique>[
@@ -265,16 +266,16 @@ class _ProgrammeSansEtape extends ConsumerWidget {
                     LigneRubrique(
                       cle: ValueKey<String>('programme-etape-${e.code}'),
                       icone: AppIcons.coran,
-                      libelle: e.nom,
+                      libelle: nomEtape(e.code, e.nom),
                       legende: <String>[
-                        ...e.objectifs,
+                        ...e.objectifs.map(texteProgramme),
                         if (e.matierePrincipale case final String m)
                           LibellesGroupe.insecable(
-                            '${s.matierePrincipale}\u00a0: $m',
+                            '${s.matierePrincipale}\u00a0: ${texteProgramme(m)}',
                           ),
                         if (e.matiereSecondaire case final String m)
                           LibellesGroupe.insecable(
-                            '${s.matiereSecondaire}\u00a0: $m',
+                            '${s.matiereSecondaire}\u00a0: ${texteProgramme(m)}',
                           ),
                         if (e.dureePrevueSemaines != null &&
                             e.dateLimiteSemaines != null)

@@ -334,6 +334,62 @@ void main() {
     );
   });
 
+  test('l argent deja verse se deduit du mois, et la ligne le dit', () {
+    final BeneficiaireRecharge b = beneficiaireRechargeJson(
+      jsonDecode(
+        jsonEncode(<String, Object?>{
+          ..._profil(),
+          'dette': <String, Object?>{
+            'total': _montant(0),
+            'solde': _montant(0),
+            'mois': <Object?>[],
+          },
+          'options': <Object?>[
+            _option(
+              nb: 1,
+              formule: 'mois',
+              montant: 4500,
+              dette: 0,
+              avance: 4500,
+              couverts: <String, Object?>{
+                'debut': '2027-01-01',
+                'fin': '2027-01-01',
+                'nbMois': 1,
+              },
+              lignes: <Map<String, Object?>>[
+                <String, Object?>{
+                  'code': 'prix',
+                  'montant': _montant(5500),
+                  'nbMois': 1,
+                },
+                <String, Object?>{'code': 'solde', 'montant': _montant(-1000)},
+              ],
+            ),
+          ],
+        }),
+      ),
+    );
+    for (final (AppLocale langue, String mot) in <(AppLocale, String)>[
+      (AppLocale.fr, 'Déjà sur le solde'),
+      (AppLocale.ar, 'مدفوع من الرصيد'),
+      (AppLocale.en, 'Paid from the balance'),
+    ]) {
+      LocaleSettings.setLocaleSync(langue);
+      final ligne = t.adulte.recharge.explication.ligne;
+      expect(
+        <(String, String?)>[
+          for (final LigneExplication l in detailOption(b, b.options.single))
+            (l.cle, l.valeur),
+        ],
+        <(String, String?)>[
+          (ligne.prix(n: 1), _m(5500)),
+          (mot, _m(-1000)),
+          (ligne.total, _m(4500)),
+        ],
+      );
+    }
+  });
+
   test('un profil sans classe ni creneau : la phrase dit quoi faire', () {
     final BeneficiaireRecharge b = beneficiaireRechargeJson(
       jsonDecode(
@@ -360,6 +416,51 @@ void main() {
     expect(b.options, isEmpty);
     expect(phraseEtat(b), contains('Choisissez d\'abord un créneau'));
     expect(phraseAvantPremierMois(b), isNull);
+  });
+
+  test('en classe, rien n est propose : « Rien a payer », sauf si le serveur '
+      'explique une limite', () {
+    BeneficiaireRecharge lire({Map<String, Object?>? limite}) =>
+        beneficiaireRechargeJson(
+          jsonDecode(
+            jsonEncode(<String, Object?>{
+              'id': 'fa000000-0000-4000-8000-000000000042',
+              'prenom': 'Khadija',
+              'cleAvatar': null,
+              'solde': _montant(0),
+              'etat': 'en_classe',
+              'rang': 1,
+              'tarif': _montant(5500),
+              'montantSuggere': null,
+              'montantsProposes': <Object?>[],
+              'formules': <Object?>[],
+              'limite': limite,
+              'dette': <String, Object?>{
+                'total': _montant(0),
+                'solde': _montant(0),
+                'mois': <Object?>[],
+              },
+              'options': <Object?>[],
+            }),
+          ),
+        );
+    expect(
+      phraseEtat(lire()),
+      t.adulte.recharge.explication.synthese.rienAPayer,
+    );
+    // La phrase de la limite dit deja pourquoi : une seule phrase.
+    expect(
+      phraseEtat(
+        lire(
+          limite: <String, Object?>{
+            'code': 'acces_offert',
+            'jusquA': '2027-03-31',
+            'maxMois': 0,
+          },
+        ),
+      ),
+      isNull,
+    );
   });
 
   test('avant le premier mois : un mois seulement, la phrase le dit', () {
@@ -437,7 +538,7 @@ void main() {
       );
       await LocaleSettings.setLocale(AppLocale.ar);
       final String ar = phraseSynthese(b, b.options[1]);
-      expect(ar, contains('تدفعون أولًا'));
+      expect(ar, contains('تدفع أولًا'));
       expect(ar, contains('ديسمبر'));
       expect(ar, contains('يناير'));
       expect(ar, isNot(contains('{')));

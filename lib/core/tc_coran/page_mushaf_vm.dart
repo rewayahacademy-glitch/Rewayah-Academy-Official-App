@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 
 import '../coran/service_coran.dart';
@@ -353,12 +355,20 @@ class PlancheMushafVM {
   /// [gabaritLarge], comme la specification section 7.2 le demande, et non par
   /// un nombre pose ici : `AppGabarit` reste le seul fichier a comparer une
   /// largeur d'ecran a une constante.
+  ///
+  /// [partMinimale] : la part de sa taille, seule a l'ecran, qu'une page garde
+  /// au moins a deux. A 1 (par defaut), deux pages ne s'ouvrent que si aucune
+  /// ne rapetisse ; en dessous, une tablette couchee qui manque deux pages de
+  /// quelques points les montre un peu moins hautes. [hauteurMinimale] : la
+  /// hauteur sous laquelle une page ainsi reduite serait illisible.
   static bool tientEnDoublePage({
     required double largeurDisponible,
     required double hauteurDisponible,
     required double ecartEntrePages,
     required bool gabaritLarge,
     double ratioLargeurSurHauteur = GeometrieMushaf.ratioCadreTexte,
+    double partMinimale = 1,
+    double hauteurMinimale = 0,
   }) {
     if (!gabaritLarge) {
       return false;
@@ -366,7 +376,13 @@ class PlancheMushafVM {
     if (hauteurDisponible <= 0 || largeurDisponible <= 0) {
       return false;
     }
-    final double largeurCadre = hauteurDisponible * ratioLargeurSurHauteur;
-    return largeurDisponible >= largeurCadre * 2 + ecartEntrePages;
+    final double cadre = hauteurDisponible * ratioLargeurSurHauteur;
+    final double seule = math.min(cadre, largeurDisponible);
+    final double aDeux = math.min(
+      cadre,
+      (largeurDisponible - ecartEntrePages) / 2,
+    );
+    return aDeux >= seule * partMinimale &&
+        aDeux >= hauteurMinimale * ratioLargeurSurHauteur;
   }
 }

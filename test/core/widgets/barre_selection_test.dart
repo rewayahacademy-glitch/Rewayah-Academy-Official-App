@@ -10,6 +10,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/barre_selection.dart';
 
@@ -138,6 +139,30 @@ void main() {
         closeTo(tester.getCenter(find.text('2 sélectionnées')).dy, 1),
       );
       expect(find.byKey(BarreSelection.cleRelacher), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('sans le mode, une seule ligne des que la barre fait 640 (une '
+        'liste a 768 de large) : « Deselectionner » au bout', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(768, 1024);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        hoteTheme(
+          Center(child: SizedBox(width: 640, child: compacte(uneLigne: false))),
+        ),
+      );
+      final Rect barre = tester.getRect(find.byKey(BarreSelection.cleBarre));
+      expect(barre.width, 640);
+      expect(barre.height, lessThanOrEqualTo(64));
+      final double axe = tester.getCenter(find.text('2 sélectionnées')).dy;
+      expect(tester.getCenter(find.text('Agir')).dy, closeTo(axe, 1));
+      expect(tester.getCenter(find.text('Désélectionner')).dy, closeTo(axe, 1));
+      expect(
+        barre.right -
+            tester.getRect(find.byKey(BarreSelection.cleRelacher)).right,
+        closeTo(AppSpacing.lg, 1),
+      );
       expect(tester.takeException(), isNull);
     });
 

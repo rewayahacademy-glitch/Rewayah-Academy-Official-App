@@ -1,6 +1,7 @@
 // Les phrases du parcours « Choisir un creneau ». Aucune logique de classement
 // ici : l'ordre et les places viennent du serveur.
 
+import '../../core/i18n/dates_appareil.dart' show dateDansLaPhrase;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/magasin/version_magasin.dart';
@@ -129,6 +130,7 @@ String phraseRefus(
   RefusChoixVitrine.fuseauInconnu => t.vitrine.prerequis.fuseau,
   RefusChoixVitrine.langueInconnue => t.vitrine.refus.langueInconnue,
   RefusChoixVitrine.creneauManquant => t.vitrine.refus.creneauManquant,
+  RefusChoixVitrine.offreChangee => t.choixCours.offreChangee,
   RefusChoixVitrine.cartePerimee => t.vitrine.refus.cartePerimee,
   RefusChoixVitrine.placePrise => t.vitrine.refus.placePrise,
   RefusChoixVitrine.demandeEnCours => t.vitrine.refus.demandeEnCours,
@@ -216,7 +218,7 @@ String? nomLangueVitrine(String? code, List<LangueCours> lues) {
       .where((LangueCours x) => x.code == code)
       .firstOrNull
       ?.nom;
-  return lu == null || lu.isEmpty ? null : lu.toLowerCase();
+  return lu == null || lu.isEmpty ? null : dateDansLaPhrase(lu);
 }
 
 /// Une famille qui doit encore un mois : la version des magasins dit la pause,

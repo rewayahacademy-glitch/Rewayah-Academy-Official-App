@@ -128,12 +128,14 @@ String phraseSynthese(BeneficiaireRecharge b, OptionPaiement o) {
   );
 }
 
-/// La phrase d'un profil auquel rien n'est proposable, ou `null`.
+/// La phrase d'un profil auquel rien n'est proposable, ou `null` ; une limite
+/// que le serveur explique ([phraseLimite]) la remplace.
 String? phraseEtat(BeneficiaireRecharge b) {
   if (b.options.isNotEmpty) return null;
+  final e = t.adulte.recharge.explication.synthese;
   return switch (b.etat) {
-    EtatRecharge.aucunCreneau =>
-      t.adulte.recharge.explication.synthese.aucunCreneau,
+    EtatRecharge.aucunCreneau => e.aucunCreneau,
+    _ when b.montantsProposes.isEmpty && b.limite == null => e.rienAPayer,
     _ => null,
   };
 }
@@ -314,6 +316,8 @@ String? _cleLigne(LigneOption l, OptionPaiement o) {
     'bourse' => ligne.bourse,
     'prix_special' => ligne.prixSpecial,
     'acces_offert' => ligne.accesOffert,
+    // L'argent deja verse, deduit du mois : la derniere ligne avant le total.
+    'solde' => ligne.solde,
     _ => null,
   };
 }

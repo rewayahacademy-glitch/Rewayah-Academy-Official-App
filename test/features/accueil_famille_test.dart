@@ -20,12 +20,15 @@ import 'package:rewayah_academy/core/capacites/consentements_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart'
     show CompteRenduFamille, EtatCompteRendu;
+import 'package:rewayah_academy/core/coran/noms_sourates.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/classes_attente_foyer.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
+import 'package:rewayah_academy/core/i18n/isolat_bidi.dart' show isolerSens;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/profil/service_acceptations.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -34,19 +37,22 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/seance_famille/port_seances_famille.dart';
 import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
+import 'package:rewayah_academy/core/suivi/ma_progression.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/capacite_lecture_coran.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_horloge/horloge_vivante.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
+import 'package:rewayah_academy/core/tc_outils/intention_pedagogique.dart';
 import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
-import 'package:rewayah_academy/core/widgets/avatar_nom.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
 import 'package:rewayah_academy/core/widgets/ligne_presence.dart';
+import 'package:rewayah_academy/core/widgets/lumiere_autour.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
@@ -62,12 +68,19 @@ import 'package:rewayah_academy/features/accueil_famille/carte_classe_seance.dar
 import 'package:rewayah_academy/features/accueil_famille/ligne_bibliotheque_classe.dart';
 import 'package:rewayah_academy/features/accueil_famille/ligne_derniere_seance.dart';
 import 'package:rewayah_academy/features/accueil_famille/liste_preparation.dart';
+import 'package:rewayah_academy/features/cartes_eleve/carte_chemin.dart';
+import 'package:rewayah_academy/features/cartes_eleve/carte_rendez_vous.dart';
 import 'package:rewayah_academy/features/classe_tuteur/classe_tuteur_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/bloc_compte_rendu.dart'
     show CleCompteRendu, compteRenduFamilleProvider;
 
 import '../capture/outil_capture.dart'
-    show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
+    show
+        capturerVue,
+        chargerPolicesDuDepot,
+        dossierCapture,
+        masquerRubanDebug,
+        sautSansCapture;
 import '../fixtures/tuteur/faux_classes_foyer.dart';
 import '../fixtures/tuteur/faux_seances_famille.dart';
 import '../fixtures/tuteur/foyers.dart';
@@ -79,6 +92,7 @@ import '../support/fausse_presence_enseignant.dart';
 import '../support/garde_lumiere.dart';
 import '../support/harnais.dart';
 import '../support/port_horloge_simule.dart';
+import '../support/progression_factice.dart';
 import '../teaching_core/a/faux/faux_groupes.dart' show PortHorlogeMuet;
 
 /// Le premier profil retenu : « Élève A1 » (tri par prenom, contrat K1).
@@ -349,29 +363,30 @@ void main() {
       await _ouvrirAccueilParLaBarre(tester);
 
       expect(find.text(t.tuteur.accueil.titre), findsWidgets);
-      expect(find.text('Classe fictive A'), findsOneWidget);
-      expect(
-        find.text('${t.tc.groupe.enseignant.sayyid} Enseignant X'),
-        findsOneWidget,
-      );
-      // Le parcours lisible sous l'enseignant (V1, V2), quand il est rendu.
+      // L'enfant, sa classe et son enseignant, en une ligne.
       expect(
         find.text(
-          LibellesGroupe.coursEtNiveau(
-            cours: 'Cours fictif',
-            niveau: 'Niveau fictif',
+          LibellesGroupe.joindre(
+            'Élève A1',
+            LibellesGroupe.joindre(
+              'Classe fictive A',
+              '${t.tc.groupe.enseignant.sayyid} Enseignant X',
+            ),
           ),
         ),
         findsOneWidget,
       );
-      // Meme source pour le selecteur et la carte, jamais « En seance »
-      // au-dessus d'un compte a rebours. A T-10, seul l'essai de la camera et
-      // du micro est ouvert, les deux le disent.
-      expect(find.text(t.avantSalle.phaseCourt), findsNWidgets(2));
+      // A T-10, seul l'essai de la camera et du micro est ouvert : le selecteur
+      // le dit, la carte dit l'heure en grand et dans combien de temps.
+      expect(find.text(t.avantSalle.phaseCourt), findsOneWidget);
       expect(find.text(LibellesGroupe.salleOuverteCourt), findsNothing);
-      expect(find.text(LibellesGroupe.dansMinutes(10)), findsOneWidget);
+      expect(find.text(t.cartesEleve.dansMinutes(n: 10)), findsOneWidget);
+      expect(find.text('18:10'), findsOneWidget);
+      // La ville de cette heure, comme avant la carte.
       expect(
-        find.text(LibellesGroupe.heureEtVille(heure: '18:10', ville: 'Paris')),
+        find.textContaining(
+          t.tuteur.accueil.heureDe(deVille: deDevant('Paris')),
+        ),
         findsOneWidget,
       );
 
@@ -391,7 +406,7 @@ void main() {
       expect(ligne, findsOneWidget);
       expect(
         tester.getTopLeft(ligne).dy,
-        greaterThan(tester.getTopLeft(find.text('Classe fictive A')).dy),
+        greaterThan(tester.getTopLeft(find.byType(CarteClasseSeance)).dy),
       );
 
       await _toucher(
@@ -734,7 +749,16 @@ void main() {
         .widgetList<ActionPrincipale>(find.byType(ActionPrincipale))
         .where((ActionPrincipale a) => a.niveau == NiveauAction.principale);
 
-    testWidgets('sans blocage : aucun bouton plein, la carte ouvre la classe', (
+    AppCard carte(WidgetTester tester) => tester.widget<AppCard>(
+      find
+          .descendant(
+            of: find.byType(CarteClasseSeance),
+            matching: find.byType(AppCard),
+          )
+          .first,
+    );
+
+    testWidgets('sans blocage : aucun bouton plein, un lien ouvre la classe', (
       WidgetTester tester,
     ) async {
       final GoRouter routeur = await _monter(tester, seances: _salleFermee);
@@ -742,17 +766,9 @@ void main() {
 
       expect(find.byType(BandeauBlocage), findsNothing);
       expect(principales(tester), isEmpty);
-      // Toucher la carte ailleurs que sur l'indice : le nom de l'eleve
-      // (AvatarNom, rendu par TexteSansCoupure depuis la jonction).
-      await _toucher(
-        tester,
-        find
-            .descendant(
-              of: find.byType(CarteClasseSeance),
-              matching: find.byType(AvatarNom),
-            )
-            .first,
-      );
+      // La carte porte plusieurs liens : elle n'en est pas un elle-meme.
+      expect(carte(tester).onPress, isNull);
+      await _toucher(tester, find.byKey(CarteClasseSeance.voirClasseKey));
       expect(_lieu(routeur), Routes.classePour('classe-a', eleveId: _a1));
     });
 
@@ -863,7 +879,7 @@ void main() {
         // L'heure locale (18:10, Paris) se lit UNE fois dans le bloc seance.
         expect(
           find.descendant(
-            of: find.byType(BlocSeance),
+            of: find.byType(RendezVousFamille),
             matching: find.textContaining('18:10'),
           ),
           findsOneWidget,
@@ -960,6 +976,23 @@ void main() {
       expect(find.byKey(AccueilFamillePage.rejoindreKey), findsNothing);
     });
 
+    // Pilote, 24/12/2026 : « on ne retire pas une habitude sans ordre ».
+    testWidgets('un appui sur la carte, hors de ses boutons, ouvre la classe', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+      );
+      final Finder carte = find.byKey(CarteClasseSeance.appuiCarteKey);
+      await tester.ensureVisible(carte);
+      await tester.pumpAndSettle();
+      // La marge de la carte : aucun bouton, aucun texte.
+      await tester.tapAt(tester.getTopLeft(carte) + const Offset(8, 8));
+      await tester.pumpAndSettle();
+      expect(_lieu(routeur), Routes.classePour('classe-a', eleveId: _a1));
+    });
+
     // Defaut 2 : la carte mene a un endroit, elle s'annonce comme lien.
     testWidgets('la carte classe est annoncee comme lien, pas comme bouton', (
       WidgetTester tester,
@@ -972,15 +1005,6 @@ void main() {
         isSemantics(isLink: true, isButton: false),
       );
     });
-
-    AppCard carte(WidgetTester tester) => tester.widget<AppCard>(
-      find
-          .descendant(
-            of: find.byType(CarteClasseSeance),
-            matching: find.byType(AppCard),
-          )
-          .first,
-    );
 
     // Defaut 3 : jamais un bouton dans un bouton, jamais un lien vers rien.
     testWidgets('classe illisible : « Reessayer » dans la carte, la carte '
@@ -1012,7 +1036,7 @@ void main() {
         depart: Routes.tuteurAccueil,
         erreurSeances: StateError('reseau fictif'),
       );
-      expect(find.text('Classe fictive A'), findsOneWidget);
+      expect(find.textContaining('Classe fictive A'), findsOneWidget);
       expect(find.text(t.tuteur.accueil.seanceIllisible), findsOneWidget);
       expect(
         find.descendant(
@@ -1022,10 +1046,9 @@ void main() {
         findsOneWidget,
       );
       expect(carte(tester).onPress, isNull);
-      expect(
-        find.byKey(const ValueKey<String>('carte-classe-indice-lien')),
-        findsNothing,
-      );
+      expect(find.byKey(CarteClasseSeance.voirClasseKey), findsOneWidget);
+      // « Reessayer » est dans la carte : elle ne s'ouvre pas d'un appui.
+      expect(find.byKey(CarteClasseSeance.appuiCarteKey), findsNothing);
     });
 
     testWidgets('classe inconnue : la carte n est pas un lien', (
@@ -1045,18 +1068,27 @@ void main() {
     });
 
     // Defaut 4 : sur bureau, l'indice « Voir la classe » ferme la carte.
-    testWidgets('bureau : l indice « Voir la classe » ferme la carte, sous '
-        'le conseil appareil', (WidgetTester tester) async {
+    testWidgets('bureau : « Voir la classe » ferme la carte ; le conseil '
+        'd appareil ne se dit que la veille ou avant', (
+      WidgetTester tester,
+    ) async {
       await _monter(
         tester,
         depart: Routes.tuteurAccueil,
         taille: const Size(1440, 900),
       );
-      final Rect indice = tester.getRect(
-        find.byKey(const ValueKey<String>('carte-classe-indice-lien')),
+      expect(find.byType(ConseilAppareil), findsNothing);
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        taille: const Size(1440, 900),
+        seances: <SeanceFamille>[_prochaine(avant: const Duration(days: 3))],
+      );
+      final Rect lien = tester.getRect(
+        find.byKey(CarteClasseSeance.voirClasseKey),
       );
       final Rect conseil = tester.getRect(find.byType(ConseilAppareil));
-      expect(indice.top, greaterThanOrEqualTo(conseil.bottom));
+      expect(lien.top, greaterThanOrEqualTo(conseil.bottom));
     });
   });
 
@@ -1087,8 +1119,16 @@ void main() {
         expect(find.text(present ? p.present : p.pasEncore), findsOneWidget);
         expect(
           find.text(present ? t.tc.groupe.temps.enDirect : t.etat.cestLHeure),
-          findsNWidgets(2),
+          findsOneWidget,
         );
+        // La carte : « Séance en direct » seulement s'il est la, sinon « C'est
+        // l'heure du cours ».
+        final e = t.classe.entree;
+        expect(
+          find.text(present ? e.enDirect : e.heureDuCours),
+          findsOneWidget,
+        );
+        expect(find.text(present ? e.heureDuCours : e.enDirect), findsNothing);
       });
     }
 
@@ -1122,7 +1162,7 @@ void main() {
     });
 
     testWidgets(
-      'seance prolongee : « Seance toujours en direct », sans nombre',
+      'seance prolongee sans l enseignant : « Temps prévu écoulé », sans nombre',
       (WidgetTester tester) async {
         await _monter(
           tester,
@@ -1134,9 +1174,20 @@ void main() {
             ),
           ],
         );
-        expect(find.text(LibellesGroupe.prolongee), findsOneWidget);
-        // Le selecteur et la pastille de la carte disent la meme chose.
-        expect(find.text(t.tc.groupe.temps.enDirect), findsNWidgets(2));
+        // Sans l'enseignant, rien ne dit « en direct » apres l'heure de fin :
+        // le selecteur, la pastille et la ligne de la carte le disent pareil.
+        expect(find.text(LibellesGroupe.prolongee), findsNothing);
+        expect(find.text(t.tc.groupe.temps.enDirect), findsNothing);
+        expect(find.text(t.classe.entree.tempsEcoule), findsNWidgets(3));
+        // Le point du selecteur aussi : plus de vert.
+        expect(
+          tester
+              .widget<SelecteurProfils>(find.byType(SelecteurProfils))
+              .profils
+              .first
+              .point,
+          PointStatut.neutre,
+        );
         expect(find.textContaining('-'), findsNothing);
       },
     );
@@ -1164,7 +1215,7 @@ void main() {
       );
       expect(find.text(t.tuteur.accueil.classeIndisponible), findsOneWidget);
       expect(find.text(t.tuteur.accueil.voirLaClasse), findsNothing);
-      expect(find.text(LibellesGroupe.dansMinutes(10)), findsOneWidget);
+      expect(find.text(t.cartesEleve.dansMinutes(n: 10)), findsOneWidget);
     });
 
     testWidgets('foyer vide : invitation a ajouter un profil eleve', (
@@ -1187,7 +1238,7 @@ void main() {
         depart: Routes.tuteurAccueil,
         taille: const Size(1440, 900),
       );
-      final Offset classe = tester.getTopLeft(find.text('Classe fictive A'));
+      final Offset classe = tester.getTopLeft(find.byType(CarteClasseSeance));
       final Offset avant = tester.getTopLeft(
         find.text(t.tuteur.accueil.avantProchainCours),
       );
@@ -1195,8 +1246,324 @@ void main() {
       // La pile « A faire » ouvre la colonne de droite ; « Avant le prochain
       // cours » est dessous, dans la meme bande que la carte.
       expect((avant.dy - classe.dy).abs(), lessThan(450));
-      expect(find.byType(BlocSeance), findsOneWidget);
+      expect(find.byType(RendezVousFamille), findsOneWidget);
       expect(find.byType(NavShell), findsOneWidget);
+    });
+  });
+
+  group('Le rendez-vous (cartes, 24/12/2026)', () {
+    setUpAll(chargerPolicesDuDepot);
+
+    testWidgets('le rendez-vous de l enfant : la derniere fois, la page ou '
+        'l on reprend, son chemin ; « Ouvrir la page » ouvre le Coran', (
+      WidgetTester tester,
+    ) async {
+      List<Override> lues(ReponsePoint reponse) => <Override>[
+        // Le bouton suit l'adresse du lecteur, quelle qu'elle soit : une page
+        // deja ouverte au parent tient ici sa place.
+        cheminLectureCoranProvider.overrideWithValue(
+          Routes.tuteurNotifications,
+        ),
+        maProgressionProvider(_a1).overrideWith(
+          (Ref _) async => progressionFactice(validees: 5, page: 603),
+        ),
+        historiqueSeancesProvider(_a1).overrideWith(
+          (Ref _) async => HistoriqueSeances.depuisLecture(<String, Object?>{
+            'seances': <Object?>[
+              <String, Object?>{
+                'session_id': 's-passee',
+                'debut': '2026-10-05T16:10:00Z',
+                'presence': 'presente',
+                'reponse': reponse.code,
+              },
+            ],
+          }),
+        ),
+      ];
+      final c = t.cartesEleve;
+      for (final (String nom, Size taille, ReponsePoint reponse)
+          in <(String, Size, ReponsePoint)>[
+            ('390', const Size(390, 1500), ReponsePoint.aSuivi),
+            ('1440', const Size(1440, 1000), ReponsePoint.aRenforcer),
+          ]) {
+        final GoRouter routeur = await _monter(
+          tester,
+          depart: Routes.tuteurAccueil,
+          taille: taille,
+          autres: lues(reponse),
+        );
+        expect(tester.takeException(), isNull);
+        expect(
+          find.text(
+            reponse == ReponsePoint.aSuivi
+                ? c.aSuivi(prenom: isolerSens('Élève A1'))
+                : c.revoirVu,
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(c.page(page: 603)), findsOneWidget);
+        expect(find.byKey(CarteChemin.cleCarte), findsOneWidget);
+        // Ce que la carte dit deja n'a plus sa carte a part.
+        expect(find.text(t.tuteur.accueil.derniereSeance), findsNothing);
+        if (dossierCapture != null) await capturerVue(tester, 'parent-$nom');
+        await _toucher(tester, find.text(c.ouvrirPage));
+        expect(_lieu(routeur), Routes.tuteurNotifications);
+        // Empile : le retour rend l'accueil.
+        expect(routeur.canPop(), isTrue);
+        // L'appui sur un bouton ne passe pas a la carte : derriere cette page,
+        // l'accueil, jamais la classe.
+        routeur.pop();
+        await tester.pumpAndSettle();
+        expect(_lieu(routeur), Routes.tuteurAccueil);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+  });
+
+  group('Le rendez-vous : jour et heure de la meme source', () {
+    // Foyer a Paris, telephone ailleurs : 22:00 UTC, c'est minuit a Paris, le
+    // lendemain. L'appareil de l'essai est a une autre heure que Paris.
+    final DateTime debut = DateTime.utc(2026, 9, 21, 22);
+    SeanceFamille minuit() => seanceFictive(
+      eleveId: _a1,
+      debutUtc: debut,
+      heureFoyer: heureRendue(
+        'Europe/Paris',
+        'Paris',
+        '00:00',
+        date: 'Mardi 22 septembre',
+      ),
+    );
+    final String ville = t.tuteur.accueil.heureDe(deVille: deDevant('Paris'));
+
+    testWidgets('foyer a Paris, telephone ailleurs : le jour de Paris, et la '
+        'ville', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        maintenant: debut.subtract(const Duration(hours: 5)),
+        seances: <SeanceFamille>[minuit()],
+      );
+      expect(
+        find.text(
+          LibellesGroupe.insecable(t.cartesEleve.demainA(heure: '00:00')),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining(ville), findsOneWidget);
+    });
+
+    testWidgets('juste apres minuit : l heure du jour, jamais « demain »', (
+      WidgetTester tester,
+    ) async {
+      // 00:10 a Paris ; le cours est a 00:30, le meme jour la-bas.
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        maintenant: debut.add(const Duration(minutes: 10)),
+        seances: <SeanceFamille>[
+          seanceFictive(
+            eleveId: _a1,
+            debutUtc: debut.add(const Duration(minutes: 30)),
+            heureFoyer: heureRendue(
+              'Europe/Paris',
+              'Paris',
+              '00:30',
+              date: 'Mardi 22 septembre',
+            ),
+          ),
+        ],
+      );
+      expect(find.text('00:30'), findsOneWidget);
+      expect(find.text(t.cartesEleve.dansMinutes(n: 20)), findsOneWidget);
+      expect(
+        find.textContaining(RegExp('demain', caseSensitive: false)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('la classe a une autre heure : les deux se lisent', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        maintenant: debut.subtract(const Duration(hours: 5)),
+        seances: <SeanceFamille>[
+          seanceFictive(
+            eleveId: _a1,
+            debutUtc: debut,
+            heureFoyer: heureRendue(
+              'Europe/Paris',
+              'Paris',
+              '00:00',
+              date: 'Mardi 22 septembre',
+            ),
+            heureGroupe: heureRendue('Africa/Abidjan', 'Abidjan', '22:00'),
+          ),
+        ],
+      );
+      expect(find.textContaining(ville), findsOneWidget);
+      expect(
+        find.text(
+          t.tuteur.accueil.heureClasse(heure: '22:00', ville: 'Abidjan'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('le cours commence a minuit : dans combien de minutes', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        maintenant: debut.subtract(const Duration(minutes: 20)),
+        seances: <SeanceFamille>[minuit()],
+      );
+      expect(find.text(t.cartesEleve.dansMinutes(n: 20)), findsOneWidget);
+    });
+  });
+
+  // La carte de l'accueil ne dit plus le rang, le public ni la duree : ils se
+  // lisent sur la page de la classe (essais et captures P6, 24/12/2026).
+  testWidgets('la page de la classe dit le rang, le public et la duree de la '
+      'seance', (WidgetTester tester) async {
+    final DateTime debut = instantServeurFige.add(const Duration(days: 2));
+    await _monter(
+      tester,
+      depart: Routes.classePour('classe-a', eleveId: _a1),
+      taille: const Size(390, 3000),
+      seances: <SeanceFamille>[
+        SeanceFamille(
+          seanceId: 's14',
+          eleveId: _a1,
+          debutUtc: debut,
+          finPrevueUtc: debut.add(const Duration(minutes: 45)),
+          enseignant: const EnseignantSeance(prenom: 'Enseignant X'),
+          heureFoyer: heureRendue('Europe/Paris', 'Paris', '18:00'),
+          numero: 14,
+        ),
+      ],
+    );
+    expect(find.byKey(ClesSeance.numero), findsOneWidget);
+    expect(find.byKey(ClesSeance.public), findsWidgets);
+    expect(find.text(LibellesGroupe.dureeLibelle), findsOneWidget);
+    expect(
+      find.text(LibellesGroupe.dureeSeule(const Duration(minutes: 45))),
+      findsOneWidget,
+    );
+  });
+
+  group('Le rendez-vous : les liens que la carte remplace', () {
+    final HistoriqueSeances? passee = HistoriqueSeances.depuisLecture(
+      <String, Object?>{
+        'seances': <Object?>[
+          <String, Object?>{
+            'session_id': 's-passee',
+            'debut': '2026-09-19T16:00:00Z',
+            'presence': 'presente',
+            'reponse': ReponsePoint.aSuivi.code,
+          },
+        ],
+      },
+    );
+    Future<GoRouter> monter(WidgetTester tester) => _monter(
+      tester,
+      depart: Routes.tuteurAccueil,
+      travail: const _FauxTravail(<SlotAction>[
+        SlotAction(
+          id: 't1',
+          libelle: 'Al-Maun, versets 1 à 7',
+          intention: IntentionPedagogique.aRevoir,
+        ),
+      ]),
+      autres: <Override>[
+        historiqueSeancesProvider(_a1).overrideWith((Ref _) async => passee),
+      ],
+    );
+
+    testWidgets('« Voir l historique » reste a portee', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await monter(tester);
+      await _toucher(tester, find.text(t.tuteur.accueil.voirHistorique));
+      expect(_lieu(routeur), startsWith(Routes.tuteurSuivi));
+      expect(_lieu(routeur), contains(_a1));
+    });
+
+    testWidgets('« Reprendre » ne se dit qu une fois : la page de « On '
+        'reprend », jamais un second endroit', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        travail: const _FauxTravail(<SlotAction>[
+          SlotAction(
+            id: 'tc.parcours.reprendre',
+            libelle: 'Reprendre le cours à la page 590',
+          ),
+          SlotAction(
+            id: 't1',
+            libelle: 'Al-Maun, versets 1 à 7',
+            intention: IntentionPedagogique.aRevoir,
+          ),
+        ]),
+        autres: <Override>[
+          maProgressionProvider(_a1)
+              .overrideWith((Ref _) async => progressionFactice(validees: 5)),
+        ],
+      );
+      expect(find.text(t.cartesEleve.page(page: 602)), findsOneWidget);
+      expect(find.textContaining('590'), findsNothing);
+      // Il ne reste rien d'autre : la section disparait.
+      expect(find.byType(ListePreparation), findsNothing);
+      expect(find.text(t.cartesEleve.reviser), findsOneWidget);
+    });
+
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.en,
+      AppLocale.ar,
+    ]) {
+      testWidgets('sous « Page 1 », la sourate porte le nom de l application, '
+          'jamais celui du serveur (${langue.languageCode})', (
+        WidgetTester tester,
+      ) async {
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        await _monter(
+          tester,
+          depart: Routes.tuteurAccueil,
+          autres: <Override>[
+            maProgressionProvider(_a1).overrideWith(
+              (Ref _) async => progressionFactice(
+                validees: 0,
+                rang: 0,
+                page: 1,
+                nomsBruts: true,
+              ),
+            ),
+          ],
+        );
+        // En arabe, la carte isole ces deux mots du sens de l'ecran.
+        expect(
+          find.textContaining(t.cartesEleve.page(page: 1)),
+          findsOneWidget,
+        );
+        expect(find.textContaining(nomDeSourate(1)), findsOneWidget);
+        expect(find.textContaining('Al-Faatiha'), findsNothing);
+      });
+    }
+
+    testWidgets('« Reviser » ouvre le travail donne', (
+      WidgetTester tester,
+    ) async {
+      final GoRouter routeur = await monter(tester);
+      await _toucher(tester, find.text(t.cartesEleve.reviser));
+      expect(
+        _lieu(routeur),
+        startsWith(Routes.classeSousPage('classe-a', 'travail')),
+      );
     });
   });
 
@@ -1231,14 +1598,14 @@ void main() {
             direction: sens,
           );
           expect(tester.takeException(), isNull);
-          // La grille est la, et la ligne « Duree » qu'elle doit proteger
+          // La grille est la, et l'heure en grand qu'elle doit proteger
           // aussi.
           final Finder grille = find.byKey(AccueilFamillePage.corpsKey);
           expect(grille, findsOneWidget);
           expect(
             find.descendant(
               of: grille,
-              matching: find.text(LibellesGroupe.dureeLibelle),
+              matching: find.byKey(EnTeteRendezVous.heureKey),
             ),
             findsOneWidget,
           );
@@ -1291,40 +1658,6 @@ void main() {
             ),
           );
         }
-      });
-    }
-
-    // BENTO-2c (m8, m9) : la duree reste a droite du filet tant que
-    // (mesure, plus de seuil fixe de 96 px)
-    // « Duree » et sa valeur y tiennent entieres, sinon elle passe sous
-    // l'heure (dans la moitie de debut de la carte).
-    for (final (double, double, bool) cas in const <(double, double, bool)>[
-      (320, 1, true),
-      (320, 2, false),
-      (390, 1, true),
-      (390, 2, true),
-      // Une seule composition ; a 600 px la moitie de la zone enfoncee suffit
-      // meme a texte double.
-      (600, 2, true),
-      (1440, 1, true),
-    ]) {
-      testWidgets('${cas.$1.toInt()} px, texte x${cas.$2.toInt()} : duree '
-          '${cas.$3 ? 'a droite' : "sous l'heure"}', (
-        WidgetTester tester,
-      ) async {
-        await _monter(
-          tester,
-          depart: Routes.tuteurAccueil,
-          taille: Size(cas.$1, 3000),
-          echelle: cas.$2,
-        );
-        final Finder duree = find.descendant(
-          of: find.byType(BlocSeance),
-          matching: find.text(LibellesGroupe.dureeLibelle),
-        );
-        expect(duree, findsOneWidget);
-        final Rect bloc = tester.getRect(find.byType(BlocSeance));
-        expect(tester.getTopLeft(duree).dx > bloc.center.dx, cas.$3);
       });
     }
   });
@@ -1432,6 +1765,50 @@ void main() {
             1,
           );
           expect(lignes(tester, t.tuteur.accueil.etatCourt.aucune), 1);
+        });
+      }
+    }
+  });
+
+  group('En arabe, les jours du selecteur s ecrivent en toutes lettres', () {
+    setUpAll(chargerPolicesDuDepot);
+
+    for (final double echelle in const <double>[1, 2]) {
+      for (final (int jours, String mot) in const <(int, String)>[
+        (1, 'يوم'),
+        (2, 'يومين'),
+        (3, 'أيام'),
+        (11, 'يومًا'),
+      ]) {
+        testWidgets('320 px, texte x$echelle, $jours : aucun mot coupe', (
+          WidgetTester tester,
+        ) async {
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+          await _monter(
+            tester,
+            depart: Routes.tuteurAccueil,
+            taille: const Size(320, 3000),
+            echelle: echelle,
+            direction: TextDirection.rtl,
+            seances: <SeanceFamille>[
+              _prochaine(avant: Duration(days: jours, hours: 2)),
+            ],
+          );
+          expect(tester.takeException(), isNull);
+          final Finder selecteur = find.byType(SelecteurProfils);
+          final Finder etat = find.descendant(
+            of: selecteur,
+            matching: find.textContaining(mot),
+          );
+          expect(etat, findsOneWidget);
+          final Rect zone = tester.getRect(etat);
+          expect(zone.left, greaterThanOrEqualTo(0));
+          expect(zone.right, lessThanOrEqualTo(320));
+          verifierAucunMotCoupe(tester, selecteur);
+          if (dossierCapture != null) {
+            await capturerVue(tester, 'jours-ar-320-x${echelle.toInt()}-$jours');
+          }
         });
       }
     }
@@ -1821,8 +2198,10 @@ void main() {
         findsOneWidget,
         reason: 'une seule fois',
       );
-      expect(find.textContaining('Jeudi 29 octobre'), findsOneWidget);
-      expect(find.textContaining('Lundi 2 novembre'), findsNothing);
+      // Le cours du jour se dit par son heure, sans date ; jamais celui de lundi.
+      expect(find.text('18:00'), findsOneWidget);
+      expect(find.textContaining('29 octobre'), findsNothing);
+      expect(find.textContaining('Lundi'), findsNothing);
       // Le compte a rebours suit le jeudi : sur la carte et sous l'avatar.
       expect(
         find.textContaining(RegExp(r'8\sh\s00'), findRichText: true),
@@ -2113,6 +2492,38 @@ void main() {
       );
       await _ouvrirAccueilParLaBarre(tester);
       expect(halos(tester, NatureHalo.aPreparer), 1);
+    });
+
+    testWidgets('le travail tient dans la carte : la section disparait, la '
+        'lumiere passe a la carte', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        seances: <SeanceFamille>[
+          _prochaine(avant: const Duration(minutes: 50)),
+          _passee(),
+        ],
+        travail: const _FauxTravail(<SlotAction>[
+          SlotAction(
+            id: 'a',
+            libelle: 'Al-Maun, versets 1 à 7',
+            intention: IntentionPedagogique.aRevoir,
+          ),
+        ]),
+      );
+      await _ouvrirAccueilParLaBarre(tester);
+      expect(find.byType(ListePreparation), findsNothing);
+      expect(halos(tester, NatureHalo.aPreparer), 1);
+      expect(
+        find.ancestor(
+          of: find.byType(CarteClasseSeance),
+          matching: find.byWidgetPredicate(
+            (Widget w) =>
+                w is LumiereAutour && w.nature == NatureHalo.aPreparer,
+          ),
+        ),
+        findsOneWidget,
+      );
+      verifierLumieresEntieres(tester);
     });
 
     testWidgets('seance dans 3 h avec du travail : pas d orange', (

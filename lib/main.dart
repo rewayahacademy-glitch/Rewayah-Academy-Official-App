@@ -96,6 +96,7 @@ import 'core/capacites/capacite_indisponible.dart';
 import 'core/capacites/classes_foyer_supabase.dart';
 import 'core/capacites/coordonnees_versement_supabase.dart';
 import 'core/capacites/courriels_supabase.dart';
+import 'core/capacites/demandes_remboursement_supabase.dart';
 import 'core/capacites/dette_famille_supabase.dart';
 import 'core/capacites/enseignants_classe_supabase.dart';
 import 'core/capacites/examens_paie_supabase.dart';
@@ -115,6 +116,7 @@ import 'core/capacites/port_avis.dart';
 import 'core/capacites/port_classes_foyer.dart';
 import 'core/capacites/port_coordonnees_versement.dart';
 import 'core/capacites/port_courriels.dart';
+import 'core/capacites/port_demandes_remboursement.dart';
 import 'core/capacites/port_dette_famille.dart';
 import 'core/capacites/port_enseignants_classe.dart';
 import 'core/capacites/port_examens_paie.dart';
@@ -226,6 +228,8 @@ import 'core/observabilite/garde_erreurs.dart';
 import 'core/observabilite/journal_dev.dart';
 import 'core/observabilite/supervision.dart';
 import 'core/offres/demandes_suivi_supabase.dart';
+import 'core/offres/format_cours.dart';
+import 'core/offres/format_cours_supabase.dart';
 import 'core/offres/frise_demandes_supabase.dart';
 import 'core/offres/garantie_demande_supabase.dart';
 import 'core/offres/offres_admin_supabase.dart';
@@ -455,6 +459,11 @@ List<Override> _surchargesArgentDesFamilles() => <Override>[
   // par le serveur.
   portRemboursementsDirectionProvider.overrideWithValue(
     RemboursementsDirectionSupabase(Supabase.instance.client),
+  ),
+  // Demander le remboursement d'un paiement, et suivre sa demande (migration
+  // 20261226390400).
+  portDemandesRemboursementProvider.overrideWithValue(
+    DemandesRemboursementSupabase(Supabase.instance.client),
   ),
   // Validations de la direction : un paiement saisi par la comptabilite est
   // credite apres validation.
@@ -813,6 +822,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   // VT-F : « Choisir la classe », la vitrine des classes pour la famille.
   portVitrineProvider.overrideWithValue(
     VitrineSupabase(Supabase.instance.client),
+  ),
+  // « En classe » ou « Cours individuel », et la demande individuelle.
+  portFormatCoursProvider.overrideWithValue(
+    FormatCoursSupabase(Supabase.instance.client),
   ),
   // Le suivi de l'attente de la classe, cinq etapes, et le reglage de
   // l'enseignant (ce que les familles voient de lui).

@@ -267,6 +267,22 @@ void main() {
         )!.phrase(pour: LecteurMotif.famille),
         t.etat.motifs.classeFermeeAvec(motif: isolerSens('Fin de l année')),
       );
+      // Un cours individuel arrete : jamais « classe ».
+      for (final String? texte in <String?>[null, 'Fin de l année']) {
+        for (final LecteurMotif pour in LecteurMotif.values) {
+          final String dit = MotifAnnulation.depuis(
+            code: 'cours_arrete',
+            texte: texte,
+          )!.phrase(pour: pour);
+          expect(
+            dit,
+            texte == null
+                ? t.etat.motifs.coursArrete
+                : t.etat.motifs.coursArreteAvec(motif: isolerSens(texte)),
+          );
+          expect(dit.toLowerCase(), isNot(contains('classe')));
+        }
+      }
       expect(
         MotifAnnulation.depuis(texte: 'Changement de jour')!
             .phrase(pour: LecteurMotif.enseignant),

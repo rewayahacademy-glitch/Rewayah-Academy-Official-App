@@ -4,6 +4,7 @@
 library;
 
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
+import '../../core/i18n/dates_appareil.dart' show dateDansLaPhrase;
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/offres/offre_horaire.dart' show LangueCours;
@@ -79,6 +80,7 @@ String langueEnMots(String? code, List<LangueCours> lues) =>
 /// D'ou vient la demande, dans la langue de l'ecran (le serveur ne rend ses
 /// mots qu'en francais : ils ne servent que pour une source inconnue).
 String sourceEnMots(LigneDemandeCreneau l) => switch (l.source) {
+  _ when l.individuel != null => t.choixCours.individuel,
   'personnalisee' => t.cy.sources.personnalisee,
   'offre' => t.cy.sources.offre,
   'classe' => t.cy.sources.classe,
@@ -113,11 +115,7 @@ String dateCourte(DateTime d) {
 /// La meme date au milieu d'une phrase (« Zakaria, le dimanche 29 novembre », «
 /// avant le mardi 1 decembre ») : en francais, le jour prend une minuscule ;
 /// l'anglais garde sa majuscule, l'arabe n'en a pas.
-String dateDansPhrase(DateTime d) {
-  final String s = dateCourte(d);
-  if (LocaleSettings.currentLocale != AppLocale.fr || s.isEmpty) return s;
-  return s[0].toLowerCase() + s.substring(1);
-}
+String dateDansPhrase(DateTime d) => dateDansLaPhrase(dateCourte(d));
 
 /// L'etat du cycle, en mots.
 String etatEnMots(EtatCycle e) => switch (e) {
@@ -165,6 +163,7 @@ String filtreEnMots(FiltreEtatDemandes f) => switch (f) {
   FiltreEtatDemandes.priseEnCharge => t.cy.etats.priseEnCharge,
   FiltreEtatDemandes.contreProposee => t.cy.etats.contreProposee,
   FiltreEtatDemandes.vivantes => t.cy.etats.vivantes,
+  FiltreEtatDemandes.individuelles => t.cy.individuel.filtre,
   FiltreEtatDemandes.placee => t.cy.etats.placee,
   FiltreEtatDemandes.fermee => t.cy.etats.fermee,
   FiltreEtatDemandes.toutes => t.cy.etats.toutes,

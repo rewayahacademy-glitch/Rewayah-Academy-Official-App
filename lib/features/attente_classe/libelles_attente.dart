@@ -5,14 +5,15 @@
 library;
 
 import '../../core/attente_classe/modele_attente.dart';
+import '../../core/i18n/dates_appareil.dart' show dateDansLaPhrase;
 import '../../core/i18n/strings.g.dart';
 import '../suivi_demandes/libelles_suivi_demandes.dart'
     show deFuseau, hhmmDemande, jourDateDemande, libelleJalon;
 
 /// La date glissee dans une phrase s'ecrit en minuscule : « depuis le lundi 9
-/// novembre », « le lundi 16 novembre a 18:00 ». Sans effet en arabe.
-String enMinuscule(String texte) =>
-    texte.isEmpty ? texte : texte[0].toLowerCase() + texte.substring(1);
+/// novembre », « le lundi 16 novembre a 18:00 ». En francais
+/// seulement : l'anglais garde la majuscule du jour.
+String enMinuscule(String texte) => dateDansLaPhrase(texte);
 
 /// L'enfant de 6 a 9 ans, dans son espace : tutoiement, **ni date ni duree**.
 bool estSimple(SuiviAttente s) => s.audience == AudienceAttente.petit;
@@ -21,9 +22,12 @@ bool estSimple(SuiviAttente s) => s.audience == AudienceAttente.petit;
 /// les mots des adultes ni ceux du tuteur.
 bool estTu(SuiviAttente s) => s.audience != AudienceAttente.adulte;
 
-/// Le nom de l'etape [numero] (S1).
-String nomEtape(int numero) => switch (numero) {
+/// Le nom de l'etape [numero] (S1). Pour un cours [individuel], on cherche un
+/// enseignant : aucune classe ne se forme.
+String nomEtape(int numero, {bool individuel = false}) => switch (numero) {
   1 => t.suiviAttente.etapes.recue,
+  2 when individuel => t.choixCours.suivi.recherche,
+  3 when individuel => t.choixCours.suivi.confirme,
   2 => t.suiviAttente.etapes.formation,
   3 => t.suiviAttente.etapes.confirmee,
   4 => t.suiviAttente.etapes.enseignant,
@@ -76,6 +80,10 @@ String? phraseEtape(SuiviAttente s, EtapeAttente e) {
   final bool tu = estTu(s);
   final f = t.suiviAttente.dit;
   final u = t.suiviAttente.tu;
+  if (s.individuel) {
+    final String? dit = _phraseIndividuel(s, e, tu: tu);
+    if (dit != null || (s.close && e.etat != EtatEtapeAttente.fait)) return dit;
+  }
   switch (e.numero) {
     case 1:
       return tu ? f.recueFaitSimple : f.recueFait;
@@ -118,6 +126,21 @@ String? phraseEtape(SuiviAttente s, EtapeAttente e) {
   return null;
 }
 
+/// Ce qu'une etape dit d'autrement pour un cours individuel ; `null` : la meme
+/// phrase que pour une classe.
+String? _phraseIndividuel(SuiviAttente s, EtapeAttente e, {required bool tu}) {
+  final i = t.choixCours.suivi;
+  final bool fait = e.etat == EtatEtapeAttente.fait;
+  if (s.close && !fait) return null;
+  return switch (e.numero) {
+    2 => fait ? i.trouve : (tu ? i.chercheTu : i.cherche),
+    3 => fait ? (tu ? i.confirmeFaitTu : i.confirmeFait) : i.confirmeAVenir,
+    4 when !fait => i.enseignantAVenir,
+    5 when fait => i.pretFait,
+    _ => null,
+  };
+}
+
 /// La date d'une etape franchie : « Jeudi 2 octobre a 10:00 ». Pour l'etape 2,
 /// qui n'a pas de date propre, rien (le serveur n'en connait pas).
 String? dateEtape(SuiviAttente s, EtapeAttente e) =>
@@ -143,7 +166,10 @@ String? depuisEtape(SuiviAttente s, EtapeAttente e) {
 /// de tel. Vide sinon.
 List<String> phrasesDelai(SuiviAttente s) {
   final DelaiFormation? d = s.delai;
-  if (d == null || estSimple(s) || !d.depasse) return const <String>[];
+  // Aucun delai n'est promis pour un cours individuel : rien n'est depasse.
+  if (d == null || s.individuel || estSimple(s) || !d.depasse) {
+    return const <String>[];
+  }
   return <String>[
     estTu(s) ? t.suiviAttente.tu.depasse : t.suiviAttente.delai.depasse,
   ];
@@ -216,7 +242,7 @@ String ligneCarte(SuiviAttente s) {
     prenom: s.prenom,
     n: e.numero,
     total: nombreEtapesAttente,
-    etape: nomEtape(e.numero),
+    etape: nomEtape(e.numero, individuel: s.individuel),
   );
 }
 

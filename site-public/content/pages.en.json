@@ -27,7 +27,7 @@
      "id": "foyer",
      "title": "The whole family in one account.",
      "paragraphs": [
-      "Each child has their own profile, their own class and their own teacher. You keep track of it all from your phone: the next session, what to prepare, the stage they have reached.",
+      "Each child has their own profile, their own class and their own teacher. You keep track of it all from your phone: the next session, what to prepare and the stage they have reached.",
       "What about you? You can learn too, in a class for adults."
      ],
      "links": [
@@ -68,7 +68,7 @@
      "id": "fonctionnement",
      "title": "Fixed times, the same class.",
      "paragraphs": [
-      "The app shows you the places available, in your local time. From then on, the class keeps its days, its time and its teacher."
+      "The app shows you the places available, in your local time. Once the class has started, its days, its time and its teacher stay the same."
      ],
      "links": [
       {
@@ -175,7 +175,7 @@
      "id": "profils",
      "title": "Each child has their own profile",
      "paragraphs": [
-      "Each child joins from their own device. One tablet is enough too, if they take turns.",
+      "Each child joins from their own device. If they take turns, one tablet is enough.",
       "You enrol them, and you manage their access to classes."
      ],
      "points": [
@@ -194,7 +194,7 @@
      "id": "suivi",
      "title": "A report after every session",
      "paragraphs": [
-      "The teacher tells you what was worked on, what needs more practice and what to prepare next. You read it in the app.",
+      "The teacher tells you what was worked on, what needs more practice and what to prepare next. You read it in the app. Before the next class, the app’s home screen reminds you where the class picks up and what to review together.",
       "You never see information about the other students in the class."
      ]
     },
@@ -203,7 +203,7 @@
      "title": "You choose the days and the time",
      "paragraphs": [
       "Three days a week, at the same time, always shown in your local time. The app shows you the places available for your child.",
-      "Choosing a time does not book it yet: we confirm the class, appoint the teacher and write to you at every step."
+      "Choosing a time does not book it yet: we confirm the class, appoint the teacher and keep you informed at every step."
      ],
      "links": [
       {
@@ -216,7 +216,7 @@
      "id": "enseignants",
      "title": "Our teachers, men and women",
      "paragraphs": [
-      "We choose them from hundreds of applications, and they teach in several languages. Between the ages of 6 and 13, girls and boys may be in the same class."
+      "We choose them from hundreds of applications, and we call on them as students enrol, according to the language of the class. Between the ages of 6 and 13, girls and boys may be in the same class."
      ],
      "links": [
       {
@@ -229,7 +229,7 @@
      "id": "observer",
      "title": "Sitting in on a session",
      "paragraphs": [
-      "When the class is open to observers, you can sit in silently: no more than two visits per session, of no more than two minutes each, so four minutes at most. A visit counts even if you leave early.",
+      "When the class is open to observers, you can sit in silently: {visites}. A visit counts even if you leave early.",
       "Your microphone and camera stay off. Your child and the teacher are told you are there; the other students see nothing."
      ]
     },
@@ -314,7 +314,7 @@
       "Students listen, then read or recite in turn, and the teacher corrects them. They leave with something to prepare for the next session.",
       "Alongside the Quran, every class has five books prepared by the academy: “Juz ’Amma in large print”, “Learning to read”, “The ablutions”, “The prayer” and “Daily invocations”. The teacher opens them on screen, and students can go back to them in the app. The first is in Arabic; the explanations in the other four are in French. Classes are taught in the language you choose when you enrol.",
       "The commitment goes both ways: a student who misses a session catches up before the next one, and a session cancelled by the academy is moved to another date.",
-      "Our teachers, men and women, are chosen from hundreds of applications and teach in several languages. Each class has its own teacher, who stays with it from one session to the next."
+      "Our teachers, men and women, are chosen from hundreds of applications. Each class has its own teacher, who speaks its language and stays with it from one session to the next."
      ]
     },
     {
@@ -491,7 +491,7 @@
      "id": "projet",
      "title": "What we teach",
      "paragraphs": [
-      "We teach online: reading Arabic, reading and reciting the Quran, memorising it, and the essentials for prayer.",
+      "Online, we teach Arabic reading, Quran reading and recitation, memorisation, and the essentials of prayer.",
       "Each stage has a goal and a deadline, so the programme keeps moving instead of dragging on."
      ]
     },
@@ -500,7 +500,7 @@
      "title": "Three Quran specialists",
      "paragraphs": [
       "Rewayah Academy was founded on 1 May 2024 by three specialists in the Quran and the Islamic sciences: Abdoulaye Mouhidine Sow, its director, Mamadou Alimou Diallo and Ahmad Diallo.",
-      "They do not teach alone. With them are teachers, men and women, chosen from hundreds of applications, who teach in several languages.",
+      "They are not alone: from hundreds of applications, teachers, men and women, are being chosen for the next classes.",
       "The idea was first discussed in Makkah, in the Sacred Mosque.",
       "Our logo tells the story of how the Quran is passed on: a circle, like the one students form around their teacher; a book, the Quran, drawn as an arch; and in the book, an open door, because this teaching is open to everyone."
      ],
@@ -631,7 +631,7 @@
      "id": "lis",
      "title": "The first word revealed: the command to read",
      "paragraphs": [
-      "The revelation of the Quran begins with a command to read. The first verses sent down to the Prophet (peace and blessings be upon him) open Surah Al-Alaq (Quran 96:1-5): they tell him to read in the name of his Lord who created, who created man from a clinging substance, and they recall that his Lord, the Most Generous, taught by the pen and taught man what he did not know.",
+      "The revelation of the Quran begins with a command to read. The first verses sent down to the Prophet (peace and blessings be upon him) open Surah Al-’Alaq (Quran 96:1-5): they tell him to read in the name of his Lord who created, who created man from a clinging substance, and they recall that his Lord, the Most Generous, taught by the pen and taught man what he did not know.",
       "The hadith of Aisha, reported by al-Bukhari at the very start of his collection (no. 3, and no. 4953 for the full passage), relates that the revelation began with these verses; another account, also reported by al-Bukhari, mentions the opening of Surah Al-Muddaththir (no. 4922). The message therefore opens with reading, knowledge and the pen. Teaching a child to read the Quran means bringing them into this story through its very first door."
      ],
      "citations_arabes": [
@@ -831,7 +831,7 @@
      "title": "A long road, which is sometimes tiring",
      "paragraphs": [
       "Learning the Quran does not take a few weeks. A child first learns the letters, then reading with vowel marks, then reading in the Quran and the first surahs, and each step takes months of regular effort. On such a long road, tiredness is not an accident: it is part of the journey, for children as for adults. It does not mean your child is not made for learning; it often means that something in their rhythm needs adjusting.",
-      "The Quran sets a measure every parent can keep in mind: in Surah Al-Baqarah (Quran 2:286), it states that Allah does not burden any soul beyond what it can bear. This verse speaks of what Allah asks of His servants; it also teaches anyone who raises a child a sense of measure. The load given to a child must fit their size: demanding enough for them to progress, never so heavy that it crushes them.",
+      "The Quran sets a measure every parent can keep in mind: in Surah Al-Baqara (Quran 2:286), it states that Allah does not burden any soul beyond what it can bear. This verse speaks of what Allah asks of His servants; it also teaches anyone who raises a child a sense of measure. The load given to a child must fit their size: demanding enough for them to progress, never so heavy that it crushes them.",
       "And Surah Ash-Sharh repeats the same promise twice in a row (Quran 94:5-6): with hardship comes ease. The difficulty of a child stumbling over a letter is never alone. Often, the parent’s role is to help them see the ease that comes with it: what they already know, how far they have come, and the next step, which is not so high."
      ],
      "citations_arabes": [
@@ -1180,7 +1180,7 @@
      "id": "transmission",
      "title": "The Quran was passed on by word of mouth",
      "paragraphs": [
-      "The Prophet (peace and blessings be upon him) himself received the Quran by listening. In Surah Al-Qiyamah (Quran 75:16-18), Allah tells him not to move his tongue to hasten its recitation: gathering it in his heart and its recitation are Allah’s charge, and when Allah recites it, he is to follow its recitation.",
+      "The Prophet (peace and blessings be upon him) himself received the Quran by listening. In Surah Al-Qiyama (Quran 75:16-18), Allah tells him not to move his tongue to hasten its recitation: gathering it in his heart and its recitation are Allah’s charge, and when Allah recites it, he is to follow its recitation.",
       "Every Ramadan, he studied it with the angel Jibril, as Ibn Abbas reports: Jibril would meet him every night of Ramadan and study the Quran with him (reported by al-Bukhari, no. 6). So the one who received the Quran also had someone to study it with.",
       "The Companions followed this model. Abdullah ibn Mas’ud said, swearing by Allah, that he had learned some seventy surahs directly from the mouth of the Messenger of Allah (peace and blessings be upon him) (reported by al-Bukhari, no. 5000). And the Prophet (peace and blessings be upon him) directed those who wanted to learn towards specific teachers; Abdullah ibn Amr reports that he told people to take the Quran from four: Abdullah ibn Mas’ud, Salim, Mu’adh and Ubayy ibn Ka’b (reported by al-Bukhari, no. 4999)."
      ],
@@ -1228,7 +1228,7 @@
      "id": "role-du-maitre",
      "title": "What a teacher does that a book does not",
      "paragraphs": [
-      "The Quran describes the Prophet’s mission (peace and blessings be upon him) in Surah Al-Jumu’ah (Quran 62:2): Allah sent to a people without a Book a Messenger from among them, who recites His verses to them, purifies them and teaches them the Book and wisdom. Reciting, purifying, teaching: passing on the Quran is not just a text you receive, it is a person who recites in front of you, listens to you and corrects you.",
+      "The Quran describes the Prophet’s mission (peace and blessings be upon him) in Surah Al-Jumu’a (Quran 62:2): Allah sent to a people without a Book a Messenger from among them, who recites His verses to them, purifies them and teaches them the Book and wisdom. Reciting, purifying, teaching: passing on the Quran is not just a text you receive, it is a person who recites in front of you, listens to you and corrects you.",
       "The Quran also calls for a measured recitation: in Surah Al-Muzzammil (Quran 73:4), it commands reciting the Quran slowly and clearly. This way of reciting is not learned by reading rules; it is heard, imitated and corrected.",
       "And when we do not know, the Quran shows the way: in Surah An-Nahl (Quran 16:43), it tells us to ask the people of remembrance if we do not know."
      ],
@@ -1432,7 +1432,7 @@
      "paragraphs": [
       "Gathering around the Quran is a practice that tradition holds in particular honour. The Prophet (peace and blessings be upon him) said that no group of people gathers in one of the houses of Allah to recite the Book of Allah and study it together without tranquillity descending upon them, mercy covering them, the angels surrounding them, and Allah mentioning them to those who are with Him (reported by Muslim, no. 2699 a).",
       "The Quran also invites us to choose our companions: in Surah Al-Kahf (Quran 18:28), it calls for patience in keeping company with those who call on their Lord morning and evening, seeking His Face. The Prophet (peace and blessings be upon him) compared a good companion to a seller of musk and a bad one to a blacksmith (reported by al-Bukhari, no. 2101; see also al-Bukhari, no. 5534, and Muslim, no. 2628). And he warned that a person follows the religion of their close friend, so each of us should look at whom we take as a friend (reported by Abu Dawud, no. 4833, and at-Tirmidhi, no. 2378; a hadith graded hasan).",
-      "So a group is not just a convenient way to learn. It is part of how tradition understands knowledge: we learn with others, and we help one another, as the Quran invites us to in Surah Al-Ma’idah (Quran 5:2): to help one another in goodness and piety, and not in sin and transgression."
+      "So a group is not just a convenient way to learn. It is part of how tradition understands knowledge: we learn with others, and we help one another, as the Quran invites us to in Surah Al-Ma’ida (Quran 5:2): to help one another in goodness and piety, and not in sin and transgression."
      ],
      "citations_arabes": [
       {
@@ -1482,7 +1482,7 @@
      "title": "An ambitious group, not just any group",
      "paragraphs": [
       "Not every group carries you along. A group that meets without a goal, without a schedule and without a teacher often ends up drifting apart. What makes a class strong is a shared aim, a fixed appointment, and someone who guides and corrects.",
-      "Healthy emulation has its full place there. The Quran says it plainly: in Surah Al-Baqarah (Quran 2:148), it calls on us to race one another in good deeds. And, about the delights promised to believers, Surah Al-Mutaffifin (Quran 83:26) says that this is what those who strive should compete for. Competing in goodness is not comparing yourself to put yourself down; it is pulling one another upwards.",
+      "Healthy emulation has its full place there. The Quran says it plainly: in Surah Al-Baqara (Quran 2:148), it calls on us to race one another in good deeds. And, about the delights promised to believers, Surah Al-Mutaffifin (Quran 83:26) says that this is what those who strive should compete for. Competing in goodness is not comparing yourself to put yourself down; it is pulling one another upwards.",
       "Size matters too. Too big, and a group lets everyone disappear; too small, and it depends on a single absence. A small class lets every student recite, be heard and be corrected at every session."
      ],
      "citations_arabes": [
@@ -1516,7 +1516,7 @@
      "paragraphs": [
       "Rewayah Academy built its classes on this principle. Every student joins a stable class, with the same teacher and the same schedule every week. The class progresses together, step by step, and each step has a planned length and a deadline: the programme moves forward, it does not drag on endlessly.",
       "For children and teenagers aged 6 to 17: three one-hour sessions a week, including a five-minute break, in a class of {ouverture} to {enfants} students. For adults: three sessions of an hour and a half a week, including a ten-minute break, in a class of {ouverture} to {adultes} students. A class opens as soon as {ouverture} students are enrolled.",
-      "For a child, the parent can join the session as a silent observer when the class is open to observers: two visits of at most two minutes per session, so four minutes at most. After each session, the parent receives the teacher’s report. A beginner starts with the basics: the letters, reading with vowel marks, reading in the Quran, then the short surahs, from Al-Fatiha to Az-Zalzalah.",
+      "For a child, the parent can join the session as a silent observer when the class is open to observers: {visites_article}. After each session, the parent receives the teacher’s report. A beginner starts with the basics: the letters, reading with vowel marks, reading in the Quran, then the short surahs, from Al-Fatiha to Az-Zalzalah.",
       "If this way does not suit you, others exist, run by other people."
      ],
      "links": [
@@ -1730,7 +1730,7 @@
      "id": "inscription",
      "title": "How do I enrol?",
      "paragraphs": [
-      "In the Rewayah app: a few questions about the student, about two minutes, then your email address. We read every request and reply to you."
+      "In the Rewayah app: you answer a few questions about the student, which takes about two minutes, then give your email address. We read every request and reply to you."
      ],
      "links": [
       {
@@ -1743,7 +1743,7 @@
      "id": "horaire",
      "title": "Is my place booked once I choose a time?",
      "paragraphs": [
-      "Not yet. We confirm the class, appoint its teacher and write to you at every step."
+      "Not yet. We confirm the class, appoint its teacher and keep you informed at every step."
      ]
     },
     {
@@ -1778,7 +1778,7 @@
      "title": "How long do the basics take?",
      "links": [
       {
-       "label": "See the planned lengths and deadlines",
+       "label": "See the timings for each age group",
        "href": "/fr/cours#duree"
       }
      ],
@@ -1924,14 +1924,14 @@
      "title": "Your application",
      "paragraphs": [
       "Apply in the app: at the first question, choose “Teach”. Tell us what you have memorised and studied, and which languages you teach in.",
-      "We read every application. We get in touch with someone when we need them, depending on student enrolments and the languages of the classes."
+      "We read every application. We get in touch when we need someone, which depends on how many students enrol and on the languages of the classes."
      ]
     },
     {
      "id": "autres-competences",
      "title": "Other skills",
      "paragraphs": [
-      "From time to time we also need other skills: communication, administration, teaching methods, technical work. You can mention yours in your application.",
+      "From time to time we also need other skills: communication, administration, teaching methods or technical work. You can mention yours in your application.",
       "This is optional. It does not affect your application to teach, and it is not a promise of work. Other needs may come up."
      ]
     },
@@ -2018,7 +2018,7 @@
      "id": "verification",
      "title": "Verify a document",
      "paragraphs": [
-      "Holding a certificate, a receipt, a contract or a card from the academy? Check here that it really came from us."
+      "Do you have a certificate, a receipt, a contract or a card from the academy? Check here that it really came from us."
      ],
      "links": [
       {
@@ -2117,7 +2117,7 @@
    "title": "Legal notice | Rewayah Academy",
    "description": "Who runs Rewayah Academy, and how to reach us.",
    "h1": "Legal notice",
-   "intro": "Version 2026-10-v1, dated 18 October 2026. Who runs Rewayah Academy, and how to reach us.",
+   "intro": "Version 2026-12-v1, dated 24 December 2026. Who runs Rewayah Academy, and how to reach us.",
    "sections": [
     {
      "id": "s1",
@@ -2150,7 +2150,7 @@
      "id": "images",
      "title": "Images on this website",
      "paragraphs": [
-      "The images on this website are illustrations, except for the photos of the founders.",
+      "The photos on this website are of the academy’s founders.",
       "The app screens are real screenshots; the names, classes and times in them are for demonstration only."
      ]
     },
@@ -2206,7 +2206,7 @@
       "Sessions take place at a fixed time, with the same teacher. Attending, and being on time, is part of the commitment.",
       "A session that is cut short counts as a full session if the student was present for long enough, so it is not refunded. A session cancelled by the academy or by the teacher is moved to another date.",
       "A quality reviewer may attend sessions without being seen. Classes are not currently recorded; if that changes, we will tell you beforehand.",
-      "When the class is open to observers, parents can silently sit in on their child’s session: no more than two visits per session, of no more than two minutes each, so four minutes at most. A visit counts even if you leave early. The child and the teacher are told; the other students see nothing."
+      "When the class is open to observers, parents can silently sit in on their child’s session: {visites}. A visit counts even if you leave early. The child and the teacher are told; the other students see nothing."
      ]
     },
     {
@@ -2402,9 +2402,9 @@
      "title": "Who sees what",
      "paragraphs": [
       "A family sees only its own information. A child’s information is never public and is never shown to other families.",
-      "Teachers see their own students and Classes. The academy’s management sees what it needs to handle enrolments, Classes and payments. These access rights are enforced on the server.",
+      "Teachers see their own students and Classes. We see what we need to handle enrolments, Classes and payments. These access rights are enforced on the server.",
       "A quality reviewer may attend sessions. Access to sensitive information is logged.",
-      "An AI assistant, called Praxis, helps us answer families and candidates in the app’s messaging. Its profile states that it is an AI. It reads your application and your messages, but not your contact details, your identity document, your photo or the details we use to pay you. It may write to you, ask about your background and how you teach, and prepare an opinion for the academy’s management, who make every decision on your application. The assistant does not read any conversation that includes a child, any identity document or any payment information. It never writes to a child and never sends emails. The management is responsible for it and can stop it at any time."
+      "An AI assistant, called Praxis, helps us answer families and candidates in the app’s messaging. Its profile states that it is an AI. It reads your application and your messages, but not your contact details, your identity document, your photo or the details we use to pay you. It may write to you, ask about your background and how you teach, and prepare an opinion for us. We make every decision on your application ourselves. The assistant does not read any conversation that includes a child, any identity document or any payment information. It never writes to a child and never sends emails. We are responsible for it and can stop it at any time."
      ]
     },
     {

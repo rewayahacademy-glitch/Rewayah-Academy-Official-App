@@ -14,6 +14,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/groupe_reglages.dart';
 
@@ -49,7 +50,10 @@ class EntreeBibliothequeMaClasse extends ConsumerWidget {
       return const SizedBox.shrink();
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: EdgeInsets.only(
+        // Des la tablette, l'ecart des cartes qui suivent (K-55).
+        bottom: AppGabarit.de(context).estLarge ? AppSpacing.lg : AppSpacing.md,
+      ),
       child: GroupeReglages(
         lignes: <LigneRubrique>[
           LigneRubrique(

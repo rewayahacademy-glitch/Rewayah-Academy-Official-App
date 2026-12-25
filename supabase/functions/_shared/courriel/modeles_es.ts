@@ -46,11 +46,13 @@ export const PRECISIONS_ES: Precisions = {
 
 /// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
 export const MOTIF_ANNULATION_ES: MotsMotifAnnulation = {
-  accesSuspenduEnseignant: 'Ningún alumno de la clase podía entrar (acceso suspendido): ni sustitución ni aplazamiento.',
-  accesSuspenduFamille: 'El acceso a esta clase estaba suspendido: ni sustitución ni aplazamiento.',
-  aucunEleve: 'La clase no tenía ningún alumno: ni sustitución ni aplazamiento.',
+  accesSuspenduEnseignant: 'Ningún alumno podía entrar (acceso suspendido): ni sustitución ni aplazamiento.',
+  accesSuspenduFamille: 'El acceso a las clases estaba suspendido: ni sustitución ni aplazamiento.',
+  aucunEleve: 'No había ningún alumno inscrito: ni sustitución ni aplazamiento.',
   classeFermee: 'La clase está cerrada.',
   classeFermeeAvec: (m) => `La clase está cerrada: «${m}».`,
+  coursArrete: 'Las clases individuales han terminado.',
+  coursArreteAvec: (m) => `Las clases individuales han terminado: «${m}».`,
   libre: (m) => `Motivo: «${m}».`,
   suite: 'El motivo completo está en la aplicación.',
   lireLaSuite: 'Leer más',
@@ -136,7 +138,11 @@ const MODELES: Record<string, Fabrique> = {
   demande_presentation: (d) => avis(d, 'Se ha recibido una solicitud de presentación', 'Solicitud de presentación recibida',
     'Se ha recibido una solicitud de presentación. Le espera en la aplicación.',
     'Abrir la solicitud', '/tuteur/demandes'),
-  classe_validee: (d) => avis(d, 'Su clase está lista', 'Su clase está lista',
+  classe_validee: (d) => d.format === 'individuel'
+    ? avis(d, 'Sus clases individuales están listas', 'Sus clases individuales están listas',
+      'Ya hay docente: sus clases individuales están listas. Su nombre y el horario están en la aplicación.',
+      'Ver las clases', '/tuteur/demandes')
+    : avis(d, 'Su clase está lista', 'Su clase está lista',
     'La clase correspondiente a su solicitud está lista. Se le avisará en cada nueva etapa.',
     'Ver la clase', '/tuteur/demandes'),
   // SUIVI-ATTENTE (12/11/2026) : courriel de l'enseignant a l'affectation.
@@ -166,22 +172,29 @@ const MODELES: Record<string, Fabrique> = {
     if (d.portee === 'soi') {
       return avis(d, 'Su primera clase es mañana', 'Su primera clase es mañana',
         avec('Es mañana: su primera clase.', precisions(d, P, { premiere: true })) + ' Recuerde conectarse unos minutos antes desde la aplicación.',
-        'Ver mi clase', '/eleve')
+        d.format === 'individuel' ? 'Ver mis clases' : 'Ver mi clase', '/eleve')
     }
     return avis(d, 'La primera clase es mañana', 'La primera clase es mañana',
       avec('Es mañana: la primera clase.', precisions(d, P, { premiere: true })) + ' Recuerde conectarse unos minutos antes desde la aplicación.',
-      'Ver la clase', '/tuteur')
+      d.format === 'individuel' ? 'Ver las clases' : 'Ver la clase', '/tuteur')
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_ES
+    // Un cours individuel n'a pas de nom de classe a dire.
+    const seul = d.format === 'individuel'
+    const dit = precisions(seul ? { ...d, classe: undefined } : d, P, { premiere: true })
     if (d.portee === 'soi') {
       return avis(d, 'Todo está listo para su primera clase', 'Todo está listo',
-        avec('Todo está listo: su clase, su docente y su horario están confirmados.', precisions(d, P, { premiere: true }))
+        avec(seul
+          ? 'Todo está listo: sus clases individuales, su docente y su horario están confirmados.'
+          : 'Todo está listo: su clase, su docente y su horario están confirmados.', dit)
           + ' Puede seguirlo en la aplicación.',
         'Ver el seguimiento', '/eleve')
     }
     return avis(d, 'Todo está listo para la primera clase', 'Todo está listo',
-      avec('Todo está listo: la clase, el docente y el horario están confirmados.', precisions(d, P, { premiere: true }))
+      avec(seul
+          ? 'Todo está listo: las clases individuales, el docente y el horario están confirmados.'
+          : 'Todo está listo: la clase, el docente y el horario están confirmados.', dit)
         + ' Puede seguirlo en la aplicación.',
       'Ver el seguimiento', '/tuteur/demandes')
   },
@@ -237,6 +250,11 @@ const MODELES: Record<string, Fabrique> = {
       return avis(d, 'La hora de su clase cambia', 'La hora de su clase cambia', annonce,
         'Ver mi horario', '/tuteur')
     }
+    if (d.format === 'individuel') {
+      return avis(d, 'El horario de las clases individuales cambia', 'El horario de las clases individuales cambia',
+        'El horario de las clases individuales cambia. El nuevo horario está en la aplicación.',
+        'Ver el nuevo horario', '/tuteur')
+    }
     return avis(d, 'El horario de la clase cambia', 'El horario de la clase cambia',
       'El horario de la clase cambia. El nuevo horario está en la aplicación.',
       'Ver el nuevo horario', '/tuteur')
@@ -244,19 +262,19 @@ const MODELES: Record<string, Fabrique> = {
   seance_annulee: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     return avecMotifAnnulation(avis(d, 'Una sesión está anulada', 'Una sesión está anulada',
-      avec(quand ? `La sesión del ${quand} está anulada.` : 'Una sesión de la clase está anulada.', precisions(d, PRECISIONS_ES)),
+      avec(quand ? `La sesión del ${quand} está anulada.` : d.format === 'individuel' ? 'Una sesión está anulada.' : 'Una sesión de la clase está anulada.', precisions(d, PRECISIONS_ES)),
       'Ver la planificación', '/tuteur'), d, MOTIF_ANNULATION_ES, '/tuteur')
   },
   seance_deplacee: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     return avis(d, 'Una sesión se traslada', 'Una sesión se traslada',
-      quand ? `Una sesión se traslada al ${quand}.` : 'Una sesión de la clase se traslada. El nuevo horario está en la aplicación.',
+      quand ? `Una sesión se traslada al ${quand}.` : 'Una sesión se traslada. El nuevo horario está en la aplicación.',
       'Ver el nuevo horario', '/tuteur')
   },
   enseignante_absente: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     return avis(d, 'El profesor está ausente en una sesión', 'El profesor está ausente en una sesión',
-      (quand ? `El profesor está ausente en la sesión del ${quand}.` : 'El profesor está ausente en una sesión de la clase.')
+      (quand ? `El profesor está ausente en la sesión del ${quand}.` : 'El profesor está ausente en una sesión.')
         + ' La dirección le mantiene informado.',
       'Ver la planificación', '/tuteur')
   },
@@ -268,7 +286,7 @@ const MODELES: Record<string, Fabrique> = {
     'Un profesor todavía no está en su sala. Indique que está listo en Reemplazos.',
     'Ver los reemplazos', '/enseignant/journee/remplacements'),
   remplacement_inutile: (d) => avis(d, 'El reemplazo ya no es necesario', 'El reemplazo ya no es necesario',
-    'El profesor de la clase ha llegado. Gracias por estar listo.',
+    'El profesor ha llegado. Gracias por estar listo.',
     'Ver los reemplazos', '/enseignant/journee/remplacements'),
   titulaire_en_retard: (d) => avis(d, 'El profesor titular no está en la sala', 'El profesor titular no está en la sala',
     d.portee === 'direction' ? 'Un profesor titular no está en su sala. Se busca un reemplazo.' : 'La academia busca un reemplazo: quédense en la sala.',
@@ -278,7 +296,7 @@ const MODELES: Record<string, Fabrique> = {
   seance_reportee: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     return avis(d, 'Una sesión se aplaza', 'Una sesión se aplaza',
-      (quand ? `La sesión del ${quand} no tuvo lugar: se aplaza.` : 'Una sesión de la clase no tuvo lugar: se aplaza.')
+      (quand ? `La sesión del ${quand} no tuvo lugar: se aplaza.` : 'Una sesión no tuvo lugar: se aplaza.')
         + ' La nueva fecha se indicará en la aplicación.',
       'Ver la planificación', '/tuteur')
   },
@@ -329,14 +347,14 @@ const MODELES: Record<string, Fabrique> = {
   remplacement_propose: (d) => {
     const quand = quandSeance(d, PRECISIONS_ES.locale, PRECISIONS_ES.a)
     return avis(d, 'Se le propone una sustitución', 'Se le propone una sustitución',
-      (quand ? `Se le propone la sustitución de una clase el ${quand}.` : 'Se le propone la sustitución de una clase.')
-        + ' Responda en la aplicación para que la clase quede cubierta.',
+      (quand ? `Se le propone la sustitución de una sesión el ${quand}.` : 'Se le propone la sustitución de una sesión.')
+        + ' Responda en la aplicación para que la sesión quede cubierta.',
       'Ver la sustitución', '/enseignant/journee/remplacements')
   },
   // H17 (18/12/2026) : la frase propia del sustituto (ver modeles_fr.ts).
   remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
     ? avis(d, 'Se le confía la sesión', 'Se le confía la sesión',
-      'Se le confía la sesión como sustituto: entre en la sala ahora, la clase le espera.',
+      'Se le confía la sesión como sustituto: entre en la sala ahora, la sesión ya ha empezado.',
       'Ver mi jornada', '/enseignant/journee')
     : d.portee === 'remplacant'
       ? avis(d, 'Se le confía una sesión', 'Se le confía una sesión',
@@ -345,7 +363,7 @@ const MODELES: Record<string, Fabrique> = {
           : 'Se le confía una sesión como sustituto.') + ' La encontrará en su jornada.',
         'Ver mi jornada', '/enseignant/journee')
       : avis(d, 'La sustitución ha sido asignada', 'La sustitución ha sido asignada',
-        'La sustitución de la clase ha sido asignada.',
+        'La sustitución ha sido asignada.',
         'Ver mi jornada', '/enseignant/journee/remplacements'),
   controle_mission_attribuee: (d) => avis(d, 'Se le ha asignado una misión de control', 'Nueva misión de control',
     'Se le ha asignado una misión de control.', 'Abrir la misión', '/controleur'),

@@ -155,6 +155,7 @@ void main() {
         'niveau-0',
         'objectif-0',
         'depart',
+        'format-0',
         'langue',
         'langueSecours',
         'chemin',
@@ -257,7 +258,7 @@ void main() {
           plan,
           plan.indexOf(const EtapeQuestionnaire(SorteEtape.langue)),
         ),
-        <double>[1, 1, 0, 0],
+        <double>[1, 1, 1 / 4, 0],
       );
       expect(remplissageOnboarding(plan, 0, rangDemande: 3), <double>[
         1,
@@ -478,6 +479,11 @@ void main() {
       expect(_etape(r), 'depart');
       expect(find.text(t.onboarding.depart.probable), findsOneWidget);
       expect(find.text(t.onboarding.depart.etapes.examen), findsOneWidget);
+      await _continuer(tester);
+
+      // « En classe » est deja choisi : « Continuer » suffit.
+      expect(_etape(r), 'format-0');
+      expect(_titre(tester), t.choixCours.titreMoi);
       await _continuer(tester);
 
       expect(_etape(r), 'langue');
@@ -1126,6 +1132,13 @@ void main() {
       expect(find.text('Yasmine'), findsOneWidget);
       expect(find.text('Bilal'), findsOneWidget);
       await _continuer(tester);
+      // Le choix du cours, une fois par enfant.
+      noter();
+      expect(_titre(tester), contains('Yasmine'));
+      await _continuer(tester);
+      noter();
+      expect(_titre(tester), contains('Bilal'));
+      await _continuer(tester);
       noter();
       await _carte(tester, 'langue-plusDemandees', 'francais');
       await _continuer(tester);
@@ -1174,6 +1187,8 @@ void main() {
         'detail-1',
         'objectif-1',
         'depart',
+        'format-0',
+        'format-1',
         'langue',
         'langueSecours',
         'chemin',

@@ -3,7 +3,7 @@
   "ambiance": "violet",
   "teinte": "jour",
   "dessins": false,
-  "demande_individuel": "contact",
+  "demande_individuel": "inscription",
   "pages": {
     "/fr/familles": {
       "image": "familles-telephones",

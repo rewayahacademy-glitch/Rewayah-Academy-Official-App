@@ -31,3 +31,8 @@ String libelleCategorieSignalement(CategorieSignalement categorie) =>
       CategorieSignalement.autre =>
         t.tc.parcours.signalement.categorieValeur.autre,
     };
+
+/// « [debut] : [suite] », ponctue dans la langue de l'interface : une espace
+/// insecable avant les deux-points en francais, aucune en anglais ni en arabe.
+String avecDeuxPoints(String debut, String suite) =>
+    '$debut${LocaleSettings.currentLocale == AppLocale.fr ? '\u00a0' : ''}: $suite';
