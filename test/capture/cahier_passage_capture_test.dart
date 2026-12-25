@@ -1,18 +1,22 @@
-// Captures du passage d'un eleve sur les pages du Coran (cahier par eleve).
-// Aucune sans `CAPTURE_DIR`.
+// Captures du passage d'un eleve sur les pages du Coran (cahier par eleve), avec
+// le vrai service. Aucune sans `CAPTURE_DIR`.
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/coran/service_coran.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/passage/passage.dart';
 import 'package:rewayah_academy/core/passage/suite_reperes.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/features/passage/passage_coran.dart';
 import 'package:rewayah_academy/features/passage/surface_passage.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
+import 'package:rewayah_academy/features/tc_mushaf/police_mushaf.dart';
 
+import '../support/livres_du_site.dart';
 import '../support/mushaf_15l.dart';
+import '../teaching_core/a/faux/faux_reseau.dart';
 import 'outil_capture.dart';
 
 Borne _v(int sourate, int verset) => Borne(verset, ou: '$sourate');
@@ -21,18 +25,11 @@ Passage _p(Borne debut, Borne? fin) =>
     Passage(support: supportCoran, debut: debut, fin: fin);
 
 void main() {
-  final Map<Borne, int> pages = <Borne, int>{};
+  servirLeTexteDuCoran();
+
   setUpAll(() async {
     await chargerPolicesDuDepot();
     await chargerPoliceMadina15();
-    final source = layoutMadina15DesTests();
-    for (final int page in <int>[582, 583, 604]) {
-      for (final ligne in (await source.layoutDe(page))!.lignes) {
-        for (final s in ligne.segments) {
-          pages.putIfAbsent(_v(s.sourate, s.ayah), () => page);
-        }
-      }
-    }
   });
 
   Future<void> ouvrir(
@@ -42,6 +39,7 @@ void main() {
     bool marque = true,
     ThemeMode theme = ThemeMode.light,
     AppLocale langue = AppLocale.fr,
+    double echelleTexte = 1,
   }) async {
     await tester.runAsync(() => LocaleSettings.setLocale(langue));
     fixerVueCapture(tester, taille, 2);
@@ -65,11 +63,10 @@ void main() {
           ),
         ),
         themeMode: theme,
+        echelleTexte: echelleTexte,
         surcharges: <Override>[
-          ...surchargesMadina15(page: 1),
-          pageDuVersetProvider.overrideWith(
-            (ref, r) async => pages[_v(r.sourate, r.verset)],
-          ),
+          serviceReseauProvider.overrideWithValue(const FauxServiceReseau()),
+          policeMushafDisponibleProvider.overrideWith((Ref ref) async => true),
         ],
       ),
     );
@@ -122,6 +119,18 @@ void main() {
     await capturer(tester, 'sans-fin');
     await ouvrir(tester, _p(_v(112, 1), _v(114, 6)), taille: telephone);
     await capturer(tester, 'trois-sourates');
+  }, skip: !capture);
+
+  testWidgets('le passage, sur un petit telephone', (
+    WidgetTester tester,
+  ) async {
+    const Size petit = Size(320, 760);
+    await ouvrir(tester, lecon, taille: petit);
+    await capturer(tester, 'petit-lecon');
+    await ouvrir(tester, _p(_v(94, 3), _v(96, 2)), taille: petit);
+    await capturer(tester, 'petit-sourates');
+    await ouvrir(tester, lecon, taille: petit, echelleTexte: 2);
+    await capturer(tester, 'petit-double');
   }, skip: !capture);
 
   testWidgets('le passage, en grand', (WidgetTester tester) async {

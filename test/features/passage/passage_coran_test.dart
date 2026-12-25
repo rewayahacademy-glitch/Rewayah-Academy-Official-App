@@ -1,25 +1,30 @@
 // Le passage d'un eleve sur les pages du Mushaf : la couleur, les deux ronds, la
 // bulle, le toucher, le clavier, le lecteur d'ecran, et la page qui tourne au
 // bord (cahier par eleve, maquette validee par le directeur le 25/12/2026).
+//
+// Le vrai service, les vrais fichiers du site : la page d'un verset, le texte et
+// la mise en page viennent d'ou ils viennent dans l'application.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/coran/service_coran.dart';
+import 'package:rewayah_academy/core/coran/service_coran.dart'
+    show pagesMushafMedine;
 import 'package:rewayah_academy/core/passage/passage.dart';
 import 'package:rewayah_academy/core/passage/suite_reperes.dart';
-import 'package:rewayah_academy/core/tc_coran/navigation_coran.dart';
-import 'package:rewayah_academy/core/tc_coran/port_corpus_coran.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/features/passage/cadre_passage.dart';
 import 'package:rewayah_academy/features/passage/passage_coran.dart';
 import 'package:rewayah_academy/features/passage/surface_passage.dart';
 import 'package:rewayah_academy/features/tc_mushaf/navigation_coran_feuille.dart';
 import 'package:rewayah_academy/features/tc_mushaf/page_madina_15.dart';
+import 'package:rewayah_academy/features/tc_mushaf/police_mushaf.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/livres_du_site.dart';
 import '../../support/mushaf_15l.dart';
-import '../../teaching_core/c/faux/faux_corpus_coran.dart'
-    show FauxNavigationCoran;
+import '../../teaching_core/a/faux/faux_reseau.dart';
 import 'carte_d_essai.dart';
 
 Borne v(int sourate, int verset) => Borne(verset, ou: '$sourate');
@@ -31,20 +36,6 @@ Passage passage(Borne debut, Borne? fin) =>
 /// Coran ne se recopie pas a la main.
 final Map<Borne, int> pages = <Borne, int>{};
 final Map<Borne, List<String>> mots = <Borne, List<String>>{};
-
-/// La recherche de « Aller a » : une sourate, par son numero.
-class _Recherche extends FauxNavigationCoran {
-  @override
-  Future<List<ResultatRechercheCoran>> rechercheRapide(String requete) async =>
-      <ResultatRechercheCoran>[
-        ResultatRechercheCoran(
-          type: TypeResultatRecherche.sourate,
-          page: pages[v(int.parse(requete), 1)]!,
-          libelle: requete,
-          sourate: int.parse(requete),
-        ),
-      ];
-}
 
 Future<EtatCarte> ouvrir(
   WidgetTester tester,
@@ -65,11 +56,8 @@ Future<EtatCarte> ouvrir(
   theme: theme,
   echelleTexte: echelleTexte,
   surcharges: <Override>[
-    ...surchargesMadina15(page: 1),
-    pageDuVersetProvider.overrideWith(
-      (ref, r) async => pages[v(r.sourate, r.verset)],
-    ),
-    portNavigationCoranProvider.overrideWithValue(_Recherche()),
+    serviceReseauProvider.overrideWithValue(const FauxServiceReseau()),
+    policeMushafDisponibleProvider.overrideWith((Ref ref) async => true),
   ],
 );
 
@@ -77,6 +65,8 @@ Future<EtatCarte> ouvrir(
 String debutDe(Borne b) => mots[b]!.take(2).join(' ');
 
 void main() {
+  servirLeTexteDuCoran();
+
   setUpAll(() async {
     await chargerPolicesDuDepot();
     await chargerPoliceMadina15();
@@ -472,6 +462,44 @@ void main() {
     await tester.pump();
     expect(carte.donnes, <Passage>[passage(v(112, 1), v(112, 4))]);
   });
+
+  // Une autre edition met 94:3 a la page 596 et 100:8 a la page 599.
+  for (final (Passage p, int debut, int fin, String nomDebut, String nomFin)
+      in <(Passage, int, int, String, String)>[
+        (passage(v(94, 3), v(94, 8)), 597, 597, 'Page 597', 'Page 597'),
+        (passage(v(100, 1), v(100, 8)), 599, 600, 'Page 599', 'Page 600'),
+      ]) {
+    testWidgets('${p.debut.ou}, ${p.debut.rang} a ${p.fin!.rang} : chaque bout '
+        'est sur la page ouverte', (WidgetTester tester) async {
+      expect((pages[p.debut], pages[p.fin]), (debut, fin));
+      // On marque : la page de la fin, son rond dessous, ses mots dans la case.
+      await ouvrir(tester, p);
+      expect(
+        tester.widget<Text>(find.byKey(CadreDuPassage.cleTitre)).data,
+        startsWith(nomFin),
+      );
+      expect(
+        rond(tester, Bout.fin).dy,
+        closeTo(bandes(tester, p.fin!).last.bottom + 18, 0.5),
+      );
+      expect(bout(tester, Bout.fin), contains(debutDe(p.fin!)));
+      expect(bout(tester, Bout.debut), contains(debutDe(p.debut)));
+      await tester.pumpWidget(const SizedBox());
+      // On lit : la page du debut, et on va jusqu'a la fin, pas plus loin.
+      await ouvrir(tester, p, marque: false);
+      expect(bandes(tester, p.debut), isNotEmpty);
+      if (debut != fin) {
+        expect(
+          tester.widget<Text>(find.byKey(CadreDuPassage.cleTitre)).data,
+          startsWith(nomDebut),
+        );
+        await tester.tap(find.bySemanticsLabel('Page suivante'));
+        await stabiliser(tester);
+      }
+      expect(bandes(tester, p.fin!), isNotEmpty);
+      expect(find.bySemanticsLabel('Page suivante'), findsNothing);
+    });
+  }
 
   testWidgets('en grand, la page est a cote de ses commandes, entiere dans la '
       'fenetre', (WidgetTester tester) async {
