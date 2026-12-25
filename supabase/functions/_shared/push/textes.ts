@@ -228,19 +228,19 @@ export const TEXTES: Record<string, Ligne> = {
   // relances, une seule fois ; l'application ne fixe jamais la date elle-meme, et la famille ne recoit rien.
   seance_reportee_sans_date: {
     fr: (p) => p === 'classe'
-      ? 'Votre séance reportée attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.'
+      ? 'Votre séance reportée attend toujours sa nouvelle date : fixez-la dans l\'application.'
       : 'Une séance reportée attend toujours sa nouvelle date : fixez-la dans le planning.',
     ar: (p) => p === 'classe'
-      ? 'ما زالت حصتكم المؤجّلة تنتظر موعدها الجديد: أكّدوا الموعد المقترح أو اختاروا غيره.'
+      ? 'ما زالت حصتكم المؤجّلة تنتظر موعدها الجديد: حدّدوه في التطبيق.'
       : 'ما زالت حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.',
     en: (p) => p === 'classe'
-      ? 'Your postponed session still has no new date: confirm the proposed date or choose another one.'
+      ? 'Your postponed session still has no new date: set it in the app.'
       : 'A postponed session still has no new date: set it in the schedule.',
     es: (p) => p === 'classe'
-      ? 'Su sesión aplazada sigue sin nueva fecha: confirme la fecha propuesta o elija otra.'
+      ? 'Su sesión aplazada sigue sin nueva fecha: fíjela en la aplicación.'
       : 'Una sesión aplazada sigue sin nueva fecha: fíjela en el calendario.',
     pt: (p) => p === 'classe'
-      ? 'A sua sessão adiada continua sem nova data: confirme a data proposta ou escolha outra.'
+      ? 'A sua sessão adiada continua sem nova data: defina-a na aplicação.'
       : 'Uma sessão adiada continua sem nova data: defina-a no calendário.',
   },
   seance_reportee: {

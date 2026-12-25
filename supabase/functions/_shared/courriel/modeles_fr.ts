@@ -471,7 +471,7 @@ export const MODELES: Record<string, Fabrique> = {
         + ' La nouvelle date vous sera donnée dans l’application.',
       'Voir le planning', '/tuteur')
   },
-  // H18 (18/12/2026) : la nouvelle date d'une seance reportee est fixee (par l'enseignant, la direction ou l'application).
+  // H18 (18/12/2026) : la nouvelle date d'une seance reportee est fixee (par l'enseignant ou la direction).
   seance_reportee_fixee: (d) => {
     const quand = quandSeance(d)
     return avis(d, 'La séance reportée a sa nouvelle date', 'La séance reportée a sa nouvelle date',

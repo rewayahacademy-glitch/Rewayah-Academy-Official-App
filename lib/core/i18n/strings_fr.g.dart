@@ -37675,8 +37675,8 @@ class Traductions$h18$planning$fr {
 	/// fr: 'Date proposée : {quand}.'
 	String proposeeSansEcheance({required Object quand}) => 'Date proposée : ${quand}.';
 
-	/// fr: 'L'enseignant n'a pas confirmé à temps : fixez la nouvelle date. Rien n'est annoncé à la classe.'
-	String get relance => 'L\'enseignant n\'a pas confirmé à temps : fixez la nouvelle date. Rien n\'est annoncé à la classe.';
+	/// fr: 'La nouvelle date n'a pas été fixée à temps : fixez-la. Rien n'est annoncé à la classe.'
+	String get relance => 'La nouvelle date n\'a pas été fixée à temps : fixez-la. Rien n\'est annoncé à la classe.';
 }
 
 // Path: h18.notifications
@@ -37699,11 +37699,11 @@ class Traductions$h18$notifications$fr {
 	/// fr: 'La séance reportée de la classe {classe} attend toujours sa nouvelle date : fixez-la dans le planning.'
 	String sansDateClasse({required Object classe}) => 'La séance reportée de la classe ${classe} attend toujours sa nouvelle date : fixez-la dans le planning.';
 
-	/// fr: 'Votre séance reportée attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.'
-	String get sansDateEnseignant => 'Votre séance reportée attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.';
+	/// fr: 'Votre séance reportée attend toujours sa nouvelle date : fixez-la depuis Aujourd'hui.'
+	String get sansDateEnseignant => 'Votre séance reportée attend toujours sa nouvelle date : fixez-la depuis Aujourd\'hui.';
 
-	/// fr: 'Votre séance reportée de la classe {classe} attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.'
-	String sansDateEnseignantClasse({required Object classe}) => 'Votre séance reportée de la classe ${classe} attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.';
+	/// fr: 'Votre séance reportée de la classe {classe} attend toujours sa nouvelle date : fixez-la depuis Aujourd'hui.'
+	String sansDateEnseignantClasse({required Object classe}) => 'Votre séance reportée de la classe ${classe} attend toujours sa nouvelle date : fixez-la depuis Aujourd\'hui.';
 
 	/// fr: 'L'enseignant n'est pas encore dans la salle : un remplaçant est recherché.'
 	String get titulaireEnRetardFoyer => 'L\'enseignant n\'est pas encore dans la salle : un remplaçant est recherché.';

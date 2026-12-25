@@ -23843,15 +23843,15 @@
     "planning": {
       "proposee": "Date proposée\u00a0: {quand}. L'enseignant a jusqu'au {echeance} pour la confirmer. Rien n'est annoncé à la classe.",
       "proposeeSansEcheance": "Date proposée\u00a0: {quand}.",
-      "relance": "L'enseignant n'a pas confirmé à temps\u00a0: fixez la nouvelle date. Rien n'est annoncé à la classe."
+      "relance": "La nouvelle date n'a pas été fixée à temps\u00a0: fixez-la. Rien n'est annoncé à la classe."
     },
     "notifications": {
       "fixee": "Séance reportée\u00a0: la nouvelle date est fixée.",
       "fixeeQuand": "Séance reportée\u00a0: la nouvelle date est fixée au {quand}.",
       "sansDate": "Une séance reportée attend toujours sa nouvelle date\u00a0: fixez-la dans le planning.",
       "sansDateClasse": "La séance reportée de la classe {classe} attend toujours sa nouvelle date\u00a0: fixez-la dans le planning.",
-      "sansDateEnseignant": "Votre séance reportée attend toujours sa nouvelle date\u00a0: confirmez la date proposée ou choisissez-en une autre.",
-      "sansDateEnseignantClasse": "Votre séance reportée de la classe {classe} attend toujours sa nouvelle date\u00a0: confirmez la date proposée ou choisissez-en une autre.",
+      "sansDateEnseignant": "Votre séance reportée attend toujours sa nouvelle date\u00a0: fixez-la depuis Aujourd'hui.",
+      "sansDateEnseignantClasse": "Votre séance reportée de la classe {classe} attend toujours sa nouvelle date\u00a0: fixez-la depuis Aujourd'hui.",
       "titulaireEnRetardFoyer": "L'enseignant n'est pas encore dans la salle\u00a0: un remplaçant est recherché.",
       "remplacantArriveFoyer": "Un remplaçant arrive pour donner le cours."
     }

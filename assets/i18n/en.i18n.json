@@ -23855,15 +23855,15 @@
     "planning": {
       "proposee": "Proposed date: {quand}. The teacher has until {echeance} to confirm it. Nothing has been announced to the class.",
       "proposeeSansEcheance": "Proposed date: {quand}.",
-      "relance": "The teacher did not confirm in time: set the new date. Nothing has been announced to the class."
+      "relance": "The new date was not set in time: set it now. Nothing has been announced to the class."
     },
     "notifications": {
       "fixee": "Postponed session: the new date is set.",
       "fixeeQuand": "Postponed session: the new date is set for {quand}.",
       "sansDate": "A postponed session still has no new date: set it in the schedule.",
       "sansDateClasse": "The postponed session of class {classe} still has no new date: set it in the schedule.",
-      "sansDateEnseignant": "Your postponed session still has no new date: confirm the proposed date or choose another one.",
-      "sansDateEnseignantClasse": "Your postponed session with class {classe} still has no new date: confirm the proposed date or choose another one.",
+      "sansDateEnseignant": "Your postponed session still has no new date: set it from Today.",
+      "sansDateEnseignantClasse": "Your postponed session with class {classe} still has no new date: set it from Today.",
       "titulaireEnRetardFoyer": "The teacher is not in the room yet: a replacement is being sought.",
       "remplacantArriveFoyer": "A replacement is arriving to give the lesson."
     }

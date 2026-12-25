@@ -18980,7 +18980,7 @@ class _Traductions$h18$planning$ar extends Traductions$h18$planning$fr {
 	// Translations
 	@override String proposee({required Object quand, required Object echeance}) => 'الموعد المقترح: ⁨${quand}⁩. أمام المعلم حتى ⁨${echeance}⁩ لتأكيده. لم يُبلَّغ الفصل بأي موعد.';
 	@override String proposeeSansEcheance({required Object quand}) => 'الموعد المقترح: ⁨${quand}⁩.';
-	@override String get relance => 'لم يؤكّد المعلم الموعد في الوقت: حدّدوا الموعد الجديد. لم يُبلَّغ الفصل بأي موعد.';
+	@override String get relance => 'لم يُحدَّد الموعد الجديد في الوقت: حدّدوه. لم يُبلَّغ الفصل بأي موعد.';
 }
 
 // Path: h18.notifications
@@ -18994,8 +18994,8 @@ class _Traductions$h18$notifications$ar extends Traductions$h18$notifications$fr
 	@override String fixeeQuand({required Object quand}) => 'حصة مؤجّلة: حُدّد الموعد الجديد في ⁨${quand}⁩.';
 	@override String get sansDate => 'ما زالت حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.';
 	@override String sansDateClasse({required Object classe}) => 'ما زالت الحصة المؤجّلة للفصل ⁨${classe}⁩ تنتظر موعدها الجديد: حدّدوه في الجدول.';
-	@override String get sansDateEnseignant => 'ما زالت حصتكم المؤجّلة تنتظر موعدها الجديد: أكّدوا الموعد المقترح أو اختاروا غيره.';
-	@override String sansDateEnseignantClasse({required Object classe}) => 'ما زالت حصتكم المؤجّلة مع الفصل ⁨${classe}⁩ تنتظر موعدها الجديد: أكّدوا الموعد المقترح أو اختاروا غيره.';
+	@override String get sansDateEnseignant => 'ما زالت حصتكم المؤجّلة تنتظر موعدها الجديد: حدّدوه من صفحة اليوم.';
+	@override String sansDateEnseignantClasse({required Object classe}) => 'ما زالت حصتكم المؤجّلة مع الفصل ⁨${classe}⁩ تنتظر موعدها الجديد: حدّدوه من صفحة اليوم.';
 	@override String get titulaireEnRetardFoyer => 'المعلم ليس في القاعة بعد: يجري البحث عن بديل.';
 	@override String get remplacantArriveFoyer => 'بديل في الطريق لإعطاء الدرس.';
 }
