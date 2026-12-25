@@ -8,6 +8,7 @@
 // qui comptent leurs appels.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 // Livre avec flutter_test, comme dans les autres essais.
 // ignore: depend_on_referenced_packages
@@ -88,6 +89,20 @@ class _ReseauPilote implements ServiceReseau {
 
   @override
   Stream<bool> horsLigne() => flux.stream;
+}
+
+/// Un hasard toujours nul.
+class _SansHasard implements math.Random {
+  const _SansHasard();
+
+  @override
+  int nextInt(int max) => 0;
+
+  @override
+  double nextDouble() => 0;
+
+  @override
+  bool nextBool() => false;
 }
 
 /// Une visibilite pilotee (vue par defaut).
@@ -502,6 +517,7 @@ void main() {
   // Une heure sans temps reel : la page ouverte doit apprendre une seance
   // annulee, sans jamais relire en plus du canal.
   group('repli quand le canal est absent', () {
+    // Aucun hasard par defaut : chaque tic tombe a la minute.
     void enTempsSimule(
       void Function(
         FakeAsync temps,
@@ -510,8 +526,9 @@ void main() {
         _ReseauPilote net,
         int Function() lectures,
       )
-      essai,
-    ) => fakeAsync((FakeAsync temps) {
+      essai, {
+      math.Random hasard = const _SansHasard(),
+    }) => fakeAsync((FakeAsync temps) {
       final StreamController<SessionState> qui =
           StreamController<SessionState>.broadcast();
       final _VeillePilotee canal = _VeillePilotee();
@@ -526,6 +543,7 @@ void main() {
                 portVeilleProvider.overrideWithValue(canal),
                 serviceReseauProvider.overrideWithValue(net),
                 portSeancesFamilleProvider.overrideWithValue(lues),
+                hasardVeilleProvider.overrideWithValue(hasard),
               ],
             )
             ..listen(veilleFraicheurProvider, (_, _) {})
@@ -568,6 +586,77 @@ void main() {
         temps.elapse(const Duration(hours: 1));
         expect(lectures(), avant + 4);
         expect(canal.sondes, 3);
+      });
+    });
+
+    test('le hasard decale chaque relecture de 0 a 30 s, jamais avant la '
+        'minute', () {
+      final Set<int> instants = <int>{};
+      for (int graine = 0; graine < 5; graine++) {
+        enTempsSimule((temps, canal, vue, net, lectures) {
+          final int avant = lectures();
+          int s = 0;
+          while (lectures() == avant && s < 120) {
+            temps.elapse(const Duration(seconds: 1));
+            s++;
+          }
+          expect(s, inInclusiveRange(59, 91));
+          instants.add(s);
+        }, hasard: math.Random(graine));
+      }
+      expect(instants.length, greaterThan(2), reason: 'jamais tous ensemble');
+    });
+
+    // Une erreur seule : le canal peut rester joint sans plus rien livrer, ou
+    // etre ferme par le serveur, que le client ne rejoint jamais seul.
+    for (final String statut in <String>['channelError', 'closed']) {
+      test('$statut sans nouvelle jointure : un autre canal s ouvre, et le '
+          'repli s arrete', () {
+        enTempsSimule((temps, canal, vue, net, lectures) {
+          canal.signaler(const CanalRejoint());
+          temps.elapse(const Duration(minutes: 5));
+          expect(canal.ecoutes, hasLength(1));
+          canal.ecoutes.last.addError(ErreurCanalVeille(statut));
+          temps.elapse(const Duration(seconds: 31));
+          expect(canal.ecoutes, hasLength(2));
+          expect(canal.fermees, 1);
+          canal.signaler(const CanalRejoint());
+          temps.elapse(const Duration(seconds: 1));
+          final int avant = lectures();
+          temps.elapse(const Duration(hours: 1));
+          expect(lectures(), avant);
+          expect(canal.sondes, 0);
+          expect(canal.ecoutes, hasLength(2));
+        });
+      });
+    }
+
+    test('le canal reste ferme : relectures a la minute, reouvertures de plus '
+        'en plus rares', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        final int avant = lectures();
+        for (int m = 0; m < 60; m++) {
+          canal.ecoutes.last.addError(const ErreurCanalVeille('closed'));
+          temps.elapse(const Duration(minutes: 1));
+        }
+        expect(lectures() - avant, inInclusiveRange(59, 61));
+        expect(canal.ecoutes.length, inInclusiveRange(5, 12));
+      });
+    });
+
+    test('des retours repetes a l ecran : au plus une relecture par 10 s, la '
+        'derniere jamais perdue', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        final int avant = lectures();
+        for (int i = 0; i < 10; i++) {
+          unawaited(vue.changer(false));
+          temps.elapse(const Duration(milliseconds: 200));
+          unawaited(vue.changer(true));
+          temps.elapse(const Duration(milliseconds: 200));
+        }
+        expect(lectures(), avant + 1);
+        temps.elapse(const Duration(seconds: 10));
+        expect(lectures(), avant + 2);
       });
     });
 

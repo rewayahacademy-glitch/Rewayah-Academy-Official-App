@@ -63,7 +63,8 @@ class _Corps extends ConsumerWidget {
       mesGroupesProvider,
     );
 
-    if (groupes.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste.
+    if (groupes.hasError && !groupes.hasValue) {
       return EmptyState(
         message: LibellesGroupe.erreur,
         icone: AppIcons.avertissement,

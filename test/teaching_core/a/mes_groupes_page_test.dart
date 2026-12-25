@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart' show Size, SizedBox;
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope, Ref;
 // `Override` n'est pas exporte par l'entree principale de Riverpod 3.
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/tc_groupe/demonstration_groupes.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/groupes_supabase.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
@@ -55,6 +57,37 @@ void main() {
         expect(phrase, isNot(contains('غير متصل')), reason: phrase);
       }
     }
+  });
+
+  // Le repli de fraicheur relit la page toutes les minutes : sur un reseau
+  // faible, une relecture ratee ne doit pas effacer ce qui est deja juste.
+  testWidgets('une relecture ratee garde la liste ; une premiere lecture '
+      'ratee dit l erreur', (WidgetTester tester) async {
+    bool panne = false;
+    final Override lecture = mesGroupesProvider.overrideWith((Ref ref) async {
+      if (panne) throw StateError('reseau');
+      return GroupesDemonstrationLocale().mesGroupes();
+    });
+    await avecLargeur(tester, largeurMobile, () async {
+      await _poser(
+        tester,
+        surcharges: <Override>[...surchargesDemonstration(), lecture],
+      );
+      expect(find.text('Classe Al-Fatiha'), findsOneWidget);
+      panne = true;
+      ProviderScope.containerOf(tester.element(find.byType(MesGroupesPage)))
+          .invalidate(mesGroupesProvider);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Classe Al-Fatiha'), findsOneWidget);
+      expect(find.text(LibellesGroupe.erreur), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await _poser(
+        tester,
+        surcharges: <Override>[...surchargesDemonstration(), lecture],
+      );
+      expect(find.text(LibellesGroupe.erreur), findsOneWidget);
+    });
   });
 
   testWidgets('la liste montre les groupes du jeu de demonstration', (

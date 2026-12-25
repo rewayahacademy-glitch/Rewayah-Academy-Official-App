@@ -66,14 +66,15 @@ final class CanalRejoint extends SignalVeille {
   const CanalRejoint();
 }
 
-/// Le canal temps reel est en erreur ou n'a pas repondu a temps. Arrive comme
+/// Le canal temps reel est en erreur, n'a pas repondu a temps, ou a ete ferme
+/// par le serveur. Arrive comme
 /// erreur du flux d'[PortVeille.ecouter] ; ne porte que le nom de l'etat,
 /// jamais de donnee.
 final class ErreurCanalVeille implements Exception {
   /// Cree l'erreur.
   const ErreurCanalVeille(this.statut);
 
-  /// Le nom de l'etat du canal (`channelError`, `timedOut`).
+  /// Le nom de l'etat du canal (`channelError`, `timedOut`, `closed`).
   final String statut;
 
   @override

@@ -229,7 +229,9 @@ class _CorpsState extends ConsumerState<_Corps> {
       membresGroupeEnseignantProvider(groupeId),
     );
 
-    if (groupes.hasError || membres.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste.
+    if ((groupes.hasError && !groupes.hasValue) ||
+        (membres.hasError && !membres.hasValue)) {
       return EmptyState(
         message: t.enseignant.ficheGroupe.erreur,
         icone: AppIcons.avertissement,

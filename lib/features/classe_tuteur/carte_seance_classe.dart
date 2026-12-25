@@ -170,7 +170,8 @@ class CarteSeanceClasse extends ConsumerWidget {
     final TextStyle discret = palette.inkMuted.applyTo(
       textes.bodyMedium ?? const TextStyle(),
     );
-    if (seance.hasError) {
+    // Une relecture ratee ne remplace pas un ecran deja juste.
+    if (seance.hasError && !seance.hasValue) {
       return <Widget>[
         Text(t.classe.seance.illisible, style: discret),
         if (seance.error is! CapaciteIndisponible)

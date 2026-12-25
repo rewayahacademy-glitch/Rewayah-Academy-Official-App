@@ -140,8 +140,13 @@ abstract final class AppDelais {
 
   /// Quand le canal temps reel de la veille est absent, et seulement alors, les
   /// seances, les classes et la cloche se relisent a ce rythme, ecran ouvert.
-  /// Deux fois plus lent que les messages, pour ne pas charger le serveur.
+  /// Deux fois plus lent que les messages, pour ne pas charger le serveur, plus
+  /// [aleaRelecture] : des appareils coupes ensemble ne relisent pas ensemble.
   static const Duration repliFraicheur = Duration(seconds: 60);
+
+  /// Sans canal, des retours repetes a l'ecran relisent au plus une fois par ce
+  /// delai ; le dernier retour n'est jamais perdu.
+  static const Duration retourFraicheurMin = Duration(seconds: 10);
 
   /// C3 PHOTOS DU CHAT : une photo affichee qui n'a peint aucune image apres ce
   /// delai (lecture pendante, sans erreur) compte comme en echec, et la bulle

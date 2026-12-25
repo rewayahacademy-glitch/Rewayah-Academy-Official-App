@@ -58,7 +58,8 @@ class VeilleSupabase implements PortVeille {
             },
           );
         }
-        canal = c.subscribe((RealtimeSubscribeStatus statut, Object? erreur) {
+        canal = c;
+        c.subscribe((RealtimeSubscribeStatus statut, Object? erreur) {
           if (flux.isClosed) return;
           if (statut == RealtimeSubscribeStatus.subscribed) {
             // Jointure ou rejointure : tout est a relire.
@@ -66,10 +67,12 @@ class VeilleSupabase implements PortVeille {
           } else if (erreur != null) {
             journalDev('Veille de fraicheur : ${statut.name}, $erreur');
           }
-          // Erreur ou delai depasse : transmis a la veille, qui le dit a la
-          // supervision. La fermeture voulue (`closed`) ne compte pas.
+          // Erreur, delai depasse, ou fermeture par le serveur : transmis a la
+          // veille, qui le dit a la supervision et prend le relais. La
+          // fermeture voulue ne compte pas : elle a d'abord oublie le canal.
           if (statut == RealtimeSubscribeStatus.channelError ||
-              statut == RealtimeSubscribeStatus.timedOut) {
+              statut == RealtimeSubscribeStatus.timedOut ||
+              (statut == RealtimeSubscribeStatus.closed && canal != null)) {
             flux.addError(ErreurCanalVeille(statut.name));
           }
         });
