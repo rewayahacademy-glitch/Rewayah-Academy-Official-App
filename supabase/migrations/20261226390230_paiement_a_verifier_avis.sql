@@ -1,4 +1,4 @@
--- PAIEMENT A VERIFIER 3/5 (25/12/2026) : qui est prevenu.
+-- PAIEMENT A VERIFIER 4/6 (25/12/2026) : qui est prevenu.
 -- La famille : un avis quand la verification commence ou reprend, un quand elle se termine sans remboursement (un
 -- remboursement a deja son avis) : ce dernier dit s'il reste a payer, lu a cet instant, et jusqu'a quand.
 -- La direction : une alerte par paiement et par jour tant que ce n'est pas regle, qui mene au dossier de l'enfant. La comptabilite, qui n'ouvre pas ce dossier : l'alerte du premier jour seulement, vers sa page.
@@ -93,18 +93,24 @@ RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $f$
 $f$;
 
 -- Une saisie de la meme somme, sans la reference de ce paiement, a ete faite pour la famille depuis : peut-etre le meme argent,
--- que le cas soit ouvert, compte ou rendu. La direction regarde et clot avec un motif.
+-- que le cas soit ouvert, compte ou rendu. La direction regarde et clot avec un motif. Au plus tard paiement.delai_jours (le
+-- delai laisse pour payer un mois) apres la fin du mois paye, ou du mois ou l'argent est arrive : le mois suivant se paie la meme
+-- somme, ce n'est plus un double. Une saisie plus tardive n'est pas signalee.
 CREATE OR REPLACE FUNCTION private.pav_double_possible(v public.paiements_a_verifier) RETURNS bigint
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
   SELECT coalesce(max(s.montant_mineur), 0) FROM public.paiements_saisis s
     JOIN public.profiles p ON p.id = s.profile_id JOIN public.commandes_recharge c ON c.household_id = p.household_id
    WHERE c.id = v.commande_id AND coalesce(v.clos_comment, 'compte') IN ('compte', 'rendu') AND s.saisi_le >= v.vu_le
-     AND s.devise = v.recu_devise AND s.montant_mineur = v.recu_mineur AND coalesce(s.reference, '') !~* 'RWY-[0-9A-F]{8}';
+     AND s.devise = v.recu_devise AND s.montant_mineur = v.recu_mineur AND coalesce(s.reference, '') !~* 'RWY-[0-9A-F]{8}'
+     AND (s.saisi_le AT TIME ZONE private.bf1_fuseau_comptable())::date
+         < (pg_catalog.date_trunc('month', greatest((v.vu_le AT TIME ZONE private.bf1_fuseau_comptable())::date,
+              (SELECT max(a.mois_debut) FROM public.commandes_recharge_allocations a WHERE a.commande_id = c.id)))
+            + interval '1 month')::date
+           + coalesce((SELECT (g.value #>> '{}')::integer FROM public.app_config g WHERE g.key = 'paiement.delai_jours'), 3);
 $f$;
 
 
--- 1. L'alerte. Au plus une par paiement et par jour ; un cas qui se rouvre, ou chaque remboursement d'une somme deja comptee,
--- previent tout de suite. Rien tant que la banque examine une contestation : la direction a deja cet avis.
+-- 1. L'alerte. Au plus une par paiement et par jour ; un cas qui se rouvre previent tout de suite. Rien tant que la banque examine une contestation : la direction a deja cet avis.
 CREATE OR REPLACE FUNCTION private.pav_alerter(p_maintenant timestamptz DEFAULT pg_catalog.now(), p_commande uuid DEFAULT NULL)
 RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
 DECLARE
@@ -112,12 +118,11 @@ DECLARE
   v_cle text;
   v_n integer := 0;
 BEGIN
-  FOR r IN SELECT v.commande_id, v.clos_comment, v.clos_le IS NOT NULL AS double, private.pav_exces(v) > 0 AS sur,
-                  coalesce(':' || pg_catalog.to_char(v.rouvert_le, 'YYYYMMDDHH24MISSUS'), '')
-                    || CASE WHEN v.clos_le IS NOT NULL AND private.pav_exces(v) > 0 THEN ':r' || v.rendu_mineur ELSE '' END AS suite
+  FOR r IN SELECT v.commande_id, v.clos_comment = 'compte' AND v.compte_mineur > 0 AS compte, v.clos_le IS NOT NULL AS double,
+                  coalesce(':' || pg_catalog.to_char(v.rouvert_le, 'YYYYMMDDHH24MISSUS'), '') AS suite
              FROM public.paiements_a_verifier v JOIN public.commandes_recharge c ON c.id = v.commande_id
             WHERE c.environnement = 'live' AND (p_commande IS NULL OR v.commande_id = p_commande)
-              AND (v.clos_le IS NULL AND NOT private.pav_conteste(c.id, '{ouvert}') OR private.pav_exces(v) > 0 OR private.pav_double_possible(v) > 0)
+              AND (v.clos_le IS NULL AND NOT private.pav_conteste(c.id, '{ouvert}') OR private.pav_double_possible(v) > 0)
             ORDER BY v.vu_le, v.commande_id LOOP
     v_cle := 'pav:' || r.commande_id::text || ':' || CASE WHEN r.double THEN 'double:' ELSE '' END;
     CONTINUE WHEN EXISTS (SELECT 1 FROM public.alertes_direction_envoyees e
@@ -127,8 +132,8 @@ BEGIN
     VALUES (v_cle, 'application_souci', p_maintenant) ON CONFLICT (cle) DO NOTHING;
     CONTINUE WHEN NOT FOUND;
     PERFORM private.pav_dire(r.commande_id, 'application_souci', pg_catalog.jsonb_build_object('sujet',
-        CASE WHEN NOT r.double THEN 'paiement_a_verifier' WHEN r.sur THEN 'paiement_rendu_et_compte'
-             WHEN r.clos_comment = 'compte' THEN 'paiement_peut_etre_compte_deux_fois' ELSE 'paiement_rendu_peut_etre_compte' END), v_cle, p_commande IS NOT NULL);
+        CASE WHEN NOT r.double THEN 'paiement_a_verifier'
+             WHEN r.compte THEN 'paiement_peut_etre_compte_deux_fois' ELSE 'paiement_rendu_peut_etre_compte' END), v_cle, p_commande IS NOT NULL);
     v_n := v_n + 1;
   END LOOP;
   RETURN v_n;

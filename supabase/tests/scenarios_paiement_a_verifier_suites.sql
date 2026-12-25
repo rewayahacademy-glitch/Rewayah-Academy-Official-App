@@ -177,7 +177,7 @@ SELECT pg_temp.cas_est(3, 'recu 5000, rendu 0, compte 5000, conteste', '3 : la b
 -- Ouvert, gagnee, et l'issue arrive avant l'ouverture
 SELECT pg_temp.ouvrir(4, essai.choix(4)), pg_temp.encaisser(4, 5000);
 SELECT essai.vrai(pg_temp.litige(4,'closed','won','evt_d4a') = 'litige_gagne' AND pg_temp.litige(4,'created','needs_response','evt_d4b') = 'litige_deja_ouvert'
-  AND pg_temp.recus(4,'litige_clos') = 1 AND pg_temp.recus(4,'litige_ouvert') = 1, '3 : dans le desordre, une fois chacun');
+  AND pg_temp.recus(4,'litige_clos') = 0 AND pg_temp.recus(4,'litige_ouvert') = 0 AND pg_temp.dossier(4)#>>'{contestation,statut}' = 'gagne', '3 : gagnee avant d''etre connue : notee, rien ne bouge');
 -- Une demande de renseignement : notee, sans alerte
 SELECT pg_temp.ouvrir(5, essai.choix(5)), pg_temp.encaisser(5, 5000);
 SELECT essai.vrai(pg_temp.litige(5,'created','warning_needs_response','evt_d5a') = 'enquete' AND pg_temp.recus(5,'litige_ouvert') = 0
@@ -226,17 +226,18 @@ SELECT pg_temp.cas_est(9, 'recu 5000, rendu 0, compte 0, ouvert', '5 : clos avec
 SELECT essai.vrai(pg_temp.recus(9,'application_souci') = d + 1, '5 : et la direction est prevenue') FROM vu9;
 SELECT essai.vrai(NOT EXISTS (SELECT 1 FROM public.acces_suspensions_paiement WHERE profile_id = essai.eleve(9) AND retabli_le IS NULL), '5 : l''acces coupe entre-temps est rendu');
 SELECT essai.vrai(pg_temp.dossier(9)->>'rouvert_le' IS NOT NULL, '5 : le dossier dit depuis quand');
--- Compte et rendu, repris sur le solde, puis le remboursement est refuse : la famille n'a plus rien, le cas revient
+-- Compte et rendu, puis le remboursement est refuse : la somme revient sur le solde, rien n'est a refaire
 SELECT pg_temp.ouvrir(10, essai.choix(10)), pg_temp.encaisser(10, 5000);
 SELECT pg_temp.saisir(10, 5000, reference) FROM c WHERE n=10;
-SELECT pg_temp.rendre(10, 5000, 'evt_r10'), pg_temp.clore(10, 'repris sur le solde');
+SELECT pg_temp.rendre(10, 5000, 'evt_r10');
+SELECT essai.vrai(essai.solde(10) = 0, '5 : sortie du solde');
 CREATE TEMP TABLE vu10 AS SELECT pg_temp.recus(10,'application_souci',p_sujet=>'paiement_a_verifier') AS d;
 SELECT pg_temp.refuser(10, 5000, 're_10');
-SELECT pg_temp.cas_est(10, 'recu 5000, rendu 0, compte 5000, ouvert', '5 : repris puis refuse');
-SELECT essai.vrai(pg_temp.recus(10,'application_souci',p_sujet=>'paiement_a_verifier') = d + 1 AND pg_temp.dossier(10)->>'reste_mineur' = '5000', '5 : la direction lit ce qui reste') FROM vu10;
+SELECT pg_temp.cas_est(10, 'recu 5000, rendu 0, compte 5000, compte', '5 : repris puis refuse');
+SELECT essai.vrai(pg_temp.recus(10,'application_souci',p_sujet=>'paiement_a_verifier') = d AND essai.solde(10) = 5000 AND pg_temp.dossier(10)->>'issue' = 'compte', '5 : comptee de nouveau, comme avant') FROM vu10;
 SELECT essai.vrai(pg_temp.rendre(10, 10000, 'evt_r10b') = 'rembourse', '5 : rendu de nouveau');
-SELECT pg_temp.cas_est(10, 'recu 5000, rendu 5000, compte 5000, rendu', '5 : cette fois il se ferme');
-SELECT essai.vrai(private.pav_exces(v) = 0, '5 : rien en double') FROM public.paiements_a_verifier v JOIN c ON c.id=commande_id WHERE n=10;
+SELECT pg_temp.cas_est(10, 'recu 5000, rendu 5000, compte 0, compte', '5 : et sorti de nouveau, une fois');
+SELECT essai.vrai(essai.solde(10) = 0, '5 : plus rien au solde');
 
 -- 6. Somme inconnue : le dossier ne dit pas « il reste 0 »
 UPDATE public.paiements_a_verifier SET recu_mineur = NULL, recu_devise = NULL FROM c WHERE c.id = commande_id AND n = 5;

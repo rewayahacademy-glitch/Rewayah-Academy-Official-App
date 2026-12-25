@@ -1,7 +1,7 @@
--- PAIEMENT A VERIFIER (25/12/2026), migrations 20261226390220 a 390237 : ce qu'on dit est vrai, et rien ne se coupe sans rappel.
+-- PAIEMENT A VERIFIER (25/12/2026), migrations 20261226390215 a 390237 : ce qu'on dit est vrai, et rien ne se coupe sans rappel.
 --   1. compte en partie : l'avis dit ce qui reste et jusqu'a quand, un vrai rappel part, puis seulement la coupure ;
 --   2. clos par motif ;   3. a jour ;   4. contestation : compte puis conteste, gagnee ;   5. contestee sans etre comptee, puis
---   perdue ;   6. gagnee sans avoir ete comptee ;   7. compte puis rendu : une alerte par remboursement ;   8. essai ;
+--   perdue ;   6. gagnee sans avoir ete comptee ;   7. compte puis rendu : la somme sort du solde ;   8. essai ;
 --   9. deux fois la meme somme ;   10. page de resultat, listes, garantie.
 \set ON_ERROR_STOP on
 \o /dev/null
@@ -151,7 +151,6 @@ SELECT pg_temp.verifier(5, 4000);
 SELECT essai.vrai(essai.offre(5) = 'rien a payer', '5 : en verification, rien a payer');
 SELECT essai.vrai(pg_temp.stripe(5,'dispute.created','evt_o5',4000,'warning_needs_response') = 'enquete' AND NOT pg_temp.coupe(5) AND pg_temp.dossier(5)->>'peut_etre_compte' = 'true',
   '5 : une demande de renseignement ne change rien');
-UPDATE public.litiges_paiement SET id = 'dp_5_enquete', statut = 'enquete_close', clos_le = now() WHERE id = 'dp_5';
 SELECT essai.vrai(pg_temp.stripe(5,'dispute.created','evt_o5b',4000,'needs_response') = 'litige_ouvert' AND pg_temp.coupe(5), '5 : suspendu des l''ouverture');
 SELECT essai.vrai(pg_temp.saisir(5, 4000) = 'PV001' AND pg_temp.clore(5) = 'PV001' AND essai.solde(5) = 0, '5 : ni comptee ni close pendant l''examen');
 SELECT essai.vrai(essai.offre(5) <> 'rien a payer', '5 : le mois peut etre paye autrement, comme un impaye');
@@ -183,16 +182,15 @@ UPDATE public.relances_paiement SET cree_le = now() - interval '9 days', jour = 
 SELECT pg_temp.matin(1);
 SELECT essai.vrai(NOT pg_temp.coupe(7) AND pg_temp.avis(7,'paiement_relance') = 2, '6 : un nouveau rappel avant toute coupure');
 
--- 7. Compte, puis rembourse chez Stripe : la direction est prevenue a chaque remboursement, une fois
+-- Lus apres le geste, meme dans la meme ligne.
+CREATE FUNCTION pg_temp.sol(p int) RETURNS bigint LANGUAGE plpgsql AS $$ BEGIN RETURN essai.solde(p); END $$;
+-- 7. Compte, puis rembourse chez Stripe : la somme sort seule du solde, une fois ; rien n'est a reprendre
 SELECT pg_temp.verifier(8, 4000), pg_temp.saisir(8, 4000);
-SELECT essai.vrai(pg_temp.stripe(8,'refunded','evt_r8a',1000) = 'rembourse' AND pg_temp.alertes(8,'paiement_rendu_et_compte') = 1 AND pg_temp.dossier(8)->>'double_mineur' = '1000', '7 : une part, une alerte');
-SELECT essai.vrai(pg_temp.stripe(8,'refunded','evt_r8a',1000) = 'doublon' AND pg_temp.stripe(8,'refunded','evt_r8b',1000) = 'deja_rembourse' AND pg_temp.alertes(8,'paiement_rendu_et_compte') = 1, '7 : la meme, pas deux');
-SELECT essai.vrai(pg_temp.stripe(8,'refunded','evt_r8c',4000) = 'rembourse' AND pg_temp.alertes(8,'paiement_rendu_et_compte') = 2 AND pg_temp.dossier(8)->>'double_mineur' = '4000', '7 : le reste, une seconde alerte');
-SELECT private.pav_alerter(now() + interval '1 hour');
-SELECT essai.vrai(pg_temp.alertes(8,'paiement_rendu_et_compte') = 2, '7 : pas de repetition le meme jour');
-SELECT essai.vrai(essai.solde(8) = 4000 AND pg_temp.clore(8,'repris sur le solde') = 'clos' AND pg_temp.dossier(8)->>'double_mineur' = '0', '7 : rien ne bouge tout seul, elle le regle');
+SELECT essai.vrai(pg_temp.stripe(8,'refunded','evt_r8a',1000) = 'rembourse' AND pg_temp.sol(8) = 3000 AND pg_temp.dossier(8)->>'compte_mineur' = '3000' AND pg_temp.dossier(8)->>'issue' = 'compte', '7 : une part');
+SELECT essai.vrai(pg_temp.stripe(8,'refunded','evt_r8a',1000) = 'doublon' AND pg_temp.stripe(8,'refunded','evt_r8b',1000) = 'deja_rembourse' AND pg_temp.sol(8) = 3000, '7 : la meme, pas deux');
+SELECT essai.vrai(pg_temp.stripe(8,'refunded','evt_r8c',4000) = 'rembourse' AND pg_temp.sol(8) = 0 AND pg_temp.dossier(8)->>'issue' = 'rendu', '7 : le reste');
 SELECT private.pav_alerter(now() + interval '3 days');
-SELECT essai.vrai(pg_temp.alertes(8,'paiement_rendu_et_compte') = 2, '7 : regle, plus d''alerte');
+SELECT essai.vrai(pg_temp.alertes(8,'paiement_rendu_et_compte') = 0 AND NOT pg_temp.dossier(8) ? 'double_mineur' AND pg_temp.avis(8,'remboursement_effectue') = 2, '7 : aucune alerte, deux avis de remboursement');
 
 -- 8. Un paiement d'essai n'agit pas sur la famille
 SELECT pg_temp.verifier(9, 4000, 'test');

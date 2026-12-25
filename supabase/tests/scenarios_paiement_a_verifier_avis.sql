@@ -92,11 +92,11 @@ SELECT essai.vrai(pg_temp.famille(2,'verifie') = 2, '4 : une seule fois');
 SELECT pg_temp.encaisser(3);
 SELECT essai.qui('a0000000-0000-4000-8000-000000000001','admin');
 SELECT public.enregistrer_paiement(essai.eleve(3),100,'USD',(SELECT reference FROM public.commandes_recharge o JOIN c ON c.id=o.id AND n=3),gen_random_uuid());
-SELECT essai.vrai(pg_temp.famille(3,'verifie') = 2 AND pg_temp.alertes(3,'paiement_rendu_et_compte') = 0, '4 : compte, la famille le sait');
+SELECT essai.vrai(pg_temp.famille(3,'verifie') = 2, '4 : compte, la famille le sait');
 SELECT essai.rembourser(id, 100, 'w3') FROM c WHERE n=3;
-SELECT essai.vrai(pg_temp.alertes(3,'paiement_rendu_et_compte') = 1, '4 : compte et rendu, la direction est prevenue');
-SELECT pg_temp.clore(3), private.pav_alerter(now() + interval '9 days');
-SELECT essai.vrai(pg_temp.alertes(3,'paiement_rendu_et_compte') = 1 AND pg_temp.famille(3,'verifie') = 2, '4 : regle, plus rien');
+SELECT essai.vrai(essai.solde(3) = 0, '4 : compte et rendu, la somme sort seule du solde');
+SELECT private.pav_alerter(now() + interval '9 days');
+SELECT essai.vrai(pg_temp.alertes(3,'paiement_rendu_et_compte') = 0 AND pg_temp.famille(3,'verifie') = 2, '4 : rien a reprendre, aucune alerte');
 -- Un remboursement refuse : le cas revient, l'alerte aussi
 SET LOCAL ROLE service_role;
 SELECT public.remboursement_echec_stripe('evt_re_w1','refund.failed','live','re_w1','pi_cs_w_1',100,'usd','failed','unknown');
