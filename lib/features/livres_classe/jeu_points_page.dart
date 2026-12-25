@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/accessibilite/effacement_barre_basse.dart'
+    show SansBarreBasse;
 import '../../core/domain/enums.dart' show InterfaceMode;
 import '../../core/i18n/strings.g.dart';
 import '../../core/livres_classe/jeu_points_donnees.g.dart';
@@ -165,13 +167,16 @@ class _JeuPointsPageEtat extends ConsumerState<JeuPointsPage> {
     );
     if (refuse || panne) return page;
     // La scene a ses couleurs, claires ou sombres : les boutons les suivent. Et
-    // ses tailles : elles viennent de l'ecran, la meme chose pour tous.
-    return Theme(
-      data: AppTheme.pour(
-        InterfaceMode.standard,
-        palette == AppPaletteJeu.nuit ? Brightness.dark : Brightness.light,
+    // ses tailles : elles viennent de l'ecran, la meme chose pour tous. Khadija
+    // et Bilal sont au bord du bas : la barre de l'application les couvrirait.
+    return SansBarreBasse(
+      child: Theme(
+        data: AppTheme.pour(
+          InterfaceMode.standard,
+          palette == AppPaletteJeu.nuit ? Brightness.dark : Brightness.light,
+        ),
+        child: page,
       ),
-      child: page,
     );
   }
 
