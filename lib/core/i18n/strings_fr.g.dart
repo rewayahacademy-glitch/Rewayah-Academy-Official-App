@@ -6798,6 +6798,9 @@ class Traductions$cartesEleve$fr {
 	/// fr: 'Les {total} sourates'
 	String sourates({required Object total}) => 'Les ${total} sourates';
 
+	/// fr: 'Les 17 sourates'
+	String get lesDixSept => 'Les 17 sourates';
+
 	/// fr: 'sur {total}'
 	String sur({required Object total}) => 'sur ${total}';
 
@@ -52721,8 +52724,11 @@ class Traductions$tuteur$accueil$etatCourt$fr {
 	/// fr: 'Dans {heures} h {minutes}'
 	String dansHeures({required Object heures, required Object minutes}) => 'Dans ${heures} h ${minutes}';
 
-	/// fr: 'Dans {jours} j'
-	String dansJours({required Object jours}) => 'Dans ${jours} j';
+	/// fr: '(one) {Dans {jours} j} (other) {Dans {jours} j}'
+	String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
+		one: 'Dans ${jours} j',
+		other: 'Dans ${jours} j',
+	);
 
 	/// fr: 'Séance prévue'
 	String get prevue => 'Séance prévue';

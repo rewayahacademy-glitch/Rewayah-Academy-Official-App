@@ -121,8 +121,8 @@ void main() {
       expect(ecran, isNot(contains('سورة الكافرون')));
     });
 
-    test('une etape renommee en francais reste nommee par son code ($l)', () {
-      LocaleSettings.setLocaleSync(langue);
+    test('une etape renommee en francais reste nommee par son code ($l)', () async {
+      await LocaleSettings.setLocale(langue);
       final MaProgression p =
           MaProgression.depuisJson(_reponse(renommee: true))!;
       final b = t.programmeBases;
@@ -135,8 +135,8 @@ void main() {
       expect(p.suivi!.etapeNomAffiche, p.cycle.first.nomAffiche);
     });
 
-    test('les sourates portent le nom de l application ($l)', () {
-      LocaleSettings.setLocaleSync(langue);
+    test('les sourates portent le nom de l application ($l)', () async {
+      await LocaleSettings.setLocale(langue);
       final MaProgression p = MaProgression.depuisJson(_reponse())!;
       expect(
         p.chemin.map((SourateDuChemin s) => s.nomAffiche),
@@ -149,8 +149,8 @@ void main() {
   }
 
   test('sans code, le nom traduit par son texte ; hors des bases, le nom du '
-      'serveur', () {
-    LocaleSettings.setLocaleSync(AppLocale.en);
+      'serveur', () async {
+    await LocaleSettings.setLocale(AppLocale.en);
     final Map<String, Object?> r = _reponse();
     (r['etape']! as Map<String, Object?>).remove('code');
     expect(

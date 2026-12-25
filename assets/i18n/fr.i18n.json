@@ -11617,7 +11617,10 @@
         "salleOuverte": "Salle ouverte",
         "dansMinutes": "Dans {minutes} min",
         "dansHeures": "Dans {heures} h {minutes}",
-        "dansJours": "Dans {jours} j",
+        "dansJours(param=jours)": {
+          "one": "Dans {jours} j",
+          "other": "Dans {jours} j"
+        },
         "prevue": "Séance prévue",
         "annulee": "Séance annulée",
         "nonTenue": "Séance non tenue",
@@ -23621,6 +23624,7 @@
     "cheminDe": "Le chemin {dePrenom}",
     "tonChemin": "Ton chemin",
     "sourates": "Les {total} sourates",
+    "lesDixSept": "Les 17 sourates",
     "sur": "sur {total}",
     "validees(param=n)": {
       "one": "{n} sourate validée",

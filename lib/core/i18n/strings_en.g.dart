@@ -3476,18 +3476,19 @@ class _Traductions$cartesEleve$en extends Traductions$cartesEleve$fr {
 	@override String get voir => 'View';
 	@override String get voirLecteur => 'View the last session';
 	@override String get premierCours => 'Your first class';
-	@override String premiereEtape({required Object etape}) => 'You start with the step “${etape}”.';
+	@override String premiereEtape({required Object etape}) => 'You start with the stage “${etape}”.';
 	@override String get votreChemin => 'Your journey';
 	@override String cheminDe({required Object dePrenom}) => '${dePrenom}\'s journey';
 	@override String get tonChemin => 'Your journey';
 	@override String sourates({required Object total}) => 'The ${total} surahs';
+	@override String get lesDixSept => 'The 17 surahs';
 	@override String sur({required Object total}) => 'of ${total}';
 	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} surah completed',
 		other: '${n} surahs completed',
 	);
 	@override String prochaine({required Object sourate}) => 'Next: ${sourate}';
-	@override String etapeSur({required Object n, required Object total}) => 'Step ${n} of ${total}';
+	@override String etapeSur({required Object n, required Object total}) => 'Stage ${n} of ${total}';
 	@override String ensuite({required Object etape}) => 'Then: ${etape}';
 	@override String get tesSourates => 'Your surahs';
 	@override String tuAsValide({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -25666,7 +25667,10 @@ class _Traductions$tuteur$accueil$etatCourt$en extends Traductions$tuteur$accuei
 	@override String get salleOuverte => 'Room open';
 	@override String dansMinutes({required Object minutes}) => 'In ${minutes} min';
 	@override String dansHeures({required Object heures, required Object minutes}) => 'In ${heures} h ${minutes}';
-	@override String dansJours({required Object jours}) => 'In ${jours} d';
+	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
+		one: 'In ${jours} d',
+		other: 'In ${jours} d',
+	);
 	@override String get prevue => 'Session planned';
 	@override String get annulee => 'Session cancelled';
 	@override String get nonTenue => 'Session not held';

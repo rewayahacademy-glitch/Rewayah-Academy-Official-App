@@ -190,7 +190,9 @@ class _Sourates extends StatelessWidget {
       children: <Widget>[
         _Tete(
           surtitre: surtitre,
-          titre: c.sourates(total: chemin.length),
+          titre: chemin.length == 17
+              ? c.lesDixSept
+              : c.sourates(total: chemin.length),
           nombre: ExcludeSemantics(
             child: Text.rich(
               TextSpan(

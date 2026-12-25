@@ -3600,7 +3600,14 @@
         "salleOuverte": "القاعة مفتوحة",
         "dansMinutes": "بعد ⁨{minutes}⁩ د",
         "dansHeures": "بعد ⁨{heures}⁩ س ⁨{minutes}⁩ د",
-        "dansJours": "بعد ⁨{jours}⁩ ي",
+        "dansJours(param=jours)": {
+          "zero": "اليوم",
+          "one": "بعد يوم",
+          "two": "بعد يومين",
+          "few": "بعد ⁨{jours}⁩ أيام",
+          "many": "بعد ⁨{jours}⁩ يومًا",
+          "other": "بعد ⁨{jours}⁩ يوم"
+        },
         "prevue": "حصة مقررة",
         "annulee": "حصة ملغاة",
         "nonTenue": "حصة لم تُعقد",
@@ -24937,6 +24944,7 @@
     "cheminDe": "مسيرة ⁨{dePrenom}⁩",
     "tonChemin": "مسيرتك",
     "sourates": "مجموع السور: \u2068{total}\u2069",
+    "lesDixSept": "السور السبع عشرة",
     "sur": "من ⁨{total}⁩",
     "validees(param=n)": {
       "zero": "لم تُعتمد أي سورة بعد",

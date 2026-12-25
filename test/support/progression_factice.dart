@@ -35,6 +35,7 @@ MaProgression progressionFactice({
   required int validees,
   int rang = 3,
   int? page = 602,
+  bool nomsBruts = false,
 }) => MaProgression.depuisJson(<String, Object?>{
   'etape': <String, Object?>{
     'code': 'BASES-${rang + 1}',
@@ -65,7 +66,8 @@ MaProgression progressionFactice({
         <String, Object?>{
           'ordre': i + 1,
           'numero': s.$1,
-          'nom': s.$2,
+          // Le nom que la production donne vraiment a la premiere sourate.
+          'nom': nomsBruts && s.$1 == 1 ? 'Al-Faatiha' : s.$2,
           'nom_arabe': s.$3,
           'validee': i < validees,
         },

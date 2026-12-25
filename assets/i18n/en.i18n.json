@@ -11623,7 +11623,10 @@
         "salleOuverte": "Room open",
         "dansMinutes": "In {minutes} min",
         "dansHeures": "In {heures} h {minutes}",
-        "dansJours": "In {jours} d",
+        "dansJours(param=jours)": {
+          "one": "In {jours} d",
+          "other": "In {jours} d"
+        },
         "prevue": "Session planned",
         "annulee": "Session cancelled",
         "nonTenue": "Session not held",
@@ -23628,18 +23631,19 @@
     "voir": "View",
     "voirLecteur": "View the last session",
     "premierCours": "Your first class",
-    "premiereEtape": "You start with the step “{etape}”.",
+    "premiereEtape": "You start with the stage “{etape}”.",
     "votreChemin": "Your journey",
     "cheminDe": "{dePrenom}'s journey",
     "tonChemin": "Your journey",
     "sourates": "The {total} surahs",
+    "lesDixSept": "The 17 surahs",
     "sur": "of {total}",
     "validees(param=n)": {
       "one": "{n} surah completed",
       "other": "{n} surahs completed"
     },
     "prochaine": "Next: {sourate}",
-    "etapeSur": "Step {n} of {total}",
+    "etapeSur": "Stage {n} of {total}",
     "ensuite": "Then: {etape}",
     "tesSourates": "Your surahs",
     "tuAsValide(param=n)": {

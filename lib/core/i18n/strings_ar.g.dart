@@ -3592,6 +3592,7 @@ class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
 	@override String cheminDe({required Object dePrenom}) => 'مسيرة ⁨${dePrenom}⁩';
 	@override String get tonChemin => 'مسيرتك';
 	@override String sourates({required Object total}) => 'مجموع السور: ⁨${total}⁩';
+	@override String get lesDixSept => 'السور السبع عشرة';
 	@override String sur({required Object total}) => 'من ⁨${total}⁩';
 	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لم تُعتمد أي سورة بعد',
@@ -21540,7 +21541,14 @@ class _Traductions$tuteur$accueil$etatCourt$ar extends Traductions$tuteur$accuei
 	@override String get salleOuverte => 'القاعة مفتوحة';
 	@override String dansMinutes({required Object minutes}) => 'بعد ⁨${minutes}⁩ د';
 	@override String dansHeures({required Object heures, required Object minutes}) => 'بعد ⁨${heures}⁩ س ⁨${minutes}⁩ د';
-	@override String dansJours({required Object jours}) => 'بعد ⁨${jours}⁩ ي';
+	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(jours,
+		zero: 'اليوم',
+		one: 'بعد يوم',
+		two: 'بعد يومين',
+		few: 'بعد ⁨${jours}⁩ أيام',
+		many: 'بعد ⁨${jours}⁩ يومًا',
+		other: 'بعد ⁨${jours}⁩ يوم',
+	);
 	@override String get prevue => 'حصة مقررة';
 	@override String get annulee => 'حصة ملغاة';
 	@override String get nonTenue => 'حصة لم تُعقد';

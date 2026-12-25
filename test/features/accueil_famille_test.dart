@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/capacites/consentements_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart'
     show CompteRenduFamille, EtatCompteRendu;
+import 'package:rewayah_academy/core/coran/noms_sourates.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/classes_attente_foyer.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
@@ -1519,6 +1520,41 @@ void main() {
       expect(find.text(t.cartesEleve.reviser), findsOneWidget);
     });
 
+    for (final AppLocale langue in <AppLocale>[
+      AppLocale.fr,
+      AppLocale.en,
+      AppLocale.ar,
+    ]) {
+      testWidgets('sous « Page 1 », la sourate porte le nom de l application, '
+          'jamais celui du serveur (${langue.languageCode})', (
+        WidgetTester tester,
+      ) async {
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        await _monter(
+          tester,
+          depart: Routes.tuteurAccueil,
+          autres: <Override>[
+            maProgressionProvider(_a1).overrideWith(
+              (Ref _) async => progressionFactice(
+                validees: 0,
+                rang: 0,
+                page: 1,
+                nomsBruts: true,
+              ),
+            ),
+          ],
+        );
+        // En arabe, la carte isole ces deux mots du sens de l'ecran.
+        expect(
+          find.textContaining(t.cartesEleve.page(page: 1)),
+          findsOneWidget,
+        );
+        expect(find.textContaining(nomDeSourate(1)), findsOneWidget);
+        expect(find.textContaining('Al-Faatiha'), findsNothing);
+      });
+    }
+
     testWidgets('« Reviser » ouvre le travail donne', (
       WidgetTester tester,
     ) async {
@@ -1729,6 +1765,50 @@ void main() {
             1,
           );
           expect(lignes(tester, t.tuteur.accueil.etatCourt.aucune), 1);
+        });
+      }
+    }
+  });
+
+  group('En arabe, les jours du selecteur s ecrivent en toutes lettres', () {
+    setUpAll(chargerPolicesDuDepot);
+
+    for (final double echelle in const <double>[1, 2]) {
+      for (final (int jours, String mot) in const <(int, String)>[
+        (1, 'يوم'),
+        (2, 'يومين'),
+        (3, 'أيام'),
+        (11, 'يومًا'),
+      ]) {
+        testWidgets('320 px, texte x$echelle, $jours : aucun mot coupe', (
+          WidgetTester tester,
+        ) async {
+          addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+          await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+          await _monter(
+            tester,
+            depart: Routes.tuteurAccueil,
+            taille: const Size(320, 3000),
+            echelle: echelle,
+            direction: TextDirection.rtl,
+            seances: <SeanceFamille>[
+              _prochaine(avant: Duration(days: jours, hours: 2)),
+            ],
+          );
+          expect(tester.takeException(), isNull);
+          final Finder selecteur = find.byType(SelecteurProfils);
+          final Finder etat = find.descendant(
+            of: selecteur,
+            matching: find.textContaining(mot),
+          );
+          expect(etat, findsOneWidget);
+          final Rect zone = tester.getRect(etat);
+          expect(zone.left, greaterThanOrEqualTo(0));
+          expect(zone.right, lessThanOrEqualTo(320));
+          verifierAucunMotCoupe(tester, selecteur);
+          if (dossierCapture != null) {
+            await capturerVue(tester, 'jours-ar-320-x${echelle.toInt()}-$jours');
+          }
         });
       }
     }
