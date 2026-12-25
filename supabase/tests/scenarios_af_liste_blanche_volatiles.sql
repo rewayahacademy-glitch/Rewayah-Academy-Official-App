@@ -334,6 +334,11 @@ declare
     'controleur_fil_de_mission(uuid)',
     'controleur_lister_fils()',
     'controleur_lister_rapports()',
+    -- LISTES-SANS-FIN (25/12/2026) : les memes lectures, vingt a la fois. Qui peut appeler : la direction, ou un controleur dont la
+    -- capacite court, connectes en deux etapes (private.b12_exiger_lecture). Ce qu'elles ecrivent : une ligne du journal d'acces
+    -- (log_sensitive_access), comme les deux d'avant. Relues par l'agent.
+    'controleur_fils_page(text,integer)',
+    'controleur_rapports_page(timestamp with time zone,text,text,uuid,text,integer)',
     'creer_classe_depuis_regroupement(uuid,uuid,text)',
     'creer_code_appairage(uuid)',
     'creer_groupe(uuid,text,text,smallint,smallint,smallint,text,smallint)',

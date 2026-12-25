@@ -59,6 +59,7 @@ scenarios_complement_et_formats.sql
 scenarios_complement_salle_examen.sql
 scenarios_contact_compte_admin.sql
 scenarios_contact_direction_enseignant.sql
+scenarios_controleur_par_pages.sql
 scenarios_corriger_sourate.sql
 scenarios_deplacer_entretien.sql
 scenarios_depot_direct.sql
