@@ -61,10 +61,10 @@ $v21$;
 
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
 -- FAC-C-DATE : les versions publiees apres v2.1.0 (v2.2.0 du 1er decembre 2026, v2.3.0 du 1er janvier 2027) passent aux
--- jours qui viennent, dans leur ordre, AVANT les deplacements de v1.0.0 et v2.0.0 (date_effet unique : en mars, v2.0.0
--- -> il y a 3 mois = le 1er decembre, la date de v2.2.0) : aucune ne regit. Un premier pas au siecle suivant : l'unicite se
--- verifie ligne par ligne, et le 31 decembre « demain » est la date de v2.3.0.
-UPDATE public.politiques_commerciales SET date_effet = date_effet + 36500 WHERE version NOT IN ('v1.0.0', 'v2.0.0', 'v2.1.0');
+-- jours qui viennent, dans leur ordre : aucune ne regit. Toutes les versions font d'abord un pas au siecle suivant : une
+-- date ne sert qu'une fois, et les dates visees sont deja prises certains jours (le 31 decembre, « demain » est la date de
+-- v2.3.0 ; en mars, « il y a trois mois » celle de v2.2.0 ; en mai, « il y a six mois » celle de v2.0.0).
+UPDATE public.politiques_commerciales SET date_effet = date_effet + 36500;
 UPDATE public.politiques_commerciales p
    SET date_effet = private.fac_aujourdhui() + 1
                     + (SELECT count(*)::int FROM public.politiques_commerciales q
