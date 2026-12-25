@@ -26,19 +26,42 @@ const Size ordinateur = Size(1280, 800);
 /// Le grand ordinateur.
 const Size grandOrdinateur = Size(1440, 900);
 
-/// Le clavier de [hauteur] s'ouvre, d'un coup (un navigateur peut ne le dire
-/// qu'une fois ouvert) ou [parPas] ; la page a ensuite le temps de se poser.
+/// Comment le clavier d'un appareil s'ouvre.
+enum OuvertureClavier {
+  /// Un navigateur peut ne le dire qu'une fois ouvert.
+  dUnCoup('d un coup'),
+
+  /// Sa hauteur grandit d'image en image.
+  parPas('par pas'),
+
+  /// D'un coup, sur un appareil qui met une demi-seconde a rendre l'image du
+  /// changement, puis 120 ms chacune des suivantes.
+  surUnAppareilLent('sur un appareil lent');
+
+  const OuvertureClavier(this.libelle);
+
+  /// Pour le nom d'un essai.
+  final String libelle;
+}
+
+/// Le clavier de [hauteur] s'ouvre ; la page a ensuite le temps de se poser.
 Future<void> ouvrirClavier(
   WidgetTester tester,
   double hauteur, {
-  bool parPas = false,
+  OuvertureClavier ouverture = OuvertureClavier.dUnCoup,
 }) async {
   addTearDown(tester.view.resetViewInsets);
-  for (int image = 1; image <= 48; image++) {
+  final bool lent = ouverture == OuvertureClavier.surUnAppareilLent;
+  int temps = 0;
+  for (int rang = 1; temps < 1500; rang++) {
     tester.view.viewInsets = FakeViewPadding(
-      bottom: parPas ? hauteur * math.min(image, 8) / 8 : hauteur,
+      bottom: ouverture == OuvertureClavier.parPas
+          ? hauteur * math.min(rang, 8) / 8
+          : hauteur,
     );
-    await tester.pump(const Duration(milliseconds: 16));
+    final int image = lent ? (rang == 2 ? 500 : 120) : 16;
+    await tester.pump(Duration(milliseconds: image));
+    temps += image;
   }
 }
 

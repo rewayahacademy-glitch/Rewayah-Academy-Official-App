@@ -216,16 +216,14 @@ void main() {
         (Size(932, 430), 210),
         (tabletteCouchee, 400),
       ]) {
-        for (final (double echelle, bool parPas) in const <(double, bool)>[
-          (1, false),
-          (1, true),
-          (1.5, false),
-          (1.5, true),
-          (2, false),
-          (2, true),
-        ]) {
+        for (final (double echelle, OuvertureClavier ouverture)
+            in <(double, OuvertureClavier)>[
+              for (final double echelle in <double>[1, 1.5, 2])
+                for (final OuvertureClavier o in OuvertureClavier.values)
+                  (echelle, o),
+            ]) {
           testWidgets('$taille, texte x $echelle : le champ se voit au-dessus '
-              'du clavier, ouvert ${parPas ? 'par pas' : 'd un coup'}', (
+              'du clavier, ouvert ${ouverture.libelle}', (
             WidgetTester tester,
           ) async {
             await monterMessagesPour(
@@ -239,7 +237,7 @@ void main() {
             await tester.pump();
             await tester.tap(champ);
             await tester.pump();
-            await ouvrirClavier(tester, clavier, parPas: parPas);
+            await ouvrirClavier(tester, clavier, ouverture: ouverture);
 
             final Rect vu = tester.getRect(champ);
             expect(vu.top, greaterThanOrEqualTo(0));

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
 
-import '../support/ecrans_larges.dart' show ouvrirClavier;
+import '../support/ecrans_larges.dart' show OuvertureClavier, ouvrirClavier;
 import '../support/harnais.dart';
 
 /// Sur telephone a 200 % de texte, la tete de `PageShell` defile avec le corps.
@@ -621,8 +621,9 @@ void main() {
     const Size couche = Size(740, 360);
     const double clavier = 180;
 
-    /// Une ligne fixe, des messages, et le champ au bout de la liste.
-    Future<void> ecrire(WidgetTester tester, {bool parPas = false}) async {
+    /// Une ligne fixe, des messages, et le champ au bout de la liste : on le
+    /// touche.
+    Future<void> toucherLeChamp(WidgetTester tester) async {
       vue(tester, couche, EdgeInsets.zero);
       final ScrollController fil = ScrollController();
       addTearDown(fil.dispose);
@@ -656,15 +657,22 @@ void main() {
       await tester.pump();
       await tester.tap(find.byType(TextField));
       await tester.pump();
-      await ouvrirClavier(tester, clavier, parPas: parPas);
     }
 
-    for (final bool parPas in <bool>[false, true]) {
+    Future<void> ecrire(
+      WidgetTester tester, {
+      OuvertureClavier ouverture = OuvertureClavier.dUnCoup,
+    }) async {
+      await toucherLeChamp(tester);
+      await ouvrirClavier(tester, clavier, ouverture: ouverture);
+    }
+
+    for (final OuvertureClavier ouverture in OuvertureClavier.values) {
       testWidgets(
-        '${parPas ? 'par pas' : 'd un coup'} : le champ ou l on ecrit '
-        'se voit au-dessus de lui',
+        '${ouverture.libelle} : le champ ou l on ecrit se voit au-dessus '
+        'de lui',
         (WidgetTester tester) async {
-          await ecrire(tester, parPas: parPas);
+          await ecrire(tester, ouverture: ouverture);
           expect(defileurPage(tester).maxScrollExtent, greaterThan(0));
           final Rect champ = tester.getRect(find.byType(TextField));
           expect(champ.top, greaterThanOrEqualTo(0));
@@ -685,5 +693,48 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(page.pixels, 0);
     });
+
+    testWidgets('posee, la page ne bouge plus d elle-meme', (
+      WidgetTester tester,
+    ) async {
+      await toucherLeChamp(tester);
+      addTearDown(tester.view.resetViewInsets);
+      tester.view.viewInsets = const FakeViewPadding(bottom: clavier);
+      // Comme un appareil : une image seulement quand la page en demande une.
+      await tester.pumpAndSettle(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 420));
+      final ScrollPosition page = defileurPage(tester);
+      expect(page.pixels, greaterThan(0));
+      page.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(page.pixels, 0);
+    });
+
+    testWidgets(
+      'le doigt qui fait defiler pendant qu il s ouvre garde la main',
+      (WidgetTester tester) async {
+        await toucherLeChamp(tester);
+        addTearDown(tester.view.resetViewInsets);
+        tester.view.viewInsets = const FakeViewPadding(bottom: clavier);
+        for (int i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        final ScrollPosition page = defileurPage(tester);
+        final double champVu = page.pixels;
+        expect(champVu, greaterThan(0));
+        final TestGesture doigt = await tester.startGesture(
+          tester.getCenter(find.text('Bilal Test')),
+        );
+        for (int i = 0; i < 6; i++) {
+          await doigt.moveBy(const Offset(0, 10));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        final double sousLeDoigt = page.pixels;
+        expect(sousLeDoigt, lessThan(champVu));
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(page.pixels, sousLeDoigt);
+        await doigt.up();
+      },
+    );
   });
 }

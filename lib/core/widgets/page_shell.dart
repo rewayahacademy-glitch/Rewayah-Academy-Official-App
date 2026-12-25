@@ -1092,8 +1092,11 @@ class _BasculeState extends State<_Bascule> {
     setState(() => _vueForcee = courante);
   }
 
-  /// L'image ou le suivi du champ a commence ; nul a chaque demande.
-  Duration? _debutSuivi;
+  static const int _imagesAuMoins = 4;
+
+  /// Les images du suivi du champ, et l'heure de la premiere.
+  int _imagesSuivies = 0;
+  Duration _debutSuivi = Duration.zero;
 
   /// Vrai quand la fin de l'image montrera le champ.
   bool _suiviDemande = false;
@@ -1102,11 +1105,12 @@ class _BasculeState extends State<_Bascule> {
   /// une fois le champ ou l'on ecrit ; mais, sur un telephone couche, la page
   /// change encore de forme aux images suivantes (sa tete se met a defiler, son
   /// corps recoit ce qui lui manque, la liste revient a sa fin) et le laissait
-  /// sous le clavier. Il se montre donc jusqu'a ce qu'elle soit posee,
-  /// [AppMouvement.plafond] au plus ; ensuite, elle ne bouge plus que sous le
-  /// doigt.
+  /// sous le clavier. Il se montre donc jusqu'a ce qu'elle soit posee :
+  /// [AppMouvement.plafond], et [_imagesAuMoins], car un appareil lent peut
+  /// mettre plus longtemps a rendre la premiere. Ensuite, et des que le doigt
+  /// fait defiler, la page ne bouge plus que sous lui.
   void _suivreLeChamp() {
-    _debutSuivi = null;
+    _imagesSuivies = 0;
     if (_suiviDemande) return;
     _suiviDemande = true;
     SchedulerBinding.instance.addPostFrameCallback(_montrerLeChamp);
@@ -1114,8 +1118,13 @@ class _BasculeState extends State<_Bascule> {
 
   void _montrerLeChamp(Duration image) {
     _suiviDemande = false;
-    final Duration debut = _debutSuivi ??= image;
-    if (!mounted || image - debut > AppMouvement.plafond) return;
+    if (_imagesSuivies == 0) _debutSuivi = image;
+    _imagesSuivies++;
+    if (!mounted ||
+        _imagesSuivies > _imagesAuMoins &&
+            image - _debutSuivi > AppMouvement.plafond) {
+      return;
+    }
     final EditableTextState? champ = FocusManager.instance.primaryFocus?.context
         ?.findAncestorStateOfType<EditableTextState>();
     if (champ == null ||
@@ -1124,6 +1133,25 @@ class _BasculeState extends State<_Bascule> {
     }
     final TextSelection curseur = champ.textEditingValue.selection;
     if (!curseur.isValid) return;
+    // Une liste laissee au-dela de sa fin y revient d'un coup : en y glissant,
+    // elle emportait le champ sous le clavier.
+    for (
+      ScrollableState? zone = Scrollable.maybeOf(champ.context);
+      zone != null;
+      zone = Scrollable.maybeOf(zone.context)
+    ) {
+      final ScrollPosition position = zone.position;
+      if (position.userScrollDirection != ScrollDirection.idle) return;
+      if (position.hasContentDimensions && position.outOfRange) {
+        position.jumpTo(
+          clampDouble(
+            position.pixels,
+            position.minScrollExtent,
+            position.maxScrollExtent,
+          ),
+        );
+      }
+    }
     final RenderEditable rendu = champ.renderEditable;
     // Deja a l'ecran, avec son air : rien ne bouge.
     rendu.showOnScreen(
