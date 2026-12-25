@@ -2370,7 +2370,7 @@
      "id": "s4",
      "title": "Your child’s information",
      "paragraphs": [
-      "A child’s information is never public, and other families cannot see it.",
+      "A child’s information is never public. Other families do not see it, except in class, where the other students see your child’s first name and photo, and their live video when they are reciting or have the floor.",
       "The student’s personal code stays on their device.",
       "See also our Privacy page."
      ]
@@ -2639,7 +2639,7 @@
    "title": "Privacy | Rewayah Academy",
    "description": "What information Rewayah Academy keeps, why, and your rights.",
    "h1": "Privacy",
-   "intro": "Version 2026-11-v2, dated 20 November 2026. We keep only what we need to run the classes. Here is what we keep, why, and how you stay in control of it.",
+   "intro": "Version 2026-11-v2, dated 20 November 2026. We keep only what we need for enrolment and classes. Here is what we keep, why, and how you stay in control of it.",
    "sections": [
     {
      "id": "s1",
@@ -2664,11 +2664,18 @@
       "For a student: date of birth, which we use to choose the right plan and the rules that apply to minors.",
       "For a child: a photo, which the app asks for before you send the class request. The child’s teacher, classmates and household can see it, and so can we.",
       "Optional: phone number, address, level, preferred times and, for an adult, a photo.",
+      "When you enrol: the steps you go through, and the shared link that brought you here, if there is one (see Cookies).",
       "During classes: attendance, the class logbook and the student’s progress.",
       "For payment: the months paid for and the invoices. The payment itself goes through a payment provider.",
       "For a teacher: an identity document, kept separately in a private space.",
       "Your consents: the version of each document you accepted, and the date.",
       "Technical error reports, with no screenshot, no name and no identity details."
+     ],
+     "links": [
+      {
+       "label": "Cookies",
+       "href": "/fr/legal/cookies"
+      }
      ]
     },
     {
@@ -2680,6 +2687,7 @@
       "To invoice the classes.",
       "To protect students and check the quality of sessions.",
       "To fix faults.",
+      "To see where enrolment gets stuck, so that we can make it simpler.",
       "To answer your messages faster, with the help of an AI assistant (see “Who sees what”)."
      ]
     },
@@ -2687,7 +2695,8 @@
      "id": "s4",
      "title": "Who sees what",
      "paragraphs": [
-      "A family sees only its own information. A child’s information is never public and is never shown to other families.",
+      "No family has access to another family’s file. A child’s information is never public. Other families do not see it, except in class, where students see one another’s first names and photos, and the live video of whoever is reciting or has the floor. A parent who sits in on their child’s session also hears the other students who speak.",
+      "Families and students can see each teacher’s profile on the “Our teachers” page in the app: first name, last initial, photo, bio, languages, the country of their time zone, Quranic background, the ages they teach and their experience with beginners. A candidate’s profile appears there once they have added a photo.",
       "Teachers see their own students and Classes. We see what we need to handle enrolments, Classes and payments. These access rights are enforced on the server.",
       "A quality reviewer may attend sessions. Access to sensitive information is logged.",
       "An AI assistant, called Praxis, helps us answer families and candidates in the app’s messaging. Its profile states that it is an AI. It reads your application and your messages, but not your contact details, your identity document, your photo or the details we use to pay you. It may write to you, ask about your background and how you teach, and prepare an opinion for us. We make every decision on your application ourselves. The assistant does not read any conversation that includes a child, any identity document or any payment information. It never writes to a child and never sends emails. We are responsible for it and can stop it at any time."
@@ -2779,16 +2788,19 @@
       "Your sign-in session.",
       "Your display preferences, such as language and theme.",
       "A small cache, which you can clear.",
+      "The answers from an enrolment you have started, so that you can pick it up where you left off.",
       "On a student’s device, their personal code, which never leaves the device.",
       "The app needs these to work."
      ]
     },
     {
      "id": "s3",
-     "title": "What we do not use",
+     "title": "What we count",
      "paragraphs": [
-      "Neither the app nor the website uses advertising cookies or audience measurement tools.",
-      "We count only one thing: when you arrive through a link we have shared, that link gets one more visit. We do not record your name, your address or your device. Your browser remembers the link for 30 days so that, if you enrol, we know how you heard about us."
+      "The links we share: when you arrive through one of them, we count one visit, then one click if you go on to enrol. Your browser remembers the link for 30 days. If you enrol, this tells us how you heard about us.",
+      "The steps of enrolment: the app notes the steps you go through, the language of the screen and the kind of browser, with a random number kept on your device. Once you have an account, those steps are linked to it. This shows us where enrolment gets stuck.",
+      "In these counts, we never note your name, your address or anything you type.",
+      "We use no advertising cookies and no measurement tool from another company."
      ]
     },
     {

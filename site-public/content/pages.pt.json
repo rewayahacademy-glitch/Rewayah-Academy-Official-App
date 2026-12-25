@@ -2370,7 +2370,7 @@
      "id": "s4",
      "title": "As informações da criança",
      "paragraphs": [
-      "As informações de uma criança não são públicas, e as outras famílias não as podem ver.",
+      "As informações de uma criança nunca são públicas. As outras famílias não as veem, exceto na sua turma: aí, os outros alunos veem o seu primeiro nome e a sua fotografia, e a sua imagem quando recita ou tem a palavra.",
       "O código pessoal do aluno fica guardado no aparelho dele.",
       "Veja também a página Privacidade."
      ]
@@ -2639,7 +2639,7 @@
    "title": "Privacidade | Rewayah Academy",
    "description": "Que informações a Rewayah Academy guarda, porquê, e os seus direitos.",
    "h1": "Privacidade",
-   "intro": "Versão 2026-11-v2, de 20 de novembro de 2026. Só guardamos o que é preciso para dar as aulas. Aqui dizemos o que guardamos, porquê, e como o pode controlar.",
+   "intro": "Versão 2026-11-v2, de 20 de novembro de 2026. Só guardamos o que é preciso para a inscrição e para as aulas. Aqui dizemos o que guardamos, porquê, e como o pode controlar.",
    "sections": [
     {
      "id": "s1",
@@ -2664,11 +2664,18 @@
       "De um aluno: a data de nascimento, que usamos para escolher a modalidade certa e as regras próprias dos menores.",
       "De um menor: uma fotografia, que a aplicação pede antes do envio do pedido de turma. É vista pelo professor, pelos colegas de turma, pela família e pela direção.",
       "Facultativo: telefone, morada, nível, preferências de horário e, no caso de um adulto, a fotografia.",
+      "Na inscrição: os passos por que passa e, se existir, o link partilhado através do qual chegou (ver Cookies e dados locais).",
       "Durante as aulas: a presença, o caderno de acompanhamento e os progressos do aluno.",
       "Para pagar: os meses pagos e as faturas. O pagamento em si é feito através de um prestador de serviços de pagamento.",
       "Para um professor: um documento de identificação, guardado à parte num espaço privado.",
       "Os seus consentimentos: a versão de cada texto aceite e a data.",
       "Relatórios de erros técnicos, sem captura de ecrã, sem nome e sem identidade."
+     ],
+     "links": [
+      {
+       "label": "Cookies e dados locais",
+       "href": "/fr/legal/cookies"
+      }
      ]
     },
     {
@@ -2680,6 +2687,7 @@
       "Faturar as aulas.",
       "Proteger os alunos e controlar a qualidade das sessões.",
       "Reparar as avarias.",
+      "Ver onde a inscrição fica bloqueada, para a simplificar.",
       "Responder mais depressa às suas mensagens, com a ajuda de um assistente digital (ver «Quem vê o quê»)."
      ]
     },
@@ -2687,7 +2695,8 @@
      "id": "s4",
      "title": "Quem vê o quê",
      "paragraphs": [
-      "Uma família só vê as suas próprias informações. As informações de uma criança nunca são públicas e nunca são mostradas às outras famílias.",
+      "Nenhuma família tem acesso ao processo de outra. As informações de uma criança nunca são públicas. As outras famílias não as veem, exceto na sua turma: aí, os alunos veem o primeiro nome e a fotografia dos colegas, e a imagem de quem recita ou tem a palavra. O pai ou a mãe que assiste à sessão do filho ouve também os outros alunos que falam.",
+      "As famílias e os alunos veem a ficha de cada professor na aplicação, na página dos professores: primeiro nome, inicial do apelido, fotografia, apresentação, línguas, país do seu fuso horário, percurso corânico, faixas etárias com que trabalha e experiência com principiantes. A ficha de um candidato aparece aí assim que a fotografia é acrescentada.",
       "O professor vê os seus alunos e as suas Turmas. A direção vê o que é necessário para gerir as inscrições, as Turmas e os pagamentos. Estes acessos são definidos do lado do servidor.",
       "Um responsável pelo controlo de qualidade pode assistir às sessões. Os acessos a informações sensíveis ficam registados.",
       "Um assistente digital chamado Praxis ajuda a academia a responder às famílias e aos candidatos nas mensagens da aplicação. O perfil do Praxis indica que se trata de uma inteligência artificial. O Praxis lê a sua candidatura e as suas mensagens, mas não os seus contactos, o seu documento de identificação, a sua fotografia nem os seus dados de pagamento. O assistente pode escrever-lhe, fazer-lhe perguntas sobre o seu percurso e a sua forma de ensinar, e preparar um parecer para a direção. Quem decide sobre a sua candidatura é sempre a direção. O Praxis não lê nenhuma conversa em que participe uma criança, nem documentos de identificação, nem pagamentos. Nunca escreve a uma criança e não envia e-mails. Trabalha sob a responsabilidade da direção, que o pode parar a qualquer momento."
@@ -2779,16 +2788,19 @@
       "O seu início de sessão na conta.",
       "As suas preferências de apresentação, como a língua e o tema.",
       "Uma cache limitada, que pode apagar.",
+      "As respostas de uma inscrição começada, para que a possa retomar.",
       "No aparelho de um aluno, o código pessoal desse aluno, que nunca sai do aparelho.",
       "A aplicação precisa deles para funcionar."
      ]
     },
     {
      "id": "s3",
-     "title": "O que não utilizamos",
+     "title": "O que contamos",
      "paragraphs": [
-      "Nem a aplicação nem o site usam cookies publicitários ou ferramentas de medição de audiências.",
-      "Só contamos uma coisa: quando chega através de um link que partilhámos, esse link soma mais uma visita. Não registamos o seu nome, nem o seu endereço, nem o seu aparelho. O seu navegador guarda esse link durante 30 dias para sabermos, se se inscrever, como nos conheceu."
+      "Os links que partilhamos: quando chega através de um deles, contamos uma visita e, se seguir para a inscrição, um clique. O seu navegador guarda esse link durante 30 dias. Se se inscrever, ficamos assim a saber como nos conheceu.",
+      "Os passos da inscrição: a aplicação regista os passos por que passa, a língua do ecrã e o tipo de navegador, com um número aleatório guardado no seu aparelho. Quando tem uma conta, esses passos ficam ligados a ela. Vemos assim onde a inscrição fica bloqueada.",
+      "Aí não registamos o seu nome, nem o seu endereço, nem o que escreve.",
+      "Não usamos cookies publicitários nem ferramentas de medição de outra empresa."
      ]
     },
     {

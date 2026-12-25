@@ -1,0 +1,353 @@
+{
+  "valeurs": {
+    "hebergeur": "Database and account sign-in: Supabase Inc. (supabase.com). App and web pages: Vercel Inc. (vercel.com). Domain name: Cloudflare, Inc. (cloudflare.com).",
+    "lieuxHebergement": "The database is hosted in Ireland, in the European Union. Other providers may process some information outside the United Kingdom; those transfers follow the protection rules set by law.",
+    "dureesConservation": "Account and profile: for as long as the account exists. When you ask us to delete the account, we wait 14 days in case you change your mind, then erase the name, email address and contact details. Invoices and payments: 6 years, as UK accounting law requires. A teacher's identity document: 90 days at most after it has been checked. Messages: for as long as the account exists; once the account is deleted, their author becomes anonymous.",
+    "droitApplicable": "These terms are governed by the law of England and Wales, and the courts of England and Wales have jurisdiction. If you are a consumer, you keep the protection of the mandatory rules of the country where you live.",
+    "confirmationConseil(param=jours)": {
+      "one": "Right to cancel: you can cancel within {jours} day of your first payment, without giving a reason. If classes started at your request during that time, you still owe the part already attended.",
+      "other": "Right to cancel: you can cancel within {jours} days of your first payment, without giving a reason. If classes started at your request during that time, you still owe the part already attended."
+    },
+    "confirmationConseilSansDuree": "Right to cancel: you can cancel during the cancellation period, which runs from your first payment, without giving a reason. Its length is set by the pricing policy in force (see the Prices page). If classes started at your request during that time, you still owe the part already attended.",
+    "remboursementModalites": "We make the refund to the payment method you used, within 14 days of your request."
+  },
+  "mentions": {
+    "titre": "Legal notice",
+    "resume": "Who operates Rewayah Academy and how to contact it.",
+    "intro": "Who runs Rewayah Academy, and how to reach us.",
+    "s1": {
+      "titre": "1. Who runs the service",
+      "blocs": [
+        "Rewayah Academy offers live Quran classes by video call. Each Class keeps the same students, the same weekly schedule and the same teacher."
+      ]
+    },
+    "s2": {
+      "titre": "2. How to reach us",
+      "blocs": [
+        "There is one address for any question about the service, about these documents or about your information."
+      ]
+    },
+    "s3": {
+      "titre": "3. Hosting and technical services",
+      "blocs": [
+        "We rely on technical providers for web hosting, the database and account sign-in, video for the sessions, private file storage and payments."
+      ]
+    },
+    "s4": {
+      "titre": "4. Our legal documents",
+      "blocs": [
+        "Every legal document shows its version and its date at the top of the page. When a document changes, the new version replaces the old one from the date shown."
+      ]
+    }
+  },
+  "conditions": {
+    "titre": "Terms of use and sale",
+    "resume": "The rules for using the service and for the sale of the courses.",
+    "intro": "These terms apply as soon as you create an account or enrol a student. Please read them in full: they are short.",
+    "s1": {
+      "titre": "1. The service",
+      "blocs": [
+        "Rewayah Academy offers live Quran classes by video call. Each student is placed in a Class: a small number of students, a fixed weekly schedule and one regular teacher.",
+        "There are two plans: the children's plan, for ages 6 to 17, and the adult plan, from age 18. No minor is placed in an adult Class.",
+        "Private lessons are for one student only, on request. Their length, frequency and price are confirmed in writing before you pay, and you pay once a teacher has been found.",
+        "For a Class, you choose the days and the time, then pay for the first month. The Class opens once enough students have enrolled. If it does not open, or if you withdraw your request before the first session, we refund the first month in full."
+      ]
+    },
+    "s2": {
+      "titre": "2. Your account and access",
+      "blocs": [
+        "A child is enrolled by an adult, their parent or guardian, who follows their progress and makes decisions for them. See Child protection.",
+        "You must give accurate information and keep your sign-in details to yourself. You join sessions through your account, never through a public link."
+      ]
+    },
+    "s3": {
+      "titre": "3. Sessions",
+      "blocs": [
+        "Sessions take place at a fixed time, with the same teacher. Attending, and being on time, is part of the commitment.",
+        "A session that is cut short counts as a full session if the student was present for long enough, so it is not refunded. A session cancelled by the academy or by the teacher is moved to another date.",
+        "A quality reviewer may attend sessions without being seen, and a class may be recorded. If recording becomes real, we shall tell you beforehand.",
+        "The parent may silently observe their child's session."
+      ]
+    },
+    "s4": {
+      "titre": "4. Prices and payment",
+      "blocs": [
+        "Prices are shown on the Prices page, and in the app when you choose a plan. They are in US dollars. No tax is currently added, so the price you see is the price you pay. If tax ever has to be added in your country, we will show it before you pay.",
+        "Each month is a separate purchase: you pay for it yourself in the app. The system works out any discounts on your family's invoice.",
+        "Payments are handled by a payment provider.",
+        "There is no free trial. During the cancellation period, which runs from your first payment, we refund what you paid, less the price of the sessions already attended (see Cancellations and refunds).",
+        "Without payment, the student can no longer access sessions or resources. Their account stays open, so you can see their profile and history, and pay.",
+        "For stopping, refunds and late payment, see Cancellations and refunds."
+      ]
+    },
+    "s5": {
+      "titre": "5. Respect in sessions",
+      "blocs": [
+        "Everyone must treat the teacher and the other students with respect, in what they say and in what they do."
+      ]
+    },
+    "s6": {
+      "titre": "6. Your information",
+      "blocs": [
+        "The Privacy page explains how we use your information."
+      ]
+    },
+    "s7": {
+      "titre": "7. Governing law",
+      "blocs": [
+        "This part says which law applies and which courts have jurisdiction."
+      ]
+    }
+  },
+  "annulation": {
+    "titre": "Cancellations and refunds",
+    "resume": "Stopping, being refunded, and what happens if a payment does not arrive.",
+    "intro": "You can stop whenever you like. Here is what we refund, what we do not, and what happens if a payment does not arrive.",
+    "s1": {
+      "titre": "1. The cancellation period",
+      "delai(param=jours)": {
+        "one": "The cancellation period is {jours} day from your first payment, as set by the pricing policy in force (see the Prices page).",
+        "other": "The cancellation period is {jours} days from your first payment, as set by the pricing policy in force (see the Prices page)."
+      },
+      "delaiSansDuree": "The cancellation period runs from your first payment. Its length is set by the pricing policy in force (see the Prices page).",
+      "blocs": [
+        "There is no free trial. Instead, you can stop during the cancellation period if the class is not right for you.",
+        "During that period, we refund what you paid, less the price of the sessions already attended.",
+        "Once the cancellation period is over, any month that has started is payable."
+      ]
+    },
+    "s2": {
+      "titre": "2. Stopping your classes",
+      "blocs": [
+        "You can stop whenever you like, without giving a reason and at no cost. Classes continue until the end of the month you have already paid for.",
+        "If you paid several months in advance, you still have the right to stop after the cancellation period. The months that have started are charged at the normal monthly price, and we refund the rest.",
+        "If you join partway through a month, you pay only for the sessions left in that month."
+      ]
+    },
+    "s3": {
+      "titre": "3. Absences and cancelled sessions",
+      "blocs": [
+        "A missed session is not refunded, because the student's place in the Class stays reserved.",
+        "A session cancelled by the academy or by the teacher is moved to another date; once the cancellation period is over, it is not refunded. If the family chooses to stop before that date, the session is neither moved nor refunded.",
+        "If the Class does not open, or if you withdraw your request before the first session, we refund the first month in full."
+      ]
+    },
+    "s4": {
+      "titre": "4. Late payment",
+      "blocs": [
+        "Before the month begins, we send you automatic reminders.",
+        "If the month has not been paid for, the student can still attend for the first few days, then access to sessions stops.",
+        "If payment still does not arrive, access to sessions and resources is suspended. Your account stays open so that you can see the student's profile and history, and pay. We hold the place for a while.",
+        "After that, the place goes to the waiting list. The student can still come back, in a new Class, with no extra fee.",
+        "The exact dates are set by the pricing policy in force (see the Prices page)."
+      ]
+    },
+    "s5": {
+      "titre": "5. Moving to the adult plan",
+      "blocs": [
+        "A student who turns 18 moves to the adult plan the following month. We tell the parent or guardian in advance."
+      ]
+    },
+    "litige": {
+      "titre": "6. Disputing a payment with your bank",
+      "blocs": [
+        "If you dispute a payment with your bank, the payment provider takes the money back from the academy as soon as the review starts. Access is then suspended for the students concerned while the review is under way.",
+        "If the bank decides in the academy's favour, access is restored.",
+        "If the bank decides in your favour, the payment is treated as refunded in full. The fees that the payment provider charges the academy for the dispute are then charged to you: we add them to the amount your family owes.",
+        "Before you dispute a payment, write to us: asking us for a refund costs nothing."
+      ]
+    },
+    "s6": {
+      "titre": "7. How to stop or ask for a refund",
+      "blocs": [
+        "To stop or to ask for a refund, write to us and give the name on the account. You do not have to say why."
+      ]
+    }
+  },
+  "confidentialite": {
+    "titre": "Privacy",
+    "resume": "What information we keep, why, and your rights.",
+    "intro": "We keep only what we need for enrolment and classes. Here is what we keep, why, and how you stay in control of it.",
+    "s1": {
+      "titre": "1. Who is responsible",
+      "blocs": [
+        "Rewayah Academy Ltd decides why and how your information is used. Its contact details are in the Legal notice."
+      ],
+      "representant": "Representative in the European Union: {nom}."
+    },
+    "s2": {
+      "titre": "2. What we collect",
+      "blocs": [
+        "- To create an account: name, email address, interface language, country of residence and time zone.",
+        "- For a student: date of birth, which we use to choose the right plan and the rules that apply to minors.",
+        "- For a child: a photo, which the app asks for before you send the class request. The child's teacher, classmates and household can see it, and so can we.",
+        "- Optional: phone number, address, level, preferred times and, for an adult, a photo.",
+        "- When you enrol: the steps you go through, and the shared link that brought you here, if there is one (see Cookies).",
+        "- During classes: attendance, the handover notebook and the student's progress.",
+        "- For payment: the months paid for and the invoices. The payment itself goes through a payment provider.",
+        "- For a teacher: an identity document, kept separately in a private space.",
+        "- Your consents: the version of each document you accepted, and the date.",
+        "- Technical error reports, with no screenshot, no name and no identity details."
+      ]
+    },
+    "s3": {
+      "titre": "3. Why we use it",
+      "blocs": [
+        "- To put Classes together and run them.",
+        "- To follow attendance and progress.",
+        "- To invoice the classes.",
+        "- To protect students and check the quality of sessions.",
+        "- To fix faults.",
+        "- To see where enrolment gets stuck, so that we can make it simpler.",
+        "- To answer your messages faster, with the help of an AI assistant (see point 4)."
+      ]
+    },
+    "s4": {
+      "titre": "4. Who sees what",
+      "blocs": [
+        "No family has access to another family's file. A child's information is never public. Other families do not see it, except in class, where students see one another's first names and photos, and the live video of whoever is reciting or has the floor. A parent who sits in on their child's session also hears the other students who speak.",
+        "Families and students can see each teacher's profile on the “Our teachers” page in the app: first name, last initial, photo, bio, languages, the country of their time zone, Quranic background, the ages they teach and their experience with beginners. A candidate's profile appears there once they have added a photo.",
+        "Teachers see their own students and Classes. We see what we need to handle enrolments, Classes and payments. These access rights are enforced on the server.",
+        "A quality reviewer may attend sessions. Access to sensitive information is logged.",
+        "An AI assistant, called Praxis, helps us answer families and candidates in the app's messaging. Its profile states that it is an AI. It reads your application and your messages, but not your contact details, your identity document, your photo or the details we use to pay you. It may write to you, ask about your background and how you teach, and prepare an opinion for us. We make every decision on your application ourselves. The assistant does not read any conversation that includes a child, any identity document or any payment information. It never writes to a child and never sends emails. We are responsible for it and can stop it at any time."
+      ]
+    },
+    "s5": {
+      "titre": "5. Live sessions and recording",
+      "blocs": [
+        "Video goes through a specialist service. The server grants access to each session, for that session only and for a short time.",
+        "Today, the app does not record classes. If recording returns, we shall tell you beforehand why, how long it is kept and who can access it, and we shall ask for your agreement.",
+        "A notice in the classroom reminds everyone that a quality check may take place."
+      ]
+    },
+    "s6": {
+      "titre": "6. Where your information is",
+      "blocs": [
+        "We use a web host, a database with account sign-in, a video service, private file storage, a payment provider and an error-reporting service. They process your information on our behalf, for these purposes only.",
+        "To protect sign-in against bots, we use Cloudflare Turnstile (Cloudflare, Inc.). During the check, Cloudflare processes your IP address and technical information about your browser, for this check only and with no advertising cookies. Legal basis: our legitimate interest in keeping the service secure.",
+        "To read and reply, the assistant relies on an artificial intelligence provider. Today that is Anthropic PBC (Claude), a company based in the United States. The academy may also use Google LLC (Gemini) or OpenAI (ChatGPT), both based in the United States, under the same conditions; the provider in use is always named here. The messages the assistant reads are sent to the provider for this purpose only. They are not used to train its models, and they are deleted from its systems after 30 days at most. This transfer outside the European Union is covered by the European Commission's standard contractual clauses. For 12 months, we keep a record of what the assistant has sent; that record never includes the text of the messages you write. The legal basis is our legitimate interest in answering you quickly."
+      ]
+    },
+    "s7": {
+      "titre": "7. How long we keep it",
+      "blocs": [
+        "We keep each type of information for as long as we need it, and no longer. A teacher's identity document is deleted after a set period. Deletion may be paused if there is a dispute."
+      ]
+    },
+    "s8": {
+      "titre": "8. Your rights",
+      "blocs": [
+        "- You can see the information we hold about you.",
+        "- You can correct it.",
+        "- You can ask us to delete it or to limit how we use it.",
+        "You can ask to speak to the team at any time: a person takes over the conversation, and the assistant stops replying to you there.",
+        "Write to us. We first check that it really is you, or the student's parent or guardian. You can also contact the data protection authority in your country."
+      ]
+    },
+    "s9": {
+      "titre": "9. Security",
+      "blocs": [
+        "The server enforces the access rules. Identity documents are kept in a private space, separate from photos. No protection is perfect: if you spot a problem, write to us."
+      ]
+    },
+    "s10": {
+      "titre": "10. Children",
+      "blocs": [
+        "A child's information is provided and managed by their parent or guardian. See Child protection."
+      ]
+    }
+  },
+  "cookies": {
+    "titre": "Cookies",
+    "resume": "What the app and the website keep on your device.",
+    "intro": "The app and the website keep very little on your device. Here is what they keep.",
+    "s1": {
+      "titre": "1. What cookies are",
+      "blocs": [
+        "Cookies and local data are small items kept by your browser or your device. They help a service recognise you or remember a setting."
+      ]
+    },
+    "s2": {
+      "titre": "2. What the app keeps",
+      "blocs": [
+        "- Your sign-in session.",
+        "- Your display preferences, such as language and theme.",
+        "- A small cache, which you can clear.",
+        "- The answers from an enrolment you have started, so that you can pick it up where you left off.",
+        "- On a student's device, their personal code, which never leaves the device.",
+        "The app needs these to work."
+      ]
+    },
+    "s3": {
+      "titre": "3. What we count",
+      "blocs": [
+        "The links we share: when you arrive through one of them, we count one visit, then one click if you go on to enrol. Your browser remembers the link for 30 days. If you enrol, this tells us how you heard about us.",
+        "The steps of enrolment: the app notes the steps you go through, the language of the screen and the kind of browser, with a random number kept on your device. Once you have an account, those steps are linked to it. This shows us where enrolment gets stuck.",
+        "In these counts, we never note your name, your address or anything you type.",
+        "We use no advertising cookies and no measurement tool from another company."
+      ]
+    },
+    "s4": {
+      "titre": "4. Error reports",
+      "blocs": [
+        "If the app crashes, it may send a technical report to an error-tracking service. The report contains no screenshot, no name and no identity details."
+      ]
+    },
+    "s5": {
+      "titre": "5. How to control them",
+      "blocs": [
+        "You can clear the website's data in your browser settings, or sign out from Account. You will then need to sign in again and choose your display settings again."
+      ]
+    },
+    "s6": {
+      "titre": "6. Third-party services",
+      "blocs": [
+        "When you go from Rewayah Academy to another service, to pay for example, that service applies its own rules."
+      ]
+    }
+  },
+  "enfants": {
+    "titre": "Child protection",
+    "resume": "How we protect minor students.",
+    "intro": "An adult is responsible for every child who attends our classes. Here are the rules we follow, and how to tell us if something worries you.",
+    "s1": {
+      "titre": "1. A responsible adult",
+      "blocs": [
+        "No child can access classes without an authorised adult: their parent or guardian. That adult is responsible for enrolment, consents and payments.",
+        "The children's plan covers ages 6 to 17. No minor is placed in an adult Class.",
+        "For ages 6 to 9, the Guided interface is on by default: simpler screens, with large buttons."
+      ]
+    },
+    "s2": {
+      "titre": "2. During sessions",
+      "blocs": [
+        "Children learn in a small class, with the same teacher.",
+        "There is no public link to a classroom. You join through your account, once the server has checked your access.",
+        "The parent may silently observe their child's class. The child concerned is informed.",
+        "A quality reviewer may attend sessions. A notice in the classroom says so.",
+        "A class may be recorded. Today, this is not the case, and the Guardian would be informed beforehand."
+      ]
+    },
+    "s3": {
+      "titre": "3. Teachers",
+      "blocs": [
+        "Teachers sign a contract and a monitoring policy. Their identity document is kept in a private space, separate from the photos shown in class."
+      ]
+    },
+    "s4": {
+      "titre": "4. Your child's information",
+      "blocs": [
+        "A child's information is never public. Other families do not see it, except in class, where the other students see your child's first name and photo, and their live video when they are reciting or have the floor.",
+        "The student's personal code stays on their device.",
+        "See also our Privacy page."
+      ]
+    },
+    "s5": {
+      "titre": "5. Telling us about a concern",
+      "blocs": [
+        "If something worries you, write to us. Tell us what you saw, when, and in which Class.",
+        "If a child is in immediate danger, contact the emergency services in your country first."
+      ]
+    }
+  }
+}

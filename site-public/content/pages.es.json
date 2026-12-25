@@ -2370,7 +2370,7 @@
      "id": "s4",
      "title": "La información del niño",
      "paragraphs": [
-      "La información de un niño no es pública, y las demás familias no pueden verla.",
+      "La información de un niño nunca es pública. Las demás familias no la ven, salvo en su clase: allí los demás alumnos ven su nombre de pila y su foto, y su imagen cuando recita o tiene la palabra.",
       "El código personal del alumno permanece en su dispositivo.",
       "Consulte también la Política de privacidad."
      ]
@@ -2639,7 +2639,7 @@
    "title": "Política de privacidad | Rewayah Academy",
    "description": "Qué información guarda Rewayah Academy, por qué y cuáles son sus derechos.",
    "h1": "Política de privacidad",
-   "intro": "Versión 2026-11-v2, del 20 de noviembre de 2026. Solo guardamos lo que hace falta para dar las clases. Aquí le contamos qué guardamos, por qué y cómo puede controlarlo.",
+   "intro": "Versión 2026-11-v2, del 20 de noviembre de 2026. Solo guardamos lo que hace falta para la inscripción y las clases. Aquí le contamos qué guardamos, por qué y cómo puede controlarlo.",
    "sections": [
     {
      "id": "s1",
@@ -2664,11 +2664,18 @@
       "De un alumno: la fecha de nacimiento, que usamos para elegir la modalidad adecuada y las reglas propias de los menores.",
       "De un menor: una foto, que la aplicación pide antes de enviar la solicitud de clase. La ven el profesor, los compañeros de clase, la familia y la dirección.",
       "Opcional: teléfono, dirección postal, nivel, preferencias de horario y, en el caso de un adulto, la foto.",
+      "Al inscribirse: los pasos por los que pasa y, si lo hay, el enlace compartido por el que llegó (véase Cookies).",
       "Durante las clases: la asistencia, el cuaderno de seguimiento y los avances del alumno.",
       "Para pagar: los meses pagados y las facturas. El pago en sí se realiza a través de un proveedor de pagos.",
       "Para un profesor: un documento de identidad, guardado aparte en un espacio privado.",
       "Sus consentimientos: la versión de cada texto aceptado y la fecha.",
       "Informes de errores técnicos, sin captura de pantalla, sin nombre y sin identidad."
+     ],
+     "links": [
+      {
+       "label": "Cookies",
+       "href": "/fr/legal/cookies"
+      }
      ]
     },
     {
@@ -2680,6 +2687,7 @@
       "Facturar las clases.",
       "Proteger a los alumnos y controlar la calidad de las sesiones.",
       "Resolver los fallos técnicos.",
+      "Ver dónde se atasca la inscripción, para simplificarla.",
       "Responder antes a sus mensajes con la ayuda de un asistente digital (véase «Quién ve qué»)."
      ]
     },
@@ -2687,7 +2695,8 @@
      "id": "s4",
      "title": "Quién ve qué",
      "paragraphs": [
-      "Una familia solo ve su propia información. La información de un niño nunca es pública y nunca se muestra a las demás familias.",
+      "Ninguna familia tiene acceso al expediente de otra. La información de un niño nunca es pública. Las demás familias no la ven, salvo en su clase: allí los alumnos ven el nombre de pila y la foto de sus compañeros, y la imagen de quien recita o tiene la palabra. El padre, la madre o el tutor que asiste a la sesión de su hijo oye también a los demás alumnos que hablan.",
+      "Las familias y los alumnos ven la ficha de cada profesor en la aplicación, en la página de los profesores: nombre de pila, inicial del apellido, foto, presentación, idiomas, país de su zona horaria, trayectoria coránica, edades a las que enseña y experiencia con principiantes. La ficha de un candidato aparece ahí en cuanto añade su foto.",
       "El profesor ve a sus alumnos y sus Clases. La dirección ve lo necesario para gestionar las inscripciones, las Clases y los pagos. Estos accesos se regulan en el servidor.",
       "Un supervisor de calidad puede asistir a las sesiones. Los accesos sensibles se anotan en un registro.",
       "Un asistente digital llamado Praxis ayuda a la academia a contestar a las familias y a los candidatos en la mensajería de la aplicación. Su perfil deja claro que es una inteligencia artificial. Lee su candidatura y sus mensajes, pero no sus datos de contacto, su documento de identidad, su foto ni sus datos de cobro. Puede escribirle, preguntarle por su trayectoria y su manera de enseñar, y preparar una valoración para la dirección. Es siempre la dirección quien decide sobre su candidatura. No lee ninguna conversación en la que participe un niño, ni documentos de identidad, ni pagos. Nunca escribe a un niño ni envía correos electrónicos. Trabaja bajo la responsabilidad de la dirección, que puede detenerlo en cualquier momento."
@@ -2779,16 +2788,19 @@
       "El inicio de sesión en su cuenta.",
       "Sus preferencias de visualización, como el idioma y el tema.",
       "Una caché limitada, que usted puede borrar.",
+      "Las respuestas de una inscripción empezada, para que pueda retomarla.",
       "En el dispositivo de un alumno, su código personal, que nunca sale del dispositivo.",
       "La aplicación los necesita para funcionar."
      ]
     },
     {
      "id": "s3",
-     "title": "Lo que no utilizamos",
+     "title": "Lo que contamos",
      "paragraphs": [
-      "Ni la aplicación ni el sitio usan cookies publicitarias ni herramientas de medición de audiencia.",
-      "Solo contamos una cosa: cuando llega por un enlace que hemos compartido, ese enlace suma una visita. No registramos su nombre, ni su dirección, ni su dispositivo. Su navegador recuerda ese enlace durante 30 días para que sepamos, si se inscribe, cómo nos conoció."
+      "Los enlaces que compartimos: cuando llega por uno de ellos, contamos una visita y, si pasa a la inscripción, un clic. Su navegador recuerda ese enlace durante 30 días. Si se inscribe, así sabemos cómo nos conoció.",
+      "Los pasos de la inscripción: la aplicación anota los pasos por los que pasa, el idioma de la pantalla y el tipo de navegador, con un número aleatorio que se guarda en su dispositivo. Cuando tiene una cuenta, esos pasos quedan vinculados a ella. Así vemos dónde se atasca la inscripción.",
+      "Ahí no anotamos ni su nombre, ni su dirección, ni lo que escribe.",
+      "No usamos cookies publicitarias ni herramientas de medición de otra empresa."
      ]
     },
     {

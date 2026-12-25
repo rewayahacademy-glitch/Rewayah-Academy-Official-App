@@ -2393,7 +2393,7 @@
           "id": "s4",
           "title": "Les informations de l'enfant",
           "paragraphs": [
-            "Les informations d'un enfant ne sont ni publiques ni visibles des autres familles.",
+            "Les informations d'un enfant ne sont jamais publiques. Les autres familles ne les voient pas, sauf dans sa classe : les autres élèves y voient son prénom et sa photo, et son image quand il récite ou quand il a la parole.",
             "Le code personnel de l'élève reste sur son appareil.",
             "Voir aussi le texte Confidentialité."
           ]
@@ -2662,7 +2662,7 @@
       "title": "Confidentialité | Rewayah Academy",
       "description": "Quelles informations Rewayah Academy garde, pourquoi, et vos droits.",
       "h1": "Confidentialité",
-      "intro": "Version 2026-11-v2, texte du 20 novembre 2026. Nous gardons seulement ce qui sert à faire les cours. Voici quelles informations, pourquoi, et comment les contrôler.",
+      "intro": "Version 2026-11-v2, texte du 20 novembre 2026. Nous gardons seulement ce qui sert à l'inscription et aux cours. Voici quelles informations, pourquoi, et comment les contrôler.",
       "sections": [
         {
           "id": "s1",
@@ -2687,11 +2687,18 @@
             "Pour un élève : la date de naissance, qui sert à choisir la bonne formule et les règles propres aux mineurs.",
             "Pour un enfant : sa photo, demandée avant l'envoi de la demande de classe. Son enseignant, les élèves de sa classe, son foyer et la direction la voient.",
             "Facultatif : téléphone, adresse, niveau, préférences d'horaires, et la photo d'un adulte.",
+            "À l'inscription : les étapes passées, et le lien partagé par lequel vous êtes arrivé, s'il y en a un (voir le texte Cookies).",
             "Pendant les cours : la présence, le cahier de transmission et la progression de l'élève.",
             "Pour payer : les mois payés et les factures. Le paiement lui-même passe par un prestataire de paiement.",
             "Pour un enseignant : une pièce d'identité, gardée à part dans un espace privé.",
             "Vos accords : la version de chaque texte accepté et la date.",
             "Des rapports d'erreurs techniques, sans capture d'écran, sans nom et sans identité."
+          ],
+          "links": [
+            {
+              "label": "Cookies",
+              "href": "/fr/legal/cookies"
+            }
           ]
         },
         {
@@ -2703,6 +2710,7 @@
             "Facturer les cours.",
             "Protéger les élèves et contrôler la qualité des séances.",
             "Réparer les pannes.",
+            "Voir où l'inscription bloque, pour la simplifier.",
             "Répondre plus vite à vos messages, avec l'aide d'un assistant numérique (voir « Qui voit quoi »)."
           ]
         },
@@ -2710,7 +2718,8 @@
           "id": "s4",
           "title": "Qui voit quoi",
           "paragraphs": [
-            "Une famille ne voit que ses propres informations. Les informations d'un enfant ne sont jamais publiques et ne sont jamais montrées aux autres familles.",
+            "Une famille n'a pas accès au dossier d'une autre famille. Les informations d'un enfant ne sont jamais publiques. Les autres familles ne les voient pas, sauf dans sa classe : les élèves y voient le prénom et la photo des autres, et l'image de celui qui récite ou qui a la parole. Un parent qui observe la séance de son enfant entend aussi les autres élèves qui parlent.",
+            "Les familles et les élèves voient la fiche de chaque enseignant, sur la page « Nos enseignants » de l'application : prénom, initiale du nom, photo, bio, langues, pays de son fuseau horaire, parcours coranique, âges auxquels il enseigne et expérience avec les débutants. La fiche d'un candidat y paraît dès qu'il a ajouté sa photo.",
             "L'enseignant voit ses élèves et ses Classes. La direction voit ce qu'il faut pour gérer les inscriptions, les Classes et les paiements. Ces accès sont réglés côté serveur.",
             "Un contrôleur qualité peut assister aux séances. Les accès sensibles sont inscrits dans un journal.",
             "Un assistant numérique, appelé Praxis, aide l'académie à répondre aux familles et aux candidats dans la messagerie de l'application. Son profil indique qu'il s'agit d'une intelligence artificielle. L'académie est aidée par un assistant IA. Il lit votre candidature et vos messages, à l'exception de vos coordonnées, de votre pièce d'identité, de votre photo et de vos informations de versement. Il peut vous écrire, vous poser des questions sur votre parcours et votre façon d'enseigner, et préparer un avis pour la direction. Toute décision sur votre candidature est prise par la direction. Il ne lit aucune conversation où un enfant participe, ni les pièces d'identité, ni les paiements. Il n'écrit jamais à un enfant et n'envoie aucun courriel. Il travaille sous la responsabilité de la direction, qui peut l'arrêter à tout moment."
@@ -2802,16 +2811,19 @@
             "Votre session de connexion.",
             "Vos préférences d'affichage, comme la langue et le thème.",
             "Un cache limité, que vous pouvez effacer.",
+            "Les réponses d'une inscription commencée, pour que vous puissiez la reprendre.",
             "Sur l'appareil d'un élève, son code personnel, qui ne quitte jamais l'appareil.",
             "Ces éléments sont nécessaires au fonctionnement de l'application."
           ]
         },
         {
           "id": "s3",
-          "title": "Ce que nous n'utilisons pas",
+          "title": "Ce que nous comptons",
           "paragraphs": [
-            "Ni l'application ni le site n'utilisent de cookies publicitaires ni d'outil de mesure d'audience.",
-            "Une seule chose est comptée : quand vous arrivez par un lien que nous avons partagé, ce lien reçoit une visite de plus. Nous n'enregistrons ni votre nom, ni votre adresse, ni votre appareil. Votre navigateur retient ce lien 30 jours, pour que nous sachions, si vous vous inscrivez, comment vous nous avez connus."
+            "Les liens que nous partageons : quand vous arrivez par l'un d'eux, nous comptons une visite, puis un clic si vous allez vers l'inscription. Votre navigateur retient ce lien 30 jours. Si vous vous inscrivez, nous savons ainsi comment vous nous avez connus.",
+            "Les étapes de l'inscription : l'application note celles que vous passez, la langue de l'écran et la sorte de navigateur, avec un numéro tiré au hasard et gardé sur votre appareil. Quand vous avez un compte, ces étapes lui sont reliées. Nous voyons ainsi où l'inscription bloque.",
+            "Nous n'y notons ni votre nom, ni votre adresse, ni ce que vous écrivez.",
+            "Nous n'utilisons ni cookies publicitaires, ni outil de mesure d'une autre société."
           ]
         },
         {
