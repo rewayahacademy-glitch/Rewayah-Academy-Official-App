@@ -2566,7 +2566,7 @@ class _Traductions$suiviPedagogique$en extends Traductions$suiviPedagogique$fr {
 	@override String get depuis => 'In this stage since';
 	@override String dateJour({required Object mois, required Object numero, required Object annee}) => '${mois} ${numero}, ${annee}';
 	@override String get dureePrevue => 'Stage length';
-	@override String chemin({required Object niveau}) => '${niveau}, step by step';
+	@override String chemin({required Object niveau}) => '${niveau}, stage by stage';
 	@override String dureesEtape({required Object prevue, required Object limite}) => '${prevue} weeks planned, ${limite} at most';
 	@override String horizonNiveau({required Object niveau}) => '${niveau}: ends at the latest on';
 	@override String get attenteEntretien => 'Your stage will be set after the reading interview with the management.';
@@ -10897,7 +10897,7 @@ class _Traductions$enseignant$classes$en extends Traductions$enseignant$classes$
 	@override String get erreur => 'Your classes could not be loaded. Try again in a moment.';
 	@override String get chargement => 'Loading your classes.';
 	@override String niveau({required Object niveau}) => 'Level ${niveau}';
-	@override String etape({required Object n, required Object nom}) => 'Step ${n} · ${nom}';
+	@override String etape({required Object n, required Object nom}) => 'Stage ${n} · ${nom}';
 	@override String get eleveUn => '1 student';
 	@override String prochaine({required Object jour, required Object heure}) => 'Next session: ${jour} at ${heure}';
 	@override String get sansProchaine => 'No session planned';
@@ -32608,7 +32608,7 @@ class _Traductions$ge$moteurs$raisons$en extends Traductions$ge$moteurs$raisons$
 	@override String get niveau_voisin => 'Neighbouring level';
 	@override String get niveau_different => 'Distant level';
 	@override String get niveau_inconnu => 'The level is unknown';
-	@override String get etape_identique => 'Same programme step';
+	@override String get etape_identique => 'Same programme stage';
 	@override String get age_proche => 'Similar ages';
 	@override String get age_different => 'Distant ages';
 	@override String get meme_langue => 'Same course language';
@@ -32642,8 +32642,8 @@ class _Traductions$ge$moteurs$raisons$en extends Traductions$ge$moteurs$raisons$
 	@override String get mixite_enfants_tranche => 'A mixed class of children only takes ages 6 to 13';
 	@override String get tranche_age_trop_eloignee => 'The age group is too far apart';
 	@override String get horaire_de_nuit => 'A night-time slot for this person';
-	@override String get etape_voisine => 'Neighbouring programme step';
-	@override String get etape_eloignee => 'Distant programme step';
+	@override String get etape_voisine => 'Neighbouring programme stage';
+	@override String get etape_eloignee => 'Distant programme stage';
 	@override String get niveau_eloigne => 'Distant level';
 	@override String get age_meme_tranche => 'Same age group';
 	@override String get age_tranche_voisine => 'Neighbouring age group';
@@ -32864,7 +32864,7 @@ class _Traductions$ge$eleves$signal$en extends Traductions$ge$eleves$signal$fr {
 
 	// Translations
 	@override String get transfertConseille => 'Class change advised';
-	@override String get etapeAConfirmer => 'Step to confirm';
+	@override String get etapeAConfirmer => 'Stage to confirm';
 	@override String get evaluationAFaire => 'Assessment due';
 	@override String get seanceARattraper => 'Session to make up';
 	@override String get absencesRepetees => 'Repeated absences';
