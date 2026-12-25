@@ -20,13 +20,18 @@ BEGIN;
 UPDATE public.app_config SET value = to_jsonb(12) WHERE key = 'paiement.mois_max';
 
 -- Les remboursements relisent la politique du jour du paiement : v2.0.0 (55 / 65 USD) couvre les 40 derniers
--- jours, v1.0.0 (50 / 60 USD) est reculee avant elle.
+-- jours, v1.0.0 (50 / 60 USD) est reculee avant elle. Toutes deux restent avant les versions suivantes : date_effet est
+-- unique, et « il y a trois mois » est, en mars, le 1er decembre 2026, la date de v2.2.0.
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
+CREATE TEMP TABLE pf_recul ON COMMIT DROP AS
+SELECT least((date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '3 months')::date,
+             (min(p.date_effet) - interval '1 month')::date) AS v2
+  FROM public.politiques_commerciales p WHERE p.version NOT IN ('v1.0.0', 'v2.0.0');
 UPDATE public.politiques_commerciales
-   SET date_effet = (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '4 months')::date
+   SET date_effet = ((SELECT r.v2 FROM pf_recul r) - interval '1 month')::date
  WHERE version = 'v1.0.0';
 UPDATE public.politiques_commerciales
-   SET date_effet = (date_trunc('month', (now() AT TIME ZONE 'Europe/Paris')::date) - interval '3 months')::date
+   SET date_effet = (SELECT r.v2 FROM pf_recul r)
  WHERE version = 'v2.0.0';
 ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciales_immuable;
 
@@ -172,14 +177,16 @@ INSERT INTO public.groupe_membres(groupe_id, student_id, joined_at)
 VALUES (pg_temp.id('c3'), pg_temp.id('31'), ((pg_temp.mois() + 14)::timestamp AT TIME ZONE 'Europe/Paris'));
 -- Une classe qui vient d'etre creee n'a AUCUNE seance avant l'entree, et seulement trois seances apres : le
 -- denominateur de l'ancienne formule (seances existantes) valait 3 et le mois etait plein (cas de Dyna).
+-- Elles se tiennent a 8 h, hors de l'heure de la classe (10 h) : les seances que la classe fait naitre pour les
+-- semaines a venir tombent sur les memes jours, et un eleve ne peut pas etre dans deux seances a la fois.
 UPDATE public.sessions SET status = 'canceled' WHERE groupe_id = pg_temp.id('c3');
 INSERT INTO public.sessions(teacher_id, started_at, ended_at, groupe_id, status) VALUES
- (pg_temp.id('b3'), (pg_temp.mois() + 19)::timestamp AT TIME ZONE 'Europe/Paris' + interval '10 hours',
-  (pg_temp.mois() + 19)::timestamp AT TIME ZONE 'Europe/Paris' + interval '11 hours', pg_temp.id('c3'), 'planned'),
- (pg_temp.id('b3'), (pg_temp.mois() + 21)::timestamp AT TIME ZONE 'Europe/Paris' + interval '10 hours',
-  (pg_temp.mois() + 21)::timestamp AT TIME ZONE 'Europe/Paris' + interval '11 hours', pg_temp.id('c3'), 'planned'),
- (pg_temp.id('b3'), (pg_temp.mois() + 23)::timestamp AT TIME ZONE 'Europe/Paris' + interval '10 hours',
-  (pg_temp.mois() + 23)::timestamp AT TIME ZONE 'Europe/Paris' + interval '11 hours', pg_temp.id('c3'), 'planned');
+ (pg_temp.id('b3'), (pg_temp.mois() + 19)::timestamp AT TIME ZONE 'Europe/Paris' + interval '8 hours',
+  (pg_temp.mois() + 19)::timestamp AT TIME ZONE 'Europe/Paris' + interval '9 hours', pg_temp.id('c3'), 'planned'),
+ (pg_temp.id('b3'), (pg_temp.mois() + 21)::timestamp AT TIME ZONE 'Europe/Paris' + interval '8 hours',
+  (pg_temp.mois() + 21)::timestamp AT TIME ZONE 'Europe/Paris' + interval '9 hours', pg_temp.id('c3'), 'planned'),
+ (pg_temp.id('b3'), (pg_temp.mois() + 23)::timestamp AT TIME ZONE 'Europe/Paris' + interval '8 hours',
+  (pg_temp.mois() + 23)::timestamp AT TIME ZONE 'Europe/Paris' + interval '9 hours', pg_temp.id('c3'), 'planned');
 -- k51 a choisi son creneau, sans classe.
 INSERT INTO public.demandes_horaires_famille(eleve_id, type_public, langue_code, fuseau_iana, jours, heures_locales, source)
 VALUES (pg_temp.id('51'), 'enfant', 'francais', 'Europe/Paris', ARRAY[1]::smallint[], ARRAY[10]::smallint[], 'personnalisee');
@@ -604,6 +611,9 @@ SELECT pg_temp.vrai((SELECT amount_minor FROM public.wallet_entries WHERE refere
   '8 quater : tout ce que le prestataire a debite est credite, au profil, exactement');
 
 -- Un profil a acces offert : rien a payer, aucune offre ; son frere paye au rang 2.
+-- Le trimestre de k23 commence ce mois-ci : 8 ter l'a recule de 40 jours, donc d'un mois ou de deux selon le jour, et
+-- apres deux mois commences l'argent verse, que rien n'a consomme ici, couvrait le mois suivant (aucune offre).
+UPDATE public.engagements_prepaiement SET mois_debut = pg_temp.mois() WHERE commande_id = current_setting('test.c23')::uuid;
 -- S1a : le reglage (12) borne le total paye d'avance ; ses mois a venir deja payes s'en retirent, exactement.
 SELECT set_config('test.o23', (SELECT 12 - count(*) FROM public.engagements_prepaiement e
   CROSS JOIN LATERAL generate_series(e.mois_debut, e.mois_debut + make_interval(months => e.nb_mois - 1), interval '1 month') m
