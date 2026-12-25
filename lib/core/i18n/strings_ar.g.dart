@@ -3046,6 +3046,7 @@ class _Traductions$vitrine$ar extends Traductions$vitrine$fr {
 	// Translations
 	@override String elevesAuPlus({required Object n}) => 'لا يزيد عدد الطلاب على ⁨${n}⁩';
 	@override String get avecAutres => 'في فصل مع طلاب آخرين';
+	@override String get peutEtreMixte => 'قد يكون مختلطًا';
 	@override String get titre => 'اختيار موعد';
 	@override String get publicGarcons => 'أولاد';
 	@override String get publicFilles => 'بنات';
@@ -16821,7 +16822,7 @@ class _Traductions$onboarding$genre$ar extends Traductions$onboarding$genre$fr {
 	@override String get femme => 'امرأة';
 	@override String get garcon => 'ولد';
 	@override String get fille => 'بنت';
-	@override String get reponse => 'شكرًا. تتكوّن الفصول حسب الجنس.';
+	@override String get reponse => 'شكرًا لك، وصلتنا إجابتك.';
 }
 
 // Path: onboarding.famille
