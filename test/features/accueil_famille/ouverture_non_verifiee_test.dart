@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
+import 'package:rewayah_academy/features/accueil_famille/carte_classe_seance.dart';
 
 import '../../fixtures/tuteur/faux_seances_famille.dart';
 
@@ -32,7 +33,9 @@ void main() {
           theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
           home: Scaffold(
             body: SingleChildScrollView(
-              child: BlocSeance(
+              child: RendezVousFamille(
+                surtitre: 'Yanis',
+                maintenantUtc: null,
                 affichage: AffichageSeance.depuis(
                   sansFenetre,
                   maintenantServeurUtc: null,
@@ -46,8 +49,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    if (find.byKey(BlocSeance.rechargerKey).evaluate().isNotEmpty) {
-      await tester.tap(find.byKey(BlocSeance.rechargerKey));
+    if (find.byKey(ClesSeance.recharger).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(ClesSeance.recharger));
       await tester.pump();
     }
     return recharges;
@@ -64,7 +67,7 @@ void main() {
       find.text(t.tuteur.accueil.horaireIncertainAvant(n: 20)),
       findsOneWidget,
     );
-    expect(find.byKey(BlocSeance.rechargerKey), findsNothing);
+    expect(find.byKey(ClesSeance.recharger), findsNothing);
     expect(recharges, 0);
   });
 
@@ -76,7 +79,7 @@ void main() {
       debut.add(const Duration(minutes: 3)),
     );
     expect(find.text(t.tuteur.accueil.horaireIncertainPendant), findsOneWidget);
-    expect(find.byKey(BlocSeance.rechargerKey), findsOneWidget);
+    expect(find.byKey(ClesSeance.recharger), findsOneWidget);
     expect(find.byType(ActionPrincipale), findsNothing);
     expect(find.text(t.tuteur.accueil.horaireIncertain), findsNothing);
     expect(recharges, 1);
@@ -91,7 +94,7 @@ void main() {
     );
     expect(find.text(t.tuteur.accueil.horaireIncertainApres), findsOneWidget);
     expect(find.text(t.tuteur.accueil.horaireIncertainPendant), findsNothing);
-    expect(find.byKey(BlocSeance.rechargerKey), findsNothing);
+    expect(find.byKey(ClesSeance.recharger), findsNothing);
     expect(recharges, 0);
   });
 }

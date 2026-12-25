@@ -5,7 +5,7 @@
 //
 // Saute sans CAPTURE_DIR (la CI ne l'execute jamais, rien n'est ecrit) :
 //
-//   CAPTURE_DIR=docs/current/captures/E2E/h18-nouvelle-date \
+//   CAPTURE_DIR=docs/current/captures/E2E/NOUVELLE-DATE-JAMAIS-SEULE \
 //     flutter test --no-pub test/features/h18_captures_test.dart
 
 import 'package:flutter/material.dart';
@@ -92,6 +92,7 @@ class _Port implements PortSeancesReportees {
       id: 'd2',
       classe: 'Al-Fajr',
       debut: DateTime(2026, 9, 22, 17),
+      proposee: DateTime(2026, 10, 2, 17),
       relanceLe: DateTime(2026, 9, 24, 17),
       enseignant: 'Enseignante Demo',
     ),
@@ -105,6 +106,14 @@ class _Port implements PortSeancesReportees {
       debut: DateTime(2026, 9, 26, 18),
       proposee: DateTime(2026, 10, 3, 18),
       echeance: DateTime(2026, 9, 28, 18),
+    ),
+    _reportee(
+      id: 'e2',
+      classe: 'An-Nour',
+      debut: DateTime(2026, 9, 24, 18),
+      proposee: DateTime(2026, 10, 1, 18),
+      echeance: DateTime(2026, 9, 26, 18),
+      relanceLe: DateTime(2026, 9, 26, 18),
     ),
   ];
 
@@ -299,8 +308,10 @@ void main() {
           hoteCapture(const JourneePage(), surcharges: _enseignant()),
         );
         await stabiliser(tester);
+        await tester.tap(find.text(t.h18.enseignant.suite(n: 1)));
+        await stabiliser(tester);
         expect(tester.takeException(), isNull);
-        expect(find.text(t.h18.enseignant.titre), findsOneWidget);
+        expect(find.text(t.h18.enseignant.titre), findsNWidgets(2));
         debugPrint('PNG ${await capturer(tester, 'h18_enseignant_$nom')}');
       });
 

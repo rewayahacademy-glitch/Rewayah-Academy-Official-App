@@ -3,9 +3,9 @@
 ///
 /// Decision du directeur du 03/11/2026 : une seance ou aucun enseignant n'a
 /// rejoint la salle a T+30 est reportee, puis tenue avec l'enseignant de la
-/// classe. Le serveur propose une date libre pour lui et ses eleves, et la
-/// fixe lui-meme a l'echeance (reglage de la direction) si personne ne l'a
-/// fait. La carte dit cette verite en une phrase, et offre deux gestes :
+/// classe. Le serveur propose une date libre pour lui et ses eleves ; il ne la
+/// fixe jamais lui-meme (directeur, 25/12/2026) : a l'echeance (reglage de la
+/// direction), l'enseignant et la direction sont relances. La carte dit cette verite en une phrase, et offre deux gestes :
 /// « Confirmer cette date » (le serveur fixe la date proposee) et « Choisir
 /// une autre date » (la feuille de la direction, au preavis pres). Sans date
 /// proposee, un seul geste : « Choisir la nouvelle date ».
@@ -211,7 +211,7 @@ class _CarteNouvelleDateEtat extends ConsumerState<CarteNouvelleDate> {
         if (echeance != null && s.relanceLe == null) {
           phrase(h.echeance(quand: quandSeanceReportee(echeance)));
         }
-      } else if (s.relanceLe == null) {
+      } else {
         phrase(h.sansProposition);
       }
       if (_message case final String message) {

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
 import html
 import importlib.util
 import json
@@ -121,6 +122,9 @@ ORIGINE_SITE = "https://" + DOMAINE_SITE
 ORIGINE_APP = "https://" + DOMAINE_APP
 # L'alias de production d'avant le domaine : il reste servi (le workflow le controle), jamais indexe.
 ALIAS_VERCEL = "rewayah-academy.vercel.app"
+# Les pages qu'une personne dit a voix haute, ou tape sans la langue (rewayahacademy.com/tarifs). Une liste exacte, jamais une regle
+# large : toute autre adresse sans langue part vers l'application. Aucune de celles-ci n'y existe (« avis » y existe : elle n'y est pas).
+PAGES_SANS_LANGUE = ("academie", "aide", "articles", "comment-ca-marche", "contact", "cours", "familles", "recrutement", "tarifs", "verifier")
 # REF-SUIVI (directeur, 22/11/2026) : l'organisation qui a envoye la famille (?ref=chingford-londres dans un courriel de
 # mosquee) est gardee 30 jours dans le navigateur (cle rw_ref, « ref|date »), la premiere gagne ; chaque lien vers la
 # connexion de l'application la porte alors. Sans stockage, le ref de l'adresse courante sert quand meme a cette page.
@@ -498,13 +502,26 @@ _PAGE = {"mention": ""}
 MENTION_CAPTURES = "L’application, avec des données de démonstration."
 
 
+@functools.lru_cache(maxsize=None)
+def empreinte(*noms: str) -> str:
+    """Dix signes tires du contenu de ces fichiers de site-public/assets."""
+    return hashlib.sha256(b"".join((ROOT / "assets" / nom).read_bytes() for nom in noms)).hexdigest()[:10]
+
+
+def adresse_image(nom: str) -> str:
+    """L'adresse d'un ecran ou d'une photo : elle change avec le contenu, et seulement avec lui. Un navigateur garde une image un jour
+    et peut la montrer encore une semaine : sous la meme adresse, un ecran refait restait l'ancien chez qui etait deja venu."""
+    return f"{ASSETS}/{nom}?v={empreinte(nom)}"
+
+
 def film(nom: str, langue: str, tour: int = 0) -> str:
     """Le film d'un ecran, tourne dans la vraie application (directeur, 24/12/2026 : « ces ecrans pourraient etre animes »), s'il existe :
     son adresse sans extension, les mots de son bouton, et son tour quand l'image a plusieurs ecrans (motion.js, « Les films »)."""
-    if not all((ROOT / "assets" / f"film-{nom}-{langue}.{ext}").is_file() for ext in ("webm", "mp4")):
+    fichiers = [f"film-{nom}-{langue}.{ext}" for ext in ("webm", "mp4")]
+    if not all((ROOT / "assets" / f).is_file() for f in fichiers):
         return ""
     return (f' data-film="{ASSETS}/film-{nom}-{langue}" data-arreter="{esc(_t("Arrêter l’animation"))}" '
-            f'data-relancer="{esc(_t("Relancer l’animation"))}"' + (f' data-tour="{tour}"' if tour else ""))
+            f'data-relancer="{esc(_t("Relancer l’animation"))}" data-version="{empreinte(*fichiers)}"' + (f' data-tour="{tour}"' if tour else ""))
 
 
 def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool) -> str:
@@ -513,7 +530,7 @@ def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool) ->
     app = images["captures"][c["nom"]]
     fichiers = fichiers_capture(images, c["nom"], cadre.langue)
     largeur, hauteur = app["tailles"][cadre.langue]
-    srcset = ", ".join(f"{ASSETS}/{f} {w}w" for f, w in zip(fichiers, app["largeurs"]))
+    srcset = ", ".join(f"{adresse_image(f)} {w}w" for f, w in zip(fichiers, app["largeurs"]))
     part = c["l"] / cadre.largeur
     # La largeur affichee : une arche de 560 px au plus, une image large jusqu'a la page entiere.
     tailles = f"{round(part * 92)}vw" if telephone else f"(max-width: 839px) {round(part * 92)}vw, {round(part * (1200 if cadre.largeur >= 1200 else 640))}px"
@@ -523,7 +540,7 @@ def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool) ->
         x, y = f"{100 * c['rayon'] / c['l']:.2f}%", f"{100 * c['rayon'] / c['h']:.2f}%"
         place += f";border-radius:{x} {x} 0 0 / {y} {y} 0 0" if c["coupe"] else f";border-radius:{x} / {y}"
     return (f'<span class="ecran__capture{" ecran__capture--ile" if c["ile"] else ""}" style="{place}"{film(c["nom"], cadre.langue, c["tour"])}>'
-            f'<img src="{ASSETS}/{fichiers[-1]}" srcset="{srcset}" sizes="{tailles}" width="{largeur}" height="{hauteur}" '
+            f'<img src="{adresse_image(fichiers[-1])}" srcset="{srcset}" sizes="{tailles}" width="{largeur}" height="{hauteur}" '
             f'alt="{esc(app["alt"])}" decoding="async" {'fetchpriority="auto"' if prioritaire else 'loading="lazy"'}></span>')
 
 
@@ -1629,8 +1646,8 @@ def portrait(images: dict, ident: str, tailles: str, variante: str = "") -> str:
     largeurs = image_largeurs(images, ident)
     grande = largeurs[-1]
     hauteur = round(image["hauteur"] * grande / image["largeur"])
-    srcset = ", ".join(f"{ASSETS}/scene-{ident}-{w}.webp {w}w" for w in largeurs)
-    return (f'<figure class="portrait{" " + variante if variante else ""}"><span class="portrait__cadre"><img src="{ASSETS}/scene-{ident}-{grande}.webp" '
+    srcset = ", ".join(f"{adresse_image(f'scene-{ident}-{w}.webp')} {w}w" for w in largeurs)
+    return (f'<figure class="portrait{" " + variante if variante else ""}"><span class="portrait__cadre"><img src="{adresse_image(f'scene-{ident}-{grande}.webp')}" '
             f'srcset="{srcset}" sizes="{esc(tailles)}" width="{grande}" height="{hauteur}" alt="{esc(image["alt"])}" '
             f'decoding="async" loading="lazy"></span></figure>')
 
@@ -2569,6 +2586,10 @@ def aiguillage_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
     en_attente = [l for l in toutes if l not in langues]
     en_ligne = ["fr", *[l for l in toutes if l in langues]]
     servies = en_ligne[0] if len(en_ligne) == 1 else "(?:" + "|".join(en_ligne) + ")"
+    # La langue qu'un navigateur demande (« fr-CA,fr;q=0.9,en;q=0.8 ») : la premiere, si le site l'a ; sinon une autre de sa liste,
+    # l'anglais en dernier, parce que beaucoup de navigateurs l'ajoutent d'eux-memes.
+    demandes = [(l, rf"{l}(?:[-,;].*)?") for l in en_ligne] + [(l, rf".*,\s*{l}(?:[-,;].*)?") for l in ("ar", "es", "pt", "fr", "en") if l in en_ligne]
+    sans_langue = f"/:page({'|'.join(PAGES_SANS_LANGUE)})"
     vers_francais = []
     for l in en_attente:
         vers_francais += [{"source": f"/{l}", "has": site, "destination": "/fr/", "permanent": False},
@@ -2593,6 +2614,12 @@ def aiguillage_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
         # Une adresse ecrite avec une barre a la fin (/fr/cours/, courant dans un annuaire ou un message) menait a la page
         # introuvable : elle mene a la page, pour de bon. L'accueil d'une langue (/fr/) garde la sienne.
         {"source": f"/:langue({'|'.join(en_ligne)})/:page(.+)/", "has": site, "destination": "/:langue/:page", "permanent": True},
+        # Une page du site demandee sans sa langue partait vers l'application, qui repondait « page introuvable » (25/12/2026) : elle
+        # mene a la page, dans la langue du navigateur, sinon en francais. Jamais pour de bon : un appareil peut changer de langue.
+        {"source": f"{sans_langue}/", "has": site, "destination": "/:page", "permanent": False},
+        *({"source": sans_langue, "has": [*site, {"type": "header", "key": "accept-language", "value": valeur}],
+           "destination": f"/{l}/:page", "permanent": False} for l, valeur in (demandes if len(en_ligne) > 1 else [])),
+        {"source": sans_langue, "has": site, "destination": "/fr/:page", "permanent": False},
         {"source": rf"/:path((?!{servies}(?:/|$)|langue(?:\.html)?$|robots\.txt$|sitemap\.xml$|\.well-known/).+)", "has": site,
          "destination": ORIGINE_APP + "/:path", "permanent": False},
         {"source": "/fr", "has": app, "destination": ORIGINE_SITE + "/fr/", "permanent": False},

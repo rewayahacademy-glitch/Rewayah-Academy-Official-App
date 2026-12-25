@@ -186,8 +186,9 @@ class FeuilleAllerALivre extends ConsumerWidget {
   /// Le reglage courant : la page depend de la taille.
   final ReglageLivre reglage;
 
-  /// La page ouverte, comptee du debut du livre.
-  final int pageEnCours;
+  /// La page ouverte, comptee du debut du livre ; `null` tant qu'on ne sait pas
+  /// laquelle : rien n'est marque.
+  final int? pageEnCours;
 
   /// Appele avec la page choisie ; la feuille se ferme.
   final ValueChanged<int> onChoisir;
@@ -210,7 +211,7 @@ class FeuilleAllerALivre extends ConsumerWidget {
     BuildContext context, {
     required LivreClasse livre,
     required ReglageLivre reglage,
-    required int pageEnCours,
+    required int? pageEnCours,
     required ValueChanged<int> onChoisir,
     VoidCallback? onADire,
   }) => AppBottomSheet.ouvrir<void>(
@@ -293,8 +294,11 @@ class FeuilleAllerALivre extends ConsumerWidget {
     if (lu == null) return const <Widget>[Skeleton.liste(lignes: 6)];
     final List<ChapitreLivre> chapitres = lu.chapitres(version);
     final int premier = volet.etat.premier;
+    final int? pageEnCours = this.pageEnCours;
     final ChapitreLivre? ici =
-        pageEnCours < premier || pageEnCours > volet.etat.dernier
+        pageEnCours == null ||
+            pageEnCours < premier ||
+            pageEnCours > volet.etat.dernier
         ? null
         : chapitres
               .where((ChapitreLivre c) => premier + c.page - 1 <= pageEnCours)

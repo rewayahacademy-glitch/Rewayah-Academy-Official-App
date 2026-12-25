@@ -11334,7 +11334,7 @@
       "remplacementPrisQuand": "La séance du {quand} sera assurée par un enseignant remplaçant.",
       "remplacementConfie": "Une séance vous est confiée en remplacement.",
       "remplacementConfieQuand": "La séance du {quand} vous est confiée en remplacement.",
-      "remplacementConfieMaintenant": "La séance vous est confiée\u00a0: entrez dans la salle maintenant, la classe vous attend.",
+      "remplacementConfieMaintenant": "La séance vous est confiée\u00a0: entrez dans la salle maintenant, le cours a commencé.",
       "classeCreee": "Une classe vient d'être créée.",
       "classeCreeeSoi": "Votre classe est créée. Son horaire est dans l'application.",
       "classeCreeeFoyer": "Une classe est créée pour un élève de votre foyer.",
@@ -11376,8 +11376,8 @@
         "other": "Vous n'êtes pas dans la salle. Entrez dans les {minutes} minutes\u00a0: sans cela, vous perdez l'accès à la séance de ce jour."
       },
       "remplacementPreAlerte": "Un remplacement se prépare\u00a0: un enseignant n'est pas encore dans sa salle. Déclarez-vous prêt dans Remplacements.",
-      "remplacementInutile": "Le remplacement n'est plus nécessaire\u00a0: l'enseignant de la classe est arrivé. Merci d'avoir été prêt.",
-      "titulaireEnRetard": "L'enseignant de la classe n'est pas dans la salle. L'académie cherche un remplaçant\u00a0: restez dans la salle.",
+      "remplacementInutile": "Le remplacement n'est plus nécessaire\u00a0: l'enseignant du cours est arrivé. Merci d'avoir été prêt.",
+      "titulaireEnRetard": "L'enseignant n'est pas dans la salle. L'académie cherche un remplaçant\u00a0: restez dans la salle.",
       "titulaireEnRetardDirection": "Un enseignant n'est pas dans sa salle. Un remplaçant est recherché\u00a0: voir le planning.",
       "remplacantArrive": "Un remplaçant arrive\u00a0: restez dans la salle.",
       "classeSupprimee": "La classe est fermée.",
@@ -19911,6 +19911,7 @@
     "prixAccordePuis": "Votre prix jusqu'à fin {mois}. Ensuite, le prix public\u00a0: {prix} par mois.",
     "prixOffertPuis": "Accès offert jusqu'à fin {mois}. Ensuite, le prix public\u00a0: {prix} par mois.",
     "prixChange": "Le prix a changé\u00a0: {prix} par mois. Vérifiez, puis envoyez de nouveau.",
+    "accordRaccourci": "Votre prix vaut maintenant jusqu'à fin {mois}. Vérifiez, puis envoyez de nouveau.",
     "offreChangee": "Le cours individuel a changé depuis votre lecture. Relisez-le, puis envoyez de nouveau.",
     "memeEnseignant": "Le même enseignant à chaque séance",
     "individuel": "Cours individuel",
@@ -23589,6 +23590,54 @@
     "ligne": "Fiche de l'élève",
     "ligneDetail": "Horaire, niveau, présence, paiement\u00a0: à imprimer, à télécharger ou à envoyer."
   },
+  "cartesEleve": {
+    "dansMinutes(param=n)": {
+      "one": "dans {n} min",
+      "other": "dans {n} min"
+    },
+    "dansHeures": "dans {heures} h {minutes}",
+    "dansJours(param=n)": {
+      "one": "dans {n} jour",
+      "other": "dans {n} jours"
+    },
+    "demainA": "Demain à {heure}",
+    "jourA": "{jour} à {heure}",
+    "aLaMecque": "{heure} à La Mecque",
+    "onReprend": "On reprend",
+    "page": "Page {page}",
+    "ouvrirPage": "Ouvrir la page",
+    "ouvrirPageLecteur": "Ouvrir le Coran à la page {page}",
+    "avantLeCours": "{intention} avant le cours",
+    "ensemble": "{intention} ensemble avant le cours",
+    "reviser": "Réviser",
+    "derniereFois": "La dernière fois, {jour}",
+    "aSuivi": "{prenom} a suivi",
+    "revoirVu": "Relire ce qui a été vu",
+    "voir": "Voir",
+    "voirLecteur": "Voir la dernière séance",
+    "premierCours": "Votre premier cours",
+    "premiereEtape": "Vous commencez par l'étape «\u00a0{etape}\u00a0».",
+    "votreChemin": "Votre chemin",
+    "cheminDe": "Le chemin {dePrenom}",
+    "tonChemin": "Ton chemin",
+    "sourates": "Les sourates courtes",
+    "sur": "sur {total}",
+    "validees(param=n)": {
+      "one": "{n} sourate validée",
+      "other": "{n} sourates validées"
+    },
+    "prochaine": "Prochaine\u00a0: {sourate}",
+    "etapeSur": "Étape {n} sur {total}",
+    "ensuite": "Ensuite\u00a0: {etape}",
+    "tesSourates": "Tes sourates",
+    "tuAsValide(param=n)": {
+      "one": "Tu as validé {n} sourate",
+      "other": "Tu as validé {n} sourates"
+    },
+    "laProchaine": "La prochaine",
+    "ouvrir": "Ouvrir",
+    "ouvrirSourate": "Ouvrir le Coran à la sourate {sourate}"
+  },
   "carteMembre": {
     "ligne": "Mes documents",
     "ligneDetail": "Carte de membre et autres documents à télécharger",
@@ -23811,7 +23860,7 @@
       "titre": "Séance reportée · Nouvelle date à venir",
       "titreFixee": "Séance reportée · Nouvelle date fixée",
       "aVenir": "La séance du {quand} n'a pas eu lieu\u00a0: aucun enseignant n'a rejoint la salle à temps. La nouvelle date sera écrite ici dès qu'elle sera fixée.",
-      "fixee": "La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant de la classe\u00a0: date fixée par {qui} le {le}.",
+      "fixee": "La séance du {quand} n'a pas eu lieu. Elle aura lieu le {nouvelle}, avec l'enseignant du cours\u00a0: date fixée par {qui} le {le}.",
       "quiEnseignant": "l'enseignant",
       "quiDirection": "la direction",
       "quiApplication": "l'application",
@@ -23820,9 +23869,9 @@
     "enseignant": {
       "titre": "Séance reportée · Nouvelle date à venir",
       "proposee": "Date proposée\u00a0: {quand}.",
-      "echeance": "Sans réponse de votre part, l'application la fixera le {quand}.",
+      "echeance": "Confirmez-la ou choisissez-en une autre avant le {quand}\u00a0: rien n'est annoncé avant votre geste.",
       "sansProposition": "Aucun moment libre n'a été trouvé pour vous et vos élèves dans les quatre prochaines semaines\u00a0: choisissez la nouvelle date.",
-      "relance": "L'application n'a pas trouvé de moment libre\u00a0: la direction est prévenue. Vous pouvez encore fixer la date vous-même.",
+      "relance": "La nouvelle date n'est toujours pas fixée\u00a0: la direction est prévenue, et vous pouvez encore la fixer vous-même.",
       "suite(plural, param=n)": {
         "one": "Voir l'autre séance",
         "other": "Voir les {n} autres"
@@ -23840,15 +23889,17 @@
       "erreurLecture": "Vos séances reportées n'ont pas pu être lues\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
     },
     "planning": {
-      "proposee": "L'application fixera le {quand} si personne ne le fait avant le {echeance}.",
+      "proposee": "Date proposée\u00a0: {quand}. L'enseignant a jusqu'au {echeance} pour la confirmer. Rien n'a encore été annoncé.",
       "proposeeSansEcheance": "Date proposée\u00a0: {quand}.",
-      "relance": "Aucun moment libre trouvé par l'application\u00a0: fixez la date vous-même."
+      "relance": "La nouvelle date n'a pas été fixée à temps\u00a0: fixez-la. Rien n'a encore été annoncé."
     },
     "notifications": {
       "fixee": "Séance reportée\u00a0: la nouvelle date est fixée.",
       "fixeeQuand": "Séance reportée\u00a0: la nouvelle date est fixée au {quand}.",
-      "sansDate": "Une séance reportée attend sa nouvelle date\u00a0: aucun moment libre trouvé. Fixez-la dans le planning.",
-      "sansDateClasse": "La séance reportée de la classe {classe} attend sa nouvelle date\u00a0: aucun moment libre trouvé. Fixez-la dans le planning.",
+      "sansDate": "Une séance reportée attend toujours sa nouvelle date\u00a0: fixez-la dans le planning.",
+      "sansDateClasse": "{classe}\u00a0: la séance reportée attend toujours sa nouvelle date. Fixez-la dans le planning.",
+      "sansDateEnseignant": "Votre séance reportée attend toujours sa nouvelle date\u00a0: fixez-la depuis Aujourd'hui.",
+      "sansDateEnseignantClasse": "{classe}\u00a0: votre séance reportée attend toujours sa nouvelle date. Fixez-la depuis Aujourd'hui.",
       "titulaireEnRetardFoyer": "L'enseignant n'est pas encore dans la salle\u00a0: un remplaçant est recherché.",
       "remplacantArriveFoyer": "Un remplaçant arrive pour donner le cours."
     }

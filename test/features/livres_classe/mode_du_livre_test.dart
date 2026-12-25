@@ -30,6 +30,7 @@ import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/signe_age.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/aucun_mot_coupe.dart';
 import '../../support/livres_du_site.dart';
 
 const Size _telephone = Size(390, 844);
@@ -61,10 +62,11 @@ Future<void> _ouvrir(
   LivreClasse livre, {
   Size ecran = _telephone,
   double texte = 1,
+  EdgeInsets zoneSure = EdgeInsets.zero,
   List<Override> surcharges = const <Override>[],
 }) async {
   await tester.pumpWidget(const SizedBox.shrink());
-  fixerVueCapture(tester, ecran, 1);
+  fixerVueCapture(tester, ecran, 1, zoneSure: zoneSure);
   await tester.pumpWidget(
     hoteCapture(
       Builder(
@@ -101,7 +103,9 @@ Future<void> _arrete(
       partie: volet.partie,
       pages: PlaceLivre.pagesDe(livre, volet),
       page: page,
-      lieu: const LieuLivre(1),
+      lieu: _lire(volet.fichier)
+          .page(reglage.version(livre), page - volet.etat.premier + 1)
+          .lieu,
     ),
   );
 }
@@ -193,6 +197,75 @@ void main() {
         expect(_bande, findsNothing);
         expect(tester.takeException(), isNull);
       }
+    });
+  }
+
+  // Relu le 25/12/2026 : couche, en tres grand texte, la page defilait dans un
+  // cadre qui defilait aussi (regle du 01/11/2026 : une seule barre, celle de la
+  // page).
+  for (final Size ecran in const <Size>[
+    Size(568, 320),
+    Size(640, 360),
+    Size(844, 390),
+  ]) {
+    testWidgets('telephone couche (${ecran.width.toInt()}) : un seul '
+        'defilement, choix ouvert ou non ; toute la page se lit', (
+      WidgetTester tester,
+    ) async {
+      List<ScrollPosition> defilements() => <ScrollPosition>[
+        for (final ScrollableState d in tester.stateList<ScrollableState>(
+          find.byType(Scrollable).hitTestable(),
+        ))
+          if (axisDirectionToAxis(d.axisDirection) == Axis.vertical &&
+              d.position.maxScrollExtent > 0)
+            d.position,
+      ];
+      // La page en face de soi ; plus haute que l'ecran, son milieu n'y est pas.
+      final Finder enFace = find.byWidgetPredicate(
+        (Widget w) => w is PageLivreClasse && w.numero == 9,
+        description: 'la page 9',
+      );
+      Future<void> toutLire(String quoi, {Finder? page}) async {
+        final List<ScrollPosition> d = defilements();
+        expect(d, hasLength(1), reason: quoi);
+        d.single.jumpTo(d.single.maxScrollExtent);
+        await tester.pump();
+        final Rect r = tester.getRect(page ?? enFace);
+        expect(r.bottom, lessThanOrEqualTo(ecran.height + 0.5), reason: quoi);
+        expect(r.width, greaterThan(ecran.width * 0.8), reason: quoi);
+        expect(defilements(), hasLength(1), reason: '$quoi, en bas');
+        d.single.jumpTo(0);
+        await tester.pump();
+      }
+
+      for (final LivreClasse livre in <LivreClasse>[
+        LivreClasse.coran,
+        LivreClasse.priere,
+      ]) {
+        for (final double texte in <double>[1, 1.3, 2]) {
+          final String quoi = '${livre.name}, texte x $texte';
+          await _arrete(livre, 9);
+          await _ouvrir(tester, livre, ecran: ecran, texte: texte);
+          await toutLire(quoi);
+          await _toucher(tester, _bouton);
+          await toutLire('$quoi, choix ouvert');
+          await _toucher(tester, _bouton);
+          expect(_bande, findsNothing);
+          await toutLire('$quoi, choix referme');
+        }
+      }
+      // La toute premiere fois, un livre dessine demande les siens au-dessus.
+      _appareil = StockagePreferencesMemoire();
+      await _ouvrir(tester, LivreClasse.priere, ecran: ecran, texte: 2);
+      expect(find.byKey(LecteurLivrePage.choixDessinsKey), findsOneWidget);
+      await toutLire(
+        'la premiere fois',
+        page: find.byWidgetPredicate(
+          (Widget w) => w is PageLivreClasse && w.numero == 1,
+          description: 'la page 1',
+        ),
+      );
+      expect(tester.takeException(), isNull);
     });
   }
 
@@ -363,6 +436,72 @@ void main() {
       expect(tester.takeException(), isNull, reason: '$ecran');
     }
   });
+
+  // Relu le 25/12/2026 : a 360 et 130 %, le nom de l'age coupait le titre au
+  // milieu des mots ; a 320 et 200 %, le choix ouvert debordait et ne laissait
+  // rien de la page.
+  for (final AppLocale langue in AppLocale.values) {
+    testWidgets('petit telephone, texte agrandi (${langue.languageCode}) : le '
+        'titre garde ses mots, rien ne deborde, la page reste assez grande '
+        'pour se voir', (WidgetTester tester) async {
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      for (final Size ecran in const <Size>[Size(320, 568), Size(360, 640)]) {
+        for (final double texte in <double>[1, 1.3, 2]) {
+          for (final LivreClasse livre in LivreClasse.values) {
+            final String raison = '$ecran, $texte, ${livre.name}';
+            await _memoire.garderReglage(
+              const ReglageLivre(age: AgeLivre.adolescents),
+            );
+            await _ouvrir(
+              tester,
+              livre,
+              ecran: ecran,
+              texte: texte,
+              zoneSure: const EdgeInsets.only(top: 24, bottom: 48),
+            );
+            final Finder page = find.byType(PageLivreClasse).hitTestable();
+            final Rect fermee = tester.getRect(page);
+            await _toucher(tester, _bouton);
+            for (final Key k in <Key>[
+              LecteurLivrePage.enteteKey,
+              LecteurLivrePage.modeKey,
+            ]) {
+              expect(
+                motsCoupes(tester, find.byKey(k), traitDUnionPermis: true),
+                isEmpty,
+                reason: raison,
+              );
+            }
+            expect(
+              tester
+                  .getSize(
+                    find.byType(PageLivreClasse, skipOffstage: false).first,
+                  )
+                  .height,
+              greaterThan(200),
+              reason: raison,
+            );
+            // La page peut commencer plus bas : on y descend.
+            await tester.drag(
+              find.byType(CustomScrollView),
+              const Offset(0, -900),
+            );
+            await tester.pumpAndSettle();
+            expect(page, findsOneWidget, reason: raison);
+            await tester.drag(
+              find.byType(CustomScrollView),
+              const Offset(0, 900),
+            );
+            await tester.pumpAndSettle();
+            await _toucher(tester, _bouton);
+            expect(tester.getRect(page), fermee, reason: raison);
+            expect(tester.takeException(), isNull, reason: raison);
+          }
+        }
+      }
+    });
+  }
 
   group('« A dire » : un signe ecrit seul se pose sur une lettre', () {
     test('l allongement sur un alif, un tanwin sur un ba', () {

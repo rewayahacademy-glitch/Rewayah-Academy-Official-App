@@ -6,10 +6,14 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/core/widgets/avatar_tile.dart';
+import 'package:rewayah_academy/core/widgets/cadre_visage.dart';
 import 'package:rewayah_academy/features/salle/annuaire_seance.dart';
 import 'package:rewayah_academy/features/salle/seance_vivante.dart'
     show nomArrivant;
 import 'package:rewayah_academy/features/salle/vue_salle.dart' show estStaff;
+
+import '../../support/harnais.dart';
 
 PresenceParticipant _ligne(String profil, String prenom, String role) =>
     PresenceParticipant(
@@ -62,8 +66,37 @@ void main() {
       expect(nomme.nom, attendu);
       expect(nomme.clePhotoEnseignant, '$_idProf/amina.webp');
       expect(annuaire.enseignant, attendu);
+      // L'initiale vient du prenom, jamais du nom compose avec son titre.
+      expect(nomme.prenomSeul, 'Amina');
+      expect(annuaire.prenomEnseignant, 'Amina');
     });
   }
+
+  testWidgets('en arabe, le rond d un enseignant qui a un titre porte la '
+      'premiere lettre de son prenom', (WidgetTester tester) async {
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+    final AnnuaireSeance annuaire = AnnuaireSeance(
+      enseignant: (
+        id: _idProf,
+        prenom: 'أمينة',
+        titre: TitreEnseignant.sayyida,
+        clePhoto: null,
+        pays: null,
+      ),
+    );
+    final ParticipantSalle p = annuaire.nommer(_p(_idProf));
+    expect(p.nom, isNot(p.prenomSeul));
+    expect(initialesDe(p.prenomSeul), 'أ');
+    // Un nom compose lu ailleurs : ses signes invisibles ne sont jamais une
+    // initiale.
+    expect(initialesDe(p.nom), isNot(contains('\u2068')));
+    await tester.pumpWidget(
+      hote(CadreVisage(nom: p.nom, prenom: p.prenomSeul)),
+    );
+    await tester.pump();
+    expect(find.text('أ'), findsOneWidget);
+  });
 
   test('enseignant sans titre connu : le prenom seul', () {
     final AnnuaireSeance annuaire = AnnuaireSeance(presence: presence);

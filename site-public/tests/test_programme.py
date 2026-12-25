@@ -80,6 +80,25 @@ class PagesDuSite(unittest.TestCase):
                     self.assertRegex(aide, rf"(?<!\d){t['prevues']}(?!\d)")
                     self.assertRegex(accueil, rf"(?<!\d){t['prevues']}(?!\d)")
 
+    def test_les_sourates_s_ecrivent_comme_dans_l_application(self) -> None:
+        """Une seule ecriture par langue dans l'application depuis le 24/12/2026 (#1123, « tc.coran.nomsSourates ») : « An-Nâs »
+        en francais, « An-Nas » et « Al-Fatiha » en anglais. Recopiee ici, pas lue la-bas : un nom change dans l'application
+        n'arrete pas la mise en ligne. L'espagnol et le portugais suivent l'anglais, comme leurs ecrans. Les articles citent
+        d'autres sourates dans les mots de leur auteur : ils ne sont pas regardes."""
+        bornes = {"fr": ("An-Nâs", "Az-Zalzalah"), "ar": ("الناس", "الزلزلة"), "en": ("An-Nas", "Az-Zalzalah"),
+                  "es": ("An-Nas", "Az-Zalzalah"), "pt": ("An-Nas", "Az-Zalzalah")}
+        for langue, noms in bornes.items():
+            cours = self.texte(f"{langue}/cours.html").replace("\u2060", "")
+            for nom in (*noms, "الفاتحة" if langue == "ar" else "Al-Fatiha"):
+                with self.subTest(langue=langue, nom=nom):
+                    self.assertRegex(cours, rf"(?<!\w){nom}(?!\w)")
+            # Le texte de remplacement des images compte aussi : on lit la page entiere, balises comprises.
+            autres = r"F[aâ]a?tiha[ht]|Faatiha|An-Naas|Zalzala(?!h)" + ("|An-Nas" if langue == "fr" else "")
+            for page in sorted((SORTIE / langue).rglob("*.html")):
+                if "articles" not in page.parts:
+                    with self.subTest(page=str(page.relative_to(SORTIE))):
+                        self.assertNotRegex(page.read_text(encoding="utf-8").replace("\u2060", ""), autres)
+
     def test_aucune_page_n_annonce_le_nombre_qui_ouvre_une_classe(self) -> None:
         """L'application ouvre une classe au nombre que le directeur regle (4 au 13/12/2026) ; tarifs_publics() rend encore 3.
         Tant que les deux ne disent pas la meme chose, le site dit la taille maximale, et rien d'autre."""

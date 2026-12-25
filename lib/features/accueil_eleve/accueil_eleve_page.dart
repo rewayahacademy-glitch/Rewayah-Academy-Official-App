@@ -53,6 +53,7 @@ import '../../core/widgets/skeleton.dart';
 import '../acces_finance/acces_finance.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
+import '../cartes_eleve/ouvrir_coran.dart';
 import '../salle/annuaire_seance.dart' show AnnuaireSeance;
 
 /// Les six etats sont ceux que la fiche produit tabule, dans son ordre : cours
@@ -343,6 +344,10 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                       accesFerme: accesFerme,
                       accesEnLecture: accesEnLecture,
                     ),
+              chemin: switch (enfantAvecChemin(ref)) {
+                final String e => CheminDeLEnfant(eleveId: e),
+                null => null,
+              },
               second: const _BlocCoran(),
             ),
             // La signature de la marque, une fois, au pied.
@@ -359,17 +364,54 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
 /// des qu'une tablette ou un ordinateur en a la place. Seul sur sa rangee, un
 /// bloc de telephone s'etirait sur toute la page.
 class _DeuxBlocs extends StatelessWidget {
-  const _DeuxBlocs({required this.premier, required this.second});
+  const _DeuxBlocs({required this.premier, required this.second, this.chemin});
 
   final Widget premier;
   final Widget second;
 
-  @override
-  Widget build(BuildContext context) => GrilleCartes(
-    colonnesMax: 2,
-    ecartRangees: AppSpacing.xl,
-    children: <Widget>[premier, second],
+  /// Le chemin de l'enfant, bien plus haut que les deux blocs : entre eux au
+  /// telephone, seul dans la seconde colonne ensuite.
+  final Widget? chemin;
+
+  static Widget _pile(List<Widget> cartes) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      for (final (int i, Widget c) in cartes.indexed) ...<Widget>[
+        if (i > 0) Ecart.vXl,
+        c,
+      ],
+    ],
   );
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget? milieu = chemin;
+    if (milieu == null) {
+      return GrilleCartes(
+        colonnesMax: 2,
+        ecartRangees: AppSpacing.xl,
+        children: <Widget>[premier, second],
+      );
+    }
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints place) =>
+          AppGabarit.colonnes(
+                place.maxWidth,
+                MediaQuery.textScalerOf(context),
+              ) <
+              2
+          ? _pile(<Widget>[premier, milieu, second])
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(child: _pile(<Widget>[premier, second])),
+                Ecart.hLg,
+                Expanded(child: milieu),
+              ],
+            ),
+    );
+  }
 }
 
 /// Le premier des deux blocs, dans l'un de ses six etats.

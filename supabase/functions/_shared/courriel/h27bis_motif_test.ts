@@ -199,3 +199,22 @@ Deno.test('cours individuel : seance annulee, nouvelle date et premier cours ne 
     assert(motif.includes('demande de la famille') && !CLASSE[l].test(motif), motif)
   }
 })
+
+// Relecture de la PR 1136 : ces avis partent aussi pour un cours individuel, sans que leur texte le sache ; ils ne disent
+// donc « classe » a personne, avec ou sans date.
+Deno.test('deplacee, absence, reportee, remplacement : jamais « classe »', () => {
+  const sans = { ...FAMILLE, classe: undefined, seance_local: undefined, instant_local: undefined }
+  for (const l of ECRITES) {
+    for (const [modele, portees] of Object.entries({
+      seance_deplacee: ['foyer'], enseignante_absente: ['foyer'], seance_reportee: ['foyer'], remplacement_inutile: ['x'],
+      remplacement_propose: ['x'],
+      titulaire_en_retard: ['soi', 'direction'], remplacement_pris: ['remplacant_maintenant', 'remplacant', 'foyer'],
+    })) {
+      for (const portee of portees) {
+        const c = rendre({ modele, categorie: 'classes', essentielle: true, donnees: { ...sans, portee } }, l)
+        const dit = c.contenu.blocs.map((b) => b.type === 'texte' ? b.texte : '').join('\n')
+        assert(!CLASSE[l].test(dit), `${l}/${modele}/${portee} : ${dit}`)
+      }
+    }
+  }
+})
