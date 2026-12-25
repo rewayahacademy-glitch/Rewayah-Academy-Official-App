@@ -304,10 +304,8 @@ class _CoursDuMoisEtat extends ConsumerState<CoursDuMois> {
       ),
     );
 
-    // La page ne raccourcit pas d'un mois a l'autre : au bas de la page, les
-    // fleches restent sous le doigt.
-    return HauteurTenue(
-      tenir: true,
+    // Au bas de la page, les fleches restent sous le doigt d'un mois a l'autre.
+    return HauteurUtile(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

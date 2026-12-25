@@ -163,7 +163,9 @@ La page validée par le directeur le 25/12 (« Le calendrier, c'est joli aussi �
   cela, un cours du 30 se serait affiché le 30 du mois suivant.
 - **Un enfant ne voit jamais l'autre** : changer de cours ou d'enfant vide la page tout de suite, sans fondu.
 - **Rien ne saute** : pendant la lecture d'un mois, la légende et le jour touché gardent leur place, vides ; la carte perdait
-  161 points. La page ne raccourcit pas d'un mois à l'autre : au bas de la page, la flèche glissait de 270 points sous le doigt.
+  161 points. Au bas de la page, la flèche ne glisse plus sous le doigt (270 points avant) : la page garde juste le vide qu'il
+  faut, jusqu'à ce qu'on remonte (`HauteurUtile`). La première version gardait toute la hauteur d'un mois chargé, jusqu'à
+  1 100 points de vide sous le mois suivant (relecture du 25/12).
 - **Un petit téléphone** : à 320 points de large, une case fait 39 points sur 52. Le doigt posé juste à côté, sur un jour sans
   cours, compte pour elle : 48 points, sans rien changer au dessin.
 - **L'heure de l'appareil se dit aux trois** : « Heures affichées à l'heure de cet appareil. », en voyage ou sans ville
