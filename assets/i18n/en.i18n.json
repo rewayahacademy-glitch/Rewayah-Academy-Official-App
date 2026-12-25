@@ -1608,7 +1608,7 @@
       }
     },
     "notifications": {
-      "aSigner": "Your contract is ready: read it, then sign it before {date}.",
+      "aSigner": "Sign your contract before {date}.",
       "aSignerSansDate": "Your contract is ready: read it, then sign it."
     },
     "direction": {

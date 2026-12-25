@@ -1608,7 +1608,7 @@
       }
     },
     "notifications": {
-      "aSigner": "Votre contrat est prêt\u00a0: lisez-le, puis signez-le avant le {date}.",
+      "aSigner": "Signez votre contrat avant le {date}.",
       "aSignerSansDate": "Votre contrat est prêt\u00a0: lisez-le, puis signez-le."
     },
     "direction": {

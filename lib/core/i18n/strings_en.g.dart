@@ -5273,7 +5273,7 @@ class _Traductions$contrats$notifications$en extends Traductions$contrats$notifi
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String aSigner({required Object date}) => 'Your contract is ready: read it, then sign it before ${date}.';
+	@override String aSigner({required Object date}) => 'Sign your contract before ${date}.';
 	@override String get aSignerSansDate => 'Your contract is ready: read it, then sign it.';
 }
 

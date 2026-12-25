@@ -11886,7 +11886,7 @@ class _Traductions$contrats$notifications$ar extends Traductions$contrats$notifi
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String aSigner({required Object date}) => 'عقدكم جاهز: اقرؤوه، ثم وقّعوه قبل ⁨${date}⁩.';
+	@override String aSigner({required Object date}) => 'وقّعوا عقدكم قبل ⁨${date}⁩.';
 	@override String get aSignerSansDate => 'عقدكم جاهز: اقرؤوه، ثم وقّعوه.';
 }
 
