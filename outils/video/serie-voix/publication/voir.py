@@ -2,7 +2,7 @@
 
     python3 voir.py v75=https://www.tiktok.com/@rewayah.academy/video/7722568836779642133 v75=https://facebook.com/reel/1834322635359813 v69=https://www.youtube.com/shorts/j32mH3cwi-0
 
-    python3 voir.py --compte       combien de vidéos TikTok montre à un visiteur sur notre compte : une de plus après une sortie, et elle est en ligne
+    python3 voir.py --compte       combien de vidéos TikTok compte sur notre page (une de plus après une sortie), et l'adresse des dernières visibles d'ici (États-Unis) : la vraie, sans attendre l'outil
 
 Pour chaque adresse : en ligne ou absente, l'heure de sortie, les réactions quand la page les donne, et l'instant du film montré en couverture (si `studio/out/vNN-fini.mp4` est là).
 L'adresse TikTok à donner est `publicUrl`, quand Metricool dit `PUBLISHED`. Tant qu'il dit `AWAITING_CONFIRMATION`, le numéro qu'il montre est provisoire : sa page répond « item doesn't
@@ -49,6 +49,12 @@ def provisoire(n):
     return (int(n) >> 8) & 63 != 13
 
 
+def dernieres(nom="rewayah.academy", n=4):
+    """Les dernières vidéos que le lecteur du compte montre dans ce pays, avec leur vraie adresse. Une vidéo comptée mais absente d'ici est bloquée dans ce pays (ou pas encore dans la liste)."""
+    L = {x["id"]: x for x in (json.loads("{" + t + "}") for t in re.findall(r'"id":"\d{19}","desc":"(?:[^"\\]|\\.)*"', lire(f"https://www.tiktok.com/embed/@{nom}").decode("utf-8", "replace")))}
+    return [f"   {heure(int(i) >> 32)} · https://www.tiktok.com/@{nom}/video/{i} · {L[i]['desc'][:60]}" for i in sorted(L, reverse=True)[:n]] or ["   liste illisible, réessayer plus tard"]
+
+
 def compte(nom="rewayah.academy"):
     m = re.search(r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>(.*?)</script>', lire("https://www.tiktok.com/@" + nom).decode("utf-8", "replace"), re.S)
     s = ((json.loads(m.group(1))["__DEFAULT_SCOPE__"].get("webapp.user-detail") or {}).get("userInfo") or {}).get("stats") if m else None
@@ -86,7 +92,7 @@ def youtube(v, a):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--compte"]: sys.exit(print(compte()))
+    if sys.argv[1:] == ["--compte"]: sys.exit(print("\n".join([compte(), *dernieres()])))
     if len(sys.argv) < 2 or not all(re.match(r"v\d+=https://", x) for x in sys.argv[1:]): sys.exit(__doc__)
     def une(x):
         v, a = x.split("=", 1); nom, f = next(((n, f) for n, f in (("TikTok", tiktok), ("Facebook", facebook), ("YouTube", youtube)) if n.lower().replace("youtube", "youtu") in a), (None, None))
