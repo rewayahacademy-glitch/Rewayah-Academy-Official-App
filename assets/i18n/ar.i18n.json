@@ -3890,8 +3890,8 @@
         "entreeAttendReseau": "ستتمكنون من الدخول عند عودة الشبكة."
       },
       "enseignant": {
-        "sayyid": "سيد",
-        "sayyida": "سيدة",
+        "sayyid": "السيد",
+        "sayyida": "السيدة",
         "photoManquante": "الصورة مطلوبة",
         "photoManquanteDetail": "لم تُسجَّل صورة المعلم بعد."
       },
@@ -4433,8 +4433,8 @@
     "classe": {
       "entete": {
         "titreEnseignant": {
-          "sayyid": "سيد",
-          "sayyida": "سيدة"
+          "sayyid": "السيد",
+          "sayyida": "السيدة"
         }
       },
       "roster": {
@@ -4655,7 +4655,7 @@
         "reduire": "تصغير",
         "cameraFermee": "الكاميرا مغلقة",
         "pasEncoreLa": "ليس في القاعة بعد",
-        "parle": "الكلمة الآن لـ⁨{nom}⁩",
+        "parle": "يتحدث الآن ⁨{nom}⁩",
         "quitterQuestion": "مغادرة الزيارة؟",
         "quitterConsequence": "بقي لك ⁨{duree}⁩. الزيارة التي تُغادَر قبل نهايتها تُحتسب زيارة كاملة: الوقت غير المستخدم لا يُرحَّل.",
         "quitterConsequenceSansTemps": "الزيارة التي تُغادَر قبل نهايتها تُحتسب زيارة كاملة: الوقت غير المستخدم لا يُرحَّل.",
@@ -5026,7 +5026,7 @@
         "aucuneDecision": "لا قرار حتى الآن",
         "voirDossier": "عرض الملف كاملًا",
         "nonServi": "غير متاح بعد",
-        "ouvrir": "عرض الملف الشخصي لـ\u2068{nom}\u2069"
+        "ouvrir": "عرض ملف \u2068{nom}\u2069 الشخصي"
       },
       "direct": {
         "nouveau": "وصلتك رسالة جديدة.",
@@ -5313,7 +5313,7 @@
         "recu": "رسالة صوتية واردة",
         "repondre": "الرد في المحادثة",
         "envoyes": "الرسائل الصوتية المرسلة",
-        "auteurEnseignante": "سيدة مريم، معلمة",
+        "auteurEnseignante": "السيدة مريم، معلمة",
         "auteurParent": "أحمد، ولي أمر آدم",
         "messageRecu": "السلام عليكم، هذه ملاحظاتي على تلاوة هذا الأسبوع.",
         "horodatage": "اليوم، 10:28"
@@ -13099,9 +13099,9 @@
       "trancheInconnue": "غير معروفة بعد",
       "trancheNonLue": "لم تُقرأ",
       "photo": "الصورة",
-      "photoLegende": "صورة لوجه ⁨{dePrenom}⁩. ليست وثيقة هوية. يراها معلمه وطلاب فصله والإدارة.",
-      "photoLegendeSoi": "صورة لوجهك. ليست وثيقة هوية. يراها معلمك وطلاب فصلك والإدارة.",
-      "photoLegendeSoiTu": "صورة لوجهك. ليست وثيقة هوية. يراها معلمك وطلاب فصلك والإدارة.",
+      "photoLegende": "صورة لوجه ⁨{dePrenom}⁩. ليست وثيقة هوية. تراها أسرته ومعلمه وطلاب فصله والإدارة.",
+      "photoLegendeSoi": "صورة لوجهك. ليست وثيقة هوية. تراها أسرتك ومعلمك وطلاب فصلك والإدارة.",
+      "photoLegendeSoiTu": "صورة لوجهك. ليست وثيقة هوية. تراها أسرتك ومعلمك وطلاب فصلك والإدارة.",
       "photoAucune": "لا صورة بعد",
       "photoPresente": "الصورة محفوظة",
       "choisir": "اختيار صورة",
@@ -20772,8 +20772,8 @@
     "enseignant": {
       "titre": "معلمك",
       "titreSimple": "معلمك",
-      "sayyid": "سيّد",
-      "sayyida": "سيّدة",
+      "sayyid": "السيد",
+      "sayyida": "السيدة",
       "nomPlein": "⁨{prenom}⁩",
       "nomAvecTitre": "⁧⁨{titre}⁩ ⁨{prenom}⁩⁩",
       "langue": "لغة الدرس",

@@ -12397,14 +12397,14 @@ class Traductions$ficheEleve$informations$fr {
 	/// fr: 'Photo'
 	String get photo => 'Photo';
 
-	/// fr: 'Une photo du visage {dePrenom}. Ce n'est pas une pièce d'identité. Son enseignant, les élèves de sa classe et la direction la voient.'
-	String photoLegende({required Object dePrenom}) => 'Une photo du visage ${dePrenom}. Ce n\'est pas une pièce d\'identité. Son enseignant, les élèves de sa classe et la direction la voient.';
+	/// fr: 'Une photo du visage {dePrenom}. Ce n'est pas une pièce d'identité. Son foyer, son enseignant, les élèves de sa classe et la direction la voient.'
+	String photoLegende({required Object dePrenom}) => 'Une photo du visage ${dePrenom}. Ce n\'est pas une pièce d\'identité. Son foyer, son enseignant, les élèves de sa classe et la direction la voient.';
 
-	/// fr: 'Une photo de votre visage. Ce n'est pas une pièce d'identité. Votre enseignant, les élèves de votre classe et la direction la voient.'
-	String get photoLegendeSoi => 'Une photo de votre visage. Ce n\'est pas une pièce d\'identité. Votre enseignant, les élèves de votre classe et la direction la voient.';
+	/// fr: 'Une photo de votre visage. Ce n'est pas une pièce d'identité. Votre foyer, votre enseignant, les élèves de votre classe et la direction la voient.'
+	String get photoLegendeSoi => 'Une photo de votre visage. Ce n\'est pas une pièce d\'identité. Votre foyer, votre enseignant, les élèves de votre classe et la direction la voient.';
 
-	/// fr: 'Une photo de ton visage. Ce n'est pas une pièce d'identité. Ton enseignant, les élèves de ta classe et la direction la voient.'
-	String get photoLegendeSoiTu => 'Une photo de ton visage. Ce n\'est pas une pièce d\'identité. Ton enseignant, les élèves de ta classe et la direction la voient.';
+	/// fr: 'Une photo de ton visage. Ce n'est pas une pièce d'identité. Ton foyer, ton enseignant, les élèves de ta classe et la direction la voient.'
+	String get photoLegendeSoiTu => 'Une photo de ton visage. Ce n\'est pas une pièce d\'identité. Ton foyer, ton enseignant, les élèves de ta classe et la direction la voient.';
 
 	/// fr: 'Pas encore de photo'
 	String get photoAucune => 'Pas encore de photo';
