@@ -42,7 +42,10 @@ class SelecteurNiveauProgramme extends StatelessWidget {
       children: <Widget>[
         for (final MapEntry<String, List<NiveauProgramme>> entree
             in parCycle.entries) ...<Widget>[
-          Text(texteProgramme(entree.key), style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            texteProgramme(entree.key),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           Ecart.vSm,
           // Choix de formulaire, pas un filtre : le niveau a retenir.
           Wrap(
