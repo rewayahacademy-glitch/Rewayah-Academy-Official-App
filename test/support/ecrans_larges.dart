@@ -3,8 +3,9 @@
 // tablettes, deux ordinateurs, et le telephone, qui ne change pas debout.
 
 import 'dart:math' as math;
-import 'dart:ui';
 
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Le telephone, debout.
@@ -77,6 +78,98 @@ Future<void> _changerClavier(
     await tester.pump(Duration(milliseconds: image));
     temps += image;
   }
+}
+
+/// Un ecran, et la hauteur du clavier qui y est ouvert.
+typedef EcranClavier = ({Size taille, double clavier});
+
+/// Un telephone debout, puis le meme couche.
+const EcranClavier clavierDebout = (taille: telephone, clavier: 300);
+const EcranClavier clavierCouche = (taille: telephoneCouche, clavier: 200);
+
+/// L'ordre dans lequel un appareil qui tourne annonce sa taille et son clavier.
+enum Rotation {
+  /// Les deux a la meme image.
+  dUnCoup('d un coup'),
+
+  /// L'ecran, puis le clavier a sa hauteur.
+  ecranDabord('l ecran d abord'),
+
+  /// Le clavier a sa hauteur, puis l'ecran.
+  clavierDabord('le clavier d abord'),
+
+  /// Le clavier se referme, l'ecran tourne, le clavier se rouvre.
+  clavierReferme('le clavier referme entre les deux');
+
+  const Rotation(this.libelle);
+
+  /// Pour le nom d'un essai.
+  final String libelle;
+}
+
+/// L'appareil tourne, clavier ouvert, jusqu'a [vers].
+Future<void> tourner(
+  WidgetTester tester,
+  EcranClavier vers, {
+  required Rotation rotation,
+}) async {
+  addTearDown(tester.view.resetViewInsets);
+  void ecran() => tester.view.physicalSize = vers.taille;
+  void clavier(double hauteur) =>
+      tester.view.viewInsets = FakeViewPadding(bottom: hauteur);
+  Future<void> images(int nombre) async {
+    for (int i = 0; i < nombre; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+  }
+
+  switch (rotation) {
+    case Rotation.dUnCoup:
+      ecran();
+      clavier(vers.clavier);
+    case Rotation.ecranDabord:
+      ecran();
+      await images(3);
+      clavier(vers.clavier);
+    case Rotation.clavierDabord:
+      clavier(vers.clavier);
+      await images(3);
+      ecran();
+    case Rotation.clavierReferme:
+      clavier(0);
+      await images(3);
+      ecran();
+      await images(3);
+      clavier(vers.clavier);
+  }
+  await images(60);
+}
+
+/// La ligne ou l'on ecrit dans [champ] (un [EditableText]), sur l'ecran.
+Rect ligneEcrite(WidgetTester tester, Finder champ) {
+  final RenderEditable rendu = tester
+      .state<EditableTextState>(champ)
+      .renderEditable;
+  return MatrixUtils.transformRect(
+    rendu.getTransformTo(null),
+    rendu.getLocalRectForCaret(rendu.selection!.extent),
+  );
+}
+
+/// La ligne ou l'on ecrit dans [champ] se voit entre [haut] et [bas] : entiere,
+/// ou autant qu'ils lui laissent de hauteur.
+void verifierLigneVisible(
+  WidgetTester tester,
+  Finder champ, {
+  required double haut,
+  required double bas,
+}) {
+  final Rect ligne = ligneEcrite(tester, champ);
+  expect(
+    math.min(ligne.bottom, bas) - math.max(ligne.top, haut),
+    moreOrLessEquals(math.min(ligne.height, bas - haut), epsilon: 0.5),
+    reason: 'la ligne ${ligne.top} a ${ligne.bottom}, entre $haut et $bas',
+  );
 }
 
 /// Le plus grand nombre de cartes posees sur une meme rangee.

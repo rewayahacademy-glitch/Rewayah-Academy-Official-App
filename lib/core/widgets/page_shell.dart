@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show clampDouble, listEquals;
+import 'package:flutter/foundation.dart'
+    show clampDouble, listEquals, precisionErrorTolerance;
 import 'package:flutter/gestures.dart'
     show
         GestureBinding,
@@ -965,8 +966,9 @@ class _BasculeState extends State<_Bascule> {
   /// La hauteur du complement a sa derniere mise en page (0 sans lui).
   double _hauteurComplement = 0;
 
-  /// La hauteur de la vue du dernier rendu.
+  /// La hauteur et la largeur de la vue du dernier rendu.
   double _hauteurVue = 0;
+  double _largeurVue = 0;
 
   /// La hauteur du clavier au dernier rendu.
   double _clavier = 0;
@@ -1098,16 +1100,71 @@ class _BasculeState extends State<_Bascule> {
   /// Vrai quand la fin de l'image montrera le champ.
   bool _suiviDemande = false;
 
-  /// Le clavier vient de prendre de la hauteur a la page. Flutter montre alors
-  /// une fois le champ ou l'on ecrit ; mais, sur un telephone couche, la page
-  /// change encore de forme aux images suivantes (sa tete se met a defiler, son
-  /// corps recoit ce qui lui manque, la liste revient a sa fin) et le laissait
-  /// sous le clavier. Il se montre donc jusqu'a ce qu'elle soit posee :
-  /// [AppMouvement.plafond], et [_imagesAuMoins], car un appareil lent peut
-  /// mettre plus longtemps a rendre la premiere. Ensuite, et des que le doigt
-  /// fait defiler, la page ne bouge plus que sous lui.
-  void _suivreLeChamp() {
+  /// Vrai quand le clavier a lance le suivi.
+  bool _suiviDuClavier = false;
+
+  /// Le champ de cette page ou l'on ecrit, ou `null`. Un champ retire de l'ecran
+  /// a cette image n'y a plus de place.
+  EditableTextState? _champEnSaisie() {
+    final BuildContext? lieu = FocusManager.instance.primaryFocus?.context;
+    if (lieu is! Element || !(lieu.renderObject?.attached ?? false)) {
+      return null;
+    }
+    final EditableTextState? champ = lieu
+        .findAncestorStateOfType<EditableTextState>();
+    return champ != null &&
+            champ.textEditingValue.selection.isValid &&
+            champ.context.findAncestorStateOfType<_BasculeState>() == this
+        ? champ
+        : null;
+  }
+
+  /// La ligne ou l'on ecrit, dans [champ].
+  static Rect _ligneEcrite(EditableTextState champ) => champ.renderEditable
+      .getLocalRectForCaret(champ.textEditingValue.selection.extent);
+
+  /// Vrai quand la derniere image montrait la ligne ou l'on ecrit, autant que la
+  /// page a de hauteur. Se lit avant la mise en page de la suivante.
+  bool _champVisible() {
+    final EditableTextState? champ = _champEnSaisie();
+    if (champ == null) return false;
+    final RenderEditable rendu = champ.renderEditable;
+    final Rect ligne = _ligneEcrite(champ);
+    final RenderObject? page = context.findRenderObject();
+    for (
+      RenderObject? vue = rendu.parent;
+      vue != null && vue != page;
+      vue = vue.parent
+    ) {
+      if (vue is! RenderAbstractViewport) continue;
+      final double hauteur = vue.paintBounds.height;
+      final Rect place = MatrixUtils.transformRect(
+        rendu.getTransformTo(vue),
+        ligne,
+      );
+      final double vu =
+          math.min(place.bottom, hauteur) - math.max(place.top, 0);
+      // `!` et non `<` : une liste qui garde le champ sans le montrer n'en
+      // donne pas la place (NaN).
+      if (!(vu >= math.min(ligne.height, hauteur) - precisionErrorTolerance)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /// Le clavier s'ouvre, ou la page change de place sous le champ (un bandeau
+  /// arrive, l'appareil tourne). Au clavier, Flutter montre une fois le champ ou
+  /// l'on ecrit ; mais, sur un telephone couche, la page change encore de forme
+  /// aux images suivantes (sa tete se met a defiler, son corps recoit ce qui lui
+  /// manque, la liste revient a sa fin) et le laissait sous le clavier. Il se
+  /// montre donc jusqu'a ce qu'elle soit posee : [_imagesAuMoins], car un
+  /// appareil lent peut mettre longtemps a rendre la premiere, et
+  /// [AppMouvement.plafond] au [clavier], qui monte. Ensuite, et des que le
+  /// doigt fait defiler, la page ne bouge plus que sous lui.
+  void _suivreLeChamp({required bool clavier}) {
     _imagesSuivies = 0;
+    _suiviDuClavier = clavier || _suiviDemande && _suiviDuClavier;
     if (_suiviDemande) return;
     _suiviDemande = true;
     SchedulerBinding.instance.addPostFrameCallback(_montrerLeChamp);
@@ -1119,17 +1176,12 @@ class _BasculeState extends State<_Bascule> {
     _imagesSuivies++;
     if (!mounted ||
         _imagesSuivies > _imagesAuMoins &&
-            image - _debutSuivi > AppMouvement.plafond) {
+            (!_suiviDuClavier || image - _debutSuivi > AppMouvement.plafond)) {
       return;
     }
-    final EditableTextState? champ = FocusManager.instance.primaryFocus?.context
-        ?.findAncestorStateOfType<EditableTextState>();
-    if (champ == null ||
-        champ.context.findAncestorStateOfType<_BasculeState>() != this) {
-      return;
-    }
-    final TextSelection curseur = champ.textEditingValue.selection;
-    if (!curseur.isValid) return;
+    final EditableTextState? champ = _champEnSaisie();
+    if (champ == null) return;
+    double place = _hauteurVue;
     // Une liste laissee au-dela de sa fin y revient d'un coup : en y glissant,
     // elle emportait le champ sous le clavier.
     for (
@@ -1139,6 +1191,9 @@ class _BasculeState extends State<_Bascule> {
     ) {
       final ScrollPosition position = zone.position;
       if (position.userScrollDirection != ScrollDirection.idle) return;
+      if (position.axis == Axis.vertical && position.hasViewportDimension) {
+        place = math.min(place, position.viewportDimension);
+      }
       if (position.hasContentDimensions && position.outOfRange) {
         position.jumpTo(
           clampDouble(
@@ -1149,15 +1204,27 @@ class _BasculeState extends State<_Bascule> {
         );
       }
     }
-    final RenderEditable rendu = champ.renderEditable;
-    // Deja a l'ecran, avec son air : rien ne bouge.
-    rendu.showOnScreen(
-      rect: champ.widget.scrollPadding.inflateRect(
-        rendu.getLocalRectForCaret(curseur.extent),
-      ),
+    final Rect ligne = _ligneEcrite(champ);
+    // Deja a l'ecran, avec son air : rien ne bouge. Une page plus basse que la
+    // ligne et son air (telephone couche, sous un bandeau) montre la ligne
+    // entiere, avec l'air qui reste.
+    final EdgeInsets air = champ.widget.scrollPadding;
+    final double reste = math.max(0, (place - ligne.height) / 2);
+    champ.renderEditable.showOnScreen(
+      rect: air
+          .copyWith(
+            top: math.min(air.top, reste),
+            bottom: math.min(air.bottom, reste),
+          )
+          .inflateRect(ligne),
     );
     _suiviDemande = true;
     SchedulerBinding.instance.addPostFrameCallback(_montrerLeChamp);
+    // Une page posee ne rend plus d'image : le suivi attendait la suivante, et
+    // ramenait au champ la page que la molette faisait defiler.
+    if (_imagesSuivies <= _imagesAuMoins) {
+      SchedulerBinding.instance.scheduleFrame();
+    }
   }
 
   /// AD-M4-DEFIL : le defileur d'une page defilante, recree a chaque bascule
@@ -1278,13 +1345,18 @@ class _BasculeState extends State<_Bascule> {
               : corps;
         }
 
-        // Lui seul : un bandeau qui arrive prend aussi de la hauteur, et
-        // ramenait au champ une page qu'on lisait plus bas.
+        // Le clavier mene au champ. Un bandeau ou une rotation l'y laissent s'il
+        // se voyait ; la page qu'on lit plus loin ne bouge pas.
         final double clavier = View.of(context).viewInsets.bottom;
-        if (contraintes.maxHeight < _hauteurVue && clavier > _clavier) {
-          _suivreLeChamp();
+        final bool moinsHaute = contraintes.maxHeight < _hauteurVue;
+        final bool ouvert = moinsHaute && clavier > _clavier;
+        if (ouvert ||
+            (moinsHaute || contraintes.maxWidth != _largeurVue) &&
+                _champVisible()) {
+          _suivreLeChamp(clavier: ouvert);
         }
         _hauteurVue = contraintes.maxHeight;
+        _largeurVue = contraintes.maxWidth;
         _clavier = clavier;
         final _Mode mesure = _modeMesure(contraintes.maxHeight);
         _modeAuRendu = mesure;

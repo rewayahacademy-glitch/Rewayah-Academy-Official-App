@@ -6,8 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
 
-import '../support/ecrans_larges.dart'
-    show OuvertureClavier, fermerClavier, ouvrirClavier;
+import '../support/ecrans_larges.dart';
 import '../support/harnais.dart';
 
 /// Sur telephone a 200 % de texte, la tete de `PageShell` defile avec le corps.
@@ -766,54 +765,6 @@ void main() {
       });
     }
 
-    // Autre chose que lui prend de la hauteur a la page : un bandeau de 48
-    // points la ramenait au champ, loin de ce qu'on lisait (pilote, 25/12/2026).
-    testWidgets('ouvert, un bandeau qui arrive laisse la page ou on la lit', (
-      WidgetTester tester,
-    ) async {
-      vue(tester, const Size(390, 844), EdgeInsets.zero);
-      final ValueNotifier<double> bandeau = ValueNotifier<double>(0);
-      addTearDown(bandeau.dispose);
-      await tester.pumpWidget(
-        hotePage(
-          PageShell(
-            titre: 'Mon compte',
-            bandeauHorsLigne: ValueListenableBuilder<double>(
-              valueListenable: bandeau,
-              builder: (BuildContext _, double hauteur, Widget? _) =>
-                  SizedBox(height: hauteur),
-            ),
-            child: Column(
-              key: cleCorps,
-              children: <Widget>[
-                const TextField(),
-                for (int i = 0; i < 40; i++)
-                  SizedBox(height: 40, child: Text('ligne $i')),
-              ],
-            ),
-          ),
-        ),
-      );
-      await tester.pump(const Duration(seconds: 1));
-      await tester.tap(find.byType(TextField));
-      await tester.pump();
-      await ouvrirClavier(tester, 300);
-      final ScrollPosition page = defileurPage(tester);
-      await tester.drag(find.text('ligne 5'), const Offset(0, -900));
-      await tester.pumpAndSettle();
-      final double lecture = page.pixels;
-      expect(lecture, greaterThan(800));
-      final double hauteur = page.viewportDimension;
-
-      bandeau.value = 48;
-      for (int i = 0; i < 40; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      expect(page.viewportDimension, hauteur - 48);
-      expect(page.pixels, lecture);
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('rouvert pendant qu une animation tourne, la page ne change '
         'pas de forme', (WidgetTester tester) async {
       await toucherLeChamp(tester, ligne: const LinearProgressIndicator());
@@ -828,5 +779,252 @@ void main() {
       expect(page.pixels, place);
       expect(tester.takeException(), isNull);
     });
+  });
+
+  // Un bandeau qui arrive, l'appareil qui tourne : le champ ou l'on ecrit passait
+  // sous le clavier jusqu'a la lettre suivante (relecture du 25/12/2026).
+  group('la page change de place, clavier ouvert', () {
+    const EcranClavier petitCouche = (taille: Size(740, 360), clavier: 180);
+
+    final Finder champ = find.byType(EditableText);
+
+    /// Une page de quarante paragraphes, plus hauts debout que couche, le champ
+    /// au milieu ; on y ecrit. Rend la hauteur du bandeau pose au-dessus de la
+    /// page.
+    Future<ValueNotifier<double>> ecrire(
+      WidgetTester tester,
+      EcranClavier ecran,
+    ) async {
+      vue(tester, ecran.taille, EdgeInsets.zero);
+      final ValueNotifier<double> bandeau = ValueNotifier<double>(0);
+      addTearDown(bandeau.dispose);
+      await tester.pumpWidget(
+        hotePage(
+          PageShell(
+            titre: 'Mon compte',
+            bandeauHorsLigne: ValueListenableBuilder<double>(
+              valueListenable: bandeau,
+              builder: (BuildContext _, double hauteur, Widget? _) =>
+                  SizedBox(height: hauteur),
+            ),
+            child: Column(
+              key: cleCorps,
+              children: <Widget>[
+                for (int i = 0; i < 40; i++) ...<Widget>[
+                  if (i == 20) const TextField(),
+                  Text('Paragraphe $i. ${'Un mot de plus. ' * 6}'),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      // Au bas de l'ecran : le clavier le pousse, et la page le montre juste
+      // au-dessus de lui.
+      await Scrollable.ensureVisible(tester.element(champ), alignment: 1);
+      await tester.pump();
+      await tester.tap(champ);
+      await tester.pump();
+      await ouvrirClavier(tester, ecran.clavier);
+      return bandeau;
+    }
+
+    Future<void> images(WidgetTester tester, [int nombre = 40]) async {
+      for (int i = 0; i < nombre; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    for (final EcranClavier ecran in const <EcranClavier>[
+      clavierDebout,
+      petitCouche,
+    ]) {
+      final double bas = ecran.taille.height - ecran.clavier;
+      final String nom =
+          '${ecran.taille.width.toInt()}x${ecran.taille.height.toInt()}';
+
+      testWidgets('$nom, un bandeau arrive : le champ qu on voyait reste '
+          'au-dessus du clavier', (WidgetTester tester) async {
+        final ValueNotifier<double> bandeau = await ecrire(tester, ecran);
+        // Juste au-dessus du clavier : le bandeau le pousse dessous.
+        expect(ligneEcrite(tester, champ).bottom, greaterThan(bas - 48));
+        bandeau.value = 48;
+        await images(tester);
+        verifierLigneVisible(tester, champ, haut: 48, bas: bas);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('$nom, un bandeau arrive : la page ou on lit autre chose '
+          'ne bouge pas', (WidgetTester tester) async {
+        final ValueNotifier<double> bandeau = await ecrire(tester, ecran);
+        final ScrollPosition page = defileurPage(tester);
+        final double auChamp = page.pixels;
+        await tester.dragFrom(const Offset(100, 60), const Offset(0, -400));
+        await tester.pumpAndSettle();
+        final double lecture = page.pixels;
+        expect(lecture, greaterThan(auChamp + 200));
+        final double hauteur = page.viewportDimension;
+
+        bandeau.value = 48;
+        await images(tester);
+        expect(page.viewportDimension, hauteur - 48);
+        expect(page.pixels, lecture);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('un bandeau arrive, le champ se voit encore : la page ne bouge '
+        'pas', (WidgetTester tester) async {
+      final ValueNotifier<double> bandeau = await ecrire(tester, clavierDebout);
+      final ScrollPosition page = defileurPage(tester);
+      page.jumpTo(page.pixels + 200);
+      await tester.pump();
+      final double place = page.pixels;
+      bandeau.value = 48;
+      await images(tester);
+      expect(page.pixels, place);
+    });
+
+    testWidgets('un bandeau ne laisse pas la hauteur d une ligne : elle prend '
+        'toute la page, et revient entiere', (WidgetTester tester) async {
+      final ValueNotifier<double> bandeau = await ecrire(tester, petitCouche);
+      final double ligne = ligneEcrite(tester, champ).height;
+      expect(ligne, greaterThan(20));
+      for (final double hauteur in <double>[160, 0, 160]) {
+        bandeau.value = hauteur;
+        await images(tester);
+        verifierLigneVisible(tester, champ, haut: hauteur, bas: 180);
+      }
+      // Le meme clavier debout : lui ne ramene pas le champ.
+      await tourner(tester, (
+        taille: telephone,
+        clavier: petitCouche.clavier,
+      ), rotation: Rotation.dUnCoup);
+      verifierLigneVisible(tester, champ, haut: 160, bas: 664);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('le bandeau pose, la page suit aussitot qui la fait defiler', (
+      WidgetTester tester,
+    ) async {
+      final ValueNotifier<double> bandeau = await ecrire(tester, clavierDebout);
+      bandeau.value = 48;
+      await images(tester, 6);
+      final ScrollPosition page = defileurPage(tester)..jumpTo(0);
+      await images(tester);
+      expect(page.pixels, 0);
+    });
+
+    testWidgets('un champ sorti d une longue liste, que Flutter garde ouvert, '
+        'ne ramene pas la liste', (WidgetTester tester) async {
+      vue(tester, clavierDebout.taille, EdgeInsets.zero);
+      final ValueNotifier<double> bandeau = ValueNotifier<double>(0);
+      addTearDown(bandeau.dispose);
+      final ScrollController liste = ScrollController();
+      addTearDown(liste.dispose);
+      await tester.pumpWidget(
+        hotePage(
+          PageShell(
+            titre: 'Mon compte',
+            defilante: false,
+            bandeauHorsLigne: ValueListenableBuilder<double>(
+              valueListenable: bandeau,
+              builder: (BuildContext _, double hauteur, Widget? _) =>
+                  SizedBox(height: hauteur),
+            ),
+            child: ListView.builder(
+              controller: liste,
+              itemCount: 200,
+              itemBuilder: (BuildContext _, int i) => i == 0
+                  ? const TextField()
+                  : SizedBox(height: 40, child: Text('ligne $i')),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(champ);
+      await tester.pump();
+      await ouvrirClavier(tester, clavierDebout.clavier);
+      liste.jumpTo(4000);
+      await tester.pump();
+      expect(find.byType(EditableText, skipOffstage: false), findsOneWidget);
+      expect(champ, findsNothing);
+
+      bandeau.value = 48;
+      await images(tester);
+      expect(liste.offset, 4000);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('un panneau se ferme avec le champ ou l on ecrivait : la page '
+        'prend sa place', (WidgetTester tester) async {
+      vue(tester, const Size(1280, 800), EdgeInsets.zero);
+      final ValueNotifier<bool> panneau = ValueNotifier<bool>(true);
+      addTearDown(panneau.dispose);
+      await tester.pumpWidget(
+        hotePage(
+          ValueListenableBuilder<bool>(
+            valueListenable: panneau,
+            builder: (BuildContext _, bool ouvert, Widget? page) => Row(
+              children: <Widget>[
+                if (ouvert)
+                  const SizedBox(
+                    width: 300,
+                    child: Material(child: TextField()),
+                  ),
+                Expanded(child: page!),
+              ],
+            ),
+            child: const PageShell(titre: 'Mon compte', child: Text('corps')),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(champ);
+      await tester.pump();
+      panneau.value = false;
+      await images(tester);
+      expect(tester.getSize(find.byType(PageShell)).width, 1280);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final Rotation rotation in Rotation.values) {
+      for (final (EcranClavier de, EcranClavier vers)
+          in const <(EcranClavier, EcranClavier)>[
+            (clavierDebout, clavierCouche),
+            (clavierCouche, clavierDebout),
+            // Une tablette : son clavier est plus haut couche.
+            (
+              (taille: tabletteDebout, clavier: 330),
+              (taille: tabletteCouchee, clavier: 400),
+            ),
+            (
+              (taille: tabletteCouchee, clavier: 400),
+              (taille: tabletteDebout, clavier: 330),
+            ),
+          ]) {
+        testWidgets('l appareil tourne de ${de.taille.width.toInt()} a '
+            '${vers.taille.width.toInt()}, ${rotation.libelle} : le champ se '
+            'voit toujours', (WidgetTester tester) async {
+          await ecrire(tester, de);
+          verifierLigneVisible(
+            tester,
+            champ,
+            haut: 0,
+            bas: de.taille.height - de.clavier,
+          );
+          await tourner(tester, vers, rotation: rotation);
+          verifierLigneVisible(
+            tester,
+            champ,
+            haut: 0,
+            bas: vers.taille.height - vers.clavier,
+          );
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
   });
 }
