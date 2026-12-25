@@ -15,7 +15,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_demandes_remboursement.dart';
+import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
 import 'package:rewayah_academy/core/documents/documents_attestes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -32,10 +34,14 @@ import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.
 import 'package:rewayah_academy/features/admin_finance/paiements/remboursement_direction.dart';
 import 'package:rewayah_academy/features/foyer/demande_remboursement.dart';
 import 'package:rewayah_academy/features/foyer/remboursement_paiement.dart';
+import 'package:rewayah_academy/features/notifications/cloche/annonces_cloche.dart';
+import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
+import 'package:rewayah_academy/features/notifications/notifications_page.dart';
 
 import '../features/admin_finance/a_valider/support_remboursement_direction.dart';
 import '../features/compte/support_compte.dart' show surchargesCompte;
 import '../features/foyer/support_remboursement.dart';
+import '../features/notifications/support_cloche.dart';
 import '../fixtures/tuteur/faux_capacites.dart';
 import '../router/support_routeur.dart' hide stabiliser;
 import '../support/demo/mode_demonstration.dart';
@@ -147,6 +153,7 @@ Future<void> _direction(
   required ServeurDirection serveur,
   String depart = Routes.adminFinanceAValider,
   bool horsLigne = false,
+  List<NotificationTuteur>? avis,
   Future<void> Function()? gestes,
 }) => _application(
   tester,
@@ -156,6 +163,13 @@ Future<void> _direction(
   gestes: gestes,
   surcharges: <Override>[
     ...surchargesDemoAdmin(environnement: 'staging'),
+    if (avis != null) ...<Override>[
+      portNotificationsProvider.overrideWithValue(FauxNotifsCloche(avis)),
+      sourceAnnoncesClocheProvider.overrideWithValue(
+        FausseSourceAnnonces(<AnnonceCloche>[]),
+      ),
+      horlogeNotificationsProvider.overrideWithValue(() => instantCloche),
+    ],
     horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(horsLigne)),
     ...(serveur..presente = _presentee).surcharges(
       paiementsSaisis: ElevesSansPaiement(
@@ -168,6 +182,87 @@ Future<void> _direction(
 );
 
 bool get _enArabe => LocaleSettings.currentLocale == AppLocale.ar;
+
+/// L'avis [evenement], recu [depuis] un moment, lu comme l'application le lit.
+NotificationTuteur _avis(
+  String evenement,
+  Map<String, dynamic> params, {
+  required String destination,
+  required Duration depuis,
+  bool lu = false,
+  bool geste = false,
+}) => notificationDepuis(<String, dynamic>{
+  'id': '$evenement-${depuis.inMinutes}',
+  'evenement': evenement,
+  'params': params,
+  'destination': destination,
+  'cree_le': instantCloche.subtract(depuis).toIso8601String(),
+  'lu_le': lu ? instantCloche.toIso8601String() : null,
+  'geste_requis': geste,
+}, titrePour: contenuNotificationPour);
+
+/// Ce que lit celui qui a paye : accorde, refuse, puis un mois rembourse.
+List<NotificationTuteur> _avisFamille() {
+  final String paiements = Routes.compteTuteurSousPage('paiements');
+  return <NotificationTuteur>[
+    _avis(
+      'remboursement_demande',
+      const <String, dynamic>{
+        'portee': 'foyer',
+        'etat': 'acceptee',
+        'montant_mineur': 4231,
+        'devise': 'USD',
+      },
+      destination: paiements,
+      depuis: const Duration(minutes: 8),
+    ),
+    _avis(
+      'remboursement_demande',
+      <String, dynamic>{
+        'portee': 'foyer',
+        'etat': 'refusee',
+        'motif': _enArabe
+            ? 'بدأ الشهر، وحضر الطالب جميع حصصه حتى اليوم.'
+            : 'Le mois a commencé et l’élève a suivi toutes ses séances.',
+      },
+      destination: paiements,
+      depuis: const Duration(hours: 3),
+    ),
+    _avis(
+      'acces_suspendu_paiement',
+      const <String, dynamic>{'portee': 'foyer', 'cause': 'remboursement'},
+      destination: Routes.tuteurFoyerRecharge,
+      depuis: const Duration(days: 1),
+      geste: true,
+    ),
+    _avis(
+      'remboursement_effectue',
+      const <String, dynamic>{'portee': 'foyer'},
+      destination: paiements,
+      depuis: const Duration(days: 2),
+      lu: true,
+    ),
+  ];
+}
+
+/// Ce que lit la direction : une demande, puis un envoi refuse par la banque.
+List<NotificationTuteur> _avisDirection() => <NotificationTuteur>[
+  _avis(
+    'remboursement_demande',
+    const <String, dynamic>{
+      'demande_id': '0b7c4a7e-1f2a-4c3d-9e8f-123456789abc',
+    },
+    destination: Routes.adminFinancePaiements,
+    depuis: const Duration(minutes: 8),
+  ),
+  _avis(
+    'remboursement_echec',
+    const <String, dynamic>{'cause': 'expired_or_canceled_card'},
+    destination: Routes.adminFinancePaiements,
+    depuis: const Duration(hours: 3),
+    geste: true,
+  ),
+];
 
 /// Les mots des foyers d'essai, ecrits comme une personne les ecrirait.
 Map<String, String> get _mots => _enArabe
@@ -552,6 +647,26 @@ void main() {
           await capturer(tester, '17_foyer_${l}_$ou');
         });
       }
+      for (final (String ou, Size taille) in const <(String, Size)>[
+        ('390', _tel),
+        ('1280', _bureau),
+        ('1440', _large),
+      ]) {
+        testWidgets('18 les avis de la famille, $ou', (
+          WidgetTester tester,
+        ) async {
+          await monterCloche(
+            tester,
+            port: FauxNotifsCloche(_avisFamille()),
+            source: FausseSourceAnnonces(<AnnonceCloche>[]),
+            taille: taille,
+            densite: taille.width < 600 ? 2 : 1,
+          );
+          await ouvrirLaCloche(tester);
+          await capturer(tester, '18_avis_${l}_$ou');
+          expect(tester.takeException(), isNull);
+        });
+      }
       testWidgets(
         '14 telephone, clavier ouvert',
         (WidgetTester tester) => _famille(
@@ -826,6 +941,17 @@ void main() {
         page(
           '51_a_valider_illisible',
           () => ServeurDirection()..echecListe = Exception('coupe'),
+        );
+        testWidgets(
+          '53_avis, $ou',
+          (WidgetTester tester) => _direction(
+            tester,
+            '53_avis_${l}_$ou',
+            taille: taille,
+            serveur: ServeurDirection(),
+            avis: _avisDirection(),
+            gestes: () => ouvrirLaCloche(tester),
+          ),
         );
       }
       testWidgets('52 telephone, clavier ouvert', (WidgetTester tester) async {

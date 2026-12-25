@@ -21214,8 +21214,8 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Le paiement est reçu. Le solde est à jour.'
 	String get paiementRecu => 'Le paiement est reçu. Le solde est à jour.';
 
-	/// fr: 'Un accès est suspendu : un paiement a été remboursé, le mois n'est plus payé.'
-	String get accesSuspenduRemboursement => 'Un accès est suspendu : un paiement a été remboursé, le mois n\'est plus payé.';
+	/// fr: 'Votre mois est remboursé : l'accès est suspendu.'
+	String get accesSuspenduRemboursement => 'Votre mois est remboursé : l\'accès est suspendu.';
 
 	/// fr: 'Un accès est suspendu : un paiement est contesté auprès de la banque.'
 	String get accesSuspenduLitige => 'Un accès est suspendu : un paiement est contesté auprès de la banque.';
@@ -21225,6 +21225,18 @@ class Traductions$notifications$evenements$fr {
 
 	/// fr: 'Un remboursement a été fait à une famille.'
 	String get remboursementEffectueDirection => 'Un remboursement a été fait à une famille.';
+
+	/// fr: 'Remboursement de {montant} accepté.'
+	String remboursementAccepte({required Object montant}) => 'Remboursement de ${montant} accepté.';
+
+	/// fr: 'Remboursement accepté.'
+	String get remboursementAccepteSansMontant => 'Remboursement accepté.';
+
+	/// fr: 'Remboursement refusé : {motif}'
+	String remboursementRefuse({required Object motif}) => 'Remboursement refusé : ${motif}';
+
+	/// fr: 'Remboursement refusé.'
+	String get remboursementRefuseSansMotif => 'Remboursement refusé.';
 
 	/// fr: 'Un paiement est contesté auprès de la banque. L'accès est suspendu pendant l'examen.'
 	String get litigeOuvert => 'Un paiement est contesté auprès de la banque. L\'accès est suspendu pendant l\'examen.';

@@ -52,8 +52,12 @@ const Set<String> evenementsNotificationConnus = <String>{
   'acces_retabli_paiement',
   // Paiement recu par Stripe.
   'paiement_recu',
-  // Remboursement et contestation d'un paiement.
+  // Remboursement et contestation d'un paiement. Demande : a la direction, puis
+  // la decision a celui qui a paye (`etat`). Envoi refuse par la banque : a la
+  // direction.
   'remboursement_effectue',
+  'remboursement_demande',
+  'remboursement_echec',
   'litige_ouvert',
   'litige_clos',
   'classe_creee',
@@ -299,6 +303,22 @@ String? destinationDuDossier(String? destination, Object? reference) {
 /// La forme d'une référence de dossier (`CAND-` puis des chiffres), la même
 /// que celle du serveur (`candidatures.reference`).
 final RegExp _referenceDossier = RegExp(r'^CAND-[0-9]{5,14}$');
+
+/// Une demande de remboursement ouvre « À valider », où la direction la décide.
+/// La destination enregistrée reste la page des paiements (la contrainte du
+/// serveur n'admet que ses propres chemins). Sans `demande_id` (avis d'avant le
+/// 24/12/2026, écrit après la décision), « À valider » n'aurait rien à montrer :
+/// la destination ne change pas. Pure.
+String? destinationRemboursement(
+  String? destination,
+  Map<dynamic, dynamic> params,
+  String evenement,
+) =>
+    evenement == 'remboursement_demande' &&
+        destination == '/admin/finance/paiements' &&
+        params['demande_id'] is String
+    ? '/admin/finance/a-valider'
+    : destination;
 
 /// La page des demandes de créneaux de la direction (CY-S1).
 const String _pageDemandesCreneaux = '/admin/operations/demandes-creneaux';
@@ -634,7 +654,10 @@ NotificationTuteur notificationDepuis(
     throw const FormatException('Notification Supabase invalide.');
   }
 
-  final Map<String, dynamic> params = _parametresAffichables(rawParams);
+  final Map<String, dynamic> params = _parametresAffichables(
+    rawParams,
+    evenement: evenement,
+  );
   final NotificationContenu contenu = titrePour(evenement, params);
   final String titre = contenu.titre.trim();
   if (titre.isEmpty) {
@@ -649,9 +672,13 @@ NotificationTuteur notificationDepuis(
       row['geste_fait_le'] == null;
   final Object? classe = params['classe'];
   final String? destinationRetenue = destinationDemandeCreneau(
-    destinationDuDossier(
-      destinationNotificationAutorisee(destination) ? destination : null,
-      rawParams['reference'],
+    destinationRemboursement(
+      destinationDuDossier(
+        destinationNotificationAutorisee(destination) ? destination : null,
+        rawParams['reference'],
+      ),
+      rawParams,
+      evenement,
     ),
     rawParams,
     evenement,
@@ -766,9 +793,15 @@ const Set<String> formesNotification = <String>{
   'creneau',
   'changements',
   'eleves',
+  // La somme rendue et sa monnaie, pour l'avis d'un remboursement seulement.
+  'montant_mineur',
+  'devise',
 };
 
-Map<String, dynamic> _parametresAffichables(Map<dynamic, dynamic> bruts) {
+Map<String, dynamic> _parametresAffichables(
+  Map<dynamic, dynamic> bruts, {
+  required String evenement,
+}) {
   final Map<String, dynamic> valeurs = <String, dynamic>{};
   for (final MapEntry<dynamic, dynamic> entree in bruts.entries) {
     final Object? cle = entree.key;
@@ -819,6 +852,12 @@ Map<String, dynamic> _parametresAffichables(Map<dynamic, dynamic> bruts) {
         for (final MapEntry<dynamic, dynamic> e in brut.entries)
           if (e.key is String && e.value is num) e.key as String: e.value,
       };
+    } else if (evenement == 'remboursement_demande' &&
+        ((cle == 'montant_mineur' && brut is int) ||
+            (cle == 'devise' && brut is String))) {
+      // La somme rendue, telle que le serveur l'ecrit. Aucun autre avis ne dit
+      // une somme : il n'en recoit pas.
+      valeurs[cle] = brut;
     }
   }
   return Map<String, dynamic>.unmodifiable(valeurs);

@@ -192,7 +192,15 @@ void main() {
           'paiement_recu': <Map<String, dynamic>>[<String, dynamic>{}],
           'paiement_echoue': <Map<String, dynamic>>[<String, dynamic>{}],
           'remboursement_effectue': <Map<String, dynamic>>[<String, dynamic>{}],
-          'remboursement_demande': <Map<String, dynamic>>[<String, dynamic>{}],
+          'remboursement_demande': <Map<String, dynamic>>[
+            <String, dynamic>{},
+            <String, dynamic>{
+              'etat': 'acceptee',
+              'montant_mineur': 5500,
+              'devise': 'USD',
+            },
+            <String, dynamic>{'etat': 'refusee', 'motif': 'Ce mois est payé.'},
+          ],
           'remboursement_echec': <Map<String, dynamic>>[
             <String, dynamic>{'cause': 'insufficient_funds'},
           ],

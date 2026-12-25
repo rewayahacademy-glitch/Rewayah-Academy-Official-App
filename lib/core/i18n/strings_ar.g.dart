@@ -3870,10 +3870,14 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String get accesSuspenduPaiement => 'تم تعليق الوصول: لم تُستلم دفعة هذا الشهر.';
 	@override String get accesRetabliPaiement => 'أُعيد الوصول: تم استلام الدفعة.';
 	@override String get paiementRecu => 'وصلت الدفعة. الرصيد محدَّث.';
-	@override String get accesSuspenduRemboursement => 'عُلِّق دخول: استُرد مبلغ دفعة، فلم يعد الشهر مدفوعًا.';
+	@override String get accesSuspenduRemboursement => 'أُعيد إليك مبلغ الشهر، فتوقّف الدخول إلى الفصل.';
 	@override String get accesSuspenduLitige => 'عُلِّق دخول: دفعة معترَض عليها لدى البنك.';
 	@override String get remboursementEffectue => 'تمّ الاسترداد. الرصيد محدَّث.';
 	@override String get remboursementEffectueDirection => 'تمّ استرداد مبلغ لأسرة.';
+	@override String remboursementAccepte({required Object montant}) => 'وافقت الإدارة على استرداد ⁨${montant}⁩.';
+	@override String get remboursementAccepteSansMontant => 'وافقت الإدارة على الاسترداد.';
+	@override String remboursementRefuse({required Object motif}) => 'رُفض طلب الاسترداد: ⁨${motif}⁩';
+	@override String get remboursementRefuseSansMotif => 'رُفض طلب الاسترداد.';
 	@override String get litigeOuvert => 'دفعة معترَض عليها لدى البنك. يُعلَّق الدخول طوال مدة الفحص.';
 	@override String get litigeOuvertDirection => 'أسرة تعترض على دفعة لدى بنكها.';
 	@override String get litigeClosGagne => 'أُغلق الاعتراض: حكم البنك لصالح الأكاديمية.';

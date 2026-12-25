@@ -27,6 +27,7 @@ void main() {
     expect(mot('demande_presentation'), m.gesteRepondre);
     expect(mot('controle_mission_attribuee'), m.gesteObserver);
     expect(mot('litige_ouvert'), m.gesteTraiterContestation);
+    expect(mot('remboursement_demande'), t.push1.gestes.traiterDemande);
     expect(mot('classe_creee'), m.sectionAFaire);
   });
 

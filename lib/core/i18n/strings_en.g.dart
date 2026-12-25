@@ -10214,10 +10214,14 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get accesSuspenduPaiement => 'Access is suspended: this month\'s payment has not been received.';
 	@override String get accesRetabliPaiement => 'Access is restored: the payment has been received.';
 	@override String get paiementRecu => 'The payment has been received. The balance is up to date.';
-	@override String get accesSuspenduRemboursement => 'Access is suspended: a payment was refunded, the month is no longer paid.';
+	@override String get accesSuspenduRemboursement => 'Your month was refunded: access is suspended.';
 	@override String get accesSuspenduLitige => 'Access is suspended: a payment is disputed with the bank.';
 	@override String get remboursementEffectue => 'A refund has been made. The balance is up to date.';
 	@override String get remboursementEffectueDirection => 'A refund has been made to a family.';
+	@override String remboursementAccepte({required Object montant}) => 'Refund of ${montant} approved.';
+	@override String get remboursementAccepteSansMontant => 'Refund approved.';
+	@override String remboursementRefuse({required Object motif}) => 'Refund declined: ${motif}';
+	@override String get remboursementRefuseSansMotif => 'Refund declined.';
 	@override String get litigeOuvert => 'A payment is disputed with the bank. Access is suspended during the review.';
 	@override String get litigeOuvertDirection => 'A family is disputing a payment with their bank.';
 	@override String get litigeClosGagne => 'The dispute is closed: the bank ruled in the academy\'s favour.';
