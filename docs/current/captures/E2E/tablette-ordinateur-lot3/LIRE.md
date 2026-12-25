@@ -15,8 +15,10 @@ tablettes » (24/12/2026).
 - **Ce que l'on perd.** Sur une tablette de 768 points (l'iPad de 9,7 pouces), « Non lus » et « Nouveaux » passent sous
   « Plus » : un appui de plus. Sur une tablette plus large (820), seulement « Nouveaux ». En arabe, les deux, sur toutes les
   tablettes debout. Dans la liste, un nom long est coupé un peu plus tôt.
-- **Sur un petit téléphone tenu couché, la liste et la conversation ne se voient plus ensemble** : l'une, puis l'autre, comme
-  quand il est debout.
+- **Sur un téléphone tenu couché, la liste et la conversation ne se voient plus ensemble** quand la fenêtre a moins de 832
+  points de large : l'une, puis l'autre, comme quand il est debout. C'est sans doute le cas de la plupart des iPhone : Safari
+  garde une bande libre de chaque côté de l'encoche. **Non vérifié sur un vrai iPhone.** (Corrigé le 25/12/2026 : cette page
+  disait d'abord que la plupart des iPhone récents ne changeaient pas.)
 
 ## Ce qui bouge par rapport à l'application actuelle
 
@@ -28,16 +30,17 @@ l'une après l'autre. Aucun mot n'est nouveau.
 | 1 | Messages, tablette debout, les trois rôles | La liste prenait plus de place que la conversation. → La conversation est toujours plus large que la liste, et au moins aussi large qu'un petit téléphone. Les mots sont entiers, « Écrire un message » se lit | 24/12 : « dessinés pour cet appareil, pas adaptés… surtout pour les tablettes » |
 | 2 | Même page, les filtres de la liste | « Tous », « Non lus », « Nouveaux » côte à côte. → Ce qui ne tient plus passe sous « Plus » ; quand un filtre caché est choisi, « Plus » le compte | 24/12, même phrase : c'est la place rendue à la conversation |
 | 3 | Même page, tablettes les plus étroites (744, 768) | « Rechercher une conversation » était écrit dans la case. → Au-dessus de la case, qui dit alors « Nom, classe ou dossier » | 24/12, même phrase |
-| 4 | Même page, tablette debout, quand le texte de l'appareil est agrandi | La liste et la conversation restaient côte à côte, écrasées. → L'une, puis l'autre, comme sur un téléphone : on choisit une conversation, elle prend toute la page ; la flèche rend la liste. Un message commencé n'est pas perdu | 24/12, même phrase ; dossier maître du 14/10, « ne jamais maintenir deux colonnes écrasées » |
-| 5 | Même page, téléphone tenu couché, quand la conversation n'a pas la place d'être lue à côté de la liste (un iPhone mini par exemple, ou un téléphone plus grand au texte agrandi) | La conversation était écrasée à côté de la liste. → L'une, puis l'autre, comme téléphone debout ; la flèche rend la liste | 24/12, « pour chaque appareil, les éléments doivent être dessinés pour cet appareil » |
+| 4 | Même page, tablette debout, quand le texte de l'appareil est agrandi | La liste et la conversation restaient côte à côte, écrasées. → L'une, puis l'autre, comme sur un téléphone : on choisit une conversation, elle prend toute la page ; la flèche rend la liste. Un message commencé n'est pas perdu. La recherche aussi s'ouvre en plein écran, parce qu'il n'y a qu'une surface : on touche « Rechercher une conversation », elle prend toute la page ; sa flèche la referme | 24/12, même phrase ; dossier maître du 14/10, « ne jamais maintenir deux colonnes écrasées » |
+| 5 | Même page, téléphone tenu couché, quand la conversation n'a pas la place d'être lue à côté de la liste (une fenêtre de moins de 832 points de large, ou plus large avec un texte agrandi) | La conversation était écrasée à côté de la liste. → L'une, puis l'autre, comme téléphone debout ; la flèche rend la liste. La recherche s'ouvre en plein écran, comme au n° 4 | 24/12, « pour chaque appareil, les éléments doivent être dessinés pour cet appareil » |
 
 ## Et le téléphone ?
 
 **Debout, rien n'a bougé** : les images avant et après sont identiques, au texte normal comme au texte agrandi, pour les trois
 rôles.
 
-**Couché**, un téléphone de 832 points de large ou plus (la plupart des iPhone récents) ne change pas non plus. Plus petit,
-ou avec un texte agrandi qui prend la place de la conversation, il montre la liste, puis la conversation (n° 5).
+**Couché**, il montre la liste, puis la conversation (n° 5), quand la fenêtre a moins de 832 points de large ou que le texte
+agrandi prend la place de la conversation. La plupart des iPhone sont sans doute dans ce cas, à cause des bandes que Safari
+garde de chaque côté de l'encoche : non vérifié sur un vrai iPhone. Dans une fenêtre plus large, rien ne change.
 
 La tablette couchée et les ordinateurs ne changent pas.
 
@@ -48,7 +51,9 @@ La tablette couchée et les ordinateurs ne changent pas.
 2. Dans la liste, toucher « Plus » : « Nouveaux » (et « Non lus » sur une petite tablette) s'y trouvent.
 3. Agrandir le texte dans les réglages de la tablette, rouvrir « Messages » : la liste seule ; toucher une conversation, elle
    prend toute la page ; la flèche rend la liste.
-4. Un petit téléphone couché, « Messages », ouvrir une conversation : elle prend toute la page ; la flèche rend la liste.
+4. Un téléphone couché, « Messages ». Sur un petit téléphone, et sans doute sur la plupart des iPhone : la liste seule ;
+   toucher une conversation, elle prend toute la page ; la flèche rend la liste ; « Rechercher une conversation » ouvre la
+   recherche en plein écran.
 5. Le même téléphone debout : rien n'a bougé.
 
 ## Les images
