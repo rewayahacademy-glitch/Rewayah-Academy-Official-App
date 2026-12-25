@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/coran/noms_sourates.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/icons/app_icons.dart';
 import '../../core/livres_classe/lignes_page.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
@@ -18,11 +19,14 @@ import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/etat_de_page.dart';
 import '../../core/widgets/skeleton.dart';
 import '../livres_classe/feuilles_livre_classe.dart';
 import '../livres_classe/libelles_livre_classe.dart';
 import '../livres_classe/memoire_livres_classe.dart';
 import '../livres_classe/page_livre_classe.dart';
+import '../tc_mushaf/police_mushaf.dart';
 import 'cadre_passage.dart';
 import 'mots_du_passage.dart';
 import 'page_du_passage.dart';
@@ -66,10 +70,16 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
   /// Vrai sur un ecran sombre : la page a d'autres couleurs.
   bool _sombre = false;
 
+  /// Vrai quand la police des livres est la. Sans elle, leurs lettres sont des
+  /// carres barres : ni page, ni apercu, ni couleur.
+  bool _police = false;
+
   final GlobalKey _page = GlobalKey();
 
   /// Les lignes de la liste des gestes, pour savoir ou elles sont.
-  late final Map<String?, GlobalKey> _gestes = <String?, GlobalKey>{
+  late Map<String?, GlobalKey> _gestes = _lesLignes();
+
+  Map<String?, GlobalKey> _lesLignes() => <String?, GlobalKey>{
     for (final (String? ou, int _) in suite.reperes) ou: GlobalKey(),
   };
 
@@ -86,9 +96,19 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
   ValueChanged<Passage>? get onPassage => widget.onPassage;
 
   @override
-  SuiteDeReperes get suite =>
-      SuiteDeReperes.de(donne.support, edition: donne.edition) ??
-      SuiteDeReperes.de(donne.support)!;
+  SuiteDeReperes get suite => SuiteDeReperes.de(donne.support)!;
+
+  /// Vrai quand ce passage parle du livre ouvert ici. Ecrit pour une autre
+  /// edition, plus ancienne ou plus recente, ses lignes ne sont pas celles de
+  /// ces pages : aucune ne se montre.
+  bool get _deCeLivre => _ecart == 0 && suite.accepte(passage);
+
+  /// Combien d'editions separent ce passage de ce livre : plus de zero, il est
+  /// plus recent que cette version de l'application.
+  int get _ecart {
+    final int? ici = editionDuJour(_livre);
+    return ici == null ? 0 : (passage.edition ?? ici) - ici;
+  }
 
   @override
   void initState() {
@@ -100,6 +120,11 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
   @override
   void didUpdateWidget(PassageLivre ancien) {
     super.didUpdateWidget(ancien);
+    if (ancien.passage.support != widget.passage.support) {
+      // Un autre livre : ses pages, ses gestes.
+      derniere = null;
+      _gestes = _lesLignes();
+    }
     recevoir(ancien.passage);
     final ReglageLivre? voulu = widget.reglage;
     if (voulu == null || voulu == _reglage) return;
@@ -255,7 +280,7 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
   List<ZoneDePage> _zones(int page, RenderBox surface) {
     final RenderBox? posee =
         _page.currentContext?.findRenderObject() as RenderBox?;
-    final List<ZoneDePage>? zones = _zonesDe(page);
+    final List<ZoneDePage>? zones = _police ? _zonesDe(page) : null;
     if (posee == null || zones == null) return const <ZoneDePage>[];
     final double k = posee.size.width / _lue(page)!.lu.largeur;
     final Matrix4 place = posee.getTransformTo(surface)
@@ -283,6 +308,7 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
     required AppColorPair fond,
   }) {
     if (_entier(b.ou)) return const SizedBox.shrink();
+    if (!_police) return null;
     final int? page = toutPres(b) ?? pageDe(b, Bout.debut);
     final _Lue? ici = page == null ? null : _lue(page);
     if (ici == null) return null;
@@ -310,22 +336,69 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
 
   // L'ecran -------------------------------------------------------------------
 
+  /// Choisir un autre endroit du livre, loin de [page].
+  void _ailleurs(ReglageLivre reglage, {int? page}) => unawaited(
+    FeuilleAllerALivre.ouvrir(
+      context,
+      livre: _livre,
+      reglage: reglage,
+      pageEnCours: page,
+      titre: t.passage.ouCommence,
+      onChoisir: _choisir,
+    ),
+  );
+
   /// Une autre lecon : le passage y recommence, a son premier endroit.
   void _choisir(int page) {
+    final int? edition = editionDuJour(_livre);
+    if (_livre.dessine) {
+      final VoletLivre volet = _reglage!.plan(_livre).voletDe(page);
+      final int rang = page - volet.etat.premier;
+      return recommencer(
+        Borne(1, ou: codesDesPages[volet.partie]![rang]),
+        edition: edition,
+      );
+    }
     for (int? ici = page; ici != null; ici = apres(ici)) {
       final List<ZoneDePage>? zones = _zonesDe(ici);
       if (zones == null) return;
       final ZoneDePage? zone = zones
           .where((ZoneDePage z) => z.commence)
           .firstOrNull;
-      if (zone != null) return recommencer(zone.borne, page: ici);
+      if (zone != null) {
+        return recommencer(zone.borne, page: ici, edition: edition);
+      }
     }
+  }
+
+  /// Une lecon ecrite pour une autre edition du livre : une phrase, et aucune
+  /// page. L'enseignant y choisit ou l'eleve a commence, sauf dans un livre plus
+  /// ancien que cette lecon.
+  Widget _autreEdition(ReglageLivre? reglage) {
+    final bool aRecharger = _ecart > 0;
+    return EtatDePage(
+      icone: AppIcons.livreOuvert,
+      titre: aRecharger ? t.passage.livreNouveau : t.passage.livreChange,
+      detail: aRecharger
+          ? t.passage.livreNouveauDetail
+          : t.passage.livreChangeDetail,
+      action: !marque || aRecharger || reglage == null
+          ? null
+          : ActionPrincipale(
+              libelle: t.passage.autreEndroit,
+              onPress: () => _ailleurs(reglage),
+              pleineLargeur: false,
+              niveau: NiveauAction.secondaire,
+            ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     _sombre = AppPalette.of(context).estSombre;
+    _police = ref.watch(policeMushafDisponibleProvider).value ?? false;
     final ReglageLivre? reglage = _reglage;
+    if (!_deCeLivre) return _autreEdition(reglage);
     final int? page = pageOuverte();
     if (reglage != null && page != null) {
       // La page elle-meme, et celles d'a cote quand elles sont dans une autre
@@ -342,20 +415,12 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
       marque: marque,
       tenu: tenu,
       apercu: _livre.dessine ? null : _apercu,
+      details: _details,
       ratio: _ratio,
       titre: page == null || _enListe ? null : _nom(page),
       onTitre: !marque || _enListe || page == null
           ? null
-          : () => unawaited(
-              FeuilleAllerALivre.ouvrir(
-                context,
-                livre: _livre,
-                reglage: reglage!,
-                pageEnCours: page,
-                titre: t.passage.ouCommence,
-                onChoisir: _choisir,
-              ),
-            ),
+          : () => _ailleurs(reglage!, page: page),
       onSuivante: suivante,
       onPrecedente: precedente,
       page: (double largeur) => _laPage(page, largeur),
@@ -425,6 +490,7 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
         ? (Borne b, {required double taille, required AppColorPair fond}) =>
               _detail(b, fond.applyTo)
         : _apercu,
+    details: _details,
     auBord: bord,
     onChange: marque ? changer : null,
     onPose: poser,
@@ -436,8 +502,21 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
 
   // Les gestes d'un livre dessine ---------------------------------------------
 
-  /// Ce qui distingue ce geste des autres du meme moment : huit pages de suite
-  /// s'appellent « Debout ». En entier : une attestation ne se coupe pas.
+  /// Ce qui distingue les gestes qui portent le meme nom : huit pages de suite
+  /// s'appellent « Debout ». Un nom porte une seule fois se suffit.
+  Map<Borne, String> get _details {
+    if (!_livre.dessine) return const <Borne, String>{};
+    final PartieLivre partie = _livre.parties.single;
+    final List<String> noms = momentsDesPages[partie]!;
+    return <Borne, String>{
+      for (final (int i, String ou) in codesDesPages[partie]!.indexed)
+        if (noms.indexOf(noms[i]) != noms.lastIndexOf(noms[i]))
+          Borne(1, ou: ou): detailsDesPages[partie]![i],
+    };
+  }
+
+  /// La parole ou la phrase d'un geste, en entier : une attestation ne se coupe
+  /// pas.
   Widget _detail(Borne b, TextStyle Function(TextStyle style) couleur) {
     final (PartieLivre partie, int rang) = _place(b)!;
     return Text(
@@ -455,33 +534,40 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (final MapEntry<String?, GlobalKey> geste in _gestes.entries)
-          DecoratedBox(
-            key: geste.value,
-            decoration: BoxDecoration(
-              border: Border(bottom: palette.borderHairline.asBorderSide()),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: AppTouchTarget.standard,
+          // Chaque geste se lit seul, au lecteur d'ecran.
+          Semantics(
+            container: true,
+            child: DecoratedBox(
+              key: geste.value,
+              decoration: BoxDecoration(
+                border: Border(bottom: palette.borderHairline.asBorderSide()),
               ),
-              child: Padding(
-                // Les ronds sont aux deux bords.
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xxxl,
-                  vertical: AppSpacing.sm,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: AppTouchTarget.standard,
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    Text(
-                      passage.borneEnMots(Borne(1, ou: geste.key)),
-                      textAlign: TextAlign.center,
-                      style: palette.inkStrong.applyTo(
-                        Theme.of(context).textTheme.titleSmall!,
+                child: Padding(
+                  // Les ronds sont aux deux bords.
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xxxl,
+                    vertical: AppSpacing.sm,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Text(
+                        passage.borneEnMots(Borne(1, ou: geste.key)),
+                        textAlign: TextAlign.center,
+                        style: palette.inkStrong.applyTo(
+                          Theme.of(context).textTheme.titleSmall!,
+                        ),
                       ),
-                    ),
-                    _detail(Borne(1, ou: geste.key), palette.inkStrong.applyTo),
-                  ],
+                      _detail(
+                        Borne(1, ou: geste.key),
+                        palette.inkStrong.applyTo,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

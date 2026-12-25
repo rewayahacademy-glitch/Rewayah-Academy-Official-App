@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres_classe/livre_classe.dart';
 import '../../core/passage/passage.dart';
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
@@ -35,6 +36,7 @@ class CadreDuPassage extends StatelessWidget {
     required this.page,
     required this.titre,
     required this.tenu,
+    this.details = const <Borne, String>{},
     this.onTitre,
     this.onSuivante,
     this.onPrecedente,
@@ -53,6 +55,10 @@ class CadreDuPassage extends StatelessWidget {
 
   /// Le debut d'un bout, montre dans sa case ; `null` : son nom suffit.
   final Apercu? apercu;
+
+  /// Ce qui distingue les endroits qui portent le meme nom, dit sous leur nom :
+  /// huit gestes s'appellent « Debout ». Vide : leurs noms suffisent.
+  final Map<Borne, String> details;
 
   /// La hauteur de la page sur sa largeur.
   final double ratio;
@@ -106,6 +112,8 @@ class CadreDuPassage extends StatelessWidget {
         context,
         empiles:
             cote ||
+            // Une phrase se lit sur toute la largeur.
+            details.isNotEmpty ||
             place.maxWidth < MediaQuery.textScalerOf(context).scale(_deuxCases),
       );
       final Widget? pages =
@@ -165,7 +173,24 @@ class CadreDuPassage extends StatelessWidget {
 
   Widget _bouts(BuildContext context, {required bool empiles}) {
     final Borne? fin = passage.fin;
-    final AppColorPair fond = AppPalette.of(context).surfaceRaised;
+    final AppPalette palette = AppPalette.of(context);
+    final AppColorPair fond = palette.surfaceRaised;
+    final TextStyle petit = palette.inkMuted.applyTo(_phrase(context));
+    final TextAlign bord = switch (Directionality.of(context)) {
+      TextDirection.ltr => TextAlign.left,
+      TextDirection.rtl => TextAlign.right,
+    };
+    Widget nom(Borne b) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(enTeteDePhrase(passage.boutEnMots(b)), style: petit),
+        ?_detail(context, b, bord),
+      ],
+    );
+    // La place de tout ce que ce nom peut devenir : la page ne bouge pas.
+    final List<Widget> place = details.isEmpty
+        ? <Widget>[Text('\n', style: petit)]
+        : details.keys.map(nom).toList();
     // Sa place reste quand les mots n'y sont pas encore : rien ne saute.
     Widget? debutDe(Borne? b) => switch (apercu) {
       null => null,
@@ -181,13 +206,15 @@ class CadreDuPassage extends StatelessWidget {
         key: cleBout(Bout.debut),
         titre: t.passage.aCommence,
         apercu: debutDe(passage.debut),
-        lieu: passage.boutEnMots(passage.debut),
+        nom: nom(passage.debut),
+        place: place,
       ),
       _Bout(
         key: cleBout(Bout.fin),
         titre: t.passage.sEstArrete,
         apercu: debutDe(fin),
-        lieu: fin == null ? null : passage.boutEnMots(fin),
+        nom: fin == null ? null : nom(fin),
+        place: place,
       ),
     ];
     if (empiles) {
@@ -208,13 +235,42 @@ class CadreDuPassage extends StatelessWidget {
     );
   }
 
-  Widget _aide(BuildContext context) =>
-      Text(switch ((passage.complet, passage.enVersets)) {
-        (true, true) => t.passage.aideVersets,
-        (true, false) => t.passage.aideLignes,
-        (false, true) => t.passage.finVerset,
-        (false, false) => t.passage.finLigne,
-      }, style: AppPalette.of(context).inkAccent.applyTo(_phrase(context)));
+  /// Ce qui distingue [b], sous son nom. Les livres dessines sont ecrits en
+  /// francais.
+  Widget? _detail(BuildContext context, Borne b, TextAlign bord) =>
+      switch (details[b]) {
+        null => null,
+        final String detail => Text(
+          detail,
+          textDirection: TextDirection.ltr,
+          textAlign: bord,
+          style: AppPalette.of(context).inkStrong.applyTo(
+            Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+          ),
+        ),
+      };
+
+  /// Ce que le doigt touche, et le geste a faire.
+  Widget _aide(BuildContext context) {
+    final (String glisser, String finir) = switch (LivreClasse.deRessource(
+      passage.support,
+    )) {
+      LivreClasse.invocations => (
+        t.passage.aideInvocations,
+        t.passage.finInvocation,
+      ),
+      final LivreClasse livre when livre.dessine => (
+        t.passage.aideGestes,
+        t.passage.finGeste,
+      ),
+      _ when passage.enVersets => (t.passage.aideVersets, t.passage.finVerset),
+      _ => (t.passage.aideLignes, t.passage.finLigne),
+    };
+    return Text(
+      passage.complet ? glisser : finir,
+      style: AppPalette.of(context).inkAccent.applyTo(_phrase(context)),
+    );
+  }
 
   // La page se lit de droite a gauche, quelle que soit la langue de l'ecran.
   Widget _legende(BuildContext context) => Row(
@@ -222,19 +278,25 @@ class CadreDuPassage extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: AppSpacing.md,
     children: <Widget>[
-      for (final (Bout bout, Borne ou) in <(Bout, Borne)>[
-        (Bout.debut, passage.debut),
-        if (passage.fin case final Borne fin) (Bout.fin, fin),
-      ])
+      for (final (Bout bout, String nom, Borne ou, TextAlign bord)
+          in <(Bout, String, Borne, TextAlign)>[
+            (Bout.debut, t.passage.debut, passage.debut, TextAlign.right),
+            if (passage.fin case final Borne fin)
+              (Bout.fin, t.passage.fin, fin, TextAlign.left),
+          ])
         Expanded(
-          child: Text(
-            t.passage.bout(
-              bout: bout == Bout.debut ? t.passage.debut : t.passage.fin,
-              ou: passage.boutEnMots(ou),
-            ),
-            key: cleBout(bout),
-            textAlign: bout == Bout.debut ? TextAlign.right : TextAlign.left,
-            style: AppPalette.of(context).washAccent.applyTo(_phrase(context)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                t.passage.bout(bout: nom, ou: passage.boutEnMots(ou)),
+                key: cleBout(bout),
+                textAlign: bord,
+                style: AppPalette.of(context).washAccent
+                    .applyTo(_phrase(context)),
+              ),
+              ?_detail(context, ou, bord),
+            ],
           ),
         ),
     ],
@@ -337,18 +399,24 @@ class _RenduImmobile extends RenderProxyBox {
   }
 }
 
-/// Un bout du passage : « A commence a », ses premiers mots, son numero.
+/// Un bout du passage : « A commence a », ses premiers mots, son nom.
 class _Bout extends StatelessWidget {
   const _Bout({
     required this.titre,
     required this.apercu,
-    required this.lieu,
+    required this.nom,
+    required this.place,
     super.key,
   });
 
   final String titre;
   final Widget? apercu;
-  final String? lieu;
+
+  /// `null` : il attend le toucher.
+  final Widget? nom;
+
+  /// Les noms dont la case garde la place, invisibles.
+  final List<Widget> place;
 
   @override
   Widget build(BuildContext context) {
@@ -360,7 +428,7 @@ class _Bout extends StatelessWidget {
       decoration: palette.surfaceRaised.decoration(
         borderRadius: AppRadius.arrondiSm,
         // Vide, il attend le toucher : son contour le dit.
-        side: (lieu == null ? palette.inkAccent : palette.borderHairline)
+        side: (nom == null ? palette.inkAccent : palette.borderHairline)
             .asBorderSide(width: 1.5),
       ),
       child: Padding(
@@ -380,12 +448,19 @@ class _Bout extends StatelessWidget {
                 child: Text(titre, maxLines: 1, style: petit),
               ),
               ?apercu,
-              // Deux lignes d'avance : « Verset 4 » qui devient « Sourate An-Nas,
-              // verset 5 » ne pousse pas la page.
+              // « Verset 4 » qui devient « Sourate An-Nas, verset 5 » ne pousse
+              // pas la page.
               Stack(
                 children: <Widget>[
-                  ExcludeSemantics(child: Text('\n', style: petit)),
-                  Text(lieu == null ? '' : enTeteDePhrase(lieu!), style: petit),
+                  for (final Widget w in place)
+                    Visibility(
+                      visible: false,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: w,
+                    ),
+                  ?nom,
                 ],
               ),
             ],

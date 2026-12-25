@@ -18,6 +18,8 @@ Maquette suivie : « Le cahier par élève », validée par le directeur le 25/1
 | L'enseignant, dans nos livres | Une leçon ligne par ligne, une sourate verset par verset, un livre dessiné dans la liste de ses gestes ; en français et en arabe | `livres-enseignant` |
 | L'élève et sa famille, dans nos livres | La leçon en couleur, clair et sombre ; pour un livre dessiné, ses pages, une par une | `livres-eleve-et-famille` |
 | L'enseignant, sur un ordinateur | Une leçon à côté de ses commandes | `livres-ordinateur` |
+| L'enseignant, dans un livre dessiné | Le nom du geste et, dessous, ce qui le distingue ; en français, en arabe, et en texte double sur un petit téléphone | `livres-gestes` |
+| Tout le monde | Une police qui tarde : la place des mots reste vide, puis ils arrivent sans rien pousser. Un livre qui a changé depuis la leçon : une phrase, aucune page | `livres-a-part` |
 
 ## Les gestes, et leur essai
 
@@ -43,6 +45,16 @@ Maquette suivie : « Le cahier par élève », validée par le directeur le 25/1
 - Un long verset, en grands mots, va parfois sur deux pages : un rond de chaque côté, jamais au milieu.
 - Un livre dessiné a un geste par page, et huit pages de suite s'appellent « Debout ». La liste ajoute à chaque nom la parole ou
   la phrase de sa page, telle que le livre l'écrit, en entier : une attestation ne se coupe pas. Ces livres sont en français.
+- Les deux cases, la légende et le lecteur d'écran ajoutent la même phrase quand plusieurs gestes portent ce nom : « Debout »,
+  « Les bras ». Un nom porté une seule fois, « Le visage », se suffit. Chaque case garde la place de la plus longue phrase du
+  livre : la liste ne bouge pas quand on touche un geste. En texte double sur un petit téléphone, cela laisse du vide.
+- La consigne nomme ce qui se touche : un verset, une ligne, un geste, une invocation.
+- Tenu au bord de l'écran, le rond fait avancer la liste, vers le bas comme vers le haut, et s'arrête avec elle.
+- Aucune lettre arabe ne se montre avant sa police, ni dans la page, ni dans les cases, ni dans la bulle ; sur une page vide,
+  ni couleur, ni rond.
+- Une leçon écrite pour une autre édition du livre n'ouvre aucune page. Plus ancienne : « Ce livre a changé depuis cette
+  leçon », et l'enseignant peut choisir un autre endroit. Plus récente que l'application : « Rechargez l'application pour voir
+  cette leçon. » Il n'y a qu'une édition aujourd'hui, celle du nouveau « Apprendre à lire ».
 
 ## Ce qui est repris de l'application
 

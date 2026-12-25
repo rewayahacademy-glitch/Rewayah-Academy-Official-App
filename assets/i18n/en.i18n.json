@@ -24958,11 +24958,19 @@
     "bout": "{bout}: {ou}",
     "aideVersets": "Drag either of the two dots, or tap a verse.",
     "aideLignes": "Drag either of the two dots, or tap a line.",
+    "aideGestes": "Drag either of the two dots, or tap a step.",
+    "aideInvocations": "Drag either of the two dots, or tap an invocation.",
     "aCommence": "Started at",
     "sEstArrete": "Stopped at",
     "finVerset": "Tap the verse where the student stopped.",
     "finLigne": "Tap the line where the student stopped.",
+    "finGeste": "Tap the step where the student stopped.",
+    "finInvocation": "Tap the invocation where the student stopped.",
     "autreEndroit": "Choose another place",
-    "ouCommence": "Where did the student start?"
+    "ouCommence": "Where did the student start?",
+    "livreChange": "This book has changed since this lesson.",
+    "livreChangeDetail": "The lesson may no longer be in the same place.",
+    "livreNouveau": "This book has changed.",
+    "livreNouveauDetail": "Reload the app to see this lesson."
   }
 }

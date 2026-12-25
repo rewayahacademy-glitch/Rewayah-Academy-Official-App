@@ -1,6 +1,10 @@
 // Captures du passage d'un eleve sur les pages de nos livres (cahier par eleve).
 // Aucune sans `CAPTURE_DIR`.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
@@ -9,17 +13,22 @@ import 'package:rewayah_academy/core/passage/suite_reperes.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/features/passage/passage_livre.dart';
 import 'package:rewayah_academy/features/passage/surface_passage.dart';
+import 'package:rewayah_academy/features/tc_mushaf/police_mushaf.dart';
 
 import '../support/livres_du_site.dart';
 import 'outil_capture.dart';
 
-Passage _p(LivreClasse livre, (String, int) debut, (String, int)? fin) =>
-    Passage(
-      support: livre.ressourceId,
-      edition: editionDuJour(livre),
-      debut: Borne(debut.$2, ou: debut.$1),
-      fin: fin == null ? null : Borne(fin.$2, ou: fin.$1),
-    );
+Passage _p(
+  LivreClasse livre,
+  (String, int) debut,
+  (String, int)? fin, {
+  int? edition,
+}) => Passage(
+  support: livre.ressourceId,
+  edition: edition ?? editionDuJour(livre),
+  debut: Borne(debut.$2, ou: debut.$1),
+  fin: fin == null ? null : Borne(fin.$2, ou: fin.$1),
+);
 
 void main() {
   setUpAll(() async {
@@ -36,6 +45,8 @@ void main() {
     bool femme = false,
     ThemeMode theme = ThemeMode.light,
     AppLocale langue = AppLocale.fr,
+    double texte = 1,
+    Future<bool>? police,
   }) async {
     await tester.runAsync(() => LocaleSettings.setLocale(langue));
     fixerVueCapture(tester, taille, 2);
@@ -60,6 +71,11 @@ void main() {
           ),
         ),
         themeMode: theme,
+        echelleTexte: texte,
+        surcharges: <Override>[
+          if (police != null)
+            policeMushafDisponibleProvider.overrideWith((Ref _) => police),
+        ],
       ),
     );
     await stabiliser(tester);
@@ -134,10 +150,60 @@ void main() {
     await tester.pump();
   }, skip: !capture);
 
+  testWidgets('des gestes du meme nom', (WidgetTester tester) async {
+    final Passage debout = _p(
+      LivreClasse.priere,
+      ('takbir', 1),
+      ('ouverture-2', 1),
+    );
+    await ouvrir(tester, debout);
+    await capturer(tester, 'priere-marque');
+    await ouvrir(tester, debout, langue: AppLocale.ar);
+    await capturer(tester, 'priere-marque-ar');
+    await ouvrir(tester, debout, marque: false);
+    await capturer(tester, 'priere-lecture');
+    await ouvrir(
+      tester,
+      _p(LivreClasse.invocations, ('table', 1), ('table-finie', 1)),
+    );
+    await capturer(tester, 'invocations-marque');
+    await ouvrir(
+      tester,
+      _p(LivreClasse.ablutions, ('bras-droit', 1), ('bras-gauche', 1)),
+    );
+    await capturer(tester, 'bras-marque');
+    await ouvrir(tester, debout, taille: const Size(320, 1240), texte: 2);
+    await capturer(tester, 'priere-petit-double');
+  }, skip: !capture);
+
+  testWidgets('un livre qui a change, une police qui tarde', (
+    WidgetTester tester,
+  ) async {
+    final Completer<bool> police = Completer<bool>();
+    await ouvrir(tester, lecon, police: police.future);
+    await capturer(tester, 'police-attendue');
+    police.complete(true);
+    await stabiliser(tester);
+    await capturer(tester, 'police-arrivee');
+    final int jour = editionDuJour(LivreClasse.apprendre)!;
+    Passage autre(int edition) =>
+        _p(LivreClasse.apprendre, ('L12', 3), ('L12', 6), edition: edition);
+    await ouvrir(tester, autre(jour - 1));
+    await capturer(tester, 'livre-change');
+    await ouvrir(tester, autre(jour + 1), marque: false);
+    await capturer(tester, 'livre-nouveau');
+  }, skip: !capture);
+
   testWidgets('en grand', (WidgetTester tester) async {
     await ouvrir(tester, lecon, taille: const Size(768, 1024));
     await capturer(tester, 'lecon-tablette');
     await ouvrir(tester, lecon, taille: const Size(1280, 800));
     await capturer(tester, 'lecon-ordinateur');
+    await ouvrir(
+      tester,
+      _p(LivreClasse.priere, ('takbir', 1), ('ouverture-2', 1)),
+      taille: const Size(1280, 800),
+    );
+    await capturer(tester, 'priere-ordinateur');
   }, skip: !capture);
 }

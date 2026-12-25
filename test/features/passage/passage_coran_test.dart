@@ -4,6 +4,8 @@
 //
 // Le vrai service, les vrais fichiers du site : la page d'un verset, le texte et
 // la mise en page viennent d'ou ils viennent dans l'application.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
@@ -44,6 +46,7 @@ Future<EtatCarte> ouvrir(
   Size taille = const Size(390, 1100),
   ThemeMode theme = ThemeMode.light,
   double echelleTexte = 1,
+  Future<bool>? police,
 }) => ouvrirCarte(
   tester,
   CarteDEssai(
@@ -57,7 +60,9 @@ Future<EtatCarte> ouvrir(
   echelleTexte: echelleTexte,
   surcharges: <Override>[
     serviceReseauProvider.overrideWithValue(const FauxServiceReseau()),
-    policeMushafDisponibleProvider.overrideWith((Ref ref) async => true),
+    policeMushafDisponibleProvider.overrideWith(
+      (Ref ref) => police ?? Future<bool>.value(true),
+    ),
   ],
 );
 
@@ -109,6 +114,27 @@ void main() {
     expect(rond(tester, Bout.debut).dy, closeTo(premier.bottom + 18, 0.5));
     expect(rond(tester, Bout.fin).dx, closeTo(dernier.left, 0.5));
     expect(rond(tester, Bout.fin).dy, closeTo(dernier.bottom + 18, 0.5));
+  });
+
+  testWidgets('la police arrive apres : aucun mot du Coran avant elle, et rien '
+      'ne bouge quand elle arrive', (WidgetTester tester) async {
+    final Completer<bool> police = Completer<bool>();
+    await ouvrir(tester, lecon, police: police.future);
+    final List<Rect> places = <Rect>[
+      for (final Bout b in Bout.values)
+        tester.getRect(find.byKey(CadreDuPassage.cleBout(b))),
+    ];
+    expect(bout(tester, Bout.debut), 'A commencé à | Verset 6');
+    expect(bout(tester, Bout.fin), 'S\'est arrêté à | Verset 16');
+    expect(rondDe(Bout.fin), findsNothing);
+    police.complete(true);
+    await stabiliser(tester);
+    expect(<Rect>[
+      for (final Bout b in Bout.values)
+        tester.getRect(find.byKey(CadreDuPassage.cleBout(b))),
+    ], places);
+    expect(bout(tester, Bout.debut), contains(debutDe(v(78, 6))));
+    expect(rondDe(Bout.fin), findsOneWidget);
   });
 
   testWidgets('tire la fin : la bulle, les mots, un seul passage donne', (

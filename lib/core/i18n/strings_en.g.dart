@@ -3841,12 +3841,20 @@ class _Traductions$passage$en extends Traductions$passage$fr {
 	@override String bout({required Object bout, required Object ou}) => '${bout}: ${ou}';
 	@override String get aideVersets => 'Drag either of the two dots, or tap a verse.';
 	@override String get aideLignes => 'Drag either of the two dots, or tap a line.';
+	@override String get aideGestes => 'Drag either of the two dots, or tap a step.';
+	@override String get aideInvocations => 'Drag either of the two dots, or tap an invocation.';
 	@override String get aCommence => 'Started at';
 	@override String get sEstArrete => 'Stopped at';
 	@override String get finVerset => 'Tap the verse where the student stopped.';
 	@override String get finLigne => 'Tap the line where the student stopped.';
+	@override String get finGeste => 'Tap the step where the student stopped.';
+	@override String get finInvocation => 'Tap the invocation where the student stopped.';
 	@override String get autreEndroit => 'Choose another place';
 	@override String get ouCommence => 'Where did the student start?';
+	@override String get livreChange => 'This book has changed since this lesson.';
+	@override String get livreChangeDetail => 'The lesson may no longer be in the same place.';
+	@override String get livreNouveau => 'This book has changed.';
+	@override String get livreNouveauDetail => 'Reload the app to see this lesson.';
 }
 
 // Path: commun.langue

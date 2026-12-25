@@ -163,14 +163,10 @@ mixin PageDuPassage<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     );
   }
 
-  /// L'eleve a lu ailleurs : le passage recommence en [debut], et il ne reste
-  /// qu'a toucher la fin.
-  void recommencer(Borne debut, {int? page}) => setState(() {
-    passage = Passage(
-      support: passage.support,
-      edition: passage.edition,
-      debut: debut,
-    );
+  /// L'eleve a lu ailleurs : le passage recommence en [debut], dans l'[edition]
+  /// du livre ouvert, et il ne reste qu'a toucher la fin.
+  void recommencer(Borne debut, {int? page, int? edition}) => setState(() {
+    passage = Passage(support: passage.support, edition: edition, debut: debut);
     tournee = page;
     montre = Bout.debut;
   });
