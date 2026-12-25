@@ -34,6 +34,7 @@ dernière visite, et où reprendre […] retenir le dernier document ouvert. »
 | 16 | Un parent, quand le compte n'a pas encore dit qui sont ses enfants | Ce qu'il lisait avec sa fille avançait sa place à lui. → Rien ne s'écrit avant que le compte l'ait nommée ; ensuite, c'est à elle | Demandé par le pilote, le 25/12 | rien à voir |
 | 17 | Le réseau coupe, une seule fois | La page tournée sans réseau partait dès son retour, et effaçait celle lue sur la tablette. → L'appareil demande d'abord au compte ce qu'il garde. S'il y a mieux ailleurs, la petite bande le propose ; la page d'ici reste ici, et part avec la page suivante | Demandé par le pilote, le 25/12 (seconde relecture) | `livre-lu-ailleurs-*` |
 | 18 | Le Coran, quand un parent lit avec son enfant | Rien ne le disait : arrivé par le suivi ou par un lien, un parent croyait lire pour lui et faisait avancer la place de sa fille. → « Avec Aïcha », sous le titre, comme dans un livre : même endroit, même texte. Au téléphone, l'en-tête ne grandit pas. On change de lecteur dans la Bibliothèque (« Qui lit ? »), comme pour un livre | Demandé par le pilote, le 25/12 (seconde relecture) | `coran-avec-aicha-*`, `livre-avec-aicha-*` |
+| 19 | La carte, quand une page a été lue sur un autre appareil et pas encore vue ici | Elle ne le disait pas : on l'apprenait en ouvrant le livre. → « Lu ailleurs : page 9 » ; le livre, ouvert, propose d'y revenir | Demandé par le pilote, le 25/12 (14 h 27) | `eleve-lu-ailleurs-390-*` |
 
 Rien d'autre ne change de place : la carte s'ajoute au-dessus, et part avec la page quand on descend.
 
@@ -66,8 +67,10 @@ L'application se met en ligne, et les deux migrations s'installent aussitôt (pi
 
 ## À savoir, pas corrigé ici
 
-- Deux appareils qui envoient une page du même document à la même seconde : la dernière tournée gagne, sans que l'autre ait
-  été montrée. L'appareil demande juste avant d'envoyer ; seule la base pourrait fermer cette seconde-là.
+- Deux appareils qui gardent une page du même document presque en même temps : si l'un envoie la sienne entre la question
+  de l'autre au compte et son envoi, la dernière tournée gagne, sans que la première ait été montrée. Cela dure le temps d'un
+  aller-retour, plus sur un réseau lent. Seule la base pourrait le fermer, en lisant et en écrivant d'un seul appel ; ce
+  serait aussi un appel au lieu de deux par page gardée.
 - Une horloge en retard : les pages lues sans réseau sur cet appareil-là passent pour plus anciennes que celles des autres.
 - Au téléphone, si une taille arrive pendant qu'une page glisse sous le doigt, le glissement s'arrête : on reste à la page
   d'avant, et on recommence le geste. Rien ne se perd.

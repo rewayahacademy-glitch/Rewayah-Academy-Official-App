@@ -4,7 +4,8 @@
 // retrecissait d'autant.
 //
 // Toutes les pages de tous les livres, telles qu'elles se tournent : l'endroit
-// tient sur une ligne, entier, et la page ne bouge pas.
+// tient sur une ligne, entier, et la page ne bouge pas. Telephone couche, aucune
+// rangee ne dit la page : son numero se lit la.
 //
 // Captures seulement avec CAPTURE_DIR.
 
@@ -95,21 +96,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final (AppLocale langue, double largeur) in const <(AppLocale, double)>[
-    (AppLocale.fr, 320),
-    (AppLocale.fr, 390),
-    (AppLocale.en, 360),
-    (AppLocale.ar, 320),
-    (AppLocale.ar, 390),
+  for (final (AppLocale langue, Size ecran) in const <(AppLocale, Size)>[
+    (AppLocale.fr, Size(320, 844)),
+    (AppLocale.fr, Size(390, 844)),
+    (AppLocale.en, Size(360, 844)),
+    (AppLocale.ar, Size(320, 844)),
+    (AppLocale.ar, Size(390, 844)),
+    (AppLocale.fr, Size(568, 320)),
+    (AppLocale.en, Size(568, 320)),
+    (AppLocale.ar, Size(568, 320)),
   ]) {
-    testWidgets('${langue.languageCode}, telephone de $largeur : l endroit '
-        'tient sur une ligne, et la page ne bouge pas quand on la tourne', (
+    final bool couche = ecran.width > ecran.height;
+    testWidgets('${langue.languageCode}, telephone '
+        '${couche ? 'couche ' : ''}de ${ecran.width.round()} : l endroit tient '
+        'sur une ligne, et la page ne bouge pas quand on la tourne', (
       WidgetTester tester,
     ) async {
       await tester.runAsync(() => LocaleSettings.setLocale(langue));
       addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
       for (final LivreClasse livre in LivreClasse.values) {
-        await ouvrir(tester, livre, Size(largeur, 844));
+        await ouvrir(tester, livre, ecran);
         final Finder pages = find.byType(PageView);
         final double haut = tester.getRect(pages).top;
         final PageView vue = tester.widget<PageView>(pages);
@@ -119,6 +125,14 @@ void main() {
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 20));
           _tientSurUneLigne(tester, livre, page + 1);
+          if (couche) {
+            expect(
+              _endroit(tester, livre).text.toPlainText(),
+              startsWith(
+                t.commun.formats.pageSur(page: page + 1, total: combien),
+              ),
+            );
+          }
           expect(tester.getRect(pages).top, haut, reason: 'page ${page + 1}');
         }
         await tester.pumpWidget(const SizedBox.shrink());

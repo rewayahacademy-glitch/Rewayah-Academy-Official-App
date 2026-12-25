@@ -179,13 +179,20 @@ String _versets(String sourate, int debut, int fin) => debut == fin
 /// La page d'une place gardee (« Page 12 sur 139 ») ; `null` quand le livre a
 /// change de pages depuis, ou quand on ne la sait pas : un numero faux ne se
 /// montre pas.
-String? pageEnMots(WidgetRef ref, PlaceLecture? place) {
-  if (place == null) return null;
+String? pageEnMots(WidgetRef ref, PlaceLecture? place) =>
+    switch (place == null ? null : numeroDeLaPlace(ref, place)) {
+      null => null,
+      (:final int page, :final int total) => t.commun.formats.pageSur(
+        page: page,
+        total: total,
+      ),
+    };
+
+/// La page d'une place gardee, et le nombre de pages de son document.
+({int page, int total})? numeroDeLaPlace(WidgetRef ref, PlaceLecture place) {
   final LivreClasse? livre = LivreClasse.deRessource(place.ressource);
-  final ({int page, int total})? n;
-  if (livre != null) {
-    n = PlaceLivre.depuis(place.endroit)?.numero(livre);
-  } else if ((place.sourate, place.verset) case (
+  if (livre != null) return PlaceLivre.depuis(place.endroit)?.numero(livre);
+  if ((place.sourate, place.verset) case (
     final int sourate,
     final int verset,
   )) {
@@ -194,13 +201,9 @@ String? pageEnMots(WidgetRef ref, PlaceLecture? place) {
         ref
             .watch(pageDuVersetProvider((sourate: sourate, verset: verset)))
             .value;
-    n = page == null ? null : (page: page, total: pagesMushafMedine);
-  } else {
-    n = null;
+    return page == null ? null : (page: page, total: pagesMushafMedine);
   }
-  return n == null
-      ? null
-      : t.commun.formats.pageSur(page: n.page, total: n.total);
+  return null;
 }
 
 /// L'endroit d'une place gardee, en mots : la lecon et ses lignes, la sourate et

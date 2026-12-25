@@ -149,6 +149,10 @@ class _Carte extends ConsumerWidget {
         ?pageEnMots(ref, place),
         ?quandLu(place.le),
         if (place.avecUnParent) t.reprendre.avecUnParent,
+        // Ouvrir le document la proposera.
+        if (place.ailleurs case final PlaceLecture autre)
+          if (numeroDeLaPlace(ref, autre) case (:final int page, total: _))
+            t.reprendre.luAilleurs(page: page),
       ].join(' · '),
     );
     return LigneDocument(
