@@ -154,7 +154,7 @@ void main() {
   test('un mois rembourse n est pas un paiement oublie', () {
     for (final (AppLocale langue, String attendu) in <(AppLocale, String)>[
       (AppLocale.fr, "Votre mois est remboursé : l'accès est suspendu."),
-      (AppLocale.ar, 'أُعيد إليك مبلغ الشهر، فتوقّف الدخول إلى الحصص.'),
+      (AppLocale.ar, 'أُعيد إليك مبلغ الشهر، فتوقف الدخول إلى الحصص.'),
       (AppLocale.en, 'Your month was refunded: access is suspended.'),
     ]) {
       LocaleSettings.setLocaleSync(langue);

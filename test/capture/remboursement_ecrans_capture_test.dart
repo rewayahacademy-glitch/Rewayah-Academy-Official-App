@@ -94,8 +94,8 @@ List<Object?> _toutesLesEtapes(AppLocale langue) {
     ),
     demandeA('refusee')
       ..['motif'] = ar
-          ? 'بدأ الشهر، وقد حضر الطالب جميع حصصه حتى اليوم، والعقد لا ينصّ على '
-                'ردّ شهرٍ بدأ. يمكنكم إيقاف الدروس في نهاية الشهر.'
+          ? 'بدأ الشهر، وقد حضر الطالب جميع حصصه حتى اليوم، والعقد لا ينص على '
+                'رد رسوم شهر بدأ. يمكنكم إيقاف الدروس في نهاية الشهر.'
           : 'Le mois a commencé et l’élève a suivi toutes ses séances ; le '
                 'contrat ne prévoit pas de rendre un mois commencé. Vous '
                 'pouvez arrêter les cours à la fin du mois.',
