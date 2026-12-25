@@ -1,5 +1,17 @@
 DO $m$ DECLARE t text := $charge$SET LOCAL lock_timeout = '5s';
 
+-- La direction, a la demande. La comptabilite ne lit dans « A valider » que ce qu'elle a elle-meme soumis : pas d'avis.
+CREATE OR REPLACE FUNCTION private.remb_prevenir_direction(p_id uuid) RETURNS void
+LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT private.notifier_direction('remboursement_demande',
+           pg_catalog.jsonb_build_object('demande_id', d.id, 'raison', d.raison, 'dans_delai', d.dans_delai),
+           '/admin/finance/paiements', NULL,
+           -- Un depart avec plusieurs paiements : un seul avis.
+           CASE WHEN d.origine = 'depart' THEN 'depart:' || d.profile_id::text ELSE d.id::text END)
+    FROM public.demandes_remboursement d WHERE d.id = p_id;
+$f$;
+REVOKE ALL ON FUNCTION private.remb_prevenir_direction(uuid) FROM public, anon, authenticated, service_role;
+
 -- ---------------------------------------------------------------------------
 -- 5. La famille : prevoir, demander, suivre
 -- ---------------------------------------------------------------------------
@@ -29,12 +41,19 @@ BEGIN
       'cause', v_cas -> 'cause', 'classe', v_cas -> 'classe', 'finLe', v_cas -> 'fin_le', 'motRequis', v_r = 'autre',
       'seancesSuivies', CASE WHEN v_r = 'retractation' THEN v_cas -> 'detail' -> 'seances_suivies' END,
       -- « autre » n'annonce aucun droit : la famille ne lit aucune somme, la direction lit la somme conseillee.
-      'montant', CASE WHEN v_r = 'autre' AND NOT v_direction THEN NULL
+      -- « l'academie arrete » : la direction saisit la somme, aucune n'est conseillee.
+      'montant', CASE WHEN (v_r = 'autre' AND NOT v_direction) OR v_r = 'academie_arrete' THEN NULL
                       ELSE private.bf1_montant((v_cas ->> 'montant_mineur')::bigint, p.devise) END)
-      || CASE WHEN v_direction AND v_cas ->> 'classe' = 'choisir'
+      || CASE WHEN v_direction AND v_r = 'autre'
               THEN pg_catalog.jsonb_build_object('issues', private.remb_issues(p_paiement, (v_cas ->> 'montant_mineur')::bigint, p.devise))
-              ELSE '{}'::jsonb END);
+              ELSE '{}'::jsonb END
+      || CASE WHEN v_r = 'academie_arrete' THEN pg_catalog.jsonb_build_object('aSaisir', true, 'faits', v_cas -> 'detail' -> 'faits')
+              ELSE '{}'::jsonb END
+      || CASE WHEN v_direction AND (v_cas -> 'detail' ->> 'credit_parrainage_mineur')::bigint > 0
+              THEN pg_catalog.jsonb_build_object('creditParrainage',
+                     private.bf1_montant((v_cas -> 'detail' ->> 'credit_parrainage_mineur')::bigint, p.devise)) ELSE '{}'::jsonb END);
   END LOOP;
+  -- Une demande « depart » ne vient pas de la famille : elle ne la lit pas (comme public.mes_demandes_remboursement).
   SELECT d.id INTO v_ouverte FROM public.demandes_remboursement d WHERE d.entry_id = p_paiement AND d.etat = 'ouverte';
   RETURN pg_catalog.jsonb_build_object(
     'paiementId', p.entry_id::text, 'eleveId', p.profile_id,
@@ -47,8 +66,9 @@ BEGIN
     'dansDelai', v_dernier -> 'dans_delai', 'finDelai', v_dernier -> 'fin_delai',
     'finDuMois', pg_catalog.to_char(private.fac_mois_courant() + interval '1 month' - interval '1 day', 'YYYY-MM-DD'),
     'demande', CASE WHEN v_ouverte IS NOT NULL AND (NOT v_direction OR private.remb_est_payeur(p.household_id, p.profile_id, p.payeur))
+                         AND (SELECT d.origine <> 'depart' FROM public.demandes_remboursement d WHERE d.id = v_ouverte)
                     THEN private.remb_json_famille(v_ouverte)
-                    WHEN v_ouverte IS NOT NULL THEN private.remb_json(v_ouverte) END,
+                    WHEN v_ouverte IS NOT NULL AND v_direction THEN private.remb_json(v_ouverte) END,
     'raisons', v_raisons,
     -- Jamais des raisons : la reponse du contrat (art. 10).
     'jamais', '[{"code": "seance_manquee", "articles": [10]}, {"code": "seance_annulee", "articles": [10]}]'::jsonb);
@@ -167,53 +187,9 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
       FROM public.remboursements_demandes r WHERE r.id = d.remboursement_id), false));
 $f$;
 REVOKE ALL ON FUNCTION private.remb_est_rendu(public.demandes_remboursement) FROM public, anon, authenticated, service_role;
-
--- Le geste de l'academie : une ecriture au journal, egale a la part offerte tant que l'argent est rendu, nulle sinon (la
--- banque a refuse). Rejouable : elle n'ecrit que la difference.
-CREATE OR REPLACE FUNCTION private.remb_gestes(p_profil uuid) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
-DECLARE
-  d public.demandes_remboursement;
-  v_ecart bigint;
-BEGIN
-  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('financement:' || p_profil::text, 0));
-  FOR d IN SELECT x.* FROM public.demandes_remboursement x WHERE x.profile_id = p_profil
-              AND (x.geste_mineur > 0 OR EXISTS (SELECT 1 FROM public.wallet_entries w
-                                                  WHERE w.reference_type = 'adjustment' AND w.reference_id = x.id))
-            ORDER BY x.decide_le LOOP
-    v_ecart := CASE WHEN private.remb_est_rendu(d) THEN d.geste_mineur ELSE 0 END
-      - coalesce((SELECT sum(w.amount_minor) FROM public.wallet_entries w
-                   WHERE w.reference_type = 'adjustment' AND w.reference_id = d.id), 0);
-    IF v_ecart <> 0 THEN
-      INSERT INTO public.wallet_entries (wallet_id, amount_minor, currency, reference_type, reference_id, beneficiaire_id)
-      SELECT e.wallet_id, v_ecart, d.devise, 'adjustment', d.id, p_profil FROM public.wallet_entries e WHERE e.id = d.entry_id;
-      IF v_ecart > 0 AND d.commande_id IS NOT NULL THEN
-        -- Le compte est de nouveau couvert : une avance d'un autre paiement, retiree juste avant, est de nouveau payee.
-        PERFORM private.rch_accorder_mois_rendus(d.commande_id);
-      END IF;
-    END IF;
-  END LOOP;
-END;
-$f$;
-REVOKE ALL ON FUNCTION private.remb_gestes(uuid) FROM public, anon, authenticated, service_role;
-
--- La somme acceptee a ete rendue dans le tableau de bord de Stripe avant notre envoi : la demande est soldee, rien ne
--- repart. Un refus de Stripe parce que tout etait deja rendu se solde de meme.
-CREATE OR REPLACE FUNCTION private.remb_solder(p_profil uuid) RETURNS void
-LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $f$
-  UPDATE public.remboursements_demandes r
-     SET etat = 'remboursee', erreur = NULL, maj_le = pg_catalog.clock_timestamp()
-    FROM public.demandes_remboursement d
-   WHERE d.profile_id = p_profil AND d.etat = 'acceptee' AND d.remboursement_id = r.id
-     AND r.etat IN ('confirmee', 'echec') AND r.stripe_remboursement IS NULL
-     AND private.remb_rendu_stripe(d.commande_id, d.profile_id) - d.rendu_avant_mineur >= d.montant_mineur
-     AND NOT EXISTS (SELECT 1 FROM public.remboursements_demandes o
-                      WHERE o.commande_id = r.commande_id AND o.profile_id = r.profile_id AND o.demande_le > r.demande_le);
-$f$;
-REVOKE ALL ON FUNCTION private.remb_solder(uuid) FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> 'f85d8dd7b0576ab5c797f1d3221856e9' THEN RAISE EXCEPTION 'morceau 4 : texte abime, rien n''est installe'; END IF;
-IF pg_catalog.to_regprocedure('private.remb_prevenir_direction(uuid)') IS NULL THEN
+$charge$; BEGIN IF pg_catalog.md5(t) <> '6984db5038b4878981a1d43f5973c9a0' THEN RAISE EXCEPTION 'morceau 4 : texte abime, rien n''est installe'; END IF;
+IF pg_catalog.to_regprocedure('private.remb_prevenir_famille(uuid)') IS NULL THEN
   RAISE EXCEPTION 'morceau 4 : le morceau 3 n''est pas installe, rien n''est installe'; END IF;
-IF pg_catalog.to_regprocedure('private.remb_solder(uuid)') IS NOT NULL THEN
+IF pg_catalog.to_regprocedure('private.remb_est_rendu(public.demandes_remboursement)') IS NOT NULL THEN
   RAISE EXCEPTION 'morceau 4 : deja installe, rien n''est refait'; END IF;
 EXECUTE t; END $m$;

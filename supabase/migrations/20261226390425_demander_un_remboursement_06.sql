@@ -1,5 +1,43 @@
 DO $m$ DECLARE t text := $charge$SET LOCAL lock_timeout = '5s';
 
+-- L'eleve quitte ses classes par la fonction existante. L'enseignant lit qu'il a quitte la classe, jamais pourquoi.
+CREATE OR REPLACE FUNCTION private.remb_sortir(p_id uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
+DECLARE
+  d public.demandes_remboursement;
+  v_classe uuid;
+  v_r jsonb;
+BEGIN
+  SELECT * INTO d FROM public.demandes_remboursement WHERE id = p_id;
+  FOR v_classe IN SELECT m.groupe_id FROM public.groupe_membres m
+                   WHERE m.student_id = d.profile_id AND m.left_at IS NULL ORDER BY m.groupe_id LOOP
+    v_r := public.retirer_de_classe(d.profile_id, v_classe, 'Sortie de la classe décidée par la direction.',
+                                    pg_catalog.md5(p_id::text || v_classe::text)::uuid);
+    IF NOT coalesce((v_r ->> 'ok')::boolean, false) THEN
+      RAISE EXCEPTION 'sortie_impossible' USING ERRCODE = 'RB011', DETAIL = v_r ->> 'code';
+    END IF;
+  END LOOP;
+  -- Une demande de classe encore ouverte se ferme aussi (art. 4 et 7) : plus rien n'attend cet eleve.
+  IF d.raison IN ('retractation', 'pas_commence') THEN
+    FOR v_classe IN SELECT x.id FROM public.demandes_horaires_famille x WHERE x.eleve_id = d.profile_id AND x.etat = 'envoyee'
+                    UNION ALL
+                    SELECT x.id FROM public.matching_requests x
+                     WHERE x.subject_profile_id = d.profile_id AND x.kind = 'horaire_insatisfait' AND x.status = 'pending'
+                    UNION ALL
+                    SELECT x.id FROM public.demandes_creneau_personnalise x
+                     WHERE x.eleve_id = d.profile_id AND x.etat = 'en_attente_quota' LOOP
+      v_r := public.fermer_demande(v_classe, 'Remboursement accepté : cette demande de classe est fermée.',
+                                   pg_catalog.md5(p_id::text || v_classe::text)::uuid);
+      IF NOT coalesce((v_r ->> 'ok')::boolean, false) THEN
+        RAISE EXCEPTION 'sortie_impossible' USING ERRCODE = 'RB011', DETAIL = v_r ->> 'code';
+      END IF;
+    END LOOP;
+  END IF;
+  UPDATE public.demandes_remboursement SET sorti_le = pg_catalog.clock_timestamp(), reste_en_classe = false WHERE id = p_id;
+END;
+$f$;
+REVOKE ALL ON FUNCTION private.remb_sortir(uuid) FROM public, anon, authenticated, service_role;
+
 -- Un arret accepte (art. 8) : le depart s'enregistre par la fonction existante, a la fin du dernier mois paye. Elle
 -- previent la famille ; la tournee du jour dit sort l'eleve de sa classe. Un depart deja enregistre ne se double pas ;
 -- prevu apres le dernier mois paye, il est avance, sinon le mois rendu redeviendrait a payer.
@@ -20,6 +58,11 @@ BEGIN
   IF v_prevu IS NULL AND NOT private.ge_est_officiel(d.profile_id)
      AND NOT EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.student_id = d.profile_id AND m.left_at IS NULL) THEN
     UPDATE public.demandes_remboursement SET fin_le = NULL WHERE id = p_id;
+    RETURN;
+  END IF;
+  -- Un depart ne s'enregistre que 92 jours a l'avance (public.enregistrer_depart). Plus loin, l'argent est rendu quand
+  -- meme : la fin reste ecrite sur la demande, et la direction enregistre le depart plus tard.
+  IF d.fin_le > private.jour_academie() + 92 THEN
     RETURN;
   END IF;
   IF v_prevu IS NOT NULL THEN
@@ -64,6 +107,7 @@ DECLARE
   v_wallet uuid;
   v_a_venir bigint := 0;
   v_fin date;
+  v_a_saisir boolean;
 BEGIN
   SELECT * INTO d FROM public.demandes_remboursement WHERE id = p_id FOR UPDATE;
   IF private.remb_en_cours(d.entry_id) > 0 THEN
@@ -72,11 +116,14 @@ BEGIN
   v_reste := private.remb_reste(d.entry_id);
   v_conseil := least(d.conseille_mineur, v_reste);
   v_montant := coalesce(p_montant, v_conseil);
-  IF v_montant <= 0 OR v_montant > v_reste THEN
+  v_a_saisir := d.detail ->> 'regle' = 'a_saisir';
+  IF v_a_saisir AND p_montant IS NULL AND v_reste > 0 THEN
+    RAISE EXCEPTION 'somme_requise' USING ERRCODE = 'RB014', DETAIL = v_reste::text;
+  ELSIF v_montant <= 0 OR v_montant > v_reste THEN
     RAISE EXCEPTION 'somme_trop_haute' USING ERRCODE = 'RB007', DETAIL = v_reste::text;
   ELSIF private.remb_somme_due(d) AND v_montant < v_conseil THEN
     RAISE EXCEPTION 'somme_trop_basse' USING ERRCODE = 'RB006', DETAIL = v_conseil::text;
-  ELSIF v_montant > v_conseil AND v_ecrit IS NULL AND (d.origine <> 'direction' OR d.mot IS NULL) THEN
+  ELSIF v_montant > v_conseil AND NOT v_a_saisir AND v_ecrit IS NULL AND (d.origine <> 'direction' OR d.mot IS NULL) THEN
     RAISE EXCEPTION 'motif_obligatoire' USING ERRCODE = 'RV002';
   ELSIF d.raison IN ('autre', 'academie_arrete') AND p_reste_en_classe IS NULL THEN
     RAISE EXCEPTION 'choix_classe_requis' USING ERRCODE = 'RB008';
@@ -194,55 +241,9 @@ BEGIN
 END;
 $f$;
 REVOKE ALL ON FUNCTION public.remboursement_demande_decider(uuid, text, bigint, boolean, text, text, uuid) FROM public, anon, authenticated, service_role;
-
--- La direction rend d'elle-meme, avec une raison gardee.
-CREATE OR REPLACE FUNCTION public.remboursement_rendre(p_paiement bigint, p_montant bigint, p_raison text, p_mot text,
-  p_reste_en_classe boolean, p_reference text, p_cle uuid) RETURNS jsonb
-LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = '' AS $f$
-DECLARE
-  p record;
-  v_raison text := coalesce(nullif(pg_catalog.btrim(coalesce(p_raison, '')), ''), 'non_precisee');
-  v_mot text := nullif(pg_catalog.btrim(coalesce(p_mot, '')), '');
-  v_cas jsonb;
-  v_id uuid;
-BEGIN
-  IF NOT private.fn115c_direction() THEN
-    RAISE EXCEPTION 'reserve a la direction' USING ERRCODE = '42501';
-  END IF;
-  SELECT * INTO p FROM private.remb_paiement(p_paiement);
-  IF p.entry_id IS NULL THEN
-    RAISE EXCEPTION 'paiement introuvable' USING ERRCODE = 'P0002';
-  END IF;
-  IF p_cle IS NULL OR pg_catalog.length(v_mot) > 500 OR v_raison NOT IN ('retractation', 'pas_commence', 'double',
-       'mauvaise_somme', 'arret', 'autre', 'academie_arrete', 'depart', 'non_precisee') THEN
-    RAISE EXCEPTION 'remboursement invalide' USING ERRCODE = '22023';
-  END IF;
-  PERFORM private.remb_verrouiller(p.household_id, p_paiement, p.commande_id);
-  SELECT d.id INTO v_id FROM public.demandes_remboursement d WHERE d.demande_par = auth.uid() AND d.cle = p_cle;
-  IF v_id IS NOT NULL THEN
-    RETURN private.remb_json(v_id);
-  END IF;
-  SELECT d.id INTO v_id FROM public.demandes_remboursement d WHERE d.entry_id = p_paiement AND d.etat = 'ouverte';
-  IF v_id IS NOT NULL THEN
-    RAISE EXCEPTION 'demande_ouverte' USING ERRCODE = 'RB010', DETAIL = v_id::text;
-  END IF;
-  IF v_raison = 'autre' AND v_mot IS NULL THEN
-    RAISE EXCEPTION 'mot_requis' USING ERRCODE = 'RB003';
-  END IF;
-  v_cas := private.remb_cas(p_paiement, v_raison, pg_catalog.now());
-  INSERT INTO public.demandes_remboursement (entry_id, commande_id, profile_id, household_id, origine, raison, mot, devise,
-      conseille_mineur, dans_delai, detail, demande_par, cle)
-  VALUES (p_paiement, p.commande_id, p.profile_id, p.household_id, 'direction', v_raison, v_mot, p.devise,
-      (v_cas ->> 'montant_mineur')::bigint, (v_cas ->> 'dans_delai')::boolean, v_cas -> 'detail', auth.uid(), p_cle)
-  RETURNING id INTO v_id;
-  PERFORM private.remb_accepter(v_id, p_montant, p_reste_en_classe, v_mot, p_reference, p_cle);
-  RETURN private.remb_json(v_id);
-END;
-$f$;
-REVOKE ALL ON FUNCTION public.remboursement_rendre(bigint, bigint, text, text, boolean, text, uuid) FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '517953ecda53fe3541adc9e07a783d93' THEN RAISE EXCEPTION 'morceau 6 : texte abime, rien n''est installe'; END IF;
-IF pg_catalog.to_regprocedure('private.remb_sortir(uuid)') IS NULL THEN
+$charge$; BEGIN IF pg_catalog.md5(t) <> '8fe7378627e3c9503ef31de0e371c4ae' THEN RAISE EXCEPTION 'morceau 6 : texte abime, rien n''est installe'; END IF;
+IF pg_catalog.to_regprocedure('private.remb_lier()') IS NULL THEN
   RAISE EXCEPTION 'morceau 6 : le morceau 5 n''est pas installe, rien n''est installe'; END IF;
-IF pg_catalog.to_regprocedure('public.remboursement_rendre(bigint,bigint,text,text,boolean,text,uuid)') IS NOT NULL THEN
+IF pg_catalog.to_regprocedure('public.remboursement_demande_decider(uuid,text,bigint,boolean,text,text,uuid)') IS NOT NULL THEN
   RAISE EXCEPTION 'morceau 6 : deja installe, rien n''est refait'; END IF;
 EXECUTE t; END $m$;

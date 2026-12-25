@@ -1,5 +1,49 @@
 DO $m$ DECLARE t text := $charge$SET LOCAL lock_timeout = '5s';
 
+-- Le geste de l'academie : une ecriture au journal, egale a la part offerte tant que l'argent est rendu, nulle sinon (la
+-- banque a refuse). Rejouable : elle n'ecrit que la difference.
+CREATE OR REPLACE FUNCTION private.remb_gestes(p_profil uuid) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
+DECLARE
+  d public.demandes_remboursement;
+  v_ecart bigint;
+BEGIN
+  PERFORM pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('financement:' || p_profil::text, 0));
+  FOR d IN SELECT x.* FROM public.demandes_remboursement x WHERE x.profile_id = p_profil
+              AND (x.geste_mineur > 0 OR EXISTS (SELECT 1 FROM public.wallet_entries w
+                                                  WHERE w.reference_type = 'adjustment' AND w.reference_id = x.id))
+            ORDER BY x.decide_le LOOP
+    v_ecart := CASE WHEN private.remb_est_rendu(d) THEN d.geste_mineur ELSE 0 END
+      - coalesce((SELECT sum(w.amount_minor) FROM public.wallet_entries w
+                   WHERE w.reference_type = 'adjustment' AND w.reference_id = d.id), 0);
+    IF v_ecart <> 0 THEN
+      INSERT INTO public.wallet_entries (wallet_id, amount_minor, currency, reference_type, reference_id, beneficiaire_id)
+      SELECT e.wallet_id, v_ecart, d.devise, 'adjustment', d.id, p_profil FROM public.wallet_entries e WHERE e.id = d.entry_id;
+      IF v_ecart > 0 AND d.commande_id IS NOT NULL THEN
+        -- Le compte est de nouveau couvert : une avance d'un autre paiement, retiree juste avant, est de nouveau payee.
+        PERFORM private.rch_accorder_mois_rendus(d.commande_id);
+      END IF;
+    END IF;
+  END LOOP;
+END;
+$f$;
+REVOKE ALL ON FUNCTION private.remb_gestes(uuid) FROM public, anon, authenticated, service_role;
+
+-- La somme acceptee a ete rendue dans le tableau de bord de Stripe avant notre envoi : la demande est soldee, rien ne
+-- repart. Un refus de Stripe parce que tout etait deja rendu se solde de meme.
+CREATE OR REPLACE FUNCTION private.remb_solder(p_profil uuid) RETURNS void
+LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $f$
+  UPDATE public.remboursements_demandes r
+     SET etat = 'remboursee', erreur = NULL, maj_le = pg_catalog.clock_timestamp()
+    FROM public.demandes_remboursement d
+   WHERE d.profile_id = p_profil AND d.etat = 'acceptee' AND d.remboursement_id = r.id
+     AND r.etat IN ('confirmee', 'echec') AND r.stripe_remboursement IS NULL
+     AND private.remb_rendu_stripe(d.commande_id, d.profile_id) - d.rendu_avant_mineur >= d.montant_mineur
+     AND NOT EXISTS (SELECT 1 FROM public.remboursements_demandes o
+                      WHERE o.commande_id = r.commande_id AND o.profile_id = r.profile_id AND o.demande_le > r.demande_le);
+$f$;
+REVOKE ALL ON FUNCTION private.remb_solder(uuid) FROM public, anon, authenticated, service_role;
+
 -- La banque refuse apres coup, l'argent revient : le geste s'annule avant que le solde ne paie quoi que ce soit. Seulement
 -- ce passage : noter un envoi ne doit pas attendre le verrou du compte (l'avis de Stripe peut arriver au meme instant).
 CREATE OR REPLACE FUNCTION private.remb_suivre_argent() RETURNS trigger
@@ -49,7 +93,7 @@ BEGIN
         (SELECT greatest(o.paye - private.fac_rendu_net(d.entry_id), 0) FROM private.remb_paiement(d.entry_id) o),
         CASE WHEN d.raison = 'pas_commence' THEN 0
              -- L'argent d'un mois a venir ne vient pas en deduction du mois commence.
-             WHEN d.raison = 'autre' THEN greatest(v_ferme - greatest(d.montant_mineur - d.a_venir_mineur, 0), 0)
+             WHEN d.raison IN ('autre', 'academie_arrete') THEN greatest(v_ferme - greatest(d.montant_mineur - d.a_venir_mineur, 0), 0)
              ELSE coalesce((d.detail ->> 'seances_deduites_mineur')::bigint, 0) END);
       IF v_garde > 0 THEN
         SELECT e.wallet_id INTO v_wallet FROM public.wallet_entries e WHERE e.id = d.entry_id;
@@ -170,47 +214,9 @@ BEGIN
 END;
 $f$;
 REVOKE ALL ON FUNCTION private.remb_lier() FROM public, anon, authenticated, service_role;
-
--- L'eleve quitte ses classes par la fonction existante. L'enseignant lit qu'il a quitte la classe, jamais pourquoi.
-CREATE OR REPLACE FUNCTION private.remb_sortir(p_id uuid) RETURNS void
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $f$
-DECLARE
-  d public.demandes_remboursement;
-  v_classe uuid;
-  v_r jsonb;
-BEGIN
-  SELECT * INTO d FROM public.demandes_remboursement WHERE id = p_id;
-  FOR v_classe IN SELECT m.groupe_id FROM public.groupe_membres m
-                   WHERE m.student_id = d.profile_id AND m.left_at IS NULL ORDER BY m.groupe_id LOOP
-    v_r := public.retirer_de_classe(d.profile_id, v_classe, 'Sortie de la classe décidée par la direction.',
-                                    pg_catalog.md5(p_id::text || v_classe::text)::uuid);
-    IF NOT coalesce((v_r ->> 'ok')::boolean, false) THEN
-      RAISE EXCEPTION 'sortie_impossible' USING ERRCODE = 'RB011', DETAIL = v_r ->> 'code';
-    END IF;
-  END LOOP;
-  -- Une demande de classe encore ouverte se ferme aussi (art. 4 et 7) : plus rien n'attend cet eleve.
-  IF d.raison IN ('retractation', 'pas_commence') THEN
-    FOR v_classe IN SELECT x.id FROM public.demandes_horaires_famille x WHERE x.eleve_id = d.profile_id AND x.etat = 'envoyee'
-                    UNION ALL
-                    SELECT x.id FROM public.matching_requests x
-                     WHERE x.subject_profile_id = d.profile_id AND x.kind = 'horaire_insatisfait' AND x.status = 'pending'
-                    UNION ALL
-                    SELECT x.id FROM public.demandes_creneau_personnalise x
-                     WHERE x.eleve_id = d.profile_id AND x.etat = 'en_attente_quota' LOOP
-      v_r := public.fermer_demande(v_classe, 'Remboursement accepté : cette demande de classe est fermée.',
-                                   pg_catalog.md5(p_id::text || v_classe::text)::uuid);
-      IF NOT coalesce((v_r ->> 'ok')::boolean, false) THEN
-        RAISE EXCEPTION 'sortie_impossible' USING ERRCODE = 'RB011', DETAIL = v_r ->> 'code';
-      END IF;
-    END LOOP;
-  END IF;
-  UPDATE public.demandes_remboursement SET sorti_le = pg_catalog.clock_timestamp(), reste_en_classe = false WHERE id = p_id;
-END;
-$f$;
-REVOKE ALL ON FUNCTION private.remb_sortir(uuid) FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '6148e859ad8c0b426850d576c87ff984' THEN RAISE EXCEPTION 'morceau 5 : texte abime, rien n''est installe'; END IF;
-IF pg_catalog.to_regprocedure('private.remb_solder(uuid)') IS NULL THEN
+$charge$; BEGIN IF pg_catalog.md5(t) <> 'eeb19c1624f5571b50e4659230396ef6' THEN RAISE EXCEPTION 'morceau 5 : texte abime, rien n''est installe'; END IF;
+IF pg_catalog.to_regprocedure('private.remb_est_rendu(public.demandes_remboursement)') IS NULL THEN
   RAISE EXCEPTION 'morceau 5 : le morceau 4 n''est pas installe, rien n''est installe'; END IF;
-IF pg_catalog.to_regprocedure('private.remb_sortir(uuid)') IS NOT NULL THEN
+IF pg_catalog.to_regprocedure('private.remb_lier()') IS NOT NULL THEN
   RAISE EXCEPTION 'morceau 5 : deja installe, rien n''est refait'; END IF;
 EXECUTE t; END $m$;

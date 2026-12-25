@@ -109,6 +109,47 @@ END;
 $f$;
 REVOKE ALL ON FUNCTION private.remb_fin_payee(bigint) FROM public, anon, authenticated, service_role;
 
+-- Une contestation ouverte aupres de la banque retient l'argent de ce paiement pour cet eleve.
+CREATE OR REPLACE FUNCTION private.remb_conteste(p_commande uuid, p_profil uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT EXISTS (SELECT 1 FROM public.litiges_paiement l JOIN public.remboursements_paiement rp ON rp.litige_id = l.id
+                  WHERE l.commande_id = p_commande AND rp.profile_id = p_profil AND l.statut = 'ouvert');
+$f$;
+REVOKE ALL ON FUNCTION private.remb_conteste(uuid, uuid) FROM public, anon, authenticated, service_role;
+
+-- « L'academie arrete » (directeur, 25/12/2026) : aucune somme conseillee, une seance se remplace et ne se rend pas en
+-- argent. La direction lit ces faits et saisit la somme : ce qui a ete paye, les seances du mois en cours, les mois a
+-- venir payes.
+CREATE OR REPLACE FUNCTION private.remb_faits(p_entry bigint) RETURNS jsonb
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = '' AS $f$
+DECLARE
+  p record;
+  v_mois date := private.fac_mois_courant();
+  v_suivies integer;
+  v_manquees integer;
+  v_restantes integer;
+BEGIN
+  SELECT * INTO p FROM private.remb_paiement(p_entry);
+  SELECT count(*) FILTER (WHERE x.suivie), count(*) FILTER (WHERE NOT x.suivie AND x.tenue) INTO v_suivies, v_manquees
+    FROM (SELECT s.status IN ('ended', 'student_absent') AS tenue,
+                 EXISTS (SELECT 1 FROM public.session_participants sp WHERE sp.session_id = s.id AND sp.profile_id = p.profile_id
+                            AND sp.role = 'student' AND sp.deleted_at IS NULL AND sp.entered_at IS NOT NULL) AS suivie
+            FROM public.sessions s
+           WHERE s.deleted_at IS NULL AND s.started_at >= v_mois AND s.started_at < v_mois + interval '1 month'
+             AND (EXISTS (SELECT 1 FROM public.session_participants sp WHERE sp.session_id = s.id AND sp.profile_id = p.profile_id
+                             AND sp.role = 'student' AND sp.deleted_at IS NULL)
+                  OR EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.groupe_id = s.groupe_id AND m.student_id = p.profile_id
+                                AND s.started_at >= m.joined_at AND s.started_at < coalesce(m.left_at, 'infinity'::timestamptz)))) x;
+  SELECT count(*) INTO v_restantes FROM public.groupe_membres m CROSS JOIN LATERAL private.rch_seances_mois(m.groupe_id, v_mois) q
+   WHERE m.student_id = p.profile_id AND m.left_at IS NULL AND q.debut > pg_catalog.now();
+  RETURN pg_catalog.jsonb_build_object(
+    'paye', private.bf1_montant(p.paye, p.devise), 'reste', private.bf1_montant(private.remb_reste(p_entry), p.devise),
+    'seancesSuivies', v_suivies, 'seancesManquees', v_manquees, 'seancesRestantes', v_restantes,
+    'moisAVenir', private.bf1_montant(private.remb_a_venir(p_entry), p.devise));
+END;
+$f$;
+REVOKE ALL ON FUNCTION private.remb_faits(bigint) FROM public, anon, authenticated, service_role;
+
 -- Un cas du contrat : l'article, le droit, la somme, et ce qu'il advient de la classe.
 --   classe : private.remb_classe.
 CREATE OR REPLACE FUNCTION private.remb_cas(p_entry bigint, p_raison text, p_le timestamptz) RETURNS jsonb
@@ -128,7 +169,7 @@ BEGIN
   v_jours := (private.fac_politique_au(p.paye_le::date)).remboursement_delai_jours;
   v_fin := private.remb_fin_delai(p.profile_id, p.paye_le, v_jours);
   v_dans := p_le < v_fin;
-  v_d := private.remb_calcul_au(p_entry, CASE p_raison WHEN 'arret' THEN 'hors_delai' WHEN 'academie_arrete' THEN 'delai'
+  v_d := private.remb_calcul_au(p_entry, CASE p_raison WHEN 'arret' THEN 'hors_delai' WHEN 'academie_arrete' THEN 'hors_delai'
                                          ELSE p_le::text END);
   CASE p_raison
     WHEN 'pas_commence' THEN
@@ -158,12 +199,16 @@ BEGIN
     WHEN 'arret' THEN
       v_montant := (v_d ->> 'montant_mineur')::bigint;
       IF v_montant = 0 THEN v_cause := 'mois_commence'; END IF;
+    WHEN 'academie_arrete' THEN
+      v_d := v_d || pg_catalog.jsonb_build_object('regle', 'a_saisir', 'montant_mineur', 0, 'seances_deduites_mineur', 0,
+                                                  'faits', private.remb_faits(p_entry));
     ELSE
       v_montant := (v_d ->> 'montant_mineur')::bigint;
   END CASE;
   IF v_reste = 0 THEN
     v_montant := 0;
-    v_cause := CASE WHEN private.remb_en_cours(p_entry) > 0 THEN 'remboursement_en_cours' ELSE 'deja_rendu' END;
+    v_cause := CASE WHEN private.remb_en_cours(p_entry) > 0 THEN 'remboursement_en_cours'
+                    WHEN private.remb_conteste(p.commande_id, p.profile_id) THEN 'contestation_ouverte' ELSE 'deja_rendu' END;
   ELSIF v_cause IS NULL AND v_montant = 0 AND p_raison IN ('retractation', 'pas_commence', 'double') THEN
     v_cause := 'rien_a_rendre';
   END IF;
@@ -172,7 +217,7 @@ BEGIN
     'article', CASE p_raison WHEN 'retractation' THEN '[7]' WHEN 'pas_commence' THEN '[4]' WHEN 'double' THEN '[6]'
                              WHEN 'mauvaise_somme' THEN '[5, 16]' WHEN 'arret' THEN '[8]' WHEN 'academie_arrete' THEN '[8]'
                              WHEN 'autre' THEN '[15]' ELSE '[]' END::jsonb,
-    'droit', p_raison NOT IN ('autre', 'depart', 'non_precisee'),
+    'droit', p_raison NOT IN ('autre', 'depart', 'non_precisee', 'academie_arrete'),
     'possible', v_cause IS NULL,
     'cause', v_cause,
     'montant_mineur', least(greatest(v_montant, 0), v_reste),
@@ -182,41 +227,9 @@ BEGIN
 END;
 $f$;
 REVOKE ALL ON FUNCTION private.remb_cas(bigint, text, timestamptz) FROM public, anon, authenticated, service_role;
-
--- ---------------------------------------------------------------------------
--- 4. Ce que chacun lit
--- ---------------------------------------------------------------------------
--- « choisir » : ce que chaque issue rendrait, a la somme conseillee. La direction seule le lit. L'acceptation emploie la
--- meme part d'un mois a venir (private.remb_accepter) : le chiffre lu est le chiffre applique.
-CREATE OR REPLACE FUNCTION private.remb_a_venir(p_entry bigint) RETURNS bigint
-LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT coalesce((private.remb_calcul_au(p_entry, 'hors_delai') ->> 'montant_mineur')::bigint, 0);
-$f$;
-REVOKE ALL ON FUNCTION private.remb_a_venir(bigint) FROM public, anon, authenticated, service_role;
-CREATE OR REPLACE FUNCTION private.remb_issues(p_entry bigint, p_montant bigint, p_devise text) RETURNS jsonb
-LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT pg_catalog.jsonb_build_object(
-    'sort', pg_catalog.jsonb_build_object('montant', private.bf1_montant(p_montant, p_devise)),
-    'reste', pg_catalog.jsonb_build_object('montant', private.bf1_montant(p_montant, p_devise),
-      'geste', CASE WHEN p_montant > v.mineur THEN private.bf1_montant(p_montant - v.mineur, p_devise) END,
-      'aVenir', CASE WHEN least(p_montant, v.mineur) > 0 THEN private.bf1_montant(least(p_montant, v.mineur), p_devise) END))
-    FROM (SELECT private.remb_a_venir(p_entry) AS mineur) v;
-$f$;
-REVOKE ALL ON FUNCTION private.remb_issues(bigint, bigint, text) FROM public, anon, authenticated, service_role;
-
--- L'etape vraie d'une demande : demandee, acceptee, envoyee, remboursee, refusee, echec, retiree.
-CREATE OR REPLACE FUNCTION private.remb_etape(d public.demandes_remboursement) RETURNS text
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT CASE d.etat WHEN 'ouverte' THEN 'demandee' WHEN 'refusee' THEN 'refusee' WHEN 'retiree' THEN 'retiree'
-    ELSE CASE WHEN d.refund_entry_id IS NOT NULL THEN 'remboursee'
-              ELSE CASE (SELECT r.etat FROM public.remboursements_demandes r WHERE r.id = d.remboursement_id)
-                     WHEN 'envoyee' THEN 'envoyee' WHEN 'remboursee' THEN 'remboursee' WHEN 'echec' THEN 'echec'
-                     ELSE 'acceptee' END END END;
-$f$;
-REVOKE ALL ON FUNCTION private.remb_etape(public.demandes_remboursement) FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> 'babb5866225e7eec673260afd4ecc0da' THEN RAISE EXCEPTION 'morceau 2 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> 'b89205eabc1fe72705d97aacf97c423d' THEN RAISE EXCEPTION 'morceau 2 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_saisi_propose(bigint)') IS NULL THEN
   RAISE EXCEPTION 'morceau 2 : le morceau 1 n''est pas installe, rien n''est installe'; END IF;
-IF pg_catalog.to_regprocedure('private.remb_etape(public.demandes_remboursement)') IS NOT NULL THEN
+IF pg_catalog.to_regprocedure('private.remb_cas(bigint,text,timestamp with time zone)') IS NOT NULL THEN
   RAISE EXCEPTION 'morceau 2 : deja installe, rien n''est refait'; END IF;
 EXECUTE t; END $m$;

@@ -1,5 +1,37 @@
 DO $m$ DECLARE t text := $charge$SET LOCAL lock_timeout = '5s';
 
+-- ---------------------------------------------------------------------------
+-- 4. Ce que chacun lit
+-- ---------------------------------------------------------------------------
+-- « choisir » : ce que chaque issue rendrait, a la somme conseillee. La direction seule le lit. L'acceptation emploie la
+-- meme part d'un mois a venir (private.remb_accepter) : le chiffre lu est le chiffre applique.
+CREATE OR REPLACE FUNCTION private.remb_a_venir(p_entry bigint) RETURNS bigint
+LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT coalesce((private.remb_calcul_au(p_entry, 'hors_delai') ->> 'montant_mineur')::bigint, 0);
+$f$;
+REVOKE ALL ON FUNCTION private.remb_a_venir(bigint) FROM public, anon, authenticated, service_role;
+CREATE OR REPLACE FUNCTION private.remb_issues(p_entry bigint, p_montant bigint, p_devise text) RETURNS jsonb
+LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT pg_catalog.jsonb_build_object(
+    'sort', pg_catalog.jsonb_build_object('montant', private.bf1_montant(p_montant, p_devise)),
+    'reste', pg_catalog.jsonb_build_object('montant', private.bf1_montant(p_montant, p_devise),
+      'geste', CASE WHEN p_montant > v.mineur THEN private.bf1_montant(p_montant - v.mineur, p_devise) END,
+      'aVenir', CASE WHEN least(p_montant, v.mineur) > 0 THEN private.bf1_montant(least(p_montant, v.mineur), p_devise) END))
+    FROM (SELECT private.remb_a_venir(p_entry) AS mineur) v;
+$f$;
+REVOKE ALL ON FUNCTION private.remb_issues(bigint, bigint, text) FROM public, anon, authenticated, service_role;
+
+-- L'etape vraie d'une demande : demandee, acceptee, envoyee, remboursee, refusee, echec, retiree.
+CREATE OR REPLACE FUNCTION private.remb_etape(d public.demandes_remboursement) RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
+  SELECT CASE d.etat WHEN 'ouverte' THEN 'demandee' WHEN 'refusee' THEN 'refusee' WHEN 'retiree' THEN 'retiree'
+    ELSE CASE WHEN d.refund_entry_id IS NOT NULL THEN 'remboursee'
+              ELSE CASE (SELECT r.etat FROM public.remboursements_demandes r WHERE r.id = d.remboursement_id)
+                     WHEN 'envoyee' THEN 'envoyee' WHEN 'remboursee' THEN 'remboursee' WHEN 'echec' THEN 'echec'
+                     ELSE 'acceptee' END END END;
+$f$;
+REVOKE ALL ON FUNCTION private.remb_etape(public.demandes_remboursement) FROM public, anon, authenticated, service_role;
+
 -- Les dates deja notees, et elles seules : l'envoi ne se date que tant qu'il est l'etape en cours (la date est ensuite
 -- remplacee) ; rendu, quand l'avis de Stripe a complete la somme ; echec, quand la banque ou Stripe a refuse. Sinon null.
 CREATE OR REPLACE FUNCTION private.remb_dates(d public.demandes_remboursement) RETURNS jsonb
@@ -81,7 +113,10 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
       'paye', private.bf1_montant(p.paye, d.devise),
       'dejaRendu', private.bf1_montant(private.fac_rendu_net(d.entry_id), d.devise),
       'reste', private.bf1_montant(private.remb_reste(d.entry_id), d.devise),
-      'conseille', private.bf1_montant(x.conseille, d.devise),
+      -- « aSaisir » : aucune somme n'est conseillee, la direction la saisit (conseille vaut alors 0).
+      'conseille', private.bf1_montant(x.conseille, d.devise), 'aSaisir', coalesce(d.detail ->> 'regle' = 'a_saisir', false),
+      'creditParrainage', CASE WHEN (d.detail ->> 'credit_parrainage_mineur')::bigint > 0
+                               THEN private.bf1_montant((d.detail ->> 'credit_parrainage_mineur')::bigint, d.devise) END,
       'plancher', private.bf1_montant(CASE WHEN private.remb_somme_due(d) THEN x.conseille ELSE 0 END, d.devise),
       'seancesSuivies', d.detail -> 'seances_suivies',
       'dansDelai', d.dans_delai, 'refusPossible', NOT private.remb_refus_interdit(d),
@@ -91,7 +126,12 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
       'enClasse', EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.student_id = d.profile_id AND m.left_at IS NULL),
       'etape', private.remb_etape(d), 'resteEnClasse', d.reste_en_classe, 'sortiLe', d.sorti_le,
       -- Ce que la fonction Edge « remboursement-stripe » attend (demandeId), tant que l'argent n'est pas parti.
-      'remboursementId', d.remboursement_id,
+      -- « incertainLe » : Stripe n'a pas repondu, on ne sait pas encore si l'argent est parti ; renvoyer est sans danger.
+      'remboursementId', d.remboursement_id, 'incertainLe', CASE WHEN r.etat = 'confirmee' THEN r.incertain_le END,
+      -- Un arret plus lointain que ce qu'un depart accepte : la direction l'enregistrera plus tard.
+      'departAEnregistrer', d.etat = 'acceptee' AND d.raison = 'arret' AND d.fin_le IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM public.eleve_departs v WHERE v.eleve_id = d.profile_id AND v.annule_le IS NULL AND v.enregistre_le >= d.demande_le)
+        AND NOT EXISTS (SELECT 1 FROM public.eleve_departs v WHERE v.eleve_id = d.profile_id AND v.annule_le IS NULL AND v.reinscrit_le IS NULL),
       'aEnvoyer', coalesce(r.etat = 'confirmee', false))
       || CASE WHEN d.etat = 'ouverte' AND private.remb_classe(d.raison) = 'choisir'
               THEN pg_catalog.jsonb_build_object('issues', private.remb_issues(d.entry_id, x.conseille, d.devise)) ELSE '{}'::jsonb END)
@@ -143,21 +183,9 @@ LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $f$
                                                  WHERE s.profile_id = pr.id AND s.student_type = 'autonomous'));
 $f$;
 REVOKE ALL ON FUNCTION private.remb_prevenir_famille(uuid) FROM public, anon, authenticated, service_role;
-
--- La direction, a la demande. La comptabilite ne lit dans « A valider » que ce qu'elle a elle-meme soumis : pas d'avis.
-CREATE OR REPLACE FUNCTION private.remb_prevenir_direction(p_id uuid) RETURNS void
-LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $f$
-  SELECT private.notifier_direction('remboursement_demande',
-           pg_catalog.jsonb_build_object('demande_id', d.id, 'raison', d.raison, 'dans_delai', d.dans_delai),
-           '/admin/finance/paiements', NULL,
-           -- Un depart avec plusieurs paiements : un seul avis.
-           CASE WHEN d.origine = 'depart' THEN 'depart:' || d.profile_id::text ELSE d.id::text END)
-    FROM public.demandes_remboursement d WHERE d.id = p_id;
-$f$;
-REVOKE ALL ON FUNCTION private.remb_prevenir_direction(uuid) FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '10941a1744271a671e73c3e15b286fb3' THEN RAISE EXCEPTION 'morceau 3 : texte abime, rien n''est installe'; END IF;
-IF pg_catalog.to_regprocedure('private.remb_etape(public.demandes_remboursement)') IS NULL THEN
+$charge$; BEGIN IF pg_catalog.md5(t) <> '21fbc66b6d88e500998169738af0c016' THEN RAISE EXCEPTION 'morceau 3 : texte abime, rien n''est installe'; END IF;
+IF pg_catalog.to_regprocedure('private.remb_cas(bigint,text,timestamp with time zone)') IS NULL THEN
   RAISE EXCEPTION 'morceau 3 : le morceau 2 n''est pas installe, rien n''est installe'; END IF;
-IF pg_catalog.to_regprocedure('private.remb_prevenir_direction(uuid)') IS NOT NULL THEN
+IF pg_catalog.to_regprocedure('private.remb_prevenir_famille(uuid)') IS NOT NULL THEN
   RAISE EXCEPTION 'morceau 3 : deja installe, rien n''est refait'; END IF;
 EXECUTE t; END $m$;

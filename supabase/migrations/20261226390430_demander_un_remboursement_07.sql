@@ -1,5 +1,64 @@
 DO $m$ DECLARE t text := $charge$SET LOCAL lock_timeout = '5s';
 
+-- La direction rend d'elle-meme, avec une raison gardee.
+CREATE OR REPLACE FUNCTION public.remboursement_rendre(p_paiement bigint, p_montant bigint, p_raison text, p_mot text,
+  p_reste_en_classe boolean, p_reference text, p_cle uuid) RETURNS jsonb
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = '' AS $f$
+DECLARE
+  p record;
+  v_raison text := coalesce(nullif(pg_catalog.btrim(coalesce(p_raison, '')), ''), 'non_precisee');
+  v_mot text := nullif(pg_catalog.btrim(coalesce(p_mot, '')), '');
+  v_cas jsonb;
+  v_id uuid;
+  v_deja bigint;
+BEGIN
+  IF NOT private.fn115c_direction() THEN
+    RAISE EXCEPTION 'reserve a la direction' USING ERRCODE = '42501';
+  END IF;
+  SELECT * INTO p FROM private.remb_paiement(p_paiement);
+  IF p.entry_id IS NULL THEN
+    RAISE EXCEPTION 'paiement introuvable' USING ERRCODE = 'P0002';
+  END IF;
+  IF p_cle IS NULL OR pg_catalog.length(v_mot) > 500 OR v_raison NOT IN ('retractation', 'pas_commence', 'double',
+       'mauvaise_somme', 'arret', 'autre', 'academie_arrete', 'depart', 'non_precisee') THEN
+    RAISE EXCEPTION 'remboursement invalide' USING ERRCODE = '22023';
+  END IF;
+  PERFORM private.remb_verrouiller(p.household_id, p_paiement, p.commande_id);
+  SELECT d.id INTO v_id FROM public.demandes_remboursement d WHERE d.demande_par = auth.uid() AND d.cle = p_cle;
+  IF v_id IS NOT NULL THEN
+    RETURN private.remb_json(v_id);
+  END IF;
+  SELECT d.id INTO v_id FROM public.demandes_remboursement d WHERE d.entry_id = p_paiement AND d.etat = 'ouverte';
+  IF v_id IS NOT NULL THEN
+    RAISE EXCEPTION 'demande_ouverte' USING ERRCODE = 'RB010', DETAIL = v_id::text;
+  END IF;
+  IF v_raison = 'autre' AND v_mot IS NULL THEN
+    RAISE EXCEPTION 'mot_requis' USING ERRCODE = 'RB003';
+  END IF;
+  -- Rendu autrement que par carte, rien d'autre n'arrete un second geste : deux personnes de la direction qui rendent le
+  -- meme paiement au meme moment ne font qu'un geste.
+  IF p.commande_id IS NULL THEN
+    SELECT d.id, d.montant_mineur INTO v_id, v_deja FROM public.demandes_remboursement d
+     WHERE d.entry_id = p_paiement AND d.etat = 'acceptee' AND d.decide_le > pg_catalog.clock_timestamp() - interval '10 minutes'
+     ORDER BY d.decide_le DESC LIMIT 1;
+    IF v_id IS NOT NULL AND coalesce(p_montant, v_deja) = v_deja THEN
+      RETURN private.remb_json(v_id);
+    ELSIF v_id IS NOT NULL THEN
+      RAISE EXCEPTION 'deja_rendu_a_l_instant' USING ERRCODE = 'RB013', DETAIL = v_id::text;
+    END IF;
+  END IF;
+  v_cas := private.remb_cas(p_paiement, v_raison, pg_catalog.now());
+  INSERT INTO public.demandes_remboursement (entry_id, commande_id, profile_id, household_id, origine, raison, mot, devise,
+      conseille_mineur, dans_delai, detail, demande_par, cle)
+  VALUES (p_paiement, p.commande_id, p.profile_id, p.household_id, 'direction', v_raison, v_mot, p.devise,
+      (v_cas ->> 'montant_mineur')::bigint, (v_cas ->> 'dans_delai')::boolean, v_cas -> 'detail', auth.uid(), p_cle)
+  RETURNING id INTO v_id;
+  PERFORM private.remb_accepter(v_id, p_montant, p_reste_en_classe, v_mot, p_reference, p_cle);
+  RETURN private.remb_json(v_id);
+END;
+$f$;
+REVOKE ALL ON FUNCTION public.remboursement_rendre(bigint, bigint, text, text, boolean, text, uuid) FROM public, anon, authenticated, service_role;
+
 -- « A valider » : la meme liste, la meme decision, le meme journal que les autres demandes.
 CREATE OR REPLACE FUNCTION private.remb_lister(p_etat text, p_nature text, p_objet uuid, p_ouvertes boolean) RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
@@ -17,7 +76,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $f$
   SELECT pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
       'id', d.id::text || ':demande', 'date', d.demande_le, 'action', 'demandee',
       'initiateur', pg_catalog.btrim(coalesce(q.first_name, '') || ' ' || coalesce(q.last_name, '')),
-      'montant', private.bf1_montant(d.conseille_mineur, d.devise), 'reference', NULL))
+      'montant', CASE WHEN d.detail ->> 'regle' IS DISTINCT FROM 'a_saisir' THEN private.bf1_montant(d.conseille_mineur, d.devise) END, 'reference', NULL))
     || CASE WHEN d.decideur IS NULL THEN '[]'::jsonb ELSE pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object(
       'id', d.id::text || ':decision', 'date', d.decide_le,
       'action', CASE d.etat WHEN 'acceptee' THEN 'validee' ELSE 'refusee' END,
@@ -128,8 +187,8 @@ BEGIN
 END;
 $f$;
 REVOKE ALL ON FUNCTION private.remb_sur_retrait() FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '08d03e6f4b9fbdd775b396af28b25ac0' THEN RAISE EXCEPTION 'morceau 7 : texte abime, rien n''est installe'; END IF;
-IF pg_catalog.to_regprocedure('public.remboursement_rendre(bigint,bigint,text,text,boolean,text,uuid)') IS NULL THEN
+$charge$; BEGIN IF pg_catalog.md5(t) <> 'e6b0d5c09d9ca0f24242affc419bf5bd' THEN RAISE EXCEPTION 'morceau 7 : texte abime, rien n''est installe'; END IF;
+IF pg_catalog.to_regprocedure('public.remboursement_demande_decider(uuid,text,bigint,boolean,text,text,uuid)') IS NULL THEN
   RAISE EXCEPTION 'morceau 7 : le morceau 6 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_sur_retrait()') IS NOT NULL THEN
   RAISE EXCEPTION 'morceau 7 : deja installe, rien n''est refait'; END IF;

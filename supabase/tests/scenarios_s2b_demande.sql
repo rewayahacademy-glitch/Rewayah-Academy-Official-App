@@ -321,6 +321,11 @@ SELECT essai.vrai(essai.decider(essai.rid('d7'), 'accepter') ->> 'refus' = 'RB00
 INSERT INTO r SELECT 'k7', essai.decider(essai.rid('d7'), 'accepter', NULL, NULL, NULL, 'VIR-1');
 SELECT essai.vrai(essai.r('k7') #>> '{remboursement,etape}' = 'remboursee' AND essai.r('k7') #>> '{remboursement,aEnvoyer}' = 'false' AND essai.solde(11) = 0
   AND (SELECT count(*) = 1 FROM public.wallet_entries WHERE refund_of_entry_id = (SELECT entry_id FROM m) AND amount_minor = 5077), '7 : rendu autrement, au journal : ' || essai.argent(11));
+-- Deux personnes de la direction, deux cles : un seul geste s'ecrit.
+SELECT essai.vrai(essai.rendre((SELECT entry_id FROM m), 5077, 'autre', 'le meme', true, 'VIR-1') ->> 'id' = essai.r('d7') ->> 'id'
+  AND essai.rendre((SELECT entry_id FROM m), 100, 'autre', 'encore', true, 'VIR-2') ->> 'refus' = 'RB013'
+  AND (SELECT count(*) = 1 FROM public.wallet_entries WHERE refund_of_entry_id = (SELECT entry_id FROM m)), '7 : un second geste au meme moment n''ecrit rien');
+UPDATE public.demandes_remboursement SET decide_le = decide_le - interval '11 minutes' WHERE id = essai.rid('d7');
 SELECT essai.vrai(essai.rendre((SELECT entry_id FROM m), 424, 'autre', 'trop', true, 'VIR-2') ->> 'refus' = 'RB007', '7 : jamais plus que paye');
 
 -- ------------------------------------------------------------------
@@ -329,9 +334,10 @@ SELECT essai.vrai(essai.rendre((SELECT entry_id FROM m), 424, 'autre', 'trop', t
 SELECT essai.creer_eleve(12,1,'doit','ordinaire');
 INSERT INTO q SELECT 'i', essai.regler(12,'cs_s2b_12');
 SELECT essai.vrai(essai.rendre(essai.p('i',12), 5500, 'autre') ->> 'refus' = 'RB003', '8 : « autre » s''explique aussi pour la direction');
-INSERT INTO r SELECT 'k8', essai.rendre(essai.p('i',12), NULL, 'academie_arrete', NULL, false, NULL, '88888888-0000-4000-8000-000000000001');
+SELECT essai.vrai(essai.rendre(essai.p('i',12), NULL, 'academie_arrete', NULL, false) ->> 'refus' = 'RB014' AND essai.rendre(essai.p('i',12), 5501, 'academie_arrete', NULL, false) ->> 'refus' = 'RB007', '8 : la direction saisit la somme');
+INSERT INTO r SELECT 'k8', essai.rendre(essai.p('i',12), 5500, 'academie_arrete', NULL, false, NULL, '88888888-0000-4000-8000-000000000001');
 SELECT essai.vrai(essai.r('k8') ->> 'etat' = 'validee' AND essai.r('k8') #>> '{montant,mineur}' = '5500' AND NOT essai.en_classe(12), '8 : l''academie arrete le cours : ' || essai.r('k8')::text);
-SELECT essai.vrai(essai.rendre(essai.p('i',12), NULL, 'academie_arrete', NULL, false, NULL, '88888888-0000-4000-8000-000000000001') ->> 'id' = essai.r('k8') ->> 'id', '8 : double clic : une seule fois');
+SELECT essai.vrai(essai.rendre(essai.p('i',12), 5500, 'academie_arrete', NULL, false, NULL, '88888888-0000-4000-8000-000000000001') ->> 'id' = essai.r('k8') ->> 'id', '8 : double clic : une seule fois');
 SELECT essai.vrai(essai.rendre(essai.p('i',12), 1, 'non_precisee', 'x') ->> 'refus' IN ('RB004','RB007'), '8 : un remboursement est deja en route');
 UPDATE public.remboursements_demandes SET etat = 'echec' WHERE id = (essai.r('k8') #>> '{remboursement,remboursementId}')::uuid;
 SELECT essai.vrai(essai.famille(12,'SELECT public.mes_demandes_remboursement()') #>> '{0,etat}' = 'echec', '8 : la banque a refuse, la famille le lit');
@@ -405,7 +411,7 @@ INSERT INTO q SELECT 'dt', essai.regler(19,'cs_s2b_19');
 UPDATE public.groupe_membres SET joined_at = essai.mois() - interval '70 days' WHERE student_id = essai.eleve(19);
 SELECT private.fac_emettre_facture(essai.eleve(19), (essai.mois() - interval '1 month')::date, NULL);
 SELECT essai.vrai((SELECT count(*) = 1 FROM public.factures_mensuelles WHERE profile_id = essai.eleve(19) AND statut = 'a_financer' AND mois < essai.mois()), '10 : fixture : une dette du mois d''avant');
-INSERT INTO r SELECT 'k12', essai.rendre(essai.p('dt',19), NULL, 'academie_arrete', NULL, false);
+INSERT INTO r SELECT 'k12', essai.rendre(essai.p('dt',19), 5500, 'academie_arrete', NULL, false);
 SELECT essai.arrive(essai.c('dt'), (SELECT montant_mineur FROM public.demandes_remboursement WHERE id = essai.rid('k12')), 's2b19');
 SELECT essai.vrai((SELECT count(*) = 1 AND bool_and(mois < essai.mois()) FROM public.factures_mensuelles WHERE profile_id = essai.eleve(19) AND statut = 'a_financer'), '10 : la dette d''avant reste, rien d''autre : ' || essai.argent(19));
 
@@ -522,13 +528,18 @@ SELECT essai.creer_eleve(n,1,'doit','ordinaire') FROM generate_series(40,46) n;
 SELECT essai.direction(format('SELECT to_jsonb(public.enregistrer_paiement(%L,11000,''USD'',''essai'',gen_random_uuid()))', essai.eleve(n))) FROM generate_series(40,43) n;
 CREATE TEMP TABLE s AS SELECT n, (SELECT entry_id FROM public.paiements_saisis WHERE profile_id = essai.eleve(n)) AS e, n % 2 = 0 AS sort FROM generate_series(40,43) n;
 SELECT essai.suivie(n,1,1) FROM generate_series(40,43) n;
-INSERT INTO r SELECT 'i'||n, essai.raison(essai.direction(format('SELECT public.remboursement_prevoir(%s)', e)), 'academie_arrete') FROM s WHERE n < 42;
+INSERT INTO r SELECT 'i'||n, essai.raison(essai.direction(format('SELECT public.remboursement_prevoir(%s)', e)), 'autre') FROM s WHERE n < 42;
+-- « L'academie arrete » : aucune somme conseillee, des faits, et la direction saisit.
+SELECT essai.vrai(x -> 'montant' = 'null'::jsonb AND x ->> 'aSaisir' = 'true' AND NOT x ? 'issues' AND x ->> 'possible' = 'true' AND x ->> 'droit' = 'false'
+  AND x #>> '{faits,paye,mineur}' = '11000' AND x #>> '{faits,reste,mineur}' = '11000' AND x #>> '{faits,moisAVenir,mineur}' = '5500'
+  AND x #>> '{faits,seancesSuivies}' = '1' AND x #>> '{faits,seancesManquees}' = '0' AND (x #>> '{faits,seancesRestantes}')::int >= 0, '14 : l''academie arrete : ' || x::text)
+  FROM (SELECT essai.raison(essai.direction(format('SELECT public.remboursement_prevoir(%s)', e)), 'academie_arrete') AS x FROM s WHERE n < 42) y;
 INSERT INTO r SELECT 'dem'||n, essai.demander(n, e, 'autre', 'Un mot privé.') FROM s WHERE n >= 42;
 INSERT INTO r SELECT 'l'||s.n, x FROM s, jsonb_array_elements(essai.direction('SELECT public.finance_validations_lister(''en_attente'',NULL,NULL)')) x WHERE x ->> 'id' = essai.r('dem'||s.n) ->> 'id';
 INSERT INTO r SELECT 'i'||n, essai.r('l'||n) -> 'remboursement' FROM s WHERE n >= 42;
 SELECT essai.vrai(essai.r('i'||n) #>> '{issues,sort,montant,mineur}' = '10577' AND essai.r('i'||n) #>> '{issues,reste,montant,mineur}' = '10577'
   AND essai.r('i'||n) #>> '{issues,reste,geste,mineur}' = '5077' AND essai.r('i'||n) #>> '{issues,reste,aVenir,mineur}' = '5500', '14 : les deux issues ' || n || ' : ' || essai.r('i'||n)::text) FROM s;
-INSERT INTO r SELECT 'x'||n, CASE WHEN n < 42 THEN essai.rendre(e, NULL, 'academie_arrete', NULL, NOT sort, 'VIR-I') ELSE essai.decider(essai.rid('dem'||n), 'accepter', NULL, NOT sort, NULL, 'VIR-I') END FROM s;
+INSERT INTO r SELECT 'x'||n, CASE WHEN n < 42 THEN essai.rendre(e, 10577, 'academie_arrete', NULL, NOT sort, 'VIR-I') ELSE essai.decider(essai.rid('dem'||n), 'accepter', NULL, NOT sort, NULL, 'VIR-I') END FROM s;
 SELECT essai.vrai((essai.r('x'||n) #> '{montant}') = (essai.r('i'||n) #> CASE WHEN sort THEN '{issues,sort,montant}'::text[] ELSE '{issues,reste,montant}' END)
   AND essai.gestes(n) = CASE WHEN sort THEN 0 ELSE (essai.r('i'||n) #>> '{issues,reste,geste,mineur}')::bigint END
   AND essai.solde(n) = 0 AND essai.en_classe(n) <> sort AND NOT (essai.r('x'||n) -> 'remboursement' ? 'issues'), '14 : applique comme annonce ' || n || ' : ' || essai.r('x'||n)::text || essai.argent(n)) FROM s;

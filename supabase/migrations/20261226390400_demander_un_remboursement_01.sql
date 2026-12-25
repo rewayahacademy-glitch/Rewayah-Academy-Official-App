@@ -81,6 +81,10 @@ CREATE INDEX IF NOT EXISTS demandes_remboursement_foyer ON public.demandes_rembo
 CREATE INDEX IF NOT EXISTS demandes_remboursement_profil ON public.demandes_remboursement (profile_id);
 ALTER TABLE public.demandes_remboursement ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.demandes_remboursement FROM public, anon, authenticated;
+-- Le remboursement ecrit pour chaque demande ; le premier envoi a Stripe, et une reponse perdue (S2c).
+ALTER TABLE public.remboursements_paiement ADD COLUMN IF NOT EXISTS demande_id uuid REFERENCES public.remboursements_demandes(id);
+ALTER TABLE public.remboursements_demandes ADD COLUMN IF NOT EXISTS envoi_le timestamptz, ADD COLUMN IF NOT EXISTS incertain_le timestamptz;
+CREATE INDEX IF NOT EXISTS remboursements_paiement_demande ON public.remboursements_paiement (demande_id) WHERE demande_id IS NOT NULL;
 COMMENT ON TABLE public.demandes_remboursement IS
   'PAIEMENT S2b : une demande de remboursement (un paiement, un eleve). Lue et ecrite par les fonctions seulement.';
 
@@ -207,11 +211,12 @@ BEGIN
     'paye_mineur', s.montant_mineur, 'deja_rendu_mineur', private.fac_rendu_net(p_entry), 'en_cours_mineur', 0,
     'seances_suivies', v_suivies, 'seances_deduites_mineur', v_deduit,
     'inutilise_mineur', CASE WHEN v_regle = 'prepaiement' THEN v_montant ELSE 0 END,
+    'credit_parrainage_mineur', private.fac_credit_parrainage(s.profile_id),
     'delai_jours', v_p.remboursement_delai_jours, 'politique', v_p.version);
 END;
 $f$;
 REVOKE ALL ON FUNCTION private.remb_saisi_propose(bigint) FROM public, anon, authenticated, service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> 'f0cb7b720284c12f86629387cab0dc0d' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '157fd741260080414fc99a036a41b461' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_saisi_propose(bigint)') IS NOT NULL THEN
   RAISE EXCEPTION 'morceau 1 : deja installe, rien n''est refait'; END IF;
 EXECUTE t; END $m$;
