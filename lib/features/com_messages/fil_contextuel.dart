@@ -290,7 +290,12 @@ class _FilContextuelState extends State<FilContextuel>
     if (!position.hasContentDimensions) return;
     _garderLaLecture(
       bas: position.pixels + position.viewportDimension,
-      aLaFin: position.pixels >= position.maxScrollExtent - 1,
+      // Elle y est, ou elle y glisse d'elle-meme : un message vient de partir
+      // ou d'arriver.
+      aLaFin:
+          position.pixels >= position.maxScrollExtent - 1 ||
+          position.isScrollingNotifier.value &&
+              position.userScrollDirection == ScrollDirection.idle,
     );
   }
 

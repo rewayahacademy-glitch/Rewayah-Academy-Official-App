@@ -365,6 +365,38 @@ void main() {
         }
       }
 
+      // La liste glisse encore vers le message parti quand le clavier se
+      // referme : elle va jusqu'a sa fin.
+      for (final (Size taille, double clavier, int anciens)
+          in const <(Size, double, int)>[
+            (Size(740, 360), 180, 0),
+            (tabletteDebout, 330, 40),
+          ]) {
+        testWidgets(
+          '$taille : un message part, le clavier se referme aussitot, '
+          'le message et le champ se voient',
+          (WidgetTester tester) async {
+            const String texte = 'Merci beaucoup.';
+            await monterMessagesPour(
+              tester,
+              role,
+              taille: taille,
+              anciens: anciens,
+            );
+            await _ecrire(tester, clavier);
+            await tester.enterText(_champ, texte);
+            await tester.pumpAndSettle();
+            await tester.tap(find.byKey(FilDiscussion.envoyerKey));
+            await tester.pump();
+            await fermerClavier(tester, clavier);
+            _verifierChampEntier(tester, taille.height);
+            final Rect parti = tester.getRect(find.text(texte));
+            expect(parti.top, greaterThanOrEqualTo(0));
+            expect(parti.bottom, lessThan(tester.getRect(_champ).top));
+          },
+        );
+      }
+
       // Rien ne bouge ailleurs : le telephone debout, un telephone couche ou les
       // deux tiennent, la tablette couchee et l'ordinateur.
       testWidgets('telephone debout : la conversation seule', (
