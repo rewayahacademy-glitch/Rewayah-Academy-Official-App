@@ -3,7 +3,7 @@
 --
 --   * l'avis ne part plus quand le point de la séance est déjà envoyé ;
 --   * le point envoyé ensuite s'écrit sur l'avis déjà parti (`cahier_depose` passe à vrai) : la cloche ne réclame plus rien.
--- L'avis de la famille ne change pas. Aucun nouvel avis. Les phrases sont dans l'application.
+-- L'avis de la famille ne change pas. Aucun nouvel avis, aucun ancien avis changé. Les phrases sont dans l'application.
 -- Prérequis : 20261211294000. Rejouable. Scénario : scenarios_cahier_par_eleve.sql (11).
 
 DO $avis$
@@ -51,9 +51,3 @@ BEGIN
   END IF;
 END;
 $declencheur$;
-
--- Les avis déjà partis pour une séance dont le point est envoyé disent vrai, eux aussi.
-UPDATE public.notifications n SET params = n.params || '{"cahier_depose": true}'::jsonb
- WHERE n.evenement = 'seance_terminee' AND n.params ->> 'portee' = 'classe'
-   AND n.params ->> 'cahier_depose' IS DISTINCT FROM 'true'
-   AND EXISTS (SELECT 1 FROM public.point_seance pt WHERE pt.session_id::text = n.params ->> 'session_id');

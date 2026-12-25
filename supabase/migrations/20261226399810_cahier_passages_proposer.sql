@@ -81,12 +81,41 @@ AS $function$
    LIMIT 1;
 $function$;
 
+-- Le bout d'un passage : tant qu'un autre du même élève, à la même séance, le prolonge (2:6-2:10 puis 2:11-2:20), c'est ce
+-- dernier. Chaque pas avance strictement : la boucle finit toujours.
+CREATE OR REPLACE FUNCTION private.passage_bout(p public.point_seance_passages)
+RETURNS public.point_seance_passages
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $function$
+DECLARE
+  v public.point_seance_passages := p;
+  v_suite public.point_seance_passages;
+  v_apres jsonb;
+BEGIN
+  LOOP
+    v_apres := private.passage_apres(v.support, v.edition, v.fin_ou, v.fin_rang);
+    EXIT WHEN v_apres IS NULL;
+    SELECT q.* INTO v_suite
+      FROM public.point_seance_passages q
+     WHERE q.session_id = v.session_id AND q.student_id = v.student_id AND q.actif
+       AND q.famille = v.famille AND q.edition IS NOT DISTINCT FROM v.edition
+       AND q.debut_ou IS NOT DISTINCT FROM (v_apres ->> 'ou') AND q.debut_rang = (v_apres ->> 'rang')::integer
+       AND private.passage_place(q.support, q.edition, q.fin_ou, q.fin_rang)
+           > private.passage_place(v.support, v.edition, v.fin_ou, v.fin_rang)
+     ORDER BY q.rang LIMIT 1;
+    EXIT WHEN NOT FOUND;
+    v := v_suite;
+  END LOOP;
+  RETURN v;
+END;
+$function$;
+
 -- Le dernier arrêt d'un élève avant une séance : dans une famille, ou tous supports confondus (p_famille nul).
 CREATE OR REPLACE FUNCTION private.passage_dernier(p_eleve uuid, p_avant timestamptz, p_famille text DEFAULT NULL)
 RETURNS public.point_seance_passages
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $function$
-  SELECT p
+  SELECT private.passage_bout(p)
     FROM public.point_seance_passages p
     JOIN public.sessions s ON s.id = p.session_id AND s.deleted_at IS NULL
    WHERE p.student_id = p_eleve AND p.actif AND s.started_at < p_avant
@@ -137,10 +166,13 @@ BEGIN
     SELECT p.* INTO d
       FROM public.point_seance_passages p
       JOIN public.sessions a ON a.id = p.session_id AND a.deleted_at IS NULL
-     WHERE a.groupe_id = s.groupe_id AND a.started_at < s.started_at AND p.actif AND p.famille = v_famille
+     WHERE a.groupe_id = s.groupe_id AND a.started_at < s.started_at AND p.actif AND p.rang = 1 AND p.famille = v_famille
      ORDER BY a.started_at DESC,
               private.passage_place(p.support, p.edition, p.fin_ou, p.fin_rang) DESC NULLS LAST
      LIMIT 1;
+    IF FOUND THEN
+      d := private.passage_bout(d);
+    END IF;
   END IF;
   IF d.session_id IS NOT NULL THEN
     v_debut := private.passage_apres(d.support, d.edition, d.fin_ou, d.fin_rang);
@@ -173,7 +205,7 @@ DECLARE
 BEGIN
   FOREACH v_f IN ARRAY ARRAY[
     'private.passage_lu(jsonb)', 'private.passage_page(public.point_seance_passages)',
-    'private.passages_eleve(uuid,uuid)', 'private.passage_classe(uuid)',
+    'private.passage_bout(public.point_seance_passages)', 'private.passages_eleve(uuid,uuid)', 'private.passage_classe(uuid)',
     'private.passage_dernier(uuid,timestamptz,text)', 'private.passage_propose(uuid,uuid)']::regprocedure[] LOOP
     EXECUTE pg_catalog.format('ALTER FUNCTION %s OWNER TO postgres', v_f);
     EXECUTE pg_catalog.format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated, service_role', v_f);

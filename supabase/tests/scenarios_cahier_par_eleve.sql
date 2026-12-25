@@ -465,6 +465,38 @@ SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', '{"e2": []}', NULL, true) = 'ok'
 RESET ROLE;
 SELECT pg_temp.vrai((SELECT pg_catalog.count(*) FROM public.point_seance_passages
   WHERE session_id = pg_temp.u('s1') AND NOT actif) = 2, '8.5 rien n''est effacé en base');
+-- Une voix par élève : son passage principal, tel qu'il est gardé après la correction.
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', pg_catalog.jsonb_build_object(
+    'e1', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16'), pg_temp.pa('coran', '114:1', '114:6')),
+    'e2', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16'), pg_temp.pa('coran', '114:1', '114:6')),
+    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16'), pg_temp.pa('coran', '114:1', '114:6'))), NULL, true) = 'ok', '8.8 envoyé');
+SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '3', '8.8 la révision ne déplace pas la classe : page 3, jamais 604');
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', pg_catalog.jsonb_build_object(
+    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:61'))), NULL, true) = 'ok', '8.9 envoyé');
+SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '3', '8.9 corriger un seul élève ne déplace pas la classe');
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', pg_catalog.jsonb_build_object(
+    'e2', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:61'))), NULL, true) = 'ok', '8.10 envoyé');
+SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '9', '8.10 quand la plupart ont changé, elle suit');
+-- Deux passages qui se suivent ne font qu'un arrêt.
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', pg_catalog.jsonb_build_object(
+    'e1', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:10'), pg_temp.pa('coran', '114:1', '114:6'),
+                                       pg_temp.pa('coran', '2:11', '2:20')),
+    'e2', pg_catalog.jsonb_build_array(pg_temp.pa('son', ':0', ':0'), pg_temp.pa('son', ':0', ':30')),
+    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16'), pg_temp.pa('coran', '114:1', '114:6'))), NULL, true) = 'ok',
+  '8.11 deux passages qui se suivent partent');
+RESET ROLE;
+SELECT pg_temp.vrai((private.passage_dernier(pg_temp.u('e1'), pg_temp.lundi() + interval '1 hour')).fin_rang = 20
+  AND (private.passage_dernier(pg_temp.u('e2'), pg_temp.lundi() + interval '1 hour')).fin_rang = 30
+  AND (private.passage_dernier(pg_temp.u('e3'), pg_temp.lundi() + interval '1 hour')).fin_ou = '2',
+  '8.12 le dernier arrêt suit les passages qui se suivent, et eux seuls');
+UPDATE public.point_seance_passages SET actif = false
+ WHERE student_id = pg_temp.u('e2') AND session_id IN (pg_temp.u('s1'), pg_temp.u('s2'));
+UPDATE public.point_seance_passages SET actif = false
+ WHERE student_id = pg_temp.u('e1') AND session_id = pg_temp.u('s1');
+UPDATE public.classe_position_reprise SET page = 4, session_id = pg_temp.u('s2') WHERE groupe_id = pg_temp.u('c1');
+SELECT pg_temp.vrai(pg_temp.dit(private.passage_propose(pg_temp.u('s2'), pg_temp.u('e2'))) LIKE '2:17-%',
+  '8.13 sans arrêt à lui, il repart après la leçon de la classe, jamais après sa révision');
 UPDATE public.point_seance SET envoye_le = pg_catalog.now() - interval '25 hours' WHERE session_id = pg_temp.u('s1');
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', '{}', 'tard', true) = 'point_seance_delai_depasse', '8.6 après le délai : refusé');

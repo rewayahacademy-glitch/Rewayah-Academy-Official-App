@@ -122,17 +122,26 @@ BEGIN
     RAISE EXCEPTION 'cahier_remarque_inconnue' USING errcode = '22023';
   END IF;
 
-  -- Où la classe s'est arrêtée : la page du Coran où finissent le plus d'élèves ; à égalité, la plus loin. Chaque
-  -- passage est vérifié ici (il existe, et ne finit pas avant de commencer), avant toute écriture.
+  -- Chaque passage est vérifié (il existe, et ne finit pas avant de commencer), avant toute écriture.
+  PERFORM private.passage_lu(y.value)
+     FROM pg_catalog.jsonb_each(v_passages) x, pg_catalog.jsonb_array_elements(x.value) y;
+  -- Où la classe s'est arrêtée : une voix par élève, son passage principal (une révision ne compte pas) ; celui qu'il
+  -- garde quand l'envoi ne parle pas de lui (corriger un élève ne déplace pas les autres). La page la plus fréquente ; à
+  -- égalité, la plus loin.
   SELECT coalesce(l.page, p_page_arret,
                   (SELECT x.page_arret FROM public.point_seance x WHERE x.session_id = p_session_id))
     INTO v_page
     FROM (SELECT 1) un
     LEFT JOIN LATERAL (
       SELECT pg_catalog.max(z.page) AS page, pg_catalog.count(*) AS n
-        FROM (SELECT private.passage_page(private.passage_lu(y.value)) AS page
-                FROM pg_catalog.jsonb_each(v_passages) x,
-                     pg_catalog.jsonb_array_elements(x.value) y) z
+        FROM (SELECT private.passage_page(private.passage_lu(x.value -> 0)) AS page
+                FROM pg_catalog.jsonb_each(v_passages) x
+               WHERE pg_catalog.jsonb_array_length(x.value) > 0
+              UNION ALL
+              SELECT private.passage_page(q)
+                FROM public.point_seance_passages q
+               WHERE q.session_id = p_session_id AND q.actif AND q.rang = 1
+                 AND NOT v_passages ? q.student_id::text) z
        GROUP BY z.page
        ORDER BY (z.page IS NULL), pg_catalog.count(*) DESC, z.page DESC
        LIMIT 1) l ON true;
