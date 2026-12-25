@@ -91,6 +91,8 @@ void main() {
 
   test('un texte agrandi : une surface a la fois plutot que deux ecrasees', () {
     // Une tablette debout recoit 640 (768) ou 706 (834).
+    expect(colonnesPour(640, 1.06), 2);
+    expect(colonnesPour(640, 1.08), 1);
     expect(colonnesPour(640, 1.3), 1);
     expect(colonnesPour(706, 1.15), 2);
     expect(colonnesPour(706, 1.3), 1);
@@ -159,6 +161,43 @@ void main() {
         expect(liste(tester), voulue);
       });
     }
+
+    // Resserree, la liste le sait : ses lignes montrent alors les noms en entier.
+    // Tourner la tablette rend la largeur voulue, et la liste le sait aussi.
+    testWidgets('la liste sait si elle est resserree', (
+      WidgetTester tester,
+    ) async {
+      late bool resserree;
+      fixerVue(tester, const Size(640, 896));
+      await tester.pumpWidget(
+        hoteTheme(
+          EspaceTravailAdaptatif(
+            liste: Builder(
+              builder: (BuildContext context) {
+                resserree = EspaceTravailAdaptatif.listeResserree(context);
+                return const SizedBox.shrink();
+              },
+            ),
+            principal: const SizedBox.shrink(),
+            largeurListeVoulue: voulue,
+            surfaceMobile: SurfaceMobile.liste,
+          ),
+          defilant: false,
+        ),
+      );
+      for (final (Size taille, bool attendu) in const <(Size, bool)>[
+        (Size(616, 1000), true),
+        (Size(706, 1000), true),
+        (Size(896, 640), false),
+        (Size(640, 896), true),
+        (Size(716, 390), false),
+        (Size(390, 844), false),
+      ]) {
+        tester.view.physicalSize = taille;
+        await tester.pump();
+        expect(resserree, attendu, reason: '$taille');
+      }
+    });
 
     // Un telephone couche n'a pas la hauteur de deux colonnes resserrees : 844
     // de large (716 recus) tient la liste et le contenu, 740 (612 recus) non.

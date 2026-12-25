@@ -68,24 +68,7 @@ class PageLivreClasse extends ConsumerWidget {
       );
     }
     if (lu == null || police.value != true) {
-      return EtatDePage(
-        key: erreurKey,
-        icone: AppIcons.attente,
-        titre: t.livresClasse.illisible,
-        detail: t.livresClasse.illisibleDetail,
-        action: ActionPrincipale(
-          key: const ValueKey<String>('page-livre-reessayer'),
-          libelle: t.commun.reessayer,
-          libelleSemantique: t.salle.support.reessayerPage(page: numero),
-          onPress: () {
-            ref
-              ..invalidate(policeMushafDisponibleProvider)
-              ..invalidate(livreLuProvider(fichier));
-          },
-          pleineLargeur: false,
-          niveau: NiveauAction.secondaire,
-        ),
-      );
+      return PagePasArrivee(fichier: fichier, numero: numero);
     }
     final String version = reglage.version(livre);
     final PageLue page = lu.page(version, numero - volet.etat.premier + 1);
@@ -96,6 +79,50 @@ class PageLivreClasse extends ConsumerWidget {
       child: _PagePeinte(livre: lu, page: page),
     );
   }
+}
+
+/// Une page qui n'est pas arrivee : la phrase, et « Reessayer ».
+class PagePasArrivee extends ConsumerWidget {
+  /// Cree l'etat pour une page de [fichier].
+  const PagePasArrivee({
+    required this.fichier,
+    super.key,
+    this.numero,
+    this.onReessayer,
+  });
+
+  /// Le fichier a redemander.
+  final String fichier;
+
+  /// Le numero de la page ; `null` tant qu'on ne sait pas laquelle.
+  final int? numero;
+
+  /// Ce que « Reessayer » fait de plus.
+  final VoidCallback? onReessayer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => EtatDePage(
+    key: PageLivreClasse.erreurKey,
+    icone: AppIcons.attente,
+    titre: t.livresClasse.illisible,
+    detail: t.livresClasse.illisibleDetail,
+    action: ActionPrincipale(
+      key: const ValueKey<String>('page-livre-reessayer'),
+      libelle: t.commun.reessayer,
+      libelleSemantique: switch (numero) {
+        final int n => t.salle.support.reessayerPage(page: n),
+        null => null,
+      },
+      onPress: () {
+        ref
+          ..invalidate(policeMushafDisponibleProvider)
+          ..invalidate(livreLuProvider(fichier));
+        onReessayer?.call();
+      },
+      pleineLargeur: false,
+      niveau: NiveauAction.secondaire,
+    ),
+  );
 }
 
 /// La page peinte, et ce qu'elle dit pour un lecteur d'ecran. Elle garde ses

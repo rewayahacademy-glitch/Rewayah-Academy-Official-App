@@ -24573,6 +24573,8 @@
     "aDireEchec": "La feuille n'est pas arrivée.",
     "tailleDesMots": "Taille des mots",
     "tailleEtDessins": "Taille et dessins",
+    "modeActuel": "{quoi}\u00a0: {choix}",
+    "ageEtPersonne": "{age} · {personne}",
     "lectureEtSens": "Lecture et sens",
     "lectureEtSensDetail": "Sous chaque parole\u00a0: comment elle se lit, et ce qu'elle veut dire.",
     "dessins": "Les dessins",

@@ -36,6 +36,22 @@ String nomDeLaTaille(AgeLivre age) => switch (age) {
   AgeLivre.adultes => t.livresClasse.tailles.adultes,
 };
 
+/// La personne des dessins : un garcon, une fille, un homme ou une femme.
+String nomDeLaPersonne(ReglageLivre reglage) => switch (reglage) {
+  ReglageLivre(age: AgeLivre.adultes, femme: false) => t.livresClasse.homme,
+  ReglageLivre(age: AgeLivre.adultes, femme: true) => t.livresClasse.femme,
+  ReglageLivre(femme: false) => t.livresClasse.garcon,
+  ReglageLivre(femme: true) => t.livresClasse.fille,
+};
+
+/// Le mode choisi, en mots : l'age, et pour un livre dessine la personne.
+String nomDuMode(LivreClasse livre, ReglageLivre reglage) => livre.dessine
+    ? t.livresClasse.ageEtPersonne(
+        age: nomDeLaTaille(reglage.age),
+        personne: nomDeLaPersonne(reglage),
+      )
+    : nomDeLaTaille(reglage.age);
+
 /// La page des vingt-huit lettres ensemble, qui ouvre « Apprendre a lire » : un
 /// tableau, sans lignes numerotees.
 const String codeAlphabet = 'A';
