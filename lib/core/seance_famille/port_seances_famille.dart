@@ -8,9 +8,12 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
 import '../capacites/capacite_indisponible.dart';
 import '../domain/enums.dart';
+import '../i18n/strings.g.dart' show LocaleSettings;
 import '../planning/service_planning.dart';
 import '../reseau/sondage_regulier.dart';
+import '../session/session_controleur.dart' show sessionProvider;
 import '../suivi/service_suivi.dart' show serviceSuiviProvider;
+import '../tc_horloge/mon_horloge.dart' show monHorlogeProvider;
 import '../tc_horloge/port_horloge_seance.dart';
 import '../tc_horloge/session_clock_vm.dart';
 import '../theme/app_delais.dart';
@@ -233,6 +236,7 @@ SeanceFamille? derniereParmi(
 typedef _HorlogeLue = ({
   DateTime debutUtc,
   DateTime finUtc,
+  Object pourQui,
   DateTime demandeeLe,
   Future<SessionClockVM?> horloge,
 });
@@ -260,6 +264,7 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
     this._lireHistorique,
     this._lireMaintenantServeur,
     this._lireHorloge,
+    this._pourQui,
     this.cadence = cadenceSeanceFamille,
   });
 
@@ -271,6 +276,11 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
   final Future<List<Seance>> Function()? _lireHistorique;
   final Future<DateTime> Function()? _lireMaintenantServeur;
   final Future<SessionClockVM?> Function(String seanceId)? _lireHorloge;
+
+  /// Pour qui l'horloge d'une seance est rendue : le compte, son fuseau et la
+  /// langue (ses heures et ses dates en dependent). `null`, ou une lecture qui
+  /// rend `null` : aucune horloge n'est gardee.
+  final Object? Function()? _pourQui;
 
   /// La cadence de [suivre]. Decidee ici, jamais par un widget.
   final Duration cadence;
@@ -314,9 +324,12 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
     SeanceFamille seance,
     Future<SessionClockVM?> Function(String) lire,
   ) {
+    final Object? pourQui = _pourQui?.call();
+    if (pourQui == null) return lire(seance.seanceId);
     final DateTime maintenant = _horlogeAppareilUtc();
     final _HorlogeLue? lue = _horloges[seance.seanceId];
     if (lue != null &&
+        lue.pourQui == pourQui &&
         lue.debutUtc == seance.debutUtc &&
         lue.finUtc == seance.finPrevueUtc &&
         maintenant.difference(lue.demandeeLe).abs() <
@@ -327,6 +340,7 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
     final _HorlogeLue neuve = (
       debutUtc: seance.debutUtc,
       finUtc: seance.finPrevueUtc,
+      pourQui: pourQui,
       demandeeLe: maintenant,
       horloge: horloge,
     );
@@ -517,6 +531,17 @@ final Provider<PortSeancesFamille> portSeancesFamilleProvider =
             .read(portHorlogeSeanceProvider)
             .horlogeDe(groupeId: '', sessionId: seanceId)
             .timeout(AppDelais.heureServeurMax),
+        pourQui: () {
+          try {
+            return (
+              ref.read(sessionProvider).profileId,
+              ref.read(monHorlogeProvider).value?.moi?.fuseau,
+              LocaleSettings.currentLocale,
+            );
+          } on Object {
+            return null;
+          }
+        },
       );
     });
 

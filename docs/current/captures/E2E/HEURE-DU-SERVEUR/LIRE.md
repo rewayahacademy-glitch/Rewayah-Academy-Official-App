@@ -47,7 +47,7 @@ une personne qui n'est déjà plus reliée à la salle.
 
 À l'ouverture de l'accueil : une lecture de l'heure, et une lecture de l'horloge par séance montrée. L'horloge d'une séance
 dont les heures n'ont pas changé n'est pas redemandée pendant dix minutes, même quand un signal fait relire toutes les
-familles d'une classe à la fois.
+familles d'une classe à la fois. Un autre compte, un autre fuseau ou une autre langue la font relire.
 
 ## Limites connues
 
@@ -57,3 +57,13 @@ familles d'une classe à la fois.
   plus, ou à la réouverture de l'application.
 - Le jour écrit en haut d'Aujourd'hui suit l'heure du serveur, dans le fuseau du profil, sinon celui de l'appareil. Un appareil réglé sur un mauvais fuseau,
   sans fuseau au profil, montre encore de mauvaises heures.
+- Si le serveur traîne, l'accueil du parent peut attendre 5 s pour l'heure, puis 5 s pour la fenêtre de la séance ; jamais plus de 20 s.
+- Une lecture commencée juste avant une mise en veille peut arriver au réveil : l'heure retarderait alors de la durée de la veille
+  (plausible, non prouvé).
+- Séance avancée pendant l'attente : l'avant-salle garde l'heure d'ouverture reçue au refus ; il faut revenir en arrière. Rare.
+- Sans enseignant dans la salle, le temps restant dit par le serveur est le délai de grâce des micros (120 s) : après une
+  prolongation, un faux compte à rebours peut s'afficher. Personne ne sort.
+- Horloge du téléphone corrigée en avant de plus de 2 s, page de l'enseignant ouverte : l'heure suit ce saut jusqu'à la
+  prochaine relecture.
+- Après un refus « pas encore ouverte », si la relecture de l'heure échoue, l'ancienne heure et « Rejoindre la salle »
+  reviennent ; un appui redonne un refus.

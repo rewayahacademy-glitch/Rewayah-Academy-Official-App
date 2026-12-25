@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/foyer/selection_eleve.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/router/billet_salle.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -26,7 +27,8 @@ import 'package:rewayah_academy/features/classe_tuteur/rejoindre_avec_eleve.dart
 import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
     show heureServeurConnueProvider;
 
-import '../support/harnais.dart' show FauxServicePlanning, hoteRoutant;
+import '../support/harnais.dart'
+    show FauxServicePlanning, hoteRoutant, sansPersonneConnectee;
 import '../support/port_horloge_simule.dart';
 
 /// Une seance qui a commence il y a un quart d'heure, et l'heure du serveur.
@@ -81,6 +83,7 @@ ProviderContainer _conteneur(PortHorlogeSeance horloge) => ProviderContainer(
       FauxServicePlanning()..seancesRendues = <Seance>[_seance()],
     ),
     portHorlogeSeanceProvider.overrideWithValue(horloge),
+    sansPersonneConnectee(),
   ],
 );
 
@@ -182,7 +185,42 @@ void main() {
     final SeanceFamille? relue = await port.prochaine('e1');
     expect(horloge.lectures, une);
     expect(relue?.fenetre, isNotNull);
+    // Une autre langue : l'heure et la date rendues ne sont plus les memes.
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    await LocaleSettings.setLocale(AppLocale.en);
+    await port.prochaine('e1');
+    expect(horloge.lectures, une + 1);
   });
+
+  test(
+    'une autre personne, ou un autre fuseau : l horloge gardee ne sert pas',
+    () async {
+      int lectures = 0;
+      (String, String) qui = ('parent-1', 'Europe/Paris');
+      final SeancesFamilleDepuisPlanning port = SeancesFamilleDepuisPlanning(
+        lireSeances: () async => <Seance>[_seance()],
+        horlogeAppareilUtc: () => _serveur,
+        lireHorloge: (String id) {
+          lectures++;
+          return PortHorlogeSimule(
+            debutUtc: _debut,
+            maintenant: () => _serveur,
+            sessionId: 's1',
+          ).horlogeDe(groupeId: '', sessionId: id);
+        },
+        pourQui: () => qui,
+      );
+      await port.prochaine('e1');
+      await port.prochaine('e1');
+      expect(lectures, 1);
+      qui = ('parent-2', 'Europe/Paris');
+      await port.prochaine('e1');
+      expect(lectures, 2);
+      qui = ('parent-2', 'America/Toronto');
+      await port.prochaine('e1');
+      expect(lectures, 3);
+    },
+  );
 
   test('l heure du serveur echoue : la seance est rendue quand meme', () async {
     final ProviderContainer c = _conteneur(_HorlogeMuette(jamais: false));
