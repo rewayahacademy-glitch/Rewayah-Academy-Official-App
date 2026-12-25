@@ -37,7 +37,7 @@
 | La question | La réponse |
 |---|---|
 | **Qui écrit la place ?** | La personne qui lit, pour elle-même. Un parent, pour l'enfant qu'il a choisi. Personne d'autre : ni l'enseignant, ni la direction, ni la salle, ni une notification |
-| **Quand ?** | Dans un livre : quand une page est restée une seconde sous les yeux, la première comprise. Dans le Coran : trois secondes après avoir tourné une page, au doigt, à la flèche ou par « Aller à ». (Jusque-là, au téléphone, tourner une page au doigt ne gardait rien : trouvé en écrivant les essais.) Une page posée par l'application ou par la classe n'est pas une page lue. Un document qui s'ouvre ailleurs (un PDF) : on retient seulement qu'il a été ouvert |
+| **Quand ?** | Dans un livre : quand une page est restée une seconde sous les yeux, la première comprise, ou quand on quitte le livre dessus. Dans le Coran : trois secondes après avoir tourné une page, au doigt, à la flèche ou par « Aller à ». (Jusque-là, au téléphone, tourner une page au doigt ne gardait rien : trouvé en écrivant les essais.) Une page posée par l'application ou par la classe n'est pas une page lue. Un document qui s'ouvre ailleurs (un PDF) : on retient seulement qu'il a été ouvert |
 | **Ce qui n'écrit rien** | Ouvrir la Bibliothèque, passer d'un rayon à l'autre, lire la carte « Reprendre », ouvrir « Aller à », regarder la page d'un document, suivre l'enseignant en salle. Un essai le prouve : la même demande passe dans une base ouverte en lecture seule |
 | **Où ?** | Sur l'appareil tout de suite ; sur le compte cinq secondes après la dernière page tournée, ou en quittant le livre. Sans réseau, la place attend sur l'appareil et part à la prochaine occasion |
 | **Deux appareils ?** | La lecture la plus récente l'emporte. Une horloge en avance est ramenée à l'heure du serveur |
@@ -70,6 +70,22 @@
 Les places vont dans les tables qui existent : `library_reading_position`, et `student_reading_position` pour le Coran d'un élève. **Un compte supprimé** : son profil devient anonyme, comme aujourd'hui ; il ne reste que « page 12 d'un livre », sans nom. La copie de ses données, que chacun peut demander, reçoit aussi ces places. Preuve : la base rejouée du début (861 migrations), 64 contrôles verts, et tous ceux des autres lots ; 36 fautes posées exprès dans la base et 24 dans l'application, toutes vues.
 
 **Changer l'affichage** (écrit, #1128). Un petit dessin en haut, toujours là : l'enfant, l'adolescent ou l'adulte (la fille ou la femme aussi). Un appui ouvre le choix, sans voile sur la page : elle change dessous, à la même ligne. Gardé avec le compte (morceau b) ; en salle, par classe. Et **les pages elles-mêmes changent** d'un âge à l'autre dans les livres dessinés, dès la première.
+
+### Une ligne à la fois, « Réciter », et le livre déjà là (premier lot, morceau c), écrite le 25/12/2026
+
+**En une phrase : on regarde mieux la page, et personne d'autre n'en sait rien.**
+
+| La question | La réponse |
+|---|---|
+| **Où ?** | Dans le lecteur d'un livre, pour celui qui lit. Pas en salle : la classe regarde la même page ensemble, elle ne répond pas au doigt. Pas encore dans le Moushaf |
+| **Suivre une ligne** | Un appui sur la ligne : elle reste claire, le reste s'efface un peu. Un appui sur la suivante : la lumière y glisse. Un appui sur la même, ou ailleurs : tout revient. Une page d'une ou deux lignes, une page de dessins : rien à suivre, rien ne se passe |
+| **Réciter** | Un bouton à côté du numéro de page, seulement quand la page porte des versets ou des paroles. Les mots se cachent, un trait garde la place de chacun. Un appui montre le verset, ou la parole ; un second le cache. En haut, à la place de l'endroit : « Un appui montre le verset ». « Montrer » rend tout |
+| **Ce qui reste écrit** | Le numéro des versets, la basmala qui ouvre une sourate, le titre, les dessins, les phrases en français, le sens. Un verset se montre entier, sur toutes ses lignes : jamais une négation sans sa suite |
+| **Tourner la page, changer de taille** | La page qui arrive est claire ; toute couverte si l'on récite |
+| **Clavier, lecteur d'écran** | Les flèches haut et bas passent à la ligne ou au verset d'après. Ce qui est caché ne se lit pas à voix haute : « Verset 12, caché » |
+| **Qui l'apprend ?** | Personne. Ni note, ni compte, ni série : rien sur l'appareil, rien sur le compte, rien pour l'enseignant ni le parent. La place lue se garde comme avant |
+| **Le livre déjà là** | Avant un cours, l'appareil reçoit la partie où la personne en est dans chaque livre qu'elle a ouvert, dans sa taille, et celle d'après ; puis le Coran, comme avant. Tous les livres ensemble : moins d'un mégaoctet, donc aucun plafond à régler. Jamais pendant l'appel, ni sans réseau, ni en économie de données. Chez un parent aussi, pour ses enfants : on rejoint souvent le cours de là |
+| **Un livre jamais ouvert** | Il ne se charge pas |
 
 **Montrer une page en classe.** Rien à faire : la salle note déjà la page. S'ajoute ce que la classe a vu ce jour-là (la première et la dernière ligne, livre par livre). *La famille le lit* sur la couverture, dans le sommaire et dans « Ma classe », avec « Y aller ».
 
@@ -110,7 +126,7 @@ L'endroit s'écrit partout de la même façon : la partie, la leçon (ou la sour
 - **La place lue dans le Coran n'est pas retenue pour le parent, l'enseignant ni la direction** : l'écriture va dans une table réservée aux élèves, et le refus est silencieux. La migration le règle ; d'ici là, l'écran ne promet rien.
 - **Le choix grille ou liste** suit le compte, plus l'appareil.
 - **Au téléphone, changer d'âge** ramène à la page où l'on avait ouvert le livre : on reste à la même leçon, à la même ligne.
-- **Le livre du prochain cours** (idée H) : seulement ses pages, jamais un téléphone rempli ; le plafond se lit dans un réglage.
+- **Le livre du prochain cours** (idée H) : seulement ses pages, jamais un téléphone rempli. Écrit le 25/12 : moins d'un mégaoctet pour tous les livres, il n'y a pas de plafond à régler.
 
 **Déjà fait, avant ce lot** (24/12, dans la PR #1101) : une place gardée dans l'ancien « Apprendre à lire » se rouvre à la leçon qui enseigne la même chose (`placesDuPlanDAvant`), pour l'élève et pour la classe. Plus tard, l'ancienne place aurait été remplacée dès la première page tournée.
 
