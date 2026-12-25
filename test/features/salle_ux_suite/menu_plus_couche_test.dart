@@ -156,6 +156,50 @@ void main() {
     });
   }
 
+  for (final Size taille in const <Size>[
+    Size(568, 320),
+    Size(667, 375),
+    Size(740, 360),
+    Size(800, 360),
+  ]) {
+    for (final double echelle in const <double>[1, 1.3, 2]) {
+      testWidgets('enseignant : la feuille « Eleves » montre les eleves '
+          '(${taille.width.toInt()}, texte x$echelle)', (
+        WidgetTester tester,
+      ) async {
+        await monterSalleChrono(
+          tester,
+          role: 'teacher',
+          taille: const Size(390, 844),
+          echelleTexte: echelle,
+        );
+        tester.view.physicalSize = taille;
+        await tester.pumpAndSettle();
+        if (!commandesVisibles(tester)) {
+          await ramenerCommandes(tester, const Offset(10, 120));
+        }
+        await tester.tap(find.byKey(BarreCommandesTelephone.cleEleves));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(_capsule, findsNothing);
+        final Finder feuille = find.byKey(FeuilleElevesTelephone.cle);
+        final Finder eleve = find.descendant(
+          of: feuille,
+          matching: find.text('Yasmine'),
+        );
+        await tester.ensureVisible(eleve.first);
+        await tester.pumpAndSettle();
+        expect(eleve.first.hitTestable(), findsOneWidget);
+        expect(
+          tester.getRect(feuille).bottom,
+          lessThanOrEqualTo(
+            tester.getRect(find.byKey(BarreCommandesTelephone.clePlus)).top,
+          ),
+        );
+      });
+    }
+  }
+
   for (final double echelle in const <double>[1, 1.3, 2]) {
     testWidgets('enseignant, 840, texte x$echelle : la barre est sur le cote, '
         'la Bibliotheque s ouvre avec ses documents', (
