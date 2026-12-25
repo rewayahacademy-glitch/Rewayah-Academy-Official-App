@@ -105,6 +105,9 @@ class _QualitePageEtat extends ConsumerState<QualitePage> {
   Widget _filtres(PageQualite? derniere) => Padding(
     padding: const EdgeInsets.only(bottom: AppSpacing.lg),
     child: RangeeFiltres(
+      // Trois vues, une seule retenue : elle se voit toujours, jamais sous
+      // « Plus ».
+      replier: false,
       filtres: <Widget>[
         for (final VueQualite v in VueQualite.values)
           FilterPill(

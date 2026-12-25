@@ -12154,7 +12154,7 @@
       "prochaineSeance": "Next session",
       "maJournee": "My day",
       "aTerminer": "To finish",
-      "aTerminerVide": "All your handover notebooks are finished.",
+      "aTerminerVide": "All your end-of-session checks are done.",
       "aTerminerAide": "The handover notebook helps your students and lets you adjust the next class.",
       "rappelCahier": "Handover notebooks are waiting to be finished",
       "cahierLigne": "Handover notebook {classe}",

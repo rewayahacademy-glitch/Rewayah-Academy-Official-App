@@ -79,9 +79,12 @@ ne gêne aujourd'hui ; toutes grandissent avec l'académie :
 
 Comptes, classes et dossiers montrent déjà une page à la fois, mais l'application reçoit tout pour la montrer.
 
-**Ce qu'il ne voit toujours pas** : les fonctions du serveur d'avant le 25/12, quand l'application les appelle sans dire
-qu'elles rendent une liste. L'application en nomme 150 qui rendent des lignes sans curseur. La plupart ne peuvent pas grandir
-(les élèves d'une classe, un réglage) ; elles n'ont pas été relues une par une.
+**Ce qu'il ne voit toujours pas**, accepté par le pilote le 25/12 :
+
+- les fonctions du serveur d'avant le 25/12, quand l'application les appelle sans dire qu'elles rendent une liste.
+  L'application en nomme 150 qui rendent des lignes sans curseur. La plupart ne peuvent pas grandir (les élèves d'une classe,
+  un réglage) ; elles n'ont pas été relues une par une ;
+- un nombre que l'écran calcule sur les lignes reçues, comme les « 67 cours » de l'ancien Historique.
 
 ## Découpage
 
@@ -146,8 +149,19 @@ les entretiens et les réunions n'y sont plus ; ce que la direction a marqué tr
 - **Le temps**, sur l'académie d'essai d'un an : Qualité 268 ms, puis 16 à 21 ; « À terminer » 15, puis 4 à 6 ; le tableau de
   bord 5,6, puis 19 (il lit maintenant la vraie règle).
 
+**Où la règle et le relevé de paie ne disent pas la même chose** (relecture du pilote, 25/12 ; aucun argent en jeu) :
+
+- une séance « élève absent » reste « À terminer » tant que son cahier manque ; le relevé de paie ne la liste pas ;
+- avant le 12/11, un cahier valait pour la semaine : « À terminer » montre une ligne pour la semaine, le relevé marque chaque
+  séance en attente ;
+- un cahier déposé sans point : la séance est payée, et « À terminer » demande encore le point.
+
+**À revoir plus tard** : la lecture pour toute l'académie demanderait 4 à 5 secondes si 3 000 séances étaient en retard en même
+temps.
+
 `ListeParPages` (`lib/core/widgets/liste_par_pages.dart`) tient la page, l'attente, l'échec, le retour et la page vidée, une
-fois pour toutes les listes : les points 3 à 10 s'en servent. Images : `docs/current/captures/E2E/listes-par-pages/`.
+fois pour toutes les listes : les points 3 à 10 s'en servent. Une page déjà lue reste à l'écran quand sa relecture échoue, en
+ligne comme hors ligne ; seul un refus du serveur la remplace. Images : `docs/current/captures/E2E/listes-par-pages/`.
 
 ## Point 3 : les observations de la famille
 
@@ -157,9 +171,7 @@ fois pour toutes les listes : les points 3 à 10 s'en servent. Images : `docs/cu
 - **« 7 derniers jours » commence à minuit**, à l'heure que l'écran montre.
 - **La classe choisie pour un enfant ne filtre plus son frère** ; la période et le statut restent, comme avant.
 - **Chacun lit ses propres visites**, comme avant : ni celles de l'autre parent, ni celles d'un contrôleur.
-- Scénario : `supabase/tests/scenarios_observations_par_pages.sql`, 28 contrôles ; dix fautes posées exprès sont refusées.
-
-Au 25/12/2026, aucune visite n'est encore enregistrée en production : rien à y vérifier avant la première.
+- Scénario : `supabase/tests/scenarios_observations_par_pages.sql`, 30 contrôles ; dix fautes posées exprès sont refusées.
 
 ## Point 4 : les annonces de la classe et les messages de l'académie
 
@@ -171,12 +183,16 @@ flèches. La page qui les porte ne s'allonge plus annonce après annonce.
   jusqu'à la relance de l'application.
 - **Un adulte qui suit aussi ses enfants** ne lit sur sa page à lui que les messages qui le concernent ; ceux de ses enfants s'y
   mêlaient, sans leur nom. Ils restent dans l'Historique, enfant par enfant.
+- **Une personne inscrite pour elle-même, puis qui ajoute un enfant**, n'avait sur son accueil aucune carte vers celui de sa
+  famille. Elle l'a dès que le foyer compte un enfant ; l'Historique est à un onglet de là.
 - **Le temps**, avec 20 000 messages et 20 000 annonces dans l'académie : l'adulte 354 ms, puis 0,5 ; un enfant 1 ms ; une
   classe 3 ms.
 - **Le droit de lire n'a pas changé** : celui des annonces (`private.com_lit_classe`) et celui de la vue `concern_famille_v`,
-  qui ne rend ni la note interne ni la sécurité d'un enfant.
+  qui ne rend ni la note interne ni la sécurité d'un enfant. L'essai lit les champs un par un, et la table elle-même.
+- **Un message d'une catégorie que l'appareil ne connaît pas** se lit, sous « Autre ». Il disparaissait, et la carte avec lui
+  quand il était seul.
 - **La page tournée se lit depuis le haut de l'écran**, même quand la section commence plus bas (`ListeParPages`).
-- Scénario : `supabase/tests/scenarios_annonces_et_messages_par_pages.sql`, 23 contrôles. Dix-sept fautes posées dans la base et
+- Scénario : `supabase/tests/scenarios_annonces_et_messages_par_pages.sql`, 24 contrôles. Dix-sept fautes posées dans la base et
   onze dans l'écran, toutes refusées.
 
 ## Point 5 : « À terminer » de l'enseignant
@@ -209,8 +225,8 @@ Dans « Envois », vingt e-mails à la fois, « 1-20 sur 156 », jusqu'au plus a
 - Scénario : `supabase/tests/scenarios_courriels.sql`, seize contrôles de plus. Dix-huit fautes posées dans la base et neuf dans
   l'écran, toutes refusées.
 
-**Reste à trancher** : chaque e-mail est une carte de neuf lignes. Une page de vingt fait encore onze écrans de téléphone. Une
-ligne par e-mail, le détail au toucher, la rendrait courte ; c'est un changement d'aspect, qui n'a pas été fait ici.
+**Ensuite** : chaque e-mail est une carte de neuf lignes, et une page de vingt fait encore onze écrans de téléphone. Une ligne
+par e-mail, le détail au toucher (décidé par le pilote, 25/12), dans la demande des points 8, 9 et 10.
 
 ## Points 11 et 12 : le calendrier des cours
 

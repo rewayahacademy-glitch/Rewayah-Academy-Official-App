@@ -69,6 +69,9 @@ class _Messages implements PortMessagesAcademie {
   final Map<String, List<ResumeFamilleSignalement>> parEleve;
   final bool echec;
 
+  /// Vrai : l'appareil ne sait lire aucune ligne de la premiere page.
+  bool illisible = false;
+
   /// Chaque page demandee.
   final List<(String?, String?)> lectures = <(String?, String?)>[];
 
@@ -79,11 +82,22 @@ class _Messages implements PortMessagesAcademie {
   }) async {
     lectures.add((eleveId, curseur));
     if (echec) throw StateError('lecture');
-    return PageCurseur<ResumeFamilleSignalement>.enMemoire(
-      parEleve[eleveId] ?? messages ?? <ResumeFamilleSignalement>[_message()],
-      curseur: curseur,
-      taille: 3,
-    );
+    final PageCurseur<ResumeFamilleSignalement> page =
+        PageCurseur<ResumeFamilleSignalement>.enMemoire(
+          parEleve[eleveId] ??
+              messages ??
+              <ResumeFamilleSignalement>[_message()],
+          curseur: curseur,
+          taille: 3,
+        );
+    return illisible && curseur == null
+        ? PageCurseur<ResumeFamilleSignalement>(
+            lignes: const <ResumeFamilleSignalement>[],
+            total: page.total,
+            suivant: page.suivant,
+            taille: page.taille,
+          )
+        : page;
   }
 }
 
@@ -136,7 +150,8 @@ void main() {
   final m = t.d1ter.messages;
 
   group('adaptateur', () {
-    test('lit la vue, ecarte l illisible et la securite d un enfant', () {
+    test('un message compte plus que sa categorie ; ecartes, le vide et la '
+        'securite d un enfant', () {
       final List<ResumeFamilleSignalement> l = messagesAcademieDepuisJson(
         <dynamic>[
           <String, dynamic>{
@@ -157,13 +172,26 @@ void main() {
             'family_summary': '   ',
           },
           <String, dynamic>{'id': 'c-4', 'categorie': 'inconnue'},
+          <String, dynamic>{
+            'id': 'c-5',
+            'categorie': 'inconnue',
+            'family_summary': 'Un message',
+          },
           'pas une ligne',
         ],
       );
-      expect(l, hasLength(1));
-      expect(l.single.message, 'Un message');
-      expect(l.single.categorie, CategorieSignalement.presence);
-      expect(l.single.transmisLeUtc, DateTime.utc(2030, 1, 9, 12));
+      expect(
+        <(String, CategorieSignalement)>[
+          for (final ResumeFamilleSignalement r in l)
+            (r.concernId, r.categorie),
+        ],
+        <(String, CategorieSignalement)>[
+          ('c-1', CategorieSignalement.presence),
+          ('c-5', CategorieSignalement.autre),
+        ],
+      );
+      expect(l.first.message, 'Un message');
+      expect(l.first.transmisLeUtc, DateTime.utc(2030, 1, 9, 12));
       expect(messagesAcademieDepuisJson(null), isEmpty);
     });
 
@@ -298,6 +326,19 @@ void main() {
         tester.getSize(find.byType(CarteMessagesAcademie)).height,
         lessThanOrEqualTo(hauteur),
       );
+    });
+
+    testWidgets('des messages que l appareil ne sait pas lire : la carte reste '
+        'et le dit, la suite se lit', (WidgetTester tester) async {
+      final _Messages port = _Messages(messages: _messages(7, 'Yasmine'))
+        ..illisible = true;
+      await _monter(tester, port: port);
+      expect(find.text(m.titre(prenom: 'Yasmine')), findsOneWidget);
+      expect(find.text(m.echec), findsOneWidget);
+      await tester.tap(pageSuivante);
+      await tester.pumpAndSettle();
+      expect(_ligne('Yasmine-4'), findsOneWidget);
+      expect(trancheMontree(tester), '4-6 sur 7');
     });
 
     testWidgets('trois messages : tous, sans pied', (

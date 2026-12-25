@@ -334,6 +334,20 @@ void main() {
       expect(find.byType(CarteAnnonceClasse), findsOneWidget);
     });
 
+    testWidgets('une relecture qui echoue garde les annonces deja lues', (
+      WidgetTester tester,
+    ) async {
+      final FauxAnnonces port = _huit(8);
+      await _monter(tester, port: port);
+      port.erreur = Exception('refus');
+      ProviderScope.containerOf(tester.element(find.byType(AnnoncesDeClasse)))
+          .invalidate(annoncesDeClasseProvider);
+      await stabiliser(tester);
+      expect(_montrees(tester), <String>['an1', 'an2', 'an3']);
+      expect(trancheMontree(tester), '1-3 sur 8');
+      expect(find.text(t.com.socle.composants.etats.erreurTitre), findsNothing);
+    });
+
     testWidgets('« Marquer comme lue » enregistre, puis la carte est relue '
         'lue', (WidgetTester tester) async {
       final FauxAnnonces port = FauxAnnonces(

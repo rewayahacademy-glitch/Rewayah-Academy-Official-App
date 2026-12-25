@@ -64,7 +64,9 @@ class CarteMessagesAcademie extends ConsumerWidget {
       );
     }
     final PageCurseur<ResumeFamilleSignalement>? premiere = lecture.value;
-    if (premiere == null || premiere.lignes.isEmpty) {
+    // Le total du serveur decide : un message que l'appareil ne sait pas lire ne
+    // fait pas disparaitre la carte.
+    if (premiere == null || premiere.total == 0) {
       return const SizedBox.shrink();
     }
     final String? p = prenom;
@@ -96,7 +98,11 @@ class CarteMessagesAcademie extends ConsumerWidget {
         ),
         titreEchec: m.echec,
         squelette: const Skeleton.liste(lignes: 3),
-        vide: const SizedBox.shrink(),
+        vide: EtatSysteme(
+          nature: NatureEtat.echecServeur,
+          titre: m.echec,
+          phrase: '',
+        ),
         construire: (PageCurseur<ResumeFamilleSignalement> page) => CarteLignes(
           lignes: <Widget>[
             for (final ResumeFamilleSignalement r in page.lignes)

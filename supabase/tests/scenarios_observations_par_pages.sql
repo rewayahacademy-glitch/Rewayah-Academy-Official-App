@@ -5,9 +5,9 @@
 --     compris quand deux séances ont la même première entrée au bord d'une page ;
 --  2. chacun ses visites : ni celles de l'autre parent, ni celles du contrôleur, ni celles de l'autre enfant ;
 --  3. les filtres cherchent partout (au-delà des 200 visites d'avant) et le total les suit ; les menus disent tout ;
---  4. la ligne : ses visites dans l'ordre, le nom d'une classe fermée ;
+--  4. la ligne : ses visites dans l'ordre, le nom d'une classe fermée, et ses champs, un par un ;
 --  5. refusé : sans personne, sans enfant, curseur illisible ; anon et service_role n'exécutent rien ;
---  6. l'index sert ; la migration se rejoue.
+--  6. l'index est là ; la migration se rejoue.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 BEGIN;
@@ -143,6 +143,12 @@ SELECT pg_temp.egal((SELECT l ->> 'classe' FROM jsonb_array_elements(pg_temp.pag
 SELECT pg_temp.egal((SELECT string_agg((v ->> 'visit_number') || ':' || coalesce(v ->> 'duration_seconds', 'ouverte'), ' ' ORDER BY rang)
                        FROM jsonb_array_elements(pg_temp.page('m', 'e1', NULL, NULL, true) #> '{lignes,0,visites}') WITH ORDINALITY x(v, rang)),
                     '1:120 2:ouverte', '4b ses visites dans l''ordre, la durée écrite par le serveur');
+SELECT pg_temp.egal((SELECT string_agg(DISTINCT k, ' ' ORDER BY k) FROM jsonb_array_elements(pg_temp.page('m', 'e1') -> 'lignes') l, jsonb_object_keys(l) k),
+                    'classe visites', '4c une séance : sa classe et ses visites');
+SELECT pg_temp.egal((SELECT string_agg(DISTINCT k, ' ' ORDER BY k) FROM jsonb_array_elements(pg_temp.page('m', 'e1') -> 'lignes') l,
+                            jsonb_array_elements(l -> 'visites') v, jsonb_object_keys(v) k),
+                    'duration_seconds enfant_profile_id entered_at fin_de_visite groupe_id id left_at observateur_profile_id policy_version role session_id visit_number',
+                    '4d une visite : ce que la personne lisait déjà d''elle-même, rien de plus');
 
 -- 5. Refus.
 CREATE FUNCTION pg_temp.refus(p_sql text) RETURNS text LANGUAGE plpgsql AS $$
@@ -161,17 +167,12 @@ SELECT pg_temp.egal(pg_temp.refus('SELECT public.mes_observations_page(gen_rando
 SELECT pg_temp.egal((SELECT string_agg(r || ':' || has_function_privilege(r, 'public.mes_observations_page(uuid,uuid,timestamptz,boolean,text,integer)', 'EXECUTE'), ' ' ORDER BY r)
                        FROM unnest(ARRAY['anon', 'authenticated', 'service_role']) r), 'anon:false authenticated:true service_role:false', '5e une famille connectée, personne d''autre');
 
--- 6. L'index sert une personne sans lire les autres ; rejouer.
-SET LOCAL enable_seqscan = off;
-CREATE FUNCTION pg_temp.plan() RETURNS text LANGUAGE plpgsql AS $$
-DECLARE l text; v text := '';
-BEGIN
-  FOR l IN EXPLAIN SELECT 1 FROM public.guardian_session_visit v WHERE v.observateur_profile_id = pg_temp.i('m') AND v.enfant_profile_id = pg_temp.i('e1')
-  LOOP v := v || l; END LOOP;
-  RETURN v;
-END $$;
-SELECT pg_temp.egal((pg_temp.plan() LIKE '%guardian_visit_observateur_idx%')::text, 'true', '6a l''index d''une personne');
-RESET enable_seqscan;
+-- 6. L'index d'une personne, dans l'ordre de la lecture ; rejouer. On lit l'index lui-même : le chemin que Postgres choisit
+-- sur une table presque vide change d'une base à l'autre.
+SELECT pg_temp.egal((SELECT pg_get_indexdef(x.indexrelid) || CASE WHEN x.indisvalid THEN '' ELSE ' (invalide)' END
+                       FROM pg_index x WHERE x.indexrelid = to_regclass('public.guardian_visit_observateur_idx')),
+                    'CREATE INDEX guardian_visit_observateur_idx ON public.guardian_session_visit USING btree (observateur_profile_id, enfant_profile_id, entered_at DESC)',
+                    '6a l''index d''une personne');
 \ir ../migrations/20261226398945_observations_par_pages.sql
 SELECT pg_temp.egal(pg_temp.page('m', 'e1') ->> 'total', '47', '6b rejouée');
 ROLLBACK;

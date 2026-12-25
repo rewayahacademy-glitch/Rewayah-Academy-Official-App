@@ -101,8 +101,7 @@ Future<FauxServiceQualite> _monter(
   return faux;
 }
 
-/// Les nombres ecrits sur les trois vues (la rangee pose aussi une puce
-/// « Plus », hors de la vue).
+/// Les nombres ecrits sur les trois vues.
 Map<String, int?> _comptes(WidgetTester tester) => <String, int?>{
   for (final FilterPill f in tester.widgetList<FilterPill>(
     find.byType(FilterPill),
@@ -133,6 +132,32 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
 
 void main() {
   setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+  // A 390, en francais, « Ouvertes » se cachait sous « Plus, 1 ».
+  for (final (double largeur, double echelle) in <(double, double)>[
+    (390, 1),
+    (320, 2),
+  ]) {
+    testWidgets('la vue retenue se voit, a ${largeur.toInt()} px, texte a '
+        '${(echelle * 100).toInt()} %', (WidgetTester tester) async {
+      await _monter(tester, vue: Size(largeur, 844), echelle: echelle);
+      for (final String vue in <String>[
+        t.admin.qualite.filtreOuvertes,
+        t.admin.qualite.filtreTraitees,
+        t.admin.qualite.filtreToutes,
+      ]) {
+        await _voir(tester, vue);
+        final Rect puce = tester.getRect(
+          find.byWidgetPredicate(
+            (Widget w) => w is FilterPill && w.libelle == vue && w.retenue,
+          ),
+        );
+        expect(puce.left, greaterThanOrEqualTo(0), reason: vue);
+        expect(puce.right, lessThanOrEqualTo(largeur), reason: vue);
+      }
+      expect(find.textContaining(t.commun.filtres.plus), findsNothing);
+    });
+  }
 
   group('une page a la fois', () {
     testWidgets('« Ouvertes » montre vingt lignes et le nombre du serveur', (

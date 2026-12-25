@@ -23385,8 +23385,8 @@ class Traductions$enseignant$journee$fr {
 	/// fr: 'À terminer'
 	String get aTerminer => 'À terminer';
 
-	/// fr: 'Tous vos cahiers de transmission sont terminés.'
-	String get aTerminerVide => 'Tous vos cahiers de transmission sont terminés.';
+	/// fr: 'Tous vos points de fin de séance sont faits.'
+	String get aTerminerVide => 'Tous vos points de fin de séance sont faits.';
 
 	/// fr: 'Le cahier de transmission aide vos élèves et vous permet d'ajuster le prochain cours.'
 	String get aTerminerAide => 'Le cahier de transmission aide vos élèves et vous permet d\'ajuster le prochain cours.';

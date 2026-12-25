@@ -9,15 +9,17 @@ import '../gestion_eleves/page_curseur.dart';
 import '../tc_parcours/student_concern.dart';
 import 'port_messages_academie.dart';
 
-/// Lit les lignes d'une page. Pure, pour les tests ; une ligne illisible
-/// (categorie inconnue, message vide, securite d'un enfant) est ecartee,
-/// jamais completee.
+/// Lit les lignes d'une page. Pure, pour les tests. Un message compte plus que
+/// sa categorie : une categorie que cette version ne connait pas se range dans
+/// « Autre ». Un message vide et la securite d'un enfant, que le serveur ne rend
+/// jamais, sont ecartes.
 List<ResumeFamilleSignalement> messagesAcademieDepuisJson(Object? lignes) =>
     <ResumeFamilleSignalement>[
       for (final Object? l in lignes is List ? lignes : const <Object?>[])
         if (l is Map)
           if ((
-                CategorieSignalement.depuisSql('${l['categorie']}'),
+                CategorieSignalement.depuisSql('${l['categorie']}') ??
+                    CategorieSignalement.autre,
                 (l['family_summary'] as String? ?? '').trim(),
               )
               case (final CategorieSignalement categorie, final String message)

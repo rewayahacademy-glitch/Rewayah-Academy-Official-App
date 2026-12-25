@@ -11159,7 +11159,7 @@ class _Traductions$enseignant$journee$en extends Traductions$enseignant$journee$
 	@override String get prochaineSeance => 'Next session';
 	@override String get maJournee => 'My day';
 	@override String get aTerminer => 'To finish';
-	@override String get aTerminerVide => 'All your handover notebooks are finished.';
+	@override String get aTerminerVide => 'All your end-of-session checks are done.';
 	@override String get aTerminerAide => 'The handover notebook helps your students and lets you adjust the next class.';
 	@override String get rappelCahier => 'Handover notebooks are waiting to be finished';
 	@override String cahierLigne({required Object classe}) => 'Handover notebook ${classe}';

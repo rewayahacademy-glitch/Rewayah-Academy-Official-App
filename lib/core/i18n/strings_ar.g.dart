@@ -6343,7 +6343,7 @@ class _Traductions$enseignant$journee$ar extends Traductions$enseignant$journee$
 	@override String get prochaineSeance => 'الحصة القادمة';
 	@override String get maJournee => 'يومي';
 	@override String get aTerminer => 'للإنهاء';
-	@override String get aTerminerVide => 'كل دفاترك منتهية.';
+	@override String get aTerminerVide => 'أنهيت كل ملخّصات نهاية الحصة.';
 	@override String get aTerminerAide => 'دفتر المتابعة يساعد طلابك ويتيح لك تعديل الدرس القادم.';
 	@override String get rappelCahier => 'دفاتر متابعة تنتظر الإنهاء';
 	@override String cahierLigne({required Object classe}) => 'دفتر متابعة ⁨${classe}⁩';

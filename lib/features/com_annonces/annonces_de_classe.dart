@@ -226,13 +226,12 @@ class _AnnoncesDeClasseState extends ConsumerState<AnnoncesDeClasse> {
   /// Le contenu de la section, ou `null` quand l'emplacement ne rend rien.
   Widget? _contenu(BuildContext context, AsyncValue<AnnoncesDeLaClasse> v) {
     final a = t.com.annonces;
-    // Une valeur deja la reste affichee pendant un rafraichissement.
-    if (v.hasValue && !v.hasError) {
-      return _annonces(context, v.requireValue);
-    }
+    if (v.error is CapaciteIndisponible) return null;
+    // Une valeur deja la reste affichee pendant un rafraichissement, et quand il
+    // echoue.
+    if (v.hasValue) return _annonces(context, v.requireValue);
     if (v.hasError) {
       final Object erreur = v.error!;
-      if (erreur is CapaciteIndisponible) return null;
       final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

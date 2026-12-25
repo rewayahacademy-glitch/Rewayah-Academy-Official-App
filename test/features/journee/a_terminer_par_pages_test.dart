@@ -69,9 +69,13 @@ GroupeEnseignant _classe(String id, String nom) => GroupeEnseignant(
 class _Service extends FauxServiceEnseignant {
   final List<String?> pages = <String?>[];
 
+  /// Vrai : le serveur ne repond plus.
+  bool panne = false;
+
   @override
-  Future<PageATerminer> aTerminer({String? curseur}) {
+  Future<PageATerminer> aTerminer({String? curseur}) async {
     pages.add(curseur);
+    if (panne) throw StateError('panne');
     return super.aTerminer(curseur: curseur);
   }
 }
@@ -122,6 +126,32 @@ void main() {
       );
       expect(pageSuivante, findsNothing);
       expect(service.pages, <String?>[null, '20', '40']);
+    });
+
+    testWidgets('en ligne, une relecture qui echoue garde les lignes et la '
+        'suite', (WidgetTester tester) async {
+      final _Service service = _Service()..aTerminerRendu = _lignes(30);
+      await _ouvrir(tester, service, route: Routes.enseignantATerminer);
+      await stabiliser(tester);
+      service.panne = true;
+      ProviderScope.containerOf(tester.element(find.byType(GroupeReglages)))
+          .invalidate(aTerminerProvider);
+      await stabiliser(tester);
+      expect(_point('s1'), findsOneWidget);
+      expect(find.text(t.enseignant.journee.aTerminerEchec), findsNothing);
+      expect(trancheMontree(tester), '1-20 sur 31');
+      expect(pageSuivante, findsOneWidget);
+    });
+
+    testWidgets('rien a terminer : le point de fin de seance, plus le cahier', (
+      WidgetTester tester,
+    ) async {
+      await _ouvrir(tester, _Service(), route: Routes.enseignantATerminer);
+      await stabiliser(tester);
+      expect(
+        find.text('Tous vos points de fin de séance sont faits.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('un point ecrit depuis la deuxieme page : on y revient, la '

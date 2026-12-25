@@ -6,7 +6,7 @@
 --     famille, adulte, enseignante, direction ; refusé : autre famille, autre enseignante ; 3. « lue » et « peut publier ».
 --  B. Messages : 1. trois à la fois, au-delà des 20 d'avant, les mêmes que la vue ; 2. chacun les siens : un enfant à la fois pour la
 --     mère, les siens pour l'adulte, rien pour l'enfant ni pour une autre famille ; sans élève nommé, jamais ceux de ses enfants ;
---     3. jamais la note interne.
+--     3. les cinq champs d'un message, jamais la note interne de l'enseignant, ni par cette lecture ni dans la table.
 --  C. Refus : curseur illisible, sans personne, anon et service_role ; la migration se rejoue.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
@@ -156,8 +156,17 @@ SELECT pg_temp.egal(pg_temp.sans_ordre_egal(pg_temp.messages('ad', 'student')), 
 SELECT pg_temp.egal(pg_temp.messages('m', 'guardian'), '', 'B2 sans élève nommé, la mère ne lit pas ceux de ses enfants sans leur nom');
 SELECT pg_temp.egal(string_agg(q || ' « ' || pg_temp.messages(q, r, e) || ' »', ', ' ORDER BY q), 'd «  », e1 «  », p «  », q «  »', 'B2 ni l''enfant, ni une autre famille, ni l''enseignante, ni la direction par cette porte')
   FROM (VALUES ('e1', 'student', 'e1'), ('q', 'guardian', 'e1'), ('p', 'teacher', 'e1'), ('d', 'admin', 'e1')) x(q, r, e);
--- B3. La note interne.
-SELECT pg_temp.egal((pg_temp.lire('m', 'guardian', format('SELECT public.messages_academie_page(%L, NULL, 100)', pg_temp.i('e1')))::text LIKE '%NOTE INTERNE%')::text, 'false', 'B3 jamais la note interne');
+-- B3. Les cinq champs d'un message, et jamais la note interne, ni par cette lecture ni dans la table.
+CREATE FUNCTION pg_temp.note_interne(p_qui text, p_role text) RETURNS text LANGUAGE sql AS $$
+  SELECT (SELECT string_agg(DISTINCT k, ' ' ORDER BY k) FROM jsonb_array_elements(x -> 'lignes') l, jsonb_object_keys(l) k)
+         || CASE WHEN x::text LIKE '%NOTE INTERNE%' THEN ', avec la note' ELSE '' END
+    FROM pg_temp.lire(p_qui, p_role, format('SELECT public.messages_academie_page(%L, NULL, 100)', pg_temp.i(CASE p_qui WHEN 'm' THEN 'e1' ELSE p_qui END))) x $$;
+SELECT pg_temp.egal(string_agg(DISTINCT pg_temp.note_interne(q, r), ' ; '), 'categorie family_summary id transmis_a transmis_le',
+                    'B3 la mère et l''adulte lisent cinq champs, jamais la note interne')
+  FROM (VALUES ('m', 'guardian'), ('ad', 'student')) x(q, r);
+SELECT pg_temp.egal(string_agg(q || ' ' || pg_temp.lire(q, r, 'SELECT to_jsonb(count(*)) FROM public.student_concern'), ', ' ORDER BY q), 'ad 0, m 0',
+                    'B3 la table des signalements ne leur rend aucune ligne')
+  FROM (VALUES ('m', 'guardian'), ('ad', 'student')) x(q, r);
 
 -- C. Refus et rejeu.
 SELECT pg_temp.egal(pg_temp.lire('m', 'guardian', format('SELECT public.com_annonces_classe_page(%L, %L)', pg_temp.i('c1'), 'rien')) #>> '{}', '22023', 'C curseur illisible, annonces');

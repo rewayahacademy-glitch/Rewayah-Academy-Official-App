@@ -3,7 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
+import '../capacites/capacite_indisponible.dart';
+import '../capacites/permission_insuffisante.dart';
 import '../gestion_eleves/page_curseur.dart';
 import '../mouvement/hauteur_tenue.dart';
 import '../reseau/etat_sans_donnees.dart';
@@ -26,7 +29,9 @@ import 'skeleton.dart';
 /// fleche de retour reste ;
 /// - une page videe (sa derniere ligne vient d'etre traitee) ramene a la
 /// precedente ;
-/// - hors ligne, une page deja lue reste ; une page jamais lue le dit.
+/// - une page deja lue reste quand sa relecture echoue (la veille relit seule),
+/// en ligne comme hors ligne, sauf quand le serveur la refuse ; une page jamais
+/// lue le dit.
 ///
 /// Aucun defilement propre : la liste est la page (DECISION-DEFILEMENT).
 class ListeParPages<P extends PageCurseur<Object?>>
@@ -102,6 +107,8 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
   }
 
   void _tourner(List<String?> curseurs) {
+    // Deux touchers sur la meme fleche : cette page est deja demandee.
+    if (curseurs.last == _curseurs.last) return;
     setState(() => _curseurs = curseurs);
     WidgetsBinding.instance.addPostFrameCallback((Duration _) => _remonter());
   }
@@ -123,20 +130,35 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
     );
   }
 
+  /// La derniere page n'a plus de ligne : on revient a la precedente. Une page
+  /// dont l'appareil n'a su lire aucune ligne a une suite, et garde sa place.
+  bool _videe(P page) =>
+      page.lignes.isEmpty && page.suivant == null && _curseurs.length > 1;
+
+  /// Une relecture qui echoue garde la page deja lue : la veille relit seule, et
+  /// personne n'a rien demande. Un droit retire ou une fonction absente se dit.
+  AsyncValue<P> _sansPerdre(AsyncValue<P> lue) =>
+      lue.hasError && lue.hasValue && !_refus(lue.error)
+      ? AsyncData<P>(lue.requireValue)
+      : lue;
+
+  static bool _refus(Object? erreur) => switch (erreur) {
+    PermissionInsuffisante() || CapaciteIndisponible() => true,
+    PostgrestException(:final String? code) => code == '42501',
+    _ => false,
+  };
+
   @override
   Widget build(BuildContext context) {
     final String? curseur = _curseurs.last;
     final FutureProvider<P> source = widget.lecture(curseur);
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    final AsyncValue<P> lecture = lectureHorsLigne(
-      ref.watch(source),
-      horsLigne: horsLigne,
-    );
+    final AsyncValue<P> lecture = _sansPerdre(ref.watch(source));
     final P? page = lecture.hasError ? null : lecture.value;
     if (page != null) {
       _derniere = page;
       _mesure = (total: page.total, taille: page.taille);
-      if (page.lignes.isEmpty && _curseurs.length > 1) {
+      if (_videe(page)) {
         WidgetsBinding.instance.addPostFrameCallback((Duration _) {
           if (mounted && _curseurs.length > 1 && _curseurs.last == curseur) {
             _tourner(_curseurs.sublist(0, _curseurs.length - 1));
@@ -169,13 +191,12 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
                         onAction: reessayer,
                       )
                     : null),
-            construire: (P page) =>
-                switch ((page.lignes.isEmpty, _curseurs.length > 1)) {
-                  (false, _) => widget.construire(page),
-                  (true, false) => widget.vide,
-                  // La page precedente arrive.
-                  (true, true) => widget.squelette,
-                },
+            construire: (P page) => page.lignes.isNotEmpty
+                ? widget.construire(page)
+                // La page precedente arrive.
+                : _videe(page)
+                ? widget.squelette
+                : widget.vide,
           ),
         ),
         ?_pied(page),
@@ -189,7 +210,9 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
     final int rang = _curseurs.length - 1;
     if (rang == 0 && page?.suivant == null && !widget.piedToujours) return null;
     final int debut = rang * mesure.taille + 1;
-    final int fin = page == null
+    // Une page qui a une suite est pleine, meme si l'appareil n'a pas su lire une
+    // de ses lignes.
+    final int fin = page == null || page.suivant != null
         ? math.min(debut + mesure.taille - 1, mesure.total)
         : debut + page.lignes.length - 1;
     return Padding(

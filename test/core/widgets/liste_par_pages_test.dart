@@ -5,12 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/capacites/permission_insuffisante.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/liste_par_pages.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../../support/harnais.dart' show FauxServiceReseau;
 import '../../support/listes_par_pages.dart';
@@ -22,13 +24,28 @@ class _Serveur {
   final Map<String, List<String>> listes;
   final List<(String, String?)> lues = <(String, String?)>[];
   Duration? delai;
-  Error? panne;
+  Object? panne;
+
+  /// La page dont l'appareil ne sait lire aucune ligne.
+  String? illisible;
 
   Future<PageCurseur<String>> lire(String filtre, String? curseur) async {
     lues.add((filtre, curseur));
     if (delai case final Duration d) await Future<void>.delayed(d);
-    if (panne case final Error e) throw e;
-    return pageDe<String>(listes[filtre]!, curseur: curseur);
+    if (panne case final Object e) {
+      Error.throwWithStackTrace(e, StackTrace.current);
+    }
+    final PageCurseur<String> page = pageDe<String>(
+      listes[filtre]!,
+      curseur: curseur,
+    );
+    if (illisible == null || illisible != curseur) return page;
+    return PageCurseur<String>(
+      lignes: const <String>[],
+      total: page.total,
+      suivant: page.suivant,
+      taille: page.taille,
+    );
   }
 }
 
@@ -106,6 +123,11 @@ Future<void> _toucher(WidgetTester tester, Finder cible) async {
   await tester.pump();
   await tester.tap(cible);
 }
+
+/// La veille relit la liste.
+void _relire(WidgetTester tester) => ProviderScope.containerOf(
+  tester.element(find.byType(ListeParPages<PageCurseur<String>>)),
+).invalidate(_page);
 
 ScrollPosition _defileur(WidgetTester tester) =>
     tester.state<ScrollableState>(find.byType(Scrollable).first).position;
@@ -265,12 +287,77 @@ void main() {
     await _toucher(tester, pageSuivante);
     await tester.pumpAndSettle();
     _serveur.listes['a'] = _lignes(46, nom: 'Neuve');
-    ProviderScope.containerOf(
-      tester.element(find.byType(ListeParPages<PageCurseur<String>>)),
-    ).invalidate(_page);
+    _relire(tester);
     await tester.pumpAndSettle();
     expect(find.text('Neuve 21'), findsOneWidget);
     expect(trancheMontree(tester), '21-40 sur 46');
+  });
+
+  testWidgets('en ligne : une relecture qui echoue garde les lignes, le pied '
+      'et la suite', (WidgetTester tester) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)});
+    await _monter(tester);
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    _serveur.panne = StateError('panne');
+    _relire(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Ligne 21'), findsOneWidget);
+    expect(find.text('La liste n a pas pu etre lue'), findsNothing);
+    expect(trancheMontree(tester), '21-40 sur 45');
+
+    _serveur.panne = null;
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    expect(trancheMontree(tester), '41-45 sur 45');
+  });
+
+  for (final Object refus in <Object>[
+    const PermissionInsuffisante('essai'),
+    const PostgrestException(message: 'droit retire', code: '42501'),
+  ]) {
+    testWidgets('un refus du serveur remplace la page deja lue : '
+        '${refus.runtimeType}', (WidgetTester tester) async {
+      _serveur = _Serveur(<String, List<String>>{'a': _lignes(5)});
+      await _monter(tester);
+      _serveur.panne = refus;
+      _relire(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Ligne 1'), findsNothing);
+      expect(find.text('La liste n a pas pu etre lue'), findsOneWidget);
+    });
+  }
+
+  testWidgets('deux touchers rapides sur la fleche : une seule page', (
+    WidgetTester tester,
+  ) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(65)});
+    await _monter(tester);
+    await _toucher(tester, pageSuivante);
+    await tester.tap(pageSuivante, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(trancheMontree(tester), '21-40 sur 65');
+    expect(find.text('Ligne 21'), findsOneWidget);
+
+    await _toucher(tester, pagePrecedente);
+    await tester.tap(pagePrecedente, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(trancheMontree(tester), '1-20 sur 65');
+  });
+
+  testWidgets('une page dont aucune ligne ne se lit garde sa place : la suite '
+      'reste ouverte', (WidgetTester tester) async {
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(65)})
+      ..illisible = '20';
+    await _monter(tester);
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    expect(find.text('Rien'), findsOneWidget);
+    expect(trancheMontree(tester), '21-40 sur 65');
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    expect(find.text('Ligne 41'), findsOneWidget);
+    expect(trancheMontree(tester), '41-60 sur 65');
   });
 
   testWidgets('une page videe ramene a la precedente', (
@@ -284,9 +371,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(trancheMontree(tester), '41-41 sur 41');
     _serveur.listes['a'] = _lignes(40);
-    ProviderScope.containerOf(
-      tester.element(find.byType(ListeParPages<PageCurseur<String>>)),
-    ).invalidate(_page);
+    _relire(tester);
     await tester.pumpAndSettle();
     expect(trancheMontree(tester), '21-40 sur 40');
     expect(find.text('Rien'), findsNothing);
