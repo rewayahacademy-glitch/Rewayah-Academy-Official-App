@@ -63,6 +63,7 @@ bash usine.sh page <dossier>                                # la page où le dir
 - Imposer une prise (un mot qui traîne, un nombre mal dit, surtout dans la première phrase) : `$ATELIER/repliques/v46/force.json`,
   `{"l1": "p02"}`, puis `mesurer v46`.
 - `rendre` refuse une vidéo à laquelle il manque une voix (`complet.py`).
+- **Poids** : 7,5 Mo au plus, sinon la vidéo n'entre pas dans le Drive. Un film un peu trop lourd se refait avec `crf: 19` au lieu de 18 dans une copie de `courte.mjs` (7,8 Mo deviennent 7,0) ; jamais en recompressant le film fini.
 - Ranger dans le dépôt Hugging Face **privé** : `bash sauver.sh <dossier> <chemin>`. **Le dépôt GitHub est public : jamais de
   voix, de `studio/public/audio/v*` ni de `studio/out/` dans un commit.**
 
@@ -119,7 +120,11 @@ langues : poular, malinké, français, anglais, portugais et d'autres ; classes 
 - La voix ne prononce jamais l'arabe coranique. `ﷺ` s'écrit après « le Prophète » ; la voix dit « paix et salut sur lui » tout seule.
 - **Plus sévère depuis le 24/12/2026** (écrit par le directeur à sa session des réseaux, lu dans ses notes) : « Le Coran, une invocation ou le nom d'Allah ne sont jamais dits par une voix de synthèse. » Donc, pour toute nouvelle vidéo, la
   traduction d'un verset se lit à l'écran et la voix se tait. La 24 (« J'arrête ») a été corrigée ainsi par cette session-là, sur les trois réseaux : ne jamais remettre l'ancienne. Les autres vidéos faites où la voix dit
-  un verset traduit ou le nom d'Allah (relevé du 24/12 sur les textes) : 3, 8, 12, 19, 20, 23, 25, 30, 31, 32, 33, 67, 84, 86, 88, 92, 93, 94, 96, 97, 98, 100, 107 ; aucune n'est programmée. Ne pas les programmer avant sa réponse. « Paix et salut sur lui » (vingt-cinq vidéos, dont la 66, la 26, la 15 et la 14) : question posée au directeur par le pilote.
+  un verset traduit ou le nom d'Allah (relevé du 24/12 sur les textes) : 3, 8, 12, 19, 20, 23, 25, 30, 31, 32, 33, 67, 84, 86, 88, 92, 93, 94, 96, 97, 98, 100, 107 ; aucune n'est programmée. Ne pas les programmer avant sa réponse. 
+- **« Paix et salut sur lui » est permis** (le directeur, 25/12/2026) : « Oui une voix de synthèse peut le dire tant que c'est bien prononcé. » Donc, avant de rendre : `bash usine.sh formule v15 …`, qui mesure chaque
+  réplique où la voix le dit (un silence de plus de 0,3 s au milieu, un son de trop, un mot mal lu). Les 27 répliques des 26 vidéos sont vérifiées ; seule la 15 avait un trou de 0,7 s (« paix… et salut sur lui »), corrigée le 25/12.
+  **Un silence de trop ne demande pas une nouvelle prise** : couper le milieu du silence dans la réplique (fondu de 10 ms), l'enregistrer sous un nom libre (`lN.p90.wav`), le nommer dans `choix.json`, puis `studio_voix.py`, `caler2.py` et `rendre`. Les autres répliques ne bougent pas.
+  Un petit silence entre « paix » et « et » est normal (une coupure de gorge) : une machine l'entend parfois comme un « t », ce n'en est pas un.
 - **Aucune figure, aucune silhouette, aucune arche ne représente le Prophète ﷺ, un ange ou un compagnon.**
 - **Une particularité du Prophète ﷺ ne sert jamais d'argument pour excuser ou rassurer quelqu'un** (« lui non plus ne savait pas lire ») : chez
   lui c'était un signe, pas un manque ; des savants l'ont réprouvé. On prend le verset, pas la comparaison (vidéo 12, réécrite le 22/12/2026).

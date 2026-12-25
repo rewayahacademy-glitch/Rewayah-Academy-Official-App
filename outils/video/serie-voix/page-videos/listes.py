@@ -23,6 +23,7 @@ RAISONS = {"v116": "Vous avez écrit « Rien compris ». Elle joue sur les deux 
 # Les nouvelles et les refaites, à regarder d'abord : un « Je garde » donné avant cette heure ne compte plus pour elles.
 DEPUIS = "2026-12-22T14:00:00Z"
 NEUVES = "v116 v115 v113 v114 v110 v79 v80 v81 v82 v83 v84 v85 v95 v103 v111 v89 v97 v107 v112 v98 v86 v100 v102 v104 v99 v91 v94 v87 v105 v92 v101 v93 v88 v106 v90 v96 v108 v109".split()
+CORRIGEES = {"v15": "« paix et salut sur lui » se dit maintenant d'un seul trait (25 décembre)."}   # une petite correction demandée par lui : dite à côté de la vidéo, sans lui redemander son « Je garde »
 REFAITES = {"v07": "Elle parlait trop vite. Ils sont deux maintenant, avec des silences.", "v34": "Le hadith est maintenant celui que tout le monde connaît (al-Boukhari 5534, Muslim 2628).",
             "v56": "Elle décourageait. Elle finit maintenant sur ce que le parent peut faire ce soir, même avec un grand groupe.", "v02": "Le cœur et le chien sont maintenant dessinés."}
 # Une vidéo déjà gardée, corrigée depuis : l'ancienne et la neuve côte à côte, et sa réponse dans `avis/<id>` (« corrigee » ou « ancienne »). Rien n'est remplacé avant. Le film

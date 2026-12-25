@@ -19,7 +19,7 @@ import hashlib, json, os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 ICI = os.path.dirname(os.path.abspath(__file__)); STUDIO = ICI + "/../../studio"; S2 = STUDIO + "/src/pubs/serie2"
 sys.path.insert(0, ICI)
-from listes import AVANT, COMPARER, DEPUIS, FRANC, INS, NEUVES, PAQUETS, RAISONS, REFAITES, VAL  # noqa: E402
+from listes import AVANT, COMPARER, CORRIGEES, DEPUIS, FRANC, INS, NEUVES, PAQUETS, RAISONS, REFAITES, VAL  # noqa: E402
 PUB = lambda f: json.load(open(f"{ICI}/../publication/{f}", encoding="utf-8"))
 PLAN, BIB, YT, QUESTIONS = PUB("plan.json"), PUB("bibliotheque.json"), PUB("titres_youtube.json"), PUB("questions.json")
 SUJET = {v: d["nom"].split(" · ", 1)[1] for d in BIB["dossiers"] for v in d["videos"]}
@@ -73,7 +73,7 @@ def paroles(v, t):
 def fiche(v):
     t = json.load(open(f"{S2}/textes/{v}.json", encoding="utf-8")); p = pleines.get(v); pl = PLAN[v]; desc, tags = t["legende"].rsplit("\n\n", 1); assert tags.startswith("#"), v
     return {"id": v, "n": int("".join(c for c in v if c.isdigit())), "titre": t["titre"], "sujet": SUJET[v], "quand": pl["quand"], "fb": pl.get("facebook", ""), "yt": pl["youtube"], "etat": pl["etat"], "attend": pl["attend"], "neuve": v in NEUVES or v in REFAITES,
-            "refaite": REFAITES.get(v, ""), "depuis": DEPUIS if v in NEUVES or v in REFAITES else "", "s": duree[v], "desc": desc, "tags": tags, "ty": YT[v], "drive": DRIVE.get(v, ""), "dit": " ".join(l["texte"] for l in t["lignes"]),
+            "refaite": REFAITES.get(v) or CORRIGEES.get(v, ""), "depuis": DEPUIS if v in NEUVES or v in REFAITES else "", "s": duree[v], "desc": desc, "tags": tags, "ty": YT[v], "drive": DRIVE.get(v, ""), "dit": " ".join(l["texte"] for l in t["lignes"]),
             "rel": paroles(v, t), "avant": AVANT.get(v, ""), "franc": FRANC.get(v, ""), "raison": RAISONS.get(v, ""), "pleine": p["id"] if p and p["md5"] == empreinte(v) else ""}
 
 

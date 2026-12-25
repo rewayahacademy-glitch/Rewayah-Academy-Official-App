@@ -194,7 +194,7 @@ let filtre=TETE.length?"tete":V.some(v=>v.neuve)?"neuve":"toutes",sujet="",mot="
 const parId=Object.fromEntries(V.map((v,i)=>[v.id,i])),simple=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const min=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
 // Les heures sont celles de la Guinée, écrites telles quelles : on les lit en temps universel, qui est la même heure.
-const date=q=>new Date(q+":00Z"),heure=q=>{const d=date(q);return d.getUTCHours()+" h"+(d.getUTCMinutes()?" "+String(d.getUTCMinutes()).padStart(2,"0"):"")};
+const date=q=>new Date(q+":00Z"),heure=q=>{const d=date(q);return d.getUTCHours()+"\u00a0h"+(d.getUTCMinutes()?"\u00a0"+String(d.getUTCMinutes()).padStart(2,"0"):"")};
 const premier=n=>n===1?"1er":String(n),jour=q=>{const d=date(q);return JOURS[d.getUTCDay()]+" "+premier(d.getUTCDate())+" "+MOIS[d.getUTCMonth()]};
 const valable=(v,a)=>a?.choix&&!(v.depuis&&(a.le||"")<v.depuis)?a.choix:"",choix=v=>valable(v,avis[v.id]);
 const partie=v=>v.etat==="programmée"&&date(v.quand)<Date.now();

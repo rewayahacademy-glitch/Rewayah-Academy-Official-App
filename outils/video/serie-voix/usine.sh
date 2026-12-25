@@ -6,6 +6,7 @@
 #   bash usine.sh planche p.png v12 …  une rangée par vidéo, une image par phrase : à regarder avant de rendre
 #   bash usine.sh entendre v12 v13     réécoute les vidéos finies et compare avec le texte
 #   bash usine.sh prononciation v12 …  les sons mal dits que `entendre` laisse passer (« pluss un bruit ») ; --prises v12:l6 : prise par prise
+#   bash usine.sh formule v12 …        « paix et salut sur lui » : bien prononcé, ou à refaire (condition du directeur, 25/12/2026) ; --prises v12:l6 aussi
 #   bash usine.sh page dossier         la page « Vos vidéos, à valider » et ses aperçus légers, pour toutes les vidéos rendues
 #   bash usine.sh file taches.txt      exécute chaque ligne du fichier, dans l'ordre ; on peut en ajouter pendant ce temps ;
 #                                      s'arrête à la ligne « fin »
@@ -40,14 +41,14 @@ rendre)
 planche)
   python3 "$ICI/index_autos.py" --tout > /dev/null; FILS="${FILS:-4}" node "$ICI/planche_serie.mjs" "$1" 200 "${@:2}" 2>&1 | grep "RATE\|images"; python3 "$ICI/index_autos.py" > /dev/null; echo "PLANCHE_OK $1" ;;
 entendre) FILS="${FILS:-4}" "$PY" "$ICI/controle.py" --entendre "$@"; echo "ENTENDU_OK" ;;
-prononciation)
+prononciation|formule)
   command -v uv > /dev/null || export PATH="$PATH:/root/.local/bin"
   "$PY" -c "import phonemizer, espeakng_loader" 2> /dev/null || uv pip install -q --python "$PY" phonemizer-fork espeakng-loader
-  prises=(); [ "$1" = --prises ] && { prises=(--prises "$A/repliques"); shift; }
-  "$PY" "$ICI/prononciation.py" "${prises[@]}" "$@" ;;
+  prises=(); [ "${1:-}" = --prises ] && { prises=(--prises "$A/repliques"); shift; }
+  "$PY" "$ICI/$faire.py" "${prises[@]}" "$@" ;;
 page) python3 "$ICI/page-videos/faire.py" "$@" && echo "PAGE_OK $1" ;;
 file)
   i=0; while :; do i=$((i + 1)); while l="$(sed -n "${i}p" "$1")"; [ -z "$l" ]; do sleep 2; done
     [ "$l" = fin ] && break; echo "=== $(date -u +%H:%M:%S) $l"; bash "$ICI/usine.sh" $l; done; echo "=== FILE FINIE" ;;
-*) echo "voix | mesurer | planche | rendre | entendre | prononciation | page | file"; exit 2 ;;
+*) echo "voix | mesurer | planche | rendre | entendre | prononciation | formule | page | file"; exit 2 ;;
 esac
