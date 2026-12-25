@@ -33,6 +33,7 @@ import 'package:rewayah_academy/core/widgets/bloc_asynchrone.dart'
     show relanceBornee;
 import 'package:rewayah_academy/features/admin_finance/paiements/tarifs_particuliers.dart';
 import 'package:rewayah_academy/features/admin_personnes/fiche_eleve_direction_page.dart';
+import 'package:rewayah_academy/features/admin_personnes/paiements_a_verifier_fiche.dart';
 import 'package:rewayah_academy/features/admin_personnes/section_paiement_fiche.dart';
 import 'package:rewayah_academy/features/foyer/fiche/finances_page.dart';
 import 'package:rewayah_academy/features/foyer/foyer_page.dart'
@@ -61,6 +62,12 @@ class _PortFiche implements PortFicheEleveDirection {
   @override
   Future<ResultatDemandePaiement> demanderPaiement(String eleveId) async =>
       ResultatDemandePaiement.demandee;
+
+  @override
+  Future<bool> clorePaiementAVerifier({
+    required String commandeId,
+    required String motif,
+  }) => throw UnimplementedError();
 }
 
 FicheEleveDirection _fiche(Map<String, dynamic> paiement) =>
@@ -181,6 +188,7 @@ Future<void> _direction(
   String nom, {
   required Size taille,
   String? geste,
+  Key? touche,
   List<(Key, String)> saisies = const <(Key, String)>[],
   bool envoyer = false,
   PortTarifsParticuliers tarifs = const _Tarifs(),
@@ -215,8 +223,10 @@ Future<void> _direction(
     ]),
   );
   await stabiliser(tester);
-  if (geste != null) {
-    final Finder bouton = find.byKey(SectionPaiementFiche.cleGeste(geste));
+  if (geste != null || touche != null) {
+    final Finder bouton = find.byKey(
+      touche ?? SectionPaiementFiche.cleGeste(geste!),
+    );
     await tester.ensureVisible(bouton);
     await tester.tap(bouton);
     await stabiliser(tester);
@@ -402,6 +412,58 @@ Future<void> _toucher(WidgetTester tester, Finder f) async {
   await tester.tap(f);
   await stabiliser(tester);
 }
+
+/// Trois paiements a verifier : ouvert, rendu en partie et conteste, clos.
+final FicheEleveDirection _aVerifier = _fiche(<String, dynamic>{
+  'etat': 'a_payer',
+  'deja_paye': false,
+  'a_verifier': <Object>[
+    _cas('c1', 'RWY-TEST-7'),
+    _cas('c2', 'RWY-TEST-8', <String, dynamic>{
+      'rendu_mineur': 1500,
+      'reste_mineur': 2500,
+      'contestation': <String, dynamic>{
+        'statut': 'ouvert',
+        'montant_mineur': 2500,
+        'devise': 'USD',
+        'ouvert_le': '2026-12-24T12:00:00Z',
+        'clos_le': null,
+      },
+    }),
+    _cas('c3', 'RWY-TEST-5', <String, dynamic>{
+      'clos_le': '2026-12-23T10:00:00Z',
+      'clos_comment': 'motif',
+      'clos_par': 'Salma Idrissi',
+      'clos_motif': 'Vu avec la famille : elle refait le paiement.',
+      'reste_mineur': 0,
+    }),
+  ],
+});
+
+Map<String, dynamic> _cas(
+  String id,
+  String reference, [
+  Map<String, dynamic> change = const <String, dynamic>{},
+]) => <String, dynamic>{
+  'commande_id': id,
+  'reference': reference,
+  'depuis': '2026-12-22T10:00:00Z',
+  'essai': false,
+  'demande_mineur': 5500,
+  'devise': 'USD',
+  'recu_mineur': 4000,
+  'recu_devise': 'USD',
+  'rendu_mineur': 0,
+  'compte_mineur': 0,
+  'reste_mineur': 4000,
+  ...change,
+};
+
+/// Mariam a un paiement a verifier, Ibrahim doit son mois.
+ServeurPaiement _serveurAVerifier() => ServeurPaiement(<ProfilServeur>[
+  ProfilServeur(_mariam, 'Mariam', aVerifier: aVerifierJson()),
+  ProfilServeur(_ibrahim, 'Ibrahim', du: 5500),
+]);
 
 void main() {
   setUpAll(chargerPolicesDuDepot);
@@ -811,6 +873,47 @@ void main() {
             montrer: find.byKey(FinancesElevePage.detailKey),
           );
         });
+
+        for (final (String ecran, String depart) in <(String, String)>[
+          ('paiement', Routes.tuteurFoyerRecharge),
+          ('foyer', Routes.tuteurFoyer),
+          ('finances', Routes.ficheEleveSousPage(_mariam, 'finances')),
+          ('compte', Routes.tuteurCompte),
+          ('compte_paiements', Routes.compteTuteurSousPage('paiements')),
+        ]) {
+          testWidgets('8 a verifier, $ecran, $nom', (
+            WidgetTester tester,
+          ) async {
+            await _famille(
+              tester,
+              '8_a_verifier_${ecran}_${l}_$nom',
+              taille: taille,
+              serveur: _serveurAVerifier(),
+              finances: const PaiementsFoyerFinanceDemo(
+                JeuFoyerFinance.aucunPaiement,
+              ),
+              depart: depart,
+            );
+          });
+        }
+
+        for (final (String ecran, Key? touche) in <(String, Key?)>[
+          ('dossier', null),
+          ('compter', PaiementsAVerifierFiche.cleCompter('c1')),
+          ('clore', PaiementsAVerifierFiche.cleClore('c1')),
+        ]) {
+          testWidgets('8 a verifier, direction $ecran, $nom', (
+            WidgetTester tester,
+          ) async {
+            await _direction(
+              tester,
+              _aVerifier,
+              '8_direction_${ecran}_${l}_$nom',
+              taille: taille,
+              touche: touche,
+            );
+          });
+        }
 
         testWidgets('7 famille sans rien a payer, $nom', (
           WidgetTester tester,

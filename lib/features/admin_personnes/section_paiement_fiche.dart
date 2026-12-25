@@ -31,6 +31,7 @@ import '../../core/widgets/selecteur_mois.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_finance/paiements/tarifs_particuliers.dart';
+import 'paiements_a_verifier_fiche.dart';
 
 /// La section « Paiement » de la fiche de l'eleve [eleveId].
 class SectionPaiementFiche extends ConsumerStatefulWidget {
@@ -77,6 +78,10 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
   bool _enCours = false;
 
   PaiementFiche get _p => widget.paiement;
+
+  /// Un paiement est encore ouvert.
+  bool get _enVerification =>
+      _p.aVerifier.any((PaiementAVerifierFiche v) => v.ouvert);
 
   void _relire() => ref.invalidate(ficheEleveDirectionProvider(widget.eleveId));
 
@@ -249,6 +254,16 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
               ?(remise == null ? null : ligne(p.remise, remise)),
             ],
           ),
+          if (_p.aVerifier.isNotEmpty) ...<Widget>[
+            Ecart.vLg,
+            PaiementsAVerifierFiche(
+              eleveId: widget.eleveId,
+              prenom: _prenom,
+              paiements: _p.aVerifier,
+              peutAgir: () => _peutAgir,
+              onRelire: _relire,
+            ),
+          ],
           if (_issue != _Issue.aucune) ...<Widget>[
             Ecart.vLg,
             switch (_issue) {
@@ -258,8 +273,12 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
                 ton: TonEtat.succes,
               ),
               _Issue.rien => BandeauAttention(
-                titre: p.rienTitre,
-                message: p.rienPhrase,
+                titre: _enVerification ? p.aVerifier.titre : p.rienTitre,
+                // Le serveur ne relance pas une famille dont il a deja l'argent :
+                // « Aucune facture ne reste a payer » serait faux.
+                message: _enVerification
+                    ? p.aVerifier.demandePhrase
+                    : p.rienPhrase,
                 ton: TonEtat.accent,
               ),
               _ => BandeauAttention(
