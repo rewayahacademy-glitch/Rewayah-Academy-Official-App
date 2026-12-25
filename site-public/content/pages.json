@@ -2685,8 +2685,7 @@
           "paragraphs": [
             "Pour créer un compte : le nom, l'adresse de courriel, la langue de l'interface, le pays de résidence et le fuseau horaire.",
             "Pour un élève : la date de naissance, qui sert à choisir la bonne formule et les règles propres aux mineurs.",
-            "Pour un enfant : sa photo, demandée avant l'envoi de la demande de classe. Son enseignant, les élèves de sa classe, son foyer et la direction la voient.",
-            "Facultatif : téléphone, adresse, niveau, préférences d'horaires, et la photo d'un adulte.",
+            "Facultatif : photo, téléphone, adresse, niveau, préférences d'horaires.",
             "Pendant les cours : la présence, le cahier de transmission et la progression de l'élève.",
             "Pour payer : les mois payés et les factures. Le paiement lui-même passe par un prestataire de paiement.",
             "Pour un enseignant : une pièce d'identité, gardée à part dans un espace privé.",

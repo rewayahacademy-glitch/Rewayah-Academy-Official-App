@@ -2662,8 +2662,7 @@
      "paragraphs": [
       "Para criar uma conta: o nome, o endereço de e-mail, a língua da interface, o país de residência e o fuso horário.",
       "De um aluno: a data de nascimento, que usamos para escolher a modalidade certa e as regras próprias dos menores.",
-      "De um menor: uma fotografia, que a aplicação pede antes do envio do pedido de turma. É vista pelo professor, pelos colegas de turma, pela família e pela direção.",
-      "Facultativo: telefone, morada, nível, preferências de horário e, no caso de um adulto, a fotografia.",
+      "Facultativo: fotografia, telefone, morada, nível, preferências de horário.",
       "Durante as aulas: a presença, o caderno de acompanhamento e os progressos do aluno.",
       "Para pagar: os meses pagos e as faturas. O pagamento em si é feito através de um prestador de serviços de pagamento.",
       "Para um professor: um documento de identificação, guardado à parte num espaço privado.",

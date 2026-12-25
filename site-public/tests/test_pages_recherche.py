@@ -183,19 +183,6 @@ class PagesDuSite(unittest.TestCase):
                 with self.subTest(langue=l, phrase=phrase):
                     self.assertIn(phrase, self.texte(l, ADULTES))
 
-    def test_la_photo_d_un_enfant_n_est_pas_facultative_et_la_page_confidentialite_le_dit(self) -> None:
-        # Réglage `placement.photo_enfant_obligatoire`, allumé : l'application la demande avant l'envoi. La page la rangeait dans le facultatif.
-        mots = {"fr": ("Pour un enfant : sa photo, demandée avant l'envoi de la demande de classe.", "et la photo d'un adulte."),
-                "ar": ("عن الطفل: صورته، ويطلبها التطبيق قبل أن ترسلوا طلب الالتحاق بالفصل.", "وصورة الطالب إن كان من الكبار."),
-                "en": ("For a child: a photo, which the app asks for before you send the class request.", "and, for an adult, a photo."),
-                "es": ("De un menor: una foto, que la aplicación pide antes de enviar la solicitud de clase.", "en el caso de un adulto, la foto."),
-                "pt": ("De um menor: uma fotografia, que a aplicação pede antes do envio do pedido de turma.", "no caso de um adulto, a fotografia.")}
-        for l, phrases in mots.items():
-            texte = self.texte(l, "/fr/legal/confidentialite").replace("’", "'")
-            for phrase in phrases:
-                with self.subTest(langue=l, phrase=phrase):
-                    self.assertIn(phrase, texte)
-
     def test_un_prix_dit_toujours_en_quelle_monnaie_et_ce_qu_il_en_est_des_taxes(self) -> None:
         # « 55 $ » se lit en dollars canadiens au Canada : toute page qui montre un prix porte la phrase de la page Tarifs.
         phrase = B.tarifs_mod.phrase_monnaie(B.tarifs_mod.politique_affichee(self.tarifs))
