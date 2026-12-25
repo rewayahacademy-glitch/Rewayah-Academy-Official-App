@@ -18946,9 +18946,9 @@ class _Traductions$h18$enseignant$ar extends Traductions$h18$enseignant$fr {
 	// Translations
 	@override String get titre => 'حصة مؤجّلة · الموعد الجديد قريبًا';
 	@override String proposee({required Object quand}) => 'الموعد المقترح: ⁨${quand}⁩.';
-	@override String echeance({required Object quand}) => 'إن لم يصلنا ردكم، ثبّته التطبيق ⁨${quand}⁩.';
+	@override String echeance({required Object quand}) => 'أكّدوه أو اختاروا غيره قبل ⁨${quand}⁩: لا يُبلَّغ الفصل إلا بعد أن تحدّدوا الموعد.';
 	@override String get sansProposition => 'لم يُعثر على وقت فارغ لكم ولطلابكم في الأسابيع الأربعة القادمة: اختاروا الموعد الجديد.';
-	@override String get relance => 'لم يجد التطبيق وقتًا فارغًا: أُبلغت الإدارة. يمكنكم مع ذلك تحديد الموعد بأنفسكم.';
+	@override String get relance => 'لم يُحدَّد الموعد الجديد بعد: أُبلغت الإدارة، وما زال بإمكانكم تحديده بأنفسكم.';
 	@override String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا حصص أخرى',
 		one: 'عرض الحصة الأخرى',
@@ -18977,9 +18977,9 @@ class _Traductions$h18$planning$ar extends Traductions$h18$planning$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String proposee({required Object quand, required Object echeance}) => 'سيحدّد التطبيق ⁨${quand}⁩ إن لم يفعل ذلك أحد قبل ⁨${echeance}⁩.';
+	@override String proposee({required Object quand, required Object echeance}) => 'الموعد المقترح: ⁨${quand}⁩. أمام المعلم حتى ⁨${echeance}⁩ لتأكيده. لم يُبلَّغ الفصل بأي موعد.';
 	@override String proposeeSansEcheance({required Object quand}) => 'الموعد المقترح: ⁨${quand}⁩.';
-	@override String get relance => 'لم يجد التطبيق وقتًا فارغًا: حدّدوا الموعد بأنفسكم.';
+	@override String get relance => 'لم يؤكّد المعلم الموعد في الوقت: حدّدوا الموعد الجديد. لم يُبلَّغ الفصل بأي موعد.';
 }
 
 // Path: h18.notifications
@@ -18991,8 +18991,10 @@ class _Traductions$h18$notifications$ar extends Traductions$h18$notifications$fr
 	// Translations
 	@override String get fixee => 'حصة مؤجّلة: حُدّد الموعد الجديد.';
 	@override String fixeeQuand({required Object quand}) => 'حصة مؤجّلة: حُدّد الموعد الجديد في ⁨${quand}⁩.';
-	@override String get sansDate => 'حصة مؤجّلة تنتظر موعدها الجديد: لم يُعثر على وقت فارغ. حدّدوه في الجدول.';
-	@override String sansDateClasse({required Object classe}) => 'الحصة المؤجّلة للفصل ⁨${classe}⁩ تنتظر موعدها الجديد: لم يُعثر على وقت فارغ. حدّدوه في الجدول.';
+	@override String get sansDate => 'ما زالت حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.';
+	@override String sansDateClasse({required Object classe}) => 'ما زالت الحصة المؤجّلة للفصل ⁨${classe}⁩ تنتظر موعدها الجديد: حدّدوه في الجدول.';
+	@override String get sansDateEnseignant => 'ما زالت حصتكم المؤجّلة تنتظر موعدها الجديد: أكّدوا الموعد المقترح أو اختاروا غيره.';
+	@override String sansDateEnseignantClasse({required Object classe}) => 'ما زالت حصتكم المؤجّلة مع الفصل ⁨${classe}⁩ تنتظر موعدها الجديد: أكّدوا الموعد المقترح أو اختاروا غيره.';
 	@override String get titulaireEnRetardFoyer => 'المعلم ليس في القاعة بعد: يجري البحث عن بديل.';
 	@override String get remplacantArriveFoyer => 'بديل في الطريق لإعطاء الدرس.';
 }

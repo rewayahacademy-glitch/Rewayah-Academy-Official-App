@@ -224,13 +224,24 @@ export const TEXTES: Record<string, Ligne> = {
     es: 'La sesión aplazada ya tiene nueva fecha: consúltela en la aplicación.',
     pt: 'A sessão adiada já tem nova data: consulte-a na aplicação.',
   },
-  // H18 : la direction relancee, une seule fois, quand l'application n'a pas pu fixer la nouvelle date.
+  // Directeur, 25/12/2026 : personne n'a fixe la nouvelle date a temps. L'enseignant de la classe et la direction sont
+  // relances, une seule fois ; l'application ne fixe jamais la date elle-meme, et la famille ne recoit rien.
   seance_reportee_sans_date: {
-    fr: 'Une séance reportée attend sa nouvelle date : fixez-la dans le planning.',
-    ar: 'حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.',
-    en: 'A postponed session is waiting for its new date: set it in the schedule.',
-    es: 'Una sesión aplazada espera su nueva fecha: fíjela en el calendario.',
-    pt: 'Uma sessão adiada aguarda a nova data: defina-a no calendário.',
+    fr: (p) => p === 'classe'
+      ? 'Votre séance reportée attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.'
+      : 'Une séance reportée attend toujours sa nouvelle date : fixez-la dans le planning.',
+    ar: (p) => p === 'classe'
+      ? 'ما زالت حصتكم المؤجّلة تنتظر موعدها الجديد: أكّدوا الموعد المقترح أو اختاروا غيره.'
+      : 'ما زالت حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.',
+    en: (p) => p === 'classe'
+      ? 'Your postponed session still has no new date: confirm the proposed date or choose another one.'
+      : 'A postponed session still has no new date: set it in the schedule.',
+    es: (p) => p === 'classe'
+      ? 'Su sesión aplazada sigue sin nueva fecha: confirme la fecha propuesta o elija otra.'
+      : 'Una sesión aplazada sigue sin nueva fecha: fíjela en el calendario.',
+    pt: (p) => p === 'classe'
+      ? 'A sua sessão adiada continua sem nova data: confirme a data proposta ou escolha outra.'
+      : 'Uma sessão adiada continua sem nova data: defina-a no calendário.',
   },
   seance_reportee: {
     fr: (p) => estStaff(p)

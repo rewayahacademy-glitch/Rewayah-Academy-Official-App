@@ -1,5 +1,8 @@
 # H18 : un cours manqué n'est jamais perdu, la famille prévenue, une nouvelle date toujours fixée (18/12/2026)
 
+> **Amendé le 25/12/2026** : l'application ne fixe plus jamais la nouvelle date elle-même. Tout ce qui dit ici « l'application
+> fixe la date » est caduc ; la règle est dans `NOUVELLE-DATE-JAMAIS-SEULE.md`.
+
 Directeur, 18/12 : « Comme les remplacements pour être sûr que l'élève ne manque jamais ses cours. » Règle du 03/11/2026,
 non reposée : sans remplaçant prêt, le titulaire garde la séance et l'appel reste ouvert ; le premier qui entre ferme la
 porte à l'autre ; à 30 minutes sans enseignant en classe, la séance est repoussée et rattrapée plus tard avec
