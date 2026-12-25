@@ -27,7 +27,16 @@ etape "la place des points" "cd $SC && $P points.py ../../assets/fonts/UthmanicH
 etape "les contrôles du contenu" "cd $SC && python3 grands_mots.py ../.. livres && python3 lettres.py controler lettres.json points.json && python3 voyelles.py controler voyelles.json points.json && python3 lecture.py controler lecture.json points.json && python3 sourates.py controler points.json && python3 versets.py controler"
 etape "les traits" "cd $SV && NODE_PATH=$M node essais/traits.mjs"
 etape "la page d'essai" "cd $SV && NODE_PATH=$M node page/construire.mjs $PAGE"
-curl -s -m 3 -o /dev/null "$AD/" || { (setsid python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$PAGE" > /dev/null 2>&1 &); sleep 1; echo "    un serveur tourne sur le port $PORT : l'arrêter à la fin"; }
+# La page se sert en UTF-8 : sans cela, le navigateur lit mal l'arabe de son programme, et la relecture attend pour rien. Le serveur s'arrête avec ce programme.
+curl -s -m 3 -o /dev/null "$AD/" && { echo "le port $PORT sert déjà autre chose : en donner un libre"; exit 1; }
+python3 -I -c "
+import functools, http.server, sys
+class H(http.server.SimpleHTTPRequestHandler):
+    def guess_type(self, p):
+        t = super().guess_type(p); return t + '; charset=utf-8' if t.startswith('text/') or 'javascript' in t or 'json' in t else t
+    def log_message(self, *a): pass
+http.server.ThreadingHTTPServer(('127.0.0.1', int(sys.argv[2])), functools.partial(H, directory=sys.argv[1])).serve_forever()" "$PAGE" "$PORT" > /dev/null 2>&1 &
+SERVEUR=$!; trap 'kill $SERVEUR 2>/dev/null' EXIT; sleep 1
 etape "chaque page, relue telle qu'elle est dessinée" "cd $SV && TOUT=1 NODE_PATH=$N node essais/classe.js $AD/index.html"
 etape "les pages de l'application" "cd $SC && NODE_PATH=$N node livres-application.js $AD/ $C/web/livres --livre lettres,voyelles,lecture,sourates --catalogue $C/lib/core/livres_classe/catalogue_classe.g.dart"
 etape "la feuille de l'enseignant" "cd $SC && python3 -I a-dire.py $SUP/A-DIRE-PAR-L-ENSEIGNANT.md $C"
