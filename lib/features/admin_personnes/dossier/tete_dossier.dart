@@ -34,6 +34,7 @@ import '../../admin_admissions/ligne_whatsapp_direction.dart';
 import '../../admin_eleves/bloc_nom_a_verifier.dart';
 import '../../admin_eleves/libelles_eleves.dart'
     show
+        choixAMontrer,
         dateInsecable,
         libelleSituation,
         nomLangueConnu,
@@ -79,6 +80,9 @@ class TeteDossier extends ConsumerWidget {
 
   /// La pastille de la situation, le meme mot que la liste.
   static const Key cleSituation = ValueKey<String>('dossier-situation');
+
+  /// Le choix du cours.
+  static const Key cleChoix = ValueKey<String>('dossier-choix-cours');
 
   /// La langue de cours en toutes lettres.
   static const Key cleLangue = ValueKey<String>('dossier-langue');
@@ -131,6 +135,19 @@ class TeteDossier extends ConsumerWidget {
                 key: clePhrase,
                 style: AppPalette.of(context).inkStrong.applyTo(
                   Theme.of(context).textTheme.bodyLarge ?? const TextStyle(),
+                ),
+              ),
+            ],
+            // En classe, cours individuel, ou pas encore choisi : la phrase de
+            // la liste.
+            if (choixAMontrer(d.choixCours, d.phase)
+                case final String choix) ...<Widget>[
+              Ecart.vXs,
+              Text(
+                choix,
+                key: cleChoix,
+                style: AppPalette.of(context).inkStrong.applyTo(
+                  Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
                 ),
               ),
             ],

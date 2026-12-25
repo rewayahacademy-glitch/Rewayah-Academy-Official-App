@@ -51,6 +51,7 @@ import '../../core/widgets/skeleton.dart';
 import '../acces_finance/acces_finance.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
+import '../cartes_eleve/carte_chemin.dart';
 import '../cartes_eleve/ouvrir_coran.dart';
 import '../tc_espace_groupe/carte_session.dart';
 import '../tc_espace_groupe/emplacements_groupe.dart';
@@ -188,11 +189,28 @@ class AccueilAccessibilite extends ConsumerWidget {
   Widget _composer(WidgetRef ref, {required bool deuxColonnes}) {
     final String? prenomDonne = prenom;
     final GroupHomeVM? espaceDonne = espace;
+    // « Tu » ou « vous », de la meme source que la salutation ; pas encore lu,
+    // le chemin attend plutot que de se tromper.
+    final AsyncValue<DonneesAccueilAccessibilite>? lues = tutoiement == null
+        ? ref.watch(donneesAccueilAccessibiliteProvider)
+        : null;
+    final bool? tu =
+        tutoiement ??
+        lues?.value?.tutoiement ??
+        (lues != null && lues.hasError ? false : null);
     final Widget coranEtAide = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        const CheminDeLEnfant(ecartApres: Ecart.vXl),
+        if (enfantAvecChemin(ref) case final String eleve
+            when tu != null) ...<Widget>[
+          // Un adulte est vouvoye, ici aussi.
+          if (tu)
+            CheminDeLEnfant(eleveId: eleve)
+          else
+            CarteChemin(eleveId: eleve, grille: true),
+          Ecart.vXl,
+        ],
         _CoranEtAide(onCoran: onCoran, onAide: onAide),
       ],
     );

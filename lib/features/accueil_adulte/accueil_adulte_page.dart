@@ -856,14 +856,15 @@ class _Sections extends ConsumerWidget {
     final SlotAction? travail = lecture.portTravailBranche
         ? premierTravail(espace.avantProchainCours)
         : null;
-    final List<SlotAction> autres = <SlotAction>[
-      for (final SlotAction a in espace.avantProchainCours)
-        if (a != travail) a,
-    ];
     final LigneRendezVous? reprise = ligneReprise(
       progression,
       onPage: ouvrirCoran,
     );
+    final List<SlotAction> autres = <SlotAction>[
+      for (final SlotAction a in espace.avantProchainCours)
+        // « Reprendre le cours a… » : la ligne « On reprend » le dit deja.
+        if (a != travail && (reprise == null || a.intention != null)) a,
+    ];
     final String? etape = progression?.suivi?.etapeNom;
     final EnseignantVM enseignant = espace.identite.enseignant;
     final List<SeancePasseeAdulte> passees = vue.dernieresSeances
@@ -889,7 +890,8 @@ class _Sections extends ConsumerWidget {
               if (travail != null)
                 ligneTravail(
                   travail,
-                  onReviser: () => GoRouter.of(context).go(Routes.eleveCoran),
+                  // Le travail donne s'ouvre dans la classe.
+                  onReviser: onVoirMaClasse,
                 ),
               if (reprise == null &&
                   travail == null &&
@@ -1097,17 +1099,21 @@ class EnteteVoirTout extends StatelessWidget {
     final Widget entete = SectionHeader(titre: titre);
     final VoidCallback? ouvrir = onVoirTout;
     if (ouvrir == null) return entete;
+    final bool empile =
+        MediaQuery.textScalerOf(context).scale(1) >=
+        AppGabarit.seuilTexteColonne;
+    // Des 600 points, le lien finit au bord de la carte qui suit.
+    final bool auBord = !empile && AppGabarit.de(context) != Gabarit.mobile;
     final Widget lien = IntrinsicWidth(
       child: ActionPrincipale(
         libelle: libelle,
         niveau: NiveauAction.tertiaire,
         pleineLargeur: false,
+        margeHorizontaleReduite: auBord,
+        affleurantEnFin: auBord,
         onPress: ouvrir,
       ),
     );
-    final bool empile =
-        MediaQuery.textScalerOf(context).scale(1) >=
-        AppGabarit.seuilTexteColonne;
     if (empile) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1119,6 +1125,7 @@ class EnteteVoirTout extends StatelessWidget {
         ],
       );
     }
+    if (auBord) return TitreEtLien(titre: entete, lien: lien);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[

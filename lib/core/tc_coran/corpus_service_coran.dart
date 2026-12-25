@@ -196,7 +196,7 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
             ResultatRechercheCoran(
               type: TypeResultatRecherche.sourate,
               page: page,
-              libelle: '${sourate.numero}. ${sourate.nomTranslittere}',
+              libelle: '${sourate.numero}. ${sourate.nom}',
               sourate: sourate.numero,
             ),
           );
@@ -225,7 +225,7 @@ class CorpusDepuisServiceCoran implements PortCorpusCoran {
         ResultatRechercheCoran(
           type: TypeResultatRecherche.sourate,
           page: page,
-          libelle: '${s.numero}. ${s.nomTranslittere}',
+          libelle: '${s.numero}. ${s.nom}',
           sourate: s.numero,
         ),
       );

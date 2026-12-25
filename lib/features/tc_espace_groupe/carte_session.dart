@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/accessibilite/signaler_manque.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -304,6 +305,19 @@ class _CarteSessionState extends State<CarteSession> {
               debutUtc: horloge.debutUtc,
               maintenantUtc: horloge.calculeeAUtc,
               heure: horloge.horlogeUtilisateur.heureLocaleRendue,
+              date: horloge.horlogeUtilisateur.dateLocaleRendue,
+              lieu: horloge.horlogeUtilisateur.libelleVille.isEmpty
+                  ? t.tuteur.accueil.heureAppareil
+                  : t.tuteur.accueil.heureDe(
+                      deVille: deDevant(
+                        horloge.horlogeUtilisateur.libelleVille,
+                      ),
+                    ),
+              // « Séance en direct » ou « C'est l'heure du cours », et le temps
+              // restant ou « Temps prévu écoulé ».
+              enCours: emplacement.etat == EtatEntree.enDirect
+                  ? emplacement.detail
+                  : null,
               annulee: annulee,
               finie: horloge.phase == PhaseSeance.terminee,
               focusNode: _focusTitre,
@@ -906,6 +920,11 @@ class _LigneValeur extends StatelessWidget {
     return MergeSemantics(
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
+        // Comme les heures au-dessus (`HeureDouble`) : le libelle a la hauteur
+        // de sa valeur. Le telephone ne change pas dans ce lot.
+        crossAxisAlignment: AppGabarit.de(context) == Gabarit.mobile
+            ? WrapCrossAlignment.start
+            : WrapCrossAlignment.center,
         spacing: AppSpacing.md,
         children: <Widget>[
           _TexteIsole(

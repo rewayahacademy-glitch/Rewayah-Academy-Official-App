@@ -45,6 +45,7 @@ class CarteClasseSeance extends StatelessWidget {
     this.horlogeClasse,
     this.onRecharger,
     this.lignes = const <LigneRendezVous>[],
+    this.onVoirHistorique,
   });
 
   /// L'heure d'ouverture de la salle, avant la porte (tests).
@@ -92,6 +93,15 @@ class CarteClasseSeance extends StatelessWidget {
   /// Ce qui se prepare et ce qui s'est passe la derniere fois.
   final List<LigneRendezVous> lignes;
 
+  /// Ouvre l'historique, quand la carte dit deja « La derniere fois » et que la
+  /// section qui portait ce lien n'est plus la ; nul sinon.
+  final VoidCallback? onVoirHistorique;
+
+  /// Le lien vers l'historique (tests).
+  static const Key voirHistoriqueKey = ValueKey<String>(
+    'carte-classe-historique',
+  );
+
   @override
   Widget build(BuildContext context) {
     final ClasseFoyer? laClasse = classe.value;
@@ -123,17 +133,28 @@ class CarteClasseSeance extends StatelessWidget {
           ),
           if (classe.hasError) ..._classeIllisible(context),
           LignesRendezVous(lignes: lignes),
-          if (c != null) ...<Widget>[
+          if (c != null || onVoirHistorique != null) ...<Widget>[
             Ecart.vLg,
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: LienFleche(
-                key: voirClasseKey,
-                libelle: t.tuteur.accueil.voirLaClasse,
-                alignerEnDebut: true,
-                annonceLien: true,
-                onPress: () => onVoirClasse(c.groupeId),
-              ),
+            Wrap(
+              spacing: AppSpacing.xl,
+              children: <Widget>[
+                if (c != null)
+                  LienFleche(
+                    key: voirClasseKey,
+                    libelle: t.tuteur.accueil.voirLaClasse,
+                    alignerEnDebut: true,
+                    annonceLien: true,
+                    onPress: () => onVoirClasse(c.groupeId),
+                  ),
+                if (onVoirHistorique case final VoidCallback voir)
+                  LienFleche(
+                    key: voirHistoriqueKey,
+                    libelle: t.tuteur.accueil.voirHistorique,
+                    alignerEnDebut: true,
+                    annonceLien: true,
+                    onPress: voir,
+                  ),
+              ],
             ),
           ],
         ],
@@ -337,9 +358,6 @@ class RendezVousFamille extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final TextStyle discret = palette.inkMuted.applyTo(
-      textes.bodyMedium ?? const TextStyle(),
-    );
     final EtatSeanceFamille etat = affichage.etat;
     final bool annulee =
         etat == EtatSeanceFamille.annulee ||
@@ -369,13 +387,15 @@ class RendezVousFamille extends StatelessWidget {
           surtitre: surtitre,
           debutUtc: affichage.debutUtc!,
           heure: affichage.heure,
+          date: affichage.date,
+          lieu: affichage.fuseau,
+          enCours: etat == EtatSeanceFamille.enDirect
+              ? affichage.ligneEtat
+              : null,
           maintenantUtc: quandDit || annulee ? maintenantUtc : null,
           annulee: annulee,
           finie: !quandDit,
         ),
-        // Le fuseau du foyer n'est pas lu : l'heure est celle de l'appareil,
-        // et la carte le dit.
-        if (affichage.ville == null) Text(affichage.fuseau, style: discret),
         if (!annulee) LigneRemplacantSeance(seanceId: affichage.seanceId),
         if (!quandDit) ...<Widget>[
           Ecart.vMd,

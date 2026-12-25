@@ -865,7 +865,23 @@ class _CorpsAccueilA extends ConsumerWidget {
       progression,
       onPage: ouvrirCoran,
     );
-    final int? page = repriseDe(progression)?.page;
+    // « Reviser » ouvre le travail donne, la ou il s'ouvre dans la classe.
+    final VoidCallback? ouvrirTravail = groupeId == null
+        ? null
+        : () => unawaited(
+            routeur.push<void>(
+              Uri(
+                path: Routes.classeSousPage(groupeId, 'travail'),
+                queryParameters: <String, String>{'eleve': eleveId},
+              ).toString(),
+            ),
+          );
+    void voirHistorique() => routeur.go(
+      Uri(
+        path: Routes.tuteurSuivi,
+        queryParameters: <String, String>{'eleve': eleveId},
+      ).toString(),
+    );
     final Widget carte = CarteClasseSeance(
       profil: profil,
       classe: classe,
@@ -879,12 +895,9 @@ class _CorpsAccueilA extends ConsumerWidget {
         ?derniereFois,
         ?reprise,
         if (aRevoir != null)
-          ligneTravail(
-            aRevoir,
-            ensemble: true,
-            onReviser: page == null ? null : () => ouvrirCoran(page),
-          ),
+          ligneTravail(aRevoir, ensemble: true, onReviser: ouvrirTravail),
       ],
+      onVoirHistorique: derniereFois == null ? null : voirHistorique,
       onVoirClasse: (String id) => unawaited(
         routeur.push<void>(Routes.classePour(id, eleveId: eleveId)),
       ),
@@ -946,28 +959,14 @@ class _CorpsAccueilA extends ConsumerWidget {
               for (final SlotAction a in travail!.value!)
                 if (a != aRevoir) a,
             ]),
-      onVoirTout: groupeId == null
-          ? null
-          : () => unawaited(
-              routeur.push<void>(
-                Uri(
-                  path: Routes.classeSousPage(groupeId, 'travail'),
-                  queryParameters: <String, String>{'eleve': eleveId},
-                ).toString(),
-              ),
-            ),
+      onVoirTout: ouvrirTravail,
     );
 
     final Widget derniereSeance = LigneDerniereSeance(
       derniere: derniere,
       presence: presence,
       maintenantServeurUtc: maintenantServeurUtc,
-      onVoirHistorique: () => routeur.go(
-        Uri(
-          path: Routes.tuteurSuivi,
-          queryParameters: <String, String>{'eleve': eleveId},
-        ).toString(),
-      ),
+      onVoirHistorique: voirHistorique,
       onDetails: ouvrirSeance,
       onReessayer: () => ref.invalidate(derniereSeanceProvider(eleveId)),
     );
@@ -1020,7 +1019,18 @@ class _CorpsAccueilA extends ConsumerWidget {
           lumiereAction,
           Ecart.vLg,
         ],
-        carte,
+        // La lumiere d'une section que la carte remplace passe a la carte : «
+        // À préparer », puis « Cahier à lire ».
+        LumiereAutour(
+          nature:
+              (autresTravaux
+                  ? null
+                  : lumierePourFamille(signaux, MotifFamille.preparer)) ??
+              (derniereFois == null
+                  ? null
+                  : lumierePourFamille(signaux, MotifFamille.cahier)),
+          child: carte,
+        ),
         // Une seance que personne n'a donnee, et sa nouvelle date, sous la
         // carte de la seance ; rien sinon.
         BlocSeancesReporteesFamille(eleveId: eleveId),

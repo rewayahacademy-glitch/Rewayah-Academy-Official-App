@@ -6,7 +6,7 @@
 // 20261123820000) : la direction voit tout, sans limite ; l'enseignant ses
 // validations des 24 dernieres heures, avec leur limite. Le role n'est jamais
 // lu ici : la capacite est la ligne rendue par le serveur ;
-// * le nom des sourates vient de `sourates_bases_classe` (meme porte) ;
+// * le nom des sourates est celui de toute l'application (`noms_sourates.dart`) ;
 // * le retrait passe par `retirer_sourate_validee`, avec la confirmation
 // commune ([confirmerRetraitSourate]) : action sensible, bouton en attente
 // anime, rien n'est montre comme fait avant la reponse du serveur ;
@@ -18,6 +18,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/coran/noms_sourates.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -111,13 +112,9 @@ class _SouratesRetirablesClasseState
     final AsyncValue<Map<String, Map<int, DateTime?>>> retirables = ref.watch(
       souratesRetirablesProvider(widget.groupeId),
     );
-    final AsyncValue<Map<String, List<SourateBases>>> sourates = ref.watch(
-      souratesClasseProvider(widget.groupeId),
-    );
-    final bool arabe = LocaleSettings.currentLocale == AppLocale.ar;
 
     final Widget corps;
-    if (retirables.hasError || sourates.hasError) {
+    if (retirables.hasError) {
       corps = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -128,13 +125,12 @@ class _SouratesRetirablesClasseState
             libelle: t.commun.reessayer,
             niveau: NiveauAction.secondaire,
             pleineLargeur: false,
-            onPress: () => ref
-              ..invalidate(souratesRetirablesProvider(widget.groupeId))
-              ..invalidate(souratesClasseProvider(widget.groupeId)),
+            onPress: () =>
+                ref.invalidate(souratesRetirablesProvider(widget.groupeId)),
           ),
         ],
       );
-    } else if (!retirables.hasValue || !sourates.hasValue) {
+    } else if (!retirables.hasValue) {
       // Sans phrase du vide, rien pendant la lecture : la section ne
       // clignote pas avant de disparaitre.
       if (!widget.afficherSiVide) return const SizedBox.shrink();
@@ -148,7 +144,7 @@ class _SouratesRetirablesClasseState
               e.key,
               widget.noms[e.key] ?? '',
               s.key,
-              _nom(sourates.requireValue[e.key], s.key, arabe: arabe),
+              nomDeSourate(s.key),
               s.value,
             ),
       ]..sort(_ordre);
@@ -216,19 +212,6 @@ class _SouratesRetirablesClasseState
         corps,
       ],
     );
-  }
-
-  /// Le nom de la sourate [numero] dans la liste de l'eleve, ou son numero
-  /// quand le serveur ne l'a pas rendue.
-  static String _nom(
-    List<SourateBases>? liste,
-    int numero, {
-    required bool arabe,
-  }) {
-    for (final SourateBases s in liste ?? const <SourateBases>[]) {
-      if (s.numero == numero) return s.nomPour(arabe: arabe);
-    }
-    return '$numero';
   }
 
   /// Par eleve, puis par numero.

@@ -1,0 +1,50 @@
+// La Bibliothèque du site public : le Coran et les cinq livres de classe, avec leurs vrais titres (migration 20261226280000), leurs vraies
+// couvertures et leurs vraies pages. On n'y ouvre qu'« Apprendre à lire », à l'alphabet : jamais une page du Coran sur une image du site.
+import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart' show Finder, find;
+import 'package:rewayah_academy/core/apprendre/corps_documents.dart' show ClesDocuments;
+import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart' show horsLigneProvider;
+import 'package:rewayah_academy/core/session/port_capacite_eleve.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/catalogue_local.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/donnees_catalogue.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/resource_version.dart';
+import '../teaching_core/b/faux/faux_ports_b.dart';
+import 'captures_livres.dart';
+import 'livres_du_site.dart';
+
+final List<LibraryResource> _rayon = <LibraryResource>[
+  ressource(id: 'coran', titre: 'Le Coran', type: TypeRessource.quran, langue: 'ar', horsLigne: PolitiqueOffline.jamais),
+  for (final (LivreClasse l, String titre, String dit) in const <(LivreClasse, String, String)>[
+    (LivreClasse.coran, "Juz 'Amma en grands mots", 'Al-Fatiha et le dernier juz du Coran, en grands mots, avec peu de lignes par page.'),
+    (LivreClasse.apprendre, 'Apprendre à lire', "Des lettres jusqu'à la lecture dans le Coran, leçon par leçon. Chaque ligne a son numéro."),
+    (LivreClasse.ablutions, 'Les ablutions', "Les gestes des ablutions, dans l'ordre : un dessin et une phrase par page."),
+    (LivreClasse.priere, 'La prière', "Les gestes de la prière, dans l'ordre : un dessin, et ce qu'on dit."),
+    (LivreClasse.invocations, 'Les invocations quotidiennes', 'Les paroles de tous les jours, du réveil au coucher : une par page.'),
+  ])
+    ressource(id: l.ressourceId, titre: titre, description: dit, horsLigne: PolitiqueOffline.jamais),
+];
+
+/// À appeler dans `setUpAll`, après les polices.
+void preparerBibliothequeSite() { servirLesLivresParDefaut(); vraiesCouverturesPourCapturer(); }
+
+List<Override> surchargesBibliotheque() {
+  final ArtefactsLocaux artefacts = ArtefactsLocaux();
+  return <Override>[
+    portCatalogueProvider.overrideWithValue(CatalogueLocal(ressources: _rayon)),
+    portVersionsRessourceProvider.overrideWithValue(VersionsLocales(parRessource: <String, List<ResourceVersion>>{
+      for (final LibraryResource x in _rayon) x.id: <ResourceVersion>[version(id: 'v-${x.id}', resourceId: x.id)]})),
+    portTelechargementProvider.overrideWithValue(artefacts),
+    lecteurArtefactProvider.overrideWithValue(artefacts),
+    depotOctetsProvider.overrideWithValue(FauxCacheMedia()),
+    horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+    portCapaciteEleveProvider.overrideWithValue(const PortCapaciteEleveFactice(autonomes: <String>{})),
+  ];
+}
+
+/// Le choix « Grille » ou « Liste », et la couverture (ou la ligne) d'« Apprendre à lire ».
+Finder get choixGrille => find.byKey(ClesDocuments.grille);
+Finder get choixListe => find.byKey(ClesDocuments.liste);
+Finder get apprendreALire => find.byKey(ClesDocuments.document(LivreClasse.apprendre.ressourceId));

@@ -4,10 +4,8 @@ Les demandes du pilote du 24/12/2026, après la fusion de #1110. Une alerte du c
 
 ## D'abord, ce qui est faux, bloqué ou pas prouvé
 
-1. **La base ne donne pas encore la règle des visites.** Le site sait la lire ; en attendant, il garde la décision du directeur du 31/10 (deux visites de deux
-   minutes, quatre minutes en tout), écrite à un seul endroit.
-2. **L'ordre compte : le site d'abord, la base ensuite.** La version du site qui est en ligne aujourd'hui refuse toute clé qu'elle ne connaît pas dans la réponse des
-   tarifs, et reprendrait son fichier de prix de secours. La clé ne s'installe qu'une fois cette version en ligne.
+1. **Réglé.** La base donne la règle des visites depuis le 24/12 à 19 h 43 UTC. Le journal de la mise en ligne de 22 h 09 dit « règle lue dans la base ».
+2. Si la base ne répond pas à une mise en ligne, le site garde la décision du directeur du 31/10 (deux visites de deux minutes, quatre minutes en tout), écrite à un seul endroit.
 3. **La nouvelle image des lettres attend l'accord du directeur.** Aucune lettre ne la montre, aucun envoi n'est préparé.
 4. **Aucune personne dont c'est la langue n'a relu** l'arabe, l'anglais, l'espagnol ni le portugais.
 
@@ -33,6 +31,7 @@ Le jour où la direction aurait changé ce réglage, le site aurait menti dans c
   visite ; `secondesParSeance` : `observation.max_total_seconds`. Des entiers. Ce sont les réglages que l'application applique, et les deux premiers sont ceux que le
   contrat de la famille cite.
 - `null` si `observation.activee` ou `observation.ouverture_parents` est faux.
+- Le site relit ce réglage à chaque mise en ligne, pas en direct : un changement de la direction s'y voit à la mise en ligne suivante.
 - Clé absente : la décision du 31/10. Clé illisible : aucun nombre, et les prix restent ceux de la base.
 
 Dans le code : `bloc_tarifs.py` lit et vérifie la règle, `bloc_visites.py` l'écrit dans chaque langue (accords, duel de l'arabe), les textes portent `{visites}` ou
@@ -115,5 +114,7 @@ vise mon robot, pas les visiteurs. Ce n'est pas prouvé sur un vrai téléphone.
 - Avant la relecture des langues, le site construit était identique octet pour octet à celui de #1110, au trait gris près (dix pages) : lire la règle dans les réglages ne change
   aucun mot.
 - Avec trois visites d'une minute, puis l'observation fermée : 25 pages changent, les bonnes, dans les cinq langues, et aucune ne garde l'ancienne phrase.
-- La version en ligne refuse bien la clé, la nouvelle l'accepte : essayé sur les deux.
+- L'ancienne version refusait bien la clé, celle-ci l'accepte : essayé sur les deux.
+- Avec une base imitée qui donne déjà la clé, les 315 essais du site passent dans les trois cas (règle d'aujourd'hui, règle changée, observation fermée) : la clé ne peut pas bloquer
+  une mise en ligne. L'application lit la même fonction et ignore les clés qu'elle ne connaît pas.
 - L'image des lettres a été montée dans la vraie lettre, avec le gabarit des courriels de l'application, à l'ordinateur et au téléphone, avant et après.

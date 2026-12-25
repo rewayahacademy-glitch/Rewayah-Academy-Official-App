@@ -16,44 +16,39 @@ import '../../core/tc_coran/etat_lecture_coran.dart';
 import '../../core/tc_coran/port_navigation_coran.dart';
 import 'carte_chemin.dart';
 
-/// Les sourates de l'enfant connecte, sur son accueil ; « Ouvrir » mene a la
-/// page ou commence la prochaine. Rien tant que le serveur ne rend rien.
-class CheminDeLEnfant extends ConsumerWidget {
-  /// Cree la carte, [ecartApres] dessous.
-  const CheminDeLEnfant({required this.ecartApres, super.key});
+/// L'enfant connecte dont l'accueil montre le chemin ; `null` tant que le
+/// serveur ne rend rien a montrer, ou quand la session ne se lit pas.
+String? enfantAvecChemin(WidgetRef ref) {
+  final String? soi;
+  try {
+    soi = ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+  } on Object {
+    return null;
+  }
+  return soi != null &&
+          cheminAMontrer(ref.watch(maProgressionProvider(soi)).value)
+      ? soi
+      : null;
+}
 
-  /// L'ecart sous la carte, quand elle est rendue.
-  final Widget ecartApres;
+/// Les sourates de l'enfant [eleveId], sur son accueil ; « Ouvrir » mene a la
+/// page ou commence la prochaine.
+class CheminDeLEnfant extends ConsumerWidget {
+  /// Cree la carte.
+  const CheminDeLEnfant({required this.eleveId, super.key});
+
+  /// L'enfant connecte ([enfantAvecChemin]).
+  final String eleveId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Une session illisible n'ajoute rien a l'accueil.
-    final String? soi;
-    try {
-      soi = ref.watch(sessionProvider.select((SessionState s) => s.profileId));
-    } on Object {
-      return const SizedBox.shrink();
-    }
-    if (soi == null ||
-        !cheminAMontrer(ref.watch(maProgressionProvider(soi)).value)) {
-      return const SizedBox.shrink();
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        CarteChemin.enfant(
-          eleveId: soi,
-          onOuvrir: (SourateDuChemin s) => ouvrirCoranALaPage(
-            context,
-            ref,
-            pageDeDepartDeLaSourate(s.numero) ?? 1,
-          ),
-        ),
-        ecartApres,
-      ],
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => CarteChemin.enfant(
+    eleveId: eleveId,
+    onOuvrir: (SourateDuChemin s) => ouvrirCoranALaPage(
+      context,
+      ref,
+      pageDeDepartDeLaSourate(s.numero) ?? 1,
+    ),
+  );
 }
 
 /// Ouvre le Coran a [page] : dans la barre de l'eleve, ou empile chez le

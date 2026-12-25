@@ -45,6 +45,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart'
     show nombresLiesAuMotSuivant;
+import '../../core/finance/format_montant.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
 import '../../core/gestion_eleves/port_vitrine_direction.dart';
@@ -86,12 +87,23 @@ import 'demande_entiere.dart';
 import 'dossier_creneau.dart' show phraseEnseignantsCreneau;
 import 'feuille_contre_proposer.dart';
 import 'feuille_creer_classe.dart';
+import 'feuille_creer_individuel.dart';
 import 'feuilles_demande.dart';
 import 'libelles_demandes_creneaux.dart';
 import 'routes_demandes_creneaux.dart';
 
 /// Le geste mis en avant, le seul bouton plein de la page (K-56).
-enum _GestePrincipal { prendre, creer, inviter, placer, proposer }
+enum _GestePrincipal {
+  prendre,
+  creer,
+  creerIndividuel,
+  inviter,
+  placer,
+  proposer,
+}
+
+/// Le geste du serveur qui cree le cours individuel d'une demande.
+const String _gesteIndividuel = 'creer_cours_individuel_depuis_demande';
 
 /// La page d'une demande de creneau.
 class DemandeCreneauPage extends ConsumerStatefulWidget {
@@ -544,7 +556,40 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
 
   // --- Les demandes du meme creneau -----------------------------------------
 
+  /// Le cours individuel demande, a la place du creneau partage : ce que la
+  /// famille a lu.
+  Widget _carteIndividuel(DemandeEntiere d, CoursIndividuelDemande c) =>
+      AppCard(
+        key: const ValueKey<String>('cy-detail-individuel'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            SectionHeader(titre: t.choixCours.individuel),
+            Ecart.vSm,
+            LigneCleValeur(
+              cle: t.choixCours.recapSeances,
+              valeur: t.choixCours.seances(
+                n: c.seancesSemaine,
+                minutes: c.dureeMinutes,
+              ),
+            ),
+            LigneCleValeur(
+              cle: t.cy.individuel.prixCours,
+              valeur: t.choixCours.prixMois(prix: formaterMontant(c.prix)),
+            ),
+            LigneCleValeur(
+              cle: t.cy.creneau.enseignants,
+              valeur: phraseEnseignantsCreneau(d.enseignantsDisponibles),
+            ),
+          ],
+        ),
+      );
+
   Widget _carteGroupe(DemandeEntiere d) {
+    if (d.ligne.individuel case final CoursIndividuelDemande c) {
+      return _carteIndividuel(d, c);
+    }
     final k = t.cy.detail;
     final CreneauDuGroupe? g = d.groupe;
     return AppCard(
@@ -632,6 +677,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
       'inviter_vitrine' => h.inviter,
       'placer_choix_classe' => h.placer,
       'creer_classe_depuis_demandes' => h.creerClasse,
+      _gesteIndividuel => t.cy.individuel.fait,
       _ => h.autre,
     };
   }
@@ -690,6 +736,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
     if (d.ligne.etat == EtatCycle.aTraiter && d.peut('prendre_en_charge')) {
       return _GestePrincipal.prendre;
     }
+    if (d.peut(_gesteIndividuel)) return _GestePrincipal.creerIndividuel;
     final CreneauDuGroupe? g = d.groupe;
     if (g != null &&
         g.creerPossible &&
@@ -724,6 +771,8 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
       );
     }
 
+    Future<void> creerIndividuel() async =>
+        _apresGeste(await ouvrirCreerIndividuel(context, ligne: l));
     Future<void> inviter() async => _apresGeste(
       await ouvrirGesteAMotif(
         context,
@@ -741,6 +790,13 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
         d.groupe!.creerPossible &&
         d.peut('creer_classe_depuis_demandes');
     final List<Widget> liens = <Widget>[
+      if (principal != _GestePrincipal.creerIndividuel &&
+          d.peut(_gesteIndividuel))
+        LienFleche(
+          key: const ValueKey<String>('cy-detail-creer-individuel'),
+          libelle: t.cy.individuel.creer,
+          onPress: () => unawaited(creerIndividuel()),
+        ),
       if (principal != _GestePrincipal.creer && creerPermis)
         LienFleche(
           key: const ValueKey<String>('cy-detail-creer'),
@@ -847,6 +903,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
               libelle: switch (principal) {
                 _GestePrincipal.prendre => a.prendre,
                 _GestePrincipal.creer => t.cy.creneau.creer,
+                _GestePrincipal.creerIndividuel => t.cy.individuel.creer,
                 _GestePrincipal.inviter => a.inviter,
                 _GestePrincipal.placer => a.placer,
                 _GestePrincipal.proposer => a.proposer,
@@ -854,6 +911,7 @@ class _EtatDemandePage extends ConsumerState<DemandeCreneauPage> {
               onPress: () => unawaited(switch (principal) {
                 _GestePrincipal.prendre => _prendre(l),
                 _GestePrincipal.creer => creer(),
+                _GestePrincipal.creerIndividuel => creerIndividuel(),
                 _GestePrincipal.inviter => inviter(),
                 _GestePrincipal.placer => _placer(l),
                 _GestePrincipal.proposer => proposer(),

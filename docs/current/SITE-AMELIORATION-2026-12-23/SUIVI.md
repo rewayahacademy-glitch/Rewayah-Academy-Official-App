@@ -1,11 +1,10 @@
 # Le site public : où en est chaque lot
 
-Relevé du 24/12/2026, 14 h 50 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
+Relevé du 24/12/2026, 19 h 01 UTC. Il se met à jour à chaque fusion et à chaque ordre du pilote. L'audit est dans `00-AUDIT.md`, une fiche par lot à côté.
 
 ## D'abord, ce qui est encore faux ou pas prouvé
 
 - **La nouvelle image des lettres aux organisations attend l'accord du directeur** (fiche `13`) : aucune lettre ne la montre encore.
-- **La base ne donne pas encore la règle des visites d'un parent** : le site la lira dès qu'elle y sera, et garde en attendant la décision du 31/10 (fiche `13`).
 - **Aucune personne dont c'est la langue n'a relu** l'arabe, l'anglais, l'espagnol ni le portugais, et rien n'a été vu sur un vrai téléphone. Pour le directeur : la fiche `14`, vingt
   pages à ouvrir.
 
@@ -17,12 +16,17 @@ Relevé du 24/12/2026, 14 h 50 UTC. Il se met à jour à chaque fusion et à cha
 | La suite, et les cinq livres | #1092 | Contact nomme la demande d'un cours individuel ; Cours nomme les cinq livres | **En ligne** depuis le 24/12 (fiche `07`) |
 | Deux phrases fausses | #1099 | L'accueil et Google n'annoncent plus « le paiement d'avance » | **En ligne** depuis le 24/12 |
 | Séance reportée | #1104 | Une séance annulée par l'académie est « reportée à une autre date » ; les Conditions nomment le cours individuel | **En ligne** depuis le 24/12 (fiche `08`) |
+| Le cours individuel se demande à l'inscription | #1138, `claude/site-individuel-inscription`, fiche `18` | Elle sait qu'elle peut le demander elle-même en s'inscrivant, et qu'elle ne paie rien avant qu'un enseignant soit trouvé | Ordre du pilote le 24/12 au soir, l'application le permet ; à relire, demande en brouillon |
 | 1 à 5 : lire, convaincre, langues, être trouvé (les images : ligne suivante) | #1110, `claude/site-lots-1-a-5`, qui remplace #1062, #1069, #1073, #1077 et #1081 | Des textes lisibles, des réponses avant de s'inscrire, un arabe et un anglais écrits dans leur langue, des pages deux fois plus légères | **En ligne** depuis le 24/12 à 14 h 16 UTC, vérifié fichier par fichier (fiches `09` et `13`) |
 | Plus aucun personnage sur le site | Dans #1110 aussi | Elle voit la vraie application partout où une image aide à comprendre, et rien ailleurs | **En ligne** depuis le 24/12, sur ordre du directeur et du pilote (fiche `12`) |
 | Pages juridiques, et huit retouches | Dans #1110 aussi ; remplace #1068 et #1078 pour le site | Des Conditions vraies et claires, version 2026-12-v1 du 24/12, écrites dans chaque langue d'après le contrat des familles | **En ligne** depuis le 24/12 (fiche `11`) |
-| Les visites lues dans les réglages, l'image des lettres, les autres langues relues | #1111, `claude/site-visites-et-lettres` | Le site dira toujours la vraie règle des visites, même si la direction la change ; l'anglais, l'espagnol et le portugais se lisent comme écrits sur place ; les lettres aux organisations montrent la vraie classe | **En brouillon** : le pilote la passe prête ; l'image attend l'accord du directeur (fiche `13`) |
+| Les visites lues dans les réglages, l'image des lettres, les autres langues relues | #1111, `claude/site-visites-et-lettres` | Le site dira toujours la vraie règle des visites, même si la direction la change ; l'anglais, l'espagnol et le portugais se lisent comme écrits sur place ; les lettres aux organisations montrent la vraie classe | **En ligne** depuis le 24/12 à 15 h 24 UTC, vérifié fichier par fichier ; l'image des lettres attend l'accord du directeur (fiche `13`) |
+| Le site au téléphone | #1119, fiche `15` | Au téléphone aussi, les titres se lèvent et les images s'ouvrent sous les yeux ; la page défile sans à-coup | **En ligne** depuis le 24/12, 17 h 54 UTC ; le site servi est identique à `main`, 302 fichiers sur 302. Pas vu sur un vrai téléphone |
+| Vérifier un document | #1122, fiche `16` | Un seul cadre : elle montre le papier, la réponse prend la place de la caméra | **En ligne** depuis le 24/12 à 19 h 01 UTC ; le site servi est identique à `main`, 302 fichiers sur 302 |
+| Écrans animés, l'accueil | #1124, fiche `17` | Elle voit l'application servir, en quelques secondes, dans sa langue | **En ligne** depuis le 24/12 à 19 h 33 UTC ; le site servi est identique à `main`, 326 fichiers sur 326. Pas vu sur un vrai téléphone |
+| Écrans animés, tous les autres | #1137, `claude/site-ecrans-suite`, fiche `17` | Chaque écran du site montre ce qu'on y fait : choisir une place, répondre à une question, relire un compte rendu, tourner une page | À relire par le pilote, demande en brouillon |
 | 6. Nouvelles pages de recherche | Aucune | Une réponse à « cours pour adultes », « en poular », « prix d'un cours »… | Pas commencé, sur ordre seulement |
-| 7. Présence extérieure | Fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun. Rien n'est envoyé, le pilote décide |
+| 7. Présence extérieure | #1114, fiche `10` | Le site est connu ailleurs | **Liste rendue** : vingt sites, un geste chacun, et une page privée pour le directeur, qui a deux réponses à donner. Rien n'est envoyé |
 
 ## Arbitré par le pilote, le 24/12
 
@@ -32,6 +36,11 @@ Les textes des lots 1 à 5 ; les phrases des Conditions (#1068). Les dessins du 
 
 Les 14 jours partent du premier paiement (article 7) ; aucune taxe n'est ajoutée aujourd'hui (article 5) ; une séance annulée est reportée, jamais rendue après les 14 jours
 (article 10). Le site le dit dans les cinq langues, et un contrôle refuse l'ancienne formule.
+
+## La règle des visites vient des réglages, depuis le 24/12
+
+Le pilote a installé la clé à 19 h 43 UTC. Vérifié sur la mise en ligne de 22 h 09 : son journal dit « règle lue dans la base », et le site servi est identique à `main`, 326 fichiers sur
+326. Si la direction change la règle, le site suit à la mise en ligne suivante (fiche `13`).
 
 ## Ce qui reste à décider
 
@@ -43,11 +52,7 @@ Les 14 jours partent du premier paiement (article 7) ; aucune taxe n'est ajouté
 ## À reprendre plus tard
 
 - **Le jour où la taxe s'allume** (réglage `paiement.taxe_stripe_active`) : la phrase sous les prix (`phrase_monnaie`), les Conditions, partie 4, et le contrat changent ensemble.
-- **Quand la version de la fiche `13` est en ligne** : faire ajouter la clé `observation` à la fonction publique des tarifs. Jamais avant : une clé inconnue fait garder au site les
-  prix du dépôt.
 - **Le jour où la règle des visites change** : la phrase des Conditions suit toute seule, leur date de version non. La changer aussi.
-- **Le jour où l'application permet de demander un cours individuel à l'inscription** : passer `demande_individuel` à `inscription` dans
-  `content/direction.json`, et changer dans le même lot la phrase près des boutons.
 - **Le jour où la direction ouvre plusieurs mois** (réglage « Mois payables en une fois ») : la page Tarifs affiche les remises d'elle-même, et les tests passent
   (essayé le 24/12 avec une base simulée).
 - **Le jour où les cinq livres existent en anglais** : corriger la phrase sur leur langue dans les cinq fichiers et dans `tests/test_livres_de_classe.py`.

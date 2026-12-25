@@ -46,11 +46,13 @@ export const PRECISIONS_EN: Precisions = {
 
 /// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
 export const MOTIF_ANNULATION_EN: MotsMotifAnnulation = {
-  accesSuspenduEnseignant: 'No student in the class could enter (access suspended): no replacement and no postponement.',
-  accesSuspenduFamille: 'Access to this class was suspended: no replacement and no postponement.',
-  aucunEleve: 'The class had no students: no replacement and no postponement.',
+  accesSuspenduEnseignant: 'No student could enter (access suspended): no replacement and no postponement.',
+  accesSuspenduFamille: 'Access to the lessons was suspended: no replacement and no postponement.',
+  aucunEleve: 'No student was enrolled: no replacement and no postponement.',
   classeFermee: 'The class is closed.',
   classeFermeeAvec: (m) => `The class is closed: “${m}”.`,
+  coursArrete: 'The private lessons have ended.',
+  coursArreteAvec: (m) => `The private lessons have ended: “${m}”.`,
   libre: (m) => `Reason: “${m}”.`,
   suite: 'The full reason is in the app.',
   lireLaSuite: 'Read more',
@@ -135,7 +137,11 @@ const MODELES: Record<string, Fabrique> = {
   demande_presentation: (d) => avis(d, 'An introduction request has been received', 'Introduction request received',
     'An introduction request has been received. It is waiting for you in the app.',
     'Open the request', '/tuteur/demandes'),
-  classe_validee: (d) => avis(d, 'Your class is ready', 'Your class is ready',
+  classe_validee: (d) => d.format === 'individuel'
+    ? avis(d, 'Your private lessons are ready', 'Your private lessons are ready',
+      'We have found a teacher, and your private lessons are ready. The teacher’s name and the schedule are in the app.',
+      'View the lessons', '/tuteur/demandes')
+    : avis(d, 'Your class is ready', 'Your class is ready',
     'The class matching your request is ready. You will be notified at each next step.',
     'View the class', '/tuteur/demandes'),
   // SUIVI-ATTENTE (12/11/2026) : courriel de l'enseignant a l'affectation.
@@ -163,24 +169,31 @@ const MODELES: Record<string, Fabrique> = {
   premier_cours_demain: (d) => {
     const P = PRECISIONS_EN
     if (d.portee === 'soi') {
-      return avis(d, 'Your first class is tomorrow', 'Your first class is tomorrow',
-        avec('It is tomorrow: your first class.', precisions(d, P, { premiere: true })) + ' Remember to sign in a few minutes early from the app.',
-        'See my class', '/eleve')
+      return avis(d, 'Your first lesson is tomorrow', 'Your first lesson is tomorrow',
+        avec('It is tomorrow: your first lesson.', precisions(d, P, { premiere: true })) + ' Remember to sign in a few minutes early from the app.',
+        d.format === 'individuel' ? 'See my lessons' : 'See my class', '/eleve')
     }
-    return avis(d, 'The first class is tomorrow', 'The first class is tomorrow',
-      avec('It is tomorrow: the first class.', precisions(d, P, { premiere: true })) + ' Remember to sign in a few minutes early from the app.',
-      'See the class', '/tuteur')
+    return avis(d, 'The first lesson is tomorrow', 'The first lesson is tomorrow',
+      avec('It is tomorrow: the first lesson.', precisions(d, P, { premiere: true })) + ' Remember to sign in a few minutes early from the app.',
+      d.format === 'individuel' ? 'See the lessons' : 'See the class', '/tuteur')
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_EN
+    // Un cours individuel n'a pas de nom de classe a dire.
+    const seul = d.format === 'individuel'
+    const dit = precisions(seul ? { ...d, classe: undefined } : d, P, { premiere: true })
     if (d.portee === 'soi') {
-      return avis(d, 'Everything is ready for your first class', 'Everything is ready',
-        avec('Everything is ready: your class, your teacher and your schedule are confirmed.', precisions(d, P, { premiere: true }))
+      return avis(d, seul ? 'Everything is ready for your first lesson' : 'Everything is ready for your first class', 'Everything is ready',
+        avec(seul
+          ? 'Everything is ready: your private lessons, your teacher and your schedule are confirmed.'
+          : 'Everything is ready: your class, your teacher and your schedule are confirmed.', dit)
           + ' You can follow it in the app.',
         'See the tracking', '/eleve')
     }
-    return avis(d, 'Everything is ready for the first class', 'Everything is ready',
-      avec('Everything is ready: the class, the teacher and the schedule are confirmed.', precisions(d, P, { premiere: true }))
+    return avis(d, seul ? 'Everything is ready for the first lesson' : 'Everything is ready for the first class', 'Everything is ready',
+      avec(seul
+          ? 'Everything is ready: the private lessons, the teacher and the schedule are confirmed.'
+          : 'Everything is ready: the class, the teacher and the schedule are confirmed.', dit)
         + ' You can follow it in the app.',
       'See the tracking', '/tuteur/demandes')
   },
@@ -236,6 +249,11 @@ const MODELES: Record<string, Fabrique> = {
       return avis(d, 'The time of your class changes', 'The time of your class changes', annonce,
         'View my schedule', '/tuteur')
     }
+    if (d.format === 'individuel') {
+      return avis(d, 'The time of the private lessons is changing', 'The time of the private lessons is changing',
+        'The time of the private lessons is changing. The new time is in the app.',
+        'View the new schedule', '/tuteur')
+    }
     return avis(d, 'The class schedule is changing', 'The class schedule is changing',
       'The class schedule is changing. The new schedule is in the app.',
       'View the new schedule', '/tuteur')
@@ -243,7 +261,7 @@ const MODELES: Record<string, Fabrique> = {
   seance_annulee: (d) => {
     const quand = quandSeance(d, 'en-GB', 'at')
     return avecMotifAnnulation(avis(d, 'A session is cancelled', 'A session is cancelled',
-      avec(quand ? `The session of ${quand} is cancelled.` : 'A class session is cancelled.', precisions(d, PRECISIONS_EN)),
+      avec(quand ? `The session of ${quand} is cancelled.` : d.format === 'individuel' ? 'A session is cancelled.' : 'A class session is cancelled.', precisions(d, PRECISIONS_EN)),
       'View the schedule', '/tuteur'), d, MOTIF_ANNULATION_EN, '/tuteur')
   },
   seance_deplacee: (d) => {

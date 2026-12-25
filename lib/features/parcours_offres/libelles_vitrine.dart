@@ -130,6 +130,7 @@ String phraseRefus(
   RefusChoixVitrine.fuseauInconnu => t.vitrine.prerequis.fuseau,
   RefusChoixVitrine.langueInconnue => t.vitrine.refus.langueInconnue,
   RefusChoixVitrine.creneauManquant => t.vitrine.refus.creneauManquant,
+  RefusChoixVitrine.offreChangee => t.choixCours.offreChangee,
   RefusChoixVitrine.cartePerimee => t.vitrine.refus.cartePerimee,
   RefusChoixVitrine.placePrise => t.vitrine.refus.placePrise,
   RefusChoixVitrine.demandeEnCours => t.vitrine.refus.demandeEnCours,

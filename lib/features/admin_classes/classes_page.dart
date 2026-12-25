@@ -30,6 +30,7 @@ import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/tc_horloge/creneau_chez_moi.dart' show nomFuseauClasse;
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
@@ -48,7 +49,9 @@ import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pied_de_liste.dart';
+import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/puce_filtre_actif.dart';
+import '../../core/widgets/rangee_commandes.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
@@ -582,6 +585,8 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     return SelecteurSection<VueClasses>(
       key: const ValueKey<String>('classes-vues'),
       libelle: t.ge.classes.vues,
+      menuAuContenu: !_telephone,
+      epouseSegments: !_telephone,
       valeur: _vue,
       onChange: choisir,
       sections: <Segment<VueClasses>>[
@@ -627,6 +632,9 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     onPress: () => ouvrirReglagesClasses(context),
   );
 
+  /// Au telephone seulement : la page garde sa colonne et son bouton flottant.
+  bool get _telephone => AppGabarit.de(context) == Gabarit.mobile;
+
   Widget _boutonCreer() => ActionPrincipale(
     key: ClassesPage.cleCreer,
     libelle: t.ge.classes.creer,
@@ -649,37 +657,57 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       enPanneau: true,
       filtres: _menus(facettes),
     );
+    // Sous le bureau, la rangee de filtres de la liste : trois puces au plus,
+    // puis « Plus ».
+    final RangeeFiltres rangee = RangeeFiltres(
+      key: const ValueKey<String>('classes-filtres-rangee'),
+      filtres: _menus(facettes),
+    );
+    final Widget? reglages = _peutRegler
+        ? LienFleche(
+            key: ClassesPage.cleReglages,
+            libelle: t.ge.classes.reglages.action,
+            alignerEnDebut: true,
+            onPress: () => ouvrirReglagesClasses(context),
+          )
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (!bureau) ...<Widget>[
-          if (!_horaire) ...<Widget>[_champRecherche(), Ecart.vMd],
-          _presentations(),
-          Ecart.vMd,
-          if (aVues) ...<Widget>[_vues(false, compteurs), Ecart.vMd],
-          // Au telephone, la rangee de filtres de la liste : trois puces au
-          // plus, puis « Plus » ; le panneau est celui du bureau.
-          RangeeFiltres(
-            key: const ValueKey<String>('classes-filtres-rangee'),
-            filtres: _menus(facettes),
-          ),
-          Ecart.vMd,
+          if (_telephone) ...<Widget>[
+            if (!_horaire) ...<Widget>[_champRecherche(), Ecart.vMd],
+            _presentations(),
+            Ecart.vMd,
+            if (aVues) ...<Widget>[_vues(false, compteurs), Ecart.vMd],
+            rangee,
+            Ecart.vMd,
+          ] else ...<Widget>[
+            RangeeCommandes(
+              recherche: _horaire ? null : _champRecherche(),
+              largeurMinRecherche: ChampRecherche.largeurMinimale(
+                context,
+                t.admin.groupes.liste.rechercheLibelle,
+                aide: t.ge.classes.rechercheAide,
+              ),
+              actions: <Widget>[_presentations()],
+            ),
+            Ecart.vMd,
+            RangeeCommandes(
+              vues: aVues ? _vues(false, compteurs) : null,
+              filtres: rangee,
+              actions: <Widget>[?reglages],
+            ),
+            Ecart.vMd,
+          ],
           if (actifs.isNotEmpty) ...<Widget>[
             FiltresActifs(filtres: actifs, onToutEffacer: _toutEffacer),
             Ecart.vMd,
           ],
           // Au telephone, « Reglages des classes » en lien, sous les filtres.
-          if (_peutRegler) ...<Widget>[
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: LienFleche(
-                key: ClassesPage.cleReglages,
-                libelle: t.ge.classes.reglages.action,
-                alignerEnDebut: true,
-                onPress: () => ouvrirReglagesClasses(context),
-              ),
-            ),
+          if (_telephone && reglages != null) ...<Widget>[
+            Align(alignment: AlignmentDirectional.centerStart, child: reglages),
             Ecart.vMd,
           ],
         ] else ...<Widget>[
@@ -719,8 +747,10 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     final Widget page = _horaire
         ? _pageHoraire(context, bureau)
         : _pageListe(context, bureau);
-    if (bureau) return page;
-    // Au telephone, « Creer une classe » flotte en bas, au bord de fin.
+    // Des la tablette, « Creer une classe » est dans la tete de la page : son
+    // bouton flottant couvrait le menu d'une ligne.
+    if (!_telephone) return page;
+    // Au telephone, il flotte en bas, au bord de fin.
     return Stack(
       children: <Widget>[
         page,
@@ -779,8 +809,8 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       _boutonFiltres(retenus),
       if (_peutRegler) _boutonReglages(),
       _boutonProjection(),
-      _boutonCreer(),
     ],
+    if (!_telephone) _boutonCreer(),
   ];
 
   /// La largeur de la recherche, sur sa ligne avec le choix de presentation.
@@ -1055,7 +1085,7 @@ class _Tableau extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           const MentionHeures(),
-          if (!bureau)
+          if (AppGabarit.de(context) == Gabarit.mobile)
             const SizedBox(height: AppTouchTarget.standard + AppSpacing.lg),
         ],
       ),
@@ -1081,17 +1111,22 @@ class _Tableau extends ConsumerWidget {
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.classe,
           role: RoleColonne.identifiante,
-          flex: bureau ? 6 : 3,
+          flex: 310,
+          // Le cercle, « Khadija » et « Active » sur une ligne.
+          largeurMin: 200,
+          // Sur une tablette, « Garçons · Mercredi 18:00 · Heure de La Mecque :
+          // 20:00 · 3 / 5 · Français » sur une ligne.
+          partTablette: 16,
           texte: nomDeClasse,
-          // Au bureau : le cercle, le nom, la phase a cote. « Sans enseignant »
-          // n'y est pas redit, la colonne Enseignant le dit deja. A cote du
-          // nom, cette pastille debordait la colonne a 1280 et 1366 ; sous le
-          // nom, elle grandissait chaque ligne.
+          // Au bureau : le cercle, le nom, la phase a cote, ou dessous quand
+          // les deux ne tiennent pas. « Sans enseignant » n'y est pas redit, la
+          // colonne Enseignant le dit deja.
           rendu: bureau
               ? (BuildContext _, LigneClasse c) => AvatarNom.enLigne(
                   prenom: c.libelle,
                   nom: nomDeClasse(c),
                   diametre: AppAvatar.petit,
+                  finSousLeNom: true,
                   fin: _phaseDiteParEnseignant(c)
                       ? null
                       : PastillePhase(phase: c.phase),
@@ -1100,18 +1135,26 @@ class _Tableau extends ConsumerWidget {
         ),
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.public,
-          flex: 2,
+          flex: 70,
+          // « Hommes ».
+          largeurMin: 65.5,
           texte: libellePublicClasse,
         ),
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.horaire,
-          flex: 5,
+          flex: 160,
+          // « Dimanche 19:00 · Heure de La Mecque : 21:00 » sur deux lignes.
+          largeurMin: 150,
           texte: (LigneClasse c) =>
               c.fermee ? (c.motifFin ?? '') : horaireDeClasse(c, fuseaux),
         ),
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.enseignant,
-          flex: 3,
+          flex: 150,
+          // « Sans enseignant » : un mot par ligne au plus etroit, une seule
+          // ligne des que la place le permet.
+          largeurMin: 116,
+          partTablette: 6,
           texte: (LigneClasse c) => c.fermee
               ? ''
               : (nomEnseignantClasse(c) ?? t.ge.classes.sansEnseignant),
@@ -1133,7 +1176,8 @@ class _Tableau extends ConsumerWidget {
         ),
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.eleves,
-          flex: 2,
+          flex: 56,
+          largeurMin: 50,
           tabulaire: true,
           texte: (LigneClasse c) =>
               c.fermee ? '' : '${c.effectif} / ${c.capacite}',
@@ -1156,14 +1200,18 @@ class _Tableau extends ConsumerWidget {
         ),
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.langue,
-          flex: 2,
+          flex: 66,
+          // « Français ».
+          largeurMin: 61,
           texte: (LigneClasse c) =>
               c.langue?.nom ?? (c.fermee ? '' : t.ge.classes.langueAPoser),
         ),
         ColonneDonnees<LigneClasse>(
           titre: t.ge.classes.col.signaux,
           role: RoleColonne.aPart,
-          flex: 7,
+          flex: 216,
+          largeurMin: 142,
+          partTablette: 7,
           texte: (LigneClasse c) =>
               signauxDeClasse(c).map((SignalDit s) => s.libelle).join(', '),
           rendu: (BuildContext _, LigneClasse c) =>
@@ -1184,8 +1232,14 @@ class _Grille extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final fuseaux = fuseauxDesLignes(ref, lignes);
-    return GrilleAdaptative(
-      cartes: <Widget>[
+    final bool bureau = DataCollection.enTableau(context);
+    return GrilleCartes(
+      // Deux cartes par rangee sur une tablette, debout comprise ; l'ordinateur
+      // garde ses cartes de 360 au moins.
+      largeurMinimale: bureau ? 360 : AppGabarit.largeurMinCarte,
+      colonnesMax: bureau ? 4 : 2,
+      suitTexte: !bureau,
+      children: <Widget>[
         for (final LigneClasse c in lignes)
           CarteClasse(
             key: ClassesPage.cleLigne(c.id),

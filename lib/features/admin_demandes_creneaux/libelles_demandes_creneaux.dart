@@ -80,6 +80,7 @@ String langueEnMots(String? code, List<LangueCours> lues) =>
 /// D'ou vient la demande, dans la langue de l'ecran (le serveur ne rend ses
 /// mots qu'en francais : ils ne servent que pour une source inconnue).
 String sourceEnMots(LigneDemandeCreneau l) => switch (l.source) {
+  _ when l.individuel != null => t.choixCours.individuel,
   'personnalisee' => t.cy.sources.personnalisee,
   'offre' => t.cy.sources.offre,
   'classe' => t.cy.sources.classe,
@@ -162,6 +163,7 @@ String filtreEnMots(FiltreEtatDemandes f) => switch (f) {
   FiltreEtatDemandes.priseEnCharge => t.cy.etats.priseEnCharge,
   FiltreEtatDemandes.contreProposee => t.cy.etats.contreProposee,
   FiltreEtatDemandes.vivantes => t.cy.etats.vivantes,
+  FiltreEtatDemandes.individuelles => t.cy.individuel.filtre,
   FiltreEtatDemandes.placee => t.cy.etats.placee,
   FiltreEtatDemandes.fermee => t.cy.etats.fermee,
   FiltreEtatDemandes.toutes => t.cy.etats.toutes,

@@ -27,13 +27,17 @@ import '../../core/appairage/service_appairage.dart';
 import '../../core/attente_classe/modele_attente.dart';
 import '../../core/communications/visibilite_onglet.dart';
 import '../../core/domain/enums.dart' show CameraPolicy, InterfaceMode;
+import '../../core/finance/format_montant.dart';
+import '../../core/finance/tarifs_publics.dart';
 import '../../core/foyer/selection_eleve.dart';
 import '../../core/i18n/elision.dart';
+import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/magasin/version_magasin.dart';
 import '../../core/mesure/entonnoir.dart';
+import '../../core/offres/format_cours.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/offres/port_vitrine.dart';
 import '../../core/offres/service_offres.dart';
@@ -57,6 +61,7 @@ import '../../core/widgets/page_parcours.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
+import '../cours_individuel/cartes_choix_cours.dart';
 import '../foyer/photo_eleve.dart';
 import '../nos_enseignants/ligne_nos_enseignants.dart';
 import 'brouillon_vitrine.dart';
@@ -164,6 +169,34 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     unawaited(_retourVue?.cancel());
     super.dispose();
   }
+
+  /// Le cours individuel est propose quand son offre et sa demande sont
+  /// ouvertes sur ce serveur.
+  OffreIndividuelle? get _offre => ref.read(portFormatCoursProvider) == null
+      ? null
+      : ref.read(offreDesCoursProvider).value?.individuel;
+
+  /// Le choix en cours : celui fait ici, sinon celui de l'inscription.
+  bool _individuel(BrouillonVitrine b) =>
+      _offre != null &&
+      (b.format ??
+              ref.read(formatsFoyerProvider).value?[widget.eleveId]?.format) ==
+          FormatCours.individuel;
+
+  /// Vrai quand personne n'a encore choisi entre la classe et le cours
+  /// individuel : la question se pose avant les jours, sans rien retenir
+  /// d'avance (pilote, 24/12/2026).
+  bool _aDemander(BrouillonVitrine b) =>
+      _offre != null &&
+      b.format == null &&
+      ref.read(formatsFoyerProvider).value?[widget.eleveId]?.aChoisi == false;
+
+  /// Ce qui est touche sur cette question, avant « Continuer ».
+  FormatCours? _touche;
+
+  /// Les jours a choisir : trois pour une classe, ceux du reglage sinon.
+  int _nbJours(BrouillonVitrine b) =>
+      _individuel(b) ? _offre!.seancesParSemaine : 3;
 
   CleVitrine _cleVoeu(BrouillonVitrine b) => CleVitrine(
     eleveId: widget.eleveId,
@@ -288,14 +321,15 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
   /// Un jour touche s'ajoute (dans l'ordre du choix) ou se retire ; jamais de
   /// passage automatique : « Continuer » avance.
   void _basculerJour(Set<String> valeurs) => _changer((BrouillonVitrine b) {
+    final int n = _nbJours(b);
     final List<int> jours = <int>[
       for (final int j in b.jours)
         if (valeurs.contains('$j')) j,
       for (final String v in valeurs)
         if (!b.jours.contains(int.parse(v)) &&
-            b.jours.where((int j) => valeurs.contains('$j')).length < 3)
+            b.jours.where((int j) => valeurs.contains('$j')).length < n)
           int.parse(v),
-    ].take(3).toList();
+    ].take(n).toList();
     return b.copie(jours: jours, choisie: null, curseurs: const <String>[]);
   });
 
@@ -321,25 +355,133 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     }
   }
 
+  /// Retient le choix. Il se voit tout de suite ; la demande envoyee ensuite
+  /// le porte de toute facon, un echec ici ne bloque donc rien.
+  void _choisirFormat(FormatCours f) {
+    _changer((BrouillonVitrine b) {
+      final BrouillonVitrine c = b.copie(
+        format: f,
+        choisie: null,
+        curseurs: const <String>[],
+        cle: const Uuid().v4(),
+        pile: const <EtapeVitrine>[EtapeVitrine.jours],
+      );
+      return c.copie(jours: c.jours.take(_nbJours(c)).toList());
+    });
+    final PortFormatCours? port = ref.read(portFormatCoursProvider);
+    if (port == null) return;
+    unawaited(
+      port
+          .choisir(eleveId: widget.eleveId, format: f)
+          .then<void>((_) {
+            if (mounted) ref.invalidate(formatsFoyerProvider);
+          })
+          .catchError((Object _) {}),
+    );
+  }
+
+  /// Envoie la place choisie.
   Future<void> _envoyer(CarteVitrine carte, String prenom) async {
     final PortVitrine? port = ref.read(portVitrineProvider);
-    if (port == null || _envoi) return;
+    if (port == null) return;
+    await _envoyerChoix(
+      () => port.choisir(
+        eleveId: widget.eleveId,
+        carte: carte.jeton,
+        fuseau: widget.fuseau,
+        cle: _b.cle,
+      ),
+      prenom,
+    );
+  }
+
+  /// Envoie la demande individuelle.
+  Future<void> _demander(VoeuVitrine voeu, String prenom) async {
+    final PortFormatCours? port = ref.read(portFormatCoursProvider);
+    final OffreIndividuelle? offre = _offre;
+    if (port == null || offre == null) return;
+    await _envoyerChoix(
+      () => port.demander(
+        eleveId: widget.eleveId,
+        fuseau: widget.fuseau,
+        cle: _b.cle,
+        voeu: voeu,
+        lue: (
+          dureeMinutes: offre.dureeMinutes,
+          seancesSemaine: offre.seancesParSemaine,
+          prixMineur: VersionMagasin.active
+              ? null
+              : offre.prix.pour(adulte: _adulte).mineur,
+          accorde:
+              VersionMagasin.active || !ref.read(formatsFoyerProvider).hasValue
+              ? null
+              : (
+                  mineur: _accorde?.individuel.mineur,
+                  fin: _accorde?.dernierMois,
+                ),
+        ),
+      ),
+      prenom,
+    );
+  }
+
+  bool get _adulte => _sujet?.typePublic == 'adulte';
+
+  /// L'offre a change depuis la lecture : relire, dire ce qui a change, et
+  /// laisser la famille confirmer. Un autre nombre de seances la ramene a ses
+  /// jours.
+  Future<String> _relireOffre() async {
+    final OffreIndividuelle? avant = _offre;
+    final PrixAccorde? accordAvant = _accorde;
+    ref
+      ..invalidate(offreDesCoursProvider)
+      ..invalidate(formatsFoyerProvider);
+    final OffreIndividuelle? apres = (await ref.read(
+      offreDesCoursProvider.future,
+    )).individuel;
+    // Le prix accorde aussi : la phrase dit ce qui a change, jamais d'apres
+    // l'ancienne lecture.
+    await ref.read(formatsFoyerProvider.future);
+    if (!mounted) return '';
+    final int n = apres?.seancesParSemaine ?? 3;
+    final bool memesSeances = apres != null && avant?.seancesParSemaine == n;
+    _changer(
+      (BrouillonVitrine b) => b.copie(
+        cle: const Uuid().v4(),
+        jours: b.jours.take(n).toList(),
+        pile: memesSeances ? null : const <EtapeVitrine>[EtapeVitrine.jours],
+      ),
+    );
+    if (memesSeances &&
+        apres.dureeMinutes == avant?.dureeMinutes &&
+        accordAvant == null &&
+        _accorde == null &&
+        !VersionMagasin.active) {
+      return t.choixCours.prixChange(
+        prix: formaterMontant(apres.prix.pour(adulte: _adulte)),
+      );
+    }
+    return t.choixCours.offreChangee;
+  }
+
+  Future<void> _envoyerChoix(
+    Future<ChoixVitrine> Function() envoyer,
+    String prenom,
+  ) async {
+    if (_envoi) return;
     setState(() {
       _envoi = true;
       _erreur = null;
     });
     try {
-      final ChoixVitrine choix = await port.choisir(
-        eleveId: widget.eleveId,
-        carte: carte.jeton,
-        fuseau: widget.fuseau,
-        cle: _b.cle,
-      );
+      final ChoixVitrine choix = await envoyer();
       if (!mounted) return;
       if (choix.reussi) {
         // Une place est choisie (aucune donnee de l'eleve).
         ref.read(portEntonnoirProvider).noter(EtapesEntonnoir.creneauChoisi);
-        ref.invalidate(parcoursFoyerProvider);
+        ref
+          ..invalidate(parcoursFoyerProvider)
+          ..invalidate(formatsFoyerProvider);
         // La demande envoyee s'ouvre tout de suite sur son suivi ; la page «
         // Demande envoyee » ne sert que de repli.
         final SuiviAttente? suivi = await _lireSuivi();
@@ -363,7 +505,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         return;
       }
       final RefusChoixVitrine refus = choix.refus!;
-      final String phrase = phraseRefus(refus, prenom, soi: widget.soi);
+      String phrase = phraseRefus(refus, prenom, soi: widget.soi);
       switch (refus) {
         case RefusChoixVitrine.cartePerimee ||
             RefusChoixVitrine.placePrise ||
@@ -387,6 +529,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
               ],
             ),
           );
+        case RefusChoixVitrine.offreChangee:
+          phrase = await _relireOffre();
+          if (!mounted) return;
         case RefusChoixVitrine.photoManquante:
           _changer(
             (BrouillonVitrine b) => b.copie(
@@ -412,13 +557,24 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         ref.watch(brouillonsVitrineProvider)[widget.eleveId] ?? _vide;
     final AsyncValue<PageVitrine> base = ref.watch(vitrineProvider(_cleBase));
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
+    // Lus par [_individuel] : le parcours suit le choix.
+    ref
+      ..watch(offreDesCoursProvider)
+      ..watch(formatsFoyerProvider);
     _suivi = ref
         .watch(suivisAttenteProvider)
         .value
         ?.where((SuiviAttente s) => s.eleveId == widget.eleveId && !s.close)
         .firstOrNull;
 
-    if (!base.hasValue) {
+    // Les choix du foyer et l'offre d'abord : sinon la page des jours
+    // paraitrait, puis ferait place a la question.
+    bool premiereLecture(AsyncValue<Object?> v) => v.isLoading && !v.hasValue;
+    final bool choixALire =
+        ref.read(portFormatCoursProvider) != null &&
+        (premiereLecture(ref.read(formatsFoyerProvider)) ||
+            premiereLecture(ref.read(offreDesCoursProvider)));
+    if (!base.hasValue || choixALire) {
       return _pageEtat(
         base.hasError && !base.isLoading
             ? _etatErreur(base.error!, horsLigne, _cleBase)
@@ -471,7 +627,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         EtapeVitrine.genre,
       EtapeVitrine.jours,
       EtapeVitrine.heure,
-      EtapeVitrine.places,
+      if (!_individuel(b)) EtapeVitrine.places,
       if (b.pile.contains(EtapeVitrine.photo) ||
           (sujet.prerequis.contains(PrerequisVitrine.photoManquante) &&
               eleve?.cleAvatar == null))
@@ -483,6 +639,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       EtapeVitrine.recherche ||
       EtapeVitrine.autres => numerotees.indexOf(EtapeVitrine.places) + 1,
       EtapeVitrine.envoyee => total,
+      EtapeVitrine.format => numerotees.indexOf(EtapeVitrine.jours) + 1,
       _ => numerotees.indexOf(e) + 1,
     };
     final EtapeVitrine courante = b.courante ?? EtapeVitrine.jours;
@@ -501,6 +658,8 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
       key: ValueKey<String>('vitrine-etape-${courante.name}'),
       child: switch (courante) {
         EtapeVitrine.genre => _pageGenre(ctx),
+        EtapeVitrine.format => _pageFormat(ctx),
+        EtapeVitrine.jours when _aDemander(b) => _pageChoix(ctx),
         EtapeVitrine.jours => _pageJours(ctx),
         EtapeVitrine.heure => _pageHeure(ctx),
         EtapeVitrine.recherche => _pageRecherche(ctx),
@@ -607,26 +766,144 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
 
   // --- 2. Les trois jours, un par un ----------------------------------------
 
+  SujetCours _sujetCours(_Contexte c) => SujetCours(
+    prenom: c.soi ? null : c.prenom,
+    feminin: c.b.genre == 'female',
+    adulte: c.sujet.typePublic == 'adulte',
+    accorde: _accorde,
+  );
+
+  /// Le prix que la direction a accorde a l'eleve, s'il en a un.
+  PrixAccorde? get _accorde =>
+      ref.read(formatsFoyerProvider).value?[widget.eleveId]?.accorde;
+
+  /// Pas encore choisi : les deux cours, la classe en premier, aucun retenu.
+  Widget _pageChoix(_Contexte c) {
+    final x = t.choixCours;
+    void toucher(FormatCours f) => setState(() => _touche = f);
+    final Widget classe = CarteEnClasse(
+      sujet: _sujetCours(c),
+      retenue: _touche == FormatCours.classe,
+      onChoisir: () => toucher(FormatCours.classe),
+    );
+    final Widget individuel = CarteSurDemande(
+      sujet: _sujetCours(c),
+      retenue: _touche == FormatCours.individuel,
+      onChoisir: () => toucher(FormatCours.individuel),
+    );
+    return PageParcours(
+      numero: c.numero,
+      actionFixe: true,
+      total: c.total,
+      question: c.soi
+          ? x.titreMoi
+          : x.titre(dePrenom: isolerSens(deDevant(c.prenom))),
+      libelleAction: t.commun.continuer,
+      onAction: switch (_touche) {
+        null => null,
+        FormatCours.classe => () => _choisirFormat(FormatCours.classe),
+        // Ce qu'il faut savoir avant de demander, puis « Demander ».
+        FormatCours.individuel => () => _aller(EtapeVitrine.format),
+      },
+      pourquoiInactif: x.aChoisir,
+      onRetour: _retour,
+      onQuitter: _quitter,
+      enfant: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints place) =>
+            place.maxWidth < 560 * MediaQuery.textScalerOf(context).scale(1)
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[classe, Ecart.vMd, individuel],
+              )
+            : IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Expanded(child: classe),
+                    Ecart.hMd,
+                    Expanded(child: individuel),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+
+  /// « Changer » : la classe, ou le cours individuel sur demande.
+  Widget _pageFormat(_Contexte c) {
+    final x = t.choixCours;
+    final bool individuel = _individuel(c.b);
+    return PageParcours(
+      numero: c.numero,
+      actionFixe: true,
+      total: c.total,
+      question: c.soi
+          ? x.titreMoi
+          : x.titre(dePrenom: isolerSens(deDevant(c.prenom))),
+      libelleAction: individuel ? x.rester : x.demander,
+      onAction: () => _choisirFormat(
+        individuel ? FormatCours.classe : FormatCours.individuel,
+      ),
+      onRetour: _retour,
+      onQuitter: _quitter,
+      enfant: individuel
+          ? CarteEnClasse(sujet: _sujetCours(c), retenue: false)
+          : FaitsCoursIndividuel(sujet: _sujetCours(c)),
+    );
+  }
+
+  /// Le choix en cours, en tete des jours, et « Changer ». Rien tant que le
+  /// cours individuel n'est pas propose ici.
+  Widget _rappelFormat(_Contexte c) => Padding(
+    padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+    child: Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            _individuel(c.b) ? t.choixCours.individuel : t.choixCours.enClasse,
+            key: const ValueKey<String>('vitrine-format'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
+        LienFleche(
+          key: const ValueKey<String>('vitrine-format-changer'),
+          libelle: _individuel(c.b)
+              ? t.choixCours.rester
+              : t.choixCours.demander,
+          onPress: () => _aller(EtapeVitrine.format),
+        ),
+      ],
+    ),
+  );
+
   Widget _pageJours(_Contexte c) {
     final List<int> jours = c.b.jours;
-    final int reste = 3 - jours.length;
+    final bool individuel = _individuel(c.b);
+    final int attendus = _nbJours(c.b);
+    final int reste = attendus - jours.length;
     final TextTheme textes = Theme.of(context).textTheme;
     return PageParcours(
       numero: c.numero,
       actionFixe: true,
       total: c.total,
-      question: t.vitrine.jours1,
-      explication: c.soi
+      question: individuel
+          ? t.choixCours.vosJoursQuestion(n: attendus)
+          : t.vitrine.jours1,
+      explication: individuel
+          ? t.choixCours.vosJoursRaison
+          : c.soi
           ? t.vitrine.joursRaisonSoi
           : t.vitrine.joursRaison(prenom: c.prenom),
       libelleAction: t.commun.continuer,
       onAction: reste == 0 ? () => _aller(EtapeVitrine.heure) : null,
+      souscription: _message(),
       pourquoiInactif: t.vitrine.joursAttente(n: reste),
       onRetour: _retour,
       onQuitter: _quitter,
       enfant: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (_offre != null) _rappelFormat(c),
           if (jours.isNotEmpty) ...<Widget>[
             Semantics(
               liveRegion: true,
@@ -657,7 +934,9 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
                   valeur: '$j',
                   libelle: libelleJourVitrine(j),
                   disponible: reste > 0 || jours.contains(j),
-                  raisonIndisponible: t.vitrine.joursMax,
+                  raisonIndisponible: individuel
+                      ? t.choixCours.joursMax(n: attendus)
+                      : t.vitrine.joursMax,
                   cle: ValueKey<String>('vitrine-jour-$j'),
                 ),
             ],
@@ -678,9 +957,11 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
     explication: t.vitrine.heureRaison(
       deVille: deDevant(villeDuFuseauLibelle(widget.fuseau)),
     ),
-    libelleAction: t.vitrine.chercher,
+    libelleAction: _individuel(c.b) ? t.commun.continuer : t.vitrine.chercher,
     onAction: c.b.heure == null
         ? null
+        : _individuel(c.b)
+        ? () => _apresChoix(c.sujet, c.eleve)
         : () => _changer(
             (BrouillonVitrine b) => b.copie(
               choisie: null,
@@ -852,6 +1133,7 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
             choisie: choisie?.jeton,
             tranche: widget.tranche,
             adulte: c.sujet.typePublic == 'adulte',
+            accorde: _accorde,
             onChoisir: (CarteVitrine k) =>
                 _changer((BrouillonVitrine b) => b.copie(choisie: k)),
             ouvrirEnseignants: _ouvrirEnseignants,
@@ -1058,7 +1340,76 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
 
   // --- 7. Verifier et envoyer ------------------------------------------------
 
+  Widget _pageVerifierIndividuel(_Contexte c) {
+    final x = t.choixCours;
+    final OffreIndividuelle? o = _offre;
+    final VoeuVitrine? voeu = c.b.voeu(widget.fuseau, attendus: _nbJours(c.b));
+    final String? langue = nomLangueVitrine(
+      widget.langue,
+      ref.watch(languesCoursProvider).value ?? const <LangueCours>[],
+    );
+    return PageParcours(
+      numero: c.numero,
+      actionFixe: true,
+      total: c.total,
+      question: t.vitrine.verifierQuestion,
+      explication: x.chercheDetail,
+      libelleAction: t.vitrine.envoyer,
+      onAction: voeu == null || o == null || c.horsLigne
+          ? null
+          : () => unawaited(_demander(voeu, c.prenom)),
+      pourquoiInactif: c.horsLigne
+          ? t.vitrine.attenteReseau
+          : t.vitrine.heureAttente,
+      enCours: _envoi,
+      onRetour: _retour,
+      onQuitter: _quitter,
+      souscription: _message(),
+      enfant: CarteLignes(
+        key: const ValueKey<String>('vitrine-recap'),
+        lignes: <Widget>[
+          _Ligne(cle: t.vitrine.recapEleve, valeur: c.prenom),
+          _Ligne(cle: x.recapFormat, valeur: x.recapIndividuel),
+          if (voeu != null)
+            _Ligne(
+              cle: t.vitrine.recapCreneau,
+              valeur: t.vitrine.creneauTexte(
+                jours: <String>[
+                  for (final CreneauVoeu v in voeu.creneaux)
+                    libelleJourVitrine(v.jour),
+                ].join(t.vitrine.virgule),
+                heure: libelleHeureVitrine(c.b.heure!, c.b.minute),
+              ),
+            ),
+          if (langue != null)
+            _Ligne(cle: t.vitrine.recapLangue, valeur: langue),
+          if (o != null)
+            _Ligne(
+              cle: x.recapSeances,
+              valeur: x.seances(
+                n: o.seancesParSemaine,
+                minutes: o.dureeMinutes,
+              ),
+            ),
+          if (o != null && !VersionMagasin.active)
+            _Ligne(cle: x.recapPrix, valeur: _prixRecap(c, o)),
+        ],
+      ),
+    );
+  }
+
+  /// Le prix que la famille paiera ; ensuite, le prix public s'il change.
+  String _prixRecap(_Contexte c, OffreIndividuelle o) {
+    final ({String prix, String? ensuite}) p = phrasesPrix(
+      o.prix.pour(adulte: c.sujet.typePublic == 'adulte'),
+      accorde: _accorde,
+      format: FormatCours.individuel,
+    );
+    return <String>[p.prix, ?p.ensuite].join('\n');
+  }
+
   Widget _pageVerifier(_Contexte c) {
+    if (_individuel(c.b)) return _pageVerifierIndividuel(c);
     final CarteVitrine? carte = c.b.choisie;
     final List<LangueCours> lues =
         ref.watch(languesCoursProvider).value ?? const <LangueCours>[];
@@ -1122,8 +1473,12 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         s.etape(n).etat == EtatEtapeAttente.fait;
     final List<(String, bool)> etapes = <(String, bool)>[
       (t.vitrine.suite.recue, true),
-      (t.vitrine.suite.confirmee, fait(3)),
-      (t.vitrine.suite.enseignant, fait(4)),
+      if (_individuel(c.b))
+        (t.choixCours.suiteCree, fait(4))
+      else ...<(String, bool)>[
+        (t.vitrine.suite.confirmee, fait(3)),
+        (t.vitrine.suite.enseignant, fait(4)),
+      ],
       if (!VersionMagasin.active) (t.vitrine.suite.mois, fait(5)),
       (t.vitrine.suite.pret, fait(5)),
     ];
@@ -1178,10 +1533,10 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
               alignerEnDebut: true,
               onPress: () => _changer(
                 (BrouillonVitrine b) => b.copie(
-                  pile: const <EtapeVitrine>[
+                  pile: <EtapeVitrine>[
                     EtapeVitrine.jours,
                     EtapeVitrine.heure,
-                    EtapeVitrine.places,
+                    if (!_individuel(b)) EtapeVitrine.places,
                   ],
                 ),
               ),

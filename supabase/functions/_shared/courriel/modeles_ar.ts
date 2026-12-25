@@ -51,11 +51,13 @@ export const PRECISIONS_AR: Precisions = {
 
 /// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
 export const MOTIF_ANNULATION_AR: MotsMotifAnnulation = {
-  accesSuspenduEnseignant: 'لم يكن بوسع أي طالب في الفصل الدخول (الدخول معلّق): لا بديل ولا تأجيل.',
-  accesSuspenduFamille: 'كان الدخول إلى هذا الفصل معلّقًا: لا بديل ولا تأجيل.',
-  aucunEleve: 'لم يكن في الفصل أي طالب: لا بديل ولا تأجيل.',
+  accesSuspenduEnseignant: 'لم يكن بوسع أي طالب الدخول (الدخول معلّق): لا بديل ولا تأجيل.',
+  accesSuspenduFamille: 'كان الدخول إلى الدروس معلّقًا: لا بديل ولا تأجيل.',
+  aucunEleve: 'لم يكن أي طالب مسجّلًا: لا بديل ولا تأجيل.',
   classeFermee: 'الفصل مغلق.',
   classeFermeeAvec: (m) => `الفصل مغلق: «${m}».`,
+  coursArrete: 'توقفت الدروس الفردية.',
+  coursArreteAvec: (m) => `توقفت الدروس الفردية: «${m}».`,
   libre: (m) => `السبب: «${m}».`,
   suite: 'السبب كاملًا في التطبيق.',
   lireLaSuite: 'اقرأ المزيد',
@@ -247,7 +249,11 @@ const MODELES: Record<string, Fabrique> = {
   demande_presentation: (d) => avis(d, 'وصل طلب تعريفي', 'وصل طلب تعريفي',
     'وصل طلب تعريفي. هو في انتظارك في التطبيق.',
     'فتح الطلب', '/tuteur/demandes'),
-  classe_validee: (d) => avis(d, 'فصلك جاهز', 'فصلك جاهز',
+  classe_validee: (d) => d.format === 'individuel'
+    ? avis(d, 'دروسك الفردية جاهزة', 'دروسك الفردية جاهزة',
+      'وجدنا المعلّم، ودروسك الفردية جاهزة. تجد اسمه والموعد في التطبيق.',
+      'عرض الدروس', '/tuteur/demandes')
+    : avis(d, 'فصلك جاهز', 'فصلك جاهز',
     'الفصل المطابق لطلبك جاهز. سنُعلمك بكل خطوة تالية.',
     'عرض الفصل', '/tuteur/demandes'),
   // SUIVI-ATTENTE (12/11/2026) : courriel de l'enseignant a l'affectation.
@@ -277,22 +283,29 @@ const MODELES: Record<string, Fabrique> = {
     if (d.portee === 'soi') {
       return avis(d, 'حصتك الأولى غدًا', 'حصتك الأولى غدًا',
         avec('غدًا حصتك الأولى.', precisions(d, P, { premiere: true })) + ' احرص على الدخول من التطبيق قبل الموعد ببضع دقائق.',
-        'عرض فصلي', '/eleve')
+        d.format === 'individuel' ? 'عرض دروسي' : 'عرض فصلي', '/eleve')
     }
     return avis(d, 'الحصة الأولى غدًا', 'الحصة الأولى غدًا',
       avec('غدًا الحصة الأولى.', precisions(d, P, { premiere: true })) + ' احرصوا على الدخول من التطبيق قبل الموعد ببضع دقائق.',
-      'عرض الفصل', '/tuteur')
+      d.format === 'individuel' ? 'عرض الدروس' : 'عرض الفصل', '/tuteur')
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_AR
+    // Un cours individuel n'a pas de nom de classe a dire.
+    const seul = d.format === 'individuel'
+    const dit = precisions(seul ? { ...d, classe: undefined } : d, P, { premiere: true })
     if (d.portee === 'soi') {
       return avis(d, 'كل شيء جاهز لحصتك الأولى', 'كل شيء جاهز',
-        avec('كل شيء جاهز: فصلك ومعلمك وموعدك مؤكَّدة.', precisions(d, P, { premiere: true }))
+        avec(seul
+          ? 'كل شيء جاهز: دروسك الفردية ومعلمك وموعدك مؤكَّدة.'
+          : 'كل شيء جاهز: فصلك ومعلمك وموعدك مؤكَّدة.', dit)
           + ' تابع التفاصيل في التطبيق.',
         'عرض المتابعة', '/eleve')
     }
     return avis(d, 'كل شيء جاهز للحصة الأولى', 'كل شيء جاهز',
-      avec('كل شيء جاهز: الفصل والمعلم والموعد مؤكَّدة.', precisions(d, P, { premiere: true }))
+      avec(seul
+          ? 'كل شيء جاهز: الدروس الفردية والمعلم والموعد مؤكَّدة.'
+          : 'كل شيء جاهز: الفصل والمعلم والموعد مؤكَّدة.', dit)
         + ' تابع التفاصيل في التطبيق.',
       'عرض المتابعة', '/tuteur/demandes')
   },
@@ -348,6 +361,11 @@ const MODELES: Record<string, Fabrique> = {
       return avis(d, 'يتغيّر موعد حصتكم', 'يتغيّر موعد حصتكم', annonce,
         'عرض جدولي', '/tuteur')
     }
+    if (d.format === 'individuel') {
+      return avis(d, 'يتغيّر موعد الدروس الفردية', 'يتغيّر موعد الدروس الفردية',
+        'يتغيّر موعد الدروس الفردية. الموعد الجديد في التطبيق.',
+        'عرض الموعد الجديد', '/tuteur')
+    }
     return avis(d, 'يتغيّر موعد الفصل', 'يتغيّر موعد الفصل',
       'يتغيّر موعد الفصل. الموعد الجديد في التطبيق.',
       'عرض الموعد الجديد', '/tuteur')
@@ -355,7 +373,7 @@ const MODELES: Record<string, Fabrique> = {
   seance_annulee: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
     return avecMotifAnnulation(avis(d, 'أُلغيت حصة', 'أُلغيت حصة',
-      avec(quand ? `أُلغيت حصة ${quand}.` : 'أُلغيت إحدى حصص الفصل.', precisions(d, PRECISIONS_AR)),
+      avec(quand ? `أُلغيت حصة ${quand}.` : d.format === 'individuel' ? 'أُلغيت إحدى الحصص.' : 'أُلغيت إحدى حصص الفصل.', precisions(d, PRECISIONS_AR)),
       'عرض الجدول', '/tuteur'), d, MOTIF_ANNULATION_AR, '/tuteur')
   },
   seance_deplacee: (d) => {

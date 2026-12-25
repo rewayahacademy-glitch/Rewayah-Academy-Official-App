@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/accessibilite/port_accueil_accessibilite.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -25,6 +26,7 @@ import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
 import 'package:rewayah_academy/features/acces_finance/acces_finance.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
+import 'package:rewayah_academy/features/accueil_eleve/accueil_accessibilite.dart';
 import 'package:rewayah_academy/features/cartes_eleve/carte_chemin.dart';
 import 'package:rewayah_academy/features/cartes_eleve/carte_rendez_vous.dart';
 
@@ -219,6 +221,42 @@ void main() {
     }
   });
 
+  for (final bool tu in <bool>[true, false]) {
+    testWidgets('l Accueil de l Interface guidee : ${tu ? 'tu' : 'vous'} '
+        'jusque sur le chemin', (WidgetTester tester) async {
+      fixerVueCapture(tester, const Size(390, 1600), 1);
+      await tester.pumpWidget(
+        hoteCapture(
+          AccueilAccessibilite.lu(
+            onVoirClasse: () {},
+            onCoran: () {},
+            onAide: () {},
+          ),
+          surcharges: <Override>[
+            sessionProvider.overrideWith(_Session.new),
+            horsLigneProvider.overrideWith(
+              (Ref _) => Stream<bool>.value(false),
+            ),
+            maProgressionProvider(_soi)
+                .overrideWith((Ref _) async => progressionFactice(validees: 5)),
+            donneesAccueilAccessibiliteProvider.overrideWith(
+              (Ref _) async => DonneesAccueilAccessibilite(
+                prenom: 'Karim',
+                tutoiement: tu,
+                espace: null,
+              ),
+            ),
+          ],
+        ),
+      );
+      for (int i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text(c.tuAsValide(n: 5)), tu ? findsOneWidget : findsNothing);
+      expect(find.text(c.validees(n: 5)), tu ? findsNothing : findsOneWidget);
+    });
+  }
+
   group('le chemin', () {
     testWidgets('l enfant : ses sourates a « tu », et la prochaine a ouvrir', (
       WidgetTester tester,
@@ -295,20 +333,54 @@ void main() {
     }
   });
 
-  test('la page ou l on reprend prend le nom de sa sourate', () {
-    expect(repriseDe(progressionFactice(validees: 9)), (
-      page: 602,
-      sourate: 'Quraych',
-    ));
-    // 603 ouvre Al-Kafirun ; une page hors des bases garde son seul numero.
-    expect(
-      repriseDe(progressionFactice(validees: 9, page: 603))?.sourate,
-      'Al-Kafirun',
-    );
-    expect(repriseDe(progressionFactice(validees: 9, page: 50)), (
-      page: 50,
-      sourate: null,
-    ));
+  test('la page ou l on reprend ne nomme sa sourate que si elle n en porte '
+      'qu une', () {
+    // 602, 603 et 604 en portent trois : la page seule.
+    for (final int page in <int>[602, 603, 604]) {
+      expect(repriseDe(progressionFactice(validees: 9, page: page)), (
+        page: page,
+        sourate: null,
+      ));
+    }
     expect(repriseDe(progressionFactice(validees: 9, page: null)), isNull);
+  });
+
+  testWidgets(
+    'sans l enseignant, la carte ne dit pas que le cours a commence',
+    (WidgetTester tester) async {
+      await _adulte(
+        tester,
+        taille: const Size(390, 1100),
+        etat: EtatDemoClasse.enDirect,
+        enseignant: false,
+      );
+      expect(find.textContaining('depuis'), findsNothing);
+      expect(find.textContaining(t.classe.entree.enDirect), findsNothing);
+      expect(find.textContaining(t.classe.entree.heureDuCours), findsOneWidget);
+    },
+  );
+
+  test('le debut mural : le jour rendu par le serveur tranche', () {
+    final DateTime utc = DateTime.utc(2026, 12, 24, 23);
+    // Paris : minuit, le lendemain. Montreal : 18:00, le jour meme.
+    expect(
+      debutMural(utc, heure: '00:00', date: 'Vendredi 25 décembre'),
+      DateTime.utc(2026, 12, 25),
+    );
+    expect(
+      debutMural(utc, heure: '18:00', date: 'Jeudi 24 décembre'),
+      DateTime.utc(2026, 12, 24, 18),
+    );
+    // Deux jours possibles pour la meme heure : la date tranche.
+    final DateTime onze = DateTime.utc(2026, 12, 24, 11);
+    expect(
+      debutMural(onze, heure: '00:00', date: 'Vendredi 25 décembre'),
+      DateTime.utc(2026, 12, 25),
+    );
+    expect(
+      debutMural(onze, heure: '00:00', date: 'Jeudi 24 décembre'),
+      DateTime.utc(2026, 12, 24),
+    );
+    expect(debutMural(utc, heure: 'bientôt'), isNull);
   });
 }

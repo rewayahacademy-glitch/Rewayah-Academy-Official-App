@@ -224,13 +224,24 @@ export const TEXTES: Record<string, Ligne> = {
     es: 'La sesión aplazada ya tiene nueva fecha: consúltela en la aplicación.',
     pt: 'A sessão adiada já tem nova data: consulte-a na aplicação.',
   },
-  // H18 : la direction relancee, une seule fois, quand l'application n'a pas pu fixer la nouvelle date.
+  // Directeur, 25/12/2026 : personne n'a fixe la nouvelle date a temps. L'enseignant de la classe et la direction sont
+  // relances, une seule fois ; l'application ne fixe jamais la date elle-meme, et la famille ne recoit rien.
   seance_reportee_sans_date: {
-    fr: 'Une séance reportée attend sa nouvelle date : fixez-la dans le planning.',
-    ar: 'حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.',
-    en: 'A postponed session is waiting for its new date: set it in the schedule.',
-    es: 'Una sesión aplazada espera su nueva fecha: fíjela en el calendario.',
-    pt: 'Uma sessão adiada aguarda a nova data: defina-a no calendário.',
+    fr: (p) => p === 'classe'
+      ? 'Votre séance reportée attend toujours sa nouvelle date : confirmez la date proposée ou choisissez-en une autre.'
+      : 'Une séance reportée attend toujours sa nouvelle date : fixez-la dans le planning.',
+    ar: (p) => p === 'classe'
+      ? 'ما زالت حصتكم المؤجّلة تنتظر موعدها الجديد: أكّدوا الموعد المقترح أو اختاروا غيره.'
+      : 'ما زالت حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.',
+    en: (p) => p === 'classe'
+      ? 'Your postponed session still has no new date: confirm the proposed date or choose another one.'
+      : 'A postponed session still has no new date: set it in the schedule.',
+    es: (p) => p === 'classe'
+      ? 'Su sesión aplazada sigue sin nueva fecha: confirme la fecha propuesta o elija otra.'
+      : 'Una sesión aplazada sigue sin nueva fecha: fíjela en el calendario.',
+    pt: (p) => p === 'classe'
+      ? 'A sua sessão adiada continua sem nova data: confirme a data proposta ou escolha outra.'
+      : 'Uma sessão adiada continua sem nova data: defina-a no calendário.',
   },
   seance_reportee: {
     fr: (p) => estStaff(p)
@@ -267,7 +278,7 @@ export const TEXTES: Record<string, Ligne> = {
   classe_supprimee: {
     fr: 'La classe est fermée : la direction vous donne la suite dans l\'application.',
     ar: 'أُغلق الفصل: تُعلمكم الإدارة بما يلي في التطبيق.',
-    en: 'The class is closed: the management gives you the next steps in the app.',
+    en: 'The class has closed: you will find what happens next in the app.',
   },
   // SUIVI-ATTENTE (S5, S8) : l'enseignant (portee « classe ») a sa propre
   // phrase et le geste « Me presenter » ; la famille et l'eleve adulte lisent
@@ -964,19 +975,27 @@ export const MOTIFS_ANNULATION: Record<string, Record<Langue, string>> = {
     es: 'Una sesión está anulada: la clase está cerrada.',
     pt: 'Uma sessão está anulada: a turma está encerrada.',
   },
+  // Le meme fait, pour un cours individuel (migration 20261226371200).
+  cours_arrete: {
+    fr: 'Une séance est annulée : le cours individuel est arrêté.',
+    ar: 'أُلغيت حصة: توقفت الدروس الفردية.',
+    en: 'A session is cancelled: the private lessons have ended.',
+    es: 'Una sesión está anulada: las clases individuales han terminado.',
+    pt: 'Uma sessão está anulada: as aulas individuais terminaram.',
+  },
   acces_suspendu: {
-    fr: 'Une séance est annulée : l\'accès à la classe est suspendu.',
-    ar: 'أُلغيت حصة: الدخول إلى الفصل معلّق.',
-    en: 'A session is cancelled: access to the class is suspended.',
-    es: 'Una sesión está anulada: el acceso a la clase está suspendido.',
-    pt: 'Uma sessão está anulada: o acesso à turma está suspenso.',
+    fr: 'Une séance est annulée : l\'accès aux cours est suspendu.',
+    ar: 'أُلغيت حصة: الدخول إلى الدروس معلّق.',
+    en: 'A session is cancelled: access to the lessons is suspended.',
+    es: 'Una sesión está anulada: el acceso a las clases está suspendido.',
+    pt: 'Uma sessão está anulada: o acesso às aulas está suspenso.',
   },
   aucun_eleve: {
-    fr: 'Une séance est annulée : la classe n\'a aucun élève.',
-    ar: 'أُلغيت حصة: لا طالب في الفصل.',
-    en: 'A session is cancelled: the class has no students.',
-    es: 'Una sesión está anulada: la clase no tiene ningún alumno.',
-    pt: 'Uma sessão está anulada: a turma não tem nenhum aluno.',
+    fr: 'Une séance est annulée : aucun élève n\'est inscrit.',
+    ar: 'أُلغيت حصة: لا طالب مسجّل.',
+    en: 'A session is cancelled: no student is enrolled.',
+    es: 'Una sesión está anulada: no hay ningún alumno inscrito.',
+    pt: 'Uma sessão está anulada: não há nenhum aluno inscrito.',
   },
   libre: {
     fr: 'Une séance est annulée : le motif est écrit dans l\'application.',
@@ -987,12 +1006,103 @@ export const MOTIFS_ANNULATION: Record<string, Record<Langue, string>> = {
   },
 }
 
+/// Les memes evenements quand ce qui est pret est un cours individuel (`format` de la notification) : jamais « classe ».
+export const TEXTES_INDIVIDUEL: Record<string, Ligne> = {
+  classe_validee: {
+    fr: 'Votre cours individuel est prêt : consultez-le dans l\'application.',
+    ar: 'دروسكم الفردية جاهزة: اطّلعوا عليها في التطبيق.',
+    en: 'Your private lessons are ready: see them in the app.',
+    es: 'Sus clases individuales están listas: consúltelas en la aplicación.',
+    pt: 'As suas aulas individuais estão prontas: consulte-as na aplicação.',
+  },
+  enseignant_affecte: {
+    fr: (p) => p === 'classe'
+      ? 'Un cours individuel vous est confié : l\'élève, les jours et l\'heure sont dans l\'application.'
+      : 'Un enseignant est affecté au cours individuel : consultez le suivi dans l\'application.',
+    ar: (p) => p === 'classe'
+      ? 'أُسندت إليكم دروس فردية: الطالب والأيام والساعة في التطبيق.'
+      : 'صار للدروس الفردية معلم: اطّلعوا على المتابعة في التطبيق.',
+    en: (p) => p === 'classe'
+      ? 'You have a new private student: the name, days and time are in the app.'
+      : 'The private lessons have a teacher: see the follow-up in the app.',
+    es: (p) => p === 'classe'
+      ? 'Tiene un nuevo alumno particular: el nombre, los días y la hora están en la aplicación.'
+      : 'Las clases individuales ya tienen profesor: consulte el seguimiento en la aplicación.',
+    pt: (p) => p === 'classe'
+      ? 'Tem um novo aluno particular: o nome, os dias e a hora estão na aplicação.'
+      : 'As aulas individuais já têm professor: consulte o acompanhamento na aplicação.',
+  },
+  enseignant_change: {
+    fr: 'L\'enseignant du cours individuel change : consultez le cours dans l\'application.',
+    ar: 'تغيّر معلم الدروس الفردية: اطّلعوا عليها في التطبيق.',
+    en: 'The teacher for the private lessons changes: see the app.',
+    es: 'Cambia el profesor de las clases individuales: consúltelo en la aplicación.',
+    pt: 'Muda o professor das aulas individuais: consulte na aplicação.',
+  },
+  eleve_inscrit: {
+    fr: (p) => p === 'classe'
+      ? 'Un élève est inscrit à un de vos cours individuels : consultez-le dans l\'application.'
+      : 'L\'inscription au cours individuel est faite : consultez l\'horaire dans l\'application.',
+    ar: (p) => p === 'classe'
+      ? 'انضم طالب إلى دروسكم الفردية: اطّلعوا عليها في التطبيق.'
+      : 'تمّ التسجيل في الدروس الفردية: اطّلعوا على الموعد في التطبيق.',
+    en: (p) => p === 'classe'
+      ? 'A student has joined your private lessons: see them in the app.'
+      : 'Registration for the private lessons is done: see the times in the app.',
+    es: (p) => p === 'classe'
+      ? 'Un alumno se ha inscrito en sus clases individuales: consúltelas en la aplicación.'
+      : 'La inscripción en las clases individuales está hecha: consulte el horario en la aplicación.',
+    pt: (p) => p === 'classe'
+      ? 'Um aluno inscreveu-se nas suas aulas individuais: consulte-as na aplicação.'
+      : 'A inscrição nas aulas individuais está feita: consulte o horário na aplicação.',
+  },
+  eleve_retire: {
+    fr: (p) => p === 'classe'
+      ? 'Un élève ne suit plus un de vos cours individuels : consultez l\'application.'
+      : 'Le cours individuel n\'est plus suivi : consultez le détail dans l\'application.',
+    ar: (p) => p === 'classe'
+      ? 'لم يعد أحد طلابكم يتابع دروسه الفردية: اطّلعوا على التطبيق.'
+      : 'توقفت متابعة الدروس الفردية: اطّلعوا على التفاصيل في التطبيق.',
+    en: (p) => p === 'classe'
+      ? 'One of your private students has left: see the app.'
+      : 'The private lessons are no longer taken: see the details in the app.',
+    es: (p) => p === 'classe'
+      ? 'Un alumno deja sus clases individuales: consulte la aplicación.'
+      : 'Ya no se siguen las clases individuales: consulte el detalle en la aplicación.',
+    pt: (p) => p === 'classe'
+      ? 'Um aluno deixa as suas aulas individuais: consulte a aplicação.'
+      : 'As aulas individuais já não são seguidas: consulte o detalhe na aplicação.',
+  },
+  creneau_change: {
+    fr: 'L\'horaire du cours individuel change : consultez le nouvel horaire dans l\'application.',
+    ar: 'تغيّر موعد الدروس الفردية: اطّلعوا على الموعد الجديد في التطبيق.',
+    en: 'The time of the private lessons changes: check the new time in the app.',
+    es: 'Cambia el horario de las clases individuales: consúltelo en la aplicación.',
+    pt: 'Muda o horário das aulas individuais: consulte-o na aplicação.',
+  },
+  classe_supprimee: {
+    fr: 'Le cours individuel est arrêté : la direction vous donne la suite dans l\'application.',
+    ar: 'توقفت الدروس الفردية: تُعلمكم الإدارة بما يلي في التطبيق.',
+    en: 'The private lessons have ended: you will find what happens next in the app.',
+    es: 'Las clases individuales han terminado: la dirección le indica los próximos pasos en la aplicación.',
+    pt: 'As aulas individuais terminaram: a direção indica-lhe os próximos passos na aplicação.',
+  },
+  tout_est_pret: {
+    fr: 'Tout est prêt pour le premier cours individuel : consultez le suivi dans l\'application.',
+    ar: 'كل شيء جاهز لأول درس فردي: اطّلعوا على المتابعة في التطبيق.',
+    en: 'Everything is ready for the first private lesson: see the follow-up in the app.',
+    es: 'Todo está listo para la primera clase individual: consulte el seguimiento en la aplicación.',
+    pt: 'Tudo está pronto para a primeira aula individual: consulte o acompanhamento na aplicação.',
+  },
+}
+
 /// Le titre et le texte d'un push, en francais, en arabe ou en anglais (H25), et (H28) en espagnol ou en portugais pour
 /// le remplacement et l'annulation ; toute autre langue, et toute ligne sans la langue, tombe en francais.
 /// `nombre` > 1 avec une etiquette : texte au pluriel avec le nombre.
 /// `debutLocal` (H23) : le jour et l'heure de la seance chez la personne, dits par les textes du remplacement ;
 /// `heureMecque` (H25) : cette heure est celle de La Mecque, faute de fuseau enregistre.
 /// `motifCode` (H27) : pourquoi une seance annulee (MOTIFS_ANNULATION).
+/// `format` : « individuel » quand il s'agit d'un cours individuel (TEXTES_INDIVIDUEL).
 export function texteDuPush(
   evenement: string,
   portee: string | null,
@@ -1002,6 +1112,7 @@ export function texteDuPush(
   debutLocal: string | null = null,
   heureMecque = false,
   motifCode: string | null = null,
+  format: string | null = null,
 ): TextePush {
   const l: Langue = langue === 'ar' || langue === 'en' || langue === 'es' || langue === 'pt' ? langue : 'fr'
   const n = Number.isFinite(nombre) ? Math.floor(nombre) : 1
@@ -1018,6 +1129,8 @@ export function texteDuPush(
   const quand = quandDuPush(debutLocal, l, heureMecque === true)
   const avecDate = quand ? texteDate(evenement, portee, l, quand) : null
   if (avecDate) return { titre: TITRE, texte: avecDate }
-  const ligne = TEXTES[evenement]
+  // Un changement d'heure du pays (portee « heure_… ») a deja sa phrase, qui dit « votre cours ».
+  const heure = evenement === 'creneau_change' && /^(heure_|conversion_)/.test(portee ?? '')
+  const ligne = (format === 'individuel' && !heure ? TEXTES_INDIVIDUEL[evenement] : undefined) ?? TEXTES[evenement]
   return { titre: TITRE, texte: ligne ? lireChoix(ligne[l] ?? ligne.fr, portee) : GENERIQUE[base(l)] }
 }

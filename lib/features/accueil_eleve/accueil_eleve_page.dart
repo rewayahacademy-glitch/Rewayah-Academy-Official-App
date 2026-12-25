@@ -31,6 +31,7 @@ import '../../core/tc_groupe/rejoindre_classe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_color_pair.dart';
+import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
@@ -45,6 +46,7 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/ornement_marque.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
+import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/raccourci_tactile.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
@@ -215,7 +217,13 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
     final bool echec = seances.hasError && !seances.hasValue;
 
     if (!echec && !seances.hasValue && seances.isLoading) {
-      return const PageShell(child: Skeleton.liste(lignes: 2));
+      // L'attente a la forme de ce qui arrive : des 600 points, deux cartes
+      // cote a cote.
+      return PageShell(
+        child: AppGabarit.de(context) == Gabarit.mobile
+            ? const Skeleton.liste(lignes: 2)
+            : const Skeleton.grille(),
+      );
     }
 
     final List<Seance> toutes = avecCoursSansSeanceEleve(
@@ -261,12 +269,6 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
     // actif qui disparaitrait ensuite serait une promesse retiree.
     final bool accesEnLecture = acces != null && accesEnAttente(acces);
 
-    // `PageShell` porte le fond creme, la gouttiere du gabarit courant, la
-    // colonne centree et bornee a 1200 et le bandeau hors ligne. L'ecran ne
-    // rend plus que ses deux blocs.
-    final bool enChargement =
-        !echec && seances.isLoading && seances.value == null;
-
     // Appareil de Hakim (27/10/2026) : la veille temps reel reste la source ;
     // en secours, une relecture au retour dans l'application, puis une seule
     // programmee avant la seance connue et a son debut (aucune minuterie
@@ -279,45 +281,40 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
           ? const <DateTime>[]
           : <DateTime>[...basculesSeance(prochain.debut, prochain.fin).take(3)],
       horloge: widget.horloge,
+      // `PageShell` porte le fond creme, la gouttiere du gabarit courant, la
+      // colonne centree et bornee a 1200 et le bandeau hors ligne. L'ecran ne
+      // rend plus que ses deux blocs.
       child: PageShell(
-        child: enChargement
-            ? const Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Skeleton.tuileBento(hauteur: 160),
-                  Ecart.vXl,
-                  Skeleton.tuileBento(hauteur: 156),
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  // Le suivi de l'attente de la classe en tete, silencieux sans
-                  // demande.
-                  const CarteSuiviAttente(chemins: CheminsAttente.enfant),
-                  // Une lecture en echec n'est jamais « pas de cours
-                  // aujourd'hui ». Le bloc dit que les cours manquent et
-                  // propose de relire ; le Coran, lu ailleurs, reste en place.
-                  // Une erreur apres une valeur deja lue garde cette valeur :
-                  // l'eleve voit encore son prochain cours plutot qu'un
-                  // message. Hors ligne, le bloc dit la cause par sa nature
-                  // (K-59, m2).
-                  if (accesFerme) ...<Widget>[
-                    BandeauAccesFerme(acces: acces?.value),
-                    Ecart.vLg,
-                  ],
-                  if (echec)
-                    EtatSysteme(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            // Le suivi de l'attente de la classe en tete, silencieux sans
+            // demande.
+            const CarteSuiviAttente(chemins: CheminsAttente.enfant),
+            // Une lecture en echec n'est jamais « pas de cours
+            // aujourd'hui ». Le bloc dit que les cours manquent et
+            // propose de relire ; le Coran, lu ailleurs, reste en place.
+            // Une erreur apres une valeur deja lue garde cette valeur :
+            // l'eleve voit encore son prochain cours plutot qu'un
+            // message. Hors ligne, le bloc dit la cause par sa nature
+            // (K-59, m2).
+            if (accesFerme) ...<Widget>[
+              BandeauAccesFerme(acces: acces?.value),
+              Ecart.vLg,
+            ],
+            _DeuxBlocs(
+              premier: echec
+                  ? EtatSysteme(
                       key: const ValueKey<String>('accueil-eleve-erreur'),
                       nature: horsLigne
                           ? NatureEtat.horsLigne
                           : NatureEtat.echecServeur,
-                      // Hors ligne se dit une fois : le « wifi barre » est
-                      // celui du bandeau de `PageShell` ; sous lui, le bloc
-                      // prend l'attente (sablier).
+                      // Hors ligne se dit une fois : le « wifi barre »
+                      // est celui du bandeau de `PageShell` ; sous lui,
+                      // le bloc prend l'attente (sablier).
                       icone: horsLigne ? AppIcons.attente : null,
-                      // Le titre commun hors ligne vouvoie ; l'accueil eleve
-                      // tutoie.
+                      // Le titre commun hors ligne vouvoie ; l'accueil
+                      // eleve tutoie.
                       titre: horsLigne
                           ? t.eleve.accueil.erreurCoursHorsLigneTitre
                           : null,
@@ -325,13 +322,12 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                       onAction: () => ref.invalidate(seancesProvider),
                       actionEnCours: seances.isLoading,
                     )
-                  else
-                    _BlocPrincipal(
+                  : _BlocPrincipal(
                       etat: etat,
                       prochain: prochain,
-                      // Le motif de la seance annulee du jour, a « tu » pour
-                      // l'enfant (mineur ou Interface guidee, la regle de
-                      // `_entrerEnSalle`).
+                      // Le motif de la seance annulee du jour, a « tu »
+                      // pour l'enfant (mineur ou Interface guidee, la
+                      // regle de `_entrerEnSalle`).
                       motifAnnulee: annulee?.motifAnnulation?.phrase(
                         pour:
                             AppMetriques.of(context).estEnfant ||
@@ -348,15 +344,72 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                       accesFerme: accesFerme,
                       accesEnLecture: accesEnLecture,
                     ),
-                  Ecart.vXl,
-                  const CheminDeLEnfant(ecartApres: Ecart.vXl),
-                  const _BlocCoran(),
-                  // La signature de la marque, une fois, au pied.
-                  Ecart.vXxl,
-                  const Center(child: OrnementMarque.signature()),
-                ],
-              ),
+              chemin: switch (enfantAvecChemin(ref)) {
+                final String e => CheminDeLEnfant(eleveId: e),
+                null => null,
+              },
+              second: const _BlocCoran(),
+            ),
+            // La signature de la marque, une fois, au pied.
+            Ecart.vXxl,
+            const Center(child: OrnementMarque.signature()),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+/// Les deux blocs de l'accueil : l'un sous l'autre au telephone, cote a cote
+/// des qu'une tablette ou un ordinateur en a la place. Seul sur sa rangee, un
+/// bloc de telephone s'etirait sur toute la page.
+class _DeuxBlocs extends StatelessWidget {
+  const _DeuxBlocs({required this.premier, required this.second, this.chemin});
+
+  final Widget premier;
+  final Widget second;
+
+  /// Le chemin de l'enfant, bien plus haut que les deux blocs : entre eux au
+  /// telephone, seul dans la seconde colonne ensuite.
+  final Widget? chemin;
+
+  static Widget _pile(List<Widget> cartes) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      for (final (int i, Widget c) in cartes.indexed) ...<Widget>[
+        if (i > 0) Ecart.vXl,
+        c,
+      ],
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget? milieu = chemin;
+    if (milieu == null) {
+      return GrilleCartes(
+        colonnesMax: 2,
+        ecartRangees: AppSpacing.xl,
+        children: <Widget>[premier, second],
+      );
+    }
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints place) =>
+          AppGabarit.colonnes(
+                place.maxWidth,
+                MediaQuery.textScalerOf(context),
+              ) <
+              2
+          ? _pile(<Widget>[premier, milieu, second])
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(child: _pile(<Widget>[premier, second])),
+                Ecart.hLg,
+                Expanded(child: milieu),
+              ],
+            ),
     );
   }
 }

@@ -13,6 +13,7 @@ import '../../core/capacites/notifications_supabase.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
 import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
+import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/magasin/version_magasin.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
@@ -209,6 +210,16 @@ NotificationContenu contenuNotificationPour(
     if (neutre != null) return NotificationContenu(titre: neutre);
   }
 
+  // Un cours individuel ne se dit jamais « classe ».
+  if (params['format'] == 'individuel') {
+    final NotificationContenu? seul = _coursIndividuel(
+      evenement,
+      params,
+      portee,
+    );
+    if (seul != null) return seul;
+  }
+
   // L'annonce de la direction, son titre et son debut tels que la direction les
   // a ecrits.
   if (evenement == 'annonce_direction') {
@@ -259,6 +270,8 @@ NotificationContenu contenuNotificationPour(
         t.d1ter.notifications.messageEnfant(prenom: prenom),
       _ => t.d1ter.notifications.message,
     },
+    'classe_validee' when params['format'] == 'individuel' =>
+      evenements.coursIndividuelPret,
     'classe_validee' => evenements.classeValidee,
     'enseignant_affecte' => selonPortee(
       soi: evenements.enseignantAffecteSoi,
@@ -272,6 +285,8 @@ NotificationContenu contenuNotificationPour(
       portee,
       '${params['eleve_prenom'] ?? ''}'.trim(),
     )) {
+      ('soi', _) when params['format'] == 'individuel' =>
+        evenements.toutEstPretSoiIndividuel,
       ('soi', _) => evenements.toutEstPretSoi,
       (_, final String prenom) when prenom.isNotEmpty =>
         evenements.toutEstPretPour(prenom: prenom),
@@ -368,15 +383,23 @@ NotificationContenu contenuNotificationPour(
           ? t.snt.notifications.seanceReportee
           : t.snt.notifications.seanceReporteeQuand(quand: quand),
     // La nouvelle date d'une seance reportee est fixee (famille, eleve,
-    // enseignant) ; la direction, relancee quand l'application n'a trouve aucun
-    // moment libre.
+    // enseignant). Tant que personne ne l'a fixee a temps, l'enseignant de la
+    // classe et la direction sont relances ; la famille ne l'est jamais.
     'seance_reportee_fixee' =>
       quand == null
           ? t.h18.notifications.fixee
           : t.h18.notifications.fixeeQuand(quand: quand),
-    'seance_reportee_sans_date' => switch ('${params['classe'] ?? ''}'.trim()) {
-      '' => t.h18.notifications.sansDate,
-      final String classe => t.h18.notifications.sansDateClasse(classe: classe),
+    'seance_reportee_sans_date' => switch ((
+      portee,
+      '${params['classe'] ?? ''}'.trim(),
+    )) {
+      ('classe', '') => t.h18.notifications.sansDateEnseignant,
+      ('classe', final String classe) =>
+        t.h18.notifications.sansDateEnseignantClasse(classe: classe),
+      (_, '') => t.h18.notifications.sansDate,
+      (_, final String classe) => t.h18.notifications.sansDateClasse(
+        classe: classe,
+      ),
     },
     'enseignante_absente' =>
       quand == null
@@ -731,6 +754,46 @@ String texteDemandeCreneau(String evenement, Map<String, dynamic> params) {
     },
     _ => t.notifications.evenements.inconnu,
   };
+}
+
+/// Les avis d'une classe, dits d'un cours individuel ; `null` quand la phrase
+/// ordinaire convient deja. L'enseignant lit avec qui, quels jours et a quelle
+/// heure chez lui, quand le serveur les donne.
+NotificationContenu? _coursIndividuel(
+  String evenement,
+  Map<String, dynamic> params,
+  String portee,
+) {
+  final k = t.notifications.evenements.individuel;
+  final String? creneau = creneauDeNotification(params['creneau']);
+  final String prenom = '${params['eleve_prenom'] ?? ''}'.trim();
+  if ((evenement, portee) case ('enseignant_affecte', 'classe')) {
+    return NotificationContenu(
+      titre: k.confie,
+      texte: creneau == null || prenom.isEmpty
+          ? creneau
+          : k.confieAvec(prenom: isolerSens(prenom), creneau: creneau),
+    );
+  }
+  // Un changement d'heure du pays a deja sa phrase, qui dit « votre cours ».
+  final String? titre = switch ((evenement, portee)) {
+    ('enseignant_affecte', 'soi') => k.affecteSoi,
+    ('enseignant_affecte', 'foyer') => k.affecteFoyer,
+    ('enseignant_change', 'classe') => k.enseignantChangeEnseignant,
+    ('enseignant_change', _) => k.enseignantChange,
+    ('eleve_inscrit', 'soi') => k.inscritSoi,
+    ('eleve_inscrit', 'foyer') => k.inscritFoyer,
+    ('eleve_inscrit', 'classe') => k.inscritEnseignant,
+    ('eleve_retire', 'soi') => k.retireSoi,
+    ('eleve_retire', 'foyer') => k.retireFoyer,
+    ('eleve_retire', 'classe') => k.retireEnseignant,
+    ('creneau_change', _) when params['motif'] == null => k.creneauChange,
+    ('classe_supprimee', 'soi') => k.arreteSoi,
+    ('classe_supprimee', 'foyer') => k.arreteFoyer,
+    ('classe_supprimee', 'classe') => k.arreteEnseignant,
+    _ => null,
+  };
+  return titre == null ? null : NotificationContenu(titre: titre);
 }
 
 /// « Mardi, jeudi, samedi a 19:00 » depuis le creneau d'une
