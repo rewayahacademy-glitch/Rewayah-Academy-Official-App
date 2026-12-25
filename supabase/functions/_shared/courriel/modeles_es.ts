@@ -46,11 +46,13 @@ export const PRECISIONS_ES: Precisions = {
 
 /// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
 export const MOTIF_ANNULATION_ES: MotsMotifAnnulation = {
-  accesSuspenduEnseignant: 'Ningún alumno de la clase podía entrar (acceso suspendido): ni sustitución ni aplazamiento.',
-  accesSuspenduFamille: 'El acceso a esta clase estaba suspendido: ni sustitución ni aplazamiento.',
-  aucunEleve: 'La clase no tenía ningún alumno: ni sustitución ni aplazamiento.',
+  accesSuspenduEnseignant: 'Ningún alumno podía entrar (acceso suspendido): ni sustitución ni aplazamiento.',
+  accesSuspenduFamille: 'El acceso a las clases estaba suspendido: ni sustitución ni aplazamiento.',
+  aucunEleve: 'No había ningún alumno inscrito: ni sustitución ni aplazamiento.',
   classeFermee: 'La clase está cerrada.',
   classeFermeeAvec: (m) => `La clase está cerrada: «${m}».`,
+  coursArrete: 'Las clases individuales han terminado.',
+  coursArreteAvec: (m) => `Las clases individuales han terminado: «${m}».`,
   libre: (m) => `Motivo: «${m}».`,
   suite: 'El motivo completo está en la aplicación.',
   lireLaSuite: 'Leer más',
@@ -170,11 +172,11 @@ const MODELES: Record<string, Fabrique> = {
     if (d.portee === 'soi') {
       return avis(d, 'Su primera clase es mañana', 'Su primera clase es mañana',
         avec('Es mañana: su primera clase.', precisions(d, P, { premiere: true })) + ' Recuerde conectarse unos minutos antes desde la aplicación.',
-        'Ver mi clase', '/eleve')
+        d.format === 'individuel' ? 'Ver mis clases' : 'Ver mi clase', '/eleve')
     }
     return avis(d, 'La primera clase es mañana', 'La primera clase es mañana',
       avec('Es mañana: la primera clase.', precisions(d, P, { premiere: true })) + ' Recuerde conectarse unos minutos antes desde la aplicación.',
-      'Ver la clase', '/tuteur')
+      d.format === 'individuel' ? 'Ver las clases' : 'Ver la clase', '/tuteur')
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_ES
@@ -260,19 +262,19 @@ const MODELES: Record<string, Fabrique> = {
   seance_annulee: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     return avecMotifAnnulation(avis(d, 'Una sesión está anulada', 'Una sesión está anulada',
-      avec(quand ? `La sesión del ${quand} está anulada.` : 'Una sesión de la clase está anulada.', precisions(d, PRECISIONS_ES)),
+      avec(quand ? `La sesión del ${quand} está anulada.` : d.format === 'individuel' ? 'Una sesión está anulada.' : 'Una sesión de la clase está anulada.', precisions(d, PRECISIONS_ES)),
       'Ver la planificación', '/tuteur'), d, MOTIF_ANNULATION_ES, '/tuteur')
   },
   seance_deplacee: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     return avis(d, 'Una sesión se traslada', 'Una sesión se traslada',
-      quand ? `Una sesión se traslada al ${quand}.` : 'Una sesión de la clase se traslada. El nuevo horario está en la aplicación.',
+      quand ? `Una sesión se traslada al ${quand}.` : 'Una sesión se traslada. El nuevo horario está en la aplicación.',
       'Ver el nuevo horario', '/tuteur')
   },
   enseignante_absente: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     return avis(d, 'El profesor está ausente en una sesión', 'El profesor está ausente en una sesión',
-      (quand ? `El profesor está ausente en la sesión del ${quand}.` : 'El profesor está ausente en una sesión de la clase.')
+      (quand ? `El profesor está ausente en la sesión del ${quand}.` : 'El profesor está ausente en una sesión.')
         + ' La dirección le mantiene informado.',
       'Ver la planificación', '/tuteur')
   },
@@ -284,7 +286,7 @@ const MODELES: Record<string, Fabrique> = {
     'Un profesor todavía no está en su sala. Indique que está listo en Reemplazos.',
     'Ver los reemplazos', '/enseignant/journee/remplacements'),
   remplacement_inutile: (d) => avis(d, 'El reemplazo ya no es necesario', 'El reemplazo ya no es necesario',
-    'El profesor de la clase ha llegado. Gracias por estar listo.',
+    'El profesor ha llegado. Gracias por estar listo.',
     'Ver los reemplazos', '/enseignant/journee/remplacements'),
   titulaire_en_retard: (d) => avis(d, 'El profesor titular no está en la sala', 'El profesor titular no está en la sala',
     d.portee === 'direction' ? 'Un profesor titular no está en su sala. Se busca un reemplazo.' : 'La academia busca un reemplazo: quédense en la sala.',
@@ -294,7 +296,7 @@ const MODELES: Record<string, Fabrique> = {
   seance_reportee: (d) => {
     const quand = quandSeance(d, 'es-ES', 'a las')
     return avis(d, 'Una sesión se aplaza', 'Una sesión se aplaza',
-      (quand ? `La sesión del ${quand} no tuvo lugar: se aplaza.` : 'Una sesión de la clase no tuvo lugar: se aplaza.')
+      (quand ? `La sesión del ${quand} no tuvo lugar: se aplaza.` : 'Una sesión no tuvo lugar: se aplaza.')
         + ' La nueva fecha se indicará en la aplicación.',
       'Ver la planificación', '/tuteur')
   },
@@ -345,14 +347,14 @@ const MODELES: Record<string, Fabrique> = {
   remplacement_propose: (d) => {
     const quand = quandSeance(d, PRECISIONS_ES.locale, PRECISIONS_ES.a)
     return avis(d, 'Se le propone una sustitución', 'Se le propone una sustitución',
-      (quand ? `Se le propone la sustitución de una clase el ${quand}.` : 'Se le propone la sustitución de una clase.')
-        + ' Responda en la aplicación para que la clase quede cubierta.',
+      (quand ? `Se le propone la sustitución de una sesión el ${quand}.` : 'Se le propone la sustitución de una sesión.')
+        + ' Responda en la aplicación para que la sesión quede cubierta.',
       'Ver la sustitución', '/enseignant/journee/remplacements')
   },
   // H17 (18/12/2026) : la frase propia del sustituto (ver modeles_fr.ts).
   remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
     ? avis(d, 'Se le confía la sesión', 'Se le confía la sesión',
-      'Se le confía la sesión como sustituto: entre en la sala ahora, la clase le espera.',
+      'Se le confía la sesión como sustituto: entre en la sala ahora, la sesión ya ha empezado.',
       'Ver mi jornada', '/enseignant/journee')
     : d.portee === 'remplacant'
       ? avis(d, 'Se le confía una sesión', 'Se le confía una sesión',
@@ -361,7 +363,7 @@ const MODELES: Record<string, Fabrique> = {
           : 'Se le confía una sesión como sustituto.') + ' La encontrará en su jornada.',
         'Ver mi jornada', '/enseignant/journee')
       : avis(d, 'La sustitución ha sido asignada', 'La sustitución ha sido asignada',
-        'La sustitución de la clase ha sido asignada.',
+        'La sustitución ha sido asignada.',
         'Ver mi jornada', '/enseignant/journee/remplacements'),
   controle_mission_attribuee: (d) => avis(d, 'Se le ha asignado una misión de control', 'Nueva misión de control',
     'Se le ha asignado una misión de control.', 'Abrir la misión', '/controleur'),
@@ -380,11 +382,21 @@ const MODELES: Record<string, Fabrique> = {
       `El pago del mes vence ${quand}. Se realiza en la aplicación, en la sección Pagos, para que las clases continúen sin interrupción.`,
       'Realizar el pago', '/tuteur/foyer/recharge')
   },
-  acces_suspendu_paiement: (d) => avis(d, 'Un acceso está suspendido', 'Un acceso está suspendido',
+  // S2b : un mois rembourse n'est pas un paiement oublie.
+  acces_suspendu_paiement: (d) => d.cause === 'remboursement' ? avis(d, 'Su mes está reembolsado', 'Su mes está reembolsado',
+    'Su mes está reembolsado: el acceso a la clase queda suspendido. Para retomar las clases, pague un nuevo mes.',
+    'Abrir Pagos', '/tuteur/compte/paiements') : avis(d, 'Un acceso está suspendido', 'Un acceso está suspendido',
     'No se ha recibido el pago del mes: el acceso a la clase está suspendido. Se restablece en cuanto se recibe el pago.',
     'Realizar el pago', '/tuteur/foyer/recharge'),
   acces_retabli_paiement: (d) => avis(d, 'El acceso se ha restablecido', 'El acceso se ha restablecido',
     'Se ha recibido el pago: el acceso a la clase se ha restablecido.', 'Abrir la aplicación', '/tuteur/foyer/recharge'),
+  // PAIEMENT A VERIFIER (25/12/2026) : la somme recue n'est pas celle demandee ; puis la verification est terminee.
+  paiement_a_verifier: (d) => avis(d, 'Estamos comprobando su pago', 'Estamos comprobando su pago',
+    'El importe recibido no es el que correspondía. No pague otra vez: la dirección lo está comprobando y le avisará.',
+    'Abrir la aplicación', '/tuteur/foyer/recharge'),
+  paiement_verifie: (d) => avis(d, 'Su pago ya está comprobado', 'Su pago ya está comprobado',
+    'La dirección ha comprobado su pago. Su saldo está al día en la aplicación.',
+    'Abrir la aplicación', '/tuteur/foyer/recharge'),
   paiement_recu: (d) => {
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'Se ha recibido el pago', 'Se ha recibido el pago',

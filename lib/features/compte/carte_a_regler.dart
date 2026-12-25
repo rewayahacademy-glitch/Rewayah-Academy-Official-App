@@ -10,7 +10,7 @@ import 'dart:async';
 //
 // Etats : chargement (une ligne en squelette), contenu (la dette, les profils a
 // regulariser et « Recharger »), vide (« Aucun paiement a regler », les
-// finances sont lues et rien n'est du), erreur et hors ligne (une phrase et «
+// finances sont lues et rien n'est a payer), erreur et hors ligne (une phrase et «
 // Reessayer »). Sans source (`CapaciteIndisponible`, production tant que les
 // finances ne sont pas branchees) ou pour un compte qui n'a pas ce droit
 // (`PermissionInsuffisante`, le second adulte), la carte n'existe pas : ce
@@ -23,6 +23,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
 import '../../core/capacites/port_dette_famille.dart';
+import '../../core/capacites/port_recharge_foyer.dart';
 import '../../core/finance/dette_famille.dart';
 import '../../core/finance/finances_profil.dart';
 import '../../core/finance/format_montant.dart';
@@ -41,6 +42,7 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/pastille_financiere.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../foyer/bandeau_a_verifier.dart';
 import '../foyer/finances_foyer.dart';
 
 /// La carte « À régler » du Compte du tuteur, ou rien.
@@ -89,16 +91,34 @@ class CarteAReglerCompte extends ConsumerWidget {
     } else if (!finances.hasValue) {
       corps = const Skeleton.liste(lignes: 1);
     } else {
-      final List<FinancesProfil> aRegler = <FinancesProfil>[
+      // Un acces ferme sans facture n'est pas toujours a payer (il peut etre
+      // offert) : la source le dit ([aPayer]), la ligne l'attend.
+      final Map<FinancesProfil, bool?> fermes = <FinancesProfil, bool?>{
         for (final FinancesProfil p in finances.requireValue.profils)
-          if (aRecharger(p)) p,
+          if (aRecharger(p)) p: aPayer(ref, p),
+      };
+      final List<FinancesProfil> aRegler = <FinancesProfil>[
+        for (final MapEntry<FinancesProfil, bool?> e in fermes.entries)
+          if (e.value ?? false) e.key,
       ];
       // La dette ne se lit qu'une fois ouverte ; une lecture en echec ou sans
       // source ne fait pas tomber la carte (le Foyer la dit en entier).
       final DetteFamille? ouverte = dette.hasValue && dette.requireValue.ouverte
           ? dette.requireValue
           : null;
-      corps = _Contenu(profils: aRegler, dette: ouverte);
+      corps = fermes.containsValue(null)
+          ? const Skeleton.liste(lignes: 1)
+          : _Contenu(
+              profils: aRegler,
+              dette: ouverte,
+              aVerifier: <BeneficiaireRecharge>[
+                for (final BeneficiaireRecharge b
+                    in ref.watch(beneficiairesRechargeProvider).value ??
+                        const <BeneficiaireRecharge>[])
+                  if (b.aVerifier != null) b,
+              ],
+              fraisAVerifier: dette.value?.aVerifier ?? false,
+            );
     }
     return Padding(
       padding: EdgeInsets.zero,
@@ -108,7 +128,18 @@ class CarteAReglerCompte extends ConsumerWidget {
 }
 
 class _Contenu extends StatelessWidget {
-  const _Contenu({required this.profils, required this.dette});
+  const _Contenu({
+    required this.profils,
+    required this.dette,
+    required this.aVerifier,
+    required this.fraisAVerifier,
+  });
+
+  /// Les eleves dont la direction verifie un paiement : rien a payer pour eux.
+  final List<BeneficiaireRecharge> aVerifier;
+
+  /// Vrai quand des frais de famille sont dans un paiement a verifier.
+  final bool fraisAVerifier;
 
   final List<FinancesProfil> profils;
   final DetteFamille? dette;
@@ -117,7 +148,10 @@ class _Contenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
-    final bool rien = profils.isEmpty && dette == null;
+    final bool aPayer = profils.isNotEmpty || dette != null;
+    final bool enVerification = aVerifier.isNotEmpty || fraisAVerifier;
+    // Dire « rien a regler » pendant une verification serait faux.
+    final bool rien = !aPayer && !enVerification;
     final TextStyle titre = palette.inkStrong.applyTo(
       textes.titleMedium ?? const TextStyle(),
     );
@@ -136,12 +170,15 @@ class _Contenu extends StatelessWidget {
                 child: Text(t.compte.aRegler.titre, style: titre),
               ),
             ),
-            if (!rien) ...<Widget>[
+            if (aPayer || enVerification) ...<Widget>[
               Ecart.hSm,
-              StatusPill(
-                libelle: t.compte.aRegler.pastille,
-                ton: TonEtat.avertissement,
-              ),
+              if (aPayer)
+                StatusPill(
+                  libelle: t.compte.aRegler.pastille,
+                  ton: TonEtat.avertissement,
+                )
+              else
+                const PastilleAVerifier(),
             ],
           ],
         ),
@@ -149,6 +186,18 @@ class _Contenu extends StatelessWidget {
           Ecart.vSm,
           Text(t.compte.aRegler.rien, style: doux),
         ] else ...<Widget>[
+          for (final BeneficiaireRecharge b in aVerifier) ...<Widget>[
+            Ecart.vMd,
+            BandeauAVerifier(
+              key: BandeauAVerifier.cle(b.id),
+              paiement: b.aVerifier!,
+              prenom: b.prenom,
+            ),
+          ],
+          if (fraisAVerifier) ...<Widget>[
+            Ecart.vMd,
+            const BandeauFraisAVerifier(),
+          ],
           if (dette case final DetteFamille d) ...<Widget>[
             Ecart.vMd,
             _LigneDette(dette: d),

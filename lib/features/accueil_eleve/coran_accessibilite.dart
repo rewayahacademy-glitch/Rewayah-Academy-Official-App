@@ -499,7 +499,7 @@ class _LecteurCoranAccessibiliteEtat
         EnteteLecteurCoranAccessibilite(
           key: LecteurCoranAccessibilite.enteteKey,
           titre: <String>[
-            sourate?.nomTranslittere ?? t.eleve.coran.titre,
+            sourate?.nom ?? t.eleve.coran.titre,
             t.commun.formats.pageSur(
               page: '${vue?.numero ?? etat.page}',
               total: '${vue?.nombrePages ?? pagesMushafMedine}',

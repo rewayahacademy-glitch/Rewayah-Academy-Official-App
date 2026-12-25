@@ -21,6 +21,23 @@ enum FormatCours {
       code == individuel.name ? individuel : classe;
 }
 
+/// Le choix du cours tel que la direction le lit. Le nom est le code du
+/// serveur ; un eleve deja dans une classe n'en a pas (`null` : rien a dire).
+enum ChoixCours {
+  /// A choisi la classe.
+  classe,
+
+  /// A choisi le cours individuel.
+  individuel,
+
+  /// N'a pas encore choisi.
+  aucun;
+
+  /// Lit un code ; inconnu, absent ou sans objet, c'est `null`.
+  static ChoixCours? depuisSql(Object? code) =>
+      values.where((ChoixCours c) => c.name == code).firstOrNull;
+}
+
 /// Une demande individuelle envoyee, telle que la famille l'a lue.
 @immutable
 class DemandeIndividuelle {
@@ -116,6 +133,10 @@ typedef FormatEleve = ({
   DemandeIndividuelle? demande,
   PrixAccorde? accorde,
   Set<String> fermees,
+
+  /// Faux : ni la famille ni l'eleve n'a encore choisi entre la classe et le
+  /// cours individuel.
+  bool aChoisi,
 });
 
 /// Les choix lus dans la reponse de `formats_cours_foyer()`, par eleve.
@@ -132,6 +153,7 @@ Map<String, FormatEleve> formatsDepuisJson(Object? reponse) =>
                 if (l['demandes_fermees'] case final List<Object?> ids)
                   ...ids.whereType<String>(),
               },
+              aChoisi: l['a_choisi'] != false,
             ),
     };
 
@@ -143,9 +165,10 @@ typedef OffreLue = ({
   int seancesSemaine,
   int? prixMineur,
 
-  /// Le prix accorde a l'eleve (`mineur` nul : aucun) ; `null` quand l'ecran ne
+  /// Le prix accorde a l'eleve (`mineur` nul : aucun) et le dernier
+  /// mois ou il vaut ; `null` quand l'ecran ne
   /// l'a pas lu ou n'en montre pas : le serveur ne compare alors rien.
-  ({int? mineur})? accorde,
+  ({int? mineur, DateTime? fin})? accorde,
 });
 
 /// Le choix de la famille : le lire, le changer, demander un cours individuel.

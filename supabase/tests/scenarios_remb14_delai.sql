@@ -295,6 +295,10 @@ SELECT pg_temp.vrai(pg_temp.propose(current_setting('test.c1')::uuid, 'e1') ->> 
 -- ------------------------------------------------------------------
 -- 3. J+10, delai 7 : le delai vient de la politique, rien n'est en dur
 -- ------------------------------------------------------------------
+-- S2a (24/12/2026) : l'argent encore au solde se rend apres le delai ; ici tout a servi a des mois commences.
+INSERT INTO public.wallet_entries(wallet_id, amount_minor, currency, reference_type, beneficiaire_id)
+SELECT w.id, private.fac_solde_profil(p.id), 'USD', 'debit', p.id
+  FROM public.profiles p JOIN public.wallets w ON w.household_id = p.household_id WHERE p.id = pg_temp.id('e1');
 ALTER TABLE public.politiques_commerciales DISABLE TRIGGER politiques_commerciales_immuable;
 UPDATE public.politiques_commerciales SET remboursement_delai_jours = 7;
 ALTER TABLE public.politiques_commerciales ENABLE TRIGGER politiques_commerciales_immuable;
@@ -344,6 +348,10 @@ SELECT set_config('test.mois_c', (EXTRACT(YEAR FROM age(date_trunc('month', now(
    (date_trunc('month', now() - interval '40 days') + interval '1 month')::date))::int * 12
  + EXTRACT(MONTH FROM age(date_trunc('month', now())::date,
    (date_trunc('month', now() - interval '40 days') + interval '1 month')::date))::int + 1)::text, true);
+-- S2a (24/12/2026) : les mois commences ont ete debites.
+INSERT INTO public.wallet_entries(wallet_id, amount_minor, currency, reference_type, beneficiaire_id)
+SELECT w.id, current_setting('test.t1')::bigint * current_setting('test.mois_c')::int / 3, 'USD', 'debit', p.id
+  FROM public.profiles p JOIN public.wallets w ON w.household_id = p.household_id WHERE p.id = pg_temp.id('e1');
 SELECT pg_temp.vrai(pg_temp.propose(current_setting('test.c2')::uuid, 'e1') ->> 'regle' = 'prepaiement'
   AND (pg_temp.propose(current_setting('test.c2')::uuid, 'e1') ->> 'mois_commences')::int
       = current_setting('test.mois_c')::int

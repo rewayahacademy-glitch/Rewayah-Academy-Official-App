@@ -1,12 +1,11 @@
-// Monte la vraie page `/salle` (`SallePage`, faux moteur du harnais) avec un
-// chrono, une pause programmee (chez l'enseignant), la page 42 du Coran
-// presentee, pour les tests et les captures du lot.
-
+// La salle de démonstration du site public : la vraie page `/salle`, Ibrahim et quatre élèves, caméras éteintes. Aucune page du Coran n'y est
+// présentée : aucun verset sur une image du site.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/pause_seance/port_pause_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/profil/service_profil_enseignant.dart';
@@ -18,228 +17,68 @@ import 'package:rewayah_academy/core/video/livekit_session_provider.dart';
 import 'package:rewayah_academy/core/video/pre_vol.dart';
 import 'package:rewayah_academy/core/video/service_video.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart';
+import 'package:rewayah_academy/features/salle/annuaire_seance.dart' show CamaradeSeance;
+import 'package:rewayah_academy/features/salle/camarades_salle.dart';
 import 'package:rewayah_academy/features/salle/salle_page.dart';
 import 'package:rewayah_academy/features/salle_seance/bornes_salle.dart';
-import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart'
-    show horlogeChronoProvider;
-
+import 'package:rewayah_academy/features/salle_seance/chrono_salle.dart' show horlogeChronoProvider;
 import '../capture/outil_capture.dart';
 import '../teaching_core/e/faux/faux_classe.dart';
+import 'foyer_site.dart';
 import 'harnais.dart';
 import 'mushaf_15l.dart' show surchargesMadina15;
 
-const String _seance = 's1';
+final bool _ar = langueSite == 'ar';
 
-String _profil(String role) => role == 'teacher' ? 't1' : 'e1';
-
-AccesSalle _acces(String role, {bool moderer = false}) => AccesSalle(
-  urlServeur: 'wss://exemple.invalid',
-  jeton: 'jeton.signe',
-  nomSalle: 'r_0123456789abcdef0123456789abcdef',
-  fournisseur: FournisseurVideo.cloud,
-  role: role,
-  capacites: CapacitesSalle(
-    peutPublier: true,
-    peutPublierVideo: true,
-    peutPublierDonnees: role == 'teacher',
-    peutRecevoir: true,
-    invisible: false,
-    peutModerer: moderer,
-  ),
-  expireLe: DateTime.now().add(const Duration(minutes: 10)),
-);
-
-ParticipantSalle _personne(String id, String role, {required bool local}) =>
-    ParticipantSalle(
-      identite: id,
-      nom: '',
-      role: role,
-      estLocal: local,
-      micro: false,
-      camera: false,
-      parle: false,
-      qualite: QualiteLien.bonne,
-    );
-
-PresenceParticipant _ligne(
-  String id,
-  String prenom,
-  String role, {
-  EtatPresence etat = EtatPresence.presente,
-}) => PresenceParticipant(
-  seanceId: _seance,
-  profilId: id,
-  role: role,
-  prenom: prenom,
-  identifiantImmuable: 'RA-26-$id',
-  etat: etat,
-  consolide: false,
-  entreLe: DateTime.now(),
-);
-
-/// Les surcharges de la salle du lot : chrono de 90 min commence il y a
-/// 52 min (reste 38 min), pause programmee dans 21 min chez l'enseignant.
-List<Override> _surchargesSite(
-  String role,
-  FauxMoteurSalle moteur, {
-  EtatPresence etatEleve = EtatPresence.presente,
-  DateTime? maintenant,
-  PauseSeance Function()? pause,
-  PortPauseSeance? portPause,
-  DateTime Function()? horloge,
-  List<Override> autres = const <Override>[],
-  bool moderer = false,
-  AccesSalle? acces,
-  String enseignant = 'Ibrahim',
-  String eleve = 'Yusuf',
-  String? titre = 'sayyid',
-  int pageCoran = 1,
-}) {
-  final DateTime t0 = (maintenant ?? DateTime.now().toUtc()).subtract(
-    const Duration(minutes: 22),
-  );
-  return <Override>[
-    sourceSessionProvider.overrideWithValue(
-      FausseSourceSession(
-        SessionState(
-          resolue: true,
-          role: role == 'teacher' ? AppRole.teacher : AppRole.student,
-          profileId: _profil(role),
-          accountStatus: AccountStatus.active,
-          lectureProfil: LectureProfil.presente,
-        ),
-      ),
-    ),
-    servicePreVolProvider.overrideWithValue(FauxServicePreVol()),
-    serviceVideoProvider.overrideWithValue(
-      FauxServiceVideo(acces0: acces ?? _acces(role, moderer: moderer)),
-    ),
-    moteurSalleProvider.overrideWithValue(moteur),
-    servicePresenceProvider.overrideWithValue(
-      FauxServicePresence(
-        lignes: <PresenceParticipant>[
-          _ligne('t1', enseignant, 'teacher'),
-          _ligne('e1', eleve, 'student', etat: etatEleve),
-        ],
-      ),
-    ),
-    portAnnonceObservationEnfantProvider.overrideWithValue(
-      FauxAnnonceObservationEnfant(observe: false),
-    ),
-    portAnnonceObservationProvider.overrideWithValue(
-      FauxAnnonceObservation(lignes: const <AnnonceObservation>[]),
-    ),
-    ...surchargesMadina15(page: pageCoran),
-    profilEnseignantParIdProvider.overrideWith(
-      (Ref _, String id) async => id == 't1'
-          ? ProfilEnseignant(
-              prenom: enseignant,
-              identifiant: 'RA-26-t1',
-              titre: titre,
-            )
-          : null,
-    ),
-    bornesSalleProvider.overrideWith(
-      (Ref _, CleBornesSalle _) => BornesChrono(
-        debutUtc: t0,
-        finPrevueUtc: t0.add(const Duration(minutes: 60)),
-      ),
-    ),
-    // L'horloge du chrono et de la pause, le port et la pause servie, au choix
-    // du test.
-    if (horloge != null) horlogeChronoProvider.overrideWithValue(horloge),
-    if (portPause != null) portPauseSeanceProvider.overrideWithValue(portPause),
-    ...autres,
-    pauseSeanceProvider.overrideWith(
-      (Ref _, String _) async =>
-          pause?.call() ??
-          PauseSeance(
-            statut: StatutPause.programmee,
-            dureePrevueMinutes: 10,
-            debutPrevuUtc: DateTime.now().toUtc().add(
-              const Duration(minutes: 21),
-            ),
-            peutPiloter: true,
-          ),
-    ),
-  ];
+class _Camarades implements PortCamaradesSalle {
+  const _Camarades();
+  @override
+  Future<List<CamaradeSeance>> camarades() async => <CamaradeSeance>[
+    (id: 'e2', prenom: _ar ? 'يوسف' : 'Yusuf'), (id: 'e3', prenom: _ar ? 'إلياس' : 'Ilyes'), (id: 'e4', prenom: _ar ? 'إدريس' : 'Idris')];
 }
 
-/// Monte `/salle` pour [role] dans la fenetre [taille], la page 42 du Coran
-/// presentee a la classe.
-Future<FauxMoteurSalle> monterSalleSite(
-  WidgetTester tester, {
-  required String role,
-  required Size taille,
-  ThemeMode theme = ThemeMode.light,
-  double echelleTexte = 1,
-  double densite = 1,
-  bool mouvementReduit = false,
-  bool page = true,
-  EtatPresence etatEleve = EtatPresence.presente,
-  EdgeInsets zoneSure = EdgeInsets.zero,
-  PauseSeance Function()? pause,
-  PortPauseSeance? portPause,
-  DateTime Function()? horloge,
-  List<Override> autres = const <Override>[],
-  DateTime? maintenant,
-  bool moderer = false,
-  AccesSalle? acces,
-  String enseignant = 'Ibrahim',
-  String eleve = 'Yusuf',
-  String? titre = 'sayyid',
-  int pageCoran = 1,
-}) async {
-  fixerVueCapture(tester, taille, densite, zoneSure: zoneSure);
+ParticipantSalle participantSite(String id, {bool parle = false, bool micro = false}) => ParticipantSalle(
+  identite: id, nom: '', role: id == 't1' ? 'teacher' : 'student', estLocal: id == 'e1', micro: micro || parle, camera: false, parle: parle, qualite: QualiteLien.bonne);
+
+/// Ibrahim, Adam (celui qui regarde) et trois camarades ; [parle] a le micro et la parole, [micro] le micro seul.
+List<ParticipantSalle> classeSite({String? parle, String? micro, int eleves = 4}) => <ParticipantSalle>[
+  for (final String id in <String>['t1', 'e1', 'e2', 'e3', 'e4'].take(eleves + 1)) participantSite(id, parle: id == parle, micro: id == micro)];
+
+PresenceParticipant _ligne(String id, String prenom, String role) => PresenceParticipant(seanceId: 's1', profilId: id, role: role, prenom: prenom,
+  identifiantImmuable: 'RA-26-$id', etat: EtatPresence.presente, consolide: false, entreLe: DateTime.now());
+
+/// Ce qu'il faut pour entrer en salle ; la séance a commencé à [debut], [horloge] dit l'heure qu'il est.
+List<Override> surchargesSalle(FauxMoteurSalle moteur, {required DateTime debut, required DateTime Function() horloge}) => <Override>[
+  servicePreVolProvider.overrideWithValue(FauxServicePreVol()),
+  serviceVideoProvider.overrideWithValue(FauxServiceVideo(acces0: AccesSalle(urlServeur: 'wss://exemple.invalid', jeton: 'jeton.signe',
+    nomSalle: 'r_0123456789abcdef0123456789abcdef', fournisseur: FournisseurVideo.cloud, role: 'student',
+    capacites: const CapacitesSalle(peutPublier: true, peutPublierVideo: true, peutPublierDonnees: false, peutRecevoir: true, invisible: false, peutModerer: false),
+    expireLe: DateTime.now().add(const Duration(minutes: 10))))),
+  moteurSalleProvider.overrideWithValue(moteur),
+  servicePresenceProvider.overrideWithValue(FauxServicePresence(lignes: <PresenceParticipant>[_ligne('t1', motsSite.ibrahim, 'teacher'), _ligne('e1', motsSite.adam, 'student')])),
+  portAnnonceObservationEnfantProvider.overrideWithValue(FauxAnnonceObservationEnfant(observe: false)),
+  portAnnonceObservationProvider.overrideWithValue(FauxAnnonceObservation(lignes: const <AnnonceObservation>[])),
+  ...surchargesMadina15(page: 1),
+  profilEnseignantParIdProvider.overrideWith((Ref _, String id) async => id == 't1' ? ProfilEnseignant(prenom: motsSite.ibrahim, identifiant: 'RA-26-t1', titre: 'sayyid') : null),
+  bornesSalleProvider.overrideWith((Ref _, CleBornesSalle _) => BornesChrono(debutUtc: debut, finPrevueUtc: debut.add(const Duration(minutes: 60)))),
+  pauseSeanceProvider.overrideWith((Ref _, String _) async => PauseSeance(statut: StatutPause.programmee, dureePrevueMinutes: 10, debutPrevuUtc: debut.add(const Duration(minutes: 43)), peutPiloter: false)),
+  portCamaradesSalleProvider.overrideWithValue(const _Camarades()),
+  horlogeChronoProvider.overrideWithValue(horloge),
+];
+
+/// La salle vue par Adam, à la vingt-deuxième minute.
+Future<FauxMoteurSalle> monterSalleSite(WidgetTester tester, {required Size vue, required double densite, required EdgeInsets zone, required Duration Function() ecoule}) async {
+  fixerVueCapture(tester, vue, densite, zoneSure: zone);
+  await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.values.byName(langueSite)));
+  final DateTime maintenant = DateTime.utc(2027, 1, 11, 17, 22);
   final FauxMoteurSalle moteur = FauxMoteurSalle();
-  await tester.pumpWidget(
-    hoteCapture(
-      Builder(
-        builder: (BuildContext context) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(disableAnimations: mouvementReduit),
-          child: const SallePage(seanceId: _seance),
-        ),
-      ),
-      surcharges: _surchargesSite(
-        role,
-        moteur,
-        etatEleve: etatEleve,
-        pause: pause,
-        portPause: portPause,
-        horloge: horloge,
-        autres: autres,
-        maintenant: maintenant,
-        moderer: moderer,
-        acces: acces,
-        enseignant: enseignant,
-        eleve: eleve,
-        titre: titre,
-        pageCoran: pageCoran,
-      ),
-      themeMode: theme,
-      echelleTexte: echelleTexte,
-    ),
-  );
+  await tester.pumpWidget(hoteCapture(const SallePage(seanceId: 's1'), surcharges: <Override>[
+    sourceSessionProvider.overrideWithValue(FausseSourceSession(const SessionState(resolue: true, role: AppRole.student, profileId: 'e1',
+      accountStatus: AccountStatus.active, lectureProfil: LectureProfil.presente))),
+    ...surchargesSalle(moteur, debut: maintenant.subtract(const Duration(minutes: 22)), horloge: () => maintenant.add(const Duration(seconds: 1) + ecoule())),
+  ]));
   await tester.pumpAndSettle();
-  moteur
-    ..publier(<ParticipantSalle>[
-      _personne('t1', 'teacher', local: role == 'teacher'),
-      _personne('e1', 'student', local: role != 'teacher'),
-    ])
-    ..publierQualite(QualiteLien.bonne);
+  moteur..publier(classeSite())..publierQualite(QualiteLien.bonne);
   await tester.pumpAndSettle();
-  if (page) {
-    moteur.publierContenu(
-      ContenuPresente(
-        page: pageCoran,
-        sourate: 1,
-        verset: 1,
-        presentePar: 't1',
-        emisLe: DateTime.now(),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
   return moteur;
 }

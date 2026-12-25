@@ -32,6 +32,7 @@ import '../../../core/finance/finances_profil.dart';
 import '../../../core/finance/format_montant.dart';
 import '../../../core/finance/montant.dart';
 import '../../../core/i18n/elision.dart';
+import '../../../core/i18n/isolat_bidi.dart';
 import '../../../core/i18n/strings.g.dart';
 import '../../../core/reseau/service_reseau.dart';
 import '../../../core/theme/app_palette.dart';
@@ -381,10 +382,15 @@ class _PaiementsAValider extends ConsumerWidget {
 
 /// Ouvre la fiche de saisie pour [eleve] ; rend vrai si la liste est a
 /// relire.
+///
+/// Avec [reference], la fiche compte sur le solde ce qui reste d'un paiement a
+/// verifier (`resteAPayer` de [eleve]) : la reference est remplie et ne se
+/// change pas, sinon l'argent serait compte et le paiement resterait ouvert.
 Future<bool> ouvrirSaisiePaiement(
   BuildContext context,
-  ElevePourPaiement eleve,
-) async {
+  ElevePourPaiement eleve, {
+  String? reference,
+}) async {
   // La fiche lit le port de la portee de la page.
   final ProviderContainer portee = ProviderScope.containerOf(
     context,
@@ -393,17 +399,22 @@ Future<bool> ouvrirSaisiePaiement(
   bool tarif = false;
   final bool? change = await AppBottomSheet.ouvrir<bool>(
     context,
-    titre: t.admin.finance.pai.feuilleTitre(prenom: eleve.prenom),
+    titre: reference == null
+        ? t.admin.finance.pai.feuilleTitre(prenom: eleve.prenom)
+        : t.admin.ficheEleve.paiement.aVerifier.compter,
     constructeur: (BuildContext feuille) => UncontrolledProviderScope(
       container: portee,
       child: FeuillePaiement(
         eleve: eleve,
         // Lot (A) : la fiche se ferme, celle de l'acces offert ou du prix
         // special s'ouvre pour le meme eleve.
-        onTarif: () {
-          tarif = true;
-          Navigator.of(feuille).pop(false);
-        },
+        onTarif: reference != null
+            ? null
+            : () {
+                tarif = true;
+                Navigator.of(feuille).pop(false);
+              },
+        reference: reference,
       ),
     ),
   );
@@ -423,10 +434,23 @@ enum _Phase { saisie, envoi, faite, refusee, inconnue }
 /// Le contenu de la fiche de saisie d'un paiement.
 class FeuillePaiement extends ConsumerStatefulWidget {
   /// Cree la fiche.
-  const FeuillePaiement({required this.eleve, super.key, this.onTarif});
+  const FeuillePaiement({
+    required this.eleve,
+    super.key,
+    this.onTarif,
+    this.reference,
+  });
 
   /// L'eleve vise.
   final ElevePourPaiement eleve;
+
+  /// La reference d'un paiement a verifier, imposee ; `null` : saisie libre.
+  final String? reference;
+
+  /// La cle de la ligne de la reference imposee.
+  static const Key cleReferenceImposee = ValueKey<String>(
+    'paiement-reference-imposee',
+  );
 
   /// Lot (A) : ouvre « Accès offert ou prix spécial » pour cet eleve ; nul,
   /// l'action n'est pas proposee.
@@ -489,7 +513,7 @@ class _FeuillePaiementState extends ConsumerState<FeuillePaiement> {
       setState(() => _erreurMontant = t.admin.finance.pai.erreurMontant);
       return;
     }
-    final String reference = _reference.text.trim();
+    final String reference = widget.reference ?? _reference.text.trim();
     setState(() {
       _phase = _Phase.envoi;
       _erreurMontant = null;
@@ -514,6 +538,8 @@ class _FeuillePaiementState extends ConsumerState<FeuillePaiement> {
       if (!mounted) return;
       setState(() {
         _refus = refus.motif;
+        // Le paiement a change depuis la lecture : le dossier se relit.
+        if (phraseRefusAVerifier(refus.motif) != null) _change = true;
         _phase = _Phase.refusee;
       });
     } on Object {
@@ -535,8 +561,16 @@ class _FeuillePaiementState extends ConsumerState<FeuillePaiement> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         LigneCleValeur(cle: p.eleve, valeur: nomElevePaiement(widget.eleve)),
+        if (widget.reference case final String reference)
+          LigneCleValeur(
+            key: FeuillePaiement.cleReferenceImposee,
+            cle: t.admin.ficheEleve.paiement.aVerifier.referencePaiement,
+            valeur: isolerSens(reference),
+          ),
         LigneCleValeur(
-          cle: p.resteAPayer,
+          cle: widget.reference == null
+              ? p.resteAPayer
+              : t.admin.ficheEleve.paiement.aVerifier.reste,
           valeur: widget.eleve.resteAPayer.mineur > 0
               ? formaterMontant(widget.eleve.resteAPayer)
               : p.aJourValeur,
@@ -550,7 +584,11 @@ class _FeuillePaiementState extends ConsumerState<FeuillePaiement> {
             controller: _montant,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             obligatoire: true,
-            aide: _erreurMontant ?? p.montantAide,
+            aide:
+                _erreurMontant ??
+                (widget.reference == null
+                    ? p.montantAide
+                    : t.admin.ficheEleve.paiement.aVerifier.montantAide),
             onChanged: (String _) {
               if (_erreurMontant != null) {
                 setState(() => _erreurMontant = null);
@@ -558,13 +596,15 @@ class _FeuillePaiementState extends ConsumerState<FeuillePaiement> {
             },
           ),
           Ecart.vLg,
-          ChampEtiquete(
-            key: FeuillePaiement.cleReference,
-            libelle: p.reference,
-            controller: _reference,
-            aide: p.referenceAide,
-          ),
-          Ecart.vLg,
+          if (widget.reference == null) ...<Widget>[
+            ChampEtiquete(
+              key: FeuillePaiement.cleReference,
+              libelle: p.reference,
+              controller: _reference,
+              aide: p.referenceAide,
+            ),
+            Ecart.vLg,
+          ],
         ],
         ..._issue(),
         Ecart.vXl,
@@ -638,7 +678,13 @@ class _FeuillePaiementState extends ConsumerState<FeuillePaiement> {
             titre: p.refusTitre,
             message: _refus == MotifRefusPaiement.droits
                 ? p.refusDroits
-                : p.refusInvalide,
+                : phraseRefusAVerifier(
+                        _refus,
+                        reste: widget.reference == null
+                            ? null
+                            : widget.eleve.resteAPayer,
+                      ) ??
+                      p.refusInvalide,
             ton: TonEtat.alerte,
           ),
         ];

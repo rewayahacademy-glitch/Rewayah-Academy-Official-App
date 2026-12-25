@@ -1,0 +1,187 @@
+// Films pour le site public : l'inscription. Une réponse, et la question suivante ; trois jours ; une place ; une demande qui avance.
+// Données de démonstration, aucune vraie personne.
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/appairage/service_appairage.dart';
+import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';
+import 'package:rewayah_academy/core/auth/service_auth.dart' show serviceAuthProvider;
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/offres/port_garantie_demande.dart';
+import 'package:rewayah_academy/core/offres/port_suivi_demandes.dart';
+import 'package:rewayah_academy/core/offres/port_vitrine.dart';
+import 'package:rewayah_academy/core/offres/vitrine.dart';
+import 'package:rewayah_academy/core/photos/photo_personne.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/session/session_controleur.dart' show sourceSessionProvider;
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/champ_heure.dart';
+import 'package:rewayah_academy/core/widgets/page_shell.dart';
+import 'package:rewayah_academy/features/demo/vitrine_demo.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/memoire_appareil.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/questionnaire_inscription.dart';
+import 'package:rewayah_academy/features/inscription/questionnaire/questionnaire_page.dart';
+import 'package:rewayah_academy/features/parcours_offres/choisir_classe_page.dart';
+import 'package:rewayah_academy/features/parcours_offres/libelles_vitrine.dart';
+import 'package:rewayah_academy/features/suivi_demandes/suivi_demandes_page.dart';
+import '../support/foyer_site.dart';
+import '../support/harnais.dart';
+import '../support/pellicule.dart';
+import 'outil_capture.dart';
+
+/// La vitrine de démonstration de l'application, au prénom et à la langue du film.
+class _VitrineSite extends VitrineDemo {
+  @override
+  Future<PageVitrine> lire({required String eleveId, String? fuseau, VoeuVitrine? voeu, String? curseur}) async {
+    final PageVitrine p = await super.lire(eleveId: eleveId, fuseau: fuseau, voeu: voeu, curseur: curseur);
+    return PageVitrine(
+      sujet: SujetVitrine(prenom: motsSite.adam, typePublic: p.sujet.typePublic, fuseau: p.sujet.fuseau, modeVoeu: p.sujet.modeVoeu, voeu: p.sujet.voeu, prerequis: p.sujet.prerequis),
+      suite: p.suite, curseurSuivant: p.curseurSuivant,
+      cartes: <CarteVitrine>[for (final CarteVitrine c in p.cartes) CarteVitrine(jeton: c.jeton, sorte: c.sorte, etat: c.etat, langue: _cours, cote: c.cote, nbEnseignants: 3, ouvrePlusVite: c.ouvrePlusVite, creneaux: c.creneaux)]);
+  }
+}
+
+class _SansGarantie implements PortGarantieDemande {
+  @override
+  Future<List<GarantieDemande>> lire() async => const <GarantieDemande>[];
+}
+
+final String _cours = <String, String>{'ar': 'arabe', 'en': 'anglais', 'fr': 'francais'}[langueSite]!;
+final TextDirection _sens = langueSite == 'ar' ? TextDirection.rtl : TextDirection.ltr;
+const EdgeInsets _zone = EdgeInsets.only(top: 47, bottom: 34);
+Finder _jour(int j) => find.byKey(ValueKey<String>('vitrine-jour-$j'));
+
+void main() {
+  group('Film : site, inscription', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+    Future<void> langue(WidgetTester tester) => tester.runAsync(() => LocaleSettings.setLocale(AppLocale.values.byName(langueSite)));
+
+    // Une réponse se choisit, la question suivante arrive. « Continuer » est sous la découpe du site.
+    for (final (String nom, String code, double hauteur, QuestionnaireInscription etat, String Function() reponse) in <(String, String, double, QuestionnaireInscription, String Function())>[
+      ('garde', 'garde', 1000, const QuestionnaireInscription(commence: true), () => t.onboarding.garde.enseigner),
+      ('pour_qui', 'pourQui', 844, const QuestionnaireInscription(commence: true, apprendre: true), () => t.onboarding.pourQui.unEnfant),
+      ('niveau', 'niveau-0', 1000, QuestionnaireInscription(commence: true, apprendre: true, pourQui: PourQui.unEnfant,
+        apprenants: <ApprenantQuestionnaire>[ApprenantQuestionnaire(prenom: motsSite.adam, age: 9, genre: Genre.homme)], langue: _cours, fuseau: motsSite.fuseau), () => t.onboarding.niveau.il.debut),
+    ]) {
+      testWidgets(nom, (WidgetTester tester) async {
+        await langue(tester);
+        effacerMemoireAppareil(clefQuestionnaire);
+        ecrireMemoireAppareil(clefQuestionnaire, etat.versTexte());
+        addTearDown(() => effacerMemoireAppareil(clefQuestionnaire));
+        fixerVueCapture(tester, Size(390, hauteur), 3, zoneSure: _zone);
+        await tester.pumpWidget(RepaintBoundary(key: cadreCapture, child: hoteRoutant(
+          depart: '${Routes.commencer}?etape=$code', direction: _sens,
+          surcharges: <Override>[sourceSessionProvider.overrideWithValue(FausseSourceSession()), serviceAuthProvider.overrideWithValue(FauxServiceAuth())],
+          routes: <RouteBase>[GoRoute(path: Routes.commencer, builder: (BuildContext _, GoRouterState etat) => QuestionnairePage(code: etat.uri.queryParameters['etape']))],
+        )));
+        await tester.pumpAndSettle();
+        await filmer(tester, '${nom}_$langueSite', (Pellicule f) async {
+          // Le mot de Praxis change avec la réponse : sur plus ou moins de lignes, tout l'écran monte ou descend d'un coup. La découpe suit le titre.
+          double titre() => tester.getTopLeft(find.byWidgetPredicate((Widget w) => w is Semantics && (w.properties.header ?? false)).last).dy;
+          final double depart = titre();
+          double suivi = 0;
+          Future<void> suivre(int ms) async {
+            final int image = f.n;
+            await f.tourner(33);
+            final double ecart = titre() - depart;
+            if ((ecart - suivi).abs() > 1) {
+              f.repere.add('sauter ${nom == 'niveau' ? 'question-niveau' : 'pour-qui'} $image ${ecart.toStringAsFixed(1)}');
+              suivi = ecart;
+            }
+            await f.tourner(ms - 33);
+          }
+
+          await f.toucher(find.text(reponse()));
+          if (nom == 'garde') {                                          // enseigner : l'application va droit à la candidature
+            f.repere.add('sauter apprendre-enseigner ${f.n} ${langueSite == 'ar' ? -135 : -117}');   // la découpe remonte d'un coup : Praxis y est en entier, jamais coupé
+            await f.tourner(2640);
+            return;
+          }
+          await suivre(858);
+          await f.toucher(find.text(t.commun.continuer));
+          await suivre(nom == 'pour_qui' ? 660 : 1386);
+          if (nom == 'pour_qui') {
+            for (int i = 1; i <= motsSite.adam.length; i++) { await tester.enterText(find.byType(TextField), motsSite.adam.substring(0, i)); await f.tourner(132); }
+            await f.tourner(891);
+          }
+        });
+      });
+    }
+
+    testWidgets('jours et places', (WidgetTester tester) async {
+      await langue(tester);
+      fixerVueCapture(tester, const Size(390, 844), 3, zoneSure: _zone);
+      await tester.pumpWidget(hoteCapture(
+        Directionality(textDirection: _sens, child: ChoisirClassePage(eleveId: 'e1', fuseau: motsSite.fuseau, prenom: motsSite.adam, langue: _cours, tranche: libelleTranche('enfant_6_9'), onQuitter: () {})),
+        surcharges: <Override>[
+          portVitrineProvider.overrideWithValue(_VitrineSite()),
+          horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+          suivisAttenteProvider.overrideWith((Ref _) => Stream<List<SuiviAttente>>.value(const <SuiviAttente>[])),
+          elevesDuFoyerProvider.overrideWith((Ref _) async => <EleveDuFoyer>[EleveDuFoyer(id: 'e1', prenom: motsSite.adam, identifiantImmuable: 'RA-26-4817', mode: InterfaceMode.standard, camera: CameraPolicy.allowed, cleAvatar: 'photo-1')]),
+          photoPersonneProvider.overrideWith((Ref _, String _) async => null),
+        ]));
+      await tester.pumpAndSettle();
+      Future<void> toucher(Finder f) async { await tester.ensureVisible(f); await tester.pumpAndSettle(); await tester.tap(f); await tester.pumpAndSettle(); }
+      for (final int j in <int>[1, 3, 6]) { await toucher(_jour(j)); }
+      await filmer(tester, 'jours_$langueSite', (Pellicule f) async {
+        await f.toucher(_jour(3)); await f.tourner(660);                 // le mercredi ne va plus
+        await f.toucher(_jour(4)); await f.tourner(1287);                // ce sera le jeudi
+      });
+      await toucher(_jour(4)); await toucher(_jour(3));
+      await toucher(find.text(t.commun.continuer));
+      await tester.enterText(find.descendant(of: find.byKey(ChampHeure.champKey), matching: find.byType(TextField)), '18');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.vitrine.chercher));
+      await tester.pump();
+      await tester.pump(AppMouvement.vitrineEtape * 2);
+      await tester.pump(AppMouvement.vitrineRechercheMin);
+      await tester.pump();
+      await tester.pumpAndSettle();
+      await filmer(tester, 'places_$langueSite', (Pellicule f) async {
+        final Finder carte = find.byKey(const ValueKey<String>('carte-demo-a'));
+        final double milieu = tester.getCenter(carte).dy;
+        await f.toucher(carte);
+        final int choisie = f.n;
+        await f.tourner(1650);
+        f.repere.add('sauter place $choisie ${tester.getCenter(carte).dy - milieu}');   // choisie, la carte remonte un peu : sa découpe aussi
+        await f.toucher(find.text(t.vitrine.choisir)); await f.tourner(1386);
+      });
+    });
+
+    testWidgets('demande', (WidgetTester tester) async {
+      await langue(tester);
+      fixerVueCapture(tester, const Size(390, 1000), 3, zoneSure: _zone);
+      final ValueNotifier<EtapeDemande> etape = ValueNotifier<EtapeDemande>(EtapeDemande.enseignantAffecte);
+      SuiviDemande demande(EtapeDemande e) => SuiviDemande(demandeId: 'd1', eleveId: 'e1', prenom: motsSite.adam, etape: e, enseignant: motsSite.ibrahim, debutCours: DateTime(2027, 1, 11, 18),
+        creneau: CreneauDemande(occurrences: const <OccurrenceCreneau>[OccurrenceCreneau(jourIso: 1, heure: 18), OccurrenceCreneau(jourIso: 3, heure: 18), OccurrenceCreneau(jourIso: 6, heure: 18)]),
+        fuseauIana: motsSite.fuseau);
+      await tester.pumpWidget(ProviderScope(
+        overrides: <Override>[portGarantieDemandeProvider.overrideWithValue(_SansGarantie())],
+        child: TranslationProvider(child: RepaintBoundary(key: cadreCapture, child: Builder(builder: (BuildContext context) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
+          locale: TranslationProvider.of(context).flutterLocale,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          routerConfig: GoRouter(initialLocation: '/', routes: <RouteBase>[GoRoute(path: '/', builder: (BuildContext _, GoRouterState _) =>
+            PageShell(titre: t.suiviDemandes.titre, child: Align(alignment: AlignmentDirectional.topStart, child: ValueListenableBuilder<EtapeDemande>(
+              valueListenable: etape, builder: (BuildContext _, EtapeDemande e, Widget? _) => CarteDemande(demande: demande(e))))))])))))));
+      await tester.pumpAndSettle();
+      await filmer(tester, 'demande_$langueSite', (Pellicule f) async {
+        for (final EtapeDemande e in <EtapeDemande>[EtapeDemande.eleveIntegre, EtapeDemande.coursCommences]) {
+          etape.value = e;
+          await f.passer(33);                                            // l'application passe d'un coup ; le montage adoucit
+          await f.tourner(e == EtapeDemande.coursCommences ? 1254 : 990);
+        }
+      });
+    });
+  });
+}

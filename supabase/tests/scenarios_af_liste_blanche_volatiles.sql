@@ -139,6 +139,8 @@ declare
     -- service_role : hors de cette liste.
     -- PAIEMENT-UNIFIE P5 (23/11) : demander le paiement d'un eleve maintenant ; garde private.fac_direction().
     'demander_paiement_maintenant(uuid)',
+    -- PAIEMENT A VERIFIER (25/12/2026) : garde private.fac_direction() (role ET compte valide), motif obligatoire, journal.
+    'paiement_a_verifier_clore(uuid,text)',
     -- PAIEMENT-FAMILLE-ACCES D7 (23/11) : la direction reconnait le reglement d'une dette de famille ; garde role admin et app_account_valid(), motif obligatoire, trace log_sensitive_access.
     'regler_dette_famille(uuid,text)',
     -- SALLE-SECOND-APPAREIL (23/11) : un profil, un appareil a la fois dans une seance. Gardes : private.salle_peut_agir_pour (soi-meme ou
@@ -468,6 +470,11 @@ declare
     'se_declarer_pret_remplacement(uuid)',
     -- FN-115c (02/11) : « Rembourser » confirme par la direction ; garde private.fn115c_direction() (admin, compte valide), plafond arrete par le serveur.
     'remboursement_confirmer(uuid,uuid,bigint,uuid)',
+    -- PAIEMENT S2b (24/12) : la personne qui paie (titulaire, ou eleve adulte pour ce qu'il a paye) lit ce que le contrat prevoit et demande, garde private.remb_est_payeur ; la direction decide, garde private.fn115c_direction().
+    'remboursement_prevoir(bigint)',
+    'remboursement_demander(bigint,text,text,uuid)',
+    'remboursement_demande_decider(uuid,text,bigint,boolean,text,text,uuid)',
+    'remboursement_rendre(bigint,bigint,text,text,boolean,text,uuid)',
     -- Horloge de classe (25/10) : la seance a rejoindre d'une classe, lue par la direction, l'enseignant, l'eleve ou le tuteur de la classe ; compte valide exige (lecture non declaree STABLE).
     'seance_a_rejoindre(uuid)',
     'dossiers_en_attente()',

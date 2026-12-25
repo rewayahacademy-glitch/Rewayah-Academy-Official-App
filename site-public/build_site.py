@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
 import html
 import importlib.util
 import json
@@ -121,6 +122,9 @@ ORIGINE_SITE = "https://" + DOMAINE_SITE
 ORIGINE_APP = "https://" + DOMAINE_APP
 # L'alias de production d'avant le domaine : il reste servi (le workflow le controle), jamais indexe.
 ALIAS_VERCEL = "rewayah-academy.vercel.app"
+# Les pages qu'une personne dit a voix haute, ou tape sans la langue (rewayahacademy.com/tarifs). Une liste exacte, jamais une regle
+# large : toute autre adresse sans langue part vers l'application. Aucune de celles-ci n'y existe (« avis » y existe : elle n'y est pas).
+PAGES_SANS_LANGUE = ("academie", "aide", "articles", "comment-ca-marche", "contact", "cours", "familles", "recrutement", "tarifs", "verifier")
 # REF-SUIVI (directeur, 22/11/2026) : l'organisation qui a envoye la famille (?ref=chingford-londres dans un courriel de
 # mosquee) est gardee 30 jours dans le navigateur (cle rw_ref, « ref|date »), la premiere gagne ; chaque lien vers la
 # connexion de l'application la porte alors. Sans stockage, le ref de l'adresse courante sert quand meme a cette page.
@@ -496,26 +500,37 @@ def lien_fleche(label: str, href: str) -> str:
 # La premiere image de la page porte la mention, et elle seule ; remis a zero par render_page.
 _PAGE = {"mention": ""}
 MENTION_CAPTURES = "L’application, avec des données de démonstration."
-# Les ecrans qui jouent une courte action (directeur, 24/12/2026 : « ces ecrans pourraient etre animes ») : l'accueil d'abord. Un film
-# tourne dans la vraie application, une langue par film ; sans fichier pour un ecran, l'image reste (motion.js, « Les films »).
-SCENES_ANIMEES = {"accueil-telephone", "accueil-classe", "accueil-recitation"}
 
 
-def film(nom: str, langue: str) -> str:
-    """Le film d'un ecran, s'il existe : son adresse sans extension, et les mots de son bouton."""
-    if not all((ROOT / "assets" / f"film-{nom}-{langue}.{ext}").is_file() for ext in ("webm", "mp4")):
+@functools.lru_cache(maxsize=None)
+def empreinte(*noms: str) -> str:
+    """Dix signes tires du contenu de ces fichiers de site-public/assets."""
+    return hashlib.sha256(b"".join((ROOT / "assets" / nom).read_bytes() for nom in noms)).hexdigest()[:10]
+
+
+def adresse_image(nom: str) -> str:
+    """L'adresse d'un ecran ou d'une photo : elle change avec le contenu, et seulement avec lui. Un navigateur garde une image un jour
+    et peut la montrer encore une semaine : sous la meme adresse, un ecran refait restait l'ancien chez qui etait deja venu."""
+    return f"{ASSETS}/{nom}?v={empreinte(nom)}"
+
+
+def film(nom: str, langue: str, tour: int = 0) -> str:
+    """Le film d'un ecran, tourne dans la vraie application (directeur, 24/12/2026 : « ces ecrans pourraient etre animes »), s'il existe :
+    son adresse sans extension, les mots de son bouton, et son tour quand l'image a plusieurs ecrans (motion.js, « Les films »)."""
+    fichiers = [f"film-{nom}-{langue}.{ext}" for ext in ("webm", "mp4")]
+    if not all((ROOT / "assets" / f).is_file() for f in fichiers):
         return ""
     return (f' data-film="{ASSETS}/film-{nom}-{langue}" data-arreter="{esc(_t("Arrêter l’animation"))}" '
-            f'data-relancer="{esc(_t("Relancer l’animation"))}"')
+            f'data-relancer="{esc(_t("Relancer l’animation"))}" data-version="{empreinte(*fichiers)}"' + (f' data-tour="{tour}"' if tour else ""))
 
 
-def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool, anime: bool = False) -> str:
+def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool) -> str:
     """Un vrai ecran de l'application, dans le cadre trace pour lui : jamais un ecran invente."""
     # Premier ecran : charge sans attendre, mais jamais avant les polices (au telephone, c'est le texte qui se lit d'abord).
     app = images["captures"][c["nom"]]
     fichiers = fichiers_capture(images, c["nom"], cadre.langue)
     largeur, hauteur = app["tailles"][cadre.langue]
-    srcset = ", ".join(f"{ASSETS}/{f} {w}w" for f, w in zip(fichiers, app["largeurs"]))
+    srcset = ", ".join(f"{adresse_image(f)} {w}w" for f, w in zip(fichiers, app["largeurs"]))
     part = c["l"] / cadre.largeur
     # La largeur affichee : une arche de 560 px au plus, une image large jusqu'a la page entiere.
     tailles = f"{round(part * 92)}vw" if telephone else f"(max-width: 839px) {round(part * 92)}vw, {round(part * (1200 if cadre.largeur >= 1200 else 640))}px"
@@ -524,9 +539,8 @@ def capture(images: dict, c: dict, cadre, prioritaire: bool, telephone: bool, an
     if c["rayon"]:
         x, y = f"{100 * c['rayon'] / c['l']:.2f}%", f"{100 * c['rayon'] / c['h']:.2f}%"
         place += f";border-radius:{x} {x} 0 0 / {y} {y} 0 0" if c["coupe"] else f";border-radius:{x} / {y}"
-    joue = film(c["nom"], cadre.langue) if anime else ""
-    return (f'<span class="ecran__capture{" ecran__capture--ile" if c["ile"] else ""}" style="{place}"{joue}>'
-            f'<img src="{ASSETS}/{fichiers[-1]}" srcset="{srcset}" sizes="{tailles}" width="{largeur}" height="{hauteur}" '
+    return (f'<span class="ecran__capture{" ecran__capture--ile" if c["ile"] else ""}" style="{place}"{film(c["nom"], cadre.langue, c["tour"])}>'
+            f'<img src="{adresse_image(fichiers[-1])}" srcset="{srcset}" sizes="{tailles}" width="{largeur}" height="{hauteur}" '
             f'alt="{esc(app["alt"])}" decoding="async" {'fetchpriority="auto"' if prioritaire else 'loading="lazy"'}></span>')
 
 
@@ -540,7 +554,7 @@ def scene(images: dict, ident: str, css: str = "", prioritaire: bool = False, at
     for ecran in compositions:
         cadre = cadres_mod.dessiner(ident, langue, miroir, ecran)
         telephone = ecran == "tel"
-        captures = "".join(capture(images, c, cadre, prioritaire and not telephone, telephone, ident in SCENES_ANIMEES) for c in cadre.captures)
+        captures = "".join(capture(images, c, cadre, prioritaire and not telephone, telephone) for c in cadre.captures)
         classe = " scene__cadre--tel" if telephone else " scene__cadre--large" if "tel" in compositions else ""
         cadres += f'<span class="scene__cadre{classe}">{cadre.svg()}{captures}</span>'
     mention = ""
@@ -937,6 +951,18 @@ def phrase_remboursement() -> str:
 INSCRIPTION = "/connexion"
 RECRUTEMENT = "/fr/recrutement"
 PHRASE_PLACE = "Vous demandez une place dans une petite classe, avec d’autres élèves."
+# Quand l'inscription propose aussi le cours individuel, la classe y est deja choisie. La phrase finit sur la classe : celle du premier
+# mois, paye avec la demande, la suit presque partout, et ne vaut que pour la classe.
+PHRASE_PLACE_CHOIX = "Sauf si vous demandez un cours individuel, l’élève entre dans une petite classe, avec d’autres élèves."
+
+
+def individuel_a_l_inscription() -> bool:
+    """Une famille choisit le cours individuel en s'inscrivant : direction.json le dit, et la base en donne l'offre."""
+    return _DEMANDE_INDIVIDUEL["v"] == "inscription" and "seances_ind" in langues_mod.VALEURS
+
+
+def phrase_place() -> str:
+    return PHRASE_PLACE_CHOIX if individuel_a_l_inscription() else PHRASE_PLACE
 
 
 def demande_une_place(href: str, route: str = "") -> bool:
@@ -946,7 +972,7 @@ def demande_une_place(href: str, route: str = "") -> bool:
 
 def note_place(href: str, route: str = "") -> str:
     """La phrase sous un bouton d'inscription ; rien sous un bouton qui mene ailleurs (l'aide, un courriel, une candidature)."""
-    return f'<p class="note-place">{texte_html(PHRASE_PLACE)}</p>' if demande_une_place(href, route) else ""
+    return f'<p class="note-place">{texte_html(phrase_place())}</p>' if demande_une_place(href, route) else ""
 
 
 # Le cours individuel (directeur, 23/12/2026 : « sur le site public, tu dois aussi ajouter le cours individuel. Mais par
@@ -954,7 +980,7 @@ def note_place(href: str, route: str = "") -> str:
 # grands prix ; cette carte vient apres elle, la meme partout, avec son prix et sa duree cote a cote. Tout se lit dans la
 # base (tarifs_publics, cle « individuel ») : sans cette offre, le site n'en dit pas un mot.
 # Comment il se demande (direction.json, demande_individuel) : « contact » tant que l'application ne permet pas de le
-# choisir, « inscription » quand elle le permet. Le site ne promet jamais un geste que l'application n'a pas.
+# choisir, « inscription » quand elle le permet (le cas depuis le 24/12/2026). Le site ne promet jamais un geste que l'application n'a pas.
 DEMANDES_INDIVIDUEL = {
     "contact": "Pour le demander, écrivez-nous. Sans demande, l’élève entre dans une petite classe.",
     "inscription": "Il se demande à l’inscription. Sans demande, l’élève entre dans une petite classe.",
@@ -962,10 +988,20 @@ DEMANDES_INDIVIDUEL = {
 _DEMANDE_INDIVIDUEL = {"v": "contact"}
 # En classe, le premier mois se paie avec la demande ; en cours individuel, jamais avant qu'un enseignant soit trouvé et que les
 # jours, l'heure et le prix soient écrits (contrat des familles, article 2 ; pilote, 24/12/2026). La carte et l'Aide le disent :
-# sans cela, on lui appliquerait la phrase de la classe.
-PAYER_INDIVIDUEL = ("Vous ne payez rien avec la demande. Quand un enseignant est trouvé, nous vous écrivons les jours, l’heure et le prix ;"
-                    " vous payez ensuite.")
+# sans cela, on lui appliquerait la phrase de la classe. A l'inscription, la famille lit le prix avant de demander ; une fois acceptee, elle
+# propose elle-meme ses jours et son heure (application, « Demander un cours individuel »).
+PAYER_INDIVIDUEL = {
+    "contact": ("Vous ne payez rien avec la demande. Quand un enseignant est trouvé, nous vous écrivons les jours, l’heure et le prix ;"
+                " vous payez ensuite."),
+    "inscription": ("Une fois votre compte ouvert, vous proposez vos jours et votre heure, et nous cherchons un enseignant libre."
+                    " Vous ne payez rien avec la demande, seulement quand l’enseignant est trouvé."),
+}
 PAYER_INDIVIDUEL_COURT = "Pour un cours individuel, vous payez seulement quand un enseignant est trouvé."
+# L'application le dit avant la demande (« Aucun délai n'est promis ») : l'Aide aussi.
+DELAI_INDIVIDUEL = "Nous ne promettons pas de délai : il dépend des enseignants libres à cette heure."
+# « Comment ca marche », etape de l'horaire : en classe on choisit une place et on paie ; en individuel, ni l'un ni l'autre.
+HORAIRE_INDIVIDUEL = ("Pour un cours individuel, vous proposez vos jours et votre heure, et vous payez seulement quand un enseignant"
+                      " est trouvé.")
 # Le nombre de seances en toutes lettres pour une et deux : l'arabe a un mot pour chacune.
 _SEANCES_INDIVIDUEL = {1: "Une séance par semaine, de {minutes_ind} minutes au plus",
                        2: "Deux séances par semaine, de {minutes_ind} minutes au plus chacune"}
@@ -973,7 +1009,8 @@ _SEANCES_INDIVIDUEL_N = "{seances_ind} séances par semaine, de {minutes_ind} mi
 
 
 def liens_individuel() -> str:
-    return lien_fleche("Nous contacter", "/fr/contact") if _DEMANDE_INDIVIDUEL["v"] == "contact" else ""
+    """Le lien mene la ou la demande se fait."""
+    return lien_fleche(*(("Nous contacter", "/fr/contact") if _DEMANDE_INDIVIDUEL["v"] == "contact" else ("Commencer mon inscription", INSCRIPTION)))
 
 
 def carte_individuel(tarifs: dict, niveau: int = 3) -> str:
@@ -998,7 +1035,7 @@ def carte_individuel(tarifs: dict, niveau: int = 3) -> str:
     <p class="individuel__rythme">{texte_html(rythme)}</p>
   </div>
   <div class="individuel__demande"><p>{texte_html(DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]])}</p>
-    <p>{texte_html(PAYER_INDIVIDUEL)}</p>{liens_individuel()}</div>
+    <p>{texte_html(PAYER_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]])}</p>{liens_individuel()}</div>
 </article>'''
 
 
@@ -1008,12 +1045,12 @@ PHRASE_SAUF_INDIVIDUEL = "Pour être seul avec son enseignant, il y a le cours i
 
 def question_individuel() -> dict:
     """La question de l'Aide : elle renvoie a Tarifs pour le prix et la duree, dits a un seul endroit."""
+    etat = _DEMANDE_INDIVIDUEL["v"]
     liens = [{"label": "Voir le prix du cours individuel", "href": "/fr/tarifs#cours-individuel"}]
-    if _DEMANDE_INDIVIDUEL["v"] == "contact":
-        liens.append({"label": "Nous contacter", "href": "/fr/contact"})
+    liens.append({"label": "Nous contacter", "href": "/fr/contact"} if etat == "contact" else {"label": "Commencer mon inscription", "href": INSCRIPTION})
     return {"id": "cours-individuel", "title": "Peut-on demander un cours individuel ?", "links": liens,
             "paragraphs": ["Oui. L’élève est alors seul avec son enseignant et avance à son rythme.",
-                           DEMANDES_INDIVIDUEL[_DEMANDE_INDIVIDUEL["v"]], PAYER_INDIVIDUEL]}
+                           DEMANDES_INDIVIDUEL[etat], PAYER_INDIVIDUEL[etat], *([DELAI_INDIVIDUEL] if etat == "inscription" else [])]}
 
 
 def aide_avec_individuel(sections: list[dict]) -> list[dict]:
@@ -1050,11 +1087,13 @@ SAVOIR_INDIVIDUEL = ("Le cours individuel se donne à un seul élève, sur deman
 
 
 def avec_individuel(route: str, sections: list[dict]) -> list[dict]:
-    """Ce que quatre pages disent en plus quand la base donne l'offre du cours individuel."""
+    """Ce que cinq pages disent en plus quand la base donne l'offre du cours individuel."""
     if route == "/fr/aide":
         return aide_avec_individuel(sections)
     if route == "/fr/tarifs":
         return [dict(s, points=[*s["points"], SAVOIR_INDIVIDUEL]) if s["id"] == "conditions" else s for s in sections]
+    if route == "/fr/comment-ca-marche" and _DEMANDE_INDIVIDUEL["v"] == "inscription":
+        return [dict(s, paragraphs=[*s["paragraphs"], HORAIRE_INDIVIDUEL]) if s["id"] == "horaire" else s for s in sections]
     if route == "/fr/contact" and _DEMANDE_INDIVIDUEL["v"] == "contact":
         return [dict(s, **CONTACT_INDIVIDUEL) if s["id"] == "general" else s for s in sections]
     if route == "/fr/autres-chemins":
@@ -1308,7 +1347,7 @@ def bande_finale(titre: str, phrase: str, label: str, href: str, identifiant: st
       qui n'est plus posee plus haut : une seule fin, et non deux bandes a la suite.
     - Autres pages : une bande sobre et son bouton."""
     externe = href.startswith("mailto:")
-    phrase = (texte_html(PHRASE_PLACE) + " " if demande_une_place(href, route) else "") + texte_html(phrase)
+    phrase = (texte_html(phrase_place()) + " " if demande_une_place(href, route) else "") + texte_html(phrase)
     messagerie = '<span class="sr-only"> (ouvre votre messagerie)</span>' if externe else ""
     if forme == "centre":
         return f'''<section class="appel appel--centre" id="{esc(identifiant)}" aria-labelledby="appel-titre">
@@ -1607,8 +1646,8 @@ def portrait(images: dict, ident: str, tailles: str, variante: str = "") -> str:
     largeurs = image_largeurs(images, ident)
     grande = largeurs[-1]
     hauteur = round(image["hauteur"] * grande / image["largeur"])
-    srcset = ", ".join(f"{ASSETS}/scene-{ident}-{w}.webp {w}w" for w in largeurs)
-    return (f'<figure class="portrait{" " + variante if variante else ""}"><span class="portrait__cadre"><img src="{ASSETS}/scene-{ident}-{grande}.webp" '
+    srcset = ", ".join(f"{adresse_image(f'scene-{ident}-{w}.webp')} {w}w" for w in largeurs)
+    return (f'<figure class="portrait{" " + variante if variante else ""}"><span class="portrait__cadre"><img src="{adresse_image(f'scene-{ident}-{grande}.webp')}" '
             f'srcset="{srcset}" sizes="{esc(tailles)}" width="{grande}" height="{hauteur}" alt="{esc(image["alt"])}" '
             f'decoding="async" loading="lazy"></span></figure>')
 
@@ -2547,6 +2586,10 @@ def aiguillage_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
     en_attente = [l for l in toutes if l not in langues]
     en_ligne = ["fr", *[l for l in toutes if l in langues]]
     servies = en_ligne[0] if len(en_ligne) == 1 else "(?:" + "|".join(en_ligne) + ")"
+    # La langue qu'un navigateur demande (« fr-CA,fr;q=0.9,en;q=0.8 ») : la premiere, si le site l'a ; sinon une autre de sa liste,
+    # l'anglais en dernier, parce que beaucoup de navigateurs l'ajoutent d'eux-memes.
+    demandes = [(l, rf"{l}(?:[-,;].*)?") for l in en_ligne] + [(l, rf".*,\s*{l}(?:[-,;].*)?") for l in ("ar", "es", "pt", "fr", "en") if l in en_ligne]
+    sans_langue = f"/:page({'|'.join(PAGES_SANS_LANGUE)})"
     vers_francais = []
     for l in en_attente:
         vers_francais += [{"source": f"/{l}", "has": site, "destination": "/fr/", "permanent": False},
@@ -2568,6 +2611,15 @@ def aiguillage_domaine(langues: tuple[str, ...] = ("fr",)) -> list[dict]:
            "destination": f"/{l}/", "permanent": False} for l in (en_ligne if len(en_ligne) > 1 else [])),
         {"source": "/", "has": site, "destination": ROUTE_CHOIX_LANGUE if len(en_ligne) > 1 else "/fr/", "permanent": False},
         *vers_francais,
+        # Une adresse ecrite avec une barre a la fin (/fr/cours/, courant dans un annuaire ou un message) menait a la page
+        # introuvable : elle mene a la page, pour de bon. L'accueil d'une langue (/fr/) garde la sienne.
+        {"source": f"/:langue({'|'.join(en_ligne)})/:page(.+)/", "has": site, "destination": "/:langue/:page", "permanent": True},
+        # Une page du site demandee sans sa langue partait vers l'application, qui repondait « page introuvable » (25/12/2026) : elle
+        # mene a la page, dans la langue du navigateur, sinon en francais. Jamais pour de bon : un appareil peut changer de langue.
+        {"source": f"{sans_langue}/", "has": site, "destination": "/:page", "permanent": False},
+        *({"source": sans_langue, "has": [*site, {"type": "header", "key": "accept-language", "value": valeur}],
+           "destination": f"/{l}/:page", "permanent": False} for l, valeur in (demandes if len(en_ligne) > 1 else [])),
+        {"source": sans_langue, "has": site, "destination": "/fr/:page", "permanent": False},
         {"source": rf"/:path((?!{servies}(?:/|$)|langue(?:\.html)?$|robots\.txt$|sitemap\.xml$|\.well-known/).+)", "has": site,
          "destination": ORIGINE_APP + "/:path", "permanent": False},
         {"source": "/fr", "has": app, "destination": ORIGINE_SITE + "/fr/", "permanent": False},

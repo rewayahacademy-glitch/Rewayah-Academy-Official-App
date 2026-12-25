@@ -254,9 +254,9 @@ INSERT INTO public.remboursements_demandes (id, commande_id, profile_id, montant
                                             devise, detail, cle, demande_par)
 VALUES (pg_temp.id('rb'), pg_temp.id('cmd'), pg_temp.id('t1'), 1000, 1000, 'USD', '{}', pg_temp.id('cle-rb'),
         pg_temp.id('a1'));
-SELECT pg_temp.vrai(pg_temp.n('a1', 'remboursement_demande') = 1 AND pg_temp.n('c1', 'remboursement_demande') = 1
-                    AND NOT (pg_temp.une('c1', 'remboursement_demande')).geste_requis,
-  'remboursement demande : information, direction et comptable');
+-- S2b (24/12/2026) : la direction est prevenue quand une famille demande (scenarios_s2b_demande.sql), plus de sa propre decision.
+SELECT pg_temp.vrai(pg_temp.n('a1', 'remboursement_demande') = 0 AND pg_temp.n('c1', 'remboursement_demande') = 0,
+  'remboursement confirme par la direction : elle n''est pas prevenue de son propre geste');
 UPDATE public.remboursements_demandes SET etat = 'echec' WHERE id = pg_temp.id('rb');
 SELECT pg_temp.vrai(pg_temp.n('a1', 'remboursement_echec', true) = 1 AND pg_temp.n('c1', 'remboursement_echec', true) = 1,
   'remboursement en echec : geste, direction et comptable');

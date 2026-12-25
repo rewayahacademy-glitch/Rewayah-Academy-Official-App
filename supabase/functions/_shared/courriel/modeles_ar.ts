@@ -51,11 +51,13 @@ export const PRECISIONS_AR: Precisions = {
 
 /// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
 export const MOTIF_ANNULATION_AR: MotsMotifAnnulation = {
-  accesSuspenduEnseignant: 'لم يكن بوسع أي طالب في الفصل الدخول (الدخول معلّق): لا بديل ولا تأجيل.',
-  accesSuspenduFamille: 'كان الدخول إلى هذا الفصل معلّقًا: لا بديل ولا تأجيل.',
-  aucunEleve: 'لم يكن في الفصل أي طالب: لا بديل ولا تأجيل.',
+  accesSuspenduEnseignant: 'لم يكن بوسع أي طالب الدخول (الدخول معلّق): لا بديل ولا تأجيل.',
+  accesSuspenduFamille: 'كان الدخول إلى الدروس معلّقًا: لا بديل ولا تأجيل.',
+  aucunEleve: 'لم يكن أي طالب مسجّلًا: لا بديل ولا تأجيل.',
   classeFermee: 'الفصل مغلق.',
   classeFermeeAvec: (m) => `الفصل مغلق: «${m}».`,
+  coursArrete: 'توقفت الدروس الفردية.',
+  coursArreteAvec: (m) => `توقفت الدروس الفردية: «${m}».`,
   libre: (m) => `السبب: «${m}».`,
   suite: 'السبب كاملًا في التطبيق.',
   lireLaSuite: 'اقرأ المزيد',
@@ -281,11 +283,11 @@ const MODELES: Record<string, Fabrique> = {
     if (d.portee === 'soi') {
       return avis(d, 'حصتك الأولى غدًا', 'حصتك الأولى غدًا',
         avec('غدًا حصتك الأولى.', precisions(d, P, { premiere: true })) + ' احرص على الدخول من التطبيق قبل الموعد ببضع دقائق.',
-        'عرض فصلي', '/eleve')
+        d.format === 'individuel' ? 'عرض دروسي' : 'عرض فصلي', '/eleve')
     }
     return avis(d, 'الحصة الأولى غدًا', 'الحصة الأولى غدًا',
       avec('غدًا الحصة الأولى.', precisions(d, P, { premiere: true })) + ' احرصوا على الدخول من التطبيق قبل الموعد ببضع دقائق.',
-      'عرض الفصل', '/tuteur')
+      d.format === 'individuel' ? 'عرض الدروس' : 'عرض الفصل', '/tuteur')
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_AR
@@ -371,19 +373,19 @@ const MODELES: Record<string, Fabrique> = {
   seance_annulee: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
     return avecMotifAnnulation(avis(d, 'أُلغيت حصة', 'أُلغيت حصة',
-      avec(quand ? `أُلغيت حصة ${quand}.` : 'أُلغيت إحدى حصص الفصل.', precisions(d, PRECISIONS_AR)),
+      avec(quand ? `أُلغيت حصة ${quand}.` : d.format === 'individuel' ? 'أُلغيت إحدى الحصص.' : 'أُلغيت إحدى حصص الفصل.', precisions(d, PRECISIONS_AR)),
       'عرض الجدول', '/tuteur'), d, MOTIF_ANNULATION_AR, '/tuteur')
   },
   seance_deplacee: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
     return avis(d, 'تم نقل حصة', 'تم نقل حصة',
-      quand ? `تم نقل حصة إلى ${quand}.` : 'تم نقل إحدى حصص الفصل. الموعد الجديد في التطبيق.',
+      quand ? `تم نقل حصة إلى ${quand}.` : 'تم نقل إحدى الحصص. الموعد الجديد في التطبيق.',
       'عرض الموعد الجديد', '/tuteur')
   },
   enseignante_absente: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
     return avis(d, 'المعلم غائب عن حصة', 'المعلم غائب عن حصة',
-      (quand ? `المعلم غائب عن حصة ${quand}.` : 'المعلم غائب عن إحدى حصص الفصل.')
+      (quand ? `المعلم غائب عن حصة ${quand}.` : 'المعلم غائب عن إحدى الحصص.')
         + ' الإدارة تُبقيكم على اطلاع.',
       'عرض الجدول', '/tuteur')
   },
@@ -395,7 +397,7 @@ const MODELES: Record<string, Fabrique> = {
     'أحد المعلمين لم يدخل قاعته بعد. أعلنوا استعدادكم في صفحة الاستبدالات.',
     'عرض الاستبدالات', '/enseignant/journee/remplacements'),
   remplacement_inutile: (d) => avis(d, 'لم يعد الاستبدال ضروريًا', 'لم يعد الاستبدال ضروريًا',
-    'وصل معلم الفصل. شكرًا لاستعدادكم.',
+    'وصل المعلم. شكرًا لاستعدادكم.',
     'عرض الاستبدالات', '/enseignant/journee/remplacements'),
   titulaire_en_retard: (d) => avis(d, 'المعلم الأصلي ليس في القاعة', 'المعلم الأصلي ليس في القاعة',
     d.portee === 'direction' ? 'معلم أصلي ليس في قاعته. يجري البحث عن بديل.' : 'تبحث الأكاديمية عن بديل: ابقوا في القاعة.',
@@ -405,7 +407,7 @@ const MODELES: Record<string, Fabrique> = {
   seance_reportee: (d) => {
     const quand = quandSeance(d, 'ar', 'الساعة')
     return avis(d, 'أُجّلت حصة', 'أُجّلت حصة',
-      (quand ? `لم تُعقد حصة ${quand}: لقد أُجّلت.` : 'لم تُعقد إحدى حصص الفصل: لقد أُجّلت.')
+      (quand ? `لم تُعقد حصة ${quand}: لقد أُجّلت.` : 'لم تُعقد إحدى الحصص: لقد أُجّلت.')
         + ' سيُعلَن الموعد الجديد في التطبيق.',
       'عرض الجدول', '/tuteur')
   },
@@ -457,13 +459,13 @@ const MODELES: Record<string, Fabrique> = {
     const quand = quandSeance(d, PRECISIONS_AR.locale, PRECISIONS_AR.a)
     return avis(d, 'عُرض عليك تعويض', 'عُرض عليك تعويض',
       (quand ? `عُرض عليك تعويض حصة يوم ${quand}.` : 'عُرض عليك تعويض حصة.')
-        + ' أجب في التطبيق حتى يكون الفصل مضمونًا.',
+        + ' أجب في التطبيق حتى تُعقد الحصة في موعدها.',
       'عرض التعويض', '/enseignant/journee/remplacements')
   },
   // H17 (18/12/2026) : جملة المعلم البديل (انظر modeles_fr.ts).
   remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
     ? avis(d, 'أُسندت إليكم الحصة', 'أُسندت إليكم الحصة',
-      'أُسندت إليكم الحصة تعويضًا: ادخلوا القاعة الآن، الفصل بانتظاركم.',
+      'أُسندت إليكم الحصة تعويضًا: ادخلوا القاعة الآن، فقد بدأ الدرس.',
       'عرض يومي', '/enseignant/journee')
     : d.portee === 'remplacant'
       ? avis(d, 'أُسندت إليكم حصة', 'أُسندت إليكم حصة',
@@ -491,11 +493,21 @@ const MODELES: Record<string, Fabrique> = {
       `يحين موعد دفعة هذا الشهر ${quand}. تُسدَّد في التطبيق، في قسم المدفوعات، حتى تستمر الحصص دون انقطاع.`,
       'تسديد الدفعة', '/tuteur/foyer/recharge')
   },
-  acces_suspendu_paiement: (d) => avis(d, 'الوصول موقوف', 'الوصول موقوف',
+  // S2b : un mois rembourse n'est pas un paiement oublie.
+  acces_suspendu_paiement: (d) => d.cause === 'remboursement' ? avis(d, 'أُعيد إليكم مبلغ الشهر', 'أُعيد إليكم مبلغ الشهر',
+    'أعدنا إليكم مبلغ الشهر، ولذلك توقّف الدخول إلى الفصل. إن رغبتم في متابعة الدروس، فادفعوا شهرًا جديدًا.',
+    'فتح المدفوعات', '/tuteur/compte/paiements') : avis(d, 'الوصول موقوف', 'الوصول موقوف',
     'لم تصل دفعة الشهر، لذلك أُوقف الوصول إلى الفصل. يعود فور وصول الدفعة.',
     'تسديد الدفعة', '/tuteur/foyer/recharge'),
   acces_retabli_paiement: (d) => avis(d, 'أُعيد الوصول', 'أُعيد الوصول',
     'وصلت الدفعة، وأُعيد الوصول إلى الفصل.', 'فتح التطبيق', '/tuteur/foyer/recharge'),
+  // PAIEMENT A VERIFIER (25/12/2026) : la somme recue n'est pas celle demandee ; puis la verification est terminee.
+  paiement_a_verifier: (d) => avis(d, 'نتحقق من دفعتكم', 'نتحقق من دفعتكم',
+    'وصلنا مبلغ يختلف عن المبلغ المطلوب. لا تدفعوا مرة ثانية: الإدارة تتحقق من الأمر، وسنوافيكم بالنتيجة.',
+    'فتح التطبيق', '/tuteur/foyer/recharge'),
+  paiement_verifie: (d) => avis(d, 'انتهى التحقق من دفعتكم', 'انتهى التحقق من دفعتكم',
+    'تحققت الإدارة من دفعتكم، ورصيدكم محدَّث في التطبيق.',
+    'فتح التطبيق', '/tuteur/foyer/recharge'),
   paiement_recu: (d) => {
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'وصلت الدفعة', 'وصلت الدفعة',

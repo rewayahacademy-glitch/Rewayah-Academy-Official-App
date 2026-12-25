@@ -286,6 +286,10 @@ SELECT pg_temp.vrai(public.recharge_evenement_stripe('evt_5', 'checkout.session.
   current_setting('test.c2')::uuid, 'cs_test_2', 'pi_2', 'paid', 1, lower(current_setting('test.devise'))) = 'montant_incoherent',
   'echec : un montant different de la commande ne credite rien');
 RESET ROLE;
+-- Depuis 20261226390225, un paiement encaisse pour une autre somme ne se paie pas une seconde fois : la direction le clot
+-- avant le paiement suivant.
+SELECT pg_temp.qui('f6000000-0000-4000-8000-0000000000a1', 'admin', NULL);
+SELECT public.paiement_a_verifier_clore(current_setting('test.c2')::uuid, 'essai verifie');
 SELECT set_config('test.c3', pg_temp.commande('f6000000-0000-4000-8000-00000000a003', 'cs_test_3')::text, true);
 SET LOCAL ROLE service_role;
 SELECT pg_temp.vrai(public.recharge_evenement_stripe('evt_6', 'checkout.session.async_payment_failed', 'test',

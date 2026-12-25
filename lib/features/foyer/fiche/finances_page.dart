@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/capacites/capacite_indisponible.dart';
 import '../../../core/capacites/port_accents_profils.dart';
 import '../../../core/capacites/port_paiements_foyer.dart';
+import '../../../core/capacites/port_recharge_foyer.dart'
+    show PaiementAVerifier;
 import '../../../core/finance/finances_profil.dart';
 import '../../../core/finance/format_montant.dart';
 import '../../../core/finance/mouvements_profil.dart';
@@ -42,6 +44,7 @@ import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../compte/donnees_compte.dart' show paiementsFoyerProvider;
 import '../../documents_attestes/section_attestes.dart' show ouvertureDuRecu;
+import '../bandeau_a_verifier.dart';
 import '../fiche_eleve_page.dart';
 import '../finances_foyer.dart';
 import '../ligne_membre.dart' show dateEcheance;
@@ -59,7 +62,8 @@ import 'mouvements_page.dart';
 /// Etats : chargement, contenu, vide (aucune finance rendue pour ce profil),
 /// erreur, hors ligne, et production (`CapaciteIndisponible`), qui n'est ni un
 /// echec ni un vide. Un seul bouton plein, « Recharger {prenom} », qui ouvre la
-/// recharge avec ce profil coche ; le lien « Voir les mouvements » (ou, sur
+/// recharge avec ce profil coche, et qui n'existe que s'il reste quelque chose
+/// a payer ; le lien « Voir les mouvements » (ou, sur
 /// bureau, « Voir tout » de l'historique) mene a l'historique du profil. Sans
 /// source, ni onglets ni actions : l'etat de production.
 class FinancesElevePage extends ConsumerWidget {
@@ -174,6 +178,10 @@ class _CorpsFinances extends ConsumerWidget {
           diametre: TailleIdentite.entete.diametre,
         ),
         libelleRecharger: t.foyer.finances.rechargerPour(
+          prenom: finance.prenom,
+        ),
+        libelleMoisSuivant: (String mois) => t.foyer.finances.rechargerMoisPour(
+          mois: mois,
           prenom: finance.prenom,
         ),
         // H19-G (famille S2-08) : la recharge sait d'ou elle part.
@@ -508,6 +516,7 @@ class VueFinancesProfil extends ConsumerWidget {
     required this.finance,
     required this.avatar,
     required this.libelleRecharger,
+    required this.libelleMoisSuivant,
     required this.onRecharger,
     required this.semantiqueMouvements,
     required this.onMouvements,
@@ -531,6 +540,9 @@ class VueFinancesProfil extends ConsumerWidget {
 
   /// Le libelle du bouton de recharge.
   final String libelleRecharger;
+
+  /// Son libelle quand le mois en cours est paye : il nomme le mois suivant.
+  final String Function(String mois) libelleMoisSuivant;
 
   /// Ouvre LA recharge, ce profil coche (un seul moteur, guide §4).
   final VoidCallback onRecharger;
@@ -576,9 +588,12 @@ class VueFinancesProfil extends ConsumerWidget {
         : null;
     final int? essais = finance.essaisUtilises;
     final ProchainDebit? debit = finance.prochainDebit;
-    final ({String titre, String message, TonEtat ton})? attention = _attention(
-      finance,
+    final PaiementAVerifier? aVerifier = paiementAVerifierDe(
+      ref,
+      finance.profilId,
     );
+    final ({String titre, String message, TonEtat ton})? attention =
+        aVerifier == null ? _attention(finance) : null;
     final bool bureau = AppGabarit.de(context) == Gabarit.desktop;
 
     final Widget identite = SurfaceFiche(
@@ -606,11 +621,14 @@ class VueFinancesProfil extends ConsumerWidget {
             runSpacing: AppSpacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
-              PastilleFinanciere(
-                etat: finance.etat,
-                essaisUtilises: essais,
-                essaisMax: essaisMax,
-              ),
+              if (aVerifier != null)
+                const PastilleAVerifier()
+              else
+                PastilleFinanciere(
+                  etat: finance.etat,
+                  essaisUtilises: essais,
+                  essaisMax: essaisMax,
+                ),
             ],
           ),
           // Le maximum lu, la pastille dit « Essai : n/max » ; sans politique
@@ -626,6 +644,15 @@ class VueFinancesProfil extends ConsumerWidget {
     // Une mensualite ne se lit qu'avec ses lignes rendues : un essai n'en a
     // aucune, et un « 0 $ / mois » serait faux (aucun debit en essai).
     final bool avecMensualite = finance.lignesMensualite.isNotEmpty;
+    // Le mois en cours est regle : les lignes sont celles de sa facture. Elles
+    // disent ce qui est paye (ou offert), jamais une somme encore due.
+    final String? regle = switch (finance.periode) {
+      final PeriodeFinancee p when moisRegle(finance) => deDevant(
+        t.commun.dates.mois[p.debut.month - 1],
+      ),
+      _ => null,
+    };
+    final bool rien = finance.mensualite.mineur == 0;
     final Widget vue = KeyedSubtree(
       key: FinancesElevePage.vueKey,
       child: CarteGroupee(
@@ -656,16 +683,22 @@ class VueFinancesProfil extends ConsumerWidget {
               ),
               // La periode financee, une seule fois a l'ecran : ici, dans la
               // vue financiere (revue 3 c, 3 d, 4 c), jamais sous l'identite.
-              Ecart.vSm,
-              BadgePeriodeFinancee(
-                key: FinancesElevePage.periodeKey,
-                periode: finance.periode,
-              ),
+              // Un paiement a verifier : « Aucune période financée » se lirait
+              // comme une demande de payer.
+              if (aVerifier == null || finance.periode != null) ...<Widget>[
+                Ecart.vSm,
+                BadgePeriodeFinancee(
+                  key: FinancesElevePage.periodeKey,
+                  periode: finance.periode,
+                ),
+              ],
               Ecart.vMd,
               // Periode en cours non financee : le debit attendu est celui du
               // mois a financer, jamais un « prochain débit » a une date
-              // passee.
-              if (debit != null && periodeNonFinancee(finance))
+              // passee. Paiement a verifier : aucune somme a venir.
+              if (aVerifier != null)
+                const SizedBox.shrink()
+              else if (debit != null && periodeNonFinancee(finance))
                 LigneCleValeur(
                   key: FinancesElevePage.debitKey,
                   cle: t.ficheEleve.finances.periodeAFinancer,
@@ -688,7 +721,7 @@ class VueFinancesProfil extends ConsumerWidget {
                         ),
                   chiffres: debit != null,
                 ),
-              if (avecMensualite)
+              if (avecMensualite && regle == null)
                 LigneCleValeur(
                   cle: t.ficheEleve.finances.mensualite,
                   valeur: t.ficheEleve.finances.mensualiteValeur(
@@ -707,7 +740,11 @@ class VueFinancesProfil extends ConsumerWidget {
                 Semantics(
                   header: true,
                   child: Text(
-                    t.ficheEleve.finances.detailTitre,
+                    regle == null
+                        ? t.ficheEleve.finances.detailTitre
+                        : rien
+                        ? t.ficheEleve.finances.moisRien(deMois: regle)
+                        : t.ficheEleve.finances.moisPaye(deMois: regle),
                     style: titreCarte,
                   ),
                 ),
@@ -723,7 +760,11 @@ class VueFinancesProfil extends ConsumerWidget {
                     signe: l.nature == NatureLigneMensualite.taxe,
                   ),
                 LigneFinance(
-                  libelle: t.ficheEleve.finances.total,
+                  libelle: regle == null
+                      ? t.ficheEleve.finances.total
+                      : rien
+                      ? t.argent.soldes.aPayer
+                      : t.ficheEleve.finances.totalPaye,
                   montant: finance.mensualite,
                   total: true,
                 ),
@@ -736,11 +777,19 @@ class VueFinancesProfil extends ConsumerWidget {
     // NOUVEAUTES : « Nouveau » au coin du bouton, jusqu'au premier appui ou 14
     // jours apres la sortie ; le bouton est lu « Recharger ..., nouveau ».
     final bool rechargerNouveau = estNouveau(ref, CleNouveaute.moyenPaiement);
+    final String? moisSuivant = moisRegle(finance)
+        ? moisSuivantAPayer(finance)
+        : null;
+    final String libelle = moisSuivant == null
+        ? libelleRecharger
+        : libelleMoisSuivant(moisSuivant);
+    final bool attente = payerEnAttente(ref, finance);
     final Widget boutonRecharger = ActionPrincipale(
       key: FinancesElevePage.rechargerKey,
-      libelle: libelleRecharger,
+      libelle: libelle,
+      enCours: attente,
       libelleSemantique: rechargerNouveau
-          ? libelleAvecNouveaute(libelleRecharger, true)
+          ? libelleAvecNouveaute(libelle, true)
           : null,
       // Sur bureau, jamais un bouton pleine largeur (contrat B) : au bord
       // de fin, largeur du contenu.
@@ -773,16 +822,17 @@ class VueFinancesProfil extends ConsumerWidget {
     // Revue 3 g : « Recharger {prenom} » d'abord, 16 sous la note, puis
     // « Voir les mouvements » 8 dessous. Sur bureau a trois colonnes,
     // l'historique porte « Voir tout » : pas de second lien.
+    final bool payable = attente || (aPayer(ref, finance) ?? false);
     final Widget actions = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        // Pendant une confirmation, payer encore serait payer deux fois :
-        // aucune recharge proposee.
-        if (finance.etat != EtatFinancier.enConfirmation)
+        // Rien a payer (mois regle et le suivant aussi, acces offert, paiement
+        // en confirmation) : aucune recharge proposee.
+        if (payable)
           Align(alignment: AlignmentDirectional.centerEnd, child: recharger),
         if (colonneHistorique == null) ...<Widget>[
-          if (finance.etat != EtatFinancier.enConfirmation) Ecart.vSm,
+          if (payable) Ecart.vSm,
           // L'historique du profil : un lien, jamais un second bouton plein
           // (K-56).
           Align(
@@ -810,7 +860,12 @@ class VueFinancesProfil extends ConsumerWidget {
         PileCartes(
           children: <Widget>[
             if (!bureau) identite,
-            if (attention != null)
+            if (aVerifier != null)
+              BandeauAVerifier(
+                key: FinancesElevePage.bandeauKey,
+                paiement: aVerifier,
+              )
+            else if (attention != null)
               BandeauAttention(
                 key: FinancesElevePage.bandeauKey,
                 titre: attention.titre,

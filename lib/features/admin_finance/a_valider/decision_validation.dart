@@ -23,6 +23,8 @@ import 'package:flutter_riverpod/misc.dart'
     show FutureProviderFamily, ProviderOrFamily;
 import 'package:uuid/uuid.dart';
 
+import '../../../core/capacites/port_paiements_saisis.dart'
+    show MotifRefusPaiement, RefusPaiement, phraseRefusAVerifier;
 import '../../../core/capacites/port_validations_finance.dart';
 import '../../../core/capacites/port_versement_ordres.dart'
     show OrdreVersement, RefusVersement;
@@ -160,6 +162,7 @@ class _FeuilleDecisionValidationState
   DecisionValidation? _enCours;
   DemandeValidation? _rendue;
   MotifRefusDecision? _refus;
+  MotifRefusPaiement? _refusPaiement;
 
   /// Pourquoi le serveur n'a pas valide ce versement.
   String? _refusVersement;
@@ -243,6 +246,14 @@ class _FeuilleDecisionValidationState
           voie: widget.demande.versement?.voie,
         );
         _change = true;
+        _phase = _Phase.refusee;
+      });
+    } on RefusPaiement catch (refus) {
+      // La saisie porte la reference d'un paiement a verifier : rien n'est
+      // compte, et la demande attend toujours.
+      if (!mounted) return;
+      setState(() {
+        _refusPaiement = refus.motif;
         _phase = _Phase.refusee;
       });
     } on Object {
@@ -338,7 +349,7 @@ class _FeuilleDecisionValidationState
                   MotifRefusDecision.demandeurNePeutPasValider =>
                     v.refusDemandeur,
                   MotifRefusDecision.dejaDecidee => v.refusDejaDecidee,
-                  _ => v.refusMotif,
+                  _ => phraseRefusAVerifier(_refusPaiement) ?? v.refusMotif,
                 },
             ton: TonEtat.alerte,
           ),

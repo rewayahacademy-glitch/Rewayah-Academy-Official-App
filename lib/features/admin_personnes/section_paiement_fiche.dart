@@ -3,8 +3,9 @@
 // remises), et chaque geste ouvre la feuille qui existait deja dans la Finance
 // (`tarifs_particuliers.dart`) ou fait l'unique appel nouveau, « Demander
 // maintenant ». Quatre gestes : Prix special, Exonerer, Reporter (le meme acces
-// offert, pose en un choix) et Demander maintenant ; « Retirer la remise »
-// apparait quand une remise est en cours.
+// offert, pose en un choix) et Demander maintenant. Une remise en cours
+// remplace les trois premiers, que le serveur refuserait, par « Retirer la
+// remise » ; une personne exoneree n'a pas de demande de paiement.
 //
 // Une seule carte de lecture, une seule carte de gestes, separees (K-55).
 // Chaque geste dit ce qu'il fait avant qu'on le choisisse (K-58). Un echec dit
@@ -30,6 +31,7 @@ import '../../core/widgets/selecteur_mois.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_finance/paiements/tarifs_particuliers.dart';
+import 'paiements_a_verifier_fiche.dart';
 
 /// La section « Paiement » de la fiche de l'eleve [eleveId].
 class SectionPaiementFiche extends ConsumerStatefulWidget {
@@ -76,6 +78,10 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
   bool _enCours = false;
 
   PaiementFiche get _p => widget.paiement;
+
+  /// Un paiement est encore ouvert.
+  bool get _enVerification =>
+      _p.aVerifier.any((PaiementAVerifierFiche v) => v.ouvert);
 
   void _relire() => ref.invalidate(ficheEleveDirectionProvider(widget.eleveId));
 
@@ -207,7 +213,11 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
   Widget build(BuildContext context) {
     final p = t.admin.ficheEleve.paiement;
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    final (String, TonEtat) etat = _etat(_p.etat);
+    // Un paiement a verifier passe avant « À payer », que la section dessous
+    // contredirait ; clos, il rend l'etat du serveur.
+    final (String, TonEtat) etat = _enVerification
+        ? (p.aVerifier.pastille, TonEtat.avertissement)
+        : _etat(_p.etat);
     final String? facture = _valeurFacture();
     final String? remise = _valeurRemise();
     Widget ligne(String cle, String valeur) => Padding(
@@ -248,6 +258,16 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
               ?(remise == null ? null : ligne(p.remise, remise)),
             ],
           ),
+          if (_p.aVerifier.isNotEmpty) ...<Widget>[
+            Ecart.vLg,
+            PaiementsAVerifierFiche(
+              eleveId: widget.eleveId,
+              prenom: _prenom,
+              paiements: _p.aVerifier,
+              peutAgir: () => _peutAgir,
+              onRelire: _relire,
+            ),
+          ],
           if (_issue != _Issue.aucune) ...<Widget>[
             Ecart.vLg,
             switch (_issue) {
@@ -257,8 +277,12 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
                 ton: TonEtat.succes,
               ),
               _Issue.rien => BandeauAttention(
-                titre: p.rienTitre,
-                message: p.rienPhrase,
+                titre: _enVerification ? p.aVerifier.titre : p.rienTitre,
+                // Le serveur ne relance pas une famille dont il a deja l'argent :
+                // « Aucune facture ne reste a payer » serait faux.
+                message: _enVerification
+                    ? p.aVerifier.demandePhrase
+                    : p.rienPhrase,
                 ton: TonEtat.accent,
               ),
               _ => BandeauAttention(
@@ -271,38 +295,48 @@ class _SectionPaiementFicheState extends ConsumerState<SectionPaiementFiche> {
           Ecart.vLg,
           CarteLignes(
             lignes: <Widget>[
-              SettingRow(
-                key: SectionPaiementFiche.cleGeste('prix'),
-                title: p.prixSpecial,
-                description: p.prixSpecialAide,
-                lien: true,
-                onPress: () => _ouvrirTarif(nature: NatureTarif.prixSpecial),
-              ),
-              SettingRow(
-                key: SectionPaiementFiche.cleGeste('exonerer'),
-                title: p.exonerer,
-                description: p.exonererAide,
-                lien: true,
-                onPress: () => _ouvrirTarif(nature: NatureTarif.accesOffert),
-              ),
-              SettingRow(
-                key: SectionPaiementFiche.cleGeste('reporter'),
-                title: p.reporter,
-                description: p.reporterAide,
-                lien: true,
-                onPress: () =>
-                    _ouvrirTarif(nature: NatureTarif.accesOffert, report: true),
-              ),
-              SettingRow(
-                key: SectionPaiementFiche.cleGeste('demander'),
-                title: p.demander,
-                description: p.demanderAide,
-                lien: true,
-                // Une demande de paiement (argent) attend le serveur, attente
-                // visible.
-                enCours: _enCours,
-                onPress: _demander,
-              ),
+              // Le serveur n'accepte qu'une remise par eleve : quand une est en
+              // cours (dite plus haut), ces trois gestes seraient refuses ;
+              // « Retirer la remise » les rend.
+              if (_p.remise == null) ...<Widget>[
+                SettingRow(
+                  key: SectionPaiementFiche.cleGeste('prix'),
+                  title: p.prixSpecial,
+                  description: p.prixSpecialAide,
+                  lien: true,
+                  onPress: () => _ouvrirTarif(nature: NatureTarif.prixSpecial),
+                ),
+                SettingRow(
+                  key: SectionPaiementFiche.cleGeste('exonerer'),
+                  title: p.exonerer,
+                  description: p.exonererAide,
+                  lien: true,
+                  onPress: () => _ouvrirTarif(nature: NatureTarif.accesOffert),
+                ),
+                SettingRow(
+                  key: SectionPaiementFiche.cleGeste('reporter'),
+                  title: p.reporter,
+                  description: p.reporterAide,
+                  lien: true,
+                  onPress: () => _ouvrirTarif(
+                    nature: NatureTarif.accesOffert,
+                    report: true,
+                  ),
+                ),
+              ],
+              // Une personne exoneree ne paie rien : aucune demande de paiement
+              // (directeur, 24/12/2026).
+              if (_p.etat != EtatPaiementEleve.exonere)
+                SettingRow(
+                  key: SectionPaiementFiche.cleGeste('demander'),
+                  title: p.demander,
+                  description: p.demanderAide,
+                  lien: true,
+                  // Une demande de paiement (argent) attend le serveur, attente
+                  // visible.
+                  enCours: _enCours,
+                  onPress: _demander,
+                ),
               ?(_p.remise == null
                   ? null
                   : SettingRow(

@@ -59,7 +59,10 @@ class PaiementsSaisisSupabase implements PortPaiementsSaisis {
     } on PostgrestException catch (e) {
       throw switch (e.code) {
         '42501' => const RefusPaiement(MotifRefusPaiement.droits),
-        '22023' || 'P0002' => const RefusPaiement(MotifRefusPaiement.invalide),
+        '22023' => RefusPaiement(
+          motifAVerifier(e.message) ?? MotifRefusPaiement.invalide,
+        ),
+        'P0002' => const RefusPaiement(MotifRefusPaiement.invalide),
         _ => e,
       };
     }
@@ -87,6 +90,18 @@ class PaiementsSaisisSupabase implements PortPaiementsSaisis {
     return facturesEmisesJson(brut);
   }
 }
+
+/// Le refus lie a un paiement a verifier que dit le [message] du serveur (le
+/// code `22023` est le meme pour toutes les causes), ou `null`. Il vient a la
+/// saisie, et a la validation d'une saisie de la comptabilite.
+MotifRefusPaiement? motifAVerifier(String message) => switch (message.trim()) {
+  "cette reference est celle d'une autre famille" =>
+    MotifRefusPaiement.autreFamille,
+  'ce paiement est deja verifie' => MotifRefusPaiement.dejaVerifie,
+  'paiement recu dans une autre devise' => MotifRefusPaiement.autreDevise,
+  'plus que ce qui reste de ce paiement' => MotifRefusPaiement.plusQueReste,
+  _ => null,
+};
 
 String premierDuMoisSql(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-'

@@ -42,6 +42,7 @@ import 'package:rewayah_academy/core/gestion_eleves/signalements_eleve.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/identite/lien_titulaire.dart';
 import 'package:rewayah_academy/core/identite/nom_a_verifier.dart';
+import 'package:rewayah_academy/core/offres/format_cours.dart' show ChoixCours;
 import 'package:rewayah_academy/core/offres/offre_horaire.dart'
     show LangueCours;
 import 'package:rewayah_academy/core/offres/service_offres.dart'
@@ -140,6 +141,12 @@ class _PortFiche implements PortFicheEleveDirection {
   @override
   Future<ResultatDemandePaiement> demanderPaiement(String eleveId) async =>
       ResultatDemandePaiement.demandee;
+
+  @override
+  Future<bool> clorePaiementAVerifier({
+    required String commandeId,
+    required String motif,
+  }) => throw UnimplementedError();
 }
 
 class _FauxConseils extends FauxConseils {
@@ -2969,6 +2976,29 @@ void main() {
       );
       expect(find.byKey(TeteDossier.clePays), findsNothing);
       expect(find.byKey(PaysEnseignant.drapeauKey), findsNothing);
+    });
+
+    testWidgets('le choix du cours, en une phrase ; tu une fois en classe', (
+      tester,
+    ) async {
+      DossierEleve d(PhaseEleve phase, ChoixCours choix) => DossierEleve(
+        phase: phase,
+        signaux: const <SignalEleve>[],
+        journal: const <LigneJournal>[],
+        choixCours: choix,
+      );
+      final k = t.choixCours.direction;
+      for (final (ChoixCours choix, String phrase) in <(ChoixCours, String)>[
+        (ChoixCours.aucun, k.aucun),
+        (ChoixCours.classe, k.classe),
+        (ChoixCours.individuel, k.individuel),
+      ]) {
+        await _monter(tester, dossier: d(PhaseEleve.accepteSansClasse, choix));
+        expect(find.text(phrase), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
+      await _monter(tester, dossier: d(PhaseEleve.enClasse, ChoixCours.classe));
+      expect(find.byKey(TeteDossier.cleChoix), findsNothing);
     });
 
     testWidgets('lignes 65/72 : « Horaires envoyes le ... » sur l\'objet', (

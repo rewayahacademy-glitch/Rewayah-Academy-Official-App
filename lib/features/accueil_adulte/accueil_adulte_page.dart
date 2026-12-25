@@ -3,7 +3,7 @@
 //
 // Aucun composant neuf (K-51) : l'en-tete (`EntetePage`,
 // `ClocheNotifications`), la lecture du groupe et sa carte de seance CL-4
-// (`LecteurGroupe`, `LectureGroupe.identiteEtCarte`, donc `IdentiteGroupe`,
+// (`LecteurGroupe`, `LectureGroupe.carte`, donc
 // `CarteSession` et `EmplacementEntree`) sont ceux de l'Espace Classe,
 // extraits de `tc_espace_groupe/espace_groupe_page.dart` ; la disposition
 // est la grille Bento partagee (`GrilleBento`, BENTO-3) ; « Avant le prochain cours » (`EmplacementAvantProchainCours`, R17),
@@ -44,6 +44,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/apparition_douce.dart';
@@ -57,9 +58,12 @@ import '../../core/router/routes.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
+import '../../core/suivi/ma_progression.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/concierge_seance.dart' show refusEntreeProvider;
 import '../../core/tc_groupe/group_home_vm.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/cadence_seance.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_gabarit.dart';
@@ -88,10 +92,17 @@ import '../accueil_famille/carte_entree_espace.dart';
 import '../accueil_famille/seances_reportees_famille.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
+import '../cartes_eleve/carte_chemin.dart';
+import '../cartes_eleve/carte_rendez_vous.dart';
+import '../cartes_eleve/ouvrir_coran.dart';
 import '../installer/installer_page.dart' show LienInstallerApplication;
 import '../parcours_offres/libelles_parcours.dart' show detailEtape, titreEtape;
 import '../tc_espace_groupe/carte_session.dart'
-    show EmplacementEntreeVue, LargeurLectureCarte, PartieEntree;
+    show
+        EmplacementEntreeVue,
+        LargeurLectureCarte,
+        PartieEntree,
+        RendezVousSeance;
 import '../tc_espace_groupe/emplacements_groupe.dart';
 import '../tc_espace_groupe/entree_groupe.dart';
 import '../tc_espace_groupe/espace_groupe_page.dart'
@@ -200,6 +211,7 @@ class AccueilAdultePage extends ConsumerWidget {
     this.onVoirRessources,
     this.onVoirDernieresSeances,
     this.onVoirMaClasse,
+    this.onVoirTravail,
     this.onMesFinances,
     this.onRetourAccueilFamille,
     this.messagesNonLus = 0,
@@ -245,6 +257,9 @@ class AccueilAdultePage extends ConsumerWidget {
   /// Ouvre Ma classe (N2, E1 : `/eleve/adulte/classe`). Sans destination,
   /// pas de lien.
   final VoidCallback? onVoirMaClasse;
+
+  /// Ouvre le travail a preparer (« Réviser »). Nul : pas de lien.
+  final VoidCallback? onVoirTravail;
 
   /// Le nombre de dernieres seances et de ressources montrees.
   static const int limite = 3;
@@ -358,6 +373,7 @@ class AccueilAdultePage extends ConsumerWidget {
                     onVoirRessources: onVoirRessources,
                     onVoirDernieresSeances: onVoirDernieresSeances,
                     onVoirMaClasse: onVoirMaClasse,
+                    onVoirTravail: onVoirTravail,
                   ),
                 ),
         ),
@@ -535,6 +551,7 @@ class _Corps extends StatelessWidget {
     this.onVoirRessources,
     this.onVoirDernieresSeances,
     this.onVoirMaClasse,
+    this.onVoirTravail,
   });
 
   final AccueilAdulteVM vue;
@@ -548,6 +565,9 @@ class _Corps extends StatelessWidget {
   /// Ouvre Ma classe (N2, E1 : `/eleve/adulte/classe`). Sans destination,
   /// pas de lien.
   final VoidCallback? onVoirMaClasse;
+
+  /// Ouvre le travail a preparer (« Réviser »). Nul : pas de lien.
+  final VoidCallback? onVoirTravail;
   final VoidCallback? onVoirDernieresSeances;
 
   @override
@@ -562,7 +582,7 @@ class _Corps extends StatelessWidget {
 
     // Un adulte deja place (import, placement par la direction) peut n'avoir
     // pas termine sa fiche ; la relance de la direction lui promet le bouton :
-    // il est la, au-dessus de sa Classe.
+    // il est la, sous sa seance et son chemin.
     final Widget classe = LecteurGroupe(
       groupeId: groupeId,
       seanceParServeur: onRejoindre != null,
@@ -577,13 +597,20 @@ class _Corps extends StatelessWidget {
         onVoirRessources: onVoirRessources,
         onVoirDernieresSeances: onVoirDernieresSeances,
         onVoirMaClasse: onVoirMaClasse,
+        onVoirTravail: onVoirTravail,
       ),
     );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[const PersonnaliserSiAttendu(), classe],
-    );
+    return classe;
+  }
+}
+
+/// Le profil de la personne connectee ; nul quand la session est illisible :
+/// rien ne s'ajoute alors a l'accueil.
+String? monProfil(WidgetRef ref) {
+  try {
+    return ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+  } on Object {
+    return null;
   }
 }
 
@@ -593,9 +620,7 @@ class _Corps extends StatelessWidget {
 /// ne s'ajoute a l'accueil, qui reste celui d'avant.
 ParcoursApprenant? _monParcours(WidgetRef ref) {
   try {
-    final String? soi = ref.watch(
-      sessionProvider.select((SessionState s) => s.profileId),
-    );
+    final String? soi = monProfil(ref);
     return soi == null
         ? null
         : ref
@@ -608,24 +633,10 @@ ParcoursApprenant? _monParcours(WidgetRef ref) {
   }
 }
 
-/// La carte « Personnaliser le parcours » au-dessus de la Classe de l'adulte
-/// deja place dont la fiche n'est pas terminee ; rien sinon.
-class PersonnaliserSiAttendu extends ConsumerWidget {
-  /// Cree le bloc.
-  const PersonnaliserSiAttendu({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final ParcoursApprenant? moi = _monParcours(ref);
-    if (moi == null || etapeParcours(moi) != EtapeParcours.aPersonnaliser) {
-      return const SizedBox.shrink();
-    }
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[CartePersonnaliserAdulte(), Ecart.vLg],
-    );
-  }
+/// Vrai pour l'adulte deja place dont la fiche n'est pas terminee.
+bool ficheATerminer(WidgetRef ref) {
+  final ParcoursApprenant? moi = _monParcours(ref);
+  return moi != null && etapeParcours(moi) == EtapeParcours.aPersonnaliser;
 }
 
 /// L'accueil de l'adulte sans Classe. Admis, il doit choisir un horaire dans la
@@ -816,7 +827,7 @@ class _CarteAnnulee extends StatelessWidget {
   }
 }
 
-class _Sections extends StatelessWidget {
+class _Sections extends ConsumerWidget {
   const _Sections({
     required this.vue,
     required this.groupeId,
@@ -827,6 +838,7 @@ class _Sections extends StatelessWidget {
     this.onVoirRessources,
     this.onVoirDernieresSeances,
     this.onVoirMaClasse,
+    this.onVoirTravail,
   });
 
   final AccueilAdulteVM vue;
@@ -842,11 +854,33 @@ class _Sections extends StatelessWidget {
   /// Ouvre Ma classe (N2, E1 : `/eleve/adulte/classe`). Sans destination,
   /// pas de lien.
   final VoidCallback? onVoirMaClasse;
+
+  /// Ouvre le travail a preparer (« Réviser »). Nul : pas de lien.
+  final VoidCallback? onVoirTravail;
   final VoidCallback? onVoirDernieresSeances;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final GroupHomeVM espace = lecture.espace;
+    final String? soi = monProfil(ref);
+    final MaProgression? progression = soi == null
+        ? null
+        : ref.watch(maProgressionProvider(soi)).value;
+    void ouvrirCoran(int page) => ouvrirCoranALaPage(context, ref, page);
+    final SlotAction? travail = lecture.portTravailBranche
+        ? premierTravail(espace.avantProchainCours)
+        : null;
+    final LigneRendezVous? reprise = ligneReprise(
+      progression,
+      onPage: ouvrirCoran,
+    );
+    final List<SlotAction> autres = <SlotAction>[
+      for (final SlotAction a in espace.avantProchainCours)
+        // « Reprendre le cours a… » : la ligne « On reprend » le dit deja.
+        if (a != travail && (reprise == null || a.intention != null)) a,
+    ];
+    final String? etape = progression?.suivi?.etapeNom;
+    final EnseignantVM enseignant = espace.identite.enseignant;
     final List<SeancePasseeAdulte> passees = vue.dernieresSeances
         .take(AccueilAdultePage.limite)
         .toList();
@@ -855,14 +889,39 @@ class _Sections extends StatelessWidget {
     final List<Widget> seance = <Widget>[
       if (acces.ferme) ...<Widget>[const BandeauAccesAdulte(), Ecart.vLg],
       const _SeanceAnnuleeAujourdhui(),
-      SectionHeader(
+      KeyedSubtree(
         key: const ValueKey<String>('accueil-adulte-prochaine-seance'),
-        titre: t.adulte.accueil.prochaineSeance,
-      ),
-      Ecart.vMd,
-      ...lecture.identiteEtCarte(
-        onRejoindre: onRejoindre,
-        boutonEpingle: epingle,
+        child: lecture.carte(
+          onRejoindre: onRejoindre,
+          boutonEpingle: epingle,
+          rendezVous: RendezVousSeance(
+            surtitre: LibellesGroupe.joindre(
+              espace.identite.libelle,
+              LibellesGroupe.enseignantNomme(enseignant),
+            ),
+            lignes: <LigneRendezVous>[
+              ?reprise,
+              if (travail != null)
+                ligneTravail(
+                  travail,
+                  // Le travail lui-meme, comme chez le parent.
+                  onReviser: onVoirTravail,
+                ),
+              if (reprise == null &&
+                  travail == null &&
+                  passees.isEmpty &&
+                  etape != null &&
+                  etape.isNotEmpty)
+                LigneRendezVous(
+                  cle: 'premier-cours',
+                  titre: t.cartesEleve.premierCours,
+                  valeur: t.cartesEleve.premiereEtape(
+                    etape: isolerSens(texteProgramme(etape)),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
       // Une seance que personne n'a donnee, et sa nouvelle date, sous la carte
       // de la seance ; rien sinon.
@@ -882,13 +941,9 @@ class _Sections extends StatelessWidget {
     ];
 
     // Seulement ce que les donnees demandent : sans action, pas de section.
-    final List<Widget> avant =
-        lecture.portTravailBranche && espace.avantProchainCours.isNotEmpty
+    final List<Widget> avant = lecture.portTravailBranche && autres.isNotEmpty
         ? <Widget>[
-            EmplacementAvantProchainCours(
-              actions: espace.avantProchainCours,
-              portBranche: true,
-            ),
+            EmplacementAvantProchainCours(actions: autres, portBranche: true),
           ]
         : const <Widget>[];
 
@@ -954,6 +1009,13 @@ class _Sections extends StatelessWidget {
             utile * 2 / 5 >=
             AccueilAdultePage.largeurMinColonneDroite * math.max(1, echelle);
         final Widget bSeance = section(seance);
+        final Widget? bChemin = soi != null && cheminAMontrer(progression)
+            ? CarteChemin(eleveId: soi, grille: colonnes)
+            : null;
+        // La fiche a terminer passe sous la seance et le chemin.
+        final Widget? bFiche = ficheATerminer(ref)
+            ? const CartePersonnaliserAdulte()
+            : null;
         final Widget? bAvant = avant.isEmpty ? null : section(avant);
         final Widget? bParcours = ligneParcours.isEmpty
             ? null
@@ -979,6 +1041,8 @@ class _Sections extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: pile(<Widget?>[
               bSeance,
+              bChemin,
+              bFiche,
               bAvant,
               bParcours,
               bDernieres,
@@ -995,7 +1059,12 @@ class _Sections extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
-                children: pile(<Widget?>[bSeance, bParcours, bDernieres]),
+                children: pile(<Widget?>[
+                  bSeance,
+                  bFiche,
+                  bParcours,
+                  bDernieres,
+                ]),
               ),
             ),
             const SizedBox(width: GrilleBento.ecart),
@@ -1004,7 +1073,7 @@ class _Sections extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
-                children: pile(<Widget?>[bAvant, bRessources]),
+                children: pile(<Widget?>[bChemin, bAvant, bRessources]),
               ),
             ),
           ],

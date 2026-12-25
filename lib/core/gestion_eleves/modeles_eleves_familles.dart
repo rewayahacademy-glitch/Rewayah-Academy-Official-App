@@ -2,6 +2,7 @@
 // champ absent reste nul.
 
 import '../identite/lien_titulaire.dart';
+import '../offres/format_cours.dart' show ChoixCours;
 import 'modeles_personnes.dart';
 
 String? _s(Object? v) => v is String && v.isNotEmpty ? v : null;
@@ -209,6 +210,7 @@ class LigneEleve {
     this.responsable,
     this.responsableId,
     this.relanceLe,
+    this.choixCours,
   });
 
   /// Lit une ligne du serveur.
@@ -246,6 +248,7 @@ class LigneEleve {
       responsable: r is Map ? _s(r['nom']) : null,
       responsableId: r is Map ? _s(r['id']) : null,
       relanceLe: DateTime.tryParse(_s(j['relanceLe']) ?? ''),
+      choixCours: ChoixCours.depuisSql(j['choixCours']),
     );
   }
 
@@ -255,6 +258,9 @@ class LigneEleve {
   /// La derniere relance « Envoyer les horaires » reussie : la verite du geste
   /// ecrite sur la ligne.
   final DateTime? relanceLe;
+
+  /// En classe, cours individuel, ou pas encore choisi.
+  final ChoixCours? choixCours;
 
   /// L'etat serveur (`private.ge_etat_eleve`) : la phrase d'etat (ligne 16).
   final EtatEleve? etat;
@@ -825,6 +831,7 @@ class DossierEleve {
     this.fuseau,
     this.fuseauAConfirmer = false,
     this.relanceLe,
+    this.choixCours,
     this.situation = SituationEleve.inconnue,
     this.langue,
   });
@@ -854,6 +861,7 @@ class DossierEleve {
       situation: situationDepuisSql(_s(j['situation'])),
       langue: _s(j['langue']),
       relanceLe: DateTime.tryParse(_s(j['relanceLe']) ?? ''),
+      choixCours: ChoixCours.depuisSql(j['choixCours']),
     );
   }
 
@@ -872,6 +880,9 @@ class DossierEleve {
 
   /// La derniere relance « Envoyer les horaires » reussie (lignes 65/72).
   final DateTime? relanceLe;
+
+  /// En classe, cours individuel, ou pas encore choisi.
+  final ChoixCours? choixCours;
 
   /// L'etat serveur (`private.ge_etat_eleve`) : la phrase d'etat (ligne 16).
   final EtatEleve? etat;

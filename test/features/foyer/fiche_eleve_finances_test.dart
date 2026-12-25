@@ -55,6 +55,7 @@ import '../../support/demo/finance_demo.dart';
 import '../../support/documents_attestes.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
+import 'support_serveur_paiement.dart' show ListeAPayer;
 
 /// Le 4 octobre 2026 a midi, dans le mois de reference de la demonstration.
 final DateTime _maintenant = DateTime(2026, 10, 4, 12);
@@ -180,6 +181,46 @@ FinancesFoyer _mariamEnEtat(
   );
 }
 
+/// Mariam, son mois d'octobre regle : [lignes] et [total] sont ceux de la
+/// facture deja reglee, [suivant] le debit de novembre, comme le serveur les
+/// rend. Sans [facture], aucune periode : l'acces offert avant la premiere.
+FinancesFoyer _octobreRegle({
+  required List<LigneMensualite> lignes,
+  required Montant total,
+  Montant? suivant,
+  int solde = 0,
+  EtatFinancier etat = EtatFinancier.finance,
+  bool facture = true,
+}) {
+  final FinancesProfil base = DonneesFinanceDemo.profils(
+    JeuFoyerFinance.unProfil,
+  ).single;
+  return FinancesFoyer(
+    synthese: DonneesFinanceDemo.finances(JeuFoyerFinance.unProfil).synthese,
+    profils: <FinancesProfil>[
+      FinancesProfil(
+        profilId: base.profilId,
+        prenom: base.prenom,
+        cleAccent: base.cleAccent,
+        estAdulte: false,
+        classe: base.classe,
+        age: base.age,
+        etat: etat,
+        solde: DonneesFinanceDemo.usd(solde),
+        periode: facture ? base.periode : null,
+        prochainDebit: suivant == null
+            ? null
+            : ProchainDebit(
+                date: DonneesFinanceDemo.moisSuivant,
+                montant: suivant,
+              ),
+        mensualite: total,
+        lignesMensualite: lignes,
+      ),
+    ],
+  );
+}
+
 /// La ligne du debit : sa cle et sa valeur affichees.
 (String, String) _ligneDebit(WidgetTester tester) {
   final LigneCleValeur l = tester.widget<LigneCleValeur>(
@@ -201,6 +242,7 @@ Future<GoRouter> _monter(
   WidgetTester tester, {
   JeuFoyerFinance jeu = JeuFoyerFinance.unARegulariser,
   PortPaiementsFoyer? port,
+  PortRechargeFoyer? recharge,
   PortDocumentsAttestes? recus,
   List<PaiementFoyer>? paiements,
   bool avecFinances = true,
@@ -240,7 +282,7 @@ Future<GoRouter> _monter(
             const PolitiqueFamilleDemo(),
           ),
           portRechargeFoyerProvider.overrideWithValue(
-            const RechargeFoyerFinanceDemo(),
+            recharge ?? const RechargeFoyerFinanceDemo(),
           ),
         ],
       ],
@@ -384,7 +426,11 @@ void main() {
       final Finder bouton = find.byKey(FinancesElevePage.rechargerKey);
       expect(
         tester.widget<ActionPrincipale>(bouton).libelle,
-        t.foyer.finances.rechargerPour(prenom: 'Mariam'),
+        // Son mois d'octobre est paye : le bouton nomme le suivant.
+        t.foyer.finances.rechargerMoisPour(
+          mois: t.commun.dates.mois[10],
+          prenom: 'Mariam',
+        ),
       );
       await _toucher(tester, bouton);
       expect(routeur.state.uri.path, Routes.tuteurFoyerRecharge);
@@ -599,6 +645,333 @@ void main() {
     });
   });
 
+  // R4 et R5 du directeur (24/12/2026) : un mois paye n'est plus a payer, une
+  // personne exoneree n'a aucun bouton « Payer ».
+  group('Mois paye, acces offert', () {
+    final Montant tarif = DonneesFinanceDemo.politiqueLancement.tarifEnfant;
+    Montant usd(int dollars) => DonneesFinanceDemo.usd(dollars);
+    final Finder payer = find.byKey(FinancesElevePage.rechargerKey);
+    final String octobre = deDevant(t.commun.dates.mois[9]);
+
+    /// Rien ne presente le mois regle comme une somme encore due.
+    void rienDeDu() {
+      expect(find.text(t.ficheEleve.finances.total), findsNothing);
+      expect(find.text(t.ficheEleve.finances.detailTitre), findsNothing);
+      expect(find.text(t.ficheEleve.finances.mensualite), findsNothing);
+      expect(find.textContaining('/ mois'), findsNothing);
+    }
+
+    testWidgets('premier mois au prorata, paye : « payé », jamais « Total à '
+        'financer » ; « Payer » nomme le mois suivant', (
+      WidgetTester tester,
+    ) async {
+      final Montant prorata = usd(-41);
+      final Montant paye = usd(14);
+      final GoRouter routeur = await _monter(
+        tester,
+        jeu: JeuFoyerFinance.unProfil,
+        port: _PortFinances(
+          () async => _octobreRegle(
+            lignes: <LigneMensualite>[
+              LigneMensualite(
+                nature: NatureLigneMensualite.tarif,
+                montant: tarif,
+              ),
+              LigneMensualite(
+                nature: NatureLigneMensualite.prorata,
+                montant: prorata,
+              ),
+            ],
+            total: paye,
+            suivant: tarif,
+          ),
+        ),
+        depart: _chemin(_mariam),
+      );
+      rienDeDu();
+      expect(
+        find.text(t.ficheEleve.finances.moisPaye(deMois: octobre)),
+        findsOneWidget,
+      );
+      expect(_lignes(tester), <String>[
+        t.ficheEleve.finances.tarifEnfant,
+        t.ficheEleve.finances.prorata,
+        t.ficheEleve.finances.totalPaye,
+      ]);
+      _attendreLigne(t.ficheEleve.finances.totalPaye, formaterMontant(paye));
+      // Novembre se paie d'avance : le bouton le nomme, la somme se lit une
+      // seule fois, au prochain debit.
+      expect(
+        tester.widget<ActionPrincipale>(payer).libelle,
+        t.foyer.finances.rechargerMoisPour(
+          mois: t.commun.dates.mois[10],
+          prenom: 'Mariam',
+        ),
+      );
+      expect(_ligneDebit(tester).$2, contains(formaterMontant(tarif)));
+      await _toucher(tester, payer);
+      expect(routeur.state.uri.path, Routes.tuteurFoyerRecharge);
+      expect(routeur.state.uri.queryParameters['profils'], _mariam);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final (String cas, Montant? suivant) in <(String, Montant?)>[
+      ('novembre offert aussi', DonneesFinanceDemo.usd(0)),
+      ('novembre deja ferme', null),
+    ]) {
+      testWidgets('acces offert ($cas) : rien a payer, aucun « Payer »', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          jeu: JeuFoyerFinance.unProfil,
+          port: _PortFinances(
+            () async => _octobreRegle(
+              lignes: <LigneMensualite>[
+                LigneMensualite(
+                  nature: NatureLigneMensualite.tarif,
+                  montant: tarif,
+                ),
+                LigneMensualite(
+                  nature: NatureLigneMensualite.accesOffert,
+                  montant: Montant(-tarif.mineur, tarif.devise),
+                ),
+              ],
+              total: usd(0),
+              suivant: suivant,
+            ),
+          ),
+          depart: _chemin(_mariam),
+        );
+        rienDeDu();
+        expect(payer, findsNothing);
+        expect(
+          find.text(t.ficheEleve.finances.moisRien(deMois: octobre)),
+          findsOneWidget,
+        );
+        expect(find.text(t.ficheEleve.finances.totalPaye), findsNothing);
+        expect(_lignes(tester), <String>[
+          t.ficheEleve.finances.tarifEnfant,
+          t.ficheEleve.finances.accesOffert,
+          t.argent.soldes.aPayer,
+        ]);
+        _attendreLigne(t.argent.soldes.aPayer, formaterMontant(usd(0)));
+        // Ses mouvements restent a un geste.
+        expect(find.byKey(FinancesElevePage.mouvementsKey), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('acces offert qui finit : le premier mois a payer se paie', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        jeu: JeuFoyerFinance.unProfil,
+        port: _PortFinances(
+          () async => _octobreRegle(
+            lignes: <LigneMensualite>[
+              LigneMensualite(
+                nature: NatureLigneMensualite.tarif,
+                montant: tarif,
+              ),
+              LigneMensualite(
+                nature: NatureLigneMensualite.accesOffert,
+                montant: Montant(-tarif.mineur, tarif.devise),
+              ),
+            ],
+            total: usd(0),
+            suivant: tarif,
+          ),
+        ),
+        depart: _chemin(_mariam),
+      );
+      rienDeDu();
+      expect(
+        tester.widget<ActionPrincipale>(payer).libelle,
+        t.foyer.finances.rechargerMoisPour(
+          mois: t.commun.dates.mois[10],
+          prenom: 'Mariam',
+        ),
+      );
+    });
+
+    for (final (String cas, Montant? suivant, int solde)
+        in <(String, Montant?, int)>[
+          ('le solde couvre novembre', tarif, tarif.mineur ~/ 100),
+          ('novembre deja paye', null, 0),
+        ]) {
+      testWidgets('mois paye, $cas : aucun « Payer »', (
+        WidgetTester tester,
+      ) async {
+        await _monter(
+          tester,
+          jeu: JeuFoyerFinance.unProfil,
+          port: _PortFinances(
+            () async => _octobreRegle(
+              lignes: <LigneMensualite>[
+                LigneMensualite(
+                  nature: NatureLigneMensualite.tarif,
+                  montant: tarif,
+                ),
+              ],
+              total: tarif,
+              suivant: suivant,
+              solde: solde,
+            ),
+          ),
+          depart: _chemin(_mariam),
+        );
+        rienDeDu();
+        expect(payer, findsNothing);
+        expect(
+          find.text(t.ficheEleve.finances.moisPaye(deMois: octobre)),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('mois suivant facture et non paye : la somme reste a financer '
+        'et se paie', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        jeu: JeuFoyerFinance.unProfil,
+        port: _PortFinances(
+          () async => _octobreRegle(
+            etat: EtatFinancier.manque,
+            lignes: <LigneMensualite>[
+              LigneMensualite(
+                nature: NatureLigneMensualite.tarif,
+                montant: tarif,
+              ),
+            ],
+            total: tarif,
+            suivant: tarif,
+          ),
+        ),
+        depart: _chemin(_mariam),
+      );
+      _attendreLigne(t.ficheEleve.finances.total, formaterMontant(tarif));
+      expect(
+        find.text(t.ficheEleve.finances.moisPaye(deMois: octobre)),
+        findsNothing,
+      );
+      expect(
+        tester.widget<ActionPrincipale>(payer).libelle,
+        t.foyer.finances.rechargerPour(prenom: 'Mariam'),
+      );
+    });
+
+    // Sans facture, les finances ne disent pas que l'acces est offert : le
+    // serveur ne propose alors rien a payer.
+    group('sans facture', () {
+      Future<void> monter(
+        WidgetTester tester,
+        ListeAPayer liste, {
+        EtatFinancier etat = EtatFinancier.finance,
+      }) => _monter(
+        tester,
+        jeu: JeuFoyerFinance.unProfil,
+        port: _PortFinances(
+          () async => _octobreRegle(
+            etat: etat,
+            facture: false,
+            lignes: const <LigneMensualite>[],
+            total: usd(0),
+          ),
+        ),
+        recharge: liste,
+        depart: _chemin(_mariam),
+      );
+
+      for (final EtatFinancier etat in <EtatFinancier>[
+        EtatFinancier.finance,
+        EtatFinancier.expire,
+      ]) {
+        testWidgets('${etat.name}, rien de propose (acces offert) : aucun '
+            '« Payer »', (WidgetTester tester) async {
+          await monter(
+            tester,
+            ListeAPayer.propose(_mariam, const <Montant>[]),
+            etat: etat,
+          );
+          rienDeDu();
+          expect(payer, findsNothing);
+          expect(find.byKey(FinancesElevePage.mouvementsKey), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+
+      testWidgets('un premier mois propose : il se paie', (
+        WidgetTester tester,
+      ) async {
+        await monter(tester, ListeAPayer.propose(_mariam, <Montant>[tarif]));
+        expect(
+          tester.widget<ActionPrincipale>(payer).libelle,
+          t.foyer.finances.rechargerPour(prenom: 'Mariam'),
+        );
+      });
+
+      testWidgets('liste illisible : « Payer » reste, la page Paiement dira ce '
+          'qui se paie', (WidgetTester tester) async {
+        await monter(
+          tester,
+          ListeAPayer(() async => throw TimeoutException('coupure')),
+        );
+        expect(payer, findsOneWidget);
+      });
+
+      testWidgets('la liste tarde : « Payer » n apparait pas pour '
+          'disparaitre', (WidgetTester tester) async {
+        final Completer<List<BeneficiaireRecharge>> attente =
+            Completer<List<BeneficiaireRecharge>>();
+        await monter(tester, ListeAPayer(() => attente.future));
+        expect(payer, findsNothing);
+        attente.complete(<BeneficiaireRecharge>[
+          BeneficiaireRecharge(
+            id: _mariam,
+            prenom: 'Mariam',
+            montantsProposes: <Montant>[tarif],
+          ),
+        ]);
+        await stabiliser(tester);
+        expect(payer, findsOneWidget);
+      });
+    });
+
+    // PAIEMENT-A-VERIFIER : les finances comptent encore comme due une somme
+    // deja recue ; seule la liste sait qu'elle est a verifier. La lecture en
+    // attente montre donc le bouton qui attend, sans rien ouvrir ; perdue, la
+    // somme due se paie comme avant.
+    for (final (String cas, Future<List<BeneficiaireRecharge>> Function() lire)
+        in <(String, Future<List<BeneficiaireRecharge>> Function())>[
+          ('en attente', () => Completer<List<BeneficiaireRecharge>>().future),
+          ('perdue', () => Future<List<BeneficiaireRecharge>>.error('panne')),
+        ]) {
+      testWidgets('une somme due, la liste $cas', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          jeu: JeuFoyerFinance.unProfil,
+          port: _PortFinances(
+            () async => _mariamEnEtat(
+              EtatFinancier.aRegulariser,
+              periodeFinancee: false,
+              manque: tarif,
+            ),
+          ),
+          recharge: ListeAPayer(lire),
+          depart: _chemin(_mariam),
+        );
+        expect(payer, findsOneWidget);
+        expect(
+          tester.widget<ActionPrincipale>(payer).enCours,
+          cas == 'en attente',
+        );
+      });
+    }
+  });
+
   group('Les huit cas du lot F3', () {
     testWidgets('1. aucune remise : Mariam, rang 1, tarif et total seuls', (
       WidgetTester tester,
@@ -607,11 +980,11 @@ void main() {
       final FinancesProfil m = _profil(JeuFoyerFinance.unARegulariser, _mariam);
       expect(_lignes(tester), <String>[
         t.ficheEleve.finances.tarifEnfant,
-        t.ficheEleve.finances.total,
+        t.ficheEleve.finances.totalPaye,
       ]);
       expect(find.text(t.ficheEleve.finances.remiseRang), findsNothing);
       _attendreLigne(
-        t.ficheEleve.finances.total,
+        t.ficheEleve.finances.totalPaye,
         formaterMontant(m.mensualite),
       );
       expect(find.byKey(FinancesElevePage.bandeauKey), findsNothing);
@@ -641,7 +1014,7 @@ void main() {
         formaterMontant(remise.montant),
       );
       _attendreLigne(
-        t.ficheEleve.finances.total,
+        t.ficheEleve.finances.totalPaye,
         formaterMontant(a.mensualite),
       );
     });
@@ -721,13 +1094,13 @@ void main() {
         expect(_lignes(tester), <String>[
           t.ficheEleve.finances.tarifEnfant,
           libelle,
-          t.ficheEleve.finances.total,
+          t.ficheEleve.finances.totalPaye,
         ]);
         _attendreLigne(
           libelle,
           formaterMontant(DonneesFinanceDemo.usd(usd), signe: signe),
         );
-        _attendreLigne(t.ficheEleve.finances.total, formaterMontant(total));
+        _attendreLigne(t.ficheEleve.finances.totalPaye, formaterMontant(total));
         expect(find.text(t.ficheEleve.finances.remiseRang), findsNothing);
       });
     }

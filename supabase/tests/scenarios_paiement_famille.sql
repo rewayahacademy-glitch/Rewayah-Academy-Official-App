@@ -469,6 +469,11 @@ UPDATE public.commandes_recharge SET confirme_le = now() - interval '40 days'
 UPDATE public.engagements_prepaiement
    SET mois_debut = (date_trunc('month', now() - interval '40 days') + interval '1 month')::date
  WHERE commande_id = current_setting('test.c61')::uuid;
+-- S2a (24/12/2026) : les mois commences ont ete debites.
+INSERT INTO public.wallet_entries(wallet_id, amount_minor, currency, reference_type, beneficiaire_id)
+SELECT w.id, ceil(current_setting('test.m61')::numeric / 3
+         * (pg_temp.propose(current_setting('test.c61')::uuid, '61') ->> 'mois_commences')::int), 'USD', 'debit', p.id
+  FROM public.profiles p JOIN public.wallets w ON w.household_id = p.household_id WHERE p.id = pg_temp.id('61');
 SELECT pg_temp.vrai(pg_temp.propose(current_setting('test.c61')::uuid, '61') ->> 'regle' = 'prepaiement'
   AND (pg_temp.propose(current_setting('test.c61')::uuid, '61') ->> 'mois_commences')::int BETWEEN 1 AND 2
   AND (pg_temp.propose(current_setting('test.c61')::uuid, '61') ->> 'montant_mineur')::bigint
@@ -500,6 +505,11 @@ UPDATE public.commandes_recharge SET confirme_le = now() - interval '40 days'
 UPDATE public.engagements_prepaiement
    SET mois_debut = (date_trunc('month', now() - interval '40 days') + interval '1 month')::date
  WHERE commande_id = current_setting('test.c71')::uuid;
+-- S2a (24/12/2026) : les mois commences ont ete debites.
+INSERT INTO public.wallet_entries(wallet_id, amount_minor, currency, reference_type, beneficiaire_id)
+SELECT w.id, ceil(15700::numeric / 3
+         * (pg_temp.propose(current_setting('test.c71')::uuid, '71') ->> 'mois_commences')::int), 'USD', 'debit', p.id
+  FROM public.profiles p JOIN public.wallets w ON w.household_id = p.household_id WHERE p.id = pg_temp.id('71');
 SELECT pg_temp.vrai((pg_temp.propose(current_setting('test.c71')::uuid, '71') ->> 'montant_mineur')::bigint
       = 15700 - (pg_temp.propose(current_setting('test.c71')::uuid, '71') ->> 'mois_commences')::int * 5500
   AND (pg_temp.propose(current_setting('test.c71')::uuid, '71') ->> 'montant_mineur')::bigint <= 15700 - 5500,
@@ -524,6 +534,11 @@ UPDATE public.commandes_recharge SET confirme_le = now() - interval '40 days'
 UPDATE public.engagements_prepaiement
    SET mois_debut = (date_trunc('month', now() - interval '40 days') + interval '1 month')::date
  WHERE commande_id = current_setting('test.c23')::uuid;
+-- S2a (24/12/2026) : les mois commences ont ete debites.
+INSERT INTO public.wallet_entries(wallet_id, amount_minor, currency, reference_type, beneficiaire_id)
+SELECT w.id, ceil(current_setting('test.m23')::numeric / 3
+         * (pg_temp.propose(current_setting('test.c23')::uuid, '23') ->> 'mois_commences')::int), 'USD', 'debit', p.id
+  FROM public.profiles p JOIN public.wallets w ON w.household_id = p.household_id WHERE p.id = pg_temp.id('23');
 SELECT pg_temp.vrai((pg_temp.propose(current_setting('test.c23')::uuid, '23') ->> 'montant_mineur')::bigint
       = (SELECT e.total_mineur FROM public.engagements_prepaiement e WHERE e.commande_id = current_setting('test.c23')::uuid)
         - (pg_temp.propose(current_setting('test.c23')::uuid, '23') ->> 'mois_commences')::int * 5060

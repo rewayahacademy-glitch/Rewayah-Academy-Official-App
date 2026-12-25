@@ -137,7 +137,7 @@ class _PortFormulaire extends _PortEtat implements SourceFormulairePaiement {
 
   /// Les formulaires neufs redemandes, et le refus du serveur.
   int rouvertures = 0;
-  bool refuserRouverture = false;
+  Exception? refusRouverture;
 
   @override
   bool peutRouvrir(String commandeId) => commandeId == 'c1';
@@ -145,7 +145,7 @@ class _PortFormulaire extends _PortEtat implements SourceFormulairePaiement {
   @override
   Future<FormulairePaiement?> rouvrirFormulaire(String commandeId) async {
     rouvertures++;
-    if (refuserRouverture) throw const PaiementPrecedentOuvert();
+    if (refusRouverture case final Exception refus) throw refus;
     return formulaires[commandeId] = FormulairePaiement(
       clePublique: 'pk_test_rewayah',
       secretClient: 'cs_test_neuf_${rouvertures}_secret',
@@ -245,7 +245,7 @@ void _aucunSucces() {
 void main() {
   final String c1 = Routes.resultatRechargePour('c1');
 
-  group('les huit etats, tels que le port les rend', () {
+  group('les neuf etats, tels que le port les rend', () {
     for (final EtatPaiement etat in EtatPaiement.values) {
       testWidgets(etat.name, (WidgetTester tester) async {
         await _monter(
@@ -407,6 +407,11 @@ void main() {
               find.byKey(ResultatRechargePage.changerMoyenKey),
               findsOneWidget,
             );
+            expect(find.byKey(ResultatRechargePage.revenirKey), findsOneWidget);
+            _aucunSucces();
+          case EtatPaiement.aVerifier:
+            expect(find.text(r.aVerifierTitre), findsOneWidget);
+            expect(find.byKey(ResultatRechargePage.reessayerKey), findsNothing);
             expect(find.byKey(ResultatRechargePage.revenirKey), findsOneWidget);
             _aucunSucces();
           case EtatPaiement.annule:
@@ -760,15 +765,19 @@ void main() {
   });
 
   group('production, hors ligne, erreur, vide', () {
-    testWidgets('production : le suivi se dit indisponible', (
+    testWidgets('aucun service de paiement, une commande dans l adresse : une '
+        'lecture manquee, jamais « aucun paiement »', (
       WidgetTester tester,
     ) async {
       await _monter(tester, depart: c1, avecFinances: false);
       final EtatSysteme e = tester.widget<EtatSysteme>(
         find.byType(EtatSysteme),
       );
-      expect(e.nature, NatureEtat.indisponible);
-      expect(e.dependance, 'FI-BR-06');
+      expect(e.nature, NatureEtat.echecServeur);
+      expect(
+        find.text(t.adulte.recharge.resultat.lectureEchecPhrase),
+        findsOneWidget,
+      );
       _aucunSucces();
     });
 
@@ -1001,7 +1010,7 @@ void main() {
     testWidgets('PAY-UX : l ancien formulaire n a pas pu etre ferme : rien '
         'ne s ouvre, la phrase le dit', (WidgetTester tester) async {
       final _PortFormulaire port = _PortFormulaire()
-        ..refuserRouverture = true
+        ..refusRouverture = const PaiementPrecedentOuvert()
         ..formulaires.clear();
       await _monter(tester, depart: c1, port: port);
       await _taper(tester, find.byKey(ResultatRechargePage.reprendreKey));
@@ -1012,6 +1021,34 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining(t.payUx.precedentOuvertTitre), findsOneWidget);
+      _aucunSucces();
+    });
+
+    testWidgets('« Reprendre » refuse : une phrase par cause, et jamais « rien '
+        'n a ete paye » : ce paiement-ci a pu etre fait', (
+      WidgetTester tester,
+    ) async {
+      final _PortFormulaire port = _PortFormulaire()..formulaires.clear();
+      await _monter(tester, depart: c1, port: port);
+      final a = t.adulte.recharge;
+      for (final (Exception refus, String phrase) in <(Exception, String)>[
+        (const MontantChange(), a.repriseRefusee),
+        (const PaiementRefuse(CausePaiementRefuse.session), a.repriseSession),
+        (const PaiementRefuse(CausePaiementRefuse.titulaire), a.repriseRefusee),
+        (
+          const PaiementRefuse(CausePaiementRefuse.recapitulatif),
+          a.repriseRefusee,
+        ),
+        (Exception('coupure'), a.paiementEchecPhrase),
+      ]) {
+        port.refusRouverture = refus;
+        await _taper(tester, find.byKey(ResultatRechargePage.reprendreKey));
+        final Text message = tester.widget(
+          find.byKey(const ValueKey<String>('resultat.reprendre.message')),
+        );
+        expect(message.data, endsWith(phrase), reason: '$refus');
+        expect(find.byType(FormulaireStripe), findsNothing);
+      }
       _aucunSucces();
     });
 

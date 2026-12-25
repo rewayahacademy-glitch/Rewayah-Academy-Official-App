@@ -125,3 +125,36 @@ comparée à celle attendue. Les fonctions `push` et `courriel` se remettent en 
 | `20261226371000_avis_cours_individuel_01.sql` | `0a667ea0e5d5094b4a8bb15aa8c68edd` |
 | `20261226371005_avis_cours_individuel_02.sql` | `459d4a8a688e5b705822b741439adbd9` |
 | `20261226371010_avis_cours_individuel_03.sql` | `91e77b91931192644b5d9ab22179d486` |
+
+## 8. Le lot suivant : la direction lit le choix (24/12/2026)
+
+Le directeur ne voyait ce choix nulle part. Et un vide voulait dire deux choses : « a choisi la classe » et « on ne lui a pas demandé ».
+
+- **La direction lit une phrase**, la même partout : « A choisi : en classe », « A choisi : un cours individuel », « N'a pas encore choisi : classe
+  ou cours individuel ». Dans Arrivées (liste et dossier), dans la liste des élèves, dans l'aperçu et dans le dossier de l'élève. Elle se tait quand
+  l'élève est déjà dans une classe, ou parti.
+- **L'inscription enregistre aussi « En classe »**, quand les deux cours ont été montrés.
+- **Qui n'a pas encore choisi choisit** sur « Choisir un créneau » : les deux cours côte à côte (l'un sous l'autre au téléphone), la classe en
+  premier, rien de retenu d'avance (pilote, 24/12/2026). Toucher n'écrit rien ; « Continuer » l'enregistre. Pour les autres, rien ne change.
+- Cette page reste fermée tant que l'inscription n'est pas acceptée.
+- Limite : les vides d'avant ce lot disent « N'a pas encore choisi », même pour qui avait gardé la classe ; rien ne permet de les distinguer. Une
+  demande en cours, elle, dit déjà le choix.
+
+Migration `20261226371100_choix_du_cours_lu.sql`, 4 Ko, à installer après celles du §7 : une fonction nouvelle, quatre lectures qui gagnent une clé,
+chacune comparée à celle attendue. 0 DELETE, 0 DROP, 0 TRUNCATE, aucune donnée écrite. md5 `b128e22069dae10b0480ba83ccd180e1`. Contrôle :
+`scenarios_choix_individuel.sql`, partie 11. Sans elle, l'application se tait et rien ne change.
+
+## 9. Le lot suivant : les mots d'un cours individuel, et la fin d'un prix accordé (24/12/2026)
+
+Trois points de la relecture de la PR 1126.
+
+- **La demande dit aussi jusqu'à quand vaut le prix accordé** que la famille a lu. S'il a été raccourci au même prix, elle relit et confirme.
+- **Un cours individuel ne se dit plus « classe »** dans les courriels d'une séance annulée, d'une nouvelle date et du premier cours, dans les
+  alertes et dans l'application : cinq langues pour les courriels et les alertes, trois pour l'application. Sa fermeture se dit « Le cours individuel
+  est arrêté » ; une classe garde « La classe est fermée ».
+- Deux motifs changent de mots **pour tous**, parce qu'ils sont vrais dans les deux cas : « L'accès aux cours était suspendu » et « Aucun élève
+  n'était inscrit ».
+
+Migration `20261226371200_mots_cours_individuel.sql`, 4 Ko, md5 `fdb99b0cb5720135b19bbb695edd8079`, à installer après celle du §8. Quatre fonctions et deux vues, chacune comparée
+à celle attendue ; mêmes colonnes, mêmes droits. 0 DELETE, 0 DROP, 0 TRUNCATE, aucune donnée écrite. Contrôle : `scenarios_avis_cours_individuel.sql`,
+parties 4 et 5.

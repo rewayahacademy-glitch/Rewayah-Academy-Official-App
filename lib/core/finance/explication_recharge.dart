@@ -128,12 +128,24 @@ String phraseSynthese(BeneficiaireRecharge b, OptionPaiement o) {
   );
 }
 
-/// La phrase d'un profil auquel rien n'est proposable, ou `null`.
+/// Ce que la famille lit d'un paiement a verifier : les deux sommes quand le
+/// serveur les connait, et de ne pas payer une seconde fois.
+String phraseAVerifier(PaiementAVerifier p) => switch (p.recu) {
+  final Montant recu => t.adulte.recharge.aVerifier.somme(
+    recu: _m(recu),
+    demande: _m(p.demande),
+  ),
+  null => t.adulte.recharge.resultat.aVerifierPhrase,
+};
+
+/// La phrase d'un profil auquel rien n'est proposable, ou `null` ; une limite
+/// que le serveur explique ([phraseLimite]) la remplace.
 String? phraseEtat(BeneficiaireRecharge b) {
-  if (b.options.isNotEmpty) return null;
+  if (b.options.isNotEmpty || b.aVerifier != null) return null;
+  final e = t.adulte.recharge.explication.synthese;
   return switch (b.etat) {
-    EtatRecharge.aucunCreneau =>
-      t.adulte.recharge.explication.synthese.aucunCreneau,
+    EtatRecharge.aucunCreneau => e.aucunCreneau,
+    _ when b.montantsProposes.isEmpty && b.limite == null => e.rienAPayer,
     _ => null,
   };
 }

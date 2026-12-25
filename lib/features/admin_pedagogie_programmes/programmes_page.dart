@@ -9,6 +9,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/message_serveur.dart';
 import '../../core/suivi/ma_progression.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -505,13 +506,13 @@ class _Niveaux extends ConsumerWidget {
               titre: t.admin.programmes.titre,
               role: RoleColonne.identifiante,
               flex: 2,
-              texte: (NiveauProgramme n) => n.nomHumain,
+              texte: (NiveauProgramme n) => texteProgramme(n.nomHumain),
               rendu: (BuildContext context, NiveauProgramme n) => Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    n.nomHumain,
+                    texteProgramme(n.nomHumain),
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   Text(

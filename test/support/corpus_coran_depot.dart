@@ -50,6 +50,15 @@ Map<int, int> pagesDeDepartDuCorpus() {
   return pages;
 }
 
+/// Les sourates que porte chaque page du corpus du depot.
+Map<int, Set<int>> souratesParPageDuCorpus() {
+  final Map<int, Set<int>> pages = <int, Set<int>>{};
+  for (final (int sourate, int page) in _versets()) {
+    pages.putIfAbsent(page, () => <int>{}).add(sourate);
+  }
+  return pages;
+}
+
 /// Chaque verset du corpus : sa sourate et sa page.
 Iterable<(int, int)> _versets() sync* {
   final RegExp verset = RegExp(r"^\s*\((\d+), (\d+), '.*', (\d+)\)[,;]?\s*$");

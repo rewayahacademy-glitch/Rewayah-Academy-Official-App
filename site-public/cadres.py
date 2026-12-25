@@ -73,8 +73,9 @@ class Cadre:
         """La hauteur d'une carte de largeur l."""
         return (l - 2 * marge) * self.proportion(nom) + 2 * marge
 
-    def telephone(self, x: float, y: float, l: float, nom: str, bas: float | None = None) -> "Cadre":
-        """Un telephone (bord 3,4 %, rayon 15 %, comme sur les affiches validees). bas : il sort du sol de l'arche, a cette hauteur."""
+    def telephone(self, x: float, y: float, l: float, nom: str, bas: float | None = None, tour: int = 0) -> "Cadre":
+        """Un telephone (bord 3,4 %, rayon 15 %, comme sur les affiches validees). bas : il sort du sol de l'arche, a cette hauteur.
+        tour : quand plusieurs ecrans jouent dans une image, celui de cet ecran ; un seul geste a la fois."""
         b, r = l * .034, l * .15
         lh = l - 2 * b
         if bas is None:
@@ -84,7 +85,7 @@ class Cadre:
             hh = bas - y - b
             self.pose("appareil", f'<path d="M{_n(x)} {_n(bas)} V{_n(y + r)} A{_n(r)} {_n(r)} 0 0 1 {_n(x + r)} {_n(y)} H{_n(x + l - r)} '
                                   f'A{_n(r)} {_n(r)} 0 0 1 {_n(x + l)} {_n(y + r)} V{_n(bas)} Z" fill="{ENCRE}"/>')
-        self.captures.append({"nom": nom, "x": x + b, "y": y + b, "l": lh, "h": hh, "rayon": r - b, "ile": True, "coupe": bas is not None})
+        self.captures.append({"nom": nom, "x": x + b, "y": y + b, "l": lh, "h": hh, "rayon": r - b, "ile": True, "coupe": bas is not None, "tour": tour})
         return self
 
     def portable(self, cx: float, sol: float, l: float, nom: str) -> "Cadre":
@@ -99,16 +100,17 @@ class Cadre:
                               f'A{_n(r)} {_n(r)} 0 0 1 {_n(x + le + b)} {_n(y - b + r)} V{_n(joint)} Z" fill="{ENCRE}"/>'
                               f'<path d="M{_n(cx - l / 2)} {_n(sol - socle)} H{_n(cx + l / 2)} A{_n(c)} {_n(c)} 0 0 1 {_n(cx + l / 2 - c)} {_n(sol)} '
                               f'H{_n(cx - l / 2 + c)} A{_n(c)} {_n(c)} 0 0 1 {_n(cx - l / 2)} {_n(sol - socle)} Z" fill="{ENCRE}"/>')
-        self.captures.append({"nom": nom, "x": x, "y": y, "l": le, "h": he, "rayon": 6 * k, "ile": False, "coupe": False})
+        self.captures.append({"nom": nom, "x": x, "y": y, "l": le, "h": he, "rayon": 6 * k, "ile": False, "coupe": False, "tour": 0})
         return self
 
-    def carte(self, nom: str, x: float, y: float, l: float, marge: float = 20, rayon: float = 34, ombre: float = 14, fond: str = FOND_APP) -> float:
-        """Un morceau d'ecran agrandi, sur sa carte ; rend la hauteur de son bas."""
+    def carte(self, nom: str, x: float, y: float, l: float, marge: float = 20, rayon: float = 34, ombre: float = 14, fond: str = FOND_APP,
+              tour: int = 0) -> float:
+        """Un morceau d'ecran agrandi, sur sa carte ; rend la hauteur de son bas. tour : voir telephone."""
         h = self.haut(nom, l, marge)
         self.pose("ombre", f'<rect x="{_n(x + ombre)}" y="{_n(y + ombre)}" width="{_n(l)}" height="{_n(h)}" rx="{_n(rayon)}" fill="{OMBRES[self.fond]}"/>')
         self.pose("carte", f'<rect x="{_n(x)}" y="{_n(y)}" width="{_n(l)}" height="{_n(h)}" rx="{_n(rayon)}" fill="{fond}"/>')
         self.captures.append({"nom": nom, "x": x + marge, "y": y + marge, "l": l - 2 * marge, "h": h - 2 * marge, "rayon": max(0, rayon - marge),
-                              "ile": False, "coupe": False})
+                              "ile": False, "coupe": False, "tour": tour})
         return y + h
 
     def svg(self) -> str:
@@ -210,7 +212,7 @@ def _accueil_famille(d: Cadre) -> None:
     """Toute la famille dans un seul compte : les profils des enfants, et le travail de l'un d'eux."""
     d.fenetre(VIOLET)
     bas = d.carte("profils", 140, 142, 520)
-    d.carte("travail", 40, bas + 44, 720)
+    d.carte("travail", 40, bas + 44, 720, fond=BLANC)
 
 
 @scene("accueil-recitation", 800, 1000)
@@ -249,16 +251,22 @@ def _accueil_rejoindre(d: Cadre) -> None:
 # --- Cours ----------------------------------------------------------------------------------------------------------------
 @scene("cours-revision", 800, 1000)
 def _cours_revision(d: Cadre) -> None:
-    """Ce que l'eleve apprend : la bibliotheque, ce qu'il revoit et ce qu'il prepare avant le prochain cours."""
+    """Ce que l'eleve apprend : la Bibliotheque et les livres de sa classe. Le telephone sort du sol juste avant la barre du bas."""
     d.fenetre(VIOLET)
-    d.carte("revision", 40, 262, 720)
+    d.telephone(160, 128, 480, "bibliotheque", bas=1000)
+
+
+@scene("cours-revision", 800, 1224, ecran="tel")
+def _cours_revision_tel(d: Cadre) -> None:
+    d.fenetre(VIOLET)
+    d.telephone(80, 62, 640, "bibliotheque", bas=1224)
 
 
 @scene("cours-niveau", 800, 1000)
 def _cours_niveau(d: Cadre) -> None:
     """Chacun commence la ou il en est : la question de l'inscription."""
     d.fenetre(LAVANDE)
-    d.carte("niveau", 80, 940 - d.haut("niveau", 640), 640)
+    d.carte("question-niveau", 80, 940 - d.haut("question-niveau", 640), 640)
 
 
 @scene("cours-salle", 1200, 700)
@@ -279,7 +287,7 @@ def _cours_semaine(d: Cadre) -> None:
     """Trois jours, puis une heure : les deux ecrans du choix."""
     d.arcade(VIOLET, 2)
     d.carte("jours", 50, 420 - d.haut("jours", 500) / 2, 500)
-    d.carte("place", 650, 420 - d.haut("place", 500) / 2, 500)
+    d.carte("place", 650, 420 - d.haut("place", 500) / 2, 500, tour=1)
 
 
 @scene("cours-semaine", 800, 1000, ecran="tel")
@@ -294,7 +302,7 @@ def _familles_telephones(d: Cadre) -> None:
     """Depuis son telephone, un parent suit la prochaine seance, puis lit le compte rendu."""
     d.sur(VIOLET)
     d.telephone(40, 100, 500, "accueil", bas=1000)
-    d.telephone(566, 272, 412, "compte-rendu-page", bas=1000)
+    d.telephone(566, 272, 412, "compte-rendu-page", bas=1000, tour=1)
 
 
 @scene("familles-telephones", 1000, 1492, ecran="tel")
@@ -326,9 +334,9 @@ def _etape_qui(d: Cadre) -> None:
 
 @scene("etape-reponse", 800, 1000)
 def _etape_reponse(d: Cadre) -> None:
-    """La direction lit la demande : la famille n'a rien a envoyer."""
+    """La direction lit la demande : la famille n'a rien a envoyer. Puis le compte s'ouvre : l'ecran entier, pas seulement sa carte."""
     d.fenetre(VIOLET)
-    d.carte("attente", 40, 580 - d.haut("attente", 720, 34) / 2, 720, marge=34, fond=BLANC)
+    d.carte("attente", 60, 582 - d.haut("attente", 680) / 2, 680)
 
 
 @scene("etape-places", 800, 1000)
@@ -342,7 +350,7 @@ def _etape_places(d: Cadre) -> None:
 def _etape_classe(d: Cadre) -> None:
     """La classe est annoncee : l'enseignant, le jour, l'heure."""
     d.fenetre(LAVANDE)
-    d.carte("classe", 100, 956 - d.haut("classe", 600), 600)
+    d.carte("classe", 40, 590 - d.haut("classe", 720) / 2, 720)
 
 
 # --- Academie et recrutement ------------------------------------------------------------------------------------------------
@@ -351,8 +359,8 @@ def _academie_famille(d: Cadre) -> None:
     """L'espace familial : les profils et le travail d'un cote, le compte rendu de l'autre."""
     d.arcade(VIOLET, 2)
     bas = d.carte("profils", 100, 104, 400)
-    d.carte("travail", 45, bas + 32, 510)
-    d.carte("compte-rendu", 640, 166, 520)
+    d.carte("travail", 45, bas + 32, 510, fond=BLANC)
+    d.carte("compte-rendu", 640, 166, 520, tour=1)
 
 
 @scene("academie-famille", 800, 1000, ecran="tel")

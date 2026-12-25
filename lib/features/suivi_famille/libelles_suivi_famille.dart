@@ -4,6 +4,7 @@
 /// Aucune ne lit un rang ni une identite d'autrui : le contrat n'en porte pas.
 library;
 
+import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
@@ -37,13 +38,13 @@ String libelleMotifAttente(MotifAttente motif) => switch (motif) {
 };
 
 /// La date d'un jour. [milieu] : la date est au milieu d'une phrase (« Prévue
-/// le lundi 12 octobre »), le jour s'ecrit en minuscule ; en tete de ligne, il
+/// le lundi 12 octobre »), le jour s'ecrit en minuscule en francais ; en tete de ligne, il
 /// garde sa majuscule. Sans effet en arabe, qui n'a pas de casse.
 String _date(DateTime d, {bool milieu = false}) {
   final String jour = t.commun.dates.jours[d.weekday - 1];
   return enTeteArabe(
     t.commun.dates.jourDate(
-      jour: milieu ? jour.toLowerCase() : jour,
+      jour: milieu ? jourDansLaPhrase(d.weekday) : jour,
       numero: d.day,
       mois: t.commun.dates.mois[d.month - 1],
     ),

@@ -6,6 +6,15 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'fiche_eleve_direction.dart';
 
+/// Le refus de clore que dit [e], ou `null` : une autre erreur, dont l'issue
+/// reste inconnue. Pure, pour les tests.
+RefusCloture? refusClotureDe(PostgrestException e) => switch (e.code) {
+  '42501' => const RefusCloture(MotifRefusCloture.droits),
+  '22023' => const RefusCloture(MotifRefusCloture.motif),
+  'P0002' => const RefusCloture(MotifRefusCloture.introuvable),
+  _ => null,
+};
+
 /// La fiche d'un eleve servie par Supabase.
 class FicheEleveDirectionSupabase implements PortFicheEleveDirection {
   /// Cree l'adaptateur.
@@ -34,5 +43,22 @@ class FicheEleveDirectionSupabase implements PortFicheEleveDirection {
     return avertis > 0
         ? ResultatDemandePaiement.demandee
         : ResultatDemandePaiement.rienAPayer;
+  }
+
+  @override
+  Future<bool> clorePaiementAVerifier({
+    required String commandeId,
+    required String motif,
+  }) async {
+    final Object? r;
+    try {
+      r = await _client.rpc<Object?>(
+        'paiement_a_verifier_clore',
+        params: <String, dynamic>{'p_commande': commandeId, 'p_motif': motif},
+      );
+    } on PostgrestException catch (e) {
+      throw refusClotureDe(e) ?? e;
+    }
+    return r is Map && r['nouveau'] == true;
   }
 }

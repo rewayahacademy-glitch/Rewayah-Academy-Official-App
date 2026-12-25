@@ -23,14 +23,14 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/bandeau_attention.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/skeleton.dart';
+import 'bandeau_a_verifier.dart' show BandeauFraisAVerifier;
 import 'ligne_membre.dart' show dateEcheance;
 
 /// Le motif d'une dette, en mots simples (jamais le code du serveur).
 String libelleMotifDette(MotifDetteFamille motif) => switch (motif) {
   MotifDetteFamille.fraisContestationPerdue =>
     t.foyer.dette.motifs.fraisContestation,
-  MotifDetteFamille.paiementRembourse =>
-    t.foyer.dette.motifs.paiementRembourse,
+  MotifDetteFamille.paiementRembourse => t.foyer.dette.motifs.paiementRembourse,
   MotifDetteFamille.autre => t.foyer.dette.motifs.autre,
 };
 
@@ -78,11 +78,22 @@ class CarteDetteFamille extends ConsumerWidget {
       corps = const Skeleton.liste(lignes: 1);
     } else {
       final DetteFamille dette = lecture.requireValue;
-      if (!dette.ouverte) return const SizedBox.shrink();
-      corps = BandeauAttention(
-        key: cle,
-        titre: t.foyer.dette.titre(montant: formaterMontant(dette.total!)),
-        message: messageDetteFamille(dette),
+      if (!dette.ouverte && !dette.aVerifier) return const SizedBox.shrink();
+      corps = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.sm,
+        children: <Widget>[
+          if (dette.ouverte)
+            BandeauAttention(
+              key: cle,
+              titre: t.foyer.dette.titre(
+                montant: formaterMontant(dette.total!),
+              ),
+              message: messageDetteFamille(dette),
+            ),
+          if (dette.aVerifier) const BandeauFraisAVerifier(),
+        ],
       );
     }
     // Sur ordinateur, la carte garde une largeur de lecture : jamais un

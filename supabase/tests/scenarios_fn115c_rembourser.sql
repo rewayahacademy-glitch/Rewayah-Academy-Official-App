@@ -334,6 +334,10 @@ SELECT pg_temp.vrai(pg_temp.montant(current_setting('test.c1')::uuid, 'e1')
 -- ------------------------------------------------------------------
 UPDATE public.commandes_recharge SET confirme_le = now() - interval '20 days'
  WHERE id = current_setting('test.c1')::uuid;
+-- S2a (24/12/2026) : l'argent encore au solde se rend apres le delai ; ici tout a servi a des mois commences.
+INSERT INTO public.wallet_entries(wallet_id, amount_minor, currency, reference_type, beneficiaire_id)
+SELECT w.id, private.fac_solde_profil(p.id), 'USD', 'debit', p.id
+  FROM public.profiles p JOIN public.wallets w ON w.household_id = p.household_id WHERE p.id = pg_temp.id('e1');
 SELECT pg_temp.vrai(pg_temp.montant(current_setting('test.c1')::uuid, 'e1') = 0
   AND pg_temp.propose(current_setting('test.c1')::uuid, 'e1') ->> 'regle' = 'hors_delai',
   '5 : un mois paye, apres le delai : rien a rendre');

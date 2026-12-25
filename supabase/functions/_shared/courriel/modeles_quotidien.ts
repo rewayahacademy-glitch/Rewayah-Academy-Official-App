@@ -43,6 +43,8 @@ const reponse = (d: Donnees) => d.reponse === 'acceptee' ? 'acceptee' : d.repons
 const capacites = (d: Donnees) =>
   d.invitation === true ? 'invitation' : d.invitation_acceptee === true ? 'acceptee'
     : d.invitation_refusee === true ? 'refusee' : 'x'
+const decisionRemboursement = (d: Donnees) =>
+  d.etat === 'acceptee' || d.etat === 'refusee' ? d.etat : 'x'
 const direction = (d: Donnees) => d.portee === 'direction' ? 'direction' : 'x'
 // H19-D (S2-7) : le lien ouvre le dossier du candidat (sa reference) ; sinon la liste, avec son bouton d'avant.
 const dossier = (d: Donnees) => ouvreUnDossier(d, '/admin/personnes/candidatures') ? 'dossier' : 'x'
@@ -467,12 +469,34 @@ export const QUOTIDIEN: Record<string, Entree> = {
   },
   remboursement_demande: {
     repli: '/admin/finance/paiements',
+    // S2b : la direction lit la demande ; la famille lit la decision.
+    variante: decisionRemboursement,
     textes: {
-      fr: { x: ['Un remboursement est demandé', 'Un remboursement est demandé', 'Un remboursement est demandé.', 'Ouvrir la finance'] },
-      en: { x: ['A refund is requested', 'A refund is requested', 'A refund is requested.', 'Open finance'] },
-      ar: { x: ['طُلب استرداد', 'طُلب استرداد', 'طُلب استرداد مبلغ.', 'فتح المالية'] },
-      es: { x: ['Se solicita un reembolso', 'Se solicita un reembolso', 'Se solicita un reembolso.', 'Abrir finanzas'] },
-      pt: { x: ['É pedido um reembolso', 'É pedido um reembolso', 'É pedido um reembolso.', 'Abrir as finanças'] },
+      fr: {
+        x: ['Un remboursement est demandé', 'Un remboursement est demandé', 'Un remboursement est demandé.', 'Ouvrir la finance'],
+        acceptee: ['Votre remboursement est accepté', 'Votre remboursement est accepté', 'Votre demande de remboursement est acceptée. La somme et la suite sont dans l’application.', 'Voir la demande'],
+        refusee: ['Votre remboursement n’est pas accepté', 'Votre remboursement n’est pas accepté', 'Votre demande de remboursement n’est pas acceptée. Le motif est dans l’application.', 'Voir le motif'],
+      },
+      en: {
+        x: ['A refund is requested', 'A refund is requested', 'A refund is requested.', 'Open finance'],
+        acceptee: ['Your refund has been approved', 'Your refund has been approved', 'Your refund request has been approved. The amount and what happens next are in the app.', 'See the request'],
+        refusee: ['Your refund was not approved', 'Your refund was not approved', 'Your refund request was not approved. The reason is in the app.', 'See the reason'],
+      },
+      ar: {
+        x: ['طُلب استرداد', 'طُلب استرداد', 'طُلب استرداد مبلغ.', 'فتح المالية'],
+        acceptee: ['وافقنا على طلب الاسترداد', 'وافقنا على طلب الاسترداد', 'وافقت الإدارة على إعادة المبلغ إليكم. تجدون قيمته وما يلي ذلك في التطبيق.', 'عرض الطلب'],
+        refusee: ['لم يُقبل طلب الاسترداد', 'لم يُقبل طلب الاسترداد', 'لم توافق الإدارة على إعادة المبلغ. تجدون السبب في التطبيق.', 'عرض السبب'],
+      },
+      es: {
+        x: ['Se solicita un reembolso', 'Se solicita un reembolso', 'Se solicita un reembolso.', 'Abrir finanzas'],
+        acceptee: ['Su reembolso está aceptado', 'Su reembolso está aceptado', 'Su solicitud de reembolso está aceptada. El importe y los siguientes pasos están en la aplicación.', 'Ver la solicitud'],
+        refusee: ['Su reembolso no está aceptado', 'Su reembolso no está aceptado', 'Su solicitud de reembolso no está aceptada. El motivo está en la aplicación.', 'Ver el motivo'],
+      },
+      pt: {
+        x: ['É pedido um reembolso', 'É pedido um reembolso', 'É pedido um reembolso.', 'Abrir as finanças'],
+        acceptee: ['O seu reembolso foi aceite', 'O seu reembolso foi aceite', 'O seu pedido de reembolso foi aceite. O valor e os próximos passos estão na aplicação.', 'Ver o pedido'],
+        refusee: ['O seu reembolso não foi aceite', 'O seu reembolso não foi aceite', 'O seu pedido de reembolso não foi aceite. O motivo está na aplicação.', 'Ver o motivo'],
+      },
     },
   },
   remboursement_echec: {

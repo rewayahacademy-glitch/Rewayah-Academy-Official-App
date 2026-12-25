@@ -45,7 +45,7 @@
   },
   "captures": {
     "accueil": {
-      "alt": "L’accueil du parent dans l’application : Adam, classe An-Nour, enseignant Sayyid Ibrahim, lundi 11 janvier à 18:00, cours dans 4 minutes, bouton « Rejoindre la salle avec Adam ».",
+      "alt": "L’accueil du parent dans l’application : Adam, classe An-Nour, enseignant Sayyid Ibrahim, cours à 18:00, dans 4 minutes. La dernière fois, Adam a suivi. On reprend à la page 1, Al-Fatiha. À revoir ensemble : Al-Fatiha, versets 1 à 4. Bouton « Rejoindre la salle avec Adam ».",
       "largeurs": [
         390,
         780
@@ -66,7 +66,7 @@
       }
     },
     "rejoindre": {
-      "alt": "La prochaine séance d’Adam : classe An-Nour, enseignant Sayyid Ibrahim, lundi 11 janvier à 18:00, une heure, et le bouton « Rejoindre la salle avec Adam ».",
+      "alt": "La prochaine séance d’Adam : classe An-Nour, enseignant Sayyid Ibrahim, à 18:00, dans 4 minutes, avec la page où l’on reprend, le passage à revoir et le bouton « Rejoindre la salle avec Adam ».",
       "largeurs": [
         370,
         780
@@ -74,15 +74,15 @@
       "tailles": {
         "fr": [
           780,
-          1145
+          1092
         ],
         "ar": [
           780,
-          1145
+          1092
         ],
         "en": [
           780,
-          1145
+          1092
         ]
       }
     },
@@ -108,7 +108,7 @@
       }
     },
     "travail": {
-      "alt": "Avant le prochain cours : revoir Al-Fatiha, versets 1 à 4, et préparer les versets 5 à 7.",
+      "alt": "On reprend à la page 1, Al-Fatiha. À revoir ensemble avant le cours : Al-Fatiha, versets 1 à 4.",
       "largeurs": [
         380,
         780
@@ -116,36 +116,36 @@
       "tailles": {
         "fr": [
           780,
-          440
+          423
         ],
         "ar": [
           780,
-          440
+          432
         ],
         "en": [
           780,
-          440
+          423
         ]
       }
     },
-    "revision": {
-      "alt": "La Bibliothèque de l’élève et son travail avant le prochain cours : revoir Al-Fatiha, versets 1 à 4, et préparer les versets 5 à 7.",
+    "bibliotheque": {
+      "alt": "La Bibliothèque de l’application : le Coran et les livres de classe, chacun avec sa couverture.",
       "largeurs": [
-        380,
+        390,
         780
       ],
       "tailles": {
         "fr": [
           780,
-          662
+          1492
         ],
         "ar": [
           780,
-          623
+          1492
         ],
         "en": [
           780,
-          662
+          1492
         ]
       }
     },
@@ -192,7 +192,7 @@
       }
     },
     "classe": {
-      "alt": "La classe d’Adam est annoncée : classe An-Nour, l’enseignant Ibrahim, lundi 11 janvier.",
+      "alt": "La classe d’Adam est annoncée : classe An-Nour, enseignant Sayyid Ibrahim, lundi à 18:00, dans 3 jours.",
       "largeurs": [
         380,
         740
@@ -200,15 +200,15 @@
       "tailles": {
         "fr": [
           740,
-          1004
+          579
         ],
         "ar": [
           740,
-          981
+          535
         ],
         "en": [
           740,
-          1004
+          579
         ]
       }
     },
@@ -347,7 +347,7 @@
       "tailles": {
         "fr": [
           780,
-          813
+          803
         ],
         "ar": [
           780,
@@ -383,21 +383,21 @@
     "attente": {
       "alt": "L’application pendant que la direction lit la demande : « Votre demande est en cours », rien à envoyer, la demande porte sur Adam, 9 ans.",
       "largeurs": [
-        360,
-        760
+        380,
+        780
       ],
       "tailles": {
         "fr": [
-          760,
-          472
+          780,
+          889
         ],
         "ar": [
-          760,
-          371
+          780,
+          797
         ],
         "en": [
-          760,
-          472
+          780,
+          889
         ]
       }
     },
@@ -422,7 +422,7 @@
         ]
       }
     },
-    "niveau": {
+    "question-niveau": {
       "alt": "Une question de l’inscription, « Où en est Adam aujourd’hui ? » : il débute avec les lettres, il les reconnaît, il lit lentement, ou il lit déjà le Coran.",
       "largeurs": [
         380,
@@ -439,7 +439,7 @@
         ],
         "en": [
           740,
-          801
+          871
         ]
       }
     },
