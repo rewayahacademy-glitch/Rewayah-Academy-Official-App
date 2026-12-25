@@ -90,7 +90,7 @@ CREATE FUNCTION essai.rid(p text) RETURNS uuid LANGUAGE sql AS $$ SELECT (v ->> 
 -- La demande, telle que la famille la lit dans sa liste.
 CREATE FUNCTION essai.lue(n int, p text) RETURNS jsonb LANGUAGE sql AS $$
   SELECT x FROM jsonb_array_elements(essai.famille(n, 'SELECT public.mes_demandes_remboursement()')) x WHERE x ->> 'id' = essai.r(p) ->> 'id' $$;
-SELECT essai.creer_foyer(n) FROM generate_series(1,58) n;
+SELECT essai.creer_foyer(n) FROM generate_series(1,62) n;
 
 -- ------------------------------------------------------------------
 -- 1. Dans les 14 jours : la famille lit la somme, demande, la direction accepte, l'eleve sort, l'argent part
@@ -741,6 +741,43 @@ SELECT n.id, n.destinataire, n.evenement, 'foyer', n.destination FROM public.not
 UPDATE public.push_sortants SET statut = 'en_attente', prochaine_tentative = now() - interval '1 day' WHERE destinataire = essai.titulaire(58);
 CREATE TEMP TABLE pousse AS SELECT e FROM jsonb_array_elements(public.push_reserver(100)) e;
 SELECT essai.vrai((SELECT count(*) > 0 AND bool_and(e ->> 'motif_code' = 'acceptee' AND e::text NOT LIKE '%5500%') FROM pousse WHERE e ->> 'evenement' = 'remboursement_demande'), '18 : le push dit la decision : ' || coalesce((SELECT jsonb_agg(e) FROM pousse)::text,'rien'));
+
+-- ------------------------------------------------------------------
+-- 19. La cloche : « Traiter la demande » tant que la demande attend, jamais apres (20261226390432)
+-- ------------------------------------------------------------------
+-- La direction de l'essai a-t-elle encore un geste a faire pour cette demande ? null : aucun avis.
+CREATE FUNCTION essai.geste(p_d uuid) RETURNS boolean LANGUAGE sql AS $$
+  SELECT bool_or(geste_requis AND geste_fait_le IS NULL AND ecartee_le IS NULL) FROM public.notifications
+   WHERE destinataire = 'a0000000-0000-4000-8000-000000000001' AND evenement = 'remboursement_demande' AND params ->> 'demande_id' = p_d::text $$;
+SELECT essai.creer_eleve(n,1,'doit','ordinaire') FROM generate_series(59,62) n;
+INSERT INTO q SELECT 'cl'||n, essai.regler(n,'cs_s2b_cl'||n) FROM generate_series(59,62) n;
+SELECT essai.vieillir(essai.c('cl'||n), 40) FROM generate_series(59,61) n;
+INSERT INTO r SELECT 'cl'||n, essai.demander(n, essai.p('cl'||n,n), 'autre', 'Un mot.') FROM generate_series(59,61) n;
+SELECT essai.vrai(essai.geste(essai.rid('cl'||n)), '19 : la direction a une demande a traiter, foyer ' || n) FROM generate_series(59,61) n;
+UPDATE public.notifications SET lu_le = now() WHERE evenement = 'remboursement_demande' AND params ->> 'demande_id' = essai.rid('cl59')::text;
+SELECT essai.vrai(essai.geste(essai.rid('cl59')), '19 : la lire ne la traite pas');
+SELECT essai.vrai(essai.decider(essai.rid('cl59'), 'refuser') ->> 'refus' = 'RV002' AND essai.geste(essai.rid('cl59')), '19 : une decision qui n''aboutit pas laisse le geste');
+SELECT essai.vrai(essai.decider(essai.rid('cl59'), 'refuser', NULL, NULL, 'Le mois est commence.') ->> 'etat' = 'refusee' AND NOT essai.geste(essai.rid('cl59')), '19 : refusee, plus rien a traiter');
+SELECT essai.vrai(essai.decider(essai.rid('cl60'), 'accepter', 1000, true, 'Une part.') ->> 'etat' = 'validee' AND NOT essai.geste(essai.rid('cl60')), '19 : acceptee, plus rien a traiter');
+SELECT essai.vrai(essai.geste(essai.rid('cl61')), '19 : la demande d''une autre famille attend toujours');
+UPDATE public.demandes_remboursement SET etat = 'retiree' WHERE id = essai.rid('cl61');
+SELECT essai.vrai(NOT essai.geste(essai.rid('cl61')), '19 : retiree, plus rien a traiter');
+-- Un depart, deux paiements, un seul avis : il mene a la demande qui attend encore, et s'eteint avec la derniere.
+INSERT INTO q SELECT 'cl62b', essai.regler(62,'cs_s2b_cl62b');
+INSERT INTO public.eleve_departs(eleve_id,foyer_id,nature,date_effet,motif,enregistre_par)
+VALUES (essai.eleve(62),essai.foyer(62),'depart_famille',private.jour_academie(),'essai','a0000000-0000-4000-8000-000000000001');
+CREATE TEMP TABLE dep AS SELECT id, essai.geste(id) AS geste FROM public.demandes_remboursement WHERE profile_id = essai.eleve(62) AND origine = 'depart';
+SELECT essai.vrai((SELECT count(*) = 2 AND count(*) FILTER (WHERE geste) = 1 FROM dep), '19 : un depart, deux demandes, un avis : ' || (SELECT jsonb_agg(dep) FROM dep)::text);
+SELECT essai.vrai(essai.decider((SELECT id FROM dep WHERE geste), 'refuser', NULL, NULL, 'Garde.') ->> 'etat' = 'refusee'
+  AND essai.geste((SELECT id FROM dep WHERE geste IS NOT TRUE)) AND essai.geste((SELECT id FROM dep WHERE geste)) IS NULL, '19 : l''avis mene a l''autre demande');
+SELECT essai.vrai(essai.decider((SELECT id FROM dep WHERE geste IS NOT TRUE), 'refuser', NULL, NULL, 'Garde.') ->> 'etat' = 'refusee'
+  AND NOT essai.geste((SELECT id FROM dep WHERE geste IS NOT TRUE)), '19 : la derniere est decidee, plus rien a traiter');
+-- Pour toutes les demandes de cet essai : un geste chez la direction si, et seulement si, une demande attend. Jamais chez la famille.
+SELECT essai.vrai(count(*) > 10 AND bool_and(CASE WHEN n.params ->> 'portee' = 'direction'
+    THEN n.geste_requis AND (n.geste_fait_le IS NULL) = EXISTS (SELECT 1 FROM public.demandes_remboursement d
+      WHERE d.etat = 'ouverte' AND n.params ->> 'source_id' = CASE WHEN d.origine = 'depart' THEN 'depart:' || d.profile_id::text ELSE d.id::text END)
+    ELSE NOT n.geste_requis END), '19 : la cloche dit vrai pour toutes les demandes')
+  FROM public.notifications n WHERE n.evenement = 'remboursement_demande';
 \o
 SELECT 'OK s2b demande' AS resultat;
 ROLLBACK;
