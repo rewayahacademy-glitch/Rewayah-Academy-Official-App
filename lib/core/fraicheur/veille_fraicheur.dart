@@ -57,6 +57,8 @@ import '../calendrier/port_calendrier.dart'
     show filePausesProvider, lecturePausesProvider;
 import '../candidature/entretien_candidat.dart' show monEntretienProvider;
 import '../capacites/consentements_supabase.dart' show accordsTitulaireProvider;
+import '../capacites/port_recharge_foyer.dart'
+    show beneficiairesRechargeProvider;
 import '../communications/visibilite_onglet.dart';
 import '../dossier/service_dossier.dart' show etatDossierProvider;
 import '../enseignant/eleves_a_savoir.dart';
@@ -200,6 +202,9 @@ final List<void Function(Ref)> lecturesDuGeste = <void Function(Ref)>[
   (Ref ref) => ref.invalidate(accordsTitulaireProvider),
   (Ref ref) => ref.invalidate(accesFoyerProvider),
   (Ref ref) => ref.invalidate(reglesAcademieProvider),
+  // Paiement laisse ouvert : un mois a pu etre paye entre-temps, par l'autre
+  // parent ou sur un autre appareil ; il ne se repropose jamais.
+  (Ref ref) => ref.invalidate(beneficiairesRechargeProvider),
   // La Journee de l'enseignant : la pause de priere prevue d'une seance.
   (Ref ref) => ref.invalidate(pausePrevueProvider),
 ];

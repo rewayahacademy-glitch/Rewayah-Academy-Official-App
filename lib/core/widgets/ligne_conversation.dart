@@ -1,13 +1,16 @@
 // Une ligne de la liste des conversations : la photo de 48 (ou les initiales),
 // le nom (en gras tant qu'il y a des non lus), l'apercu du dernier message sur
 // une ligne (plus fonce tant que la conversation n'est pas lue), l'heure en
-// haut cote fin et dessous la pastille violette du nombre de non lus. Aucune
+// haut cote fin et dessous la pastille violette du nombre de non lus. Au texte
+// agrandi, et dans une liste resserree a cote de la conversation (tablette
+// debout), l'heure passe sous le nom, qui prend deux lignes au besoin. Aucune
 // fleche ; la conversation ouverte est teintee. Le composant ne lit aucun role
 // ni aucun port : tout lui vient de l'ecran.
 
 import 'package:flutter/material.dart';
 
 import '../accessibilite/sens_du_contenu.dart';
+import '../accessibilite/texte_agrandi.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../theme/app_color_pair.dart';
@@ -18,6 +21,7 @@ import '../theme/app_typography.dart';
 import 'badge_non_lu.dart';
 import 'badge_nouveau.dart';
 import 'carte_lignes.dart' show LigneDansCarte;
+import 'espace_travail_adaptatif.dart';
 import 'pressable.dart';
 
 /// Une conversation dans une liste.
@@ -84,11 +88,42 @@ class LigneConversation extends StatelessWidget {
     final TextTheme textes = Theme.of(context).textTheme;
     final bool aLire = nonLus > 0;
     final bool choisie = selectionnee ?? false;
+    // Cote a cote avec l'heure, le nom y etait coupe : il a toute la largeur,
+    // sur deux lignes s'il le faut, et l'heure passe dessous.
+    final bool nomEntier =
+        SeuilsTexteAgrandi.texteAgrandi(context) ||
+        EspaceTravailAdaptatif.listeResserree(context);
     // Plus fonce tant que la conversation n'est pas lue (encre forte), discret
     // une fois lue.
     final AppInkColor apercuEncre = aLire
         ? palette.inkStrong
         : palette.inkMuted;
+    final Widget texteTitre = Text(
+      titre,
+      maxLines: nomEntier ? 2 : 1,
+      overflow: TextOverflow.ellipsis,
+      // Le nom suit sa langue : un nom latin coupe a sa fin, jamais a son
+      // debut, dans une interface arabe.
+      textDirection: sensDuContenu(context, titre),
+      // Gras (600) tant qu'il y a des non lus.
+      style: palette.inkStrong.applyTo(
+        choisie && !aLire
+            ? AppTypography.graisse(
+                textes.bodyLarge ?? const TextStyle(),
+                FontWeight.w500,
+              )
+            : (aLire ? textes.labelLarge : textes.bodyLarge) ??
+                  const TextStyle(),
+      ),
+    );
+    final Widget? texteHeure = heure == null
+        ? null
+        : Text(
+            heure!,
+            style: palette.inkMuted.applyTo(
+              textes.bodySmall ?? const TextStyle(),
+            ),
+          );
     final Widget texteApercu = Text(
       apercu,
       maxLines: 1,
@@ -143,42 +178,16 @@ class LigneConversation extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            Expanded(
-                              child: Text(
-                                titre,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                // Le nom suit sa langue : un nom latin coupe a sa
-                                // fin, jamais a son debut, dans une interface
-                                // arabe.
-                                textDirection: sensDuContenu(context, titre),
-                                // Gras (600) tant qu'il y a des non lus.
-                                style: palette.inkStrong.applyTo(
-                                  choisie && !aLire
-                                      ? AppTypography.graisse(
-                                          textes.bodyLarge ?? const TextStyle(),
-                                          FontWeight.w500,
-                                        )
-                                      : (aLire
-                                                ? textes.labelLarge
-                                                : textes.bodyLarge) ??
-                                            const TextStyle(),
-                                ),
-                              ),
-                            ),
-                            if (heure != null) ...<Widget>[
-                              Ecart.hSm,
-                              Text(
-                                heure!,
-                                style: palette.inkMuted.applyTo(
-                                  textes.bodySmall ?? const TextStyle(),
-                                ),
-                              ),
+                        if (nomEntier) ...<Widget>[texteTitre, ?texteHeure] else
+                          Row(
+                            children: <Widget>[
+                              Expanded(child: texteTitre),
+                              if (texteHeure != null) ...<Widget>[
+                                Ecart.hSm,
+                                texteHeure,
+                              ],
                             ],
-                          ],
-                        ),
+                          ),
                         Ecart.vXs,
                         Row(
                           children: <Widget>[
