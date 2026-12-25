@@ -415,5 +415,39 @@
   "Liens suivis (demande du directeur, 24/12) : https://rewayahacademy.com/l/<réseau>-<film> (yt-bien, fb-malade…) mène au site et compte la visite dans l'application. film.py les met tout seul pour YouTube et Facebook ; sur TikTok, un lien ne se touche pas",
   "Facebook, le soir : les six vidéos des 27, 28, 29, 30, 31 décembre et 3 janvier sont à 15 h 30 (demande de la session des réseaux, accord du pilote, 24/12) ; TikTok reste à 18 h ou 18 h 30. Ne pas les remettre",
   "Le 25/12 au matin, Metricool a demandé l'accord du directeur à l'écran avant chaque modification (deux demandes fermées sans réponse, puis passées à 8 h 11). Ne jamais contourner cette demande par un autre outil : l'écrire au directeur et au pilote, tout préparer pour qu'une réponse suffise"
- ]
+ ],
+ "langues": {
+  "regle": "Rien ne sort sans l'accord du directeur (la fabrique, 25/12 à 22 h). Le jour venu : comparer l'empreinte, préciser la langue de la vidéo sur YouTube (la langue par défaut de la chaîne est le français), et écrire « children and adults » dans le texte",
+  "dossier": "dépôt privé, serie-2026-12/courts-parents/langues/",
+  "anglais": {
+   "etat": "prêts, corrigés le 25/12 à 22 h 01 ; fin à l'écran : « Children and adults: enrol here » ; ils remplacent ceux de 19 h, à ne plus utiliser",
+   "fichiers": {
+    "grand-en-couche.mp4": [
+     95172531,
+     "da6c6ec5a029c1c8"
+    ],
+    "grand-en-debout.mp4": [
+     95156410,
+     "a26afeb6f3f6018b"
+    ],
+    "tele-liens-en.mp4": [
+     16968675,
+     "70dc8ea2fb8b63bf"
+    ],
+    "tele-absence-en.mp4": [
+     21563637,
+     "cfa3f39cbd22ee96"
+    ],
+    "tele-enseignants-en.mp4": [
+     29756267,
+     "2bf4b9619f6c97ca"
+    ],
+    "tele-prix-en.mp4": [
+     16966497,
+     "fd11a10a66242e28"
+    ]
+   }
+  },
+  "espagnol": "inchangé le 25/12"
+ }
 }
