@@ -3591,7 +3591,7 @@ class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
 	@override String get votreChemin => 'مسيرتك';
 	@override String cheminDe({required Object dePrenom}) => 'مسيرة ⁨${dePrenom}⁩';
 	@override String get tonChemin => 'مسيرتك';
-	@override String sourates({required Object total}) => '⁨${total}⁩ سورة';
+	@override String sourates({required Object total}) => 'السور ⁨${total}⁩';
 	@override String sur({required Object total}) => 'من ⁨${total}⁩';
 	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لم تُعتمد أي سورة بعد',
@@ -15175,8 +15175,8 @@ class _Traductions$snt$planning$ar extends Traductions$snt$planning$fr {
 	@override String get erreurLecture => 'تعذّرت قراءة الحصص المؤجلة: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة بعد لحظة.';
 	@override String get feuilleTitre => 'تحديد الموعد الجديد';
 	@override String feuilleSeance({required Object classe, required Object quand}) => '⁨${classe}⁩، حصة كانت مقرّرة ⁨${quand}⁩';
-	@override String feuilleContexte({required Object enseignant, required Object minutes}) => 'تُعقد الحصة الجديدة مع ⁨${enseignant}⁩، المعلم المعتاد، ومدتها ⁨${minutes}⁩ د مثل الحصة المؤجلة. يُعلَن الموعد الجديد فور تحديده.';
-	@override String feuilleContexteSansNom({required Object minutes}) => 'تُعقد الحصة الجديدة مع المعلم المعتاد ومدتها ⁨${minutes}⁩ د مثل الحصة المؤجلة. يُعلَن الموعد الجديد فور تحديده.';
+	@override String feuilleContexte({required Object enseignant, required Object minutes}) => 'تُعقد الحصة الجديدة مع ⁨${enseignant}⁩، المعلم المعتاد، ومدتها ⁨${minutes}⁩ د مثل الحصة المؤجلة. يُعلَن الموعد الجديد فور تحديده.';
+	@override String feuilleContexteSansNom({required Object minutes}) => 'تُعقد الحصة الجديدة مع المعلم المعتاد ومدتها ⁨${minutes}⁩ د مثل الحصة المؤجلة. يُعلَن الموعد الجديد فور تحديده.';
 	@override String get jour => 'يوم الحصة الجديدة';
 	@override String get heure => 'الساعة';
 	@override String quand({required Object jour, required Object heure}) => '⁨${jour}⁩ الساعة ⁨${heure}⁩';
@@ -19050,9 +19050,9 @@ class _Traductions$h18$enseignant$ar extends Traductions$h18$enseignant$fr {
 	@override String get choisir => 'اختيار الموعد الجديد';
 	@override String get horsLigne => 'لا يوجد اتصال: أعيدوا اتصال الجهاز لتحديد الموعد الجديد.';
 	@override String fixee({required Object quand}) => 'حدّدتم الموعد الجديد وأُعلن: ⁨${quand}⁩.';
-	@override String feuilleContexte({required Object minutes}) => 'تُعقد الحصة الجديدة معكم ومدتها ⁨${minutes}⁩ د مثل الحصة المؤجلة. يُعلَن الموعد الجديد فور تحديده.';
-	@override String preavis({required Object heures}) => 'اختاروا وقتًا بعد ⁨${heures}⁩ ساعة على الأقل من الآن، ليعلم به الطلاب والعائلات في الوقت المناسب.';
-	@override String refusTropProche({required Object heures}) => 'لم يُحدَّد الموعد: هذا الوقت قريب جدًا. اختاروا وقتًا بعد ⁨${heures}⁩ ساعة على الأقل من الآن، ليعلم به الطلاب والعائلات في الوقت المناسب.';
+	@override String feuilleContexte({required Object minutes}) => 'تُعقد الحصة الجديدة معكم ومدتها ⁨${minutes}⁩ د مثل الحصة المؤجلة. يُعلَن الموعد الجديد فور تحديده.';
+	@override String preavis({required Object heures}) => 'اختاروا وقتًا بعد ⁨${heures}⁩ ساعة على الأقل من الآن، ليعلم به الطلاب والعائلات في الوقت المناسب.';
+	@override String refusTropProche({required Object heures}) => 'لم يُحدَّد الموعد: هذا الوقت قريب جدًا. اختاروا وقتًا بعد ⁨${heures}⁩ ساعة على الأقل من الآن، ليعلم به الطلاب والعائلات في الوقت المناسب.';
 	@override String get refusTropProcheSansHeures => 'لم يُحدَّد الموعد: هذا الوقت قريب جدًا ولا يكفي لإبلاغ الطلاب والعائلات. اختاروا يومًا أبعد.';
 	@override String get refusNonAutorise => 'لم يُحدَّد الموعد: لم تعودوا تقدّمون هذه الدروس. ستحدّد الإدارة الموعد الجديد.';
 	@override String get erreurLecture => 'تعذّرت قراءة حصصكم المؤجلة: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة بعد لحظة.';

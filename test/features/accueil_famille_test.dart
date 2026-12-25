@@ -51,6 +51,7 @@ import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/core/widgets/etat_systeme.dart';
 import 'package:rewayah_academy/core/widgets/halo_lumiere.dart';
 import 'package:rewayah_academy/core/widgets/ligne_presence.dart';
+import 'package:rewayah_academy/core/widgets/lumiere_autour.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
@@ -2425,7 +2426,8 @@ void main() {
         find.ancestor(
           of: find.byType(CarteClasseSeance),
           matching: find.byWidgetPredicate(
-            (Widget w) => w is LumiereAutour && w.nature == NatureHalo.aPreparer,
+            (Widget w) =>
+                w is LumiereAutour && w.nature == NatureHalo.aPreparer,
           ),
         ),
         findsOneWidget,

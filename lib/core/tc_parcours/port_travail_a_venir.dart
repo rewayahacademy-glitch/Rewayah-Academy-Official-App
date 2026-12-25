@@ -109,7 +109,7 @@ class TravailAVenir implements PortTravailAVenir {
 /// Ce qu'un travail dit : l'intention, puis l'endroit.
 ///
 /// L'intention d'abord parce que c'est elle qui fait agir -- « A revoir » dit
-/// quoi faire, « Sourate 2, versets 255 a 257 » dit seulement ou. Une consigne
+/// quoi faire, « Sourate Al-Baqara, versets 255 a 257 » dit seulement ou. Une consigne
 /// courte de l'enseignant, quand elle existe, remplace l'endroit : il a ecrit
 /// quelque chose de plus precis que ce que nous saurions formuler.
 ///
@@ -119,12 +119,12 @@ String libelleTravail(LearningAssignment travail) {
   final String intention = libelleIntentionParcours(travail.purpose);
   final String? consigne = travail.instructions?.trim();
   if (consigne != null && consigne.isNotEmpty) {
-    return '$intention : $consigne';
+    return avecDeuxPoints(intention, consigne);
   }
   final String ou = travail.contentRange == null
       ? t.tc.parcours.plage.ressource
       : plageLisible(travail.contentRange!);
-  return '$intention : $ou';
+  return avecDeuxPoints(intention, ou);
 }
 
 /// Le travail a venir employe par l'application.

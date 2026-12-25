@@ -30976,10 +30976,10 @@ class Traductions$snt$planning$fr {
 	String feuilleSeance({required Object classe, required Object quand}) => '${classe}, séance prévue le ${quand}';
 
 	/// fr: 'La nouvelle séance se tient avec {enseignant}, l'enseignant du cours, et dure {minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.'
-	String feuilleContexte({required Object enseignant, required Object minutes}) => 'La nouvelle séance se tient avec ${enseignant}, l\'enseignant du cours, et dure ${minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.';
+	String feuilleContexte({required Object enseignant, required Object minutes}) => 'La nouvelle séance se tient avec ${enseignant}, l\'enseignant du cours, et dure ${minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.';
 
 	/// fr: 'La nouvelle séance se tient avec l'enseignant du cours et dure {minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.'
-	String feuilleContexteSansNom({required Object minutes}) => 'La nouvelle séance se tient avec l\'enseignant du cours et dure ${minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.';
+	String feuilleContexteSansNom({required Object minutes}) => 'La nouvelle séance se tient avec l\'enseignant du cours et dure ${minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.';
 
 	/// fr: 'Jour de la nouvelle séance'
 	String get jour => 'Jour de la nouvelle séance';
@@ -37785,13 +37785,13 @@ class Traductions$h18$enseignant$fr {
 	String fixee({required Object quand}) => 'Nouvelle date fixée par vous et annoncée : ${quand}.';
 
 	/// fr: 'La nouvelle séance se tient avec vous et dure {minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.'
-	String feuilleContexte({required Object minutes}) => 'La nouvelle séance se tient avec vous et dure ${minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.';
+	String feuilleContexte({required Object minutes}) => 'La nouvelle séance se tient avec vous et dure ${minutes} minutes, comme la séance reportée. La nouvelle date est annoncée dès que vous la fixez.';
 
 	/// fr: 'Choisissez un moment au moins {heures} heures après maintenant : les élèves et les familles doivent être prévenus à temps.'
-	String preavis({required Object heures}) => 'Choisissez un moment au moins ${heures} heures après maintenant : les élèves et les familles doivent être prévenus à temps.';
+	String preavis({required Object heures}) => 'Choisissez un moment au moins ${heures} heures après maintenant : les élèves et les familles doivent être prévenus à temps.';
 
 	/// fr: 'La date n'est pas fixée : ce moment est trop proche. Choisissez-en un au moins {heures} heures après maintenant, pour que les élèves et les familles soient prévenus à temps.'
-	String refusTropProche({required Object heures}) => 'La date n\'est pas fixée : ce moment est trop proche. Choisissez-en un au moins ${heures} heures après maintenant, pour que les élèves et les familles soient prévenus à temps.';
+	String refusTropProche({required Object heures}) => 'La date n\'est pas fixée : ce moment est trop proche. Choisissez-en un au moins ${heures} heures après maintenant, pour que les élèves et les familles soient prévenus à temps.';
 
 	/// fr: 'La date n'est pas fixée : ce moment est trop proche pour prévenir les élèves et les familles à temps. Choisissez un jour plus lointain.'
 	String get refusTropProcheSansHeures => 'La date n\'est pas fixée : ce moment est trop proche pour prévenir les élèves et les familles à temps. Choisissez un jour plus lointain.';

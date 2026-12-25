@@ -66,7 +66,7 @@ class _Travail implements PortTravailAVenir {
 
 const SlotAction _aRevoir = SlotAction(
   id: 't1',
-  libelle: 'À revoir : Al-Maun, versets 1 à 7',
+  libelle: 'À revoir\u00a0: Al-Maun, versets 1 à 7',
   intention: IntentionPedagogique.aRevoir,
 );
 
@@ -414,7 +414,7 @@ void main() {
         travail: <SlotAction>[
           SlotAction(
             id: 't1',
-            libelle: 'À revoir : $consigne',
+            libelle: 'À revoir\u00a0: $consigne',
             intention: IntentionPedagogique.aRevoir,
           ),
         ],

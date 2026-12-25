@@ -382,7 +382,7 @@ LigneRendezVous ligneTravail(
   final IntentionPedagogique intention = travail.intention!;
   final String mot = libelleIntentionParcours(intention);
   // Le libelle du travail commence par son intention, que le titre dit deja.
-  final String debut = '$mot : ';
+  final String debut = avecDeuxPoints(mot, '');
   return LigneRendezVous(
     cle: 'travail',
     titre: intention == IntentionPedagogique.pourEvaluation

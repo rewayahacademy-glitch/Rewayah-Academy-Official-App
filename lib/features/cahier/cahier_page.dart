@@ -34,6 +34,7 @@ import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/port_horloge_seance.dart'
     show depassementClasseProvider;
+import '../../core/tc_parcours/libelles_parcours.dart' show avecDeuxPoints;
 import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
@@ -970,7 +971,12 @@ class _Constat extends StatelessWidget {
         : niveau != null
         ? libelleNiveau(niveau)
         : devoir != null
-        ? '${t.enseignant.cahier.travailMaison(deEleve: deDevant(p.membre.libelle))} : $devoir'
+        ? avecDeuxPoints(
+            t.enseignant.cahier.travailMaison(
+              deEleve: deDevant(p.membre.libelle),
+            ),
+            devoir,
+          )
         : switch (p.unite) {
             final u? => texteProgramme(u.nomHumain),
             null => null,

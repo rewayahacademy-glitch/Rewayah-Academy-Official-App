@@ -14835,8 +14835,8 @@ class _Traductions$snt$planning$en extends Traductions$snt$planning$fr {
 	@override String get erreurLecture => 'The postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment.';
 	@override String get feuilleTitre => 'Set the new date';
 	@override String feuilleSeance({required Object classe, required Object quand}) => '${classe}, session planned for ${quand}';
-	@override String feuilleContexte({required Object enseignant, required Object minutes}) => 'The new session is held with ${enseignant}, the usual teacher, and lasts ${minutes} minutes, like the postponed session. The new date is announced as soon as you set it.';
-	@override String feuilleContexteSansNom({required Object minutes}) => 'The new session is held with the usual teacher and lasts ${minutes} minutes, like the postponed session. The new date is announced as soon as you set it.';
+	@override String feuilleContexte({required Object enseignant, required Object minutes}) => 'The new session is held with ${enseignant}, the usual teacher, and lasts ${minutes} minutes, like the postponed session. The new date is announced as soon as you set it.';
+	@override String feuilleContexteSansNom({required Object minutes}) => 'The new session is held with the usual teacher and lasts ${minutes} minutes, like the postponed session. The new date is announced as soon as you set it.';
 	@override String get jour => 'Day of the new session';
 	@override String get heure => 'Time';
 	@override String quand({required Object jour, required Object heure}) => '${jour} at ${heure}';
@@ -18269,9 +18269,9 @@ class _Traductions$h18$enseignant$en extends Traductions$h18$enseignant$fr {
 	@override String get choisir => 'Choose the new date';
 	@override String get horsLigne => 'No connection: reconnect the device to set the new date.';
 	@override String fixee({required Object quand}) => 'New date set by you and announced: ${quand}.';
-	@override String feuilleContexte({required Object minutes}) => 'The new session is held with you and lasts ${minutes} minutes, like the postponed session. The new date is announced as soon as you set it.';
-	@override String preavis({required Object heures}) => 'Choose a time at least ${heures} hours from now: students and families must be told in time.';
-	@override String refusTropProche({required Object heures}) => 'The date is not set: that time is too close. Choose one at least ${heures} hours from now, so that students and families are told in time.';
+	@override String feuilleContexte({required Object minutes}) => 'The new session is held with you and lasts ${minutes} minutes, like the postponed session. The new date is announced as soon as you set it.';
+	@override String preavis({required Object heures}) => 'Choose a time at least ${heures} hours from now: students and families must be told in time.';
+	@override String refusTropProche({required Object heures}) => 'The date is not set: that time is too close. Choose one at least ${heures} hours from now, so that students and families are told in time.';
 	@override String get refusTropProcheSansHeures => 'The date is not set: that time is too close to tell students and families in time. Choose a later day.';
 	@override String get refusNonAutorise => 'The date is not set: you no longer teach these lessons. The management will set the new date.';
 	@override String get erreurLecture => 'Your postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment.';
