@@ -49,7 +49,13 @@ Maquette suivie : « Le cahier par élève », validée par le directeur le 25/1
   « Les bras ». Un nom porté une seule fois, « Le visage », se suffit. Chaque case garde la place de la plus longue phrase du
   livre : la liste ne bouge pas quand on touche un geste. En texte double sur un petit téléphone, cela laisse du vide.
 - La consigne nomme ce qui se touche : un verset, une ligne, un geste, une invocation.
-- Tenu au bord de l'écran, le rond fait avancer la liste, vers le bas comme vers le haut, et s'arrête avec elle.
+- Tenu au bord de l'écran, le rond fait avancer la liste, vers le bas comme vers le haut, et s'arrête avec elle. Le doigt levé,
+  elle reste où il l'a menée ; si un appel reprend le doigt, elle revient où elle était.
+- Le rond se reprend partout, au premier geste comme au dernier, et sur ses deux moitiés : la liste lui garde sa place aux deux
+  bords et sous la dernière ligne. Avant, le doigt posé sur le rond du dernier geste faisait défiler la page (pilote, 25/12, 20 h 38).
+  Essayé au doigt, dans un vrai navigateur, à 390, à 320, et à 320 en texte double.
+- Sur les pages, le rond qui se voit se prend tout entier, même sous la dernière ligne : mesuré à 320 et à 390 de large, sur
+  chaque ligne d'« Apprendre à lire », dans les trois tailles, et sur les 604 pages du Coran.
 - Aucune lettre arabe ne se montre avant sa police, ni dans la page, ni dans les cases, ni dans la bulle ; sur une page vide,
   ni couleur, ni rond.
 - Une leçon écrite pour une autre édition du livre n'ouvre aucune page. Plus ancienne : « Ce livre a changé depuis cette

@@ -226,6 +226,10 @@ class SurfaceDuPassage extends StatefulWidget {
   /// La cle de la bulle au-dessus du doigt.
   static const Key cleBulle = ValueKey<String>('passage-bulle');
 
+  /// La place qu'un rond demande sous la derniere ligne.
+  static const double sousLaDerniereLigne =
+      _EtatSurfaceDuPassage._cote - _EtatSurfaceDuPassage._remonte;
+
   @override
   State<SurfaceDuPassage> createState() => _EtatSurfaceDuPassage();
 }
@@ -249,6 +253,9 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
 
   /// Fait avancer une liste sous le doigt.
   EdgeDraggingAutoScroller? _avance;
+
+  /// Rend la liste ou elle etait quand le doigt a pris le rond.
+  VoidCallback? _rendre;
 
   /// La page vient de tourner : le bout ne bouge plus tant que le doigt n'est
   /// pas revenu dans le texte.
@@ -395,6 +402,8 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
           if (mounted && _tenu != null) _tirer(_doigt.value);
         },
       );
+      final double depart = page.position.pixels;
+      _rendre = () => page.position.jumpTo(depart);
     }
     widget.onTenu?.call();
     _portail.show();
@@ -435,6 +444,8 @@ class _EtatSurfaceDuPassage extends State<SurfaceDuPassage> {
     if (!mounted) return;
     _portail.hide();
     setState(() => _tenu = null);
+    if (annule) _rendre?.call();
+    _rendre = null;
     (annule ? widget.onAnnule : widget.onPose)?.call();
     // Un toucher a cote du rond choisit ce qui s'y lit.
     final Offset? prise = _prise;
