@@ -56,7 +56,7 @@ import 'dynamique_chrono.dart';
 import 'glisser_page.dart';
 import 'media_salle.dart';
 import 'palette_tableau.dart';
-import 'panneau_seance.dart' show largeurPanneauSeance;
+import 'panneau_seance.dart';
 import 'pilote_dynamique.dart' show PiloteDynamique;
 import 'salle_seance.dart' show BandeauSecours, EtatLocalSeance;
 import 'surface_page_fixe.dart';
@@ -1251,15 +1251,42 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
               enseignant && page != null && !(media?.pageEnErreur ?? false);
           // Le haut de la colonne du bas : sous la capsule (ligne 11), et
           // sous l'ile quand elle flotte au-dessus d'elle (hauteur mesuree).
-          final double hautColonne = capsule
-              ? MediaQuery.paddingOf(context).top +
-                    math.max(
-                      AppSpacing.lg +
-                          CapsuleVideoTelephone.hauteur(context) +
-                          AppSpacing.sm,
-                      _hauteurHautEns ?? 0,
-                    )
-              : 0;
+          final double placeCapsule =
+              AppSpacing.lg +
+              CapsuleVideoTelephone.hauteur(context) +
+              AppSpacing.sm;
+          // Un menu ouvert (« Plus », les eleves) garde sa place : quand la
+          // capsule l'ecraserait (telephone couche, texte agrandi), elle cede la
+          // sienne et revient a la fermeture. Compte avec la hauteur nominale de
+          // la capsule, jamais celle qu'on mesure : elle change quand la capsule
+          // part, et le choix oscillerait.
+          final double hauteurLibre =
+              ecran.height -
+              MediaQuery.paddingOf(context).vertical -
+              (_hauteurBasScene ??
+                  diametreBoutonAppel(context) + 2 * AppSpacing.lg);
+          final bool capsuleCede =
+              capsule &&
+              (panneau || eleves) &&
+              hauteurLibre - placeCapsule < hauteurFeuille;
+          final double hautColonne = !capsule
+              ? 0
+              : MediaQuery.paddingOf(context).top +
+                    (capsuleCede
+                        // Ce qui reste en haut (l'ile de la fin, un bandeau),
+                        // sans jamais prendre au menu sa hauteur minimale.
+                        ? (_hauteurHautEns ?? 0).clamp(
+                            0,
+                            math.max(
+                              0,
+                              hauteurLibre -
+                                  PanneauSeance.hauteurMinimale(
+                                    context,
+                                    forme: FormePanneau.feuille,
+                                  ),
+                            ),
+                          )
+                        : math.max(placeCapsule, _hauteurHautEns ?? 0));
           // Le telephone de l'enseignant, sous 600 points ; la tablette ne
           // change pas.
           final bool reduit = enseignant && !large;
@@ -1376,7 +1403,11 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       // disparaitre au toucher ») : sur la scene aussi, l'ile
                       // part et revient avec les commandes ; elle ne restait
                       // que la (video du 15/12, seul apres la fin).
-                      MasqueAvecCommandes(child: laCapsule),
+                      Visibility(
+                        visible: !capsuleCede,
+                        maintainState: true,
+                        child: MasqueAvecCommandes(child: laCapsule),
+                      ),
                     ],
                   ),
                 ),
@@ -1672,16 +1703,21 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                                               ? FeuilleElevesTelephone(
                                                   vue: vue,
                                                   actions: actions,
-                                                  hauteur: hauteurFeuille,
+                                                  hauteur: capsuleCede
+                                                      ? ecran.height
+                                                      : hauteurFeuille,
                                                   ajuste: large,
                                                 )
                                               : TiroirCommandesTelephone(
                                                   vue: vue,
                                                   actions: actions,
                                                   local: local,
-                                                  hauteur: hauteurFeuille,
+                                                  hauteur: capsuleCede
+                                                      ? ecran.height
+                                                      : hauteurFeuille,
                                                   ajuste: large,
                                                   reduit: reduit,
+                                                  court: capsuleCede,
                                                 ),
                                         ),
                                       ),
