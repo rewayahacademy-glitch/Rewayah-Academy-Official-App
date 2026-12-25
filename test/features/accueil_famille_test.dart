@@ -2109,8 +2109,10 @@ void main() {
         findsOneWidget,
         reason: 'une seule fois',
       );
-      expect(find.textContaining('Jeudi 29 octobre'), findsOneWidget);
-      expect(find.textContaining('Lundi 2 novembre'), findsNothing);
+      // Le cours du jour se dit par son heure, sans date ; jamais celui de lundi.
+      expect(find.text('18:00'), findsOneWidget);
+      expect(find.textContaining('29 octobre'), findsNothing);
+      expect(find.textContaining('Lundi'), findsNothing);
       // Le compte a rebours suit le jeudi : sur la carte et sous l'avatar.
       expect(
         find.textContaining(RegExp(r'8\sh\s00'), findRichText: true),

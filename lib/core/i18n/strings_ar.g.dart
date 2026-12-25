@@ -3591,7 +3591,7 @@ class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
 	@override String get votreChemin => 'مسيرتك';
 	@override String cheminDe({required Object dePrenom}) => 'مسيرة ⁨${dePrenom}⁩';
 	@override String get tonChemin => 'مسيرتك';
-	@override String sourates({required Object total}) => 'السور ⁨${total}⁩';
+	@override String sourates({required Object total}) => 'مجموع السور: ⁨${total}⁩';
 	@override String sur({required Object total}) => 'من ⁨${total}⁩';
 	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لم تُعتمد أي سورة بعد',

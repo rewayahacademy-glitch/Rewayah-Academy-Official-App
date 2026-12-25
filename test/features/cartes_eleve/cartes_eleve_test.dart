@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/accessibilite/port_accueil_accessibilite.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
+import 'package:rewayah_academy/core/coran/noms_sourates.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
@@ -24,6 +25,7 @@ import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
 import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/tc_outils/intention_pedagogique.dart';
+import 'package:rewayah_academy/core/tc_parcours/libelles_parcours.dart';
 import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
 import 'package:rewayah_academy/core/widgets/texte_tout_lire.dart';
@@ -64,9 +66,20 @@ class _Travail implements PortTravailAVenir {
   }) async => actions;
 }
 
-const SlotAction _aRevoir = SlotAction(
+/// « Sourate Al-Maun, versets 1 à 7 », dans la langue de l'interface.
+String _passage() => t.tc.parcours.plage.versets(
+  sourate: nomDeSourate(107),
+  premier: 1,
+  dernier: 7,
+);
+
+/// Le meme travail que celui de l'application, dans sa langue.
+SlotAction get _aRevoir => SlotAction(
   id: 't1',
-  libelle: 'À revoir\u00a0: Al-Maun, versets 1 à 7',
+  libelle: avecDeuxPoints(
+    libelleIntentionParcours(IntentionPedagogique.aRevoir),
+    _passage(),
+  ),
   intention: IntentionPedagogique.aRevoir,
 );
 
@@ -172,7 +185,7 @@ void main() {
           taille: taille,
           theme: theme,
           progression: progressionFactice(validees: 9),
-          travail: const <SlotAction>[_aRevoir],
+          travail: <SlotAction>[_aRevoir],
         );
         expect(tester.takeException(), isNull);
         expect(find.byKey(EnTeteRendezVous.heureKey), findsOneWidget);
@@ -180,7 +193,8 @@ void main() {
         expect(find.byKey(CarteChemin.cleCarte), findsOneWidget);
         expect(find.text(t.cartesEleve.validees(n: 9)), findsOneWidget);
         // Le travail deja dans la carte ne se redit pas plus bas.
-        expect(find.textContaining('Al-Maun, versets 1 à 7'), findsOneWidget);
+        // L'intention est dans le titre, jamais redite devant le passage.
+        expect(find.text(_passage()), findsOneWidget);
         await _image(tester, 'adulte-$nom');
       });
     }
@@ -218,7 +232,7 @@ void main() {
           taille: const Size(320, 2400),
           echelle: echelle,
           progression: progressionFactice(validees: 9),
-          travail: const <SlotAction>[_aRevoir],
+          travail: <SlotAction>[_aRevoir],
         );
         expect(tester.takeException(), isNull);
         await _image(tester, 'adulte-320-x${echelle.toInt()}');
@@ -392,7 +406,7 @@ void main() {
     await _adulte(
       tester,
       taille: const Size(390, 1100),
-      travail: const <SlotAction>[_aRevoir],
+      travail: <SlotAction>[_aRevoir],
       onVoirTravail: () => ouvert++,
     );
     await tester.tap(find.text(c.reviser));

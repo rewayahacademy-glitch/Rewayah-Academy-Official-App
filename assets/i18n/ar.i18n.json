@@ -24936,7 +24936,7 @@
     "votreChemin": "مسيرتك",
     "cheminDe": "مسيرة ⁨{dePrenom}⁩",
     "tonChemin": "مسيرتك",
-    "sourates": "السور \u2068{total}\u2069",
+    "sourates": "مجموع السور: \u2068{total}\u2069",
     "sur": "من ⁨{total}⁩",
     "validees(param=n)": {
       "zero": "لم تُعتمد أي سورة بعد",
