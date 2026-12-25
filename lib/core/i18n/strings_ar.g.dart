@@ -2315,6 +2315,8 @@ class _Traductions$payUx$ar extends Traductions$payUx$fr {
 	// Translations
 	@override String get repriseTitre => 'هل غادرت النموذج دون أن تدفع؟';
 	@override String get reprisePhrase => 'تابع الدفع: يُفتح نموذج جديد. إن كان الدفع قد تمّ من قبل، فلا يُدفع شيء مرتين؛ حدّث الصفحة لترى حالته.';
+	@override String get repriseIncertaineTitre => 'لم يتبيّن لنا بعد هل تمّت دفعتك.';
+	@override String get repriseIncertainePhrase => 'أعد التحميل أولًا لترى حالتها. فإن لم تكن قد تمّت، يمكنك متابعة الدفع، ولن تدفع مرتين.';
 	@override String get reprendre => 'متابعة الدفع';
 	@override String get rassurance => 'تتولّى شركة سترايب معالجة الدفع. تذهب بيانات بطاقتك مباشرة إلى سترايب: لا تراها Rewayah Academy ولا تحتفظ بها.';
 	@override String get precedentOuvertTitre => 'تعذّر إغلاق عملية الدفع التي بدأت قبل قليل';
@@ -2322,9 +2324,9 @@ class _Traductions$payUx$ar extends Traductions$payUx$fr {
 	@override String get payer => 'ادفع';
 	@override String get ouCarte => 'أو ادفع بالبطاقة';
 	@override String get enCours => 'جارٍ الدفع';
-	@override String get refus => 'لم يتمّ الدفع: لعلّ إحدى بيانات البطاقة ناقصة أو مرفوضة. تحقّق منها، ثم اضغط «ادفع» من جديد. لم يُدفع شيء.';
+	@override String get refus => 'لم يتمّ الدفع: لعلّ إحدى بيانات البطاقة ناقصة أو مرفوضة. تحقّق منها، ثم اضغط «ادفع» من جديد.';
 	@override String get total => 'المبلغ الإجمالي';
-	@override String get envoiImpossible => 'تعذّر إرسال الدفعة. لم يُدفع شيء. اضغط «ادفع» من جديد؛ وإن تكرّر ذلك، فأعد تحميل الصفحة أو راسل الإدارة.';
+	@override String get envoiImpossible => 'تعذّر إرسال الدفعة. اضغط «ادفع» من جديد؛ وإن تكرّر ذلك، فأعد تحميل الصفحة أو راسل الإدارة.';
 }
 
 // Path: cahierC1
@@ -10965,6 +10967,8 @@ class _Traductions$ficheEleve$finances$ar extends Traductions$ficheEleve$finance
 	@override String get mensualite => 'القسط الشهري';
 	@override String mensualiteValeur({required Object montant}) => '⁨${montant}⁩ في الشهر';
 	@override String get detailTitre => 'تفاصيل القسط الشهري';
+	@override String moisPaye({required Object deMois}) => 'شهر ⁨${deMois}⁩: مدفوع';
+	@override String moisRien({required Object deMois}) => 'شهر ⁨${deMois}⁩: لا يوجد مبلغ مستحق';
 	@override String get tarifEnfant => 'سعر الطفل';
 	@override String get tarifAdulte => 'سعر البالغ';
 	@override String get remiseRang => 'الخصم العائلي';
@@ -10977,6 +10981,7 @@ class _Traductions$ficheEleve$finances$ar extends Traductions$ficheEleve$finance
 	@override String get avoir => 'رصيد دائن';
 	@override String get taxe => 'الضريبة المطبقة';
 	@override String get total => 'المجموع المطلوب تمويله';
+	@override String get totalPaye => 'المبلغ المدفوع';
 	@override String get regulariserTitre => 'وصول يجب تسويته';
 	@override String get aFinancerTitre => 'الفترة القادمة المطلوب تمويلها';
 	@override String get expireTitre => 'انتهى الوصول';
@@ -12336,6 +12341,7 @@ class _Traductions$foyer$finances$ar extends Traductions$foyer$finances$fr {
 	@override String get titre => 'الأرصدة والمدفوعات';
 	@override String get rechargerPlusieurs => 'الدفع عن عدة ملفات';
 	@override String rechargerPour({required Object prenom}) => 'الدفع عن ⁨${prenom}⁩';
+	@override String rechargerMoisPour({required Object mois, required Object prenom}) => 'دفع قسط ⁨${mois}⁩ عن ⁨${prenom}⁩';
 	@override String get recharger => 'ادفع';
 	@override String get voirDetail => 'عرض التفاصيل';
 	@override String voirDetailSemantique({required Object dePrenom}) => 'عرض التفاصيل المالية ⁨${dePrenom}⁩';
@@ -12473,32 +12479,41 @@ class _Traductions$adulte$recharge$ar extends Traductions$adulte$recharge$fr {
 	@override String get total => 'المجموع المستحق';
 	@override String payer({required Object montant}) => 'دفع ⁨${montant}⁩';
 	@override String get conditionsRemboursement => 'الاسترداد والاعتراض: اقرأ الشروط';
-	@override String get fraisContestation => 'إذا اعترضتم على دفعة لدى بنككم وحكم لصالحكم، تُضاف رسوم الاعتراض إلى المبلغ المستحق على أسرتكم.';
-	@override String get pourquoiPayer => 'نتلقى كثيرًا من الحسابات الوهمية والرسائل المزعجة وعمليات الاحتيال. ولا يمكننا حجز مقعد في فصل لحساب جاء من باب الفضول. والدفع قبل الحصة الأولى يُظهر لنا أنكم جادّون.';
+	@override String get fraisContestation => 'إذا اعترضت على دفعة لدى بنكك وحكم لصالحك، تُضاف رسوم الاعتراض إلى المبلغ المستحق على أسرتك.';
+	@override String get pourquoiPayer => 'نتلقى كثيرًا من الحسابات الوهمية والرسائل المزعجة وعمليات الاحتيال. ولا يمكننا حجز مقعد في فصل لحساب جاء من باب الفضول. والدفع قبل الحصة الأولى يُظهر لنا أنك جادّ.';
 	@override String annulerDansDelai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(jours,
-		zero: 'يمكنكم الإلغاء خلال الأيام التي تلي دفعتكم الأولى: نرد ما لم تتابعوه.',
-		one: 'يمكنكم الإلغاء خلال يوم واحد من دفعتكم الأولى: نرد ما لم تتابعوه.',
-		two: 'يمكنكم الإلغاء خلال يومين من دفعتكم الأولى: نرد ما لم تتابعوه.',
-		few: 'يمكنكم الإلغاء خلال ⁨${jours}⁩ أيام من دفعتكم الأولى: نرد ما لم تتابعوه.',
-		many: 'يمكنكم الإلغاء خلال ⁨${jours}⁩ يومًا من دفعتكم الأولى: نرد ما لم تتابعوه.',
-		other: 'يمكنكم الإلغاء خلال ⁨${jours}⁩ يوم من دفعتكم الأولى: نرد ما لم تتابعوه.',
+		zero: 'يمكنك الإلغاء خلال الأيام التي تلي دفعتك الأولى: نرد إليك ما دفعته بعد خصم الحصص التي تمّ حضورها.',
+		one: 'يمكنك الإلغاء خلال يوم واحد من دفعتك الأولى: نرد إليك ما دفعته بعد خصم الحصص التي تمّ حضورها.',
+		two: 'يمكنك الإلغاء خلال يومين من دفعتك الأولى: نرد إليك ما دفعته بعد خصم الحصص التي تمّ حضورها.',
+		few: 'يمكنك الإلغاء خلال ⁨${jours}⁩ أيام من دفعتك الأولى: نرد إليك ما دفعته بعد خصم الحصص التي تمّ حضورها.',
+		many: 'يمكنك الإلغاء خلال ⁨${jours}⁩ يومًا من دفعتك الأولى: نرد إليك ما دفعته بعد خصم الحصص التي تمّ حضورها.',
+		other: 'يمكنك الإلغاء خلال ⁨${jours}⁩ يوم من دفعتك الأولى: نرد إليك ما دفعته بعد خصم الحصص التي تمّ حضورها.',
 	);
-	@override String get annulerSansDuree => 'يمكنكم الإلغاء خلال الأيام التي تلي دفعتكم الأولى: نرد ما لم تتابعوه. ومدتها هي مدة سياسة الأسعار المعمول بها (صفحة الأسعار).';
-	@override String get prixEtTaxes => 'الأسعار بالدولار الأمريكي، ويحوّل مصرفكم المبلغ عند الحاجة. لا تُضاف أي ضريبة: المبلغ المعروض هو المبلغ المدفوع.';
+	@override String get annulerSansDuree => 'يمكنك الإلغاء خلال الأيام التي تلي دفعتك الأولى: نرد إليك ما دفعته بعد خصم الحصص التي تمّ حضورها. ومدتها هي مدة سياسة الأسعار المعمول بها (صفحة الأسعار).';
+	@override String get prixEtTaxes => 'الأسعار بالدولار الأمريكي، ويحوّل مصرفك المبلغ عند الحاجة. لا تُضاف أي ضريبة: المبلغ المعروض هو المبلغ المدفوع.';
 	@override String get horsLignePayer => 'أنت غير متصل. يمكنك الدفع عند عودة الاتصال.';
 	@override String get paiementEchecTitre => 'لم يُؤكَّد الدفع.';
 	@override String get paiementEchecPhrase => 'تحقّق قبل إعادة المحاولة.';
 	@override String get paiementIndisponibleTitre => 'الدفع غير متاح بعد';
-	@override String get paiementIndisponiblePhrase => 'لم يُجرَ أي دفع. الدفع عبر الإنترنت غير مفتوح في التطبيق بعد.';
+	@override String get paiementIndisponiblePhrase => 'الدفع عبر الإنترنت غير مفتوح في التطبيق بعد.';
 	@override late final _Traductions$adulte$recharge$formules$ar formules = _Traductions$adulte$recharge$formules$ar._(_root);
 	@override String get detteFamilleLigne => 'رسوم مستحقة على الأسرة';
-	@override String fraisDusPhrase({required Object montant}) => 'تدين أسرتكم بمبلغ ⁨${montant}⁩. لا يمكن دفع أي شهر مقدّمًا حاليًا: يمكنكم تسديد هذه الرسوم وحدها.';
+	@override String fraisDusPhrase({required Object montant}) => 'تدين أسرتك بمبلغ ⁨${montant}⁩. لا يمكن دفع أي شهر مقدّمًا حاليًا: يمكنك تسديد هذه الرسوم وحدها.';
 	@override String fraisDusRegler({required Object montant}) => 'تسديد الرسوم المستحقة (⁨${montant}⁩)';
 	@override String fraisDusRetenus({required Object montant}) => 'الرسوم المستحقة المختارة: ⁨${montant}⁩';
 	@override String get fraisDusAnnuler => 'عدم تسديد الرسوم المستحقة';
 	@override String get montantChangeTitre => 'تغيّر المبلغ';
-	@override String get montantChangePhrase => 'تغيّرت فاتورة أو شهر منذ تحقّقكم. لم يُدفع أي مبلغ. تحقّقوا من جديد قبل الدفع.';
+	@override String get montantChangePhrase => 'تغيّرت فاتورة أو شهر بعد أن راجعت المبلغ، أو دُفع الشهر للتوّ. تحقّق من جديد قبل الدفع.';
 	@override String get montantChangeAction => 'تحقّق من جديد';
+	@override String get montantChangeAJour => 'هذا هو المبلغ الحالي.';
+	@override String get refusTitre => 'لا يمكن دفع هذا المبلغ الآن.';
+	@override String get refusPhrase => 'إن تكرّر ذلك، راسل الإدارة لتنظر في السبب.';
+	@override String get refusSessionTitre => 'انتهت جلستك.';
+	@override String get refusSessionPhrase => 'سجّل الدخول من جديد، ثم تحقّق من المبلغ قبل الدفع.';
+	@override String get refusTitulaireTitre => 'لا يمكن الدفع عن الأسرة من هذا الحساب.';
+	@override String get refusTitulairePhrase => 'صاحب حساب الأسرة وحده يستطيع الدفع.';
+	@override String get repriseRefusee => 'لم تُفتح دفعة جديدة. تأكّد من حالة هذه الدفعة قبل أن تدفع من جديد.';
+	@override String get repriseSession => 'سجّل الدخول من جديد، ثم عُد إلى هنا لترى حالة هذه الدفعة.';
 	@override late final _Traductions$adulte$recharge$explication$ar explication = _Traductions$adulte$recharge$explication$ar._(_root);
 	@override String get revenirPaiements => 'العودة إلى مدفوعات الأسرة';
 	@override String get revenirMesPaiements => 'العودة إلى مدفوعاتك';
@@ -12532,6 +12547,7 @@ class _Traductions$adulte$paiements$ar extends Traductions$adulte$paiements$fr {
 	// Translations
 	@override String get beneficiaires => 'المستفيدون';
 	@override String get recharger => 'ادفع';
+	@override String rechargerMois({required Object mois}) => 'ادفع قسط ⁨${mois}⁩';
 	@override String recapitulatif({required Object valeur}) => 'ملخص الأسرة: ⁨${valeur}⁩. يبقى كل رصيد خاصًا بمستفيده.';
 	@override String get bientotEpuise => 'على وشك النفاد';
 	@override String get inactif => 'غير نشط';
@@ -25825,21 +25841,27 @@ class _Traductions$admin$finance$tarifs$ar extends Traductions$admin$finance$tar
 
 	// Translations
 	@override String get titre => 'الوصول المجاني والأسعار الخاصة';
-	@override String get phrase => 'يُمنح الوصول المجاني (لا شيء للدفع) أو السعر الخاص (تخفيض أو سعر شهري) لطالب حتى الشهر الذي تختارونه، مع ذكر السبب. افتحوا طالبًا في القائمة أدناه، ثم «وصول مجاني أو سعر خاص». تأخذه فاتورة الشهر في الحسبان.';
+	@override String get phrase => 'يُمنح الوصول المجاني (لا شيء للدفع) أو السعر الخاص (سعر شهري أو تخفيض بنسبة مئوية) لطالب حتى الشهر الذي تختارونه، مع ذكر السبب. افتحوا طالبًا في القائمة أدناه، ثم «وصول مجاني أو سعر خاص». تأخذه فاتورة الشهر في الحسبان.';
 	@override String get vide => 'لا يوجد وصول مجاني ولا سعر خاص حاليًا.';
 	@override String get accorder => 'وصول مجاني أو سعر خاص';
 	@override String feuilleTitre({required Object prenom}) => 'وصول مجاني أو سعر خاص لـ⁨${prenom}⁩';
 	@override String get choixOffert => 'وصول مجاني';
 	@override String get choixPrix => 'سعر خاص';
 	@override String offertAide({required Object prenom}) => 'لا شيء على ⁨${prenom}⁩ دفعه حتى نهاية الشهر المختار. يُفتح وصوله فورًا.';
+	@override String dejaPhrase({required Object prenom}) => 'لدى ⁨${prenom}⁩ هذا التخفيض بالفعل. أزيلوه أولًا لمنح غيره.';
 	@override String get reduction => 'التخفيض (%)';
 	@override String get reductionAide => 'عدد صحيح من 1 إلى 99. يُدفع باقي السعر كالمعتاد.';
 	@override String get erreurReduction => 'أدخلوا عددًا صحيحًا من 1 إلى 99.';
-	@override String get choixPourcentage => 'بالنسبة المئوية';
+	@override String get choixPourcentage => 'تخفيض بنسبة مئوية';
 	@override String get choixMontant => 'سعر شهري';
 	@override String montant({required Object devise}) => 'السعر الشهري دون الضرائب (⁨${devise}⁩)';
 	@override String get montantAide => 'السعر الذي تدفعه الأسرة كل شهر، دون الضرائب. يجب أن يكون أقل من السعر العادي للطالب.';
+	@override String get deviseTitre => 'تعذّرت قراءة عملة الأسعار';
+	@override String get devisePhrase => 'غالبًا ما يكون السبب هو الاتصال. أعيدوا المحاولة، أو اختاروا «تخفيض بنسبة مئوية».';
 	@override String get erreurMontant => 'أدخلوا مبلغًا أكبر من 0، مثلًا 40 أو 42,50.';
+	@override String apercuMontant({required Object prenom, required Object montant, required Object mois}) => 'على ⁨${prenom}⁩ دفع ⁨${montant}⁩ كل شهر، دون الضرائب، حتى نهاية ⁨${mois}⁩.';
+	@override String apercuReduction({required Object prenom, required Object reste, required Object mois}) => 'على ⁨${prenom}⁩ دفع ⁨${reste}⁩ % من السعر العادي كل شهر، حتى نهاية ⁨${mois}⁩.';
+	@override String get apercuEntree => 'وقد يقلّ المبلغ في شهر الالتحاق بالفصل، إذ لا تُدفع فيه إلا الحصص المتبقية.';
 	@override String get moisFin => 'حتى نهاية';
 	@override String get raison => 'السبب';
 	@override String get raisonAide => 'يبقى في سجل الإدارة.';
@@ -25849,7 +25871,7 @@ class _Traductions$admin$finance$tarifs$ar extends Traductions$admin$finance$tar
 	@override String valeurPrix({required Object pourcent, required Object mois}) => 'تخفيض ⁨${pourcent}⁩ % حتى نهاية ⁨${mois}⁩';
 	@override String valeurMontant({required Object montant, required Object mois}) => '⁨${montant}⁩ شهريًا حتى نهاية ⁨${mois}⁩';
 	@override String get faitTitre => 'تم المنح';
-	@override String faitPhrase({required Object dePrenom}) => 'تأخذ فاتورة ⁨${dePrenom}⁩ ذلك في الحسبان ابتداءً من هذا الشهر.';
+	@override String faitPhrase({required Object valeur}) => '⁨${valeur}⁩. لا تتغير الفاتورة المدفوعة، ولا يُعاد إصدار الفاتورة غير المدفوعة إلا إذا نقص مبلغها.';
 	@override String get refusTitre => 'لم يُمنح شيء';
 	@override String get refusDroits => 'الإدارة وحدها تمنح الوصول المجاني أو السعر الخاص.';
 	@override String get refusInvalide => 'رُفضت قيمة: تحققوا من التخفيض والشهر والسبب.';
@@ -27114,7 +27136,7 @@ class _Traductions$admin$ficheEleve$paiement$ar extends Traductions$admin$ficheE
 	@override String facPayee({required Object montant, required Object mois}) => '⁨${montant}⁩ عن ⁨${mois}⁩، مدفوعة';
 	@override String get remise => 'التخفيض الساري';
 	@override String get prixSpecial => 'سعر خاص';
-	@override String get prixSpecialAide => 'تحديد سعر مخفّض لهذا الطالب. يُطلب سبب وشهر نهاية.';
+	@override String get prixSpecialAide => 'حدّدوا المبلغ الذي سيدفعه هذا الطالب كل شهر، مع ذكر السبب وآخر شهر يسري فيه.';
 	@override String get exonerer => 'إعفاء';
 	@override String get exonererAide => 'منح الوصول: لا شيء يُدفع حتى الشهر المختار. ويُعاد فورًا الوصول المغلق بسبب عدم الدفع.';
 	@override String get reporter => 'تأجيل';
@@ -27122,7 +27144,7 @@ class _Traductions$admin$ficheEleve$paiement$ar extends Traductions$admin$ficheE
 	@override String get demander => 'طلب الدفع الآن';
 	@override String get demanderAide => 'تُصدر فاتورة الشهر وتُبلَّغ الأسرة. يُستعمل عندما يجب أن تصل الدفعة قبل الحصة الأولى.';
 	@override String get retirer => 'إزالة التخفيض';
-	@override String get retirerAide => 'يُطبَّق السعر العادي من جديد.';
+	@override String get retirerAide => 'يُطبَّق السعر العادي من جديد، ويمكنكم بعد ذلك منح سعر آخر أو وصول مجاني.';
 	@override String get demandeTitre => 'طُلب الدفع';
 	@override String get demandePhrase => 'أُصدرت فاتورة الشهر وأُبلغت الأسرة.';
 	@override String get rienTitre => 'لا شيء للدفع';
@@ -29158,7 +29180,7 @@ class _Traductions$adulte$recharge$resultat$ar extends Traductions$adulte$rechar
 	@override String get formulaireTitre => 'ادفع هنا دون مغادرة التطبيق';
 	@override String get formulairePhrase => 'أدخل بيانات الدفع أدناه. لا تتغيّر الأرصدة إلا بعد تأكيد الدفع.';
 	@override String get formulaireEchecTitre => 'لم يظهر نموذج الدفع.';
-	@override String get formulaireEchecPhrase => 'أعد المحاولة بعد قليل. لم يُدفع أي مبلغ عبر هذا النموذج.';
+	@override String get formulaireEchecPhrase => 'أعد المحاولة بعد قليل.';
 	@override String get formulaireSansPayer => 'العودة إلى الأرصدة دون دفع';
 	@override String get preparationTitre => 'الدفعة قيد الإعداد';
 	@override String get preparationPhrase => 'تحقّق من التوزيع قبل الدفع.';
@@ -29166,6 +29188,7 @@ class _Traductions$adulte$recharge$resultat$ar extends Traductions$adulte$rechar
 	@override String get attentePhrase => 'لم تؤكد جهة الدفع بعد. لا تتغير الأرصدة إلا بعد تأكيدها.';
 	@override String get attenteBandeauTitre => 'لا تدفع مرة ثانية.';
 	@override String get attenteBandeauPhrase => 'ربما تمت هذه الدفعة بالفعل. أعد التحميل بعد لحظات لترى حالتها.';
+	@override String get envoyePhrase => 'أُرسلت دفعتك. ستُحدَّث هذه الصفحة تلقائيًا فور تأكيد الدفعة.';
 	@override String get confirmeTitre => 'تم تأكيد الدفعة';
 	@override String get confirmePhrase => 'تم تأكيد الدفعة. ستُحدَّث الأرصدة.';
 	@override String get allocationPhrase => 'جارٍ تحديث الأرصدة...';
@@ -29185,6 +29208,8 @@ class _Traductions$adulte$recharge$resultat$ar extends Traductions$adulte$rechar
 	@override String get echecMotif => 'السبب';
 	@override String get reessayer => 'إعادة المحاولة';
 	@override String get changerMoyen => 'تغيير وسيلة الدفع';
+	@override String get aVerifierTitre => 'دفعتك قيد التحقق';
+	@override String get aVerifierPhrase => 'لا تدفع مرة ثانية: تتحقق الإدارة من هذه الدفعة.';
 	@override String get annuleTitre => 'أُلغيت الدفعة';
 	@override String get annulePhrase => 'أُلغيت الدفعة قبل تأكيدها. لم يُدفع شيء. يمكنك البدء من جديد بالاختيار نفسه.';
 	@override String get perimeTitre => 'لم تكتمل هذه الدفعة';
@@ -29194,8 +29219,6 @@ class _Traductions$adulte$recharge$resultat$ar extends Traductions$adulte$rechar
 	@override String get horsLigne => 'قد تكون الحالة المعروضة تغيّرت منذ ذلك الحين: أعد التحميل حالما تصبح القراءة ممكنة من جديد.';
 	@override String get videTitre => 'لا دفعة للمتابعة';
 	@override String get videPhrase => 'لا يخص هذا العنوان أي طلب. ارجع إلى مدفوعات الأسرة لتجد عمليات الشحن.';
-	@override String get indisponibleTitre => 'متابعة الدفع غير متاحة بعد';
-	@override String get indisponiblePhrase => 'حالة المدفوعات غير متاحة بعد في التطبيق. لم تتم أي دفعة هنا.';
 	@override String get lectureEchecTitre => 'تعذّرت قراءة حالة الدفعة.';
 	@override String get lectureEchecPhrase => 'الدفعة لم تُلغَ بسبب ذلك. لا تدفع مرة ثانية: أعد القراءة.';
 }
@@ -37546,28 +37569,29 @@ class _Traductions$adulte$recharge$explication$synthese$ar extends Traductions$a
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String detteSeule({required Object montant, required Object mois}) => 'تدفعون ⁨${montant}⁩، وهو المبلغ المستحق (⁨${mois}⁩).';
+	@override String detteSeule({required Object montant, required Object mois}) => 'تدفع ⁨${montant}⁩، وهو المبلغ المستحق (⁨${mois}⁩).';
 	@override String detteEtAvance({required num n, required Object dette, required Object moisDus, required Object moisCouverts, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'تدفعون أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
-		one: 'تدفعون أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم شهرًا واحدًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
-		other: 'تدفعون أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
-		two: 'تدفعون أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم شهرين مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
-		few: 'تدفعون أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ أشهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
-		many: 'تدفعون أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ شهرًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
+		zero: 'تدفع أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
+		one: 'تدفع أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم شهرًا واحدًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
+		other: 'تدفع أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
+		two: 'تدفع أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم شهرين مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
+		few: 'تدفع أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ أشهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
+		many: 'تدفع أولًا ⁨${dette}⁩ (⁨${moisDus}⁩)، ثم ⁨${n}⁩ شهرًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩ في المجموع.',
 	);
 	@override String avanceSeule({required num n, required Object moisCouverts, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: 'تدفعون ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
-		one: 'تدفعون شهرًا واحدًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
-		other: 'تدفعون ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
-		two: 'تدفعون شهرين مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
-		few: 'تدفعون ⁨${n}⁩ أشهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
-		many: 'تدفعون ⁨${n}⁩ شهرًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
+		zero: 'تدفع ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
+		one: 'تدفع شهرًا واحدًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
+		other: 'تدفع ⁨${n}⁩ شهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
+		two: 'تدفع شهرين مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
+		few: 'تدفع ⁨${n}⁩ أشهر مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
+		many: 'تدفع ⁨${n}⁩ شهرًا مقدّمًا (⁨${moisCouverts}⁩): ⁨${montant}⁩.',
 	);
-	@override String moisSansDate({required Object montant}) => 'تدفعون شهرًا واحدًا، ⁨${montant}⁩. ويُحتسب منذ بداية حصصكم.';
-	@override String get aucunCreneau => 'لا يمكن الدفع حاليًا. اختاروا موعدًا أولًا، ثم يمكنكم الدفع.';
+	@override String moisSansDate({required Object montant}) => 'تدفع شهرًا واحدًا، ⁨${montant}⁩. ويُحتسب منذ بداية حصصك.';
+	@override String get aucunCreneau => 'لا يمكن الدفع حاليًا. اختر موعدًا أولًا، ثم يمكنك الدفع.';
+	@override String get rienAPayer => 'لا يوجد مبلغ مستحق حاليًا.';
 	@override String get avantPremierMois => 'قبل بدء الحصص، يمكن دفع شهر واحد فقط.';
-	@override String limiteBourse({required Object mois}) => 'ينتهي تسعيركم الخاص في ⁨${mois}⁩: يمكنكم الدفع حتى ⁨${mois}⁩ دون تجاوزه.';
-	@override String limiteAccesOffert({required Object mois}) => 'الوصول مجاني لكم حتى ⁨${mois}⁩: لا شيء تدفعونه إلى ذلك الحين.';
+	@override String limiteBourse({required Object mois}) => 'ينتهي سعرك الخاص في ⁨${mois}⁩: يمكنك الدفع حتى ⁨${mois}⁩ دون تجاوزه.';
+	@override String limiteAccesOffert({required Object mois}) => 'الوصول مجاني لك حتى ⁨${mois}⁩: لا شيء تدفعه إلى ذلك الحين.';
 }
 
 // Path: adulte.recharge.explication.mois
@@ -37656,12 +37680,12 @@ class _Traductions$adulte$recharge$explication$dette$ar extends Traductions$adul
 	@override String get titre => 'يُسدَّد أولًا';
 	@override String moisApercu({required Object mois}) => '⁨${mois}⁩، لم تصدر فاتورته بعد';
 	@override String prorata({required num restantes, required Object date, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(restantes,
-		zero: 'بدأتم في ⁨${date}⁩: ⁨${restantes}⁩ حصة من أصل ⁨${total}⁩ هذا الشهر',
-		one: 'بدأتم في ⁨${date}⁩: حصة واحدة من أصل ⁨${total}⁩ هذا الشهر',
-		other: 'بدأتم في ⁨${date}⁩: ⁨${restantes}⁩ حصة من أصل ⁨${total}⁩ هذا الشهر',
-		two: 'بدأتم في ⁨${date}⁩: حصتان من أصل ⁨${total}⁩ هذا الشهر',
-		few: 'بدأتم في ⁨${date}⁩: ⁨${restantes}⁩ حصص من أصل ⁨${total}⁩ هذا الشهر',
-		many: 'بدأتم في ⁨${date}⁩: ⁨${restantes}⁩ حصة من أصل ⁨${total}⁩ هذا الشهر',
+		zero: 'البداية في ⁨${date}⁩: ⁨${restantes}⁩ حصة من أصل ⁨${total}⁩ هذا الشهر',
+		one: 'البداية في ⁨${date}⁩: حصة واحدة من أصل ⁨${total}⁩ هذا الشهر',
+		other: 'البداية في ⁨${date}⁩: ⁨${restantes}⁩ حصة من أصل ⁨${total}⁩ هذا الشهر',
+		two: 'البداية في ⁨${date}⁩: حصتان من أصل ⁨${total}⁩ هذا الشهر',
+		few: 'البداية في ⁨${date}⁩: ⁨${restantes}⁩ حصص من أصل ⁨${total}⁩ هذا الشهر',
+		many: 'البداية في ⁨${date}⁩: ⁨${restantes}⁩ حصة من أصل ⁨${total}⁩ هذا الشهر',
 	);
 	@override String get solde => 'رصيد الملف';
 	@override String get factureTarif => 'سعر الشهر';
@@ -37698,7 +37722,7 @@ class _Traductions$adulte$recharge$source$motifs$ar extends Traductions$adulte$r
 
 	// Translations
 	@override String get paiementRefuse => 'رفض البنك أو البطاقة الدفع. لم يُقتطع أي مبلغ.';
-	@override String get montantIncoherent => 'المبلغ المستلم لا يطابق المبلغ المطلوب. لم يُسجَّل شيء: الإدارة تتحقق مع مزوّد الدفع.';
+	@override String get montantIncoherent => 'المبلغ المستلم لا يطابق المبلغ المطلوب.';
 	@override String get sessionExpiree => 'انتهت صلاحية صفحة الدفع قبل الدفع. لم يُقتطع أي مبلغ.';
 }
 

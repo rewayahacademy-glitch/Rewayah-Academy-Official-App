@@ -4442,6 +4442,12 @@ class Traductions$payUx$fr {
 	/// fr: 'Reprenez le paiement : un formulaire neuf s'ouvre. Si le paiement était déjà passé, rien n'est payé deux fois ; actualisez pour voir son état.'
 	String get reprisePhrase => 'Reprenez le paiement : un formulaire neuf s\'ouvre. Si le paiement était déjà passé, rien n\'est payé deux fois ; actualisez pour voir son état.';
 
+	/// fr: 'Nous ne savons pas encore si votre paiement est passé.'
+	String get repriseIncertaineTitre => 'Nous ne savons pas encore si votre paiement est passé.';
+
+	/// fr: 'Actualisez d'abord pour voir son état. S'il n'est pas passé, vous pouvez le reprendre : rien n'est payé deux fois.'
+	String get repriseIncertainePhrase => 'Actualisez d\'abord pour voir son état. S\'il n\'est pas passé, vous pouvez le reprendre : rien n\'est payé deux fois.';
+
 	/// fr: 'Reprendre le paiement'
 	String get reprendre => 'Reprendre le paiement';
 
@@ -4463,14 +4469,14 @@ class Traductions$payUx$fr {
 	/// fr: 'Paiement en cours'
 	String get enCours => 'Paiement en cours';
 
-	/// fr: 'Le paiement n'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ». Rien n'a été payé.'
-	String get refus => 'Le paiement n\'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ». Rien n\'a été payé.';
+	/// fr: 'Le paiement n'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ».'
+	String get refus => 'Le paiement n\'est pas passé : une information de la carte est sans doute incomplète ou refusée. Vérifiez-la, puis pressez de nouveau « Payer ».';
 
 	/// fr: 'Total à payer'
 	String get total => 'Total à payer';
 
-	/// fr: 'Le paiement n'a pas pu être envoyé. Rien n'a été payé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.'
-	String get envoiImpossible => 'Le paiement n\'a pas pu être envoyé. Rien n\'a été payé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.';
+	/// fr: 'Le paiement n'a pas pu être envoyé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.'
+	String get envoiImpossible => 'Le paiement n\'a pas pu être envoyé. Pressez de nouveau « Payer » ; si cela se répète, rechargez la page ou écrivez à la direction.';
 }
 
 // Path: cahierC1
@@ -12082,6 +12088,9 @@ class Traductions$foyer$finances$fr {
 	/// fr: 'Payer pour {prenom}'
 	String rechargerPour({required Object prenom}) => 'Payer pour ${prenom}';
 
+	/// fr: 'Payer {mois} pour {prenom}'
+	String rechargerMoisPour({required Object mois, required Object prenom}) => 'Payer ${mois} pour ${prenom}';
+
 	/// fr: 'Payer'
 	String get recharger => 'Payer';
 
@@ -12667,6 +12676,12 @@ class Traductions$ficheEleve$finances$fr {
 	/// fr: 'Détail de la mensualité'
 	String get detailTitre => 'Détail de la mensualité';
 
+	/// fr: 'Mois {deMois} : payé'
+	String moisPaye({required Object deMois}) => 'Mois ${deMois} : payé';
+
+	/// fr: 'Mois {deMois} : rien à payer'
+	String moisRien({required Object deMois}) => 'Mois ${deMois} : rien à payer';
+
 	/// fr: 'Tarif enfant'
 	String get tarifEnfant => 'Tarif enfant';
 
@@ -12702,6 +12717,9 @@ class Traductions$ficheEleve$finances$fr {
 
 	/// fr: 'Total à financer'
 	String get total => 'Total à financer';
+
+	/// fr: 'Payé'
+	String get totalPaye => 'Payé';
 
 	/// fr: 'Accès à régulariser'
 	String get regulariserTitre => 'Accès à régulariser';
@@ -26114,8 +26132,8 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Paiement pas encore disponible'
 	String get paiementIndisponibleTitre => 'Paiement pas encore disponible';
 
-	/// fr: 'Aucun paiement n'a été effectué. Le paiement en ligne n'est pas encore ouvert dans l'application.'
-	String get paiementIndisponiblePhrase => 'Aucun paiement n\'a été effectué. Le paiement en ligne n\'est pas encore ouvert dans l\'application.';
+	/// fr: 'Le paiement en ligne n'est pas encore ouvert dans l'application.'
+	String get paiementIndisponiblePhrase => 'Le paiement en ligne n\'est pas encore ouvert dans l\'application.';
 
 	late final Traductions$adulte$recharge$formules$fr formules = Traductions$adulte$recharge$formules$fr.internal(_root);
 
@@ -26137,11 +26155,38 @@ class Traductions$adulte$recharge$fr {
 	/// fr: 'Le montant a changé'
 	String get montantChangeTitre => 'Le montant a changé';
 
-	/// fr: 'Une facture ou un mois a changé depuis votre vérification. Rien n'a été payé. Vérifiez à nouveau avant de payer.'
-	String get montantChangePhrase => 'Une facture ou un mois a changé depuis votre vérification. Rien n\'a été payé. Vérifiez à nouveau avant de payer.';
+	/// fr: 'Une facture ou un mois a changé depuis votre vérification, ou vient d'être payé. Vérifiez à nouveau avant de payer.'
+	String get montantChangePhrase => 'Une facture ou un mois a changé depuis votre vérification, ou vient d\'être payé. Vérifiez à nouveau avant de payer.';
 
 	/// fr: 'Vérifier à nouveau'
 	String get montantChangeAction => 'Vérifier à nouveau';
+
+	/// fr: 'Voici le montant à jour.'
+	String get montantChangeAJour => 'Voici le montant à jour.';
+
+	/// fr: 'Ce montant ne peut pas être payé pour l'instant.'
+	String get refusTitre => 'Ce montant ne peut pas être payé pour l\'instant.';
+
+	/// fr: 'Si cela continue, écrivez à la direction : elle regardera ce qui bloque.'
+	String get refusPhrase => 'Si cela continue, écrivez à la direction : elle regardera ce qui bloque.';
+
+	/// fr: 'Votre session a expiré.'
+	String get refusSessionTitre => 'Votre session a expiré.';
+
+	/// fr: 'Reconnectez-vous, puis vérifiez à nouveau avant de payer.'
+	String get refusSessionPhrase => 'Reconnectez-vous, puis vérifiez à nouveau avant de payer.';
+
+	/// fr: 'Ce compte ne peut pas payer pour le foyer.'
+	String get refusTitulaireTitre => 'Ce compte ne peut pas payer pour le foyer.';
+
+	/// fr: 'Seul le titulaire du foyer peut payer.'
+	String get refusTitulairePhrase => 'Seul le titulaire du foyer peut payer.';
+
+	/// fr: 'Aucun nouveau paiement n'a été ouvert. Regardez où en est celui-ci avant de payer de nouveau.'
+	String get repriseRefusee => 'Aucun nouveau paiement n\'a été ouvert. Regardez où en est celui-ci avant de payer de nouveau.';
+
+	/// fr: 'Reconnectez-vous, puis revenez ici pour voir où en est ce paiement.'
+	String get repriseSession => 'Reconnectez-vous, puis revenez ici pour voir où en est ce paiement.';
 
 	late final Traductions$adulte$recharge$explication$fr explication = Traductions$adulte$recharge$explication$fr.internal(_root);
 
@@ -26237,6 +26282,9 @@ class Traductions$adulte$paiements$fr {
 
 	/// fr: 'Payer'
 	String get recharger => 'Payer';
+
+	/// fr: 'Payer {mois}'
+	String rechargerMois({required Object mois}) => 'Payer ${mois}';
 
 	/// fr: 'Récapitulatif du foyer : {valeur}. Chaque solde reste celui de son bénéficiaire.'
 	String recapitulatif({required Object valeur}) => 'Récapitulatif du foyer : ${valeur}. Chaque solde reste celui de son bénéficiaire.';
@@ -48670,8 +48718,8 @@ class Traductions$admin$ficheEleve$paiement$fr {
 	/// fr: 'Prix spécial'
 	String get prixSpecial => 'Prix spécial';
 
-	/// fr: 'Fixer un prix réduit pour cet élève. Une raison et un mois de fin sont demandés.'
-	String get prixSpecialAide => 'Fixer un prix réduit pour cet élève. Une raison et un mois de fin sont demandés.';
+	/// fr: 'Fixer la somme que cet élève paiera chaque mois. Une raison et un mois de fin sont demandés.'
+	String get prixSpecialAide => 'Fixer la somme que cet élève paiera chaque mois. Une raison et un mois de fin sont demandés.';
 
 	/// fr: 'Exonérer'
 	String get exonerer => 'Exonérer';
@@ -48694,8 +48742,8 @@ class Traductions$admin$ficheEleve$paiement$fr {
 	/// fr: 'Retirer la remise'
 	String get retirer => 'Retirer la remise';
 
-	/// fr: 'Le prix normal s'applique de nouveau.'
-	String get retirerAide => 'Le prix normal s\'applique de nouveau.';
+	/// fr: 'Le prix normal s'applique de nouveau. Vous pouvez ensuite accorder un autre prix ou l'accès offert.'
+	String get retirerAide => 'Le prix normal s\'applique de nouveau. Vous pouvez ensuite accorder un autre prix ou l\'accès offert.';
 
 	/// fr: 'Paiement demandé'
 	String get demandeTitre => 'Paiement demandé';
@@ -50853,8 +50901,8 @@ class Traductions$admin$finance$tarifs$fr {
 	/// fr: 'Accès offerts et prix spéciaux'
 	String get titre => 'Accès offerts et prix spéciaux';
 
-	/// fr: 'Un accès offert (rien à payer) ou un prix spécial (une réduction ou un prix par mois) s'accorde à un élève jusqu'au mois que vous choisissez, avec sa raison. Ouvrez un élève dans la liste ci-dessous, puis « Accès offert ou prix spécial ». La facture du mois en tient compte.'
-	String get phrase => 'Un accès offert (rien à payer) ou un prix spécial (une réduction ou un prix par mois) s\'accorde à un élève jusqu\'au mois que vous choisissez, avec sa raison. Ouvrez un élève dans la liste ci-dessous, puis « Accès offert ou prix spécial ». La facture du mois en tient compte.';
+	/// fr: 'Un accès offert (rien à payer) ou un prix spécial (un prix par mois ou une réduction en %) s'accorde à un élève jusqu'au mois que vous choisissez, avec sa raison. Ouvrez un élève dans la liste ci-dessous, puis « Accès offert ou prix spécial ». La facture du mois en tient compte.'
+	String get phrase => 'Un accès offert (rien à payer) ou un prix spécial (un prix par mois ou une réduction en %) s\'accorde à un élève jusqu\'au mois que vous choisissez, avec sa raison. Ouvrez un élève dans la liste ci-dessous, puis « Accès offert ou prix spécial ». La facture du mois en tient compte.';
 
 	/// fr: 'Aucun accès offert ni prix spécial pour l'instant.'
 	String get vide => 'Aucun accès offert ni prix spécial pour l\'instant.';
@@ -50874,6 +50922,9 @@ class Traductions$admin$finance$tarifs$fr {
 	/// fr: '{prenom} n'a rien à payer jusqu'à la fin du mois choisi. Son accès s'ouvre tout de suite.'
 	String offertAide({required Object prenom}) => '${prenom} n\'a rien à payer jusqu\'à la fin du mois choisi. Son accès s\'ouvre tout de suite.';
 
+	/// fr: '{prenom} a déjà cette remise. Retirez-la avant d'en accorder une autre.'
+	String dejaPhrase({required Object prenom}) => '${prenom} a déjà cette remise. Retirez-la avant d\'en accorder une autre.';
+
 	/// fr: 'Réduction (%)'
 	String get reduction => 'Réduction (%)';
 
@@ -50883,8 +50934,8 @@ class Traductions$admin$finance$tarifs$fr {
 	/// fr: 'Entrez un nombre entier de 1 à 99.'
 	String get erreurReduction => 'Entrez un nombre entier de 1 à 99.';
 
-	/// fr: 'En pourcentage'
-	String get choixPourcentage => 'En pourcentage';
+	/// fr: 'Réduction en %'
+	String get choixPourcentage => 'Réduction en %';
 
 	/// fr: 'Prix par mois'
 	String get choixMontant => 'Prix par mois';
@@ -50895,8 +50946,23 @@ class Traductions$admin$finance$tarifs$fr {
 	/// fr: 'Le prix que la famille paie chaque mois, hors taxes. Il doit être inférieur au prix normal de l'élève.'
 	String get montantAide => 'Le prix que la famille paie chaque mois, hors taxes. Il doit être inférieur au prix normal de l\'élève.';
 
+	/// fr: 'La devise des prix n'a pas pu être lue'
+	String get deviseTitre => 'La devise des prix n\'a pas pu être lue';
+
+	/// fr: 'Cela vient souvent de la connexion. Réessayez, ou choisissez « Réduction en % ».'
+	String get devisePhrase => 'Cela vient souvent de la connexion. Réessayez, ou choisissez « Réduction en % ».';
+
 	/// fr: 'Entrez un montant supérieur à 0, par exemple 40 ou 42,50.'
 	String get erreurMontant => 'Entrez un montant supérieur à 0, par exemple 40 ou 42,50.';
+
+	/// fr: '{prenom} paiera {montant} par mois, hors taxes, jusqu'à fin {mois}.'
+	String apercuMontant({required Object prenom, required Object montant, required Object mois}) => '${prenom} paiera ${montant} par mois, hors taxes, jusqu\'à fin ${mois}.';
+
+	/// fr: '{prenom} paiera {reste} % de son prix normal, jusqu'à fin {mois}.'
+	String apercuReduction({required Object prenom, required Object reste, required Object mois}) => '${prenom} paiera ${reste} % de son prix normal, jusqu\'à fin ${mois}.';
+
+	/// fr: 'Le mois de son entrée en classe peut coûter moins : seules les séances qui restent se paient.'
+	String get apercuEntree => 'Le mois de son entrée en classe peut coûter moins : seules les séances qui restent se paient.';
 
 	/// fr: 'Jusqu'à la fin de'
 	String get moisFin => 'Jusqu\'à la fin de';
@@ -50925,8 +50991,8 @@ class Traductions$admin$finance$tarifs$fr {
 	/// fr: 'C'est accordé'
 	String get faitTitre => 'C\'est accordé';
 
-	/// fr: 'La facture {dePrenom} en tient compte à partir de ce mois.'
-	String faitPhrase({required Object dePrenom}) => 'La facture ${dePrenom} en tient compte à partir de ce mois.';
+	/// fr: '{valeur}. Une facture déjà payée ne change pas. Une facture à payer est refaite seulement si elle baisse.'
+	String faitPhrase({required Object valeur}) => '${valeur}. Une facture déjà payée ne change pas. Une facture à payer est refaite seulement si elle baisse.';
 
 	/// fr: 'Rien n'a été accordé'
 	String get refusTitre => 'Rien n\'a été accordé';
@@ -55936,8 +56002,8 @@ class Traductions$adulte$recharge$resultat$fr {
 	/// fr: 'Le formulaire de paiement ne s'est pas affiché.'
 	String get formulaireEchecTitre => 'Le formulaire de paiement ne s\'est pas affiché.';
 
-	/// fr: 'Réessayez dans un instant. Rien n'a été payé par ce formulaire.'
-	String get formulaireEchecPhrase => 'Réessayez dans un instant. Rien n\'a été payé par ce formulaire.';
+	/// fr: 'Réessayez dans un instant.'
+	String get formulaireEchecPhrase => 'Réessayez dans un instant.';
 
 	/// fr: 'Revenir aux soldes sans payer'
 	String get formulaireSansPayer => 'Revenir aux soldes sans payer';
@@ -55959,6 +56025,9 @@ class Traductions$adulte$recharge$resultat$fr {
 
 	/// fr: 'Ce paiement est peut-être déjà passé. Actualisez dans quelques instants pour voir son état.'
 	String get attenteBandeauPhrase => 'Ce paiement est peut-être déjà passé. Actualisez dans quelques instants pour voir son état.';
+
+	/// fr: 'Votre paiement est envoyé. Cette page se met à jour toute seule dès sa confirmation.'
+	String get envoyePhrase => 'Votre paiement est envoyé. Cette page se met à jour toute seule dès sa confirmation.';
 
 	/// fr: 'Paiement confirmé'
 	String get confirmeTitre => 'Paiement confirmé';
@@ -56017,6 +56086,12 @@ class Traductions$adulte$recharge$resultat$fr {
 	/// fr: 'Changer de moyen de paiement'
 	String get changerMoyen => 'Changer de moyen de paiement';
 
+	/// fr: 'Votre paiement est à vérifier'
+	String get aVerifierTitre => 'Votre paiement est à vérifier';
+
+	/// fr: 'Ne payez pas une seconde fois : la direction vérifie ce paiement.'
+	String get aVerifierPhrase => 'Ne payez pas une seconde fois : la direction vérifie ce paiement.';
+
 	/// fr: 'Paiement annulé'
 	String get annuleTitre => 'Paiement annulé';
 
@@ -56043,12 +56118,6 @@ class Traductions$adulte$recharge$resultat$fr {
 
 	/// fr: 'Cette adresse ne désigne aucune commande. Revenez aux paiements du foyer pour retrouver vos recharges.'
 	String get videPhrase => 'Cette adresse ne désigne aucune commande. Revenez aux paiements du foyer pour retrouver vos recharges.';
-
-	/// fr: 'Suivi du paiement pas encore disponible'
-	String get indisponibleTitre => 'Suivi du paiement pas encore disponible';
-
-	/// fr: 'L'état des paiements n'est pas encore disponible dans l'application. Aucun paiement n'a été effectué ici.'
-	String get indisponiblePhrase => 'L\'état des paiements n\'est pas encore disponible dans l\'application. Aucun paiement n\'a été effectué ici.';
 
 	/// fr: 'L'état du paiement n'a pas pu être lu.'
 	String get lectureEchecTitre => 'L\'état du paiement n\'a pas pu être lu.';
@@ -72862,6 +72931,9 @@ class Traductions$adulte$recharge$explication$synthese$fr {
 	/// fr: 'Aucun paiement n'est possible pour le moment. Choisissez d'abord un créneau : vous pourrez payer ensuite.'
 	String get aucunCreneau => 'Aucun paiement n\'est possible pour le moment. Choisissez d\'abord un créneau : vous pourrez payer ensuite.';
 
+	/// fr: 'Rien à payer pour l'instant.'
+	String get rienAPayer => 'Rien à payer pour l\'instant.';
+
 	/// fr: 'Avant le début des cours, un seul mois peut être payé.'
 	String get avantPremierMois => 'Avant le début des cours, un seul mois peut être payé.';
 
@@ -73081,8 +73153,8 @@ class Traductions$adulte$recharge$source$motifs$fr {
 	/// fr: 'Le paiement a été refusé par la banque ou la carte. Rien n'a été prélevé.'
 	String get paiementRefuse => 'Le paiement a été refusé par la banque ou la carte. Rien n\'a été prélevé.';
 
-	/// fr: 'Le montant reçu ne correspond pas au montant demandé. Rien n'a été enregistré : la direction vérifie avec le prestataire.'
-	String get montantIncoherent => 'Le montant reçu ne correspond pas au montant demandé. Rien n\'a été enregistré : la direction vérifie avec le prestataire.';
+	/// fr: 'Le montant reçu ne correspond pas au montant demandé.'
+	String get montantIncoherent => 'Le montant reçu ne correspond pas au montant demandé.';
 
 	/// fr: 'La page de paiement a expiré avant le paiement. Rien n'a été prélevé.'
 	String get sessionExpiree => 'La page de paiement a expiré avant le paiement. Rien n\'a été prélevé.';

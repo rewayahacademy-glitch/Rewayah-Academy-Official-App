@@ -89,6 +89,8 @@ class MesFinancesPage extends ConsumerWidget {
                 diametre: TailleIdentite.entete.diametre,
               ),
               libelleRecharger: t.adulte.paiements.recharger,
+              libelleMoisSuivant: (String mois) =>
+                  t.adulte.paiements.rechargerMois(mois: mois),
               onRecharger: () => onRecharger(finance.profilId),
               semantiqueMouvements: t.adulte.finances.voirMouvementsSemantique,
               onMouvements: onMouvements,
