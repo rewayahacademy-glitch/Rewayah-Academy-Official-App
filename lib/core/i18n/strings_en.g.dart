@@ -3479,7 +3479,7 @@ class _Traductions$cartesEleve$en extends Traductions$cartesEleve$fr {
 	@override String get votreChemin => 'Your journey';
 	@override String cheminDe({required Object dePrenom}) => '${dePrenom}\'s journey';
 	@override String get tonChemin => 'Your journey';
-	@override String get sourates => 'The short surahs';
+	@override String sourates({required Object total}) => 'The ${total} surahs';
 	@override String sur({required Object total}) => 'of ${total}';
 	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} surah completed',

@@ -249,20 +249,30 @@ void main() {
     }
     // Espace de la Classe, Ma classe adulte, Accueil adulte : par
     // LecteurGroupe, donc par entreeGroupeProvider.
-    for (final String f in <String>[
-      'lib/features/tc_espace_groupe/espace_groupe_page.dart',
-      'lib/features/ma_classe_adulte/ma_classe_adulte_page.dart',
-      'lib/features/accueil_adulte/accueil_adulte_page.dart',
-    ]) {
+    // L'accueil adulte demande la carte seule : son en-tete porte deja le nom
+    // de la classe. C'est la meme `LectureGroupe.carte`, donc le meme
+    // emplacement.
+    for (final (String f, String forme, String autre)
+        in <(String, String, String)>[
+          (
+            'lib/features/tc_espace_groupe/espace_groupe_page.dart',
+            'identiteEtCarte(',
+            'lecture.carte(',
+          ),
+          (
+            'lib/features/ma_classe_adulte/ma_classe_adulte_page.dart',
+            'identiteEtCarte(',
+            'lecture.carte(',
+          ),
+          (
+            'lib/features/accueil_adulte/accueil_adulte_page.dart',
+            'lecture.carte(',
+            'identiteEtCarte(',
+          ),
+        ]) {
       expect(sources[f], contains('LecteurGroupe('), reason: f);
-      // L'accueil adulte demande la carte seule : son en-tete porte deja le nom
-      // de la classe. C'est la meme `LectureGroupe.carte`, donc le meme
-      // emplacement.
-      expect(
-        sources[f],
-        anyOf(contains('identiteEtCarte('), contains('lecture.carte(')),
-        reason: f,
-      );
+      expect(sources[f], contains(forme), reason: f);
+      expect(sources[f], isNot(contains(autre)), reason: f);
     }
   });
 }

@@ -13,7 +13,9 @@ import '../../core/suivi/ma_progression.dart';
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
 import '../../core/tc_groupe/group_home_vm.dart' show SlotAction;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../../core/tc_horloge/creneau_chez_moi.dart' show nomFuseauClasse;
 import '../../core/tc_horloge/mon_horloge.dart';
+import '../../core/tc_horloge/session_clock_vm.dart' show HorlogeAffichee;
 import '../../core/tc_outils/intention_pedagogique.dart';
 import '../../core/tc_parcours/libelles_parcours.dart';
 import '../../core/theme/app_palette.dart';
@@ -21,6 +23,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/carte_groupee.dart' show FiletCarte;
 import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/texte_tout_lire.dart';
 import '../tc_catalogue/vignette_ressource.dart';
 
 /// « lundi » ecrit en tete de ligne : « Lundi ».
@@ -62,6 +65,22 @@ DateTime? debutMural(DateTime utc, {required String heure, String? date}) {
       );
 }
 
+/// L'instant [maintenantUtc] a l'heure murale ou se lit [debut] (le debut
+/// [debutUtc]). Le fuseau de la personne donne son decalage de MAINTENANT, qui
+/// n'est pas celui du cours quand l'heure change entre les deux ; si l'heure
+/// affichee n'est pas la sienne, le decalage du cours.
+@visibleForTesting
+DateTime maintenantMural(
+  DateTime maintenantUtc, {
+  required DateTime debutUtc,
+  required DateTime debut,
+}) {
+  DateTime murale(DateTime x) =>
+      DateTime.utc(x.year, x.month, x.day, x.hour, x.minute, x.second);
+  if (murale(chezMoi(debutUtc)) == debut) return murale(chezMoi(maintenantUtc));
+  return maintenantUtc.toUtc().add(debut.difference(debutUtc.toUtc()));
+}
+
 /// L'heure du cours en grand, et dans combien de temps ; puis, discrets, le
 /// lieu de cette heure et celle de La Mecque. Le jour et l'heure viennent de la
 /// meme source.
@@ -75,6 +94,7 @@ class EnTeteRendezVous extends StatelessWidget {
     required this.lieu,
     super.key,
     this.date,
+    this.classe,
     this.enCours,
     this.annulee = false,
     this.finie = false,
@@ -95,6 +115,12 @@ class EnTeteRendezVous extends StatelessWidget {
 
   /// Le jour du debut, de la meme source que [heure].
   final String? date;
+
+  /// L'heure de la classe, quand son fuseau n'est pas celui de la personne.
+  final HorlogeAffichee? classe;
+
+  /// La ligne de l'heure de la classe (tests).
+  static const Key classeKey = ValueKey<String>('rendez-vous-heure-classe');
 
   /// Ou il est cette heure : « Heure de Paris », ou « Heure de cet appareil ».
   final String lieu;
@@ -126,7 +152,7 @@ class EnTeteRendezVous extends StatelessWidget {
     // Maintenant, au meme decalage que l'heure affichee.
     final DateTime? ici = debut == null || maintenantUtc == null
         ? null
-        : maintenantUtc!.toUtc().add(debut.difference(debutUtc.toUtc()));
+        : maintenantMural(maintenantUtc!, debutUtc: debutUtc, debut: debut);
     final int jours = ici == null
         ? 0
         : DateTime.utc(
@@ -155,12 +181,29 @@ class EnTeteRendezVous extends StatelessWidget {
           );
     final String? reste = annulee || finie || ici == null
         ? null
-        : _reste(debut!.difference(ici).inSeconds, jours);
+        : _reste(debutUtc.difference(maintenantUtc!).inSeconds, jours);
     // La Mecque en second, sauf quand l'heure affichee est deja la sienne.
     final String? mecque = switch (heureMecqueSiDifferente(debutUtc)) {
       final String m when !annulee && m != heure => c.aLaMecque(heure: m),
       _ => null,
     };
+    // L'heure de la classe, si elle differe et que rien ne la dit deja.
+    final HorlogeAffichee? k = classe;
+    final bool classeALaMecque =
+        k != null &&
+        nomFuseauClasse(k.fuseauIana) == t.tc.groupe.horloges.laMecque;
+    final String? heureClasse =
+        k == null ||
+            annulee ||
+            k.heureLocaleRendue == heure ||
+            (classeALaMecque && mecque != null)
+        ? null
+        : classeALaMecque
+        ? c.aLaMecque(heure: k.heureLocaleRendue)
+        : t.tuteur.accueil.heureClasse(
+            heure: k.heureLocaleRendue,
+            ville: k.libelleVille,
+          );
     final TextStyle chiffres =
         (aujourdhui ? textes.displayMedium : textes.headlineSmall) ??
         const TextStyle();
@@ -213,6 +256,14 @@ class EnTeteRendezVous extends StatelessWidget {
             textes.bodySmall ?? const TextStyle(),
           ),
         ),
+        if (heureClasse != null)
+          Text(
+            heureClasse,
+            key: classeKey,
+            style: palette.inkMuted.applyTo(
+              textes.bodySmall ?? const TextStyle(),
+            ),
+          ),
       ],
     );
   }
@@ -359,6 +410,10 @@ class LignesRendezVous extends StatelessWidget {
   /// Largeur minimale pour poser le lien a cote des mots, sans en couper un.
   static const double largeurLien = 290;
 
+  /// Au-dela, une valeur (la consigne ecrite par l'enseignant) se replie et
+  /// prend toute la largeur (regle 7).
+  static const int longueurMax = 80;
+
   /// Les lignes, dans l'ordre.
   final List<LigneRendezVous> lignes;
 
@@ -374,6 +429,9 @@ class LignesRendezVous extends StatelessWidget {
       builder: (BuildContext _, BoxConstraints contraintes) {
         final bool coteACote =
             lignes.length == 2 &&
+            lignes.every(
+              (LigneRendezVous l) => l.valeur.length <= longueurMax,
+            ) &&
             (contraintes.maxWidth - AppSpacing.lg) / 2 >= largeurMin * echelle;
         if (!coteACote) {
           return Column(
@@ -436,6 +494,9 @@ class _Ligne extends StatelessWidget {
     final TextStyle discret = palette.inkMuted.applyTo(
       textes.bodyMedium ?? const TextStyle(),
     );
+    final TextStyle fort = palette.inkStrong.applyTo(
+      textes.titleMedium ?? const TextStyle(),
+    );
     final Widget mots = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -449,12 +510,14 @@ class _Ligne extends StatelessWidget {
             Text(ligne.titre, style: discret),
           ],
         ),
-        Text(
-          isolerSiAutreSens(ligne.valeur, sens),
-          style: palette.inkStrong.applyTo(
-            textes.titleMedium ?? const TextStyle(),
+        if (ligne.valeur.length <= LignesRendezVous.longueurMax)
+          Text(isolerSiAutreSens(ligne.valeur, sens), style: fort)
+        else
+          TexteToutLire.portion(
+            isolerSiAutreSens(ligne.valeur, sens),
+            lignesRepliees: TexteToutLire.lignes,
+            style: fort,
           ),
-        ),
         if (ligne.detail case final String detail)
           Text(isolerSiAutreSens(detail, sens), style: discret),
       ],

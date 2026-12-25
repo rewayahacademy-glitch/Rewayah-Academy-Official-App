@@ -3585,12 +3585,12 @@ class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
 	@override String get revoirVu => 'إعادة قراءة ما دُرس';
 	@override String get voir => 'عرض';
 	@override String get voirLecteur => 'عرض آخر حصة';
-	@override String get premierCours => 'حصتكم الأولى';
-	@override String premiereEtape({required Object etape}) => 'تبدؤون بمرحلة «⁨${etape}⁩».';
-	@override String get votreChemin => 'مسيرتكم';
+	@override String get premierCours => 'حصتك الأولى';
+	@override String premiereEtape({required Object etape}) => 'البداية بمرحلة «⁨${etape}⁩».';
+	@override String get votreChemin => 'مسيرتك';
 	@override String cheminDe({required Object dePrenom}) => 'مسيرة ⁨${dePrenom}⁩';
 	@override String get tonChemin => 'مسيرتك';
-	@override String get sourates => 'قصار السور';
+	@override String sourates({required Object total}) => '⁨${total}⁩ سورة';
 	@override String sur({required Object total}) => 'من ⁨${total}⁩';
 	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لم تُعتمد أي سورة بعد',

@@ -12,16 +12,24 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/attente_classe/modele_attente.dart';
+import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
+import 'package:rewayah_academy/core/planning/service_planning.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
+import 'package:rewayah_academy/core/tc_horloge/port_horloge_seance.dart';
+import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/features/acces_finance/acces_finance.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
 import 'package:rewayah_academy/features/accueil_famille/carte_choisir_classe.dart';
+import 'package:rewayah_academy/features/tc_espace_groupe/carte_session.dart';
 
 import '../../capture/outil_capture.dart'
     show
@@ -31,6 +39,7 @@ import '../../capture/outil_capture.dart'
         hoteCapture,
         sautSansCapture,
         stabiliser;
+import '../../support/demo/classe_demo.dart';
 
 const String _soi = 'adulte-soi';
 
@@ -103,58 +112,69 @@ Future<void> _monter(
   await tester.pumpAndSettle();
 }
 
-Future<void> _monterBloc(
+/// La vraie page d'un adulte deja place dans sa classe.
+Future<void> _monterPlace(
   WidgetTester tester,
   List<ParcoursApprenant> parcours,
 ) async {
+  const String classe = 'classe-a1';
+  fixerVueCapture(tester, const Size(390, 2400), 1);
+  final SessionClockVM horloge = DonneesClasseDemo.horloge(
+    EtatDemoClasse.aVenir,
+  );
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: <Override>[
+    hoteCapture(
+      const AccueilAdultePage(),
+      surcharges: <Override>[
         sessionProvider.overrideWith(_Adulte.new),
-        parcoursFoyerProvider.overrideWith((Ref _) async => parcours),
-      ],
-      child: TranslationProvider(
-        child: MaterialApp(
-          theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
-          locale: AppLocale.fr.flutterLocale,
-          supportedLocales: AppLocaleUtils.supportedLocales,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: Scaffold(
-            body: Consumer(
-              builder: (BuildContext _, WidgetRef ref, Widget? _) =>
-                  ficheATerminer(ref)
-                  ? const CartePersonnaliserAdulte()
-                  : const SizedBox.shrink(),
-            ),
-          ),
+        accueilAdulteProvider.overrideWith(
+          (Ref _) async =>
+              const AccueilAdulteVM(prenom: 'Mamadou', groupeId: classe),
         ),
-      ),
+        parcoursFoyerProvider.overrideWith((Ref _) async => parcours),
+        seancesProvider.overrideWith((Ref _) async => const <Seance>[]),
+        groupeProvider(classe).overrideWith(
+          (Ref _) async =>
+              DonneesClasseDemo.groupe(EtatDemoClasse.aVenir)
+                  .avecHorloge(horloge),
+        ),
+        horlogeGroupeProvider(classe)
+            .overrideWith((Ref _) => Stream<SessionClockVM>.value(horloge)),
+        horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+        accesAppelantProvider.overrideWithValue(
+          const AsyncData<AccesBeneficiaire?>(null),
+        ),
+      ],
     ),
   );
-  await tester.pumpAndSettle();
+  for (int i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  // Sa seance est bien la : c'est la page d'un adulte place.
+  expect(find.byType(CarteSession), findsOneWidget);
 }
 
 void main() {
   testWidgets('adulte place, fiche non terminee : le bouton est la', (
     WidgetTester tester,
   ) async {
-    await _monterBloc(tester, <ParcoursApprenant>[
+    await _monterPlace(tester, <ParcoursApprenant>[
       _parcours(ficheTerminee: false),
     ]);
     expect(find.byType(CartePersonnaliserAdulte), findsOneWidget);
   });
 
-  testWidgets('adulte place, fiche terminee : rien au-dessus de la Classe', (
+  testWidgets('adulte place, fiche terminee : aucune carte de plus', (
     WidgetTester tester,
   ) async {
-    await _monterBloc(tester, <ParcoursApprenant>[_parcours()]);
+    await _monterPlace(tester, <ParcoursApprenant>[_parcours()]);
     expect(find.byType(CartePersonnaliserAdulte), findsNothing);
   });
 
   testWidgets('fiche d un autre membre du foyer : rien', (
     WidgetTester tester,
   ) async {
-    await _monterBloc(tester, <ParcoursApprenant>[
+    await _monterPlace(tester, <ParcoursApprenant>[
       _parcours(eleveId: 'autre', ficheTerminee: false),
     ]);
     expect(find.byType(CartePersonnaliserAdulte), findsNothing);

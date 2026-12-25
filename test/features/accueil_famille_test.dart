@@ -1340,7 +1340,66 @@ void main() {
       expect(find.textContaining(ville), findsOneWidget);
     });
 
-    testWidgets('juste apres minuit : demain, et dans combien de minutes', (
+    testWidgets('juste apres minuit : l heure du jour, jamais « demain »', (
+      WidgetTester tester,
+    ) async {
+      // 00:10 a Paris ; le cours est a 00:30, le meme jour la-bas.
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        maintenant: debut.add(const Duration(minutes: 10)),
+        seances: <SeanceFamille>[
+          seanceFictive(
+            eleveId: _a1,
+            debutUtc: debut.add(const Duration(minutes: 30)),
+            heureFoyer: heureRendue(
+              'Europe/Paris',
+              'Paris',
+              '00:30',
+              date: 'Mardi 22 septembre',
+            ),
+          ),
+        ],
+      );
+      expect(find.text('00:30'), findsOneWidget);
+      expect(find.text(t.cartesEleve.dansMinutes(n: 20)), findsOneWidget);
+      expect(
+        find.textContaining(RegExp('demain', caseSensitive: false)),
+        findsNothing,
+      );
+    });
+
+    testWidgets('la classe a une autre heure : les deux se lisent', (
+      WidgetTester tester,
+    ) async {
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        maintenant: debut.subtract(const Duration(hours: 5)),
+        seances: <SeanceFamille>[
+          seanceFictive(
+            eleveId: _a1,
+            debutUtc: debut,
+            heureFoyer: heureRendue(
+              'Europe/Paris',
+              'Paris',
+              '00:00',
+              date: 'Mardi 22 septembre',
+            ),
+            heureGroupe: heureRendue('Africa/Abidjan', 'Abidjan', '22:00'),
+          ),
+        ],
+      );
+      expect(find.textContaining(ville), findsOneWidget);
+      expect(
+        find.text(
+          t.tuteur.accueil.heureClasse(heure: '22:00', ville: 'Abidjan'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('le cours commence a minuit : dans combien de minutes', (
       WidgetTester tester,
     ) async {
       await _monter(
@@ -1418,6 +1477,34 @@ void main() {
       await _toucher(tester, find.text(t.tuteur.accueil.voirHistorique));
       expect(_lieu(routeur), startsWith(Routes.tuteurSuivi));
       expect(_lieu(routeur), contains(_a1));
+    });
+
+    testWidgets('« Reprendre » ne se dit qu une fois : la page de « On '
+        'reprend », jamais un second endroit', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        depart: Routes.tuteurAccueil,
+        travail: const _FauxTravail(<SlotAction>[
+          SlotAction(
+            id: 'tc.parcours.reprendre',
+            libelle: 'Reprendre le cours à la page 590',
+          ),
+          SlotAction(
+            id: 't1',
+            libelle: 'Al-Maun, versets 1 à 7',
+            intention: IntentionPedagogique.aRevoir,
+          ),
+        ]),
+        autres: <Override>[
+          maProgressionProvider(_a1)
+              .overrideWith((Ref _) async => progressionFactice(validees: 5)),
+        ],
+      );
+      expect(find.text(t.cartesEleve.page(page: 602)), findsOneWidget);
+      expect(find.textContaining('590'), findsNothing);
+      // Il ne reste rien d'autre : la section disparait.
+      expect(find.byType(ListePreparation), findsNothing);
+      expect(find.text(t.cartesEleve.reviser), findsOneWidget);
     });
 
     testWidgets('« Reviser » ouvre le travail donne', (
@@ -2311,6 +2398,37 @@ void main() {
       );
       await _ouvrirAccueilParLaBarre(tester);
       expect(halos(tester, NatureHalo.aPreparer), 1);
+    });
+
+    testWidgets('le travail tient dans la carte : la section disparait, la '
+        'lumiere passe a la carte', (WidgetTester tester) async {
+      await _monter(
+        tester,
+        seances: <SeanceFamille>[
+          _prochaine(avant: const Duration(minutes: 50)),
+          _passee(),
+        ],
+        travail: const _FauxTravail(<SlotAction>[
+          SlotAction(
+            id: 'a',
+            libelle: 'Al-Maun, versets 1 à 7',
+            intention: IntentionPedagogique.aRevoir,
+          ),
+        ]),
+      );
+      await _ouvrirAccueilParLaBarre(tester);
+      expect(find.byType(ListePreparation), findsNothing);
+      expect(halos(tester, NatureHalo.aPreparer), 1);
+      expect(
+        find.ancestor(
+          of: find.byType(CarteClasseSeance),
+          matching: find.byWidgetPredicate(
+            (Widget w) => w is HaloLumiere && w.nature == NatureHalo.aPreparer,
+          ),
+        ),
+        findsOneWidget,
+      );
+      verifierLumieresEntieres(tester);
     });
 
     testWidgets('seance dans 3 h avec du travail : pas d orange', (

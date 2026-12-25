@@ -859,6 +859,7 @@ class _CorpsAccueilA extends ConsumerWidget {
     final LigneRendezVous? derniereFois = _derniereFois(
       historique.value,
       prenom: profil.prenom,
+      maintenantServeurUtc: maintenantServeurUtc,
       onVoir: ouvrirSeance,
     );
     final LigneRendezVous? reprise = ligneReprise(
@@ -949,16 +950,21 @@ class _CorpsAccueilA extends ConsumerWidget {
         : null;
 
     // Le premier travail est dans la carte du rendez-vous ; les autres restent
-    // ici. Quand il n'y en a pas d'autre, la section disparait.
+    // ici. « Reprendre le cours a… » n'y est pas quand « On reprend » le dit
+    // deja : les deux viennent de deux lectures et diraient deux endroits.
+    // Quand il n'y a rien d'autre, la section disparait.
+    final AsyncValue<List<SlotAction>?>? autres = travail?.whenData(
+      (List<SlotAction>? actions) => actions == null
+          ? null
+          : <SlotAction>[
+              for (final SlotAction a in actions)
+                if (a != aRevoir && (reprise == null || a.intention != null)) a,
+            ],
+    );
     final bool autresTravaux =
-        aRevoir == null || (travail?.value?.length ?? 0) > 1;
+        aRevoir == null || (autres?.value?.isNotEmpty ?? false);
     final Widget preparation = ListePreparation(
-      travail: aRevoir == null
-          ? travail
-          : AsyncValue<List<SlotAction>?>.data(<SlotAction>[
-              for (final SlotAction a in travail!.value!)
-                if (a != aRevoir) a,
-            ]),
+      travail: autres,
       onVoirTout: ouvrirTravail,
     );
 
@@ -1222,6 +1228,7 @@ class _CorpsAccueilA extends ConsumerWidget {
 LigneRendezVous? _derniereFois(
   HistoriqueSeances? historique, {
   required String prenom,
+  required DateTime? maintenantServeurUtc,
   required ValueChanged<String> onVoir,
 }) {
   final SeancePassee? s = historique?.seances.firstOrNull;
@@ -1230,7 +1237,11 @@ LigneRendezVous? _derniereFois(
   final c = t.cartesEleve;
   final bool aRenforcer = reponse == ReponsePoint.aRenforcer;
   final DateTime le = chezMoi(s.debut);
-  final String jour = DateTime.now().difference(s.debut).inDays < 6
+  // L'instant du serveur, jamais celui de l'appareil ; sans lui, la date
+  // entiere, toujours vraie.
+  final String jour =
+      maintenantServeurUtc != null &&
+          maintenantServeurUtc.difference(s.debut).inDays < 6
       ? t.disponibilites.joursLongs[le.weekday - 1]
       : t.historiqueSeances.date(
           jour: t.disponibilites.joursLongs[le.weekday - 1],

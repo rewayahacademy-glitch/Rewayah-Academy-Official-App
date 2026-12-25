@@ -191,7 +191,7 @@ class _Sourates extends StatelessWidget {
       children: <Widget>[
         _Tete(
           surtitre: surtitre,
-          titre: c.sourates,
+          titre: c.sourates(total: chemin.length),
           nombre: ExcludeSemantics(
             child: Text.rich(
               TextSpan(

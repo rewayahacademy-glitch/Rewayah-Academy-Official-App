@@ -211,6 +211,7 @@ class AccueilAdultePage extends ConsumerWidget {
     this.onVoirRessources,
     this.onVoirDernieresSeances,
     this.onVoirMaClasse,
+    this.onVoirTravail,
     this.onMesFinances,
     this.onRetourAccueilFamille,
     this.messagesNonLus = 0,
@@ -256,6 +257,9 @@ class AccueilAdultePage extends ConsumerWidget {
   /// Ouvre Ma classe (N2, E1 : `/eleve/adulte/classe`). Sans destination,
   /// pas de lien.
   final VoidCallback? onVoirMaClasse;
+
+  /// Ouvre le travail a preparer (« Réviser »). Nul : pas de lien.
+  final VoidCallback? onVoirTravail;
 
   /// Le nombre de dernieres seances et de ressources montrees.
   static const int limite = 3;
@@ -369,6 +373,7 @@ class AccueilAdultePage extends ConsumerWidget {
                     onVoirRessources: onVoirRessources,
                     onVoirDernieresSeances: onVoirDernieresSeances,
                     onVoirMaClasse: onVoirMaClasse,
+                    onVoirTravail: onVoirTravail,
                   ),
                 ),
         ),
@@ -546,6 +551,7 @@ class _Corps extends StatelessWidget {
     this.onVoirRessources,
     this.onVoirDernieresSeances,
     this.onVoirMaClasse,
+    this.onVoirTravail,
   });
 
   final AccueilAdulteVM vue;
@@ -559,6 +565,9 @@ class _Corps extends StatelessWidget {
   /// Ouvre Ma classe (N2, E1 : `/eleve/adulte/classe`). Sans destination,
   /// pas de lien.
   final VoidCallback? onVoirMaClasse;
+
+  /// Ouvre le travail a preparer (« Réviser »). Nul : pas de lien.
+  final VoidCallback? onVoirTravail;
   final VoidCallback? onVoirDernieresSeances;
 
   @override
@@ -588,6 +597,7 @@ class _Corps extends StatelessWidget {
         onVoirRessources: onVoirRessources,
         onVoirDernieresSeances: onVoirDernieresSeances,
         onVoirMaClasse: onVoirMaClasse,
+        onVoirTravail: onVoirTravail,
       ),
     );
     return classe;
@@ -828,6 +838,7 @@ class _Sections extends ConsumerWidget {
     this.onVoirRessources,
     this.onVoirDernieresSeances,
     this.onVoirMaClasse,
+    this.onVoirTravail,
   });
 
   final AccueilAdulteVM vue;
@@ -843,6 +854,9 @@ class _Sections extends ConsumerWidget {
   /// Ouvre Ma classe (N2, E1 : `/eleve/adulte/classe`). Sans destination,
   /// pas de lien.
   final VoidCallback? onVoirMaClasse;
+
+  /// Ouvre le travail a preparer (« Réviser »). Nul : pas de lien.
+  final VoidCallback? onVoirTravail;
   final VoidCallback? onVoirDernieresSeances;
 
   @override
@@ -890,8 +904,8 @@ class _Sections extends ConsumerWidget {
               if (travail != null)
                 ligneTravail(
                   travail,
-                  // Le travail donne s'ouvre dans la classe.
-                  onReviser: onVoirMaClasse,
+                  // Le travail lui-meme, comme chez le parent.
+                  onReviser: onVoirTravail,
                 ),
               if (reprise == null &&
                   travail == null &&
@@ -901,7 +915,9 @@ class _Sections extends ConsumerWidget {
                 LigneRendezVous(
                   cle: 'premier-cours',
                   titre: t.cartesEleve.premierCours,
-                  valeur: t.cartesEleve.premiereEtape(etape: isolerSens(texteProgramme(etape))),
+                  valeur: t.cartesEleve.premiereEtape(
+                    etape: isolerSens(texteProgramme(etape)),
+                  ),
                 ),
             ],
           ),

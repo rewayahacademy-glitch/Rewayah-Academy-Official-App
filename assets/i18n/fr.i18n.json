@@ -23619,7 +23619,7 @@
     "votreChemin": "Votre chemin",
     "cheminDe": "Le chemin {dePrenom}",
     "tonChemin": "Ton chemin",
-    "sourates": "Les sourates courtes",
+    "sourates": "Les {total} sourates",
     "sur": "sur {total}",
     "validees(param=n)": {
       "one": "{n} sourate validée",

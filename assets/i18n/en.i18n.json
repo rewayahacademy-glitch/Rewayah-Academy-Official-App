@@ -23631,7 +23631,7 @@
     "votreChemin": "Your journey",
     "cheminDe": "{dePrenom}'s journey",
     "tonChemin": "Your journey",
-    "sourates": "The short surahs",
+    "sourates": "The {total} surahs",
     "sur": "of {total}",
     "validees(param=n)": {
       "one": "{n} surah completed",

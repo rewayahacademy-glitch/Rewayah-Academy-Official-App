@@ -6792,8 +6792,8 @@ class Traductions$cartesEleve$fr {
 	/// fr: 'Ton chemin'
 	String get tonChemin => 'Ton chemin';
 
-	/// fr: 'Les sourates courtes'
-	String get sourates => 'Les sourates courtes';
+	/// fr: 'Les {total} sourates'
+	String sourates({required Object total}) => 'Les ${total} sourates';
 
 	/// fr: 'sur {total}'
 	String sur({required Object total}) => 'sur ${total}';
