@@ -604,6 +604,7 @@ class _Legende extends StatelessWidget {
           style: palette.inkStrong.applyTo(
             textes.titleSmall ?? const TextStyle(),
           ),
+        ),
         Text(switch (support.pageArret) {
           final int page => support.endroit(page),
           null =>
