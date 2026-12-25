@@ -26,7 +26,7 @@ class SuiteDeReperes {
   static SuiteDeReperes? de(String support, {int? edition}) {
     if (support == supportCoran) return coran;
     final LivreClasse? livre = LivreClasse.deRessource(support);
-    if (livre == LivreClasse.coran) return coran;
+    if (livre == LivreClasse.coran) return juzAmma;
     final Map<int, List<Repere>>? editions = reperesDesLivres[livre];
     final List<Repere>? voulue = edition == null
         ? editions?.values.last
@@ -38,6 +38,12 @@ class SuiteDeReperes {
   static final SuiteDeReperes coran = SuiteDeReperes(<(String?, int)>[
     for (int i = 0; i < versetsDesSourates.length; i++)
       ('${i + 1}', versetsDesSourates[i]),
+  ]);
+
+  /// « Juz 'Amma en grands mots » : Al-Fatiha, puis d'An-Naba' a An-Nas.
+  static final SuiteDeReperes juzAmma = SuiteDeReperes(<(String?, int)>[
+    coran.reperes.first,
+    ...coran.reperes.skip(77),
   ]);
 
   /// Chaque endroit, et combien de rangs il compte, dans l'ordre.

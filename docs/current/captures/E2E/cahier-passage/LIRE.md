@@ -14,6 +14,9 @@ Maquette suivie : « Le cahier par élève », validée par le directeur le 25/1
 | L'enseignant | Le début et la fin, avec leurs premiers mots ; le passage en couleur ; deux ronds à glisser, ou un verset à toucher ; une bulle au-dessus du doigt | `enseignant` |
 | L'élève et sa famille | La leçon en couleur, le reste en retrait, « Fin » à gauche et « Début » à droite | `eleve-et-famille` |
 | L'enseignant, sur un ordinateur | La page entière à côté de ses commandes | `ordinateur` |
+| L'enseignant, dans nos livres | Une leçon ligne par ligne, une sourate verset par verset, un livre dessiné dans la liste de ses gestes ; en français et en arabe | `livres-enseignant` |
+| L'élève et sa famille, dans nos livres | La leçon en couleur, clair et sombre ; pour un livre dessiné, ses pages, une par une | `livres-eleve-et-famille` |
+| L'enseignant, sur un ordinateur | Une leçon à côté de ses commandes | `livres-ordinateur` |
 
 ## Les gestes, et leur essai
 
@@ -25,7 +28,18 @@ Maquette suivie : « Le cahier par élève », validée par le directeur le 25/1
 - Sur chacune des 604 pages, chacun des 6 236 versets a sa place, dans l'ordre, sans trou ni chevauchement.
 - L'encre du Coran ne change pas : seul le papier se teinte, en clair comme en sombre.
 
+## Dans nos livres
+
+- Les mêmes gestes, la même bulle, les mêmes ronds. Une case montre le début de la ligne, telle que le livre la dessine.
+- Chaque ligne et chaque verset de la table a sa place sur sa page, une seule fois, dans l'ordre, dans les trois tailles.
+- La couleur est la même sur une bande crème et sur une bande lavande ; les marques du noun et du tanwin restent visibles.
+- L'annonce et la fin d'un chapitre se passent : rien ne s'y marque. D'une partie du livre à l'autre, la page tourne sans attendre.
+- Un long verset, en grands mots, va parfois sur deux pages : un rond de chaque côté, jamais au milieu.
+- Un livre dessiné a un geste par page, et huit pages de suite s'appellent « Debout ». La liste ajoute à chaque nom la parole ou
+  la phrase de sa page, telle que le livre l'écrit, en entier : une attestation ne se coupe pas. Ces livres sont en français.
+- Sous le doigt, la page ne bouge pas, même quand « Verset 4 » devient « Sourate An-Nâs, verset 5 ».
+
 ## Ce qui est repris de l'application
 
-La page du Coran, ses flèches, « Aller à », et les phrases d'une page qui n'arrive pas. Une phrase a été ajoutée pour
+La page du Coran, les pages de nos livres, leurs flèches, « Aller à », et les phrases d'une page qui n'arrive pas. Une phrase a été ajoutée pour
 l'enseignant qui ouvre une page hors du cours : « prévenez la direction ».

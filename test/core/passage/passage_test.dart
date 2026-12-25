@@ -103,13 +103,24 @@ void main() {
       expect(coran.place(const Borne(3)), isNull);
     });
 
-    test('le juz Amma en grands mots a les memes reperes', () {
-      expect(
-        SuiteDeReperes.de(LivreClasse.coran.ressourceId),
-        same(SuiteDeReperes.coran),
-      );
-      expect(editionDuJour(LivreClasse.coran), isNull);
-    });
+    test(
+      'le juz Amma en grands mots a les memes reperes, pour ses sourates',
+      () {
+        final SuiteDeReperes juz = SuiteDeReperes.de(
+          LivreClasse.coran.ressourceId,
+        )!;
+        expect(
+          <String?>[for (final (String? ou, int _) in juz.reperes) ou],
+          <String>['1', for (int s = 78; s <= 114; s++) '$s'],
+        );
+        expect(juz.longueur, 7 + 564);
+        expect(coran.reperes, containsAllInOrder(juz.reperes));
+        // Avant An-Naba', son dernier verset est celui d'Al-Fatiha.
+        expect(juz.a(juz.place(_v(78, 1))! - 1), _v(1, 7));
+        expect(juz.place(_v(77, 50)), isNull);
+        expect(editionDuJour(LivreClasse.coran), isNull);
+      },
+    );
 
     test('un passage va d une sourate a l autre, jamais a rebours', () {
       Passage p(Borne a, Borne b) =>

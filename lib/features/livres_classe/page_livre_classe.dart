@@ -76,7 +76,7 @@ class PageLivreClasse extends ConsumerWidget {
       key: contenuKey,
       container: true,
       label: lieuDeLaPage(ref, volet.partie, lu, version, page),
-      child: _PagePeinte(livre: lu, page: page),
+      child: PagePeinte(livre: lu, page: page),
     );
   }
 }
@@ -127,17 +127,21 @@ class PagePasArrivee extends ConsumerWidget {
 
 /// La page peinte, et ce qu'elle dit pour un lecteur d'ecran. Elle garde ses
 /// textes composes le temps d'etre a l'ecran.
-class _PagePeinte extends StatefulWidget {
-  const _PagePeinte({required this.livre, required this.page});
+class PagePeinte extends StatefulWidget {
+  /// Cree la page.
+  const PagePeinte({required this.livre, required this.page, super.key});
 
+  /// Le livre, deja lu.
   final LivreLu livre;
+
+  /// La page.
   final PageLue page;
 
   @override
-  State<_PagePeinte> createState() => _PagePeinteEtat();
+  State<PagePeinte> createState() => _PagePeinteEtat();
 }
 
-class _PagePeinteEtat extends State<_PagePeinte> {
+class _PagePeinteEtat extends State<PagePeinte> {
   final TextesPageLivre _textes = TextesPageLivre();
 
   bool _sombre = false;
@@ -154,7 +158,7 @@ class _PagePeinteEtat extends State<_PagePeinte> {
   }
 
   @override
-  void didUpdateWidget(_PagePeinte ancien) {
+  void didUpdateWidget(PagePeinte ancien) {
     super.didUpdateWidget(ancien);
     if (!identical(ancien.page, widget.page)) _textes.liberer();
   }
