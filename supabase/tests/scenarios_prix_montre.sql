@@ -171,9 +171,10 @@ SELECT essai.creer_eleve(10,1,'doit','ordinaire');
 SELECT essai.regler(10,'cs_m_10');
 CREATE FUNCTION pg_temp.s(n int, i int) RETURNS uuid LANGUAGE sql AS
 $$ SELECT ('ab00000'||i||'-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
+-- A 14 h UTC : jamais l'heure du vrai cours de la classe (9 h a Paris), deja pose quand le 2 ou le 3 du mois est a venir.
 INSERT INTO public.sessions(id, teacher_id, started_at, ended_at, status, groupe_id)
-SELECT pg_temp.s(n,i), essai.prof(n), essai.mois() + i * interval '1 day' + interval '8 hours',
-       essai.mois() + i * interval '1 day' + interval '9 hours', 'planned', essai.classe(n)
+SELECT pg_temp.s(n,i), essai.prof(n), essai.mois() + i * interval '1 day' + interval '14 hours',
+       essai.mois() + i * interval '1 day' + interval '15 hours', 'planned', essai.classe(n)
   FROM unnest(ARRAY[1,10]) n, generate_series(1,2) i;
 INSERT INTO public.session_participants(session_id, profile_id, role)
 SELECT pg_temp.s(n,i), essai.eleve(n), 'student'::public.participant_role FROM unnest(ARRAY[1,10]) n, generate_series(1,2) i
