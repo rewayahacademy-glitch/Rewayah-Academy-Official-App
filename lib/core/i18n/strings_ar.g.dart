@@ -7779,6 +7779,7 @@ class _Traductions$com$annonces$ar extends Traductions$com$annonces$fr {
 	@override String get introuvablePhrase => 'ربما سُحب من الفصل. عد إلى إشعاراتك.';
 	@override late final _Traductions$com$annonces$demo$ar demo = _Traductions$com$annonces$demo$ar._(_root);
 	@override String get titre => 'الإعلانات';
+	@override String get echec => 'تعذّر تحميل إعلانات الفصل';
 }
 
 // Path: admin.liensPromotion
@@ -15244,6 +15245,7 @@ class _Traductions$d1ter$messages$ar extends Traductions$d1ter$messages$fr {
 	@override String get introSoi => 'أرسلت إليكم الإدارة هذه الرسائل.';
 	@override String transmisLe({required Object date}) => 'أُرسلت في ⁨${date}⁩';
 	@override String get erreur => 'تعذّرت قراءة رسائل الأكاديمية: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة بعد لحظة.';
+	@override String get echec => 'تعذّر تحميل رسائل الأكاديمية';
 }
 
 // Path: d1ter.notifications

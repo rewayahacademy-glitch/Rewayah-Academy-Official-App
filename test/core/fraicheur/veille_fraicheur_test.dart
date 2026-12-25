@@ -22,6 +22,7 @@ import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
 import 'package:rewayah_academy/core/communications/visibilite_onglet.dart';
 import 'package:rewayah_academy/core/fraicheur/port_veille.dart';
 import 'package:rewayah_academy/core/fraicheur/veille_fraicheur.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/observabilite/supervision.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart'
     show historiqueSeancesProvider;
@@ -33,8 +34,13 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/session/source_session.dart';
 import 'package:rewayah_academy/core/suivi/ma_progression.dart'
     show maProgressionProvider;
+import 'package:rewayah_academy/core/suivi/port_messages_academie.dart';
+import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
+import 'package:rewayah_academy/features/com_annonces/port_annonces.dart';
 import 'package:rewayah_academy/features/foyer/foyer_page.dart'
     show classesMembreProvider;
+
+import '../../features/com_annonces/faux_annonces.dart';
 
 class _SourcePilotee implements SourceSession {
   _SourcePilotee(this.flux);
@@ -153,6 +159,31 @@ class _SeancesComptees implements PortSeancesFamille {
   @override
   Stream<SeanceFamille> suivre(String seanceId, {String? eleveId}) =>
       const Stream<SeanceFamille>.empty();
+}
+
+/// Compte les lectures des annonces d'une classe et des messages de
+/// l'academie.
+class _AnnoncesEtMessages extends FauxAnnonces implements PortMessagesAcademie {
+  int annonces = 0;
+  int messages = 0;
+
+  @override
+  Future<AnnoncesDeLaClasse> annoncesDeClasse(
+    String classeId, {
+    String? curseur,
+  }) {
+    annonces++;
+    return super.annoncesDeClasse(classeId, curseur: curseur);
+  }
+
+  @override
+  Future<PageCurseur<ResumeFamilleSignalement>> page({
+    String? eleveId,
+    String? curseur,
+  }) async {
+    messages++;
+    return const PageCurseur<ResumeFamilleSignalement>.vide();
+  }
 }
 
 /// L'accueil de l'eleve en Interface guidee, qui compte ses lectures.
@@ -318,6 +349,53 @@ void main() {
       expect((historiques, progressions), (h + 1, p + 1));
     },
   );
+
+  // Lues une fois, elles restaient figees : la notification menait a une liste
+  // sans ce qu'elle annoncait (25/12/2026).
+  test('une notification relit les annonces de la classe et les messages de '
+      'l academie', () async {
+    final _AnnoncesEtMessages source = _AnnoncesEtMessages();
+    final ProviderContainer app = ProviderContainer(
+      overrides: <Override>[
+        portVisibiliteProvider.overrideWithValue(visibilite),
+        sourceSessionProvider.overrideWithValue(_SourcePilotee(session)),
+        portVeilleProvider.overrideWithValue(veille),
+        serviceReseauProvider.overrideWithValue(reseau),
+        portAnnoncesProvider.overrideWithValue(source),
+        portMessagesAcademieProvider.overrideWithValue(source),
+      ],
+    );
+    addTearDown(app.dispose);
+    app
+      ..listen(sessionProvider, (_, _) {})
+      ..listen(veilleFraicheurProvider, (_, _) {});
+    final messages = messagesAcademieProvider((eleveId: 'e1', curseur: null));
+    final annonces = annoncesDeClasseProvider((classeId: 'c1', curseur: null));
+    await connecter('p1');
+    // Ouvertes, puis quittees.
+    app
+      ..listen(messages, (_, _) {}).close()
+      ..listen(annonces, (_, _) {}).close();
+    await pumpEventQueue();
+    expect((source.annonces, source.messages), (1, 1));
+
+    // Rouvertes sans rien de neuf : rien a relire.
+    app
+      ..listen(messages, (_, _) {}).close()
+      ..listen(annonces, (_, _) {}).close();
+    await pumpEventQueue();
+    expect((source.annonces, source.messages), (1, 1));
+
+    for (final StreamController<SignalVeille> ecoute in veille.ecoutes) {
+      ecoute.add(const ChangementTable('notifications'));
+    }
+    await pumpEventQueue();
+    app
+      ..listen(messages, (_, _) {})
+      ..listen(annonces, (_, _) {});
+    await pumpEventQueue();
+    expect((source.annonces, source.messages), (2, 2));
+  });
 
   // Appareil appaire : l'accueil de l'eleve en Interface guidee suit lui aussi
   // les classes et les seances.

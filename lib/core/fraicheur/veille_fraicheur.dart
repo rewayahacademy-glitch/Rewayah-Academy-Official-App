@@ -28,6 +28,8 @@ import '../../features/classe_tuteur/contexte_classe.dart'
     show contexteClasseProvider;
 import '../../features/classe_tuteur/planning_classe_page.dart'
     show planningClasseProvider;
+import '../../features/com_annonces/port_annonces.dart'
+    show annoncesDeClasseProvider;
 import '../../features/com_annonces/port_annonces_direction.dart'
     show mesAnnoncesProvider;
 import '../../features/com_messages/non_lus_messages.dart'
@@ -96,6 +98,7 @@ import '../seance_famille/port_seances_famille.dart';
 import '../session/session_controleur.dart';
 import '../session/session_state.dart';
 import '../suivi/ma_progression.dart' show maProgressionProvider;
+import '../suivi/port_messages_academie.dart' show messagesAcademieProvider;
 import '../suivi/service_suivi.dart';
 import '../tc_groupe/port_groupes.dart';
 import '../tc_horloge/port_horloge_seance.dart' show horlogeGroupeProvider;
@@ -171,6 +174,11 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     // La famille l'apprend de meme (`remplacement_pris`) : l'enseignant de la
     // seance se relit.
     (Ref ref) => ref.invalidate(seancesProvider),
+    // Une annonce de la classe et un message de l'academie arrivent par une
+    // notification : la liste ou elle mene se relit, meme deja ouverte une
+    // fois.
+    (Ref ref) => ref.invalidate(annoncesDeClasseProvider),
+    (Ref ref) => ref.invalidate(messagesAcademieProvider),
   ],
 };
 

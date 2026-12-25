@@ -14,14 +14,20 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/service_qualite.dart';
+import 'package:rewayah_academy/core/communications/modeles_communication.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/suivi/port_messages_academie.dart';
 import 'package:rewayah_academy/core/tc_observation/port_historique_observations.dart';
+import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/features/com_annonces/port_annonces.dart';
 import 'package:rewayah_academy/features/suivi_foyer/donnees_historique.dart';
 
+import '../features/com_annonces/faux_annonces.dart';
 import '../fixtures/tuteur/faux_observation.dart';
 import '../support/demo/mode_demonstration.dart';
 import '../support/listes_par_pages.dart';
@@ -168,6 +174,116 @@ FauxHistoriqueObservations _observations({bool arabe = false}) =>
       ],
     )..classes = <String, String>{'fermee': arabe ? 'الفجر' : 'Al-Fajr'};
 
+/// Huit annonces de la classe, la plus recente d'abord ; les deux premieres
+/// pas encore lues.
+FauxAnnonces _annonces({required bool arabe}) {
+  final String classe = DonneesDemo.classes[DonneesDemo.aichaId]!.groupeId;
+  final List<(String, String)> textes = arabe
+      ? const <(String, String)>[
+          ('حصة يوم السبت', 'تبدأ حصة يوم السبت في الساعة 10:00 بدل 11:00.'),
+          ('مراجعة سورة الملك', 'نراجع هذا الأسبوع سورة الملك من أولها.'),
+          ('المصحف المستعمل', 'أحضروا المصحف نفسه في كل حصة.'),
+          ('واجب الأسبوع', 'اقرأوا الصفحة 12 بصوت مسموع كل يوم.'),
+        ]
+      : const <(String, String)>[
+          (
+            'La séance de samedi',
+            'La séance de samedi commence à 10 h au lieu de 11 h.',
+          ),
+          (
+            'Révision de la sourate Al-Mulk',
+            'Cette semaine, nous révisons la sourate Al-Mulk depuis son début.',
+          ),
+          ('Le même Coran à chaque séance', 'Gardez le même Coran en main.'),
+          (
+            'À préparer cette semaine',
+            'Lisez la page 12 à voix haute, chaque jour.',
+          ),
+        ];
+  return FauxAnnonces(
+    parClasse: <String, List<AnnonceClasse>>{
+      classe: <AnnonceClasse>[
+        for (int i = 0; i < 8; i++)
+          AnnonceClasse(
+            id: 'an$i',
+            titre: textes[i % 4].$1,
+            texte: textes[i % 4].$2,
+            publieeLe: DateTime.now()
+                .subtract(Duration(days: 1 + i * 6, hours: 3))
+                .toUtc(),
+            classe: ObjetLie(
+              type: TypeObjetLie.classe,
+              id: classe,
+              libelle: arabe ? 'فصل النور' : 'Classe An-Nour',
+              destination: Routes.tuteurClasses,
+            ),
+            auteur: Participant(
+              id: 'p',
+              nomAffiche: arabe ? 'السيدة مريم' : 'Sayyida Maryam',
+              fonction: arabe ? 'معلمة الفصل' : 'Enseignante de la classe',
+            ),
+            niveau: NiveauAttention.aLire,
+            lue: i > 1,
+          ),
+      ],
+    },
+  );
+}
+
+/// Sept messages transmis par la direction sur l'enfant montre.
+class _Messages implements PortMessagesAcademie {
+  const _Messages({required this.arabe});
+
+  final bool arabe;
+
+  @override
+  Future<PageCurseur<ResumeFamilleSignalement>> page({
+    String? eleveId,
+    String? curseur,
+  }) async {
+    final List<(CategorieSignalement, String)> textes = arabe
+        ? const <(CategorieSignalement, String)>[
+            (
+              CategorieSignalement.pedagogique,
+              'تقرأ عائشة بثقة أكبر. راجعوا معها الصفحة 14 قبل الحصة القادمة.',
+            ),
+            (
+              CategorieSignalement.presence,
+              'وصلت عائشة متأخرة في آخر حصتين. الدخول إلى الفصل يفتح قبل '
+                  'الموعد بعشر دقائق.',
+            ),
+          ]
+        : const <(CategorieSignalement, String)>[
+            (
+              CategorieSignalement.pedagogique,
+              'Aïcha lit avec plus d\'assurance. Relisez avec elle la page 14 '
+                  'avant la prochaine séance.',
+            ),
+            (
+              CategorieSignalement.presence,
+              'Aïcha est arrivée en retard aux deux dernières séances. La '
+                  'salle ouvre dix minutes avant l\'heure.',
+            ),
+          ];
+    return PageCurseur<ResumeFamilleSignalement>.enMemoire(
+      <ResumeFamilleSignalement>[
+        for (int i = 0; i < 7; i++)
+          ResumeFamilleSignalement(
+            concernId: 'm$i',
+            categorie: textes[i % 2].$1,
+            message: textes[i % 2].$2,
+            transmisA: CibleTransmission.tuteurDuMineur,
+            transmisLeUtc: DateTime.now()
+                .subtract(Duration(days: 2 + i * 9))
+                .toUtc(),
+          ),
+      ],
+      curseur: curseur,
+      taille: 3,
+    );
+  }
+}
+
 void main() {
   group('Listes par pages', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -233,6 +349,48 @@ void main() {
           ],
         );
         await _png(tester, 'observations_$nom');
+      });
+    }
+
+    for (final (String nom, Size taille, AppLocale langue)
+        in <(String, Size, AppLocale)>[
+          ('390_fr', const Size(390, 2000), AppLocale.fr),
+          ('390_ar', const Size(390, 2000), AppLocale.ar),
+          ('1440_fr', const Size(1440, 1500), AppLocale.fr),
+        ]) {
+      testWidgets('annonces $nom', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          surchargesDemoTuteur(environnement: 'staging'),
+          route: Routes.classePour(
+            DonneesDemo.classes[DonneesDemo.aichaId]!.groupeId,
+            eleveId: DonneesDemo.aichaId,
+          ),
+          taille: taille,
+          langue: langue,
+          plus: <Override>[
+            portAnnoncesProvider.overrideWithValue(
+              _annonces(arabe: langue == AppLocale.ar),
+            ),
+          ],
+        );
+        await _png(tester, 'annonces_$nom');
+      });
+
+      testWidgets('messages $nom', (WidgetTester tester) async {
+        await _monter(
+          tester,
+          surchargesDemoTuteur(environnement: 'staging'),
+          route: Routes.tuteurSuivi,
+          taille: taille,
+          langue: langue,
+          plus: <Override>[
+            portMessagesAcademieProvider.overrideWithValue(
+              _Messages(arabe: langue == AppLocale.ar),
+            ),
+          ],
+        );
+        await _png(tester, 'messages_$nom');
       });
     }
 

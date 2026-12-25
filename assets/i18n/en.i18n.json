@@ -16400,7 +16400,8 @@
           "controleurReponse": "Administration's reply to your report"
         }
       },
-      "titre": "Announcements"
+      "titre": "Announcements",
+      "echec": "The class announcements could not be loaded"
     }
   },
   "comptable": {
@@ -18695,7 +18696,8 @@
       "intro": "The management has passed on these messages about {prenom}.",
       "introSoi": "The management has passed on these messages to you.",
       "transmisLe": "Passed on on {date}",
-      "erreur": "The academy messages could not be read: the request may not have reached Rewayah. Try again in a moment."
+      "erreur": "The academy messages could not be read: the request may not have reached Rewayah. Try again in a moment.",
+      "echec": "The academy messages could not be loaded"
     },
     "notifications": {
       "message": "\u2066@:commun.staff.designation\u2069 has written to you.",

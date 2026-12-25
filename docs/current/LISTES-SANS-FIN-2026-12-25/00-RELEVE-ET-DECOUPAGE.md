@@ -42,8 +42,8 @@ les lignes reçues.
 | :--- | :--- | :--- | :--- | :-: |
 | Famille, élève, adulte | Historique des cours | Sans fin par paquets, puis coupe à 200 ; écrit, à mettre en ligne | `suivi_foyer/cours_du_mois.dart` | 11, 12 |
 | Famille | Observations | S'arrêtait à 200 visites sans le dire, et « Période » ne cherchait que dans ces 200 ; écrit, à mettre en ligne | `suivi_foyer/observations_page.dart`, `mes_observations_page` | 3 |
-| Famille | Messages de l'académie | Coupe muette à 20, compteur compris | `carte_messages_academie.dart`, `messages_academie_supabase.dart` | 4 |
-| Famille, élève, enseignant | Annonces de la classe | Sans fin | `com_annonces/annonces_de_classe.dart`, `com_annonces_de_classe` | 4 |
+| Famille, élève adulte | Messages de l'académie | S'arrêtait à 20 sans le dire, compteur compris ; écrit, à mettre en ligne | `suivi_foyer/carte_messages_academie.dart`, `messages_academie_page` | 4 |
+| Famille, élève, enseignant | Annonces de la classe | Sans fin ; écrit, à mettre en ligne | `com_annonces/annonces_de_classe.dart`, `com_annonces_classe_page` | 4 |
 | Enseignant | « À terminer » | Tout d'un coup, aucun total. La coupe des points à 200 est retirée par le point 7 | `journee/journee_page.dart`, `points_seance_a_faire`, `mes_rapports_en_attente` | 5 |
 | Direction | Courriels | Coupe muette à 100 | `admin_courriels/courriels_page.dart`, `admin_courriels_lister` | 6 |
 | Direction | Qualité | Tout était demandé, la plus ancienne d'abord : au-delà de 1 000 lignes, les plus récentes auraient manqué ; écrit, à mettre en ligne | `admin_pedagogie_qualite/qualite_page.dart`, `qualite_page` | 7 |
@@ -93,7 +93,7 @@ contrôle renforcé ; puis 8, 9 et 10 (pilote, 25/12).
 | 1 | La règle vaut pour tous les rôles ; un essai refuse une nouvelle lecture sans page suivante. Il tombe sur l'ancienne page Historique ; ce qu'il ne voit pas encore est écrit plus bas (« Le contrôle ») | Règle relue ; contrôle renforcé, à relire |
 | 2 | La lecture d'un mois et le nombre de cours par enfant, côté serveur (398920) ; les vues lentes corrigées (398910). Aucun effet à l'écran, sinon la vitesse | Écrit et essayé, à installer : 398920 avec l'application, 398910 seule, à une heure calme (`01-PROTECTION-DES-VUES.md`) |
 | 3 | Observations de la famille : vingt séances à la fois, les filtres cherchent partout, les nombres sont ceux du serveur | Écrit et essayé, à mettre en ligne : installer 398945 avant l'application |
-| 4 | Annonces de la classe, puis messages de l'académie | À faire |
+| 4 | Annonces de la classe et messages de l'académie : trois à la fois, avec le nombre de tous | Écrit et essayé, à mettre en ligne : installer 398955 avant l'application |
 | 5 | « À terminer » de l'enseignant | À faire |
 | 6 | Courriels de la direction | À faire |
 | 7 | Une seule règle pour la paie, « À terminer », Qualité et le tableau de bord ; Qualité vingt lignes à la fois, la plus récente d'abord | Écrit et essayé, à mettre en ligne : installer 398930, puis 398935 et 398940, avant l'application |
@@ -160,6 +160,24 @@ fois pour toutes les listes : les points 3 à 10 s'en servent. Images : `docs/cu
 - Scénario : `supabase/tests/scenarios_observations_par_pages.sql`, 27 contrôles ; neuf fautes posées exprès sont refusées.
 
 Au 25/12/2026, aucune visite n'est encore enregistrée en production : rien à y vérifier avant la première.
+
+## Point 4 : les annonces de la classe et les messages de l'académie
+
+Les deux sont une section au milieu d'une autre page (la classe, l'Historique) : trois à la fois, puis « 1-3 sur 8 » et les
+flèches. La page qui les porte ne s'allonge plus annonce après annonce.
+
+- **Messages** : l'écran en lisait 20 et son compteur s'arrêtait à 20. Il dit le nombre de tous, et mène au dernier.
+- **Une annonce ou un message qui arrive se voit** quand on ouvre sa notification. La liste déjà lue une fois restait figée
+  jusqu'à la relance de l'application.
+- **Un adulte qui suit aussi ses enfants** ne lit sur sa page à lui que les messages qui le concernent ; ceux de ses enfants s'y
+  mêlaient, sans leur nom. Ils restent dans l'Historique, enfant par enfant.
+- **Le temps**, avec 20 000 messages et 20 000 annonces dans l'académie : l'adulte 354 ms, puis 0,5 ; un enfant 1 ms ; une
+  classe 3 ms.
+- **Le droit de lire n'a pas changé** : celui des annonces (`private.com_lit_classe`) et celui de la vue `concern_famille_v`,
+  qui ne rend ni la note interne ni la sécurité d'un enfant.
+- **La page tournée se lit depuis le haut de l'écran**, même quand la section commence plus bas (`ListeParPages`).
+- Scénario : `supabase/tests/scenarios_annonces_et_messages_par_pages.sql`, 21 contrôles. Quinze fautes posées dans la base et
+  onze dans l'écran, toutes refusées.
 
 ## Points 11 et 12 : le calendrier des cours
 

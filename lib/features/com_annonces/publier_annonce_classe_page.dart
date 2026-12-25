@@ -67,8 +67,9 @@ class PublierAnnonceClassePage extends ConsumerWidget {
     }
 
     final String titre = t.com.socle.navigation.provisoire.publierAnnonceTitre;
+    // Ce que la personne peut faire dans cette Classe.
     final AsyncValue<AnnoncesDeLaClasse> classe = ref.watch(
-      annoncesDeClasseProvider(groupeId),
+      annoncesDeClasseProvider((classeId: groupeId, curseur: null)),
     );
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
     final p = t.com.annonces.publieur;
@@ -96,8 +97,7 @@ class PublierAnnonceClassePage extends ConsumerWidget {
             : VueEtatCommunication.depuisErreur(
                 erreur,
                 horsLigne: horsLigne,
-                onReessayer: () =>
-                    ref.invalidate(annoncesDeClasseProvider(groupeId)),
+                onReessayer: () => ref.invalidate(annoncesDeClasseProvider),
                 sousBandeau: true,
               ),
       );
@@ -136,7 +136,7 @@ class PublierAnnonceClassePage extends ConsumerWidget {
             horloge: horloge,
             onQuitter: retour,
             onConfirmee: (AnnonceConfirmee _) =>
-                ref.invalidate(annoncesDeClasseProvider(groupeId)),
+                ref.invalidate(annoncesDeClasseProvider),
           ),
     );
   }

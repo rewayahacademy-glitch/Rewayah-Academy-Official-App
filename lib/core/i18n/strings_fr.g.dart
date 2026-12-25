@@ -28683,6 +28683,9 @@ class Traductions$com$annonces$fr {
 
 	/// fr: 'Annonces'
 	String get titre => 'Annonces';
+
+	/// fr: 'Les annonces de la classe n'ont pas pu être chargées'
+	String get echec => 'Les annonces de la classe n\'ont pas pu être chargées';
 }
 
 // Path: comptable.nav
@@ -31125,6 +31128,9 @@ class Traductions$d1ter$messages$fr {
 
 	/// fr: 'Les messages de l'académie n'ont pas pu être lus : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
 	String get erreur => 'Les messages de l\'académie n\'ont pas pu être lus : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
+
+	/// fr: 'Les messages de l'académie n'ont pas pu être chargés'
+	String get echec => 'Les messages de l\'académie n\'ont pas pu être chargés';
 }
 
 // Path: d1ter.notifications

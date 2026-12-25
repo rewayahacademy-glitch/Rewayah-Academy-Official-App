@@ -171,7 +171,7 @@ Les cartes coûtent deux lignes visibles à 1440 et une à 1366 : c'est le prix 
 
 **Source : directeur, 25/12/2026, mot pour mot**, sur la page Historique de la famille : « la forme de cette page-là est une bombe à retardement parce qu'elle ne se finit jamais. Les éléments s'entassent, séance après séance. […] après 1 mois ou 2, on devra scroller des dizaines de pages parce que tu n'ajoutes pas la pagination. Et c'est presque partout sur cette interface. »
 
-1. **Tout ce qui s'accumule se lit page par page**, chez la famille et l'élève comme à la direction : 20 lignes, `PiedDeListe` (« 1-20 sur 156 ») ou « Voir plus » quand on remonte une conversation. La page suivante se demande au serveur ; on ne charge pas tout pour n'en montrer que 20.
+1. **Tout ce qui s'accumule se lit page par page**, chez la famille et l'élève comme à la direction : 20 lignes, `PiedDeListe` (« 1-20 sur 156 ») ou « Voir plus » quand on remonte une conversation. La page suivante se demande au serveur ; on ne charge pas tout pour n'en montrer que 20. **Une liste posée au milieu d'une autre page** (les annonces d'une classe, les messages de l'académie) montre trois lignes à la fois, avec le même pied : ce qui la suit reste à portée.
 2. **Aucune coupe muette.** Une lecture qui s'arrête à 50, 100 ou 200 le dit et mène au reste. Une recherche ou une période s'applique à toute la liste, côté serveur, jamais aux seules lignes déjà reçues.
 3. **Un nombre affiché vient du serveur**, jamais des lignes reçues : au-delà d'une page, elles comptent faux.
 4. **Le serveur ne vérifie que ce qu'il rend.** Le temps de lecture dépend de la personne et de la page demandée, pas de la taille de l'académie. Un droit se demande une fois par lecture, dans `( SELECT … )`, jamais à chaque ligne.
@@ -181,7 +181,7 @@ Les cartes coûtent deux lignes visibles à 1440 et une à 1366 : c'est le prix 
 
 **Contrôle automatique** : `test/garde/listes_bornees_test.dart`. Une lecture sans page suivante doit avoir sa ligne dans `tool/listes_bornees.txt`, qui dit pourquoi elle ne peut pas grandir, ou ce que la personne ne voit pas. Sont vus : un nombre fixe (`.limit(100)`, `p_limite`, `p_taille`), des bornes fixes (`.range(0, 199)`), une lecture qui rassemble tous ses paquets (`lireParPages`), une table ou une fonction à lignes lue sans aucune limite, et toute fonction du serveur écrite depuis le 25/12/2026 qui s'arrête à un nombre fixe ou n'a pas de limite. Passé sur l'ancienne page Historique, celle que le directeur a critiquée, il tombe sur ses deux lectures.
 
-Les listes à corriger y sont comptées comme dettes : 36, un nombre qui ne fait que baisser. **Ce que le contrôle ne voit toujours pas** : une fonction du serveur d'avant le 25/12/2026, quand l'application l'appelle sans dire qu'elle rend une liste, et un nombre calculé sur les lignes reçues. Un contrôle vert ne prouve donc pas que toutes les listes ont une fin ; le relevé des listes connues : `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`.
+Les listes à corriger y sont comptées comme dettes : 36 le 25/12/2026, un nombre qui ne fait que baisser. **Ce que le contrôle ne voit toujours pas** : une fonction du serveur d'avant le 25/12/2026, quand l'application l'appelle sans dire qu'elle rend une liste, et un nombre calculé sur les lignes reçues. Un contrôle vert ne prouve donc pas que toutes les listes ont une fin ; le relevé des listes connues : `LISTES-SANS-FIN-2026-12-25/00-RELEVE-ET-DECOUPAGE.md`.
 
 ## 6. Limites serveur (frontend seulement : non corrigées)
 

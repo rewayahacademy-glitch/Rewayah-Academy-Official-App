@@ -8,18 +8,8 @@ import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/widgets/pied_de_liste.dart';
 
 /// La page de [toutes] qui suit [curseur].
-PageCurseur<T> pageDe<T>(List<T> toutes, {String? curseur, int taille = 20}) {
-  final int debut = curseur == null ? 0 : int.parse(curseur);
-  final int fin = debut + taille < toutes.length
-      ? debut + taille
-      : toutes.length;
-  return PageCurseur<T>(
-    lignes: debut >= toutes.length ? <T>[] : toutes.sublist(debut, fin),
-    total: toutes.length,
-    suivant: fin < toutes.length ? '$fin' : null,
-    taille: taille,
-  );
-}
+PageCurseur<T> pageDe<T>(List<T> toutes, {String? curseur, int taille = 20}) =>
+    PageCurseur<T>.enMemoire(toutes, curseur: curseur, taille: taille);
 
 /// Le pied de la liste montree.
 Finder get piedDeListe => find.byKey(PiedDeListe.cle);

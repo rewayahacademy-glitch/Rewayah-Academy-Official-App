@@ -1,17 +1,15 @@
-// L'adaptateur Supabase des messages de l'academie, sur la vue
-// `concern_famille_v` (migration 20261107200000, lecture seule). La RLS et le
-// filtre de la vue decident ; l'adaptateur ne fait que lire.
+// L'adaptateur Supabase des messages de l'academie, sur `messages_academie_page`
+// (migration 20261226398955, lecture seule), qui tourne les pages de la vue
+// `concern_famille_v`. La vue decide qui lit quoi et ne porte aucune note
+// interne ; l'adaptateur ne fait que lire.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../gestion_eleves/page_curseur.dart';
 import '../tc_parcours/student_concern.dart';
 import 'port_messages_academie.dart';
 
-/// Les colonnes lues : jamais une colonne de note interne (la vue n'en a pas).
-const String colonnesMessagesAcademie =
-    'id, categorie, family_summary, transmis_le, transmis_a';
-
-/// Lit les lignes de la vue. Pure, pour les tests ; une ligne illisible
+/// Lit les lignes d'une page. Pure, pour les tests ; une ligne illisible
 /// (categorie inconnue, message vide, securite d'un enfant) est ecartee,
 /// jamais completee.
 List<ResumeFamilleSignalement> messagesAcademieDepuisJson(Object? lignes) =>
@@ -41,15 +39,26 @@ class MessagesAcademieSupabase implements PortMessagesAcademie {
   final SupabaseClient _client;
 
   @override
-  Future<List<ResumeFamilleSignalement>> pourEleve(String? eleveId) async {
-    final PostgrestFilterBuilder<List<Map<String, dynamic>>> requete = _client
-        .from('concern_famille_v')
-        .select(colonnesMessagesAcademie);
-    final String? id = eleveId;
-    return messagesAcademieDepuisJson(
-      await (id == null ? requete : requete.eq('student_id', id))
-          .order('transmis_le', ascending: false)
-          .limit(20),
+  Future<PageCurseur<ResumeFamilleSignalement>> page({
+    String? eleveId,
+    String? curseur,
+  }) async {
+    final PageCurseur<Map<String, Object?>> lue =
+        PageCurseur<Map<String, Object?>>.depuisJson(
+          await _client.rpc<Object?>(
+            'messages_academie_page',
+            params: <String, Object?>{
+              'p_eleve_id': eleveId,
+              'p_curseur': curseur,
+            },
+          ),
+          (Map<String, Object?> l) => l,
+        );
+    return PageCurseur<ResumeFamilleSignalement>(
+      lignes: messagesAcademieDepuisJson(lue.lignes),
+      total: lue.total,
+      suivant: lue.suivant,
+      taille: lue.taille,
     );
   }
 }

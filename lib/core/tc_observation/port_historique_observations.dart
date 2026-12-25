@@ -196,13 +196,17 @@ class PageObservations extends PageCurseur<ObservationsSeance> {
             !(demande.depuis?.isAfter(o.premiereEntreeUtc) ?? false))
           o,
     ];
-    final int debut = curseur == null ? 0 : int.parse(curseur);
-    final int fin = debut + taille;
+    final PageCurseur<ObservationsSeance> page =
+        PageCurseur<ObservationsSeance>.enMemoire(
+          retenues,
+          curseur: curseur,
+          taille: taille,
+        );
     return PageObservations(
-      lignes: retenues.skip(debut).take(taille).toList(),
-      total: retenues.length,
-      suivant: fin < retenues.length ? '$fin' : null,
-      taille: taille,
+      lignes: page.lignes,
+      total: page.total,
+      suivant: page.suivant,
+      taille: page.taille,
       classes: <String, String>{
         for (final ObservationsSeance o in siennes)
           if ((o.groupeId, o.classe) case (final String id, final String nom))

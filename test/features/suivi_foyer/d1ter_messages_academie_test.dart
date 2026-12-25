@@ -1,59 +1,100 @@
 // La carte « Messages de l'académie », sur ports fictifs.
 //
 // Ce que le test prouve :
-// - l'adaptateur lit la vue et ecarte une ligne illisible, un message vide et
-// toute securite d'un enfant, meme si le serveur la rendait ;
+// - l'adaptateur demande une page au serveur et ecarte une ligne illisible, un
+// message vide et toute securite d'un enfant, meme si le serveur la rendait ;
 // - la carte n'est posee qu'avec au moins un message : rien sans port, rien
 // sans message, et jamais en Interface guidee ;
 // - elle dit, pour le tuteur, « Messages de l'académie sur <prénom> », la
 // nature, la date et le message ; pour l'eleve adulte, « Messages de l'académie
 // » ; jamais la note interne (le modele ne la porte pas) ;
+// - trois messages a la fois, avec le nombre de tous : ni liste sans fin, ni
+// coupe a vingt (directeur, 25/12/2026) ;
 // - une lecture en echec le dit, avec « Réessayer » ;
 // - la notification dit le prenom, jamais le message ;
 // - 320 px a 200 % et 1440 px en sombre, sans debordement.
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_notifications.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/suivi/messages_academie_supabase.dart';
 import 'package:rewayah_academy/core/suivi/port_messages_academie.dart';
 import 'package:rewayah_academy/core/tc_parcours/libelles_parcours.dart';
 import 'package:rewayah_academy/core/tc_parcours/student_concern.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/section_header.dart';
 import 'package:rewayah_academy/features/notifications/contenu_notification.dart';
 import 'package:rewayah_academy/features/suivi_foyer/carte_messages_academie.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
-ResumeFamilleSignalement _message() => ResumeFamilleSignalement(
-  concernId: 'c-1',
+import '../../support/listes_par_pages.dart'
+    show pageSuivante, piedDeListe, trancheMontree;
+
+ResumeFamilleSignalement _message({
+  String id = 'c-1',
+  String message = 'Yasmine gagnerait a relire la sourate avant le cours.',
+}) => ResumeFamilleSignalement(
+  concernId: id,
   categorie: CategorieSignalement.pedagogique,
-  message: 'Yasmine gagnerait a relire la sourate avant le cours.',
+  message: message,
   transmisA: CibleTransmission.tuteurDuMineur,
   transmisLeUtc: DateTime.utc(2030, 1, 9, 12),
 );
 
+/// [n] messages sur [prenom], numerotes.
+List<ResumeFamilleSignalement> _messages(int n, String prenom) =>
+    <ResumeFamilleSignalement>[
+      for (int i = 1; i <= n; i++)
+        _message(id: '$prenom-$i', message: '$prenom $i.'),
+    ];
+
 class _Messages implements PortMessagesAcademie {
-  _Messages({this.messages, this.echec = false});
+  _Messages({
+    this.messages,
+    this.parEleve = const <String, List<ResumeFamilleSignalement>>{},
+    this.echec = false,
+  });
 
   final List<ResumeFamilleSignalement>? messages;
+  final Map<String, List<ResumeFamilleSignalement>> parEleve;
   final bool echec;
-  final List<String?> lectures = <String?>[];
+
+  /// Chaque page demandee.
+  final List<(String?, String?)> lectures = <(String?, String?)>[];
 
   @override
-  Future<List<ResumeFamilleSignalement>> pourEleve(String? eleveId) async {
-    lectures.add(eleveId);
+  Future<PageCurseur<ResumeFamilleSignalement>> page({
+    String? eleveId,
+    String? curseur,
+  }) async {
+    lectures.add((eleveId, curseur));
     if (echec) throw StateError('lecture');
-    return messages ?? <ResumeFamilleSignalement>[_message()];
+    return PageCurseur<ResumeFamilleSignalement>.enMemoire(
+      parEleve[eleveId] ?? messages ?? <ResumeFamilleSignalement>[_message()],
+      curseur: curseur,
+      taille: 3,
+    );
   }
 }
+
+/// Les messages a l'ecran.
+Finder _ligne(String id) =>
+    find.byKey(ValueKey<String>('message-academie-$id'));
 
 Future<void> _monter(
   WidgetTester tester, {
   PortMessagesAcademie? port,
+  String eleveId = 'e-1',
   String? prenom = 'Yasmine',
   InterfaceMode mode = InterfaceMode.standard,
   Size taille = const Size(1440, 2000),
@@ -79,7 +120,7 @@ Future<void> _monter(
           ),
           home: Scaffold(
             body: SingleChildScrollView(
-              child: CarteMessagesAcademie(eleveId: 'e-1', prenom: prenom),
+              child: CarteMessagesAcademie(eleveId: eleveId, prenom: prenom),
             ),
           ),
         ),
@@ -126,19 +167,57 @@ void main() {
       expect(messagesAcademieDepuisJson(null), isEmpty);
     });
 
-    test('ne lit aucune colonne de note interne', () {
-      expect(colonnesMessagesAcademie, isNot(contains('internal')));
-      expect(
-        colonnesMessagesAcademie.split(',').map((String c) => c.trim()),
-        <String>[
-          'id',
-          'categorie',
-          'family_summary',
-          'transmis_le',
-          'transmis_a',
-        ],
-      );
-    });
+    test(
+      'demande une page au serveur, et rend son total et sa suite',
+      () async {
+        final List<http.Request> requetes = <http.Request>[];
+        final PortMessagesAcademie port = MessagesAcademieSupabase(
+          SupabaseClient(
+            'https://exemple.supabase.co',
+            'cle-anonyme',
+            httpClient: MockClient((http.Request r) async {
+              requetes.add(r);
+              return http.Response(
+                jsonEncode(<String, Object?>{
+                  'lignes': <Object?>[
+                    <String, Object?>{
+                      'id': 'c-1',
+                      'categorie': 'presence',
+                      'family_summary': 'Un message',
+                      'transmis_le': '2030-01-09T12:00:00+00:00',
+                      'transmis_a': 'tuteur_du_mineur',
+                    },
+                  ],
+                  'total': 25,
+                  'suivant': 'la-suite',
+                  'taille': 3,
+                }),
+                200,
+                headers: <String, String>{'content-type': 'application/json'},
+                request: r,
+              );
+            }),
+          ),
+        );
+        final PageCurseur<ResumeFamilleSignalement> page = await port.page(
+          eleveId: 'e-1',
+        );
+        expect(page.lignes.single.message, 'Un message');
+        expect((page.total, page.suivant, page.taille), (25, 'la-suite', 3));
+        await port.page(curseur: page.suivant);
+        expect(
+          <String>{for (final http.Request r in requetes) r.url.path},
+          <String>{'/rest/v1/rpc/messages_academie_page'},
+        );
+        expect(
+          <Object?>[for (final http.Request r in requetes) jsonDecode(r.body)],
+          <Object?>[
+            <String, Object?>{'p_eleve_id': 'e-1', 'p_curseur': null},
+            <String, Object?>{'p_eleve_id': null, 'p_curseur': 'la-suite'},
+          ],
+        );
+      },
+    );
   });
 
   group('carte', () {
@@ -188,6 +267,68 @@ void main() {
       );
       expect(find.textContaining('relire la sourate'), findsOneWidget);
       expect(find.textContaining('Transmis le'), findsOneWidget);
+    });
+
+    // LISTES-SANS-FIN, point 4 : vingt lus sans le dire, et le nombre
+    // s'arretait a vingt.
+    testWidgets('vingt-cinq messages : trois a la fois, jusqu au dernier', (
+      WidgetTester tester,
+    ) async {
+      final _Messages port = _Messages(messages: _messages(25, 'Yasmine'));
+      await _monter(tester, port: port);
+      expect(
+        tester.widget<SectionHeader>(find.byType(SectionHeader)).compteur,
+        25,
+      );
+      expect(_ligne('Yasmine-3'), findsOneWidget);
+      expect(_ligne('Yasmine-4'), findsNothing);
+      expect(trancheMontree(tester), '1-3 sur 25');
+      final double hauteur = tester
+          .getSize(find.byType(CarteMessagesAcademie))
+          .height;
+      for (int page = 2; page <= 9; page++) {
+        await tester.tap(pageSuivante);
+        await tester.pumpAndSettle();
+      }
+      expect(_ligne('Yasmine-25'), findsOneWidget);
+      expect(_ligne('Yasmine-24'), findsNothing);
+      expect(trancheMontree(tester), '25-25 sur 25');
+      expect(pageSuivante, findsNothing);
+      expect(
+        tester.getSize(find.byType(CarteMessagesAcademie)).height,
+        lessThanOrEqualTo(hauteur),
+      );
+    });
+
+    testWidgets('trois messages : tous, sans pied', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, port: _Messages(messages: _messages(3, 'Yasmine')));
+      expect(_ligne('Yasmine-3'), findsOneWidget);
+      expect(piedDeListe, findsNothing);
+    });
+
+    testWidgets('un autre enfant : ses messages, depuis le premier', (
+      WidgetTester tester,
+    ) async {
+      final _Messages port = _Messages(
+        parEleve: <String, List<ResumeFamilleSignalement>>{
+          'e-1': _messages(7, 'Yasmine'),
+          'e-2': _messages(4, 'Omar'),
+        },
+      );
+      // Les deux enfants deja lus : le second s'affiche sans attendre.
+      await _monter(tester, port: port, eleveId: 'e-2', prenom: 'Omar');
+      await _monter(tester, port: port);
+      await tester.tap(pageSuivante);
+      await tester.pumpAndSettle();
+      expect(_ligne('Yasmine-4'), findsOneWidget);
+      await _monter(tester, port: port, eleveId: 'e-2', prenom: 'Omar');
+      await tester.pumpAndSettle();
+      expect(find.text(m.titre(prenom: 'Omar')), findsOneWidget);
+      expect(_ligne('Omar-1'), findsOneWidget);
+      expect(find.textContaining('Yasmine'), findsNothing);
+      expect(trancheMontree(tester), '1-3 sur 4');
     });
 
     testWidgets('l eleve adulte lit « Messages de l académie »', (

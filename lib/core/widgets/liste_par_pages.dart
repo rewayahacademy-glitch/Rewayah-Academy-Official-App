@@ -102,7 +102,8 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
   }
 
   /// L'ecran revient au debut de la liste ; jusqu'en haut de la page quand la
-  /// liste y commence.
+  /// liste commence dans la premiere moitie de l'ecran. Une section posee plus
+  /// bas (les annonces d'une classe) y serait sinon ramenee sous le pouce.
   void _remonter() {
     if (!mounted) return;
     final RenderObject? boite = context.findRenderObject();
@@ -112,7 +113,9 @@ class _ListeParPagesEtat<P extends PageCurseur<Object?>>
         .getOffsetToReveal(boite, 0)
         .offset;
     if (debut >= page.pixels) return;
-    page.jumpTo(debut < page.viewportDimension ? page.minScrollExtent : debut);
+    page.jumpTo(
+      debut <= page.viewportDimension / 2 ? page.minScrollExtent : debut,
+    );
   }
 
   @override

@@ -172,6 +172,24 @@ void main() {
     expect(tester.getTopLeft(find.text('Total 45')).dy, 0);
   });
 
+  testWidgets('au milieu d une page : la suite se lit depuis le haut de '
+      'l ecran, jamais depuis son bas', (WidgetTester tester) async {
+    // L'ecran fait 600 : la liste commence a 500, puis a 200.
+    _serveur = _Serveur(<String, List<String>>{'a': _lignes(45)});
+    await _monter(tester, avant: 500);
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Total 45')).dy, 0);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _monter(tester, avant: 200);
+    await _toucher(tester, pageSuivante);
+    await tester.pumpAndSettle();
+    expect(find.text('Le haut'), findsOneWidget);
+    expect(_defileur(tester).pixels, 0, reason: 'le haut de page se voit');
+    expect(tester.getTopLeft(find.text('Total 45')).dy, 200);
+  });
+
   testWidgets('un echec garde la place : relire, ou revenir', (
     WidgetTester tester,
   ) async {

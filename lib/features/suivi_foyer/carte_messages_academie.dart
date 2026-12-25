@@ -8,13 +8,15 @@
 /// l'exclut). La carte n'est posee que s'il y a au moins un message ; jamais en
 /// Interface guidee (le resume est ecrit pour la famille, pas pour l'enfant) ;
 /// jamais sans port. Une lecture en echec le dit, avec « Reessayer » (K-59) ;
-/// pendant la lecture, rien ne bouge la page.
+/// pendant la lecture, rien ne bouge la page. Trois messages a la fois, avec le
+/// pied des listes : l'Historique ne s'allonge pas message apres message.
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/suivi/port_messages_academie.dart';
 import '../../core/tc_parcours/libelles_parcours.dart';
@@ -23,8 +25,10 @@ import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/etat_systeme.dart';
+import '../../core/widgets/liste_par_pages.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/setting_row.dart';
+import '../../core/widgets/skeleton.dart';
 import 'filtres_historique.dart' show dateLongueHistorique;
 
 /// La carte, ou rien.
@@ -45,8 +49,8 @@ class CarteMessagesAcademie extends ConsumerWidget {
     if (AppMetriques.of(context).estEnfant) return const SizedBox.shrink();
     final m = t.d1ter.messages;
     final TextTheme textes = Theme.of(context).textTheme;
-    final AsyncValue<List<ResumeFamilleSignalement>?> lecture = ref.watch(
-      messagesAcademieProvider(eleveId),
+    final AsyncValue<PageCurseur<ResumeFamilleSignalement>> lecture = ref.watch(
+      messagesAcademieProvider((eleveId: eleveId, curseur: null)),
     );
     if (lecture.hasError && !lecture.hasValue) {
       return Padding(
@@ -55,46 +59,58 @@ class CarteMessagesAcademie extends ConsumerWidget {
           key: const ValueKey<String>('messages-academie-erreur'),
           nature: NatureEtat.echecServeur,
           phrase: m.erreur,
-          onAction: () => ref.invalidate(messagesAcademieProvider(eleveId)),
+          onAction: () => ref.invalidate(messagesAcademieProvider),
         ),
       );
     }
-    final List<ResumeFamilleSignalement> messages =
-        lecture.value ?? const <ResumeFamilleSignalement>[];
-    if (messages.isEmpty) return const SizedBox.shrink();
+    final PageCurseur<ResumeFamilleSignalement>? premiere = lecture.value;
+    if (premiere == null || premiere.lignes.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final String? p = prenom;
     return Padding(
+      key: const ValueKey<String>('messages-academie'),
       padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-      child: Column(
-        key: const ValueKey<String>('messages-academie'),
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          SectionHeader(
-            titre: p == null ? m.titreSoi : m.titre(prenom: p),
-            compteur: messages.length,
-          ),
-          Ecart.vXs,
-          TexteSansCoupure(
-            p == null ? m.introSoi : m.intro(prenom: p),
-            style: textes.bodyMedium,
-          ),
-          Ecart.vMd,
-          CarteLignes(
-            lignes: <Widget>[
-              for (final ResumeFamilleSignalement r in messages)
-                SettingRow(
-                  key: ValueKey<String>('message-academie-${r.concernId}'),
-                  title: libelleCategorieSignalement(r.categorie),
-                  description: <String>[
-                    if (r.transmisLeUtc case final DateTime le)
-                      m.transmisLe(date: dateLongueHistorique(le.toLocal())),
-                    r.message,
-                  ].join('\n'),
-                ),
+      child: ListeParPages<PageCurseur<ResumeFamilleSignalement>>(
+        // Un enfant, ses pages.
+        key: ValueKey<String>('messages-academie-$eleveId'),
+        lecture: (String? curseur) =>
+            messagesAcademieProvider((eleveId: eleveId, curseur: curseur)),
+        tete: (PageCurseur<ResumeFamilleSignalement>? lue) => Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              SectionHeader(
+                titre: p == null ? m.titreSoi : m.titre(prenom: p),
+                compteur: (lue ?? premiere).total,
+              ),
+              Ecart.vXs,
+              TexteSansCoupure(
+                p == null ? m.introSoi : m.intro(prenom: p),
+                style: textes.bodyMedium,
+              ),
             ],
           ),
-        ],
+        ),
+        titreEchec: m.echec,
+        squelette: const Skeleton.liste(lignes: 3),
+        vide: const SizedBox.shrink(),
+        construire: (PageCurseur<ResumeFamilleSignalement> page) => CarteLignes(
+          lignes: <Widget>[
+            for (final ResumeFamilleSignalement r in page.lignes)
+              SettingRow(
+                key: ValueKey<String>('message-academie-${r.concernId}'),
+                title: libelleCategorieSignalement(r.categorie),
+                description: <String>[
+                  if (r.transmisLeUtc case final DateTime le)
+                    m.transmisLe(date: dateLongueHistorique(le.toLocal())),
+                  r.message,
+                ].join('\n'),
+              ),
+          ],
+        ),
       ),
     );
   }

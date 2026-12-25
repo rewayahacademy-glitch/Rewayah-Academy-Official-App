@@ -16388,7 +16388,8 @@
           "controleurReponse": "Réponse de l'Administration à votre rapport"
         }
       },
-      "titre": "Annonces"
+      "titre": "Annonces",
+      "echec": "Les annonces de la classe n'ont pas pu être chargées"
     }
   },
   "comptable": {
@@ -18683,7 +18684,8 @@
       "intro": "La direction vous a transmis ces messages sur {prenom}.",
       "introSoi": "La direction vous a transmis ces messages.",
       "transmisLe": "Transmis le {date}",
-      "erreur": "Les messages de l'académie n'ont pas pu être lus\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant."
+      "erreur": "Les messages de l'académie n'ont pas pu être lus\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
+      "echec": "Les messages de l'académie n'ont pas pu être chargés"
     },
     "notifications": {
       "message": "\u2066@:commun.staff.designation\u2069 vous a écrit.",

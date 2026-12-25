@@ -13714,6 +13714,7 @@ class _Traductions$com$annonces$en extends Traductions$com$annonces$fr {
 	@override String get introuvablePhrase => 'It may have been withdrawn from the class. Go back to your notifications.';
 	@override late final _Traductions$com$annonces$demo$en demo = _Traductions$com$annonces$demo$en._(_root);
 	@override String get titre => 'Announcements';
+	@override String get echec => 'The class announcements could not be loaded';
 }
 
 // Path: comptable.nav
@@ -14904,6 +14905,7 @@ class _Traductions$d1ter$messages$en extends Traductions$d1ter$messages$fr {
 	@override String get introSoi => 'The management has passed on these messages to you.';
 	@override String transmisLe({required Object date}) => 'Passed on on ${date}';
 	@override String get erreur => 'The academy messages could not be read: the request may not have reached Rewayah. Try again in a moment.';
+	@override String get echec => 'The academy messages could not be loaded';
 }
 
 // Path: d1ter.notifications
