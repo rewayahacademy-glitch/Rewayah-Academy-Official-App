@@ -93,6 +93,10 @@ const double coteMinCadre = AppSpacing.respiration * 1.5;
 /// La hauteur reservee a la barre des pages, quand il y en a plusieurs.
 const double hauteurBarrePages = AppSpacing.respiration;
 
+/// La largeur de la colonne des pages, quand elle est sur le cote (peu de
+/// hauteur : telephone couche).
+const double largeurColonnePages = AppSpacing.respiration;
+
 /// La taille du plus grand cadre de forme [rapport] quand [n] cadres se
 /// posent sur [colonnes] colonnes dans [place].
 Size _taillePour(
@@ -166,6 +170,7 @@ DispositionGrille calculerGrille(
   double ecart = AppSpacing.lg,
   double largeurMax = largeurMaxCadre,
   double coteMin = coteMinCadre,
+  bool pagesSurLeCote = false,
 }) {
   assert(rapport >= 1 && rapport <= 4 / 3 + 0.0001, 'forme hors bornes');
   if (n <= 0 || place.width <= 0 || place.height <= 0) {
@@ -188,10 +193,7 @@ DispositionGrille calculerGrille(
     );
   }
   // La place manque : des pages entieres, la barre des pages dessous.
-  final Size reste = Size(
-    place.width,
-    math.max(0, place.height - hauteurBarrePages),
-  );
+  final Size reste = _placeDesPages(place, surLeCote: pagesSurLeCote);
   for (int k = n - 1; k >= 1; k--) {
     final (int c, Size t) = _meilleur(
       k,
@@ -212,6 +214,11 @@ DispositionGrille calculerGrille(
   }
   return DispositionGrille.vide;
 }
+
+/// Ce qui reste a la grille quand la barre des pages est la.
+Size _placeDesPages(Size place, {required bool surLeCote}) => surLeCote
+    ? Size(math.max(0, place.width - largeurColonnePages), place.height)
+    : Size(place.width, math.max(0, place.height - hauteurBarrePages));
 
 /// Les places des [nombre] cadres d'une page (au plus `parPage`) dans
 /// [place] : la grille **centree** en largeur et en hauteur, la derniere
@@ -289,6 +296,8 @@ class GrilleVisages extends StatefulWidget {
     this.rapport,
     this.ecart = AppSpacing.lg,
     this.largeurMax = largeurMaxCadre,
+    this.coteMin = coteMinCadre,
+    this.pagesSurLeCote = false,
   });
 
   /// Les cadres, dans l'ordre de lecture.
@@ -302,6 +311,12 @@ class GrilleVisages extends StatefulWidget {
 
   /// La largeur maximale d'un cadre.
   final double largeurMax;
+
+  /// Le plus petit cote d'un cadre avant de passer en pages.
+  final double coteMin;
+
+  /// Vrai : les fleches des pages sont a cote de la grille, pas dessous.
+  final bool pagesSurLeCote;
 
   /// La cle de la grille (tests, captures).
   static const Key cle = ValueKey<String>('grille-visages');
@@ -501,6 +516,8 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
           rapport: rapport,
           ecart: widget.ecart,
           largeurMax: widget.largeurMax,
+          coteMin: widget.coteMin,
+          pagesSurLeCote: widget.pagesSurLeCote,
         );
         if (d.pages <= 1) {
           final List<Rect> rects = rectsGrille(
@@ -541,10 +558,8 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
     required bool reduit,
   }) {
     final int page = _page.clamp(0, d.pages - 1);
-    final Size zone = Size(
-      place.width,
-      math.max(0, place.height - hauteurBarrePages),
-    );
+    final bool surLeCote = widget.pagesSurLeCote;
+    final Size zone = _placeDesPages(place, surLeCote: surLeCote);
     final Duration duree = AppMouvement.duree(
       context,
       AppMouvement.deplacementEntree,
@@ -568,7 +583,8 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
       page: '${page + 1}',
       total: '${d.pages}',
     );
-    return Column(
+    return Flex(
+      direction: surLeCote ? Axis.horizontal : Axis.vertical,
       children: <Widget>[
         SizedBox.fromSize(
           size: zone,
@@ -604,11 +620,13 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
           ),
         ),
         SizedBox(
-          height: hauteurBarrePages,
+          height: surLeCote ? place.height : hauteurBarrePages,
+          width: surLeCote ? largeurColonnePages : null,
           child: Center(
             child: BarrePrecedentSuivant(
               key: GrilleVisages.clePages,
               etendue: false,
+              colonne: surLeCote,
               position: position,
               positionSemantique: position,
               libellePrecedent: t.salle.scene.precedents,

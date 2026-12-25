@@ -79,8 +79,22 @@ class CapsuleVideoTelephone extends StatelessWidget {
     this.onReduireSalle,
     this.recitant,
     this.nomRecitant,
+    this.petite = false,
+    this.action,
     super.key = cle,
   });
+
+  /// Telephone couche : le cadre se fait petit, les eleves passent d'abord.
+  final bool petite;
+
+  /// Le geste de la scene (« Bibliothèque »), a la place de l'oeil.
+  final ({String libelle, VoidCallback onPress})? action;
+
+  /// La cle de [action].
+  static const Key cleAction = ValueKey<String>('telephone-capsule-action');
+
+  /// La largeur du cadre de la petite capsule.
+  static const double largeurVideoPetite = AppSpacing.respiration;
 
   /// « Reduire la salle », au debut de la capsule (la place du retour sur un
   /// telephone, le meme geste que le retour du telephone) ; `null` quand
@@ -145,7 +159,17 @@ class CapsuleVideoTelephone extends StatelessWidget {
     final VoidCallback? enGrand = PorteeMediaSalle.de(context)?.onBasculerScene;
     final String? recitant = this.recitant;
     final VoidCallback? revenir = onRevenirPage;
-    final Widget? fin = !oeil
+    final ({String libelle, VoidCallback onPress})? action = this.action;
+    final Widget? fin = action != null
+        ? BoutonIcone(
+            key: cleAction,
+            icone: AppIcons.bibliotheque,
+            libelle: action.libelle,
+            infobulle: action.libelle,
+            forme: FormeBoutonIcone.appel,
+            onPress: action.onPress,
+          )
+        : !oeil
         ? null
         : revenir != null
         ? BoutonIcone(
@@ -199,7 +223,7 @@ class CapsuleVideoTelephone extends StatelessWidget {
                   children: <Widget>[
                     VignetteVideo(
                       vue: vue,
-                      largeur: largeurVideo,
+                      largeur: petite ? largeurVideoPetite : largeurVideo,
                       touchable: false,
                       avecNom: false,
                       identite: recitant,

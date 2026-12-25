@@ -13,6 +13,7 @@ import '../../core/video/video_camarades.dart';
 import '../../core/video/video_session_provider.dart';
 import '../../core/video/video_sobre.dart';
 import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/cadre_visage.dart';
 import '../salle/vue_salle.dart';
 import 'marque_chrono.dart';
 import 'panneau_bibliotheque_salle.dart' show SupportBibliotheque;
@@ -339,4 +340,21 @@ class ActionSousLaScene extends InheritedWidget {
   bool updateShouldNotify(ActionSousLaScene ancien) =>
       ancien.action.libelle != action.libelle ||
       ancien.action.onPress != action.onPress;
+}
+
+/// Au-dessus de la scene d'un telephone couche : la hauteur manque. La grille
+/// prend tout, ses pages passent sur le cote, et « Bibliothèque » quitte le
+/// dessous de la grille pour la petite capsule.
+class SceneCouchee extends InheritedWidget {
+  const SceneCouchee({required super.child, super.key});
+
+  /// Le plus petit cote d'un visage : celui dont la largeur (4/3) laisse
+  /// encore ecrire le prenom ([CadreVisage.seuilNom]).
+  static const double coteMin = CadreVisage.seuilNom * 3 / 4;
+
+  static bool de(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SceneCouchee>() != null;
+
+  @override
+  bool updateShouldNotify(SceneCouchee ancien) => false;
 }

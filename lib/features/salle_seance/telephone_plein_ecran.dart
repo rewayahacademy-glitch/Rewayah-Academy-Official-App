@@ -87,6 +87,13 @@ bool salleTelephoneEnseignant(BuildContext context, VueSeance vue) =>
     vue.conduitLaSeance &&
     MediaQuery.sizeOf(context).width < AppGabarit.seuilEtendu;
 
+/// L'enseignant, son telephone couche sous 840 points de large : la hauteur
+/// manque a la classe.
+bool classeEnseignantCouchee(BuildContext context, VueSeance vue) =>
+    telephonePleinEcran(context) &&
+    salleTelephoneEnseignant(context, vue) &&
+    MediaQuery.orientationOf(context) == Orientation.landscape;
+
 /// Ordinateur et tablette : la page du Coran se compose sur toute la hauteur
 /// de la fenetre ; sa largeur suit la composition (ratio du mushaf), jusqu'a
 /// [plafondLargeurPage] fois cette largeur au plus, centree ; au-dela, des
@@ -180,6 +187,10 @@ Size boitePageAvecFleches(
 /// La hauteur de la ligne de la mention permanente posee en haut de la page (16
 /// au plus).
 const double hauteurMentionSalle = AppSpacing.lg;
+
+/// Telephone couche, mode Classe : la largeur de l'ile et de la petite capsule,
+/// a cote de la grille des visages.
+const double _largeurColonneCouchee = AppSpacing.respiration * 3;
 
 /// La cle de la ligne de la mention permanente (tests).
 const Key cleLigneMentionSalle = ValueKey<String>('ligne-mention-salle');
@@ -647,10 +658,14 @@ class TelephonePleinEcran extends StatelessWidget {
           // le tableau), l'ile n'a plus de rangee a elle ; elle flotte sur la
           // page avec les commandes et s'efface avec elles.
           final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
-          final bool flottante =
-              surfaceAMontrer(vue) != null &&
-              !(media?.scene != null &&
-                  modeSceneDe(context, vue) == ModeScene.classe);
+          // Telephone couche, la classe a l'ecran : pas de rangee non plus, les
+          // visages prennent la hauteur ; l'ile est a cote d'eux.
+          final bool classe =
+              media?.scene != null &&
+              modeSceneDe(context, vue) == ModeScene.classe;
+          final bool flottante = classe
+              ? classeEnseignantCouchee(context, vue)
+              : surfaceAMontrer(vue) != null;
           final Widget corps = _CorpsTelephone(
             vue: vue,
             actions: actions,
@@ -753,6 +768,14 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   void _surHauteurHautEns(double h) {
     if (!mounted || _hauteurHautEns == h) return;
     setState(() => _hauteurHautEns = h);
+  }
+
+  /// La hauteur du bandeau et de l'alerte au-dessus de la scene couchee.
+  double? _hauteurAlertes;
+
+  void _surHauteurAlertes(double h) {
+    if (!mounted || _hauteurAlertes == h) return;
+    setState(() => _hauteurAlertes = h);
   }
 
   void _surHauteurBasScene(double h) {
@@ -1193,6 +1216,14 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                   actionScene == null
               ? revenir
               : null;
+          // Telephone couche, sous 840 de large : la hauteur manque a la scene.
+          final bool couchee =
+              sceneDevant && classeEnseignantCouchee(context, vue);
+          final EdgeInsets marges = MediaQuery.paddingOf(context);
+          final (double, double) cote =
+              Directionality.of(context) == TextDirection.rtl
+              ? (marges.right, marges.left)
+              : (marges.left, marges.right);
           final Widget? page =
               pageVue ??
               (sceneDevant
@@ -1203,8 +1234,19 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                           // La capsule en haut et la barre en bas ont leur
                           // place reservee ; la grille se calcule dans ce qui
                           // reste, rien ne passe sur un visage.
-                          Positioned.fill(
-                            top: _hautSceneEnseignant(context),
+                          PositionedDirectional(
+                            start: couchee
+                                ? cote.$1 +
+                                      AppSpacing.lg +
+                                      _largeurColonneCouchee
+                                : 0,
+                            end: couchee ? cote.$2 : 0,
+                            top: couchee
+                                ? MediaQuery.paddingOf(context).top +
+                                      hauteurMentionSalle +
+                                      AppSpacing.sm +
+                                      (_hauteurAlertes ?? 0)
+                                : _hautSceneEnseignant(context),
                             bottom:
                                 MediaQuery.paddingOf(context).bottom +
                                 (_hauteurBasScene ??
@@ -1226,7 +1268,16 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                                 duree: AppMouvement.deplacementSortie,
                                 alignement: placeRuban,
                                 echelle: echelleRuban,
-                                child: actionScene == null
+                                child: couchee
+                                    ? SceneCouchee(
+                                        child: actionScene == null
+                                            ? laScene
+                                            : ActionSousLaScene(
+                                                action: actionScene,
+                                                child: laScene,
+                                              ),
+                                      )
+                                    : actionScene == null
                                     ? laScene
                                     : ActionSousLaScene(
                                         action: actionScene,
@@ -1271,6 +1322,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
               hauteurLibre - placeCapsule < hauteurFeuille;
           final double hautColonne = !capsule
               ? 0
+              : couchee
+              ? marges.top + hauteurMentionSalle + AppSpacing.sm
               : MediaQuery.paddingOf(context).top +
                     (capsuleCede
                         // Ce qui reste en haut (l'ile de la fin, un bandeau),
@@ -1307,6 +1360,10 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                         onDeplier: _deplierProfil,
                         onRevenirPage: revenirPage,
                         oeil: !sceneDevant || revenirPage != null,
+                        petite: couchee,
+                        action: couchee && vue.connectes > 0
+                            ? actionScene
+                            : null,
                         // En mode Document ou Tableau, l'eleve qui recite ; en
                         // mode Classe il est deja dans la grille (une personne,
                         // un cadre) : l'enseignant lui-meme.
@@ -1319,6 +1376,103 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                             : actions.onRetour,
                       ),
                     ),
+            ),
+          );
+          final Widget? ile = !widget.chronoFlottant
+              ? null
+              : Visibility(
+                  // Pendant le compte et la coupure, la barre reste
+                  // au-dessus de la feuille ou du profil ouverts (ils
+                  // se posent dessous).
+                  visible:
+                      (!_profil && vue.panneau == PanneauOuvert.aucun) ||
+                      PorteeFinSeance.presse(context),
+                  maintainState: true,
+                  child: MasqueAvecCommandes(
+                    // Tant que la fin a quelque chose a dire, la barre
+                    // reste, commandes masquees comprises.
+                    retenir: PorteeFinSeance.aDire(context),
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: LayoutBuilder(
+                        builder: (BuildContext _, BoxConstraints z) =>
+                            ZoneChrono(
+                              vue: vue,
+                              largeur: z.maxWidth,
+                              onPause: actions.onPause,
+                              microOuvert: _microOuvertEntendu,
+                              avecLigneEtat: false,
+                            ),
+                      ),
+                    ),
+                  ),
+                );
+          // Le bandeau et l'alerte ne restent plus poses sur la
+          // page : ils partent avec les commandes (un echec,
+          // lui, les retient : `maintenir`).
+          final List<Widget> alertes = <Widget>[
+            if (sceneDevant) ...<Widget>[
+              BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
+              ?media?.alerte,
+            ] else
+              MasqueAvecCommandes(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
+                    ?media?.alerte,
+                  ],
+                ),
+              ),
+          ];
+          // Telephone couche, mode Classe : l'ile et la petite capsule au debut,
+          // la grille a cote ([SceneCouchee]) ; un bandeau garde toute la
+          // largeur, au-dessus des deux.
+          final Widget colonneCouchee = PositionedDirectional(
+            top: 0,
+            start: 0,
+            end: 0,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: AppSpacing.lg,
+                  end: AppSpacing.lg,
+                  top: hauteurMentionSalle + AppSpacing.sm,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    _MesureHauteur(
+                      onHauteur: _surHauteurAlertes,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: alertes,
+                      ),
+                    ),
+                    Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: SizedBox(
+                        width: _profil ? null : _largeurColonneCouchee,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            ?ile,
+                            Visibility(
+                              visible: !capsuleCede,
+                              maintainState: true,
+                              child: MasqueAvecCommandes(child: laCapsule),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           );
           final Widget capsuleEnHaut = PositionedDirectional(
@@ -1339,62 +1493,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       // profil deplie prend la place de l'ile (une seule chose
                       // depliee a la fois), la barre depliee cache la capsule
                       // ([CacheSousDynamique]).
-                      if (widget.chronoFlottant)
-                        Visibility(
-                          // Pendant le compte et la coupure, la barre reste
-                          // au-dessus de la feuille ou du profil ouverts (ils
-                          // se posent dessous).
-                          visible:
-                              (!_profil &&
-                                  vue.panneau == PanneauOuvert.aucun) ||
-                              PorteeFinSeance.presse(context),
-                          maintainState: true,
-                          child: MasqueAvecCommandes(
-                            // Tant que la fin a quelque chose a dire, la barre
-                            // reste, commandes masquees comprises.
-                            retenir: PorteeFinSeance.aDire(context),
-                            child: Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: AppSpacing.sm,
-                              ),
-                              child: LayoutBuilder(
-                                builder: (BuildContext _, BoxConstraints z) =>
-                                    ZoneChrono(
-                                      vue: vue,
-                                      largeur: z.maxWidth,
-                                      onPause: actions.onPause,
-                                      microOuvert: _microOuvertEntendu,
-                                      avecLigneEtat: false,
-                                    ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      // Le bandeau et l'alerte ne restent plus poses sur la
-                      // page : ils partent avec les commandes (un echec,
-                      // lui, les retient : `maintenir`).
-                      if (sceneDevant) ...<Widget>[
-                        BandeauSecours(
-                          vue: vue,
-                          actions: actions,
-                          gouttiere: 0,
-                        ),
-                        ?media?.alerte,
-                      ] else
-                        MasqueAvecCommandes(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              BandeauSecours(
-                                vue: vue,
-                                actions: actions,
-                                gouttiere: 0,
-                              ),
-                              ?media?.alerte,
-                            ],
-                          ),
-                        ),
+                      ?ile,
+                      ...alertes,
                       // DYNAMIQUE-CHRONO-1 : la Dynamique chrono a sa rangee,
                       // au-dessus ; la capsule (au toucher) se pose dessous,
                       // elle ne la cache plus.
@@ -1567,7 +1667,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                     ),
                   ),
                 // Pas de capsule sous la barre depliee.
-                if (capsule) capsuleEnHaut,
+                if (capsule) couchee ? colonneCouchee : capsuleEnHaut,
                 if (panneau && telephone && !enseignant)
                   PositionedDirectional(
                     start: AppSpacing.sm,
