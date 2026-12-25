@@ -2506,10 +2506,15 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
         MediaQuery.paddingOf(context).bottom +
         (_hauteurBasScene ?? diametreBoutonAppel(context) + 2 * AppSpacing.lg);
     final double libre = math.max(0, ecran.height - barre - rangee);
-    final Size place = Size(
-      ecran.width,
-      tableau ? math.min(libre, ecran.width * 9 / 16) : libre,
-    );
+    // A quelques points pres, le tableau les cede pour garder une rangee
+    // d'eleves (320 de large, texte double).
+    const double rangeeEleves = 2 * AppTouchTarget.standard;
+    final double entier = math.min(libre, ecran.width * 9 / 16);
+    final double manque = rangeeEleves - (libre - entier);
+    final double hautTableau = manque > 0 && manque <= AppSpacing.xxl
+        ? entier - manque
+        : entier;
+    final Size place = Size(ecran.width, tableau ? hautTableau : libre);
     final double sousLesOutils = place.height + rangee;
     final double resteEleves = ecran.height - barre - sousLesOutils;
     final Widget? page = pageSalle(
@@ -2525,7 +2530,9 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         BandeauSecours(vue: vue, actions: actions, gouttiere: 0),
-        if (reseau != null && !_reseauLu)
+        // Sur une page du Coran, rien ne se pose : le verset se lit, le stylo
+        // ecrit. Les deux mots suffisent, la phrase va au lecteur d'ecran.
+        if (tableau && reseau != null && !_reseauLu)
           ExcludeSemantics(
             // La ligne du temps le dit deja au lecteur d'ecran.
             child: Padding(
@@ -2595,7 +2602,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           ),
         // Les eleves, sous leur hauteur lisible : rien plutot qu'un visage
         // coupe.
-        if (tableau && resteEleves >= 2 * AppTouchTarget.standard)
+        if (tableau && resteEleves >= rangeeEleves)
           if (media?.scene case final Widget scene)
             // Depuis la classe, les visages rapetissent jusqu'a leur place :
             // ils ne sautent pas.

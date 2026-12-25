@@ -4,6 +4,7 @@
 // La vraie salle, un faux moteur, des prenoms inventes.
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -12,7 +13,7 @@ import 'package:rewayah_academy/core/tc_outils/etat_outils.dart';
 import 'package:rewayah_academy/core/tc_outils/operations_personnelles.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart'
-    show EtatSalle;
+    show EtatSalle, QualiteLien;
 import 'package:rewayah_academy/core/widgets/grille_visages.dart';
 import 'package:rewayah_academy/features/salle_seance/bande_ecriture.dart';
 import 'package:rewayah_academy/features/salle_seance/dynamique_chrono.dart';
@@ -361,28 +362,63 @@ void main() {
               }
             }
 
-            moteur.poser(EtatSalle.reconnexion);
-            await attendre(const Duration(seconds: 1));
             final Finder mot = find.byKey(LigneEtatSalle.cleMot);
-            expect(mot, findsOneWidget);
-            expect(
-              tester.getRect(mot).bottom,
-              lessThanOrEqualTo(page.top + 0.5),
-            );
-            expect(find.byKey(clePhraseReseau), findsOneWidget);
-            if (surface == Surface.tableau) {
+            final Finder phrase = find.byKey(clePhraseReseau);
+            // Les deux mots, a leur taille ; la phrase se lit sous les outils
+            // du tableau, jamais sur une page du Coran.
+            Future<void> dit(String court, String entier) async {
+              await attendre(const Duration(seconds: 1));
               expect(
-                tester.getRect(find.byKey(clePhraseReseau)).overlaps(page),
-                isFalse,
+                find.descendant(of: mot, matching: find.text(court)),
+                findsOneWidget,
               );
+              final RenderBox boite = tester.renderObject<RenderBox>(mot);
+              expect(boite.getTransformTo(null).getMaxScaleOnAxis(), 1);
+              final RenderParagraph texte = tester
+                  .renderObject<RenderParagraph>(
+                    find.descendant(
+                      of: find.descendant(of: mot, matching: find.text(court)),
+                      matching: find.byType(RichText),
+                    ),
+                  );
+              expect(
+                texte.textScaler.scale(texte.text.style!.fontSize!),
+                Theme.of(tester.element(mot)).textTheme.labelMedium!.fontSize! *
+                    echelle,
+              );
+              expect(
+                tester.getRect(mot).bottom,
+                lessThanOrEqualTo(page.top + 0.5),
+              );
+              expect(find.bySemanticsLabel(entier), findsOneWidget);
+              if (surface == Surface.coran) {
+                expect(phrase, findsNothing);
+              } else {
+                expect(phrase, findsOneWidget);
+                expect(tester.getRect(phrase).overlaps(page), isFalse);
+              }
+              await attendre(AppMouvement.alerteChrono);
+              expect(phrase, findsNothing);
+              expect(mot, findsOneWidget);
             }
-            await attendre(AppMouvement.alerteChrono);
-            expect(find.byKey(clePhraseReseau), findsNothing);
-            expect(mot, findsOneWidget);
+
+            moteur.poser(EtatSalle.reconnexion);
+            await dit(t.salle.seance.reconnexion, t.salle.secours.reconnexion);
             moteur
               ..poser(EtatSalle.retabli)
               ..poser(EtatSalle.connecte);
             await attendre(const Duration(seconds: 6));
+            expect(mot, findsNothing);
+            moteur.poser(EtatSalle.instable);
+            await dit(t.salle.reseau.faible, t.salle.secours.reseauFaible);
+            // La camera se coupe d'elle-meme : c'est l'image qui est dite.
+            moteur.publierQualite(QualiteLien.mediocre);
+            await dit(t.salle.reseau.imageCoupee, t.salle.videoSuspendue);
+            moteur.poser(EtatSalle.connecte);
+            for (int i = 0; i < 8; i++) {
+              moteur.publierQualite(QualiteLien.bonne);
+              await attendre(const Duration(seconds: 1));
+            }
             expect(mot, findsNothing);
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox.shrink());

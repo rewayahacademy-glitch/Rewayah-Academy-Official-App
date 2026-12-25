@@ -2323,9 +2323,12 @@ ou un ordinateur ») ; la phrase est retirée.
   l'appel à sa place de toujours. Rien sur le tableau. Pour écrire sur une page, elle prend la place du tableau et des élèves.
 - **Les visages** rapetissent jusqu'à leur place sans sauter, et la barre ne bouge jamais (pilote, 25/12/2026). Quand ils ne
   tiennent pas tous (320 de large, texte doublé), une seule rangée qu'on fait glisser du doigt.
-- **Le réseau tombe, le tableau ne bouge pas** (pilote, 25/12/2026) : « Reconnexion » ou « Réseau faible » s'écrit dans une
-  ligne toujours réservée sous le temps, à côté de « Visite de contrôle possible. » ; la phrase entière se lit huit
-  secondes sous les outils. Le message de la caméra a un fond opaque.
+- **Le réseau tombe, le tableau ne bouge pas** (pilote, 25/12/2026) : « Reconnexion », « Image coupée » ou « Réseau
+  faible » s'écrit dans une place toujours réservée sous le temps, à la taille du reste du texte. Sur le tableau, la phrase
+  entière se lit huit secondes sous les outils ; **sur une page du Coran, rien ne se pose** : les deux mots suffisent, le
+  lecteur d'écran lit la phrase. Quand « Visite de contrôle possible. » ne tient pas à côté (texte doublé), les deux mots la
+  remplacent le temps de le dire, comme la pause ; une visite en cours, elle, reste écrite et le réseau n'a que son point.
+  Le texte de la mention ne se raccourcit jamais (ADR-011). Le message de la caméra a un fond opaque.
 - **Ce qui se dit** (caméra, connexion) se pose sous les outils. La carte du trait aussi ; à 320 de large, elle passe sur la
   barre le temps du choix. « X récite » et la pause s'ouvrent depuis le temps et couvrent le haut du tableau huit secondes.
 - **Toucher l'outil tenu** le repose : la page se lit et se tourne de nouveau. Tant qu'on écrit, le doigt ne tourne pas la page.

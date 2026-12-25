@@ -82,7 +82,13 @@ void main() {
     // Le reseau coupe, la camera refusee : a l'arrivee, puis une fois lu.
     for (final (Size taille, EdgeInsets zone) in taillesDebout) {
       for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
-        for (final String cas in <String>['reseau', 'reseau-lu', 'camera']) {
+        for (final String cas in <String>[
+          'reseau',
+          'reseau-lu',
+          'camera',
+          'reseau-coran',
+          'reseau-coran-x2',
+        ]) {
           final String nom =
               '$cas-${taille.width.toInt()}-${langue.languageCode}';
           testWidgets(nom, (WidgetTester tester) async {
@@ -91,7 +97,8 @@ void main() {
               tester,
               taille: taille,
               zone: zone,
-              surface: Surface.tableau,
+              surface: cas.contains('coran') ? Surface.coran : Surface.tableau,
+              echelle: cas.endsWith('x2') ? 2 : 1,
               camera: cas != 'camera',
               densite: 2,
             );

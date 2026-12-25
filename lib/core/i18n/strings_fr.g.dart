@@ -8458,6 +8458,9 @@ class Traductions$salle$reseau$fr {
 	/// fr: 'Réseau perdu'
 	String get perdu => 'Réseau perdu';
 
+	/// fr: 'Image coupée'
+	String get imageCoupee => 'Image coupée';
+
 	/// fr: 'On entend peut-être mal {prenom}.'
 	String onEntendMal({required Object prenom}) => 'On entend peut-être mal ${prenom}.';
 

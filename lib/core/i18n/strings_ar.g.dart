@@ -5325,6 +5325,7 @@ class _Traductions$salle$reseau$ar extends Traductions$salle$reseau$fr {
 	@override String get correct => 'شبكة مقبولة';
 	@override String get faible => 'شبكة ضعيفة';
 	@override String get perdu => 'انقطعت الشبكة';
+	@override String get imageCoupee => 'الصورة متوقفة';
 	@override String onEntendMal({required Object prenom}) => 'ربما لا نسمع ⁨${prenom}⁩ جيدًا.';
 	@override String entendMal({required Object prenom}) => 'ربما لا يسمع ⁨${prenom}⁩ جيدًا.';
 	@override String get onVousEntendMal => 'اتصالك ضعيف: ربما لا يُسمع صوتك جيدًا. اقترب من الواي فاي أو أغلق التطبيقات الأخرى.';

@@ -4398,6 +4398,7 @@ class _Traductions$salle$reseau$en extends Traductions$salle$reseau$fr {
 	@override String get correct => 'Fair network';
 	@override String get faible => 'Weak network';
 	@override String get perdu => 'Network lost';
+	@override String get imageCoupee => 'Image off';
 	@override String onEntendMal({required Object prenom}) => '${prenom} may be hard to hear.';
 	@override String entendMal({required Object prenom}) => '${prenom} may be hearing poorly.';
 	@override String get onVousEntendMal => 'Your connection is weak: you may be hard to hear. Move closer to the Wi-Fi or close other apps.';
