@@ -234,6 +234,9 @@ LANGUAGE sql AS $$
                                            'rang', pg_catalog.split_part(p_debut, ':', 2)::integer),
     'fin', pg_catalog.jsonb_build_object('ou', nullif(pg_catalog.split_part(p_fin, ':', 1), ''),
                                          'rang', pg_catalog.split_part(p_fin, ':', 2)::integer)) $$;
+-- Une révision, dans le Coran.
+CREATE FUNCTION pg_temp.rev(p_debut text, p_fin text) RETURNS jsonb LANGUAGE sql AS $$
+  SELECT pg_temp.pa('coran', p_debut, p_fin) || '{"revision": true}'::jsonb $$;
 -- L'inverse, pour lire : « 2:6-2:16 ».
 CREATE FUNCTION pg_temp.dit(p jsonb) RETURNS text LANGUAGE sql AS $$
   SELECT coalesce(p #>> '{debut,ou}', '') || ':' || coalesce(p #>> '{debut,rang}', '?') || '-'
@@ -369,6 +372,7 @@ SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', pg_catalog.jsonb_bu
     ('page zéro', pg_temp.pa('doc', ':0', ':2')),
     ('un lien n''a pas de repère', pg_temp.pa('lien', ':1', ':2')),
     ('support inconnu', pg_temp.pa('rien', ':1', ':2')),
+    ('« révision » qui n''est ni oui ni non', pg_temp.pa('coran', '2:17', '2:20') || '{"revision": "114"}'),
     ('pas un objet', '"2:6"'::jsonb)) AS x(quoi, p);
 SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', pg_catalog.jsonb_build_object('e3',
   pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:11', '2:16')))) = 'point_seance_eleve_absent', '4.2 ROUGE : pas de passage pour un présent en partie');
@@ -475,9 +479,9 @@ SELECT pg_temp.vrai((SELECT pg_catalog.count(*) FROM public.point_seance_passage
 -- Une voix par élève : son passage principal, tel qu'il est gardé après la correction.
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', pg_catalog.jsonb_build_object(
-    'e1', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16'), pg_temp.pa('coran', '114:1', '114:6')),
-    'e2', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16'), pg_temp.pa('coran', '114:1', '114:6')),
-    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16'), pg_temp.pa('coran', '114:1', '114:6'))), NULL, true) = 'ok', '8.8 envoyé');
+    'e1', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16'), pg_temp.rev('114:1', '114:6')),
+    'e2', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16'), pg_temp.rev('114:1', '114:6')),
+    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16'), pg_temp.rev('114:1', '114:6'))), NULL, true) = 'ok', '8.8 envoyé');
 SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '3', '8.8 la révision ne déplace pas la classe : page 3, jamais 604');
 SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', pg_catalog.jsonb_build_object(
     'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:61'))), NULL, true) = 'ok', '8.9 envoyé');
@@ -503,24 +507,48 @@ UPDATE public.session_participants SET deleted_at = NULL WHERE profile_id = pg_t
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 -- La page de la classe : la leçon en deux morceaux, le Coran après un document, plus aucun passage.
 SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', (SELECT pg_catalog.jsonb_object_agg(k, pg_catalog.jsonb_build_array(
-    pg_temp.pa('coran', '2:6', '2:16'), pg_temp.pa('coran', '2:17', '2:60'), pg_temp.pa('coran', '114:1', '114:6')))
+    pg_temp.pa('coran', '2:6', '2:16'), pg_temp.pa('coran', '2:17', '2:60'), pg_temp.rev('114:1', '114:6')))
   FROM pg_catalog.unnest(ARRAY['e1','e2','e3']) k), NULL, true) = 'ok', '8.17 une leçon en deux morceaux');
 SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '9', '8.18 la page est celle du dernier morceau');
+SELECT pg_temp.vrai(pg_temp.dit(public.cahier_lire(pg_temp.u('s1')) -> 'passage_classe') = '2:6-2:60', '8.18b l''absent reçoit la leçon entière');
 SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', (SELECT pg_catalog.jsonb_object_agg(k, pg_catalog.jsonb_build_array(
     pg_temp.pa('doc', ':3', ':4'), pg_temp.pa('coran', '2:6', '2:16')))
   FROM pg_catalog.unnest(ARRAY['e1','e2','e3']) k), NULL, true) = 'ok', '8.19 un document, puis le Coran');
 SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '3', '8.20 la page du Coran se lit quand même');
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', (SELECT pg_catalog.jsonb_object_agg(k, pg_catalog.jsonb_build_array(
+    pg_temp.pa('doc', ':3', ':4'), pg_temp.rev('114:1', '114:6')))
+  FROM pg_catalog.unnest(ARRAY['e1','e2','e3']) k), NULL, true) = 'ok', '8.20a la leçon dans un document, puis une révision');
+SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') IS NULL
+  AND pg_temp.dit(public.cahier_lire(pg_temp.u('s1')) -> 'passage_classe') = ':3-:4'
+  AND (pg_temp.eleve('s1', 'e1') #>> '{passages,1,revision}') = 'true'
+  AND NOT (pg_temp.eleve('s1', 'e1') #> '{passages,0}') ? 'revision', '8.20b jamais 604 : la révision ne donne pas la page, et se lit comme telle');
+RESET ROLE;
+SELECT pg_temp.vrai((SELECT page FROM public.classe_position_reprise WHERE groupe_id = pg_temp.u('c1')) <> 604
+  AND (private.passage_dernier(pg_temp.u('e1'), pg_temp.lundi() + interval '1 hour')).support = pg_temp.u('doc'),
+  '8.20c ni la reprise en salle, ni le dernier arrêt de l''élève');
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', (SELECT pg_catalog.jsonb_object_agg(k, pg_catalog.jsonb_build_array(
+    pg_temp.rev('114:1', '114:6'), pg_temp.pa('doc', ':3', ':4'), pg_temp.pa('coran', '2:6', '2:16')))
+  FROM pg_catalog.unnest(ARRAY['e1','e2','e3']) k), NULL, true) = 'ok', '8.20d la révision en premier, un document, la leçon');
+SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '3', '8.20e l''ordre ne trompe pas');
+RESET ROLE;
+UPDATE public.classe_position_reprise SET page = 3, session_id = pg_temp.u('s1') WHERE groupe_id = pg_temp.u('c1');
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', '{"e1": [], "e2": [], "e3": []}', NULL, true) = 'ok', '8.21 tout est retiré');
 SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') IS NULL, '8.22 l''ancienne page ne reste pas');
+RESET ROLE;
+SELECT pg_temp.vrai((SELECT page FROM public.classe_position_reprise WHERE groupe_id = pg_temp.u('c1')) = 1,
+  '8.22b la reprise en salle non plus : aucun arrêt avant, le début');
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', '{}', NULL, true, '{}', NULL, 7) = 'ok', '8.23 la page écrite à la main, sans passage');
 SELECT pg_temp.vrai(pg_temp.cahier('s1', '{"e3": "a_suivi"}', '{}', NULL, true) = 'ok', '8.24 une correction qui n''en parle pas');
 SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '7', '8.25 cette page-là reste');
 -- Deux passages qui se suivent ne font qu'un arrêt.
 SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', pg_catalog.jsonb_build_object(
-    'e1', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:10'), pg_temp.pa('coran', '114:1', '114:6'),
+    'e1', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:10'), pg_temp.rev('114:1', '114:6'),
                                        pg_temp.pa('coran', '2:11', '2:20')),
     'e2', pg_catalog.jsonb_build_array(pg_temp.pa('son', ':0', ':0'), pg_temp.pa('son', ':0', ':30')),
-    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16'), pg_temp.pa('coran', '114:1', '114:6'))), NULL, true) = 'ok',
+    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16'), pg_temp.rev('114:1', '114:6'))), NULL, true) = 'ok',
   '8.11 deux passages qui se suivent partent');
 RESET ROLE;
 SELECT pg_temp.vrai((private.passage_dernier(pg_temp.u('e1'), pg_temp.lundi() + interval '1 hour')).fin_rang = 20

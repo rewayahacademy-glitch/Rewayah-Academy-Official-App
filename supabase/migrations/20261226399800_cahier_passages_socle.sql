@@ -68,6 +68,7 @@ CREATE TABLE IF NOT EXISTS public.point_seance_passages (
   debut_rang integer NOT NULL CHECK (debut_rang >= 0),
   fin_ou     text,
   fin_rang   integer NOT NULL CHECK (fin_rang >= 0),
+  revision   boolean NOT NULL DEFAULT false,
   actif      boolean NOT NULL DEFAULT true,
   maj_le     timestamptz NOT NULL DEFAULT pg_catalog.now(),
   PRIMARY KEY (session_id, student_id, rang),
@@ -77,7 +78,7 @@ CREATE TABLE IF NOT EXISTS public.point_seance_passages (
 CREATE INDEX IF NOT EXISTS point_seance_passages_eleve_idx
   ON public.point_seance_passages (student_id, famille) WHERE actif;
 COMMENT ON TABLE public.point_seance_passages IS
-  'CAHIER : ce que chaque élève a fait à la séance, du début à la fin. rang 1 : la matière principale. actif faux : retiré '
+  'CAHIER : ce que chaque élève a fait à la séance, du début à la fin. rang : l''ordre. revision : une révision, sinon la leçon ; seule la leçon dit où l''élève et la classe se sont arrêtés. actif faux : retiré '
   'à la correction. famille : celle du support au moment de l''envoi (son identifiant pour un document). Aucun accès direct.';
 
 ALTER TABLE public.point_seance_eleves
@@ -199,7 +200,8 @@ AS $function$
   SELECT pg_catalog.jsonb_strip_nulls(pg_catalog.jsonb_build_object(
     'support', p.support, 'famille', p.famille, 'edition', p.edition,
     'debut', pg_catalog.jsonb_build_object('ou', p.debut_ou, 'rang', p.debut_rang),
-    'fin', pg_catalog.jsonb_build_object('ou', p.fin_ou, 'rang', p.fin_rang)));
+    'fin', pg_catalog.jsonb_build_object('ou', p.fin_ou, 'rang', p.fin_rang),
+    'revision', CASE WHEN p.revision THEN true END));
 $function$;
 
 DO $droits$

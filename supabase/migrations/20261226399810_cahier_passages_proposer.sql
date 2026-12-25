@@ -36,7 +36,8 @@ BEGIN
     v.debut_rang := (p #>> '{debut,rang}')::integer;
     v.fin_ou := p #>> '{fin,ou}';
     v.fin_rang := (p #>> '{fin,rang}')::integer;
-    IF private.passage_place(v.support, v.edition, v.debut_ou, v.debut_rang)
+    v.revision := coalesce(p -> 'revision' = 'true'::jsonb, false);
+    IF coalesce(p -> 'revision', 'false'::jsonb) IN ('true'::jsonb, 'false'::jsonb, 'null'::jsonb) AND private.passage_place(v.support, v.edition, v.debut_ou, v.debut_rang)
        <= private.passage_place(v.support, v.edition, v.fin_ou, v.fin_rang) THEN
       RETURN v;
     END IF;
@@ -63,22 +64,6 @@ AS $function$
   SELECT coalesce(pg_catalog.jsonb_agg(private.passage_json(p) ORDER BY p.rang), '[]'::jsonb)
     FROM public.point_seance_passages p
    WHERE p.session_id = p_session AND p.student_id = p_eleve AND p.actif;
-$function$;
-
--- Ce que la classe a fait : le passage principal le plus fréquent des présents ; à égalité, celui qui va le plus loin.
--- Calculé à la lecture, jamais écrit pour un absent comme s'il l'avait suivi.
-CREATE OR REPLACE FUNCTION private.passage_classe(p_session uuid)
-RETURNS jsonb
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
-AS $function$
-  SELECT x.passage
-    FROM (SELECT private.passage_json(p) AS passage,
-                 private.passage_place(p.support, p.edition, p.fin_ou, p.fin_rang) AS place
-            FROM public.point_seance_passages p
-           WHERE p.session_id = p_session AND p.actif AND p.rang = 1) x
-   GROUP BY x.passage
-   ORDER BY pg_catalog.count(*) DESC, pg_catalog.max(x.place) DESC NULLS LAST, x.passage::text
-   LIMIT 1;
 $function$;
 
 -- Le bout d'un passage : tant qu'un autre de [p_tous] (ceux du même élève à la même séance) le prolonge (2:6-2:10 puis
@@ -109,25 +94,64 @@ BEGIN
 END;
 $function$;
 
--- Les passages gardés d'un élève à une séance, pour private.passage_bout.
+-- La leçon gardée d'un élève à une séance, ses passages dans l'ordre. Jamais une révision.
 CREATE OR REPLACE FUNCTION private.passages_gardes(p_session uuid, p_eleve uuid)
 RETURNS public.point_seance_passages[]
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $function$
   SELECT ARRAY(SELECT q FROM public.point_seance_passages q
-                WHERE q.session_id = p_session AND q.student_id = p_eleve AND q.actif ORDER BY q.rang);
+                WHERE q.session_id = p_session AND q.student_id = p_eleve AND q.actif AND NOT q.revision
+                ORDER BY q.rang);
 $function$;
 
--- La page du Coran où un élève s'est arrêté, d'après ses passages dans l'ordre : le bout du premier qui est dans le Coran
--- (une révision, qui vient après, ne compte pas). NULL : aucun.
+-- La page du Coran où un élève s'est arrêté, d'après les passages de sa leçon, dans l'ordre : le bout du premier qui est dans
+-- le Coran. NULL : aucun.
 CREATE OR REPLACE FUNCTION private.passages_page(p_tous public.point_seance_passages[])
 RETURNS integer
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $function$
-  SELECT private.passage_page(private.passage_bout(x.p, p_tous))
-    FROM (SELECT q AS p FROM pg_catalog.unnest(p_tous) WITH ORDINALITY AS u(session_id, student_id, rang, support, famille,
-            edition, debut_ou, debut_rang, fin_ou, fin_rang, actif, maj_le, n) , LATERAL (SELECT p_tous[u.n]) AS z(q)
-           WHERE u.famille = 'coran' ORDER BY u.n LIMIT 1) x;
+  SELECT private.passage_page(private.passage_bout(p_tous[x.n], p_tous))
+    FROM pg_catalog.generate_subscripts(p_tous, 1) AS x(n)
+   WHERE (p_tous[x.n]).famille = 'coran'
+   ORDER BY x.n LIMIT 1;
+$function$;
+
+-- La leçon entière d'un élève : son premier passage, jusqu'au bout de ceux qui le prolongent (2:6-2:16 puis 2:17-2:60 : une
+-- seule leçon, 2:6-2:60).
+CREATE OR REPLACE FUNCTION private.passage_lecon(p_tous public.point_seance_passages[])
+RETURNS public.point_seance_passages
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $function$
+DECLARE
+  v public.point_seance_passages := p_tous[1];
+  v_bout public.point_seance_passages;
+BEGIN
+  IF v.support IS NULL THEN
+    RETURN NULL;
+  END IF;
+  v_bout := private.passage_bout(v, p_tous);
+  v.fin_ou := v_bout.fin_ou;
+  v.fin_rang := v_bout.fin_rang;
+  RETURN v;
+END;
+$function$;
+
+-- Ce que la classe a fait, et que l'absent rattrape seul : la leçon entière la plus fréquente des présents ; à égalité, celle
+-- qui va le plus loin. Calculé à la lecture, jamais écrit pour un absent comme s'il l'avait suivie.
+CREATE OR REPLACE FUNCTION private.passage_classe(p_session uuid)
+RETURNS jsonb
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $function$
+  SELECT x.passage
+    FROM (SELECT private.passage_json(l) AS passage,
+                 private.passage_place((l).support, (l).edition, (l).fin_ou, (l).fin_rang) AS place
+            FROM (SELECT private.passage_lecon(private.passages_gardes(p_session, k.student_id)) AS l
+                    FROM (SELECT DISTINCT p.student_id FROM public.point_seance_passages p
+                           WHERE p.session_id = p_session AND p.actif) k) y
+           WHERE (l).support IS NOT NULL) x
+   GROUP BY x.passage
+   ORDER BY pg_catalog.count(*) DESC, pg_catalog.max(x.place) DESC NULLS LAST, x.passage::text
+   LIMIT 1;
 $function$;
 
 -- Le dernier arrêt d'un élève avant une séance : dans une famille, ou tous supports confondus (p_famille nul).
@@ -138,7 +162,7 @@ AS $function$
   SELECT private.passage_bout(p, private.passages_gardes(p.session_id, p.student_id))
     FROM public.point_seance_passages p
     JOIN public.sessions s ON s.id = p.session_id AND s.deleted_at IS NULL
-   WHERE p.student_id = p_eleve AND p.actif AND s.started_at < p_avant
+   WHERE p.student_id = p_eleve AND p.actif AND NOT p.revision AND s.started_at < p_avant
      AND (p_famille IS NULL OR p.famille = p_famille)
    ORDER BY s.started_at DESC, p.rang
    LIMIT 1;
@@ -186,7 +210,9 @@ BEGIN
     SELECT p.* INTO d
       FROM public.point_seance_passages p
       JOIN public.sessions a ON a.id = p.session_id AND a.deleted_at IS NULL
-     WHERE a.groupe_id = s.groupe_id AND a.started_at < s.started_at AND p.actif AND p.rang = 1 AND p.famille = v_famille
+     WHERE a.groupe_id = s.groupe_id AND a.started_at < s.started_at AND p.famille = v_famille
+       AND p.rang = (SELECT pg_catalog.min(q.rang) FROM public.point_seance_passages q
+                      WHERE q.session_id = p.session_id AND q.student_id = p.student_id AND q.actif AND NOT q.revision)
      ORDER BY a.started_at DESC,
               private.passage_place(p.support, p.edition, p.fin_ou, p.fin_rang) DESC NULLS LAST
      LIMIT 1;
@@ -226,7 +252,7 @@ BEGIN
   FOREACH v_f IN ARRAY ARRAY[
     'private.passage_lu(jsonb)', 'private.passage_page(public.point_seance_passages)',
     'private.passage_bout(public.point_seance_passages,public.point_seance_passages[])',
-    'private.passages_gardes(uuid,uuid)', 'private.passages_page(public.point_seance_passages[])',
+    'private.passages_gardes(uuid,uuid)', 'private.passage_lecon(public.point_seance_passages[])', 'private.passages_page(public.point_seance_passages[])',
     'private.passages_eleve(uuid,uuid)', 'private.passage_classe(uuid)',
     'private.passage_dernier(uuid,timestamptz,text)', 'private.passage_propose(uuid,uuid)']::regprocedure[] LOOP
     EXECUTE pg_catalog.format('ALTER FUNCTION %s OWNER TO postgres', v_f);
