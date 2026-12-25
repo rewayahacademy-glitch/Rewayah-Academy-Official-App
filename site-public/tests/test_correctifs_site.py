@@ -242,6 +242,21 @@ class RacineChoisitLaLangue(unittest.TestCase):
             B.build(Path(dossier), ORIGINE, False)
             self.assertIn('content="noindex,nofollow"', (Path(dossier) / "langue.html").read_text(encoding="utf-8"))
 
+    def test_une_adresse_qui_finit_par_une_barre_mene_a_la_page(self) -> None:
+        # rewayahacademy.com/fr/cours/ repondait « page introuvable » (25/12/2026) ; un annuaire ou un message l'ecrit souvent ainsi.
+        regle = next(r for r in B.aiguillage_domaine(("fr", "ar", "en", "es", "pt")) if r["source"].startswith("/:langue("))
+        self.assertEqual((regle["destination"], regle["permanent"]), ("/:langue/:page", True))
+        self.assertEqual([h["value"] for h in regle["has"]], [B.DOMAINE_SITE])   # ni l'application, ni un apercu
+        motif = re.compile(re.sub(r":(\w+)\(", r"(?P<\1>", regle["source"]) + "$")
+        pages = [f"/{f.relative_to(sortie()).as_posix()[:-5]}" for l in ("fr", "ar", "en", "es", "pt")
+                 for f in (sortie() / l).rglob("*.html") if f.name != "index.html"]
+        self.assertGreater(len(pages), 100)
+        for page in pages:
+            self.assertEqual(motif.match(page + "/").expand(r"/\g<langue>/\g<page>"), page)
+            self.assertIsNone(motif.match(page), "l'adresse exacte ne se redirige pas")
+        for autre in ("/fr", "/fr/", "/ar/", "/connexion/", "/langue"):
+            self.assertIsNone(motif.match(autre), autre)
+
     def test_la_racine_mene_a_la_page_de_choix_dans_la_configuration_generee(self) -> None:
         config = json.loads(lire("vercel.json"))
         racine = [r for r in config["redirects"] if r["source"] == "/" and any(h["value"] == B.DOMAINE_SITE for h in r["has"])]

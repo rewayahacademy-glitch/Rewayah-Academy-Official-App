@@ -1085,8 +1085,8 @@ class _Traductions$parcours$ar extends Traductions$parcours$fr {
 	@override String get lieuQuestion => 'أين تقيم؟';
 	@override String get lieuRaison => 'نستخدمها فقط لنعرض لك المواعيد بتوقيتك المحلي. لا نطلب أبدًا موقعك الدقيق، ولا تغادر هذه الإجابة ملفك.';
 	@override String get lieuSuggere => 'مقترح حسب توقيت جهازك';
-	@override String niveauQuestion({required Object prenom}) => 'أين وصل ⁨${prenom}⁩ اليوم؟';
-	@override String get niveauQuestionSoi => 'أين وصلت اليوم؟';
+	@override String niveauQuestion({required Object prenom}) => 'ما مستوى ⁨${prenom}⁩ اليوم؟';
+	@override String get niveauQuestionSoi => 'ما مستواك اليوم؟';
 	@override String get niveauRaison => 'إجابتك توجّه المقترحات الأولى. لا تحدد المستوى الرسمي: تحدده الأكاديمية بعد لقاء مع معلم.';
 	@override String get niveauDebutLettres => 'نبدأ بالحروف';
 	@override String get niveauLettresAvecAide => 'الحروف معروفة، والقراءة تحتاج إلى مساعدة';
@@ -4721,12 +4721,14 @@ class _Traductions$etat$motifs$ar extends Traductions$etat$motifs$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get accesSuspenduEnseignant => 'لم يكن بوسع أي طالب في الفصل الدخول (الدخول معلّق): لا بديل ولا تأجيل.';
-	@override String get accesSuspenduFamille => 'كان الدخول إلى هذا الفصل معلّقًا: لا بديل ولا تأجيل.';
-	@override String get accesSuspenduEnfant => 'كان الدخول إلى هذا الفصل مغلقًا: لم يكن هناك درس. يستطيع وليّ أمرك إدارة الدخول.';
-	@override String get aucunEleve => 'لم يكن في الفصل أي طالب: لا بديل ولا تأجيل.';
+	@override String get accesSuspenduEnseignant => 'لم يكن بوسع أي طالب الدخول (الدخول معلّق): لا بديل ولا تأجيل.';
+	@override String get accesSuspenduFamille => 'كان الدخول إلى الدروس معلّقًا: لا بديل ولا تأجيل.';
+	@override String get accesSuspenduEnfant => 'كان الدخول إلى دروسك مغلقًا: لم يكن هناك درس. يستطيع وليّ أمرك إدارة الدخول.';
+	@override String get aucunEleve => 'لم يكن أي طالب مسجّلًا: لا بديل ولا تأجيل.';
 	@override String get classeFermee => 'الفصل مغلق.';
 	@override String classeFermeeAvec({required Object motif}) => 'الفصل مغلق: ⁨${motif}⁩';
+	@override String get coursArrete => 'توقفت الدروس الفردية.';
+	@override String coursArreteAvec({required Object motif}) => 'توقفت الدروس الفردية: ⁨${motif}⁩';
 }
 
 // Path: accessibilite.tutoiement
@@ -11824,7 +11826,7 @@ class _Traductions$inscription$questionnaire$ar extends Traductions$inscription$
 	@override String get garcon => 'ولد';
 	@override String get fille => 'بنت';
 	@override String get genreRaison => 'تأخذ الأكاديمية ذلك بعين الاعتبار عند تكوين الفصول.';
-	@override String get niveauQuestionMoi => 'أين وصلت اليوم؟';
+	@override String get niveauQuestionMoi => 'ما مستواك اليوم؟';
 	@override String etapeCourte({required Object n, required Object total}) => '⁨${n}⁩ من ⁨${total}⁩';
 	@override String get recapTitre => 'هذا ما فهمناه';
 	@override String get recapApprenants => 'من سيتعلم';
@@ -16615,8 +16617,8 @@ class _Traductions$onboarding$niveau$ar extends Traductions$onboarding$niveau$fr
 
 	// Translations
 	@override String get dit => 'أجب بأدقّ ما يمكن: سيتحقّق المعلّم في الحصة الأولى.';
-	@override String get titreMoi => 'أين أنت اليوم؟';
-	@override String titre({required Object prenom}) => 'أين ⁨${prenom}⁩ اليوم؟';
+	@override String get titreMoi => 'ما مستواك اليوم؟';
+	@override String titre({required Object prenom}) => 'ما مستوى ⁨${prenom}⁩ اليوم؟';
 	@override late final _Traductions$onboarding$niveau$moi$ar moi = _Traductions$onboarding$niveau$moi$ar._(_root);
 	@override late final _Traductions$onboarding$niveau$il$ar il = _Traductions$onboarding$niveau$il$ar._(_root);
 	@override late final _Traductions$onboarding$niveau$elle$ar elle = _Traductions$onboarding$niveau$elle$ar._(_root);
