@@ -145,6 +145,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$vtDemandeRang$ar vtDemandeRang = _Traductions$vtDemandeRang$ar._(_root);
 	@override late final _Traductions$guidePrime$ar guidePrime = _Traductions$guidePrime$ar._(_root);
 	@override late final _Traductions$absencePeriode$ar absencePeriode = _Traductions$absencePeriode$ar._(_root);
+	@override late final _Traductions$lecon$ar lecon = _Traductions$lecon$ar._(_root);
 	@override late final _Traductions$cahierEleve$ar cahierEleve = _Traductions$cahierEleve$ar._(_root);
 	@override late final _Traductions$pointSeance$ar pointSeance = _Traductions$pointSeance$ar._(_root);
 	@override late final _Traductions$historiqueSeances$ar historiqueSeances = _Traductions$historiqueSeances$ar._(_root);
@@ -3451,6 +3452,40 @@ class _Traductions$absencePeriode$ar extends Traductions$absencePeriode$fr {
 	@override late final _Traductions$absencePeriode$notifications$ar notifications = _Traductions$absencePeriode$notifications$ar._(_root);
 }
 
+// Path: lecon
+class _Traductions$lecon$ar extends Traductions$lecon$fr {
+	_Traductions$lecon$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'درسي';
+	@override String titreDe({required Object dePrenom}) => 'درس ⁨${dePrenom}⁩';
+	@override String coursDu({required Object date}) => 'حصة ⁨${date}⁩';
+	@override String get ouvrir => 'فتح الدرس';
+	@override String get ouvrirRevision => 'فتح المراجعة';
+	@override String reviser({required Object quoi}) => 'للمراجعة أيضًا: ⁨${quoi}⁩';
+	@override String get suiviTu => 'تابعتَ الدرس.';
+	@override String get suiviVous => 'تابعتم الدرس.';
+	@override String suiviDe({required Object prenom}) => 'تابع ⁨${prenom}⁩ الدرس.';
+	@override String get renforcer => 'يحتاج إلى تقوية.';
+	@override String renforcerQuoi({required Object quoi}) => 'يحتاج إلى تقوية: ⁨${quoi}⁩.';
+	@override String get relire => 'تُراجَع قبل الحصة القادمة.';
+	@override String get rattraper => 'درس يُستدرَك قبل الحصة القادمة.';
+	@override String get jaiRevise => 'راجعتُ الدرس';
+	@override String get jaiRattrape => 'استدركتُ هذا الدرس';
+	@override String direRattrape({required Object prenom}) => 'استدرك ⁨${prenom}⁩ هذا الدرس';
+	@override String get reviseAujourdhui => 'رُوجع الدرس اليوم.';
+	@override String reviseLe({required Object numero, required Object mois}) => 'رُوجع الدرس في ⁨${numero}⁩ ⁨${mois}⁩.';
+	@override String reviseAujourdhuiDe({required Object prenom}) => 'راجع ⁨${prenom}⁩ الدرس اليوم.';
+	@override String reviseLeDe({required Object prenom, required Object numero, required Object mois}) => 'راجع ⁨${prenom}⁩ الدرس في ⁨${numero}⁩ ⁨${mois}⁩.';
+	@override String rattrapeLe({required Object numero, required Object mois}) => 'استُدرك الدرس في ⁨${numero}⁩ ⁨${mois}⁩.';
+	@override String get pasNote => 'لم يُحفظ ذلك. تحقّقوا من الاتصال ثم أعيدوا المحاولة.';
+	@override String get pasNoteTu => 'لم يُحفظ ذلك. تحقّق من الاتصال ثم أعد المحاولة.';
+	@override String get illisible => 'تعذّرت قراءة الدرس. المسوا لإعادة المحاولة.';
+	@override String get illisibleTu => 'تعذّرت قراءة الدرس. المس لإعادة المحاولة.';
+}
+
 // Path: cahierEleve
 class _Traductions$cahierEleve$ar extends Traductions$cahierEleve$fr {
 	_Traductions$cahierEleve$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -3463,6 +3498,8 @@ class _Traductions$cahierEleve$ar extends Traductions$cahierEleve$fr {
 	@override String derniereFois({required Object ou}) => 'توقّف في المرة السابقة عند ⁨${ou}⁩.';
 	@override String get tire => 'هو من نستمع إليه اليوم في مقطع سبقت دراسته.';
 	@override String get choisirPassage => 'اختيار المقطع';
+	@override String get quelDocument => 'أي وثيقة؟';
+	@override String get changerDocument => 'تغيير الوثيقة';
 	@override String get ajouterPassage => 'إضافة مقطع آخر';
 	@override String get suiteLecon => 'تتمّة الدرس';
 	@override String get revision => 'مراجعة';
@@ -3597,6 +3634,7 @@ class _Traductions$historiqueSeances$ar extends Traductions$historiqueSeances$fr
 	@override String travailCible({required Object numero, required Object mois}) => 'قبل الدرس القادم: مراجعة ما دُرس في درس ⁨${numero}⁩ ⁨${mois}⁩.';
 	@override String get travailRelire => 'قبل الدرس القادم: إعادة قراءة ما دُرس.';
 	@override String get deuxDeSuite => '«يحتاج إلى تقوية» في ملخّصين متتاليين.';
+	@override String aRattraper({required Object quoi}) => 'للاستدراك: ⁨${quoi}⁩';
 	@override String date({required Object jour, required Object numero, required Object mois}) => '⁨${jour}⁩ ⁨${numero}⁩ ⁨${mois}⁩';
 	@override String get inconnu => 'الحضور غير معروف بعد';
 	@override String get sansPoint => 'ملخّص نهاية الحصة لم يُعَدّ بعد';
@@ -4203,6 +4241,8 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String get seanceTerminee => 'انتهت إحدى الحصص.';
 	@override String seanceTermineeDe({required Object deClasse, required Object quand}) => 'انتهت حصة ⁨${deClasse}⁩ في ⁨${quand}⁩.';
 	@override String seanceTermineeTravail({required Object travail}) => 'ما يجب تحضيره: ⁨${travail}⁩';
+	@override String get seanceTermineeLecon => 'الدرس جاهز: افتحوه قبل الحصة القادمة.';
+	@override String get seanceTermineeRattraper => 'الدرس المطلوب استدراكه جاهز: افتحوه قبل الحصة القادمة.';
 	@override String get seanceTermineeAucunTravail => 'لا شيء يجب تحضيره.';
 	@override String seanceTermineePresents({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'الطلاب الحاضرون: ⁨${n}⁩ من أصل ⁨${total}⁩.',

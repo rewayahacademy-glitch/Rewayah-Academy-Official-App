@@ -147,6 +147,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$vtDemandeRang$fr vtDemandeRang = Traductions$vtDemandeRang$fr.internal(_root);
 	late final Traductions$guidePrime$fr guidePrime = Traductions$guidePrime$fr.internal(_root);
 	late final Traductions$absencePeriode$fr absencePeriode = Traductions$absencePeriode$fr.internal(_root);
+	late final Traductions$lecon$fr lecon = Traductions$lecon$fr.internal(_root);
 	late final Traductions$cahierEleve$fr cahierEleve = Traductions$cahierEleve$fr.internal(_root);
 	late final Traductions$pointSeance$fr pointSeance = Traductions$pointSeance$fr.internal(_root);
 	late final Traductions$historiqueSeances$fr historiqueSeances = Traductions$historiqueSeances$fr.internal(_root);
@@ -6500,6 +6501,90 @@ class Traductions$absencePeriode$fr {
 	late final Traductions$absencePeriode$notifications$fr notifications = Traductions$absencePeriode$notifications$fr.internal(_root);
 }
 
+// Path: lecon
+class Traductions$lecon$fr {
+	Traductions$lecon$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ma leçon'
+	String get titre => 'Ma leçon';
+
+	/// fr: 'La leçon {dePrenom}'
+	String titreDe({required Object dePrenom}) => 'La leçon ${dePrenom}';
+
+	/// fr: 'Cours du {date}'
+	String coursDu({required Object date}) => 'Cours du ${date}';
+
+	/// fr: 'Ouvrir la leçon'
+	String get ouvrir => 'Ouvrir la leçon';
+
+	/// fr: 'Ouvrir la révision'
+	String get ouvrirRevision => 'Ouvrir la révision';
+
+	/// fr: 'À réviser aussi : {quoi}'
+	String reviser({required Object quoi}) => 'À réviser aussi : ${quoi}';
+
+	/// fr: 'Tu as suivi le cours.'
+	String get suiviTu => 'Tu as suivi le cours.';
+
+	/// fr: 'Vous avez suivi le cours.'
+	String get suiviVous => 'Vous avez suivi le cours.';
+
+	/// fr: '{prenom} a suivi le cours.'
+	String suiviDe({required Object prenom}) => '${prenom} a suivi le cours.';
+
+	/// fr: 'À renforcer.'
+	String get renforcer => 'À renforcer.';
+
+	/// fr: 'À renforcer : {quoi}.'
+	String renforcerQuoi({required Object quoi}) => 'À renforcer : ${quoi}.';
+
+	/// fr: 'À relire avant le prochain cours.'
+	String get relire => 'À relire avant le prochain cours.';
+
+	/// fr: 'La leçon à rattraper avant le prochain cours.'
+	String get rattraper => 'La leçon à rattraper avant le prochain cours.';
+
+	/// fr: 'J'ai révisé'
+	String get jaiRevise => 'J\'ai révisé';
+
+	/// fr: 'J'ai rattrapé ce cours'
+	String get jaiRattrape => 'J\'ai rattrapé ce cours';
+
+	/// fr: '{prenom} a rattrapé ce cours'
+	String direRattrape({required Object prenom}) => '${prenom} a rattrapé ce cours';
+
+	/// fr: 'Révisé aujourd'hui.'
+	String get reviseAujourdhui => 'Révisé aujourd\'hui.';
+
+	/// fr: 'Révisé le {numero} {mois}.'
+	String reviseLe({required Object numero, required Object mois}) => 'Révisé le ${numero} ${mois}.';
+
+	/// fr: '{prenom} a révisé aujourd'hui.'
+	String reviseAujourdhuiDe({required Object prenom}) => '${prenom} a révisé aujourd\'hui.';
+
+	/// fr: '{prenom} a révisé le {numero} {mois}.'
+	String reviseLeDe({required Object prenom, required Object numero, required Object mois}) => '${prenom} a révisé le ${numero} ${mois}.';
+
+	/// fr: 'Cours rattrapé le {numero} {mois}.'
+	String rattrapeLe({required Object numero, required Object mois}) => 'Cours rattrapé le ${numero} ${mois}.';
+
+	/// fr: 'Ce n'est pas enregistré. Vérifiez la connexion, puis réessayez.'
+	String get pasNote => 'Ce n\'est pas enregistré. Vérifiez la connexion, puis réessayez.';
+
+	/// fr: 'Ce n'est pas enregistré. Vérifie la connexion, puis réessaie.'
+	String get pasNoteTu => 'Ce n\'est pas enregistré. Vérifie la connexion, puis réessaie.';
+
+	/// fr: 'La leçon n'a pas pu être lue. Touchez pour relire.'
+	String get illisible => 'La leçon n\'a pas pu être lue. Touchez pour relire.';
+
+	/// fr: 'La leçon n'a pas pu être lue. Touche pour relire.'
+	String get illisibleTu => 'La leçon n\'a pas pu être lue. Touche pour relire.';
+}
+
 // Path: cahierEleve
 class Traductions$cahierEleve$fr {
 	Traductions$cahierEleve$fr.internal(this._root);
@@ -6513,14 +6598,20 @@ class Traductions$cahierEleve$fr {
 
 	late final Traductions$cahierEleve$etats$fr etats = Traductions$cahierEleve$etats$fr.internal(_root);
 
-	/// fr: 'La dernière fois : arrêt à {ou}.'
-	String derniereFois({required Object ou}) => 'La dernière fois : arrêt à ${ou}.';
+	/// fr: 'Dernier arrêt : {ou}.'
+	String derniereFois({required Object ou}) => 'Dernier arrêt : ${ou}.';
 
 	/// fr: 'Il fallait l'écouter aujourd'hui sur un passage déjà vu.'
 	String get tire => 'Il fallait l\'écouter aujourd\'hui sur un passage déjà vu.';
 
 	/// fr: 'Choisir le passage'
 	String get choisirPassage => 'Choisir le passage';
+
+	/// fr: 'Quel document ?'
+	String get quelDocument => 'Quel document ?';
+
+	/// fr: 'Changer de document'
+	String get changerDocument => 'Changer de document';
 
 	/// fr: 'Ajouter un autre passage'
 	String get ajouterPassage => 'Ajouter un autre passage';
@@ -6847,6 +6938,9 @@ class Traductions$historiqueSeances$fr {
 
 	/// fr: '« À renforcer » à deux points de fin de séance de suite.'
 	String get deuxDeSuite => '« À renforcer » à deux points de fin de séance de suite.';
+
+	/// fr: 'À rattraper : {quoi}'
+	String aRattraper({required Object quoi}) => 'À rattraper : ${quoi}';
 
 	/// fr: '{jour} {numero} {mois}'
 	String date({required Object jour, required Object numero, required Object mois}) => '${jour} ${numero} ${mois}';
@@ -21944,6 +22038,12 @@ class Traductions$notifications$evenements$fr {
 
 	/// fr: 'Travail à préparer : {travail}'
 	String seanceTermineeTravail({required Object travail}) => 'Travail à préparer : ${travail}';
+
+	/// fr: 'La leçon est prête : ouvrez-la avant le prochain cours.'
+	String get seanceTermineeLecon => 'La leçon est prête : ouvrez-la avant le prochain cours.';
+
+	/// fr: 'La leçon à rattraper est prête : ouvrez-la avant le prochain cours.'
+	String get seanceTermineeRattraper => 'La leçon à rattraper est prête : ouvrez-la avant le prochain cours.';
 
 	/// fr: 'Aucun travail à préparer.'
 	String get seanceTermineeAucunTravail => 'Aucun travail à préparer.';

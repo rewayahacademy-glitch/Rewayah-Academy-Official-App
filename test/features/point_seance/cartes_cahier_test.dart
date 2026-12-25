@@ -13,6 +13,7 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart'
     show avisEphemereProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/passage/passage.dart';
 import 'package:rewayah_academy/core/passage/suite_reperes.dart';
 import 'package:rewayah_academy/core/point_seance/coffre_cahiers.dart';
@@ -21,6 +22,7 @@ import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/features/passage/passage_coran.dart';
+import 'package:rewayah_academy/features/passage/passage_livre.dart';
 import 'package:rewayah_academy/features/point_seance/cartes_cahier.dart';
 import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 
@@ -191,6 +193,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(_cle('cahier-revision'));
       await tester.pumpAndSettle();
+      await tester.tap(_cle('cahier-document-coran'));
+      await tester.pumpAndSettle();
       await _poser(tester, 6, 10, rang: 1);
       await toucherVisible(tester, find.byKey(CartesCahier.clePourTous));
       expect(_avis(tester), t.cahierEleve.pourTousSauf(prenoms: 'Bilal'));
@@ -206,6 +210,28 @@ void main() {
         'e3': copie,
       });
       expect(port.envois.single['e3'], ReponsePoint.aSuivi);
+    },
+  );
+
+  testWidgets(
+    'la lecon etait dans un livre : on change de document, la page du '
+    'livre s ouvre',
+    (WidgetTester tester) async {
+      final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+      await _ouvrir(tester, port);
+      await toucherVisible(tester, _cle('cahier-changer-document'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        _cle('cahier-document-${LivreClasse.apprendre.ressourceId}'),
+      );
+      await stabiliser(tester);
+      final Passage livre = tester
+          .widget<PassageLivre>(find.byType(PassageLivre))
+          .passage;
+      expect(livre.support, LivreClasse.apprendre.ressourceId);
+      expect(livre.edition, editionDuJour(LivreClasse.apprendre));
+      expect(livre.debut, const Borne(1, ou: 'L1'));
+      expect(livre.complet, isFalse);
     },
   );
 
@@ -330,9 +356,9 @@ void main() {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
     for (final Size taille in const <Size>[
-      Size(320, 1500),
-      Size(390, 1500),
-      Size(1440, 1500),
+      Size(320, 2000),
+      Size(390, 1800),
+      Size(1440, 1700),
     ]) {
       for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
         final String nom = '${taille.width.toInt()}-${langue.languageCode}';
@@ -347,10 +373,10 @@ void main() {
           await repondre(tester, 'e1', ReponsePoint.aRenforcer);
           await toucherVisible(tester, _cle('cahier-remarque-prononciation'));
           await stabiliser(tester);
-          await capturerVue(tester, 'carte-$nom');
+          await capturerVue(tester, 'carte-$nom', finesse: 2);
           await relireLeCahier(tester);
           await stabiliser(tester);
-          await capturerVue(tester, 'relire-$nom');
+          await capturerVue(tester, 'relire-$nom', finesse: 2);
           expect(tester.takeException(), isNull);
         });
       }

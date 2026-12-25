@@ -50,7 +50,7 @@ import '../../core/widgets/status_pill.dart' show TonEtat;
 import '../../core/widgets/zone_saisie.dart';
 import '../livres_classe/libelles_livre_classe.dart';
 import '../passage/mots_du_passage.dart';
-import '../passage/passage_coran.dart';
+import 'piece_passage.dart';
 
 /// Le libelle d'une reponse.
 String libelleReponsePoint(ReponsePoint r) => switch (r) {
@@ -74,14 +74,6 @@ String phraseReponsePoint(ReponsePoint r, Set<RemarquePoint> remarques) =>
     : t.cahierEleve.aRenforcerQuoi(
         quoi: remarques.map(libelleRemarquePoint).join(', ').toLowerCase(),
       );
-
-/// Vrai quand [passage] se marque et se lit sur la page du Coran.
-bool passageDuCoran(Passage passage) => supportDuCoran(passage.support);
-
-/// Le Coran, et le juz 'Amma en grands mots, qui a les memes reperes.
-bool supportDuCoran(String support) =>
-    support == supportCoran ||
-    LivreClasse.deRessource(support) == LivreClasse.coran;
 
 /// Le cahier de [point].
 class CartesCahier extends ConsumerStatefulWidget {
@@ -582,7 +574,10 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
             child: rang < 0
                 ? KeyedSubtree(
                     key: const ValueKey<String>('cahier-relecture'),
-                    child: _relecture(context),
+                    child: _Borne(
+                      largeur: AppPage.largeurReglages,
+                      child: _relecture(context),
+                    ),
                   )
                 : KeyedSubtree(
                     key: CartesCahier.cleCarte(_ici!),
@@ -640,15 +635,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
             nature: NatureAvis.echec,
             persistant: true,
           ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: ActionPrincipale(
-              key: CartesCahier.cleEnvoyer,
-              libelle: t.cahierEleve.envoyer,
-              enCours: _envoi,
-              onPress: _envoyer,
-            ),
-          ),
+          _action(CartesCahier.cleEnvoyer, t.cahierEleve.envoyer, _envoyer),
           Ecart.vSm,
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -661,15 +648,12 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
           ),
           Text(t.cahierEleve.paieAttend, style: doux),
         ] else
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: ActionPrincipale(
-              key: CartesCahier.cleConfirmer,
-              libelle: suivant == null
-                  ? t.cahierEleve.confirmerRelire
-                  : t.cahierEleve.confirmerPuis(prenom: suivant.prenom),
-              onPress: _confirmer,
-            ),
+          _action(
+            CartesCahier.cleConfirmer,
+            suivant == null
+                ? t.cahierEleve.confirmerRelire
+                : t.cahierEleve.confirmerPuis(prenom: suivant.prenom),
+            _confirmer,
           ),
         if (partiels.isNotEmpty) ...<Widget>[
           Ecart.vXl,
@@ -688,6 +672,24 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
       ],
     );
   }
+
+  /// Ouvre la carte de [e] ; apres le delai, la ligne se lit seulement.
+  VoidCallback? _ouvrir(ElevePoint e) {
+    if (!_modifiable) return null;
+    return () =>
+        _aller(_eleves.indexWhere((ElevePoint x) => x.eleveId == e.eleveId));
+  }
+
+  /// Le bouton plein de l'ecran, le seul : confirmer, ou envoyer.
+  Widget _action(Key cle, String libelle, VoidCallback geste) => Align(
+    alignment: AlignmentDirectional.centerEnd,
+    child: ActionPrincipale(
+      key: cle,
+      libelle: libelle,
+      enCours: _envoi,
+      onPress: geste,
+    ),
+  );
 
   Widget _relecture(BuildContext context) {
     final DateTime? jusqua = _point.modifiableJusqua;
@@ -732,13 +734,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                 meneur: AvatarTile(prenom: e.prenom),
                 libelle: e.prenom,
                 legende: _resume(e, reponses[e.eleveId]),
-                onPress: _modifiable
-                    ? () => _aller(
-                        _eleves.indexWhere(
-                          (ElevePoint x) => x.eleveId == e.eleveId,
-                        ),
-                      )
-                    : null,
+                onPress: _ouvrir(e),
               ),
             for (final EleveHorsPoint h in _point.horsPoint)
               if (!_eleves.any((ElevePoint e) => e.eleveId == h.eleveId))
@@ -783,16 +779,10 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
               ),
             )
           else if (!_point.envoye || _change)
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: ActionPrincipale(
-                key: CartesCahier.cleEnvoyer,
-                libelle: _point.envoye
-                    ? t.pointSeance.corriger
-                    : t.cahierEleve.envoyer,
-                enCours: _envoi,
-                onPress: _envoyer,
-              ),
+            _action(
+              CartesCahier.cleEnvoyer,
+              _point.envoye ? t.pointSeance.corriger : t.cahierEleve.envoyer,
+              _envoyer,
             ),
           if (!_point.envoye) ...<Widget>[
             Ecart.vMd,
@@ -819,6 +809,23 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
 }
 
 /// La carte d'un eleve.
+/// Sur ordinateur, [child] s'arrete a [largeur] : rien ne s'etire.
+class _Borne extends StatelessWidget {
+  const _Borne({required this.largeur, required this.child});
+
+  final double largeur;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.topStart,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: largeur),
+      child: SizedBox(width: double.infinity, child: child),
+    ),
+  );
+}
+
 class _CarteEleve extends ConsumerWidget {
   const _CarteEleve({
     required this.eleve,
@@ -871,6 +878,59 @@ class _CarteEleve extends ConsumerWidget {
     );
   }
 
+  /// Le document du passage : le Coran, ou un de nos livres, ouvert a son debut ;
+  /// `null` quand la personne referme sans choisir.
+  Future<Passage?> _choisirDocument(BuildContext context, WidgetRef ref) async {
+    Passage? choisi;
+    await AppBottomSheet.ouvrir<void>(
+      context,
+      titre: t.cahierEleve.quelDocument,
+      constructeur: (BuildContext feuille) => GroupeReglages(
+        lignes: <LigneRubrique>[
+          LigneRubrique(
+            cle: const ValueKey<String>('cahier-document-coran'),
+            icone: AppIcons.coran,
+            libelle: t.eleve.coran.titre,
+            onPress: () async {
+              choisi = await _depart(ref);
+              if (feuille.mounted) Navigator.of(feuille).pop();
+            },
+          ),
+          for (final LivreClasse livre in LivreClasse.values)
+            LigneRubrique(
+              cle: ValueKey<String>('cahier-document-${livre.ressourceId}'),
+              icone: AppIcons.livreOuvert,
+              libelle: titreLivreClasse(livre),
+              onPress: () {
+                choisi = Passage(
+                  support: livre.ressourceId,
+                  edition: editionDuJour(livre),
+                  debut: SuiteDeReperes.de(livre.ressourceId)!.a(0)!,
+                );
+                Navigator.of(feuille).pop();
+              },
+            ),
+        ],
+      ),
+    );
+    return choisi;
+  }
+
+  /// Le passage [i] vient d'un autre document ; sans passage, c'est le premier.
+  Future<void> _changerDocument(
+    BuildContext context,
+    WidgetRef ref, {
+    int? i,
+  }) async {
+    final Passage? choisi = await _choisirDocument(context, ref);
+    if (choisi == null) return;
+    if (i == null) {
+      onPassages(<PassageCahier>[PassageCahier(choisi)]);
+    } else if (choisi.support != passages[i].passage.support) {
+      _remplacer(i, PassageCahier(choisi, revision: passages[i].revision));
+    }
+  }
+
   /// La suite de la lecon part juste apres sa fin.
   Passage? _suiteDeLaLecon() {
     final Passage? lecon = passages
@@ -898,8 +958,10 @@ class _CarteEleve extends ConsumerWidget {
     WidgetRef ref, {
     required bool revision,
   }) async {
-    final Passage depart =
-        (revision ? null : _suiteDeLaLecon()) ?? await _depart(ref);
+    final Passage? depart =
+        (revision ? null : _suiteDeLaLecon()) ??
+        await _choisirDocument(context, ref);
+    if (depart == null) return;
     onPassages(<PassageCahier>[
       ...passages,
       PassageCahier(depart, revision: revision),
@@ -988,18 +1050,16 @@ class _CarteEleve extends ConsumerWidget {
               ),
               Ecart.vMd,
             ],
-            if (passageDuCoran(p.passage))
-              PassageCoran(
-                key: ValueKey<String>('cahier-passage-${eleve.eleveId}-$i'),
-                passage: p.passage,
-                onPassage: (Passage n) =>
-                    _remplacer(i, PassageCahier(n, revision: p.revision)),
-              )
-            else
-              Text(
-                '${_nomDuSupport(p.passage.support)}\n${p.passage.enMots}',
-                style: textes.bodyLarge,
-              ),
+            piecePassage(
+                  p.passage,
+                  key: ValueKey<String>('cahier-passage-${eleve.eleveId}-$i'),
+                  onPassage: (Passage n) =>
+                      _remplacer(i, PassageCahier(n, revision: p.revision)),
+                ) ??
+                Text(
+                  '${_nomDuSupport(p.passage.support)}\n${p.passage.enMots}',
+                  style: textes.bodyLarge,
+                ),
           ],
           if (passages.isEmpty)
             Align(
@@ -1008,38 +1068,50 @@ class _CarteEleve extends ConsumerWidget {
                 key: const ValueKey<String>('cahier-choisir-passage'),
                 libelle: t.cahierEleve.choisirPassage,
                 niveau: NiveauAction.secondaire,
-                onPress: () async => onPassages(<PassageCahier>[
-                  PassageCahier(await _depart(ref)),
-                ]),
+                onPress: () => unawaited(_changerDocument(context, ref)),
               ),
             )
-          else if (passages.length < 6)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: LienFleche(
-                key: const ValueKey<String>('cahier-ajouter-passage'),
-                libelle: t.cahierEleve.ajouterPassage,
-                alignerEnDebut: true,
-                onPress: () => _choisirAjout(context, ref),
-              ),
-            ),
-          Ecart.vLg,
-          Semantics(
-            container: true,
-            label: t.pointSeance.reponseDe(prenom: eleve.prenom),
-            child: ControleSegmente<ReponsePoint?>(
-              key: ValueKey<String>('point-seance-choix-${eleve.eleveId}'),
-              segments: <Segment<ReponsePoint?>>[
-                for (final ReponsePoint r in choix)
-                  Segment<ReponsePoint?>(
-                    valeur: r,
-                    libelle: libelleReponsePoint(r),
+          else
+            Wrap(
+              spacing: AppSpacing.xl,
+              children: <Widget>[
+                if (passages.length < 6)
+                  LienFleche(
+                    key: const ValueKey<String>('cahier-ajouter-passage'),
+                    libelle: t.cahierEleve.ajouterPassage,
+                    alignerEnDebut: true,
+                    onPress: () => _choisirAjout(context, ref),
+                  ),
+                if (passages.length == 1)
+                  LienFleche(
+                    key: const ValueKey<String>('cahier-changer-document'),
+                    libelle: t.cahierEleve.changerDocument,
+                    alignerEnDebut: true,
+                    onPress: () =>
+                        unawaited(_changerDocument(context, ref, i: 0)),
                   ),
               ],
-              valeur: choix.contains(reponse) ? reponse : null,
-              onChange: (ReponsePoint? r) {
-                if (r != null) onReponse(r);
-              },
+            ),
+          Ecart.vLg,
+          _Borne(
+            largeur: AppPage.largeurDialogue,
+            child: Semantics(
+              container: true,
+              label: t.pointSeance.reponseDe(prenom: eleve.prenom),
+              child: ControleSegmente<ReponsePoint?>(
+                key: ValueKey<String>('point-seance-choix-${eleve.eleveId}'),
+                segments: <Segment<ReponsePoint?>>[
+                  for (final ReponsePoint r in choix)
+                    Segment<ReponsePoint?>(
+                      valeur: r,
+                      libelle: libelleReponsePoint(r),
+                    ),
+                ],
+                valeur: choix.contains(reponse) ? reponse : null,
+                onChange: (ReponsePoint? r) {
+                  if (r != null) onReponse(r);
+                },
+              ),
             ),
           ),
           if (eleve.tire) ...<Widget>[
@@ -1058,18 +1130,11 @@ class _CarteEleve extends ConsumerWidget {
             Ecart.vLg,
             Text(t.cahierEleve.quoiRenforcer, style: doux),
             Ecart.vSm,
+            // Des reponses, pas des filtres : toutes restent visibles.
             Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.sm,
-              children: <Widget>[
-                for (final RemarquePoint r in RemarquePoint.values)
-                  FilterPill(
-                    key: ValueKey<String>('cahier-remarque-${r.name}'),
-                    libelle: libelleRemarquePoint(r),
-                    retenue: remarques.contains(r),
-                    onPress: () => onRemarque(r),
-                  ),
-              ],
+              children: RemarquePoint.values.map(_puce).toList(),
             ),
           ],
           if (onPourTous case final VoidCallback pourTous) ...<Widget>[
@@ -1088,6 +1153,13 @@ class _CarteEleve extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _puce(RemarquePoint r) => FilterPill(
+    key: ValueKey<String>('cahier-remarque-${r.name}'),
+    libelle: libelleRemarquePoint(r),
+    retenue: remarques.contains(r),
+    onPress: () => onRemarque(r),
+  );
 
   static String _nomDuSupport(String support) =>
       switch (LivreClasse.deRessource(support)) {

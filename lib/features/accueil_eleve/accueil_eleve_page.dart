@@ -15,6 +15,7 @@ import '../../core/livres/moteur_livres.dart';
 import '../../core/planning/cours_du_moment.dart';
 import '../../core/planning/journee.dart';
 import '../../core/planning/service_planning.dart';
+import '../../core/point_seance/lecon_du_jour.dart';
 import '../../core/priere/horaires_priere.dart';
 import '../../core/priere/pause_prevue.dart';
 import '../../core/priere/service_priere.dart';
@@ -24,6 +25,7 @@ import '../../core/router/chemin_retour.dart';
 import '../../core/router/routes.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
+import '../../core/session/session_controleur.dart';
 import '../../core/tc_groupe/group_summary_vm.dart' show EnseignantVM;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_groupe/port_groupes.dart' show groupeProvider;
@@ -54,6 +56,7 @@ import '../acces_finance/acces_finance.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../cartes_eleve/ouvrir_coran.dart';
+import '../point_seance/carte_lecon.dart';
 import '../salle/annuaire_seance.dart' show AnnuaireSeance;
 
 /// Les six etats sont ceux que la fiche produit tabule, dans son ordre : cours
@@ -269,6 +272,22 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
     // actif qui disparaitrait ensuite serait une promesse retiree.
     final bool accesEnLecture = acces != null && accesEnAttente(acces);
 
+    final AsyncValue<LeconDuJour?>? lecture = switch (ref
+        .watch(sessionProvider)
+        .profileId) {
+      final String moi => ref.watch(leconDuJourProvider(moi)),
+      null => null,
+    };
+    // Illisible, la carte le dit ; sans lecon, l'accueil ne change pas.
+    final Widget? lecon =
+        lecture == null || (!lecture.hasError && lecture.value == null)
+        ? null
+        : CarteLecon(
+            tutoiement:
+                AppMetriques.of(context).estEnfant ||
+                ref.read(portAgeEleveProvider).ageDeLEleve().tutoiement,
+          );
+
     // Appareil de Hakim (27/10/2026) : la veille temps reel reste la source ;
     // en secours, une relecture au retour dans l'application, puis une seule
     // programmee avant la seance connue et a son debut (aucune minuterie
@@ -344,9 +363,16 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                       accesFerme: accesFerme,
                       accesEnLecture: accesEnLecture,
                     ),
-              chemin: switch (enfantAvecChemin(ref)) {
-                final String e => CheminDeLEnfant(eleveId: e),
-                null => null,
+              // La derniere lecon, a relire ou a rattraper, avant le chemin ;
+              // rien sans lecon.
+              milieu: switch ((lecon, enfantAvecChemin(ref))) {
+                (null, null) => null,
+                (null, final String e) => CheminDeLEnfant(eleveId: e),
+                (final Widget l, null) => l,
+                (final Widget l, final String e) => _DeuxBlocs._pile(<Widget>[
+                  l,
+                  CheminDeLEnfant(eleveId: e),
+                ]),
               },
               second: const _BlocCoran(),
             ),
@@ -364,14 +390,14 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
 /// des qu'une tablette ou un ordinateur en a la place. Seul sur sa rangee, un
 /// bloc de telephone s'etirait sur toute la page.
 class _DeuxBlocs extends StatelessWidget {
-  const _DeuxBlocs({required this.premier, required this.second, this.chemin});
+  const _DeuxBlocs({required this.premier, required this.second, this.milieu});
 
   final Widget premier;
   final Widget second;
 
-  /// Le chemin de l'enfant, bien plus haut que les deux blocs : entre eux au
-  /// telephone, seul dans la seconde colonne ensuite.
-  final Widget? chemin;
+  /// La lecon et le chemin de l'enfant, bien plus hauts que les deux blocs :
+  /// entre eux au telephone, seuls dans la seconde colonne ensuite.
+  final Widget? milieu;
 
   static Widget _pile(List<Widget> cartes) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -386,7 +412,7 @@ class _DeuxBlocs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Widget? milieu = chemin;
+    final Widget? milieu = this.milieu;
     if (milieu == null) {
       return GrilleCartes(
         colonnesMax: 2,

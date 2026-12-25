@@ -6,12 +6,12 @@
 --      séance qui existe déjà (un seul par personne et par séance). COUPÉ tant que app_config `cahier.avis_famille` n'est
 --      pas `true` : rien ne part vers les familles sans le directeur. Une panne de l'avis ne retient jamais le point.
 --   4. seance_eleves_a_savoir : le nom de la sourate de la page de reprise suit la page affichée (399805).
--- Prérequis : 20261226399840. Rejouable. Aucune ligne existante ne change. Scénario : scenarios_cahier_etape_2.sql.
+-- Prérequis : 20261226399840. Rejouable. Aucune ligne existante ne change. Scénario : scenarios_cahier_par_eleve.sql (14 à 16).
 
 CREATE TABLE IF NOT EXISTS public.lecon_revisions (
-  session_id uuid NOT NULL REFERENCES public.sessions(id) ON DELETE CASCADE,
-  student_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-  par        uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  session_id uuid NOT NULL REFERENCES public.sessions(id),
+  student_id uuid NOT NULL REFERENCES public.profiles(id),
+  par        uuid NOT NULL REFERENCES public.profiles(id),
   le         timestamptz NOT NULL DEFAULT pg_catalog.now(),
   PRIMARY KEY (session_id, student_id)
 );

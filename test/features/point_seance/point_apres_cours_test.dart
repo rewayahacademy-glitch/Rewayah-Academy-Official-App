@@ -12,6 +12,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/point_seance/phrase_point_envoye.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/features/cahier/cahier_page.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
 import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 
@@ -63,8 +64,16 @@ Future<GoRouter> _accueil(
 }
 
 void main() {
+  // Un seul mot pour les deux depuis le 25/12/2026 (« point de fin de seance »)
+  // : c'est la page ouverte qui dit lequel.
   final Finder ecrire = find.text(t.pointSeance.ecrire);
-  final Finder cahier = find.text(t.enseignant.journee.remplirCahier);
+  Future<void> ouvreLePoint(WidgetTester tester, {required bool point}) async {
+    expect(ecrire, findsOneWidget);
+    await tester.tap(ecrire);
+    await stabiliser(tester);
+    expect(find.byType(PointSeancePage), point ? findsOneWidget : findsNothing);
+    expect(find.byType(CahierPage), point ? findsNothing : findsOneWidget);
+  }
 
   testWidgets('point attendu : le bouton le dit et ouvre le point, puis '
       'l accueil ne le reclame plus', (WidgetTester tester) async {
@@ -74,12 +83,7 @@ void main() {
     );
     final FauxServiceEnseignant service = _service();
     final GoRouter routeur = await _accueil(tester, port, service);
-    expect(ecrire, findsOneWidget);
-    expect(cahier, findsNothing);
-
-    await tester.tap(ecrire);
-    await stabiliser(tester);
-    expect(find.byType(PointSeancePage), findsOneWidget);
+    await ouvreLePoint(tester, point: true);
 
     // Le point part : le serveur le compte comme cahier. L'enseignant ne
     // touche pas « Retour » : la page se ferme seule.
@@ -126,8 +130,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await _accueil(tester, FauxPointSeance(erreurListe: true), _service());
-    expect(ecrire, findsOneWidget);
-    expect(cahier, findsNothing);
+    await ouvreLePoint(tester, point: true);
   });
 
   testWidgets('seance d avant la regle : le cahier', (
@@ -143,8 +146,7 @@ void main() {
       ),
       _service(),
     );
-    expect(cahier, findsOneWidget);
-    expect(ecrire, findsNothing);
+    await ouvreLePoint(tester, point: false);
   });
 
   testWidgets('personne present : pas de point, le cahier reste du', (
@@ -157,8 +159,7 @@ void main() {
       ),
       _service(),
     );
-    expect(cahier, findsOneWidget);
-    expect(ecrire, findsNothing);
+    await ouvreLePoint(tester, point: false);
   });
 
   testWidgets('la Classe porte « Point envoyé » et son heure, et ouvre le '

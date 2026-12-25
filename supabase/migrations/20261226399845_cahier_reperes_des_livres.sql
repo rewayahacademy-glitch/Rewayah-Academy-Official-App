@@ -1,13 +1,13 @@
 -- CAHIER-PAR-ELEVE, étape 2 : les repères de nos livres (leçon et ligne, geste, parole), édition 1. Sans eux, un passage de
 -- livre est refusé. Source : tool/reperes_des_livres.csv, la même que l'application (lib/core/passage/reperes_livres.g.dart).
 -- Une édition publiée ne se modifie jamais : une ligne déjà là et différente arrête tout.
--- Prérequis : 20261226399800. Rejouable. Scénario : scenarios_cahier_etape_2.sql (1).
+-- Prérequis : 20261226399800. Rejouable. Scénario : scenarios_cahier_par_eleve.sql (13).
 DO $reperes$
 DECLARE
+  v_neufs public.passage_reperes[];
   v_ecart integer;
 BEGIN
-  CREATE TEMP TABLE cahier_reperes_neufs (famille text, edition integer, ordre integer, ou text, rangs integer) ON COMMIT DROP;
-  INSERT INTO cahier_reperes_neufs VALUES
+  SELECT pg_catalog.array_agg(ROW(x.f, x.e, x.o, x.ou, x.r)::public.passage_reperes) INTO v_neufs FROM (VALUES
     ('lire',1,1,'L1',15), ('lire',1,2,'L2',15), ('lire',1,3,'A',1), ('lire',1,4,'L3',18), ('lire',1,5,'L4',13),
     ('lire',1,6,'L5',11), ('lire',1,7,'L6',5), ('lire',1,8,'L7',13), ('lire',1,9,'L8',11), ('lire',1,10,'L9',5),
     ('lire',1,11,'L10',13), ('lire',1,12,'L11',11), ('lire',1,13,'R1',10), ('lire',1,14,'L12',11), ('lire',1,15,'L13',10),
@@ -44,17 +44,16 @@ BEGIN
     ('invocations',1,8,'cadeau',1), ('invocations',1,9,'reveil',1), ('invocations',1,10,'nuit',1),
     ('invocations',1,11,'porte-fermee',1), ('invocations',1,12,'porte-ouverte',1), ('invocations',1,13,'maison-sortie',1),
     ('invocations',1,14,'maison-entree',1), ('invocations',1,15,'mosquee-entree',1), ('invocations',1,16,'mosquee-sortie',1),
-    ('invocations',1,17,'colere',1), ('invocations',1,18,'parents',1), ('invocations',1,19,'livre',1);
+    ('invocations',1,17,'colere',1), ('invocations',1,18,'parents',1), ('invocations',1,19,'livre',1)) AS x(f, e, o, ou, r);
   INSERT INTO public.passage_reperes (famille, edition, ordre, ou, rangs)
-  SELECT n.famille, n.edition, n.ordre, n.ou, n.rangs FROM cahier_reperes_neufs n
+  SELECT n.famille, n.edition, n.ordre, n.ou, n.rangs FROM pg_catalog.unnest(v_neufs) n
   ON CONFLICT DO NOTHING;
   SELECT pg_catalog.count(*) INTO v_ecart FROM (
-    (SELECT n.famille, n.edition, n.ordre, n.ou, n.rangs FROM cahier_reperes_neufs n
-     EXCEPT SELECT r.famille, r.edition, r.ordre, r.ou, r.rangs FROM public.passage_reperes r)
+    (SELECT n.* FROM pg_catalog.unnest(v_neufs) n EXCEPT SELECT r.* FROM public.passage_reperes r)
     UNION ALL
-    (SELECT r.famille, r.edition, r.ordre, r.ou, r.rangs FROM public.passage_reperes r
-      WHERE (r.famille, r.edition) IN (SELECT n.famille, n.edition FROM cahier_reperes_neufs n)
-     EXCEPT SELECT n.famille, n.edition, n.ordre, n.ou, n.rangs FROM cahier_reperes_neufs n)) x;
+    (SELECT r.* FROM public.passage_reperes r
+      WHERE (r.famille, r.edition) IN (SELECT n.famille, n.edition FROM pg_catalog.unnest(v_neufs) n)
+     EXCEPT SELECT n.* FROM pg_catalog.unnest(v_neufs) n)) x;
   IF v_ecart <> 0 THEN
     RAISE EXCEPTION 'CAHIER : % repère(s) différent(s) d''une édition déjà publiée', v_ecart;
   END IF;

@@ -456,7 +456,19 @@ class SeancePassee {
     this.retardMinutes,
     this.minutesConnectees,
     this.corrigePar,
+    this.passages = const <PassageCahier>[],
+    this.remarques = const <RemarquePoint>{},
+    this.aRattraper,
   });
+
+  /// Ses passages de ce cours, la lecon puis une revision.
+  final List<PassageCahier> passages;
+
+  /// Ce qui est a renforcer.
+  final Set<RemarquePoint> remarques;
+
+  /// La lecon de la classe, quand il n'a pas suivi ce cours en entier.
+  final PassageCahier? aRattraper;
 
   /// Qui a corrige la presence a la main ; nul quand elle est mesuree.
   final CorrigePar? corrigePar;
@@ -569,6 +581,9 @@ class HistoriqueSeances {
               retardMinutes: (e['retard_minutes'] as num?)?.toInt(),
               minutesConnectees: (e['minutes_connectees'] as num?)?.toInt(),
               corrigePar: CorrigePar.depuis(e['corrige_par']),
+              passages: passagesComplets(PassageCahier.liste(e['passages'])),
+              remarques: RemarquePoint.liste(e['remarques']),
+              aRattraper: PassageCahier.depuis(e['a_rattraper']),
             ),
       ],
     );

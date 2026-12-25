@@ -145,6 +145,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$vtDemandeRang$en vtDemandeRang = _Traductions$vtDemandeRang$en._(_root);
 	@override late final _Traductions$guidePrime$en guidePrime = _Traductions$guidePrime$en._(_root);
 	@override late final _Traductions$absencePeriode$en absencePeriode = _Traductions$absencePeriode$en._(_root);
+	@override late final _Traductions$lecon$en lecon = _Traductions$lecon$en._(_root);
 	@override late final _Traductions$cahierEleve$en cahierEleve = _Traductions$cahierEleve$en._(_root);
 	@override late final _Traductions$pointSeance$en pointSeance = _Traductions$pointSeance$en._(_root);
 	@override late final _Traductions$historiqueSeances$en historiqueSeances = _Traductions$historiqueSeances$en._(_root);
@@ -3352,6 +3353,40 @@ class _Traductions$absencePeriode$en extends Traductions$absencePeriode$fr {
 	@override late final _Traductions$absencePeriode$notifications$en notifications = _Traductions$absencePeriode$notifications$en._(_root);
 }
 
+// Path: lecon
+class _Traductions$lecon$en extends Traductions$lecon$fr {
+	_Traductions$lecon$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'My lesson';
+	@override String titreDe({required Object dePrenom}) => '${dePrenom}\'s lesson';
+	@override String coursDu({required Object date}) => 'Class of ${date}';
+	@override String get ouvrir => 'Open the lesson';
+	@override String get ouvrirRevision => 'Open the revision';
+	@override String reviser({required Object quoi}) => 'Also to revise: ${quoi}';
+	@override String get suiviTu => 'You followed the class.';
+	@override String get suiviVous => 'You followed the class.';
+	@override String suiviDe({required Object prenom}) => '${prenom} followed the class.';
+	@override String get renforcer => 'Needs reinforcing.';
+	@override String renforcerQuoi({required Object quoi}) => 'Needs reinforcing: ${quoi}.';
+	@override String get relire => 'To read again before the next class.';
+	@override String get rattraper => 'The lesson to catch up on before the next class.';
+	@override String get jaiRevise => 'I have revised';
+	@override String get jaiRattrape => 'I have caught up on this class';
+	@override String direRattrape({required Object prenom}) => '${prenom} has caught up on this class';
+	@override String get reviseAujourdhui => 'Revised today.';
+	@override String reviseLe({required Object mois, required Object numero}) => 'Revised on ${mois} ${numero}.';
+	@override String reviseAujourdhuiDe({required Object prenom}) => '${prenom} revised today.';
+	@override String reviseLeDe({required Object prenom, required Object mois, required Object numero}) => '${prenom} revised on ${mois} ${numero}.';
+	@override String rattrapeLe({required Object mois, required Object numero}) => 'Class caught up on ${mois} ${numero}.';
+	@override String get pasNote => 'This was not saved. Check the connection, then try again.';
+	@override String get pasNoteTu => 'This was not saved. Check the connection, then try again.';
+	@override String get illisible => 'The lesson could not be read. Tap to try again.';
+	@override String get illisibleTu => 'The lesson could not be read. Tap to try again.';
+}
+
 // Path: cahierEleve
 class _Traductions$cahierEleve$en extends Traductions$cahierEleve$fr {
 	_Traductions$cahierEleve$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -3364,6 +3399,8 @@ class _Traductions$cahierEleve$en extends Traductions$cahierEleve$fr {
 	@override String derniereFois({required Object ou}) => 'Last time: stopped at ${ou}.';
 	@override String get tire => 'The one to listen to today, on a passage already studied.';
 	@override String get choisirPassage => 'Choose the passage';
+	@override String get quelDocument => 'Which document?';
+	@override String get changerDocument => 'Change document';
 	@override String get ajouterPassage => 'Add another passage';
 	@override String get suiteLecon => 'More of the lesson';
 	@override String get revision => 'Revision';
@@ -3490,6 +3527,7 @@ class _Traductions$historiqueSeances$en extends Traductions$historiqueSeances$fr
 	@override String travailCible({required Object mois, required Object numero}) => 'Before the next class: review what was studied in the class on ${mois} ${numero}.';
 	@override String get travailRelire => 'Before the next class: reread what was studied.';
 	@override String get deuxDeSuite => '“Needs reinforcing” at two end-of-session checks in a row.';
+	@override String aRattraper({required Object quoi}) => 'To catch up on: ${quoi}';
 	@override String date({required Object jour, required Object mois, required Object numero}) => '${jour}, ${mois} ${numero}';
 	@override String get inconnu => 'Attendance not known yet';
 	@override String get sansPoint => 'End-of-session check not done yet';
@@ -10513,6 +10551,8 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get seanceTerminee => 'A session has ended.';
 	@override String seanceTermineeDe({required Object deClasse, required Object quand}) => 'The session ${deClasse} on ${quand} has ended.';
 	@override String seanceTermineeTravail({required Object travail}) => 'Work to prepare: ${travail}';
+	@override String get seanceTermineeLecon => 'The lesson is ready: open it before the next class.';
+	@override String get seanceTermineeRattraper => 'The lesson to catch up on is ready: open it before the next class.';
 	@override String get seanceTermineeAucunTravail => 'No work to prepare.';
 	@override String seanceTermineePresents({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} student present out of ${total}.',

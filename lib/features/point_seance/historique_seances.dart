@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/point_seance/passage_cahier.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/presence/presence_finie.dart';
 import '../../core/presence/service_presence.dart' show PresenceTemps;
@@ -26,7 +27,8 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
-import 'cartes_cahier.dart' show libelleReponsePoint;
+import '../passage/mots_du_passage.dart';
+import 'cartes_cahier.dart' show libelleReponsePoint, phraseReponsePoint;
 
 /// Le bloc « Historique des seances » de [eleveId], ou rien : sans port, pendant
 /// la lecture, ou quand le serveur ne l'ouvre pas a la personne connectee.
@@ -186,6 +188,7 @@ class BlocHistoriqueSeances extends ConsumerWidget {
                     (SeancePassee s) =>
                         !seulementPoints ||
                         s.reponse != null ||
+                        s.aRattraper != null ||
                         s.phrases.isNotEmpty,
                   )
                   .take(lignesMax))
@@ -201,7 +204,17 @@ class BlocHistoriqueSeances extends ConsumerWidget {
                 ],
                 if (s.reponse == null && s.presence == PresencePoint.presente)
                   h.sansPoint,
-                if (s.pageArret case final int page) h.arret(page: '$page'),
+                // Sa lecon a lui ; la page de la classe ne se dit que sans elle.
+                for (final PassageCahier p in s.passages)
+                  p.revision
+                      ? t.cahierEleve.revisionDe(quoi: p.passage.enMots)
+                      : enTeteDePhrase(p.passage.enMots),
+                if (s.reponse != null && s.remarques.isNotEmpty)
+                  phraseReponsePoint(s.reponse!, s.remarques),
+                if (s.aRattraper case final PassageCahier p)
+                  h.aRattraper(quoi: p.passage.enMots)
+                else if (s.passages.isEmpty)
+                  if (s.pageArret case final int page) h.arret(page: '$page'),
                 if (s.tire) h.ecoute,
                 if ((s.note ?? '').isNotEmpty) h.noteDe(note: s.note!),
                 if (s.phrases.isNotEmpty) h.ecritClasse(n: s.phrases.length),

@@ -1,4 +1,4 @@
--- CAHIER-PAR-ELEVE, étape 1 (migrations 20261226399800, 399810, 399815, 399820, 399830). Les personnes et les séances sont celles de
+-- CAHIER-PAR-ELEVE, étape 1 (migrations 20261226399800 à 399860). Les personnes et les séances sont celles de
 -- scenarios_point_de_seance.sql (a1 direction ; b1 titulaire ; b2 remplaçant de s4 ; b3 autre enseignant ; t1 tuteur de e1,
 -- e2, e3 ; e1 et e3 10-13 ans, e2 6-9 ans ; e3 présent en partie à s2 ; e2 absent à s3), plus s8 : la classe c2, un seul élève.
 --   1. droits : tables fermées, gardes par rôle ;
@@ -11,7 +11,8 @@
 --   6. l'absent, le présent en partie, le remplaçant, l'enfant de 6 à 9 ans ;
 --   7. chaque support : Coran d'une sourate à l'autre, Juz 'Amma (même arrêt), livre et ses éditions, document, audio ;
 --   8. corriger : un passage retiré, un ajouté, la page d'arrêt suit ;
---   9. un seul élève ; 10. rien ne part vers personne ; 11. l'avis de fin de cours.
+--   9. un seul élève ; 10. rien ne part vers personne ; 11. l'avis de fin de cours ; 12. l'élève présent en partie ;
+--  13. les repères des livres, la page de reprise ; 14. « J'ai révisé » ; 15. « la leçon est prête ».
 -- Tout est annulé à la fin.
 \o /dev/null
 BEGIN;
@@ -216,6 +217,8 @@ INSERT INTO public.library_resource(id, title, short_title, resource_type, acces
 SELECT pg_temp.u(x.k), x.k, x.k, x.t::public.library_resource_type, 'admin', 'jamais', 'Pour l''essai',
        CASE WHEN x.k = 'lien' THEN 'https://exemple.invalid/' END
   FROM (VALUES ('doc', 'pdf'), ('son', 'audio'), ('lien', 'external_link')) AS x(k, t);
+-- Une édition d'essai prend la place de la vraie, le temps des essais.
+DELETE FROM public.passage_reperes WHERE famille = 'lire';
 INSERT INTO public.passage_reperes(famille, edition, ordre, ou, rangs) VALUES
   ('lire', 1, 1, 'L1', 8), ('lire', 1, 2, 'L2', 6), ('lire', 1, 3, 'R1', 4),
   ('lire', 2, 1, 'L1', 8), ('lire', 2, 2, 'L2', 7), ('lire', 2, 3, 'R1', 4)
@@ -725,4 +728,70 @@ SELECT pg_temp.vrai(pg_temp.cahier('s5', pg_catalog.format('{"%s": "acquis"}',
 RESET ROLE;
 SELECT pg_temp.vrai((SELECT params ->> 'cahier_depose' FROM public.notifications
   WHERE evenement = 'seance_terminee' AND params ->> 'session_id' = pg_temp.u('s5')::text) = 'true', '11.4 l''avis le dit, il ne réclame plus');
+
+-- ------------------------------------------------------------------
+-- 13. Les repères des livres (399845) ; la page de reprise du remplaçant (399860)
+-- ------------------------------------------------------------------
+SELECT pg_temp.vrai((SELECT pg_catalog.count(*) FROM public.passage_reperes WHERE edition = 1 AND famille <> 'lire') = 60
+  AND private.passage_place('c1a55e00-0000-4000-8000-000000000003', 1, (SELECT r.ou FROM public.passage_reperes r
+    WHERE r.famille = 'ablutions' AND r.edition = 1 ORDER BY r.ordre LIMIT 1), 1) IS NOT NULL
+  AND private.passage_place('c1a55e00-0000-4000-8000-000000000003', 1, 'inconnu', 1) IS NULL, '13.1 nos livres ont leurs repères');
+UPDATE public.classe_position_reprise SET page = 597, session_id = pg_temp.u('s5') WHERE groupe_id = pg_temp.u('c1');
+SELECT pg_temp.moi('b2', 'teacher'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai((public.seance_eleves_a_savoir(pg_temp.u('s4')) #>> '{reprise,page}') = '597'
+  AND (public.seance_eleves_a_savoir(pg_temp.u('s4')) #>> '{reprise,sourate_ar}') = (SELECT nom_arabe FROM public.sourate WHERE numero = 94),
+  '13.2 page 597 : la sourate qu''on y voit en haut');
+RESET ROLE;
+
+-- ------------------------------------------------------------------
+-- 14. « J'ai révisé », « J'ai rattrapé ce cours »
+-- ------------------------------------------------------------------
+SELECT pg_temp.vrai(NOT pg_catalog.has_table_privilege('authenticated', 'public.lecon_revisions', 'SELECT')
+  AND NOT pg_catalog.has_function_privilege('anon', 'public.lecon_revisee(uuid,uuid)', 'EXECUTE'), '14.1 table fermée, jamais sans compte');
+UPDATE public.session_participants SET deleted_at = pg_catalog.now()
+ WHERE profile_id IN (pg_temp.u('e1'), pg_temp.u('e2')) AND session_id NOT IN (pg_temp.u('s3'));
+SELECT pg_temp.moi('e1', 'student', 'f1'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(NOT pg_temp.lecon('e1') ? 'revisee_le' AND pg_temp.lecon('e1') ->> 'session_id' = pg_temp.u('s3')::text, '14.2 pas encore révisée');
+SELECT pg_temp.vrai(public.lecon_revisee(pg_temp.u('s1'), pg_temp.u('e1')) ->> 'session_id' = pg_temp.u('s3')::text
+  AND NOT pg_temp.lecon('e1') ? 'revisee_le', '14.3 une leçon qui n''est plus la dernière : rien ne s''écrit, la nouvelle se lit');
+SELECT pg_temp.vrai(public.lecon_revisee(pg_temp.u('s3'), pg_temp.u('e1')) ? 'revisee_le', '14.4 il le dit');
+SELECT pg_temp.vrai(public.lecon_revisee(pg_temp.u('s3'), pg_temp.u('e1')) ? 'revisee_le', '14.5 deux touchers, une ligne');
+SELECT pg_temp.vrai(pg_temp.essai(pg_catalog.format('SELECT public.lecon_revisee(%L, %L)', pg_temp.u('s3'), pg_temp.u('e3'))) = 'refus', '14.6 ROUGE : jamais pour un autre élève');
+RESET ROLE;
+SELECT pg_temp.vrai((SELECT pg_catalog.count(*) FROM public.lecon_revisions) = 1, '14.5 une seule ligne');
+SELECT pg_temp.moi('t1', 'guardian', 'f1'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.lecon('e1') ? 'revisee_le', '14.7 sa famille le lit');
+SELECT pg_temp.vrai(pg_temp.essai(pg_catalog.format('SELECT public.lecon_revisee(%L, %L)', pg_temp.u('s3'), pg_temp.u('e1'))) = 'refus', '14.8 ROUGE : elle ne révise pas à sa place');
+SELECT pg_temp.vrai(public.lecon_revisee(pg_temp.u('s3'), pg_temp.u('e2')) ? 'revisee_le', '14.9 un cours manqué, elle peut le dire rattrapé');
+RESET ROLE;
+SELECT pg_temp.moi('t2', 'guardian', 'f2'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.essai(pg_catalog.format('SELECT public.lecon_revisee(%L, %L)', pg_temp.u('s3'), pg_temp.u('e2'))) = 'refus', '14.10 ROUGE : une autre famille');
+RESET ROLE;
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.essai(pg_catalog.format('SELECT public.lecon_revisee(%L, %L)', pg_temp.u('s3'), pg_temp.u('e2'))) = 'refus'
+  AND pg_temp.lecon('e2') ? 'revisee_le', '14.11 l''enseignant le lit, il ne le dit pas');
+RESET ROLE;
+UPDATE public.session_participants SET deleted_at = NULL WHERE profile_id IN (pg_temp.u('e1'), pg_temp.u('e2'));
+
+-- ------------------------------------------------------------------
+-- 15. L'avis « la leçon est prête » : coupé, puis ouvert
+-- ------------------------------------------------------------------
+SELECT pg_temp.vrai(private.avis_lecon_prete(pg_temp.u('s3')) = 0
+  AND (SELECT value FROM public.app_config WHERE key = 'cahier.avis_famille') = 'false'::jsonb, '15.1 coupé : rien ne part');
+UPDATE public.app_config SET value = 'true'::jsonb WHERE key = 'cahier.avis_famille';
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.cahier('s3', '{"e3": "acquis"}', '{}', NULL, true) = 'ok', '15.2 envoyé');
+RESET ROLE;
+SELECT pg_temp.vrai((SELECT pg_catalog.jsonb_object_agg(x.qui, n.params ->> 'lecon' || ' ' || n.destination)
+    FROM public.notifications n JOIN (VALUES ('e1'), ('e2'), ('e3'), ('t1')) x(qui) ON pg_temp.u(x.qui) = n.destinataire
+   WHERE n.evenement = 'seance_terminee' AND n.params ->> 'session_id' = pg_temp.u('s3')::text)
+  = '{"e1": "prete /eleve", "e2": "a_rattraper /eleve", "e3": "prete /eleve", "t1": "prete /tuteur"}'::jsonb,
+  '15.2 chaque élève, la famille une seule fois, l''absent autrement');
+SELECT pg_temp.vrai(private.avis_lecon_prete(pg_temp.u('s3')) = 0
+  AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.destinataire IN (pg_temp.u('t2'), pg_temp.u('e9'))
+                    AND n.params ->> 'session_id' = pg_temp.u('s3')::text), '15.3 jamais deux fois, jamais une autre famille');
+ALTER TABLE public.notifications ADD CONSTRAINT panne CHECK (params ->> 'lecon' IS NULL) NOT VALID;
+SELECT pg_temp.moi('b3', 'teacher'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.cahier('s8', '{}', '{}', NULL, true) = 'ok', '15.4 l''avis en panne ne retient pas le point');
+RESET ROLE;
 ROLLBACK;
