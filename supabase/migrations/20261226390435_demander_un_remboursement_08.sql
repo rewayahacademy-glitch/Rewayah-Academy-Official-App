@@ -36,11 +36,10 @@ $a$  IF pg_catalog.now()::date - coalesce(v_premier_le, (coalesce(v_c.confirme_l
 $b$  IF private.remb_dans_delai(p_profil, coalesce(v_c.confirme_le, v_c.cree_le), v_p.remboursement_delai_jours) THEN$b$);
 
 -- L'avis partait a la direction apres sa propre decision : il part maintenant a la demande.
-SELECT pg_temp.remplacer('private.push1_depuis_remboursement()',
-$a$      PERFORM private.notifier_direction('remboursement_demande',
-        pg_catalog.jsonb_build_object('remboursement_id', NEW.id, 'commande_id', NEW.commande_id),
-        '/admin/finance/paiements' /* H19-D */, '/comptable/tresorerie/paiements-familles', NEW.id::text);$a$,
-$b$      NULL;  -- S2b : la direction est prevenue a la demande$b$);
+SELECT pg_temp.remplacer('private.push1_depuis_remboursement()', coalesce(pg_catalog.substring(
+    pg_catalog.pg_get_functiondef('private.push1_depuis_remboursement()'::regprocedure),
+    'PERFORM private\.notifier_direction\(''remboursement_demande''.*?NEW\.id::text\);'), 'avis introuvable'),
+  'NULL;  -- S2b : la direction est prevenue a la demande');
 
 -- Le push dit la decision, jamais la somme ni la raison ; un mois rembourse n'est pas un paiement oublie.
 SELECT pg_temp.remplacer('public.push_reserver(integer)',
@@ -75,10 +74,10 @@ $b$  -- S2b : un mois offert n'est pas un mois a repayer.
     RETURN 0;$b$);
 
 SELECT pg_temp.remplacer('private.fac_rouvrir_si_negatif(uuid,text)',
-$a$  -- S1c : on ne coupe que pour un mois commence$a$,
+$a$  PERFORM private.fac_couper(p_profil, p_cause);$a$,
 $b$  -- S2b : un eleve sorti ou parti ne doit rien pour les mois rendus.
   PERFORM private.remb_clore(p_profil);
-  -- S1c : on ne coupe que pour un mois commence$b$);
+  PERFORM private.fac_couper(p_profil, p_cause);$b$);
 
 SELECT pg_temp.remplacer('private.fac_emettre_facture(uuid,date,uuid)',
 $a$     OR private.fac_en_essai(p_profil, v_p)$a$,
@@ -86,12 +85,10 @@ $b$     OR private.remb_parti(p_profil, p_mois)  -- S2b : parti avant ce mois, o
      OR private.fac_en_essai(p_profil, v_p)$b$);
 
 SELECT pg_temp.remplacer('private.fac_traiter_relances(date)',
-$a$         OR private.fac_bourse_couvre(f.profile_id, f.mois)
-         -- S1c : un reste qu'une carte refuse ne se relance pas.$a$,
-$b$         OR private.fac_bourse_couvre(f.profile_id, f.mois)
-         -- S2b : plus dans une classe ce mois-la, ou parti avant lui.
-         OR (private.fac_adhesion(f.profile_id, f.mois)).id IS NULL OR private.remb_parti(f.profile_id, f.mois)
-         -- S1c : un reste qu'une carte refuse ne se relance pas.$b$);
+$a$                AND (x.mois - p_jour) = ANY (p.jours_relance)$a$,
+$b$                AND (x.mois - p_jour) = ANY (p.jours_relance)
+                -- S2b : ni sans classe ce mois-la, ni parti avant lui.
+                AND (private.fac_adhesion(x.profile_id, x.mois)).id IS NOT NULL AND NOT private.remb_parti(x.profile_id, x.mois)$b$);
 
 SELECT pg_temp.remplacer('private.bf1_valider_beneficiaire()',
 $a$       AND p.deleted_at IS NULL AND sp.deleted_at IS NULL$a$,
@@ -257,7 +254,7 @@ BEGIN
   END IF;
 END
 $postflight$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '3ab31a1d1ff2833145645a1f5d3ab4ef' THEN RAISE EXCEPTION 'morceau 8 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '0a38b7c48b561e9881730ab23b3a12a0' THEN RAISE EXCEPTION 'morceau 8 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.remb_sur_retrait()') IS NULL THEN
   RAISE EXCEPTION 'morceau 8 : le morceau 7 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('public.remboursement_paiements_eleve(uuid,boolean)') IS NOT NULL THEN

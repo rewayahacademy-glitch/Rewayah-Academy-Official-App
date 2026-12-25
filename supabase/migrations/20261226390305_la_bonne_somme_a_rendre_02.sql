@@ -58,13 +58,11 @@ $b$(SELECT original.amount_minor + private.fac_rendu_revenu(NEW.refund_of_entry_
 
 -- Stripe donne le cumul, sans les remboursements refuses.
 SELECT pg_temp.remplacer('public.remboursement_evenement_stripe(text,text,text,text,bigint,text,text,text,bigint,uuid)',
-$a$     WHERE commande_id = v_c.id AND origine = 'remboursement';
-    -- PAIEMENT-SUITE$a$,
-$b$     WHERE commande_id = v_c.id AND origine = 'remboursement';
-    -- S2a : un remboursement refuse par la banque ne compte plus dans le cumul de Stripe.
+$a$    v_deja := v_deja + v_c.dette_famille_trop_percu_rendu_mineur + v_c.dette_famille_rembourse_mineur;$a$,
+$b$    -- S2a : un remboursement refuse par la banque ne compte plus dans le cumul de Stripe.
     v_deja := v_deja - coalesce((SELECT sum(x.montant_repris_mineur) FROM public.remboursements_echecs x
                                   WHERE x.commande_id = v_c.id), 0);
-    -- PAIEMENT-SUITE$b$);
+    v_deja := v_deja + v_c.dette_famille_trop_percu_rendu_mineur + v_c.dette_famille_rembourse_mineur;$b$);
 
 SELECT pg_temp.remplacer('public.remboursement_evenement_stripe(text,text,text,text,bigint,text,text,text,bigint,uuid)',
 $a$      PERFORM private.fac_notifier_remboursement(v_c.id, 'remboursement_effectue',
@@ -76,16 +74,14 @@ $b$      -- S2a : l'avis dit la somme vraiment rendue ; rien de rendu, aucun avi
       END IF;$b$);
 
 SELECT pg_temp.remplacer('private.fn115c_montant_propose(uuid,uuid)',
-$a$    -- au prix mensuel du profil (remise de famille comprise) divise par le nombre reel de seances de sa classe
-    -- ce mois-la.
-    SELECT count(*)::integer,
+$a$    SELECT count(*)::integer,
            coalesce(sum(pg_catalog.round(
              (private.ind_tarif_seance(p_profil, v_p, s.groupe_id, s.started_at) + coalesce(private.fac_remise_montant(v_p,
                  private.fac_rang_inscription(p_profil, pg_catalog.date_trunc('month', s.started_at)::date),
                  private.ind_tarif_seance(p_profil, v_p, s.groupe_id, s.started_at)), 0))::numeric
              / GREATEST(coalesce(nullif((SELECT count(*) FROM private.rch_seances_mois(s.groupe_id,
                  pg_catalog.date_trunc('month', s.started_at)::date)), 0), v_p.seances_par_mois, 1), 1))), 0)::bigint$a$,
-$b$    -- au prix paye de son mois, divise par le nombre de seances du contrat (S2a, art. 7).
+$b$    -- S2a : au prix paye de son mois, divise par le nombre de seances du contrat (art. 7).
     SELECT count(*)::integer,
            coalesce(sum(private.fac_prix_seance_a_retirer(p_profil,
              pg_catalog.date_trunc('month', s.started_at)::date, v_p)), 0)::bigint$b$);
@@ -228,7 +224,7 @@ BEGIN
   END LOOP;
 END
 $postflight$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> 'a7984aec060d506445507102d2d7b61e' THEN RAISE EXCEPTION 'morceau 2 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> 'ab6b3f13a0f6424b6ee5124a0506f3b4' THEN RAISE EXCEPTION 'morceau 2 : texte abime, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('private.fac_place_a_rendre(uuid,uuid)') IS NULL THEN
   RAISE EXCEPTION 'morceau 2 : le morceau 1 n''est pas installe, rien n''est installe'; END IF;
 IF pg_catalog.to_regprocedure('public.remboursement_reconnaitre_stripe(text,uuid,text,bigint,text)') IS NOT NULL THEN
