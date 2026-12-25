@@ -157,6 +157,8 @@ Future<GoRouter> monterRouteur(
   PlanFil? planFil,
   // Un faux de l'authentification fourni par le test.
   ServiceAuth? auth,
+  // Le foyer, pour l'accueil de la famille.
+  ServiceAppairage? appairage,
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -169,6 +171,7 @@ Future<GoRouter> monterRouteur(
           source ?? FausseSourceSession(sessionActive(AppRole.guardian)),
           enseignant: enseignant,
           auth: auth,
+          appairage: appairage,
         ),
         // Le port K6 est branche sur Supabase en production (revue C, M2) :
         // le routeur des tests transverses garde l'etat « pas encore relie ».

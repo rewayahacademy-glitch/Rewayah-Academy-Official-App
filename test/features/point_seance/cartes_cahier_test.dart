@@ -1,0 +1,385 @@
+// Le cahier, une carte par eleve (directeur, 25/12/2026, maquette validee) :
+// deja rempli d'apres la seance, un toucher par eleve suffit ; ce qui part est ce
+// que l'enseignant a vu.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/coran/service_coran.dart'
+    show pageDuVersetProvider;
+import 'package:rewayah_academy/core/domain/enums.dart';
+import 'package:rewayah_academy/core/fraicheur/avis_ephemere.dart'
+    show avisEphemereProvider;
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
+import 'package:rewayah_academy/core/passage/passage.dart';
+import 'package:rewayah_academy/core/passage/suite_reperes.dart';
+import 'package:rewayah_academy/core/point_seance/coffre_cahiers.dart';
+import 'package:rewayah_academy/core/point_seance/passage_cahier.dart';
+import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart';
+import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/features/passage/passage_coran.dart';
+import 'package:rewayah_academy/features/passage/passage_livre.dart';
+import 'package:rewayah_academy/features/point_seance/cartes_cahier.dart';
+import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
+
+import '../../capture/outil_capture.dart' hide stabiliser;
+import '../../router/support_routeur.dart';
+import '../../support/harnais.dart';
+import '../../support/mushaf_15l.dart';
+import 'faux_point_seance.dart';
+import 'gestes_cahier.dart';
+
+Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
+
+Map<String, Object?> _brut(int debut, int? fin, {bool revision = false}) =>
+    <String, Object?>{
+      'support': supportCoran,
+      'debut': <String, Object?>{'ou': '2', 'rang': debut},
+      if (fin != null) 'fin': <String, Object?>{'ou': '2', 'rang': fin},
+      if (revision) 'revision': true,
+    };
+
+PassageCahier _passage(int debut, int fin, {bool revision = false}) =>
+    PassageCahier(
+      Passage(
+        support: supportCoran,
+        debut: Borne(debut, ou: '2'),
+        fin: Borne(fin, ou: '2'),
+      ),
+      revision: revision,
+    );
+
+/// Le cahier que le serveur rend : chacun s'est arrete a 2:16, la page 4 etait
+/// montree ; Dalia, arrivee tard, peut etre ajoutee.
+Map<String, Object?> cahierBrut({bool envoye = false}) {
+  final Map<String, Object?> brut = pointAFaireBrut(envoye: envoye, page: 4);
+  return <String, Object?>{
+    ...brut,
+    'eleves': <Object?>[
+      for (final Object? e in brut['eleves']! as List<Object?>)
+        <String, Object?>{
+          ...e! as Map<String, Object?>,
+          'passages': <Object?>[if (envoye) _brut(17, 24)],
+          'remarques': <Object?>[
+            if (envoye && (e as Map<String, Object?>)['student_id'] == 'e2')
+              'lecture',
+          ],
+          'dernier': _brut(6, 16),
+          'propose': envoye ? null : _brut(17, 24),
+        },
+    ],
+    'a_ajouter': <Object?>[
+      <String, Object?>{
+        'student_id': 'e4',
+        'prenom': 'Dalia',
+        'dernier': _brut(6, 10),
+        'propose': _brut(11, 24),
+      },
+    ],
+    'hors_point': <Object?>[
+      <String, Object?>{
+        'student_id': 'e4',
+        'prenom': 'Dalia',
+        'presence': 'partielle',
+      },
+      <String, Object?>{
+        'student_id': 'e5',
+        'prenom': 'Eyüp',
+        'presence': 'absente',
+      },
+    ],
+  };
+}
+
+Future<GoRouter> _ouvrir(
+  WidgetTester tester,
+  FauxPointSeance port, {
+  CoffreCahiers? coffre,
+  Size taille = const Size(390, 2400),
+  double echelle = 1,
+  TextDirection? direction,
+  ThemeMode theme = ThemeMode.light,
+}) async {
+  final GoRouter routeur = await monterRouteur(
+    tester,
+    Routes.pointSeancePour('s1'),
+    source: FausseSourceSession(sessionActive(AppRole.teacher)),
+    taille: taille,
+    echelle: echelle,
+    direction: direction,
+    themeMode: theme,
+    surcharges: <Override>[
+      portPointSeanceProvider.overrideWithValue(port),
+      horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+      ...surchargesMadina15(page: 4),
+      // 2:17 a 2:24 : la page 4.
+      pageDuVersetProvider.overrideWith((Ref _, _) async => 4),
+      if (coffre != null) coffreCahiersProvider.overrideWithValue(coffre),
+    ],
+  );
+  await stabiliser(tester);
+  return routeur;
+}
+
+String? _avis(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(Navigator).first))
+        .read(avisEphemereProvider);
+
+/// Pose le passage de la carte ouverte, comme le doigt sur la page.
+Future<void> _poser(WidgetTester tester, int debut, int fin, {int rang = 0}) {
+  tester
+      .widgetList<PassageCoran>(find.byType(PassageCoran))
+      .elementAt(rang)
+      .onPassage!(_passage(debut, fin).passage);
+  return tester.pump(const Duration(milliseconds: 400));
+}
+
+void main() {
+  setUpAll(chargerPoliceMadina15);
+  tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
+  testWidgets('deja rempli : une reponse pour l eleve tire, un toucher par '
+      'eleve, puis envoyer', (WidgetTester tester) async {
+    final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+    await _ouvrir(tester, port);
+    // La premiere carte dit ou elle s'etait arretee, et propose la suite.
+    expect(find.byKey(CartesCahier.cleCarte('e1')), findsOneWidget);
+    expect(_cle('cahier-derniere-fois'), findsOneWidget);
+    expect(
+      tester.widget<PassageCoran>(find.byType(PassageCoran)).passage,
+      _passage(17, 24).passage,
+    );
+    await repondre(tester, 'e1', ReponsePoint.acquis);
+    expect(
+      find.text(t.cahierEleve.confirmerPuis(prenom: 'Bilal')),
+      findsOneWidget,
+    );
+    await toucherVisible(tester, find.byKey(CartesCahier.cleConfirmer));
+    expect(find.byKey(CartesCahier.cleCarte('e2')), findsOneWidget);
+    await toucherVisible(tester, find.byKey(CartesCahier.cleConfirmer));
+    expect(find.text(t.cahierEleve.confirmerRelire), findsOneWidget);
+    await toucherVisible(tester, find.byKey(CartesCahier.cleConfirmer));
+    // La relecture dit tout, l'absent et la presente en partie compris.
+    expect(_cle('cahier-ligne-e3'), findsOneWidget);
+    expect(find.text(t.cahierEleve.absentRecoit), findsOneWidget);
+    expect(find.text(t.cahierEleve.enPartieRecoit), findsOneWidget);
+    await envoyerLeCahier(tester);
+    await stabiliser(tester);
+    expect(port.passagesRecus, <String, List<PassageCahier>>{
+      for (final String e in <String>['e1', 'e2', 'e3'])
+        e: <PassageCahier>[_passage(17, 24)],
+    });
+    // Les passages disent la page : l'application n'en envoie pas.
+    expect(port.pages.single, isNull);
+    expect(find.byType(PointSeancePage), findsNothing);
+  });
+
+  testWidgets(
+    '« Meme passage pour toute la classe » : le passage, sa revision, '
+    'jamais la reponse ; une carte confirmee garde le sien',
+    (WidgetTester tester) async {
+      final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+      await _ouvrir(tester, port);
+      await ouvrirCarte(tester, 'e2');
+      await _poser(tester, 17, 20);
+      await toucherVisible(tester, find.byKey(CartesCahier.cleConfirmer));
+      await ouvrirCarte(tester, 'e1');
+      await repondre(tester, 'e1', ReponsePoint.aRenforcer);
+      await toucherVisible(tester, _cle('cahier-ajouter-passage'));
+      await tester.pumpAndSettle();
+      await tester.tap(_cle('cahier-revision'));
+      await tester.pumpAndSettle();
+      await tester.tap(_cle('cahier-document-coran'));
+      await tester.pumpAndSettle();
+      await _poser(tester, 6, 10, rang: 1);
+      await toucherVisible(tester, find.byKey(CartesCahier.clePourTous));
+      expect(_avis(tester), t.cahierEleve.pourTousSauf(prenoms: 'Bilal'));
+      await envoyerLeCahier(tester);
+      await stabiliser(tester);
+      final List<PassageCahier> copie = <PassageCahier>[
+        _passage(17, 24),
+        _passage(6, 10, revision: true),
+      ];
+      expect(port.passagesRecus, <String, List<PassageCahier>>{
+        'e1': copie,
+        'e2': <PassageCahier>[_passage(17, 20)],
+        'e3': copie,
+      });
+      expect(port.envois.single['e3'], ReponsePoint.aSuivi);
+    },
+  );
+
+  testWidgets(
+    'la lecon etait dans un livre : on change de document, la page du '
+    'livre s ouvre',
+    (WidgetTester tester) async {
+      final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+      await _ouvrir(tester, port);
+      await toucherVisible(tester, _cle('cahier-changer-document'));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        _cle('cahier-document-${LivreClasse.apprendre.ressourceId}'),
+      );
+      await stabiliser(tester);
+      final Passage livre = tester
+          .widget<PassageLivre>(find.byType(PassageLivre))
+          .passage;
+      expect(livre.support, LivreClasse.apprendre.ressourceId);
+      expect(livre.edition, editionDuJour(LivreClasse.apprendre));
+      expect(livre.debut, const Borne(1, ou: 'L1'));
+      expect(livre.complet, isFalse);
+    },
+  );
+
+  testWidgets('« A renforcer » : quoi, lu par la famille ; revenu a « A suivi '
+      '», plus rien', (WidgetTester tester) async {
+    final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+    await _ouvrir(tester, port);
+    await repondre(tester, 'e1', ReponsePoint.aRenforcer);
+    await toucherVisible(tester, _cle('cahier-remarque-prononciation'));
+    await repondre(tester, 'e2', ReponsePoint.aRenforcer);
+    await toucherVisible(tester, _cle('cahier-remarque-lecture'));
+    await repondre(tester, 'e2', ReponsePoint.aSuivi);
+    expect(_cle('cahier-remarque-lecture'), findsNothing);
+    await envoyerLeCahier(tester);
+    await stabiliser(tester);
+    expect(port.remarquesRecues['e1'], <RemarquePoint>{
+      RemarquePoint.prononciation,
+    });
+    expect(port.remarquesRecues['e2'], isEmpty);
+  });
+
+  testWidgets('arrivee tard : un toucher ajoute sa carte, sans quoi rien ne '
+      'part pour elle', (WidgetTester tester) async {
+    final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+    await _ouvrir(tester, port);
+    await repondre(tester, 'e1', ReponsePoint.acquis);
+    await toucherVisible(tester, _cle('cahier-ajouter-e4'));
+    expect(find.byKey(CartesCahier.cleCarte('e4')), findsOneWidget);
+    expect(_cle('cahier-ajouter-e4'), findsNothing);
+    await envoyerLeCahier(tester);
+    await stabiliser(tester);
+    expect(port.passagesRecus['e4'], <PassageCahier>[_passage(11, 24)]);
+    expect(port.envois.single['e4'], ReponsePoint.aSuivi);
+  });
+
+  testWidgets('application tuee au milieu : on reprend a la meme carte, avec '
+      'ses passages', (WidgetTester tester) async {
+    final CoffreCahiersMemoire coffre = CoffreCahiersMemoire();
+    final FauxPointSeance port = FauxPointSeance(point: cahierBrut());
+    await _ouvrir(tester, port, coffre: coffre);
+    await repondre(tester, 'e1', ReponsePoint.acquis);
+    await toucherVisible(tester, find.byKey(CartesCahier.cleConfirmer));
+    await _poser(tester, 17, 22);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+    await _ouvrir(tester, port, coffre: coffre);
+    expect(find.byKey(CartesCahier.cleCarte('e2')), findsOneWidget);
+    expect(
+      tester.widget<PassageCoran>(find.byType(PassageCoran)).passage,
+      _passage(17, 22).passage,
+    );
+    await envoyerLeCahier(tester);
+    await stabiliser(tester);
+    expect(port.passagesRecus['e2'], <PassageCahier>[_passage(17, 22)]);
+  });
+
+  testWidgets('un passage sans fin ne part pas, et se dit', (
+    WidgetTester tester,
+  ) async {
+    final Map<String, Object?> brut = cahierBrut();
+    ((brut['eleves']! as List<Object?>).first!
+        as Map<String, Object?>)['propose'] = _brut(
+      17,
+      null,
+    );
+    final FauxPointSeance port = FauxPointSeance(point: brut);
+    await _ouvrir(tester, port);
+    await repondre(tester, 'e1', ReponsePoint.acquis);
+    await relireLeCahier(tester);
+    expect(find.textContaining(t.cahierEleve.sansPassage), findsOneWidget);
+    await envoyerLeCahier(tester);
+    await stabiliser(tester);
+    expect(port.passagesRecus['e1'], isEmpty);
+  });
+
+  testWidgets('deja envoye : la relecture ; un passage change propose la '
+      'correction', (WidgetTester tester) async {
+    final FauxPointSeance port = FauxPointSeance(
+      point: cahierBrut(envoye: true),
+    );
+    await _ouvrir(tester, port);
+    expect(_cle('cahier-ligne-e1'), findsOneWidget);
+    expect(
+      find.textContaining(t.cahierEleve.aRenforcerQuoi(quoi: 'lecture')),
+      findsOneWidget,
+    );
+    expect(find.byKey(CartesCahier.cleEnvoyer), findsNothing);
+    await ouvrirCarte(tester, 'e3');
+    await _poser(tester, 17, 20);
+    await relireLeCahier(tester);
+    await envoyerLeCahier(tester);
+    await stabiliser(tester);
+    expect(port.passagesRecus['e3'], <PassageCahier>[_passage(17, 20)]);
+    expect(_avis(tester), t.pointSeance.corrige);
+  });
+
+  for (final Size taille in const <Size>[Size(320, 2600), Size(1440, 1600)]) {
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      for (final double echelle in <double>[1, 2]) {
+        testWidgets('rien ne deborde : ${taille.width.toInt()} '
+            '${langue.languageCode} x$echelle', (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          await _ouvrir(
+            tester,
+            FauxPointSeance(point: cahierBrut()),
+            taille: taille,
+            echelle: echelle,
+            direction: langue == AppLocale.ar ? TextDirection.rtl : null,
+          );
+          await repondre(tester, 'e1', ReponsePoint.aRenforcer);
+          expect(tester.takeException(), isNull);
+          await relireLeCahier(tester);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
+  // CAPTURE_DIR=docs/current/captures/E2E/CAHIER-CARTES flutter test \
+  //   test/features/point_seance/cartes_cahier_test.dart
+  group('CAHIER-CARTES captures', skip: sautSansCapture, () {
+    setUpAll(chargerPolicesDuDepot);
+    setUp(masquerRubanDebug);
+    for (final Size taille in const <Size>[
+      Size(320, 2000),
+      Size(390, 1800),
+      Size(1440, 1700),
+    ]) {
+      for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+        final String nom = '${taille.width.toInt()}-${langue.languageCode}';
+        testWidgets(nom, (WidgetTester tester) async {
+          await tester.runAsync(() => LocaleSettings.setLocale(langue));
+          await _ouvrir(
+            tester,
+            FauxPointSeance(point: cahierBrut()),
+            taille: taille,
+            direction: langue == AppLocale.ar ? TextDirection.rtl : null,
+          );
+          await repondre(tester, 'e1', ReponsePoint.aRenforcer);
+          await toucherVisible(tester, _cle('cahier-remarque-prononciation'));
+          await stabiliser(tester);
+          await capturerVue(tester, 'carte-$nom', finesse: 2);
+          await relireLeCahier(tester);
+          await stabiliser(tester);
+          await capturerVue(tester, 'relire-$nom', finesse: 2);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  });
+}

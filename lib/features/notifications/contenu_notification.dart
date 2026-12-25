@@ -880,6 +880,9 @@ String texteSeanceTerminee(
         : evenements.seanceTermineeCahierAttend;
     suite = presents == null || inscrits == null
         ? cahier
+        // Personne n'est venu : le serveur n'attend aucun point.
+        : presents == 0
+        ? evenements.seanceTermineePresents(n: presents, total: inscrits)
         : evenements.seanceTermineePhrases(
             premiere: evenements.seanceTermineePresents(
               n: presents,
@@ -889,12 +892,20 @@ String texteSeanceTerminee(
           );
   } else {
     final Object? travail = params['travail'];
-    suite = switch (params['travail_etat']) {
-      'partage' when travail is String && travail.trim().isNotEmpty =>
-        evenements.seanceTermineeTravail(travail: travail.trim()),
-      'aucun' => evenements.seanceTermineeAucunTravail,
+    // L'avis du point de fin de seance : la lecon s'ouvre sur l'accueil.
+    final String? lecon = switch (params['lecon']) {
+      'prete' => evenements.seanceTermineeLecon,
+      'a_rattraper' => evenements.seanceTermineeRattraper,
       _ => null,
     };
+    suite =
+        lecon ??
+        switch (params['travail_etat']) {
+          'partage' when travail is String && travail.trim().isNotEmpty =>
+            evenements.seanceTermineeTravail(travail: travail.trim()),
+          'aucun' => evenements.seanceTermineeAucunTravail,
+          _ => null,
+        };
   }
   return suite == null
       ? premiere

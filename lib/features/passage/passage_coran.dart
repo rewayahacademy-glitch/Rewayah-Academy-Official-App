@@ -54,7 +54,23 @@ final RegExp _lettre = RegExp('[\u0621-\u064A\u0671]');
 /// (cahier par eleve, valide par le directeur le 25/12/2026).
 class PassageCoran extends ConsumerStatefulWidget {
   /// Cree la piece. Sans [onPassage], on lit.
-  const PassageCoran({required this.passage, this.onPassage, super.key});
+  const PassageCoran({
+    required this.passage,
+    this.onPassage,
+    this.marge = 0,
+    this.enTete,
+    this.aCote,
+    super.key,
+  });
+
+  /// Voir [CadreDuPassage.marge].
+  final double marge;
+
+  /// Voir [CadreDuPassage.aCote].
+  final Widget? aCote;
+
+  /// Voir [CadreDuPassage.enTete].
+  final Widget? enTete;
 
   /// Le passage montre.
   final Passage passage;
@@ -181,6 +197,9 @@ class _EtatPassageCoran extends ConsumerState<PassageCoran>
       onTitre: marque ? () => unawaited(_choisir(page)) : null,
       onSuivante: suivante,
       onPrecedente: precedente,
+      marge: widget.marge,
+      enTete: widget.enTete,
+      aCote: widget.aCote,
       page: (double largeur) => _laPage(vue, largeur),
     );
     // Une page qui n'arrive pas parle a l'enseignant ; en lecture, c'est
@@ -205,9 +224,13 @@ class _EtatPassageCoran extends ConsumerState<PassageCoran>
     final bool police =
         ref.watch(policeMushafDisponibleProvider).value ?? false;
     if (!vue.estMadina15 || !police) {
-      return CadrePageMushaf(vue: vue, largeur: largeur);
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: widget.marge),
+        child: CadrePageMushaf(vue: vue, largeur: largeur - 2 * widget.marge),
+      );
     }
     return SurfaceDuPassage(
+      margeDesRonds: margeDesRonds(widget.marge),
       passage: passage,
       suite: suite,
       zones: _zones,
@@ -220,13 +243,13 @@ class _EtatPassageCoran extends ConsumerState<PassageCoran>
       onAnnule: annuler,
       child: Padding(
         // La place d'un doigt au bord des lignes.
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        padding: EdgeInsets.symmetric(horizontal: widget.marge + AppSpacing.md),
         child: FonduAuChangement(
           cle: vue.numero,
           child: PageMadina15(
             key: _page,
             vue: vue,
-            largeur: largeur - 2 * AppSpacing.md,
+            largeur: largeur - 2 * (widget.marge + AppSpacing.md),
             reperee: true,
           ),
         ),

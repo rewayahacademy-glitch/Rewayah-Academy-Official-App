@@ -151,7 +151,7 @@ void main() {
       find.text(t.enseignant.journee.cahiersEnvoyes(n: 2)),
       findsOneWidget,
     );
-    expect(find.text('2 cahiers de transmission envoyés'), findsOneWidget);
+    expect(find.text('2 points de fin de séance envoyés'), findsOneWidget);
     expect(find.byType(LocalFeedback), findsOneWidget);
   });
 
@@ -196,7 +196,7 @@ void main() {
     }
 
     expect(soumission.appels, 2);
-    expect(find.text('1 cahier de transmission envoyé'), findsOneWidget);
+    expect(find.text('1 point de fin de séance envoyé'), findsOneWidget);
   });
 
   testWidgets('une reconstruction de la page ne rejoue pas une seconde fois', (

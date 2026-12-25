@@ -1,5 +1,6 @@
 // Un faux port pour les tests et les captures (donnees de demonstration).
 
+import 'package:rewayah_academy/core/point_seance/passage_cahier.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 
 /// La page d'un point a faire : la page 14 notee par la salle (le point
@@ -149,8 +150,26 @@ class FauxPointSeance implements PortPointSeance {
   /// Le refus leve a l'envoi.
   RefusPoint? refus;
 
+  /// Le serveur recoit l'envoi, mais sa reponse se perd (une fois par envoi).
+  bool reponsePerdue = false;
+
+  /// Chaque appel d'envoi, reussi ou non.
+  final List<({String? envoi, bool correction})> essais =
+      <({String? envoi, bool correction})>[];
+
+  /// Les identifiants deja recus.
+  final Set<String> recus = <String>{};
+
   /// Les envois recus.
   final List<Map<String, ReponsePoint>> envois = <Map<String, ReponsePoint>>[];
+
+  /// Les passages et les remarques du dernier appel.
+  Map<String, List<PassageCahier>> passagesRecus =
+      const <String, List<PassageCahier>>{};
+
+  /// Voir [passagesRecus].
+  Map<String, Set<RemarquePoint>> remarquesRecues =
+      const <String, Set<RemarquePoint>>{};
 
   /// Les notes recues.
   final List<String?> notes = <String?>[];
@@ -161,6 +180,9 @@ class FauxPointSeance implements PortPointSeance {
   @override
   Future<PointSeance?> lire(String seanceId) async {
     if (erreurLecture) throw StateError('lecture');
+    if (refus == RefusPoint.reseau) {
+      throw const EchecPointSeance(RefusPoint.reseau);
+    }
     return PointSeance.depuisLecture(point);
   }
 
@@ -170,13 +192,36 @@ class FauxPointSeance implements PortPointSeance {
     Map<String, ReponsePoint> reponses, {
     String? note,
     int? pageArret,
+    String? envoiId,
+    bool correction = false,
+    Map<String, List<PassageCahier>> passages =
+        const <String, List<PassageCahier>>{},
+    Map<String, Set<RemarquePoint>> remarques =
+        const <String, Set<RemarquePoint>>{},
   }) async {
+    passagesRecus = passages;
+    remarquesRecues = remarques;
+    essais.add((envoi: envoiId, correction: correction));
+    if (reponsePerdue && envoiId != null && !recus.contains(envoiId)) {
+      recus.add(envoiId);
+      _recevoir(reponses, note, pageArret);
+      throw const EchecPointSeance(RefusPoint.reseau);
+    }
+    // Comme le serveur : le meme envoi ne compte qu'une fois.
+    if (envoiId != null && recus.contains(envoiId)) {
+      return PointSeance.depuisLecture(point);
+    }
     if (refus != null) throw EchecPointSeance(refus!);
+    if (envoiId != null) recus.add(envoiId);
+    _recevoir(reponses, note, pageArret);
+    return PointSeance.depuisLecture(point);
+  }
+
+  void _recevoir(Map<String, ReponsePoint> reponses, String? note, int? page) {
     envois.add(Map<String, ReponsePoint>.of(reponses));
     notes.add(note);
-    pages.add(pageArret);
-    point = pointAFaireBrut(envoye: true, page: pageArret);
-    return PointSeance.depuisLecture(point);
+    pages.add(page);
+    point = pointAFaireBrut(envoye: true, page: page);
   }
 
   @override

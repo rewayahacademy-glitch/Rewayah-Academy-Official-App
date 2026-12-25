@@ -86,6 +86,7 @@ import '../offres/port_suivi_demandes.dart' show suiviDemandesProvider;
 import '../offres/service_offres.dart'
     show parcoursFoyerProvider, reglesAcademieProvider;
 import '../planning/service_planning.dart' show seancesProvider;
+import '../point_seance/lecon_du_jour.dart' show leconDuJourProvider;
 import '../point_seance/port_point_seance.dart'
     show etatsPointsProvider, historiqueSeancesProvider, pointsAFaireProvider;
 import '../priere/service_priere.dart' show pausePrevueProvider;
@@ -142,6 +143,7 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     // « La derniere fois », la page ou l'on reprend et le chemin : ce que le
     // point de fin de seance ecrit.
     (Ref ref) => ref.invalidate(historiqueSeancesProvider),
+    (Ref ref) => ref.invalidate(leconDuJourProvider),
     (Ref ref) => ref.invalidate(maProgressionProvider),
     (Ref ref) => ref.invalidate(planningClasseProvider),
     (Ref ref) => ref.invalidate(seancesProvider),

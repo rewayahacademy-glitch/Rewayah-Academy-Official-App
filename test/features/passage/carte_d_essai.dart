@@ -1,5 +1,6 @@
 // Ce que partagent les essais des deux pieces qui montrent un passage : un ecran
 // qui garde le passage donne, le doigt, et ce qu'on lit a l'ecran.
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -89,6 +90,14 @@ List<ZoneDePage> zones(WidgetTester tester) => tester
 /// Ou est l'endroit [b] sur la page ouverte, a l'ecran.
 List<Rect> bandes(WidgetTester tester, Borne b) =>
     zones(tester).singleWhere((ZoneDePage z) => z.borne == b).bandes;
+
+/// Le bord du texte de la page ouverte, du cote du rond de [bout].
+double bordDuTexte(WidgetTester tester, Bout bout) {
+  final Iterable<Rect> b = zones(tester).expand((ZoneDePage z) => z.bandes);
+  return bout == Bout.debut
+      ? b.map((Rect r) => r.right).reduce(math.max)
+      : b.map((Rect r) => r.left).reduce(math.min);
+}
 
 Finder rondDe(Bout bout) => find.byKey(SurfaceDuPassage.cleRond(bout));
 
