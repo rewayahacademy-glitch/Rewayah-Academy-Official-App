@@ -128,16 +128,14 @@ void main() {
         final Rect bouton = tester.getRect(find.byKey(geste));
         expect(bouton.top >= position.bottom, dessous);
         expect(position.overlaps(bouton), isFalse);
+        // Entiere, sur une ligne.
         final RenderParagraph texte = tester.renderObject<RenderParagraph>(
           find.descendant(
             of: find.byKey(_pos),
             matching: find.byType(RichText),
           ),
         );
-        expect(
-          texte.size.width,
-          greaterThanOrEqualTo(texte.getMinIntrinsicWidth(double.infinity)),
-        );
+        expect(texte.size.width, texte.getMaxIntrinsicWidth(double.infinity));
         // Ensemble au milieu de la barre.
         final Rect tout = position.expandToInclude(bouton);
         expect(
