@@ -317,6 +317,8 @@
     "coupe": "Réseau coupé",
     "enAttenteEnvoi": "Sera envoyé dès le retour du réseau",
     "retabli": "Réseau rétabli",
+    "luA": "Lu à {heure}",
+    "luAvant": "Lu avant {heure}",
     "syncImpossible": "Synchronisation impossible"
   },
   "etat": {

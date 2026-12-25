@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../capacites/capacite_indisponible.dart';
+import '../fraicheur/ecran_garde.dart';
 import '../i18n/strings.g.dart';
 import '../mouvement/bascule_etat.dart';
 import '../theme/app_delais.dart';
@@ -35,7 +36,7 @@ Duration? relanceBornee(int essai, Object erreur) {
 /// Une erreur qu'une relance ne change pas : capacite absente, erreur de
 /// programme, echec d'un provider dont celui-ci depend (il se relance
 /// lui-meme), refus de la base (droit `42`, donnee `22`, contrainte `23`,
-/// garde `P0`) ou de son API (`PGRST`). Une coupure du reseau, un serveur
+/// garde `P0`) ou de son API (`PGRST`, `403`). Une coupure du reseau, un serveur
 /// occupe (`08`, `40`, `53`, `57`), un jeton a renouveler (`PGRST3`, le
 /// client le renouvelle) ou une reponse sans code restent passagers.
 bool refusSansRelance(Object erreur) {
@@ -50,6 +51,7 @@ bool refusSansRelance(Object erreur) {
         code.startsWith('22') ||
         code.startsWith('23') ||
         code.startsWith('P0') ||
+        code == '403' ||
         (code.startsWith('PGRST') && !code.startsWith('PGRST3'));
   }
   return false;
@@ -265,15 +267,19 @@ class _BlocAsynchroneState<T> extends State<BlocAsynchrone<T>> {
     final (_Temps temps, Widget enfant) = _rendu();
     final Widget? pied = widget.piedEchec;
     final bool echoue = temps == _Temps.echec || temps == _Temps.indisponible;
-    return BasculeEtat(
-      etat: temps,
-      child: pied == null || !echoue
-          ? enfant
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[enfant, pied],
-            ),
+    return LectureAncienne(
+      valeurs: <AsyncValue<Object?>>[widget.valeur],
+      onReessayer: widget.onReessayer,
+      child: BasculeEtat(
+        etat: temps,
+        child: pied == null || !echoue
+            ? enfant
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[enfant, pied],
+              ),
+      ),
     );
   }
 
@@ -283,7 +289,8 @@ class _BlocAsynchroneState<T> extends State<BlocAsynchrone<T>> {
     if (_attente == _Attente.perdue) {
       return (_Temps.echec, _echec());
     }
-    if (v.hasError) {
+    // Une panne garde le contenu deja lu ([erreurARemplacer]).
+    if (erreurARemplacer(v)) {
       final Object? erreur = v.error;
       final Widget? propre = erreur == null
           ? null

@@ -156,7 +156,15 @@ class CarteSeanceClasse extends ConsumerWidget {
         children: <Widget>[
           _Enseignant(classe: contexte.classe.classe, compact: compact),
           Ecart.vLg,
-          ..._seance(context, ref),
+          LectureAncienne(
+            valeurs: <AsyncValue<Object?>>[seance],
+            onReessayer: onReessayerSeance,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: _seance(context, ref),
+            ),
+          ),
         ],
       ),
     );

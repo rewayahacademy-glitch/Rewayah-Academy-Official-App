@@ -1,9 +1,13 @@
 // Une relecture rate sur un ecran deja juste (pilote, 25/12/2026) : la panne
 // garde l'ecran, le refus du serveur le remplace, « Reessayer » relit.
 
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/fraicheur/ecran_garde.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 /// Le refus de droits de la base, tel que l'adaptateur le laisse remonter.
@@ -35,11 +39,19 @@ Future<void> panneGardeRefusRemplace(
   expect(contenu, findsWidgets, reason: 'premiere lecture');
   expect(erreur, findsNothing, reason: 'premiere lecture');
 
-  casser(StateError('reseau'));
+  casser(TimeoutException('reseau'));
   relire(conteneur);
   await laisserFaire();
   expect(contenu, findsWidgets, reason: 'une panne garde l ecran');
   expect(erreur, findsNothing, reason: 'une panne garde l ecran');
+
+  // La panne dure : l'heure de la derniere lecture, et « Reessayer ».
+  final Finder ancienne = find.byKey(LectureAncienne.cle);
+  expect(ancienne, findsNothing);
+  await tester.pump(AppDelais.lectureAncienne);
+  await laisserFaire();
+  expect(ancienne, findsWidgets, reason: 'une panne qui dure se dit');
+  expect(contenu, findsWidgets);
 
   casser(refusServeur);
   relire(conteneur);
@@ -54,4 +66,5 @@ Future<void> panneGardeRefusRemplace(
   await laisserFaire();
   expect(contenu, findsWidgets, reason: 'Reessayer relit');
   expect(erreur, findsNothing, reason: 'Reessayer relit');
+  expect(ancienne, findsNothing);
 }

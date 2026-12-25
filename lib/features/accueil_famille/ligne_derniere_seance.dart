@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/presence/presence_finie.dart' show phraseCorrection;
@@ -71,7 +72,7 @@ class LigneDerniereSeance extends StatelessWidget {
     );
 
     final List<Widget> corps;
-    if (derniere.hasError) {
+    if (erreurARemplacer(derniere)) {
       corps = <Widget>[
         Text(t.tuteur.accueil.derniereIllisible, style: discret),
         ActionPrincipale(

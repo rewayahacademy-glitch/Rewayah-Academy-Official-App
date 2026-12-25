@@ -1077,7 +1077,7 @@ void main() {
       final FauxSeancesFamille faux =
           c.read(portSeancesFamilleProvider) as FauxSeancesFamille;
       final Finder illisible = find.text(t.tuteur.accueil.etatCourt.illisible);
-      faux.erreurAJeter = StateError('reseau');
+      faux.erreurAJeter = TimeoutException('reseau');
       c.invalidate(prochaineSeanceProvider);
       await stabiliser(tester);
       expect(illisible, findsNothing);

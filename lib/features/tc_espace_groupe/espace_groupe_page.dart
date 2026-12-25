@@ -330,7 +330,13 @@ class LecteurGroupe extends ConsumerWidget {
   final Widget Function(BuildContext context, LectureGroupe lecture) construire;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => LectureAncienne(
+    valeurs: <AsyncValue<Object?>>[ref.watch(groupeProvider(groupeId))],
+    onReessayer: () => ref.invalidate(groupeProvider(groupeId)),
+    child: _contenu(context, ref),
+  );
+
+  Widget _contenu(BuildContext context, WidgetRef ref) {
     final AsyncValue<GroupSummaryVM?> lecture = ref.watch(
       groupeProvider(groupeId),
     );

@@ -59,7 +59,13 @@ class _Corps extends ConsumerWidget {
   final void Function(GroupSummaryVM groupe)? onRejoindre;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => LectureAncienne(
+    valeurs: <AsyncValue<Object?>>[ref.watch(mesGroupesProvider)],
+    onReessayer: () => ref.invalidate(mesGroupesProvider),
+    child: _contenu(context, ref),
+  );
+
+  Widget _contenu(BuildContext context, WidgetRef ref) {
     final AsyncValue<List<GroupSummaryVM>> groupes = ref.watch(
       mesGroupesProvider,
     );

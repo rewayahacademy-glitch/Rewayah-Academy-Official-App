@@ -132,7 +132,7 @@ class CarteClasseSeance extends StatelessWidget {
             onReessayer: onReessayerSeance,
             onRecharger: onRecharger,
           ),
-          if (classe.hasError) ..._classeIllisible(context),
+          if (erreurARemplacer(classe)) ..._classeIllisible(context),
           LignesRendezVous(lignes: lignes),
           if (c != null || onVoirHistorique != null) ...<Widget>[
             Ecart.vLg,
@@ -161,7 +161,9 @@ class CarteClasseSeance extends StatelessWidget {
         ],
       ),
     );
-    if (c == null || classe.hasError || seance.hasError) return carte;
+    if (c == null || erreurARemplacer(classe) || erreurARemplacer(seance)) {
+      return carte;
+    }
     // Un appui sur la carte, hors de ses boutons, ouvre la classe : chaque
     // bouton garde le sien, l'appui ne passe pas au travers. Au lecteur d'ecran
     // et au clavier, c'est « Voir la classe » qui le dit, une seule fois.
@@ -227,7 +229,13 @@ class _Seance extends ConsumerWidget {
   final VoidCallback? onRecharger;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => LectureAncienne(
+    valeurs: <AsyncValue<Object?>>[seance],
+    onReessayer: onReessayer,
+    child: _contenu(context, ref),
+  );
+
+  Widget _contenu(BuildContext context, WidgetRef ref) {
     final AppPalette palette = AppPalette.of(context);
     final TextTheme textes = Theme.of(context).textTheme;
     final TextStyle discret = palette.inkMuted.applyTo(

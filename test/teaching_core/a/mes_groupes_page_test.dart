@@ -1,3 +1,5 @@
+import 'dart:io' show SocketException;
+
 import 'package:flutter/widgets.dart' show Size, SizedBox;
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderContainer, ProviderScope, Ref;
@@ -67,7 +69,7 @@ void main() {
       'ratee dit l erreur', (WidgetTester tester) async {
     bool panne = false;
     final Override lecture = mesGroupesProvider.overrideWith((Ref ref) async {
-      if (panne) throw StateError('reseau');
+      if (panne) throw const SocketException('reseau');
       return GroupesDemonstrationLocale().mesGroupes();
     });
     await avecLargeur(tester, largeurMobile, () async {

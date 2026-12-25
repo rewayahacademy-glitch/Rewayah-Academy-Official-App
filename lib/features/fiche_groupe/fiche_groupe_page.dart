@@ -202,7 +202,19 @@ class _CorpsState extends ConsumerState<_Corps> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LectureAncienne(
+    valeurs: <AsyncValue<Object?>>[
+      ref.watch(groupesEnseignantProvider),
+      ref.watch(membresGroupeEnseignantProvider(widget.groupeId)),
+    ],
+    onReessayer: () {
+      ref.invalidate(groupesEnseignantProvider);
+      ref.invalidate(membresGroupeEnseignantProvider(widget.groupeId));
+    },
+    child: _contenu(context),
+  );
+
+  Widget _contenu(BuildContext context) {
     final String groupeId = widget.groupeId;
     final void Function(String sessionId)? onPreparer = widget.onPreparer;
     final void Function(String studentId)? onOuvrirEleve = widget.onOuvrirEleve;

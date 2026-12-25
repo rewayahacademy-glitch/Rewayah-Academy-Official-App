@@ -290,7 +290,13 @@ class _Corps extends ConsumerWidget {
   final DateTime maintenant;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) => LectureAncienne(
+    valeurs: <AsyncValue<Object?>>[ref.watch(seancesEnseignantProvider)],
+    onReessayer: () => ref.invalidate(seancesEnseignantProvider),
+    child: _contenu(context, ref),
+  );
+
+  Widget _contenu(BuildContext context, WidgetRef ref) {
     final String? monId = ref.watch(sessionProvider).profileId;
     if (monId == null) return const _Squelette();
 
