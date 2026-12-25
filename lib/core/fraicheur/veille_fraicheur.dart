@@ -509,7 +509,12 @@ final Provider<void> veilleFraicheurProvider = Provider<void>((Ref ref) {
   ) {
     final bool etaitHorsLigne = avant?.value ?? false;
     final bool estHorsLigne = apres.value ?? false;
-    if (estHorsLigne) arreterRepli();
+    if (estHorsLigne) {
+      arreterRepli();
+      // Le retour du reseau relit deja tout.
+      retrouve?.cancel();
+      retrouve = null;
+    }
     if (etaitHorsLigne && !estHorsLigne) {
       ouvrir();
       if (visible) {

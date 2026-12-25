@@ -724,6 +724,24 @@ void main() {
       });
     });
 
+    test('le temps reel revient, puis le reseau se coupe avant la relecture '
+        'decalee : rien hors ligne, une seule relecture au retour', () {
+      enTempsSimule((temps, canal, vue, net, lectures) {
+        canal.signaler(const CanalRejoint());
+        temps.elapse(const Duration(minutes: 1));
+        canal.ecoutes.last.addError(const ErreurCanalVeille('timedOut'));
+        temps.elapse(const Duration(seconds: 1));
+        final int avant = lectures();
+        canal.signaler(const CanalRejoint());
+        net.flux.add(true);
+        temps.elapse(const Duration(minutes: 1));
+        expect(lectures(), avant);
+        net.flux.add(false);
+        temps.elapse(const Duration(seconds: 1));
+        expect(lectures(), avant + 1);
+      }, hasard: math.Random(1));
+    });
+
     test('serveur muet : l ecran garde ce qu il montre', () {
       enTempsSimule((temps, canal, vue, net, lectures) {
         final int avant = lectures();
