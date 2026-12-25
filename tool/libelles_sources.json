@@ -14330,6 +14330,8 @@
   "salle.gestes.recitationTermineeTitre": "directeur, 11/11/2026, salle (lot GESTES-POINTEUR : cahier de la salle, section 8, Faire reciter et Appeler)",
   "salle.gestes.sortis": "Salle en groupe (consigne du pilote du 30/10/2026, points 1 et 2) : le directeur accueille des groupes de 2 a 5 eleves ; l'enseignant coupe le micro ou la camera d'un eleve, le fait sortir de la salle et le readmet",
   "salle.gestes.sortisErreur": "Salle en groupe (consigne du pilote du 30/10/2026, points 1 et 2) : le directeur accueille des groupes de 2 a 5 eleves ; l'enseignant coupe le micro ou la camera d'un eleve, le fait sortir de la salle et le readmet",
+  "salle.gestes.tailleEchec": "pilote, 25/12/2026, 1 h 43 (« garder la page et la taille d'avant, le dire en haut de l'ecran ») : la phrase vraie quand la taille choisie en salle n'arrive pas",
+  "salle.gestes.tailleEchecTitre": "pilote, 25/12/2026, 1 h 43 (« garder la page et la taille d'avant, le dire en haut de l'ecran ») : la phrase vraie quand la taille choisie en salle n'arrive pas",
   "salle.gestes.terminerRecitation": "directeur, 11/11/2026, salle (lot GESTES-POINTEUR : cahier de la salle, section 8, Faire reciter et Appeler)",
   "salle.gestes.traitEchec": "directeur, 18/12/2026 (regle 9 : « tout bouton qui attend le serveur montre son attente, tout geste courant se voit tout de suite »), lot H11-TER : la phrase vraie quand une commande de la salle n'est pas confirmee et revient en arriere",
   "salle.ile.conclure": "directeur, 11/11/2026, salle : lot ILE-SALLE, l ile hors de la salle dit les cinq dernieres minutes a qui conduit la seance (D-003 : c est le moment de conclure)",
