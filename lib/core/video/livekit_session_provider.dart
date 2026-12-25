@@ -1508,8 +1508,12 @@ class LiveKitSessionProvider
   /// qualite connue est rejouee, sinon un lien redevenu bon et stable ne
   /// ramenerait jamais l'image (voir [RepliAudio]).
   Future<void> _battreRepli() async {
-    // Une demande perdue par le reseau est refaite au battement suivant.
-    _abonnerSonsDuParent();
+    // Un parent en visite demande lui-meme ses pistes : une demande perdue par
+    // le reseau, son ou image, est refaite au battement suivant.
+    if (_acces?.role == roleParentObservateur) {
+      _abonnerSonsDuParent();
+      unawaited(_accorderVideos());
+    }
     if (!_repli.videoSuspendue) {
       return;
     }

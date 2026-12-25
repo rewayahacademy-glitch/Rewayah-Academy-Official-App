@@ -457,6 +457,7 @@ PRÉFÉRENCES-PAR-COMPTE de A.
 | Date | Dette | Statut | Preuve |
 | :-- | :-- | :-- | :-- |
 | 11/11 | TRANSITIONS (1) : focus sur le titre et annonce du lecteur d'écran au changement de page (WCAG 2.4.3), dans le core, une seule fois | À LIVRER (A) : absente de la branche livrée par le train (seule la dette 3 y est) | garde-cap : TRANSITIONS jugé CONFORME SOUS RÉSERVES ; relayé par le pilote le 11/11 |
+| 25/12 | VISITE DU PARENT, DEUX ENFANTS DANS LA MÊME CLASSE (relecture de la PR 1171) : quand deux enfants d'un même foyer sont dans la même classe, la visite n'en montre qu'un, choisi par le serveur sans ordre fixe (migration `0037`). À faire : le parent choisit l'enfant, ou la visite montre les deux | À LIVRER, sans ordre : ne pas coder sans le pilote | lecture du code, pas essayé en production |
 | 11/11 | TRANSITIONS (2) : position de défilement au retour, prouvée par un test sur une liste | À LIVRER (A) : absente de la branche livrée par le train (seule la dette 3 y est) | idem |
 | 11/11 | TRANSITIONS (3) : sur le web, tout retour est un fondu court (simplification acceptée, à écrire) | en production le 11/11 (`f30527be4`) (commits `b8904d668`, `8ba6a373a`) | idem |
 | 11/11 | NON-BRANCHÉ-ÉCHUS : suppression de `lib/core/capacites/port_capacite_payout.dart` (ligne échue de `tool/branchement_tolere.txt`) | en production le 11/11 (`f30527be4`) | `claude/non-branche-echus-travail` (`86840822c`), poussée le 11/11 ; CONFORME pour le garde-cap |

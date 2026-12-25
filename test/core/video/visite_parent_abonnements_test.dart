@@ -127,6 +127,34 @@ void main() {
     await finir(tester);
   });
 
+  testWidgets(
+    'une demande d image perdue, enseignant ou enfant, est refaite au '
+    'battement ; celle d un camarade n est jamais faite',
+    (WidgetTester tester) async {
+      final Map<String, FauxDistant> gens = banc.dejaLa();
+      final FausseDistante prof = gens['t1']!.pistes['t1-image']!;
+      final FausseDistante enfant = gens['e1']!.pistes['e1-image']!;
+      final FausseDistante camarade = gens['e2']!.pistes['e2-image']!;
+      // Toutes les demandes de l'entree se perdent.
+      prof.demandesPerdues = 100;
+      enfant.demandesPerdues = 100;
+      banc.dejaLa = () => gens;
+      await entrer(tester);
+      expect(prof.subscribed || enfant.subscribed, isFalse);
+      prof.demandesPerdues = 0;
+      enfant.demandesPerdues = 0;
+      await tester.pump(const Duration(seconds: 5));
+      await laisserFaire(tester);
+      expect(prof.subscribed && enfant.subscribed, isTrue);
+      final (int p, int e) = (prof.demandes, enfant.demandes);
+      await tester.pump(const Duration(seconds: 30));
+      await laisserFaire(tester);
+      expect((prof.demandes, enfant.demandes), (p, e));
+      expect(camarade.demandes, 0);
+      await finir(tester);
+    },
+  );
+
   testWidgets('la reprise du SDK garde la regle', (WidgetTester tester) async {
     await entrer(tester);
     // Le SDK repart avec des pistes neuves, que rien n'abonne.
