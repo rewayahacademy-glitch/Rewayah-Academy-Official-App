@@ -17,6 +17,8 @@ import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
 import '../../core/capacites/port_enseignants_classe.dart' show GenreClasse;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/livres_classe/catalogue_classe.g.dart'
+    show empreintesDuPlanDAvant;
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
@@ -118,8 +120,9 @@ class SupportLivreClasse extends SupportDeSalle {
   bool memesPages(String garde) => garde.split('@').first == version;
 
   /// L'endroit retenu avec une page ([versionRetenue]) ; `null` s'il n'y est
-  /// pas.
-  static ({PartieLivre partie, LieuLivre lieu})? endroitDe(String garde) {
+  /// pas. Retenu dans l'ancien plan d'« Apprendre a lire », il rend la lecon
+  /// qui enseigne aujourd'hui la meme chose.
+  static EndroitLivre? endroitDe(String garde) {
     final List<String> p = garde.split('@').last.split('.');
     final PartieLivre? partie = PartieLivre.values
         .where((PartieLivre x) => x.name == p.first)
@@ -128,7 +131,23 @@ class SupportLivreClasse extends SupportDeSalle {
       for (final String x in p.skip(1)) ?int.tryParse(x),
     ];
     if (partie == null || n.length != 3) return null;
-    return (partie: partie, lieu: LieuLivre(n[0], n[1], n[2]));
+    final LieuLivre lieu = LieuLivre(n[0], n[1], n[2]);
+    return _planDAvant(garde)
+        ? dansLePlanDuJour(partie, lieu)
+        : (partie: partie, lieu: lieu);
+  }
+
+  /// Vrai quand [garde] vient d'un livre de l'ancien plan : sa version finit
+  /// par le debut de l'empreinte de chacun de ses fichiers ([versionDe]).
+  static bool _planDAvant(String garde) {
+    final String debuts = garde.split('@').first.split('-').last;
+    return <String>[
+      for (int i = 0; i + 4 <= debuts.length; i += 4)
+        debuts.substring(i, i + 4),
+    ].any(
+      <String>{for (final String e in empreintesDuPlanDAvant) e.substring(0, 4)}
+          .contains,
+    );
   }
 
   @override
@@ -296,7 +315,7 @@ Future<int> pageAuMemeEndroit(
 Future<int> pageDuLieu(
   LivreClasse livre,
   ReglageLivre reglage,
-  ({PartieLivre partie, LieuLivre lieu}) endroit,
+  EndroitLivre endroit,
   Future<LivreLu> Function(String fichier) lire,
 ) async {
   final VoletLivre volet = reglage
@@ -323,8 +342,7 @@ final FutureProviderFamily<int, RetenueLivre> pageRetenueLivreProvider =
     FutureProvider.family<int, RetenueLivre>((Ref ref, RetenueLivre r) {
       Future<LivreLu> lire(String fichier) =>
           ref.watch(livreLuProvider(fichier).future);
-      final ({PartieLivre partie, LieuLivre lieu})? endroit =
-          SupportLivreClasse.endroitDe(r.version);
+      final EndroitLivre? endroit = SupportLivreClasse.endroitDe(r.version);
       return endroit != null
           ? pageDuLieu(r.livre, r.reglage, endroit, lire)
           : pageAuMemeEndroit(

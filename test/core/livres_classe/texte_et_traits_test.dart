@@ -592,7 +592,8 @@ void main() {
           int versets = 0;
           for (int p = 0; p < pages.length; p++) {
             // La page des dix-sept sourates porte leurs noms, pas un verset.
-            if (partie == 'sourates' && p == 0) continue;
+            final int ou = lu.pages('')[p].lieu.chapitre;
+            if (lu.chapitres('')[ou - 1].code == 'S') continue;
             final List<String> mots = <String>[
               for (final OrdreTexte o in _textes(lu.pages('')[p].ordres))
                 if (_mot(lu, o)) o.texte,
@@ -763,9 +764,8 @@ void main() {
                 as List<Object?>;
         int revisions = 0;
         for (final (int i, PageLue p) in lu.pages('').indexed) {
-          if (!lu.chapitres('')[p.lieu.chapitre - 1].code!.startsWith('R')) {
-            continue;
-          }
+          final String? code = lu.chapitres('')[p.lieu.chapitre - 1].code;
+          if (code == null || !code.startsWith('R')) continue;
           revisions++;
           final Set<(int, int)> versets = <(int, int)>{
             for (final Object? v

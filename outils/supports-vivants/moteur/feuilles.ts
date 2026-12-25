@@ -170,7 +170,7 @@ const pageTable = (livre: Lu, age: Age, u: Unite, a: number, b: number, o: Reste
     }
     y += H1;
   });
-  s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" }); return s + pied(o.n, undefined, dire(o.sansPoints, u, a, b));
+  s += trait(M, P.y, M, bas, c.filet, 2.4) + rect(G, y0, DR - G, bas - y0, "none", 16, `stroke="${c.violet}" stroke-width="3"`); if (vues) s += rect(G, 1626, 30, 30, c.autre, 6, `stroke="${c.filet}" stroke-width="2"`) + t("avec une lettre déjà vue", G + 44, 1650, 25, c.doux, { a: "start" }); return s + pied(o.n, undefined, dire(o.sansPoints, u, a, b), true);
 };
 
 /** Une page des chapitres 6 et 7. Une syllabe est dans une case ; un mot du Coran a sa bande à lui ; un verset entier est d'un trait, sur une seule bande ; une phrase à nous est sur un fond blanc. */
@@ -203,7 +203,7 @@ const pageAlphabet = (u: Unite, n: number) => {
   R.forEach((X, r) => X.forEach((x, k) => { const cx = DR - (k + 0.5) * l, y = y0 + T + r * h; s += lettre(x, cx, milieu(y + 2, 142, em, X), em) + trait(cx - 82, y + 144, cx + 82, y + 144, c.filet, 1.6) + formes(x).map((f, j) => lettre(f, cx + 64 - j * 64, y + 174, 50, c.accent)).join(""); }));
   return s + rect(G, y0, DR - G, T + 7 * h, "none", 16, `stroke="${c.violet}" stroke-width="3"`) + pied(n);
 };
-/** La première page des sourates courtes : les dix-sept sourates des bases, dans l'ordre où on les apprend. L'enseignant en montre une, l'élève la récite. */
+/** Après l'annonce des sourates courtes : les dix-sept sourates des bases, dans l'ordre où on les apprend. L'enseignant en montre une, l'élève la récite. */
 const pageNoms = (u: Unite, n: number) => {
   const y0 = 108, T = 62, h = 237, l = (DR - G) / 3, N = u.noms!, em = Math.min(84, ...N.map(([, x]) => (l * 0.78) / large(x)));
   let s = cadre() + reperes(NOM.sourates, u.titre!) + coins(G, y0, DR - G, T + 6 * h, [16, 16, 16, 16], c.fond) + coins(G, y0, DR - G, T, [16, 16, 0, 0], c.lavis) + t("L'enseignant montre une sourate, l'élève la récite", 500, y0 + 41, 28, c.surLavis, { g: 700 });

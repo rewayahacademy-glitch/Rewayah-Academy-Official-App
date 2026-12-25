@@ -54,6 +54,11 @@ const List<(String, PartieLivre, String)> _pagesACapturer =
       ('11-revision', PartieLivre.lettres, 'R1'),
       ('12-petit-texte', PartieLivre.voyelles, 'Texte à lire : Notre maison'),
       ('13-fin-du-chapitre-1', PartieLivre.lettres, 'Fin du chapitre 1'),
+      (
+        '18-annonce-du-chapitre-8',
+        PartieLivre.sourates,
+        'Chapitre 8 : Les sourates courtes',
+      ),
     ];
 
 void main() {
@@ -160,6 +165,28 @@ void main() {
           ThemeMode.dark,
         );
         await capturerLivre(tester, '$nom-390-sombre');
+      }
+    });
+
+    // L'en-tete tient sur une ligne : au petit telephone, il en prenait sept.
+    testWidgets('au petit telephone', (WidgetTester tester) async {
+      for (final (String nom, PartieLivre partie, String ligne)
+          in const <(String, PartieLivre, String)>[
+            ('19-petit-telephone-lecon', PartieLivre.lecture, 'L39'),
+            (
+              '20-petit-telephone-annonce',
+              PartieLivre.lecture,
+              "Chapitre 7 : L'écriture du Mushaf et l'écriture de tous les "
+                  'jours',
+            ),
+          ]) {
+        await ouvrirA(
+          tester,
+          placeDe(partie, ligne),
+          const Size(320, 568),
+          ThemeMode.light,
+        );
+        await capturerLivre(tester, '$nom-320');
       }
     });
 

@@ -127,6 +127,14 @@ Future<void> _tournerJusqua(WidgetTester tester, int numero) async {
   expect(_pages(tester), <int>[numero]);
 }
 
+/// Ce que la page montree dit d'elle-meme, en haut et au lecteur d'ecran : sa
+/// partie, et l'endroit.
+String _page(WidgetTester tester) => tester
+    .widgetList<Semantics>(find.byKey(PageLivreClasse.contenuKey).hitTestable())
+    .single
+    .properties
+    .label!;
+
 /// Ce que l'en-tete dit de l'endroit.
 String _entete(WidgetTester tester) => tester
     .widgetList<Text>(
@@ -225,7 +233,7 @@ void main() {
     expect(_pages(tester), <int>[1]);
     expect(find.byKey(PageLivreClasse.contenuKey), findsWidgets);
     expect(_entete(tester), contains(t.livresClasse.titres.apprendre));
-    expect(_entete(tester), contains(t.livresClasse.parties.lettres));
+    expect(_page(tester), contains(t.livresClasse.parties.lettres));
     await capturerLivre(tester, 'lecteur_390_apprendre_light');
 
     // Un livre arabe : la page suivante vient de la gauche.
@@ -270,7 +278,14 @@ void main() {
         'Texte à lire : Notre maison',
         'Fin du chapitre 7',
       ]) {
-        expect(find.text(nom), findsOneWidget, reason: nom);
+        expect(
+          find.descendant(
+            of: find.byType(FeuilleAllerALivre),
+            matching: find.text(nom),
+          ),
+          findsOneWidget,
+          reason: nom,
+        );
       }
       await capturerLivre(tester, 'lecteur_390_aller_a_light');
       await _toucher(
@@ -278,7 +293,7 @@ void main() {
         find.byKey(FeuilleAllerALivre.cleEntree(lecture.etat.premier)),
       );
       expect(_pages(tester), <int>[lecture.etat.premier]);
-      expect(_entete(tester), contains(t.livresClasse.parties.lecture));
+      expect(_page(tester), contains(t.livresClasse.parties.lecture));
       await tester.tap(_precedente);
       await tester.pumpAndSettle();
       expect(_pages(tester), <int>[
@@ -341,8 +356,8 @@ void main() {
     },
   );
 
-  testWidgets('« Les sourates courtes » : les dix-sept sourates d abord, puis '
-      'une lecon, dite comme dans le Coran ; la taille garde le verset', (
+  testWidgets('« Les sourates courtes » : leur annonce, les dix-sept sourates, '
+      'puis une lecon, dite comme dans le Coran ; la taille garde le verset', (
     WidgetTester tester,
   ) async {
     await _ouvrir(tester, LivreClasse.apprendre);
@@ -356,7 +371,10 @@ void main() {
     }
 
     await aller(sourates.etat.premier);
-    expect(_entete(tester), contains(t.livresClasse.parties.sourates));
+    expect(_page(tester), contains(t.livresClasse.parties.sourates));
+    expect(_page(tester), contains('Chapitre 8 : Les sourates courtes'));
+    expect(_entete(tester), contains('Chapitre 8'));
+    await aller(sourates.etat.premier + 1);
     expect(_entete(tester), contains(t.livresClasse.toutesSourates));
 
     // La lecon 13 : Al-'Adiyat, a partir du verset 7.
@@ -543,6 +561,83 @@ void main() {
     await _tournerJusqua(tester, seconde);
     await _ouvrir(tester, LivreClasse.coran);
     expect(_pages(tester), <int>[seconde]);
+    expect(tester.takeException(), isNull);
+  });
+
+  // Le nouveau plan (24/12/2026) a change le rang de presque toutes les lecons :
+  // sans la table, l'eleve qui lisait la petite lettre rouvrirait l'alphabet
+  // attache, sans que rien ne le dise.
+  testWidgets('une place gardee dans l ancien plan rouvre la premiere page de '
+      'la lecon qui enseigne la meme chose', (WidgetTester tester) async {
+    const Map<PartieLivre, Map<AgeLivre, String>> avant =
+        <PartieLivre, Map<AgeLivre, String>>{
+          PartieLivre.lettres: <AgeLivre, String>{
+            AgeLivre.enfants: '2dbb948e',
+            AgeLivre.adolescents: '2651ae4a',
+            AgeLivre.adultes: '61e05cb8',
+          },
+          PartieLivre.lecture: <AgeLivre, String>{
+            AgeLivre.enfants: '488909af',
+            AgeLivre.adolescents: '807b0730',
+            AgeLivre.adultes: '159356b1',
+          },
+        };
+    for (final (PartieLivre partie, int rang, String code)
+        in <(PartieLivre, int, String)>[
+          (PartieLivre.lettres, 1, 'A'),
+          (PartieLivre.lettres, 14, 'L1'),
+          (PartieLivre.lettres, 25, 'L2'),
+          (PartieLivre.lecture, 2, 'L26'),
+          (PartieLivre.lecture, 4, 'L15'),
+          (PartieLivre.lecture, 7, 'L38'),
+          (PartieLivre.lecture, 15, 'R8'),
+        ]) {
+      for (final AgeLivre age in AgeLivre.values) {
+        // Avec l'empreinte des pages d'avant, et sans : les toutes premieres
+        // places ne la disaient pas.
+        for (final String empreinte in <String>[
+          '@${avant[partie]![age]}',
+          '',
+        ]) {
+          final MemoireLivresClasse memoire = MemoireLivresClasse(
+            _appareil,
+            'moi',
+          );
+          await memoire.garderReglage(ReglageLivre(age: age));
+          final String garde =
+              '${partie.name}|${partie.name}-${age.name}$empreinte'
+              '|60|$rang|3|6';
+          await _appareil.ecrire('livresClasse.place.apprendre.moi', garde);
+          await _ouvrir(tester, LivreClasse.apprendre);
+          final PlanLivre plan = ReglageLivre(age: age)
+              .plan(LivreClasse.apprendre);
+          final int page = _pages(tester).single;
+          final VoletLivre volet = plan.voletDe(page);
+          expect(
+            page,
+            volet.etat.premier + _pageDuChapitre(volet, code) - 1,
+            reason: garde,
+          );
+        }
+      }
+    }
+
+    // Une place d'aujourd'hui, au meme rang, ne bouge pas.
+    const ReglageLivre enfants = ReglageLivre();
+    await MemoireLivresClasse(_appareil, 'moi').garderReglage(enfants);
+    final PlanLivre plan = enfants.plan(LivreClasse.apprendre);
+    final int ici =
+        _volet(plan, PartieLivre.lecture).etat.premier +
+        _pageDuChapitre(_volet(plan, PartieLivre.lecture), 'L39') -
+        1;
+    await _ouvrir(tester, LivreClasse.apprendre);
+    await _tournerJusqua(tester, ici);
+    final String garde = (await _appareil.lire(
+      'livresClasse.place.apprendre.moi',
+    ))!;
+    expect(garde, contains('|4|'), reason: 'le rang de la petite lettre');
+    await _ouvrir(tester, LivreClasse.apprendre);
+    expect(_pages(tester), <int>[ici]);
     expect(tester.takeException(), isNull);
   });
 

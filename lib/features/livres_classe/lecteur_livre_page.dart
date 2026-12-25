@@ -495,9 +495,9 @@ class _Entete extends ConsumerWidget {
         ? null
         : ref.watch(livreLuProvider(volet.fichier)).value;
     final String version = r?.version(livre) ?? '';
-    final String lieu = lu == null
-        ? ''
-        : lieuDeLaPage(
+    final List<String> lieux = lu == null
+        ? const <String>['']
+        : lieuxDeLaPage(
             ref,
             volet!.partie,
             lu,
@@ -527,16 +527,14 @@ class _Entete extends ConsumerWidget {
                   ),
                 ),
               ),
-              if (lieu.isNotEmpty)
-                TexteSansCoupure(
-                  lieu,
-                  maxLignes: 2,
-                  style: palette.inkMuted.applyTo(
-                    AppTypography.tabulaire(
-                      textes.bodySmall ?? const TextStyle(),
-                    ),
+              _Lieu(
+                lieux,
+                style: palette.inkMuted.applyTo(
+                  AppTypography.tabulaire(
+                    textes.bodySmall ?? const TextStyle(),
                   ),
                 ),
+              ),
             ],
           ),
         ),
@@ -560,6 +558,51 @@ class _Entete extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// L'endroit, sous le titre : une ligne, toujours, pour que la page ne bouge pas
+/// quand on la tourne (pilote, 25/12/2026). Elle montre le premier de [lieux] qui
+/// y tient, du plus complet au plus court ; le lecteur d'ecran lit le plus
+/// complet.
+class _Lieu extends StatelessWidget {
+  const _Lieu(this.lieux, {required this.style});
+
+  final List<String> lieux;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints c) {
+      final TextScaler echelle = MediaQuery.textScalerOf(context);
+      // Ses espaces rendus insecables, le texte se mesure comme un seul mot.
+      bool tient(String lieu) =>
+          largeurMotLePlusLong(
+            context,
+            lieu.replaceAll(' ', '\u00A0'),
+            style,
+            echelle,
+          ) <=
+          c.maxWidth;
+      return Semantics(
+        label: lieux.first,
+        excludeSemantics: true,
+        // La hauteur d'une ligne, meme quand un nom long se reduit un peu.
+        child: SizedBox(
+          height: echelle.scale(style.fontSize!) * style.height!,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TexteSansCoupure(
+              lieux.firstWhere(tient, orElse: () => lieux.last),
+              maxLignes: 1,
+              plancher: echelleMinimaleLisible,
+              lignesAbrege: 1,
+              style: style,
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 /// Une page, posee comme une feuille : un filet, un petit arrondi.

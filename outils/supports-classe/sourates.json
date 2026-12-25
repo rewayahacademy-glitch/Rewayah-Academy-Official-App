@@ -1,5 +1,25 @@
 {
- "quoi": "Les sourates courtes : l'étape 4 du programme (quatorze leçons, sept révisions), avec la page des deux dernières règles, le jour où elles reçoivent leur nom (N9, N8). Une ligne d'une leçon, c'est un verset. « = » : un mot copié du Mushaf, au signe près. Écrit par sourates.py ; les pages N9 et N8 se corrigent ici, à la main. À RELIRE PAR UN ENSEIGNANT.",
+ "quoi": "Les sourates courtes : l'étape 4 du programme (quatorze leçons, sept révisions), avec la page des deux dernières règles, le jour où elles reçoivent leur nom (N9, N8). Une ligne d'une leçon, c'est un verset. « = » : un mot copié du Mushaf, au signe près. Écrit par sourates.py ; « annonce », la page qui ouvre le chapitre, et les pages N9 et N8 se corrigent ici, à la main. À RELIRE PAR UN ENSEIGNANT.",
+ "annonce": {
+  "code": "C8",
+  "titre": "Les sourates courtes",
+  "page": {
+   "court": "Les sourates",
+   "signe": "=سُورَةٌ",
+   "resume": "Les lettres et les règles sont apprises. On lit maintenant des sourates entières, puis on les récite par cœur.",
+   "apprend": [
+    "Treize sourates, d'Al-Masad à Az-Zalzalah",
+    "Deux règles, là où on les entend dans les versets",
+    "Réciter la suite d'un verset sans la voir"
+   ],
+   "contient": "14 leçons, 2 règles, 7 révisions",
+   "eleve": {
+    "tu": "Lis le verset plusieurs fois, puis récite-le sans regarder.",
+    "vous": "Lisez le verset plusieurs fois, puis récitez-le sans regarder."
+   },
+   "enseignant": "Commencez par les sourates déjà apprises, puis avancez d'un verset à la fois."
+  }
+ },
  "unites": [
   {
    "seance": 1,

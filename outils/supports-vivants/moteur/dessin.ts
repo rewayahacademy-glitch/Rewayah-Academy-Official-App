@@ -70,9 +70,9 @@ const borne = (cx: number, cy: number, em: number, n: number) => `<circle cx="${
 const LOBES = (() => { const P = Array.from({ length: 9 }, (_, i) => { const a = -Math.PI / 2 + ((2 * i + 1) * Math.PI) / 8; return `${r2(100 * Math.cos(a))} ${r2(100 * Math.sin(a))}`; }); return `M${P[0]}${P.slice(1).map((x) => `A46 46 0 0 1 ${x}`).join("")}Z`; })(), BORD_LOBES = 112.9;
 /** Le numéro d'un verset, dans sa rosace. Elle prend la même place que le rond d'avant : aucun mot ne bouge. */
 export const rosace = (cx: number, cy: number, em: number, n: number) => { const r = em * 0.438; return `<g data-dessin="1" data-rosace="${[cx, cy, r].map(r2).join(" ")}" transform="translate(${r2(cx)} ${r2(cy)}) scale(${(r / BORD_LOBES).toFixed(4)})"><path d="${LOBES}" fill="none" stroke="${c.accent}" stroke-width="8" stroke-linejoin="round"/></g>${chiffre(cx, cy, em * (n > 99 ? 0.5 : n > 9 ? 0.57 : 0.66), n)}`; };
-/** Le bas de la page : son numéro. À la première page d'un livre, une fois pour toutes (pilote, 23/12/2026) : un trait plus long entre deux lettres remplit la ligne, il n'allonge pas le son. `sansPoints` : au début de « Lire dans le Coran », l'élève passe de notre yâ à celui du Mushaf (pilote, 24/12/2026). */
-export const pied = (n: number, trait?: "fr" | "en", sansPoints = false) => {
-  const deux = (L: string[], x: number, a: Ancre) => L.map((l, i) => t(l, x, 1640 + i * 27, 22, c.doux, { a })).join("");
+/** Le bas de la page : son numéro. À la première page d'un livre, une fois pour toutes (pilote, 23/12/2026) : un trait plus long entre deux lettres remplit la ligne, il n'allonge pas le son. `sansPoints` : au début de « Lire dans le Coran », l'élève passe de notre yâ à celui du Mushaf (pilote, 24/12/2026). `encadree` : sur une page à cadre, ces deux lignes montent, pour ne pas passer sur le filet du bas. */
+export const pied = (n: number, trait?: "fr" | "en", sansPoints = false, encadree = false) => {
+  const [haut, pas] = encadree ? [1624, 26] : [1640, 27], deux = (L: string[], x: number, a: Ancre) => L.map((l, i) => t(l, x, haut + i * pas, 22, c.doux, { a })).join("");
   return borne(500, 1646, 50, n) + (trait ? deux({ fr: ["Un trait plus long", "ne change pas la lecture."], en: ["A longer stroke", "does not change the reading."] }[trait], G, "start") : "") + (sansPoints ? deux(["Dans le Mushaf, en fin de mot,", "le ي s'écrit sans points."], DR, "end") : "");
 };
 /** Le numéro d'une ligne, dans un petit rond, à droite. */
