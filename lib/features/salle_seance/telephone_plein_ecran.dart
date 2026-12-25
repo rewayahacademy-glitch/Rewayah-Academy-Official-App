@@ -33,11 +33,13 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/passage_visages.dart';
+import '../../core/pause_seance/port_pause_seance.dart' show StatutPause;
 import '../../core/preferences/preferences_locales.dart'
     show StockagePreferences, stockagePreferencesProvider;
 import '../../core/tc_outils/etat_outils.dart';
 import '../../core/tc_outils/port_dock_hote.dart' show OutilDock;
 import '../../core/theme/app_gabarit.dart';
+import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
@@ -46,6 +48,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/languette_bord.dart';
 import '../salle/pilote_fin_seance.dart' show PorteeFinSeance;
+import '../salle/scene_classe.dart' show SceneClasse;
+import '../salle/vue_salle.dart' show VueSalle;
 import '../tc_mushaf/fleches_page_mushaf.dart';
 import '../tc_mushaf/page_madina_15.dart' show ratioHauteurPageMadina15;
 import 'actions_seance.dart';
@@ -375,6 +379,76 @@ class GeometrieEleve {
       bande: 0,
       rangee: rangee,
       finRangee: finRangee,
+    );
+  }
+}
+
+/// Le panneau ouvert pendant la derniere minute, telephone couche. Le compte a
+/// rebours garde sa place : a 200 %, si le panneau n'a plus sa hauteur
+/// minimale, c'est son bas qui est coupe (son contenu defile, « Reduire » reste).
+class _PanneauSousLeCompte extends StatelessWidget {
+  const _PanneauSousLeCompte({required this.borne, required this.child});
+
+  final bool borne;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!borne) return child;
+    final double minimum = PanneauSeance.hauteurMinimale(
+      context,
+      forme: FormePanneau.feuille,
+    );
+    return LayoutBuilder(
+      builder: (BuildContext _, BoxConstraints c) => c.maxHeight >= minimum
+          ? child
+          : SizedBox(
+              height: c.maxHeight,
+              child: ClipRect(
+                child: OverflowBox(
+                  alignment: Alignment.topCenter,
+                  minHeight: minimum,
+                  maxHeight: minimum,
+                  child: child,
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+/// L'ile part et revient avec les commandes, sauf quand elle a quelque chose a
+/// dire. La fin de la seance, toujours ; avec [ditToujours] (a cote des visages),
+/// aussi la pause en cours, une alerte (« Yasmine est arrivee », la pause
+/// proposee) et une marque laissee. Le temps ordinaire, lui, s'efface.
+class _MasqueIle extends StatelessWidget {
+  const _MasqueIle({
+    required this.vue,
+    required this.ditToujours,
+    required this.child,
+  });
+
+  final VueSeance vue;
+  final bool ditToujours;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final PorteeMediaSalle? media = PorteeMediaSalle.de(context);
+    final PiloteDynamique? pilote = media?.pilote;
+    return ListenableBuilder(
+      listenable: Listenable.merge(<Listenable?>[pilote]),
+      child: child,
+      builder: (BuildContext context, Widget? child) => MasqueAvecCommandes(
+        retenir:
+            PorteeFinSeance.aDire(context) ||
+            (ditToujours &&
+                (vue.pause?.statut == StatutPause.enCours ||
+                    pilote?.alerte != null ||
+                    (pilote?.marques.isNotEmpty ?? false) ||
+                    (media?.marques.isNotEmpty ?? false))),
+        child: child!,
+      ),
     );
   }
 }
@@ -755,6 +829,10 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
   /// jusqu'a la page (les zones vides laissent passer le toucher) ; il ne
   /// referme rien.
   final GlobalKey _clePanneau = GlobalKey();
+
+  /// Le panneau ouvert garde son defilement et sa saisie quand la derniere
+  /// minute commence.
+  final GlobalKey _cleContenuPanneau = GlobalKey();
   final GlobalKey _cleBas = GlobalKey();
 
   /// La hauteur mesuree de la barre de l'enseignant au telephone ; la grille
@@ -772,6 +850,18 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
 
   /// La hauteur du bandeau et de l'alerte au-dessus de la scene couchee.
   double? _hauteurAlertes;
+
+  /// La hauteur de l'ile dans la colonne du telephone couche : pendant le compte
+  /// a rebours, un panneau ouvert s'arrete dessous.
+  double? _hauteurIle;
+
+  void _surHauteurIle(double h) {
+    if (!mounted || _hauteurIle == h) return;
+    setState(() => _hauteurIle = h);
+  }
+
+  /// La capsule garde son image quand elle change de place (telephone tourne).
+  final GlobalKey _cleCapsule = GlobalKey();
 
   void _surHauteurAlertes(double h) {
     if (!mounted || _hauteurAlertes == h) return;
@@ -1219,11 +1309,28 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           // Telephone couche, sous 840 de large : la hauteur manque a la scene.
           final bool couchee =
               sceneDevant && classeEnseignantCouchee(context, vue);
+          final bool quelquUn = switch (laScene) {
+            SceneClasse(vue: VueSalle(dominant: Object())) => true,
+            _ => false,
+          };
           final EdgeInsets marges = MediaQuery.paddingOf(context);
           final (double, double) cote =
               Directionality.of(context) == TextDirection.rtl
               ? (marges.right, marges.left)
               : (marges.left, marges.right);
+          // Telephone couche, un long message a 200 % : sous la hauteur des deux
+          // fleches, aucun visage ne se lit. La grille attend qu'on ferme le
+          // message, elle ne deborde pas sous la barre.
+          final bool sceneTient =
+              !couchee ||
+              ecran.height -
+                      marges.vertical -
+                      (_hauteurBasScene ??
+                          diametreBoutonAppel(context) + 2 * AppSpacing.lg) -
+                      hauteurMentionSalle -
+                      AppSpacing.sm -
+                      (_hauteurAlertes ?? 0) >=
+                  2 * AppMetriques.of(context).cibleTactile;
           final Widget? page =
               pageVue ??
               (sceneDevant
@@ -1268,21 +1375,19 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                                 duree: AppMouvement.deplacementSortie,
                                 alignement: placeRuban,
                                 echelle: echelleRuban,
-                                child: couchee
-                                    ? SceneCouchee(
-                                        child: actionScene == null
-                                            ? laScene
-                                            : ActionSousLaScene(
-                                                action: actionScene,
-                                                child: laScene,
-                                              ),
-                                      )
-                                    : actionScene == null
-                                    ? laScene
-                                    : ActionSousLaScene(
-                                        action: actionScene,
-                                        child: laScene,
-                                      ),
+                                child: Visibility(
+                                  visible: sceneTient,
+                                  maintainState: true,
+                                  child: SceneCouchee(
+                                    couchee: couchee,
+                                    child: actionScene == null
+                                        ? laScene
+                                        : ActionSousLaScene(
+                                            action: actionScene,
+                                            child: laScene,
+                                          ),
+                                  ),
+                                ),
                               ),
                             ),
                           ),
@@ -1320,10 +1425,30 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
               capsule &&
               (panneau || eleves) &&
               hauteurLibre - placeCapsule < hauteurFeuille;
+          // Telephone couche : un message au-dessus de l'ile, ou la phrase de la
+          // fin sur plusieurs lignes, et la petite capsule n'a plus sa place
+          // au-dessus de la barre. Elle attend, jamais dessous.
+          final bool capsuleTient =
+              !couchee ||
+              hauteurMentionSalle +
+                      AppSpacing.sm +
+                      (_hauteurAlertes ?? 0) +
+                      (_hauteurIle ?? 0) +
+                      CapsuleVideoTelephone.hauteur(context, petite: true) <=
+                  hauteurLibre;
+          // Telephone couche, un panneau ouvert pendant la derniere minute :
+          // l'ile prend toute la largeur, et le panneau s'ouvre dessous.
+          final bool comptePresse =
+              (panneau || eleves) && PorteeFinSeance.presse(context);
           final double hautColonne = !capsule
               ? 0
               : couchee
-              ? marges.top + hauteurMentionSalle + AppSpacing.sm
+              ? marges.top +
+                    hauteurMentionSalle +
+                    AppSpacing.sm +
+                    (comptePresse
+                        ? (_hauteurAlertes ?? 0) + (_hauteurIle ?? 0)
+                        : 0)
               : MediaQuery.paddingOf(context).top +
                     (capsuleCede
                         // Ce qui reste en haut (l'ile de la fin, un bandeau),
@@ -1348,6 +1473,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
           // depliee par-dessus ; elle revient quand la barre se replie.
           // L'annonce ne passe jamais sous la capsule ; elle se pose dessous.
           final Widget laCapsule = EviteParAnnonce(
+            key: _cleCapsule,
             child: CacheSousDynamique(
               child: _profil
                   ? KeyedSubtree(
@@ -1361,9 +1487,8 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                         onRevenirPage: revenirPage,
                         oeil: !sceneDevant || revenirPage != null,
                         petite: couchee,
-                        action: couchee && vue.connectes > 0
-                            ? actionScene
-                            : null,
+                        // Seul, la scene d'attente porte deja ce bouton.
+                        action: couchee && quelquUn ? actionScene : null,
                         // En mode Document ou Tableau, l'eleve qui recite ; en
                         // mode Classe il est deja dans la grille (une personne,
                         // un cadre) : l'enseignant lui-meme.
@@ -1388,10 +1513,11 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                       (!_profil && vue.panneau == PanneauOuvert.aucun) ||
                       PorteeFinSeance.presse(context),
                   maintainState: true,
-                  child: MasqueAvecCommandes(
-                    // Tant que la fin a quelque chose a dire, la barre
-                    // reste, commandes masquees comprises.
-                    retenir: PorteeFinSeance.aDire(context),
+                  child: _MasqueIle(
+                    vue: vue,
+                    // Devant une page, elle s'efface avec les commandes ; a cote
+                    // des visages, elle ne cache personne.
+                    ditToujours: couchee,
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                       child: LayoutBuilder(
@@ -1402,6 +1528,7 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                               onPause: actions.onPause,
                               microOuvert: _microOuvertEntendu,
                               avecLigneEtat: false,
+                              finEnColonne: couchee && !comptePresse,
                             ),
                       ),
                     ),
@@ -1456,13 +1583,19 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                     Align(
                       alignment: AlignmentDirectional.topStart,
                       child: SizedBox(
-                        width: _profil ? null : _largeurColonneCouchee,
+                        width: _profil || comptePresse
+                            ? null
+                            : _largeurColonneCouchee,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            ?ile,
+                            if (ile != null)
+                              _MesureHauteur(
+                                onHauteur: _surHauteurIle,
+                                child: ile,
+                              ),
                             Visibility(
-                              visible: !capsuleCede,
+                              visible: !capsuleCede && capsuleTient,
                               maintainState: true,
                               child: MasqueAvecCommandes(child: laCapsule),
                             ),
@@ -1792,33 +1925,37 @@ class _EtatTelephonePleinEcran extends State<_CorpsTelephone> {
                                       // Pilote C8 : a 600 et plus, centre,
                                       // 640 au plus (feuille du bas M3 sur
                                       // tablette), hauteur du contenu.
-                                      child: Align(
-                                        alignment: Alignment.bottomCenter,
-                                        heightFactor: 1,
-                                        child: ConstrainedBox(
-                                          constraints: const BoxConstraints(
-                                            maxWidth: largeurMaxFeuille,
+                                      child: _PanneauSousLeCompte(
+                                        borne: couchee && comptePresse,
+                                        child: Align(
+                                          key: _cleContenuPanneau,
+                                          alignment: Alignment.bottomCenter,
+                                          heightFactor: 1,
+                                          child: ConstrainedBox(
+                                            constraints: const BoxConstraints(
+                                              maxWidth: largeurMaxFeuille,
+                                            ),
+                                            child: eleves
+                                                ? FeuilleElevesTelephone(
+                                                    vue: vue,
+                                                    actions: actions,
+                                                    hauteur: capsuleCede
+                                                        ? ecran.height
+                                                        : hauteurFeuille,
+                                                    ajuste: large,
+                                                  )
+                                                : TiroirCommandesTelephone(
+                                                    vue: vue,
+                                                    actions: actions,
+                                                    local: local,
+                                                    hauteur: capsuleCede
+                                                        ? ecran.height
+                                                        : hauteurFeuille,
+                                                    ajuste: large,
+                                                    reduit: reduit,
+                                                    court: capsuleCede,
+                                                  ),
                                           ),
-                                          child: eleves
-                                              ? FeuilleElevesTelephone(
-                                                  vue: vue,
-                                                  actions: actions,
-                                                  hauteur: capsuleCede
-                                                      ? ecran.height
-                                                      : hauteurFeuille,
-                                                  ajuste: large,
-                                                )
-                                              : TiroirCommandesTelephone(
-                                                  vue: vue,
-                                                  actions: actions,
-                                                  local: local,
-                                                  hauteur: capsuleCede
-                                                      ? ecran.height
-                                                      : hauteurFeuille,
-                                                  ajuste: large,
-                                                  reduit: reduit,
-                                                  court: capsuleCede,
-                                                ),
                                         ),
                                       ),
                                     ),

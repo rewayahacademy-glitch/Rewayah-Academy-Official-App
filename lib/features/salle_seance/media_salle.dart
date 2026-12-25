@@ -342,19 +342,24 @@ class ActionSousLaScene extends InheritedWidget {
       ancien.action.onPress != action.onPress;
 }
 
-/// Au-dessus de la scene d'un telephone couche : la hauteur manque. La grille
-/// prend tout, ses pages passent sur le cote, et « Bibliothèque » quitte le
-/// dessous de la grille pour la petite capsule.
+/// Au-dessus de la scene de l'enseignant au telephone. [couchee] : le telephone
+/// est couche, la hauteur manque ; la grille prend tout, ses pages passent sur
+/// le cote, et « Bibliothèque » quitte le dessous de la grille pour la petite
+/// capsule. Toujours pose, debout compris : tourner le telephone ne recree
+/// aucune image.
 class SceneCouchee extends InheritedWidget {
-  const SceneCouchee({required super.child, super.key});
+  const SceneCouchee({required this.couchee, required super.child, super.key});
+
+  final bool couchee;
 
   /// Le plus petit cote d'un visage : celui dont la largeur (4/3) laisse
   /// encore ecrire le prenom ([CadreVisage.seuilNom]).
   static const double coteMin = CadreVisage.seuilNom * 3 / 4;
 
   static bool de(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<SceneCouchee>() != null;
+      context.dependOnInheritedWidgetOfExactType<SceneCouchee>()?.couchee ??
+      false;
 
   @override
-  bool updateShouldNotify(SceneCouchee ancien) => false;
+  bool updateShouldNotify(SceneCouchee ancien) => ancien.couchee != couchee;
 }

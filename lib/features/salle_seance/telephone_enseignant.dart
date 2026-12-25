@@ -146,10 +146,10 @@ class CapsuleVideoTelephone extends StatelessWidget {
 
   /// La hauteur de la capsule : la plus haute du cadre et des cibles, et sa
   /// marge.
-  static double hauteur(BuildContext context) =>
+  static double hauteur(BuildContext context, {bool petite = false}) =>
       2 * AppSpacing.sm +
       math.max(
-        largeurVideo / MesuresVignette.ratio,
+        (petite ? largeurVideoPetite : largeurVideo) / MesuresVignette.ratio,
         math.max(AppTouchTarget.standard, diametreBoutonAppel(context)),
       );
 

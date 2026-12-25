@@ -627,7 +627,9 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
               key: GrilleVisages.clePages,
               etendue: false,
               colonne: surLeCote,
-              position: position,
+              // « 1 / 2 » sur le cote : la phrase n'y tient pas, et se
+              // reduisait au lieu de grandir avec le texte.
+              position: surLeCote ? '${page + 1} / ${d.pages}' : position,
               positionSemantique: position,
               libellePrecedent: t.salle.scene.precedents,
               libelleSuivant: t.salle.scene.suivants,

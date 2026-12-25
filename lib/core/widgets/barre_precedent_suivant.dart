@@ -74,7 +74,8 @@ class BarrePrecedentSuivant extends StatelessWidget {
   final bool etendue;
 
   /// Vrai : l'une sous l'autre, la position entre les deux (la colonne des
-  /// pages d'un telephone couche). La position se tasse pour y tenir.
+  /// pages d'un telephone couche). Quand la hauteur manque, la position cede sa
+  /// place aux fleches ; le lecteur d'ecran la dit toujours.
   final bool colonne;
 
   /// Faux : la commande est momentanement inactive (reconnexion, envoi en
@@ -131,9 +132,26 @@ class BarrePrecedentSuivant extends StatelessWidget {
             cote: cible,
           ),
         if (colonne)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: FittedBox(fit: BoxFit.scaleDown, child: centre),
+          Flexible(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints c) {
+                final double ligne =
+                    MediaQuery.textScalerOf(context).scale(AppSpacing.xl) +
+                    2 * AppSpacing.sm;
+                return c.maxHeight < ligne
+                    ? Semantics(
+                        label: positionSemantique ?? position,
+                        liveRegion: true,
+                        child: SizedBox(height: c.maxHeight),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.sm,
+                        ),
+                        child: centre,
+                      );
+              },
+            ),
           )
         else if (etendue)
           Expanded(
