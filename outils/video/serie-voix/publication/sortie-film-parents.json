@@ -158,8 +158,9 @@
     {
      "ligne": "p03_2",
      "titre": "Une petite classe, toujours la même",
-     "s": 21,
-     "temps": "0:21"
+     "s": 31,
+     "temps": "0:31",
+     "a_la_main": 31
     },
     {
      "ligne": "p05_1",
@@ -251,12 +252,12 @@
     "youtube": {
      "quand": "2026-12-25T18:33",
      "adresse": "https://www.youtube.com/watch?v=1vP5l5Q5-Rk",
-     "vu": "public ; la lecture reste à regarder par une personne"
+     "vu": "sur la chaîne par un visiteur, vidéo normale, 3:30 ; lecture vue, repère 0:31 et sous-titres faits par la session des réseaux ; c'est le film d'accueil de la chaîne. Écran de fin abandonné : il cache l'adresse"
     },
     "tiktok": {
      "envoye": "2026-12-25T18:00",
      "adresse": "https://www.tiktok.com/@rewayah.academy/video/7723303748453369863",
-     "vu": "pas encore : examen de TikTok"
+     "vu": "TikTok Studio, 18 h 52 : « Tout le monde », 3 min 29, sans refus ni demande ; un visiteur ne le voyait pas encore à 19 h 21. Rien à renvoyer. La session des réseaux regarde à 20 h 30"
     }
    }
   }

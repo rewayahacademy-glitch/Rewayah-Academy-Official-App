@@ -35,13 +35,16 @@ def metricool(film, reseau, couverture=None):
     return d
 
 
-def chapitres(f):      # « 0:21 Une petite classe… » : YouTube en fait des chapitres ; les temps viennent de chapitres_film.py
+def chapitres(f):      # « 0:31 Une petite classe… » : YouTube en fait des chapitres ; les temps viennent de chapitres_film.py
     return "".join(["\n\n" + "\n".join(f"{c['temps']} {c['titre']}" for c in f["chapitres"])] if f.get("chapitres") else [])
+
+
+LOGO = "Pour inscrire votre enfant : touchez notre logo juste au-dessus, puis le lien sous notre nom.\n\n"      # vidéo longue seulement : une adresse ne s'y touche pas tant que la chaîne n'est pas vérifiée (25/12/2026) ; dans un court, la phrase serait fausse
 
 
 def buffer(film):
     f = FILMS[film]; heure = re.match(r"\d\d:\d\d", f["youtube"]).group(); t = f["textes"]; mots = MOTS.search(t["tiktok"]).group(1)
-    return {"url": passagere(DEPOT + f.get("fichier_youtube", f["fichier"]), film), "name": f"{film}.mp4", "dueAt": f"{f['jour']}T{heure}:00+00:00", "text": suivi(t.get("youtube", t["facebook"]), "yt", film) + chapitres(f) + "\n\n" + VOIX % f.get("voix", "Kyutai TTS (CC BY 4.0)") + "\n\n" + mots,
+    return {"url": passagere(DEPOT + f.get("fichier_youtube", f["fichier"]), film), "name": f"{film}.mp4", "dueAt": f"{f['jour']}T{heure}:00+00:00", "text": (LOGO if f.get("youtube_type") == "regularVideo" else "") + suivi(t.get("youtube", t["facebook"]), "yt", film) + chapitres(f) + "\n\n" + VOIX % f.get("voix", "Kyutai TTS (CC BY 4.0)") + "\n\n" + mots,
             "youtube": {"type": f.get("youtube_type", "short"), "title": t["titre_youtube"][:100], "categoryId": "27", "privacy": "public", "madeForKids": False, "isAiGenerated": True}}
 
 

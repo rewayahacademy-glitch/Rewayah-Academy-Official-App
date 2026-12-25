@@ -2,6 +2,7 @@
 
 Usage : python3 chapitres_film.py <fiche.json> <sortie.srt>
 Les titres des chapitres sont dans sortie-film-parents.json (`chapitres` : la phrase qui ouvre chacun, et son titre). Le programme écrit leurs temps dans ce fichier, et les sous-titres français à côté.
+`a_la_main` : le temps, en secondes, quand l'image du chapitre arrive après sa première phrase (regarder l'image, pas seulement la voix).
 YouTube demande : le premier chapitre à 0:00, trois au moins, dix secondes au moins chacun. Il s'arrête si ce n'est pas le cas.
 """
 import json, os, re, sys
@@ -9,7 +10,7 @@ ICI = os.path.dirname(os.path.abspath(__file__)) + "/sortie-film-parents.json"
 fiche, sortie = sys.argv[1:3]; d = json.load(open(fiche, encoding="utf-8")); lignes = {l["id"]: l for l in d["lignes"]}; total = sum(p["d"] for p in d["plans"])
 
 tout = json.load(open(ICI, encoding="utf-8")); film = next(f for f in tout["films"] if f["film"] == "film"); chap = film["chapitres"]
-for i, c in enumerate(chap): c["s"] = 0 if i == 0 else int(lignes[c["ligne"]]["abs"]); c["temps"] = f"{c['s'] // 60}:{c['s'] % 60:02d}"
+for i, c in enumerate(chap): c["s"] = 0 if i == 0 else c.get("a_la_main") or int(lignes[c["ligne"]]["abs"]); c["temps"] = f"{c['s'] // 60}:{c['s'] % 60:02d}"
 bornes = [c["s"] for c in chap] + [int(total)]
 assert len(chap) >= 3 and min(b - a for a, b in zip(bornes, bornes[1:])) >= 10, bornes
 json.dump(tout, open(ICI, "w", encoding="utf-8"), ensure_ascii=False, indent=1); open(ICI, "a").write("\n")
