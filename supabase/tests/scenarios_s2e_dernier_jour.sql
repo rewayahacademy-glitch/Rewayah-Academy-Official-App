@@ -246,7 +246,7 @@ SELECT essai.dit(essai.places(46), 'non non non', 'rembourse et sorti tout de su
 -- Qui voit quoi ce soir-la. La vue d'avant, refaite ici, sert de mesure : pour chaque personne, la nouvelle n'ajoute que le
 -- cours du dernier soir d'un eleve parti, et ne retire rien.
 DO $v$
-DECLARE v text := pg_get_viewdef('public.mes_seances_v'::regclass); c constant text := ' AND (NOT private.cours_encore_a_lui(eleve.id, s.started_at, gm.left_at))';
+DECLARE v text := pg_get_viewdef('public.mes_seances_v'::regclass); c constant text := ' AND (NOT ((s.started_at < (gm.left_at + ''2 days''::interval)) AND private.cours_encore_a_lui(eleve.id, s.started_at, gm.left_at)))';
 BEGIN
   PERFORM essai.vrai(array_length(string_to_array(v, c), 1) = 2, 'la condition est dans la vue, une fois');
   EXECUTE 'CREATE VIEW essai.vue_avant WITH (security_barrier = true) AS ' || replace(v, c, '');
@@ -287,6 +287,39 @@ SELECT essai.vrai((SELECT bool_and((debut AT TIME ZONE h.timezone)::date < d.dat
   JOIN public.eleve_departs d ON d.eleve_id = essai.eleve(x.n) AND d.annule_le IS NULL AND d.reinscrit_le IS NULL), 'seulement un dernier soir, avec une place : ' || dit) FROM essai.releve;
 SELECT essai.vrai((SELECT array_agg(DISTINCT substr(ligne, 8, 3)::int ORDER BY substr(ligne, 8, 3)::int) FROM essai.ecart WHERE substr(ligne, 8, 3)::int > 40) = ARRAY[41, 42, 47, 50, 52, 54],
   'ni 43 a 46, ni 48, 49, 51, 53, 55 : ' || dit) FROM essai.releve;
+-- La borne de la vue (deux jours apres la sortie) n'ecarte jamais un cours que la regle garde : chaque demi-heure, cinq fuseaux
+-- pour la famille et cinq pour l'academie, UTC-12 et UTC+14 compris, tournee a l'heure ou en retard jusqu'a un jour.
+SAVEPOINT borne;
+SET LOCAL session_replication_role = replica;
+DO $b$
+DECLARE
+  v_borne interval := substring(pg_get_viewdef('public.mes_seances_v'::regclass) FROM 'gm\.left_at \+ ''([^'']+)''::interval')::interval;
+  v_jour date := (SELECT date_effet FROM public.eleve_departs WHERE eleve_id = essai.eleve(47) AND annule_le IS NULL AND reinscrit_le IS NULL);
+  f text; a text; v_n int; v_hors int; v_ecart interval; v_max interval := '0'; v_vus int := 0;
+BEGIN
+  FOREACH a IN ARRAY ARRAY['Etc/GMT+12', 'America/Los_Angeles', 'UTC', 'Asia/Riyadh', 'Etc/GMT-14'] LOOP
+    UPDATE public.app_config SET value = to_jsonb(a) WHERE key = 'fuseau_academie';
+    FOREACH f IN ARRAY ARRAY['Etc/GMT+12', 'America/Los_Angeles', 'Europe/Paris', 'Asia/Riyadh', 'Etc/GMT-14'] LOOP
+      UPDATE public.households SET timezone = f WHERE id = essai.foyer(47);
+      SELECT count(*), count(*) FILTER (WHERE NOT x.debut < x.sorti + v_borne), max(x.debut - x.sorti) INTO v_n, v_hors, v_ecart
+        FROM (SELECT z.sorti, z.sorti + h * interval '30 minutes' AS debut
+                FROM (SELECT (v_jour::timestamp AT TIME ZONE a) + t AS sorti FROM unnest(ARRAY[interval '0', '15 minutes', '5 hours', '24 hours']) t) z,
+                     generate_series(0, 144) h) x
+       WHERE private.cours_encore_a_lui(essai.eleve(47), x.debut, x.sorti);
+      PERFORM essai.vrai(v_hors = 0, format('la borne ecarte %s cours a garder : famille %s, academie %s', v_hors, f, a));
+      v_max := greatest(v_max, v_ecart); v_vus := v_vus + v_n;
+    END LOOP;
+  END LOOP;
+  PERFORM essai.vrai(v_vus > 0 AND v_max = interval '25 hours 30 minutes', format('le pire ecart, a la demi-heure : %s, %s cours', v_max, v_vus));
+END $b$;
+ROLLBACK TO SAVEPOINT borne;
+-- 47, si sa sortie datait de la veille du depart, une heure avant minuit a l'academie : dans la borne, mais pas due au depart.
+SELECT essai.vrai(essai.vu(47, id), '47 : sorti le jour du depart, il voit son dernier soir') FROM essai.seance WHERE n = 47 AND debut = '2028-01-01 03:00+00';
+SET LOCAL session_replication_role = replica;
+UPDATE public.groupe_membres SET left_at = '2027-12-31 20:00+00' WHERE student_id = essai.eleve(47) AND left_at IS NOT NULL;
+SET LOCAL session_replication_role = origin;
+SELECT essai.vrai(NOT essai.vu(47, id), '47 : retire la veille de son depart, il ne revoit rien') FROM essai.seance WHERE n = 47 AND debut = '2028-01-01 03:00+00';
+ROLLBACK TO SAVEPOINT borne;
 -- 50 : suspendu pour impaye. 54 : sorti de la seance par l'enseignant. Voir le cours n'ouvre pas la salle.
 SAVEPOINT porte;
 SET LOCAL session_replication_role = replica;

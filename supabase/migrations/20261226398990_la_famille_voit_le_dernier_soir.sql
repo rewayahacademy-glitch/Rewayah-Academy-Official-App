@@ -47,8 +47,12 @@ DO $vue$
 DECLARE
   v_def text := pg_catalog.pg_get_viewdef('public.mes_seances_v'::pg_catalog.regclass);
   v_ancre constant text := '(gm.left_at <= s.started_at)';
+  -- La borne evite d'interroger la regle pour chaque vieux cours. Deux jours suffisent : la sortie ne precede pas minuit, a
+  -- l'academie, le jour du depart ; le cours vient avant ce minuit chez la famille ; entre deux fuseaux (UTC-12 a UTC+14), 26 h
+  -- au plus. Une sortie en retard rapproche les deux. La regle reste seule juge : la borne ne change aucun resultat.
+  v_ajout constant text := ' AND (NOT ((s.started_at < (gm.left_at + ''2 days''::interval)) AND private.cours_encore_a_lui(eleve.id, s.started_at, gm.left_at)))';
 BEGIN
-  IF pg_catalog.strpos(v_def, 'private.cours_encore_a_lui(eleve.id, s.started_at, gm.left_at)') > 0 THEN
+  IF pg_catalog.strpos(v_def, v_ajout) > 0 THEN
     RETURN;  -- deja fait : rejeu sans effet
   END IF;
   IF pg_catalog.md5(v_def) NOT IN ('d3f5f54deb032adeca94013b7a1727c6',   -- avant 20261226398910
@@ -59,6 +63,6 @@ BEGIN
     RAISE EXCEPTION 'S2h : public.mes_seances_v n''est pas la vue attendue (md5 %), rien n''est installe', pg_catalog.md5(v_def);
   END IF;
   EXECUTE 'CREATE OR REPLACE VIEW public.mes_seances_v WITH (security_barrier = true) AS '
-    || pg_catalog.replace(v_def, v_ancre, v_ancre || ' AND (NOT private.cours_encore_a_lui(eleve.id, s.started_at, gm.left_at))');
+    || pg_catalog.replace(v_def, v_ancre, v_ancre || v_ajout);
 END
 $vue$;
