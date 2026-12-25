@@ -257,7 +257,19 @@
     }
   },
   "historique": {
-    "suite": "عرض المزيد",
+    "mois": {
+      "sesCours": "الحصص السابقة",
+      "mesCours": "حصصي السابقة",
+      "precedent": "الشهر السابق",
+      "suivant": "الشهر التالي",
+      "jour": "حصة ⁨{date}⁩",
+      "vide": "لا حصص في ⁨{mois}⁩.",
+      "annuleOuNonTenu": "درس ملغى أو لم يُعقد",
+      "retardOuPartielle": "تأخر أو حضور جزئي",
+      "dernier": "آخر حصة: ⁨{date}⁩",
+      "echec": "تعذّر تحميل حصص هذا الشهر",
+      "avantLePremier": "ستظهر حصصك هنا بعد درسك الأول."
+    },
     "moisCourts": [
       "يناير",
       "فبراير",
@@ -337,7 +349,6 @@
     "table": {
       "date": "التاريخ",
       "classe": "الفصل",
-      "presence": "الحضور",
       "statut": "الحالة"
     },
     "retour": "العودة إلى السجل",
@@ -354,11 +365,7 @@
     "seances": {
       "videTitre": "لا حصة ماضية",
       "videPhrase": "ستظهر هنا الحصص الماضية لـ⁨{dePrenom}⁩.",
-      "videPhraseFoyer": "ستظهر هنا الحصص الماضية لملفات الطلاب.",
-      "filtreVideTitre": "لا حصة مطابقة",
-      "filtreVidePhrase": "غيّر عوامل التصفية لتجد الحصص الأخرى.",
-      "ouvrir": "حصة ⁨{date}⁩، ⁨{classe}⁩، ⁨{etat}⁩",
-      "etatAvecMotif": "⁨{etat}⁩: ⁨{motif}⁩"
+      "videPhraseFoyer": "ستظهر هنا الحصص الماضية لملفات الطلاب."
     },
     "observations": {
       "indisponibleTitre": "سجل المتابعات غير متاح",
@@ -2215,25 +2222,6 @@
     }
   },
   "eleve": {
-    "suivi": {
-      "colonneDate": "التاريخ",
-      "colonneCours": "الدرس",
-      "colonneEnseignant": "المعلم",
-      "colonneEtat": "الحضور",
-      "cours": "درس القرآن",
-      "moi": "حضوري",
-      "aujourdhui": "اليوم، ⁨{heure}⁩",
-      "hier": "أمس، ⁨{heure}⁩",
-      "date": "⁨{date}⁩، ⁨{heure}⁩",
-      "annule": "درس ملغى",
-      "nonTenu": "درس لم يُعقد",
-      "vide": "لا توجد دروس حتى الآن",
-      "videDetail": "ستظهر دروسك هنا من الأحدث إلى الأقدم مع حالة حضورك.",
-      "erreur": "تعذرت قراءة المتابعة. حاول مرة أخرى بعد قليل.",
-      "tronquee": "تظهر أحدث الدروس، وعددها ⁨{nombre}⁩.",
-      "fin": "عدد الدروس في المتابعة: ⁨{nombre}⁩.",
-      "finUn": "درس واحد في المتابعة."
-    },
     "accueil": {
       "rejoindre": "انضمام",
       "coran": "القرآن",
@@ -14771,11 +14759,7 @@
       "sansDonnees": "تعذّر تحميل حصتك القادمة وحصصك الأخيرة"
     },
     "historique": {
-      "titre": "حصصي الماضية",
-      "echec": "تعذّر تحميل حصصك الماضية: لم يستجب الخادم. أعد المحاولة بعد لحظة.",
-      "vide": "لا حصة ماضية حتى الآن.",
-      "videDetail": "ستظهر حصصك هنا بعد درسك الأول.",
-      "sansDonnees": "تعذّر تحميل حصصك السابقة"
+      "titre": "حصصي الماضية"
     },
     "maClasse": {
       "aPropos": "عن هذا الفصل",

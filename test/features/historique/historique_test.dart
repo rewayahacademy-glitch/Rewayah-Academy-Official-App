@@ -6,18 +6,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
+import 'package:rewayah_academy/core/widgets/calendrier_mois.dart';
 import 'package:rewayah_academy/core/widgets/controle_segmente.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/menu_filtre.dart';
 import 'package:rewayah_academy/core/widgets/nav_shell.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_profils.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
-import 'package:rewayah_academy/features/suivi_foyer/composants_historique.dart';
+import 'package:rewayah_academy/features/suivi_foyer/cours_du_mois.dart';
 import 'package:rewayah_academy/features/suivi_foyer/detail_observations_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/detail_seance_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/observations_page.dart';
@@ -26,11 +28,26 @@ import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
 import '../../fixtures/tuteur/faux_observation.dart';
 import '../../fixtures/tuteur/foyers.dart';
 import '../../router/support_routeur.dart';
+import '../../support/mois_de_cours.dart';
 import '../../support/rangee_plus.dart';
 import 'support_historique.dart';
 
-Finder _ligne(String seanceId, {String eleve = 'foyer-a-eleve-1'}) =>
-    find.byKey(ValueKey<String>('seance-$seanceId-$eleve'));
+/// La seance [id] du jeu du foyer A.
+Seance _seance(String id) => seancesFoyerA.firstWhere((Seance s) => s.id == id);
+
+/// Un cours fini il y a un instant : toujours dans le mois ouvert.
+final Seance _aujourdhui = Seance(
+  id: 's-jour',
+  debut: maintenantHistorique.subtract(const Duration(seconds: 2)),
+  fin: maintenantHistorique.subtract(const Duration(seconds: 1)),
+  statut: StatutSeance.terminee,
+  eleveId: FoyersFictifs.a1.id,
+  elevePrenom: FoyersFictifs.a1.prenom,
+  eleveIdentifiant: FoyersFictifs.a1.identifiantImmuable,
+  enseignantId: 'enseignant-x',
+  enseignantPrenom: 'Enseignant X',
+  enseignantIdentifiant: 'TEACH-FX-000001',
+);
 
 Finder _ligneObs(String seanceId, {String eleve = 'foyer-a-eleve-1'}) =>
     find.byKey(ValueKey<String>('observation-$seanceId-$eleve'));
@@ -66,8 +83,8 @@ String get _sayyidX => LibellesGroupe.enseignantNomme(classeA.enseignant);
 
 void main() {
   group('Seances : atteintes depuis la barre, composition V8 D2', () {
-    testWidgets('la destination Historique ouvre les seances passees de '
-        'l eleve retenu, statuts apres la seance', (WidgetTester tester) async {
+    testWidgets('la destination Historique ouvre le mois de l eleve retenu, '
+        'statuts apres la seance', (WidgetTester tester) async {
       final GoRouter routeur = await monterHistorique(tester);
       await toucherDestination(tester, t.nav.tuteur.suivi);
 
@@ -75,108 +92,101 @@ void main() {
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
       expect(_indexActif(tester), 2);
       expect(find.text(t.nav.tuteur.suivi), findsWidgets);
-      // Selecteur K1, segment, filtres : l'ordre de la maquette.
+      // Selecteur K1, segment, mois : l'ordre de la page.
       final double ySelecteur = tester
           .getTopLeft(find.byType(SelecteurProfils))
           .dy;
       final double ySegment = tester.getTopLeft(_segment('Séances')).dy;
-      final double yFiltres = tester
-          .getTopLeft(_menu(t.historique.filtres.periode))
-          .dy;
+      final double yMois = tester.getTopLeft(find.byType(CalendrierMois)).dy;
       expect(ySelecteur, lessThan(ySegment));
-      expect(ySegment, lessThan(yFiltres));
+      expect(ySegment, lessThan(yMois));
       // « Ajouter » n'est pas rendu : sa place est le Foyer.
       expect(find.text(t.commun.selecteurProfils.ajouter), findsNothing);
+      // Compte par le serveur, un mois lu : jamais toute la liste.
+      expect(find.text(t.historique.selecteur.plusieurs(n: 5)), findsOneWidget);
+      expect(suiviDe(tester).lectures, 1);
 
       // Le sort du cours passe avant l'eleve ; une coupure n'est pas une
       // absence ; le retard porte ses minutes.
+      for (final (String id, String etat) in <(String, String)>[
+        ('s-presente', t.historique.etat.presence),
+        ('s-retard', 'Retard 8\u00A0min'),
+        ('s-coupure', libellePartielle23),
+        ('s-annulee', t.historique.etat.annule),
+        ('s-non-tenue', t.historique.etat.nonTenu),
+      ]) {
+        await ouvrirCours(tester, _seance(id));
+        expect(coursOuvert(id), findsOneWidget, reason: id);
+        expect(dansLeJour(etat), findsOneWidget, reason: id);
+        // Classe et enseignant avec son titre, lus de la classe courante.
+        expect(dansLeJour(classeA.libelle), findsOneWidget, reason: id);
+        expect(dansLeJour(_sayyidX), findsOneWidget, reason: id);
+        expect(find.text(libelleVerification), findsNothing);
+        expect(find.textContaining('confirm'), findsNothing);
+        expect(find.text(t.presence.absente), findsNothing);
+        expect(find.text(t.presence.deconnectee), findsNothing);
+      }
+      // Ni seance a venir, ni seance d'un autre eleve : leur jour ne se touche
+      // pas.
+      await tournerJusqua(tester, maintenantHistorique);
       expect(
-        _dans(_ligne('s-presente'), t.historique.etat.presence),
-        findsOneWidget,
+        tester.widget<CalendrierMois>(find.byType(CalendrierMois)).onSuivant,
+        isNull,
       );
-      expect(_dans(_ligne('s-retard'), 'Retard 8\u00A0min'), findsOneWidget);
-      expect(_dans(_ligne('s-coupure'), libellePartielle23), findsOneWidget);
-      expect(find.text(libelleVerification), findsNothing);
-      expect(find.textContaining('confirm'), findsNothing);
-      expect(
-        _dans(_ligne('s-annulee'), t.historique.etat.annule),
-        findsOneWidget,
-      );
-      await tester.ensureVisible(_ligne('s-non-tenue'));
-      expect(
-        _dans(_ligne('s-non-tenue'), t.historique.etat.nonTenu),
-        findsOneWidget,
-      );
-      expect(find.text(t.presence.absente), findsNothing);
-      expect(find.text(t.presence.deconnectee), findsNothing);
-      // Classe et enseignant avec son titre, lus de la classe courante.
-      expect(_dans(_ligne('s-presente'), classeA.libelle), findsOneWidget);
-      expect(_dans(_ligne('s-presente'), _sayyidX), findsOneWidget);
-      // Ni seance a venir, ni seance d'un autre eleve.
-      expect(_ligne('s-futur'), findsNothing);
-      expect(_ligne('s-a2', eleve: FoyersFictifs.a2.id), findsNothing);
-      // Du plus recent au plus ancien.
-      expect(
-        tester.getTopLeft(_ligne('s-presente')).dy,
-        lessThan(tester.getTopLeft(_ligne('s-retard')).dy),
-      );
+      for (final String id in <String>['s-futur', 's-a2']) {
+        final DateTime jour = _seance(id).debut;
+        if (jour.month != maintenantHistorique.month) continue;
+        expect(find.byKey(CalendrierMois.cleJour(jour.day)), findsNothing);
+      }
       // Fuseau explicite, aucun reseau non mesure.
       expect(find.text(t.historique.fuseauListe), findsOneWidget);
       expect(find.textContaining('Réseau'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('toucher un autre profil change la liste (K1)', (
+    testWidgets('toucher un autre profil change le mois (K1)', (
       WidgetTester tester,
     ) async {
       await monterHistorique(tester);
       await toucherDestination(tester, t.nav.tuteur.suivi);
       await toucher(tester, _profil(FoyersFictifs.a2.prenom));
 
-      expect(_ligne('s-a2', eleve: FoyersFictifs.a2.id), findsOneWidget);
-      expect(_ligne('s-presente'), findsNothing);
+      await ouvrirCours(tester, _seance('s-a2'));
+      expect(coursOuvert('s-a2'), findsOneWidget);
+      expect(coursOuvert('s-presente'), findsNothing);
       // Aucune classe connue pour cette seance : jamais devinee.
-      expect(
-        _dans(
-          _ligne('s-a2', eleve: FoyersFictifs.a2.id),
-          t.historique.classeInconnue,
-        ),
-        findsOneWidget,
-      );
+      expect(dansLeJour(classeA.libelle), findsNothing);
       expect(find.text(t.historique.selecteur.une), findsOneWidget);
     });
 
     testWidgets('point 4 : une Classe quittee ou close garde son nom, '
-        'liste, filtre et detail', (WidgetTester tester) async {
+        'jour touche et detail', (WidgetTester tester) async {
+      final Seance close = seanceFictive(
+        id: 's-close',
+        ilYAJours: 2,
+        classeNom: 'Classe close A',
+      );
       await monterHistorique(
         tester,
         depart: Routes.tuteurSuivi,
         avecClasses: false,
-        nomsClasses: <String, String>{
-          for (final Seance s in seancesFoyerA) s.id: 'Classe close A',
-        },
+        seances: <Seance>[close],
       );
-      expect(_dans(_ligne('s-presente'), 'Classe close A'), findsOneWidget);
-      expect(find.text(t.historique.classeInconnue), findsNothing);
-      // Le filtre « Classe » la propose : elle a des seances.
-      expect(_menu(t.historique.filtres.classe), findsOneWidget);
-      await toucher(tester, _ligne('s-presente'));
+      await ouvrirCours(tester, close);
+      expect(dansLeJour('Classe close A'), findsOneWidget);
+      await toucher(tester, find.text(t.historique.detailSeance));
       expect(find.byType(DetailSeancePage), findsOneWidget);
       expect(find.text('Classe close A'), findsWidgets);
       expect(find.text(t.historique.classeInconnue), findsNothing);
     });
 
-    testWidgets('toucher une ligne ouvre le detail de seance, le retour rend '
-        'la liste filtree', (WidgetTester tester) async {
+    testWidgets('le detail d un cours, et le retour rend le meme mois et le '
+        'meme jour', (WidgetTester tester) async {
       final GoRouter routeur = await monterHistorique(tester);
       await toucherDestination(tester, t.nav.tuteur.suivi);
-      await _filtrer(
-        tester,
-        t.historique.filtres.statut,
-        t.historique.seance.presencePartielle,
-      );
-      expect(_ligne('s-presente'), findsNothing);
-      await toucher(tester, _ligne('s-coupure'));
+      await ouvrirCours(tester, _seance('s-coupure'));
+      final DateTime mois = moisMontre(tester);
+      await toucher(tester, find.text(t.historique.detailSeance));
 
       expect(find.byType(DetailSeancePage), findsOneWidget);
       expect(lieu(routeur), startsWith(Routes.seancePour('s-coupure')));
@@ -209,9 +219,8 @@ void main() {
 
       await toucher(tester, find.byType(DisqueRetour));
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
-      // Les filtres ont survecu au detail.
-      expect(_ligne('s-coupure'), findsOneWidget);
-      expect(_ligne('s-presente'), findsNothing);
+      expect(moisMontre(tester), mois);
+      expect(coursOuvert('s-coupure'), findsOneWidget);
     });
 
     testWidgets('seance annulee et non tenue : le detail le dit sans accuser', (
@@ -219,62 +228,15 @@ void main() {
     ) async {
       await monterHistorique(tester);
       await toucherDestination(tester, t.nav.tuteur.suivi);
-      await toucher(tester, _ligne('s-non-tenue'));
+      await ouvrirCours(tester, _seance('s-non-tenue'));
+      await toucher(tester, find.text(t.historique.detailSeance));
       expect(find.text(t.historique.seance.nonTenuPhrase), findsOneWidget);
       expect(find.text(t.historique.seance.arrivee), findsNothing);
       expect(find.text(t.historique.seance.tempsPresence), findsNothing);
       await toucher(tester, find.byType(DisqueRetour));
-      await toucher(tester, _ligne('s-annulee'));
+      await ouvrirCours(tester, _seance('s-annulee'));
+      await toucher(tester, find.text(t.historique.detailSeance));
       expect(find.text(t.historique.seance.annulePhrase), findsOneWidget);
-    });
-
-    testWidgets('periode et filtre vide, puis reinitialisation', (
-      WidgetTester tester,
-    ) async {
-      await monterHistorique(tester);
-      await toucherDestination(tester, t.nav.tuteur.suivi);
-      await _filtrer(
-        tester,
-        t.historique.filtres.periode,
-        t.historique.filtres.septJours,
-      );
-      expect(_ligne('s-presente'), findsOneWidget);
-      expect(_ligne('s-non-tenue'), findsNothing);
-
-      await _filtrer(
-        tester,
-        t.historique.filtres.statut,
-        t.historique.etat.nonTenu,
-      );
-      expect(find.text(t.historique.seances.filtreVideTitre), findsOneWidget);
-      await toucher(
-        tester,
-        find.text(t.commun.etats.actions.reinitialiserFiltres),
-      );
-      expect(_ligne('s-presente'), findsOneWidget);
-      expect(_ligne('s-non-tenue'), findsOneWidget);
-    });
-
-    testWidgets('filtre Classe : seulement les classes nommables', (
-      WidgetTester tester,
-    ) async {
-      await monterHistorique(tester);
-      await toucherDestination(tester, t.nav.tuteur.suivi);
-      await _filtrer(tester, t.historique.filtres.classe, classeA.libelle);
-      expect(_ligne('s-presente'), findsOneWidget);
-      // Sans classe courante lisible, le menu n'est pas rendu.
-    });
-
-    testWidgets('sans classe lisible, pas de menu Classe', (
-      WidgetTester tester,
-    ) async {
-      await monterHistorique(tester, avecClasses: false);
-      await toucherDestination(tester, t.nav.tuteur.suivi);
-      expect(_menu(t.historique.filtres.classe), findsNothing);
-      expect(
-        _dans(_ligne('s-presente'), t.historique.classeInconnue),
-        findsOneWidget,
-      );
     });
 
     testWidgets('sur bureau : meme parcours touche, colonne bornee', (
@@ -285,25 +247,31 @@ void main() {
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
       expect(_indexActif(tester), 2);
       expect(
-        tester.getSize(_ligne('s-presente')).width,
+        tester.getSize(find.byType(CoursDuMois)).width,
         lessThanOrEqualTo(800),
       );
-      await toucher(tester, _ligne('s-retard'));
+      await ouvrirCours(tester, _seance('s-retard'));
+      // Le jour touche est a cote du mois, jamais une colonne etiree.
+      expect(
+        tester.getTopLeft(coursOuvert('s-retard')).dx,
+        greaterThan(tester.getBottomRight(find.byType(CalendrierMois)).dx),
+      );
+      await toucher(tester, find.text(t.historique.detailSeance));
       expect(find.byType(DetailSeancePage), findsOneWidget);
       expect(find.text('Retard 8\u00A0min'), findsOneWidget);
       await toucher(tester, find.byType(DisqueRetour));
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
     });
 
-    testWidgets('l entree de la Classe pose l eleve et la classe', (
+    testWidgets('l entree de la Classe pose l eleve', (
       WidgetTester tester,
     ) async {
       await monterHistorique(
         tester,
         depart: '${Routes.tuteurSuivi}?eleve=${FoyersFictifs.a2.id}',
       );
-      expect(_ligne('s-a2', eleve: FoyersFictifs.a2.id), findsOneWidget);
-      expect(_ligne('s-presente'), findsNothing);
+      await ouvrirCours(tester, _seance('s-a2'));
+      expect(coursOuvert('s-a2'), findsOneWidget);
     });
   });
 
@@ -460,38 +428,37 @@ void main() {
   });
 
   group('Etats', () {
-    testWidgets('chargement : squelette, puis la liste', (
+    testWidgets('chargement : squelette, puis le cours', (
       WidgetTester tester,
     ) async {
       await monterHistorique(
         tester,
         depart: Routes.tuteurSuivi,
         delai: const Duration(seconds: 2),
+        seances: <Seance>[_aujourdhui],
       );
       expect(find.byType(Skeleton), findsWidgets);
       await tester.pump(const Duration(seconds: 3));
       await stabiliser(tester);
-      expect(_ligne('s-presente'), findsOneWidget);
+      expect(coursOuvert('s-jour'), findsOneWidget);
     });
 
     testWidgets('echec : Reessayer relit', (WidgetTester tester) async {
       await monterHistorique(
         tester,
         depart: Routes.tuteurSuivi,
-        erreur: Exception('lecture refusee'),
+        erreur: StateError('lecture refusee'),
+        seances: <Seance>[_aujourdhui],
       );
-      expect(find.text(t.commun.etats.echecServeur.titre), findsOneWidget);
+      expect(find.text(t.historique.mois.echec), findsOneWidget);
       final int avant = suiviDe(tester).lectures;
       suiviDe(tester).erreurAJeter = null;
-      // Toucher tout de suite : pendant une relecture, le bouton montre sa
-      // progression a la place de son libelle.
-      await tester.tap(find.text(t.commun.etats.actions.reessayer));
-      await stabiliser(tester);
+      await toucher(tester, find.text(t.commun.etats.actions.reessayer));
       expect(suiviDe(tester).lectures, greaterThan(avant));
-      expect(_ligne('s-presente'), findsOneWidget);
+      expect(coursOuvert('s-jour'), findsOneWidget);
     });
 
-    testWidgets('aucune seance passee : vide honnete, sans bouton', (
+    testWidgets('aucune seance passee : la phrase de l enfant, sans bouton', (
       WidgetTester tester,
     ) async {
       await monterHistorique(
@@ -499,7 +466,6 @@ void main() {
         depart: Routes.tuteurSuivi,
         seances: <Never>[],
       );
-      expect(find.text(t.historique.seances.videTitre), findsOneWidget);
       expect(
         find.text(
           t.historique.seances.videPhrase(
@@ -508,6 +474,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(find.text(t.historique.detailSeance), findsNothing);
     });
 
     testWidgets('foyer sans profil eleve : vide du foyer, sans selecteur', (
@@ -522,33 +489,33 @@ void main() {
       expect(find.byType(SelecteurProfils), findsNothing);
     });
 
-    testWidgets('hors ligne : le bandeau le dit, la liste reste lisible', (
+    testWidgets('hors ligne : le bandeau le dit, le mois reste lisible', (
       WidgetTester tester,
     ) async {
       await monterHistorique(
         tester,
         depart: Routes.tuteurSuivi,
         horsLigne: true,
+        seances: <Seance>[_aujourdhui],
       );
-      expect(
-        find.text(t.reseau.horsLigne),
-        findsNothing,
-      );
-      expect(_ligne('s-presente'), findsOneWidget);
+      expect(find.text(t.reseau.horsLigne), findsNothing);
+      expect(coursOuvert('s-jour'), findsOneWidget);
     });
 
-    testWidgets('presence illisible : jamais une absence, la note le dit', (
+    testWidgets('presence illisible : jamais une absence, le detail le dit', (
       WidgetTester tester,
     ) async {
       await monterHistorique(
         tester,
-        depart: Routes.tuteurSuivi,
+        depart:
+            '${Routes.seancePour('s-presente')}?eleve=${FoyersFictifs.a1.id}',
         presencesIllisibles: true,
       );
+      expect(find.byType(DetailSeancePage), findsOneWidget);
       expect(find.text(t.historique.presenceIllisible), findsOneWidget);
       // Passees les premieres heures, rien de mesure : « Presence pas encore
       // connue », jamais une absence ni une verification sans fin.
-      expect(_dans(_ligne('s-presente'), t.presence.inconnu), findsOneWidget);
+      expect(find.text(t.presence.inconnu), findsOneWidget);
       expect(find.text(t.presence.absente), findsNothing);
     });
 
@@ -560,20 +527,6 @@ void main() {
       expect(find.byType(DisqueRetour), findsOneWidget);
       await toucher(tester, find.text(t.historique.retour));
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
-    });
-
-    testWidgets('la colonne du bureau est la colonne de lecture', (
-      WidgetTester tester,
-    ) async {
-      await monterHistorique(
-        tester,
-        depart: Routes.tuteurSuivi,
-        taille: const Size(1440, 900),
-      );
-      expect(
-        tester.getSize(find.byType(CarteLignes)).width,
-        lessThanOrEqualTo(800),
-      );
     });
   });
 }

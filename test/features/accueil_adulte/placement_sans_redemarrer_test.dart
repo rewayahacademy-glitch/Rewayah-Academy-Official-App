@@ -50,10 +50,6 @@ class _PortAdulte implements PortEspaceAdulte {
 
   @override
   Future<MaClasseAdulteVM> maClasse() async => const MaClasseAdulteVM();
-
-  @override
-  Future<List<SeancePasseeAdulte>> historique() async =>
-      const <SeancePasseeAdulte>[];
 }
 
 class _Veille implements PortVeille {

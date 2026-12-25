@@ -29,6 +29,7 @@ import '../../fixtures/ped_apres/faux_partage_pedagogique.dart';
 import '../../router/support_routeur.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart' show FausseSourceSession, FauxServiceReseau;
+import '../../support/mois_de_cours.dart';
 import '../historique/support_historique.dart';
 
 const String _a1 = 'foyer-a-eleve-1';
@@ -202,10 +203,8 @@ void main() {
       await tester.tap(find.byType(DisqueRetour));
       await stabiliser(tester);
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey<String>('seance-s-presente-$_a1')),
-        findsOneWidget,
-      );
+      await ouvrirCours(tester, seancesFoyerA.first);
+      expect(coursOuvert('s-presente'), findsOneWidget);
     });
   });
 

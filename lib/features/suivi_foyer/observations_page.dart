@@ -61,10 +61,7 @@ class ObservationsPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              EnteteHistorique(
-                segment: SegmentHistorique.observations,
-                maintenant: maintenant,
-              ),
+              const EnteteHistorique(segment: SegmentHistorique.observations),
               Ecart.vLg,
               _Corps(
                 maintenant: maintenant,

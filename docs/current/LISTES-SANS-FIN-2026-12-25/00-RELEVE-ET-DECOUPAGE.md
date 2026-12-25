@@ -22,9 +22,12 @@ Mesuré sur des écrans d'essai, téléphone de 390 points de large, 457 cours :
 
 | Page | Avant | Par mois (validé par le directeur, 25/12) |
 | :--- | :--- | :--- |
-| Famille, à l'ouverture | 9,8 hauteurs d'écran, 20,2 en ouvrant tout | 1,9, quel que soit le nombre de cours |
+| Famille, à l'ouverture | 9,8 hauteurs d'écran, 20,2 en ouvrant tout | 1,8, quel que soit le nombre de cours |
 | Élève | 32,9 | 1,5 |
 | Adulte | 13,2 | 0,9 |
+
+L'épreuve reste dans les essais (`test/features/suivi_foyer/historique_d_un_an_test.dart`) : un an de cours et onze cours
+donnent la même hauteur, au point près.
 
 Le nombre de cours affiché devient faux : la famille lit 67 cours pour un enfant qui en a 153, parce que l'écran compte
 les lignes reçues.
@@ -35,7 +38,7 @@ les lignes reçues.
 
 | Qui | Écran | Aujourd'hui | Où | Point |
 | :--- | :--- | :--- | :--- | :-: |
-| Famille, élève, adulte | Historique des cours | Sans fin par paquets, puis coupe à 200 | `suivi_foyer_page`, `suivi_eleve_page`, `historique_seances_adulte_page` | 11, 12 |
+| Famille, élève, adulte | Historique des cours | Sans fin par paquets, puis coupe à 200 ; écrit, à mettre en ligne | `suivi_foyer/cours_du_mois.dart` | 11, 12 |
 | Famille | Observations | Coupe muette à 200 visites ; « Période » ne cherche que dans ces 200 | `suivi_foyer/observations_page.dart`, `historique_observations_supabase.dart` | 3 |
 | Famille | Messages de l'académie | Coupe muette à 20, compteur compris | `carte_messages_academie.dart`, `messages_academie_supabase.dart` | 4 |
 | Famille, élève, enseignant | Annonces de la classe | Sans fin | `com_annonces/annonces_de_classe.dart`, `com_annonces_de_classe` | 4 |
@@ -67,23 +70,23 @@ seconde.
 | Point | Ce qui change | État |
 | :-: | :--- | :--- |
 | 1 | La règle vaut pour tous les rôles ; l'essai qui refuse une nouvelle coupe muette | Relue par le pilote le 25/12 |
-| 2 | La lecture d'un mois et le nombre de cours par enfant, côté serveur ; les vues lentes corrigées. Aucun effet à l'écran, sinon la vitesse | Écrit et essayé, à installer |
+| 2 | La lecture d'un mois et le nombre de cours par enfant, côté serveur (398920) ; les vues lentes corrigées (398910). Aucun effet à l'écran, sinon la vitesse | Écrit et essayé, à installer : 398920 avec l'application, 398910 seule, à une heure calme (`01-PROTECTION-DES-VUES.md`) |
 | 3 | Observations de la famille | À faire |
 | 4 | Annonces de la classe, puis messages de l'académie | À faire |
 | 5 | « À terminer » de l'enseignant | À faire |
 | 6 | Courriels de la direction | À faire |
-| 7 | Qualité : les plus récentes d'abord, et plus de faux « rapport manquant » | À faire après 11 et 12 ; ce qui en dépend est dit au pilote |
+| 7 | Qualité : les plus récentes d'abord, et plus de faux « rapport manquant » | À faire ; une seule règle pour la paie, « À terminer », Qualité et le tableau de bord (pilote, 25/12) |
 | 8 | Rapports et échanges du contrôleur | À faire |
 | 9 | Mouvements et paiements de la famille | À faire |
 | 10 | Séances à reprogrammer, suppressions, « À valider », évaluations, avis | À faire |
-| 11 | Le mois chez la famille | Validé par le directeur le 25/12, à faire après le point 2 |
-| 12 | Le mois chez l'élève et l'adulte ; « Afficher la suite » disparaît | Validé par le directeur le 25/12, à faire après le point 2 |
+| 11 | Le mois chez la famille | Écrit et essayé, à mettre en ligne |
+| 12 | Le mois chez l'élève et l'adulte ; « Afficher la suite » disparaît | Écrit et essayé, à mettre en ligne |
 
 ## Point 2 : les temps de lecture
 
 La vue qui rend les cours demandait le rôle, le foyer et le droit du contrôleur sur chaque couple cours-élève de toute
 l'académie, puis gardait ceux de la personne. Elle les demande maintenant une fois par lecture. Personne ne lit une ligne
-de plus ou de moins : 64 comptes et 18 485 lignes comparés avant et après, sur des cas difficiles (élève parti, classe
+de plus ou de moins : 64 comptes et 18 450 lignes comparés avant et après, sur des cas difficiles (élève parti, classe
 fermée, remplaçant, rôles masqués, compte suspendu, direction sans seconde étape), aucune différence.
 
 Académie d'essai d'un an : 20 classes, 3 127 cours, 12 508 présences attendues.
@@ -93,13 +96,29 @@ Académie d'essai d'un an : 20 classes, 3 127 cours, 12 508 présences attendues
 | Accueil d'une famille (30 jours) | 256 ms | 5 ms |
 | Accueil d'un enseignant (30 jours) | 238 ms | 4 ms |
 | Historique d'une famille : les cours, puis les classes | 3 164 ms, puis 3 205 ms | 8 ms, puis 7 ms |
-| Historique d'une famille : les présences | 1 207 ms | 601 ms, et cette lecture disparaît aux points 11 et 12 |
+| Historique d'une famille : les présences | 1 207 ms | 601 ms ; les écrans du point 11 ne la font plus |
 | Un mois d'un enfant, présences et points compris | n'existait pas | 40 à 50 ms, au premier mois comme au dernier |
 | Le nombre de cours de chaque enfant | compté sur les lignes reçues | 4 ms |
 
 Trois fonctions neuves lisent l'historique : `historique_du_mois` (un élève, un mois), `historique_par_eleve` (les nombres)
 et, en commun avec l'ancienne lecture, `private.historique_lignes`. Le scénario :
 `supabase/tests/scenarios_historique_du_mois.sql`.
+
+## Points 11 et 12 : le calendrier des cours
+
+La page validée par le directeur le 25/12 (« Le calendrier, c'est joli aussi ») est le modèle ; les images de la version
+écrite sont dans `docs/current/captures/E2E/historique-mois/`.
+
+- **Un seul composant** pour la famille, l'élève et l'élève adulte : `CoursDuMois`, sur `CalendrierMois`.
+- **Un mois lu à la fois.** Les flèches vont du premier cours au mois en cours ; les cours à venir restent sur l'Accueil.
+- **Jamais la couleur seule** : chaque jour porte une couleur, un signe et un mot, et la légende compte.
+- **Le jour touché** dit l'heure, la classe, l'enseignant, la présence, « À renforcer », la page, ce que l'enseignant a écrit
+  à la classe et la raison d'une annulation. Deux cours le même jour : les deux, chacun avec sa classe.
+- **Les bornes du mois suivent l'heure montrée** : en voyage, l'écran montre l'heure de l'appareil, et le mois aussi. Sans
+  cela, un cours du 30 se serait affiché le 30 du mois suivant.
+- **Un enfant ne voit jamais l'autre** : changer de cours ou d'enfant vide la page tout de suite, sans fondu.
+- Un enfant de 6 à 9 ans voit ses jours de cours, comme avant ; la carte de sa progression reste sans date, et le serveur ne
+  lui rend aucun « À renforcer ».
 
 ## Pour la suite
 

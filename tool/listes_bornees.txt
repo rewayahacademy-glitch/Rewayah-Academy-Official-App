@@ -33,6 +33,7 @@ lib/features/com_messages/messages_metier_supabase.dart | 'p_limite': PortPagesF
 lib/features/com_messages/messages_metier_supabase.dart | 'p_limite': PortPagesFil.taillePage | suite | Messages d'une conversation : les plus anciens se lisent en remontant
 
 lib/core/capacites/paiements_foyer_supabase.dart | 'p_limite': limite | extrait | Trois derniers mouvements, lien vers tous
+lib/features/accueil_adulte/espace_adulte_supabase.dart | 'p_limite': limite | extrait | Trois dernières séances de l'élève adulte, « Voir tout » ouvre le mois
 lib/core/tc_bibliotheque/catalogue_supabase.dart | 'p_limite': limite.clamp(1, 50) | extrait | Derniers documents, la Bibliothèque les a tous
 lib/core/tc_outils/assignations_supabase.dart | 'p_limite': maximum | extrait | Trois travaux les plus urgents
 lib/core/tc_outils/assignations_supabase.dart | .limit(limite) | extrait | Travaux ouverts, sans limite quand la page les montre tous

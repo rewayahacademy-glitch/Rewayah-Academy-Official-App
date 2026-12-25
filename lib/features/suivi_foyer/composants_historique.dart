@@ -7,7 +7,6 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/apparition_douce.dart';
 import '../../core/photos/photo_personne.dart' show photoPersonneProvider;
-import '../../core/planning/service_planning.dart';
 import '../../core/router/etat_routeur_sur.dart';
 import '../../core/router/routes.dart';
 import '../../core/suivi/service_suivi.dart';
@@ -17,9 +16,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/controle_segmente.dart';
-import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/menu_filtre.dart';
-import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../../core/widgets/selecteur_profils.dart';
@@ -68,17 +65,10 @@ class ColonneHistorique extends StatelessWidget {
 /// eleve a sa place unique dans le Foyer.
 class EnteteHistorique extends ConsumerWidget {
   /// Cree la tete.
-  const EnteteHistorique({
-    required this.segment,
-    required this.maintenant,
-    super.key,
-  });
+  const EnteteHistorique({required this.segment, super.key});
 
   /// Le segment affiche.
   final SegmentHistorique segment;
-
-  /// L'instant de reference (compte des seances passees).
-  final DateTime maintenant;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,10 +78,8 @@ class EnteteHistorique extends ConsumerWidget {
     final AsyncValue<ProfilEleveFoyer?> retenu = ref.watch(
       eleveSelectionneProvider,
     );
-    final AsyncValue<List<Seance>> seances = ref.watch(seancesDuSuiviProvider);
-    final Map<String, int>? compte = seances.hasValue && !seances.hasError
-        ? seancesPasseesParEleve(seances.requireValue, maintenant)
-        : null;
+    // Compte par le serveur : les lignes d'un mois compteraient faux.
+    final Map<String, int>? compte = ref.watch(nombresDeCoursProvider).value;
     final List<ProfilEleveFoyer> liste = profils.hasValue && !profils.hasError
         ? profils.requireValue
         : const <ProfilEleveFoyer>[];
@@ -299,37 +287,12 @@ class LigneHistorique extends StatelessWidget {
     required this.semantique,
     required this.onPress,
     super.key,
-    this.annulee = false,
     this.enTable = false,
-    this.raison,
-    this.correction,
   });
 
   /// Vrai : la ligne est une ligne de table, en colonnes alignees sur
   /// [EnteteTableHistorique] ; faux : la ligne de telephone.
   final bool enTable;
-
-  /// Pourquoi la seance annulee n'a pas eu lieu, deja en mots (la phrase du
-  /// detail, la meme partout), ou `null`. Posee sous la pastille, coupee a
-  /// [lignesRaison] lignes : la ligne entiere ouvre le detail, ou elle se lit
-  /// en entier (jamais un lien dans la ligne).
-  final String? raison;
-
-  /// Qui a corrige la presence (« corrigé par la direction »), en petit sous la
-  /// pastille, ou `null`.
-  final String? correction;
-
-  /// Les lignes de [raison] au plus, dans la ligne : celles d'une portion de
-  /// la regle 7 (`TexteToutLire.lignesPortion`), pour qu'une raison connue
-  /// (une phrase) se lise en entier dans la colonne etroite du telephone ; un
-  /// texte long de la direction se coupe, le detail le dit en entier.
-  static const int lignesRaison = 4;
-
-  /// La cle de la raison, dans la ligne.
-  static const Key raisonKey = ValueKey<String>('historique-ligne-motif');
-
-  /// Vrai quand la seance est annulee : pastille « Annulee » et horaire barre.
-  final bool annulee;
 
   /// La date, en gras.
   final String date;
@@ -383,11 +346,7 @@ class LigneHistorique extends StatelessWidget {
       children: <Widget>[
         Text(date, style: fort),
         Ecart.vXs,
-        TexteHeureSeance(
-          heure: meta,
-          annulee: annulee,
-          style: AppTypography.tabulaire(doux),
-        ),
+        Text(meta, style: AppTypography.tabulaire(doux)),
       ],
     );
     final Widget blocClasse = Column(
@@ -399,30 +358,7 @@ class LigneHistorique extends StatelessWidget {
         Text(sousTitre, style: doux),
       ],
     );
-    final Widget pastilleSeule = annulee
-        ? PastilleEtatSeance(etat: EtatPastilleSeance.annulee, libelle: statut)
-        : PastillePresenceFinie(
-            libelle: statut,
-            ton: ton,
-            correction: correction,
-          );
-    // La raison d'une seance annulee, sous sa pastille, la ou elle est.
-    final String? motif = raison;
-    final Widget pastille = motif == null
-        ? pastilleSeule
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              pastilleSeule,
-              Ecart.vXs,
-              LigneRaisonSeance(
-                key: raisonKey,
-                raison: motif,
-                lignesMax: lignesRaison,
-              ),
-            ],
-          );
+    final Widget pastille = StatusPill(libelle: statut, ton: ton);
     final Widget chevron = IconTheme(
       data: palette.inkMuted.asIconTheme(size: AppSpacing.xl),
       child: Icon(AppIcons.chevron.repos),
@@ -604,16 +540,7 @@ class EntreeHistorique {
     required this.ton,
     required this.semantique,
     required this.onPress,
-    this.correction,
-    this.annulee = false,
-    this.raison,
   });
-
-  /// Voir [LigneHistorique.correction].
-  final String? correction;
-
-  /// Voir [LigneHistorique.raison].
-  final String? raison;
 
   /// La cle de la ligne rendue (retrouvee par les tests et les robots).
   final Key cle;
@@ -642,9 +569,6 @@ class EntreeHistorique {
   /// Voir [LigneHistorique.onPress].
   final VoidCallback onPress;
 
-  /// Voir [LigneHistorique.annulee].
-  final bool annulee;
-
   /// La ligne de telephone ou, [enTable], la ligne de table.
   LigneHistorique ligne({bool enTable = false}) => LigneHistorique(
     key: cle,
@@ -656,10 +580,7 @@ class EntreeHistorique {
     ton: ton,
     semantique: semantique,
     onPress: onPress,
-    annulee: annulee,
     enTable: enTable,
-    raison: raison,
-    correction: correction,
   );
 }
 
@@ -787,43 +708,6 @@ String? parametreRequete(BuildContext context, String cle) {
   }
   final String? valeur = parametreRouteurSur(context, cle);
   return valeur == null || valeur.isEmpty ? null : valeur;
-}
-
-/// « Afficher la suite » sous un historique de seances : une page de plus, vers
-/// le plus ancien. Rien quand tout est deja montre.
-class SuiteHistorique extends ConsumerWidget {
-  /// Cree le lien ; [lues] : les seances lues, avant tout filtre.
-  const SuiteHistorique({required this.lues, super.key});
-
-  /// La lecture des seances.
-  final AsyncValue<List<Seance>> lues;
-
-  /// La cle du lien.
-  static const Key lienKey = ValueKey<String>('historique-suite');
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final int pages = ref.watch(pagesSuiviProvider);
-    final int nombre = lues.value?.length ?? 0;
-    // Pendant la lecture de la page suivante, la liste est encore celle d'avant.
-    final bool enChemin =
-        lues.isLoading &&
-        pages > 1 &&
-        nombre >= plafondSuiviFoyer * (pages - 1);
-    if (nombre < plafondSuiviFoyer * pages && !enChemin) {
-      return const SizedBox.shrink();
-    }
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: LienFleche(
-        key: lienKey,
-        libelle: t.historique.suite,
-        alignerEnDebut: true,
-        enCours: lues.isLoading,
-        onPress: ref.read(pagesSuiviProvider.notifier).suite,
-      ),
-    );
-  }
 }
 
 /// La pastille de presence d'une seance finie et, dessous en petit, qui l'a

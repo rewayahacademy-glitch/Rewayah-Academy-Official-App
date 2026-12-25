@@ -37,7 +37,6 @@ import '../../capture/outil_capture.dart'
 import '../../fixtures/tuteur/faux_classes_foyer.dart';
 import '../../fixtures/tuteur/faux_seances_famille.dart';
 import '../../router/support_routeur.dart';
-import '../../support/demo/adulte_demo.dart';
 import '../../support/harnais.dart';
 import '../accueil_adulte/support_accueil_adulte_route.dart'
     show Valeur, accueilDemo, surchargesAccueilAdulte;
@@ -88,10 +87,7 @@ Future<GoRouter> _monter(
           FausseSourceSession(sessionActive(AppRole.guardian)),
           appairage: appairage,
         ),
-        ...surchargesAccueilAdulte(
-          accueil: Valeur(accueilDemo()),
-          historique: Valeur(DonneesAdulteDemo.historiqueSeances()),
-        ),
+        ...surchargesAccueilAdulte(accueil: Valeur(accueilDemo())),
         portCapaciteEleveProvider.overrideWithValue(
           PortCapaciteEleveFactice(
             autonomes: autonome ? <String>{_titulaireId} : <String>{},

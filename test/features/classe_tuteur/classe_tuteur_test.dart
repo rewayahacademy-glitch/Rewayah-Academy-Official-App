@@ -377,16 +377,14 @@ void main() {
       expect(_lieu(routeur), Routes.classePour(_classe, eleveId: _a1));
     });
 
-    testWidgets('« Historique » ouvre l Historique filtre sur l eleve et la '
-        'classe', (WidgetTester tester) async {
+    testWidgets('« Historique » ouvre l Historique de l eleve', (
+      WidgetTester tester,
+    ) async {
       final GoRouter routeur = await _monter(tester);
       await _ouvrirLaClasse(tester);
 
       await _toucher(tester, _rubrique(t.classe.historique));
-      expect(
-        _lieu(routeur),
-        '${Routes.tuteurSuivi}?eleve=$_a1&classe=$_classe',
-      );
+      expect(_lieu(routeur), '${Routes.tuteurSuivi}?eleve=$_a1');
       expect(find.byType(SuiviFoyerPage), findsOneWidget);
       expect(tester.widget<NavShell>(find.byType(NavShell)).indexActif, 2);
     });
