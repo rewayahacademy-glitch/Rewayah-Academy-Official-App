@@ -175,6 +175,29 @@ void main() {
     });
   });
 
+  test('le livre se ferme sur une page tournee a l instant : elle se garde et '
+      'part, jamais dans le carnet d un compte arrive entre-temps', () {
+    fakeAsync((FakeAsync async) {
+      final (ProviderContainer c, ControleurCarnet carnet) = ouvrir(async);
+      carnet.fermer(_place('b'));
+      expect(endroit(c), isNull, reason: 'l ecran n a pas fini de partir');
+      async.flushMicrotasks();
+      expect(endroit(c), 'b');
+      expect(compte.envois, hasLength(1));
+
+      // On se deconnecte, livre ouvert : l'ecran part avec le compte.
+      final FauxMaLecture mien = compte;
+      compte = FauxMaLecture();
+      carnet.fermer(_place('c'));
+      session.passer('autre');
+      async.elapse(const Duration(minutes: 1));
+      expect(endroit(c), isNull);
+      expect(compte.envois, isEmpty);
+      expect(mien.envois, hasLength(1));
+      expect(disque(async, 'autre').toString(), isNot(contains('endroit')));
+    });
+  });
+
   test('la lecture la plus recente gagne : celle d un autre appareil', () {
     fakeAsync((FakeAsync async) {
       unawaited(

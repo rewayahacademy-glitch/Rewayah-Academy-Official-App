@@ -285,8 +285,9 @@ void main() {
     expect(_gardee(compte, LivreClasse.priere), 4);
   });
 
-  testWidgets('tourner une page et fermer aussitot : elle n a pas ete lue, la '
-      'place ne bouge pas', (WidgetTester tester) async {
+  testWidgets('tourner une page et fermer aussitot : c est la qu on s arrete', (
+    WidgetTester tester,
+  ) async {
     final FauxMaLecture compte = FauxMaLecture(
       moi: LectureDe(
         mode: const ReglageLivre().garde,
@@ -299,9 +300,30 @@ void main() {
     await tester.pump(AppDelais.pageLue ~/ 2);
     _livreOuvert.value = false;
     await tester.pumpAndSettle();
-    await tester.pump(AppDelais.envoiDeLaPlace * 2);
-    await tester.pumpAndSettle();
-    expect(_gardee(compte, LivreClasse.priere), 9);
+    // Elle est partie sans attendre.
+    expect(_gardee(compte, LivreClasse.priere), 10);
+    await _ouvrir(tester, LivreClasse.priere, compte);
+    expect(_page(tester).numero, 10);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tourner une page et passer a une autre application aussitot : '
+      'elle est gardee aussi', (WidgetTester tester) async {
+    final FauxMaLecture compte = FauxMaLecture();
+    await _ouvrir(tester, LivreClasse.priere, compte);
+    await tester.pump(AppDelais.pageLue * 2);
+    await tester.tap(find.byKey(const ValueKey<String>('nav-suivant')));
+    await tester.pump(AppDelais.pageLue ~/ 2);
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    addTearDown(
+      () => tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+    );
+    await tester.pump();
+    expect(_gardee(compte, LivreClasse.priere), 2);
   });
 
   testWidgets('« Aller a » garde la page quittee a un geste, dans les deux '

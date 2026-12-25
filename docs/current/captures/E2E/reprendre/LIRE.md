@@ -25,15 +25,23 @@ dernière visite, et où reprendre […] retenir le dernier document ouvert. »
 | 8 | Une place avancée par un parent | Elle passait pour celle de l'enfant. → « lu avec un parent », sur la carte, sur la fiche de l'élève et dans le cahier de l'enseignant | « pour que l'enseignant ne la prenne pas pour une lecture de l'élève seul » (pilote, le 24/12) | `enseignant/*` |
 | 9 | La place, l'affichage, la grille ou la liste | Gardés sur l'appareil. → Ils suivent la personne, d'un appareil à l'autre | « retenir le dernier document ouvert » | rien à voir |
 | 10 | Un livre dessiné qui reçoit de nouvelles pages (#1131, #1132, #1133) | On le rouvrait quelques pages plus tôt. → On retrouve sa page, à son nouveau numéro ; une Classe aussi | Demandé par le pilote, le 24/12 | rien à voir |
+| 11 | Changer de taille, fermer le livre, le rouvrir, revenir à sa taille | On pouvait revenir une page plus tôt : au milieu d'une sourate, ou quand un long verset tient sur deux pages. → On revient à sa page, la même. Essayé pour chaque page de chaque taille du Coran en grands mots et d'« Apprendre à lire » | Trouvé en relisant #1128, le 25/12 | le geste ne se voit pas sur une image |
+| 12 | Quitter un livre juste après avoir tourné une page | La page tournée se perdait si on partait dans la seconde. → C'est là qu'on s'arrête : elle se garde | Demandé par le pilote, le 25/12 | rien à voir |
 
 Rien d'autre ne change de place : la carte s'ajoute au-dessus, et part avec la page quand on descend.
 
 ## Trois règles
 
-- **Regarder n'écrit rien.** Une page compte quand elle est restée une seconde sous les yeux. Celles qu'on passe ne
-  comptent pas ; ouvrir la Bibliothèque ou une carte non plus.
+- **Regarder n'écrit rien.** Une page compte quand elle est restée une seconde sous les yeux, ou quand on quitte le livre
+  dessus. Celles qu'on passe ne comptent pas ; ouvrir la Bibliothèque ou une carte non plus.
 - **La lecture la plus récente gagne.** Sans réseau, la place attend sur l'appareil et part ensuite.
 - **Sur un appareil partagé, ni le prénom ni l'identifiant d'un enfant ne sont écrits.** Un autre compte ne voit rien.
+
+## À savoir, pas corrigé ici
+
+- Au téléphone, si une taille arrive pendant qu'une page glisse sous le doigt, le glissement s'arrête : on reste à la page
+  d'avant, et on recommence le geste. Rien ne se perd.
+- Dans le Coran, une page compte après trois secondes, comme avant. Quitter plus tôt garde la page d'avant.
 
 Les images se refont avec
 `CAPTURE_DIR=<dossier> flutter test test/capture/reprendre_capture_test.dart test/capture/projection_eleves_capture_test.dart`.
