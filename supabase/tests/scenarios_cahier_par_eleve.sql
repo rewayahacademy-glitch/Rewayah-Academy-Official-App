@@ -353,6 +353,24 @@ SELECT pg_temp.vrai(pg_temp.dit(pg_temp.ligne(pg_temp.histo('e1'), 's1') #> '{pa
 RESET ROLE;
 
 -- ------------------------------------------------------------------
+-- 3 bis. La page du Coran que la classe voit (les 6 236 versets : test/tool/pages_medine_test.dart)
+-- ------------------------------------------------------------------
+SELECT pg_temp.vrai((SELECT pg_catalog.count(*) FROM public.verset v
+    WHERE private.coran_page(v.sourate_numero, v.numero) IS DISTINCT FROM v.page_numero) = 56
+  AND (SELECT pg_catalog.count(DISTINCT private.coran_page(v.sourate_numero, v.numero)) FROM public.verset v) = 604
+  AND private.coran_page(94, 8) = 597 AND private.coran_page(1, 1) = 1 AND private.coran_page(114, 6) = 604,
+  '3.13 94:8 est page 597, comme à l''écran');
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM pg_catalog.generate_series(1, 604) p, LATERAL private.coran_premier_verset(p) d,
+      LATERAL private.coran_dernier_verset(p) f
+    WHERE private.coran_page((d ->> 'ou')::integer, (d ->> 'rang')::integer) <> p
+       OR private.coran_page((f ->> 'ou')::integer, (f ->> 'rang')::integer) <> p
+       OR (p > 1 AND private.passage_apres('c0a4a000-0000-4000-8000-0000000c0a4a', NULL,
+             private.coran_dernier_verset(p - 1) ->> 'ou', (private.coran_dernier_verset(p - 1) ->> 'rang')::integer) <> d))
+  AND private.coran_dernier_verset(604) = '{"ou": "114", "rang": 6}'::jsonb
+  AND private.coran_premier_verset(0) IS NULL AND private.coran_premier_verset(605) IS NULL
+  AND private.coran_dernier_verset(605) IS NULL, '3.14 chaque page commence où la précédente finit');
+
+-- ------------------------------------------------------------------
 -- 4. Mutations rouges (s2 : e1 tiré, e2 présent, e3 présent en partie)
 -- ------------------------------------------------------------------
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
@@ -389,8 +407,7 @@ SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM public.point_seance WHERE session_
 UPDATE public.classe_position_reprise SET page = 4, session_id = pg_temp.u('s2') WHERE groupe_id = pg_temp.u('c1');
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.dit(pg_temp.eleve('s2', 'e1') -> 'dernier') = '2:6-2:16'
-  AND pg_temp.dit(pg_temp.eleve('s2', 'e1') -> 'propose') = '2:17-2:'
-      || (SELECT pg_catalog.max(v.numero) FROM public.verset v WHERE v.page_numero = 4)::text,
+  AND pg_temp.dit(pg_temp.eleve('s2', 'e1') -> 'propose') = '2:17-2:24',
   '5.1 début après son dernier arrêt, fin au dernier verset de la page montrée');
 -- 12. L'élève présent en partie : au premier envoi, puis à la correction.
 SELECT pg_temp.vrai((SELECT pg_catalog.jsonb_array_length(c -> 'a_ajouter') = 1 AND (c #>> '{a_ajouter,0,student_id}') = pg_temp.u('e3')::text
@@ -417,8 +434,74 @@ SELECT pg_temp.vrai(pg_temp.dit(pg_temp.ligne(pg_temp.histo('e3'), 's2') #> '{pa
   AND NOT pg_temp.ligne(pg_temp.histo('e3'), 's2') ? 'a_rattraper', '12.7 sa famille lit sa leçon, « présent en partie » reste écrit');
 RESET ROLE;
 SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc p WHERE p.prosrc LIKE '%point_seance_eleves%'
-  AND p.proname ~ '(paie|revenu|versement|remuneration|montant|presence)'), '12.8 ni la paie ni la présence ne lisent les cartes');
+  AND p.proname ~ '(^pai_|paie|revenu|versement|remuneration|montant|presence)')
+  AND (SELECT pg_catalog.count(*) FROM pg_catalog.pg_proc p WHERE p.proname ~ '^pai_') > 10, '12.8 ni la paie ni la présence ne lisent les cartes');
 ROLLBACK TO SAVEPOINT premier_envoi;
+RESET ROLE;
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.cahier('s3', pg_catalog.format('{"%s": "acquis"}',
+    (SELECT k FROM pg_catalog.unnest(ARRAY['e1','e3']) k WHERE pg_temp.u(k)::text = public.cahier_lire(pg_temp.u('s3')) ->> 'eleve_tire')),
+    pg_catalog.jsonb_build_object('e2', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '3:1', '3:9')))) = 'point_seance_eleve_absent', '12.13 ROUGE : au premier envoi aussi, un absent est refusé');
+-- Une carte vide n'est rien.
+SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', pg_catalog.jsonb_build_object(
+    'e1', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:17', '2:24')), 'e3', '[]'::jsonb), 'vide', false, '{"e3": []}') = 'ok', '12.14 envoyé');
+SELECT pg_temp.vrai(public.cahier_lire(pg_temp.u('s2')) #>> '{a_ajouter,0,student_id}' = pg_temp.u('e3')::text, '12.14 une carte vide ne l''ajoute pas');
+SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis", "e3": "a_renforcer"}', '{}', NULL, true) = 'ok', '12.15 envoyé');
+SELECT pg_temp.vrai(pg_temp.eleve('s2', 'e3') ->> 'reponse' = 'a_renforcer', '12.15 une réponse seule l''ajoute');
+RESET ROLE;
+SELECT pg_temp.moi('t1', 'guardian', 'f1'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.dit(pg_temp.ligne(pg_temp.histo('e3'), 's2') -> 'a_rattraper') = '2:17-2:24'
+  AND pg_temp.ligne(pg_temp.histo('e3'), 's2') ->> 'reponse' = 'a_renforcer'
+  AND pg_temp.lecon('e3') ->> 'session_id' = pg_temp.u('s2')::text AND pg_temp.lecon('e3') ->> 'a_rattraper' = 'true'
+  AND pg_temp.dit(pg_temp.lecon('e3') #> '{passages,0}') = '2:17-2:24', '12.16 sans passage, sa famille lit toujours la leçon de la classe');
+RESET ROLE;
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+-- Un seul présent avec une leçon, et lui plus loin : la classe s'est arrêtée avec le présent.
+SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', pg_catalog.jsonb_build_object(
+    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:11', '2:61'))), NULL, true) = 'ok', '12.17 envoyé');
+SELECT pg_temp.vrai(public.cahier_lire(pg_temp.u('s2')) ->> 'page_arret' = '4'
+  AND pg_temp.dit(public.cahier_lire(pg_temp.u('s2')) -> 'passage_classe') = '2:17-2:24', '12.17 dix minutes de cours ne déplacent ni la page, ni la leçon des absents');
+SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', '{"e1": []}', NULL, true) = 'ok', '12.18 envoyé');
+SELECT pg_temp.vrai(public.cahier_lire(pg_temp.u('s2')) ->> 'page_arret' = '9'
+  AND pg_temp.dit(public.cahier_lire(pg_temp.u('s2')) -> 'passage_classe') = '2:11-2:61', '12.18 aucun présent n''a de leçon : la sienne compte');
+SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', '{"e3": []}', NULL, true) = 'ok', '12.19 envoyé');
+SELECT pg_temp.vrai((pg_temp.eleve('s2', 'e3') -> 'passages') = '[]'::jsonb, '12.19 son passage vidé');
+RESET ROLE;
+ROLLBACK TO SAVEPOINT premier_envoi;
+RESET ROLE;
+-- Les deux au premier envoi.
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', pg_catalog.jsonb_build_object(
+    'e1', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:6', '2:16')),
+    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:11', '2:61')))) = 'ok', '12.20 envoyé');
+SELECT pg_temp.vrai(public.cahier_lire(pg_temp.u('s2')) ->> 'page_arret' = '3', '12.20 au premier envoi aussi : page 3, pas 9');
+RESET ROLE;
+ROLLBACK TO SAVEPOINT premier_envoi;
+RESET ROLE;
+-- Corrigé en « présent » après l'envoi.
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}') = 'ok', '12.21 envoyé sans lui');
+RESET ROLE;
+INSERT INTO public.session_presence_override(session_id, profile_id, etat, motif, decide_par)
+VALUES (pg_temp.u('s2'), pg_temp.u('e3'), 'corrigee_manuel', 'Corrigé pour l''essai', pg_temp.u('a1'));
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(public.cahier_lire(pg_temp.u('s2')) #>> '{a_ajouter,0,student_id}' = pg_temp.u('e3')::text
+  AND pg_temp.cahier('s2', '{"e1": "acquis"}', pg_catalog.jsonb_build_object(
+    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:11', '2:61'))), NULL, true) = 'ok', '12.22 envoyé');
+SELECT pg_temp.vrai(public.cahier_lire(pg_temp.u('s2')) ->> 'page_arret' = '9', '12.22 présent depuis : sa carte s''ajoute, et il a une voix');
+RESET ROLE;
+ROLLBACK TO SAVEPOINT premier_envoi;
+RESET ROLE;
+-- Personne de « présent », un seul en partie : l'envoi le refuse, la page ne le propose pas.
+INSERT INTO public.session_presence_override(session_id, profile_id, etat, motif, decide_par)
+SELECT pg_temp.u('s2'), pg_temp.u(k), 'excusee', 'Excusé pour l''essai', pg_temp.u('a1') FROM pg_catalog.unnest(ARRAY['e1', 'e2']) k;
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(public.cahier_lire(pg_temp.u('s2')) -> 'a_ajouter' = '[]'::jsonb
+  AND pg_temp.cahier('s2', '{}', pg_catalog.jsonb_build_object(
+    'e3', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:11', '2:16')))) = 'point_seance_aucun_present', '12.23 aucun présent : rien n''est proposé, la règle du point ne change pas');
+RESET ROLE;
+ROLLBACK TO SAVEPOINT premier_envoi;
+RESET ROLE;
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.cahier('s2', '{"e1": "acquis"}', pg_catalog.jsonb_build_object(
     'e1', pg_catalog.jsonb_build_array(pg_temp.pa('coran', '2:17', '2:286')))) = 'ok', '5.2 un passage de plusieurs pages ; e2 sans passage : le cahier part');
@@ -559,6 +642,14 @@ SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', (SELECT pg_catalog.jsonb_object_a
     pg_temp.rev('114:1', '114:6'), pg_temp.pa('doc', ':3', ':4'), pg_temp.pa('coran', '2:6', '2:16')))
   FROM pg_catalog.unnest(ARRAY['e1','e2','e3']) k), NULL, true) = 'ok', '8.20d la révision en premier, un document, la leçon');
 SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '3', '8.20e l''ordre ne trompe pas');
+SELECT pg_temp.vrai(pg_temp.cahier('s1', '{}', (SELECT pg_catalog.jsonb_object_agg(k, pg_catalog.jsonb_build_array(
+    pg_temp.pa('coran', '94:1', '94:8'))) FROM pg_catalog.unnest(ARRAY['e1','e2','e3']) k), NULL, true) = 'ok', '8.20f envoyé');
+SELECT pg_temp.vrai((public.cahier_lire(pg_temp.u('s1')) ->> 'page_arret') = '597', '8.20f 94:8 : la classe reprend page 597, où il se lit');
+RESET ROLE;
+UPDATE public.classe_position_reprise SET page = 597, session_id = pg_temp.u('s2') WHERE groupe_id = pg_temp.u('c1');
+SELECT pg_temp.vrai(pg_temp.dit(private.passage_propose(pg_temp.u('s2'), pg_temp.u('e1'))) = '95:1-96:12',
+  '8.20g la fin proposée est le dernier verset de la page montrée');
+SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
 RESET ROLE;
 UPDATE public.classe_position_reprise SET page = 3, session_id = pg_temp.u('s1') WHERE groupe_id = pg_temp.u('c1');
 SELECT pg_temp.moi('b1', 'teacher'); SET LOCAL ROLE authenticated;
