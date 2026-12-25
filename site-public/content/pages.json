@@ -1797,6 +1797,13 @@
           ]
         },
         {
+          "id": "photo",
+          "title": "Faut-il une photo de mon enfant ?",
+          "paragraphs": [
+            "Oui, une photo de son visage, avant l’envoi de votre demande d’horaire : l’enseignant reconnaît ainsi chaque élève. Son enseignant, les élèves de sa classe, votre foyer et la direction la voient. Pour un adulte, elle est facultative."
+          ]
+        },
+        {
           "id": "duree",
           "title": "Combien de temps durent les bases ?",
           "links": [

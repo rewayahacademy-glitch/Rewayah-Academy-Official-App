@@ -315,6 +315,20 @@ class ChaqueLangueSuitSesRegles(unittest.TestCase):
                 self.assertEqual(texte[m.start() - 1], "\u2066", f"{chemin} : {m[0]}")
         self.assertGreaterEqual(trouves, 7)
 
+    def test_l_aide_dit_aux_parents_qu_une_photo_est_demandee_pourquoi_et_qui_la_voit(self) -> None:
+        # Pilote, 25/12/2026. La regle est celle du serveur : exigee d'un enfant seulement (`placement.photo_enfant_obligatoire`), vue par
+        # son enseignant, les eleves de sa classe, son foyer et la direction (`private.photo_visible_par`).
+        dits = {"fr": ("Faut-il une photo de mon enfant ?", "reconnaît ainsi chaque élève", "votre foyer et la direction la voient", "Pour un adulte, elle est facultative."),
+                "en": ("Do I need to send a photo of my child?", "recognise each student", "your household and the academy can see it", "For an adult, it is optional."),
+                "ar": ("هل تُطلب صورة لطفلي؟", "يعرف المعلّم كل طالب", "وأسرتكم وإدارة الأكاديمية", "أمّا للكبار فهي اختيارية."),
+                "es": ("¿Hace falta una foto de mi hijo?", "reconoce a cada alumno", "su familia y la dirección", "Para un adulto es opcional."),
+                "pt": ("É precisa uma fotografia do meu filho?", "reconhece cada aluno", "pela sua família e pela direção", "Para um adulto, é facultativa.")}
+        for langue, phrases in dits.items():
+            texte = re.sub(r"[\s\u00a0]+", " ", textes_lus(langue)[f"{langue}/aide.html"].replace("\u2060", ""))
+            for phrase in phrases:
+                with self.subTest(langue=langue, phrase=phrase):
+                    self.assertIn(phrase, texte)
+
     def test_donner_une_raison_reste_facultatif(self) -> None:
         # « Vous arretez quand vous voulez, sans raison » : la page qui explique comment arreter ne peut pas l'exiger.
         for langue, facultatif in (("fr", "si vous le souhaitez"), ("en", "if you wish"), ("ar", "إن شئتم"), ("es", "si lo desea"), ("pt", "se quiser")):

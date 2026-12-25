@@ -1774,6 +1774,13 @@
      ]
     },
     {
+     "id": "photo",
+     "title": "É precisa uma fotografia do meu filho?",
+     "paragraphs": [
+      "Sim, uma fotografia do rosto, antes de enviar o pedido de horário: assim, o professor reconhece cada aluno. É vista pelo professor, pelos alunos da turma, pela sua família e pela direção. Para um adulto, é facultativa."
+     ]
+    },
+    {
      "id": "duree",
      "title": "Quanto tempo levam as bases?",
      "links": [
