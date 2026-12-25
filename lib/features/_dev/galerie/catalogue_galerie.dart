@@ -51,6 +51,7 @@ import '../../../core/widgets/barre_precedent_suivant.dart';
 import '../../../core/widgets/barre_selection.dart';
 import '../../../core/widgets/bento_tile.dart';
 import '../../../core/widgets/bouton_couleur.dart';
+import '../../../core/widgets/bouton_deplier.dart';
 import '../../../core/widgets/bouton_icone.dart';
 import '../../../core/widgets/bouton_outil.dart';
 import '../../../core/widgets/brand_logo.dart';
@@ -4464,6 +4465,22 @@ List<EntreeGalerie> catalogueGalerie() => <EntreeGalerie>[
     ],
   ),
   EntreeGalerie(
+    nom: 'BoutonDeplier',
+    famille: FamilleComposant.composantEtat,
+    etats: <EtatGalerie>[
+      EtatGalerie('ferme', (BuildContext _) => _deplier()),
+      EtatGalerie('ouvert', (BuildContext _) => _deplier(ouvert: true)),
+      EtatGalerie(
+        'le mot sous le signe, sur un telephone',
+        (BuildContext _) => _deplier(empile: true),
+      ),
+      EtatGalerie(
+        'le signe seul, en tres grand texte',
+        (BuildContext _) => _deplier(nom: null),
+      ),
+    ],
+  ),
+  EntreeGalerie(
     nom: 'BoutonIcone',
     famille: FamilleComposant.composantEtat,
     etats: <EtatGalerie>[
@@ -5190,6 +5207,22 @@ class _SousMaterial extends StatelessWidget {
   Widget build(BuildContext context) =>
       Material(type: MaterialType.transparency, child: child);
 }
+
+Widget _deplier({
+  String? nom = '6 à 13 ans',
+  bool ouvert = false,
+  bool empile = false,
+}) => Align(
+  alignment: AlignmentDirectional.topStart,
+  child: BoutonDeplier(
+    signe: Icon(AppIcons.profil.repos),
+    nom: nom,
+    libelle: 'Taille des mots : 6 à 13 ans',
+    ouvert: ouvert,
+    empile: empile,
+    onPress: _rien,
+  ),
+);
 
 void _rien() {}
 

@@ -76,11 +76,13 @@ export const PRECISIONS_FR: Precisions = {
 
 /// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
 export const MOTIF_ANNULATION_FR: MotsMotifAnnulation = {
-  accesSuspenduEnseignant: 'Aucun élève de la classe ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.',
-  accesSuspenduFamille: 'L’accès à cette classe était suspendu : pas de remplacement ni de report.',
-  aucunEleve: 'La classe n’avait aucun élève : pas de remplacement ni de report.',
+  accesSuspenduEnseignant: 'Aucun élève ne pouvait entrer (accès suspendu) : pas de remplacement ni de report.',
+  accesSuspenduFamille: 'L’accès aux cours était suspendu : pas de remplacement ni de report.',
+  aucunEleve: 'Aucun élève n’était inscrit : pas de remplacement ni de report.',
   classeFermee: 'La classe est fermée.',
   classeFermeeAvec: (m) => `La classe est fermée : « ${m} ».`,
+  coursArrete: 'Le cours individuel est arrêté.',
+  coursArreteAvec: (m) => `Le cours individuel est arrêté : « ${m} ».`,
   libre: (m) => `Motif : « ${m} ».`,
   suite: 'Le motif entier se lit dans l’application.',
   lireLaSuite: 'Lire la suite',
@@ -325,11 +327,11 @@ export const MODELES: Record<string, Fabrique> = {
     if (d.portee === 'soi') {
       return avis(d, 'Votre premier cours a lieu demain', 'Votre premier cours a lieu demain',
         avec('C’est demain : votre premier cours.', precisions(d, P, { premiere: true })) + ' Pensez à vous connecter quelques minutes avant l’heure depuis l’application.',
-        'Voir ma classe', '/eleve')
+        d.format === 'individuel' ? 'Voir mon cours' : 'Voir ma classe', '/eleve')
     }
     return avis(d, 'Le premier cours a lieu demain', 'Le premier cours a lieu demain',
       avec('C’est demain : le premier cours.', precisions(d, P, { premiere: true })) + ' Pensez à vous connecter quelques minutes avant l’heure depuis l’application.',
-      'Voir la classe', '/tuteur')
+      d.format === 'individuel' ? 'Voir le cours' : 'Voir la classe', '/tuteur')
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_FR
@@ -430,7 +432,7 @@ export const MODELES: Record<string, Fabrique> = {
   seance_annulee: (d) => {
     const quand = quandSeance(d)
     return avecMotifAnnulation(avis(d, 'Une séance est annulée', 'Une séance est annulée',
-      avec(quand ? `La séance du ${quand} est annulée.` : 'Une séance de la classe est annulée.',
+      avec(quand ? `La séance du ${quand} est annulée.` : d.format === 'individuel' ? 'Une séance est annulée.' : 'Une séance de la classe est annulée.',
         precisions(d, PRECISIONS_FR)),
       'Voir le planning', '/tuteur'), d, MOTIF_ANNULATION_FR, '/tuteur')
   },

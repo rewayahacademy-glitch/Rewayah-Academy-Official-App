@@ -293,7 +293,8 @@ export function precisions(
   d: Donnees, p: Precisions, quoi: { eleves?: boolean; premiere?: boolean } = {},
 ): string {
   const parts: string[] = []
-  const c = nomClasse(d)
+  // Un cours individuel n'a pas de nom de classe a dire.
+  const c = d.format === 'individuel' ? null : nomClasse(d)
   if (c) parts.push(p.classe(c))
   const e = quoi.eleves === false ? null : prenomsEleves(d, p.locale)
   if (e) parts.push(p.eleves(e.texte, e.plusieurs))
@@ -320,6 +321,9 @@ export interface MotsMotifAnnulation {
   classeFermee: string
   /// La classe est fermee, et la direction a ecrit pourquoi (`motif` : son texte, deja isole et coupe).
   classeFermeeAvec: (motif: string) => string
+  /// `cours_arrete` : le meme fait, pour un cours individuel (migration 20261226371200).
+  coursArrete: string
+  coursArreteAvec: (motif: string) => string
   /// Un texte libre, sans code (`motif` : le texte, deja isole et coupe).
   libre: (motif: string) => string
   /// Regle 7 de CLAUDE.md : le texte est coupe ; la phrase, puis le lien qui ouvre l'application.
@@ -368,6 +372,9 @@ export function avecMotifAnnulation(
     phrase = m.aucunEleve
   } else if (code === 'classe_fermee') {
     phrase = cite ? m.classeFermeeAvec(cite) : m.classeFermee
+    lu = cite !== null
+  } else if (code === 'cours_arrete') {
+    phrase = cite ? m.coursArreteAvec(cite) : m.coursArrete
     lu = cite !== null
   } else if (cite) {
     phrase = m.libre(cite)
