@@ -78,7 +78,7 @@ const Citation: Vue = ({ t, m, s, a, b }) => {
   const lu = m.IDS.slice(m.IDS.indexOf(s.de), m.IDS.indexOf(s.a ?? s.de) + 1).find((x) => m.ligne(x).muet);
   const q0 = s.q ? inst(m, s.q) : a + 0.5, q1 = Math.max(q0 + 0.6, inst(m, s.qFin ?? `${lu ?? s.a ?? s.de}:fin`) - 0.5);
   const pas = lu ? 0.1 : Math.min(0.24, (q1 - q0) / (mots.length + 1));
-  const eRef = ressort(t, lu ? q0 + 0.1 : q0 + pas * mots.length + 0.1, DOUX), eT = ressort(t, a + 0.35, DOUX);
+  const eRef = ressort(t, a + 0.6, DOUX), eT = ressort(t, a + 0.35, DOUX);   // la référence se lit dès le début : une parole n'est jamais là sans dire d'où elle vient
   const lum = ressort(t, a + 0.2, CALME);
   const dedans = (
     <>

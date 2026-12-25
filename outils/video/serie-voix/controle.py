@@ -81,11 +81,13 @@ if sys.argv[1] == "--entendre":
     S = Path(__file__).resolve().parent.parent / "studio"; petit, moyen = modele("small"), None
     for v in sys.argv[2:]:
         video, t = str(S / "out" / f"{v}-fini.mp4"), json.load(open(S / "src/pubs/serie2/textes" / f"{v}.json", encoding="utf-8"))
-        _, bas = entendre(video, t, petit, 0.8)
+        dit, bas = entendre(video, t, petit, 0.8)
         if bas:
             moyen = moyen or modele("medium"); _, encore = entendre(video, t, moyen, 0.8)
             ids = {x.split()[2] for x in bas}; bas = [x for x in encore if x.split()[2] in ids]   # une phrase entendue par l'un des deux est bien dite
         print(f"{v} : " + ("tout est entendu" if not bas else f"{len(bas)} phrase(s) sur {len(t['lignes'])} à réécouter"), *bas, sep="\n", flush=True)
+        nom = re.findall(r"\b(?:allah|dieu|seigneur)\b", nu(dit))   # une voix de synthèse ne dit jamais le nom d'Allah (directeur, 24/12/2026)
+        if nom: print(f"  NON : on entend « {', '.join(sorted(set(nom)))} » dans {v}", flush=True)
     sys.exit()
 
 video, texte = sys.argv[1], json.load(open(sys.argv[2], encoding="utf-8")); vite(video)
