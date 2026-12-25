@@ -54,6 +54,8 @@ arbitrer, il faut décider » (relu dans cette session). **Cette session-ci lui 
 - **25/12, 8 h 18, le directeur au pilote : « Oui une voix de synthèse peut le dire tant que c'est bien prononcé. »** Il s'agit de « paix et salut sur lui », et de rien d'autre : le Coran, une invocation et le nom d'Allah
   restent interdits à la voix. Les 27 répliques des 26 vidéos sont vérifiées (`bash usine.sh formule`). Une seule accrochait, la 15 : un silence de 0,7 s au milieu, raccourci à 0,1 s dans la même prise ; film refait le 25/12
   (36,8 s), posé dans ses deux publications du 30/12 à 9 h, sur la page, dans le Drive et dans le dépôt privé (l'ancien et les deux prises : `serie-2026-12/videos-corrigees-2026-12-25/`). **Ne jamais remettre l'ancien** (empreinte `73d325e2…`).
+  **Il peut les écouter lui-même** : page privée « Quatre passages à écouter », https://claude.ai/artifact/96ZVp3S63AkHLGEPKrPXJe (slug `418fdade-9917-4d71-9086-77d1db14e9f7`, collection `avis`, documents `v26`, `v15`, `v14`, `v66`, choix `bien` ou `refaire`) ;
+  à relire avant le 29/12 à 9 h. Sans réponse, elles sortent aux dates prévues (pilote, 25/12, 8 h 42).
 - Les deux phrases juridiques vont à la session « Lancement final » ; **ne plus toucher au site**, une session dédiée s'en occupe.
 - **Mises de côté, sans date** (`RETENUES` et `RAISONS` dans `listes.py`), seize au 23/12 à 14 h 30 : 79 à 85 et 109 (elles parlent de maman, comme la mini-série « Chut, maman a cours » ; la 83 en dévoile la fin et en
   sera l'épilogue ; la 109 en est l'idée même) ; 96, 104, 105 et 106 (une bourse, des élèves avancés) ; 116 (le directeur a gardé, mais écrit « Rien compris » : le pilote l'a retirée) ; 87, 88 et 94 (retirées par cette session, à la
