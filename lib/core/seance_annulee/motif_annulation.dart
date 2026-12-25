@@ -32,7 +32,10 @@ enum CodeMotifAnnulation {
   aucunEleve,
 
   /// La classe a ete fermee (fusionnee, scindee, fin...).
-  classeFermee;
+  classeFermee,
+
+  /// Le cours individuel est arrete : le meme fait, sans dire « classe ».
+  coursArrete;
 
   /// Le code ecrit par le serveur ; `null` pour une valeur inconnue (un
   /// serveur plus recent) : l'ecran lit alors le texte, s'il y en a un.
@@ -40,6 +43,7 @@ enum CodeMotifAnnulation {
     'acces_suspendu' => CodeMotifAnnulation.accesSuspendu,
     'aucun_eleve' => CodeMotifAnnulation.aucunEleve,
     'classe_fermee' => CodeMotifAnnulation.classeFermee,
+    'cours_arrete' => CodeMotifAnnulation.coursArrete,
     _ => null,
   };
 }
@@ -92,6 +96,8 @@ class MotifAnnulation {
       CodeMotifAnnulation.aucunEleve => m.aucunEleve,
       CodeMotifAnnulation.classeFermee =>
         libre == null ? m.classeFermee : m.classeFermeeAvec(motif: libre),
+      CodeMotifAnnulation.coursArrete =>
+        libre == null ? m.coursArrete : m.coursArreteAvec(motif: libre),
       null => libre ?? t.etat.motifNonCommunique,
     };
   }
