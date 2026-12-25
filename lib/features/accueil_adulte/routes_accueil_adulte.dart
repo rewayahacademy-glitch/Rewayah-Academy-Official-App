@@ -28,6 +28,7 @@ import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../attente_classe/suivi_attente_page.dart';
+import '../classe_tuteur/travail_classe_page.dart' show TravailAdultePage;
 import '../com_messages/non_lus_messages.dart';
 import '../com_messages/port_messages_metier.dart' show NonLusFil;
 import '../foyer/nos_prix_page.dart';
@@ -101,6 +102,10 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
           // N2 (E1) : Ma classe, dans la branche Apprendre.
           onVoirMaClasse: () =>
               GoRouter.of(contexte).go(RoutesN2.eleveAdulteClasse),
+          // « Réviser » ouvre le travail donne lui-meme.
+          onVoirTravail: () => unawaited(
+            GoRouter.of(contexte).push<void>(Routes.eleveAdulteTravail),
+          ),
           // Le retour a l'Accueil famille, pour le tuteur qui suit aussi des
           // cours (jamais pour un compte « Moi » : le routeur l'y renverrait).
           // Entre depuis la famille (`retour`), il y revient, sans que la
@@ -144,6 +149,10 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
         HistoriqueSeancesAdultePage(
           onRetour: () => GoRouter.of(contexte).go(Routes.eleveAdulte),
         ),
+  ),
+  GoRouteSure(
+    path: Routes.eleveAdulteTravail,
+    builder: (BuildContext _, GoRouterState _) => const TravailAdultePage(),
   ),
   // L'eleve adulte autonome suit lui-meme ses demandes.
   GoRouteSure(

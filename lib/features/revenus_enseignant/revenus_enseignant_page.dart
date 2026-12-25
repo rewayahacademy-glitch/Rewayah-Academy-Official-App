@@ -47,6 +47,7 @@ import '../../core/documents/sortie_papier.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
@@ -466,8 +467,7 @@ class _AttentePoint extends ConsumerWidget {
                   ),
                 ),
                 legende: t.enseignant.journee.cahierDetail(
-                  jour: t.commun.dates.jours[seance.debut.weekday - 1]
-                      .toLowerCase(),
+                  jour: jourDansLaPhrase(seance.debut.weekday),
                   numero: '${seance.debut.day}',
                   mois: t.commun.dates.mois[seance.debut.month - 1],
                   heure:

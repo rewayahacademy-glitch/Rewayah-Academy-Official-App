@@ -45,14 +45,13 @@ import 'revenus_enseignant_page.dart'
 /// 2026 »), a l'heure du profil.
 String jourExamenPaie(DateTime instant) {
   final DateTime d = chezMoi(instant);
-  return dateDansLaPhrase('${dateDeLAppareil(d)} ${d.year}');
+  return dateAnneeDansLaPhrase(d);
 }
 
 /// Un jour civil rendu par le serveur (« 2027-01-30 »), place dans une
 /// phrase ; il n'a pas d'heure, il ne change pas de fuseau.
-String jourCivilExamenPaie(DateTime jour) => dateDansLaPhrase(
-  '${dateDeLAppareil(DateTime(jour.year, jour.month, jour.day))} ${jour.year}',
-);
+String jourCivilExamenPaie(DateTime jour) =>
+    dateAnneeDansLaPhrase(DateTime(jour.year, jour.month, jour.day));
 
 /// Ce que l'enseignant lit de l'examen de la paie d'une seance, et le lien
 /// « Je conteste la paie de cette seance » tant que le serveur le permet.

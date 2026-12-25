@@ -19,6 +19,7 @@ import '../../features/suivi_foyer/filtres_historique.dart'
     show dateLongueHistorique;
 import '../accessibilite/texte_sans_coupure.dart';
 import '../config/env.dart';
+import '../i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../i18n/strings.g.dart';
 import '../i18n/villes_fuseau.dart';
 import '../theme/app_spacing.dart';
@@ -263,7 +264,7 @@ const String fuseauAcademieDefaut = 'Asia/Riyadh';
 String phraseResumeCreneau(ResumeCreneauEnseignant r, String fuseauEnseignant) {
   final h = t.tc.groupe.horloges;
   final String enregistre = h.apercuClasse(
-    jour: t.commun.dates.jours[r.jourAcademie - 1].toLowerCase(),
+    jour: jourDansLaPhrase(r.jourAcademie),
     heure: r.heureAcademie,
   );
   final String ou = h.apercuOuEnseignant(
@@ -392,7 +393,7 @@ class LigneEquivalentMecque extends ConsumerWidget {
       child: TexteSansCoupure(
         key: cle,
         t.tc.groupe.horloges.apercuClasse(
-          jour: t.commun.dates.jours[lu.jourAcademie - 1].toLowerCase(),
+          jour: jourDansLaPhrase(lu.jourAcademie),
           heure: lu.heureAcademie,
         ),
         style: AppTypography.tabulaire(
