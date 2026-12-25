@@ -5,13 +5,15 @@
 --   début : juste après le dernier arrêt de cet élève dans la même famille ; sinon après celui de la classe ; sinon, pour le
 --           Coran, le premier verset de la page où la classe s'était arrêtée ; sinon rien ;
 --   fin : Coran seulement, le dernier verset de la page montrée, s'il n'est pas avant le début ; sinon rien.
--- Fonctions privées, neuves. Prérequis : 20261226399800. Rejouable. Scénario : scenarios_cahier_par_eleve.sql.
+-- La page d'un verset et le verset d'une page passent par 20261226399805 : la page que la classe voit.
+-- Fonctions privées, neuves. Prérequis : 20261226399800 et 399805. Rejouable. Scénario : scenarios_cahier_par_eleve.sql.
 
 DO $preflight$
 BEGIN
   IF pg_catalog.to_regclass('public.point_seance_passages') IS NULL
+     OR pg_catalog.to_regprocedure('private.coran_page(integer,integer)') IS NULL
      OR pg_catalog.to_regprocedure('private.point_seance_page_depart(uuid)') IS NULL THEN
-    RAISE EXCEPTION 'CAHIER : 20261226399800 ou le point de séance absent';
+    RAISE EXCEPTION 'CAHIER : 20261226399800, 399805 ou le point de séance absent';
   END IF;
 END;
 $preflight$;
@@ -51,9 +53,7 @@ CREATE OR REPLACE FUNCTION private.passage_page(p public.point_seance_passages)
 RETURNS integer
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $function$
-  SELECT v.page_numero FROM public.verset v JOIN public.mushaf m ON m.id = v.mushaf_id
-   WHERE p.famille = 'coran' AND m.code = 'madina-hafs-604'
-     AND v.sourate_numero = CASE WHEN p.famille = 'coran' THEN p.fin_ou::integer END AND v.numero = p.fin_rang;
+  SELECT CASE WHEN p.famille = 'coran' THEN private.coran_page(p.fin_ou::integer, p.fin_rang) END;
 $function$;
 
 -- Les passages d'un élève à une séance, dans l'ordre.
@@ -224,17 +224,11 @@ BEGIN
     v_debut := private.passage_apres(d.support, d.edition, d.fin_ou, d.fin_rang);
     v_edition := d.edition;
   ELSIF v_famille = 'coran' THEN
-    SELECT pg_catalog.jsonb_build_object('ou', v.sourate_numero::text, 'rang', v.numero) INTO v_debut
-      FROM public.verset v JOIN public.mushaf m ON m.id = v.mushaf_id
-     WHERE m.code = 'madina-hafs-604' AND v.page_numero = private.point_seance_page_depart(p_session)
-     ORDER BY v.sourate_numero, v.numero LIMIT 1;
+    v_debut := private.coran_premier_verset(private.point_seance_page_depart(p_session));
   END IF;
 
   IF v_debut IS NOT NULL AND v_famille = 'coran' AND v_page IS NOT NULL THEN
-    SELECT pg_catalog.jsonb_build_object('ou', v.sourate_numero::text, 'rang', v.numero) INTO v_fin
-      FROM public.verset v JOIN public.mushaf m ON m.id = v.mushaf_id
-     WHERE m.code = 'madina-hafs-604' AND v.page_numero = v_page
-     ORDER BY v.sourate_numero DESC, v.numero DESC LIMIT 1;
+    v_fin := private.coran_dernier_verset(v_page);
     IF private.passage_place(v_support, NULL, v_fin ->> 'ou', (v_fin ->> 'rang')::integer)
        < private.passage_place(v_support, NULL, v_debut ->> 'ou', (v_debut ->> 'rang')::integer) THEN
       v_fin := NULL;
