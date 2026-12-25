@@ -183,7 +183,7 @@ Future<void> ouvrirSeancesPaieADecider(BuildContext context) async {
 String quandSeancePaie(DateTime instant) {
   final DateTime d = chezMoi(instant);
   return t.commun.formats.dateHeure(
-    date: dateDansLaPhrase('${dateDeLAppareil(d)} ${d.year}'),
+    date: dateAnneeDansLaPhrase(d),
     heure: heureChezMoi(instant),
   );
 }

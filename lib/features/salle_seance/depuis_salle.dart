@@ -20,6 +20,7 @@ import '../../core/tc_observation/port_annonce_observation.dart';
 import '../../core/video/seuils_reseau.dart' show EtatReseau;
 import '../../core/video/video_session_provider.dart'
     show ParticipantSalle, QualiteLien;
+import '../../core/widgets/avatar_tile.dart' show initialesDe;
 import '../salle/vue_salle.dart';
 import 'presentation_observee.dart';
 import 'vue_seance.dart';
@@ -43,6 +44,7 @@ abstract final class DepuisSalle {
     SupportPageFixe? supportPresente,
     bool videoSuspendue = false,
     String? nomEnseignantConnu,
+    String? prenomEnseignantConnu,
     String? paysEnseignant,
     String? idEnseignant,
     TitreEnseignant? titreEnseignant,
@@ -67,6 +69,11 @@ abstract final class DepuisSalle {
 
     final String nomEnseignant =
         nomEnseignantConnu ?? prenomDe(RoleSalle.enseignant) ?? '';
+    // L'initiale vient du prenom, jamais du nom compose avec son titre.
+    final String prenomEnseignant =
+        prenomEnseignantConnu ??
+        prenomDe(RoleSalle.enseignant) ??
+        nomEnseignant;
 
     String? prenomEleve;
     if (!enseignant) {
@@ -125,10 +132,11 @@ abstract final class DepuisSalle {
       role: role,
       nomClasse: nomClasse,
       nomEnseignant: nomEnseignant,
+      prenomEnseignant: prenomEnseignant,
       // DRAPEAUX : le pays seulement avec le nom de l'annuaire (le prenom de
       // la presence seul n'en porte pas).
       paysEnseignant: nomEnseignantConnu == null ? null : paysEnseignant,
-      initialesEnseignant: initiales(nomEnseignant),
+      initialesEnseignant: initialesDe(prenomEnseignant),
       // Les ids, pour lire les photos a la source unique.
       idEnseignant: idEnseignant,
       idEleve: enseignant ? null : monProfil,
@@ -258,11 +266,13 @@ abstract final class DepuisSalle {
     if (!salle.suitLaPresentationEnLecture) return null;
     if (presentation == null || !presentation.aMontrer) return null;
     final String nomEnseignant = salle.dominant?.nom ?? '';
+    final String prenomEnseignant = salle.dominant?.prenomSeul ?? '';
     return VueSeance(
       role: RoleSeance.eleve,
       nomClasse: '',
       nomEnseignant: nomEnseignant,
-      initialesEnseignant: initiales(nomEnseignant),
+      prenomEnseignant: prenomEnseignant,
+      initialesEnseignant: initialesDe(prenomEnseignant),
       connexion: connexionDe(salle.phase),
       enregistrementConfirme: false,
       cameraEnseignantActive: false,
@@ -318,16 +328,6 @@ abstract final class DepuisSalle {
     EtatEleveEnSalle.connexionInterrompue =>
       StatutEleveSeance.connexionInterrompue,
   };
-
-  /// « SA » pour « Sayyida Amina ».
-  static String initiales(String nom) {
-    final List<String> mots = nom
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((String m) => m.isNotEmpty)
-        .toList();
-    return mots.take(2).map((String m) => m[0].toUpperCase()).join();
-  }
 
   /// « 15:16 », a l'heure du profil de la personne ([heureChezMoi]), sinon a
   /// celle de l'appareil. [moment] est un INSTANT reel (jamais une valeur deja

@@ -19,6 +19,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/capacites/port_paiements_saisis.dart'
+    show MotifRefusPaiement, RefusPaiement;
 import 'package:rewayah_academy/core/capacites/port_validations_finance.dart';
 import 'package:rewayah_academy/core/comptable/modeles_comptable.dart';
 import 'package:rewayah_academy/core/comptable/statuts_comptable.dart';
@@ -477,6 +479,23 @@ void main() {
       await appuyer(tester, find.byKey(FeuilleDecisionValidation.cleValider));
       expect(find.text(v.refusTitre), findsOneWidget);
       expect(find.text(v.refusDemandeur), findsOneWidget);
+      expect(find.text(v.decisionValidee), findsNothing);
+    });
+
+    testWidgets('valider une saisie dont le paiement est deja verifie : la '
+        'vraie cause, jamais une issue inconnue', (WidgetTester tester) async {
+      final ValidationsPilotees port = ValidationsPilotees(
+        rendues: <DemandeValidation>[_demande()],
+        erreurDecision: const RefusPaiement(MotifRefusPaiement.dejaVerifie),
+      );
+      await monter(tester, port);
+      await ouvrir(tester, 'd-1');
+      await appuyer(tester, find.byKey(FeuilleDecisionValidation.cleValider));
+      expect(find.text(v.refusTitre), findsOneWidget);
+      expect(
+        find.text(t.admin.ficheEleve.paiement.aVerifier.refus.dejaVerifie),
+        findsOneWidget,
+      );
       expect(find.text(v.decisionValidee), findsNothing);
     });
 

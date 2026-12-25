@@ -56,6 +56,7 @@ import '../../core/enseignant/eleves_a_savoir.dart'
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
+import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart'
     show enTeteArabe, isolerSens, phraseAvecValeur;
@@ -2204,8 +2205,7 @@ class _LignesATerminer extends ConsumerWidget {
               classe: deDevant(_nomClasse(point.classe)),
             ),
             legende: t.enseignant.journee.cahierDetail(
-              jour: t.commun.dates.jours[chezMoi(point.debut).weekday - 1]
-                  .toLowerCase(),
+              jour: jourDansLaPhrase(chezMoi(point.debut).weekday),
               numero: '${chezMoi(point.debut).day}',
               mois: t.commun.dates.mois[chezMoi(point.debut).month - 1],
               heure: _hhmm(point.debut),
@@ -2228,11 +2228,7 @@ class _LignesATerminer extends ConsumerWidget {
                 : t.enseignant.journee.cahierDetail(
                     // Le jour, comme l'heure, au fuseau du profil : jamais le
                     // jour de l'appareil avec l'heure du profil.
-                    jour: t
-                        .commun
-                        .dates
-                        .jours[chezMoi(cahier.debut).weekday - 1]
-                        .toLowerCase(),
+                    jour: jourDansLaPhrase(chezMoi(cahier.debut).weekday),
                     numero: '${chezMoi(cahier.debut).day}',
                     mois: t.commun.dates.mois[chezMoi(cahier.debut).month - 1],
                     heure: _hhmm(cahier.debut),

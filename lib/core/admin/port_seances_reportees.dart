@@ -17,10 +17,10 @@ import 'creation_classe_refusee.dart' show ConflitHoraire;
 /// Une seance reportee, sans nouvelle date.
 ///
 /// H18 (18/12/2026, « un cours manque n'est jamais perdu ») : le serveur pose
-/// aussi la date qu'il propose ([proposee], celle que l'application fixera a
-/// l'[echeance] si personne ne le fait avant), l'echeance elle-meme (lue dans
-/// le reglage de la direction), et [relanceLe] quand l'application n'a pas pu
-/// fixer de date et a prevenu la direction. L'enseignant de la classe lit la
+/// aussi la date qu'il propose ([proposee], jamais fixee sans le geste
+/// d'une personne), l'[echeance] (lue dans le reglage de la direction), et
+/// [relanceLe] quand, l'echeance passee, l'enseignant et la direction ont ete
+/// relances. L'enseignant de la classe lit la
 /// meme ligne (sans son propre nom) et le [preavisHeures] qui borne son choix.
 @immutable
 class SeanceReportee {
@@ -65,11 +65,11 @@ class SeanceReportee {
   /// eleves ; nulle s'il n'en trouve aucune.
   final DateTime? proposee;
 
-  /// Le moment ou l'application fixe la date proposee si personne ne l'a fait
-  /// (UTC) ; nul pour un report d'avant H18, que seule une personne fixe.
+  /// Le moment (UTC) ou l'enseignant et la direction sont relances si personne
+  /// n'a fixe la date ; nul pour un report d'avant H18.
   final DateTime? echeance;
 
-  /// Le moment ou l'application a renonce et prevenu la direction (UTC).
+  /// Le moment ou l'enseignant et la direction ont ete relances (UTC).
   final DateTime? relanceLe;
 
   /// Le preavis, en heures, que le choix de l'enseignant respecte (reglage de
@@ -136,7 +136,8 @@ enum AuteurNouvelleDate {
   /// La direction.
   direction,
 
-  /// L'application, a l'echeance, faute de geste d'une personne.
+  /// L'application : une date deja ecrite avant le 25/12/2026. Elle n'en fixe
+  /// plus aucune.
   application,
 }
 

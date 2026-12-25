@@ -32,9 +32,18 @@ String dateDeLAppareil(DateTime local) => enTeteArabe(
 String dateHeureDuGeste(DateTime instant) {
   final DateTime local = instant.toLocal();
   return t.commun.formats.dateHeure(
-    date: dateDansLaPhrase('${dateDeLAppareil(local)} ${local.year}'),
+    date: dateAnneeDansLaPhrase(local),
     heure: heureDeLAppareil(local),
   );
+}
+
+/// La date de l'appareil avec son annee, au milieu d'une phrase : « lundi 14
+/// decembre 2026 », « Monday, December 14, 2026 ».
+String dateAnneeDansLaPhrase(DateTime local) {
+  final String virgule = LocaleSettings.currentLocale == AppLocale.en
+      ? ','
+      : '';
+  return dateDansLaPhrase('${dateDeLAppareil(local)}$virgule ${local.year}');
 }
 
 /// Une date placee au milieu d'une phrase (« le lundi 14 decembre »). En
@@ -46,3 +55,9 @@ String dateDansLaPhrase(String date) {
   }
   return date[0].toLowerCase() + date.substring(1);
 }
+
+/// Le nom d'un jour ISO (1 pour lundi) au milieu d'une phrase : « lundi » en
+/// francais, « Monday » en anglais. Aucun ecran ne met un jour ou un mois en
+/// minuscules lui-meme : la regle depend de la langue, elle vit ici.
+String jourDansLaPhrase(int jourIso) =>
+    dateDansLaPhrase(t.commun.dates.jours[jourIso - 1]);

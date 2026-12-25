@@ -235,7 +235,7 @@
         "November",
         "December"
       ],
-      "jourDate": "{jour} {mois} {numero}",
+      "jourDate": "{jour}, {mois} {numero}",
       "premierJour": "1st"
     },
     "sections": {
@@ -334,12 +334,14 @@
     "seanceNonFacturee": "session not billed",
     "raisonEtSuite": "{raison} · {suite}",
     "motifs": {
-      "accesSuspenduEnseignant": "No student in the class could enter (access suspended): no replacement and no postponement.",
-      "accesSuspenduFamille": "Access to this class was suspended: no replacement and no postponement.",
-      "accesSuspenduEnfant": "Access to this class was closed: there was no lesson. Your guardian can manage access.",
-      "aucunEleve": "The class had no students: no replacement and no postponement.",
+      "accesSuspenduEnseignant": "No student could enter (access suspended): no replacement and no postponement.",
+      "accesSuspenduFamille": "Access to the lessons was suspended: no replacement and no postponement.",
+      "accesSuspenduEnfant": "Access to your lessons was closed: there was no lesson. Your guardian can manage access.",
+      "aucunEleve": "No student was enrolled: no replacement and no postponement.",
       "classeFermee": "The class is closed.",
-      "classeFermeeAvec": "The class is closed: {motif}"
+      "classeFermeeAvec": "The class is closed: {motif}",
+      "coursArrete": "The private lessons have ended.",
+      "coursArreteAvec": "The private lessons have ended: {motif}"
     }
   },
   "destructif": {
@@ -510,7 +512,7 @@
       "demo": {
         "lettres": "The letters",
         "lettresDetail": "Foundation stage 1. Pages to be defined.",
-        "voyelles": "Reading with vowel marks",
+        "voyelles": "Reading with vowels",
         "voyellesDetail": "Foundation stage 2, up to the shadda. Pages to be defined.",
         "priere": "The words of the prayer",
         "priereDetail": "Secondary subject. Illustrations to be validated."
@@ -1839,7 +1841,7 @@
       "garcon": "A boy",
       "fille": "A girl",
       "genreRaison": "The academy takes this into account when forming classes.",
-      "niveauQuestionMoi": "Where are you today?",
+      "niveauQuestionMoi": "What level are you at today?",
       "etapeCourte": "{n} of {total}",
       "recapTitre": "Here is what we understood",
       "recapApprenants": "Who is learning",
@@ -2629,6 +2631,7 @@
       "titre": "Balances and payments",
       "rechargerPlusieurs": "Pay for several profiles",
       "rechargerPour": "Pay for {prenom}",
+      "rechargerMoisPour": "Pay {prenom}'s {mois} fee",
       "recharger": "Pay",
       "voirDetail": "See the details",
       "voirDetailSemantique": "See the details of {dePrenom}'s finances",
@@ -2817,6 +2820,8 @@
       "mensualite": "Monthly fee",
       "mensualiteValeur": "{montant} / month",
       "detailTitre": "Monthly fee details",
+      "moisPaye": "{deMois}: paid",
+      "moisRien": "{deMois}: nothing to pay",
       "tarifEnfant": "Child rate",
       "tarifAdulte": "Adult rate",
       "remiseRang": "Family discount",
@@ -2829,6 +2834,7 @@
       "avoir": "Credit note",
       "taxe": "Applicable tax",
       "total": "Total to fund",
+      "totalPaye": "Paid",
       "regulariserTitre": "Access to settle",
       "aFinancerTitre": "Next period to fund",
       "expireTitre": "Access expired",
@@ -6610,7 +6616,7 @@
         "quand": "{jour} at {heure}, {deVille} time",
         "quandMecque": "{jour} at {heure}, Makkah time",
         "quandSansVille": "{jour} at {heure}",
-        "jourDate": "{jour} {mois} {numero}",
+        "jourDate": "{jour}, {mois} {numero}",
         "heurePleine": "{h}:00",
         "heureMinutes": "{h}:{mm}",
         "fuseauEnseignant": "Times in {deVille} time, the teacher's time zone.",
@@ -6771,7 +6777,7 @@
         "nonValide": "The notebook is not validated yet.",
         "corrigeLe": "Corrected on {date}",
         "enseignant": "Teacher",
-        "seanceDu": "Session of {date}",
+        "seanceDu": "Session on {date}",
         "rubriqueTravail": "Work to prepare",
         "rubriqueObjectif": "Personal goal",
         "rubriqueSuite": "Decided next step",
@@ -6860,7 +6866,7 @@
         "actionRevocation": "Revocation",
         "actionAuto": "Automatic sharing",
         "parSysteme": "System",
-        "entete": "{eleve}, {classe}, session of {date}",
+        "entete": "{eleve}, {classe}, session on {date}",
         "enseignant": "Teacher",
         "miseAJour": "Updated on {date}",
         "fermer": "Close"
@@ -6881,6 +6887,9 @@
         "parHeure": "{montant} per hour taught",
         "changer": "Change the price",
         "changerIntro": "The new price applies from {mois}. A month already billed keeps its price, and the teacher's share follows the price of the month.",
+        "pageOuverte": "The family has a payment page open at the current price. The months they are paying for now keep that price.",
+        "changerIntroPremierMois": "The new price applies after the first month of classes. That first month keeps the current price, which the family has paid or is paying now. The teacher's share follows the price of the month.",
+        "prixApresPremierMois": "Price after the first month",
         "enregistrer": "Save the price",
         "rienAChanger": "Nothing has changed: choose another price.",
         "prixRefuse": "This price was not accepted. Nothing has changed.",
@@ -7870,7 +7879,7 @@
       "nomInconnu": "Name not available",
       "classeInconnue": "Class not available",
       "plage": "{entree} - {sortie}",
-      "ligne": "Visit {rang} of {date}, {tuteur} for {eleve}, {classe}, entry {entree}, exit {sortie}, length {duree}, {statut}",
+      "ligne": "Visit {rang} on {date}, {tuteur} for {eleve}, {classe}, entry {entree}, exit {sortie}, length {duree}, {statut}",
       "fuseau": "Times shown in this device's time (UTC{decalage}).",
       "indisponibleTitre": "Observation history unavailable",
       "indisponiblePhrase": "Reading observation visits is not open yet in the app.",
@@ -8072,7 +8081,7 @@
         "facPayee": "{montant} for {mois}, paid",
         "remise": "Discount in force",
         "prixSpecial": "Special price",
-        "prixSpecialAide": "Set a reduced price for this student. A reason and an end month are required.",
+        "prixSpecialAide": "Set what this student will pay each month. A reason and an end month are required.",
         "exonerer": "Exempt",
         "exonererAide": "Offer access: nothing to pay until the chosen month. Access closed for non-payment is restored right away.",
         "reporter": "Postpone",
@@ -8080,11 +8089,53 @@
         "demander": "Request now",
         "demanderAide": "Issues the month's invoice and notifies the family. Use it when payment must arrive before the first lesson.",
         "retirer": "Remove the discount",
-        "retirerAide": "The normal price applies again.",
+        "retirerAide": "The normal price applies again. You can then grant another price or free access.",
         "demandeTitre": "Payment requested",
         "demandePhrase": "The month's invoice is issued and the family is notified.",
         "rienTitre": "Nothing to pay",
         "rienPhrase": "No invoice remains to be paid this month.",
+        "aVerifier": {
+          "titre": "Payments to check",
+          "pastille": "To check",
+          "ouvert": "Payment {reference} to check since {depuis}: {recu} received; the amount due was {demande}.",
+          "ouvertSansSomme": "Payment {reference} to check since {depuis}: the amount received does not match the {demande} due.",
+          "essai": "Test payment, no real money.",
+          "traite": "Refunded so far: {rendu}. Added to the balance: {compte}. Left: {reste}.",
+          "traiteSansReste": "Refunded so far: {rendu}. Added to the balance: {compte}. Amount left unknown.",
+          "rendu": "Payment {reference} was refunded in full on {le}.",
+          "compte": "Payment {reference} was added to the balance by {par} on {le}.",
+          "compteSansNom": "Payment {reference} was added to the balance on {le}.",
+          "motif": "Payment {reference} was closed by {par} on {le}: {motif}",
+          "motifSansNom": "Payment {reference} was closed on {le}: {motif}",
+          "rouvert": "The bank turned down the refund on {le}.",
+          "conteste": "The family has been disputing this payment with its bank since {le} ({montant}).",
+          "contestePerdu": "Dispute lost on {le}: the bank took back {montant}. No balance was changed.",
+          "contesteGagne": "Dispute won on {le}.",
+          "enquete": "The bank has been asking about this payment since {le} ({montant}).",
+          "enqueteClose": "The bank's question was closed on {le}.",
+          "doublePossible": "Refunded in full, and {montant} was entered for this family without this payment's reference. Make sure it is not the same money, then close it.",
+          "double": "{montant} was added to the balance and also refunded. Correct the balance, then close it.",
+          "compter": "Add to the balance",
+          "compterAide": "Add what is left of this payment to the balance: {reste}.",
+          "reste": "Left of this payment",
+          "referencePaiement": "Payment reference",
+          "montantAide": "Filled in with what is left of this payment.",
+          "clore": "Close with a reason",
+          "cloreAide": "The month becomes due again. Nothing is refunded or added to the balance.",
+          "cloreAideDouble": "Say how it was settled. Nothing is refunded or added to the balance.",
+          "cloreFait": "This payment is closed.",
+          "demandePhrase": "A payment is being checked: the family has not been reminded.",
+          "refus": {
+            "droits": "Only the management can close this payment.",
+            "motif": "Write a reason, 5 to 500 characters long.",
+            "introuvable": "This payment no longer needs checking.",
+            "autreFamille": "This reference belongs to another family.",
+            "dejaVerifie": "This payment has already been checked.",
+            "autreDevise": "This payment came in another currency: refund it, then close it with a reason.",
+            "plusQueReste": "{reste} is left of this payment.",
+            "plusQueResteInconnu": "This is more than what is left of this payment. The management can see what is left in the student's file."
+          }
+        },
         "echecTitre": "Request not confirmed",
         "echecPhrase": "We could not confirm the request. This often comes from the connection. Check the invoice in Finance before trying again."
       }
@@ -8977,14 +9028,14 @@
         "classeInconnue": "Unnamed class",
         "enseignantInconnu": "Unnamed teacher",
         "cause": {
-          "politiqueSansTaux": "Session of {date}, former policy with no per-student rate: the management sets the amount.",
-          "echecTechnique": "Session of {date}, stopped by a technical failure: the teacher's presence is not measured.",
-          "dureeNonMesuree": "Session of {date}: the teacher's presence was not measured.",
-          "reglageDureeAbsent": "Session of {date}: a pay setting was missing when it ended.",
-          "tauxChangeAbsent": "Session of {date}: the exchange rate of its currency was missing.",
-          "dejaPayee": "Session of {date}, already paid: a line stayed open in this list. Reviewing it closes the line, without changing its pay.",
-          "fondsInsuffisants": "Session of {date}: {du} is due to {enseignant}, but the client funds committed and the free cash are not enough, {manque} is missing. Nothing is paid; the session has been waiting since {depuis}.",
-          "autre": "Session of {date}: its pay could not be calculated."
+          "politiqueSansTaux": "Session on {date}, former policy with no per-student rate: the management sets the amount.",
+          "echecTechnique": "Session on {date}, stopped by a technical failure: the teacher's presence is not measured.",
+          "dureeNonMesuree": "Session on {date}: the teacher's presence was not measured.",
+          "reglageDureeAbsent": "Session on {date}: a pay setting was missing when it ended.",
+          "tauxChangeAbsent": "Session on {date}: the exchange rate of its currency was missing.",
+          "dejaPayee": "Session on {date}, already paid: a line stayed open in this list. Reviewing it closes the line, without changing its pay.",
+          "fondsInsuffisants": "Session on {date}: {du} is due to {enseignant}, but the client funds committed and the free cash are not enough, {manque} is missing. Nothing is paid; the session has been waiting since {depuis}.",
+          "autre": "Session on {date}: its pay could not be calculated."
         },
         "presents(param=n)": {
           "one": "{n} student counted present out of {inscrits}.",
@@ -9225,7 +9276,7 @@
         "rembDejaRendu": "Already returned or in progress",
         "rembPaye": "Paid for this student",
         "rembReference": "Reference",
-        "rembPaiement": "Payment of {date}",
+        "rembPaiement": "Payment on {date}",
         "rembTitre": "Refund {prenom}",
         "rembourser": "Refund",
         "reessayer": "Try again",
@@ -9250,21 +9301,27 @@
       },
       "tarifs": {
         "titre": "Free access and special prices",
-        "phrase": "Free access (nothing to pay) or a special price (a discount or a price per month) is granted to a student until the month you choose, with its reason. Open a student in the list below, then \"Free access or special price\". The month's invoice takes it into account.",
+        "phrase": "Free access (nothing to pay) or a special price (a price per month or a percentage discount) is granted to a student until the month you choose, with its reason. Open a student in the list below, then \"Free access or special price\". The month's invoice takes it into account.",
         "vide": "No free access or special price for now.",
         "accorder": "Free access or special price",
         "feuilleTitre": "Free access or special price for {prenom}",
         "choixOffert": "Free access",
         "choixPrix": "Special price",
         "offertAide": "{prenom} has nothing to pay until the end of the chosen month. Their access opens right away.",
+        "dejaPhrase": "{prenom} already has this discount. Remove it before granting another one.",
         "reduction": "Discount (%)",
         "reductionAide": "A whole number from 1 to 99. The rest of the price is paid as usual.",
         "erreurReduction": "Enter a whole number from 1 to 99.",
-        "choixPourcentage": "As a percentage",
+        "choixPourcentage": "Percentage discount",
         "choixMontant": "Price per month",
         "montant": "Price per month, excluding taxes ({devise})",
         "montantAide": "The price the family pays each month, excluding taxes. It must be lower than the student's normal price.",
+        "deviseTitre": "We could not read the currency of the prices",
+        "devisePhrase": "This is often a connection problem. Try again, or choose \"Percentage discount\".",
         "erreurMontant": "Enter an amount greater than 0, for example 40 or 42.50.",
+        "apercuMontant": "{prenom} will pay {montant} per month, excluding taxes, until the end of {mois}.",
+        "apercuReduction": "{prenom} will pay {reste}% of their normal price until the end of {mois}.",
+        "apercuEntree": "The month they join their class may cost less: only the remaining sessions are charged.",
         "moisFin": "Until the end of",
         "raison": "Reason",
         "raisonAide": "It stays in the management's log.",
@@ -9274,7 +9331,7 @@
         "valeurPrix": "{pourcent}% off until the end of {mois}",
         "valeurMontant": "{montant} per month until the end of {mois}",
         "faitTitre": "Granted",
-        "faitPhrase": "{dePrenom}'s invoice takes it into account from this month.",
+        "faitPhrase": "{valeur}. An invoice already paid does not change. An unpaid invoice is reissued only if it goes down.",
         "refusTitre": "Nothing was granted",
         "refusDroits": "Only the management grants free access or a special price.",
         "refusInvalide": "A value was refused: check the discount, the month and the reason.",
@@ -9284,6 +9341,10 @@
         "inconnuPhrase": "We do not know whether it is recorded. Reopen the list before trying again.",
         "retirerTitre": "Remove for {prenom}",
         "retirerPhrase": "{dePrenom}'s next invoices will return to the normal price. Invoices already issued do not change.",
+        "gardePage": "A payment page is still open, so the old price applies this month.",
+        "gardePagePremierMois": "A payment page is still open, so the old price applies to the first month.",
+        "gardePaye": "We have already received a payment, so the old price applies this month.",
+        "gardePayePremierMois": "We have already received a payment, so the old price applies to the first month.",
         "retirer": "Remove",
         "retireTitre": "Removed",
         "reporterTitre": "Postpone {dePrenom}'s payment",
@@ -10521,8 +10582,8 @@
     "lieuQuestion": "Where are you?",
     "lieuRaison": "We only use it to show you schedules in your local time. We never ask for your exact location, and this answer does not leave your file.",
     "lieuSuggere": "Suggested from your device's time",
-    "niveauQuestion": "Where is {prenom} today?",
-    "niveauQuestionSoi": "Where are you today?",
+    "niveauQuestion": "What level is {prenom} at today?",
+    "niveauQuestionSoi": "What level are you at today?",
     "niveauRaison": "Your answer guides the first suggestions. It does not set the official level: the academy assigns it after a conversation with a teacher.",
     "niveauDebutLettres": "We start with the letters",
     "niveauLettresAvecAide": "Letters are recognised, reading needs help",
@@ -11034,7 +11095,7 @@
         "indisponiblePhrase": "Payment history, receipts and payment methods are not yet available in the app. No payment is asked of you here.",
         "aucunTitre": "No payment recorded",
         "aucunePhrase": "Payments recorded by the academy will appear here.",
-        "paiementDu": "Payment of {date}",
+        "paiementDu": "Payment on {date}",
         "justificatif": "Receipt to download",
         "statutConfirme": "Confirmed",
         "statutEnConfirmation": "Being confirmed",
@@ -11149,7 +11210,7 @@
       "videPhraseFoyer": "The past sessions of the student profiles will appear here.",
       "filtreVideTitre": "No session matches",
       "filtreVidePhrase": "Change the filters to find the other sessions.",
-      "ouvrir": "Session of {date}, {classe}, {etat}",
+      "ouvrir": "Session on {date}, {classe}, {etat}",
       "etatAvecMotif": "{etat}: {motif}"
     },
     "observations": {
@@ -11170,10 +11231,10 @@
       "nonRefermee": "Exit not recorded",
       "eleveInconnu": "Student",
       "tronquee": "Only the most recent visits are shown.",
-      "ouvrir": "Observations of {date}, {classe}, {etat}"
+      "ouvrir": "Observations on {date}, {classe}, {etat}"
     },
     "seance": {
-      "titreSansClasse": "Session of {date}",
+      "titreSansClasse": "Session on {date}",
       "blocSeance": "The session",
       "blocPresence": "{dePrenom}'s attendance",
       "date": "Date",
@@ -11196,7 +11257,7 @@
       "introuvablePhrase": "This session is not in your household's history."
     },
     "observation": {
-      "titreSansClasse": "Observations of {date}",
+      "titreSansClasse": "Observations on {date}",
       "blocResume": "Summary",
       "blocVisites": "Visits",
       "observateur": "Observer",
@@ -11307,7 +11368,7 @@
       "enseignantAffecte": "A teacher has been assigned to the class.",
       "demandeClose": "A time slot request has been closed.",
       "remplacementPropose": "A class replacement is being offered to you.",
-      "remplacementProposeQuand": "A class replacement is being offered to you for the session of {quand}.",
+      "remplacementProposeQuand": "A class replacement is being offered to you for the session on {quand}.",
       "remplacementPris": "A class replacement has been assigned.",
       "controleMissionAttribuee": "A review mission has been assigned to you.",
       "controleMissionNonControlee": "A review mission was left without a check.",
@@ -11317,6 +11378,8 @@
       "accesSuspenduPaiement": "Access is suspended: this month's payment has not been received.",
       "accesRetabliPaiement": "Access is restored: the payment has been received.",
       "paiementRecu": "The payment has been received. The balance is up to date.",
+      "paiementAVerifier": "Please don't pay again: we are checking the payment you made.",
+      "paiementVerifie": "We have finished checking your payment. Your balance is up to date.",
       "accesSuspenduRemboursement": "Access is suspended: a payment was refunded, the month is no longer paid.",
       "accesSuspenduLitige": "Access is suspended: a payment is disputed with the bank.",
       "remboursementEffectue": "A refund has been made. The balance is up to date.",
@@ -11332,10 +11395,10 @@
       "toutEstPretSoiIndividuel": "All set: your private lessons, your teacher and your first lesson are confirmed.",
       "toutEstPretPour": "All set for {prenom}: see the tracking of the request.",
       "enseignantAffecteClasse": "A class is entrusted to you.",
-      "remplacementPrisQuand": "The session of {quand} will be taken by a replacement teacher.",
+      "remplacementPrisQuand": "The session on {quand} will be taken by a replacement teacher.",
       "remplacementConfie": "A session is assigned to you as a replacement.",
-      "remplacementConfieQuand": "The session of {quand} is assigned to you as a replacement.",
-      "remplacementConfieMaintenant": "The session is assigned to you: enter the room now, the class is waiting for you.",
+      "remplacementConfieQuand": "The session on {quand} is assigned to you as a replacement.",
+      "remplacementConfieMaintenant": "The session is assigned to you: enter the room now, the lesson has started.",
       "classeCreee": "A class has just been created.",
       "classeCreeeSoi": "Your class is created. Its schedule is in the app.",
       "classeCreeeFoyer": "A class is created for a student in your household.",
@@ -11366,27 +11429,27 @@
       "changementHeureCoursPlusieurs": "your classes",
       "changementHeureCoursPlusieursFoyer": "the classes",
       "seanceAnnulee": "A session is cancelled.",
-      "seanceAnnuleeQuand": "The session of {quand} is cancelled.",
+      "seanceAnnuleeQuand": "The session on {quand} is cancelled.",
       "seanceDeplacee": "A session is moved.",
       "seanceDeplaceeQuand": "A session is moved to {quand}.",
       "enseignanteAbsente": "The teacher will be absent from a session. A replacement is being sought.",
-      "enseignanteAbsenteQuand": "The teacher will be absent from the session of {quand}. A replacement is being sought.",
+      "enseignanteAbsenteQuand": "The teacher will be absent from the session on {quand}. A replacement is being sought.",
       "remplacementAvertissement": "You are not in the room. Join quickly: otherwise you lose access to today's session.",
       "remplacementAvertissementMinutes(param=minutes)": {
         "one": "You are not in the room. Join within the minute: otherwise you lose access to today's session.",
         "other": "You are not in the room. Join within {minutes} minutes: otherwise you lose access to today's session."
       },
       "remplacementPreAlerte": "A replacement is being prepared: a teacher is not yet in their room. Declare yourself ready in Replacements.",
-      "remplacementInutile": "The replacement is no longer needed: the class teacher has arrived. Thank you for being ready.",
-      "titulaireEnRetard": "The class teacher is not in the room. The academy is looking for a replacement: stay in the room.",
-      "titulaireEnRetardDirection": "A class teacher is not in their room. A replacement is being sought: see the schedule.",
+      "remplacementInutile": "The replacement is no longer needed: the teacher has arrived. Thank you for being ready.",
+      "titulaireEnRetard": "The teacher is not in the room. The academy is looking for a replacement: stay in the room.",
+      "titulaireEnRetardDirection": "A teacher is not in their room. A replacement is being sought: see the schedule.",
       "remplacantArrive": "A replacement is arriving: stay in the room.",
       "classeSupprimee": "The class is closed.",
       "classeSupprimeeSoi": "Your class is closed.",
       "classeSupprimeeFoyer": "The class of a student in your household is closed.",
       "classeSupprimeeClasse": "One of your classes is closed.",
       "seanceTerminee": "A session has ended.",
-      "seanceTermineeDe": "The session {deClasse} of {quand} has ended.",
+      "seanceTermineeDe": "The session {deClasse} on {quand} has ended.",
       "seanceTermineeTravail": "Work to prepare: {travail}",
       "seanceTermineeAucunTravail": "No work to prepare.",
       "seanceTermineePresents(plural, param=n)": {
@@ -12137,7 +12200,7 @@
       "revenusLecteur": "See your estimated income for the month",
       "coursAnnule": "The {heure} class is cancelled.",
       "rapportsTitre": "Pending reports",
-      "rapportLigne": "Class of {jour} at {heure}",
+      "rapportLigne": "Class on {jour} at {heure}",
       "rapportAttente": "To submit for {heures} h",
       "rapportRetard": "Late by {heures} h",
       "enAttenteTitre": "Waiting students",
@@ -12152,7 +12215,7 @@
       "aTerminerAide": "The handover notebook helps your students and lets you adjust the next class.",
       "rappelCahier": "Handover notebooks are waiting to be finished",
       "cahierLigne": "Handover notebook {classe}",
-      "cahierDetail": "Session of {jour} {mois} {numero} at {heure}",
+      "cahierDetail": "Session on {jour}, {mois} {numero} at {heure}",
       "alertesUtiles": "Useful alerts",
       "avantDeRentrer": "Before you enter",
       "cePrevu": "What is planned",
@@ -12182,7 +12245,7 @@
       "voirClasseLecteur": "See class {classe}",
       "aucuneSeance": "No upcoming session",
       "aucuneSeanceDetail": "Your next sessions will appear here.",
-      "date": "{jour} {mois} {numero}",
+      "date": "{jour}, {mois} {numero}",
       "absence": {
         "ouvrir": "Report my absence",
         "ouvrirContexte": "A replacement will be sought for your students.",
@@ -12559,7 +12622,7 @@
       "plageEngagee": "Class already committed on {heures}",
       "ajouterPlage": "Add a slot",
       "feuilleAjouterTitre": "New availability slot",
-      "feuilleModifierTitre": "Edit the slot of {jour}",
+      "feuilleModifierTitre": "Edit the {jour} slot",
       "feuilleContexte": "Choose one or more days, then the start time and the end time. A class can start at every whole hour of the slot.",
       "raccourcis": "Shortcuts",
       "raccourciSoiree": "Evening 5 pm-11 pm",
@@ -14064,7 +14127,7 @@
       "paiementEchecTitre": "The payment was not confirmed.",
       "paiementEchecPhrase": "Check before trying again.",
       "paiementIndisponibleTitre": "Payment not available yet",
-      "paiementIndisponiblePhrase": "No payment was made. Online payment is not yet open in the app.",
+      "paiementIndisponiblePhrase": "Online payment is not yet open in the app.",
       "formules": {
         "trimestriel": "{montant} for 3 months, paid in advance",
         "annuel": "{montant} for 12 months, paid in advance"
@@ -14075,8 +14138,17 @@
       "fraisDusRetenus": "Fees owed selected: {montant}",
       "fraisDusAnnuler": "Do not settle the fees owed",
       "montantChangeTitre": "The amount has changed",
-      "montantChangePhrase": "An invoice or a month changed since you checked. Nothing was paid. Check again before paying.",
+      "montantChangePhrase": "An invoice or a month changed since you checked, or has just been paid. Check again before paying.",
       "montantChangeAction": "Check again",
+      "montantChangeAJour": "Here is the current amount.",
+      "refusTitre": "This amount cannot be paid right now.",
+      "refusPhrase": "If this continues, write to the management: they will look into it.",
+      "refusSessionTitre": "Your session has expired.",
+      "refusSessionPhrase": "Sign in again, then check the amount before paying.",
+      "refusTitulaireTitre": "This account cannot pay for the household.",
+      "refusTitulairePhrase": "Only the account holder of the household can pay.",
+      "repriseRefusee": "No new payment was opened. Check where this one stands before you pay again.",
+      "repriseSession": "Sign in again, then come back here to see where this payment stands.",
       "explication": {
         "libelleDette": "{montant}: what is due",
         "libelleMois(plural, param=n)": {
@@ -14104,6 +14176,7 @@
           },
           "moisSansDate": "You pay one month, {montant}. It counts from the start of your classes.",
           "aucunCreneau": "No payment is possible yet. Choose a time slot first, then you can pay.",
+          "rienAPayer": "Nothing to pay for now.",
           "avantPremierMois": "Before classes start, only one month can be paid.",
           "limiteBourse": "Your special rate ends in {mois}: you can pay up to {mois}, but not beyond.",
           "limiteAccesOffert": "Your access is free until {mois}: there is nothing to pay until then."
@@ -14202,12 +14275,19 @@
       "ajouter": "Add {prenom} to the payment",
       "regularisationDe": "{prenom}: {message}",
       "commandeRendue": "The payment has been sent. Do not pay a second time: follow its status.",
+      "aVerifier": {
+        "pastille": "Being checked",
+        "somme": "We received {recu}; the amount due was {demande}. Please don't pay again: we are looking into it.",
+        "reference": "Reference {reference} · since {date}",
+        "fraisTitre": "Your family's fees",
+        "fraisPhrase": "These fees are part of a payment we are checking."
+      },
       "suivrePaiement": "Follow the payment",
       "resultat": {
         "formulaireTitre": "Pay here, without leaving the app",
         "formulairePhrase": "Enter your payment details below. Balances only change after the payment is confirmed.",
         "formulaireEchecTitre": "The payment form did not appear.",
-        "formulaireEchecPhrase": "Try again in a moment. Nothing was paid through this form.",
+        "formulaireEchecPhrase": "Try again in a moment.",
         "formulaireSansPayer": "Back to balances without paying",
         "preparationTitre": "Payment being prepared",
         "preparationPhrase": "Check the breakdown before paying.",
@@ -14215,6 +14295,7 @@
         "attentePhrase": "The payment provider has not confirmed yet. Balances only change after its confirmation.",
         "attenteBandeauTitre": "Do not pay a second time.",
         "attenteBandeauPhrase": "This payment may have already gone through. Reload in a few moments to see its status.",
+        "envoyePhrase": "Your payment has been sent. This page updates by itself as soon as it is confirmed.",
         "confirmeTitre": "Payment confirmed",
         "confirmePhrase": "The payment is confirmed. Balances are about to be updated.",
         "allocationPhrase": "Updating balances...",
@@ -14234,6 +14315,8 @@
         "echecMotif": "Reason",
         "reessayer": "Try again",
         "changerMoyen": "Change payment method",
+        "aVerifierTitre": "Your payment is being checked",
+        "aVerifierPhrase": "Do not pay a second time: the management is checking this payment.",
         "annuleTitre": "Payment cancelled",
         "annulePhrase": "The payment was cancelled before its confirmation. Nothing was paid. You can start again with the same selection.",
         "perimeTitre": "This payment did not go through",
@@ -14243,15 +14326,13 @@
         "horsLigne": "The status shown may have changed since: reload as soon as reading is possible again.",
         "videTitre": "No payment to follow",
         "videPhrase": "This address does not designate any order. Go back to the household payments to find your top-ups.",
-        "indisponibleTitre": "Payment tracking not available yet",
-        "indisponiblePhrase": "Payment status is not yet available in the app. No payment was made here.",
         "lectureEchecTitre": "The payment status could not be loaded.",
         "lectureEchecPhrase": "The payment is not cancelled for that. Do not pay a second time: try loading again."
       },
       "source": {
         "motifs": {
           "paiementRefuse": "The payment was refused by the bank or the card. Nothing was charged.",
-          "montantIncoherent": "The amount received does not match the amount requested. Nothing was recorded: the management checks with the provider.",
+          "montantIncoherent": "The amount received does not match the amount requested.",
           "sessionExpiree": "The payment page expired before payment. Nothing was charged."
         }
       }
@@ -14259,6 +14340,7 @@
     "paiements": {
       "beneficiaires": "Beneficiaries",
       "recharger": "Pay",
+      "rechargerMois": "Pay the {mois} fee",
       "recapitulatif": "Household summary: {valeur}. Each balance stays that of its beneficiary.",
       "bientotEpuise": "Almost used up",
       "inactif": "Inactive",
@@ -17464,7 +17546,7 @@
     "titre": "Legal information",
     "intro": "The texts that govern the service. They can be read without an account.",
     "traduction": "This translation is provided for convenience. In case of discrepancy, the French version prevails.",
-    "version": "Version {version}, text of {date}",
+    "version": "Version {version}, text dated {date}",
     "contact": "For any question, write to {contact}.",
     "lire": "Read",
     "coord": {
@@ -17613,7 +17695,7 @@
       "s3": {
         "titre": "3. Absences and cancelled sessions",
         "blocs": [
-          "A missed place is not refunded: it is reserved for the student in a fixed Class.",
+          "A missed session is not refunded, because the student's place in the Class stays reserved.",
           "If the Academy or the Teacher cancels a session, it is moved to another date; once the withdrawal period is over, it is not refunded. If the family chooses to stop before that date, the session is neither moved nor refunded.",
           "If the Class does not open, or if you withdraw your request before the first lesson, we refund the first month in full."
         ]
@@ -18406,7 +18488,7 @@
     },
     "notifications": {
       "seanceReportee": "A session did not take place: it is postponed. New date to come.",
-      "seanceReporteeQuand": "The session of {quand} did not take place: it is postponed. New date to come."
+      "seanceReporteeQuand": "The session on {quand} did not take place: it is postponed. New date to come."
     },
     "salle": {
       "reporteeTitre": "Session postponed",
@@ -18414,28 +18496,28 @@
     },
     "planning": {
       "section": "Postponed sessions",
-      "intro": "No teacher joined the room in time. Set the new date of each session: it will be held with the class teacher.",
-      "ligne": "Postponed session of class {classe}",
+      "intro": "No teacher joined the room in time. Set the new date of each session: it will be held with the usual teacher.",
+      "ligne": "Postponed session: {classe}",
       "ligneQuand": "Planned for {quand}",
       "fixer": "Set the new date",
       "erreurLecture": "The postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment.",
       "feuilleTitre": "Set the new date",
-      "feuilleSeance": "Class {classe}, session planned for {quand}",
-      "feuilleContexte": "The new session is held with {enseignant}, the class teacher, and lasts {minutes} minutes, like the postponed session. The class is notified of the new date.",
-      "feuilleContexteSansNom": "The new session is held with the class teacher and lasts {minutes} minutes, like the postponed session. The class is notified of the new date.",
+      "feuilleSeance": "{classe}, session planned for {quand}",
+      "feuilleContexte": "The new session is held with {enseignant}, the usual teacher, and lasts {minutes}\u00a0minutes, like the postponed session. The new date is announced as soon as you set it.",
+      "feuilleContexteSansNom": "The new session is held with the usual teacher and lasts {minutes}\u00a0minutes, like the postponed session. The new date is announced as soon as you set it.",
       "jour": "Day of the new session",
       "heure": "Time",
       "quand": "{jour} at {heure}",
       "choixManquant": "Choose the day and time of the new session.",
       "confirmer": "Set this date",
       "horsLigne": "No connection: the date will be set once the device is reconnected.",
-      "fixee": "New date set: {quand}. The class is notified.",
+      "fixee": "New date set and announced: {quand}.",
       "refusChevauchement": "The date is not set: the teacher already has a session at that time. Choose another time or day.",
-      "refusChevauchementNomme": "The date is not set: the teacher already has a session of class {classe} on {quand}. Choose another time or day.",
+      "refusChevauchementNomme": "The date is not set: the teacher already has a session ({classe}) on {quand}. Choose another time or day.",
       "refusChevauchementDate": "The date is not set: the teacher already has a session on {quand}. Choose another time or day.",
       "refusDatePassee": "The date is not set: that time has already passed. Choose an upcoming day and time.",
       "refusDejaFixee": "The new date for this session is already set, perhaps from another device. Close this window: the session is in the schedule.",
-      "refusClasseClose": "The date is not set: the class is closed. No session can be planned in it any more.",
+      "refusClasseClose": "The date is not set: these lessons have ended. No session can be planned any more.",
       "refusNonAutorisee": "The date is not set: this account cannot set a date. Sign in with a management account.",
       "erreur": "The date is not confirmed: the request may not have reached Rewayah. Try again in a moment."
     }
@@ -18470,6 +18552,8 @@
   "payUx": {
     "repriseTitre": "Did you leave the form without paying?",
     "reprisePhrase": "Resume the payment: a new form opens. If the payment already went through, nothing is paid twice; reload to see its status.",
+    "repriseIncertaineTitre": "We don't know yet whether your payment went through.",
+    "repriseIncertainePhrase": "Reload first to see its status. If it did not go through, you can resume it: nothing is paid twice.",
     "reprendre": "Resume payment",
     "rassurance": "Payment is processed by Stripe. Your card details go directly to Stripe: Rewayah Academy does not see them and does not keep them.",
     "precedentOuvertTitre": "The payment started earlier could not be closed",
@@ -18477,9 +18561,9 @@
     "payer": "Pay",
     "ouCarte": "Or pay by card",
     "enCours": "Payment in progress",
-    "refus": "The payment did not go through: some card information is probably incomplete or refused. Check it, then press \"Pay\" again. Nothing was paid.",
+    "refus": "The payment did not go through: some card information is probably incomplete or refused. Check it, then press \"Pay\" again.",
     "total": "Total to pay",
-    "envoiImpossible": "The payment could not be sent. Nothing was paid. Press \"Pay\" again; if it keeps happening, reload the page or write to the management."
+    "envoiImpossible": "The payment could not be sent. Press \"Pay\" again; if it keeps happening, reload the page or write to the management."
   },
   "cahierC1": {
     "onReprendPage": "We pick up again at page {page}"
@@ -19736,14 +19820,14 @@
         "quandLocal": "{local} ({mecque}, Makkah time)",
         "quandMecque": "{jour} at {heure}, Makkah time",
         "annoncee": {
-          "une": "The academy is closed from {du} to {au}. The session of {quand} will not take place.",
-          "plusieurs": "The academy is closed from {du} to {au}. Sessions that will not take place: {n}, including the one of {quand}."
+          "une": "The academy is closed from {du} to {au}. The session on {quand} will not take place.",
+          "plusieurs": "The academy is closed from {du} to {au}. Sessions that will not take place: {n}, including the one on {quand}."
         },
         "levee": {
-          "une": "The academy's closure is removed. The session of {quand} is restored.",
-          "plusieurs": "The academy's closure is removed. Sessions restored: {n}, including the one of {quand}.",
-          "abandonUne": "The academy's closure is removed, but the session of {quand} will not take place.",
-          "abandonPlusieurs": "The academy's closure is removed, but some sessions will not take place: {n}, including the one of {quand}.",
+          "une": "The academy's closure is removed. The session on {quand} is restored.",
+          "plusieurs": "The academy's closure is removed. Sessions restored: {n}, including the one on {quand}.",
+          "abandonUne": "The academy's closure is removed, but the session on {quand} will not take place.",
+          "abandonPlusieurs": "The academy's closure is removed, but some sessions will not take place: {n}, including the one on {quand}.",
           "mixte": "The academy's closure is removed. Sessions restored: {retablies}. Sessions that will not take place: {abandonnees}. Open the class to see them."
         }
       },
@@ -19921,6 +20005,7 @@
     "prixAccordePuis": "Your price until the end of {mois}. After that, the standard price: {prix} a month.",
     "prixOffertPuis": "Nothing to pay until the end of {mois}. After that, the standard price: {prix} a month.",
     "prixChange": "The price has changed: {prix} a month. Check it, then resend.",
+    "accordRaccourci": "Your price now runs until the end of {mois}. Check it, then resend.",
     "offreChangee": "The private lessons have changed since you read them. Check them again, then resend.",
     "memeEnseignant": "The same teacher every session",
     "individuel": "Private lessons",
@@ -20055,8 +20140,8 @@
     },
     "niveau": {
       "dit": "Answer as accurately as you can: a teacher will check during the first session.",
-      "titreMoi": "Where are you today?",
-      "titre": "Where is {prenom} today?",
+      "titreMoi": "What level are you at today?",
+      "titre": "What level is {prenom} at today?",
       "moi": {
         "debut": "I am starting with the letters",
         "aide": "I recognise the letters",
@@ -23378,7 +23463,7 @@
     "ecrireLecteur": "Write the end-of-session check of class {classe}",
     "ecrire": "Write the end-of-session check",
     "titre": "End-of-session check",
-    "sousTitre": "{classe}, session of {jour} {numero} {mois}",
+    "sousTitre": "{classe}, session on {jour}, {mois} {numero}",
     "intro": "Every student present is marked “Followed”. Tap only those who “Need reinforcing”.",
     "paieAttend": "As long as this check is missing, the month's pay waits. It takes less than 20 seconds.",
     "arretTitre": "Where the class stopped",
@@ -23452,13 +23537,13 @@
     },
     "ecritTitre": "Written to the class",
     "titre": "Session history",
-    "aRenforcerDepuis": "Needs reinforcing since the class of {mois} {numero}",
+    "aRenforcerDepuis": "Needs reinforcing since the class on {mois} {numero}",
     "rienARenforcer": "Nothing to reinforce",
     "acquisCompte": "“Acquired” observations at this stage: {n}",
-    "travailCible": "Before the next class: review what was studied in the class of {mois} {numero}.",
+    "travailCible": "Before the next class: review what was studied in the class on {mois} {numero}.",
     "travailRelire": "Before the next class: reread what was studied.",
     "deuxDeSuite": "“Needs reinforcing” at two end-of-session checks in a row.",
-    "date": "{jour} {mois} {numero}",
+    "date": "{jour}, {mois} {numero}",
     "inconnu": "Attendance not known yet",
     "sansPoint": "End-of-session check not done yet",
     "arret": "The class stopped at page {page}",
@@ -23478,6 +23563,14 @@
       "souciTaches": "An automatic task of the app has been failing for an hour (emails, alerts or announcements). To be checked today.",
       "souciCourriels": "Emails that are not going out: {nombre}. To be checked today.",
       "souciPaiements": "A payment announced by Stripe could not be linked to a family. Check it in Stripe and in Finance.",
+      "souciVerification": {
+        "aVerifier": "A payment came in for the wrong amount. Check it in the file.",
+        "aVerifierComptable": "A payment came in for the wrong amount. The management is checking it.",
+        "renduEtCompte": "A payment was both added to the balance and refunded. Check it in the file.",
+        "renduEtCompteComptable": "A payment was both added to the balance and refunded. The management is checking it.",
+        "renduPeutEtreCompte": "A payment was refunded, and the same amount was also entered for this family. Check it in the file.",
+        "renduPeutEtreCompteComptable": "A payment was refunded, and the same amount was also entered for this family. The management is checking it."
+      },
       "souciNotifications": "Notifications that could not be written since yesterday: {nombre}. To be checked today.",
       "souciVisio": "This month's lessons have already used {nombre}% of the video minutes in the plan. Once the plan runs out, nobody can enter a class: check it."
     }
@@ -23536,7 +23629,7 @@
       "entete": "Student sheet",
       "situationAu": "Status on {date}",
       "date": "{jour} {mois} {annee}",
-      "dateSeance": "{jour} {numero} {mois}",
+      "dateSeance": "{jour}, {mois} {numero}",
       "age": "{n} years old",
       "situations": {
         "enClasse": "In class",
@@ -23598,6 +23691,54 @@
     },
     "ligne": "Student sheet",
     "ligneDetail": "Timetable, level, attendance and payment, to print, download or send."
+  },
+  "cartesEleve": {
+    "dansMinutes(param=n)": {
+      "one": "in {n} min",
+      "other": "in {n} min"
+    },
+    "dansHeures": "in {heures} h {minutes}",
+    "dansJours(param=n)": {
+      "one": "in {n} day",
+      "other": "in {n} days"
+    },
+    "demainA": "Tomorrow at {heure}",
+    "jourA": "{jour} at {heure}",
+    "aLaMecque": "{heure} in Makkah",
+    "onReprend": "Picking up at",
+    "page": "Page {page}",
+    "ouvrirPage": "Open the page",
+    "ouvrirPageLecteur": "Open the Quran at page {page}",
+    "avantLeCours": "{intention} before class",
+    "ensemble": "{intention} together before class",
+    "reviser": "Review",
+    "derniereFois": "Last time, {jour}",
+    "aSuivi": "{prenom} followed the lesson",
+    "revoirVu": "Go over what was covered",
+    "voir": "View",
+    "voirLecteur": "View the last session",
+    "premierCours": "Your first class",
+    "premiereEtape": "You start with the step “{etape}”.",
+    "votreChemin": "Your journey",
+    "cheminDe": "{dePrenom}'s journey",
+    "tonChemin": "Your journey",
+    "sourates": "The {total} surahs",
+    "sur": "of {total}",
+    "validees(param=n)": {
+      "one": "{n} surah completed",
+      "other": "{n} surahs completed"
+    },
+    "prochaine": "Next: {sourate}",
+    "etapeSur": "Step {n} of {total}",
+    "ensuite": "Then: {etape}",
+    "tesSourates": "Your surahs",
+    "tuAsValide(param=n)": {
+      "one": "You have completed {n} surah",
+      "other": "You have completed {n} surahs"
+    },
+    "laProchaine": "Up next",
+    "ouvrir": "Open",
+    "ouvrirSourate": "Open the Quran at surah {sourate}"
   },
   "carteMembre": {
     "ligne": "My documents",
@@ -23820,8 +23961,8 @@
     "famille": {
       "titre": "Session postponed · New date to come",
       "titreFixee": "Session postponed · New date set",
-      "aVenir": "The session of {quand} did not take place: no teacher joined the room in time. The new date will be written here as soon as it is set.",
-      "fixee": "The session of {quand} did not take place. It will take place on {nouvelle}, with the class teacher: date set by {qui} on {le}.",
+      "aVenir": "The session on {quand} did not take place: no teacher joined the room in time. The new date will be written here as soon as it is set.",
+      "fixee": "The session on {quand} did not take place. It will take place on {nouvelle}, with the usual teacher: date set by {qui} on {le}.",
       "quiEnseignant": "the teacher",
       "quiDirection": "the management",
       "quiApplication": "the app",
@@ -23830,9 +23971,9 @@
     "enseignant": {
       "titre": "Session postponed · New date to come",
       "proposee": "Proposed date: {quand}.",
-      "echeance": "If we don't hear from you, the app will confirm it on {quand}.",
+      "echeance": "Confirm it or choose another one before {quand}: nothing is announced until you do.",
       "sansProposition": "No free time was found for you and your students in the next four weeks: choose the new date.",
-      "relance": "The app found no free time: the management is notified. You can still set the date yourself.",
+      "relance": "The new date is still not set: the management has been told, and you can still set it yourself.",
       "suite(plural, param=n)": {
         "one": "See the other session",
         "other": "See the {n} others"
@@ -23841,24 +23982,26 @@
       "autre": "Choose another date",
       "choisir": "Choose the new date",
       "horsLigne": "No connection: reconnect the device to set the new date.",
-      "fixee": "New date set by you: {quand}. The class is notified.",
-      "feuilleContexte": "The new session is held with you and lasts {minutes}\u00a0minutes, like the postponed session. The class is notified of the new date.",
-      "preavis": "Choose a time at least {heures}\u00a0hours from now: the class must be notified in time.",
-      "refusTropProche": "The date is not set: that time is too close. Choose one at least {heures}\u00a0hours from now, so the class is notified in time.",
-      "refusTropProcheSansHeures": "The date is not set: that time is too close to notify the class in time. Choose a later day.",
-      "refusNonAutorise": "The date is not set: you no longer teach this class. The management will set the new date.",
+      "fixee": "New date set by you and announced: {quand}.",
+      "feuilleContexte": "The new session is held with you and lasts {minutes}\u00a0minutes, like the postponed session. The new date is announced as soon as you set it.",
+      "preavis": "Choose a time at least {heures}\u00a0hours from now: students and families must be told in time.",
+      "refusTropProche": "The date is not set: that time is too close. Choose one at least {heures}\u00a0hours from now, so that students and families are told in time.",
+      "refusTropProcheSansHeures": "The date is not set: that time is too close to tell students and families in time. Choose a later day.",
+      "refusNonAutorise": "The date is not set: you no longer teach these lessons. The management will set the new date.",
       "erreurLecture": "Your postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment."
     },
     "planning": {
-      "proposee": "The app will set {quand} if nobody does it before {echeance}.",
+      "proposee": "Proposed date: {quand}. The teacher has until {echeance} to confirm it. Nothing has been announced yet.",
       "proposeeSansEcheance": "Proposed date: {quand}.",
-      "relance": "The app found no free time: set the date yourself."
+      "relance": "The new date was not set in time: set it now. Nothing has been announced yet."
     },
     "notifications": {
       "fixee": "Postponed session: the new date is set.",
       "fixeeQuand": "Postponed session: the new date is set for {quand}.",
-      "sansDate": "A postponed session is waiting for its new date: no free time found. Set it in the schedule.",
-      "sansDateClasse": "The postponed session of class {classe} is waiting for its new date: no free time found. Set it in the schedule.",
+      "sansDate": "A postponed session still has no new date: set it in the schedule.",
+      "sansDateClasse": "{classe}: the postponed session still has no new date. Set it in the schedule.",
+      "sansDateEnseignant": "Your postponed session still has no new date: set it from Today.",
+      "sansDateEnseignantClasse": "{classe}: your postponed session still has no new date. Set it from Today.",
       "titulaireEnRetardFoyer": "The teacher is not in the room yet: a replacement is being sought.",
       "remplacantArriveFoyer": "A replacement is arriving to give the lesson."
     }
@@ -24511,5 +24654,56 @@
     "fille": "A girl",
     "homme": "A man",
     "femme": "A woman"
+  },
+  "programmeBases": {
+    "niveau": "The basics",
+    "bases1": {
+      "nom": "The letters",
+      "description": "The letters of the alphabet, alone and within a word.",
+      "objectifs": [
+        "Recognises every letter in any order",
+        "Pronounces each letter from its point of articulation",
+        "Tells apart letters that look alike",
+        "Recognises a letter at the start, in the middle and at the end of a word"
+      ],
+      "matierePrincipale": "The Rewayah reading book: the letters"
+    },
+    "bases2": {
+      "nom": "Reading with vowels",
+      "description": "Up to the shadda.",
+      "objectifs": [
+        "Reads a letter with each of the three short vowels",
+        "Reads long vowels and the sukun",
+        "Reads the tanwin",
+        "Reads the shadda",
+        "Reads a word of several syllables without spelling it out"
+      ],
+      "matierePrincipale": "The Rewayah reading book: the vowels, up to the shadda"
+    },
+    "bases3": {
+      "nom": "Reading in the Quran",
+      "description": "The end of the book, then the Mushaf.",
+      "objectifs": [
+        "Reads the last pages of the book without spelling out",
+        "Reads a page of the Mushaf, following its signs",
+        "Reads at a steady pace, without going back"
+      ],
+      "matierePrincipale": "The end of the reading book, then the Mushaf",
+      "matiereSecondaireEnfant": "Al-Fatiha, then An-Nas, Al-Falaq and Al-Ikhlas, then the words of the prayer and the ablutions, then the other supplications",
+      "matiereSecondaire": "Al-Fatiha from the first week, then An-Nas, Al-Falaq and Al-Ikhlas, then the words of the prayer and the ablutions, then the other supplications"
+    },
+    "bases4": {
+      "nom": "The short surahs, from Al-Masad to Az-Zalzalah",
+      "description": "The 13 surahs, from Al-Masad (111) to Az-Zalzalah (99); the 17 surahs of the basics count at every stage.",
+      "objectifs": [
+        "Recites each surah of this stage from memory, without a wrong word",
+        "Recites with the right vowels and long letters",
+        "Stops at the end of each verse",
+        "Keeps the surahs already learned"
+      ],
+      "matierePrincipale": "The Quran: the short surahs, from Al-Masad to Az-Zalzalah",
+      "matiereSecondaireEnfant": "The surahs already started (An-Nas, Al-Falaq, Al-Ikhlas), then the words of the prayer and the ablutions, then supplications; with reading revision and adab",
+      "matiereSecondaire": "The words of the prayer and the ablutions until they are confirmed, then reading revision, supplications and adab"
+    }
   }
 }

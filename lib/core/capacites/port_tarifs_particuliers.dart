@@ -23,6 +23,20 @@ enum NatureTarif {
   prixSpecial,
 }
 
+/// Ce que la famille garde de l'ancien prix quand la direction retire la remise,
+/// avant la facture du mois : la page de paiement ouverte, ou l'argent deja recu.
+@immutable
+class PrixGarde {
+  /// Cree la valeur.
+  const PrixGarde({required this.pageOuverte, required this.premierMois});
+
+  /// Vrai : une page de paiement est ouverte ; faux : le paiement est recu.
+  final bool pageOuverte;
+
+  /// Vrai : l'eleve n'a pas commence, c'est son premier mois.
+  final bool premierMois;
+}
+
 /// Une remise active d'un eleve.
 @immutable
 class TarifParticulier {
@@ -37,6 +51,7 @@ class TarifParticulier {
     this.montantMensuel,
     this.nom,
     this.matricule,
+    this.prixGarde,
   });
 
   /// L'eleve.
@@ -66,6 +81,10 @@ class TarifParticulier {
 
   /// La raison saisie par la direction.
   final String motif;
+
+  /// L'ancien prix garde si on retire la remise ; nul : rien n'est garde, ou
+  /// le serveur ne le dit pas encore.
+  final PrixGarde? prixGarde;
 }
 
 /// Pourquoi le serveur a refuse : rien n'a ete enregistre.
@@ -103,8 +122,9 @@ abstract interface class PortTarifsParticuliers {
   /// Accorde a [profilId] un acces offert ([pourMille] et [montant]
   /// ignores) ou un prix special (exactement un de [pourMille], de 1 a 999,
   /// et [montant], le prix du mois hors taxes) jusqu'a [moisFin], pour
-  /// [motif].
-  Future<void> accorder({
+  /// [motif]. Rend la remise telle que le serveur l'a enregistree, ou `null`
+  /// quand sa reponse ne la dit pas.
+  Future<TarifParticulier?> accorder({
     required String profilId,
     required NatureTarif nature,
     required DateTime moisFin,
@@ -129,14 +149,14 @@ class TarifsParticuliersIndisponibles implements PortTarifsParticuliers {
       );
 
   @override
-  Future<void> accorder({
+  Future<TarifParticulier?> accorder({
     required String profilId,
     required NatureTarif nature,
     required DateTime moisFin,
     required String motif,
     int? pourMille,
     Montant? montant,
-  }) => Future<void>.error(const CapaciteIndisponible('FAC-E-01'));
+  }) => Future<TarifParticulier?>.error(const CapaciteIndisponible('FAC-E-01'));
 
   @override
   Future<void> retirer({required String profilId, required String motif}) =>

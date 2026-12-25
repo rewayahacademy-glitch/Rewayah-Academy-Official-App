@@ -77,27 +77,27 @@ export const TEXTES: Record<string, Ligne> = {
   // commence ; « remplacant » : elle est a venir) ; l'equipe garde la phrase generale.
   remplacement_pris: {
     fr: (p) => p === 'remplacant_maintenant'
-      ? 'La séance vous est confiée : entrez dans la salle maintenant, la classe vous attend.'
+      ? 'La séance vous est confiée : entrez dans la salle maintenant, le cours a commencé.'
       : p === 'remplacant'
         ? 'Une séance vous est confiée en remplacement : consultez votre journée dans l\'application.'
         : 'Le remplacement est attribué : consultez votre journée dans l\'application.',
     ar: (p) => p === 'remplacant_maintenant'
-      ? 'أُسندت إليكم الحصة: ادخلوا القاعة الآن، الفصل بانتظاركم.'
+      ? 'أُسندت إليكم الحصة: ادخلوا القاعة الآن، فقد بدأ الدرس.'
       : p === 'remplacant'
         ? 'أُسندت إليكم حصة تعويض: اطّلعوا على يومكم في التطبيق.'
         : 'أُسند التعويض: اطّلعوا على يومكم في التطبيق.',
     en: (p) => p === 'remplacant_maintenant'
-      ? 'The session is assigned to you: enter the room now, the class is waiting for you.'
+      ? 'The session is assigned to you: enter the room now, the lesson has started.'
       : p === 'remplacant'
       ? 'A session is assigned to you as a replacement: see your day in the app.'
       : 'The replacement is assigned: see your day in the app.',
     es: (p) => p === 'remplacant_maintenant'
-      ? 'Se le confía la sesión: entre en la sala ahora, la clase le espera.'
+      ? 'Se le confía la sesión: entre en la sala ahora, la sesión ya ha empezado.'
       : p === 'remplacant'
       ? 'Se le confía una sesión como sustituto: consulte su jornada en la aplicación.'
       : 'La sustitución ha sido asignada: consulte su jornada en la aplicación.',
     pt: (p) => p === 'remplacant_maintenant'
-      ? 'A sessão é-lhe confiada: entre na sala agora, a turma está à espera.'
+      ? 'A sessão é-lhe confiada: entre na sala agora, a sessão já começou.'
       : p === 'remplacant'
       ? 'É-lhe confiada uma sessão como substituto: consulte o seu dia na aplicação.'
       : 'A substituição foi atribuída: consulte o seu dia na aplicação.',
@@ -224,13 +224,24 @@ export const TEXTES: Record<string, Ligne> = {
     es: 'La sesión aplazada ya tiene nueva fecha: consúltela en la aplicación.',
     pt: 'A sessão adiada já tem nova data: consulte-a na aplicação.',
   },
-  // H18 : la direction relancee, une seule fois, quand l'application n'a pas pu fixer la nouvelle date.
+  // Directeur, 25/12/2026 : personne n'a fixe la nouvelle date a temps. L'enseignant de la classe et la direction sont
+  // relances, une seule fois ; l'application ne fixe jamais la date elle-meme, et la famille ne recoit rien.
   seance_reportee_sans_date: {
-    fr: 'Une séance reportée attend sa nouvelle date : fixez-la dans le planning.',
-    ar: 'حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.',
-    en: 'A postponed session is waiting for its new date: set it in the schedule.',
-    es: 'Una sesión aplazada espera su nueva fecha: fíjela en el calendario.',
-    pt: 'Uma sessão adiada aguarda a nova data: defina-a no calendário.',
+    fr: (p) => p === 'classe'
+      ? 'Votre séance reportée attend toujours sa nouvelle date : fixez-la dans l\'application.'
+      : 'Une séance reportée attend toujours sa nouvelle date : fixez-la dans le planning.',
+    ar: (p) => p === 'classe'
+      ? 'ما زالت حصتكم المؤجّلة تنتظر موعدها الجديد: حدّدوه في التطبيق.'
+      : 'ما زالت حصة مؤجّلة تنتظر موعدها الجديد: حدّدوه في الجدول.',
+    en: (p) => p === 'classe'
+      ? 'Your postponed session still has no new date: set it in the app.'
+      : 'A postponed session still has no new date: set it in the schedule.',
+    es: (p) => p === 'classe'
+      ? 'Su sesión aplazada sigue sin nueva fecha: fíjela en la aplicación.'
+      : 'Una sesión aplazada sigue sin nueva fecha: fíjela en el calendario.',
+    pt: (p) => p === 'classe'
+      ? 'A sua sessão adiada continua sem nova data: defina-a na aplicação.'
+      : 'Uma sessão adiada continua sem nova data: defina-a no calendário.',
   },
   seance_reportee: {
     fr: (p) => estStaff(p)
@@ -267,7 +278,7 @@ export const TEXTES: Record<string, Ligne> = {
   classe_supprimee: {
     fr: 'La classe est fermée : la direction vous donne la suite dans l\'application.',
     ar: 'أُغلق الفصل: تُعلمكم الإدارة بما يلي في التطبيق.',
-    en: 'The class is closed: the management gives you the next steps in the app.',
+    en: 'The class has closed: you will find what happens next in the app.',
   },
   // SUIVI-ATTENTE (S5, S8) : l'enseignant (portee « classe ») a sa propre
   // phrase et le geste « Me presenter » ; la famille et l'eleve adulte lisent
@@ -393,6 +404,18 @@ export const TEXTES: Record<string, Ligne> = {
     fr: 'Le paiement est arrivé : l\'accès à la classe est rétabli.',
     ar: 'وصلت الدفعة: أُعيد الوصول إلى الفصل.',
     en: 'The payment has arrived: access to the class is restored.',
+  },
+  // PAIEMENT A VERIFIER (25/12/2026) : Stripe a encaisse une autre somme que celle demandee ; la famille ne paie pas deux
+  // fois. Puis la verification est terminee.
+  paiement_a_verifier: {
+    fr: 'Votre paiement est à vérifier : ne payez pas une seconde fois, la direction s\'en occupe.',
+    ar: 'لا تدفعوا مرة ثانية: وصلنا مبلغ من دفعتكم، والإدارة تتحقق منه.',
+    en: 'Please don\'t pay again: we are checking the payment you made.',
+  },
+  paiement_verifie: {
+    fr: 'La vérification de votre paiement est terminée : consultez le solde dans l\'application.',
+    ar: 'انتهينا من التحقق من دفعتكم: تجدون رصيدكم في التطبيق.',
+    en: 'We have finished checking your payment: see your balance in the app.',
   },
   paiement_recu: {
     fr: (p) => estStaff(p)
@@ -971,19 +994,27 @@ export const MOTIFS_ANNULATION: Record<string, Record<Langue, string>> = {
     es: 'Una sesión está anulada: la clase está cerrada.',
     pt: 'Uma sessão está anulada: a turma está encerrada.',
   },
+  // Le meme fait, pour un cours individuel (migration 20261226371200).
+  cours_arrete: {
+    fr: 'Une séance est annulée : le cours individuel est arrêté.',
+    ar: 'أُلغيت حصة: توقفت الدروس الفردية.',
+    en: 'A session is cancelled: the private lessons have ended.',
+    es: 'Una sesión está anulada: las clases individuales han terminado.',
+    pt: 'Uma sessão está anulada: as aulas individuais terminaram.',
+  },
   acces_suspendu: {
-    fr: 'Une séance est annulée : l\'accès à la classe est suspendu.',
-    ar: 'أُلغيت حصة: الدخول إلى الفصل معلّق.',
-    en: 'A session is cancelled: access to the class is suspended.',
-    es: 'Una sesión está anulada: el acceso a la clase está suspendido.',
-    pt: 'Uma sessão está anulada: o acesso à turma está suspenso.',
+    fr: 'Une séance est annulée : l\'accès aux cours est suspendu.',
+    ar: 'أُلغيت حصة: الدخول إلى الدروس معلّق.',
+    en: 'A session is cancelled: access to the lessons is suspended.',
+    es: 'Una sesión está anulada: el acceso a las clases está suspendido.',
+    pt: 'Uma sessão está anulada: o acesso às aulas está suspenso.',
   },
   aucun_eleve: {
-    fr: 'Une séance est annulée : la classe n\'a aucun élève.',
-    ar: 'أُلغيت حصة: لا طالب في الفصل.',
-    en: 'A session is cancelled: the class has no students.',
-    es: 'Una sesión está anulada: la clase no tiene ningún alumno.',
-    pt: 'Uma sessão está anulada: a turma não tem nenhum aluno.',
+    fr: 'Une séance est annulée : aucun élève n\'est inscrit.',
+    ar: 'أُلغيت حصة: لا طالب مسجّل.',
+    en: 'A session is cancelled: no student is enrolled.',
+    es: 'Una sesión está anulada: no hay ningún alumno inscrito.',
+    pt: 'Uma sessão está anulada: não há nenhum aluno inscrito.',
   },
   libre: {
     fr: 'Une séance est annulée : le motif est écrit dans l\'application.',
@@ -1094,7 +1125,7 @@ export const TEXTES_INDIVIDUEL: Record<string, Ligne> = {
   classe_supprimee: {
     fr: 'Le cours individuel est arrêté : la direction vous donne la suite dans l\'application.',
     ar: 'توقفت الدروس الفردية: تُعلمكم الإدارة بما يلي في التطبيق.',
-    en: 'The private lessons have ended: the management gives you the next steps in the app.',
+    en: 'The private lessons have ended: you will find what happens next in the app.',
     es: 'Las clases individuales han terminado: la dirección le indica los próximos pasos en la aplicación.',
     pt: 'As aulas individuais terminaram: a direção indica-lhe os próximos passos na aplicação.',
   },

@@ -7,6 +7,7 @@ import '../../core/admin/service_plan_classe.dart';
 import '../../core/admin/service_programme.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/message_serveur.dart';
+import '../../core/suivi/texte_programme.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -45,7 +46,10 @@ class LigneEtapeClasse extends ConsumerWidget {
           children: <Widget>[
             LigneCleValeur(
               cle: t.admin.planClasse.etapeCle,
-              valeur: e.etapeNom ?? t.admin.planClasse.aucuneEtape,
+              valeur: switch (e.etapeNom) {
+                final String nom => texteProgramme(nom),
+                null => t.admin.planClasse.aucuneEtape,
+              },
             ),
             if (e.membresSansEtape > 0) ...<Widget>[
               Ecart.vSm,

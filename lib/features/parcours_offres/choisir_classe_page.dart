@@ -25,6 +25,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/appairage/service_appairage.dart';
 import '../../core/attente_classe/modele_attente.dart';
+import '../../core/calendrier/libelles_calendrier.dart' show moisEnMots;
 import '../../core/communications/visibilite_onglet.dart';
 import '../../core/domain/enums.dart' show CameraPolicy, InterfaceMode;
 import '../../core/finance/format_montant.dart';
@@ -415,7 +416,10 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
           accorde:
               VersionMagasin.active || !ref.read(formatsFoyerProvider).hasValue
               ? null
-              : (mineur: _accorde?.individuel.mineur),
+              : (
+                  mineur: _accorde?.individuel.mineur,
+                  fin: _accorde?.dernierMois,
+                ),
         ),
       ),
       prenom,
@@ -456,6 +460,20 @@ class _ChoisirClassePageState extends ConsumerState<ChoisirClassePage> {
         !VersionMagasin.active) {
       return t.choixCours.prixChange(
         prix: formaterMontant(apres.prix.pour(adulte: _adulte)),
+      );
+    }
+    // Le meme prix, mais pas jusqu'au meme mois : c'est cela qui a change.
+    final PrixAccorde? accordApres = _accorde;
+    if (memesSeances &&
+        apres.dureeMinutes == avant?.dureeMinutes &&
+        apres.prix.pour(adulte: _adulte) == avant?.prix.pour(adulte: _adulte) &&
+        accordAvant != null &&
+        accordApres != null &&
+        accordApres.individuel == accordAvant.individuel &&
+        accordApres.dernierMois != accordAvant.dernierMois &&
+        !VersionMagasin.active) {
+      return t.choixCours.accordRaccourci(
+        mois: moisEnMots(accordApres.dernierMois),
       );
     }
     return t.choixCours.offreChangee;

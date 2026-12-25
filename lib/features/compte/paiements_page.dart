@@ -20,8 +20,10 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../documents_attestes/section_attestes.dart' show ouvertureDuRecu;
+import '../foyer/bandeau_a_verifier.dart' show BandeauxAVerifierFoyer;
 import '../foyer/fiche/mouvements_page.dart' show phraseRemboursement;
-import '../foyer/finances_foyer.dart' show financesFoyerProvider;
+import '../foyer/finances_foyer.dart'
+    show financesFoyerProvider, rechargeEnAttente, rechargePosee;
 import 'carte_rubriques.dart';
 import 'donnees_compte.dart';
 
@@ -47,8 +49,8 @@ import 'donnees_compte.dart';
 /// [onRecharger] pose « Recharger » au-dessus de l'historique, qui
 /// ouvre LA recharge du Foyer (`/tuteur/foyer/recharge`), jamais un second
 /// centre de paiement. Il n'apparait que si les finances du foyer sont
-/// rendues (capacite lue dans les donnees, comme sur le Foyer) : ni en
-/// production, ni pour le second adulte.
+/// rendues et qu'il reste de quoi payer (`rechargePosee`, comme sur le Foyer) :
+/// ni en production, ni pour le second adulte.
 class PaiementsComptePage extends ConsumerWidget {
   /// Cree la page.
   const PaiementsComptePage({
@@ -142,19 +144,25 @@ class PaiementsComptePage extends ConsumerWidget {
     // Sans recharge (second adulte rattache), les finances du foyer ne sont
     // jamais lues, meme pour etre ignorees.
     if (recharger == null) return historique;
-    final AsyncValue<Object> finances = ref.watch(financesFoyerProvider);
-    if (!finances.hasValue || finances.hasError) {
-      return historique;
+    const Widget aVerifier = BandeauxAVerifierFoyer(ecartBas: AppSpacing.xxl);
+    if (!rechargePosee(ref, ref.watch(financesFoyerProvider))) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[aVerifier, historique],
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        aVerifier,
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: ActionPrincipale(
             key: rechargerKey,
             libelle: t.adulte.paiements.recharger,
+            enCours: rechargeEnAttente(ref, ref.watch(financesFoyerProvider)),
             onPress: recharger,
             pleineLargeur: false,
           ),

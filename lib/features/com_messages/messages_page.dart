@@ -105,8 +105,9 @@ class MemoireMessages {
       maintenant.difference(lueA) < AppDelais.memoireListeMessages;
 }
 
-/// La largeur fixe de la liste des conversations ; la conversation prend le
-/// reste.
+/// La largeur voulue pour la liste des conversations ; la conversation prend le
+/// reste, et toujours plus que la liste
+/// ([EspaceTravailAdaptatif.partListeMax]).
 const double largeurListeConversations = 360;
 
 /// Le panneau « Contexte » est ferme par defaut sous cette largeur d'ecran ;
@@ -791,7 +792,11 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints contraintes) =>
                 _espace(
-                  colonnesPour(contraintes.maxWidth),
+                  EspaceTravailAdaptatif.colonnesDe(
+                    context,
+                    contraintes.maxWidth,
+                    listeVoulue: largeurListeConversations,
+                  ),
                   horsLigne,
                   recherche,
                 ),
@@ -832,7 +837,7 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     if (filId == null) {
       return EspaceTravailAdaptatif(
         liste: colonnes == 1 ? (listeFils ?? etatListe) : listeFils,
-        largeurListeFixe: largeurListeConversations,
+        largeurListeVoulue: largeurListeConversations,
         surfaceMobile: SurfaceMobile.liste,
         principal: contenu ? _choisir() : etatListe,
       );
@@ -841,7 +846,7 @@ class _EspaceMessagesMetierState extends ConsumerState<EspaceMessagesMetier> {
     return EspaceTravailAdaptatif(
       liste: listeFils ?? etatListe,
       principal: _vueFil(filId, horsLigne),
-      largeurListeFixe: largeurListeConversations,
+      largeurListeVoulue: largeurListeConversations,
       contexteOuvertInitial:
           MediaQuery.sizeOf(context).width >= largeurContexteOuvertParDefaut,
       // R-02 : un fil rendu pose (i) dans la rangee de son en-tete, au lieu

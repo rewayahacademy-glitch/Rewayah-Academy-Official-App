@@ -46,11 +46,13 @@ export const PRECISIONS_EN: Precisions = {
 
 /// H27-BIS (19/12/2026) : pourquoi une seance est annulee (`avecMotifAnnulation`), les phrases de l'application.
 export const MOTIF_ANNULATION_EN: MotsMotifAnnulation = {
-  accesSuspenduEnseignant: 'No student in the class could enter (access suspended): no replacement and no postponement.',
-  accesSuspenduFamille: 'Access to this class was suspended: no replacement and no postponement.',
-  aucunEleve: 'The class had no students: no replacement and no postponement.',
+  accesSuspenduEnseignant: 'No student could enter (access suspended): no replacement and no postponement.',
+  accesSuspenduFamille: 'Access to the lessons was suspended: no replacement and no postponement.',
+  aucunEleve: 'No student was enrolled: no replacement and no postponement.',
   classeFermee: 'The class is closed.',
   classeFermeeAvec: (m) => `The class is closed: “${m}”.`,
+  coursArrete: 'The private lessons have ended.',
+  coursArreteAvec: (m) => `The private lessons have ended: “${m}”.`,
   libre: (m) => `Reason: “${m}”.`,
   suite: 'The full reason is in the app.',
   lireLaSuite: 'Read more',
@@ -167,13 +169,13 @@ const MODELES: Record<string, Fabrique> = {
   premier_cours_demain: (d) => {
     const P = PRECISIONS_EN
     if (d.portee === 'soi') {
-      return avis(d, 'Your first class is tomorrow', 'Your first class is tomorrow',
-        avec('It is tomorrow: your first class.', precisions(d, P, { premiere: true })) + ' Remember to sign in a few minutes early from the app.',
-        'See my class', '/eleve')
+      return avis(d, 'Your first lesson is tomorrow', 'Your first lesson is tomorrow',
+        avec('It is tomorrow: your first lesson.', precisions(d, P, { premiere: true })) + ' Remember to sign in a few minutes early from the app.',
+        d.format === 'individuel' ? 'See my lessons' : 'See my class', '/eleve')
     }
-    return avis(d, 'The first class is tomorrow', 'The first class is tomorrow',
-      avec('It is tomorrow: the first class.', precisions(d, P, { premiere: true })) + ' Remember to sign in a few minutes early from the app.',
-      'See the class', '/tuteur')
+    return avis(d, 'The first lesson is tomorrow', 'The first lesson is tomorrow',
+      avec('It is tomorrow: the first lesson.', precisions(d, P, { premiere: true })) + ' Remember to sign in a few minutes early from the app.',
+      d.format === 'individuel' ? 'See the lessons' : 'See the class', '/tuteur')
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_EN
@@ -259,19 +261,19 @@ const MODELES: Record<string, Fabrique> = {
   seance_annulee: (d) => {
     const quand = quandSeance(d, 'en-GB', 'at')
     return avecMotifAnnulation(avis(d, 'A session is cancelled', 'A session is cancelled',
-      avec(quand ? `The session of ${quand} is cancelled.` : 'A class session is cancelled.', precisions(d, PRECISIONS_EN)),
+      avec(quand ? `The session of ${quand} is cancelled.` : d.format === 'individuel' ? 'A session is cancelled.' : 'A class session is cancelled.', precisions(d, PRECISIONS_EN)),
       'View the schedule', '/tuteur'), d, MOTIF_ANNULATION_EN, '/tuteur')
   },
   seance_deplacee: (d) => {
     const quand = quandSeance(d, 'en-GB', 'at')
     return avis(d, 'A session is moved', 'A session is moved',
-      quand ? `A session is moved to ${quand}.` : 'A class session is moved. The new time is in the app.',
+      quand ? `A session is moved to ${quand}.` : 'A session is moved. The new time is in the app.',
       'View the new time', '/tuteur')
   },
   enseignante_absente: (d) => {
     const quand = quandSeance(d, 'en-GB', 'at')
     return avis(d, 'The teacher is absent for a session', 'The teacher is absent for a session',
-      (quand ? `The teacher is absent for the session of ${quand}.` : 'The teacher is absent for a class session.')
+      (quand ? `The teacher is absent for the session of ${quand}.` : 'The teacher is absent for a session.')
         + ' The management will keep you informed.',
       'View the schedule', '/tuteur')
   },
@@ -283,17 +285,17 @@ const MODELES: Record<string, Fabrique> = {
     'A teacher is not in their room yet. Say you are ready in Replacements.',
     'View replacements', '/enseignant/journee/remplacements'),
   remplacement_inutile: (d) => avis(d, 'The replacement is no longer needed', 'The replacement is no longer needed',
-    'The class teacher has arrived. Thank you for being ready.',
+    'The teacher has arrived. Thank you for being ready.',
     'View replacements', '/enseignant/journee/remplacements'),
-  titulaire_en_retard: (d) => avis(d, 'The class teacher is not in the room', 'The class teacher is not in the room',
-    d.portee === 'direction' ? 'A class teacher is not in their room. A replacement is being sought.' : 'The academy is looking for a replacement: stay in the room.',
+  titulaire_en_retard: (d) => avis(d, 'The teacher is not in the room', 'The teacher is not in the room',
+    d.portee === 'direction' ? 'A teacher is not in their room. A replacement is being sought.' : 'The academy is looking for a replacement: stay in the room.',
     'Open the app', '/tuteur'),
   // A3-bis (02/11/2026).
   // SNT (03/11/2026).
   seance_reportee: (d) => {
     const quand = quandSeance(d, 'en-GB', 'at')
     return avis(d, 'A session is postponed', 'A session is postponed',
-      (quand ? `The session of ${quand} did not take place: it is postponed.` : 'A class session did not take place: it is postponed.')
+      (quand ? `The session of ${quand} did not take place: it is postponed.` : 'A session did not take place: it is postponed.')
         + ' The new date will be given in the app.',
       'View the schedule', '/tuteur')
   },
@@ -344,14 +346,14 @@ const MODELES: Record<string, Fabrique> = {
   remplacement_propose: (d) => {
     const quand = quandSeance(d, PRECISIONS_EN.locale, PRECISIONS_EN.a)
     return avis(d, 'A replacement is offered to you', 'A replacement is offered to you',
-      (quand ? `A class replacement is offered to you for the session of ${quand}.` : 'A class replacement is offered to you.')
-        + ' Reply in the app so that the class is covered.',
+      (quand ? `A replacement is offered to you for the session of ${quand}.` : 'A replacement is offered to you.')
+        + ' Reply in the app so that the session is covered.',
       'View the replacement', '/enseignant/journee/remplacements')
   },
   // H17 (18/12/2026) : the replacement teacher's own sentence (see modeles_fr.ts).
   remplacement_pris: (d) => d.portee === 'remplacant_maintenant'
     ? avis(d, 'The session is assigned to you', 'The session is assigned to you',
-      'The session is assigned to you as a replacement: join the room now, the class is waiting.',
+      'The session is assigned to you as a replacement: join the room now, the lesson has started.',
       'View my day', '/enseignant/journee')
     : d.portee === 'remplacant'
       ? avis(d, 'A session is assigned to you', 'A session is assigned to you',
@@ -360,7 +362,7 @@ const MODELES: Record<string, Fabrique> = {
           : 'A session is assigned to you as a replacement.') + ' You will find it in your day.',
         'View my day', '/enseignant/journee')
       : avis(d, 'The replacement has been assigned', 'The replacement has been assigned',
-        'The class replacement has been assigned.',
+        'The replacement has been assigned.',
         'View my day', '/enseignant/journee/remplacements'),
   controle_mission_attribuee: (d) => avis(d, 'A review mission has been assigned to you', 'New review mission',
     'A review mission has been assigned to you.', 'Open the mission', '/controleur'),
@@ -387,6 +389,13 @@ const MODELES: Record<string, Fabrique> = {
     'Make the payment', '/tuteur/foyer/recharge'),
   acces_retabli_paiement: (d) => avis(d, 'Access has been restored', 'Access has been restored',
     'The payment has been received: access to the class is restored.', 'Open the app', '/tuteur/foyer/recharge'),
+  // PAIEMENT A VERIFIER (25/12/2026) : la somme recue n'est pas celle demandee ; puis la verification est terminee.
+  paiement_a_verifier: (d) => avis(d, 'We are checking your payment', 'We are checking your payment',
+    'The amount we received is not the amount that was due. Please don’t pay again: we are looking into it and will let you know.',
+    'Open the app', '/tuteur/foyer/recharge'),
+  paiement_verifie: (d) => avis(d, 'Your payment has been checked', 'Your payment has been checked',
+    'We have finished checking your payment. Your balance is up to date in the app.',
+    'Open the app', '/tuteur/foyer/recharge'),
   paiement_recu: (d) => {
     const m = montantLisible(d, PAROLE.locale)
     return avis(d, 'The payment has been received', 'The payment has been received',

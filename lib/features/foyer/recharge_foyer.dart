@@ -55,7 +55,40 @@
 part of 'invitation_conjoint.dart';
 
 /// Ce que l'ecran dit apres une verification ou un paiement manques.
-enum _EchecRecharge { reseau, indisponible, precedentOuvert, montantChange }
+enum _EchecRecharge {
+  /// Aucune reponse : une coupure, un serveur en panne.
+  reseau,
+  indisponible,
+  precedentOuvert,
+  montantChange,
+
+  /// Le serveur refuse les choix qu'il vient lui-meme de proposer, ou un
+  /// recapitulatif qui n'est plus valable.
+  refuse,
+
+  /// La session a pris fin avant « Payer ».
+  session,
+
+  /// Le compte n'est pas celui du titulaire du foyer.
+  titulaire,
+}
+
+/// Ce que dit un paiement refuse : une phrase vraie par cause. Rien n'est paye.
+({String titre, String phrase}) _phraseRefus(CausePaiementRefuse cause) =>
+    switch (cause) {
+      CausePaiementRefuse.session => (
+        titre: t.adulte.recharge.refusSessionTitre,
+        phrase: t.adulte.recharge.refusSessionPhrase,
+      ),
+      CausePaiementRefuse.titulaire => (
+        titre: t.adulte.recharge.refusTitulaireTitre,
+        phrase: t.adulte.recharge.refusTitulairePhrase,
+      ),
+      CausePaiementRefuse.recapitulatif => (
+        titre: t.adulte.recharge.refusTitre,
+        phrase: t.adulte.recharge.refusPhrase,
+      ),
+    };
 
 /// La recharge du foyer, pour le titulaire seulement.
 class RechargeFoyerPage extends ConsumerStatefulWidget {
@@ -69,6 +102,7 @@ class RechargeFoyerPage extends ConsumerStatefulWidget {
     this.montantsInitiaux = const <String, Montant>{},
     this.regularisation = true,
     this.libelleRevenirPaiements,
+    this.commandeSuivie,
   });
 
   /// Les profils deja coches a l'ouverture : « Recharger Mariam » ouvre le MEME
@@ -90,6 +124,12 @@ class RechargeFoyerPage extends ConsumerStatefulWidget {
   /// nul : « Revenir aux paiements du foyer » (H19-F, S1-02 : l'eleve adulte,
   /// dans son espace, revient a SES paiements).
   final String? libelleRevenirPaiements;
+
+  /// La commande dont le resultat est ouvert au-dessus de la page (l'adresse
+  /// la porte) : au retour du navigateur, la page la suit et ne repropose
+  /// jamais « Payer » pour ce qui vient d'etre paye. Une fois le paiement
+  /// confirme par la source, l'espace rouvre une page neuve.
+  final String? commandeSuivie;
 
   /// Le paiement a rendu la commande [commandeId] : ouvrir son resultat.
   final ValueChanged<String> onPaye;
@@ -234,15 +274,38 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       c.chaufferPaiement();
     }
     _selection.addAll(widget.preselection);
-    // Les beneficiaires deja lus : le recapitulatif de la selection
-    // d'ouverture part une fois, de lui-meme. Sinon, leur lecture le
-    // declenche (`ref.listen` dans `build`).
+    _commande = widget.commandeSuivie;
+    // PAIEMENT-ECRANS (24/12/2026) : ce qui a ete lu a une visite d'avant ne
+    // vaut plus (un mois paye depuis, ici ou par l'autre parent). La liste se
+    // relit a chaque ouverture, et son recapitulatif part quand elle arrive
+    // (`ref.listen` dans `build`). Hors ligne, elle reste lisible : rien ne
+    // se paie, et le reseau revenu la relit. Sous le resultat d'un paiement,
+    // elle attend sa confirmation.
+    final AsyncValue<List<BeneficiaireRecharge>> lecture = ref.read(
+      beneficiairesRechargeProvider,
+    );
+    _ancienne =
+        _commande == null &&
+        (lecture.hasValue || lecture.hasError) &&
+        !(ref.read(horsLigneProvider).value ?? false);
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
-      if (mounted && ref.read(beneficiairesRechargeProvider).hasValue) {
+      if (!mounted) return;
+      if (!_ancienne) {
         _actualiser();
+      } else if (!ref.read(beneficiairesRechargeProvider).isLoading) {
+        _invaliderListe();
       }
     });
   }
+
+  /// Vrai tant que la liste lue avant cette ouverture n'est pas relue : elle
+  /// n'est ni montree (un montant deja paye) ni envoyee au serveur.
+  bool _ancienne = false;
+
+  /// Relit les profils a payer, et les frais dus par la famille.
+  void _invaliderListe() => ref
+    ..invalidate(beneficiairesRechargeProvider)
+    ..invalidate(detteFamilleProvider);
 
   /// Le numero de la derniere demande de recapitulatif : une reponse plus
   /// ancienne est ignoree, elle ne correspond plus aux choix affiches.
@@ -251,6 +314,19 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   _EchecRecharge? _echecVerif;
   String? _dependanceVerif;
   RecapitulatifRecharge? _recapitulatif;
+
+  /// Les choix que le serveur a refuses : ils ne repartent pas tout seuls, ni
+  /// en changeant les cases. « Verifier a nouveau » les renvoie une fois : la
+  /// cause a pu passer.
+  final Set<String> _refuses = <String>{};
+
+  /// Le total a change sans geste (des choix refuses, ou la liste relue pendant
+  /// que la page etait ouverte) : il porte « Le montant a change » jusqu'au
+  /// geste suivant.
+  bool _montantMisAJour = false;
+
+  /// Le dernier total montre pour les choix en cours ; `null` apres un geste.
+  String? _totalVu;
 
   /// Le moyen de paiement retenu : le seul rendu au lancement.
   RailPaiement _rail = RailPaiement.webStripe;
@@ -289,8 +365,12 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       return seul.estNul ? null : seul;
     }
     final Montant? rappele = widget.montantsInitiaux[b.id];
-    final Montant? m = _montants.containsKey(b.id)
-        ? _montants[b.id]
+    // Un montant choisi que la liste relue ne propose plus n'est pas retenu.
+    final Montant? choisi = _montants[b.id];
+    final Montant? m =
+        _montants.containsKey(b.id) &&
+            (choisi == null || b.montantsProposes.contains(choisi))
+        ? choisi
         : rappele != null && b.montantsProposes.contains(rappele)
         ? rappele
         : b.montantSuggere;
@@ -302,11 +382,17 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   /// seul mois avant le debut des cours.
   bool _unSeulChoix(BeneficiaireRecharge b) => b.montantsProposes.length == 1;
 
+  /// Vrai quand [b] est coche, et qu'il a encore quelque chose a payer.
+  bool _coche(BeneficiaireRecharge b) => b.payable && _selection.contains(b.id);
+
   /// Les frais dus par la famille tels que le serveur les lit, ou `null`.
   Montant? get _fraisDus {
     final DetteFamille? dette = ref.read(detteFamilleProvider).value;
     return dette != null && dette.ouverte ? dette.total : null;
   }
+
+  /// Vrai quand le titulaire regle les frais dus, et qu'il en reste.
+  bool get _regleFrais => _detteSeule && _fraisDus != null;
 
   List<MontantRecharge> _choix(List<BeneficiaireRecharge> liste) => _detteSeule
       ? <MontantRecharge>[
@@ -315,7 +401,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         ]
       : <MontantRecharge>[
           for (final BeneficiaireRecharge b in liste)
-            if (_selection.contains(b.id))
+            if (_coche(b))
               if (_montantDe(b) case final Montant m)
                 MontantRecharge(
                   beneficiaireId: b.id,
@@ -324,20 +410,29 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
                 ),
         ];
 
+  /// Des choix tels qu'ils partent au serveur, dans un ordre fixe : de quoi
+  /// reconnaitre ceux qu'il a deja refuses.
+  static String _signature(List<MontantRecharge> choix) => (<String>[
+    for (final MontantRecharge c in choix)
+      '${c.beneficiaireId} ${c.montant.mineur} ${c.montant.devise} ${c.nbMois}',
+  ]..sort()).join('|');
+
   /// Au moins un beneficiaire coche, et un montant pour chacun.
   bool _pret(List<BeneficiaireRecharge> liste) {
     if (_detteSeule) return _choix(liste).isNotEmpty;
-    final int coches = liste
-        .where((BeneficiaireRecharge b) => _selection.contains(b.id))
-        .length;
+    final int coches = liste.where(_coche).length;
     return coches > 0 && _choix(liste).length == coches;
   }
 
   /// Les choix ont change (ou le reseau, ou la liste) : le recapitulatif
   /// affiche ne vaut plus. Un nouveau part si les choix sont complets et le
-  /// reseau present ; sinon la page dit pourquoi « Payer » attend.
+  /// reseau present ; sinon la page dit pourquoi « Payer » attend. Une liste
+  /// d'une visite d'avant ne verifie rien : elle se relit d'abord. Des choix
+  /// deja refuses par le serveur ne repartent pas : la page le dit.
   void _actualiser() {
-    if (!mounted || _engage) return;
+    if (!mounted || _engage || _ancienne) return;
+    // « Regler les frais dus » : ils se relisent avec la liste.
+    if (_detteSeule && ref.read(detteFamilleProvider).isLoading) return;
     final List<BeneficiaireRecharge>? liste = ref
         .read(beneficiairesRechargeProvider)
         .value;
@@ -351,51 +446,63 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       });
       return;
     }
-    unawaited(_verifier(liste, demande));
+    final List<MontantRecharge> choix = _choix(liste);
+    if (_refuses.contains(_signature(choix))) {
+      setState(() {
+        _verifEnCours = false;
+        _echecVerif = _EchecRecharge.refuse;
+        _recapitulatif = null;
+        _montantMisAJour = true;
+      });
+      return;
+    }
+    unawaited(_verifier(choix, demande));
   }
 
-  void _basculer(String id, bool coche) {
+  /// Un geste de choix : ce que le serveur avait change est lu, le
+  /// recapitulatif se refait.
+  void _choisir(VoidCallback geste) {
     setState(() {
-      if (coche) {
-        _detteSeule = false;
-        _selection.add(id);
-      } else {
-        _selection.remove(id);
-      }
+      _montantMisAJour = false;
+      _totalVu = null;
+      geste();
     });
     _actualiser();
   }
+
+  void _basculer(String id, bool coche) => _choisir(() {
+    if (coche) {
+      _detteSeule = false;
+      _selection.add(id);
+    } else {
+      _selection.remove(id);
+    }
+  });
 
   /// « Ajouter {prenom} a la recharge » (bandeau) : le profil coche, avec le
   /// montant que la source suggere (revue ligne 7 d).
-  void _ajouter(BeneficiaireRecharge b) {
-    setState(() {
-      _detteSeule = false;
-      _selection.add(b.id);
-      _montants.remove(b.id);
-    });
-    _actualiser();
-  }
+  void _ajouter(BeneficiaireRecharge b) => _choisir(() {
+    _detteSeule = false;
+    _selection.add(b.id);
+    _montants.remove(b.id);
+  });
 
   /// Le montant voisin dans la liste rendue : le suivant ([pas] = 1) ou le
   /// precedent ([pas] = -1) ; avant le premier, aucun montant. Rien n'est
   /// additionne : l'ecran se deplace dans la liste de la source (FI6).
-  void _deplacer(BeneficiaireRecharge b, int pas) {
-    setState(() {
-      final List<Montant> proposes = b.montantsProposes;
-      final int i = switch (_montantDe(b)) {
-        final Montant m => proposes.indexOf(m),
-        null => -1,
-      };
-      final int cible = i + pas;
-      _montants[b.id] = cible < 0 || cible >= proposes.length
-          ? null
-          : proposes[cible];
-    });
-    _actualiser();
-  }
+  void _deplacer(BeneficiaireRecharge b, int pas) => _choisir(() {
+    final List<Montant> proposes = b.montantsProposes;
+    final int i = switch (_montantDe(b)) {
+      final Montant m => proposes.indexOf(m),
+      null => -1,
+    };
+    final int cible = i + pas;
+    _montants[b.id] = cible < 0 || cible >= proposes.length
+        ? null
+        : proposes[cible];
+  });
 
-  Future<void> _verifier(List<BeneficiaireRecharge> liste, int demande) async {
+  Future<void> _verifier(List<MontantRecharge> choix, int demande) async {
     setState(() {
       // Le recapitulatif d'avant reste lisible, « Payer » attend le nouveau.
       _verifEnCours = true;
@@ -405,7 +512,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     try {
       recapitulatif = await ref
           .read(portRechargeFoyerProvider)
-          .verifierMontants(_choix(liste));
+          .verifierMontants(choix);
     } on CapaciteIndisponible catch (e) {
       if (mounted && demande == _demande) {
         setState(() {
@@ -416,34 +523,64 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         });
       }
       return;
-    } on Object {
-      if (mounted && demande == _demande) {
-        setState(() {
-          _verifEnCours = false;
-          _recapitulatif = null;
-          _echecVerif = _EchecRecharge.reseau;
-        });
+    } on Object catch (e) {
+      if (!mounted || demande != _demande) return;
+      if (e is PostgrestException && refusSansRelance(e)) {
+        // Un refus n'est pas une coupure : le serveur ne propose plus ces choix
+        // (un mois paye entre-temps, un prix change). Les renvoyer rendrait le
+        // meme refus ; la liste se relit, et le total se refait avec ce qu'il
+        // propose maintenant.
+        _refuses.add(_signature(choix));
+        _montantMisAJour = true;
+        _relireListe();
+        return;
       }
+      setState(() {
+        _verifEnCours = false;
+        _recapitulatif = null;
+        _echecVerif = _EchecRecharge.reseau;
+      });
       return;
     }
     if (!mounted || demande != _demande) return;
     setState(() {
       _verifEnCours = false;
+      if (_totalVu case final String vu when vu != recapitulatif.total) {
+        _montantMisAJour = true;
+      }
+      _totalVu = recapitulatif.total;
       _recapitulatif = recapitulatif;
       _cle = const Uuid().v4();
     });
   }
 
-  /// Le montant a change : l'echec s'efface, les offres se relisent, le
-  /// recapitulatif se refait avec les montants que le serveur propose
-  /// maintenant (un montant qui n'existe plus n'est pas retenu).
-  void _relireApresChangement() {
+  /// Relit la liste ; le recapitulatif se refait quand elle arrive, avec les
+  /// montants que le serveur propose maintenant. Rien ne part avec la liste
+  /// d'avant : l'attente se voit sur le total et sur « Payer ».
+  void _relireListe() {
     setState(() {
+      _demande++;
+      _verifEnCours = true;
+      _echecVerif = null;
       _echecPaiement = null;
-      _montants.clear();
+      _recapitulatif = null;
     });
-    ref.invalidate(beneficiairesRechargeProvider);
-    _actualiser();
+    _invaliderListe();
+  }
+
+  /// « Verifier a nouveau » apres un refus : la liste se relit, et ce qu'elle
+  /// propose repart une fois, meme si c'est ce qui venait d'etre refuse.
+  void _verifierDeNouveau() {
+    _refuses.clear();
+    _montantMisAJour = false;
+    _relireListe();
+  }
+
+  /// Le montant a change : l'echec s'efface, les offres se relisent (un montant
+  /// qui n'existe plus n'est pas retenu).
+  void _relireApresChangement() {
+    _montants.clear();
+    _relireListe();
   }
 
   void _retour() {
@@ -464,6 +601,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     setState(() {
       _paiementEnCours = true;
       _echecPaiement = null;
+      _montantMisAJour = false;
     });
     _EchecRecharge? echec;
     String? commande;
@@ -477,6 +615,12 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       echec = _EchecRecharge.precedentOuvert;
     } on MontantChange {
       echec = _EchecRecharge.montantChange;
+    } on PaiementRefuse catch (e) {
+      echec = switch (e.cause) {
+        CausePaiementRefuse.session => _EchecRecharge.session,
+        CausePaiementRefuse.titulaire => _EchecRecharge.titulaire,
+        CausePaiementRefuse.recapitulatif => _EchecRecharge.refuse,
+      };
     } on Object {
       echec = _EchecRecharge.reseau;
     }
@@ -502,14 +646,41 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           AsyncValue<List<BeneficiaireRecharge>>? _,
           AsyncValue<List<BeneficiaireRecharge>> apres,
         ) {
-          if (apres.hasValue && !apres.isLoading) _actualiser();
+          if (apres.isLoading && !apres.retrying) return;
+          // Relue, ou la relecture a echoue (l'echec se dit alors a la place
+          // de la liste) : ce qui s'affiche est de maintenant.
+          final bool relue = apres.hasValue && !apres.hasError;
+          setState(() {
+            _ancienne = false;
+            if (!relue) _verifEnCours = false;
+          });
+          if (relue) _actualiser();
         },
       )
+      ..listen<AsyncValue<DetteFamille>>(detteFamilleProvider, (
+        AsyncValue<DetteFamille>? _,
+        AsyncValue<DetteFamille> apres,
+      ) {
+        // « Regler les frais dus » : le total suit les frais relus.
+        if (_detteSeule &&
+            !apres.isLoading &&
+            !ref.read(beneficiairesRechargeProvider).isLoading) {
+          _actualiser();
+        }
+      }, weak: true)
       ..listen<AsyncValue<bool>>(horsLigneProvider, (
         AsyncValue<bool>? avant,
         AsyncValue<bool> apres,
       ) {
-        if ((avant?.value ?? false) != (apres.value ?? false)) _actualiser();
+        final bool perdu = apres.value ?? false;
+        if ((avant?.value ?? false) == perdu) return;
+        // Le reseau revenu : un paiement a pu passer pendant la coupure, la
+        // liste se relit avant toute verification.
+        if (perdu) {
+          _actualiser();
+        } else if (!_engage) {
+          _relireListe();
+        }
       });
     return PopScope(
       canPop: !_paiementEnCours && !_paiementIncertain && _commande == null,
@@ -522,10 +693,16 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         actionsCoquille: false,
         titre: t.adulte.recharge.titre,
         // Un seul beneficiaire rendu (adulte autonome, foyer d'un enfant) : la
-        // phrase au singulier.
-        sousTitre: _unSeul(ref.watch(beneficiairesRechargeProvider).value)
-            ? t.adulte.recharge.phraseUnique
-            : t.adulte.recharge.phrase,
+        // phrase au singulier. Aucun profil n'a rien a payer : rien a choisir.
+        sousTitre: switch (ref.watch(beneficiairesRechargeProvider).value) {
+          final List<BeneficiaireRecharge> l
+              when l.isNotEmpty &&
+                  !l.any((BeneficiaireRecharge b) => b.payable) =>
+            null,
+          final List<BeneficiaireRecharge>? l when _unSeul(l) =>
+            t.adulte.recharge.phraseUnique,
+          _ => t.adulte.recharge.phrase,
+        },
         onRetour: _retour,
         child: _corps(context, horsLigne),
       ),
@@ -551,11 +728,15 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       accentLu(ref.watch(accentsProfilsProvider), id);
 
   Widget _corps(BuildContext context, bool horsLigne) {
-    // Hors ligne, des beneficiaires deja lus restent affiches.
-    final AsyncValue<List<BeneficiaireRecharge>> lecture = lectureHorsLigne(
-      ref.watch(beneficiairesRechargeProvider),
-      horsLigne: horsLigne,
+    // Hors ligne, des beneficiaires deja lus restent affiches. Une liste d'une
+    // visite d'avant attend sa relecture : le squelette, jamais un montant
+    // qui n'est plus du.
+    final AsyncValue<List<BeneficiaireRecharge>> lue = ref.watch(
+      beneficiairesRechargeProvider,
     );
+    final AsyncValue<List<BeneficiaireRecharge>> lecture = _ancienne
+        ? const AsyncLoading<List<BeneficiaireRecharge>>()
+        : lectureHorsLigne(lue, horsLigne: horsLigne);
     void relire() => ref.invalidate(beneficiairesRechargeProvider);
     final Object? erreur = lecture.hasError ? lecture.error : null;
     final Widget etat;
@@ -565,6 +746,17 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         titre: t.adulte.recharge.indisponibleTitre,
         phrase: t.adulte.recharge.indisponiblePhrase,
         dependance: erreur.dependance,
+      );
+    } else if (erreur is PostgrestException && erreur.code == '42501') {
+      // Le second parent recoit aussi les avis de paiement : le serveur ne lui
+      // ouvre pas la liste, ce n'est pas une panne.
+      final (:String titre, :String phrase) = _phraseRefus(
+        CausePaiementRefuse.titulaire,
+      );
+      etat = EtatSysteme(
+        nature: NatureEtat.accesRefuse,
+        titre: titre,
+        phrase: phrase,
       );
     } else if (sansDonneesHorsLigne(lecture, horsLigne: horsLigne)) {
       // Sans reseau ni beneficiaires deja lus : le bandeau de `PageShell` dit
@@ -619,13 +811,26 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           );
     final Widget? bandeau = _bandeau(liste);
     final Widget? fraisDus = _carteFraisDus(liste);
+    // Des frais de famille dans un paiement a verifier ne sont plus dans la
+    // dette : la page dit ou ils sont, au lieu de se taire.
+    final bool fraisAVerifier =
+        ref.watch(detteFamilleProvider).value?.aVerifier ?? false;
+    // Personne n'a rien a payer (acces offert, mois deja payes, aucun creneau)
+    // et la famille ne doit rien : chaque ligne dit pourquoi, sans total, sans
+    // moyen de paiement ni « Payer ».
+    final bool rienAPayer =
+        !_engage &&
+        fraisDus == null &&
+        !liste.any((BeneficiaireRecharge b) => b.payable);
     // Sur bureau, l'explication passe dans la colonne d'aide du milieu.
-    final Widget paiement = _paiement(
-      context,
-      liste,
-      horsLigne,
-      repartition: large ? null : repartition,
-    );
+    final Widget? paiement = rienAPayer
+        ? null
+        : _paiement(
+            context,
+            liste,
+            horsLigne,
+            repartition: large ? null : repartition,
+          );
     if (!large) {
       return _Colonne(
         auBordDeDebut: true,
@@ -633,10 +838,13 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             if (bandeau != null) ...<Widget>[bandeau, Ecart.vXl],
+            if (fraisAVerifier) ...<Widget>[
+              const BandeauFraisAVerifier(),
+              Ecart.vXl,
+            ],
             if (fraisDus != null) ...<Widget>[fraisDus, Ecart.vXl],
             profils,
-            Ecart.vXl,
-            paiement,
+            if (paiement != null) ...<Widget>[Ecart.vXl, paiement],
           ],
         ),
       );
@@ -644,6 +852,10 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        if (fraisAVerifier) ...<Widget>[
+          const BandeauFraisAVerifier(),
+          Ecart.vXl,
+        ],
         if (fraisDus != null) ...<Widget>[fraisDus, Ecart.vXl],
         // Les trois colonnes de la maquette 07 : profils, aide, paiement.
         Row(
@@ -670,12 +882,12 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
                     ),
                   ),
                   Ecart.vSm,
-                  _aide(context, repartition),
+                  _aide(context, rienAPayer ? null : repartition),
                 ],
               ),
             ),
             Ecart.hXl,
-            Expanded(flex: 4, child: paiement),
+            Expanded(flex: 4, child: paiement ?? const SizedBox.shrink()),
           ],
         ),
         if (bandeau != null) ...<Widget>[Ecart.vXxl, bandeau],
@@ -713,23 +925,17 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
             libelle: t.adulte.recharge.fraisDusAnnuler,
             fleche: false,
             alignerEnDebut: true,
-            onPress: () {
-              setState(() => _detteSeule = false);
-              _actualiser();
-            },
+            onPress: () => _choisir(() => _detteSeule = false),
           ),
         ] else
           LienFleche(
             key: RechargeFoyerPage.fraisDusReglerKey,
             libelle: t.adulte.recharge.fraisDusRegler(montant: somme),
             alignerEnDebut: true,
-            onPress: () {
-              setState(() {
-                _detteSeule = true;
-                _selection.clear();
-              });
-              _actualiser();
-            },
+            onPress: () => _choisir(() {
+              _detteSeule = true;
+              _selection.clear();
+            }),
           ),
       ],
     );
@@ -844,7 +1050,13 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
           child: CarteGroupee(
             sections: <Widget>[
               for (final BeneficiaireRecharge b in liste)
-                _ligneProfil(context, b, enLigne: enLigne, large: large),
+                _ligneProfil(
+                  context,
+                  b,
+                  enLigne: enLigne,
+                  large: large,
+                  cases: liste.any((BeneficiaireRecharge b) => b.payable),
+                ),
             ],
           ),
         ),
@@ -865,7 +1077,8 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         <(BeneficiaireRecharge, FinancesProfil)>[
           for (final BeneficiaireRecharge b in liste)
             for (final FinancesProfil f in profils)
-              if (f.profilId == b.id && aRegulariser(f)) (b, f),
+              if (f.profilId == b.id && b.aVerifier == null && aRegulariser(f))
+                (b, f),
         ];
     if (aRegler.isEmpty) return null;
     return Column(
@@ -882,9 +1095,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
               prenom: b.prenom,
               message: messageRegularisation(f),
             ),
-            // Un lien qui ne peut plus rien (profil deja coche, paiement
-            // parti) disparait au lieu d'etre grise (K-56).
-            action: _selection.contains(b.id) || _engage
+            // Un lien qui ne peut plus rien (profil deja coche ou sans rien a
+            // payer, paiement parti) disparait au lieu d'etre grise (K-56).
+            action: _coche(b) || !b.payable || _engage
                 ? null
                 : LienFleche(
                     key: RechargeFoyerPage.ajouterDe(b.id),
@@ -900,14 +1113,17 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
 
   /// La ligne d'un profil : sa case, son identite (avatar, accent, prenom,
   /// solde, montant suggere) et son montant, desactive tant qu'il n'est pas
-  /// coche.
+  /// coche. Un profil sans rien a payer n'a ni case ni montant ; [cases] : un
+  /// autre profil en a une, sa place reste, pour que les photos s'alignent.
   Widget _ligneProfil(
     BuildContext context,
     BeneficiaireRecharge b, {
     required bool enLigne,
     required bool large,
+    required bool cases,
   }) {
-    final bool coche = _selection.contains(b.id);
+    final bool payable = b.payable;
+    final bool coche = _coche(b);
     final String? solde = switch (b.solde) {
       final Montant m => t.adulte.recharge.soldeActuel(
         montant: formaterMontant(m),
@@ -916,7 +1132,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
     };
     // Un seul choix (H22) : la ligne du montant dit deja ce qui est paye ;
     // « Montant suggere » la repetait sans rien a choisir.
-    final String? suggere = switch (_unSeulChoix(b) ? null : b.montantSuggere) {
+    final String? suggere = switch (_unSeulChoix(b) || b.aVerifier != null
+        ? null
+        : b.montantSuggere) {
       final Montant m => t.adulte.recharge.montantSuggere(
         montant: libelleMontant(b, m) ?? formaterMontant(m),
       ),
@@ -948,14 +1166,24 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Checkbox(
-                key: RechargeFoyerPage.caseDe(b.id),
-                value: coche,
-                onChanged: _engage
-                    ? null
-                    : (bool? valeur) => _basculer(b.id, valeur ?? false),
-              ),
-              Ecart.hSm,
+              if (cases) ...<Widget>[
+                // Sans rien a payer : la place seule, ni vue, ni lue, ni
+                // touchee.
+                Visibility(
+                  visible: payable,
+                  maintainState: true,
+                  maintainAnimation: true,
+                  maintainSize: true,
+                  child: Checkbox(
+                    key: payable ? RechargeFoyerPage.caseDe(b.id) : null,
+                    value: coche,
+                    onChanged: _engage || !payable
+                        ? null
+                        : (bool? valeur) => _basculer(b.id, valeur ?? false),
+                  ),
+                ),
+                Ecart.hSm,
+              ],
               Expanded(
                 child: AvatarNom.enLigne(
                   prenom: b.prenom,
@@ -990,7 +1218,9 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       coche: coche,
       modifiable: coche && !_engage,
     );
-    final Widget ligne = enLigne
+    final Widget ligne = !payable
+        ? identite
+        : enLigne
         ? Row(
             children: <Widget>[
               // Sur bureau, l'identite prend les deux tiers : un partage egal
@@ -1029,6 +1259,14 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
   /// raison pour laquelle rien n'est propose. `null` quand la source ne
   /// l'explique pas (demonstration d'avant).
   Widget? _explication(BeneficiaireRecharge b, {required bool coche}) {
+    // Un paiement a verifier dit tout : ni offre, ni limite, ni « rien a
+    // payer ».
+    if (b.aVerifier case final PaiementAVerifier p) {
+      return BandeauAVerifier(
+        key: RechargeFoyerPage.explicationDe(b.id),
+        paiement: p,
+      );
+    }
     final Widget? principale = _explicationPrincipale(b, coche: coche);
     // Pourquoi les mois d'avance s'arretent (bourse) ou n'existent pas (acces
     // offert), et « un seul mois avant le debut des cours » meme quand l'offre
@@ -1242,9 +1480,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       for (final RailPaiement r in RailPaiement.values)
         if (ouverts.contains(r) && LigneMoyenPaiement.estMontre(r)) r,
     ];
-    final bool aucun =
-        !_detteSeule &&
-        !liste.any((BeneficiaireRecharge b) => _selection.contains(b.id));
+    final bool aucun = !_regleFrais && !liste.any(_coche);
     // Pourquoi « Payer » attend (K-59).
     final String? raison = aucun
         ? t.adulte.recharge.raisonAucun
@@ -1252,14 +1488,25 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         ? null
         : t.adulte.recharge.raisonMontant;
     final Widget? echecVerif = switch (_echecVerif) {
-      // Une lecture manquee : rien n'a ete paye, les choix restent.
+      // Une lecture manquee : les choix restent.
       _EchecRecharge.reseau ||
       _EchecRecharge.precedentOuvert ||
+      _EchecRecharge.session ||
+      _EchecRecharge.titulaire ||
       _EchecRecharge.montantChange => EtatSysteme(
         nature: NatureEtat.echecServeur,
         titre: t.adulte.recharge.verificationEchecTitre,
         phrase: t.adulte.recharge.verificationEchecPhrase,
         onAction: _actualiser,
+      ),
+      // Le serveur refuse ce qu'il propose lui-meme : une nouvelle lecture, sur
+      // un geste, peut changer la reponse.
+      _EchecRecharge.refuse => EtatSysteme(
+        nature: NatureEtat.echecServeur,
+        titre: t.adulte.recharge.refusTitre,
+        phrase: t.adulte.recharge.refusPhrase,
+        libelleAction: t.adulte.recharge.montantChangeAction,
+        onAction: _verifierDeNouveau,
       ),
       _EchecRecharge.indisponible => EtatSysteme(
         nature: NatureEtat.indisponible,
@@ -1288,6 +1535,31 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         libelleAction: t.adulte.recharge.montantChangeAction,
         onAction: _relireApresChangement,
       ),
+      // Le serveur a repondu non : ce n'est pas une coupure. Un recapitulatif perime se refait ; les deux autres causes
+      // demandent une nouvelle connexion ou un autre compte.
+      (
+        _EchecRecharge.refuse ||
+            _EchecRecharge.session ||
+            _EchecRecharge.titulaire,
+        _,
+      ) =>
+        switch (_phraseRefus(switch (_echecPaiement) {
+          _EchecRecharge.session => CausePaiementRefuse.session,
+          _EchecRecharge.titulaire => CausePaiementRefuse.titulaire,
+          _ => CausePaiementRefuse.recapitulatif,
+        })) {
+          (:final String titre, :final String phrase) => EtatSysteme(
+            nature: NatureEtat.echecServeur,
+            titre: titre,
+            phrase: phrase,
+            libelleAction: _echecPaiement == _EchecRecharge.refuse
+                ? t.adulte.recharge.montantChangeAction
+                : null,
+            onAction: _echecPaiement == _EchecRecharge.refuse
+                ? _verifierDeNouveau
+                : null,
+          ),
+        },
       // Le formulaire ouvert avant n'a pas pu etre ferme ; rien n'est paye deux
       // fois, aucun nouveau formulaire ne s'ouvre.
       (_EchecRecharge.precedentOuvert, _) => EtatSysteme(
@@ -1296,7 +1568,7 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
         titre: t.payUx.precedentOuvertTitre,
         phrase: t.payUx.precedentOuvertPhrase,
       ),
-      // L'etat honnete (F13) : aucun paiement, jamais « reussi ».
+      // L'etat honnete (F13) : le service manque, jamais « reussi ».
       (_EchecRecharge.indisponible, _) => EtatSysteme(
         nature: NatureEtat.indisponible,
         titre: t.adulte.recharge.paiementIndisponibleTitre,
@@ -1311,7 +1583,16 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       (null, String()) => _Note(texte: t.adulte.recharge.commandeRendue),
       (null, null) => null,
     };
-    final Widget? etat = echecVerif ?? etatPaiement;
+    // Le serveur ne proposait plus le montant choisi : le total est refait, et
+    // la famille lit pourquoi il n'est plus le meme.
+    final Widget? avis = _montantMisAJour && recapitulatif != null
+        ? BandeauAttention(
+            ton: TonEtat.accent,
+            titre: t.adulte.recharge.montantChangeTitre,
+            message: t.adulte.recharge.montantChangeAJour,
+          )
+        : null;
+    final Widget? etat = echecVerif ?? etatPaiement ?? avis;
     final bool payable =
         recapitulatif != null &&
         !_verifEnCours &&
@@ -1322,78 +1603,82 @@ class _RechargeFoyerPageState extends ConsumerState<RechargeFoyerPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        _titreGroupe(context, t.adulte.recharge.recapitulatif),
-        Ecart.vSm,
-        // Le recapitulatif par profil et le total, tels que la source les
-        // arrete (ligne 16 b, FI6), et la repartition dite a cote.
-        _Carte(
-          key: RechargeFoyerPage.totalKey,
-          lignes: <Widget>[
-            if (recapitulatif != null) ...<Widget>[
-              Column(
-                key: RechargeFoyerPage.recapitulatifKey,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  for (final (int i, LigneRecapitulatif l)
-                      in recapitulatif.lignes.indexed) ...<Widget>[
-                    if (i > 0) Ecart.vMd,
-                    _ligneRecapitulatif(context, l),
+        // Une commande suivie sans son recapitulatif (la page placee sous le
+        // resultat) : aucun total vide.
+        if (commande == null || recapitulatif != null) ...<Widget>[
+          _titreGroupe(context, t.adulte.recharge.recapitulatif),
+          Ecart.vSm,
+          // Le recapitulatif par profil et le total, tels que la source les
+          // arrete (ligne 16 b, FI6), et la repartition dite a cote.
+          _Carte(
+            key: RechargeFoyerPage.totalKey,
+            lignes: <Widget>[
+              if (recapitulatif != null) ...<Widget>[
+                Column(
+                  key: RechargeFoyerPage.recapitulatifKey,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    for (final (int i, LigneRecapitulatif l)
+                        in recapitulatif.lignes.indexed) ...<Widget>[
+                      if (i > 0) Ecart.vMd,
+                      _ligneRecapitulatif(context, l),
+                    ],
+                    // La dette de la famille se paie avec les mois d'avance, dite
+                    // a part, comprise dans le total.
+                    if (recapitulatif.detteFamille
+                        case final String dette) ...<Widget>[
+                      Ecart.vMd,
+                      LigneCleValeur(
+                        key: RechargeFoyerPage.detteFamilleKey,
+                        cle: t.adulte.recharge.detteFamilleLigne,
+                        valeur: dette,
+                        chiffres: true,
+                      ),
+                    ],
                   ],
-                  // La dette de la famille se paie avec les mois d'avance, dite
-                  // a part, comprise dans le total.
-                  if (recapitulatif.detteFamille
-                      case final String dette) ...<Widget>[
-                    Ecart.vMd,
-                    LigneCleValeur(
-                      key: RechargeFoyerPage.detteFamilleKey,
-                      cle: t.adulte.recharge.detteFamilleLigne,
-                      valeur: dette,
-                      chiffres: true,
-                    ),
-                  ],
-                ],
-              ),
-              Ecart.vMd,
-            ],
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpacing.md,
-              runSpacing: AppSpacing.xs,
-              children: <Widget>[
-                Text(
-                  t.adulte.recharge.total,
-                  style: palette.inkStrong.applyTo(
-                    textes.titleSmall ?? const TextStyle(),
-                  ),
                 ),
-                if (recapitulatif != null)
+                Ecart.vMd,
+              ],
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: AppSpacing.md,
+                runSpacing: AppSpacing.xs,
+                children: <Widget>[
                   Text(
-                    recapitulatif.total,
+                    t.adulte.recharge.total,
                     style: palette.inkStrong.applyTo(
-                      AppTypography.tabulaire(
-                        textes.titleLarge ?? const TextStyle(),
+                      textes.titleSmall ?? const TextStyle(),
+                    ),
+                  ),
+                  if (recapitulatif != null)
+                    Text(
+                      recapitulatif.total,
+                      style: palette.inkStrong.applyTo(
+                        AppTypography.tabulaire(
+                          textes.titleLarge ?? const TextStyle(),
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-            if (recapitulatif == null && _verifEnCours) ...<Widget>[
-              Ecart.vSm,
-              const Skeleton.texte(lignes: 1),
-            ],
-            if (raison != null && !horsLigne) ...<Widget>[
-              Ecart.vSm,
-              _Note(
-                key: RechargeFoyerPage.raisonKey,
-                texte: raison,
-                attenuee: true,
+                ],
               ),
+              if (recapitulatif == null && _verifEnCours) ...<Widget>[
+                Ecart.vSm,
+                const Skeleton.texte(lignes: 1),
+              ],
+              if (raison != null && !horsLigne) ...<Widget>[
+                Ecart.vSm,
+                _Note(
+                  key: RechargeFoyerPage.raisonKey,
+                  texte: raison,
+                  attenuee: true,
+                ),
+              ],
+              if (repartition != null) ...<Widget>[Ecart.vMd, repartition],
             ],
-            if (repartition != null) ...<Widget>[Ecart.vMd, repartition],
-          ],
-        ),
+          ),
+        ],
         if (etat != null) ...<Widget>[
           Ecart.vLg,
           _FocusALApparition(key: RechargeFoyerPage.focusEtatKey, child: etat),

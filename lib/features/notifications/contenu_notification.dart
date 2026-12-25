@@ -11,6 +11,7 @@ import '../../core/calendrier/libelles_calendrier.dart'
 import '../../core/calendrier/port_calendrier.dart' show jourDepuisSql;
 import '../../core/capacites/notifications_supabase.dart';
 import '../../core/gestion_eleves/port_demandes_creneaux.dart' show JourHeure;
+import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -77,8 +78,8 @@ String? changementHeureDepuis(Map<String, dynamic> params, String portee) {
       return null;
     }
     lignes.add((
-      jourAvant: t.commun.dates.jours[j - 1].toLowerCase(),
-      jourApres: t.commun.dates.jours[ja - 1].toLowerCase(),
+      jourAvant: jourDansLaPhrase(j),
+      jourApres: jourDansLaPhrase(ja),
       avant: avant,
       apres: apres,
     ));
@@ -163,6 +164,8 @@ String? _titreSansArgent(String evenement, {required bool gestion}) {
   return switch (evenement) {
     'acces_suspendu_paiement' => gestion ? n.direction : n.pause,
     'acces_retabli_paiement' => gestion ? n.direction : n.retabli,
+    'paiement_a_verifier' ||
+    'paiement_verifie' ||
     'paiement_relance' ||
     'paiement_recu' ||
     'paiement_echoue' ||
@@ -172,6 +175,20 @@ String? _titreSansArgent(String evenement, {required bool gestion}) {
     'litige_ouvert' ||
     'litige_clos' => gestion ? n.direction : n.courriel,
     _ => null,
+  };
+}
+
+/// Un paiement a verifier, dit a l'equipe. La comptabilite n'ouvre pas le
+/// dossier d'un eleve : sa phrase ne l'y envoie pas.
+String _souciVerification(Map<String, dynamic> params) {
+  final s = t.alertesServeur.notifications.souciVerification;
+  final bool comptable = params['portee'] == 'comptable';
+  return switch (params['sujet']) {
+    'paiement_rendu_et_compte' =>
+      comptable ? s.renduEtCompteComptable : s.renduEtCompte,
+    'paiement_rendu_peut_etre_compte' =>
+      comptable ? s.renduPeutEtreCompteComptable : s.renduPeutEtreCompte,
+    _ => comptable ? s.aVerifierComptable : s.aVerifier,
   };
 }
 
@@ -324,6 +341,8 @@ NotificationContenu contenuNotificationPour(
       _ => evenements.accesSuspenduPaiement,
     },
     'acces_retabli_paiement' => evenements.accesRetabliPaiement,
+    'paiement_a_verifier' => evenements.paiementAVerifier,
+    'paiement_verifie' => evenements.paiementVerifie,
     'paiement_recu' => evenements.paiementRecu,
     // FN-115b : la famille et la direction ne lisent pas la meme phrase.
     'remboursement_effectue' =>
@@ -382,15 +401,23 @@ NotificationContenu contenuNotificationPour(
           ? t.snt.notifications.seanceReportee
           : t.snt.notifications.seanceReporteeQuand(quand: quand),
     // La nouvelle date d'une seance reportee est fixee (famille, eleve,
-    // enseignant) ; la direction, relancee quand l'application n'a trouve aucun
-    // moment libre.
+    // enseignant). Tant que personne ne l'a fixee a temps, l'enseignant de la
+    // classe et la direction sont relances ; la famille ne l'est jamais.
     'seance_reportee_fixee' =>
       quand == null
           ? t.h18.notifications.fixee
           : t.h18.notifications.fixeeQuand(quand: quand),
-    'seance_reportee_sans_date' => switch ('${params['classe'] ?? ''}'.trim()) {
-      '' => t.h18.notifications.sansDate,
-      final String classe => t.h18.notifications.sansDateClasse(classe: classe),
+    'seance_reportee_sans_date' => switch ((
+      portee,
+      '${params['classe'] ?? ''}'.trim(),
+    )) {
+      ('classe', '') => t.h18.notifications.sansDateEnseignant,
+      ('classe', final String classe) =>
+        t.h18.notifications.sansDateEnseignantClasse(classe: classe),
+      (_, '') => t.h18.notifications.sansDate,
+      (_, final String classe) => t.h18.notifications.sansDateClasse(
+        classe: classe,
+      ),
     },
     'enseignante_absente' =>
       quand == null
@@ -472,6 +499,9 @@ NotificationContenu contenuNotificationPour(
         nombre: '${params['nombre'] ?? ''}',
       ),
       'paiements' => t.alertesServeur.notifications.souciPaiements,
+      'paiement_a_verifier' ||
+      'paiement_rendu_et_compte' ||
+      'paiement_rendu_peut_etre_compte' => _souciVerification(params),
       'notifications' => t.alertesServeur.notifications.souciNotifications(
         nombre: '${params['nombre'] ?? ''}',
       ),

@@ -14,7 +14,6 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/video/video_session_provider.dart' show QualiteLien;
 import 'package:rewayah_academy/features/accueil_famille/ancre_horloge_serveur.dart' show ancreServeurMesureeProvider;
 import 'package:rewayah_academy/features/accueil_famille/ligne_bibliotheque_classe.dart';
-import 'package:rewayah_academy/features/accueil_famille/liste_preparation.dart';
 import 'package:rewayah_academy/features/dossier/apprenants_demande.dart';
 import '../fixtures/tuteur/faux_seances_famille.dart' show FauxSeancesFamille;
 import '../router/support_routeur.dart' show SourcePilotee, sessionActive;
@@ -34,6 +33,7 @@ void main() {
       final Pellicule film = Pellicule(tester, 'accueil_$langueSite');
       final FauxMoteurSalle moteur = FauxMoteurSalle();
       await monterFoyer(tester, vue: const Size(390, 844), sans: <int>{rangPresence, rangVideo}, plus: surchargesSalle(moteur, debut: coursUtc, horloge: () => quatreMinutesAvant.add(film.ecoule)));
+      await defiler(tester, 28);   // la carte se lit en entier au-dessus de « Rejoindre » : aucune ligne coupée
       await filmer(tester, film.nom, film: film, (Pellicule f) async {
         await f.toucher(find.text(t.classe.seance.rejoindreAvec(prenom: motsSite.adam)));
         await f.tourner(1122);
@@ -49,12 +49,12 @@ void main() {
     testWidgets('famille', (WidgetTester tester) async {
       await monterFoyer(tester, vue: const Size(390, 1700));
       await filmer(tester, 'famille_$langueSite', (Pellicule f) async {
-        final Finder travail = find.byType(ListePreparation);
-        final double avant = tester.getCenter(travail).dy;
+        final Finder travail = find.byKey(const ValueKey<String>('rendez-vous-reprise'));   // la page où l'on reprend, puis ce qui se révise
+        final double avant = tester.getTopLeft(travail).dy;
         await f.toucher(find.text(motsSite.maryam).first);
         final int bascule = f.n;
         await f.tourner(1452);
-        f.repere.add('suivre travail $bascule ${tester.getCenter(travail).dy - avant}');   // la carte du travail descend un peu : sa découpe la suit
+        f.repere.add('suivre travail $bascule ${tester.getTopLeft(travail).dy - avant}');   // chez Maryam, ces lignes sont un peu plus bas : la découpe les suit
         await f.toucher(find.text(motsSite.adam).first);
         f.repere.add('suivre travail ${f.n} 0');
         await f.tourner(990);
@@ -77,8 +77,7 @@ void main() {
     testWidgets('rejoindre', (WidgetTester tester) async {
       final FauxSeancesFamille seances = seancesDuFoyer();
       await monterFoyer(tester, vue: const Size(390, 667), zone: const EdgeInsets.only(top: 20), seances: seances);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -206));
-      await stabiliser(tester);
+      await defiler(tester, 166);
       await filmer(tester, 'rejoindre_$langueSite', (Pellicule f) async {
         for (int reste = 3; reste > 0; reste--) { await avancerHorloge(tester, seances, coursUtc.subtract(Duration(minutes: reste))); await f.tourner(396); }
         await f.toucher(find.text(t.classe.seance.rejoindreAvec(prenom: motsSite.adam)));
@@ -87,18 +86,19 @@ void main() {
     });
 
     testWidgets('classe', (WidgetTester tester) async {
-      final FauxSeancesFamille seances = seancesDuFoyer(maintenant: DateTime.utc(2027, 1, 8, 16, 30));
-      await monterFoyer(tester, vue: const Size(390, 1100), seances: seances);
+      final FauxSeancesFamille seances = seancesDuFoyer(maintenant: DateTime.utc(2027, 1, 8, 16, 30), nouvelle: true);
+      // En arabe, « le lundi à 18:00, dans 3 jours » ne tient sur une ligne qu'à partir de 402 points : un iPhone un peu plus large.
+      await monterFoyer(tester, vue: Size(langueSite == 'ar' ? 402 : 390, 1100), seances: seances, nouvelle: true);
       await filmer(tester, 'annoncee_$langueSite', (Pellicule f) async {
         final Finder dessous = find.byType(LigneBibliothequeClasse);
-        final double bas = tester.getTopLeft(dessous).dy;
+        final double fin = tester.getTopLeft(dessous).dy + 6;          // la découpe s'arrête six points sous la carte
         // Les jours passent, puis la salle ouvre : l'application refait ses phrases, le montage adoucit chaque passage.
         for (final (Duration avant, int duree) in const <(Duration, int)>[(Duration(days: 2, minutes: 1), 528), (Duration(days: 1, minutes: 1), 528), (Duration(minutes: 4), 1452)]) {
           await avancerHorloge(tester, seances, coursUtc.subtract(avant));
           await f.passer(66);
-          // La carte raccourcit : sa découpe suit son bas, la suite de la page n'y entre pas. Deux points de plus, et son haut tombe entre les ronds et les prénoms.
-          final double monte = tester.getTopLeft(dessous).dy - bas;
-          f.repere.add('suivre classe ${f.n} ${monte == 0 ? 0 : monte - 2}');
+          // Le jour du cours, la carte raccourcit : la Bibliothèque entre toute entière, la découpe descend de ce qui manque.
+          final double manque = tester.getBottomLeft(dessous).dy - fin;
+          if (tester.getTopLeft(dessous).dy + 6 < fin && manque > 0) f.repere.add('suivre classe ${f.n} $manque');
           await f.tourner(duree);
         }
       });
@@ -142,6 +142,12 @@ void main() {
       });
     });
   });
+}
+
+/// La page de l'accueil remonte de [points], comme sous le pouce.
+Future<void> defiler(WidgetTester tester, double points) async {
+  tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(points);
+  await stabiliser(tester);
 }
 
 /// L'heure du serveur avance : l'application la relit et refait ses phrases, comme après une vraie minute.
